@@ -1626,6 +1626,13 @@ A game that renders with Vulkan (a profile's `guest_vulkan` or `guest_spirv` row
 - **Cause:** the host's frame limiter waits in the NVN present (`nvnQueuePresentTexture`), which a guest Vulkan game never calls.
 - **Fix:** the guest's `vkQueuePresentKHR` calls `dm_fps_lock_tick` before it holds the window, so `fps_limit`, `DM_FPS_LIMIT` and the in-game panel's cap apply as for an NVN game. A `guest frame times` line every 30 s gives p50 / p95 / max for the last 30 s and the whole run.
 
+### A null pipeline bound after a refused compile (guest Vulkan)
+
+- **Symptom:** `CRASH` in the driver's `vkCmdBindPipeline` with a null pipeline, called from `main+0x3d08ec`, about 49 s into Kingdom Hearts Birth by Sleep Final Mix (Qualcomm's system driver, Vulkan 1.3.128).
+- **Cause:** not confirmed. A graphics pipeline the driver refuses to compile reaches the game as `VK_NULL_HANDLE`, and the game binds it without checking. With a custom Qualcomm driver (Vulkan 1.3.295) the game played for 3.5 minutes without the crash, and the line below did not appear. Turnip is not tried yet.
+- **Fix:** none yet. The guest's `vkCreateGraphicsPipelines` logs once when a compile fails or leaves a null pipeline: `guest vkCreateGraphicsPipelines: <result>, <nulls> of <count> pipelines null (stages of the first: <stages>)` (`DM_VK_RED_REPEAT` for more than one). Look for it before the crash: it tells a refused pipeline from another cause.
+- **Found on:** Kingdom Hearts Birth by Sleep Final Mix (010090C022978004) on a Samsung Galaxy Z Fold6 (Android 17, Adreno 750), 2026-12-14.
+
 ## OpenGL layer
 
 Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.4.0) and Balatro (LÖVE 11.4, "love-nx", with SDL and LuaJIT) render with **NVIDIA's desktop OpenGL 4.5 core profile through EGL**, not NVN. The host implements GL itself on Metal (`dm/gfx/gl/hle_gl.m`), as it does Vulkan for Hades; NVIDIA's GL driver (`subsdk0`) is not loaded. Balatro's graphics module is LÖVE's own OpenGL backend, so its choices follow what the context reports.

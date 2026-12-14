@@ -28,7 +28,13 @@ static PFN_vkCreateGraphicsPipelines compile_pipelines __attribute__((used));  /
 #define FP_OUT vka_fp_leave(fp_)
 static VkResult fp_vkCreateGraphicsPipelines(VkDevice d, VkPipelineCache c, uint32_t n, const VkGraphicsPipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out) __attribute__((used));
 static VkResult fp_vkCreateGraphicsPipelines(VkDevice d, VkPipelineCache c, uint32_t n, const VkGraphicsPipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out) {
-    FP_IN; VkResult r = compile_pipelines(d, c, n, ci, NULL, out); FP_OUT; return r;
+    FP_IN; VkResult r = compile_pipelines(d, c, n, ci, NULL, out); FP_OUT;
+    // A refused compile leaves the guest a null pipeline it may bind without checking (a crash in the driver's vkCmdBindPipeline): say so in the log
+    uint32_t nulls = 0;
+    for (uint32_t i = 0; i < n && out; i++) nulls += out[i] == VK_NULL_HANDLE;
+    if (r != VK_SUCCESS || nulls)
+        VRED_ONCE("guest vkCreateGraphicsPipelines: %d, %u of %u pipelines null (stages of the first: %u)", r, nulls, n, n && ci ? ci[0].stageCount : 0);
+    return r;
 }
 GUEST_BIGSTACK(fp_vkCreateGraphicsPipelines)
 // The other calls the host FPCR matters for: (name, return, params, args)
