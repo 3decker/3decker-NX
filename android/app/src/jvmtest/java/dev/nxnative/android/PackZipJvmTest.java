@@ -65,6 +65,7 @@ public final class PackZipJvmTest {
         wrongTitle(new File(t, "title"));
         damaged(new File(t, "damaged"));
         swap(new File(t, "swap"));
+        guestVulkan(new File(t, "guest"));
         System.out.println("ok " + n);
     }
 
@@ -101,6 +102,21 @@ public final class PackZipJvmTest {
         check(Pack.libraryOf(p3.dir) == null && Pack.libraryVersions(p3.dir).contains("0123456789ab"), "a pack with an older library stages");
         SaveStore.deleteTree(p3.dir);
         check(error(() -> PackZip.stage(target, packs, ID)) != null, "the app's own pack is not imported onto itself");
+    }
+
+    /** A guest Vulkan game (Kingdom Hearts' programs): no library, its SPIR-V bank in main is checked as Play checks it (Pack.libraryProblem) */
+    static void guestVulkan(File t) throws Exception {
+        String gid = "0100ABCD00000004";
+        File packs = new File(t, "app/packs"), src = new File(t, "src");
+        write(new File(src, "pack.tsv"), "format\t1\ntarget\tandroid\ntitle_id\t" + gid + "\nname\tGuest Vulkan Game\nversion\t0\nromfs\tbase/romfs\nmodules\tmain\nbuild\tmain=aa\nprogram\t4\n");
+        write(new File(src, "main.patched.bin"), "codeBANKmore");
+        write(new File(src, "main.android.key"), "key");
+        Pack p = PackZip.stage(src, packs, gid);
+        check(p.titleId.equals(gid) && Pack.libraryOf(p.dir) == null, "a guest Vulkan pack without a library stages");
+        SaveStore.deleteTree(p.dir);
+        write(new File(src, "main.patched.bin"), "codeXANKmore");
+        String e = error(() -> PackZip.stage(src, packs, gid));
+        check(e != null && e.contains("differs from the registered build") && !new File(packs, gid + ".partial").exists(), "a guest Vulkan pack with another bank is refused: " + e);
     }
 
     static void slip(File t) throws Exception {
