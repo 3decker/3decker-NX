@@ -43,4 +43,10 @@ mem_stack	0x10000000
 app_pool	0xCD500000
 
 # ---- Shader split ----
+# On Android the guest's Vulkan goes straight to the phone's loader and driver (dm/gfx/vk_android/vka_guest.c), as Hades's: the SPIR-V Hagi generates
+# at run time is the driver's input as it is, so the pack needs no shader library. guest_vulkan <main build>: the launcher and pack_android.py allow it for this build only
+guest_vulkan	4c4513d976582b4a7a766401a8ea6dbf
+# Epoch 4: the guest Vulkan default gates DM_VK_GUEST_SURFACE_CAPS, DM_VK_UBO_NONUNIFORM (the skinned models' bone matrices) and DM_VK_GUEST_SPV_STRIDES, as Super
+# Mario Galaxy (peanuts-docs/reference/rendering.md, Guest Vulkan on Android). Epochs 1 to 3 are the NVN replay's texture cache, which a guest Vulkan game does not run
+baseline	4
 shader_note	Super Mario Galaxy 2 has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)

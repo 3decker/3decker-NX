@@ -68,6 +68,13 @@ Update 1.3.1 (v327680) over the base game, SDK 18.3.5. The Wii game (codename Co
 - From a fresh save, `DM_KEYS="f1500:A,f1950:T0.373x0.70,f2300:A,f2700:A,f3200:A,f3600:LRight,f3800:A,f4200:T0.247x0.426,f4500:A,f4800:LRight,f5000:A,f5400:T0.659x0.366,f5800:A,f6200:LRight,f6400:A,f7000:A,f8000:A,f9000:A,f10000:A,f11000:A"` creates file 1 (Mario icon, Regular Mode) and plays the storybook prologue into the Star Festival (about frame 12,000).
 - Screenshots of the handheld picture need `DM_NVN_SHOT_OUT=1280x720` (the raw swapchain image is 1920x1080 with the picture in its top-left 1280x720).
 
+## Android
+
+The game's Vulkan goes to the phone's loader and driver (`guest_vulkan`, `dm/gfx/vk_android/vka_guest.c`), as Hades's does, and the profile takes the guest Vulkan default gates of epoch 4 (`baseline 4`): [the surface caps](../../../peanuts-docs/reference/rendering.md#the-guest-asks-for-opaque-alpha-guest-vulkan) (the game asserts on a minimum above 2 images or without OPAQUE alpha), [the skinned models](../../../peanuts-docs/reference/rendering.md#skinned-models-explode-guest-vulkan) and [array strides](../../../peanuts-docs/reference/rendering.md#array-strides-only-on-struct-members-guest-vulkan).
+
+- **Runs (2026-12-14), with these fixes on before they were gated:** 1.3.1 (main `9d08cadcbcc1cea4`) on a Samsung Galaxy Z Fold6 (SM-F956U, Adreno 750, Android 17): in game at 60 fps with Qualcomm's driver 819.2 (about 1 minute) and Turnip 26.0.0 R7 (about 1.5 minutes), no crash; with Turnip the models are right at 60 fps. Not run yet with the gated build.
+- **Open:** Qualcomm's driver still tears the skinned models.
+
 ## Found on this game
 
 General host changes first needed here; each applies to every game:

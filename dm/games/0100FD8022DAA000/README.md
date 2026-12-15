@@ -54,6 +54,13 @@ Mac repro of both: `DM_OE_SCRIPT=bg=1@20,bg=0@25`. The game froze after switchin
 
 - From a fresh save, `DM_KEYS="f1600:A,f2000:T0.268x0.579,f2400:T0.641x0.778,f2800:T0.128x0.426,f3200:T0.641x0.778,f3600:T0.659x0.366,f4000:T0.8125x0.889,f4500:A*6/300,f6000:LRight+A~1.2*200/100,f6050:Y*200/100"` creates file 1 (Mario icon, Regular Mode), plays the opening and walks the first storybook stage to the spin tutorial and on (about frame 11,000). `DM_KEYS` runs its steps one after another, so a hold blocks the steps after it: walking and jumping go in one step (`LRight+A`).
 
+## Android
+
+The game's Vulkan goes to the phone's loader and driver (`guest_vulkan`, `dm/gfx/vk_android/vka_guest.c`), as Super Mario Galaxy's does, and the profile takes the guest Vulkan default gates of epoch 4 (`baseline 4`): [the surface caps](../../../peanuts-docs/reference/rendering.md#the-guest-asks-for-opaque-alpha-guest-vulkan), [the skinned models](../../../peanuts-docs/reference/rendering.md#skinned-models-explode-guest-vulkan) and [array strides](../../../peanuts-docs/reference/rendering.md#array-strides-only-on-struct-members-guest-vulkan).
+
+- **Runs (2026-12-14), with these fixes on before they were gated:** on a Samsung Galaxy Z Fold6 (Adreno 750, Android 17) with Turnip the models are right at 60 fps. Not run yet with the gated build.
+- **Open:** Qualcomm's driver still tears the skinned models.
+
 ## Found on this game
 
 General host changes first needed here; each applies to every game:
