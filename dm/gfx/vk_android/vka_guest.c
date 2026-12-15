@@ -7,6 +7,9 @@
 #include "vka_guest_crop.h"
 #include "game_profile.h"
 #include <dlfcn.h>
+#include <stdio.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 static void *loader;
 static PFN_vkGetInstanceProcAddr gipa;
@@ -26,8 +29,12 @@ static PFN_vkCreateGraphicsPipelines compile_pipelines __attribute__((used));  /
             "    adrp x16, " #fn "\n    add x16, x16, :lo12:" #fn "\n    b dm_bigstack_enter\n");
 #define FP_IN uint64_t fp_ = vka_fp_enter(vka_fp_guest())
 #define FP_OUT vka_fp_leave(fp_)
+// A guest's own vertex input goes to the driver unchanged. A format the driver cannot fetch (no VERTEX_BUFFER in bufferFeatures: on Adreno some
+// three-component and scaled formats) is undefined behaviour: vertices fly off the screen with no error. Each such format is named once
+static void vin_formats_check(uint32_t n, const VkGraphicsPipelineCreateInfo *ci);
 static VkResult fp_vkCreateGraphicsPipelines(VkDevice d, VkPipelineCache c, uint32_t n, const VkGraphicsPipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out) __attribute__((used));
 static VkResult fp_vkCreateGraphicsPipelines(VkDevice d, VkPipelineCache c, uint32_t n, const VkGraphicsPipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out) {
+    vin_formats_check(n, ci);
     FP_IN; VkResult r = compile_pipelines(d, c, n, ci, NULL, out); FP_OUT;
     // A refused compile leaves the guest a null pipeline it may bind without checking (a crash in the driver's vkCmdBindPipeline): say so in the log
     uint32_t nulls = 0;
@@ -37,9 +44,148 @@ static VkResult fp_vkCreateGraphicsPipelines(VkDevice d, VkPipelineCache c, uint
     return r;
 }
 GUEST_BIGSTACK(fp_vkCreateGraphicsPipelines)
+// A guest's SPIR-V may put ArrayStride on the struct member (OpMemberDecorate) and not on the array type: Super Mario Galaxy's generated GX
+// shaders do (dm/gfx/tools/vk_shaders.py fix_strides, the Metal path). NVIDIA's driver takes the member's stride; on Adreno the array then has
+// no declared stride and its elements are read at the wrong places. Each such stride is copied onto its array type (an OpDecorate after the last
+// of those member decorations), as fix_strides does. A module without such members is passed on as it is. The copy is this thread's buffer:
+// the driver reads the code only during vkCreateShaderModule. DM_VK_GUEST_SPV_STRIDES=0 passes every module on as it is (a default gate: a game whose
+// baseline is below its epoch keeps 0)
+enum { SPV_OP_DECORATE = 71, SPV_OP_MEMBER_DECORATE = 72, SPV_OP_TYPE_ARRAY = 28, SPV_OP_TYPE_RTARRAY = 29, SPV_OP_TYPE_STRUCT = 30, SPV_DEC_ARRAY_STRIDE = 6 };
+// DM_VK_SPV_DUMP=<dir> (or 1: /storage/emulated/0/Download/peanuts_spv; read at the first module): every guest shader module, as the game gave it (before
+// fix_strides), is written once as <dir>/<FNV-1a 64 of its words>.spv, at most 8192 files, to read the game's run-time SPIR-V off the phone (spirv-dis)
+static void spv_dump(const VkShaderModuleCreateInfo *ci) {
+    static _Atomic int state; static char dir[512]; static _Atomic unsigned files;
+    int s = state;
+    if (!s) {
+        static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; pthread_mutex_lock(&mu);
+        if (!(s = state)) {
+            const char *e = getenv("DM_VK_SPV_DUMP");
+            if (e && *e && strcmp(e, "0")) {
+                snprintf(dir, sizeof dir, "%s", strcmp(e, "1") ? e : "/storage/emulated/0/Download/peanuts_spv");
+                mkdir(dir, 0775);
+                s = access(dir, W_OK) ? 2 : 1;
+                if (s == 1) VLOG("guest shader modules: written to %s (DM_VK_SPV_DUMP)", dir); else VRED("DM_VK_SPV_DUMP: %s cannot be written", dir);
+            } else s = 2;
+            state = s;
+        }
+        pthread_mutex_unlock(&mu);
+    }
+    if (s != 1 || files >= 8192) return;
+    uint64_t h = 0xcbf29ce484222325ull; const uint8_t *b = (const uint8_t *)ci->pCode;
+    for (size_t i = 0; i < ci->codeSize; i++) { h ^= b[i]; h *= 0x100000001b3ull; }
+    char path[600], tmp[620]; snprintf(path, sizeof path, "%s/%016llx.spv", dir, (unsigned long long)h);
+    if (!access(path, F_OK)) return;
+    snprintf(tmp, sizeof tmp, "%s.%d.tmp", path, gettid());
+    FILE *f = fopen(tmp, "wb"); if (!f) return;
+    int ok = fwrite(ci->pCode, 1, ci->codeSize, f) == ci->codeSize; ok &= !fclose(f);
+    if (ok && !rename(tmp, path)) { unsigned k = ++files; if (!(k & (k - 1)) || k == 8192) VLOG("guest shader modules: %u written (DM_VK_SPV_DUMP)", k); }
+    else unlink(tmp);
+}
+static const VkShaderModuleCreateInfo *spv_fix_strides(const VkShaderModuleCreateInfo *ci) {
+    static __thread VkShaderModuleCreateInfo fixed; static __thread uint32_t *buf; static __thread size_t cap;
+    static _Atomic unsigned modules, strides;
+    if (!ci || !ci->pCode || ci->codeSize < 20 || ci->codeSize % 4 || ci->pCode[0] != 0x07230203) return ci;
+    spv_dump(ci);
+    if (!VKA_ENV("DM_VK_GUEST_SPV_STRIDES", 1)) return ci;
+    const uint32_t *w = ci->pCode; size_t nw = ci->codeSize / 4, at = 0;
+    // first pass: is there a member stride at all (most modules: no, and nothing is allocated)
+    int any = 0;
+    for (size_t i = 5; i < nw; ) { uint32_t op = w[i] & 0xffff, n = w[i] >> 16; if (!n || i + n > nw) return ci;
+        if (op == SPV_OP_MEMBER_DECORATE && n >= 5 && w[i + 3] == SPV_DEC_ARRAY_STRIDE) { any = 1; at = i + n; } i += n; }
+    if (!any) return ci;
+    // ids are below the bound (word 3): mark array types and the ones that already have a stride
+    uint32_t bound = w[3]; if (!bound || bound > (1u << 22)) return ci;
+    uint8_t *kind = calloc(bound, 1); uint32_t *add = calloc(bound, sizeof *add);   // kind bit 1: array type, bit 2: has ArrayStride; add: stride to give it
+    if (!kind || !add) { free(kind); free(add); return ci; }
+    for (size_t i = 5; i < nw; i += w[i] >> 16) { uint32_t op = w[i] & 0xffff, n = w[i] >> 16;
+        if ((op == SPV_OP_TYPE_ARRAY || op == SPV_OP_TYPE_RTARRAY) && n >= 2 && w[i + 1] < bound) kind[w[i + 1]] |= 1;
+        else if (op == SPV_OP_DECORATE && n >= 4 && w[i + 2] == SPV_DEC_ARRAY_STRIDE && w[i + 1] < bound) kind[w[i + 1]] |= 2; }
+    for (size_t i = 5; i < nw; i += w[i] >> 16) { uint32_t op = w[i] & 0xffff, n = w[i] >> 16;
+        if (op != SPV_OP_MEMBER_DECORATE || n < 5 || w[i + 3] != SPV_DEC_ARRAY_STRIDE) continue;
+        uint32_t st = w[i + 1], m = w[i + 2];
+        for (size_t j = 5; j < nw; j += w[j] >> 16)   // the struct's member type
+            if ((w[j] & 0xffff) == SPV_OP_TYPE_STRUCT && (w[j] >> 16) >= 2 && w[j + 1] == st) {
+                if (m + 2 < (w[j] >> 16)) { uint32_t t = w[j + 2 + m]; if (t < bound && kind[t] == 1 && !add[t]) add[t] = w[i + 4]; }
+                break; }
+    }
+    size_t extra = 0; for (uint32_t t = 0; t < bound; t++) extra += add[t] ? 4 : 0;
+    if (!extra) { free(kind); free(add); return ci; }
+    if (cap < nw + extra) { uint32_t *b = realloc(buf, (nw + extra) * 4); if (!b) { free(kind); free(add); return ci; } buf = b; cap = nw + extra; }
+    memcpy(buf, w, at * 4); size_t o = at;
+    for (uint32_t t = 0; t < bound; t++) if (add[t]) { buf[o++] = (4u << 16) | SPV_OP_DECORATE; buf[o++] = t; buf[o++] = SPV_DEC_ARRAY_STRIDE; buf[o++] = add[t]; }
+    memcpy(buf + o, w + at, (nw - at) * 4);
+    free(kind); free(add);
+    fixed = *ci; fixed.pCode = buf; fixed.codeSize = (nw + extra) * 4;
+    unsigned k = ++modules; strides += extra / 4;
+    if (k <= 3 || !(k & (k - 1))) VLOG("guest shader modules: %u with ArrayStride only on struct members, %u strides copied onto their array types (SPIR-V fix_strides)", k, (unsigned)strides);
+    return &fixed;
+}
+// A guest's vertex shader may pick one of an array of uniform blocks by a value from a vertex input: Super Mario Galaxy's skinned models read their
+// bone matrices from `set 3 binding 0`, a 4-block array, at (in_MatIdx & 255) / 16 (199 of the game's 1,484 vertex shaders, dumped with DM_VK_SPV_DUMP).
+// Without a NonUniform decoration Vulkan lets the driver take one invocation's index for the whole subgroup: NVIDIA's driver does not, Adreno's does,
+// and the vertices that pick another block get another block's matrices (Mario explodes, the still scenery is right). Each access chain into such an
+// array at an index that is not a constant is marked NonUniform, with the chains and loads made from it, plus the capabilities ShaderNonUniform and
+// UniformBufferArrayNonUniformIndexing and, before SPIR-V 1.5, SPV_EXT_descriptor_indexing (dm/gfx/tools/vk_android_spv.py nonuniform_arrays does the
+// same for texture arrays). Only once the guest's device has shaderUniformBufferArrayNonUniformIndexing on (fp_vkCreateDevice); DM_VK_UBO_NONUNIFORM=0 leaves
+// the modules as they are (a default gate: a game whose baseline is below its epoch keeps 0). The copy is this thread's buffer, as in spv_fix_strides
+enum { SPV_OP_EXTENSION = 10, SPV_OP_CAPABILITY = 17, SPV_OP_TYPE_POINTER = 32, SPV_OP_VARIABLE = 59, SPV_OP_LOAD = 61, SPV_OP_ACCESS_CHAIN = 65,
+       SPV_OP_IN_BOUNDS_ACCESS_CHAIN = 66, SPV_OP_COPY_OBJECT = 83, SPV_SC_UNIFORM = 2, SPV_DEC_BLOCK = 2, SPV_DEC_NON_UNIFORM = 5300,
+       SPV_CAP_SHADER_NON_UNIFORM = 5301, SPV_CAP_UBO_ARRAY_NON_UNIFORM = 5306 };
+static _Atomic int ubo_nonuniform;   // 1: the guest's device has shaderUniformBufferArrayNonUniformIndexing on
+static uint32_t guest_instance_api = VK_API_VERSION_1_0;   // the apiVersion the guest gave vkCreateInstance
+static int spv_is_const(uint32_t op) { return (op >= 41 && op <= 46) || (op >= 48 && op <= 52); }   // OpConstantTrue … OpConstantNull, OpSpecConstant*
+static int spv_preamble(uint32_t op) {   // the instructions before the first type: capabilities, extensions, imports, memory model, entry points, debug, annotations
+    return (op >= 2 && op <= 7) || op == SPV_OP_EXTENSION || op == 11 || (op >= 14 && op <= SPV_OP_CAPABILITY) || op == SPV_OP_DECORATE || op == SPV_OP_MEMBER_DECORATE
+        || (op >= 73 && op <= 75) || op == 330 || op == 331 || op == 332 || op == 5632 || op == 5633;
+}
+static const VkShaderModuleCreateInfo *spv_ubo_nonuniform(const VkShaderModuleCreateInfo *ci) {
+    static __thread VkShaderModuleCreateInfo fixed; static __thread uint32_t *buf; static __thread size_t cap;
+    static _Atomic unsigned modules, marks;
+    if (!ubo_nonuniform || !ci || !ci->pCode || ci->codeSize < 20 || ci->codeSize % 4 || ci->pCode[0] != 0x07230203) return ci;
+    const uint32_t *w = ci->pCode; size_t nw = ci->codeSize / 4;
+    uint32_t bound = w[3]; if (!bound || bound > (1u << 22)) return ci;
+    for (size_t i = 5; i < nw; ) { uint32_t n = w[i] >> 16; if (!n || i + n > nw) return ci; i += n; }
+    // flag bits per id: 1 Block struct, 2 array type of a Block (or a pointer to one: Uniform), 4 constant, 8 a UBO-array variable, 16 marked, 32 already NonUniform
+    uint8_t *f = calloc(bound, 1);
+    if (!f) return ci;
+    int has_cap_nu = 0, has_cap_ubo = 0, has_ext = 0; size_t cap_end = 0, pre_end = 0; uint32_t nmark = 0;
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, n = w[i] >> 16;
+        if (spv_preamble(op)) pre_end = i + n;
+        if (op == SPV_OP_CAPABILITY && n >= 2) { cap_end = i + n; has_cap_nu |= w[i + 1] == SPV_CAP_SHADER_NON_UNIFORM; has_cap_ubo |= w[i + 1] == SPV_CAP_UBO_ARRAY_NON_UNIFORM; }
+        else if (op == SPV_OP_EXTENSION && n >= 2) has_ext |= n * 4 - 4 >= 27 && !memcmp(w + i + 1, "SPV_EXT_descriptor_indexing", 27);
+        else if (op == SPV_OP_DECORATE && n >= 3 && w[i + 1] < bound) { if (w[i + 2] == SPV_DEC_BLOCK) f[w[i + 1]] |= 1; if (w[i + 2] == SPV_DEC_NON_UNIFORM) f[w[i + 1]] |= 32; }
+        else if ((op == SPV_OP_TYPE_ARRAY || op == SPV_OP_TYPE_RTARRAY) && n >= 3 && w[i + 1] < bound && w[i + 2] < bound && (f[w[i + 2]] & 1)) f[w[i + 1]] |= 2;
+        else if (op == SPV_OP_TYPE_POINTER && n >= 4 && w[i + 1] < bound && w[i + 2] == SPV_SC_UNIFORM && w[i + 3] < bound && (f[w[i + 3]] & 2)) f[w[i + 1]] |= 2;
+        else if (spv_is_const(op) && n >= 3 && w[i + 2] < bound) f[w[i + 2]] |= 4;
+        else if (op == SPV_OP_VARIABLE && n >= 4 && w[i + 1] < bound && w[i + 2] < bound && w[i + 3] == SPV_SC_UNIFORM && (f[w[i + 1]] & 2)) f[w[i + 2]] |= 8;
+        else if ((op == SPV_OP_ACCESS_CHAIN || op == SPV_OP_IN_BOUNDS_ACCESS_CHAIN) && n >= 4 && w[i + 2] < bound && w[i + 3] < bound) {
+            uint32_t base = w[i + 3];
+            if (((f[base] & 8) && n >= 5 && w[i + 4] < bound && !(f[w[i + 4]] & 4)) || (f[base] & 16)) f[w[i + 2]] |= 16;
+        } else if ((op == SPV_OP_LOAD || op == SPV_OP_COPY_OBJECT) && n >= 4 && w[i + 2] < bound && w[i + 3] < bound && (f[w[i + 3]] & 16)) f[w[i + 2]] |= 16;
+    }
+    for (uint32_t id = 0; id < bound; id++) nmark += (f[id] & 48) == 16;
+    if (!nmark || !cap_end || pre_end < cap_end) { free(f); return ci; }
+    static const char ext_name[28] = "SPV_EXT_descriptor_indexing";   // 27 characters and the terminating 0: 7 words
+    int add_ext = !has_ext && w[1] < 0x10500;
+    size_t extra = (has_cap_nu ? 0 : 2) + (has_cap_ubo ? 0 : 2) + (add_ext ? 8 : 0) + (size_t)nmark * 3;
+    if (cap < nw + extra) { uint32_t *b = realloc(buf, (nw + extra) * 4); if (!b) { free(f); return ci; } buf = b; cap = nw + extra; }
+    memcpy(buf, w, cap_end * 4); size_t o = cap_end;
+    if (!has_cap_nu) { buf[o++] = (2u << 16) | SPV_OP_CAPABILITY; buf[o++] = SPV_CAP_SHADER_NON_UNIFORM; }
+    if (!has_cap_ubo) { buf[o++] = (2u << 16) | SPV_OP_CAPABILITY; buf[o++] = SPV_CAP_UBO_ARRAY_NON_UNIFORM; }
+    if (add_ext) { buf[o++] = (8u << 16) | SPV_OP_EXTENSION; memcpy(buf + o, ext_name, 28); o += 7; }
+    memcpy(buf + o, w + cap_end, (pre_end - cap_end) * 4); o += pre_end - cap_end;
+    for (uint32_t id = 0; id < bound; id++) if ((f[id] & 48) == 16) { buf[o++] = (3u << 16) | SPV_OP_DECORATE; buf[o++] = id; buf[o++] = SPV_DEC_NON_UNIFORM; }
+    memcpy(buf + o, w + pre_end, (nw - pre_end) * 4);
+    free(f);
+    fixed = *ci; fixed.pCode = buf; fixed.codeSize = (nw + extra) * 4;
+    unsigned k = ++modules; marks += nmark;
+    if (k <= 3 || !(k & (k - 1))) VLOG("guest shader modules: %u with a uniform block array read at a computed index, %u values marked NonUniform", k, (unsigned)marks);
+    return &fixed;
+}
 // The other calls the host FPCR matters for: (name, return, params, args)
 #define GUEST_FP(X) \
-    X(vkCreateShaderModule, VkResult, (VkDevice d, const VkShaderModuleCreateInfo *ci, const VkAllocationCallbacks *a, VkShaderModule *out), (d, ci, NULL, out)) \
+    X(vkCreateShaderModule, VkResult, (VkDevice d, const VkShaderModuleCreateInfo *ci, const VkAllocationCallbacks *a, VkShaderModule *out), (d, spv_ubo_nonuniform(spv_fix_strides(ci)), NULL, out)) \
     X(vkCreateComputePipelines, VkResult, (VkDevice d, VkPipelineCache c, uint32_t n, const VkComputePipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out), (d, c, n, ci, NULL, out)) \
     X(vkDeviceWaitIdle, VkResult, (VkDevice d), (d)) \
     X(vkWaitForFences, VkResult, (VkDevice d, uint32_t n, const VkFence *f, VkBool32 all, uint64_t t), (d, n, f, all, t)) \
@@ -75,8 +221,64 @@ static PFN_vkCreateDevice fpreal_vkCreateDevice;
 static VkPhysicalDevice last_physical; static VkDevice last_device;
 static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *ci, const VkAllocationCallbacks *a, VkDevice *out) __attribute__((used));
 static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *ci, const VkAllocationCallbacks *a, VkDevice *out) {
-    FP_IN; VkResult r = fpreal_vkCreateDevice(p, ci, NULL, out); FP_OUT;
-    VLOG("guest vkCreateDevice: %d (%u queue families, %u extensions)", r, ci ? ci->queueCreateInfoCount : 0, ci ? ci->enabledExtensionCount : 0);
+    // shaderUniformBufferArrayNonUniformIndexing on, for spv_ubo_nonuniform: set on the guest's own Vulkan12Features or DescriptorIndexingFeatures
+    // for the call (and put back), or a DescriptorIndexingFeatures put in front of its chain (with VK_EXT_descriptor_indexing and VK_KHR_maintenance3
+    // added where Vulkan 1.2 is not there for both the instance and the device). Only where the driver lists the feature; DM_VK_UBO_NONUNIFORM=0: not
+    // (a default gate: a game whose baseline is below its epoch keeps 0)
+    VkDeviceCreateInfo nci; VkPhysicalDeviceDescriptorIndexingFeatures dif = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES };
+    const char **names = NULL; VkBool32 *flag = NULL, was = VK_FALSE; int nu = 0;
+    if (ci) nci = *ci;
+    int want_nu = VKA_ENV("DM_VK_UBO_NONUNIFORM", 1);
+    PFN_vkGetPhysicalDeviceFeatures2 feats2 = (PFN_vkGetPhysicalDeviceFeatures2)dlsym(loader, "vkGetPhysicalDeviceFeatures2");
+    PFN_vkGetPhysicalDeviceProperties props = (PFN_vkGetPhysicalDeviceProperties)dlsym(loader, "vkGetPhysicalDeviceProperties");
+    PFN_vkEnumerateDeviceExtensionProperties dexts = (PFN_vkEnumerateDeviceExtensionProperties)dlsym(loader, "vkEnumerateDeviceExtensionProperties");
+    if (ci && want_nu && feats2 && props && dexts) {
+        VkPhysicalDeviceDescriptorIndexingFeatures q = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES };
+        VkPhysicalDeviceFeatures2 f2 = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = &q };
+        { FP_IN; feats2(p, &f2); FP_OUT; }
+        VkPhysicalDeviceProperties pp; { FP_IN; props(p, &pp); FP_OUT; }
+        if (!q.shaderUniformBufferArrayNonUniformIndexing) VRED("guest vkCreateDevice: the driver has no shaderUniformBufferArrayNonUniformIndexing: uniform block arrays stay unmarked");
+        else {
+            for (VkBaseOutStructure *s = (VkBaseOutStructure *)ci->pNext; s && !flag; s = s->pNext)
+                if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES) flag = &((VkPhysicalDeviceVulkan12Features *)s)->shaderUniformBufferArrayNonUniformIndexing;
+                else if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES) flag = &((VkPhysicalDeviceDescriptorIndexingFeatures *)s)->shaderUniformBufferArrayNonUniformIndexing;
+            if (flag) { was = *flag; *flag = VK_TRUE; nu = 1; }
+            else {
+                int has_di = 0, has_m3 = 0;
+                for (uint32_t i = 0; i < ci->enabledExtensionCount; i++) {
+                    has_di |= !strcmp(ci->ppEnabledExtensionNames[i], VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME);
+                    has_m3 |= !strcmp(ci->ppEnabledExtensionNames[i], VK_KHR_MAINTENANCE_3_EXTENSION_NAME);
+                }
+                int core12 = guest_instance_api >= VK_API_VERSION_1_2 && pp.apiVersion >= VK_API_VERSION_1_2;
+                int ok = core12 || has_di;
+                if (!ok) {   // the extension, where the driver lists it (and maintenance3, which it needs before Vulkan 1.1)
+                    uint32_t n = 0; FP_IN; dexts(p, NULL, &n, NULL); FP_OUT;
+                    VkExtensionProperties *ep = n ? calloc(n, sizeof *ep) : NULL; int sup_di = 0, sup_m3 = 0;
+                    if (ep) { FP_IN; dexts(p, NULL, &n, ep); FP_OUT;
+                        for (uint32_t i = 0; i < n; i++) { sup_di |= !strcmp(ep[i].extensionName, VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME); sup_m3 |= !strcmp(ep[i].extensionName, VK_KHR_MAINTENANCE_3_EXTENSION_NAME); } }
+                    free(ep);
+                    int need_m3 = !has_m3 && (guest_instance_api < VK_API_VERSION_1_1 || pp.apiVersion < VK_API_VERSION_1_1);
+                    if (sup_di && (!need_m3 || sup_m3) && (names = malloc((ci->enabledExtensionCount + 2) * sizeof *names))) {
+                        uint32_t k = 0; for (uint32_t i = 0; i < ci->enabledExtensionCount; i++) names[k++] = ci->ppEnabledExtensionNames[i];
+                        names[k++] = VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME; if (need_m3) names[k++] = VK_KHR_MAINTENANCE_3_EXTENSION_NAME;
+                        nci.enabledExtensionCount = k; nci.ppEnabledExtensionNames = names; ok = 1;
+                    }
+                }
+                if (ok) { dif.pNext = (void *)ci->pNext; dif.shaderUniformBufferArrayNonUniformIndexing = VK_TRUE; nci.pNext = &dif; nu = 1; }
+                else VRED("guest vkCreateDevice: no Vulkan 1.2 and no VK_EXT_descriptor_indexing to enable: uniform block arrays stay unmarked");
+            }
+        }
+    }
+    FP_IN; VkResult r = fpreal_vkCreateDevice(p, ci ? &nci : ci, NULL, out); FP_OUT;
+    if (flag) *flag = was;
+    free(names);
+    if (nu && r != VK_SUCCESS) {   // the guest's own create info, as it gave it
+        VRED("guest vkCreateDevice: %d with shaderUniformBufferArrayNonUniformIndexing on: again without it", r);
+        FP_IN; r = fpreal_vkCreateDevice(p, ci, NULL, out); FP_OUT; nu = 0;
+    }
+    ubo_nonuniform = nu && r == VK_SUCCESS;
+    VLOG("guest vkCreateDevice: %d (%u queue families, %u extensions; uniform block arrays marked NonUniform: %s, instance API 0x%x)", r, ci ? ci->queueCreateInfoCount : 0,
+         ci ? ci->enabledExtensionCount : 0, ubo_nonuniform ? "yes" : "no", guest_instance_api);
     if (r == VK_SUCCESS) { last_physical = p; last_device = *out; }
     return r;
 }
@@ -131,6 +333,7 @@ static VkResult create(const VkInstanceCreateInfo *in, const VkAllocationCallbac
     for (uint32_t i = 0; i < in->enabledExtensionCount; ++i) names[i] = android_extension_name(in->ppEnabledExtensionNames[i]);
     VkInstanceCreateInfo ci = *in;
     ci.ppEnabledExtensionNames = names;
+    guest_instance_api = in->pApplicationInfo && in->pApplicationInfo->apiVersion ? in->pApplicationInfo->apiVersion : VK_API_VERSION_1_0;
     FP_IN; VkResult r = create_instance(&ci, NULL, instance); FP_OUT;
     if (names != local) free(names);
     VLOG("guest vkCreateInstance: %d", r);
@@ -171,7 +374,7 @@ static pthread_mutex_t *queue_lock(VkQueue q) {
     X(vkCreateCommandPool) X(vkDestroyCommandPool) X(vkAllocateCommandBuffers) X(vkBeginCommandBuffer) X(vkEndCommandBuffer) X(vkResetCommandBuffer) \
     X(vkCmdPipelineBarrier) X(vkCmdCopyImage) X(vkCreateSemaphore) X(vkDestroySemaphore) X(vkCreateFence) X(vkDestroyFence) X(vkResetFences) \
     X(vkGetPhysicalDeviceMemoryProperties) \
-    X(vkGetPhysicalDeviceQueueFamilyProperties)
+    X(vkGetPhysicalDeviceQueueFamilyProperties) X(vkGetPhysicalDeviceFormatProperties)
 #define PX_DECL(f) static PFN_##f px_##f;
 PROXY_FNS(PX_DECL)
 #undef PX_DECL
@@ -179,6 +382,24 @@ static void load_proxy(void) {
 #define PX_LOAD(f) px_##f = (PFN_##f)dlsym(loader, #f); if (!px_##f) die("[RED] guest Vulkan: selected loader lacks " #f);
     PROXY_FNS(PX_LOAD)
 #undef PX_LOAD
+}
+static void vin_formats_check(uint32_t n, const VkGraphicsPipelineCreateInfo *ci) {
+    static uint64_t seen[(VK_FORMAT_ASTC_12x12_SRGB_BLOCK + 64) / 64]; static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; static int bad;
+    if (!last_physical || !px_vkGetPhysicalDeviceFormatProperties || !ci) return;
+    for (uint32_t i = 0; i < n; i++) {
+        const VkPipelineVertexInputStateCreateInfo *v = ci[i].pVertexInputState;
+        for (uint32_t k = 0; v && k < v->vertexAttributeDescriptionCount; k++) {
+            VkFormat f = v->pVertexAttributeDescriptions[k].format;
+            if ((uint32_t)f >= sizeof seen * 8) continue;
+            pthread_mutex_lock(&mu);
+            int fresh = !(seen[f / 64] >> (f % 64) & 1); seen[f / 64] |= 1ull << (f % 64);
+            pthread_mutex_unlock(&mu);
+            if (!fresh) continue;
+            VkFormatProperties fp = {0}; px_vkGetPhysicalDeviceFormatProperties(last_physical, f, &fp);
+            if (fp.bufferFeatures & VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT) VLOG("guest vertex format %d: the driver fetches it", f);
+            else { bad++; VRED("guest vertex format %d (attribute location %u, offset %u): the driver lists no VERTEX_BUFFER for it (%d such so far)", f, v->pVertexAttributeDescriptions[k].location, v->pVertexAttributeDescriptions[k].offset, bad); }
+        }
+    }
 }
 static GSurf *surf_of(VkSurfaceKHR h) { for (GSurf *s = surfaces; s; s = s->next) if ((uint64_t)(uintptr_t)s == (uint64_t)h) return s; return NULL; }
 static GSwap *swap_of(VkSwapchainKHR h) { for (GSwap *s = swaps; s; s = s->next) if ((uint64_t)(uintptr_t)s == (uint64_t)h) return s; return NULL; }
@@ -378,16 +599,35 @@ static void guest_vkGetDeviceQueue(VkDevice d, uint32_t family, uint32_t index, 
     pthread_mutex_unlock(&present_mu); return r; }
 SURFACE_QUERY(vkGetPhysicalDeviceSurfaceSupportKHR, (VkPhysicalDevice d, uint32_t queue, VkSurfaceKHR s, VkBool32 *out), (d, queue, rs, out))
 // A guest may ask for the surface's minimum image count, yet size its per-frame arrays for 3 and index them with the acquired image index.
-// Android 15 and later surfaces report a minimum of 4 (Qualcomm's driver and Turnip alike); image 3 then reads past those arrays. The guest's
-// images are this file's own (GSwap, handed out in turn), so the guest is told a minimum of at most 3, what Android 13 reports
+// Android 15 and later surfaces report a minimum of 4 (Qualcomm's driver and Turnip alike); image 3 then reads past those arrays (Hades).
+// A guest may also check the caps itself: Super Mario Galaxy asks for 2 images and asserts (a trap word, SIGILL) when 2 is outside
+// minImageCount..maxImageCount, so the Switch's surface allows 2. The guest's images are this file's own (GSwap, handed out in turn; the
+// Android swapchain under them keeps the surface's minimum), so the guest is told what the Switch tells it: a minimum of at most 2, and a
+// maximum of at most GMAX (0, no limit, would fail that check too). DM_VK_GUEST_SURFACE_CAPS=0 (a default gate: a game whose baseline is below its
+// epoch keeps 0) tells the guest the caps as before: the surface's own, with a minimum of at most 3, what Android 13 reports
+enum { GUEST_MIN_IMAGES = 2, GUEST_MIN_IMAGES_OLD = 3 };
 static VkResult guest_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkPhysicalDevice d, VkSurfaceKHR s, VkSurfaceCapabilitiesKHR *out) {
     pthread_mutex_lock(&present_mu);
     GSurf *g = surf_of(s); VkResult r = VK_ERROR_SURFACE_LOST_KHR;
     if (g && surf_window(g) && vka_guest_begin_wsi(g->epoch)) { r = real_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(d, g->real, out); vka_guest_end_wsi(); }
     pthread_mutex_unlock(&present_mu);
-    if (r == VK_SUCCESS && out->minImageCount > 3) {
-        static int told; if (!told++) VLOG("guest surface caps for the guest: images from 3 (Android %u)", out->minImageCount);
-        out->minImageCount = 3;
+    if (r == VK_SUCCESS && !VKA_ENV("DM_VK_GUEST_SURFACE_CAPS", 1)) {
+        if (out->minImageCount > GUEST_MIN_IMAGES_OLD) {
+            static int told_old; if (!told_old++) VLOG("guest surface caps for the guest: images from %u (Android %u)", GUEST_MIN_IMAGES_OLD, out->minImageCount);
+            out->minImageCount = GUEST_MIN_IMAGES_OLD;
+        }
+    } else if (r == VK_SUCCESS) {
+        uint32_t amin = out->minImageCount, amax = out->maxImageCount, axf = out->supportedTransforms, aalpha = out->supportedCompositeAlpha;
+        if (out->minImageCount > GUEST_MIN_IMAGES) out->minImageCount = GUEST_MIN_IMAGES;
+        if (!out->maxImageCount || out->maxImageCount > GMAX) out->maxImageCount = GMAX;
+        // Super Mario Galaxy asks for OPAQUE composite alpha and asserts (the same trap word, CRASH sig=4 pc=main+0x4d26e0, the check at main+0x5f64d4)
+        // when supportedCompositeAlpha lacks it: Android 17's surface (Adreno 750) lists only INHERIT (0x8). It asks for transform INHERIT too, which that
+        // surface lists (0x1ff). swap_window replaces an alpha or transform the Android surface lacks with one it has, so the guest is told OPAQUE and
+        // INHERIT alpha, and IDENTITY and INHERIT transforms, are supported
+        out->supportedTransforms |= VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR | VK_SURFACE_TRANSFORM_INHERIT_BIT_KHR;
+        out->supportedCompositeAlpha |= VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR | VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
+        static int told; if (!told++) VLOG("guest surface caps for the guest: images %u..%u (Android %u..%u), transforms 0x%x (Android 0x%x), alpha 0x%x (Android 0x%x)",
+            out->minImageCount, out->maxImageCount, amin, amax, out->supportedTransforms, axf, out->supportedCompositeAlpha, aalpha);
     }
     return r;
 }
