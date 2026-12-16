@@ -5,6 +5,8 @@
     X("DM_VK_IMG_DEAD", 2u, 0) \
     X("DM_VK_TEX_LINGER_FRESH", 2u, 0) \
     X("DM_VK_IMG_GPU_ONCE", 3u, 0) \
+    X("DM_VK_REUP_SAME", 3u, 0) \
+    X("DM_VK_UB_INC", 3u, 0) \
     X("DM_VK_GUEST_SPV_STRIDES", 4u, 0) \
     X("DM_VK_GUEST_SURFACE_CAPS", 4u, 0) \
     X("DM_VK_UBO_NONUNIFORM", 4u, 0)
