@@ -1,3 +1,28 @@
+<h1 align="center">3decker-NX</h1>
+
+<p align="center">
+  A fork of <a href="https://github.com/igawa6/peanuts-native">Peanuts Native</a> by 3decker. All the credit for the engine, the host, the rewriter and the app goes to their developers.
+</p>
+
+## About this fork
+
+3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
+
+What it adds over Peanuts Native:
+
+- Extra game profiles: Kingdom Hearts Re:Chain of Memories (`010090C022978002`), MARVEL Cosmic Invasion (`010059D020C26000`), and Yoshi and the Mysterious Book (`0400245021D2C000`, from Cherry Native).
+- Display and frame-generation options (zoom to fill, per-game picture shape, pause frame generation during movies, guest Vulkan upright swapchain) and fixes.
+
+**Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
+
+**No games included.** The app ships no game, key, firmware or game file. You need your own legally dumped games and keys.
+
+**Following upstream.** This repository keeps `upstream` pointing at igawa6/peanuts-native; new Peanuts Native releases are merged in.
+
+The original Peanuts Native README follows.
+
+---
+
 <h1 align="center">Peanuts Native</h1>
 
 <p align="center">

@@ -8,14 +8,17 @@ package dev.peanuts.ui;
 final class AboutData {
     private AboutData() {}
 
-    static final String REPO = "https://github.com/igawa6/peanuts-native";
+    static final String REPO = "https://github.com/3decker/3decker-NX";   // 3DECKER-NX: this fork's repository
+    static final String UPSTREAM = "https://github.com/igawa6/peanuts-native";   // 3DECKER-NX: Peanuts Native, the project this fork is based on
     static final String SITE = "https://peanuts-native.dev";   // the website
     static final String MIRROR = "https://git.peanuts-native.dev/igawa6/peanuts-native";   // the project's own Forgejo, kept if GitHub is unavailable
-    static final String CONTRIBUTORS = REPO + "/graphs/contributors";
+    static final String CONTRIBUTORS = UPSTREAM + "/graphs/contributors";
 
     /** The makers: name, project, page */
     static final String[][] MADE_BY = {
+            {"3decker", "3decker-NX", "https://github.com/3decker"},   // 3DECKER-NX: this fork
             {"igawa6", "Peanuts Native", "https://github.com/igawa6"},
+            {"skoghostz", "Cherry Native", "https://github.com/skoghostz"},   // 3DECKER-NX: Yoshi profile and graphics fixes from Cherry Native
             {"moceure", "Banana Native", "https://git.eden-emu.dev/moceure"},
             {"seedds", "nxnative", "https://github.com/seedds"},
     };

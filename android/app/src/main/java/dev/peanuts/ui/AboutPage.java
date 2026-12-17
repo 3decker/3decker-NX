@@ -96,7 +96,7 @@ final class AboutPage {
         LinearLayout names = new LinearLayout(a);
         names.setOrientation(LinearLayout.VERTICAL);
         names.setPadding(PUi.dp(a, 14), 0, 0, 0);
-        names.addView(PUi.text(a, "Peanuts Native", 24, R.color.bn_text, 800));
+        names.addView(PUi.text(a, "3decker-NX", 24, R.color.bn_text, 800));   // 3DECKER-NX
         String id = dev.nxnative.android.BuildConfig.NX_PEANUTS_ID;
         if (!id.isEmpty()) PUi.add(names, PUi.text(a, id, 15, R.color.bn_text_2, 600), 2);
         top.addView(names, PUi.weight());
@@ -106,13 +106,14 @@ final class AboutPage {
             tag.setTextIsSelectable(true);
             PUi.add(info, tag, 10, PUi.wrap());
         }
-        TextView what = PUi.body(a, "Plays your own Switch games natively on this device.");
+        TextView what = PUi.body(a, "Plays your own Switch games natively on this device. A fork of Peanuts Native by igawa6, davdxpx and the Peanuts Native contributors (GPL-3.0), with changes by 3decker and from Cherry Native.");   // 3DECKER-NX: credit
         what.setLineSpacing(0, 1.3f);
         PUi.add(info, what, 12);
         Flow buttons = new Flow(a, PUi.dp(a, 8));
         buttons.addView(PUi.button(a, "Check for updates", PUi.Kind.PRIMARY, v -> update.run()));
-        buttons.addView(PUi.button(a, "Website", PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
         buttons.addView(PUi.button(a, "GitHub", PUi.Kind.TONAL, v -> open(a, AboutData.REPO)));
+        buttons.addView(PUi.button(a, "Peanuts Native", PUi.Kind.TONAL, v -> open(a, AboutData.UPSTREAM)));   // 3DECKER-NX: the original project
+        buttons.addView(PUi.button(a, "Website", PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
         buttons.addView(PUi.button(a, "Forgejo", PUi.Kind.TONAL, v -> open(a, AboutData.MIRROR)));
         buttons.addView(PUi.button(a, "Questions and answers", PUi.Kind.TONAL, v -> faq.run()));
         PUi.add(info, buttons, 14);

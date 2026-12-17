@@ -51,7 +51,7 @@ final class UpdateCheck {
                 "https://" + FORGEJO_HOST + "/" + repo + "/releases", FORGEJO_HOST);
     }
 
-    static final String REPO = "igawa6/peanuts-native";
+    static final String REPO = "3decker/3decker-NX";   // 3DECKER-NX: this fork's releases
 
     /** The release source of the app: GitHub's releases of REPO (the Forgejo form above is for an update.txt in a test app) */
     static final List<Source> SOURCES = Arrays.asList(github(REPO));
