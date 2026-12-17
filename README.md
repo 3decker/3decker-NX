@@ -10,6 +10,30 @@
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
+**Switch 1 and Switch 2 in one app.** From 1.1.8, 3decker-NX runs **206 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+
+| Switch 2 game | Title ID | Supported version |
+|---|---|---|
+| Donkey Kong Bananza | `040074A01BF12000` | v458752 |
+| Fast Fusion | `040041E0212AE000` | v262144 |
+| Fire Emblem Fortune's Weave | `04007EF01F8AE000` | v131072 |
+| Hyrule Warriors: Age of Imprisonment | `04003F40232DE000` | v196608 |
+| Kirby Air Riders | `040077201BE50000` | v458752 |
+| Kirby and the Forgotten Land - Nintendo Switch 2 Edition | `04004D300C5AE001` | 1.1.0 |
+| Mario Kart World | `0400C3F00006E000` | 1.8.0 and **1.9.0** (3decker-NX) |
+| Mario Tennis Fever | `0400D4201C6EA000` | v327680 |
+| Pokémon Pokopia | `0400A3A01EE4C000` | v655360 |
+| Splatoon Raiders | `0400380020056000` | v65536 |
+| Star Fox | `0400E88025B1A000` | v131072 |
+| Super Mario Bros. Wonder - Nintendo Switch 2 Edition | `040015100B514001` | 1.2.1 |
+| The Legend of Zelda: Ocarina of Time | `0400486024DEC000` | v0 |
+
+What 3decker-NX adds on the Switch 2 side:
+
+- **Mario Kart World 1.9.0:** frame rate cap steps and picture shape for the new build, no "Unsupported game version" warning, and 12 GB phones pass its memory check.
+- **Faster Prepare:** the shader search reads each game file's header once instead of four times, and Mario Kart World 1.9.0 reads only the 106 files that hold its shaders (its tables are in the profile's `build_tables`).
+- 3decker-NX's look: grid background, logo, colors and titles that fit the cover screen.
+
 What it adds over Peanuts Native:
 
 **Games**
@@ -25,6 +49,7 @@ What it adds over Peanuts Native:
 | Super Mario Galaxy 2 | `0100FD8022DAA000` | The same as Super Mario Galaxy |
 | Devil May Cry 3 Special Edition | `01007B600D5BC000` | In the app's game list (the profile was already in Peanuts Native) |
 | Mighty Morphin Power Rangers: Rita's Rewind | `0100CAC01C2E4000` | Update 1.0.4 (v262144) |
+| Captain Toad: Treasure Tracker | `01009BF0072D4000` | Update 1.3.0 (v196608) |
 | Mario Kart 8 Deluxe | `0100152000022000` | Version 4.0.1 rows and picture shape |
 | Paper Mario: The Thousand-Year Door, Super Mario RPG, Mario & Luigi: Brothership | | Per-game picture shape for tall and foldable screens |
 
@@ -54,7 +79,7 @@ What it adds over Peanuts Native:
   - frame pacing and a refresh-rate cap.
 - Touch controls and side panel changes.
 
-**Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
+**Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. The Switch 2 side is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 (in `s2/`, with its own credits and license). Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
 
 **No games included.** The app ships no game, key, firmware or game file. You need your own legally dumped games and keys.
 
