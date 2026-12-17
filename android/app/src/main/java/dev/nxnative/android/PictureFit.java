@@ -23,9 +23,22 @@ final class PictureFit {
     static float[] rect(int w, int h, float px, float py, boolean stretch, int sizePct) { return rect(w, h, px, py, stretch, sizePct, 16f / 9f); }
 
     /** The same for a picture shown at aspect (width / height): 16:9 as the game draws it, or DM_VK_PICTURE_ASPECT's (Game settings › Aspect ratio 4:3) */
-    static float[] rect(int w, int h, float px, float py, boolean stretch, int sizePct, float aspect) {
+    static float[] rect(int w, int h, float px, float py, boolean stretch, int sizePct, float aspect) { return rect(w, h, px, py, stretch, sizePct, aspect, 0); }
+
+    /** PEANUTS: zoom (DM_VK_ZOOM=<pct>, Display › Zoom to fill and the in-game panel's Zoom slider): the picture keeps its shape, centred, at zoomPct % of the way
+     *  from its fitted size to the size that covers the view; at 100 it reaches past the view on two sides (the present shows the middle of it: vka_present.c,
+     *  vka_guest_crop.h guest_zoom_crop). Size and position do not apply. Stretch wins over it */
+    static float[] rect(int w, int h, float px, float py, boolean stretch, int sizePct, float aspect, int zoomPct) {
         float pw = 1, ph = 1;
         if (!(aspect > 0)) aspect = 16f / 9f;
+        if (zoomPct > 0 && !stretch && w > 0 && h > 0) {
+            float t = Math.min(100, zoomPct) / 100f;
+            float fitW, fitH, k;   // the fitted picture, normalized, and the cover scale over it
+            if (w > h * aspect) { fitW = h * aspect / w; fitH = 1; k = 1 / fitW; } else { fitW = 1; fitH = w / aspect / h; k = 1 / fitH; }
+            float s = 1 + t * (k - 1);
+            pw = fitW * s; ph = fitH * s;
+            return new float[] {(1 - pw) / 2, (1 - ph) / 2, pw, ph};
+        }
         if (!stretch && w > 0 && h > 0) { if (w > h * aspect) pw = h * aspect / w; else ph = w / aspect / h; }
         float s = size(sizePct) / 100f;
         pw *= s; ph *= s;

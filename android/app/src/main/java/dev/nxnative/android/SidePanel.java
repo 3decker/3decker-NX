@@ -724,6 +724,7 @@ final class SidePanel extends FrameLayout {
             fillNow.setVisibility(canFill && want != fillRun ? VISIBLE : GONE);
             fillNow.setText(want ? "Restart the game to apply Fill." : "Restart the game to leave Fill.");
         };
+        Runnable[] zFollow = {null};   // PEANUTS: the Zoom slider's enabling, set below
         fit.setOnCheckedChangeListener((g, id) -> {
             if (canFill) {
                 if (id == ID_FIT + 2) Prefs.aspect(act, game(), ScreenShape.CHOICE);
@@ -731,6 +732,7 @@ final class SidePanel extends FrameLayout {
                 fillNote.run();
             }
             send.run();
+            if (zFollow[0] != null) zFollow[0].run();   // PEANUTS: the Zoom slider follows Stretch (greyed while it is on)
         });
         // PEANUTS end
         ss.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -742,6 +744,26 @@ final class SidePanel extends FrameLayout {
         else note(noFill);   // where Fill is not offered, one line under Fit and Stretch says so (#362)
         box.addView(sl);
         box.addView(ss);
+        // PEANUTS begin: Zoom (DM_VK_ZOOM=<pct>, live through DM_CTL, kept for this game): 0 % is Fit, 100 % covers the screen (no bars, the edges cut); between,
+        // the picture keeps its shape and grows toward covering, so the bars thin and less is cut. Stretch wins over it (the slider is greyed while Stretch is on)
+        TextView zl = new TextView(act);
+        SeekBar zs = new SeekBar(act);
+        zs.setMax(20);   // 5 % a step
+        zs.setKeyProgressIncrement(1);
+        int zNow = live ? ga.runZoom() : Prefs.zoomPct(act, game());
+        zs.setProgress(Math.round(zNow / 5f));
+        Runnable zLabel = () -> { int p = zs.getProgress() * 5; zl.setText("Zoom " + p + " %" + (p == 0 ? " (off: Fit)" : p == 100 ? " (fills the screen, edges cut)" : "")); };
+        Runnable zEnable = () -> { boolean on = fit.getCheckedRadioButtonId() != ID_FIT + 1; zs.setEnabled(on); zl.setAlpha(on ? 1f : 0.4f); zs.setAlpha(on ? 1f : 0.4f); };
+        zLabel.run(); zEnable.run();
+        zs.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar b, int v, boolean user) { zLabel.run(); if (!user) return; if (ga != null) ga.zoom(v * 5); else Prefs.zoomPct(act, game(), v * 5); }
+            @Override public void onStartTrackingTouch(SeekBar b) {}
+            @Override public void onStopTrackingTouch(SeekBar b) {}
+        });
+        zFollow[0] = zEnable;
+        box.addView(zl);
+        box.addView(zs);
+        // PEANUTS end
         if (canFill) note("Fill makes the game draw for this screen's shape, so nothing is stretched and there are no bars: from the next start."
                 + (Profile.of(game()).aspectUntested ? " Untested on this game: it may look wrong or not start; pick Fit to go back." : ""));   // PEANUTS
         note(dev.peanuts.smooth.DevView.panel(act, live ? "Fit keeps the game's shape, Stretch fills the screen; below 100 % the picture is smaller, with black around it. Applies now, kept for this game."

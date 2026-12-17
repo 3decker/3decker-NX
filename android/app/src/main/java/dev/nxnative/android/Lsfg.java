@@ -42,6 +42,12 @@ final class Lsfg {
     /** Motion estimation resolution, % of the picture: 50 by default (at 1280x720 on an Adreno 740, 3x at the game's own 33 fps where 100 % was not worth one
      *  generated frame). The old Auto (0) was the full size: read as 100 */
     static int flow(Context c) { int v = prefs(c).getInt("lsfg_flow", 50); return v <= 0 ? 100 : v; }
+    /** PEANUTS: automatic motion estimation (DM_LSFG_AUTOFLOW): the resolution above is the most it uses, lowered a step while frame generation takes over a quarter of the
+     *  game's frame time on the GPU. On by default; off keeps the chosen resolution. From the next start */
+    static boolean autoFlow(Context c) { return prefs(c).getBoolean("lsfg_autoflow", true); }
+    /** PEANUTS: pause during movies (DM_LSFG_MOVIE): no frames generated while a game movie plays, so a player that takes one picture per game frame keeps its sound in step
+     *  (Super Mario RPG's theater scenes). Off by default; from the next start */
+    static boolean pauseMovies(Context c) { return prefs(c).getBoolean("lsfg_movie", false); }
 
     /** Where the DLL in use came from (for the main screen and the log) */
     static String note = "";
@@ -106,6 +112,8 @@ final class Lsfg {
         env.add("DM_LSFG_MULT=" + multiplier(c));
         env.add("DM_LSFG_TARGET=" + target(c));
         env.add("DM_LSFG_FLOW=" + flow(c));
+        env.add("DM_LSFG_AUTOFLOW=" + (autoFlow(c) ? 25 : 0));   // PEANUTS
+        env.add("DM_LSFG_MOVIE=" + (pauseMovies(c) ? 1 : 0));   // PEANUTS
     }
 
     private static RadioGroup choice(Context c, int[] values, int current, String[] labels, java.util.function.IntConsumer pick) {
@@ -152,6 +160,16 @@ final class Lsfg {
         opts.addView(fixed);
         TextView l3 = new TextView(c); l3.setText("Motion estimation resolution (lower is faster)"); opts.addView(l3);
         opts.addView(choice(c, FLOWS, flow(c), new String[]{"25%", "50%", "75%", "100%"}, v -> { prefs(c).edit().putInt("lsfg_flow", v).commit(); apply.run(); }));
+        CheckBox af = new CheckBox(c);   // PEANUTS: DM_LSFG_AUTOFLOW
+        af.setText("Lower it automatically when the GPU is busy (from the next start)");
+        af.setChecked(autoFlow(c));
+        af.setOnCheckedChangeListener((b, v) -> prefs(c).edit().putBoolean("lsfg_autoflow", v).commit());
+        opts.addView(af);
+        CheckBox mv = new CheckBox(c);   // PEANUTS: DM_LSFG_MOVIE
+        mv.setText("Pause during movies, so cutscenes keep in step with their sound (from the next start)");
+        mv.setChecked(pauseMovies(c));
+        mv.setOnCheckedChangeListener((b, v) -> prefs(c).edit().putBoolean("lsfg_movie", v).commit());
+        opts.addView(mv);
         TextView mode = new TextView(c);   // Eden ports only the performance shader set (lossless_dll.h PerformanceShader); the quality set would need its own chain
         mode.setText(dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set Eden's LSFG uses)"));   // PEANUTS: Developer view off: player words
         mode.setTextSize(12);

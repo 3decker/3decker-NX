@@ -39,12 +39,23 @@ lsfg_plan lsfg_pacer_plan(lsfg_pacer *p, size_t capacity, int multiplier, int ta
 lsfg_plan lsfg_pacer_plan_paced(lsfg_pacer *p, size_t capacity, int multiplier, int target_rate, double now, float sample_interval);
 void lsfg_pacer_reset(lsfg_pacer *p);
 
-// ---------- The chain (lsfg_chain.c), Vulkan; needs the replay's device (vka.h) ----------
+// ---------- The chain (lsfg_chain.c), Vulkan; needs vka.h (vka_fns) ----------
 #ifdef VK_VERSION_1_0
+#include <pthread.h>
 enum { LSFG_MAX_GENERATIONS = 3, LSFG_GENERATION_SLOTS = LSFG_MAX_GENERATIONS * (LSFG_MAX_GENERATIONS + 1) / 2 };
 typedef struct lsfg_chain lsfg_chain;
-// The chain for frames of extent ext (RGBA8 UNORM inputs); flow_scale 0.25..1 is the optical flow's resolution. outs[g] are the images generation g writes (storage, RGBA8)
-lsfg_chain *lsfg_chain_new(const lsfg_modules *mods, VkExtent2D ext, float flow_scale, VkImage outs[LSFG_MAX_GENERATIONS], VkImageView out_views[LSFG_MAX_GENERATIONS]);
+// The device a chain is made on: the replay's (vka_framegen.c) or a guest Vulkan game's own (vka_guest_fg.c). fn holds the device-level entry points the chain calls
+// (vkGetDeviceProcAddr among them); mem_type picks a memory type of bits with want (UINT32_MAX: none); queue_idle waits until q has run everything submitted (0: it did not)
+typedef struct lsfg_dev {
+    VkDevice dev; VkQueue q; uint32_t qf; pthread_mutex_t *qmu; VkDeviceSize ub_align;
+    const vka_fns *fn;
+    uint32_t (*mem_type)(const struct lsfg_dev *d, uint32_t bits, VkMemoryPropertyFlags want);
+    int (*queue_idle)(const struct lsfg_dev *d);
+    void *user;
+} lsfg_dev;
+// The chain for frames of extent ext (RGBA8 UNORM inputs) on device d (which must outlive the chain); flow_scale 0.25..1 is the optical flow's resolution. outs[g] are the
+// images generation g writes (storage, RGBA8)
+lsfg_chain *lsfg_chain_new(const lsfg_dev *d, const lsfg_modules *mods, VkExtent2D ext, float flow_scale, VkImage outs[LSFG_MAX_GENERATIONS], VkImageView out_views[LSFG_MAX_GENERATIONS]);
 void lsfg_chain_free(lsfg_chain *c);   // the GPU must be done with it
 VkImage lsfg_chain_input(lsfg_chain *c, uint64_t count);   // the image game frame count is copied into (GENERAL layout)
 void lsfg_chain_shared(lsfg_chain *c, VkCommandBuffer cb, uint64_t count);                            // after the copy: mipmaps, alpha, beta of frame count
@@ -52,4 +63,19 @@ void lsfg_chain_generate(lsfg_chain *c, VkCommandBuffer cb, uint64_t count, size
 // Diagnostics (DM_LSFG_DUMP, vka_framegen.c): the chain's images worth looking at, in GENERAL layout: the inputs, the flow input, the motion fields. The count returned
 typedef struct { VkImage img; VkExtent2D ext; VkFormat fmt; const char *name; } lsfg_dbg_img;
 int lsfg_chain_debug_images(lsfg_chain *c, lsfg_dbg_img *out, int max);
+
+// PEANUTS: what a frame generation submission measured, for both callers (after Banana Native 0.3.54's vka_framegen.c, GPU time and the still-picture check). One per
+// chain, slots submissions in turn. lsfg_watch_begin and lsfg_watch_end bracket a submission's commands in slot (begin after its first barrier; end with probe set when
+// the shared passes ran, behind a barrier after them); lsfg_watch_take once the slot's fence is signalled, in the order of the submissions (each slot is taken before
+// it is used again). ts_period_ns <= 0: no GPU time
+typedef struct lsfg_watch lsfg_watch;
+lsfg_watch *lsfg_watch_new(const lsfg_dev *d, lsfg_chain *c, int slots, double ts_period_ns);
+void lsfg_watch_free(lsfg_watch *w);   // the GPU must be done with it
+void lsfg_watch_begin(lsfg_watch *w, VkCommandBuffer cb, int slot);
+void lsfg_watch_end(lsfg_watch *w, VkCommandBuffer cb, int slot, int probe, size_t ng, int flow);
+void lsfg_watch_take(lsfg_watch *w, int slot);
+// The average GPU time (ms) of the submissions that generated at flow (0: none yet), and how long ago the last was taken (s); identical probes in a row
+double lsfg_watch_ms(const lsfg_watch *w, int flow, double *age_s);
+void lsfg_watch_forget_ms(lsfg_watch *w);
+uint32_t lsfg_watch_still(const lsfg_watch *w);
 #endif

@@ -26,6 +26,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.ViewGroup;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -124,7 +125,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         SurfaceView surface = new SurfaceView(this);
         gameSurface = surface;
         surface.getHolder().addCallback(this);
+        root.setBackgroundColor(0xFF000000);   // PEANUTS: the bars around a smaller game view (GameActivity.guestView) are black
         root.addView(surface);
+        root.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> { if (r - l != or - ol || b - tp != ob - ot) v.post(this::guestView); });   // PEANUTS: the zoomed guest view follows the screen (fold, rotation)
         // The log's last lines (tail()): bottom left, one block only as high as its text, so it stays clear of the build tag in the corner above
         overlay = overlayText(Gravity.BOTTOM | Gravity.START, 1f);
         root.addView(overlay, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START));
@@ -787,11 +790,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (Prefs.classicPasses(this, id)) env.add("DM_VK_CLASSIC_RP=1");   // Game settings › Classic render passes
         if (Prefs.skipLayersGame(id) && Prefs.skipLayers(this, id)) env.add("DM_VK_SKIP_FS=" + Prefs.skipLayersKeys(id));   // Game settings › Speedhack: Turn off hidden layers
         env.add("DM_VK_PSO_ASYNC=" + (Prefs.psoAsync(this, id) ? 2 : 0));   // Game settings › Background pipelines (an env.txt line of the player's comes later and wins)
+        if (Pack.guestVulkan(id)) env.add("DM_VK_GUEST_PCACHE=" + (Prefs.guestPcache(this, id) ? 1 : 0));   // PEANUTS: Game settings › Shader cache (guest Vulkan games)
         if (Prefs.ramSaver(this, id)) { env.add("DM_MEM_FILEBACK=1"); env.add("DM_MEM_FILEBACK_KINDS=shader,texture"); }   // Game settings › RAM saver: texture pools in a file in TMPDIR, the cache folder (vka_mem.c "File-backed pools"); lines of env.txt or the game's own come later and win
         String padMap = Prefs.padMap(this, id);   // Button mapping (Game settings, Settings): wins over the label swap's A/B for the buttons it names
         if (!padMap.isEmpty()) env.add("DM_PAD_MAP=" + padMap);
         env.add("DM_MOTION_SENS=" + Prefs.motionFactor(this, id));   // Game settings › Controls › Motion sensitivity (the phone's gyro, 50 % unless the player chose; env.txt lines come later and win)
         if (Prefs.stretch(this, id)) env.add("DM_VK_STRETCH=1");   // Game settings › Display › Stretch to screen (or the in-game panel's Picture rows)
+        else if (Prefs.zoom(this, id)) env.add("DM_VK_ZOOM=" + Prefs.zoomPct(this, id));   // PEANUTS: Game settings › Display › Zoom to fill, at its strength (the in-game panel's Zoom slider)
         String aspect = Prefs.aspect(this, id), variant = aspect == null || Profile.of(id) == null ? null : Profile.of(id).aspectVariant(aspect);
         // PEANUTS: aspect_plan rows (aspect_plan.h) are exact-build: pass them, and a shape, only for a main build they name
         boolean aspectPlanOk = prof == null || prof.aspectPlanMatches(BuildCheck.builds(pack).get("main"));
@@ -1171,7 +1176,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             pruneLaunchParams(getCacheDir(), oeParam);
             dev.peanuts.build.ShaderCapture.environment(this, env);   // PEANUTS: isolated silent capture, after user overrides
             for (String k : Readiness.unknownSwitches(user, KNOWN_SWITCHES)) unknownNotes.add(Readiness.unknownLine(k, switchFrom(k, files, id), KNOWN_SWITCHES));
-            boolean stretch = false;
+            boolean stretch = false; int zoom = 0;
             String testCrash = null;
             int picSize = PictureFit.SIZE_MAX;
             float picAspect = 16f / 9f;
@@ -1179,6 +1184,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             for (String kv : env) {   // the last line wins, as for the host
                 if (kv.startsWith("DM_OVERLAY=")) overlayEnv = !kv.substring(11).trim().equals("0");
                 if (kv.startsWith("DM_VK_STRETCH=")) stretch = envOn(kv.substring(14));
+                if (kv.startsWith("DM_VK_ZOOM=")) zoom = Math.max(0, Math.min(100, (int) envNum(kv.substring(11))));   // PEANUTS: the zoom's strength, %
                 if (kv.startsWith("DM_VK_PICTURE_SIZE=")) picSize = PictureFit.size((int) envNum(kv.substring(19)));
                 if (kv.startsWith("DM_VK_PICTURE_ASPECT=")) {   // w:h, as the present reads it
                     String[] wh = kv.substring(21).trim().split(":");
@@ -1189,7 +1195,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             }
             runCtl = ctl == null || ctl.isEmpty() ? null : ctl;
             controls.setAspect(picAspect);
+            controls.setZoom(runZoom = zoom);   // PEANUTS: Display › Zoom to fill
             controls.setPicture(runStretch = stretch, runPictureSize = picSize);
+            guestView();   // PEANUTS: a guest Vulkan game's view for a zoom between Fit and covering
             String[] args = {"nxhost", packDir.getPath()};
             int r = Native.start(args, env.toArray(new String[0]), log.getPath(), files.getPath());
             if (r != 0) throw new IOException("the host did not start (" + r + (r == -1 ? ": a start was already tried in this process" : "") + ")");
@@ -1252,6 +1260,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private static boolean hostRunning;
     /** The run's DM_VK_STRETCH (Game settings › Display, the in-game panel) and DM_VK_PICTURE_SIZE, as the host has them now, for a screen that attaches to the running game */
     private static boolean runStretch;
+    private static int runZoom;   // PEANUTS: the run's DM_VK_ZOOM (Display › Zoom to fill), for a screen that attaches to the running game
     private static int runPictureSize = PictureFit.SIZE_MAX;
     /** The run's live control file (DM_CTL), null when an env line turned it off: the in-game panel's changes then apply at the next start */
     private static String runCtl;
@@ -1265,6 +1274,49 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private static boolean runFill;   // PEANUTS: this run started with Display > Fill (the screen's own shape asked of the game), for the in-game panel's restart line
     boolean runFill() { return runFill; }   // PEANUTS
     int runPictureSize() { return runPictureSize; }
+    int runZoom() { return runZoom; }   // PEANUTS: the zoom's strength this run shows, %
+
+    // PEANUTS begin: a guest Vulkan game (Pack.guestVulkan) queues its own buffers and the compositor scales the queued crop over the whole game view, so a zoom
+    // below covering (DM_VK_ZOOM < 100, 0 = Fit; not stretched) needs a smaller view: the picture's shown part, centred, with black around it. The guest
+    // present crops to that view's shape (DM_VK_GUEST_VIEW_W/_H, vka_guest.c guest_zoom_crop), so nothing is stretched. Other games: the view stays whole
+    private boolean guestViewSet;
+    private void guestView() {
+        if (gameSurface == null || rootView == null) return;
+        boolean guest = Pack.guestVulkan(titleId());
+        int w = rootView.getWidth(), h = rootView.getHeight();
+        if (guest && w > 0 && h > 0 && !runStretch) {   // 0 %: Fit, the picture at its shape with bars (the compositor would stretch it over a whole view)
+            float[] r = PictureFit.rect(w, h, 0.5f, 0.5f, false, runZoom > 0 ? PictureFit.SIZE_MAX : runPictureSize, 16f / 9f, runZoom);
+            int vw = Math.max(1, Math.round(Math.min(1f, r[2]) * w)), vh = Math.max(1, Math.round(Math.min(1f, r[3]) * h));
+            if (runCtl != null) {
+                try (java.io.FileWriter fw = new java.io.FileWriter(runCtl, true)) { fw.write("env DM_VK_GUEST_VIEW_W=" + vw + "\nenv DM_VK_GUEST_VIEW_H=" + vh + "\n"); }
+                catch (IOException e) { Native.note("[RED] zoom: the view size could not be sent to the game (" + e.getMessage() + ")"); }
+            }
+            ViewGroup.LayoutParams old = gameSurface.getLayoutParams();
+            if (old == null || old.width != vw || old.height != vh) gameSurface.setLayoutParams(new FrameLayout.LayoutParams(vw, vh, Gravity.CENTER));
+            guestViewSet = true;
+        } else if (guestViewSet) {
+            if (runCtl != null) {
+                try (java.io.FileWriter fw = new java.io.FileWriter(runCtl, true)) { fw.write("env DM_VK_GUEST_VIEW_W=0\nenv DM_VK_GUEST_VIEW_H=0\n"); } catch (IOException e) { /* the crop then follows the window */ }
+            }
+            gameSurface.setLayoutParams(new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            guestViewSet = false;
+        }
+    }
+
+    /** The in-game panel's Zoom slider: kept for this game and sent to the running game (DM_CTL), the touch mapping and a guest game's view at once */
+    void zoom(int pct) {
+        String id = titleId();
+        pct = Math.max(0, Math.min(100, pct));
+        Prefs.zoomPct(this, id, pct);
+        if (!live()) return;
+        try (java.io.FileWriter w = new java.io.FileWriter(runCtl, true)) { w.write("env DM_VK_ZOOM=" + pct + "\n"); }
+        catch (IOException e) { Native.note("[RED] zoom: the setting could not be sent to the game (" + e.getMessage() + "); it applies at the next start"); return; }
+        if (pct != runZoom) Native.note("picture: zoom " + pct + " % (the in-game panel)");
+        runZoom = pct;
+        controls.setZoom(pct);
+        guestView();
+    }
+    // PEANUTS end
 
     /**
      * The in-game panel's Picture rows: Fit / Stretch and the picture size, kept for this game's next start and sent to the running game as live control lines
@@ -1283,6 +1335,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (stretch != runStretch || sz != runPictureSize) Native.note("picture: " + (stretch ? "stretched" : "fitted") + " at " + sz + " % (the in-game panel)");
         runStretch = stretch; runPictureSize = sz;
         controls.setPicture(stretch, sz);
+        guestView();   // PEANUTS
     }
 
     /**
@@ -1327,7 +1380,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         overlay.setVisibility(View.GONE);
         input = Native.hasInput();
         started = true;
+        controls.setZoom(runZoom);   // PEANUTS
         controls.setPicture(runStretch, runPictureSize);
+        rootView.post(this::guestView);   // PEANUTS
         hostSetup();
         prewarmTick();   // PEANUTS: restore the progress cover after recreation
         // The host is still stopped (the screen that went sent onStop; nothing runs before onStart). It stays paused when it was (the in-game panel's Pause, or a return

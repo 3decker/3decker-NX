@@ -17,6 +17,18 @@ static inline guest_crop_rect guest_buffer_crop(const int xywh[4], uint32_t widt
     return (guest_crop_rect){x, y, x + w, y + h};
 }
 
+// PEANUTS: Display › Zoom to fill (DM_VK_ZOOM): the compositor scales the queued source rectangle to the window, so a rectangle of the window's own shape
+// (ww x wh, as the user sees it) shows the picture unstretched over the whole window. The middle of the crop (or of the whole image) is kept, its edges cut
+static inline guest_crop_rect guest_zoom_crop(guest_crop_rect r, uint32_t iw, uint32_t ih, uint32_t ww, uint32_t wh) {
+    int64_t x0 = r.right ? r.left : 0, y0 = r.right ? r.top : 0, x1 = r.right ? r.right : (int64_t)iw, y1 = r.right ? r.bottom : (int64_t)ih;
+    int64_t w = x1 - x0, h = y1 - y0;
+    if (!ww || !wh || w <= 0 || h <= 0) return r;
+    if (w * wh > h * ww) { int64_t nw = h * ww / wh; if (nw < 1) nw = 1; x0 += (w - nw) / 2; x1 = x0 + nw; }
+    else if (w * wh < h * ww) { int64_t nh = w * wh / ww; if (nh < 1) nh = 1; y0 += (h - nh) / 2; y1 = y0 + nh; }
+    else return r;
+    return (guest_crop_rect){(int32_t)x0, (int32_t)y0, (int32_t)x1, (int32_t)y1};
+}
+
 // AOSP frameworks/native/libs/nativewindow/include/system/window.h: native_window_set_crop
 // is an inline call to perform(NATIVE_WINDOW_SET_CROP, rect), not an NDK export. EGL drivers
 // use this binary-compatible window prefix. Check its magic and size before reading a slot;

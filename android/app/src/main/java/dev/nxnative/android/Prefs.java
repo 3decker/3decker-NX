@@ -107,6 +107,20 @@ final class Prefs {
     static final String[] DISPLAY_NAMES = {"Fit (keep aspect)", "Stretch to screen"};
     static boolean stretch(Context c, String titleId) { return of(c).getBoolean(gameKey("stretch", titleId), false); }
     static void stretch(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("stretch", titleId), on).commit(); }
+    /** PEANUTS: Game settings › Display › Zoom to fill (per game): the picture keeps its shape and covers the whole screen, its edges cut (DM_VK_ZOOM=1; read at the start) */
+    static final String ZOOM_NAME = "Zoom to fill (nothing stretched; the in-game panel's Picture › Zoom sets how far: 100 % no bars, the edges cut)";
+    static boolean zoom(Context c, String titleId) { return zoomPct(c, titleId) > 0; }
+    /** Turning Zoom on keeps a strength chosen before (100 % the first time); off is 0 */
+    static void zoom(Context c, String titleId, boolean on) { int p = zoomPct(c, titleId); zoomPct(c, titleId, on ? (p > 0 ? p : 100) : 0); }
+    /** PEANUTS: the zoom's strength, 0 (Fit) .. 100 % (covers the screen): between, the picture is that share of the way from fitted to covering (DM_VK_ZOOM=<pct>).
+     *  A choice kept by the first Zoom build (a plain on / off) reads as 100 */
+    static int zoomPct(Context c, String titleId) {
+        android.content.SharedPreferences p = of(c);
+        String k = gameKey("zoompct", titleId);
+        if (p.contains(k)) return Math.max(0, Math.min(100, p.getInt(k, 0)));
+        return p.getBoolean(gameKey("zoom", titleId), false) ? 100 : 0;
+    }
+    static void zoomPct(Context c, String titleId, int pct) { of(c).edit().putInt(gameKey("zoompct", titleId), Math.max(0, Math.min(100, pct))).commit(); }
     /** The in-game panel's Picture size (per game): the picture's share of its fitted or stretched size, PictureFit.SIZE_MIN..100 % (DM_VK_PICTURE_SIZE; 100, the default, is not passed) */
     static int pictureSize(Context c, String titleId) { return PictureFit.size(of(c).getInt(gameKey("picture_size", titleId), PictureFit.SIZE_MAX)); }
     static void pictureSize(Context c, String titleId, int pct) { of(c).edit().putInt(gameKey("picture_size", titleId), PictureFit.size(pct)).commit(); }
@@ -600,6 +614,10 @@ final class Prefs {
      *  so a cold cache gives a short pop-in instead of a freeze (Bananza's heaviest area with an empty cache: worst frame 8.1 s → 3.7 s). On by default */
     static boolean psoAsync(Context c, String titleId) { return of(c).getBoolean(gameKey("vk_pso_async", titleId), Recommend.bool(rec(c, titleId, Recommend.PSO_ASYNC), true)); }   // PEANUTS(upstream-candidate)
     static void psoAsync(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("vk_pso_async", titleId), on).commit(); }
+    /** PEANUTS: Game settings › Shader cache (DM_VK_GUEST_PCACHE), guest Vulkan games only: the pipelines the driver compiled are kept in the game's folder and read at
+     *  the next start, so a place that stuttered the first time is smooth on later runs. On by default */
+    static boolean guestPcache(Context c, String titleId) { return of(c).getBoolean(gameKey("vk_guest_pcache", titleId), true); }
+    static void guestPcache(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("vk_guest_pcache", titleId), on).commit(); }
     /**
      * RAM saver (per game, off by default; from Anka Native, NOTICE.md): DM_MEM_FILEBACK=1 with DM_MEM_FILEBACK_KINDS=shader,texture for the host (shader-code pools are
      * file-backed for every game by default; this adds the texture kind), so the game's large write-once texture pools live in a file in the app's cache folder instead of anonymous memory: clean file pages the kernel drops instead of compressing them into

@@ -13,8 +13,24 @@
 #if defined(__ANDROID__)
 #include "../vka.h"
 #include "lsfg.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <unistd.h>
+
+// The device of the chain being made, recorded or freed (lsfg.h lsfg_dev: the replay's or a guest Vulkan game's), set by each entry point: in this file V and vk are
+// that device and its entry points, not the replay's globals. One present thread uses a chain at a time
+static __thread const lsfg_dev *D;
+#define V (*D)
+#define vk (*D->fn)
+static uint32_t mem_type(uint32_t bits, VkMemoryPropertyFlags want) { return D->mem_type(D, bits, want); }
+static void img_layout(VkCommandBuffer cb, VkImage img, VkImageLayout from, VkImageLayout to) {
+    VkImageMemoryBarrier b = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT, .dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+        .oldLayout = from, .newLayout = to, .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED, .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED, .image = img,
+        .subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1}};
+    vk.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, NULL, 0, NULL, 1, &b);
+}
 
 #define LSFG_FORMAT VK_FORMAT_R8G8B8A8_UNORM
 #define LSFG_FLOW_FORMAT VK_FORMAT_R8_UNORM
@@ -27,6 +43,7 @@ typedef struct { VkDescriptorSetLayout dsl; VkPipelineLayout pl; VkPipeline pipe
 typedef struct { struct { float ts; int fi, fis; } key; VkDeviceSize off; } lubo;
 
 struct lsfg_chain {
+    const lsfg_dev *d;
     int bad;
     VkDescriptorPool pool; VkCommandPool cpool;
     VkSampler samp, samp_border, samp_edge;
@@ -54,10 +71,10 @@ struct lsfg_chain {
 // Entry points the replay's table (vka.h) does not carry
 #define LSFG_FNS(X) X(vkDestroyPipeline) X(vkDestroyPipelineLayout) X(vkDestroyDescriptorSetLayout) X(vkDestroyDescriptorPool) X(vkDestroyCommandPool)
 static struct { LSFG_FNS(VKA_DECL) } lk;
-static int lk_load(void) {
-    static int state;
-    if (!state) {
-        state = 1;
+static int lk_load(void) {   // for D's device (again when the device changed)
+    static int state; static VkDevice for_dev;
+    if (!state || for_dev != D->dev) {
+        state = 1; for_dev = D->dev;
 #define LK_LOAD(f) lk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f); if (!lk.f) { VRED("lsfg: no %s", #f); state = -1; }
         LSFG_FNS(LK_LOAD)
 #undef LK_LOAD
@@ -83,7 +100,7 @@ static limg *img_new(lsfg_chain *c, VkExtent2D ext, VkFormat fmt) {
         .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_SAMPLED_BIT};
     VkResult r = vk.vkCreateImage(V.dev, &ci, NULL, &im->img);
     VkMemoryRequirements mr = {0}; if (!r) vk.vkGetImageMemoryRequirements(V.dev, im->img, &mr);
-    VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = mr.size, .memoryTypeIndex = vka_mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0)};
+    VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = mr.size, .memoryTypeIndex = mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)};
     if (!r && ai.memoryTypeIndex == UINT32_MAX) r = VK_ERROR_OUT_OF_DEVICE_MEMORY;
     if (!r) r = vk.vkAllocateMemory(V.dev, &ai, NULL, &im->mem);
     if (!r) r = vk.vkBindImageMemory(V.dev, im->img, im->mem, 0);
@@ -114,6 +131,42 @@ static VkDeviceSize ubo_get(lsfg_chain *c, float flow_scale, float ts, int fi, i
     return u->off;
 }
 
+// PEANUTS: the passes' pipeline cache, kept between runs (after Banana Native 0.3.54's lsfg_chain.c): a file of its own beside the game's, $DM_TEMP (or HOME)/lsfg-<driver>.vkpc,
+// so a chain takes the 25 compute pipelines the driver compiled in an earlier run instead of compiling them at every start (the first chain of a run took 383 ms on
+// an Adreno 750, 15 ms once compiled). One cache per device; written after a chain was made when the driver kept more. DM_LSFG_PCACHE=0 (restart): no file
+static VkPipelineCache g_pc; static VkDevice g_pc_dev; static char g_pc_path[1024]; static size_t g_pc_bytes;
+static void pcache_open(void) {
+    if (g_pc_dev == D->dev) return;
+    g_pc_dev = D->dev; g_pc = VK_NULL_HANDLE; g_pc_bytes = 0; g_pc_path[0] = 0;   // (another device's cache is left: that device may be gone)
+    const char *t = getenv("DM_TEMP"), *home = getenv("HOME"), *dir = t && *t ? t : home, *tag = vka_driver_tag();
+    if (VKA_ENV("DM_LSFG_PCACHE", 1) && dir && *dir) snprintf(g_pc_path, sizeof g_pc_path, "%s/lsfg-%s.vkpc", dir, tag && *tag ? tag : "system");
+    void *data = NULL; size_t n = 0;
+    FILE *f = g_pc_path[0] ? fopen(g_pc_path, "rb") : NULL;
+    if (f) {
+        fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
+        if (sz > 32 && sz < (64l << 20) && (data = malloc((size_t)sz)) && fread(data, 1, (size_t)sz, f) == (size_t)sz) n = (size_t)sz;
+        fclose(f);
+        uint32_t hl = 0, ver = 0;   // (the driver checks the device and its own UUID in the header itself, and ignores another one's data)
+        if (n) { memcpy(&hl, data, 4); memcpy(&ver, (uint8_t *)data + 4, 4); if (hl < 32 || ver != VK_PIPELINE_CACHE_HEADER_VERSION_ONE) n = 0; }
+    }
+    VkPipelineCacheCreateInfo ci = {VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO, .initialDataSize = n, .pInitialData = n ? data : NULL};
+    VkResult r = vk.vkCreatePipelineCache(V.dev, &ci, NULL, &g_pc);
+    if (r && n) { ci.initialDataSize = 0; ci.pInitialData = NULL; n = 0; r = vk.vkCreatePipelineCache(V.dev, &ci, NULL, &g_pc); }
+    if (r) g_pc = VK_NULL_HANDLE; else g_pc_bytes = n;
+    VLOG("lsfg: pipeline cache %s: %zu bytes read%s", g_pc_path[0] ? g_pc_path : "(not kept: DM_LSFG_PCACHE=0)", n, r ? " (no cache: vkCreatePipelineCache failed)" : "");
+    free(data);
+}
+static void pcache_save(void) {
+    size_t n = 0; void *d = NULL;
+    if (!g_pc || !g_pc_path[0] || vk.vkGetPipelineCacheData(V.dev, g_pc, &n, NULL) || n <= g_pc_bytes || !(d = malloc(n))) return;
+    char tmp[1100]; snprintf(tmp, sizeof tmp, "%s.tmp", g_pc_path);
+    FILE *f = vk.vkGetPipelineCacheData(V.dev, g_pc, &n, d) ? NULL : fopen(tmp, "wb");
+    int ok = f && fwrite(d, 1, n, f) == n;
+    if (f && fclose(f)) ok = 0;
+    if (ok && !rename(tmp, g_pc_path)) { VLOG("lsfg: pipeline cache %s: %zu bytes written", g_pc_path, n); g_pc_bytes = n; } else unlink(tmp);
+    free(d);
+}
+
 // A pass: the compute pipeline of shader id with its set layout, one descriptor per binding in the order of types (the bindings lsfg_dll.c renumbered)
 typedef struct { int n; VkDescriptorType t; } lbind;
 static void pass_new(lsfg_chain *c, lpass *p, const lsfg_modules *mods, uint32_t id, const lbind *b, int nb) {
@@ -130,7 +183,7 @@ static void pass_new(lsfg_chain *c, lpass *p, const lsfg_modules *mods, uint32_t
     if (!r) r = m ? vk.vkCreateShaderModule(V.dev, &mi, NULL, &sm) : VK_ERROR_INITIALIZATION_FAILED;
     VkComputePipelineCreateInfo pi = {VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
         .stage = {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_COMPUTE_BIT, .module = sm, .pName = "main"}, .layout = p->pl};
-    if (!r) r = vk.vkCreateComputePipelines(V.dev, VK_NULL_HANDLE, 1, &pi, NULL, &p->pipe);
+    if (!r) r = vk.vkCreateComputePipelines(V.dev, g_pc, 1, &pi, NULL, &p->pipe);   // PEANUTS: g_pc (pcache_open)
     if (sm) vk.vkDestroyShaderModule(V.dev, sm, NULL);
     if (r) { VRED("lsfg: pipeline of shader %u: %d", id, r); c->bad = 1; }
 }
@@ -189,10 +242,13 @@ static void run(VkCommandBuffer cb, const lpass *p, VkDescriptorSet s, uint32_t 
 static VkExtent2D halve(VkExtent2D e) { return (VkExtent2D){(e.width + 1) >> 1, (e.height + 1) >> 1}; }
 
 // ---------- The chain ----------
-lsfg_chain *lsfg_chain_new(const lsfg_modules *mods, VkExtent2D ext, float flow_scale, VkImage outs[LSFG_MAX_GENERATIONS], VkImageView out_views[LSFG_MAX_GENERATIONS]) {
+lsfg_chain *lsfg_chain_new(const lsfg_dev *d, const lsfg_modules *mods, VkExtent2D ext, float flow_scale, VkImage outs[LSFG_MAX_GENERATIONS], VkImageView out_views[LSFG_MAX_GENERATIONS]) {
+    D = d;
     if (!lk_load()) return NULL;
+    pcache_open();   // PEANUTS
     lsfg_chain *c = calloc(1, sizeof *c);
     if (!c) return NULL;
+    c->d = d;
     lwriter w;
     // Descriptor pool, samplers, uniform buffer
     VkDescriptorPoolSize ps[4] = {{S_UBO, DESCRIPTORS_PER_TYPE}, {S_SMP, DESCRIPTORS_PER_TYPE}, {S_TEX, DESCRIPTORS_PER_TYPE}, {S_STO, DESCRIPTORS_PER_TYPE}};
@@ -206,7 +262,7 @@ lsfg_chain *lsfg_chain_new(const lsfg_modules *mods, VkExtent2D ext, float flow_
     VkResult r = vk.vkCreateBuffer(V.dev, &bi, NULL, &c->ubuf);
     VkMemoryRequirements mr = {0}; if (!r) vk.vkGetBufferMemoryRequirements(V.dev, c->ubuf, &mr);
     VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = mr.size,
-        .memoryTypeIndex = vka_mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, 0)};
+        .memoryTypeIndex = mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)};
     if (!r && ai.memoryTypeIndex == UINT32_MAX) r = VK_ERROR_OUT_OF_DEVICE_MEMORY;
     if (!r) r = vk.vkAllocateMemory(V.dev, &ai, NULL, &c->umem);
     if (!r) r = vk.vkBindBufferMemory(V.dev, c->ubuf, c->umem, 0);
@@ -365,16 +421,17 @@ lsfg_chain *lsfg_chain_new(const lsfg_modules *mods, VkExtent2D ext, float flow_
         VkCommandBufferBeginInfo cbi = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
         if (!r) r = vk.vkBeginCommandBuffer(cb, &cbi);
         if (!r) {
-            for (int i = 0; i < c->nimg; i++) vka_img_barrier(cb, c->imgs[i].img, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
-            for (int t = 0; t < LSFG_MAX_GENERATIONS; t++) vka_img_barrier(cb, outs[t], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+            for (int i = 0; i < c->nimg; i++) img_layout(cb, c->imgs[i].img, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+            for (int t = 0; t < LSFG_MAX_GENERATIONS; t++) img_layout(cb, outs[t], VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
             r = vk.vkEndCommandBuffer(cb);
         }
         VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, .commandBufferCount = 1, .pCommandBuffers = &cb};
-        if (!r) { pthread_mutex_lock(&V.qmu); r = vk.vkQueueSubmit(V.q, 1, &si, VK_NULL_HANDLE); pthread_mutex_unlock(&V.qmu); if (!r && !vka_queue_idle()) r = VK_TIMEOUT; }   // (vka_queue_idle: a CPU wait, so a gate holding the queue opens)
+        if (!r) { pthread_mutex_lock(V.qmu); r = vk.vkQueueSubmit(V.q, 1, &si, VK_NULL_HANDLE); pthread_mutex_unlock(V.qmu); if (!r && !D->queue_idle(D)) r = VK_TIMEOUT; }   // (the replay's queue_idle is vka_queue_idle: a CPU wait, so a gate holding the queue opens)
         if (r) { VRED("lsfg: layout setup: %d", r); c->bad = 1; }
     }
     if (c->bad) { lsfg_chain_free(c); return NULL; }
     VLOG("lsfg: chain %ux%u, flow %ux%u (scale %.2f): %d images, %d constant blocks", ext.width, ext.height, c->flow_ext.width, c->flow_ext.height, flow_scale, c->nimg, c->nubo);
+    pcache_save();   // PEANUTS: what the driver compiled for it, for the next run
     return c;
 }
 
@@ -385,6 +442,7 @@ static void pass_free(lpass *p) {
 }
 void lsfg_chain_free(lsfg_chain *c) {
     if (!c) return;
+    D = c->d;
     for (int i = 0; i < c->nimg; i++) {
         if (c->imgs[i].view) vk.vkDestroyImageView(V.dev, c->imgs[i].view, NULL);
         if (c->imgs[i].img) vk.vkDestroyImage(V.dev, c->imgs[i].img, NULL);
@@ -416,6 +474,7 @@ int lsfg_chain_debug_images(lsfg_chain *c, lsfg_dbg_img *out, int max) {
 
 // LsfgChain::DispatchShared: mipmaps of the new frame, the 4 alpha stages at every level, beta
 void lsfg_chain_shared(lsfg_chain *c, VkCommandBuffer cb, uint64_t count) {
+    D = c->d;
     barrier(cb, VK_PIPELINE_STAGE_TRANSFER_BIT | VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT | VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT,
             VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT);
     run(cb, &c->mip_pass, c->mip_sets[count % 2], groups(c->flow_ext.width, 6), groups(c->flow_ext.height, 6));
@@ -437,6 +496,7 @@ void lsfg_chain_shared(lsfg_chain *c, VkCommandBuffer cb, uint64_t count) {
 
 // LsfgChain::DispatchGeneration: gamma at each level (delta at the finest three) for the generation's slot, then generate into its output
 void lsfg_chain_generate(lsfg_chain *c, VkCommandBuffer cb, uint64_t count, size_t ngen, size_t gen) {
+    D = c->d;
     size_t slot = gen_slot(ngen, gen); int h = (int)(count % HIST);
     for (int i = 0; i < MIPS; i++) {
         __typeof__(c->gamma[0]) *g = &c->gamma[i];
@@ -453,4 +513,112 @@ void lsfg_chain_generate(lsfg_chain *c, VkCommandBuffer cb, uint64_t count, size
     cbar(cb);
     run(cb, &c->gen_pass, c->gen_sets[slot][gen][count % 2], groups(c->out_ext.width, 4), groups(c->out_ext.height, 4));
 }
+
+// ---------- PEANUTS: lsfg_watch (lsfg.h), after Banana Native 0.3.54's vka_framegen.c (gputime_*, probe_*) ----------
+// GPU time: a timestamp after a submission's first barrier and one before its end, read when the slot is taken. The still-picture probe: the flow input at a quarter
+// of its size (R8: 240x135 at 1080p and flow 50 %), which the shared passes write from the game frame, copied into a host-visible buffer behind them and compared byte
+// for byte with the frame before. Exact equality only: a frame that changes at all counts as moving
+enum { PROBE_MIP = 2, WATCH_SLOTS = 4 };
+struct lsfg_watch {
+    const lsfg_dev *d; int slots;
+    VkQueryPool qp; PFN_vkCreateQueryPool create; PFN_vkDestroyQueryPool destroy; PFN_vkCmdResetQueryPool reset; PFN_vkCmdWriteTimestamp write; PFN_vkGetQueryPoolResults get; double tick;
+    VkImage probe_img; VkExtent2D probe_ext; VkBuffer buf; VkDeviceMemory mem; uint8_t *map, *last; VkDeviceSize stride; int have_last;
+    struct { int timed, probed, flow; size_t ng; } s[WATCH_SLOTS];
+    double ms, at; int ms_flow; uint32_t still;
+};
+static double watch_now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec / 1e9; }
+lsfg_watch *lsfg_watch_new(const lsfg_dev *d, lsfg_chain *c, int slots, double ts_period_ns) {
+    D = d;
+    if (slots > WATCH_SLOTS) return NULL;
+    lsfg_watch *w = calloc(1, sizeof *w);
+    if (!w) return NULL;
+    w->d = d; w->slots = slots;
+    if (ts_period_ns > 0) {
+        w->create = (PFN_vkCreateQueryPool)vk.vkGetDeviceProcAddr(V.dev, "vkCreateQueryPool");
+        w->destroy = (PFN_vkDestroyQueryPool)vk.vkGetDeviceProcAddr(V.dev, "vkDestroyQueryPool");
+        w->reset = (PFN_vkCmdResetQueryPool)vk.vkGetDeviceProcAddr(V.dev, "vkCmdResetQueryPool");
+        w->write = (PFN_vkCmdWriteTimestamp)vk.vkGetDeviceProcAddr(V.dev, "vkCmdWriteTimestamp");
+        w->get = (PFN_vkGetQueryPoolResults)vk.vkGetDeviceProcAddr(V.dev, "vkGetQueryPoolResults");
+        VkQueryPoolCreateInfo qi = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = 2u * (uint32_t)slots};
+        if (!w->create || !w->destroy || !w->reset || !w->write || !w->get || w->create(V.dev, &qi, NULL, &w->qp)) { w->qp = VK_NULL_HANDLE; VLOG("lsfg: no GPU timestamps (automatic flow is off)"); }
+        w->tick = ts_period_ns;
+    }
+    const limg *m = c->mip[PROBE_MIP];
+    w->probe_img = m->img; w->probe_ext = m->ext;
+    VkDeviceSize n = (VkDeviceSize)m->ext.width * m->ext.height; w->stride = (n + 255) & ~(VkDeviceSize)255;
+    VkBufferCreateInfo bi = {VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, .size = w->stride * (VkDeviceSize)slots, .usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT};
+    VkResult r = n ? vk.vkCreateBuffer(V.dev, &bi, NULL, &w->buf) : VK_ERROR_INITIALIZATION_FAILED;
+    VkMemoryRequirements mr = {0}; if (!r) vk.vkGetBufferMemoryRequirements(V.dev, w->buf, &mr);
+    uint32_t t = r ? UINT32_MAX : mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+    VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = mr.size, .memoryTypeIndex = t};
+    if (!r && t == UINT32_MAX) r = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+    if (!r) r = vk.vkAllocateMemory(V.dev, &ai, NULL, &w->mem);
+    if (!r) r = vk.vkBindBufferMemory(V.dev, w->buf, w->mem, 0);
+    void *map = NULL; if (!r) r = vk.vkMapMemory(V.dev, w->mem, 0, VK_WHOLE_SIZE, 0, &map);
+    if (!r && !(w->last = malloc((size_t)n))) r = VK_ERROR_OUT_OF_HOST_MEMORY;
+    if (r) {
+        VRED("lsfg: still-picture buffer: %d (the check is off)", r);
+        if (w->buf) vk.vkDestroyBuffer(V.dev, w->buf, NULL);
+        if (w->mem) vk.vkFreeMemory(V.dev, w->mem, NULL);
+        w->buf = VK_NULL_HANDLE; w->mem = VK_NULL_HANDLE; free(w->last); w->last = NULL;
+    } else w->map = map;
+    return w;
+}
+void lsfg_watch_free(lsfg_watch *w) {
+    if (!w) return;
+    D = w->d;
+    if (w->qp) w->destroy(V.dev, w->qp, NULL);
+    if (w->buf) vk.vkDestroyBuffer(V.dev, w->buf, NULL);
+    if (w->mem) vk.vkFreeMemory(V.dev, w->mem, NULL);
+    free(w->last); free(w);
+}
+void lsfg_watch_begin(lsfg_watch *w, VkCommandBuffer cb, int slot) {
+    if (!w || slot < 0 || slot >= w->slots) return;
+    w->s[slot].timed = 0; w->s[slot].probed = 0;
+    if (!w->qp) return;
+    w->reset(cb, w->qp, 2u * (uint32_t)slot, 2);
+    w->write(cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, w->qp, 2u * (uint32_t)slot);
+    w->s[slot].timed = 1;
+}
+void lsfg_watch_end(lsfg_watch *w, VkCommandBuffer cb, int slot, int probe, size_t ng, int flow) {
+    if (!w || slot < 0 || slot >= w->slots) return;
+    D = w->d;
+    w->s[slot].ng = ng; w->s[slot].flow = flow;
+    if (w->s[slot].timed) w->write(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, w->qp, 2u * (uint32_t)slot + 1);
+    if (probe && w->buf) {
+        VkMemoryBarrier mb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT, .dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT};
+        vk.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 1, &mb, 0, NULL, 0, NULL);
+        VkBufferImageCopy pc = {(VkDeviceSize)slot * w->stride, 0, 0, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {0, 0, 0}, {w->probe_ext.width, w->probe_ext.height, 1}};
+        vk.vkCmdCopyImageToBuffer(cb, w->probe_img, VK_IMAGE_LAYOUT_GENERAL, w->buf, 1, &pc);
+        VkMemoryBarrier hb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT, .dstAccessMask = VK_ACCESS_HOST_READ_BIT};
+        vk.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0, 1, &hb, 0, NULL, 0, NULL);
+        w->s[slot].probed = 1;
+    }
+}
+void lsfg_watch_take(lsfg_watch *w, int slot) {
+    if (!w || slot < 0 || slot >= w->slots) return;
+    D = w->d;
+    if (w->s[slot].timed) {
+        w->s[slot].timed = 0;
+        uint64_t t[2];
+        if (!w->get(V.dev, w->qp, 2u * (uint32_t)slot, 2, sizeof t, t, 8, VK_QUERY_RESULT_64_BIT) && t[1] > t[0] && w->s[slot].ng) {
+            double ms = (double)(t[1] - t[0]) * w->tick / 1e6;
+            if (w->ms_flow != w->s[slot].flow) { w->ms_flow = w->s[slot].flow; w->ms = 0; }
+            w->ms = w->ms > 0 ? w->ms + (ms - w->ms) * 0.1 : ms; w->at = watch_now();
+        }
+    }
+    if (w->s[slot].probed) {
+        w->s[slot].probed = 0;
+        size_t n = (size_t)w->probe_ext.width * w->probe_ext.height; const uint8_t *p = w->map + (size_t)slot * w->stride;
+        w->still = w->have_last && !memcmp(p, w->last, n) ? w->still + 1 : 0;
+        memcpy(w->last, p, n); w->have_last = 1;
+    }
+}
+double lsfg_watch_ms(const lsfg_watch *w, int flow, double *age_s) {
+    int ok = w && w->ms_flow == flow && w->ms > 0;
+    if (age_s) *age_s = ok ? watch_now() - w->at : 1e9;
+    return ok ? w->ms : 0;
+}
+void lsfg_watch_forget_ms(lsfg_watch *w) { if (w) { w->ms = 0; w->at = 0; } }
+uint32_t lsfg_watch_still(const lsfg_watch *w) { return w ? w->still : 0; }
 #endif

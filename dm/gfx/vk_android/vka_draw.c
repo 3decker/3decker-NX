@@ -1505,6 +1505,14 @@ static int ssbo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
     // first run (or, not placed, is counted below), so games without virtual pools bind as before (nvn_sparse_run is 0 at once while no virtual pool exists)
     uint64_t ph;
     if (want && run < want && nvn_sparse_run(addr, 1, &ph) > 0) { VkBuffer wb; VkDeviceSize wo; uint64_t wr = vka_vwin_run(addr, want, &wb, &wo); if (wr) { b = wb; o = wo; run = wr; } }
+    // PEANUTS: DM_VK_SB_PLACE (default 1): a storage buffer in a pool placed only when the GPU is given an address in it, whose address the game took without a call that
+    // places it (an NVN2 game binds addresses it computed itself), places that pool at the bind, as a buffer in a virtual pool is (vka_gpu_addr_run); it was left unbound
+    if (!run && VKA_ENV("DM_VK_SB_PLACE", 1)) {
+        void mtl_pool_need(const void *addr, uint64_t len, const char *why);
+        mtl_pool_need((const void *)(uintptr_t)addr, want ? want : 1, "a storage buffer bound by its address");
+        run = vka_gpu_addr_run(addr, size ? size : V.sb_range, &b, &o);
+        if (run) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("storage buffer at %#llx: its pool placed at the bind (DM_VK_SB_PLACE)", (unsigned long long)addr); }
+    }
     if (!run) { UNPLACED(UNP_STORAGE, addr); VRED_ONCE("storage buffer at %#llx is not in placed guest RAM: it is not bound", (unsigned long long)addr); return 0; }   // PEANUTS: counted
     if (run > V.sb_range) run = V.sb_range;
     *bi = (VkDescriptorBufferInfo){b, o, run}; return 1;

@@ -118,6 +118,8 @@ final class TouchControls extends View {
      *  host the same values): touches map to the rectangle the present draws (PictureFit.rect) */
     private float aspect = 16f / 9f;   // the picture's shape when fitted (DM_VK_PICTURE_ASPECT: 4:3 with Game settings › Aspect ratio 4:3)
     void setAspect(float a) { if (a > 0 && a != aspect) { aspect = a; layout(getWidth(), getHeight()); invalidate(); } }
+    private int zoom;   // PEANUTS: Display › Zoom to fill (DM_VK_ZOOM=<pct>): the picture grows at its own shape toward covering the view, so touches map past its cut edges (PictureFit.rect)
+    void setZoom(int z) { if (z != zoom) { zoom = z; layout(getWidth(), getHeight()); invalidate(); } }
     void setPicture(boolean on, int sizePct) {
         int sz = PictureFit.size(sizePct);
         boolean known = pictureKnown;
@@ -420,7 +422,7 @@ final class TouchControls extends View {
             }
             prof = key; load();
         }
-        float[] p = PictureFit.rect(w, h, placeX, placeY, stretch, pictureSize, aspect);
+        float[] p = PictureFit.rect(w, h, placeX, placeY, stretch, pictureSize, aspect, zoom);
         picX = p[0]; picY = p[1]; picW = p[2]; picH = p[3];
         if (input) {
             Native.picturePlace(placeX, placeY); Native.touchLayout(w, h, picX, picY, picW, picH);

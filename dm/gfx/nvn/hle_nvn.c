@@ -1813,7 +1813,10 @@ NVN(nvnCommandBufferBindMultisampleState, void, NVNcommandBuffer *c, const NVNmu
 NVN(nvnCommandBufferBindPolygonState, void, NVNcommandBuffer *c, const NVNpolygonState *st) { bind_state(c, 4, st, sizeof(poly_st)); }
 NVN(nvnCommandBufferBindDepthStencilState, void, NVNcommandBuffer *c, const NVNdepthStencilState *st) { bind_state(c, 5, st, sizeof(ds_st)); }
 NVN(nvnCommandBufferBindVertexAttribState, void, NVNcommandBuffer *c, int n, const NVNvertexAttribState *st) {
-    if (n < 0 || n > 16) { LOG("[RED] BindVertexAttribState n=%d", n); return; }
+    if (n < 0 || n > 32) { LOG("[RED] BindVertexAttribState n=%d", n); return; }
+    // NVN2 takes more than NVN's 16 attributes (Yoshi and the Mysterious Book binds 17 on every draw). Dropping the whole bind left the previous mesh's formats and
+    // offsets on this mesh, so its draw read garbage; the first 16 are kept, and a shader input past them reads the default attribute (vin_build)
+    if (n > 16) { static _Atomic int red; if (atomic_fetch_add(&red, 1) < 4) LOG("[RED] BindVertexAttribState n=%d: the first 16 are bound, the rest read (0, 0, 0, 1)", n); n = 16; }
     p_bind_vattr *r = RECN(c, OP_BIND_VATTR, p_bind_vattr, st, n); r->first = 0; r->n = n; memcpy(r->st, st, 4 * n);
 }
 NVN(nvnCommandBufferBindVertexStreamState, void, NVNcommandBuffer *c, int n, const NVNvertexStreamState *st) {
