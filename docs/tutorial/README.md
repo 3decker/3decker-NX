@@ -239,8 +239,10 @@ tengas abierta.
    Ejemplo real:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "D:\Juegos\Mario vs. Donkey Kong.nup" -Apk "C:\Users\Ana\Downloads\3decker-nx-1.3.1.apk"
+   powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "D:\Juegos\Mario vs. Donkey Kong.nup" -Apk "$env:USERPROFILE\Downloads\3decker-nx-1.3.1.apk"
    ```
+
+   `$env:USERPROFILE\Downloads` es tu carpeta **Descargas**: si la APK está ahí, puedes dejar esa parte tal cual.
 
    > **Truco para las rutas:** en el Explorador, haz clic derecho en el archivo › **Copiar como ruta de acceso**, y pégala en el
    > comando. Ya trae las comillas, así que borra las comillas del ejemplo antes de pegarla.
