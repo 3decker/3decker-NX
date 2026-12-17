@@ -36,7 +36,7 @@
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** From 1.1.8, 3decker-NX runs **206 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **207 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -69,7 +69,8 @@ What it adds over Peanuts Native:
 | Kingdom Hearts Re:Chain of Memories | `010090C022978002` | New profile |
 | Kingdom Hearts Birth by Sleep Final Mix | `010090C022978004` | New profile |
 | MARVEL Cosmic Invasion | `010059D020C26000` | New profile (guest Vulkan, provisional); frame generation pauses during its movies |
-| Mortal Kombat 1 | `01006560184E6000` | New profile, provisional: shaders split, not yet tested on a device |
+| Princess Peach Showtime! | `01007A3009184000` | New profile (1.3.1), with an Unreal heap fix in 1.3.2 so it no longer crashes; tested on a Galaxy Z Fold 6 |
+| Mortal Kombat 1 | `01006560184E6000` | New profile; tested on a Galaxy Z Fold 6 |
 | Yoshi and the Mysterious Book (Switch 2) | `0400245021D2C000` | Profile from Cherry Native, plus two graphics fixes; still missing characters |
 | Super Mario Galaxy | `010099C022B96000` | Runs on Android through guest Vulkan (the fixes below) and is in the app's game list |
 | Super Mario Galaxy 2 | `0100FD8022DAA000` | The same as Super Mario Galaxy |
