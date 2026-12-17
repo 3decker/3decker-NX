@@ -69,7 +69,7 @@ public final class PictureActivity extends Activity {
         root.addView(barHolder, wide ? new LinearLayout.LayoutParams(PUi.dp(this, 300), ViewGroup.LayoutParams.MATCH_PARENT)
                 : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         barHolder.setOnApplyWindowInsetsListener((v, ins) -> {   // the page draws edge to edge: the bar keeps clear of the system bars, as Bottom's half did
-            android.graphics.Insets bars = ins.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+            android.graphics.Insets bars = dev.nxnative.android.Compat.barsCutout(ins);
             v.setPadding(wide ? 0 : bars.left, wide ? bars.top : 0, bars.right, bars.bottom);
             return ins;
         });

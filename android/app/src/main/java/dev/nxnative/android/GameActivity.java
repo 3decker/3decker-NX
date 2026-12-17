@@ -256,16 +256,20 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * (OverlayInset). The views get it as margins, the blocks the host draws as transparent margin in their bitmaps (Overlay.Block.inset)
      */
     private void insetOverlay(android.view.WindowInsets in) {
-        android.view.RoundedCorner tl = in.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_LEFT), tr = in.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_RIGHT),
-                bl = in.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT);
+        int rtl = 0, rtr = 0, rbl = 0;   // 3DECKER-NX: RoundedCorner is Android 12+; before it no corner radius (the cutout alone)
+        if (Build.VERSION.SDK_INT >= 31) {
+            android.view.RoundedCorner tl = in.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_LEFT), tr = in.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_RIGHT),
+                    bl = in.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT);
+            rtl = tl == null ? 0 : tl.getRadius(); rtr = tr == null ? 0 : tr.getRadius(); rbl = bl == null ? 0 : bl.getRadius();
+        }
         android.view.DisplayCutout cut = in.getDisplayCutout();
         int cl = cut == null ? 0 : cut.getSafeInsetLeft(), ct = cut == null ? 0 : cut.getSafeInsetTop(), cr = cut == null ? 0 : cut.getSafeInsetRight();
-        int[] a = OverlayInset.topLeft(tl == null ? 0 : tl.getRadius(), cl, ct), b = OverlayInset.topRight(tr == null ? 0 : tr.getRadius(), cr, ct);
+        int[] a = OverlayInset.topLeft(rtl, cl, ct), b = OverlayInset.topRight(rtr, cr, ct);
         tagBlock.inset(a[0], a[1], 0);
         fpsBlock.inset(0, b[1], b[0]);
         margins(tag, a[0], a[1], 0);
         margins(fps, 0, b[1], b[0]);
-        int[] c = OverlayInset.topLeft(bl == null ? 0 : bl.getRadius(), cl, 0);   // the log block, bottom left: sideways by the corner, up by the same as a top one down
+        int[] c = OverlayInset.topLeft(rbl, cl, 0);   // the log block, bottom left: sideways by the corner, up by the same as a top one down
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) overlay.getLayoutParams();
         if (lp.leftMargin != c[0] || lp.bottomMargin != c[1]) { lp.leftMargin = c[0]; lp.bottomMargin = c[1]; overlay.requestLayout(); }
     }
@@ -487,7 +491,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     // PEANUTS begin: the active display reports the compositor's required buffer-queue lead, independent of nominal refresh.
     private void presentationDeadlineUpdate() {
-        android.view.Display display = getDisplay();
+        android.view.Display display = Compat.display(this);
         Native.presentationDeadlineSet(display == null ? 0 : display.getPresentationDeadlineNanos());
     }
     // PEANUTS end
@@ -609,7 +613,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (testSave != null || "recovering".equals(saveHow)) return;
         if (!dev.peanuts.settings.ModsSection.codeModsOn(this, id, game, packDir)) return;   // games with code mods only (owner 2026-11-26)
         File shared = Prefs.backupsDir(game, saveId), appRoot = AppStorage.root(this);
-        File backups = SaveZip.export(shared, appRoot, android.os.Environment.isExternalStorageManager() && SaveZip.writable(shared)) ? SaveZip.appBackups(appRoot, saveId) : shared;
+        File backups = SaveZip.export(shared, appRoot, dev.nxnative.android.Compat.allFiles() && SaveZip.writable(shared)) ? SaveZip.appBackups(appRoot, saveId) : shared;
         String start = BuildConfig.VERSION_NAME + " " + BuildConfig.NX_COMMIT + "\t" + packDir.getAbsolutePath() + "\t" + save.getAbsolutePath();
         String note;
         try {
@@ -675,17 +679,17 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     /** The display's refresh rate in whole Hz (60, 90, 120...), 60 when it can't be read */
     private int displayHz() {
-        android.view.Display d = getDisplay();
+        android.view.Display d = Compat.display(this);
         int hz = d == null ? 60 : Math.round(d.getRefreshRate());
         return hz >= 30 && hz <= 240 ? hz : 60;
     }
 
     private int capDisplayHz(int maximum) {
-        return Math.max(60, Math.min(maximum, Math.max(displayHz(), Prefs.displayMaxHz(getDisplay()))));   // PEANUTS: the menus' display rule (Prefs.displayMaxHz)
+        return Math.max(60, Math.min(maximum, Math.max(displayHz(), Prefs.displayMaxHz(Compat.display(this)))));   // PEANUTS: the menus' display rule (Prefs.displayMaxHz)
     }
     /** PEANUTS: the frame limit a stored one runs at on this game's display: a 90 or 120 above the display's highest refresh rate is kept and runs at that rate (fps cap audit B5) */
-    private int onScreen(int stored) { return FrameRateCaps.onScreen(stored, Prefs.displayMaxHz(getDisplay())); }
-    private int limitRate(int stored) { return FrameRateCaps.limitRate(stored, Prefs.displayMaxHz(getDisplay())); }
+    private int onScreen(int stored) { return FrameRateCaps.onScreen(stored, Prefs.displayMaxHz(Compat.display(this))); }
+    private int limitRate(int stored) { return FrameRateCaps.limitRate(stored, Prefs.displayMaxHz(Compat.display(this))); }
 
     // The native run survives Activity recreation (attach); keep its launch timing mode too.
     private static boolean gameOwnedAtStart;
@@ -731,7 +735,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // (Pack.variantReady: its code cuts matched this main build and its RomFS rows the player's files); else the game starts as it is, Game owned, and says why
         fpsVariantAtStart = null; fpsVariantMissing = false;
         if (prof != null && prof.hasFpsVariant() && Prefs.limited(id) && fpsModeAtStart != FrameRateCaps.GAME_OWNED) {
-            String fv = prof.fpsVariant(FrameRateCaps.limitRate(fpsModeAtStart, Prefs.displayMaxHz(getDisplay())));
+            String fv = prof.fpsVariant(FrameRateCaps.limitRate(fpsModeAtStart, Prefs.displayMaxHz(Compat.display(this))));
             if (fv != null && pack != null && pack.variantReady(fv)) fpsVariantAtStart = fv;
             else if (fv != null) {   // PEANUTS: a cap without a variant of its own (Ys X: Nordics' 30; its 60 starts one) starts the game's own code at that cap, not Game owned
                 fpsVariantMissing = true;
@@ -816,7 +820,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         } else if (aspect != null && Profile.of(id) != null && Arrays.asList(Profile.of(id).cameraAspects.split(",")).contains(aspect)) {   // a shape the host's camera patch follows (game.tsv aspect rows): the picture at that shape, no variant
             env.add("DM_VK_PICTURE_ASPECT=" + aspect);
         } else if (ScreenShape.CHOICE.equals(aspect) && GameSettings.fillable(Profile.of(id), BuildCheck.builds(pack).get("main"))) {   // PEANUTS: fillable, so aspect_plan rows alone do (Display › Fill)   // Screen shape: the window's own shape (ScreenShape), read now, once; a 16:9-ish window passes nothing
-            android.graphics.Rect b = getWindowManager().getCurrentWindowMetrics().getBounds();
+            android.graphics.Rect b = Compat.windowBounds(this);
             String shape = ScreenShape.ratio(b.width(), b.height(), orientationFixed());
             if (shape != null) env.add("DM_VK_PICTURE_ASPECT=" + shape);
             shapeNote = ("[nxlaunch] aspect ratio: screen shape, window " + b.width() + "x" + b.height() + (orientationFixed() ? " (landscape)" : "") + (shape == null ? ": about 16:9, nothing passed" : " -> " + shape));
@@ -1443,7 +1447,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (inputManager != null) inputManager.unregisterInputDeviceListener(this);
         if (audio != null) {
             if (focus != null) audio.abandonAudioFocusRequest(focus);
-            if (audioMode != null) { audio.removeOnModeChangedListener(audioMode); audioMode = null; }   // PEANUTS: Play with other apps' sound
+            if (audioMode != null && Build.VERSION.SDK_INT >= 31) { audio.removeOnModeChangedListener(audioMode); audioMode = null; }   // PEANUTS: Play with other apps' sound
             if (route != null) { audio.unregisterAudioDeviceCallback(route); route = null; }
         }
         if (activeInstance == this) activeInstance = null;
@@ -1500,7 +1504,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 }
                 android.content.Intent cur = a.getIntent();
                 String card = cur.getStringExtra("peanuts_list_id");
-                int display = a.getDisplay() != null ? a.getDisplay().getDisplayId() : android.view.Display.DEFAULT_DISPLAY;
+                int display = Compat.display(a) != null ? Compat.display(a).getDisplayId() : android.view.Display.DEFAULT_DISPLAY;
                 android.content.Intent sw = new android.content.Intent(a, ProgramSwitchActivity.class)
                         .putExtra("old_pid", android.os.Process.myPid())
                         .putExtra("card_id", card == null || card.isEmpty() ? cur.getStringExtra("title_id") : card)
@@ -1725,8 +1729,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // beside a video in picture-in-picture or music, and only a phone call interrupts it, through the audio mode (AudioFocus.interrupts), which also ends an
         // interruption the screen that went saw once the call is over. Off: the focus request below, as before
         if (dev.peanuts.PeanutsPrefs.mixAudio(this)) {
-            audioMode = m -> Native.audioInterrupt(AudioFocus.interrupts(m));
-            audio.addOnModeChangedListener(getMainExecutor(), audioMode);
+            if (Build.VERSION.SDK_INT >= 31) {   // 3DECKER-NX: the audio mode listener is Android 12+; on Android 10 a call does not pause the game's sound
+                audioMode = m -> Native.audioInterrupt(AudioFocus.interrupts(m));
+                audio.addOnModeChangedListener(getMainExecutor(), audioMode);
+            }
             Native.audioInterrupt(AudioFocus.interrupts(audio.getMode()));
             Native.note("audio: playing with other apps' sound, no audio focus (Settings › App › Extras)");
         } else {
@@ -1960,20 +1966,17 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private boolean orientationFixed() {
         // DeX or another external display (PR #73): the activity's own display is not the default one, so the desktop sizes the window and the monitor's orientation decides.
         // The activity's display is what counts: screen recording, casting and virtual displays appear in DisplayManager.getDisplays() and must not unlock the phone.
-        android.view.Display d = getDisplay();
+        android.view.Display d = Compat.display(this);
         if (d != null && d.getDisplayId() != android.view.Display.DEFAULT_DISPLAY) return false;
-        android.graphics.Rect b = getWindowManager().getMaximumWindowMetrics().getBounds();
+        android.graphics.Rect b = Compat.maxBounds(this);
         return GameOrientation.fixedLandscape(b.width(), b.height(), getResources().getDisplayMetrics().density, Prefs.rotationAuto(this));
     }
 
     /** Full screen: the status and navigation bars (and the swipe handle) are hidden, a swipe from the edge shows them for a moment; the picture also runs under a display cutout */
     private void immersive() {
         getWindow().getAttributes().layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        getWindow().setDecorFitsSystemWindows(false);
-        android.view.WindowInsetsController c = getWindow().getInsetsController();
-        if (c == null) return;
-        c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        c.hide(android.view.WindowInsets.Type.systemBars());
+        Compat.edgeToEdge(getWindow());
+        Compat.hideBars(getWindow());
     }
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
@@ -1985,7 +1988,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // frame (Choreographer): up to one display refresh late (16.7 ms at 60 Hz), later when the main thread is busy then. Unbuffered, each reaches onGenericMotionEvent
         // and the host (Native.axes) as it arrives; the game reads it at its next input read. Button presses (key events) were never batched. Asked of the window's root
         // once it is attached (focus), so its ViewRootImpl takes it (View.requestUnbufferedDispatch(int), API 30)
-        if (hasFocus) getWindow().getDecorView().requestUnbufferedDispatch(InputDevice.SOURCE_CLASS_JOYSTICK);
+        if (hasFocus) Compat.unbufferedDispatch(getWindow().getDecorView(), InputDevice.SOURCE_CLASS_JOYSTICK);
     }
 
     @Override public void onTopResumedActivityChanged(boolean top) { super.onTopResumedActivityChanged(top); topResumed = top; if (top) dev.peanuts.Companion.gameOnTop(this); else if (started) pinStart(); }   // PEANUTS: back in front (Recents may have moved it to another display): the game goes back to its display, the companion where it belongs (#183)

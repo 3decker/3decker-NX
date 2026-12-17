@@ -44,8 +44,13 @@ if (nxRelease && !(signStore && signAlias && signPass && new File(signStore).isF
 // PEANUTS begin: Android 12 support (upstream v0.3.41's -PnxMinSdk switch, groundwork there): the APK's minSdk is 31 (Android 12/12L) by default here, where
 // upstream keeps 33. -PnxMinSdk=32 or 33 raises it again; only 31..33 are accepted. The launcher runs on 31/32 (every API 33 call has a SDK_INT guard, lint's
 // NewApi check finds none unguarded: dm/tools/tests/test_android_api31.py); games still need Android 13 or a Vulkan 1.3 driver (Readiness's android.sdk row)
-def nxMinSdk = (providers.gradleProperty('nxMinSdk').getOrElse('31') as int)
-if (nxMinSdk < 31 || nxMinSdk > 33) throw new GradleException("nxMinSdk must be 31, 32 or 33, not $nxMinSdk")
+// 3DECKER-NX: -PnxFlavor=standard (default) | legacy (Cherry Native Legacy's idea: Android 10+, Vulkan 1.1/1.2 in the Switch 1 replay under NX_VK_LEGACY, no Switch 2 side,
+// no frame generation; settings.gradle leaves :s2 out). Its APK is 3decker-nx-legacy-<version>.apk, and its updater takes that asset (UpdateCheck.FLAVOR)
+def nxFlavor = providers.gradleProperty('nxFlavor').getOrElse('standard')
+if (!(nxFlavor in ['standard', 'legacy'])) throw new GradleException("nxFlavor must be standard or legacy, not $nxFlavor")
+def nxLegacy = nxFlavor == 'legacy'
+def nxMinSdk = (providers.gradleProperty('nxMinSdk').getOrElse(nxLegacy ? '29' : '31') as int)
+if (nxMinSdk < (nxLegacy ? 29 : 31) || nxMinSdk > 33) throw new GradleException("nxMinSdk must be ${nxLegacy ? 29 : 31}..33 for the $nxFlavor flavor, not $nxMinSdk")
 // PEANUTS end
 def nxAppId = providers.gradleProperty('nxAppId').getOrElse(nxApp)   // PEANUTS: -PnxAppId=<suffix> (with -PnxApp=peanuts) installs a development build beside the Peanuts Native app, with its own data
 if (nxAppId && !(nxAppId ==~ /[a-z][a-z0-9]*/)) throw new GradleException("nxAppId must be lower-case letters and digits, not $nxAppId")   // PEANUTS
@@ -66,7 +71,7 @@ def peanutsVersionFile = file('../../peanuts/VERSION')
 def peanutsVersion = providers.gradleProperty('nxVersion').getOrElse(peanutsVersionFile.isFile() ? peanutsVersionFile.text.trim() : '0.0.0')
 def nxPeanutsId = nxApp == 'peanuts' ? "3decker-nx-${peanutsVersion}" + (nxRelease ? '' : '-dev') : ''
 // Lossless Scaling frame generation (GPL-3.0-or-later, dm/gfx/vk_android/lsfg): in by default, which makes the APK GPL-3.0-or-later; -PnxLsfg=false builds without it (the packer's libdmsh_xlate.so is GPL-3.0-or-later too: android/NOTICE.md)
-def nxLsfg = providers.gradleProperty('nxLsfg').getOrElse('true') != 'false'
+def nxLsfg = !nxLegacy && providers.gradleProperty('nxLsfg').getOrElse('true') != 'false'   // 3DECKER-NX: Legacy has no frame generation
 // Preparing the game on the phone (android/ONDEVICE.md): "+ Add game" on a dump without a usable pack offers Prepare, which runs PackService (a foreground service
 // in :pack) with the embedded packer: CPython 3.14 with the repository's tools, the translator (libdmsh_xlate.so) and SPIRV-Tools (libSPIRV-Tools-shared.so). Part of
 // every APK (test and play). -PnxPackStage=<android/ondevice/build.sh work dir>/stage (or NX_PACK_STAGE) names the native side's stage; -PnxPackEngine=fake builds a
@@ -486,6 +491,7 @@ android {
         buildConfigField 'String', 'NEXTENDO_CLIENT_ID', "\"$nxNextendoClientId\""   // see nxNextendoClientId above
         buildConfigField 'boolean', 'NEXTENDO', "$nxNextendo"   // see nxNextendo above
         buildConfigField 'boolean', 'NX_LSFG', "$nxLsfg"
+        buildConfigField 'String', 'NX_FLAVOR', "\"$nxFlavor\""   // 3DECKER-NX: standard | legacy (UpdateCheck.FLAVOR)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
         // The shader library the host loads: <pack>/shaders/v-<DMSH_VK_CHAIN>/dmsh_vk.lib (vka_shader.c); the launcher checks a pack has it before starting the game
         buildConfigField 'String', 'NX_DMSH_CHAIN', "\"${defineOf('dm/gfx/nvn/dmsh_chain.h', 'DMSH_CHAIN')}\""
@@ -510,10 +516,10 @@ android {
                 // PEANUTS: -PnxGenericHost=true builds one libnxhost.so/libnxlaunch.so that loads any of nxGames' profiles at
                 // run time, instead of a compiled-in pair per title - gated here, not on by default, so the per-title path (today's APK) stays available.
                 if (nxGenericHost) {
-                    arguments '-DNX_GENERIC_HOST=ON', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DNX_LSFG=${nxLsfg ? 'ON' : 'OFF'}"
+                    arguments '-DNX_GENERIC_HOST=ON', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DNX_LSFG=${nxLsfg ? 'ON' : 'OFF'}", "-DNX_VK_LEGACY=${nxLegacy ? 'ON' : 'OFF'}"
                     targets(*(['nxhost', 'nxlaunch', 'nxadreno', 'hook_impl', 'main_hook'] + nxModLibs + (nxApp == 'peanuts' ? ['nximport'] : [])))
                 } else {
-                    arguments "-DNX_GAMES=${nxGames.join(',')}", '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DNX_LSFG=${nxLsfg ? 'ON' : 'OFF'}"
+                    arguments "-DNX_GAMES=${nxGames.join(',')}", '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DNX_LSFG=${nxLsfg ? 'ON' : 'OFF'}", "-DNX_VK_LEGACY=${nxLegacy ? 'ON' : 'OFF'}"
                     // a host and its shim per game, then the custom GPU drivers' loader and hooks (DM_VK_DRIVER)
                     targets(*(nxGames.collectMany { ["nxhost_$it".toString(), "nxlaunch_$it".toString()] } + ['nxadreno', 'hook_impl', 'main_hook'] + nxModLibs + (nxApp == 'peanuts' ? ['nximport'] : [])))   // PEANUTS: the importer library
                 }
@@ -626,7 +632,7 @@ tasks.register('apk', Copy) {
     dependsOn 'assembleRelease'
     from(layout.buildDirectory.dir('outputs/apk/release')) { include '*.apk' }
     into layout.projectDirectory.dir('out')
-    rename { nxRelease ? "3decker-nx-${nxVersion}.apk" :   /* PEANUTS: nxRelease */ nxApp ? "nxnative-android-${nxApp}.apk" : 'nxnative-android.apk' }
+    rename { nxRelease ? (nxLegacy ? "3decker-nx-legacy-${nxVersion}.apk" : "3decker-nx-${nxVersion}.apk") :   /* PEANUTS: nxRelease */ nxApp ? "nxnative-android-${nxApp}.apk" : 'nxnative-android.apk' }
 }
 
 // The on-device packer's native side (android/ONDEVICE.md "In the APK"; not with -PnxPackEngine=fake). android/ondevice/build.sh makes its stage on the Mac;

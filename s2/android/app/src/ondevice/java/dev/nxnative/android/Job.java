@@ -84,7 +84,7 @@ final class Job {
     static Job create(DumpCheck.Result r, File appPack, boolean codeOnly) throws JSONException {
         JSONObject o = new JSONObject().put("format", FORMAT).put("title_id", r.titleId).put("name", Profile.of(r.titleId) != null ? Profile.of(r.titleId).name : r.titleId).put("version", r.version)
                 .put("dump", r.dump.getPath()).put("work", r.work.getPath()).put("apk", apk()).put("state", "pending").put("reason", "").put("error", "")
-                .put("step", STEPS[0]).put("created", System.currentTimeMillis()).put("try_anyway", r.untested);
+                .put("step", STEPS[0]).put("created", System.currentTimeMillis()).put("try_anyway", r.untested).put("relaxed_checks", r.alsoBuild);   // 3DECKER-NX: relaxed_checks, Job.relaxed
         if (r.buildKey != null) o.put("generated_build", r.buildKey);
         if (r.program > 0) o.put("program", r.program);   // kept in job.json: a resumed job checks and packs the same program
         // the fake engine never writes over a real pack: its pack is a placeholder in ondevice/
@@ -408,6 +408,9 @@ final class Job {
      * not be the profile's list byte for byte (vk_android_build.py still finds each shader by its key), and the library may lack shaders that did not translate
      */
     synchronized boolean tryAnyway() { return o.optBoolean("try_anyway", false); }
+
+    /** 3DECKER-NX: Try anyway's relaxed shader checks: a Try anyway, or a game.tsv also_build row's build (Mario Kart World 1.9.0), whose split is not the build row's tables */
+    synchronized boolean relaxed() { return tryAnyway() || o.optBoolean("relaxed_checks", false); }
 
     synchronized void tryAnyway(boolean on) {
         try {

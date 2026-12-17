@@ -78,8 +78,11 @@ class Wiring(unittest.TestCase):
     def test_try_anyway_relaxes_only_named_checks(self):
         src = (ONDEVICE / 'PackService.java').read_text(encoding='utf-8')
         self.assertIn('DumpCheck.check(j.dump(), false, j.tryAnyway(), j.program())', src)   # (and the job's program: a Switch 2 Edition's program 1 on the generic host)
-        self.assertIn('j.tryAnyway() ? null : splitMatchesProfile(j, split)', src)
-        self.assertIn('PackEngine.setenv("DMSH_VK_REQUIRE_ALL", !generated && j.tryAnyway() ? "0" : "1")', src)
+        # 3DECKER-NX: Job.relaxed() is Try anyway, or a game.tsv also_build row's build (Mario Kart World 1.9.0), whose split is not the build row's tables
+        self.assertIn('j.relaxed() ? null : splitMatchesProfile(j, split)', src)
+        self.assertIn('PackEngine.setenv("DMSH_VK_REQUIRE_ALL", !generated && j.relaxed() ? "0" : "1")', src)
+        job = (ONDEVICE / 'Job.java').read_text(encoding='utf-8')
+        self.assertIn('boolean relaxed() { return tryAnyway() || o.optBoolean("relaxed_checks", false); }', job)
         self.assertIn('PrepareText.toolStopped(Job.stepText(i), code, why, log.getPath(), generated)', src)
         self.assertGreater(src.index('PackEngine.setenv("DMSH_VK_REQUIRE_ALL"'), src.index('else PackEngine.setenv(key, value);'))
 

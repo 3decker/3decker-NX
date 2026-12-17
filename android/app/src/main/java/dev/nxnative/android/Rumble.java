@@ -43,8 +43,7 @@ final class Rumble {
 
     Rumble(Context c) {
         context = c.getApplicationContext();
-        VibratorManager vm = c.getSystemService(VibratorManager.class);
-        Vibrator v = vm != null ? vm.getDefaultVibrator() : null;
+        Vibrator v = Compat.vibrator(c);   // 3DECKER-NX: VibratorManager on Android 12+, the Vibrator service before
         phone = v != null && v.hasVibrator() ? v : null;
     }
 
@@ -61,12 +60,13 @@ final class Rumble {
         int p = Native.devicePlayer(device);
         InputDevice d = InputDevice.getDevice(device);
         if (p < 0 || d == null) return;
-        VibratorManager vm = d.getVibratorManager();
-        int[] ids = vm.getVibratorIds();
-        Vibrator v = ids.length > 0 ? vm.getDefaultVibrator() : (p == 0 ? phone : null);   // PEANUTS(upstream-candidate)
+        Vibrator own = Compat.padVibrator(d);   // 3DECKER-NX: the controller's VibratorManager on Android 12+, InputDevice.getVibrator before
+        Vibrator v = own != null ? own : (p == 0 ? phone : null);   // PEANUTS(upstream-candidate)
         float g = dev.peanuts.controllers.PadSetup.RUMBLE[dev.peanuts.controllers.PadPrefs.get(context, d).rumble];
         synchronized (this) { gain.put(p, g); }
-        if (set(p, v)) Native.note("rumble: player " + (p + 1) + " (" + d.getName() + ") on " + (v == null ? "no vibrator" : ids.length > 0 ? "the controller's vibrator" : "the phone's vibrator"));
+        if (set(p, v)) Native.note("rumble: player " + (p + 1) + " (" + d.getName() + ") on " + (v == null ? "no vibrator" : own != null ? "the controller's vibrator"
+
+ : "the phone's vibrator"));
     }
 
     /** The host moved controllers to other players (GameActivity.padPlayers, Native.deviceFirst): every route is made again from the devices' players now */

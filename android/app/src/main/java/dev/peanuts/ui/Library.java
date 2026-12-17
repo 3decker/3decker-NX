@@ -772,7 +772,7 @@ public final class Library {
             if (sm == null) return null;
             String target = new File(path).getCanonicalPath();
             for (StorageVolume v : sm.getStorageVolumes()) {
-                File dir = v.getDirectory();
+                File dir = dev.nxnative.android.Compat.volumeDir(v);
                 if (dir == null) continue;
                 String root = dir.getCanonicalPath();
                 if (target.equals(root) || target.startsWith(root + File.separator)) return Boolean.TRUE;
@@ -799,7 +799,7 @@ public final class Library {
      *  and so does this: an exception here also defaults to false, the same "not gone" reading */
     private static boolean readableOutsideApp(Context ctx, String gameDir) {
         try {
-            if (android.os.Environment.isExternalStorageManager()) return true;
+            if (dev.nxnative.android.Compat.allFiles()) return true;
             Class<?> appStorage = Class.forName("dev.nxnative.android.AppStorage");
             Method root = appStorage.getDeclaredMethod("root", Context.class); root.setAccessible(true);
             File appRoot = (File) root.invoke(null, ctx);
@@ -851,7 +851,7 @@ public final class Library {
             if (sm == null) return true;
             String path = dir.getCanonicalPath();
             for (StorageVolume v : sm.getStorageVolumes()) {
-                File d = v.getDirectory();
+                File d = dev.nxnative.android.Compat.volumeDir(v);
                 if (d != null && path.equals(d.getCanonicalPath())) return true;
             }
             return false;

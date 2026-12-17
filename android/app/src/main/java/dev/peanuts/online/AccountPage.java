@@ -321,12 +321,12 @@ final class AccountPage {
         r.setFocusable(true);
         r.setClickable(true);
         r.setContentDescription(label);
-        r.setStateDescription(on ? NextendoText.ON : NextendoText.OFF);
+        dev.nxnative.android.Compat.stateDescription(r, on ? NextendoText.ON : NextendoText.OFF);
         r.setOnClickListener(Feel.row(v -> {
             boolean to = !s.isChecked();
             if (!kept.test(to)) { Feel.refused(c); dev.peanuts.ui.Toasts.makeText(c, NextendoText.NOT_KEPT, android.widget.Toast.LENGTH_SHORT).show(); return; }
             s.setChecked(to);
-            r.setStateDescription(to ? NextendoText.ON : NextendoText.OFF);
+            dev.nxnative.android.Compat.stateDescription(r, to ? NextendoText.ON : NextendoText.OFF);
         }));
         card.addView(r, PUi.fill());
     }

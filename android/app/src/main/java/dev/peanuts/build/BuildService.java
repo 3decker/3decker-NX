@@ -410,7 +410,7 @@ public final class BuildService extends Service {
         long at = System.currentTimeMillis() + BuildQueue.untilNight(java.util.Calendar.getInstance());
         try {
             if (!on) am.cancel(pi);
-            else if (am.canScheduleExactAlarms()) { am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi); return true; }
+            else if (dev.nxnative.android.Compat.canExactAlarms(am)) { am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi); return true; }
             else am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi);
         } catch (RuntimeException e) { Log.w(TAG, "queue: the night's alarm: " + e); }
         return false;
@@ -462,10 +462,10 @@ public final class BuildService extends Service {
         wakeHeld(true);
         String place = q.placeText(it);
         main.post(() -> { if (worker != null) nm.notify(NOTE, note(it, 0, "Starting")); });
-        int cutReason = cutEnd == null ? 0 : cutEnd.getReason();
+        int cutReason = cutEnd == null || android.os.Build.VERSION.SDK_INT < 30 ? 0 : cutEnd.getReason();   // 3DECKER-NX: lastEnd is null on Android 10
         String cutThread = cutReason == BuildWatch.CRASH_NATIVE ? crashThread(cutEnd) : null;   // the thread that crashed, from its tombstone
         if (cut) BuildLogShare.line(this, it.titleId(), "queue: the last run of " + name + " ended with the app's process in its " + (cutStep.isEmpty() ? "first" : cutStep) + " step ("
-                + (cutEnd == null ? "Android has no record of why" : BuildLogBundle.reason(cutReason) + ", status " + cutEnd.getStatus() + (cutEnd.getDescription() == null ? "" : ", " + cutEnd.getDescription()))
+                + (cutEnd == null || android.os.Build.VERSION.SDK_INT < 30 ? "Android has no record of why" : BuildLogBundle.reason(cutReason) + ", status " + cutEnd.getStatus() + (cutEnd.getDescription() == null ? "" : ", " + cutEnd.getDescription()))
                 + (cutThread == null ? "" : ", in the thread " + cutThread) + "); start " + it.tries + " of " + BuildQueue.MAX_TRIES);
         String[] end;
         if (cut && BuildWatch.stopsAtOnce(cutReason, cutStep, cutThread)) {
@@ -503,7 +503,7 @@ public final class BuildService extends Service {
 
     /** Android's record of how this app's own process ended since `since` (wall clock, ms), the newest such end; null when there is none */
     private android.app.ApplicationExitInfo lastEnd(long since) {
-        if (since <= 0) return null;
+        if (since <= 0 || android.os.Build.VERSION.SDK_INT < 30) return null;   // 3DECKER-NX: Android 10 keeps no exit info
         try {
             ActivityManager am = getSystemService(ActivityManager.class);
             if (am == null) return null;
@@ -517,8 +517,9 @@ public final class BuildService extends Service {
 
     /** The name of the thread a native crash happened in, from its tombstone (Android 12+ keeps it with the record); null when it has none */
     private static String crashThread(android.app.ApplicationExitInfo e) {
-        if (e == null) return null;
+        if (e == null || android.os.Build.VERSION.SDK_INT < 30) return null;
         try { return BuildWatch.crashThread(e.getTraceInputStream(), 32 << 20); }
+
         catch (IOException | RuntimeException x) { return null; }
     }
 

@@ -944,7 +944,7 @@ public final class PackService extends Service {
                 }
                 // Try anyway: the split need not be the profile's list byte for byte; vk_android_build.py still finds each shader by its key, and with DMSH_VK_REQUIRE_ALL=0 (below)
                 // writes the library without the shaders this build of the game lacks, counted in one [RED] line of shaders.log
-                String bad = j.tryAnyway() ? null : splitMatchesProfile(j, split);
+                String bad = j.relaxed() ? null : splitMatchesProfile(j, split);
                 if (bad != null) return bad;
                 tool = "dm/gfx/tools/vk_android_build.py";
                 argv = new String[] {"--target", "vulkan", new File(split, "pkg").getPath(), lib.getPath()};
@@ -953,7 +953,7 @@ public final class PackService extends Service {
                 // a split without some of the profile's optional shaders (shader_optional.tsv, splitMatchesProfile): the key list is the map's (or the selection's) other
                 // keys, so vk_android_build.py with DMSH_VK_REQUIRE_ALL=1 neither stops on them nor passes a shader that did not build
                 // (or the shaders only another version in the profile's shader_versions has, ShaderLibs.otherVersionKeys: a dump of one of the versions the tables are the union of)
-                List<String> absent = generated || j.tryAnyway() || engine.simulated() ? null
+                List<String> absent = generated || j.relaxed() || engine.simulated() ? null
                         : ShaderLibs.absentOptional(new File(PackNative.repo(), "dm/games/" + j.titleId()), new File(split, "shader_map.tsv"), j.version());
                 if (absent != null) {
                     if (selected == null) selected = new java.util.ArrayList<>(new java.util.TreeSet<>(ShaderLibs.mapKeys(new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv"))));
@@ -1038,7 +1038,7 @@ public final class PackService extends Service {
         PackEngine.setenv("DM_SPLIT_SELECTED", s.equals("split") && selection(j) != null ? "1" : "0");
         // Try anyway: the split publishes without the files and parts it could not read (shader_split.py DM_SPLIT_INCOMPLETE), as a copy of Pokémon Legends: Z-A
         // with 72 MB of zeros over its French text needs; without it such a split stops (PrepareText.toolStopped offers Try anyway)
-        PackEngine.setenv("DM_SPLIT_INCOMPLETE", s.equals("split") && j.tryAnyway() ? "1" : "0");
+        PackEngine.setenv("DM_SPLIT_INCOMPLETE", s.equals("split") && j.relaxed() ? "1" : "0");
         // the split reads only the files the profile's shader_map.tsv names when the dump's build is the profile's, and keeps that result only when its tables are the
         // profile's; otherwise it scans every file (android/SHADERS.md, Targeted split)
         PackEngine.setenv("DM_SPLIT_TARGETED", "1");
@@ -1106,7 +1106,7 @@ public final class PackService extends Service {
             catch (IOException e) { return e.getMessage(); }
         }
         // Pack checks generated libraries against the complete scan, even after a Try anyway at an earlier step.
-        PackEngine.setenv("DMSH_VK_REQUIRE_ALL", !generated && j.tryAnyway() ? "0" : "1");
+        PackEngine.setenv("DMSH_VK_REQUIRE_ALL", !generated && j.relaxed() ? "0" : "1");
         PackEngine.setenv("DM_GAMES_DIR", generated ? profile.gamesDir.getPath() : "");
         PackEngine.setenv("DM_GAMES_FIRST", generated ? "1" : "");
         if (generated) {
@@ -1313,7 +1313,7 @@ public final class PackService extends Service {
         stepLog(j, result.message);
         if (result.cancelled) { main.post(this::policy); throw new InterruptedException(); }
         if (result.complete) return capturePaths(captured, expected);
-        if (j.tryAnyway()) return null;
+        if (j.relaxed()) return null;
         throw new IOException(result.message + " (capture log: " + log + ")");
     }
 

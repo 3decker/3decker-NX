@@ -138,7 +138,7 @@ final class ExitWatch {
     /** PEANUTS: shared by game exit notices and pack retries. A PID can be reused, so take the first matching exit since the saved run. */
     static ApplicationExitInfo exitInfo(Context c, String process, int pid, long start) {
         ActivityManager am = c.getSystemService(ActivityManager.class);
-        if (am == null || pid <= 0 || start <= 0) return null;
+        if (am == null || pid <= 0 || start <= 0 || android.os.Build.VERSION.SDK_INT < 30) return null;   // 3DECKER-NX: Android 10 keeps no exit info
         try {
             ApplicationExitInfo first = null;
             for (ApplicationExitInfo e : am.getHistoricalProcessExitReasons(c.getPackageName(), pid, 0)) {
@@ -182,10 +182,15 @@ final class ExitWatch {
         int pid = (int) num(rec.get("pid"));
         if (pid == android.os.Process.myPid() || pid > 0 && alive(c, pid)) return null;
         ApplicationExitInfo e = exitInfo(c, c.getPackageName() + ":game", pid, num(rec.get("start")) - 1000);   // PEANUTS: process-specific lookup
-        if (e == null && waitForAndroid && !ExitNotice.selfExplained(rec)) return null;
-        boolean bg = e != null && e.getImportance() > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE;
-        int reason = e == null ? ExitNotice.NONE : e.getReason(), status = e == null ? 0 : e.getStatus();
-        String desc = e == null ? null : e.getDescription();
+        // 3DECKER-NX: Android 10 has no exit info to wait for: the record alone
+        if (e == null && waitForAndroid && android.os.Build.VERSION.SDK_INT >= 30 && !ExitNotice.selfExplained(rec)) return null;
+        boolean bg = false; int reason = ExitNotice.NONE, status = 0; String desc = null;
+        if (e != null && android.os.Build.VERSION.SDK_INT >= 30) {
+            bg = e.getImportance() > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE;
+            reason = e.getReason(); status = e.getStatus();
+            desc = e.getDescription();
+        }
+
         String why = ExitNotice.cause(rec, reason, status, desc, bg, tail(logOf(c, rec), 32 * 1024));
         return why == null ? null : new End(why, reason, status, desc, bg);
     }

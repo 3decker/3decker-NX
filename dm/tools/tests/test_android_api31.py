@@ -63,7 +63,8 @@ class Api31(unittest.TestCase):
 
     def test_min_sdk_31_target_unchanged(self):
         s = (APP / 'build.gradle').read_text(encoding='utf-8')
-        self.assertIn("providers.gradleProperty('nxMinSdk').getOrElse('31')", s)
+        # 3DECKER-NX: the standard flavor's default stays 31; the Legacy flavor (-PnxFlavor=legacy) defaults to 29
+        self.assertIn("providers.gradleProperty('nxMinSdk').getOrElse(nxLegacy ? '29' : '31')", s)
         self.assertIn('minSdk nxMinSdk', s)
         self.assertIn('targetSdk 35', s)
 

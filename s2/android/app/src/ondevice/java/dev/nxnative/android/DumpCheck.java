@@ -33,6 +33,7 @@ final class DumpCheck {
         int program;                // the dump's program it prepares: 0 the game, n > 0 program n (a Switch 2 Edition's program 1 without a profile: DumpLayout.find, pack_android.py --program)
         boolean otherBuild;   // refused only for its build (DumpLayout.Found.otherBuild): Try anyway can prepare it
         boolean untested;     // checked with Try anyway: a build the profile does not list
+        boolean alsoBuild;    // 3DECKER-NX: a game.tsv also_build row's build (DumpLayout.Found.alsoBuild)
         String detail = "";   // the technical part of error, for Details
 
         boolean ok() { return error == null; }
@@ -74,6 +75,7 @@ final class DumpCheck {
         r.titleId = f.titleId;
         r.otherBuild = f.otherBuild;
         r.untested = f.untested;
+        r.alsoBuild = f.alsoBuild;
         r.detail = f.detail;
         if (f.error != null) return f.error;
         r.version = f.version;

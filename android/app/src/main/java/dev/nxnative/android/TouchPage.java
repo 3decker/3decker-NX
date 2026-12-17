@@ -281,7 +281,7 @@ public final class TouchPage extends Activity {
 
     /** The preview: the controls laid out for the game's window in landscape (so for the layout a game gets), drawn smaller, at most 480 dp wide */
     static View previewBox(Activity a, TouchControls preview) {
-        android.graphics.Rect b = a.getWindowManager().getMaximumWindowMetrics().getBounds();
+        android.graphics.Rect b = Compat.maxBounds(a);
         int gameW = Math.max(b.width(), b.height()), gameH = Math.min(b.width(), b.height());
         preview.setPivotX(0);
         preview.setPivotY(0);

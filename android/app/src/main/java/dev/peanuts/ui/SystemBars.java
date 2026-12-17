@@ -44,13 +44,7 @@ public final class SystemBars {
     }
 
     static void fit(Window w) {
-        WindowInsetsController c = w.getInsetsController();
-        if (c == null) return;
-        if (w.getContext().getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            c.hide(WindowInsets.Type.systemBars());
-        } else {
-            c.show(WindowInsets.Type.systemBars());
-        }
+        if (w.getContext().getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) dev.nxnative.android.Compat.hideBars(w);
+        else dev.nxnative.android.Compat.showBars(w);
     }
 }

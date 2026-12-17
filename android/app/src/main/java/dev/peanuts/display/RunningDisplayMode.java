@@ -17,7 +17,7 @@ public final class RunningDisplayMode {
 
     /** target / mult: frame generation's target rate (0: a fixed multiplier) and multiplier, the rate the window shows then (RunningDisplayPolicy.shownRate) */
     public void update(Activity activity, String status, int frameGenerationEnabled, int target, int mult) {
-        Display display = activity.getDisplay();
+        Display display = dev.nxnative.android.Compat.display(activity);
         int selected = 0;
         if (display != null) {
             Display.Mode current = display.getMode();
@@ -71,7 +71,7 @@ public final class RunningDisplayMode {
     /** Released while the game is paused or in the background; on a TV the 60 Hz request stays, so the TV does not switch its mode back and forth (each switch is a moment of black) */
     public void clear(Activity activity) {
         ceiling = 0; waited = 0; rate = 0; sinceCeiling = 0; retryAfter = RETRY;   // the next start asks the fastest even mode again
-        Display display = activity.getDisplay();
+        Display display = dev.nxnative.android.Compat.display(activity);
         apply(activity, display == null || activity.isFinishing() ? 0 : tv(activity, display, null));
     }
 

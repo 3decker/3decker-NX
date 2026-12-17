@@ -402,6 +402,7 @@ public final class Glass {
 
         /** The background's piece under b, bent (or blurred), clipped to the shape. False when the window has no background to read */
         private boolean through(Canvas c, View host, Rect b) {
+            if (Build.VERSION.SDK_INT < 31) return false;   // 3DECKER-NX: no RenderEffect before Android 12: the frosted fallback
             double[] f = Backdrop.field(host);
             if (f == null) return false;
             watch(host);
@@ -429,7 +430,9 @@ public final class Glass {
             }
         }
 
+        @android.annotation.TargetApi(31)   // 3DECKER-NX: called only from through(), which needs Android 12
         private RenderEffect effect(int w, int h) {
+
             if (Build.VERSION.SDK_INT >= 33 && !benderFailed) {
                 try {
                     if (bender == null) bender = new Bender();

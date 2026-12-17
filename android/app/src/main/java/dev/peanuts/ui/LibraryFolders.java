@@ -179,7 +179,7 @@ final class LibraryFolders {
                 box.under(row);
             }
         }
-        if (!Environment.isExternalStorageManager()) {
+        if (!dev.nxnative.android.Compat.allFiles()) {
             LinearLayout card = box.group(PUi.listCard(a));
             PUi.Setting s = new PUi.Setting(a, "", "Allow file access", Haptics.on(Haptics.Word.TICK, v -> { d[0].dismiss(); LibrarySettings.openAccessSettings(a); }))
                     .value("The app needs All files access to read the games in these folders").chevron(a);
@@ -234,7 +234,7 @@ final class LibraryFolders {
         k.hooks.added(a, FolderList.clean(path), () -> {
             changed(a);
             if (sheet) reopen(a);
-            else if (!Environment.isExternalStorageManager()) LibrarySettings.askAccess(a, k.hooks.accessNeed(FolderList.clean(path)).toString());
+            else if (!dev.nxnative.android.Compat.allFiles()) LibrarySettings.askAccess(a, k.hooks.accessNeed(FolderList.clean(path)).toString());
         });
     }
 
@@ -267,7 +267,7 @@ final class LibraryFolders {
             line = held == null ? k.about : held + ". " + k.about;
         }
         PUi.add(card, PUi.small(a, line), 4);
-        if (!new File(path).isDirectory() && Environment.isExternalStorageManager())
+        if (!new File(path).isDirectory() && dev.nxnative.android.Compat.allFiles())
             box.note("This folder is not there now (an SD card that is out, say). Its games come back when it is.");
         CharSequence note = k.hooks.removeNote();
         if (note != null) box.note(note);

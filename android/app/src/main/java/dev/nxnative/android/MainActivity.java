@@ -596,7 +596,7 @@ public final class MainActivity extends Activity {
     }
 
     private void onResumeViews() {
-        if (gameBox != null) dev.peanuts.ui.Library.accessNeeded(this, !Environment.isExternalStorageManager() && listNeedsAccess());   // Home: "Allow file access" over its tabs (Library.accessRow)
+        if (gameBox != null) dev.peanuts.ui.Library.accessNeeded(this, !dev.nxnative.android.Compat.allFiles() && listNeedsAccess());   // Home: "Allow file access" over its tabs (Library.accessRow)
         awake();   // back on Home: the background moves again (dev.peanuts.ui.Ambient)
         bananas.setRunning(true);
         refreshSettings();
@@ -833,7 +833,7 @@ public final class MainActivity extends Activity {
     String gone(Game g) {
         File gd = new File(g.gameDir);
         if (PickedNup.is(this, g.gameDir)) return PickedNup.problem(this, gd);
-        boolean readable = Environment.isExternalStorageManager() || CopyPlan.inApp(AppStorage.root(this), g.gameDir);
+        boolean readable = dev.nxnative.android.Compat.allFiles() || CopyPlan.inApp(AppStorage.root(this), g.gameDir);
         return GameFile.gone(gd.exists(), readable) ? gd.getPath() + " is not there." : null;
     }
 
@@ -1015,6 +1015,7 @@ public final class MainActivity extends Activity {
     }
 
     private void openAccessSettings() {
+        if (Compat.askStorage(this)) return;   // 3DECKER-NX: Android 10 asks the storage permission instead
         try {
             startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())));
         } catch (Exception e) {
@@ -1040,7 +1041,7 @@ public final class MainActivity extends Activity {
     }
 
     boolean needAccess() {
-        if (Environment.isExternalStorageManager()) return false;
+        if (dev.nxnative.android.Compat.allFiles()) return false;
         new dev.peanuts.ui.Sheet(this).setTitle("Allow file access").setMessage("The app needs All files access to read your game dump. Allow it, then come back.")
                 .setPositiveButton("Open settings", (d, w) -> openAccessSettings()).setNegativeButton("Cancel", null).show();
         return true;
@@ -1055,7 +1056,7 @@ public final class MainActivity extends Activity {
 
     /** Add game: the dump is a folder (base/, updates/) or one .nup file (NUP.md); the user says which, then the system picker opens for it */
     void addGame() {
-        if (!Environment.isExternalStorageManager()) { addWithoutAccess(); return; }
+        if (!dev.nxnative.android.Compat.allFiles()) { addWithoutAccess(); return; }
         new dev.peanuts.ui.Sheet(this).setTitle("Add game: your dump is…")
                 .setItems(new String[] {"A folder (with base/, and updates/ if any)", "A .nup file, or an NSP Box .nsp file"}, (d, w) -> {
                     if (w == 0) pickFolder(PICK_GAME, "Pick your dump folder (with base/, and updates/ if any)");
@@ -1098,7 +1099,7 @@ public final class MainActivity extends Activity {
         if (!nup && needAccess()) return;
         relinkFor = g;
         if (!nup) pickFolder(PICK_GAME, "Pick " + g.name + "'s dump folder again");
-        else if (Environment.isExternalStorageManager()) pickNup();
+        else if (dev.nxnative.android.Compat.allFiles()) pickNup();
         else pickNupHere();
     }
 

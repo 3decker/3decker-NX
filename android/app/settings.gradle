@@ -7,8 +7,9 @@ dependencyResolutionManagement {
 }
 rootProject.name = 'nxnative'
 
-// 3DECKER-NX: the Switch 2 side (android/s2lib), when its generated sources are there (android/s2lib/import_s2.py)
-if (new File(settingsDir, '../s2lib/src/main/AndroidManifest.xml').isFile()) {
+// 3DECKER-NX: the Switch 2 side (android/s2lib), when its generated sources are there (android/s2lib/import_s2.py). The Legacy flavor (-PnxFlavor=legacy) has none:
+// its phones (Android 10-12, 4-6 GB) cannot hold a Switch 2 game, and the Switch 2 side needs Android 13
+if (new File(settingsDir, '../s2lib/src/main/AndroidManifest.xml').isFile() && startParameter.projectProperties.get('nxFlavor') != 'legacy') {
     include ':s2'
     project(':s2').projectDir = new File(settingsDir, '../s2lib')
 }

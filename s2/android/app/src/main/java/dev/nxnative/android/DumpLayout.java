@@ -342,6 +342,7 @@ final class DumpLayout {
         int dlc;
         boolean otherBuild;   // refused only because no version is one of the profile's builds: Try anyway (find with anyBuild) can prepare it untested
         boolean untested;     // found with anyBuild: the newest version, of a build the profile does not list
+        boolean alsoBuild;    // 3DECKER-NX: found by a game.tsv also_build row (Mario Kart World 1.9.0): a listed build whose shader tables are not the build row's
         String detail = "";   // the technical part of error (build IDs, what this app supports), for Details
     }
 
@@ -423,6 +424,15 @@ final class DumpLayout {
             for (Map.Entry<Long, Map<String, String>> row : builds.entrySet()) {
                 Map<String, String> ids = ids(dump, v, row.getValue());
                 if (ids != null) { f.version = v; f.build = row.getKey(); f.buildIds.putAll(ids); break; }
+            }
+        }
+        // 3DECKER-NX: then the also_build rows (Mario Kart World 1.9.0, the base game too, beside the 1.8.0 build row): a listed build, so Prepare asks no Try anyway;
+        // its job keeps Try anyway's relaxed shader checks (Job.relaxed), as its split is not the build row's shader_map.tsv (the targeted split checks it against build_tables/<main build>)
+        for (int i = have.size() - 1; i >= 0 && f.version < 0; i--) {
+            long v = have.get(i);
+            for (String[] a : prof.alsoBuilds()) {
+                Map<String, String> ids = ids(dump, v, Profile.buildIds(a[2]));
+                if (ids != null) { f.version = v; f.build = Long.parseLong(a[0]); f.alsoBuild = true; f.buildIds.putAll(ids); break; }
             }
         }
         if (f.version < 0 && anyBuild) {   // Try anyway: the newest version that has its code, its main.npdm and a RomFS, with its modules' own build IDs

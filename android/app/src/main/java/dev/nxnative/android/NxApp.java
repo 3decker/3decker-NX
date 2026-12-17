@@ -6,6 +6,7 @@ import android.app.Application;
 public final class NxApp extends Application {
     @Override public void onCreate() {
         super.onCreate();
+        Compat.app = this;   // 3DECKER-NX: the context Compat.allFiles() checks the Android 10 storage permission against
         PathUtil.app = this;   // a picked folder on an SD card or USB drive: its mount from StorageManager (PathUtil.listedMount)
         PickedNup.install(this);
         S2.init(this);   // 3DECKER-NX: the Switch 2 side's own setup (Asterwake's NxApp), when this APK has it

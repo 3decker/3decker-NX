@@ -30,7 +30,7 @@ public final class FrontendLaunch extends Activity {
         if (tid == null) tid = dev.peanuts.launch.FrontendFolder.titleIdOf(this, i);   // PEANUTS: an entry of the Frontend folder (<name> [<title ID>].nutshell) starts as its title ID, as a shortcut (#475)
         Game pg = tid == null ? pickedGame(i) : null;   // a .nup used where it is, named by its document or by a path the app cannot open
         if (pg != null) { byGame(pg); return; }
-        if (!Environment.isExternalStorageManager() && !copiedGame(tid)) {   // a game copied into the app (GameCopy) needs no All files access
+        if (!dev.nxnative.android.Compat.allFiles() && !copiedGame(tid)) {   // a game copied into the app (GameCopy) needs no All files access
             dev.peanuts.ui.Toasts.makeText(this, "Turn on All files access for " + getString(R.string.app_name) + ", then start the game again.", Toast.LENGTH_LONG).show();
             home(null);
             return;
@@ -73,7 +73,7 @@ public final class FrontendLaunch extends Activity {
         if (p == null && u != null) p = u.getLastPathSegment();
         if (p == null) return null;
         File f = new File(Frontend.normal(p));
-        if (Environment.isExternalStorageManager() && f.canRead()) return null;   // a path the app reads: as any game
+        if (dev.nxnative.android.Compat.allFiles() && f.canRead()) return null;   // a path the app reads: as any game
         return PickedNup.byName(this, f.getName());
     }
 

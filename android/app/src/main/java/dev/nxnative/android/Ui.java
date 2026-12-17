@@ -296,7 +296,7 @@ final class Ui {
     static LinearLayout page(Activity a, FrameLayout frame, int maxWidthDp, boolean barBelow) {
         // Edge to edge on every Android: from Android 15 targetSdk 35 makes it so, but before it the window keeps its content clear of the bars itself and
         // consumes the insets, so the listener below never ran and the column had no gutter and no width limit (cards from edge to edge on Android 13)
-        a.getWindow().setDecorFitsSystemWindows(false);
+        Compat.edgeToEdge(a.getWindow());
         View scrim = new View(a);
         ThemeParts.paint(scrim, ThemeParts.Part.TOPBAR, (col(a, R.color.bn_bg) & 0x00FFFFFF) | 0xEE000000);
         ScrollView scroll = new ScrollView(a);
@@ -314,7 +314,7 @@ final class Ui {
         int side0 = Math.max(gutter0, (w0 - dp(a, maxWidthDp)) / 2);
         scroll.setPadding(side0, dp(a, 8), side0, barBelow ? dp(a, 16) : dp(a, 24));
         scroll.setOnApplyWindowInsetsListener((v, in) -> {
-            Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            Insets i = Compat.barsCutout(in);
             int w = a.getResources().getDisplayMetrics().widthPixels;
             int gutter = dp(a, a.getResources().getConfiguration().screenWidthDp < 360 ? 16 : 20);
             int side = Math.max(gutter, (w - i.left - i.right - dp(a, maxWidthDp)) / 2);

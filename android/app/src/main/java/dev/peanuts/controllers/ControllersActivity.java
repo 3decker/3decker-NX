@@ -565,8 +565,8 @@ public final class ControllersActivity extends Activity implements InputManager.
                 int oldPct = c.batteryPct;
                 int newPct = oldPct;
                 try {
-                    BatteryState b = d.getBatteryState();
-                    if (b != null && b.isPresent() && !Float.isNaN(b.getCapacity())) {
+                    BatteryState b = android.os.Build.VERSION.SDK_INT >= 31 ? d.getBatteryState() : null;   // 3DECKER-NX: Android 12+; no battery shown before
+                    if (b != null && android.os.Build.VERSION.SDK_INT >= 31 && b.isPresent() && !Float.isNaN(b.getCapacity())) {
                         int pct = Math.round(b.getCapacity() * 100);
                         newPct = pct >= 0 ? pct : -1;
                     } else {
@@ -602,12 +602,14 @@ public final class ControllersActivity extends Activity implements InputManager.
                     Vibrator oldVib = c.vibrator;
                     Vibrator newVib = oldVib;
                     try {
-                        android.os.VibratorManager vm = d.getVibratorManager();
                         Vibrator found = null;
-                        if (vm != null) {
-                            int[] ids = vm.getVibratorIds();
-                            if (ids != null && ids.length > 0) found = vm.getDefaultVibrator();
-                        }
+                        if (android.os.Build.VERSION.SDK_INT >= 31) {
+                            android.os.VibratorManager vm = d.getVibratorManager();
+                            if (vm != null) {
+                                int[] ids = vm.getVibratorIds();
+                                if (ids != null && ids.length > 0) found = vm.getDefaultVibrator();
+                            }
+                        } else found = dev.nxnative.android.Compat.padVibrator(d);   // 3DECKER-NX: InputDevice.getVibrator before Android 12
                         newVib = found;
                         c.vibrator = newVib;
                     } catch (Throwable e) {
@@ -627,7 +629,7 @@ public final class ControllersActivity extends Activity implements InputManager.
                     boolean oldGyro = c.gyro;
                     boolean newGyro = oldGyro;
                     try {
-                        android.hardware.SensorManager sm = d.getSensorManager();
+                        android.hardware.SensorManager sm = android.os.Build.VERSION.SDK_INT >= 31 ? d.getSensorManager() : null;   // 3DECKER-NX: a pad's own sensors are Android 12+
                         newGyro = sm != null && sm.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE) != null;
                         c.gyro = newGyro;
                     } catch (Throwable e) {
@@ -726,8 +728,8 @@ public final class ControllersActivity extends Activity implements InputManager.
         DeviceCaps c = caps(d);
         if (c.vibrator != null) return c.vibrator;
         if (PadPrefs.kind(d) != PadKind.HANDHELD) return null;
-        android.os.VibratorManager sys = getSystemService(android.os.VibratorManager.class);
-        Vibrator v = sys == null ? null : sys.getDefaultVibrator();
+        Vibrator v = dev.nxnative.android.Compat.vibrator(this);   // 3DECKER-NX: VibratorManager on Android 12+, the Vibrator service before
+
         return v != null && v.hasVibrator() ? v : null;
     }
 

@@ -278,7 +278,7 @@ public final class ReadinessActivity extends Activity {
         if (x.fix == null) return null;
         switch (x.fix) {
             case "driver": return v -> { setResult(FIX_DRIVER); leave(); };
-            case "access": return v -> settings(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+            case "access": return v -> { if (!Compat.askStorage(this)) settings(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION); };   // 3DECKER-NX: Android 10 asks the storage permission
             case "app": return v -> settings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             default: return null;   // memory: nothing on the phone changes it
         }
@@ -326,7 +326,7 @@ public final class ReadinessActivity extends Activity {
                         : f.getName() + " cannot be used: " + e.getMessage(), null);
             }
         }
-        if (GameFile.gone(f.exists(), Environment.isExternalStorageManager() || CopyPlan.inApp(AppStorage.root(c), g.gameDir)))
+        if (GameFile.gone(f.exists(), dev.nxnative.android.Compat.allFiles() || CopyPlan.inApp(AppStorage.root(c), g.gameDir)))
             return new Readiness.Check("Game files", Readiness.Status.FAIL, GameFile.goneText(f.getName()) + " (" + f + "; its card's button picks it.)", null);
         if (Nup.isNup(f)) {
             try {
@@ -345,7 +345,7 @@ public final class ReadinessActivity extends Activity {
 
     /** The report's first lines: the build, the phone, Android, and the game when there is one */
     static String header(Context c, String game) {
-        return "nxnative readiness report: " + Prefs.buildTag(c) + "\nSigner: " + Prefs.signerId(c) + " (SHA-256 of the signing certificate, first 16 hex digits)\nPhone: " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL + "), Android "
+        return "nxnative readiness report: " + Prefs.buildTag(c) + "\nSigner: " + Prefs.signerId(c) + " (SHA-256 of the signing certificate, first 16 hex digits)\nPhone: " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Compat.socManufacturer() + " " + Compat.socModel() + "), Android "
                 + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + "), " + Build.SUPPORTED_ABIS[0] + (game == null ? "" : "\nGame: " + game);
     }
 
@@ -396,7 +396,7 @@ public final class ReadinessActivity extends Activity {
         am.getMemoryInfo(m);
         l.add(new Readiness.Check("Memory", Readiness.Status.INFO, String.format(Locale.ROOT, "%.1f GiB as Android reports it (less than the label), %.1f GiB free now%s.",
                 m.totalMem / (double) (1L << 30), m.availMem / (double) (1L << 30), m.lowMemory ? ", which Android counts as low" : ""), null));
-        boolean access = Environment.isExternalStorageManager();
+        boolean access = dev.nxnative.android.Compat.allFiles();
         l.add(new Readiness.Check("All files access", access ? Readiness.Status.PASS : Readiness.Status.WARNING,   // games copied into the app (GameCopy) run without it
                 access ? "Granted." : "Not granted: the app reads .nup files picked with the file picker and dump folders copied into it, not a dump folder elsewhere "
                         + "on the phone.", "access"));
@@ -412,8 +412,8 @@ public final class ReadinessActivity extends Activity {
         else if (us != null && us.getAppStandbyBucket() == UsageStatsManager.STANDBY_BUCKET_RESTRICTED)
             l.add(new Readiness.Check("Battery", Readiness.Status.WARNING, "The app is in Android's restricted standby group: it may be stopped in the background.", "app"));
         else l.add(new Readiness.Check("Battery", Readiness.Status.PASS, "No restriction.", null));
-        // The game's process (:game) as Android remembers its ends: the newest, and kills for memory in the last 7 days
-        try {
+        // The game's process (:game) as Android remembers its ends: the newest, and kills for memory in the last 7 days (3DECKER-NX: Android 11+; left out on Android 10)
+        if (Build.VERSION.SDK_INT >= 30) try {
             List<ApplicationExitInfo> exits = am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 0);
             ApplicationExitInfo lastGame = null; int kills = 0; long lastKill = 0, since = System.currentTimeMillis() - KILL_WINDOW_MS;
             for (ApplicationExitInfo e : exits) {
@@ -448,6 +448,7 @@ public final class ReadinessActivity extends Activity {
     }
 
     /** An end for memory: Android's low-memory reason, or a kill whose description names the low-memory killer (phones without the reason report a signal) */
+    @android.annotation.TargetApi(30)   // 3DECKER-NX: called only behind an SDK_INT >= 30 check
     private static boolean memoryKill(ApplicationExitInfo e) {
         if (e.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY) return true;
         String d = e.getDescription();

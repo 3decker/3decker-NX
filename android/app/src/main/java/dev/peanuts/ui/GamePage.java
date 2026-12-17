@@ -397,7 +397,7 @@ public final class GamePage {
         FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(PUi.dp(a, PANEL_DP), ViewGroup.LayoutParams.MATCH_PARENT);
         frame.addView(side, at + 1, sp);
         scroll.setOnApplyWindowInsetsListener((v, in) -> {   // Ui.page's gutter and width (its game page's: 1040 dp), the game in its left part
-            Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            Insets i = dev.nxnative.android.Compat.barsCutout(in);
             int w = a.getResources().getDisplayMetrics().widthPixels;
             int gutter = PUi.dp(a, a.getResources().getConfiguration().screenWidthDp < 360 ? 16 : 20);
             int edge = Math.max(gutter, (w - i.left - i.right - PUi.dp(a, 1040)) / 2);
@@ -437,7 +437,7 @@ public final class GamePage {
         };
         pane.addOnAttachStateChangeListener(gone);
         bar.setOnApplyWindowInsetsListener((v, in) -> {   // above the system's own bar at the bottom
-            Insets i = in.getInsets(WindowInsets.Type.systemBars());
+            Insets i = dev.nxnative.android.Compat.bars(in);
             v.setPadding(p16, PUi.dp(a, 10), p16, PUi.dp(a, 14) + i.bottom);
             return in;
         });

@@ -22,6 +22,7 @@
 #include <sys/uio.h>
 #include <sys/xattr.h>
 #include <unistd.h>
+#include "plat_api29.h"   // 3DECKER-NX Legacy (API 29), from Cherry Native
 
 #define RED_ONCE(...) do { static _Atomic int once_; if (!atomic_exchange(&once_, 1)) LOG("[RED] " __VA_ARGS__); } while (0)
 

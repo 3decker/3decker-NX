@@ -83,7 +83,7 @@ public final class GameCatalogPage extends Activity {
         super.onCreate(saved);
         game = GameCatalog.of(this, getIntent().getStringExtra(ID));
         if (game == null) { finish(); return; }
-        getWindow().setDecorFitsSystemWindows(false);
+        dev.nxnative.android.Compat.edgeToEdge(getWindow());
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(PUi.col(this, R.color.bn_bg));
         setContentView(frame);
@@ -191,7 +191,7 @@ public final class GameCatalogPage extends Activity {
         sections(column, wide);
         frame.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.setOnApplyWindowInsetsListener((v, in) -> {
-            Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            Insets i = dev.nxnative.android.Compat.barsCutout(in);
             int g = PUi.dp(this, 20), w = getResources().getDisplayMetrics().widthPixels;
             int edge = Math.max(g, (w - i.left - i.right - PUi.dp(this, wide ? 1040 : SettingsPage.PAGE_DP)) / 2);
             if (wide) {

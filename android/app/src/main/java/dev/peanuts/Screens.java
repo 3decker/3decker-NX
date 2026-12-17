@@ -42,7 +42,7 @@ public final class Screens {
     public static void startGame(Activity launcher, Intent intent) {
         if (dev.peanuts.users.WhoPlaysActivity.ask(launcher, intent)) return;   // Who's playing? first, with two or more users (Settings › Users); it starts the game
         int own = displayOf(launcher);
-        Display tv = PeanutsPrefs.tvPlay(launcher) && role(launcher, launcher.getDisplay()) != ScreenRole.TV ? tv(launcher, own) : null;
+        Display tv = PeanutsPrefs.tvPlay(launcher) && role(launcher, dev.nxnative.android.Compat.display(launcher)) != ScreenRole.TV ? tv(launcher, own) : null;
         if (tv != null && startOn(launcher, new Intent(intent).putExtra(TV, true), tv.getDisplayId())) {
             Log.i(Companion.TAG, "the game starts on the TV or monitor: " + describe(launcher, tv));
             GameReturn.startedOn(launcher, tv.getDisplayId());
@@ -125,7 +125,7 @@ public final class Screens {
     }
 
     /** Whether the activity is on a TV or monitor (a game Play on the TV started there) */
-    public static boolean onTv(Activity a) { return role(a, a.getDisplay()) == ScreenRole.TV; }
+    public static boolean onTv(Activity a) { return role(a, dev.nxnative.android.Compat.display(a)) == ScreenRole.TV; }
 
     /** Whether the display is one of the device's own screens */
     public static boolean ownScreen(Context c, Display d) { return role(c, d) == ScreenRole.DEVICE; }
@@ -162,6 +162,7 @@ public final class Screens {
     }
 
     private static DeviceProductInfo productInfo(Display d) {
+        if (Build.VERSION.SDK_INT < 31) return null;   // 3DECKER-NX: Android 12+; before it no display tells its maker
         try { return d.getDeviceProductInfo(); } catch (RuntimeException e) { return null; }
     }
 
@@ -200,7 +201,8 @@ public final class Screens {
         Display.Mode mode = d.getMode();
         return "display " + d.getDisplayId() + " \"" + d.getName() + "\" " + ScreenRole.typeName(type(d)) + ", " + m.widthPixels + "x" + m.heightPixels
                 + " at " + Math.round(mode.getRefreshRate()) + " Hz, " + String.format(java.util.Locale.ROOT, "%.1f in", inches(d))
-                + (p != null ? ", maker " + p.getManufacturerPnpId() + " \"" + p.getName() + "\"" : ", no maker")
+                + (p != null && Build.VERSION.SDK_INT >= 31 ? ", maker "
+ + p.getManufacturerPnpId() + " \"" + p.getName() + "\"" : ", no maker")
                 + ((d.getFlags() & Display.FLAG_PRESENTATION) != 0 ? ", presentation" : "") + ((d.getFlags() & Display.FLAG_PRIVATE) != 0 ? ", private" : "")
                 + ": " + ScreenRole.name(role(c, d));
     }
@@ -216,5 +218,5 @@ public final class Screens {
         } catch (RuntimeException e) { Log.w(Companion.TAG, "displays not listed: " + e); }
     }
 
-    private static int displayOf(Activity a) { Display d = a.getDisplay(); return d != null ? d.getDisplayId() : Display.DEFAULT_DISPLAY; }
+    private static int displayOf(Activity a) { Display d = dev.nxnative.android.Compat.display(a); return d != null ? d.getDisplayId() : Display.DEFAULT_DISPLAY; }
 }

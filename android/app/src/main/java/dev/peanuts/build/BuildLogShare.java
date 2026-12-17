@@ -231,8 +231,10 @@ public final class BuildLogShare {
 
     /** The newest exits of each of the app's processes into lines, and the newest ANR trace of each into traces (file name, text) */
     static void exits(Context c, List<String> lines, Map<String, String> traces) {
+        if (Build.VERSION.SDK_INT < 30) { lines.add("Android 10 keeps no record of how the app's processes ended."); return; }   // 3DECKER-NX: ApplicationExitInfo is Android 11+
         ActivityManager am = c.getSystemService(ActivityManager.class);
         List<ApplicationExitInfo> l;
+
         try { l = am == null ? null : am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 0); }
         catch (RuntimeException e) { lines.add("Android did not say: " + e); return; }
         if (l == null || l.isEmpty()) { lines.add("Android has no record of an ended process of this app."); return; }
@@ -294,7 +296,7 @@ public final class BuildLogShare {
 
         s.head("Phone");
         s.kv("model", Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ")");
-        s.kv("chip", Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL);
+        s.kv("chip", dev.nxnative.android.Compat.socManufacturer() + " " + dev.nxnative.android.Compat.socModel());
         s.kv("android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
         s.kv("memory", "total " + total + " MB, available " + avail + " MB, swap " + BuildMemory.meminfoMb(meminfo, "SwapFree") + " of " + BuildMemory.meminfoMb(meminfo, "SwapTotal") + " MB free");
         ActivityManager am = c.getSystemService(ActivityManager.class);

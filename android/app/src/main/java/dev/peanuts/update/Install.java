@@ -107,7 +107,8 @@ final class Install {
         sp.setAppPackageName(app.getPackageName());
         sp.setSize(apk.length());
         sp.setInstallReason(PackageManager.INSTALL_REASON_USER);
-        sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);   // never without the player's yes, whatever installed the app before
+        if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);   // 3DECKER-NX: Android 12+; before it Android always asks
+   // never without the player's yes, whatever installed the app before
         int id = 0;
         try {
             id = pi.createSession(sp);

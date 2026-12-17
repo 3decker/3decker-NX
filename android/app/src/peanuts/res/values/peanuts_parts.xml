@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Theme parts (dev.peanuts.ui.ThemeParts): the platform's widgets in a theme whose panels are frosted or glass. Themes puts one of these styles on
          a theme after its colours (ThemeParts.partsStyle), so every switch, slider, check box, radio button, text field and dialog made with that
          theme takes them, on every screen and on screens added later, without a line of its own. A theme with solid panels puts none on: its
@@ -60,9 +60,9 @@
     <!-- A dialog of glass: what is behind it blurred where the device blurs behind windows, a little more of the page blurred under its dim -->
     <style name="PeanutsParts.Dialog" parent="@style/Theme.Banana.Dialog">
         <item name="android:windowBackground">@drawable/pn_parts_dialog</item>
-        <item name="android:windowBackgroundBlurRadius">28dp</item>
-        <item name="android:windowBlurBehindEnabled">true</item>
-        <item name="android:windowBlurBehindRadius">10dp</item>
+        <item name="android:windowBackgroundBlurRadius" tools:targetApi="31">28dp</item>
+        <item name="android:windowBlurBehindEnabled" tools:targetApi="31">true</item>
+        <item name="android:windowBlurBehindRadius" tools:targetApi="31">10dp</item>
         <item name="android:backgroundDimAmount">0.35</item>
         <item name="android:windowAnimationStyle">@style/PeanutsParts.DialogMotion</item>
     </style>

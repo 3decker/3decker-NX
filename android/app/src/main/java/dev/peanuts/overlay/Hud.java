@@ -318,7 +318,7 @@ public final class Hud {
 
     /** Lowers or raises tableFit from the table the view laid out (vh px high) against the game window's height; a line in the log when it changes */
     private static void tableFitTo(android.view.View view, int vh) {
-        int sh = view.getContext() instanceof android.app.Activity ? ((android.app.Activity) view.getContext()).getWindowManager().getCurrentWindowMetrics().getBounds().height() : 0;
+        int sh = view.getContext() instanceof android.app.Activity ? dev.nxnative.android.Compat.windowBounds(((android.app.Activity) view.getContext())).height() : 0;
         if (sh <= 0) { android.util.DisplayMetrics dm = view.getResources().getDisplayMetrics(); sh = Math.min(dm.widthPixels, dm.heightPixels); }   // the game is landscape
         if (vh <= 0 || sh <= 0) return;
         float f = refit(tableFit, vh, sh * TABLE_MAX_HEIGHT);
@@ -341,7 +341,7 @@ public final class Hud {
      */
     private static int screenWidth(Context c, android.util.DisplayMetrics dm) {
         if (c instanceof android.app.Activity) {
-            int w = ((android.app.Activity) c).getWindowManager().getCurrentWindowMetrics().getBounds().width();
+            int w = dev.nxnative.android.Compat.windowBounds(((android.app.Activity) c)).width();
             if (w > 0) return w;
         }
         return Math.max(dm.widthPixels, dm.heightPixels);

@@ -174,7 +174,16 @@ static int init_once(void) {
     VKA_GLOBAL_FNS(G)
 #undef G
     uint32_t api = VK_API_VERSION_1_0; if (vk.vkEnumerateInstanceVersion) vk.vkEnumerateInstanceVersion(&api);
+#ifdef NX_VK_LEGACY
+    // 3DECKER-NX Legacy (NX_VK_LEGACY, from Cherry Native Legacy, GPL-3.0; its Vulkan 1.1/1.2 paths are MaliPeanutGPT's, MIT): memory defaults for 4-6 GB phones (a
+    // player's line wins): upload staging at 32 MiB, one background pipeline compile at a time. Android 10-12 loaders are Vulkan 1.1; the device side takes 1.1 and
+    // 1.2 through extensions. The application's apiVersion stays 1.3: a 1.1 loader accepts a higher one, the device's own version is what limits
+    setenv("DM_VK_UPLOAD_INFLIGHT_MB", "32", 0); setenv("DM_VK_PSO_SLOTS", "1", 0);
+    if (api < VK_API_VERSION_1_1) { VRED("Vulkan instance %u.%u: the replay needs 1.1", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api)); return 0; }
+    if (api < VK_API_VERSION_1_3) VLOG("Vulkan instance %u.%u: older than 1.3, the replay takes its 1.1/1.2 paths (a compatibility mode: expect driver bugs)", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
+#else
     if (api < VK_API_VERSION_1_3) { VRED("Vulkan instance %u.%u: the replay needs 1.3", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api)); return 0; }
+#endif
     uint32_t ne = 0; vk.vkEnumerateInstanceExtensionProperties(NULL, &ne, NULL);
     VkExtensionProperties *ie = calloc(ne ? ne : 1, sizeof *ie); vk.vkEnumerateInstanceExtensionProperties(NULL, &ne, ie);
     const char *iext[4]; uint32_t niext = 0;
@@ -200,7 +209,14 @@ static int init_once(void) {
     if (vk.vkEnumeratePhysicalDevices(V.inst, &npd, pd) < 0 || !npd) { VRED("no Vulkan physical device"); return 0; }
     V.pd = pd[0];
     vk.vkGetPhysicalDeviceProperties(V.pd, &V.props); vk.vkGetPhysicalDeviceMemoryProperties(V.pd, &V.memp);
+#ifdef NX_VK_LEGACY
+    if (V.props.apiVersion < VK_API_VERSION_1_1) { VRED("device %s is Vulkan %u.%u: the replay needs at least 1.1", V.props.deviceName, VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion)); return 0; }
+    const int dev_v12 = V.props.apiVersion >= VK_API_VERSION_1_2, dev_v13 = V.props.apiVersion >= VK_API_VERSION_1_3;
+    if (!dev_v13) VLOG("device %s is Vulkan %u.%u: timeline semaphores, dynamic rendering and extended dynamic state through their extensions (Legacy)", V.props.deviceName, VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion));
+#else
     if (V.props.apiVersion < VK_API_VERSION_1_3) { VRED("device %s is Vulkan %u.%u: the replay needs 1.3", V.props.deviceName, VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion)); return 0; }
+    enum { dev_v12 = 1, dev_v13 = 1 };   // (the standard build: Vulkan 1.3 only)
+#endif
     uint32_t nq = 0; vk.vkGetPhysicalDeviceQueueFamilyProperties(V.pd, &nq, NULL);
     VkQueueFamilyProperties *qp = calloc(nq ? nq : 1, sizeof *qp); vk.vkGetPhysicalDeviceQueueFamilyProperties(V.pd, &nq, qp);
     V.qf = UINT32_MAX; for (uint32_t i = 0; i < nq && V.qf == UINT32_MAX; i++) if ((qp[i].queueFlags & (VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT)) == (VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT)) V.qf = i;
@@ -219,7 +235,7 @@ static int init_once(void) {
 
     uint32_t nde = 0; vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, NULL);
     VkExtensionProperties *de = calloc(nde ? nde : 1, sizeof *de); vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, de);
-    const char *dext[28]; uint32_t ndext = 0;   // PEANUTS: 28 (the AHardwareBuffer import below)
+    const char *dext[34]; uint32_t ndext = 0;   // PEANUTS: 28 (the AHardwareBuffer import below); 3DECKER-NX: 34 (Legacy's six extensions)
     { char q[700]; size_t qn = 0; q[0] = 0;   // the vendor's own extensions (tile properties, render pass transforms ...): what a tiler-specific path could use
       for (uint32_t i = 0; i < nde && qn < sizeof q; i++) if (strstr(de[i].extensionName, "_QCOM_")) qn += (size_t)snprintf(q + qn, sizeof q - qn, " %s", de[i].extensionName + 3);
       if (qn) VLOG("device extensions of the vendor:%s", q); }
@@ -292,6 +308,24 @@ static int init_once(void) {
     if (x_cr) dext[ndext++] = VK_EXT_CONDITIONAL_RENDERING_EXTENSION_NAME;
     V.mem_budget = has_ext(de, nde, VK_EXT_MEMORY_BUDGET_EXTENSION_NAME);   // the image heap's budget, for the texture cache's limit (vka_tex.c img_limit_update)
     if (V.mem_budget) dext[ndext++] = VK_EXT_MEMORY_BUDGET_EXTENSION_NAME;
+#ifdef NX_VK_LEGACY
+    // 3DECKER-NX Legacy: the Vulkan 1.1 / 1.2 KHR/EXT forms of what 1.2 / 1.3 made core (Cherry Native Legacy; MaliPeanutGPT's M10B-2, MIT)
+    int x_tl12 = !dev_v12 && has_ext(de, nde, VK_KHR_TIMELINE_SEMAPHORE_EXTENSION_NAME);
+    int x_il12 = !dev_v12 && has_ext(de, nde, VK_KHR_IMAGELESS_FRAMEBUFFER_EXTENSION_NAME);
+    int x_drvp = !dev_v12 && has_ext(de, nde, VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME);
+    int x_dyn13 = !dev_v13 && has_ext(de, nde, VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
+    int x_eds1 = !dev_v13 && has_ext(de, nde, VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME);
+    int x_eds2 = !dev_v13 && has_ext(de, nde, VK_EXT_EXTENDED_DYNAMIC_STATE_2_EXTENSION_NAME);
+    if (x_tl12) dext[ndext++] = VK_KHR_TIMELINE_SEMAPHORE_EXTENSION_NAME;
+    if (x_il12) dext[ndext++] = VK_KHR_IMAGELESS_FRAMEBUFFER_EXTENSION_NAME;
+    if (x_drvp) dext[ndext++] = VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME;
+    if (x_dyn13) dext[ndext++] = VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME;
+    if (x_eds1) dext[ndext++] = VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME;
+    if (x_eds2) dext[ndext++] = VK_EXT_EXTENDED_DYNAMIC_STATE_2_EXTENSION_NAME;
+#else
+    enum { x_tl12 = 0, x_il12 = 0, x_drvp = 0, x_dyn13 = 0, x_eds1 = 0, x_eds2 = 0 };
+#endif
+    (void)x_drvp;
     free(de);
 
     // Every feature the device has, but robustness and capture-replay (they cost and nothing needs them); the shader side takes what it needs from the same device
@@ -318,10 +352,18 @@ static int init_once(void) {
     LINK(x_fbl, ffbl) LINK(x_fbl, ffbd)   // PEANUTS: feedback loops (vka_draw.c)
     LINK(x_icc, ficc)   // PEANUTS: raw views without UBWC (vka_tex.c)
     LINK(x_cr, fcr)   // PEANUTS: DM_VK_RC_GPU (vka_exec.c)
+    // 3DECKER-NX Legacy: the extensions' feature structures (all off in the standard build)
+    VkPhysicalDeviceTimelineSemaphoreFeatures ftl12 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES};
+    VkPhysicalDeviceImagelessFramebufferFeatures fil12 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGELESS_FRAMEBUFFER_FEATURES};
+    VkPhysicalDeviceDynamicRenderingFeatures fdyn13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES};
+    VkPhysicalDeviceExtendedDynamicStateFeaturesEXT feds1 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT};
+    VkPhysicalDeviceExtendedDynamicState2FeaturesEXT feds2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT};
+    LINK(x_tl12, ftl12) LINK(x_il12, fil12) LINK(x_dyn13, fdyn13) LINK(x_eds1, feds1) LINK(x_eds2, feds2)
 #undef LINK
+    // a Vulkan 1.1 / 1.2 device (Legacy) is not asked for the newer versions' feature structures
     VkPhysicalDeviceVulkan13Features f13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES, .pNext = chain};
-    VkPhysicalDeviceVulkan12Features f12 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES, .pNext = &f13};
-    VkPhysicalDeviceVulkan11Features f11 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES, .pNext = &f12};
+    VkPhysicalDeviceVulkan12Features f12 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES, .pNext = dev_v13 ? (void *)&f13 : chain};
+    VkPhysicalDeviceVulkan11Features f11 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES, .pNext = dev_v12 ? (void *)&f12 : chain};
     VkPhysicalDeviceFeatures2 f2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = &f11};
     vk.vkGetPhysicalDeviceFeatures2(V.pd, &f2);
     f2.features.robustBufferAccess = VK_FALSE; f13.robustImageAccess = VK_FALSE;
@@ -335,12 +377,20 @@ static int init_once(void) {
     V.divisor = x_div && fdiv.vertexAttributeInstanceRateDivisor; V.logic_op = f2.features.logicOp; V.dual_src = f2.features.dualSrcBlend; V.geom = f2.features.geometryShader;
     V.tess = f2.features.tessellationShader; V.depth_clamp = f2.features.depthClamp; V.fill_lines = f2.features.fillModeNonSolid; V.depth_bias_clamp = f2.features.depthBiasClamp;
     V.multi_vp = f2.features.multiViewport; V.a2c = 1; V.vstores = f2.features.vertexPipelineStoresAndAtomics; V.fstores = f2.features.fragmentStoresAndAtomics; V.mesh = x_mesh && fmesh.meshShader; V.task = V.mesh && fmesh.taskShader;
+#ifdef NX_VK_LEGACY
+    {   // 3DECKER-NX Legacy: the same needs, met by the core features or their extensions. The game's passes, the present and the copies all begin with dynamic rendering
+        int has_tl = dev_v12 ? f12.timelineSemaphore != 0 : x_tl12 && ftl12.timelineSemaphore, has_dr = dev_v13 ? f13.dynamicRendering != 0 : x_dyn13 && fdyn13.dynamicRendering;
+        int has_eds = dev_v13 || (x_eds1 && feds1.extendedDynamicState && x_eds2 && feds2.extendedDynamicState2);
+        if (!has_tl || !has_dr || !has_eds) { VRED("the device lacks timeline semaphores (%d), dynamic rendering (%d) or extended dynamic state 1+2 (%d): Vulkan 1.3 or VK_KHR_timeline_semaphore, VK_KHR_dynamic_rendering and VK_EXT_extended_dynamic_state{,2}", has_tl, has_dr, has_eds); return 0; }
+    }
+#else
     if (!f12.timelineSemaphore || !f13.dynamicRendering) { VRED("the device lacks timeline semaphores (%d) or dynamic rendering (%d)", f12.timelineSemaphore, f13.dynamicRendering); return 0; }
+#endif
     fxfb.geometryStreams = VK_FALSE; V.xfb = x_xfb && fxfb.transformFeedback;   // PEANUTS: transform feedback (vka_tf.c): captures of stream 0 only
     V.fb_loop = x_fbl && ffbl.attachmentFeedbackLoopLayout && ffbd.attachmentFeedbackLoopDynamicState;   // PEANUTS: feedback loops (vka_draw.c)
     V.comp_ctl = x_icc && ficc.imageCompressionControl;   // PEANUTS: raw views without UBWC (vka_tex.c)
     fcr.inheritedConditionalRendering = VK_FALSE; V.cond_render = x_cr && fcr.conditionalRendering;   // PEANUTS: DM_VK_RC_GPU (vka_exec.c; no secondary command buffers)
-    V.imageless = f12.imagelessFramebuffer;   // (enabled with the rest of f12)
+    V.imageless = dev_v12 ? f12.imagelessFramebuffer : x_il12 && fil12.imagelessFramebuffer;   // (enabled with the rest of f12; Legacy on 1.1: its extension)
     V.draw_count = f12.drawIndirectCount;
     V.minmax = f12.samplerFilterMinmax;   // (enabled with the rest of f12)
     V.bda = f12.bufferDeviceAddress; V.uab = f12.descriptorBindingSampledImageUpdateAfterBind && f12.descriptorBindingPartiallyBound && f12.runtimeDescriptorArray;
@@ -353,6 +403,21 @@ static int init_once(void) {
 #define D(f) vk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f);
     VKA_DEVICE_FNS(D)
 #undef D
+#ifdef NX_VK_LEGACY
+    if (!dev_v13) {   // 3DECKER-NX Legacy: the extensions' entry points under the core names the replay calls (Cherry Native Legacy; MaliPeanutGPT's fallbacks, MIT)
+#define K(f, s) if (!vk.f) vk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f s);
+        K(vkCmdBeginRendering, "KHR") K(vkCmdEndRendering, "KHR")
+        K(vkCmdBindVertexBuffers2, "EXT") K(vkCmdSetCullMode, "EXT") K(vkCmdSetFrontFace, "EXT") K(vkCmdSetPrimitiveTopology, "EXT") K(vkCmdSetDepthTestEnable, "EXT")
+        K(vkCmdSetDepthWriteEnable, "EXT") K(vkCmdSetDepthCompareOp, "EXT") K(vkCmdSetDepthBoundsTestEnable, "EXT") K(vkCmdSetStencilTestEnable, "EXT") K(vkCmdSetStencilOp, "EXT")
+        K(vkCmdSetDepthBiasEnable, "EXT") K(vkCmdSetRasterizerDiscardEnable, "EXT") K(vkCmdSetPrimitiveRestartEnable, "EXT")
+        if (!dev_v12) { K(vkWaitSemaphores, "KHR") K(vkSignalSemaphore, "KHR") K(vkGetSemaphoreCounterValue, "KHR") }
+#undef K
+        if (!vk.vkCmdBeginRendering || !vk.vkCmdEndRendering || !vk.vkCmdSetCullMode || !vk.vkCmdSetDepthBiasEnable || !vk.vkCmdBindVertexBuffers2) {
+            VRED("init failed: dynamic rendering or extended dynamic state entry points unavailable on Vulkan %u.%u", VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion));
+            return 0;
+        }
+    }
+#endif
     if (!fm5.maintenance5) vk.vkCmdBindIndexBuffer2KHR = NULL;   // PEANUTS: bounded draw ranges
     else if (core_m5) vk.vkCmdBindIndexBuffer2KHR = (PFN_vkCmdBindIndexBuffer2KHR)vk.vkGetDeviceProcAddr(V.dev, "vkCmdBindIndexBuffer2");
     VLOG("bounded index buffer bindings: %s", vk.vkCmdBindIndexBuffer2KHR ? (core_m5 ? "core 1.4" : "KHR_maintenance5") : "unavailable");

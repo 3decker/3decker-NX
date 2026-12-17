@@ -397,7 +397,7 @@ public final class Popups {
             WindowInsets wi = p.getRootWindowInsets();   // the content's: the new layer may not be attached yet
             DisplayCutout cut = wi == null ? null : wi.getDisplayCutout();
             float my = Math.max(margin, tv ? p.getHeight() * 0.05f : 0), mx = Math.max(side, tv ? p.getWidth() * 0.05f : 0);
-            android.graphics.Insets bars = wi == null ? android.graphics.Insets.NONE : wi.getInsets(WindowInsets.Type.systemBars());   // 0 for hidden bars
+            android.graphics.Insets bars = wi == null ? android.graphics.Insets.NONE : dev.nxnative.android.Compat.bars(wi);   // 0 for hidden bars
             lp.topMargin = Math.round(Math.max(my, Math.max(cut == null ? 0 : cut.getSafeInsetTop(), bars.top) + side));
             lp.bottomMargin = Math.round(Math.max(my, Math.max(cut == null ? 0 : cut.getSafeInsetBottom(), bars.bottom) + side));
             lp.leftMargin = Math.round(Math.max(mx, Math.max(cut == null ? 0 : cut.getSafeInsetLeft(), bars.left) + side));
