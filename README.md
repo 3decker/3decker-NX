@@ -1,3 +1,5 @@
+<p align="center"><img alt="3decker-NX" src="branding/3decker-nx-banner.png" width="820"></p>
+
 <h1 align="center">3decker-NX</h1>
 
 <p align="center">

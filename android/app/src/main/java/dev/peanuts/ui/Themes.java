@@ -166,6 +166,8 @@ public final class Themes {
     }
 
     private static int markOf(Context c) {
+        int tdx = id(c, "tdx_mark", "drawable");   // 3DECKER-NX: the 3decker-NX logo in every theme (src/peanuts/res/drawable-nodpi/tdx_mark.png)
+        if (tdx != 0) return tdx;
         String k = current(c);
         return CLASSIC.equals(k) ? 0 : id(c, "pn_icon_" + k, "drawable");
     }
