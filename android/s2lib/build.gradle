@@ -1,0 +1,23 @@
+// 3DECKER-NX: the Switch 2 side, Asterwake (GPL-3.0, github.com/Link-248/asterwake, its source in s2/), as a library module of the app.
+// Its sources, resources, manifest, assets and native libraries are generated into src/main by import_s2.py from Asterwake's own build (s2/android/app),
+// not kept in the repository: android/s2lib/README.md says how to make them
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'dev.nxnative.android.s2'
+    compileSdk 36
+    defaultConfig {
+        minSdk 31
+    }
+    buildFeatures { buildConfig false }   // Asterwake's own BuildConfig comes with the sources (import_s2.py)
+    packaging {
+        jniLibs { useLegacyPackaging false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

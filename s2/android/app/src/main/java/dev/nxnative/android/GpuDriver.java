@@ -1,0 +1,356 @@
+package dev.nxnative.android;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.Toast;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Custom GPU drivers (android/README.md "Custom GPU drivers"): a Vulkan driver zip in the layout Eden and other Android emulators use (the driver .so, anything it loads, and a
+ * meta.json whose "libraryName" names the .so) is unpacked into the app's private files, gpu_drivers/<name>/, the only place a library can be loaded from (DriverZip). The one
+ * picked here goes to the host as DM_VK_DRIVER=<that folder> (vka_driver.c loads it through libadrenotools); "System" passes nothing. A DM_VK_DRIVER line in env.txt wins.
+ * The choice takes effect when the game starts. Driver binaries are never part of the APK or the repository. A zip comes from the system picker, Download… (DriverFetch),
+ * the app's own Android/data/<app>/files/gpu_drivers/ or adb; the launcher never opens files in other folders (Download, …) by itself. Installs run off the UI thread
+ * and a failed one is a message, never a crash.
+ */
+final class GpuDriver {
+    private GpuDriver() {}
+
+    /** Whether a driver is a Mesa one (Turnip, Freedreno): its meta.json name, vendor or library says so. A display hint only (the warning below), never a choice of the host */
+    static boolean isMesa(Info i) {
+        String s = (i.name + " " + i.vendor + " " + i.library).toLowerCase(java.util.Locale.ROOT);
+        return s.contains("turnip") || s.contains("mesa") || s.contains("freedreno");
+    }
+
+    static final class Info {
+        final File dir; final String name, version, vendor, library, packageVersion;
+        final boolean queryWaitSkip;
+        Info(File dir, JSONObject m) {
+            packageVersion = m.optString("packageVersion", "");
+            queryWaitSkip = m.optBoolean("supportsQueryWaitSkip");
+            this.dir = dir;
+            name = m.optString("name", dir.getName()); version = m.optString("driverVersion", ""); vendor = m.optString("vendor", ""); library = m.optString("libraryName", "");
+        }
+        String label() {
+            String bundled = ThorProfile.label(dir.getName());
+            return bundled != null ? bundled : name + (version.isEmpty() ? "" : " (" + version + ")");
+        }
+    }
+
+    static File root(Context c) { return new File(c.getFilesDir(), "gpu_drivers"); }
+
+    /** The installed drivers, by folder name */
+    static List<Info> installed(Context c) {
+        List<Info> out = new ArrayList<>();
+        File[] l = root(c).listFiles(d -> d.isDirectory() && !d.getName().startsWith("."));   // never .installing or .replaced-<name> (DriverZip)
+        if (l == null) return out;
+        Arrays.sort(l);
+        for (File d : l) {
+            JSONObject m = meta(new File(d, "meta.json"));
+            if (m != null && new File(d, m.optString("libraryName", "-")).isFile()) out.add(new Info(d, m));
+        }
+        return out;
+    }
+
+    private static String selectedName(Context c) {
+        return Prefs.of(c).getString("gpu_driver", ThorProfile.mainDefault());   // "" once the player picks the system's
+    }
+
+    /** The picked driver, null = the system's (also when the picked one was removed) */
+    static Info selected(Context c) {
+        String s = selectedName(c);
+        if (s.isEmpty()) return null;
+        for (Info i : installed(c)) if (i.dir.getName().equals(s)) return i;
+        return null;
+    }
+
+    static void select(Context c, Info i) { Prefs.of(c).edit().putString("gpu_driver", i == null ? "" : i.dir.getName()).commit(); }   // commit: the game runs in its own process (:game), which reads the file at start
+
+    /** A game's own pick (its Game settings), stored per title ID: absent = the default above, SYSTEM = the phone's own driver, else a driver's folder name
+     *  (":" is never in one, DriverZip.safe()) */
+    static final String SYSTEM = Recommend.SYSTEM;
+    static String choice(Context c, String titleId) { return Prefs.of(c).getString(Prefs.gameKey("gpu_driver", titleId), null); }
+    /** null: back to the default */
+    static void choice(Context c, String titleId, String v) {
+        String k = Prefs.gameKey("gpu_driver", titleId);
+        if (v == null) Prefs.of(c).edit().remove(k).commit();
+        else Prefs.of(c).edit().putString(k, v).commit();
+    }
+
+    /** The driver a game starts with: its own pick, else the recommended one for this phone (Prefs.recommendedDriver: only one installed here), else the default; null = the
+     *  system's (also when the picked one was removed) */
+    static Info selected(Context c, String titleId) {
+        String s = choice(c, titleId);
+        if (s == null) s = Prefs.recommendedDriver(c, titleId);
+        if (s == null) return selected(c);
+        if (s.equals(SYSTEM)) return null;
+        for (Info i : installed(c)) if (i.dir.getName().equals(s)) return i;
+        return null;
+    }
+
+    static boolean turnip8xx(Context c, Info driver) {
+        String folder = driver == null ? SYSTEM : driver.dir.getName();
+        java.util.Map<String, String> facts = Prefs.facts(c, folder);
+        int model = ThorProfile.DRIVER.equals(folder) && !facts.containsKey("gpu.device") ? ThorProfile.adrenoModel() : 0;
+        return Readiness.turnip8xx(facts, model);
+    }
+
+    static boolean queryWaitSupported(Context c, Info driver) {
+        if (driver == null || !driver.queryWaitSkip) return false;
+        String folder = driver.dir.getName();
+        java.util.Map<String, String> facts = Prefs.facts(c, folder);
+        int model = ThorProfile.DRIVER.equals(folder) && !facts.containsKey("feature.tu_query_wait_skip")
+                ? ThorProfile.adrenoModel() : 0;
+        return Readiness.queryWaitSupported(driver.queryWaitSkip, facts, ThorProfile.DRIVER.equals(folder), model);
+    }
+
+    static void queryWaitEnv(Context c, String titleId, List<String> env) {
+        if (!Prefs.skipQueryWaits(c, titleId)) return;
+        Info driver = selected(c, titleId);
+        if (queryWaitSupported(c, driver)) Readiness.addQueryWaitSkip(env, driver.dir.getPath());
+    }
+
+    /** The host's switch for a run of a game (before env.txt, whose lines win) and a line for the log */
+    static String env(Context c, String titleId, List<String> env) {
+        Info i = selected(c, titleId);
+        if (i == null) return Tx.s(R.string.game_gpu_driver_system);
+        env.add("DM_VK_DRIVER=" + i.dir.getPath());
+        return "GPU driver: " + i.label() + " (" + i.dir + ")";
+    }
+
+    private static JSONObject meta(File f) {
+        byte[] b = DriverZip.readMeta(f);
+        if (b == null) return null;
+        try { return new JSONObject(new String(b, StandardCharsets.UTF_8)); } catch (JSONException e) { return null; }
+    }
+
+    /** meta.json's { name, libraryName } for DriverZip, null when it is not a JSON object */
+    private static String[] metaFields(byte[] json) {
+        try { JSONObject m = new JSONObject(new String(json, StandardCharsets.UTF_8)); return new String[] {m.optString("name", ""), m.optString("libraryName", "")}; }
+        catch (JSONException e) { return null; }
+    }
+
+    /** Unpacks a driver zip into gpu_drivers/<name from its meta.json>/ (replacing an earlier one of that name only once the new one is checked; DriverZip). Returns the
+     *  driver, or throws with the reason, leaving the installed drivers and the pick as they were. Reads files: call off the UI thread. */
+    static Info install(Context c, InputStream zin, String fallbackName) throws IOException {
+        File dir = DriverZip.install(root(c), zin, fallbackName, GpuDriver::metaFields);
+        JSONObject m = meta(new File(dir, "meta.json"));
+        if (m == null) throw new IOException("cannot read the installed " + dir + "/meta.json");
+        return new Info(dir, m);
+    }
+
+    static Info install(Context c, Uri uri) throws IOException {
+        try (InputStream in = c.getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new IOException("cannot open " + uri);
+            String last = uri.getLastPathSegment();
+            return install(c, in, last == null ? "driver" : last.replaceAll(".*[/:]", "").replaceAll("\\.zip$", ""));
+        }
+    }
+
+    static Info install(Context c, File zip) throws IOException {
+        try (InputStream in = new FileInputStream(zip)) { return install(c, in, zip.getName().replaceAll("\\.zip$", "")); }
+    }
+
+    /** This app's own folder for driver zips, Android/data/<app>/files/gpu_drivers/ (null without external storage). The launcher never looks into other folders
+     *  (Download, …): a zip from elsewhere comes through the system picker, which the user points at it. */
+    static File zipFolder(Context c) {
+        File ext = c.getExternalFilesDir(null);
+        return ext == null ? null : new File(ext, "gpu_drivers");
+    }
+
+    /** The .zip files in zipFolder, by name only: none is opened here (install checks the one tapped) */
+    static List<File> found(Context c) {
+        List<File> out = new ArrayList<>();
+        File d = zipFolder(c);
+        File[] l = d == null ? null : d.listFiles((x, n) -> n.toLowerCase(Locale.ROOT).endsWith(".zip"));
+        if (l == null) return out;
+        Arrays.sort(l);
+        for (File f : l) if (f.isFile()) out.add(f);
+        return out;
+    }
+
+    interface Job { Info run() throws Exception; }
+
+    private static final Handler UI = new Handler(Looper.getMainLooper());
+
+    /** A reason for the user, without a stack trace */
+    static String why(Throwable e) {
+        String m = e.getMessage();
+        return m != null && !m.isEmpty() ? m : e.getClass().getSimpleName();
+    }
+
+    /** Runs an install off the UI thread behind a wait dialog; picks the driver only when it is installed, then says so (or why not) and runs after (on the UI
+     *  thread, also after a failure; may be null). Nothing it throws reaches the app: a failed install is a message and changes no pick. */
+    static void installInBackground(Activity a, String what, Job job, Runnable after) {
+        Context app = a.getApplicationContext();
+        AlertDialog wait = new PadFocus.Builder(a).setMessage(Tx.s(R.string.game_installing_what, what)).setCancelable(false).create();
+        wait.show();
+        new Thread(() -> {
+            Info got = null; String fail = null;
+            try { got = job.run(); select(app, got); }
+            catch (Throwable e) { fail = why(e); }   // never let an install end the app (malformed zips throw unchecked exceptions; a huge one may run out of memory)
+            final Info i = got; final String f = fail;
+            UI.post(() -> {
+                if (!a.isFinishing() && !a.isDestroyed()) { try { wait.dismiss(); } catch (RuntimeException ignored) { /* its window is gone */ } }
+                Toast.makeText(app, f != null ? Tx.s(R.string.game_gpu_driver_not_installed, f) : Tx.s(R.string.game_gpu_driver_installed_picked, i.label()), Toast.LENGTH_LONG).show();
+                if (after != null) after.run();
+            });
+        }, "driver-install").start();
+    }
+
+    /** adb (android/TESTING.md): am start … --es gpu_driver_zip <zip on the phone> installs and picks it (in the background); --es gpu_driver <folder name | system>
+     *  picks an installed one (after the install when both are given) */
+    static void fromIntent(Activity a, Intent i) {
+        String zip = i.getStringExtra("gpu_driver_zip"), pick = i.getStringExtra("gpu_driver");
+        Runnable doPick = pick == null ? null : () -> {
+            Info sel = null;
+            for (Info d : installed(a)) if (d.dir.getName().equals(pick)) sel = d;
+            select(a, sel);
+            Toast.makeText(a, Tx.s(R.string.game_gpu_driver_colon, sel == null ? Tx.s(R.string.game_system_driver) : sel.label()), Toast.LENGTH_SHORT).show();
+        };
+        if (zip != null) installInBackground(a, new File(zip).getName(), () -> install(a, new File(zip)), doPick);
+        else if (doPick != null) doPick.run();
+    }
+
+    /** The main screen's "GPU driver…" dialog: System or an installed driver; install from a zip in the app's own folder, picked or downloaded (request = the picker's request code) */
+    static void dialog(Activity a, int request) {
+        List<Info> inst = new ArrayList<>();
+        PadFocus.Builder builder = new PadFocus.Builder(a);
+        ArrayAdapter<String> rows = new ArrayAdapter<>(builder.getContext(), android.R.layout.select_dialog_singlechoice);
+        int checked = loadRows(a, inst, rows);
+        AlertDialog picker = builder.setTitle(Tx.s(R.string.game_gpu_driver_takes_effect_at))
+                .setSingleChoiceItems(rows, checked, (d, w) -> { select(a, w == 0 ? null : inst.get(w - 1)); d.dismiss(); })
+                .setPositiveButton(Tx.s(R.string.game_install), (d, w) -> installDialog(a, request))
+                .setNeutralButton(inst.isEmpty() ? null : Tx.s(R.string.common_remove) + "…", null)
+                .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+        if (!inst.isEmpty()) picker.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(Ui.clickFeedback(v -> {
+            int active = picker.getListView().getCheckedItemPosition() - 1;
+            removeDialog(a, inst, active, () -> {
+                int now = loadRows(a, inst, rows);
+                picker.getListView().clearChoices();
+                picker.getListView().setItemChecked(now, true);
+                if (inst.isEmpty()) v.setVisibility(View.GONE);
+            });
+        }));
+    }
+
+    /** Row zero is always System. The remaining rows and the removal checklist share the same snapshot of installed drivers. */
+    private static int loadRows(Activity a, List<Info> inst, ArrayAdapter<String> rows) {
+        inst.clear();
+        inst.addAll(installed(a));
+        String selected = selectedName(a);
+        rows.setNotifyOnChange(false);
+        rows.clear();
+        rows.add(Tx.s(R.string.game_system_the_phone_s_own));
+        int checked = 0;
+        String recommended = ThorProfile.mainDefault();
+        for (int k = 0; k < inst.size(); k++) {
+            Info driver = inst.get(k);
+            rows.add(driver.dir.getName().equals(recommended) ? Tx.s(R.string.game_recommended_value, driver.label()) : driver.label());
+            if (driver.dir.getName().equals(selected)) checked = k + 1;
+        }
+        rows.notifyDataSetChanged();
+        return checked;
+    }
+
+    /** Keep the picker underneath. Checking a driver never picks it, and cancelling confirmation keeps the checks. */
+    private static void removeDialog(Activity a, List<Info> inst, int active, Runnable refresh) {
+        String[] labels = new String[inst.size()];
+        for (int k = 0; k < labels.length; k++) {
+            Info i = inst.get(k);
+            labels[k] = k == active ? Tx.s(R.string.game_default_value, i.label()) : i.label();
+        }
+        AlertDialog list = new PadFocus.Builder(a).setTitle(Tx.s(R.string.game_remove_drivers))
+                .setMultiChoiceItems(labels, null, (d, w, on) -> {
+                    AlertDialog dialog = (AlertDialog) d;
+                    int count = dialog.getListView().getCheckedItemCount();
+                    Button remove = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+                    remove.setEnabled(count > 0);
+                    remove.setText(Tx.s(R.string.game_remove_count, count));
+                })
+                .setPositiveButton(Tx.s(R.string.game_remove_count, 0), null)
+                .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+        Button remove = list.getButton(AlertDialog.BUTTON_POSITIVE);
+        remove.setEnabled(false);
+        remove.setOnClickListener(Ui.clickFeedback(v -> {
+            List<Info> checked = new ArrayList<>();
+            List<String> names = new ArrayList<>();
+            for (int k = 0; k < labels.length; k++) if (list.getListView().isItemChecked(k)) {
+                checked.add(inst.get(k));
+                names.add(labels[k]);
+            }
+            String message = String.join("\n", names) + "\n\n" + Tx.s(R.string.game_remove_driver_message);
+            if (active >= 0 && list.getListView().isItemChecked(active)) message += "\n\n" + Tx.s(R.string.game_driver_reset);
+            Ui.confirmDanger(a, Tx.s(R.string.game_remove_drivers_question), message, Tx.s(R.string.common_remove), () -> {
+                list.dismiss();
+                removeDrivers(a, checked, refresh);
+            });
+        }));
+    }
+
+    private static void removeDrivers(Activity a, List<Info> checked, Runnable refresh) {
+        Context app = a.getApplicationContext();
+        AlertDialog wait = new PadFocus.Builder(a).setMessage(Tx.s(R.string.game_removing)).setCancelable(false).show();
+        new Thread(() -> {
+            File root = root(app);
+            List<File> dirs = new ArrayList<>();
+            for (Info i : checked) dirs.add(i.dir);
+            List<File> removed = DriverZip.remove(root, dirs);
+            if (removed.contains(new File(root, selectedName(app)))) select(app, null);
+            List<String> failed = new ArrayList<>();
+            for (Info i : checked) if (!removed.contains(i.dir)) failed.add(i.label());
+            UI.post(() -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                wait.dismiss();
+                refresh.run();
+                if (!failed.isEmpty()) new PadFocus.Builder(a).setTitle(Tx.s(R.string.game_not_everything_was_removed))
+                        .setMessage(String.join("\n", failed)).setPositiveButton(android.R.string.ok, null).show();
+            });
+        }, "driver-remove").start();
+    }
+
+    private static void installDialog(Activity a, int request) {
+        List<File> zips = found(a);   // names only, in the app's own folder
+        List<String> labels = new ArrayList<>();
+        for (File f : zips) labels.add(f.getName() + Tx.s(R.string.game_the_app_s_gpu_drivers));
+        labels.add(Tx.s(R.string.game_pick_a_zip));
+        labels.add(Tx.s(R.string.game_download));   // DriverFetch: GitHub releases, only on a tap
+        new PadFocus.Builder(a).setTitle(Tx.s(R.string.game_install_a_driver_zip_with))
+                .setItems(labels.toArray(new String[0]), (d, w) -> {
+                    if (w == zips.size() + 1) { DriverFetch.dialog(a, request); return; }
+                    if (w == zips.size()) {
+                        a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")   // some providers label zips otherwise
+                                .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/zip", "application/x-zip-compressed", "application/octet-stream"}), request);
+                        return;
+                    }
+                    File z = zips.get(w);
+                    installInBackground(a, z.getName(), () -> install(a, z), null);
+                }).setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+    }
+
+    /** The picker's result (MainActivity.onActivityResult) */
+    static void picked(Activity a, Uri uri) {
+        String last = uri.getLastPathSegment();
+        installInBackground(a, last == null ? Tx.s(R.string.game_the_driver) : last.replaceAll(".*[/:]", ""), () -> install(a, uri), null);
+    }
+}

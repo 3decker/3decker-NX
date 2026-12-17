@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Asterwake
+Comment=Runs prepared Switch game packs natively on aarch64 Linux
+Exec=AppRun %f
+Icon=asterwake
+Categories=Game;
+Terminal=false

@@ -1,0 +1,35 @@
+# The Switch 2 side (Asterwake) inside 3decker-NX
+
+3decker-NX runs Switch 1 games with its own engine and Switch 2 games with Asterwake's (GPL-3.0, github.com/Link-248/asterwake,
+version 1.3.4, its source in `s2/`). Home's **Switch 2** button opens Asterwake's launcher, which runs inside the same app.
+
+## How the two stay apart
+
+| What | Switch 1 (3decker-NX) | Switch 2 (Asterwake) |
+|---|---|---|
+| Java package | `dev.nxnative.android`, `dev.peanuts.*` | `dev.nxnative.android.s2` |
+| JNI symbols | `Java_dev_nxnative_android_*` | `Java_dev_nxnative_android_s2_*` |
+| Libraries of the same name | `libnxadreno.so`, `libunoodle.so`, … | `libnxadreno_s2.so`, `libunoodle_s2.so`, `libnxpack_s2.so`, `libdmsh_xlate_s2.so`, `libSPIRV-Tools-shared_s2.so`, `libcra_s2.so`, `libzbicdec_s2.so`, `libhook_impl_s2.so`, `libmain_hook_s2.so` |
+| Shared library | `libpython3.14.so` (the same file in both) | |
+| Processes | `:game`, `:pack`, … | `:game_s2`, `:pack_s2`, … |
+| Resources, assets, settings | their own | `s2_` names, `assets/s2/`, `s2_` settings files |
+| Folders (packs, saves, keys, temp) | the app's folders | an `s2/` folder in each |
+
+## Making the module
+
+`src/` is generated, not kept in the repository:
+
+1. Build Asterwake's app from `s2/android/app` (Rust's cargo with the `aarch64-linux-android` target, Git on the path):
+   `gradlew apk -PnxPlay=true -PnxPackStage=<Asterwake's stage>` (the stage: the `lib/` and `assets/pack/python.zip` of its release APK).
+2. Build `libnxpack_s2.so` from `s2/android/ondevice/dm_pack.c` with the NDK's clang and Python 3.14's Android headers:
+   `clang --target=aarch64-linux-android31 -shared -fPIC -O2 -I<python>/include/python3.14 -o libnxpack_s2.so dm_pack.c <python>/lib/libpython3.14.so -Wl,-z,max-page-size=16384 -Wl,-soname,libnxpack_s2.so`
+3. `python import_s2.py s2 <its out/nxnative-android-play.apk> <its build/generated/source/buildConfig/release/dev/nxnative/android/BuildConfig.java> libnxpack_s2.so android/s2lib/src/main`
+
+Then build 3decker-NX as always: `settings.gradle` includes the module when `src/main/AndroidManifest.xml` is there.
+
+## Changes made to Asterwake's source in `s2/`
+
+- JNI names and `FindClass` paths: `dev/nxnative/android/` → `dev/nxnative/android/s2/`.
+- `libnxadreno`, `libhook_impl`, `libmain_hook` and `libunoodle` are built as `*_s2` (end of `android/app/src/main/cpp/CMakeLists.txt`),
+  and loaded by those names (`dm/gfx/vk_android/vka_driver.c`, `dm/third_party/libadrenotools/src/driver.cpp`, `src/hook/hook_impl.cpp`).
+- Its Switch 1 profiles (`dm/games/01*`), its docs (but the two tables its build reads) and its images are left out.

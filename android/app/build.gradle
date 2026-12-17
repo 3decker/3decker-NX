@@ -557,6 +557,9 @@ android {
     lint { abortOnError false; checkReleaseBuilds false }
 }
 
+// 3DECKER-NX: the Switch 2 side (Asterwake, android/s2lib) when settings.gradle included it
+if (findProject(':s2') != null) dependencies { implementation project(':s2') }
+
 // The log digest's tables (ExitWatch's notice, LogDigest.java): dm/tools/log_rules.tsv and log_noise.tsv, the files dm/tools/log_digest.py reads, copied at every build
 // into the APK's assets/digest/ (never a copy kept in the app's sources; test_android_logdigest.py checks)
 def nxDigest = tasks.register('nxDigestAssets', Sync) {

@@ -294,6 +294,9 @@ public final class MainActivity extends Activity {
 
     // PEANUTS begin: FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
+        // 3DECKER-NX: the Switch 2 side (Asterwake, android/s2lib), when this APK has it: its own launcher, over this one
+        if (S2.present()) bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_play, "Switch 2",
+                "Switch 2 games", null, v -> S2.open(this)));
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
                 "Questions and answers", null, v -> openLink(WIKI_URL)));
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Settings",

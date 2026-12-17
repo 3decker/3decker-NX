@@ -6,3 +6,9 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = 'nxnative'
+
+// 3DECKER-NX: the Switch 2 side (android/s2lib), when its generated sources are there (android/s2lib/import_s2.py)
+if (new File(settingsDir, '../s2lib/src/main/AndroidManifest.xml').isFile()) {
+    include ':s2'
+    project(':s2').projectDir = new File(settingsDir, '../s2lib')
+}
