@@ -56,7 +56,12 @@ static void used(int64_t d) {
     if (after > peak && after >> 28 != peak >> 28) LOG("[mem] Unreal heap (host malloc zone) up to %.2f GB in use", after / 1073741824.0);
 }
 static bool ue4_page_allocations;   // PEANUTS: page alignment outside the small pools (UE 4.27, #236)
+#define UE_SPAN (64 * 1024)
 static uint32_t align_of(size_t n, uint32_t a) {
+    // 3DECKER: a whole number of 64 KB asked gets 64 KB alignment, any slot layout. Binned3 on the Switch hands such a block out of its 64 KB OS pages, and a
+    // library that carves it into 64 KB spans finds a span's header by masking a pointer: Wwise's rpmalloc in Princess Peach Showtime! (its VM pages from FMemory;
+    // aligned_alloc main+0x5788b70 read 16-aligned host memory's mask as a header and crashed). Costs at most one span of padding per such block
+    if (n >= UE_SPAN && n % UE_SPAN == 0 && a < UE_SPAN) return UE_SPAN;
     // UE4 Binned3 uses virtual pages outside its small pools. SDK workspaces can depend on this stronger alignment.
     if (ue4_page_allocations && (a > 16 || n > 128 * 1024) && a < 4096) return 4096;
     return a > 16 ? a : 16;

@@ -7,10 +7,16 @@
 int main(void) {
     ue4_page_allocations = true;
     assert(align_of(0xf000, 64) == 4096);
-    assert(align_of(128 * 1024, 16) == 16);
+    assert(align_of(128 * 1024, 16) == 64 * 1024);   // 3DECKER: a whole number of 64 KB (was 16)
+    assert(align_of(96 * 1024, 16) == 16);
     assert(align_of(128 * 1024 + 1, 0) == 4096);
     assert(align_of(64, 8192) == 8192);
+    // 3DECKER: whole 64 KB blocks are 64 KB aligned (rpmalloc spans over FMemory, Princess Peach Showtime!), in either mode
+    assert(align_of(64 * 1024, 16) == 64 * 1024 && align_of(128 * 1024, 0) == 64 * 1024 && align_of(64 * 1024 * 37, 4096) == 64 * 1024);
+    assert(align_of(128 * 1024, 128 * 1024) == 128 * 1024);
     ue4_page_allocations = false;
+    assert(align_of(64 * 1024, 16) == 64 * 1024);
+    assert(align_of(64 * 1024 + 16, 16) == 16);
     assert(align_of(0xf000, 64) == 64);
     assert(align_of(128 * 1024 + 1, 0) == 16);
     // PEANUTS(upstream-candidate): #455. A 16-aligned block below 16 bytes asks malloc for 16: jemalloc's 8-byte class is 8-aligned (PhysX refuses it, Tetris Effect: Connected, #455)

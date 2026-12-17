@@ -1,5 +1,9 @@
 # Changelog de 3decker-NX
 
+## 1.3.2 (sin publicar)
+
+- **Princess Peach Showtime! ya no se cierra:** se cerraba a los pocos segundos de empezar. Su administrador de memoria (rpmalloc) espera bloques alineados a 64 KB, como en la Switch; ahora los juegos Unreal reciben así los bloques de 64 KB exactos. Probado en un Galaxy Z Fold 6.
+
 ## 1.3.1 (2026-12-17)
 
 - **Botón + para agregar juegos en Switch 1:** un botón redondo abajo a la derecha de la pantalla principal, como en Switch 2. Agrega un juego que no está en tu carpeta de juegos: una carpeta de dump o un archivo `.nup`/`.nsp`.
