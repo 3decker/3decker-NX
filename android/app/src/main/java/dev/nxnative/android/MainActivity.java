@@ -236,7 +236,7 @@ public final class MainActivity extends Activity {
         else if (settingsGame != null) { gameBox = null; overlayRow = null; GameSettings.build(this, content, settingsGame, this::gameSettingsAgain, () -> page(false)); }
         else if (settingsPage) buildSettings(content);
         else if (dev.peanuts.ui.BuildsPage.lay(this, content)) { gameBox = null; overlayRow = null; }   // PEANUTS: the Builds page in Home's place while it is open (dev.peanuts.ui.BuildsPage)
-        else buildHome(content);
+        else { buildHome(content); frame.addView(addButton(), addButtonPlace()); }   // 3DECKER: Add game floats at Home's bottom right, as on the Switch 2 side
         bananaTaps(frame);
         if (settingsGame != null || settingsPage || advancedOpen) frame.post(() -> {   // a controller (not touch mode): the focus starts on the page's selected tab, else its first row (Home: refresh puts it on the first tile)
             if (frame.isInTouchMode() || getCurrentFocus() != null && frame.hasFocus()) return;
@@ -324,7 +324,30 @@ public final class MainActivity extends Activity {
         gameBox = new LinearLayout(this);
         gameBox.setOrientation(LinearLayout.VERTICAL);
         Ui.add(content, gameBox, 16);
+        content.addView(new View(this), new LinearLayout.LayoutParams(1, dp(88)));   // 3DECKER: room under the last row for the floating Add game
         refresh();
+    }
+
+    /** 3DECKER: Add game, a round button in the primary color at the bottom right of Home (the Switch 2 side's addButton): a dump from outside the game folder */
+    private View addButton() {
+        android.widget.ImageView b = new android.widget.ImageView(this);
+        b.setImageDrawable(Ui.icon(this, R.drawable.ic_add, R.color.bn_on_banana));
+        b.setPadding(dp(15), dp(15), dp(15), dp(15));
+        b.setBackground(Ui.round(Ui.col(this, R.color.bn_banana), dp(999), 0, 0));
+        b.setElevation(dp(6));
+        b.setContentDescription("Add game");
+        b.setTooltipText("Add game");
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setOnClickListener(v -> addGame());
+        return b;
+    }
+
+    private FrameLayout.LayoutParams addButtonPlace() {
+        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(dp(60), dp(60), android.view.Gravity.END | android.view.Gravity.BOTTOM);
+        fl.setMarginEnd(dp(20));
+        fl.bottomMargin = dp(20);
+        return fl;
     }
 
     /** The Ondevice card is added without a margin: give it the cards' gap */
