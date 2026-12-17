@@ -42,3 +42,11 @@ depth_mode	zero
 # everything with shaders is under Data/: the player's serialized files and the StreamingAssets bundles
 shader_groups	/Data/=data
 shader_note	Super Mario RPG shaders
+# PEANUTS begin: picture shapes, untested candidates (aspect_plan, dm/host/aspect_plan.h): Game settings > Display > Fill
+# 1.0.1: no 16/9 float in this main; the screen-size widths (1280 / 1920 beside 720 / 1080, the size getter at m0x6b7204 and the object at m0x62eed0) become the shape's (scan 2026-12-15); NOT SEEN ON A DEVICE
+aspect_plan	97f9664cfb2721546954cdeb3b303a4c	width_movz	m0x6b7218	17a08052
+aspect_plan	97f9664cfb2721546954cdeb3b303a4c	width_movz	m0x6b72b8	08f08052
+aspect_plan	97f9664cfb2721546954cdeb3b303a4c	width_movz	m0x6b72d0	08f08052
+aspect_plan	97f9664cfb2721546954cdeb3b303a4c	width_movz	m0x62eee8	09a08052
+aspect_plan	97f9664cfb2721546954cdeb3b303a4c	width_movz	m0x62f2cc	08f08052
+# PEANUTS end

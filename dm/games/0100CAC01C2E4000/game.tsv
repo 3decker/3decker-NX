@@ -5,9 +5,11 @@ program_id	0100CAC01C2E4000
 name	Mighty Morphin Power Rangers: Rita's Rewind
 ipa	0100cac01c2e4000.ipa
 app_category	public.app-category.games
+# PEANUTS: update v262144 (the 4th) added 2026-12-15 from the user's own copy: only main differs from 1.0.7; not yet run on a device
+build	v262144	1.0.4	main=038a6f685078364bc2421b775a1919fa	subsdk1=d0c48eef6dc2f1e7ac8b8dd5b5b03a60	subsdk2=46f74e1a8d0dace12740c1f58025a9ac	sdk=1ea0b9fe6cd6867b18e374a5d53d7950
 build	v458752	1.0.7	main=853cdb15aeb823f102f8a456570597aa	subsdk1=d0c48eef6dc2f1e7ac8b8dd5b5b03a60	subsdk2=46f74e1a8d0dace12740c1f58025a9ac	sdk=1ea0b9fe6cd6867b18e374a5d53d7950
 package	v458752
-shader_versions	v458752
+shader_versions	v262144 v458752
 modules	main subsdk1 subsdk2 sdk
 romfs_marker	assets/sprites/megazord.sprite
 zip_store	.ogg:.pie:.png:.sprite:.waves:.webm

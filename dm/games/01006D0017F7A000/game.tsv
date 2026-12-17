@@ -66,3 +66,10 @@ shader_note	Mario & Luigi: Brothership shaders
 # ---- Graphics ----
 # PEANUTS: Qualcomm's own driver crashes or draws this game wrong (README.md); the launcher suggests Turnip there
 recommend	driver.id=8	driver=18
+# PEANUTS begin: picture shapes, untested candidates (aspect_plan, dm/host/aspect_plan.h): Game settings > Display > Fill
+# 1.0.1: every MOVZ/MOVK pair that builds the float 16/9 in this main (scan 2026-12-15, each word read from the user's own copy); NOT SEEN ON A DEVICE
+aspect_plan	bf0607ac795b593a3f685934c249147c	ratio_movz	m0x271ce2c	28c79152
+aspect_plan	bf0607ac795b593a3f685934c249147c	ratio_movk	m0x271ce30	68fca772
+aspect_plan	bf0607ac795b593a3f685934c249147c	ratio_movz	m0x271ce58	28c79152
+aspect_plan	bf0607ac795b593a3f685934c249147c	ratio_movk	m0x271ce5c	68fca772
+# PEANUTS end

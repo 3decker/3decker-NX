@@ -1,0 +1,39 @@
+# Game profile of MARVEL Cosmic Invasion (Switch, base game v0 + update 1.0.1 = v65536). Provisional: not yet run (2026-12-15). See README.md.
+# Format: see dm/games/README.md
+# FNA (XNA 4 reimplemented in C#) compiled with .NET NativeAOT (NativeAOT-NX, as Absolum 0100A83022A22000), SDL, FNA3D on Vulkan: main imports 72 vk* functions and no NVN.
+# subsdk0 is NVIDIA's Vulkan driver (vulkan.nss) and subsdk1 its OpenGL driver (opengl.nss); FMOD sound; Epic Online Services as an NRO (nro/EOSSDK-Switch-Shipping.nro).
+# The effects (Content/Shaders/*.fxb) are D3D9 bytecode that FNA3D's MojoShader turns into SPIR-V at run time
+# ---- Identity ----
+title_id	010059D020C26000
+program_id	010059D020C26000
+# ---- App ----
+name	MARVEL Cosmic Invasion
+ipa	MarvelCosmicInvasion.ipa
+app_category	public.app-category.action-games
+# ---- Versions ----
+build	v65536	1.0.1	main=477b20d002d199efd645f9bc7e809d5a	sdk=190030518b5d64e5d87b84bc54661af9
+package	v65536
+shader_versions	v65536
+# ---- Graphics ----
+# PEANUTS: on Android the guest's Vulkan goes straight to the phone's loader/driver (dm/gfx/vk_android/vka_guest.c), as for Hades: the SPIR-V MojoShader makes
+# at run time is the driver's input as it is, so the pack needs no shader library. guest_vulkan <main build>: the launcher and pack_android.py allow it for this build only
+guest_vulkan	477b20d002d199efd645f9bc7e809d5a
+# ---- Files ----
+# load order as on Horizon: main, sdk. Not loaded: subsdk0 (NVIDIA's Vulkan driver, replaced by the phone's) and subsdk1 (NVIDIA's OpenGL driver)
+modules	main sdk
+romfs_marker	Content/manifest.json
+zip_store	.dat:.nro:.bank:.metallib
+# ---- Memory ----
+# Not measured: Absolum's layout (the same NativeAOT-NX runtime). The NPDM declares 16 MB of system resource (virtual address memory): everything lives in address regions of the
+# alias region, the 5 GB block (256 MB in front + 4.375 GB alias region + 256 MB stack region + 128 MB heap region)
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+# The .NET runtime takes its settings from the environment (NativeAOT: getenv("DOTNET_…"), hex values); the GC's region range is 1.5 GB instead of 5 × its hard limit (hle_os.c game_env), as Absolum
+game_env	DOTNET_GCRegionRange=60000000
+# malloc's StandardAllocator gets 2.5 GB (hle_svc.c, the host's StandardAllocator cap), as Absolum
+stdalloc_cap	0xa0000000
+# ---- Shader split ----
+shader_note	MARVEL Cosmic Invasion has no NVN shaders (FNA3D's Vulkan driver: MojoShader makes its SPIR-V at run time)

@@ -60,3 +60,36 @@ fps_modes	30,60
 # ---- Shader split (shader_split.py: BNSH in the zstd .bfsha and .ptcl files) ----
 shader_groups	/shaders/=shaders /effect/=effect
 shader_note	Paper Mario: The Thousand-Year Door shaders
+# PEANUTS begin: picture shapes, untested candidates (aspect_plan, dm/host/aspect_plan.h): Game settings > Display > Fill
+# 1.0.1: every MOVZ/MOVK pair that builds the float 16/9 in this main (scan 2026-12-15, each word read from the user's own copy); NOT SEEN ON A DEVICE
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x22dfd0	29c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x22dfd4	69fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x23ffb4	29c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x23ffb8	69fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x2cadc0	29c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x2cadc4	69fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x2f27d8	28c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x2f27dc	68fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x2f2918	28c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x2f291c	68fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x359d78	28c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x359d7c	68fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x35a080	28c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x35a084	68fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x35a694	28c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x35a698	68fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x35aca0	28c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x35aca4	68fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x35b694	39c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x35b698	79fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x35b988	29c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x35b98c	69fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x35d128	28c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x35d12c	68fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x3fc6e0	2ac79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x3fc6e4	6afca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0x9bdfec	34c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0x9bdff0	74fca772
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movz	m0xa846a4	28c79152
+aspect_plan	0effe4af1dec3a7966b934d4a7c3d2bf	ratio_movk	m0xa846a8	68fca772
+# PEANUTS end

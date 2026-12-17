@@ -23,6 +23,7 @@ AYN Thor, Snapdragon 8 Gen 2, 12 GB RAM, Android 13. Stock Qualcomm Vulkan drive
 
 | Version | Main NSO build ID | SDK |
 |---|---|---|
+| 1.0.4 (`v262144`) | `038a6f685078364bc2421b775a1919fa` | Nintendo SDK 17.5.4 (the same subsdk1, subsdk2 and sdk as 1.0.7); not yet run |
 | 1.0.7 (`v458752`) | `853cdb15aeb823f102f8a456570597aa` | Nintendo SDK 17.5.4 |
 
 The profile loads `main`, `subsdk1` (NintendoSDK_movie), `subsdk2` (GLSLC), and `sdk`. The game imports EGL, and the tested scenes presented through NVN on the existing Android host.

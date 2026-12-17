@@ -1,0 +1,19 @@
+# Program 2 of the collection 010090C022978000 (Kingdom Hearts HD 1.5+2.5 ReMIX), base v0. See README.md.
+title_id	010090C022978002
+program_id	010090C022978002
+name	Kingdom Hearts Re:Chain of Memories
+ipa	010090c022978002.ipa
+app_category	public.app-category.games
+build	v0	1.0.0	main=8764655788a16eea7b9fd296ea57ebed	subsdk1=99e21f98a397434b534c1459fc38a2b8	sdk=bc204aae7319bab274894f1cc3f5da92
+package	v0
+modules	main subsdk1 sdk
+romfs_marker	Recom.pkg
+zip_store	.mp4:.pkg
+# Not measured on a device: mem_reserve, mem_alias.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+# The rounded image charge for main, subsdk1 and sdk is 34 MiB.
+mem_used	0x2200000
+sys_resource	0x0
+guest_spirv	8764655788a16eea7b9fd296ea57ebed	424508	317d8	b52c690589823afbec647ef9d6fdce886b4af4243c3b0f16ae4ba8f7ea0efd8b
+shader_note	Kingdom Hearts Re:Chain of Memories has no NVN shaders (native Vulkan: its SPIR-V modules come from the verified bank in main, guest_spirv)
