@@ -1,4 +1,4 @@
-﻿package dev.nxnative.android;
+package dev.nxnative.android;
 
 import android.app.Activity;
 import android.app.Application;

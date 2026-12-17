@@ -99,8 +99,8 @@ def convert_java(t, names, fname):
             return f'{pre}R.{typ}.{PREFIX}{field}' if base in fields or field in fields else m.group(0)
         return f'{pre}R.{typ}.{PREFIX}{field}' if field in fields else m.group(0)
     t = re.sub(r'((?:\b[\w.]*\.)?)\bR\.(\w+)\.(\w+)', rref, t)
-    # assets: under assets/s2/
-    t = re.sub(r'"(%s)(/|")' % '|'.join(ASSET_DIRS), r'"s2/\1\2', t)
+    # assets: under assets/s2/, every read of one (a literal or a variable: AdvancedTable.ASSET, ThorProfile's, Fsr4Payload's) takes the folder
+    t = re.sub(r'getAssets\(\)\.(open|list)\(', r'getAssets().\1("s2/" + ', t)
     # processes and the logs provider's authority
     for p in PROCESSES: t = t.replace(f'":{p}"', f'":{p}_s2"')
     t = t.replace('".logs"', '".s2logs"')
