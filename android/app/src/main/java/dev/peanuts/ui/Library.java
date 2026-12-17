@@ -578,6 +578,7 @@ public final class Library {
         if (scanning) return;
         scanning = true;
         render();
+        if (box != null) box.post(() -> { if (scanning) LogoSpark.Scan.start(box); });   // 3DECKER-NX: a line of light sweeps the library while it looks
         new Thread(() -> { try {
             List<LibraryScanner.Title> t = new LibraryScanner(a).scan();
             // a scanned game that is ready and not in upstream's list goes into it: its card is then Banana's own
@@ -596,7 +597,7 @@ public final class Library {
                 dev.peanuts.ctl.Ctl.libraryChanged();
                 dev.peanuts.launch.FrontendFolder.changed(a);   // a Rescan brings the Frontend folder up to date too
                 if (current != this) return;
-                titles = t; gen++; scanning = false; companions.clear();
+                titles = t; gen++; scanning = false; companions.clear(); LogoSpark.Scan.stop();
                 everScannedHere = true;
                 kits();
                 if (box != null && box.isAttachedToWindow()) refresh.run(); else render();   // upstream's list again too (Prepare and the add above put games into it)
@@ -623,7 +624,7 @@ public final class Library {
             for (LibraryScanner.Title x : t)   // the fonts and build id every ready game's env needs (GameEnv)
                 if (x.status == LibraryScanner.Status.READY && x.launch != null) { GameEnv.ensureDefaults(a, x.titleId); GameEnv.ensureBuildId(a, x.titleId, x.launch); }
         } catch (RuntimeException e) {   // a failed scan must not leave the library "scanning" for good
-            UI.post(() -> { scanning = false; if (current == this) { render(); PackImportUi.scanned(a); LibrarySettings.scanned(); } });   // a waiting pick: its checks say what is wrong
+            UI.post(() -> { scanning = false; LogoSpark.Scan.stop(); if (current == this) { render(); PackImportUi.scanned(a); LibrarySettings.scanned(); } });   // a waiting pick: its checks say what is wrong
         } }, "peanuts-scan").start();
     }
 
@@ -2317,6 +2318,7 @@ public final class Library {
             CrackingPeanut nut = new CrackingPeanut(a);
             int s = PUi.dp(a, Math.max(40, coverDp * 0.46f));
             cover.addView(nut, new FrameLayout.LayoutParams(s, s, Gravity.CENTER));
+            cover.addView(new LogoSpark.Border(a, PUi.dp(a, 12)), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));   // 3DECKER-NX: a spark round the cover
             nut.postDelayed(() -> {
                 nut.animate().alpha(0f).setDuration(220).withEndAction(() -> { if (nut.getParent() instanceof ViewGroup) ((ViewGroup) nut.getParent()).removeView(nut); }).start();
                 check.setAlpha(1f);

@@ -247,6 +247,241 @@ public final class LogoSpark extends Drawable {
         return true;
     }
 
+    /** The whole logo in a w x h box with the current climbing it at t (0..1 of a CLIMB run; outside it, the logo still). False without the logo */
+    public static boolean live(Canvas c, Context ctx, int w, int h, float t) {
+        Bitmap bm = mark(ctx);
+        if (bm == null || w <= 0 || h <= 0) return false;
+        float size = Math.min(w, h) * 0.94f, s = size / 512f;
+        c.save();
+        c.translate((w - size) / 2f, (h - size) / 2f);
+        c.scale(s, s);
+        BMP.setAlpha(255);
+        c.drawBitmap(bm, null, FULL, BMP);
+        if (t >= 0f && t <= 1f) { runs(c, CLIMBS, t); dpad(c, bell(t, 0.74f, 1f)); }
+        c.restore();
+        return true;
+    }
+
+    /**
+     * The setup's logo: dim and charging while steps are left (each step done lights a layer, a spark runs along the one charging), whole with the current
+     * climbing it on the welcome and at the end. level 1 = whole
+     */
+    public static final class Level extends View {
+        private float target = 1f, shown = 1f, phase = -1f, climb = -1f;
+        private long climbAt;
+        private ValueAnimator loop;
+        private final int pad;
+
+        public Level(Context c, int padPx) { super(c); pad = padPx; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+
+        public void level(float p) {
+            p = clamp(p);
+            if (p >= 1f && target < 1f) climbAt = android.os.SystemClock.uptimeMillis();
+            target = p;
+            if (loop == null) shown = p;
+            invalidate();
+        }
+
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            climbAt = android.os.SystemClock.uptimeMillis() + 280;
+            if (!Motion.on() || !ValueAnimator.areAnimatorsEnabled()) return;
+            loop = ValueAnimator.ofFloat(0f, 1f);
+            loop.setDuration(1600);
+            loop.setRepeatCount(ValueAnimator.INFINITE);
+            loop.setInterpolator(new LinearInterpolator());
+            loop.addUpdateListener(v -> {
+                phase = (float) v.getAnimatedValue();
+                shown += (target - shown) * 0.12f;
+                if (Math.abs(target - shown) < 0.002f) shown = target;
+                long since = android.os.SystemClock.uptimeMillis() - climbAt;
+                climb = shown >= 1f && since >= 0 && since <= 1700 ? since / 1700f : -1f;
+                invalidate();
+            });
+            loop.start();
+        }
+
+        @Override protected void onDetachedFromWindow() { if (loop != null) { loop.cancel(); loop = null; } phase = -1f; climb = -1f; super.onDetachedFromWindow(); }
+
+        @Override protected void onDraw(Canvas c) {
+            int w = getWidth() - 2 * pad, h = getHeight() - 2 * pad;
+            c.save();
+            c.translate(pad, pad);
+            if (shown >= 1f) live(c, getContext(), w, h, climb);
+            else charge(c, getContext(), w, h, shown, phase);
+            c.restore();
+        }
+    }
+
+    /** A spark once round a rounded rectangle (a game's cover when its build ends in front of the player), then the view takes itself away */
+    public static final class Border extends View {
+        private final float radius;
+        private float f = -1f;
+        private final Paint core = new Paint(CORE), glow = new Paint(GLOW);
+        private final Path seg = new Path();
+        private PathMeasure m;
+
+        public Border(Context c, float radiusPx) {
+            super(c);
+            radius = radiusPx;
+            float d = c.getResources().getDisplayMetrics().density;
+            core.setStrokeWidth(2.5f * d);
+            glow.setStrokeWidth(9f * d);
+            glow.setColor(CYAN);
+            glow.setAlpha(110);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            if (!Motion.on() || !ValueAnimator.areAnimatorsEnabled()) { post(this::leave); return; }
+            ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+            a.setDuration(1100);
+            a.setInterpolator(new LinearInterpolator());
+            a.addUpdateListener(v -> { f = (float) v.getAnimatedValue(); invalidate(); });
+            a.addListener(new AnimatorListenerAdapter() { @Override public void onAnimationEnd(Animator x) { leave(); } });
+            a.start();
+        }
+
+        private void leave() { if (getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) getParent()).removeView(this); }
+
+        @Override protected void onDraw(Canvas c) {
+            if (f < 0f) return;
+            if (m == null) {
+                float in = glow.getStrokeWidth() / 4f;
+                Path p = new Path();
+                p.addRoundRect(new RectF(in, in, getWidth() - in, getHeight() - in), radius, radius, Path.Direction.CW);
+                m = new PathMeasure(p, true);
+            }
+            float len = m.getLength(), dash = len * 0.22f, head = f * (len + dash);
+            seg.reset();
+            if (!m.getSegment(Math.max(0f, head - dash), Math.min(len, head), seg, true)) return;
+            c.drawPath(seg, glow);
+            c.drawPath(seg, core);
+        }
+    }
+
+    /** Home while the library looks for games: a line of light sweeps down the library, a pass at a time, until the search ends */
+    public static final class Scan extends Drawable {
+        private static Scan now;
+        private final View host;
+        private ValueAnimator a;
+        private float f;
+        private boolean ending;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        private Scan(View host) { this.host = host; }
+
+        public static void start(View host) {
+            if (host == null || now != null || !Motion.on() || !ValueAnimator.areAnimatorsEnabled() || host.getWidth() == 0) return;
+            Scan s = new Scan(host);
+            now = s;
+            s.setBounds(0, 0, host.getWidth(), host.getHeight());
+            host.getOverlay().add(s);
+            s.a = ValueAnimator.ofFloat(0f, 1f);
+            s.a.setDuration(1600);
+            s.a.setRepeatCount(ValueAnimator.INFINITE);
+            s.a.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            s.a.addUpdateListener(v -> { s.f = (float) v.getAnimatedValue(); s.invalidateSelf(); });
+            s.a.addListener(new AnimatorListenerAdapter() {
+                @Override public void onAnimationRepeat(Animator x) { if (s.ending) s.a.cancel(); }
+                @Override public void onAnimationEnd(Animator x) { s.host.getOverlay().remove(s); if (now == s) now = null; }
+            });
+            s.a.start();
+        }
+
+        /** The search ended: the line finishes its pass, then goes */
+        public static void stop() { if (now != null) now.ending = true; }
+
+        @Override public void draw(Canvas c) {
+            android.graphics.Rect b = getBounds(), vis = new android.graphics.Rect();
+            if (!host.getLocalVisibleRect(vis)) return;   // the part of the library on screen
+            float y = vis.top + vis.height() * f, d = host.getResources().getDisplayMetrics().density;
+            float band = 28 * d;
+            p.setShader(new LinearGradient(0, y - band, 0, y, 0x003FC8F5, 0x403FC8F5, Shader.TileMode.CLAMP));
+            c.drawRect(b.left, y - band, b.right, y, p);
+            p.setShader(new LinearGradient(b.left, 0, b.right, 0, new int[] {0x003FC8F5, 0xFF3FC8F5, 0xFFFFFFFF, 0xFF3FC8F5, 0x003FC8F5}, null, Shader.TileMode.CLAMP));
+            c.drawRect(b.left, y - d, b.right, y + d, p);
+        }
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    // ---- The 3decker theme's background (Backdrop.deck): pulses along the grid, sparks where it is tapped ----
+
+    private static final Paint PULSE = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final java.util.List<float[]> TAPS = new java.util.ArrayList<>();
+
+    /** Slow pulses along the grid's lines (field dp, the grid every step dp), at t seconds */
+    static void pulses(Canvas c, float fw, float fh, float step, double t) {
+        int cols = Math.max(1, (int) (fw / step)), rows = Math.max(1, (int) (fh / step));
+        PULSE.setStyle(Paint.Style.STROKE);
+        PULSE.setStrokeCap(Paint.Cap.ROUND);
+        for (int i = 0; i < 5; i++) {
+            double period = 6.5 + i * 1.7;
+            long cycle = (long) Math.floor((t + i * 2.3) / period);
+            float f = (float) (((t + i * 2.3) % period) / period);
+            long seed = cycle * 7919L + i * 104729L;
+            boolean across = ((seed >>> 3) & 1) == 0;
+            int line = (int) (Math.abs(seed * 31L) % (across ? rows : cols)) + 1;
+            float len = across ? fw : fh, tail = 90f, head = -tail + f * (len + 2 * tail);
+            float a0 = Math.max(0f, head - tail), a1 = Math.min(len, head);
+            if (a1 <= a0) continue;
+            int col = i == 2 ? VIOLET : CYAN;
+            PULSE.setShader(across
+                    ? new LinearGradient(head - tail, 0, head, 0, col & 0x00FFFFFF, col, Shader.TileMode.CLAMP)
+                    : new LinearGradient(0, head - tail, 0, head, col & 0x00FFFFFF, col, Shader.TileMode.CLAMP));
+            PULSE.setStrokeWidth(1.6f);
+            float at = line * step;
+            if (across) c.drawLine(a0, at, a1, at, PULSE); else c.drawLine(at, a0, at, a1, PULSE);
+            PULSE.setShader(null);
+        }
+    }
+
+    /** A tap on the 3decker background: sparks run out along the grid from the nearest crossing (field dp); the view redraws for the sparks' time */
+    static void tap(View v, float fx, float fy, float step) {
+        if (!Motion.on() || !ValueAnimator.areAnimatorsEnabled()) return;
+        synchronized (TAPS) {
+            if (TAPS.size() > 8) TAPS.remove(0);
+            TAPS.add(new float[] {Math.round(fx / step) * step, Math.round(fy / step) * step, android.os.SystemClock.uptimeMillis()});
+        }
+        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(TAP_MS + 50);
+        a.addUpdateListener(x -> v.invalidate());
+        a.start();
+    }
+
+    private static final long TAP_MS = 650;
+
+    static void taps(Canvas c, float step) {
+        synchronized (TAPS) {
+            if (TAPS.isEmpty()) return;
+            long now = android.os.SystemClock.uptimeMillis();
+            PULSE.setShader(null);
+            PULSE.setStyle(Paint.Style.STROKE);
+            PULSE.setStrokeCap(Paint.Cap.ROUND);
+            for (int i = TAPS.size() - 1; i >= 0; i--) {
+                float[] p = TAPS.get(i);
+                float age = (now - (long) p[2]) / (float) TAP_MS;
+                if (age > 1f || age < 0f) { TAPS.remove(i); continue; }
+                float reach = step * 1.6f * age, tail = step * 0.5f, a = 1f - age;
+                for (int k = 0; k < 4; k++) {
+                    float dx = k == 0 ? 1 : k == 1 ? -1 : 0, dy = k == 2 ? 1 : k == 3 ? -1 : 0;
+                    float r0 = Math.max(0f, reach - tail);
+                    PULSE.setStrokeWidth(5f); PULSE.setColor(k % 2 == 0 ? CYAN : VIOLET); PULSE.setAlpha(Math.round(90 * a));
+                    c.drawLine(p[0] + dx * r0, p[1] + dy * r0, p[0] + dx * reach, p[1] + dy * reach, PULSE);
+                    PULSE.setStrokeWidth(1.8f); PULSE.setColor(0xFFFFFFFF); PULSE.setAlpha(Math.round(255 * a));
+                    c.drawLine(p[0] + dx * r0, p[1] + dy * r0, p[0] + dx * reach, p[1] + dy * reach, PULSE);
+                }
+                PULSE.setStyle(Paint.Style.FILL);
+                PULSE.setColor(0xFFFFFFFF); PULSE.setAlpha(Math.round(255 * a));
+                c.drawCircle(p[0], p[1], 3f * a + 1f, PULSE);
+                PULSE.setStyle(Paint.Style.STROKE);
+            }
+        }
+    }
+
     // ---- A primary button's sweep ----
 
     /** A light that crosses the button once (about half a second), clipped to its rounded outline */

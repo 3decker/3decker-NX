@@ -37,7 +37,7 @@ public final class LibrarySettings {
     public static final int REQ_MOD_FOLDER = 69, REQ_MOD_ZIP = 70;
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static String fontsState;   // "Reading the firmware…" and what came of it, while the rows show
-    private static PUi.Setting keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
+    private static PUi.Setting circuitsRow, keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
     private static Activity rowsOf;
     private static boolean rescanAsked;   // Rescan was tapped: its row says what the scan found
 
@@ -102,6 +102,14 @@ public final class LibrarySettings {
             refreshRows();
         });
         card.addView(motionRow.view);
+        // 3DECKER-NX: Living circuits, pulses along the 3decker theme's grid (Backdrop.deck, LogoSpark.pulses)
+        circuitsRow = new PUi.Setting(a, "", "Living circuits", v -> {
+            dev.peanuts.PeanutsPrefs.livingCircuits(a, !dev.peanuts.PeanutsPrefs.livingCircuits(a));
+            Haptics.play(v, Haptics.Word.CLICK);
+            Backdrop.redraw();
+            refreshRows();
+        });
+        card.addView(circuitsRow.view);
         // Sounds: the app's feedback sounds (Sounds), the same switch as the in-game menu's Menu sounds
         soundsRow = new PUi.Setting(a, "", "Sounds", v -> {   // no emoji: its tile is Peanuts' "sound" icon (SettingsSections)
             Sounds.on(a, !Sounds.on(a));
@@ -295,6 +303,8 @@ public final class LibrarySettings {
                 : "System: follows Android's touch feedback setting. Tap to turn the app's own haptics off.");
         if (motionRow != null) motionRow.value(PeanutsPrefs.motionReduced(a) ? "Reduced: fades and progress only. Tap to follow the system's animation setting again."
                 : "System: follows Android's animation setting. Tap for reduced motion (fades and progress only).");
+        if (circuitsRow != null) circuitsRow.value(dev.peanuts.PeanutsPrefs.livingCircuits(a) ? "On: pulses run along the 3decker theme's grid. They rest when you stop touching the screen. Tap to turn off."
+                : "Off: the 3decker theme's grid stays still. Tap for pulses along it.");   // 3DECKER-NX
         if (soundsRow != null) soundsRow.value(Sounds.on(a) ? "On: soft sounds for each step, choice and Play. Silent when Android's touch sounds are off or the phone is on silent."
                 : "Off. Tap for soft sounds on each step, choice and Play, here and in the in-game menus.");
         if (smoothRow != null) {

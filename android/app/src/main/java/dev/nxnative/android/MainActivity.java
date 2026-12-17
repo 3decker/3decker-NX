@@ -661,7 +661,8 @@ public final class MainActivity extends Activity {
         c.setGravity(Gravity.CENTER_HORIZONTAL);
         c.setPadding(dp(20), dp(28), dp(20), dp(20));
         ImageView im = new ImageView(this);
-        im.setImageResource(R.drawable.ic_banana_happy);
+        int tdx = getResources().getIdentifier("tdx_mark", "drawable", getPackageName());   // 3DECKER-NX: the logo, not the happy banana
+        im.setImageResource(tdx != 0 ? tdx : R.drawable.ic_banana_happy);
         im.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         c.addView(im, new LinearLayout.LayoutParams(dp(80), dp(80)));
         TextView h = Ui.heading(this, "Add your game");

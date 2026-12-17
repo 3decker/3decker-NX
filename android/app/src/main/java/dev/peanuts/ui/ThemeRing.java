@@ -25,7 +25,20 @@ final class ThemeRing {
         String k = Themes.current(ring.getContext());
         if (Themes.CLASSIC.equals(k)) return;
         float d = ring.getResources().getDisplayMetrics().density;
-        ring.setBackground(new Ring(k, d, ring.getContext().getColor(dev.nxnative.android.R.color.bn_accent), corner));
+        Ring rg = new Ring(k, d, ring.getContext().getColor(dev.nxnative.android.R.color.bn_accent), corner);
+        ring.setBackground(rg);
+        if (Themes.DECK.equals(k) && Motion.on() && android.animation.ValueAnimator.areAnimatorsEnabled()) {   // 3DECKER-NX: the logo's colours go round the cover
+            android.animation.ValueAnimator spin = android.animation.ValueAnimator.ofFloat(0f, 360f);
+            spin.setDuration(6000);
+            spin.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            spin.setInterpolator(new android.view.animation.LinearInterpolator());
+            spin.addUpdateListener(v -> { rg.turn = (float) v.getAnimatedValue(); rg.invalidateSelf(); });
+            ring.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View x) { if (ring.getBackground() == rg) spin.start(); }
+                @Override public void onViewDetachedFromWindow(View x) { spin.cancel(); }
+            });
+            if (ring.isAttachedToWindow()) spin.start();
+        }
         // its fade without a layer: a layer is cut at the view's bounds, and the lines outside them (Contours' map lines, Monochrome's outer line, the glass
         // glow, Winter's bow) showed only where they cross the corners
         ring.forceHasOverlappingRendering(false);
@@ -41,6 +54,7 @@ final class ThemeRing {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF at = new RectF();
         private int alpha = 255;
+        float turn;   // 3DECKER-NX: the 3decker ring's turn, degrees
 
         Ring(String key, float d, int accent, float corner) {
             this.key = key;
@@ -119,7 +133,9 @@ final class ThemeRing {
                     stroke(c, cx, cy, r, 3);
                     break;
                 case Themes.DECK:   // 3DECKER-NX: the logo's three layers around it
-                    p.setShader(new SweepGradient(cx, cy, new int[] {0xFF3FC8F5, 0xFFB79BFF, 0xFFFF8A5C, 0xFF3FC8F5}, null));
+                    SweepGradient sg = new SweepGradient(cx, cy, new int[] {0xFF3FC8F5, 0xFFB79BFF, 0xFFFF8A5C, 0xFF3FC8F5}, null);
+                    if (turn != 0f) { android.graphics.Matrix m = new android.graphics.Matrix(); m.setRotate(turn, cx, cy); sg.setLocalMatrix(m); }
+                    p.setShader(sg);   // it turns slowly while the game starts (apply's animator)
                     stroke(c, cx, cy, r, 3);
                     break;
                 default:   // Black and Game art

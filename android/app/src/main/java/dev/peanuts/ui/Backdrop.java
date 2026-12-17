@@ -110,7 +110,7 @@ public final class Backdrop {
             case Themes.HORIZON: horizon(c, fw, fh, hz, t); break;
             case Themes.PAPER: paper(c, ox, oy, vw, vh, d); break;
             case Themes.BLACK: FILL.setColor(0xFF000000); c.drawRect(ox, oy, ox + vw, oy + vh, FILL); break;
-            case Themes.DECK: deck(c, ox, oy, vw, vh); break;   // 3DECKER-NX
+            case Themes.DECK: deck(c, ctx, ox, oy, vw, vh, fw, fh, t); break;   // 3DECKER-NX
             case Themes.MONO: mono(c, ox, oy, fw, fh, vw, vh, d, t); break;
             case Themes.FROST: frost(c, ox, oy, fw, fh, vw, vh, d, t); break;
             case Themes.IRIDESCENT: iridescent(c, ox, oy, fw, fh, vw, vh, d, t); break;
@@ -144,7 +144,7 @@ public final class Backdrop {
         Context c = v.getContext();
         String k = Themes.current(c);
         if (Themes.GAMEART.equals(k)) return GameArt.fading();
-        if (!(Themes.CLASSIC.equals(k) || Themes.AURORA.equals(k) || Themes.HORIZON.equals(k) || Themes.MONO.equals(k) || Themes.FROST.equals(k) || Themes.IRIDESCENT.equals(k) || Themes.GLASS.equals(k) || Themes.WINTER.equals(k))) return false;
+        if (!(Themes.CLASSIC.equals(k) || Themes.AURORA.equals(k) || Themes.HORIZON.equals(k) || Themes.MONO.equals(k) || Themes.FROST.equals(k) || Themes.IRIDESCENT.equals(k) || Themes.GLASS.equals(k) || Themes.WINTER.equals(k) || (Themes.DECK.equals(k) && dev.peanuts.PeanutsPrefs.livingCircuits(c)))) return false;   // 3DECKER-NX: the 3decker theme moves with Living circuits
         return !reduced(c);
     }
 
@@ -152,6 +152,11 @@ public final class Backdrop {
     public static boolean taps(View v, float x, float y) {
         String k = Themes.current(v.getContext());
         if (Themes.WINTER.equals(k) && moves(v) && android.animation.ValueAnimator.areAnimatorsEnabled()) Winter.puff(v, x, y);
+        if (Themes.DECK.equals(k)) {   // 3DECKER-NX: sparks run out along the grid from the tap
+            float d = v.getResources().getDisplayMetrics().density;
+            float[] f = BackgroundFlow.place(v);
+            LogoSpark.tap(v, x / d + (f != null ? f[0] : 0), y / d + (f != null ? f[1] : 0), 64f);
+        }
         return Themes.CLASSIC.equals(k);
     }
 
@@ -345,7 +350,7 @@ public final class Backdrop {
     // ---- Contours: the rings of one hill, its peak in the field's middle (on the hinge on a Thor) ----
 
     /** 3DECKER-NX: the 3decker theme's field, the logo's navy with its faint grid (lines every 64 dp, small marks where they cross); it does not move */
-    private static void deck(Canvas c, float ox, float oy, float vw, float vh) {
+    private static void deck(Canvas c, Context ctx, float ox, float oy, float vw, float vh, float fw, float fh, double t) {
         FILL.setShader(null);
         FILL.setColor(0xFF121A24);
         c.drawRect(ox, oy, ox + vw, oy + vh, FILL);
@@ -359,6 +364,8 @@ public final class Backdrop {
         FILL.setColor(0x1F3FC8F5);
         for (float x = (float) Math.floor(ox / step) * step; x <= ox + vw; x += step)
             for (float y = (float) Math.floor(oy / step) * step; y <= oy + vh; y += step) c.drawRect(x - 1.5f, y - 1.5f, x + 1.5f, y + 1.5f, FILL);
+        if (dev.peanuts.PeanutsPrefs.livingCircuits(ctx) && t > 0) LogoSpark.pulses(c, fw, fh, step, t);   // Living circuits
+        LogoSpark.taps(c, step);
     }
 
     private static void contours(Canvas c, float fw, float fh) {

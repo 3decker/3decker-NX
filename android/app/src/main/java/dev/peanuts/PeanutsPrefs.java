@@ -294,6 +294,9 @@ public final class PeanutsPrefs {
     public static void pictureFor(Context c, String titleId) { of(c).edit().putString("picture_for", titleId).apply(); }
 
     public static boolean motionReduced(Context c) { return of(c).getBoolean("motion_reduced", false); }
+    /** 3DECKER-NX: Settings › App › Living circuits: pulses run along the 3decker theme's grid. Off by default */
+    public static boolean livingCircuits(Context c) { return of(c).getBoolean("tdx_living_circuits", false); }
+    public static void livingCircuits(Context c, boolean on) { of(c).edit().putBoolean("tdx_living_circuits", on).apply(); }
     /** Settings › App › Look › Theme › Glass (dev.peanuts.ui.ThemeParts): the panels of every theme with a background as clear glass. Off by default */
     public static boolean glassPanels(Context c) { return of(c).getBoolean("glass_panels", false); }
     /** Whether the player set Glass themselves (choosing Lens turns it on until then) */

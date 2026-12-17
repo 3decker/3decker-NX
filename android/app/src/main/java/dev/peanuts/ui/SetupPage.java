@@ -207,13 +207,9 @@ final class SetupPage {
         int mark = a.getResources().getIdentifier("tdx_mark", "drawable", a.getPackageName());
         if (mark != 0) {
             peanut.setVisibility(View.INVISIBLE);
-            android.widget.ImageView logo = new android.widget.ImageView(a);
-            logo.setImageResource(mark);
-            logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-            logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            int pad = PUi.dp(a, 28);
-            logo.setPadding(pad, pad, pad, pad);
-            LogoSpark.attach(logo, LogoSpark.CLIMB);
+            LogoSpark.Level logo = new LogoSpark.Level(a, PUi.dp(a, 28));   // whole on the welcome and at the end, a layer lit per step done
+            logo.level(levelOf(current(a)));
+            logoLevel = logo;
             tile.addView(logo, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
         }
         col.addView(tile, new LinearLayout.LayoutParams(0, 0));
@@ -228,7 +224,20 @@ final class SetupPage {
     }
 
     /** The tile's size for a step: the same on every step of a wide screen; a phone's welcome a larger one, the step after it eased to the smaller one */
+    /** 3DECKER-NX: the setup's logo, and how charged it is at a step (a layer lit for each step done) */
+    private static LogoSpark.Level logoLevel;
+    private static float levelOf(Step s) {
+        switch (s) {
+            case ACCESS: return 0f;
+            case KEYS: return 0.34f;
+            case FIRMWARE: return 0.67f;
+            case GAMES: return 0.9f;
+            default: return 1f;
+        }
+    }
+
     private static void stage(Activity a, Step s, boolean wide, boolean ease) {
+        if (logoLevel != null) logoLevel.level(levelOf(s));
         int disc = PUi.dp(a, wide ? 236 : (s == Step.WELCOME ? 220 : 170));
         int top = wide ? 0 : PUi.dp(a, s == Step.WELCOME ? 48 : 8);
         LinearLayout.LayoutParams tl = (LinearLayout.LayoutParams) tile.getLayoutParams();

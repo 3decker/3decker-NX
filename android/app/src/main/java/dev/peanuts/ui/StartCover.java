@@ -403,7 +403,23 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
     private static final class Shell extends View {
         private final PeanutArt art = new PeanutArt();
         Shell(Context c) { super(c); setLayerType(LAYER_TYPE_SOFTWARE, null); }
+        // 3DECKER-NX: the 3decker-NX logo, the current climbing it every 2.6 s while the game starts
+        private android.animation.ValueAnimator loop;
+        private float t = -1f;
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            if (!Motion.on() || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
+            loop = android.animation.ValueAnimator.ofFloat(0f, 2600f / 1700f);
+            loop.setDuration(2600);
+            loop.setStartDelay(300);
+            loop.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            loop.setInterpolator(new android.view.animation.LinearInterpolator());
+            loop.addUpdateListener(v -> { t = (float) v.getAnimatedValue(); if (t <= 1.02f) invalidate(); });
+            loop.start();
+        }
+        @Override protected void onDetachedFromWindow() { if (loop != null) { loop.cancel(); loop = null; } super.onDetachedFromWindow(); }
         @Override protected void onDraw(Canvas c) {
+            if (LogoSpark.live(c, getContext(), getWidth(), getHeight(), t)) return;
             float s = Math.min(getWidth(), getHeight()) / 108f * 1.16f;
             c.save();
             c.translate(getWidth() / 2f - 54 * s, getHeight() / 2f - 55 * s);
