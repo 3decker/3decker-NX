@@ -29,7 +29,8 @@
 
 **Quick start:** download the APK for your phone from the [latest release](https://github.com/3decker/3decker-NX/releases/latest), add your own `prod.keys`, firmware and game dumps, tap **Prepare**, then **Play**. Step by step, in Spanish: [docs/tutorial](docs/tutorial/README.md).
 
-<!-- Screenshots: 3decker-NX on a Galaxy Z Fold 6 (Home, Switch 2 page, a game running) go here once taken: branding/screens/*.jpg -->
+<p align="center"><img src="docs/tutorial/img/04-jugando.jpg" alt="Super Mario Galaxy 2 on 3decker-NX" width="49%"> <img src="docs/tutorial/img/05-jugando.jpg" alt="Mario Kart World on 3decker-NX" width="49%"></p>
+<p align="center"><sub>Super Mario Galaxy 2 (Switch 1) and Mario Kart World (Switch 2) on a Galaxy Z Fold 6.</sub></p>
 
 ## About this fork
 

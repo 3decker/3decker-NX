@@ -6,7 +6,7 @@ herramienta de PC para preparar juegos más rápido.
 > **Antes de empezar:** 3decker-NX no trae juegos, keys ni firmware. Necesitas tus propias copias, sacadas de tu propia consola.
 > Nunca compartas los juegos ni lo que la app prepara a partir de ellos.
 
-<!-- Fotos: cada paso tiene su captura en img/ (nombre en el comentario FOTO). Se toman en un Galaxy Z Fold 6 con 3decker-NX 1.3.0. -->
+<!-- Fotos: en img/, tomadas en un Galaxy Z Fold 6 con 3decker-NX 1.3.0. Las que faltan siguen marcadas con un comentario FOTO. -->
 
 ## Índice
 
@@ -67,7 +67,12 @@ La primera pantalla te pide tres cosas. Las keys y el firmware son obligatorios 
 
 Cuando los tres están listos, aparece tu biblioteca con las portadas de tus juegos.
 
-<!-- FOTO: img/03-biblioteca.jpg — la biblioteca con portadas -->
+<p align="center"><img src="img/03-biblioteca.jpg" alt="La biblioteca de 3decker-NX con las portadas de los juegos" width="620"></p>
+
+Cada portada dice cómo está el juego: con ✓ está listo para jugar; con el martillo 🔨 (**Build needed**) falta prepararlo. Las
+pestañas de arriba (**All**, **Ready**, **Build needed**) filtran la lista.
+
+<p align="center"><img src="img/03-biblioteca-2.jpg" alt="Juegos con el martillo: falta prepararlos" width="620"></p>
 
 > **Consejo:** guarda tus juegos en una carpeta fácil de encontrar, por ejemplo `Download/Juegos`. Así los ves todos de una vez.
 
@@ -77,15 +82,18 @@ Los juegos de Switch 1 se manejan desde la pantalla principal de 3decker-NX.
 
 ### 4.1 Agregar el juego
 
-Si el juego ya está en tu carpeta de juegos, ya aparece en la biblioteca. Si no, toca **Add game** y elige el archivo.
+Si el juego está en tu carpeta de juegos, **aparece solo** en la biblioteca: no tienes que hacer nada.
 
-<!-- FOTO: img/04-add-game.jpg — el botón Add game -->
+Si está en otro lugar, toca el botón redondo **+** abajo a la derecha (desde 3decker-NX 1.3.1), di si es **una carpeta** (con
+`base/`, y `updates/` si tiene) o **un archivo `.nup`/`.nsp`**, y elígelo.
+
+<!-- FOTO: img/04-add-game.jpg — el botón + de Switch 1 (1.3.1) -->
 
 ### 4.2 Prepararlo (solo la primera vez)
 
 Cada juego se **prepara una sola vez**: la app adapta su código al teléfono y traduce sus shaders (los gráficos) para tu GPU.
 
-1. En la tarjeta del juego, toca **Prepare**.
+1. Toca la portada del juego (la que tiene el martillo 🔨) y luego **Build**.
 2. Deja el teléfono **cargando**. La app trabaja en segundo plano: puedes salir de ella.
 3. Según el juego tarda de unos minutos a cerca de una hora. Los juegos que dibujan con su propio Vulkan (Super Mario Galaxy 1 y
    2) terminan en menos de un minuto.
@@ -103,11 +111,12 @@ Cuando termina, toca la portada del juego para jugar.
   límite de fps y más).
 - **Página del juego:** mantén presionada la portada para abrir sus ajustes, mods y trucos, partidas guardadas y almacenamiento.
 
-<!-- FOTO: img/04-jugando.jpg — un juego de Switch 1 corriendo -->
-<!-- FOTO: img/04-pagina-juego.jpg — la página del juego (mantener presionada la portada) -->
+<p align="center"><img src="img/04-jugando.jpg" alt="Super Mario Galaxy 2 corriendo en 3decker-NX, con Bowser sobre el castillo" width="760"></p>
+<p align="center"><sub>Super Mario Galaxy 2 en un Galaxy Z Fold 6: 60 fps, con generación de cuadros a 120.</sub></p>
+<p align="center"><img src="img/04-pagina-juego.jpg" alt="La página de un juego: Play, Graphics, Saves, Controls, Build y más" width="620"></p>
 
-> **Después de actualizar la app**, conviene volver a preparar tus juegos: mantén presionada la portada › **Storage** ›
-> **Build again** › **Rebuild**.
+> **Después de actualizar la app**, conviene volver a preparar tus juegos: mantén presionada la portada › **Build** ›
+> **Rebuild**.
 
 ## 5. Jugar un juego de Switch 2
 
@@ -117,15 +126,13 @@ Los juegos de Switch 2 tienen su propia sección dentro de la app (basada en Ast
 
 En la barra de la pantalla principal, toca el botón **Switch 2**.
 
-<!-- FOTO: img/05-boton-switch2.jpg — el botón Switch 2 en la barra principal -->
-<!-- FOTO: img/05-inicio-switch2.jpg — el inicio de la sección Switch 2 -->
+<p align="center"><img src="img/05-boton-switch2.jpg" alt="El botón Switch 2 en la barra de arriba de la pantalla principal" width="620"></p>
+<p align="center"><img src="img/05-inicio-switch2.jpg" alt="La sección Switch 2 con Mario Kart World y Kirby; el botón + abajo a la derecha" width="620"></p>
 
 ### 5.2 Agregar el juego
 
-1. Toca **Add game**.
+1. Toca el botón redondo **+** abajo a la derecha (se ve en la foto de arriba).
 2. Elige el archivo del juego (normalmente un `.nup`). Si es una carpeta de dump, elige cualquier archivo dentro de ella.
-
-<!-- FOTO: img/05-add-game.jpg -->
 
 > **El juego debe estar en la versión que la app soporta.** La lista está en el [README](../../README.md#about-this-fork)
 > (por ejemplo Mario Kart World 1.8.0 o 1.9.0, Kirby and the Forgotten Land 1.1.0). Si tu versión no está, la app lo dice y ofrece
@@ -143,15 +150,18 @@ En la barra de la pantalla principal, toca el botón **Switch 2**.
 
 ### 5.4 Jugar
 
-Toca **Play**. La primera vez que abres un juego, la app pasa unos segundos por **Compiling pipelines** (preparando los gráficos
-para tu GPU). Las siguientes veces es más rápido porque recuerda lo que ya hizo.
+Toca **Play**. La primera vez que abres un juego (y otra vez si cambias de GPU driver o de versión del juego), la app pasa por
+**Compiling pipelines**: prepara los gráficos para tu GPU, por lo general en uno o dos minutos. Las siguientes veces entra directo.
+Con **Skip** el juego empieza ya, pero puede trabarse un poco mientras termina en segundo plano.
 
-<!-- FOTO: img/05-compiling.jpg — la pantalla Compiling pipelines -->
-<!-- FOTO: img/05-jugando.jpg — un juego de Switch 2 corriendo -->
+<p align="center"><img src="img/05-compiling.jpg" alt="La pantalla Compiling pipelines, con el porcentaje y el botón Skip" width="620"></p>
+<p align="center"><img src="img/05-jugando.jpg" alt="Mario Kart World corriendo en 3decker-NX" width="760"></p>
+<p align="center"><sub>Mario Kart World en un Galaxy Z Fold 6: 30 fps, con generación de cuadros a 60.</sub></p>
 
-Los ajustes de cada juego están en el botón **⋯** de su tarjeta › **Game settings**.
+Cada juego tiene su página de ajustes: **Performance** (lo recomendado para tu teléfono, o a tu gusto), imagen (resolución,
+escalado, aspecto), partidas y almacenamiento.
 
-<!-- FOTO: img/05-game-settings.jpg -->
+<p align="center"><img src="img/05-game-settings.jpg" alt="Los ajustes de Mario Kart World: Performance, Recommended y la sección Picture" width="620"></p>
 
 ## 6. Ajustes que vale la pena conocer
 
@@ -164,7 +174,7 @@ Los ajustes de cada juego están en el botón **⋯** de su tarjeta › **Game s
 | **Predict unseen pipelines** | Game settings (Switch 2) | Menos tirones al visitar lugares nuevos; alarga un poco la primera carga. |
 | **Saves** | Página del juego › Saves | Respaldar, restaurar e importar partidas. |
 
-<!-- FOTO: img/06-gpu-driver.jpg — Ajustes › GPU driver -->
+<p align="center"><img src="img/06-gpu-driver.jpg" alt="Ajustes › GPU driver: los drivers instalados y dónde bajar más" width="620"></p>
 
 > **Consejo de temperatura:** el teléfono baja su velocidad cuando se calienta y el juego se traba. Juega desconectado del cargador
 > cuando puedas, quítale la funda y usa un límite de fps.
@@ -236,7 +246,7 @@ La herramienta usa **las mismas herramientas que trae tu APK**, así el teléfon
 
 ## 8. Si algo sale mal
 
-- **El juego no aparece:** revisa que esté en tu carpeta de juegos, o agrégalo con **Add game**.
+- **El juego no aparece:** revisa que esté en tu carpeta de juegos, o agrégalo con el botón **+**.
 - **"Unsupported version" (Switch 2):** tu juego tiene otra versión que la soportada. Actualízalo a la versión de la lista, o usa
   **Try anyway**.
 - **"The file is damaged":** el archivo se copió mal. Cópialo otra vez desde tu PC o tu respaldo.
