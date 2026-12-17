@@ -41,11 +41,14 @@ def tool_id(apk, previous=None):
     files = [HERE.parent / 'nvn/dmsh_chain_vk.h', Path(__file__)]
     binaries = []
     if apk:
-        if (os.environ.get('XLATE'), os.environ.get('SPIRV_VAL')) != ('libdmsh_xlate.so', 'libSPIRV-Tools-shared.so'):
+        # 3DECKER-NX: inside 3decker-NX's APK the two libraries are *_s2.so and the assets sit under assets/s2/ (android/s2lib)
+        libs = (os.environ.get('XLATE'), os.environ.get('SPIRV_VAL'))
+        if libs not in (('libdmsh_xlate.so', 'libSPIRV-Tools-shared.so'), ('libdmsh_xlate_s2.so', 'libSPIRV-Tools-shared_s2.so')):
             return None
         with zipfile.ZipFile(apk) as z:
-            for name in ('assets/pack/python.zip', 'lib/arm64-v8a/libpython3.14.so',
-                         'lib/arm64-v8a/libdmsh_xlate.so', 'lib/arm64-v8a/libSPIRV-Tools-shared.so'):
+            python_zip = 'assets/s2/pack/python.zip' if 'assets/s2/pack/python.zip' in z.namelist() else 'assets/pack/python.zip'
+            for name in (python_zip, 'lib/arm64-v8a/libpython3.14.so',
+                         'lib/arm64-v8a/' + libs[0], 'lib/arm64-v8a/' + libs[1]):
                 with z.open(name) as f:
                     binaries.append(hashlib.file_digest(f, 'sha256').hexdigest())
     else:
