@@ -5,16 +5,16 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Requests for new games are not accepted.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/igawa6/peanuts-native#supported-games) list). An issue asking for a game, another version or DLC is closed.
+        **Requests for new games are not accepted as issues.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list). An issue asking for a game, another version or DLC is closed: post a game wish in [Discussions › Ideas](https://github.com/3decker/3decker-NX/discussions/categories/ideas) instead.
 
-        For a problem, use **Game problem**, **Build problem**, **Setup or app problem** or **Desktop builder problem**: their logs and details are what a problem is traced with. For a wish, **Feature request**; requests for new games are not accepted.
-        **No game files, keys, firmware or links to them**: don't share them, offer them or ask where to get them. Peanuts Native works with your own dump of a game you own. Posts that break this are edited or removed. Write in English if you can; another language is fine too.
+        For a problem, use **Game problem**, **Build problem**, **Setup or app problem** or **PC prepare tool problem**: their logs and details are what a problem is traced with. For a wish, **Feature request**; a wish for a new game goes to [Discussions › Ideas](https://github.com/3decker/3decker-NX/discussions/categories/ideas). Questions are welcome in [Discussions](https://github.com/3decker/3decker-NX/discussions) too.
+        **No game files, keys, firmware or links to them**: don't share them, offer them or ask where to get them. 3decker-NX works with your own dump of a game you own. Posts that break this are edited or removed. Write in English if you can; another language is fine too.
   - type: dropdown
     id: kind
     attributes:
       label: "What is this?"
       options:
-        - "A question about using Peanuts Native"
+        - "A question about using 3decker-NX"
         - "A device report: how a game runs on my device"
         - "A development topic (how to build, change or contribute something)"
         - "A mistake in the README, the FAQ or the wiki"
@@ -32,7 +32,7 @@ body:
     id: context
     attributes:
       label: "Device, app version and game, if they matter"
-      placeholder: "AYN Thor Max, Peanuts Native 0.2.2.1, Mario Kart 8 Deluxe"
+      placeholder: "Samsung Galaxy Z Fold 6, 3decker-NX 1.3.0, Mario Kart 8 Deluxe"
   - type: textarea
     id: links
     attributes:

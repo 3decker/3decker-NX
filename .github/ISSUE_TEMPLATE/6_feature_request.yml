@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Requests for new games are not accepted.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/igawa6/peanuts-native#supported-games) list). An issue asking for a game, another version or DLC is closed.
+        **Requests for new games are not accepted as issues.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list). An issue asking for a game, another version or DLC is closed: post a game wish in [Discussions › Ideas](https://github.com/3decker/3decker-NX/discussions/categories/ideas) instead.
 
         One idea per post: it is easier to discuss and to close when done. First search the open issues, and add a 👍 to an existing one instead of a new one. Write in English if you can; another language is fine too.
   - type: dropdown
@@ -25,7 +25,8 @@ body:
         - "GPU drivers"
         - "Online or local multiplayer"
         - "The app's screens and settings"
-        - "Building on a computer (the desktop builder)"
+        - "Switch 2 games (the Switch 2 button)"
+        - "Preparing a game on a PC (tools/pc-prep)"
         - "Something else"
     validations:
       required: true
@@ -45,8 +46,8 @@ body:
     id: device
     attributes:
       label: "Your device"
-      description: "If it matters."
-      placeholder: "AYN Thor Pro"
+      description: "If it matters: the model and its chip."
+      placeholder: "Samsung Galaxy Z Fold 6, Snapdragon 8 Gen 3 (Adreno 750)"
   - type: textarea
     id: extra
     attributes:

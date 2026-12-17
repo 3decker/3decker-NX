@@ -3,8 +3,33 @@
 <h1 align="center">3decker-NX</h1>
 
 <p align="center">
+  <b>Switch 1 and Switch 2 games, running natively on Android, in one app.</b><br>
+  No hardware emulation: the game's own code runs on your phone's CPU, its graphics go to Vulkan.
+</p>
+
+<p align="center">
+  <a href="https://github.com/3decker/3decker-NX/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/github/v/release/3decker/3decker-NX?label=Download&style=for-the-badge&color=7b5cff"></a>
+  <a href="docs/tutorial/README.md"><img alt="Tutorial en español" src="https://img.shields.io/badge/Tutorial-en%20espa%C3%B1ol-2ea8ff?style=for-the-badge"></a>
+  <a href="https://github.com/3decker/3decker-NX/discussions"><img alt="Discussions" src="https://img.shields.io/badge/Questions-Discussions-ff7a45?style=for-the-badge"></a>
+</p>
+
+<p align="center">
   A fork of <a href="https://github.com/igawa6/peanuts-native">Peanuts Native</a> by 3decker. All the credit for the engine, the host, the rewriter and the app goes to their developers.
 </p>
+
+## Why 3decker-NX
+
+| | |
+|---|---|
+| 🎮 **Switch 1 and Switch 2 in one app** | 206 Switch 1 games, plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 📱 **An APK for your phone** | The standard APK (Snapdragon, Android 13+), **Legacy** for Android 10–12 with a Turnip driver inside, and **Mali** for MediaTek Dimensity, Exynos and Tensor phones. |
+| 💻 **Prepare on your PC** | [`tools/pc-prep`](tools/pc-prep/README.md) prepares a game on a Windows PC with your APK's own tools: Kirby NS2 in about 17 minutes instead of about 3 hours on the phone. |
+| 🖼️ **Made for foldables and tall screens** | Zoom to fill, per-game picture shape, Super Mario Galaxy 1 and 2 on Android, Mario Kart World 1.9.0. |
+| 🔄 **Updates itself** | Each APK updates from this page, and only to its own kind. |
+
+**Quick start:** download the APK for your phone from the [latest release](https://github.com/3decker/3decker-NX/releases/latest), add your own `prod.keys`, firmware and game dumps, tap **Prepare**, then **Play**. Step by step, in Spanish: [docs/tutorial](docs/tutorial/README.md).
+
+<!-- Screenshots: 3decker-NX on a Galaxy Z Fold 6 (Home, Switch 2 page, a game running) go here once taken: branding/screens/*.jpg -->
 
 ## About this fork
 

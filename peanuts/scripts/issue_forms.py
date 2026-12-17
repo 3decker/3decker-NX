@@ -4,25 +4,31 @@
     python3 peanuts/scripts/issue_forms.py          # write the forms
     python3 peanuts/scripts/issue_forms.py --check  # exit 1 if a form differs from what this script writes
 
-The games and their versions are the game catalog's (peanuts/scripts/games_catalog.py: the shipped games, each version Android plays), the
-newest app version is peanuts/VERSION. .github/workflows/catalog.yml runs this script and the catalog's on every push to main and commits
-what changed, so a game added or removed needs no step by hand.
+The forms are 3decker-NX's (github.com/3decker/3decker-NX). The games and their versions are the game catalog's
+(peanuts/scripts/games_catalog.py: the shipped Switch 1 games, each version Android plays); the app versions are the headings of the in-app
+changelog (android/app/src/main/assets/3decker-nx/changelog-versions.md, newest first, unreleased ones skipped). Run this script again after
+a release or a game is added.
 The fields come from what the issues so far had to ask for again and again (the log of the run, the driver really used, the settings,
 a rebuild after an update, where the game and the build are, an older version that worked). Every form keeps free text boxes for more.
 """
 from pathlib import Path
 import importlib.util
 import json
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 FORMS = ROOT / '.github/ISSUE_TEMPLATE'
-REPO = 'https://github.com/igawa6/peanuts-native'
+APP = '3decker-NX'
+REPO = 'https://github.com/3decker/3decker-NX'
+IDEAS = f'{REPO}/discussions/categories/ideas'
+CHANGELOG = 'android/app/src/main/assets/3decker-nx/changelog-versions.md'
 OTHER_VERSION = 'One of these games, but another update or the base game (say which below)'
-ANOTHER_GAME = 'Another game the app supports (say which below; not for requests)'
-# PEANUTS: game requests are not taken as issues (owner, 2026-11-26): every form says so first, and the Game request form is gone
-NO_REQUESTS = ('**Requests for new games are not accepted.** Issues are for problems with the games and versions the app already supports '
-               f'(the [Supported games]({REPO}#supported-games) list). An issue asking for a game, another version or DLC is closed.\n')
+ANOTHER_GAME = 'Another game the app supports, or a Switch 2 game (say which below; not for requests)'
+# game requests are not taken as issues: every form says so first; a wish for a game goes to the Discussions (Ideas)
+NO_REQUESTS = ('**Requests for new games are not accepted as issues.** Issues are for problems with the games and versions the app already '
+               f'supports (the [Supported games]({REPO}#supported-games) list). An issue asking for a game, another version or DLC is closed: '
+               f'post a game wish in [Discussions › Ideas]({IDEAS}) instead.\n')
 
 _spec = importlib.util.spec_from_file_location('games_catalog', Path(__file__).with_name('games_catalog.py'))
 catalog = importlib.util.module_from_spec(_spec)
@@ -42,27 +48,35 @@ def game_versions(root=ROOT):
     return list(dict.fromkeys(out))
 
 
+HEADING = re.compile(r'^##\s+(\d+(?:\.\d+)+)\b(.*)$')
+TEST_BUILD = 'A test or development build (say which in "Anything else")'
+
+
+def released(root=ROOT):
+    """The released app versions, newest first: the changelog's "## X.Y.Z (date)" headings, without one marked "(sin publicar)" (unreleased)"""
+    out = []
+    for ln in (root / CHANGELOG).read_text(encoding='utf-8').splitlines():
+        m = HEADING.match(ln.strip())
+        if m and 'sin publicar' not in m.group(2).casefold():
+            out.append(m.group(1))
+    out = list(dict.fromkeys(out))
+    if not out:
+        raise SystemExit(f'issue forms: no version heading in {CHANGELOG}')
+    return out
+
+
 def current(root=ROOT):
-    """The newest release, from peanuts/VERSION"""
-    return (root / 'peanuts/VERSION').read_text(encoding='utf-8').strip()
+    """The newest release"""
+    return released(root)[0]
 
 
 def versions(root=ROOT):
-    """The release options: the newest (peanuts/VERSION) and the two before it, then older ones and test builds. A hotfix X.Y.Z.W lists its
-    earlier hotfixes and X.Y.Z before them"""
-    v = current(root)
-    major, minor, patch, *hotfix = (int(x) for x in v.split('.'))
-    out = [f'{v} (the newest)']
-    if hotfix:
-        out += [f'{major}.{minor}.{patch}.{h}' for h in range(hotfix[0] - 1, 0, -1)] + [f'{major}.{minor}.{patch}']
-    out += [f'{major}.{minor}.{p}' for p in range(patch - 1, max(patch - 3, -1), -1)]
-    if patch - 3 >= 0:
-        out.append(f'{major}.{minor}.{patch - 3} or older')
-    elif minor > 0:   # early in a minor: the previous minor's releases still need an answer
-        out.append(f'{major}.{minor - 1}.x or older')
-    elif major > 0:
-        out.append(f'{major - 1}.x or older')
-    out.append('A test or development build (say which in "Anything else")')
+    """The release options: the newest and the two before it, then "<the next one> or older", then test builds"""
+    v = released(root)
+    out = [f'{v[0]} (the newest)'] + v[1:3]
+    if len(v) > 3:
+        out.append(f'{v[3]} or older')
+    out.append(TEST_BUILD)
     return out
 
 
@@ -159,31 +173,42 @@ def game_fields(which):
 
 
 def release():
-    return pick('release', 'Peanuts Native version', versions(),
+    return pick('release', f'{APP} version', versions(),
                 'Settings › About shows it. In an older version, please try the newest first: many problems are fixed there.')
 
 
+APK = pick('apk', 'Which APK', [
+    '3decker-nx (standard)',
+    '3decker-nx-legacy (Android 10–12)',
+    '3decker-nx-mali (Mali GPU)',
+], 'The APK you installed: its file name says which one.')
+
+CONSOLE = pick('console', 'Switch 1 or Switch 2 game', [
+    'Switch 1',
+    'Switch 2 (the Switch 2 button)',
+], 'Switch 2 games are opened with the app\'s Switch 2 button. A Switch 2 game is not in the game list below: pick its last line and '
+   'write the game there.')
+
 DEVICE = [
     pick('device', 'Device', [
-        'AYN Thor',
-        'AYN Odin (2, 3 or another)',
-        'Retroid Pocket Duo',
-        'Retroid Pocket with the Dual Screen add-on',
-        'Another Retroid Pocket',
-        'AYANEO Pocket DS',
-        'Another handheld',
         'Phone',
-        'Foldable phone',
+        'Samsung Galaxy Z Fold or Z Flip',
+        'Another foldable phone',
         'Tablet',
+        'AYN Thor or Odin',
+        'Retroid Pocket (any model, with or without a second screen)',
+        'AYANEO Pocket',
+        'Another handheld',
     ]),
-    line('model', 'Model', 'The exact model, and for the Thor its variant (Base, Pro or Max).', 'AYN Thor Max', required=True),
+    line('model', 'Model', 'The exact model, as the device\'s settings show it under About phone.', 'Samsung Galaxy Z Fold 6',
+         required=True),
     pick('chip', 'Chip', [
         'Snapdragon 8 Elite Gen 5 (Adreno 840)',
         'Snapdragon 8 Elite (Adreno 830)',
         'Snapdragon 8s Gen 4 (Adreno 825)',
         'Snapdragon 8 Gen 3 (Adreno 750)',
         'Snapdragon 8s Gen 3 (Adreno 735)',
-        'Snapdragon 8 Gen 2 (Adreno 740), as in the AYN Thor',
+        'Snapdragon 8 Gen 2 (Adreno 740)',
         'Snapdragon 8 Gen 1 or 8+ Gen 1 (Adreno 730)',
         'Snapdragon 888, 870 or 865 (Adreno 660 or 650)',
         'Snapdragon 7 series (for example 7+ Gen 2 or 7+ Gen 3)',
@@ -196,8 +221,8 @@ DEVICE = [
         "Another chip, or I don't know",
     ], 'The device\'s settings show it under About phone, or look the model up. The chip, not the GPU alone.'),
     pick('ram', 'RAM', ['Less than 8 GB', '8 GB (Android may show 7.x GB)', '12 GB', '16 GB', '24 GB or more']),
-    pick('android', 'Android version', ['Android 12 or 12L', 'Android 13', 'Android 14', 'Android 15', 'Android 16', 'Android 17', 'Newer than Android 17',
-                                        'Older than Android 12']),
+    pick('android', 'Android version', ['Android 10', 'Android 11', 'Android 12 or 12L', 'Android 13', 'Android 14', 'Android 15', 'Android 16',
+                                        'Android 17', 'Newer than Android 17', 'Older than Android 10']),
 ]
 
 DRIVER = [
@@ -275,8 +300,10 @@ def game_problem():
             ]),
             OFTEN,
             REGRESSION,
+            CONSOLE,
             *game_fields('the one the game runs with'),
             release(),
+            APK,
             *DEVICE,
             *DRIVER,
             pick('driver_tried', 'With another driver', [
@@ -366,6 +393,7 @@ def build_problem():
             ]),
             OFTEN,
             REGRESSION,
+            CONSOLE,
             *game_fields('the one you built (another update means Build anyway)'),
             pick('source', 'What you built it from', [
                 'An NSP',
@@ -380,12 +408,13 @@ def build_problem():
             line('free', 'Free space before the build', 'Roughly, on the storage the build went to. The build log\'s summary has it too.',
                  '40 GB'),
             pick('other_apps', 'Other apps during the build', [
-                'None, only Peanuts Native',
+                f'None, only {APP}',
                 'Some apps in the background',
                 'Another game or an emulator',
                 'I used the device for something else meanwhile',
             ]),
             release(),
+            APK,
             *DEVICE,
             READINESS,
             text('build_log', 'Build log', BUILD_LOG_HOW + (
@@ -440,6 +469,7 @@ def setup_problem():
             line('game', 'Game, if one is involved', 'Its name, title ID and version, as its card or sheet shows them.',
                  'Super Mario Odyssey, 0100000000010000, 1.4.1'),
             release(),
+            APK,
             *DEVICE,
             *DRIVER,
             READINESS,
@@ -459,29 +489,48 @@ def setup_problem():
 
 def builder_problem():
     return {
-        'name': 'Desktop builder problem',
-        'description': 'Building a game on a computer (BUILDER.md) or another tool of the repository fails',
+        'name': 'PC prepare tool problem',
+        'description': 'Preparing a game on a Windows PC with tools/pc-prep (prep.ps1) fails, or the phone does not take the pack it made',
         'labels': ['bug'],
         'body': [
-            md(f'Building on the device? Use **Build problem**. The desktop builder is described in [BUILDER.md]({REPO}/blob/main/peanuts-docs/development/'
-               'BUILDER.md). A problem with Peanuts Native Builder, the official app for Windows and Linux, goes to '
-               '[its own issues](https://github.com/davdxpx/peanuts-native-builder/issues).\n'
-               'Give paths only as far as they matter, and never attach game files, keys or anything the builder extracted from a game. '
+            md('Preparing the game on the phone? Use **Build problem**. The PC prepare tool is described in '
+               f'[tools/pc-prep/README.md]({REPO}/blob/main/tools/pc-prep/README.md).\n'
+               'Give paths only as far as they matter, and never attach game files, keys, packs or anything the tool extracted from a game. '
                f'{LANGUAGE}\n'),
-            what('What you ran and what happened.'),
-            pick('os', 'Computer', ['Linux', 'macOS (Apple silicon)', 'macOS (Intel)', 'Windows', 'Windows with WSL', 'Something else']),
-            line('os_version', 'System version', 'For example the distribution and its version.', 'Ubuntu 24.04'),
-            line('source', 'Source', 'The release or the commit you built from (git rev-parse --short HEAD).', f'v{current()} or 04cad56'),
-            line('command', 'Command', 'The command line as you ran it.', 'peanuts/scripts/peanuts-build.sh "Game.nsp" "Game-update.nsp" --push',
+            what('What you ran and what happened. Did the pack get made? Did the phone take it (with -Push or Import pack)?'),
+            pick('os', 'Windows version', ['Windows 11', 'Windows 10', 'Something else (say which in "What happened")']),
+            line('command', 'prep.ps1 command line', 'The command line as you ran it, with every option (-Game, -Apk or -FromPhone, -Push, '
+                 '-PushOnly, -CodeOnly, -Root, -DryRun).',
+                 'powershell -ExecutionPolicy Bypass -File .\\prep.ps1 -Game "E:\\Games\\Game.nup" -Apk "E:\\Downloads\\3decker-nx.apk" -Push',
                  required=True),
-            line('tools', 'Tool versions', 'Python, .NET and whatever else the failing step uses.', 'Python 3.14.0, .NET 10.0.100'),
-            line('game', 'Game, if one is involved', 'Its name, title ID and version.', 'Super Mario Odyssey, 0100000000010000, 1.4.1'),
-            pick('device_push', 'The device, if the build is pushed to one', ['No device involved', 'AYN Thor', 'Another device (say which below)'],
-                 required=False),
-            text('output', 'The output', 'The whole console output of the failing step, from its start.', value=LOG_BLOCK, required=True),
-            anything('What you tried, a survey report, anything that differs from BUILDER.md\'s setup.'),
+            pick('apk_source', 'Where the tools came from', [
+                '-Apk (an APK file on the PC)',
+                '-FromPhone (the APK installed on the phone, over adb)',
+            ]),
+            line('apk_version', 'App version of that APK, and of the phone', 'Both must be the same version.', f'{current()} and {current()}'),
+            APK,
+            pick('stage', 'Where it stopped', [
+                'Reading the APK or setting up its tools',
+                'Building the shader translator (.NET)',
+                'Reading the game (title, .nup or dump folder)',
+                'Rewriting the game\'s code',
+                'Splitting or translating the shaders',
+                'Checking the finished pack',
+                'Copying the pack to the phone (-Push or -PushOnly)',
+                'The pack was made, but the phone does not take it',
+                "I don't know",
+            ]),
+            CONSOLE,
+            line('game', 'Game', 'Its name, title ID and version, and whether it is a .nup or a dump folder.',
+                 'Super Mario Odyssey, 0100000000010000, 1.4.1, .nup', required=True),
+            line('tools', 'Python and .NET versions', 'python --version and dotnet --version, and SPIRV-Tools if the failing step uses it.',
+                 'Python 3.14.0, .NET 10.0.100', required=True),
+            text('output', 'The log', 'Each run writes a log to `<drive>\\3decker-pc\\logs\\` on the game\'s drive (or under -Root). Drag the '
+                 'log of the failing run into this box, or paste it, or the whole console output from its start, into the block below.',
+                 value=LOG_BLOCK, required=True),
+            anything('What you tried, free space on the drive, anything that differs from the README\'s setup.'),
             searched(),
-            checks('rules', 'Rules', [('I am not attaching, offering or linking game files, keys, firmware or anything extracted from a game.',
+            checks('rules', 'Rules', [('I am not attaching, offering or linking game files, keys, firmware, packs or anything extracted from a game.',
                                        True)]),
         ],
     }
@@ -508,12 +557,13 @@ def feature_request():
                 'GPU drivers',
                 'Online or local multiplayer',
                 'The app\'s screens and settings',
-                'Building on a computer (the desktop builder)',
+                'Switch 2 games (the Switch 2 button)',
+                'Preparing a game on a PC (tools/pc-prep)',
                 'Something else',
             ]),
             text('idea', 'The idea', 'What the app should do, as you would use it.', required=True),
             text('why', 'Why', 'What it would make possible or easier, and for which games or devices.'),
-            line('device', 'Your device', 'If it matters.', 'AYN Thor Pro'),
+            line('device', 'Your device', 'If it matters: the model and its chip.', 'Samsung Galaxy Z Fold 6, Snapdragon 8 Gen 3 (Adreno 750)'),
             anything('How another app does it, a sketch or a screenshot, details of how it should behave.'),
             checks('checks', 'Before sending', [('I searched the open issues, and this is not one of them.', True)]),
             checks('rules', 'Rules', [("My post has no game files, keys, firmware or links to them, and doesn't ask for any.", True)]),
@@ -539,7 +589,7 @@ def host_gap():
                  required=True),
             text('without', 'What happens without it', 'What you see or hear, and where in the game.', required=True),
             line('device', 'Device and GPU driver', 'Device, chip, Android version, and the driver (Turnip and its version, or the system driver).',
-                 'AYN Thor Pro, Snapdragon 8 Gen 2, Android 13, Turnip 27.0.0-R2', required=True),
+                 'Samsung Galaxy Z Fold 6, Snapdragon 8 Gen 3 (Adreno 750), Android 15, Turnip Gen8 V39', required=True),
             line('pr', 'Profile pull request', 'Its number, if there is one.', '#1234'),
             text('log', 'Log, if you can', 'Drag in the log of a run without the key: hold the game\'s cover › **Help** › **Share log…** and pick **Newest game run** when it asks.'),
             checks('rules', 'Rules', [("My post has no game files, keys, firmware or links to them, and doesn't ask for any.", True)]),
@@ -552,12 +602,13 @@ def question():
         'name': 'Question, device report or development topic',
         'description': 'Ask how something works, tell how a game runs on your device, or discuss how to build or contribute something',
         'body': [
-            md('For a problem, use **Game problem**, **Build problem**, **Setup or app problem** or **Desktop builder problem**: their logs '
-               'and details are what a problem is traced with. For a wish, **Feature request**; requests for new games are not accepted.\n'
-               '**No game files, keys, firmware or links to them**: don\'t share them, offer them or ask where to get them. Peanuts Native '
+            md('For a problem, use **Game problem**, **Build problem**, **Setup or app problem** or **PC prepare tool problem**: their logs '
+               'and details are what a problem is traced with. For a wish, **Feature request**; a wish for a new game goes to '
+               f'[Discussions › Ideas]({IDEAS}). Questions are welcome in [Discussions]({REPO}/discussions) too.\n'
+               f'**No game files, keys, firmware or links to them**: don\'t share them, offer them or ask where to get them. {APP} '
                f'works with your own dump of a game you own. Posts that break this are edited or removed. {LANGUAGE}\n'),
             pick('kind', 'What is this?', [
-                'A question about using Peanuts Native',
+                f'A question about using {APP}',
                 'A device report: how a game runs on my device',
                 'A development topic (how to build, change or contribute something)',
                 'A mistake in the README, the FAQ or the wiki',
@@ -566,7 +617,7 @@ def question():
             text('body', 'Your post', 'What you want to know or tell, and why. For a device report: the game and its version, the device, the '
                                       'driver, the settings and how it runs. For development, the part of the code you are looking at and '
                                       'what you have read or tried so far.', required=True),
-            line('context', 'Device, app version and game, if they matter', placeholder=f'AYN Thor Max, Peanuts Native {current()}, Mario Kart 8 Deluxe'),
+            line('context', 'Device, app version and game, if they matter', placeholder=f'Samsung Galaxy Z Fold 6, {APP} {current()}, Mario Kart 8 Deluxe'),
             text('links', 'Logs, screenshots or links', 'Anything that goes with the post.'),
             checks('rules', 'Rules', [("My post has no game files, keys, firmware or links to them, and doesn't ask for any.", True)]),
         ],
@@ -574,7 +625,7 @@ def question():
 
 
 def with_notice(make):
-    """The form, its first text block starting with NO_REQUESTS (so the notice is the first thing a form shows)"""   # PEANUTS: owner 2026-11-26
+    """The form, its first text block starting with NO_REQUESTS (so the notice is the first thing a form shows)"""
     def made():
         f = make()
         first = f['body'][0]['attributes']

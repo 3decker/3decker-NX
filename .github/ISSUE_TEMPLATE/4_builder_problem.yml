@@ -1,80 +1,113 @@
 # Written by peanuts/scripts/issue_forms.py: change that script, then run it.
-name: "Desktop builder problem"
-description: "Building a game on a computer (BUILDER.md) or another tool of the repository fails"
+name: "PC prepare tool problem"
+description: "Preparing a game on a Windows PC with tools/pc-prep (prep.ps1) fails, or the phone does not take the pack it made"
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        **Requests for new games are not accepted.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/igawa6/peanuts-native#supported-games) list). An issue asking for a game, another version or DLC is closed.
+        **Requests for new games are not accepted as issues.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list). An issue asking for a game, another version or DLC is closed: post a game wish in [Discussions › Ideas](https://github.com/3decker/3decker-NX/discussions/categories/ideas) instead.
 
-        Building on the device? Use **Build problem**. The desktop builder is described in [BUILDER.md](https://github.com/igawa6/peanuts-native/blob/main/peanuts-docs/development/BUILDER.md). A problem with Peanuts Native Builder, the official app for Windows and Linux, goes to [its own issues](https://github.com/davdxpx/peanuts-native-builder/issues).
-        Give paths only as far as they matter, and never attach game files, keys or anything the builder extracted from a game. Write in English if you can; another language is fine too.
+        Preparing the game on the phone? Use **Build problem**. The PC prepare tool is described in [tools/pc-prep/README.md](https://github.com/3decker/3decker-NX/blob/main/tools/pc-prep/README.md).
+        Give paths only as far as they matter, and never attach game files, keys, packs or anything the tool extracted from a game. Write in English if you can; another language is fine too.
   - type: textarea
     id: what
     attributes:
       label: "What happened"
-      description: "What you ran and what happened."
+      description: "What you ran and what happened. Did the pack get made? Did the phone take it (with -Push or Import pack)?"
     validations:
       required: true
   - type: dropdown
     id: os
     attributes:
-      label: "Computer"
+      label: "Windows version"
       options:
-        - "Linux"
-        - "macOS (Apple silicon)"
-        - "macOS (Intel)"
-        - "Windows"
-        - "Windows with WSL"
-        - "Something else"
+        - "Windows 11"
+        - "Windows 10"
+        - "Something else (say which in \"What happened\")"
     validations:
       required: true
   - type: input
-    id: os_version
-    attributes:
-      label: "System version"
-      description: "For example the distribution and its version."
-      placeholder: "Ubuntu 24.04"
-  - type: input
-    id: source
-    attributes:
-      label: "Source"
-      description: "The release or the commit you built from (git rev-parse --short HEAD)."
-      placeholder: "v0.2.2.1 or 04cad56"
-  - type: input
     id: command
     attributes:
-      label: "Command"
-      description: "The command line as you ran it."
-      placeholder: "peanuts/scripts/peanuts-build.sh \"Game.nsp\" \"Game-update.nsp\" --push"
+      label: "prep.ps1 command line"
+      description: "The command line as you ran it, with every option (-Game, -Apk or -FromPhone, -Push, -PushOnly, -CodeOnly, -Root, -DryRun)."
+      placeholder: "powershell -ExecutionPolicy Bypass -File .\\prep.ps1 -Game \"E:\\Games\\Game.nup\" -Apk \"E:\\Downloads\\3decker-nx.apk\" -Push"
+    validations:
+      required: true
+  - type: dropdown
+    id: apk_source
+    attributes:
+      label: "Where the tools came from"
+      options:
+        - "-Apk (an APK file on the PC)"
+        - "-FromPhone (the APK installed on the phone, over adb)"
+    validations:
+      required: true
+  - type: input
+    id: apk_version
+    attributes:
+      label: "App version of that APK, and of the phone"
+      description: "Both must be the same version."
+      placeholder: "1.3.0 and 1.3.0"
+  - type: dropdown
+    id: apk
+    attributes:
+      label: "Which APK"
+      description: "The APK you installed: its file name says which one."
+      options:
+        - "3decker-nx (standard)"
+        - "3decker-nx-legacy (Android 10–12)"
+        - "3decker-nx-mali (Mali GPU)"
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: "Where it stopped"
+      options:
+        - "Reading the APK or setting up its tools"
+        - "Building the shader translator (.NET)"
+        - "Reading the game (title, .nup or dump folder)"
+        - "Rewriting the game's code"
+        - "Splitting or translating the shaders"
+        - "Checking the finished pack"
+        - "Copying the pack to the phone (-Push or -PushOnly)"
+        - "The pack was made, but the phone does not take it"
+        - "I don't know"
+    validations:
+      required: true
+  - type: dropdown
+    id: console
+    attributes:
+      label: "Switch 1 or Switch 2 game"
+      description: "Switch 2 games are opened with the app's Switch 2 button. A Switch 2 game is not in the game list below: pick its last line and write the game there."
+      options:
+        - "Switch 1"
+        - "Switch 2 (the Switch 2 button)"
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: "Game"
+      description: "Its name, title ID and version, and whether it is a .nup or a dump folder."
+      placeholder: "Super Mario Odyssey, 0100000000010000, 1.4.1, .nup"
     validations:
       required: true
   - type: input
     id: tools
     attributes:
-      label: "Tool versions"
-      description: "Python, .NET and whatever else the failing step uses."
+      label: "Python and .NET versions"
+      description: "python --version and dotnet --version, and SPIRV-Tools if the failing step uses it."
       placeholder: "Python 3.14.0, .NET 10.0.100"
-  - type: input
-    id: game
-    attributes:
-      label: "Game, if one is involved"
-      description: "Its name, title ID and version."
-      placeholder: "Super Mario Odyssey, 0100000000010000, 1.4.1"
-  - type: dropdown
-    id: device_push
-    attributes:
-      label: "The device, if the build is pushed to one"
-      options:
-        - "No device involved"
-        - "AYN Thor"
-        - "Another device (say which below)"
+    validations:
+      required: true
   - type: textarea
     id: output
     attributes:
-      label: "The output"
-      description: "The whole console output of the failing step, from its start."
+      label: "The log"
+      description: "Each run writes a log to `<drive>\\3decker-pc\\logs\\` on the game's drive (or under -Root). Drag the log of the failing run into this box, or paste it, or the whole console output from its start, into the block below."
       value: |
         <details>
         <summary>Log (click to expand)</summary>
@@ -90,7 +123,7 @@ body:
     id: extra
     attributes:
       label: "Anything else"
-      description: "What you tried, a survey report, anything that differs from BUILDER.md's setup."
+      description: "What you tried, free space on the drive, anything that differs from the README's setup."
   - type: checkboxes
     id: checks
     attributes:
@@ -102,5 +135,5 @@ body:
     attributes:
       label: "Rules"
       options:
-        - label: "I am not attaching, offering or linking game files, keys, firmware or anything extracted from a game."
+        - label: "I am not attaching, offering or linking game files, keys, firmware, packs or anything extracted from a game."
           required: true

@@ -35,7 +35,7 @@ body:
     attributes:
       label: "Device and GPU driver"
       description: "Device, chip, Android version, and the driver (Turnip and its version, or the system driver)."
-      placeholder: "AYN Thor Pro, Snapdragon 8 Gen 2, Android 13, Turnip 27.0.0-R2"
+      placeholder: "Samsung Galaxy Z Fold 6, Snapdragon 8 Gen 3 (Adreno 750), Android 15, Turnip Gen8 V39"
     validations:
       required: true
   - type: input

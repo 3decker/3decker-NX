@@ -268,39 +268,51 @@ class IssueForms(unittest.TestCase):
                                'Other Game 1.2.0 (0100000000BBB000)'], 'each option once, in the catalog\'s order; another game\'s same version stays')
 
     def test_the_newest_version_comes_first(self):
-        v = (ROOT / 'peanuts/VERSION').read_text(encoding='utf-8').strip()
+        v = forms_mod.released()[0]
         for name in PROBLEM_FORMS:
             opts = element(self.forms[name], 'release')['attributes']['options']
+            self.assertEqual(element(self.forms[name], 'release')['attributes']['label'], '3decker-NX version', name)
             self.assertEqual(opts[0], f'{v} (the newest)', name)
             self.assertIn('test or development build', opts[-1], name)
 
     def test_an_older_release_always_has_an_answer(self):
+        # the versions are the in-app changelog's headings, newest first; an unreleased one ("sin publicar") is not offered
         import tempfile
-        want = {'0.1.9': ['0.1.9 (the newest)', '0.1.8', '0.1.7', '0.1.6 or older'],
-                '0.2.0': ['0.2.0 (the newest)', '0.1.x or older'],
-                '0.2.1': ['0.2.1 (the newest)', '0.2.0', '0.1.x or older'],
-                '0.2.2': ['0.2.2 (the newest)', '0.2.1', '0.2.0', '0.1.x or older'],
-                '0.2.3': ['0.2.3 (the newest)', '0.2.2', '0.2.1', '0.2.0 or older'],
-                '1.0.0': ['1.0.0 (the newest)', '0.x or older'],
-                '0.1.11.1': ['0.1.11.1 (the newest)', '0.1.11', '0.1.10', '0.1.9', '0.1.8 or older'],
-                '0.1.11.3': ['0.1.11.3 (the newest)', '0.1.11.2', '0.1.11.1', '0.1.11', '0.1.10', '0.1.9', '0.1.8 or older'],
-                '0.2.0.1': ['0.2.0.1 (the newest)', '0.2.0', '0.1.x or older']}
-        for v, opts in want.items():
+        want = {('1.3.0', '1.2.0', '1.1.9', '1.1.8', '1.1.7'): ['1.3.0 (the newest)', '1.2.0', '1.1.9', '1.1.8 or older'],
+                ('1.0.1', '1.0.0'): ['1.0.1 (the newest)', '1.0.0'],
+                ('1.0.0',): ['1.0.0 (the newest)']}
+        for heads, opts in want.items():
             with tempfile.TemporaryDirectory() as d:
-                (Path(d) / 'peanuts').mkdir()
-                (Path(d) / 'peanuts/VERSION').write_text(v + '\n', encoding='utf-8')
-                self.assertEqual(forms_mod.versions(Path(d))[:-1], opts, v)
+                path = Path(d) / forms_mod.CHANGELOG
+                path.parent.mkdir(parents=True)
+                text = '# Changelog\n\n## 9.9.9 (sin publicar)\n\nnot yet\n\n' + ''.join(f'## {h} (2026-12-17)\n\n- x\n\n' for h in heads)
+                path.write_text(text, encoding='utf-8')
+                self.assertEqual(forms_mod.versions(Path(d))[:-1], opts, heads)
+
+    def test_the_forms_are_3decker_nxs(self):
+        for name, form in self.forms.items():
+            out = forms_mod.render(form)
+            for w in ('Peanuts Native', 'igawa6', 'peanuts-native'):
+                self.assertNotIn(w, out, name)
+
+    def test_the_problem_forms_ask_which_apk(self):
+        for name in PROBLEM_FORMS:
+            apk = element(self.forms[name], 'apk')
+            self.assertTrue(required(apk), name)
+            self.assertEqual(len(apk['attributes']['options']), 3, name)
+        for name in ('1_game_problem.yml', '2_build_problem.yml'):
+            self.assertEqual(element(self.forms[name], 'console')['attributes']['options'][0], 'Switch 1', name)
 
     def test_the_problem_forms_ask_the_device_alike(self):
         first = self.forms[PROBLEM_FORMS[0]]
         for name in PROBLEM_FORMS[1:]:
-            for id_ in ('release', 'device', 'model', 'chip', 'ram', 'android', 'readiness'):
+            for id_ in ('release', 'apk', 'device', 'model', 'chip', 'ram', 'android', 'readiness'):
                 self.assertEqual(element(first, id_), element(self.forms[name], id_), f'{name}: {id_}')
 
     def test_each_form_points_to_the_others(self):
         intro = {n: f['body'][0]['attributes']['value'] for n, f in self.forms.items()}
         names = [f['name'] for f in self.forms.values()]
-        for other in ('Game problem', 'Build problem', 'Setup or app problem', 'Desktop builder problem'):
+        for other in ('Game problem', 'Build problem', 'Setup or app problem', 'PC prepare tool problem'):
             self.assertIn(other, names)
             self.assertIn(f'**{other}**', intro['7_question.yml'])
         for name, others in (('1_game_problem.yml', ('Build problem', 'Setup or app problem')),

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Requests for new games are not accepted.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/igawa6/peanuts-native#supported-games) list). An issue asking for a game, another version or DLC is closed.
+        **Requests for new games are not accepted as issues.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list). An issue asking for a game, another version or DLC is closed: post a game wish in [Discussions › Ideas](https://github.com/3decker/3decker-NX/discussions/categories/ideas) instead.
 
         Thanks for the report. Your device is probably not the one this was tested on, so these details are what a problem is traced with. Most fields are a pick from a list.
         **Adding a game went wrong** (the import, Prepare or the companion)? Use **Build problem**. **Keys, firmware, the library, storage, a driver or companion install, saves import** or the app itself? Use **Setup or app problem**.
@@ -77,6 +77,16 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: console
+    attributes:
+      label: "Switch 1 or Switch 2 game"
+      description: "Switch 2 games are opened with the app's Switch 2 button. A Switch 2 game is not in the game list below: pick its last line and write the game there."
+      options:
+        - "Switch 1"
+        - "Switch 2 (the Switch 2 button)"
+    validations:
+      required: true
+  - type: dropdown
     id: game
     attributes:
       label: "Game and version"
@@ -104,6 +114,7 @@ body:
         - "Brotato 1.1.14.5a (01002EF01A316000)"
         - "Burnout Paradise Remastered 1.0.0 (0100DBF01000A000)"
         - "Captain Toad: Treasure Tracker 1.4.2 (01009BF0072D4000)"
+        - "Captain Toad: Treasure Tracker 1.3.0 (01009BF0072D4000)"
         - "Captain Tsubasa 2: World Fighters 1.0.6 (01009720213B0000)"
         - "Captain Tsubasa: Rise of New Champions v1048576 (0100EAE010560000)"
         - "Castlevania: Belmont's Curse 1.1.0 (0100BA4026E94000)"
@@ -197,6 +208,7 @@ body:
         - "Metroid Dread 2.1.0 (010093801237C000)"
         - "Metroid Prime Remastered 1.0.0 (010012101468C000)"
         - "Mighty Morphin Power Rangers: Rita's Rewind 1.0.7 (0100CAC01C2E4000)"
+        - "Mighty Morphin Power Rangers: Rita's Rewind 1.0.4 (0100CAC01C2E4000)"
         - "Mina the Hollower 1.0.0 (0100DCD01F306000)"
         - "Minecraft Dungeons II 1.1.3.0 (0100A7C01B792000)"
         - "Monster Hunter Rise 16.0.2 (0100B04011742000)"
@@ -313,7 +325,7 @@ body:
         - "Yoshi's Crafted World 1.0.1 (01006000040C2000)"
         - "Ōkami HD 1.0.0 (0100276009872000)"
         - "One of these games, but another update or the base game (say which below)"
-        - "Another game the app supports (say which below; not for requests)"
+        - "Another game the app supports, or a Switch 2 game (say which below; not for requests)"
     validations:
       required: true
   - type: input
@@ -325,15 +337,25 @@ body:
   - type: dropdown
     id: release
     attributes:
-      label: "Peanuts Native version"
+      label: "3decker-NX version"
       description: "Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
       options:
-        - "0.2.2.1 (the newest)"
-        - "0.2.2"
-        - "0.2.1"
-        - "0.2.0"
-        - "0.1.x or older"
+        - "1.3.0 (the newest)"
+        - "1.2.0"
+        - "1.1.9"
+        - "1.1.8 or older"
         - "A test or development build (say which in \"Anything else\")"
+    validations:
+      required: true
+  - type: dropdown
+    id: apk
+    attributes:
+      label: "Which APK"
+      description: "The APK you installed: its file name says which one."
+      options:
+        - "3decker-nx (standard)"
+        - "3decker-nx-legacy (Android 10–12)"
+        - "3decker-nx-mali (Mali GPU)"
     validations:
       required: true
   - type: dropdown
@@ -341,24 +363,22 @@ body:
     attributes:
       label: "Device"
       options:
-        - "AYN Thor"
-        - "AYN Odin (2, 3 or another)"
-        - "Retroid Pocket Duo"
-        - "Retroid Pocket with the Dual Screen add-on"
-        - "Another Retroid Pocket"
-        - "AYANEO Pocket DS"
-        - "Another handheld"
         - "Phone"
-        - "Foldable phone"
+        - "Samsung Galaxy Z Fold or Z Flip"
+        - "Another foldable phone"
         - "Tablet"
+        - "AYN Thor or Odin"
+        - "Retroid Pocket (any model, with or without a second screen)"
+        - "AYANEO Pocket"
+        - "Another handheld"
     validations:
       required: true
   - type: input
     id: model
     attributes:
       label: "Model"
-      description: "The exact model, and for the Thor its variant (Base, Pro or Max)."
-      placeholder: "AYN Thor Max"
+      description: "The exact model, as the device's settings show it under About phone."
+      placeholder: "Samsung Galaxy Z Fold 6"
     validations:
       required: true
   - type: dropdown
@@ -372,7 +392,7 @@ body:
         - "Snapdragon 8s Gen 4 (Adreno 825)"
         - "Snapdragon 8 Gen 3 (Adreno 750)"
         - "Snapdragon 8s Gen 3 (Adreno 735)"
-        - "Snapdragon 8 Gen 2 (Adreno 740), as in the AYN Thor"
+        - "Snapdragon 8 Gen 2 (Adreno 740)"
         - "Snapdragon 8 Gen 1 or 8+ Gen 1 (Adreno 730)"
         - "Snapdragon 888, 870 or 865 (Adreno 660 or 650)"
         - "Snapdragon 7 series (for example 7+ Gen 2 or 7+ Gen 3)"
@@ -402,6 +422,8 @@ body:
     attributes:
       label: "Android version"
       options:
+        - "Android 10"
+        - "Android 11"
         - "Android 12 or 12L"
         - "Android 13"
         - "Android 14"
@@ -409,7 +431,7 @@ body:
         - "Android 16"
         - "Android 17"
         - "Newer than Android 17"
-        - "Older than Android 12"
+        - "Older than Android 10"
     validations:
       required: true
   - type: dropdown
