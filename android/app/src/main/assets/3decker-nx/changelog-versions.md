@@ -1,5 +1,9 @@
 # Changelog de 3decker-NX
 
+## 1.1.9 (2026-12-17)
+
+- **Preparar juegos de Switch 1 más rápido:** igual que en Switch 2, la búsqueda de shaders lee el principio de cada archivo del juego una sola vez, con varios hilos, en lugar de cinco veces, una por cada tipo de archivo comprimido. Los shaders encontrados son los mismos. Se nota más en juegos con muchos archivos.
+
 ## 1.1.8 (2026-12-17)
 
 - **Preparar Mario Kart World 1.9.0 mucho más rápido:** la búsqueda de shaders lee solo los 106 archivos que los tienen, en lugar de los 206 mil del juego. El resultado se compara con la lista de 1.9.0 guardada en la app, y si no coincide hace la búsqueda completa como antes. En la PC ese paso bajó de 2 minutos a 7 segundos; en el teléfono deberían ser un par de minutos en lugar de ~38.

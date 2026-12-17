@@ -1363,6 +1363,8 @@ def ttdat_jobs(files, parts=64):
     import ttdat
     dats = []
     for p, r in files:
+        h = HEADS.get(p)   # 3DECKER-NX: is_ttdat's own first test on the head read_heads read; the file is opened only when it may be an archive
+        if h is not None and not ((at := ttdat.index_at(h[:8])) and at[1] >= 0x20): continue
         if not ttdat.is_ttdat(p): continue
         try: dats.append((p, r, ttdat.files(p)))
         except (ValueError, struct.error) as e: print(f'[RED] /{r}: the DAT index cannot be read ({e}); scanned as one file', flush=True)
@@ -1393,7 +1395,7 @@ def d3cpk_jobs(files, parts=64):
     ds = []
     for p, r in files:
         if not p.lower().endswith('.cpk'): continue
-        with open(p, 'rb') as f: h = f.read(8)
+        h = file_head(p, 8)
         if d3cpk.is_d3cpk(h): ds.append((p, r, os.path.getsize(p)))
     step = max(sum(n for *_, n in ds) // parts, 1 << 24)
     return [(p, r, (D3CPK, a, min(a + step, n))) for p, r, n in ds for a in range(0, n, step)], {p for p, _, _ in ds}
@@ -1509,7 +1511,7 @@ def cra_jobs(files, parts=64, nros=()):
     one of nros (runtime_nros). → ([(path, rel, entries), …], the archive paths)"""
     jobs, arcs = [], set()
     for p, r in files:
-        with open(p, 'rb') as f: h = f.read(4)
+        h = file_head(p)
         if h != CRA: continue
         import cra
         idx = None
@@ -1544,7 +1546,7 @@ def pdat_jobs(files, parts=64):
     each. → ([(path, rel, (PDAT, start, end)), …], the PDAT paths)"""
     ds = []
     for p, r in files:
-        with open(p, 'rb') as f: h = f.read(4)
+        h = file_head(p)
         if h == PDAT: ds.append((p, r, os.path.getsize(p)))
     step = max(sum(n for *_, n in ds) // parts, 1 << 24)
     return [(p, r, (PDAT, a, min(a + step, n))) for p, r, n in ds for a in range(0, n, step)], {p for p, _, _ in ds}
@@ -1677,7 +1679,7 @@ def zip_jobs(files, parts=64):
         # the full scan gives every RomFS file (186,583 in Ocarina of Time): a 'progress' line at most twice a second, so the phone's card counts them instead of
         # standing still (the scan's own lines start again from 0 after it)
         if len(files) >= 1000 and time.monotonic() - shown >= 0.5: print(f'progress: {i}/{len(files)}', flush=True); shown = time.monotonic()
-        with open(p, 'rb') as f: h = f.read(4)
+        h = file_head(p)
         if h not in (ZIP, VZIP): continue   # VZIP: Star Fox's data.zip
         try:
             with open(p, 'rb') as source, zipfile.ZipFile(source) as z: zs.append((p, r, [(i.filename, i.file_size) for i in z.infolist() if not i.is_dir()]))
@@ -5609,10 +5611,39 @@ def ue_archived_files(files, taken):
     return {p for p, _ in files if p not in taken and (p.endswith(('.utoc', '.ucas')) or (p.endswith('.pak') and uepak.magic_near_end(p)))}
 # PEANUTS end
 
+HEADS = {}   # 3DECKER-NX: path → its first HEAD_N bytes, read once by read_heads for scan_jobs' archive finders (file_head)
+HEAD_N = 0x80   # the longest head a finder reads first: ssr_idcl's IDCL header (0x7c)
+
+def file_head(p, n=4):
+    """A file's first n bytes: from HEADS when read_heads read them, else from the file"""
+    h = HEADS.get(p)
+    if h is not None and n <= HEAD_N: return h[:n]
+    with open(p, 'rb') as f: return f.read(n)
+
+def read_heads(files, threads=int(os.environ.get('DM_SPLIT_HEAD_THREADS', 4))):
+    """3DECKER-NX: the first HEAD_N bytes of every file, read once, in threads, into HEADS. The archive finders that open every file they are given for its
+    first bytes (d3cpk_jobs' .cpk files, cra_jobs, zip_jobs, pdat_jobs, ttdat_jobs, ssr_idcl.jobs) each made a pass over the RomFS; each read is a pread of the
+    game file (the GIL is released), so a few threads overlap the storage's latency. A file that cannot be read is left out: its finder opens it again and
+    meets the same error as before"""
+    def one(p):
+        try:
+            with open(p, 'rb') as f: return p, f.read(HEAD_N)
+        except OSError: return p, None
+    shown, n = time.monotonic(), len(files)
+    with cf.ThreadPoolExecutor(max(1, threads)) as ex:
+        for i, (p, h) in enumerate(ex.map(one, (p for p, _ in files), chunksize=64)):
+            if h is not None: HEADS[p] = h
+            if n >= 1000 and time.monotonic() - shown >= 0.5: print(f'progress: {i}/{n}', flush=True); shown = time.monotonic()
+
 def scan_jobs(files, want=None, mains=(), nros=(), ue_archived=False):   # PEANUTS: ue_archived
     """The scan's jobs: (archive ranges, the other files). Each archive kind's index sees every file (a PAK's newest copy of a path, an index beside its data); with
     want, only the jobs of those files are kept, in the full scan's order. nros: the game's runtime NROs (runtime_nros), where Camelot's archive keeps its file table.
     PEANUTS: ue_archived (the decoded shader code archives were taken): the Unreal paks and containers ue_legacy_jobs leaves are not read (ue_archived_files)"""
+    read_heads(files if want is None else [f for f in files if f[1] in want])
+    try: return _scan_jobs(files, want, mains, nros, ue_archived)
+    finally: HEADS.clear()
+
+def _scan_jobs(files, want, mains, nros, ue_archived):
     big = [j for p, r in files for j in (linkdata_jobs(p, r) or [])]   # Three Houses' 6.9 GB DATA1.bin: one job per range of entries, not one read of the whole file
     pak_jobs, paks = kpka_jobs(files)   # Monster Hunter Rise's PAKs: the newest copy of each path, in ranges of entries
     tr_jobs, trp = trpfs_jobs(files, targeted=want is not None)   # PEANUTS: Pokémon Legends: Z-A's Trinity packs (data.trpfs and its index data.trpfd), decoded by the game's own Oodle in the Mac host

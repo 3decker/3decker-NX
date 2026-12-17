@@ -60,6 +60,8 @@ def jobs(ss, files, parts=64):
     renderProgResource entries) are returned in the claimed set so the fallback blob scanner does not read gigabytes of non-shader resources."""
     arcs, claimed = [], set()
     for p, r in files:
+        h = getattr(ss, 'HEADS', {}).get(p)   # 3DECKER-NX: the head shader_split.read_heads read; a file that is not IDCL is not opened again
+        if h is not None and (len(h) < IDCL_HDR_LEN or h[:4] != IDCL or struct.unpack_from('<I', h, 4)[0] != 12): continue
         try: es = render_progs(ss, p)
         except OSError: continue
         except (ValueError, struct.error) as e: claimed.add(p); print(f'[RED] /{r}: the IDCL index cannot be read ({e}); skipped', flush=True); continue
