@@ -6,7 +6,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$Stage,
     [Parameter(Mandatory = $true)][string]$PythonAndroid,
-    [string]$Games = ''   # -PnxGames for Asterwake's build; empty: its gradle.properties list
+    [string]$Games = '',   # -PnxGames for Asterwake's build; empty: its gradle.properties list
+    [string]$Thor = ''   # a folder with Asterwake's Turnip zips (turnip.zip, turnip-oq.zip, turnip-r3.zip; its build.gradle checks their SHA-256): bundled for the Switch 2 driver picker
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -19,6 +20,11 @@ Push-Location $aw
 try {
     $gargs = @('apk', '-PnxPlay=true', "-PnxPackStage=$Stage", '--console=plain')
     if ($Games) { $gargs += "-PnxGames=$Games" }
+    if ($Thor) {   # 3DECKER-NX: the Turnip builds Asterwake's release bundles; without them its games have only the phone's own driver
+        $gargs += "-PnxThorDriver=$Thor\turnip.zip"
+        if (Test-Path "$Thor\turnip-oq.zip") { $gargs += "-PnxThorDriverOq=$Thor\turnip-oq.zip" }
+        if (Test-Path "$Thor\turnip-r3.zip") { $gargs += "-PnxThorDriverR3=$Thor\turnip-r3.zip" }
+    }
     & .\gradlew.bat @gargs
     if ($LASTEXITCODE -ne 0) { throw "Asterwake's build failed ($LASTEXITCODE)" }
 } finally { Pop-Location }
