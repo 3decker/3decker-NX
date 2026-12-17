@@ -645,7 +645,7 @@ final class Ui {
 
     /** "asterwake" in the wordmark's pixel font (res/font/bitcount_prop_single.ttf at weight 500). A screen reader skips it: the drone beside it says the name */
     static TextView wordmark(Context c, float sp) {
-        TextView t = text(c, "asterwake", sp, R.color.bn_text, 500);
+        TextView t = text(c, "3decker-NX", sp, R.color.bn_text, 500);   // 3DECKER-NX
         t.setTypeface(c.getResources().getFont(R.font.bitcount_prop_single));
         t.setFontVariationSettings("'wght' 500");
         t.setIncludeFontPadding(false);

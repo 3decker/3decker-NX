@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark mode: a violet night with the drone's lilac, pale pink rings and mint for ready -->
-    <color name="bn_bg">#FF15121D</color>
-    <color name="bn_card">#FF221D2E</color>
-    <color name="bn_card_stroke">#FF342C45</color>
-    <color name="bn_tint">#FF2C253B</color>
-    <color name="bn_banana">#FFEE97FF</color>
-    <color name="bn_banana_deep">#FFFFC7F7</color>
-    <color name="bn_on_banana">#FF2A1236</color>
-    <color name="bn_text">#FFF3EEF8</color>
-    <color name="bn_text_2">#FFB5ABC6</color>
-    <color name="bn_accent">#FFEE97FF</color>
-    <color name="bn_leaf">#FF6BEE9E</color>
-    <color name="bn_on_leaf">#FF0E2A1C</color>
-    <color name="bn_danger">#FFFF4D6F</color>
-    <color name="bn_danger_tint">#FF3D1622</color>
-    <color name="bn_warn_tint">#FF3D2F17</color>
+    <!-- 3DECKER-NX: the Switch 2 side wears 3decker-NX's own palette (PeanutsColors.Deck in the app's src/peanuts/res/values/peanuts_themes.xml), day and night:
+         the logo's navy in three steps, cyan for actions, violet for highlights, mint for Ready, coral for errors -->
+    <color name="bn_bg">#FF121A24</color>
+    <color name="bn_card">#FF1A2532</color>
+    <color name="bn_card_stroke">#FF2A3B4C</color>
+    <color name="bn_tint">#FF233547</color>
+    <color name="bn_banana">#FF3FC8F5</color>
+    <color name="bn_banana_deep">#FF2BA9D4</color>
+    <color name="bn_on_banana">#FF08131C</color>
+    <color name="bn_text">#FFE8F1F8</color>
+    <color name="bn_text_2">#FF93A8BA</color>
+    <color name="bn_accent">#FFB79BFF</color>
+    <color name="bn_leaf">#FF4ADE9A</color>
+    <color name="bn_on_leaf">#FF062616</color>
+    <color name="bn_danger">#FFFF6B7D</color>
+    <color name="bn_danger_tint">#FF3A1A22</color>
+    <color name="bn_warn_tint">#FF3A2618</color>
 </resources>

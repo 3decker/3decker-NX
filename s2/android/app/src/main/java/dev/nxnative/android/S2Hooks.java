@@ -1,0 +1,21 @@
+package dev.nxnative.android;
+
+import android.content.Context;
+import android.view.View;
+
+import java.util.function.Function;
+
+/**
+ * 3DECKER-NX: what the app around this launcher gives it, so Home looks like the app's own (android/s2lib; set by the app's S2.init through
+ * reflection). Every field is null in Asterwake's own build, which keeps its starfield, drone and wordmark.
+ */
+public final class S2Hooks {
+    private S2Hooks() {}
+
+    /** Home's background in place of the starfield (the app's own BananaBackgroundView, in its chosen theme) */
+    public static volatile Function<Context, View> background;
+    /** The app's mark in place of the drone (its Themes.badge) */
+    public static volatile Function<Context, View> badge;
+    /** The title and the line under it beside the mark */
+    public static volatile String title, subtitle;
+}

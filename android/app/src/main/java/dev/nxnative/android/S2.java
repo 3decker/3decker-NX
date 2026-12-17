@@ -10,7 +10,8 @@ import android.util.Log;
  * (no android/s2lib/src/main) has no such classes: everything here asks first, by reflection, so this side compiles either way.
  */
 final class S2 {
-    private static final String APP = "dev.nxnative.android.s2.NxApp", MAIN = "dev.nxnative.android.s2.MainActivity";
+    private static final String APP = "dev.nxnative.android.s2.NxApp", MAIN = "dev.nxnative.android.s2.MainActivity",
+            HOOKS = "dev.nxnative.android.s2.S2Hooks";
     private S2() {}
 
     static boolean present() {
@@ -20,8 +21,22 @@ final class S2 {
     /** Asterwake's Application setup, in every process (its components run in this app's processes and in its own :*_s2 ones) */
     static void init(Application a) {
         try { Class.forName(APP).getMethod("init", Application.class).invoke(null, a); }
-        catch (ClassNotFoundException e) { /* no Switch 2 side in this APK */ }
+        catch (ClassNotFoundException e) { return; /* no Switch 2 side in this APK */ }
         catch (ReflectiveOperationException e) { Log.e("3decker-NX", "[RED] Switch 2 side's setup failed", e); }
+        look();
+    }
+
+    /** Its Home in this app's look (its S2Hooks): this app's background, mark and title, "Switch 2" under it */
+    private static void look() {
+        try {
+            Class<?> h = Class.forName(HOOKS);
+            java.util.function.Function<android.content.Context, android.view.View> bg = BananaBackgroundView::new;
+            java.util.function.Function<android.content.Context, android.view.View> mark = c -> dev.peanuts.ui.Themes.badge(c, 44);
+            h.getField("background").set(null, bg);
+            h.getField("badge").set(null, mark);
+            h.getField("title").set(null, "3decker-NX");
+            h.getField("subtitle").set(null, "Switch 2");
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.e("3decker-NX", "[RED] Switch 2 side's look", e); }
     }
 
     static void open(Activity from) {

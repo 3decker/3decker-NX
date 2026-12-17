@@ -1,24 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The icon's ground (deep violet) behind the drone -->
-    <color name="ic_launcher_background">#FF15121D</color>
-
-    <!-- The launcher's palette (Ui.java, themes.xml), taken from the drone sprite: violet and lilac on a pale lavender home, mint for ready, the eye's red
-         for problems. The bn_banana names are the primary colour (the "aster" violet). values-night has the dark set -->
-    <color name="bn_bg">#FFEFECF4</color>            <!-- the screen: pale lavender -->
-    <color name="bn_card">#FFFFFFFF</color>          <!-- cards and dialogs -->
-    <color name="bn_card_stroke">#FFDCD5E6</color>
-    <color name="bn_tint">#FFE4DEEE</color>          <!-- tonal buttons, icon tiles, chips -->
-    <color name="bn_banana">#FFC17AE7</color>        <!-- primary buttons, Add game, letter tiles: violet -->
-    <color name="bn_banana_deep">#FF6E4DB8</color>   <!-- focus rings, progress, the update dot: deep violet -->
-    <color name="bn_on_banana">#FF2A1236</color>     <!-- text on the primary violet (both modes) -->
-    <color name="bn_text">#FF1D1726</color>
-    <color name="bn_text_2">#FF625A70</color>
-    <color name="bn_accent">#FF6E4DB8</color>        <!-- check boxes, switches, dialog buttons: deep violet that reads on the lavender ground -->
-    <color name="bn_leaf">#FF1F7A4D</color>          <!-- ready -->
-    <color name="bn_on_leaf">#FFFFFFFF</color>
-    <color name="bn_danger">#FFC2243F</color>        <!-- problems: the drone's eye red -->
-    <color name="bn_danger_tint">#FFF9DCE2</color>
-    <color name="bn_warn_tint">#FFFBE3B4</color>
-    <color name="panel_accent">#FFEE97FF</color>
+    <!-- 3DECKER-NX: the Switch 2 side wears 3decker-NX's own palette (PeanutsColors.Deck in the app's src/peanuts/res/values/peanuts_themes.xml), day and night:
+         the logo's navy in three steps, cyan for actions, violet for highlights, mint for Ready, coral for errors -->
+    <color name="ic_launcher_background">#FF121A24</color>
+    <color name="bn_bg">#FF121A24</color>
+    <color name="bn_card">#FF1A2532</color>
+    <color name="bn_card_stroke">#FF2A3B4C</color>
+    <color name="bn_tint">#FF233547</color>
+    <color name="bn_banana">#FF3FC8F5</color>
+    <color name="bn_banana_deep">#FF2BA9D4</color>
+    <color name="bn_on_banana">#FF08131C</color>
+    <color name="bn_text">#FFE8F1F8</color>
+    <color name="bn_text_2">#FF93A8BA</color>
+    <color name="bn_accent">#FFB79BFF</color>
+    <color name="bn_leaf">#FF4ADE9A</color>
+    <color name="bn_on_leaf">#FF062616</color>
+    <color name="bn_danger">#FFFF6B7D</color>
+    <color name="bn_danger_tint">#FF3A1A22</color>
+    <color name="bn_warn_tint">#FF3A2618</color>
+    <color name="panel_accent">#FF3FC8F5</color>
 </resources>

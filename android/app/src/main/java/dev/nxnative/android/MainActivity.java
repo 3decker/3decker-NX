@@ -290,13 +290,18 @@ public final class MainActivity extends Activity {
     private String poppedLine(long n) { return "Circuits lit: " + java.text.NumberFormat.getIntegerInstance().format(dev.peanuts.ui.Cracked.total(this)); }
 
     /** The player wiki (its pages are written and kept up to date on the project's site, so the app links to it and keeps no copy) */
-    static final String WIKI_URL = "https://github.com/igawa6/peanuts-native/tree/main/peanuts-docs/players/faq";   // PEANUTS: this fork's questions and answers, a folder of topic pages whose README is the index (upstream: Banana Native's player wiki, which describes that app's screens and games)
+    static final String WIKI_URL = "https://github.com/3decker/3decker-NX";   // 3DECKER-NX: this app's page (was Peanuts' FAQ folder)   // PEANUTS: this fork's questions and answers, a folder of topic pages whose README is the index (upstream: Banana Native's player wiki, which describes that app's screens and games)
 
     // PEANUTS begin: FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
         // 3DECKER-NX: the Switch 2 side (Asterwake, android/s2lib), when this APK has it: its own launcher, over this one
-        if (S2.present()) bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_play, "Switch 2",
-                "Switch 2 games", null, v -> S2.open(this)));
+        if (S2.present()) {
+            dev.peanuts.ui.HomeBar.Item s2 = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_switch2, "Switch 2",
+                    "Switch 2 games", null, v -> S2.open(this));
+            s2.word.setText("Switch 2");   // its word beside the icon, always: the bar's other buttons are known by their icons
+            s2.word.setVisibility(View.VISIBLE);
+            bar.addView(s2);
+        }
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
                 "Questions and answers", null, v -> openLink(WIKI_URL)));
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Settings",

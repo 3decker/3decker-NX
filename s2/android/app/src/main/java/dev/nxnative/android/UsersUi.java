@@ -33,7 +33,7 @@ final class UsersUi {
 
     // The icons: an emoji on a colour (Users.AVATARS of them; the emoji stay in code)
     private static final String[] EMOJI = {"🌠", "🦊", "🐸", "🐙", "🐼", "🦄", "🚀", "🎮", "🔥", "🌈", "🍄", "🐱"};
-    private static final int[] COLOR = {0xFFC17AE7, 0xFFF28C38, 0xFF5BB85D, 0xFF8E6BD8, 0xFF7C8798, 0xFFEC6FB0, 0xFF3B82F6, 0xFF14B8A6, 0xFFEF4444, 0xFF38BDF8, 0xFFE11D48, 0xFFA78BFA};
+    private static final int[] COLOR = {0xFF1A2532,   /* 3DECKER-NX: the first icon is the 3decker-NX logo on the card navy (logo()) */ 0xFFF28C38, 0xFF5BB85D, 0xFF8E6BD8, 0xFF7C8798, 0xFFEC6FB0, 0xFF3B82F6, 0xFF14B8A6, 0xFFEF4444, 0xFF38BDF8, 0xFFE11D48, 0xFFA78BFA};
     static final int PICK_PHOTO = 9;
 
     private static EditText nameField;   // the open player page's name field, kept when the page closes
@@ -77,12 +77,32 @@ final class UsersUi {
         v.setClipToOutline(true);
     }
 
+    /** 3DECKER-NX: the first icon, in place of Asterwake's shooting star: the 3decker-NX logo (the drone frames are the logo) on its navy circle */
+    private static Drawable logo(Activity a) {
+        Drawable bg = Ui.round(COLOR[0], Ui.dp(a, 999), 0, 0);
+        Drawable mark = a.getDrawable(R.drawable.aster_drone_open);
+        return new Drawable() {
+            @Override public void draw(android.graphics.Canvas c) {
+                android.graphics.Rect r = getBounds();
+                bg.setBounds(r);
+                bg.draw(c);
+                int side = Math.round(Math.min(r.width(), r.height()) * 0.8f);   // the logo at 80 % of the circle, centred
+                int l = r.centerX() - side / 2, tp = r.centerY() - side / 2;
+                mark.setBounds(l, tp, l + side, tp + side);
+                mark.draw(c);
+            }
+            @Override public void setAlpha(int alpha) { bg.setAlpha(alpha); mark.setAlpha(alpha); }
+            @Override public void setColorFilter(android.graphics.ColorFilter f) { mark.setColorFilter(f); }
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+    }
     /** The dock's user button: the picture of the user games start with (its own, or its icon on its colour) */
     static void styleButton(Activity a, TextView t) {
         String uid = Users.defaultUid(a);
         Bitmap b = photo(a, uid);
         int idx = Users.avatar(a, uid);
         if (b != null) { t.setText(""); t.setBackground(new BitmapDrawable(a.getResources(), b)); }
+        else if (idx == 0) { t.setText(""); t.setBackground(logo(a)); }   // 3DECKER-NX
         else { t.setText(EMOJI[idx]); t.setBackground(Ui.round(COLOR[idx], Ui.dp(a, 999), 0, 0)); }
         roundClip(t);
     }
@@ -111,11 +131,11 @@ final class UsersUi {
             f.addView(v, lp);
         } else {
             TextView t = new TextView(a);
-            t.setText(EMOJI[index]);
+            t.setText(index == 0 ? "" : EMOJI[index]);   // 3DECKER-NX: the first icon is the logo (logo())
             t.setTextSize(size * 0.45f);
             t.setGravity(Gravity.CENTER);
             t.setIncludeFontPadding(false);
-            t.setBackground(Ui.round(COLOR[index], Ui.dp(a, 999), 0, 0));
+            t.setBackground(index == 0 ? logo(a) : Ui.round(COLOR[index], Ui.dp(a, 999), 0, 0));
             f.addView(t, lp);
         }
         f.setForeground(ring(a));
@@ -255,7 +275,7 @@ final class UsersUi {
         for (int i = 0; i < Users.AVATARS; i++) {
             int idx = i;
             FrameLayout c = face(a, null, i, 60, !own && i == mine);
-            c.setContentDescription(EMOJI[i]);
+            c.setContentDescription(i == 0 ? "3decker-NX" : EMOJI[i]);
             c.setOnClickListener(v -> { commitName(a); removePhoto(a, user.uid); Users.setAvatar(a, user.uid, idx); a.userChanged(); a.rebuildUsers(); });
             GridLayout.LayoutParams gp = new GridLayout.LayoutParams();
             gp.setMargins(Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4), Ui.dp(a, 4));

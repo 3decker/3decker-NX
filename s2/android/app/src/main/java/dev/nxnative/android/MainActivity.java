@@ -111,6 +111,14 @@ public final class MainActivity extends Activity {
             if (poppedText != null) poppedText.setText(poppedLine(n));
         });
         bananas.setLook(Prefs.background(this));
+        View hostBg = S2Hooks.background != null ? S2Hooks.background.apply(this) : null;   // 3DECKER-NX: the app's own background (S2Hooks) under the page, the starfield gone
+        if (hostBg != null) {   // a layer of its own under frame: build() clears every child of frame but the first, and pageScroll reads child 1
+            bananas.setVisibility(View.GONE);
+            FrameLayout root = new FrameLayout(this);
+            root.addView(hostBg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            root.addView(frame, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            setContentView(root);
+        } else
         setContentView(frame);
         frame.getViewTreeObserver().addOnGlobalFocusChangeListener((o, n) -> {
             if (n == null) return;
@@ -450,7 +458,7 @@ public final class MainActivity extends Activity {
 
     /** Asterwake's own page (Home's book button, Settings › Updates): its README, releases and install notes. Not the upstream Banana Native wiki, and not the repo's
      *  wiki/ folder: that is still upstream's copy, and its wiki-style links break outside a GitHub wiki */
-    static final String PROJECT_URL = "https://github.com/Link-248/asterwake";
+    static final String PROJECT_URL = "https://github.com/3decker/3decker-NX";   // 3DECKER-NX: the app around this launcher (Asterwake: github.com/Link-248/asterwake, GPL-3.0)
 
     // ---- Home: the games as one row of artwork tiles, a dock of round buttons under it, and under the dock what is selected (as the console's home screen) ----
 
@@ -480,6 +488,42 @@ public final class MainActivity extends Activity {
         overlayRow = null;
         selectedTile = null;
         LinearLayout top = Ui.row(this);   // the logo at the left and the dock in the top right corner
+        View hostMark = S2Hooks.badge != null ? S2Hooks.badge.apply(this) : null;   // 3DECKER-NX: the app's mark, title and line (S2Hooks) in place of the drone and the wordmark
+        if (hostMark != null) {
+            top.addView(hostMark);
+            LinearLayout words = new LinearLayout(this);
+            words.setOrientation(LinearLayout.VERTICAL);
+            TextView t = new TextView(this);
+            t.setText(S2Hooks.title);
+            t.setTextSize(24);
+            t.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, 800, false));
+            t.setTextColor(Ui.col(this, R.color.bn_text));
+            t.setSingleLine(true);
+            t.setEllipsize(null);
+            t.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> {   // smaller when the dock leaves it less room (the outer screen), never cut
+                int room = t.getWidth() - t.getTotalPaddingLeft() - t.getTotalPaddingRight();
+                if (room <= 0) return;
+                float max = 24 * getResources().getDisplayMetrics().scaledDensity, min = 13 * getResources().getDisplayMetrics().scaledDensity;
+                android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
+                p.setTextSize(max);
+                float need = p.measureText(t.getText().toString());
+                float size = need <= room ? max : Math.max(min, (float) Math.floor(max * room / need));
+                if (Math.abs(size - t.getTextSize()) >= 1f) t.post(() -> t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size));
+            });
+            words.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView s = new TextView(this);
+            s.setText(S2Hooks.subtitle);
+            s.setTextSize(14);
+            s.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, 700, false));
+            s.setTextColor(Ui.col(this, R.color.bn_accent));
+            s.setSingleLine(true);
+            words.addView(s);
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            wl.setMarginStart(dp(12));
+            top.addView(words, wl);
+            top.addView(dock(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)));
+            content.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
+        } else {
         ImageView logo = Ui.drone(this, 36);   // about as tall as the dock's buttons
         logo.setContentDescription(getString(R.string.app_name));
         logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
@@ -495,6 +539,7 @@ public final class MainActivity extends Activity {
         top.addView(brand, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         top.addView(dock(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)));
         content.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
+        }
         accessCard = accessCard();
         Ui.add(content, accessCard, 8);
         Ondevice.attach(this);   // a game being prepared: its tile carries the ring, the card is only in the job's sheet (never added to Home)

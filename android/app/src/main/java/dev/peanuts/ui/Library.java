@@ -449,11 +449,25 @@ public final class Library {
             TextView t = (TextView) v;
             int max = Math.round(t.getTextSize());
             t.setMaxLines(1);
-            t.setAutoSizeTextTypeUniformWithConfiguration(Math.min(max - 1, PUi.dp(t.getContext(), 13)), max, 1, android.util.TypedValue.COMPLEX_UNIT_PX);
+            fitWidth(t, max, Math.min(max - 1, PUi.dp(t.getContext(), 13)));   // 3DECKER-NX: shrinks to its width (Android's autosize needs a fixed height, which the header has not)
             return true;
         }
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) if (oneLine(((ViewGroup) v).getChildAt(i))) return true;
         return false;
+    }
+
+    /** 3DECKER-NX: a one-line text at maxPx, smaller (down to minPx) when its width does not hold it whole, measured at every layout */
+    public static void fitWidth(TextView t, int maxPx, int minPx) {
+        t.setEllipsize(null);
+        t.addOnLayoutChangeListener((v, l, top, r, b, ol, ot, or, ob) -> {
+            int room = t.getWidth() - t.getTotalPaddingLeft() - t.getTotalPaddingRight();
+            if (room <= 0) return;
+            android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
+            p.setTextSize(maxPx);
+            float need = p.measureText(t.getText().toString());
+            float size = need <= room ? maxPx : Math.max(minPx, (float) Math.floor(maxPx * room / need));
+            if (Math.abs(size - t.getTextSize()) >= 1f) t.post(() -> t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size));
+        });
     }
 
     private static void plainText(View v) {

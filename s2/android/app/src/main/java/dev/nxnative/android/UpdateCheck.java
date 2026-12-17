@@ -51,7 +51,7 @@ final class UpdateCheck {
                 "https://" + FORGEJO_HOST + "/" + repo + "/releases", FORGEJO_HOST);
     }
 
-    static final String REPO = "Link-248/asterwake";
+    static final String REPO = "3decker/3decker-NX";   // 3DECKER-NX (the updater is off in this module: BuildConfig.NX_LIVE false)
 
     /**
      * Every source the release app asks, in order. The same release is published on each; all are asked and the highest version wins, so a source that is down

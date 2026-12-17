@@ -219,7 +219,7 @@ def main():
         for k, v in res_names(r).items(): names.setdefault(k, set()).update(v)
     names.setdefault('string', set()).add('app_name')   # Asterwake's Gradle resValue: here a string of the module's own
     convert_res(res_srcs, out / 'res', names)
-    (out / 'res/values/s2_app.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="s2_app_name">Switch 2</string>\n</resources>\n', encoding='utf-8')
+    (out / 'res/values/s2_app.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="s2_app_name">3decker-NX Switch 2</string>\n</resources>\n', encoding='utf-8')
     jout = out / 'java/dev/nxnative/android/s2'; jout.mkdir(parents=True)
     n = 0
     for src in (app / 'main/java/dev/nxnative/android', app / 'ondevice/java/dev/nxnative/android'):
