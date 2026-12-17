@@ -1,12 +1,13 @@
 # Changelog de 3decker-NX
 
-## 1.2.0 (sin publicar)
+## 1.2.0 (2026-12-17)
 
 - **Nueva APK Legacy para Android 10, 11 y 12** (`3decker-nx-legacy-1.2.0.apk`), con la idea y los arreglos de Cherry Native Legacy:
   - Corre juegos de Switch 1 en GPUs con Vulkan 1.1 o 1.2, tomando de las extensiones lo que Vulkan 1.3 trae de serie.
   - Usa ajustes de memoria para teléfonos de 4 a 6 GB.
   - No trae Switch 2 ni frame generation.
   - Se actualiza sola, pero solo a Legacy.
+  - En la Legacy, la revisión del teléfono pide Android 10 y Vulkan 1.1, y lee de sus extensiones las funciones de Vulkan 1.2/1.3 que el motor usa.
   - **No probada en un teléfono con Android 10 todavía.**
 - **Mario Kart World 1.9.0 sin "Unsupported version" al preparar:** Prepare reconoce la 1.9.0 por el código del juego (como ya hacía al jugar desde 1.1.5). Su preparación usa las mismas comprobaciones de shaders que antes con Try anyway, sin pedirlo.
 - **La app funciona en Android 10 y 11:** cada función de Android 11/12 tiene su versión para Android 10. Por ejemplo, el permiso de almacenamiento se pide con el diálogo del sistema. En Android 12 o más nuevo nada cambia.

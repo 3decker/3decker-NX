@@ -126,6 +126,13 @@ final class Readiness {
         // or the host cannot report): nothing is known, so nothing is called missing; one warning says the GPU was not checked
         String err = facts.get("error"), unchecked = facts.get("unchecked");
         List<Req> all = new ArrayList<>(HOST);
+        // 3DECKER-NX Legacy (minSdk 29, NX_VK_LEGACY): the engine runs on Android 10 and on Vulkan 1.1/1.2 drivers (timeline semaphores, dynamic rendering through
+        // their extensions, vka_dev.c), so those rows ask for that, as Cherry Native Legacy does; the other rows stay
+        if ("legacy".equals(BuildConfig.NX_FLAVOR)) all.replaceAll(r ->
+                r.fact.equals("android.sdk") ? new Req(true, "android.sdk", "29", "Android 10 or newer: 3decker-NX Legacy runs games from Android 10")
+                : r.fact.equals("vk.instance") ? new Req(true, "vk.instance", "1.1", "Vulkan 1.1 loader: 3decker-NX Legacy runs games from Vulkan 1.1")
+                : r.fact.equals("vk.api") ? new Req(true, "vk.api", "1.1", "Vulkan 1.1 GPU driver: 3decker-NX Legacy runs games from Vulkan 1.1 (newer features through extensions)")
+                : r);
         all.addAll(game);
         List<String> failed = new ArrayList<>(), seen = new ArrayList<>();
         for (Req r : all) {

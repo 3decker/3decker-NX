@@ -422,6 +422,7 @@ What Peanuts Native has beyond running a game, and who made it. Everyone's work 
   recommended; the app can download one.
 - Android 12 (experimental): the app installs and opens, and the library, settings, imports and saves work, but games
   need Android 13. Starting a game says so. <!-- PEANUTS: Android 12 support (app only) -->
+- **3decker-NX Legacy** (Android 10, 11 and 12, untested): a second APK on each release page, `3decker-nx-legacy-<version>.apk`. It runs Switch 1 games on Android 10 or later and on GPUs with Vulkan 1.1 or 1.2, with lower memory settings, after Cherry Native Legacy. It has no Switch 2 games and no frame generation, and it updates itself only to Legacy versions. It has not yet been run on an Android 10-12 phone: reports are welcome.
 - Free storage for the game and its build. Plan for the size of the game plus a few GB.
 - Your own `prod.keys`, your own firmware dump (a folder or a `.zip`) and your own game dump (NSP, XCI, either compressed
   as NSZ or XCZ, or a dump folder), with its update. <!-- PEANUTS: .nsz and .xcz (issue #149) -->
