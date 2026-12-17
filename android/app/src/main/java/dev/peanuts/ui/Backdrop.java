@@ -110,6 +110,7 @@ public final class Backdrop {
             case Themes.HORIZON: horizon(c, fw, fh, hz, t); break;
             case Themes.PAPER: paper(c, ox, oy, vw, vh, d); break;
             case Themes.BLACK: FILL.setColor(0xFF000000); c.drawRect(ox, oy, ox + vw, oy + vh, FILL); break;
+            case Themes.DECK: deck(c, ox, oy, vw, vh); break;   // 3DECKER-NX
             case Themes.MONO: mono(c, ox, oy, fw, fh, vw, vh, d, t); break;
             case Themes.FROST: frost(c, ox, oy, fw, fh, vw, vh, d, t); break;
             case Themes.IRIDESCENT: iridescent(c, ox, oy, fw, fh, vw, vh, d, t); break;
@@ -342,6 +343,23 @@ public final class Backdrop {
     }
 
     // ---- Contours: the rings of one hill, its peak in the field's middle (on the hinge on a Thor) ----
+
+    /** 3DECKER-NX: the 3decker theme's field, the logo's navy with its faint grid (lines every 64 dp, small marks where they cross); it does not move */
+    private static void deck(Canvas c, float ox, float oy, float vw, float vh) {
+        FILL.setShader(null);
+        FILL.setColor(0xFF121A24);
+        c.drawRect(ox, oy, ox + vw, oy + vh, FILL);
+        LINE.setShader(null);
+        LINE.setStyle(Paint.Style.STROKE);
+        LINE.setStrokeWidth(1f);
+        LINE.setColor(0x0FFFFFFF);
+        final float step = 64f;
+        for (float x = (float) Math.floor(ox / step) * step; x <= ox + vw; x += step) c.drawLine(x, oy, x, oy + vh, LINE);
+        for (float y = (float) Math.floor(oy / step) * step; y <= oy + vh; y += step) c.drawLine(ox, y, ox + vw, y, LINE);
+        FILL.setColor(0x1F3FC8F5);
+        for (float x = (float) Math.floor(ox / step) * step; x <= ox + vw; x += step)
+            for (float y = (float) Math.floor(oy / step) * step; y <= oy + vh; y += step) c.drawRect(x - 1.5f, y - 1.5f, x + 1.5f, y + 1.5f, FILL);
+    }
 
     private static void contours(Canvas c, float fw, float fh) {
         Path[] rings = made("rings", fw, fh, 0, () -> rings(fw, fh));

@@ -22,10 +22,10 @@ import dev.peanuts.PeanutsPrefs;
 public final class Themes {
     private Themes() {}
 
-    public static final String CLASSIC = "classic", BLACK = "black", AURORA = "aurora", CONTOURS = "contours", HORIZON = "horizon", PAPER = "paper",
+    public static final String DECK = "deck", CLASSIC = "classic", BLACK = "black", AURORA = "aurora", CONTOURS = "contours", HORIZON = "horizon", PAPER = "paper",
             MONO = "mono", FROST = "frost", IRIDESCENT = "iridescent", GLASS = "glass", GAMEART = "gameart", CUSTOM = "custom", WINTER = "winter";
     /** In the order the Theme page shows them */
-    public static final String[] ALL = {CLASSIC, BLACK, AURORA, CONTOURS, HORIZON, PAPER, MONO, FROST, IRIDESCENT, GLASS, GAMEART, CUSTOM};
+    public static final String[] ALL = {DECK, CLASSIC, BLACK, AURORA, CONTOURS, HORIZON, PAPER, MONO, FROST, IRIDESCENT, GLASS, GAMEART, CUSTOM};
     /** Limited themes: on the Theme page (first) only once a file unlocked them (ThemeUnlock, Winter) */
     static final String[] LIMITED = {WINTER};
 
@@ -78,6 +78,7 @@ public final class Themes {
     /** The theme's name on screen */
     public static String name(String k) {
         switch (known(k)) {
+            case DECK: return "3decker";   // 3DECKER-NX
             case BLACK: return "Black";
             case AURORA: return "Aurora";
             case CONTOURS: return "Contours";
@@ -97,6 +98,7 @@ public final class Themes {
     /** One line on what the theme is (the Theme page and the bottom screen's preview) */
     public static String line(String k) {
         switch (known(k)) {
+            case DECK: return "The 3decker-NX colours: navy, cyan, violet and orange. Nothing moves.";   // 3DECKER-NX
             case BLACK: return "True black, and nothing moves.";
             case AURORA: return "Northern lights moving slowly over both screens.";
             case CONTOURS: return "The lines of a map, standing still.";
@@ -118,7 +120,7 @@ public final class Themes {
             for (String a : ALL) if (a.equals(k)) return a;
             for (String a : LIMITED) if (a.equals(k)) return a;
         }
-        return CLASSIC;
+        return DECK;   // 3DECKER-NX: an unknown key reads as the fork's own theme
     }
 
     /** Whether a theme has a background glass can bend (Theme page › Glass): every one but Classic (its peanuts are drawn apart) and Black */
@@ -130,6 +132,7 @@ public final class Themes {
     /** The theme's PeanutsColors style name (its name on screen, but for the two whose name has a space and the one named for its look) */
     static String style(String k) {
         switch (known(k)) {
+            case DECK: return "Deck";   // 3DECKER-NX: PeanutsColors.Deck (a style name cannot start with a digit)
             case GAMEART: return "GameArt";
             case FROST: return "Frost";
             case GLASS: return "Glass";

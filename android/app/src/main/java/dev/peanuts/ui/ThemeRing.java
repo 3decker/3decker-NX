@@ -118,6 +118,10 @@ final class ThemeRing {
                     p.setAlpha(alpha);
                     stroke(c, cx, cy, r, 3);
                     break;
+                case Themes.DECK:   // 3DECKER-NX: the logo's three layers around it
+                    p.setShader(new SweepGradient(cx, cy, new int[] {0xFF3FC8F5, 0xFFB79BFF, 0xFFFF8A5C, 0xFF3FC8F5}, null));
+                    stroke(c, cx, cy, r, 3);
+                    break;
                 default:   // Black and Game art
                     p.setColor(0xFFFFD43B);
                     p.setAlpha(alpha);

@@ -39,6 +39,26 @@
         <item name="pnWarnTint">@color/pn_classic_warn_tint</item>
     </style>
 
+    <!-- 3DECKER-NX: the 3decker theme, the default of 3decker-NX: the logo's navy in three steps (lighter = higher), cyan for actions (dark text on it,
+         9.6:1), violet for secondary highlights, mint for Ready, coral for errors. Every text colour is at least 4.5:1 on the card (WCAG 2.2 1.4.3) -->
+    <style name="PeanutsColors.Deck" parent="">
+        <item name="pnBg">#FF121A24</item>
+        <item name="pnCard">#FF1A2532</item>
+        <item name="pnCardStroke">#FF2A3B4C</item>
+        <item name="pnTint">#FF233547</item>
+        <item name="pnBanana">#FF3FC8F5</item>
+        <item name="pnBananaDeep">#FF2BA9D4</item>
+        <item name="pnOnBanana">#FF08131C</item>
+        <item name="pnText">#FFE8F1F8</item>
+        <item name="pnText2">#FF93A8BA</item>
+        <item name="pnAccent">#FFB79BFF</item>
+        <item name="pnLeaf">#FF4ADE9A</item>
+        <item name="pnOnLeaf">#FF062616</item>
+        <item name="pnDanger">#FFFF6B7D</item>
+        <item name="pnDangerTint">#FF3A1A22</item>
+        <item name="pnWarnTint">#FF3A2618</item>
+    </style>
+
     <!-- True black, the cards only just above it -->
     <style name="PeanutsColors.Black" parent="">
         <item name="pnBg">#FF000000</item>
