@@ -1,15 +1,15 @@
-# 3decker-NX: qué lo distingue de Peanuts Native
+## Qué distingue a 3decker-NX de Peanuts Native
 
-3decker-NX es un fork privado de Peanuts Native (igawa6, davdxpx y colaboradores), basado en su `main` del 2026-12-15 (versión 0.2.2.1, commit `b208b0cc`). Esta lista recoge todo lo que 3decker-NX tiene y Peanuts no. Estado: 3decker-NX 1.0.1, 2026-12-16; repo privado `3decker/3decker-NX-dev`, rama `3decker-nx`.
+3decker-NX es un fork privado de Peanuts Native (igawa6, davdxpx y colaboradores), basado en su `main` del 2026-12-15 (versión 0.2.2.1, commit `b208b0cc`). Esta lista recoge todo lo que 3decker-NX tiene y Peanuts no. Estado al 2026-12-16; repo privado `3decker/3decker-NX-dev`, rama `3decker-nx`.
 
-## 1. Identidad de la app
+### 1. Identidad de la app
 
 - **App propia:** se llama 3decker-NX y su paquete es `dev.threedecker.nx`, así que se instala junto a Peanuts sin reemplazarlo. Tiene su propia llave de firma y versiones propias desde 1.0.0.
 - **Créditos:** el README, NOTICE y la página About dan crédito a Peanuts Native, Banana Native, nxnative y Cherry Native (skoghostz).
 - **Actualizaciones:** la app busca actualizaciones en el repo de 3decker. Por ahora no hay releases públicas.
 - **Semillas de prewarm:** la release genera sus propias semillas de precalentamiento de shaders, porque las privadas de Peanuts no están disponibles.
 
-## 2. Diseño: tema y logo
+### 2. Diseño: tema y logo
 
 - **Tema "3decker":** es el tema por defecto, con paleta azul marino, cian y violeta basada en estudios de UI/UX. Lo aplica toda la app, incluidas las barras del sistema.
 - **Logo de 3decker-NX** en lugar del cacahuate:
@@ -18,7 +18,7 @@
   - íconos del riel lateral con un chip de 3 capas y una cruceta.
 - **Nombre propio en pantallas:** 81 textos visibles dicen "3decker-NX", entre ellos la configuración inicial, el riel, los ajustes y la ayuda. También cambiaron las etiquetas de Miis y del almacenamiento, y el registro de compilación compartido. Los créditos a Peanuts se mantienen.
 
-## 3. Animación "electricidad en los circuitos"
+### 3. Animación "electricidad en los circuitos"
 
 - **Arranque:** la pantalla de inicio de Android muestra el logo animado (17 cuadros, 1 segundo).
 - **El logo cobra vida:** una corriente sube por las capas del logo en el encabezado y destella al volver a la app.
@@ -33,7 +33,7 @@
 - **Opción nueva "Living circuits"** (Ajustes › Feel): circuitos vivos en el fondo, apagada por defecto. El contador de About se llama "Circuits lit".
 - Todo respeta la opción de Android de quitar animaciones.
 
-## 4. Pantalla y generación de cuadros
+### 4. Pantalla y generación de cuadros
 
 - **Zoom para llenar la pantalla** (`DM_VK_ZOOM`): agranda la imagen conservando su forma hasta cubrir la pantalla del Fold.
 - **Forma de imagen por juego:** filas `aspect_plan` (Rellenar) en Mario Kart 8 Deluxe 4.0.1, Paper Mario: TTYD, Super Mario RPG y Mario & Luigi: Brothership, entre otros.
@@ -46,7 +46,7 @@
   - Ritmo de cuadros (`vka_fg_pace.h`) y tope según la frecuencia de la pantalla.
 - **Controles táctiles y panel lateral:** cambios de ajustes y de controles.
 
-## 5. Juegos guest Vulkan (los que dibujan con su propio Vulkan)
+### 5. Juegos guest Vulkan (los que dibujan con su propio Vulkan)
 
 - **Super Mario Galaxy 1 y 2 funcionan en Android** (perfiles con `baseline 4`), gracias a tres arreglos:
   - **Capacidades de superficie** (`DM_VK_GUEST_SURFACE_CAPS`): el juego ya no se cierra en su propia comprobación de pantalla.
@@ -59,7 +59,7 @@
 - **Diagnóstico:** volcado de shaders (`DM_VK_SPV_DUMP`), y en el log aparece cuando un pipeline se rechaza o un formato de vértice no se puede leer.
 - **Import pack** acepta packs de juegos guest Vulkan, que no traen biblioteca de shaders (Kingdom Hearts HD 1.5+2.5).
 
-## 6. Juegos agregados o mejorados
+### 6. Juegos agregados o mejorados
 
 | Juego | ID | Qué se hizo |
 |---|---|---|
@@ -75,7 +75,7 @@
 | Mario Kart 8 Deluxe | `0100152000022000` | Filas de la versión 4.0.1 y forma de imagen |
 | Paper Mario: TTYD, Super Mario RPG, Mario & Luigi: Brothership | | Forma de imagen por juego para el Fold |
 
-## 7. Fuera de la app (en el respaldo, no en el código)
+### 7. Fuera de la app (en el respaldo, no en el código)
 
 - **Super Mario 3D World + Bowser's Fury:** mod de pantalla 19:16 para el Fold, portado a 1.2.2.
 - **Super Mario Galaxy:** mod 4:3 (`WideScreen false`).
@@ -83,7 +83,7 @@
 - **Kirby y la Tierra Olvidada NS2:** pack construido en la PC para Asterwake.
 - **Herramientas de la PC:** packs en paralelo (carpeta `asterwake-pc` de la PC) y stage del builder (carpeta `nxstage\stage` de la PC).
 
-## 8. Pendiente
+### 8. Pendiente
 
 - Probar Mortal Kombat 1 en el Fold y ajustar el perfil.
 - Portar de Cherry Native:

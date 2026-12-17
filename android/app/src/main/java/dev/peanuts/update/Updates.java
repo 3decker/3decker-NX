@@ -395,6 +395,21 @@ public final class Updates {
         } catch (IOException e) { Log.w(TAG, "notes not kept: " + e); }   // only What's new after the update is lost
     }
 
+    /** PEANUTS(3decker-NX): the changelog the APK carries, assets/3decker-nx/: each version's notes, then what sets the fork apart from Peanuts Native; null when neither is there */
+    static String bundledNotes(Context c) {
+        StringBuilder b = new StringBuilder();
+        for (String name : new String[] {"3decker-nx/changelog-versions.md", "3decker-nx/notas.md"}) {
+            try (java.io.InputStream in = c.getAssets().open(name)) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+                if (b.length() > 0) b.append("\n\n");
+                b.append(new String(out.toByteArray(), StandardCharsets.UTF_8).trim());
+            } catch (IOException e) { /* not in this APK */ }
+        }
+        return b.length() > 0 ? b.toString() : null;
+    }
+
     /** The notes of the version that runs, kept when it was installed by its update; null when there are none. Reads a file */
     public static String notes(Context c) {
         File f = new File(notesDir(c), "next.md");
@@ -416,7 +431,8 @@ public final class Updates {
     public static void changelog(Context c, Source src, Changelog then) {
         Context app = c.getApplicationContext();
         Thread t = new Thread(() -> {
-            String s = notes(app);
+            String s = bundledNotes(app);   // PEANUTS(3decker-NX): the notes the APK carries come first (the fork has no public releases to read them from)
+            if (s == null) s = notes(app);
             Problem bad = null;
             if (s == null && src != null) {
                 try {
