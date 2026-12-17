@@ -87,6 +87,20 @@ int nxhost_framegen_status(char *buf, int n) {
     return st;
 }
 
+// 3DECKER-NX: from our vk_android: the same settings and status for a guest Vulkan game's frame generation (vka_guest.c): its settings (1 = on), and its state and
+// reason for the launcher's status. This engine builds without NX_LSFG, so a guest game that asks for frame generation is told "not in this build"
+int vka_fg_settings(int *mult, int *target, int *flow) {
+    settings_init();
+    if (mult) *mult = atomic_load(&g_mult);
+    if (target) *target = atomic_load(&g_target);
+    if (flow) *flow = atomic_load(&g_flow);
+    return atomic_load(&g_on) > 0;
+}
+void vka_fg_report(int state, const char *why) {
+    if (atomic_exchange(&g_state, state) == state && state != -1) return;
+    reason("%s", why);
+}
+
 #ifndef NX_LSFG
 int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence, int format,
                  double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period) {   // PEANUTS(upstream-candidate)

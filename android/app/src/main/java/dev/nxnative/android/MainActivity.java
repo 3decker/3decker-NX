@@ -1323,6 +1323,7 @@ public final class MainActivity extends Activity {
                 // Why Prepare cannot start from it (another build than this app's, an incomplete dump), plainly; a pack made elsewhere can still be picked
                 String why = k.found != null && k.found.error != null ? k.found.error
                         : "No pack found for this " + what + ", and it is not a dump Prepare can start from.";
+                if (k.found == null || k.found.error == null) { String bad = DumpLayout.damaged(k.game); if (bad != null) why = bad; }   // 3DECKER-NX: a .nup with a broken index says so
                 Ui.explain(this, "No pack for this " + what, why + "\n\nIf you have a pack folder made for exactly this " + what + " (with pack.tsv), you can pick it.",
                                 k.found != null ? k.found.detail : "")
                         .setPositiveButton("OK", null)

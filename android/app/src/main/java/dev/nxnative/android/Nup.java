@@ -487,6 +487,34 @@ final class Nup {
         return out;
     }
 
+    /**
+     * 3DECKER-NX: the TOC's directory table checked as dm/tools/nup.py's _check_dirs does (each directory's name inside the string pool, its children inside the
+     * child table and the node tables): null when it holds, else what is wrong. A .nup whose header and TOC hash are fine but whose directory records are
+     * broken (a Kirby copy whose first 4 MB came from another writer: "directory 5399 out of bounds") otherwise only shows as a missing RomFS. Reads the
+     * directory and child tables once; skipped (null) for an NSP's built TOC and for tables too large to check here
+     */
+    synchronized String tocProblem() {
+        if (synth != null) return null;
+        long room = (poolOff - offKids) / 4, total = dirCount + fileCount;
+        if (room < 0 || dirCount > 1_048_576 || room > (64L << 20) / 4) return null;
+        try (Source r = source(file)) {
+            byte[] dirs = toc(r, offDir, (int) (0x18 * dirCount));
+            long kids = 0;   // the child table's length is the directories' child counts summed (nup.py), not the room before the string pool
+            for (int d = 0; d < dirCount; d++) kids += u32(dirs, 0x18 * d + 12);
+            if (kids > room) return "the children array runs into the string pool";
+            byte[] ch = toc(r, offKids, (int) (4 * kids));
+            for (int d = 0; d < dirCount; d++) {
+                int at = 0x18 * d;
+                long no = u32(dirs, at), nl = u32(dirs, at + 4), first = u32(dirs, at + 8), count = u32(dirs, at + 12);
+                if (no + nl > poolSize || first + count > kids) return "directory " + d + " out of bounds";
+                for (long s = first; s < first + count; s++) if (u32(ch, (int) (4 * s)) >= total) return "directory " + d + " has a child out of range";
+            }
+        } catch (IOException | RuntimeException e) {
+            return e.getMessage();
+        }
+        return null;
+    }
+
     /** A directory by its index (a package's root, exefs or romfs) */
     Node dir(long index) throws IOException {
         if (index == NONE) return null;

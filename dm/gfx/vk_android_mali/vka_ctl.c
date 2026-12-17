@@ -125,10 +125,18 @@ static void apply(void) {
     (void)pre;   // the present reads DM_VK_PRETRANSFORM through VKA_ENV and makes a new swapchain when it changed (vka_present.c)
     if (lsfg) nxhost_framegen_set(lsfg_int("DM_LSFG", 0) != 0, lsfg_int("DM_LSFG_MULT", 2), lsfg_int("DM_LSFG_TARGET", 0), lsfg_int("DM_LSFG_FLOW", 75));
 }
+static pthread_mutex_t g_apply_mu = PTHREAD_MUTEX_INITIALIZER;   // 3DECKER-NX: from our vk_android: apply's callers, the replay's submissions and a guest Vulkan game's present (vka_ctl_guest)
 void vka_ctl_sub(void) {   // mtl_sub_begin: the submit lock is held, no submission is being recorded
     if (!atomic_load_explicit(&g_pending, memory_order_relaxed) || vka_frame() == atomic_load(&g_pend_frame)) return;
     atomic_store(&g_pending, 0);
-    apply();
+    pthread_mutex_lock(&g_apply_mu); apply(); pthread_mutex_unlock(&g_apply_mu);
+}
+// 3DECKER-NX: from our vk_android: a guest Vulkan game records its own submissions and never reaches vka_ctl_sub, so its present applies the queued lines: the switches
+// it reads live there (DM_VK_ZOOM, DM_VK_GUEST_VIEW_W/_H, DM_VK_STRETCH: vka_guest.c guest_zoom) change at once
+void vka_ctl_guest(void) {
+    if (!atomic_load_explicit(&g_pending, memory_order_relaxed)) return;
+    atomic_store(&g_pending, 0);
+    pthread_mutex_lock(&g_apply_mu); apply(); pthread_mutex_unlock(&g_apply_mu);
 }
 
 // ---------- Frame statistics: capture and stats ----------

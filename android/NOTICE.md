@@ -155,3 +155,5 @@ It lives under `dm/host/android/` so the Mac and iPhone builds do not include it
 from Recompia revision `75dae2f2ccdada74e6b8ba12ea7de30560a84221`, whose file carries `SPDX-License-Identifier: GPL-3.0-or-later`.
 The Android adaptation keeps the game's original aspect field and corrects its completed projection. The GPL implementation lives under
 `dm/host/android/` so the Mac and iPhone host builds do not include it; the MIT files retain their own license.
+
+3decker-NX Legacy carries a Turnip build (Turnip 27.0.0-R2, `assets/gpu_drivers/`, from [StevenMXZ/Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers), release v39), Mesa's Vulkan driver for Adreno GPUs: Mesa is under the MIT license (Copyright the Mesa authors). It is installed as a selectable GPU driver; the app runs on the system's driver unless the player picks it. The idea is Cherry Native Legacy's.

@@ -246,6 +246,17 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
         return d != null && d.childCount > 0;
     }
 
+    /** 3DECKER-NX: for a .nup whose directory records are broken (Nup.tocProblem), the sentence that says so, else null: such a file otherwise reads as one without code or RomFS */
+    static String damaged(File dump) {
+        if (!Nup.isNup(dump)) return null;
+        try {
+            String p = Nup.open(dump).tocProblem();
+            return p == null ? null : dump.getName() + " is damaged: its index is broken (" + p + "). Copy the file again from where it came from (your computer or your backup).";
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     /** Whether a version has a RomFS (its own or the base's) with files */
     static boolean hasRomfs(File dump, long v) {
         try {
@@ -426,6 +437,7 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
         String where = nup ? fn + ":" + selector(dump, v, false) : name(v);
         if (!exists(dump, v, "exefs/main.npdm")) {   // PEANUTS: build text in the player's words (0.1.8)
             f.detail = where + " has no exefs/main.npdm.";
+            { String bad = damaged(dump); if (bad != null) { f.detail = bad; return "These game files are damaged: copy them again from where they came from."; } }   // 3DECKER-NX
             return "Part of the game's code is missing from these game files. Dump the game again.";
         }
         if (!hasRomfs(dump, v)) {
@@ -437,6 +449,7 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
             }
             // PEANUTS end
             f.detail = name(v) + " of " + fn + " has no RomFS with files, neither its own nor the base's.";
+            { String bad = damaged(dump); if (bad != null) { f.detail = bad; return "These game files are damaged: copy them again from where they came from."; } }   // 3DECKER-NX
             return "The game data is missing from these game files. Dump the game again.";
         }
         try {

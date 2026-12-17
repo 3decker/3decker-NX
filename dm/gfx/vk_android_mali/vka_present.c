@@ -154,6 +154,7 @@ static struct { int state; VkFormat fmt; VkPipeline pipe; VkPipelineLayout lay; 
 static int rot_rotates(VkSurfaceTransformFlagBitsKHR t) { return t == VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR || t == VK_SURFACE_TRANSFORM_ROTATE_180_BIT_KHR || t == VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR; }
 static int rot_quarter(VkSurfaceTransformFlagBitsKHR t) { return t == VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR || t == VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR; }
 static int stretch_wanted(void) { return VKA_ENV("DM_VK_STRETCH", 0) != 0; }   // Game settings › Display: Stretch to screen
+static int zoom_wanted(void) { int z = VKA_ENV("DM_VK_ZOOM", 0); return z < 0 ? 0 : z > 100 ? 100 : z; }   // 3DECKER-NX: from our vk_android: Zoom to fill, 0..100 % (live)
 static int picture_size(void) { return vka_fit_size(VKA_ENV("DM_VK_PICTURE_SIZE", 100)); }   // the in-game panel's Picture size, % of the fitted (or stretched) size
 static int rot_wanted(void) { return VKA_ENV("DM_VK_PRETRANSFORM", 1) != 0; }   // live: a change makes a new swapchain (present_one)
 // rk's functions, loaded once for the rotated copy and the FSR passes: 1 = loaded
@@ -1166,6 +1167,23 @@ static int present_one(const pq_item *it) {
     int fw = cw; { const char *pa = getenv("DM_VK_PICTURE_ASPECT"); int aw = 0, ah = 0; if (pa && sscanf(pa, "%d:%d", &aw, &ah) == 2 && aw > 0 && ah > 0) fw = (int)((long)ch * aw / ah); }
     int fr[4]; vka_fit_rect(ew, eh, fw, ch, stretch_wanted(), picture_size(), g_place_x, g_place_y, fr);
     int dx = fr[0], dy = fr[1], dw = fr[2], dh = fr[3];
+    // 3DECKER-NX: from our vk_android: DM_VK_ZOOM=<pct> (Game settings › Display › Zoom to fill, the in-game panel's Zoom slider; Stretch wins): the picture keeps its own
+    // shape, centred, at pct % of the way from its fitted scale to the scale that covers the display; what reaches past the display is cut (the crop's middle is shown), so
+    // nothing is stretched and the bars shrink to none at 100. Size and position do not apply. The launcher's touch mapping is the same rectangle (PictureFit.rect)
+    int zp = zoom_wanted();
+    if (zp > 0 && !stretch_wanted() && fw > 0 && ch > 0 && ew > 0 && eh > 0) {
+        double sx = (double)ew / fw, sy = (double)eh / ch;
+        double sfit = sx < sy ? sx : sy, scov = sx > sy ? sx : sy;
+        double s = sfit + (scov - sfit) * zp / 100.0;   // the picture's scale, crop pixels to display pixels (fw units across)
+        double pw = fw * s, ph = ch * s;   // the whole picture on the display
+        double sw = pw < ew ? pw : ew, sh = ph < eh ? ph : eh;   // its shown part
+        double vw = sw / pw, vh = sh / ph;   // the shown share of the crop, across and down
+        if (vw < 1) { int nw = (int)(cw * vw + 0.5); if (nw < 1) nw = 1; cx += (cw - nw) / 2; cw = nw; }
+        if (vh < 1) { int nh = (int)(ch * vh + 0.5); if (nh < 1) nh = 1; cy += (ch - nh) / 2; ch = nh; }
+        dw = (int)(sw + 0.5); dh = (int)(sh + 0.5); if (dw < 1) dw = 1; if (dh < 1) dh = 1; if (dw > ew) dw = ew; if (dh > eh) dh = eh;
+        dx = (ew - dw) / 2; dy = (eh - dh) / 2;
+        static int told_zp; if (told_zp != zp) { told_zp = zp; VLOG("picture: zoom %d %% on %dx%d, the crop's middle %dx%d at %d,%d shown at %dx%d (DM_VK_ZOOM)", zp, ew, eh, cw, ch, cx, cy, dw, dh); }
+    }
     static VkFormat s_last_fmt; static VkFormatProperties s_last_fp;
     VkFormatProperties fp = {0};
     if (im) {

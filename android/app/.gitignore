@@ -8,3 +8,6 @@ local.properties
 # PEANUTS: dev/peanuts/build is a source package, not a build dir
 !src/jvmtest/java/dev/peanuts/build/
 !src/main/java/dev/peanuts/build/
+
+# 3DECKER-NX: the GPU driver zips the APK carries (bundled_drivers/README.md)
+bundled_drivers/*/*.zip

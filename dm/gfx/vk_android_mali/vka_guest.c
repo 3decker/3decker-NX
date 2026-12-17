@@ -1,5 +1,8 @@
 // PEANUTS: Direct ARM64 Vulkan imports for a build with a verified embedded shader bank.
 // The Android loader owns dispatch; the VI surface is presented through the current game window.
+// 3DECKER-NX: from our vk_android: this file is dm/gfx/vk_android/vka_guest.c as is (the guest pipeline cache, SPIR-V strides, NonUniform uniform block arrays,
+// the surface caps, the upright swapchain, Zoom to fill / picture shape / stretch). Cherry Native Mali's copy was an older Peanuts version of the same file with no Mali-only
+// code. The Mali engine builds without NX_LSFG: the guest frame generation below compiles out and a game that asks for it is told "not in this build"
 #if defined(__ANDROID__)
 #include "vka.h"
 #include "vk_android.h"
@@ -7,6 +10,9 @@
 #include "vka_guest_crop.h"
 #include "game_profile.h"
 #include <dlfcn.h>
+#include <stdio.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 static void *loader;
 static PFN_vkGetInstanceProcAddr gipa;
@@ -26,15 +32,165 @@ static PFN_vkCreateGraphicsPipelines compile_pipelines __attribute__((used));  /
             "    adrp x16, " #fn "\n    add x16, x16, :lo12:" #fn "\n    b dm_bigstack_enter\n");
 #define FP_IN uint64_t fp_ = vka_fp_enter(vka_fp_guest())
 #define FP_OUT vka_fp_leave(fp_)
+// A guest's own vertex input goes to the driver unchanged. A format the driver cannot fetch (no VERTEX_BUFFER in bufferFeatures: on Adreno some
+// three-component and scaled formats) is undefined behaviour: vertices fly off the screen with no error. Each such format is named once
+static void vin_formats_check(uint32_t n, const VkGraphicsPipelineCreateInfo *ci);
+static VkPipelineCache gpc_for(VkDevice d, VkPipelineCache c);   // the pipeline cache kept between runs (below, "The guest's pipelines kept between runs")
 static VkResult fp_vkCreateGraphicsPipelines(VkDevice d, VkPipelineCache c, uint32_t n, const VkGraphicsPipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out) __attribute__((used));
 static VkResult fp_vkCreateGraphicsPipelines(VkDevice d, VkPipelineCache c, uint32_t n, const VkGraphicsPipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out) {
-    FP_IN; VkResult r = compile_pipelines(d, c, n, ci, NULL, out); FP_OUT; return r;
+    vin_formats_check(n, ci);
+    FP_IN; VkResult r = compile_pipelines(d, gpc_for(d, c), n, ci, NULL, out); FP_OUT;
+    // A refused compile leaves the guest a null pipeline it may bind without checking (a crash in the driver's vkCmdBindPipeline): say so in the log
+    uint32_t nulls = 0;
+    for (uint32_t i = 0; i < n && out; i++) nulls += out[i] == VK_NULL_HANDLE;
+    if (r != VK_SUCCESS || nulls)
+        VRED_ONCE("guest vkCreateGraphicsPipelines: %d, %u of %u pipelines null (stages of the first: %u)", r, nulls, n, n && ci ? ci[0].stageCount : 0);
+    return r;
 }
 GUEST_BIGSTACK(fp_vkCreateGraphicsPipelines)
+// A guest's SPIR-V may put ArrayStride on the struct member (OpMemberDecorate) and not on the array type: Super Mario Galaxy's generated GX
+// shaders do (dm/gfx/tools/vk_shaders.py fix_strides, the Metal path). NVIDIA's driver takes the member's stride; on Adreno the array then has
+// no declared stride and its elements are read at the wrong places. Each such stride is copied onto its array type (an OpDecorate after the last
+// of those member decorations), as fix_strides does. A module without such members is passed on as it is. The copy is this thread's buffer:
+// the driver reads the code only during vkCreateShaderModule. DM_VK_GUEST_SPV_STRIDES=0 passes every module on as it is (a default gate: a game whose
+// baseline is below its epoch keeps 0)
+enum { SPV_OP_DECORATE = 71, SPV_OP_MEMBER_DECORATE = 72, SPV_OP_TYPE_ARRAY = 28, SPV_OP_TYPE_RTARRAY = 29, SPV_OP_TYPE_STRUCT = 30, SPV_DEC_ARRAY_STRIDE = 6 };
+// DM_VK_SPV_DUMP=<dir> (or 1: /storage/emulated/0/Download/peanuts_spv; read at the first module): every guest shader module, as the game gave it (before
+// fix_strides), is written once as <dir>/<FNV-1a 64 of its words>.spv, at most 8192 files, to read the game's run-time SPIR-V off the phone (spirv-dis)
+static void spv_dump(const VkShaderModuleCreateInfo *ci) {
+    static _Atomic int state; static char dir[512]; static _Atomic unsigned files;
+    int s = state;
+    if (!s) {
+        static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; pthread_mutex_lock(&mu);
+        if (!(s = state)) {
+            const char *e = getenv("DM_VK_SPV_DUMP");
+            if (e && *e && strcmp(e, "0")) {
+                snprintf(dir, sizeof dir, "%s", strcmp(e, "1") ? e : "/storage/emulated/0/Download/peanuts_spv");
+                mkdir(dir, 0775);
+                s = access(dir, W_OK) ? 2 : 1;
+                if (s == 1) VLOG("guest shader modules: written to %s (DM_VK_SPV_DUMP)", dir); else VRED("DM_VK_SPV_DUMP: %s cannot be written", dir);
+            } else s = 2;
+            state = s;
+        }
+        pthread_mutex_unlock(&mu);
+    }
+    if (s != 1 || files >= 8192) return;
+    uint64_t h = 0xcbf29ce484222325ull; const uint8_t *b = (const uint8_t *)ci->pCode;
+    for (size_t i = 0; i < ci->codeSize; i++) { h ^= b[i]; h *= 0x100000001b3ull; }
+    char path[600], tmp[620]; snprintf(path, sizeof path, "%s/%016llx.spv", dir, (unsigned long long)h);
+    if (!access(path, F_OK)) return;
+    snprintf(tmp, sizeof tmp, "%s.%d.tmp", path, gettid());
+    FILE *f = fopen(tmp, "wb"); if (!f) return;
+    int ok = fwrite(ci->pCode, 1, ci->codeSize, f) == ci->codeSize; ok &= !fclose(f);
+    if (ok && !rename(tmp, path)) { unsigned k = ++files; if (!(k & (k - 1)) || k == 8192) VLOG("guest shader modules: %u written (DM_VK_SPV_DUMP)", k); }
+    else unlink(tmp);
+}
+static const VkShaderModuleCreateInfo *spv_fix_strides(const VkShaderModuleCreateInfo *ci) {
+    static __thread VkShaderModuleCreateInfo fixed; static __thread uint32_t *buf; static __thread size_t cap;
+    static _Atomic unsigned modules, strides;
+    if (!ci || !ci->pCode || ci->codeSize < 20 || ci->codeSize % 4 || ci->pCode[0] != 0x07230203) return ci;
+    spv_dump(ci);
+    if (!VKA_ENV("DM_VK_GUEST_SPV_STRIDES", 1)) return ci;
+    const uint32_t *w = ci->pCode; size_t nw = ci->codeSize / 4, at = 0;
+    // first pass: is there a member stride at all (most modules: no, and nothing is allocated)
+    int any = 0;
+    for (size_t i = 5; i < nw; ) { uint32_t op = w[i] & 0xffff, n = w[i] >> 16; if (!n || i + n > nw) return ci;
+        if (op == SPV_OP_MEMBER_DECORATE && n >= 5 && w[i + 3] == SPV_DEC_ARRAY_STRIDE) { any = 1; at = i + n; } i += n; }
+    if (!any) return ci;
+    // ids are below the bound (word 3): mark array types and the ones that already have a stride
+    uint32_t bound = w[3]; if (!bound || bound > (1u << 22)) return ci;
+    uint8_t *kind = calloc(bound, 1); uint32_t *add = calloc(bound, sizeof *add);   // kind bit 1: array type, bit 2: has ArrayStride; add: stride to give it
+    if (!kind || !add) { free(kind); free(add); return ci; }
+    for (size_t i = 5; i < nw; i += w[i] >> 16) { uint32_t op = w[i] & 0xffff, n = w[i] >> 16;
+        if ((op == SPV_OP_TYPE_ARRAY || op == SPV_OP_TYPE_RTARRAY) && n >= 2 && w[i + 1] < bound) kind[w[i + 1]] |= 1;
+        else if (op == SPV_OP_DECORATE && n >= 4 && w[i + 2] == SPV_DEC_ARRAY_STRIDE && w[i + 1] < bound) kind[w[i + 1]] |= 2; }
+    for (size_t i = 5; i < nw; i += w[i] >> 16) { uint32_t op = w[i] & 0xffff, n = w[i] >> 16;
+        if (op != SPV_OP_MEMBER_DECORATE || n < 5 || w[i + 3] != SPV_DEC_ARRAY_STRIDE) continue;
+        uint32_t st = w[i + 1], m = w[i + 2];
+        for (size_t j = 5; j < nw; j += w[j] >> 16)   // the struct's member type
+            if ((w[j] & 0xffff) == SPV_OP_TYPE_STRUCT && (w[j] >> 16) >= 2 && w[j + 1] == st) {
+                if (m + 2 < (w[j] >> 16)) { uint32_t t = w[j + 2 + m]; if (t < bound && kind[t] == 1 && !add[t]) add[t] = w[i + 4]; }
+                break; }
+    }
+    size_t extra = 0; for (uint32_t t = 0; t < bound; t++) extra += add[t] ? 4 : 0;
+    if (!extra) { free(kind); free(add); return ci; }
+    if (cap < nw + extra) { uint32_t *b = realloc(buf, (nw + extra) * 4); if (!b) { free(kind); free(add); return ci; } buf = b; cap = nw + extra; }
+    memcpy(buf, w, at * 4); size_t o = at;
+    for (uint32_t t = 0; t < bound; t++) if (add[t]) { buf[o++] = (4u << 16) | SPV_OP_DECORATE; buf[o++] = t; buf[o++] = SPV_DEC_ARRAY_STRIDE; buf[o++] = add[t]; }
+    memcpy(buf + o, w + at, (nw - at) * 4);
+    free(kind); free(add);
+    fixed = *ci; fixed.pCode = buf; fixed.codeSize = (nw + extra) * 4;
+    unsigned k = ++modules; strides += extra / 4;
+    if (k <= 3 || !(k & (k - 1))) VLOG("guest shader modules: %u with ArrayStride only on struct members, %u strides copied onto their array types (SPIR-V fix_strides)", k, (unsigned)strides);
+    return &fixed;
+}
+// A guest's vertex shader may pick one of an array of uniform blocks by a value from a vertex input: Super Mario Galaxy's skinned models read their
+// bone matrices from `set 3 binding 0`, a 4-block array, at (in_MatIdx & 255) / 16 (199 of the game's 1,484 vertex shaders, dumped with DM_VK_SPV_DUMP).
+// Without a NonUniform decoration Vulkan lets the driver take one invocation's index for the whole subgroup: NVIDIA's driver does not, Adreno's does,
+// and the vertices that pick another block get another block's matrices (Mario explodes, the still scenery is right). Each access chain into such an
+// array at an index that is not a constant is marked NonUniform, with the chains and loads made from it, plus the capabilities ShaderNonUniform and
+// UniformBufferArrayNonUniformIndexing and, before SPIR-V 1.5, SPV_EXT_descriptor_indexing (dm/gfx/tools/vk_android_spv.py nonuniform_arrays does the
+// same for texture arrays). Only once the guest's device has shaderUniformBufferArrayNonUniformIndexing on (fp_vkCreateDevice); DM_VK_UBO_NONUNIFORM=0 leaves
+// the modules as they are (a default gate: a game whose baseline is below its epoch keeps 0). The copy is this thread's buffer, as in spv_fix_strides
+enum { SPV_OP_EXTENSION = 10, SPV_OP_CAPABILITY = 17, SPV_OP_TYPE_POINTER = 32, SPV_OP_VARIABLE = 59, SPV_OP_LOAD = 61, SPV_OP_ACCESS_CHAIN = 65,
+       SPV_OP_IN_BOUNDS_ACCESS_CHAIN = 66, SPV_OP_COPY_OBJECT = 83, SPV_SC_UNIFORM = 2, SPV_DEC_BLOCK = 2, SPV_DEC_NON_UNIFORM = 5300,
+       SPV_CAP_SHADER_NON_UNIFORM = 5301, SPV_CAP_UBO_ARRAY_NON_UNIFORM = 5306 };
+static _Atomic int ubo_nonuniform;   // 1: the guest's device has shaderUniformBufferArrayNonUniformIndexing on
+static uint32_t guest_instance_api = VK_API_VERSION_1_0;   // the apiVersion the guest gave vkCreateInstance
+static int spv_is_const(uint32_t op) { return (op >= 41 && op <= 46) || (op >= 48 && op <= 52); }   // OpConstantTrue … OpConstantNull, OpSpecConstant*
+static int spv_preamble(uint32_t op) {   // the instructions before the first type: capabilities, extensions, imports, memory model, entry points, debug, annotations
+    return (op >= 2 && op <= 7) || op == SPV_OP_EXTENSION || op == 11 || (op >= 14 && op <= SPV_OP_CAPABILITY) || op == SPV_OP_DECORATE || op == SPV_OP_MEMBER_DECORATE
+        || (op >= 73 && op <= 75) || op == 330 || op == 331 || op == 332 || op == 5632 || op == 5633;
+}
+static const VkShaderModuleCreateInfo *spv_ubo_nonuniform(const VkShaderModuleCreateInfo *ci) {
+    static __thread VkShaderModuleCreateInfo fixed; static __thread uint32_t *buf; static __thread size_t cap;
+    static _Atomic unsigned modules, marks;
+    if (!ubo_nonuniform || !ci || !ci->pCode || ci->codeSize < 20 || ci->codeSize % 4 || ci->pCode[0] != 0x07230203) return ci;
+    const uint32_t *w = ci->pCode; size_t nw = ci->codeSize / 4;
+    uint32_t bound = w[3]; if (!bound || bound > (1u << 22)) return ci;
+    for (size_t i = 5; i < nw; ) { uint32_t n = w[i] >> 16; if (!n || i + n > nw) return ci; i += n; }
+    // flag bits per id: 1 Block struct, 2 array type of a Block (or a pointer to one: Uniform), 4 constant, 8 a UBO-array variable, 16 marked, 32 already NonUniform
+    uint8_t *f = calloc(bound, 1);
+    if (!f) return ci;
+    int has_cap_nu = 0, has_cap_ubo = 0, has_ext = 0; size_t cap_end = 0, pre_end = 0; uint32_t nmark = 0;
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, n = w[i] >> 16;
+        if (spv_preamble(op)) pre_end = i + n;
+        if (op == SPV_OP_CAPABILITY && n >= 2) { cap_end = i + n; has_cap_nu |= w[i + 1] == SPV_CAP_SHADER_NON_UNIFORM; has_cap_ubo |= w[i + 1] == SPV_CAP_UBO_ARRAY_NON_UNIFORM; }
+        else if (op == SPV_OP_EXTENSION && n >= 2) has_ext |= n * 4 - 4 >= 27 && !memcmp(w + i + 1, "SPV_EXT_descriptor_indexing", 27);
+        else if (op == SPV_OP_DECORATE && n >= 3 && w[i + 1] < bound) { if (w[i + 2] == SPV_DEC_BLOCK) f[w[i + 1]] |= 1; if (w[i + 2] == SPV_DEC_NON_UNIFORM) f[w[i + 1]] |= 32; }
+        else if ((op == SPV_OP_TYPE_ARRAY || op == SPV_OP_TYPE_RTARRAY) && n >= 3 && w[i + 1] < bound && w[i + 2] < bound && (f[w[i + 2]] & 1)) f[w[i + 1]] |= 2;
+        else if (op == SPV_OP_TYPE_POINTER && n >= 4 && w[i + 1] < bound && w[i + 2] == SPV_SC_UNIFORM && w[i + 3] < bound && (f[w[i + 3]] & 2)) f[w[i + 1]] |= 2;
+        else if (spv_is_const(op) && n >= 3 && w[i + 2] < bound) f[w[i + 2]] |= 4;
+        else if (op == SPV_OP_VARIABLE && n >= 4 && w[i + 1] < bound && w[i + 2] < bound && w[i + 3] == SPV_SC_UNIFORM && (f[w[i + 1]] & 2)) f[w[i + 2]] |= 8;
+        else if ((op == SPV_OP_ACCESS_CHAIN || op == SPV_OP_IN_BOUNDS_ACCESS_CHAIN) && n >= 4 && w[i + 2] < bound && w[i + 3] < bound) {
+            uint32_t base = w[i + 3];
+            if (((f[base] & 8) && n >= 5 && w[i + 4] < bound && !(f[w[i + 4]] & 4)) || (f[base] & 16)) f[w[i + 2]] |= 16;
+        } else if ((op == SPV_OP_LOAD || op == SPV_OP_COPY_OBJECT) && n >= 4 && w[i + 2] < bound && w[i + 3] < bound && (f[w[i + 3]] & 16)) f[w[i + 2]] |= 16;
+    }
+    for (uint32_t id = 0; id < bound; id++) nmark += (f[id] & 48) == 16;
+    if (!nmark || !cap_end || pre_end < cap_end) { free(f); return ci; }
+    static const char ext_name[28] = "SPV_EXT_descriptor_indexing";   // 27 characters and the terminating 0: 7 words
+    int add_ext = !has_ext && w[1] < 0x10500;
+    size_t extra = (has_cap_nu ? 0 : 2) + (has_cap_ubo ? 0 : 2) + (add_ext ? 8 : 0) + (size_t)nmark * 3;
+    if (cap < nw + extra) { uint32_t *b = realloc(buf, (nw + extra) * 4); if (!b) { free(f); return ci; } buf = b; cap = nw + extra; }
+    memcpy(buf, w, cap_end * 4); size_t o = cap_end;
+    if (!has_cap_nu) { buf[o++] = (2u << 16) | SPV_OP_CAPABILITY; buf[o++] = SPV_CAP_SHADER_NON_UNIFORM; }
+    if (!has_cap_ubo) { buf[o++] = (2u << 16) | SPV_OP_CAPABILITY; buf[o++] = SPV_CAP_UBO_ARRAY_NON_UNIFORM; }
+    if (add_ext) { buf[o++] = (8u << 16) | SPV_OP_EXTENSION; memcpy(buf + o, ext_name, 28); o += 7; }
+    memcpy(buf + o, w + cap_end, (pre_end - cap_end) * 4); o += pre_end - cap_end;
+    for (uint32_t id = 0; id < bound; id++) if ((f[id] & 48) == 16) { buf[o++] = (3u << 16) | SPV_OP_DECORATE; buf[o++] = id; buf[o++] = SPV_DEC_NON_UNIFORM; }
+    memcpy(buf + o, w + pre_end, (nw - pre_end) * 4);
+    free(f);
+    fixed = *ci; fixed.pCode = buf; fixed.codeSize = (nw + extra) * 4;
+    unsigned k = ++modules; marks += nmark;
+    if (k <= 3 || !(k & (k - 1))) VLOG("guest shader modules: %u with a uniform block array read at a computed index, %u values marked NonUniform", k, (unsigned)marks);
+    return &fixed;
+}
 // The other calls the host FPCR matters for: (name, return, params, args)
 #define GUEST_FP(X) \
-    X(vkCreateShaderModule, VkResult, (VkDevice d, const VkShaderModuleCreateInfo *ci, const VkAllocationCallbacks *a, VkShaderModule *out), (d, ci, NULL, out)) \
-    X(vkCreateComputePipelines, VkResult, (VkDevice d, VkPipelineCache c, uint32_t n, const VkComputePipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out), (d, c, n, ci, NULL, out)) \
+    X(vkCreateShaderModule, VkResult, (VkDevice d, const VkShaderModuleCreateInfo *ci, const VkAllocationCallbacks *a, VkShaderModule *out), (d, spv_ubo_nonuniform(spv_fix_strides(ci)), NULL, out)) \
+    X(vkCreateComputePipelines, VkResult, (VkDevice d, VkPipelineCache c, uint32_t n, const VkComputePipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out), (d, gpc_for(d, c), n, ci, NULL, out)) \
     X(vkDeviceWaitIdle, VkResult, (VkDevice d), (d)) \
     X(vkWaitForFences, VkResult, (VkDevice d, uint32_t n, const VkFence *f, VkBool32 all, uint64_t t), (d, n, f, all, t)) \
     X(vkEnumeratePhysicalDevices, VkResult, (VkInstance i, uint32_t *n, VkPhysicalDevice *out), (i, n, out)) \
@@ -64,14 +220,237 @@ static VkResult fp_vkQueueWaitIdle(VkQueue q) {
     pthread_mutex_unlock(m); return r;
 }
 GUEST_BIGSTACK(fp_vkQueueWaitIdle)
+// PEANUTS: the guest's pipelines kept between runs. A guest Vulkan game compiles its pipelines on the phone as it meets them, and the driver's work was lost at
+// every exit: the same places stuttered again on each run. One pipeline cache of the host's own, read from $DM_TEMP/guest_vk_pipelines[-<driver>].bin (the
+// game's own folder) at vkCreateDevice, is given to every pipeline the game makes, in place of the cache the game passes (an empty one on the Switch's
+// driver, an optimization only: a game reading its cache's data back gets what it put in, none); a thread writes it back (a temporary file renamed over it) every
+// 20 s after new pipelines were made. A file of another driver or GPU is left out (its header's IDs). DM_VK_GUEST_PCACHE=0 (Game settings › Shader cache, per
+// game; restart): no cache, as before
+static struct { VkDevice dev; VkPipelineCache pc; char path[1024]; _Atomic int dirty; size_t bytes; PFN_vkGetPipelineCacheData get; } GPC;
+static VkPipelineCache gpc_for(VkDevice d, VkPipelineCache c) {
+    if (!GPC.pc || d != GPC.dev) return c;
+    atomic_store_explicit(&GPC.dirty, 1, memory_order_relaxed);
+    return GPC.pc;
+}
+static void gpc_save(void) {
+    size_t n = 0;
+    FP_IN; VkResult r = GPC.get(GPC.dev, GPC.pc, &n, NULL); FP_OUT;
+    if (r != VK_SUCCESS || n <= 32 || n == GPC.bytes || n > (768u << 20)) return;   // (the same size: nothing new kept by the driver)
+    void *data = malloc(n);
+    if (!data) return;
+    uint64_t t0 = now_ns();
+    { FP_IN; r = GPC.get(GPC.dev, GPC.pc, &n, data); FP_OUT; }
+    char tmp[1100]; snprintf(tmp, sizeof tmp, "%s.tmp", GPC.path);
+    FILE *f = r == VK_SUCCESS || r == VK_INCOMPLETE ? fopen(tmp, "wb") : NULL;
+    int ok = f && fwrite(data, 1, n, f) == n;
+    if (f && fclose(f)) ok = 0;
+    if (ok && rename(tmp, GPC.path)) ok = 0;
+    if (!ok) { unlink(tmp); VRED("guest pipeline cache %s: not saved (%zu bytes)", GPC.path, n); }
+    else { static int told; if (told++ < 20) VLOG("guest pipeline cache %s: %zu bytes saved (%.0f ms)", GPC.path, n, (now_ns() - t0) / 1e6); GPC.bytes = n; }
+    free(data);
+}
+static void *gpc_main(void *arg) {
+    (void)arg;
+    pthread_setname_np(pthread_self(), "guest-pcache");
+    for (;;) {
+        sleep(20);
+        if (atomic_exchange_explicit(&GPC.dirty, 0, memory_order_relaxed)) gpc_save();
+    }
+    return NULL;
+}
+static void gpc_open(VkPhysicalDevice p, VkDevice dev) {
+    const char *e = getenv("DM_VK_GUEST_PCACHE"), *t = getenv("DM_TEMP");
+    if ((e && !strcmp(e, "0")) || !t || !*t || GPC.pc) { if (e && !strcmp(e, "0")) VLOG("guest pipeline cache: off (DM_VK_GUEST_PCACHE=0)"); return; }
+    const char *dt = vka_driver_tag();
+    snprintf(GPC.path, sizeof GPC.path, "%s/guest_vk_pipelines%s%s.bin", t, dt ? "-" : "", dt ? dt : "");
+    PFN_vkCreatePipelineCache create = (PFN_vkCreatePipelineCache)real_gdpa(dev, "vkCreatePipelineCache");
+    GPC.get = (PFN_vkGetPipelineCacheData)real_gdpa(dev, "vkGetPipelineCacheData");
+    PFN_vkGetPhysicalDeviceProperties props = (PFN_vkGetPhysicalDeviceProperties)dlsym(loader, "vkGetPhysicalDeviceProperties");
+    if (!create || !GPC.get || !props) return;
+    void *data = NULL; size_t n = 0;
+    FILE *f = fopen(GPC.path, "rb");
+    if (f) {
+        fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
+        if (sz > 32 && sz < (768l << 20) && (data = malloc((size_t)sz)) && fread(data, 1, (size_t)sz, f) == (size_t)sz) n = (size_t)sz;
+        fclose(f);
+    }
+    if (n) {   // the header names the GPU and the driver's cache version: another one's is left out (the driver would ignore it too)
+        VkPhysicalDeviceProperties pp; { FP_IN; props(p, &pp); FP_OUT; }
+        uint32_t hl, ver, vendor, devid; memcpy(&hl, data, 4); memcpy(&ver, (uint8_t *)data + 4, 4); memcpy(&vendor, (uint8_t *)data + 8, 4); memcpy(&devid, (uint8_t *)data + 12, 4);
+        if (hl < 32 || ver != VK_PIPELINE_CACHE_HEADER_VERSION_ONE || vendor != pp.vendorID || devid != pp.deviceID || memcmp((uint8_t *)data + 16, pp.pipelineCacheUUID, VK_UUID_SIZE)) {
+            VLOG("guest pipeline cache %s is another driver's: started empty", GPC.path); n = 0;
+        }
+    }
+    VkPipelineCacheCreateInfo ci = {.sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO, .initialDataSize = n, .pInitialData = n ? data : NULL};
+    VkResult r; { FP_IN; r = create(dev, &ci, NULL, &GPC.pc); FP_OUT; }
+    if (r != VK_SUCCESS && n) { ci.initialDataSize = 0; ci.pInitialData = NULL; n = 0; FP_IN; r = create(dev, &ci, NULL, &GPC.pc); FP_OUT; }
+    free(data);
+    if (r != VK_SUCCESS) { GPC.pc = VK_NULL_HANDLE; VRED("guest pipeline cache: vkCreatePipelineCache %d: pipelines are made without one", r); return; }
+    GPC.dev = dev; GPC.bytes = n;
+    VLOG("guest pipeline cache %s: %zu bytes read%s", GPC.path, n, n ? " (pipelines of earlier runs)" : "");
+    pthread_t th;
+    if (!pthread_create(&th, NULL, gpc_main, NULL)) pthread_detach(th);
+}
+
 // vkCreateDevice also remembers the device's physical device: the swapchain wrapper checks the game's transform and alpha against the Android surface.
 static PFN_vkCreateDevice fpreal_vkCreateDevice;
 static VkPhysicalDevice last_physical; static VkDevice last_device;
+
+// PEANUTS: frame generation on a guest Vulkan game's own device (Lossless Scaling's LSFG, as vka_framegen.c on the replay's; the present below, "Frame generation").
+// The chain's shaders need shaderFloat16, shaderStorageImageExtendedFormats, shaderStorageImageWriteWithoutFormat, null descriptors (VK_EXT_robustness2) and storage
+// images of RGBA8, R8 and RGBA16F; the present paces with VK_GOOGLE_display_timing. They are asked for at vkCreateDevice only when frame generation is on as the game
+// starts (DM_LSFG=1, the launcher's setting) and the user's Lossless.dll was found (DM_LSFG_DLL): set on the game's own structures for the call (and put back), or
+// structures put in front of its chain, with their extensions. A game started with frame generation off gets its device exactly as it asked
+int vka_fg_settings(int *mult, int *target, int *flow);
+void vka_fg_report(int state, const char *why);
+static struct { int ok, timing, told; } gfg;   // ok: the device has what the chain needs; timing: VK_GOOGLE_display_timing is on; told: the status says why not
+static pthread_mutex_t fps_mu = PTHREAD_MUTEX_INITIALIZER;   // vka_fps_note normally has one present thread; Vulkan permits several queues, and frame generation presents on its own
+static uint32_t fg_extra_images(void);   // (the present, below)
+static void fg_free_for(VkDevice d);
+static void fg_idle(void);
+struct GSwap;
+static void fgw_flush(struct GSwap *s);   // frame generation's present thread is done with s and drops what it still has of it (under present_mu)
+#ifdef NX_LSFG
+static VkResult fgw_acquire(struct GSwap *s, uint64_t timeout, VkSemaphore sem, VkFence f, uint32_t *image);
+#endif
+#ifdef NX_LSFG
+typedef struct {
+    VkPhysicalDeviceFeatures feats; VkPhysicalDeviceShaderFloat16Int8Features f16; VkPhysicalDeviceRobustness2FeaturesEXT rb2;
+    const char **names; VkBool32 *flag[6]; VkBool32 was[6]; int nflag, timing;
+} fg_prep;
+static void fg_set(fg_prep *x, VkBool32 *f) { if (x->nflag < 6) { x->flag[x->nflag] = f; x->was[x->nflag++] = *f; } *f = VK_TRUE; }
+static void fg_unset(fg_prep *x) { while (x->nflag) { x->nflag--; *x->flag[x->nflag] = x->was[x->nflag]; } free(x->names); x->names = NULL; }
+static int has_name(const char *const *l, uint32_t n, const char *s) { for (uint32_t i = 0; i < n; i++) if (!strcmp(l[i], s)) return 1; return 0; }
+// 1: nci now asks for what frame generation needs (fg_unset after the call); 0: it is unchanged, with the reason in the log
+static int fg_prepare(VkPhysicalDevice p, VkDeviceCreateInfo *nci, fg_prep *x, uint32_t dev_api, PFN_vkGetPhysicalDeviceFeatures2 feats2, PFN_vkEnumerateDeviceExtensionProperties dexts) {
+    const char *dll = getenv("DM_LSFG_DLL");
+    if (!vka_fg_settings(NULL, NULL, NULL)) return 0;
+    if (!dll || !*dll) { gfg.told = 1; vka_fg_report(-1, "no Lossless.dll (the launcher looks in Documents/Emulation/bios, Switch2 and the app's files; or pick it in the launcher)"); return 0; }
+    memset(x, 0, sizeof *x);
+    uint32_t n = 0; FP_IN; dexts(p, NULL, &n, NULL); FP_OUT;
+    VkExtensionProperties *ep = n ? calloc(n, sizeof *ep) : NULL; int sup_rb2 = 0, sup_f16 = 0, sup_timing = 0;
+    if (ep) { FP_IN; dexts(p, NULL, &n, ep); FP_OUT;
+        for (uint32_t i = 0; i < n; i++) { sup_rb2 |= !strcmp(ep[i].extensionName, VK_EXT_ROBUSTNESS_2_EXTENSION_NAME); sup_f16 |= !strcmp(ep[i].extensionName, VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME);
+            sup_timing |= !strcmp(ep[i].extensionName, VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME); } }
+    free(ep);
+    int core12 = guest_instance_api >= VK_API_VERSION_1_2 && dev_api >= VK_API_VERSION_1_2;
+    VkPhysicalDeviceRobustness2FeaturesEXT qr = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_EXT};
+    VkPhysicalDeviceShaderFloat16Int8Features qf = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES, .pNext = sup_rb2 ? &qr : NULL};
+    VkPhysicalDeviceFeatures2 f2 = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = (core12 || sup_f16) ? (void *)&qf : sup_rb2 ? (void *)&qr : NULL};
+    { FP_IN; feats2(p, &f2); FP_OUT; }
+    const char *miss = !sup_rb2 || !qr.nullDescriptor ? "null descriptors (VK_EXT_robustness2)" : !(core12 || sup_f16) || !qf.shaderFloat16 ? "shaderFloat16"
+                     : !f2.features.shaderStorageImageExtendedFormats ? "shaderStorageImageExtendedFormats" : !f2.features.shaderStorageImageWriteWithoutFormat ? "shaderStorageImageWriteWithoutFormat" : NULL;
+    VkFormat fmts[3] = {VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_R8_UNORM, VK_FORMAT_R16G16B16A16_SFLOAT};
+    PFN_vkGetPhysicalDeviceFormatProperties fprops = (PFN_vkGetPhysicalDeviceFormatProperties)dlsym(loader, "vkGetPhysicalDeviceFormatProperties");
+    for (int i = 0; i < 3 && !miss; i++) {
+        VkFormatProperties fp = {0}; if (fprops) { FP_IN; fprops(p, fmts[i], &fp); FP_OUT; }
+        if (!(fp.optimalTilingFeatures & VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT) || !(fp.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT)) miss = "storage images of R8, RGBA8 or RGBA16F";
+    }
+    if (miss) { char b[160]; snprintf(b, sizeof b, "the GPU lacks %s", miss); gfg.told = 1; vka_fg_report(-1, b); VRED("guest frame generation unavailable: %s", b); return 0; }
+    // the core features: on the game's VkPhysicalDeviceFeatures2 if it chains one, else on (a copy of) pEnabledFeatures
+    VkPhysicalDeviceFeatures2 *gf2 = NULL; VkPhysicalDeviceVulkan12Features *g12 = NULL; VkPhysicalDeviceShaderFloat16Int8Features *gf16 = NULL; VkPhysicalDeviceRobustness2FeaturesEXT *grb2 = NULL;
+    for (VkBaseOutStructure *s = (VkBaseOutStructure *)nci->pNext; s; s = s->pNext)
+        if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2) gf2 = (VkPhysicalDeviceFeatures2 *)s;
+        else if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES) g12 = (VkPhysicalDeviceVulkan12Features *)s;
+        else if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES) gf16 = (VkPhysicalDeviceShaderFloat16Int8Features *)s;
+        else if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_EXT) grb2 = (VkPhysicalDeviceRobustness2FeaturesEXT *)s;
+    if (gf2) { fg_set(x, &gf2->features.shaderStorageImageExtendedFormats); fg_set(x, &gf2->features.shaderStorageImageWriteWithoutFormat); }
+    else { if (nci->pEnabledFeatures) x->feats = *nci->pEnabledFeatures; x->feats.shaderStorageImageExtendedFormats = x->feats.shaderStorageImageWriteWithoutFormat = VK_TRUE; nci->pEnabledFeatures = &x->feats; }
+    int add_f16 = 0, add_rb2 = !has_name(nci->ppEnabledExtensionNames, nci->enabledExtensionCount, VK_EXT_ROBUSTNESS_2_EXTENSION_NAME);
+    if (g12) fg_set(x, &g12->shaderFloat16);
+    else if (gf16) fg_set(x, &gf16->shaderFloat16);
+    else { x->f16 = (VkPhysicalDeviceShaderFloat16Int8Features){.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES, .pNext = (void *)nci->pNext, .shaderFloat16 = VK_TRUE}; nci->pNext = &x->f16; }
+    if (!g12 && !core12) add_f16 = !has_name(nci->ppEnabledExtensionNames, nci->enabledExtensionCount, VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME);
+    if (grb2) fg_set(x, &grb2->nullDescriptor);
+    else { x->rb2 = (VkPhysicalDeviceRobustness2FeaturesEXT){.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_EXT, .pNext = (void *)nci->pNext, .nullDescriptor = VK_TRUE}; nci->pNext = &x->rb2; }
+    x->timing = sup_timing;
+    int add_timing = sup_timing && !has_name(nci->ppEnabledExtensionNames, nci->enabledExtensionCount, VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME);
+    if (add_f16 || add_rb2 || add_timing) {
+        x->names = malloc((nci->enabledExtensionCount + 3) * sizeof *x->names);
+        if (!x->names) { fg_unset(x); return 0; }
+        uint32_t k = 0; for (uint32_t i = 0; i < nci->enabledExtensionCount; i++) x->names[k++] = nci->ppEnabledExtensionNames[i];
+        if (add_f16) x->names[k++] = VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME;
+        if (add_rb2) x->names[k++] = VK_EXT_ROBUSTNESS_2_EXTENSION_NAME;
+        if (add_timing) x->names[k++] = VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME;
+        nci->enabledExtensionCount = k; nci->ppEnabledExtensionNames = x->names;
+    }
+    return 1;
+}
+#endif
 static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *ci, const VkAllocationCallbacks *a, VkDevice *out) __attribute__((used));
 static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *ci, const VkAllocationCallbacks *a, VkDevice *out) {
-    FP_IN; VkResult r = fpreal_vkCreateDevice(p, ci, NULL, out); FP_OUT;
-    VLOG("guest vkCreateDevice: %d (%u queue families, %u extensions)", r, ci ? ci->queueCreateInfoCount : 0, ci ? ci->enabledExtensionCount : 0);
-    if (r == VK_SUCCESS) { last_physical = p; last_device = *out; }
+    // shaderUniformBufferArrayNonUniformIndexing on, for spv_ubo_nonuniform: set on the guest's own Vulkan12Features or DescriptorIndexingFeatures
+    // for the call (and put back), or a DescriptorIndexingFeatures put in front of its chain (with VK_EXT_descriptor_indexing and VK_KHR_maintenance3
+    // added where Vulkan 1.2 is not there for both the instance and the device). Only where the driver lists the feature; DM_VK_UBO_NONUNIFORM=0: not
+    // (a default gate: a game whose baseline is below its epoch keeps 0)
+    VkDeviceCreateInfo nci; VkPhysicalDeviceDescriptorIndexingFeatures dif = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES };
+    const char **names = NULL; VkBool32 *flag = NULL, was = VK_FALSE; int nu = 0;
+    if (ci) nci = *ci;
+    int want_nu = VKA_ENV("DM_VK_UBO_NONUNIFORM", 1);
+    PFN_vkGetPhysicalDeviceFeatures2 feats2 = (PFN_vkGetPhysicalDeviceFeatures2)dlsym(loader, "vkGetPhysicalDeviceFeatures2");
+    PFN_vkGetPhysicalDeviceProperties props = (PFN_vkGetPhysicalDeviceProperties)dlsym(loader, "vkGetPhysicalDeviceProperties");
+    PFN_vkEnumerateDeviceExtensionProperties dexts = (PFN_vkEnumerateDeviceExtensionProperties)dlsym(loader, "vkEnumerateDeviceExtensionProperties");
+    if (ci && want_nu && feats2 && props && dexts) {
+        VkPhysicalDeviceDescriptorIndexingFeatures q = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES };
+        VkPhysicalDeviceFeatures2 f2 = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = &q };
+        { FP_IN; feats2(p, &f2); FP_OUT; }
+        VkPhysicalDeviceProperties pp; { FP_IN; props(p, &pp); FP_OUT; }
+        if (!q.shaderUniformBufferArrayNonUniformIndexing) VRED("guest vkCreateDevice: the driver has no shaderUniformBufferArrayNonUniformIndexing: uniform block arrays stay unmarked");
+        else {
+            for (VkBaseOutStructure *s = (VkBaseOutStructure *)ci->pNext; s && !flag; s = s->pNext)
+                if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES) flag = &((VkPhysicalDeviceVulkan12Features *)s)->shaderUniformBufferArrayNonUniformIndexing;
+                else if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES) flag = &((VkPhysicalDeviceDescriptorIndexingFeatures *)s)->shaderUniformBufferArrayNonUniformIndexing;
+            if (flag) { was = *flag; *flag = VK_TRUE; nu = 1; }
+            else {
+                int has_di = 0, has_m3 = 0;
+                for (uint32_t i = 0; i < ci->enabledExtensionCount; i++) {
+                    has_di |= !strcmp(ci->ppEnabledExtensionNames[i], VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME);
+                    has_m3 |= !strcmp(ci->ppEnabledExtensionNames[i], VK_KHR_MAINTENANCE_3_EXTENSION_NAME);
+                }
+                int core12 = guest_instance_api >= VK_API_VERSION_1_2 && pp.apiVersion >= VK_API_VERSION_1_2;
+                int ok = core12 || has_di;
+                if (!ok) {   // the extension, where the driver lists it (and maintenance3, which it needs before Vulkan 1.1)
+                    uint32_t n = 0; FP_IN; dexts(p, NULL, &n, NULL); FP_OUT;
+                    VkExtensionProperties *ep = n ? calloc(n, sizeof *ep) : NULL; int sup_di = 0, sup_m3 = 0;
+                    if (ep) { FP_IN; dexts(p, NULL, &n, ep); FP_OUT;
+                        for (uint32_t i = 0; i < n; i++) { sup_di |= !strcmp(ep[i].extensionName, VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME); sup_m3 |= !strcmp(ep[i].extensionName, VK_KHR_MAINTENANCE_3_EXTENSION_NAME); } }
+                    free(ep);
+                    int need_m3 = !has_m3 && (guest_instance_api < VK_API_VERSION_1_1 || pp.apiVersion < VK_API_VERSION_1_1);
+                    if (sup_di && (!need_m3 || sup_m3) && (names = malloc((ci->enabledExtensionCount + 2) * sizeof *names))) {
+                        uint32_t k = 0; for (uint32_t i = 0; i < ci->enabledExtensionCount; i++) names[k++] = ci->ppEnabledExtensionNames[i];
+                        names[k++] = VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME; if (need_m3) names[k++] = VK_KHR_MAINTENANCE_3_EXTENSION_NAME;
+                        nci.enabledExtensionCount = k; nci.ppEnabledExtensionNames = names; ok = 1;
+                    }
+                }
+                if (ok) { dif.pNext = (void *)ci->pNext; dif.shaderUniformBufferArrayNonUniformIndexing = VK_TRUE; nci.pNext = &dif; nu = 1; }
+                else VRED("guest vkCreateDevice: no Vulkan 1.2 and no VK_EXT_descriptor_indexing to enable: uniform block arrays stay unmarked");
+            }
+        }
+    }
+    int fgp = 0;
+#ifdef NX_LSFG
+    fg_prep fx;
+    if (ci && feats2 && props && dexts) { VkPhysicalDeviceProperties pp; { FP_IN; props(p, &pp); FP_OUT; } fgp = fg_prepare(p, &nci, &fx, pp.apiVersion, feats2, dexts); }
+#endif
+    FP_IN; VkResult r = fpreal_vkCreateDevice(p, ci ? &nci : ci, NULL, out); FP_OUT;
+    if (flag) *flag = was;
+#ifdef NX_LSFG
+    if (fgp) fg_unset(&fx);
+#endif
+    free(names);
+    if ((nu || fgp) && r != VK_SUCCESS) {   // the guest's own create info, as it gave it
+        VRED("guest vkCreateDevice: %d with%s%s: again as the game asked", r, nu ? " shaderUniformBufferArrayNonUniformIndexing on" : "", fgp ? " frame generation's features" : "");
+        if (fgp) { gfg.told = 1; vka_fg_report(-1, "the GPU refused the device with frame generation's features"); }
+        FP_IN; r = fpreal_vkCreateDevice(p, ci, NULL, out); FP_OUT; nu = 0; fgp = 0;
+    }
+    ubo_nonuniform = nu && r == VK_SUCCESS;
+    gfg.ok = fgp && r == VK_SUCCESS;
+#ifdef NX_LSFG
+    gfg.timing = gfg.ok && fx.timing;
+#endif
+    VLOG("guest vkCreateDevice: %d (%u queue families, %u extensions; uniform block arrays marked NonUniform: %s, frame generation: %s, instance API 0x%x)", r, ci ? ci->queueCreateInfoCount : 0,
+         ci ? ci->enabledExtensionCount : 0, ubo_nonuniform ? "yes" : "no", gfg.ok ? (gfg.timing ? "ready, display timing" : "ready") : "no", guest_instance_api);
+    if (r == VK_SUCCESS) { last_physical = p; last_device = *out; gpc_open(p, *out); }
     return r;
 }
 GUEST_BIGSTACK(fp_vkCreateDevice)
@@ -125,6 +504,7 @@ static VkResult create(const VkInstanceCreateInfo *in, const VkAllocationCallbac
     for (uint32_t i = 0; i < in->enabledExtensionCount; ++i) names[i] = android_extension_name(in->ppEnabledExtensionNames[i]);
     VkInstanceCreateInfo ci = *in;
     ci.ppEnabledExtensionNames = names;
+    guest_instance_api = in->pApplicationInfo && in->pApplicationInfo->apiVersion ? in->pApplicationInfo->apiVersion : VK_API_VERSION_1_0;
     FP_IN; VkResult r = create_instance(&ci, NULL, instance); FP_OUT;
     if (names != local) free(names);
     VLOG("guest vkCreateInstance: %d", r);
@@ -148,9 +528,34 @@ typedef struct GSwap {
     VkSwapchainKHR real; uint64_t epoch; uint32_t nreal; VkImage img[GMAX]; VkSemaphore copied[GMAX], acq[GMAX]; uint32_t acq_at;
     uint32_t n; VkImage proxy[GMAX]; VkDeviceMemory mem[GMAX]; VkFence done[GMAX]; int busy[GMAX];
     uint32_t family; VkQueue cq; VkCommandPool pool; VkCommandBuffer cb[GMAX];
+    uint32_t turn, real_of[GMAX];   // the guest's next image; the real image each guest image was acquired from
+    uint32_t fg_room;               // frame generation: the Android images the host can acquire beside the game's (swap_window)
+    uint32_t win_w, win_h;          // PEANUTS: the window as the user sees it when the swapchain was made (swap_window), for Zoom to fill (guest_zoom_crop)
+    // Frame generation's present thread (fgw_*, below): ready[i] is signalled when the game's work on guest image i is done; pending[i]: the thread has not
+    // copied it out yet (the guest's acquire waits); dying: being destroyed or retired (its queued frames are dropped); stale: the Android present or acquire
+    // said the window went (the swapchain is made again)
+    VkSemaphore ready[GMAX]; int pending[GMAX], dying, stale;
 } GSwap;
-static GSurf *surfaces; static GSwap *swaps;
+
+// PEANUTS: Display › Zoom to fill (DM_VK_ZOOM=<pct>, live; Stretch wins): the compositor scales the queued crop over the game view, so the crop is cut to the
+// view's shape and nothing is stretched. Below 100 % the launcher makes the view itself smaller, the picture's shown part with black around it, and says its
+// size (DM_VK_GUEST_VIEW_W/_H, GameActivity.guestView); without them (100 %, or a launcher that does not send them) the window's own size counts
+static guest_crop_rect guest_zoom(const GSwap *s, guest_crop_rect rect) {
+    vka_ctl_guest();   // the in-game panel's lines, applied here: no replay frame boundary in a guest game
+    if (VKA_ENV("DM_VK_STRETCH", 0)) return rect;
+    int vw = VKA_ENV("DM_VK_GUEST_VIEW_W", 0), vh = VKA_ENV("DM_VK_GUEST_VIEW_H", 0), view = vw > 0 && vh > 0;
+    if (!view && VKA_ENV("DM_VK_ZOOM", 0) <= 0) return rect;   // Fit with no view size sent: the window's whole, as before
+    uint32_t ww = view ? (uint32_t)vw : s->win_w, wh = view ? (uint32_t)vh : s->win_h;
+    return guest_zoom_crop(rect, s->ci.imageExtent.width, s->ci.imageExtent.height, ww, wh);
+}static GSurf *surfaces; static GSwap *swaps;
 static pthread_mutex_t present_mu = PTHREAD_MUTEX_INITIALIZER;   // the surface / swapchain lists and every real swapchain call but the acquire
+// The Android surfaces and swapchains themselves (made, dropped, acquired from, presented to): taken inside present_mu, never the other way round; recursive
+// (swap_window drops through swap_drop_real). Frame generation's present thread holds it, not present_mu, while it acquires and presents
+static pthread_mutex_t real_mu;
+static pthread_once_t real_mu_once = PTHREAD_ONCE_INIT;
+static void real_mu_init(void) { pthread_mutexattr_t a; pthread_mutexattr_init(&a); pthread_mutexattr_settype(&a, PTHREAD_MUTEX_RECURSIVE); pthread_mutex_init(&real_mu, &a); }
+static void real_lock(void) { pthread_once(&real_mu_once, real_mu_init); pthread_mutex_lock(&real_mu); }
+static void real_unlock(void) { pthread_mutex_unlock(&real_mu); }
 static int crop_applied;  // reset on swapchain creation, even for a recycled native window
 static guest_crop_rect last_crop;
 static struct { VkQueue q; uint32_t family; pthread_mutex_t mu; } queues[16] = {[0 ... 15] = {.mu = PTHREAD_MUTEX_INITIALIZER}}; static _Atomic unsigned nqueues;
@@ -164,7 +569,7 @@ static pthread_mutex_t *queue_lock(VkQueue q) {
     X(vkCreateCommandPool) X(vkDestroyCommandPool) X(vkAllocateCommandBuffers) X(vkBeginCommandBuffer) X(vkEndCommandBuffer) X(vkResetCommandBuffer) \
     X(vkCmdPipelineBarrier) X(vkCmdCopyImage) X(vkCreateSemaphore) X(vkDestroySemaphore) X(vkCreateFence) X(vkDestroyFence) X(vkResetFences) \
     X(vkGetPhysicalDeviceMemoryProperties) \
-    X(vkGetPhysicalDeviceQueueFamilyProperties)
+    X(vkGetPhysicalDeviceQueueFamilyProperties) X(vkGetPhysicalDeviceFormatProperties)
 #define PX_DECL(f) static PFN_##f px_##f;
 PROXY_FNS(PX_DECL)
 #undef PX_DECL
@@ -172,6 +577,24 @@ static void load_proxy(void) {
 #define PX_LOAD(f) px_##f = (PFN_##f)dlsym(loader, #f); if (!px_##f) die("[RED] guest Vulkan: selected loader lacks " #f);
     PROXY_FNS(PX_LOAD)
 #undef PX_LOAD
+}
+static void vin_formats_check(uint32_t n, const VkGraphicsPipelineCreateInfo *ci) {
+    static uint64_t seen[(VK_FORMAT_ASTC_12x12_SRGB_BLOCK + 64) / 64]; static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; static int bad;
+    if (!last_physical || !px_vkGetPhysicalDeviceFormatProperties || !ci) return;
+    for (uint32_t i = 0; i < n; i++) {
+        const VkPipelineVertexInputStateCreateInfo *v = ci[i].pVertexInputState;
+        for (uint32_t k = 0; v && k < v->vertexAttributeDescriptionCount; k++) {
+            VkFormat f = v->pVertexAttributeDescriptions[k].format;
+            if ((uint32_t)f >= sizeof seen * 8) continue;
+            pthread_mutex_lock(&mu);
+            int fresh = !(seen[f / 64] >> (f % 64) & 1); seen[f / 64] |= 1ull << (f % 64);
+            pthread_mutex_unlock(&mu);
+            if (!fresh) continue;
+            VkFormatProperties fp = {0}; px_vkGetPhysicalDeviceFormatProperties(last_physical, f, &fp);
+            if (fp.bufferFeatures & VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT) VLOG("guest vertex format %d: the driver fetches it", f);
+            else { bad++; VRED("guest vertex format %d (attribute location %u, offset %u): the driver lists no VERTEX_BUFFER for it (%d such so far)", f, v->pVertexAttributeDescriptions[k].location, v->pVertexAttributeDescriptions[k].offset, bad); }
+        }
+    }
 }
 static GSurf *surf_of(VkSurfaceKHR h) { for (GSurf *s = surfaces; s; s = s->next) if ((uint64_t)(uintptr_t)s == (uint64_t)h) return s; return NULL; }
 static GSwap *swap_of(VkSwapchainKHR h) { for (GSwap *s = swaps; s; s = s->next) if ((uint64_t)(uintptr_t)s == (uint64_t)h) return s; return NULL; }
@@ -193,13 +616,18 @@ static VkResult surface(VkInstance instance, const VkViSurfaceCreateInfoNN *in, 
 
 // The real swapchain's images, semaphores, the copies' command buffers; under present_mu
 static void swap_drop_real(GSwap *s) {
+    real_lock();
+    fg_idle();   // frame generation's copies into the real images
     for (uint32_t i = 0; i < s->n; i++) if (s->busy[i]) { FP_IN; fpreal_vkWaitForFences(s->dev, 1, &s->done[i], VK_TRUE, UINT64_MAX); FP_OUT; s->busy[i] = 0; }
     for (uint32_t i = 0; i < GMAX; i++) s->img[i] = VK_NULL_HANDLE;   // the semaphores stay: a failed present still waits on its semaphore, and they serve the next swapchain
     if (s->real) real_vkDestroySwapchainKHR(s->dev, s->real, NULL);
-    s->real = VK_NULL_HANDLE; s->nreal = 0; s->epoch = 0;
+    s->real = VK_NULL_HANDLE; s->nreal = 0; s->epoch = 0; s->stale = 0;
+    real_unlock();
 }
 // The Android surface of the current window for s; under present_mu. 0: no window now
-static int surf_window(GSurf *g) {
+static int surf_window_locked(GSurf *g);
+static int surf_window(GSurf *g) { real_lock(); int ok = surf_window_locked(g); real_unlock(); return ok; }
+static int surf_window_locked(GSurf *g) {
     uint64_t e; ANativeWindow *w = vka_guest_acquire_window(&e);
     if (!w) return 0;
     if (g->real && g->epoch == e) { ANativeWindow_release(w); vka_guest_end_wsi(); return 1; }
@@ -216,8 +644,11 @@ static int surf_window(GSurf *g) {
     return 1;
 }
 // The real swapchain on the current window, as many images as the guest asked for; under present_mu. 0: no window now
-static int swap_window(GSwap *s) {
+static int swap_window_locked(GSwap *s);
+static int swap_window(GSwap *s) { real_lock(); int ok = swap_window_locked(s); real_unlock(); return ok; }
+static int swap_window_locked(GSwap *s) {
     if (!surf_window(s->surf)) return 0;
+    if (s->real && s->stale) swap_drop_real(s);   // (frame generation's present thread: the window went)
     if (s->real && s->epoch == s->surf->epoch) return 1;
     if (s->real) swap_drop_real(s);
     uint64_t e = s->surf->epoch;
@@ -225,28 +656,50 @@ static int swap_window(GSwap *s) {
     VkSwapchainCreateInfoKHR ci = s->ci;
     ci.surface = s->surf->real; ci.oldSwapchain = VK_NULL_HANDLE; ci.minImageCount = s->want_min;
     ci.imageUsage |= VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    // Frame generation (below): FIFO, so each generated frame keeps its refresh (MAILBOX would replace it with the game's own frame presented right after it)
+    // and one more Android image for each generated frame a game frame can have, which the host acquires while the game holds its own: on top of the surface's
+    // minimum too (Android 15 and later: 4, all of which the system's own buffers and the game's acquire use up)
+    uint32_t extra = fg_extra_images();
+    if (gfg.ok) ci.presentMode = VK_PRESENT_MODE_FIFO_KHR;
     uint32_t least = 1;   // the fewest images worth asking Android for
     if (last_physical) {   // Android lists IDENTITY / rotations and OPAQUE / INHERIT; a Switch game may ask for a transform or alpha the Android surface lacks
         VkSurfaceCapabilitiesKHR caps;
         if (real_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(last_physical, ci.surface, &caps) == VK_SUCCESS) {
             if (!(caps.supportedTransforms & ci.preTransform)) ci.preTransform = caps.currentTransform;
+            {   // PEANUTS: the window's shape as the user sees it (a quarter turn swaps the extent), for Zoom to fill
+                int q = !!(caps.currentTransform & (VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR | VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_270_BIT_KHR));
+                uint32_t cw = caps.currentExtent.width, chh = caps.currentExtent.height;
+                if (cw != UINT32_MAX && cw && chh) { s->win_w = q ? chh : cw; s->win_h = q ? cw : chh; }
+            }
+            // PEANUTS: a Switch game never draws pre-rotated. MARVEL Cosmic Invasion passes the surface's currentTransform as its preTransform, and a swapchain made while
+            // the phone reported a rotation (0x8, 1856x2160, 2026-12-15) showed the game's upright frames turned 90 degrees. IDENTITY: the compositor rotates (DM_VK_GUEST_IDENTITY=0: the game's)
+            if (VKA_ENV("DM_VK_GUEST_IDENTITY", 1) && (caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR) && ci.preTransform != VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR) {
+                static int told; if (told++ < 4) VLOG("guest swapchain: transform 0x%x asked, IDENTITY used (the game draws upright; DM_VK_GUEST_IDENTITY)", ci.preTransform);
+                ci.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+            }
             if (!(caps.supportedCompositeAlpha & ci.compositeAlpha))
                 ci.compositeAlpha = caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR : VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
             // The surface's minimum is above the guest's ask (Android 15 and later: 4): asking for fewer is outside the spec and gives no fewer images
             if (caps.minImageCount > s->asked) { least = caps.minImageCount; if (ci.minImageCount < least) ci.minImageCount = least; }
+            ci.minImageCount += extra; extra = 0;   // (counted in)
+            if (caps.maxImageCount && ci.minImageCount > caps.maxImageCount) ci.minImageCount = caps.maxImageCount;
             if (!(caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT)) VRED("guest swapchain: the Android surface lists no transfer destination use (0x%x)", caps.supportedUsageFlags);
             static int told; if (told++ < 4) VLOG("guest surface caps: current %ux%u transform 0x%x (supported 0x%x), alpha 0x%x, images %u..%u", caps.currentExtent.width, caps.currentExtent.height,
                  caps.currentTransform, caps.supportedTransforms, caps.supportedCompositeAlpha, caps.minImageCount, caps.maxImageCount);
         }
     }
+    ci.minImageCount += extra;   // (no surface caps)
+    extra = fg_extra_images();
+    if (ci.minImageCount > GMAX) ci.minImageCount = GMAX;
+    uint32_t floor_n = s->asked > least ? s->asked : least, asked = floor_n + extra;   // the images the game and the system need, and those with frame generation's
     FP_IN; VkResult r = real_vkCreateSwapchainKHR(s->dev, &ci, NULL, &s->real); FP_OUT;
     // The Switch gives exactly the images asked for. Android's WSI adds the compositor's undequeued buffers: ask for fewer until the count matches (crash with a 4th image, 2026-11-30)
     uint32_t n = 0;
     for (int tries = 0; r == VK_SUCCESS && tries < 4; tries++) {
         n = 0; real_vkGetSwapchainImagesKHR(s->dev, s->real, &n, NULL);
-        VLOG("guest swapchain: %u images for minImageCount %u (game asked %u)", n, ci.minImageCount, s->asked);
-        if (n <= s->asked || ci.minImageCount <= least) break;
-        uint32_t want = ci.minImageCount > n - s->asked ? ci.minImageCount - (n - s->asked) : 1;
+        VLOG("guest swapchain: %u images for minImageCount %u (game asked %u%s)", n, ci.minImageCount, s->asked, extra ? ", and frame generation's" : "");
+        if (n <= asked || ci.minImageCount <= least + extra) break;
+        uint32_t want = ci.minImageCount > n - asked ? ci.minImageCount - (n - asked) : 1;
         real_vkDestroySwapchainKHR(s->dev, s->real, NULL); s->real = VK_NULL_HANDLE;
         ci.minImageCount = want;
         FP_IN; r = real_vkCreateSwapchainKHR(s->dev, &ci, NULL, &s->real); FP_OUT;
@@ -263,17 +716,21 @@ static int swap_window(GSwap *s) {
     crop_applied = 0;  // WSI may reconfigure the producer, including on a failed replacement
     vka_guest_end_wsi();
     if (r != VK_SUCCESS) { if (s->real) swap_drop_real(s); s->real = VK_NULL_HANDLE; return 0; }
-    s->want_min = ci.minImageCount; s->epoch = e;
+    s->want_min = ci.minImageCount > extra ? ci.minImageCount - extra : 1; s->epoch = e;
+    s->fg_room = s->nreal > floor_n ? s->nreal - floor_n : 0;   // the generated frames' Android images a game frame can have
+    if (extra) VLOG("guest swapchain: %u Android images for frame generation's frames (asked for %u)", s->fg_room, extra);
     if (s->nreal < s->n) VRED("guest swapchain: %u Android images for the guest's %u", s->nreal, s->n);
     else if (s->nreal > s->n) VLOG("guest swapchain: %u Android images for the guest's %u (the guest gets its own in turn)", s->nreal, s->n);
     return 1;
 }
 
 static void swap_free(GSwap *s) {   // under present_mu
+    fg_free_for(s->dev);   // frame generation's submissions copy into this swapchain's images
     swap_drop_real(s);
     for (uint32_t i = 0; i < GMAX; i++) {
         if (s->copied[i]) px_vkDestroySemaphore(s->dev, s->copied[i], NULL);
         if (s->acq[i]) px_vkDestroySemaphore(s->dev, s->acq[i], NULL);
+        if (s->ready[i]) px_vkDestroySemaphore(s->dev, s->ready[i], NULL);
     }
     for (uint32_t i = 0; i < s->n; i++) {
         if (s->done[i]) px_vkDestroyFence(s->dev, s->done[i], NULL);
@@ -289,7 +746,7 @@ static void guest_vkDestroySurfaceKHR(VkInstance i, VkSurfaceKHR h, const VkAllo
     for (GSurf **p = &surfaces; *p; p = &(*p)->next) if ((uint64_t)(uintptr_t)*p == (uint64_t)h) {
         GSurf *g = *p; *p = g->next;
         static int n; if (n++ < 8) VLOG("guest vkDestroySurfaceKHR %p", (void *)g);
-        if (g->real) real_vkDestroySurfaceKHR(i, g->real, NULL);
+        real_lock(); if (g->real) real_vkDestroySurfaceKHR(i, g->real, NULL); real_unlock();
         free(g); break;
     }
     pthread_mutex_unlock(&present_mu);
@@ -304,7 +761,7 @@ static VkResult guest_vkCreateSwapchainKHR(VkDevice d, const VkSwapchainCreateIn
     s->ci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE; s->ci.queueFamilyIndexCount = 0; s->ci.pQueueFamilyIndices = NULL;
     s->asked = s->want_min = s->n = ci->minImageCount;
     GSwap *old = swap_of(ci->oldSwapchain);
-    if (old) { swap_drop_real(old); s->want_min = old->want_min; }   // retired: its images stay the guest's until it destroys it
+    if (old) { fgw_flush(old); swap_drop_real(old); s->want_min = old->want_min; }   // retired: its images stay the guest's until it destroys it
     // The guest's images: plain device-local images of the swapchain's format, size and use, which a copy reads at the present
     VkImageCreateInfo ii = {.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .imageType = VK_IMAGE_TYPE_2D, .format = ci->imageFormat,
         .extent = {ci->imageExtent.width, ci->imageExtent.height, 1}, .mipLevels = 1, .arrayLayers = ci->imageArrayLayers ? ci->imageArrayLayers : 1,
@@ -337,7 +794,7 @@ static VkResult guest_vkCreateSwapchainKHR(VkDevice d, const VkSwapchainCreateIn
 
 static void guest_vkDestroySwapchainKHR(VkDevice d, VkSwapchainKHR h, const VkAllocationCallbacks *a) {
     pthread_mutex_lock(&present_mu);
-    for (GSwap **p = &swaps; *p; p = &(*p)->next) if ((uint64_t)(uintptr_t)*p == (uint64_t)h) { GSwap *s = *p; *p = s->next; swap_free(s); break; }
+    for (GSwap **p = &swaps; *p; p = &(*p)->next) if ((uint64_t)(uintptr_t)*p == (uint64_t)h) { GSwap *s = *p; fgw_flush(s); *p = s->next; swap_free(s); break; }
     static int n; if (n++ < 8) VLOG("guest vkDestroySwapchainKHR %p", (void *)(uintptr_t)h);
     pthread_mutex_unlock(&present_mu);
 }
@@ -370,7 +827,44 @@ static void guest_vkGetDeviceQueue(VkDevice d, uint32_t family, uint32_t index, 
     if (g && surf_window(g) && vka_guest_begin_wsi(g->epoch)) { VkSurfaceKHR rs = g->real; r = real_##name args; vka_guest_end_wsi(); } \
     pthread_mutex_unlock(&present_mu); return r; }
 SURFACE_QUERY(vkGetPhysicalDeviceSurfaceSupportKHR, (VkPhysicalDevice d, uint32_t queue, VkSurfaceKHR s, VkBool32 *out), (d, queue, rs, out))
-SURFACE_QUERY(vkGetPhysicalDeviceSurfaceCapabilitiesKHR, (VkPhysicalDevice d, VkSurfaceKHR s, VkSurfaceCapabilitiesKHR *out), (d, rs, out))
+// A guest may ask for the surface's minimum image count, yet size its per-frame arrays for 3 and index them with the acquired image index.
+// Android 15 and later surfaces report a minimum of 4 (Qualcomm's driver and Turnip alike); image 3 then reads past those arrays (Hades).
+// A guest may also check the caps itself: Super Mario Galaxy asks for 2 images and asserts (a trap word, SIGILL) when 2 is outside
+// minImageCount..maxImageCount, so the Switch's surface allows 2. The guest's images are this file's own (GSwap, handed out in turn; the
+// Android swapchain under them keeps the surface's minimum), so the guest is told what the Switch tells it: a minimum of at most 2, and a
+// maximum of at most GMAX (0, no limit, would fail that check too). DM_VK_GUEST_SURFACE_CAPS=0 (a default gate: a game whose baseline is below its
+// epoch keeps 0) tells the guest the caps as before: the surface's own, with a minimum of at most 3, what Android 13 reports
+enum { GUEST_MIN_IMAGES = 2, GUEST_MIN_IMAGES_OLD = 3 };
+static VkResult guest_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkPhysicalDevice d, VkSurfaceKHR s, VkSurfaceCapabilitiesKHR *out) {
+    pthread_mutex_lock(&present_mu);
+    GSurf *g = surf_of(s); VkResult r = VK_ERROR_SURFACE_LOST_KHR;
+    if (g && surf_window(g) && vka_guest_begin_wsi(g->epoch)) { r = real_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(d, g->real, out); vka_guest_end_wsi(); }
+    pthread_mutex_unlock(&present_mu);
+    if (r == VK_SUCCESS && !VKA_ENV("DM_VK_GUEST_SURFACE_CAPS", 1)) {
+        if (out->minImageCount > GUEST_MIN_IMAGES_OLD) {
+            static int told_old; if (!told_old++) VLOG("guest surface caps for the guest: images from %u (Android %u)", GUEST_MIN_IMAGES_OLD, out->minImageCount);
+            out->minImageCount = GUEST_MIN_IMAGES_OLD;
+        }
+    } else if (r == VK_SUCCESS) {
+        uint32_t amin = out->minImageCount, amax = out->maxImageCount, axf = out->supportedTransforms, aalpha = out->supportedCompositeAlpha;
+        if (out->minImageCount > GUEST_MIN_IMAGES) out->minImageCount = GUEST_MIN_IMAGES;
+        if (!out->maxImageCount || out->maxImageCount > GMAX) out->maxImageCount = GMAX;
+        // Super Mario Galaxy asks for OPAQUE composite alpha and asserts (the same trap word, CRASH sig=4 pc=main+0x4d26e0, the check at main+0x5f64d4)
+        // when supportedCompositeAlpha lacks it: Android 17's surface (Adreno 750) lists only INHERIT (0x8). It asks for transform INHERIT too, which that
+        // surface lists (0x1ff). swap_window replaces an alpha or transform the Android surface lacks with one it has, so the guest is told OPAQUE and
+        // INHERIT alpha, and IDENTITY and INHERIT transforms, are supported
+        out->supportedTransforms |= VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR | VK_SURFACE_TRANSFORM_INHERIT_BIT_KHR;
+        // PEANUTS: the guest is told the surface is upright (swap_window presents with IDENTITY): a rotated phone's currentTransform and its swapped extent are not the game's
+        if (VKA_ENV("DM_VK_GUEST_IDENTITY", 1) && out->currentTransform & (VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR | VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_270_BIT_KHR)) {
+            uint32_t w = out->currentExtent.width; out->currentExtent.width = out->currentExtent.height; out->currentExtent.height = w;
+        }
+        if (VKA_ENV("DM_VK_GUEST_IDENTITY", 1)) out->currentTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+        out->supportedCompositeAlpha |= VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR | VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
+        static int told; if (!told++) VLOG("guest surface caps for the guest: images %u..%u (Android %u..%u), transforms 0x%x (Android 0x%x), alpha 0x%x (Android 0x%x)",
+            out->minImageCount, out->maxImageCount, amin, amax, out->supportedTransforms, axf, out->supportedCompositeAlpha, aalpha);
+    }
+    return r;
+}
 SURFACE_QUERY(vkGetPhysicalDeviceSurfaceFormatsKHR, (VkPhysicalDevice d, VkSurfaceKHR s, uint32_t *n, VkSurfaceFormatKHR *out), (d, rs, n, out))
 SURFACE_QUERY(vkGetPhysicalDeviceSurfacePresentModesKHR, (VkPhysicalDevice d, VkSurfaceKHR s, uint32_t *n, VkPresentModeKHR *out), (d, rs, n, out))
 #undef SURFACE_QUERY
@@ -399,6 +893,9 @@ static void wait_window(void) { struct timespec t = {0, 16000000}; nanosleep(&t,
 static VkResult guest_vkAcquireNextImageKHR(VkDevice d, VkSwapchainKHR h, uint64_t timeout, VkSemaphore sem, VkFence f, uint32_t *image) {
     pthread_mutex_lock(&present_mu); GSwap *s = swap_of(h); pthread_mutex_unlock(&present_mu);
     if (!s) return VK_ERROR_SURFACE_LOST_KHR;
+#ifdef NX_LSFG
+    if (gfg.ok) return fgw_acquire(s, timeout, sem, f, image);   // frame generation: Android's images are its present thread's
+#endif
     const uint64_t slice = 16000000, start = now_ns();
     static int waiting;
     for (;;) {
@@ -407,8 +904,9 @@ static VkResult guest_vkAcquireNextImageKHR(VkDevice d, VkSwapchainKHR h, uint64
         // An infinite acquire on a disappearing window must not deadlock surfaceDestroyed: the driver is asked in slices
         VkResult r = real_acquire(s, left < slice ? left : slice, sem, f, &j);
         if (r == VK_SUCCESS) {
-            uint32_t i = j % s->n;
             pthread_mutex_lock(&present_mu);
+            uint32_t i = s->turn++ % s->n;   // in turn, as the Switch gives them: Android may have more real images than the guest
+            s->real_of[i] = j;
             if (s->busy[i]) { FP_IN; fpreal_vkWaitForFences(s->dev, 1, &s->done[i], VK_TRUE, UINT64_MAX); FP_OUT; }   // the last copy out of this image (a present after a window change)
             pthread_mutex_unlock(&present_mu);
             if (waiting) { VLOG("guest vkAcquireNextImageKHR: a window again after %d waits", waiting); waiting = 0; }
@@ -453,8 +951,10 @@ static void barrier(VkCommandBuffer cb, VkImage img, VkImageLayout from, VkImage
         .subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, VK_REMAINING_ARRAY_LAYERS}};
     px_vkCmdPipelineBarrier(cb, ss, ds, 0, 0, NULL, 0, NULL, 1, &b);
 }
-// Copy the guest's image i into real image j and submit it on q after the guest's waits (and the host's own acquire, own_acq); under present_mu
-static VkResult copy_submit(GSwap *s, VkQueue q, uint32_t i, uint32_t j, const VkPresentInfoKHR *info, VkSemaphore own_acq) {
+// Copy the guest's image i into real image j and submit it on q after the guest's waits (and the host's own acquire, own_acq); under present_mu.
+// fg_in: frame generation's input (GENERAL layout), which gets the picture (fg_area of the image, at its own origin) bit for bit, in this command buffer: the
+// guest's next acquire of i waits for its fence
+static VkResult copy_submit(GSwap *s, VkQueue q, uint32_t i, uint32_t j, const VkPresentInfoKHR *info, VkSemaphore own_acq, VkImage fg_in, VkRect2D fg_area) {
     if (!s->pool) {
         // The copy goes on a queue whose family runs transfer commands: the present's if it does, else one the game took of a graphics family
         VkQueueFamilyProperties fp[16]; uint32_t nf = 16;
@@ -487,6 +987,12 @@ static VkResult copy_submit(GSwap *s, VkQueue q, uint32_t i, uint32_t j, const V
                       .extent = {s->ci.imageExtent.width, s->ci.imageExtent.height, 1}};
     px_vkCmdCopyImage(cb, s->proxy[i], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, s->img[j], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &rg);
     barrier(cb, s->img[j], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_ACCESS_TRANSFER_WRITE_BIT, 0, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT);
+    if (fg_in) {   // the chain's reads of this input two frames ago (earlier submissions on this queue) before the write
+        barrier(cb, fg_in, VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_GENERAL, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+        VkImageCopy fr = {.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, .srcOffset = {fg_area.offset.x, fg_area.offset.y, 0},
+                          .dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, .extent = {fg_area.extent.width, fg_area.extent.height, 1}};
+        px_vkCmdCopyImage(cb, s->proxy[i], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, fg_in, VK_IMAGE_LAYOUT_GENERAL, 1, &fr);
+    }
     barrier(cb, s->proxy[i], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, 0, 0, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT);
     px_vkEndCommandBuffer(cb);
     VkSemaphore waits[17]; VkPipelineStageFlags stages[17]; uint32_t nw = 0;
@@ -501,6 +1007,443 @@ static VkResult copy_submit(GSwap *s, VkQueue q, uint32_t i, uint32_t j, const V
     return r;
 }
 
+#ifdef NX_LSFG
+// PEANUTS: frame generation in the guest's present (Lossless Scaling's LSFG, GPL-3.0-or-later: dm/gfx/vk_android/lsfg, the chain vka_framegen.c runs for the NVN replay,
+// here on the game's own device and queue). copy_submit copies each game frame also into the chain's input; one more submission on the copy's queue runs the chain and
+// copies each generated frame into an Android image the host acquires itself, and those are presented before the game's frame: FIFO (swap_window), each held for an
+// equal share of the game's frame interval with VK_GOOGLE_display_timing where the device has it. The Android swapchain gets as many more images as generated frames a
+// game frame can have. Pacing and the launcher's status are vka_framegen.c's (vka_fg_pace_step, vka_fg_report). The guest's 32-bit 8-bit-per-channel formats (RGBA, BGRA,
+// either sRGB or not) are copied bit for bit into the chain's RGBA8 input and back: the chain sees red and blue swapped for BGRA, which its output undoes
+#include "lsfg/lsfg.h"
+#include "vka_fg_pace.h"
+enum { GFG_SLOTS = 3 };
+static struct {
+    int state;   // 0 not tried, 1 shaders loaded, -1 unavailable
+    lsfg_modules mods;
+    VkDevice dev; vka_fns fn; lsfg_dev d; VkPhysicalDeviceMemoryProperties mp;
+    lsfg_chain *chain; VkExtent2D ext; int flow;
+    VkImage out[LSFG_MAX_GENERATIONS]; VkDeviceMemory out_mem[LSFG_MAX_GENERATIONS]; VkImageView out_view[LSFG_MAX_GENERATIONS];
+    VkCommandPool pool; struct { VkCommandBuffer cb; VkFence fence; int busy; VkSemaphore acq[LSFG_MAX_GENERATIONS]; } fr[GFG_SLOTS]; unsigned fi;
+    lsfg_pacer pacer; uint64_t count; uint32_t warm_streak; size_t prev_ng; double acq_s; uint64_t last_desired; uint32_t present_id;
+    lsfg_watch *watch; vka_fg_caphold caphold; vka_fg_autoflow af;   // GPU time and the still picture, the refresh cap held, the automatic flow (as vka_framegen.c)
+    int movie;   // PEANUTS: this frame's generation paused for a movie (DM_LSFG_MOVIE)
+} G;
+static double fgw_idle_s;   // how long the present thread (below) waited for the game's last frame
+static double fg_mono_s(void) { return now_ns() / 1e9; }
+static uint32_t gd_mem_type(const lsfg_dev *d, uint32_t bits, VkMemoryPropertyFlags want) {
+    (void)d;
+    for (uint32_t t = 0; t < G.mp.memoryTypeCount; t++) if ((bits >> t & 1) && (G.mp.memoryTypes[t].propertyFlags & want) == want) return t;
+    return UINT32_MAX;
+}
+static int gd_queue_idle(const lsfg_dev *d) {
+    pthread_mutex_lock(d->qmu); FP_IN; VkResult r = fpreal_vkQueueWaitIdle(d->q); FP_OUT; pthread_mutex_unlock(d->qmu);
+    return r == VK_SUCCESS;
+}
+static int fg_fmt_ok(VkFormat f) {
+    switch (f) {
+    case VK_FORMAT_R8G8B8A8_UNORM: case VK_FORMAT_R8G8B8A8_SRGB: case VK_FORMAT_B8G8R8A8_UNORM: case VK_FORMAT_B8G8R8A8_SRGB:
+    case VK_FORMAT_A8B8G8R8_UNORM_PACK32: case VK_FORMAT_A8B8G8R8_SRGB_PACK32: return 1;
+    default: return 0;
+    }
+}
+static void fg_idle(void) {   // under present_mu
+    for (int k = 0; k < GFG_SLOTS; k++) if (G.fr[k].busy) { FP_IN; fpreal_vkWaitForFences(G.dev, 1, &G.fr[k].fence, VK_TRUE, UINT64_MAX); FP_OUT; G.fr[k].busy = 0; }
+}
+// The chain, its outputs and the submissions' objects; the shaders stay. Under present_mu
+static void fg_teardown(void) {
+    if (!G.dev) return;
+    fg_idle();
+    { FP_IN; lsfg_watch_free(G.watch); FP_OUT; } G.watch = NULL; memset(&G.caphold, 0, sizeof G.caphold);
+    lsfg_chain_free(G.chain); G.chain = NULL;
+    for (int i = 0; i < LSFG_MAX_GENERATIONS; i++) {
+        if (G.out_view[i]) G.fn.vkDestroyImageView(G.dev, G.out_view[i], NULL);
+        if (G.out[i]) G.fn.vkDestroyImage(G.dev, G.out[i], NULL);
+        if (G.out_mem[i]) G.fn.vkFreeMemory(G.dev, G.out_mem[i], NULL);
+        G.out_view[i] = VK_NULL_HANDLE; G.out[i] = VK_NULL_HANDLE; G.out_mem[i] = VK_NULL_HANDLE;
+    }
+    for (int k = 0; k < GFG_SLOTS; k++) {
+        if (G.fr[k].fence) G.fn.vkDestroyFence(G.dev, G.fr[k].fence, NULL);
+        for (int g = 0; g < LSFG_MAX_GENERATIONS; g++) if (G.fr[k].acq[g]) G.fn.vkDestroySemaphore(G.dev, G.fr[k].acq[g], NULL);
+    }
+    memset(G.fr, 0, sizeof G.fr);
+    if (G.pool) G.fn.vkDestroyCommandPool(G.dev, G.pool, NULL);
+    G.pool = VK_NULL_HANDLE; G.ext = (VkExtent2D){0, 0};
+    lsfg_pacer_reset(&G.pacer); G.count = 0; G.warm_streak = 0; G.prev_ng = 0; G.acq_s = 0; G.last_desired = 0;
+}
+static int fg_load(void) {
+    if (G.state) return G.state > 0;
+    const char *path = getenv("DM_LSFG_DLL");
+    if (!path || !*path) { G.state = -1; vka_fg_report(-1, "no Lossless.dll (the launcher looks in Documents/Emulation/bios, Switch2 and the app's files; or pick it in the launcher)"); return 0; }
+    uint64_t t0 = now_ns();
+    int r = lsfg_dll_load(path, &G.mods);
+    if (r) { char b[200]; snprintf(b, sizeof b, "%s: %s", path, lsfg_status_name(r)); G.state = -1; vka_fg_report(-1, b); VRED("guest frame generation unavailable: %s", b); return 0; }
+    VLOG("guest frame generation: %d shaders from %s (%.1f ms)", G.mods.n, path, (now_ns() - t0) / 1e6);
+    G.state = 1;
+    return 1;
+}
+// The chain for s's images on s's copy queue, made again when they changed. Under present_mu
+static int fg_chain(GSwap *s, int flow, VkExtent2D e) {   // e: the picture's size
+    if (G.chain && G.dev == s->dev && G.d.q == s->cq && G.ext.width == e.width && G.ext.height == e.height && G.flow == flow) return 1;
+    fg_teardown();
+    if (G.dev != s->dev) {   // the game's device: its entry points (a missing optional one is NULL) and memory types
+        memset(&G.fn, 0, sizeof G.fn);
+        G.fn.vkGetDeviceProcAddr = real_gdpa;
+#define GD(f) G.fn.f = (PFN_##f)real_gdpa(s->dev, #f);
+        VKA_DEVICE_FNS(GD)
+#undef GD
+        px_vkGetPhysicalDeviceMemoryProperties(last_physical, &G.mp);
+        G.dev = s->dev;
+    }
+    PFN_vkGetPhysicalDeviceProperties props = (PFN_vkGetPhysicalDeviceProperties)dlsym(loader, "vkGetPhysicalDeviceProperties");
+    VkPhysicalDeviceProperties pp = {0}; if (props) props(last_physical, &pp);
+    G.d = (lsfg_dev){s->dev, s->cq, s->family, queue_lock(s->cq), pp.limits.minUniformBufferOffsetAlignment ? pp.limits.minUniformBufferOffsetAlignment : 256, &G.fn, gd_mem_type, gd_queue_idle, NULL};
+    VkResult r = VK_SUCCESS;
+    for (int i = 0; i < LSFG_MAX_GENERATIONS && r == VK_SUCCESS; i++) {
+        VkImageCreateInfo ci = {.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .imageType = VK_IMAGE_TYPE_2D, .format = VK_FORMAT_R8G8B8A8_UNORM, .extent = {e.width, e.height, 1}, .mipLevels = 1, .arrayLayers = 1,
+            .samples = VK_SAMPLE_COUNT_1_BIT, .tiling = VK_IMAGE_TILING_OPTIMAL, .usage = VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT};
+        r = G.fn.vkCreateImage(s->dev, &ci, NULL, &G.out[i]);
+        VkMemoryRequirements mr = {0}; if (r == VK_SUCCESS) G.fn.vkGetImageMemoryRequirements(s->dev, G.out[i], &mr);
+        VkMemoryAllocateInfo ai = {.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = mr.size, .memoryTypeIndex = gd_mem_type(&G.d, mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)};
+        if (r == VK_SUCCESS && ai.memoryTypeIndex == UINT32_MAX) r = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+        if (r == VK_SUCCESS) r = G.fn.vkAllocateMemory(s->dev, &ai, NULL, &G.out_mem[i]);
+        if (r == VK_SUCCESS) r = G.fn.vkBindImageMemory(s->dev, G.out[i], G.out_mem[i], 0);
+        VkImageViewCreateInfo vi = {.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = G.out[i], .viewType = VK_IMAGE_VIEW_TYPE_2D, .format = VK_FORMAT_R8G8B8A8_UNORM,
+            .subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1}};
+        if (r == VK_SUCCESS) r = G.fn.vkCreateImageView(s->dev, &vi, NULL, &G.out_view[i]);
+    }
+    VkCommandPoolCreateInfo pci = {.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, .queueFamilyIndex = s->family};
+    if (r == VK_SUCCESS) r = G.fn.vkCreateCommandPool(s->dev, &pci, NULL, &G.pool);
+    VkSemaphoreCreateInfo sci = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+    VkFenceCreateInfo fci = {.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+    for (int k = 0; k < GFG_SLOTS && r == VK_SUCCESS; k++) {
+        VkCommandBufferAllocateInfo ai = {.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, .commandPool = G.pool, .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY, .commandBufferCount = 1};
+        r = G.fn.vkAllocateCommandBuffers(s->dev, &ai, &G.fr[k].cb);
+        if (r == VK_SUCCESS) r = G.fn.vkCreateFence(s->dev, &fci, NULL, &G.fr[k].fence);
+        for (int g = 0; g < LSFG_MAX_GENERATIONS && r == VK_SUCCESS; g++) r = G.fn.vkCreateSemaphore(s->dev, &sci, NULL, &G.fr[k].acq[g]);
+    }
+    if (r != VK_SUCCESS) { VRED("guest frame generation: its images and command buffers: %d", r); fg_teardown(); return 0; }
+    uint64_t t0 = now_ns();
+    { FP_IN; G.chain = lsfg_chain_new(&G.d, &G.mods, e, flow ? flow / 100.0f : 1.0f, G.out, G.out_view); FP_OUT; }
+    if (!G.chain) { fg_teardown(); return 0; }
+    G.ext = e; G.flow = flow;
+    { FP_IN; G.watch = lsfg_watch_new(&G.d, G.chain, GFG_SLOTS, pp.limits.timestampPeriod); FP_OUT; }   // (without it the GPU time and the still picture are off)
+    VLOG("guest frame generation: chain for %ux%u (format %d), flow %d%%, made in %.1f ms on queue family %u", e.width, e.height, s->ci.imageFormat, flow, (now_ns() - t0) / 1e6, s->family);
+    return 1;
+}
+static void fg_free_for(VkDevice d) { real_lock(); if (G.dev == d) { fg_teardown(); G.dev = VK_NULL_HANDLE; } real_unlock(); }   // (real_mu: the present thread's chain)   // a swapchain of d went: the next present makes the chain again
+
+// The output frame rate as the window's (ANativeWindow_setFrameRate, as vka_present.c does for the NVN path): without it the system runs a 120 Hz panel at the game's
+// own 60 and pacing finds no refresh left for a generated frame. Up at once, down only after the lower rate held for 2 s; 0: no preference (frame generation off)
+static void fg_window_rate(ANativeWindow *win, int fps) {
+    static ANativeWindow *set_win; static int set_fps, want_low; static uint64_t low_since;
+    if (fps > 0 && fps < 30) fps = 30;
+    if (fps > 0 && fps < set_fps && win == set_win) {
+        if (fps != want_low) { want_low = fps; low_since = now_ns(); }
+        if (now_ns() - low_since < 2000000000ull) return;
+    }
+    want_low = 0;
+    if (fps == set_fps && win == set_win) return;
+    static int (*set_rate)(ANativeWindow *, float, int8_t); static int looked;   // libnativewindow (API 30)
+    if (!looked) { looked = 1; void *h = dlopen("libnativewindow.so", RTLD_NOW); if (h) set_rate = (int (*)(ANativeWindow *, float, int8_t))dlsym(h, "ANativeWindow_setFrameRate"); }
+    if (!set_rate || !win) return;
+    int r = set_rate(win, (float)fps, 0 /* ANATIVEWINDOW_FRAME_RATE_COMPATIBILITY_DEFAULT */);
+    set_win = win; set_fps = fps;
+    VLOG("guest frame generation: window frame rate %d fps%s", fps, r ? " (not taken)" : "");
+}
+
+// The game's frame (guest image i, in Android image j) and the generated frames before it; under present_mu, inside vka_guest_begin_wsi (window win). *shown: the generated frames presented
+static VkResult fg_present(GSwap *s, VkQueue q, uint32_t i, uint32_t j, const VkPresentInfoKHR *info, VkSemaphore own, ANativeWindow *win, const guest_crop_rect *crop, int *shown) {
+    int mult = 2, target = 0, flow = 75;
+    int on = vka_fg_settings(&mult, &target, &flow);
+    size_t ng = 0; uint32_t kg[LSFG_MAX_GENERATIONS]; unsigned k = 0; uint64_t count = 0; vka_fg_pace_out po = {0}; uint64_t rns = 0; int still = 0;
+    int run = on && s->pool && fg_fmt_ok(s->ci.imageFormat) && fg_load();   // (s->pool: the copy's queue is known after the first present)
+    if (!on) { if (G.chain) { fg_teardown(); VLOG("guest frame generation off"); } vka_fg_report(0, "off"); vka_fps_fg(0, 1); fg_window_rate(win, 0); }
+    else if (s->pool && !fg_fmt_ok(s->ci.imageFormat)) {
+        char b[96]; snprintf(b, sizeof b, "the game's swapchain format %d cannot be copied into the chain", s->ci.imageFormat);
+        static int told; if (!told++) VRED("guest frame generation: %s", b);
+        vka_fg_report(-1, b); vka_fps_fg(-1, 1);
+    } else if (G.state < 0) vka_fps_fg(-1, 1);
+    // The chain runs on the picture the window shows (the VI source rectangle, crop): Super Mario Galaxy draws 1280x720 into the top left of a 1920x1080
+    // image, and a chain on the whole image did 2.25 times the work on pixels never shown (and took the empty border for part of the scene at the picture's
+    // edges). The picture's pixels are copied 1:1, so the generated frames' detail is the same. A rectangle that changes makes the chain again (~0.5 s) only
+    // once the new one held for 30 game frames (a game's first frames and menus switch it): until then no frame is generated
+    VkRect2D area = crop && crop->right ? (VkRect2D){{crop->left, crop->top}, {(uint32_t)(crop->right - crop->left), (uint32_t)(crop->bottom - crop->top)}}
+                                        : (VkRect2D){{0, 0}, s->ci.imageExtent};
+    { static VkRect2D held; static int held_n;
+      if (memcmp(&area, &held, sizeof area)) { held = area; held_n = 0; } else if (held_n < 1000) held_n++;
+      if (run && held_n < 30 && (!G.chain || G.ext.width != area.extent.width || G.ext.height != area.extent.height)) run = 0; }
+    // The automatic flow (DM_LSFG_AUTOFLOW, as vka_framegen.c): the setting's flow is the most it uses, lowered while frame generation's GPU time is over its share
+    if (run) {
+        double age = 1e9, ms = G.chain ? lsfg_watch_ms(G.watch, G.flow, &age) : 0; int from = 0, budget = VKA_ENV("DM_LSFG_AUTOFLOW", 25);
+        flow = vka_fg_autoflow_step(&G.af, flow, budget, ms, age, G.pacer.smoothed_interval, fg_mono_s(), &from);
+        if (from) VLOG("guest frame generation: flow %d%% -> %d%% (automatic: GPU %.2f ms a game frame, %.0f%% of the %.1f ms game frame interval, DM_LSFG_AUTOFLOW=%d%%; the setting is %d%%)",
+                       from, flow, ms, ms / (G.pacer.smoothed_interval * 1e3) * 100.0, G.pacer.smoothed_interval * 1e3, budget, G.af.user);
+    }
+    if (run && !fg_chain(s, flow, area.extent)) {
+        G.state = -1; vka_fg_report(-1, "the frame generation chain could not be made (see the [RED] lines)"); vka_fps_fg(-1, 1); run = 0;
+    }
+    if (run) {
+        int nxhost_fps_limit_get(void) __attribute__((weak)), nxhost_fps_decoupled(void) __attribute__((weak));
+        if (gfg.timing && VKA_ENV("DM_VK_FG_REFRESH_CAP", 1) && G.fn.vkGetRefreshCycleDurationGOOGLE) {
+            VkRefreshCycleDurationGOOGLE rc = {0};
+            FP_IN; if (G.fn.vkGetRefreshCycleDurationGOOGLE(s->dev, s->real, &rc) == VK_SUCCESS) rns = rc.refreshDuration; FP_OUT;
+        }
+        int lim = &nxhost_fps_limit_get ? nxhost_fps_limit_get() : 0;
+        double period = lim > 0 ? 1.0 / lim : rns ? rns / 1e9 : 1.0 / 60;
+        G.pacer.decoupled = &nxhost_fps_decoupled && nxhost_fps_decoupled();
+        G.pacer.min_base = (float)VKA_ENV("DM_LSFG_MIN_FPS", 30);
+        count = G.count;
+        po = vka_fg_pace_step_h(&G.pacer, &G.count, &G.warm_streak, LSFG_MAX_GENERATIONS, mult, target, period, rns, fg_mono_s(), G.prev_ng, G.acq_s, fgw_idle_s,
+                                &G.caphold, VKA_ENV("DM_LSFG_CAP_HOLD", 3000) / 1000.0);   // the refresh cap's verdict held
+        ng = po.ng;
+        still = ng && lsfg_watch_still(G.watch) >= 2 && VKA_ENV("DM_LSFG_STILL", 1);   // three identical game frames: nothing generated until one differs
+        if (still) { ng = 0; G.pacer.issued = 0; }
+        { int dm_movie_playing(void);   // PEANUTS: pause during movies (DM_LSFG_MOVIE=1, the player's choice; off by default), as vka_framegen.c
+          int on = VKA_ENV("DM_LSFG_MOVIE", 0) && dm_movie_playing(), mv = ng && on;   // logged on on: ng is 0 on some frames of its own
+          if (mv) { ng = 0; G.pacer.issued = 0; still = 0; G.movie = 1; } else G.movie = 0;
+          static int was; if (on != was) { was = on; mv = on; VLOG("guest frame generation: %s (DM_LSFG_MOVIE)", mv ? "paused while a movie plays" : "resumed after the movie"); } }
+        if (ng > s->fg_room) ng = s->fg_room;   // no more than the Android images beside the game's: an acquire past them waits (and stutters the game)
+        int out_fps = target > 0 ? target : (int)(mult / (po.interval > 0 ? po.interval : period) + 0.5);
+        if (rns && out_fps > (int)(1e9 / rns + 0.5)) out_fps = (int)(1e9 / rns + 0.5);   // no more than the panel runs at (x4 of a 60 fps game asked for 240)
+        fg_window_rate(win, out_fps);
+        k = G.fi++ % GFG_SLOTS;
+        if (G.fr[k].busy) { FP_IN; fpreal_vkWaitForFences(s->dev, 1, &G.fr[k].fence, VK_TRUE, UINT64_MAX); lsfg_watch_take(G.watch, (int)k); FP_OUT; G.fr[k].busy = 0; }
+        // The generated frames' Android images: the host acquires them itself, as many as the swapchain gives within a refresh or two
+        uint64_t t0 = now_ns(), to = rns ? 3 * rns : 50000000ull;
+        for (size_t g = 0; g < ng; g++) {
+            FP_IN; VkResult ar = real_vkAcquireNextImageKHR(s->dev, s->real, to, G.fr[k].acq[g], VK_NULL_HANDLE, &kg[g]); FP_OUT;
+            if (ar != VK_SUCCESS && ar != VK_SUBOPTIMAL_KHR) { static int n; if (n++ < 8) VLOG("guest frame generation: no Android image for generated frame %zu of %zu (%d)", g + 1, ng, ar); ng = g; break; }
+        }
+        G.acq_s = (now_ns() - t0) / 1e9;
+    }
+    VkResult r = copy_submit(s, q, i, j, info, own, run ? lsfg_chain_input(G.chain, count) : VK_NULL_HANDLE, area);
+    if (run && r == VK_SUCCESS && (po.warm || ng)) {
+        VkCommandBuffer cb = G.fr[k].cb;
+        G.fn.vkResetFences(s->dev, 1, &G.fr[k].fence);
+        G.fn.vkResetCommandBuffer(cb, 0);
+        VkCommandBufferBeginInfo bi = {.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
+        G.fn.vkBeginCommandBuffer(cb, &bi);
+        VkMemoryBarrier mb = {.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT, .dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT};
+        // the input copy (copy_submit, earlier on this queue) and the copies out of the last generated frames before the chain
+        G.fn.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 1, &mb, 0, NULL, 0, NULL);
+        lsfg_watch_begin(G.watch, cb, (int)k);
+        if (po.warm) lsfg_chain_shared(G.chain, cb, count);
+        for (size_t g = 0; g < ng; g++) lsfg_chain_generate(G.chain, cb, count, ng, g);
+        lsfg_watch_end(G.watch, cb, (int)k, po.warm, ng, G.flow);   // GPU time, and the probe of the frame the shared passes took
+        G.fn.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 1, &mb, 0, NULL, 0, NULL);
+        VkImageCopy rg = {.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, .dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1},
+                          .dstOffset = {area.offset.x, area.offset.y, 0}, .extent = {G.ext.width, G.ext.height, 1}};   // into the picture's place (the window shows only it)
+        for (size_t g = 0; g < ng; g++) {
+            barrier(cb, s->img[kg[g]], VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+            G.fn.vkCmdCopyImage(cb, G.out[g], VK_IMAGE_LAYOUT_GENERAL, s->img[kg[g]], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &rg);
+            barrier(cb, s->img[kg[g]], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_ACCESS_TRANSFER_WRITE_BIT, 0, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT);
+        }
+        G.fn.vkEndCommandBuffer(cb);
+        VkPipelineStageFlags st[LSFG_MAX_GENERATIONS] = {VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT};
+        VkSemaphore sig[LSFG_MAX_GENERATIONS]; for (size_t g = 0; g < ng; g++) sig[g] = s->copied[kg[g]];
+        VkSubmitInfo si = {.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO, .waitSemaphoreCount = (uint32_t)ng, .pWaitSemaphores = G.fr[k].acq, .pWaitDstStageMask = st,
+            .commandBufferCount = 1, .pCommandBuffers = &cb, .signalSemaphoreCount = (uint32_t)ng, .pSignalSemaphores = sig};
+        pthread_mutex_t *m = queue_lock(s->cq); pthread_mutex_lock(m);
+        FP_IN; VkResult sr = fpreal_vkQueueSubmit(s->cq, 1, &si, G.fr[k].fence); FP_OUT;
+        pthread_mutex_unlock(m);
+        if (sr == VK_SUCCESS) G.fr[k].busy = 1;
+        else { static int n; if (n++ < 8) VRED("guest frame generation submission: %d", sr); ng = 0; }   // (any images it acquired are given back by the swapchain's next re-creation)
+    } else if (run && ng) ng = 0;
+    // The presents: the generated frames, then the game's; with display timing each is held for hold (the first at once when the last one's time is past)
+    uint64_t hold = run && ng && gfg.timing ? (uint64_t)(po.hold * 1e9) : 0, t = 0;
+    if (hold) { uint64_t now = now_ns(); t = G.last_desired && G.last_desired + hold > now ? G.last_desired + hold : now; }
+    VkResult worst = VK_SUCCESS;
+    for (size_t g = 0; g <= ng && r == VK_SUCCESS; g++) {
+        uint32_t idx = g < ng ? kg[g] : j;
+        VkPresentTimeGOOGLE pt = {.presentID = ++G.present_id, .desiredPresentTime = t + g * hold};
+        VkPresentTimesInfoGOOGLE ptv = {.sType = VK_STRUCTURE_TYPE_PRESENT_TIMES_INFO_GOOGLE, .swapchainCount = 1, .pTimes = &pt};
+        VkPresentInfoKHR pi = {.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, .pNext = hold ? &ptv : NULL, .waitSemaphoreCount = 1, .pWaitSemaphores = &s->copied[idx],
+                               .swapchainCount = 1, .pSwapchains = &s->real, .pImageIndices = &idx};
+        pthread_mutex_t *qm = queue_lock(q); pthread_mutex_lock(qm);   // (the present thread: the game submits to this queue meanwhile)
+        FP_IN; VkResult pr = real_vkQueuePresentKHR(q, &pi); FP_OUT;
+        pthread_mutex_unlock(qm);
+        if (g < ng && (pr == VK_SUCCESS || pr == VK_SUBOPTIMAL_KHR)) (*shown)++;
+        if (pr != VK_SUCCESS && worst == VK_SUCCESS) worst = pr;
+        if (g == ng) G.last_desired = hold ? pt.desiredPresentTime : 0;
+    }
+    if (r == VK_SUCCESS) r = worst;
+    if (run) {
+        G.prev_ng = ng;
+        int st2 = ng ? 1 : 2;
+        char why[96]; snprintf(why, sizeof why, "on, the display runs at %.0f Hz: no refresh left for a generated frame", rns ? 1e9 / (double)rns : 0.0);
+        vka_fg_report(st2, st2 == 1 ? "generating" : G.movie ? "on, paused while a movie plays" : still ? "on, the picture is still: nothing to generate" : po.capped ? why : "on, waiting for a steady frame rate");
+        { static double last; double tn = fg_mono_s(); if (still && tn - last >= 10.0) { last = tn; VLOG("guest frame generation: the picture is still: not generating until it changes (at most a line in 10 s)"); } }
+        static int logged; if (st2 == 1 && !logged) { logged = 1; VLOG("guest frame generation: first %zu generated frame(s), game frame interval %.1f ms, hold %.1f ms%s", ng, po.interval * 1e3, po.hold * 1e3, hold ? " (display timing)" : ""); }
+        vka_fps_fg(st2, (int)ng + 1);
+    }
+    return r;
+}
+// ---- Frame generation's present thread (PEANUTS) ----
+// With frame generation (a device made with what the chain needs, gfg.ok) the game's thread does not copy, generate or present: its vkQueuePresentKHR
+// submits one wait for the game's semaphores, which signals the guest image's ready semaphore, queues the image here and returns. This thread takes an
+// Android image for it, copies it there and into the chain, runs the chain and presents the generated frames and the game's (fg_present): its waits for
+// Android images (FIFO, display timing) and for the queue no longer hold the game's thread, the game's 1% lows. The guest's acquire hands its images out in
+// turn as the Switch does, each once this thread has copied it out (pending), and signals the game's semaphore or fence itself; FIFO backpressure reaches the
+// game through those images, one frame behind at most. Lock order: present_mu, then real_mu (this thread holds only real_mu while it acquires and presents)
+typedef struct { GSwap *s; uint32_t i; VkQueue q; } fgw_job;
+static struct {
+    pthread_t th; int started; pthread_cond_t cv;   // cv (with present_mu): a job queued, one done, a guest image free
+    fgw_job ring[2 * GMAX]; unsigned head, tail; GSwap *cur;
+} W = {.cv = PTHREAD_COND_INITIALIZER};
+static int fgw_queued(GSwap *s) { for (unsigned k = W.head; k != W.tail; k++) if (W.ring[k % (2 * GMAX)].s == s) return 1; return 0; }
+// A queued frame that is not shown: its ready semaphore is waited (so it can be signalled again) and the guest image is free once that wait is done
+static void fgw_drop(GSwap *s, uint32_t i, VkQueue q) {
+    VkQueue dq = s->cq ? s->cq : q;
+    VkPipelineStageFlags st = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+    VkSubmitInfo si = {.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO, .waitSemaphoreCount = 1, .pWaitSemaphores = &s->ready[i], .pWaitDstStageMask = &st};
+    if (s->busy[i]) { FP_IN; fpreal_vkWaitForFences(s->dev, 1, &s->done[i], VK_TRUE, UINT64_MAX); FP_OUT; s->busy[i] = 0; }
+    px_vkResetFences(s->dev, 1, &s->done[i]);
+    pthread_mutex_t *m = queue_lock(dq); pthread_mutex_lock(m);
+    FP_IN; VkResult r = fpreal_vkQueueSubmit(dq, 1, &si, s->done[i]); FP_OUT;
+    pthread_mutex_unlock(m);
+    if (r == VK_SUCCESS) s->busy[i] = 1;
+}
+// One queued frame: an Android image for it, then fg_present. Called without locks; returns with none
+static void fgw_frame(fgw_job jb) {
+    GSwap *s = jb.s; uint32_t i = jb.i;
+    static int waits;
+    for (;;) {   // the Android swapchain on the current window (made again after a window change), waiting for a window as the game's acquire did
+        pthread_mutex_lock(&present_mu);
+        if (s->dying) { fgw_drop(s, i, jb.q); pthread_mutex_unlock(&present_mu); return; }
+        int ok = swap_window(s);
+        pthread_mutex_unlock(&present_mu);
+        if (ok) break;
+        if (!waits++) VLOG("guest frame generation: no window: waiting for one");
+        wait_window();
+    }
+    if (waits) { VLOG("guest frame generation: a window again after %d waits", waits); waits = 0; }
+    real_lock();
+    VkResult r = VK_NOT_READY; uint32_t j = 0; VkSemaphore own = VK_NULL_HANDLE;
+    ANativeWindow *win = s->real && !s->stale ? vka_guest_begin_wsi(s->epoch) : NULL;
+    if (win) {
+        uint64_t t0 = now_ns();
+        while (now_ns() - t0 < 1000000000ull) {   // (slices: a window going away is not held up)
+            own = s->acq[s->acq_at++ % s->nreal];
+            FP_IN; r = real_vkAcquireNextImageKHR(s->dev, s->real, 50000000ull, own, VK_NULL_HANDLE, &j); FP_OUT;
+            if (r != VK_TIMEOUT && r != VK_NOT_READY) break;
+        }
+        if (r == VK_SUBOPTIMAL_KHR) r = VK_SUCCESS;
+        if (r == VK_SUCCESS) {
+            int xywh[4]; dm_vi_layer_crop(xywh);   // the VI source rectangle, as the game's own present does
+            guest_crop_rect rect = guest_buffer_crop(xywh, s->ci.imageExtent.width, s->ci.imageExtent.height);
+            rect = guest_zoom(s, rect);   // PEANUTS: Display › Zoom to fill
+            if (!crop_applied || memcmp(&rect, &last_crop, sizeof rect)) {
+                int err = guest_set_buffer_crop(win, &rect);
+                if (err) VRED("guest VI buffer crop rejected: %d", err);
+                else { last_crop = rect; crop_applied = 1; VLOG("guest VI source [%d,%d..%d,%d] on %ux%u (empty = full)", rect.left, rect.top, rect.right, rect.bottom, s->ci.imageExtent.width, s->ci.imageExtent.height); }
+            }
+            VkPresentInfoKHR info = {.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, .waitSemaphoreCount = 1, .pWaitSemaphores = &s->ready[i]};
+            int shown = 0;
+            r = fg_present(s, jb.q, i, j, &info, own, win, crop_applied ? &last_crop : NULL, &shown);   // (the window shows the whole image when it refused the crop)
+            static int presents; if (presents++ < 3 || (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR && presents < 50)) VLOG("guest frame generation present #%d: %d (guest image %u, Android image %u, %d generated)", presents, r, i, j, shown);
+            pthread_mutex_lock(&fps_mu);
+            for (int g = 0; g < shown; g++) vka_fps_note(1, 1);
+            if (r == VK_SUCCESS || r == VK_SUBOPTIMAL_KHR) vka_fps_note(1, 0);
+            pthread_mutex_unlock(&fps_mu);
+        } else {   // an acquire that gave nothing in a second, or the window went: the frame is not shown
+            static int n; if (n++ < 8) VLOG("guest frame generation: the Android acquire gave %d: frame dropped", r);
+            own = VK_NULL_HANDLE;
+        }
+        vka_guest_end_wsi();
+        if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_ERROR_SURFACE_LOST_KHR) s->stale = 1;   // made again before the next frame (swap_window)
+    }
+    real_unlock();
+    pthread_mutex_lock(&present_mu);
+    if (!win || (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR && !s->busy[i])) {
+        if (!win) s->stale = s->real != VK_NULL_HANDLE;
+        fgw_drop(s, i, jb.q);   // (when copy_submit did not take the ready semaphore)
+    }
+    pthread_mutex_unlock(&present_mu);
+}
+static void *fgw_main(void *arg) {
+    (void)arg;
+    pthread_setname_np(pthread_self(), "guest-fg");
+    pthread_mutex_lock(&present_mu);
+    for (;;) {
+        uint64_t t0 = now_ns();
+        while (W.head == W.tail) pthread_cond_wait(&W.cv, &present_mu);
+        fgw_idle_s = (now_ns() - t0) / 1e9;   // the time this thread waited for the game (frame generation's pacing: was the display holding it, or the game)
+        fgw_job jb = W.ring[W.head % (2 * GMAX)]; W.head++;
+        W.cur = jb.s;
+        pthread_mutex_unlock(&present_mu);
+        fgw_frame(jb);
+        pthread_mutex_lock(&present_mu);
+        jb.s->pending[jb.i] = 0; W.cur = NULL;
+        pthread_cond_broadcast(&W.cv);
+    }
+    return NULL;
+}
+static void fgw_flush(GSwap *s) {   // under present_mu
+    if (!W.started) return;
+    s->dying = 1;
+    while (W.cur == s || fgw_queued(s)) pthread_cond_wait(&W.cv, &present_mu);
+    s->dying = 0;
+}
+// The game's present of guest image i: a wait for its semaphores that signals ready[i], and the frame queued. Under present_mu
+static VkResult fgw_present(GSwap *s, VkQueue q, uint32_t i, const VkPresentInfoKHR *info) {
+    if (!W.started) {
+        if (pthread_create(&W.th, NULL, fgw_main, NULL)) { VRED("guest frame generation: no present thread"); return VK_ERROR_INITIALIZATION_FAILED; }
+        pthread_detach(W.th); W.started = 1;
+        VLOG("guest frame generation: the game's frames are copied, generated and presented on their own thread");
+    }
+    if (!s->ready[i]) { VkSemaphoreCreateInfo sci = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO}; VkResult cr = px_vkCreateSemaphore(s->dev, &sci, NULL, &s->ready[i]); if (cr) return cr; }
+    VkQueue wq = s->cq ? s->cq : q;   // (Hades presents on a queue family that runs no commands: a submit of waits only is fine there too)
+    VkSemaphore waits[16]; VkPipelineStageFlags stages[16]; uint32_t nw = 0;
+    for (uint32_t k = 0; k < info->waitSemaphoreCount && nw < 16; k++) { waits[nw] = info->pWaitSemaphores[k]; stages[nw++] = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT; }
+    VkSubmitInfo si = {.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO, .waitSemaphoreCount = nw, .pWaitSemaphores = waits, .pWaitDstStageMask = stages,
+                       .signalSemaphoreCount = 1, .pSignalSemaphores = &s->ready[i]};
+    pthread_mutex_t *m = queue_lock(wq); pthread_mutex_lock(m);
+    FP_IN; VkResult r = fpreal_vkQueueSubmit(wq, 1, &si, VK_NULL_HANDLE); FP_OUT;
+    pthread_mutex_unlock(m);
+    if (r != VK_SUCCESS) { VRED("guest frame generation: the present's wait: %d", r); return r; }
+    while (W.tail - W.head >= 2 * GMAX) pthread_cond_wait(&W.cv, &present_mu);   // (cannot fill: one job per guest image)
+    s->pending[i] = 1;
+    W.ring[W.tail % (2 * GMAX)] = (fgw_job){s, i, q}; W.tail++;
+    pthread_cond_broadcast(&W.cv);
+    return VK_SUCCESS;
+}
+// The game's acquire: the next guest image in turn once the present thread copied it out, and the game's semaphore or fence signalled by a submit of no work
+static VkResult fgw_acquire(GSwap *s, uint64_t timeout, VkSemaphore sem, VkFence f, uint32_t *image) {
+    uint64_t start = now_ns();
+    pthread_mutex_lock(&present_mu);
+    uint32_t i = s->turn % s->n;
+    while (s->pending[i]) {
+        uint64_t spent = now_ns() - start;
+        if (timeout != UINT64_MAX && spent >= timeout) { pthread_mutex_unlock(&present_mu); return timeout ? VK_TIMEOUT : VK_NOT_READY; }
+        struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts);
+        ts.tv_nsec += 2000000; if (ts.tv_nsec >= 1000000000) { ts.tv_sec++; ts.tv_nsec -= 1000000000; }
+        pthread_cond_timedwait(&W.cv, &present_mu, &ts);
+    }
+    s->turn++;
+    if (s->busy[i]) { FP_IN; fpreal_vkWaitForFences(s->dev, 1, &s->done[i], VK_TRUE, UINT64_MAX); FP_OUT; s->busy[i] = 0; }   // the copy out of it
+    VkQueue q = s->cq; unsigned nq = atomic_load(&nqueues);
+    if (!q && nq) q = queues[0].q;
+    if (!q) real_vkGetDeviceQueue(s->dev, 0, 0, &q);
+    pthread_mutex_unlock(&present_mu);
+    VkSubmitInfo si = {.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO, .signalSemaphoreCount = sem ? 1 : 0, .pSignalSemaphores = &sem};
+    pthread_mutex_t *m = queue_lock(q); pthread_mutex_lock(m);
+    FP_IN; VkResult r = fpreal_vkQueueSubmit(q, 1, &si, f); FP_OUT;
+    pthread_mutex_unlock(m);
+    if (r != VK_SUCCESS) return r;
+    *image = i;
+    return VK_SUCCESS;
+}
+
+// The Android images a game's swapchain gets beyond its own: one for each generated frame a game frame can have. As many as the chain can make, whatever the
+// multiplier: a target frame rate (120) asks for more generated frames when the game slows down, and the multiplier can change while the game runs
+static uint32_t fg_extra_images(void) { return gfg.ok ? LSFG_MAX_GENERATIONS : 0; }
+#else
+static uint32_t fg_extra_images(void) { return 0; }
+static void fg_free_for(VkDevice d) { (void)d; }
+static void fg_idle(void) {}
+static void fgw_flush(GSwap *s) { (void)s; }
+#endif
+
 static VkResult guest_vkQueuePresentKHR(VkQueue q, const VkPresentInfoKHR *info) {
     // PEANUTS (Hades): the host's frame limit (game.tsv fps_limit, DM_FPS_LIMIT, the in-game panel; hle_fpslock.c fps_limit_wait) waits here on the game's
     // thread before the present, as nvnQueuePresentTexture does, and before the window is held (a wait must not hold off surfaceDestroyed)
@@ -513,10 +1456,23 @@ static VkResult guest_vkQueuePresentKHR(VkQueue q, const VkPresentInfoKHR *info)
         if (info->pResults) for (uint32_t i = 0; i < info->swapchainCount; ++i) info->pResults[i] = VK_ERROR_SURFACE_LOST_KHR;
         return VK_ERROR_SURFACE_LOST_KHR;
     }
-    uint32_t i = info->pImageIndices[0], j = i;
+    uint32_t i = info->pImageIndices[0], j = s->real_of[i];
     VkSemaphore own = VK_NULL_HANDLE;
     VkResult r = VK_SUCCESS;
-    // The guest's image i goes to real image i, which its acquire took. After a window change that real image is not acquired: the host takes one
+#ifdef NX_LSFG
+    if (gfg.ok) {   // frame generation: queued for its present thread, which presents it (and the frames it generates) to Android
+        r = fgw_present(s, q, i, info);
+        pthread_mutex_unlock(&present_mu);
+        if (info->pResults) info->pResults[0] = r;
+        if (r == VK_SUCCESS) {
+            pthread_mutex_lock(&fps_mu); guest_frame_times(now_ns()); pthread_mutex_unlock(&fps_mu);
+            dm_guest_frame_tick();
+            if (peanuts_tick) peanuts_tick();
+        }
+        return r;
+    }
+#endif
+    // The guest's image i goes to the real image its acquire took. After a window change that real image is not acquired: the host takes one
     // itself (its own semaphore), waiting for a window as the acquire does
     int same = s->real && s->epoch == s->surf->epoch && s->epoch == now_epoch();
     if (!same) {
@@ -549,16 +1505,27 @@ static VkResult guest_vkQueuePresentKHR(VkQueue q, const VkPresentInfoKHR *info)
         // The Android swapchain scales the queued source rectangle to the window. Do not redraw or resize the guest image
         int xywh[4]; dm_vi_layer_crop(xywh);
         guest_crop_rect rect = guest_buffer_crop(xywh, s->ci.imageExtent.width, s->ci.imageExtent.height);
+        rect = guest_zoom(s, rect);   // PEANUTS: Display › Zoom to fill
         if (!crop_applied || memcmp(&rect, &last_crop, sizeof rect)) {
             int err = guest_set_buffer_crop(win, &rect);
             if (err) VRED("guest VI buffer crop rejected: %d", err);
             else { last_crop = rect; crop_applied = 1; VLOG("guest VI source [%d,%d..%d,%d] on %ux%u (empty = full)", rect.left, rect.top, rect.right, rect.bottom, s->ci.imageExtent.width, s->ci.imageExtent.height); }
         }
-        r = copy_submit(s, q, i, j, info, own);
-        if (r == VK_SUCCESS) {
-            VkPresentInfoKHR pi = {.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, .waitSemaphoreCount = 1, .pWaitSemaphores = &s->copied[j],
-                                   .swapchainCount = 1, .pSwapchains = &s->real, .pImageIndices = &j};
-            FP_IN; r = real_vkQueuePresentKHR(q, &pi); FP_OUT;
+        {
+            if (!gfg.told && vka_fg_settings(NULL, NULL, NULL)) {   // turned on in the game: the device was made without what the chain needs
+                gfg.told = 1;
+#ifdef NX_LSFG
+                vka_fg_report(-1, "turned on after the game started: it starts with the game's next launch"); vka_fps_fg(-1, 1);
+#else
+                vka_fg_report(-1, "not in this build (built without NX_LSFG)"); vka_fps_fg(-1, 1);
+#endif
+            }
+            r = copy_submit(s, q, i, j, info, own, VK_NULL_HANDLE, (VkRect2D){{0, 0}, {0, 0}});
+            if (r == VK_SUCCESS) {
+                VkPresentInfoKHR pi = {.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR, .waitSemaphoreCount = 1, .pWaitSemaphores = &s->copied[j],
+                                       .swapchainCount = 1, .pSwapchains = &s->real, .pImageIndices = &j};
+                FP_IN; r = real_vkQueuePresentKHR(q, &pi); FP_OUT;
+            }
         }
         vka_guest_end_wsi();
         static int presents; if (presents < 3 || (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR)) { if (presents < 50) VLOG("guest vkQueuePresentKHR #%d: %d (guest image %u, Android image %u, %u waits, swapchain %p)", presents, r, i, j, info->waitSemaphoreCount, (void *)s); } presents++;
@@ -575,11 +1542,10 @@ done:
     pthread_mutex_unlock(&present_mu);
     if (info->pResults) info->pResults[0] = r;
     if (r == VK_SUCCESS) {
-        static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
-        pthread_mutex_lock(&mu);  // vka_fps_note normally has one present thread; Vulkan permits several queues.
+        pthread_mutex_lock(&fps_mu);
         vka_fps_note(1, 0);
         guest_frame_times(now_ns());
-        pthread_mutex_unlock(&mu);
+        pthread_mutex_unlock(&fps_mu);
         dm_guest_frame_tick();
         if (peanuts_tick) peanuts_tick();
     }

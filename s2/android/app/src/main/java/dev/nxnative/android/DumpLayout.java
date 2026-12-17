@@ -281,6 +281,17 @@ final class DumpLayout {
         return d != null && d.childCount > 0;
     }
 
+    /** 3DECKER-NX: for a .nup whose directory records are broken (Nup.tocProblem), the sentence that says so, else null: such a file otherwise reads as one without code or RomFS */
+    static String damaged(File dump) {
+        if (!Nup.isNup(dump)) return null;
+        try {
+            String p = Nup.open(dump).tocProblem();
+            return p == null ? null : dump.getName() + " is damaged: its index is broken (" + p + "). Copy the file again from where it came from (your computer or your backup).";
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     /** Whether a version has a RomFS (its own or the base's) with files */
     static boolean hasRomfs(File dump, long v) {
         try {
@@ -463,8 +474,8 @@ final class DumpLayout {
         }
         long v = f.version;
         String where = nup ? fn + ":" + selector(dump, v, false) : name(v);
-        if (!exists(dump, v, "exefs/main.npdm")) return where + " has no exefs/main.npdm: the dump is incomplete.";
-        if (!hasRomfs(dump, v)) return name(v) + " of " + fn + " has no RomFS with files (neither its own nor the base's): the dump is incomplete.";
+        if (!exists(dump, v, "exefs/main.npdm")) { String bad = damaged(dump); return bad != null ? bad : where + " has no exefs/main.npdm: the dump is incomplete."; }   // 3DECKER-NX: damaged
+        if (!hasRomfs(dump, v)) { String bad = damaged(dump); return bad != null ? bad : name(v) + " of " + fn + " has no RomFS with files (neither its own nor the base's): the dump is incomplete."; }   // 3DECKER-NX: damaged
         try {
             String id = npdmTitle(dump, v);
             if (!id.equals(f.titleId)) return where + " is of " + id + ", the game is " + f.titleId + ".";

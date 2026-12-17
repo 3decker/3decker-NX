@@ -53,6 +53,9 @@ if (!(nxFlavor in ['standard', 'legacy', 'mali'])) throw new GradleException("nx
 def nxLegacy = nxFlavor == 'legacy'
 def nxMali = nxFlavor == 'mali'   // 3DECKER-NX
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
+// 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
+// default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers
+// release v39, Turnip_v27.0.0-R2.zip (SHA-256 8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781). The zips are kept out of git (bundled_drivers/README.md)
 def nxMinSdk = (providers.gradleProperty('nxMinSdk').getOrElse(nxOldAndroid ? '29' : '31') as int)
 if (nxMinSdk < (nxOldAndroid ? 29 : 31) || nxMinSdk > 33) throw new GradleException("nxMinSdk must be ${nxOldAndroid ? 29 : 31}..33 for the $nxFlavor flavor, not $nxMinSdk")
 // PEANUTS end
@@ -1001,3 +1004,12 @@ if (nxGenericHost) {
     }
     // PEANUTS end
 }
+
+// 3DECKER-NX: the GPU drivers the APK carries (above, nxOldAndroid's comment)
+def nxBundledDir = new File(providers.gradleProperty('nxBundledDrivers').getOrElse(file("bundled_drivers/$nxFlavor").path))
+def nxBundled = tasks.register('nxBundledDrivers', Sync) {
+    from(nxBundledDir) { include '*.zip' }
+    into layout.buildDirectory.dir('bundled/assets/gpu_drivers')
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('bundled/assets'))
+tasks.named('preBuild') { dependsOn nxBundled }
