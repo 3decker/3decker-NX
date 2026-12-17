@@ -151,6 +151,7 @@ public final class Themes {
         v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         v.setLayoutParams(new android.widget.LinearLayout.LayoutParams(PUi.dp(c, sizeDp), PUi.dp(c, sizeDp)));
         v.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LogoSpark.attach(v, LogoSpark.CLIMB);   // 3DECKER-NX: the current climbs the logo when it shows
         return v;
     }
 
@@ -163,6 +164,7 @@ public final class Themes {
             if (v instanceof android.widget.ImageView && v.getBackground() instanceof android.graphics.drawable.GradientDrawable) {
                 ((android.widget.ImageView) v).setImageDrawable(header.getContext().getDrawable(id));
                 v.setBackground(null);
+                LogoSpark.attach((android.widget.ImageView) v, LogoSpark.FLASH);   // 3DECKER-NX: a spark round the top layer on Home
                 return;
             }
         }

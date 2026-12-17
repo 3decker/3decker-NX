@@ -333,7 +333,7 @@ public final class SettingsPage {
         c.addView(chevron(a));
         Runnable g = () -> {
             long n = Cracked.total(a);
-            line.setText(n > 0 ? AboutPage.number(n) + (n == 1 ? " peanut cracked" : " peanuts cracked") : SettingsSections.brief(s));
+            line.setText(n > 0 ? AboutPage.number(n) + (n == 1 ? " circuit lit" : " circuits lit") : SettingsSections.brief(s));
             c.setContentDescription(s.label + ", 3decker-NX. " + line.getText());
         };
         g.run();

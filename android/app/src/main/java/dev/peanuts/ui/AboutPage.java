@@ -143,17 +143,17 @@ final class AboutPage {
         g.setShape(GradientDrawable.OVAL);
         g.setColor(PUi.col(a, R.color.bn_tint));
         disc.setBackground(g);
-        disc.addView(new CrackedPeanut(a), new FrameLayout.LayoutParams(PUi.dp(a, 112), PUi.dp(a, 112), Gravity.CENTER));
+        disc.addView(Themes.badge(a, 96), new FrameLayout.LayoutParams(PUi.dp(a, 96), PUi.dp(a, 96), Gravity.CENTER));   // 3DECKER-NX: the logo, not the cracked peanut
         card.addView(disc, new LinearLayout.LayoutParams(PUi.dp(a, 120), PUi.dp(a, 120)));
         TextView count = PUi.text(a, number(Cracked.total(a)), 30, R.color.bn_text, 800);
         count.setFontFeatureSettings("tnum");
         count.setGravity(Gravity.CENTER);
         PUi.add(card, count, 6, PUi.wrap());
-        TextView label = PUi.text(a, "Peanuts cracked", 15, R.color.bn_text, 700);
+        TextView label = PUi.text(a, "Circuits lit", 15, R.color.bn_text, 700);
         label.setGravity(Gravity.CENTER);
         PUi.add(card, label, 0, PUi.wrap());
-        card.setContentDescription(number(Cracked.total(a)) + " peanuts cracked");
-        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " peanuts cracked"); };
+        card.setContentDescription(number(Cracked.total(a)) + " circuits lit");
+        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " circuits lit"); };
         card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) { Cracked.listen(a, update); update.run(); Cracked.settle(a); }
             @Override public void onViewDetachedFromWindow(View v) { Cracked.unlisten(update); }

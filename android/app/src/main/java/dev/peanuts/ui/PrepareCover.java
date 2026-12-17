@@ -179,6 +179,8 @@ public final class PrepareCover extends FrameLayout {
         @Override protected void onDetachedFromWindow() { if (anim != null) { anim.cancel(); anim = null; } super.onDetachedFromWindow(); }
 
         @Override protected void onDraw(Canvas c) {
+            // 3DECKER-NX: the 3decker-NX logo charging, a layer a third, in place of the peanut (which stays for a build without the logo)
+            if (LogoSpark.charge(c, getContext(), getWidth(), getHeight(), shown, anim != null ? rock / (float) (2 * Math.PI) : -1f)) return;
             float s = Math.min(getWidth(), getHeight()) / 108f * 1.16f;   // (the shell is 70 of the 108 units high: most of its round card)
             c.save();
             c.translate(getWidth() / 2f - 54 * s, getHeight() / 2f - 55 * s);

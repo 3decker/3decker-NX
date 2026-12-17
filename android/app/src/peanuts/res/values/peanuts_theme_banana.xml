@@ -17,6 +17,10 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:alertDialogTheme">@style/Theme.Banana.Dialog</item>
+        <!-- 3DECKER-NX: the launch screen: the logo with the current climbing its layers (drawable/tdx_splash), on the icon's own navy -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/tdx_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">1000</item>
+        <item name="android:windowSplashScreenBackground">#FF1F2D3A</item>
         <!-- 3DECKER-NX: the 3decker theme's colours (PeanutsColors.Deck) before the app puts its theme on -->
         <item name="pnBg">#FF121A24</item>
         <item name="pnCard">#FF1A2532</item>

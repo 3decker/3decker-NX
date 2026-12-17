@@ -449,5 +449,5 @@ public final class Rail {
     }
 
     /** A tab's title in the header ("General", the menu's own settings, reads Menu settings) */
-    public static String titleOf(String tab) { return "General".equals(tab) ? "Menu settings" : tab; }
+    public static String titleOf(String tab) { return "General".equals(tab) ? "Menu settings" : "Peanuts".equals(tab) ? "3decker-NX" : tab; }   // 3DECKER-NX: the app's tab by its name
 }

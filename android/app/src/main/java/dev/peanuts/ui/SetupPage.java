@@ -213,6 +213,7 @@ final class SetupPage {
             logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             int pad = PUi.dp(a, 28);
             logo.setPadding(pad, pad, pad, pad);
+            LogoSpark.attach(logo, LogoSpark.CLIMB);
             tile.addView(logo, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
         }
         col.addView(tile, new LinearLayout.LayoutParams(0, 0));

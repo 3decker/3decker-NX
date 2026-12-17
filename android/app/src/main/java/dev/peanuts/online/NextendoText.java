@@ -11,8 +11,8 @@ public final class NextendoText {
     // ---- Settings › Users: the chosen user's Online account row ----
     public static final String ROW = "Online account";
     public static final String NOT_CONNECTED = "Nextendo, not connected. For games' own online modes.";
-    public static final String PEANUTS_ONLINE = "Peanuts Online", NOT_CONNECTED_SHORT = "Nextendo, not connected";   // a phone: the user's Peanuts Online button
-    public static final String NO_APPLICATION = "This version of Peanuts can't sign in to Nextendo.";
+    public static final String PEANUTS_ONLINE = "3decker-NX Online", NOT_CONNECTED_SHORT = "Nextendo, not connected";   // a phone: the user's Peanuts Online button
+    public static final String NO_APPLICATION = "This version of 3decker-NX can't sign in to Nextendo.";
     public static final String CONNECT = "Connect", DISCONNECT = "Disconnect", SIGN_IN_AGAIN = "Sign in again";
     /** While the browser has the sign-in: the player's own way out of it */
     public static final String CANCEL = "Cancel", CANCEL_SPOKEN = "Cancel the sign-in";
@@ -36,8 +36,8 @@ public final class NextendoText {
     public static String refused(OnlineStatus.Reason r) {
         if (r == null) return null;
         switch (r) {
-            case APP_SUSPENDED: return "Nextendo turned this version of Peanuts away for now.";
-            case APP_BLOCKED: return "This Nextendo account blocked Peanuts. Allow it again under the account's apps on nextendo.network.";
+            case APP_SUSPENDED: return "Nextendo turned this version of 3decker-NX away for now.";
+            case APP_BLOCKED: return "This Nextendo account blocked 3decker-NX. Allow it again under the account's apps on nextendo.network.";
             case EMAIL_NOT_VERIFIED: return "Nextendo needs a confirmed e-mail address. Confirm it on nextendo.network.";
             case DISCORD_NOT_LINKED: return "Nextendo needs a linked Discord account. Link it on nextendo.network.";
             case ACCOUNT_SUSPENDED: return "Nextendo suspended this account. nextendo.network says more.";
@@ -88,7 +88,7 @@ public final class NextendoText {
     public static final String NO_FRIENDS = "No friends on Nextendo yet. Add one with their friend code.";
     public static final String LIST_CUT = "Nextendo sent more than 300. These are the first 300.";
     public static final String FRIEND_CODE_HINT = "SW-1234-5678-9012";
-    public static final String FRIEND_CODE_LINE = "Your friend's code is on their account page in Peanuts, or on nextendo.network.";
+    public static final String FRIEND_CODE_LINE = "Your friend's code is on their account page in 3decker-NX, or on nextendo.network.";
     public static final String CODE_FORM = "A friend code has two letters and twelve digits, like SW-1234-5678-9012.";
     public static String sendTitle(String code) { return "Send a friend request to " + code + "?"; }
     public static String acceptTitle(String name) { return "Accept " + name + " as a friend?"; }
@@ -101,8 +101,8 @@ public final class NextendoText {
     public static String blockText(String name) { return "Blocking ends your friendship with " + name + " and moves them to Blocked. You can unblock them there."; }
     public static final String NEEDS_SIGN_IN = "This needs one more sign-in";
     public static final String SIGN_IN_RAN_OUT = "The sign-in to Nextendo ran out. Sign in again to see this.";
-    public static final String NOT_KEPT = "Peanuts couldn't keep that. Try again.";
-    public static final String NEEDS_SIGN_IN_TEXT = "This sign-in is from before Peanuts showed friends and play history. Sign in once more and allow them on Nextendo's page.";
+    public static final String NOT_KEPT = "3decker-NX couldn't keep that. Try again.";
+    public static final String NEEDS_SIGN_IN_TEXT = "This sign-in is from before 3decker-NX showed friends and play history. Sign in once more and allow them on Nextendo's page.";
 
     // ---- A new flag, on Nextendo's profile too (the profil scope) ----
     public static String profileFlagTitle(String country) { return "Show " + country + " on your Nextendo profile too?"; }
@@ -135,10 +135,10 @@ public final class NextendoText {
     static String trouble(String outcome, int code, int kind) {
         switch (outcome) {
             case "NETWORK": case "UNAVAILABLE": return "Nextendo didn't answer. Check the connection and try again.";
-            case "WAITING": return "Nextendo asked Peanuts to wait a moment. Try again shortly.";
+            case "WAITING": return "Nextendo asked 3decker-NX to wait a moment. Try again shortly.";
             case "NOT_GRANTED": return NEEDS_SIGN_IN + ".";
             case "SIGNED_OUT": case "SIGN_IN_AGAIN": return "The sign-in to Nextendo ran out. Sign in again under Users.";
-            case "APP_SUSPENDED": return "Nextendo turned this version of Peanuts away for now.";
+            case "APP_SUSPENDED": return "Nextendo turned this version of 3decker-NX away for now.";
             default:
                 if (kind == TROUBLE_REQUEST && code == 404) return "Nextendo knows no player with this friend code.";
                 if (kind == TROUBLE_REQUEST && code == 400) return "That's your own friend code.";
@@ -154,12 +154,12 @@ public final class NextendoText {
     public static final String NOTICE_TITLE = "Online play with Nextendo";
     public static final String NOTICE_SUBTITLE = "Shown once on this device";
     public static final String[] NOTICE = {
-        "Online play connects a game to Nextendo Network (nextendo.network), an independent community service. It is not part of Peanuts Native or Nintendo.",
+        "Online play connects a game to Nextendo Network (nextendo.network), an independent community service. It is not part of 3decker-NX or Nintendo.",
         "Nextendo gets your Nextendo account, the game and its version, and your internet address.",
         "In a match, the other players' consoles and phones connect to yours directly and see your name and internet address.",
         "Your friends on Nextendo see which game you play only after you turn on Show friends what I play, on your Online account in Settings › Users.",
         "Nextendo's own rules and privacy policy apply there. Only games tested for online play go online, and only without mods and cheats.",
-        "You sign in on nextendo.network. Peanuts never asks for your password.",
+        "You sign in on nextendo.network. 3decker-NX never asks for your password.",
     };
     public static final String NOT_NOW = "Not now", CONTINUE = "Continue";
 
@@ -194,7 +194,7 @@ public final class NextendoText {
             try { line = refused(OnlineStatus.Reason.valueOf(w.substring(w.indexOf(':') + 1))); } catch (IllegalArgumentException e) { /* no reason of Nextendo's */ }
             return line != null ? line : "Signed in, but Nextendo gave no online pass yet. Try again in a moment.";
         }
-        if (w.equals("wait")) return "Nextendo asked Peanuts to wait a moment. Try again in a minute. Nothing changed.";
+        if (w.equals("wait")) return "Nextendo asked 3decker-NX to wait a moment. Try again in a minute. Nothing changed.";
         if (w.equals("busy")) return "Another sign-in is still open. Finish it in the browser first.";
         if (w.equals("denied") || w.equals("mismatch") || w.equals("no_tokens")) return "The sign-in didn't finish in the browser. Nothing changed.";
         if (w.equals("no_application")) return NO_APPLICATION;
@@ -322,19 +322,19 @@ public final class NextendoText {
     public static Say say(Reach reach, boolean turnedOff, OnlineStatus.Reason reason, int mods, boolean expired, String user, String account, String required, String installed) {
         if (turnedOff) return new Say("Off for this game", "Online play is off for this game.", Way.TURN_ON, "Turn on");
         if (reason != null && reason != OnlineStatus.Reason.AVAILABLE) switch (reason) {
-            case NO_APPLICATION: return new Say("Not in this version of Peanuts", NO_APPLICATION, Way.NONE, null);
+            case NO_APPLICATION: return new Say("Not in this version of 3decker-NX", NO_APPLICATION, Way.NONE, null);
             case SIGNED_OUT:
                 return expired ? new Say("Sign in again", user + "'s sign-in to Nextendo ran out.", Way.SIGN_IN_AGAIN, SIGN_IN_AGAIN)
                                : new Say("Connect an online account", noAccount(user), Way.CONNECT, CONNECT);
             case NOT_VERIFIED: return new Say("Not on Nextendo right now", "Nextendo doesn't offer online play for this game right now.", Way.NONE, null);
-            case CATALOG_UNKNOWN: return new Say("Checking Nextendo's game list", "Peanuts hasn't read Nextendo's list of games and versions yet. It does with an internet connection.", Way.NONE, null);
+            case CATALOG_UNKNOWN: return new Say("Checking Nextendo's game list", "3decker-NX hasn't read Nextendo's list of games and versions yet. It does with an internet connection.", Way.NONE, null);
             case NEEDS_UPDATE:
                 return new Say(required == null ? "Needs another version" : "Needs version " + required,
                         (required == null ? "Nextendo plays another version of this game." : version(required, installed)) + " Import the update, then build the game again.",
                         Way.BUILD, "Build");
-            case BUILD_UNKNOWN: return new Say("Build the game first", "Peanuts doesn't know this game's build yet. Build it once, then it can go online.", Way.BUILD, "Build");
+            case BUILD_UNKNOWN: return new Say("Build the game first", "3decker-NX doesn't know this game's build yet. Build it once, then it can go online.", Way.BUILD, "Build");
             case APP_SUSPENDED: return new Say("Turned away by Nextendo", refused(reason), Way.NONE, null);
-            case APP_BLOCKED: return new Say("Peanuts is blocked on Nextendo", user + "'s Nextendo account blocked Peanuts. Allow it again under the account's apps.", Way.NEXTENDO, NEXTENDO);
+            case APP_BLOCKED: return new Say("3decker-NX is blocked on Nextendo", user + "'s Nextendo account blocked 3decker-NX. Allow it again under the account's apps.", Way.NEXTENDO, NEXTENDO);
             case EMAIL_NOT_VERIFIED: return new Say("Confirm your e-mail on Nextendo", "Nextendo needs a confirmed e-mail address before online play.", Way.NEXTENDO, NEXTENDO);
             case DISCORD_NOT_LINKED: return new Say("Nextendo needs your Discord linked", "Nextendo needs a linked Discord account before online play.", Way.NEXTENDO, NEXTENDO);
             case ACCOUNT_SUSPENDED: return new Say("Account suspended on Nextendo", "Nextendo suspended " + user + "'s account. nextendo.network says more.", Way.NEXTENDO, NEXTENDO);
@@ -342,7 +342,7 @@ public final class NextendoText {
             case ACCOUNT_UNKNOWN: return new Say("Sign in again", "Nextendo doesn't know " + user + "'s account anymore.", Way.SIGN_IN_AGAIN, SIGN_IN_AGAIN);
             case ONLINE_ELSEWHERE: return new Say("Online on another device", user + "'s Nextendo account plays online somewhere else right now. Here it works a few minutes after that game ends.", Way.NONE, null);
             case ACCOUNT_REFUSED: return new Say("Held back by Nextendo", "Nextendo holds " + user + "'s account back from online play right now. nextendo.network says why.", Way.NEXTENDO, NEXTENDO);
-            case NO_GAME_TOKEN: return new Say("Renewing the online pass", user + "'s online pass needs renewing. Peanuts renews it while it has internet, then the game can go online.", Way.NONE, null);
+            case NO_GAME_TOKEN: return new Say("Renewing the online pass", user + "'s online pass needs renewing. 3decker-NX renews it while it has internet, then the game can go online.", Way.NONE, null);
             default: break;
         }
         if (mods > 0) return new Say("Off while mods or cheats are on",

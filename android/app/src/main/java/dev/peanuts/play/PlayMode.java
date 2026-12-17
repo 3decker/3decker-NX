@@ -141,7 +141,7 @@ public final class PlayMode {
         List<String> l = Nextendo.envLines(a, uid, title);   // empty when the status changed meanwhile (a sign-out, the token ran out)
         if (l.isEmpty()) { online = OnlineRun.decide(Nextendo.status(a, uid, title), false); Log.i(TAG, "online for this start: " + online); return; }
         env.addAll(l);
-        Log.i(TAG, "online for this start: on" + (LocalStart.on() ? ", with Peanuts Local" : ""));
+        Log.i(TAG, "online for this start: on" + (LocalStart.on() ? ", with 3decker-NX Local" : ""));
     }
 
     /** This run's online play: on, or why not (OnlineRun.NONE before a start, and in a run PlayMode did not start) */

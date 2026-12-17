@@ -449,7 +449,7 @@ public final class PUi {
         b.setIncludeFontPadding(false);
         b.setTextColor(col(c, textColor(k)));
         style(c, b, k, 14);
-        b.setOnClickListener(l);
+        b.setOnClickListener(k == Kind.PRIMARY && l != null ? v -> { LogoSpark.sweep(v); l.onClick(v); } : l);   // 3DECKER-NX: a light sweep on a primary button's tap
         return b;
     }
 
@@ -480,7 +480,7 @@ public final class PUi {
             addView(label, lp);
             setIcon(drawable);
             setContentDescription(s);
-            setOnClickListener(l);
+            setOnClickListener(k == Kind.PRIMARY && l != null ? v -> { LogoSpark.sweep(v); l.onClick(v); } : l);   // 3DECKER-NX: the primary action's light sweep
         }
 
         public void setText(CharSequence s) { label.setText(s); setContentDescription(s); }

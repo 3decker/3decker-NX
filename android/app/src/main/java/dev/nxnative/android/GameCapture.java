@@ -79,7 +79,7 @@ final class GameCapture {
         ContentValues v = new ContentValues();
         v.put(MediaStore.Images.Media.DISPLAY_NAME, name + ".png");
         v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-        v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Peanuts");
+        v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/3decker-NX");
         v.put(MediaStore.Images.Media.IS_PENDING, 1);
         Uri uri = null;
         try {
@@ -91,7 +91,7 @@ final class GameCapture {
             v.clear();
             v.put(MediaStore.Images.Media.IS_PENDING, 0);
             a.getContentResolver().update(uri, v, null, null);
-            Native.note("capture: saved Pictures/Peanuts/" + name + ".png");
+            Native.note("capture: saved Pictures/3decker-NX/" + name + ".png");
             return true;
         } catch (java.io.IOException | RuntimeException e) {
             Native.note("capture: not saved: " + e);

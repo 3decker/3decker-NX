@@ -225,7 +225,7 @@ public final class ThemePage extends Activity {
         if (out == 0 || in == 0) return null;
         if (custom) r.addView(fileButton(out, "pack_out", "Export Custom to a file", v -> {
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
-                    .putExtra(Intent.EXTRA_TITLE, "Peanuts Custom theme.zip");
+                    .putExtra(Intent.EXTRA_TITLE, "3decker-NX Custom theme.zip");
             pick(i, REQ_EXPORT);
         }));
         r.addView(fileButton(in, "pack_in", "Import a theme from a file", v ->
@@ -416,7 +416,7 @@ public final class ThemePage extends Activity {
                         }
                     }
                     done = unlocked != null ? Themes.name(unlocked) + " is unlocked. Happy holidays!"
-                            : ok ? null : request == REQ_PICTURE ? "That file is not a picture this phone can read." : "That file is not a theme from Peanuts Native.";
+                            : ok ? null : request == REQ_PICTURE ? "That file is not a picture this phone can read." : "That file is not a theme from 3decker-NX.";
                 }
             } catch (java.io.IOException | SecurityException e) {
                 Log.w(TAG, "Custom " + request + ": " + e);
