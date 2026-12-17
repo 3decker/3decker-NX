@@ -86,11 +86,25 @@ if (-not $SpirvVal) {
     else {
         $c = Get-Command spirv-val -ErrorAction SilentlyContinue
         if ($c) { $SpirvVal = $c.Source }
-        elseif (Test-Path "$Root\spirv-tools") { $f = Get-ChildItem "$Root\spirv-tools" -Recurse -Filter spirv-val.exe | Select-Object -First 1; if ($f) { $SpirvVal = $f.FullName } }
+        else {
+            # 3decker-pc\spirv-tools on this run's work drive first, then on every other drive (a game on C: with the tools put on D: before)
+            $roots = @("$Root\spirv-tools") + @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | Where-Object { $_.Root } | ForEach-Object { Join-Path $_.Root '3decker-pc\spirv-tools' })
+            foreach ($r in $roots) {
+                if (-not (Test-Path $r)) { continue }
+                $f = Get-ChildItem $r -Recurse -Filter spirv-val.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($f) { $SpirvVal = $f.FullName; break }
+            }
+        }
         if (-not $SpirvVal -and $env:VULKAN_SDK -and (Test-Path "$env:VULKAN_SDK\Bin\spirv-val.exe")) { $SpirvVal = "$env:VULKAN_SDK\Bin\spirv-val.exe" }
+        # the Vulkan SDK's default folder, newest first: found even in a terminal opened before the SDK was installed (VULKAN_SDK not set there yet)
+        if (-not $SpirvVal -and (Test-Path 'C:\VulkanSDK')) {
+            $f = Get-ChildItem 'C:\VulkanSDK' -Directory -ErrorAction SilentlyContinue | Sort-Object { try { [version]$_.Name } catch { [version]'0.0' } } -Descending |
+                ForEach-Object { Join-Path $_.FullName 'Bin\spirv-val.exe' } | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if ($f) { $SpirvVal = $f }
+        }
     }
 }
-if (-not $CodeOnly -and -not $PushOnly -and -not $SpirvVal) { Stop-Prep "spirv-val.exe (SPIRV-Tools) was not found. Put SPIRV-Tools' bin folder in $Root\spirv-tools (or install the Vulkan SDK), then run this again." }
+if (-not $CodeOnly -and -not $PushOnly -and -not $SpirvVal) { Stop-Prep "spirv-val.exe (SPIRV-Tools) was not found. Install the Vulkan SDK (vulkan.lunarg.com), or put SPIRV-Tools' bin folder in $Root\spirv-tools, or give its path with -SpirvVal, then run this again." }
 
 function Invoke-Py([string[]]$a) {
     # pc_tools.py: progress lines, then one JSON line
