@@ -1,5 +1,31 @@
 # Changelog de 3decker-NX
 
+## 1.1.5 (sin publicar)
+
+- **Mario Kart World 1.9.0 sin el aviso "Unsupported game version":** la app la reconoce como versión soportada y abre sin pedir **Play anyway**. Prepararla de cero todavía pasa por **Try anyway**.
+
+## 1.1.4 (sin publicar)
+
+- **El jugador de Switch 2 con el logo de 3decker-NX:** el primer ícono de jugador (antes la estrella fugaz de Asterwake) es tu logo, en el botón de arriba y en la página de jugadores.
+
+## 1.1.3 (sin publicar)
+
+- **Switch 2 sin rastro de Asterwake en pantalla:** los textos dicen 3decker-NX, el logo de 3decker reemplaza la nave de Asterwake (y su parpadeo), y el enlace de GitHub lleva a 3decker-NX (la ayuda de los logs sigue en los documentos de Asterwake). El crédito al motor Asterwake (GPL-3.0) queda en Ajustes.
+- **El fondo de Switch 2 con la cuadrícula de 3decker**, y el usuario en cian.
+- **Títulos completos en la pantalla de afuera:** "3decker-NX" se achica para caber al lado de los botones, en Home y en Switch 2.
+- **El librito de Home lleva a la página de 3decker-NX** en GitHub.
+- **Drivers Turnip en el lado Switch 2:** vienen los tres de Asterwake (Turnip_c5ef4bd_universal_oq, el de "sin esperas de consultas" y el v27.0.0-R3). Mario Kart World 1.9.0 se cerraba con el driver de Qualcomm del teléfono; con Turnip c5ef4bd corría estable en Asterwake.
+- **Captain Toad: Treasure Tracker 1.3.0:** la update v196608 queda registrada, así que se prepara sin **Try anyway** (con sus dos DLC). Corre a 60 fps en el Fold 6.
+
+## 1.1.2 (sin publicar)
+
+- **Switch 2 con el look de 3decker-NX:** el lado Switch 2 usa los colores de 3decker (azul marino, cian y violeta), su fondo, tu logo y el título "3decker-NX / Switch 2".
+- **Botón Switch 2 más claro:** en Home, un control con la palabra "Switch 2" al lado.
+
+## 1.1.1 (sin publicar)
+
+- **Mario Kart World 1.9.0 en el lado Switch 2:** el límite de 30 y 20 fps mantiene la velocidad normal de las carreras, y la relación de aspecto (21:9, 4:3, 10:9, 1:1) funciona como en 1.8.0. La 1.9.0 se prepara con **Try anyway**.
+
 ## 1.1.0 (sin publicar)
 
 - **Switch 1 y Switch 2 en una sola app:** el motor de Switch 2 de Asterwake 1.3.4 (GPL-3.0, github.com/Link-248/asterwake) viene dentro de 3decker-NX. Toca **Switch 2** arriba en Home para abrir su biblioteca, con sus 13 juegos de Switch 2. Sus packs, saves, keys y ajustes van aparte de los de Switch 1.
