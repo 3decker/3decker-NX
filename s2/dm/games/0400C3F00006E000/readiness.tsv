@@ -6,7 +6,9 @@
 status	playable
 
 # Memory: plays on the 16 GB phone (14.66 GiB totalMem; earlier builds were stopped there by the low-memory killer about 20 s in, the note); nothing less has run it
-required	ram_gib	14	Memory: the game needs a 16 GB phone (14 GiB reported); 12 GB phones run out of memory
+# 3DECKER-NX: a 12 GB phone plays it too: a Galaxy Z Fold 6 (10.9 GiB totalMem, Adreno 750, Turnip c5ef4bd) raced 1.9.0 for minutes without being killed (2026-12-17),
+# so 12 GB phones pass and 8 GB ones (about 7.3 GiB) do not
+required	ram_gib	10	Memory: the game needs a 12 GB phone (10 GiB reported); 8 GB phones run out of memory
 
 # The shader library: 168 compute shaders take 49,152 bytes of shared memory (shader_facts.tsv), more than Vulkan's minimum of 16 KiB. The tested phone reports 32,768
 # (Adreno 840, Qualcomm 718a07726a) and the game still reaches its first frames there, so the row is degraded, not required: what those dispatches do above the limit

@@ -1,5 +1,9 @@
 # Changelog de 3decker-NX
 
+## 1.1.6 (sin publicar)
+
+- **Mario Kart World en teléfonos de 12 GB sin "Try anyway":** el chequeo de memoria pedía un teléfono de 16 GB; ahora pide 12 GB, porque corre en el Galaxy Z Fold 6.
+
 ## 1.1.5 (sin publicar)
 
 - **Mario Kart World 1.9.0 sin el aviso "Unsupported game version":** la app la reconoce como versión soportada y abre sin pedir **Play anyway**. Prepararla de cero todavía pasa por **Try anyway**.
