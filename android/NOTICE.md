@@ -157,3 +157,5 @@ The Android adaptation keeps the game's original aspect field and corrects its c
 `dm/host/android/` so the Mac and iPhone host builds do not include it; the MIT files retain their own license.
 
 3decker-NX Legacy carries a Turnip build (Turnip 27.0.0-R2, `assets/gpu_drivers/`, from [StevenMXZ/Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers), release v39), Mesa's Vulkan driver for Adreno GPUs: Mesa is under the MIT license (Copyright the Mesa authors). It is installed as a selectable GPU driver; the app runs on the system's driver unless the player picks it. The idea is Cherry Native Legacy's.
+
+The PC prepare tool ([`tools/pc-prep`](../tools/pc-prep/README.md)) carries Ryujinx build files and three GLSL helper files in `tools/pc-prep/ryujinx-extra/` (MIT License, Copyright (c) Ryujinx Team and Contributors; `ryujinx-extra/LICENSE.txt`), which the APK's tools need to build the shader translator on Windows. It runs the APK's own Asterwake (GPL-3.0) and Peanuts tools unchanged.

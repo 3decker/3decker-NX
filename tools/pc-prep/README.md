@@ -7,13 +7,15 @@ have installed**, so the app on your phone takes the pack as one it made itself.
 It works for Switch 1 games (3decker-NX's engine) and Switch 2 games (the Asterwake side). The script picks the right tools for
 the game the same way the app does.
 
+A step-by-step guide in Spanish, for the app and this tool: [docs/tutorial](../../docs/tutorial/README.md#7-preparar-juegos-en-la-pc-herramienta-pc-prep).
+
 ## What you need
 
 - A Windows 10/11 PC (64-bit), with about 2 GB free for the tools and a few GB for each pack and its work files.
 - **Python 3.14** (python.org, Windows installer, 64-bit).
 - **.NET 10 SDK** (`winget install Microsoft.DotNet.SDK.10`). The script builds the shader translator from the APK's own
   sources, which takes the SDK, not just the runtime.
-- **SPIRV-Tools** (`spirv-val.exe`): put the `bin` folder of a SPIRV-Tools Windows build in `D:\3decker-pc\spirv-tools\`,
+- **SPIRV-Tools** (`spirv-val.exe`): put the `bin` folder of a SPIRV-Tools Windows build in `3decker-pc\spirv-tools\` (on the game's drive; see below),
   or install the Vulkan SDK.
 - The **3decker-NX APK** your phone runs (the same version), or the phone itself with USB debugging and
   [adb](https://developer.android.com/tools/releases/platform-tools) (then use `-FromPhone`).
@@ -26,12 +28,12 @@ the game the same way the app does.
 2. Make the pack:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "D:\Games\Kirby.nup" -Apk "D:\Downloads\3decker-nx-1.2.0.apk"
+   powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "E:\Games\Kirby.nup" -Apk "E:\Downloads\3decker-nx-1.3.0.apk"
    ```
 
    or, with the phone connected, `-FromPhone` instead of `-Apk` (the script only reads the installed APK from it).
    The script prints the game, which side of the app runs it, the time it took and the pack folder
-   (default `D:\3decker-pc\packs\<title ID>`). Use `-Root <folder>` if you have no D: drive.
+   (default `<game's drive>\3decker-pc\packs\<title ID>`, for example `E:\3decker-pc\packs\<title ID>` for a game on E:). Use `-Root <folder>` to put everything somewhere else.
 3. Copy the pack to the phone. Close the game on the phone first, then either:
    - run the same command with `-Push` (or `-PushOnly` for a pack you made before). The script checks that the phone has the same
      app version and copies the pack where the app looks for it:
@@ -51,9 +53,9 @@ The first run of each app version also unpacks that APK's tools and builds its t
 - **Unreal games with Oodle compression** (for example Yoshi and the Mysterious Book) cannot have their shaders split on Windows:
   there is no Oodle decoder for Windows. The script says so. Run it with `-CodeOnly` to make the pack without its shaders (the
   code rewrite, the slow part for such games, works on the PC), copy it to the phone, and let the phone's Prepare build the shaders.
-- Nothing is written beside your game: the tools' work files go to `D:\3decker-pc\games\<title ID>-work`, next to a link
-  to the game (removing `D:\3decker-pc\games` never removes the game itself).
-- Each run writes a log to `D:\3decker-pc\logs\`.
+- Nothing is written beside your game: the tools' work files go to `3decker-pc\games\<title ID>-work` on the game's drive, next to a link
+  to the game (removing `3decker-pc\games` never removes the game itself). That drive needs a few GB free per game.
+- Each run writes a log to `3decker-pc\logs\` on the same drive.
 
 ## Never share packs
 
@@ -69,5 +71,14 @@ never upload, send or share them.
 | `pack_fast.py` | runs the APK's own `scripts/pack_android.py` unchanged, with the shader translation in parallel |
 | `vk_shards.py` | the parallel shader translation (several processes into one result folder; the library is the same as a single process makes) |
 | `tool_lock_pc.py.txt` | the one change made to the unpacked tools: the translator built on the PC counts as the APK's when it was built from the same sources (`AW_PC_TREE`) |
-| `ryujinx-extra/` | build files the APK's tools leave out, needed to build the translator |
+| `ryujinx-extra/` | build files the APK's tools leave out, needed to build the translator (from Ryujinx, MIT: see Credits) |
 | `devcheck/` | for developers: runs the launcher's own pack checks on a PC pack on the JVM (needs this repository and a JDK) |
+
+## Credits
+
+- **Ryujinx** (MIT License, Copyright (c) Ryujinx Team and Contributors): the shader translator the APK's tools build on the PC is
+  based on Ryujinx's shader code, and `ryujinx-extra/` holds Ryujinx build files and shader helper files. The license is in
+  `ryujinx-extra/LICENSE.txt` (and `ryujinx-extra/src/Spv.Generator/LICENSE` for Spv.Generator).
+- **Asterwake** (GPL-3.0) for the Switch 2 tools, and **Peanuts / nxnative** for the Switch 1 tools: the script runs their own
+  `pack_android.py` from the APK unchanged.
+- SPIRV-Tools (Khronos, Apache-2.0) validates the shaders; it is not included here.

@@ -81,6 +81,8 @@ What it adds over Peanuts Native:
 
 **Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. The Mali APK's Switch 1 engine is MaliPeanutGPT's by its developers (MIT), as Cherry Native carries it, with Granite's BCn shaders by Hans-Kristian Arntzen (MIT), BOTWRecompAndroid's ASTC decoder (MIT) and bc_decoder (MPL-2.0). The Switch 2 side is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 (in `s2/`, with its own credits and license). Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
 
+**Tutorial (en español).** Step by step, from installing the app to playing Switch 1 and Switch 2 games, and preparing games on a Windows PC: [docs/tutorial](docs/tutorial/README.md).
+
 **No games included.** The app ships no game, key, firmware or game file. You need your own legally dumped games and keys.
 
 **Following upstream.** This repository keeps `upstream` pointing at igawa6/peanuts-native; new Peanuts Native releases are merged in.

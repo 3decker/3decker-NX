@@ -10,7 +10,8 @@ so the phone takes the pack as one of its own. See README.md.
   -AppId      the app's package (default dev.threedecker.nx).
   -TitleId    the title to prepare when it cannot be found from the game (a collection's member).
   -Out        the pack folder (default <Root>\packs\<title ID>). Its work folder is <Out>\..\<title ID>-work.
-  -Root       where tools, packs and logs go (default D:\3decker-pc).
+  -Root       where tools, packs and logs go (default: a 3decker-pc folder at the root of the game's drive, e.g. E:\3decker-pc for a game on E:; it keeps the game's link
+              a hard link and needs a few GB per pack).
   -Push       copy the pack to the phone afterwards (adb), where the app looks for it. With -PushOnly: only that, for a pack made before.
   -DryRun     with -Push: print the adb commands, change nothing on the phone.
   -CodeOnly   the pack without its shader library (the code only): for a game whose shaders cannot be split on Windows (Oodle); the phone builds them.
@@ -23,7 +24,7 @@ param(
     [string]$AppId = 'dev.threedecker.nx',
     [string]$TitleId,
     [string]$Out,
-    [string]$Root = 'D:\3decker-pc',
+    [string]$Root,
     [switch]$Push,
     [switch]$PushOnly,
     [switch]$DryRun,
@@ -39,6 +40,13 @@ $ErrorActionPreference = 'Continue'   # (Windows PowerShell 5.1 turns a native t
 $here = $PSScriptRoot
 $adb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 if (-not (Test-Path $adb)) { $c = Get-Command adb -ErrorAction SilentlyContinue; if ($c) { $adb = $c.Source } }
+# The work folder: on the game's own drive unless -Root says otherwise (a hard link to the game needs the same drive, and that drive holds games, so it has room)
+if (-not $Root) {
+    $drive = $null
+    try { $drive = [IO.Path]::GetPathRoot([IO.Path]::GetFullPath($Game)) } catch { }
+    if (-not $drive -or -not (Test-Path $drive)) { $drive = [IO.Path]::GetPathRoot($here) }
+    $Root = Join-Path $drive '3decker-pc'
+}
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 New-Item -ItemType Directory -Force "$Root\logs" | Out-Null
 $script:log = "$Root\logs\prep-$stamp.log"
