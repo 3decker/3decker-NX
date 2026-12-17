@@ -630,9 +630,18 @@ final class Profile {
         if (other != null)   // a dump of the game alone, whose other program (a Switch 2 Edition) this APK runs: say what the dump lacks (Pack.playableIdOf)
             return "These game files hold only the Switch game. This app version runs " + other.name + ", which they do not hold. Dump the game again with its "   // PEANUTS: build text in the player's words (0.1.8)
                     + "Nintendo Switch 2 Edition upgrade, then add the new game files.";
+        if (titleId != null && titleId.startsWith("04") && s2Present())   // 3DECKER-NX: a Switch 2 game this side has no profile of: the Switch 2 side may run it
+            return (name == null || name.isEmpty() || name.equals(titleId) ? "This Switch 2 game (" + titleId + ")" : name) + " runs on the Switch 2 side of this app: "
+                    + "tap Switch 2 at the top of Home and add its game files there.";
         String notAdded = kitNotAdded(titleId);   // PEANUTS: a game the build kit index names and does not add (a profile with code): say why
         if (notAdded != null) return "This app version does not include " + (name == null || name.isEmpty() || name.equals(titleId) ? "this game, " + titleId : name) + ": " + notAdded + ".";
         return notIncluded(titleId, name);
+    }
+
+    /** 3DECKER-NX: whether this APK has the Switch 2 side (android/s2lib), by name: this class is also compiled alone on the JVM (the launcher's tests) */
+    private static boolean s2Present() {
+        try { Class.forName("dev.nxnative.android.s2.MainActivity", false, Profile.class.getClassLoader()); return true; }
+        catch (ClassNotFoundException | LinkageError e) { return false; }
     }
 
     // PEANUTS: dev.peanuts.build.Kits.notAdded by name, as kitIndex
