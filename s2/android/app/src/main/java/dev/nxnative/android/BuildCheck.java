@@ -223,6 +223,7 @@ final class BuildCheck {
             // one of the profile's builds, by its build IDs (not by the version number: a dump may keep that build's code in another package, DumpLayout)
             boolean ok = false;
             for (Map<String, String> row : sup.values()) ok |= sameBuild(row, want);
+            for (String[] a : prof.alsoBuilds()) ok |= sameBuild(Profile.buildIds(a[2]), want);   // 3DECKER-NX: game.tsv also_build rows (Mario Kart World 1.9.0)
             if (!ok) {
                 Map<String, String> row = sup.get(parse(p.version));
                 StringBuilder bad = new StringBuilder();

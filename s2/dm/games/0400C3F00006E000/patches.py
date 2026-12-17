@@ -14,6 +14,14 @@ OBS = {
     (0x1805f18, _MKW_WIDE | 2 << 13, 'a90d22c8', 'nn::ui2d text setup, before its bl to the same getter; x0 pointed at a scaled copy, pane in x21'),
     (0x17f5088, _MKW_WIDE | 3 << 13, '4f809027', 'view-projection product made on the CPU, after ldp q0,q4,[x21,#0x10]; q0 (x row) or q4 (y row) scaled'),
   ],
+  # 1.9.0 main: the same five sites, carried over from 1.8.0 with nso_fnmap.py (three exact, two near 0.99) and checked by disassembly: every word and its neighbours are 1.8.0's
+  'f5d2aabbe31e639e38132f8d23aa5e3d': [
+    (0x7c928, _MKW_WIDE | 8 << 8, 'bd00b100', 'layer camera aspect store (str s0,[x8,#0xb0]), 1.8.0 main+0x8a6d8'),
+    (0x7c9d8, _MKW_WIDE | 11 << 8, 'bd00b160', 'the same store in the second copy of the loop (str s0,[x11,#0xb0]), 1.8.0 main+0x8a788'),
+    (0x183511c, _MKW_WIDE | 1 << 13, 'bd00df20', 'nn::ui2d draw constant-buffer setup, before its bl to the projection getter (main+0x182ee00), 1.8.0 main+0x17f3c1c'),
+    (0x1847418, _MKW_WIDE | 2 << 13, 'a90d22c8', 'nn::ui2d text setup, before its bl to the same getter, 1.8.0 main+0x1805f18'),
+    (0x1836588, _MKW_WIDE | 3 << 13, '4f809027', 'view-projection product made on the CPU, after ldp q0,q4,[x21,#0x10], 1.8.0 main+0x17f5088'),
+  ],
 }
 
 # How general each patch is and could be (dm/tools/docs_patches.py "Binding", listed in docs/agents/game-patches.md)

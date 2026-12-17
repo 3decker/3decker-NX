@@ -74,7 +74,10 @@ if (!(nxPackEngine in ['fake', 'native'])) throw new GradleException("nxPackEngi
 def repo = file('../..')
 nxGames.each { g -> if (!new File(repo, "dm/games/$g/game.tsv").isFile()) throw new GradleException("nxGames: $g has no profile (dm/games/$g/game.tsv)") }
 def tsvRows = { String game, String key -> def t = new File(repo, "dm/games/$game/game.tsv"); t.isFile() ? t.readLines().findAll { it.startsWith(key + '\t') }.collect { it.split('\t') } : [] }
-def buildsOf = { String game -> tsvRows(game, 'build').collect { c -> def m = (c[1] =~ /\d+/); (m.find() ? m.group() : c[1]) + (c.size() > 2 && c[2] ==~ /\d+(\.\d+)+/ ? ' @' + c[2] : '') + ' ' + c.drop(3).join(' ') }.join(';') }   // "<version> [@<display version>] <module>=<build ID> ..."
+def buildRow = { String plus, c -> def m = (c[1] =~ /\d+/); plus + (m.find() ? m.group() : c[1]) + (c.size() > 2 && c[2] ==~ /\d+(\.\d+)+/ ? ' @' + c[2] : '') + ' ' + c.drop(3).join(' ') }
+// 3DECKER-NX: also_build rows (another build of a version a build row already has: Mario Kart World 1.9.0 beside 1.8.0, both version 0) follow as "+<version> ...", which
+// Profile.buildMap and display skip and Profile.alsoBuilds reads: the launcher takes a pack of one as supported; the pack tools read build rows only
+def buildsOf = { String game -> (tsvRows(game, 'build').collect { buildRow('', it) } + tsvRows(game, 'also_build').collect { buildRow('+', it) }).join(';') }   // "<version> [@<display version>] <module>=<build ID> ..."
 def nameOf = { String game -> tsvRows(game, 'name').collect { it[1] }.find() ?: game }
 def defineOf = { String path, String name -> def f = new File(repo, path); def m = f.isFile() ? (f.text =~ /#define\s+${name}\s+"([^"]*)"/) : null; (m != null && m.find()) ? m.group(1) : 'unknown' }
 // the older VK chains a library of this DMSH_VK_CHAIN is known to take over without a sampled check (dm/gfx/vk_android/vka_known_transitions.tsv, android/SHADERS.md Known transitions)

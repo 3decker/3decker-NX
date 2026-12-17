@@ -777,6 +777,7 @@ final class Profile {
     String supportedShort() {
         List<String> all = new ArrayList<>();
         for (Long v : buildMap().keySet()) { String d = display(v); all.add(d != null ? d : versionName(v)); }
+        for (String[] a : alsoBuilds()) if (a[1] != null && !all.contains(a[1])) all.add(a[1]);   // 3DECKER-NX
         return String.join(" or ", all);
     }
 
@@ -795,6 +796,28 @@ final class Profile {
             if (c.length > 1 && c[0].equals(String.valueOf(v))) for (String t : c) if (t.startsWith("@")) return t.substring(1);
         }
         return null;
+    }
+
+    /** 3DECKER-NX: game.tsv's also_build rows ("+<version> [@<display>] <module>=<build ID> ...", build.gradle buildsOf), other builds of a version a build row has
+     *  (Mario Kart World 1.9.0 beside 1.8.0, both the base game): {version, display or null, "module=id module=id ..."} each */
+    List<String[]> alsoBuilds() {
+        List<String[]> out = new ArrayList<>();
+        for (String b : builds.split(";")) {
+            String[] c = b.trim().split(" ");
+            if (c.length < 2 || !c[0].matches("\\+\\d+")) continue;
+            String d = null;
+            StringBuilder ids = new StringBuilder();
+            for (int i = 1; i < c.length; i++) if (c[i].startsWith("@")) d = c[i].substring(1); else if (c[i].indexOf('=') > 0) ids.append(ids.length() == 0 ? "" : " ").append(c[i]);
+            out.add(new String[] {c[0].substring(1), d, ids.toString()});
+        }
+        return out;
+    }
+
+    /** 3DECKER-NX: an also_build row as buildMap's rows are: module → build ID (lower case) */
+    static Map<String, String> buildIds(String ids) {
+        Map<String, String> m = new LinkedHashMap<>();
+        for (String t : ids.split(" ")) { int eq = t.indexOf('='); if (eq > 0) m.put(t.substring(0, eq), t.substring(eq + 1).toLowerCase(Locale.ROOT)); }
+        return m;
     }
 
     /** The profile's builds: version → module → build ID (the first 16 bytes, lower case, as game.tsv writes them) */

@@ -41,7 +41,9 @@ static _Atomic unsigned g_nview;
 static _Atomic int g_ui_logged[4];
 static _Thread_local _Alignas(16) unsigned char t_di[0x60];   // a DrawInfo stand-in: the getter reads +0x10..+0x4f only
 
-static double aspect(void) { return ws_aspect(&g_cfg, MKW_MAIN_BUILD, "mkw"); }
+#define MKW_MAIN_BUILD_190 "f5d2aabbe31e639e38132f8d23aa5e3d"   // 1.9.0: the same sites at other addresses (patches.py), the same registers and layouts
+
+static double aspect(void) { return ws_aspect(&g_cfg, strcmp(dm_main_build(), MKW_MAIN_BUILD_190) ? MKW_MAIN_BUILD : MKW_MAIN_BUILD_190, "mkw"); }
 
 static void cam(uint64_t *r, int reg) {
     double A = aspect();
