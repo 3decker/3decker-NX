@@ -273,6 +273,9 @@ final class SaveUi {
                 if (in == null) throw new IOException("the zip cannot be opened");
                 SaveZip.unpack(in, st);
             }
+            if (SaveZip.pack(st)) return PACK;   // 3DECKER: a game pack, never restored as a save
+            List<File> several = SaveZip.backups(st, g.titleId);   // 3DECKER: a folder of backups (Back up saves of Peanuts Native): the player picks one
+            if (!several.isEmpty()) return several;
             return SaveZip.importRoot(st);
         }, (r, err) -> {
             if (err != null) {
@@ -280,9 +283,32 @@ final class SaveUi {
                 Ui.explain(a, "Not imported", "That " + (tree ? "folder" : "zip") + " could not be read as a save. Nothing was changed.", err + "\n" + doc).setPositiveButton("OK", null).show();
                 return;
             }
-            emulator(a, g, (File) r, tree ? "the picked folder" : "the picked zip", () -> SaveStore.deleteTree(st));   // PEANUTS: this game's save inside an emulator's save folder (#375)
+            String what = tree ? "the picked folder" : "the picked zip";
+            Runnable clean = () -> SaveStore.deleteTree(st);
+            // 3DECKER begin
+            if (r == PACK) {
+                clean.run();
+                Ui.explain(a, "That is a game pack, not a save", "The " + (tree ? "folder" : "zip") + " holds the prepared game (Export pack…), not a save. "
+                        + "Nothing was changed.\n\nTo use the pack: the game's Pack › Import pack…\nTo bring a save from Peanuts Native: there, the game's Saves › "
+                        + "Back up saves, then here Import save › A save folder, and pick save-backups › " + g.titleId + " in your games folder.", null)
+                        .setPositiveButton("OK", null).show();
+                return;
+            }
+            if (r instanceof List) {
+                @SuppressWarnings("unchecked") List<File> list = (List<File>) r;
+                String[] labels = new String[list.size()];
+                for (int i = 0; i < labels.length; i++) labels[i] = SaveZip.backupLabel(list.get(i)) + (i == 0 ? " (newest)" : "");
+                boolean[] picked = {false};
+                new dev.peanuts.ui.Sheet(a).setTitle(list.size() + " backups of " + g.name + ". Import which?")
+                        .setItems(labels, (d, w) -> { picked[0] = true; emulator(a, g, list.get(w), "the backup of " + labels[w] + " in " + what, clean); })
+                        .setNegativeButton("Cancel", null).setOnDismissListener(d -> { if (!picked[0]) clean.run(); }).show();
+                return;
+            }
+            // 3DECKER end
+            emulator(a, g, (File) r, what, clean);   // PEANUTS: this game's save inside an emulator's save folder (#375)
         });
     }
+    private static final Object PACK = new Object();   // 3DECKER: stage's answer for a game pack
 
     // PEANUTS begin: Import save… from a Switch emulator's save folder (issue #375, EmulatorSave). The picked folder (or zip) may be the emulator's tree of every
     // game and user, not one save: this game's folder inside it is what is restored from, the player picking the user when several have one. A folder of other

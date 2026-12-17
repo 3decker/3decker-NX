@@ -17,7 +17,8 @@ herramienta de PC para preparar juegos más rápido.
 5. [Jugar un juego de Switch 2](#5-jugar-un-juego-de-switch-2)
 6. [Ajustes que vale la pena conocer](#6-ajustes-que-vale-la-pena-conocer)
 7. [Preparar juegos en la PC (herramienta pc-prep)](#7-preparar-juegos-en-la-pc-herramienta-pc-prep)
-8. [Si algo sale mal](#8-si-algo-sale-mal)
+8. [Traer tus partidas de Peanuts Native (u otro emulador)](#8-traer-tus-partidas-de-peanuts-native-u-otro-emulador)
+9. [Si algo sale mal](#9-si-algo-sale-mal)
 
 ---
 
@@ -172,7 +173,7 @@ escalado, aspecto), partidas y almacenamiento.
 | **Zoom to fill** | Ajustes de imagen del juego | Llena la pantalla sin deformar la imagen (útil en pantallas altas o plegables). |
 | **Background pipelines** | Game settings (Switch 2) | Encendido por defecto: menos congeladas la primera vez que ves algo. |
 | **Predict unseen pipelines** | Game settings (Switch 2) | Menos tirones al visitar lugares nuevos; alarga un poco la primera carga. |
-| **Saves** | Página del juego › Saves | Respaldar, restaurar e importar partidas. |
+| **Saves** | Página del juego › Saves | Respaldar, restaurar e importar partidas (también de Peanuts Native: [sección 8](#8-traer-tus-partidas-de-peanuts-native-u-otro-emulador)). |
 
 <p align="center"><img src="img/06-gpu-driver.jpg" alt="Ajustes › GPU driver: los drivers instalados y dónde bajar más" width="620"></p>
 
@@ -319,7 +320,49 @@ copiar el paquete sola, sin Import pack:
 powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "D:\Juegos\Mario vs. Donkey Kong.nup" -FromPhone -Push
 ```
 
-## 8. Si algo sale mal
+## 8. Traer tus partidas de Peanuts Native (u otro emulador)
+
+Android no deja que una app lea las carpetas privadas de otra. Por eso el paso es siempre el mismo: **primero sacas una copia de
+la partida** en la otra app, y **después la importas** en 3decker-NX.
+
+> **Importante:** si desinstalas Peanuts Native antes de sacar la copia, Android borra sus partidas. Saca la copia primero.
+
+### 8.1 Sacar la copia en Peanuts Native
+
+1. Abre **Peanuts Native** y mantén presionada la portada del juego para abrir su página.
+2. En la sección **Saves**, toca **Back up saves**.
+3. Peanuts Native guarda la copia en una de dos formas (el texto debajo de **Back up saves** dice cuál):
+   - **Una carpeta junto a tus juegos:** `save-backups` › `<número del juego>`, dentro de tu carpeta de juegos. Por ejemplo
+     `Download/Juegos/save-backups/0100ECD018EBE000`. Cada vez que respaldas se agrega una copia con su fecha y hora.
+   - **Un archivo `.zip`** en la carpeta que elijas.
+
+Si la partida está en **otro teléfono**, pasa esa carpeta o ese `.zip` al teléfono donde juegas (con Quick Share, Google Drive o
+la PC).
+
+### 8.2 Importarla en 3decker-NX
+
+1. Abre **3decker-NX** y mantén presionada la portada del **mismo juego**. **No lo abras todavía.**
+2. En la sección **Saves**, toca **Import save**.
+3. Elige según lo que tengas:
+   - **Una carpeta:** toca **A save folder** y elige la carpeta del número del juego (`save-backups` › `0100ECD018EBE000`). Toca
+     **Usar esta carpeta** y luego **Permitir**.
+   - **Un `.zip`:** toca **A .zip** y elige el archivo.
+4. Si la carpeta tiene varias copias, 3decker-NX muestra la lista con fecha y hora. **La de arriba es la más reciente**: elígela.
+5. Confirma. Si ya tenías una partida en 3decker-NX, primero se guarda una copia de ella, así que no pierdes nada.
+6. Abre el juego y carga tu partida.
+
+### 8.3 Errores comunes
+
+| Lo que pasa | Por qué | Qué hacer |
+|---|---|---|
+| "That is a game pack, not a save" | Elegiste el `peanuts-pack-….zip`: es el **juego preparado**, no la partida | Ese archivo va en **Pack › Import pack…**. Para la partida, sigue 8.1 |
+| El juego empieza sin partida | Importaste en otro juego, o elegiste una carpeta que no es la del juego | Repite 8.2 en el juego correcto, eligiendo la carpeta con el número del juego |
+| No encuentras `save-backups` | Peanuts Native guardó la copia como `.zip`, o tu carpeta de juegos es otra | Mira el texto debajo de **Back up saves** en Peanuts Native: dice dónde quedó |
+
+> **Consejo:** en 3decker-NX también puedes usar **Back up saves** de vez en cuando. Las copias quedan junto a tus juegos y no se
+> borran si desinstalas la app.
+
+## 9. Si algo sale mal
 
 - **El juego no aparece:** revisa que esté en tu carpeta de juegos, o agrégalo con el botón **+**.
 - **"Unsupported version" (Switch 2):** tu juego tiene otra versión que la soportada. Actualízalo a la versión de la lista, o usa

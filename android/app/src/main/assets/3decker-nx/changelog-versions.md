@@ -1,5 +1,11 @@
 # Changelog de 3decker-NX
 
+## 1.3.3 (sin publicar)
+
+- **Importar partidas de Peanuts Native es más fácil:** si en **Import save** eliges la carpeta de copias de **Back up saves** (`save-backups`), ahora sale la lista de copias con fecha y hora, la más reciente arriba. Antes se importaba la carpeta entera y el juego no encontraba la partida.
+- **Un paquete de juego ya no se importa como partida:** si eliges un `peanuts-pack-….zip` en **Import save**, la app avisa que es el juego preparado y que va en **Import pack…**.
+- **Tutorial, sección 8:** cómo traer tus partidas de Peanuts Native u otro emulador.
+
 ## 1.3.2 (2026-12-17)
 
 - **Princess Peach Showtime! ya no se cierra:** se cerraba a los pocos segundos de empezar. Su administrador de memoria (rpmalloc) espera bloques alineados a 64 KB, como en la Switch; ahora los juegos Unreal reciben así los bloques de 64 KB exactos. Probado en un Galaxy Z Fold 6, junto con Mortal Kombat 1.

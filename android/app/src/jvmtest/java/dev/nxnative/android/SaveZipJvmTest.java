@@ -143,6 +143,33 @@ public final class SaveZipJvmTest {
         SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{"b/main/slot0.bin", "a"}, {"b/device/d.bin", "d"}})), s4);
         File r4 = SaveZip.importRoot(s4);
         check(read(new File(r4, "slot0.bin")).equals("a") && read(new File(SaveStore.device(r4), "d.bin")).equals("d"), "a backup folder without its manifest: main/ and device/ laid out as a save " + r4);
+        // 3DECKER: a picked folder of several backups (Peanuts Native's save-backups/<id>): listed newest first, not restored whole
+        String id = "0100ECD018EBE000";
+        String[][] many = {{id + "/20261216-163200/main/data00_0.bin", "new"}, {id + "/20261216-163200.manifest.tsv", "m"},
+                           {id + "/20261215-090000/main/data00_0.bin", "old"}, {id + "/20261215-090000.manifest.tsv", "m"},
+                           {id + "/20261216-170000-before-restore/main/data00_0.bin", "b"}, {id + "/20261216-170000-before-restore.manifest.tsv", "m"}};
+        File s5 = new File(t, "many");
+        SaveZip.unpack(new ByteArrayInputStream(zip(many)), s5);
+        java.util.List<File> b5 = SaveZip.backups(s5, id);
+        check(b5.size() == 3 && b5.get(0).getName().equals("20261216-170000-before-restore") && b5.get(1).getName().equals("20261216-163200") && b5.get(2).getName().equals("20261215-090000"),
+                "several backups: each one, newest first " + b5);
+        check(SaveZip.backupLabel(b5.get(1)).equals("2026-12-16 16:32") && SaveZip.backupLabel(b5.get(0)).equals("2026-12-16 17:00 (before a restore)"), "backup labels");
+        // save-backups picked: another game's folder with backups too, so the one named for this game
+        String[][] two = new String[many.length + 4][];
+        for (int i = 0; i < many.length; i++) two[i] = new String[] {"save-backups/" + many[i][0], many[i][1]};
+        two[many.length] = new String[] {"save-backups/0100FD8022DAA000/20261201-000000/main/x", "x"};
+        two[many.length + 1] = new String[] {"save-backups/0100FD8022DAA000/20261201-000000.manifest.tsv", "m"};
+        two[many.length + 2] = new String[] {"save-backups/0100FD8022DAA000/20261202-000000/main/x", "x"};
+        two[many.length + 3] = new String[] {"save-backups/0100FD8022DAA000/20261202-000000.manifest.tsv", "m"};
+        File s6 = new File(t, "savebackups");
+        SaveZip.unpack(new ByteArrayInputStream(zip(two)), s6);
+        java.util.List<File> b6 = SaveZip.backups(s6, id);
+        check(b6.size() == 3 && b6.get(1).getParentFile().getName().equals(id), "save-backups: this game's folder " + b6);
+        check(SaveZip.backups(s4, id).isEmpty() && SaveZip.backups(s1, id).isEmpty(), "no folder of backups: importRoot as before");
+        // a game pack picked as a save is told apart
+        File s7 = new File(t, "pack");
+        SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{"main.patched.bin", "code"}, {"kit/profile.bin", "p"}})), s7);
+        check(SaveZip.pack(s7) && !SaveZip.pack(s1) && !SaveZip.pack(s5), "a game pack is not a save");
     }
 
     static final class G implements GameList.View {

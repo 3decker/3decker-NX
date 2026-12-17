@@ -180,6 +180,66 @@ final class SaveZip {
      * (with &lt;folder&gt;_device beside it); else the staging folder itself. A folder holding only main/ (and device/) is a backup copied without its manifest: it
      * is laid out as &lt;save&gt; and &lt;save&gt;_device (renames inside stage)
      */
+    // 3DECKER begin: a picked folder of several backups, and a game pack picked as a save
+    /**
+     * The backups of a folder that holds several, newest first: Back up saves of Peanuts Native (or of this app) writes &lt;games folder&gt;/save-backups/&lt;id&gt;
+     * as one &lt;stamp&gt; folder beside its &lt;stamp&gt;.manifest.tsv per backup, and that folder (or save-backups above it) is what a player picks. Looked for in
+     * the staging folder and up to three folders down (a picked folder is copied in under its own name; of save-backups, the other games' folders come empty):
+     * the folder named titleId when several hold backups. Empty when none holds two or more: importRoot takes one backup as before. Restored as it was, the
+     * whole folder became the save, every backup a folder inside it, and the game found no save
+     */
+    static List<File> backups(File stage, String titleId) {
+        List<File> found = new ArrayList<>();
+        backupsIn(stage, 0, found);
+        List<File> pick = found;
+        if (found.size() > 1) {
+            pick = new ArrayList<>();
+            for (File d : found) if (d.getName().equalsIgnoreCase(titleId)) pick.add(d);
+        }
+        if (pick.size() != 1) return new ArrayList<>();
+        return stamps(pick.get(0));
+    }
+    private static void backupsIn(File d, int depth, List<File> found) {
+        if (stamps(d).size() >= 2) { found.add(d); return; }
+        if (depth < 3) for (File f : list(d)) if (f.isDirectory()) backupsIn(f, depth + 1, found);
+    }
+    /** A folder's backups (a &lt;stamp&gt; folder beside its manifest), newest first */
+    private static List<File> stamps(File in) {
+        List<File> out = new ArrayList<>();
+        for (File f : list(in)) {
+            String n = f.getName();
+            if (!f.isFile() || !n.endsWith(SaveStore.MANIFEST)) continue;
+            File d = new File(in, n.substring(0, n.length() - SaveStore.MANIFEST.length()));
+            if (d.isDirectory()) out.add(d);
+        }
+        out.sort((a, b) -> b.getName().compareTo(a.getName()));
+        return out;
+    }
+
+    /** "yyyyMMdd-HHmmss[-before-restore]" as "2026-12-16 16:32" (with "before a restore"), else the folder's name */
+    static String backupLabel(File backup) {
+        String n = backup.getName();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{4})(\\d{2})(\\d{2})-(\\d{2})(\\d{2})(\\d{2})(" + java.util.regex.Pattern.quote(SaveStore.BEFORE_RESTORE) + ")?").matcher(n);
+        if (!m.matches()) return n;
+        return m.group(1) + "-" + m.group(2) + "-" + m.group(3) + " " + m.group(4) + ":" + m.group(5) + (m.group(7) != null ? " (before a restore)" : "");
+    }
+
+    /**
+     * Whether what was picked is a game pack (Export pack… of this app or of Peanuts Native: peanuts-pack-&lt;id&gt;-&lt;version&gt;.zip), not a save: its pack.tsv,
+     * a rewritten module (main.patched.bin) or its kit (kit/profile.bin), at the top or two folders down. A pack restored as a save hid the save from the game
+     */
+    static boolean pack(File stage) { return pack(stage, 0); }
+    private static boolean pack(File d, int depth) {
+        for (File f : list(d)) {
+            String n = f.getName();
+            if (f.isFile() && (n.equals("pack.tsv") || n.equals("main.patched.bin"))) return true;
+            if (f.isDirectory() && n.equals("kit") && new File(f, "profile.bin").isFile()) return true;
+            if (f.isDirectory() && depth < 2 && pack(f, depth + 1)) return true;
+        }
+        return false;
+    }
+    // 3DECKER end
+
     static File importRoot(File stage) throws IOException {
         List<File> top = list(stage);
         List<File> manifests = new ArrayList<>(), dirs = new ArrayList<>();
