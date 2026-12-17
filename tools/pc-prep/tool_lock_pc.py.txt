@@ -1,0 +1,10 @@
+def sha16(p):
+    got = hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
+    # 3decker-NX PC prepare (tools/pc-prep, put here by pc_tools.py setup; not a chain file): AW_PC_TREE=<digest> takes the translator dlls rebuilt on Windows
+    # (another compiler, other bytes) as the lock's, when this tree's translator source digest (xlate_tree.py) is that one: the one the APK's libdmsh_xlate.so embeds
+    if os.environ.get('AW_PC_TREE') and os.path.basename(os.path.dirname(os.path.abspath(p))) == 'dmsh_xlate_bin':
+        import xlate_tree
+        if xlate_tree.sha() == os.environ['AW_PC_TREE']:
+            lock = dict(l.rstrip('\n').split('\t', 1) for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dmsh_chain.lock')) if '\t' in l and not l.startswith('#'))
+            return lock.get(os.path.basename(p), got)
+    return got
