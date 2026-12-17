@@ -1,5 +1,9 @@
 # Changelog de 3decker-NX
 
+## 1.1.7 (sin publicar)
+
+- **Preparar juegos de Switch 2 más rápido:** antes de buscar shaders, la app revisaba los archivos del juego cuatro veces, una por cada tipo de archivo comprimido. Ahora lee el principio de cada archivo una sola vez, con varios hilos. En Mario Kart World (206 mil archivos) ese paso tarda la mitad en la PC; en el teléfono deberían ahorrarse unos 15 minutos. Los shaders encontrados son los mismos.
+
 ## 1.1.6 (sin publicar)
 
 - **Mario Kart World en teléfonos de 12 GB sin "Try anyway":** el chequeo de memoria pedía un teléfono de 16 GB; ahora pide 12 GB, porque corre en el Galaxy Z Fold 6.
