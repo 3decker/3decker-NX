@@ -54,21 +54,6 @@ What it adds over Peanuts Native:
   - frame pacing and a refresh-rate cap.
 - Touch controls and side panel changes.
 
-**Look and feel**
-
-- The 3decker theme by default: navy, cyan and violet, including the system bars.
-- The 3decker-NX logo in place of the peanut: app icon, welcome screen, About, library and the rail's icons.
-- "Electricity in the circuits" animations:
-  - an animated launch screen;
-  - current climbing the logo, and the logo charging while a game builds and through setup;
-  - a scan line while the library scans, and a spark around the cover being built;
-  - a light sweep on primary buttons;
-  - a circuit grid behind the 3decker theme, with travelling pulses under the new **Living circuits** setting (Settings › Feel; off by default);
-  - a spinning theme ring.
-- Every animation follows Android's "Remove animations" setting.
-- The app's own name on its screens; the credits to Peanuts Native stay.
-- An offline changelog in Settings › Updates › Changelog: each version's notes and what sets the fork apart.
-
 **Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
 
 **No games included.** The app ships no game, key, firmware or game file. You need your own legally dumped games and keys.

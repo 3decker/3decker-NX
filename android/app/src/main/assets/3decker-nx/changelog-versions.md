@@ -1,5 +1,9 @@
 # Changelog de 3decker-NX
 
+## 1.0.3 (2026-12-16)
+
+- **Notas más cortas:** el changelog muestra la identidad de la app, la pantalla y la generación de cuadros, los juegos guest Vulkan y la tabla de juegos.
+
 ## 1.0.2 (2026-12-16)
 
 - **Changelog dentro de la app:** Ajustes › Updates › Changelog muestra estas notas y todo lo que distingue a 3decker-NX de Peanuts, sin conexión.
