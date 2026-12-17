@@ -25,6 +25,9 @@ pad_layout	full
 
 # ---- Versions ----
 # only the merged 1.4.2 copy is extracted; the base game's own build IDs are added when needed
+# 3DECKER-NX: 1.3.0 (update v196608) registered too: on a Galaxy Z Fold 6 (Adreno 750, the system driver) it prepared with Try anyway (7,258 shaders, none missing)
+# and played its opening at 60 fps with both add-ons (2026-12-17); the profile has no rows tied to 1.4.2's main
+build	v196608	1.3.0	main=8f75c9b8b7ff69d96d6fbd6533a59301	sdk=3ae34e689d7a35f13cbf42bfd672af8b
 build	v393216	1.4.2	main=41eae379c103e9a512cfa931ba400e93	sdk=3ae34e689d7a35f13cbf42bfd672af8b
 package	v393216
 shader_versions	v393216
