@@ -1,4 +1,4 @@
-<p align="center"><img alt="3decker-NX" src="branding/3decker-nx-banner.png" width="820"></p>
+<p align="center"><img alt="3decker-NX: Switch 1 and Switch 2 games, running natively on Android" src="branding/3decker-nx-social-preview.png" width="820"></p>
 
 <h1 align="center">3decker-NX</h1>
 
