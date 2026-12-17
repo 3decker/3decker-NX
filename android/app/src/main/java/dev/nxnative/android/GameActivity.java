@@ -796,6 +796,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         env.add("DM_VK_PSO_ASYNC=" + (Prefs.psoAsync(this, id) ? 2 : 0));   // Game settings › Background pipelines (an env.txt line of the player's comes later and wins)
         if (Pack.guestVulkan(id)) env.add("DM_VK_GUEST_PCACHE=" + (Prefs.guestPcache(this, id) ? 1 : 0));   // PEANUTS: Game settings › Shader cache (guest Vulkan games)
         if (Prefs.ramSaver(this, id)) { env.add("DM_MEM_FILEBACK=1"); env.add("DM_MEM_FILEBACK_KINDS=shader,texture"); }   // Game settings › RAM saver: texture pools in a file in TMPDIR, the cache folder (vka_mem.c "File-backed pools"); lines of env.txt or the game's own come later and win
+        // 3DECKER-NX Mali: Cherry Native Mali's low-RAM defaults for its engine (dm/gfx/vk_android_mali: its copy mode keeps the GPU's pools twice): the engine's RAM saver
+        // unless the player turned Game settings › RAM saver off, 16 MiB image blocks (emptied and freed sooner), images held while memory is short. env.txt lines win
+        if ("mali".equals(BuildConfig.NX_FLAVOR) && id != null && id.startsWith("01")) {
+            if (!Prefs.of(this).contains(Prefs.gameKey("ram_saver", id)) || Prefs.ramSaver(this, id)) env.add("DM_VK_RAM_SAVER=1");
+            env.add("DM_VK_IMGMEM_BLOCK_MB=16");
+            env.add("DM_VK_IMG_HOLD=1");
+            env.addAll(maliDefaults(id));
+        }
         String padMap = Prefs.padMap(this, id);   // Button mapping (Game settings, Settings): wins over the label swap's A/B for the buttons it names
         if (!padMap.isEmpty()) env.add("DM_PAD_MAP=" + padMap);
         env.add("DM_MOTION_SENS=" + Prefs.motionFactor(this, id));   // Game settings › Controls › Motion sensitivity (the phone's gyro, 50 % unless the player chose; env.txt lines come later and win)
@@ -834,6 +842,19 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 ? "[nxlaunch] game language: " + lang + " (the game's NACP languages 0x" + Integer.toHexString(langs) + " lack the one asked for)" : null;
         env.addAll(Users.env(Users.list(this), dev.peanuts.users.WhoPlaysActivity.startUser(this, getIntent(), Users.defaultUid(this))));   // PEANUTS: Settings › Users: the users the game's account calls list and its user selector offers (hle_account.c), and the one it starts with: the one Who's playing? picked
         return gpuNote;
+    }
+    /** 3DECKER-NX Mali: Cherry Native Mali's per-game settings of its Switch 1 engine (GameDisplay.maliDefaults there: measured on a Mali-G720, driver r49p1, and
+     *  MaliPeanutGPT's validated profiles on an Immortalis-G925). They come before the player's lines, which win. Not measured on 3decker-NX */
+    static List<String> maliDefaults(String id) {
+        String up = "DM_VK_MALI_UPLOAD_OPT=1 DM_VK_MALI_ARCH_OPT=1 DM_VK_MALI_HOST_CACHED=1";
+        switch (id.toUpperCase(java.util.Locale.ROOT)) {
+            case "0100C49025D3E000": return Arrays.asList((up + " DM_VK_MALI_BC_DECODE=1 DM_VK_MALI_BC_ALIAS=1 DM_VK_MALI_TEX_OUTPUT=1 DM_VK_TBUF_GW=0 DM_VK_IMG_LIMIT_MB=1024").split(" "));   // EA SPORTS FC 27
+            case "01007EF00011E000": return Arrays.asList((up + " DM_VK_MALI_PASS_DUP_NULL=1 DM_VK_TBUF_GW=0").split(" "));   // The Legend of Zelda: Breath of the Wild
+            case "010075101EF84000": return Arrays.asList("DM_VK_TBUF_GW=0 DM_VK_CLASSIC_RP=1 DM_VK_MALI_TEX_OUTPUT=1".split(" "));   // Stray
+            case "0100AD80208A8000": return Arrays.asList("DM_VK_MALI_CLIP_EMU=1 DM_VK_TBUF_GW=1 DM_VK_CLASSIC_RP=1".split(" "));   // Demon Slayer 2
+            case "0100F7E00C70E000": return Arrays.asList("DM_VK_CLASSIC_RP=0 DM_VK_TBUF_GW=1".split(" "));   // Hogwarts Legacy
+            default: return new ArrayList<>();
+        }
     }
     private String readinessLine;
     private String badDriverLine;   // PEANUTS: KnownDrivers.logLine of the driver the check ran, null for none
@@ -906,6 +927,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         readinessDone = true;
         List<Readiness.Check> fails = Readiness.of(l, Readiness.Status.FAIL), warns = Readiness.of(l, Readiness.Status.WARNING);
         String gpu = "GPU: " + Readiness.gpu(f) + "\nMemory: " + f.get("ram_gib") + " GiB as Android reports it.";
+        // 3DECKER-NX Mali: the Mali engine (dm/gfx/vk_android_mali) keeps a copy of the game's GPU memory where the driver has no placed memory maps (its shadow-copy
+        // mode), so missing placed maps are no "black screen" verdict there, as in Cherry Native Mali: the check's line stays in the log, the start goes on
+        if ("mali".equals(BuildConfig.NX_FLAVOR) && fails.removeIf(c -> "ext.VK_KHR_map_memory2".equals(c.fact) || "ext.VK_EXT_map_memory_placed".equals(c.fact) || "feature.memoryMapPlaced".equals(c.fact)))
+            android.util.Log.i("nxnative", "[nxlaunch] [readiness] " + id + ": no placed memory maps: the Mali engine runs in its copy mode");
         // The notice is short (what is missing, by name); Details has each item's sentence, the GPU and Copy report
         if (!fails.isEmpty()) {
             if (dev.peanuts.build.ShaderCapture.active(this)) { fail(readinessLine); return; }   // PEANUTS: report preparation failure to Build, no Play prompt

@@ -28,6 +28,15 @@ build shader libraries is the same GPL combined work.
 [`dm/third_party/ooz`](../dm/third_party/ooz/README.md) ([COPYING](../dm/third_party/ooz/COPYING)). The packer loads it only in a worker process of the shader split,
 which talks to it over a pipe (`dm/gfx/tools/ooz_split.py`); its source is that folder at the APK's commit.
 
+**3decker-NX Mali's Switch 1 engine.** <!-- 3DECKER-NX --> The Mali APK (`-PnxFlavor=mali`, `3decker-nx-mali-<version>.apk`) builds its Switch 1 replay from
+[`dm/gfx/vk_android_mali`](../dm/gfx/vk_android_mali), vendored from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz (GPL-3.0; its
+`s1/dm/gfx/vk_android_mali`, with the host-side `NX_VK_MALI` paths in `dm/host`, `dm/gfx/nvn` and `dm/peanuts`), which takes the engine from **MaliPeanutGPT** by its
+developers (MIT, the MIT permission notice in [LICENSE](../LICENSE)). Inside it: the BCn decode shaders in `bcn_spv/` are Granite's by Hans-Kristian Arntzen (MIT);
+the ASTC software decoder `astc_ref_dec.c` and the pass-duplicate rule in `vka_draw.c` come from BOTWRecompAndroid (MIT); `gsr2/` is Qualcomm's Snapdragon Game Super
+Resolution 2 (BSD-3-Clause, [gsr2/LICENSE](../dm/gfx/vk_android_mali/gsr2/LICENSE)); the software BCn decoder `vka_bc_dec.cpp` calls `bc_decoder` (Skyline and
+SwiftShader, MPL-2.0, [dm/peanuts/third_party/bc_decoder/LICENSE](../dm/peanuts/third_party/bc_decoder/LICENSE)). The folder's `lsfg/` copy is not built (the Mali APK
+has no frame generation). The standard and Legacy APKs compile none of this folder. Thanks to them.
+
 Local wireless play between devices <!-- PEANUTS --> runs on pokopia-native's co-op module (`dm/peanuts/coop`, its `windows/src/coop` at
 commit 035bd9c, MIT: "Copyright (c) 2026 the pokopia-native contributors" with the MIT permission notice in
 [`LICENSE`](../dm/peanuts/coop/LICENSE)), as [Recompia](https://github.com/Dittobyte/Recompia) carries it at 75dae2f2. Recompia's relay UDP

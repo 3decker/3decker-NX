@@ -35,8 +35,25 @@ import javax.net.ssl.HttpsURLConnection;
 final class DriverFetch {
     private DriverFetch() {}
 
-    /** The one list of driver repositories: { GitHub owner/name, label } */
-    static final String[][] REPOS = {
+    /** 3DECKER-NX Mali: Mali's PanVK drivers (Mesa's Vulkan driver for Arm GPUs), listed first in the Mali APK only (Cherry Native Mali's list). Take a release's
+     *  "-adrenotools" zip where it has one: the zip with meta.json that the loader reads */
+    private static final String[][] PANVK = {
+        {"zenithblue-oss/panvk-kbase-android", "Mesa PanVK, universal (Mali v6 to v14): its -adrenotools zip"},
+        {"GunaCharanTeja/panvk-kbase-android", "PanVK G615 (Mali-G615, Dimensity 7300): its -adrenotools zip"},
+        {"FristOneRR/FristOneRR-Panvk-Driver", "FristOneRR PanVK (G57, G68, G77, G78; not G615)"},
+        {"faux123/panvk-faux123-driver-rg556", "PanVK faux123 (rg556)"},
+    };
+
+    private static String[][] withPanvk(String[][] base) {   // 3DECKER-NX
+        if (!"mali".equals(BuildConfig.NX_FLAVOR)) return base;
+        String[][] all = new String[PANVK.length + base.length][];
+        System.arraycopy(PANVK, 0, all, 0, PANVK.length);
+        System.arraycopy(base, 0, all, PANVK.length, base.length);
+        return all;
+    }
+
+    /** The one list of driver repositories: { GitHub owner/name, label } (3DECKER-NX: the Mali APK's PanVK list first) */
+    static final String[][] REPOS = withPanvk(new String[][] {
         {"MrPurple666/purple-turnip", "Mr. Purple Turnip"},
         {"K11MCH1/AdrenoToolsDrivers", "KIMCHI Turnip"},
         {"whitebelyash/freedreno_turnip-CI", "whitebelyash Turnip CI"},
@@ -46,7 +63,7 @@ final class DriverFetch {
         {"Balemuni/Balemunis-Aurora", "Balemuni Turnip"},   // PEANUTS: Android driver releases
         {"JimVulkan/mali-panvk", "PanVK for Mali"},   // PEANUTS: Android driver releases
         {"faux123/panvk-faux123-driver-rp4pro", "PanVK faux123"},   // PEANUTS: PanVK with placed memory maps (#262)
-    };
+    });
 
     private static final long MAX_ZIP = 512L << 20;
     private static final Handler UI = new Handler(Looper.getMainLooper());

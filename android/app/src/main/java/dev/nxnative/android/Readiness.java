@@ -128,10 +128,12 @@ final class Readiness {
         List<Req> all = new ArrayList<>(HOST);
         // 3DECKER-NX Legacy (minSdk 29, NX_VK_LEGACY): the engine runs on Android 10 and on Vulkan 1.1/1.2 drivers (timeline semaphores, dynamic rendering through
         // their extensions, vka_dev.c), so those rows ask for that, as Cherry Native Legacy does; the other rows stay
-        if ("legacy".equals(BuildConfig.NX_FLAVOR)) all.replaceAll(r ->
-                r.fact.equals("android.sdk") ? new Req(true, "android.sdk", "29", "Android 10 or newer: 3decker-NX Legacy runs games from Android 10")
-                : r.fact.equals("vk.instance") ? new Req(true, "vk.instance", "1.1", "Vulkan 1.1 loader: 3decker-NX Legacy runs games from Vulkan 1.1")
-                : r.fact.equals("vk.api") ? new Req(true, "vk.api", "1.1", "Vulkan 1.1 GPU driver: 3decker-NX Legacy runs games from Vulkan 1.1 (newer features through extensions)")
+        // 3DECKER-NX Mali (minSdk 29, NX_VK_MALI): the Mali engine (dm/gfx/vk_android_mali) takes the same Android 10 and Vulkan 1.1 floor (Cherry Native Mali's compatibility paths)
+        final String ed = "legacy".equals(BuildConfig.NX_FLAVOR) ? "3decker-NX Legacy" : "mali".equals(BuildConfig.NX_FLAVOR) ? "3decker-NX Mali" : null;
+        if (ed != null) all.replaceAll(r ->
+                r.fact.equals("android.sdk") ? new Req(true, "android.sdk", "29", "Android 10 or newer: " + ed + " runs games from Android 10")
+                : r.fact.equals("vk.instance") ? new Req(true, "vk.instance", "1.1", "Vulkan 1.1 loader: " + ed + " runs games from Vulkan 1.1")
+                : r.fact.equals("vk.api") ? new Req(true, "vk.api", "1.1", "Vulkan 1.1 GPU driver: " + ed + " runs games from Vulkan 1.1 (newer features through extensions)")
                 : r);
         all.addAll(game);
         List<String> failed = new ArrayList<>(), seen = new ArrayList<>();
@@ -275,8 +277,12 @@ final class Readiness {
     static boolean customDriversFit(Map<String, String> f) {
         String v = f == null ? null : f.get("gpu.vendor");
         if (v == null || v.isEmpty()) return true;
-        try { return Long.decode(v.trim()) == VENDOR_QUALCOMM; } catch (NumberFormatException e) { return true; }
+        try {
+            long id = Long.decode(v.trim());
+            return id == VENDOR_QUALCOMM || (id == VENDOR_ARM && "mali".equals(BuildConfig.NX_FLAVOR));   // 3DECKER-NX: the Mali APK loads PanVK through the same loader (Cherry Native Mali)
+        } catch (NumberFormatException e) { return true; }
     }
+    static final long VENDOR_ARM = 0x13b5;   // 3DECKER-NX: Arm Mali (VkPhysicalDeviceProperties.vendorID)
 
     /**
      * The system driver in a few words for a page's state chip (Game settings), from the facts the launcher keeps (driver.id, driver.version): Qualcomm's own driver with

@@ -198,8 +198,15 @@ final class UpdateCheck {
     }
 
     /** 3DECKER-NX: the Legacy flavor (Android 10+, Switch 1 only): its APK is 3decker-nx-legacy-<version>.apk, named so that it lists after the standard
-     *  3decker-nx-<version>.apk, which apps before 1.2.0 (that take the first APK of a release) keep taking */
-    static final boolean LEGACY = "legacy".equals(BuildConfig.NX_FLAVOR);
+     *  3decker-nx-<version>.apk, which apps before 1.2.0 (that take the first APK of a release) keep taking. The Mali flavor's 3decker-nx-mali-<version>.apk lists after both.
+     *  The marks a flavor's APK name carries (3decker-nx-legacy-<version>.apk, 3decker-nx-mali-<version>.apk); the standard APK carries none. Each flavor takes only
+     *  the asset with exactly its own mark, so no build updates into another flavor */
+    static final String[] FLAVOR_MARKS = {"legacy", "mali"};
+    static boolean ownFlavor(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        for (String m : FLAVOR_MARKS) if (n.contains("-" + m) != m.equals(BuildConfig.NX_FLAVOR)) return false;
+        return true;
+    }
 
     /** A release's APK: the first asset whose name ends in .apk with an https download link on its source's asset hosts and a usable digest; null when it has none */
     static Asset apk(Release r) {
@@ -207,7 +214,7 @@ final class UpdateCheck {
         for (Asset a : r.assets) {
             if (a == null || a.name == null || a.url == null) continue;
             if (!a.name.toLowerCase(Locale.ROOT).endsWith(".apk") || !allowedAsset(a.url, r.source)) continue;
-            if (a.name.toLowerCase(Locale.ROOT).contains("-legacy") != LEGACY) continue;   // 3DECKER-NX: each flavor takes only its own APK
+            if (!ownFlavor(a.name)) continue;   // 3DECKER-NX: each flavor takes only its own APK (FLAVOR_MARKS)
             if (BAD_DIGEST.equals(sha256(a.digest))) continue;
             return a;
         }

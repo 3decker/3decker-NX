@@ -104,6 +104,9 @@ target_include_directories(peanuts_rt
   PRIVATE ${PNRT_DIR}/shim ${PNRT_INC_ROOT} ${PNRT_THIRD_PARTY} ${PNRT_THIRD_PARTY}/stb
           ${PNRT_THIRD_PARTY}/bc_decoder ${PNRT_THIRD_PARTY}/astc)
 target_compile_definitions(peanuts_rt PRIVATE PNRT=1 EDEN_DSMOD_BUILD_DEV_TOOLS=0)
+if(NX_VK_MALI)   # 3DECKER-NX: shim/shim_readback.cpp talks to the Mali flavor's replay (shim_readback_vka.h)
+  target_compile_definitions(peanuts_rt PRIVATE NX_VK_MALI)
+endif()
 target_compile_options(peanuts_rt PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden
   -Wall -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable
   -Wno-missing-field-initializers)

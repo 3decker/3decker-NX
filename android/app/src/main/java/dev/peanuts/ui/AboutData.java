@@ -37,6 +37,7 @@ final class AboutData {
     /** In the app: name, what it does here, its license, its notice */
     static final String[][] THIRD_PARTY = {
             {"Frame generation", "From Eden and lsfg-vk", "GPL-3.0-or-later", REPO + "/blob/main/android/NOTICE.md"},
+            {"MaliPeanutGPT", "The Mali APK's Switch 1 engine, through Cherry Native", "MIT", REPO + "/blob/main/android/NOTICE.md"},   // 3DECKER-NX
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", REPO + "/blob/main/dm/third_party/README.md"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", REPO + "/blob/main/dm/third_party/README.md"},
             {"Zstandard", "Unpacks the shader library", "BSD", REPO + "/blob/main/dm/third_party/README.md"},

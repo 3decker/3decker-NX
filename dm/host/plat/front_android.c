@@ -4,7 +4,11 @@
 #include "../dm.h"
 #include "../front.h"
 #include "../android/input_android.h"
+#ifdef NX_VK_MALI   // 3DECKER-NX: the Mali flavor's Switch 1 replay
+#include "../../gfx/vk_android_mali/vk_android.h"
+#else
 #include "../../gfx/vk_android/vk_android.h"   // PEANUTS: prepare cold pipelines before guest entry
+#endif
 #include <malloc.h>
 #include <stdatomic.h>
 void front_run(void (*guest)(void)) {

@@ -17,7 +17,7 @@
 #include <utility>
 #include <vector>
 
-#include "../../../gfx/vk_android/vka_readback.h"
+#include "shim_readback_vka.h"   // 3DECKER-NX: dm/gfx/vk_android/vka_readback.h (vk_android_mali's in the Mali flavor)
 #include "common/logging.h"
 #include "pn_bc_decode.h"
 #include "pnrt_services.h"
@@ -105,10 +105,10 @@ void Done(void* user, const vka_rb_result* r) {
     result.height = r->height;
     result.generation = r->generation;
     result.candidates = r->candidates;
-    if (result.status == ReadbackStatus::Ready && r->block != 0) {
+    if (result.status == ReadbackStatus::Ready && PN_RB_BLOCK(r) != 0) {   // 3DECKER-NX: PN_RB_BLOCK (shim_readback_vka.h)
         // PNRT: the replay copied a block-compressed image's blocks (the request set DecodeBlocks): four bytes a pixel, decoded here on the replay's hand-over thread
         if (r->rows == nullptr ||
-            !DecodeBlocks(r->block - VKA_RB_F_BC1 + 1, r->width, r->height, r->rows, r->row_bytes * ((r->height + 3) / 4), r->row_bytes, result.pixels)) {
+            !DecodeBlocks(PN_RB_BLOCK(r) - VKA_RB_F_BC1 + 1, r->width, r->height, r->rows, r->row_bytes * ((r->height + 3) / 4), r->row_bytes, result.pixels)) {
             result.status = ReadbackStatus::Failed;
             result.pixels.clear();
         }
@@ -200,7 +200,9 @@ bool ReadbackSubmit(const ReadbackRequest& request, VideoCore::DSMod::ReadbackCa
         .pick = &Pick,
         .done = &Done,
         .user = pending.get(),
+#ifndef NX_VK_MALI   // 3DECKER-NX: the Mali engine's request has no decode_blocks
         .decode_blocks = static_cast<uint8_t>((request.flags & VideoCore::DSMod::ReadbackDecodeBlocks) != 0),
+#endif
     };
     if (vka_rb_submit(&rq) == 0) {
         return false; // both slots busy, or the replay stopped: the broker answers UNSUPPORTED and the module asks again

@@ -1,5 +1,17 @@
 # Changelog de 3decker-NX
 
+## 1.3.0 (sin publicar)
+
+- **Nueva APK Mali para teléfonos con GPU Arm Mali o Immortalis** (`3decker-nx-mali-1.3.0.apk`: MediaTek Dimensity, Samsung Exynos, Google Tensor), con el motor de Switch 1 de MaliPeanutGPT tal como lo trae Cherry Native Mali:
+  - Solo juegos de Switch 1. No trae Switch 2 ni frame generation.
+  - Corre desde Android 10 y Vulkan 1.1.
+  - Si el driver no tiene placed memory maps, el motor usa su modo de copia en lugar de quedar en pantalla negra.
+  - Usa ajustes de memoria más bajos y los ajustes por juego que Cherry Native Mali midió (EA SPORTS FC 27, Zelda: Breath of the Wild, Stray, Demon Slayer 2, Hogwarts Legacy).
+  - Entre las descargas de drivers aparecen primero los drivers PanVK para Mali.
+  - Se actualiza sola, pero solo a Mali.
+  - **No probada en un teléfono con Mali todavía.**
+- Créditos: MaliPeanutGPT (MIT), Cherry Native de skoghostz (GPL-3.0), los shaders BCn de Granite de Hans-Kristian Arntzen (MIT), el decodificador ASTC de BOTWRecompAndroid (MIT) y bc_decoder (MPL-2.0).
+
 ## 1.2.0 (2026-12-17)
 
 - **Nueva APK Legacy para Android 10, 11 y 12** (`3decker-nx-legacy-1.2.0.apk`), con la idea y los arreglos de Cherry Native Legacy:
