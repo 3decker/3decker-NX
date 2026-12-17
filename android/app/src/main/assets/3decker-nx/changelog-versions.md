@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.3.0 (sin publicar)
+## 1.3.0 (2026-12-17)
 
 - **Nueva APK Mali para teléfonos con GPU Arm Mali o Immortalis** (`3decker-nx-mali-1.3.0.apk`: MediaTek Dimensity, Samsung Exynos, Google Tensor), con el motor de Switch 1 de MaliPeanutGPT tal como lo trae Cherry Native Mali:
   - Solo juegos de Switch 1. No trae Switch 2 ni frame generation.
@@ -14,6 +14,8 @@
   - **No probada en un teléfono con Mali todavía.**
 - **Aviso claro para archivos .nup dañados:** si el índice de un .nup está roto (como pasó con Kirby), la app ya no dice que el dump está incompleto. Ahora dice que el archivo está dañado y que hay que volver a copiarlo.
 - **La APK Legacy trae un driver Turnip incluido** (Mesa Turnip 27.0.0-R2, de StevenMXZ). Los drivers de fábrica de los Adreno viejos no tienen placed memory maps y los juegos se quedan en negro; con este, la Legacy puede dibujar sin descargar nada. Se instala solo como driver elegible: el del sistema sigue siendo el predeterminado, y se elige en Ajustes › GPU driver. **No probado en un teléfono con Android 10–12 todavía.**
+- **Herramienta de PC para preparar juegos** (`tools/pc-prep` en el repositorio): prepara un juego en una PC con Windows usando las mismas herramientas de tu APK y lo pasa al teléfono. Kirby NS2 tarda unos 17 minutos en vez de unas 3 horas. **No probada en un teléfono todavía.**
+- **Tutorial en español** (`docs/tutorial` en el repositorio): de instalar la app a jugar juegos de Switch 1 y Switch 2, y cómo usar la herramienta de PC.
 - Créditos: MaliPeanutGPT (MIT), Cherry Native de skoghostz (GPL-3.0), los shaders BCn de Granite de Hans-Kristian Arntzen (MIT), el decodificador ASTC de BOTWRecompAndroid (MIT) y bc_decoder (MPL-2.0).
 
 ## 1.2.0 (2026-12-17)
