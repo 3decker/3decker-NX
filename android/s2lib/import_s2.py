@@ -123,6 +123,22 @@ def convert_java(t, names, fname):
         if anchor not in t: fail('PackService.java: no DM_OODLE_OOZ_LIB line')
         t = t.replace(anchor, anchor + '\n        // 3DECKER-NX: the stage libraries renamed beside 3decker-NX\'s own (import_s2.py)\n'
                       '        PackEngine.setenv("DM_CRA_LIB", "libcra_s2.so");\n        PackEngine.setenv("DM_ZBIC_LIB", "libzbicdec_s2.so");')
+    if fname == 'Prefs.java':   # the build label a game and Home show: 3decker-NX's version, not Asterwake's own (0.1, its commit, "unofficial build")
+        anchor = '    static String buildTag(Context ctx) {'
+        if anchor not in t: fail('Prefs.java: no buildTag(Context)')
+        t = t.replace(anchor, '    /** 3DECKER-NX: "3decker-NX 1.3.1 · Switch 2" (import_s2.py): the label in a game and on Home. Logs keep Asterwake\'s own tag too (buildTagAsterwake) */\n'
+                      '    static String buildTag(Context ctx) {\n'
+                      '        String v = "";\n'
+                      '        try { v = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName; } catch (Exception e) { }\n'
+                      '        if (v == null) v = "";\n'
+                      '        int dash = v.indexOf(\'-\');\n'
+                      '        return "3decker-NX " + (dash > 0 ? v.substring(0, dash) : v) + " \\u00b7 Switch 2";\n'
+                      '    }\n\n'
+                      '    static String buildTagAsterwake(Context ctx) {', 1)
+    if fname == 'GameActivity.java':   # the log's first line: 3decker-NX's label, then Asterwake's tag (its commit), as before
+        old = '"NX_BUILD_TAG=" + Prefs.buildTag(this) + '
+        if old not in t: fail('GameActivity.java: no NX_BUILD_TAG line')
+        t = t.replace(old, '"NX_BUILD_TAG=" + Prefs.buildTag(this) + " \\u00b7 " + Prefs.buildTagAsterwake(this) + ', 1)
     return t
 
 

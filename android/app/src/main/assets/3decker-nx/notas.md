@@ -43,6 +43,7 @@
 | Kingdom Hearts Birth by Sleep Final Mix | `010090C022978004` | Perfil nuevo |
 | MARVEL Cosmic Invasion | `010059D020C26000` | Perfil nuevo (guest Vulkan, provisional) y pausa de LSFG en videos |
 | Mortal Kombat 1 | `01006560184E6000` | Perfil nuevo, provisional: 27,925 shaders separados en la PC; falta probarlo en el teléfono |
+| Princess Peach Showtime! | `01007A3009184000` | Perfil nuevo, provisional (Unreal Engine 4): 56,594 shaders separados en la PC; probado en un Galaxy Z Fold 6 |
 | Yoshi and the Mysterious Book (Switch 2) | `0400245021D2C000` | Perfil de Cherry Native, más dos arreglos de gráficos (17 atributos y colocación de storage buffers). En pausa: faltan personajes |
 | Super Mario Galaxy | `010099C022B96000` | Funciona con guest Vulkan (arreglos de la sección 3) y está en la lista de juegos |
 | Super Mario Galaxy 2 | `0100FD8022DAA000` | Igual que Galaxy 1 |

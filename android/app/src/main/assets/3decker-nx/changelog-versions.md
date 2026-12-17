@@ -1,5 +1,13 @@
 # Changelog de 3decker-NX
 
+## 1.3.1 (2026-12-17)
+
+- **Botón + para agregar juegos en Switch 1:** un botón redondo abajo a la derecha de la pantalla principal, como en Switch 2. Agrega un juego que no está en tu carpeta de juegos: una carpeta de dump o un archivo `.nup`/`.nsp`.
+- **Los juegos de Switch 2 ya no salen en la lista de Switch 1:** Kirby and the Forgotten Land NS2 (y cualquier juego de Switch 2 en tu carpeta) salía con "No support" y su número en lugar del nombre. Ahora solo aparece en la sección Switch 2, donde se juega.
+- **La etiqueta de Switch 2 dice la versión de la app:** en el juego y en la pantalla de Switch 2 ahora dice "3decker-NX 1.3.1 · Switch 2", en lugar de "3decker-NX Switch 2 0.1 · … · unofficial build". El registro del juego sigue guardando también la versión interna de Asterwake.
+- **Tutorial con fotos:** las 10 capturas tomadas en un Galaxy Z Fold 6.
+- **Princess Peach Showtime! tiene perfil (provisional):** ya no sale como "No support". Es Unreal Engine 4, como Mortal Kombat 1; sus 56,594 shaders se separaron en la PC. Probado en un Galaxy Z Fold 6.
+
 ## 1.3.0 (2026-12-17)
 
 - **Nueva APK Mali para teléfonos con GPU Arm Mali o Immortalis** (`3decker-nx-mali-1.3.0.apk`: MediaTek Dimensity, Samsung Exynos, Google Tensor), con el motor de Switch 1 de MaliPeanutGPT tal como lo trae Cherry Native Mali:

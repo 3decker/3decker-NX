@@ -200,12 +200,16 @@ final class LibraryScanner {
     /** Only the base titles, before the user's picks are added (to know which titles have picks) */
     private List<Title> groupPreview(List<Source> sources) { return new ArrayList<>(group(sources).values()); }
 
+    /** 3DECKER: a Switch 2 title: its title ID starts with 04 (Switch 1 titles start with 01). The Switch 2 button lists and plays it */
+    static boolean switch2(String titleId) { return titleId != null && titleId.length() == 16 && titleId.startsWith("04"); }
+
     /** Sources → titles by application ID; a base that is a dump or .nup wins over an NSP/XCI of the same title (it needs no import), and an uncompressed one
      *  over a compressed one (nothing to unpack); an update or DLC found both ways is listed once, uncompressed */
     private Map<String, Title> group(List<Source> sources) {
         Map<String, Title> titles = new LinkedHashMap<>();
         for (Source s : sources) {
             if (s.kind != BASE) continue;
+            if (switch2(s.appId)) continue;   // 3DECKER: a Switch 2 game is the Switch 2 side's (its own library), never a Switch 1 title with No support
             Title t = titles.computeIfAbsent(s.appId, Title::new);
             if (t.base == null || (s.isNup() || s.isDump()) && t.base.needsImport() || t.base.isCompressed() && s.needsImport() && !s.isCompressed()) t.base = s;
         }
