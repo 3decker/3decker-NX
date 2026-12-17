@@ -1,5 +1,9 @@
 # Changelog de 3decker-NX
 
+## 1.1.8 (sin publicar)
+
+- **Preparar Mario Kart World 1.9.0 mucho más rápido:** la búsqueda de shaders lee solo los 106 archivos que los tienen, en lugar de los 206 mil del juego. El resultado se compara con la lista de 1.9.0 guardada en la app, y si no coincide hace la búsqueda completa como antes. En la PC ese paso bajó de 2 minutos a 7 segundos; en el teléfono deberían ser un par de minutos en lugar de ~38.
+
 ## 1.1.7 (sin publicar)
 
 - **Preparar juegos de Switch 2 más rápido:** antes de buscar shaders, la app revisaba los archivos del juego cuatro veces, una por cada tipo de archivo comprimido. Ahora lee el principio de cada archivo una sola vez, con varios hilos. En Mario Kart World (206 mil archivos) ese paso tarda la mitad en la PC; en el teléfono deberían ahorrarse unos 15 minutos. Los shaders encontrados son los mismos.

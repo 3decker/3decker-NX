@@ -100,6 +100,10 @@ On the phone (estimates, not run): the rewrite at about 2× its Mac time and wit
 
 Still to check on the phone: a whole job (the library's SHA-256 must be `53cf5efa…598ef8`), the rewrite's peak in `:pack`, the split's time on the phone's storage, and play on the phone-made pack.
 
+### 1.9.0's split (3decker-NX)
+
+Current (2026-12-17). 1.9.0 (main `f5d2aabbe31e639e38132f8d23aa5e3d`) is not a `build` row, so its split was never targeted: the phone read all 206,332 RomFS files (38 min of a 47 min Prepare; 107 of them hold shaders). Its tables differ from 1.8.0's anyway: compute `797e77c2ec4341c5` is absent, two `DrivePassShaderDefault.sharcb` pixel shaders changed (`2517a0af…`, `87e0056c…` → `25e56399…`, `5bcd52a8…`), six sead font / primitive shaders are new, and main's BNSH moved to `0x3739000`. Its full split's outputs (the phone's and a PC run byte-identical; `shader_files.tsv` from `DM_SPLIT_FILES`) are in `build_tables/f5d2aabbe31e639e38132f8d23aa5e3d/`, which `shader_split.py profile_table` reads for that main build: the targeted split reads 106 files and its tables and package are the full scan's byte for byte (PC, `J=1`: 7 s against 119 s for the full scan at `J=8`). Not yet timed on the phone.
+
 ## Boot (Mac; earlier base build)
 
 M5 Pro, 24 GB, headless (`dmhost` on the rewritten modules, `DM_ROMFS` on the dump):

@@ -5291,12 +5291,18 @@ def profile_files(files, main_v):
     is in the RomFS file Lib/agl/agl_resource.sarc.zs), with the scan's version tags (v327680/..., aoc/...). Its file is the prefix of the source, ending at a '/', '#' or ':'
     or the end, that is a file of the dump (source_file). With them the files of the profile's shader_files.tsv, when it has one. → ({relative path}, None), or (None, why the
     targeted scan is not taken)"""
-    m = GAME.table('shader_map.tsv')
+    global BUILD_TABLES
+    BUILD_TABLES = None
+    # 3DECKER-NX: a main build with tables of its own (build_tables/<main build>/, a full split's outputs of that build) is checked against those
+    if len(main_v) == 1 and (b := build_id(main_v[0])) and os.path.isfile(os.path.join(str(GAME.dir), 'build_tables', b, 'shader_map.tsv')):
+        BUILD_TABLES = os.path.join(str(GAME.dir), 'build_tables', b)
+        print(f'targeted split: main build {b} has tables of its own in the profile (build_tables/{b})', flush=True)
+    m = profile_table('shader_map.tsv')
     if not os.path.isfile(m): return None, 'the profile has no shader_map.tsv'
     builds = {b.get('main') for b in GAME.builds().values()} - {None}
     for p in main_v:
         b = build_id(p)
-        if b not in builds: return None, f'main\'s build {b} is not one the profile was made from ({", ".join(sorted(builds)) or "it has no build rows"})'
+        if b not in builds and not BUILD_TABLES: return None, f'main\'s build {b} is not one the profile was made from ({", ".join(sorted(builds)) or "it has no build rows"})'
     rels, want = {r for _, r in files}, set()
     for s in map_sources():
         r = source_file(s, rels)
@@ -5305,15 +5311,23 @@ def profile_files(files, main_v):
     # the files that hold only copies of shaders found earlier name no row's source, but their variations can pair them anew (Donkey Kong Bananza: 42 of its 15,576
     # pairs): the profile's shader_files.tsv (a full split's, DM_SPLIT_FILES) lists every file a shader was found in. One it names that the dump lacks is passed over:
     # the comparison with the profile's tables decides
-    fl = GAME.table('shader_files.tsv')
+    fl = profile_table('shader_files.tsv')
     if os.path.isfile(fl):
         with open(fl, encoding='utf-8') as f: want |= {r for ln in f if not ln.startswith('#') and (r := ln.rstrip('\n')) in rels}
     return want, None
 
+BUILD_TABLES = None   # 3DECKER-NX: the profile's build_tables/<main build> folder profile_files chose, else None (the profile's own tables)
+
+def profile_table(name):
+    """3DECKER-NX: a table of the profile the targeted scan reads and compares with: the main build's own (BUILD_TABLES), else the profile's. Mario Kart World 1.9.0
+    (main f5d2aabb...) has the 1.8.0 profile's shaders less one optional compute program, two changed DrivePassShaderDefault pixel shaders and six new sead ones,
+    and its main's BNSH moved: compared with 1.8.0's tables its targeted scan always differed, and every one of its 206,332 files was read (107 hold shaders)"""
+    return os.path.join(BUILD_TABLES, name) if BUILD_TABLES else str(GAME.table(name))
+
 def map_sources():
     """The RomFS sources of the profile's shader_map.tsv, without their leading '/' (main's and the captures' are not RomFS files: NOT_ROMFS)"""
     srcs = set()
-    with open(GAME.table('shader_map.tsv'), encoding='utf-8') as f:
+    with open(profile_table('shader_map.tsv'), encoding='utf-8') as f:
         for ln in f:
             c = ln.rstrip('\n').split('\t')
             if len(c) > 4 and c[0].endswith('.bin') and c[4].startswith('/') and not c[4].startswith(NOT_ROMFS): srcs.add(c[4][1:])
@@ -5355,9 +5369,9 @@ def profile_differs(t, pairsout, psopairsout):
     A registered build may lack keys of the map (shader_optional.tsv: Mario Kart World 1.8.0 as update 917504 lacks one agl compute program). The targeted scan reads the
     file each such key's row names, so a key it did not find is not in the dump: the profile's tables less those keys (absent_tables) are what a full scan of it makes"""
     have = {r[3] for r in t['rows']}
-    absent = optional_keys() & (map_keys(GAME.table('shader_map.tsv')) - have)
+    absent = optional_keys() & (map_keys(profile_table('shader_map.tsv')) - have)
     for name, text in (('shader_map.tsv', t['map']), ('shader_facts.tsv', t['facts']), ('shader_pairs.tsv', t['pairs'] if pairsout else None), ('pso_pairs.tsv', t['pso'] if psopairsout else None)):
-        p = GAME.table(name)
+        p = profile_table(name)
         if text is None or not os.path.isfile(p): continue
         with open(p, encoding='utf-8', newline='') as f: want = absent_tables(name, f.read(), absent)
         # the comment lines are left out: they name the game and the split's wording at the time, which a newer split or a renamed profile changes
@@ -5371,7 +5385,7 @@ def tables_data(text):   # a table's lines less its comment lines ('#')
 
 def optional_keys():
     """The keys of the profile's shader_map.tsv that only some of its registered builds have (shader_optional.tsv; scripts/pack_android.py optional_keys)"""
-    p = GAME.table('shader_optional.tsv')
+    p = profile_table('shader_optional.tsv')
     if not os.path.isfile(p): return set()
     with open(p, encoding='utf-8') as f: return {ln.split('\t')[0] for ln in f.read().splitlines() if ln and not ln.startswith('#')}
 
