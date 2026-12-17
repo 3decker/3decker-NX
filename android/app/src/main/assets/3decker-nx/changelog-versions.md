@@ -1,8 +1,8 @@
 # Changelog de 3decker-NX
 
-## 1.3.2 (sin publicar)
+## 1.3.2 (2026-12-17)
 
-- **Princess Peach Showtime! ya no se cierra:** se cerraba a los pocos segundos de empezar. Su administrador de memoria (rpmalloc) espera bloques alineados a 64 KB, como en la Switch; ahora los juegos Unreal reciben así los bloques de 64 KB exactos. Probado en un Galaxy Z Fold 6.
+- **Princess Peach Showtime! ya no se cierra:** se cerraba a los pocos segundos de empezar. Su administrador de memoria (rpmalloc) espera bloques alineados a 64 KB, como en la Switch; ahora los juegos Unreal reciben así los bloques de 64 KB exactos. Probado en un Galaxy Z Fold 6, junto con Mortal Kombat 1.
 
 ## 1.3.1 (2026-12-17)
 
@@ -10,7 +10,7 @@
 - **Los juegos de Switch 2 ya no salen en la lista de Switch 1:** Kirby and the Forgotten Land NS2 (y cualquier juego de Switch 2 en tu carpeta) salía con "No support" y su número en lugar del nombre. Ahora solo aparece en la sección Switch 2, donde se juega.
 - **La etiqueta de Switch 2 dice la versión de la app:** en el juego y en la pantalla de Switch 2 ahora dice "3decker-NX 1.3.1 · Switch 2", en lugar de "3decker-NX Switch 2 0.1 · … · unofficial build". El registro del juego sigue guardando también la versión interna de Asterwake.
 - **Tutorial con fotos:** las 10 capturas tomadas en un Galaxy Z Fold 6.
-- **Princess Peach Showtime! tiene perfil (provisional):** ya no sale como "No support". Es Unreal Engine 4, como Mortal Kombat 1; sus 56,594 shaders se separaron en la PC. Probado en un Galaxy Z Fold 6.
+- **Princess Peach Showtime! tiene perfil (provisional):** ya no sale como "No support". Es Unreal Engine 4, como Mortal Kombat 1; sus 56,594 shaders se separaron en la PC. En esta versión se cierra a los pocos segundos: lo arregla la 1.3.2.
 
 ## 1.3.0 (2026-12-17)
 
