@@ -15,8 +15,8 @@ A step-by-step guide in Spanish, for the app and this tool: [docs/tutorial](../.
 - **Python 3.14** (python.org, Windows installer, 64-bit).
 - **.NET 10 SDK** (`winget install Microsoft.DotNet.SDK.10`). The script builds the shader translator from the APK's own
   sources, which takes the SDK, not just the runtime.
-- **SPIRV-Tools** (`spirv-val.exe`): put the `bin` folder of a SPIRV-Tools Windows build in `3decker-pc\spirv-tools\` (on the game's drive; see below),
-  or install the Vulkan SDK.
+- **SPIRV-Tools** (`spirv-val.exe`): install the Vulkan SDK (vulkan.lunarg.com; found in `C:\VulkanSDK` even in a terminal opened
+  before it was installed), or put the `bin` folder of a SPIRV-Tools Windows build in `3decker-pc\spirv-tools\` on any drive, or pass `-SpirvVal <path>`.
 - The **3decker-NX APK** your phone runs (the same version), or the phone itself with USB debugging and
   [adb](https://developer.android.com/tools/releases/platform-tools) (then use `-FromPhone`).
 - The game as a **.nup** file or a **dump folder** (`base/`, `updates/<version>/`). Retail NSP and XCI files are encrypted and

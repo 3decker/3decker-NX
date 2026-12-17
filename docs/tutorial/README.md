@@ -181,68 +181,141 @@ escalado, aspecto), partidas y almacenamiento.
 
 ## 7. Preparar juegos en la PC (herramienta pc-prep)
 
-Preparar un juego grande en el teléfono puede tardar horas. Una PC con Windows hace lo mismo mucho más rápido:
+Preparar un juego grande en el teléfono puede tardar horas. Una PC con Windows hace lo mismo en minutos:
 
 | Juego | En el teléfono | En una PC |
 |---|---|---|
 | Kirby and the Forgotten Land NS2 | unas 3 h | unos 17 min |
 | Mario vs. Donkey Kong | — | menos de 2 min |
 
-La herramienta usa **las mismas herramientas que trae tu APK**, así el teléfono acepta el paquete como si lo hubiera hecho él.
+La PC prepara el juego con **las mismas herramientas que trae la APK**, así que el teléfono acepta el paquete como si lo hubiera
+hecho él. Después lo pasas al teléfono e importas el paquete, y el juego queda listo para jugar.
 
-### 7.1 Instalar lo necesario (una sola vez)
+**En resumen:** instalas 3 programas (una sola vez) › descargas la herramienta › preparas el juego en la PC › copias la carpeta
+al teléfono › **Import pack…** › juegas.
 
-1. **Python 3.14** desde python.org (instalador de Windows, 64-bit). Marca **Add python.exe to PATH**.
-2. **.NET 10 SDK**: abre PowerShell y escribe `winget install Microsoft.DotNet.SDK.10`.
-3. **SPIRV-Tools**: instala el Vulkan SDK, o copia la carpeta `bin` de SPIRV-Tools a `3decker-pc\spirv-tools\` en el disco de tus
-   juegos.
-4. **adb** (para pasar el paquete al teléfono): las [Platform Tools de Android](https://developer.android.com/tools/releases/platform-tools).
-   En el teléfono, activa **Depuración USB** en las Opciones de desarrollador.
-5. Baja este repositorio (botón **Code › Download ZIP** en GitHub) y descomprímelo. La herramienta está en `tools\pc-prep\`.
+### 7.1 Lo que necesitas
+
+- **Una PC con Windows 10 u 11 de 64 bits**, con unos GB libres en el disco donde está el juego.
+- **La APK de 3decker-NX de la misma versión que tienes instalada** en tu teléfono, por ejemplo `3decker-nx-1.3.1.apk`. Si no la
+  guardaste, bájala otra vez de la página de [Releases](https://github.com/3decker/3decker-NX/releases).
+- **El juego en `.nup` o como carpeta de dump.** Los `.nsp` y `.xci` vienen cifrados y la PC no los puede leer.
+- **Un cable USB** para pasar el paquete al teléfono.
+
+### 7.2 Instalar los programas (una sola vez)
+
+Instala estos tres programas gratuitos. Después de instalarlos, **cierra y vuelve a abrir** cualquier ventana de PowerShell que
+tengas abierta.
+
+1. **Python 3.14**: bájalo de [python.org](https://www.python.org/downloads/windows/) (*Windows installer, 64-bit*). En la primera
+   pantalla del instalador marca **Add python.exe to PATH** y luego **Install Now**.
+2. **.NET 10 SDK**: abre PowerShell (botón Inicio › escribe **PowerShell** › Enter) y pega:
+
+   ```powershell
+   winget install Microsoft.DotNet.SDK.10
+   ```
+
+3. **Vulkan SDK**: bájalo de [vulkan.lunarg.com](https://vulkan.lunarg.com/sdk/home#windows) e instálalo con las opciones que trae.
+   La herramienta lo usa para revisar los shaders.
+
+### 7.3 Descargar la herramienta
+
+1. Entra a la página de [Releases](https://github.com/3decker/3decker-NX/releases) y abre la versión que tienes instalada.
+2. Abajo, en **Assets**, descarga **Source code (zip)**.
+3. Descomprime el zip: clic derecho › **Extraer todo…**. Por ejemplo, en tu carpeta **Descargas**.
+4. Abre la carpeta descomprimida y entra a **tools › pc-prep**.
 
 <!-- FOTO: img/07-carpeta-pc-prep.png — la carpeta tools\pc-prep en el Explorador -->
 
-### 7.2 Preparar un juego
+### 7.4 Preparar el juego en la PC
 
-1. Conecta el teléfono por USB (con 3decker-NX instalado) y acepta la depuración USB si pregunta.
-2. Abre PowerShell en la carpeta `tools\pc-prep` (en el Explorador: clic derecho › **Abrir en Terminal**).
-3. Escribe, cambiando la ruta por la de tu juego:
+1. Dentro de la carpeta **pc-prep**, haz clic derecho en un espacio vacío › **Abrir en Terminal**.
+2. Copia este comando en el Bloc de notas y cambia **las dos rutas** por las tuyas:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "E:\Juegos\Kirby.nup" -FromPhone
+   powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "RUTA DEL JUEGO" -Apk "RUTA DE LA APK"
    ```
 
-   `-FromPhone` toma la app instalada en tu teléfono, para que el paquete sea de tu misma versión. Si no tienes el teléfono
-   conectado, usa `-Apk "ruta\a\3decker-nx-<versión>.apk"` con **la misma versión** que tienes instalada.
-4. Espera. La primera vez tarda un minuto extra en preparar las herramientas. Al final dice cuánto tardó y dónde quedó el paquete
-   (por ejemplo `E:\3decker-pc\packs\<title ID>`).
+   Ejemplo real:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "D:\Juegos\Mario vs. Donkey Kong.nup" -Apk "C:\Users\Ana\Downloads\3decker-nx-1.3.1.apk"
+   ```
+
+   > **Truco para las rutas:** en el Explorador, haz clic derecho en el archivo › **Copiar como ruta de acceso**, y pégala en el
+   > comando. Ya trae las comillas, así que borra las comillas del ejemplo antes de pegarla.
+
+3. Pega el comando en la Terminal y presiona **Enter**.
+4. Espera. La primera vez tarda un minuto extra preparando las herramientas. Mientras trabaja va mostrando el avance.
+5. Al final verás cuánto tardó y **dónde quedó el paquete**, en una carpeta con el número del juego (su *title ID*):
+
+   ```
+   D:\3decker-pc\packs\0100B99019412000
+   ```
+
+   La carpeta `3decker-pc` se crea en **el mismo disco donde está el juego**.
 
 <!-- FOTO: img/07-powershell-inicio.png — el comando corriendo -->
 <!-- FOTO: img/07-powershell-fin.png — el final, con el tiempo y la carpeta del paquete -->
 
-### 7.3 Pasar el paquete al teléfono
+### 7.5 Copiar el paquete al teléfono
 
-1. **Cierra el juego** en el teléfono.
-2. Corre el mismo comando con **`-PushOnly`** al final (o pon **`-Push`** desde el principio para que lo copie al terminar):
+1. Conecta el teléfono a la PC con el cable USB.
+2. En el teléfono, toca el aviso de USB y elige **Transferir archivos**.
+3. En la PC, abre la carpeta `3decker-pc\packs` y **copia la carpeta con el número del juego** (la carpeta entera).
+4. En el Explorador, entra al teléfono › **Almacenamiento interno** › **Download** y **pega** la carpeta ahí.
+5. Espera a que termine de copiar.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "E:\Juegos\Kirby.nup" -FromPhone -PushOnly
-   ```
+### 7.6 Importar el paquete en 3decker-NX
 
-   Antes de copiar revisa que el teléfono tenga la misma versión de la app. Con **`-DryRun`** solo muestra lo que haría, sin copiar
-   nada.
-3. Abre 3decker-NX: la tarjeta del juego ya muestra **Play**, sin preparar nada en el teléfono.
+1. Abre **3decker-NX**. El juego tiene que estar en tu lista (aunque diga que falta prepararlo). Si no aparece, agrégalo con el
+   botón **+** de abajo a la derecha.
+2. **No le des Build.** Toca el juego y entra a sus opciones (**Manage**).
+3. En la sección **Pack**, toca **Import pack…**.
+4. Elige la carpeta que copiaste: **Download** › la carpeta con el número del juego. Si el teléfono pregunta, toca **Usar esta carpeta** y luego **Permitir**.
+5. Cuando termine, el juego aparece **listo para jugar**. ¡A jugar!
 
+Ya puedes borrar del teléfono la carpeta que copiaste a **Download**: la app guarda su propia copia del paquete.
+
+<!-- FOTO: img/07-import-pack.jpg — Manage › Pack › Import pack… -->
 <!-- FOTO: img/07-listo-en-telefono.jpg — la tarjeta del juego lista para jugar -->
 
-### 7.4 Bueno saber
+### 7.7 Si algo sale en rojo
 
-- **Misma versión siempre.** Si actualizas la app, vuelve a preparar en la PC con la versión nueva.
-- **Juegos Unreal con compresión Oodle** (por ejemplo Yoshi and the Mysterious Book) no se pueden preparar del todo en Windows. La
-  herramienta lo dice. Con **`-CodeOnly`** prepara la parte del código (la más lenta en esos juegos) y el teléfono hace los shaders.
-- No escribe nada junto a tu juego: todo va a `3decker-pc` en el mismo disco (paquetes, registros y archivos de trabajo). Necesita
-  unos GB libres por juego.
-- **Los paquetes nunca se comparten:** tienen código del juego.
+La herramienta explica en rojo qué falta. Lo más común:
+
+| Mensaje | Qué hacer |
+|---|---|
+| `No such APK` o la ruta del juego no existe | Revisa las rutas del comando. Usa **Copiar como ruta de acceso** (7.4). |
+| `Python 3.14 was not found` | Instala Python 3.14 (7.2) y abre la Terminal de nuevo. |
+| `.NET 10 SDK is missing` | Corre `winget install Microsoft.DotNet.SDK.10` y abre la Terminal de nuevo. |
+| `spirv-val.exe (SPIRV-Tools) was not found` | Instala el Vulkan SDK (7.2) y abre la Terminal de nuevo. |
+| Dice que el juego es Unreal con **Oodle** | Agrega `-CodeOnly` al final del comando. La PC prepara el código y el teléfono termina los shaders con **Build**. |
+| `running scripts is disabled` | Escribe el comando completo como está arriba, empezando con `powershell -ExecutionPolicy Bypass`. |
+
+Cada vez que corres la herramienta se guarda un registro en `3decker-pc\logs\`. Si pides ayuda, comparte ese archivo; **nunca
+compartas el paquete**.
+
+### 7.8 Bueno saber
+
+- **Misma versión siempre.** El paquete sirve solo para la versión de la app con la que se hizo. Si actualizas 3decker-NX, prepara
+  el juego otra vez con la APK nueva.
+- **No toca tu juego.** Todo se guarda en `3decker-pc`, en el mismo disco del juego: paquetes, registros y archivos de trabajo.
+  Puedes borrar `3decker-pc\games` y `3decker-pc\packs` cuando ya no los necesites.
+- **Los paquetes nunca se comparten:** contienen el código de tu juego.
+
+#### Para usuarios avanzados: copiar con adb
+
+Si tienes [adb](https://developer.android.com/tools/releases/platform-tools) y la **Depuración USB** activada, la herramienta puede
+copiar el paquete sola, sin Import pack:
+
+- `-FromPhone` en lugar de `-Apk "…"`: toma la app instalada en el teléfono, así siempre es la misma versión.
+- `-Push` al final: copia el paquete al teléfono cuando termina (cierra el juego en el teléfono antes).
+- `-PushOnly`: solo copia un paquete que ya preparaste. Con `-DryRun` muestra lo que haría, sin copiar nada.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\prep.ps1 -Game "D:\Juegos\Mario vs. Donkey Kong.nup" -FromPhone -Push
+```
 
 ## 8. Si algo sale mal
 
