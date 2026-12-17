@@ -12,8 +12,62 @@
 
 What it adds over Peanuts Native:
 
-- Extra game profiles: Kingdom Hearts Re:Chain of Memories (`010090C022978002`), MARVEL Cosmic Invasion (`010059D020C26000`), and Yoshi and the Mysterious Book (`0400245021D2C000`, from Cherry Native).
-- Display and frame-generation options (zoom to fill, per-game picture shape, pause frame generation during movies, guest Vulkan upright swapchain) and fixes.
+**Games**
+
+| Game | Title ID | What 3decker-NX adds |
+|---|---|---|
+| Kingdom Hearts Re:Chain of Memories | `010090C022978002` | New profile |
+| Kingdom Hearts Birth by Sleep Final Mix | `010090C022978004` | New profile |
+| MARVEL Cosmic Invasion | `010059D020C26000` | New profile (guest Vulkan, provisional); frame generation pauses during its movies |
+| Mortal Kombat 1 | `01006560184E6000` | New profile, provisional: shaders split, not yet tested on a device |
+| Yoshi and the Mysterious Book (Switch 2) | `0400245021D2C000` | Profile from Cherry Native, plus two graphics fixes; still missing characters |
+| Super Mario Galaxy | `010099C022B96000` | Runs on Android through guest Vulkan (the fixes below) and is in the app's game list |
+| Super Mario Galaxy 2 | `0100FD8022DAA000` | The same as Super Mario Galaxy |
+| Devil May Cry 3 Special Edition | `01007B600D5BC000` | In the app's game list (the profile was already in Peanuts Native) |
+| Mighty Morphin Power Rangers: Rita's Rewind | `0100CAC01C2E4000` | Update 1.0.4 (v262144) |
+| Mario Kart 8 Deluxe | `0100152000022000` | Version 4.0.1 rows and picture shape |
+| Paper Mario: The Thousand-Year Door, Super Mario RPG, Mario & Luigi: Brothership | | Per-game picture shape for tall and foldable screens |
+
+**Guest Vulkan games** (games that draw with their own Vulkan)
+
+- Super Mario Galaxy 1 and 2 on Android (profiles at `baseline 4`):
+  - surface caps the game's own check accepts (`DM_VK_GUEST_SURFACE_CAPS`), so it no longer crashes at start;
+  - skinned models no longer torn into spikes (`DM_VK_UBO_NONUNIFORM`);
+  - array strides Adreno accepts in the game's generated shaders (`DM_VK_GUEST_SPV_STRIDES`).
+- An upright swapchain, rotated by the compositor (`DM_VK_GUEST_IDENTITY`).
+- A pipeline cache for the game's pipelines (`DM_VK_GUEST_PCACHE`, Game settings › Shader cache).
+- Zoom for guest Vulkan games (`DM_VK_GUEST_VIEW_W` / `_H`).
+- Storage buffers placed in memory pools that have no address yet (`DM_VK_SB_PLACE`).
+- Diagnostics: a shader module dump (`DM_VK_SPV_DUMP`); refused pipelines and vertex formats the driver cannot fetch are logged.
+- Import pack takes guest Vulkan packs, which have no shader library (Kingdom Hearts HD 1.5+2.5 ReMIX).
+
+**Display and frame generation**
+
+- Zoom to fill (`DM_VK_ZOOM`): the picture keeps its shape and grows to cover the screen.
+- Per-game picture shape (`aspect_plan` rows).
+- Frame generation:
+  - pauses during game movies, so their sound stays in step (`DM_LSFG_MOVIE`);
+  - lowers its flow resolution when the GPU is busy (`DM_LSFG_AUTOFLOW`);
+  - holds its refresh cap for 3 seconds before changing it (`DM_LSFG_CAP_HOLD`);
+  - stops generating while the picture does not change (`DM_LSFG_STILL`);
+  - keeps its own pipeline cache (`DM_LSFG_PCACHE`);
+  - frame pacing and a refresh-rate cap.
+- Touch controls and side panel changes.
+
+**Look and feel**
+
+- The 3decker theme by default: navy, cyan and violet, including the system bars.
+- The 3decker-NX logo in place of the peanut: app icon, welcome screen, About, library and the rail's icons.
+- "Electricity in the circuits" animations:
+  - an animated launch screen;
+  - current climbing the logo, and the logo charging while a game builds and through setup;
+  - a scan line while the library scans, and a spark around the cover being built;
+  - a light sweep on primary buttons;
+  - a circuit grid behind the 3decker theme, with travelling pulses under the new **Living circuits** setting (Settings › Feel; off by default);
+  - a spinning theme ring.
+- Every animation follows Android's "Remove animations" setting.
+- The app's own name on its screens; the credits to Peanuts Native stay.
+- An offline changelog in Settings › Updates › Changelog: each version's notes and what sets the fork apart.
 
 **Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
 
