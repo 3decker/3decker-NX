@@ -126,6 +126,25 @@ def checks(id_, label, options, description=None):
                                                               'options': [{'label': t, **({'required': True} if r else {})} for t, r in options]}}
 
 
+# 3DECKER begin: the box "Report this game" fills (GitHub fills a form's text boxes from the link, not its dropdowns), and the picks it makes optional
+APP_DETAILS = field('textarea', 'app_details', 'Filled by the app',
+                    "**Report this game** (the game's page in the app › More) writes the game, the app, your device, driver and settings here: leave "
+                    "it as it is, and skip the device and driver picks below. Reporting without the app? Leave this empty and pick them below.")
+FROM_APP = 'Filled by the app above? Leave this empty. '
+
+
+def from_app(*fields):
+    """The fields, not required, their description saying the box above has them when the app filled it"""
+    out = []
+    for f in fields:
+        f = {**f, 'attributes': dict(f['attributes'])}
+        f.pop('validations', None)
+        f['attributes']['description'] = (FROM_APP + f['attributes'].get('description', '')).strip()
+        out.append(f)
+    return out
+# 3DECKER end
+
+
 LANGUAGE = 'Write in English if you can; another language is fine too.'
 NO_FILES = 'Never attach game files, keys, firmware or anything extracted from a game. Logs, saves and screenshots are fine.'
 
@@ -300,12 +319,8 @@ def game_problem():
             ]),
             OFTEN,
             REGRESSION,
-            CONSOLE,
-            *game_fields('the one the game runs with'),
-            release(),
-            APK,
-            *DEVICE,
-            *DRIVER,
+            APP_DETAILS,   # 3DECKER
+            *from_app(CONSOLE, *game_fields('the one the game runs with'), release(), APK, *DEVICE, *DRIVER),   # 3DECKER: optional when the app filled the box
             pick('driver_tried', 'With another driver', [
                 'The same problem with another driver',
                 'Only with this driver',
@@ -635,8 +650,8 @@ def works_report():
                'settings are the heart of it. Most fields are a pick from a list.\n'
                '**The game has a problem** instead? Use **Game problem**.\n'
                f'{NO_FILES} {LANGUAGE}\n'),
-            CONSOLE,
-            *game_fields('the one you played'),
+            APP_DETAILS,
+            *from_app(CONSOLE, *game_fields('the one you played')),
             pick('rating', 'How it runs', [
                 'Perfect: plays from start to end as on the console',
                 'Great: small glitches that do not get in the way',
@@ -651,10 +666,7 @@ def works_report():
                 "I don't know",
             ]),
             line('hours', 'How far you played', 'Where in the game, or for how long.', 'World 3, about 4 hours'),
-            release(),
-            APK,
-            *DEVICE,
-            *DRIVER,
+            *from_app(release(), APK, *DEVICE, *DRIVER,
             pick('settings', 'Settings you changed for this game', [
                 'Nothing, all as they came',
                 'Console mode (docked or handheld)',
@@ -667,9 +679,9 @@ def works_report():
                 'RAM saver',
                 'Advanced switches, Tester settings or extra environment',
                 'Mods (say which below)',
-            ], 'Pick all that apply, and give their values below.', multiple=True),
-            text('values', 'The values of those settings', 'What each one is set to, so someone can copy them. A screenshot of the game\'s '
-                 'settings works too.', 'Console mode: docked\nResolution scale: 1.5x\nFrame rate cap: 30\nDriver: Turnip Gen8 V39'),
+            ], 'Pick all that apply, and give their values below.', multiple=True)),
+            text('values', 'The values of those settings', 'What each one is set to, so someone can copy them (the app writes them in the box '
+                 'above). A screenshot of the game\'s settings works too.', 'Console mode: docked\nResolution scale: 1.5x\nFrame rate cap: 30\nDriver: Turnip Gen8 V39'),
             pick('heat', 'Heat and battery', [
                 'Stays cool',
                 'Warm, fine for long sessions',
