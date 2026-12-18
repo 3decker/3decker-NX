@@ -1,10 +1,10 @@
-<p align="center"><img alt="3decker-NX: Switch 1 and Switch 2 games, running natively on Android" src="branding/3decker-nx-social-preview.png" width="820"></p>
+<p align="center"><img alt="3decker-NX: Switch 1 and 2, GameCube, Wii and Wii U games on Android, in one app" src="branding/3decker-nx-social-preview.png" width="820"></p>
 
 <h1 align="center">3decker-NX</h1>
 
 <p align="center">
-  <b>Switch 1 and Switch 2 games, running natively on Android, in one app.</b><br>
-  No hardware emulation: the game's own code runs on your phone's CPU, its graphics go to Vulkan.
+  <b>Switch 1 and Switch 2, GameCube, Wii and Wii U games on Android, in one app.</b><br>
+  Switch games run natively: the game's own code runs on your phone's CPU, its graphics go to Vulkan. GameCube and Wii run on the built-in Dolphin, Wii U on the built-in Cemu.
 </p>
 
 <p align="center">
