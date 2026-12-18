@@ -65,7 +65,9 @@ public final class SelftestActivity extends Activity implements SurfaceHolder.Ca
             // driver picked (GitHub #15: Adreno 650 with Turnip)
             GpuDriver.Info drv = GpuDriver.selected(SelftestActivity.this);
             Native.note("graphics selftest: GPU driver: " + (drv == null ? "system" : drv.label() + " (" + drv.dir + ")"));
-            Native.selftestEnv(drv == null ? new String[0] : new String[] {"DM_VK_DRIVER=" + drv.dir.getPath()});
+            String hooks = drv == null ? null : GpuDriver.hookDir(SelftestActivity.this);   // below Android 13, the hook libraries copied out of the APK (GitHub #1)
+            Native.selftestEnv(drv == null ? new String[0] : hooks == null ? new String[] {"DM_VK_DRIVER=" + drv.dir.getPath()}
+                    : new String[] {"DM_VK_DRIVER=" + drv.dir.getPath(), "DM_VK_HOOKDIR=" + hooks});
             int rc = Native.selftest(h.getSurface(), FRAMES);
             ui.post(() -> {
                 status.setTextColor(rc == 0 ? Color.GREEN : Color.RED);

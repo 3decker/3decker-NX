@@ -1,5 +1,9 @@
 # Changelog de 3decker-NX
 
+## 1.3.8 (sin publicar)
+
+- **Turnip en Android 12 o menos (Legacy):** en un Realme X50 5G (Adreno 620, Android 11) todos los juegos se cerraban al empezar con Turnip, también la prueba de preparación (GitHub #1). Las librerías con las que se carga un driver propio (libadrenotools) se leían desde dentro del APK, algo que Android 11 no hace bien. Ahora, por debajo de Android 13, la app las copia una vez a su carpeta privada y las carga desde ahí. En Android 13 o más no cambia nada. Probado en un Galaxy Z Fold 6 con la copia activada a la fuerza: Turnip carga y la prueba de preparación termina; en Android 11 falta confirmarlo.
+
 ## 1.3.7 (2026-12-18)
 
 - **Nintendo 3DS dentro de la app:** el botón **3DS** abre Azahar (2127.1.1, el sucesor de Citra) dentro de 3decker-NX. La primera vez te pide una carpeta para sus datos (crea una nueva, por ejemplo `Azahar`). Agregas la carpeta de tus juegos con el botón **+** (**Add games folder** la primera vez), o instalas un `.cia` desde **••• › Install CIA**. Probado en un Galaxy Z Fold 6 con Checkpoint (un programa casero libre): se instala, arranca y muestra las dos pantallas con los controles táctiles, con la APK estándar y la Legacy.

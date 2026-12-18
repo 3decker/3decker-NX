@@ -101,7 +101,47 @@ final class GpuDriver {
         Info i = selected(c, titleId);
         if (i == null) return "GPU driver: system";
         env.add("DM_VK_DRIVER=" + i.dir.getPath());
-        return "GPU driver: " + i.label() + " (" + i.dir + ")";
+        String hooks = hookDir(c);
+        if (hooks != null) env.add("DM_VK_HOOKDIR=" + hooks);
+        return "GPU driver: " + i.label() + " (" + i.dir + ")" + (hooks != null ? ", hooks in " + hooks : "");
+    }
+
+    /** The libadrenotools hook libraries the host loads a custom driver with (vka_driver.c), copied out of the APK */
+    static final String[] HOOKS = {"libhook_impl.so", "libmain_hook.so", "libfile_redirect_hook.so", "libgsl_alloc_hook.so"};
+
+    /**
+     * Where the custom driver's hook libraries are read from (DM_VK_HOOKDIR), null for the host's default (inside the APK, beside libnxhost.so).
+     * libadrenotools needs them in a real folder (its driver.h: "MUST be packaged w/ useLegacyPackaging = true"); the app keeps its libraries in the APK,
+     * which the linker of Android 13 and later reads, but on Android 11 a Turnip start crashed in every run: libvulkan jumped into libhook_impl.so's data
+     * (SEGV_ACCERR, GitHub #1: Adreno 620, Legacy). Below Android 13 they are copied once per app version into files/adrenotools-hooks/ and read there.
+     */
+    static String hookDir(Context c) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) return null;
+        File dir = new File(c.getFilesDir(), "adrenotools-hooks");
+        String stamp = BuildConfig.VERSION_CODE + " " + new File(c.getApplicationInfo().sourceDir).lastModified();
+        File mark = new File(dir, "copied");
+        try {
+            if (mark.isFile() && stamp.equals(new String(java.nio.file.Files.readAllBytes(mark.toPath()), StandardCharsets.UTF_8))) return dir.getPath();
+            if (!dir.isDirectory() && !dir.mkdirs()) return null;
+            try (java.util.zip.ZipFile apk = new java.util.zip.ZipFile(c.getApplicationInfo().sourceDir)) {
+                for (String n : HOOKS) {
+                    java.util.zip.ZipEntry e = apk.getEntry("lib/arm64-v8a/" + n);
+                    if (e == null) return null;
+                    File tmp = new File(dir, n + ".tmp"), out = new File(dir, n);
+                    try (InputStream in = apk.getInputStream(e); java.io.OutputStream o = new java.io.FileOutputStream(tmp)) {
+                        byte[] b = new byte[65536];
+                        for (int r; (r = in.read(b)) > 0; ) o.write(b, 0, r);
+                    }
+                    if (!tmp.renameTo(out)) return null;
+                }
+            }
+            java.nio.file.Files.write(mark.toPath(), stamp.getBytes(StandardCharsets.UTF_8));
+            android.util.Log.i("nxlaunch", "adrenotools hooks copied out of the APK into " + dir);
+            return dir.getPath();
+        } catch (IOException | RuntimeException e) {
+            android.util.Log.w("nxlaunch", "adrenotools hooks not copied (" + e + "): the host reads them from the APK");
+            return null;
+        }
     }
 
     // PEANUTS begin: match the launch driver's overrides before creating a Vulkan device.
