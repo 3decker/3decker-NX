@@ -1,5 +1,13 @@
 # Changelog de 3decker-NX
 
+## 1.3.6 (sin publicar)
+
+- **Portadas en la biblioteca de Switch 2:** un juego cuya copia no trae ícono, y que el servicio de portadas de internet no conoce, mostraba solo una letra (Super Mario Bros. Wonder - Nintendo Switch 2 Edition). Ahora la app busca la portada en este orden:
+  1. El ícono de la propia copia (en una Switch 2 Edition, el del juego de Switch 1 que viene en la misma copia).
+  2. El servicio de portadas de internet.
+  3. En una Switch 2 Edition, la portada del mismo juego de Switch 1 en ese servicio (Wonder, Kirby and the Forgotten Land).
+- Si un juego sigue sin portada, mantén presionada su tarjeta y elige **Set cover image** para poner una imagen tuya.
+
 ## 1.3.5 (2026-12-18)
 
 - **Pedir un juego:** en **Settings › Help › Request a game** (y en **About**) se abre en GitHub un formulario para pedir un juego (Discussions › Ideas): nombre, consola (Switch 1, Switch 2, GameCube, Wii o Wii U), versión, región y detalles. Los pedidos de juegos van ahí, no en **Report this game**, que es para juegos que ya tienes.

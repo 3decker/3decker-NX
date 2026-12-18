@@ -50,7 +50,14 @@ final class GameMeta {
         boolean local = nup || control != null || dump.isDirectory();
         if (!local && titleId == null) return;
         new Thread(() -> {
-            GameMeta m = !local ? null : nup && control == null ? read(dump) : readFolder(control != null ? control : DumpLayout.controlDir(dump));
+            GameMeta read = !local ? null : nup && control == null ? read(dump) : readFolder(control != null ? control : DumpLayout.controlDir(dump));
+            if (control != null && (read == null || read.icon == null)) {
+                // 3DECKER-NX: another program's control data without an icon (a Switch 2 Edition's program 1 often has none): the dump's own program's icon,
+                // the same game's art, before asking the internet
+                GameMeta own = readFolder(DumpLayout.controlDir(dump));
+                if (own != null && own.icon != null) read = new GameMeta(own.icon, read != null ? read.version : own.version, read != null ? read.publisher : own.publisher);
+            }
+            GameMeta m = read;
             if (m != null) main.post(() -> done.accept(m));
             if (titleId == null || (m != null && m.icon != null)) return;
             Bitmap net = NetIcons.get(NxApp.app, titleId);

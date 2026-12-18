@@ -60,6 +60,12 @@ final class NetIcons {
             return b;
         }
         missed.add(id);
+        // 3DECKER-NX: a Switch 2 Edition (program 1 of a Switch 1 game: 040015100B514001 beside 010015100B514000, Edition.java) is not in the icon service:
+        // the Switch 1 game's icon, which is the same art, kept under this title too
+        if (id.matches("04[0-9A-F]{11}001")) {
+            Bitmap base = get(c, "01" + id.substring(2, 13) + "000");
+            if (base != null) { save(f, base); return base; }
+        }
         return null;
     }
 
