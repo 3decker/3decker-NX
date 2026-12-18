@@ -1,5 +1,10 @@
 # Changelog de 3decker-NX
 
+## 1.3.9 (2026-12-18)
+
+- **Driver recomendado para tu teléfono:** Ajustes › Driver de GPU muestra arriba el driver recomendado para la GPU de tu teléfono, por qué, qué tan seguro es (confianza alta, media o baja) y una segunda opción. Si ya lo tienes instalado, un toque lo pone; si no, abre la fuente correcta para descargarlo. Adreno 6xx y 7xx: Turnip (la versión según la GPU); Adreno 8xx: el driver del sistema, con Turnip Gen8 como segunda opción por juego; Mali, Immortalis, Xclipse y PowerVR: el driver del sistema. Viene de una investigación de los drivers que usa la comunidad en diciembre de 2026.
+- **Abrir en Todas las consolas mostraba solo algunos juegos:** con "Abrir la app aquí" encendido, al abrir la app no salían los juegos de Switch 1, porque la página se abría antes de que Home leyera la biblioteca. Ahora espera esa lista y los agrega con sus portadas en uno o dos segundos.
+
 ## 1.3.8 (2026-12-18)
 
 - **App en español:** nueva opción en Ajustes › App › Idioma de la app (Automático, English, Español). Automático sigue el idioma del teléfono. Casi toda la app se muestra en español: Home, Ajustes, la página de cada juego, compilaciones, controles, amiibo, partidas, los avisos y las pruebas. Los nombres de juegos, drivers y archivos no cambian, y algún texto raro todavía puede salir en inglés.

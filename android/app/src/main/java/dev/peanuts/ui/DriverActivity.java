@@ -191,6 +191,8 @@ public final class DriverActivity extends Activity {
         catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
         String gpu = DriverPort.gpu();
 
+        recommended(drivers, chosen, gameTitleId != null && chosen == null);
+
         PUi.add(content, PUi.section(this, "On this phone"), PUi.SECTION_GAP);
         LinearLayout list = PUi.add(content, PUi.listCard(this), 8);
         boolean useDefault = gameTitleId != null && chosen == null;
@@ -240,6 +242,50 @@ public final class DriverActivity extends Activity {
             PUi.add(content, PUi.status(this, fileResult, fileFailed ? R.color.bn_danger : R.color.bn_leaf), 12);
         }
         if (focus != null) { View f = focus; f.post(f::requestFocus); focusSource = null; }
+    }
+
+    /**
+     * 3DECKER-NX: "Recommended for this phone" (DriverAdvice): the driver for this GPU, why, how sure, a second choice; Use picks it (an installed Turnip
+     * build for a Turnip advice), Download opens its source
+     */
+    private void recommended(List<DriverPort.Driver> drivers, String chosen, boolean useDefault) {
+        DriverAdvice.Advice ad = DriverAdvice.advise(DriverPort.gpu(), android.os.Build.VERSION.SDK_INT, dev.nxnative.android.BuildConfig.NX_FLAVOR);
+        if (ad == null) return;
+        boolean es = Lang.spanish(this);
+        PUi.add(content, PUi.section(this, es ? "Recomendado para este teléfono" : "Recommended for this phone"), PUi.SECTION_GAP);
+        LinearLayout card = PUi.add(content, PUi.card(this), 8);
+        card.setPadding(PUi.dp(this, 18), PUi.dp(this, 14), PUi.dp(this, 18), PUi.dp(this, 14));
+        String gpu = DriverPort.gpu();
+        card.addView(PUi.text(this, "★ " + (es ? ad.es : ad.en), 17, R.color.bn_text, 700));
+        String sure = es ? (ad.confidence == DriverAdvice.HIGH ? "Confianza alta" : ad.confidence == DriverAdvice.MEDIUM ? "Confianza media" : "Confianza baja")
+                : (ad.confidence == DriverAdvice.HIGH ? "High confidence" : ad.confidence == DriverAdvice.MEDIUM ? "Medium confidence" : "Low confidence");
+        PUi.add(card, PUi.small(this, (es ? "Para tu " : "For your ") + gpu + " · " + sure), 2);
+        PUi.add(card, PUi.body(this, es ? ad.whyEs : ad.whyEn), 8);
+        if (ad.altEn != null) PUi.add(card, PUi.small(this, es ? ad.altEs : ad.altEn), 6);
+        // what it is now, and the buttons
+        DriverPort.Driver now = useDefault ? null : pickedDriver(drivers, chosen);
+        DriverPort.Driver fit = null;
+        if (!ad.system) {
+            if (DriverAdvice.fits(ad, now == null ? null : now.name)) fit = now;
+            else for (DriverPort.Driver d : drivers) if (DriverAdvice.fits(ad, d.name)) { fit = d; break; }
+        }
+        boolean inUse = !useDefault && (ad.system ? now == null : fit != null && fit == now);
+        LinearLayout row = new LinearLayout(this);   // the buttons one under the other: a driver's name can be long on a folded phone
+        row.setOrientation(LinearLayout.VERTICAL);
+        if (inUse) PUi.add(card, PUi.status(this, (es ? "En uso" : "In use") + (fit != null ? ": " + fit.name : ""), R.color.bn_leaf), 10);
+        else if (ad.system) row.addView(PUi.button(this, es ? "Usar el driver del sistema" : "Use the system driver", PUi.Kind.PRIMARY, v -> pick(null, false)), PUi.wrap());
+        else if (fit != null) { DriverPort.Driver f = fit; row.addView(PUi.button(this, (es ? "Usar " : "Use ") + f.name, PUi.Kind.PRIMARY, v -> pick(f, false)), PUi.wrap()); }
+        if (ad.repo != null && (fit == null || !ad.system)) {
+            String[] src = null;
+            try { for (String[] s : DriverPort.sources()) if (s[0].equals(ad.repo)) src = s; } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver sources: " + e); }
+            if (src != null) {
+                String[] s = src;
+                if (row.getChildCount() > 0) row.addView(new View(this), new LinearLayout.LayoutParams(1, PUi.dp(this, 8)));
+                row.addView(PUi.button(this, fit == null && !ad.system ? (es ? "Descargar de " : "Download from ") + s[1] : (es ? "Otras versiones" : "Other versions"),
+                        fit == null && !ad.system ? PUi.Kind.PRIMARY : PUi.Kind.TONAL, v -> openSource(s)), PUi.wrap());
+            }
+        }
+        if (row.getChildCount() > 0) PUi.add(card, row, 10);
     }
 
     private static DriverPort.Driver pickedDriver(List<DriverPort.Driver> drivers, String folder) {

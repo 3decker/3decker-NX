@@ -1,0 +1,122 @@
+package dev.peanuts.ui;
+
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 3DECKER-NX: Settings › GPU driver's "Recommended for this phone": one driver for the phone's GPU, its reason, how sure we are, and a second choice. From the
+ * driver research of 2026-12 (Eden's own driver fetcher picks by Adreno model; community tests; this app's runs on an Adreno 750): Turnip on Adreno 6xx and 7xx,
+ * the phone's own driver first on Adreno 8xx with Turnip Gen8 second, the phone's own driver on Mali, Immortalis, Xclipse and PowerVR. A game's own pick and the
+ * per-game recommendations (Recommend) still win: this is the app default. No Android classes: the JVM test runs it.
+ */
+public final class DriverAdvice {
+    private DriverAdvice() {}
+
+    public static final int LOW = 0, MEDIUM = 1, HIGH = 2;
+
+    public static final class Advice {
+        /** Use the phone's own driver (else a Turnip build) */
+        public final boolean system;
+        /** The driver's name for the card, its reason, and the second choice; English and Spanish */
+        public final String en, es, whyEn, whyEs, altEn, altEs;
+        public final int confidence;
+        /** The download source (DriverFetch.REPOS) to open for it, null when nothing is to be downloaded */
+        public final String repo;
+
+        Advice(boolean system, String en, String es, String whyEn, String whyEs, String altEn, String altEs, int confidence, String repo) {
+            this.system = system; this.en = en; this.es = es; this.whyEn = whyEn; this.whyEs = whyEs; this.altEn = altEn; this.altEs = altEs;
+            this.confidence = confidence; this.repo = repo;
+        }
+    }
+
+    static final String PURPLE = "MrPurple666/purple-turnip", STEVEN = "StevenMXZ/Adreno-Tools-Drivers", KIMCHI = "K11MCH1/AdrenoToolsDrivers";
+
+    private static final Pattern ADRENO = Pattern.compile("(?i)adreno\\D{0,8}?a?(\\d{2,3})\\b");
+
+    /** The Adreno model number in a GPU name ("Adreno (TM) 750" → 750, "Adreno A32" → 32), else -1 */
+    static int adreno(String gpu) {
+        if (gpu == null) return -1;
+        Matcher m = ADRENO.matcher(gpu);
+        return m.find() ? Integer.parseInt(m.group(1)) : -1;
+    }
+
+    /**
+     * The advice for a GPU name (GpuGl: "Adreno 750", "Mali-G715", "Samsung Xclipse 940", "PowerVR …"), the Android version (SDK_INT) and the APK
+     * (BuildConfig.NX_FLAVOR: "standard", "legacy", "mali"); null when the GPU is not known yet
+     */
+    public static Advice advise(String gpu, int sdk, String flavor) {
+        if (gpu == null || gpu.trim().isEmpty()) return null;
+        String g = gpu.toLowerCase(Locale.ROOT);
+        boolean legacy = "legacy".equals(flavor);
+        int n = adreno(gpu);
+        if (n >= 0) {
+            if (n < 100) return new Advice(false, "Turnip (KIMCHI, latest)", "Turnip (KIMCHI, el más reciente)",
+                    "A Snapdragon G-series handheld GPU: Turnip builds made for it run more games than its own driver.",
+                    "GPU de consola portátil Snapdragon serie G: los Turnip hechos para ella corren más juegos que su propio driver.",
+                    "If games misbehave: the system driver.", "Si los juegos fallan: el driver del sistema.", LOW, KIMCHI);
+            if (n >= 800) return new Advice(true, "System driver", "Driver del sistema",
+                    "On Adreno " + n + " no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young"
+                            + (n == 830 ? " (on the 830 it needs its sysmem mode)." : "."),
+                    "En Adreno " + n + " ningún driver gana en todos los juegos: el del teléfono funciona con la mayoría, y Turnip para Adreno 8xx todavía es nuevo"
+                            + (n == 830 ? " (en la 830 necesita su modo sysmem)." : "."),
+                    "Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.", "Segunda opción, por juego: Turnip Gen8 (StevenMXZ) o Mr. Purple T31.",
+                    n == 825 || n == 810 || n == 829 ? LOW : MEDIUM, STEVEN);
+            if (sdk < 30 && !legacy) return systemOnly("Adreno " + n);   // Mr. Purple's builds need Android 11
+            if (n >= 700) {
+                if (n == 732 || n == 735) return new Advice(false, "Turnip GMEM build", "Turnip con GMEM",
+                        "Adreno " + n + " is not in Mesa's own list: only builds patched for it (GMEM) know it, and that support has broken between versions.",
+                        "Adreno " + n + " no está en la lista de Mesa: solo los builds parcheados para ella (GMEM) la conocen, y ese soporte se ha roto entre versiones.",
+                        "If games misbehave: the system driver.", "Si los juegos fallan: el driver del sistema.", LOW, KIMCHI);
+                if (n <= 720) return new Advice(false, "Turnip (Mr. Purple T29)", "Turnip (Mr. Purple T29)",
+                        "Newer Turnip builds (T30 and later) dropped part of the Adreno 710/720 support; T29 keeps it.",
+                        "Los Turnip más nuevos (T30 en adelante) dejaron parte del soporte de Adreno 710/720; T29 lo mantiene.",
+                        "Also good: KIMCHI v26.0.0 R8 GMEM. If a game misbehaves: the system driver for that game.",
+                        "También sirve: KIMCHI v26.0.0 R8 GMEM. Si un juego falla: el driver del sistema para ese juego.", LOW, PURPLE);
+                boolean tested = n == 740 || n == 750;
+                return new Advice(false, "Turnip (27.0, such as Mr. Purple T31 or StevenMXZ 27.0.0)", "Turnip (27.0, como Mr. Purple T31 o StevenMXZ 27.0.0)",
+                        "Turnip runs the most games on Adreno " + n + "; Qualcomm's own 7xx drivers get some dynamic state wrong."
+                                + (n == 750 ? " This app is tested on an Adreno 750 with Turnip 27.0.0-R2." : ""),
+                        "Turnip corre más juegos en Adreno " + n + "; los drivers propios de Qualcomm para 7xx manejan mal parte del estado dinámico."
+                                + (n == 750 ? " Esta app se prueba en una Adreno 750 con Turnip 27.0.0-R2." : ""),
+                        "If one game draws wrong: the system driver for that game.", "Si un juego se ve mal: el driver del sistema para ese juego.",
+                        tested ? HIGH : MEDIUM, PURPLE);
+            }
+            if (n >= 640) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip (Mr. Purple T19)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip (Mr. Purple T19)",
+                    "The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them.",
+                    "Los drivers propios de las Adreno 640 a 660 no tienen funciones que los juegos necesitan (mapas de memoria fijos); Turnip sí.",
+                    legacy ? "Also: Mr. Purple T19." : "Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.",
+                    legacy ? "También: Mr. Purple T19." : "Android antiguo o un teléfono que no inicia juegos: la APK Legacy, que trae Turnip.", MEDIUM, PURPLE);
+            if (n >= 600) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip (Mr. Purple EOL-24.3.4)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip (Mr. Purple EOL-24.3.4)",
+                    "Adreno " + n + " is below what Switch games ask: Turnip is the only way most start, and expect them slow.",
+                    "La Adreno " + n + " está por debajo de lo que piden los juegos de Switch: Turnip es la única forma de que la mayoría inicie, y van a ir lentos.",
+                    legacy ? "Also: Mr. Purple EOL-24.3.4." : "The Legacy APK brings Turnip and lighter memory settings.",
+                    legacy ? "También: Mr. Purple EOL-24.3.4." : "La APK Legacy trae Turnip y ajustes de memoria más ligeros.", MEDIUM, PURPLE);
+            return systemOnly("Adreno " + n);
+        }
+        if (g.contains("mali") || g.contains("immortalis")) {
+            boolean newer = Pattern.compile("(?i)g(6[1-9]\\d|7[1-9]\\d)\\b").matcher(g).find();   // G610 to G720: Valhall 4th generation and later
+            return new Advice(true, "System driver", "Driver del sistema",
+                    "Mali and Immortalis GPUs run games best on the phone's own driver; keep the phone's system updates current. Switch 2 games need an Adreno GPU.",
+                    "Las GPU Mali e Immortalis corren mejor con el driver del propio teléfono; mantén al día las actualizaciones del sistema. Los juegos de Switch 2 necesitan una GPU Adreno.",
+                    newer ? "To try, at your own risk: a PanVK build with placed memory maps." : "Custom drivers do not help this GPU yet.",
+                    newer ? "Para probar, bajo tu riesgo: un build de PanVK con mapas de memoria fijos." : "Los drivers personalizados todavía no ayudan a esta GPU.", MEDIUM, null);
+        }
+        if (g.contains("xclipse")) return new Advice(true, "System driver", "Driver del sistema",
+                "Samsung Xclipse has only experimental community drivers (radv-xclipse); the phone's own driver is the safe choice.",
+                "Samsung Xclipse solo tiene drivers experimentales de la comunidad (radv-xclipse); el del teléfono es la opción segura.",
+                "This app has no APK made for Xclipse yet.", "Esta app todavía no tiene una APK hecha para Xclipse.", LOW, null);
+        return systemOnly(gpu.trim());
+    }
+
+    private static Advice systemOnly(String gpu) {
+        return new Advice(true, "System driver", "Driver del sistema",
+                "No custom driver is known to help " + gpu + " with this app.", "No se conoce un driver personalizado que ayude a " + gpu + " con esta app.",
+                null, null, LOW, null);
+    }
+
+    /** Whether an installed driver's name fits the advice (a Turnip build for a Turnip advice) */
+    public static boolean fits(Advice a, String driverName) {
+        return a != null && !a.system && driverName != null && driverName.toLowerCase(Locale.ROOT).contains("turnip");
+    }
+}

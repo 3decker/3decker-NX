@@ -42,7 +42,13 @@ $tag = "v$Version"
 function Step($t) { Write-Host "`n== $t" -ForegroundColor Cyan }
 function Fail($t) { Write-Host "STOP: $t" -ForegroundColor Red; exit 1 }
 function Ok($t) { Write-Host "  ok  $t" -ForegroundColor Green }
-function Run($exe, [string[]]$a) { & $exe @a; if ($LASTEXITCODE -ne 0) { Fail "$exe $($a -join ' ') returned $LASTEXITCODE" } }
+# a native command's stderr (git push prints its progress there) is text, not an error: with the output redirected, PowerShell 5 would stop on it
+function Run($exe, [string[]]$a) {
+  $keep = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  & $exe @a 2>&1 | ForEach-Object { Write-Host "$_" }
+  $code = $LASTEXITCODE; $ErrorActionPreference = $keep
+  if ($code -ne 0) { Fail "$exe $($a -join ' ') returned $code" }
+}
 
 Set-Location $root
 
