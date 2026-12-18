@@ -45,4 +45,7 @@ The app's `build.gradle` adds it, with the libraries Azahar's own build has, whe
 - No update prompt of its own, and its update settings are off: Azahar is updated with 3decker-NX.
 - WorkManager (its CIA installs, `CiaInstallWorker`) lives in `:n3ds` only: `CitraApplication.init` starts it there (default process `:n3ds`),
   androidx.startup no longer starts it in the app's own process, and its services and receivers run in `:n3ds`.
+- The system Vulkan driver is opened directly (`dlopen("libvulkan.so")`, as Dolphin does) when no libadrenotools feature is asked for;
+  libadrenotools (custom drivers) reads its hook libraries from the APK (`<apk>!/lib/arm64-v8a/`), since 3decker-NX does not extract them;
+  custom drivers go to `files/gpu_driver_3ds/`.
 - `drawable/scrollbar_thumb.xml` lost a stray second XML declaration (a library build rejects it).

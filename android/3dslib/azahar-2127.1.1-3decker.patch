@@ -1836,6 +1836,34 @@ index 014eae4..8453e19 100644
          val gamesDir = preferences.getString(KEY_GAME_PATH, "")
          val gamesUri = Uri.parse(gamesDir)
  
+diff --git a/src/android/app/src/main/java/org/citra/citra_emu/utils/GpuDriverHelper.kt b/src/android/app/src/main/java/org/citra/citra_emu/utils/GpuDriverHelper.kt
+index b4fbc22..97358fe 100644
+--- a/src/android/app/src/main/java/org/citra/citra_emu/utils/GpuDriverHelper.kt
++++ b/src/android/app/src/main/java/org/citra/citra_emu/utils/GpuDriverHelper.kt
+@@ -48,7 +48,7 @@ object GpuDriverHelper {
+ 
+             // Initialize the driver installation directory.
+             driverInstallationPath = CitraApplication.appContext
+-                .filesDir.canonicalPath + "/gpu_driver/"
++                .filesDir.canonicalPath + "/gpu_driver_3ds/"   // 3DECKER: its own folder beside the app's gpu_drivers
+         } catch (e: IOException) {
+             throw RuntimeException(e)
+         }
+@@ -57,7 +57,13 @@ object GpuDriverHelper {
+         initializeDirectories()
+ 
+         // Initialize hook libraries directory.
+-        hookLibPath = CitraApplication.appContext.applicationInfo.nativeLibraryDir + "/"
++        // 3DECKER: 3decker-NX keeps its native libraries in the APK (not extracted): libadrenotools' hooks are read from there, the linker reads zip paths
++        val info = CitraApplication.appContext.applicationInfo
++        hookLibPath = if (java.io.File(info.nativeLibraryDir, "libhook_impl_3ds.so").isFile) {
++            info.nativeLibraryDir + "/"
++        } else {
++            info.sourceDir + "!/lib/arm64-v8a/"
++        }
+ 
+         // Initialize GPU driver.
+         NativeLibrary.initializeGpuDriver(
 diff --git a/src/android/app/src/main/java/org/citra/citra_emu/utils/NetPlayManager.kt b/src/android/app/src/main/java/org/citra/citra_emu/utils/NetPlayManager.kt
 index 7033f16..5524958 100644
 --- a/src/android/app/src/main/java/org/citra/citra_emu/utils/NetPlayManager.kt
@@ -1958,6 +1986,22 @@ index 8d716f0..911634b 100644
                  .getString(GameHelper.KEY_GAME_PATH, "")
          ).path ?: ""
      )
+diff --git a/src/android/app/src/main/jni/native.cpp b/src/android/app/src/main/jni/native.cpp
+index c6877bf..7bb8f50 100644
+--- a/src/android/app/src/main/jni/native.cpp
++++ b/src/android/app/src/main/jni/native.cpp
+@@ -457,6 +457,11 @@ void InitializeGpuDriver(const std::string& hook_lib_dir, const std::string& cus
+             custom_driver_dir.c_str(), custom_driver_name.c_str(), file_redirect_dir_, nullptr);
+     }
+ 
++    // 3DECKER: the system driver without libadrenotools when no feature of it is asked for (as Dolphin loads it): its hooks found no GPU inside 3decker-NX
++    if (!handle && !featureFlags) {
++        handle = dlopen("libvulkan.so", RTLD_NOW);
++    }
++
+     // Try to load the system driver.
+     if (!handle) {
+         handle = adrenotools_open_libvulkan(RTLD_NOW, featureFlags, nullptr, hook_lib_dir.c_str(),
 diff --git a/src/android/app/src/main/res/anim-ldrtl/anim_pop_settings_fragment_out.xml b/src/android/app/src/main/res/anim-ldrtl/azahar_anim_pop_settings_fragment_out.xml
 similarity index 100%
 rename from src/android/app/src/main/res/anim-ldrtl/anim_pop_settings_fragment_out.xml
