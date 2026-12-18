@@ -21,6 +21,9 @@ public final class ReportFormJvmTest {
         eq(ReportForm.EXYNOS, ReportForm.chip("Samsung Xclipse 940", "Samsung"), "chip xclipse");
         eq(ReportForm.TENSOR, ReportForm.chip("Mali-G715", "Google"), "chip tensor");
         eq(ReportForm.OTHER_CHIP, ReportForm.chip(null, ""), "chip unknown");
+        eq("Snapdragon 8 Gen 3 (Adreno 750)", ReportForm.chip(null, "QTI", "SM8650"), "chip by soc");
+        eq("Snapdragon 8 Elite (Adreno 830)", ReportForm.chip("", "QTI", "SM8750-AB"), "chip by soc variant");
+        eq(ReportForm.OTHER_CHIP, ReportForm.chip(null, "QTI", "SM6375"), "chip unknown soc");
         eq("Samsung Galaxy Z Fold or Z Flip", ReportForm.device("samsung", "SM-F956U"), "fold");
         eq("Phone", ReportForm.device("samsung", "SM-S928U"), "s24");
         eq("AYN Thor or Odin", ReportForm.device("AYN", "Odin2"), "ayn");

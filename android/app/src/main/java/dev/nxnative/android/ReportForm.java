@@ -39,6 +39,13 @@ final class ReportForm {
         ADRENO.put("660", "Snapdragon 888, 870 or 865 (Adreno 660 or 650)");
         ADRENO.put("650", "Snapdragon 888, 870 or 865 (Adreno 660 or 650)");
     }
+    /** Qualcomm SoC model (Build.SOC_MODEL) → the Adreno it has, for a phone whose GPU name the readiness check has not read yet */
+    static final Map<String, String> SOC_ADRENO = new LinkedHashMap<>();
+    static {
+        SOC_ADRENO.put("SM8850", "840"); SOC_ADRENO.put("SM8750", "830"); SOC_ADRENO.put("SM8735", "825"); SOC_ADRENO.put("SM8650", "750");
+        SOC_ADRENO.put("SM8635", "735"); SOC_ADRENO.put("SM8550", "740"); SOC_ADRENO.put("SM8475", "730"); SOC_ADRENO.put("SM8450", "730");
+        SOC_ADRENO.put("SM8350", "660"); SOC_ADRENO.put("SM8250", "650");
+    }
     static final String MEDIATEK = "MediaTek Dimensity or Helio (Mali GPU)", EXYNOS = "Samsung Exynos (Xclipse or Mali GPU)", TENSOR = "Google Tensor";
 
     /** The form's game option: "<name> <shown version> (<title ID>)", the shown version the profile's display one or "update v<number>" (issue_forms.game_versions) */
@@ -61,8 +68,13 @@ final class ReportForm {
     }
 
     /** The chip from the GPU's name ("Adreno (TM) 750", "Mali-G715", "Samsung Xclipse 940") and the SoC's maker */
-    static String chip(String gpu, String socMaker) {
+    static String chip(String gpu, String socMaker) { return chip(gpu, socMaker, ""); }
+    static String chip(String gpu, String socMaker, String socModel) {
         String g = gpu == null ? "" : gpu, s = socMaker == null ? "" : socMaker.toLowerCase(Locale.ROOT);
+        if (!g.contains("Adreno") && socModel != null) {
+            String a = SOC_ADRENO.get(socModel.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9].*", ""));
+            if (a != null) g = "Adreno " + a;
+        }
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("Adreno\\D*(\\d{3})").matcher(g);
         if (m.find()) { String c = ADRENO.get(m.group(1)); return c != null ? c : OTHER_CHIP; }
         if (g.contains("Xclipse") || s.contains("samsung")) return EXYNOS;

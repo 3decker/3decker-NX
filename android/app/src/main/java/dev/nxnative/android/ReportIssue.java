@@ -31,7 +31,7 @@ final class ReportIssue {
         f.put("release", ReportForm.release(BuildConfig.VERSION_NAME, true));
         f.put("apk", ReportForm.apk(BuildConfig.NX_FLAVOR));
         f.put("device", ReportForm.device(Build.MANUFACTURER, Build.MODEL));
-        f.put("chip", ReportForm.chip(gpu, Compat.socManufacturer()));
+        f.put("chip", ReportForm.chip(gpu, Compat.socManufacturer(), Compat.socModel()));
         f.put("ram", ReportForm.ram(totalRam(a)));
         f.put("android", ReportForm.android(Build.VERSION.SDK_INT));
         f.put("driver", ReportForm.driver(drv == null ? null : drv.name));
