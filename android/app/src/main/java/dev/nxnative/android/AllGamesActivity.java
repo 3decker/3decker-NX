@@ -27,24 +27,73 @@ import java.util.Map;
 
 /**
  * Consoles › All consoles: every game the app knows on one page, with its cover, as Home lists the Switch games. Switch games come from Home's library
- * (SwitchGamesPort); GameCube, Wii, Wii U and 3DS games from each emulator's own folders (OtherGames.scan), with their box from GameTDB or their own icon
+ * (SwitchGamesPort); Switch 2 games from Asterwake's own list (s2Games); GameCube, Wii, Wii U and 3DS games from each emulator's own folders (OtherGames.scan), with their box from GameTDB or their own icon
  * (GameArt). A tap starts a game (a Switch game that is not built yet opens its page); a long press on a Switch game opens its page. Chips above the grid
  * show one console at a time.
  */
 public final class AllGamesActivity extends Activity {
-    static final String SWITCH = "switch";
+    static final String SWITCH = "switch", SWITCH2 = "switch2";
 
-    /** One tile: a Switch title or another console's game */
+    /** A Switch 2 game as Asterwake's Home keeps it (its prefs "s2_games", "list": title_id, name, game, pack) */
+    static final class S2Game {
+        final String titleId, name, game, pack;
+        S2Game(String titleId, String name, String game, String pack) { this.titleId = titleId; this.name = name; this.game = game; this.pack = pack; }
+    }
+
+    /** Asterwake's list of Switch 2 games, read from its own preferences (pure but for the read) */
+    static List<S2Game> s2Games(android.content.Context c) {
+        List<S2Game> out = new ArrayList<>();
+        if (!S2.present()) return out;
+        @SuppressWarnings("deprecation") String list = c.getSharedPreferences("s2_games", android.content.Context.MODE_MULTI_PROCESS).getString("list", "[]");
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(list);
+            for (int i = 0; i < a.length(); i++) {
+                org.json.JSONObject o = a.getJSONObject(i);
+                String id = o.optString("title_id"), name = o.optString("name");
+                if (id.isEmpty()) continue;
+                out.add(new S2Game(id.toUpperCase(Locale.ROOT), name.isEmpty() ? id : name, o.optString("game"), o.optString("pack")));
+            }
+        } catch (org.json.JSONException e) { /* another format: none listed */ }
+        return out;
+    }
+
+    /** Asterwake's file name for a game's own cover (s2 Covers.key of GameOrder.id: title ID and pack) */
+    static String s2CoverName(String titleId, String pack) {
+        String id = titleId.toUpperCase(Locale.ROOT) + "|" + pack;
+        String clean = id.replaceAll("[^A-Za-z0-9]", "_");
+        if (clean.length() > 40) clean = clean.substring(0, 40);
+        return clean + "-" + Integer.toHexString(id.hashCode()) + ".jpg";
+    }
+
+    /** A Switch 2 game's picture: the cover the player gave it there, else the icon Asterwake kept, else the Switch 1 game's (a Switch 2 Edition's base) */
+    private Bitmap s2Picture(S2Game g) {
+        java.io.File s2 = new java.io.File(getFilesDir(), "s2");
+        for (java.io.File f : new java.io.File[] {new java.io.File(new java.io.File(s2, "covers"), s2CoverName(g.titleId, g.pack)), new java.io.File(new java.io.File(s2, "net-icons"), g.titleId + ".jpg")}) {
+            if (!f.isFile()) continue;
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = f.length() > 400_000 ? 2 : 1;
+            Bitmap b = android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+            if (b != null) return b;
+        }
+        Bitmap own = SwitchGamesPort.cover(g.titleId);
+        if (own == null && g.titleId.matches("04[0-9A-F]{11}001")) own = SwitchGamesPort.cover("01" + g.titleId.substring(2, 13) + "000");   // an Edition: program 1 of the Switch game
+        if (own == null) own = GameArt.switchIcon(getApplicationContext(), g.titleId);   // its icon is inside the game (Asterwake reads it with the keys): the icon service's
+        return own;
+    }
+
+    /** One tile: a Switch or Switch 2 title or another console's game */
     private static final class Item {
         final String console, key;
         String name;
         final SwitchGamesPort.Entry sw;
+        final S2Game s2;
         final OtherGames.Game other;
         Bitmap picture;
         String kind;   // the badge: Switch, GameCube, Wii, Wii U, 3DS
-        Item(SwitchGamesPort.Entry e) { console = SWITCH; key = "s:" + e.titleId; name = e.name; sw = e; other = null; kind = "Switch"; }
+        Item(SwitchGamesPort.Entry e) { console = SWITCH; key = "s:" + e.titleId; name = e.name; sw = e; s2 = null; other = null; kind = "Switch"; }
+        Item(S2Game g) { console = SWITCH2; key = "s2:" + g.titleId + "|" + g.pack; name = g.name; sw = null; s2 = g; other = null; kind = "Switch 2"; }
         Item(OtherGames.Game g) {
-            console = g.console; key = g.console + ":" + g.path; name = g.name; sw = null; other = g;
+            console = g.console; key = g.console + ":" + g.path; name = g.name; sw = null; s2 = null; other = g;
             kind = OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.N3DS.equals(g.console) ? "3DS" : "GC / Wii";
         }
     }
@@ -75,8 +124,8 @@ public final class AllGamesActivity extends Activity {
         LinearLayout card = Ui.add(content, Ui.card(this), 24);
         Ui.Setting dl = new Ui.Setting(this, "🖼️", es() ? "Descargar portadas" : "Download covers", null)
                 .toggle(this, GameArt.downloads(this), (b, on) -> { GameArt.downloads(this, on); if (on) load(); })
-                .note(es() ? "De GameTDB, la misma base de datos que usa Dolphin. Solo se envía el código de cada juego (como RMCE01). Apagado: el ícono del propio juego, o su inicial."
-                        : "From GameTDB, the database Dolphin itself uses. Only each game's code (such as RMCE01) is sent. Off: the game's own icon, or its first letter.");
+                .note(es() ? "De GameTDB, la misma base de datos que usa Dolphin (y los íconos de Switch 2 que falten, del mismo servicio que usa Asterwake). Solo se envía el código de cada juego. Apagado: el ícono del propio juego, o su inicial."
+                        : "From GameTDB, the database Dolphin itself uses (and a missing Switch 2 icon from the service Asterwake uses). Only each game's code is sent. Off: the game's own icon, or its first letter.");
         card.addView(dl.view);
         scan();
     }
@@ -92,6 +141,7 @@ public final class AllGamesActivity extends Activity {
         new Thread(() -> {
             List<Item> found = new ArrayList<>();
             for (SwitchGamesPort.Entry e : SwitchGamesPort.list()) found.add(new Item(e));
+            for (S2Game g : s2Games(getApplicationContext())) found.add(new Item(g));
             for (OtherGames.Game g : OtherGames.scan(getApplicationContext())) found.add(new Item(g));
             Collections.sort(found, (a, b) -> a.name.compareToIgnoreCase(b.name));
             runOnUiThread(() -> {
@@ -111,6 +161,7 @@ public final class AllGamesActivity extends Activity {
             for (Item it : todo) {
                 if (gone) return;
                 if (it.sw != null) it.picture = SwitchGamesPort.cover(it.sw.titleId);
+                else if (it.s2 != null) it.picture = s2Picture(it.s2);
                 else {
                     GameArt.Facts f = GameArt.facts(getApplicationContext(), it.other);
                     if (f.title != null && it.other.path.toLowerCase(Locale.ROOT).endsWith(".3dsx")) it.name = f.title;   // a homebrew's own name, not its file's
@@ -123,7 +174,7 @@ public final class AllGamesActivity extends Activity {
         }, "all-games-art").start();
     }
 
-    private static final String[][] CONSOLES = {{SWITCH, "Switch", "Switch"}, {OtherGames.GC, "GC / Wii", "GC / Wii"}, {OtherGames.WIIU, "Wii U", "Wii U"}, {OtherGames.N3DS, "3DS", "3DS"}};
+    private static final String[][] CONSOLES = {{SWITCH, "Switch", "Switch"}, {SWITCH2, "Switch 2", "Switch 2"}, {OtherGames.GC, "GC / Wii", "GC / Wii"}, {OtherGames.WIIU, "Wii U", "Wii U"}, {OtherGames.N3DS, "3DS", "3DS"}};
 
     private void render() {
         // the chips: All, then each console that has a game
@@ -250,6 +301,11 @@ public final class AllGamesActivity extends Activity {
         if (it.sw != null) {
             if (!it.sw.ready) { SwitchGamesPort.open(this, it.sw.titleId); return; }
             startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.FrontendLaunch").putExtra("title_id", it.sw.titleId));
+            return;
+        }
+        if (it.s2 != null) {   // as Asterwake's own shortcuts: its FrontendLaunch finds the game on its Home by title ID
+            startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.FrontendLaunch")
+                    .putExtra("title_id", it.s2.titleId).putExtra("name", it.s2.name).putExtra("game", it.s2.game).putExtra("pack", it.s2.pack));
             return;
         }
         OtherGames.start(this, it.other);
