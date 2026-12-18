@@ -1,13 +1,19 @@
 # Changelog de 3decker-NX
 
-## 1.3.4 (sin publicar)
+## 1.3.4 (2026-12-18)
 
 - **Reportar este juego:** en la página de cada juego, **More › Report this game** abre en GitHub el formulario ya llenado con tu teléfono, su chip, la RAM, la versión de Android, el driver y los ajustes de ese juego. Eliges **It works** (lo que te funcionó, para que otros con el mismo teléfono lo copien) o **A problem** (un error; adjunta allí el log con **Share log…**). La app no envía nada sola: tú revisas y envías el formulario.
 - **Tabla de compatibilidad:** los reportes de "It works on my device" se juntan solos en una tabla por juego, con el teléfono, el driver y los ajustes: [COMPATIBILITY.md](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md).
 - **GameCube y Wii dentro de la app:** el botón **GC / Wii** abre Dolphin (2609b) dentro de 3decker-NX. Agregas la carpeta de tus juegos (`.iso`, `.rvz`, `.wbfs`…) con **Add Games**. Probado en un Galaxy Z Fold 6 con Mario Kart Wii: arranca y guarda.
-- **Wii U dentro de la app:** el botón **Wii U** abre Cemu (0.5, el port para Android) dentro de 3decker-NX. Toca **+** arriba (o **Add games folder** en el centro la primera vez) y elige la carpeta de tus juegos; ya no hace falta ir a los ajustes de Cemu. Los juegos descifrados (carpetas `code`, `content`, `meta`, o `.wua`) no necesitan claves. Probado en un Galaxy Z Fold 6 con Mario Party 10: llega al menú principal.
+- **Wii U dentro de la app:** el botón **Wii U** abre Cemu (0.5, el port para Android) dentro de 3decker-NX. Toca **+** arriba (o **Add games folder** en el centro la primera vez) y elige la carpeta de tus juegos; ya no hace falta ir a los ajustes de Cemu. Los juegos descifrados (carpetas `code`, `content`, `meta`, o `.wua`) no necesitan claves. Probado en un Galaxy Z Fold 6 con Mario Party 10: llega al menú principal, también con la APK Legacy (60 fps).
 - **Botón Consoles:** en pantallas angostas (el Fold cerrado), Switch 2, GC / Wii y Wii U van juntos en un solo botón **Consoles**; con la pantalla abierta cada consola tiene su botón.
 - En las tres APKs: estándar, Legacy y Mali. Wii U necesita Android 11 o más: en Android 10, Legacy y Mali no muestran Wii U. En GPUs Mali, Cemu rinde bastante menos que en Adreno. Dolphin y Cemu guardan sus datos aparte, en las carpetas `dolphin` y `cemu` de la app, y no tocan los de un Dolphin o Cemu instalado por separado.
+- **¿Qué APK instalo?**
+  - **Estándar** (`3decker-nx-1.3.4.apk`): Snapdragon con Android 12 o más (los juegos de Switch piden Android 13). Trae Switch 1, Switch 2, GameCube / Wii y Wii U.
+  - **Legacy** (`3decker-nx-legacy-1.3.4.apk`): Snapdragon con Android 10, 11 o 12, o un Snapdragon viejo con Vulkan 1.1 o 1.2. Trae Switch 1, GameCube / Wii y Wii U (Wii U desde Android 11).
+  - **Mali** (`3decker-nx-mali-1.3.4.apk`): GPU Mali o Immortalis (MediaTek Dimensity y Helio, Google Tensor, Exynos viejos). Trae Switch 1, GameCube / Wii y Wii U (desde Android 11; en Mali va bastante más lento).
+  - **¿Por qué Legacy y Mali no traen Switch 2?** El motor de Switch 2 necesita Android 12 o más, las funciones más nuevas de Vulkan, drivers de Snapdragon (Adreno) y un teléfono muy potente. Los teléfonos para los que existen Legacy y Mali no lo pueden correr; si el tuyo puede, te toca la estándar.
+  - Para cambiar de tipo, instala la otra APK encima: tus juegos y partidas se quedan.
 
 ## 1.3.3 (2026-12-17)
 

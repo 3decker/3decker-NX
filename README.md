@@ -23,10 +23,29 @@
 | | |
 |---|---|
 | 🎮 **Switch 1 and Switch 2 in one app** | 206 Switch 1 games, plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
-| 📱 **An APK for your phone** | The standard APK (Snapdragon, Android 13+), **Legacy** for Android 10–12 with a Turnip driver inside, and **Mali** for MediaTek Dimensity, Exynos and Tensor phones. |
+| 🕹️ **GameCube, Wii and Wii U too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U) run inside the app: one button on Home, your own game folders. |
+| 📱 **An APK for your phone** | The standard APK (Snapdragon, Android 12+), **Legacy** for older Android or older Snapdragon phones, and **Mali** for Mali GPUs. [Which APK do I need?](#which-apk-do-i-need) |
 | 💻 **Prepare on your PC** | [`tools/pc-prep`](tools/pc-prep/README.md) prepares a game on a Windows PC with your APK's own tools: Kirby NS2 in about 17 minutes instead of about 3 hours on the phone. |
 | 🖼️ **Made for foldables and tall screens** | Zoom to fill, per-game picture shape, Super Mario Galaxy 1 and 2 on Android, Mario Kart World 1.9.0. |
 | 🔄 **Updates itself** | Each APK updates from this page, and only to its own kind. |
+
+## Which APK do I need?
+
+Every release has three APKs. They are the same app (`dev.threedecker.nx`); what changes is the Switch engine inside, made for different phones.
+
+| APK | Pick it if your phone has… | Switch 1 | Switch 2 | GameCube / Wii | Wii U |
+|---|---|---|---|---|---|
+| `3decker-nx-<version>.apk` (standard) | a **Snapdragon** (Adreno GPU) with **Android 12 or later**; Switch games need Android 13 | ✅ | ✅ | ✅ | ✅ |
+| `3decker-nx-legacy-<version>.apk` | a **Snapdragon** with **Android 10, 11 or 12**, or an older Snapdragon whose GPU has only Vulkan 1.1 or 1.2 | ✅ | ❌ | ✅ | ✅ on Android 11+ |
+| `3decker-nx-mali-<version>.apk` | a **Mali or Immortalis GPU**: MediaTek Dimensity and Helio, Google Tensor, older Samsung Exynos | ✅ | ❌ | ✅ | ✅ on Android 11+ (slow on Mali) |
+
+**Not sure?** Look up your phone's chip ("Snapdragon", "Dimensity", "Tensor"…) in *Settings › About phone*, or in a free app like CPU-Z (its *SoC* tab shows the GPU). Snapdragon with a recent Android: the standard APK.
+
+**Why Legacy and Mali have no Switch 2:** the Switch 2 engine needs Android 12 or later, the newest Vulkan features and Snapdragon (Adreno) drivers, and a very powerful phone. The phones Legacy and Mali are made for cannot run it. If your phone can, it is a standard-APK phone.
+
+**Why Wii U needs Android 11:** Cemu asks for Android 11. On Android 10 the Legacy and Mali APKs simply do not show the Wii U button. On Mali GPUs Cemu runs, but much slower than on Snapdragon.
+
+Each APK updates itself only to its own kind. To switch kind, install the other APK over it: your games and saves stay.
 
 **Quick start:** download the APK for your phone from the [latest release](https://github.com/3decker/3decker-NX/releases/latest), add your own `prod.keys`, firmware and game dumps, tap **Prepare**, then **Play**. Step by step, in Spanish: [docs/tutorial](docs/tutorial/README.md).
 
@@ -107,7 +126,7 @@ What it adds over Peanuts Native:
   - frame pacing and a refresh-rate cap.
 - Touch controls and side panel changes.
 
-**Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. The Mali APK's Switch 1 engine is MaliPeanutGPT's by its developers (MIT), as Cherry Native carries it, with Granite's BCn shaders by Hans-Kristian Arntzen (MIT), BOTWRecompAndroid's ASTC decoder (MIT) and bc_decoder (MPL-2.0). The Switch 2 side is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 (in `s2/`, with its own credits and license). Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
+**Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. The Mali APK's Switch 1 engine is MaliPeanutGPT's by its developers (MIT), as Cherry Native carries it, with Granite's BCn shaders by Hans-Kristian Arntzen (MIT), BOTWRecompAndroid's ASTC decoder (MIT) and bc_decoder (MPL-2.0). The Switch 2 side is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 (in `s2/`, with its own credits and license). GameCube and Wii run on [Dolphin](https://github.com/dolphin-emu/dolphin) 2609b by the Dolphin Emulator Project (GPL-2.0-or-later), Wii U on [Cemu's Android port](https://github.com/SSimco/Cemu) 0.5 by SSimco and the Cemu project (MPL-2.0): both built as libraries, with our changes and build steps in [`android/gclib`](android/gclib/README.md) and [`android/wiiulib`](android/wiiulib/README.md). Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
 
 **Tutorial (en español).** Step by step, from installing the app to playing Switch 1 and Switch 2 games, and preparing games on a Windows PC: [docs/tutorial](docs/tutorial/README.md).
 
@@ -454,8 +473,8 @@ What Peanuts Native has beyond running a game, and who made it. Everyone's work 
   recommended; the app can download one.
 - Android 12 (experimental): the app installs and opens, and the library, settings, imports and saves work, but games
   need Android 13. Starting a game says so. <!-- PEANUTS: Android 12 support (app only) -->
-- **3decker-NX Legacy** (Android 10, 11 and 12, untested): a second APK on each release page, `3decker-nx-legacy-<version>.apk`. It runs Switch 1 games on Android 10 or later and on GPUs with Vulkan 1.1 or 1.2, with lower memory settings, after Cherry Native Legacy. It has no Switch 2 games and no frame generation, and it updates itself only to Legacy versions. From 1.3.0 it carries a Turnip GPU driver (Mesa Turnip 27.0.0-R2, MIT), selectable in Settings › GPU driver, for older Adreno phones whose own driver lacks placed memory maps. It has not yet been run on an Android 10-12 phone: reports are welcome.
-- **3decker-NX Mali** (Switch 1 only, untested): a third APK on each release page, `3decker-nx-mali-<version>.apk`, for phones with an Arm Mali or Immortalis GPU (MediaTek Dimensity, Samsung Exynos, Google Tensor). It runs Switch 1 games on the Mali engine of MaliPeanutGPT, as Cherry Native Mali carries it: from Android 10 and Vulkan 1.1, with a copy mode for drivers without placed memory maps, lower memory settings, and PanVK drivers among the downloads. It has no Switch 2 games and no frame generation, and it updates itself only to Mali versions. It has not yet been run on a Mali phone: reports are welcome.
+- **3decker-NX Legacy** (Android 10, 11 and 12, untested): a second APK on each release page, `3decker-nx-legacy-<version>.apk`. It runs Switch 1 games on Android 10 or later and on GPUs with Vulkan 1.1 or 1.2, with lower memory settings, after Cherry Native Legacy. It has no Switch 2 games and no frame generation, and it updates itself only to Legacy versions. From 1.3.4 it has GameCube, Wii and (on Android 11 or later) Wii U. From 1.3.0 it carries a Turnip GPU driver (Mesa Turnip 27.0.0-R2, MIT), selectable in Settings › GPU driver, for older Adreno phones whose own driver lacks placed memory maps. It has not yet been run on an Android 10-12 phone: reports are welcome.
+- **3decker-NX Mali** (Switch 1 only, untested): a third APK on each release page, `3decker-nx-mali-<version>.apk`, for phones with an Arm Mali or Immortalis GPU (MediaTek Dimensity, Samsung Exynos, Google Tensor). It runs Switch 1 games on the Mali engine of MaliPeanutGPT, as Cherry Native Mali carries it: from Android 10 and Vulkan 1.1, with a copy mode for drivers without placed memory maps, lower memory settings, and PanVK drivers among the downloads. It has no Switch 2 games and no frame generation, and it updates itself only to Mali versions. From 1.3.4 it has GameCube, Wii and (on Android 11 or later) Wii U. It has not yet been run on a Mali phone: reports are welcome.
 - Free storage for the game and its build. Plan for the size of the game plus a few GB.
 - Your own `prod.keys`, your own firmware dump (a folder or a `.zip`) and your own game dump (NSP, XCI, either compressed
   as NSZ or XCZ, or a dump folder), with its update. <!-- PEANUTS: .nsz and .xcz (issue #149) -->
