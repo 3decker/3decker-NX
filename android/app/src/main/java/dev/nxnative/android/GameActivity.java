@@ -422,6 +422,62 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         warmStart();   // PEANUTS: the "Preparing graphics" notice, started and stopped with this one
         if (!skipShown) ui.postDelayed(skipRun, 30000);
     }
+    // 3DECKER-NX begin: the heat notice and Compare drivers' end of a run
+    /** The phone has been warm for a minute of play (SessionStats): a notice at the bottom, with Lower to 30 fps where this game has a 30 fps cap and runs above it */
+    private void heatShow(int status) {
+        String id = titleId();
+        boolean can = PerfCard.can30(this, id) && controlsHost != null && (controlsHost.cap() <= 0 || controlsHost.cap() > 30);
+        Native.note("heat: thermal status " + status + " for a minute; notice shown" + (can ? " with Lower to 30 fps" : ""));
+        notice(can ? "The phone is getting hot. A 30 fps cap keeps it cooler and stops it slowing down." : "The phone is getting hot. Lower the resolution or the frame rate cap to keep it cooler.",
+                can ? "Lower to 30 fps" : null, () -> { controlsHost.cap(30); dev.peanuts.ui.Popups.info(this, "Frame rate cap: 30 fps", "heat-30"); });
+    }
+    private boolean compareSaid;
+    private void compareTick() {
+        if (compareSaid) return;
+        String d = SessionStats.Compare.runningFor(this, titleId());
+        if (d == null || SessionStats.playedMs() < SessionStats.Compare.RUN_MS + 60_000) return;
+        compareSaid = true;
+        Native.note("compare drivers: this run is long enough");
+        notice("Compare drivers: this run is done. Close the game to go on.", null, null);
+    }
+    /** A notice at the bottom over the game, as the skipped-work one: a tap dismisses it, it fades after 20 s; with a button when action is given */
+    private void notice(String text, String button, Runnable action) {
+        if (rootView == null) return;
+        float dp = getResources().getDisplayMetrics().density;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int p = Math.round(10 * dp);
+        box.setPadding(p, p, p, p);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xCC000000);
+        bg.setCornerRadius(10 * dp);
+        box.setBackground(bg);
+        TextView h = new TextView(this);
+        h.setText(dev.peanuts.ui.Lang.any(this, text));
+        h.setTextColor(Color.WHITE);
+        h.setTextSize(13);
+        h.setMaxWidth(Math.round(460 * dp));
+        box.addView(h);
+        box.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin = Math.round(24 * dp);
+        rootView.addView(box, panel != null ? rootView.indexOfChild(panel) : rootView.getChildCount(), lp);
+        Runnable gone = () -> box.animate().alpha(0).setDuration(600).withEndAction(() -> rootView.removeView(box)).start();
+        if (button != null && action != null) {
+            TextView b = new TextView(this);
+            b.setText(dev.peanuts.ui.Lang.any(this, button));
+            b.setTextColor(0xFFFFD54F);
+            b.setTextSize(14);
+            b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            b.setPadding(0, Math.round(8 * dp), 0, 0);
+            b.setOnClickListener(v -> { action.run(); gone.run(); });
+            box.addView(b);
+        }
+        box.setOnClickListener(v -> gone.run());
+        box.postDelayed(gone, 20000);
+    }
+    // 3DECKER-NX end
+
     private void skipShow(int pct) {
         if (dev.peanuts.smooth.Smooth.hides(this, dev.peanuts.smooth.SmoothItems.SKIP)) { Native.note("skipped work: " + pct + " % of draws; the notice is off (Smooth Experience)"); return; }   // PEANUTS
         GpuDriver.Info drv = GpuDriver.selected(this, titleId());
@@ -503,6 +559,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     private void fpsTick() {
         dev.peanuts.launch.PlayTime.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: total play time (only while the game runs, not behind "Preparing shaders")
+        SessionStats.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null, this::heatShow);   // 3DECKER-NX: how this session runs (the game page's last-session line, Compare drivers)
+        compareTick();   // 3DECKER-NX
         dev.peanuts.online.OnlineBeat.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: an online start's beat to Nextendo, once a minute while it runs
         // PEANUTS: Stable 30 uses a window-local 60 Hz mode; requested FG and the running cap are authoritative.
         if (started && resumedNow && !stopped && !paused) runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled(), Lsfg.target(this), Lsfg.multiplier(this));
@@ -1463,6 +1521,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         rotationWatch.pause();   // PEANUTS: #811 (onPause did it already; a destroy without one keeps no listener)
         dev.peanuts.Companion.stop();   // PEANUTS
         dev.peanuts.launch.PlayTime.flush(this);   // PEANUTS: total play time, what is still in memory
+        SessionStats.flush(this);   // 3DECKER-NX
         if (isFinishing()) dev.peanuts.online.OnlineBeat.end(this);   // PEANUTS: the online start's end to Nextendo
         TextInput.gone(this);
         UserPicker.gone(this);
@@ -1524,6 +1583,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (!step.compareAndSet(0, 1) || activeInstance != a || a.isFinishing()) return;
                 ExitWatch.stopped(); DriverGuard.end(a);
                 dev.peanuts.launch.PlayTime.flush(a);
+                SessionStats.flush(a);   // 3DECKER-NX
                 dev.peanuts.Companion.stop();
                 synchronized (GameActivity.class) {
                     if (saveLock != null) { try { saveLock.close(); } catch (Exception ignored) { /* the process ends: the lock goes with it */ } saveLock = null; saveLocked = null; }

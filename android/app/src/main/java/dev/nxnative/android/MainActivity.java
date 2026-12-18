@@ -655,6 +655,7 @@ public final class MainActivity extends Activity {
         ExitWatch.resume(this);
         dev.peanuts.play.PlayMode.renew(this);   // the Nextendo game token renewed in the background, so the next Play reads a fresh one
         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
+        AfterPlay.ask(this, games);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more
     }
 
     private void onResumeViews() {
@@ -1539,6 +1540,7 @@ public final class MainActivity extends Activity {
     }
 
     void launch(Game card) {
+        if (AfterPlay.memoryAsk(this, card)) return;   // 3DECKER-NX: little free memory for a game that needs much: close other apps first, or Play anyway
         final Game asked = card;   // PEANUTS: the card as asked for, before its edition switch: what Play without mods starts again (modsNotReady)
         dev.peanuts.play.PlayMode.launching(this, card.titleId);   // PEANUTS: the device's player ID for Peanuts Local, made in the launcher before any start, and a fresh Nextendo game token (PlayMode)
         if (needAccess(new File(card.gameDir))) return;

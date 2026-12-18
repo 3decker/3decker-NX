@@ -13,10 +13,11 @@ final class ReportIssue {
     private ReportIssue() {}
 
     static void pick(MainActivity a, Game g) {
-        new dev.peanuts.ui.Sheet(a).setTitle("Report " + g.name + " on GitHub")
+        java.util.function.Function<String, String> t = s -> dev.peanuts.ui.Lang.any(a, s);   // 3DECKER-NX: each line on its own (the page walk takes whole lines)
+        new dev.peanuts.ui.Sheet(a).setTitle(t.apply("Report {} on GitHub").replace("{}", g.name))
                 .setItems(new String[] {
-                        "It works: share the driver and settings\nSo others with the same phone can use them",
-                        "A problem: it crashes, draws wrong or runs slowly\nAttach its log there (Share log… on this page)"}, (d, w) -> open(a, g, w == 0))
+                        t.apply("It works: share the driver and settings") + "\n" + t.apply("So others with the same phone can use them"),
+                        t.apply("A problem: it crashes, draws wrong or runs slowly") + "\n" + t.apply("Attach its log there (Share log… on this page)")}, (d, w) -> open(a, g, w == 0))
                 .setNegativeButton("Cancel", null).show();
     }
 
@@ -43,6 +44,9 @@ final class ReportIssue {
         d.put("RAM", f.get("ram"));
         d.put("Android", "Android " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         d.put("Driver", drv == null ? "System driver" : drv.label());
+        java.util.Map<String, String> last = SessionStats.read(a, id);   // 3DECKER-NX: how the last session ran (SessionStats), measured on the phone
+        if (last != null) d.put("Last session", SessionStats.num(last, "seconds") / 60 + " min, " + last.get("avg") + " fps average, " + last.get("low1") + " fps 1 % low, "
+                + last.get("drops") + " drops, thermal status " + last.get("thermal") + ", driver " + last.get("driver"));
         f.put("app_details", ReportForm.details(d, settings(a, id)));
         String title = works ? g.name + " works on " + Build.MODEL : g.name + ": ";
         a.openLink(ReportForm.url(works ? ReportForm.WORKS : ReportForm.PROBLEM, title, f, "app_details"));

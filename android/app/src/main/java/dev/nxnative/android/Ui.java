@@ -605,6 +605,8 @@ final class Ui {
             note.setEllipsize(TextUtils.TruncateAt.END);
             note.setVisibility(View.GONE);   // shown by note(…)
             col.addView(note);
+            plain = SettingWords.of(title);   // 3DECKER-NX: what a setting gains and costs, in plain words, when no other note shows
+            if (plain != null) note(null);
             view.addView(col, weight());
         }
 
@@ -648,7 +650,8 @@ final class Ui {
             return this;
         }
         /** The muted line under the value (null: none) */
-        Setting note(CharSequence s) { note.setText(s); note.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
+        private String plain;
+        Setting note(CharSequence s) { if (s == null || s.length() == 0) s = plain; note.setText(s); note.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
 
         private CharSequence onText, offText;
         /** A switch row's value line in words for each state (what On does, what Off does): it follows the switch, so it never contradicts it */

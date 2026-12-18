@@ -3163,3 +3163,56 @@ Another GPU driver works better in this game on your GPU. Install one to use it.
 You changed {} of these.	Cambiaste {} de estos.
 Use recommended · {}	Usar lo recomendado · {}
 Available	Disponible
+30 fps, and a smaller picture in heavy scenes: cooler, and the battery lasts longer.	30 fps, y una imagen más pequeña en escenas pesadas: más fresco y la batería dura más.
+The full frame rate, with a smaller picture in heavy scenes so it holds: smoother, a little softer.	Todos los fps, con una imagen más pequeña en escenas pesadas para que no bajen: más fluido, un poco menos nítido.
+The settings recommended for this phone, or the defaults.	Los ajustes recomendados para este teléfono, o los de siempre.
+Custom: you changed the frame rate cap or Dynamic resolution in Game settings.	Personalizado: cambiaste el límite de fps o la resolución dinámica en Ajustes del juego.
+Play a few minutes and this card says how the game ran, with a tip.	Juega unos minutos y aquí verás cómo funcionó el juego, con un consejo.
+How did it run? Report it	¿Cómo te funcionó? Repórtalo
+Last time: {} fps on average, {} at the slowest moments, {} drops.	La última vez: {} fps de media, {} en los momentos más lentos, {} bajones.
+The phone got hot.	El teléfono se calentó.
+Tip: Battery keeps the phone cooler, so it does not slow down.	Consejo: el modo Batería mantiene el teléfono más fresco, para que no se ponga lento.
+It ran smoothly.	Funcionó fluido.
+Tip: Compare drivers below: another driver may run it smoother.	Consejo: usa Comparar drivers aquí abajo; otro driver puede hacerlo más fluido.
+Tip: Performance turns on Dynamic resolution, which keeps the frame rate up in heavy scenes.	Consejo: el modo Rendimiento enciende la resolución dinámica, que mantiene los fps en escenas pesadas.
+Tip: a 30 fps cap (Battery) gives steadier frames than an uneven 60.	Consejo: un límite de 30 fps (Batería) es más estable que unos 60 irregulares.
+Tip: a lower Resolution in Game settings gives steadier frames.	Consejo: una resolución más baja en Ajustes del juego da fps más estables.
+Compare drivers	Comparar drivers
+Smoother here: {}	Más fluido aquí: {}
+Use {}	Usar {}
+Step 1 of 2: play about 3 minutes with {}.	Paso 1 de 2: juega unos 3 minutos con {}.
+Step 2 of 2: play about 3 minutes with {}.	Paso 2 de 2: juega unos 3 minutos con {}.
+Play somewhere busy, the same place both times. A notice says when the run is long enough.	Juega en una zona movida, la misma las dos veces. Un aviso te dice cuándo ya es suficiente.
+Play step 1	Jugar el paso 1
+Play step 2	Jugar el paso 2
+Stop comparing	Dejar de comparar
+Compare {} with…	Comparar {} con…
+The phone is getting hot. A 30 fps cap keeps it cooler and stops it slowing down.	El teléfono se está calentando. Un límite de 30 fps lo mantiene más fresco y evita que se ponga lento.
+The phone is getting hot. Lower the resolution or the frame rate cap to keep it cooler.	El teléfono se está calentando. Baja la resolución o el límite de fps para que se enfríe.
+Lower to 30 fps	Bajar a 30 fps
+Frame rate cap: 30 fps	Límite de fps: 30 fps
+Compare drivers: this run is done. Close the game to go on.	Comparar drivers: esta prueba ya terminó. Cierra el juego para seguir.
+How did {} run?	¿Cómo te funcionó {}?
+A report helps others with your phone, and helps recommend settings for it. It opens GitHub's form; nothing is sent until you send it there.	Un reporte ayuda a otros con tu teléfono y a recomendar ajustes para él. Abre el formulario de GitHub; no se envía nada hasta que tú lo envíes ahí.
+It ran well: report it	Funcionó bien: reportarlo
+It had problems: report them	Tuvo problemas: reportarlos
+Don't ask again	No volver a preguntar
+This game needs a lot of memory, and only {} GB is free now. Close other apps first so Android does not stop the game.	Este juego necesita mucha memoria y ahora solo hay {} GB libres. Cierra otras apps primero para que Android no cierre el juego.
+Little free memory	Poca memoria libre
+Higher: sharper. Lower: smoother and cooler.	Más alta: más nítido. Más baja: más fluido y más fresco.
+FSR or SGSR: sharper picture, a little more GPU work.	FSR o SGSR: imagen más nítida, un poco más de trabajo para la GPU.
+Lower: cooler, longer battery, steadier. Higher: smoother when the phone keeps up.	Más bajo: más fresco, más batería, más estable. Más alto: más fluido si el teléfono aguanta.
+On: no drops to 30. Off: lighter for a phone that cannot hold 60.	Encendido: no baja a 30. Apagado: más ligero para un teléfono que no aguanta 60.
+On: steadier frame rate in heavy scenes. Costs: a softer picture in those moments.	Encendido: fps más estables en escenas pesadas. A cambio: imagen menos nítida en esos momentos.
+On: all the grass. Off: faster on a weaker GPU.	Encendido: toda la hierba. Apagado: más rápido en una GPU débil.
+On: faster. Off if something is missing from the picture.	Encendido: más rápido. Apágalo si falta algo en la imagen.
+On: fewer stutters the first time you see something. Costs: a moment of missing pieces instead.	Encendido: menos tirones la primera vez que ves algo. A cambio: un momento con partes que faltan.
+Another driver can be faster or fix a wrong picture: try Compare drivers on the game's page.	Otro driver puede ser más rápido o arreglar una imagen rota: prueba Comparar drivers en la página del juego.
+Handheld: lighter and cooler. Docked: sharper, up to 1080p.	Portátil: más ligero y más fresco. Conectado a la TV: más nítido, hasta 1080p.
+On: smoother motion. Costs: a little input delay.	Encendido: movimiento más fluido. A cambio: un poco de retraso en los controles.
+Report {} on GitHub	Reportar {} en GitHub
+It works: share the driver and settings	Funciona: comparte el driver y los ajustes
+So others with the same phone can use them	Para que otros con el mismo teléfono los usen
+A problem: it crashes, draws wrong or runs slowly	Un problema: se cierra, se ve mal o va lento
+Attach its log there (Share log… on this page)	Adjunta su registro ahí (Compartir registro… en esta página)
+30 fps: cooler, and the battery lasts longer.	30 fps: más fresco y la batería dura más.

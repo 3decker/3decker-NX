@@ -1,5 +1,18 @@
 # Changelog de 3decker-NX
 
+## 1.4.0 (2026-12-18)
+
+- **Rendimiento en la página de cada juego:** una tarjeta nueva junta todo lo que hace que un juego vaya mejor:
+  - **Batería / Equilibrado / Rendimiento:** un solo toque cambia el límite de fps y la resolución dinámica juntos (solo los que tiene el juego). Equilibrado vuelve a lo recomendado o a lo de siempre.
+  - **La última vez:** cómo funcionó tu última partida (fps de media, en los momentos más lentos, bajones y si el teléfono se calentó), con un consejo que le corresponde.
+  - **Comparar drivers:** juegas unos 3 minutos con cada uno de dos drivers, en la misma zona, y la tarjeta te muestra los dos resultados y cuál fue más fluido, con un botón para quedarte con cualquiera.
+  - **¿Cómo te funcionó? Repórtalo:** abre el formulario de GitHub con tu teléfono, el driver, los ajustes y tu última partida ya puestos.
+- **Después de jugar 5 minutos o más,** al volver a la pantalla principal la app pregunta una vez cómo te funcionó, con Ahora no y No volver a preguntar.
+- **Aviso de calor:** si el teléfono se calienta durante un minuto de juego, un aviso abajo ofrece bajar a 30 fps con un toque.
+- **Aviso de memoria:** antes de abrir un juego que necesita mucha memoria, si queda poca libre, la app te dice cuánta hay y que cierres otras apps, o juegas igual.
+- **Ajustes explicados:** debajo de los ajustes principales (resolución, upscaler, límite de fps, resolución dinámica, driver y otros) una línea dice qué ganas y qué pierdes.
+- **Español:** la ventana de Reportar este juego también sale en español.
+
 ## 1.3.9 (2026-12-18)
 
 - **Driver recomendado para tu teléfono:** Ajustes › Driver de GPU muestra arriba el driver recomendado para la GPU de tu teléfono, por qué, qué tan seguro es (confianza alta, media o baja) y una segunda opción. Si ya lo tienes instalado, un toque lo pone; si no, abre la fuente correcta para descargarlo. Adreno 6xx y 7xx: Turnip (la versión según la GPU); Adreno 8xx: el driver del sistema, con Turnip Gen8 como segunda opción por juego; Mali, Immortalis, Xclipse y PowerVR: el driver del sistema. Viene de una investigación de los drivers que usa la comunidad en diciembre de 2026.
