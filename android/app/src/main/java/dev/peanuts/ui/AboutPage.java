@@ -116,6 +116,7 @@ final class AboutPage {
         buttons.addView(PUi.button(a, "Website", PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
         buttons.addView(PUi.button(a, "Forgejo", PUi.Kind.TONAL, v -> open(a, AboutData.MIRROR)));
         buttons.addView(PUi.button(a, "Questions and answers", PUi.Kind.TONAL, v -> faq.run()));
+        buttons.addView(PUi.button(a, "Request a game", PUi.Kind.TONAL, v -> open(a, AboutData.REQUEST_GAME)));   // 3DECKER: Discussions › Ideas
         PUi.add(info, buttons, 14);
         View cracked = crackedCard(a, wide);
         if (wide) {

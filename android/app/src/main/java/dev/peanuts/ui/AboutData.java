@@ -5,10 +5,12 @@ package dev.peanuts.ui;
  * three projects Peanuts Native stands on, up to ten of its contributors, and the notices of android/NOTICE.md and
  * dm/third_party/README.md for the parts the app carries. peanuts/tests/test_peanuts_cracked.py checks the contributors against peanuts/contributors.tsv.
  */
-final class AboutData {
+public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivity)
     private AboutData() {}
 
     static final String REPO = "https://github.com/3decker/3decker-NX";   // 3DECKER-NX: this fork's repository
+    /** 3DECKER: where players ask for a game: Discussions › Ideas (game requests are not taken as issues, .github/ISSUE_TEMPLATE/config.yml) */
+    public static final String REQUEST_GAME = REPO + "/discussions/categories/ideas";
     static final String UPSTREAM = "https://github.com/igawa6/peanuts-native";   // 3DECKER-NX: Peanuts Native, the project this fork is based on
     static final String SITE = "https://peanuts-native.dev";   // the website
     static final String MIRROR = "https://git.peanuts-native.dev/igawa6/peanuts-native";   // the project's own Forgejo, kept if GitHub is unavailable
@@ -38,6 +40,8 @@ final class AboutData {
     static final String[][] THIRD_PARTY = {
             {"Frame generation", "From Eden and lsfg-vk", "GPL-3.0-or-later", REPO + "/blob/main/android/NOTICE.md"},
             {"MaliPeanutGPT", "The Mali APK's Switch 1 engine, through Cherry Native", "MIT", REPO + "/blob/main/android/NOTICE.md"},   // 3DECKER-NX
+            {"Dolphin", "GameCube and Wii games", "GPL-2.0-or-later", REPO + "/blob/main/android/gclib/README.md"},   // 3DECKER
+            {"Cemu (SSimco's Android port)", "Wii U games", "MPL-2.0", REPO + "/blob/main/android/wiiulib/README.md"},   // 3DECKER
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", REPO + "/blob/main/dm/third_party/README.md"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", REPO + "/blob/main/dm/third_party/README.md"},
             {"Zstandard", "Unpacks the shader library", "BSD", REPO + "/blob/main/dm/third_party/README.md"},

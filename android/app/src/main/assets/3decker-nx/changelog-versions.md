@@ -1,5 +1,10 @@
 # Changelog de 3decker-NX
 
+## 1.3.5 (sin publicar)
+
+- **Pedir un juego:** en **Settings › Help › Request a game** (y en **About**) se abre la página de GitHub donde pides que se añada un juego (Discussions › Ideas). Los pedidos de juegos van ahí, no en **Report this game**, que es para juegos que ya tienes.
+- **About** nombra a Dolphin (GameCube y Wii) y a Cemu (Wii U) entre lo que trae la app.
+
 ## 1.3.4 (2026-12-18)
 
 - **Reportar este juego:** en la página de cada juego, **More › Report this game** abre en GitHub el formulario ya llenado con tu teléfono, su chip, la RAM, la versión de Android, el driver y los ajustes de ese juego. Eliges **It works** (lo que te funcionó, para que otros con el mismo teléfono lo copien) o **A problem** (un error; adjunta allí el log con **Share log…**). La app no envía nada sola: tú revisas y envías el formulario.
