@@ -153,7 +153,7 @@ foreach ($f in $apks | Select-Object -Skip 1) {
 }
 $latest = gh api "repos/$Repo/releases/latest" --jq '.tag_name'
 if ($latest -ne $tag) { Fail "GitHub's latest release is $latest, not $tag" }
-$names = gh release view $tag --repo $Repo --json assets --jq '[.assets[].name] | join(",")'
+$names = (gh release view $tag --repo $Repo --json assets --jq '.assets[].name') -join ','   # one name a line: Windows PowerShell 5.1 strips the quotes inside a native argument (join(",") reached jq as join(,))
 foreach ($f in $apks) { if ($names -notmatch [regex]::Escape((Split-Path $f -Leaf))) { Fail "the release lacks $(Split-Path $f -Leaf)" } }
 Ok "GitHub: $tag is the latest release, with $($apks.Count) APKs"
 Write-Host "`n$Version is published (branch $branch)." -ForegroundColor Green
