@@ -5,25 +5,48 @@ import android.app.Activity;
 import dev.peanuts.ui.Lang;
 
 /**
- * 3DECKER-NX: the first time Home's GC / Wii, Wii U or 3DS button is tapped, a short page before that emulator opens: what it runs, which files it reads, that they
+ * 3DECKER-NX: the first time Home's GC / Wii, Wii U, 3DS or Switch 2 button (or Home's Add game, for Switch) is tapped, a short page before that emulator opens: what it runs, which files it reads, that they
  * must be the player's own dumps, and where its "add games folder" button is. Once per console (Prefs "console_intro_&lt;key&gt;"); Continue opens the emulator.
  * Nothing here says where to get games or keys (AGENTS.md).
  */
 final class ConsoleIntro {
     private ConsoleIntro() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds";
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2";
 
     static String title(String key, boolean es) {
         switch (key) {
+            case SWITCH: return es ? "Agregar un juego de Switch" : "Adding a Switch game";
+            case SWITCH2: return "Switch 2";
             case GC: return es ? "GameCube y Wii" : "GameCube and Wii";
             case WIIU: return "Wii U";
             default: return "Nintendo 3DS";
         }
     }
 
+    /**
+     * Switch 1 and Switch 2: which files a game can be, and that a .nup is used as it is, so it must already hold the update the game needs (the build of a
+     * .nup made without it stops at an untested version: a player's Super Mario Galaxy, base 1.0.0 in the .nup, its 1.3.1 update beside it)
+     */
+    static String switchText(boolean two, boolean es) {
+        String head = two
+                ? (es ? "Asterwake corre los juegos de Switch 2 dentro de 3decker-NX, con su propia lista, ajustes y compilaciones." : "Asterwake runs Switch 2 games inside 3decker-NX, with its own list, settings and builds.")
+                : (es ? "3decker-NX compila cada juego de Switch para tu teléfono la primera vez, y luego lo juega." : "3decker-NX builds each Switch game for your phone the first time, then plays it.");
+        String files = es ? "Un juego puede ser un .nsp, .nsz, .xci, .xcz, un .nup o una carpeta de dump."
+                : "A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.";
+        String update = es ? "Actualizaciones: un .nup se usa tal como está, así que ya debe traer adentro la actualización que pide el juego (la página del juego dice cuál). "
+                        + "Si tu .nup no la trae, usa el NSP o XCI base junto con el NSP de la actualización (y de sus DLC): la app arma un .nup nuevo con todo adentro. "
+                        + "Si ya tienes un .nup sin la actualización, en la página del juego toca Importar de nuevo, en Más opciones."
+                : "Updates: a .nup is used as it is, so it must already hold the update the game needs (the game page says which). "
+                        + "If your .nup does not, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it. "
+                        + "If you already have a .nup without the update, tap Import again under More ways on the game page.";
+        String own = es ? "Los juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos." : "Games must be dumps of games you own. The app neither comes with games nor downloads them.";
+        return head + "\n\n" + files + "\n\n" + update + "\n\n" + own;
+    }
+
     /** The page's words (pure, for the JVM test) */
     static String text(String key, boolean es) {
+        if (SWITCH.equals(key) || SWITCH2.equals(key)) return switchText(SWITCH2.equals(key), es);
         String files, add, extra = "";
         switch (key) {
             case GC:

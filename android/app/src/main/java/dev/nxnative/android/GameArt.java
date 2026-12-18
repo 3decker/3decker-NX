@@ -1,0 +1,465 @@
+package dev.nxnative.android;
+
+import android.content.Context;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.RandomAccessFile;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * The picture of a GameCube, Wii, Wii U or 3DS game for the All consoles page (AllGamesActivity): its box from GameTDB (the database Dolphin itself takes
+ * covers from) by the game's ID, else the icon inside the game's own files (a 3DS SMDH, a Wii U iconTex.tga), else none (the page draws the name's letter).
+ * <p>
+ * The ID comes from the game file's own header, read in place: a disc's first six bytes (ISO, GCM, WBFS, RVZ/WIA, CISO, GCZ), a 3DS NCCH's product code
+ * (CCI, CXI, CIA), a Wii U title's meta/meta.xml. Only that ID goes to GameTDB, and only while the page's "Download covers" is on. Pictures are kept in
+ * files/covers; a cover GameTDB does not have is asked again a week later. The parsing is pure (no Android) where it can be, for the JVM test.
+ */
+final class GameArt {
+    private GameArt() {}
+
+    static final String PREF = "all_games", DOWNLOAD = "download_covers";
+    private static final long RETRY_MS = 7L * 24 * 3600 * 1000;
+
+    /** Random access to a game file, a plain path or a document */
+    interface Source extends AutoCloseable {
+        /** Up to len bytes at off (fewer at the end of the file) */
+        byte[] read(long off, int len) throws IOException;
+        @Override void close();
+    }
+
+    // ---- IDs (pure) ----
+
+    private static final Pattern ID6 = Pattern.compile("[A-Z0-9]{6}");
+
+    /** A disc's six-character ID at the start of these bytes, else null */
+    static String discId(byte[] b, int at) {
+        if (b == null || b.length < at + 6) return null;
+        String s = new String(b, at, 6, StandardCharsets.US_ASCII);
+        return ID6.matcher(s).matches() ? s : null;
+    }
+
+    /** Where a GameCube or Wii image of this extension keeps its disc header (the ID's six bytes), or -1 when it must be found another way (WBFS, GCZ) */
+    static long discHeaderAt(String ext) {
+        switch (ext) {
+            case ".iso": case ".gcm": return 0;
+            case ".rvz": case ".wia": return 0x58;   // WIA/RVZ header 1 (0x48) then header 2: four u32, then the disc's first 0x80 bytes
+            case ".ciso": return 0x8000;   // CISO: a 0x8000 header and block map, then the blocks
+            default: return -1;
+        }
+    }
+
+    /** A 3DS NCCH's product code ("CTR-P-AMKE") at off in these bytes, as GameTDB's four characters ("AMKE"); null when it is not an NCCH */
+    static String ncchId(byte[] h) {
+        if (h == null || h.length < 0x160 || !"NCCH".equals(new String(h, 0x100, 4, StandardCharsets.US_ASCII))) return null;
+        String pc = new String(h, 0x150, 16, StandardCharsets.US_ASCII).replace("\0", "").trim();
+        int dash = pc.lastIndexOf('-');
+        String id = dash >= 0 ? pc.substring(dash + 1) : pc;
+        return id.matches("[A-Z0-9]{4}") ? id : null;
+    }
+
+    /** A Wii U meta.xml's ID as GameTDB names it: product code's last four characters and the company code's last two ("ARPE" + "01") */
+    static String wiiuId(String metaXml) {
+        if (metaXml == null) return null;
+        Matcher p = Pattern.compile("<product_code[^>]*>\\s*WUP-[A-Z]-([A-Z0-9]{4})\\s*<").matcher(metaXml);
+        Matcher c = Pattern.compile("<company_code[^>]*>\\s*([0-9A-Z]{4})\\s*<").matcher(metaXml);
+        if (!p.find()) return null;
+        String company = c.find() ? c.group(1).substring(2) : "01";
+        return p.group(1) + company;
+    }
+
+    /** An ID in a file or folder name ("Mario Party 10 [ABAE01]", "MarioParty10-ABAE01"), else null */
+    static String idInName(String name) {
+        if (name == null) return null;
+        Matcher m = Pattern.compile("(?:^|[\\[\\-_ (])([A-Z][A-Z0-9]{3}[0-9A-Z]{2})(?:[\\])]|$|[ ._])").matcher(name);
+        String found = null;
+        while (m.find()) found = m.group(1);
+        return found;
+    }
+
+    /** GameTDB's regions to try for an ID, by its region letter (the fourth character), the most likely first */
+    static List<String> regions(String id) {
+        LinkedHashSet<String> out = new LinkedHashSet<>();
+        char r = id != null && id.length() >= 4 ? id.charAt(3) : 'E';
+        switch (r) {
+            case 'E': case 'N': out.add("US"); break;
+            case 'J': out.add("JA"); break;
+            case 'K': case 'Q': case 'T': out.add("KO"); break;
+            case 'W': out.add("ZH"); break;
+            case 'D': out.add("DE"); break;
+            case 'F': out.add("FR"); break;
+            case 'I': out.add("IT"); break;
+            case 'S': out.add("ES"); break;
+            default: break;
+        }
+        out.add("EN");
+        out.add("US");
+        out.add("JA");
+        return new ArrayList<>(out);
+    }
+
+    /** GameTDB's cover of an ID in a region: wii covers PNG, wiiu and 3ds JPEG */
+    static String url(String console, String id, String region) {
+        if (OtherGames.WIIU.equals(console)) return "https://art.gametdb.com/wiiu/cover/" + region + "/" + id + ".jpg";
+        if (OtherGames.N3DS.equals(console)) return "https://art.gametdb.com/3ds/cover/" + region + "/" + id + ".jpg";
+        return "https://art.gametdb.com/wii/cover/" + region + "/" + id + ".png";   // GameTDB keeps GameCube covers under wii too
+    }
+
+    /** GameCube or Wii by a disc ID's first letter (G, D, P, U: GameCube); null for anything else */
+    static String discKind(String id) {
+        if (id == null || id.isEmpty()) return null;
+        char c = id.charAt(0);
+        return c == 'G' || c == 'D' || c == 'P' || c == 'U' ? "GameCube" : c == 'R' || c == 'S' || c == 'H' || c == 'W' || c == 'C' ? "Wii" : null;
+    }
+
+    // ---- icons (pure) ----
+
+    /** A 3DS SMDH's large icon (48×48, RGB565 in 8×8 tiles, each in Z order) as ARGB pixels; null when these bytes are not an SMDH */
+    static int[] smdhIcon(byte[] s) {
+        if (s == null || s.length < 0x24C0 + 48 * 48 * 2 || !"SMDH".equals(new String(s, 0, 4, StandardCharsets.US_ASCII))) return null;
+        int[] px = new int[48 * 48];
+        int i = 0x24C0;
+        for (int ty = 0; ty < 48; ty += 8) {
+            for (int tx = 0; tx < 48; tx += 8) {
+                for (int k = 0; k < 64; k++) {
+                    int x = (k & 1) | ((k >> 1) & 2) | ((k >> 2) & 4);
+                    int y = ((k >> 1) & 1) | ((k >> 2) & 2) | ((k >> 3) & 4);
+                    int v = (s[i] & 0xFF) | (s[i + 1] & 0xFF) << 8;
+                    i += 2;
+                    int r = (v >> 11) & 0x1F, g = (v >> 5) & 0x3F, b = v & 0x1F;
+                    px[(ty + y) * 48 + tx + x] = 0xFF000000 | (r << 3 | r >> 2) << 16 | (g << 2 | g >> 4) << 8 | (b << 3 | b >> 2);
+                }
+            }
+        }
+        return px;
+    }
+
+    /** An SMDH's English short title (its second language slot), else null */
+    static String smdhTitle(byte[] s) {
+        if (s == null || s.length < 0x8 + 2 * 0x200 || !"SMDH".equals(new String(s, 0, 4, StandardCharsets.US_ASCII))) return null;
+        String t = new String(s, 0x8 + 0x200, 0x80, StandardCharsets.UTF_16LE);
+        int z = t.indexOf('\0');
+        t = (z >= 0 ? t.substring(0, z) : t).trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    /** An uncompressed true-colour TGA (24 or 32 bits, as a Wii U iconTex.tga is) as {width, height, ARGB...}; null for any other kind */
+    static int[] tga(byte[] t) {
+        if (t == null || t.length < 18 || t[2] != 2) return null;
+        int idLen = t[0] & 0xFF, w = (t[12] & 0xFF) | (t[13] & 0xFF) << 8, h = (t[14] & 0xFF) | (t[15] & 0xFF) << 8, bpp = t[16] & 0xFF;
+        boolean top = (t[17] & 0x20) != 0;
+        int bytes = bpp / 8, at = 18 + idLen + ((t[1] & 0xFF) != 0 ? ((t[5] & 0xFF) | (t[6] & 0xFF) << 8) * ((t[7] & 0xFF) / 8) : 0);
+        if ((bpp != 24 && bpp != 32) || w <= 0 || h <= 0 || w > 4096 || h > 4096 || t.length < at + (long) w * h * bytes) return null;
+        int[] out = new int[2 + w * h];
+        out[0] = w;
+        out[1] = h;
+        for (int y = 0; y < h; y++) {
+            int row = top ? y : h - 1 - y;
+            for (int x = 0; x < w; x++) {
+                int p = at + (y * w + x) * bytes;
+                int b = t[p] & 0xFF, g = t[p + 1] & 0xFF, r = t[p + 2] & 0xFF, a = bytes == 4 ? t[p + 3] & 0xFF : 0xFF;
+                out[2 + row * w + x] = a << 24 | r << 16 | g << 8 | b;
+            }
+        }
+        return out;
+    }
+
+    static int u32(byte[] b, int o) { return (b[o] & 0xFF) | (b[o + 1] & 0xFF) << 8 | (b[o + 2] & 0xFF) << 16 | (b[o + 3] & 0xFF) << 24; }
+
+    static long u64(byte[] b, int o) { return (u32(b, o) & 0xFFFFFFFFL) | (u32(b, o + 4) & 0xFFFFFFFFL) << 32; }
+
+    private static long align64(long v) { return (v + 63) & ~63L; }
+
+    // ---- what a game file holds ----
+
+    /** What a game's files say about it: its ID for GameTDB, and its own icon and title when it has them */
+    static final class Facts {
+        String id, title;
+        Bitmap icon;
+    }
+
+    static Facts facts(Context c, OtherGames.Game g) {
+        Facts f = new Facts();
+        try {
+            if (OtherGames.WIIU.equals(g.console)) wiiu(c, g, f);
+            else {
+                String ext = extOf(g);
+                try (Source s = open(c, g.path)) {
+                    if (s == null) return f;
+                    if (OtherGames.GC.equals(g.console)) f.id = disc(s, ext);
+                    else n3ds(s, ext, f);
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            // unreadable or of another layout: the page falls back to the name's letter
+        }
+        if (f.id == null) f.id = idInName(g.name);
+        if (f.id == null) f.id = idInName(Uri.decode(g.path));   // a folder named for its ID ("MarioParty10-ABAE01")
+        return f;
+    }
+
+    private static String extOf(OtherGames.Game g) {
+        String n = g.path;
+        int q = n.lastIndexOf('/');
+        String tail = Uri.decode(q >= 0 ? n.substring(q + 1) : n).toLowerCase(Locale.ROOT);
+        int dot = tail.lastIndexOf('.');
+        return dot >= 0 ? tail.substring(dot) : "";
+    }
+
+    private static String disc(Source s, String ext) throws IOException {
+        long at = discHeaderAt(ext);
+        if (at >= 0) return discId(s.read(at, 6), 0);
+        if (ext.equals(".wbfs")) {   // "WBFS", sector count, then the size of a sector as a power of two: the first disc's header is one sector in
+            byte[] h = s.read(0, 16);
+            if (h.length < 16 || !"WBFS".equals(new String(h, 0, 4, StandardCharsets.US_ASCII))) return null;
+            int shift = h[8] & 0xFF;
+            return shift >= 9 && shift <= 16 ? discId(s.read(1L << shift, 6), 0) : null;
+        }
+        if (ext.equals(".gcz")) {   // a 32-byte header, then each block's offset (u64; the top bit: stored as it is) and hash: block 0 holds the disc header
+            byte[] h = s.read(0, 48);
+            if (h.length < 48 || u32(h, 0) != 0xB10BC001) return null;
+            int blocks = u32(h, 28);
+            if (blocks <= 0) return null;
+            long b0 = u64(h, 32), data = 32 + (long) blocks * 12;
+            boolean raw = (b0 & 0x8000000000000000L) != 0;
+            b0 &= 0x7FFFFFFFFFFFFFFFL;
+            byte[] blk = s.read(data + b0, raw ? 6 : 4096);
+            if (raw) return discId(blk, 0);
+            java.util.zip.Inflater in = new java.util.zip.Inflater();
+            try {
+                in.setInput(blk);
+                byte[] out = new byte[64];
+                in.inflate(out);
+                return discId(out, 0);
+            } catch (java.util.zip.DataFormatException e) {
+                return null;
+            } finally {
+                in.end();
+            }
+        }
+        return null;
+    }
+
+    private static void n3ds(Source s, String ext, Facts f) throws IOException {
+        switch (ext) {
+            case ".3dsx": {   // the extended header names the SMDH inside the file
+                byte[] h = s.read(0, 0x2C);
+                if (h.length < 0x2C || !"3DSX".equals(new String(h, 0, 4, StandardCharsets.US_ASCII))) return;
+                if (((h[4] & 0xFF) | (h[5] & 0xFF) << 8) <= 0x20) return;
+                smdh(s.read(u32(h, 0x20) & 0xFFFFFFFFL, 0x36C0), f);
+                return;
+            }
+            case ".cia": {   // header, certificates, ticket, TMD, then the contents and the meta (its SMDH at 0x400), each 64-byte aligned
+                byte[] h = s.read(0, 0x20);
+                if (h.length < 0x20) return;
+                long content = align64(u32(h, 0) & 0xFFFFFFFFL) + align64(u32(h, 8) & 0xFFFFFFFFL) + align64(u32(h, 0xC) & 0xFFFFFFFFL) + align64(u32(h, 0x10) & 0xFFFFFFFFL);
+                f.id = ncchId(s.read(content, 0x200));
+                long meta = u32(h, 0x14) & 0xFFFFFFFFL;
+                if (meta >= 0x400 + 0x36C0) smdh(s.read(content + align64(u64(h, 0x18)) + 0x400, 0x36C0), f);
+                return;
+            }
+            case ".3ds": case ".cci": {   // NCSD: the first partition's NCCH
+                byte[] h = s.read(0, 0x200);
+                if (h.length < 0x200 || !"NCSD".equals(new String(h, 0x100, 4, StandardCharsets.US_ASCII))) return;
+                ncch(s, (u32(h, 0x120) & 0xFFFFFFFFL) * 0x200, f);
+                return;
+            }
+            case ".cxi": case ".app":
+                ncch(s, 0, f);
+                return;
+            default:
+        }
+    }
+
+    /** An NCCH's product code; its ExeFS "icon" when the NCCH is not encrypted (flag NoCrypto) */
+    private static void ncch(Source s, long at, Facts f) throws IOException {
+        byte[] h = s.read(at, 0x200);
+        f.id = ncchId(h);
+        if (f.id == null || h.length < 0x1A8 || (h[0x188 + 7] & 0x04) == 0) return;
+        long exefs = at + (u32(h, 0x1A0) & 0xFFFFFFFFL) * 0x200;
+        byte[] eh = s.read(exefs, 0xA0);
+        for (int i = 0; i + 16 <= eh.length && i < 0xA0; i += 16) {
+            String name = new String(eh, i, 8, StandardCharsets.US_ASCII).replace("\0", "");
+            if (name.equals("icon")) { smdh(s.read(exefs + 0x200 + (u32(eh, i + 8) & 0xFFFFFFFFL), 0x36C0), f); return; }
+        }
+    }
+
+    private static void smdh(byte[] b, Facts f) {
+        int[] px = smdhIcon(b);
+        if (px != null) f.icon = Bitmap.createBitmap(px, 48, 48, Bitmap.Config.ARGB_8888);
+        String t = smdhTitle(b);
+        if (t != null) f.title = t;
+    }
+
+    /** A Wii U title's folder (Cemu's list names it): meta/meta.xml for the ID, meta/iconTex.tga for the icon */
+    private static void wiiu(Context c, OtherGames.Game g, Facts f) throws IOException {
+        if (!g.path.startsWith("content://")) {
+            File meta = new File(g.path, "meta");
+            f.id = wiiuId(text(readAll(new File(meta, "meta.xml"), 64 * 1024)));
+            icon(readAll(new File(meta, "iconTex.tga"), 1 << 20), f);
+            return;
+        }
+        Uri doc = document(g.path);
+        if (doc == null) return;
+        String meta = child(c, doc, "meta");
+        if (meta == null) return;
+        Uri metaDir = DocumentsContract.buildDocumentUriUsingTree(doc, meta);
+        String xml = child(c, metaDir, "meta.xml"), tga = child(c, metaDir, "iconTex.tga");
+        if (xml != null) f.id = wiiuId(text(readAll(c, DocumentsContract.buildDocumentUriUsingTree(doc, xml), 64 * 1024)));
+        if (tga != null) icon(readAll(c, DocumentsContract.buildDocumentUriUsingTree(doc, tga), 1 << 20), f);
+    }
+
+    /**
+     * A document in a tree, its ID taken whole: Cemu's list writes the ID after /document/ with its slashes as they are ("primary%3ADownload/Juegos-WiiU/Game"),
+     * which Uri's own reading cuts at the first slash
+     */
+    static Uri document(String path) {
+        int t = path.indexOf("/tree/"), d = path.indexOf("/document/");
+        if (t < 0 || d < t) return null;
+        Uri u = Uri.parse(path);
+        String tree = Uri.decode(path.substring(t + 6, d)), doc = Uri.decode(path.substring(d + 10));
+        return DocumentsContract.buildDocumentUriUsingTree(DocumentsContract.buildTreeDocumentUri(u.getAuthority(), tree), doc);
+    }
+
+    private static void icon(byte[] b, Facts f) {
+        int[] t = tga(b);
+        if (t != null) f.icon = Bitmap.createBitmap(t, 2, t[0], t[0], t[1], Bitmap.Config.ARGB_8888);
+    }
+
+    /** A child's document ID by its name (case ignored), in a document tree's folder; null when it has none */
+    private static String child(Context c, Uri dir, String name) {
+        String parent = DocumentsContract.getDocumentId(dir);
+        Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(dir, parent);
+        try (Cursor q = c.getContentResolver().query(kids, new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+            while (q != null && q.moveToNext()) if (name.equalsIgnoreCase(q.getString(1))) return q.getString(0);
+        } catch (RuntimeException e) { /* not granted or gone */ }
+        return null;
+    }
+
+    private static String text(byte[] b) { return b == null ? null : new String(b, StandardCharsets.UTF_8); }
+
+    private static byte[] readAll(File f, int max) {
+        if (!f.isFile() || f.length() > max) return null;
+        try (InputStream in = new FileInputStream(f)) { return all(in, max); } catch (IOException e) { return null; }
+    }
+
+    private static byte[] readAll(Context c, Uri u, int max) {
+        try (InputStream in = c.getContentResolver().openInputStream(u)) { return in == null ? null : all(in, max); } catch (IOException | RuntimeException e) { return null; }
+    }
+
+    private static byte[] all(InputStream in, int max) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        for (int n; (n = in.read(buf)) > 0; ) { o.write(buf, 0, n); if (o.size() > max) return null; }
+        return o.toByteArray();
+    }
+
+    /** A game file opened for reading at any offset; null when it cannot be opened */
+    static Source open(Context c, String path) {
+        try {
+            if (path.startsWith("content://")) {
+                ParcelFileDescriptor pfd = c.getContentResolver().openFileDescriptor(Uri.parse(path), "r");
+                if (pfd == null) return null;
+                FileInputStream in = new FileInputStream(pfd.getFileDescriptor());
+                FileChannel ch = in.getChannel();
+                return new Source() {
+                    @Override public byte[] read(long off, int len) throws IOException { return readAt(ch, off, len); }
+                    @Override public void close() { try { in.close(); pfd.close(); } catch (IOException ignored) { } }
+                };
+            }
+            RandomAccessFile f = new RandomAccessFile(path, "r");
+            FileChannel ch = f.getChannel();
+            return new Source() {
+                @Override public byte[] read(long off, int len) throws IOException { return readAt(ch, off, len); }
+                @Override public void close() { try { f.close(); } catch (IOException ignored) { } }
+            };
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static byte[] readAt(FileChannel ch, long off, int len) throws IOException {
+        if (off < 0 || len <= 0) return new byte[0];
+        ByteBuffer b = ByteBuffer.allocate(len);
+        while (b.hasRemaining()) { int n = ch.read(b, off + b.position()); if (n <= 0) break; }
+        byte[] out = new byte[b.position()];
+        b.flip();
+        b.get(out);
+        return out;
+    }
+
+    // ---- the picture ----
+
+    static boolean downloads(Context c) { return c.getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean(DOWNLOAD, true); }
+
+    static void downloads(Context c, boolean on) { c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putBoolean(DOWNLOAD, on).apply(); }
+
+    private static File dir(Context c) { File d = new File(c.getFilesDir(), "covers"); d.mkdirs(); return d; }
+
+    /** The game's picture: GameTDB's box (kept), else its own icon, else null. Network and files: never on the main thread */
+    static Bitmap picture(Context c, OtherGames.Game g, Facts f) {
+        if (f.id != null) {
+            String key = g.console + "-" + f.id;
+            File have = new File(dir(c), key + ".img"), none = new File(dir(c), key + ".none");
+            if (have.isFile()) { Bitmap b = BitmapFactory.decodeFile(have.getPath()); if (b != null) return b; }
+            boolean recent = none.isFile() && System.currentTimeMillis() - none.lastModified() < RETRY_MS;
+            if (!recent && downloads(c)) {
+                byte[] img = fetch(g.console, f.id);
+                if (img != null) {
+                    try (FileOutputStream o = new FileOutputStream(have)) { o.write(img); } catch (IOException ignored) { }
+                    none.delete();
+                    Bitmap b = BitmapFactory.decodeByteArray(img, 0, img.length);
+                    if (b != null) return b;
+                } else if (online) {
+                    try { new FileOutputStream(none).close(); } catch (IOException ignored) { }
+                }
+            }
+        }
+        return f.icon;
+    }
+
+    /** Whether the last fetch reached GameTDB: a miss is remembered only then, never for a phone that is offline */
+    private static volatile boolean online;
+
+    private static byte[] fetch(String console, String id) {
+        online = false;
+        for (String r : regions(id)) {
+            HttpURLConnection h = null;
+            try {
+                h = (HttpURLConnection) new URL(url(console, id, r)).openConnection();
+                h.setConnectTimeout(8000);
+                h.setReadTimeout(10000);
+                h.setRequestProperty("User-Agent", "3decker-NX");
+                int code = h.getResponseCode();
+                online = true;
+                if (code != 200) continue;
+                try (InputStream in = h.getInputStream()) { byte[] b = all(in, 4 << 20); if (b != null && b.length > 0) return b; }
+            } catch (IOException | RuntimeException e) {
+                return null;   // offline or refused: tried again next time
+            } finally {
+                if (h != null) h.disconnect();
+            }
+        }
+        return null;
+    }
+}

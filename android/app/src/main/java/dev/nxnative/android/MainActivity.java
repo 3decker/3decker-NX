@@ -299,11 +299,11 @@ public final class MainActivity extends Activity {
         java.util.List<String> words = new java.util.ArrayList<>(), descriptions = new java.util.ArrayList<>();
         java.util.List<Integer> icons = new java.util.ArrayList<>();
         java.util.List<Runnable> opens = new java.util.ArrayList<>();
-        if (S2.present()) { words.add("Switch 2"); descriptions.add("Switch 2 games"); icons.add(R.drawable.ic_switch2); opens.add(() -> S2.open(this)); }
+        if (S2.present()) { words.add("Switch 2"); descriptions.add("Switch 2 games"); icons.add(R.drawable.ic_switch2); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.SWITCH2, () -> S2.open(this))); }
         if (Gc.present()) { words.add("GC / Wii"); descriptions.add("GameCube and Wii games"); icons.add(R.drawable.ic_gamecube); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.GC, () -> Gc.open(this))); }
         if (WiiU.present()) { words.add("Wii U"); descriptions.add("Wii U games"); icons.add(R.drawable.ic_wiiu); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.WIIU, () -> WiiU.open(this))); }
         if (N3ds.present()) { words.add("3DS"); descriptions.add("Nintendo 3DS games"); icons.add(R.drawable.ic_3ds); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.N3DS, () -> N3ds.open(this))); }   // Azahar, android/3dslib, its process :n3ds
-        if (Gc.present() || WiiU.present() || N3ds.present()) { words.add("All consoles"); descriptions.add("Games of every console in one list"); icons.add(R.drawable.ic_all_consoles); opens.add(() -> OtherGames.show(this)); }   // 3DECKER-NX: OtherGames, each started straight in its emulator
+        if (Gc.present() || WiiU.present() || N3ds.present()) { words.add("All consoles"); descriptions.add("Games of every console on one page"); icons.add(R.drawable.ic_all_consoles); opens.add(() -> AllGamesActivity.open(this)); }   // 3DECKER-NX: AllGamesActivity, covers of every console; a tap starts the game
         if (words.size() == 1 || (!words.isEmpty() && getResources().getConfiguration().screenWidthDp >= 600)) {
             // one console, or a wide screen (600 dp or more: the Fold open, a tablet): a button each, its word beside its icon
             for (int i = 0; i < words.size(); i++) {
@@ -1115,7 +1115,9 @@ public final class MainActivity extends Activity {
     }
 
     /** Add game: the dump is a folder (base/, updates/) or one .nup file (NUP.md); the user says which, then the system picker opens for it */
-    void addGame() {
+    void addGame() { ConsoleIntro.open(this, ConsoleIntro.SWITCH, this::addGameNow); }   // 3DECKER-NX: the first time, which files a game can be and the .nup's update
+
+    private void addGameNow() {
         if (!dev.nxnative.android.Compat.allFiles()) { addWithoutAccess(); return; }
         new dev.peanuts.ui.Sheet(this).setTitle("Add game: your dump is…")
                 .setItems(new String[] {"A folder (with base/, and updates/ if any)", "A .nup file, or an NSP Box .nsp file"}, (d, w) -> {
