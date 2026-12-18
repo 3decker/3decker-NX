@@ -24,6 +24,8 @@
 |---|---|
 | 🎮 **Switch 1 and Switch 2 in one app** | 206 Switch 1 games, plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
+| 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
+| 🇪🇸 **In Spanish** | From 1.3.8, Settings › App › App language: Automatic, English or Español. |
 | 📱 **An APK for your phone** | The standard APK (Snapdragon, Android 12+), **Legacy** for older Android or older Snapdragon phones, and **Mali** for Mali GPUs. [Which APK do I need?](#which-apk-do-i-need) |
 | 💻 **Prepare on your PC** | [`tools/pc-prep`](tools/pc-prep/README.md) prepares a game on a Windows PC with your APK's own tools: Kirby NS2 in about 17 minutes instead of about 3 hours on the phone. |
 | 🖼️ **Made for foldables and tall screens** | Zoom to fill, per-game picture shape, Super Mario Galaxy 1 and 2 on Android, Mario Kart World 1.9.0. |

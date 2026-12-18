@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.3.8 (sin publicar)
+## 1.3.8 (2026-12-18)
 
 - **App en español:** nueva opción en Ajustes › App › Idioma de la app (Automático, English, Español). Automático sigue el idioma del teléfono. Casi toda la app se muestra en español: Home, Ajustes, la página de cada juego, compilaciones, controles, amiibo, partidas, los avisos y las pruebas. Los nombres de juegos, drivers y archivos no cambian, y algún texto raro todavía puede salir en inglés.
 - **Aviso cuando un driver de GPU no funciona:** si un juego, la prueba de preparación o la autoprueba se cierran mientras cargan un driver propio (como Turnip), al volver la app lo dice y ofrece usar el driver del propio teléfono (System), para ese juego o como predeterminado. Solo avisa si Android dice que fue un cierre por error, no cuando tú detienes la app.
