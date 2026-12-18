@@ -9,6 +9,10 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -19,25 +23,43 @@ import dev.peanuts.ui.Lang;
 import dev.peanuts.ui.SwitchGamesPort;
 
 import java.util.ArrayList;
+import java.text.Normalizer;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Consoles › All consoles: every game the app knows on one page, with its cover, as Home lists the Switch games. Switch games come from Home's library
  * (SwitchGamesPort); Switch 2 games from Asterwake's own list (s2Games); GameCube, Wii, Wii U and 3DS games from each emulator's own folders (OtherGames.scan), with their box from GameTDB or their own icon
- * (GameArt). A tap starts a game (a Switch game that is not built yet opens its page); a long press on a Switch game opens its page. Chips above the grid
- * show one console at a time.
+ * (GameArt). A tap starts a game (a Switch game that is not built yet opens its page); a long press offers Favorite and, for a Switch game, its page. Above
+ * the grid: a search by name, the order (last played first, or A–Z) and chips that show the favorites or one console. Under each game: its play time
+ * (Switch: PlayTime; Switch 2: Asterwake's; the others: AllGamesPlay, for games started from here).
  */
 public final class AllGamesActivity extends Activity {
-    static final String SWITCH = "switch", SWITCH2 = "switch2";
+    static final String SWITCH = "switch", SWITCH2 = "switch2", FAVORITES = "favorites";
+    private static final String SORT = "sort", RECENT = "recent", AZ = "az", OPEN_HERE = "open_here";
+
+    private static android.content.SharedPreferences prefs(android.content.Context c) { return c.getSharedPreferences(GameArt.PREF, MODE_PRIVATE); }
+
+    /** Settings › App › Open on All consoles: the app's icon opens this page over Home (MainActivity) */
+    static boolean openHere(android.content.Context c) { return prefs(c).getBoolean(OPEN_HERE, false); }
+    static void openHere(android.content.Context c, boolean on) { prefs(c).edit().putBoolean(OPEN_HERE, on).apply(); }
+
+    /** A name for the search: lower case, without accents */
+    static String fold(String s) { return Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT); }
 
     /** A Switch 2 game as Asterwake's Home keeps it (its prefs "s2_games", "list": title_id, name, game, pack) */
     static final class S2Game {
-        final String titleId, name, game, pack;
-        S2Game(String titleId, String name, String game, String pack) { this.titleId = titleId; this.name = name; this.game = game; this.pack = pack; }
+        final String titleId, rawId, name, game, pack;
+        final long used;
+        S2Game(String rawId, String name, String game, String pack, long used) {
+            this.rawId = rawId; this.titleId = rawId.toUpperCase(Locale.ROOT); this.name = name; this.game = game; this.pack = pack; this.used = used;
+        }
     }
 
     /** Asterwake's list of Switch 2 games, read from its own preferences (pure but for the read) */
@@ -51,7 +73,7 @@ public final class AllGamesActivity extends Activity {
                 org.json.JSONObject o = a.getJSONObject(i);
                 String id = o.optString("title_id"), name = o.optString("name");
                 if (id.isEmpty()) continue;
-                out.add(new S2Game(id.toUpperCase(Locale.ROOT), name.isEmpty() ? id : name, o.optString("game"), o.optString("pack")));
+                out.add(new S2Game(id, name.isEmpty() ? id : name, o.optString("game"), o.optString("pack"), o.optLong("used", 0)));
             }
         } catch (org.json.JSONException e) { /* another format: none listed */ }
         return out;
@@ -90,6 +112,7 @@ public final class AllGamesActivity extends Activity {
         final OtherGames.Game other;
         Bitmap picture;
         String kind;   // the badge: Switch, GameCube, Wii, Wii U, 3DS
+        long ms, last;   // play time and when last played (0: not known)
         Item(SwitchGamesPort.Entry e) { console = SWITCH; key = "s:" + e.titleId; name = e.name; sw = e; s2 = null; other = null; kind = "Switch"; }
         Item(S2Game g) { console = SWITCH2; key = "s2:" + g.titleId + "|" + g.pack; name = g.name; sw = null; s2 = g; other = null; kind = "Switch 2"; }
         Item(OtherGames.Game g) {
@@ -100,8 +123,11 @@ public final class AllGamesActivity extends Activity {
 
     private final List<Item> items = new ArrayList<>();
     private final Map<String, Tile> tiles = new HashMap<>();
-    private String filter = null;   // null: every console
+    private String filter = null;   // null: every console; FAVORITES; or one console
+    private String query = "";
+    private final Set<String> favorites = new HashSet<>();
     private LinearLayout grid, chips;
+    private TextView sortButton;
     private TextView summary;
     private volatile boolean gone;
 
@@ -113,6 +139,33 @@ public final class AllGamesActivity extends Activity {
         LinearLayout content = Ui.page(this, frame, 1400);
         content.addView(Ui.header(this, Ui.back(this, v -> finish()), es() ? "Todas las consolas" : "All consoles", null));
         summary = Ui.add(content, Ui.small(this, es() ? "Buscando juegos…" : "Looking for games…"), 4);
+        favorites.addAll(prefs(this).getStringSet(FAVORITES, new HashSet<>()));
+        // the search and the order
+        LinearLayout bar = Ui.add(content, new LinearLayout(this), 12);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        EditText find = new EditText(this);
+        find.setHint(es() ? "Buscar un juego" : "Search for a game");
+        find.setSingleLine(true);
+        find.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        find.setTextColor(Ui.col(this, R.color.bn_text));
+        find.setHintTextColor(Ui.col(this, R.color.bn_text_2));
+        find.setTextSize(15);
+        find.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
+        find.setBackground(Ui.round(Ui.col(this, R.color.bn_card), Ui.dp(this, 999), Ui.col(this, R.color.bn_card_stroke), 1));
+        find.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence t, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence t, int a, int b, int c) { }
+            @Override public void afterTextChanged(Editable e) { String q = fold(e.toString().trim()); if (!q.equals(query)) { query = q; render(); } }
+        });
+        bar.addView(find, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        sortButton = Ui.text(this, "", 14, R.color.bn_text, 600);
+        sortButton.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
+        sortButton.setBackground(Ui.round(Ui.col(this, R.color.bn_tint), Ui.dp(this, 999), 0, 0));
+        sortButton.setOnClickListener(v -> { prefs(this).edit().putString(SORT, recent() ? AZ : RECENT).apply(); sortItems(); render(); });
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sl.leftMargin = Ui.dp(this, 10);
+        bar.addView(sortButton, sl);
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
         chips = new LinearLayout(this);
@@ -127,7 +180,24 @@ public final class AllGamesActivity extends Activity {
                 .note(es() ? "De GameTDB, la misma base de datos que usa Dolphin (y los íconos de Switch 2 que falten, del mismo servicio que usa Asterwake). Solo se envía el código de cada juego. Apagado: el ícono del propio juego, o su inicial."
                         : "From GameTDB, the database Dolphin itself uses (and a missing Switch 2 icon from the service Asterwake uses). Only each game's code is sent. Off: the game's own icon, or its first letter.");
         card.addView(dl.view);
+        Ui.Setting here = new Ui.Setting(this, "🏠", es() ? "Abrir la app aquí" : "Open the app here", null)
+                .toggle(this, openHere(this), (b, on) -> openHere(this, on))
+                .note(es() ? "El ícono de la app abre esta página en vez de Home. Atrás lleva a Home. También en Ajustes › App."
+                        : "The app's icon opens this page instead of Home. Back goes to Home. Also in Settings › App.");
+        card.addView(here.view);
         scan();
+    }
+
+    private boolean scanned;
+
+    @Override protected void onRestart() { super.onRestart(); if (scanned) scan(); }   // back from a game: its time and place in the order
+
+    private boolean recent() { return !AZ.equals(prefs(this).getString(SORT, RECENT)); }
+
+    /** Last played first (then A–Z), or A–Z */
+    private void sortItems() {
+        Comparator<Item> az = (a, b) -> a.name.compareToIgnoreCase(b.name);
+        Collections.sort(items, recent() ? Comparator.<Item>comparingLong(it -> it.last).reversed().thenComparing(az) : az);
     }
 
     @Override protected void onDestroy() { gone = true; super.onDestroy(); }
@@ -139,17 +209,43 @@ public final class AllGamesActivity extends Activity {
     /** The games, read on a thread: Home's Switch titles, then each emulator's */
     private void scan() {
         new Thread(() -> {
+            android.content.Context c = getApplicationContext();
             List<Item> found = new ArrayList<>();
-            for (SwitchGamesPort.Entry e : SwitchGamesPort.list()) found.add(new Item(e));
-            for (S2Game g : s2Games(getApplicationContext())) found.add(new Item(g));
-            for (OtherGames.Game g : OtherGames.scan(getApplicationContext())) found.add(new Item(g));
-            Collections.sort(found, (a, b) -> a.name.compareToIgnoreCase(b.name));
+            Map<String, dev.peanuts.launch.PlayLedger.Entry> sw = dev.peanuts.launch.PlayTime.all(c);
+            for (SwitchGamesPort.Entry e : SwitchGamesPort.list()) {
+                Item it = new Item(e);
+                dev.peanuts.launch.PlayLedger.Entry p = sw.get(e.titleId.toUpperCase(Locale.ROOT));
+                if (p != null) { it.ms = p.ms; it.last = p.last; }
+                found.add(it);
+            }
+            @SuppressWarnings("deprecation") android.content.SharedPreferences s2time = c.getSharedPreferences("s2_play_time", MODE_MULTI_PROCESS);
+            for (S2Game g : s2Games(c)) {
+                Item it = new Item(g);
+                it.ms = Math.max(s2time.getLong(g.rawId, 0), s2time.getLong(g.titleId, 0));
+                it.last = g.used;
+                found.add(it);
+            }
+            Map<String, AllGamesPlay.Entry> other = AllGamesPlay.all(c);
+            for (OtherGames.Game g : OtherGames.scan(c)) {
+                Item it = new Item(g);
+                AllGamesPlay.Entry p = other.get(it.key);
+                if (p != null) { it.ms = p.ms; it.last = p.last; }
+                found.add(it);
+            }
             runOnUiThread(() -> {
                 if (gone) return;
+                Map<String, Item> before = new HashMap<>();
+                for (Item it : items) before.put(it.key, it);
+                for (Item it : found) {   // scanned again: the pictures and names already found stay
+                    Item old = before.get(it.key);
+                    if (old != null && old.picture != null) { it.picture = old.picture; it.name = old.name; it.kind = old.kind; }
+                }
                 items.clear();
                 items.addAll(found);
+                sortItems();
                 render();
-                load();
+                if (!scanned || found.size() != before.size()) load();
+                scanned = true;
             });
         }, "all-games-scan").start();
     }
@@ -164,7 +260,8 @@ public final class AllGamesActivity extends Activity {
                 else if (it.s2 != null) it.picture = s2Picture(it.s2);
                 else {
                     GameArt.Facts f = GameArt.facts(getApplicationContext(), it.other);
-                    if (f.title != null && it.other.path.toLowerCase(Locale.ROOT).endsWith(".3dsx")) it.name = f.title;   // a homebrew's own name, not its file's
+                    String lower = it.other.path.toLowerCase(Locale.ROOT);
+                    if (f.title != null && (lower.endsWith(".3dsx") || lower.endsWith(".wuhb"))) it.name = f.title;   // a homebrew's own name, not its file's
                     String disc = OtherGames.GC.equals(it.console) ? GameArt.discKind(f.id) : null;
                     if (disc != null) it.kind = disc;
                     it.picture = GameArt.picture(getApplicationContext(), it.other, f);
@@ -180,17 +277,24 @@ public final class AllGamesActivity extends Activity {
         // the chips: All, then each console that has a game
         chips.removeAllViews();
         chip(es() ? "Todos" : "All", null, items.size());
+        int favs = 0;
+        for (Item it : items) if (favorites.contains(it.key)) favs++;
+        if (favs > 0) chip(es() ? "★ Favoritos" : "★ Favorites", FAVORITES, favs);
         for (String[] k : CONSOLES) {
             int n = 0;
             for (Item it : items) if (it.console.equals(k[0])) n++;
             if (n > 0) chip(k[1], k[0], n);
         }
-        if (filter != null) { boolean any = false; for (Item it : items) if (it.console.equals(filter)) any = true; if (!any) filter = null; }
+        if (filter != null) { boolean any = false; for (Item it : items) if (in(it)) any = true; if (!any) filter = null; }
         List<Item> shown = new ArrayList<>();
-        for (Item it : items) if (filter == null || it.console.equals(filter)) shown.add(it);
+        for (Item it : items) if (in(it) && (query.isEmpty() || fold(it.name).contains(query))) shown.add(it);
+        sortButton.setText(recent() ? (es() ? "↓ Recientes" : "↓ Recent") : "A–Z");
+        sortButton.setContentDescription(es() ? (recent() ? "Orden: jugados hace poco primero. Toca para A–Z" : "Orden: A–Z. Toca para recientes primero")
+                : (recent() ? "Order: played last first. Tap for A–Z" : "Order: A–Z. Tap for recent first"));
         summary.setText(items.isEmpty()
                 ? (es() ? "Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola."
                         : "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console.")
+                : shown.isEmpty() ? (es() ? "Ningún juego con ese nombre" : "No game by that name")
                 : shown.size() + (es() ? (shown.size() == 1 ? " juego" : " juegos") : (shown.size() == 1 ? " game" : " games")));
         // the grid: as many columns as fit, about 150 dp each
         grid.removeAllViews();
@@ -219,6 +323,26 @@ public final class AllGamesActivity extends Activity {
             lp.leftMargin = gap;
             row.addView(new View(this), lp);
         }
+    }
+
+    private boolean in(Item it) { return filter == null || (FAVORITES.equals(filter) ? favorites.contains(it.key) : it.console.equals(filter)); }
+
+    private void favorite(Item it, boolean on) {
+        if (on) favorites.add(it.key); else favorites.remove(it.key);
+        prefs(this).edit().putStringSet(FAVORITES, new HashSet<>(favorites)).apply();
+        render();
+    }
+
+    /** A long press: Favorite, and a Switch game's page */
+    private void menu(Item it) {
+        boolean fav = favorites.contains(it.key);
+        List<String> labels = new ArrayList<>();
+        labels.add(fav ? (es() ? "Quitar de favoritos" : "Remove from favorites") : (es() ? "★ Agregar a favoritos" : "★ Add to favorites"));
+        if (it.sw != null) labels.add(es() ? "Página del juego" : "Game page");
+        new dev.peanuts.ui.Sheet(this).setTitle(it.name).setItems(labels.toArray(new String[0]), (d, w) -> {
+            if (w == 0) favorite(it, !fav);
+            else SwitchGamesPort.open(this, it.sw.titleId);
+        }).setNegativeButton(es() ? "Cerrar" : "Close", null).show();
     }
 
     private void chip(String label, String key, int count) {
@@ -266,6 +390,14 @@ public final class AllGamesActivity extends Activity {
             bl.setMargins(Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 8), 0, 0);
             box.addView(badge, bl);
             badge.setTag("badge");
+            if (favorites.contains(it.key)) {
+                TextView star = Ui.text(AllGamesActivity.this, "★", 16, R.color.bn_banana, 800);
+                star.setPadding(Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 1), Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 1));
+                star.setBackground(Ui.round((Ui.col(AllGamesActivity.this, R.color.bn_bg) & 0x00FFFFFF) | 0xDD000000, Ui.dp(AllGamesActivity.this, 999), 0, 0));
+                FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+                fl.setMargins(0, Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 8), 0);
+                box.addView(star, fl);
+            }
             view.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             name = Ui.text(AllGamesActivity.this, it.name, 14, R.color.bn_text, 600);
             name.setMaxLines(2);
@@ -273,13 +405,12 @@ public final class AllGamesActivity extends Activity {
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             nl.topMargin = Ui.dp(AllGamesActivity.this, 6);
             view.addView(name, nl);
-            if (it.sw != null && !it.sw.ready) {
-                TextView st = Ui.small(AllGamesActivity.this, es() ? "Sin compilar" : "Not built");
-                view.addView(st);
-            }
+            String line = it.sw != null && !it.sw.ready ? (es() ? "Sin compilar" : "Not built")
+                    : it.ms > 0 ? Lang.any(AllGamesActivity.this, dev.peanuts.launch.PlayLedger.text(it.ms)) : null;
+            if (line != null) view.addView(Ui.small(AllGamesActivity.this, line));
             view.setContentDescription(it.name + ", " + it.kind);
             view.setOnClickListener(v -> open(it));
-            view.setOnLongClickListener(v -> { if (it.sw == null) return false; SwitchGamesPort.open(AllGamesActivity.this, it.sw.titleId); return true; });
+            view.setOnLongClickListener(v -> { menu(it); return true; });
             show(it);
         }
 

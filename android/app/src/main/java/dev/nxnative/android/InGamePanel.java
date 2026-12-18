@@ -585,7 +585,7 @@ public final class InGamePanel {
             if (now.get(Calendar.YEAR) == then.get(Calendar.YEAR) && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)) return "Today " + hm;
             now.add(Calendar.DAY_OF_YEAR, -1);
             if (now.get(Calendar.YEAR) == then.get(Calendar.YEAR) && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)) return "Yesterday " + hm;
-            return new SimpleDateFormat("d MMM", Locale.getDefault()).format(new Date(newest));
+            return dev.peanuts.ui.Lang.date(a, "d MMM", newest);
         } catch (RuntimeException e) {
             return null;
         }

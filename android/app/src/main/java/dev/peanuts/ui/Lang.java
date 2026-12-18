@@ -57,6 +57,25 @@ public final class Lang {
         return b;
     }
 
+    /** A date as the app's language writes it ("18 dic 2026" in Spanish, else the phone's own form), not the phone's language */
+    public static String date(Context c, long ms) {
+        Locale l = spanish(c) ? new Locale("es") : Locale.getDefault();
+        return java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, l).format(new java.util.Date(ms));
+    }
+
+    private static volatile Context appContext;
+
+    /** As date(Context, ms), for code without a Context of its own (the app's, set by install) */
+    public static String date(long ms) {
+        Context c = appContext;
+        return c != null ? date(c, ms) : java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(ms));
+    }
+
+    /** A date pattern ("d MMM") in the app's language */
+    public static String date(Context c, String pattern, long ms) {
+        return new java.text.SimpleDateFormat(pattern, spanish(c) ? new Locale("es") : Locale.getDefault()).format(new java.util.Date(ms));
+    }
+
     /** The words for a text the code makes itself: the Spanish one when Spanish shows */
     public static String pick(Context c, String en, String esText) { return spanish(c) ? esText : en; }
 
@@ -102,6 +121,7 @@ public final class Lang {
 
     /** NxApp.onCreate: every activity of this app's own is watched */
     public static void install(Application app) {
+        appContext = app;
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityPostCreated(Activity a, Bundle b) { if (a.getClass().getName().startsWith("dev.")) watch(a.getWindow()); }
             @Override public void onActivityCreated(Activity a, Bundle b) {}

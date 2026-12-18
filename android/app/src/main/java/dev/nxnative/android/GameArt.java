@@ -313,6 +313,11 @@ final class GameArt {
 
     /** A Wii U title's folder (Cemu's list names it): meta/meta.xml for the ID, meta/iconTex.tga for the icon */
     private static void wiiu(Context c, OtherGames.Game g, Facts f) throws IOException {
+        if (".wuhb".equals(extOf(g))) {   // a homebrew bundle: its icon and name are files inside it
+            Uri doc = g.path.startsWith("content://") ? document(g.path) : null;
+            try (Source src = open(c, doc != null ? doc.toString() : g.path)) { if (src != null) wuhb(src, f); }
+            return;
+        }
         if (!g.path.startsWith("content://")) {
             File meta = new File(g.path, "meta");
             f.id = wiiuId(text(readAll(new File(meta, "meta.xml"), 64 * 1024)));
@@ -327,6 +332,56 @@ final class GameArt {
         String xml = child(c, metaDir, "meta.xml"), tga = child(c, metaDir, "iconTex.tga");
         if (xml != null) f.id = wiiuId(text(readAll(c, DocumentsContract.buildDocumentUriUsingTree(doc, xml), 64 * 1024)));
         if (tga != null) icon(readAll(c, DocumentsContract.buildDocumentUriUsingTree(doc, tga), 1 << 20), f);
+    }
+
+    /** The big-endian number of n bytes at o */
+    static long be(byte[] b, int o, int n) { long v = 0; for (int i = 0; i < n; i++) v = v << 8 | (b[o + i] & 0xFF); return v; }
+
+    /**
+     * A file in a WUHB's file table (Wii U homebrew bundles, wut's RomFS: 32-byte entries of parent, sibling, data offset and size as u64, hash sibling, name
+     * length, then the name, padded to 4): {data offset, size} relative to the data area, or null when it has no file of that name
+     */
+    static long[] wuhbFile(byte[] table, String name) {
+        int o = 0;
+        while (o + 32 <= table.length) {
+            int len = (int) be(table, o + 28, 4);
+            if (len < 0 || o + 32 + len > table.length) return null;
+            if (new String(table, o + 32, len, StandardCharsets.UTF_8).equalsIgnoreCase(name)) return new long[] {be(table, o + 8, 8), be(table, o + 16, 8)};
+            o += 32 + ((len + 3) & ~3);
+        }
+        return null;
+    }
+
+    /** meta.ini's longname (else shortname) */
+    static String iniName(String ini) {
+        if (ini == null) return null;
+        String shortName = null;
+        for (String line : ini.split("\n")) {
+            int eq = line.indexOf('=');
+            if (eq < 0) continue;
+            String k = line.substring(0, eq).trim().toLowerCase(Locale.ROOT), v = line.substring(eq + 1).trim();
+            if (v.isEmpty()) continue;
+            if (k.equals("longname")) return v;
+            if (k.equals("shortname")) shortName = v;
+        }
+        return shortName;
+    }
+
+    private static void wuhb(Source src, Facts f) throws IOException {
+        byte[] h = src.read(0, 0x50);
+        if (h.length < 0x50 || h[0] != 'W' || h[1] != 'U' || h[2] != 'H' || h[3] != 'B') return;
+        long metaAt = be(h, 0x38, 8), metaSize = be(h, 0x40, 8), dataAt = be(h, 0x48, 8);
+        if (metaSize <= 0 || metaSize > 1 << 20) return;
+        byte[] table = src.read(metaAt, (int) metaSize);
+        long[] ini = wuhbFile(table, "meta.ini");
+        if (ini != null && ini[1] < 64 * 1024) f.title = iniName(text(src.read(dataAt + ini[0], (int) ini[1])));
+        long[] tga = wuhbFile(table, "iconTex.tga.gz");
+        boolean gz = tga != null;
+        if (tga == null) tga = wuhbFile(table, "iconTex.tga");
+        if (tga == null || tga[1] > 1 << 20) return;
+        byte[] b = src.read(dataAt + tga[0], (int) tga[1]);
+        if (gz) try (InputStream in = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(b))) { b = all(in, 1 << 20); }
+        icon(b, f);
     }
 
     /**

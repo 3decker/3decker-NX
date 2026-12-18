@@ -992,7 +992,7 @@ public final class BottomPanel extends Presentation {
         if (days <= 0) return "Last played today";
         if (days == 1) return "Last played yesterday";
         if (days < 7) return "Last played " + days + " days ago";
-        return "Last played on " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(at));
+        return "Last played on " + Lang.date(at);
     }
 
     private static int daysBetween(Calendar a, Calendar b) {

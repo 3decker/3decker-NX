@@ -163,7 +163,7 @@ public final class PlayTime {
         PlayLedger.Entry e = of(c, titleId);
         if (e == null) return null;
         return dev.peanuts.ui.PUi.joined(PlayLedger.text(e.ms),   // a styled line: put in the app's language here (Lang.any), the walk leaves it
-                e.last > 0 ? dev.peanuts.ui.Lang.any(c, "last " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(e.last))) : null);
+                e.last > 0 ? dev.peanuts.ui.Lang.any(c, "last " + dev.peanuts.ui.Lang.date(c, e.last)) : null);
     }
 
     private static String key(Activity a, String id) {

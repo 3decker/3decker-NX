@@ -164,7 +164,7 @@ final class HomeViews {
         if (days <= 0) return "Played today";
         if (days == 1) return "Played yesterday";
         if (days < 7) return "Played " + days + " days ago";
-        return "Played on " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(at));
+        return "Played on " + Lang.date(at);
     }
 
     private static int days(Calendar a, Calendar b) {

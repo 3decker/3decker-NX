@@ -5,8 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.Handler;
-import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.widget.Toast;
 
@@ -182,32 +180,10 @@ final class OtherGames {
                     i.setData(g.path.startsWith("content://") ? Uri.parse(g.path) : Uri.fromFile(new File(g.path)));
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             }
+            AllGamesPlay.starting(a.getApplicationContext(), g.console + ":" + g.path);   // when it was played, and for how long (All consoles)
             a.startActivity(i);
         } catch (RuntimeException e) {
             Toast.makeText(a, Lang.pick(a, "Could not start it: ", "No se pudo iniciar: ") + e.getMessage(), Toast.LENGTH_LONG).show();
         }
-    }
-
-    /** Home's All consoles: the list, read on a thread, then shown; a tap starts the game */
-    static void show(Activity a) {
-        boolean es = Lang.spanish(a);
-        Toast.makeText(a, es ? "Buscando juegos…" : "Looking for games…", Toast.LENGTH_SHORT).show();
-        Handler ui = new Handler(Looper.getMainLooper());
-        new Thread(() -> {
-            List<Game> games = scan(a.getApplicationContext());
-            ui.post(() -> {
-                if (a.isFinishing() || a.isDestroyed()) return;
-                dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a).setTitle(es ? "Juegos de todas las consolas" : "Games of every console");
-                if (games.isEmpty()) {
-                    s.setMessage(es ? "Todavía no hay juegos de GameCube, Wii, Wii U ni 3DS. Abre la consola en Home y agrega la carpeta donde tienes tus juegos; aparecerán aquí. Los juegos de Switch están en Home."
-                            : "No GameCube, Wii, Wii U or 3DS games yet. Open the console from Home and add the folder with your games; they show here. Switch games are on Home.")
-                            .setPositiveButton("OK", null).show();
-                    return;
-                }
-                String[] items = new String[games.size()];
-                for (int i = 0; i < items.length; i++) items[i] = games.get(i).name + "\n" + consoleWord(games.get(i).console);
-                s.setItems(items, (d, w) -> start(a, games.get(w))).setNegativeButton(es ? "Cerrar" : "Close", null).show();
-            });
-        }, "other-games").start();
     }
 }

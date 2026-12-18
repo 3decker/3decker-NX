@@ -326,7 +326,7 @@ public final class AmiiboPage {
             long[] p = AmiiboStore.placedIn(own, titleId);
             String from = own.imported() ? "Yours, imported from " + (own.file.isEmpty() ? "a file" : own.file) + "." : "Yours, picked from the list.";
             String placed = p[0] == 0 ? " Not placed in this game yet." : " Placed " + (p[0] == 1 ? "once" : p[0] + " times") + " in this game, last on "
-                    + DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(p[1])) + ".";
+                    + dev.peanuts.ui.Lang.date(a, p[1]) + ".";
             PUi.add(info, PUi.small(a, from + placed), 12);
         }
         PUi.add(body, top, 8);

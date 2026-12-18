@@ -51,7 +51,7 @@ final class HistoryPage {
         LinearLayout card = PUi.listCard(a);
         for (NextendoHistory.Played g : sorted) {
             long ms = g.lastPlayed * 1000L;   // Nextendo sends seconds
-            String when = g.lastPlayed <= 0 ? null : NextendoText.lastPlayed((now - ms) / DateUtils.DAY_IN_MILLIS, java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(ms)));
+            String when = g.lastPlayed <= 0 ? null : NextendoText.lastPlayed((now - ms) / DateUtils.DAY_IN_MILLIS, dev.peanuts.ui.Lang.date(a, ms));
             card.addView(row(a, g.name == null ? g.titleId : g.name, NextendoText.playedLine(g.seconds, when)), PUi.fill());
         }
         PUi.add(body, card, 0);
