@@ -11,4 +11,4 @@ contact_links:
     about: A step-by-step guide in Spanish for the app and for preparing games on a PC.
   - name: Questions, ideas and device reports
     url: https://github.com/3decker/3decker-NX/discussions
-    about: Ask, suggest a feature or a game, or tell how a game runs on your device. Issues are for problems, with the forms above.
+    about: "Ask, or suggest a feature or a game. To share the driver and settings that run a game well on your device, use the form It works on my device above."
