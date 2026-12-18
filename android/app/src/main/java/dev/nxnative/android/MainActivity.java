@@ -294,29 +294,32 @@ public final class MainActivity extends Activity {
 
     // PEANUTS begin: FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
-        // 3DECKER-NX: the Switch 2 side (Asterwake, android/s2lib), when this APK has it: its own launcher, over this one
-        if (S2.present()) {
-            dev.peanuts.ui.HomeBar.Item s2 = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_switch2, "Switch 2",
-                    "Switch 2 games", null, v -> S2.open(this));
-            s2.word.setText("Switch 2");   // its word beside the icon, always: the bar's other buttons are known by their icons
-            s2.word.setVisibility(View.VISIBLE);
-            bar.addView(s2);
-        }
-        // 3DECKER: GameCube and Wii (Dolphin, android/gclib), when this APK has it: Dolphin's own game list, in its process :gc
-        if (Gc.present()) {
-            dev.peanuts.ui.HomeBar.Item gc = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_gamecube, "GC / Wii",
-                    "GameCube and Wii games", null, v -> Gc.open(this));
-            gc.word.setText("GC / Wii");
-            gc.word.setVisibility(View.VISIBLE);
-            bar.addView(gc);
-        }
-        // 3DECKER: Wii U (Cemu, android/wiiulib), when this APK has it: Cemu's own game list, in its process :wiiu
-        if (WiiU.present()) {
-            dev.peanuts.ui.HomeBar.Item wiiu = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiiu, "Wii U",
-                    "Wii U games", null, v -> WiiU.open(this));
-            wiiu.word.setText("Wii U");
-            wiiu.word.setVisibility(View.VISIBLE);
-            bar.addView(wiiu);
+        // 3DECKER-NX: the other consoles this APK has, each its own launcher over this one: Switch 2 (Asterwake, android/s2lib), GameCube and Wii (Dolphin,
+        // android/gclib, its process :gc), Wii U (Cemu, android/wiiulib, its processes :wiiu and :wiiu_emu)
+        java.util.List<String> words = new java.util.ArrayList<>(), descriptions = new java.util.ArrayList<>();
+        java.util.List<Integer> icons = new java.util.ArrayList<>();
+        java.util.List<Runnable> opens = new java.util.ArrayList<>();
+        if (S2.present()) { words.add("Switch 2"); descriptions.add("Switch 2 games"); icons.add(R.drawable.ic_switch2); opens.add(() -> S2.open(this)); }
+        if (Gc.present()) { words.add("GC / Wii"); descriptions.add("GameCube and Wii games"); icons.add(R.drawable.ic_gamecube); opens.add(() -> Gc.open(this)); }
+        if (WiiU.present()) { words.add("Wii U"); descriptions.add("Wii U games"); icons.add(R.drawable.ic_wiiu); opens.add(() -> WiiU.open(this)); }
+        if (words.size() == 1 || (!words.isEmpty() && getResources().getConfiguration().screenWidthDp >= 600)) {
+            // one console, or a wide screen (600 dp or more: the Fold open, a tablet): a button each, its word beside its icon
+            for (int i = 0; i < words.size(); i++) {
+                Runnable open = opens.get(i);
+                dev.peanuts.ui.HomeBar.Item b = dev.peanuts.ui.HomeBar.item(this, icons.get(i), words.get(i), descriptions.get(i), null, v -> open.run());
+                b.word.setText(words.get(i));
+                b.word.setVisibility(View.VISIBLE);
+                bar.addView(b);
+            }
+        } else if (!words.isEmpty()) {
+            // several on a narrow screen, where a button each would squeeze the title and push FAQ and Settings off the bar: one Consoles button and its list
+            String[] items = new String[words.size()];
+            for (int i = 0; i < items.length; i++) items[i] = words.get(i) + "\n" + descriptions.get(i);
+            dev.peanuts.ui.HomeBar.Item b = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiiu, "Consoles", "Switch 2, GameCube, Wii and Wii U games", null,
+                    v -> new dev.peanuts.ui.Sheet(this).setTitle("Consoles").setItems(items, (d, w) -> opens.get(w).run()).setNegativeButton("Cancel", null).show());
+            b.word.setText("Consoles");
+            b.word.setVisibility(View.VISIBLE);
+            bar.addView(b);
         }
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
                 "Questions and answers", null, v -> openLink(WIKI_URL)));
