@@ -75,7 +75,11 @@ if (nxAppId && !(nxAppId ==~ /[a-z][a-z0-9]*/)) throw new GradleException("nxApp
 // one beside it "Peanuts Native <its -PnxAppId>" (-PnxAppId=peanutstest: "Peanuts Native peanutstest"), another test app "Peanuts Native <its -PnxApp>"
 // 3DECKER-NX: the fork's release is its own app, "3decker-NX" (dev.threedecker.nx), beside Peanuts Native, updated from 3decker/3decker-NX's releases (Updater.java)
 def nxForkId = 'dev.threedecker.nx'
-def nxLabel = providers.gradleProperty('nxLabel').getOrElse(nxRelease ? '3decker-NX' :nxApp ? "Peanuts Native ${nxAppId == 'peanuts' ? 'dev' : nxAppId}" : '')
+// 3DECKER-NX: -PnxTest=true (with -PnxRelease=true) builds the release as a test app beside it: dev.threedecker.nx.test, "3decker-NX Test", its own data, never
+// offered an update (Updater checks the package); 3decker-nx-test[-legacy|-mali]-<version>.apk. A test build so never blocks going back to a published one
+def nxTest = providers.gradleProperty('nxTest').getOrElse('false') == 'true'
+if (nxTest && !nxRelease) throw new GradleException('nxTest builds the release as a test app: give -PnxRelease=true -PnxApp=peanuts too')
+def nxLabel = providers.gradleProperty('nxLabel').getOrElse(nxTest ? '3decker-NX Test' : nxRelease ? '3decker-NX' :nxApp ? "Peanuts Native ${nxAppId == 'peanuts' ? 'dev' : nxAppId}" : '')
 // The build tag the launcher shows over the game and in its main screen, and writes as the first line of each game log: branch@commit[+dirty] (no build time: the commit and the signer identify a build)
 def gitOut = { List<String> a -> try { providers.exec { commandLine(['git'] + a); ignoreExitValue = true }.standardOutput.asText.get().trim() } catch (Exception e) { '' } }
 def commit = gitOut(['rev-parse', '--short=12', 'HEAD'])
@@ -86,7 +90,7 @@ def dirty = gitOut(['status', '--porcelain', '--untracked-files=no']) ? '+dirty'
 // The commit stays in each log's "nxnative <version> (<commit>)" line. Empty for any other app
 def peanutsVersionFile = file('../../peanuts/VERSION')
 def peanutsVersion = providers.gradleProperty('nxVersion').getOrElse(peanutsVersionFile.isFile() ? peanutsVersionFile.text.trim() : '0.0.0')
-def nxPeanutsId = nxApp == 'peanuts' ? "3decker-nx-${peanutsVersion}" + (nxRelease ? '' : '-dev') : ''
+def nxPeanutsId = nxApp == 'peanuts' ? "3decker-nx-${peanutsVersion}" + (nxTest ? '-test' : nxRelease ? '' : '-dev') : ''   // 3DECKER-NX: -test on the test app (Home's build line says it)
 // Lossless Scaling frame generation (GPL-3.0-or-later, dm/gfx/vk_android/lsfg): in by default, which makes the APK GPL-3.0-or-later; -PnxLsfg=false builds without it (the packer's libdmsh_xlate.so is GPL-3.0-or-later too: android/NOTICE.md)
 def nxLsfg = !nxOldAndroid && providers.gradleProperty('nxLsfg').getOrElse('true') != 'false'   // 3DECKER-NX: Legacy and Mali have no frame generation
 // Preparing the game on the phone (android/ONDEVICE.md): "+ Add game" on a dump without a usable pack offers Prepare, which runs PackService (a foreground service
@@ -489,7 +493,7 @@ android {
     ndkVersion '28.2.13676358'
 
     defaultConfig {
-        applicationId nxRelease ? nxForkId : nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android'   // PEANUTS: nxAppId; 3DECKER-NX: the release's own package
+        applicationId nxRelease ? nxForkId + (nxTest ? '.test' : '') : nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android'   // PEANUTS: nxAppId; 3DECKER-NX: the release's own package
         resValue 'string', 'app_name', nxApp ? nxLabel : 'Peanuts Native test'
         minSdk nxMinSdk   // PEANUTS: 31 (see nxMinSdk above)
         targetSdk 35
@@ -512,6 +516,7 @@ android {
         buildConfigField 'boolean', 'NX_GC', "$nxGc"   // 3DECKER: GameCube and Wii (Dolphin) in this APK (Gc.present)
         buildConfigField 'boolean', 'NX_WIIU', "$nxWiiu"   // 3DECKER: Wii U (Cemu) in this APK (WiiU.present)
         buildConfigField 'boolean', 'NX_3DS', "$nx3ds"   // 3DECKER: Nintendo 3DS (Azahar) in this APK (N3ds.present)
+        buildConfigField 'boolean', 'NX_TEST', "$nxTest"   // 3DECKER-NX: the test app beside the release (-PnxTest=true)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
         // The shader library the host loads: <pack>/shaders/v-<DMSH_VK_CHAIN>/dmsh_vk.lib (vka_shader.c); the launcher checks a pack has it before starting the game
         buildConfigField 'String', 'NX_DMSH_CHAIN', "\"${defineOf('dm/gfx/nvn/dmsh_chain.h', 'DMSH_CHAIN')}\""
@@ -755,7 +760,7 @@ tasks.register('apk', Copy) {
     dependsOn 'assembleRelease'
     from(layout.buildDirectory.dir('outputs/apk/release')) { include '*.apk' }
     into layout.projectDirectory.dir('out')
-    rename { nxRelease ? (nxFlavor != 'standard' ? "3decker-nx-${nxFlavor}-${nxVersion}.apk" : "3decker-nx-${nxVersion}.apk") :   /* 3DECKER-NX: -legacy / -mali */   /* PEANUTS: nxRelease */ nxApp ? "nxnative-android-${nxApp}.apk" : 'nxnative-android.apk' }
+    rename { nxRelease ? "3decker-nx${nxTest ? '-test' : ''}${nxFlavor != 'standard' ? '-' + nxFlavor : ''}-${nxVersion}.apk" :   /* 3DECKER-NX: -legacy / -mali */   /* PEANUTS: nxRelease */ nxApp ? "nxnative-android-${nxApp}.apk" : 'nxnative-android.apk' }
 }
 
 // The on-device packer's native side (android/ONDEVICE.md "In the APK"; not with -PnxPackEngine=fake). android/ondevice/build.sh makes its stage on the Mac;

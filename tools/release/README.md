@@ -1,0 +1,38 @@
+# Releasing 3decker-NX, and test builds beside it
+
+## A test app beside the release
+
+`-PnxTest=true` (with `-PnxApp=peanuts -PnxRelease=true`) builds the release as a second app, **3decker-NX Test** (`dev.threedecker.nx.test`), with
+its own data, installed beside 3decker-NX (`dev.threedecker.nx`). Its build line on Home ends in `-test`, it is never offered an update, and its APK is
+`3decker-nx-test[-legacy|-mali]-<version>.apk`. A test build so never has to replace the installed release, and going back to the published version never
+needs an uninstall (which would delete the games, builds and settings).
+
+```
+cd android/app
+./gradlew apk -PnxApp=peanuts -PnxRelease=true -PnxTest=true -PnxVersion=<version> [-PnxFlavor=legacy|mali] -PnxPackStage=<builder stage folder>
+```
+
+The test app starts empty: it needs its own keys, firmware and game folders (the release's data is not shared).
+
+## Publishing a version
+
+`release.ps1` does every step in order and stops at the first one that fails. Without `-Publish` it is a dry run: it checks and builds, nothing is tagged,
+pushed or uploaded.
+
+1. Put the release date in the in-app changelog heading (`## <version> (<date>)`), run `python peanuts/scripts/issue_forms.py`, commit.
+2. Dry run:
+   ```
+   .\tools\release\release.ps1 -Version <version> -PackStage <builder stage folder>
+   ```
+   It checks a clean work tree, a free tag, the changelog heading, the issue forms; runs the forms, Settings sections and exit notice tests; builds the
+   standard, Legacy and Mali APKs; and checks each one's version, release signature (`-CertPrefix`) and changelog entry.
+3. Publish (the code and the release together, GPL):
+   ```
+   .\tools\release\release.ps1 -Version <version> -PackStage <builder stage folder> -Publish -Notes <notes file>
+   ```
+   It tags `v<version>`, pushes the branch and tag to the private repo and to the public one, makes the release "3decker-NX <version>" with the standard
+   APK first, then Legacy and Mali, and checks that GitHub calls it the latest with all three APKs.
+
+The signing key is read from `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, `NX_SIGN_PASS`, or from the `KEY=value` lines of `-SignFile` (default
+`.3decker-nx\sign.txt` in the user's folder). `-SkipBuild` checks APKs already in `android/app/out`; `-Force` lets a dry run go on past a dirty tree, a used
+tag or an unreleased changelog, to try the script.

@@ -1,0 +1,153 @@
+<#
+.SYNOPSIS
+  3decker-NX: builds the three APKs of a version, checks them, and (with -Publish) tags it and makes its GitHub release. One command, in order, and it stops at the
+  first thing that is wrong.
+
+.DESCRIPTION
+  Without -Publish it only checks and builds (a dry run): nothing is tagged, pushed or uploaded.
+    1. The work tree is clean, the tag vX.Y.Z does not exist here or on GitHub, the in-app changelog has "## X.Y.Z (<date>)" (not "sin publicar"),
+       the issue forms list X.Y.Z as the newest (peanuts/scripts/issue_forms.py --check).
+    2. The tests: issue forms, Settings sections, the exit notice.
+    3. The standard, Legacy and Mali APKs (gradlew apk -PnxRelease=true), each checked: its versionName is X.Y.Z, it is signed with the release key
+       (its certificate's SHA-256 starts with -CertPrefix), and it carries the changelog's X.Y.Z entry.
+  With -Publish, after all of that:
+    4. Tag vX.Y.Z, push the branch and the tag to the private repo (private: main and 3decker-nx) and to the public one (origin: the same), so the code and
+       the release go out together (GPL).
+    5. The GitHub release "3decker-NX X.Y.Z" on 3decker/3decker-NX with -Notes, the standard APK uploaded first, then Legacy, then Mali; then it checks that
+       GitHub calls it the latest release and that it has the three APKs.
+
+  The signing key is read as in the build (NX_SIGN_STORE, NX_SIGN_ALIAS, NX_SIGN_PASS), from -SignFile's KEY=value lines when given; its contents are never printed.
+
+.EXAMPLE
+  .\tools\release\release.ps1 -Version 1.3.8 -PackStage <stage folder>                       # dry run: checks and builds
+  .\tools\release\release.ps1 -Version 1.3.8 -PackStage <stage folder> -Publish -Notes notes.md
+#>
+param(
+  [Parameter(Mandatory = $true)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
+  [string]$PackStage = $env:NX_PACK_STAGE,
+  [string]$SignFile = (Join-Path $env:USERPROFILE '.3decker-nx\sign.txt'),
+  [string]$CertPrefix = '03d6a827',
+  [string]$Notes,
+  [string]$Repo = '3decker/3decker-NX',
+  [string[]]$Flavors = @('standard', 'legacy', 'mali'),
+  [switch]$Publish,
+  [switch]$SkipBuild,   # check APKs already in android/app/out instead of building them
+  [switch]$Force        # a dry run on a work tree with changes, a used tag or an unreleased changelog (for trying this script); never with -Publish
+)
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$app = Join-Path $root 'android\app'
+$out = Join-Path $app 'out'
+$tag = "v$Version"
+function Step($t) { Write-Host "`n== $t" -ForegroundColor Cyan }
+function Fail($t) { Write-Host "STOP: $t" -ForegroundColor Red; exit 1 }
+function Ok($t) { Write-Host "  ok  $t" -ForegroundColor Green }
+function Run($exe, [string[]]$a) { & $exe @a; if ($LASTEXITCODE -ne 0) { Fail "$exe $($a -join ' ') returned $LASTEXITCODE" } }
+
+Set-Location $root
+
+# ---- 1. Before anything
+Step "Checks before building $Version"
+if ($Force -and $Publish) { Fail '-Force is for dry runs only' }
+function Check($bad, $why) { if ($bad) { if ($Force) { Write-Host "  (-Force) $why" -ForegroundColor Yellow; return $false } else { Fail $why } }; return $true }
+if (Check (git status --porcelain) 'the work tree has changes: commit or set them aside first') { Ok 'work tree clean' }
+$remoteTag = cmd /c "git ls-remote --tags origin refs/tags/$tag 2>nul"
+if ((Check (git tag -l $tag) "the tag $tag already exists here") -and (Check $remoteTag "the tag $tag already exists on GitHub")) { Ok "tag $tag is free" }
+$changelog = Get-Content (Join-Path $app 'src\main\assets\3decker-nx\changelog-versions.md') -Raw -Encoding UTF8
+$head = [regex]::Match($changelog, "(?m)^## $([regex]::Escape($Version)) \(([^)]*)\)")
+if (-not $head.Success) { Fail "the changelog has no '## $Version (<date>)' heading" }
+if (Check ($head.Groups[1].Value -match 'sin publicar|unreleased') "the changelog still says '$($head.Groups[1].Value)' for ${Version}: put the release date there") { Ok "changelog: $($head.Value)" }
+$py = (Get-Command python -ErrorAction SilentlyContinue).Source
+if (-not $py) { Fail 'python not found' }
+cmd /c "`"$py`" -I peanuts/scripts/issue_forms.py --check 2>&1"
+$formsOk = Check ($LASTEXITCODE -ne 0) 'the issue forms are not up to date: run python peanuts/scripts/issue_forms.py and commit them'
+$forms = Get-Content (Join-Path $root '.github\ISSUE_TEMPLATE\1_game_problem.yml') -Raw -Encoding UTF8
+if ((Check ($forms -notmatch [regex]::Escape("$Version (the newest)")) "the issue forms do not list $Version as the newest") -and $formsOk) { Ok "issue forms list $Version as the newest" }
+
+# ---- 2. Tests
+Step 'Tests'
+foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py') {
+  $res = cmd /c "`"$py`" -I $t 2>&1"
+  if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$t failed" }
+  Ok $t
+}
+
+# ---- 3. Build and check the APKs
+function ApkName($fl) { if ($fl -eq 'standard') { "3decker-nx-$Version.apk" } else { "3decker-nx-$fl-$Version.apk" } }
+if (-not $SkipBuild) {
+  Step 'Building the APKs'
+  if (-not $PackStage -or -not (Test-Path $PackStage)) { Fail 'give -PackStage (the builder stage folder) or set NX_PACK_STAGE' }
+  if (Test-Path $SignFile) {
+    foreach ($l in Get-Content $SignFile) { if ($l -match '^(NX_\w+)=(.*)$') { Set-Item "env:$($Matches[1])" $Matches[2] } }
+  }
+  if (-not $env:NX_SIGN_STORE) { Fail 'no release key: NX_SIGN_STORE, NX_SIGN_ALIAS and NX_SIGN_PASS (or -SignFile)' }
+  Push-Location $app
+  try {
+    foreach ($fl in $Flavors) {
+      $flag = if ($fl -eq 'standard') { @() } else { @("-PnxFlavor=$fl") }
+      $log = Join-Path $out "build-$fl-$Version.log"
+      New-Item -ItemType Directory -Force $out | Out-Null
+      Write-Host "  building $fl (log: $log)"
+      cmd /c ".\gradlew.bat apk -PnxApp=peanuts -PnxRelease=true -PnxVersion=$Version $($flag -join ' ') `"-PnxPackStage=$PackStage`" --console=plain > `"$log`" 2>&1"
+      if ($LASTEXITCODE -ne 0) { Fail "the $fl build failed: see $log" }
+      Ok "$fl built"
+    }
+  } finally { Pop-Location }
+}
+
+Step 'Checking the APKs'
+$sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { $env:ANDROID_SDK_ROOT }
+if (-not $sdk) { Fail 'ANDROID_HOME is not set (the Android SDK, for apksigner and aapt)' }
+$bt = Get-ChildItem (Join-Path $sdk 'build-tools') -Directory | Sort-Object { [version]($_.Name -replace '[^\d.].*$', '') } | Select-Object -Last 1
+$apksigner = Join-Path $bt.FullName 'apksigner.bat'
+$aapt = Join-Path $bt.FullName 'aapt.exe'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$apks = @()
+foreach ($fl in $Flavors) {
+  $f = Join-Path $out (ApkName $fl)
+  if (-not (Test-Path $f)) { Fail "missing $f" }
+  $badging = cmd /c "`"$aapt`" dump badging `"$f`" 2>nul" | Select-Object -First 1
+  if ($badging -notmatch "package: name='dev\.threedecker\.nx' .*versionName='$([regex]::Escape($Version))'") { Fail "$(Split-Path $f -Leaf): $badging" }
+  $certs = cmd /c "`"$apksigner`" verify --print-certs `"$f`" 2>nul"
+  $sha = ($certs | Select-String 'certificate SHA-256 digest: (\w+)' | Select-Object -First 1).Matches.Groups[1].Value
+  if (-not $sha.StartsWith($CertPrefix)) { Fail "$(Split-Path $f -Leaf) is not signed with the release key (SHA-256 $($sha.Substring(0, [Math]::Min(8, $sha.Length)))...)" }
+  $zip = [System.IO.Compression.ZipFile]::OpenRead($f)
+  try {
+    $e = $zip.GetEntry('assets/3decker-nx/changelog-versions.md')
+    $r = New-Object System.IO.StreamReader($e.Open(), [Text.Encoding]::UTF8); $text = $r.ReadToEnd(); $r.Close()
+  } finally { $zip.Dispose() }
+  if ($text -notmatch [regex]::Escape($head.Value)) { Fail "$(Split-Path $f -Leaf) does not carry the changelog's $Version entry: build it again" }
+  $mb = [Math]::Round((Get-Item $f).Length / 1MB)
+  Ok "$(Split-Path $f -Leaf): $Version, release key, changelog, $mb MB"
+  $apks += $f
+}
+
+if (-not $Publish) {
+  Write-Host "`nDry run done: everything checks out. Nothing was tagged, pushed or uploaded. Add -Publish -Notes <file> to publish $Version." -ForegroundColor Yellow
+  exit 0
+}
+
+# ---- 4. Tag and push (code and release together)
+Step "Publishing $Version"
+if (-not $Notes -or -not (Test-Path $Notes)) { Fail 'give -Notes <file> with the release notes' }
+$branch = git rev-parse --abbrev-ref HEAD
+Run git @('tag', $tag)
+Ok "tag $tag"
+Run git @('push', 'private', 'HEAD:main', 'HEAD:3decker-nx', $tag)
+Ok 'pushed to the private repo'
+Run git @('push', 'origin', 'HEAD:main', 'HEAD:3decker-nx', $tag)
+Ok 'pushed to the public repo'
+
+# ---- 5. The release: the standard APK first
+Run gh @('release', 'create', $tag, $apks[0], '--repo', $Repo, '--title', "3decker-NX $Version", '--notes-file', $Notes, '--target', 'main', '--latest')
+Ok "release $tag with $(Split-Path $apks[0] -Leaf)"
+foreach ($f in $apks | Select-Object -Skip 1) {
+  Run gh @('release', 'upload', $tag, $f, '--repo', $Repo)
+  Ok "uploaded $(Split-Path $f -Leaf)"
+}
+$latest = gh api "repos/$Repo/releases/latest" --jq '.tag_name'
+if ($latest -ne $tag) { Fail "GitHub's latest release is $latest, not $tag" }
+$names = gh release view $tag --repo $Repo --json assets --jq '[.assets[].name] | join(",")'
+foreach ($f in $apks) { if ($names -notmatch [regex]::Escape((Split-Path $f -Leaf))) { Fail "the release lacks $(Split-Path $f -Leaf)" } }
+Ok "GitHub: $tag is the latest release, with $($apks.Count) APKs"
+Write-Host "`n$Version is published (branch $branch)." -ForegroundColor Green
