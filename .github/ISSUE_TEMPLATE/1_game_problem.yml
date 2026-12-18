@@ -76,21 +76,24 @@ body:
         - "I don't know"
     validations:
       required: true
+  - type: textarea
+    id: app_details
+    attributes:
+      label: "Filled by the app"
+      description: "**Report this game** (the game's page in the app › More) writes the game, the app, your device, driver and settings here: leave it as it is, and skip the device and driver picks below. Reporting without the app? Leave this empty and pick them below."
   - type: dropdown
     id: console
     attributes:
       label: "Switch 1 or Switch 2 game"
-      description: "Switch 2 games are opened with the app's Switch 2 button. A Switch 2 game is not in the game list below: pick its last line and write the game there."
+      description: "Filled by the app above? Leave this empty. Switch 2 games are opened with the app's Switch 2 button. A Switch 2 game is not in the game list below: pick its last line and write the game there."
       options:
         - "Switch 1"
         - "Switch 2 (the Switch 2 button)"
-    validations:
-      required: true
   - type: dropdown
     id: game
     attributes:
       label: "Game and version"
-      description: "Every game with every update this app version plays: pick the one the game runs with, as its card shows it. Not listed? Pick one of the last two lines and write it below."
+      description: "Filled by the app above? Leave this empty. Every game with every update this app version plays: pick the one the game runs with, as its card shows it. Not listed? Pick one of the last two lines and write it below."
       options:
         - "13 Sentinels: Aegis Rim 1.10 (01003FC01670C000)"
         - "Advance Wars 1+2: Re-Boot Camp 1.0.0 (0100300012F2A000)"
@@ -326,38 +329,32 @@ body:
         - "Ōkami HD 1.0.0 (0100276009872000)"
         - "One of these games, but another update or the base game (say which below)"
         - "Another game the app supports, or a Switch 2 game (say which below; not for requests)"
-    validations:
-      required: true
   - type: input
     id: game_other
     attributes:
       label: "Game and version, if not in the list"
-      description: "The name, the title ID (16 characters, on the game's sheet) and the update, in either form (1.10 or v65536)."
+      description: "Filled by the app above? Leave this empty. The name, the title ID (16 characters, on the game's sheet) and the update, in either form (1.10 or v65536)."
       placeholder: "13 Sentinels: Aegis Rim, 01003FC01670C000, 1.10"
   - type: dropdown
     id: release
     attributes:
       label: "3decker-NX version"
-      description: "Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
+      description: "Filled by the app above? Leave this empty. Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
       options:
         - "1.3.3 (the newest)"
         - "1.3.2"
         - "1.3.1"
         - "1.3.0 or older"
         - "A test or development build (say which in \"Anything else\")"
-    validations:
-      required: true
   - type: dropdown
     id: apk
     attributes:
       label: "Which APK"
-      description: "The APK you installed: its file name says which one."
+      description: "Filled by the app above? Leave this empty. The APK you installed: its file name says which one."
       options:
         - "3decker-nx (standard)"
         - "3decker-nx-legacy (Android 10–12)"
         - "3decker-nx-mali (Mali GPU)"
-    validations:
-      required: true
   - type: dropdown
     id: device
     attributes:
@@ -371,21 +368,18 @@ body:
         - "Retroid Pocket (any model, with or without a second screen)"
         - "AYANEO Pocket"
         - "Another handheld"
-    validations:
-      required: true
+      description: "Filled by the app above? Leave this empty."
   - type: input
     id: model
     attributes:
       label: "Model"
-      description: "The exact model, as the device's settings show it under About phone."
+      description: "Filled by the app above? Leave this empty. The exact model, as the device's settings show it under About phone."
       placeholder: "Samsung Galaxy Z Fold 6"
-    validations:
-      required: true
   - type: dropdown
     id: chip
     attributes:
       label: "Chip"
-      description: "The device's settings show it under About phone, or look the model up. The chip, not the GPU alone."
+      description: "Filled by the app above? Leave this empty. The device's settings show it under About phone, or look the model up. The chip, not the GPU alone."
       options:
         - "Snapdragon 8 Elite Gen 5 (Adreno 840)"
         - "Snapdragon 8 Elite (Adreno 830)"
@@ -403,8 +397,6 @@ body:
         - "Samsung Exynos (Xclipse or Mali GPU)"
         - "Google Tensor"
         - "Another chip, or I don't know"
-    validations:
-      required: true
   - type: dropdown
     id: ram
     attributes:
@@ -415,8 +407,7 @@ body:
         - "12 GB"
         - "16 GB"
         - "24 GB or more"
-    validations:
-      required: true
+      description: "Filled by the app above? Leave this empty."
   - type: dropdown
     id: android
     attributes:
@@ -432,13 +423,12 @@ body:
         - "Android 17"
         - "Newer than Android 17"
         - "Older than Android 10"
-    validations:
-      required: true
+      description: "Filled by the app above? Leave this empty."
   - type: dropdown
     id: driver
     attributes:
       label: "GPU driver (Settings › GPU driver, or the game's own)"
-      description: "The one the game used: a game can have its own. Its log says which driver it really loaded."
+      description: "Filled by the app above? Leave this empty. The one the game used: a game can have its own. Its log says which driver it really loaded."
       options:
         - "System driver"
         - "Turnip by Mr. Purple (T-numbers, for example T30)"
@@ -448,13 +438,11 @@ body:
         - "RADV (Xclipse)"
         - "Another custom driver"
         - "I don't know"
-    validations:
-      required: true
   - type: input
     id: driver_version
     attributes:
       label: "Driver name and version, if not the system driver"
-      description: "As Settings › GPU driver lists it."
+      description: "Filled by the app above? Leave this empty. As Settings › GPU driver lists it."
       placeholder: "Turnip Gen8 V39"
   - type: dropdown
     id: driver_tried

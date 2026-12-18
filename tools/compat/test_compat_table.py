@@ -15,7 +15,7 @@ def body(**answers):
         'rating': 'How it runs', 'fps': 'Frame rate while playing', 'release': '3decker-NX version', 'model': 'Model', 'chip': 'Chip',
         'android': 'Android version', 'driver': "GPU driver (Settings › GPU driver, or the game's own)",
         'driver_version': 'Driver name and version, if not the system driver', 'settings': 'Settings you changed for this game',
-        'values': 'The values of those settings',
+        'values': 'The values of those settings', 'app_details': 'Filled by the app',
     }
     return '\n\n'.join(f'### {labels[k]}\n\n{answers.get(k, "_No response_")}' for k in labels)
 
@@ -54,6 +54,18 @@ class CompatTable(unittest.TestCase):
         self.assertIn('## Princess Peach Showtime! (01007A3009184000)', md)
         self.assertIn('Pixel \\| 9', md)   # a pipe in an answer does not break the table
         self.assertLess(md.index('[#11]'), md.index('[#10]'))   # newest first
+
+    def test_the_apps_box(self):
+        box = ('Game: Princess Peach Showtime! 1.0.0 (01007A3009184000)\nApp: 3decker-NX 1.3.4, 3decker-nx (standard)\nDevice: samsung SM-F956U\n'
+               'Chip: Snapdragon 8 Gen 3 (Adreno 750) — GPU Adreno (TM) 750 — SoC SM8650\nRAM: 12 GB\nAndroid: Android 16 (SDK 36)\n'
+               'Driver: Turnip Gen8 (V39)\nSettings:\nFrame rate cap: 30 fps (changed)\nUpscaler: FSR')
+        r = compat_table.rows([issue(20, app_details=box, rating='Perfect: plays')])[0]
+        self.assertEqual((r['game'], r['version'], r['id']), ('Princess Peach Showtime!', '1.0.0', '01007A3009184000'))
+        self.assertEqual((r['device'], r['chip'], r['android'], r['driver'], r['app']),
+                         ('samsung SM-F956U', 'Snapdragon 8 Gen 3 (Adreno 750)', '16', 'Turnip Gen8 (V39)', '1.3.4'))
+        self.assertEqual(r['settings'], 'Frame rate cap: 30 fps (changed); Upscaler: FSR')
+        other = compat_table.rows([issue(21, app_details='Game: New Game (0100AAAABBBB0000), a version not in the app\'s list\nSettings:\nall as they came')])[0]
+        self.assertEqual((other['game'], other['id'], other['settings']), ('New Game', '0100AAAABBBB0000', 'all as they came'))
 
     def test_files_and_pages(self):
         with tempfile.TemporaryDirectory() as t:

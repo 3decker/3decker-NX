@@ -99,6 +99,14 @@ final class ReportForm {
         return DRIVERS[6];
     }
 
+    /** The box app_details: "<key>: <value>" a line, then "Settings:" and the settings a line (tools/compat/compat_table.py reads it back) */
+    static String details(Map<String, String> lines, String settings) {
+        StringBuilder s = new StringBuilder();
+        for (Map.Entry<String, String> e : lines.entrySet()) s.append(e.getKey()).append(": ").append(e.getValue()).append('\n');
+        s.append("Settings:\n").append(settings == null || settings.isEmpty() ? "all as they came" : settings);
+        return s.toString();
+    }
+
     /** The issue link: the form, the title and each field (empty values left out), the settings text (key "values" or "extra") cut so the link stays under MAX_URL */
     static String url(String form, String title, Map<String, String> fields, String longKey) {
         Map<String, String> f = new LinkedHashMap<>(fields);

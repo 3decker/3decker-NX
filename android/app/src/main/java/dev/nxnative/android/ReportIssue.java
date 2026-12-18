@@ -22,25 +22,30 @@ final class ReportIssue {
 
     static void open(MainActivity a, Game g, boolean works) {
         String id = g.titleId;
+        String game = gameOption(a, g), gpu = gpu(a, id);
+        GpuDriver.Info drv = GpuDriver.selected(a, id);
+        // The dropdowns' answers, in case GitHub fills dropdowns from the link one day (today it fills text boxes only); the box app_details carries them all
         Map<String, String> f = new LinkedHashMap<>();
         f.put("console", ReportForm.SWITCH1);
-        String game = gameOption(a, g);
         f.put("game", game != null ? game : Profile.of(id) != null ? ReportForm.OTHER_VERSION : ReportForm.ANOTHER_GAME);
-        f.put("game_other", game != null ? "" : g.name + ", " + id);
-        f.put("release", ReportForm.release(BuildConfig.VERSION_NAME, true));   // the app cannot know a newer one offline: the player changes it in the form when older
+        f.put("release", ReportForm.release(BuildConfig.VERSION_NAME, true));
         f.put("apk", ReportForm.apk(BuildConfig.NX_FLAVOR));
         f.put("device", ReportForm.device(Build.MANUFACTURER, Build.MODEL));
-        f.put("model", Build.MANUFACTURER + " " + Build.MODEL);
-        f.put("chip", ReportForm.chip(gpu(a, id), Compat.socManufacturer()));
+        f.put("chip", ReportForm.chip(gpu, Compat.socManufacturer()));
         f.put("ram", ReportForm.ram(totalRam(a)));
         f.put("android", ReportForm.android(Build.VERSION.SDK_INT));
-        GpuDriver.Info drv = GpuDriver.selected(a, id);
         f.put("driver", ReportForm.driver(drv == null ? null : drv.name));
-        f.put("driver_version", drv == null ? "" : drv.label());
-        String longKey = works ? "values" : "extra";
-        f.put(longKey, settings(a, id, drv));
+        Map<String, String> d = new LinkedHashMap<>();
+        d.put("Game", game != null ? game : g.name + " (" + id + "), a version not in the app's list");
+        d.put("App", "3decker-NX " + BuildConfig.VERSION_NAME + ", " + f.get("apk"));
+        d.put("Device", Build.MANUFACTURER + " " + Build.MODEL);
+        d.put("Chip", f.get("chip") + (gpu != null ? " — GPU " + gpu : "") + (Compat.socModel().isEmpty() ? "" : " — SoC " + Compat.socModel()));
+        d.put("RAM", f.get("ram"));
+        d.put("Android", "Android " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
+        d.put("Driver", drv == null ? "System driver" : drv.label());
+        f.put("app_details", ReportForm.details(d, settings(a, id)));
         String title = works ? g.name + " works on " + Build.MODEL : g.name + ": ";
-        a.openLink(ReportForm.url(works ? ReportForm.WORKS : ReportForm.PROBLEM, title, f, longKey));
+        a.openLink(ReportForm.url(works ? ReportForm.WORKS : ReportForm.PROBLEM, title, f, "app_details"));
     }
 
     /** The form's option for the game and the version of its pack, null when the pack's build is not one of the profile's */
@@ -70,21 +75,17 @@ final class ReportIssue {
     }
 
     /** The game's settings as Game settings shows them, the ones the player changed marked, then its other own values; no paths or other private text */
-    static String settings(Context c, String id, GpuDriver.Info drv) {
+    static String settings(Context c, String id) {
         StringBuilder s = new StringBuilder();
-        s.append("3decker-NX ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.NX_FLAVOR).append(")\n");
-        s.append("Driver: ").append(drv == null ? "System" : drv.label()).append('\n');
         for (Recommend.State st : Prefs.recStates(c, id)) {
             if (st.setting.equals(Recommend.DRIVER)) continue;
             s.append(st.label).append(": ").append(Prefs.recName(c, id, st.setting, st.value)).append(st.own ? " (changed)" : "").append('\n');
         }
-        StringBuilder own = new StringBuilder();
         Map<String, ?> all = Prefs.of(c).getAll();
         for (String k : Prefs.GAME_SETTINGS) {
             Object v = all.get(Prefs.gameKey(k, id));
-            if (v != null) own.append(k).append(" = ").append(v).append('\n');
+            if (v != null && !k.equals("gpu_driver")) s.append(k).append(" = ").append(v).append(" (changed)\n");
         }
-        if (own.length() > 0) s.append("\nThis game's own values:\n").append(own);
         return s.toString().trim();
     }
 }

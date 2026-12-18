@@ -53,13 +53,31 @@ def cell(text, limit=160):
     return t if len(t) <= limit else t[:limit - 1].rstrip() + '…'
 
 
+def app_box(s):
+    """The box "Report this game" fills (ReportForm.details): {key: value} of its "<key>: <value>" lines, and the settings below "Settings:" as 'Settings'"""
+    box = pick(s, 'Filled by the app')
+    out, rest = {}, None
+    for line in box.splitlines():
+        if rest is not None:
+            if line.strip():
+                rest.append(line.strip())
+        elif line.strip() == 'Settings:':
+            rest = []
+        elif ': ' in line:
+            k, v = line.split(': ', 1)
+            out[k.strip()] = v.strip()
+    if rest is not None:
+        out['Settings'] = '; '.join(x for x in rest if x != 'all as they came') or 'all as they came'
+    return out
+
+
 def game_of(s):
     """(game name, version, title ID) from the Game and version pick, or from the line for one not in the list"""
-    g = pick(s, 'Game and version')
+    g = pick(s, 'Game and version') or app_box(s).get('Game', '')
     m = GAME_LINE.match(g)
     if m:
         return m['name'], m['version'], m['id'].upper()
-    other = pick(s, 'Game and version, if not')
+    other = pick(s, 'Game and version, if not') or g.replace(' (', ', ').replace(')', ',')
     ids = re.findall(r'\b(0[14][0-9A-Fa-f]{14})\b', other)
     name = other.split(',')[0].strip() if other else 'Other games'
     return name or 'Other games', '', ids[0].upper() if ids else ''
@@ -83,18 +101,19 @@ def rows(issues):
         if labels & LEFT_OUT or i.get('state_reason') == 'not_planned':
             continue
         s = sections(i.get('body'))
+        box = app_box(s)
         name, version, tid = game_of(s)
-        driver = pick(s, 'Driver name and version') or pick(s, 'GPU driver')
+        driver = pick(s, 'Driver name and version') or pick(s, 'GPU driver') or box.get('Driver', '')
         out.append({
             'game': name, 'version': version, 'id': tid,
             'rating': short(pick(s, 'How it runs'), RATING),
             'fps': short(pick(s, 'Frame rate'), FPS),
-            'device': pick(s, 'Model') or pick(s, 'Device'),
-            'chip': pick(s, 'Chip'),
-            'android': pick(s, 'Android version').replace('Android ', ''),
+            'device': pick(s, 'Model') or pick(s, 'Device') or box.get('Device', ''),
+            'chip': pick(s, 'Chip') or box.get('Chip', '').split(' — ')[0],
+            'android': (pick(s, 'Android version') or box.get('Android', '').split(' (')[0]).replace('Android ', ''),
             'driver': driver,
-            'settings': settings_of(s),
-            'app': pick(s, '3decker-NX version').replace(' (the newest)', ''),
+            'settings': settings_of(s) or box.get('Settings', ''),
+            'app': pick(s, '3decker-NX version').replace(' (the newest)', '') or box.get('App', '').replace('3decker-NX ', '').split(',')[0],
             'number': i['number'], 'url': i['html_url'], 'date': (i.get('created_at') or '')[:10],
         })
     return out

@@ -55,6 +55,10 @@ public final class ReportFormJvmTest {
         String cut = ReportForm.url(ReportForm.WORKS, "A works", f, "values");
         eq(true, cut.length() <= ReportForm.MAX_URL, "url cut " + cut.length());
         eq(true, cut.contains("&values=setting%200%20%3D%20on"), "url cut keeps the first lines");
+        Map<String, String> d = new LinkedHashMap<>();
+        d.put("Device", "samsung SM-F956U"); d.put("Driver", "System driver");
+        eq("Device: samsung SM-F956U\nDriver: System driver\nSettings:\nFrame rate cap: 30 fps (changed)", ReportForm.details(d, "Frame rate cap: 30 fps (changed)"), "details");
+        eq(true, ReportForm.details(d, "").endsWith("Settings:\nall as they came"), "details no settings");
         System.out.println("ReportForm: OK");
     }
 

@@ -45,6 +45,19 @@ def required(e):
     return bool(e.get('validations', {}).get('required'))
 
 
+def asked(form, id_):
+    """3DECKER: the element as a form without the app's box asks it: in a form "Report this game" fills (app_details), its device picks are optional and their
+    description starts with FROM_APP (issue_forms.from_app); put back, they read as the other forms'"""
+    e = element(form, id_)
+    if any(x.get('id') == 'app_details' for x in form['body']) and e['attributes'].get('description', '').startswith(forms_mod.FROM_APP.strip()):
+        e = {**e, 'attributes': {**e['attributes'], 'description': e['attributes']['description'][len(forms_mod.FROM_APP.strip()):].strip()}}
+        if not e['attributes']['description']:
+            del e['attributes']['description']
+        if e['type'] == 'dropdown' or id_ == 'model':
+            e['validations'] = {'required': True}
+    return e
+
+
 class Catalog(unittest.TestCase):
     def setUp(self):
         self.warnings = []
@@ -297,7 +310,7 @@ class IssueForms(unittest.TestCase):
 
     def test_the_problem_forms_ask_which_apk(self):
         for name in PROBLEM_FORMS:
-            apk = element(self.forms[name], 'apk')
+            apk = asked(self.forms[name], 'apk')   # 3DECKER: as asked without the app's box
             self.assertTrue(required(apk), name)
             self.assertEqual(len(apk['attributes']['options']), 3, name)
         for name in ('1_game_problem.yml', '2_build_problem.yml'):
@@ -307,7 +320,7 @@ class IssueForms(unittest.TestCase):
         first = self.forms[PROBLEM_FORMS[0]]
         for name in PROBLEM_FORMS[1:]:
             for id_ in ('release', 'apk', 'device', 'model', 'chip', 'ram', 'android', 'readiness'):
-                self.assertEqual(element(first, id_), element(self.forms[name], id_), f'{name}: {id_}')
+                self.assertEqual(asked(first, id_), asked(self.forms[name], id_), f'{name}: {id_}')   # 3DECKER: asked
 
     def test_each_form_points_to_the_others(self):
         intro = {n: f['body'][0]['attributes']['value'] for n, f in self.forms.items()}
