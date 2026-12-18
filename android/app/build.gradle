@@ -59,6 +59,9 @@ def nxGc = nxGcAar.isFile()
 // (Cemu asks for Android 11, API 30: Legacy and Mali, from Android 10, carry it with the manifest's overrideLibrary and show Wii U from 11 only, WiiU.present)
 def nxWiiuAar = new File(projectDir, '../wiiulib/cemu-wiiu.aar')
 def nxWiiu = nxWiiuAar.isFile()
+// 3DECKER: Nintendo 3DS, Azahar 2127.1.1 as a library (android/3dslib/README.md says how azahar-3ds.aar is made), in every flavor's APK when the AAR is there
+def nx3dsAar = new File(projectDir, '../3dslib/azahar-3ds.aar')
+def nx3ds = nx3dsAar.isFile()
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
 // 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
 // default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers
@@ -508,6 +511,7 @@ android {
         buildConfigField 'String', 'NX_FLAVOR', "\"$nxFlavor\""   // 3DECKER-NX: standard | legacy | mali (UpdateCheck.FLAVOR)
         buildConfigField 'boolean', 'NX_GC', "$nxGc"   // 3DECKER: GameCube and Wii (Dolphin) in this APK (Gc.present)
         buildConfigField 'boolean', 'NX_WIIU', "$nxWiiu"   // 3DECKER: Wii U (Cemu) in this APK (WiiU.present)
+        buildConfigField 'boolean', 'NX_3DS', "$nx3ds"   // 3DECKER: Nintendo 3DS (Azahar) in this APK (N3ds.present)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
         // The shader library the host loads: <pack>/shaders/v-<DMSH_VK_CHAIN>/dmsh_vk.lib (vka_shader.c); the launcher checks a pack has it before starting the game
         buildConfigField 'String', 'NX_DMSH_CHAIN', "\"${defineOf('dm/gfx/nvn/dmsh_chain.h', 'DMSH_CHAIN')}\""
@@ -654,6 +658,34 @@ if (nxWiiu) {
         implementation 'com.google.android.material:material:1.13.0'
         implementation 'androidx.navigation:navigation-compose:2.9.8'
         implementation 'androidx.core:core-ktx:1.18.0'
+    }
+}
+
+// 3DECKER: Nintendo 3DS (Azahar 2127.1.1, android/3dslib): its AAR and the libraries its build has (src/android/app/build.gradle.kts at that tag)
+if (nx3ds) {
+    tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
+    dependencies {
+        implementation files(nx3dsAar)
+        implementation 'androidx.databinding:viewbinding:8.13.2'   // the ViewBinding interface its generated *Binding classes implement
+        implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
+        implementation 'androidx.activity:activity-ktx:1.9.2'
+        implementation 'androidx.appcompat:appcompat:1.7.0'
+        implementation 'androidx.core:core-splashscreen:1.0.1'
+        implementation 'androidx.documentfile:documentfile:1.0.1'
+        implementation 'androidx.fragment:fragment-ktx:1.8.3'
+        implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.5'
+        implementation 'androidx.navigation:navigation-fragment-ktx:2.8.0'
+        implementation 'androidx.navigation:navigation-ui-ktx:2.8.0'
+        implementation 'androidx.preference:preference-ktx:1.2.1'
+        implementation 'androidx.recyclerview:recyclerview:1.3.2'
+        implementation 'androidx.slidingpanelayout:slidingpanelayout:1.2.0'
+        implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+        implementation 'androidx.work:work-runtime:2.9.1'
+        implementation 'com.google.android.material:material:1.9.0'
+        implementation 'info.debatty:java-string-similarity:2.0.0'
+        implementation 'io.coil-kt:coil:2.7.0'
+        implementation 'org.ini4j:ini4j:0.5.4'
+        implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.2'
     }
 }
 

@@ -1,0 +1,46 @@
+# Nintendo 3DS (Azahar) inside 3decker-NX
+
+3decker-NX runs Nintendo 3DS games with **Azahar** (azahar-emu/azahar, GPL-3.0, release `2127.1.1`; github.com/azahar-emu/azahar), the
+continuation of Citra, built as an Android library and put in every APK (standard, Legacy and Mali; Azahar needs Android 10). Home's **3DS** button
+opens Azahar's own game list (`N3ds.java`). Azahar asks for its user folder the first time (its own setup screens); games are the user's own dumps
+(decrypted `.3ds`, `.cci`, `.cxi`, `.3dsx`, or `.cia` installed through its menu).
+
+## How it stays apart
+
+| What | 3decker-NX | Azahar |
+|---|---|---|
+| Java/Kotlin package | `dev.nxnative.android`, `dev.peanuts.*` | `org.citra.citra_emu` (unchanged, so its JNI names stay) |
+| Process | the app's, `:game`, `:pack`, … | `:n3ds` (its menus and the game; a process name must start with a letter) |
+| Start | `NxApp` | `ThreeDeckerInit`, a provider in `:n3ds`, calls `CitraApplication.init` (no Application of its own) |
+| Preferences | the app's default file | `azahar_preferences` (`Prefs3ds`), never the shared default file |
+| Native libraries | `libhook_impl.so`, `libmain_hook.so`, `libSPIRV-Tools-shared.so`, … | `libcitra-android.so`, `libyuv.so`, `lib*hook*_3ds.so`, `libSPIRV-Tools-shared_3ds.so` |
+| Resources | its own | Azahar's; the 101 names the app, Dolphin or Cemu also had are `azahar_*` on Azahar's side |
+| Folders | the app's | the folder the user picks in Azahar's setup |
+
+## Making `azahar-3ds.aar`
+
+`azahar-3ds.aar` is built, not kept in the repository (`.gitignore`):
+
+1. Azahar at tag `2127.1.1` with its submodules, and `azahar-2127.1.1-3decker.patch` (this folder) applied, the part under
+   `externals/libadrenotools` inside that submodule (`git apply` from the top of the checkout does both: the patch names those paths).
+2. Its build needs JDK 17, Android SDK 37, NDK 27.3.13750724 and CMake 3.25 or newer. From `src/android`:
+   `gradlew :app:assembleRelease -x verifyReleaseResources` (the resource check of a library build does not see its navigation graphs, which the
+   AAR does carry).
+3. Copy `src/android/app/build/outputs/aar/app-release.aar` here as `azahar-3ds.aar`.
+
+The app's `build.gradle` adds it, with the libraries Azahar's own build has, when the file is there (`nx3ds`, `BuildConfig.NX_3DS`).
+
+## What the patch changes
+
+- The `app` module is a library: no application id, signing, flavors, shrinking, Vulkan validation layers or x86_64; one ABI, `arm64-v8a`.
+- The manifest: no Application, launcher or file-open entries; every activity in `:n3ds`, not exported; the `opengles.aep` feature not required of
+  the whole app.
+- `CitraApplication` is started by `ThreeDeckerInit` with the app's Application.
+- Its preferences live in their own file.
+- libadrenotools' hook libraries and SPIRV-Tools' shared library carry `_3ds`, and the names it opens them by.
+- The resources that collided are `azahar_*`, with their references and ViewBinding classes.
+- Its code reads Material's attributes through its own `R` (`org.citra.citra_emu.R`): the app's Material is newer, and its `R` no longer carries
+  every attribute Azahar's 1.9.0 did (a `NoSuchFieldError` otherwise).
+- The games list has an **Add games folder** button ("+" once there are games), as Settings' "Select Applications Folder".
+- No update prompt of its own, and its update settings are off: Azahar is updated with 3decker-NX.
+- `drawable/scrollbar_thumb.xml` lost a stray second XML declaration (a library build rejects it).

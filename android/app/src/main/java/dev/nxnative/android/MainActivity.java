@@ -302,6 +302,7 @@ public final class MainActivity extends Activity {
         if (S2.present()) { words.add("Switch 2"); descriptions.add("Switch 2 games"); icons.add(R.drawable.ic_switch2); opens.add(() -> S2.open(this)); }
         if (Gc.present()) { words.add("GC / Wii"); descriptions.add("GameCube and Wii games"); icons.add(R.drawable.ic_gamecube); opens.add(() -> Gc.open(this)); }
         if (WiiU.present()) { words.add("Wii U"); descriptions.add("Wii U games"); icons.add(R.drawable.ic_wiiu); opens.add(() -> WiiU.open(this)); }
+        if (N3ds.present()) { words.add("3DS"); descriptions.add("Nintendo 3DS games"); icons.add(R.drawable.ic_3ds); opens.add(() -> N3ds.open(this)); }   // Azahar, android/3dslib, its process :n3ds
         if (words.size() == 1 || (!words.isEmpty() && getResources().getConfiguration().screenWidthDp >= 600)) {
             // one console, or a wide screen (600 dp or more: the Fold open, a tablet): a button each, its word beside its icon
             for (int i = 0; i < words.size(); i++) {
@@ -531,6 +532,7 @@ public final class MainActivity extends Activity {
                 ? "3decker-NX is a fork of Peanuts Native by igawa6, davdxpx and contributors (GPL-3.0), with profiles from Cherry Native. Peanuts Native is a fork of Banana Native by moceure (GPL-3.0), which is based on nxnative by seedds. Companions run on the Eden Duo runtime. LSFG from Eden (GPL-3.0)."
                     + (BuildConfig.NX_GC ? " GameCube and Wii run on Dolphin by the Dolphin Emulator Project (GPL-2.0-or-later)." : "")   // 3DECKER
                     + (BuildConfig.NX_WIIU ? " Wii U runs on Cemu's Android port by SSimco and the Cemu project (MPL-2.0)." : "")
+                    + (BuildConfig.NX_3DS ? " Nintendo 3DS runs on Azahar by the Azahar and Citra projects (GPL-3.0)." : "")
                 : "Based on nxnative by seedds. LSFG from Eden (GPL-3.0).";
         TextView t = Ui.small(this, "Games in this app:" + ids + "\n\n" + basedOn + (BuildConfig.NX_LSFG ? "" : " Built without LSFG."));   // PEANUTS: basedOn above
         t.setTextIsSelectable(true);
