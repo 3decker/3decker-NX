@@ -22,6 +22,7 @@
     <permission android:name="${applicationId}.permission.INTERNAL_BROADCAST" android:protectionLevel="signature" />
     <uses-permission android:name="${applicationId}.permission.INTERNAL_BROADCAST" />
     <!-- PEANUTS end -->
+    <uses-sdk tools:overrideLibrary="info.cemu.cemu" />   <!-- 3DECKER: Cemu (android/wiiulib) asks for API 30; Legacy and Mali start at 29 and show Wii U from 30 only (WiiU.present) -->
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x402000" android:required="false" tools:replace="android:version,android:required" />   <!-- 3DECKER: over Cemu's (android/wiiulib), which asks for Vulkan 1.1 as required -->
     <!-- allowNativeHeapPointerTagging off: the host hands malloc'd blocks to guest code, which must see untagged pointers (also turned off in nxhost_main) -->
     <!-- hasFragileUserData: the app's storage holds the saves and the packs (AppStorage); uninstalling asks whether to keep it -->

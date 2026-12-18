@@ -366,6 +366,116 @@ index 5f290f84..1b04e007 100644
                          contentDescription = null
                      )
                  }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/games/list/GamesListScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/games/list/GamesListScreen.kt
+index d64c6807..9e37c25e 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/games/list/GamesListScreen.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/games/list/GamesListScreen.kt
+@@ -10,7 +10,11 @@ import android.provider.DocumentsContract
+ import androidx.compose.foundation.ExperimentalFoundationApi
+ import androidx.compose.foundation.background
+ import androidx.compose.foundation.combinedClickable
++import androidx.activity.compose.rememberLauncherForActivityResult
++import androidx.activity.result.contract.ActivityResultContracts
++import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.fillMaxWidth
+@@ -21,6 +25,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+ import androidx.compose.foundation.lazy.grid.items
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.material3.AlertDialog
++import androidx.compose.material3.Button
+ import androidx.compose.material3.Checkbox
+ import androidx.compose.material3.DropdownMenu
+ import androidx.compose.material3.DropdownMenuItem
+@@ -67,6 +72,7 @@ import info.cemu.cemu.games.GameIcon
+ import info.cemu.cemu.nativeinterface.NativeActiveSettings
+ import info.cemu.cemu.nativeinterface.NativeGameTitles
+ import info.cemu.cemu.nativeinterface.NativeGameTitles.Game
++import info.cemu.cemu.nativeinterface.NativeSettings
+ import info.cemu.cemu.provider.DocumentsProvider
+ import kotlinx.coroutines.delay
+ import kotlinx.coroutines.launch
+@@ -96,9 +102,37 @@ fun GamesListScreen(
+ 
+     val state = rememberPullToRefreshState()
+ 
++    // 3DECKER: add a games folder straight from the games list (upstream only has it in Settings > General > Game paths)
++    var hasGamePaths by remember { mutableStateOf(NativeSettings.getGamesPaths().isNotEmpty()) }
++    val addGamesFolder =
++        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
++            if (uri == null) return@rememberLauncherForActivityResult
++            try {
++                context.contentResolver.takePersistableUriPermission(
++                    uri,
++                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
++                )
++            } catch (_: SecurityException) {
++            }
++            val gamesPath = DocumentFile.fromTreeUri(context, uri)?.uri?.toString()
++                ?: return@rememberLauncherForActivityResult
++            if (NativeSettings.getGamesPaths().contains(gamesPath)) {
++                snackbarHostState.showMessage(coroutineScope, tr("Games path already added"))
++                return@rememberLauncherForActivityResult
++            }
++            NativeSettings.addGamesPath(gamesPath)
++            hasGamePaths = true
++            if (gamesListViewModel.gamePathsHaveChanged())
++                gamesListViewModel.refreshGames()
++            snackbarHostState.showMessage(coroutineScope, tr("Games folder added"))
++        }
++
+     LaunchedEffect(lifecycleState) {
+-        if (lifecycleState == Lifecycle.State.RESUMED && gamesListViewModel.gamePathsHaveChanged())
+-            gamesListViewModel.refreshGames()
++        if (lifecycleState == Lifecycle.State.RESUMED) {
++            hasGamePaths = NativeSettings.getGamesPaths().isNotEmpty()
++            if (gamesListViewModel.gamePathsHaveChanged())
++                gamesListViewModel.refreshGames()
++        }
+     }
+ 
+     DisposableEffect(lifecycleOwner) {
+@@ -112,6 +146,12 @@ fun GamesListScreen(
+         topBar = {
+             FilledSearchToolbar(
+                 actions = {
++                    IconButton(onClick = { addGamesFolder.launch(null) }) {   // 3DECKER: add games
++                        Icon(
++                            painter = painterResource(R.drawable.wiiu_ic_add),
++                            contentDescription = tr("Add games folder")
++                        )
++                    }
+                     GameListToolBarActionsMenu(
+                         goToSettings = goToSettings,
+                         goToTitleManager = goToTitleManager,
+@@ -186,6 +226,24 @@ fun GamesListScreen(
+                 },
+             )
+ 
++            if (!hasGamePaths && games.isEmpty()) {   // 3DECKER: first run, no games folder yet
++                Column(
++                    modifier = Modifier
++                        .align(Alignment.Center)
++                        .padding(24.dp),
++                    horizontalAlignment = Alignment.CenterHorizontally,
++                    verticalArrangement = Arrangement.spacedBy(16.dp),
++                ) {
++                    Text(
++                        text = tr("Choose the folder where your Wii U games are"),
++                        fontSize = 18.sp,
++                    )
++                    Button(onClick = { addGamesFolder.launch(null) }) {
++                        Text(tr("Add games folder"))
++                    }
++                }
++            }
++
+             PullToRefreshDefaults.Indicator(
+                 modifier = Modifier.align(Alignment.TopCenter),
+                 isRefreshing = refreshing,
 diff --git a/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksScreen.kt
 index e1fde7e9..e89a8649 100644
 --- a/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksScreen.kt

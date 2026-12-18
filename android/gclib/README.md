@@ -1,7 +1,7 @@
 # GameCube and Wii (Dolphin) inside 3decker-NX
 
 3decker-NX runs GameCube and Wii games with **Dolphin 2609b** (GPL-2.0-or-later, github.com/dolphin-emu/dolphin, tag `2609b`), built as an Android
-library and put in the standard APK. Home's **GC / Wii** button opens Dolphin's own game list (`Gc.java`).
+library and put in every APK (standard, Legacy and Mali). Home's **GC / Wii** button opens Dolphin's own game list (`Gc.java`).
 
 ## How the two stay apart
 
@@ -24,8 +24,7 @@ library and put in the standard APK. Home's **GC / Wii** button opens Dolphin's 
    `gradlew :app:assembleRelease`.
 3. Copy `Source/Android/app/build/outputs/aar/app-release.aar` here as `dolphin-gc.aar`.
 
-Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its libraries to the standard APK when the file is there
-(not to Legacy or Mali). The APK grows by about 30 MB.
+Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its libraries to each flavor's APK when the file is there.
 
 ## What the patch changes in Dolphin
 

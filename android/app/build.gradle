@@ -52,12 +52,13 @@ def nxFlavor = providers.gradleProperty('nxFlavor').getOrElse('standard')
 if (!(nxFlavor in ['standard', 'legacy', 'mali'])) throw new GradleException("nxFlavor must be standard, legacy or mali, not $nxFlavor")
 def nxLegacy = nxFlavor == 'legacy'
 def nxMali = nxFlavor == 'mali'   // 3DECKER-NX
-// 3DECKER: GameCube and Wii, Dolphin 2609b as a library (android/gclib/README.md says how dolphin-gc.aar is made), in the standard APK when the AAR is there
+// 3DECKER: GameCube and Wii, Dolphin 2609b as a library (android/gclib/README.md says how dolphin-gc.aar is made), in every flavor's APK when the AAR is there
 def nxGcAar = new File(projectDir, '../gclib/dolphin-gc.aar')
-def nxGc = nxGcAar.isFile() && nxFlavor == 'standard'
-// 3DECKER: Wii U, Cemu 0.5 (SSimco's Android port) as a library (android/wiiulib/README.md says how cemu-wiiu.aar is made), in the standard APK when the AAR is there
+def nxGc = nxGcAar.isFile()
+// 3DECKER: Wii U, Cemu 0.5 (SSimco's Android port) as a library (android/wiiulib/README.md says how cemu-wiiu.aar is made), in every flavor's APK when the AAR is there
+// (Cemu asks for Android 11, API 30: Legacy and Mali, from Android 10, carry it with the manifest's overrideLibrary and show Wii U from 11 only, WiiU.present)
 def nxWiiuAar = new File(projectDir, '../wiiulib/cemu-wiiu.aar')
-def nxWiiu = nxWiiuAar.isFile() && nxFlavor == 'standard'
+def nxWiiu = nxWiiuAar.isFile()
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
 // 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
 // default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers

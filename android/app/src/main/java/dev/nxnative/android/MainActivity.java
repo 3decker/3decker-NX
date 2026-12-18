@@ -315,7 +315,7 @@ public final class MainActivity extends Activity {
             // several on a narrow screen, where a button each would squeeze the title and push FAQ and Settings off the bar: one Consoles button and its list
             String[] items = new String[words.size()];
             for (int i = 0; i < items.length; i++) items[i] = words.get(i) + "\n" + descriptions.get(i);
-            dev.peanuts.ui.HomeBar.Item b = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiiu, "Consoles", "Switch 2, GameCube, Wii and Wii U games", null,
+            dev.peanuts.ui.HomeBar.Item b = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiiu, "Consoles", String.join(", ", words) + " games", null,
                     v -> new dev.peanuts.ui.Sheet(this).setTitle("Consoles").setItems(items, (d, w) -> opens.get(w).run()).setNegativeButton("Cancel", null).show());
             b.word.setText("Consoles");
             b.word.setVisibility(View.VISIBLE);

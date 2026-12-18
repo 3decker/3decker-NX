@@ -1,7 +1,7 @@
 # Wii U (Cemu) inside 3decker-NX
 
 3decker-NX runs Wii U games with **Cemu's Android port** (SSimco/Cemu, MPL-2.0, tag `0.5`; github.com/SSimco/Cemu), built as an Android library and
-put in the standard APK. Home's **Wii U** button opens Cemu's own game list (`WiiU.java`). Decrypted games (Loadiine folders with `code`, `content`,
+put in every APK (standard, Legacy and Mali; Cemu needs Android 11, so on Android 10 Legacy and Mali offer no Wii U). Home's **Wii U** button opens Cemu's own game list (`WiiU.java`). Decrypted games (Loadiine folders with `code`, `content`,
 `meta`; `.wua`; `.wuhb`) need no keys; encrypted ones (`.wud`, `.wux`) need the user's own `keys.txt` in Cemu's folder.
 
 ## How it stays apart
@@ -28,7 +28,7 @@ put in the standard APK. Home's **Wii U** button opens Cemu's own game list (`Wi
    boost, glslang, curl, OpenSSL and the rest).
 3. Copy `src/android/app/build/outputs/aar/app-release.aar` here as `cemu-wiiu.aar`.
 
-Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its libraries to the standard APK when the file is there.
+Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its libraries to each flavor's APK when the file is there.
 
 ## What the patch changes in Cemu
 
@@ -41,6 +41,8 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `CemuApplication.kt`: `init(Application)` in place of an `Application`; `ThreeDeckerInit.kt` calls it.
 - `ContextExtensions.kt`, `GraphicPacksViewModel.kt`: Cemu's folder is `cemu/` in the app's.
 - `DocumentsProvider.kt`, `EmulationActivity.kt`: no `BuildConfig.APPLICATION_ID` (a library has none).
+- `GamesListScreen.kt`: an Add games folder button on the games list (its toolbar, and in the middle while no folder is set), so a folder
+  is added without going to Settings › General › Game paths.
 - `libadrenotools`: its four hook libraries are built and loaded as `*_wiiu`.
 - Resources: `ic_add`, `ic_build`, `ic_close`, `ic_delete`, `ic_refresh`, `ic_save`, `ic_search`, `ic_settings`, `ic_launcher`, `ic_launcher_round`,
   `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`.
