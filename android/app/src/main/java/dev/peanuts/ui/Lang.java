@@ -18,6 +18,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -62,6 +64,13 @@ public final class Lang {
     public static String t(Context c, String en) {
         if (en == null || !spanish(c)) return en;
         String s = table(c).get(en);
+        return s != null ? s : en;
+    }
+
+    /** As t, with the table's parts and {} rows too: for text a page styles itself (Spanned), which the walk leaves as made */
+    public static String any(Context c, String en) {
+        if (en == null || en.isEmpty() || !spanish(c)) return en;
+        String s = cached(en, table(c));
         return s != null ? s : en;
     }
 
@@ -133,8 +142,10 @@ public final class Lang {
         for (int i = 0; i < lines.length; i++) {
             if (i > 0) b.append('\n');
             String l = lines[i], e = m.get(l);
+            if (e == null) e = pattern(l, m);
             if (e == null) e = parts(l, ": ", m);
             if (e == null) e = parts(l, " · ", m);
+            if (e == null) e = list(l, m);
             if (e != null) { any = true; b.append(e); } else b.append(l);
         }
         return any ? b.toString() : null;
@@ -145,21 +156,126 @@ public final class Lang {
         if (i <= 0) return null;
         String a = l.substring(0, i), rest = l.substring(i + sep.length());
         String ea = m.get(a), er = m.get(rest);
+        if (er == null) er = pattern(rest, m);
         if (er == null && !sep.equals(": ")) er = parts(rest, sep, m);
         if (ea == null && er == null) return null;
         return (ea != null ? ea : a) + sep + (er != null ? er : rest);
     }
 
+    /**
+     * "a, b, c" whose parts are all known, or names and numbers ("SGSR 1, Game owned" → "SGSR 1, Juego propio"); null otherwise, so an English sentence with a
+     * comma in it is never left half translated
+     */
+    private static String list(String l, Map<String, String> m) {
+        if (!l.contains(", ")) return null;
+        String[] p = l.split(", ", -1);
+        boolean any = false;
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < p.length; i++) {
+            String e = m.get(p[i]);
+            if (e == null && NAME.matcher(p[i]).find()) return null;   // an English word not in the table
+            if (e != null) any = true;
+            if (i > 0) b.append(", ");
+            b.append(e != null ? e : p[i]);
+        }
+        return any ? b.toString() : null;
+    }
+
+    /**
+     * A row whose English has {} in it ("To {}", "amiibo in {}") matches a line with anything there; its Spanish takes the same pieces in order, each one in
+     * Spanish too when the table has it ("As in Settings: {}" with "Custom" → "Como en Ajustes: Personalizado"). Null when no row matches
+     */
+    static String pattern(String l, Map<String, String> m) {
+        for (Object[] p : patterns(m)) {
+            java.util.regex.Matcher x = ((java.util.regex.Pattern) p[0]).matcher(l);
+            if (!x.matches()) continue;
+            String[] to = ((String) p[1]).split("\\{\\}", -1);
+            StringBuilder b = new StringBuilder(to[0]);
+            for (int i = 1; i < to.length; i++) {
+                String g = i <= x.groupCount() ? x.group(i) : "";
+                String e = m.get(g);
+                b.append(e != null ? e : g).append(to[i]);
+            }
+            return b.toString();
+        }
+        return null;
+    }
+
+    private static volatile Map<String, String> patternsOf;
+    private static volatile List<Object[]> patterns = new ArrayList<>();
+
+    private static List<Object[]> patterns(Map<String, String> m) {
+        if (patternsOf == m) return patterns;
+        List<Object[]> out = new ArrayList<>();
+        for (Map.Entry<String, String> e : m.entrySet()) {
+            String k = e.getKey();
+            if (!k.contains("{}")) continue;
+            StringBuilder r = new StringBuilder();
+            String[] bits = k.split("\\{\\}", -1);
+            for (int i = 0; i < bits.length; i++) { if (i > 0) r.append("(.+?)"); r.append(java.util.regex.Pattern.quote(bits[i])); }
+            out.add(new Object[] {java.util.regex.Pattern.compile(r.toString(), java.util.regex.Pattern.DOTALL), e.getValue(), k.length()});
+        }
+        out.sort((a, b) -> Integer.compare((Integer) b[2], (Integer) a[2]));   // the longest (most specific) English first
+        patterns = out;
+        patternsOf = m;
+        return out;
+    }
+
+    /** A lower-case word of 2+ letters: English text, not a name or a number ("SGSR 1", "Turnip v27.0.0", "1x") */
+    private static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("(^|[\\s(])[a-z]{2,}\\b");
+
+    /** text() remembered: every layout walks every text again, a Spanish one included, and most of them match no row */
+    private static final Map<String, String> memo = new HashMap<>();
+    private static final String MISS = "\u0000";
+
+    private static String cached(String s, Map<String, String> m) {
+        synchronized (memo) {
+            String e = memo.get(s);
+            if (e != null) return e == MISS ? null : e;
+        }
+        String e = text(s, m);
+        synchronized (memo) {
+            if (memo.size() > 4000) memo.clear();
+            memo.put(s, e == null ? MISS : e);
+        }
+        return e;
+    }
+
+    /** A card's spoken name, "Label. summary" (SettingsPage, GameSheet): each side on its own; null when neither is known */
+    private static String spoken(String d, Map<String, String> m) {
+        String whole = cached(d, m);
+        int i = d.indexOf(". ");
+        if (i <= 0 || m.containsKey(d)) return whole;
+        String a = d.substring(0, i), rest = d.substring(i + 2);
+        String ea = m.get(a), er = cached(rest, m);
+        if (ea == null && er == null) return whole;
+        return (ea != null ? ea : a) + ". " + (er != null ? er : rest);
+    }
+
+    /** Text with a style or a link in it; a selectable text's own selection marks are not a style */
+    private static boolean styled(CharSequence s) {
+        if (!(s instanceof Spanned)) return false;
+        Spanned p = (Spanned) s;
+        return p.getSpans(0, s.length(), android.text.style.CharacterStyle.class).length > 0
+                || p.getSpans(0, s.length(), android.text.style.ParagraphStyle.class).length > 0
+                || p.getSpans(0, s.length(), android.text.style.ReplacementSpan.class).length > 0;
+    }
+
     private static void walk(View v, Map<String, String> m) {
+        CharSequence d = v instanceof TextView ? null : v.getContentDescription();   // an icon button's or a card's spoken name
+        if (d != null && d.length() > 0 && d.length() <= 600) { String ed = spoken(d.toString(), m); if (ed != null) v.setContentDescription(ed); }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0, n = g.getChildCount(); i < n; i++) walk(g.getChildAt(i), m);
-        } else if (v instanceof TextView && !(v instanceof EditText)) {
+        } else if (v instanceof EditText) {   // what is typed stays; the hint follows the language
+            CharSequence h = ((EditText) v).getHint();
+            if (h != null) { String eh = cached(h.toString(), m); if (eh != null) ((EditText) v).setHint(eh); }
+        } else if (v instanceof TextView) {
             TextView t = (TextView) v;
             CharSequence s = t.getText();
             if (s == null || s.length() == 0 || s.length() > 600) return;
-            if (s instanceof Spanned && ((Spanned) s).getSpans(0, s.length(), Object.class).length > 0) return;   // styled text: left as made
-            String es = text(s.toString(), m);
+            if (styled(s)) return;   // styled text: left as made (a page puts it in the language itself: Lang.any)
+            String es = cached(s.toString(), m);
             if (es != null) t.setText(es);
             CharSequence h = t.getHint();
             if (h != null) { String eh = m.get(h.toString()); if (eh != null) t.setHint(eh); }

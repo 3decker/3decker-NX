@@ -121,7 +121,7 @@ public final class AmiiboPage {
         List<Item> rest = new ArrayList<>();
         for (AmiiboDb.Amiibo x : fit) if (!own.contains(x.id)) rest.add(new Item(x, null));
         if (!rest.isEmpty()) {
-            PUi.add(body, PUi.section(a, "Fit " + game), 22);
+            PUi.add(body, PUi.section(a, dev.peanuts.ui.Lang.pick(a, "Fit " + game, "Para " + game)), 22);
             grid(a, body, rest);
         } else if (fit.isEmpty()) {
             PUi.add(body, PUi.small(a, "AmiiboAPI lists no amiibo for this game. It looked for one, so any of yours can be placed."), 14)

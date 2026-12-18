@@ -453,9 +453,9 @@ public final class SettingsPage {
         android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder();
         for (String[] f : facts) {
             if (b.length() > 0) b.append('\n');
-            b.append(f[0]).append(": ");
+            b.append(Lang.any(a, f[0])).append(": ");   // styled text: the walk of Lang leaves it, so it is put in the app's language here
             int at = b.length();
-            b.append(f[1]);
+            b.append(Lang.any(a, f[1]));
             boolean missing = f.length > 2;
             b.setSpan(new android.text.style.ForegroundColorSpan(PUi.col(a, missing ? R.color.bn_accent : R.color.bn_text)), at, b.length(), 0);
             b.setSpan(new android.text.style.TypefaceSpan(PUi.face(missing ? 700 : 600)), at, b.length(), 0);

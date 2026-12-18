@@ -2,7 +2,7 @@
 
 ## 1.3.8 (sin publicar)
 
-- **App en español:** nueva opción en Ajustes › App › Idioma de la app (Automático, English, Español). Automático sigue el idioma del teléfono. Home, Ajustes, los avisos y las pruebas se muestran en español; los textos que todavía no tienen traducción siguen en inglés.
+- **App en español:** nueva opción en Ajustes › App › Idioma de la app (Automático, English, Español). Automático sigue el idioma del teléfono. Casi toda la app se muestra en español: Home, Ajustes, la página de cada juego, compilaciones, controles, amiibo, partidas, los avisos y las pruebas. Los nombres de juegos, drivers y archivos no cambian, y algún texto raro todavía puede salir en inglés.
 - **Aviso cuando un driver de GPU no funciona:** si un juego, la prueba de preparación o la autoprueba se cierran mientras cargan un driver propio (como Turnip), al volver la app lo dice y ofrece usar el driver del propio teléfono (System), para ese juego o como predeterminado. Solo avisa si Android dice que fue un cierre por error, no cuando tú detienes la app.
 - **Todas las consolas en una lista:** Consolas › Todas las consolas muestra los juegos de GameCube/Wii, Wii U y 3DS que ya agregaste en cada emulador, y los abre directo en su emulador.
 - **Presentación de cada consola:** la primera vez que abres GC / Wii, Wii U o 3DS, una pantalla corta explica qué archivos lee, que tienen que ser tus propios dumps y dónde está el botón para agregar tu carpeta de juegos.
