@@ -43,4 +43,6 @@ The app's `build.gradle` adds it, with the libraries Azahar's own build has, whe
   every attribute Azahar's 1.9.0 did (a `NoSuchFieldError` otherwise).
 - The games list has an **Add games folder** button ("+" once there are games), as Settings' "Select Applications Folder".
 - No update prompt of its own, and its update settings are off: Azahar is updated with 3decker-NX.
+- WorkManager (its CIA installs, `CiaInstallWorker`) lives in `:n3ds` only: `CitraApplication.init` starts it there (default process `:n3ds`),
+  androidx.startup no longer starts it in the app's own process, and its services and receivers run in `:n3ds`.
 - `drawable/scrollbar_thumb.xml` lost a stray second XML declaration (a library build rejects it).
