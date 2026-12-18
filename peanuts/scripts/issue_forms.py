@@ -624,6 +624,66 @@ def question():
     }
 
 
+# 3DECKER begin: a report of what works, so the driver and settings that run a game well on a device can be found by others
+def works_report():
+    return {
+        'name': 'It works on my device (driver and settings)',
+        'description': 'Tell which driver and settings run a game well on your device, so others with the same device can use them',
+        'labels': ['compatibility'],
+        'body': [
+            md('Thanks for sharing what works. Others with the same chip look these reports up to set a game up, so the driver and the '
+               'settings are the heart of it. Most fields are a pick from a list.\n'
+               '**The game has a problem** instead? Use **Game problem**.\n'
+               f'{NO_FILES} {LANGUAGE}\n'),
+            CONSOLE,
+            *game_fields('the one you played'),
+            pick('rating', 'How it runs', [
+                'Perfect: plays from start to end as on the console',
+                'Great: small glitches that do not get in the way',
+                'Playable: it can be finished, with glitches or slowdowns',
+                'Starts, but cannot be played far',
+                'Does not start',
+            ]),
+            pick('fps', 'Frame rate while playing', [
+                'Steady at the game\'s own rate (30 or 60)',
+                'Mostly at its rate, with drops in busy places',
+                'Often below its rate',
+                "I don't know",
+            ]),
+            line('hours', 'How far you played', 'Where in the game, or for how long.', 'World 3, about 4 hours'),
+            release(),
+            APK,
+            *DEVICE,
+            *DRIVER,
+            pick('settings', 'Settings you changed for this game', [
+                'Nothing, all as they came',
+                'Console mode (docked or handheld)',
+                'Resolution, its scale, or Dynamic resolution',
+                'Upscaler or FSR sharpness',
+                'Frame rate cap (not "Game owned")',
+                'Hold 60 fps',
+                'Frame generation',
+                'Use fast cores',
+                'RAM saver',
+                'Advanced switches, Tester settings or extra environment',
+                'Mods (say which below)',
+            ], 'Pick all that apply, and give their values below.', multiple=True),
+            text('values', 'The values of those settings', 'What each one is set to, so someone can copy them. A screenshot of the game\'s '
+                 'settings works too.', 'Console mode: docked\nResolution scale: 1.5x\nFrame rate cap: 30\nDriver: Turnip Gen8 V39'),
+            pick('heat', 'Heat and battery', [
+                'Stays cool',
+                'Warm, fine for long sessions',
+                'Hot after a while',
+                'Too hot, or the app warns about heat',
+                'Played on a charger or with a cooler',
+            ], required=False),
+            anything('A screenshot or a short video (a link to YouTube or similar is fine), a controller, or anything that made a difference.'),
+            rules(),
+        ],
+    }
+# 3DECKER end
+
+
 def with_notice(make):
     """The form, its first text block starting with NO_REQUESTS (so the notice is the first thing a form shows)"""
     def made():
@@ -642,6 +702,7 @@ FILES = {
     '5_core_fix_request.yml': host_gap,
     '6_feature_request.yml': with_notice(feature_request),
     '7_question.yml': with_notice(question),
+    '8_works_report.yml': with_notice(works_report),   # 3DECKER
 }
 
 
