@@ -1178,9 +1178,32 @@ public final class BuildService extends Service {
             File dir = r.buildDestination == null ? null : destination(r);
             File pack = dir == null ? null : new File(dir, "pack");
             return p.run(dump, r.titleId, pack, buildAnyway, (pct, detail) -> progress("prepare", pct, detail));
+        } catch (BuildListener.Failure f) {
+            String head = BuildListener.WRONG_VERSION.equals(f.code) ? nupWithoutUpdate(r, dump) : null;
+            if (head == null) throw f;
+            log("prepare: " + head);
+            throw new BuildListener.Failure(head + "\n" + f.getMessage(), f.code);
         } finally {
             prepare = null;
         }
+    }
+
+    static final String NUP_WITHOUT_UPDATE = "The game's .nup was made without its update, and a .nup is used as it is. With the game's NSP or XCI in your folders, "
+            + "open the game page and tap Import again under More ways: the .nup is made again with the update in it.";
+
+    /**
+     * An untested version from a .nup made without the update found beside it: a .nup is used as it is (needsImport), so the update file is never put in, and
+     * "Dump that version" sent players looking for an update they already have. The sentence that says so, or null when the .nup is not the case (no update
+     * file, the .nup holds it or a newer one, or the files cannot be read)
+     */
+    private String nupWithoutUpdate(BuildRequest r, File dump) {
+        if (r.update == null || r.base == null || !r.base.isFile() || !r.base.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".nup")) return null;
+        if (!Importer.available() || !dev.peanuts.ui.ImporterPort.ensureKeys(this)) return null;
+        long in = -1, found = -1;
+        for (Reimport.Part p : Upstream.nupParts(dump)) if (p.kind == Reimport.UPDATE) in = Math.max(in, p.version);
+        for (Reimport.Part p : Importer.parts(java.util.Collections.singletonList(r.update), importId(r))) if (p.kind == Reimport.UPDATE) found = Math.max(found, p.version);
+        if (found < 0 || in >= found) return null;
+        return NUP_WITHOUT_UPDATE + "\nUpdate found, not in the .nup: " + r.update;
     }
 
     /**

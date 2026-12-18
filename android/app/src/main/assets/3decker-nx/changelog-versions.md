@@ -7,6 +7,7 @@
 - **Todas las consolas en una lista:** Consolas › Todas las consolas muestra los juegos de GameCube/Wii, Wii U y 3DS que ya agregaste en cada emulador, y los abre directo en su emulador.
 - **Presentación de cada consola:** la primera vez que abres GC / Wii, Wii U o 3DS, una pantalla corta explica qué archivos lee, que tienen que ser tus propios dumps y dónde está el botón para agregar tu carpeta de juegos.
 - **Turnip en Android 12 o menos (Legacy):** en un Realme X50 5G (Adreno 620, Android 11) todos los juegos se cerraban al empezar con Turnip, también la prueba de preparación (GitHub #1). Las librerías con las que se carga un driver propio (libadrenotools) se leían desde dentro del APK, algo que Android 11 no hace bien. Ahora, por debajo de Android 13, la app las copia una vez a su carpeta privada y las carga desde ahí. En Android 13 o más no cambia nada. Probado en un Galaxy Z Fold 6 con la copia activada a la fuerza: Turnip carga y la prueba de preparación termina; en Android 11 falta confirmarlo.
+- **Mensaje claro cuando el .nup no tiene la actualización:** si un juego ya preparado como .nup se hizo sin su actualización, la compilación se detenía con "versión no probada" y pedía hacer un dump de esa versión, aunque la actualización estuviera en tus carpetas (caso real: Super Mario Galaxy 1.0.0 en el .nup, actualización 1.3.1 al lado). Ahora el mensaje explica que la actualización no está dentro del .nup y que Importar de nuevo, en Más opciones de la página del juego, lo vuelve a hacer con la actualización.
 
 ## 1.3.7 (2026-12-18)
 
