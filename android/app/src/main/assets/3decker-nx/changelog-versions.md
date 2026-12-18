@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.3.6 (sin publicar)
+## 1.3.6 (2026-12-18)
 
 - **Portadas en la biblioteca de Switch 2:** un juego cuya copia no trae ícono, y que el servicio de portadas de internet no conoce, mostraba solo una letra (Super Mario Bros. Wonder - Nintendo Switch 2 Edition). Ahora la app busca la portada en este orden:
   1. El ícono de la propia copia (en una Switch 2 Edition, el del juego de Switch 1 que viene en la misma copia).
