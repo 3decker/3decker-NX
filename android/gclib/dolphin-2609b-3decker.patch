@@ -1,0 +1,1103 @@
+diff --git a/Source/Android/app/build.gradle.kts b/Source/Android/app/build.gradle.kts
+index 9c696cc..2449066 100644
+--- a/Source/Android/app/build.gradle.kts
++++ b/Source/Android/app/build.gradle.kts
+@@ -1,8 +1,7 @@
+ plugins {
+-    alias(libs.plugins.android.application)
++    alias(libs.plugins.android.library)   // 3DECKER: a library inside 3decker-NX (android/gclib)
+     alias(libs.plugins.kotlin.compose)
+     alias(libs.plugins.kotlin.serialization)
+-    alias(libs.plugins.androidx.baselineprofile)
+ }
+ 
+ @Suppress("UnstableApiUsage")
+@@ -36,13 +35,10 @@ android {
+     }
+ 
+     defaultConfig {
+-        applicationId = "org.dolphinemu.dolphinemu"
+         minSdk = 24
+-        targetSdk = 37
+ 
+-        versionCode = getBuildVersionCode()
+ 
+-        versionName = getGitVersion()
++        buildConfigField("String", "VERSION_NAME", "\"${getGitVersion()}\"")   // 3DECKER: a library has no versionName
+ 
+         buildConfigField("String", "GIT_HASH", "\"${getGitHash()}\"")
+         buildConfigField("String", "BRANCH", "\"${getBranch()}\"")
+@@ -65,13 +61,9 @@ android {
+     buildTypes {
+         // Signed by release key, allowing for upload to Play Store.
+         release {
+-            if (project.hasProperty("keystore")) {
+-                signingConfig = signingConfigs.getByName("release")
+-            }
+ 
+             resValue("string", "app_name_suffixed", "Dolphin Emulator")
+-            isMinifyEnabled = true
+-            isShrinkResources = true
++            isMinifyEnabled = false
+             proguardFiles(
+                 getDefaultProguardFile("proguard-android-optimize.txt"),
+                 "proguard-rules.pro"
+@@ -82,8 +74,6 @@ android {
+         // Attaches "debug" suffix to version and package name, allowing installation alongside the release build.
+         debug {
+             resValue("string", "app_name_suffixed", "Dolphin Debug")
+-            applicationIdSuffix = ".debug"
+-            versionNameSuffix = "-debug"
+             isJniDebuggable = true
+         }
+     }
+@@ -100,7 +90,7 @@ android {
+         ndk {
+             // We only officially support arm64-v8a and x86_64.
+             // If you want to try building other ABIs anyway, you need -DENABLE_GENERIC=ON.
+-            abiFilters += listOf("arm64-v8a", "x86_64") //, "armeabi-v7a", "x86"
++            abiFilters += listOf("arm64-v8a") //, "armeabi-v7a", "x86"
+         }
+ 
+         externalNativeBuild {
+@@ -124,7 +114,6 @@ android {
+ }
+ 
+ dependencies {
+-    baselineProfile(project(":benchmark"))
+     coreLibraryDesugaring(libs.desugar.jdk.libs)
+ 
+     implementation(libs.androidx.core.ktx)
+diff --git a/Source/Android/app/src/main/AndroidManifest.xml b/Source/Android/app/src/main/AndroidManifest.xml
+index 5ff6ff0..e419b37 100644
+--- a/Source/Android/app/src/main/AndroidManifest.xml
++++ b/Source/Android/app/src/main/AndroidManifest.xml
+@@ -27,60 +27,29 @@
+     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+     <uses-permission android:name="android.permission.INTERNET"/>
+     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK"/>
+-    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>
+-    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA"/>
+     <uses-permission android:name="android.permission.VIBRATE"/>
+     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+ 
+-    <application
+-        android:name=".DolphinApplication"
+-        android:label="@string/app_name_suffixed"
+-        android:icon="@mipmap/ic_launcher"
+-        android:requestLegacyExternalStorage="true"
+-        android:preserveLegacyExternalStorage="true"
+-        android:enableOnBackInvokedCallback="false"
+-        android:allowBackup="true"
+-        android:fullBackupContent="@xml/backup_rules"
+-        android:dataExtractionRules="@xml/backup_rules_api_31"
+-        android:supportsRtl="true"
+-        android:isGame="true"
+-        android:banner="@drawable/banner_tv"
+-        android:hasFragileUserData="true">
+-        <meta-data
+-            android:name="android.max_aspect"
+-            android:value="2.1"/>
+-        <profileable
+-            android:shell="true"
+-            tools:targetApi="29" />
++    <application>
++        <!-- 3DECKER: Dolphin inside 3decker-NX (android/gclib): no application attributes (the app's own), every component in the process :gc, no launcher or link entry points -->
+ 
+         <activity
+             android:name=".ui.main.MainActivity"
+-            android:exported="true"
++            android:process=":gc"
++            android:exported="false"
+             android:theme="@style/Theme.Dolphin.Splash.Main">
+-
+-            <!-- This intentfilter marks this Activity as the one that gets launched from Home screen. -->
+-            <intent-filter>
+-                <action android:name="android.intent.action.MAIN" />
+-
+-                <category android:name="android.intent.category.LAUNCHER" />
+-            </intent-filter>
+         </activity>
+ 
+         <activity
+             android:name=".ui.main.TvMainActivity"
+-            android:exported="true"
++            android:process=":gc"
++            android:exported="false"
+             android:theme="@style/Theme.Dolphin.Splash.TV">
+-
+-            <!-- This intentfilter marks this Activity as the one that gets launched from Home screen. -->
+-            <intent-filter>
+-                <action android:name="android.intent.action.MAIN"/>
+-
+-                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+-            </intent-filter>
+         </activity>
+ 
+         <activity
+             android:name=".features.settings.ui.SettingsActivity"
++            android:process=":gc"
+             android:exported="false"
+             android:configChanges="orientation|screenSize"
+             android:theme="@style/Theme.Dolphin.Main"
+@@ -88,79 +57,78 @@
+ 
+         <activity
+             android:name=".features.cheats.ui.CheatsActivity"
++            android:process=":gc"
+             android:exported="false"
+             android:theme="@style/Theme.Dolphin.Main"
+             android:label="@string/cheats"/>
+ 
+         <activity
+             android:name=".activities.EmulationActivity"
++            android:process=":gc"
+             android:exported="false"
+             android:theme="@style/Theme.Dolphin.Main"
+             android:preferMinimalPostProcessing="true"/>
+ 
+         <activity
+             android:name=".activities.CustomFilePickerActivity"
++            android:process=":gc"
+             android:exported="false"
+             android:label="@string/app_name_suffixed"
+             android:theme="@style/Theme.Dolphin.FilePicker">
+-
+-            <intent-filter>
+-                <action android:name="android.intent.action.GET_CONTENT"/>
+-                <category android:name="android.intent.category.DEFAULT"/>
+-            </intent-filter>
+         </activity>
+ 
+         <activity
+             android:name=".activities.AppLinkActivity"
+-            android:exported="true">
+-
+-            <intent-filter>
+-                <action android:name="android.intent.action.VIEW"/>
+-                <category android:name="android.intent.category.DEFAULT"/>
+-                <data
+-                    android:host="@string/host"
+-                    android:scheme="@string/scheme"/>
+-            </intent-filter>
++            android:process=":gc"
++            android:exported="false">
+         </activity>
+ 
+         <activity
+             android:name=".activities.ConvertActivity"
++            android:process=":gc"
+             android:exported="false"
+             android:theme="@style/Theme.Dolphin.Main" />
+ 
+         <activity
+             android:name=".activities.UserDataActivity"
++            android:process=":gc"
+             android:exported="false"
+             android:label="@string/user_data_submenu"
+             android:theme="@style/Theme.Dolphin.Main" />
+ 
+         <activity
+             android:name=".features.netplay.ui.NetplaySetupActivity"
++            android:process=":gc"
+             android:exported="false"
+             android:theme="@style/Theme.Dolphin.Main" />
+ 
+         <activity
+             android:name=".features.netplay.ui.NetplayActivity"
++            android:process=":gc"
+             android:exported="false"
+             android:theme="@style/Theme.Dolphin.Main" />
+ 
+         <activity
+             android:name=".features.riivolution.ui.RiivolutionBootActivity"
++            android:process=":gc"
+             android:exported="false"
+             android:theme="@style/Theme.Dolphin.Main" />
+ 
+         <service
+             android:name=".services.SyncChannelJobService"
++            android:process=":gc"
+             android:exported="false"
+             android:permission="android.permission.BIND_JOB_SERVICE"/>
+ 
+         <service
+             android:name=".services.SyncProgramsJobService"
++            android:process=":gc"
+             android:exported="false"
+             android:permission="android.permission.BIND_JOB_SERVICE"/>
+ 
+         <provider
+             android:name="androidx.core.content.FileProvider"
++            android:process=":gc"
+             android:authorities="${applicationId}.filesprovider"
+             android:exported="false"
+             android:grantUriPermissions="true">
+@@ -171,6 +139,7 @@
+ 
+         <provider
+             android:name=".features.DocumentProvider"
++            android:process=":gc"
+             android:authorities="${applicationId}.user"
+             android:grantUriPermissions="true"
+             android:exported="true"
+@@ -181,6 +150,13 @@
+             </intent-filter>
+         </provider>
+ 
++        <!-- 3DECKER: starts Dolphin (DolphinApplication.init) in its process before any of its components -->
++        <provider
++            android:name=".ThreeDeckerInit"
++            android:process=":gc"
++            android:authorities="${applicationId}.gcinit"
++            android:exported="false"
++            android:initOrder="200"/>
+     </application>
+ 
+ </manifest>
+diff --git a/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/DolphinApplication.kt b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/DolphinApplication.kt
+index 6b7596f..fda1aba 100644
+--- a/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/DolphinApplication.kt
++++ b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/DolphinApplication.kt
+@@ -11,33 +11,36 @@ import org.dolphinemu.dolphinemu.utils.DirectoryInitialization
+ import org.dolphinemu.dolphinemu.utils.GCAdapter
+ import org.dolphinemu.dolphinemu.utils.WiimoteAdapter
+ 
+-class DolphinApplication : Application() {
+-    private val activityTracker = ActivityTracker()
+-
+-    override fun onCreate() {
+-        super.onCreate()
+-        instance = this
+-        registerActivityLifecycleCallbacks(activityTracker)
+-        System.loadLibrary("main")
+-
+-        val usbManager = getSystemService(USB_SERVICE) as UsbManager
+-        GCAdapter.manager = usbManager
+-        WiimoteAdapter.manager = usbManager
+-
+-        if (DirectoryInitialization.shouldStart(applicationContext)) {
+-            DirectoryInitialization.start(applicationContext)
+-        }
+-    }
+-
++/**
++ * 3DECKER: Dolphin runs inside 3decker-NX, whose own Application is the app's; Dolphin's start (what its Application's onCreate did) is init, called in the
++ * process :gc by ThreeDeckerInit before any of Dolphin's components.
++ */
++class DolphinApplication private constructor() {
+     companion object {
++        private lateinit var app: Application
++        private val activityTracker = ActivityTracker()
++
+         @JvmStatic
+-        lateinit var instance: DolphinApplication
+-            private set
++        @Synchronized
++        fun init(application: Application) {
++            if (::app.isInitialized) return
++            app = application
++            application.registerActivityLifecycleCallbacks(activityTracker)
++            System.loadLibrary("main")
++
++            val usbManager = application.getSystemService(Context.USB_SERVICE) as UsbManager
++            GCAdapter.manager = usbManager
++            WiimoteAdapter.manager = usbManager
++
++            if (DirectoryInitialization.shouldStart(application.applicationContext)) {
++                DirectoryInitialization.start(application.applicationContext)
++            }
++        }
+ 
+         @JvmStatic
+-        fun getAppContext(): Context = instance.applicationContext
++        fun getAppContext(): Context = app.applicationContext
+ 
+         @JvmStatic
+-        fun getAppActivity(): Activity? = instance.activityTracker.currentActivity
++        fun getAppActivity(): Activity? = activityTracker.currentActivity
+     }
+ }
+diff --git a/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/ThreeDeckerInit.kt b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/ThreeDeckerInit.kt
+new file mode 100644
+index 0000000..742c27e
+--- /dev/null
++++ b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/ThreeDeckerInit.kt
+@@ -0,0 +1,23 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++package org.dolphinemu.dolphinemu
++
++import android.app.Application
++import android.content.ContentProvider
++import android.content.ContentValues
++import android.database.Cursor
++import android.net.Uri
++
++/** 3DECKER: starts Dolphin in the process :gc (the manifest's provider, created before any activity there); answers no query */
++class ThreeDeckerInit : ContentProvider() {
++    override fun onCreate(): Boolean {
++        DolphinApplication.init(context!!.applicationContext as Application)
++        return true
++    }
++
++    override fun query(uri: Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?): Cursor? = null
++    override fun getType(uri: Uri): String? = null
++    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
++    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int = 0
++    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int = 0
++}
+diff --git a/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/utils/DirectoryInitialization.kt b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/utils/DirectoryInitialization.kt
+index 6d83254..0094989 100644
+--- a/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/utils/DirectoryInitialization.kt
++++ b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/utils/DirectoryInitialization.kt
+@@ -106,7 +106,7 @@ object DirectoryInitialization {
+         return if (usingLegacyUserDirectory) {
+             getLegacyUserDirectoryPath()
+         } else {
+-            context.getExternalFilesDir(null)
++            externalDolphinDir(context)
+         }
+     }
+ 
+@@ -132,7 +132,7 @@ object DirectoryInitialization {
+     }
+ 
+     private fun extractSysDirectory(context: Context) {
+-        val sysDirectory = File(context.filesDir, "Sys")
++        val sysDirectory = File(internalDolphinDir(context), "Sys")
+ 
+         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+         val revision = NativeLibrary.GetGitRevision()
+@@ -150,7 +150,7 @@ object DirectoryInitialization {
+         // Let the native code know where the Sys directory is.
+         SetSysDirectory(sysDirectory.path)
+ 
+-        val driverDirectory = File(context.filesDir, "GPUDrivers")
++        val driverDirectory = File(internalDolphinDir(context), "GPUDrivers")
+         driverDirectory.mkdirs()
+         val driverExtractedDir = File(driverDirectory, "Extracted")
+         driverExtractedDir.mkdirs()
+@@ -298,7 +298,7 @@ object DirectoryInitialization {
+ 
+     private fun isExternalFilesDirEmpty(context: Context): Boolean {
+         val dir =
+-            context.getExternalFilesDir(null) ?: return false // External storage not available
++            externalDolphinDir(context) ?: return false // External storage not available
+         val contents = dir.listFiles()
+         return contents == null || contents.isEmpty()
+     }
+@@ -317,8 +317,16 @@ object DirectoryInitialization {
+         }
+     }
+ 
++    // 3DECKER: inside 3decker-NX Dolphin's folders are a "dolphin" folder in the app's own (the app keeps its own files beside), never the legacy
++    // /sdcard/dolphin-emu, which a Dolphin app installed beside may use
++    @JvmStatic
++    fun externalDolphinDir(context: Context): File? = context.getExternalFilesDir(null)?.let { File(it, "dolphin").apply { mkdirs() } }
++
++    @JvmStatic
++    fun internalDolphinDir(context: Context): File = File(context.filesDir, "dolphin").apply { mkdirs() }
++
+     private fun preferLegacyUserDirectory(context: Context): Boolean {
+-        return PermissionsHandler.isExternalStorageLegacy() && !PermissionsHandler.isWritePermissionDenied() && isExternalFilesDirEmpty(
++        return false && PermissionsHandler.isExternalStorageLegacy() && !PermissionsHandler.isWritePermissionDenied() && isExternalFilesDirEmpty(
+             context
+         ) && legacyUserDirectoryExists()
+     }
+diff --git a/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/utils/GCAdapter.kt b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/utils/GCAdapter.kt
+index a123810..ec3b6a7 100644
+--- a/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/utils/GCAdapter.kt
++++ b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/utils/GCAdapter.kt
+@@ -34,7 +34,7 @@ object GCAdapter {
+     private var usbOut: UsbEndpoint? = null
+ 
+     private val ACTION_GC_ADAPTER_PERMISSION_GRANTED =
+-        BuildConfig.APPLICATION_ID + ".GC_ADAPTER_PERMISSION_GRANTED"
++        DolphinApplication.getAppContext().packageName + ".GC_ADAPTER_PERMISSION_GRANTED"   // 3DECKER: a library has no APPLICATION_ID
+ 
+     private val hotplugCallbackLock = Any()
+     private var hotplugCallbackEnabled = false
+diff --git a/Source/Android/app/src/main/res/drawable/gc_ic_add.xml b/Source/Android/app/src/main/res/drawable/gc_ic_add.xml
+new file mode 100644
+index 0000000..64360e8
+--- /dev/null
++++ b/Source/Android/app/src/main/res/drawable/gc_ic_add.xml
+@@ -0,0 +1,9 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++  <path
++      android:fillColor="?attr/colorControlNormal"
++      android:pathData="M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
++</vector>
+diff --git a/Source/Android/app/src/main/res/drawable/gc_ic_more.xml b/Source/Android/app/src/main/res/drawable/gc_ic_more.xml
+new file mode 100644
+index 0000000..4294713
+--- /dev/null
++++ b/Source/Android/app/src/main/res/drawable/gc_ic_more.xml
+@@ -0,0 +1,9 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportHeight="24"
++    android:viewportWidth="24">
++  <path
++      android:fillColor="?attr/colorControlNormal"
++      android:pathData="M12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,16c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z" />
++</vector>
+diff --git a/Source/Android/app/src/main/res/drawable/gc_ic_play.xml b/Source/Android/app/src/main/res/drawable/gc_ic_play.xml
+new file mode 100644
+index 0000000..12c9b8f
+--- /dev/null
++++ b/Source/Android/app/src/main/res/drawable/gc_ic_play.xml
+@@ -0,0 +1,9 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++  <path
++      android:fillColor="?attr/colorControlNormal"
++      android:pathData="M8,5v14l11,-7z"/>
++</vector>
+diff --git a/Source/Android/app/src/main/res/drawable/gc_ic_search.xml b/Source/Android/app/src/main/res/drawable/gc_ic_search.xml
+new file mode 100644
+index 0000000..c85c3c5
+--- /dev/null
++++ b/Source/Android/app/src/main/res/drawable/gc_ic_search.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:fillColor="@android:color/white"
++        android:pathData="M9.5,3a6.5,6.5 0,1 0,0 13a6.5,6.5 0,0 0,0 -13zM9.5,5a4.5,4.5 0,1 1,0 9a4.5,4.5 0,0 1,0 -9zM14.65,13.24l5.56,5.56l-1.41,1.41l-5.56,-5.56z" />
++</vector>
+diff --git a/Source/Android/app/src/main/res/drawable/gc_ic_settings.xml b/Source/Android/app/src/main/res/drawable/gc_ic_settings.xml
+new file mode 100644
+index 0000000..9987fdf
+--- /dev/null
++++ b/Source/Android/app/src/main/res/drawable/gc_ic_settings.xml
+@@ -0,0 +1,9 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++  <path
++      android:fillColor="?attr/colorControlNormal"
++      android:pathData="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z"/>
++</vector>
+diff --git a/Source/Android/app/src/main/res/layout-ldrtl/list_item_mapping.xml b/Source/Android/app/src/main/res/layout-ldrtl/list_item_mapping.xml
+index e1a2118..81bfa5f 100644
+--- a/Source/Android/app/src/main/res/layout-ldrtl/list_item_mapping.xml
++++ b/Source/Android/app/src/main/res/layout-ldrtl/list_item_mapping.xml
+@@ -57,7 +57,7 @@
+         android:layout_centerVertical="true"
+         android:layout_marginEnd="@dimen/spacing_small"
+         android:nextFocusRight="@id/root"
+-        app:icon="@drawable/ic_more"
++        app:icon="@drawable/gc_ic_more"
+         app:iconTint="?attr/colorOnPrimaryContainer" />
+ 
+ </RelativeLayout>
+diff --git a/Source/Android/app/src/main/res/layout-ldrtl/list_item_setting.xml b/Source/Android/app/src/main/res/layout-ldrtl/list_item_setting.xml
+index eb2ac6c..8467687 100644
+--- a/Source/Android/app/src/main/res/layout-ldrtl/list_item_setting.xml
++++ b/Source/Android/app/src/main/res/layout-ldrtl/list_item_setting.xml
+@@ -51,7 +51,7 @@
+         android:layout_marginEnd="@dimen/spacing_small"
+         android:nextFocusRight="@id/root"
+         android:visibility="gone"
+-        app:icon="@drawable/ic_settings"
++        app:icon="@drawable/gc_ic_settings"
+         app:iconTint="?attr/colorOnPrimaryContainer" />
+ 
+ </RelativeLayout>
+diff --git a/Source/Android/app/src/main/res/layout/activity_main.xml b/Source/Android/app/src/main/res/layout/activity_main.xml
+index 130e39d..24c6aba 100644
+--- a/Source/Android/app/src/main/res/layout/activity_main.xml
++++ b/Source/Android/app/src/main/res/layout/activity_main.xml
+@@ -55,7 +55,7 @@
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:text="@string/add_games"
+-        app:icon="@drawable/ic_add"
++        app:icon="@drawable/gc_ic_add"
+         app:layout_anchor="@+id/pager_platforms"
+         app:layout_anchorGravity="bottom|right|end" />
+ 
+diff --git a/Source/Android/app/src/main/res/layout/activity_settings.xml b/Source/Android/app/src/main/res/layout/activity_settings.xml
+index b4226e3..f5ee394 100644
+--- a/Source/Android/app/src/main/res/layout/activity_settings.xml
++++ b/Source/Android/app/src/main/res/layout/activity_settings.xml
+@@ -93,7 +93,7 @@
+                         android:layout_width="24dp"
+                         android:layout_height="24dp"
+                         android:contentDescription="@null"
+-                        app:srcCompat="@drawable/ic_search"
++                        app:srcCompat="@drawable/gc_ic_search"
+                         app:tint="?android:attr/textColorSecondary" />
+ 
+                     <TextView
+diff --git a/Source/Android/app/src/main/res/layout/list_item_mapping.xml b/Source/Android/app/src/main/res/layout/list_item_mapping.xml
+index 30b9e56..450fda0 100644
+--- a/Source/Android/app/src/main/res/layout/list_item_mapping.xml
++++ b/Source/Android/app/src/main/res/layout/list_item_mapping.xml
+@@ -57,7 +57,7 @@
+         android:layout_centerVertical="true"
+         android:layout_marginEnd="@dimen/spacing_small"
+         android:nextFocusLeft="@id/root"
+-        app:icon="@drawable/ic_more"
++        app:icon="@drawable/gc_ic_more"
+         app:iconTint="?attr/colorOnPrimaryContainer" />
+ 
+ </RelativeLayout>
+diff --git a/Source/Android/app/src/main/res/layout/list_item_nfc_figure_slot.xml b/Source/Android/app/src/main/res/layout/list_item_nfc_figure_slot.xml
+index fa74bf0..b588a16 100644
+--- a/Source/Android/app/src/main/res/layout/list_item_nfc_figure_slot.xml
++++ b/Source/Android/app/src/main/res/layout/list_item_nfc_figure_slot.xml
+@@ -17,7 +17,7 @@
+         android:layout_toStartOf="@id/button_load_figure"
+         android:contentDescription="@string/create_figure"
+         android:tooltipText="@string/create_figure"
+-        app:icon="@drawable/ic_add" />
++        app:icon="@drawable/gc_ic_add" />
+ 
+     <Button
+         android:id="@+id/button_load_figure"
+diff --git a/Source/Android/app/src/main/res/layout/list_item_setting.xml b/Source/Android/app/src/main/res/layout/list_item_setting.xml
+index e0bae52..ca003a3 100644
+--- a/Source/Android/app/src/main/res/layout/list_item_setting.xml
++++ b/Source/Android/app/src/main/res/layout/list_item_setting.xml
+@@ -51,7 +51,7 @@
+         android:layout_marginEnd="@dimen/spacing_small"
+         android:nextFocusLeft="@id/root"
+         android:visibility="gone"
+-        app:icon="@drawable/ic_settings"
++        app:icon="@drawable/gc_ic_settings"
+         app:iconTint="?attr/colorOnPrimaryContainer" />
+ 
+ </RelativeLayout>
+diff --git a/Source/Android/app/src/main/res/menu/menu_game_grid.xml b/Source/Android/app/src/main/res/menu/menu_game_grid.xml
+index c52c574..aca978f 100644
+--- a/Source/Android/app/src/main/res/menu/menu_game_grid.xml
++++ b/Source/Android/app/src/main/res/menu/menu_game_grid.xml
+@@ -5,7 +5,7 @@
+     <item
+         android:id="@+id/menu_settings"
+         android:title="@string/grid_menu_settings"
+-        android:icon="@drawable/ic_settings"
++        android:icon="@drawable/gc_ic_settings"
+         app:showAsAction="ifRoom"/>
+ 
+     <item
+@@ -22,7 +22,7 @@
+ 
+     <item
+         android:id="@+id/menu_open_file"
+-        android:icon="@drawable/ic_play"
++        android:icon="@drawable/gc_ic_play"
+         android:title="@string/grid_menu_open_file"
+         app:showAsAction="ifRoom"/>
+ 
+diff --git a/Source/Android/app/src/main/res/mipmap-anydpi-v26/gc_ic_launcher.xml b/Source/Android/app/src/main/res/mipmap-anydpi-v26/gc_ic_launcher.xml
+new file mode 100644
+index 0000000..31cf13b
+--- /dev/null
++++ b/Source/Android/app/src/main/res/mipmap-anydpi-v26/gc_ic_launcher.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
++    <background android:drawable="@color/gc_ic_launcher_background"/>
++    <foreground android:drawable="@drawable/ic_dolphin_launcher"/>
++    <monochrome android:drawable="@drawable/ic_dolphin_silhouette"/>
++</adaptive-icon>
+\ No newline at end of file
+diff --git a/Source/Android/app/src/main/res/mipmap-hdpi/gc_ic_launcher.png b/Source/Android/app/src/main/res/mipmap-hdpi/gc_ic_launcher.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..49923a0a4522181acb4b90a70d7db231651c8985
+GIT binary patch
+literal 2282
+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
+Ef~(6bH~;_u
+
+literal 0
+HcmV?d00001
+
+diff --git a/Source/Android/app/src/main/res/mipmap-mdpi/gc_ic_launcher.png b/Source/Android/app/src/main/res/mipmap-mdpi/gc_ic_launcher.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9a23163e6fa1c4b8f4628328e296b18570c06ce5
+GIT binary patch
+literal 1387
+zcmV-x1(f=UP)<h;3K|Lk000e1NJLTq001xm001xu1^@s6R|5Hm0000PbVXQnQ*UN;
+zcVTj606}DLVr3vnZDD6+Qe|Oed2z{QJOBU%4M{{nRCwC$nOSU9RUC)EGfO+2ky=VA
+zEo;*R5|D}sOQL`eih!sX5<rE-Cp1FT2VzK!8;Tn!pt2*CO+W!75!u0_z=Nnn5D+M<
+z6d|S9LMbiG%=vjEom`nr8<rBCWPZt)x%ZrtGym_Lb6@U763L8*Bu`49;iLpo0!fjS
+zK*LE1qy&;8MiMuZ{P)Q;maaenmV6_EvV@GNM${O~Nr&UI>@9nb%iyN{Sh^X@AS_*s
+z$Td-F5C@E9>Crjty)6RyA7ZfdK@7#x&*PzUdI;kWfIl6Kaqxh`U>(92;Yu|`Y6yG8
+zuUIxAem0g-X*mo^F92^Y5CH3iXe~s_!Im-g@JozsQi1#rcoOkis5xEk%!6PSWH=ZP
+z09YIZ;wn*r1)@Nt4lY+XoPuaI_&b7W2T>g409ZjZ%yt`LwK>U8r=FmsNd%l#4;jPK
+z>^2O}DTK5TSUCW~y>@U5F%C*_4G!1dTM?5TS=oc7P5KPvPbL%yv9)zKdia~Ug}Q(4
+z{zhUF0!#h9;#N7<R*&l2z2{KgN*+5>%$g<@C|t<$oFazdixuD&<X$_#6)W~c!~qNC
+zQ4x+ph80;3Z7p<;ihQ|+V*xBkV4{$>35Cj-O_Z^vi>bS1f%e4|HS5YAWyH2TZdCzm
+zDT^8=M8)#T?o`o8%nsTj9z+ZS`Xl@R$R%qZ<m}`}6JhY7rIg>2K)W?;F|BzZBCxo}
+zK&lrCb3EfWhNP9z-DBw_k!?iKST11s!-&0Dwx5_nC2=t&v;amS#v*bNS7RY?7FvJD
+zN#6wq9$dlxn-*wM!ue=3G9v=H5=bBmgpsEfBM(>~0C>U<m%(=t0u>JBM4Upl8u6Kl
+zvf|iGBH+esAc%MYcpVW$fCXO-wB5wnz&U#V{xzjHERea1?7Cbktif1;0EA0J_W<_V
+z{`9{f^9Y2>IBX)kcyuo7h>Q7#0>o^@00aQOOVEA;XVNR_xqmff*DYXnkmj$ZG#sKm
+zG+uDxq7#pE=A^}L2$r+JSjHTlPc67HD=~<1h_?|w1pXT6u#w$q=jpX?Jy)(vz`vet
+zkpO)lVR3bcgNPHrSu7WUmWUAuP$Lo+5M&;Moc;Xb3G;C2V$Kp5vxG;nd<g^*WK=-G
+zX6Ec)%X8Ny;9bvY>n9IEJ%<oq0BaDtG>`~!@vdZ}_3=>LF04Y#Ks;hBBV@>pNd&4O
+ze<%BVb@V;7EWtxQpL?-<3uGh6E(K@&{d-H;Mxsa}2J4l>T1{t-COPzqwKoPUmE~Ec
+z(=3;x>agq|ievqJE-#DJ&of_}StzkUN}DDXKCO~YL*-34=WKOmmi}}QGo^yzI$G36
+zzJy~X-7+jup;@GpES7L!p=uop<Hs>iU47H_J#(eNB&p+Yz1-lO(^bSYRq=@wcuV%K
+zzIx_12)Hm`*=C+LP%JUe;Zq%OXqjlN?;{QHO;J_zaSC@Hto#P&oT~n2iXvvR)Mlj4
+z+}%^2+a%z^9Q8J{w18PU#7u2rhSCy_`&fbC8(Nq5tcn|(&ofc4cqdB1R~0VmsiBDk
+z{!?;Ct4m}3Y46JG@I(4LQimbh72p5Aee3*hGA5`nI6*Zz&+F1XU6qw|0uJ2qrpDbd
+zUXd>MX=GBqUiXNpUd!=It#}GI$+H6vWRBP4tww8SQXZigxnuNIQXZjL0u@Y7+9Q<u
+tMs{OK38Vy)A}N7}lM+Y?Bt?>5;BWDa1jEe;5iI}!002ovPDHLkV1gU}YR&)v
+
+literal 0
+HcmV?d00001
+
+diff --git a/Source/Android/app/src/main/res/mipmap-xhdpi/gc_ic_launcher.png b/Source/Android/app/src/main/res/mipmap-xhdpi/gc_ic_launcher.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8f6a4167a3ed86ed9500d4f9b0b248c383adb0a
+GIT binary patch
+literal 3095
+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
+E1q(&IKL7v#
+
+literal 0
+HcmV?d00001
+
+diff --git a/Source/Android/app/src/main/res/mipmap-xxhdpi/gc_ic_launcher.png b/Source/Android/app/src/main/res/mipmap-xxhdpi/gc_ic_launcher.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d2e1711a08e912d5436ce1945f89b091391b9a5
+GIT binary patch
+literal 5024
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/Source/Android/app/src/main/res/mipmap-xxxhdpi/gc_ic_launcher.png b/Source/Android/app/src/main/res/mipmap-xxxhdpi/gc_ic_launcher.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb04cfc59ed9533202ee289f0b20b31b94ed96f4
+GIT binary patch
+literal 7143
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/Source/Android/app/src/main/res/values/ic_launcher_background.xml b/Source/Android/app/src/main/res/values/ic_launcher_background.xml
+index c5d5899..527d36b 100644
+--- a/Source/Android/app/src/main/res/values/ic_launcher_background.xml
++++ b/Source/Android/app/src/main/res/values/ic_launcher_background.xml
+@@ -1,4 +1,4 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <color name="ic_launcher_background">#FFFFFF</color>
++    <color name="gc_ic_launcher_background">#FFFFFF</color>
+ </resources>
+\ No newline at end of file
+diff --git a/Source/Android/settings.gradle.kts b/Source/Android/settings.gradle.kts
+index 1a68f74..1fb82df 100644
+--- a/Source/Android/settings.gradle.kts
++++ b/Source/Android/settings.gradle.kts
+@@ -16,4 +16,3 @@ dependencyResolutionManagement {
+ }
+ 
+ include(":app")
+-include(":benchmark")
+diff --git a/Externals/libadrenotools/src/driver.cpp b/Externals/libadrenotools/src/driver.cpp
+index 4ddee4a..b59b887 100644
+--- a/Externals/libadrenotools/src/driver.cpp
++++ b/Externals/libadrenotools/src/driver.cpp
+@@ -63,7 +63,7 @@ void *adrenotools_open_libvulkan(int dlopenFlags, int featureFlags, const char *
+         return nullptr;
+ 
+     // Preload the hook implementation, otherwise we get a weird issue where despite being in NEEDED of the hook lib the hook's symbols will overwrite ours and cause an infinite loop
+-    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl.so", RTLD_NOW, hookNs)};
++    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl_gc.so", RTLD_NOW, hookNs)   /* 3DECKER: *_gc */};
+     if (!hookImpl)
+         return nullptr;
+ 
+@@ -87,7 +87,7 @@ void *adrenotools_open_libvulkan(int dlopenFlags, int featureFlags, const char *
+     initHookParam(new HookImplParams(featureFlags, tmpLibDir, hookLibDir, customDriverDir, customDriverName, fileRedirectDir, importMapping));
+ 
+     // Load the libvulkan hook into the isolated namespace
+-    if (!linkernsbypass_namespace_dlopen("libmain_hook.so", RTLD_GLOBAL, hookNs))
++    if (!linkernsbypass_namespace_dlopen("libmain_hook_gc.so", RTLD_GLOBAL, hookNs)   /* 3DECKER: *_gc */)
+         return nullptr;
+ 
+     return linkernsbypass_namespace_dlopen_unique("/system/lib64/libvulkan.so", tmpLibDir, dlopenFlags, hookNs);
+diff --git a/Externals/libadrenotools/src/hook/CMakeLists.txt b/Externals/libadrenotools/src/hook/CMakeLists.txt
+index ebff063..4623458 100644
+--- a/Externals/libadrenotools/src/hook/CMakeLists.txt
++++ b/Externals/libadrenotools/src/hook/CMakeLists.txt
+@@ -4,6 +4,8 @@ target_compile_options(hook_impl PRIVATE -Wall -Wextra)
+ target_link_libraries(hook_impl linkernsbypass log)
+ target_include_directories(hook_impl PRIVATE ../../include)
+ set_target_properties(hook_impl PROPERTIES CXX_VISIBILITY_PRESET hidden)
++# 3DECKER: inside 3decker-NX, whose own libhook_impl.so and libmain_hook.so (another libadrenotools build) share the APK: these are *_gc
++set_target_properties(hook_impl PROPERTIES OUTPUT_NAME hook_impl_gc)
+ 
+ add_library(main_hook SHARED main_hook.c)
+ 
+@@ -11,6 +13,7 @@ target_compile_options(main_hook PRIVATE -Wall -Wextra)
+ target_link_options(main_hook PRIVATE -z global)
+ target_link_libraries(main_hook hook_impl)
+ set_target_properties(main_hook PROPERTIES CXX_VISIBILITY_PRESET hidden)
++set_target_properties(main_hook PROPERTIES OUTPUT_NAME main_hook_gc)   # 3DECKER
+ 
+ add_library(file_redirect_hook SHARED file_redirect_hook.c)
+ 
+diff --git a/Externals/libadrenotools/src/hook/hook_impl.cpp b/Externals/libadrenotools/src/hook/hook_impl.cpp
+index 50e79a9..b4fd254 100644
+--- a/Externals/libadrenotools/src/hook/hook_impl.cpp
++++ b/Externals/libadrenotools/src/hook/hook_impl.cpp
+@@ -66,7 +66,7 @@ __attribute__((visibility("default"))) void *hook_android_dlopen_ext(const char
+ 
+     // Preload ourself, a new instance will be created since we have different linker ancestory
+     // If we don't preload we get a weird issue where despite being in NEEDED of the hook lib the hook's symbols will overwrite ours and cause an infinite loop
+-    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl.so", RTLD_NOW, driverNs)};
++    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl_gc.so", RTLD_NOW, driverNs) /* 3DECKER: *_gc */};
+     if (!hookImpl)
+         return nullptr;
+ 

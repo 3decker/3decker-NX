@@ -1,0 +1,41 @@
+# GameCube and Wii (Dolphin) inside 3decker-NX
+
+3decker-NX runs GameCube and Wii games with **Dolphin 2609b** (GPL-2.0-or-later, github.com/dolphin-emu/dolphin, tag `2609b`), built as an Android
+library and put in the standard APK. Home's **GC / Wii** button opens Dolphin's own game list (`Gc.java`).
+
+## How the two stay apart
+
+| What | 3decker-NX | Dolphin |
+|---|---|---|
+| Java/Kotlin package | `dev.nxnative.android`, `dev.peanuts.*` | `org.dolphinemu.dolphinemu` (unchanged, so its JNI names stay) |
+| Process | the app's, `:game`, `:pack`, … | `:gc` (every Dolphin component) |
+| Start | `NxApp` | `ThreeDeckerInit`, a provider in `:gc`, calls `DolphinApplication.init` (no Application of its own) |
+| Native libraries | `libhook_impl.so`, `libmain_hook.so`, … | `libmain.so`, `libhook_impl_gc.so`, `libmain_hook_gc.so`, `libgsl_alloc_hook.so`, `libfile_redirect_hook.so` |
+| Resources | its own | Dolphin's; the 7 names both had are `gc_*` on Dolphin's side |
+| Folders | the app's | `dolphin/` in the app's external folder (Config, Wii, GC, saves) and in its internal one (Sys, GPU drivers) |
+
+## Making `dolphin-gc.aar`
+
+`dolphin-gc.aar` is built, not kept in the repository (`.gitignore`):
+
+1. Dolphin's source at tag `2609b` with its submodules, and `dolphin-2609b-3decker.patch` (this folder) applied, the part under
+   `Externals/libadrenotools` inside that submodule.
+2. Its Android build needs what its own README says (JDK 17, Android SDK 37, NDK 30.0.15729638, CMake 3.25 or newer): from `Source/Android`,
+   `gradlew :app:assembleRelease`.
+3. Copy `Source/Android/app/build/outputs/aar/app-release.aar` here as `dolphin-gc.aar`.
+
+Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its libraries to the standard APK when the file is there
+(not to Legacy or Mali). The APK grows by about 30 MB.
+
+## What the patch changes in Dolphin
+
+- `Source/Android/app/build.gradle.kts`: a library (`com.android.library`), arm64 only, no application ID, version code, signing or baseline profile;
+  `settings.gradle.kts` leaves `:benchmark` out.
+- `AndroidManifest.xml`: no `<application>` attributes; every component in `:gc`; no launcher, TV launcher, link or file-picker intent filters; no
+  Android TV channel permissions; the `ThreeDeckerInit` provider.
+- `DolphinApplication.kt`: an `init(Application)` in place of an `Application`; `ThreeDeckerInit.kt` calls it.
+- `DirectoryInitialization.kt`: the user folder is `dolphin/` in the app's external folder, Sys and GPU drivers `dolphin/` in its internal one; never
+  the legacy `/sdcard/dolphin-emu`, which a Dolphin app installed beside may use.
+- `GCAdapter.kt`: the USB permission action from the package name (a library has no `BuildConfig.APPLICATION_ID`).
+- `libadrenotools`: `hook_impl` and `main_hook` are built and loaded as `*_gc`.
+- Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`.

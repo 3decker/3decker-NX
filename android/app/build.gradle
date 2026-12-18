@@ -52,6 +52,9 @@ def nxFlavor = providers.gradleProperty('nxFlavor').getOrElse('standard')
 if (!(nxFlavor in ['standard', 'legacy', 'mali'])) throw new GradleException("nxFlavor must be standard, legacy or mali, not $nxFlavor")
 def nxLegacy = nxFlavor == 'legacy'
 def nxMali = nxFlavor == 'mali'   // 3DECKER-NX
+// 3DECKER: GameCube and Wii, Dolphin 2609b as a library (android/gclib/README.md says how dolphin-gc.aar is made), in the standard APK when the AAR is there
+def nxGcAar = new File(projectDir, '../gclib/dolphin-gc.aar')
+def nxGc = nxGcAar.isFile() && nxFlavor == 'standard'
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
 // 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
 // default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers
@@ -475,7 +478,7 @@ def lockOf = { String key -> def f = new File(repo, 'dm/gfx/tools/dmsh_chain.loc
 
 android {
     namespace 'dev.nxnative.android'
-    compileSdk 36
+    compileSdk nxGc ? 37 : 36   // 3DECKER: Dolphin's AAR asks for 37 (its aar-metadata minCompileSdk)
     ndkVersion '28.2.13676358'
 
     defaultConfig {
@@ -499,6 +502,7 @@ android {
         buildConfigField 'boolean', 'NEXTENDO', "$nxNextendo"   // see nxNextendo above
         buildConfigField 'boolean', 'NX_LSFG', "$nxLsfg"
         buildConfigField 'String', 'NX_FLAVOR', "\"$nxFlavor\""   // 3DECKER-NX: standard | legacy | mali (UpdateCheck.FLAVOR)
+        buildConfigField 'boolean', 'NX_GC', "$nxGc"   // 3DECKER: GameCube and Wii (Dolphin) in this APK (Gc.present)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
         // The shader library the host loads: <pack>/shaders/v-<DMSH_VK_CHAIN>/dmsh_vk.lib (vka_shader.c); the launcher checks a pack has it before starting the game
         buildConfigField 'String', 'NX_DMSH_CHAIN', "\"${defineOf('dm/gfx/nvn/dmsh_chain.h', 'DMSH_CHAIN')}\""
@@ -574,6 +578,52 @@ android {
 
 // 3DECKER-NX: the Switch 2 side (Asterwake, android/s2lib) when settings.gradle included it
 if (findProject(':s2') != null) dependencies { implementation project(':s2') }
+
+// 3DECKER: GameCube and Wii (Dolphin 2609b, android/gclib): its AAR and the libraries its build has (Source/Android/gradle/libs.versions.toml at 2609b), Java 8+
+// APIs desugared as in its own build
+if (nxGc) {
+    android.compileOptions.coreLibraryDesugaringEnabled true
+    // AndroidX core 1.19 and lifecycle 2.11 (Dolphin 2609b's) name Android Gradle plugin 9.1 in their AAR metadata; this build is 8.13, which builds them
+    // (SDK 37, desugaring): the metadata check alone is skipped, with Dolphin only
+    tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
+    dependencies {
+        implementation files(nxGcAar)
+        coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+        implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
+        implementation 'androidx.core:core-ktx:1.19.0'
+        implementation 'androidx.appcompat:appcompat:1.7.1'
+        implementation 'androidx.cardview:cardview:1.0.0'
+        implementation 'androidx.recyclerview:recyclerview:1.4.0'
+        implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+        implementation 'androidx.fragment:fragment-ktx:1.8.9'
+        implementation 'androidx.slidingpanelayout:slidingpanelayout:1.2.0'
+        implementation 'com.google.android.material:material:1.14.0'
+        implementation 'androidx.core:core-splashscreen:1.2.0'
+        implementation 'androidx.preference:preference-ktx:1.2.1'
+        implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
+        implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.11.0'
+        implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0'
+        implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
+        implementation 'androidx.leanback:leanback:1.2.0'
+        implementation 'androidx.tvprovider:tvprovider:1.1.0'
+        implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
+        implementation 'io.coil-kt:coil:2.7.0'
+        implementation 'io.coil-kt:coil-compose:2.7.0'
+        implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0'
+        implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+        implementation 'com.nononsenseapps:filepicker:4.2.1'
+        implementation platform('androidx.compose:compose-bom:2026.06.01')
+        implementation 'androidx.activity:activity-compose'
+        implementation 'androidx.compose.material:material-icons-extended'
+        implementation 'androidx.compose.material3:material3'
+        implementation 'androidx.compose.material3.adaptive:adaptive'
+        implementation 'androidx.compose.runtime:runtime-livedata'
+        implementation 'androidx.compose.ui:ui'
+        implementation 'androidx.compose.ui:ui-tooling'
+        implementation 'androidx.compose.ui:ui-tooling-preview'
+        implementation 'com.google.accompanist:accompanist-permissions:0.37.3'
+    }
+}
 
 // The log digest's tables (ExitWatch's notice, LogDigest.java): dm/tools/log_rules.tsv and log_noise.tsv, the files dm/tools/log_digest.py reads, copied at every build
 // into the APK's assets/digest/ (never a copy kept in the app's sources; test_android_logdigest.py checks)

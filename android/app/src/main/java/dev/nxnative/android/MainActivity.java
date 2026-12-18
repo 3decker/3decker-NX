@@ -302,6 +302,14 @@ public final class MainActivity extends Activity {
             s2.word.setVisibility(View.VISIBLE);
             bar.addView(s2);
         }
+        // 3DECKER: GameCube and Wii (Dolphin, android/gclib), when this APK has it: Dolphin's own game list, in its process :gc
+        if (Gc.present()) {
+            dev.peanuts.ui.HomeBar.Item gc = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_gamecube, "GC / Wii",
+                    "GameCube and Wii games", null, v -> Gc.open(this));
+            gc.word.setText("GC / Wii");
+            gc.word.setVisibility(View.VISIBLE);
+            bar.addView(gc);
+        }
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
                 "Questions and answers", null, v -> openLink(WIKI_URL)));
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Settings",
