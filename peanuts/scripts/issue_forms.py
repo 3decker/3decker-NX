@@ -725,7 +725,7 @@ def q(s):
 
 
 def block(lines, key, s, indent):
-    lines.append(' ' * indent + f'{key}: |')
+    lines.append(' ' * indent + f'{key}: ' + ('|' if s.endswith('\n') else '|-'))   # |- keeps a text without a final line end as it is
     for ln in s.rstrip('\n').split('\n'):
         lines.append((' ' * (indent + 2) + ln) if ln else '')
 
