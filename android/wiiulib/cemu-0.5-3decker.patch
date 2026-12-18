@@ -1,0 +1,858 @@
+diff --git a/src/android/app/build.gradle.kts b/src/android/app/build.gradle.kts
+index 3c1587e7..a0177045 100644
+--- a/src/android/app/build.gradle.kts
++++ b/src/android/app/build.gradle.kts
+@@ -5,7 +5,7 @@ import java.util.regex.Pattern
+ import javax.xml.bind.DatatypeConverter
+ 
+ plugins {
+-    alias(libs.plugins.android.application)
++    alias(libs.plugins.android.library)   // 3DECKER: a library inside 3decker-NX (android/wiiulib)
+     alias(libs.plugins.kotlin.compose)
+     alias(libs.plugins.kotlin.serialization)
+     alias(libs.plugins.kotlinx.gettext)
+@@ -45,11 +45,8 @@ android {
+     compileSdk = 36
+     ndkVersion = "29.0.14206865"
+     defaultConfig {
+-        applicationId = "info.cemu.cemu"
+         minSdk = 30
+-        targetSdk = 35
+-        versionName = getVersionName()
+-        versionCode = 1
++        buildConfigField("String", "VERSION_NAME", "\"${getVersionName()}\"")   // 3DECKER: a library has no version
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+ 
+@@ -67,34 +64,9 @@ android {
+         jniLibs.useLegacyPackaging = true
+     }
+ 
+-    val keystoreFilePath: String? = System.getenv("ANDROID_STORE_FILE")
+-
+-    signingConfigs {
+-        if (keystoreFilePath != null) {
+-            create("release") {
+-                storeFile = file(keystoreFilePath)
+-                storePassword = System.getenv("ANDROID_KEY_STORE_PASSWORD")
+-                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+-                keyPassword = System.getenv("ANDROID_KEY_STORE_PASSWORD")
+-            }
+-        }
+-    }
+-
+     buildTypes {
+-        debug {
+-            applicationIdSuffix = ".debug"
+-        }
+         release {
+-            isMinifyEnabled = true
+-            proguardFiles(
+-                getDefaultProguardFile("proguard-android-optimize.txt"),
+-                "proguard-rules.pro"
+-            )
+-            signingConfig = if (keystoreFilePath != null) {
+-                signingConfigs.getByName("release")
+-            } else {
+-                signingConfigs.getByName("debug")
+-            }
++            isMinifyEnabled = false   // 3DECKER: 3decker-NX shrinks no code
+         }
+     }
+ 
+@@ -215,8 +187,6 @@ dependencies {
+     androidTestImplementation(libs.androidx.espresso.core)
+     androidTestImplementation(platform(libs.androidx.compose.bom))
+     androidTestImplementation(libs.androidx.ui.test.junit4)
+-    debugImplementation(libs.androidx.ui.tooling)
+-    debugImplementation(libs.androidx.ui.test.manifest)
+     implementation(libs.ktor.client.okhttp)
+     implementation(libs.androidx.appcompat)
+     implementation(libs.google.android.material)
+diff --git a/src/android/app/src/main/AndroidManifest.xml b/src/android/app/src/main/AndroidManifest.xml
+index 0cb9fbac..d2d2b1ba 100644
+--- a/src/android/app/src/main/AndroidManifest.xml
++++ b/src/android/app/src/main/AndroidManifest.xml
+@@ -10,55 +10,29 @@
+         android:required="true"
+         android:version="0x401000" />
+ 
+-    <application
+-        android:name=".CemuApplication"
+-        android:allowBackup="true"
+-        android:appCategory="game"
+-        android:dataExtractionRules="@xml/data_extraction_rules"
+-        android:fullBackupContent="@xml/backup_rules"
+-        android:icon="@mipmap/ic_launcher"
+-        android:label="@string/app_name"
+-        android:roundIcon="@mipmap/ic_launcher_round"
+-        android:supportsRtl="true"
+-        android:theme="@style/Theme.Cemu">
++    <application>
++        <!-- 3DECKER: Cemu inside 3decker-NX (android/wiiulib): no application attributes (the app's own), every component in the process :wiiu, no launcher or file-open entry points -->
+         <activity
+             android:name=".MainActivity"
+-            android:exported="true">
+-            <intent-filter>
+-                <action android:name="android.intent.action.MAIN" />
+-
+-                <category android:name="android.intent.category.LAUNCHER" />
+-            </intent-filter>
++            android:process=":wiiu"
++            android:theme="@style/Theme.Cemu"
++            android:exported="false">
+         </activity>
+         <activity
+             android:name=".emulation.EmulationActivity"
++            android:process=":wiiu_emu"
++            android:theme="@style/Theme.Cemu"
+             android:configChanges="orientation|screenSize"
+-            android:exported="true"
++            android:exported="false"
+             android:launchMode="singleTop"
+             android:parentActivityName=".MainActivity"
+             android:screenOrientation="userLandscape"
+-            tools:ignore="DiscouragedApi">
+-            <intent-filter>
+-                <action android:name="android.intent.action.VIEW" />
+-
+-                <category android:name="android.intent.category.DEFAULT" />
+-
+-                <data android:scheme="content" />
+-                <data android:mimeType="*/*" />
+-                <data android:host="*" />
+-                <data android:pathPattern=".*\\.wud" />
+-                <data android:pathPattern=".*\\.wux" />
+-                <data android:pathPattern=".*\\.wua" />
+-                <data android:pathPattern=".*\\.wuhb" />
+-                <data android:pathPattern=".*\\.iso" />
+-                <data android:pathPattern=".*\\.elf" />
+-                <data android:pathPattern=".*\\.rpx" />
+-            </intent-filter>
+-        </activity>
++            tools:ignore="DiscouragedApi" />
+ 
+         <provider
+             android:name=".provider.DocumentsProvider"
+-            android:authorities="${applicationId}.provider"
++            android:process=":wiiu"
++            android:authorities="${applicationId}.wiiuprovider"
+             android:exported="true"
+             android:grantUriPermissions="true"
+             android:permission="android.permission.MANAGE_DOCUMENTS">
+@@ -66,5 +40,19 @@
+                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+             </intent-filter>
+         </provider>
++        <!-- 3DECKER: starts Cemu (CemuApplication.init) in its process before any of its components -->
++        <provider
++            android:name=".ThreeDeckerInit"
++            android:process=":wiiu"
++            android:authorities="${applicationId}.wiiuinit"
++            android:exported="false"
++            android:initOrder="200"/>
++        <!-- 3DECKER: the same in the emulation's own process (Cemu's release build runs EmulationActivity apart, as upstream's :EmulationProcess) -->
++        <provider
++            android:name=".ThreeDeckerInitEmu"
++            android:process=":wiiu_emu"
++            android:authorities="${applicationId}.wiiuinitemu"
++            android:exported="false"
++            android:initOrder="200"/>
+     </application>
+ </manifest>
+\ No newline at end of file
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/CemuApplication.kt b/src/android/app/src/main/java/info/cemu/cemu/CemuApplication.kt
+index 55c88e64..d8a88d1d 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/CemuApplication.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/CemuApplication.kt
+@@ -23,13 +23,22 @@ import java.io.PrintWriter
+ import java.io.StringWriter
+ import java.util.regex.Pattern
+ 
+-class CemuApplication : Application() {
+-    override fun onCreate() {
+-        super.onCreate()
+-
++/**
++ * 3DECKER: Cemu runs inside 3decker-NX, whose own Application is the app's; Cemu's start (what its Application's onCreate did) is init, called in the
++ * process :wiiu by ThreeDeckerInit before any of Cemu's components. The body runs with the app's Application as its receiver.
++ */
++class CemuApplication private constructor(private val app: Application) {
++    private val assets get() = app.assets
++    private val contentResolver get() = app.contentResolver
++    private val resources get() = app.resources
++    private val applicationInfo get() = app.applicationInfo
++    private val dataDir get() = app.dataDir
++    private fun internalFolder() = app.internalFolder()
++
++    private fun start() {
+         configureExceptionHandler()
+ 
+-        AppSettingsStore.init(this)
++        AppSettingsStore.init(app)
+ 
+         NativeFiles.initialize(contentResolver)
+ 
+@@ -41,13 +50,13 @@ class CemuApplication : Application() {
+     }
+ 
+     private fun initializeTranslations() {
+-        setTranslations(this)
++        setTranslations(app)
+ 
+         val language = runBlocking {
+             AppSettingsStore.dataStore.data.map { it.guiSettings.language }.first()
+         }
+ 
+-        setLanguage(language, this)
++        setLanguage(language, app)
+     }
+ 
+     private fun saveDataFiles() {
+@@ -155,6 +164,22 @@ class CemuApplication : Application() {
+             System.loadLibrary("CemuAndroid")
+         }
+ 
++        private var started = false
++
++        /** 3DECKER: the app's package name (DocumentsProvider.AUTHORITY) */
++        @JvmStatic
++        lateinit var appPackage: String
++            private set
++
++        @JvmStatic
++        @Synchronized
++        fun init(application: Application) {
++            if (started) return
++            started = true
++            appPackage = application.packageName
++            CemuApplication(application).start()
++        }
++
+         private var DefaultUncaughtExceptionHandler: Thread.UncaughtExceptionHandler? = null
+     }
+ }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/MainActivity.kt b/src/android/app/src/main/java/info/cemu/cemu/MainActivity.kt
+index f6957071..65dbc0ca 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/MainActivity.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/MainActivity.kt
+@@ -135,7 +135,7 @@ private fun tryCreateShortcutForGame(
+ 
+         val icon = game.icon?.asAndroidBitmap().let {
+             if (it != null) Icon.createWithBitmap(it)
+-            else Icon.createWithResource(context, R.mipmap.ic_launcher)
++            else Icon.createWithResource(context, R.mipmap.wiiu_ic_launcher)
+         }
+ 
+         val intent = createIntentForGame(context, game)
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/ThreeDeckerInit.kt b/src/android/app/src/main/java/info/cemu/cemu/ThreeDeckerInit.kt
+new file mode 100644
+index 00000000..5af33f6e
+--- /dev/null
++++ b/src/android/app/src/main/java/info/cemu/cemu/ThreeDeckerInit.kt
+@@ -0,0 +1,21 @@
++package info.cemu.cemu
++
++import android.app.Application
++import android.content.ContentProvider
++import android.content.ContentValues
++import android.database.Cursor
++import android.net.Uri
++
++/** 3DECKER: starts Cemu in the process :wiiu (the manifest's provider, created before any activity there); answers no query */
++open class ThreeDeckerInit : ContentProvider() {
++    override fun onCreate(): Boolean {
++        CemuApplication.init(context!!.applicationContext as Application)
++        return true
++    }
++
++    override fun query(uri: Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?): Cursor? = null
++    override fun getType(uri: Uri): String? = null
++    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
++    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int = 0
++    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int = 0
++}
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/ThreeDeckerInitEmu.kt b/src/android/app/src/main/java/info/cemu/cemu/ThreeDeckerInitEmu.kt
+new file mode 100644
+index 00000000..9e5b5218
+--- /dev/null
++++ b/src/android/app/src/main/java/info/cemu/cemu/ThreeDeckerInitEmu.kt
+@@ -0,0 +1,4 @@
++package info.cemu.cemu
++
++/** 3DECKER: ThreeDeckerInit in the process :wiiu_emu (EmulationActivity's) */
++class ThreeDeckerInitEmu : ThreeDeckerInit()
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/about/AboutCemuScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/about/AboutCemuScreen.kt
+index 3bf5a033..16bcd625 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/about/AboutCemuScreen.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/about/AboutCemuScreen.kt
+@@ -86,7 +86,7 @@ private fun LazyListScope.aboutCemuSection() {
+     item {
+         AboutSection {
+             Text(
+-                text = stringResource(R.string.app_name),
++                text = stringResource(R.string.wiiu_app_name),
+                 fontSize = 32.sp,
+             )
+             Text(
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/common/android/context/ContextExtensions.kt b/src/android/app/src/main/java/info/cemu/cemu/common/android/context/ContextExtensions.kt
+index 63beb2d7..4604fe4c 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/common/android/context/ContextExtensions.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/common/android/context/ContextExtensions.kt
+@@ -6,12 +6,13 @@ import android.os.Vibrator
+ import android.os.VibratorManager
+ import java.io.File
+ 
++// 3DECKER: inside 3decker-NX Cemu's folders are a "cemu" folder in the app's own (the app keeps its own files beside)
+ fun Context.internalFolder(): File {
+     val externalFilesDir = getExternalFilesDir(null)
+     if (externalFilesDir != null) {
+-        return externalFilesDir
++        return File(externalFilesDir, "cemu").apply { mkdirs() }
+     }
+-    return filesDir
++    return File(filesDir, "cemu").apply { mkdirs() }
+ }
+ 
+ fun Context.getDeviceVibrator(): Vibrator {
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/common/ui/components/FilledSearchToolbar.kt b/src/android/app/src/main/java/info/cemu/cemu/common/ui/components/FilledSearchToolbar.kt
+index fc062231..f8f291c9 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/common/ui/components/FilledSearchToolbar.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/common/ui/components/FilledSearchToolbar.kt
+@@ -178,7 +178,7 @@ fun SearchToolbarHint(
+             modifier = Modifier
+                 .padding(horizontal = 8.dp)
+                 .size(24.dp),
+-            painter = painterResource(R.drawable.ic_search),
++            painter = painterResource(R.drawable.wiiu_ic_search),
+             tint = color,
+             contentDescription = null
+         )
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationActivity.kt b/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationActivity.kt
+index 29a5c740..7906cb54 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationActivity.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationActivity.kt
+@@ -175,6 +175,6 @@ class EmulationActivity : AppCompatActivity() {
+     }
+ 
+     companion object {
+-        const val EXTRA_LAUNCH_PATH: String = BuildConfig.APPLICATION_ID + ".LaunchPath"
++        const val EXTRA_LAUNCH_PATH: String = "info.cemu.cemu.LaunchPath"   // 3DECKER: a library has no APPLICATION_ID
+     }
+ }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/EmulatedUSBDevicesDialog.kt b/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/EmulatedUSBDevicesDialog.kt
+index 6b9e6c2e..85818f3a 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/EmulatedUSBDevicesDialog.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/EmulatedUSBDevicesDialog.kt
+@@ -77,7 +77,7 @@ fun EmulatedUSBDevicesDialog(
+                 Row(verticalAlignment = Alignment.CenterVertically) {
+                     IconButton(onClick = onDismiss) {
+                         Icon(
+-                            painter = painterResource(R.drawable.ic_close),
++                            painter = painterResource(R.drawable.wiiu_ic_close),
+                             contentDescription = null,
+                         )
+                     }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/InstalledFiguresDialog.kt b/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/InstalledFiguresDialog.kt
+index 5f290f84..1b04e007 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/InstalledFiguresDialog.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/InstalledFiguresDialog.kt
+@@ -42,7 +42,7 @@ fun InstalledFiguresDialog(
+                 Text(figure.name, modifier = Modifier.weight(1f))
+                 IconButton(onClick = { onDelete(figure) }) {
+                     Icon(
+-                        painter = painterResource(R.drawable.ic_delete),
++                        painter = painterResource(R.drawable.wiiu_ic_delete),
+                         contentDescription = null
+                     )
+                 }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksScreen.kt
+index e1fde7e9..e89a8649 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksScreen.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksScreen.kt
+@@ -233,7 +233,7 @@ private fun GraphicPacksRootSectionActions(
+             onClick = onSearchClicked
+         ) {
+             Icon(
+-                painter = painterResource(R.drawable.ic_search),
++                painter = painterResource(R.drawable.wiiu_ic_search),
+                 contentDescription = null
+             )
+         }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksViewModel.kt b/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksViewModel.kt
+index 58d744e7..1ca2b85c 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksViewModel.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/graphicpacks/GraphicPacksViewModel.kt
+@@ -1,6 +1,7 @@
+ package info.cemu.cemu.graphicpacks
+ 
+ import android.content.Context
++import info.cemu.cemu.common.android.context.internalFolder
+ import androidx.lifecycle.ViewModel
+ import androidx.lifecycle.viewModelScope
+ import info.cemu.cemu.nativeinterface.NativeGameTitles
+@@ -203,7 +204,7 @@ class GraphicPacksViewModel(
+ 
+     fun downloadNewUpdate(context: Context) {
+ 
+-        val graphicPacksRootDir = context.getExternalFilesDir(null)
++        val graphicPacksRootDir = context.internalFolder()   // 3DECKER: Cemu's folder in the app's
+ 
+         if (graphicPacksRootDir == null) {
+             _downloadStatus.value = GraphicPacksDownloadStatus.ERROR
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/provider/DocumentsProvider.kt b/src/android/app/src/main/java/info/cemu/cemu/provider/DocumentsProvider.kt
+index 8a76cd3f..2dbb2760 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/provider/DocumentsProvider.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/provider/DocumentsProvider.kt
+@@ -47,7 +47,7 @@ class DocumentsProvider : DocumentsProvider() {
+             .add(DocumentsContract.Root.COLUMN_DOCUMENT_ID, getDocumentId(baseDirectory))
+             .add(DocumentsContract.Root.COLUMN_MIME_TYPES, "*/*")
+             .add(DocumentsContract.Root.COLUMN_AVAILABLE_BYTES, baseDirectory.freeSpace)
+-            .add(DocumentsContract.Root.COLUMN_ICON, R.mipmap.ic_launcher)
++            .add(DocumentsContract.Root.COLUMN_ICON, R.mipmap.wiiu_ic_launcher)
+         return cursor
+     }
+ 
+@@ -294,7 +294,7 @@ class DocumentsProvider : DocumentsProvider() {
+             add(DocumentsContract.Document.COLUMN_LAST_MODIFIED, localFile.lastModified())
+             add(DocumentsContract.Document.COLUMN_FLAGS, flags)
+             if (localFile == baseDirectory) {
+-                add(DocumentsContract.Root.COLUMN_ICON, R.mipmap.ic_launcher)
++                add(DocumentsContract.Root.COLUMN_ICON, R.mipmap.wiiu_ic_launcher)
+             }
+         }
+     }
+@@ -338,7 +338,8 @@ class DocumentsProvider : DocumentsProvider() {
+ 
+     companion object {
+         const val ROOT_ID: String = "root"
+-        const val AUTHORITY: String = "${BuildConfig.APPLICATION_ID}.provider"
++        // 3DECKER: the app's package (a library has no APPLICATION_ID), as the manifest's ${applicationId}.wiiuprovider
++        val AUTHORITY: String get() = info.cemu.cemu.CemuApplication.appPackage + ".wiiuprovider"
+         private val DEFAULT_ROOT_PROJECTION = arrayOf(
+             DocumentsContract.Root.COLUMN_ROOT_ID,
+             DocumentsContract.Root.COLUMN_MIME_TYPES,
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/settings/customdrivers/CustomDriversScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/settings/customdrivers/CustomDriversScreen.kt
+index 6240896c..337312e3 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/settings/customdrivers/CustomDriversScreen.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/settings/customdrivers/CustomDriversScreen.kt
+@@ -81,7 +81,7 @@ fun CustomDriversScreen(
+         actions = {
+             IconButton(onClick = { customDriversInstallLauncher.launch(arrayOf("application/zip")) }) {
+                 Icon(
+-                    painter = painterResource(R.drawable.ic_add),
++                    painter = painterResource(R.drawable.wiiu_ic_add),
+                     contentDescription = null
+                 )
+             }
+@@ -158,7 +158,7 @@ private fun CustomDriverListItem(driver: Driver, onDelete: () -> Unit, onSelect:
+             }
+             IconButton(onClick = onDelete) {
+                 Icon(
+-                    painter = painterResource(R.drawable.ic_delete),
++                    painter = painterResource(R.drawable.wiiu_ic_delete),
+                     contentDescription = null
+                 )
+             }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/settings/gamespath/GamePathsScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/settings/gamespath/GamePathsScreen.kt
+index d0126807..8842130d 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/settings/gamespath/GamePathsScreen.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/settings/gamespath/GamePathsScreen.kt
+@@ -66,7 +66,7 @@ fun GamePathsScreen(
+         actions = {
+             IconButton(onClick = { launcher.launch(null) }) {
+                 Icon(
+-                    painter = painterResource(R.drawable.ic_add),
++                    painter = painterResource(R.drawable.wiiu_ic_add),
+                     contentDescription = null
+                 )
+             }
+@@ -107,7 +107,7 @@ fun GamePathsListItem(
+                 onClick = onDelete
+             ) {
+                 Icon(
+-                    painter = painterResource(R.drawable.ic_delete),
++                    painter = painterResource(R.drawable.wiiu_ic_delete),
+                     contentDescription = null
+                 )
+             }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/settings/input/controller/ControllerInputSettingsScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/settings/input/controller/ControllerInputSettingsScreen.kt
+index dab6ef6c..11655292 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/settings/input/controller/ControllerInputSettingsScreen.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/settings/input/controller/ControllerInputSettingsScreen.kt
+@@ -252,7 +252,7 @@ private fun ControllerSettingsDialog(
+             Row(verticalAlignment = Alignment.CenterVertically) {
+                 IconButton(onClick = onDismissRequest) {
+                     Icon(
+-                        painter = painterResource(R.drawable.ic_close),
++                        painter = painterResource(R.drawable.wiiu_ic_close),
+                         contentDescription = null,
+                     )
+                 }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/titlemanager/TitleManagerScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/titlemanager/TitleManagerScreen.kt
+index f34c6134..7d0e08ec 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/titlemanager/TitleManagerScreen.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/titlemanager/TitleManagerScreen.kt
+@@ -156,7 +156,7 @@ fun TitleManagerScreen(
+                 showNotificationMessage(tr("Refreshing titles"))
+             }) {
+                 Icon(
+-                    painter = painterResource(R.drawable.ic_refresh),
++                    painter = painterResource(R.drawable.wiiu_ic_refresh),
+                     contentDescription = null
+                 )
+             }
+@@ -168,7 +168,7 @@ fun TitleManagerScreen(
+             }
+             IconButton(onClick = { installTitleLauncher.launch(null) }) {
+                 Icon(
+-                    painter = painterResource(R.drawable.ic_add),
++                    painter = painterResource(R.drawable.wiiu_ic_add),
+                     contentDescription = null
+                 )
+             }
+@@ -768,8 +768,8 @@ private fun TitleEntryIcon(entryType: EntryType, modifier: Modifier = Modifier)
+         EntryType.Base -> R.drawable.ic_controller
+         EntryType.Update -> R.drawable.ic_upgrade
+         EntryType.Dlc -> R.drawable.ic_box
+-        EntryType.Save -> R.drawable.ic_save
+-        EntryType.System -> R.drawable.ic_build
++        EntryType.Save -> R.drawable.wiiu_ic_save
++        EntryType.System -> R.drawable.wiiu_ic_build
+     }
+     Icon(
+         modifier = modifier,
+diff --git a/src/android/app/src/main/res/drawable/wiiu_ic_add.xml b/src/android/app/src/main/res/drawable/wiiu_ic_add.xml
+new file mode 100644
+index 00000000..40c23537
+--- /dev/null
++++ b/src/android/app/src/main/res/drawable/wiiu_ic_add.xml
+@@ -0,0 +1,10 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:tint="?attr/colorControlNormal"
++    android:viewportWidth="960"
++    android:viewportHeight="960">
++    <path
++        android:fillColor="@android:color/white"
++        android:pathData="M440,520L200,520L200,440L440,440L440,200L520,200L520,440L760,440L760,520L520,520L520,760L440,760L440,520Z" />
++</vector>
+diff --git a/src/android/app/src/main/res/drawable/wiiu_ic_build.xml b/src/android/app/src/main/res/drawable/wiiu_ic_build.xml
+new file mode 100644
+index 00000000..9c576818
+--- /dev/null
++++ b/src/android/app/src/main/res/drawable/wiiu_ic_build.xml
+@@ -0,0 +1,10 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="960"
++    android:viewportHeight="960"
++    android:tint="?attr/colorControlNormal">
++    <path
++        android:fillColor="@android:color/white"
++        android:pathData="M686,828L444,584Q424,592 403.5,596Q383,600 360,600Q260,600 190,530Q120,460 120,360Q120,324 130,291.5Q140,259 158,230L304,376L376,304L230,158Q259,140 291.5,130Q324,120 360,120Q460,120 530,190Q600,260 600,360Q600,383 596,403.5Q592,424 584,444L828,686Q840,698 840,715Q840,732 828,744L744,828Q732,840 715,840Q698,840 686,828ZM715,743L742,716L486,460Q504,440 512,413.5Q520,387 520,360Q520,300 481.5,255.5Q443,211 386,202L460,276Q472,288 472,304Q472,320 460,332L332,460Q320,472 304,472Q288,472 276,460L202,386Q211,443 255.5,481.5Q300,520 360,520Q386,520 412,512Q438,504 459,487L715,743ZM472,472L472,472Q472,472 472,472Q472,472 472,472Q472,472 472,472Q472,472 472,472L472,472Q472,472 472,472Q472,472 472,472L472,472Q472,472 472,472Q472,472 472,472L472,472Q472,472 472,472Q472,472 472,472Q472,472 472,472Q472,472 472,472L472,472Z"/>
++</vector>
+diff --git a/src/android/app/src/main/res/drawable/wiiu_ic_close.xml b/src/android/app/src/main/res/drawable/wiiu_ic_close.xml
+new file mode 100644
+index 00000000..7a0ff35d
+--- /dev/null
++++ b/src/android/app/src/main/res/drawable/wiiu_ic_close.xml
+@@ -0,0 +1,10 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="960"
++    android:viewportHeight="960"
++    android:tint="?attr/colorControlNormal">
++  <path
++      android:fillColor="@android:color/white"
++      android:pathData="M256,760L200,704L424,480L200,256L256,200L480,424L704,200L760,256L536,480L760,704L704,760L480,536L256,760Z"/>
++</vector>
+diff --git a/src/android/app/src/main/res/drawable/wiiu_ic_delete.xml b/src/android/app/src/main/res/drawable/wiiu_ic_delete.xml
+new file mode 100644
+index 00000000..d1ed443c
+--- /dev/null
++++ b/src/android/app/src/main/res/drawable/wiiu_ic_delete.xml
+@@ -0,0 +1,10 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="960"
++    android:viewportHeight="960"
++    android:tint="?attr/colorControlNormal">
++  <path
++      android:fillColor="@android:color/white"
++      android:pathData="M280,840Q247,840 223.5,816.5Q200,793 200,760L200,240L160,240L160,160L360,160L360,120L600,120L600,160L800,160L800,240L760,240L760,760Q760,793 736.5,816.5Q713,840 680,840L280,840ZM360,680L440,680L440,320L360,320L360,680ZM520,680L600,680L600,320L520,320L520,680Z"/>
++</vector>
+diff --git a/src/android/app/src/main/res/drawable/wiiu_ic_refresh.xml b/src/android/app/src/main/res/drawable/wiiu_ic_refresh.xml
+new file mode 100644
+index 00000000..f4302a5c
+--- /dev/null
++++ b/src/android/app/src/main/res/drawable/wiiu_ic_refresh.xml
+@@ -0,0 +1,10 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="960"
++    android:viewportHeight="960"
++    android:tint="?attr/colorControlNormal">
++  <path
++      android:fillColor="@android:color/white"
++      android:pathData="M480,800Q346,800 253,707Q160,614 160,480Q160,346 253,253Q346,160 480,160Q549,160 612,188.5Q675,217 720,270L720,160L800,160L800,440L520,440L520,360L688,360Q656,304 600.5,272Q545,240 480,240Q380,240 310,310Q240,380 240,480Q240,580 310,650Q380,720 480,720Q557,720 619,676Q681,632 706,560L790,560Q762,666 676,733Q590,800 480,800Z"/>
++</vector>
+diff --git a/src/android/app/src/main/res/drawable/wiiu_ic_save.xml b/src/android/app/src/main/res/drawable/wiiu_ic_save.xml
+new file mode 100644
+index 00000000..02cb0f71
+--- /dev/null
++++ b/src/android/app/src/main/res/drawable/wiiu_ic_save.xml
+@@ -0,0 +1,10 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="960"
++    android:viewportHeight="960"
++    android:tint="?attr/colorControlNormal">
++    <path
++        android:fillColor="@android:color/white"
++        android:pathData="M840,280L840,760Q840,793 816.5,816.5Q793,840 760,840L200,840Q167,840 143.5,816.5Q120,793 120,760L120,200Q120,167 143.5,143.5Q167,120 200,120L680,120L840,280ZM760,314L646,200L200,200Q200,200 200,200Q200,200 200,200L200,760Q200,760 200,760Q200,760 200,760L760,760Q760,760 760,760Q760,760 760,760L760,314ZM480,720Q530,720 565,685Q600,650 600,600Q600,550 565,515Q530,480 480,480Q430,480 395,515Q360,550 360,600Q360,650 395,685Q430,720 480,720ZM240,400L600,400L600,240L240,240L240,400ZM200,314L200,760Q200,760 200,760Q200,760 200,760L200,760Q200,760 200,760Q200,760 200,760L200,200Q200,200 200,200Q200,200 200,200L200,200L200,314Z"/>
++</vector>
+diff --git a/src/android/app/src/main/res/drawable/wiiu_ic_search.xml b/src/android/app/src/main/res/drawable/wiiu_ic_search.xml
+new file mode 100644
+index 00000000..390774bb
+--- /dev/null
++++ b/src/android/app/src/main/res/drawable/wiiu_ic_search.xml
+@@ -0,0 +1,10 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="960"
++    android:viewportHeight="960"
++    android:tint="?attr/colorControlNormal">
++  <path
++      android:fillColor="@android:color/white"
++      android:pathData="M784,840L532,588Q502,612 463,626Q424,640 380,640Q271,640 195.5,564.5Q120,489 120,380Q120,271 195.5,195.5Q271,120 380,120Q489,120 564.5,195.5Q640,271 640,380Q640,424 626,463Q612,502 588,532L840,784L784,840ZM380,560Q455,560 507.5,507.5Q560,455 560,380Q560,305 507.5,252.5Q455,200 380,200Q305,200 252.5,252.5Q200,305 200,380Q200,455 252.5,507.5Q305,560 380,560Z"/>
++</vector>
+diff --git a/src/android/app/src/main/res/drawable/wiiu_ic_settings.xml b/src/android/app/src/main/res/drawable/wiiu_ic_settings.xml
+new file mode 100644
+index 00000000..3477b4b7
+--- /dev/null
++++ b/src/android/app/src/main/res/drawable/wiiu_ic_settings.xml
+@@ -0,0 +1,10 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="48dp"
++    android:height="48dp"
++    android:viewportWidth="960"
++    android:viewportHeight="960"
++    android:tint="?attr/colorControlNormal">
++    <path
++        android:fillColor="@android:color/white"
++        android:pathData="M388,880L368,754Q349,747 328,735Q307,723 291,710L173,764L80,600L188,521Q186,512 185.5,500.5Q185,489 185,480Q185,471 185.5,459.5Q186,448 188,439L80,360L173,196L291,250Q307,237 328,225Q349,213 368,207L388,80L572,80L592,206Q611,213 632.5,224.5Q654,236 669,250L787,196L880,360L772,437Q774,447 774.5,458.5Q775,470 775,480Q775,490 774.5,501Q774,512 772,522L880,600L787,764L669,710Q653,723 632.5,735.5Q612,748 592,754L572,880L388,880ZM480,610Q534,610 572,572Q610,534 610,480Q610,426 572,388Q534,350 480,350Q426,350 388,388Q350,426 350,480Q350,534 388,572Q426,610 480,610ZM480,550Q451,550 430.5,529.5Q410,509 410,480Q410,451 430.5,430.5Q451,410 480,410Q509,410 529.5,430.5Q550,451 550,480Q550,509 529.5,529.5Q509,550 480,550ZM480,480L480,480L480,480Q480,480 480,480Q480,480 480,480L480,480L480,480L480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480L480,480L480,480L480,480Q480,480 480,480Q480,480 480,480L480,480L480,480L480,480Q480,480 480,480Q480,480 480,480L480,480L480,480L480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480L480,480L480,480L480,480Q480,480 480,480Q480,480 480,480L480,480ZM436,820L524,820L538,708Q571,700 600.5,683Q630,666 654,642L760,688L800,616L706,547Q710,530 712.5,513.5Q715,497 715,480Q715,463 713,446.5Q711,430 706,413L800,344L760,272L654,318Q631,292 602,274.5Q573,257 538,252L524,140L436,140L422,252Q388,259 358.5,276Q329,293 306,318L200,272L160,344L254,413Q250,430 247.5,446.5Q245,463 245,480Q245,497 247.5,513.5Q250,530 254,547L160,616L200,688L306,642Q330,666 359.5,683Q389,700 422,708L436,820Z" />
++</vector>
+diff --git a/src/android/app/src/main/res/mipmap-anydpi-v26/wiiu_ic_launcher.xml b/src/android/app/src/main/res/mipmap-anydpi-v26/wiiu_ic_launcher.xml
+new file mode 100644
+index 00000000..00f9eaaf
+--- /dev/null
++++ b/src/android/app/src/main/res/mipmap-anydpi-v26/wiiu_ic_launcher.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
++    <background android:drawable="@drawable/ic_launcher_background" />
++    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
++</adaptive-icon>
+\ No newline at end of file
+diff --git a/src/android/app/src/main/res/mipmap-anydpi-v26/wiiu_ic_launcher_round.xml b/src/android/app/src/main/res/mipmap-anydpi-v26/wiiu_ic_launcher_round.xml
+new file mode 100644
+index 00000000..033bd784
+--- /dev/null
++++ b/src/android/app/src/main/res/mipmap-anydpi-v26/wiiu_ic_launcher_round.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
++    <background android:drawable="@drawable/ic_launcher_background" />
++    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
++    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
++</adaptive-icon>
+\ No newline at end of file
+diff --git a/src/android/app/src/main/res/values/strings.xml b/src/android/app/src/main/res/values/strings.xml
+index 053d3be8..4c613350 100644
+--- a/src/android/app/src/main/res/values/strings.xml
++++ b/src/android/app/src/main/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <resources>
+-    <string name="app_name" translatable="false">Cemu</string>
++    <string name="wiiu_app_name" translatable="false">Cemu</string>
+     <string name="cemu_original_authors" translatable="false">Exzap, Petergov</string>
+     <string name="cemu_website" translatable="false">https://cemu.info</string>
+     <string name="cemu_online_guide" translatable="false">https://cemu.info/online-guide</string>
+diff --git a/src/android/app/src/main/res/xml/wiiu_backup_rules.xml b/src/android/app/src/main/res/xml/wiiu_backup_rules.xml
+new file mode 100644
+index 00000000..fa0f996d
+--- /dev/null
++++ b/src/android/app/src/main/res/xml/wiiu_backup_rules.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?><!--
++   Sample backup rules file; uncomment and customize as necessary.
++   See https://developer.android.com/guide/topics/data/autobackup
++   for details.
++   Note: This file is ignored for devices older that API 31
++   See https://developer.android.com/about/versions/12/backup-restore
++-->
++<full-backup-content>
++    <!--
++   <include domain="sharedpref" path="."/>
++   <exclude domain="sharedpref" path="device.xml"/>
++-->
++</full-backup-content>
+\ No newline at end of file
+diff --git a/src/android/app/src/main/res/xml/wiiu_data_extraction_rules.xml b/src/android/app/src/main/res/xml/wiiu_data_extraction_rules.xml
+new file mode 100644
+index 00000000..9ee9997b
+--- /dev/null
++++ b/src/android/app/src/main/res/xml/wiiu_data_extraction_rules.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="utf-8"?><!--
++   Sample data extraction rules file; uncomment and customize as necessary.
++   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
++   for details.
++-->
++<data-extraction-rules>
++    <cloud-backup>
++        <!-- TODO: Use <include> and <exclude> to control what is backed up.
++        <include .../>
++        <exclude .../>
++        -->
++    </cloud-backup>
++    <!--
++    <device-transfer>
++        <include .../>
++        <exclude .../>
++    </device-transfer>
++    -->
++</data-extraction-rules>
+\ No newline at end of file
+diff --git a/src/android/app/src/release/AndroidManifest.xml b/src/android/app/src/release/AndroidManifest.xml
+index 44645814..5ca06142 100644
+--- a/src/android/app/src/release/AndroidManifest.xml
++++ b/src/android/app/src/release/AndroidManifest.xml
+@@ -4,7 +4,7 @@
+     <application tools:ignore="MissingApplicationIcon">
+         <activity
+             android:name=".emulation.EmulationActivity"
+-            android:process=":EmulationProcess"
++            android:process=":wiiu_emu"
+             tools:node="merge" />
+     </application>
+ </manifest>
+\ No newline at end of file
+diff --git a/src/android/gradle/libs.versions.toml b/src/android/gradle/libs.versions.toml
+index 80929329..62edb4bc 100644
+--- a/src/android/gradle/libs.versions.toml
++++ b/src/android/gradle/libs.versions.toml
+@@ -48,6 +48,7 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
+ [plugins]
+ aboutlibraries-android = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutlibraries" }
+ android-application = { id = "com.android.application", version.ref = "agp" }
++android-library = { id = "com.android.library", version.ref = "agp" }
+ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ kotlinx-gettext = { id = "name.kropp.kotlinx-gettext", version.ref = "kotlinx-gettext" }
+diff --git a/vcpkg.json b/vcpkg.json
+index aace925b..9254bfeb 100644
+--- a/vcpkg.json
++++ b/vcpkg.json
+@@ -48,7 +48,6 @@
+       "name": "fmt",
+       "version>=": "12.1.0"
+     },
+-    "hidapi",
+     "libpng",
+     "glm",
+     {
+diff --git a/dependencies/libadrenotools/src/driver.cpp b/dependencies/libadrenotools/src/driver.cpp
+index 4ddee4a..5dd5792 100644
+--- a/dependencies/libadrenotools/src/driver.cpp
++++ b/dependencies/libadrenotools/src/driver.cpp
+@@ -63,7 +63,7 @@ void *adrenotools_open_libvulkan(int dlopenFlags, int featureFlags, const char *
+         return nullptr;
+ 
+     // Preload the hook implementation, otherwise we get a weird issue where despite being in NEEDED of the hook lib the hook's symbols will overwrite ours and cause an infinite loop
+-    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl.so", RTLD_NOW, hookNs)};
++    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl_wiiu.so" /* 3DECKER */, RTLD_NOW, hookNs)};
+     if (!hookImpl)
+         return nullptr;
+ 
+@@ -87,7 +87,7 @@ void *adrenotools_open_libvulkan(int dlopenFlags, int featureFlags, const char *
+     initHookParam(new HookImplParams(featureFlags, tmpLibDir, hookLibDir, customDriverDir, customDriverName, fileRedirectDir, importMapping));
+ 
+     // Load the libvulkan hook into the isolated namespace
+-    if (!linkernsbypass_namespace_dlopen("libmain_hook.so", RTLD_GLOBAL, hookNs))
++    if (!linkernsbypass_namespace_dlopen("libmain_hook_wiiu.so" /* 3DECKER */, RTLD_GLOBAL, hookNs))
+         return nullptr;
+ 
+     return linkernsbypass_namespace_dlopen_unique("/system/lib64/libvulkan.so", tmpLibDir, dlopenFlags, hookNs);
+diff --git a/dependencies/libadrenotools/src/hook/CMakeLists.txt b/dependencies/libadrenotools/src/hook/CMakeLists.txt
+index ebff063..82363ec 100644
+--- a/dependencies/libadrenotools/src/hook/CMakeLists.txt
++++ b/dependencies/libadrenotools/src/hook/CMakeLists.txt
+@@ -4,6 +4,7 @@ target_compile_options(hook_impl PRIVATE -Wall -Wextra)
+ target_link_libraries(hook_impl linkernsbypass log)
+ target_include_directories(hook_impl PRIVATE ../../include)
+ set_target_properties(hook_impl PROPERTIES CXX_VISIBILITY_PRESET hidden)
++set_target_properties(hook_impl PROPERTIES OUTPUT_NAME hook_impl_wiiu)   # 3DECKER: inside 3decker-NX beside other libadrenotools builds
+ 
+ add_library(main_hook SHARED main_hook.c)
+ 
+@@ -11,6 +12,7 @@ target_compile_options(main_hook PRIVATE -Wall -Wextra)
+ target_link_options(main_hook PRIVATE -z global)
+ target_link_libraries(main_hook hook_impl)
+ set_target_properties(main_hook PROPERTIES CXX_VISIBILITY_PRESET hidden)
++set_target_properties(main_hook PROPERTIES OUTPUT_NAME main_hook_wiiu)   # 3DECKER: inside 3decker-NX beside other libadrenotools builds
+ 
+ add_library(file_redirect_hook SHARED file_redirect_hook.c)
+ 
+@@ -18,6 +20,7 @@ target_compile_options(file_redirect_hook PRIVATE -Wall -Wextra)
+ target_link_options(file_redirect_hook PRIVATE -z global)
+ target_link_libraries(file_redirect_hook hook_impl)
+ set_target_properties(file_redirect_hook PROPERTIES CXX_VISIBILITY_PRESET hidden)
++set_target_properties(file_redirect_hook PROPERTIES OUTPUT_NAME file_redirect_hook_wiiu)   # 3DECKER: inside 3decker-NX beside other libadrenotools builds
+ 
+ add_library(gsl_alloc_hook SHARED gsl_alloc_hook.c)
+ 
+@@ -25,3 +28,4 @@ target_compile_options(gsl_alloc_hook PRIVATE -Wall -Wextra)
+ target_link_options(gsl_alloc_hook PRIVATE -z global)
+ target_link_libraries(gsl_alloc_hook hook_impl)
+ set_target_properties(gsl_alloc_hook PROPERTIES CXX_VISIBILITY_PRESET hidden)
++set_target_properties(gsl_alloc_hook PROPERTIES OUTPUT_NAME gsl_alloc_hook_wiiu)   # 3DECKER: inside 3decker-NX beside other libadrenotools builds
+diff --git a/dependencies/libadrenotools/src/hook/hook_impl.cpp b/dependencies/libadrenotools/src/hook/hook_impl.cpp
+index 50e79a9..148ba6b 100644
+--- a/dependencies/libadrenotools/src/hook/hook_impl.cpp
++++ b/dependencies/libadrenotools/src/hook/hook_impl.cpp
+@@ -66,7 +66,7 @@ __attribute__((visibility("default"))) void *hook_android_dlopen_ext(const char
+ 
+     // Preload ourself, a new instance will be created since we have different linker ancestory
+     // If we don't preload we get a weird issue where despite being in NEEDED of the hook lib the hook's symbols will overwrite ours and cause an infinite loop
+-    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl.so", RTLD_NOW, driverNs)};
++    auto hookImpl{linkernsbypass_namespace_dlopen("libhook_impl_wiiu.so" /* 3DECKER */, RTLD_NOW, driverNs)};
+     if (!hookImpl)
+         return nullptr;
+ 
+@@ -78,7 +78,7 @@ __attribute__((visibility("default"))) void *hook_android_dlopen_ext(const char
+     initHookParam(hook_params);
+ 
+     if (hook_params->featureFlags & ADRENOTOOLS_DRIVER_FILE_REDIRECT) {
+-        if (!linkernsbypass_namespace_dlopen("libfile_redirect_hook.so", RTLD_GLOBAL, driverNs)) {
++        if (!linkernsbypass_namespace_dlopen("libfile_redirect_hook_wiiu.so" /* 3DECKER */, RTLD_GLOBAL, driverNs)) {
+             LOGI("hook_android_dlopen_ext: hook failed: failed to apply libfopen_redirect_hook!");
+             return fallback();
+         }
+@@ -91,7 +91,7 @@ __attribute__((visibility("default"))) void *hook_android_dlopen_ext(const char
+     newExtinfo.library_namespace = driverNs;
+ 
+     if (hook_params->featureFlags & ADRENOTOOLS_DRIVER_GPU_MAPPING_IMPORT) {
+-        if (!linkernsbypass_namespace_dlopen("libgsl_alloc_hook.so", RTLD_GLOBAL, driverNs)) {
++        if (!linkernsbypass_namespace_dlopen("libgsl_alloc_hook_wiiu.so" /* 3DECKER */, RTLD_GLOBAL, driverNs)) {
+             LOGI("hook_android_dlopen_ext: hook failed: failed to apply libgsl_alloc_hook!");
+             return fallback();
+         }

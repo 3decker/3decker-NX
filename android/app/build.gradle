@@ -55,6 +55,9 @@ def nxMali = nxFlavor == 'mali'   // 3DECKER-NX
 // 3DECKER: GameCube and Wii, Dolphin 2609b as a library (android/gclib/README.md says how dolphin-gc.aar is made), in the standard APK when the AAR is there
 def nxGcAar = new File(projectDir, '../gclib/dolphin-gc.aar')
 def nxGc = nxGcAar.isFile() && nxFlavor == 'standard'
+// 3DECKER: Wii U, Cemu 0.5 (SSimco's Android port) as a library (android/wiiulib/README.md says how cemu-wiiu.aar is made), in the standard APK when the AAR is there
+def nxWiiuAar = new File(projectDir, '../wiiulib/cemu-wiiu.aar')
+def nxWiiu = nxWiiuAar.isFile() && nxFlavor == 'standard'
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
 // 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
 // default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers
@@ -503,6 +506,7 @@ android {
         buildConfigField 'boolean', 'NX_LSFG', "$nxLsfg"
         buildConfigField 'String', 'NX_FLAVOR', "\"$nxFlavor\""   // 3DECKER-NX: standard | legacy | mali (UpdateCheck.FLAVOR)
         buildConfigField 'boolean', 'NX_GC', "$nxGc"   // 3DECKER: GameCube and Wii (Dolphin) in this APK (Gc.present)
+        buildConfigField 'boolean', 'NX_WIIU', "$nxWiiu"   // 3DECKER: Wii U (Cemu) in this APK (WiiU.present)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
         // The shader library the host loads: <pack>/shaders/v-<DMSH_VK_CHAIN>/dmsh_vk.lib (vka_shader.c); the launcher checks a pack has it before starting the game
         buildConfigField 'String', 'NX_DMSH_CHAIN', "\"${defineOf('dm/gfx/nvn/dmsh_chain.h', 'DMSH_CHAIN')}\""
@@ -623,6 +627,32 @@ if (nxGc) {
         implementation 'androidx.compose.ui:ui-tooling'
         implementation 'androidx.compose.ui:ui-tooling-preview'
         implementation 'com.google.accompanist:accompanist-permissions:0.37.3'
+    }
+}
+
+// 3DECKER: Wii U (Cemu 0.5, android/wiiulib): its AAR and the libraries its build has (src/android/gradle/libs.versions.toml at tag 0.5); AndroidX libraries newer
+// than this Gradle plugin's own list name AGP 9 in their metadata, a check skipped as for Dolphin
+if (nxWiiu) {
+    tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
+    dependencies {
+        implementation files(nxWiiuAar)
+        implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
+        implementation 'com.mikepenz:aboutlibraries-compose-m3:14.0.1'
+        implementation 'androidx.datastore:datastore:1.2.1'
+        implementation 'name.kropp.kotlinx-gettext:kotlinx-gettext:0.7.0'
+        implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0'
+        implementation 'androidx.activity:activity-compose:1.13.0'
+        implementation platform('androidx.compose:compose-bom:2026.04.01')
+        implementation 'androidx.documentfile:documentfile:1.1.0'
+        implementation 'androidx.compose.ui:ui'
+        implementation 'androidx.compose.ui:ui-graphics'
+        implementation 'androidx.compose.material3:material3:1.4.0'
+        implementation 'androidx.compose.ui:ui:1.11.0'
+        implementation 'io.ktor:ktor-client-okhttp:3.4.2'
+        implementation 'androidx.appcompat:appcompat:1.7.1'
+        implementation 'com.google.android.material:material:1.13.0'
+        implementation 'androidx.navigation:navigation-compose:2.9.8'
+        implementation 'androidx.core:core-ktx:1.18.0'
     }
 }
 

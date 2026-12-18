@@ -1,0 +1,46 @@
+# Wii U (Cemu) inside 3decker-NX
+
+3decker-NX runs Wii U games with **Cemu's Android port** (SSimco/Cemu, MPL-2.0, tag `0.5`; github.com/SSimco/Cemu), built as an Android library and
+put in the standard APK. Home's **Wii U** button opens Cemu's own game list (`WiiU.java`). Decrypted games (Loadiine folders with `code`, `content`,
+`meta`; `.wua`; `.wuhb`) need no keys; encrypted ones (`.wud`, `.wux`) need the user's own `keys.txt` in Cemu's folder.
+
+## How it stays apart
+
+| What | 3decker-NX | Cemu |
+|---|---|---|
+| Java/Kotlin package | `dev.nxnative.android`, `dev.peanuts.*` | `info.cemu.cemu` (unchanged, so its JNI names stay) |
+| Process | the app's, `:game`, `:pack`, … | `:wiiu` (its menus) and `:wiiu_emu` (the game, as upstream's `:EmulationProcess`) |
+| Start | `NxApp` | `ThreeDeckerInit` and `ThreeDeckerInitEmu`, a provider in each of its processes, call `CemuApplication.init` (no Application of its own) |
+| Native libraries | `libhook_impl.so`, `libmain_hook.so`, … | `libCemuAndroid.so`, `libc++_shared.so`, `lib*hook*_wiiu.so` |
+| Resources | its own | Cemu's; the 13 names the app or Dolphin also had are `wiiu_*` on Cemu's side |
+| Folders | the app's | `cemu/` in the app's external folder (settings, saves, graphic packs, shader caches) |
+| Documents provider | — | `<package>.wiiuprovider` |
+
+## Making `cemu-wiiu.aar`
+
+`cemu-wiiu.aar` is built, not kept in the repository (`.gitignore`):
+
+1. Cemu's Android port at tag `0.5` with its submodules, and `cemu-0.5-3decker.patch` (this folder) applied, the part under
+   `dependencies/libadrenotools` inside that submodule.
+2. Its build needs JDK 17 or newer, Android SDK 36, NDK 29.0.14206865 and CMake 3.25 or newer. Its native libraries come from vcpkg, which also builds
+   a few tools for the computer it runs on: on Windows without Visual Studio, put a MinGW-w64 GCC on `PATH` and set
+   `VCPKG_DEFAULT_HOST_TRIPLET=x64-mingw-static`. From `src/android`: `gradlew :app:assembleRelease` (the first build takes long: vcpkg compiles
+   boost, glslang, curl, OpenSSL and the rest).
+3. Copy `src/android/app/build/outputs/aar/app-release.aar` here as `cemu-wiiu.aar`.
+
+Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its libraries to the standard APK when the file is there.
+
+## What the patch changes in Cemu
+
+- `src/android/app/build.gradle.kts`: a library (`com.android.library`, added to `gradle/libs.versions.toml`), no application ID, version, signing
+  or code shrinking; `BuildConfig.VERSION_NAME` kept as a field.
+- `AndroidManifest.xml` (main and release): no `<application>` attributes (the activities name `Theme.Cemu`); the components in `:wiiu`,
+  `EmulationActivity` in `:wiiu_emu`; no launcher or file-open intent filters; the documents provider is `${applicationId}.wiiuprovider`; the
+  `ThreeDeckerInit` and `ThreeDeckerInitEmu` providers.
+- `vcpkg.json`: `hidapi` only off Android (the Android build has `ENABLE_HIDAPI=OFF`; on a Windows computer its configure wants pkg-config).
+- `CemuApplication.kt`: `init(Application)` in place of an `Application`; `ThreeDeckerInit.kt` calls it.
+- `ContextExtensions.kt`, `GraphicPacksViewModel.kt`: Cemu's folder is `cemu/` in the app's.
+- `DocumentsProvider.kt`, `EmulationActivity.kt`: no `BuildConfig.APPLICATION_ID` (a library has none).
+- `libadrenotools`: its four hook libraries are built and loaded as `*_wiiu`.
+- Resources: `ic_add`, `ic_build`, `ic_close`, `ic_delete`, `ic_refresh`, `ic_save`, `ic_search`, `ic_settings`, `ic_launcher`, `ic_launcher_round`,
+  `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`.

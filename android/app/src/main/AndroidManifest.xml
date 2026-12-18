@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:tools="http://schemas.android.com/tools" xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- All files access: the host opens the game folder and the pack folder by their /storage paths (POSIX open, not the Storage Access Framework) -->
     <!-- Vibrate: the game's rumble on the phone's motor when the controller has none (Rumble.java) -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -22,7 +22,7 @@
     <permission android:name="${applicationId}.permission.INTERNAL_BROADCAST" android:protectionLevel="signature" />
     <uses-permission android:name="${applicationId}.permission.INTERNAL_BROADCAST" />
     <!-- PEANUTS end -->
-    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x402000" android:required="false" />
+    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x402000" android:required="false" tools:replace="android:version,android:required" />   <!-- 3DECKER: over Cemu's (android/wiiulib), which asks for Vulkan 1.1 as required -->
     <!-- allowNativeHeapPointerTagging off: the host hands malloc'd blocks to guest code, which must see untagged pointers (also turned off in nxhost_main) -->
     <!-- hasFragileUserData: the app's storage holds the saves and the packs (AppStorage); uninstalling asks whether to keep it -->
     <!-- NxApp: every process opens a .nup picked in place (PickedNup) -->

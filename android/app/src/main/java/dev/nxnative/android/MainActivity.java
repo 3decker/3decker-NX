@@ -310,6 +310,14 @@ public final class MainActivity extends Activity {
             gc.word.setVisibility(View.VISIBLE);
             bar.addView(gc);
         }
+        // 3DECKER: Wii U (Cemu, android/wiiulib), when this APK has it: Cemu's own game list, in its process :wiiu
+        if (WiiU.present()) {
+            dev.peanuts.ui.HomeBar.Item wiiu = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiiu, "Wii U",
+                    "Wii U games", null, v -> WiiU.open(this));
+            wiiu.word.setText("Wii U");
+            wiiu.word.setVisibility(View.VISIBLE);
+            bar.addView(wiiu);
+        }
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
                 "Questions and answers", null, v -> openLink(WIKI_URL)));
         bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Settings",
