@@ -1,14 +1,63 @@
+title: "[Game request] "
 body:
   - type: markdown
     attributes:
       value: |
-        Ideas and game wishes are welcome here (requests for new games are not accepted as issues). Supported games are listed on the [main page](https://github.com/3decker/3decker-NX#supported-games).
+        **Ask for a game here, or share an idea for the app.** Requests for new games are not accepted as issues. Check first that the game is not already in the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list (Switch 1). GameCube, Wii and Wii U games run through Dolphin and Cemu inside the app: most already work, so ask here only when one does not.
         **No game files, keys, firmware or links to them**: don't share them, offer them or ask where to get them. 3decker-NX works with your own dump of a game you own. Posts that break this are edited or removed.
+        An idea for the app instead of a game? Pick "An idea for the app" below, change the title, and write it under Details.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "What is it?"
+      options:
+        - "A game request"
+        - "An idea for the app"
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: "Game"
+      description: "Its full name, as on its box or in the eShop. Also put it in the title above."
+      placeholder: "Example: Super Mario Odyssey"
+  - type: dropdown
+    id: console
+    attributes:
+      label: "Console"
+      options:
+        - "Switch 1"
+        - "Switch 2"
+        - "GameCube"
+        - "Wii"
+        - "Wii U"
+  - type: input
+    id: version
+    attributes:
+      label: "Version or update"
+      description: "The game's version with its update, if you know it (the game's page in the app, or the console's software menu)."
+      placeholder: "Example: 1.3.0"
+  - type: dropdown
+    id: region
+    attributes:
+      label: "Region"
+      options:
+        - "USA"
+        - "Europe"
+        - "Japan"
+        - "Other or several"
+  - type: input
+    id: title_id
+    attributes:
+      label: "Title ID (optional)"
+      description: "Switch games only: a 16-character code shown on the game's page in the app."
+      placeholder: "Example: 0100000000010000"
   - type: textarea
     id: body
     attributes:
-      label: Your idea
-      description: "What you'd like, and why."
+      label: "Details"
+      description: "Your phone and its chip, and anything that helps: what happens when you try it now, or for an idea, what you'd like and why."
     validations:
       required: true
   - type: checkboxes

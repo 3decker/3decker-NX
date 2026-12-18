@@ -9,8 +9,9 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
     private AboutData() {}
 
     static final String REPO = "https://github.com/3decker/3decker-NX";   // 3DECKER-NX: this fork's repository
-    /** 3DECKER: where players ask for a game: Discussions › Ideas (game requests are not taken as issues, .github/ISSUE_TEMPLATE/config.yml) */
-    public static final String REQUEST_GAME = REPO + "/discussions/categories/ideas";
+    /** 3DECKER: where players ask for a game: a new post in Discussions › Ideas, its form (.github/DISCUSSION_TEMPLATE/ideas.yml) set to a game request (game
+     * requests are not taken as issues, .github/ISSUE_TEMPLATE/config.yml) */
+    public static final String REQUEST_GAME = REPO + "/discussions/new?category=ideas";
     static final String UPSTREAM = "https://github.com/igawa6/peanuts-native";   // 3DECKER-NX: Peanuts Native, the project this fork is based on
     static final String SITE = "https://peanuts-native.dev";   // the website
     static final String MIRROR = "https://git.peanuts-native.dev/igawa6/peanuts-native";   // the project's own Forgejo, kept if GitHub is unavailable

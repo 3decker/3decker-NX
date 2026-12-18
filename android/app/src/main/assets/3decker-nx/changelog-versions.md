@@ -2,7 +2,7 @@
 
 ## 1.3.5 (sin publicar)
 
-- **Pedir un juego:** en **Settings › Help › Request a game** (y en **About**) se abre la página de GitHub donde pides que se añada un juego (Discussions › Ideas). Los pedidos de juegos van ahí, no en **Report this game**, que es para juegos que ya tienes.
+- **Pedir un juego:** en **Settings › Help › Request a game** (y en **About**) se abre en GitHub un formulario para pedir un juego (Discussions › Ideas): nombre, consola (Switch 1, Switch 2, GameCube, Wii o Wii U), versión, región y detalles. Los pedidos de juegos van ahí, no en **Report this game**, que es para juegos que ya tienes.
 - **About** nombra a Dolphin (GameCube y Wii) y a Cemu (Wii U) entre lo que trae la app.
 
 ## 1.3.4 (2026-12-18)
