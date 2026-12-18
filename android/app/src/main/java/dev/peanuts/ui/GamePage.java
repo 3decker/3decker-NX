@@ -62,6 +62,7 @@ public final class GamePage {
         public Runnable again, close, top, play;
         public boolean edition, built;
         public Boolean recommended;   // null: no recommendation for this device
+        public java.util.function.Supplier<View> recCard;   // 3DECKER-NX: the "Recommended for your GPU" card over the tiles (RecCard), null for none
         public LinearLayout performance, saves, storage;   // upstream's page with every section, its Saves and Storage tabs (when their area shows)
         public java.util.function.Consumer<Meta> meta;
         /** The game's build (its Build area and, for a game without a build, the page's yellow button); scanned: a game without a build, not in upstream's
@@ -192,6 +193,8 @@ public final class GamePage {
         if (wide) panel(a, content, f);
         if (area == null) {
             if (!wide) phoneTop(a, p, f);
+            View rc = f.recCard != null ? f.recCard.get() : null;   // 3DECKER-NX: the game's recommended settings for this GPU
+            if (rc != null) PUi.add(p, rc, wide ? 4 : 14);
             hub(a, p, got, f, wide);
         } else areaPage(a, p, got, f, area, wide);
         watchFocus(a);
@@ -215,6 +218,14 @@ public final class GamePage {
         explainRows(got);
         p.post(() -> { if (pane == p && p.isAttachedToWindow() && (a.getCurrentFocus() == null || !isIn(a.getCurrentFocus(), p) && !isIn(a.getCurrentFocus(), panelView))) explainNothing(); });   // the focus on the page explains itself (watchFocus)
         dev.peanuts.ctl.Ctl.screen();
+    }
+
+    /** 3DECKER-NX: a tile's line in the app's language, part by part ("Recommended, SGSR 1, 60 fps"): the page walk (Lang) only takes a whole line of es.tsv */
+    private static CharSequence parts(android.content.Context c, CharSequence line) {
+        if (!(line instanceof String)) return line;
+        String[] ps = ((String) line).split(", ");
+        for (int i = 0; i < ps.length; i++) ps[i] = Lang.any(c, ps[i]);
+        return String.join(", ", ps);
     }
 
     // ---- A phone: the game at the top of the tiles ----
@@ -762,7 +773,7 @@ public final class GamePage {
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         col.addView(name);
-        TextView l = PUi.text(a, line == null ? "" : line, 13, R.color.bn_text_2, 400);
+        TextView l = PUi.text(a, line == null ? "" : parts(a, line), 13, R.color.bn_text_2, 400);
         if (upright) l.setMaxLines(2); else l.setSingleLine(true);
         l.setEllipsize(android.text.TextUtils.TruncateAt.END);
         l.setVisibility(line == null || line.length() == 0 ? View.GONE : View.VISIBLE);
@@ -1147,7 +1158,7 @@ public final class GamePage {
                 if (area.equals(GameAreas.COMPANION) && t.equals("Dual-screen companion")) {   // the catalog read: the tile says it
                     values.put("Companion", val == null ? "" : String.valueOf(val.getText()));
                     TextView tl = tileLines.get(GameAreas.COMPANION);
-                    if (tl != null) { CharSequence l = line(GameAreas.COMPANION); tl.setText(l); tl.setVisibility(l == null || l.length() == 0 ? View.GONE : View.VISIBLE); }
+                    if (tl != null) { CharSequence l = line(GameAreas.COMPANION); if (l != null) l = parts(tl.getContext(), l); tl.setText(l); tl.setVisibility(l == null || l.length() == 0 ? View.GONE : View.VISIBLE); }
                 }
                 return;
             }

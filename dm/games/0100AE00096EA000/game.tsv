@@ -43,3 +43,6 @@ fps_modes	20,30,40,45,60
 # ---- Shader split ----
 shader_groups	/data/=data /movie/=movie /sound/=sound
 shader_note	Hyrule Warriors: Definitive Edition shaders
+
+# PEANUTS: Qualcomm 512.676 on the AYN Thor crashed in libGLESv2_adreno.so about 15 minutes in; Turnip v27.0.0-R2 plays (README.md, Tested on). The launcher suggests Turnip there.
+recommend	driver.id=8,driver.version&0xffc00000=0x80000000,driver.version&0x3ff000<0x320000	driver=18

@@ -23,6 +23,7 @@ OOT = str(REPO / 'peanuts/tests/fixtures/profiles/ocarina')   # Switch 2 profile
 STUB = '''package dev.nxnative.android;
 public final class BuildConfig {
     public static final String NX_PROFILES = "";
+    public static final String NX_FLAVOR = "standard";   // 3DECKER-NX: Readiness reads the APK flavor
 }
 '''
 

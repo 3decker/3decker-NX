@@ -54,3 +54,6 @@ pad_layout	full
 # ---- Shader split ----
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	DRAGON QUEST I & II HD-2D Remake shaders
+
+# PEANUTS: Qualcomm 676.53 (build 69e13475cb) drew the scene severely overexposed (README.md, Open). The launcher suggests Turnip there.
+recommend	driver.id=8,driver.version&0xffc00000=0x80000000,driver.version&0x3ff000<0x320000	driver=18

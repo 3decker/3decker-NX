@@ -50,3 +50,6 @@ mem_used	0x14800000
 # ---- Shader split ----
 shader_groups	re_chunk=sdf
 shader_note	Monster Hunter Rise shaders
+
+# PEANUTS: Qualcomm's own driver hangs here: its sparse buffers refuse the guest memory type, a property of the driver rather than of one version (README.md, Not done and the release note). The launcher suggests Turnip there.
+recommend	driver.id=8	driver=18

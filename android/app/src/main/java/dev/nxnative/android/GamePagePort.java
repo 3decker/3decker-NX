@@ -46,6 +46,7 @@ public final class GamePagePort {
         if (f.missing == null) {
             java.util.List<Recommend.State> st = Prefs.recStates(a, g.titleId);
             if (Recommend.line(st, (s, v) -> Prefs.recCardName(a, g.titleId, s, v)) != null) f.recommended = Recommend.changedCount(st) == 0;
+            f.recCard = () -> RecCard.build(a, g, again);   // 3DECKER-NX
         }
         f.savesLine = UserSaves.several(a, g) ? UserSaves.saveOf(a, g, "save").replace(" of " + g.name, "") : null;
         f.meta = done -> GameMeta.loadControl(new File(g.gameDir), Edition.control(a, g), m -> done.meta(m.icon, m.version, m.publisher));

@@ -36,3 +36,6 @@ sys_resource	0x0
 # ---- Shader split ----
 shader_groups	/model/=model /texture/=texture /snd/=snd /layout/=layout /effect/=effect /entrance/=entrance /audience/=audience /npc/=npc /gimmickparam/=gimmickparam /msg/=msg /movie/=movie /ssg_system/=ssgsystem /shader/=shader /json/=json /font/=font /ssg_develop/=ssgdevelop /gimmickmap/=gimmickmap
 shader_note	Mario Tennis Aces shaders
+
+# PEANUTS: Qualcomm 512.676 (build 69e13475cb) crashed in the Flower Cup after about 14 minutes; Turnip played 35 minutes (README.md, Tested on and the release note). The launcher suggests Turnip there.
+recommend	driver.id=8,driver.version&0xffc00000=0x80000000,driver.version&0x3ff000<0x320000	driver=18
