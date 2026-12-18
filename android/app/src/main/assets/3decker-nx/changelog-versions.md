@@ -1,5 +1,17 @@
 # Changelog de 3decker-NX
 
+## 1.3.7 (2026-12-18)
+
+- **Nintendo 3DS dentro de la app:** el botón **3DS** abre Azahar (2127.1.1, el sucesor de Citra) dentro de 3decker-NX. La primera vez te pide una carpeta para sus datos (crea una nueva, por ejemplo `Azahar`). Agregas la carpeta de tus juegos con el botón **+** (**Add games folder** la primera vez), o instalas un `.cia` desde **••• › Install CIA**. Probado en un Galaxy Z Fold 6 con Checkpoint (un programa casero libre): se instala, arranca y muestra las dos pantallas con los controles táctiles, con la APK estándar y la Legacy.
+- Los juegos tienen que ser copias tuyas, sacadas de tu propia consola o cartucho (por ejemplo con GodMode9). La app no trae juegos, claves ni archivos de sistema de Nintendo, y no explica cómo conseguirlos.
+- En las tres APKs: estándar, Legacy y Mali (Azahar necesita Android 10, como Legacy y Mali). En GPUs Mali no se ha probado todavía. Azahar guarda sus datos en la carpeta que eliges y no toca los de un Azahar instalado por separado. Se actualiza con 3decker-NX: no te pide descargar Azahar aparte.
+- **Botón Consoles:** en pantallas angostas, 3DS va junto a Switch 2, GC / Wii y Wii U en el botón **Consoles**.
+- **About** nombra a Azahar (GPL-3.0) entre lo que trae la app.
+- **¿Qué APK instalo?** Igual que en la 1.3.4, ahora con 3DS en las tres:
+  - **Estándar** (`3decker-nx-1.3.7.apk`): Snapdragon con Android 12 o más. Trae Switch 1, Switch 2, GameCube / Wii, Wii U y 3DS.
+  - **Legacy** (`3decker-nx-legacy-1.3.7.apk`): Snapdragon con Android 10, 11 o 12, o un Snapdragon viejo. Trae Switch 1, GameCube / Wii, Wii U (desde Android 11) y 3DS.
+  - **Mali** (`3decker-nx-mali-1.3.7.apk`): GPU Mali o Immortalis (MediaTek, Google Tensor, Exynos viejos). Trae Switch 1, GameCube / Wii, Wii U (desde Android 11) y 3DS.
+
 ## 1.3.6 (2026-12-18)
 
 - **Portadas en la biblioteca de Switch 2:** un juego cuya copia no trae ícono, y que el servicio de portadas de internet no conoce, mostraba solo una letra (Super Mario Bros. Wonder - Nintendo Switch 2 Edition). Ahora la app busca la portada en este orden:

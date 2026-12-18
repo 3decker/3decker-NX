@@ -3,7 +3,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Ask for a game here, or share an idea for the app.** Requests for new games are not accepted as issues. Check first that the game is not already in the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list (Switch 1). GameCube, Wii and Wii U games run through Dolphin and Cemu inside the app: most already work, so ask here only when one does not.
+        **Ask for a game here, or share an idea for the app.** Requests for new games are not accepted as issues. Check first that the game is not already in the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list (Switch 1). GameCube, Wii, Wii U and 3DS games run through Dolphin, Cemu and Azahar inside the app: most already work, so ask here only when one does not.
         **No game files, keys, firmware or links to them**: don't share them, offer them or ask where to get them. 3decker-NX works with your own dump of a game you own. Posts that break this are edited or removed.
         An idea for the app instead of a game? Pick "An idea for the app" below, change the title, and write it under Details.
   - type: dropdown
@@ -32,6 +32,7 @@ body:
         - "GameCube"
         - "Wii"
         - "Wii U"
+        - "Nintendo 3DS"
   - type: input
     id: version
     attributes:
