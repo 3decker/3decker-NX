@@ -588,6 +588,7 @@ if (nxGc) {
     tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
     dependencies {
         implementation files(nxGcAar)
+        implementation 'androidx.databinding:viewbinding:8.13.2'   // the ViewBinding interface Dolphin's generated *Binding classes implement (its own build adds it with viewBinding = true)
         coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
         implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
         implementation 'androidx.core:core-ktx:1.19.0'
