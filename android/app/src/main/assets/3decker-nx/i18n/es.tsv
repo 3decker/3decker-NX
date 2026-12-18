@@ -551,3 +551,116 @@ By Qualcomm.	De Qualcomm.
 Android 13 or newer	Android 13 o más
 System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. Your choice applies to games using the app default.	System es el driver propio del teléfono. Uno personalizado puede hacer que un juego corra más rápido o se vea bien, y otro juego peor. Tu elección aplica a los juegos que usan el predeterminado de la app.
 Continue	Continuar
+# Game page and game settings
+Add a file…	Agregar un archivo…
+Add keys	Agregar claves
+Add to queue	Agregar a la cola
+Adds frames between the game's own	Agrega fotogramas entre los del juego
+All grass and foliage	Todo el pasto y la vegetación
+All versions	Todas las versiones
+An NSP or XCI: the build imports it into one .nup file first.	Un NSP o XCI: la compilación primero lo importa a un archivo .nup.
+Android places the threads	Android coloca los hilos
+As in Settings	Como en Ajustes
+Back from the background: paused until a tap	Al volver del segundo plano: en pausa hasta que toques
+Back from the background: runs at once	Al volver del segundo plano: sigue de inmediato
+Back up, restore and import	Respaldar, restaurar e importar
+Build anyway	Compilar de todos modos
+Build anyway?	¿Compilar de todos modos?
+Build destination	Destino de la compilación
+Build log and title ID	Registro de compilación e ID del título
+Build uses the versions found next to this file.	La compilación usa las versiones que están junto a este archivo.
+Build with it	Compilar con esto
+Building now: Builds shows how far it is.	Compilando ahora: Compilaciones muestra cuánto falta.
+Busy threads off the small cores	Hilos ocupados fuera de los núcleos pequeños
+Choose another	Elegir otro
+Choose firmware	Elegir firmware
+Compiled again every run	Se compilan de nuevo en cada partida
+Compiled shaders kept: later runs stutter less	Se guardan los shaders compilados: las siguientes partidas se traban menos
+Default location	Ubicación predeterminada
+Draws every layer	Dibuja todas las capas
+Drops to 30 when 60 does not hold	Baja a 30 cuando no se sostienen 60
+Dual-screen companion	Acompañante de doble pantalla
+Dump folder	Carpeta del dump
+Fill the screen	Llenar la pantalla
+Firmware is needed before building.	Se necesita el firmware antes de compilar.
+Follow the recommendation for this game or the app default.	Seguir la recomendación para este juego o el predeterminado de la app.
+For testing and troubleshooting.	Para pruebas y para resolver problemas.
+Game options	Opciones del juego
+Game owned	Juego propio
+Hide notes	Ocultar notas
+Import again?	¿Importar de nuevo?
+Import again…	Importar de nuevo…
+Install the companion	Instalar el acompañante
+It builds when the games before it are done.	Se compila cuando terminen los juegos de antes.
+It goes on in the background and with the screens off.	Sigue en segundo plano y con las pantallas apagadas.
+It is installed.	Está instalado.
+Keys and firmware are needed before building.	Se necesitan las claves y el firmware antes de compilar.
+Keys are needed before building.	Se necesitan las claves antes de compilar.
+Left out by you	Quitado por ti
+Less grass and foliage, less GPU work	Menos pasto y vegetación, menos trabajo para la GPU
+Low disk space	Poco espacio en disco
+Made when first drawn: may stutter	Se hacen al dibujarse por primera vez: puede trabarse
+More ways	Más opciones
+Needed once, before the first build	Se necesita una vez, antes de la primera compilación
+Never drops to 30; less even under 60	Nunca baja a 30; menos estable bajo 60
+Next to this file	Junto a este archivo
+No base game found	No se encontró el juego base
+No base game found. Only an update or DLC is in the folder.	No se encontró el juego base. En la carpeta solo hay una actualización o DLC.
+No dual-screen companion is available for this game yet.	Todavía no hay acompañante de doble pantalla para este juego.
+No longer where it was found	Ya no está donde se encontró
+No rumble	Sin vibración
+No update was found for this game. The base builds on its own.	No se encontró actualización para este juego. Se compila solo el juego base.
+None for this game yet	Ninguno para este juego todavía
+None found	No se encontró ninguno
+Normal speed when the frame rate drops	Velocidad normal cuando bajan los FPS
+Not built yet	Todavía sin compilar
+Not installed	No instalado
+Pack, folders and shortcut	Pack, carpetas y acceso directo
+Paused: the phone is too hot	En pausa: el teléfono está muy caliente
+Pick a file…	Elegir un archivo…
+Pick a DLC (.nsp, .nsz, .xci or .xcz)	Elige un DLC (.nsp, .nsz, .xci o .xcz)
+Pick the update (.nsp, .nsz, .xci or .xcz)	Elige la actualización (.nsp, .nsz, .xci o .xcz)
+Picked by you	Elegido por ti
+Play keeps working with the build it has until the new one is done.	Jugar sigue funcionando con la compilación que tiene hasta que termine la nueva.
+Play starts the Switch 2 Edition (its own pack). Same save as the Switch game.	Jugar inicia la Switch 2 Edition (su propio pack). La misma partida que el juego de Switch.
+Play starts the Switch game. Turn on for the Switch 2 Edition; the save is shared.	Jugar inicia el juego de Switch. Actívalo para la Switch 2 Edition; la partida se comparte.
+Put the missing original NSP/XCI file back before playing or rebuilding.	Vuelve a poner el archivo NSP/XCI original que falta antes de jugar o compilar de nuevo.
+Rebuild, import again	Volver a compilar, importar de nuevo
+Recommended for this phone	Recomendado para este teléfono
+Remove driver	Quitar driver
+Remove from the queue?	¿Quitar de la cola?
+Rumble off	Vibración apagada
+Rumble on	Vibración encendida
+Screen shape	Forma de la pantalla
+Search every switch; each starts at Auto	Busca cualquier opción; todas empiezan en Automático
+Set the game folder first in Settings › Library	Primero elige la carpeta de juegos en Ajustes › Biblioteca
+Shader update	Actualización de shaders
+Shader update available	Hay una actualización de shaders
+Shader update available. Optional	Hay una actualización de shaders. Opcional
+Share log, title ID and folders	Compartir registro, ID del título y carpetas
+Slows down with the frame rate	Se hace más lento con los FPS
+Starts the game with what is set on this page.	Inicia el juego con lo que está elegido en esta página.
+Status on Android	Estado en Android
+Stop the build?	¿Detener la compilación?
+Supported, slower first build	Compatible, la primera compilación es más lenta
+Texture data in a file: needs GBs free	Texturas en un archivo: necesita GB libres
+Texture data in compressed RAM	Texturas en RAM comprimida
+The companion did not install	El acompañante no se instaló
+The controller, or the phone without one	El control, o el teléfono si no hay uno
+The game's own frames only	Solo los fotogramas del juego
+The last build stopped	La última compilación se detuvo
+The last build was stopped	La última compilación fue detenida
+The newest build of this game, for a bug report	La compilación más reciente de este juego, para un reporte de error
+The newest update found in your folders.	La actualización más reciente encontrada en tus carpetas.
+The phone's own driver.	El driver propio del teléfono.
+The update you picked.	La actualización que elegiste.
+Then the firmware, then Build	Luego el firmware, luego Compilar
+These apply at the next start.	Se aplican al próximo inicio.
+This game is still being brought up on Android: it may stop or draw wrongly on any phone, this one included.	Este juego todavía se está adaptando a Android: puede detenerse o dibujarse mal en cualquier teléfono, incluido este.
+This removes the driver for every game in the app. Games that picked it will use System.	Esto quita el driver para todos los juegos de la app. Los juegos que lo usaban usarán System.
+Turn on	Activar
+Updating makes this game's shaders again on the phone, which can take a long time for a big game: keep the phone charging.	Actualizar vuelve a hacer los shaders de este juego en el teléfono, lo que puede tardar mucho en un juego grande: deja el teléfono cargando.
+Your choice applies to games using the app default.	Tu elección aplica a los juegos que usan el predeterminado de la app.
+Your choice applies to this game on its next start.	Tu elección aplica a este juego en su próximo inicio.
+Your own values stay: change any setting below.	Tus valores se quedan: cambia cualquier ajuste abajo.
+Zoom to fill	Acercar para llenar
