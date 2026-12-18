@@ -1,8 +1,8 @@
 # Changelog de 3decker-NX
 
-## 1.3.3 (sin publicar)
+## 1.3.3 (2026-12-17)
 
-- **Importar partidas de Peanuts Native es más fácil:** si en **Import save** eliges la carpeta de copias de **Back up saves** (`save-backups`), ahora sale la lista de copias con fecha y hora, la más reciente arriba. Antes se importaba la carpeta entera y el juego no encontraba la partida.
+- **Importar partidas de Peanuts Native es más fácil:** si en **Import save** eliges la carpeta de copias de **Back up saves** (`save-backups`), ahora sale la lista de copias con fecha y hora, la más reciente arriba. Antes se importaba la carpeta entera y el juego no encontraba la partida. Probado en un Galaxy Z Fold 6 con Paper Mario: The Thousand-Year Door.
 - **Un paquete de juego ya no se importa como partida:** si eliges un `peanuts-pack-….zip` en **Import save**, la app avisa que es el juego preparado y que va en **Import pack…**.
 - **Tutorial, sección 8:** cómo traer tus partidas de Peanuts Native u otro emulador.
 
