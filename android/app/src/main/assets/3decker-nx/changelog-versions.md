@@ -1,5 +1,10 @@
 # Changelog de 3decker-NX
 
+## 1.3.4 (sin publicar)
+
+- **Reportar este juego:** en la página de cada juego, **More › Report this game** abre en GitHub el formulario ya llenado con tu teléfono, su chip, la RAM, la versión de Android, el driver y los ajustes de ese juego. Eliges **It works** (lo que te funcionó, para que otros con el mismo teléfono lo copien) o **A problem** (un error; adjunta allí el log con **Share log…**). La app no envía nada sola: tú revisas y envías el formulario.
+- **Tabla de compatibilidad:** los reportes de "It works on my device" se juntan solos en una tabla por juego, con el teléfono, el driver y los ajustes: [COMPATIBILITY.md](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md).
+
 ## 1.3.3 (2026-12-17)
 
 - **Importar partidas de Peanuts Native es más fácil:** si en **Import save** eliges la carpeta de copias de **Back up saves** (`save-backups`), ahora sale la lista de copias con fecha y hora, la más reciente arriba. Antes se importaba la carpeta entera y el juego no encontraba la partida. Probado en un Galaxy Z Fold 6 con Paper Mario: The Thousand-Year Door.

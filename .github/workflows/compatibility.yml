@@ -1,0 +1,63 @@
+# 3DECKER: the compatibility table. When an "It works on my device" report (an issue labeled compatibility) is opened, edited, closed or relabeled, and once a
+# day, it lists every such issue, writes COMPATIBILITY.md with tools/compat/compat_table.py and commits it to the branch compatibility (not main: main only
+# takes the project's own pushes). The table is read at https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md
+name: compatibility
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: compatibility
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+# Actions are pinned to commit SHAs (the tag in the comment), as in catalog.yml.
+jobs:
+  table:
+    name: Compatibility table
+    if: >-
+      github.repository == '3decker/3decker-NX' &&
+      (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'compatibility') || github.event.label.name == 'compatibility')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: List the reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate --slurp "repos/${{ github.repository }}/issues?labels=compatibility&state=all&per_page=100" > issues.json
+      - name: Write the table
+        run: python3 main/tools/compat/compat_table.py issues.json COMPATIBILITY.md
+      - name: Commit it to the branch compatibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git init -q table && cd table
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 origin compatibility; then git checkout -q -b compatibility FETCH_HEAD; else git checkout -q --orphan compatibility; fi
+          cp ../COMPATIBILITY.md COMPATIBILITY.md
+          git add COMPATIBILITY.md
+          if git diff --cached --quiet; then echo 'no change'; exit 0; fi
+          git commit -q -m 'Compatibility table from the reports'
+          git push -q origin compatibility

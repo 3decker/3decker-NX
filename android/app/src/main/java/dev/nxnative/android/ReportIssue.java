@@ -1,0 +1,90 @@
+package dev.nxnative.android;
+
+import android.app.ActivityManager;
+import android.content.Context;
+import android.os.Build;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** 3DECKER: the game page's "Report this game": asks what to tell (it works, or a problem) and opens GitHub's issue form in the browser with this phone, the game, its
+ *  driver and its settings already filled (ReportForm builds the link). Nothing is sent by the app: the player reads the form, adds what happened and sends it there. */
+final class ReportIssue {
+    private ReportIssue() {}
+
+    static void pick(MainActivity a, Game g) {
+        new dev.peanuts.ui.Sheet(a).setTitle("Report " + g.name + " on GitHub")
+                .setItems(new String[] {
+                        "It works: share the driver and settings\nSo others with the same phone can use them",
+                        "A problem: it crashes, draws wrong or runs slowly\nAttach its log there (Share log… on this page)"}, (d, w) -> open(a, g, w == 0))
+                .setNegativeButton("Cancel", null).show();
+    }
+
+    static void open(MainActivity a, Game g, boolean works) {
+        String id = g.titleId;
+        Map<String, String> f = new LinkedHashMap<>();
+        f.put("console", ReportForm.SWITCH1);
+        String game = gameOption(a, g);
+        f.put("game", game != null ? game : Profile.of(id) != null ? ReportForm.OTHER_VERSION : ReportForm.ANOTHER_GAME);
+        f.put("game_other", game != null ? "" : g.name + ", " + id);
+        f.put("release", ReportForm.release(BuildConfig.VERSION_NAME, true));   // the app cannot know a newer one offline: the player changes it in the form when older
+        f.put("apk", ReportForm.apk(BuildConfig.NX_FLAVOR));
+        f.put("device", ReportForm.device(Build.MANUFACTURER, Build.MODEL));
+        f.put("model", Build.MANUFACTURER + " " + Build.MODEL);
+        f.put("chip", ReportForm.chip(gpu(a, id), Compat.socManufacturer()));
+        f.put("ram", ReportForm.ram(totalRam(a)));
+        f.put("android", ReportForm.android(Build.VERSION.SDK_INT));
+        GpuDriver.Info drv = GpuDriver.selected(a, id);
+        f.put("driver", ReportForm.driver(drv == null ? null : drv.name));
+        f.put("driver_version", drv == null ? "" : drv.label());
+        String longKey = works ? "values" : "extra";
+        f.put(longKey, settings(a, id, drv));
+        String title = works ? g.name + " works on " + Build.MODEL : g.name + ": ";
+        a.openLink(ReportForm.url(works ? ReportForm.WORKS : ReportForm.PROBLEM, title, f, longKey));
+    }
+
+    /** The form's option for the game and the version of its pack, null when the pack's build is not one of the profile's */
+    private static String gameOption(Context c, Game g) {
+        Profile p = Profile.of(g.titleId);
+        String main = GameSettings.mainBuild(g);
+        if (p == null || main == null) return null;
+        for (Map.Entry<Long, Map<String, String>> b : p.buildMap().entrySet()) {
+            String m = b.getValue().get("main");
+            if (m != null && (main.toLowerCase(java.util.Locale.ROOT).startsWith(m) || m.startsWith(main.toLowerCase(java.util.Locale.ROOT))))
+                return ReportForm.gameOption(p.name, p.titleId, p.display(b.getKey()), b.getKey());
+        }
+        return null;
+    }
+
+    /** The GPU's name as the readiness check read it, with the game's driver, else the system's */
+    private static String gpu(Context c, String id) {
+        String n = Prefs.facts(c, Prefs.driverChoice(c, id)).get("gpu.name");
+        return n != null ? n : Prefs.facts(c, Recommend.SYSTEM).get("gpu.name");
+    }
+
+    private static long totalRam(Context c) {
+        ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        if (am != null) am.getMemoryInfo(mi);
+        return mi.totalMem;
+    }
+
+    /** The game's settings as Game settings shows them, the ones the player changed marked, then its other own values; no paths or other private text */
+    static String settings(Context c, String id, GpuDriver.Info drv) {
+        StringBuilder s = new StringBuilder();
+        s.append("3decker-NX ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.NX_FLAVOR).append(")\n");
+        s.append("Driver: ").append(drv == null ? "System" : drv.label()).append('\n');
+        for (Recommend.State st : Prefs.recStates(c, id)) {
+            if (st.setting.equals(Recommend.DRIVER)) continue;
+            s.append(st.label).append(": ").append(Prefs.recName(c, id, st.setting, st.value)).append(st.own ? " (changed)" : "").append('\n');
+        }
+        StringBuilder own = new StringBuilder();
+        Map<String, ?> all = Prefs.of(c).getAll();
+        for (String k : Prefs.GAME_SETTINGS) {
+            Object v = all.get(Prefs.gameKey(k, id));
+            if (v != null) own.append(k).append(" = ").append(v).append('\n');
+        }
+        if (own.length() > 0) s.append("\nThis game's own values:\n").append(own);
+        return s.toString().trim();
+    }
+}

@@ -11,6 +11,7 @@
   <a href="https://github.com/3decker/3decker-NX/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/github/v/release/3decker/3decker-NX?label=Download&style=for-the-badge&color=7b5cff"></a>
   <a href="docs/tutorial/README.md"><img alt="Tutorial en español" src="https://img.shields.io/badge/Tutorial-en%20espa%C3%B1ol-2ea8ff?style=for-the-badge"></a>
   <a href="https://github.com/3decker/3decker-NX/discussions"><img alt="Discussions" src="https://img.shields.io/badge/Questions-Discussions-ff7a45?style=for-the-badge"></a>
+  <a href="https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md"><img alt="Compatibility reports" src="https://img.shields.io/badge/Compatibility-reports-2ecc71?style=for-the-badge"></a>
 </p>
 
 <p align="center">
@@ -153,6 +154,8 @@ use the same package format as [Eden Duo](https://github.com/igawa6/eden-duo), s
 too.
 
 ## Supported games
+
+**What runs on your phone:** the [compatibility table](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) lists, per game, the device, driver and settings players reported. Add yours from a game's page in the app (**More › Report this game**), or with the [It works on my device](https://github.com/3decker/3decker-NX/issues/new?template=8_works_report.yml) form.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
