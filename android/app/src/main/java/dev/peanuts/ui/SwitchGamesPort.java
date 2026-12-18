@@ -31,6 +31,9 @@ public final class SwitchGamesPort {
         return out;
     }
 
+    /** Whether Home has listed the library in this process yet: before that, list() is empty even with games (the app opened straight on All consoles) */
+    public static boolean listed() { return Library.scannedOnce(); }
+
     /** The cover Home shows for the game, or null when it has none loaded */
     public static Bitmap cover(String titleId) { return Library.iconNow(titleId); }
 

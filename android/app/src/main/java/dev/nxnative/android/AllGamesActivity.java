@@ -189,6 +189,38 @@ public final class AllGamesActivity extends Activity {
     }
 
     private boolean scanned;
+    private volatile boolean switchListed, waiting;
+
+    /**
+     * The app opened straight on this page (Open the app here): Home lists the Switch games a moment after. Waits for that list (up to a minute), then scans
+     * again; the covers Home loads after its list are asked for again for a little while
+     */
+    private void waitForSwitch() {
+        if (waiting) return;
+        waiting = true;
+        new Thread(() -> {
+            try {
+                for (int i = 0; i < 240 && !gone && !SwitchGamesPort.listed(); i++) Thread.sleep(250);
+                if (gone || !SwitchGamesPort.listed()) return;
+                runOnUiThread(() -> { if (!gone) scan(); });
+                for (int i = 0; i < 20 && !gone; i++) {   // Home's covers come after its list
+                    Thread.sleep(1000);
+                    runOnUiThread(() -> {
+                        if (gone) return;
+                        for (Item it : items) {
+                            if (it.sw == null || it.picture != null) continue;
+                            it.picture = SwitchGamesPort.cover(it.sw.titleId);
+                            Tile t = tiles.get(it.key);
+                            if (t != null && it.picture != null) t.show(it);
+                        }
+                    });
+                }
+            } catch (InterruptedException ignored) {
+            } finally {
+                waiting = false;
+            }
+        }, "all-games-switch").start();
+    }
 
     @Override protected void onRestart() { super.onRestart(); if (scanned) scan(); }   // back from a game: its time and place in the order
 
@@ -210,6 +242,7 @@ public final class AllGamesActivity extends Activity {
     private void scan() {
         new Thread(() -> {
             android.content.Context c = getApplicationContext();
+            switchListed = SwitchGamesPort.listed();
             List<Item> found = new ArrayList<>();
             Map<String, dev.peanuts.launch.PlayLedger.Entry> sw = dev.peanuts.launch.PlayTime.all(c);
             for (SwitchGamesPort.Entry e : SwitchGamesPort.list()) {
@@ -246,6 +279,7 @@ public final class AllGamesActivity extends Activity {
                 render();
                 if (!scanned || found.size() != before.size()) load();
                 scanned = true;
+                if (!switchListed) waitForSwitch();
             });
         }, "all-games-scan").start();
     }
