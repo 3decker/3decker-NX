@@ -135,6 +135,7 @@ public class Sheet extends AlertDialog.Builder {
         d.show();
         Window w = d.getWindow();
         if (w != null) dev.nxnative.android.PadFocus.watch(w);
+        Lang.watch(w);   // 3DECKER-NX: the dialog in Spanish when the app shows Spanish
         ListView l = d.getListView();
         if (l != null) l.setSelector(dev.nxnative.android.PadFocus.frame(d.getContext()));
         View f = d.getCurrentFocus();

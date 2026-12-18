@@ -263,6 +263,8 @@ final class ExitWatch {
     /** One check; true: look again later (a game runs, or its end is not known to Android yet) */
     private static boolean check(MainActivity a) {
         if (showing != null && showing.isShowing() || digesting) return false;
+        if (DriverGuard.check(a)) return false;   // a picked GPU driver took its process down: the offer of the System driver instead (it marks this notice shown)
+        if (DriverGuard.pending(a)) return true;   // its process is still ending
         Map<String, String> rec = read(a);
         if (!ExitNotice.pending(rec)) return false;
         int pid = (int) num(rec.get("pid"));

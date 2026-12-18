@@ -883,6 +883,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             answered[0] = true;
             readinessDecide(id, probeFacts);
         };
+        DriverGuard.begin(this, DriverGuard.GAME, id, GpuDriver.selected(this, id));   // until the first frame: a driver that crashes the start is offered to be swapped (DriverGuard)
         new Thread(() -> { probeFacts = Native.readiness(denv); probeDone = true; ui.post(decide); }, "nxreadiness").start();
         ui.postDelayed(() -> { if (!probeDone) probeFacts = "unchecked=the GPU check did not answer in " + READINESS_WAIT_MS / 1000 + " s"; decide.run(); }, READINESS_WAIT_MS);
         return true;
@@ -1439,7 +1440,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
 
     private void end() {
-        ExitWatch.stopped();
+        ExitWatch.stopped(); DriverGuard.end(this);
         backToFrontend();
         finish();
         // On its own handler: onDestroy clears ui's callbacks
@@ -1521,7 +1522,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         a.ui.post(() -> {
             try {
                 if (!step.compareAndSet(0, 1) || activeInstance != a || a.isFinishing()) return;
-                ExitWatch.stopped();
+                ExitWatch.stopped(); DriverGuard.end(a);
                 dev.peanuts.launch.PlayTime.flush(a);
                 dev.peanuts.Companion.stop();
                 synchronized (GameActivity.class) {
@@ -1716,6 +1717,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // PEANUTS end
             if (text.contains("[nvn] frame ") || text.contains("[longframe]") || text.contains("window frame rate") || text.contains("[vk] fps: ")) drawing = true;   // the host logs these once frames are presented   // PEANUTS: [vk] fps: counted at each present (vka_fps.c), also a guest Vulkan game's
             if (LogDigest.runFailed(text, from > 0)) failed = true;   // PEANUTS(upstream-candidate): not a game's own "[game] … FATAL" line (LogDigest.runFailed)
+            if (drawing || failed) DriverGuard.end(this);   // the driver made frames, or the run ended with its own error: not the driver's crash
             overlay.setVisibility(!drawing || failed || TouchControls.showLog(this) ? View.VISIBLE : View.GONE);
             dev.peanuts.ui.StartCover.tail(this, overlay, drawing, failed, TouchControls.showLog(this));   // PEANUTS: the start screen goes at the first frame, a failure shows its card
             String[] lines = text.split("\n");

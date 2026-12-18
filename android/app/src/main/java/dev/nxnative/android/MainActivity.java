@@ -300,9 +300,10 @@ public final class MainActivity extends Activity {
         java.util.List<Integer> icons = new java.util.ArrayList<>();
         java.util.List<Runnable> opens = new java.util.ArrayList<>();
         if (S2.present()) { words.add("Switch 2"); descriptions.add("Switch 2 games"); icons.add(R.drawable.ic_switch2); opens.add(() -> S2.open(this)); }
-        if (Gc.present()) { words.add("GC / Wii"); descriptions.add("GameCube and Wii games"); icons.add(R.drawable.ic_gamecube); opens.add(() -> Gc.open(this)); }
-        if (WiiU.present()) { words.add("Wii U"); descriptions.add("Wii U games"); icons.add(R.drawable.ic_wiiu); opens.add(() -> WiiU.open(this)); }
-        if (N3ds.present()) { words.add("3DS"); descriptions.add("Nintendo 3DS games"); icons.add(R.drawable.ic_3ds); opens.add(() -> N3ds.open(this)); }   // Azahar, android/3dslib, its process :n3ds
+        if (Gc.present()) { words.add("GC / Wii"); descriptions.add("GameCube and Wii games"); icons.add(R.drawable.ic_gamecube); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.GC, () -> Gc.open(this))); }
+        if (WiiU.present()) { words.add("Wii U"); descriptions.add("Wii U games"); icons.add(R.drawable.ic_wiiu); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.WIIU, () -> WiiU.open(this))); }
+        if (N3ds.present()) { words.add("3DS"); descriptions.add("Nintendo 3DS games"); icons.add(R.drawable.ic_3ds); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.N3DS, () -> N3ds.open(this))); }   // Azahar, android/3dslib, its process :n3ds
+        if (Gc.present() || WiiU.present() || N3ds.present()) { words.add("All consoles"); descriptions.add("Games of every console in one list"); icons.add(R.drawable.ic_all_consoles); opens.add(() -> OtherGames.show(this)); }   // 3DECKER-NX: OtherGames, each started straight in its emulator
         if (words.size() == 1 || (!words.isEmpty() && getResources().getConfiguration().screenWidthDp >= 600)) {
             // one console, or a wide screen (600 dp or more: the Fold open, a tablet): a button each, its word beside its icon
             for (int i = 0; i < words.size(); i++) {
@@ -485,6 +486,16 @@ public final class MainActivity extends Activity {
         });
         langRow.value(GameLanguage.label(Prefs.consoleLang(this), GameSettings.phoneTag()));
         sys.addView(langRow.view);
+        // 3DECKER-NX: the app's own language (dev.peanuts.ui.Lang): Automatic follows the phone, Español shows the pages in Spanish
+        Ui.Setting appLang = new Ui.Setting(this, "🗣️", "App language", null).chevron(this);
+        appLang.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("App language")
+                .setSingleChoiceItems(dev.peanuts.ui.Lang.NAMES, java.util.Arrays.asList(dev.peanuts.ui.Lang.CODES).indexOf(dev.peanuts.ui.Lang.code(this)), (d, w) -> {
+                    d.dismiss();
+                    dev.peanuts.ui.Lang.code(this, dev.peanuts.ui.Lang.CODES[w]);
+                    recreate();   // the page again, in the language picked
+                }).setNegativeButton("Cancel", null).show());
+        appLang.value(dev.peanuts.ui.Lang.NAMES[Math.max(0, java.util.Arrays.asList(dev.peanuts.ui.Lang.CODES).indexOf(dev.peanuts.ui.Lang.code(this)))]);
+        sys.addView(appLang.view);
         Ui.Setting advRow = new Ui.Setting(this, "🛠️", "Advanced", null).chevron(this);   // every switch the host offers, by area, with search (AdvancedPage.java)
         advRow.view.setOnClickListener(v -> AdvancedPage.show(this, null, null, () -> advRow.value(AdvancedSettings.count(this, null) == 0 ? "Search every switch; each starts at Auto" : AdvancedSettings.count(this, null) + " set")));
         advRow.value(AdvancedSettings.count(this, null) == 0 ? "Search every switch; each starts at Auto" : AdvancedSettings.count(this, null) + " set");

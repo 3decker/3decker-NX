@@ -120,7 +120,9 @@ public final class ReadinessActivity extends Activity {
                 if (probedDriver == null || probedDriver.equals(drv)) {
                     List<String> env = new ArrayList<>();
                     GpuDriver.env(app, null, env);
+                    DriverGuard.begin(app, DriverGuard.CHECK, null, d);
                     String v = Native.readiness(Readiness.driverEnv(env));
+                    DriverGuard.end(app);
                     Prefs.rememberFacts(app, d == null ? GpuDriver.SYSTEM : d.dir.getName(), v);   // what the recommended settings match on (Recommend)
                     vulkan = v;
                     probedDriver = drv;

@@ -68,7 +68,9 @@ public final class SelftestActivity extends Activity implements SurfaceHolder.Ca
             String hooks = drv == null ? null : GpuDriver.hookDir(SelftestActivity.this);   // below Android 13, the hook libraries copied out of the APK (GitHub #1)
             Native.selftestEnv(drv == null ? new String[0] : hooks == null ? new String[] {"DM_VK_DRIVER=" + drv.dir.getPath()}
                     : new String[] {"DM_VK_DRIVER=" + drv.dir.getPath(), "DM_VK_HOOKDIR=" + hooks});
+            DriverGuard.begin(SelftestActivity.this, DriverGuard.SELFTEST, null, drv);
             int rc = Native.selftest(h.getSurface(), FRAMES);
+            DriverGuard.end(SelftestActivity.this);
             ui.post(() -> {
                 status.setTextColor(rc == 0 ? Color.GREEN : Color.RED);
                 status.setText((rc == 0 ? "PASS" : "FAIL") + " (return code " + rc + ")\nBack to return; Share log sends this run's log.");

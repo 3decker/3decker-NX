@@ -2,6 +2,10 @@
 
 ## 1.3.8 (sin publicar)
 
+- **App en español:** nueva opción en Ajustes › App › Idioma de la app (Automático, English, Español). Automático sigue el idioma del teléfono. Home, Ajustes, los avisos y las pruebas se muestran en español; los textos que todavía no tienen traducción siguen en inglés.
+- **Aviso cuando un driver de GPU no funciona:** si un juego, la prueba de preparación o la autoprueba se cierran mientras cargan un driver propio (como Turnip), al volver la app lo dice y ofrece usar el driver del propio teléfono (System), para ese juego o como predeterminado. Solo avisa si Android dice que fue un cierre por error, no cuando tú detienes la app.
+- **Todas las consolas en una lista:** Consolas › Todas las consolas muestra los juegos de GameCube/Wii, Wii U y 3DS que ya agregaste en cada emulador, y los abre directo en su emulador.
+- **Presentación de cada consola:** la primera vez que abres GC / Wii, Wii U o 3DS, una pantalla corta explica qué archivos lee, que tienen que ser tus propios dumps y dónde está el botón para agregar tu carpeta de juegos.
 - **Turnip en Android 12 o menos (Legacy):** en un Realme X50 5G (Adreno 620, Android 11) todos los juegos se cerraban al empezar con Turnip, también la prueba de preparación (GitHub #1). Las librerías con las que se carga un driver propio (libadrenotools) se leían desde dentro del APK, algo que Android 11 no hace bien. Ahora, por debajo de Android 13, la app las copia una vez a su carpeta privada y las carga desde ahí. En Android 13 o más no cambia nada. Probado en un Galaxy Z Fold 6 con la copia activada a la fuerza: Turnip carga y la prueba de preparación termina; en Android 11 falta confirmarlo.
 
 ## 1.3.7 (2026-12-18)
