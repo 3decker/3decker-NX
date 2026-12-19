@@ -1,5 +1,14 @@
 # Changelog de 3decker-NX
 
+## 1.4.2 (sin publicar)
+
+- **Copias automáticas de partidas:** después de cada sesión, si la partida cambió, se copia sola en la carpeta save-backups (verificada, como Copiar partidas). Se guardan las 5 últimas automáticas; tus copias propias nunca se tocan. Una app de sincronización (Syncthing o una de carpetas en la nube) puede llevarla fuera del teléfono. Se apaga en Ajustes › Biblioteca, y la pestaña Partidas dice cuándo fue la última.
+- **Compartir ajustes:** en la tarjeta Recomendado de cada juego, Compartir mis ajustes envía un código (3DNX1.…) y Importar ajustes pega el de otro jugador. Solo lleva ajustes de rendimiento, nunca el driver, los controles ni los trucos.
+- **Lo que le funciona a otros:** cuando dos o más jugadores con tu misma GPU reportan con 4 o 5 estrellas que un juego funciona bien con los mismos ajustes, la tarjeta lo muestra ("Le funciona bien a N jugadores con tu Adreno 750") con Usar estos ajustes.
+- **Limpieza de cachés:** al abrir un juego se borran solas las cachés de shaders de un driver que no usas hace 45 días, y las de versiones viejas.
+- **Logros (RetroAchievements):** Ajustes › Ayuda › Logros abre la página de Dolphin para activarlos en GameCube y Wii e iniciar sesión con tu cuenta; dice si tienes sesión iniciada.
+- **Consejos para Samsung:** una vez después de tu primer juego (y en Ajustes › Ayuda): añadir la app a Game Launcher, el rendimiento de Game Booster y Pausar carga USB PD.
+
 ## 1.4.1 (2026-12-18)
 
 - **Enviar reporte sin cuenta:** al enviar un reporte ahora eliges **Enviar** (sale directo desde la app, sin cuenta de GitHub, y te da el número del reporte) o **Abrir GitHub** (con tu cuenta, como antes). Hay un cuadro opcional para contar qué pasó. Si no se puede enviar, la app ofrece GitHub.
