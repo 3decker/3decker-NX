@@ -17,7 +17,8 @@ class SwitchOneOnly(unittest.TestCase):
         return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
 
     def test_no_dropped_path_is_tracked(self):
-        bad = [p for p in self.tracked() if dropped.dropped(p)]
+        # 3DECKER-NX: Yoshi and the Mysterious Book's profile (Switch 2) is carried on purpose; every other Switch 2 profile stays out
+        bad = [p for p in self.tracked() if dropped.dropped(p) and not p.startswith('dm/games/0400245021D2C000/')]
         self.assertEqual(bad, [], "Peanuts Native does not carry these (peanuts/scripts/dropped.py): " + ", ".join(bad[:20]))
 
     def test_the_guard_sees_a_switch_2_profile(self):

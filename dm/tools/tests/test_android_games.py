@@ -25,7 +25,8 @@ class Games(unittest.TestCase):
         self.assertEqual(len(games), len(set(games)), 'a game twice in nxGames')
         self.assertEqual(set(games), release_titles(), 'nxGames must be peanuts/release-titles.txt')   # PEANUTS begin: Switch 1 only
         self.assertEqual(games[0], '01007EF00011E000', 'the first (the default game, the self-test\'s host) stays Breath of the Wild')
-        self.assertFalse([g for g in games if not g.startswith('01')], 'a Switch 2 title ID in nxGames (Peanuts Native is Switch 1 only)')   # PEANUTS end
+        # 3DECKER-NX: one Switch 2 game on purpose, Yoshi and the Mysterious Book (its own profile, run by this engine)
+        self.assertFalse([g for g in games if not g.startswith('01') and g != '0400245021D2C000'], 'a Switch 2 title ID in nxGames (Peanuts Native is Switch 1 only)')   # PEANUTS end
 
     def test_listed_games_have_what_the_build_reads(self):
         for g in default_games():
