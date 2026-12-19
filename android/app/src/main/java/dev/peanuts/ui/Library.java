@@ -2083,7 +2083,16 @@ public final class Library {
             animateNext = true; render();
         });
         apart.setOnCheckedChangeListener((x, on) -> { Haptics.play(x, Haptics.Word.CLICK); PeanutsPrefs.librarySortGrouped(a, on); animateNext = true; render(); });
-        PUi.sheet(a, "Sort", wrap).setPositiveButton("Done", null).show();
+        PUi.sheet(a, "Sort", wrap).setPositiveButton("Done", null).setNeutralButton("Random game", (d, w) -> randomGame()).show();   // 3DECKER-NX
+    }
+
+    /** 3DECKER-NX: Sort's Random game: the page of one Ready game picked at random (none being built), or a word when no game is ready */
+    private void randomGame() {
+        List<Row> ready = new ArrayList<>();
+        for (Row r : rows()) if (r.status() == READY && !isBuilding(r) && (r.title != null || r.game != null)) ready.add(r);
+        if (ready.isEmpty()) { Toasts.makeText(a, "No game is ready to play yet.", Toast.LENGTH_LONG).show(); return; }
+        Row r = ready.get(new java.util.Random().nextInt(ready.size()));
+        if (r.title != null) sheet(r.title); else toPage(r, null);
     }
 
     private void findDialog() {

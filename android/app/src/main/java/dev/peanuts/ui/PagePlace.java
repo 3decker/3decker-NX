@@ -37,6 +37,9 @@ public final class PagePlace {
         return new PagePlace(s.getScrollY(), i < 0 ? null : word(f), i < 0 ? -1 : PlacePick.nth(words(rows), i), i);
     }
 
+    /** Only a scroll position, no row (Home made again: the library puts its own focus back) */
+    public static PagePlace at(int y) { return new PagePlace(y, null, -1, -1); }
+
     /** The page built again in this ScrollView: back to the same scroll position, and with a controller to the same row, once it is laid out */
     public void restore(ScrollView s) {
         if (s == null) return;

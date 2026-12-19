@@ -470,6 +470,9 @@ public final class ControllersActivity extends Activity implements InputManager.
             if (player == 0 && others() > 0 && gamePlayers == null) {
                 row.addView(PUi.spacer(this), new LinearLayout.LayoutParams(PUi.dp(this, 8), 1));
                 row.addView(PUi.button(this, "Change", PUi.Kind.TONAL, v -> change()), PUi.weight());
+            } else if (player > 0 && gamePlayers == null) {   // any other player's controller can take player 1 from its own tab (the others move down one)
+                row.addView(PUi.spacer(this), new LinearLayout.LayoutParams(PUi.dp(this, 8), 1));
+                row.addView(PUi.button(this, "Make player 1", PUi.Kind.TONAL, v -> makeFirst(d)), PUi.weight());
             }
             PUi.add(card, row, 10);
 
@@ -752,6 +755,14 @@ public final class ControllersActivity extends Activity implements InputManager.
             ControllersBridge.padFirst(this, desc == null ? "" : desc);   // as the in-game panel's Player 1
             scan(); player = 0; render();
         }).setNegativeButton("Cancel", null).show();
+    }
+
+    /** This tab's controller becomes player 1, kept for every game as Change and the in-game panel's Player 1 keep it */
+    private void makeFirst(InputDevice d) {
+        String desc = d.getDescriptor();
+        ControllersBridge.padFirst(this, desc == null ? "" : desc);
+        scan(); player = 0; render();
+        say("This controller is player 1 now.");
     }
 
     private void rumble(InputDevice d) {
