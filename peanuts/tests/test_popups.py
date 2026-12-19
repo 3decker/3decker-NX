@@ -103,7 +103,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('pill.addView(r, 0)', pills, 'the newest on top, the shape grows')
         self.assertIn('tall * 0.28f / dp(48)', pills, 'at most as many rows as fit in 28 % of the window')
         self.assertIn('Gravity.TOP | Gravity.CENTER_HORIZONTAL', pills, 'always at the top center')
-        self.assertIn('WindowInsets.Type.statusBars()', pills, 'under the status bar')
+        self.assertIn('dev.nxnative.android.Compat.statusCutout(wi).top', pills, 'under the status bar')   # 3DECKER-NX: Compat.statusCutout (Android 10 has no WindowInsets.Type)
         for x in ('Motion.ENTER', 'Motion.EXIT', 'Motion.OUT', 'Motion.on()'):
             self.assertIn(x, pills, "the app's motion: " + x)
         self.assertNotIn('Haptics', pills, 'no vibration')
@@ -113,7 +113,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('"sample" + i, false, false);', p, "the samples are the launcher's pills, each its own")
         self.assertIn('"This one waited its turn"', p)
         self.assertIn('margin = side;', p, 'over the game as near the top or bottom edge as the sides')
-        self.assertIn('wi.getInsets(WindowInsets.Type.systemBars())', p, 'clear of the system bars where they show')
+        self.assertIn('dev.nxnative.android.Compat.bars(wi);   // 0 for hidden bars', p, 'clear of the system bars where they show')   # 3DECKER-NX: Compat.bars (Android 10)
         self.assertIn('In the app they always show at the top center', read(UI / 'SettingsHelp.java'))
 
     def test_settings(self):

@@ -16,6 +16,7 @@ class PresentationDeadline(unittest.TestCase):
         helper = activity[begin:activity.index('    // PEANUTS end', begin)]
         harness = '''package dev.nxnative.android;
 class Native {static long deadline; static void presentationDeadlineSet(long ns){deadline=ns;}}
+class Compat {static android.view.Display display(DeadlineTest a){return a.getDisplay();}}   // 3DECKER-NX: Compat.display (Activity.getDisplay is Android 11+), on 11+ the activity's own
 public class DeadlineTest {
     android.view.Display display;
     android.view.Display getDisplay(){return display;}

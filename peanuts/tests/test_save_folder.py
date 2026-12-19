@@ -97,7 +97,7 @@ class OutOfReach(unittest.TestCase):
     def test_problem(self):
         s = read('DefaultSaves.java')
         u = between(s, 'static String unreachable(', 'static String gameGone(')
-        self.assertIn('SavesFolder.unreachable(root, android.os.Environment.isExternalStorageManager(), AppStorage.root(c))', u)
+        self.assertIn('SavesFolder.unreachable(root, dev.nxnative.android.Compat.allFiles(), AppStorage.root(c))', u)   # 3DECKER-NX: Compat.allFiles (Android 10)
         g = between(s, 'static String gameGone(', 'public static String outOfReach(')
         self.assertIn('Prefs.folder(c, "save_" + id) != null) return null;', g, 'a game with a save folder of its own keeps that one')
         self.assertIn('SavesFolder.gameGone(new File(root), id, lives(c, id, root), () -> nameOf(c, id))', g, 'only a game that played from the folder (or was copied into it)')

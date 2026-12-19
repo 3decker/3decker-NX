@@ -35,6 +35,8 @@ public final class Lang {
     public static final String[] CODES = {"", "en", "es"};
     public static final String[] NAMES = {"Automatic (the phone's language)", "English", "Español"};
     static final String ASSET = "3decker-nx/i18n/es.tsv";
+    /** The middle dot between spaces, to split a line by, not to show (the launcher's own screens join with PUi.joined) */
+    private static final String DOT_SEP = " " + (char) 0xB7 + " ";
 
     private static volatile Map<String, String> es;
     private static volatile Boolean on;
@@ -164,7 +166,7 @@ public final class Lang {
             String l = lines[i], e = m.get(l);
             if (e == null) e = pattern(l, m);
             if (e == null) e = parts(l, ": ", m);
-            if (e == null) e = parts(l, " · ", m);
+            if (e == null) e = parts(l, DOT_SEP, m);   // 3DECKER-NX: a line of parts joined by a middle dot, as texts made elsewhere still are
             if (e == null) e = list(l, m);
             if (e != null) { any = true; b.append(e); } else b.append(l);
         }

@@ -24,6 +24,8 @@ public class Activity extends android.content.Context {
     public android.view.Display getDisplay(){return display;}
     public boolean isFinishing(){return false;}
 }''',
+            # 3DECKER-NX: Compat.display (Activity.getDisplay is Android 11+); on 11+ it is the activity's own display
+            'dev/nxnative/android/Compat.java': 'package dev.nxnative.android; public final class Compat {public static android.view.Display display(android.app.Activity a){return a == null ? null : a.getDisplay();}}',
             'dev/peanuts/Screens.java': '''package dev.peanuts;
 public class Screens {public static boolean tv; public static boolean onTv(android.app.Activity a){return tv;}}''',
             'android/view/WindowManager.java': '''package android.view;
@@ -302,7 +304,9 @@ int main(void) {
 #include <assert.h>
 #include <stdatomic.h>
 #include <vulkan/vulkan_core.h>
-static struct { struct { void *held; VkFence fence; int submitted; } fr[1]; struct { int issued; } pacer; int count, warm_streak, prev_ng; } F;
+static struct { struct { void *held; VkFence fence; int submitted; } fr[1]; struct { int issued; } pacer; int count, warm_streak, prev_ng; void *watch; } F;
+static int taken;   /* 3DECKER-NX: the frame's GPU time probe (lsfg_watch_take) once its fence is signalled */
+static void lsfg_watch_take(void *w, int slot) { (void)w; (void)slot; taken++; }
 static struct { VkDevice dev; } V;
 static int image, next, drops, waits, lost;
 static VkResult wait_result;
@@ -327,6 +331,7 @@ int main(void) {
     assert(waits == 1 && drops == 2 && F.count == 1 && F.fr[0].held == &image);
     wait_result = VK_SUCCESS;
     assert(frame(&image, VK_SUCCESS) && waits == 2 && drops == 3);
+    assert(taken == 1);   /* only the wait that succeeded takes the probe */
     assert(!frame(&image, VK_ERROR_DEVICE_LOST) && lost == 1);
     return 0;
 }
