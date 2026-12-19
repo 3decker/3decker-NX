@@ -131,6 +131,13 @@ public final class GameSheet {
         return null;
     }
 
+    /** 3DECKER-NX: the version number a build from this page takes (the chosen update, else the base), as chosenVersionState reads it; -1 when the scan does
+     *  not know the game or the version was not read (dev.nxnative.android.GameAbout's card) */
+    public long versionToBuild() {
+        if (title == null) return -1;
+        return chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title);
+    }
+
     /** Whether the scan knows the game (its page then has a Build area with its files) */
     boolean scanned() { return title != null; }
 
@@ -1459,9 +1466,10 @@ public final class GameSheet {
         if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED) {
             PUi.confirmDanger(a, "Build anyway?", "Version " + versionText(chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title))
                             + " is untested. This app version supports " + supportedShortText() + ". The build goes on without that check, so the game may not start, "
-                            + "may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change.",
-                    "Build anyway", () -> doStartBuild(true));
-        } else doStartBuild(false);
+                            + "may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change."
+                            + (dev.nxnative.android.GameAbout.untested(titleId) ? "\n\n" + Lang.any(a, "This game has not been tested on Android yet. It may not start, may crash or may draw wrongly.") : ""),
+                    "Build anyway", () -> { BuildWarn.answered(a, titleId, versionToBuild()); doStartBuild(true); });   // 3DECKER-NX: the untested note too, answered once
+        } else BuildWarn.ask(a, titleId, name, -1, () -> doStartBuild(false));   // 3DECKER-NX: a game never run on Android asks once (BuildWarn)
     }
 
     private void doStartBuild(boolean anyway) {
