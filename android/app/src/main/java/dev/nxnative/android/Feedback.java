@@ -20,7 +20,7 @@ final class Feedback {
     static final int FORMAT = 1;
     static final int MAX_URL = 7500;   // GitHub refuses longer links: the last lines are cut first
     /** The reports Worker (3decker-NX-reports/worker): Send opens the issue for the player, no GitHub account needed. Empty: only Open GitHub */
-    static final String SEND_URL = "";
+    static final String SEND_URL = "https://3decker-nx-reports.3deckertool.workers.dev/report";
 
     /** The Worker's request body: {kind, title, report, what}, what scrubbed like the report */
     static String sendBody(Kind k, String title, String report, String what) {
