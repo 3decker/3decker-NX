@@ -22,12 +22,13 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 208 Switch 1 games (32-bit ones too, from 1.4.3; [18 more coming in 1.4.5](#about-this-fork)), plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 226 Switch 1 games (32-bit ones too, from 1.4.3; [18 new in 1.4.5](#about-this-fork)), plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish** | From 1.3.8, Settings › App › App language: Automatic, English or Español. |
 | ⚡ **Each game tuned for your phone** | From 1.3.9, every game's page has a *Recommended for your GPU* card (driver and settings), and from 1.4.0 a *Performance* card: Battery / Balanced / Performance in one tap, how your last session ran, and a side-by-side test of two drivers. Heat and memory warnings come before the phone slows down. |
-| 📣 **Send a report in three taps** | From 1.4.0, say how a game ran (crashed, looks wrong, slow, works well) with stars; from 1.4.1 it can be sent with no GitHub account. Every report lists what it sends before it goes, and a weekly summary in [3decker-NX-reports](https://github.com/3decker/3decker-NX-reports) feeds the recommended settings. |
+| 📣 **Send a report in three taps** | From 1.4.0, say how a game ran (crashed, looks wrong, slow, works well) with stars; from 1.4.1 it can be sent with no GitHub account, and from 1.4.4 it can carry the game's log (cleaned: no file names, folders or keys). Every report lists what it sends before it goes, and a weekly summary in [3decker-NX-reports](https://github.com/3decker/3decker-NX-reports) feeds the recommended settings. |
+| 🧩 **Cheats and mods, downloaded** | From 1.4.5, *Mods & Cheats › Add* downloads the cheats for your exact game version from the community databases (nx-cheats-db and switch-cheats-db), and mods from GameBanana, installed in one tap. |
 | 💾 **Saves and settings, shared and safe** | From 1.4.2, your saves are copied by themselves after each session (the last 5 are kept), settings can be shared as a code (`3DNX1.…`), and a game's card shows what works for other players with your GPU. |
 | 📱 **An APK for your phone** | The standard APK (Snapdragon, Android 12+), **Legacy** for older Android or older Snapdragon phones, and **Mali** for Mali GPUs. [Which APK do I need?](#which-apk-do-i-need) |
 | 💻 **Prepare on your PC** | [`tools/pc-prep`](tools/pc-prep/README.md) prepares a game on a Windows PC with your APK's own tools: Kirby NS2 in about 17 minutes instead of about 3 hours on the phone. |
@@ -63,7 +64,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **208 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **226 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -115,7 +116,7 @@ What it adds over Peanuts Native:
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
 
-**Coming in 1.4.5 (in testing, not released yet).** 18 more Switch 1 games, cheat and mod downloads, and more. These profiles come from Banana Native through Cherry Native 1.2.0 and have not been tested on 3decker-NX yet; the list will say which ones run once they are.
+**New in 1.4.5.** 18 more Switch 1 games, cheat and mod downloads, and more. These profiles come from Banana Native through Cherry Native 1.2.0 and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
 
 | Game | Title ID | Status |
 |---|---|---|

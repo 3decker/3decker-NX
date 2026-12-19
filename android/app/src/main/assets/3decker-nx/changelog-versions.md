@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.4.5 (sin publicar)
+## 1.4.5 (2026-12-19)
 
 - **18 juegos nuevos de Switch 1** (perfiles de Banana Native que trae Cherry Native 1.2.0, sin probar aquí todavía): Metroid Prime 4: Beyond, Apollo Justice: Ace Attorney Trilogy, Bloodstained: Curse of the Moon 2, Cytus α, Persona 5 Tactica, Super Nintendo Entertainment System – Nintendo Classics, The Rogue Prince of Persia, Sonic Superstars, It Takes Two, South Park: The Stick of Truth (a 60 fps), The Binding of Isaac: Rebirth, Kirby's Dream Buffet, Final Fantasy V y VI, Mario Golf: Super Rush, Twelve Minutes, Romance of the Three Kingdoms XIV: Diplomacy and Strategy Expansion Pack y Overcooked! All You Can Eat.
 - **Descargar trucos:** en Mods y trucos › Añadir, Descargar trucos busca en las bases de datos de la comunidad (nx-cheats-db y switch-cheats-db) los trucos de la versión exacta de tu juego. Si solo hay para otra versión, te dice para cuáles.
