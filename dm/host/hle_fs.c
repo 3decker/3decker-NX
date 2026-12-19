@@ -628,7 +628,7 @@ static int norm_rest(const char *rest, char *out, size_t n) {
 // create 2, a write to an entry that exists: on a writable mount with an overlay (the SD card) only the game's own folder, so a mod's copy is never changed
 static int host_path_ex(const char *p, char *out, size_t n, int *ro, int create) {
     char fwd[1024]; p = fwd_slashes(p, fwd, sizeof fwd); const char *c = strchr(p, ':');
-    if (!c) { errno = ENOENT; return 0; }
+    if (!c || c == p) { errno = ENOENT; return 0; }   // no mount name: an entry an Unmount freed has the empty name (upstream)
     size_t ln = c - p;
     for (int i = 0; i < g_nmnt; i++) {
         if (strlen(g_mnt[i].name) != ln || strncmp(g_mnt[i].name, p, ln)) continue;
