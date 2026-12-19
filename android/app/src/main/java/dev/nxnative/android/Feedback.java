@@ -67,6 +67,9 @@ final class Feedback {
     private static void clean(String l, StringBuilder out) {
         if (LOG_DROP.matcher(l).find() || (HEX32.matcher(l).find() && KEYWORD.matcher(l).find())) return;   // a key's line (as LogDigest.keyLike) is never sent
         String c = HEX32.matcher(scrub(l, 500)).replaceAll("<hex>");   // whole paths first (spaces and all), then long hex
+        // An environment line's value that held a path is sent as <path> alone: a path with spaces (a folder named by the player) ends the PATH match at its first space
+        java.util.regex.Matcher env = ENV_PATH.matcher(c);
+        if (env.find()) c = c.substring(0, env.end());
         if (!c.isEmpty()) out.append(c).append('\n');
     }
 
@@ -109,6 +112,7 @@ final class Feedback {
         return s.toString();
     }
 
+    private static final Pattern ENV_PATH = Pattern.compile("\\benv [A-Z0-9_]+=<path>");
     private static final Pattern PATH = Pattern.compile("(?i)(?:content|file)://\\S*|(?<![\\w.])/(?:storage|sdcard|data|mnt|system|vendor|apex|proc|odm|product)(?:/\\S*)?|\\b[a-z]:[\\\\/]\\S*");
     private static final Pattern FILE = Pattern.compile("(?i)[^<>/\\\\:;=,\"'\\n]*\\.(?:nsp|nsz|xci|xcz|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|wbfs|rvz|gcm|ciso|wua|wux|rpx|cia|3ds|cci|cxi|keys|log|tsv|txt|bin|dat|sav)\\b");
     private static final Pattern MAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");

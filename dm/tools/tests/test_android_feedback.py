@@ -54,7 +54,7 @@ class Reports(unittest.TestCase):
 
     def test_log_excerpt(self):
         out = dict(self.run_java())
-        self.assertEqual(out['logx'], ' '.join(['true'] * 10))
+        self.assertEqual(out['logx'], ' '.join(['true'] * 11))
         self.assertEqual(out['sendlog'], 'true')
 
 
