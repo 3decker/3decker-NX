@@ -101,7 +101,7 @@ class Menus(unittest.TestCase):
         self.assertIn('PeanutsPrefs.besideLayout(game, CompanionBeside.titleId(), shape, auto ? null : BesideLayout.save(l, w, h));', arrange, 'the automatic layout saves nothing')
         self.assertIn('KeyEvent.KEYCODE_BUTTON_B', arrange)
         # the window has no decor view before setContentView: asking for its bars first threw (seen on the Thor)
-        self.assertLess(arrange.index('setContentView(root);'), arrange.index('getWindow().getInsetsController()'))
+        self.assertLess(arrange.index('setContentView(root);'), arrange.index('Compat.hideBars(getWindow());'))   # 3DECKER-NX: Compat.hideBars (bars of Android 10-11 too)
         # written by the game's process: in a file of its own, read again when it changed and written with commit (in "peanuts" the launcher put its old copy back)
         prefs = read('dev/peanuts/PeanutsPrefs.java')
         self.assertIn('c.getSharedPreferences("peanuts_beside", Context.MODE_MULTI_PROCESS)', prefs)

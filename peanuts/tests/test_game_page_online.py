@@ -24,7 +24,7 @@ class Wiring(unittest.TestCase):
     def test_area_registered(self):
         g = src('ui/GameAreas.java')
         self.assertIn('ONLINE = "online"', g)
-        self.assertIn('new Area(ONLINE, "Peanuts Online", "peanuts_online", "', g)   # literals, as every area's: GameAreasJvmTest compiles it alone
+        self.assertIn('new Area(ONLINE, "3decker-NX Online", "peanuts_online", "', g)   # 3DECKER-NX: rebrand;   # literals, as every area's: GameAreasJvmTest compiles it alone
         p = src('ui/GamePage.java')
         hub = p[p.index('    private static void hub('):]
         self.assertIn('!key.equals(GameAreas.ONLINE)', hub[:hub.index('View local = localTile(')], "Peanuts Online is not among the other areas' tiles")

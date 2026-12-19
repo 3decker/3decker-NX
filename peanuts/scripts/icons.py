@@ -116,7 +116,8 @@ ICONS = {
     # Game content
     "dlc": [("k", "M12 5.6 16.8 8 12 10.4 7.2 8Z"), ("s", "M12 3.5 20.5 8 12 12.5 3.5 8Z"), ("s", "M3.5 12 12 16.5 20.5 12M3.5 16 12 20.5 20.5 16")],
     "companion": [("s", TOP_SCREEN), ("s", BOTTOM_SCREEN), ("k", rrect(7.25, 15.75, 9.5, 3, 1))],
-    "peanut": [("s", PEANUT), ("k", SEED_TOP), ("k", SEED_BOTTOM)],
+    # 3DECKER-NX: the app's icon (the "peanut" name kept, every place that asks for it gets the 3decker-NX chip): three stacked layers, a d-pad on top
+    "peanut": [("s", "M12 3L20.5 7.6L12 12.2L3.5 7.6Z"), ("s", "M3.5 12L12 16.6L20.5 12"), ("s", "M3.5 16.4L12 21L20.5 16.4"), ("k", "M12 5.9L14.6 7.6L12 9.3L9.4 7.6Z")],
 
     # System
     "controller": [("s", CONTROLLER), ("s", "M7.5 10.5v4M5.5 12.5h4"), ("k", circle(16, 11.3, 1.25)), ("k", circle(18.2, 13.5, 1.25))],

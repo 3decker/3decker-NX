@@ -25,7 +25,10 @@ def method(src, signature):
 class Rules(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='homeviews_') as t:
-            subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'HomeViews.java'), str(LEDGER), str(TEST)], check=True)
+            # 3DECKER-NX: HomeViews dates through Lang.date (Spanish when the app shows it); off Android, Lang is its context-free branch
+            stub = Path(t) / 'Lang.java'
+            stub.write_text('package dev.peanuts.ui;\nfinal class Lang {\n    static String date(long ms) { return java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(ms)); }\n}\n', encoding='utf-8')
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'HomeViews.java'), str(LEDGER), str(TEST), str(stub)], check=True)
             r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.HomeViewsJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
@@ -120,7 +123,7 @@ class Library(unittest.TestCase):
         self.assertIn('item.content(UserFace.box(', profile, 'the face in the bar\'s cell')
         self.assertNotIn('screensOffButton', main + self.src, 'Screens off is on the Builds page only')
         dock = (UI / 'HomeDock.java').read_text(encoding='utf-8')
-        self.assertIn('WindowInsets.Type.ime()', dock, 'the search field stays above the keyboard')
+        self.assertIn('ime = dev.nxnative.android.Compat.ime(in)', dock, 'the search field stays above the keyboard')   # 3DECKER-NX: Compat.ime (Android 10)
 
     def test_build_all_only_with_something_to_build(self):
         # a library whose games were all built showed Build all, which then said "Every game is built": a ready game counts only when its pack is behind
@@ -143,7 +146,7 @@ class Library(unittest.TestCase):
 
     def test_settings(self):
         sec = (UI / 'SettingsSections.java').read_text(encoding='utf-8')
-        self.assertIn('new Group("Look", r("Home view", "library"), r("Theme", "contrast")),', sec)
+        self.assertIn('new Group("Look", r("Home view", "library"), r("Theme", "contrast"), r("App language", "language"), r("Open on All consoles", "library")),', sec)   # 3DECKER-NX: language and All consoles
         lib = (UI / 'LibrarySettings.java').read_text(encoding='utf-8')
         self.assertIn('"Home view"', lib)
         self.assertIn('Library.chooseView(a, LibrarySettings::refreshRows)', lib)

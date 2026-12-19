@@ -119,7 +119,10 @@ class Menus(unittest.TestCase):
             self.assertIn(f'<style name="{s}">', styles)
         for f in (RES / 'drawable').glob('pis_*.xml'):
             x = f.read_text(encoding='utf-8')
-            self.assertIn('generated from icons.py', x, f'{f.name}: made by design/peanuts-native/icons/icons.py')
+            if f.name == 'pis_peanut.xml':   # 3DECKER-NX: the app's own mark, drawn for the fork (the solid icons' script is upstream's design repository)
+                self.assertIn('3DECKER-NX: the app\'s in-game icon (solid)', x)
+            else:
+                self.assertIn('generated from icons.py', x, f'{f.name}: made by design/peanuts-native/icons/icons.py')
             self.assertNotRegex(x, r'fillColor="#(?!00000000)', f'{f.name}: colours come from the theme (?attr/pnSolid*)')
 
     def test_ui_text_rules(self):
