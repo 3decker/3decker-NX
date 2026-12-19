@@ -133,8 +133,8 @@ public final class FileCheck {
                     ? name + " no empieza como un archivo de ese tipo: puede estar dañado, cifrado o incompleto, o tener la extensión equivocada. Cópialo otra vez desde el original."
                     : name + " does not start as a file of its kind: it may be damaged, encrypted or incomplete, or have the wrong extension. Copy it again from the original.";
             case ENCRYPTED_CIA: return es
-                    ? name + " tiene una parte todavía cifrada (a menudo el manual digital). Azahar no instala un .cia así: hace falta un .cia descifrado por completo, hecho desde tu propia consola."
-                    : name + " has a part still encrypted (often the digital manual). Azahar does not install such a .cia: it needs a fully decrypted .cia, made from your own console.";
+                    ? name + " tiene una parte todavía cifrada (a menudo el manual digital). El 3DS lo instala solo con las claves de tu propia 3DS: pon tu aes_keys.txt en la carpeta sysdata de Azahar. Si no, hace falta un .cia descifrado por completo."
+                    : name + " has a part still encrypted (often the digital manual). The 3DS installs it only with your own 3DS's keys: put your aes_keys.txt in Azahar's sysdata folder. Otherwise it needs a fully decrypted .cia.";
             case DS_GAME: return es
                     ? name + " es un juego de Nintendo DS, no de 3DS. El 3DS de esta app (Azahar) no corre juegos de DS, y ninguna otra consola de la app tampoco."
                     : name + " is a Nintendo DS game, not a 3DS one. This app's 3DS (Azahar) does not run DS games, and no other console in the app does.";

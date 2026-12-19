@@ -2320,6 +2320,7 @@ public final class Library {
         LibraryScanner.VersionState vs = r.title != null ? r.title.versionState : r.directMissing() ? LibraryScanner.VersionState.FILE_GONE : LibraryScanner.VersionState.UNKNOWN;
         boolean fileGone = vs == LibraryScanner.VersionState.FILE_GONE, wrongVersion = vs == LibraryScanner.VersionState.UNSUPPORTED;
         String buildWords = fileGone ? "File gone" : wrongVersion ? "Wrong version" : "Build needed";
+        if (!fileGone && !wrongVersion) { String est = dev.nxnative.android.BuildEstimate.words(a, r.id()); if (est != null) buildWords = PUi.joined(buildWords, est).toString(); }   // 3DECKER-NX: how long its build takes here (BuildEstimate)
         k.state = k.building ? (k.stopped || k.queueStopped ? "Build stopped" : k.queued ? queuedWords(k.qi) : PUi.joined("Building", k.ownBuild ? b.percent + " %" : "in progress"))
                 : st == READY ? "Ready" : st == BUILD ? buildWords : a.getString(R.string.not_supported_yet);
         k.stateColor = k.building ? (k.stopped || k.queueStopped ? R.color.bn_danger : k.queued ? R.color.bn_text_2 : R.color.bn_accent)

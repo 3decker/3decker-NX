@@ -32,6 +32,11 @@ The app's `build.gradle` adds it, with the libraries Azahar's own build has, whe
 
 ## What the patch changes
 
+- From AzaharPlus 2127.1-A (GPL-3.0), without any of its built-in key material, seeds, OTP or downloads: encrypted games load and encrypted `.cia` files install
+  only with the user's own `sysdata/aes_keys.txt` (or `boot9.bin`) and `seeddb.bin`; without them they still fail with `ErrorEncrypted`. A `.cia` in the games
+  folder plays without installing (an encrypted one is decrypted once, with those keys, into `cia_decrypted/`). Built-in cheats (AzaharPlus's database, from the
+  community collection Slade1972/CTRPF-AR-CHEAT-CODES), added beside the cheat file's own.
+- A failed `.cia` install says why in a dialog over the app (CiaInstallWorker.onResult, set by MainActivity while it is in front), not only in a notification.
 - The `app` module is a library: no application id, signing, flavors, shrinking, Vulkan validation layers or x86_64; one ABI, `arm64-v8a`.
 - The manifest: no Application, launcher or file-open entries; every activity in `:n3ds`, not exported; the `opengles.aep` feature not required of
   the whole app.

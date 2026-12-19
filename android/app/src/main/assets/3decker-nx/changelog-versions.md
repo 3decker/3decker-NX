@@ -5,7 +5,12 @@
 - **Configuración guiada con driver:** el asistente del primer inicio tiene un quinto paso, el driver gráfico recomendado para tu teléfono, y al terminar explica dónde está cada consola y qué quiere decir Falta compilar.
 - **Recorrido de Home:** la primera vez, unas burbujas señalan tus juegos, Compilar todo, Consolas, Ajustes y el menú del juego. Se puede ver otra vez en Ajustes › Ayuda.
 - **Archivos de cada consola:** en Ajustes › Ayuda, qué archivos acepta cada consola y cómo se instala un .cia de 3DS.
-- **Revisar mis juegos:** en Ajustes › Ayuda, revisa los archivos de juego de tus carpetas y avisa de los que no van a funcionar: un .cia con una parte cifrada (Azahar no lo instala), un juego de Nintendo DS (.nds, no corre aquí), o un archivo dañado. El botón + de Todas las consolas avisa lo mismo.
+- **Revisar mis juegos:** en Ajustes › Ayuda, revisa los archivos de juego de tus carpetas y avisa de los que no van a funcionar: un .cia con una parte cifrada (necesita las claves de tu propia 3DS), un juego de Nintendo DS (.nds, no corre aquí), o un archivo dañado. El botón + de Todas las consolas avisa lo mismo.
+- **3DS con lo mejor de AzaharPlus:** con el aes_keys.txt de tu propia 3DS en la carpeta sysdata de Azahar, los juegos cifrados funcionan y un .cia cifrado se instala. Un .cia en tu carpeta de juegos aparece en la lista y se juega sin instalarlo. Trucos incluidos para cientos de juegos (Menú del juego › Cheats). La app no trae ninguna clave.
+- **El 3DS dice por qué no instala:** si un .cia no se instala, sale un aviso en pantalla con la razón, no solo en las notificaciones.
+- **Tiempo de compilación por juego:** las portadas con Falta compilar dicen cuánto tarda más o menos ("unos 5 a 9 min"), aprendido de las compilaciones de tu propio teléfono.
+- **Aviso de guardado:** si un juego no puede guardar (por ejemplo, el teléfono está lleno), sale un aviso en el juego; tu último guardado se conserva.
+- **Arreglos de Peanuts:** el juego ya no se queda trabado si falla un envío a la GPU, hilos más estables, texturas que no leen fuera de su memoria, mods en la tarjeta SD que no se sobrescriben, un empaquetador más seguro, y una compilación ya no retoma la que otra app dejó a medias.
 
 ## 1.4.9 (2026-12-19)
 

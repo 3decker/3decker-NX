@@ -61,9 +61,9 @@ final class ConsoleIntro {
                 break;
             default:
                 files = es ? "Lee juegos descifrados en .3ds, .cci, .cxi y homebrew .3dsx: esos aparecen solos en la lista de la carpeta."
-                        + "\n\nUn .cia no aparece en la lista: primero se instala. En la pantalla del 3DS toca el menú, luego Install CIA (Instalar CIA), y elige el archivo. Al terminar, el juego aparece en la lista. Un .cia o .3ds cifrado (aunque sea solo su manual) no se instala ni aparece. Los juegos de Nintendo DS (.nds) no corren aquí."
+                        + "\n\nUn .cia no aparece en la lista: primero se instala. En la pantalla del 3DS toca el menú, luego Install CIA (Instalar CIA), y elige el archivo. Al terminar, el juego aparece en la lista. Un .cia o .3ds cifrado (aunque sea solo su manual) necesita las claves de tu propia 3DS: tu aes_keys.txt en la carpeta sysdata de Azahar. Los juegos de Nintendo DS (.nds) no corren aquí."
                         : "It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew: those show in the folder's list by themselves."
-                        + "\n\nA .cia does not show in the list: it is installed first. On the 3DS screen tap the menu, then Install CIA, and pick the file. When it is done the game shows in the list. An encrypted .cia or .3ds (even only its manual) neither installs nor shows. Nintendo DS games (.nds) do not run here.";
+                        + "\n\nA .cia does not show in the list: it is installed first. On the 3DS screen tap the menu, then Install CIA, and pick the file. When it is done the game shows in the list. An encrypted .cia or .3ds (even only its manual) needs your own 3DS's keys: your aes_keys.txt in Azahar's sysdata folder. Nintendo DS games (.nds) do not run here.";
                 add = es ? "En la siguiente pantalla toca Agregar carpeta de juegos (Add games folder) y elige la carpeta donde tienes tus juegos." : "On the next screen, tap Add games folder and pick the folder with your games.";
         }
         String who = key.equals(GC) ? "Dolphin" : key.equals(WIIU) ? "Cemu" : "Azahar";

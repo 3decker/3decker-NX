@@ -3405,3 +3405,6 @@ Finds files damaged while copying	Encuentra archivos dañados al copiarlos
 Shows again the bubbles that say what each part of Home does: your games, Build all, Consoles, Settings and the game's menu.	Vuelve a mostrar las burbujas que explican cada parte de Home: tus juegos, Compilar todo, Consolas, Ajustes y el menú del juego.
 Which files each console takes (Switch, GameCube and Wii, Wii U, 3DS), and how a 3DS .cia is installed before it shows in the list.	Qué archivos acepta cada consola (Switch, GameCube y Wii, Wii U, 3DS), y cómo se instala un .cia de 3DS antes de que salga en la lista.
 Reads a piece of each game file in your folders and lists the ones damaged while copying (a text-mode copy, a wrong header), with what to do.	Lee un trozo de cada archivo de juego en tus carpetas y lista los que se dañaron al copiarlos (copia en modo texto, encabezado equivocado), con qué hacer.
+under 1 min	menos de 1 min
+about {} to {} min	unos {} a {} min
+about {} h	unas {} h

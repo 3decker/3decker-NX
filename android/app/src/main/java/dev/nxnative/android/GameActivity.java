@@ -517,8 +517,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         GpuDriver.Info drv = GpuDriver.selected(this, titleId());
         String st = Native.skipStatus();
         Native.note("skipped work: notice shown (" + pct + " % of draws; driver: " + (drv == null ? "system" : drv.label()) + ")");
+        bottomNotice(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.text(pct, drv == null ? null : drv.label()));
+    }
+
+    /** A small notice at the bottom of the game (skipped work, a save not written): a tap dismisses it, it fades after 20 s. UI thread, rootView set */
+    private void bottomNotice(String text) {
         TextView h = new TextView(this);
-        h.setText(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.text(pct, drv == null ? null : drv.label()));
+        h.setText(text);
         h.setTextColor(Color.WHITE);
         h.setTextSize(13);
         float dp = getResources().getDisplayMetrics().density;
@@ -536,6 +541,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Runnable gone = () -> h.animate().alpha(0).setDuration(600).withEndAction(() -> rootView.removeView(h)).start();
         h.setOnClickListener(v -> gone.run());
         h.postDelayed(gone, 20000);
+    }
+
+    /** A save the game made was not written (SaveNotice; nxlaunch.c save_failed, on a thread of its own, once a run; upstream ad8502790) */
+    @SuppressWarnings("unused")
+    static void saveFailed(int err) {
+        final GameActivity a = activeInstance;
+        if (a == null) return;
+        a.ui.post(() -> {
+            if (activeInstance != a || a.isFinishing() || a.rootView == null) return;
+            Native.note("save not written: notice shown (errno=" + err + ")");
+            a.bottomNotice(SaveNotice.text(err, dev.peanuts.ui.Lang.spanish(a)));
+        });
     }
 
     // PEANUTS begin: the "Preparing graphics" notice (dev.peanuts.ui.WarmNotice; vka_warmnote.h). Every second, ask the host how many pipelines its background threads
