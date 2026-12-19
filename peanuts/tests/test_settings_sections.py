@@ -74,6 +74,15 @@ class Jvm(unittest.TestCase):
 
 
 class Mapping(unittest.TestCase):
+    def test_no_group_label_twice_in_a_section(self):
+        """A group label twice in a section (or a group named More, which every section adds) put its rows on the page twice: Settings crashed"""
+        import re
+        body = (UI / 'SettingsSections.java').read_text(encoding='utf-8')
+        for sec in re.split(r'new Section\(', body)[1:]:
+            labels = re.findall(r'new Group\("([^"]+)"', sec)
+            self.assertNotIn('More', labels, 'More is the section\'s own group for unplaced rows')
+            self.assertEqual(len(labels), len(set(labels)), labels)
+
     def test_every_built_row_has_a_place(self):
         built = built_rows()
         self.assertGreater(len(built), 40, 'the parser still finds the rows')

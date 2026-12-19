@@ -96,7 +96,7 @@ public final class SettingsSections {
             new Section("help", "Help", "info", "Checks for this device, the log, and answers to common questions.",
                     new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test")),
                     new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Request a game", "add")),
-                    new Group("More", r("Achievements (RetroAchievements)", "check"), r("Samsung tips", "info"))),   // 3DECKER-NX (Gc.openAchievements, SamsungTips)
+                    new Group("Extras", r("Achievements (RetroAchievements)", "check"), r("Samsung tips", "info"))),   // 3DECKER-NX (Gc.openAchievements, SamsungTips)
             new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one.",
                     new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
             new Section("about", "About", "peanut", "The app, the games in it and the people who made it.")));
@@ -257,8 +257,8 @@ public final class SettingsSections {
     /** The group order of a section, with "More" last for rows the table does not know */
     public static List<String> groupOrder(Section s) {
         List<String> out = new ArrayList<>();
-        for (Group g : s.groups) out.add(g.label);
-        out.add(MORE);
+        for (Group g : s.groups) if (!out.contains(g.label)) out.add(g.label);   // 3DECKER-NX: each label once: SettingsPage.cards adds a label's rows once per entry (a second "More" added them twice: a crash)
+        if (!out.contains(MORE)) out.add(MORE);
         return out;
     }
 
