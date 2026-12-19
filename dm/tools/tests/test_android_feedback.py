@@ -43,6 +43,9 @@ class Reports(unittest.TestCase):
 
     def test_report_link_and_ram(self):
         out = dict(self.run_java())
+        import json
+        sent = json.loads(out['send'])
+        self.assertEqual(sent, {'kind': 'works', 'title': '[Works] "Q"', 'report': 'format: 1\nk: v', 'what': 'line one\\ <path>'}, 'Send: valid JSON, notes scrubbed')
         self.assertEqual(out['parsed'], '{format=1, category=performance, rating=4, game=Game (0100000000000001), gpu=Adreno 750, settings=Resolution: 1x; Upscaler: SGSR 1}')
         self.assertEqual(out['title'], '[Performance] Game \u00b7 Adreno 750 \u00b7 System driver \u00b7 \u2605\u2605\u2605\u2605')
         self.assertEqual(out['long'], 'true true')

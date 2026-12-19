@@ -74,14 +74,68 @@ final class FeedbackFlow {
         String report = Feedback.report(k, rating, f);
         String title = Feedback.title(k, g.name, f.get("gpu"), f.get("driver"), rating);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        box.text(t(a, "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
+        boolean auto = !Feedback.SEND_URL.isEmpty();
+        box.text(t(a, auto ? "Send it from here with no account, or open GitHub to send it with yours. Reports are public: they help others with your phone and help improve the settings."
+                : "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
+        android.widget.EditText what = new android.widget.EditText(a);
+        what.setHint(t(a, "What happened? (optional)"));
+        what.setMinLines(2);
+        what.setMaxLines(5);
+        what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        if (auto) box.group(what);
         android.widget.TextView lines = box.group(Ui.small(a, report));
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
         box.note(t(a, "No file names, folders or accounts are in it."));
-        new dev.peanuts.ui.Sheet(a).setTitle(t(a, "This is what will be sent")).setView(box)
-                .setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)))
-                .setNegativeButton("Cancel", null).show();
+        dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
+        sh.setTitle(t(a, "This is what will be sent")).setView(box);
+        if (auto) {
+            sh.setPositiveButton("Send", (d, w) -> send(a, k, title, report, what.getText().toString()));
+            sh.setNeutralButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)));
+        } else sh.setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)));
+        sh.setNegativeButton("Cancel", null).show();
+    }
+
+    /** Send: the report to the Worker off the main thread; then a thank-you with the report's number, or Open GitHub when it could not be sent */
+    private static void send(MainActivity a, Feedback.Kind k, String title, String report, String what) {
+        android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            int code = -1; String body = "";
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(Feedback.SEND_URL).openConnection();
+                c.setConnectTimeout(15_000); c.setReadTimeout(30_000);
+                c.setRequestMethod("POST"); c.setDoOutput(true);
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                c.setRequestProperty("X-3decker-NX", "1");
+                c.setRequestProperty("User-Agent", "3decker-NX/" + BuildConfig.VERSION_NAME);
+                try (java.io.OutputStream o = c.getOutputStream()) { o.write(Feedback.sendBody(k, title, report, what).getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+                code = c.getResponseCode();
+                java.io.InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+                if (in != null) try (java.io.InputStream i = in) {   // readAllBytes is Android 13+
+                    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r;
+                    while ((r = i.read(buf)) > 0 && out.size() < 65536) out.write(buf, 0, r);
+                    body = new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+                }
+                c.disconnect();
+            } catch (java.io.IOException | RuntimeException e) { body = String.valueOf(e); }
+            int got = code; String reply = body;
+            a.runOnUiThread(() -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"number\":(\\d+)").matcher(reply);
+                if (got == 200 && m.find()) {
+                    String n = m.group(1);
+                    new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
+                            .setMessage(t(a, "Report #{} was sent. Each week the reports are read to improve the settings for every phone.").replace("{}", n))
+                            .setPositiveButton("OK", null)
+                            .setNeutralButton("See it", (d, w) -> a.openLink("https://github.com/" + Feedback.REPO + "/issues/" + n)).show();
+                } else {
+                    new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
+                            .setMessage(t(a, got == 429 ? "Too many reports today. Try again tomorrow, or send it with GitHub." : "Check the internet connection and try again, or send it with GitHub."))
+                            .setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)))
+                            .setNegativeButton("Cancel", null).show();
+                }
+            });
+        }, "report-send").start();
     }
 
     /** What the app knows about the game, this phone and the last session */

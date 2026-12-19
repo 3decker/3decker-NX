@@ -22,6 +22,7 @@ public final class FeedbackJvmTest {
         for (int i = 0; i < 400; i++) big.append("k").append(i).append(": ").append("x".repeat(40)).append('\n');
         String u = Feedback.url(Feedback.Kind.CRASH, "t", big.toString().trim());
         System.out.println("long\t" + (u.length() <= Feedback.MAX_URL) + " " + u.startsWith(Feedback.NEW_ISSUE + "?template=1_crash.yml&title=t&report=k0%3A"));
+        System.out.println("send\t" + Feedback.sendBody(Feedback.Kind.WORKS, "[Works] \"Q\"", "format: 1\nk: v", "line\tone\\ /storage/emulated/0/x.nsp"));
         System.out.println("ram\t" + Feedback.ramGb(7_600_000_000L) + " " + Feedback.ramGb(11L << 30));
     }
 }

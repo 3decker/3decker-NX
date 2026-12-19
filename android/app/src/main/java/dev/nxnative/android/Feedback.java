@@ -19,6 +19,26 @@ final class Feedback {
     static final String NEW_ISSUE = "https://github.com/" + REPO + "/issues/new";
     static final int FORMAT = 1;
     static final int MAX_URL = 7500;   // GitHub refuses longer links: the last lines are cut first
+    /** The reports Worker (3decker-NX-reports/worker): Send opens the issue for the player, no GitHub account needed. Empty: only Open GitHub */
+    static final String SEND_URL = "";
+
+    /** The Worker's request body: {kind, title, report, what}, what scrubbed like the report */
+    static String sendBody(Kind k, String title, String report, String what) {
+        return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(scrub(what == null ? "" : what.trim(), 3000)) + "}";
+    }
+
+    static String quote(String s) {
+        StringBuilder b = new StringBuilder("\"");
+        for (char ch : s.toCharArray()) {
+            if (ch == '"' || ch == '\\') b.append('\\').append(ch);
+            else if (ch == '\n') b.append("\\n");
+            else if (ch == '\r') b.append("\\r");
+            else if (ch == '\t') b.append("\\t");
+            else if (ch < 0x20) b.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) ch));
+            else b.append(ch);
+        }
+        return b.append('"').toString();
+    }
 
     /** A report's category: its key (the summary's), the issue form, the title's word and the player's words for it */
     enum Kind {
