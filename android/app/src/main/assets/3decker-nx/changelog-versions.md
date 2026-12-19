@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.4.9 (sin publicar)
+## 1.4.9 (2026-12-19)
 
 - **Primeros pasos en Home:** una tarjeta con lo que un juego necesita antes de arrancar (las claves de tu consola, acceso a todos los archivos, una carpeta de juegos y el driver recomendado para tu teléfono), cada uno con ✅ o un botón para hacerlo. Desaparece cuando todo está listo, o con Ocultar.
 - **¿Funciona mi juego?:** en Ajustes › Ayuda, busca por nombre o código los juegos que tienen perfil (Switch 1 y Switch 2) antes de descargar nada. Si no está, te deja pedirlo.
