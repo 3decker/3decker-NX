@@ -400,10 +400,11 @@ int nx_nca_set_base(NxNca *p, int s, NxNca *base, int base_sec) {
     const uint8_t *fh = p->hdr + 0x400 + 0x200 * s;
     uint64_t roff = u64(fh + 0x100), rsize = u64(fh + 0x108), soff = u64(fh + 0x120), ssize = u64(fh + 0x128);
     if (memcmp(fh + 0x110, "BKTR", 4) || memcmp(fh + 0x130, "BKTR", 4)) NX_FAIL("%s: section %d has no BKTR headers", p->id, s);
-    if (rsize < 0x4000 || rsize > (256u << 20) || ssize < 0x4000 || ssize > (256u << 20) || roff + rsize != soff || soff + ssize > S->size) NX_FAIL("%s: BKTR tables out of bounds", p->id);
-    if (!(rb = malloc((size_t)rsize)) || !(sb = malloc((size_t)ssize)) || !(b = calloc(1, sizeof *b))) NX_FAIL("out of memory");
-    if (sec_read_plain(p, s, roff, rb, (size_t)rsize) || sec_read_plain(p, s, soff, sb, (size_t)ssize)) goto fail;
-    if (getenv("NX_DEBUG")) { fprintf(stderr, "nximport: %s BKTR reloc @%#llx+%#llx:", p->id, (unsigned long long)roff, (unsigned long long)rsize); for (int i = 0; i < 0x20; i++) fprintf(stderr, " %02x", rb[i]); fprintf(stderr, "\n  subsec @%#llx+%#llx:", (unsigned long long)soff, (unsigned long long)ssize); for (int i = 0; i < 0x20; i++) fprintf(stderr, " %02x", sb[i]); fprintf(stderr, "\n"); }
+    // PEANUTS: an empty subsection table (ssize 0) is valid: the patch's own bytes, if any, all use the section's counter (New Super Mario Bros. U Deluxe's v131072 update)
+    if (rsize < 0x4000 || rsize > (256u << 20) || (ssize && ssize < 0x4000) || ssize > (256u << 20) || roff + rsize != soff || soff + ssize > S->size) NX_FAIL("%s: BKTR tables out of bounds", p->id);
+    if (!(rb = malloc((size_t)rsize)) || (ssize && !(sb = malloc((size_t)ssize))) || !(b = calloc(1, sizeof *b))) NX_FAIL("out of memory");
+    if (sec_read_plain(p, s, roff, rb, (size_t)rsize) || (ssize && sec_read_plain(p, s, soff, sb, (size_t)ssize))) goto fail;
+    if (getenv("NX_DEBUG")) { fprintf(stderr, "nximport: %s BKTR reloc @%#llx+%#llx:", p->id, (unsigned long long)roff, (unsigned long long)rsize); for (int i = 0; i < 0x20; i++) fprintf(stderr, " %02x", rb[i]); fprintf(stderr, "\n  subsec @%#llx+%#llx:", (unsigned long long)soff, (unsigned long long)ssize); if (sb) for (int i = 0; i < 0x20; i++) fprintf(stderr, " %02x", sb[i]); fprintf(stderr, "\n"); }
     // relocation block: header 0x4000 (num_buckets @4, total_size @8, bucket virtual offsets @0x10), buckets 0x4000 each (num_entries @4, virtual_offset_end @8, entries @0x10, 0x14 each)
     uint32_t nb = u32(rb + 4); b->total = u64(rb + 8);
     if (nb == 0 || 0x4000 * ((uint64_t)nb + 1) > rsize) NX_FAIL("%s: bad relocation block", p->id);
@@ -417,6 +418,11 @@ int nx_nca_set_base(NxNca *p, int s, NxNca *base, int base_sec) {
     for (uint32_t i = 0; i + 1 < b->nr; i++) if (b->r[i].end > b->r[i + 1].virt) b->r[i].end = b->r[i + 1].virt;
     if (b->nr) b->r[b->nr - 1].end = b->total;
     // subsection block: same shape, entries 0x10 each (offset @0, ctr_val @0xC); the region after the data (the tables) uses the section's own counter
+    if (!ssize) {   // PEANUTS: no subsections: one entry from 0 to the section's end with the section's counter
+        if (!(b->s = malloc(sizeof *b->s))) NX_FAIL("out of memory");
+        b->s[0].off = 0; b->s[0].ctr_val = u32(fh + 0x140); b->s[0].end = S->size; b->ns = 1;
+        goto done;
+    }
     nb = u32(sb + 4);
     if (nb == 0 || 0x4000 * ((uint64_t)nb + 1) > ssize) NX_FAIL("%s: bad subsection block", p->id);
     uint64_t data_end = u64(sb + 8);   // the patch data's end: the relocation table's offset (newer NCAs) or the subsection's (hactool's check)
@@ -430,6 +436,7 @@ int nx_nca_set_base(NxNca *p, int s, NxNca *base, int base_sec) {
     { NxSubsec *x = &b->s[b->ns++]; x->off = data_end; x->ctr_val = u32(fh + 0x140); x->end = S->size; }   // the tables: section_ctr_low (hactool's sentinel)
     qsort(b->s, b->ns, sizeof *b->s, cmp_sub);
     for (uint32_t i = 0; i + 1 < b->ns; i++) b->s[i].end = b->s[i + 1].off;
+done:
     b->tables_off = roff;
     free(rb); free(sb);
     free(S->bktr); S->bktr = b; S->base = base; S->base_sec = base_sec;
