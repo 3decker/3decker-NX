@@ -1470,7 +1470,7 @@
     <string name="hint_select">Elegir</string>
     <string name="hint_back">Atrás</string>
     <string name="hint_tap_move">Toca un lugar para mover el juego allí, toca el juego para soltarlo</string>
-    <string name="home_add_a_game_to_start">Añade un juego para empezar</string>
+    <string name="home_add_a_game_to_start">Agrega un juego de Switch 2 para empezar. Los juegos de Switch 1 van en la parte de Switch 1: el botón de 3decker-NX de arriba.</string>
     <string name="game_host_a_world">Alojar un mundo</string>
     <string name="game_host_world_same_wi">Alojar un mundo - misma Wi-Fi</string>
     <string name="game_host_world_internet">Alojar un mundo - Internet / Tailscale</string>
@@ -1565,7 +1565,7 @@
     <string name="home_update_needs_base">Este archivo es una actualización de %1$s. Selecciona el archivo del juego base: la app une los dos en un NUP y después vuelve a preparar el juego. Las partidas guardadas se conservan.</string>
     <string name="home_key_file_failed">No se pudo importar el archivo de claves. %1$s</string>
     <string name="home_key_file_saved">Archivo de claves importado.</string>
-    <string name="home_pick_dump_archive">Selecciona el archivo NUP, NSP, XCI, NSZ o XCZ del juego. También vale un archivo de actualización: la app te pedirá después el juego base.</string>
+    <string name="home_pick_dump_archive">Selecciona el archivo NUP, NSP, XCI, NSZ o XCZ de tu juego de Switch 2. También vale un archivo de actualización: la app te pedirá después el juego base.</string>
     <string name="home_importing_dump">Importando %1$s</string>
     <string name="home_dump_failed">No se pudo importar el volcado. %1$s</string>
 
@@ -1716,4 +1716,11 @@
     <string name="npu_return">Activa la NPU en la app auxiliar y vuelve para verificar el acceso.</string>
     <string name="npu_open_helper">Abrir app auxiliar</string>
     <string name="npu_manual">Ya la activé manualmente…</string>
+    <string name="tdx_switch1_title">Un juego de Switch 1</string>
+    <string name="tdx_switch1_body">%1$s es un juego de Nintendo Switch 1 (%2$s). Los juegos de Switch 1 corren en la parte de Switch 1 de esta app, con sus perfiles y el soporte de 32 bits: agrégalo ahí.</string>
+    <string name="tdx_switch1_go">Agregar en Switch 1</string>
+    <string name="tdx_add_here">Agregar aquí de todos modos</string>
+    <string name="tdx_untested_title">No es un juego probado</string>
+    <string name="tdx_untested_body">%1$s (%2$s) no es uno de los juegos de Switch 2 para los que se hizo y probó esta app. Puede intentarlo con sus ajustes generales, pero quizá no arranque o se vea mal.</string>
+    <string name="tdx_add_anyway">Importar de todos modos</string>
 </resources>

@@ -1,5 +1,13 @@
 # Changelog de 3decker-NX
 
+## 1.4.8 (sin publicar)
+
+- **La app reconoce la consola del juego:** al agregar un juego, la app lee su código (01… es de Switch 1, 04… es de Switch 2) antes de copiar o descifrar nada. Si lo agregas en la consola equivocada te lo dice y lo pasa a la correcta con un toque (Agregar en Switch 1 / Agregar en Switch 2).
+- **Aviso de juego sin perfil:** si un juego de Switch 1 todavía no tiene perfil en 3decker-NX, te lo dice enseguida, con un botón para pedirlo (Ajustes › Ayuda › Pedir un juego). Un juego de Switch 2 que no está en la lista probada avisa antes de importarlo.
+- **Agregar juego en Todas las consolas:** la página Todas las consolas tiene su botón +. Eliges el archivo de cualquier consola y la app lo manda a la suya: Switch 1, Switch 2, GameCube y Wii, Wii U o 3DS.
+- **NSP y XCI de Switch 1:** si eliges un NSP cifrado o un XCI de Switch 1 en Agregar juego, la app ofrece agregar su carpeta a la Biblioteca, que es donde se leen (con las prod.keys de tu consola).
+- **Más claro en qué consola estás:** Home dice Switch 1 junto a la versión, el menú Consolas dice "ahora en Switch 1", y la parte de Switch 2 pide juegos de Switch 2 y explica dónde van los de Switch 1.
+
 ## 1.4.7 (2026-12-19)
 
 - **Reportes más privados:** el log que se adjunta a un reporte ya no deja ver nombres de carpetas con espacios (por ejemplo la carpeta donde guardas tus juegos o un mod). Antes una ruta con espacios podía pasar a medias.

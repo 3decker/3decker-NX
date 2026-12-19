@@ -185,7 +185,88 @@ public final class AllGamesActivity extends Activity {
                 .note(es() ? "El ícono de la app abre esta página en vez de Home. Atrás lleva a Home. También en Ajustes › App."
                         : "The app's icon opens this page instead of Home. Back goes to Home. Also in Settings › App.");
         card.addView(here.view);
+        content.addView(new View(this), new LinearLayout.LayoutParams(1, Ui.dp(this, 88)));   // 3DECKER-NX: room under the last row for Add game
+        frame.addView(addButton(), addPlace());
         scan();
+    }
+
+    // ---- 3DECKER-NX: Add game here: one button for every console; the file says which console it is for ----
+
+    private static final int PICK_ANY = 41;
+
+    private View addButton() {
+        ImageView b = new ImageView(this);
+        b.setImageDrawable(Ui.icon(this, R.drawable.ic_add, R.color.bn_on_banana));
+        int p = Ui.dp(this, 15);
+        b.setPadding(p, p, p, p);
+        b.setBackground(Ui.round(Ui.col(this, R.color.bn_banana), Ui.dp(this, 999), 0, 0));
+        b.setElevation(Ui.dp(this, 6));
+        b.setContentDescription(es() ? "Agregar juego" : "Add game");
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setOnClickListener(v -> {
+            dev.peanuts.ui.Toasts.makeText(this, es() ? "Elige el archivo del juego, de cualquier consola: la app sabe a cuál va." : "Pick the game's file, for any console: the app knows which one it goes to.", android.widget.Toast.LENGTH_LONG).show();
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.net.Uri.parse("content://com.android.externalstorage.documents/document/primary%3A")), PICK_ANY);
+        });
+        return b;
+    }
+
+    private FrameLayout.LayoutParams addPlace() {
+        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 60), Gravity.END | Gravity.BOTTOM);
+        fl.setMarginEnd(Ui.dp(this, 20));
+        fl.bottomMargin = Ui.dp(this, 20);
+        return fl;
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK_ANY || result != RESULT_OK || data == null || data.getData() == null) return;
+        android.net.Uri u = data.getData();
+        try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { /* a provider without lasting grants */ }
+        String path = PathUtil.documentToPath(u);
+        String name = path != null ? new java.io.File(path).getName() : TitleProbe.nameOf(this, u);
+        String ext = name == null || name.lastIndexOf('.') < 0 ? "" : name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT);
+        if (ext.matches("nup|nsp|xci|nsz|xcz")) { switchFile(path, u, name); return; }
+        String console = ext.matches("iso|rvz|gcz|wbfs|ciso|wia|gcm|nkit|dol|elf|tgc|wad") ? "GC / Wii" : ext.matches("wua|wud|wux|rpx") ? "Wii U"
+                : ext.matches("3ds|cia|cci|cxi|3dsx|z3dsx|app") ? "3DS" : null;
+        if (console == null) {
+            new dev.peanuts.ui.Sheet(this).setTitle(es() ? "No es un juego conocido" : "Not a known game file")
+                    .setMessage(es() ? name + " no es un archivo de juego que esta app conozca. Switch: .nup, .nsp, .xci; GameCube y Wii: .iso, .rvz, .wbfs; Wii U: .wua, .wud, .rpx; 3DS: .3ds, .cia."
+                            : name + " is not a game file this app knows. Switch: .nup, .nsp, .xci; GameCube and Wii: .iso, .rvz, .wbfs; Wii U: .wua, .wud, .rpx; 3DS: .3ds, .cia.")
+                    .setPositiveButton("OK", null).show();
+            return;
+        }
+        Runnable open = "GC / Wii".equals(console) && Gc.present() ? () -> ConsoleIntro.open(this, ConsoleIntro.GC, () -> Gc.open(this))
+                : "Wii U".equals(console) && WiiU.present() ? () -> ConsoleIntro.open(this, ConsoleIntro.WIIU, () -> WiiU.open(this))
+                : "3DS".equals(console) && N3ds.present() ? () -> ConsoleIntro.open(this, ConsoleIntro.N3DS, () -> N3ds.open(this)) : null;
+        dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(this).setTitle(es() ? "Un juego de " + console : "A " + console + " game")
+                .setMessage(es() ? name + " es un juego de " + console + ". Se agrega en la página de " + console + ": ábrela y agrega ahí la carpeta que lo contiene."
+                        : name + " is a " + console + " game. It is added on the " + console + " page: open it and add the folder that holds it there.");
+        if (open != null) sh.setPositiveButton(es() ? "Abrir " + console : "Open " + console, (d, w) -> open.run()).setNegativeButton(es() ? "Cancelar" : "Cancel", null);
+        else sh.setPositiveButton("OK", null);
+        sh.show();
+    }
+
+    /** A Switch file: its title ID (TitleProbe) says Switch 2 (the Switch 2 side adds it) or Switch 1 (Home adds it, as its own Add game would) */
+    private void switchFile(String path, android.net.Uri u, String name) {
+        new Thread(() -> {
+            String id = path != null ? TitleProbe.of(new java.io.File(path)) : TitleProbe.of(this, u);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                android.util.Log.i("nxnative", "All consoles › Add game: " + name + " is " + (id == null ? "an unknown title" : id));
+                if (id != null && id.startsWith("04") && S2.present()) {
+                    Intent i = new Intent().setClassName(this, "dev.nxnative.android.s2.MainActivity");
+                    if (path != null) i.putExtra("tdx_add_switch2_path", path);
+                    else i.putExtra("tdx_add_switch2_uri", u.toString()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(i);
+                    return;
+                }
+                MainActivity.fromSwitch2(path, path != null ? null : u.toString());
+                startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            });
+        }, "nx-all-add").start();
     }
 
     private boolean scanned;

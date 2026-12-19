@@ -67,6 +67,7 @@ public final class MainActivity extends Activity {
     private File pendingNsp;
     private String pendingNx;
     private NspImport nspImport;
+    private Uri pickedUri;   // 3DECKER-NX: the picked document a game came from (nupHere), handed to the Switch 1 side when the game is a Switch 1 one
     private File pendingGame;   // a game folder (or .nup) waiting for its pack folder
     private String pendingId;
     private static boolean bundledCompanions;   // CompanionFile.installBundled started in this process
@@ -1228,6 +1229,9 @@ public final class MainActivity extends Activity {
         if (fg != null) { fromFrontend(new File(fg)); return; }
         String ag = i.getStringExtra("add_game");   // Add game's own path for a picked folder or .nup (gamePicked), without the picker
         if (ag != null) { if (!needAccess(new File(ag))) gamePicked(new File(ag)); return; }
+        String fromS1 = i.getStringExtra("tdx_add_switch2_path"), fromS1Uri = i.getStringExtra("tdx_add_switch2_uri");   // 3DECKER-NX: a Switch 2 game picked on the Switch 1 side (its Add game)
+        if (fromS1Uri != null) { nupHere(Uri.parse(fromS1Uri)); return; }
+        if (fromS1 != null) { pickedUri = null; if (!needAccess(new File(fromS1))) gamePicked(new File(fromS1)); return; }
         String game = i.getStringExtra("game");
         if (game == null) return;
         File dir = new File(game);   // a game folder or a .nup (NUP.md)
@@ -2214,6 +2218,7 @@ public final class MainActivity extends Activity {
         String p = PathUtil.documentToPath(u);
         if (p == null) p = PathUtil.mediaPath(this, u);
         if (p == null) { nupHere(u); return; }
+        pickedUri = null;
         File f = new File(p);
         gamePicked(Nup.extOf(f.getName().toLowerCase(Locale.ROOT)) != null || PickedPath.importArchive(f.getName()) ? f : PackFind.dumpOf(f));
     }
@@ -2300,6 +2305,7 @@ public final class MainActivity extends Activity {
                     return;
                 }
                 if (relinkFor != null) { Game g = relinkFor; relinkFor = null; relinkTo(g, ff); return; }
+                pickedUri = u;
                 if (PickedPath.importArchive(ff.getName())) gamePicked(ff);
                 else addAll(List.of(ff), true);
             });
@@ -2621,7 +2627,7 @@ public final class MainActivity extends Activity {
      */
     private void gamePicked(File game) {
         if (relinkFor != null) { Game g = relinkFor; relinkFor = null; relinkTo(g, game); return; }
-        if (PickedPath.importArchive(game.getName()) && !game.isDirectory()) { nspImport = NspImport.start(this, game); return; }
+        if (PickedPath.importArchive(game.getName()) && !game.isDirectory()) { checkThen(game, () -> nspImport = NspImport.start(this, game)); return; }
         if (Nup.isNup(game) || Nup.wrongCase(game)) { nupPicked(game); return; }
         if (Pack.npdmOf(game) != null) { addAll(List.of(game), true); return; }
         List<File> found = PackFind.gamesIn(game);
@@ -2645,6 +2651,7 @@ public final class MainActivity extends Activity {
         final File game;
         String id, name, error;   // error: why it cannot be added (unreadable, no profile in this APK), in a sentence
         String plain;             // an NSP this app does not read (Nsp.Refused): what to tell the player; error is then the technical detail
+        boolean switch1;          // 3DECKER-NX: a Switch 1 game (TitleProbe.switch1Only): the Switch 1 side is offered first
         boolean unsupported;      // no profile in this APK
         boolean dump;             // a dump Prepare starts from (Pack.isDump)
         PackFind.Found pack;      // a pack that plays now or after the automatic shader update (Folders.find), null: none
@@ -2668,6 +2675,8 @@ public final class MainActivity extends Activity {
      */
     private void addAll(List<File> picked, boolean single) {
         Toast.makeText(this, single ? Tx.s(R.string.home_checking_name, picked.get(0).getName()) : Tx.n(R.plurals.home_checking_games, picked.size(), picked.size()), Toast.LENGTH_SHORT).show();
+        boolean keep = keepSwitch1;   // 3DECKER-NX: Add here anyway, for a Switch 1 game (switch1Offer)
+        keepSwitch1 = false;
         new Thread(() -> {
             List<Pick> out = new ArrayList<>();
             for (File g : picked) {
@@ -2681,6 +2690,7 @@ public final class MainActivity extends Activity {
                     android.util.Log.w("nxnative", "[RED] Add game: " + g.getName() + ": " + e);
                     continue;
                 }
+                if (single && !keep && TitleProbe.switch1Only(k.id)) { k.switch1 = true; continue; }   // 3DECKER-NX: a Switch 1 game: the Switch 1 side is offered first (added)
                 if (Profile.curated(k.id) == null && Profile.canGenerate(k.id)) {
                     k.found = DumpLayout.find(g);
                     if (k.found.error != null) { k.error = k.found.error; continue; }
@@ -2713,17 +2723,18 @@ public final class MainActivity extends Activity {
         if (single) {
             Pick k = picks.get(0);
             if (k.owner != null) { attached(k.game, k.owner); return; }
+            if (k.switch1) { switch1Offer(k.game, pickedUri, k.id, () -> { keepSwitch1 = true; addAll(List.of(k.game), true); }); return; }
             if (k.error != null) {
                 if (Nsp.CONVERT.equals(k.plain)) {
-                    nspImport = NspImport.start(this, k.game);
+                    checkThen(k.game, () -> nspImport = NspImport.start(this, k.game));
                 } else if (Nsp.ENCRYPTED.equals(k.plain)) {
                     boolean hasKeys = NspImport.keyFile(this).isFile();
-                    Ui.explain(this, k.game.getName(), hasKeys ? k.plain : Tx.s(R.string.home_nsp_keys_needed), k.error)
+                    checkThen(k.game, () -> Ui.explain(this, k.game.getName(), hasKeys ? k.plain : Tx.s(R.string.home_nsp_keys_needed), k.error)
                             .setNegativeButton(android.R.string.cancel, null)
                             .setPositiveButton(hasKeys ? R.string.home_decrypt_nsp : R.string.home_import_nsp_keys, (d, w) -> {
                                 if (hasKeys) nspImport = NspImport.start(this, k.game);
                                 else pickNspKeys(k.game);
-                            }).show();
+                            }).show());
                 } else if (k.plain != null) Ui.explain(this, Tx.s(R.string.home_cannot_use_this_nsp), k.plain, k.error).setPositiveButton(android.R.string.ok, null).show();
                 else error(k.error);
                 return;
@@ -3161,6 +3172,53 @@ public final class MainActivity extends Activity {
     void openLink(String url) {
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
         catch (android.content.ActivityNotFoundException e) { error(Tx.s(R.string.err_no_app_can_open, url)); }
+    }
+
+    /**
+     * 3DECKER-NX: before an NSP or XCI is decrypted or copied, its title ID (TitleProbe, a few KB read): a Switch 1 game is offered to the Switch 1 side
+     * (switch1Only: not the Switch 1 program of a Switch 2 Edition this APK runs), a Switch 2 game this APK has not tested says so, with Import anyway;
+     * anything else, or no ID, goes on (go)
+     */
+    private void checkThen(File game, Runnable go) {
+        Uri from = pickedUri;
+        new Thread(() -> {
+            String id = TitleProbe.of(game);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                Logs.i("nxnative", "Add game: " + game.getName() + " looks like " + (id == null ? "an unknown title" : id) + " before its import");
+                if (TitleProbe.switch1Only(id)) { switch1Offer(game, from, id, go); return; }
+                if (TitleProbe.untested(id)) {
+                    new PadFocus.Builder(this).setTitle(Words.s("tdx_untested_title", "Not a tested game"))
+                            .setMessage(Words.s("tdx_untested_body", "%1$s (%2$s) is not one of the Switch 2 games this app was made and tested for. It can still try it with its general settings, but it may not start or may look wrong.", game.getName(), id))
+                            .setPositiveButton(Words.s("tdx_add_anyway", "Import anyway"), (d, w) -> go.run())
+                            .setNegativeButton(android.R.string.cancel, null).show();
+                    return;
+                }
+                go.run();
+            });
+        }, "nx-title-probe").start();
+    }
+
+    private boolean keepSwitch1;   // 3DECKER-NX: the next addAll keeps a Switch 1 game here (Add here anyway)
+
+    /** 3DECKER-NX: a Switch 1 game picked here: the Switch 1 side is offered (toSwitch1); here: the add goes on here */
+    private void switch1Offer(File game, Uri from, String id, Runnable here) {
+        new PadFocus.Builder(this).setTitle(Words.s("tdx_switch1_title", "A Switch 1 game"))
+                .setMessage(Words.s("tdx_switch1_body", "%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there.", game.getName(), id))
+                .setPositiveButton(Words.s("tdx_switch1_go", "Add on Switch 1"), (d, w) -> toSwitch1(game, from, id))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setNeutralButton(Words.s("tdx_add_here", "Add here anyway"), (d, w) -> here.run()).show();
+    }
+
+    /** 3DECKER-NX: back to the Switch 1 side (its Home is under this one), which adds the game: by its path, or by the picked document */
+    private void toSwitch1(File game, Uri from, String id) {
+        try {   // the Switch 1 side's Home takes it (its fromSwitch2), by a call: its activity is exported, so an intent's extras could come from any app
+            Class.forName("dev.nxnative.android" + ".MainActivity").getMethod("fromSwitch2", String.class, String.class)
+                    .invoke(null, from == null ? game.getAbsolutePath() : null, from == null ? null : from.toString());
+        } catch (ReflectiveOperationException | RuntimeException e) { Logs.i("nxnative", "Add game: no Switch 1 side to hand " + id + " to: " + e); return; }
+        startActivity(new android.content.Intent().setClassName(this, "dev.nxnative.android" + ".MainActivity")
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        finish();
     }
 
     void error(String msg) { new PadFocus.Builder(this).setMessage(msg).setPositiveButton(android.R.string.ok, null).show(); }

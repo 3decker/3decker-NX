@@ -1579,7 +1579,7 @@
     <string name="hint_select">Select</string>
     <string name="hint_back">Back</string>
     <string name="hint_tap_move">Tap a place to move the game there, tap the game to put it down</string>
-    <string name="home_add_a_game_to_start">Add a game to start</string>
+    <string name="home_add_a_game_to_start">Add a Switch 2 game to start. Switch 1 games go on the Switch 1 side: the 3decker-NX button at the top.</string>
     <string name="game_host_a_world">Host a world</string>
     <string name="game_host_world_same_wi">Host a world - same Wi-Fi</string>
     <string name="game_host_world_internet">Host a world - Internet / Tailscale</string>
@@ -1675,7 +1675,7 @@
     <string name="home_update_needs_base">This file is an update for %1$s. Pick the base game’s file: the app combines the two into one NUP, then the game is prepared again. Saves stay.</string>
     <string name="home_key_file_failed">Could not import the key file. %1$s</string>
     <string name="home_key_file_saved">Key file imported.</string>
-    <string name="home_pick_dump_archive">Pick your game’s NUP, NSP, XCI, NSZ or XCZ file. An update file works too: the app then asks for the base game.</string>
+    <string name="home_pick_dump_archive">Pick your Switch 2 game’s NUP, NSP, XCI, NSZ or XCZ file. An update file works too: the app then asks for the base game.</string>
     <string name="home_importing_dump">Importing %1$s</string>
     <string name="home_dump_failed">Could not import this dump. %1$s</string>
 
@@ -1804,4 +1804,11 @@
     <string name="npu_return">Enable the NPU in the helper, then return here to recheck access.</string>
     <string name="npu_open_helper">Open helper</string>
     <string name="npu_manual">Already enabled manually…</string>
+    <string name="tdx_switch1_title">A Switch 1 game</string>
+    <string name="tdx_switch1_body">%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there.</string>
+    <string name="tdx_switch1_go">Add on Switch 1</string>
+    <string name="tdx_add_here">Add here anyway</string>
+    <string name="tdx_untested_title">Not a tested game</string>
+    <string name="tdx_untested_body">%1$s (%2$s) is not one of the Switch 2 games this app was made and tested for. It can still try it with its general settings, but it may not start or may look wrong.</string>
+    <string name="tdx_add_anyway">Import anyway</string>
 </resources>

@@ -3343,3 +3343,14 @@ and {} other builds	y {} compilaciones más
 {} build without a version name	{} compilación sin nombre de versión
 {} builds without a version name	{} compilaciones sin nombre de versión
 This is a Switch 1 game. Add it under Consoles › Switch 1: that side runs Switch 1 games, 32-bit ones too.	Este es un juego de Switch 1. Agrégalo en Consolas › Switch 1: ahí corren los juegos de Switch 1, también los de 32 bits.
+A Switch 2 game	Un juego de Switch 2
+{} is a Nintendo Switch 2 game ({}). Switch 2 games run on the Switch 2 side of this app: add it there.	{} es un juego de Nintendo Switch 2 ({}). Los juegos de Switch 2 corren en la parte de Switch 2 de esta app: agrégalo ahí.
+Add on Switch 2	Agregar en Switch 2
+No profile yet	Todavía sin perfil
+{} ({}) does not have a profile in 3decker-NX yet, so it cannot be played for now. You can ask for it in Settings › Help › Request a game.	Este juego, {} ({}), todavía no tiene perfil en 3decker-NX, así que no se puede jugar por ahora. Puedes pedirlo en Ajustes › Ayuda › Pedir un juego.
+Add it from a game folder	Agrégalo desde una carpeta de juegos
+{} is read from a game folder, with your console's prod.keys: add the folder that holds it in Settings › Library › Add folder.	{} se lee desde una carpeta de juegos, con las prod.keys de tu consola: agrega la carpeta que lo contiene en Ajustes › Biblioteca › Agregar carpeta.
+{} is read from a game folder, with your console's prod.keys: the app finds the game in it and prepares it. Add {} as a game folder?	{} se lee desde una carpeta de juegos, con las prod.keys de tu consola: la app encuentra el juego ahí y lo prepara. ¿Agregar {} como carpeta de juegos?
+Pick your Switch 1 game's .nup or .nsp file	Elige el archivo .nup o .nsp de tu juego de Switch 1
+Consoles · now on Switch 1	Consolas · ahora en Switch 1
+Switch 1 · {}	Switch 1 · {}

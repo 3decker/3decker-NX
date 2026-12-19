@@ -29,7 +29,7 @@ import java.util.Locale;
  * was added, so several folders go in one after another. A folder's row opens what it is with Remove, which takes it off the list and never touches its files,
  * and for builds Make default. The first-run setup and a build that misses its DLC open the picker of one kind directly ({@link #pick}).
  */
-final class LibraryFolders {
+public final class LibraryFolders {
     private LibraryFolders() {}
 
     /** One folder added while the Add sheet was open: what it shows under Added */
@@ -237,6 +237,9 @@ final class LibraryFolders {
             else if (!dev.nxnative.android.Compat.allFiles()) LibrarySettings.askAccess(a, k.hooks.accessNeed(FolderList.clean(path)).toString());
         });
     }
+
+    /** 3DECKER-NX: Add game's offer for a Switch 1 NSP or XCI it does not read (MainActivity.libraryOffer): the folder that holds it into the game folders, then a scan */
+    public static void addGameFolder(Activity a, String path) { picked(a, FolderKinds.GAMES, path, null); }
 
     private static void reopen(Activity a) {
         sheetOpen = true;

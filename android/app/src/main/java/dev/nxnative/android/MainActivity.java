@@ -318,7 +318,7 @@ public final class MainActivity extends Activity {
             String[] items = new String[words.size()];
             for (int i = 0; i < items.length; i++) items[i] = words.get(i) + "\n" + descriptions.get(i);
             dev.peanuts.ui.HomeBar.Item b = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiiu, "Consoles", String.join(", ", words) + " games", null,
-                    v -> new dev.peanuts.ui.Sheet(this).setTitle("Consoles").setItems(items, (d, w) -> opens.get(w).run()).setNegativeButton("Cancel", null).show());
+                    v -> new dev.peanuts.ui.Sheet(this).setTitle("Consoles · now on Switch 1").setItems(items, (d, w) -> opens.get(w).run()).setNegativeButton("Cancel", null).show());
             b.word.setText("Consoles");
             b.word.setVisibility(View.VISIBLE);
             bar.addView(b);
@@ -338,7 +338,7 @@ public final class MainActivity extends Activity {
         LinearLayout trailing = dev.peanuts.ui.Library.headerTools(this);
         headerButtons(trailing);
         // PEANUTS end
-        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "3decker-NX", Prefs.buildId(), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // PEANUTS: rebrand; homeHeader: the build line is no focus stop
+        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "3decker-NX", (S2.present() ? "Switch 1 · " : "") + Prefs.buildId(), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // PEANUTS: rebrand; homeHeader: the build line is no focus stop
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // PEANUTS: bottom screen (dev.peanuts.ui.BottomScreen)
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)
         fixGap(content, Ui.GAP);
@@ -619,6 +619,7 @@ public final class MainActivity extends Activity {
         if (fg != null) { fromFrontend(new File(fg)); return; }
         String ag = i.getStringExtra("add_game");   // Add game's own path for a picked folder or .nup (gamePicked), without the picker
         if (ag != null) { if (!needAccess(new File(ag))) gamePicked(new File(ag)); return; }
+        if (fromSwitch2Taken()) return;   // 3DECKER-NX: a Switch 1 game picked on the Switch 2 side (fromSwitch2)
         String game = i.getStringExtra("game");
         if (game == null) return;
         File dir = new File(game);   // a game folder or a .nup (NUP.md)
@@ -1164,7 +1165,7 @@ public final class MainActivity extends Activity {
 
     /** The file picker for a .nup used where it is (PickedNup) */
     void pickNupHere() {
-        dev.peanuts.ui.Toasts.makeText(this, "Pick your game's .nup or .nsp file", Toast.LENGTH_LONG).show();
+        dev.peanuts.ui.Toasts.makeText(this, "Pick your Switch 1 game's .nup or .nsp file", Toast.LENGTH_LONG).show();
         startActivityForResult(PickedNup.pickIntent(), PICK_NUP_HERE);
     }
 
@@ -1222,13 +1223,19 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 if (ff == null) {
+                    boolean relinking = relinkFor != null;
                     relinkFor = null;
-                    AlertDialog.Builder b = Ui.explain(this, "Cannot use this file", fe, u.toString()).setNegativeButton("OK", null);
-                    if (fs) b.setPositiveButton("Copy into the app", (d, w) -> GameCopy.copyNup(this, u));
-                    b.show();
+                    Runnable plain = () -> {
+                        AlertDialog.Builder b = Ui.explain(this, "Cannot use this file", fe, u.toString()).setNegativeButton("OK", null);
+                        if (fs) b.setPositiveButton("Copy into the app", (d, w) -> GameCopy.copyNup(this, u));
+                        b.show();
+                    };
+                    if (fs || relinking) plain.run();
+                    else consoleCheck(null, u, TitleProbe.nameOf(this, u), plain);   // 3DECKER-NX: an XCI or another console's game says so, not "not a .nup"
                     return;
                 }
                 if (relinkFor != null) { Game g = relinkFor; relinkFor = null; relinkTo(g, ff); return; }
+                pickedUri = u;
                 addAll(List.of(ff), true);
             });
         }, "nx-pick-nup").start();
@@ -1239,7 +1246,7 @@ public final class MainActivity extends Activity {
      * (Recent, Downloads) is used where it is (PickedNup), so the picker asks for a lasting read permission too
      */
     private void pickNup() {
-        dev.peanuts.ui.Toasts.makeText(this, "Pick your game's .nup or .nsp file", Toast.LENGTH_LONG).show();
+        dev.peanuts.ui.Toasts.makeText(this, "Pick your Switch 1 game's .nup or .nsp file", Toast.LENGTH_LONG).show();
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
@@ -1265,6 +1272,7 @@ public final class MainActivity extends Activity {
         if (request == PICK_NUP) {
             String p = PathUtil.documentToPath(data.getData());
             if (p == null) { nupHere(data.getData()); return; }   // Recent, Downloads: no path, but the file can be used where it is (PickedNup)
+            pickedUri = null;
             gamePicked(new File(p));
             return;
         }
@@ -1278,7 +1286,7 @@ public final class MainActivity extends Activity {
         File dir = new File(path);
         if (Folders.activityResult(this, request, dir)) return;
         if (PackUi.activityResult(this, request, dir)) return;
-        if (request == PICK_GAME) gamePicked(dir);
+        if (request == PICK_GAME) { pickedUri = null; gamePicked(dir); }
         else if (request == PICK_PACK && pendingGame != null) { pendingPackPick = dir; addWithPack(pendingGame, pendingId, dir); }
     }
 
@@ -1289,6 +1297,10 @@ public final class MainActivity extends Activity {
     private void gamePicked(File game) {
         if (relinkFor != null) { Game g = relinkFor; relinkFor = null; relinkTo(g, game); return; }
         if (Nup.isNup(game) || Nup.wrongCase(game)) { nupPicked(game); return; }
+        if (!game.isDirectory() && game.getName().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(xci|nsz|xcz)")) {   // 3DECKER-NX: not read by Add game: which console, and the Library's way
+            consoleCheck(game, null, game.getName(), () -> libraryOffer(game, null));
+            return;
+        }
         if (Pack.npdmOf(game) != null) { addAll(List.of(game), true); return; }
         List<File> found = PackFind.gamesIn(game);
         if (found.size() == 1) { gamePicked(found.get(0)); return; }
@@ -1384,7 +1396,13 @@ public final class MainActivity extends Activity {
         if (single) {
             Pick k = picks.get(0);
             if (k.error != null) {
-                if (k.plain != null) Ui.explain(this, "Cannot use this NSP", k.plain, k.error).setPositiveButton("OK", null).show();
+                Uri from = pickedUri;
+                if (k.unsupported && wrongConsole(k.id, k.game, from, k.game.getName())) return;   // 3DECKER-NX: a Switch 2 game, or one without a profile here
+                if (k.plain != null) {
+                    Runnable plain = Nsp.ENCRYPTED.equals(k.plain) ? () -> libraryOffer(k.game, from)
+                            : () -> Ui.explain(this, "Cannot use this NSP", k.plain, k.error).setPositiveButton("OK", null).show();
+                    consoleCheck(k.game, from, k.game.getName(), plain);   // 3DECKER-NX: its ticket says which game it is before anything else
+                }
                 else error(k.error);
                 return;
             }
@@ -1871,6 +1889,83 @@ public final class MainActivity extends Activity {
     void openLink(String url) {
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
         catch (android.content.ActivityNotFoundException e) { error("No app can open " + url); }
+    }
+
+    private static String[] fromSwitch2;   // 3DECKER-NX: {path, document} of a Switch 1 game the Switch 2 side handed over (its toSwitch1), taken by fromIntent
+
+    /** 3DECKER-NX: the Switch 2 side's hand-over of a Switch 1 game (by reflection, from dev.nxnative.android.s2.MainActivity.toSwitch1): a path or a picked document */
+    public static synchronized void fromSwitch2(String path, String uri) { fromSwitch2 = new String[] {path, uri}; }
+
+    private boolean fromSwitch2Taken() {
+        String[] h;
+        synchronized (MainActivity.class) { h = fromSwitch2; fromSwitch2 = null; }
+        if (h == null) return false;
+        if (h[1] != null) { nupHere(Uri.parse(h[1])); return true; }
+        pickedUri = null;
+        File f = new File(h[0]);
+        if (!needAccess(f)) gamePicked(f);
+        return true;
+    }
+
+    private Uri pickedUri;   // 3DECKER-NX: the picked document the game being added came from (nupHere), handed to the Switch 2 side when it is a Switch 2 game
+
+    /**
+     * 3DECKER-NX: a picked game's console, read before it is built (TitleProbe: its own ID, its ticket, or its name), off the main thread: a Switch 2 game is
+     * offered to the Switch 2 side, a Switch 1 game without a profile here says so at once; anything else, or no ID, runs otherwise
+     */
+    private void consoleCheck(File f, Uri u, String name, Runnable otherwise) {
+        new Thread(() -> {
+            String id = f != null ? TitleProbe.of(f) : TitleProbe.of(this, u);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                android.util.Log.i("nxnative", "Add game: " + name + " looks like " + (id == null ? "an unknown title" : id) + " before its build");
+                if (!wrongConsole(id, f, u, name)) otherwise.run();
+            });
+        }, "nx-title-probe").start();
+    }
+
+    /** 3DECKER-NX: what the console check says for id (consoleCheck); false when it says nothing (a Switch 1 game this app runs, or no ID) */
+    private boolean wrongConsole(String id, File f, Uri u, String name) {
+        if (id == null) return false;
+        if (id.startsWith("04") && Profile.of(id) == null) {
+            if (!S2.present()) return false;
+            new dev.peanuts.ui.Sheet(this).setTitle("A Switch 2 game")
+                    .setMessage(name + " is a Nintendo Switch 2 game (" + id + "). Switch 2 games run on the Switch 2 side of this app: add it there.")
+                    .setPositiveButton("Add on Switch 2", (d, w) -> {
+                        Intent i = new Intent().setClassName(this, "dev.nxnative.android.s2.MainActivity");
+                        if (u != null) i.putExtra("tdx_add_switch2_uri", u.toString()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        else if (f != null) i.putExtra("tdx_add_switch2_path", f.getAbsolutePath());
+                        startActivity(i);
+                    })
+                    .setNegativeButton("Cancel", null).show();
+            return true;
+        }
+        if (id.startsWith("01") && Profile.of(id) == null && Profile.otherPrograms(id).isEmpty()) {
+            new dev.peanuts.ui.Sheet(this).setTitle("No profile yet")
+                    .setMessage(name + " (" + id + ") does not have a profile in 3decker-NX yet, so it cannot be played for now. You can ask for it in Settings › Help › Request a game.")
+                    .setPositiveButton("Request a game", (d, w) -> openLink(dev.peanuts.ui.AboutData.REQUEST_GAME))
+                    .setNegativeButton("OK", null).show();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 3DECKER-NX: a Switch 1 game this app runs, in an NSP or XCI that Add game does not read (encrypted, or an XCI): the Library reads those, with the console's
+     * keys, from a game folder; the folder that holds it is offered as one (or, for a document without a path, where to add it)
+     */
+    private void libraryOffer(File f, Uri u) {
+        File dir = f == null || Nup.picked(f) ? null : f.getAbsoluteFile().getParentFile();
+        String name = f != null ? f.getName() : TitleProbe.nameOf(this, u);
+        dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(this).setTitle("Add it from a game folder");
+        if (dir == null) {
+            s.setMessage(name + " is read from a game folder, with your console's prod.keys: add the folder that holds it in Settings › Library › Add folder.")
+                    .setPositiveButton("OK", null).show();
+            return;
+        }
+        s.setMessage(name + " is read from a game folder, with your console's prod.keys: the app finds the game in it and prepares it. Add " + dir.getPath() + " as a game folder?")
+                .setPositiveButton("Add folder", (d, w) -> dev.peanuts.ui.LibraryFolders.addGameFolder(this, dir.getPath()))
+                .setNegativeButton("Cancel", null).show();
     }
 
     void error(String msg) { new dev.peanuts.ui.Sheet(this).setMessage(msg).setPositiveButton("OK", null).show(); }
