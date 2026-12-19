@@ -1,5 +1,9 @@
 # Changelog de 3decker-NX
 
+## 1.4.4 (sin publicar)
+
+- **Reportes con log:** al enviar un reporte de un cierre, un error gráfico o lentitud, la casilla **Adjuntar el log del juego** (marcada) manda también las primeras y últimas líneas del log, limpias: sin nombres de archivo, carpetas, llaves ni identificadores. Sale como comentario plegado en el reporte, para que se pueda ver qué falló.
+
 ## 1.4.3 (2026-12-19)
 
 - **Juegos de Switch de 32 bits:** algunos juegos de Switch son programas de 32 bits y hasta ahora no corrían. 3decker-NX trae el traductor de Peanuts Native (por Kyss007) que, al preparar el juego, pasa su código a 64 bits una sola vez. Los juegos de 32 y de 64 bits corren en la misma app; cada uno en su modo, sin que elijas nada.
