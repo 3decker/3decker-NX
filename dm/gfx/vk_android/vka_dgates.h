@@ -9,4 +9,5 @@
     X("DM_VK_UB_INC", 3u, 0) \
     X("DM_VK_GUEST_SPV_STRIDES", 4u, 0) \
     X("DM_VK_GUEST_SURFACE_CAPS", 4u, 0) \
+    X("DM_VK_PRESENT_CATCH_UP", 4u, 0) \
     X("DM_VK_UBO_NONUNIFORM", 4u, 0)
