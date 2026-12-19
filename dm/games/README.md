@@ -70,6 +70,24 @@ One row per profile; the notes are each profile's `README.md`.
 | [AI: THE SOMNIUM FILES](010089B00D09C000/README.md) | `010089B00D09C000` | 1.0.1 | 6.4.2 | Unity 2017.4.17f1 IL2CPP | NVN |
 | [AO Tennis 2](010047000E9AA000/README.md) | `010047000E9AA000` | 1.7.0 | 8.3.0 | Big Ant Studios' engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [New Super Mario Bros. U Deluxe](0100EA80032EA000/README.md) | `0100EA80032EA000` | 1.0.2 | 4.4.0 | Nintendo EPD (sead / agl), 32-bit | NVN |
+| [Metroid Prime 4: Beyond](010019A01E2F2000/README.md) | `010019A01E2F2000` | 1.1.0 | 19.3.15 | Retro Studios; profile from Banana Native via Cherry Native, untested | NVN |
+| [Apollo Justice: Ace Attorney Trilogy](010020D01B890000/README.md) | `010020D01B890000` | 1.0.1 | 15.3.2 | RE Engine; profile from Banana Native via Cherry Native, untested | NVN |
+| [Bloodstained: Curse of the Moon 2](01004680124E6000/README.md) | `01004680124E6000` | 1.3.2 | 10.6.0 | Inti Creates; profile from Banana Native via Cherry Native, untested | NVN |
+| [Cytus α](010063100B2C2000/README.md) | `010063100B2C2000` | 1.0.6 | 6.4.2 | Unity 2018 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
+| [Persona 5 Tactica](010087701B092000/README.md) | `010087701B092000` | 1.1.0 | ? | Unity 2021 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
+| [Super Nintendo Entertainment System – Nintendo Classics](01008D300C50C000/README.md) | `01008D300C50C000` | 6.0.0 | 20.5.21 | Nintendo SNES emulator (Lua UI); profile from Banana Native via Cherry Native, untested | NVN |
+| [The Rogue Prince of Persia](01008D9022462000/README.md) | `01008D9022462000` | 1.1.0 | 20.5.29 | Unity 6 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
+| [Sonic Superstars](01008F701C074000/README.md) | `01008F701C074000` | 1.1.8 | 16.2.0 | Sonic Team; profile from Banana Native via Cherry Native, untested | NVN |
+| [It Takes Two](010092A0172E4000/README.md) | `010092A0172E4000` | 1.0.3 | 13.3.5 | Unreal Engine 4; profile from Banana Native via Cherry Native, untested | NVN |
+| [South Park: The Stick of Truth](010095300B6A4000/README.md) | `010095300B6A4000` | 1.01 | 4.5.0 | Obsidian Onyx; profile from Banana Native via Cherry Native, untested | NVN |
+| [The Binding of Isaac: Rebirth](01009BC00C38A000/README.md) | `01009BC00C38A000` | 1.0 | 5.5.0 | own engine; profile from Banana Native via Cherry Native, untested | NVN |
+| [Kirby's Dream Buffet](0100A8E016236000/README.md) | `0100A8E016236000` | 1.0.0 | 13.3.0 | HAL (NintendoWare); profile from Banana Native via Cherry Native, untested | NVN |
+| [FINAL FANTASY VI](0100AA001415E000/README.md) | `0100AA001415E000` | 1.2.1_5 | 14.3.0 | Unity 2020 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
+| [FINAL FANTASY V](0100AA201415C000/README.md) | `0100AA201415C000` | 1.2.0_5 | 14.3.0 | Unity 2020 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
+| [Mario Golf: Super Rush](0100C9C00E25C000/README.md) | `0100C9C00E25C000` | 4.0.0 | 11.4.0 | Camelot (NintendoWare); profile from Banana Native via Cherry Native, untested | NVN |
+| [Twelve Minutes](0100CD701434C000/README.md) | `0100CD701434C000` | 1.0.1 | 12.3.7 | Unity 2019 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
+| [ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack](0100ED7012DB2000/README.md) | `0100ED7012DB2000` | 1.0.10 | 10.4.1 | Koei Tecmo; profile from Banana Native via Cherry Native, untested | NVN |
+| [Overcooked! All You Can Eat](0100F28011892000/README.md) | `0100F28011892000` | 1.0.12 | 10.4.1 | Unity; profile from Banana Native via Cherry Native, untested | NVN |
 | [ASTLIBRA Revision](0100F8D01A06E000/README.md) | `0100F8D01A06E000` | 1.1.0 | 16.2.0 | KEIZO's own engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [ASTRAL CHAIN](01007300020FA000/README.md) | `01007300020FA000` | 1.0.1 | 6.4.0 | PlatinumGames' engine | NVN |
 | [AI: THE SOMNIUM FILES - nirvanA Initiative](0100713016CCC000/README.md) | `0100713016CCC000` | 1.0.2 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |

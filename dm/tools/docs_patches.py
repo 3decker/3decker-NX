@@ -210,6 +210,8 @@ SWITCH_BINDING = [
      'why': "what the regions after it need, measured by the NSP script's region check; the host's cap is the default"}),
     ('shader_key_skip', '', {'what': 'control-section bytes left out of shader keys', 'now': 'game', 'goal': 'game', 'purpose': 'shaders',
      'why': "the engine shares one control section among shaders; leaving GLSLC's compile information out of every game's keys would change every shader key", 'checked': 'key test 2026-12-05, FC 27 on an AYN Thor (Turnip): without the row 32 or more first-menu shaders were not in the shader library, with it none'}),
+    ('shader_seadprim', '', {'what': "sead's primitive drawer shaders (/SystemData/primitive_drawer_nvn_shader.bin) read into the shader table", 'now': 'game', 'goal': 'game', 'purpose': 'shaders',
+     'why': "only the games that draw with them need them; read for every game, Super Mario Odyssey's table gained two shaders and its Prepare was refused", 'checked': 'PC split 2026-12-19: Odyssey 27984 shaders, its table exactly; New Super Mario Bros. U Deluxe 4799, its table exactly'}),
     ('ue_texture_pool', '', {'what': "Unreal's texture streaming pool", 'now': 'game', 'goal': 'game', 'purpose': 'memory', 'why': "the game's own budget, raised to its Windows value"}),
     ('present_interval', '', {'what': 'one frame per display tick', 'now': 'game', 'goal': 'game', 'purpose': 'frame rate', 'why': 'right only for games whose logic does not count frames'}),
     ('fps_hold', '', {'what': 'no frame held past the cap', 'now': 'game', 'goal': 'game', 'purpose': 'frame rate', 'why': "the game's pacing", 'checked': 'key test 2026-12-06, Hyrule Warriors: Age of Calamity on an AYN Thor (Turnip), the same battle for 3 minutes: with the key 0 of 34 frame groups at 30 fps, without it 14 of 27'}),
@@ -307,6 +309,8 @@ _TSB_CHECK = ("a check, not a fix and no repair: the rewriter's Unity 2018 Threa
               "and the profile's `rule unity_tsb <count>` row only makes a rewrite where it changes fewer loads than the cut rows it listed until 2026-12-07 a [RED] line")
 _NIER = {'class': 'enhance', 'why': '60 fps and its dynamic-resolution floor: the console runs it at 30'}
 PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why'[, 'retire': a repair's only]})
+    ('010095300B6A4000', 'South Park 60 fps target', {'class': 'enhance', 'why': '60 fps through the game\'s own frame-rate setter: the console runs it at 30 (profile from Banana Native via Cherry Native, untested here)'}),
+    ('0100A8E016236000', 'BaseSystem initialization before dependent Info setup', {'class': 'compat', 'why': "the game's own setup race: RewardGet.OnSetup caches the GamePauseManager BaseSystem creates, and on the host Info setup can run first (profile from Banana Native via Cherry Native, untested here)"}),
     ('0100AE00096EA000', 'Hyrule Warriors: Definitive Edition menu timing',
      {'class': 'enhance', 'why': 'optional lower FPS caps with normal menu timing; the game keeps its own pacing otherwise'}),
     ('0100152000022000', 'extra cups: cup table, track maps, names, pictures, pass check, cup select page 2, track records',
