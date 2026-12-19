@@ -109,7 +109,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('d.look = Colors.replace(d.look, look);', t)
         self.assertIn('d.look = Colors.replace(d.look, look);', (VIEW.parent / 'TouchColors.java').read_text(encoding='utf-8'))
         # a file of a later revision says what happens to what this version does not use
-        self.assertIn('if (b.revision > Pnc.REVISION) m.append(" Made by a newer Peanuts: what this version does not use is kept and goes out again with Export.");', page)
+        self.assertIn('if (b.revision > Pnc.REVISION) m.append(" Made by a newer 3decker-NX: what this version does not use is kept and goes out again with Export.");', page)   # 3DECKER-NX: rebrand
         # a .pnc's designs replacing one of the player's own are named before anything changes
         self.assertIn('List<String> designs = Pnc.replacedDesigns(b, prefs().getAll());', page)
 
@@ -263,7 +263,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('controls.onHome = () -> InGamePanel.toggle(this, false);', game)
         self.assertIn('controls.onCapture = () -> GameCapture.take(this, surface, controls.pictureRect(),', game)
         cap = (VIEW.parent / 'GameCapture.java').read_text(encoding='utf-8')
-        self.assertIn('Environment.DIRECTORY_PICTURES + "/Peanuts"', cap)
+        self.assertIn('Environment.DIRECTORY_PICTURES + "/3decker-NX"', cap)   # 3DECKER-NX: rebrand
         self.assertIn('PixelCopy.request(surface, src, bmp,', cap)   # src: the picture in the surface buffer's pixels
         self.assertIn('float sx = frame.width() / (float) surface.getWidth()', cap)
         # Presses and Add a button go through the editor model (its limit of 24 for the host)

@@ -73,7 +73,7 @@ class PlayOnTheTv(unittest.TestCase):
         self.assertLess(tv, swap)
         self.assertLess(swap, plain)
         # a launcher already on a TV (Samsung DeX) starts the game where it is
-        self.assertIn("role(launcher, launcher.getDisplay()) != ScreenRole.TV", start)
+        self.assertIn("role(launcher, dev.nxnative.android.Compat.display(launcher)) != ScreenRole.TV", start)   # 3DECKER-NX: Compat.display (Android 10)
         # the game knows it was started on the TV (Companion makes the screen it left black), and the app's icon brings it back there
         self.assertIn('new Intent(intent).putExtra(TV, true), tv.getDisplayId())', start)
         self.assertIn('GameReturn.startedOn(launcher, tv.getDisplayId());', start)

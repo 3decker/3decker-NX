@@ -66,7 +66,7 @@ class ThemeColours(unittest.TestCase):
         declared = set(re.findall(r'<attr name="(pn[A-Za-z0-9]+)" format="color" />', THEMES_XML.read_text(encoding='utf-8')))
         self.assertEqual(declared, attrs)
         s = styles()
-        self.assertEqual(sorted(s), sorted(['Classic', 'Black', 'Aurora', 'Contours', 'Horizon', 'Paper', 'Monochrome', 'Frost', 'Iridescent', 'Glass', 'GameArt', 'Winter']))
+        self.assertEqual(sorted(s), sorted(['Deck', 'Classic', 'Black', 'Aurora', 'Contours', 'Horizon', 'Paper', 'Monochrome', 'Frost', 'Iridescent', 'Glass', 'GameArt', 'Winter']))   # 3DECKER-NX: Deck, the fork's theme
         for name, items in s.items():
             self.assertEqual(set(items), attrs, name)
 
@@ -87,20 +87,25 @@ class ThemeColours(unittest.TestCase):
             ours = style.search((RES / ('values%s/peanuts_theme_banana.xml' % q)).read_text(encoding='utf-8'))
             self.assertEqual(ours.group(1), up.group(1), q)
             mine = dict(item.findall(ours.group(2)))
-            self.assertEqual({k: v for k, v in mine.items() if not k.startswith('pn')}, dict(item.findall(up.group(2))), q)
-            self.assertEqual({k: v for k, v in mine.items() if k.startswith('pn')}, {attr_of(n): '@color/pn_classic_' + n[3:] for n in upstream()}, q)
+            # 3DECKER-NX: the launch screen (the logo on navy), light bars off and the Deck theme's colours, since Deck is the default theme
+            self.assertIn('<item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/tdx_splash</item>', ours.group(2), q)   # an item with tools:targetApi, which item does not read
+            want = dict(item.findall(up.group(2)))
+            want.update({'android:windowLightStatusBar': 'false', 'android:windowLightNavigationBar': 'false'})
+            self.assertEqual({k: v for k, v in mine.items() if not k.startswith('pn')}, want, q)
+            self.assertEqual({k: v for k, v in mine.items() if k.startswith('pn')}, styles()['Deck'], q)
 
     def test_java_knows_every_theme_and_its_mark(self):
         java = THEMES_JAVA.read_text(encoding='utf-8')
         keys = re.findall(r'(\w+) = "([a-z]+)"', java.split('ALL')[0])
         names = {'classic': 'Classic', 'black': 'Black', 'aurora': 'Aurora', 'contours': 'Contours', 'horizon': 'Horizon', 'paper': 'Paper',
                  'mono': 'Monochrome', 'frost': 'Liquid frost', 'iridescent': 'Iridescent', 'glass': 'Lens', 'gameart': 'Game art', 'custom': 'Custom',
-                 'winter': 'Winter'}
+                 'winter': 'Winter', 'deck': '3decker'}   # 3DECKER-NX: the Deck theme, its mark the 3decker-NX logo (tdx_mark, every theme's)
         self.assertEqual(sorted(v for _, v in keys), sorted(names))
         for k, n in names.items():
             self.assertIn('return "%s";' % n, java) if k != 'classic' else None
-            if k != 'classic':
+            if k not in ('classic', 'deck'):
                 self.assertTrue((RES / 'drawable' / ('pn_icon_%s.xml' % k)).is_file(), k)
+        self.assertTrue((RES / 'drawable-nodpi' / 'tdx_mark.png').is_file())
 
 
 class Readable(unittest.TestCase):
@@ -543,7 +548,9 @@ class Parts(unittest.TestCase):
     def test_lens_moves_and_stops(self):
         back = self.src('Backdrop.java')
         self.assertIn('case Themes.GLASS: lens(c, ox, oy, fw, fh, vw, vh, t); break;', back)
-        self.assertIn('Themes.GLASS.equals(k) || Themes.WINTER.equals(k))) return false;\n        return !reduced(c);', back)
+        # 3DECKER-NX: the Deck theme moves too, with Living circuits on
+        self.assertIn('Themes.GLASS.equals(k) || Themes.WINTER.equals(k) || (Themes.DECK.equals(k) && dev.peanuts.PeanutsPrefs.livingCircuits(c)))) return false;', back)
+        self.assertIn('return false;   // 3DECKER-NX: the 3decker theme moves with Living circuits\n        return !reduced(c);', back)
         glass = self.src('Glass.java')
         self.assertIn('boolean live = now - liveAt >= LIVE_MS && Backdrop.live(r);', glass)
         self.assertIn('if (live || was == null || was != at) { e.setValue(at); v.invalidate(); }', glass)

@@ -183,7 +183,7 @@ final class OtherGames {
             AllGamesPlay.starting(a.getApplicationContext(), g.console + ":" + g.path);   // when it was played, and for how long (All consoles)
             a.startActivity(i);
         } catch (RuntimeException e) {
-            Toast.makeText(a, Lang.pick(a, "Could not start it: ", "No se pudo iniciar: ") + e.getMessage(), Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(a, Lang.pick(a, "Could not start it: ", "No se pudo iniciar: ") + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 }
