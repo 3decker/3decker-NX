@@ -6,12 +6,15 @@
   - **Batería / Equilibrado / Rendimiento:** un solo toque cambia el límite de fps y la resolución dinámica juntos (solo los que tiene el juego). Equilibrado vuelve a lo recomendado o a lo de siempre.
   - **La última vez:** cómo funcionó tu última partida (fps de media, en los momentos más lentos, bajones y si el teléfono se calentó), con un consejo que le corresponde.
   - **Comparar drivers:** juegas unos 3 minutos con cada uno de dos drivers, en la misma zona, y la tarjeta te muestra los dos resultados y cuál fue más fluido, con un botón para quedarte con cualquiera.
-  - **¿Cómo te funcionó? Repórtalo:** abre el formulario de GitHub con tu teléfono, el driver, los ajustes y tu última partida ya puestos.
+  - **¿Cómo te funcionó? Repórtalo:** envía un reporte en tres toques (qué pasó, estrellas, y ves todo lo que se envía antes de abrir GitHub).
 - **Después de jugar 5 minutos o más,** al volver a la pantalla principal la app pregunta una vez cómo te funcionó, con Ahora no y No volver a preguntar.
 - **Aviso de calor:** si el teléfono se calienta durante un minuto de juego, un aviso abajo ofrece bajar a 30 fps con un toque.
 - **Aviso de memoria:** antes de abrir un juego que necesita mucha memoria, si queda poca libre, la app te dice cuánta hay y que cierres otras apps, o juegas igual.
 - **Ajustes explicados:** debajo de los ajustes principales (resolución, upscaler, límite de fps, resolución dinámica, driver y otros) una línea dice qué ganas y qué pierdes.
-- **Español:** la ventana de Reportar este juego también sale en español.
+- **Enviar reporte:** desde la página del juego, después de jugar o cuando un juego se cierra solo, eliges qué pasó (se cerró, no compiló, se ve mal, va lento o funciona bien) y le das estrellas. La app llena sola el juego, el teléfono, la GPU, el driver, los ajustes y cómo funcionó tu última partida, y en un crash la causa que encontró. Antes de enviar ves cada línea: no incluye nombres de archivos, carpetas ni cuentas. Los reportes llegan, por categoría, a [3decker-NX-reports](https://github.com/3decker/3decker-NX-reports), y cada lunes un resumen junta los crashes que se repiten, los juegos peor calificados y qué driver va mejor en cada GPU, para mejorar los ajustes recomendados.
+- **Aviso de actualización:** si hay una versión nueva, al abrir la app sale una ventana con Actualizar y Más tarde (antes salía solo una vez y luego quedaba solo el icono de arriba).
+- **Pantalla de afuera del Fold:** el nombre y la versión ya no se parten letra por letra junto a los botones de arriba; si no caben, queda solo el logo (la versión está en Ajustes › App).
+- **Español:** la ventana de Reportar, los cuadros de la página del juego (Controles, Acompañante, Ayuda, Avanzado) y "min jugados" en Continuar ya salen en español. Las ventanas se ven más sólidas, sin que se lea la página de atrás.
 
 ## 1.3.9 (2026-12-18)
 
