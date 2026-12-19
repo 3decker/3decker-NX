@@ -1,5 +1,10 @@
 # Changelog de 3decker-NX
 
+## 1.4.7 (2026-12-19)
+
+- **Reportes más privados:** el log que se adjunta a un reporte ya no deja ver nombres de carpetas con espacios (por ejemplo la carpeta donde guardas tus juegos o un mod). Antes una ruta con espacios podía pasar a medias.
+- **Juegos de Switch 1 en la sección de Switch 2:** si agregas un juego de Switch 1 de 32 bits en Consolas › Switch 2, ahora te dice que lo agregues en Consolas › Switch 1 (antes decía "The Android host requires AArch64").
+
 ## 1.4.6 (2026-12-19)
 
 - **Descargas de mods con velocidad:** mientras baja un mod de GameBanana se ve el porcentaje, la velocidad y el tiempo que falta (por ejemplo "40% · 1.2 MB/s · faltan unos 2 min").
