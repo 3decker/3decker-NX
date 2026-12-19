@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Theme parts: a dialog's glass, the card's colour over what the device blurs behind it -->
+<!-- Theme parts: a dialog's glass, the card's colour over what the device blurs behind it. 3DECKER-NX: nearly solid (0.86 before): where the
+     device does not blur behind windows (the Fold) the page behind read through the dialog's text -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="?attr/pnCard" android:alpha="0.86" />
+    <item android:color="?attr/pnCard" android:alpha="0.97" />
 </selector>

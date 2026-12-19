@@ -63,7 +63,7 @@
         <item name="android:windowBackgroundBlurRadius" tools:targetApi="31">28dp</item>
         <item name="android:windowBlurBehindEnabled" tools:targetApi="31">true</item>
         <item name="android:windowBlurBehindRadius" tools:targetApi="31">10dp</item>
-        <item name="android:backgroundDimAmount">0.35</item>
+        <item name="android:backgroundDimAmount">0.6</item>   <!-- 3DECKER-NX: darker (0.35 before), the page behind stays back -->
         <item name="android:windowAnimationStyle">@style/PeanutsParts.DialogMotion</item>
     </style>
 

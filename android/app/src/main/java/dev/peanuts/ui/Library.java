@@ -449,7 +449,20 @@ public final class Library {
             TextView t = (TextView) v;
             int max = Math.round(t.getTextSize());
             t.setMaxLines(1);
-            fitWidth(t, max, Math.min(max - 1, PUi.dp(t.getContext(), 13)));   // 3DECKER-NX: shrinks to its width (Android's autosize needs a fixed height, which the header has not)
+            int min = Math.min(max - 1, PUi.dp(t.getContext(), 13));
+            fitWidth(t, max, min);   // 3DECKER-NX: shrinks to its width (Android's autosize needs a fixed height, which the header has not)
+            // 3DECKER-NX: a cover screen (the Fold's outer one) left the name and the build line a sliver beside the bar's buttons: they broke a letter or two a
+            // line ("3 / 3d / ec / …"). When the name does not fit even at its smallest, the name and the build line hide (invisible, so the bar keeps its
+            // place and nothing measures again) and the mark stays alone; Settings › App says the version
+            View col = t.getParent() instanceof LinearLayout && ((LinearLayout) t.getParent()).getOrientation() == LinearLayout.VERTICAL ? (View) t.getParent() : t;
+            col.addOnLayoutChangeListener((v2, l, top, r, b, ol, ot, or, ob) -> {
+                int room = col.getWidth() - col.getPaddingLeft() - col.getPaddingRight() - t.getTotalPaddingLeft() - t.getTotalPaddingRight();
+                if (room <= 0) return;
+                android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
+                p.setTextSize(min);
+                int vis = p.measureText(t.getText().toString()) <= room ? View.VISIBLE : View.INVISIBLE;
+                if (col.getVisibility() != vis) col.post(() -> col.setVisibility(vis));
+            });
             return true;
         }
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) if (oneLine(((ViewGroup) v).getChildAt(i))) return true;
@@ -1840,7 +1853,7 @@ public final class Library {
         n.setEllipsize(TextUtils.TruncateAt.END);
         words.addView(n);
         dev.peanuts.launch.PlayLedger.Entry e = play(r.id());
-        if (e != null) words.addView(PUi.text(a, HomeViews.playLine(e.ms, e.lastRun)[0] + " played", 13, R.color.bn_text_2, 500));
+        if (e != null) words.addView(PUi.text(a, HomeViews.playLine(e.ms, e.lastRun)[0] + " " + Lang.any(a, "played"), 13, R.color.bn_text_2, 500));
         LinearLayout.LayoutParams wl = PUi.weight();
         wl.leftMargin = PUi.dp(a, 12);
         wl.rightMargin = PUi.dp(a, 8);
@@ -2967,7 +2980,7 @@ public final class Library {
             if (pl[i].isEmpty()) continue;
             if (i == 2) sb.append("    ");
             int from = sb.length();
-            sb.append(pl[i]);
+            sb.append(i % 2 == 1 ? " " + Lang.any(a, pl[i].trim()) : pl[i]);   // 3DECKER-NX: "played" and "last time" in Spanish (the page walk knows only whole texts)
             sb.setSpan(new ForegroundColorSpan(PUi.col(a, i % 2 == 0 ? R.color.bn_text : R.color.bn_text_2)), from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             if (i % 2 == 0) sb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }

@@ -223,6 +223,8 @@ public final class GamePage {
     /** 3DECKER-NX: a tile's line in the app's language, part by part ("Recommended, SGSR 1, 60 fps"): the page walk (Lang) only takes a whole line of es.tsv */
     private static CharSequence parts(android.content.Context c, CharSequence line) {
         if (!(line instanceof String)) return line;
+        String whole = Lang.any(c, (String) line);   // a line with a comma of its own ("Share log, title ID and folders") is one row
+        if (!whole.equals(line)) return whole;
         String[] ps = ((String) line).split(", ");
         for (int i = 0; i < ps.length; i++) ps[i] = Lang.any(c, ps[i]);
         return String.join(", ", ps);
@@ -1189,8 +1191,10 @@ public final class GamePage {
                     return GameAreas.line(switches.containsKey("Rumble") ? (switches.get("Rumble") ? "Rumble on" : "Rumble off") : null,
                             map == null ? null : map.startsWith("As in Settings") ? "buttons as in Settings" : "own buttons");
                 }
-                case GameAreas.COMPANION:
-                    return sv("Companion");
+                case GameAreas.COMPANION: {   // 3DECKER-NX: in Spanish before it is cut short (a cut line matches no row)
+                    CharSequence cv = values.get("Companion");
+                    return GameAreas.shortValue(cv == null ? null : Lang.any(a, cv.toString().trim()));
+                }
                 case GameAreas.BUILD:
                     return f.sheet != null ? f.sheet.tileLine() : f.built ? "Rebuild, import again" : "Not built yet";
                 case GameAreas.FILES:
