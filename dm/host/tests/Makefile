@@ -256,6 +256,12 @@ $(B)/zstddec.o: ../../third_party/zstd/zstddeclib.c | $(B)
 	$(CLANG) -O2 -w -c -o $@ $<
 $(B)/t_fs: t_fs.c t_fs_stub.c ../hle_fs.c ../save_sync.c ../save_sync.h ../hle_bigstack.c ../hle.h ../dm.h ../nup_image.h ../nsp_toc.h nup_fixture_zst.h $(B)/zstddec.o $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wno-unused-function -DDM_NUP_ZSTD -I.. $(GINC) -o $@ t_fs.c t_fs_stub.c ../hle_bigstack.c ../save_sync.c $(B)/zstddec.o
+# An LZ4B file of a NUP package read in place, by blocks; with "<file>.nup:<selector> [largest MiB]" it reads a real package
+$(B)/t_nup_lz4b: t_nup_lz4b.c ../nup_image.h ../nsp_toc.h ../romfs_image.h ../../peanuts/import/nx_crypto.c $(B)/zstddec.o | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -DDM_NUP_ZSTD -I.. -o $@ t_nup_lz4b.c ../../peanuts/import/nx_crypto.c $(B)/zstddec.o -lpthread
+.PHONY: nup-lz4b
+nup-lz4b: $(B)/t_nup_lz4b
+	$(B)/t_nup_lz4b
 # Manual check of the NUP reader against a real dump (not in run): build/t_nup_dump <file>.nup:<selector> <RomFS folder>
 $(B)/t_nup_dump: t_nup_dump.c t_fs_stub.c ../hle_fs.c ../save_sync.c ../hle_bigstack.c ../nup_image.h ../nsp_toc.h ../romfs_image.h $(B)/zstddec.o $(GAME_H) | $(B)
 	$(CLANG) -O2 -Wno-unused-function -DDM_NUP_ZSTD -I.. $(GINC) -o $@ t_nup_dump.c t_fs_stub.c ../hle_bigstack.c ../save_sync.c $(B)/zstddec.o
