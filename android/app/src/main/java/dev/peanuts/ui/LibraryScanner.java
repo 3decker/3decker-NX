@@ -61,6 +61,7 @@ final class LibraryScanner {
      *  UNKNOWN: no profile, or the reflective read of its builds failed (never blocks Build; the sheet just has nothing extra to say) */
     enum VersionState { NOT_IN_APP, FILE_GONE, UNSUPPORTED, SUPPORTED_OTHER, RECOMMENDED, UNKNOWN }
     private static final String PROBE_CACHE_VER = "|v2";   // bump when probe output changes so older cached entries re-probe once after an update
+    private final List<String[]> skipped = new ArrayList<>();
     private static final Pattern HEX16 = Pattern.compile("(?<![0-9A-Fa-f])([0-9A-Fa-f]{16})(?![0-9A-Fa-f])");
     private static final Set<String> EXT = new HashSet<>(Arrays.asList(".nsp", ".xci", ".nsz", ".xcz", ".nup"));   // .nsz / .xcz: compressed with nsz (issue #149)
 
@@ -133,9 +134,21 @@ final class LibraryScanner {
     LibraryScanner(Context c) { ctx = c.getApplicationContext(); }
 
     /** The whole library, titles sorted by name (reads files and the network for names: off the main thread) */
+    /**
+     * 3DECKER-NX: the files the last scan found in the game folders and left out, each with why (a NOT_* reason), for Home's "N files not shown" sheet:
+     * a file the importer could not read and whose name has no title ID, an update or DLC whose base game is not in the folders, and an archive (zip, rar, 7z)
+     * that has to be unpacked first. Other files are not games and are not listed
+     */
+    static final String NOT_UNREADABLE = "Could not read it: the file may be damaged or not finished copying, or your keys may be older than the game.",
+            NOT_NO_BASE = "An update or DLC: its base game is not in your folders. Add the base game and both show as one.",
+            NOT_ARCHIVE = "A compressed archive: unpack it first, then Rescan.";
+    static volatile List<String[]> notShown = java.util.Collections.emptyList();
+    private static final Set<String> ARCHIVE = new HashSet<>(Arrays.asList(".zip", ".rar", ".7z"));
+
     List<Title> scan() {
         loadCache();
         List<Source> sources = new ArrayList<>();
+        skipped.clear();
         java.util.Set<String> seen = new java.util.HashSet<>();   // a folder inside another of the lists (Switch and Switch/Updates): each file once
         List<Upstream.Entry> list = Upstream.games(ctx);
         directNsps.clear();
@@ -152,6 +165,9 @@ final class LibraryScanner {
         }
         saveCache();
         Map<String, Title> titles = group(sources);
+        Set<String> orphan = new HashSet<>();
+        for (Source x : sources) if (x.kind != BASE && !switch2(x.appId) && !titles.containsKey(x.appId) && orphan.add(x.file.getPath())) skipped.add(new String[] { x.file.getName(), NOT_NO_BASE });
+        notShown = java.util.Collections.unmodifiableList(new ArrayList<>(skipped));
         for (Title t : titles.values()) {   // a plaintext NSP builds with its own game version (BuildService.stepImport): only what it holds itself
             if (t.base == null || !t.base.plainNsp) continue;
             t.updates.removeIf(x -> !samePath(x.file.getPath(), t.base.file.getPath()));
@@ -370,7 +386,11 @@ final class LibraryScanner {
                 if (!seen.add(f.getAbsolutePath())) return;
                 String l = f.getName().toLowerCase(Locale.ROOT);
                 int dot = l.lastIndexOf('.');
-                if (dot > 0 && EXT.contains(l.substring(dot))) out.addAll(probe(f));
+                if (dot > 0 && EXT.contains(l.substring(dot))) {
+                    List<Source> got = probe(f);
+                    if (got.isEmpty()) skipped.add(new String[] { f.getName(), NOT_UNREADABLE });
+                    out.addAll(got);
+                } else if (dot > 0 && ARCHIVE.contains(l.substring(dot)) && f.length() > 64L << 20) skipped.add(new String[] { f.getName(), NOT_ARCHIVE });   // 64 MB and up: a game, not a mod or a save
             }
         });
     }

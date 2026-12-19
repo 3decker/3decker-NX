@@ -259,7 +259,7 @@ public final class DriverActivity extends Activity {
         card.addView(PUi.text(this, "★ " + (es ? ad.es : ad.en), 17, R.color.bn_text, 700));
         String sure = es ? (ad.confidence == DriverAdvice.HIGH ? "Confianza alta" : ad.confidence == DriverAdvice.MEDIUM ? "Confianza media" : "Confianza baja")
                 : (ad.confidence == DriverAdvice.HIGH ? "High confidence" : ad.confidence == DriverAdvice.MEDIUM ? "Medium confidence" : "Low confidence");
-        PUi.add(card, PUi.small(this, PUi.joined((es ? "Para tu " : "For your ") + gpu, sure)), 2);
+        PUi.add(card, PUi.small(this, PUi.joined((es ? "Para tu " : "For your ") + gpu, sure, (es ? "revisado en " : "reviewed in ") + DriverAdvice.REVIEWED)), 2);   // 3DECKER-NX: how fresh the advice is
         PUi.add(card, PUi.body(this, es ? ad.whyEs : ad.whyEn), 8);
         if (ad.altEn != null) PUi.add(card, PUi.small(this, es ? ad.altEs : ad.altEn), 6);
         // what it is now, and the buttons

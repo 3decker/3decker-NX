@@ -50,6 +50,22 @@ public final class GameReturn {
     public static boolean back(Activity home, Intent launch) {
         if (launch == null || !Intent.ACTION_MAIN.equals(launch.getAction()) || !launch.hasCategory(Intent.CATEGORY_LAUNCHER)) return false;
         if (launch.getExtras() != null && !launch.getExtras().isEmpty()) return false;
+        return resume(home);
+    }
+
+    /**
+     * 3DECKER-NX: the title ID of the game whose process runs now (suspended behind Home, as a console's "the game is still open"), null when none. Home's
+     * Continue says "Back to the game" for it and {@link #resume} goes back to it
+     */
+    public static String running(Context c) {
+        if (!processAlive(c, GAME_PROCESS, -1)) return null;
+        String t = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("title_id", null);
+        int pid = runningPid(record(c), t);
+        return pid > 0 && processAlive(c, GAME_PROCESS, pid) ? t : null;
+    }
+
+    /** Starts the running game's screen again (its "Paused" screen shows); false when no remembered game runs. The launcher's start and Home's Continue */
+    public static boolean resume(Activity home) {
         if (!processAlive(home, GAME_PROCESS, -1)) return false;
         SharedPreferences p = home.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         // The game that runs must be the remembered one: its own run record names it and its process (last-exit.txt, a few short lines the game writes at

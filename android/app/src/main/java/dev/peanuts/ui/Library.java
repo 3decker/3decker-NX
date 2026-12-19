@@ -1512,6 +1512,22 @@ public final class Library {
             if (chipRow.getChildCount() > 0) hlp.leftMargin = PUi.dp(a, 8);
             chipRow.addView(hideB, hlp);
         }
+        java.util.List<String[]> notShown = LibraryScanner.notShown;
+        if (!notShown.isEmpty()) {   // 3DECKER-NX: the game files the scan left out, and why (a player otherwise sees a game missing with no reason)
+            Button nsB = PUi.button(a, Lang.any(a, "{} files not shown").replace("{}", String.valueOf(notShown.size())), PUi.Kind.QUIET, v -> {
+                Haptics.play(v, Haptics.Word.CLICK);
+                StringBuilder sb = new StringBuilder();
+                for (String[] f : notShown) { if (sb.length() > 0) sb.append("\n\n"); sb.append(f[0]).append("\n").append(Lang.any(a, f[1])); }
+                new Sheet(a).setTitle(Lang.any(a, "Files not shown")).setMessage(sb).setPositiveButton("OK", null).show();
+            });
+            nsB.setOnKeyListener(shoulders);
+            focusRing(nsB, Color.TRANSPARENT);
+            track(nsB, "notshown", null);
+            LinearLayout.LayoutParams nlp = PUi.wrap();
+            nlp.gravity = Gravity.CENTER_VERTICAL;
+            if (chipRow.getChildCount() > 0) nlp.leftMargin = PUi.dp(a, 8);
+            chipRow.addView(nsB, nlp);
+        }
         if (chipRow.getChildCount() == 0) { HomeDock dk = HomeDock.of(frame()); if (dk != null) dk.pinTabs(null, null); }
         Row last = filter == ALL && find.isEmpty() ? lastPlayed(rows) : null;   // Continue: the game played last
         View goOn = last != null && !docked() ? continuePill(last) : null;
@@ -1762,7 +1778,8 @@ public final class Library {
         p.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 30), PUi.dp(a, 30)));
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(PUi.text(a, "Continue", 11, R.color.bn_accent, 800));
+        boolean open = r.id().equalsIgnoreCase(String.valueOf(dev.peanuts.GameReturn.running(a)));   // 3DECKER-NX: the game is still open behind Home
+        words.addView(PUi.text(a, open ? "Still open" : "Continue", 11, R.color.bn_accent, 800));
         TextView n = PUi.text(a, r.name(), 14, R.color.bn_text, 700);
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
@@ -1776,7 +1793,7 @@ public final class Library {
         p.setFocusable(true);
         p.setClickable(true);
         p.setContentDescription("Continue " + r.name());
-        p.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); play(r); });
+        p.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); if (!open || !dev.peanuts.GameReturn.resume(a)) play(r); });
         p.setOnKeyListener(shoulders);
         track(p, "continue", null);
         return p;
@@ -1847,7 +1864,8 @@ public final class Library {
         c.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 64), PUi.dp(a, 64)));
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(PUi.text(a, "Continue", 12, R.color.bn_accent, 800));
+        boolean open = r.id().equalsIgnoreCase(String.valueOf(dev.peanuts.GameReturn.running(a)));   // 3DECKER-NX: the game is still open behind Home: Back to the game
+        words.addView(PUi.text(a, open ? "Still open" : "Continue", 12, R.color.bn_accent, 800));
         TextView n = PUi.text(a, r.name(), 17, R.color.bn_text, 800);
         n.setMaxLines(2);
         n.setEllipsize(TextUtils.TruncateAt.END);
@@ -1858,7 +1876,7 @@ public final class Library {
         wl.leftMargin = PUi.dp(a, 12);
         wl.rightMargin = PUi.dp(a, 8);
         c.addView(words, wl);
-        Button go = PUi.button(a, "Play", PUi.Kind.PRIMARY, v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); play(r); });
+        Button go = PUi.button(a, open ? "Back to the game" : "Play", PUi.Kind.PRIMARY, v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); if (!open || !dev.peanuts.GameReturn.resume(a)) play(r); });
         go.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, R.drawable.ic_play, R.color.bn_on_banana), null, null, null);
         go.setCompoundDrawablePadding(PUi.dp(a, 6));
         c.addView(go, PUi.wrap());

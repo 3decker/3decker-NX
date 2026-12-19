@@ -3246,3 +3246,13 @@ You have {}. The new version brings fixes and improvements; its notes are on the
 Other app	App distinta
 The language of the app's own pages: Automatic follows the phone, Español shows them in Spanish. Games keep their Console language.	El idioma de las páginas de la app: Automático sigue al teléfono, Español las muestra en español. Los juegos mantienen su Idioma de la consola.
 Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions.	Pide que se añada un juego: abre la página de Ideas de las Discussions de la app en GitHub.
+While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	Mientras carga, la opción "Pausar carga USB PD" de Game Booster hace funcionar el teléfono desde el cargador sin calentar la batería.
+Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	El modo Batería está activado en el panel de juegos del teléfono: este juego va a 30 fps, más fresco y con más batería.
+Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	Driver de GPU distinto a la última vez: prepara de nuevo los shaders de este juego, así que los primeros minutos pueden dar tirones. Va mejorando mientras juegas.
+It ran {} minutes on Turnip before it closed. If it keeps closing after a while, try the system driver: the game's page, GPU driver.	Funcionó {} minutos con Turnip antes de cerrarse. Si se sigue cerrando al rato, prueba el driver del sistema: página del juego, Driver de GPU.
+Could not read it: the file may be damaged or not finished copying, or your keys may be older than the game.	No se pudo leer: el archivo puede estar dañado o sin terminar de copiarse, o tus claves pueden ser más antiguas que el juego.
+An update or DLC: its base game is not in your folders. Add the base game and both show as one.	Una actualización o DLC: su juego base no está en tus carpetas. Añade el juego base y se mostrarán juntos.
+A compressed archive: unpack it first, then Rescan.	Un archivo comprimido: descomprímelo primero y luego Volver a buscar.
+{} files not shown	{} archivos no mostrados
+Files not shown	Archivos no mostrados
+Still open	Sigue abierto

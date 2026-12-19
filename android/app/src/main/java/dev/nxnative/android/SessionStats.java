@@ -31,9 +31,13 @@ final class SessionStats {
     private static String id, driver;
     private static int[] hist = new int[241];
     private static int samples, maxThermal;
-    private static long runMs, lastTick, sinceFlush, hotSince;
+    private static long runMs, lastTick, sinceFlush, hotSince, headroomAt;
+    private static float headroom = Float.NaN;   // the last forecast read (PowerManager.getThermalHeadroom, at most once every 10 s: sooner gives NaN)
     private static double sum;
-    private static boolean thermalSaid;
+    private static boolean thermalSaid, driverChanged;
+
+    /** 3DECKER-NX: this session's driver is not the one the last session of this game ran with (its shader caches are another driver's) */
+    static boolean driverChanged() { return driverChanged; }
     private static final float[] RATE = new float[6];
 
     /** The listener GameActivity gives: the phone has been warm (THERMAL_WARN or more) for a minute of play, once a session */
@@ -56,7 +60,8 @@ final class SessionStats {
         }
         int t = thermal(a);
         if (t > maxThermal) maxThermal = t;
-        if (t >= THERMAL_WARN) {
+        int w = Math.max(t, forecast(a, now));   // 3DECKER-NX: the heat notice also from the forecast: some phones say NONE while they already slow down
+        if (w >= THERMAL_WARN) {
             if (hotSince == 0) hotSince = now;
             if (!thermalSaid && now - hotSince >= THERMAL_HOLD_MS && hot != null) { thermalSaid = true; hot.hot(t); }
         } else hotSince = 0;
@@ -71,9 +76,31 @@ final class SessionStats {
 
     private static void reset(Context c) {
         hist = new int[241];
-        samples = 0; maxThermal = 0; runMs = 0; lastTick = 0; sinceFlush = 0; hotSince = 0; sum = 0; thermalSaid = false;
+        samples = 0; maxThermal = 0; runMs = 0; lastTick = 0; sinceFlush = 0; hotSince = 0; sum = 0; thermalSaid = false; headroom = Float.NaN; headroomAt = 0;
         GpuDriver.Info i = GpuDriver.selected(c, id);
         driver = i != null ? i.label() : "System";
+        Map<String, String> last = read(c, id);   // 3DECKER-NX: the last session's driver: another one now builds its shaders again
+        driverChanged = last != null && last.get("driver") != null && !last.get("driver").equals(driver);
+    }
+
+    /**
+     * The thermal status the headroom forecast for the next 10 s means (Google's reading: 0.85 light, 0.95 moderate, 1.0 severe), 0 without one. Read at most
+     * once every 10 s; the overlay reads it too, so a NaN (read too soon) keeps the last value
+     */
+    static int forecast(Context c, long now) {
+        if (now - headroomAt >= 10_000) {
+            headroomAt = now;
+            try {
+                float h = Compat.headroom((PowerManager) c.getSystemService(Context.POWER_SERVICE), 10);
+                if (!Float.isNaN(h)) headroom = h;
+            } catch (RuntimeException e) { /* no forecast on this phone */ }
+        }
+        return headroomStatus(headroom);
+    }
+
+    static int headroomStatus(float h) {
+        if (Float.isNaN(h)) return 0;
+        return h >= 1.0f ? PowerManager.THERMAL_STATUS_SEVERE : h >= 0.95f ? PowerManager.THERMAL_STATUS_MODERATE : h >= 0.85f ? PowerManager.THERMAL_STATUS_LIGHT : 0;
     }
 
     private static int thermal(Context c) {

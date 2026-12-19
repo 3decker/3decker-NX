@@ -33,7 +33,7 @@ class Wiring(unittest.TestCase):
 
     def test_the_release_takes_no_test_source(self):
         """update.txt and a release in a folder name where an update comes from: never in the release"""
-        self.assertIn('if (BuildConfig.NX_RELEASE) return m;', read(self.UPDATER))
+        self.assertIn('if (BuildConfig.NX_RELEASE && !BuildConfig.APPLICATION_ID.endsWith(".test")) return m;', read(self.UPDATER), 'only the side-by-side test app (never published) reads update.txt')
         self.assertIn('on = BuildConfig.NX_RELEASE || !o.containsKey("dir") ? null', read(UPDATE / 'TestRelease.java'))
         self.assertIn('if (BuildConfig.NX_RELEASE) return true;', read(self.UI / 'UpdatePage.java'))
         self.assertIn('!BuildConfig.NX_RELEASE', [l for l in read(APP / 'main/java/dev/nxnative/android/MainActivity.java').splitlines() if 'release_page_sample' in l][0])

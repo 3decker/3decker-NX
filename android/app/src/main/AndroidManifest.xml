@@ -226,5 +226,7 @@
         <provider android:name="dev.peanuts.ui.ThemeStart$Game" android:authorities="${applicationId}.theme.game" android:exported="false" android:initOrder="100" android:process=":game" />
         <provider android:name="dev.peanuts.ui.ThemeStart$Readiness" android:authorities="${applicationId}.theme.readiness" android:exported="false" android:initOrder="100" android:process=":readiness" />
         <!-- PEANUTS end -->
+        <!-- 3DECKER-NX: Game Mode: the app follows Battery and Performance from the game panel, Android does not downscale or cap it (res/xml/game_mode_config.xml) -->
+        <meta-data android:name="android.game_mode_config" android:resource="@xml/game_mode_config" />
     </application>
 </manifest>

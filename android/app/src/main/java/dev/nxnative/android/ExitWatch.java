@@ -296,6 +296,8 @@ final class ExitWatch {
                 String likely = LogDigest.likely(v, end.why);
                 FixFinder.Fix fix = FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
                 String text = err != null ? ExitNotice.errorMessage(rec.get("name"), err.player, err.todo, err.id) : ExitNotice.message(rec.get("name"), end.why, likely);
+                String tip = turnipTip(a, rec, end);   // 3DECKER-NX: a crash after a while on Turnip (Mesa issue 7033: closes every 15-20 min, not on the system driver)
+                if (tip != null) text = text + "\n\n" + tip;
                 AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(ExitNotice.TITLE).setMessage(text)
                         .setPositiveButton("OK", null);
                 AlertDialog[] self = new AlertDialog[1];
@@ -324,6 +326,21 @@ final class ExitWatch {
                 showing = self[0] = b.show();
             });
         }, "exit-digest").start();
+    }
+
+    /**
+     * 3DECKER-NX: the notice's line for a game that ran 10 minutes or more on a Turnip driver before it stopped (not a memory kill): Turnip builds have closed games
+     * after 15-20 minutes where the system driver did not, so it names the system driver to try. Null otherwise
+     */
+    static String turnipTip(Context c, Map<String, String> rec, End end) {
+        if (end == null || end.reason == ApplicationExitInfo.REASON_LOW_MEMORY || end.background) return null;
+        Map<String, String> last = SessionStats.read(c, rec.get("title"));
+        if (last == null) return null;
+        String drv = String.valueOf(last.get("driver"));
+        long ended = num(last.get("ended")), start = num(rec.get("start"));   // milliseconds: ExitWatch.num (a long)
+        if (!drv.toLowerCase(Locale.ROOT).contains("turnip") || SessionStats.num(last, "seconds") < 600 || start <= 0 || ended < start) return null;   // this run's session, on Turnip, 10 min or more
+        return dev.peanuts.ui.Lang.any(c, "It ran {} minutes on Turnip before it closed. If it keeps closing after a while, try the system driver: the game's page, GPU driver.")
+                .replace("{}", String.valueOf(SessionStats.num(last, "seconds") / 60));
     }
 
     /** The game's screen restored into a new process (GameActivity.onCreate): the cause of the end before, when the record has one, else null; marked shown */

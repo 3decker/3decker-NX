@@ -428,8 +428,42 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String id = titleId();
         boolean can = PerfCard.can30(this, id) && controlsHost != null && (controlsHost.cap() <= 0 || controlsHost.cap() > 30);
         Native.note("heat: thermal status " + status + " for a minute; notice shown" + (can ? " with Lower to 30 fps" : ""));
-        notice(can ? "The phone is getting hot. A 30 fps cap keeps it cooler and stops it slowing down." : "The phone is getting hot. Lower the resolution or the frame rate cap to keep it cooler.",
+        String text = dev.peanuts.ui.Lang.any(this, can ? "The phone is getting hot. A 30 fps cap keeps it cooler and stops it slowing down." : "The phone is getting hot. Lower the resolution or the frame rate cap to keep it cooler.");
+        if (samsungCharging()) text += "\n" + dev.peanuts.ui.Lang.any(this, "While it charges, Game Booster's \"Pause USB PD charging\" runs the phone from the charger without heating the battery.");   // 3DECKER-NX: Samsung's bypass charging (Game Booster), a game running and a 25 W PPS charger
+        notice(text,
                 can ? "Lower to 30 fps" : null, () -> { controlsHost.cap(30); dev.peanuts.ui.Popups.info(this, "Frame rate cap: 30 fps", "heat-30"); });
+    }
+    /**
+     * 3DECKER-NX: Android's Game Mode (res/xml/game_mode_config.xml): with Battery picked in the phone's game panel (Game Dashboard, Samsung's Game Booster),
+     * this session runs at 30 fps where the game allows it, once, 5 s into play. Not saved as the game's own cap: Standard or Performance next time plays as set
+     */
+    private boolean gameModeDone;
+    private void gameModeTick() {
+        if (gameModeDone || controlsHost == null || SessionStats.playedMs() < 5_000) return;
+        gameModeDone = true;
+        if (SessionStats.driverChanged()) notice("Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.", null, null);
+        if (android.os.Build.VERSION.SDK_INT < 31) return;
+        android.app.GameManager gm = getSystemService(android.app.GameManager.class);
+        int mode = gm == null ? 0 : gm.getGameMode();
+        Native.note("game mode: " + mode + " (1 standard, 2 performance, 3 battery)");
+        if (mode != android.app.GameManager.GAME_MODE_BATTERY) return;
+        String id = titleId();
+        int cap = controlsHost.cap();
+        if (!PerfCard.can30(this, id) || cap > 0 && cap <= 30) return;
+        if (!Prefs.limited(id)) Native.fpsCapSet(30);
+        else if (!gameOwnedAtStart() && !fpsRestartRequired(30)) {
+            Native.fpsLimitSet(limitRate(30));
+            Profile p = Profile.of(id);
+            if (p != null && p.usesFpsModeTarget()) Native.fpsCapSet(p.fpsModeTarget(onScreen(30)));
+        } else return;
+        notice("Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.", null, null);
+    }
+
+    /** 3DECKER-NX: a Samsung phone on a charger (the heat notice names Game Booster's Pause USB PD charging) */
+    private boolean samsungCharging() {
+        if (!"samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER)) return false;
+        android.os.BatteryManager bm = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
+        return bm != null && bm.isCharging();
     }
     private boolean compareSaid;
     private void compareTick() {
@@ -560,6 +594,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void fpsTick() {
         dev.peanuts.launch.PlayTime.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: total play time (only while the game runs, not behind "Preparing shaders")
         SessionStats.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null, this::heatShow);   // 3DECKER-NX: how this session runs (the game page's last-session line, Compare drivers)
+        gameModeTick();   // 3DECKER-NX: Battery from the phone's game panel (Game Mode)
         compareTick();   // 3DECKER-NX
         dev.peanuts.online.OnlineBeat.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: an online start's beat to Nextendo, once a minute while it runs
         // PEANUTS: Stable 30 uses a window-local 60 Hz mode; requested FG and the running cap are authoritative.

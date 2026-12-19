@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Android's Game Mode (GameManager). The app takes the player's Battery and Performance modes from the phone's game panel itself
+     (GameActivity.gameModeTick: Battery holds 30 fps where the game allows it), so Android adds no downscaling or fps override of its own on top of the
+     app's resolution, upscaler and frame rate cap -->
+<game-mode-config xmlns:android="http://schemas.android.com/apk/res/android"
+    android:supportsBatteryGameMode="true"
+    android:supportsPerformanceGameMode="true"
+    android:allowGameDownscaling="false"
+    android:allowGameFpsOverride="false" />

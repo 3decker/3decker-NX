@@ -14,6 +14,8 @@ public final class DriverAdvice {
     private DriverAdvice() {}
 
     public static final int LOW = 0, MEDIUM = 1, HIGH = 2;
+    /** When the advice was last checked against new drivers and reports; the card shows it. Update with the table */
+    public static final String REVIEWED = "12/2026";
 
     public static final class Advice {
         /** Use the phone's own driver (else a Turnip build) */
