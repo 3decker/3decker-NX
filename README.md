@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 207 Switch 1 games, plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 208 Switch 1 games (32-bit ones too, from 1.4.3), plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish** | From 1.3.8, Settings › App › App language: Automatic, English or Español. |
@@ -63,7 +63,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **207 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **208 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -107,13 +107,13 @@ What it adds over Peanuts Native:
 | Mario Kart 8 Deluxe | `0100152000022000` | Version 4.0.1 rows and picture shape |
 | Paper Mario: The Thousand-Year Door, Super Mario RPG, Mario & Luigi: Brothership | | Per-game picture shape for tall and foldable screens |
 
-**Coming next: 32-bit Switch games (in testing, not in a release yet).** A handful of Switch games are 32-bit ARM programs, which until now could not run. Peanuts Native's contributors are adding an ahead-of-time translator that turns their code into 64-bit code once, when the game is prepared ([igawa6/peanuts-native#3271](https://github.com/igawa6/peanuts-native/pull/3271) by Kyss007). 3decker-NX is testing it in the same app as every other game:
+**32-bit Switch games (from 1.4.3).** A handful of Switch games are 32-bit ARM programs, which until now could not run. 3decker-NX 1.4.3 carries Peanuts Native's ahead-of-time translator, which turns their code into 64-bit code once, when the game is prepared ([igawa6/peanuts-native#3271](https://github.com/igawa6/peanuts-native/pull/3271) by Kyss007). 32-bit and 64-bit games run in the same app, each in its own mode:
 
 | Game | Title ID | Status |
 |---|---|---|
-| New Super Mario Bros. U Deluxe | `0100EA80032EA000` | Update 1.0.2. In our test build on a Galaxy Z Fold 6 (Turnip): the opening, the world map and level 1-1 at 60 fps, prepared on the phone in about 5 minutes. Profile from [#3383](https://github.com/igawa6/peanuts-native/pull/3383) by Kyss007 |
+| New Super Mario Bros. U Deluxe | `0100EA80032EA000` | Update 1.0.2. On a Galaxy Z Fold 6 (Turnip): 60 fps, prepared on the phone in about 5 minutes. Profile from [#3383](https://github.com/igawa6/peanuts-native/pull/3383) by Kyss007 |
 
-It comes in a release once the 64-bit games it could affect are checked (Super Mario Galaxy 2 is; one shader-table difference found on Super Mario Odyssey is fixed). From 1.4.2 the importer already takes this game's 1.0.2 update, which it reported as damaged before.
+Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
 
 **Guest Vulkan games** (games that draw with their own Vulkan)
 

@@ -1,5 +1,11 @@
 # Changelog de 3decker-NX
 
+## 1.4.3 (2026-12-19)
+
+- **Juegos de Switch de 32 bits:** algunos juegos de Switch son programas de 32 bits y hasta ahora no corrían. 3decker-NX trae el traductor de Peanuts Native (por Kyss007) que, al preparar el juego, pasa su código a 64 bits una sola vez. Los juegos de 32 y de 64 bits corren en la misma app; cada uno en su modo, sin que elijas nada.
+- **New Super Mario Bros. U Deluxe:** perfil nuevo (actualización 1.0.2). Probado en un Galaxy Z Fold 6 con Turnip: a 60 fps, y se prepara en el teléfono en unos 5 minutos.
+- **Probado que no cambia nada en los de 64 bits:** Super Mario Odyssey, Mario Kart 8 Deluxe y Super Mario Galaxy 2 siguen a 60 fps. Un arreglo hace que Odyssey se siga preparando igual que antes.
+
 ## 1.4.2 (2026-12-19)
 
 - **Copias automáticas de partidas:** después de cada sesión, si la partida cambió, se copia sola en la carpeta save-backups (verificada, como Copiar partidas). Se guardan las 5 últimas automáticas; tus copias propias nunca se tocan. Una app de sincronización (Syncthing o una de carpetas en la nube) puede llevarla fuera del teléfono. Se apaga en Ajustes › Biblioteca, y la pestaña Partidas dice cuándo fue la última.
