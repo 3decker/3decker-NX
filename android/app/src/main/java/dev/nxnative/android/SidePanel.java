@@ -23,7 +23,7 @@ import android.widget.TextView;
 /**
  * The in-game panel: slides in from the right over the running game, which goes on behind it, in four tabs (TAB_NAMES: Performance, Display, Controls, General;
  * a tab bar at its top with a close button, switched by a tap or a controller's L / R) so that each fits the screen of a phone held in landscape. It holds the frame rate cap (Native.fpsCapSet), frame generation
- * (Lsfg.rows, Native.frameGenSet), the Upscaler and the dynamic resolution (GameUpscaler.rows, DrsSlider), Game resolution (resolutionRow, in Display: live for a game with graphics_scale rows), the picture (Fit / Stretch, its size and position: GameActivity.picture, TouchControls.positionRows),
+ * (Lsfg.rows, Native.frameGenSet), the Upscaler and the dynamic resolution (GameUpscaler.rows, DrsSlider), Game resolution (resolutionRow, in Performance since 3DECKER-NX: live for a game with graphics_scale rows), the performance overlay switch and this game's GPU driver (quickRows, driverRow: 3DECKER-NX, the driver at the next start), the picture (Fit / Stretch, its size and position: GameActivity.picture, TouchControls.positionRows),
  * the overlay's items (Overlay.rows), which gamepad is Player 1 (PadOrder), the on-screen controls' rows (TouchControls.controlRows), the panel's own size and text size (PanelLook), a shortcut to this
  * game's Button mapping (which applies at the next start) and Stop. Every other change applies at once, without going back to the launcher, and is
  * kept for the next start. Opened by Back (the phone's button or its edge swipe), a long press on the on-screen controls'
@@ -64,7 +64,7 @@ final class SidePanel extends FrameLayout {
     }
 
     // The ids of the choices a rebuild gives the focus back to (restyle)
-    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the two buttons of Console mode */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
+    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the two buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
 
     SidePanel(Activity a, Rows rows) {
         super(a);
@@ -407,6 +407,8 @@ final class SidePanel extends FrameLayout {
         if (tab == TAB_CONTROLS) { controls(); return; }
         if (tab == TAB_GENERAL) { general(); return; }
 
+        quickRows();   // 3DECKER-NX: the quick menu's own switches first (as Eden's): the performance overlay
+
         // PEANUTS begin: Console mode (Docked / Handheld) while the game runs, for a game whose Resolution does not set the mode (ScreenMode): the host changes the
         // operation mode and posts the console's change notifications, as when a Switch is taken out of its dock (Native.graphicsModeSet with the scale following the
         // mode, hle_oe.c nxhost_graphics_mode_set); the choice is kept for the game
@@ -502,6 +504,8 @@ final class SidePanel extends FrameLayout {
             box.addView(DrsSlider.view(act, Prefs.drs(act, game()), drsHead::setText, i -> { Prefs.drs(act, game(), i); Native.drsSet(Prefs.DRS[i][0], Prefs.DRS[i][1]); }));
         }
 
+        resolutionRow();   // 3DECKER-NX: Resolution beside the frame rate cap and the Upscaler (it was in Display)
+
         optionGroupRows();   // PEANUTS: option groups, above frame generation
 
         lsfgNow = Lsfg.rows(act, box, "", game(), () -> { Lsfg.push(act, game()); refresh(); });   // on / off: this game's own
@@ -517,12 +521,50 @@ final class SidePanel extends FrameLayout {
                 box.addView(cb);
             }
         }
+        driverRow();   // 3DECKER-NX: this game's GPU driver, for its next start
     }
 
-    /** Display: the picture (Fit / Stretch, size, position) and the overlay's items */
-    private void display() {
-        resolutionRow();
+    /** 3DECKER-NX: the quick menu's switches over the frame rate cap: the performance overlay (the same setting as Display's Overlay, live at the next tick) */
+    private void quickRows() {
+        head("Quick settings");
+        android.widget.CheckBox ov = new android.widget.CheckBox(act);
+        ov.setText("Performance overlay");
+        ov.setChecked(Prefs.overlay(act));
+        ov.setOnCheckedChangeListener((b, on) -> Prefs.overlay(act, on));   // GameActivity.fpsTick reads it every half second
+        box.addView(ov);
+    }
 
+    /**
+     * 3DECKER-NX: this game's GPU driver (the same setting as Game settings › GPU driver: GpuDriver.choice). The host loads its driver once, at the start, so the
+     * choice applies when the game starts again; the row says so
+     */
+    private void driverRow() {
+        head("GPU driver");
+        String id = game(), own = GpuDriver.choice(act, id);
+        java.util.List<GpuDriver.Info> inst = GpuDriver.installed(act);
+        String value = own == null ? "Default" : own.equals(GpuDriver.SYSTEM) ? "System driver" : own;
+        for (GpuDriver.Info i : inst) if (i.dir.getName().equals(own)) value = i.label();
+        Button r = row(ID_DRIVER, "Driver for this game", dev.peanuts.ui.Lang.any(act, value));
+        r.setOnClickListener(v -> {
+            String[] labels = new String[inst.size() + 2];
+            labels[0] = dev.peanuts.ui.Lang.any(act, "Default");
+            labels[1] = dev.peanuts.ui.Lang.any(act, "System driver");
+            int checked = own == null ? 0 : own.equals(GpuDriver.SYSTEM) ? 1 : -1;
+            for (int k = 0; k < inst.size(); k++) {
+                labels[k + 2] = inst.get(k).label();
+                if (inst.get(k).dir.getName().equals(own)) checked = k + 2;
+            }
+            padDialog(new dev.peanuts.ui.Sheet(act).setTitle("GPU driver").setSingleChoiceItems(labels, checked, (d, w) -> {
+                GpuDriver.choice(act, id, w == 0 ? null : w == 1 ? GpuDriver.SYSTEM : inst.get(w - 2).dir.getName());
+                d.dismiss();
+                restyle(ID_DRIVER);
+            }).setNegativeButton("Cancel", null).show());
+        });
+        note("Applies when the game starts again. Default follows the recommendation for this phone, else Settings.");
+    }
+
+    /** Display: the picture (Fit / Stretch, size, position) and the overlay's items (Resolution is in Performance: 3DECKER-NX) */
+    private void display() {
         picture();
 
         head("CRT filter");   // PEANUTS: CrtFilter, live

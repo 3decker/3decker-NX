@@ -3460,3 +3460,27 @@ Each game's old save is in its Restore saves. {} games were left as they were: s
 Nothing was changed.	No se cambió nada.
 That file is a {} archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.	Ese archivo es un archivo {}, y solo se admiten archivos .zip. Descomprímelo con una app de archivos y añade la carpeta (Instalar mod › Carpeta), o haz un .zip con él.
 Could not extract the zip: That file is a {} archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.	No se pudo extraer el zip: ese archivo es un archivo {}, y solo se admiten archivos .zip. Descomprímelo con una app de archivos y añade la carpeta (Instalar mod › Carpeta), o haz un .zip con él.
+About this game	Sobre este juego
+Made for: {}	Hecho para: {}
+Your game: {}	Tu juego: {}
+Not the version this profile is made for: the game may not start or may crash. Add the update it is made for.	No es la versión para la que está hecho este perfil: puede que el juego no arranque o se cierre. Añade la actualización para la que está hecho.
+Tested on Android: {}	Probado en Android: {}
+Yes	Sí
+Not yet	Todavía no
+Still being brought up, it may stop or draw wrongly	Aún en desarrollo, puede detenerse o verse mal
+Recommended driver: {}	Driver recomendado: {}
+Turnip, not installed	Turnip, sin instalar
+Another driver, not installed	Otro driver, sin instalar
+Starts with: {}	Arranca con: {}
+Known open points	Puntos abiertos conocidos
+From the profile's notes, in English.	De las notas del perfil, en inglés.
+the base game	el juego base
+update {}	actualización {}
+This game's profile is made for {}.	El perfil de este juego está hecho para {}.
+Your game is {}, so it may not start or may crash. Add the update the profile is made for, then build.	Tu juego es {}, así que puede que no arranque o se cierre. Añade la actualización para la que está hecho el perfil y luego compila.
+This game has not been tested on Android yet. It may not start, may crash or may draw wrongly.	Este juego aún no se ha probado en Android. Puede que no arranque, se cierre o se vea mal.
+Before you build	Antes de compilar
+Quick settings	Ajustes rápidos
+Performance overlay	Superposición de rendimiento
+Driver for this game	Driver de este juego
+Applies when the game starts again. Default follows the recommendation for this phone, else Settings.	Se aplica cuando el juego vuelve a arrancar. Predeterminado sigue la recomendación para este teléfono, si no, Ajustes.

@@ -46,7 +46,7 @@ public final class GamePagePort {
         if (f.missing == null) {
             java.util.List<Recommend.State> st = Prefs.recStates(a, g.titleId);
             if (Recommend.line(st, (s, v) -> Prefs.recCardName(a, g.titleId, s, v)) != null) f.recommended = Recommend.changedCount(st) == 0;
-            f.recCard = () -> PerfCard.page(a, g, again);   // 3DECKER-NX
+            f.recCard = () -> withAbout(a, g, -1, PerfCard.page(a, g, again));   // 3DECKER-NX: About this game (GameAbout) over the recommended settings
         }
         f.savesLine = UserSaves.several(a, g) ? UserSaves.saveOf(a, g, "save").replace(" of " + g.name, "") : null;
         f.meta = done -> GameMeta.loadControl(new File(g.gameDir), Edition.control(a, g), m -> done.meta(m.icon, m.version, m.publisher));
@@ -81,7 +81,21 @@ public final class GamePagePort {
         f.scanned = true;
         f.built = false;
         f.sheet = dev.peanuts.ui.GameSheet.forPage(a, g.titleId, g.name);
+        dev.peanuts.ui.GameSheet sheet = f.sheet;
+        if (f.missing == null) f.recCard = () -> withAbout(a, g, sheet.versionToBuild(), null);   // 3DECKER-NX: About this game (GameAbout) with the version a build takes
         dev.peanuts.ui.GamePage.lay(a, content, f);
+    }
+
+    /** 3DECKER-NX: the game's About this game card (GameAbout) over below, in one column; null when neither is there */
+    private static android.view.View withAbout(MainActivity a, Game g, long have, android.view.View below) {
+        android.view.View about = GameAbout.card(a, g, have);
+        if (about == null) return below;
+        if (below == null) return about;
+        LinearLayout col = new LinearLayout(a);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(about);
+        Ui.add(col, below, 10);
+        return col;
     }
 
     /** Whether the game is one of upstream's list (its page has upstream's rows) */

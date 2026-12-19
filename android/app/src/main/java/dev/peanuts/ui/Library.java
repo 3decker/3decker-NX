@@ -1336,8 +1336,18 @@ public final class Library {
         if (!s.isEmpty()) m.append(m.length() > 0 ? " " : "").append(names(s)).append(s.size() == 1 ? " is built, but by an earlier app version, so part of its build is made again."
                 : " are built, but by an earlier app version, so part of each build is made again.");
         m.append(total == 1 ? "" : " They build one after the other.").append(" Before each one the queue waits while the phone is hot, the battery is low or a game runs.").append(left);
+        // 3DECKER-NX: the games never run on Android, once a game (BuildWarn): Build all is their Build anyway
+        List<LibraryScanner.Title> untested = new ArrayList<>();
+        for (LibraryScanner.Title t : need) if (dev.nxnative.android.GameAbout.untested(t.titleId) && BuildWarn.due(a, t.titleId, -1)) untested.add(t);
+        if (!untested.isEmpty()) {
+            List<String> u = new ArrayList<>();
+            for (LibraryScanner.Title t : untested) u.add(t.name);
+            m.append("\n\n").append(names(u)).append(u.size() == 1 ? " has not been tested on Android yet: it may not start, may crash or may draw wrongly."
+                    : " have not been tested on Android yet: they may not start, may crash or may draw wrongly.");
+        }
         new Sheet(a).setTitle(total == 1 ? "Build 1 game?" : "Build " + total + " games?").setMessage(m)
-                .setPositiveButton("Build all", (d, w) -> {
+                .setPositiveButton(untested.isEmpty() ? "Build all" : "Build anyway", (d, w) -> {
+                    for (LibraryScanner.Title t : untested) BuildWarn.answered(a, t.titleId, -1);
                     List<LibraryScanner.Title> all = new ArrayList<>(need);
                     all.addAll(stale);
                     List<GameSheet.State> states = new ArrayList<>();

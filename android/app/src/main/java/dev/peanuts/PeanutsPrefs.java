@@ -399,6 +399,10 @@ public final class PeanutsPrefs {
     public static String foundSeen(Context c, String titleId) { return of(c).getString(key(titleId, "found_seen"), ""); }
     public static void foundSeen(Context c, String titleId, String found) { put(c, key(titleId, "found_seen"), found); }
 
+    /** 3DECKER-NX: the build warning the player answered Build anyway for (dev.nxnative.android.GameAbout.warningKey): the same reasons are not asked again */
+    public static String buildWarned(Context c, String titleId) { return of(c).getString(key(titleId, "build_warned"), ""); }
+    public static void buildWarned(Context c, String titleId, String reasons) { put(c, key(titleId, "build_warned"), reasons); }
+
     /** The DLC files the user added by hand for a title (beside the ones the scan matched) */
     public static List<String> chosenDlc(Context c, String titleId) { return strings(c, key(titleId, "dlc")); }
     private static List<String> strings(Context c, String key) {
