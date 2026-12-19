@@ -568,6 +568,9 @@ final class DumpLayout {
             for (File file : files) names.add(file.getName());
         }
         if (!Pack.checkedProgramId(npdm, "main.npdm").equals(id)) throw new IOException("The selected version belongs to another title.");
+        // 3DECKER-NX: a Switch 1 game added under Switch 2 (title ID 01...): Switch 1 games, 32-bit ones too (from 1.4.3), are added under Consoles › Switch 1
+        if ((npdm[0xc] & 1) == 0 && id.toUpperCase(java.util.Locale.ROOT).startsWith("01"))
+            throw new IOException("This is a Switch 1 game. Add it under Consoles › Switch 1: that side runs Switch 1 games, 32-bit ones too.");
         if ((npdm[0xc] & 1) == 0) throw new IOException("This program uses 32-bit instructions. The Android host requires AArch64.");
         if (label == null) {
             int end = 0x20;
