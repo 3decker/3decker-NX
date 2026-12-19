@@ -22,10 +22,13 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 206 Switch 1 games, plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 207 Switch 1 games, plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish** | From 1.3.8, Settings › App › App language: Automatic, English or Español. |
+| ⚡ **Each game tuned for your phone** | From 1.3.9, every game's page has a *Recommended for your GPU* card (driver and settings), and from 1.4.0 a *Performance* card: Battery / Balanced / Performance in one tap, how your last session ran, and a side-by-side test of two drivers. Heat and memory warnings come before the phone slows down. |
+| 📣 **Send a report in three taps** | From 1.4.0, say how a game ran (crashed, looks wrong, slow, works well) with stars; from 1.4.1 it can be sent with no GitHub account. Every report lists what it sends before it goes, and a weekly summary in [3decker-NX-reports](https://github.com/3decker/3decker-NX-reports) feeds the recommended settings. |
+| 💾 **Saves and settings, shared and safe** | From 1.4.2, your saves are copied by themselves after each session (the last 5 are kept), settings can be shared as a code (`3DNX1.…`), and a game's card shows what works for other players with your GPU. |
 | 📱 **An APK for your phone** | The standard APK (Snapdragon, Android 12+), **Legacy** for older Android or older Snapdragon phones, and **Mali** for Mali GPUs. [Which APK do I need?](#which-apk-do-i-need) |
 | 💻 **Prepare on your PC** | [`tools/pc-prep`](tools/pc-prep/README.md) prepares a game on a Windows PC with your APK's own tools: Kirby NS2 in about 17 minutes instead of about 3 hours on the phone. |
 | 🖼️ **Made for foldables and tall screens** | Zoom to fill, per-game picture shape, Super Mario Galaxy 1 and 2 on Android, Mario Kart World 1.9.0. |
@@ -103,6 +106,14 @@ What it adds over Peanuts Native:
 | Captain Toad: Treasure Tracker | `01009BF0072D4000` | Update 1.3.0 (v196608) |
 | Mario Kart 8 Deluxe | `0100152000022000` | Version 4.0.1 rows and picture shape |
 | Paper Mario: The Thousand-Year Door, Super Mario RPG, Mario & Luigi: Brothership | | Per-game picture shape for tall and foldable screens |
+
+**Coming next: 32-bit Switch games (in testing, not in a release yet).** A handful of Switch games are 32-bit ARM programs, which until now could not run. Peanuts Native's contributors are adding an ahead-of-time translator that turns their code into 64-bit code once, when the game is prepared ([igawa6/peanuts-native#3271](https://github.com/igawa6/peanuts-native/pull/3271) by Kyss007). 3decker-NX is testing it in the same app as every other game:
+
+| Game | Title ID | Status |
+|---|---|---|
+| New Super Mario Bros. U Deluxe | `0100EA80032EA000` | Update 1.0.2. In our test build on a Galaxy Z Fold 6 (Turnip): the opening, the world map and level 1-1 at 60 fps, prepared on the phone in about 5 minutes. Profile from [#3383](https://github.com/igawa6/peanuts-native/pull/3383) by Kyss007 |
+
+It comes in a release once the 64-bit games it could affect are checked (Super Mario Galaxy 2 is; one shader-table difference found on Super Mario Odyssey is fixed). From 1.4.2 the importer already takes this game's 1.0.2 update, which it reported as damaged before.
 
 **Guest Vulkan games** (games that draw with their own Vulkan)
 
