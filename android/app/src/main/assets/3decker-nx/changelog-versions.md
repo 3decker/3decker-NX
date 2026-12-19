@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.4.8 (sin publicar)
+## 1.4.8 (2026-12-19)
 
 - **La app reconoce la consola del juego:** al agregar un juego, la app lee su código (01… es de Switch 1, 04… es de Switch 2) antes de copiar o descifrar nada. Si lo agregas en la consola equivocada te lo dice y lo pasa a la correcta con un toque (Agregar en Switch 1 / Agregar en Switch 2).
 - **Aviso de juego sin perfil:** si un juego de Switch 1 todavía no tiene perfil en 3decker-NX, te lo dice enseguida, con un botón para pedirlo (Ajustes › Ayuda › Pedir un juego). Un juego de Switch 2 que no está en la lista probada avisa antes de importarlo.
