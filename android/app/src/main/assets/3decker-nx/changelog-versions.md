@@ -1,5 +1,10 @@
 # Changelog de 3decker-NX
 
+## 1.4.6 (2026-12-19)
+
+- **Descargas de mods con velocidad:** mientras baja un mod de GameBanana se ve el porcentaje, la velocidad y el tiempo que falta (por ejemplo "40% · 1.2 MB/s · faltan unos 2 min").
+- **Versiones con nombre en los trucos:** cuando no hay trucos para tu versión, la lista de versiones que sí los tienen ya no muestra códigos como "06861592": muestra el número de actualización (v1376256), en orden, y cuenta las que no tienen nombre ("y 5 compilaciones más").
+
 ## 1.4.5 (2026-12-19)
 
 - **18 juegos nuevos de Switch 1** (perfiles de Banana Native que trae Cherry Native 1.2.0, sin probar aquí todavía): Metroid Prime 4: Beyond, Apollo Justice: Ace Attorney Trilogy, Bloodstained: Curse of the Moon 2, Cytus α, Persona 5 Tactica, Super Nintendo Entertainment System – Nintendo Classics, The Rogue Prince of Persia, Sonic Superstars, It Takes Two, South Park: The Stick of Truth (a 60 fps), The Binding of Isaac: Rebirth, Kirby's Dream Buffet, Final Fantasy V y VI, Mario Golf: Super Rush, Twelve Minutes, Romance of the Three Kingdoms XIV: Diplomacy and Strategy Expansion Pack y Overcooked! All You Can Eat.
