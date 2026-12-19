@@ -35,6 +35,40 @@ public final class BuildEstimate {
         return text(s);
     }
 
+    /**
+     * A Build of a pack an app update left behind (Prepare adopts it and redoes only the step that changed): {label, words}, the label "Quick update" when
+     * most of the work is kept, "Update needed" when every shader is translated again (another shader chain with no delta manifest: the code is still kept).
+     * Off the main thread: it reads the pack's shader folder. Null without a profile
+     */
+    public static String[] update(Context c, String titleId, File pack) {
+        Profile p = titleId == null ? null : Profile.of(titleId);
+        if (p == null || pack == null) return null;
+        int n;
+        try { n = updateShaders(p.shaderTotal, Pack.libraryProblem(pack, titleId) != null, Pack.deltaShaders(pack, titleId), Pack.libraryOf(pack) != null); }
+        catch (RuntimeException e) { n = p.shaderTotal; }
+        return new String[] {quick(n, p.shaderTotal) ? "Quick update" : "Update needed", text(updateSeconds(n, msPerShader(c)))};
+    }
+
+    static final double CODE_S = 90, UPDATE_FIXED_S = 20;   // a code-only redo (rewrite_reuse keeps the modules that did not change); the steps around a shader redo
+    static final int CHANGED_SHARE = 20;   // shader_reuse's "same deps": about one shader in this many is assumed changed when the shader tables moved
+
+    /**
+     * Pure: the shaders such a Build translates. 0 when the pack's shaders are this app's (only the code is redone); the delta manifest's count when it has one;
+     * with a library of this shader chain from other shader tables, shader_reuse's check sample (one in 50, 16 to 1,000) plus the share assumed changed; else all
+     */
+    static int updateShaders(int total, boolean shadersStale, int delta, boolean sameChain) {
+        if (!shadersStale) return 0;
+        if (delta >= 0) return delta;
+        if (sameChain) return Math.min(total, Math.max(16, Math.min(1000, total / 50)) + total / CHANGED_SHARE);
+        return Math.max(0, total);
+    }
+
+    /** Pure: the seconds of such a Build */
+    static double updateSeconds(int shaders, double ms) { return shaders <= 0 ? CODE_S : UPDATE_FIXED_S + shaders * ms / 1000.0; }
+
+    /** Pure: whether it keeps most of the work (fewer than half the shaders translated) */
+    static boolean quick(int shaders, int total) { return shaders * 2 < Math.max(1, total) || shaders <= 0; }
+
     /** Pure: the build's seconds for a shader count at a time a shader */
     static double seconds(int shaders, double ms) { return FIXED_S + Math.max(0, shaders) * ms / 1000.0; }
 
