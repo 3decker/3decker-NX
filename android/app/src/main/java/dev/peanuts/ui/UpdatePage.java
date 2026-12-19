@@ -72,7 +72,7 @@ public final class UpdatePage extends Activity {
         android.app.AlertDialog old = remindShown.get();
         if (old != null && old.isShowing() && old.getOwnerActivity() != null && !old.getOwnerActivity().isDestroyed()) return;
         android.app.AlertDialog d = new Sheet(a).setTitle(Lang.any(a, "Update {} is available").replace("{}", o.version))
-                .setMessage(Lang.any(a, "You have {}. The new version brings fixes and improvements; its notes are on the next page.").replace("{}", BuildConfig.VERSION_NAME))
+                .setMessage(Lang.any(a, "You have {}. The new version brings fixes and improvements; its notes are on the next page.").replace("{}", haveVersion()))
                 .setCancelable(false)
                 .setPositiveButton("Update", (x, w) -> { remindOffer = null; open(a); })
                 .setNegativeButton("Later", (x, w) -> remindOffer = null).show();   // Sheet.show: the controller's focus and Spanish, as every sheet
@@ -284,7 +284,12 @@ public final class UpdatePage extends Activity {
 
     private static String version(Offer o) { return o.version + (o.beta ? " (beta)" : ""); }
 
-    private static String have() { return "You have " + BuildConfig.VERSION_NAME + (Updates.runningBeta() ? ", a beta." : "."); }
+    private static String have() { return "You have " + haveVersion() + (Updates.runningBeta() ? ", a beta." : "."); }
+
+    /** 3DECKER-NX: the version the update check compared (Updater.version: a test app's update.txt version=), else this build's; null: this build's */
+    public static volatile String compared;
+
+    private static String haveVersion() { String v = compared; return v != null && !v.equals(BuildConfig.VERSION_NAME) ? v + " (update.txt)" : BuildConfig.VERSION_NAME; }
 
     /** Nothing newer: the version that runs, and with a beta, where its next update comes from */
     private String newest() {

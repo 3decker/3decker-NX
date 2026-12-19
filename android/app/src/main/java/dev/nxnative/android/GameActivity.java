@@ -1228,6 +1228,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             env.addAll(dev.peanuts.build.GameEnv.own(this, true));   // the Miis, the users' pictures, the firmware's fonts and MiiModel (OwnEnv); a line of the player's comes later and wins
             String gpuNote = settingsEnv(id, pack, env);   // PEANUTS: pass the pack build for FPSLocker selection
             cheatsMerged = false;   // PEANUTS: decided anew at each start (this screen's object may start a game again)
+            dev.peanuts.mods.ModRuntime.skipStart = getIntent().getBooleanExtra("no_mods", false);   // 3DECKER-NX: Play without mods (ExitWatch, after a crash with mods on)
+            if (dev.peanuts.mods.ModRuntime.skipStart) quietNotes.add("[nxlaunch] this start is without mods (Play without mods, after the last run stopped)");
             File modHome = dev.peanuts.build.NspDirect.gameHome(game);   // PEANUTS: mods beside direct/, .nup, or inside folder dump
             cheatMods = dev.peanuts.mods.ModRuntime.cheatsDirs(modHome, id, packDir);   // PEANUTS: for cheatsEnv (ModCheats)
             cheatsEnv(id, pack, packDir, env);

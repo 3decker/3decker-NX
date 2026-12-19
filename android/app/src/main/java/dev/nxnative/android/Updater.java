@@ -125,7 +125,11 @@ final class Updater {
     }
 
     /** The version this app compares against: its versionName (a test app's update.txt version= instead) */
-    static String version(Context c) { return override(c).getOrDefault("version", BuildConfig.VERSION_NAME); }
+    static String version(Context c) {
+        String v = override(c).get("version");
+        dev.peanuts.ui.UpdatePage.compared = v;   // 3DECKER-NX: the update window says the version it compared, not the build's (a test app's update.txt said 1.4.6 while the window said 1.4.8)
+        return v != null ? v : BuildConfig.VERSION_NAME;
+    }
 
     // ---- The check ----
 

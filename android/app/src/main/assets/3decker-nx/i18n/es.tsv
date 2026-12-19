@@ -3354,3 +3354,25 @@ Add it from a game folder	Agrégalo desde una carpeta de juegos
 Pick your Switch 1 game's .nup or .nsp file	Elige el archivo .nup o .nsp de tu juego de Switch 1
 Consoles · now on Switch 1	Consolas · ahora en Switch 1
 Switch 1 · {}	Switch 1 · {}
+Recommended driver	Driver recomendado
+{} runs best here with {}. You set it to {}. Use the recommended driver for this game?	{} funciona mejor aquí con {}. Lo pusiste en {}. ¿Usar el driver recomendado para este juego?
+Keep mine	Dejar el mío
+This game has mods on. A mod made for another version of the game often makes it close: try one start without them (your mods stay installed).	Este juego tiene mods activados. Un mod hecho para otra versión del juego suele hacer que se cierre: prueba a iniciarlo una vez sin ellos (tus mods se quedan instalados).
+This game is no longer on Home.	Este juego ya no está en Home.
+The phone ran out of memory. RAM saver keeps the game's textures and shaders in a file instead of in memory: a little slower to load, much less likely to close.	El teléfono se quedó sin memoria. El ahorro de RAM guarda las texturas y shaders del juego en un archivo en vez de en la memoria: carga un poco más lento, pero es mucho menos probable que se cierre.
+Turn on RAM saver for this game	Activar ahorro de RAM para este juego
+RAM saver is on	Ahorro de RAM activado
+First steps	Primeros pasos
+What a game needs before it starts. Tap a step to do it.	Lo que un juego necesita antes de arrancar. Toca un paso para hacerlo.
+Your console's keys	Las claves de tu consola
+prod.keys from your own Switch: needed to read NSP and XCI files	prod.keys de tu propia Switch: hacen falta para leer archivos NSP y XCI
+So the app can read your game files where they are	Para que la app lea tus juegos donde están
+A game folder	Una carpeta de juegos
+The folder that holds your games: the app finds them in it	La carpeta donde tienes tus juegos: la app los encuentra ahí
+Graphics driver	Driver gráfico
+Recommended for this phone: {}	Recomendado para este teléfono: {}
+System · {}	Sistema · {}
+Turnip · {}	Turnip · {}
+Does my game work?	¿Funciona mi juego?
+Search the games this app runs	Busca los juegos que corre esta app
+Search the games this app has a profile for, Switch 1 and Switch 2, by name or title ID, before you download one.	Busca los juegos que tienen perfil en la app, de Switch 1 y Switch 2, por nombre o código, antes de descargar uno.

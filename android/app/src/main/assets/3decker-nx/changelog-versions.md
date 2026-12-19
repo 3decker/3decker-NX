@@ -1,5 +1,14 @@
 # Changelog de 3decker-NX
 
+## 1.4.9 (sin publicar)
+
+- **Primeros pasos en Home:** una tarjeta con lo que un juego necesita antes de arrancar (las claves de tu consola, acceso a todos los archivos, una carpeta de juegos y el driver recomendado para tu teléfono), cada uno con ✅ o un botón para hacerlo. Desaparece cuando todo está listo, o con Ocultar.
+- **¿Funciona mi juego?:** en Ajustes › Ayuda, busca por nombre o código los juegos que tienen perfil (Switch 1 y Switch 2) antes de descargar nada. Si no está, te deja pedirlo.
+- **Pedir un juego, ya relleno:** el botón Pedir un juego abre GitHub con el nombre y el código del juego ya puestos.
+- **Jugar sin mods después de un cierre:** si un juego con mods se cierra solo, el aviso ofrece iniciarlo una vez sin mods (tus mods se quedan instalados). Un mod hecho para otra versión del juego es una causa común.
+- **Ahorro de RAM después de un cierre por memoria:** si Android cierra el juego por falta de memoria, el aviso ofrece activar el ahorro de RAM para ese juego.
+- **Driver recomendado al jugar:** si elegiste para un juego un driver distinto al que su perfil recomienda en tu teléfono, la app te lo dice una vez y te deja cambiarlo.
+
 ## 1.4.8 (2026-12-19)
 
 - **La app reconoce la consola del juego:** al agregar un juego, la app lee su código (01… es de Switch 1, 04… es de Switch 2) antes de copiar o descifrar nada. Si lo agregas en la consola equivocada te lo dice y lo pasa a la correcta con un toque (Agregar en Switch 1 / Agregar en Switch 2).

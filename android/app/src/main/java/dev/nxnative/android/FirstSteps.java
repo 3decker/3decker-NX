@@ -1,0 +1,53 @@
+package dev.nxnative.android;
+
+import android.os.Build;
+import android.view.View;
+import android.widget.LinearLayout;
+
+/**
+ * 3DECKER-NX: Home's First steps card: the four things a new player usually lacks, each with a check and the button that sets it. Done once setup is
+ * done (SetupPage), until all four are done or the player hides it (Hide: for good):
+ * your console's keys (PeanutsPrefs.hasKeys), All files access (Compat.allFiles), a game folder (FolderKinds.GAMES), the driver this phone's GPU is
+ * advised (DriverAdvice: the system driver, or a Turnip build when one is installed and selected)
+ */
+final class FirstSteps {
+    private FirstSteps() {}
+
+    static final String HIDDEN = "first_steps_hidden";
+
+    /** The card for Home's content (null: nothing to show). again: called after a step (Home's refresh) */
+    static View card(MainActivity a, Runnable again) {
+        if (Prefs.of(a).getBoolean(HIDDEN, false) || !dev.peanuts.PeanutsPrefs.setupDone(a)) return null;
+        boolean keys = dev.peanuts.PeanutsPrefs.hasKeys(a), access = Compat.allFiles(), folder = !dev.peanuts.folders.FolderKinds.GAMES.list(a).isEmpty();
+        dev.peanuts.ui.DriverAdvice.Advice adv = dev.peanuts.ui.DriverAdvice.advise(GpuGl.name(), Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR);
+        boolean system = GpuDriver.selected(a) == null;
+        boolean driver = adv == null || adv.system == system;
+        if (keys && access && folder && driver) return null;
+        LinearLayout card = Ui.card(a);
+        LinearLayout head = new LinearLayout(a);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        head.addView(Ui.title(a, "First steps"), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        android.widget.TextView hide = Ui.text(a, "Hide", 14, R.color.bn_accent, 600);
+        hide.setPadding(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 8));
+        hide.setOnClickListener(v -> { Prefs.of(a).edit().putBoolean(HIDDEN, true).apply(); again.run(); });
+        head.addView(hide);
+        card.addView(head);
+        card.addView(Ui.small(a, "What a game needs before it starts. Tap a step to do it."));
+        card.addView(row(a, keys, "Your console's keys", keys ? "Added" : "prod.keys from your own Switch: needed to read NSP and XCI files",
+                v -> dev.peanuts.ui.LibrarySettings.pickKeys(a)));
+        card.addView(row(a, access, "All files access", access ? "On" : "So the app can read your game files where they are",
+                v -> a.openAccessSettingsForSteps()));
+        card.addView(row(a, folder, "A game folder", folder ? "Added" : "The folder that holds your games: the app finds them in it",
+                v -> dev.peanuts.ui.LibraryFolders.openAddSheet(a)));
+        String advice = adv == null ? "" : dev.peanuts.ui.Lang.spanish(a) ? adv.es : adv.en;
+        card.addView(row(a, driver, "Graphics driver", driver ? (system ? "System" : "Turnip") + (advice.isEmpty() ? "" : " · " + advice)
+                        : "Recommended for this phone: " + advice,
+                v -> dev.peanuts.ui.DriverActivity.open(a)));
+        return card;
+    }
+
+    private static View row(MainActivity a, boolean done, String title, String value, View.OnClickListener l) {
+        return new Ui.Setting(a, done ? "✅" : "⬜", title, done ? null : l).value(value).view;
+    }
+}

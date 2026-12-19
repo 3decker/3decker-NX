@@ -342,6 +342,9 @@ public final class MainActivity extends Activity {
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // PEANUTS: bottom screen (dev.peanuts.ui.BottomScreen)
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)
         fixGap(content, Ui.GAP);
+        firstSteps = new LinearLayout(this);   // 3DECKER-NX: the First steps card (FirstSteps), above the games
+        firstSteps.setOrientation(LinearLayout.VERTICAL);
+        Ui.add(content, firstSteps, 0);
         gameBox = new LinearLayout(this);
         gameBox.setOrientation(LinearLayout.VERTICAL);
         Ui.add(content, gameBox, 16);
@@ -517,6 +520,8 @@ public final class MainActivity extends Activity {
                 .value("Can this phone run your games?").chevron(this).view);   // (ReadinessActivity.java)
         help.addView(new Ui.Setting(this, "🧪", "Graphics self-test", v -> startActivity(new Intent(this, SelftestActivity.class))).value("Needs no game").chevron(this).view);
         help.addView(new Ui.Setting(this, "📨", "Share log", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("The newest log").chevron(this).view);   // PEANUTS: the newest build instead, when a build log changed after the newest run (Share build log)
+        help.addView(new Ui.Setting(this, "🔎", "Does my game work?", v -> GameFinder.open(this))   // 3DECKER-NX: the games with a profile, searched (GameFinder)
+                .value("Search the games this app runs").chevron(this).view);
         help.addView(new Ui.Setting(this, "🙋", "Request a game", v -> openLink(dev.peanuts.ui.AboutData.REQUEST_GAME))   // 3DECKER: Discussions › Ideas
                 .value("Ask for a game to be added (opens GitHub Discussions)").chevron(this).view);
         if (Gc.present()) {   // 3DECKER-NX: Dolphin's own RetroAchievements (GameCube and Wii; Azahar has none)
@@ -726,6 +731,11 @@ public final class MainActivity extends Activity {
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     /** Home's games: a heading with Add game over one card per game (also over no card while a game is being prepared); with none, a single card that says what to do */
+    private LinearLayout firstSteps;
+
+    /** 3DECKER-NX: FirstSteps' All files access step */
+    void openAccessSettingsForSteps() { openAccessSettings(); }
+
     void refresh() {
         updating.clear();
         games.clear();
@@ -736,6 +746,15 @@ public final class MainActivity extends Activity {
             new Thread(() -> { if (Game.collapse(this)) runOnUiThread(() -> { if (!isFinishing()) refresh(); }); }, "nx-list-merge").start();
         }
         gameBox.removeAllViews();
+        if (firstSteps != null) {   // 3DECKER-NX: First steps, again after each step (keys, access, folder, driver)
+            firstSteps.removeAllViews();
+            View fs = FirstSteps.card(this, this::refresh);
+            if (fs != null) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.bottomMargin = dp(16);
+                firstSteps.addView(fs, lp);
+            }
+        }
         dev.peanuts.ui.Library.fill(this, gameBox, games, Ondevice.cardView(), Ondevice::shows, this::gameCard, this::manage, this::refresh);   // PEANUTS: the library is Home's game list (the cover grid, the Building filter with the build card and the progress card)
     }
 
@@ -1712,6 +1731,20 @@ public final class MainActivity extends Activity {
     // the game's page does), and the question says how far it is (ModsSection.waitText). Play without mods asks again, with the warning, and then starts the
     // normal pack once (withoutMods, by game folder: taken by that one start)
     private static final java.util.Set<String> withoutMods = new java.util.HashSet<>();
+    private static final java.util.Set<String> noModsStart = new java.util.HashSet<>();   // 3DECKER-NX: games (by folder) whose next start takes no mod at all (playWithoutMods)
+
+    /** 3DECKER-NX: ExitWatch's Play without mods: this game's next start with no mod at all (the normal pack, and GameActivity's no_mods extra), once */
+    void playWithoutMods(String titleId, String gameDir) {
+        for (Game g : Game.load(this)) {
+            if (!g.titleId.equals(titleId) || gameDir != null && !g.gameDir.equals(gameDir)) continue;
+            noModsStart.add(g.gameDir);
+            withoutMods.add(g.gameDir);
+            launch(g);
+            withoutMods.remove(g.gameDir);
+            return;
+        }
+        error("This game is no longer on Home.");
+    }
 
     private void modsNotReady(Game card, Game g, boolean stale) {
         dev.peanuts.settings.ModsSection.due(this, g.titleId, g.name, g.gameDir, g.packDir);
@@ -1764,8 +1797,34 @@ public final class MainActivity extends Activity {
                     .setNegativeButton("Cancel", null).show();
             return;
         }
+        if (recommendedAsk(g)) return;   // 3DECKER-NX: the game's own pick is not the driver its profile recommends here
         startWithDriver(g);
         // PEANUTS end
+    }
+
+    /**
+     * 3DECKER-NX: a game set to a driver of the player's (Game settings › Driver) while its profile recommends another installed one on this phone
+     * (Prefs.recommendedDriver: game.tsv's recommend rows): asked once for that pair, Use recommended or Keep mine. True when it asked (the start follows the answer)
+     */
+    private boolean recommendedAsk(Game g) {
+        String mine = GpuDriver.choice(this, g.titleId), rec = Prefs.recommendedDriver(this, g.titleId);
+        if (mine == null || rec == null || mine.equals(rec)) return false;
+        String key = Prefs.gameKey("driver_rec_asked", g.titleId);
+        if ((mine + "|" + rec).equals(Prefs.of(this).getString(key, null))) return false;
+        Prefs.of(this).edit().putString(key, mine + "|" + rec).apply();
+        String recName = driverName(rec), mineName = driverName(mine);
+        new dev.peanuts.ui.Sheet(this).setTitle("Recommended driver")
+                .setMessage(g.name + " runs best here with " + recName + ". You set it to " + mineName + ". Use the recommended driver for this game?")
+                .setPositiveButton("Use recommended", (d, w) -> { GpuDriver.choice(this, g.titleId, null); startWithDriver(g); })
+                .setNeutralButton("Keep mine", (d, w) -> startWithDriver(g))
+                .setNegativeButton("Cancel", null).show();
+        return true;
+    }
+
+    private String driverName(String dir) {
+        if (GpuDriver.SYSTEM.equals(dir)) return "the system driver";
+        for (GpuDriver.Info i : GpuDriver.installed(this)) if (i.dir.getName().equals(dir)) return i.label();
+        return dir;
     }
 
     private void startWithDriver(Game g) {   // PEANUTS: the existing launch continues after the driver choice
@@ -1776,6 +1835,7 @@ public final class MainActivity extends Activity {
     private void startWithDriver(Game g, ProgramSwitchActivity.Handoff switched) {
         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice
         Intent intent = new Intent(this, GameActivity.class).putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.gameDir).putExtra("pack", g.packDir);
+        if (noModsStart.remove(g.gameDir)) intent.putExtra("no_mods", true);   // 3DECKER-NX: Play without mods (playWithoutMods)
         if (getIntent().getBooleanExtra("no_pause", false) || switched != null && switched.noPause) intent.putExtra("no_pause", true);
         if (getIntent().getBooleanExtra("show_when_locked", false) || switched != null && switched.showWhenLocked) intent.putExtra("show_when_locked", true);   // PEANUTS: a test run over the lock screen (GameActivity, issue #198)
         if (switched != null) {
@@ -1943,7 +2003,7 @@ public final class MainActivity extends Activity {
         if (id.startsWith("01") && Profile.of(id) == null && Profile.otherPrograms(id).isEmpty()) {
             new dev.peanuts.ui.Sheet(this).setTitle("No profile yet")
                     .setMessage(name + " (" + id + ") does not have a profile in 3decker-NX yet, so it cannot be played for now. You can ask for it in Settings › Help › Request a game.")
-                    .setPositiveButton("Request a game", (d, w) -> openLink(dev.peanuts.ui.AboutData.REQUEST_GAME))
+                    .setPositiveButton("Request a game", (d, w) -> openLink(dev.peanuts.ui.AboutData.requestGame(name, id, null, "Switch 1")))
                     .setNegativeButton("OK", null).show();
             return true;
         }

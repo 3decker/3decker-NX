@@ -12,6 +12,24 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
     /** 3DECKER: where players ask for a game: a new post in Discussions › Ideas, its form (.github/DISCUSSION_TEMPLATE/ideas.yml) set to a game request (game
      * requests are not taken as issues, .github/ISSUE_TEMPLATE/config.yml) */
     public static final String REQUEST_GAME = REPO + "/discussions/new?category=ideas";
+
+    /**
+     * 3DECKER-NX: REQUEST_GAME with the form filled in (.github/DISCUSSION_TEMPLATE/ideas.yml's field ids: game, title_id, version, console), so a request names
+     * the game exactly: the title "[Game request] name", the game, its title ID. Null or empty values are left out
+     */
+    public static String requestGame(String name, String titleId, String version, String console) {
+        StringBuilder u = new StringBuilder(REQUEST_GAME);
+        String n = name == null ? "" : name.replaceAll("(?i)\\.(nsp|xci|nup|nsz|xcz)$", "").replaceAll("\\s*\\[[0-9A-Fa-f]{16}\\].*$", "").trim();
+        if (!n.isEmpty()) u.append("&title=").append(enc("[Game request] " + n)).append("&game=").append(enc(n));
+        if (titleId != null && !titleId.isEmpty()) u.append("&title_id=").append(enc(titleId));
+        if (version != null && !version.isEmpty()) u.append("&version=").append(enc(version));
+        if (console != null && !console.isEmpty()) u.append("&console=").append(enc(console));
+        return u.toString();
+    }
+
+    private static String enc(String s) {
+        try { return java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (java.io.UnsupportedEncodingException e) { return s; }
+    }
     static final String UPSTREAM = "https://github.com/igawa6/peanuts-native";   // 3DECKER-NX: Peanuts Native, the project this fork is based on
     static final String SITE = "https://peanuts-native.dev";   // the website
     static final String MIRROR = "https://git.peanuts-native.dev/igawa6/peanuts-native";   // the project's own Forgejo, kept if GitHub is unavailable

@@ -285,6 +285,7 @@ final class ExitWatch {
         digesting = true;
         new Thread(() -> {
             LogDigest.Verdict v = digest(a, log, rec, end);
+            boolean modded = moddedGame(a, rec.get("title"));   // 3DECKER-NX: Play without mods is offered when the game has mods on
             UI.post(() -> {
                 digesting = false;
                 if (a.isFinishing() || a.isDestroyed()) return;
@@ -301,7 +302,32 @@ final class ExitWatch {
                 AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(ExitNotice.TITLE).setMessage(text)
                         .setPositiveButton("OK", null);
                 AlertDialog[] self = new AlertDialog[1];
-                FixOffer.add(a, b, fix, rec, FeedbackFlow.crashButton(a, rec, end, v, () -> { if (self[0] != null) self[0].dismiss(); }));   // 3DECKER-NX: the reports repository (FeedbackFlow)
+                android.view.View report = FeedbackFlow.crashButton(a, rec, end, v, () -> { if (self[0] != null) self[0].dismiss(); });   // 3DECKER-NX: the reports repository (FeedbackFlow)
+                if (modded) {   // 3DECKER-NX: a mod is a common cause (report #9: a romfs mod on another version of the game): one start without any, above Send a report
+                    android.widget.LinearLayout both = new android.widget.LinearLayout(a);
+                    both.setOrientation(android.widget.LinearLayout.VERTICAL);
+                    android.widget.TextView why = Ui.small(a, "This game has mods on. A mod made for another version of the game often makes it close: try one start without them (your mods stay installed).");
+                    both.addView(why);
+                    both.addView(Ui.button(a, "Play without mods", Ui.Kind.TONAL, x -> { if (self[0] != null) self[0].dismiss(); a.playWithoutMods(rec.get("title"), null); }));
+                    if (report != null) both.addView(report);
+                    report = both;
+                }
+                String tid = rec.get("title");
+                if (tid != null && ExitNotice.memoryKill(end.reason, end.desc) && !Prefs.ramSaver(a, tid)) {   // 3DECKER-NX: closed for memory (report #8: an 8 GB tablet, 3.1 GB of textures): this game's RAM saver
+                    android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+                    box.setOrientation(android.widget.LinearLayout.VERTICAL);
+                    box.addView(Ui.small(a, "The phone ran out of memory. RAM saver keeps the game's textures and shaders in a file instead of in memory: a little slower to load, much less likely to close."));
+                    android.widget.Button[] on = new android.widget.Button[1];
+                    on[0] = Ui.button(a, "Turn on RAM saver for this game", Ui.Kind.TONAL, x -> {
+                        Prefs.ramSaver(a, tid, true);
+                        on[0].setText("RAM saver is on");
+                        on[0].setEnabled(false);
+                    });
+                    box.addView(on[0]);
+                    if (report != null) box.addView(report);
+                    report = box;
+                }
+                FixOffer.add(a, b, fix, rec, report);
                 if (log != null) b.setNeutralButton("Share log", (d, w) -> dev.peanuts.ui.BuildLogUi.shareLog(a, rec.get("title"), rec.get("name"), log, () -> a.shareLog(log, dg != null && dg.isFile() ? dg : null)));   // PEANUTS: asks between this run and the game's build when it has one (dev.peanuts.ui.BuildLogUi.shareLog)
                 if (v != null && (v.rule != null || err != null)) {
                     // What it means: the catalogue's cause with the technical line below it (small), or the log rule's meaning with its cause
@@ -332,6 +358,16 @@ final class ExitWatch {
      * 3DECKER-NX: the notice's line for a game that ran 10 minutes or more on a Turnip driver before it stopped (not a memory kill): Turnip builds have closed games
      * after 15-20 minutes where the system driver did not, so it names the system driver to try. Null otherwise
      */
+    /** 3DECKER-NX: whether the game of this title on Home has a mod on (ModRuntime.anyEnabled), read off the main thread */
+    private static boolean moddedGame(MainActivity a, String titleId) {
+        if (titleId == null) return false;
+        try {
+            for (Game g : Game.load(a))
+                if (titleId.equals(g.titleId) && dev.peanuts.mods.ModRuntime.anyEnabled(dev.peanuts.build.NspDirect.gameHome(new File(g.gameDir)), titleId)) return true;
+        } catch (RuntimeException e) { /* no answer: not offered */ }
+        return false;
+    }
+
     static String turnipTip(Context c, Map<String, String> rec, End end) {
         if (end == null || end.reason == ApplicationExitInfo.REASON_LOW_MEMORY || end.background) return null;
         Map<String, String> last = SessionStats.read(c, rec.get("title"));

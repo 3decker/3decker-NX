@@ -75,6 +75,15 @@ public final class ModRuntime {
 
     /** The mods currently installed for this title, highest priority (wins first) first. A port between two versions of its mod kit is finished before anything reads
      *  it, and is no mod while it cannot be ({@link PortInstall#settle}) */
+    /** 3DECKER-NX: this start takes no mod at all (romfs, code, add-on, SD card, shaders, cheats): set by GameActivity from its no_mods extra (ExitWatch's Play without mods) */
+    public static volatile boolean skipStart;
+
+    /** 3DECKER-NX: whether any mod of the game is on (ExitWatch: Play without mods is offered only then) */
+    public static boolean anyEnabled(File gameHome, String titleId) {
+        try { for (ModStore.Mod m : mods(gameHome, titleId)) if (m.enabled) return true; } catch (RuntimeException e) { /* unreadable: none */ }
+        return false;
+    }
+
     public static List<ModStore.Mod> mods(File gameHome, String titleId) {
         if (gameHome == null) return new java.util.ArrayList<>();
         List<ModStore.Mod> l = ModStore.list(modsRoot(gameHome), titleId);
@@ -103,6 +112,7 @@ public final class ModRuntime {
      * launcher, still running), or without a pack to tell by (null), a code mod gives nothing: its files on the game's own code crashed the game
      */
     static List<ModStore.Mod> forStart(File gameHome, String titleId, File packDir) {
+        if (skipStart) return new java.util.ArrayList<>();   // 3DECKER-NX: Play without mods after a crash (GameActivity: the start's no_mods extra)
         List<ModStore.Mod> mods = mods(gameHome, titleId);
         return ModStore.contributing(mods, ModStore.playsVariant(titleId, ModStore.enabledCodeMods(mods), packDir));
     }

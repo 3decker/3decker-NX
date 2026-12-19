@@ -69,6 +69,11 @@ cmd /c "`"$py`" -I peanuts/scripts/issue_forms.py --check 2>&1"
 $formsOk = Check ($LASTEXITCODE -ne 0) 'the issue forms are not up to date: run python peanuts/scripts/issue_forms.py and commit them'
 $forms = Get-Content (Join-Path $root '.github\ISSUE_TEMPLATE\1_game_problem.yml') -Raw -Encoding UTF8
 if ((Check ($forms -notmatch [regex]::Escape("$Version (the newest)")) "the issue forms do not list $Version as the newest") -and $formsOk) { Ok "issue forms list $Version as the newest" }
+# 3DECKER-NX: the Switch 2 module is generated (android/s2lib/src, not in git): it must match s2/android/app, or the release ships without a change (1.4.7 did)
+if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
+  cmd /c "`"$py`" -I android/s2lib/check_s2.py . 2>&1"
+  if (Check ($LASTEXITCODE -ne 0) 'the generated Switch 2 module differs from s2/android/app: run python android/s2lib/check_s2.py . --sync (or import_s2.py), then build again') { Ok 'Switch 2 module matches its source' }
+}
 
 # ---- 2. Tests
 Step 'Tests'
