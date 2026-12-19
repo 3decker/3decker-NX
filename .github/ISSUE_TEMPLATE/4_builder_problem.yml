@@ -49,7 +49,7 @@ body:
     attributes:
       label: "App version of that APK, and of the phone"
       description: "Both must be the same version."
-      placeholder: "1.4.6 and 1.4.6"
+      placeholder: "1.4.7 and 1.4.7"
   - type: dropdown
     id: apk
     attributes:
