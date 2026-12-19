@@ -27,7 +27,7 @@ public final class FeedbackJvmTest {
         try {   // a run log: its excerpt keeps the head and the end, drops ids, keys and file names
             java.io.File log = java.io.File.createTempFile("game", ".log");
             StringBuilder l = new StringBuilder("[nxlaunch] build 3decker-nx-1.4.3\n[nxlaunch] env DM_UID=1e977b330892972fff384f29d15db2d8\n"
-                    + "[nxlaunch] env DM_ROMFS=nsp:/storage/emulated/0/Download/Some Game [0100ABC][v0].nsp\n[nxlaunch] env DM_ROMFS_OVERLAY=/storage/emulated/0/SWITCH/MY GAMES/mods/Sponge Bob/romfs\nprod key = 0123456789abcdef0123456789abcdef0123\n");
+                    + "[nxlaunch] env DM_ROMFS=nsp:/storage/emulated/0/Download/Some Game [0100ABC][v0].nsp\n[nxlaunch] env DM_ROMFS_OVERLAY=/storage/emulated/0/SWITCH/MY GAMES/mods/Sponge Bob/romfs\n[nxlaunch] device x; game /storage/emulated/0/SWITCH/MY GAMES/01/Some Game.nup; pack /storage/emulated/0/SWITCH/MY GAMES/01/pack\nprod key = 0123456789abcdef0123456789abcdef0123\n");
             for (int i = 0; i < 5000; i++) l.append("[dm] frame ").append(i).append(" ok\n");
             l.append("[dm] CRASH sig=7 reading /storage/emulated/0/Games/My Dump.xci\n");
             java.nio.file.Files.write(log.toPath(), l.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -36,7 +36,7 @@ public final class FeedbackJvmTest {
             System.out.println("logx\t" + x.startsWith("[nxlaunch] build 3decker-nx-1.4.3") + " " + x.contains("CRASH sig=7") + " " + x.contains("lines not sent")
                     + " " + !x.contains("DM_UID") + " " + !x.contains("DM_ROMFS=") + " " + !x.contains("0123456789abcdef0123") + " " + !x.contains("My Dump") + " " + !x.contains("/storage")
                     + " " + (x.length() <= Feedback.LOG_MAX) + " " + !x.contains("frame 100 ok")
-                    + " " + (!x.contains("MY GAMES") && !x.contains("Sponge") && x.contains("env DM_ROMFS_OVERLAY=<path>\n")));
+                    + " " + (!x.contains("MY GAMES") && !x.contains("Sponge") && x.contains("env DM_ROMFS_OVERLAY=<path>\n") && x.contains("game <path>; pack <path>\n")));
             System.out.println("sendlog\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a\nb").endsWith(",\"log\":\"a\\nb\"}"));
         } catch (java.io.IOException e) { throw new RuntimeException(e); }
     }

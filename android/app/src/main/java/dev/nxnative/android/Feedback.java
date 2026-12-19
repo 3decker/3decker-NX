@@ -70,6 +70,7 @@ final class Feedback {
         // An environment line's value that held a path is sent as <path> alone: a path with spaces (a folder named by the player) ends the PATH match at its first space
         java.util.regex.Matcher env = ENV_PATH.matcher(c);
         if (env.find()) c = c.substring(0, env.end());
+        c = PATH_REST.matcher(c).replaceAll("<path>");   // and any path's rest after a space ("<path> SWITCH/MY GAMES/game.nup; pack ..."), up to a ; or the line's end
         if (!c.isEmpty()) out.append(c).append('\n');
     }
 
@@ -112,6 +113,7 @@ final class Feedback {
         return s.toString();
     }
 
+    private static final Pattern PATH_REST = Pattern.compile("<path>\\s[^;\\n]*/[^;\\n]*");
     private static final Pattern ENV_PATH = Pattern.compile("\\benv [A-Z0-9_]+=<path>");
     private static final Pattern PATH = Pattern.compile("(?i)(?:content|file)://\\S*|(?<![\\w.])/(?:storage|sdcard|data|mnt|system|vendor|apex|proc|odm|product)(?:/\\S*)?|\\b[a-z]:[\\\\/]\\S*");
     private static final Pattern FILE = Pattern.compile("(?i)[^<>/\\\\:;=,\"'\\n]*\\.(?:nsp|nsz|xci|xcz|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|wbfs|rvz|gcm|ciso|wua|wux|rpx|cia|3ds|cci|cxi|keys|log|tsv|txt|bin|dat|sav)\\b");
