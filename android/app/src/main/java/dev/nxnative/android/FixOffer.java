@@ -47,10 +47,16 @@ final class FixOffer {
     }
 
     /** The line and the button under a dialog's message, for a fix find returned; nothing when there is none, or the row is no longer Auto (set on the other dialog) */
-    static void add(Context c, AlertDialog.Builder b, FixFinder.Fix f, Map<String, String> rec) {
+    static void add(Context c, AlertDialog.Builder b, FixFinder.Fix f, Map<String, String> rec) { add(c, b, f, rec, null); }
+
+    /** The same, with one more view under it (3DECKER-NX: the notice's Send a report, FeedbackFlow.crashButton); that view alone when there is no fix */
+    static void add(Context c, AlertDialog.Builder b, FixFinder.Fix f, Map<String, String> rec, android.view.View extra) {
         String id = rec.get("title");
         AdvancedTable.Row r = f == null ? null : FixFinder.row(AdvancedSettings.table(c), f, id);
-        if (r == null || !FixFinder.auto(state(c), f.name, id)) return;
+        if (r == null || !FixFinder.auto(state(c), f.name, id)) {
+            if (extra != null) { dev.peanuts.ui.Sheet.Body only = new dev.peanuts.ui.Sheet.Body(c); only.group(extra); b.setView(only); }
+            return;
+        }
         String target = FixFinder.target(f, id);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(c);
         TextView line = box.group(Ui.small(c, FixFinder.offerText(r, f)));
@@ -62,6 +68,7 @@ final class FixOffer {
             line.setText(set[0] ? FixFinder.doneText(r, f, rec.get("name")) : FixFinder.offerText(r, f));
             btn[0].setText(set[0] ? "Undo" : FixFinder.button(r));
         }));
+        if (extra != null) box.group(extra);
         b.setView(box);
     }
 }

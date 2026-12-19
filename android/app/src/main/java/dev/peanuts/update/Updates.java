@@ -109,7 +109,13 @@ public final class Updates {
     // ---- The check
 
     /** Home's start, once a process: leftovers go, then the check; open runs when a newer release should show its page (not one whose page was shown or that was skipped) */
-    public static void onStart(Activity a, Source src, boolean available, Runnable open) {
+    public static void onStart(Activity a, Source src, boolean available, Runnable open) { onStart(a, src, available, open, null); }
+
+    /**
+     * 3DECKER-NX: remind runs instead of open for a release whose page was already shown once and that was not skipped: a short reminder at each start of the
+     * app (the page alone came once a release, so a player who closed it saw only the bar's icon after that)
+     */
+    public static void onStart(Activity a, Source src, boolean available, Runnable open, java.util.function.Consumer<Offer> remind) {
         if (checkedThisStart) return;
         checkedThisStart = true;
         a.getApplication().registerActivityLifecycleCallbacks(FRONT);
@@ -125,9 +131,10 @@ public final class Updates {
                 if (phase != Phase.NONE) return;   // the player checked meanwhile
                 runningBeta = own;
                 found(app, got);
-                if (got == null || gone(a) || got.tag.equals(prefs(app).getString("skipped", null)) || got.tag.equals(prefs(app).getString("shown", null))) return;
+                if (got == null || gone(a) || got.tag.equals(prefs(app).getString("skipped", null))) return;
                 if (dev.peanuts.build.ReuseCheck.gameRunning(app)) return;
-                open.run();
+                if (!got.tag.equals(prefs(app).getString("shown", null))) open.run();
+                else if (remind != null) remind.accept(got);
             });
         });
     }

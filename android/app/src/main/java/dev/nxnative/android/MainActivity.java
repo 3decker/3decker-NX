@@ -1847,6 +1847,12 @@ public final class MainActivity extends Activity {
     }
 
     /** A web page (a rule's doc from ExitWatch's notice) in the phone's browser */
+    /** 3DECKER-NX: the game with this title ID in Home's list, or null (FeedbackFlow.crash) */
+    Game gameById(String id) {
+        if (id != null) for (Game g : games) if (id.equalsIgnoreCase(g.titleId)) return g;
+        return null;
+    }
+
     void openLink(String url) {
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
         catch (android.content.ActivityNotFoundException e) { error("No app can open " + url); }

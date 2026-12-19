@@ -47,9 +47,10 @@ final class AfterPlay {
         Prefs.of(a).edit().putString("after_play_asked", String.valueOf(ended)).commit();
         final Game game = g;
         new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.any(a, "How did {} run?").replace("{}", g.name))
-                .setMessage(PerfCard.lastLine(a, m) + "\n\n" + dev.peanuts.ui.Lang.any(a, "A report helps others with your phone, and helps recommend settings for it. It opens GitHub's form; nothing is sent until you send it there."))
+                .setMessage(PerfCard.lastLine(a, m) + "\n\n" + dev.peanuts.ui.Lang.any(a, "A report helps others with your phone, and helps recommend settings for it. You see everything before it is sent."))
                 .setItems(new String[] {"It ran well: report it", "It had problems: report them", "Not now", "Don't ask again"}, (d, w) -> {
-                    if (w == 0 || w == 1) ReportIssue.open(a, game, w == 0);
+                    if (w == 0) FeedbackFlow.rate(a, game, Feedback.Kind.WORKS);   // 3DECKER-NX: the reports repository (FeedbackFlow)
+                    else if (w == 1) FeedbackFlow.pick(a, game, false);
                     else if (w == 3) Prefs.of(a).edit().putBoolean("after_play_off", true).commit();
                 }).show();
     }

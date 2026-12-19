@@ -298,7 +298,8 @@ final class ExitWatch {
                 String text = err != null ? ExitNotice.errorMessage(rec.get("name"), err.player, err.todo, err.id) : ExitNotice.message(rec.get("name"), end.why, likely);
                 AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(ExitNotice.TITLE).setMessage(text)
                         .setPositiveButton("OK", null);
-                FixOffer.add(a, b, fix, rec);
+                AlertDialog[] self = new AlertDialog[1];
+                FixOffer.add(a, b, fix, rec, FeedbackFlow.crashButton(a, rec, end, v, () -> { if (self[0] != null) self[0].dismiss(); }));   // 3DECKER-NX: the reports repository (FeedbackFlow)
                 if (log != null) b.setNeutralButton("Share log", (d, w) -> dev.peanuts.ui.BuildLogUi.shareLog(a, rec.get("title"), rec.get("name"), log, () -> a.shareLog(log, dg != null && dg.isFile() ? dg : null)));   // PEANUTS: asks between this run and the game's build when it has one (dev.peanuts.ui.BuildLogUi.shareLog)
                 if (v != null && (v.rule != null || err != null)) {
                     // What it means: the catalogue's cause with the technical line below it (small), or the log rule's meaning with its cause
@@ -320,7 +321,7 @@ final class ExitWatch {
                         showing = mb.show();
                     });
                 }
-                showing = b.show();
+                showing = self[0] = b.show();
             });
         }, "exit-digest").start();
     }

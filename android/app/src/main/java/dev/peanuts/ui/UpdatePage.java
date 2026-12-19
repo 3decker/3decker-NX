@@ -43,9 +43,18 @@ public final class UpdatePage extends Activity {
     /** Home's start: the check, once a process; the page opens for a release it was not shown for yet */
     public static boolean onStart(Activity a, Updates.Source src, boolean available) {
         source = src;
-        Updates.onStart(a, src, available && dev.peanuts.PeanutsPrefs.setupDone(a), () -> { Updates.shown(a); open(a); });   // marked before it opens, so a page that fails comes once, not at every start; not over the first-run setup
+        Updates.onStart(a, src, available && dev.peanuts.PeanutsPrefs.setupDone(a), () -> { Updates.shown(a); open(a); }, o -> remind(a, o));   // marked before it opens, so a page that fails comes once, not at every start; not over the first-run setup
         if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "3decker-NX " + BuildConfig.VERSION_NAME + " is installed. Its changelog is in Settings, App.", "updated"));
         return true;
+    }
+
+    /** 3DECKER-NX: at each start of the app, a release still waiting (its page was shown once before): a short window, Update opens the page */
+    private static void remind(Activity a, dev.peanuts.update.Offer o) {
+        if (a.isFinishing() || a.isDestroyed()) return;
+        new Sheet(a).setTitle(Lang.any(a, "Update {} is available").replace("{}", o.version))
+                .setMessage(Lang.any(a, "You have {}. The new version brings fixes and improvements; its notes are on the next page.").replace("{}", BuildConfig.VERSION_NAME))
+                .setPositiveButton("Update", (d, w) -> open(a))
+                .setNegativeButton("Later", null).show();
     }
 
     /** Settings › App › Check for updates, About */

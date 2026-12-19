@@ -1,0 +1,53 @@
+"""The app's Send a report (Feedback.java): no paths, file names, e-mail or addresses in a report; the report's lines read back; a link GitHub accepts. The
+reports repository's tools/weekly.py reads the same "key: value" lines. Skipped without a JDK."""
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+SRC = REPO / 'android/app/src/main/java/dev/nxnative/android/Feedback.java'
+TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/FeedbackJvmTest.java'
+
+
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class Reports(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix='feedback_'))
+        subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def run_java(self, *args):
+        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.FeedbackJvmTest', *args],
+                           capture_output=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return [l.split('\t', 1) for l in r.stdout.splitlines()]
+
+    def scrub(self, s): return self.run_java(s)[0][1]
+
+    def test_paths_and_files_go(self):
+        self.assertEqual(self.scrub('crashed reading /storage/emulated/0/Download/Games/Some Game [0100ABC][v0].nsp at 0x7f'), 'crashed reading <path><file> at 0x7f')
+        self.assertEqual(self.scrub('open C:\\Users\\someone\\games\\x.xci failed'), 'open <path> failed')
+        self.assertEqual(self.scrub('Some Game & More [01006D0017F7A000][USA][v0][Base](eShop).nsp'), '<file>')
+        self.assertEqual(self.scrub('content://com.android.externalstorage/tree/primary%3AGames'), '<path>')
+        self.assertEqual(self.scrub('mail me someone@example.com'), 'mail me <mail>')
+
+    def test_facts_stay(self):
+        self.assertEqual(self.scrub('SIGSEGV in libnxhost.so at pc 1234'), 'SIGSEGV in libnxhost.so at pc 1234')
+        self.assertEqual(self.scrub('Adreno 750, Turnip (27.0.0-R2)'), 'Adreno 750, Turnip (27.0.0-R2)')
+
+    def test_report_link_and_ram(self):
+        out = dict(self.run_java())
+        self.assertEqual(out['parsed'], '{format=1, category=performance, rating=4, game=Game (0100000000000001), gpu=Adreno 750, settings=Resolution: 1x; Upscaler: SGSR 1}')
+        self.assertEqual(out['title'], '[Performance] Game \u00b7 Adreno 750 \u00b7 System driver \u00b7 \u2605\u2605\u2605\u2605')
+        self.assertEqual(out['long'], 'true true')
+        self.assertEqual(out['ram'], '8 12')
+
+
+if __name__ == '__main__':
+    unittest.main()

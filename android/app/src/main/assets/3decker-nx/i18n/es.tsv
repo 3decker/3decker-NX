@@ -3223,3 +3223,23 @@ own buttons	botones propios
 For testing. Every switch at Auto	Para pruebas. Todo en Automático
 {} switch set. For testing	{} opción cambiada. Para pruebas
 {} switches set. For testing	{} opciones cambiadas. Para pruebas
+It closed or froze	Se cerró o se congeló
+It did not build or import	No compiló o no se importó
+It draws wrong	Se ve mal
+It runs slowly or stutters	Va lento o da tirones
+It works well	Funciona bien
+Unplayable	Injugable
+Poor	Mal
+Playable	Jugable
+Good	Bien
+Great	Excelente
+What happened with {}?	¿Qué pasó con {}?
+How did it run overall?	¿Cómo funcionó en general?
+Send a report	Enviar reporte
+This is what will be sent	Esto es lo que se enviará
+Open GitHub	Abrir GitHub
+GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings.	GitHub se abre con esto ya escrito. Inicia sesión, si quieres cuenta qué pasó y toca Create. Los reportes son públicos: ayudan a otros con tu teléfono y a mejorar los ajustes.
+No file names, folders or accounts are in it.	No incluye nombres de archivos, carpetas ni cuentas.
+A report helps others with your phone, and helps recommend settings for it. You see everything before it is sent.	Un reporte ayuda a otros con tu teléfono y a recomendar ajustes para él. Verás todo antes de enviarlo.
+Update {} is available	La versión {} está disponible
+You have {}. The new version brings fixes and improvements; its notes are on the next page.	Tienes la {}. La nueva versión trae arreglos y mejoras; sus notas están en la página siguiente.
