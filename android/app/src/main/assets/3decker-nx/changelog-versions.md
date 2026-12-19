@@ -1,5 +1,18 @@
 # Changelog de 3decker-NX
 
+## 1.4.1 (2026-12-18)
+
+- **Enviar reporte sin cuenta:** al enviar un reporte ahora eliges **Enviar** (sale directo desde la app, sin cuenta de GitHub, y te da el número del reporte) o **Abrir GitHub** (con tu cuenta, como antes). Hay un cuadro opcional para contar qué pasó. Si no se puede enviar, la app ofrece GitHub.
+- **Aviso de actualización:** la ventana ya no se cierra al tocar fuera ni con Atrás, solo con Actualizar o Más tarde. En el Galaxy Fold ya no desaparece al abrir el teléfono.
+- **Volver al juego:** si sales a la pantalla principal con un juego abierto, la tarjeta Continuar dice "Sigue abierto" y el botón "Volver al juego" te regresa donde estabas, sin volver a cargarlo.
+- **Archivos no mostrados:** si en tus carpetas hay archivos de juego que la app no muestra, arriba sale "N archivos no mostrados"; al tocarlo ves cada archivo y por qué (no se pudo leer, es una actualización o DLC sin su juego base, o está comprimido).
+- **Modo Batería del teléfono:** si eliges Batería en el panel de juegos del teléfono (Game Booster en Samsung), el juego va a 30 fps donde se puede, más fresco y con más batería.
+- **Aviso de calor antes:** el aviso usa ahora el pronóstico de temperatura de Android, así llega antes de que el teléfono se ponga lento. En un Samsung cargando, sugiere "Pausar carga USB PD" de Game Booster.
+- **Cambio de driver:** si abres un juego con un driver distinto al de la última vez, un aviso explica que los primeros minutos pueden dar tirones mientras se preparan los shaders.
+- **Cierres con Turnip:** si un juego se cierra después de 10 minutos o más con Turnip, el aviso sugiere probar el driver del sistema.
+- **Driver recomendado:** la tarjeta dice cuándo se revisó la recomendación (12/2026).
+- **Arreglos:** etiqueta "App distinta" en la lista de jugadores, licencia de Azahar (GPL-3.0 o posterior) y textos de ayuda de Idioma de la app y Pedir un juego.
+
 ## 1.4.0 (2026-12-18)
 
 - **Rendimiento en la página de cada juego:** una tarjeta nueva junta todo lo que hace que un juego vaya mejor:
