@@ -17,6 +17,8 @@ final class AutoBackup {
 
     static final int KEEP = 5;
     static final String SUFFIX = "-auto";
+    /** How long the backup waits for the game's process to let go of the save, seconds */
+    static final int WAIT_S = 60;
     private static volatile boolean running;
 
     static boolean on(Context c) { return Prefs.of(c).getBoolean("auto_backup", true); }
@@ -41,24 +43,38 @@ final class AutoBackup {
         Game g = null;
         for (Game x : games) if (id.equalsIgnoreCase(x.titleId)) { g = x; break; }
         if (g == null) return;
-        Prefs.of(a).edit().putLong("auto_backup_session_" + id, ended).apply();
         final Game game = g;
+        final String sid = id;
+        final long end = ended;
         final Context app = a.getApplicationContext();
         running = true;
         new Thread(() -> {
-            try { backup(app, game); } finally { running = false; }
+            try {
+                // Home resumes before the game's process lets go of the save (its lock goes in the game's exit, a moment later): wait for it, so the
+                // session is not given up as "the game still runs" and then never looked at again
+                File save = UserSaves.save(app, game);
+                for (int i = 0; i < WAIT_S && save != null && save.isDirectory() && SaveStore.inUse(save); i++) Thread.sleep(1000);
+                if (backup(app, game)) Prefs.of(app).edit().putLong("auto_backup_session_" + sid, end).apply();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally { running = false; }
         }, "auto-backup").start();
     }
 
-    private static void backup(Context c, Game g) {
+    /** False when the save is still in use (the session is looked at again next time Home shows), true when this session is done with */
+    private static boolean backup(Context c, Game g) {
         File save = UserSaves.save(c, g);
-        if (save == null || !save.isDirectory() || SaveStore.inUse(save)) return;   // nothing saved yet, or the game still runs
-        if (SaveUi.exports(c, g)) return;   // no shared folder the app may write: a zip needs the player to pick where
+        if (save == null || !save.isDirectory()) return true;   // nothing saved yet
+        if (SaveStore.inUse(save)) {   // the game runs again, or has not let go yet
+            android.util.Log.i("3decker-NX", "automatic save backup of " + g.titleId + " waits: the save is in use");
+            return false;
+        }
+        if (SaveUi.exports(c, g)) return true;   // no shared folder the app may write: a zip needs the player to pick where
         File to = SaveUi.target(c, g);
         long changed = newest(save);
         File dev = SaveStore.device(save);
         if (dev.isDirectory()) changed = Math.max(changed, newest(dev));
-        if (changed <= 0 || changed <= last(c, g.titleId)) return;   // the save is as it was at the last automatic backup
+        if (changed <= 0 || changed <= last(c, g.titleId)) return true;   // the save is as it was at the last automatic backup
         try {
             SaveStore.backup(save, to, SaveUi.stamp() + SUFFIX);
             Prefs.of(c).edit().putLong("auto_backup_at_" + g.titleId, System.currentTimeMillis()).apply();
@@ -67,6 +83,7 @@ final class AutoBackup {
         } catch (java.io.IOException | RuntimeException e) {
             android.util.Log.w("3decker-NX", "automatic save backup of " + g.titleId + " failed: " + e);
         }
+        return true;
     }
 
     /** The newest file time in a folder tree, 0 when it has no file */
