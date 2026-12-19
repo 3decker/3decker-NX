@@ -400,8 +400,8 @@ int nx_nca_set_base(NxNca *p, int s, NxNca *base, int base_sec) {
     const uint8_t *fh = p->hdr + 0x400 + 0x200 * s;
     uint64_t roff = u64(fh + 0x100), rsize = u64(fh + 0x108), soff = u64(fh + 0x120), ssize = u64(fh + 0x128);
     if (memcmp(fh + 0x110, "BKTR", 4) || memcmp(fh + 0x130, "BKTR", 4)) NX_FAIL("%s: section %d has no BKTR headers", p->id, s);
-    // PEANUTS: an empty subsection table (ssize 0) is valid: the patch's own bytes, if any, all use the section's counter (New Super Mario Bros. U Deluxe's v131072 update)
-    if (rsize < 0x4000 || rsize > (256u << 20) || (ssize && ssize < 0x4000) || ssize > (256u << 20) || roff + rsize != soff || soff + ssize > S->size) NX_FAIL("%s: BKTR tables out of bounds", p->id);
+    // PEANUTS: an empty subsection table (ssize 0) is valid: the patch's own bytes, if any, all use the section's counter (New Super Mario Bros. U Deluxe's 1.0.2 update, v131072)
+    if ((!ssize && u32(fh + 0x138)) || rsize < 0x4000 || rsize > (256u << 20) || (ssize && ssize < 0x4000) || ssize > (256u << 20) || roff + rsize != soff || soff + ssize > S->size) NX_FAIL("%s: BKTR tables out of bounds", p->id);
     if (!(rb = malloc((size_t)rsize)) || (ssize && !(sb = malloc((size_t)ssize))) || !(b = calloc(1, sizeof *b))) NX_FAIL("out of memory");
     if (sec_read_plain(p, s, roff, rb, (size_t)rsize) || (ssize && sec_read_plain(p, s, soff, sb, (size_t)ssize))) goto fail;
     if (getenv("NX_DEBUG")) { fprintf(stderr, "nximport: %s BKTR reloc @%#llx+%#llx:", p->id, (unsigned long long)roff, (unsigned long long)rsize); for (int i = 0; i < 0x20; i++) fprintf(stderr, " %02x", rb[i]); fprintf(stderr, "\n  subsec @%#llx+%#llx:", (unsigned long long)soff, (unsigned long long)ssize); if (sb) for (int i = 0; i < 0x20; i++) fprintf(stderr, " %02x", sb[i]); fprintf(stderr, "\n"); }
@@ -418,7 +418,10 @@ int nx_nca_set_base(NxNca *p, int s, NxNca *base, int base_sec) {
     for (uint32_t i = 0; i + 1 < b->nr; i++) if (b->r[i].end > b->r[i + 1].virt) b->r[i].end = b->r[i + 1].virt;
     if (b->nr) b->r[b->nr - 1].end = b->total;
     // subsection block: same shape, entries 0x10 each (offset @0, ctr_val @0xC); the region after the data (the tables) uses the section's own counter
-    if (!ssize) {   // PEANUTS: no subsections: one entry from 0 to the section's end with the section's counter
+    // PEANUTS: no subsection table: the update carries no RomFS data of its own (every relocation takes the base's bytes); patch data there is refused
+    // here rather than read with a guessed counter (the same rule as upstream PR igawa6/peanuts-native#3383)
+    if (!ssize) for (uint32_t i = 0; i < b->nr; i++) if (b->r[i].patch) NX_FAIL("%s: patch data without a subsection table", p->id);
+    if (!ssize) {   // one entry from 0 to the section's end with the section's counter, for the closing lookup
         if (!(b->s = malloc(sizeof *b->s))) NX_FAIL("out of memory");
         b->s[0].off = 0; b->s[0].ctr_val = u32(fh + 0x140); b->s[0].end = S->size; b->ns = 1;
         goto done;

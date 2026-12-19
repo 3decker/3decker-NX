@@ -8,7 +8,7 @@
 - **Limpieza de cachés:** al abrir un juego se borran solas las cachés de shaders de un driver que no usas hace 45 días, y las de versiones viejas.
 - **Logros (RetroAchievements):** Ajustes › Ayuda › Logros abre la página de Dolphin para activarlos en GameCube y Wii e iniciar sesión con tu cuenta; dice si tienes sesión iniciada.
 - **Consejos para Samsung:** una vez después de tu primer juego (y en Ajustes › Ayuda): añadir la app a Game Launcher, el rendimiento de Game Booster y Pausar carga USB PD.
-- **Arreglos:** las copias automáticas esperan a que el juego suelte la partida; abrir Ajustes ya no cierra la app; se importan actualizaciones cuyo parche no trae tabla de subsecciones (antes salían como dañadas, por ejemplo New Super Mario Bros. U Deluxe 1.2.0; ese juego es de 32 bits y sigue sin poder correr).
+- **Arreglos:** las copias automáticas esperan a que el juego suelte la partida; abrir Ajustes ya no cierra la app; se importan actualizaciones cuyo parche no trae tabla de subsecciones (antes salían como dañadas, por ejemplo New Super Mario Bros. U Deluxe 1.0.2; ese juego es de 32 bits y todavía no corre en 3decker-NX).
 
 ## 1.4.1 (2026-12-18)
 
