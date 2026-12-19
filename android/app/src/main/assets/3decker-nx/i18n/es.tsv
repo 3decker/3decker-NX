@@ -3338,3 +3338,7 @@ Could not read that folder: {}	No se pudo leer esa carpeta: {}
 Switch to Handheld	Cambiar a modo portátil
 about {} s left	faltan unos {} s
 about {} min left	faltan unos {} min
+and {} other build	y {} compilación más
+and {} other builds	y {} compilaciones más
+{} build without a version name	{} compilación sin nombre de versión
+{} builds without a version name	{} compilaciones sin nombre de versión

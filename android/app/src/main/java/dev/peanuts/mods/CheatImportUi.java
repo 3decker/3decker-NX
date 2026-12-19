@@ -95,13 +95,21 @@ public final class CheatImportUi {
                 if (build != null && ff.forGame.isEmpty() && !ff.otherVersion.isEmpty()) {
                     String mine = CheatsBridge.version(g.titleId, build);
                     if (mine == null && build.length() >= 16) mine = got.versions.get(build.substring(0, 16).toUpperCase(java.util.Locale.ROOT));
-                    List<String> theirs = new ArrayList<>();
+                    List<String> theirs = new ArrayList<>(); List<String> unnamed = new ArrayList<>();
                     for (CheatImport.Hit h : ff.otherVersion) {
                         String b16 = h.bid.length() < 16 ? null : h.bid.substring(0, 16).toUpperCase(java.util.Locale.ROOT), v = b16 == null ? null : CheatsBridge.version(g.titleId, b16);
                         if (v == null && b16 != null) v = got.versions.get(b16);   // 3DECKER-NX: the databases' update number when the profile does not name the build
-                        String w = v != null ? v : CheatsPage.shortBuild(h.bid);
-                        if (!theirs.contains(w)) theirs.add(w);
+                        if (v == null) { String k = b16 != null ? b16 : h.bid; if (!unnamed.contains(k)) unnamed.add(k); continue; }
+                        if (!theirs.contains(v)) theirs.add(v);
                     }
+                    // 3DECKER-NX: in order (update numbers by their number, the profile's names after them), and the builds no list names counted, not shown as codes
+                    theirs.sort((x, y) -> {
+                        boolean nx = x.matches("v\\d+"), ny = y.matches("v\\d+");
+                        if (nx && ny) return Long.compare(Long.parseLong(x.substring(1)), Long.parseLong(y.substring(1)));
+                        return nx ? -1 : ny ? 1 : x.compareTo(y);
+                    });
+                    if (!unnamed.isEmpty()) theirs.add(theirs.isEmpty() ? tx(unnamed.size() == 1 ? "{} build without a version name" : "{} builds without a version name", unnamed.size())
+                            : tx(unnamed.size() == 1 ? "and {} other build" : "and {} other builds", unnamed.size()));
                     message(a, "No cheats found", tx("There are no cheats for your version ({}) yet. The databases have them for: {}. A cheat only works on the exact version it was made for, so none was added.", (mine == null ? "" : mine + ", ") + "build " + CheatsPage.shortBuild(build), String.join(", ", theirs)));
                     return;
                 }
