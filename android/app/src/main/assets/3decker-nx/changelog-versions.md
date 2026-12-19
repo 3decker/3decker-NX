@@ -7,6 +7,7 @@
 - **Descargar mods:** Descargar mods busca en GameBanana los mods de tu juego, con búsqueda por nombre; se descargan y se instalan como un zip que eligieras tú. Los que vienen en 7z o RAR se abren en su página.
 - **Carpetas que antes no se podían elegir:** una carpeta de mods o trucos de la que el teléfono no da la ruta (una app de archivos del fabricante, o sin acceso a todos los archivos) ahora se copia primero y se instala igual.
 - **Archivos .nup con LZ4:** se leen los .nup de otros empaquetadores (codec 2, LZ4, y el índice al final del archivo).
+- **"¿Cómo te fue?" antes:** la pregunta para reportar al volver de un juego sale ahora después de 2 minutos de juego (antes 5).
 
 ## 1.4.4 (2026-12-19)
 

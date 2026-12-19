@@ -13,7 +13,7 @@ import java.util.Set;
 /**
  * 3DECKER-NX: two questions around a game's start.
  * <ul>
- * <li>{@link #ask}: back on Home after a session of 5 minutes or more (SessionStats' file, ended in the last 2 minutes), once a session: "How did it run?" with
+ * <li>{@link #ask}: back on Home after a session of 2 minutes or more (SessionStats' file, ended in the last 2 minutes), once a session: "How did it run?" with
  *     It ran well / It had problems, which open the report form (ReportIssue) with the session in it, Not now, and Don't ask again (Settings has nothing to undo it
  *     but clearing the app's data: a player who says so is not asked again).</li>
  * <li>{@link #memoryAsk}: before a start, when the game's readiness rows need 8 GiB or more (ram_gib) and the phone has less than 40 % of that free now: close other
@@ -39,7 +39,7 @@ final class AfterPlay {
         if (m == null) return false;
         long ended;
         try { ended = Long.parseLong(m.getOrDefault("ended", "0")); } catch (NumberFormatException e) { return false; }
-        if (SessionStats.num(m, "seconds") < 300 || Math.abs(System.currentTimeMillis() - ended) > 120_000) return false;
+        if (SessionStats.num(m, "seconds") < 120 || Math.abs(System.currentTimeMillis() - ended) > 120_000) return false;
         if (String.valueOf(ended).equals(Prefs.of(a).getString("after_play_asked", ""))) return false;
         if (SessionStats.Compare.state(a, id) != null) return false;   // Compare drivers shows its own results on the game's page
         Game g = null;
