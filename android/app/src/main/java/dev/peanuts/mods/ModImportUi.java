@@ -55,7 +55,9 @@ public final class ModImportUi {
 
     public static void pickZip(Activity a, int request) {
         dev.peanuts.ui.Toasts.makeText(a, "Pick the mod's zip file", Toast.LENGTH_LONG).show();
-        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE);
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE)   // 3DECKER-NX: a zip from a browser may be x-zip-compressed or octet-stream; a 7z or RAR is pickable so the import can say it is not supported
+                .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/zip", "application/x-zip-compressed", "application/x-zip", "multipart/x-zip", "application/octet-stream",
+                        "application/x-7z-compressed", "application/x-rar-compressed", "application/vnd.rar"});
         i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
         a.startActivityForResult(i, request);
     }
@@ -155,7 +157,8 @@ public final class ModImportUi {
     }
 
     private static void extractAndImport(Activity a, File zipFile, File deleteAfter, File modsRoot, String titleId, String displayName, Map<String, String> gameBuilds, ModPort.GameFiles gameFiles, ProgressUi progress, Callback done) {
-        String problem = sizeProblem(zipFile, modsRoot);
+        String problem = archiveProblem(zipFile);   // 3DECKER-NX: a 7z or RAR said as such, not "zip END header not found"
+        if (problem == null) problem = sizeProblem(zipFile, modsRoot);
         if (problem != null) { if (deleteAfter != null) deleteAfter.delete(); done.onDone(false, problem); return; }
         ModImportHold.hold(a);
         new Thread(() -> {
@@ -188,6 +191,15 @@ public final class ModImportUi {
                 UI.post(() -> ModImportHold.release(a));
             }
         }, "peanuts-mod-extract").start();
+    }
+
+    /** 3DECKER-NX: ModImporter.archiveProblem of the file's first bytes (8 bytes read on the main thread) */
+    private static String archiveProblem(File f) {
+        byte[] head = new byte[8];
+        int got = 0;
+        try (InputStream in = new FileInputStream(f)) { for (int n; got < head.length && (n = in.read(head, got, head.length - got)) > 0; ) got += n; }
+        catch (IOException e) { return null; }   // the extraction says what is wrong
+        return ModImporter.archiveProblem(java.util.Arrays.copyOf(head, got));
     }
 
     /** A rough pre-check for the zip case: the zip's own compressed size plus 3x headroom for uncompressed romfs content (a loose multiplier —

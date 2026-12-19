@@ -558,6 +558,14 @@ public final class ModImporter {
         return s.isBlank() ? "Mod" : s;
     }
 
+    /** 3DECKER-NX: why a picked file is no zip the import can read, from its first bytes: a 7z or RAR archive; null for anything else */
+    public static String archiveProblem(byte[] head) {
+        String kind = null;
+        if (head.length >= 6 && head[0] == '7' && head[1] == 'z' && (head[2] & 0xFF) == 0xBC && (head[3] & 0xFF) == 0xAF && head[4] == 0x27 && head[5] == 0x1C) kind = "7z";
+        else if (head.length >= 4 && head[0] == 'R' && head[1] == 'a' && head[2] == 'r' && head[3] == '!') kind = "RAR";
+        return kind == null ? null : "That file is a " + kind + " archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.";
+    }
+
     /** Extracts a zip (already copied to local disk, or read straight off a content-provider stream) into {@code staging}, rejecting path traversal
      *  entries (a {@code ..} part, or a name that resolves outside staging) outright. A name that starts with a slash lands inside staging (File(parent,
      *  child)); a link in a zip comes out as a small file holding its target, never as a link. Pure java.util.zip; no Android. {@code totalBytesHint}
@@ -566,6 +574,15 @@ public final class ModImporter {
         if (progress == null) progress = NONE;
         long done = 0;
         String root = staging.getCanonicalPath() + File.separator;
+        // 3DECKER-NX: a 7z or RAR file read as a zip finds no entry and installed an empty mod: said instead (archiveProblem)
+        if (!in.markSupported()) in = new java.io.BufferedInputStream(in);
+        in.mark(16);
+        byte[] head = new byte[8];
+        int got = 0;
+        for (int n; got < head.length && (n = in.read(head, got, head.length - got)) > 0; ) got += n;
+        in.reset();
+        String other = archiveProblem(java.util.Arrays.copyOf(head, got));
+        if (other != null) throw new IOException(other);
         try (java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(in)) {
             java.util.zip.ZipEntry e;
             byte[] buf = new byte[1 << 16];

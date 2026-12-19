@@ -3415,3 +3415,48 @@ Make player 1	Hacer jugador 1
 This controller is player 1 now.	Este mando es ahora el jugador 1.
 Random game	Juego al azar
 No game is ready to play yet.	Todavía no hay ningún juego listo para jugar.
+Saves of every game	Partidas de todos los juegos
+Where they are, export all, import from another emulator	Dónde están, exportarlas todas, importar de otro emulador
+Where every game's save is, one .zip of all of them in a place you pick, and saves from Eden, yuzu, Citron or Sudachi: pick that emulator's save folder and the app finds the saves of your games. Each current save is backed up first.	Dónde está la partida de cada juego, un .zip con todas en el lugar que elijas, y partidas de Eden, yuzu, Citron o Sudachi: elige la carpeta de partidas de ese emulador y la app encuentra las partidas de tus juegos. Cada partida actual se respalda antes.
+No games yet. Each game you add keeps its save in a folder of its own, named after its title ID.	Todavía no hay juegos. Cada juego que añadas guarda su partida en una carpeta propia, con el nombre de su ID de título.
+Each game's save is a folder named after its title ID, in:\n{}	La partida de cada juego es una carpeta con el nombre de su ID de título, en:\n{}
+Each game's save is a folder named after its title ID. Where each one is:\n{}	La partida de cada juego es una carpeta con el nombre de su ID de título. Dónde está cada una:\n{}
+A game's own Saves tab backs up, restores or imports that game's save. Settings › Library › Saves folder moves every save to a folder you pick.	La pestaña Partidas de cada juego respalda, restaura o importa la partida de ese juego. Ajustes › Biblioteca › Carpeta de partidas mueve todas las partidas a la carpeta que elijas.
+Export all saves	Exportar todas las partidas
+One .zip with every game's save, in a place you pick	Un .zip con la partida de cada juego, en el lugar que elijas
+Import from another emulator	Importar de otro emulador
+Eden, yuzu, Citron or Sudachi: pick its save folder, and the app finds your games' saves	Eden, yuzu, Citron o Sudachi: elige su carpeta de partidas y la app encuentra las partidas de tus juegos
+No games yet, so no saves to export.	Todavía no hay juegos, así que no hay partidas que exportar.
+Pick where the .zip of every save goes	Elige dónde va el .zip con todas las partidas
+Exporting every save	Exportando todas las partidas
+Saves not exported	Partidas no exportadas
+The .zip could not be written. The saves were only read, never changed.	No se pudo escribir el .zip. Las partidas solo se leyeron, nunca se cambiaron.
+No game has a save yet, so the .zip is empty.	Ningún juego tiene partida todavía, así que el .zip está vacío.
+{} game's save, {} files, {}. The .zip keeps the folders of Eden and yuzu, so a game's Import save, Import from another emulator, or another emulator can read it back.	Partida de {} juego, {} archivos, {}. El .zip usa las carpetas de Eden y yuzu, así que Importar partida de un juego, Importar de otro emulador u otro emulador pueden leerlo.
+{} games' saves, {} files, {}. The .zip keeps the folders of Eden and yuzu, so a game's Import save, Import from another emulator, or another emulator can read it back.	Partidas de {} juegos, {} archivos, {}. El .zip usa las carpetas de Eden y yuzu, así que Importar partida de un juego, Importar de otro emulador u otro emulador pueden leerlo.
+Saves exported	Partidas exportadas
+No games yet. Add your games first: the app looks for the saves of the games in your library.	Todavía no hay juegos. Añade tus juegos primero: la app busca las partidas de los juegos de tu biblioteca.
+Pick the emulator's save folder: in Eden, yuzu, Citron or Sudachi it is nand › user › save. Its nand folder, or one user's folder in it, works too. The app finds the saves of the games in your library and asks before it changes any. Each current save is backed up first.\n\nAndroid lets no app open another app's own data folder. If the picker cannot reach the emulator's folder, use the emulator's own Open user folder or export, or copy its save folder somewhere the picker reaches.\n\nRyujinx keeps saves by number, not by game: import a Ryujinx save from the game's own Saves tab › Import save.	Elige la carpeta de partidas del emulador: en Eden, yuzu, Citron o Sudachi es nand › user › save. Su carpeta nand, o la carpeta de un usuario dentro, también sirve. La app encuentra las partidas de los juegos de tu biblioteca y pregunta antes de cambiar ninguna. Cada partida actual se respalda antes.\n\nAndroid no deja que una app abra la carpeta de datos de otra app. Si el selector no llega a la carpeta del emulador, usa su opción para abrir la carpeta de usuario o exportar, o copia su carpeta de partidas a un lugar al que llegue el selector.\n\nRyujinx guarda las partidas por número, no por juego: importa una partida de Ryujinx desde la pestaña Partidas del juego › Importar partida.
+Looking for your games' saves in the picked folder	Buscando las partidas de tus juegos en la carpeta elegida
+Nothing imported	No se importó nada
+That folder could not be read. Nothing was changed.	No se pudo leer esa carpeta. No se cambió nada.
+No saves of your games there	No hay partidas de tus juegos ahí
+The picked folder holds no save of a game in your library. Nothing was changed. Pick the emulator's nand › user › save folder, or its nand folder.	La carpeta elegida no tiene ninguna partida de un juego de tu biblioteca. No se cambió nada. Elige la carpeta nand › user › save del emulador, o su carpeta nand.
+{} other games in the folder are not in your library.	{} juegos más de la carpeta no están en tu biblioteca.
+{} users have one there: the newest is taken	{} usuarios tienen una ahí: se toma la más reciente
+Saves found: tick the ones to import	Partidas encontradas: marca las que quieres importar
+Import 1 save?	¿Importar 1 partida?
+Import {} saves?	¿Importar {} partidas?
+Each game's current save is replaced with the one found. It is backed up first (checked), so the game's Restore saves can undo this. No backup is deleted. A game that is running is left out.\n\n{}	La partida actual de cada juego se sustituye por la encontrada. Antes se respalda (comprobada), así que Restaurar partidas del juego puede deshacerlo. No se borra ningún respaldo. Un juego en marcha se deja fuera.\n\n{}
+Importing the saves	Importando las partidas
+No save imported	No se importó ninguna partida
+1 save imported	1 partida importada
+{} saves imported	{} partidas importadas
+Each game's old save is in its Restore saves.	La partida anterior de cada juego está en su Restaurar partidas.
+Each game's old save is in its Restore saves. 1 game was left as it was: see Details.	La partida anterior de cada juego está en su Restaurar partidas. 1 juego se dejó como estaba: mira Detalles.
+Each game's old save is in its Restore saves. {} games were left as they were: see Details.	La partida anterior de cada juego está en su Restaurar partidas. {} juegos se dejaron como estaban: mira Detalles.
+1 game was left as it was: see Details.	1 juego se dejó como estaba: mira Detalles.
+{} games were left as they were: see Details.	{} juegos se dejaron como estaban: mira Detalles.
+Nothing was changed.	No se cambió nada.
+That file is a {} archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.	Ese archivo es un archivo {}, y solo se admiten archivos .zip. Descomprímelo con una app de archivos y añade la carpeta (Instalar mod › Carpeta), o haz un .zip con él.
+Could not extract the zip: That file is a {} archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.	No se pudo extraer el zip: ese archivo es un archivo {}, y solo se admiten archivos .zip. Descomprímelo con una app de archivos y añade la carpeta (Instalar mod › Carpeta), o haz un .zip con él.

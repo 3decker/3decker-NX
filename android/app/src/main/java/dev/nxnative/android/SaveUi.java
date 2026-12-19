@@ -47,9 +47,9 @@ final class SaveUi {
     /** Whether a save operation of this game is running (MainActivity.launch waits) */
     static synchronized boolean busy(String titleId) { return busy.contains(titleId); }
 
-    private static synchronized boolean take(String titleId) { return busy.add(titleId); }
+    static synchronized boolean take(String titleId) { return busy.add(titleId); }
 
-    private static synchronized void give(String titleId) { busy.remove(titleId); }
+    static synchronized void give(String titleId) { busy.remove(titleId); }
 
     /**
      * Whether the game of this save runs now: its process holds the save's lock (GameActivity takes &lt;save&gt;.lock before the save is used and keeps it while the
@@ -316,7 +316,7 @@ final class SaveUi {
     // The picked folder listed where it is (EmulatorSave.scan: no file is read), then copied: whole when it may be the save itself, as before; of an emulator's
     // tree only this game's folders, the folders on the way and the other games' made empty, so the copy says what the tree would (EmulatorSave.look, refuse)
     // without the other games' saves and the firmware being copied into the app.
-    private static final class DocNode implements EmulatorSave.Node {
+    static final class DocNode implements EmulatorSave.Node {
         final ContentResolver cr; final Uri tree; final String doc, name; final boolean dir;
         DocNode(ContentResolver cr, Uri tree, String doc, String name, boolean dir) { this.cr = cr; this.tree = tree; this.doc = doc; this.name = name; this.dir = dir; }
         @Override public String name() { return name; }
@@ -389,7 +389,7 @@ final class SaveUi {
         copyTree(cr, tree, DocumentsContract.getTreeDocumentId(tree), to, left);
     }
 
-    private static void copyTree(ContentResolver cr, Uri tree, String doc, File to, long[] left) throws IOException {
+    static void copyTree(ContentResolver cr, Uri tree, String doc, File to, long[] left) throws IOException {
         if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot make " + to);
         String[] cols = {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE,
                          DocumentsContract.Document.COLUMN_LAST_MODIFIED};   // PEANUTS: a file keeps its time, which tells one user's save from another's (EmulatorSave.label)

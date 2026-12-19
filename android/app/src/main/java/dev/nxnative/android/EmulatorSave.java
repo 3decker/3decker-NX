@@ -97,6 +97,30 @@ final class EmulatorSave {
         }
     }
 
+    // 3DECKER-NX begin: Settings › Library › Saves › Import from another emulator (SaveBulk): every game's folder of the picked tree at once
+    /**
+     * Every title ID's folders in a picked tree, by title ID in capitals, each the folders from below the picked one down to the game's folder (one per user that
+     * has one, and the device save's). ways gets the folders on the way. Only the listing is read
+     */
+    static java.util.Map<String, List<List<Node>>> all(Node root, List<List<Node>> ways) throws IOException {
+        java.util.Map<String, List<List<Node>>> out = new java.util.TreeMap<>();
+        all(root, new ArrayList<>(), out, ways);
+        return out;
+    }
+
+    private static void all(Node d, List<Node> path, java.util.Map<String, List<List<Node>>> out, List<List<Node>> ways) throws IOException {
+        if (path.size() >= DEPTH) return;
+        for (Node f : d.children()) {
+            if (!f.dir()) continue;
+            String n = f.name();
+            List<Node> p = new ArrayList<>(path);
+            p.add(f);
+            if (titleId(n)) out.computeIfAbsent(n.toUpperCase(Locale.ROOT), k -> new ArrayList<>()).add(p);
+            else if (way(n)) { ways.add(p); all(f, p, out, ways); }
+        }
+    }
+    // 3DECKER-NX end
+
     static Look look(File from, String titleId) {
         Look out = new Look();
         String n = from.getName();

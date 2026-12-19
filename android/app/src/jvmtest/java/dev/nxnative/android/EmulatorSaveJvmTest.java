@@ -150,6 +150,11 @@ public final class EmulatorSaveJvmTest {
         // a user's save beside the device save and an empty folder of the game: the user's is offered, nothing refused
         l = EmulatorSave.look(new File(t, "tree"), BOTW);
         check(l.found.size() == 1 && l.unoffered == 1 && EmulatorSave.refuse(new File(t, "tree"), l, BOTW) == null, "a user's save beside an empty folder: offered");
+        // 3DECKER-NX: all(): every game of the tree at once (SaveBulk)
+        List<List<EmulatorSave.Node>> ways = new ArrayList<>();
+        java.util.Map<String, List<List<EmulatorSave.Node>>> every = EmulatorSave.all(new FileNode(new File(t, "tree")), ways);
+        check(every.containsKey(TOTK) && every.get(TOTK).size() == 3 && every.size() >= 2 && !ways.isEmpty(), "all(): every game's folders by title ID: " + every.keySet());
+        check(every.get(TOTK).get(0).get(every.get(TOTK).get(0).size() - 1).name().equalsIgnoreCase(TOTK), "all(): each path ends at the game's folder");
         System.out.println("PASS " + n);
     }
 }
