@@ -53,8 +53,13 @@ public final class CheatPick {
                 List<CheatImport.In> in;
                 if (folder) {
                     String path = path("treeToPath", u);
-                    if (path == null || !new File(path).isDirectory()) throw new IOException(path("refused", u));
-                    File dir = new File(path);
+                    File dir = path == null ? null : new File(path);
+                    if (dir == null || dir.listFiles() == null) {   // (Cherry Native 1.2.0) no path the app can list: a copy through the picker's grant
+                        File tmp = new File(a.getCacheDir(), "cheat_tree_" + System.nanoTime());
+                        try { ModImportUi.copyTree(a, u, tmp); } catch (IOException | RuntimeException e) { ModImporter.deleteTree(tmp); throw e; }
+                        tmp.deleteOnExit();
+                        dir = tmp;
+                    }
                     r.name = dir.getName();
                     r.from = CheatSources.FROM_FOLDER;
                     in = CheatImport.fromFolder(dir, paths);

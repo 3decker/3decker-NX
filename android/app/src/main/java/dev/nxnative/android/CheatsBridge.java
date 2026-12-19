@@ -71,6 +71,9 @@ public final class CheatsBridge {
     }
 
     /** The cheats that come with the app for this build (the profile's file in the pack), null when the pack has none */
+    /** The game's name in its profile, else null: what the mod search asks for (the list's own name may be the player's); from Cherry Native 1.2.0 */
+    public static String name(String titleId) { Profile p = Profile.of(titleId); return p == null ? null : p.name; }
+
     public static String appText(String packDir, String build) {
         File f = packDir == null || packDir.isEmpty() ? null : Cheats.packFile(new File(packDir), build);
         if (f == null) return null;

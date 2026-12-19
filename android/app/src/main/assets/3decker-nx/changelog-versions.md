@@ -1,5 +1,13 @@
 # Changelog de 3decker-NX
 
+## 1.4.5 (sin publicar)
+
+- **18 juegos nuevos de Switch 1** (perfiles de Banana Native que trae Cherry Native 1.2.0, sin probar aquí todavía): Metroid Prime 4: Beyond, Apollo Justice: Ace Attorney Trilogy, Bloodstained: Curse of the Moon 2, Cytus α, Persona 5 Tactica, Super Nintendo Entertainment System – Nintendo Classics, The Rogue Prince of Persia, Sonic Superstars, It Takes Two, South Park: The Stick of Truth (a 60 fps), The Binding of Isaac: Rebirth, Kirby's Dream Buffet, Final Fantasy V y VI, Mario Golf: Super Rush, Twelve Minutes, Romance of the Three Kingdoms XIV: Diplomacy and Strategy Expansion Pack y Overcooked! All You Can Eat.
+- **Descargar trucos:** en Mods y trucos › Añadir, Descargar trucos busca en las bases de datos de la comunidad (nx-cheats-db y switch-cheats-db) los trucos de la versión exacta de tu juego. Si solo hay para otra versión, te dice para cuáles.
+- **Descargar mods:** Descargar mods busca en GameBanana los mods de tu juego, con búsqueda por nombre; se descargan y se instalan como un zip que eligieras tú. Los que vienen en 7z o RAR se abren en su página.
+- **Carpetas que antes no se podían elegir:** una carpeta de mods o trucos de la que el teléfono no da la ruta (una app de archivos del fabricante, o sin acceso a todos los archivos) ahora se copia primero y se instala igual.
+- **Archivos .nup con LZ4:** se leen los .nup de otros empaquetadores (codec 2, LZ4, y el índice al final del archivo).
+
 ## 1.4.4 (2026-12-19)
 
 - **Reportes con log:** al enviar un reporte de un cierre, un error gráfico o lentitud, la casilla **Adjuntar el log del juego** (marcada) manda también las primeras y últimas líneas del log, limpias: sin nombres de archivo, carpetas, llaves ni identificadores. Sale como comentario plegado en el reporte, para que se pueda ver qué falló.

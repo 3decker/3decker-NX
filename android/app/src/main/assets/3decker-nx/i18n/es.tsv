@@ -1862,7 +1862,7 @@ Added already	Ya agregado
 Build the game first	Compila el juego primero
 Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	Los trucos se hacen para una build concreta del juego, y la build de este juego todavía no se conoce. Prepara el juego y luego agrégalos.
 Cheats only work on the exact build they were made for.	Los trucos solo funcionan en la build exacta para la que se hicieron.
-Cheats or a mod for this game, from this device. 3decker-NX never downloads any.	Trucos o un mod para este juego, desde este equipo. 3decker-NX nunca descarga ninguno.
+Cheats or a mod for this game: from this device, or downloaded from the community databases and GameBanana.	Trucos o un mod para este juego: desde este equipo, o descargados de las bases de datos de la comunidad y de GameBanana.
 Keep them anyway	Conservarlos de todos modos
 Kept for another version.	Guardado para otra versión.
 Kept with them: they work when the game is that version.	Se guardan con ellos: funcionan cuando el juego es esa versión.
@@ -3300,3 +3300,39 @@ After each session, a copy of the game's save goes to the save-backups folder if
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	Los juegos de GameCube y Wii pueden ganar logros de RetroAchievements: esto abre la página de Dolphin para activarlos e iniciar sesión con tu cuenta de retroachievements.org. Dolphin guarda solo tu nombre y un token, nunca la contraseña. Los juegos de 3DS todavía no tienen.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Cómo Game Launcher y Game Booster de Samsung pueden ayudar en vez de frenar los juegos, y Pausar carga USB PD para jugar con el cargador.
 Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	Adjuntar el log del juego (sus primeras y últimas líneas, sin nombres de archivo, carpetas ni llaves): muestra qué falló
+# Cheat and mod downloads (from Cherry Native 1.2.0)
+Download cheats	Descargar trucos
+From the community databases, for your version	De las bases de datos de la comunidad, para tu versión
+Download mods	Descargar mods
+From GameBanana, ready to install	De GameBanana, listos para instalar
+Downloaded cheats	Trucos descargados
+Looking for cheats for {}…	Buscando trucos para {}…
+The downloaded cheats could not be read. Nothing was added.	No se pudieron leer los trucos descargados. No se añadió nada.
+No connection	Sin conexión
+The site did not answer. Check the connection and try again.	El sitio no respondió. Revisa la conexión e inténtalo de nuevo.
+No cheats found	No se encontraron trucos
+The cheat databases have nothing for this game yet. You can still add a file you have.	Las bases de datos de trucos aún no tienen nada para este juego. Igual puedes añadir un archivo que tengas.
+The cheat databases have no Switch 2 cheats yet. Cheats for the Switch 1 version do not work here: its code is different. You can still add a file made for the Switch 2 version.	Las bases de datos aún no tienen trucos de Switch 2. Los trucos de la versión de Switch 1 no sirven aquí: su código es distinto. Igual puedes añadir un archivo hecho para la versión de Switch 2.
+There are no cheats for your version ({}) yet. The databases have them for: {}. A cheat only works on the exact version it was made for, so none was added.	Aún no hay trucos para tu versión ({}). Las bases de datos los tienen para: {}. Un truco solo funciona en la versión exacta para la que se hizo, así que no se añadió ninguno.
+Mods from GameBanana	Mods de GameBanana
+Looking for mods for {}…	Buscando mods para {}…
+No mods found	No se encontraron mods
+GameBanana has no page for {}. You can still add a zip or a folder you have.	GameBanana no tiene página para {}. Igual puedes añadir un zip o una carpeta que tengas.
+GameBanana has no mod for {} that this app can install (a zip with romfs, exefs or cheats folders).	GameBanana no tiene ningún mod para {} que esta app pueda instalar (un zip con carpetas romfs, exefs o cheats).
+The mods GameBanana has for {} change the game's code, which this app does not take for Switch 2 games yet.	Los mods que GameBanana tiene para {} cambian el código del juego, algo que esta app aún no acepta en juegos de Switch 2.
+No mod for {} with those words can be installed here.	Ningún mod para {} con esas palabras se puede instalar aquí.
+Nothing here can be installed. There are more mods to look through.	Nada de aquí se puede instalar. Hay más mods para revisar.
+7z or RAR, only on its page	7z o RAR, solo en su página
+Search	Buscar
+Words in the mod's name	Palabras del nombre del mod
+Show more	Mostrar más
+Open page	Abrir página
+Download	Descargar
+This mod comes as 7z or RAR, which the app cannot open. Download it on its page, make a zip of it, and add the zip with “A file”.	Este mod viene en 7z o RAR, que la app no puede abrir. Descárgalo desde su página, hazle un zip y añade el zip con “Un archivo”.
+By {}, on GameBanana. Download: {}.\n\nYour game is version {}. GameBanana does not say which version a mod is for: see its page if the game does not start or the mod does not show.\n\nMods are made by players. Turn one off if it gives problems.	De {}, en GameBanana. Descarga: {}.\n\nTu juego es la versión {}. GameBanana no dice para qué versión es un mod: mira su página si el juego no arranca o el mod no se ve.\n\nLos mods los hacen jugadores. Apaga uno si da problemas.
+Downloading {}…	Descargando {}…
+The download failed ({}). Nothing was installed.	La descarga falló ({}). No se instaló nada.
+Needs about {} free to download and unpack.	Necesita unos {} libres para descargar y descomprimir.
+Copying the folder…	Copiando la carpeta…
+Could not read that folder: {}	No se pudo leer esa carpeta: {}
+Switch to Handheld	Cambiar a modo portátil
