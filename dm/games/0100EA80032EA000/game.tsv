@@ -13,6 +13,8 @@ mem_alias	0x10000000
 mem_stack	0x10000000
 app_pool	0xCD500000
 sys_resource	0x0
+# sead's primitive drawer shaders (System/PrimitiveRenderer/primitive_drawer_nvn_shader.bin): coins and window panels need them
+shader_seadprim	on
 shader_note	New Super Mario Bros. U Deluxe shaders
 romfs_marker	Env/env_pack.szs
 # The game makes 10-bit targets over the memory of finished RGBA8 ones; an image each keeps every 1920x1080 target compressed (README.md, Rendering)
