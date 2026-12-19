@@ -53,6 +53,8 @@ public final class CheatFetch {
         public final List<String> paths = new ArrayList<>();
         public final List<String> sources = new ArrayList<>();
         public boolean offline;   // no source answered at all (a source without the game answers 404)
+        /** 3DECKER-NX: build (16 hex digits) → the game update's version number ("v1441792"), from the databases' versions/<tid>.json; a build not there has none */
+        public final Map<String, String> versions = new LinkedHashMap<>();
     }
 
     /** Reads every source for the title; builds: the builds the profile supports (a txt source is asked for these only) */
@@ -102,7 +104,21 @@ public final class CheatFetch {
             g.paths.add(path);
         }
         g.offline = !answered;
+        if (answered) versions(tid, g.versions);
         return g;
+    }
+
+    /** 3DECKER-NX: the databases' version lists ({"<version number>": "<build>"}): the names the cheat dialogs show for builds the profile does not name */
+    static void versions(String tid, Map<String, String> out) {
+        for (String base : new String[] {DB, WIDE}) {
+            try {
+                JSONObject o = new JSONObject(new String(get(base + "versions/" + tid + ".json"), StandardCharsets.UTF_8));
+                for (Iterator<String> it = o.keys(); it.hasNext(); ) {
+                    String v = it.next(), b = o.optString(v);
+                    if (v.matches("\\d+") && b.matches("[0-9A-Fa-f]{16}")) out.putIfAbsent(b.toUpperCase(Locale.ROOT), "v" + v);
+                }
+            } catch (IOException | org.json.JSONException | RuntimeException ignored) { /* no list for this game */ }
+        }
     }
 
     /** How far a download is (bytes so far); false stops it */

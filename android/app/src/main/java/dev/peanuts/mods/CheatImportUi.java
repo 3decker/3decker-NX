@@ -37,10 +37,12 @@ public final class CheatImportUi {
     public static final int REQ_FILE = CheatsBridge.REQ_FILE, REQ_FOLDER = CheatsBridge.REQ_FOLDER;   // the cheat rows' codes: this page replaces those rows
     private static final int REQ_SAVE = 93;
     private static boolean waiting;   // a pick of this page is open (the rows' sheet uses the same codes)
+    private static android.content.Context lang;   // for tx's templates
     private static String saving;     // the source whose zip the open picker is for
 
     /** Add: a file or a folder */
     public static void add(Activity a, String titleId) {
+        lang = a.getApplicationContext();
         Sheet.Body box = new Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
         box.text("Cheats or a mod for this game: from this device, or downloaded from the community databases and GameBanana.");
@@ -63,6 +65,8 @@ public final class CheatImportUi {
 
     /** An English text with its {} filled in order: dev.peanuts.ui.Lang translates it by the template */
     private static String tx(String t, Object... args) {
+        android.content.Context c = lang;
+        if (c != null) t = dev.peanuts.ui.Lang.t(c, t);   // the Spanish template when Spanish shows: a filled line no longer matches its row
         StringBuilder b = new StringBuilder(); int at = 0;
         for (Object o : args) { int i = t.indexOf("{}", at); if (i < 0) break; b.append(t, at, i).append(o); at = i + 2; }
         return b.append(t.substring(at)).toString();
@@ -90,9 +94,12 @@ public final class CheatImportUi {
                 String build = builds.isEmpty() ? null : builds.iterator().next();
                 if (build != null && ff.forGame.isEmpty() && !ff.otherVersion.isEmpty()) {
                     String mine = CheatsBridge.version(g.titleId, build);
+                    if (mine == null && build.length() >= 16) mine = got.versions.get(build.substring(0, 16).toUpperCase(java.util.Locale.ROOT));
                     List<String> theirs = new ArrayList<>();
                     for (CheatImport.Hit h : ff.otherVersion) {
-                        String v = h.bid.length() < 16 ? null : CheatsBridge.version(g.titleId, h.bid.substring(0, 16)), w = v != null ? v : CheatsPage.shortBuild(h.bid);
+                        String b16 = h.bid.length() < 16 ? null : h.bid.substring(0, 16).toUpperCase(java.util.Locale.ROOT), v = b16 == null ? null : CheatsBridge.version(g.titleId, b16);
+                        if (v == null && b16 != null) v = got.versions.get(b16);   // 3DECKER-NX: the databases' update number when the profile does not name the build
+                        String w = v != null ? v : CheatsPage.shortBuild(h.bid);
                         if (!theirs.contains(w)) theirs.add(w);
                     }
                     message(a, "No cheats found", tx("There are no cheats for your version ({}) yet. The databases have them for: {}. A cheat only works on the exact version it was made for, so none was added.", (mine == null ? "" : mine + ", ") + "build " + CheatsPage.shortBuild(build), String.join(", ", theirs)));
@@ -168,6 +175,18 @@ public final class CheatImportUi {
         });
     }
 
+    /** 3DECKER-NX: " · 1.2 MB/s · about 3 min left" from the bytes got in ms since the download started; empty in its first two seconds */
+    private static String speed(Activity a, long got, long ms, long left) {
+        if (ms < 2000 || got <= 0) return "";
+        long perSecond = got * 1000 / ms;
+        String out = " · " + size(a, perSecond) + "/s";
+        if (left > 0 && perSecond > 0) {
+            long sec = left / perSecond;
+            out += " · " + (sec < 60 ? tx("about {} s left", Math.max(1, sec)) : tx("about {} min left", (sec + 59) / 60));
+        }
+        return out;
+    }
+
     private static String size(Activity a, long n) { return android.text.format.Formatter.formatShortFileSize(a, n); }
 
     private static void search(Activity a, CheatsPage.Game g, long game) {
@@ -224,7 +243,7 @@ public final class CheatImportUi {
         File zip = new File(a.getCacheDir(), "mod_dl_" + System.nanoTime() + ".zip");
         if (a.getCacheDir().getUsableSpace() < f.size * 2) { message(a, m.name, tx("Needs about {} free to download and unpack.", size(a, f.size * 2))); return; }
         String[] err = {null};
-        boolean[] stop = {false}; int[] shown = {-1};
+        boolean[] stop = {false}; int[] shown = {-1}; long[] seen = {0, 0, 0};   // 3DECKER-NX: when the line was last written; the speed's sample (time, bytes)
         android.app.ProgressDialog wait = new android.app.ProgressDialog(a);
         wait.setTitle("Download mods");
         wait.setMessage(tx("Downloading {}…", m.name));
@@ -235,7 +254,13 @@ public final class CheatImportUi {
             try {
                 ModFetch.download(f, root, zip, n -> {
                     int p = f.size <= 0 ? 0 : (int) Math.min(100, n * 100 / f.size);
-                    if (p != shown[0]) { shown[0] = p; a.runOnUiThread(() -> { if (wait.isShowing()) wait.setMessage(tx("Downloading {}…", m.name) + " " + p + "%"); }); }
+                    long now = android.os.SystemClock.elapsedRealtime();
+                    if (seen[1] == 0) { seen[1] = now; seen[2] = n; }
+                    if (p != shown[0] || now - seen[0] >= 1000) {
+                        shown[0] = p; seen[0] = now;
+                        String line = tx("Downloading {}…", m.name) + " " + p + "%" + speed(a, n - seen[2], now - seen[1], f.size - n);
+                        a.runOnUiThread(() -> { if (wait.isShowing()) wait.setMessage(line); });
+                    }
                     return !stop[0];
                 });
             } catch (IOException | RuntimeException e) { err[0] = String.valueOf(e.getMessage()); zip.delete(); }
