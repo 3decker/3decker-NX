@@ -50,7 +50,10 @@ class LauncherBadge(unittest.TestCase):
     def test_peanuts_app_shows_no_badge(self):
         dirs = [OVERLAY, 'src/main/res', variant_dir()]   # build type over main
         names = badges(dirs)
-        self.assertEqual(names, ['ic_launcher_badge', 'ic_launcher_badge_mono'])
+        # 3DECKER-NX: the launcher layers are the 3decker-NX logo's bitmaps (tdx_icon_fg, tdx_icon_mono), with no badge layer at all
+        self.assertEqual(names, [])
+        for n in ('ic_launcher_foreground', 'ic_launcher_monochrome'):
+            self.assertEqual(take(n, dirs).parent.parent, APP / OVERLAY, n)
         for n in names:
             f = take(n, dirs)
             self.assertEqual(f.parent.parent, APP / OVERLAY, f'{n} comes from {f}, not the Peanuts overlay')

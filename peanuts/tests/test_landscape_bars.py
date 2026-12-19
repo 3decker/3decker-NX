@@ -15,7 +15,8 @@ MANIFEST = REPO / 'android/app/src/main/AndroidManifest.xml'
 # The game's windows hide the bars in every orientation themselves: the game, its companion on the built-in display, the companion's page over the game
 # and Arrange screens. The black cover of Screens off hides them with its own flags
 OWN = {'dev/nxnative/android/GameActivity.java', 'dev/peanuts/CompanionScreen.java', 'dev/peanuts/CompanionDialog.java',
-       'dev/peanuts/ArrangeScreens.java', 'dev/peanuts/ui/SystemBars.java'}
+       'dev/peanuts/ArrangeScreens.java', 'dev/peanuts/ui/SystemBars.java',
+       'dev/nxnative/android/Compat.java'}   # 3DECKER-NX: Compat.hideBars/showBars, the bars on every Android (its own flags before 11); SystemBars and the game call it
 
 
 def read(p):
@@ -45,10 +46,13 @@ class Helper(unittest.TestCase):
 
     def test_landscape_hides_portrait_shows(self):
         fit = self.src[self.src.index('static void fit('):]
-        self.assertRegex(fit, r'orientation == Configuration\.ORIENTATION_LANDSCAPE\) \{\s*c\.setSystemBarsBehavior\(WindowInsetsController\.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE\);'
-                              r'\s*c\.hide\(WindowInsets\.Type\.systemBars\(\)\);\s*\} else \{\s*c\.show\(WindowInsets\.Type\.systemBars\(\)\);')
+        # 3DECKER-NX: through Compat (Android 10-11 have no insets controller): landscape hides with the swipe behaviour, portrait shows
+        self.assertRegex(fit, r'orientation == Configuration\.ORIENTATION_LANDSCAPE\) dev\.nxnative\.android\.Compat\.hideBars\(w\);\s*else dev\.nxnative\.android\.Compat\.showBars\(w\);')
+        compat = read(SRC / 'dev/nxnative/android/Compat.java')
+        self.assertIn('c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); c.hide(WindowInsets.Type.systemBars());', compat)
+        self.assertIn('if (c != null) c.show(WindowInsets.Type.systemBars());', compat)
         game = read(SRC / 'dev/nxnative/android/GameActivity.java')
-        self.assertIn('c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);', game, 'the same swipe as the game')
+        self.assertIn('Compat.hideBars(getWindow());', game, 'the same swipe as the game')
 
 
 class EveryWindow(unittest.TestCase):

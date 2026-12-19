@@ -202,7 +202,7 @@ public final class LocalText {
         switch (k) {
             case OTHER_MODS: return "Other mods";
             case OTHER_VERSION: return "Other version";
-            case OTHER_PROTOCOL: return "Other 3decker-NX";
+            case OTHER_PROTOCOL: return "Other app";   // 3DECKER-NX: "Other 3decker-NX" was longer than a mark's 14 characters (upstream: "Other Peanuts")
             case OTHER_GAME: return "Other game";
             case NOT_BUILT: return "Build first";
             default: return null;
