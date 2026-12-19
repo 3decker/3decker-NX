@@ -51,7 +51,7 @@ public class Sheet extends AlertDialog.Builder {
     private static final Map<AlertDialog, TextView[]> PARTS = new WeakHashMap<>();   // a dialog's title and message, for title() and message()
 
     private CharSequence title, message;
-    private View view, content;
+    private View view, content, head;
     private TextView[] laid;   // the title and the message as laid out, once create() ran
     private boolean list, buttons;
     private DialogInterface.OnKeyListener keys;
@@ -102,9 +102,23 @@ public class Sheet extends AlertDialog.Builder {
         boolean hasTitle = title != null && title.length() > 0;
         if (laid == null) {   // once: a builder made into a dialog again keeps the same views
             laid = new TextView[2];
-            if (hasTitle) super.setCustomTitle(laid[0] = titleView(c, title, list));
+            if (hasTitle) laid[0] = titleView(c, title, list);
             boolean scrolls = view instanceof ScrollView || view instanceof AbsListView;   // a view that scrolls itself is not put in a second scroll
-            if (message != null && (list || scrolls)) super.setMessage(message);   // with a list Android shows the message alone, as it always did
+            if (message != null && list) {
+                // 3DECKER-NX: Android's AlertDialog shows a message instead of the list, so the choices were gone (the after-play "How did it run?" had no
+                // way out): the message goes under the title, above the list, in the custom title
+                LinearLayout h = new LinearLayout(c);
+                h.setOrientation(LinearLayout.VERTICAL);
+                if (laid[0] != null) h.addView(laid[0]);
+                TextView m = PUi.text(c, message, 15, R.color.bn_text, 400);
+                m.setTextColor(attr(c, android.R.attr.textColorPrimary));
+                m.setPadding(dp(c, SIDE), laid[0] != null ? 0 : dp(c, TOP), dp(c, SIDE), dp(c, TITLE_GAP / 2));
+                h.addView(m);
+                laid[1] = m;
+                super.setCustomTitle(head = h);
+            } else if (laid[0] != null) super.setCustomTitle(laid[0]);
+            if (message != null && list) { /* in the title, above */ }
+            else if (message != null && scrolls) super.setMessage(message);
             else if (message != null || view != null) {
                 Body body = view instanceof Body && message == null ? (Body) view : new Body(c);
                 if (message != null) laid[1] = body.text(message);
@@ -113,7 +127,7 @@ public class Sheet extends AlertDialog.Builder {
             }
             if (view != null) super.setView(content = scrolls ? padded(view, hasTitle) : scroll(c, (Body) view, hasTitle));
         }
-        for (View v : new View[] {laid[0], content}) if (v != null && v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+        for (View v : new View[] {head != null ? head : laid[0], content}) if (v != null && v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
         AlertDialog d = super.create();
         if (hasTitle) d.setTitle(title);   // the window's title, for TalkBack; Android's own title view stays hidden under the custom one
         PARTS.put(d, laid);

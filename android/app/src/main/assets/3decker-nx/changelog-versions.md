@@ -10,6 +10,7 @@
 - **El 3DS dice por qué no instala:** si un .cia no se instala, sale un aviso en pantalla con la razón, no solo en las notificaciones.
 - **Tiempo de compilación por juego:** las portadas con Falta compilar dicen cuánto tarda más o menos ("unos 5 a 9 min"), aprendido de las compilaciones de tu propio teléfono.
 - **Aviso de guardado:** si un juego no puede guardar (por ejemplo, el teléfono está lleno), sale un aviso en el juego; tu último guardado se conserva.
+- **El aviso "¿Cómo corrió?" ya tiene sus botones:** al cerrar un juego después de jugar, el aviso para reportar mostraba solo el texto y no dejaba elegir. Ahora salen Reportar, Tuvo problemas, Ahora no y No volver a preguntar. Lo mismo en el fondo del editor de controles.
 - **Arreglos de Peanuts:** el juego ya no se queda trabado si falla un envío a la GPU, hilos más estables, texturas que no leen fuera de su memoria, mods en la tarjeta SD que no se sobrescriben, un empaquetador más seguro, y una compilación ya no retoma la que otra app dejó a medias.
 
 ## 1.4.9 (2026-12-19)
