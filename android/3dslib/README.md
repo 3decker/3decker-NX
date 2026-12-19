@@ -1,6 +1,6 @@
 # Nintendo 3DS (Azahar) inside 3decker-NX
 
-3decker-NX runs Nintendo 3DS games with **Azahar** (azahar-emu/azahar, GPL-3.0, release `2127.1.1`; github.com/azahar-emu/azahar), the
+3decker-NX runs Nintendo 3DS games with **Azahar** (azahar-emu/azahar, GPL-3.0-or-later, release `2127.1.1`; github.com/azahar-emu/azahar), the
 continuation of Citra, built as an Android library and put in every APK (standard, Legacy and Mali; Azahar needs Android 10). Home's **3DS** button
 opens Azahar's own game list (`N3ds.java`). Azahar asks for its user folder the first time (its own setup screens); games are the user's own dumps
 (decrypted `.3ds`, `.cci`, `.cxi`, `.3dsx`, or `.cia` installed through its menu).

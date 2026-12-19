@@ -43,7 +43,7 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"MaliPeanutGPT", "The Mali APK's Switch 1 engine, through Cherry Native", "MIT", REPO + "/blob/main/android/NOTICE.md"},   // 3DECKER-NX
             {"Dolphin", "GameCube and Wii games", "GPL-2.0-or-later", REPO + "/blob/main/android/gclib/README.md"},   // 3DECKER
             {"Cemu (SSimco's Android port)", "Wii U games", "MPL-2.0", REPO + "/blob/main/android/wiiulib/README.md"},   // 3DECKER
-            {"Azahar", "Nintendo 3DS games", "GPL-3.0", REPO + "/blob/main/android/3dslib/README.md"},   // 3DECKER
+            {"Azahar", "Nintendo 3DS games", "GPL-3.0-or-later", REPO + "/blob/main/android/3dslib/README.md"},   // 3DECKER
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", REPO + "/blob/main/dm/third_party/README.md"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", REPO + "/blob/main/dm/third_party/README.md"},
             {"Zstandard", "Unpacks the shader library", "BSD", REPO + "/blob/main/dm/third_party/README.md"},
