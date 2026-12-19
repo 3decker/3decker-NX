@@ -1184,6 +1184,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (save == null) { save = saveDir(files, game, saveId); beforeNewBuild(save, game, id, saveId, packDir); }   // PEANUTS: beforeNewBuild (#514)
             SaveGuard.start(this);   // the quick menu's Save guard watches the save from its lock on (the Peanuts tab; none for a preparation boot)
             File temp = mkdirs(new File(files, "temp/" + id)), root = mkdirs(new File(files, "root"));   // PEANUTS: save is chosen above
+            new Thread(() -> { long f = CacheTidy.tidy(temp, System.currentTimeMillis()); if (f > 0) Native.note("cache tidy: " + (f >> 20) + " MB of old pipeline caches removed"); }, "cache-tidy").start();   // 3DECKER-NX: another driver's caches unused for 45 days
             // The DLC links live in internal app storage: the external files folder is shared storage (FUSE), which refuses symbolic links (errno not yet confirmed on a phone; a refused link is now a [RED] line), so
             // every link failed there and no game saw its DLC (peanuts-docs/reference/packing.md "DLC links in shared storage"). Their targets stay where they are
             File aoc = aocLinks(mkdirs(new File(getFilesDir(), "aoc/" + id)), game, pack, nupFd);

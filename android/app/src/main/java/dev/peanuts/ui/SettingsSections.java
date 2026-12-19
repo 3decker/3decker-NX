@@ -55,6 +55,7 @@ public final class SettingsSections {
             new Section("library", "Library", "library", "Where the app finds your games, the space they take and the time you played.",
                     new Group("Folders", r("Game folder", "folder-games"), r("Update and DLC folder", "addons"), r("Build folder", "folder-build"), r("Saves folder", "folder-saves"), r("Frontend pictures", "picture"), r("Frontend folder", "external"), r("Add folder", "add"),
                             r("Folders", "folder"), r("Rescan", "search")),
+                    new Group("Saves", r("Automatic save backups", "folder-saves")),   // 3DECKER-NX (AutoBackup)
                     new Group("Builds", r("Only while charging", "battery"), r("Overnight", "sleep")),
                     new Group("PC", r("Ignore PCs", "link")),
                     new Group("Space", r("Load NSP / XCI directly", "storage"), r("Free up space", "trash"), r("Storage", "storage")),
@@ -94,7 +95,8 @@ public final class SettingsSections {
                             r("Graphics driver notice", "driver"), r("Play with other apps' sound", "audio"))),
             new Section("help", "Help", "info", "Checks for this device, the log, and answers to common questions.",
                     new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test")),
-                    new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Request a game", "add"))),
+                    new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Request a game", "add")),
+                    new Group("More", r("Achievements (RetroAchievements)", "check"), r("Samsung tips", "info"))),   // 3DECKER-NX (Gc.openAchievements, SamsungTips)
             new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one.",
                     new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
             new Section("about", "About", "peanut", "The app, the games in it and the people who made it.")));

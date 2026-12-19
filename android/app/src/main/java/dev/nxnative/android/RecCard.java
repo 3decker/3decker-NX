@@ -29,12 +29,13 @@ final class RecCard {
         List<Recommend.State> st = Prefs.recStates(a, id);
         String line = Recommend.line(st, (s, v) -> Prefs.recCardName(a, id, s, v));
         String lacks = lackedDriver(a, id);
-        if (line == null && lacks == null) {
-            TextView t = Ui.small(a, gpu != null ? "No recommended settings for your " + gpu + " yet." : "No recommended settings for this phone yet.");
-            return t;
-        }
         LinearLayout card = Ui.card(a);
         card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
+        if (line == null && lacks == null) {   // 3DECKER-NX: still the card, for what works for others and Share / Import (CommunitySettings)
+            card.addView(Ui.small(a, gpu != null ? "No recommended settings for your " + gpu + " yet." : "No recommended settings for this phone yet."));
+            CommunitySettings.addTo(a, card, g, gpu, again);
+            return card;
+        }
         card.addView(Ui.text(a, gpu != null ? "Recommended for your " + gpu : "Recommended for this phone", 15, R.color.bn_text, 700));
         if (line != null) {
             TextView values = Ui.add(card, Ui.body(a, line), 8);
@@ -54,6 +55,7 @@ final class RecCard {
             Ui.add(card, Ui.small(a, "18".equals(lacks) ? "Turnip works better in this game on your GPU. Install a Turnip driver to use it." : "Another GPU driver works better in this game on your GPU. Install one to use it."), 8);
             Ui.add(card, Ui.button(a, "GPU driver", Ui.Kind.TONAL, v -> dev.peanuts.ui.DriverActivity.openForGame(a, id, g.name)), 10);
         }
+        CommunitySettings.addTo(a, card, g, gpu, again);   // 3DECKER-NX: what works for others, Share my settings, Import settings
         return card;
     }
 

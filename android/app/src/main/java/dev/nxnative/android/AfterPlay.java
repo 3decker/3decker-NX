@@ -25,25 +25,26 @@ final class AfterPlay {
 
     private static final Set<String> memoryOk = new HashSet<>();
 
-    static void ask(MainActivity a, List<Game> games) {
-        if (Prefs.of(a).getBoolean("after_play_off", false)) return;
+    /** True when it asked */
+    static boolean ask(MainActivity a, List<Game> games) {
+        if (Prefs.of(a).getBoolean("after_play_off", false)) return false;
         File dir = new File(a.getFilesDir(), "perf");
         File[] fs = dir.listFiles((d, n) -> n.endsWith(".tsv") && !n.contains("@"));
-        if (fs == null) return;
+        if (fs == null) return false;
         File newest = null;
         for (File f : fs) if (newest == null || f.lastModified() > newest.lastModified()) newest = f;
-        if (newest == null) return;
+        if (newest == null) return false;
         String id = newest.getName().substring(0, newest.getName().length() - 4);
         Map<String, String> m = SessionStats.read(a, id);
-        if (m == null) return;
+        if (m == null) return false;
         long ended;
-        try { ended = Long.parseLong(m.getOrDefault("ended", "0")); } catch (NumberFormatException e) { return; }
-        if (SessionStats.num(m, "seconds") < 300 || Math.abs(System.currentTimeMillis() - ended) > 120_000) return;
-        if (String.valueOf(ended).equals(Prefs.of(a).getString("after_play_asked", ""))) return;
-        if (SessionStats.Compare.state(a, id) != null) return;   // Compare drivers shows its own results on the game's page
+        try { ended = Long.parseLong(m.getOrDefault("ended", "0")); } catch (NumberFormatException e) { return false; }
+        if (SessionStats.num(m, "seconds") < 300 || Math.abs(System.currentTimeMillis() - ended) > 120_000) return false;
+        if (String.valueOf(ended).equals(Prefs.of(a).getString("after_play_asked", ""))) return false;
+        if (SessionStats.Compare.state(a, id) != null) return false;   // Compare drivers shows its own results on the game's page
         Game g = null;
         for (Game x : games) if (id.equalsIgnoreCase(x.titleId)) { g = x; break; }
-        if (g == null) return;
+        if (g == null) return false;
         Prefs.of(a).edit().putString("after_play_asked", String.valueOf(ended)).commit();
         final Game game = g;
         new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.any(a, "How did {} run?").replace("{}", g.name))
@@ -53,6 +54,7 @@ final class AfterPlay {
                     else if (w == 1) FeedbackFlow.pick(a, game, false);
                     else if (w == 3) Prefs.of(a).edit().putBoolean("after_play_off", true).commit();
                 }).show();
+        return true;
     }
 
     /** True when it asked (the start waits for the answer) */

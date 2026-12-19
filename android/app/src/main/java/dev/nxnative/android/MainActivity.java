@@ -506,6 +506,8 @@ public final class MainActivity extends Activity {
         sys.addView(new Ui.Setting(this, "📁", "Folders", v -> Folders.dialog(this)).value("Game, pack and save folders").chevron(this).view);
         sys.addView(new Ui.Setting(this, "🧹", "Storage", v -> StorageUi.dialog(this)).value("Remove leftovers and old files; never saves").chevron(this).view);   // (StorageUi.java)
         // some phones stop or slow a background job once the screen is off (GitHub discussion 58): Home keeps the screen on while preparing (Ondevice), the service its wake lock
+        sys.addView(new Ui.Setting(this, "🛟", "Automatic save backups", null).toggle(this, AutoBackup.on(this), (b, on) -> AutoBackup.on(this, on))   // 3DECKER-NX (AutoBackup)
+                .says("After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone", "Off: only the backups you make").view);
         sys.addView(new Ui.Setting(this, "🔆", "Keep the screen on while preparing", null).toggle(this, Prefs.keepScreenPreparing(this), (b, on) -> Prefs.keepScreenPreparing(this, on))
                 .value("While Home shows a game being prepared").view);   // the game, pack and save folders, kept across updates (Folders.java)
 
@@ -517,6 +519,15 @@ public final class MainActivity extends Activity {
         help.addView(new Ui.Setting(this, "📨", "Share log", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("The newest log").chevron(this).view);   // PEANUTS: the newest build instead, when a build log changed after the newest run (Share build log)
         help.addView(new Ui.Setting(this, "🙋", "Request a game", v -> openLink(dev.peanuts.ui.AboutData.REQUEST_GAME))   // 3DECKER: Discussions › Ideas
                 .value("Ask for a game to be added (opens GitHub Discussions)").chevron(this).view);
+        if (Gc.present()) {   // 3DECKER-NX: Dolphin's own RetroAchievements (GameCube and Wii; Azahar has none)
+            String[] ra = Gc.achievements(this);
+            String raLine = ra == null ? dev.peanuts.ui.Lang.any(this, "Off. GameCube and Wii: turn on and log in with your RetroAchievements account")
+                    : ra[0].isEmpty() ? dev.peanuts.ui.Lang.any(this, "On, not logged in")
+                    : dev.peanuts.ui.Lang.any(this, "Logged in as {}").replace("{}", ra[0]) + ("true".equals(ra[1]) ? " · " + dev.peanuts.ui.Lang.any(this, "Hardcore") : "");
+            help.addView(new Ui.Setting(this, "🏆", "Achievements (RetroAchievements)", v -> { if (!Gc.openAchievements(this)) Gc.open(this); }).value(raLine).chevron(this).view);
+        }
+        if (SamsungTips.samsung()) help.addView(new Ui.Setting(this, "📱", "Samsung tips", v -> SamsungTips.show(this))   // 3DECKER-NX: Game Launcher, Game Booster, Pause USB PD charging
+                .value("Game Launcher, Game Booster and charging while you play").chevron(this).view);
         help.addView(new Ui.Setting(this, "🧰", "Tester settings", null).toggle(this, Prefs.testerRows(this), (b, on) -> Prefs.testerRows(this, on))
                 .says("Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution", "Hidden: a game with Resolution choices shows just those").view);   // (Prefs.simpleRes)
         if (BuildConfig.NX_RELEASE) {   // a test build always takes adb's commands (Prefs.adbControl); PEANUTS: the Peanuts release has the switch too
@@ -655,7 +666,8 @@ public final class MainActivity extends Activity {
         ExitWatch.resume(this);
         dev.peanuts.play.PlayMode.renew(this);   // the Nextendo game token renewed in the background, so the next Play reads a fresh one
         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
-        AfterPlay.ask(this, games);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more
+        AutoBackup.afterSession(this, games);   // 3DECKER-NX: the save of the session that just ended, backed up
+        if (!AfterPlay.ask(this, games)) SamsungTips.offer(this);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Samsung, its game tools once
     }
 
     private void onResumeViews() {
@@ -1015,7 +1027,10 @@ public final class MainActivity extends Activity {
         if (savesTab) {
             UserSaves.picker(this, content, g);   // PEANUTS: whose save the rows work on, with two or more users (UserSaves, #422)
             LinearLayout saves = Ui.add(content, Ui.listCard(this), 16);
-            saves.addView(new Ui.Setting(this, "💾", "Back up saves", v -> SaveUi.backup(this, g)).value(SaveUi.backupLine(this, g)).chevron(this).view);
+            long autoAt = AutoBackup.last(this, g.titleId);   // 3DECKER-NX: when the last automatic backup was made
+            String bl = dev.peanuts.ui.Lang.any(this, SaveUi.backupLine(this, g)) + (autoAt > 0 ? "\n" + dev.peanuts.ui.Lang.any(this, "Last automatic backup: {}").replace("{}",
+                    android.text.format.DateUtils.getRelativeTimeSpanString(autoAt, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)) : "");
+            saves.addView(new Ui.Setting(this, "💾", "Back up saves", v -> SaveUi.backup(this, g)).value(bl).chevron(this).view);
             saves.addView(new Ui.Setting(this, "♻️", "Restore saves", v -> SaveUi.restoreList(this, g)).value("From a backup; the current save is backed up first").chevron(this).view);
             saves.addView(new Ui.Setting(this, "📥", "Import save", v -> SaveUi.importPick(this, g)).value("A .zip or a save folder").chevron(this).view);
             UserSaves.copyRow(this, saves, g);   // PEANUTS: Copy to another user

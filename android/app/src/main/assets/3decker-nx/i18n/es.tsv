@@ -3266,3 +3266,36 @@ See it	Verlo
 Could not send it	No se pudo enviar
 Too many reports today. Try again tomorrow, or send it with GitHub.	Demasiados reportes hoy. Inténtalo mañana o envíalo con GitHub.
 Check the internet connection and try again, or send it with GitHub.	Revisa la conexión a internet e inténtalo de nuevo, o envíalo con GitHub.
+Play better on your Samsung	Juega mejor en tu Samsung
+1. Add 3decker-NX to Game Launcher (Game Launcher › Library › ⋮ › Add apps). Then Game Booster treats it as a game and does not slow it down like an ordinary app.	1. Añade 3decker-NX a Game Launcher (Game Launcher › Biblioteca › ⋮ › Añadir apps). Así Game Booster lo trata como un juego y no lo frena como a una app normal.
+2. In Game Booster (swipe up from the bottom while playing, Game Booster icon), set Game performance to Performance or Balanced.	2. En Game Booster (desliza desde abajo mientras juegas, icono de Game Booster), pon Rendimiento del juego en Rendimiento o Equilibrado.
+3. Playing on the charger? Turn on Pause USB PD charging in Game Booster: the phone runs from the charger and the battery stays cool. It needs a 25 W or faster charger.	3. ¿Juegas con el cargador? Activa Pausar carga USB PD en Game Booster: el teléfono funciona desde el cargador y la batería no se calienta. Necesita un cargador de 25 W o más.
+Open Game Launcher	Abrir Game Launcher
+Samsung tips	Consejos para Samsung
+Game Launcher, Game Booster and charging while you play	Game Launcher, Game Booster y cargar mientras juegas
+Automatic save backups	Copias automáticas de partidas
+After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	Después de cada sesión, la partida del juego se copia en save-backups si cambió. Se guardan las 5 últimas; una app de sincronización puede copiar esa carpeta fuera del teléfono
+Off: only the backups you make	Apagado: solo las copias que hagas tú
+Last automatic backup: {}	Última copia automática: {}
+Works well for {n} players with your {gpu}	Le funciona bien a {n} jugadores con tu {gpu}
+Use these settings	Usar estos ajustes
+Share my settings	Compartir mis ajustes
+Import settings	Importar ajustes
+Nothing to share yet	Todavía no hay nada que compartir
+This game uses the recommended settings: change one first, or share them as they are by telling the other player to tap Use recommended.	Este juego usa los ajustes recomendados: cambia alguno primero, o dile al otro jugador que toque Usar lo recomendado.
+My 3decker-NX settings for {}:	Mis ajustes de 3decker-NX para {}:
+Paste the code another player shared (it starts with 3DNX1.).	Pega el código que compartió otro jugador (empieza por 3DNX1.).
+Not a settings code	No es un código de ajustes
+Copy the whole code, from 3DNX1. to its end, and try again.	Copia el código completo, desde 3DNX1. hasta el final, e inténtalo de nuevo.
+Another game's settings	Ajustes de otro juego
+This code is for the game {}. Open that game's page to import it.	Este código es del juego {}. Abre la página de ese juego para importarlo.
+Use these settings?	¿Usar estos ajustes?
+Your other changed performance settings for this game go back to the recommended ones. Controls, driver and cheats stay.	Tus otros ajustes de rendimiento cambiados en este juego vuelven a los recomendados. Los controles, el driver y los trucos se quedan.
+Achievements (RetroAchievements)	Logros (RetroAchievements)
+Off. GameCube and Wii: turn on and log in with your RetroAchievements account	Apagado. GameCube y Wii: actívalos e inicia sesión con tu cuenta de RetroAchievements
+On, not logged in	Activado, sin iniciar sesión
+Logged in as {}	Sesión iniciada como {}
+Hardcore	Hardcore
+After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone.	Después de cada sesión, una copia de la partida va a la carpeta save-backups si la partida cambió. Se guardan las 5 últimas copias automáticas, tus propias copias nunca se tocan y Restaurar partidas las muestra. Una app de sincronización (Syncthing, una app de carpetas en la nube) puede copiar esa carpeta fuera del teléfono.
+GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	Los juegos de GameCube y Wii pueden ganar logros de RetroAchievements: esto abre la página de Dolphin para activarlos e iniciar sesión con tu cuenta de retroachievements.org. Dolphin guarda solo tu nombre y un token, nunca la contraseña. Los juegos de 3DS todavía no tienen.
+How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Cómo Game Launcher y Game Booster de Samsung pueden ayudar en vez de frenar los juegos, y Pausar carga USB PD para jugar con el cargador.
