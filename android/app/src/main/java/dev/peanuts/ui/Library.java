@@ -1134,6 +1134,10 @@ public final class Library {
     private static final Set<String> packsBuilt = new HashSet<>();   // queued or built while a check read them: that answer is of the old pack
     private static final Set<String> fitsForgotten = new HashSet<>();   // packs whose kept answer this process forgot when their build was queued
     private static boolean checkingPacks;
+    // 3DECKER-NX: a built game whose pack an app update left behind: its cover says Quick update (or Update needed) with how long that Build takes here
+    // (BuildEstimate.update, read with packFits, off the main thread): pack folder → {label, words}. Play now on its question puts it off for this process
+    private static final Map<String, String[]> packUpdate = new HashMap<>();   // the main thread's only
+    private static final Set<String> updateLater = new HashSet<>();   // title IDs
 
     /**
      * Whether Home offers Build all: only when it would build something (buildAllAsk): a game that needs a build or whose build stopped and that does not
@@ -1175,14 +1179,28 @@ public final class Library {
         new Thread(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);   // after an app update every pack is read once: not against Home's own work
             Map<String, Boolean> read = new HashMap<>();
+            Map<String, String[]> updates = new HashMap<>();   // 3DECKER-NX: the covers' Quick update words (packUpdate)
             // kept across starts (PackFits): a cold start with the same APK, packs, games and kits reads no pack (it read every game's code for 20 minutes and more)
-            try { for (LibraryScanner.Title t : ts) read.put(t.packDir.getPath(), BuildPipeline.upToDateKept(app, t.launch, t.titleId, t.packDir)); }
+            try {
+                for (LibraryScanner.Title t : ts) {
+                    boolean fits = BuildPipeline.upToDateKept(app, t.launch, t.titleId, t.packDir);
+                    read.put(t.packDir.getPath(), fits);
+                    String[] u = fits ? null : dev.nxnative.android.BuildEstimate.update(app, t.titleId, t.packDir);
+                    if (u != null) updates.put(t.packDir.getPath(), u);
+                }
+            }
             finally {
                 UI.post(() -> {
                     checkingPacks = false;
                     for (Map.Entry<String, Boolean> e : read.entrySet()) if (!packsBuilt.contains(e.getKey())) packFits.put(e.getKey(), e.getValue());
+                    boolean stale = false;   // 3DECKER-NX: a pack an app update left behind (its cover says so)
+                    for (Map.Entry<String, Boolean> e : read.entrySet()) stale |= !packsBuilt.contains(e.getKey()) && !e.getValue();
+                    packUpdate.putAll(updates);
                     Library l = current;   // Home may have been made anew meanwhile
-                    if (l != null && !l.a.isFinishing()) { List<Row> rows = l.rows(); l.tools(rows, PeanutsPrefs.gameDir(l.a) != null && PeanutsPrefs.setupDone(l.a) && !rows.isEmpty()); }
+                    if (l != null && !l.a.isFinishing()) {
+                        if (stale) l.render();   // 3DECKER-NX: the covers say Quick update (cover)
+                        else { List<Row> rows = l.rows(); l.tools(rows, PeanutsPrefs.gameDir(l.a) != null && PeanutsPrefs.setupDone(l.a) && !rows.isEmpty()); }
+                    }
                 });
             }
         }, "peanuts-build-all-packs").start();
@@ -2257,6 +2275,7 @@ public final class Library {
         CharSequence state;   // the state in words: the description, Compact, the large cover's line, the name bar
         int stateColor;
         boolean plays, building, ownBuild, stopped, queued, queueStopped, companion, askFound, kitFix;
+        String[] update;   // 3DECKER-NX: an app update left its pack behind (appUpdate): {label, how long}
         boolean letter;   // no picture: the letter tile, banana yellow like the yellow marks
         boolean fresh;    // New (HomeOrder.isNew): never started, seen less than two weeks ago
         UpdateFound.Found found;
@@ -2275,14 +2294,14 @@ public final class Library {
         String primaryLabel() {
             int st = r.status();
             if (building) return "Open Builds";
-            if (st == READY) return askFound ? "Update…" : kitFix ? "Rebuild…" : r.game != null ? "Play" : "Open";
+            if (st == READY) return askFound ? "Update…" : kitFix ? "Rebuild…" : update != null ? "Update" : r.game != null ? "Play" : "Open";
             if (st == BUILD) return "Build…";
             return r.game != null ? null : "Details";
         }
 
         int primaryIcon() {
             int st = r.status();
-            return !building && st == READY && r.game != null && !askFound && !kitFix ? R.drawable.ic_play : !building && (st == BUILD || askFound || kitFix) ? R.drawable.ic_build : 0;
+            return !building && st == READY && r.game != null && !askFound && !kitFix && update == null ? R.drawable.ic_play : !building && (st == BUILD || askFound || kitFix || update != null) ? R.drawable.ic_build : 0;
         }
 
         /** Y's words on one screen (where it is the long press, or Stop), null when it is the same as A */
@@ -2332,6 +2351,9 @@ public final class Library {
         // a newer build kit changed what this game's build reads (a fix, dev.peanuts.build.Kits): the cover says so, and a tap asks (Play now asks again the next day)
         k.kitFix = !k.building && kitFix(r);
         if (k.kitFix) k.state = PUi.joined(k.state, "A fix is ready");
+        // 3DECKER-NX: a pack an app update left behind (packFits): the cover says how long its Build takes, which keeps what did not change, and a tap asks
+        k.update = !k.building && st == READY && !k.askFound && !k.kitFix ? appUpdate(r) : null;
+        if (k.update != null) k.state = PUi.joined(k.state, k.update[0], k.update[1]);
         // an unsigned build kit (Settings › App › Build kits): the cover says so, or that its pack needs a signed kit now that they are off
         String unsignedMark = k.building ? null : dev.peanuts.build.Kits.mark(a, r.id(), markPack(r));
         if (unsignedMark != null) k.state = PUi.joined(k.state, unsignedMark);
@@ -2375,7 +2397,7 @@ public final class Library {
         Runnable manageOrSheet = r.game != null ? () -> toPage(r, null) : () -> sheet(r.title);
         k.plays = !k.building && st == READY && r.game != null;
         if (k.building) { k.tap = () -> BuildsPage.open(a, r.id()); k.hold = manageOrSheet; }   // Builds shows it (its steps, its place, why it stopped); hold: its page's Build area says it too
-        else if (st == READY) { UpdateFound.Found f = k.found; k.tap = k.askFound ? () -> askFound(r, f) : k.kitFix ? () -> askKitFix(r) : k.plays ? () -> play(r) : () -> sheet(r.title); k.hold = manageOrSheet; }
+        else if (st == READY) { UpdateFound.Found f = k.found; k.tap = k.askFound ? () -> askFound(r, f) : k.kitFix ? () -> askKitFix(r) : k.update != null ? () -> askAppUpdate(r) : k.plays ? () -> play(r) : () -> sheet(r.title); k.hold = manageOrSheet; }
         else if (st == BUILD) { k.tap = r.title != null ? () -> sheet(r.title) : () -> toPage(r, null); k.hold = k.tap; }
         else { k.tap = manageOrSheet; k.hold = manageOrSheet; }   // listed: Banana's Manage (the sentence, Remove from list); scanned: the sheet (Profile.missing's sentence)
         k.frame = cover;
@@ -2400,6 +2422,7 @@ public final class Library {
             m = pill;
         } else if (st == READY && k.found != null) m = k.askFound ? round(markDp, R.color.bn_banana, edge, "update", R.color.bn_on_banana) : round(markDp, R.color.bn_tint, 0, "update", R.color.bn_accent);
         else if (st == READY && k.kitFix) m = round(markDp, R.color.bn_banana, edge, "update", R.color.bn_on_banana);   // a newer build kit: a tap asks, as an update's (askKitFix)
+        else if (st == READY && k.update != null) m = round(markDp, R.color.bn_banana, edge, "update", R.color.bn_on_banana);   // 3DECKER-NX: an app update left the pack behind (askAppUpdate)
         else if (st == READY) {
             m = round(markDp, R.color.bn_leaf, 0, "check", R.color.bn_on_leaf);
             if (popReady != null && popReady.equalsIgnoreCase(k.r.id())) {   // its build ended a moment ago, in front of the user: the check is new
@@ -3319,6 +3342,31 @@ public final class Library {
 
     private boolean kitFix(Row r) { return r.status() == READY && kitFixes.containsKey(r.id()) && PeanutsPrefs.kitFixSeen(a, r.id()) != today(); }
 
+    /**
+     * 3DECKER-NX: a built game whose pack an update of the app left behind (packFits, read off the main thread with Build all's check: its code or shaders are
+     * of other tools): {label, how long its Build takes here}. That Build adopts the pack and makes only what changed (Prepare step 3: rewrite_reuse,
+     * shader_reuse, the delta manifest), so the cover says so instead of a plain Ready that Play then stops. Null when it fits, is not known yet or was put off
+     */
+    private String[] appUpdate(Row r) {
+        if (r.status() != READY || r.title == null || r.title.packDir == null || updateLater.contains(r.id()) || isQueuedOrRunning(r)) return null;
+        String pack = r.title.packDir.getPath();
+        if (!Boolean.FALSE.equals(packFits.get(pack))) return null;
+        String[] u = packUpdate.get(pack);
+        return u != null ? u : new String[] {"Update needed", null};
+    }
+
+    /** 3DECKER-NX: the cover's question for appUpdate: Update builds it again (only what changed), Play now plays it as it is and asks no more in this run */
+    private void askAppUpdate(Row r) {
+        String[] u = appUpdate(r);
+        if (u == null) { if (r.game != null) play(r); else sheet(r.title); return; }
+        String what = "An app update changed how " + r.name() + " is built. Update makes only what changed and keeps the rest of your build."   // (one sentence a line: Lang's rows)
+                + (u[1] == null ? "" : "\nHere it takes " + u[1] + ".") + "\nYour game files and saves stay as they are.";
+        new Sheet(a).setTitle(u[0]).setMessage(what)
+                .setPositiveButton("Update", (x, w) -> resumeBuild(r.title))
+                .setNegativeButton("Play now", (x, w) -> { updateLater.add(r.id()); if (r.game != null) play(r); else render(); })
+                .show();
+    }
+
     private void askFound(Row r, UpdateFound.Found f) {
         AlertDialog.Builder d = new Sheet(a).setTitle(UpdateFound.what(f, updateName(r, f))).setMessage(UpdateFound.ask(f, r.name()))
                 .setPositiveButton("Build", (x, w) -> GameSheet.importAgain(a, this, r.title, CompanionPort.forTitle(catalog, r.id()), null, f, false))
@@ -3446,6 +3494,7 @@ public final class Library {
                 k.update = UpdateFound.what(f, updateName(r, f)) + (ask ? "" : ", for later");
                 if (ask) { k.primaryLabel = "Update…"; k.primaryIcon = R.drawable.ic_build; }
             } else if (kitFix(r)) { k.update = "A fix is ready"; k.primaryLabel = "Rebuild…"; k.primaryIcon = R.drawable.ic_build; }   // A asks, as on the cover
+            else { String[] u = appUpdate(r); if (u != null) { k.update = u[1] == null ? u[0] : u[0] + ", " + u[1]; k.primaryLabel = "Update"; k.primaryIcon = R.drawable.ic_build; } }   // 3DECKER-NX: as on the cover
         } else if (st == BUILD) {
             k.kind = BottomScreen.Card.K_BUILD;
             LibraryScanner.VersionState vs = r.title != null ? r.title.versionState : r.directMissing() ? LibraryScanner.VersionState.FILE_GONE : LibraryScanner.VersionState.UNKNOWN;

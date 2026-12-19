@@ -3408,3 +3408,10 @@ Reads a piece of each game file in your folders and lists the ones damaged while
 under 1 min	menos de 1 min
 about {} to {} min	unos {} a {} min
 about {} h	unas {} h
+Quick update	Actualización rápida
+Update needed	Falta actualizar
+An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.	Una actualización de la app cambió cómo se compila {}. Actualizar hace solo lo que cambió y conserva el resto de tu compilación.
+Here it takes under 1 min.	Aquí tarda menos de 1 min.
+Here it takes about {} to {} min.	Aquí tarda unos {} a {} min.
+Here it takes about {} h.	Aquí tarda unas {} h.
+Your game files and saves stay as they are.	Tus archivos del juego y tus partidas guardadas no cambian.
