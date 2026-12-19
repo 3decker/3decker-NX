@@ -70,7 +70,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('public void onTimeout(int startId, int fgsType)', h, "Android 15+'s daily limit ends the hold in time")
         u = read(JAVA / 'dev/peanuts/mods/ModImportUi.java')
         for start, end in (('public static void importFolder(', '"peanuts-mod-import"'), ('public static void importZip(', '"peanuts-mod-copy"'),
-                           ('private static void extractAndImport(', '"peanuts-mod-extract"')):
+                           ('private static void extractAndImport(', '"peanuts-mod-extract"'), ('private static void importTreeCopy(', '"peanuts-mod-copy"')):
             body = u[u.index(start):]
             body = body[:body.index(end)]
             self.assertEqual(body.count('ModImportHold.hold(a);'), 1, start)

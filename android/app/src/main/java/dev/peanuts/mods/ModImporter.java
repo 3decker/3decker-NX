@@ -349,7 +349,9 @@ public final class ModImporter {
                 l.cheats = new File(candidate, "cheats");
                 l.exefsPatches = new File(candidate, "exefs_patches");
                 l.suggestedName = candidate.getName();
-                if (l.suggestedName.matches("0[14][0-9A-Fa-f]{14}")) {   // a title ID as the folder (many GameBanana zips): it names the game, not the mod
+                // a title ID as the folder (many GameBanana zips): it names the game, not the mod. An add-on's title ID of this game holding code (no romfs, so not
+                // taken as add-on files above) stays a mod folder named as it is, as before
+                if (l.suggestedName.matches("0[14][0-9A-Fa-f]{14}") && addOnIndex(l.suggestedName, titleId) == 0) {
                     boolean sibling = isSwitch1Sibling(l.suggestedName, titleId);
                     if (!sibling && !l.suggestedName.equalsIgnoreCase(titleId)) l.mismatchedTitleId = l.suggestedName.toUpperCase(Locale.ROOT);
                     if (sibling) { l.exefs = new File(candidate, "(switch1-sibling: not used)"); l.cheats = l.exefs; l.exefsPatches = l.exefs; }

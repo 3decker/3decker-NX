@@ -288,12 +288,13 @@ public final class ModImporterTest {
         self.assertFalse((self.mod_dir('BetterRaid') / 'sdcard').exists())
 
     def test_a_wrapped_title_id_folder_beside_readme_is_files_not_sd_card(self):
-        # <name>/<title ID>/romfs/... beside a top-level README.txt unwraps as files, not SD card files
+        # <name>/<title ID>/romfs/... beside a top-level README.txt unwraps as files, not SD card files; named after the pick, since a title ID
+        # folder names the game, not the mod (3DECKER-NX: Cherry Native 1.2.0's ModImporter)
         self.write('README.txt', b'notes')
         self.write(f'BetterRaid/{self.title}/romfs/bin/a.bin')
-        self.assertEqual(self.run_import('BetterRaid'), f'ok: {self.title} files')
-        self.assertTrue((self.mod_dir(self.title) / 'romfs' / 'bin' / 'a.bin').is_file())
-        self.assertFalse((self.mod_dir(self.title) / 'sdcard').exists())
+        self.assertEqual(self.run_import('BetterRaid'), 'ok: BetterRaid files')
+        self.assertTrue((self.mod_dir('BetterRaid') / 'romfs' / 'bin' / 'a.bin').is_file())
+        self.assertFalse((self.mod_dir('BetterRaid') / 'sdcard').exists())
 
     def test_a_mod_an_earlier_app_put_under_sd_card_files_says_so(self):
         # both ways CTGP Deluxe went in as SD card files before the fix above: its row names the way out; a real SD card mod (Cobalt's engage/) does not

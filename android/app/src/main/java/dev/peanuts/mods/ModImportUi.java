@@ -69,19 +69,7 @@ public final class ModImportUi {
         if (direct == null || direct.listFiles() == null) {
             // (Cherry Native 1.2.0, its issue #16) No path, or one the app cannot list (no All files access, or a maker's own documents provider): the tree
             // is copied through the picker's grant into the cache, as a zip is, and that copy is imported (and deleted once imported)
-            progress.onProgress(0, 0, "Copying the folder…");
-            ModImportHold.hold(a);
-            new Thread(() -> {
-                File tmp = new File(a.getCacheDir(), "mod_tree_" + System.nanoTime());
-                try {
-                    try { copyTree(a, tree, tmp); }
-                    catch (IOException | RuntimeException e) { ModImporter.deleteTree(tmp); UI.post(() -> done.onDone(false, "Could not read that folder: " + (e.getMessage() == null ? e.toString() : e.getMessage()))); return; }
-                    try { doImport(a, tmp, null, modsRoot, titleId, displayName, gameBuilds, gameFiles, true, progress, done); }
-                    catch (RuntimeException e) { ModImporter.deleteTree(tmp); UI.post(() -> done.onDone(false, "Could not install the mod: " + (e.getMessage() == null ? e.toString() : e.getMessage()))); }
-                } finally {
-                    UI.post(() -> ModImportHold.release(a));
-                }
-            }, "peanuts-mod-copy").start();
+            importTreeCopy(a, tree, modsRoot, titleId, displayName, gameBuilds, gameFiles, progress, done);
             return;
         }
         File staging = direct;
@@ -101,6 +89,23 @@ public final class ModImportUi {
                 UI.post(() -> ModImportHold.release(a));
             }
         }, "peanuts-mod-import").start();
+    }
+
+    /** importFolder for a tree without a path the app can list: copied through the picker's grant into the cache, then imported from there */
+    private static void importTreeCopy(Activity a, Uri tree, File modsRoot, String titleId, String displayName, Map<String, String> gameBuilds, ModPort.GameFiles gameFiles, ProgressUi progress, Callback done) {
+        progress.onProgress(0, 0, "Copying the folder…");
+        ModImportHold.hold(a);
+        new Thread(() -> {
+            File tmp = new File(a.getCacheDir(), "mod_tree_" + System.nanoTime());
+            try {
+                try { copyTree(a, tree, tmp); }
+                catch (IOException | RuntimeException e) { ModImporter.deleteTree(tmp); UI.post(() -> done.onDone(false, "Could not read that folder: " + (e.getMessage() == null ? e.toString() : e.getMessage()))); return; }
+                try { doImport(a, tmp, null, modsRoot, titleId, displayName, gameBuilds, gameFiles, true, progress, done); }
+                catch (RuntimeException e) { ModImporter.deleteTree(tmp); UI.post(() -> done.onDone(false, "Could not install the mod: " + (e.getMessage() == null ? e.toString() : e.getMessage()))); }
+            } finally {
+                UI.post(() -> ModImportHold.release(a));
+            }
+        }, "peanuts-mod-copy").start();
     }
 
     /** A picked zip's result (ACTION_OPEN_DOCUMENT): a path on local storage is read straight from disk (no copy); anything else (a cloud

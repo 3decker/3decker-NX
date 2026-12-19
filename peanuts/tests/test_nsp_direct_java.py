@@ -409,7 +409,7 @@ class NspDirectJavaTests(unittest.TestCase):
             srcs = [
                 BUILD / 'Compressed.java',
                 BUILD / 'NspDirect.java',
-                *(UP / f'{n}.java' for n in ('Nup', 'Nsp', 'Zstd', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'GameFilesBridge')),
+                *(UP / f'{n}.java' for n in ('Nup', 'Lz4b', 'Nsp', 'Zstd', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'GameFilesBridge')),
                 stub,
                 runner,
             ]

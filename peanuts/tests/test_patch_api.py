@@ -10,6 +10,9 @@ IMPORTS = {'nso_asm', 'struct'}
 CTX = {'here', 'emit', 'state', 'site', 'put', 'render_scale', 'limit_only'}
 # a profile that may import more, with the reason (none: Animal Crossing's pinned rows files are patches.tsv variant_rows now)
 EXCEPTIONS = {}
+# 3DECKER-NX: a profile imported from Banana Native written against its newer rewriter's ctx (MATCH_STUBS: ctx.base is the matched function, ctx.others the other
+# functions its rule names), with the reason. This fork's dm/tools/patch_nso.py has no MATCH_STUBS yet, so that profile's stubs are not applied here
+CTX_EXCEPTIONS = {'0100A8E016236000': ({'base', 'others'}, "Kirby's Dream Buffet's MATCH_STUBS, from Banana Native (03effde7) via Cherry Native 1.2.0")}
 
 
 def nso_asm_names():
@@ -34,7 +37,7 @@ class PatchApi(unittest.TestCase):
                 elif isinstance(n, ast.ImportFrom):
                     if (n.module or '').split('.')[0] not in allowed: problems.append(f'{gid}: from {n.module} import ...')
                     elif n.module == 'nso_asm': problems += [f'{gid}: nso_asm has no {a.name}' for a in n.names if a.name != '*' and a.name not in defined]
-                elif isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == 'ctx' and n.attr not in CTX:
+                elif isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == 'ctx' and n.attr not in CTX | CTX_EXCEPTIONS.get(gid, (set(), ''))[0]:
                     problems.append(f'{gid}: ctx.{n.attr} is not part of the frozen helper API')
         self.assertEqual(problems, [], 'profile code outside its API: add the helper to the rewriter (nso_asm or ctx) instead')
 
@@ -42,6 +45,9 @@ class PatchApi(unittest.TestCase):
         for gid, (extra, _) in EXCEPTIONS.items():
             text = (REPO / 'dm/games' / gid / 'patches.py').read_text(encoding='utf-8')
             for m in extra: self.assertIn(m, text, f'{gid} no longer uses {m}: drop it from EXCEPTIONS')
+        for gid, (extra, _) in CTX_EXCEPTIONS.items():
+            text = (REPO / 'dm/games' / gid / 'patches.py').read_text(encoding='utf-8')
+            for m in extra: self.assertIn(f'ctx.{m}', text, f'{gid} no longer uses ctx.{m}: drop it from CTX_EXCEPTIONS')
 
 
 if __name__ == '__main__':

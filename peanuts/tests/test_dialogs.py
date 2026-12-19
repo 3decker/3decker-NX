@@ -67,7 +67,9 @@ class Spacing(unittest.TestCase):
     def test_message_in_the_column(self):
         s = read(UI / 'Sheet.java')
         self.assertIn('if (message != null) laid[1] = body.text(message);', s, 'a message is the first paragraph of the column')
-        self.assertIn('if (message != null && (list || scrolls)) super.setMessage(message);', s, "with a list Android's message stays (the list does not show)")
+        # 3DECKER-NX: with a list the message goes in the custom title, above the list (Android's own message hid the list's choices); a view that scrolls itself keeps Android's message
+        self.assertIn('super.setCustomTitle(head = h);', s[s.index('if (message != null && list) {'):], 'with a list the message is under the title, above the list')
+        self.assertIn('else if (message != null && scrolls) super.setMessage(message);', s, "with a view that scrolls itself Android's message stays")
 
     def test_slider(self):
         s = read(UI / 'Sheet.java')

@@ -300,7 +300,9 @@ public final class RuntimeShaderMapTest {
         self.assertEqual(self.all_runtime(isaac + 'vs_data.bin\t0\tvertex\t123456789abcdef0\t/data/file\n'), 'false')
         # every shipped profile but the all-run-time ones keeps the old checks
         flagged = sorted(p.parent.name for p in (REPO / 'dm/games').glob('*/shader_map.tsv') if self.all_runtime(p.read_text()) == 'true')
-        self.assertLessEqual(set(flagged), {'010021C000B6A000', '0100CAC01C2E4000', '0100F8D01A06E000'})   # The Binding of Isaac: Afterbirth+ once its profile is in, Power Rangers: Rita's Rewind (#1209) and ASTLIBRA Revision (#896): every shader a run-time capture
+        self.assertLessEqual(set(flagged), {'010021C000B6A000', '0100CAC01C2E4000', '0100F8D01A06E000',
+                                              '01009BC00C38A000', '01004680124E6000'})   # The Binding of Isaac: Afterbirth+ once its profile is in, Power Rangers: Rita's Rewind (#1209) and ASTLIBRA Revision (#896): every shader a run-time capture
+        # 3DECKER-NX: The Binding of Isaac: Rebirth and Bloodstained: Curse of the Moon 2, profiles the Cherry Native 1.2.0 port carries, are all run-time captures too
     # PEANUTS end
 
 if __name__ == '__main__':
