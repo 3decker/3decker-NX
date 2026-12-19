@@ -70,7 +70,7 @@ class Hooks(unittest.TestCase):
 
     def test_hooks_marked(self):
         lines = [l for l in self.src.splitlines() if 'PagePlace' in l or 'place.restore(' in l or 'libraryPlace.restore(' in l]
-        self.assertEqual(len(lines), 9, lines)
+        self.assertEqual(len(lines), 12, lines)
         for l in lines:
             self.assertIn('// PEANUTS', l, l)
 

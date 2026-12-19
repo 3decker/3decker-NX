@@ -57,6 +57,7 @@ public final class MainActivity extends Activity {
     private Game settingsGame;   // the game whose settings page shows (GameSettings), else null
     private dev.peanuts.ui.PagePlace libraryPlace;   // PEANUTS: touch scroll of the library under a game page
     private String libraryCover;   // controller focus returns to this game, even if its cover moved
+    private dev.peanuts.ui.PagePlace homePlace;   // PEANUTS: touch scroll of Home under Settings (3decker-nx)
     private boolean merged;   // the list's duplicates were merged (Game.collapse) since this activity started
     private File pendingGame;   // a game folder (or .nup) waiting for its pack folder
     private String pendingId;
@@ -82,6 +83,7 @@ public final class MainActivity extends Activity {
         PadFocus.watch(getWindow());   // a controller: the focus frame (PadFocus)
         build();
         if (!onHome()) dev.peanuts.ui.PagePlace.restore(saved, pageScroll());   // PEANUTS: made again (a fold, dark mode, Android ended the process): the page where it was (dev.peanuts.ui.PagePlace)
+        else if (saved != null && saved.getInt("home_y", 0) > 0) dev.peanuts.ui.PagePlace.at(saved.getInt("home_y")).restore(pageScroll());   // PEANUTS: Home too, its scroll only (3decker-nx)
         if (saved == null) { setIntent(gated(getIntent())); fromIntent(getIntent()); if (!dev.peanuts.GameReturn.back(this, getIntent())) { dev.peanuts.users.WhoPlaysActivity.appOpened(this, getIntent()); if (Intent.ACTION_MAIN.equals(getIntent().getAction()) && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER) && AllGamesActivity.openHere(this)) AllGamesActivity.open(this); } /* PEANUTS: Home made anew by the app's icon while a game runs (GameReturn); else, opened by the icon, "Who's playing?" first with two users or more (dev.peanuts.users) */ }   // start() reads no_pause from getIntent() too
         GpuGl.probe(this, () -> { if (!isFinishing() && settingsGame != null) gameSettingsAgain(); });   // the GPU's name and, before any readiness check, the system driver's facts for the recommendations
         Updater.onStart(this);   // the release app: a newer release on GitHub opens the update popup (once per process start: not on a resume or a rotation)
@@ -93,6 +95,7 @@ public final class MainActivity extends Activity {
         out.putBoolean("settings", settingsPage);
         if (settingsGame != null) { out.putString("game_settings", settingsGame.gameDir); out.putString("game_settings_id", settingsGame.titleId); }   // PEANUTS: the title too: a collection's games share one .nup
         if (!onHome()) dev.peanuts.ui.PagePlace.save(out, pageScroll(), advancedOpen);   // PEANUTS: the page's scroll position and focused row (dev.peanuts.ui.PagePlace)
+        else if (pageScroll() != null) out.putInt("home_y", pageScroll().getScrollY());   // 3DECKER-NX: Home's scroll, for the activity made again (Android ended it during a game)
     }
 
     /** Rotation, a window resize: the same page again */
@@ -131,6 +134,8 @@ public final class MainActivity extends Activity {
         advancedOpen = false;
         if (settingsPage == settings && settingsGame == null) return;
         boolean backFromGame = !settings && settingsGame != null;
+        boolean backFromSettings = !settings && settingsPage && settingsGame == null;
+        if (settings && onHome() && pageScroll() != null && pageScroll().isInTouchMode()) homePlace = dev.peanuts.ui.PagePlace.of(pageScroll());   // PEANUTS: Home's scroll, for Back from Settings (3decker-nx)
         settingsPage = settings;
         settingsGame = null;
         if (settings) Ondevice.pause(this);   // its card is on Home only: no updates while Settings shows
@@ -140,6 +145,10 @@ public final class MainActivity extends Activity {
             if (libraryPlace != null && pageScroll() != null && pageScroll().isInTouchMode()) libraryPlace.restore(pageScroll());   // PEANUTS
             libraryPlace = null;
             libraryCover = null;
+        }
+        if (backFromSettings) {   // 3DECKER-NX: Home comes back where it was, not at its top
+            if (homePlace != null && pageScroll() != null && pageScroll().isInTouchMode()) homePlace.restore(pageScroll());
+            homePlace = null;
         }
         if (resumed) { onResumeViews(); if (!settings) Ondevice.resume(this); }
     }

@@ -470,7 +470,6 @@ You can leave this page. The download goes on while the app is open.	Puedes sali
 The notes could not be shown. They are on the release page.	No se pudieron mostrar las notas. Están en la página de la versión.
 Save to a folder	Guardar en una carpeta
 No app on this phone can share a file. Save it to a folder instead.	Ninguna app de este teléfono puede compartir un archivo. Guárdalo en una carpeta.
-Free up space	Liberar espacio
 Delete all	Borrar todo
 Your keys, firmware, GPU drivers and settings.	Tus claves, firmware, drivers de GPU y ajustes.
 # Console intro (first open)
@@ -480,7 +479,6 @@ Add games folder	Agregar carpeta de juegos
 All consoles	Todas las consolas
 Games of every console in one list	Juegos de todas las consolas en una lista
 FAQ	FAQ
-Questions and answers	Preguntas y respuestas
 Settings (X)	Ajustes (X)
 # Settings: row descriptions (seen on the pages)
 Add a user	Agregar un usuario
@@ -533,7 +531,6 @@ With a controller connected, the game shares the screen with its companion. With
 Grid	Cuadrícula
 1x (the game's own)	1x (el del juego)
 Each game's own (most: Docked)	El de cada juego (la mayoría: Dock)
-The phone's clock	El reloj del teléfono
 # Labels before a value ("Label: value")
 Games	Juegos
 Playing	Jugando
@@ -550,7 +547,6 @@ A driver zip with its meta.json, from anywhere on the phone.	Un zip de driver co
 By Qualcomm.	De Qualcomm.
 Android 13 or newer	Android 13 o más
 System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. Your choice applies to games using the app default.	System es el driver propio del teléfono. Uno personalizado puede hacer que un juego corra más rápido o se vea bien, y otro juego peor. Tu elección aplica a los juegos que usan el predeterminado de la app.
-Continue	Continuar
 # Game page and game settings
 Add a file…	Agregar un archivo…
 Add keys	Agregar claves
@@ -3415,3 +3411,7 @@ Here it takes under 1 min.	Aquí tarda menos de 1 min.
 Here it takes about {} to {} min.	Aquí tarda unos {} a {} min.
 Here it takes about {} h.	Aquí tarda unas {} h.
 Your game files and saves stay as they are.	Tus archivos del juego y tus partidas guardadas no cambian.
+Make player 1	Hacer jugador 1
+This controller is player 1 now.	Este mando es ahora el jugador 1.
+Random game	Juego al azar
+No game is ready to play yet.	Todavía no hay ningún juego listo para jugar.
