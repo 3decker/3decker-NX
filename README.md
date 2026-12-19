@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 208 Switch 1 games (32-bit ones too, from 1.4.3), plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 208 Switch 1 games (32-bit ones too, from 1.4.3; [18 more coming in 1.4.5](#about-this-fork)), plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish** | From 1.3.8, Settings › App › App language: Automatic, English or Español. |
@@ -114,6 +114,37 @@ What it adds over Peanuts Native:
 | New Super Mario Bros. U Deluxe | `0100EA80032EA000` | Update 1.0.2. On a Galaxy Z Fold 6 (Turnip): 60 fps, prepared on the phone in about 5 minutes. Profile from [#3383](https://github.com/igawa6/peanuts-native/pull/3383) by Kyss007 |
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
+
+**Coming in 1.4.5 (in testing, not released yet).** 18 more Switch 1 games, cheat and mod downloads, and more. These profiles come from Banana Native through Cherry Native 1.2.0 and have not been tested on 3decker-NX yet; the list will say which ones run once they are.
+
+| Game | Title ID | Status |
+|---|---|---|
+| Apollo Justice: Ace Attorney Trilogy | `010020D01B890000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| Bloodstained: Curse of the Moon 2 | `01004680124E6000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| Cytus α | `010063100B2C2000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| FINAL FANTASY V | `0100AA201415C000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| FINAL FANTASY VI | `0100AA001415E000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| It Takes Two | `010092A0172E4000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| Kirby's Dream Buffet | `0100A8E016236000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| Mario Golf: Super Rush | `0100C9C00E25C000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| Metroid Prime 4: Beyond | `010019A01E2F2000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| Overcooked! All You Can Eat | `0100F28011892000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| Persona 5 Tactica | `010087701B092000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack | `0100ED7012DB2000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| Sonic Superstars | `01008F701C074000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| South Park: The Stick of Truth | `010095300B6A4000` | Profile from Banana Native (via Cherry Native 1.2.0), with a 60 fps patch |
+| Super Nintendo Entertainment System – Nintendo Classics | `01008D300C50C000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| The Binding of Isaac: Rebirth | `01009BC00C38A000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| The Rogue Prince of Persia | `01008D9022462000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+| Twelve Minutes | `0100CD701434C000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+
+Also in 1.4.5:
+
+- **Download cheats:** Mods & Cheats › Add › Download cheats looks in the community databases (nx-cheats-db and switch-cheats-db) for the cheats of your exact game version, and says which versions have them when yours has none.
+- **Download mods:** Download mods searches GameBanana for your game (by name too) and installs a mod as if you had picked its zip. Mods that come as 7z or RAR open on their page.
+- **Folders that could not be picked before:** a mod or cheat folder the phone gives no path for is copied first and installed the same way.
+- **LZ4 .nup files:** .nup files from other packers (codec 2, LZ4 blocks, and the index at the end of the file) are read.
+- The "How did it run?" question after playing comes after 2 minutes of play instead of 5.
 
 **Guest Vulkan games** (games that draw with their own Vulkan)
 
