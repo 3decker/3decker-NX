@@ -48,13 +48,37 @@ public final class UpdatePage extends Activity {
         return true;
     }
 
-    /** 3DECKER-NX: at each start of the app, a release still waiting (its page was shown once before): a short window, Update opens the page */
+    /**
+     * 3DECKER-NX: at each start of the app, a release still waiting (its page was shown once before): a short window, Update opens the page. It closes only with
+     * Update or Later (a touch beside it or Back does not: players closed it by mistake), and it comes back on Home's next resume when its screen went away
+     * before an answer (a Galaxy Z Fold opened made Home again and the window went with the old one within a second)
+     */
+    private static dev.peanuts.update.Offer remindOffer;
+    private static java.lang.ref.WeakReference<android.app.AlertDialog> remindShown = new java.lang.ref.WeakReference<>(null);
+
     private static void remind(Activity a, dev.peanuts.update.Offer o) {
-        if (a.isFinishing() || a.isDestroyed()) return;
-        new Sheet(a).setTitle(Lang.any(a, "Update {} is available").replace("{}", o.version))
+        remindOffer = o;
+        showRemind(a);
+    }
+
+    /** Home resumed (Updater.resume): the reminder again when it is waiting for an answer and no window of it shows */
+    public static void remindAgain(Activity a) {
+        if (remindOffer != null) a.getWindow().getDecorView().post(() -> showRemind(a));
+    }
+
+    private static void showRemind(Activity a) {
+        dev.peanuts.update.Offer o = remindOffer;
+        if (o == null || a.isFinishing() || a.isDestroyed()) return;
+        android.app.AlertDialog old = remindShown.get();
+        if (old != null && old.isShowing() && old.getOwnerActivity() != null && !old.getOwnerActivity().isDestroyed()) return;
+        android.app.AlertDialog d = new Sheet(a).setTitle(Lang.any(a, "Update {} is available").replace("{}", o.version))
                 .setMessage(Lang.any(a, "You have {}. The new version brings fixes and improvements; its notes are on the next page.").replace("{}", BuildConfig.VERSION_NAME))
-                .setPositiveButton("Update", (d, w) -> open(a))
-                .setNegativeButton("Later", null).show();
+                .setCancelable(false)
+                .setPositiveButton("Update", (x, w) -> { remindOffer = null; open(a); })
+                .setNegativeButton("Later", (x, w) -> remindOffer = null).show();   // Sheet.show: the controller's focus and Spanish, as every sheet
+        d.setOwnerActivity(a);
+        d.setCanceledOnTouchOutside(false);
+        remindShown = new java.lang.ref.WeakReference<>(d);
     }
 
     /** Settings › App › Check for updates, About */

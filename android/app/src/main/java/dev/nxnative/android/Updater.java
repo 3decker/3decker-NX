@@ -86,7 +86,9 @@ final class Updater {
     /** The test app's override (update.txt): key → value; empty in the release app and without the file */
     private static java.util.Map<String, String> override(Context c) {
         java.util.Map<String, String> m = new java.util.HashMap<>();
-        if (BuildConfig.NX_RELEASE) return m;   // PEANUTS: the Peanuts release reads no update.txt either: a file nobody checks would name where its updates come from
+        // PEANUTS: the Peanuts release reads no update.txt either: a file nobody checks would name where its updates come from. 3DECKER-NX: the test app
+        // (dev.threedecker.nx.test, -PnxTest) does, so the update windows can be tried on a phone that already has the newest release; a published APK never has that package
+        if (BuildConfig.NX_RELEASE && !BuildConfig.APPLICATION_ID.endsWith(".test")) return m;
         File f = new File(c.getExternalFilesDir(null), "update.txt");
         try {
             if (!f.isFile()) return m;
@@ -496,6 +498,7 @@ final class Updater {
     /** MainActivity.onResume: back from "Install unknown apps" with a download waiting */
     static void resume(Activity a) {
         front = new WeakReference<>(a);
+        dev.peanuts.ui.UpdatePage.remindAgain(a);   // 3DECKER-NX: the update reminder back after Home was made again (a Fold opened)
         File f = pending;
         if (f == null) return;
         if (!f.isFile()) { pending = null; return; }
