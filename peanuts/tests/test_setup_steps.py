@@ -57,7 +57,7 @@ class Wiring(unittest.TestCase):
     def test_a_way_past_the_picker(self):
         # #1384: Android's folder picker refuses the storage's top and Download, so a player with no other folder was stuck on the games step
         games = between(src(UI / 'SetupPage.java'), 'private static void games(', '\n    }\n')
-        self.assertIn('if (Environment.isExternalStorageManager()) {', games, 'by path only with All files access')
+        self.assertIn('if (dev.nxnative.android.Compat.allFiles()) {', games, 'by path only with All files access')   # 3DECKER-NX: Compat.allFiles (Android 10)
         self.assertIn('LibraryFolders.picked(a, FolderKinds.GAMES, download.getPath(), null)', games, 'Download as a game folder, without the picker')
         self.assertIn('games.isDirectory() || games.mkdirs()', games, 'a Games folder made and added, without the picker')
         self.assertIn('LibraryFolders.picked(a, FolderKinds.GAMES, games.getPath(), null)', games)
@@ -69,7 +69,7 @@ class Wiring(unittest.TestCase):
         go = between(page, 'private static void go(Activity a, Step s) {', '\n    }\n')
         self.assertIn('fill(a, (LinearLayout) root.getParent());', go, 'another step swaps the step part only: Home is not built again')
         self.assertIn('SetupPeanut.endLeft() + 80', page, 'the last wait on the end'"'"'s clock, whatever Home builds again')
-        self.assertIn('"Setting up Peanuts Native"', page, 'the last wait, as switching users')
+        self.assertIn('"Setting up 3decker-NX"', page, 'the last wait, as switching users')   # 3DECKER-NX: rebrand
         nut = src(UI / 'SetupPeanut.java')
         self.assertIn('private final PeanutArt art = new PeanutArt();', nut, "About's peanut")
         self.assertIn('Motion.on() && ValueAnimator.areAnimatorsEnabled()', nut, 'still under reduced motion')
@@ -83,7 +83,7 @@ class Wiring(unittest.TestCase):
         page = src(UI / 'SetupPage.java')
         access = between(page, 'private static void access(Activity a,', '\n    }\n')
         self.assertIn('LibrarySettings.openAccessSettings(a)', access, "the first step: Android's page for the app")
-        self.assertIn('st.access = Environment.isExternalStorageManager();', page)
+        self.assertIn('st.access = dev.nxnative.android.Compat.allFiles();', page)   # 3DECKER-NX: Compat.allFiles (Android 10)
         self.assertIn('go(a, SetupSteps.next(Step.WELCOME))', page, 'Set up leads to the first step')
         self.assertIn('PeanutsPrefs.setupFurthest(a, s.key)', page, 'the peanut cracks only for a step the player reached')
 
