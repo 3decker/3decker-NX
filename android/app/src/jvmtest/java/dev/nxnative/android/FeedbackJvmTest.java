@@ -24,5 +24,19 @@ public final class FeedbackJvmTest {
         System.out.println("long\t" + (u.length() <= Feedback.MAX_URL) + " " + u.startsWith(Feedback.NEW_ISSUE + "?template=1_crash.yml&title=t&report=k0%3A"));
         System.out.println("send\t" + Feedback.sendBody(Feedback.Kind.WORKS, "[Works] \"Q\"", "format: 1\nk: v", "line\tone\\ /storage/emulated/0/x.nsp"));
         System.out.println("ram\t" + Feedback.ramGb(7_600_000_000L) + " " + Feedback.ramGb(11L << 30));
+        try {   // a run log: its excerpt keeps the head and the end, drops ids, keys and file names
+            java.io.File log = java.io.File.createTempFile("game", ".log");
+            StringBuilder l = new StringBuilder("[nxlaunch] build 3decker-nx-1.4.3\n[nxlaunch] env DM_UID=1e977b330892972fff384f29d15db2d8\n"
+                    + "[nxlaunch] env DM_ROMFS=nsp:/storage/emulated/0/Download/Some Game [0100ABC][v0].nsp\nprod key = 0123456789abcdef0123456789abcdef0123\n");
+            for (int i = 0; i < 5000; i++) l.append("[dm] frame ").append(i).append(" ok\n");
+            l.append("[dm] CRASH sig=7 reading /storage/emulated/0/Games/My Dump.xci\n");
+            java.nio.file.Files.write(log.toPath(), l.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String x = Feedback.logExcerpt(log);
+            log.delete();
+            System.out.println("logx\t" + x.startsWith("[nxlaunch] build 3decker-nx-1.4.3") + " " + x.contains("CRASH sig=7") + " " + x.contains("lines not sent")
+                    + " " + !x.contains("DM_UID") + " " + !x.contains("DM_ROMFS") + " " + !x.contains("0123456789abcdef0123") + " " + !x.contains("My Dump") + " " + !x.contains("/storage")
+                    + " " + (x.length() <= Feedback.LOG_MAX) + " " + !x.contains("frame 100 ok"));
+            System.out.println("sendlog\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a\nb").endsWith(",\"log\":\"a\\nb\"}"));
+        } catch (java.io.IOException e) { throw new RuntimeException(e); }
     }
 }

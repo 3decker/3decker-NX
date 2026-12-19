@@ -23,8 +23,51 @@ final class Feedback {
     static final String SEND_URL = "https://3decker-nx-reports.3deckertool.workers.dev/report";
 
     /** The Worker's request body: {kind, title, report, what}, what scrubbed like the report */
-    static String sendBody(Kind k, String title, String report, String what) {
-        return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(scrub(what == null ? "" : what.trim(), 3000)) + "}";
+    static String sendBody(Kind k, String title, String report, String what) { return sendBody(k, title, report, what, null); }
+
+    /** The same with the game's log excerpt (logExcerpt), when the player left "Attach the log" on; null or empty: none */
+    static String sendBody(Kind k, String title, String report, String what, String log) {
+        return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(scrub(what == null ? "" : what.trim(), 3000))
+                + (log == null || log.isEmpty() ? "" : ",\"log\":" + quote(log)) + "}";
+    }
+
+    /** At most this many characters of log go with a report (the Worker takes 60,000, and a GitHub comment 65,536) */
+    static final int LOG_MAX = 48_000;
+    static final int LOG_HEAD = 80, LOG_TAIL = 600;   // lines from the start (build, settings, device) and from the end (where a game stops)
+    /** Log lines never sent: the player's own ids and the key and save locations */
+    private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
+
+    private static final Pattern HEX32 = Pattern.compile("[0-9a-fA-F]{32,}");
+    private static final Pattern KEYWORD = Pattern.compile("(?i)key|title|master|prod|common|aes|kek|rights");
+
+    /** The part of a game's log a report carries: its first LOG_HEAD lines and its last LOG_TAIL, each line cleaned as Share log's digest is (no keys,
+     *  long hex as <hex>) and as the report is (scrub: no paths, file names, e-mail or addresses); lines naming ids, keys or saves left out.
+     *  Cut from the start of the tail when longer than LOG_MAX. Null when there is no log or it cannot be read */
+    static String logExcerpt(java.io.File log) {
+        if (log == null || !log.isFile()) return null;
+        java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
+            for (String l; (l = r.readLine()) != null; n++) {
+                if (n < LOG_HEAD) head.add(l);
+                else { tail.addLast(l); if (tail.size() > LOG_TAIL) tail.removeFirst(); }
+            }
+        } catch (java.io.IOException | RuntimeException e) { return null; }
+        StringBuilder h = new StringBuilder(), t = new StringBuilder();
+        for (String l : head) clean(l, h);
+        for (String l : tail) clean(l, t);
+        int skipped = n - head.size() - tail.size();
+        String mid = skipped > 0 ? "… (" + skipped + " lines not sent) …\n" : "";
+        int room = LOG_MAX - h.length() - mid.length();
+        if (room < 0) { h.setLength(Math.max(0, LOG_MAX / 4)); room = LOG_MAX - h.length() - mid.length(); }
+        String ts = t.toString();
+        if (ts.length() > room) { ts = ts.substring(ts.length() - room); int nl = ts.indexOf('\n'); if (nl >= 0) ts = ts.substring(nl + 1); }
+        return (h + mid + ts).trim();
+    }
+
+    private static void clean(String l, StringBuilder out) {
+        if (LOG_DROP.matcher(l).find() || (HEX32.matcher(l).find() && KEYWORD.matcher(l).find())) return;   // a key's line (as LogDigest.keyLike) is never sent
+        String c = HEX32.matcher(scrub(l, 500)).replaceAll("<hex>");   // whole paths first (spaces and all), then long hex
+        if (!c.isEmpty()) out.append(c).append('\n');
     }
 
     static String quote(String s) {

@@ -59,7 +59,20 @@ final class FeedbackFlow {
             c.put("crash_android", "reason " + end.reason + ", status " + end.status + (end.background ? ", in the background" : "") + (end.desc == null ? "" : ", " + end.desc));
         }
         if (v != null && v.cause != null) c.put("crash_line", v.cause);
-        preview(a, g, Feedback.Kind.CRASH, 0, c);
+        java.io.File ext = a.getExternalFilesDir(null), log = null;
+        String name = rec.get("log");
+        if (ext != null && name != null && !name.contains("/") && !name.contains("..")) log = new java.io.File(new java.io.File(ext, "logs"), name);
+        preview(a, g, Feedback.Kind.CRASH, 0, c, log != null && log.isFile() ? log : lastLog(a, g.titleId));
+    }
+
+    /** The game's newest run log (files/logs/<title id>-<date>.log), or null */
+    static java.io.File lastLog(Context c, String titleId) {
+        java.io.File ext = c.getExternalFilesDir(null);
+        if (ext == null || titleId == null) return null;
+        java.io.File[] l = new java.io.File(ext, "logs").listFiles((d, n) -> n.endsWith(".log") && n.toUpperCase(java.util.Locale.ROOT).startsWith(titleId.toUpperCase(java.util.Locale.ROOT) + "-"));
+        java.io.File best = null;
+        if (l != null) for (java.io.File f : l) if (best == null || f.lastModified() > best.lastModified()) best = f;
+        return best;
     }
 
     /** The button under the notice of a game that stopped */
@@ -69,6 +82,11 @@ final class FeedbackFlow {
 
     /** Step 3: every line that will be sent, then GitHub's form */
     static void preview(MainActivity a, Game g, Feedback.Kind k, int rating, Map<String, String> extra) {
+        preview(a, g, k, rating, extra, k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? lastLog(a, g.titleId) : null);
+    }
+
+    /** log: the run's log a Send may carry (a part of it, cleaned: Feedback.logExcerpt), offered with "Attach the log", on by default; null: none offered */
+    static void preview(MainActivity a, Game g, Feedback.Kind k, int rating, Map<String, String> extra, java.io.File log) {
         Map<String, String> f = facts(a, g);
         if (extra != null) f.putAll(extra);
         String report = Feedback.report(k, rating, f);
@@ -83,6 +101,10 @@ final class FeedbackFlow {
         what.setMaxLines(5);
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         if (auto) box.group(what);
+        android.widget.CheckBox attach = new android.widget.CheckBox(a);
+        attach.setText(t(a, "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
+        attach.setChecked(true);
+        if (auto && log != null) box.group(attach);
         android.widget.TextView lines = box.group(Ui.small(a, report));
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
@@ -90,52 +112,64 @@ final class FeedbackFlow {
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, "This is what will be sent")).setView(box);
         if (auto) {
-            sh.setPositiveButton("Send", (d, w) -> send(a, k, title, report, what.getText().toString()));
+            sh.setPositiveButton("Send", (d, w) -> send(a, k, title, report, what.getText().toString(), log != null && attach.isChecked() ? log : null));
             sh.setNeutralButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)));
         } else sh.setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)));
         sh.setNegativeButton("Cancel", null).show();
     }
 
     /** Send: the report to the Worker off the main thread; then a thank-you with the report's number, or Open GitHub when it could not be sent */
-    private static void send(MainActivity a, Feedback.Kind k, String title, String report, String what) {
+    private static void send(MainActivity a, Feedback.Kind k, String title, String report, String what, java.io.File log) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
         new Thread(() -> {
-            int code = -1; String body = "";
-            try {
-                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(Feedback.SEND_URL).openConnection();
-                c.setConnectTimeout(15_000); c.setReadTimeout(30_000);
-                c.setRequestMethod("POST"); c.setDoOutput(true);
-                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                c.setRequestProperty("X-3decker-NX", "1");
-                c.setRequestProperty("User-Agent", "3decker-NX/" + BuildConfig.VERSION_NAME);
-                try (java.io.OutputStream o = c.getOutputStream()) { o.write(Feedback.sendBody(k, title, report, what).getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
-                code = c.getResponseCode();
-                java.io.InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
-                if (in != null) try (java.io.InputStream i = in) {   // readAllBytes is Android 13+
-                    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r;
-                    while ((r = i.read(buf)) > 0 && out.size() < 65536) out.write(buf, 0, r);
-                    body = new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
-                }
-                c.disconnect();
-            } catch (java.io.IOException | RuntimeException e) { body = String.valueOf(e); }
-            int got = code; String reply = body;
-            a.runOnUiThread(() -> {
-                if (a.isFinishing() || a.isDestroyed()) return;
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"number\":(\\d+)").matcher(reply);
-                if (got == 200 && m.find()) {
-                    String n = m.group(1);
-                    new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
-                            .setMessage(t(a, "Report #{} was sent. Each week the reports are read to improve the settings for every phone.").replace("{}", n))
-                            .setPositiveButton("OK", null)
-                            .setNeutralButton("See it", (d, w) -> a.openLink("https://github.com/" + Feedback.REPO + "/issues/" + n)).show();
-                } else {
-                    new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
-                            .setMessage(t(a, got == 429 ? "Too many reports today. Try again tomorrow, or send it with GitHub." : "Check the internet connection and try again, or send it with GitHub."))
-                            .setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)))
-                            .setNegativeButton("Cancel", null).show();
-                }
-            });
+            String excerpt = Feedback.logExcerpt(log);
+            int[] got0 = {-1}; String[] body0 = {""};
+            post(Feedback.sendBody(k, title, report, what, excerpt), got0, body0);
+            if (excerpt != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what), got0, body0);   // a Worker without logs yet: the report alone
+            int got = got0[0]; String reply = body0[0];
+            a.runOnUiThread(() -> done(a, k, title, report, got, reply));
         }, "report-send").start();
+    }
+
+    /** One POST of the report to the Worker: its HTTP code (-1: none) and reply */
+    private static void post(String json, int[] got, String[] reply) {
+        int code = -1; String body = "";
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(Feedback.SEND_URL).openConnection();
+            c.setConnectTimeout(15_000); c.setReadTimeout(30_000);
+            c.setRequestMethod("POST"); c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            c.setRequestProperty("X-3decker-NX", "1");
+            c.setRequestProperty("User-Agent", "3decker-NX/" + BuildConfig.VERSION_NAME);
+            try (java.io.OutputStream o = c.getOutputStream()) { o.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+            code = c.getResponseCode();
+            java.io.InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+            if (in != null) try (java.io.InputStream i = in) {   // readAllBytes is Android 13+
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r;
+                while ((r = i.read(buf)) > 0 && out.size() < 65536) out.write(buf, 0, r);
+                body = new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+            }
+            c.disconnect();
+        } catch (java.io.IOException | RuntimeException e) { body = String.valueOf(e); }
+        got[0] = code; reply[0] = body;
+    }
+
+    /** The thank-you with the report's number, or Open GitHub when it could not be sent */
+    private static void done(MainActivity a, Feedback.Kind k, String title, String report, int got, String reply) {
+            if (a.isFinishing() || a.isDestroyed()) return;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"number\":(\\d+)").matcher(reply);
+            if (got == 200 && m.find()) {
+                String n = m.group(1);
+                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
+                        .setMessage(t(a, "Report #{} was sent. Each week the reports are read to improve the settings for every phone.").replace("{}", n))
+                        .setPositiveButton("OK", null)
+                        .setNeutralButton("See it", (d, w) -> a.openLink("https://github.com/" + Feedback.REPO + "/issues/" + n)).show();
+            } else {
+                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
+                        .setMessage(t(a, got == 429 ? "Too many reports today. Try again tomorrow, or send it with GitHub." : "Check the internet connection and try again, or send it with GitHub."))
+                        .setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)))
+                        .setNegativeButton("Cancel", null).show();
+            }
     }
 
     /** What the app knows about the game, this phone and the last session */

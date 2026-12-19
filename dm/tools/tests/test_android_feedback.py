@@ -52,5 +52,11 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['ram'], '8 12')
 
 
+    def test_log_excerpt(self):
+        out = dict(self.run_java())
+        self.assertEqual(out['logx'], ' '.join(['true'] * 10))
+        self.assertEqual(out['sendlog'], 'true')
+
+
 if __name__ == '__main__':
     unittest.main()
