@@ -13,8 +13,8 @@ public final class SetupStepsJvmTest {
     }
 
     public static void main(String[] a) {
-        eq("[WELCOME, ACCESS, KEYS, FIRMWARE, GAMES, DONE]", SetupSteps.ORDER);
-        eq("[ACCESS, KEYS, FIRMWARE, GAMES]", SetupSteps.COUNTED);
+        eq("[WELCOME, ACCESS, KEYS, FIRMWARE, GAMES, DRIVER, DONE]", SetupSteps.ORDER);
+        eq("[ACCESS, KEYS, FIRMWARE, GAMES, DRIVER]", SetupSteps.COUNTED);
 
         // a fresh install: after the welcome, file access; nothing done, nothing can end yet, the peanut whole
         State st = new State();
@@ -32,7 +32,7 @@ public final class SetupStepsJvmTest {
         st.furthest = Step.ACCESS;
         st.access = true;
         eq(true, SetupSteps.canGoOn(Step.ACCESS, st));
-        eq(0.25f, SetupSteps.crack(Step.ACCESS, st));
+        eq(0.2f, SetupSteps.crack(Step.ACCESS, st));
         eq(Step.KEYS, SetupSteps.first(st));
         eq(Step.KEYS, SetupSteps.next(Step.ACCESS));
 
@@ -40,14 +40,14 @@ public final class SetupStepsJvmTest {
         st.furthest = Step.KEYS;
         st.keys = true;
         eq(Step.FIRMWARE, SetupSteps.first(st));
-        eq(0.5f, SetupSteps.crack(Step.KEYS, st));
+        eq(0.4f, SetupSteps.crack(Step.KEYS, st));
         State later = new State();
         later.access = true;
         later.keysLater = true;
         later.furthest = Step.FIRMWARE;
         eq(Step.FIRMWARE, SetupSteps.first(later));
         eq(true, SetupSteps.left(Step.KEYS, later));
-        eq(0.25f, SetupSteps.crack(Step.FIRMWARE, later));
+        eq(0.2f, SetupSteps.crack(Step.FIRMWARE, later));
         // keys added after Later: done, not left
         later.keys = true;
         eq(true, SetupSteps.done(Step.KEYS, later));
@@ -59,15 +59,27 @@ public final class SetupStepsJvmTest {
         eq(Step.GAMES, SetupSteps.first(st));
         eq(false, SetupSteps.optional(Step.GAMES));
         eq(false, SetupSteps.left(Step.GAMES, st));
-        eq(0.75f, SetupSteps.crack(Step.FIRMWARE, st));
+        eq(0.6f, SetupSteps.crack(Step.FIRMWARE, st));
 
-        // a game folder: the end, the seam run through; open on the end itself
+        // a game folder: the driver next (3DECKER-NX), which may be left
         st.furthest = Step.GAMES;
         st.gameFolders = 2;
-        eq(Step.DONE, SetupSteps.first(st));
+        eq(Step.DRIVER, SetupSteps.first(st));
+        eq(Step.DRIVER, SetupSteps.next(Step.GAMES));
         eq(true, SetupSteps.canFinish(st));
         eq(true, SetupSteps.canGoOn(Step.GAMES, st));
-        eq(1f, SetupSteps.crack(Step.GAMES, st));
+        eq(true, SetupSteps.canGoOn(Step.DRIVER, st));
+        eq(true, SetupSteps.optional(Step.DRIVER));
+        eq(0.8f, SetupSteps.crack(Step.GAMES, st));
+        State noDriver = new State();
+        noDriver.access = true; noDriver.keys = true; noDriver.firmware = true; noDriver.gameFolders = 1; noDriver.driverLater = true;
+        eq(true, SetupSteps.left(Step.DRIVER, noDriver));
+        eq(Step.DONE, SetupSteps.first(noDriver));
+        // the advised driver in use: the end, the seam run through; open on the end itself
+        st.furthest = Step.DRIVER;
+        st.driver = true;
+        eq(Step.DONE, SetupSteps.first(st));
+        eq(1f, SetupSteps.crack(Step.DRIVER, st));
         eq(1f, SetupSteps.crack(Step.DONE, new State()));
         // B back to the welcome: the seam stays where the player had it
         eq(1f, SetupSteps.crack(Step.WELCOME, st));
@@ -76,10 +88,10 @@ public final class SetupStepsJvmTest {
         State had = new State();
         had.access = true; had.keys = true; had.firmware = true; had.gameFolders = 1;
         eq(0f, SetupSteps.crack(Step.WELCOME, had));
-        eq(0.25f, SetupSteps.crack(Step.ACCESS, had));
+        eq(0.2f, SetupSteps.crack(Step.ACCESS, had));
         had.furthest = Step.KEYS;
-        eq(0.5f, SetupSteps.crack(Step.KEYS, had));
-        eq(0.5f, SetupSteps.crack(Step.ACCESS, had));   // back a step: what was reached stays cracked
+        eq(0.4f, SetupSteps.crack(Step.KEYS, had));
+        eq(0.4f, SetupSteps.crack(Step.ACCESS, had));   // back a step: what was reached stays cracked
 
         // the furthest of two screens
         eq(Step.KEYS, SetupSteps.further(Step.KEYS, Step.ACCESS));
@@ -95,6 +107,8 @@ public final class SetupStepsJvmTest {
         old.access = true;
         eq(Step.KEYS, SetupSteps.first(old));
         old.keysLater = true; old.firmwareLater = true;
+        eq(Step.DRIVER, SetupSteps.first(old));
+        old.driverLater = true;
         eq(Step.DONE, SetupSteps.first(old));
 
         // moving through the screens, and the numbers
@@ -103,10 +117,13 @@ public final class SetupStepsJvmTest {
         eq(Step.ACCESS, SetupSteps.previous(Step.KEYS));
         eq(Step.WELCOME, SetupSteps.previous(Step.ACCESS));
         eq(Step.WELCOME, SetupSteps.previous(Step.WELCOME));
-        eq(Step.GAMES, SetupSteps.previous(Step.DONE));
+        eq(Step.DRIVER, SetupSteps.previous(Step.DONE));
+        eq(Step.GAMES, SetupSteps.previous(Step.DRIVER));
         eq(0, SetupSteps.number(Step.WELCOME));
         eq(1, SetupSteps.number(Step.ACCESS));
         eq(4, SetupSteps.number(Step.GAMES));
+        eq(5, SetupSteps.number(Step.DRIVER));
+        eq(Step.DRIVER, SetupSteps.of("driver"));
         eq(Step.GAMES, SetupSteps.of("games"));
         eq(Step.ACCESS, SetupSteps.of("access"));
         eq(null, SetupSteps.of("addons"));   // a key of the setup before this one: it starts again where something is missing

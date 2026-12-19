@@ -217,6 +217,7 @@ public final class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
+        if (HomeTour.back()) return;   // 3DECKER-NX: the Home tour closes first
         if (ReleasePage.back(this)) return;   // the release page over Home
         if (dev.peanuts.ui.SettingsPage.onBack(this)) return;   // PEANUTS: a tablet's Settings: from a section's page back to the tiles of the sections (dev.peanuts.ui.SettingsPage)
         if (advancedOpen) closeAdvanced();
@@ -520,6 +521,12 @@ public final class MainActivity extends Activity {
                 .value("Can this phone run your games?").chevron(this).view);   // (ReadinessActivity.java)
         help.addView(new Ui.Setting(this, "🧪", "Graphics self-test", v -> startActivity(new Intent(this, SelftestActivity.class))).value("Needs no game").chevron(this).view);
         help.addView(new Ui.Setting(this, "📨", "Share log", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("The newest log").chevron(this).view);   // PEANUTS: the newest build instead, when a build log changed after the newest run (Share build log)
+        help.addView(new Ui.Setting(this, "🧭", "Show the Home tour", v -> { page(false); HomeTour.again(this); })   // 3DECKER-NX: HomeTour
+                .value("What each part of Home does").chevron(this).view);
+        help.addView(new Ui.Setting(this, "🗂️", "Files each console reads", v -> ConsoleIntro.guide(this))   // 3DECKER-NX: ConsoleIntro's pages again
+                .value("Switch, GameCube, Wii, Wii U and 3DS").chevron(this).view);
+        help.addView(new Ui.Setting(this, "🩺", "Check my game files", v -> GameFileScan.open(this))   // 3DECKER-NX: FileCheck over the game folders
+                .value("Finds files damaged while copying").chevron(this).view);
         help.addView(new Ui.Setting(this, "🔎", "Does my game work?", v -> GameFinder.open(this))   // 3DECKER-NX: the games with a profile, searched (GameFinder)
                 .value("Search the games this app runs").chevron(this).view);
         help.addView(new Ui.Setting(this, "🙋", "Request a game", v -> openLink(dev.peanuts.ui.AboutData.REQUEST_GAME))   // 3DECKER: Discussions › Ideas
@@ -756,6 +763,7 @@ public final class MainActivity extends Activity {
             }
         }
         dev.peanuts.ui.Library.fill(this, gameBox, games, Ondevice.cardView(), Ondevice::shows, this::gameCard, this::manage, this::refresh);   // PEANUTS: the library is Home's game list (the cover grid, the Building filter with the build card and the progress card)
+        if (!settingsPage && settingsGame == null && !advancedOpen) HomeTour.maybe(this, games.size());   // 3DECKER-NX: the Home tour, once
     }
 
     /** No game yet: the banana, the three steps, and Add game */

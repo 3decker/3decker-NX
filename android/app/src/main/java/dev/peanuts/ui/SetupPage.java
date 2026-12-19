@@ -97,6 +97,8 @@ final class SetupPage {
         st.addonFolders = PeanutsPrefs.addonDirs(a).size();
         st.keysLater = PeanutsPrefs.setupMark(a, "keys_later");
         st.firmwareLater = PeanutsPrefs.setupMark(a, "firmware_later");
+        st.driver = dev.nxnative.android.FirstSteps.driverAdvised(a);   // 3DECKER-NX: the Driver step
+        st.driverLater = PeanutsPrefs.setupMark(a, "driver_later");
         st.furthest = SetupSteps.further(SetupSteps.of(PeanutsPrefs.setupStep(a)), SetupSteps.of(PeanutsPrefs.setupFurthest(a)));   // an older app's setup kept only its step
         return st;
     }
@@ -231,7 +233,8 @@ final class SetupPage {
             case ACCESS: return 0f;
             case KEYS: return 0.34f;
             case FIRMWARE: return 0.67f;
-            case GAMES: return 0.9f;
+            case GAMES: return 0.8f;
+            case DRIVER: return 0.9f;
             default: return 1f;
         }
     }
@@ -266,7 +269,7 @@ final class SetupPage {
     /** What a step shows, in one string: the same twice, and the step is not built again (Home builds its box on every scan, resume and stale check) */
     private static String signature(Activity a, Step s, SetupSteps.State st) {
         StringBuilder b = new StringBuilder(s.key);
-        b.append('|').append(st.keys).append(st.firmware).append(st.keysLater).append(st.firmwareLater).append(keysRejected).append(dev.nxnative.android.Compat.allFiles());
+        b.append('|').append(st.keys).append(st.firmware).append(st.keysLater).append(st.firmwareLater).append(keysRejected).append(dev.nxnative.android.Compat.allFiles()).append(st.driver).append(st.driverLater);
         b.append('|').append(LibrarySettings.firmwareState()).append('|').append(PeanutsPrefs.firmwareDir(a));
         for (FolderKind k : new FolderKind[] {FolderKinds.GAMES, FolderKinds.ADDONS})
             for (String d : k.list(a)) b.append('|').append(k.key).append(':').append(d).append('=').append(holds(k, d));
@@ -356,7 +359,7 @@ final class SetupPage {
     static void resumed(Activity a) {
         if (a != owner || root == null || !(root.getParent() instanceof LinearLayout) || !needed(a)) return;
         chrome((LinearLayout) root.getParent(), false);   // also before the window is attached (the first start)
-        if (dev.nxnative.android.Compat.allFiles() != drawnWithAccess) Library.changed(a);   // back from Android's All files access page: the step without its access chip, and a scan
+        if (dev.nxnative.android.Compat.allFiles() != drawnWithAccess || current(a) == Step.DRIVER) Library.changed(a);   // 3DECKER-NX: back from the driver page   // back from Android's All files access page: the step without its access chip, and a scan
     }
 
     /** Home's header and upstream's file access card (what stands before the box) hidden for the setup, shown again after it */
@@ -428,6 +431,7 @@ final class SetupPage {
             case KEYS: keys(a, body, st, buttons); break;
             case FIRMWARE: firmware(a, body, st, buttons, wide); break;
             case GAMES: games(a, body, st, buttons); break;
+            case DRIVER: driver(a, body, st, buttons); break;
             default: done(a, body, st, buttons);
         }
         View spacer = new View(a);
@@ -459,6 +463,7 @@ final class SetupPage {
             case KEYS: return "Add your keys";
             case FIRMWARE: return "Add your firmware";
             case GAMES: return "Where are your games?";
+            case DRIVER: return "Pick the graphics driver";
             default: {
                 int n = gamesFound();
                 Library lib = Library.now();
@@ -469,11 +474,12 @@ final class SetupPage {
 
     private static String line(Activity a, Step s, SetupSteps.State st) {
         switch (s) {
-            case WELCOME: return "Your own Switch games, built for this device. Four short steps: file access, your keys, your firmware, your games.";
+            case WELCOME: return "Your own Switch games, built for this device. Five short steps: file access, your keys, your firmware, your games and the graphics driver.";
             case ACCESS: return "The app reads your games and your firmware where you keep them, on this device or an SD card. Android asks for this once.";
             case KEYS: return "The prod.keys of your own console. The app opens NSP and XCI files with them; they never leave this device.";
             case FIRMWARE: return "Games take their fonts from it, Miis their parts. The same version as your keys.";
             case GAMES: return "Every folder with NSP, NSZ, XCI, XCZ, .nup files or dump folders. Add each place you keep games.";
+            case DRIVER: return "The driver draws the games. The right one for your phone's chip makes more games start and run smoother.";
             default:
                 return "In " + count(st.gameFolders, "game folder") + (st.addonFolders > 0 ? ", with " + count(st.addonFolders, "update and DLC folder") : "")
                         + ". Anything here can be changed later in Settings.";
@@ -608,12 +614,39 @@ final class SetupPage {
         buttons.add(next);
     }
 
+    /** 3DECKER-NX: the driver advised for the phone's GPU (DriverAdvice); Settings › GPU driver installs and picks it. May be left (Later) */
+    private static void driver(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
+        DriverAdvice.Advice adv = dev.nxnative.android.FirstSteps.advice();
+        boolean es = Lang.spanish(a);
+        if (adv == null) {
+            body.addView(PUi.text(a, "The app has no advice for this phone's chip yet: the phone's own driver is used. You can change it later in Settings.", 13, R.color.bn_text_2, 400));
+            buttons.add(primary = next(a, Step.DRIVER));
+            return;
+        }
+        String name = es ? adv.es : adv.en, why = es ? adv.whyEs : adv.whyEn;
+        if (st.driver) body.addView(chip(a, "check", "In use: " + name, null, Chip.DONE, null), PUi.wrap());
+        else body.addView(chip(a, "gpu", "Advised for this phone: " + name, null, Chip.NORMAL, null), PUi.wrap());
+        PUi.add(body, PUi.text(a, why, 13, R.color.bn_text_2, 400), 10);
+        if (st.driver) { buttons.add(primary = next(a, Step.DRIVER)); return; }
+        PUi.add(body, PUi.text(a, "The next page installs it: tap its Use or Download button, then come back here.", 13, R.color.bn_text_2, 400), 10);
+        buttons.add(quiet(a, "Later", v -> later(a, "driver_later", Step.DRIVER)));
+        buttons.add(primary = main(a, adv.system ? "Use the system driver" : "Get the driver", "gpu", v -> DriverActivity.open(a)));
+    }
+
     /** The end: what is set up, and what was left (Settings › Console has it later); no button, it goes on by itself once the kernels have fallen */
     private static void done(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
         Flow chips = new Flow(a);
         if (!st.keys) chips.addView(chip(a, "key", "Keys later: needed before your first build", null, Chip.WARN, null));
         if (!st.firmware) chips.addView(chip(a, "driver", "Firmware later: needed before your first build", null, Chip.WARN, null));
-        if (chips.getChildCount() > 0) body.addView(chips, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (!st.driver) chips.addView(chip(a, "gpu", "Driver later: Settings, GPU driver", null, Chip.WARN, null));
+        // 3DECKER-NX: what comes after, in three lines: where each console is, and what Build needed means
+        LinearLayout tips = new LinearLayout(a);
+        tips.setOrientation(LinearLayout.VERTICAL);
+        PUi.add(tips, PUi.text(a, "Switch 1 games show on Home. Switch 2, GameCube and Wii, Wii U and 3DS are under Consoles.", 13, R.color.bn_text_2, 400), 0);
+        PUi.add(tips, PUi.text(a, "A game that says Build needed is prepared once for your phone: it takes a few minutes, then it opens fast.", 13, R.color.bn_text_2, 400), 8);
+        PUi.add(tips, PUi.text(a, "Something fails? Settings, Help: share the log, or check that your game works.", 13, R.color.bn_text_2, 400), 8);
+        PUi.add(body, tips, chips.getChildCount() > 0 ? 12 : 0, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (chips.getChildCount() > 0) body.addView(chips, 0, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private static final long COVER_MIN_MS = 1800, COVER_MAX_MS = 10000, COVER_POLL_MS = 200;
@@ -695,11 +728,12 @@ final class SetupPage {
         switch (s) {
             case WELCOME:
                 e.title = "Welcome"; e.place = "Set up";
-                e.text = "Four steps, about a minute. Everything can be changed later in Settings.";
+                e.text = "Five steps, about a minute. Everything can be changed later in Settings.";
                 e.rows.add(new CharSequence[] {"File access", "Step 1"});
                 e.rows.add(new CharSequence[] {"Keys", "Step 2"});
                 e.rows.add(new CharSequence[] {"Firmware", "Step 3"});
                 e.rows.add(new CharSequence[] {"Your games", "Step 4"});
+                e.rows.add(new CharSequence[] {"Graphics driver", "Step 5"});
                 e.keys.add(new String[] {"A", "Set up"});
                 break;
             case ACCESS:
@@ -727,11 +761,18 @@ final class SetupPage {
                 if (st.addonFolders > 0) e.rows.add(new CharSequence[] {"Update and DLC folders", String.valueOf(st.addonFolders)});
                 e.rows.add(new CharSequence[] {"Games found", String.valueOf(gamesFound())});
                 break;
+            case DRIVER:
+                e.title = "Graphics driver"; e.place = place(s);
+                e.text = "Phones with an Adreno chip run most games best with a Turnip driver; other chips with their own. A game can still have its own driver.";
+                e.rows.add(new CharSequence[] {"Now", st.driver ? "The advised one" : "Not the advised one yet"});
+                e.rows.add(new CharSequence[] {"Needed for", "Games that start and run well"});
+                break;
             default:
                 e.title = "All set"; e.place = "Set up";
                 e.text = "Your games show on Home now. Anything here can be changed later in Settings.";
                 e.rows.add(new CharSequence[] {"Keys", st.keys ? "Added" : "Later"});
                 e.rows.add(new CharSequence[] {"Firmware", st.firmware ? "Added" : "Later"});
+                e.rows.add(new CharSequence[] {"Graphics driver", st.driver ? "Advised one" : "Later"});
                 e.rows.add(new CharSequence[] {"Game folders", String.valueOf(st.gameFolders)});
                 e.rows.add(new CharSequence[] {"Games", String.valueOf(gamesFound())});
         }

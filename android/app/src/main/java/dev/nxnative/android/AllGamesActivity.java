@@ -228,6 +228,26 @@ public final class AllGamesActivity extends Activity {
         String path = PathUtil.documentToPath(u);
         String name = path != null ? new java.io.File(path).getName() : TitleProbe.nameOf(this, u);
         String ext = name == null || name.lastIndexOf('.') < 0 ? "" : name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT);
+        // 3DECKER-NX: a file that arrived damaged (a text-mode copy, a wrong header) says so first (FileCheck); Continue anyway goes on as before
+        new Thread(() -> {
+            int v;
+            try { v = path != null ? FileCheck.check(new java.io.File(path)) : FileCheck.check(getContentResolver().openInputStream(u), name); }
+            catch (java.io.IOException | RuntimeException e) { v = FileCheck.OK; }
+            int verdict = v;
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                String words = FileCheck.words(verdict, name, es());
+                if (words == null || verdict == FileCheck.UNREADABLE && path == null) { route(u, path, name, ext); return; }
+                if (verdict == FileCheck.DS_GAME) { new dev.peanuts.ui.Sheet(this).setTitle("Nintendo DS").setMessage(words).setPositiveButton("OK", null).show(); return; }
+                new dev.peanuts.ui.Sheet(this).setTitle(verdict == FileCheck.ENCRYPTED_CIA ? (es() ? "Este .cia no se puede instalar" : "This .cia cannot be installed")
+                        : es() ? "Este archivo parece dañado" : "This file looks damaged").setMessage(words)
+                        .setPositiveButton(es() ? "Continuar de todos modos" : "Continue anyway", (d, w) -> route(u, path, name, ext))
+                        .setNegativeButton(es() ? "Cancelar" : "Cancel", null).show();
+            });
+        }, "nx-filecheck").start();
+    }
+
+    private void route(android.net.Uri u, String path, String name, String ext) {
         if (ext.matches("nup|nsp|xci|nsz|xcz")) { switchFile(path, u, name); return; }
         String console = ext.matches("iso|rvz|gcz|wbfs|ciso|wia|gcm|nkit|dol|elf|tgc|wad") ? "GC / Wii" : ext.matches("wua|wud|wux|rpx") ? "Wii U"
                 : ext.matches("3ds|cia|cci|cxi|3dsx|z3dsx|app") ? "3DS" : null;

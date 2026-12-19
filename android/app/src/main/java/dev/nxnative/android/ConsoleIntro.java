@@ -60,14 +60,33 @@ final class ConsoleIntro {
                 extra = es ? "\n\nWii U necesita Android 11 o más." : "\n\nWii U needs Android 11 or newer.";
                 break;
             default:
-                files = es ? "Lee juegos descifrados en .3ds, .cci, .cxi y homebrew .3dsx. Los .cia se instalan desde su menú (Install CIA)."
-                        : "It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew. A .cia is installed from its menu (Install CIA).";
+                files = es ? "Lee juegos descifrados en .3ds, .cci, .cxi y homebrew .3dsx: esos aparecen solos en la lista de la carpeta."
+                        + "\n\nUn .cia no aparece en la lista: primero se instala. En la pantalla del 3DS toca el menú, luego Install CIA (Instalar CIA), y elige el archivo. Al terminar, el juego aparece en la lista. Un .cia o .3ds cifrado (aunque sea solo su manual) no se instala ni aparece. Los juegos de Nintendo DS (.nds) no corren aquí."
+                        : "It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew: those show in the folder's list by themselves."
+                        + "\n\nA .cia does not show in the list: it is installed first. On the 3DS screen tap the menu, then Install CIA, and pick the file. When it is done the game shows in the list. An encrypted .cia or .3ds (even only its manual) neither installs nor shows. Nintendo DS games (.nds) do not run here.";
                 add = es ? "En la siguiente pantalla toca Agregar carpeta de juegos (Add games folder) y elige la carpeta donde tienes tus juegos." : "On the next screen, tap Add games folder and pick the folder with your games.";
         }
         String who = key.equals(GC) ? "Dolphin" : key.equals(WIIU) ? "Cemu" : "Azahar";
         String head = es ? who + " corre estos juegos dentro de 3decker-NX, con sus propias pantallas y ajustes." : who + " runs these games inside 3decker-NX, with its own screens and settings.";
         String own = es ? "Los juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos." : "Games must be dumps of games you own. The app neither comes with games nor downloads them.";
         return head + "\n\n" + files + "\n\n" + own + "\n\n" + add + extra;
+    }
+
+    /** Settings › Help › Files each console reads: the page of any console, again, without opening it */
+    static void guide(Activity a) {
+        boolean es = Lang.spanish(a);
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        keys.add(SWITCH);
+        if (S2.present()) keys.add(SWITCH2);
+        if (Gc.present()) keys.add(GC);
+        if (WiiU.present()) keys.add(WIIU);
+        if (N3ds.present()) keys.add(N3DS);
+        String[] names = new String[keys.size()];
+        for (int i = 0; i < names.length; i++) names[i] = SWITCH.equals(keys.get(i)) ? "Switch 1" : title(keys.get(i), es);
+        new dev.peanuts.ui.Sheet(a).setTitle(es ? "Archivos de cada consola" : "Files each console reads")
+                .setItems(names, (d, w) -> new dev.peanuts.ui.Sheet(a).setTitle(names[w]).setMessage(text(keys.get(w), es))
+                        .setPositiveButton("OK", null).show())
+                .setNegativeButton(es ? "Cerrar" : "Close", null).show();
     }
 
     private static String pref(String key) { return "console_intro_" + key; }

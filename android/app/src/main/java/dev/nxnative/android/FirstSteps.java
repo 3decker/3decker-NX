@@ -10,8 +10,19 @@ import android.widget.LinearLayout;
  * your console's keys (PeanutsPrefs.hasKeys), All files access (Compat.allFiles), a game folder (FolderKinds.GAMES), the driver this phone's GPU is
  * advised (DriverAdvice: the system driver, or a Turnip build when one is installed and selected)
  */
-final class FirstSteps {
+public final class FirstSteps {
     private FirstSteps() {}
+
+    /** The driver advised for this phone (DriverAdvice), null while the GPU is not known */
+    public static dev.peanuts.ui.DriverAdvice.Advice advice() {
+        return dev.peanuts.ui.DriverAdvice.advise(GpuGl.name(), Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR);
+    }
+
+    /** Whether the app's driver is the kind advised for this phone (the system one, or a Turnip build); true when nothing is advised */
+    public static boolean driverAdvised(android.content.Context c) {
+        dev.peanuts.ui.DriverAdvice.Advice adv = advice();
+        return adv == null || adv.system == (GpuDriver.selected(c) == null);
+    }
 
     static final String HIDDEN = "first_steps_hidden";
 
@@ -19,9 +30,9 @@ final class FirstSteps {
     static View card(MainActivity a, Runnable again) {
         if (Prefs.of(a).getBoolean(HIDDEN, false) || !dev.peanuts.PeanutsPrefs.setupDone(a)) return null;
         boolean keys = dev.peanuts.PeanutsPrefs.hasKeys(a), access = Compat.allFiles(), folder = !dev.peanuts.folders.FolderKinds.GAMES.list(a).isEmpty();
-        dev.peanuts.ui.DriverAdvice.Advice adv = dev.peanuts.ui.DriverAdvice.advise(GpuGl.name(), Build.VERSION.SDK_INT, BuildConfig.NX_FLAVOR);
+        dev.peanuts.ui.DriverAdvice.Advice adv = advice();
         boolean system = GpuDriver.selected(a) == null;
-        boolean driver = adv == null || adv.system == system;
+        boolean driver = driverAdvised(a);
         if (keys && access && folder && driver) return null;
         LinearLayout card = Ui.card(a);
         LinearLayout head = new LinearLayout(a);

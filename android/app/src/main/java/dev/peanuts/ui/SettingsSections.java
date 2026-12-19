@@ -95,7 +95,7 @@ public final class SettingsSections {
                             r("Graphics driver notice", "driver"), r("Play with other apps' sound", "audio"))),
             new Section("help", "Help", "info", "Checks for this device, the log, and answers to common questions.",
                     new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test")),
-                    new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Does my game work?", "search"), r("Request a game", "add")),
+                    new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Show the Home tour", "info"), r("Files each console reads", "question"), r("Check my game files", "warning"), r("Does my game work?", "search"), r("Request a game", "add")),
                     new Group("Extras", r("Achievements (RetroAchievements)", "check"), r("Samsung tips", "info"))),   // 3DECKER-NX (Gc.openAchievements, SamsungTips)
             new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one.",
                     new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),

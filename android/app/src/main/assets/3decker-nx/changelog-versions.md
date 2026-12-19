@@ -1,5 +1,12 @@
 # Changelog de 3decker-NX
 
+## 1.5.0 (sin publicar)
+
+- **Configuración guiada con driver:** el asistente del primer inicio tiene un quinto paso, el driver gráfico recomendado para tu teléfono, y al terminar explica dónde está cada consola y qué quiere decir Falta compilar.
+- **Recorrido de Home:** la primera vez, unas burbujas señalan tus juegos, Compilar todo, Consolas, Ajustes y el menú del juego. Se puede ver otra vez en Ajustes › Ayuda.
+- **Archivos de cada consola:** en Ajustes › Ayuda, qué archivos acepta cada consola y cómo se instala un .cia de 3DS.
+- **Revisar mis juegos:** en Ajustes › Ayuda, revisa los archivos de juego de tus carpetas y avisa de los que no van a funcionar: un .cia con una parte cifrada (Azahar no lo instala), un juego de Nintendo DS (.nds, no corre aquí), o un archivo dañado. El botón + de Todas las consolas avisa lo mismo.
+
 ## 1.4.9 (2026-12-19)
 
 - **Primeros pasos en Home:** una tarjeta con lo que un juego necesita antes de arrancar (las claves de tu consola, acceso a todos los archivos, una carpeta de juegos y el driver recomendado para tu teléfono), cada uno con ✅ o un botón para hacerlo. Desaparece cuando todo está listo, o con Ocultar.

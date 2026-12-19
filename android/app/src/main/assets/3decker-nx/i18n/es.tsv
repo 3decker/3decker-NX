@@ -3376,3 +3376,32 @@ Turnip · {}	Turnip · {}
 Does my game work?	¿Funciona mi juego?
 Search the games this app runs	Busca los juegos que corre esta app
 Search the games this app has a profile for, Switch 1 and Switch 2, by name or title ID, before you download one.	Busca los juegos que tienen perfil en la app, de Switch 1 y Switch 2, por nombre o código, antes de descargar uno.
+Five steps, about a minute. Everything can be changed later in Settings.	Cinco pasos, como un minuto. Todo se puede cambiar después en Ajustes.
+Your own Switch games, built for this device. Five short steps: file access, your keys, your firmware, your games and the graphics driver.	Tus propios juegos de Switch, compilados para este dispositivo. Cinco pasos cortos: acceso a archivos, tus claves, tu firmware, tus juegos y el driver gráfico.
+Pick the graphics driver	Elige el driver gráfico
+The driver draws the games. The right one for your phone's chip makes more games start and run smoother.	El driver dibuja los juegos. El correcto para el chip de tu teléfono hace que más juegos arranquen y corran mejor.
+The app has no advice for this phone's chip yet: the phone's own driver is used. You can change it later in Settings.	La app todavía no tiene recomendación para el chip de este teléfono: se usa el driver del propio teléfono. Puedes cambiarlo después en Ajustes.
+In use: {}	En uso: {}
+Advised for this phone: {}	Recomendado para este teléfono: {}
+The next page installs it: tap its Use or Download button, then come back here.	La siguiente página lo instala: toca su botón Usar o Descargar y luego vuelve aquí.
+Use the system driver	Usar el driver del sistema
+Get the driver	Conseguir el driver
+Driver later: Settings, GPU driver	Driver después: Ajustes, driver de GPU
+Switch 1 games show on Home. Switch 2, GameCube and Wii, Wii U and 3DS are under Consoles.	Los juegos de Switch 1 salen en Home. Switch 2, GameCube y Wii, Wii U y 3DS están en Consolas.
+A game that says Build needed is prepared once for your phone: it takes a few minutes, then it opens fast.	Un juego que dice Falta compilar se prepara una vez para tu teléfono: tarda unos minutos y luego abre rápido.
+Something fails? Settings, Help: share the log, or check that your game works.	¿Algo falla? Ajustes, Ayuda: comparte el registro o revisa si tu juego funciona.
+Step 5	Paso 5
+Phones with an Adreno chip run most games best with a Turnip driver; other chips with their own. A game can still have its own driver.	Los teléfonos con chip Adreno corren la mayoría de los juegos mejor con un driver Turnip; otros chips, con el suyo. Cada juego puede tener su propio driver.
+The advised one	El recomendado
+Not the advised one yet	Todavía no el recomendado
+Games that start and run well	Que los juegos arranquen y corran bien
+Advised one	El recomendado
+Show the Home tour	Ver el recorrido de Home
+What each part of Home does	Qué hace cada parte de Home
+Files each console reads	Archivos de cada consola
+Switch, GameCube, Wii, Wii U and 3DS	Switch, GameCube, Wii, Wii U y 3DS
+Check my game files	Revisar mis juegos
+Finds files damaged while copying	Encuentra archivos dañados al copiarlos
+Shows again the bubbles that say what each part of Home does: your games, Build all, Consoles, Settings and the game's menu.	Vuelve a mostrar las burbujas que explican cada parte de Home: tus juegos, Compilar todo, Consolas, Ajustes y el menú del juego.
+Which files each console takes (Switch, GameCube and Wii, Wii U, 3DS), and how a 3DS .cia is installed before it shows in the list.	Qué archivos acepta cada consola (Switch, GameCube y Wii, Wii U, 3DS), y cómo se instala un .cia de 3DS antes de que salga en la lista.
+Reads a piece of each game file in your folders and lists the ones damaged while copying (a text-mode copy, a wrong header), with what to do.	Lee un trozo de cada archivo de juego en tus carpetas y lista los que se dañaron al copiarlos (copia en modo texto, encabezado equivocado), con qué hacer.

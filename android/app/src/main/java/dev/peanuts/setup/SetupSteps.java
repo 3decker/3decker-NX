@@ -16,17 +16,17 @@ public final class SetupSteps {
 
     /** A screen of the setup: its key (kept while the setup is open) and the icon of its explanation on the second screen */
     public enum Step {
-        WELCOME("welcome", "peanut"), ACCESS("access", "lock"), KEYS("keys", "key"), FIRMWARE("firmware", "driver"), GAMES("games", "folder"), DONE("done", "peanut");
+        WELCOME("welcome", "peanut"), ACCESS("access", "lock"), KEYS("keys", "key"), FIRMWARE("firmware", "driver"), GAMES("games", "folder"), DRIVER("driver", "gpu"), DONE("done", "peanut");   // 3DECKER-NX: DRIVER, the graphics driver advised for the phone
 
         public final String key, icon;
         Step(String key, String icon) { this.key = key; this.icon = icon; }
     }
 
     /** The screens in their order */
-    public static final List<Step> ORDER = Collections.unmodifiableList(Arrays.asList(Step.WELCOME, Step.ACCESS, Step.KEYS, Step.FIRMWARE, Step.GAMES, Step.DONE));
+    public static final List<Step> ORDER = Collections.unmodifiableList(Arrays.asList(Step.WELCOME, Step.ACCESS, Step.KEYS, Step.FIRMWARE, Step.GAMES, Step.DRIVER, Step.DONE));
     /** The steps that count ("Step 2 of 4"): file access first (the game folders and the firmware are read with it), then the keys, so the first scan of the
      * games has their names and covers */
-    public static final List<Step> COUNTED = Collections.unmodifiableList(Arrays.asList(Step.ACCESS, Step.KEYS, Step.FIRMWARE, Step.GAMES));
+    public static final List<Step> COUNTED = Collections.unmodifiableList(Arrays.asList(Step.ACCESS, Step.KEYS, Step.FIRMWARE, Step.GAMES, Step.DRIVER));
 
     /** What is set up now, and what the player left */
     public static final class State {
@@ -34,6 +34,7 @@ public final class SetupSteps {
         public boolean keys, firmware;          // prod.keys in the app; the firmware's fonts read
         public int gameFolders, addonFolders;   // the folder lists' sizes
         public boolean keysLater, firmwareLater;   // Later on Keys or Firmware
+        public boolean driver, driverLater;     // 3DECKER-NX: the driver in use is the one advised for the phone (or none is known); Later on Driver
         public Step furthest = Step.WELCOME;    // the furthest screen the player has reached: the peanut cracks only for a step reached
     }
 
@@ -44,6 +45,7 @@ public final class SetupSteps {
             case KEYS: return st.keys;
             case FIRMWARE: return st.firmware;
             case GAMES: return st.gameFolders > 0;
+            case DRIVER: return st.driver;
             default: return false;
         }
     }
@@ -51,11 +53,11 @@ public final class SetupSteps {
     /** Whether a step that is not done was left with Later (Keys, Firmware). File access and the games cannot be left */
     public static boolean left(Step s, State st) {
         if (done(s, st)) return false;
-        return s == Step.KEYS ? st.keysLater : s == Step.FIRMWARE && st.firmwareLater;
+        return s == Step.KEYS ? st.keysLater : s == Step.FIRMWARE ? st.firmwareLater : s == Step.DRIVER && st.driverLater;
     }
 
     /** Whether the player may leave a step without doing it (its Later button) */
-    public static boolean optional(Step s) { return s == Step.KEYS || s == Step.FIRMWARE; }
+    public static boolean optional(Step s) { return s == Step.KEYS || s == Step.FIRMWARE || s == Step.DRIVER; }
 
     /** Where the setup goes on after the welcome: the first step that is neither done nor left, the end when every one is */
     public static Step first(State st) {
