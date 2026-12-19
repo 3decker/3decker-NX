@@ -73,7 +73,7 @@ class Spacing(unittest.TestCase):
         s = read(UI / 'Sheet.java')
         self.assertIn('lp.leftMargin = -bar.getPaddingLeft();', s, "the track's ends on the text's edges")
         self.assertIn('value.setTextColor(attr(c, android.R.attr.colorAccent));', s, 'the step in the accent at the end of the line')
-        self.assertIn('bar.setStateDescription(names[index]);', s, 'TalkBack says the step')
+        self.assertIn('Compat.stateDescription(bar, names[index]);', s, 'TalkBack says the step')   # 3DECKER-NX: Compat (Android 11+)
         self.assertIn('setClipChildren(false);', s, "the thumb is not cut at the track's ends")
 
     def test_theme_colours(self):

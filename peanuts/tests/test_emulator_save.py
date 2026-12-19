@@ -33,7 +33,10 @@ class ImportGoesThroughIt(unittest.TestCase):
 
     def test_the_staged_import_looks_for_the_games_folder(self):
         stage = self.src[self.src.index('private static void stage('):self.src.index('private static String name(')]
-        self.assertIn('emulator(a, g, (File) r, tree ? "the picked folder" : "the picked zip", () -> SaveStore.deleteTree(st));', stage)
+        # 3DECKER-NX: the words and the clean-up are named once (a zip with several backups asks which one first, then the same call)
+        self.assertIn('String what = tree ? "the picked folder" : "the picked zip";', stage)
+        self.assertIn('Runnable clean = () -> SaveStore.deleteTree(st);', stage)
+        self.assertIn('emulator(a, g, (File) r, what, clean);', stage)
         self.assertNotIn('confirm(a, g, (File) r', stage)
 
     def test_a_picked_folder_is_listed_before_it_is_copied(self):

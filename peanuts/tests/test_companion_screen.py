@@ -46,8 +46,9 @@ class Windows(unittest.TestCase):
         # Android lets only a focusable window hide the bars, and a display without one holds Back for 5 s, then reports the app as not responding
         self.assertNotIn('FLAG_NOT_FOCUSABLE', self.oncreate)
         self.assertIn('FLAG_NOT_TOUCHABLE', self.oncreate)
-        self.assertIn('BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE', self.oncreate)
-        self.assertIn('hide(WindowInsets.Type.systemBars())', self.oncreate)
+        self.assertIn('Compat.hideBars(w);', self.oncreate)   # 3DECKER-NX: Compat.hideBars swipes the bars back on every Android (its own flags before 11)
+        compat = (Path(__file__).resolve().parents[2] / 'android/app/src/main/java/dev/nxnative/android/Compat.java').read_text(encoding='utf-8')
+        self.assertIn('c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); c.hide(WindowInsets.Type.systemBars());', compat)
 
     def test_the_page_is_a_panel_that_never_takes_the_focus(self):
         self.assertIn('TYPE_APPLICATION_PANEL', self.oncreate)
@@ -109,7 +110,7 @@ class Placement(unittest.TestCase):
 
     def test_sticks_reach_the_game_too(self):
         self.assertIn('if (ScreenKeys.joystick(e.getSource()) && Companion.gameMotion(e)) return true;', self.screen)
-        self.assertIn('requestUnbufferedDispatch(InputDevice.SOURCE_CLASS_JOYSTICK)', self.screen)
+        self.assertIn('Compat.unbufferedDispatch(getWindow().getDecorView(), InputDevice.SOURCE_CLASS_JOYSTICK)', self.screen)   # 3DECKER-NX: Compat (none before Android 11)
         self.assertIn('game.dispatchGenericMotionEvent(e)', self.companion)
 
 
