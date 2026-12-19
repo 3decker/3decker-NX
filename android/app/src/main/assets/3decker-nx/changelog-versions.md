@@ -11,6 +11,14 @@
 - **Tiempo de compilación por juego:** las portadas con Falta compilar dicen cuánto tarda más o menos ("unos 5 a 9 min"), aprendido de las compilaciones de tu propio teléfono.
 - **Aviso de guardado:** si un juego no puede guardar (por ejemplo, el teléfono está lleno), sale un aviso en el juego; tu último guardado se conserva.
 - **El aviso "¿Cómo corrió?" ya tiene sus botones:** al cerrar un juego después de jugar, el aviso para reportar mostraba solo el texto y no dejaba elegir. Ahora salen Reportar, Tuvo problemas, Ahora no y No volver a preguntar. Lo mismo en el fondo del editor de controles.
+- **Actualización rápida:** después de actualizar la app, un juego ya compilado que necesita rehacer algo dice Actualización rápida con el tiempo que tarda, y solo rehace lo que cambió. Jugar ahora sigue disponible.
+- **Sobre este juego:** la página de cada juego dice para qué versión está hecho el perfil, qué versión tienes, si ya se probó en Android y el driver recomendado. Antes de compilar avisa si tu versión no es la del perfil o si el perfil no está probado en Android.
+- **Menú rápido en el juego:** en Rendimiento, el overlay de rendimiento, la resolución y el driver de GPU (el driver se aplica la próxima vez que abras el juego).
+- **Guardados de todos los juegos:** en Ajustes › Biblioteca › Guardados, dónde están, exportarlos todos a un .zip, e importar los de otro emulador (carpetas de Eden, yuzu, Citron o Sudachi). Antes de importar se hace una copia de tu guardado.
+- **Mods:** un .7z o .rar dice que no se puede instalar (usa un .zip).
+- **Controles:** en Mandos, cualquier mando puede pasar a ser el jugador 1.
+- **Juego al azar:** en Ordenar, abre un juego listo al azar.
+- **Home recuerda dónde estabas** al volver de Ajustes.
 - **Arreglos de Peanuts:** el juego ya no se queda trabado si falla un envío a la GPU, hilos más estables, texturas que no leen fuera de su memoria, mods en la tarjeta SD que no se sobrescriben, un empaquetador más seguro, y una compilación ya no retoma la que otra app dejó a medias.
 
 ## 1.4.9 (2026-12-19)
