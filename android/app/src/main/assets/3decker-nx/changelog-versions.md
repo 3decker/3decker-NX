@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.4.2 (sin publicar)
+## 1.4.2 (2026-12-19)
 
 - **Copias automáticas de partidas:** después de cada sesión, si la partida cambió, se copia sola en la carpeta save-backups (verificada, como Copiar partidas). Se guardan las 5 últimas automáticas; tus copias propias nunca se tocan. Una app de sincronización (Syncthing o una de carpetas en la nube) puede llevarla fuera del teléfono. Se apaga en Ajustes › Biblioteca, y la pestaña Partidas dice cuándo fue la última.
 - **Compartir ajustes:** en la tarjeta Recomendado de cada juego, Compartir mis ajustes envía un código (3DNX1.…) y Importar ajustes pega el de otro jugador. Solo lleva ajustes de rendimiento, nunca el driver, los controles ni los trucos.
@@ -8,6 +8,7 @@
 - **Limpieza de cachés:** al abrir un juego se borran solas las cachés de shaders de un driver que no usas hace 45 días, y las de versiones viejas.
 - **Logros (RetroAchievements):** Ajustes › Ayuda › Logros abre la página de Dolphin para activarlos en GameCube y Wii e iniciar sesión con tu cuenta; dice si tienes sesión iniciada.
 - **Consejos para Samsung:** una vez después de tu primer juego (y en Ajustes › Ayuda): añadir la app a Game Launcher, el rendimiento de Game Booster y Pausar carga USB PD.
+- **Arreglos:** las copias automáticas esperan a que el juego suelte la partida; abrir Ajustes ya no cierra la app; se importan actualizaciones cuyo parche no trae tabla de subsecciones (antes salían como dañadas, por ejemplo New Super Mario Bros. U Deluxe 1.2.0; ese juego es de 32 bits y sigue sin poder correr).
 
 ## 1.4.1 (2026-12-18)
 
