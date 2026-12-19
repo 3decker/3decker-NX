@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.4.4 (sin publicar)
+## 1.4.4 (2026-12-19)
 
 - **Reportes con log:** al enviar un reporte de un cierre, un error gráfico o lentitud, la casilla **Adjuntar el log del juego** (marcada) manda también las primeras y últimas líneas del log, limpias: sin nombres de archivo, carpetas, llaves ni identificadores. Sale como comentario plegado en el reporte, para que se pueda ver qué falló.
 
