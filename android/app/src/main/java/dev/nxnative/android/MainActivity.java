@@ -512,6 +512,7 @@ public final class MainActivity extends Activity {
         // some phones stop or slow a background job once the screen is off (GitHub discussion 58): Home keeps the screen on while preparing (Ondevice), the service its wake lock
         sys.addView(new Ui.Setting(this, "🛟", "Automatic save backups", null).toggle(this, AutoBackup.on(this), (b, on) -> AutoBackup.on(this, on))   // 3DECKER-NX (AutoBackup)
                 .says("After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone", "Off: only the backups you make").view);
+        sys.addView(new Ui.Setting(this, "💾", "Saves of every game", v -> SaveBulk.sheet(this)).value("Where they are, export all, import from another emulator").chevron(this).view);   // 3DECKER-NX (SaveBulk)
         sys.addView(new Ui.Setting(this, "🔆", "Keep the screen on while preparing", null).toggle(this, Prefs.keepScreenPreparing(this), (b, on) -> Prefs.keepScreenPreparing(this, on))
                 .value("While Home shows a game being prepared").view);   // the game, pack and save folders, kept across updates (Folders.java)
 
@@ -1294,6 +1295,7 @@ public final class MainActivity extends Activity {
         if (GameCopy.activityResult(this, request, data)) return;
         if (PackUi.documentResult(this, request, data.getData())) return;
         if (SaveUi.documentResult(this, request, data.getData())) return;
+        if (SaveBulk.documentResult(this, request, data.getData())) return;   // 3DECKER-NX: Saves of every game
         if (CheatsUi.documentResult(this, request, data.getData())) return;
         if (request == PICK_NUP_HERE) { nupHere(data.getData()); return; }
         if (request == PICK_NUP) {
