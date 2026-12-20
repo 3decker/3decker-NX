@@ -376,7 +376,7 @@ def notes(frs, known, version):
             lines.append(f'- **Juegos de {" y ".join(ALL_CONSOLES[g] for g in gs if g in ALL_CONSOLES)}:** {f["es"]}')
     for area in AREAS + ['-']:
         for ver, date, slug, path, f in mine:
-            if split_list(f.get('games')) == ['-'] and (f.get('area') or '-') == area and f.get('general') != 'no':
+            if (f.get('games') or '').strip() == '-' and (f.get('area') or '-') == area and f.get('general') != 'no':
                 lines.append(f'- {f["es"]}')
     return '\n'.join(lines) + ('\n' if lines else '')
 

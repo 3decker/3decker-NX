@@ -103,6 +103,14 @@ upstream edit rows are needed for new changes. Leave the `PEANUTS` comments alre
 - `sh peanuts/scripts/check-publish.sh` must print "clean" before any push.
 - Run `sh peanuts/scripts/install-hooks.sh` once in every clone (worktrees share its hooks): the `commit-msg` and `pre-push` hooks then refuse an AI trailer and run `check-publish.sh` on every push, so the rules above are checked, not only read. `CLAUDE.md` at the root links to this file and `CLAUDE.md` here to the `AGENTS.md` beside it, for agents that read only that name; the repository-wide notes are in `AGENTS.md` at the root. A Windows checkout with `core.symlinks=false` gets a one-line text file holding the target path instead of the link: open that path yourself.
 
+## Each game's history (changes/)
+
+Every change that affects a game (a profile, a fix, speed, graphics, sound, controls, crashes) adds a fragment in the same commit:
+`python -I tools/history/history.py new` (it asks for the games, the kind, the status and the text in Spanish, Portuguese and English), then
+`python -I tools/history/history.py check` and `build`. The app shows these on the game's page (Lo que se ha trabajado en este juego), so the text is
+for players: plain Spanish with tú, no other app's name, no switch names (`DM_*`), no commit hashes; a change not tried on a phone yet has the status
+"en prueba". A change with no game (the app itself) uses `games -`. Rules and format: `changes/README.md`.
+
 ## Where findings go
 
 - A fact about one title (why its profile needs a key, a measured frame rate, a known gap) → that title's own note

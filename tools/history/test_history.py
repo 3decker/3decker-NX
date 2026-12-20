@@ -114,6 +114,11 @@ class Files(unittest.TestCase):
         n = H.notes(H.fragments(self.ch), H.games(self.repo), '1.5.3')
         self.assertIn('- **Super Mario Galaxy:** Ya no se cierra en los niveles de agua. (reportes #24, #35) Sin probar todavía en un teléfono.', n)
 
+    def test_notes_app(self):
+        H.write_fragment(self.ch / 'next' / 'app.tsv', {'games': '-', 'area': 'app', 'kind': 'nuevo', 'status': 'mejorado', 'tier': 'todas', 'es': 'Algo nuevo en la app.'})
+        n = H.notes(H.fragments(self.ch), H.games(self.repo), '1.5.5')
+        self.assertIn('- Algo nuevo en la app.', n)
+
     def test_check_and_release(self):
         out = io.StringIO()
         self.assertEqual(H.check(self.ch, self.repo, out, generated=False), 0, out.getvalue())

@@ -434,6 +434,13 @@ Say what was not checked too.
   touched and an every-game change without its regression run are what review sends back. Independent changes go in
   separate pull requests even when they share a game or a file, each with its own docs entry and evidence.
 
+### Each game's history
+
+A change that affects a game also adds a fragment for that game's history (the "Lo que se ha trabajado en este juego" card on its page):
+run `python -I tools/history/history.py new`, answer its questions, then `python -I tools/history/history.py check` and `build`, and commit the fragment
+(`changes/next/<name>.tsv`) and the rebuilt `history.tsv` / `history.json` with the change. Write for players, in plain Spanish with tú; a change
+not tried on a phone yet is "en prueba". See `changes/README.md`.
+
 ### Publishing rules (strict, checked before every push)
 
 `peanuts/scripts/check-publish.sh` must pass before anything is pushed to GitHub or any other shared remote;

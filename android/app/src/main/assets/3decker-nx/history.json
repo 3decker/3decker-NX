@@ -2046,6 +2046,23 @@
    }
   },
   {
+   "id": "1.5.5-historial-por-juego",
+   "version": "1.5.5",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Lo que se ha trabajado en este juego: la página de cada juego muestra los últimos cambios de ese juego en una línea de tiempo, y «Ver todo» abre la lista completa, con búsqueda, pestañas por tipo y «Solo lo que afecta a mi teléfono».",
+    "pt": "O que já foi feito neste jogo: a página de cada jogo mostra as últimas mudanças desse jogo numa linha do tempo, e «Ver tudo» abre a lista completa, com busca, abas por tipo e «Só o que afeta meu celular».",
+    "en": "What has been worked on in this game: each game's page shows that game's latest changes on a timeline, and «See all» opens the full list, with search, tabs by kind and «Only what affects my phone»."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.5.5-fenyx-buferes-partidos",
    "version": "1.5.5",
    "date": "-",
