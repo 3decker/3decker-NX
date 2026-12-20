@@ -408,7 +408,7 @@ final class SidePanel extends FrameLayout {
         if (tab == TAB_GENERAL) { general(); return; }
 
         quickRows();   // 3DECKER-NX: the quick menu's own switches first (as Eden's): the performance overlay
-        resScaleRow();   // 3DECKER-NX: Resolution scale for every game, at the next start (Restart now)
+        resScaleRow();   // 3DECKER-NX: Resolution scale for every game, applied at once (the Mali engine: at the next start, Restart now)
 
         // PEANUTS begin: Console mode (Docked / Handheld) while the game runs, for a game whose Resolution does not set the mode (ScreenMode): the host changes the
         // operation mode and posts the console's change notifications, as when a Switch is taken out of its dock (Native.graphicsModeSet with the scale following the
@@ -573,8 +573,9 @@ final class SidePanel extends FrameLayout {
 
     /**
      * 3DECKER-NX: Resolution scale for every game (ResScale: the same choices and the same per-game setting as Game settings › Resolution scale). The host makes its
-     * render targets at the scale it read at the start (vka_resscale.inc: DM_RES_SCALE is restart only, the targets already made keep their size), so a choice
-     * applies when the game starts again: the row says so and offers Restart now while the choice differs from this run's
+     * render targets at the scale DM_RES_SCALE says, and a change sent while the game runs (ResScale.push, a DM_CTL line) makes each target again at the new size
+     * at its next use (vka_resscale.inc vka_rs_live), so a choice applies at once, as Switch 2's. The Mali engine reads it at the start only: there the row says so and
+     * offers Restart now while the choice differs from this run's
      */
     private void resScaleRow() {
         String id = game();
@@ -582,9 +583,11 @@ final class SidePanel extends FrameLayout {
         Button r = row(ID_RES_SCALE, "Scale for this game", ResScale.value(act, id));
         r.setOnClickListener(v -> padDialog(new dev.peanuts.ui.Sheet(act).setTitle("Resolution scale").setSingleChoiceItems(ResScale.labels(act), ResScale.checked(act, id), (d, w) -> {
             ResScale.pick(act, id, w);
+            ResScale.push(act, id);
             d.dismiss();
             restyle(ID_RES_SCALE);
         }).setNegativeButton("Cancel", null).show()));
+        if (ResScale.live()) { note("Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game."); return; }
         note("Above 1x is sharper and heavier, below 1x is lighter. Applies when the game starts again.");
         if (ResScale.pending(act, id)) restartButton();
     }

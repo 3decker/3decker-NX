@@ -67,6 +67,19 @@ final class ResScale {
     static void pick(Context c, String id, int w) { set(c, id, w == 0 ? null : QUARTERS[w - 1]); }
     /** Whether the stored factor differs from the one this run started with (a restart applies it); false outside a running game */
     static boolean pending(Context c, String id) { return runStart != 0 && quarters(c, id) != runStart; }
+    /** Whether this build's Switch 1 engine takes a change while the game runs (vka_resscale.inc vka_rs_live); the Mali engine reads it at the start only */
+    static boolean live() { return !"mali".equals(BuildConfig.NX_FLAVOR); }
+    /** The stored factor sent to the running game at once (a DM_CTL line, as CrtFilter's): its render targets follow it within a frame or two */
+    static void push(Context c, String id) {
+        if (!live() || runStart == 0) return;
+        java.io.File ext = c.getExternalFilesDir(null);   // GameActivity's DM_CTL: <app files>/ctl.txt (only the running game reads it)
+        if (ext == null) return;
+        int q = quarters(c, id);
+        try (java.io.FileWriter w = new java.io.FileWriter(new java.io.File(ext, "ctl.txt"), true)) {
+            w.write("env DM_RES_SCALE=" + VALUE[index(q)] + "\n");
+            runStart = q;   // (this run is at it now: nothing left for a restart)
+        } catch (java.io.IOException e) { Native.note("[RED] Resolution scale: the setting could not be sent to the game (" + e.getMessage() + "); it applies at the next start"); }
+    }
     // 3DECKER-NX end
 
     /** The game's row in Picture */

@@ -372,8 +372,9 @@ typedef struct vka_img {
     // and the video pool registrations count (dm_codec_video_epoch) at which it was last checked for lying in a video pool
     int live_ix; struct vka_img *mnext; uint64_t vep;
     // PEANUTS: resolution scale (vka_resscale.inc): rsc: its VkImage is DM_RES_SCALE times the texture's size (w, h are the image's, d.width / d.height the texture's);
-    // rs_no: it is not to be scaled (what it is, or its shape was denied): not asked again
-    uint8_t rsc, rs_no;
+    // rs_no: it is not to be scaled (what it is, or its shape was denied): not asked again; rsq: the factor it was made at, in quarters (valid while rsc: a live change of
+    // DM_RES_SCALE leaves it at the old one until its next use as a target makes it again, so every rectangle of the image is scaled by its own factor)
+    uint8_t rsc, rs_no, rsq;
     // PEANUTS: region writes queued for it and not yet copied (vka_tex.c mtl_tex_write_region; each holds a reference): it is not evicted meanwhile, and a pool drop
     // takes them back (rw_cancel_locked), since both give the image up whatever its reference count says
     uint32_t rw_pend;
@@ -390,11 +391,12 @@ typedef struct vka_img {
 // The image family and texel buffer switches (DM_VK_IMG_FAMILY, DM_VK_TBUF_STATIC) leave these as they were: the sizes and the offset below are
 // the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 848 with wr_last, wr_run and the re-upload fields)
 _Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 848 && __builtin_offsetof(vka_img, gl_ahb) == 268), "vka_imem / vka_img layout");
-// PEANUTS begin: resolution scale (DM_RES_SCALE, restart only): vka_resscale.h the arithmetic, vka_resscale.inc (in vka_tex.c) the images and what the rest is for
+// PEANUTS begin: resolution scale (DM_RES_SCALE, live: vka_rs_live): vka_resscale.h the arithmetic, vka_resscale.inc (in vka_tex.c) the images and what the rest is for
 #include "vka_resscale.h"
 #include "vka_imgdecl.h"   // PEANUTS: the formats its shader images declare (vka_shader.c, vka_draw.c)
-extern uint32_t vka_rs_q;   // the factor in quarters (VKRS_ONE = 1x: off), set once by vka_rs_init before anything is replayed
-static inline int vka_rs_on(void) { return vka_rs_q != VKRS_ONE; }
+extern uint32_t vka_rs_q;   // the factor in quarters (VKRS_ONE = 1x: off), set by vka_rs_init before anything is replayed and by vka_rs_live at a frame boundary (recording thread)
+extern int vka_rs_seen;     // the factor was not 1x at some time in this run: scaled images may exist, so the hooks run (set once, never cleared)
+static inline int vka_rs_on(void) { return vka_rs_seen; }
 // Why a scaled image went back to 1x (counted; the first 16 of each logged)
 enum { RS_WHY_PASS_MIX, RS_WHY_B2T, RS_WHY_T2B, RS_WHY_STORAGE, RS_WHY_COPY_KIND, RS_WHY_RESOLVE, RS_WHY_FETCH_MIX, RS_WHY_STANDIN, RS_WHY_UPLOAD, RS_WHY_N };
 // The counts of the `res scale:` statistics line (written by the recording thread, or under the texture cache's lock; read for the line without either)
@@ -414,12 +416,14 @@ void vka_rs_init(void);
 int vka_tex_rs_can(vka_img *im);                                  // im could be scaled now
 int vka_tex_rs_up(vka_img *im, VkCommandBuffer cb);               // 1 = scaled (now or already), 0 = not and not later, -1 = not this time; no render pass open in cb
 int vka_tex_rs_down(vka_img *im, VkCommandBuffer cb, int why);    // 1 = at 1x (now or already), 0 = it could not be made 1x now; no render pass open in cb
+int vka_tex_rs_follow(vka_img *im, VkCommandBuffer cb);           // im at the current factor (made again when a live change left it at another): as vka_tex_rs_up; it goes to 1x (not denied) when it cannot be scaled at the new one
+void vka_rs_live(void);                                           // vka_ctl.c, after a live change was applied (recording thread, no submission recorded): DM_RES_SCALE read again
 void vka_rs_stats(char *b, size_t n, double frames);
 int vka_rp_rs(const p_set_rt *rt, int has_rt);                    // vka_draw.c: the targets brought to one scale: 1 scaled, 0 at 1x, -1 not possible this time
 // A rectangle of the texture's level 0 as im's pixels (unchanged for an unscaled image); 0 = nothing of it lies inside
 static inline int vka_rs_rect(const vka_img *im, int32_t *x, int32_t *y, int32_t *w, int32_t *h) {
     if (!im->rsc) return 1;
-    return vkrs_region(x, w, (uint32_t)im->d.width, vka_rs_q) && vkrs_region(y, h, (uint32_t)im->d.height, vka_rs_q);
+    return vkrs_region(x, w, (uint32_t)im->d.width, im->rsq) && vkrs_region(y, h, (uint32_t)im->d.height, im->rsq);   // (its own factor: vka_rs_live)
 }
 // PEANUTS end
 // Texture level lv as a level of im (a sparse or soft texture's image starts at level im->base): 0 when the image does not hold it
