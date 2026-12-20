@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.5.0 (sin publicar)
+## 1.5.0 (2026-12-19)
 
 - **Borrar carpetas de guardado:** cuando un juego (de Switch 1 o Switch 2) intenta borrar una carpeta que todavía tiene archivos, recibe la respuesta de la consola (carpeta no vacía) y no un error desconocido, así puede borrarla por completo. Corrección tomada de Lichii.
 - **Escala de resolución durante el juego:** el panel del juego (Rendimiento) tiene Escala de resolución para todos los juegos de Switch 1, el mismo ajuste de Ajustes del juego. Se aplica al instante, sin reiniciar, como en Switch 2: el juego rehace su imagen al nuevo tamaño en uno o dos fotogramas, y queda guardado para ese juego. Funciona así en todos los teléfonos, también en la versión Mali (Exynos y otros Mali). También hay Reiniciar el juego en General y bajo el driver gráfico.
