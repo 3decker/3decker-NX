@@ -2,7 +2,7 @@
 # for pull requests into dev (peanuts.yml pr-checks) or only with UPSTREAM_CI (lint-python.yml), so a push to a32 or main ran none of them.
 #   new-failures  peanuts/scripts/pr_checks.sh: the tool tests (dm/tools/tests), the catalog, issue-form, docs and profile checks and the publishing rules, at the push
 #                 (or pull request) and at its base; only a failure the push adds fails the job, since the base already fails some tool tests
-#   c-tests       the graphics layer's C unit tests (dm/gfx/tests, built as if for Android on Linux). Non-blocking until a first green run shows they pass on Linux.
+#   c-tests       the graphics layer's C unit tests (dm/gfx/tests, built as if for Android on Linux); all passed on the first run (2026-12-20)
 #   lint          dm/tools/lint_python.py, the ruff + pyright ratchet against dm/tools/lint_python_baseline.tsv. Non-blocking: the baseline predates this fork's own tools.
 name: 3decker-ci
 
@@ -63,10 +63,9 @@ jobs:
           exit "$status"
 
   c-tests:
-    name: C unit tests, graphics layer (non-blocking while new)
+    name: C unit tests, graphics layer
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
