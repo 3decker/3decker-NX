@@ -107,7 +107,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [The War of Genesis: Remnants of Gray](0100276019E96000/README.md) | `0100276019E96000` | 1.1.0 | 15 | Unreal Engine 4; profile from upstream PR #3551, untested | NVN |
 | [Planet of Lana II](010015401F89E000/README.md) | `010015401F89E000` | 1.0.3 | 20.5.28 | Unity 6000.0.61f1 IL2CPP, FMOD; profile from upstream PR #3403, untested | NVN |
 | [LOLLIPOP CHAINSAW RePOP](0100DD301A686000/README.md) | `0100DD301A686000` | 1.0.0 (base) | ? | Unreal Engine 5.3.1 (IoStore); profile from upstream PR #3286, untested | NVN |
-| [Tales from the Borderlands](0100F0C011A68000/README.md) | `0100F0C011A68000` | 1.0.0 (base) | ? | ?; profile from upstream PR #3509, untested | NVN |
+| [Tales from the Borderlands](0100F0C011A68000/README.md) | `0100F0C011A68000` | 1.0.0 (base) | ? | Telltale Tool; profile from upstream PR #3509, untested | NVN |
 | [Enter the Gungeon](01009D60076F6000/README.md) | `01009D60076F6000` | 2.1.93 | 4.5.0 | Unity; profile from upstream PR #3324, untested | NVN |
 | [Salt and Sanctuary](0100D250083B4000/README.md) | `0100D250083B4000` | 1.0.3 | 4.5.0 | MonoGame; profile from upstream PR #3372, untested | NVN |
 | [Circuit Superstars](010001000EB0C000/README.md) | `010001000EB0C000` | 1.6.0 | 14.3.1 | Unity 2020.3.40f1 IL2CPP, FMOD; profile from upstream PR #3424, untested | NVN |
