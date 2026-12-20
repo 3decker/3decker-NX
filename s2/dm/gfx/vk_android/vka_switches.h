@@ -112,6 +112,7 @@
     X(DM_VK_DRIVER,              VKS_AT_USE, restart, dev, "", 0, "=<folder> or =<file>.so: a custom Vulkan driver (a folder with a meta.json naming its library, loaded through...") \
     X(DM_VK_DRV_MEMO,            1, live, draw, "", 0, "a driver segment (c0, c2, the push bank) or the gmem table whose bytes equal the last draw's binds the same...") \
     X(DM_VK_DRV_STAMP,           1, live, draw, "", 0, "0: a graphics stage's driver segment (c0, c2, the push bank) is filled and compared with the last draw's at...") \
+    X(DM_VK_DS_CLEAR_PASS,       V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY, live, sync, "", 0, "0 / 1: a whole depth / stencil clear outside a render pass goes through a pass whose load op clears it (stale LRZ on Adreno 830; from BananaNative)") \
     X(DM_VK_DS_FIRST_HERE,       1, live, tex, "", 0, "=0: a depth / stencil target's first content (its zero clear, a zero-shared image's new memory) goes through...") \
     X(DM_VK_DYN_FILTER,          1, live, draw, "", 0, "0 / 2: 1 skips dynamic state and pipeline binds equal to the last ones; 0 sets them at every draw; 2 sets...") \
     X(DM_VK_EAGER_TEX,           0, live, tex, "", 0, "1: a texture pool slot makes and uploads its texture when the slot is written, and the image cache keeps...") \
