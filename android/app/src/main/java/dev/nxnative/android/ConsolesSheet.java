@@ -1,0 +1,514 @@
+package dev.nxnative.android;
+
+import android.app.Dialog;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.SystemClock;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import dev.peanuts.ui.Lang;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 3DECKER-NX: Home's Consoles button (MainActivity.headerButtons, with three consoles or more, or two on a narrow screen): a sheet up from the bottom with
+ * Continue playing (the game played last, on any console that keeps when it was played), a card for each console this APK has (its games, and whether it is
+ * ready), and for the chosen card Open, Add games and Settings. A tap chooses a card; a double tap or a long press opens it. Every number comes from what the
+ * app already keeps: Home's library for Switch 1, Asterwake's list for Switch 2, and for the others the folders and lists their emulators keep (OtherGames),
+ * read on a thread; a console whose list cannot be read without starting it says "Open to see your games".
+ */
+final class ConsolesSheet {
+    private ConsolesSheet() {}
+
+    private static final int BG = 0xFF141B29, HANDLE = 0xFF4A5570, ROW = 0xFF1F2A3F, CARD = 0xFF1A2233, CLOSE_BG = 0xFF222C40, TEXT = 0xFFE8ECF4,
+            TEXT_2 = 0xFFC9D2E3, PURPLE = 0xFFB69CFF, ON_PURPLE = 0xFF1A1033, INK = 0xFF0E1420, CYAN = 0xFF4CC9F0, ON_CYAN = 0xFF0B1A24, LINE = 0xFF3A4766,
+            GREEN = 0xFF5AD18A, AMBER = 0xFFF2B54A, GREY = 0xFFA9B3C7, CORAL = 0xFFFF7A6E;
+    private static final int UNKNOWN = -1;
+    private static final long DOUBLE_TAP_MS = 350;
+
+    private enum State { READY, ONE_STEP, NO_GAMES, UNKNOWN }
+
+    /** One console's card */
+    private static final class Console {
+        final String name;
+        final int icon, color;
+        final boolean here;
+        final Runnable open, add, settings;   // settings null: no settings page this app can open
+        int count = UNKNOWN, ready = UNKNOWN;   // ready: Switch 1 only
+        State state = State.UNKNOWN;
+        boolean loading;
+        LinearLayout card;
+        TextView countLine, statusWord;
+        View dot;
+        LinearLayout statusRow;
+        Console(String name, int icon, int color, boolean here, Runnable open, Runnable add, Runnable settings) {
+            this.name = name; this.icon = icon; this.color = color; this.here = here; this.open = open; this.add = add; this.settings = settings;
+        }
+    }
+
+    /** The game played last: its console's word, its name, when, and how it starts */
+    private static final class Last {
+        final String console, name; final long at; final Runnable play;
+        Last(String console, String name, long at, Runnable play) { this.console = console; this.name = name; this.at = at; this.play = play; }
+    }
+
+    static void show(MainActivity a, Runnable settings) {
+        new ConsolesSheet.Shown(a, settings).show();
+    }
+
+    private static int dp(Context c, float v) { return Ui.dp(c, v); }
+
+    /** The sheet itself (one per opening) */
+    private static final class Shown {
+        final MainActivity a;
+        final Dialog d;
+        final List<Console> consoles = new ArrayList<>();
+        Console switch1, switch2, gc, wiiu, n3ds, all;
+        int selected;
+        LinearLayout continueRow, panel, buttons;
+        TextView continueLabel, continueName, panelTitle;
+        Last last;
+        long lastTap;
+        int lastTapIndex = -1;
+
+        Shown(MainActivity a, Runnable settings) {
+            this.a = a;
+            d = new Dialog(a);
+            switch1 = new Console("Switch 1", R.drawable.ic_switch2, CORAL, true, () -> {}, a::addGame, settings);
+            consoles.add(switch1);
+            if (S2.present()) consoles.add(switch2 = new Console("Switch 2", R.drawable.ic_switch2, 0xFF7AB4FF, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.SWITCH2, () -> S2.open(a)), () -> ConsoleIntro.open(a, ConsoleIntro.SWITCH2, () -> S2.open(a)), null));
+            if (Gc.present()) consoles.add(gc = new Console("GameCube and Wii", R.drawable.ic_gamecube, PURPLE, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.GC, () -> Gc.open(a)), () -> ConsoleIntro.open(a, ConsoleIntro.GC, () -> Gc.open(a)), () -> Gc.openSettings(a)));
+            if (WiiU.present()) consoles.add(wiiu = new Console("Wii U", R.drawable.ic_wiiu, CYAN, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.WIIU, () -> WiiU.open(a)), () -> ConsoleIntro.open(a, ConsoleIntro.WIIU, () -> WiiU.open(a)), null));
+            if (N3ds.present()) consoles.add(n3ds = new Console("3DS", R.drawable.ic_3ds, AMBER, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.N3DS, () -> N3ds.open(a)), () -> ConsoleIntro.open(a, ConsoleIntro.N3DS, () -> N3ds.open(a)), () -> N3ds.openSettings(a)));
+            if (gc != null || wiiu != null || n3ds != null)
+                consoles.add(all = new Console("All consoles", R.drawable.ic_all_consoles, GREEN, false, () -> AllGamesActivity.open(a), () -> AllGamesActivity.openAdd(a), null));
+            selected = consoles.size() > 1 ? 1 : 0;   // the first console that is not this one
+            for (Console c : consoles) c.loading = c != switch1;
+        }
+
+        void show() {
+            Context c = a;
+            d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            LinearLayout root = new LinearLayout(c);
+            root.setOrientation(LinearLayout.VERTICAL);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(BG);
+            float r = dp(c, 28);
+            bg.setCornerRadii(new float[] {r, r, r, r, 0, 0, 0, 0});
+            root.setBackground(bg);
+            root.setPadding(dp(c, 16), dp(c, 12), dp(c, 16), 0);
+
+            View handle = new View(c);
+            handle.setBackground(Ui.round(HANDLE, dp(c, 2), 0, 0));
+            LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(dp(c, 40), dp(c, 4));
+            hl.gravity = Gravity.CENTER_HORIZONTAL;
+            root.addView(handle, hl);
+
+            LinearLayout head = new LinearLayout(c);
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            TextView title = text(c, "Consoles", 20, TEXT, 700);
+            title.setAccessibilityHeading(true);
+            head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            ImageView close = new ImageView(c);
+            Drawable x = c.getDrawable(R.drawable.ic_close).mutate();
+            x.setTint(TEXT);
+            close.setImageDrawable(x);
+            close.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            close.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
+            close.setBackground(pressable(c, CLOSE_BG, 999, 0, 0));
+            close.setContentDescription("Close");
+            close.setFocusable(true);
+            close.setClickable(true);
+            close.setOnClickListener(v -> d.dismiss());
+            head.addView(close, new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
+            LinearLayout.LayoutParams headL = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            headL.topMargin = dp(c, 10);
+            root.addView(head, headL);
+
+            // the rest scrolls: a phone held sideways is short
+            ScrollView scroll = new ScrollView(c);
+            scroll.setFillViewport(false);
+            scroll.setClipToPadding(false);
+            LinearLayout body = new LinearLayout(c);
+            body.setOrientation(LinearLayout.VERTICAL);
+            body.setPadding(0, dp(c, 4), 0, dp(c, 24));
+            scroll.addView(body);
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            sl.topMargin = dp(c, 10);
+            root.addView(scroll, sl);
+
+            body.addView(continueRow(c), gap(c, 4));
+            body.addView(grid(c), gap(c, 14));
+            body.addView(panel(c), gap(c, 14));
+
+            d.setContentView(root);
+            d.setTitle(Lang.any(c, "Consoles"));   // the window's name for TalkBack
+            d.setCanceledOnTouchOutside(true);
+            d.setOnKeyListener((di, k, e) -> {
+                if (k != KeyEvent.KEYCODE_BUTTON_B) return false;
+                if (e.getAction() == KeyEvent.ACTION_UP) d.dismiss();
+                return true;
+            });
+            Window w = d.getWindow();
+            if (w != null) {
+                w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                int screen = c.getResources().getDisplayMetrics().widthPixels;
+                w.setLayout(Math.min(screen, dp(c, 720)), ViewGroup.LayoutParams.WRAP_CONTENT);
+                w.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+                w.setWindowAnimations(android.R.style.Animation_InputMethod);   // up from the bottom edge, back down
+                w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            }
+            select(selected, false);
+            d.show();
+            if (w != null) { PadFocus.watch(w); Lang.watch(w); }
+            View first = consoles.get(selected).card;   // a controller starts on the chosen card
+            if (first != null && !first.isInTouchMode()) first.requestFocus();
+            load();
+        }
+
+        private LinearLayout.LayoutParams gap(Context c, int dpTop) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(c, dpTop);
+            return lp;
+        }
+
+        // ---- Continue playing ----
+
+        private View continueRow(Context c) {
+            continueRow = new LinearLayout(c);
+            continueRow.setOrientation(LinearLayout.HORIZONTAL);
+            continueRow.setGravity(Gravity.CENTER_VERTICAL);
+            continueRow.setMinimumHeight(dp(c, 56));
+            continueRow.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
+            continueRow.setBackground(pressable(c, ROW, 16, 0, 0));
+            continueRow.setFocusable(true);
+            continueRow.setClickable(true);
+            continueRow.addView(tile(c, R.drawable.ic_play, CORAL, true), new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
+            LinearLayout words = new LinearLayout(c);
+            words.setOrientation(LinearLayout.VERTICAL);
+            continueLabel = text(c, "", 12, PURPLE, 600);
+            continueLabel.setSingleLine(true);
+            continueLabel.setEllipsize(TextUtils.TruncateAt.END);
+            words.addView(continueLabel);
+            continueName = text(c, "", 15, TEXT, 600);
+            continueName.setSingleLine(true);
+            continueName.setEllipsize(TextUtils.TruncateAt.END);
+            words.addView(continueName);
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+            wl.setMarginStart(dp(c, 12));
+            continueRow.addView(words, wl);
+            continueRow.setOnClickListener(v -> { Last l = last; if (l == null) return; d.dismiss(); l.play.run(); });
+            String[] s1 = dev.peanuts.ui.Library.continueGame(a);
+            if (s1 != null) {
+                long at = 0;
+                try { at = Long.parseLong(s1[2]); } catch (NumberFormatException ignored) { }
+                String id = s1[0];
+                showLast(new Last("Switch 1", s1[1], at, () -> dev.peanuts.ui.Library.playGame(a, id)));
+            } else continueRow.setVisibility(View.GONE);
+            return continueRow;
+        }
+
+        private void showLast(Last l) {
+            last = l;
+            if (l == null) { continueRow.setVisibility(View.GONE); return; }
+            String label = "Continue playing · " + l.console;   // the table's "Continue playing · {}"
+            continueLabel.setText(label);
+            continueName.setText(l.name);
+            continueRow.setContentDescription(Lang.any(a, label) + ", " + l.name);
+            continueRow.setVisibility(View.VISIBLE);
+        }
+
+        // ---- The cards ----
+
+        private View grid(Context c) {
+            LinearLayout g = new LinearLayout(c);
+            g.setOrientation(LinearLayout.VERTICAL);
+            int widthDp = Math.min(c.getResources().getConfiguration().screenWidthDp, 720);
+            int cols = widthDp >= 600 ? 3 : 2;
+            int gap = dp(c, 10);
+            LinearLayout row = null;
+            for (int i = 0; i < consoles.size(); i++) {
+                if (i % cols == 0) {
+                    row = new LinearLayout(c);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    if (i > 0) rl.topMargin = gap;
+                    g.addView(row, rl);
+                }
+                LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+                if (i % cols > 0) cl.setMarginStart(gap);
+                row.addView(card(c, consoles.get(i), i), cl);
+            }
+            if (row != null) for (int k = consoles.size() % cols; k > 0 && k < cols; k++) {   // the last row's cards as wide as the others
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1);
+                lp.setMarginStart(gap);
+                row.addView(new View(c), lp);
+            }
+            return g;
+        }
+
+        private View card(Context c, Console k, int index) {
+            LinearLayout card = new LinearLayout(c);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setMinimumHeight(dp(c, 118));
+            card.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
+            card.setFocusable(true);
+            card.setClickable(true);
+            card.setLongClickable(true);
+            LinearLayout top = new LinearLayout(c);
+            top.setOrientation(LinearLayout.HORIZONTAL);
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            top.addView(tile(c, k.icon, k.color, false), new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
+            if (k.here) {
+                TextView pill = text(c, "You're here", 11, ON_CYAN, 700);
+                pill.setSingleLine(true);
+                pill.setPadding(dp(c, 8), dp(c, 3), dp(c, 8), dp(c, 3));
+                pill.setBackground(Ui.round(CYAN, dp(c, 999), 0, 0));
+                LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                pl.setMarginStart(dp(c, 8));
+                top.addView(pill, pl);
+            }
+            card.addView(top);
+            TextView name = text(c, k.name, 16, TEXT, 700);
+            card.addView(name, gap(c, 8));
+            k.countLine = text(c, "…", 13, TEXT_2, 400);
+            card.addView(k.countLine, gap(c, 4));
+            k.statusRow = new LinearLayout(c);
+            k.statusRow.setOrientation(LinearLayout.HORIZONTAL);
+            k.statusRow.setGravity(Gravity.CENTER_VERTICAL);
+            k.dot = new View(c);
+            k.statusRow.addView(k.dot, new LinearLayout.LayoutParams(dp(c, 8), dp(c, 8)));
+            k.statusWord = text(c, "", 12, GREY, 600);
+            LinearLayout.LayoutParams swl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            swl.setMarginStart(dp(c, 6));
+            k.statusRow.addView(k.statusWord, swl);
+            card.addView(k.statusRow, gap(c, 6));
+            card.setOnClickListener(v -> {
+                long now = SystemClock.uptimeMillis();
+                boolean twice = lastTapIndex == index && now - lastTap < DOUBLE_TAP_MS;
+                lastTap = now; lastTapIndex = index;
+                if (twice) { open(k); return; }
+                select(index, true);
+            });
+            card.setOnLongClickListener(v -> { open(k); return true; });
+            k.card = card;
+            fill(k);
+            return card;
+        }
+
+        /** A 40 dp rounded tile in the console's color with its icon in dark ink */
+        private View tile(Context c, int icon, int color, boolean solid) {
+            FrameLayout t = new FrameLayout(c);
+            t.setBackground(Ui.round(color, dp(c, 12), 0, 0));
+            ImageView i = new ImageView(c);
+            Drawable dr = c.getDrawable(icon).mutate();
+            dr.setTint(INK);
+            i.setImageDrawable(dr);
+            i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            t.addView(i, new FrameLayout.LayoutParams(dp(c, 22), dp(c, 22), Gravity.CENTER));
+            t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            return t;
+        }
+
+        /** The card's count, state and spoken words, from what is known now */
+        private void fill(Console k) {
+            String count = countWords(k), status = stateWords(k.state);
+            k.countLine.setText(count);
+            int col = k.state == State.READY ? GREEN : k.state == State.ONE_STEP ? AMBER : GREY;
+            k.dot.setBackground(Ui.round(col, dp(a, 4), 0, 0));
+            k.statusWord.setTextColor(col);
+            k.statusWord.setText(status);
+            k.statusRow.setVisibility(k.loading || k.state == State.UNKNOWN ? View.GONE : View.VISIBLE);
+            StringBuilder s = new StringBuilder(Lang.any(a, k.name));
+            if (k.here) s.append(", ").append(Lang.any(a, "You're here"));
+            if (!k.loading) s.append(", ").append(Lang.any(a, count));
+            if (!k.loading && k.state != State.UNKNOWN) s.append(", ").append(status);
+            k.card.setContentDescription(s.toString());
+            k.card.setSelected(consoles.indexOf(k) == selected);
+        }
+
+        private String countWords(Console k) {
+            if (k.loading) return "…";
+            if (k.count == UNKNOWN) return "Open to see your games";
+            if (k.ready != UNKNOWN) return k.count + " games · " + k.ready + " ready";   // the table's "{} games · {} ready"
+            return k.count == 1 ? Lang.pick(a, "1 game", "1 juego", "1 jogo") : Lang.pick(a, k.count + " games", k.count + " juegos", k.count + " jogos");
+        }
+
+        private String stateWords(State s) {
+            switch (s) {
+                case READY: return Lang.pick(a, "Ready", "Lista", "Pronto");   // the console, so "Lista": the table's "Ready" row says "Listo"
+                case ONE_STEP: return "One step left";
+                case NO_GAMES: return "No games yet";
+                default: return "";
+            }
+        }
+
+        // ---- The chosen card's actions ----
+
+        private View panel(Context c) {
+            panel = new LinearLayout(c);
+            panel.setOrientation(LinearLayout.VERTICAL);
+            panel.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14));
+            panel.setBackground(Ui.round(ROW, dp(c, 18), 0, 0));
+            panelTitle = text(c, "", 14, TEXT, 700);
+            panel.addView(panelTitle);
+            buttons = new LinearLayout(c);
+            buttons.setOrientation(LinearLayout.HORIZONTAL);
+            panel.addView(buttons, gap(c, 10));
+            return panel;
+        }
+
+        private void select(int index, boolean fromTap) {
+            selected = index;
+            Console k = consoles.get(index);
+            for (Console o : consoles) {
+                boolean on = o == k;
+                o.card.setBackground(pressable(a, CARD, 18, on ? PURPLE : Color.TRANSPARENT, 2));
+                o.card.setSelected(on);
+            }
+            panelTitle.setText(k.name);
+            buttons.removeAllViews();
+            addButton("Open", true, () -> open(k));
+            addButton("Add games", false, () -> { d.dismiss(); k.add.run(); });
+            if (k.settings != null) addButton("Settings", false, () -> { d.dismiss(); k.settings.run(); });
+            if (fromTap) k.card.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+        }
+
+        private void addButton(String word, boolean primary, Runnable r) {
+            Context c = a;
+            TextView b = text(c, word, primary ? 14 : 13, primary ? ON_PURPLE : TEXT, primary ? 700 : 600);
+            b.setGravity(Gravity.CENTER);
+            b.setMinHeight(dp(c, 48));
+            b.setMaxLines(2);
+            b.setEllipsize(TextUtils.TruncateAt.END);
+            b.setPadding(dp(c, 6), dp(c, 4), dp(c, 6), dp(c, 4));
+            b.setBackground(primary ? pressable(c, PURPLE, 12, 0, 0) : pressable(c, Color.TRANSPARENT, 12, LINE, 1));
+            b.setFocusable(true);
+            b.setClickable(true);
+            b.setOnClickListener(v -> r.run());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+            if (buttons.getChildCount() > 0) lp.setMarginStart(dp(c, 8));
+            buttons.addView(b, lp);
+        }
+
+        private void open(Console k) {
+            d.dismiss();
+            k.open.run();
+        }
+
+        // ---- The numbers ----
+
+        /** Switch 1 at once (Home's library is on this screen); the others on a thread, as they read files and folders */
+        private void load() {
+            int[] n = dev.peanuts.ui.Library.counts(a);
+            boolean keys = dev.peanuts.PeanutsPrefs.hasKeys(a);
+            if (n != null) {
+                switch1.count = n[0];
+                switch1.ready = n[1];
+                switch1.state = n[1] > 0 ? State.READY : !keys || n[0] > 0 ? State.ONE_STEP : State.NO_GAMES;   // games to build, or the keys still missing
+            } else switch1.state = keys ? State.UNKNOWN : State.ONE_STEP;
+            fill(switch1);
+            if (consoles.size() == 1) return;
+            Context app = a.getApplicationContext();
+            new Thread(() -> {
+                int s2Count = UNKNOWN, gcCount = UNKNOWN, wiiuCount = UNKNOWN, n3dsCount = UNKNOWN;
+                Last best = last;
+                if (switch2 != null) {
+                    List<AllGamesActivity.S2Game> s2 = AllGamesActivity.s2Games(app);
+                    s2Count = s2.size();
+                    for (AllGamesActivity.S2Game g : s2) if (g.used > 0 && (best == null || g.used > best.at)) {
+                        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_MAIN).setClassName(app.getPackageName(), "dev.nxnative.android.s2.FrontendLaunch")
+                                .putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.game).putExtra("pack", g.pack);   // as All consoles starts it
+                        best = new Last("Switch 2", g.name, g.used, () -> a.startActivity(i));
+                    }
+                }
+                if (gc != null || wiiu != null || n3ds != null) {
+                    List<OtherGames.Game> games = OtherGames.scan(app);
+                    int g0 = 0, w0 = 0, t0 = 0;
+                    for (OtherGames.Game g : games) {
+                        if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else t0++;
+                    }
+                    java.io.File ext = app.getExternalFilesDir(null);
+                    // a list the emulator has never written (it was never opened) is not known; 3DS games installed from a .cia are not in its folder, so none found is not known either
+                    if (gc != null) gcCount = ext != null && new java.io.File(ext, "dolphin/Config/Dolphin.ini").isFile() ? g0 : UNKNOWN;
+                    if (wiiu != null) wiiuCount = ext != null && new java.io.File(ext, "cemu/title_list_cache.xml").isFile() ? w0 : UNKNOWN;
+                    if (n3ds != null) n3dsCount = t0 > 0 ? t0 : UNKNOWN;
+                    Map<String, AllGamesPlay.Entry> played = AllGamesPlay.all(app);
+                    for (OtherGames.Game g : games) {
+                        AllGamesPlay.Entry p = played.get(g.console + ":" + g.path);
+                        if (p == null || p.last <= 0 || best != null && p.last <= best.at) continue;
+                        String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : "3DS";
+                        best = new Last(word, g.name, p.last, () -> OtherGames.start(a, g));
+                    }
+                }
+                final int s2n = s2Count, gcn = gcCount, wun = wiiuCount, tdn = n3dsCount;
+                final Last found = best;
+                a.runOnUiThread(() -> {
+                    if (!d.isShowing()) return;
+                    set(switch2, s2n);
+                    set(gc, gcn);
+                    set(wiiu, wun);
+                    set(n3ds, tdn);
+                    if (all != null) {
+                        int total = 0;
+                        boolean known = false;
+                        for (Console k : consoles) if (k != all && k.count != UNKNOWN) { total += k.count; known = true; }
+                        set(all, known ? total : UNKNOWN);
+                    }
+                    if (found != last) showLast(found);
+                });
+            }, "consoles-sheet").start();
+        }
+
+        private void set(Console k, int count) {
+            if (k == null) return;
+            k.loading = false;
+            k.count = count;
+            k.state = count == UNKNOWN ? State.UNKNOWN : count > 0 ? State.READY : State.NO_GAMES;
+            fill(k);
+        }
+    }
+
+    // ---- Small parts ----
+
+    private static TextView text(Context c, CharSequence s, float sp, int color, int weight) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setTypeface(Ui.face(weight));
+        return t;
+    }
+
+    /** A rounded fill (and an outline) with a light touch ripple */
+    private static Drawable pressable(Context c, int fill, float radiusDp, int stroke, float strokeDp) {
+        GradientDrawable shape = Ui.round(fill, dp(c, radiusDp), stroke, strokeDp > 0 ? dp(c, strokeDp) : 0);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(Color.BLACK);
+        mask.setCornerRadius(dp(c, radiusDp));
+        return new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), shape, mask);
+    }
+}

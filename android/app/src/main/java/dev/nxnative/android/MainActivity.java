@@ -330,11 +330,10 @@ public final class MainActivity extends Activity {
                 bar.addView(b);
             }
         } else if (!words.isEmpty()) {
-            // several on a narrow screen, where a button each would squeeze the title and push FAQ and Settings off the bar: one Consoles button and its list
-            String[] items = new String[words.size()];
-            for (int i = 0; i < items.length; i++) items[i] = words.get(i) + "\n" + descriptions.get(i);
+            // several on a narrow screen, where a button each would squeeze the title and push FAQ and Settings off the bar: one Consoles button and its sheet
+            // (ConsolesSheet: Continue playing, a card per console with its games and state, and Open, Add games and Settings for the chosen one)
             dev.peanuts.ui.HomeBar.Item b = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiiu, "Consoles", String.join(", ", words) + " games", null,
-                    v -> new dev.peanuts.ui.Sheet(this).setTitle("Consoles · now on Switch 1").setItems(items, (d, w) -> opens.get(w).run()).setNegativeButton("Cancel", null).show());
+                    v -> ConsolesSheet.show(this, () -> page(true)));
             b.word.setText("Consoles");
             b.word.setVisibility(View.VISIBLE);
             bar.addView(b);

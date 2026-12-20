@@ -188,6 +188,7 @@ public final class AllGamesActivity extends Activity {
         content.addView(new View(this), new LinearLayout.LayoutParams(1, Ui.dp(this, 88)));   // 3DECKER-NX: room under the last row for Add game
         frame.addView(addButton(), addPlace());
         scan();
+        if (saved == null && getIntent().getBooleanExtra(ADD, false)) pickAny();   // Home's Consoles sheet: All consoles › Add games
     }
 
     // ---- 3DECKER-NX: Add game here: one button for every console; the file says which console it is for ----
@@ -204,13 +205,16 @@ public final class AllGamesActivity extends Activity {
         b.setContentDescription(es() ? "Agregar juego" : "Add game");
         b.setClickable(true);
         b.setFocusable(true);
-        b.setOnClickListener(v -> {
-            dev.peanuts.ui.Toasts.makeText(this, Lang.pick(this, "Pick the game's file, for any console: the app knows which one it goes to.", "Elige el archivo del juego, de cualquier consola: la app sabe a cuál va."), android.widget.Toast.LENGTH_LONG).show();
-            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-                    .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.net.Uri.parse("content://com.android.externalstorage.documents/document/primary%3A")), PICK_ANY);
-        });
+        b.setOnClickListener(v -> pickAny());
         return b;
+    }
+
+    /** Add game's picker: the game's file, for any console */
+    private void pickAny() {
+        dev.peanuts.ui.Toasts.makeText(this, Lang.pick(this, "Pick the game's file, for any console: the app knows which one it goes to.", "Elige el archivo del juego, de cualquier consola: la app sabe a cuál va."), android.widget.Toast.LENGTH_LONG).show();
+        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.net.Uri.parse("content://com.android.externalstorage.documents/document/primary%3A")), PICK_ANY);
     }
 
     private FrameLayout.LayoutParams addPlace() {
@@ -578,4 +582,9 @@ public final class AllGamesActivity extends Activity {
     }
 
     static void open(Activity a) { a.startActivity(new Intent(a, AllGamesActivity.class)); }
+
+    private static final String ADD = "tdx_add_game";
+
+    /** 3DECKER-NX: the page with Add game's picker open at once (Home's Consoles sheet, All consoles › Add games) */
+    static void openAdd(Activity a) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(ADD, true)); }
 }

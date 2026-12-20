@@ -6,6 +6,7 @@
 
 ### Nuevo
 - La app ya no nombra otros emuladores ni otras apps: habla de la consola (Switch 1, Switch 2, Wii U, Wii, GameCube, 3DS) o de «otro emulador». Al reportar un juego, «¿Funciona en otro emulador?» se responde con Sí, No o No lo probé. Los paquetes que exportas ahora se llaman 3decker-nx-switch1-pack-… y 3decker-nx-switch2-pack-…, y los de nombre antiguo se siguen importando igual.
+- **Consolas, más fácil:** el botón Consolas de la pantalla principal abre tarjetas con cada consola, cuántos juegos tiene y si está lista, y botones para abrirla, agregar juegos o ir a sus ajustes. Arriba, «Seguir jugando» vuelve al último juego que jugaste.
 - Textos más claros en español y portugués: los teléfonos se nombran por gama (baja, media, alta) en vez de «antiguos», se habla de «quien juega» o «la comunidad», y los términos son los mismos en todas partes (driver, volcado, paquete, mando; en portugués preparação, salvamentos y trapaças).
 - **Acerca de:** las licencias se pueden leer sin conexión, hay un aviso de privacidad (también en el formulario de reporte, junto con un recordatorio de no escribir datos personales) y un aviso legal. Las portadas ya solo se descargan de GameTDB.
 - **Enviar reporte desde el menú de pausa** (Switch 1 y Switch 2): abre el formulario con el juego, su versión, el driver y el registro de la partida ya puestos. Al cerrarlo, el juego sigue en pausa.

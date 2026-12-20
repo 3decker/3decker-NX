@@ -15,6 +15,18 @@ final class N3ds {
         return BuildConfig.NX_3DS;
     }
 
+    /** 3DECKER-NX: Azahar's own Settings (its SettingsActivity with the menu tag "config", as its Home's Settings), for Home's Consoles sheet; false when it could not be opened */
+    static boolean openSettings(Activity from) {
+        if (!present()) return false;
+        try {
+            from.startActivity(new Intent().setClassName(from, "org.citra.citra_emu.features.settings.ui.SettingsActivity").putExtra("menu_tag", "config").putExtra("game_id", ""));
+            return true;
+        } catch (RuntimeException e) {
+            android.util.Log.w("3decker-NX", "Azahar's settings: " + e);
+            return false;
+        }
+    }
+
     /** Azahar's game list (its own screen, in the process :n3ds, started there by its ThreeDeckerInit) */
     static void open(Activity from) {
         from.startActivity(new Intent().setClassName(from, MAIN));

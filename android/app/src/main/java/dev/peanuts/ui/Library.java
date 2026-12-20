@@ -929,6 +929,39 @@ public final class Library {
     static Library of(Activity a) { return current != null && current.a == a ? current : null; }
     static Library now() { return current; }
 
+    // ---- 3DECKER-NX: Home's Consoles sheet (dev.nxnative.android.ConsolesSheet): the Switch 1 card's numbers and Continue ----
+
+    /** Home's games as its tabs count them: {all, ready} (a game being built is in all, not in ready); null while Home's library is not on a's screen */
+    public static int[] counts(Activity a) {
+        Library l = of(a);
+        if (l == null) return null;
+        List<Row> rows = l.rows();
+        int ready = 0;
+        for (Row r : rows) if (!l.isBuilding(r) && r.status() == READY) ready++;
+        return new int[] {rows.size(), ready};
+    }
+
+    /** Home's Continue: {title ID, name, last start in ms} of the ready game played last; null when there is none */
+    public static String[] continueGame(Activity a) {
+        Library l = of(a);
+        if (l == null) return null;
+        Row r = l.lastPlayed(l.rows());
+        return r == null ? null : new String[] {r.id(), r.name(), Long.toString(r.used())};
+    }
+
+    /** Continue's tap for this game: back to it when it is still open behind Home, else Play. False when Home has no such ready game */
+    public static boolean playGame(Activity a, String titleId) {
+        Library l = of(a);
+        if (l == null || titleId == null) return false;
+        for (Row r : l.rows()) {
+            if (r.game == null || !r.id().equalsIgnoreCase(titleId)) continue;
+            boolean open = r.id().equalsIgnoreCase(String.valueOf(dev.peanuts.GameReturn.running(a)));
+            if (!open || !dev.peanuts.GameReturn.resume(a)) l.play(r);
+            return true;
+        }
+        return false;
+    }
+
     /** The activity this library draws in */
     Activity activity() { return a; }
     static Build buildNow() { return build; }

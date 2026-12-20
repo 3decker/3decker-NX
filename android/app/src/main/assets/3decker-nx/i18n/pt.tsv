@@ -4174,3 +4174,11 @@ GNU General Public License, version 3	Licença Pública Geral GNU, versão 3
 This text is not in this build of the app.	Este texto não está nesta versão do app.
 Don't write personal data (email, phone) in the description.	Não escreva dados pessoais (e-mail, telefone) na descrição.
 From GameTDB, a public cover database. Only each game's code is sent. Off: the game's own icon, or its first letter.	Do GameTDB, um banco de dados público de capas. Só o código de cada jogo é enviado. Desligado: o ícone do próprio jogo ou a inicial dele.
+# Home's Consoles sheet: cards with actions (3decker-NX 1.5.5)
+Continue playing · {}	Continuar jogando · {}
+You're here	Você está aqui
+{} games · {} ready	{} jogos · {} prontos
+One step left	Falta um passo
+No games yet	Nenhum jogo ainda
+Add games	Adicionar jogos
+Open to see your games	Abra para ver seus jogos

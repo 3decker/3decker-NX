@@ -51,6 +51,22 @@ final class Gc {
         return new String[] { token ? m.getOrDefault("Username", "") : "", String.valueOf("True".equalsIgnoreCase(m.get("HardcoreEnabled"))) };
     }
 
+    /** 3DECKER-NX: Dolphin's own Settings (MenuTag SETTINGS, as its game list's Settings button), for Home's Consoles sheet; false when it could not be opened */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static boolean openSettings(Activity from) {
+        if (!present()) return false;
+        try {
+            Class tag = Class.forName("org.dolphinemu.dolphinemu.features.settings.ui.MenuTag");
+            Object v = Enum.valueOf(tag, "SETTINGS");
+            from.startActivity(new Intent().setClassName(from, "org.dolphinemu.dolphinemu.features.settings.ui.SettingsActivity")
+                    .putExtra("menu_tag", (java.io.Serializable) v).putExtra("is_wii", true));
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            android.util.Log.w("3decker-NX", "Dolphin's settings: " + e);
+            return false;
+        }
+    }
+
     /** Dolphin's game list (its own screen, in the process :gc, started there by its ThreeDeckerInit) */
     static void open(Activity from) {
         from.startActivity(new Intent().setClassName(from, MAIN));
