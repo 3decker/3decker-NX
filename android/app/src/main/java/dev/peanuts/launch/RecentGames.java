@@ -57,11 +57,16 @@ public final class RecentGames {
         if (sm == null) return;
         List<android.content.pm.ShortcutInfo> infos = new ArrayList<>();
         int room = Math.max(1, sm.getMaxShortcutCountPerActivity());
+        boolean driver = room >= 2;   // 3DECKER-NX: one place kept for Choose GPU driver (GameShortcuts.driver), after the games
+        if (driver) room--;
         for (Entry e : list) {
             if (infos.size() >= room) break;
             File icon = new File(PeanutsPrefs.iconsDir(c), e.titleId + ".png");
             Bitmap cover = icon.isFile() && icon.length() > 0 ? BitmapFactory.decodeFile(icon.getPath()) : null;
             infos.add(GameShortcuts.build(c, e.titleId, e.name, cover));
+        }
+        if (driver) {
+            try { infos.add(GameShortcuts.driver(c)); } catch (RuntimeException ex) { android.util.Log.w("peanuts", "RecentGames: driver shortcut: " + ex); }
         }
         try { sm.setDynamicShortcuts(infos); } catch (RuntimeException ex) { android.util.Log.w("peanuts", "RecentGames: publish failed: " + ex); }
     }

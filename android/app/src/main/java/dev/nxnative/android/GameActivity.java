@@ -833,6 +833,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // PEANUTS: DM_VK_TU_FLUSHALL=1 (a game option) is TU_DEBUG=flushall, added here with the option's line: Turnip reads TU_DEBUG once, at the process's first Vulkan
         // device (the readiness check's), so a setenv in the host comes too late; a TU_DEBUG line of env.txt or the game's settings comes later and wins
         if (env.contains("DM_VK_TU_FLUSHALL=1")) env.add("TU_DEBUG=flushall");
+        {   // 3DECKER-NX: Game settings › Turnip render mode (TurnipMode), only with a Turnip build: one TU_DEBUG line with the flushall above, if any
+            GpuDriver.Info drv = GpuDriver.selected(this, id);
+            if (drv != null && drv.turnip()) TurnipMode.merge(env, Prefs.turnipMode(this, id));
+        }
         // PEANUTS: DM_VK_IR3_NOPREAMBLE=1 (a game option) is IR3_SHADER_DEBUG=nopreamble for the same reason: Turnip's shader compiler reads it once, at its first device
         if (env.contains("DM_VK_IR3_NOPREAMBLE=1")) env.add("IR3_SHADER_DEBUG=nopreamble");
         // DM_VK_TU_LATE_PREAMBLE=1 (a game option) is IR3_SHADER_DEBUG=noearlypreamble, for the same reason here: Turnip's shader compiler reads it once. A line of the

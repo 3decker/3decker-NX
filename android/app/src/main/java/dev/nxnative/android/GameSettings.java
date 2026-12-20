@@ -236,6 +236,12 @@ final class GameSettings {
         if (BuildConfig.NX_LSFG)   // on / off for this game (Lsfg.on); its target, multiplier and motion estimation stay Settings' for every game
             speed.add(new Ui.Setting(a, "✨", "Frame generation", null).toggle(a, Lsfg.on(a, id), (b, on) -> Lsfg.on(a, id, on)).says("Adds frames between the game's own", "The game's own frames only"));
         speed.add(track(recRows, Recommend.DRIVER, new Ui.Setting(a, "🎮", "GPU driver", v -> dev.peanuts.ui.DriverActivity.openForGame(a, g.titleId, g.name)).value(driverShort(a, id)).chevron(a)));   // PEANUTS: the full GPU driver page, scoped to this game
+        {   // 3DECKER-NX: Turnip render mode (TU_DEBUG preset), only while this game starts with a Turnip build
+            GpuDriver.Info drv = GpuDriver.selected(a, id);
+            if (drv != null && drv.turnip())
+                speed.add(new Ui.Setting(a, "🧪", "Turnip render mode", v -> turnipMode(a, g, again)).value(TurnipMode.label(Prefs.turnipMode(a, id)))
+                        .note("How Turnip draws this game; from the next start").chevron(a));
+        }
 
         // ---- Game options: the profile's own switches ----
         if (prof != null && prof.vegetationDetail) {
@@ -570,6 +576,31 @@ final class GameSettings {
         });
         box.group(rg);
         d[0] = Ui.sheet(a, "GPU timing · " + g.name, box).setNegativeButton("Cancel", null).show();
+    }
+
+    /** 3DECKER-NX: Turnip render mode: a TU_DEBUG preset for this game (TurnipMode), the driver's own choice by default */
+    private static void turnipMode(MainActivity a, Game g, Runnable done) {
+        String m = Prefs.turnipMode(a, g.titleId);
+        int checked = m == null ? 0 : 1 + Math.max(0, Arrays.asList(TurnipMode.MODES).indexOf(m));
+        dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
+        AlertDialog[] d = new AlertDialog[1];
+        box.text("Try another mode only when this game draws wrong or flickers with Turnip. It applies from the next start and only to this game. "
+                + "A TU_DEBUG line in env.txt or the game's own lines wins.");
+        android.widget.RadioGroup rg = new android.widget.RadioGroup(a);
+        for (int k = 0; k < TurnipMode.LABELS.length; k++) {
+            android.widget.RadioButton rb = new android.widget.RadioButton(a);
+            rb.setText(TurnipMode.LABELS[k]);
+            rb.setId(k + 1);
+            rg.addView(rb);
+        }
+        rg.check(checked + 1);
+        rg.setOnCheckedChangeListener((x, w) -> {
+            Prefs.turnipMode(a, g.titleId, w <= 1 ? null : TurnipMode.MODES[w - 2]);
+            d[0].dismiss();
+            done.run();
+        });
+        box.group(rg);
+        d[0] = Ui.sheet(a, "Turnip render mode · " + g.name, box).setNegativeButton("Cancel", null).show();
     }
 
     /** The pack's scene_res rows (Pack.scenes), empty without a pack or from one that cannot be read */
