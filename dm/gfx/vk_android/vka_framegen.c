@@ -474,8 +474,11 @@ static int zfg_frame(uint64_t serial, const int *crop, double period, uint64_t f
         size_t made = 0;
         for (size_t g = 0; g < ng; g++) {
             vka_zfg_img_t zo = zfg_img(Z.out[g], Z.out_view[g], Z.out_fmt, e, 0);
-            // A context per frame slot and generated frame: slot k's fence was waited above, so no context is reused before its submission is done
-            if (!vka_zfg_interpolate(cb, k * (VKA_FG_MAX + 1) + (uint32_t)g, &zp, &zc, (float)(g + 1) / (float)(ng + 1), &zo)) break;
+            // A context per frame slot and generated frame: slot k's fence was waited above, so its own contexts are free. ZeroFG 1.3 takes at most 8 contexts
+            // (VKA_ZFG_CONTEXTS) and NFG slots x VKA_FG_MAX frames need 9 at x4: the one index past 8 wraps onto another slot's, whose submission is waited first
+            uint32_t ci = (uint32_t)(k * VKA_FG_MAX + g), owner = (ci % VKA_ZFG_CONTEXTS) / VKA_FG_MAX;
+            if (ci >= VKA_ZFG_CONTEXTS && owner != k && Z.fr[owner].submitted && vk.vkWaitForFences(V.dev, 1, &Z.fr[owner].fence, VK_TRUE, 2000000000ull) != VK_SUCCESS) break;
+            if (!vka_zfg_interpolate(cb, ci % VKA_ZFG_CONTEXTS, &zp, &zc, (float)(g + 1) / (float)(ng + 1), &zo)) break;
             made++;
         }
         if (made < ng) { VRED_ONCE("frame generation: ZeroFG did not record a generated frame (%zu of %zu)", made, ng); ng = made; Z.pacer.issued = ng; }

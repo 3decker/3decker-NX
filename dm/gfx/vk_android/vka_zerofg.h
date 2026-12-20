@@ -4,7 +4,7 @@
 #include <vulkan/vulkan.h>
 
 // Independent GPU resource contexts: one per Interpolate call until its submission completes (frames in flight x generated frames per game frame)
-#define VKA_ZFG_CONTEXTS 12
+#define VKA_ZFG_CONTEXTS 8   // ZeroFG 1.3 refuses more than 8 frame contexts (Interpolator::Create: invalid_argument)
 
 #ifdef __cplusplus
 extern "C" {
