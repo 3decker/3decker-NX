@@ -235,7 +235,8 @@
     "01002C0008E52000",
     "0100FD401AB0E000",
     "0100DC301186A000",
-    "0100D810170D0000"
+    "0100D810170D0000",
+    "0100AE0003424000"
   ],
   "games": [
     {
@@ -4084,6 +4085,26 @@
       "aka": [],
       "profile": "dm/games/01008C0016544000/game.tsv",
       "note": "dm/games/01008C0016544000/README.md"
+    },
+    {
+      "title_id": "0100AE0003424000",
+      "name": "Shantae: Half-Genie Hero",
+      "profile_name": "Shantae: Half-Genie Hero",
+      "builds": [
+        {
+          "version": "v327680",
+          "number": 327680,
+          "display": "1.0.5"
+        }
+      ],
+      "readme_update": "1.0.5",
+      "package": "v327680",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100AE0003424000/game.tsv",
+      "note": "dm/games/0100AE0003424000/README.md"
     },
     {
       "title_id": "010069C01AB82000",

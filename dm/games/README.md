@@ -97,6 +97,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [SHIN MEGAMI TENSEI V: Vengeance (Asian release)](0100FD401AB0E000/README.md) | `0100FD401AB0E000` | 1.0.3 | 15.3.2 | Unreal Engine 4.27; profile from upstream PR #3159, untested | NVN |
 | [Life is Strange Remastered](0100DC301186A000/README.md) | `0100DC301186A000` | 1.0.0 (base) | 10.4.1 | Unreal Engine 4.26 / 4.27, Wwise; profile from upstream PR #3317, untested | NVN |
 | [Nine Sols](0100D810170D0000/README.md) | `0100D810170D0000` | 1.5 | 18.3.2 | Unity 2022.3.33f1 IL2CPP, FMOD, Wwise; profile from upstream PR #3336, untested | NVN |
+| [Shantae: Half-Genie Hero](0100AE0003424000/README.md) | `0100AE0003424000` | 1.0.5 | 1.4.0 | WayForward's engine; profile from upstream PR #3152, untested | NVN |
 | [ASTLIBRA Revision](0100F8D01A06E000/README.md) | `0100F8D01A06E000` | 1.1.0 | 16.2.0 | KEIZO's own engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [ASTRAL CHAIN](01007300020FA000/README.md) | `01007300020FA000` | 1.0.1 | 6.4.0 | PlatinumGames' engine | NVN |
 | [AI: THE SOMNIUM FILES - nirvanA Initiative](0100713016CCC000/README.md) | `0100713016CCC000` | 1.0.2 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |
