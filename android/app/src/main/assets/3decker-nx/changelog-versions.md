@@ -15,6 +15,8 @@
 - **Juegos nuevos (de Peanuts, sin probar todavía en esta app):** Pikmin 3 Deluxe, Luigi's Mansion 2 HD, Marvel Ultimate Alliance 3, Bayonetta Origins, LIVE A LIVE, Tales of Vesperia Definitive Edition, Ys VIII, Shin Megami Tensei V: Vengeance (Asia), Life is Strange Remastered, Nine Sols, Shantae: Half-Genie Hero, Resident Evil 0, Destroy All Humans!, Disney Dreamlight Valley, LEGO Bricktales, Alien: Isolation, SD Gundam Battle Alliance, The War of Genesis, Planet of Lana II, Lollipop Chainsaw RePOP, Tales from the Borderlands, Salt and Sanctuary, Circuit Superstars y Shin chan: Me and the Professor on Summer Vacation.
 - **Persona 5 Tactica:** perfil nuevo de Peanuts; las batallas a 60 fps iban al doble de velocidad, ahora el juego va a sus 30 fps.
 - **Juegos de 32 bits:** más memoria por debajo de 4 GB (Luigi's Mansion 2 HD la necesita).
+- **Motor, para todos los juegos (de Peanuts, sin probar todavía en un teléfono):** menos caídas de fps en sesiones largas; la preparación de shaders se detiene si falta memoria en vez de cerrar el juego; más de 32 texturas por llamada, formatos de vértice 10-10-10-2 y videos sobre texturas que la GPU borró; Dragon Quest XI S ya no se cierra al iniciar por los registros de programa.
+- **Guardado más seguro:** un error al leer la carpeta de guardado ya no termina un guardado a medias ni borra archivos, y el aviso de «no se pudo guardar» sale en más casos.
 
 ## 1.5.1 (2026-12-19)
 
