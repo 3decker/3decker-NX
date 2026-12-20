@@ -3486,3 +3486,6 @@ Driver for this game	Driver de este juego
 Applies when the game starts again. Default follows the recommendation for this phone, else Settings.	Se aplica cuando el juego vuelve a arrancar. Predeterminado sigue la recomendación para este teléfono, si no, Ajustes.
 No games found in {}. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders there, then Rescan (Settings › Library).	No se encontraron juegos en {}. Pon ahí archivos NSP, NSZ, XCI, XCZ, .nup o carpetas de juegos extraídos, y luego toca Volver a buscar (Ajustes › Biblioteca).
 No games found in your {} game folders. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders in one of them, then Rescan (Settings › Library).	No se encontraron juegos en tus {} carpetas de juegos. Pon archivos NSP, NSZ, XCI, XCZ, .nup o carpetas de juegos extraídos en una de ellas, y luego toca Volver a buscar (Ajustes › Biblioteca).
+Run at a steady 30 fps?	¿Jugar a 30 fps estables?
+Use 30 fps	Usar 30 fps
+{} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in Game settings.	{} fue a {} fps de media con muchas caídas. Un límite de 30 fps da imágenes más estables y calienta menos el teléfono. Puedes cambiarlo luego en Ajustes del juego.

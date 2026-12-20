@@ -2,6 +2,7 @@
 
 ## 1.5.0 (sin publicar)
 
+- **30 fps estables:** DRAGON BALL: Sparking! ZERO 2.0.76 ofrece un límite de 30 fps para teléfonos que no llegan a 60, y tras una partida lenta la app ofrece una vez pasar ese juego a 30 fps.
 - **Configuración guiada con driver:** el asistente del primer inicio tiene un quinto paso, el driver gráfico recomendado para tu teléfono, y al terminar explica dónde está cada consola y qué quiere decir Falta compilar.
 - **Recorrido de Home:** la primera vez, unas burbujas señalan tus juegos, Compilar todo, Consolas, Ajustes y el menú del juego. Se puede ver otra vez en Ajustes › Ayuda.
 - **Archivos de cada consola:** en Ajustes › Ayuda, qué archivos acepta cada consola y cómo se instala un .cia de 3DS.

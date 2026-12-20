@@ -89,7 +89,7 @@ final class PerfCard {
 
     /** Whether this game offers a 30 fps cap (the cap list Game settings shows) */
     static boolean can30(android.content.Context c, String id) {
-        return Prefs.limited(id) ? FrameRateCaps.contains(Prefs.paceCaps(id), 30) : FrameRateCaps.contains(Prefs.offeredCaps(c, id), 30);
+        return Prefs.limited(id) ? FrameRateCaps.contains(Prefs.paceCaps(c, id), 30) : FrameRateCaps.contains(Prefs.offeredCaps(c, id), 30);
     }
 
     /** The mode the game's own values match: Balanced with none of them, Battery or Performance with theirs, else Custom */

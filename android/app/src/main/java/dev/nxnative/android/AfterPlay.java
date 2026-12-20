@@ -16,6 +16,7 @@ import java.util.Set;
  * <li>{@link #ask}: back on Home after a session of 2 minutes or more (SessionStats' file, ended in the last 2 minutes), once a session: "How did it run?" with
  *     It ran well / It had problems, which open the report form (ReportIssue) with the session in it, Not now, and Don't ask again (Settings has nothing to undo it
  *     but clearing the app's data: a player who says so is not asked again).</li>
+ * <li>{@link #offer30}: in place of that question once a game, after a slow session of a game that offers a 30 fps cap: Run at a steady 30 fps?</li>
  * <li>{@link #memoryAsk}: before a start, when the game's readiness rows need 8 GiB or more (ram_gib) and the phone has less than 40 % of that free now: close other
  *     apps first, or Play anyway (once a game per launcher process).</li>
  * </ul>
@@ -46,6 +47,7 @@ final class AfterPlay {
         for (Game x : games) if (id.equalsIgnoreCase(x.titleId)) { g = x; break; }
         if (g == null) return false;
         Prefs.of(a).edit().putString("after_play_asked", String.valueOf(ended)).commit();
+        if (offer30(a, g, m)) return true;
         final Game game = g;
         new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.any(a, "How did {} run?").replace("{}", g.name))
                 .setMessage(PerfCard.lastLine(a, m) + "\n\n" + dev.peanuts.ui.Lang.any(a, "A report helps others with your phone, and helps recommend settings for it. You see everything before it is sent."))
@@ -55,6 +57,35 @@ final class AfterPlay {
                     else if (w == 3) Prefs.of(a).edit().putBoolean("after_play_off", true).commit();
                 }).show();
         return true;
+    }
+
+    /**
+     * After a slow session (under 50 fps on average, with many drops, at a 60 fps cap) of a game that offers a 30 fps cap: "Run at a steady 30 fps?", once a game. Use 30 fps
+     * sets the game's frame rate cap to 30 as Game settings does (Prefs.fpsCap); it applies at the next start. True when it asked
+     */
+    static boolean offer30(MainActivity a, Game g, Map<String, String> m) {
+        String id = g.titleId, key = "offer30@" + id.toUpperCase(Locale.ROOT);
+        if (Prefs.of(a).getBoolean(key, false) || !slow(m) || !PerfCard.can30(a, id) || !at60(a, id)) return false;
+        Prefs.of(a).edit().putBoolean(key, true).commit();
+        String msg = dev.peanuts.ui.Lang.any(a, "{} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in Game settings.")
+                .replaceFirst("\\{\\}", java.util.regex.Matcher.quoteReplacement(g.name)).replaceFirst("\\{\\}", String.valueOf(SessionStats.num(m, "avg")));
+        new dev.peanuts.ui.Sheet(a).setTitle("Run at a steady 30 fps?").setMessage(msg)
+                .setPositiveButton("Use 30 fps", (d, w) -> Prefs.fpsCap(a, id, 30))
+                .setNegativeButton("Not now", null).show();
+        return true;
+    }
+    /** A session that ran under about 50 fps with many drops while trying for 60 (its median above 35: a game already at 30 is not slow) */
+    static boolean slow(Map<String, String> m) {
+        int avg = SessionStats.num(m, "avg"), low = SessionStats.num(m, "low1"), drops = SessionStats.num(m, "drops"), median = SessionStats.num(m, "median"), secs = Math.max(1, SessionStats.num(m, "seconds"));
+        boolean choppy = drops * 2 > secs / 30 || (avg > 0 && low < avg * 0.6);   // PerfCard.tip's rule
+        return avg > 0 && avg < 50 && median > 35 && choppy;
+    }
+    /** Whether the game's frame rate cap is 60 fps or more now (not already 45, 40, 30 or Game owned) */
+    private static boolean at60(MainActivity a, String id) {
+        if (Prefs.limited(id)) { int v = Prefs.paceCap(a, id); return v == 0 || v >= 60; }
+        int v = Prefs.fpsCap(a, id);
+        Profile p = Profile.of(id);
+        return v >= 60 || v == -1 && (p == null || p.fpsTarget == 0 || p.fpsTarget >= 60);
     }
 
     /** True when it asked (the start waits for the answer) */

@@ -111,6 +111,13 @@ public class FrameRateCapsTest {
         check(FrameRateCaps.startRates(plain, fixups("BUILD_ID", b1)) == -1 && FrameRateCaps.startRates(null, fixups()) == -1);   // nothing found: unknown until the first run
         Profile only60 = profile("35=60;54=" + b1 + ",fps_f32,@0x8,1,0,rate");
         same(FrameRateCaps.targetCaps(only60, FrameRateCaps.startRates(only60, fixups("BUILD_ID", b1))), 0, 60);   // fps_modes still restricts
+        // 3DECKER-NX: a fps_modes rate under 60 only on a main build the FPSLocker rows name (DRAGON BALL: Sparking! ZERO: 30 on 2.0.76, not on 1.0.0); unknown build: all
+        Profile locked = profile("15=60;35=30,60;32=" + b1 + ",target_f32,0x10/0x0/0x9c8,1,0"), unlocked = profile("15=60;35=30,60");
+        same(FrameRateCaps.paceCaps(locked), -2, 0, 30);
+        same(FrameRateCaps.paceCaps(locked, b1), -2, 0, 30);
+        same(FrameRateCaps.paceCaps(locked, b1.toUpperCase()), -2, 0, 30);
+        same(FrameRateCaps.paceCaps(locked, b2), -2, 0);
+        same(FrameRateCaps.paceCaps(unlocked, b2), -2, 0, 30);
 
         // B3: with no own or recommended cap, the profile's fps_target wins over the main screen's default 60; a main screen cap the player set wins over it
         check(FrameRateCaps.targetDefault(profile("41=30"), null) == -1);

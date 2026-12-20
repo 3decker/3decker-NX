@@ -26,7 +26,7 @@ zip_store	.pak:.ttf:.ucas:.usm:.utoc:.metallib
 # ---- Graphics ----
 # PEANUTS: 60 fps with patches.py (dnyan007, #302)
 fps_target	60
-fps_modes	60
+fps_modes	30,60
 # PEANUTS: The 2.0.76 engine reads its fixed rate from GEngine+0x9c8. The GOT slot points to the global that holds GEngine.
 fps_limit	60
 fpslocker	68edafd68c7bc1a1af50b82aac838018	target_f32	0x8dbfb40/0x0/0x9c8	1	0
