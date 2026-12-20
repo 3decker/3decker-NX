@@ -5,6 +5,7 @@
 - **El nombre de la app ya no sale como «Dolphin Emulator»** en teléfonos en español o portugués (pasaba desde la 1.5.3 en el icono, en Recientes y en Ajustes de Android).
 - **Rayman Legends: Definitive Edition** ya no se cierra a los pocos segundos: el juego usa el decodificador de audio Opus de una forma que la app no atendía (reporte #61). Sin probar todavía en un teléfono.
 - **Borrar los datos de la app** cuenta bien las partidas de Switch 2 antes de borrarlas, y su ventana está en español y portugués.
+- **Idioma:** si eliges «Predeterminado del sistema» en los ajustes de Switch 2, ya no vuelve al idioma anterior al abrir la app otra vez.
 - **Más textos traducidos:** los avisos cortos de la app (unos 120) ya salen en español y portugués.
 - **Drivers:** la página principal de drivers también comprueba que el archivo descargado es el que publica GitHub.
 - **Versión Mali:** las texturas ya no se vuelven a subir en cada cuadro en juegos como Trails in the Sky (un arreglo que la versión Adreno ya tenía).
