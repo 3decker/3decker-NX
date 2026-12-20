@@ -1,0 +1,8 @@
+games	01002DA013484000
+kind	estabilidad
+status	en prueba
+tier	gama baja
+reports	16 17 19 20
+es	Ya no se cierra en GPU Mali: la app leía datos de un sombreado que el juego ya había liberado; ahora lo detecta y sigue.
+pt	Não fecha mais em GPU Mali: o app lia dados de um sombreamento que o jogo já tinha liberado; agora detecta isso e continua.
+en	No longer closes on Mali GPUs: the app read data of a shader the game had already freed; now it notices and carries on.

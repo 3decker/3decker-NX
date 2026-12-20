@@ -1,0 +1,8 @@
+games	01005FF002E2A000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	61
+es	Ya no se cierra a los pocos segundos: el juego usa el decodificador de audio Opus de una forma que la app no atendía.
+pt	Não fecha mais após poucos segundos: o jogo usa o decodificador de áudio Opus de um jeito que o app não atendia.
+en	No longer closes after a few seconds: the game uses the Opus audio decoder in a way the app did not handle.

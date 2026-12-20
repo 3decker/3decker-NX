@@ -1,0 +1,7 @@
+games	01007EF00011E000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Puede cerrarse menos en teléfonos de 8 GB: con el ahorro de RAM con almacenamiento, los datos de un bloque de memoria ya no se pierden si moverlo falla.
+pt	Pode fechar menos em celulares de 8 GB: com a economia de RAM com armazenamento, os dados de um bloco de memória não se perdem mais se movê-lo falhar.
+en	It may close less on 8 GB phones: with the storage-backed RAM saver, a memory block's data is no longer lost if moving it fails.

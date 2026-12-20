@@ -1,0 +1,7 @@
+games	0100C9A00ECE6000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar (actualización 4.2.0): el emulador de N64 del juego traduce el código de cada juego mientras corre, y la app ahora le da ese servicio.
+pt	Já pode ser preparado (atualização 4.2.0): o emulador de N64 do jogo traduz o código de cada jogo enquanto roda, e o app agora fornece esse serviço.
+en	Can now be built (update 4.2.0): the game's N64 emulator translates each game's code as it runs, and the app now gives it that service.

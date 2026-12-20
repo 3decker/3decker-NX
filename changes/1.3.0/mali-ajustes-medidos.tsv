@@ -1,0 +1,8 @@
+games	0100C49025D3E000 01007EF00011E000 010075101EF84000 0100AD80208A8000 0100F7E00C70E000
+kind	rendimiento
+status	en prueba
+tier	gama baja, gama media
+driver	Mali
+es	La versión Mali trae ajustes medidos para GPU Mali, con menos memoria. Todavía no se ha probado en un teléfono con Mali.
+pt	A versão Mali traz ajustes medidos para GPU Mali, com menos memória. Ainda não foi testado em um celular com Mali.
+en	The Mali version brings settings measured for Mali GPUs, with less memory. Not tested on a Mali phone yet.

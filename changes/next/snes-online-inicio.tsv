@@ -1,0 +1,7 @@
+games	01008D300C50C000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Ya no se cierra al empezar un juego de la lista (actualización 6.0.0): el juego pide un servicio de eventos que la app ahora le da sin conexión.
+pt	Não fecha mais ao começar um jogo da lista (atualização 6.0.0): o jogo pede um serviço de eventos que o app agora fornece sem conexão.
+en	No longer closes when you start a game from the list (update 6.0.0): the game asks for an events service that the app now gives it offline.

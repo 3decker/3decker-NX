@@ -1,0 +1,8 @@
+games	01007EF00011E000
+kind	estabilidad
+status	problema conocido
+tier	gama alta
+reports	70 71
+es	Hay reportes de cierres en una AYN Odin 2 Portal. Para encontrar la causa, el registro de un reporte lleva ahora las líneas justo antes del cierre. Si se te cierra, envía un reporte desde la app.
+pt	Há reportes de fechamentos em um AYN Odin 2 Portal. Para achar a causa, o registro de um reporte agora leva as linhas logo antes do fechamento. Se fechar para você, envie um reporte pelo app.
+en	There are reports of it closing on an AYN Odin 2 Portal. To find the cause, a report's log now carries the lines just before the close. If it closes for you, send a report from the app.

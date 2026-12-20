@@ -1,0 +1,7 @@
+games	01004A600EC0A000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Nueva opción «Arreglo de búferes partidos» en los ajustes del juego (apagada de inicio): copia por partes las texturas cuya memoria está repartida en varios trozos.
+pt	Nova opção «Correção de buffers partidos» nos ajustes do jogo (desligada de início): copia por partes as texturas cuja memória está dividida em vários pedaços.
+en	New option «Split buffer fix» in the game's settings (off by default): copies in parts the textures whose memory is split into several pieces.

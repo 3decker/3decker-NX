@@ -1,0 +1,7 @@
+games	01007A3009184000
+kind	estabilidad
+status	arreglado
+tier	todas
+es	Ya no se cierra a los pocos segundos: su gestor de memoria espera bloques alineados como en la consola, y ahora los recibe así. Probado en un Galaxy Z Fold6.
+pt	Não fecha mais após poucos segundos: seu gerenciador de memória espera blocos alinhados como no console, e agora os recebe assim. Testado em um Galaxy Z Fold6.
+en	No longer closes after a few seconds: its memory manager expects blocks aligned as on the console, and now gets them that way. Tested on a Galaxy Z Fold6.

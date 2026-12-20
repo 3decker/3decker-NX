@@ -1,0 +1,13 @@
+games	01004A600EC0A000 0100623017A58000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Dos ajustes de su perfil nunca llegaban a la app: ahora son opciones del juego, activadas por defecto.
+pt	Dois ajustes do seu perfil nunca chegavam ao app: agora são opções do jogo, ativadas por padrão.
+en	Two settings of its profile never reached the app: they are now game options, on by default.
+en@01004A600EC0A000	Fewer hangs: a new option, on by default, draws the graphics on the game's thread.
+en@0100623017A58000	Scenes no longer drop to 20 fps: a new sound option, on by default.
+es@01004A600EC0A000	Menos cuelgues: nueva opción, activada por defecto, que dibuja los gráficos en el hilo del juego.
+es@0100623017A58000	Las escenas ya no bajan a 20 fps: nueva opción de sonido, activada por defecto.
+pt@01004A600EC0A000	Menos travamentos: nova opção, ativada por padrão, que desenha os gráficos na thread do jogo.
+pt@0100623017A58000	As cenas não caem mais para 20 fps: nova opção de som, ativada por padrão.

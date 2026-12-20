@@ -1,0 +1,8 @@
+games	0100B99019412000
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	65
+es	Menos bajones de fps en cada nivel: el juego desconecta una y otra vez mandos que no existen, y la app ya no le avisa de un cambio que no ocurrió ni llena el registro con eso.
+pt	Menos quedas de fps em cada fase: o jogo desconecta sem parar controles que não existem, e o app não avisa mais o jogo de uma mudança que não aconteceu nem enche o registro com isso.
+en	Fewer fps drops in every level: the game keeps disconnecting controllers that do not exist, and the app no longer tells it about a change that did not happen or fills the log with it.

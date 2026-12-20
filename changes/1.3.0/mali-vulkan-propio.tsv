@@ -1,0 +1,8 @@
+games	010099C022B96000 0100FD8022DAA000 0100535012974000
+kind	gráficos
+status	en prueba
+tier	gama baja, gama media
+driver	Mali
+es	La versión Mali trae los arreglos de imagen de este juego: caché de pipelines, la imagen del lado derecho y varios sombreados. Todavía no se ha probado en un teléfono con Mali.
+pt	A versão Mali traz as correções de imagem deste jogo: cache de pipelines, a imagem do lado direito e vários sombreamentos. Ainda não foi testado em um celular com Mali.
+en	The Mali version brings this game's picture fixes: the pipeline cache, the right side of the picture and several shaders. Not tested on a Mali phone yet.

@@ -1,0 +1,8 @@
+games	0100726014352000
+kind	gráficos
+status	en prueba
+tier	todas
+rebuild	sí
+es	La preparación encuentra ahora sus shaders, guardados en el almacenamiento propio del juego (antes solo unos pocos y la pantalla quedaba negra). Hay que prepararlo de nuevo.
+pt	A preparação agora encontra seus shaders, guardados no armazenamento próprio do jogo (antes só alguns e a tela ficava preta). É preciso prepará-lo de novo.
+en	Building now finds its shaders, kept in the game's own storage (it used to find only a few and the screen stayed black). It has to be built again.

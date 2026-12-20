@@ -1,0 +1,8 @@
+games	010099C022B96000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	24 35 48 50
+es	Ya no se cierra en los niveles de agua: dos partes del juego que en la consola se turnan un solo núcleo corrían a la vez en el teléfono. Ahora se turnan como en la consola. Si se sigue cerrando, repórtalo.
+pt	Não fecha mais nas fases de água: duas partes do jogo que no console se revezam em um só núcleo rodavam ao mesmo tempo no celular. Agora se revezam como no console. Se continuar fechando, reporte.
+en	No longer closes in the water levels: two parts of the game that take turns on one core on the console ran at once on the phone. Now they take turns as on the console. If it still closes, report it.

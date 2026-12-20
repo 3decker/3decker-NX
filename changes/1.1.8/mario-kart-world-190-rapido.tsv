@@ -1,0 +1,7 @@
+games	0400C3F00006E000
+kind	rendimiento
+status	mejorado
+tier	gama alta
+es	Preparar la versión 1.9.0 tarda un par de minutos en vez de unos 38: solo se leen los 106 archivos que tienen shaders.
+pt	Preparar a versão 1.9.0 leva uns dois minutos em vez de uns 38: só são lidos os 106 arquivos que têm shaders.
+en	Building version 1.9.0 takes a couple of minutes instead of about 38: only the 106 files that hold shaders are read.

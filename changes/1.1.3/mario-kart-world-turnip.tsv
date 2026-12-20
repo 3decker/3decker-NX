@@ -1,0 +1,8 @@
+games	0400C3F00006E000
+kind	estabilidad
+status	mejorado
+tier	gama alta
+driver	Turnip
+es	Con el driver de Qualcomm del teléfono se cerraba. La app trae ahora drivers Turnip para Switch 2, y con ellos corre estable.
+pt	Com o driver da Qualcomm do celular ele fechava. O app agora traz drivers Turnip para Switch 2, e com eles roda estável.
+en	It closed with the phone's Qualcomm driver. The app now brings Turnip drivers for Switch 2, and with them it runs stable.

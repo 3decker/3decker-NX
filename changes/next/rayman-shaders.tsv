@@ -1,0 +1,8 @@
+games	01005FF002E2A000
+kind	gráficos
+status	en prueba
+tier	todas
+rebuild	sí
+es	La preparación encuentra ahora todos sus shaders (antes solo 8 y la pantalla quedaba negra). Hay que prepararlo de nuevo.
+pt	A preparação agora encontra todos os seus shaders (antes só 8 e a tela ficava preta). É preciso prepará-lo de novo.
+en	Building now finds all its shaders (it used to find only 8 and the screen stayed black). It has to be built again.

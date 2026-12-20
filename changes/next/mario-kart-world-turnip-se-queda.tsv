@@ -1,0 +1,8 @@
+games	0400C3F00006E000
+kind	estabilidad
+status	en prueba
+tier	gama alta
+driver	Turnip
+es	Si ya tenías el Turnip de Switch 2, una actualización de la app ya no lo quita. Con el driver de Qualcomm el juego se cerraba al preparar los shaders.
+pt	Se você já tinha o Turnip do Switch 2, uma atualização do app não o remove mais. Com o driver da Qualcomm o jogo fechava ao preparar os shaders.
+en	If you already had the Switch 2 Turnip, an app update no longer removes it. With the Qualcomm driver the game closed while building shaders.
