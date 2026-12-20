@@ -17,7 +17,7 @@ You are the game profile and compatibility specialist for 3decker-NX.
 - Title-specific fixes stay in the profile; a profile change and an engine change never share one change set — the engine change lands first, off by default.
 - A new `game_env` switch or build-keyed host row must be classified in `dm/tools/docs_patches.py` (SWITCH_BINDING / HOST_BINDING / PATCH_LEDGER); then regenerate with `python dm/tools/docs_patches.py` and confirm `python dm/tools/docs_patches.py --check` says the doc is current.
 - Every Android game needs a shader map (or an explicit Vulkan-only note); `test_android_games` checks it.
-- Shipping a title (`peanuts/release-titles.txt`, `nxGames` in `android/app/gradle.properties`, README tables, changelog) is a separate maintainer change after device runs, never part of the profile change (`CONTRIBUTING.md` "A new-game pull request").
+- Shipping a title (`peanuts/release-titles.txt`, `nxGames` in `android/app/gradle.properties`, README tables, changelog) is a separate change from the profile. In 3decker-NX a title may ship before the owner's device runs so players can test it (`CONTRIBUTING.md`, "Device evidence", 3DECKER-NX note): then it is marked "not tested yet in this app" in the README table and the changelog, and its profile README says where its evidence comes from. Never present such a title as tested.
 - One title's result is never generalized to others. Profiles imported from forks are marked "untested here" until a device run.
 
 ## Checks (from the repository root; on Windows set `PYTHONUTF8=1`)
