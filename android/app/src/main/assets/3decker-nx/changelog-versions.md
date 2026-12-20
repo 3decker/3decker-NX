@@ -5,6 +5,7 @@
 **Resumen:** reporta desde la pausa del juego, nuevo modo Ahorro y control del Reloj de la GPU, copia de tus partidas antes de actualizar, 4 juegos nuevos de Switch 2, y Rayman Legends, Diablo II y los Nintendo Switch Online de Super Nintendo y Nintendo 64 ya se pueden jugar. Casi todo está por probar: cuéntanos cómo te va.
 
 ### Nuevo
+- **Acerca de:** las licencias se pueden leer sin conexión, hay un aviso de privacidad (también en el formulario de reporte, junto con un recordatorio de no escribir datos personales) y un aviso legal. Las portadas ya solo se descargan de GameTDB.
 - **Enviar reporte desde el menú de pausa** (Switch 1 y Switch 2): abre el formulario con el juego, su versión, el driver y el registro de la partida ya puestos. Al cerrarlo, el juego sigue en pausa.
 - **Reportes de Switch 2 sin cuenta de GitHub:** el aviso de cierre tiene «Enviar reporte», como en Switch 1, y cada juego tiene «Reportar este juego».
 - **Ahorro** (Ajustes › Rendimiento e imagen, y en los ajustes de cada juego): menos calor y más batería (reloj de la GPU al teléfono, modo Portátil, Protección térmica, sin generación de fotogramas salvo que la actives). Los juegos a 30 fps se quedan en 30 y los de 60, en 60.
