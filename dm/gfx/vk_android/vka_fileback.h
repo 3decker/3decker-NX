@@ -76,15 +76,18 @@ static inline void *vkfb_mremap_to(void *from, size_t n, uintptr_t to) { long r 
 static inline void *vkfb_mmap(void *a, size_t n, int flags, int fd, uint64_t off) {
     long r = syscall(__NR_mmap, a, n, PROT_READ | PROT_WRITE, flags, fd, (off_t)off); return r == -1 ? MAP_FAILED : (void *)r; }
 static inline int vkfb_mapped(uintptr_t lo, size_t n) { uintptr_t a = lo & ~(uintptr_t)(VKFB_PG - 1); return msync((void *)a, n + (lo - a), MS_ASYNC) == 0 || errno != ENOMEM; }   // (ENOMEM: a page of the range is not mapped)
-// Moves the mapping t (n bytes) over [lo, lo + n). On a failed mremap that took the range down, anonymous pages with t's bytes go there (*lost_map = 1). 0 or -errno
+// Moves the mapping t (n bytes) over [lo, lo + n). On a failed mremap that took the range down, anonymous pages with t's bytes go there (*lost_map = 1). 0 or -errno.
+// *lost_map = -1: the range was taken down and could not be mapped again, so it is missing; the bytes are still in the pool's file (both directions), and the caller
+// keeps the file's range, never punches it (from BananaNative 76ec7bba3, MIT: keep file-backed pool data intact on a failure)
 static inline int vkfb_move(void *t, uintptr_t lo, size_t n, int *lost_map) {
     *lost_map = 0;
     if (vkfb_mremap_to(t, n, lo) != MAP_FAILED) return 0;
     int e = errno;
     if (!vkfb_mapped(lo, n)) {
-        *lost_map = 1;
+        *lost_map = -1;
         if (vkfb_mmap((void *)lo, n, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) != (void *)lo) { int e2 = errno; munmap(t, n); return -e2; }
         memcpy((void *)lo, t, n);
+        *lost_map = 1;
     }
     munmap(t, n);
     return -e;

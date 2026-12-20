@@ -36,6 +36,7 @@
 - **Immortals Fenyx Rising y Alan Wake Remastered:** dos ajustes que sus perfiles traían de Polar nunca llegaban a la app (gráficos en el hilo del juego contra los cuelgues de Fenyx Rising; sonido que ya no frena las escenas de Alan Wake a 20 fps). Ahora son opciones del juego, activadas por defecto como recomendadas. Sin probar todavía en un teléfono.
 - **Driver de Qualcomm (Adreno):** los borrados completos de profundidad se hacen ahora dentro de un pase de dibujo; en Adreno 830 el borrado anterior dejaba una profundidad vieja y la escena podía salir vacía (arreglo tomado de BananaNative). Sin probar todavía en un teléfono.
 - **Menos cierres por falta de memoria del driver:** la compilación anticipada de shaders (la que ningún dibujo espera) se pausa cuando el proceso ya usa la mitad de las regiones de memoria que permite Android; el compilador del driver de Qualcomm y Turnip deja regiones que no libera y el juego podía cerrarse (arreglo tomado de BananaNative). Sin probar todavía en un teléfono.
+- **Ahorro de RAM con almacenamiento (memoria en archivo):** si mover un bloque de memoria al archivo o de vuelta falla, o falta memoria para la lista de bloques, sus datos ya no se pierden ni se mezclan con los de un bloque nuevo en la misma dirección (arreglo tomado de BananaNative; puede tener que ver con cierres de Zelda: Breath of the Wild en teléfonos de 8 GB). Sin probar todavía en un teléfono.
 
 ## 1.5.4 (2026-12-20)
 
