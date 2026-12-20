@@ -17,7 +17,7 @@ def ipk_shaders(ss, path, rel, out):
     (version 7: directory then name; version 5: name then directory), u32 CRC/path_id, u32 flags/0. Compressed entries are zlib. Only the .fxb entries are
     read (the .ckd cooked assets hold none); shaders_dev/ holds a development build of the same effects with other keys, which the game does not ask for"""
     label = f'/{rel}'
-    with open(path, 'rb') as f:
+    with ss.open(path, 'rb') as f:   # romfs.open: a file inside a .nup (game.nup:update/<v>/romfs/...) too
         h = f.read(0x30)
         if len(h) < 0x30: ss.red(f'{label}: {len(h)} bytes, shorter than a UbiArt IPK header (0x30)')
         ver, _plat, base, n = struct.unpack_from('>IIII', h, 4)
