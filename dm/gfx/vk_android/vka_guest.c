@@ -374,6 +374,21 @@ static int fg_prepare(VkPhysicalDevice p, VkDeviceCreateInfo *nci, fg_prep *x, u
     return 1;
 }
 #endif
+// The Switch's queues for the guest (DM_VK_GUEST_QUEUES=<n>, default 16, restart; 0: the driver's own counts). The Switch's driver has 16 queues in its
+// graphics family (seedds/nxnative's host says the same); Turnip and Qualcomm's driver have 1. A queue family the driver lists with graphics or compute
+// is told to the guest (vkGetPhysicalDeviceQueueFamilyProperties[2], direct imports) with at least n queues. vkCreateDevice asks the driver for at most
+// its own count, and the guest's queue i of a family is the driver's queue i modulo its count: two guest queues may be one, and submissions to it hold
+// its lock (queue_lock). A guest that asks for one queue, as every guest Vulkan game before Nintendo 64 – Nintendo Switch Online, gets what it got
+enum { QFAM_MAX = 16 };
+static uint32_t qfam_real[QFAM_MAX];   // the driver's queue count of each family, from the device's creation (0: not known: the index goes through)
+static uint32_t guest_queues(void) { int n = VKA_ENV("DM_VK_GUEST_QUEUES", 16); return n > 0 ? (uint32_t)(n > 64 ? 64 : n) : 0; }
+static void qfam_view(VkQueueFamilyProperties *f, uint32_t n) {   // the guest's view of the driver's families (f: n of them)
+    uint32_t want = guest_queues();
+    for (uint32_t i = 0; i < n && want; i++)
+        if ((f[i].queueFlags & (VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT)) && f[i].queueCount < want) f[i].queueCount = want;
+}
+static uint32_t qfam_index(uint32_t family, uint32_t index) { return family < QFAM_MAX && qfam_real[family] ? index % qfam_real[family] : index; }
+
 static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *ci, const VkAllocationCallbacks *a, VkDevice *out) __attribute__((used));
 static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *ci, const VkAllocationCallbacks *a, VkDevice *out) {
     // shaderUniformBufferArrayNonUniformIndexing on, for spv_ubo_nonuniform: set on the guest's own Vulkan12Features or DescriptorIndexingFeatures
@@ -383,6 +398,23 @@ static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *
     VkDeviceCreateInfo nci; VkPhysicalDeviceDescriptorIndexingFeatures dif = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES };
     const char **names = NULL; VkBool32 *flag = NULL, was = VK_FALSE; int nu = 0;
     if (ci) nci = *ci;
+    // Queues: at most the driver's own count of each family (the guest was told more: guest_queues)
+    VkDeviceQueueCreateInfo qci[QFAM_MAX]; int qclamped = 0;
+    PFN_vkGetPhysicalDeviceQueueFamilyProperties qfp = (PFN_vkGetPhysicalDeviceQueueFamilyProperties)dlsym(loader, "vkGetPhysicalDeviceQueueFamilyProperties");
+    if (ci && qfp && ci->queueCreateInfoCount <= QFAM_MAX) {
+        VkQueueFamilyProperties fam[QFAM_MAX]; uint32_t nf = QFAM_MAX;
+        { FP_IN; qfp(p, &nf, fam); FP_OUT; }
+        for (uint32_t i = 0; i < QFAM_MAX; i++) qfam_real[i] = i < nf ? fam[i].queueCount : 0;
+        for (uint32_t i = 0; i < ci->queueCreateInfoCount; i++) {
+            qci[i] = ci->pQueueCreateInfos[i];
+            uint32_t f = qci[i].queueFamilyIndex;
+            if (f < nf && fam[f].queueCount && qci[i].queueCount > fam[f].queueCount) {
+                VLOG("guest vkCreateDevice: family %u: %u queues asked, the driver has %u: guest queue i is the driver's i mod %u", f, qci[i].queueCount, fam[f].queueCount, fam[f].queueCount);
+                qci[i].queueCount = fam[f].queueCount; qclamped = 1;
+            }
+        }
+        if (qclamped) nci.pQueueCreateInfos = qci;
+    }
     int want_nu = VKA_ENV("DM_VK_UBO_NONUNIFORM", 1);
     PFN_vkGetPhysicalDeviceFeatures2 feats2 = (PFN_vkGetPhysicalDeviceFeatures2)dlsym(loader, "vkGetPhysicalDeviceFeatures2");
     PFN_vkGetPhysicalDeviceProperties props = (PFN_vkGetPhysicalDeviceProperties)dlsym(loader, "vkGetPhysicalDeviceProperties");
@@ -438,7 +470,8 @@ static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *
     if ((nu || fgp) && r != VK_SUCCESS) {   // the guest's own create info, as it gave it
         VRED("guest vkCreateDevice: %d with%s%s: again as the game asked", r, nu ? " shaderUniformBufferArrayNonUniformIndexing on" : "", fgp ? " frame generation's features" : "");
         if (fgp) { gfg.told = 1; vka_fg_report(-1, "the GPU refused the device with frame generation's features"); }
-        FP_IN; r = fpreal_vkCreateDevice(p, ci, NULL, out); FP_OUT; nu = 0; fgp = 0;
+        VkDeviceCreateInfo oci = *ci; if (qclamped) oci.pQueueCreateInfos = qci;
+        FP_IN; r = fpreal_vkCreateDevice(p, &oci, NULL, out); FP_OUT; nu = 0; fgp = 0;
     }
     ubo_nonuniform = nu && r == VK_SUCCESS;
     gfg.ok = fgp && r == VK_SUCCESS;
@@ -841,7 +874,7 @@ static VkResult guest_vkGetSwapchainImagesKHR(VkDevice d, VkSwapchainKHR h, uint
 }
 
 static void guest_vkGetDeviceQueue(VkDevice d, uint32_t family, uint32_t index, VkQueue *q) {
-    real_vkGetDeviceQueue(d, family, index, q);
+    real_vkGetDeviceQueue(d, family, qfam_index(family, index), q);
     pthread_mutex_lock(&present_mu);
     unsigned n = atomic_load(&nqueues), i = 0;
     while (i < n && queues[i].q != *q) i++;
@@ -1709,10 +1742,21 @@ static int diag_first(const char *a, const char *b, long c) {   // 1 the first t
 static void diag_result(const char *name, VkResult r, const char *what) {
     if (r != VK_SUCCESS && diag_first("result", name, r)) VRED("guest %s: %d%s%s (what the game gets)", name, r, what ? ", " : "", what ? what : "");
 }
+static const char *diag_chain(const void *pn, char *buf, size_t n) {   // the sTypes of a pNext chain, for the log
+    size_t o = 0; buf[0] = 0; int k = 0;
+    for (const VkBaseInStructure *t = pn; t && k < 24 && o + 16 < n; t = t->pNext, k++) {
+        int w = snprintf(buf + o, n - o, "%s%d", k ? " " : "", (int)t->sType);
+        if (w < 0) break;
+        o += (size_t)w;
+    }
+    return k ? buf : "none";
+}
 
 #define DIAG_FNS(X) X(vkEnumerateInstanceVersion) X(vkEnumerateInstanceLayerProperties) X(vkEnumerateDeviceExtensionProperties) X(vkEnumerateDeviceLayerProperties) \
     X(vkGetPhysicalDeviceProperties) X(vkGetPhysicalDeviceFeatures) X(vkGetPhysicalDeviceQueueFamilyProperties) X(vkGetPhysicalDeviceMemoryProperties) \
-    X(vkGetPhysicalDeviceFormatProperties) X(vkGetPhysicalDeviceImageFormatProperties)
+    X(vkGetPhysicalDeviceFormatProperties) X(vkGetPhysicalDeviceImageFormatProperties) \
+    X(vkGetPhysicalDeviceProperties2) X(vkGetPhysicalDeviceFeatures2) X(vkGetPhysicalDeviceQueueFamilyProperties2) X(vkGetPhysicalDeviceMemoryProperties2) \
+    X(vkGetPhysicalDeviceFormatProperties2) X(vkGetPhysicalDeviceImageFormatProperties2) X(vkGetDeviceQueue2)
 #define DG_DECL(f) static PFN_##f dg_real_##f;
 DIAG_FNS(DG_DECL)
 #undef DG_DECL
@@ -1789,20 +1833,99 @@ static void dg_vkGetPhysicalDeviceProperties(VkPhysicalDevice d, VkPhysicalDevic
 }
 static void dg_vkGetPhysicalDeviceFeatures(VkPhysicalDevice d, VkPhysicalDeviceFeatures *o) {
     dg_real_vkGetPhysicalDeviceFeatures(d, o);
-    if (diag_first("call", "vkGetPhysicalDeviceFeatures", 0)) VLOG("guest vkGetPhysicalDeviceFeatures");
+    if (o && diag_first("call", "vkGetPhysicalDeviceFeatures", 0))
+        VLOG("guest vkGetPhysicalDeviceFeatures: BC %u, ASTC %u, ETC2 %u, geometry %u, tessellation %u, dual source blend %u, logic op %u, depth clamp %u, wide lines %u, multi viewport %u",
+             o->textureCompressionBC, o->textureCompressionASTC_LDR, o->textureCompressionETC2, o->geometryShader, o->tessellationShader, o->dualSrcBlend, o->logicOp, o->depthClamp,
+             o->wideLines, o->multiViewport);
+}
+static void dg_qfam_log(const char *name, uint32_t n, const VkQueueFamilyProperties *real, const VkQueueFamilyProperties *told) {
+    char b[512]; size_t o = 0; b[0] = 0;
+    for (uint32_t i = 0; i < n && i < 8 && o + 64 < sizeof b; i++) {
+        int w = snprintf(b + o, sizeof b - o, "%s#%u flags 0x%x queues %u (told %u), timestamp bits %u, granularity %ux%ux%u", i ? "; " : "", i, (unsigned)real[i].queueFlags, real[i].queueCount,
+                         told[i].queueCount, real[i].timestampValidBits, real[i].minImageTransferGranularity.width, real[i].minImageTransferGranularity.height,
+                         real[i].minImageTransferGranularity.depth);
+        if (w < 0) break;
+        o += (size_t)w;
+    }
+    VLOG("guest %s: %u families: %s", name, n, b);
 }
 static void dg_vkGetPhysicalDeviceQueueFamilyProperties(VkPhysicalDevice d, uint32_t *n, VkQueueFamilyProperties *o) {
     dg_real_vkGetPhysicalDeviceQueueFamilyProperties(d, n, o);
-    if (diag_first("call", "vkGetPhysicalDeviceQueueFamilyProperties", o != NULL))
-        VLOG("guest vkGetPhysicalDeviceQueueFamilyProperties (%s): %u, the first's flags 0x%x", o ? "list" : "count", n ? *n : 0, o && n && *n ? (unsigned)o[0].queueFlags : 0);
+    if (!o || !n) { if (diag_first("call", "vkGetPhysicalDeviceQueueFamilyProperties", 0)) VLOG("guest vkGetPhysicalDeviceQueueFamilyProperties (count): %u", n ? *n : 0); return; }
+    VkQueueFamilyProperties real[8]; uint32_t k = *n < 8 ? *n : 8; memcpy(real, o, k * sizeof *o);
+    qfam_view(o, *n);
+    if (diag_first("call", "vkGetPhysicalDeviceQueueFamilyProperties", 1)) dg_qfam_log("vkGetPhysicalDeviceQueueFamilyProperties", k, real, o);
+}
+static void dg_vkGetPhysicalDeviceQueueFamilyProperties2(VkPhysicalDevice d, uint32_t *n, VkQueueFamilyProperties2 *o) {
+    dg_real_vkGetPhysicalDeviceQueueFamilyProperties2(d, n, o);
+    if (!o || !n) { if (diag_first("call", "vkGetPhysicalDeviceQueueFamilyProperties2", 0)) VLOG("guest vkGetPhysicalDeviceQueueFamilyProperties2 (count): %u", n ? *n : 0); return; }
+    VkQueueFamilyProperties real[8], told[8]; uint32_t k = *n < 8 ? *n : 8;
+    for (uint32_t i = 0; i < k; i++) real[i] = o[i].queueFamilyProperties;
+    for (uint32_t i = 0; i < *n; i++) qfam_view(&o[i].queueFamilyProperties, 1);
+    for (uint32_t i = 0; i < k; i++) told[i] = o[i].queueFamilyProperties;
+    if (diag_first("call", "vkGetPhysicalDeviceQueueFamilyProperties2", 1)) {
+        char c[256]; VLOG("guest vkGetPhysicalDeviceQueueFamilyProperties2: chain of the first %s", diag_chain(k ? o[0].pNext : NULL, c, sizeof c));
+        dg_qfam_log("vkGetPhysicalDeviceQueueFamilyProperties2", k, real, told);
+    }
+}
+static void dg_vkGetDeviceQueue2(VkDevice d, const VkDeviceQueueInfo2 *in, VkQueue *q) {
+    VkDeviceQueueInfo2 i = *in; i.queueIndex = qfam_index(in->queueFamilyIndex, in->queueIndex);
+    dg_real_vkGetDeviceQueue2(d, &i, q);
+    if (diag_first("call", "vkGetDeviceQueue2", (long)in->queueFamilyIndex << 16 | in->queueIndex))
+        VLOG("guest vkGetDeviceQueue2: family %u queue %u (the driver's %u), flags 0x%x: %p", in->queueFamilyIndex, in->queueIndex, i.queueIndex, (unsigned)in->flags, q ? (void *)*q : NULL);
+}
+static void dg_vkGetPhysicalDeviceProperties2(VkPhysicalDevice d, VkPhysicalDeviceProperties2 *o) {
+    dg_real_vkGetPhysicalDeviceProperties2(d, o);
+    if (o && diag_first("call", "vkGetPhysicalDeviceProperties2", 0)) { char c[256]; VLOG("guest vkGetPhysicalDeviceProperties2: chain %s", diag_chain(o->pNext, c, sizeof c)); }
+}
+static void dg_vkGetPhysicalDeviceFeatures2(VkPhysicalDevice d, VkPhysicalDeviceFeatures2 *o) {
+    dg_real_vkGetPhysicalDeviceFeatures2(d, o);
+    if (o && diag_first("call", "vkGetPhysicalDeviceFeatures2", 0)) { char c[256]; VLOG("guest vkGetPhysicalDeviceFeatures2: chain %s", diag_chain(o->pNext, c, sizeof c)); }
+}
+static void dg_mem_log(const char *name, const VkPhysicalDeviceMemoryProperties *m) {
+    char b[512]; size_t o = 0; b[0] = 0;
+    for (uint32_t i = 0; i < m->memoryTypeCount && i < 16 && o + 32 < sizeof b; i++) {
+        int w = snprintf(b + o, sizeof b - o, "%s0x%x@%u", i ? " " : "", (unsigned)m->memoryTypes[i].propertyFlags, m->memoryTypes[i].heapIndex);
+        if (w < 0) break;
+        o += (size_t)w;
+    }
+    for (uint32_t i = 0; i < m->memoryHeapCount && i < 4 && o + 48 < sizeof b; i++) {
+        int w = snprintf(b + o, sizeof b - o, "; heap %u %llu MiB flags 0x%x", i, (unsigned long long)(m->memoryHeaps[i].size >> 20), (unsigned)m->memoryHeaps[i].flags);
+        if (w < 0) break;
+        o += (size_t)w;
+    }
+    VLOG("guest %s: %u types (flags@heap) %s", name, m->memoryTypeCount, b);
+}
+static void dg_vkGetPhysicalDeviceMemoryProperties2(VkPhysicalDevice d, VkPhysicalDeviceMemoryProperties2 *o) {
+    dg_real_vkGetPhysicalDeviceMemoryProperties2(d, o);
+    if (o && diag_first("call", "vkGetPhysicalDeviceMemoryProperties2", 0)) dg_mem_log("vkGetPhysicalDeviceMemoryProperties2", &o->memoryProperties);
+}
+static _Atomic int dg_fmt2_told, dg_ifmt2_told;
+static void dg_vkGetPhysicalDeviceFormatProperties2(VkPhysicalDevice d, VkFormat f, VkFormatProperties2 *o) {
+    dg_real_vkGetPhysicalDeviceFormatProperties2(d, f, o);
+    if (diag_first("call", "vkGetPhysicalDeviceFormatProperties2", 0)) VLOG("guest vkGetPhysicalDeviceFormatProperties2: format %d first", f);
+    if (o && !o->formatProperties.optimalTilingFeatures && !o->formatProperties.linearTilingFeatures && !o->formatProperties.bufferFeatures &&
+        diag_first("nofmt", "vkGetPhysicalDeviceFormatProperties2", f) && atomic_fetch_add(&dg_fmt2_told, 1) < 32)
+        VLOG("guest vkGetPhysicalDeviceFormatProperties2: format %d has no features on this driver", f);
+}
+static VkResult dg_vkGetPhysicalDeviceImageFormatProperties2(VkPhysicalDevice d, const VkPhysicalDeviceImageFormatInfo2 *i, VkImageFormatProperties2 *o) {
+    VkResult r = dg_real_vkGetPhysicalDeviceImageFormatProperties2(d, i, o);
+    if (diag_first("call", "vkGetPhysicalDeviceImageFormatProperties2", 0)) VLOG("guest vkGetPhysicalDeviceImageFormatProperties2: first call (format %d): %d", i ? (int)i->format : -1, r);
+    if (r != VK_SUCCESS && i && diag_first("ifmt", "vkGetPhysicalDeviceImageFormatProperties2", (long)i->format << 8 | r) && atomic_fetch_add(&dg_ifmt2_told, 1) < 32) {
+        char c[256];
+        VRED("guest vkGetPhysicalDeviceImageFormatProperties2: %d for format %d, type %d, tiling %d, usage 0x%x, flags 0x%x, chain %s", r, i->format, i->type, i->tiling, (unsigned)i->usage,
+             (unsigned)i->flags, diag_chain(i->pNext, c, sizeof c));
+    }
+    return r;
 }
 static void dg_vkGetPhysicalDeviceMemoryProperties(VkPhysicalDevice d, VkPhysicalDeviceMemoryProperties *o) {
     dg_real_vkGetPhysicalDeviceMemoryProperties(d, o);
-    if (o && diag_first("call", "vkGetPhysicalDeviceMemoryProperties", 0)) VLOG("guest vkGetPhysicalDeviceMemoryProperties: %u types, %u heaps", o->memoryTypeCount, o->memoryHeapCount);
+    if (o && diag_first("call", "vkGetPhysicalDeviceMemoryProperties", 0)) dg_mem_log("vkGetPhysicalDeviceMemoryProperties", o);
 }
 static _Atomic int dg_fmt_told;
 static void dg_vkGetPhysicalDeviceFormatProperties(VkPhysicalDevice d, VkFormat f, VkFormatProperties *o) {
     dg_real_vkGetPhysicalDeviceFormatProperties(d, f, o);
+    if (diag_first("call", "vkGetPhysicalDeviceFormatProperties", 0)) VLOG("guest vkGetPhysicalDeviceFormatProperties: format %d first", f);
     if (o && !o->optimalTilingFeatures && !o->linearTilingFeatures && !o->bufferFeatures && diag_first("nofmt", "vkGetPhysicalDeviceFormatProperties", f) && atomic_fetch_add(&dg_fmt_told, 1) < 32)
         VLOG("guest vkGetPhysicalDeviceFormatProperties: format %d has no features on this driver", f);
 }

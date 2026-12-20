@@ -175,5 +175,20 @@ int main(void) {
         self.assertIn(src[src.index('// The guest\'s Vulkan setup, logged.'):src.index('// Only these direct, platform-independent')], mali)
 
 
+    def test_switch_queue_counts(self):
+        # Nintendo 64 - Nintendo Switch Online stopped right after reading the queue families (Turnip: 1 queue, the Switch's driver: 16). The guest is told
+        # DM_VK_GUEST_QUEUES (default 16) in a graphics or compute family; the device gets at most the driver's count; guest queue i is the driver's i mod it.
+        root = Path(__file__).resolve().parents[3]
+        src = (root / 'dm/gfx/vk_android/vka_guest.c').read_text(encoding='utf-8')
+        self.assertIn('VKA_ENV("DM_VK_GUEST_QUEUES", 16)', src)
+        dev = src[src.index('static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *ci, const VkAllocationCallbacks *a, VkDevice *out) {'):]
+        dev = dev[:dev.index('\n}\n')]
+        self.assertIn('qci[i].queueCount = fam[f].queueCount', dev)
+        self.assertIn('oci.pQueueCreateInfos = qci', dev)   # the retry as the game asked keeps the driver's counts
+        self.assertIn('real_vkGetDeviceQueue(d, family, qfam_index(family, index), q)', src)
+        self.assertIn('index % qfam_real[family]', src)
+        self.assertIn('DM_VK_GUEST_QUEUES\t', (root / 'peanuts-docs/reference/env_switches.tsv').read_text(encoding='utf-8'))
+
+
 if __name__ == '__main__':
     unittest.main()
