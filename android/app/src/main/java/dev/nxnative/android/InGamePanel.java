@@ -119,7 +119,7 @@ public final class InGamePanel {
         rows.add(new GameMenu.Item("log", "Share log", false, () -> menu.close(() -> shareLog(a, id, name))));
         // 3DECKER-NX: Send a report without leaving the game: the game is paused (Paused stays over it, a tap or A continues), then the report form
         // (FeedbackFlow.inGame: what happened, the rating, the preview) with this game's facts and this run's log so far
-        rows.add(new GameMenu.Item("star", "Send a report", false, () -> {
+        rows.add(new GameMenu.Item("gauge", "Send a report", false, () -> {
             SidePanel open = one();
             if (open != null) open.close();   // one menu at the right: its Game rows hold this row
             menu.close(() -> {
