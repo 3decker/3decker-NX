@@ -197,6 +197,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Good Job!](0100B0500FE4E000/README.md) | `0100B0500FE4E000` | 1.0.0 (base) | 9.3.1 | Unity 2018.4.14f1 IL2CPP, FMOD | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [GrimGrimoire OnceMore](0100189018E56000/README.md) | `0100189018E56000` | 1.0.0 | 13.3.0 | Vanillaware's own, CRIWARE | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Hades](0100535012974000/README.md) | `0100535012974000` | 1.0.38233 | 9.3.0 | Supergiant Games' engine (The Forge) | Vulkan |
+| [Nintendo 64 – Nintendo Switch Online](0100C9A00ECE6000/README.md) | `0100C9A00ECE6000` | 4.2.0 | 19.3.11 | Nintendo's Hovercraft (N64 emulator, JIT through `nn::jit`); profile from seedds/nxnative, untested here | Vulkan |
 | [Hades II](0100A00019DE0000/README.md) | `0100A00019DE0000` | base game | 19.3.9 | Supergiant Games' engine | NVN |
 | [Hogwarts Legacy](0100F7E00C70E000/README.md) | `0100F7E00C70E000` | 1.0.5 | 17.5.4 | Unreal Engine 4.27.2, Wwise | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Hollow Knight](0100633007D48000/README.md) | `0100633007D48000` | 1.5.12620 | 20.5.21 | Unity 6000.0.61f1 IL2CPP, FMOD | NVN |
@@ -454,6 +455,7 @@ One row per profile; the notes are each profile's `README.md`.
 | `ipa`, `app_category` | iOS app: the default IPA file name and the App Store category |
 | `build <ver> <display version> <module>=<build ID>…` | One row per version the game was brought up on. The NSP script builds any version (the base game alone, any update): a registered one from the profile as it is, any other from a profile derived from it (`<id>_build/profile`: the same keys, that version's own shader tables; `derive_profile`), with a red line naming the modules whose build no row registers, which the per-build cuts and host fixes do not reach. The host reports the display version by `main`'s build ID |
 | `nro_build <ver> <NRO name>=<build ID>…` | The build IDs of the NROs a version's game loads (from its RomFS, or decoded by `main` at run time), for the per-build rows of the profile's `patches.py` that name them (the rewriter keys an NRO's rewrite by its own build ID). Not part of the `build` row: the launcher's dump check and the NSP script look for every `build` module in the ExeFS. Mario Tennis Fever: `nro0`'s size gate |
+| `nro_optional <SHA-256>…` | Registered NROs known to be in no file of the game (an NRR hash without its module: Nintendo 64 – Nintendo Switch Online's `l-classics-app.nrr`). `dm/tools/nro_collect.py --optional` does not require them (or scan the big files for them); one found is still collected |
 | `package` | The version the profile's tables, prewarm list and notes were made on. The NSP script packs the newest version in the folder (`-p` / `PACKAGE` picks another) |
 | `shader_versions` | Versions whose union the shader tables are (base game first). A registered version is built from the profile as it is only when all of them are in the folder; otherwise from a derived profile, with tables from the packed version alone |
 | `modules` | Code modules rewritten and loaded, in load order. `rtld` is replaced by the host |

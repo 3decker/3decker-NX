@@ -2,6 +2,7 @@
 
 ## 1.5.5 (sin publicar)
 
+- **Nintendo 64 – Nintendo Switch Online** (actualización 4.2.0) ya no sale como «Aún no compatible»: se puede preparar. El emulador de N64 del juego traduce el código de cada juego mientras corre (JIT), y la app ahora le da ese servicio. Perfil tomado de seedds/nxnative, sin probar todavía en un teléfono.
 - **El nombre de la app ya no sale como «Dolphin Emulator»** en teléfonos en español o portugués (pasaba desde la 1.5.3 en el icono, en Recientes y en Ajustes de Android).
 - **Rayman Legends: Definitive Edition** ya no se cierra a los pocos segundos: el juego usa el decodificador de audio Opus de una forma que la app no atendía (reporte #61). Además, la preparación encuentra ahora sus shaders, guardados en los archivos IPK del juego (antes solo encontraba 8 y la pantalla quedaba negra). Hay que prepararlo de nuevo. Sin probar todavía en un teléfono.
 - **Diablo II: Resurrected:** la preparación encuentra ahora sus shaders, guardados en el almacenamiento CASC de Blizzard (antes solo encontraba los pocos de su programa y la pantalla quedaba negra). Hay que prepararlo de nuevo. Sin probar todavía en un teléfono.

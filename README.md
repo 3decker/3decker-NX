@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 275 Switch 1 games (32-bit ones too, from 1.4.3; [49 new in 1.5.3](#about-this-fork)), plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 276 Switch 1 games (32-bit ones too, from 1.4.3; [49 new in 1.5.3](#about-this-fork)), plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish** | From 1.3.8, Settings › App › App language: Automatic, English or Español. |
@@ -64,7 +64,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **275 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **276 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -97,6 +97,7 @@ What it adds over Peanuts Native:
 | Kingdom Hearts Re:Chain of Memories | `010090C022978002` | New profile |
 | Kingdom Hearts Birth by Sleep Final Mix | `010090C022978004` | New profile |
 | MARVEL Cosmic Invasion | `010059D020C26000` | New profile (guest Vulkan, provisional); frame generation pauses during its movies |
+| Nintendo 64 – Nintendo Switch Online | `0100C9A00ECE6000` | New profile for update 4.2.0 from [seedds/nxnative](https://github.com/seedds/nxnative) (MIT), with the host's `nn::jit` service for its N64 recompiler; untested here |
 | Princess Peach Showtime! | `01007A3009184000` | New profile (1.3.1), with an Unreal heap fix in 1.3.2 so it no longer crashes; tested on a Galaxy Z Fold 6 |
 | Mortal Kombat 1 | `01006560184E6000` | New profile; tested on a Galaxy Z Fold 6 |
 | Yoshi and the Mysterious Book (Switch 2) | `0400245021D2C000` | Profile from Cherry Native, plus two graphics fixes; still missing characters |
