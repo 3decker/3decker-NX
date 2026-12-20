@@ -681,6 +681,10 @@ Compressed texture fix	Arreglo de texturas comprimidas
 Also copies the texture blocks the game compresses on the GPU into textures with more detail levels than the blocks, for murky or noisy textures. Untested. Restart the game to apply.	Copia también los bloques de textura que el juego comprime en la GPU a texturas con más niveles de detalle que los bloques, para texturas turbias o con ruido. Sin probar. Reinicia el juego para aplicarlo.
 Black texture fix	Arreglo de texturas negras
 Lets a texture the game enlarges keep the finer detail it streams in afterwards, for walls and objects that stay pitch black. Untested. Restart the game to apply.	Deja que una textura que el juego agranda reciba el detalle fino que carga después, para paredes y objetos que se quedan totalmente negros. Sin probar. Reinicia el juego para aplicarlo.
+Replay on game thread	Gráficos en el hilo del juego
+Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	Procesa los gráficos en el propio hilo del juego en vez de en uno aparte, contra cuelgues en los que la pantalla se congela y el juego se detiene. Más lento. Sin probar. Reinicia el juego para aplicarlo.
+Cutscene speed fix	Arreglo de velocidad de escenas
+Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	Evita que el sonido retenga los cuadros del juego, para que las escenas no bajen a unos 20 fps. Sin probar. Reinicia el juego para aplicarlo.
 # Every page (translated in bulk from the app's texts)
 Empty or Auto writes nothing.	Vacío o Automático no escribe nada.
 Every row you set under Advanced goes back to Auto, for every game.	Cada fila que elegiste en Avanzado vuelve a Automático, para todos los juegos.

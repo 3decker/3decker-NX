@@ -37,7 +37,12 @@ depth_mode	zero
 # Anvil submits from multiple TaskThreads and reuses indirect/guest buffers concurrently if vk-replay runs async
 # (DM_VK_WORKER=0 eliminates the KGSL VK_ERROR_DEVICE_LOST hang). Polar also set DM_VK_WALK_MEMO=0 and DM_VK_WRITE_MEMO=0
 # against rings around the moon; this replay has no such switches (nothing reads them), so they are not set here: README.md.
-game_env	DM_VK_WORKER=0
+# 3DECKER-NX: a game_env row only answers the game's own getenv (hle_os.c), never the host's, so Polar's game_env DM_VK_WORKER=0 did nothing here;
+# an option recommended on every phone instead, so it is on by default as Polar had it (DM_VK_WORKER_OFF, vka_worker.c: an option row can only pass 1).
+# Measured in Polar's engine only (README.md, Bring-up: the async replay-worker VK_ERROR_DEVICE_LOST); untested in this replay
+option	DM_VK_WORKER_OFF	Replay on game thread	Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	restart
+# On by default as in Polar's bring-up (README.md, Bring-up: the async replay-worker VK_ERROR_DEVICE_LOST)
+recommend	any	option.DM_VK_WORKER_OFF=on
 # 3DECKER-NX: buffer textures in several runs of a sparse virtual pool (DM_VK_TBUF_RUNS, vka_tbuf.c copy_runs; after Polar's vka_addr_next_phys). Off by default,
 # a player option: untested in this replay, README.md
 option	DM_VK_TBUF_RUNS	Split buffer fix	Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	restart

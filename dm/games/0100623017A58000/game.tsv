@@ -32,7 +32,11 @@ sys_resource	0x0
 
 # ---- Host pacing ----
 # AudioRenderSystem::Update runs on the game's frame path during cutscenes: its waits held the presenter at 20 fps. A 5 ms rate limit on catch-up renders keeps both the frame rate and the cutscene's sound (audio.md).
-game_env	DM_AUDREN_NOBLOCK=1
+# 3DECKER-NX: an option recommended on every phone, not a game_env row: game_env only answers the game's own getenv (hle_os.c), never the host's (hle_audren.c reads it),
+# so the row did nothing. Measured in Polar's engine (README.md: 29.9-30 fps cutscenes with sound, 0100623017A58000-20261130-202928.log, Turnip v27); untested in this replay
+option	DM_AUDREN_NOBLOCK	Cutscene speed fix	Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	restart
+# On by default: 30 fps cutscenes with sound in Polar's engine (README.md, Cutscenes held at ~19-20 fps)
+recommend	any	option.DM_AUDREN_NOBLOCK=on
 
 # ---- Shader split (shader_split.py) ----
 # source groups: a path containing the first part goes to the second group (first match wins; shaders embedded in main always go to main, no match goes to other)
