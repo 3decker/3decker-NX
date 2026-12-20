@@ -666,7 +666,43 @@ final class Profile {
 
     /** missing's sentence for a title this APK has no profile of, whatever else it has (a dump that holds the other program says only this: DumpLayout.find) */
     static String notIncluded(String titleId, String name) {
+        String region = otherRegionText(titleId, name);   // 3DECKER-NX
+        if (region != null) return region;
         return "This app version does not include " + (name == null || name.isEmpty() || name.equals(titleId) ? "this game, " + titleId : name) + ". Install an app version that includes it.";   // PEANUTS: build text in the player's words (0.1.8)
+    }
+
+    /**
+     * 3DECKER-NX: a profile of the same game under another title ID (another region's or edition's release: a profile runs only the title ID and builds it
+     * was made for), found by name: the name with only its letters and digits, equal to the profile's or holding it (a file name such as
+     * "Game Name [0100…][v0].nsp"). The longest profile name that matches wins; null when none does, or the name is too short to tell
+     */
+    static Profile otherRegion(String titleId, String name) {
+        String n = letters(name);
+        if (n.length() < 5 || titleId == null || n.equals(letters(titleId))) return null;
+        Profile best = null;
+        for (Profile p : all()) {
+            if (p.titleId.equalsIgnoreCase(titleId)) continue;
+            String q = letters(p.name);
+            if (q.length() >= 5 && n.contains(q) && (best == null || q.length() > letters(best.name).length())) best = p;
+        }
+        return best;
+    }
+
+    /** otherRegion in the player's words: what the profile expects (its title ID and builds) beside what the game files are; null when no profile matches */
+    static String otherRegionText(String titleId, String name) {
+        Profile p = otherRegion(titleId, name);
+        if (p == null) return null;
+        String builds = p.supportedShort();
+        return "This app has a profile for " + p.name + ", made for title ID " + p.titleId + (builds.isEmpty() ? "" : " (" + builds + ")") + ". Your game files are title ID "
+                + titleId + ": if they are the same game, they are another region's or edition's release, which that profile does not run. Only " + p.titleId
+                + " can be played for now.";
+    }
+
+    private static String letters(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) { char c = Character.toLowerCase(s.charAt(i)); if (Character.isLetterOrDigit(c)) b.append(c); }
+        return b.toString();
     }
 
     /** A title ID without its platform byte (01 Switch, 04 Switch 2): scripts/pack_dump.py TITLE_NUMBER */
