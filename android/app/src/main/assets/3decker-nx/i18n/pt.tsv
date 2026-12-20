@@ -3892,3 +3892,108 @@ Off: the phone decides, coolest	Desligado: o telefone decide, o mais fresco
 Always max	Sempre no máximo
 Off (Battery saver)	Desligado (Economia)
 Plugged in	Conectado
+# Settings rows made from parts (MainActivity.refreshSettings)
+On · {} of {} items	Ligado · {} de {} itens
+{} of {} items	{} de {} itens
+# The crash notice (ExitNotice) and the error catalogue (dm/tools/errors.tsv: cause, player, do; {1} as {})
+Share log sends the log of that run, which says more.	Compartilhar log envia o log dessa sessão, que diz mais.
+Code: {}. Share log sends the log of that run, which says more.	Código: {}. Compartilhar log envia o log dessa sessão, que diz mais.
+Likely cause	Causa provável
+The crash is in {}, a code module that a mod added or replaced.	A falha está em {}, um módulo de código que um mod adicionou ou substituiu.
+A mod's code ({}) crashed the game.	O código de um mod ({}) fez o jogo travar.
+Turn the mod off in ⋯ › Mods, then start the game again.	Desative o mod em ⋯ › Mods e inicie o jogo de novo.
+The GPU driver failed the readiness check and the game was started with Try anyway; the crash follows from what the driver lacks.	O driver de GPU não passou na verificação e o jogo foi iniciado com Tentar mesmo assim; a falha vem do que falta no driver.
+This phone's GPU driver lacks something the game needs, and the game was started anyway.	Falta ao driver de GPU deste celular algo de que o jogo precisa, e o jogo foi iniciado mesmo assim.
+Pick another GPU driver in ⋯ › Game settings › GPU driver.	Escolha outro driver de GPU em ⋯ › Configurações do jogo › Driver de GPU.
+SIGBUS on a mapped file: the storage behind it could not be read.	SIGBUS em um arquivo mapeado: o armazenamento por trás dele não pôde ser lido.
+Part of the game's files could not be read from storage.	Parte dos arquivos do jogo não pôde ser lida do armazenamento.
+Check free space and the SD card, then start the game again.	Verifique o espaço livre e o cartão SD e inicie o jogo de novo.
+The fault is inside the GPU driver ({}).	A falha está dentro do driver de GPU ({}).
+The GPU driver crashed.	O driver de GPU travou.
+The host's own code faulted on guest memory (a host bug: memory given back, a pool or mapping race).	O próprio código do host falhou na memória do jogo (um bug do host: memória já devolvida, uma corrida em um pool ou mapeamento).
+Peanuts Native crashed while handling the game's memory. This is a bug in the app, not in your game files.	O app travou ao lidar com a memória do jogo. É um bug do app, não dos seus arquivos do jogo.
+Start the game again. Share log helps fix it.	Inicie o jogo de novo. Compartilhar log ajuda a corrigir.
+The fault is in the host's own code (libnxhost or libnxlaunch): a host bug.	A falha está no próprio código do host (libnxhost ou libnxlaunch): um bug do host.
+Peanuts Native itself crashed. This is a bug in the app, not in your game files.	O próprio app travou. É um bug do app, não dos seus arquivos do jogo.
+The fault address is next to the stack pointer: a thread ran out of stack.	O endereço da falha está junto ao ponteiro de pilha: uma thread ficou sem pilha.
+One of the game's threads ran out of stack space.	Uma das threads do jogo ficou sem espaço de pilha.
+Share log, so the app can give the game more.	Compartilhe o log, para que o app possa dar mais ao jogo.
+SIGILL: an instruction this CPU does not run.	SIGILL: uma instrução que esta CPU não executa.
+The game uses a processor instruction this phone does not have.	O jogo usa uma instrução de processador que este celular não tem.
+This game cannot run on this phone yet. Share log.	Este jogo ainda não roda neste celular. Compartilhe o log.
+SIGABRT without a FATAL line: abort() in the host or a library.	SIGABRT sem linha FATAL: abort() no host ou em uma biblioteca.
+Peanuts Native stopped itself on an internal check.	O app parou sozinho em uma verificação interna.
+The game jumped to an address with no code (0 or nothing mapped): a function pointer the host should have set is missing.	O jogo saltou para um endereço sem código (0 ou nada mapeado): falta um ponteiro de função que o host deveria ter definido.
+The game called a function the app does not provide.	O jogo chamou uma função que o app não oferece.
+Share log: this game needs a fix in the app.	Compartilhe o log: este jogo precisa de uma correção no app.
+The game's code ({}) read or wrote near address 0: something the host returned is missing or different from the console.	O código do jogo ({}) leu ou escreveu perto do endereço 0: algo que o host devolveu está faltando ou é diferente do console.
+The game read data that was never set up: something the app gives it differs from the console.	O jogo leu dados que nunca foram preparados: algo que o app entrega é diferente do console.
+Start the game again. If it stops at the same spot, share the log.	Inicie o jogo de novo. Se ele parar no mesmo ponto, compartilhe o log.
+The game's code ({}) touched guest memory that is not mapped: never given, or already taken back.	O código do jogo ({}) tocou memória do jogo que não está mapeada: nunca foi dada, ou já foi retirada.
+The game used memory the app had not given it.	O jogo usou memória que o app não tinha dado a ele.
+The game's code ({}) faulted.	O código do jogo ({}) falhou.
+The game's code crashed on something the app does not do like the console yet.	O código do jogo travou em algo que o app ainda não faz como o console.
+The fault is in a system library ({}), not called from the host.	A falha está em uma biblioteca do sistema ({}), não chamada pelo host.
+The game crashed inside Android's own code.	O jogo travou dentro do próprio código do Android.
+A native crash the log does not place (no CRASH line, or one without addresses).	Uma falha nativa que o log não localiza (sem linha CRASH, ou uma sem endereços).
+The game crashed.	O jogo travou.
+The Vulkan device was lost.	O dispositivo Vulkan foi perdido.
+The GPU driver stopped working while drawing.	O driver de GPU parou de funcionar enquanto desenhava.
+Pick another GPU driver in ⋯ › Game settings › GPU driver, or restart the phone.	Escolha outro driver de GPU em ⋯ › Configurações do jogo › Driver de GPU, ou reinicie o celular.
+The GPU did not finish its work in time (a hang, a fence or an upload not reached).	A GPU não terminou o trabalho a tempo (um travamento, um fence ou um upload não alcançado).
+The GPU stopped responding during a frame.	A GPU parou de responder durante um quadro.
+An uncaught Java exception in the game's process.	Uma exceção Java não capturada no processo do jogo.
+The app (not the game) crashed.	O app (não o jogo) travou.
+The watchdog ended a run that made no progress.	O watchdog encerrou uma sessão que não avançava.
+The game stopped responding and was closed.	O jogo parou de responder e foi fechado.
+Start the game again. If it freezes at the same spot, share the log.	Inicie o jogo de novo. Se ele congelar no mesmo ponto, compartilhe o log.
+Android's low-memory killer ended the game while it was in the background.	O encerrador de pouca memória do Android fechou o jogo enquanto estava em segundo plano.
+Android closed the game in the background to free memory. Unsaved progress is lost.	O Android fechou o jogo em segundo plano para liberar memória. O progresso não salvo foi perdido.
+Close other apps before you switch away from the game.	Feche outros apps antes de sair do jogo.
+Android's low-memory killer ended the game.	O encerrador de pouca memória do Android fechou o jogo.
+Android closed the game to free memory.	O Android fechou o jogo para liberar memória.
+Close other apps before playing, or turn on ⋯ › Game settings › RAM saver.	Feche outros apps antes de jogar, ou ative ⋯ › Configurações do jogo › Economia de RAM.
+An allocation in the game's process failed.	Uma alocação no processo do jogo falhou.
+The game ran out of memory.	O jogo ficou sem memória.
+The low-memory killer's lines name the game.	As linhas do encerrador de pouca memória citam o jogo.
+The game's own code called nn::diag abort.	O próprio código do jogo chamou nn::diag abort.
+The game stopped itself on one of its own checks.	O jogo parou sozinho em uma de suas próprias verificações.
+A file of the game or of its pack is missing or unreadable.	Um arquivo do jogo ou do pack está faltando ou ilegível.
+The game's files are missing or were moved.	Os arquivos do jogo estão faltando ou foram movidos.
+Check the game's folder in ⋯ › Folders, or tap ⋯ › Prepare again.	Verifique a pasta do jogo em ⋯ › Pastas, ou toque em ⋯ › Preparar de novo.
+The game's code lacks a symbol the host needs: the pack was made for another host.	Falta ao código do jogo um símbolo de que o host precisa: o pack foi feito para outro host.
+This game's prepared files do not fit this app version.	Os arquivos preparados deste jogo não servem para esta versão do app.
+Tap ⋯ › Prepare again on the game card.	Toque em ⋯ › Preparar de novo no card do jogo.
+The save folder holds an unfinished swap the host refuses to touch.	A pasta de saves tem uma troca inacabada que o host se recusa a tocar.
+An earlier save was interrupted, so the save is held back.	Um salvamento anterior foi interrompido, então o save ficou retido.
+Use ⋯ › Restore saves on the game card.	Use ⋯ › Restaurar saves no card do jogo.
+Another library uses the thread slot the host needs.	Outra biblioteca usa o slot de thread de que o host precisa.
+Something else on this phone uses a part of the system the app needs.	Outra coisa neste celular usa uma parte do sistema de que o app precisa.
+Restart the phone and start the game again.	Reinicie o celular e inicie o jogo de novo.
+The guest memory block could not be reserved at its address.	O bloco de memória do jogo não pôde ser reservado no seu endereço.
+The app could not reserve the memory the game needs.	O app não conseguiu reservar a memória de que o jogo precisa.
+Close other apps or restart the phone, then start the game again.	Feche outros apps ou reinicie o celular e inicie o jogo de novo.
+The host reached a FATAL: something it does not implement yet.	O host chegou a um FATAL: algo que ainda não implementa.
+The game asked for something Peanuts Native cannot do yet.	O jogo pediu algo que o app ainda não consegue fazer.
+Check Settings › Updates for a newer version. Share log helps.	Procure uma versão mais nova em Configurações › Atualizações. Compartilhar log ajuda.
+Android ended the process as not responding (ANR).	O Android encerrou o processo por não responder (ANR).
+Android closed the game because it stopped responding.	O Android fechou o jogo porque ele parou de responder.
+SIGKILL from the system without a reason; on many phones this is the low-memory killer.	SIGKILL do sistema sem motivo; em muitos celulares é o encerrador de pouca memória.
+Android closed the game without saying why, often to free memory.	O Android fechou o jogo sem dizer por quê, muitas vezes para liberar memória.
+Close other apps before playing.	Feche outros apps antes de jogar.
+Android ended the process (resources, or a signal).	O Android encerrou o processo (recursos, ou um sinal).
+Android closed the game.	O Android fechou o jogo.
+Start the game again.	Inicie o jogo de novo.
+The process ended without a crash line or an exit line.	O processo terminou sem linha de falha nem de saída.
+The game closed without saying why.	O jogo fechou sem dizer por quê.
+Start the game again. Share log helps.	Inicie o jogo de novo. Compartilhar log ajuda.
+# Switch 2 build status (Asterwake's Job.statusText and reasonText: English in its code, not in its resources)
+Paused: {}. {}.	Em pausa: {}. {}.
+by you	por você
+battery below 20 %: plug in the charger to go on	bateria abaixo de 20 %: conecte o carregador para continuar
+the phone reports it is too hot: it goes on when it has cooled	o celular diz que está quente demais: continua quando esfriar
+Android's daily limit for background work: open the app and tap Resume	o limite diário do Android para trabalho em segundo plano: abra o app e toque em Retomar
+Android did not let it start in the background: open the app and tap Resume	o Android não deixou começar em segundo plano: abra o app e toque em Retomar
+the app was updated with other shader tools: the shaders are translated again	o app foi atualizado com outras ferramentas de shaders: os shaders são traduzidos de novo
+Not started yet.	Ainda não começou.
+Interrupted at {}	Interrompido em {}

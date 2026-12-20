@@ -632,7 +632,8 @@ final class Ui {
             return this;
         }
 
-        Setting value(CharSequence s) { value.setText(s); value.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
+        Setting value(CharSequence s) { value.setText(s instanceof String ? dev.peanuts.ui.Lang.any(value.getContext(), (String) s) : s);   // 3DECKER-NX: in the app's language now: a value changed with no new layout (GPU clock after Battery saver) is not walked again
+            value.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
         /** What the setting needs before it works, in a short line of its own under the value (null: none), so the value still says what the setting does */
         Setting status(CharSequence s) { status.setText(s); status.setVisibility(s == null || s.length() == 0 ? View.GONE : View.VISIBLE); return this; }
         /** The tag on the tags' line (null: none); warn picks the warning tint (Ui.tag) */

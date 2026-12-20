@@ -296,7 +296,8 @@ final class ExitWatch {
                 String url = err != null && !err.doc.isEmpty() ? LogDigest.DOCS_BASE + err.doc : v == null ? null : v.docUrl();
                 String likely = LogDigest.likely(v, end.why);
                 FixFinder.Fix fix = FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
-                String text = err != null ? ExitNotice.errorMessage(rec.get("name"), err.player, err.todo, err.id) : ExitNotice.message(rec.get("name"), end.why, likely);
+                String text = err != null ? ExitNotice.errorMessage(rec.get("name"), dev.peanuts.ui.Lang.any(a, err.player), dev.peanuts.ui.Lang.any(a, err.todo), err.id)   // 3DECKER-NX: the catalogue's words in the app's language (i18n tables), not by the walk: "Name: sentence" splits at a game name's own ": "
+                        : ExitNotice.message(rec.get("name"), dev.peanuts.ui.Lang.any(a, end.why), likely);
                 String tip = turnipTip(a, rec, end);   // 3DECKER-NX: a crash after a while on Turnip (Mesa issue 7033: closes every 15-20 min, not on the system driver)
                 if (tip != null) text = text + "\n\n" + tip;
                 AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(ExitNotice.TITLE).setMessage(text)
@@ -331,7 +332,7 @@ final class ExitWatch {
                 if (log != null) b.setNeutralButton("Share log", (d, w) -> dev.peanuts.ui.BuildLogUi.shareLog(a, rec.get("title"), rec.get("name"), log, () -> a.shareLog(log, dg != null && dg.isFile() ? dg : null)));   // PEANUTS: asks between this run and the game's build when it has one (dev.peanuts.ui.BuildLogUi.shareLog)
                 if (v != null && (v.rule != null || err != null)) {
                     // What it means: the catalogue's cause with the technical line below it (small), or the log rule's meaning with its cause
-                    String meaning = err != null ? err.cause : v.meaning, detail = err != null ? err.tech : v.cause;
+                    String meaning = dev.peanuts.ui.Lang.any(a, err != null ? err.cause : v.meaning), detail = err != null ? err.tech : dev.peanuts.ui.Lang.any(a, v.cause);   // 3DECKER-NX: in the app's language (a styled text: the walk leaves it)
                     b.setNegativeButton("What it means", (d, w) -> {
                         CharSequence msg = ExitNotice.meaningMessage(meaning, detail);
                         if (detail != null && !detail.isEmpty() && meaning != null && !meaning.isEmpty()) {
