@@ -133,8 +133,11 @@ static struct { pthread_mutex_t m; pthread_cond_t c; uint64_t next, serving; str
     {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, 0, 0, 0}, {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, 0, 0, 0},
     {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, 0, 0, 0}, {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, 0, 0, 0}};
 static uint64_t g_core_lock_end;   // the lock applies until then (DM_CORE_LOCK_SECS from the main thread's start, default 20; 0 = for good): Xenoblade's heap race is at boot, and the lock's waits cost 2-3 hitches of 70-100 ms in 5 min of play
-static int core_preempt_env(void) { const char *e = getenv("DM_CORE_PREEMPT"); if (!e) return -1; return !strcmp(e, "lock") ? 2 : atoi(e); }   // DM_CORE_PREEMPT: 0 off, 1 the peer check, 2 or lock the core lock; -1 unset (the profile's core_preempt)
-static int core_lock_on(void) { if (g_core_lock < 0) { int v = core_preempt_env(); g_core_lock = v >= 0 ? v == 2 : DM_GAME_CORE_PREEMPT == 2; } return g_core_lock; }   // the profile's core_preempt lock, DM_CORE_PREEMPT overrides
+static int core_preempt_env(void) { const char *e = getenv("DM_CORE_PREEMPT"); if (!e) return -1; return !strcmp(e, "lock") ? 2 : !strcmp(e, "lock_always") ? 3 : atoi(e); }   // DM_CORE_PREEMPT: 0 off, 1 the peer check, 2 or lock the core lock; -1 unset (the profile's core_preempt)
+static int core_lock_on(void) { if (g_core_lock < 0) { int v = core_preempt_env(); g_core_lock = v >= 0 ? (v == 2 || v == 3) : (DM_GAME_CORE_PREEMPT == 2 || DM_GAME_CORE_PREEMPT == 3); } return g_core_lock; }
+// 3DECKER-NX: core_preempt lock_always (3) keeps the lock for the whole session: Super Mario Galaxy's Wii threads, all pinned to core 0, share GX's one FIFO writer pointer
+// (main+0x916050) as on the Wii's single CPU; running two of them at once let one clear it while another wrote a display list (water levels, SIGSEGV at 0x10)
+static int core_lock_always(void) { int v = core_preempt_env(); return v >= 0 ? v == 3 : DM_GAME_CORE_PREEMPT == 3; }   // the profile's core_preempt lock, DM_CORE_PREEMPT overrides
 static void core_lock_take(struct thr *t);
 static void core_lock_give(struct thr *t);
 // PEANUTS: A departing peer can notify waiters in dm_yield_to_core_peers on its same-core handoff.
@@ -1089,7 +1092,7 @@ uint32_t svc_thread_main_init(void) {
     pthread_setspecific(g_keythr, t);
     t->clk = -1; core_lock_take(t);   // PEANUTS: core lock
     if (core_lock_on()) {
-        const char *w = getenv("DM_CORE_LOCK_SECS"); long secs = w ? atol(w) : 20; g_core_lock_end = secs > 0 ? now_ns() + (uint64_t)secs * 1000000000ull : 0;
+        const char *w = getenv("DM_CORE_LOCK_SECS"); long secs = w ? atol(w) : core_lock_always() ? 0 : 20; g_core_lock_end = secs > 0 ? now_ns() + (uint64_t)secs * 1000000000ull : 0;
         LOG("DM_CORE_PREEMPT=lock: the guest threads of one core take turns, as on Horizon (a core's lock held in guest code, given up at SVCs; preempted by a higher priority)"); }
     guest_thread_set_id(t->id);   // main.c ran guest_thread_init before this, and no guest code has run yet
     plat_thread_set_name("0x1001 main thread");
