@@ -548,7 +548,7 @@ final class Profile {
             p.cameraAspects = c.length > 28 ? c[28] : "";
             // c[29] was time_of_day: the column stays, blank
             p.cheats = c.length > 30 && c[30].equals("1");
-            try { int maximum = c.length > 31 ? Integer.parseInt(c[31]) : 60; p.fpsLimitMax = maximum == 90 || maximum == 120 ? maximum : 60; } catch (NumberFormatException e) { p.fpsLimitMax = 60; }
+            try { int maximum = c.length > 31 ? Integer.parseInt(c[31]) : 60; p.fpsLimitMax = maximum == 30 || maximum == 90 || maximum == 120 ? maximum : 60; } catch (NumberFormatException e) { p.fpsLimitMax = 60; }
             p.fpsLocker = c.length > 32 ? c[32] : "";
             p.fpsLockerPlan = c.length > 33 ? c[33] : "";
             p.fpsLimitMin = c.length > 34 && "30".equals(c[34]) ? 30 : 20;

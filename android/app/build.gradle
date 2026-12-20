@@ -213,7 +213,7 @@ def fpsLimitMaxOf = { String game ->
     def rs = tsvRows(game, 'fps_limit_max')
     if (rs.isEmpty()) return ''
     def value = rs[0].size() > 1 ? rs[0][1].trim() : ''
-    if (!(value in ['60', '90', '120'])) throw new GradleException("$game: fps_limit_max must be 60, 90 or 120")
+    if (!(value in ['30', '60', '90', '120'])) throw new GradleException("$game: fps_limit_max must be 30, 60, 90 or 120")
     value
 }
 // Whether the game's DLSS runs on the host's stand-in upscaler (game.tsv dlss_standin rows): "1", or empty. The launcher's Upscaler row then offers the stand-in's modes, with

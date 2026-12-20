@@ -11,6 +11,7 @@ final class FrameRateCaps {
     static int[] rates(int maximum) {
         if (maximum >= 120) return new int[] {GAME_OWNED, 120, 90, 0, 45, 40, 30, 20};
         if (maximum >= 90) return new int[] {GAME_OWNED, 90, 0, 45, 40, 30, 20};
+        if (maximum > 0 && maximum <= 30) return new int[] {GAME_OWNED, 30, 20};   // 3DECKER-NX: fps_limit_max 30, a game that only runs right at 30 (Life is Strange Remastered, Lollipop Chainsaw RePOP)
         return new int[] {GAME_OWNED, 0, 45, 40, 30, 20};
     }
 
@@ -29,6 +30,7 @@ final class FrameRateCaps {
         if (value == GAME_OWNED) return GAME_OWNED;
         if (maximum >= 120 && value >= 120) return 120;
         if (maximum >= 90 && value >= 90) return 90;
+        if (maximum > 0 && maximum <= 30) return value >= 30 || value <= 0 ? 30 : 20;   // 3DECKER-NX: never above a 30 maximum
         return value <= 0 || value >= 60 ? 0 : value >= 45 ? 45 : value >= 40 ? 40 : value >= 30 ? 30 : 20;
     }
 
