@@ -1,5 +1,14 @@
 # Changelog de 3decker-NX
 
+## 1.5.5 (sin publicar)
+
+- **El nombre de la app ya no sale como «Dolphin Emulator»** en teléfonos en español o portugués (pasaba desde la 1.5.3 en el icono, en Recientes y en Ajustes de Android).
+- **Rayman Legends: Definitive Edition** ya no se cierra a los pocos segundos: el juego usa el decodificador de audio Opus de una forma que la app no atendía (reporte #61). Sin probar todavía en un teléfono.
+- **Borrar los datos de la app** cuenta bien las partidas de Switch 2 antes de borrarlas, y su ventana está en español y portugués.
+- **Más textos traducidos:** los avisos cortos de la app (unos 120) ya salen en español y portugués.
+- **Drivers:** la página principal de drivers también comprueba que el archivo descargado es el que publica GitHub.
+- **«Necesitamos más información»:** si la ventana se cerraba sin responder (al girar o plegar el teléfono), vuelve a salir la próxima vez que abras la app.
+
 ## 1.5.4 (2026-12-20)
 
 - **«Necesitamos más información»:** si el desarrollador tiene una pregunta sobre un reporte que enviaste, la app te la muestra al abrirla, con un cuadro para responder y el registro del juego. Tu respuesta se añade al reporte. Solo vale para reportes enviados desde esta versión.
