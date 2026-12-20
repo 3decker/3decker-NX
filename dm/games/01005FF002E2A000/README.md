@@ -27,6 +27,7 @@ On the Mac (2026-11-15, M4 Pro, macOS 27.2.1), from a fresh save, with the host 
 
 - RomFS: 17 files, 2.90 GB. Seven in the root (`bundle_nn.ipk` 2.6 GB and two smaller IPK archives, `.gf`, `.metapreload`, `.preres`, `.txt`), nine movies in `video/` (0.27 GB), one localisation file in `enginedata/localisation/`.
 - **Resolved: a black screen after boot, 27 programs `not in the shader map`.** The shaders are whole GLSLC outputs in the engine's `.fxb` effect files inside `bundle_nn.ipk` (zlib entries), where the split did not look: it found 8, all in `main` ([GLSLC outputs in UbiArt IPK archives](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#glslc-outputs-in-ubiart-ipk-archives)).
+- **3decker-NX:** up to 1.5.4 this tree's split had no IPK reader, so a phone build found the 8 shaders of `main` only (the black screen above). Since 1.5.5 `dm/gfx/tools/ssr_ipk.py` reads them (ported from Asterwake 3d0c21351, itself from seedds/nxnative); not yet run on the real game here.
 - **Current:** 5,893 shaders (pixel 5,276, vertex 617) from `enginedata/shaders/compiled/nx/` (`renderpct`, `afterfx`, `font`, `movie`), all translated for the Mac. `enginedata/shaders_dev/` holds a development build of the same effects, which the game does not ask for, and is left out.
 - **Open:** the prewarm list (`pso_manifest.tsv`) is empty.
 
