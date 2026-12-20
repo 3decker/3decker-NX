@@ -17,6 +17,8 @@
 - **Juegos de 32 bits:** más memoria por debajo de 4 GB (Luigi's Mansion 2 HD la necesita).
 - **Motor, para todos los juegos (de Peanuts, sin probar todavía en un teléfono):** menos caídas de fps en sesiones largas; la preparación de shaders se detiene si falta memoria en vez de cerrar el juego; más de 32 texturas por llamada, formatos de vértice 10-10-10-2 y videos sobre texturas que la GPU borró; Dragon Quest XI S ya no se cierra al iniciar por los registros de programa.
 - **Guardado más seguro:** un error al leer la carpeta de guardado ya no termina un guardado a medias ni borra archivos, y el aviso de «no se pudo guardar» sale en más casos.
+- **Drivers de GPU:** dos fuentes nuevas para descargar Turnip (Alliance-Sky para Peanuts y seph1709 para Adreno 6xx); nuevo ajuste por juego «Modo de dibujo de Turnip» (sysmem, gmem, nobin, noubwc, nolrz), visible solo con un driver Turnip; el aviso de volver al driver del teléfono sale tras dos cierres seguidos al iniciar, y una sola vez si eliges conservar el driver; y manteniendo pulsado el ícono de la app, «Elegir driver de GPU».
+- **Switch 2 (de Cherry Native, sin probar):** se aceptan los .nup con compresión LZ4 (codec 2) de otros empaquetadores; los juegos Unreal (Yoshi, Orbitals) usan memoria alineada a 64 KB como en Switch 1; y arreglos de arranque para The Witcher 3, Animal Crossing, Mario Party Jamboree y Hogwarts Legacy.
 
 ## 1.5.1 (2026-12-19)
 
