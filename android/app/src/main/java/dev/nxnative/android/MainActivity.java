@@ -1343,7 +1343,11 @@ public final class MainActivity extends Activity {
         List<File> found = PackFind.gamesIn(game);
         if (found.size() == 1) { gamePicked(found.get(0)); return; }
         if (found.isEmpty()) {
-            error(game + " has no main.npdm (base/exefs/, updates/<version>/exefs/ or exefs/), no .nup file and no game folder in it. Pick the game's own folder, its .nup file, or the folder that holds your games.");
+            // 3DECKER-NX: what is in the folder and where those files go (FolderHelp), not "no main.npdm"
+            new Thread(() -> {
+                String msg = FolderHelp.words(game, FolderHelp.look(game), dev.peanuts.ui.Lang.spanish(this));
+                runOnUiThread(() -> { if (!isFinishing()) error(msg); });
+            }, "nx-folder-help").start();
             return;
         }
         addAll(found, false);

@@ -3484,3 +3484,5 @@ Quick settings	Ajustes rápidos
 Performance overlay	Superposición de rendimiento
 Driver for this game	Driver de este juego
 Applies when the game starts again. Default follows the recommendation for this phone, else Settings.	Se aplica cuando el juego vuelve a arrancar. Predeterminado sigue la recomendación para este teléfono, si no, Ajustes.
+No games found in {}. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders there, then Rescan (Settings › Library).	No se encontraron juegos en {}. Pon ahí archivos NSP, NSZ, XCI, XCZ, .nup o carpetas de juegos extraídos, y luego toca Volver a buscar (Ajustes › Biblioteca).
+No games found in your {} game folders. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders in one of them, then Rescan (Settings › Library).	No se encontraron juegos en tus {} carpetas de juegos. Pon archivos NSP, NSZ, XCI, XCZ, .nup o carpetas de juegos extraídos en una de ellas, y luego toca Volver a buscar (Ajustes › Biblioteca).

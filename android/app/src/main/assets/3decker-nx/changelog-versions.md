@@ -19,6 +19,7 @@
 - **Controles:** en Mandos, cualquier mando puede pasar a ser el jugador 1.
 - **Juego al azar:** en Ordenar, abre un juego listo al azar.
 - **Home recuerda dónde estabas** al volver de Ajustes.
+- **Agregar juego explica qué hay en la carpeta:** si eliges una carpeta sin un juego que se pueda agregar, la app dice qué encontró (vacía, archivos comprimidos que hay que descomprimir, juegos de otra consola, NSP o XCI que lee la Biblioteca) y qué hacer, en vez de "no main.npdm". El aviso de Home sin juegos sale en español.
 - **Arreglos de Peanuts:** el juego ya no se queda trabado si falla un envío a la GPU, hilos más estables, texturas que no leen fuera de su memoria, mods en la tarjeta SD que no se sobrescriben, un empaquetador más seguro, y una compilación ya no retoma la que otra app dejó a medias.
 
 ## 1.4.9 (2026-12-19)
