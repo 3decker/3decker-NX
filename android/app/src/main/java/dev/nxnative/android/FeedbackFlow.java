@@ -101,6 +101,25 @@ final class FeedbackFlow {
         what.setMaxLines(5);
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         if (auto) box.group(what);
+        // 3DECKER-NX: another app where the game works (its name, version and fps): a lead to the fix that app has; one report line, works_elsewhere
+        String[] other = {null};
+        android.widget.EditText otherVer = new android.widget.EditText(a), otherFps = new android.widget.EditText(a);
+        if (auto && k != Feedback.Kind.WORKS) {
+            otherVer.setHint(t(a, "Its version (for example 1.2.0)")); otherVer.setSingleLine(true); otherVer.setVisibility(View.GONE);
+            otherFps.setHint(t(a, "fps there (optional)")); otherFps.setSingleLine(true); otherFps.setVisibility(View.GONE);
+            otherFps.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+            android.widget.Button pick = Ui.button(a, t(a, "Works in another app?"), Ui.Kind.TONAL, null);
+            pick.setOnClickListener(v -> {
+                String[] apps = OTHER_APPS.clone();
+                for (int i = 0; i < apps.length; i++) apps[i] = t(a, apps[i]);
+                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Where does it work?")).setItems(apps, (d, w) -> {
+                    other[0] = OTHER_APPS[w];
+                    pick.setText(t(a, "Works in:") + " " + apps[w]);
+                    otherVer.setVisibility(View.VISIBLE); otherFps.setVisibility(View.VISIBLE);
+                }).setNegativeButton("Cancel", null).show();
+            });
+            box.group(pick); box.group(otherVer); box.group(otherFps);
+        }
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
         attach.setText(t(a, "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
@@ -112,10 +131,23 @@ final class FeedbackFlow {
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, "This is what will be sent")).setView(box);
         if (auto) {
-            sh.setPositiveButton("Send", (d, w) -> send(a, k, title, report, what.getText().toString(), log != null && attach.isChecked() ? log : null));
+            sh.setPositiveButton("Send", (d, w) -> send(a, k, title, withElsewhere(report, other[0], otherVer.getText().toString(), otherFps.getText().toString()),
+                    what.getText().toString(), log != null && attach.isChecked() ? log : null));
             sh.setNeutralButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)));
         } else sh.setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)));
         sh.setNegativeButton("Cancel", null).show();
+    }
+
+    /** 3DECKER-NX: the apps a player can name in "Does it work in another app?" (Other: the player names it in What happened) */
+    static final String[] OTHER_APPS = {"Peanuts Native", "Asterwake", "Cherry Native", "Banana Native", "Eden", "Citron", "Sudachi", "Another app"};
+
+    /** The report with its works_elsewhere line ("Cherry Native 1.2.0, 60 fps"), or as it was when no app was picked */
+    static String withElsewhere(String report, String app, String ver, String fps) {
+        if (app == null) return report;
+        String v = ver == null ? "" : ver.replaceAll("[\\r\\n|]", " ").trim(), f = fps == null ? "" : fps.replaceAll("[^0-9]", "");
+        if (v.length() > 40) v = v.substring(0, 40);
+        if (f.length() > 3) f = f.substring(0, 3);
+        return report + "\nworks_elsewhere: " + app + (v.isEmpty() ? "" : " " + v) + (f.isEmpty() ? "" : ", " + f + " fps");
     }
 
     /** Send: the report to the Worker off the main thread; then a thank-you with the report's number, or Open GitHub when it could not be sent */
