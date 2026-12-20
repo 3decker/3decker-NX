@@ -19,6 +19,7 @@
 - **Guardado más seguro:** un error al leer la carpeta de guardado ya no termina un guardado a medias ni borra archivos, y el aviso de «no se pudo guardar» sale en más casos.
 - **Drivers de GPU:** dos fuentes nuevas para descargar Turnip (Alliance-Sky para Peanuts y seph1709 para Adreno 6xx); nuevo ajuste por juego «Modo de dibujo de Turnip» (sysmem, gmem, nobin, noubwc, nolrz), visible solo con un driver Turnip; el aviso de volver al driver del teléfono sale tras dos cierres seguidos al iniciar, y una sola vez si eliges conservar el driver; y manteniendo pulsado el ícono de la app, «Elegir driver de GPU».
 - **Switch 2 (de Cherry Native, sin probar):** se aceptan los .nup con compresión LZ4 (codec 2) de otros empaquetadores; los juegos Unreal (Yoshi, Orbitals) usan memoria alineada a 64 KB como en Switch 1; y arreglos de arranque para The Witcher 3, Animal Crossing, Mario Party Jamboree y Hogwarts Legacy.
+- **Adreno 610 a 639 (Snapdragon 680 y parecidos):** el driver recomendado es ahora un Turnip 27.0 (como Mr. Purple T31). El EOL-24.3.4 que recomendábamos solo da Vulkan 1.0 en estas GPU y los juegos no inician (gracias por el reporte).
 
 ## 1.5.1 (2026-12-19)
 

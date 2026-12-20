@@ -89,11 +89,13 @@ public final class DriverAdvice {
                     "Los drivers propios de las Adreno 640 a 660 no tienen funciones que los juegos necesitan (mapas de memoria fijos); Turnip sí.",
                     legacy ? "Also: Mr. Purple T19." : "Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.",
                     legacy ? "También: Mr. Purple T19." : "Android antiguo o un teléfono que no inicia juegos: la APK Legacy, que trae Turnip.", MEDIUM, PURPLE);
-            if (n >= 600) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip (Mr. Purple EOL-24.3.4)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip (Mr. Purple EOL-24.3.4)",
-                    "Adreno " + n + " is below what Switch games ask: Turnip is the only way most start, and expect them slow.",
-                    "La Adreno " + n + " está por debajo de lo que piden los juegos de Switch: Turnip es la única forma de que la mayoría inicie, y van a ir lentos.",
-                    legacy ? "Also: Mr. Purple EOL-24.3.4." : "The Legacy APK brings Turnip and lighter memory settings.",
-                    legacy ? "También: Mr. Purple EOL-24.3.4." : "La APK Legacy trae Turnip y ajustes de memoria más ligeros.", MEDIUM, PURPLE);
+            // a user report (2026-12, Adreno 610, OPPO CPH2363): Mr. Purple EOL-24.3.4 says Vulkan 1.0 there, with no timeline semaphores, dynamic rendering or
+            // texture tables, so every game fails its start-up check; a Turnip 27.0 build gave a picture
+            if (n >= 600) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip 27.0 (such as Mr. Purple T31)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip 27.0 (como Mr. Purple T31)",
+                    "Adreno " + n + " is below what Switch games ask: a Turnip 27.0 build is the only way most start, and expect them slow. Older Turnip (24.x, such as EOL-24.3.4) reports only Vulkan 1.0 here and games do not start.",
+                    "La Adreno " + n + " está por debajo de lo que piden los juegos de Switch: un Turnip 27.0 es la única forma de que la mayoría inicie, y van a ir lentos. Los Turnip viejos (24.x, como EOL-24.3.4) solo dan Vulkan 1.0 aquí y los juegos no inician.",
+                    legacy ? "Also: Mr. Purple T31." : "The Legacy APK brings Turnip 27.0 and lighter memory settings.",
+                    legacy ? "También: Mr. Purple T31." : "La APK Legacy trae Turnip 27.0 y ajustes de memoria más ligeros.", MEDIUM, PURPLE);
             return systemOnly("Adreno " + n);
         }
         if (g.contains("mali") || g.contains("immortalis")) {
@@ -119,6 +121,8 @@ public final class DriverAdvice {
 
     /** Whether an installed driver's name fits the advice (a Turnip build for a Turnip advice) */
     public static boolean fits(Advice a, String driverName) {
-        return a != null && !a.system && driverName != null && driverName.toLowerCase(Locale.ROOT).contains("turnip");
+        if (a == null || a.system || driverName == null || !driverName.toLowerCase(Locale.ROOT).contains("turnip")) return false;
+        // an advice for Turnip 27.0 is not met by an older Mesa (24.x, 25.x: EOL-24.3.4 says Vulkan 1.0 on an Adreno 610)
+        return !a.en.contains("27.0") || !Pattern.compile("(?<![\\d.])2[0-5]\\.\\d").matcher(driverName).find();
     }
 }
