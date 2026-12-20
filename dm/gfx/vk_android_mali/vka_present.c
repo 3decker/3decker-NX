@@ -13,6 +13,7 @@
 #include "vk_android.h"
 #include "../nvn/nvn_mtl.h"
 #include "vka_present_rot.h"
+#include "vka_acqwait.h"   // 3DECKER-NX: acquire timeouts in a row make a new swapchain, as the standard tree (first audit C-1)
 #include "vka_present_fsr.h"
 #include "vka_present_crt.h"   // PEANUTS: the CRT look
 #include "vka_present_sgsr.h"
@@ -135,6 +136,7 @@ static VkCommandPool g_ppool; static unsigned g_fi;
 static uint64_t g_refresh_ns, g_last_desired, g_drawable_ns;
 static uint64_t g_fg_acq_ns, g_fg_gpu_ns;   // PEANUTS(upstream-candidate): present-thread only: swapchain acquire and game GPU-fence waits over one game frame
 static int g_recreate;
+static int g_acq_to;   // 3DECKER-NX: acquires that timed out in a row (vka_acqwait.h)
 static struct { uint64_t n; double t; } g_pres[PRING];
 static VkSurfaceTransformFlagBitsKHR g_pre = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;   // the swapchain's preTransform
 static VkImageView g_sview[MAXIMG];   // the swapchain images as colour attachments (pre-rotation, FSR, the overlay)
@@ -1148,6 +1150,11 @@ static int present_one(const pq_item *it) {
     g_fg_acq_ns += acq_dt;   // PEANUTS(upstream-candidate): per-game-frame swapchain acquire wait
     if (r == VK_ERROR_OUT_OF_DATE_KHR) { g_recreate = 1; vka_tex_drop(im); return 0; }
     if (r == VK_SUBOPTIMAL_KHR) suboptimal();   // presented this once; the next present recreates when the size or the rotation changed
+    if (vka_acq_timeout(&g_acq_to, r == VK_TIMEOUT)) {   // 3DECKER-NX: the presentation engine gives no image back: a new swapchain at the next present, not 1 fps for the rest of the run
+        static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("vkAcquireNextImageKHR timed out %d times in a row: a new swapchain", VKA_ACQ_TIMEOUTS);
+        g_recreate = 1;
+    }
+    if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("vkAcquireNextImageKHR");   // 3DECKER-NX: reported, as the standard tree
     if (r && r != VK_SUBOPTIMAL_KHR) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("vkAcquireNextImageKHR %d", r); vka_tex_drop(im); return 0; }
     vk.vkResetFences(V.dev, 1, &g_fr[k].fence);
     VkCommandBuffer cb = g_fr[k].cb; vk.vkResetCommandBuffer(cb, 0);
