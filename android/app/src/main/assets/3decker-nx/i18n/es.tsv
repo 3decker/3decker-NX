@@ -3555,3 +3555,7 @@ Lowers the resolution scale while the phone is hot	Baja la escala de resolución
 Heat guard: lower it when the phone gets hot	Protección térmica: bajarla cuando el teléfono se calienta
 When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.	Cuando el teléfono se calienta, la escala de resolución baja un paso cada vez mientras se juega (nunca por debajo de 0.5x) y vuelve a subir cuando se ha enfriado. Tu ajuste guardado no cambia.
 The phone is hot: resolution scale lowered to {} for now. It goes back up when the phone cools down.	El teléfono está caliente: escala de resolución bajada a {} por ahora. Vuelve a subir cuando el teléfono se enfríe.
+# Report saved without a browser
+Save to Downloads	Guardar en Descargas
+Saved in Downloads: {}	Guardado en Descargas: {}
+The report could not be saved in Downloads: {}	No se pudo guardar el informe en Descargas: {}
