@@ -1,5 +1,10 @@
 # Changelog de 3decker-NX
 
+## 1.5.4 (2026-12-20)
+
+- **«Necesitamos más información»:** si el desarrollador tiene una pregunta sobre un reporte que enviaste, la app te la muestra al abrirla, con un cuadro para responder y el registro del juego. Tu respuesta se añade al reporte. Solo vale para reportes enviados desde esta versión.
+- **Reportes más útiles cuando un juego se cierra:** el registro que se adjunta guarda siempre la parte del cierre (dónde y en qué hilo falló), que antes se perdía en juegos grandes como Zelda: Breath of the Wild. Si un reporte es demasiado grande, se envía con un registro más corto en vez de sin registro.
+
 ## 1.5.3 (2026-12-20)
 
 - **Super Mario Galaxy:** ya no se cierra en los niveles de agua. Los hilos del juego de Wii, que en la Switch se turnan en un solo núcleo, corrían a la vez en el teléfono y uno borraba el puntero de gráficos que otro estaba usando. Ahora se turnan como en la consola. Sin probar todavía en un teléfono: si se sigue cerrando, repórtalo.
