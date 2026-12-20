@@ -146,8 +146,18 @@ static void pcache_open(void) {
         fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
         if (sz > 32 && sz < (64l << 20) && (data = malloc((size_t)sz)) && fread(data, 1, (size_t)sz, f) == (size_t)sz) n = (size_t)sz;
         fclose(f);
-        uint32_t hl = 0, ver = 0;   // (the driver checks the device and its own UUID in the header itself, and ignores another one's data)
+        uint32_t hl = 0, ver = 0;
         if (n) { memcpy(&hl, data, 4); memcpy(&ver, (uint8_t *)data + 4, 4); if (hl < 32 || ver != VK_PIPELINE_CACHE_HEADER_VERSION_ONE) n = 0; }
+        // 3DECKER-NX: the header's GPU and cache UUID (bytes 8-31) must be this driver's, which an empty cache of its own says (the device here may be a guest
+        // game's, without the replay's properties): another driver's data (one updated under the same folder name, the system's after an Android update) is not handed
+        // over, as vka_pso.c and vka_guest.c do, rather than trusting every driver to ignore it
+        VkPipelineCacheCreateInfo pci = {VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO};
+        VkPipelineCache probe = VK_NULL_HANDLE; uint8_t own[32]; size_t on = sizeof own;
+        if (n && !vk.vkCreatePipelineCache(V.dev, &pci, NULL, &probe)) {
+            VkResult pr = vk.vkGetPipelineCacheData(V.dev, probe, &on, own);
+            if ((pr == VK_SUCCESS || pr == VK_INCOMPLETE) && on >= 32 && memcmp((uint8_t *)data + 8, own + 8, 24)) { VLOG("lsfg: pipeline cache %s is another driver's: started empty", g_pc_path); n = 0; }
+            vk.vkDestroyPipelineCache(V.dev, probe, NULL);
+        }
     }
     VkPipelineCacheCreateInfo ci = {VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO, .initialDataSize = n, .pInitialData = n ? data : NULL};
     VkResult r = vk.vkCreatePipelineCache(V.dev, &ci, NULL, &g_pc);
