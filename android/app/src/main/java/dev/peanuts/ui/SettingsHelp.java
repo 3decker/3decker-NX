@@ -60,6 +60,8 @@ public final class SettingsHelp {
         put(m, "Dynamic resolution", "Lets a game draw smaller while a scene is heavy, so its frame rate holds.", "40%");
         put(m, "Frame rate cap", "The highest frame rate games run at. A lower cap saves battery and keeps the device cooler.", "60 fps");
         put(m, "Frame generation", "Draws frames between the game's own, for smoother motion with a little more input delay. Uses your Lossless.dll if you have one, else the built-in engine.", "Off");
+        put(m, "Light mode for older phones", "For older phones: games start at a lower resolution scale (0.75x, or 0.5x on the slowest), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.", "Automatic");   // 3DECKER-NX (LightMode)
+        put(m, "Heat guard", "When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.", "Off, on in Light mode");   // 3DECKER-NX (ThermalGuard)
         put(m, "Use fast cores", "Keeps the game's busiest threads off the small cores of the processor. Faster, and a little warmer.", "Off");
         put(m, "Overlay", "Shows the frame rate and other values over the game. Tap the row to pick what it shows.", "On");
         // Controls
@@ -110,6 +112,9 @@ public final class SettingsHelp {
         put(m, "Check my game files", "Reads a piece of each game file in your folders and lists the ones damaged while copying (a text-mode copy, a wrong header), with what to do.", null);   // 3DECKER-NX
         put(m, "Does my game work?", "Search the games this app has a profile for, Switch 1 and Switch 2, by name or title ID, before you download one.", null);   // 3DECKER-NX
         put(m, "Request a game", "Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions.", null);   // 3DECKER-NX
+        put(m, "Suggest an improvement", "Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.", null);   // 3DECKER-NX (SuggestIdea)
+        put(m, "Help chat", "Opens the help page in the app's language: answers to common questions, and a way to ask the developer.", null);   // 3DECKER-NX (SuggestIdea)
+        put(m, "Game compatibility", "Opens the table of which games work, and on which GPUs, built from players' reports.", null);   // 3DECKER-NX (SuggestIdea)
         put(m, "Changelog", "What the version of the app you have brought. It comes from the app's releases on GitHub once and is kept, so it shows without internet after that.", null);
         put(m, "Build kits", "A game's build kit holds its shader list and fixes. The app downloads it from its releases on GitHub to build the game, and keeps it. Ready ahead, a build starts at once and works without internet. Allow unsigned build kits, off unless you turn it on, also takes kit files no release names, each only after you say yes to it; the project has not checked them.", "For my games");
         put(m, "Mod kits", "A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.", "Off");
