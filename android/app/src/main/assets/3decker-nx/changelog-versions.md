@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.5.1 (sin publicar)
+## 1.5.1 (2026-12-19)
 
 - **Borrar carpetas de guardado:** cuando un juego (de Switch 1 o Switch 2) intenta borrar una carpeta que todavía tiene archivos, recibe la respuesta de la consola (carpeta no vacía) y no un error desconocido, así puede borrarla por completo. Corrección tomada de Lichii.
 - **Correcciones de Switch 2 tomadas de Lichii (sin probar en un teléfono):** Kirby Air Riders ya no debería congelarse en el menú al cambiar los vídeos de muestra; Pokémon Pokopia recibe el nombre escrito completo en UTF-8 (no solo la primera letra); Orbitals ordena la memoria compartida de sus partículas para que la aurora se vea bien. Los arreglos del agua de Splatoon Raiders y de la música por encima de 60 fps de Ocarina of Time no aplican todavía aquí.
