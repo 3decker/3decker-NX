@@ -225,7 +225,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.2.2.1 includes 243 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.2.2.1 includes 244 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -329,6 +329,7 @@ Peanuts Native 0.2.2.1 includes 243 games. The Companion column shows whether a 
 | LEGO MARVEL Super Heroes | `01006F600FFC8000` | 1.0.1 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | Life is Strange Remastered | `0100DC301186A000` | 1.0.0 | No |  |
 | LIVE A LIVE | `0100C29017106000` | 1.0.0 | No |  |
+| LOLLIPOP CHAINSAW RePOP | `0100DD301A686000` | 1.0.0 | No |  |
 | Luigi's Mansion 2 HD | `010048701995E000` | 1.0.0 | No |  |
 | Luigi's Mansion 3 | `0100DCA0064A6000` | 1.4.0 | No |  |
 | Mario & Luigi: Brothership | `01006D0017F7A000` | 1.0.1 | Yes | <a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |

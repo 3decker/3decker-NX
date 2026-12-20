@@ -244,7 +244,8 @@
     "010075D00E8BA000",
     "010080001783A000",
     "0100276019E96000",
-    "010015401F89E000"
+    "010015401F89E000",
+    "0100DD301A686000"
   ],
   "games": [
     {
@@ -2455,6 +2456,26 @@
       "aka": [],
       "profile": "dm/games/0100C29017106000/game.tsv",
       "note": "dm/games/0100C29017106000/README.md"
+    },
+    {
+      "title_id": "0100DD301A686000",
+      "name": "LOLLIPOP CHAINSAW RePOP",
+      "profile_name": "LOLLIPOP CHAINSAW RePOP",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100DD301A686000/game.tsv",
+      "note": "dm/games/0100DD301A686000/README.md"
     },
     {
       "title_id": "010048701995E000",
