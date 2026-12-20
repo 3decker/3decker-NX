@@ -164,6 +164,8 @@ final class FeedbackFlow {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"number\":(\\d+)").matcher(reply);
             if (got == 200 && m.find()) {
                 String n = m.group(1);
+                java.util.regex.Matcher km = java.util.regex.Pattern.compile("\"key\":\"([0-9a-f]{32})\"").matcher(reply);
+                if (km.find()) FollowUp.remember(a, n, km.group(1), report);   // 3DECKER-NX: so the developer can ask about it later (FollowUp)
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
                         .setMessage(t(a, "Report #{} was sent. Each week the reports are read to improve the settings for every phone.").replace("{}", n))
                         .setPositiveButton("OK", null)

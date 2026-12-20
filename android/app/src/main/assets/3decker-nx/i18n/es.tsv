@@ -3667,3 +3667,11 @@ Too many messages today. Try again tomorrow.	Demasiados mensajes hoy. Inténtalo
 Check the internet connection and try again.	Revisa la conexión a internet e inténtalo de nuevo.
 Game compatibility	Compatibilidad de juegos
 Which games work, and on which GPUs, from players' reports	Qué juegos funcionan y en qué GPUs, según los reportes de los jugadores
+We need more information	Necesitamos más información
+The developer has a question about your report #{}:	El desarrollador tiene una pregunta sobre tu reporte #{}:
+Your answer (optional)	Tu respuesta (opcional)
+Attach the game's newest log (without file names, folders or keys): play until the problem happens again first, then answer	Adjuntar el registro más reciente del juego (sin nombres de archivos, carpetas ni claves): primero juega hasta que vuelva a pasar el problema y luego responde
+Your answer is added to the public report on GitHub.	Tu respuesta se añade al reporte público en GitHub.
+Write an answer or attach the log.	Escribe una respuesta o adjunta el registro.
+Thank you! Your answer was added to report #{}.	¡Gracias! Tu respuesta se añadió al reporte #{}.
+Could not send it. It will be asked again at the next start.	No se pudo enviar. Se volverá a preguntar la próxima vez que abras la app.
