@@ -7,6 +7,9 @@
 - **Protección térmica** (apagada de inicio, en Ajustes › Gráficos y en la pestaña Rendimiento del juego): cuando el teléfono se calienta baja un paso la escala de resolución, nunca por debajo de 0.5x, y la vuelve a subir al enfriarse.
 - **Aviso de versión sin probar:** «No volver a mostrar para este juego». Y si un juego sin perfil es de otra región, el aviso dice qué ID de título y versión espera el perfil.
 - **Reportes:** si no se pueden enviar, se pueden guardar en Descargas.
+- **Arreglos por juego (de Peanuts, sin probar todavía en un teléfono):** Pokémon Legends: Arceus a 60 fps (lanzamientos, combates, escenas, diálogos y menús con su ritmo normal); Super Mario Bros. Wonder (los diálogos ya no se quedan parados a 90/120 fps); Pokémon Espada (el Dinamax termina en las incursiones a 60 fps; hay que volver a preparar el juego); Leyendas Pokémon: Z-A (salir de escaleras y aterrizar a 40–45 fps); Tears of the Kingdom (vuelven la lluvia y el humo); Ōkami HD (la escena inicial se dibuja con el driver de Qualcomm); EA SPORTS FC 27 (dos sombreados corregidos; hay que volver a preparar el juego).
+- **DRAGON BALL Sparking! ZERO:** nueva opción «Arreglo de cámara lenta», recomendada y activada, que en las pruebas de otros jugadores mantuvo los 60 fps.
+- **Nuevas versiones:** Trails in the Sky 2nd Chapter 1.0.5, Octopath Traveler 0 1.0.6, Super Mario 3D World 1.1.0 y Village in the Shade 1.0.0.
 
 ## 1.5.1 (2026-12-19)
 
