@@ -3521,3 +3521,35 @@ Until {}	Faltan para {}
 At midnight it turns to Happy {}.	A medianoche cambia a Feliz {}.
 Happy {}	Feliz {}
 Thanks for playing with 3decker-NX this year.	Gracias por jugar con 3decker-NX este año.
+# Controls: a button that stays pressed, turbo and macros (upstream #3543)
+Mode	Modo
+Pressed while you hold it (default)	Pulsado mientras lo mantienes (predeterminado)
+Stays pressed until you tap it again	Queda pulsado hasta que lo toques otra vez
+Turbo: presses again and again	Turbo: pulsa una y otra vez
+Turbo: once a second while you hold it	Turbo: una vez por segundo mientras lo mantienes
+Turbo: once a second until you tap it again	Turbo: una vez por segundo hasta que lo toques otra vez
+Turbo: once in {} seconds while you hold it	Turbo: una vez cada {} segundos mientras lo mantienes
+Turbo: once in {} seconds until you tap it again	Turbo: una vez cada {} segundos hasta que lo toques otra vez
+Turbo: {} times a second while you hold it	Turbo: {} veces por segundo mientras lo mantienes
+Turbo: {} times a second until you tap it again	Turbo: {} veces por segundo hasta que lo toques otra vez
+Turbo: {} times in {} seconds while you hold it	Turbo: {} veces en {} segundos mientras lo mantienes
+Turbo: {} times in {} seconds until you tap it again	Turbo: {} veces en {} segundos hasta que lo toques otra vez
+Macro: one tap presses several buttons in turn	Macro: un toque presiona varios botones uno tras otro
+Macro: 1 step played by one tap	Macro: 1 paso que se reproduce con un toque
+Macro: {} steps played by one tap	Macro: {} pasos que se reproducen con un toque
+{}: how it presses	{}: cómo presiona
+Tap to start, tap again to stop (no need to hold)	Toca para empezar y otra vez para parar (sin mantener)
+Turbo: press	Turbo: presionar
+times in	veces en
+second(s)	segundo(s)
+Macro: tap a step to change it	Macro: toca un paso para cambiarlo
+Add a step	Agregar un paso
+Step {} presses	Paso {}: botones
+Step {}: {}	Paso {}: {}
+{}.  {}:  hold {} ms	{}.  {}:  mantener {} ms
+{}.  {}:  hold {} ms, then the next at once	{}.  {}:  mantener {} ms, y el siguiente al instante
+{}.  {}:  hold {} ms, then wait {} ms	{}.  {}:  mantener {} ms, y esperar {} ms
+Hold the button for	Mantener el botón durante
+Wait before the next step	Esperar antes del siguiente paso
+1000 ms is 1 second. If the game misses a press, make the hold or the wait longer.	1000 ms es 1 segundo. Si el juego no detecta una pulsación, alarga el tiempo de mantener o de espera.
+No room for this: a screen takes at most {} buttons, sticks and D-pads, and each button that a turbo or macro presses counts too	No hay espacio: una pantalla admite como máximo {} botones, sticks y crucetas, y cada botón que presiona un turbo o una macro también cuenta
