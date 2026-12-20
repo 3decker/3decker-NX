@@ -96,6 +96,18 @@ uint64_t vka_stamp(void) { return atomic_fetch_add_explicit(&g_stamp, 1, memory_
 int nvn_dpool_base(const void *pool, int tex);   // hle_nvn.c: where a descriptor pool's IDs start in the host table
 int nvn_dpool_base_first(const void *pool, int tex, int *first);   // PEANUTS(upstream-candidate): hle_nvn.c: the base and the first ID with host entries (256 for a small pool), under one lock
 static int prog_ps(const prog_t *p, vka_progsh *ps);   // PEANUTS: a program's shaders by its serial (below, beside resolve)
+// The binding a BindProgram record gives the queue: its own copy of the record's program (nvn_progsnap.h nvn_prog_own), one per bind   // 3DECKER-NX: as the standard tree (8909cf097; first audit C-2)
+static const prog_t *own_prog(vka_dstate *d, const prog_t *p) {
+    const prog_t *refs[VKA_NSTAGE + 1];
+    for (int st = 0; st < VKA_NSTAGE; st++) refs[st] = d->bst[st];
+    refs[VKA_NSTAGE] = d->cprog;
+    return nvn_prog_own(d->pown, VKA_NSTAGE + 2, refs, VKA_NSTAGE + 1, p);
+}
+// After a queue state was copied whole from another (vka_exec.c): its bindings name the copies in its own pool, not in the one it was copied from
+void vka_dstate_moved(vka_dstate *to, const vka_dstate *from) {
+    for (int st = 0; st < VKA_NSTAGE; st++) to->bst[st] = nvn_prog_moved(to->bst[st], from->pown, to->pown, VKA_NSTAGE + 2);
+    to->cprog = nvn_prog_moved(to->cprog, from->pown, to->pown, VKA_NSTAGE + 2);
+}
 static _Atomic uint64_t g_m11_def_calls, g_m11_def_cpugpu, g_m11_def_plat, g_m11_def_fail, g_m11_def_h0, g_m11_def_hnz;
 static _Atomic uint64_t g_m11_desc_tot, g_m11_desc_tid0, g_m11_desc_noview, g_m11_desc_ph;
 static _Atomic uint64_t g_m11c_dup_passes, g_m11c_dup_slots, g_m11c_dup_dropped, g_m11c_dup_both_active, g_m11c_dup_neither_active, g_m11c_dup_split;
@@ -108,12 +120,13 @@ int vka_state_op(vka_dstate *d, uint32_t op, const void *a) {
         if (b != (tex ? d->b.tex_base : d->b.samp_base) && VKA_ENV("DM_VK_SAMP_LOG", 0)) { static _Atomic int n_; if (atomic_fetch_add(&n_, 1) < 40) VLOG("%s pool bound at replay: base %d (was %d)", tex ? "texture" : "sampler", b, tex ? d->b.tex_base : d->b.samp_base); }   // PEANUTS: DM_VK_SAMP_LOG: the first 40 changes of the bound pools
         if (tex) d->b.tex_base = b, d->b.tex_first = lo; else d->b.samp_base = b, d->b.samp_first = lo; break; }   // PEANUTS(upstream-candidate)
     case OP_BIND_PROGRAM: { const p_bind_program *b = a;
-        if (b->stages & 0x20) d->cprog = b->prog;
+        const prog_t *bp = own_prog(d, b->prog);   // the queue's own copy: the record's is in the game's command memory, the binding lasts into later submissions (3DECKER-NX: 8909cf097)
+        if (b->stages & 0x20) d->cprog = bp;
         unsigned m = (unsigned)b->stages;
         // PEANUTS: a program with no vertex shader leaves the vertex stage bound (vka_bindprog.h: Maxwell cannot disable it; nn::gfx binds one-stage programs with 0x1f)
-        if (b->prog && (m & 1)) { vka_progsh ps; int known = prog_ps(b->prog, &ps) && !(ps.bad & VKA_BAD_MISSING);
+        if (bp && (m & 1)) { vka_progsh ps; int known = prog_ps(bp, &ps) && !(ps.bad & VKA_BAD_MISSING);
             m = vka_bindprog_mask(m, 1, known, known && (ps.sh[0] || (ps.bad & 1)), known && (ps.sh[6] || ps.sh[7] || (ps.bad & 0xc0))); }
-        for (int st = 0; st < VKA_NSTAGE; st++) if (st != 5 && (m >> st & 1)) d->bst[st] = b->prog;   // NVN binds per stage (nvn_mtl.m bind_stages); 6 / 7: NVN2's task and mesh
+        for (int st = 0; st < VKA_NSTAGE; st++) if (st != 5 && (m >> st & 1)) d->bst[st] = bp;   // NVN binds per stage (nvn_mtl.m bind_stages); 6 / 7: NVN2's task and mesh
         break; }
     case OP_BIND_STATE: {
         const p_bind_state *b = a; blend_st bs;
@@ -1780,6 +1793,7 @@ static void rt_peek(const char *what, int i, const tex_t *t, const vka_img *im, 
          im ? (unsigned long long)im->serial : 0ULL, im ? (const void *)im->mem : NULL, im ? im->w : 0, im ? im->h : 0, im ? im->layers : 0, im ? im->levels : 0);
 }
 uint64_t nvn_sparse_run(uint64_t addr, uint64_t len, uint64_t *physical);
+uint64_t nvn_buf_span(uint64_t addr);   // nvn_pool.c: the bytes from addr to the end of the smallest live NVN buffer object over it (0: none)   // 3DECKER-NX: as the standard tree (8ff06b788)
 // PEANUTS: DM_VK_SB_UNBOUNDED (default 1, every game; 0: the declared size, as before): a storage buffer is bound with its whole placed run (up to the device's range)
 // whatever size the game declares, as a size of 0 is. The Switch does not bounds-check a shader's global memory, so a game can declare a size smaller than what its
 // shader reads and writes; Vulkan's range drops those stores and reads zeros. INAZUMA ELEVEN: Victory Road binds its luminance chain's buffers with size 4 and averages
@@ -2271,6 +2285,16 @@ static int csa_find(uint16_t binding, uint16_t elem, VkImageView *v, VkFormat *f
     return 0;
 }
 // PEANUTS end
+// PEANUTS: an unsized storage buffer's stores (r[i].size == 0: its address read from a uniform buffer, SBUF_UBO): the first few distinct addresses with the bytes tracked
+// over them, the bound range and what nvn_buf_span found (0: no NVN buffer object holds the address, the whole bound range is tracked)   // 3DECKER-NX: as the standard tree (8ff06b788)
+static void sb_unsized_note(uint64_t addr, uint64_t tracked, uint64_t bound, uint64_t span) {
+    static struct { uint64_t addr, tracked; } seen[8]; static int ns;
+    for (int i = 0; i < ns; i++) if (seen[i].addr == addr && seen[i].tracked == tracked) return;
+    if (ns >= 8) return;
+    seen[ns].addr = addr; seen[ns].tracked = tracked; ns++;
+    VLOG("unsized storage buffer write at %#llx: %llu bytes tracked of %llu bound (nvn_buf_span %llu)", (unsigned long long)addr,
+         (unsigned long long)tracked, (unsigned long long)bound, (unsigned long long)span);
+}
 static int stage_writes(const vka_dstate *d, int st, const vka_shader *sh, const vka_res *r, int n, int pool, c0_at *c0) {
     int tbuf_gw = vka_tex_gw_tbuf_pending(0, UINT64_MAX);   // PEANUTS(upstream-candidate)
     for (int i = 0; i < n; i++) {
@@ -2297,9 +2321,14 @@ static int stage_writes(const vka_dstate *d, int st, const vka_shader *sh, const
                     // the CPU sees there are the frame before's, or leftover memory, until that work is done. Until this was the default, the profile key sb_gw turned it
                     // on per game (Hyrule Warriors: Age of Calamity, Fire Emblem: Three Houses); it no longer changes anything. DM_VK_SB_GW=0 turns it off (diagnostic)
                     // 3DECKER-NX: as the standard tree (d5d0f9c63): DM_VK_SB_UNBOUNDED widens the descriptor for shader access, but writes are tracked over the declared
-                    // size, so textures later in the pool are not uploaded again every frame (Trails in the Sky, igawa6#2614); an unsized buffer still tracks the whole range
-                    uint64_t gw_bytes = r[i].size && r[i].size < bi->range ? r[i].size : bi->range;
+                    // size, so textures later in the pool are not uploaded again every frame (Trails in the Sky, igawa6#2614)
+                    // 3DECKER-NX: as the standard tree (8ff06b788): an unsized buffer (r[i].size == 0) that is an NVN buffer object (nvn_buf_span) tracks only the bytes
+                    // from the bind to the end of that buffer (Wolfenstein II: The New Colossus re-uploaded 219 MB of CPU-backed textures after every submission); no
+                    // buffer object over the address: the bound range, as before
+                    uint64_t want = r[i].size ? r[i].size : nvn_buf_span(r[i].addr);
+                    uint64_t gw_bytes = want && want < bi->range ? want : bi->range;
                     if (vka_tbuf_sb_tb(r[i].size, VKA_ENV("DM_VK_SB_GW", 1))) vka_tex_gw_tbuf(r[i].addr, gw_bytes); else vka_tex_gw_opaque(r[i].addr, gw_bytes);
+                    if (!r[i].size) sb_unsized_note(r[i].addr, gw_bytes, bi->range, want);
                 }
                 if (ok && storage) sb_peek_note(sh->key, st, &r[i]);
                 if (ok && !storage) ub_peek_note(sh->key, st, &r[i]);
@@ -3729,9 +3758,23 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
         { uint32_t g = atomic_load_explicit(&vka_env_gen, memory_order_relaxed);
           if (g != blgen) { blgen = g; nblk = 0; for (const char *q = getenv("DM_VK_BIND_LOG"); q && *q && nblk < 64;) { char *e; unsigned long long k = strtoull(q, &e, 16); if (e == q) break; blk[nblk++] = k; q = *e == ',' ? e + 1 : e; } } }
         for (int i = 0; i < nblk && !hit; i++) hit = (sh[0] && blk[i] == sh[0]->key) || (sh[1] && blk[i] == sh[1]->key);
-        if (hit && atomic_fetch_add(&nb, 1) < 12)
+        // 3DECKER-NX: as the standard tree (eb81b3acc). PEANUTS: the cap is per (vertex, pixel) shader pair, DM_VK_BIND_LOG_N draws each (default 12; up to 64 pairs, then the old shared cap of 12): the first 12 draws in
+        // all were one frequent pair's (12 draws of 1ccc79259434b0ce / 4ee0c8b51bec5171), and a rarer pair with the same vertex shader (the composite) never came.
+        // Each logged draw has a head line (the pair, its count, colour target 0, the pass open or not), and a uniform buffer of the pixel stage its first 8 words as floats
+        static struct { uint64_t vs, ps; int n; } bp[64]; static int nbp;
+        int bl_n = hit ? VKA_ENV("DM_VK_BIND_LOG_N", 12) : 0, bl_k = -1, bl_go = 0;
+        if (hit) { uint64_t kv = sh[0] ? sh[0]->key : 0, kp = sh[1] ? sh[1]->key : 0;
+            for (int i = 0; i < nbp; i++) if (bp[i].vs == kv && bp[i].ps == kp) { bl_k = i; break; }
+            if (bl_k < 0 && nbp < 64) { bl_k = nbp++; bp[bl_k].vs = kv; bp[bl_k].ps = kp; bp[bl_k].n = 0; }
+            bl_go = bl_k >= 0 ? (bp[bl_k].n < bl_n && ++bp[bl_k].n) : atomic_fetch_add(&nb, 1) < 12;   // the count stops at the cap
+            if (bl_go) { const tex_t *t0 = has_rt && rt->n > 0 ? rt->color[0] : NULL;   // (the game's descriptor: no image made here, a pass may be open)
+                VLOG("bind log: draw vs %016llx ps %016llx (draw %d of this pair; up to %d: DM_VK_BIND_LOG_N), colour target 0 %ux%u NVN format %#x, %d colour targets, pass %s",
+                     (unsigned long long)kv, (unsigned long long)kp, bl_k >= 0 ? bp[bl_k].n : 0, bl_n, t0 ? t0->d.width : 0, t0 ? t0->d.height : 0, t0 ? t0->d.format : 0, has_rt ? rt->n : 0, R.on ? "open" : "not open"); } }
+        if (bl_go)
             for (int st = 0; st < VKA_NSTAGE; st++) if (sh[st]) for (int i = 0; i < g_wk.n[st]; i++) { const vka_res *x = &g_wk.r[st][i]; char why[320] = "";
                 if ((x->what == VKA_R_TEX || x->what == VKA_R_IMG) && x->tid) vka_tex_id_desc(x->tid, why, sizeof why);
+                else if (st == 1 && x->what == VKA_R_BUF && x->desc == VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER && x->addr) { float w8[8];   // PEANUTS: its first words (a texel size, a uv scale)
+                    if (rd_cb(NULL, x->addr, w8, sizeof w8)) snprintf(why, sizeof why, "first words %g %g %g %g | %g %g %g %g", w8[0], w8[1], w8[2], w8[3], w8[4], w8[5], w8[6], w8[7]); }
                 VLOG("bindings of draw %016llx stage %d: binding %u elem %u what %u desc %u dim %#x flags %#x tid %d sid %d addr %#llx size %#llx %s", (unsigned long long)sh[st]->key, st,
                      x->binding, x->elem, x->what, x->desc, x->dim, x->flags, x->tid, x->sid, (unsigned long long)x->addr, (unsigned long long)x->size, why); }
     }

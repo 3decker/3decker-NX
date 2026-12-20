@@ -11,6 +11,7 @@
 #include <string.h>
 #include <stdlib.h>   // PEANUTS: getenv/atoi (vka_red_repeat)
 #include "../nvn/nvn_obj.h"
+#include "../nvn/nvn_progsnap.h"   // vka_dstate.pown: the queue's own copies of the programs it binds (3DECKER-NX: as the standard tree, 8909cf097; first audit C-2)
 #include "../../host/dm.h"
 #include "vka_fmtlist.h"
 #include "vka_soft.h"
@@ -218,7 +219,7 @@ void vka_rp_exec(const uint8_t *handle, uint64_t fence);   // fence: the submiss
 uint64_t vka_rp_sub_commit(uint64_t reserved);
 void vka_rp_queue_activate(uint64_t serial);
 void vka_rp_queue_forget(uint64_t serial);
-void vka_rp_prog_forget(const prog_t *p);   // a finalized program leaves every queue's bindings (replay thread)
+void vka_rp_prog_forget(const prog_t *p, uint64_t serial);   // a finalized program leaves every queue's bindings (replay thread)
 void vka_rp_set_queue_origin(int on);
 int vka_worker_on(void);                              // DM_VK_WORKER (default 1): submissions are replayed on the replay worker thread
 uint64_t vka_present_reserve(void);
@@ -748,6 +749,7 @@ void vka_shader_clip_refusal(uint64_t vs_key, uint64_t fs_key, const char *reaso
 void vka_shader_clip_stats(char *b, size_t n);
 vka_shader *vka_shader_remap(vka_shader *s, uint64_t map);   // a pixel shader with its inputs moved / made constant for another mesh module (vka_spv_input_remap), NULL = refused
 void vka_shader_pfb_hook(void);               // vka_dev.c, once the device's functions are loaded: modules made from then on report their pool reads (vka_tex_pfb_flags)
+void vka_shader_addr64_hook(int has_int64);    // PEANUTS: vka_dev.c, before vka_shader_pfb_hook: modules with address-only 64-bit integers made without them (DM_VK_I64_ADDR_LOWER; 3DECKER-NX: 9ca398ca1)
 VkShaderModule vka_shader_pfb_pick(VkShaderModule m, int a2c, int alpha_func);   // a pixel module given early tests, or its twin without them for a pipeline that needs late ones
 uint32_t vka_shader_sg_pin(int stage);              // DMSH_VK_STAGE_*: the subgroup size its subgroup shaders' pipelines require (vka_shader.c sg_plan), 0 = none
 VkShaderModule vka_shader_cs_module(vka_shader *s);  // a compute shader's module: its DMSH_VK_MOD_SHUFFLE_LDS one where the device takes it (vka_shader.c shuffle_plan) and the shader does not run as one-invocation subgroups, else the base
@@ -790,6 +792,7 @@ double vka_gpu_span_ms(uint64_t f);   // frame f's submissions from first part's
 typedef struct {
     vka_bstate b;
     const prog_t *bst[VKA_NSTAGE], *cprog;   // the program bound per graphics stage (NVN stage bits; [5] unused, [6] / [7] NVN2's task and mesh bits), the compute program
+    prog_snap_t pown[VKA_NSTAGE + 2];   // the copies bst / cprog name: a BindProgram record's copy lives in the game's command memory (nvn_progsnap.h nvn_prog_own)   // 3DECKER-NX: as the standard tree (8909cf097; first audit C-2)
     blend_st blend[8]; color_st color; chmask_st chmask; ms_st ms; poly_st poly; ds_st ds;
     va_st attr[16]; int nattr; vs_st stream[16]; int nstream; NVNbufferRange vbuf[16];
     uint32_t st_vmask[2], st_wmask[2], st_ref[2];
@@ -807,6 +810,7 @@ typedef struct {
 } vka_dstate;
 uint64_t vka_stamp(void);   // a new stamp, never 0 and never given twice
 void vka_dstate_reset(vka_dstate *d);
+void vka_dstate_moved(vka_dstate *to, const vka_dstate *from);   // after a struct copy: the bindings name the copy's own program copies (vka_draw.c)   // 3DECKER-NX: as the standard tree (8909cf097; first audit C-2)
 int vka_classic_rp(void);   // DM_VK_CLASSIC_RP: the game's passes as VkRenderPasses with imageless framebuffers (vka_draw.c)
 VkRenderPass vka_rp_compat(const VkFormat *cf, uint32_t n, VkFormat df, VkFormat sf, uint32_t samples);   // a render pass pipelines of those targets are made against
 int vka_state_op(vka_dstate *d, uint32_t op, const void *a);   // 1 = a state record, taken
