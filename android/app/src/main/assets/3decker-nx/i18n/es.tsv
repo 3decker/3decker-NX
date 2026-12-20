@@ -3709,3 +3709,43 @@ Build needed about {} h	Falta compilar, unas {} h
 Update {}	Actualización {}
 Version {} is available, {}	La versión {} está disponible, {}
 About, {}	Acerca de, {}
+NSP or XCI, imported first	NSP o XCI, se importa primero
+NSP or XCI, read directly	NSP o XCI, se lee directamente
+{}, imported first	{}, se importa primero
+The newest found	La más reciente encontrada
+Needs about {}. {} are free there.	Necesita unos {}. Hay {} libres ahí.
+Needs about {}, a rough estimate.	Necesita unos {}, una estimación aproximada.
+Needs about {} free in the game folder, and {} is free there now.	Necesita unos {} libres en la carpeta del juego, y ahora hay {} libres ahí.
+Needs about {} free on this device for the build, and {} is free now.	Necesita unos {} libres en este dispositivo para compilar, y ahora hay {} libres.
+About {} minutes	Unos {} minutos
+About {} hours	Unas {} horas
+About 1 hour {} minutes	Más o menos 1 hora y {} minutos
+About {} hours {} minutes	Unas {} horas y {} minutos
+About a minute, a first guess	Más o menos un minuto, una primera estimación
+About {} minutes, a first guess	Unos {} minutos, una primera estimación
+About a minute, from 1 build on this device	Más o menos un minuto, según 1 compilación en este dispositivo
+About {} minutes, from 1 build on this device	Unos {} minutos, según 1 compilación en este dispositivo
+About a minute, from {} builds on this device	Más o menos un minuto, según {} compilaciones en este dispositivo
+About {} minutes, from {} builds on this device	Unos {} minutos, según {} compilaciones en este dispositivo
+About an hour, a first guess	Más o menos una hora, una primera estimación
+About {} hours, a first guess	Unas {} horas, una primera estimación
+About an hour, from {} build on this device	Más o menos una hora, según {} compilación en este dispositivo
+About an hour, from {} builds on this device	Más o menos una hora, según {} compilaciones en este dispositivo
+About {} minutes left	Faltan unos {} minutos
+About a minute left	Falta más o menos un minuto
+About an hour left	Falta más o menos una hora
+About {} hours left	Faltan unas {} horas
+Step {} of {}	Paso {} de {}
+The game may not start, may crash or may draw parts wrongly. Asks first. Your game files and saves stay as they are.	Puede que el juego no arranque, se cierre o dibuje partes mal. Pregunta antes. Tus archivos del juego y partidas no cambian.
+A pack made on a computer or exported from another phone, instead of building here.	Un pack hecho en una computadora o exportado desde otro teléfono, en vez de compilar aquí.
+Not Supported Yet	Aún no compatible
+{} wants 1 player	{} es para 1 jugador
+{} wants {} players	{} es para {} jugadores
+{} wants up to {} players	{} admite hasta {} jugadores
+{} wants {} to {} players	{} es para {} a {} jugadores
+1 more player needed	Falta 1 jugador más
+{} more players needed	Faltan {} jugadores más
+Player {}	Jugador {}
+Press L + R	Pulsa L + R
+The app could not read one of the game's files, which may be damaged. Dump the game again, then tap Retry.	La app no pudo leer uno de los archivos del juego, que puede estar dañado. Vuelve a hacer el dump del juego y toca Reintentar.
+The app could not read {} of the game's files, which may be damaged. Dump the game again, then tap Retry.	La app no pudo leer {} de los archivos del juego, que pueden estar dañados. Vuelve a hacer el dump del juego y toca Reintentar.

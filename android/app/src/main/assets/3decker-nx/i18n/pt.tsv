@@ -3820,3 +3820,43 @@ Build needed about {} h	Precisa preparar, umas {} h
 Update {}	Atualização {}
 Version {} is available, {}	A versão {} está disponível, {}
 About, {}	Sobre, {}
+NSP or XCI, imported first	NSP ou XCI, importado primeiro
+NSP or XCI, read directly	NSP ou XCI, lido diretamente
+{}, imported first	{}, importado primeiro
+The newest found	A mais recente encontrada
+Needs about {}. {} are free there.	Precisa de cerca de {}. Há {} livres lá.
+Needs about {}, a rough estimate.	Precisa de cerca de {}, uma estimativa aproximada.
+Needs about {} free in the game folder, and {} is free there now.	Precisa de cerca de {} livres na pasta do jogo, e agora há {} livres lá.
+Needs about {} free on this device for the build, and {} is free now.	Precisa de cerca de {} livres neste aparelho para preparar, e agora há {} livres.
+About {} minutes	Cerca de {} minutos
+About {} hours	Cerca de {} horas
+About 1 hour {} minutes	Cerca de 1 hora e {} minutos
+About {} hours {} minutes	Cerca de {} horas e {} minutos
+About a minute, a first guess	Cerca de um minuto, uma primeira estimativa
+About {} minutes, a first guess	Cerca de {} minutos, uma primeira estimativa
+About a minute, from 1 build on this device	Cerca de um minuto, com base em 1 preparação neste aparelho
+About {} minutes, from 1 build on this device	Cerca de {} minutos, com base em 1 preparação neste aparelho
+About a minute, from {} builds on this device	Cerca de um minuto, com base em {} preparações neste aparelho
+About {} minutes, from {} builds on this device	Cerca de {} minutos, com base em {} preparações neste aparelho
+About an hour, a first guess	Cerca de uma hora, uma primeira estimativa
+About {} hours, a first guess	Cerca de {} horas, uma primeira estimativa
+About an hour, from {} build on this device	Cerca de uma hora, com base em {} preparação neste aparelho
+About an hour, from {} builds on this device	Cerca de uma hora, com base em {} preparações neste aparelho
+About {} minutes left	Faltam cerca de {} minutos
+About a minute left	Falta cerca de um minuto
+About an hour left	Falta cerca de uma hora
+About {} hours left	Faltam cerca de {} horas
+Step {} of {}	Passo {} de {}
+The game may not start, may crash or may draw parts wrongly. Asks first. Your game files and saves stay as they are.	O jogo pode não iniciar, fechar ou desenhar partes errado. Pergunta antes. Seus arquivos do jogo e saves continuam iguais.
+A pack made on a computer or exported from another phone, instead of building here.	Um pack feito em um computador ou exportado de outro celular, em vez de preparar aqui.
+Not Supported Yet	Ainda não compatível
+{} wants 1 player	{} é para 1 jogador
+{} wants {} players	{} é para {} jogadores
+{} wants up to {} players	{} aceita até {} jogadores
+{} wants {} to {} players	{} é para {} a {} jogadores
+1 more player needed	Falta mais 1 jogador
+{} more players needed	Faltam mais {} jogadores
+Player {}	Jogador {}
+Press L + R	Aperte L + R
+The app could not read one of the game's files, which may be damaged. Dump the game again, then tap Retry.	O app não conseguiu ler um dos arquivos do jogo, que pode estar danificado. Faça o dump do jogo de novo e toque em Tentar de novo.
+The app could not read {} of the game's files, which may be damaged. Dump the game again, then tap Retry.	O app não conseguiu ler {} dos arquivos do jogo, que podem estar danificados. Faça o dump do jogo de novo e toque em Tentar de novo.
