@@ -10,6 +10,12 @@ whole under the GNU General Public License, version 3 or later ([COPYING](../dm/
 complete source (this repository at the commit in the build tag). The MIT files keep their MIT license on their own; the rest of nxnative (the Mac and iPhone
 builds) stays MIT. `./gradlew apk -PnxLsfg=false` builds an APK without LSFG; it is still GPL-3.0-or-later as a whole when it carries the on-device packer, whose translator is GPL too (below).
 
+**ZeroFG, the built-in frame generation.** <!-- 3DECKER-NX --> The standard APK (with LSFG, above) also links [ZeroFG](https://github.com/ZeroFGLabs/ZeroFG) 1.3
+(commit c9c8f14) by hy300leosquizz and the ZeroFG contributors, vendored unchanged in [`dm/peanuts/third_party/zerofg`](../dm/peanuts/third_party/zerofg)
+(engine, shader sources and the shipped SPIR-V; its `docs/`, `legacy/` and `host/` folders are left out). ZeroFG is `Apache-2.0 OR GPL-2.0-or-later`; 3decker-NX
+uses it under GPL-2.0-or-later ([LICENSE-GPL-2.0](../dm/peanuts/third_party/zerofg/LICENSE-GPL-2.0); the Apache text is kept beside it as ZeroFG asks). The adapter
+`dm/gfx/vk_android/vka_zerofg.cpp` comes from the Mali engine (MaliPeanutGPT, MIT, below), adjusted to ZeroFG 1.3's interface. The Mali and Legacy APKs do not build it.
+
 **The shader translator is GPL-3.0-or-later as a whole.** It translates Switch 2 task and mesh programs with
 [`InstEmitAmpereMesh.cs`](../dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Instructions/InstEmitAmpereMesh.cs), ported from
 [switch2mac](https://github.com/azmasm/switch2mac)'s `nx2_lower` (from [Eglantine](https://github.com/djihads80/eglantine)), GPL-3.0-or-later

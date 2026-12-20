@@ -35,6 +35,7 @@ __attribute__((visibility("default"))) void nxhost_framegen_set(int on, int mult
 __attribute__((visibility("default"))) void nxhost_framegen_set2(int engine, int multiplier, int target_rate, int flow_pct, int zfg_mode);
 __attribute__((visibility("default"))) void nxhost_framegen_set3(int engine, int fg_mode, int multiplier, int target_rate, int flow_pct, int zfg_mode);
 __attribute__((visibility("default"))) int nxhost_framegen_status(char *buf, int n);
+__attribute__((visibility("default"))) void nxhost_framegen_engine_set(int engine);   // 3DECKER-NX: 0 automatic, 1 Lossless Scaling, 2 built-in (ZeroFG); the standard engine only
 __attribute__((visibility("default"))) int nxhost_sr_stats(char *out, int cap);
 __attribute__((visibility("default"))) int nxhost_framegen_enabled(void);   // PEANUTS: requested state, independent of rendering warm-up
 // Where the letterboxed picture sits in the window's free space, never scaled or cropped: x 0 = left, 1 = right; y 0 = top, 1 = bottom (as the user sees it); 0.5 = centred,

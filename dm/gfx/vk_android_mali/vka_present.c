@@ -1409,8 +1409,13 @@ static int present_one(const pq_item *it) {
         if (grid) { }   // PEANUTS: timed above
         else
         if (g_refresh_ns && (period > g_refresh_ns * 3 / 2 || g_fg_on)) {   // hold each image for its present period: the panel refreshes faster than the game presents
-            uint64_t now = now_ns(); want = g_last_desired ? g_last_desired + period : now;
-            if (want < now) want = now;
+            // From upstream PR #3530: the first generated image and its game frame can arrive together. Restarting at now put the first request half a refresh in the
+            // past, where Android could discard it in favour of the game frame: with frame generation on, a restart goes to the first refresh that meets the display's
+            // queue deadline (DM_VK_PRESENT_DEADLINE=0: as before). Only a restart is aligned; the chain itself carries fractional holds and adaptive rates
+            uint64_t lead = g_fg_on && VKA_ENV("DM_VK_PRESENT_DEADLINE", 1) ? atomic_load_explicit(&g_presentation_deadline, memory_order_relaxed) : 0;
+            uint64_t first = now_ns() + lead;
+            want = g_last_desired ? g_last_desired + period : 0;
+            if (want < first) want = lead && g_panel.period && g_panel.last ? vkpanel_up(g_panel.last, g_panel.period, first) : first;
             g_last_desired = want; want -= g_refresh_ns / 2;
         } else g_last_desired = 0;
         VkPresentTimeGOOGLE pt = {(uint32_t)it->ticket, want};

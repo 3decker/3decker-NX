@@ -3618,3 +3618,13 @@ The phone is hot: resolution scale lowered to {} for now. It goes back up when t
 Save to Downloads	Guardar en Descargas
 Saved in Downloads: {}	Guardado en Descargas: {}
 The report could not be saved in Downloads: {}	No se pudo guardar el informe en Descargas: {}
+# Frame generation's engines (built-in ZeroFG or Lossless Scaling)
+Engine	Motor
+Built-in	Integrado
+Automatic uses Lossless Scaling when your Lossless.dll is found, else the built-in engine (ZeroFG), which needs no file.	Automático usa Lossless Scaling cuando encuentra tu Lossless.dll; si no, el motor integrado (ZeroFG), que no necesita ningún archivo.
+Motion estimation resolution (lower is faster; Lossless Scaling only)	Resolución de estimación de movimiento (más baja es más rápida; solo Lossless Scaling)
+The built-in engine is ZeroFG by ZeroFGLabs (Apache-2.0 or GPL-2.0-or-later).	El motor integrado es ZeroFG de ZeroFGLabs (Apache-2.0 o GPL-2.0-or-later).
+Draws frames between the game's own: smoother motion, a little more input delay. Built in, or your Lossless.dll. Default follows Settings.	Dibuja fotogramas entre los del juego: movimiento más fluido, un poco más de retraso de entrada. Integrado, o tu Lossless.dll. Por defecto sigue Ajustes.
+Draws frames between the game's own, for smoother motion with a little more input delay. Uses your Lossless.dll if you have one, else the built-in engine.	Dibuja fotogramas entre los del juego, para un movimiento más fluido con un poco más de retraso de entrada. Usa tu Lossless.dll si lo tienes; si no, el motor integrado.
+Now: adding frames (built-in).	Ahora: agregando fotogramas (integrado).
+Now: the built-in frame generation cannot run on this phone. Share log has the details.	Ahora: la generación de fotogramas integrada no puede funcionar en este teléfono. Compartir registro tiene los detalles.

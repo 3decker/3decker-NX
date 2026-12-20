@@ -62,8 +62,10 @@ class Native {
             throw new AssertionError("native enable preceded request release");
         calls++;
     }
+    static void frameGenEngine(int engine) {}   // 3DECKER-NX: the engine (Lsfg.push)
 }
 class Lsfg {
+    static int engine(Context c){return 0;}   // 3DECKER-NX
     static boolean on(Context c,String titleId){return c.enabled;}
     static int multiplier(Context c){return 2;}
     static int target(Context c){return 0;}
