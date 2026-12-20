@@ -3,6 +3,7 @@
 ## 1.5.3 (sin publicar)
 
 - **Super Mario Galaxy:** ya no se cierra en los niveles de agua. Los hilos del juego de Wii, que en la Switch se turnan en un solo núcleo, corrían a la vez en el teléfono y uno borraba el puntero de gráficos que otro estaba usando. Ahora se turnan como en la consola.
+- **Modo ligero para teléfonos antiguos** (Ajustes › Gráficos › Velocidad, Automático de inicio): en una GPU por debajo de lo que piden los juegos (Adreno 610 a 630, Mali-G52/G57/G76, PowerVR) o un teléfono de 4 GB, los juegos inician a 0.75x (0.5x en las más débiles), con el ahorro de RAM en teléfonos de 6 GB y la protección térmica activados. Solo cambian los valores de inicio; lo que elijas para un juego sigue mandando. En una Adreno 610, New Super Mario Bros. U Deluxe pasó de 16-24 a 45 fps a 0.5x.
 - **Idioma: Português (Brasil).** En Ajustes › App › Idioma de la app; Automático lo elige en un teléfono en portugués.
 
 ## 1.5.2 (2026-12-20)

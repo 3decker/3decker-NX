@@ -3728,3 +3728,12 @@ Medium confidence	Confiança média
 Low confidence	Confiança baixa
 Other versions	Outras versões
 Choose GPU driver	Escolher driver de GPU
+# Light mode (LightMode)
+Light mode for older phones	Modo leve para celulares antigos
+For older phones: games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.	Para celulares antigos: os jogos começam com uma escala de resolução menor, com a economia de RAM e a proteção térmica ligadas. Só mudam os padrões: o que você escolher para um jogo continua valendo.
+Automatic (by this phone)	Automático (por este celular)
+Automatic: off for this phone	Automático: desligado neste celular
+Automatic: 0.5x on this phone	Automático: 0.5x neste celular
+Automatic: 0.75x on this phone	Automático: 0.75x neste celular
+On: 0.5x	Ligado: 0.5x
+On: 0.75x	Ligado: 0.75x

@@ -25,10 +25,13 @@ final class ResScale {
     }
 
     /** The default for every game, in quarters (1x when nothing is chosen) */
-    static int global(Context c) { return QUARTERS[index(Prefs.of(c).getInt(KEY, ONE))]; }
+    static int global(Context c) {
+        if (!Prefs.of(c).contains(KEY)) { int l = LightMode.scaleQuarters(c); if (l > 0) return l; }   // 3DECKER-NX: Light mode's default on an older phone
+        return QUARTERS[index(Prefs.of(c).getInt(KEY, ONE))];
+    }
 
     static void global(Context c, int quarters) {
-        if (quarters == ONE) Prefs.of(c).edit().remove(KEY).commit();
+        if (quarters == ONE && LightMode.scaleQuarters(c) == 0) Prefs.of(c).edit().remove(KEY).commit();   // 3DECKER-NX: 1x picked under Light mode is kept as a choice
         else Prefs.of(c).edit().putInt(KEY, quarters).commit();
     }
 

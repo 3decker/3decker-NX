@@ -3644,3 +3644,12 @@ Draws frames between the game's own: smoother motion, a little more input delay.
 Draws frames between the game's own, for smoother motion with a little more input delay. Uses your Lossless.dll if you have one, else the built-in engine.	Dibuja fotogramas entre los del juego, para un movimiento más fluido con un poco más de retraso de entrada. Usa tu Lossless.dll si lo tienes; si no, el motor integrado.
 Now: adding frames (built-in).	Ahora: agregando fotogramas (integrado).
 Now: the built-in frame generation cannot run on this phone. Share log has the details.	Ahora: la generación de fotogramas integrada no puede funcionar en este teléfono. Compartir registro tiene los detalles.
+# Light mode (LightMode)
+Light mode for older phones	Modo ligero para teléfonos antiguos
+For older phones: games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.	Para teléfonos antiguos: los juegos inician con una escala de resolución más baja, con el ahorro de RAM y la protección térmica activados. Solo cambian los valores de inicio: lo que elijas para un juego sigue mandando.
+Automatic (by this phone)	Automático (según este teléfono)
+Automatic: off for this phone	Automático: apagado en este teléfono
+Automatic: 0.5x on this phone	Automático: 0.5x en este teléfono
+Automatic: 0.75x on this phone	Automático: 0.75x en este teléfono
+On: 0.5x	Activado: 0.5x
+On: 0.75x	Activado: 0.75x

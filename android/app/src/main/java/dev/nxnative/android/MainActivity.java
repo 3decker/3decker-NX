@@ -448,6 +448,12 @@ public final class MainActivity extends Activity {
         capRow = new Ui.Setting(this, "⏱️", "Frame rate cap", v -> fpsCap()).chevron(this);
         perf.addView(capRow.view);
         perf.addView(ScreenMode.defaultRow(this).view);   // PEANUTS: Console mode's default for every game
+        Ui.Setting light = new Ui.Setting(this, "🪶", "Light mode for older phones", null).chevron(this);   // 3DECKER-NX (LightMode)
+        light.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Light mode for older phones").setMessage(LightMode.NOTE)
+                .setSingleChoiceItems(LightMode.NAMES, LightMode.mode(this), (d, w) -> { LightMode.mode(this, w); light.value(LightMode.value(this)); d.dismiss(); recreate(); })
+                .setNegativeButton("Cancel", null).show());
+        light.value(LightMode.value(this));
+        perf.addView(light.view);
         perf.addView(ResScale.defaultRow(this).view);   // PEANUTS: Resolution scale's default for every game
         perf.addView(new Ui.Setting(this, "🌡️", "Heat guard", null).toggle(this, ThermalGuard.on(this), (b, on) -> ThermalGuard.on(this, on))   // 3DECKER-NX (ThermalGuard)
                 .value("Lowers the resolution scale while the phone is hot").view);
