@@ -801,8 +801,8 @@ public final class StatsView extends FrameLayout {
 
     /**
      * The power, the level and the time left. The current (BATTERY_PROPERTY_CURRENT_NOW) and the voltage give watts at once, the tile's value; the time left
-     * is the charge counter over the current, averaged over the last readings. While charging the watts are what goes into the battery (+): what the phone
-     * uses then does not show in the battery's current. Where the current does not read, the value is the level and the level's fall an hour gives the time
+     * is the charge counter over the current, averaged over the last readings. While plugged in (charging or full) no watts show, only the level and
+     * "Charging": the battery's current is then the charger's flow, not what the phone uses (a full Fold6 on USB read +1 W to +35 W). Where the current does not read, the value is the level and the level's fall an hour gives the time
      * left (GameStats.drainPerHour: after 5 minutes and a fall of 2 points).
      */
     private void battery(Context c) {
@@ -822,7 +822,7 @@ public final class StatsView extends FrameLayout {
         }
         if (level < 0) { watts.set(Float.NaN); lab.setText("Battery"); mBat.set(0f, good); iconTint(StatsConfig.BAT, good); return; }
         BatteryManager bm = (BatteryManager) c.getSystemService(Context.BATTERY_SERVICE);
-        float amps = bm == null ? Float.NaN : GameStats.amps(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
+        float amps = bm == null || charging ? Float.NaN : GameStats.current(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));   // plugged in: the charger's flow, no figure
         long charge = bm == null ? -1 : bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
         long now = SystemClock.elapsedRealtime();
         if (charging != wasCharging) ampsAvg = Float.NaN;   // charging and draining are two different currents
@@ -835,7 +835,7 @@ public final class StatsView extends FrameLayout {
         int left = charging ? -1 : GameStats.minutesLeftAt(charge, ampsAvg);
         if (!charging && left < 0) left = GameStats.minutesLeft(level, GameStats.drainPerHour(batFrom, batFromAt, level, now));
         String until = charging || left < 0 ? "" : GameStats.shortDuration(left);
-        if (Float.isNaN(w)) {   // no current on this phone: the level is the value, as before
+        if (Float.isNaN(w)) {   // no current on this phone, or plugged in: the level is the value, as before
             watts.clear(level + "%");
             lab.setText(charging ? "Charging" : left < 0 ? "Battery" : PUi.joined("Bat", until));
         } else {

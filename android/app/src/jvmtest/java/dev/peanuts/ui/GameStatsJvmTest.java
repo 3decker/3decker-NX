@@ -66,6 +66,14 @@ public final class GameStatsJvmTest {
         check(Math.abs(GameStats.amps(-781879L) - 0.781879f) < 1e-6, "amps: microamperes, either sign");
         check(Math.abs(GameStats.amps(780L) - 0.78f) < 1e-6, "amps: a device reporting milliamperes");
         check(Float.isNaN(GameStats.amps(0)) && Float.isNaN(GameStats.amps(Integer.MIN_VALUE)) && Float.isNaN(GameStats.amps(Long.MIN_VALUE)), "amps: no reading");
+        check(Math.abs(GameStats.amps(8700L, true) - 0.0087f) < 1e-7, "amps: a small current on a phone known to report microamperes");
+        check(Math.abs(GameStats.current(780L) - 0.78f) < 1e-6, "current: milliamperes until a microampere reading shows");
+        check(Float.isNaN(GameStats.current(50_000_000L)), "current: an absurd reading");
+        check(Math.abs(GameStats.current(-1_200_000L) - 1.2f) < 1e-6 && Math.abs(GameStats.current(8700L) - 0.0087f) < 1e-7, "current: microamperes learnt");
+        check(GameStats.millivolts(3870) == 3870 && GameStats.millivolts(3_870_000) == 3870 && GameStats.millivolts(4) == 4000, "millivolts: mV, uV, V");
+        check(GameStats.millivolts(-1) == -1 && GameStats.millivolts(0) == -1 && GameStats.millivolts(900) == -1, "millivolts: no reading");
+        check(Math.abs(GameStats.watts(1.5f, 3_870_000) - 5.805f) < 1e-4, "watts: a voltage in microvolts");
+        check(Float.isNaN(GameStats.watts(8.7f, 4000)), "watts: over MAX_WATTS (the Fold6's +35 W)");
         check(Math.abs(GameStats.watts(1.5f, 4000) - 6f) < 1e-4, "watts");
         check(Float.isNaN(GameStats.watts(Float.NaN, 4000)) && Float.isNaN(GameStats.watts(1f, 0)), "watts: no reading");
         check(GameStats.minutesLeftAt(6_000_000L, 1.5f) == 240, "minutes left: 6 Ah at 1.5 A");

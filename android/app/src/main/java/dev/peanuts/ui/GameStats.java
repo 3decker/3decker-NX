@@ -77,15 +77,49 @@ public final class GameStats {
      * 20000 is taken as mA (a phone draws 0.1-6 A: 1e5-6e6 uA, 100-6000 mA). The sign differs between devices too: magnitude only. NaN for no reading
      * (Integer.MIN_VALUE, Long.MIN_VALUE or 0).
      */
-    public static float amps(long now) {
+    public static float amps(long now) { return amps(now, false); }
+
+    /**
+     * As amps(long), with what this phone has already shown: micro when a reading of 20000 or more was seen (current), so the phone reports microamperes and a
+     * small value is a small current (a few mA on a full battery on USB power), not milliamperes. That misread gave tens of watts on a Galaxy Z Fold6.
+     */
+    public static float amps(long now, boolean micro) {
         if (now == 0 || now == Integer.MIN_VALUE || now == Long.MIN_VALUE) return Float.NaN;
         long a = Math.abs(now);
-        return a < 20000 ? a / 1e3f : a / 1e6f;
+        return !micro && a < 20000 ? a / 1e3f : a / 1e6f;
     }
 
-    /** Watts from amperes and the battery's voltage in millivolts (BatteryManager.EXTRA_VOLTAGE); NaN without either */
-    public static float watts(float amps, int millivolts) {
-        return amps > 0f && millivolts > 0 ? amps * millivolts / 1000f : Float.NaN;
+    private static volatile boolean micro;
+
+    /**
+     * BATTERY_PROPERTY_CURRENT_NOW in amperes, the unit learnt from the readings so far (amps(long, boolean)); one place for the overlay, the stats page and
+     * Session. NaN over MAX_AMPS: no phone's battery gives that, a glitch must not pull an average
+     */
+    public static float current(long now) {
+        if (now != Integer.MIN_VALUE && now != Long.MIN_VALUE && Math.abs(now) >= 20000) micro = true;
+        float a = amps(now, micro);
+        return a <= MAX_AMPS ? a : Float.NaN;
+    }
+
+    public static final float MAX_AMPS = 10f;
+
+    /** No phone draws more than this from its battery: a higher figure is a misread unit or a glitch, and gives NaN */
+    public static final float MAX_WATTS = 30f;
+
+    /**
+     * BatteryManager.EXTRA_VOLTAGE in millivolts, as documented; some devices give microvolts (4200000) or volts (4). -1 for no reading or a voltage no
+     * phone battery has (2.5 V to 10 V: one cell or two in series)
+     */
+    public static int millivolts(int v) {
+        long mv = v >= 1_000_000 ? v / 1000L : v > 0 && v < 100 ? v * 1000L : v;
+        return mv >= 2500 && mv <= 10000 ? (int) mv : -1;
+    }
+
+    /** Watts from amperes and the battery's voltage (BatteryManager.EXTRA_VOLTAGE, millivolts); NaN without either, or over MAX_WATTS */
+    public static float watts(float amps, int voltage) {
+        int mv = millivolts(voltage);
+        float w = amps > 0f && mv > 0 ? amps * mv / 1000f : Float.NaN;
+        return w <= MAX_WATTS ? w : Float.NaN;
     }
 
     /**

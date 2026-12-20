@@ -158,8 +158,11 @@ public final class Hud {
             if (t != SocZones.NONE) rows.add(row(1, "Temp", t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
         }
         if (has.test("power")) {
+            // on USB power the battery's current is what goes in or out of it, not what the game draws (a full Fold6 on a charger read +1 W to +35 W on one screen):
+            // no figure then, only the state
             float w = power(c, charging);
-            if (!Float.isNaN(w)) rows.add(row(1, "Power", (charging ? "+" : "") + fmt("%.1f W", w), IconSpan.POWER, 0));
+            if (charging) rows.add(row(1, "Power", dev.peanuts.ui.Lang.any(c, batLevel >= 100 ? "Plugged in" : "Charging"), IconSpan.POWER, 0));
+            else if (!Float.isNaN(w)) rows.add(row(1, "Power", fmt("%.1f W", w), IconSpan.POWER, 0));
         }
         if (has.test("battery") && batLevel >= 0) {
             int lv = FrameStats.batteryLevel(batTemp);   // the battery's own temperature shows only when it is the problem, as in the pill
@@ -203,7 +206,8 @@ public final class Hud {
 
     /**
      * The power in watts, read as the bottom screen stats page reads it (StatsView.battery: the battery's current and voltage, GameStats), every second and averaged
-     * with a time constant of about 3 s (0.3 of each new reading); while charging, what goes into the battery. NaN where the current does not read
+     * with a time constant of about 3 s (0.3 of each new reading). NaN while plugged in (charging or full: the battery's current is then the charger's
+     * flow, not the phone's draw), where the current does not read, and for an absurd reading (GameStats.watts)
      */
     public static float power(Context c, boolean charging) {
         long now = SystemClock.elapsedRealtime();
@@ -212,12 +216,13 @@ public final class Hud {
         powerRead = true;
         if (charging != wasCharging) watts = Float.NaN;   // charging and draining are two different currents
         wasCharging = charging;
+        if (charging) return watts = Float.NaN;
         BatteryManager bm = c.getSystemService(BatteryManager.class);
         Intent b;
         try { b = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); } catch (RuntimeException e) { b = null; }   // the sticky broadcast: no receiver is registered
-        float a = bm == null ? Float.NaN : GameStats.amps(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
+        float a = bm == null ? Float.NaN : GameStats.current(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
         float w = GameStats.watts(a, b == null ? -1 : b.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1));
-        watts = Float.isNaN(w) ? Float.NaN : Float.isNaN(watts) ? w : watts + (w - watts) * 0.3f;
+        if (!Float.isNaN(w)) watts = Float.isNaN(watts) ? w : watts + (w - watts) * 0.3f;   // one bad reading keeps the average, rather than blanking the row
         return watts;
     }
 

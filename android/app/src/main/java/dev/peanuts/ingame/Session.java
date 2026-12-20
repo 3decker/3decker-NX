@@ -135,16 +135,16 @@ public final class Session {
         if (b != null) {
             int l = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), sc = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100), st = b.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
             level = l >= 0 && sc > 0 ? l * 100 / sc : -1;
-            mv = b.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1);
+            mv = GameStats.millivolts(b.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1));
             boolean ch = st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL || b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
             if (ch != charging) ampsAvg = Float.NaN;
             charging = ch;
         }
         BatteryManager bm = (BatteryManager) app.getSystemService(Context.BATTERY_SERVICE);
-        float amps = bm == null ? Float.NaN : GameStats.amps(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
+        float amps = bm == null || charging ? Float.NaN : GameStats.current(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));   // plugged in: the charger's flow, not the game's draw
         long charge = bm == null ? -1 : bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
         if (!Float.isNaN(amps)) ampsAvg = Float.isNaN(ampsAvg) ? amps : ampsAvg + (amps - ampsAvg) * 0.3f;
-        nowWatts = GameStats.watts(ampsAvg, mv);
+        nowWatts = charging ? Float.NaN : GameStats.watts(ampsAvg, mv);
         minutesLeft = charging ? -1 : GameStats.minutesLeftAt(charge, ampsAvg);
         double wh = charge > 0 && mv > 0 ? charge / 1_000_000.0 * mv / 1000.0 : Double.NaN;
         whLeft = wh > 0.1 && wh < 500 ? wh : Double.NaN;   // a charge counter in other units than µAh gives nothing rather than a wrong goal
