@@ -112,6 +112,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Salt and Sanctuary](0100D250083B4000/README.md) | `0100D250083B4000` | 1.0.3 | 4.5.0 | MonoGame; profile from upstream PR #3372, untested | NVN |
 | [Circuit Superstars](010001000EB0C000/README.md) | `010001000EB0C000` | 1.6.0 | 14.3.1 | Unity 2020.3.40f1 IL2CPP, FMOD; profile from upstream PR #3424, untested | NVN |
 | [Pummel Party](01007BA01B9B2000/README.md) | `01007BA01B9B2000` | 1.14.1i | 16.2.4 | Unity 2021.3.30f1 IL2CPP, FMOD; profile from upstream PR #3309, untested | NVN |
+| [Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey-](01005F0017566000/README.md) | `01005F0017566000` | 1.0.0 (base) | 11.4.3 | Unity 2019.4.24f1 IL2CPP, FMOD; profile from upstream PR #3392, untested | NVN |
 | [ASTLIBRA Revision](0100F8D01A06E000/README.md) | `0100F8D01A06E000` | 1.1.0 | 16.2.0 | KEIZO's own engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [ASTRAL CHAIN](01007300020FA000/README.md) | `01007300020FA000` | 1.0.1 | 6.4.0 | PlatinumGames' engine | NVN |
 | [AI: THE SOMNIUM FILES - nirvanA Initiative](0100713016CCC000/README.md) | `0100713016CCC000` | 1.0.2 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |
