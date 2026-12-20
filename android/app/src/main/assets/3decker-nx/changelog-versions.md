@@ -1,5 +1,10 @@
 # Changelog de 3decker-NX
 
+## 1.5.3 (sin publicar)
+
+- **Super Mario Galaxy:** ya no se cierra en los niveles de agua. Los hilos del juego de Wii, que en la Switch se turnan en un solo núcleo, corrían a la vez en el teléfono y uno borraba el puntero de gráficos que otro estaba usando. Ahora se turnan como en la consola.
+- **Idioma: Português (Brasil).** En Ajustes › App › Idioma de la app; Automático lo elige en un teléfono en portugués.
+
 ## 1.5.2 (2026-12-20)
 
 - **Controles:** un botón en pantalla puede quedar pulsado, repetir solo (turbo) o hacer una macro; el stick derecho se puede invertir (en controles y en pantalla); el botón Atrás de un control (por ejemplo Logitech F310) se puede asignar; y en Ajustes del juego › Controles, «Invertir movimiento» por eje del giroscopio y del acelerómetro. El giroscopio del teléfono sigue funcionando después de una suspensión larga, y amiibo tiene «Poner el siguiente del ciclo» (de Peanuts). Nueva opción «Menos controles durante los videos» (apagada de inicio): mientras el juego muestra un video, solo quedan A, B, + y −; toca junto a ellos para verlos todos.

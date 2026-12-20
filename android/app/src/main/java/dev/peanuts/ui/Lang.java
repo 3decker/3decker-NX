@@ -27,33 +27,59 @@ import java.util.Map;
  * those words (SettingsSections), so nothing is changed where a text is made: once a page is laid out, each TextView whose whole text is a line of
  * assets/3decker-nx/i18n/es.tsv ("English&lt;TAB&gt;Español") shows the Spanish line instead (a text made of other words, a game's name or a log line, stays as it is).
  * Every activity of this app's own (dev.*, never Dolphin's, Cemu's or Azahar's) and every Sheet is watched. Automatic follows the phone's language.
+ * Portuguese (Brazil) works the same way from assets/3decker-nx/i18n/pt.tsv ("English&lt;TAB&gt;Português"); texts the code makes as English/Spanish pairs
+ * (pick, spanish()) show their English words there, which the table then translates when it has them.
  */
 public final class Lang {
     private Lang() {}
 
     public static final String KEY = "app_language";
-    public static final String[] CODES = {"", "en", "es"};
-    public static final String[] NAMES = {"Automatic (the phone's language)", "English", "Español"};
+    public static final String[] CODES = {"", "en", "es", "pt"};
+    public static final String[] NAMES = {"Automatic (the phone's language)", "English", "Español", "Português (Brasil)"};
     static final String ASSET = "3decker-nx/i18n/es.tsv";
+    static final String ASSET_PT = "3decker-nx/i18n/pt.tsv";
     /** The middle dot between spaces, to split a line by, not to show (the launcher's own screens join with PUi.joined) */
     private static final String DOT_SEP = " " + (char) 0xB7 + " ";
 
-    private static volatile Map<String, String> es;
+    private static volatile Map<String, String> es, pt;
     private static volatile Boolean on;
+    /** The language shown: "es", "pt" or "" (English) */
+    private static volatile String shown;
 
     public static String code(Context c) { return c.getSharedPreferences("app_language", Context.MODE_PRIVATE).getString(KEY, ""); }
 
     public static void code(Context c, String v) {
         c.getSharedPreferences("app_language", Context.MODE_PRIVATE).edit().putString(KEY, v).commit();
-        on = null;
+        on = null; shown = null;
+        synchronized (memo) { memo.clear(); }
     }
 
     /** Spanish shows: picked, or Automatic on a phone set to Spanish */
+    /** The language the pages show: "es", "pt", or "" for English (picked, or Automatic by the phone's language) */
+    public static String lang(Context c) {
+        String l = shown;
+        if (l == null) {
+            String v = code(c);
+            if (v.isEmpty()) v = Locale.getDefault().getLanguage();
+            l = v.equals("es") || v.equals("pt") ? v : "";
+            shown = l;
+        }
+        return l;
+    }
+
+    /** A language other than English shows (Spanish or Portuguese) */
+    public static boolean translated(Context c) { return !lang(c).isEmpty(); }
+
+    private static Locale locale(Context c) {
+        String l = lang(c);
+        return l.equals("es") ? new Locale("es") : l.equals("pt") ? new Locale("pt", "BR") : Locale.getDefault();
+    }
+
     public static boolean spanish(Context c) {
         Boolean b = on;
         if (b == null) {
             String v = code(c);
-            b = v.equals("es") || v.isEmpty() && "es".equals(Locale.getDefault().getLanguage());
+            b = "es".equals(lang(c));
             on = b;
         }
         return b;
@@ -61,7 +87,7 @@ public final class Lang {
 
     /** A date as the app's language writes it ("18 dic 2026" in Spanish, else the phone's own form), not the phone's language */
     public static String date(Context c, long ms) {
-        Locale l = spanish(c) ? new Locale("es") : Locale.getDefault();
+        Locale l = locale(c);
         return java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, l).format(new java.util.Date(ms));
     }
 
@@ -75,40 +101,42 @@ public final class Lang {
 
     /** A date pattern ("d MMM") in the app's language */
     public static String date(Context c, String pattern, long ms) {
-        return new java.text.SimpleDateFormat(pattern, spanish(c) ? new Locale("es") : Locale.getDefault()).format(new java.util.Date(ms));
+        return new java.text.SimpleDateFormat(pattern, locale(c)).format(new java.util.Date(ms));
     }
 
     /** The words for a text the code makes itself: the Spanish one when Spanish shows */
-    public static String pick(Context c, String en, String esText) { return spanish(c) ? esText : en; }
+    public static String pick(Context c, String en, String esText) { return spanish(c) ? esText : t(c, en); }
 
     /** The Spanish line for an English one, else the English one (when Spanish shows) */
     public static String t(Context c, String en) {
-        if (en == null || !spanish(c)) return en;
+        if (en == null || !translated(c)) return en;
         String s = table(c).get(en);
         return s != null ? s : en;
     }
 
     /** As t, with the table's parts and {} rows too: for text a page styles itself (Spanned), which the walk leaves as made */
     public static String any(Context c, String en) {
-        if (en == null || en.isEmpty() || !spanish(c)) return en;
+        if (en == null || en.isEmpty() || !translated(c)) return en;
         String s = cached(en, table(c));
         return s != null ? s : en;
     }
 
     static Map<String, String> table(Context c) {
-        Map<String, String> m = es;
+        boolean p = "pt".equals(lang(c));
+        Map<String, String> m = p ? pt : es;
         if (m != null) return m;
         synchronized (Lang.class) {
-            if (es != null) return es;
-            m = parse(c);
-            es = m;
+            m = p ? pt : es;
+            if (m != null) return m;
+            m = parse(c, p ? ASSET_PT : ASSET);
+            if (p) pt = m; else es = m;
             return m;
         }
     }
 
-    private static Map<String, String> parse(Context c) {
+    private static Map<String, String> parse(Context c, String asset) {
         Map<String, String> m = new HashMap<>();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open(ASSET), StandardCharsets.UTF_8))) {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open(asset), StandardCharsets.UTF_8))) {
             for (String line; (line = r.readLine()) != null; ) {
                 if (line.isEmpty() || line.startsWith("#")) continue;
                 int tab = line.indexOf('\t');
@@ -128,7 +156,11 @@ public final class Lang {
             @Override public void onActivityPostCreated(Activity a, Bundle b) { if (a.getClass().getName().startsWith("dev.")) watch(a.getWindow()); }
             @Override public void onActivityCreated(Activity a, Bundle b) {}
             @Override public void onActivityStarted(Activity a) {}
-            @Override public void onActivityResumed(Activity a) { on = null; }   // a choice made on another page, or the phone's language changed meanwhile
+            @Override public void onActivityResumed(Activity a) {   // a choice made on another page, or the phone's language changed meanwhile
+                String before = shown;
+                on = null; shown = null;
+                if (before != null && !before.equals(lang(a))) synchronized (memo) { memo.clear(); }
+            }   // a choice made on another page, or the phone's language changed meanwhile
             @Override public void onActivityPaused(Activity a) {}
             @Override public void onActivityStopped(Activity a) {}
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
@@ -140,14 +172,14 @@ public final class Lang {
     public static void watch(Window w) {
         if (w == null) return;
         View root = w.getDecorView();
-        if (!spanish(root.getContext())) { translate(root); return; }   // nothing to do in English; a later choice applies on the next page
+        if (!translated(root.getContext())) { translate(root); return; }   // nothing to do in English; a later choice applies on the next page
         ViewTreeObserver.OnGlobalLayoutListener l = () -> translate(root);
         root.getViewTreeObserver().addOnGlobalLayoutListener(l);
         translate(root);
     }
 
     static void translate(View v) {
-        if (!spanish(v.getContext())) return;
+        if (!translated(v.getContext())) return;
         walk(v, table(v.getContext()));
     }
 
