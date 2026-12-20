@@ -8,7 +8,6 @@ package dev.nxnative.android;
 import android.app.ActivityManager;
 import android.content.Context;
 
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,6 +24,9 @@ final class LightMode {
 
     private static final Pattern ADRENO = Pattern.compile("(?i)adreno\\D{0,8}?a?(\\d{3})\\b");
     private static final Pattern MALI = Pattern.compile("(?i)mali[- ]?([gt])(\\d{2,3})(?:\\s*mc(\\d+))?");
+    // PowerVR's older lines only: Rogue (GE8320, GM9446, GX6250 …), SGX, and the B-Series BXM / BXE of budget MediaTek chips. The C- and D-Series (CXT, DXT:
+    // the Pixel 10's DXT-48-1536) are current GPUs and get no lighter default from their name
+    private static final Pattern POWERVR_OLD = Pattern.compile("(?i)powervr.*?(rogue|sgx|\\bbx[em]\\b|\\bg[a-z]?\\d{4}\\b)");
 
     /** The tier of a GPU (its GL renderer or Vulkan name) and the phone's memory in bytes (0 when unknown) */
     static int classify(String gpu, long ramBytes) {
@@ -42,7 +44,7 @@ final class LightMode {
                 boolean midgard = m.group(1).equalsIgnoreCase("t");
                 if (midgard || n == 31 || n == 51 || n == 52 || (n == 57 && cores > 0 && cores <= 3)) t = LIGHTER;   // Mali-G52, G57 MC2 (Helio G99, Dimensity 6xxx)
                 else if (n == 57 || n == 71 || n == 72 || n == 76) t = LIGHT;
-            } else if (g.toLowerCase(Locale.ROOT).contains("powervr")) t = LIGHTER;
+            } else if (POWERVR_OLD.matcher(g).find()) t = LIGHTER;
         }
         double gib = ramBytes / (1024.0 * 1024 * 1024);
         if (ramBytes > 0 && gib < 4.5 && t < LIGHTER) t = t == NONE ? LIGHT : LIGHTER;   // a 4 GB phone: one step lighter

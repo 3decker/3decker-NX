@@ -13,6 +13,7 @@
 - **Switch 2:** la lectura de archivos grandes ya no falla cuando la memoria del juego se protege a la vez (un arreglo que Switch 1 ya tenía).
 - **«Necesitamos más información»:** si la ventana se cerraba sin responder (al girar o plegar el teléfono), vuelve a salir la próxima vez que abras la app.
 - **Escala de resolución 1x:** si antes de la 1.5.3 elegiste 1x en Ajustes, el modo ligero ya no la cambia a 0.75x o 0.5x; se mantiene 1x hasta que elijas otra escala o cambies el modo ligero.
+- **Modo ligero y PowerVR:** solo las PowerVR antiguas (Rogue, SGX, BXM/BXE) inician más ligeras; las actuales, como la DXT de los Pixel 10, ya no bajan a 0.5x.
 
 ## 1.5.4 (2026-12-20)
 
