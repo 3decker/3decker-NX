@@ -3158,6 +3158,19 @@ static int cs_cached(vka_shader *cs, const vka_layout *lay, uint64_t umask, uint
     if (!mine) { int there = g != NULL; free(g); vk.vkDestroyPipeline(V.dev, p, NULL); return there; }
     *made = 1; return 1;
 }
+// DM_VK_CS_UNF_SKIP (live; default 1 on Qualcomm's proprietary driver, driver ID 8, else 0): a compute shader whose compile ended an earlier process on this driver (its key
+// on <cache file>.unfinished, unf_load) is not compiled in play: the driver's cache alone is asked (cs_unf_cached), and without it the pipeline is not made and its
+// dispatches are skipped, as for one over the shared memory limit. A play compile marks its key while it runs (spec_begin / spec_end), so a compile that takes the process
+// down joins the list at the next start. Mario Kart World on a Galaxy Z Fold6 (Adreno 750, Qualcomm's driver bb11e2f361, 2026-12-20): with its compute cursor at
+// 0 of 728, every start crashed ~7 s in, SIGSEGV addr 0x48 in libllvm-qgl.so+0x477734 (vkCreateComputePipelines) on vk-cswait, the same fault the out-of-game compute
+// pass (nx-gpu-import) hit on one shader per run; that pass already leaves those shaders out (vka_pso_prep_skip), play compiled them again. 0: made anyway, as before
+static int cs_unf_skip(void) { return VKA_ENV("DM_VK_CS_UNF_SKIP", V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY) != 0; }
+static int cs_unf_cached(vka_shader *cs, const vka_layout *lay, uint64_t umask, uint64_t smask, cs_result *out) {
+    if (!V.cache_ctl || !g_pc) return 0;
+    cs_result probe = cs_create(g_pc, VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT, cs, lay, umask, smask, 0);
+    if (!probe.p) return 0;
+    *out = probe; return 1;
+}
 // A new compute entry g (busy) made and published. async: a frame-path miss made on an asynchronous thread (cs_queue), its time not the frame's
 static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, uint64_t umask, uint64_t smask, int prewarm, int async) {
     pc_open();
@@ -3171,14 +3184,21 @@ static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, uint64_t um
     if (cs_shared_over(cs)) {
         over = 1;
         static _Atomic int n; if (atomic_fetch_add(&n, 1) < 16) VRED("compute program %016llx takes %u bytes of shared memory, the device at most %u: not made, its dispatches are skipped (the first 16 are logged; the count is in the pipeline line)", (unsigned long long)cs->key, cs->e->shared, V.props.limits.maxComputeSharedMemorySize);
+    } else if (!prewarm && cs_unf_skip() && unf_has(cs->key) && !cs_unf_cached(cs, lay, umask, smask, &built)) {
+        over = 2;   // (not made: its compile ended an earlier process; cs_unf_skip)
+        static _Atomic int n; if (atomic_fetch_add(&n, 1) < 16) VRED("compute pipeline %016llx: its compile did not finish in an earlier run on this driver (%s): not made in play, its dispatches are skipped (DM_VK_CS_UNF_SKIP=0: made anyway)", (unsigned long long)cs->key, g_unf_path);
     } else {
         int predict = g_pred_on && (cs->memu == 1 || cs->memu == 3) && !(umask | smask);
+        int mark = !prewarm && cs_unf_skip();   // (a play compile that ends the process puts its key on the unfinished list at the next start: unf_load)
+        if (mark) spec_begin(cs->key);
         if (!predict || !ps_load_cs(cs, lay, prewarm, &built)) built = cs_create(g_pc, 0, cs, lay, umask, smask, 1);
+        if (mark) spec_end(cs->key);
         cs_measure(prewarm ? CS_PREP : async ? CS_ASYNC : CS_FRAME, built.fb, built.result, built.driver_ns, (umask | smask) != 0);
     }
+    if (over == 2 && built.p) over = 0;   // (the driver's cache had it: cs_unf_cached)
     VkPipeline p = built.p; VkResult r = built.result;
     pthread_mutex_lock(&g_mu);
-    if (over) { p = VK_NULL_HANDLE; g_ncs_over++; } else if (r) { p = VK_NULL_HANDLE; g_nfail++; } else { g_ncs++; g_made++; if (!prewarm && !async) g_frame_made++; }
+    if (over == 2) { p = VK_NULL_HANDLE; g_nfail++; r = VK_ERROR_INITIALIZATION_FAILED; } else if (over) { p = VK_NULL_HANDLE; g_ncs_over++; } else if (r) { p = VK_NULL_HANDLE; g_nfail++; } else { g_ncs++; g_made++; if (!prewarm && !async) g_frame_made++; }
     { uint64_t dns = now_ns() - t0; g_create_ms += dns / 1e6; if (!prewarm && !async) g_create_ns += dns; }
     __atomic_store_n(&g->p, p, __ATOMIC_RELEASE); __atomic_store_n(&g->busy, 0, __ATOMIC_RELEASE); pthread_cond_broadcast(&g_busy_cv);
     pthread_mutex_unlock(&g_mu);
