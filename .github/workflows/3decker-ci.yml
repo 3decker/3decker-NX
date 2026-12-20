@@ -5,7 +5,8 @@
 #                 (or pull request) and at its base; only a failure the push adds fails the job, since the base already fails some tool tests
 #   c-tests       the graphics layer's C unit tests (dm/gfx/tests, built as if for Android on Linux); all passed on the first run (2026-12-20)
 #   lint          dm/tools/lint_python.py, the ruff + pyright ratchet against dm/tools/lint_python_baseline.tsv. Non-blocking: the baseline predates this fork's own tools.
-#   i18n-tables   peanuts/tests/test_i18n_tables.py, the app's Spanish and Portuguese tables: must pass outright (it passes at a32 787ab0e96)
+#   i18n-tables   peanuts/tests/test_i18n_tables.py, the app's Spanish and Portuguese tables: must pass outright (it passes at a32 787ab0e96); then
+#                 tools/i18n/check_untranslated.py against tools/i18n/untranslated_baseline.tsv: an English UI text with no es/pt row fails only when it is new
 #   java-compile  the app's Java (compileDebugJavaWithJavac) with the fake pack engine: no NDK/CMake build, no on-device stage, no AARs, no signing key, no Switch 2
 #                 module; it catches a Java error before a release build does
 #   more-tests    the same new-failures comparison (pr_checks.sh, PN_TESTS_ONLY) over peanuts/tests (the app's tests) and s2/dm/tools/tests (the Switch 2 side's
@@ -168,6 +169,11 @@ jobs:
           set -e
           grep -qE '^Ran [1-9][0-9]* tests? in ' "$RUNNER_TEMP/i18n.txt" || { echo '::error::the i18n table test did not finish or ran no tests'; exit 1; }
           exit "$status"
+      - name: tools/i18n/check_untranslated.py (no new English-only text)
+        # the app's English UI texts with no es.tsv / pt.tsv row; the ones listed in the baseline are known, so only a text a push adds fails the job
+        run: |
+          python -I -m unittest discover -v -s peanuts/tests -p test_check_untranslated.py
+          python -I tools/i18n/check_untranslated.py --baseline tools/i18n/untranslated_baseline.tsv
 
   java-compile:
     name: App Java compiles (no native build)

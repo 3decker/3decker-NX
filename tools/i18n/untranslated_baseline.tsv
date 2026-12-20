@@ -1,0 +1,217 @@
+# 3DECKER-NX: English texts with no row in es.tsv / pt.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).
+# CI fails only on a text not listed here. Add the rows, then shrink this file with --update. path<TAB>lang<TAB>text (\n = line break)
+android/app/src/main/java/dev/nxnative/android/AllGamesActivity.java	es	Nintendo DS
+android/app/src/main/java/dev/nxnative/android/AllGamesActivity.java	pt	Nintendo DS
+android/app/src/main/java/dev/nxnative/android/AllGamesActivity.java	pt	Open {}
+android/app/src/main/java/dev/nxnative/android/CommunitySettings.java	es	3DNX1.…
+android/app/src/main/java/dev/nxnative/android/CommunitySettings.java	pt	3DNX1.…
+android/app/src/main/java/dev/nxnative/android/DefaultSaves.java	es	Each game's save goes into 
+android/app/src/main/java/dev/nxnative/android/DefaultSaves.java	es	Each game's save is now in 
+android/app/src/main/java/dev/nxnative/android/DefaultSaves.java	es	Played until now, in 
+android/app/src/main/java/dev/nxnative/android/DefaultSaves.java	pt	Each game's save goes into 
+android/app/src/main/java/dev/nxnative/android/DefaultSaves.java	pt	Each game's save is now in 
+android/app/src/main/java/dev/nxnative/android/DefaultSaves.java	pt	Played until now, in 
+android/app/src/main/java/dev/nxnative/android/DriverFetch.java	es	PanVK faux123 (rg556)
+android/app/src/main/java/dev/nxnative/android/DriverFetch.java	pt	PanVK faux123 (rg556)
+android/app/src/main/java/dev/nxnative/android/GameSettings.java	es	Show {}
+android/app/src/main/java/dev/nxnative/android/GameSettings.java	pt	Show {}
+android/app/src/main/java/dev/nxnative/android/InGamePanel.java	es	Share {}
+android/app/src/main/java/dev/nxnative/android/InGamePanel.java	pt	Share {}
+android/app/src/main/java/dev/nxnative/android/LinkPlay.java	es	Internet / Tailscale
+android/app/src/main/java/dev/nxnative/android/LinkPlay.java	pt	Internet / Tailscale
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	es	Another dump of the same game was on the list already, so both cards are kept: 
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	es	No pack found: 
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	es	Share {}
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	pt	Another dump of the same game was on the list already, so both cards are kept: 
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	pt	No pack found: 
+android/app/src/main/java/dev/nxnative/android/MainActivity.java	pt	Share {}
+android/app/src/main/java/dev/nxnative/android/PadMapUi.java	es	Switch {}
+android/app/src/main/java/dev/nxnative/android/PadMapUi.java	pt	Switch {}
+android/app/src/main/java/dev/nxnative/android/PerfCard.java	es	{}: {} fps · {} min · {} ⚠
+android/app/src/main/java/dev/nxnative/android/PerfCard.java	pt	{}: {} fps · {} min · {} ⚠
+android/app/src/main/java/dev/nxnative/android/SaveBulk.java	es	Imported:\n{}\n\n
+android/app/src/main/java/dev/nxnative/android/SaveBulk.java	pt	Imported:\n{}\n\n
+android/app/src/main/java/dev/nxnative/android/SaveUi.java	es	The folder holds the prepared game (Export pack…), not a save. Nothing was changed.\n\nTo use the pack: the game's Pack › Import pack…\nTo bring a save from Peanuts Native: there, the game's Saves › Back up saves, then here Import save › A save folder, and pick save-backups › {} in your games folder.
+android/app/src/main/java/dev/nxnative/android/SaveUi.java	es	The zip holds the prepared game (Export pack…), not a save. Nothing was changed.\n\nTo use the pack: the game's Pack › Import pack…\nTo bring a save from Peanuts Native: there, the game's Saves › Back up saves, then here Import save › A save folder, and pick save-backups › {} in your games folder.
+android/app/src/main/java/dev/nxnative/android/SaveUi.java	pt	The folder holds the prepared game (Export pack…), not a save. Nothing was changed.\n\nTo use the pack: the game's Pack › Import pack…\nTo bring a save from Peanuts Native: there, the game's Saves › Back up saves, then here Import save › A save folder, and pick save-backups › {} in your games folder.
+android/app/src/main/java/dev/nxnative/android/SaveUi.java	pt	The zip holds the prepared game (Export pack…), not a save. Nothing was changed.\n\nTo use the pack: the game's Pack › Import pack…\nTo bring a save from Peanuts Native: there, the game's Saves › Back up saves, then here Import save › A save folder, and pick save-backups › {} in your games folder.
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	FAIL (return code {})\nBack to return; Share log sends this run's log.
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	FAIL: cannot open the log {}
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	FAIL: this host has no nxhost_vk_selftest
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	Graphics self-test running ({} frames, about {} s)
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	PASS (return code {})\nBack to return; Share log sends this run's log.
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	FAIL (return code {})\nBack to return; Share log sends this run's log.
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	FAIL: cannot open the log {}
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	FAIL: this host has no nxhost_vk_selftest
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	Graphics self-test running ({} frames, about {} s)
+android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	PASS (return code {})\nBack to return; Share log sends this run's log.
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	es	The layout for all games on this screen becomes the 
+android/app/src/main/java/dev/nxnative/android/TouchPage.java	pt	The layout for all games on this screen becomes the 
+android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman stream not used up
+android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman tree deeper than 11
+android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman weights do not complete a tree
+android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman weights past the block
+android/app/src/main/java/dev/nxnative/android/Zstd.java	pt	Huffman stream not used up
+android/app/src/main/java/dev/nxnative/android/Zstd.java	pt	Huffman tree deeper than 11
+android/app/src/main/java/dev/nxnative/android/Zstd.java	pt	Huffman weights do not complete a tree
+android/app/src/main/java/dev/nxnative/android/Zstd.java	pt	Huffman weights past the block
+android/app/src/main/java/dev/peanuts/amiibo/AmiiboPage.java	es	In {}
+android/app/src/main/java/dev/peanuts/amiibo/AmiiboPage.java	pt	Fit {}
+android/app/src/main/java/dev/peanuts/amiibo/AmiiboPage.java	pt	In {}
+android/app/src/main/java/dev/peanuts/build/BuildService.java	es	One .nup for all of its games, about {}. 
+android/app/src/main/java/dev/peanuts/build/BuildService.java	pt	One .nup for all of its games, about {}. 
+android/app/src/main/java/dev/peanuts/build/BuiltWith.java	es	This game's graphics were prepared with Peanuts Native {}. It still plays, but it misses the graphics fixes since then. Rebuild it to get them.
+android/app/src/main/java/dev/peanuts/build/BuiltWith.java	pt	This game's graphics were prepared with Peanuts Native {}. It still plays, but it misses the graphics fixes since then. Rebuild it to get them.
+android/app/src/main/java/dev/peanuts/build/Prepare.java	es	PackService start refused (modded): {}
+android/app/src/main/java/dev/peanuts/build/Prepare.java	es	PackService start refused: {}
+android/app/src/main/java/dev/peanuts/build/Prepare.java	pt	PackService start refused (modded): {}
+android/app/src/main/java/dev/peanuts/build/Prepare.java	pt	PackService start refused: {}
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Home has no {} filter now (it shows only while something builds). It shows {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	No build or Prepare job runs for {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	No build or Prepare job runs.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	No stopped build or Prepare job of {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	No stopped build or Prepare job.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Prepare again works from a dump or a .nup; {} is neither.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Preparing started. Its progress is under "job".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Settings is open, but it has no section "{}". Its sections: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The Prepare card offers no Resume or Retry now: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The Prepare job was asked to pause (its card's Pause). The build queue pauses with it; job with do=resume goes on with this game.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The build log of {} is in ctl/build-logs/{}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The build queue goes on with {} (the Up next card's Resume).
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The build started. Its progress is under "build" and, while it prepares, under "job".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The build that runs is {}'s.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The build was asked to pause: the build queue keeps its games, and job with do=resume goes on with this one.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The card's {} was pressed.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The control file cannot be written ({}). A ctl.txt that adb made belongs to the shell: remove it, or chmod 666 it.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The game did not answer, and the run's record could not be marked as stopped, so the game is left running: {}
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The game that runs is {}, not {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The game's settings have no such row: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The import started: the old .nup is replaced when the new one is complete, then the game is built. Its progress is under "build".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The screens are black while it builds. A tap, a pad button or screens_off with on=false brings them back.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	This app has no game {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	This app version does not include {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Home has no {} filter now (it shows only while something builds). It shows {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	No build or Prepare job runs for {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	No build or Prepare job runs.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	No stopped build or Prepare job of {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	No stopped build or Prepare job.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Prepare again works from a dump or a .nup; {} is neither.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Preparing started. Its progress is under "job".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Settings is open, but it has no section "{}". Its sections: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The Prepare card offers no Resume or Retry now: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The Prepare job was asked to pause (its card's Pause). The build queue pauses with it; job with do=resume goes on with this game.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The build log of {} is in ctl/build-logs/{}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The build queue goes on with {} (the Up next card's Resume).
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The build started. Its progress is under "build" and, while it prepares, under "job".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The build that runs is {}'s.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The build was asked to pause: the build queue keeps its games, and job with do=resume goes on with this one.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The card's {} was pressed.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The control file cannot be written ({}). A ctl.txt that adb made belongs to the shell: remove it, or chmod 666 it.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The game did not answer, and the run's record could not be marked as stopped, so the game is left running: {}
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The game that runs is {}, not {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The game's settings have no such row: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The import started: the old .nup is replaced when the new one is complete, then the game is built. Its progress is under "build".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The screens are black while it builds. A tap, a pad button or screens_off with on=false brings them back.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	This app has no game {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	This app version does not include {}.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen hidden.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen not there.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen shown.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	Console mode {}. Frame rate cap not one of the menu's. Second screen hidden.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	Console mode {}. Frame rate cap not one of the menu's. Second screen not there.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	Console mode {}. Frame rate cap not one of the menu's. Second screen shown.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	No amiibo {} here, or the game has no amiibo stand.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	The console mode is set to {}. It applies at the next start.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	The console mode is {} now.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	The frame rate cap is {}
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	The game that runs is {}, not {}.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	This game does not offer {}. It offers {}.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen hidden.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen not there.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen shown.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	Console mode {}. Frame rate cap not one of the menu's. Second screen hidden.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	Console mode {}. Frame rate cap not one of the menu's. Second screen not there.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	Console mode {}. Frame rate cap not one of the menu's. Second screen shown.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	No amiibo {} here, or the game has no amiibo stand.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	The console mode is set to {}. It applies at the next start.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	The console mode is {} now.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	The frame rate cap is {}
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	The game that runs is {}, not {}.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	This game does not offer {}. It offers {}.
+android/app/src/main/java/dev/peanuts/ingame/PeanutsTab.java	es	1 stutter
+android/app/src/main/java/dev/peanuts/ingame/PeanutsTab.java	es	On. The last backup did not finish: {}
+android/app/src/main/java/dev/peanuts/ingame/PeanutsTab.java	es	On. {} this session, the last one {}.
+android/app/src/main/java/dev/peanuts/ingame/PeanutsTab.java	pt	1 stutter
+android/app/src/main/java/dev/peanuts/ingame/PeanutsTab.java	pt	On. The last backup did not finish: {}
+android/app/src/main/java/dev/peanuts/ingame/PeanutsTab.java	pt	On. {} this session, the last one {}.
+android/app/src/main/java/dev/peanuts/ingame/Power.java	es	To last another 
+android/app/src/main/java/dev/peanuts/ingame/Power.java	pt	To last another 
+android/app/src/main/java/dev/peanuts/mii/MiiActivity.java	es	Edit {}
+android/app/src/main/java/dev/peanuts/mii/MiiActivity.java	es	{} holds no Miis. Pick the Mii database of Eden, yuzu or Ryujinx: MiiDatabase.dat, in nand/system/save/8000000000000030 (Eden shows its files in the picker under its own name). A zip of the emulator's exported user data or a .charinfo file works too.
+android/app/src/main/java/dev/peanuts/mii/MiiActivity.java	pt	Edit {}
+android/app/src/main/java/dev/peanuts/mii/MiiActivity.java	pt	{} holds no Miis. Pick the Mii database of Eden, yuzu or Ryujinx: MiiDatabase.dat, in nand/system/save/8000000000000030 (Eden shows its files in the picker under its own name). A zip of the emulator's exported user data or a .charinfo file works too.
+android/app/src/main/java/dev/peanuts/mii/MiiEditor.java	es	Edit {}
+android/app/src/main/java/dev/peanuts/mii/MiiEditor.java	pt	Edit {}
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	es	There is no cheat file in the {}. Cheats are text files in the Atmosphère, Eden or Ryujinx folders; a mod is a zip or a folder with romfs or exefs folders.
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	es	With Atmosphère, Eden or Ryujinx folders, or a mod's
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	pt	There is no cheat file in the {}. Cheats are text files in the Atmosphère, Eden or Ryujinx folders; a mod is a zip or a folder with romfs or exefs folders.
+android/app/src/main/java/dev/peanuts/mods/CheatImportUi.java	pt	With Atmosphère, Eden or Ryujinx folders, or a mod's
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	es	Convert {}
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	es	Delete {}
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	es	This {} was converted by an earlier Peanuts Native, or copied without its record, so its mod kit cannot update it. Add the download from the mod's own site once more, its zip or the folder it unpacks to, not a converted copy. The new one takes its place, with the same switch and place in the order.
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	pt	Convert {}
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	pt	Delete {}
+android/app/src/main/java/dev/peanuts/settings/ModsSection.java	pt	This {} was converted by an earlier Peanuts Native, or copied without its record, so its mod kit cannot update it. Add the download from the mod's own site once more, its zip or the folder it unpacks to, not a converted copy. The new one takes its place, with the same switch and place in the order.
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	es	The Mali APK's Switch 1 engine, through Cherry Native
+android/app/src/main/java/dev/peanuts/ui/AboutData.java	pt	The Mali APK's Switch 1 engine, through Cherry Native
+android/app/src/main/java/dev/peanuts/ui/AboutPage.java	es	Forgejo
+android/app/src/main/java/dev/peanuts/ui/AboutPage.java	es	Peanuts Native
+android/app/src/main/java/dev/peanuts/ui/AboutPage.java	es	{}, GitHub
+android/app/src/main/java/dev/peanuts/ui/AboutPage.java	pt	Forgejo
+android/app/src/main/java/dev/peanuts/ui/AboutPage.java	pt	Peanuts Native
+android/app/src/main/java/dev/peanuts/ui/AboutPage.java	pt	{}, GitHub
+android/app/src/main/java/dev/peanuts/ui/BuildsPage.java	es	The build of {} stops, and 
+android/app/src/main/java/dev/peanuts/ui/BuildsPage.java	pt	The build of {} stops, and 
+android/app/src/main/java/dev/peanuts/ui/CompanionVersions.java	es	No checksum, so it cannot be installed. 
+android/app/src/main/java/dev/peanuts/ui/CompanionVersions.java	es	On this device. 
+android/app/src/main/java/dev/peanuts/ui/CompanionVersions.java	pt	No checksum, so it cannot be installed. 
+android/app/src/main/java/dev/peanuts/ui/CompanionVersions.java	pt	On this device. 
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	es	Import again makes a game's .nup anew: {} has none ({}).
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	es	The .nup of {} does not hold what was chosen on its page: the reimport command makes it again.
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	es	The base file is no longer where the app found it: {}
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	es	The update file is no longer where the app found it: {}
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	es	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	Import again makes a game's .nup anew: {} has none ({}).
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	The .nup of {} does not hold what was chosen on its page: the reimport command makes it again.
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	The base file is no longer where the app found it: {}
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	The update file is no longer where the app found it: {}
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
+android/app/src/main/java/dev/peanuts/ui/DriverActivity.java	pt	Use {}
+android/app/src/main/java/dev/peanuts/ui/DriverAdvice.java	pt	Turnip (Mr. Purple T19)
+android/app/src/main/java/dev/peanuts/ui/DriverAdvice.java	pt	Turnip (Mr. Purple T29)
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	es	Remove {}
+android/app/src/main/java/dev/peanuts/ui/GameSheet.java	pt	Remove {}
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	es	An unsigned build kit is a kit file no Peanuts Native release names, from someone else or made by you. The project has not checked it. It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, for that game only. Each kit file asks before it is used, and games that use one say Unsigned kit on their card, their page and in their logs.
+android/app/src/main/java/dev/peanuts/ui/KitsUi.java	pt	An unsigned build kit is a kit file no Peanuts Native release names, from someone else or made by you. The project has not checked it. It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, for that game only. Each kit file asks before it is used, and games that use one say Unsigned kit on their card, their page and in their logs.
+android/app/src/main/java/dev/peanuts/ui/Library.java	es	Download {} on another device, copy it to this one, then pick it here. It is in the release called kits on Peanuts Native's GitHub page.
+android/app/src/main/java/dev/peanuts/ui/Library.java	es	Manage {}
+android/app/src/main/java/dev/peanuts/ui/Library.java	pt	Download {} on another device, copy it to this one, then pick it here. It is in the release called kits on Peanuts Native's GitHub page.
+android/app/src/main/java/dev/peanuts/ui/Library.java	pt	Manage {}
+android/app/src/main/java/dev/peanuts/ui/ModCatalogUi.java	es	Get {}
+android/app/src/main/java/dev/peanuts/ui/ModCatalogUi.java	es	{} comes from its makers' site, {}. Download it there, then open the download with Add mod, or share it with Peanuts Native.
+android/app/src/main/java/dev/peanuts/ui/ModCatalogUi.java	pt	Get {}
+android/app/src/main/java/dev/peanuts/ui/ModCatalogUi.java	pt	{} comes from its makers' site, {}. Download it there, then open the download with Add mod, or share it with Peanuts Native.
+android/app/src/main/java/dev/peanuts/ui/ModKitGet.java	es	Use {}
+android/app/src/main/java/dev/peanuts/ui/ModKitGet.java	pt	Use {}
+android/app/src/main/java/dev/peanuts/ui/SmallerApp.java	es	The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from Peanuts Native's releases on GitHub.
+android/app/src/main/java/dev/peanuts/ui/SmallerApp.java	pt	The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from Peanuts Native's releases on GitHub.
+android/app/src/main/java/dev/peanuts/ui/StartCover.java	es	Share {}
+android/app/src/main/java/dev/peanuts/ui/StartCover.java	pt	Share {}
+android/app/src/main/java/dev/peanuts/ui/StatsView.java	es	Bat
+android/app/src/main/java/dev/peanuts/ui/StatsView.java	pt	Bat
+android/app/src/main/java/dev/peanuts/users/PictureActivity.java	es	On {}
+android/app/src/main/java/dev/peanuts/users/PictureActivity.java	pt	On {}
+android/app/src/main/java/dev/peanuts/users/WhoPlaysActivity.java	es	Always {}
+android/app/src/main/java/dev/peanuts/users/WhoPlaysActivity.java	pt	Always {}
