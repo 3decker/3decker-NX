@@ -456,7 +456,9 @@ public final class MainActivity extends Activity {
         light.value(LightMode.value(this));
         perf.addView(light.view);
         perf.addView(ResScale.defaultRow(this).view);   // PEANUTS: Resolution scale's default for every game
-        perf.addView(BatterySaver.defaultRow(this).view);   // 3DECKER-NX (BatterySaver)
+        Ui.Setting gpuClock = GpuClock.defaultRow(this);   // 3DECKER-NX (GpuClock)
+        perf.addView(BatterySaver.defaultRow(this, () -> gpuClock.value(GpuClock.label(this))).view);   // 3DECKER-NX (BatterySaver)
+        perf.addView(gpuClock.view);
         perf.addView(new Ui.Setting(this, "🌡️", "Heat guard", null).toggle(this, ThermalGuard.on(this), (b, on) -> ThermalGuard.on(this, on))   // 3DECKER-NX (ThermalGuard)
                 .value("Lowers the resolution scale while the phone is hot").view);
         perf.addView(new Ui.Setting(this, "🚀", "Use fast cores", null).toggle(this, Prefs.pinThreads(this), (b, on) -> Prefs.pinThreadsDefault(this, on))

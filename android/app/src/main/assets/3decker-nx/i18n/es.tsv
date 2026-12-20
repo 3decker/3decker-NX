@@ -3757,3 +3757,11 @@ Default (Settings: {})	Predeterminado (Ajustes: {})
 On (default)	Encendido (predeterminado)
 Off (default)	Apagado (predeterminado)
 Battery saver: Handheld	Ahorro: Portátil
+# GPU clock (GpuClock)
+GPU clock	Reloj de la GPU
+How the app holds the GPU's clock while a game plays. Auto suits most games; Always max can help a game that stutters, but the phone gets warmer. Battery saver makes it Off. From the next start.	Cómo mantiene la app el reloj de la GPU mientras juegas. Automático va bien en la mayoría de los juegos; Siempre al máximo puede ayudar a un juego que da tirones, pero el teléfono se calienta más. Ahorro lo pone en Apagado. Desde el próximo inicio.
+Auto: as fast as each frame needs	Automático: tan rápido como pide cada fotograma
+Always max: the highest clock, more heat	Siempre al máximo: el reloj más alto, más calor
+Off: the phone decides, coolest	Apagado: decide el teléfono, lo más fresco
+Always max	Siempre al máximo
+Off (Battery saver)	Apagado (Ahorro)
