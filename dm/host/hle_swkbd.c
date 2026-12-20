@@ -142,6 +142,15 @@ static uint32_t swkbd_text_check(void *out, const uint8_t *arg, char *msg, size_
     return res;
 }
 // PEANUTS end
+// The initial text's place in the work buffer, as the game's arguments give it: 1 when it lies inside the buffer. SetInitialTextUtf8 writes at most 500 characters
+// and the terminating 0 there, so a negative offset, a longer text, or one past the buffer's size (the u64 after its pointer, when it holds one: a page or more) gives no
+// initial text instead of a read outside the game's buffer. After Lichii d9eced1a0c ("am: fix software keyboard initial text parsing", the bounds of the initial string)
+static int swkbd_init_text_ok(const uint8_t *arg, int work_off, int32_t ioff, int32_t ilen) {
+    if (ioff < 0 || ilen <= 0 || ilen > 501) return 0;
+    uint64_t size; memcpy(&size, arg + work_off + 8, 8);
+    if (size >= 0x1000 && size < (1u << 24) && (uint64_t)ioff + (uint64_t)ilen * 2 > size) return 0;
+    return 1;
+}
 Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
     const uint8_t *arg = arg_;
     char title[HEADER_N * 3 + 1], sub[SUB_N * 3 + 1], guide[GUIDE_N * 3 + 1];
@@ -153,7 +162,8 @@ Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
     swkbd_u16_to_u8((const uint16_t *)(arg + ARG_GUIDE), GUIDE_N, guide, sizeof guide);
     int32_t maxlen, minlen, ilen, ioff; memcpy(&maxlen, arg + ARG_MAXLEN, 4); memcpy(&minlen, arg + ARG_MINLEN, 4); memcpy(&ilen, arg + ARG_INIT_LEN, 4); memcpy(&ioff, arg + ARG_INIT_OFF, 4);
     const uint8_t *work; memcpy(&work, arg + g_swkbd_layout.work, 8);   // PEANUTS: the SDK's offset
-    if (ilen > 0 && work) swkbd_u16_to_u8((const uint16_t *)(work + ioff), (size_t)ilen, init, sizeof init);
+    if (ilen > 0 && work && swkbd_init_text_ok(arg, g_swkbd_layout.work, ioff, ilen)) swkbd_u16_to_u8((const uint16_t *)(work + ioff), (size_t)ilen, init, sizeof init);
+    else if (ilen > 0 && work) LOG("swkbd: initial text at %d, %d characters, is outside the work buffer: none shown", ioff, ilen);
 
     const char *script = getenv("DM_KBD");
     // The guest clock keeps running while the keyboard is up, as on the Switch: the applet blocks the calling thread and the game's other threads go on in real time. d2r-mobile froze it here

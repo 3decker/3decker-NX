@@ -434,6 +434,8 @@ int main(void) {
         CHECK(h_fs_CleanDirRec("save:/d") == RES_OK && access(lnk, F_OK) && same(vf, "keep"), "CleanDirectoryRecursively removes the symlink, not its target's files");
         snprintf(lnk, sizeof lnk, "%s/lnk2", root); symlink(victim, lnk); errno = 0;
         CHECK(rm_tree(lnk) == -1 && errno == ENOTDIR && same(vf, "keep"), "rm_tree of a symlink to a directory refuses it (ENOTDIR) and leaves the target alone");
+        CHECK(h_fs_CreateDirectory("save:/full") == RES_OK && h_fs_CreateFile("save:/full/f", 1) == RES_OK, "create save:/full with a file in it");
+        CHECK(h_fs_DeleteDir("save:/full") == RES_DIR_NOT_EMPTY && h_fs_DeleteDirRec("save:/full") == RES_OK, "DeleteDirectory of a folder that holds a file → DirectoryNotEmpty (after Lichii 37d0ad6018); the recursive delete removes it");
     }
 
     printf("⑨ Unmount: with one user it keeps the save's entry and lets its name be mounted again; with more, a save's entry is freed and the next save mount takes it\n");
