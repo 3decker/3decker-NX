@@ -58,6 +58,7 @@ static void logq_flush(void) {
 #include <time.h>
 #include <fcntl.h>
 #include "vka_mapbudget.h"
+#include "vka_rsslog.h"   // the [mem] rss: line (rss_log, below)
 #include "vka_fd_alias.h"
 #include "vka_fileback.h"
 #include "vka_holes.h"   // PEANUTS: ranges given back inside a placed segment
@@ -1401,8 +1402,9 @@ static void placed_line(uint64_t tot) {
     VLOG("%.2f GiB of memory pools is placed Vulkan memory (%d pools whole, %d by parts; %d pools, %.2f GiB not placed: no GPU address taken in them yet)", tot / 1073741824.0, n - nl, np, nl, lb / 1073741824.0);
 }
 static void maps_start(void);
+static void rss_start(void);
 void mtl_pool_add(const void *mem, uint64_t size) {
-    vka_init(); swap_hooks(); maps_start();
+    vka_init(); swap_hooks(); maps_start(); rss_start();
     int placed = 0, lazy = 0, part = 0; uint64_t t0 = mono_ns(); seglist l = {0};
     if (can_place(size)) { lazy = 1; part = vkp_by_parts(size, part_min(), part_gran()); }
     else placed = vka_addr((uintptr_t)mem, size, NULL, NULL, NULL);   // the selftest's mapped allocation
@@ -2221,6 +2223,59 @@ static void maps_start_once(void) {
     pthread_detach(th);
 }
 static void maps_start(void) { static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, maps_start_once); }
+
+// The `[mem] rss:` line (vka_rsslog.h; from BananaNative, MIT, with its 20c35629f): where the process's RAM is, by category (the GPU driver's maps, the pools in files,
+// the guest block, files, other anonymous memory), with MemAvailable and zram swap: every DM_MEM_RSSLOG seconds (60; 0 off), at the first frame the game presents, and
+// when RSS grew 1 GiB or more in a few seconds (vkrs_growth: the categories of a fast climb toward a low-memory kill). Its own thread, never the render thread:
+// /proc/self/smaps costs tens of ms with tens of thousands of maps and holds the address space's lock for each read, so it is read on the timer or after rapid RSS
+// growth, in one pass of 128 KiB reads with no allocation
+static void rss_slurp(const char *path, char *b, size_t n) {
+    b[0] = 0; int fd = open(path, O_RDONLY | O_CLOEXEC); if (fd < 0) return;
+    size_t have = 0; ssize_t k; while (have + 1 < n && (k = read(fd, b + have, n - 1 - have)) > 0) have += (size_t)k;
+    close(fd); b[have] = 0;
+}
+static void rss_log(const char *why) {
+    uint8_t *gb; size_t gs; void svc_guest_range(uint8_t **base, size_t *size); svc_guest_range(&gb, &gs);
+    static char buf[131072], roll[2048], mi[4096], line[1536];
+    vkrs_t st; vkrs_init(&st);
+    int fd = open("/proc/self/smaps", O_RDONLY | O_CLOEXEC); if (fd < 0) return;
+    size_t have = 0; ssize_t k; uint64_t t0 = mono_ns();
+    for (;;) {
+        if (have == sizeof buf) have = 0;   // a line longer than the buffer is not smaps' text: dropped
+        if ((k = read(fd, buf + have, sizeof buf - have)) <= 0) break;
+        have += (size_t)k; size_t s = 0;
+        for (size_t i = 0; i < have; i++) if (buf[i] == '\n') { vkrs_line(&st, (uint64_t)(uintptr_t)gb, (uint64_t)(uintptr_t)gb + gs, buf + s, i - s); s = i + 1; }
+        memmove(buf, buf + s, have - s); have -= s;
+    }
+    close(fd);
+    double ms = (mono_ns() - t0) / 1e6;
+    rss_slurp("/proc/self/smaps_rollup", roll, sizeof roll); rss_slurp("/proc/meminfo", mi, sizeof mi);
+    vkrs_format(line, sizeof line, &st, roll, mi);
+    VLOG("[mem] rss: %s; read in %.0f ms (%s, DM_MEM_RSSLOG)", line, ms, why);
+}
+static void *rss_main(void *arg) {
+    (void)arg; pthread_setname_np(pthread_self(), "vk-rss");
+    const char *e = getenv("DM_MEM_RSSLOG"); int period = e && *e ? atoi(e) : 60;
+    if (period <= 0) return NULL;
+    uint64_t vka_frame(void); int first = 0; uint64_t last = mono_ns(), baseline = 0;
+    for (;;) {
+        sleep(1);
+        uint64_t now = mono_ns();
+        char status[2048];
+        rss_slurp("/proc/self/status", status, sizeof status);
+        uint64_t rss = vkrs_kb(status, "VmRSS");
+        const char *why;
+        if (!first && vka_frame() > 0) { first = 1; why = "first frame"; }
+        else if (now - last >= (uint64_t)period * 1000000000ull) why = "periodic";
+        else if (first && vkrs_growth(baseline, rss, now - last)) why = "RSS growth";
+        else continue;
+        last = now; baseline = rss;
+        rss_log(why);
+    }
+    return NULL;
+}
+static void rss_start_once(void) { pthread_t th; if (!pthread_create(&th, NULL, rss_main, NULL)) pthread_detach(th); }
+static void rss_start(void) { static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, rss_start_once); }
 
 // The hook hle_svc.c calls when it gives guest memory back (weak no-op there for the Apple builds; its region and open hooks stay the weak no-ops)   // PEANUTS: the open hook is below
 int dm_gfx_guest_release(uintptr_t lo, uintptr_t hi) { return vka_mem_release(lo, hi); }
