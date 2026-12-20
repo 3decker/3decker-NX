@@ -1056,6 +1056,11 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int 
         if (gpu_image_over(t->mem) || tf_gpu_over(t->mem, t->L.size, NULL)) g_tf_n[VKA_TF_FIRST_GPU]++;
         else follow_first = 1;
     }
+    // PEANUTS: with the key in force, a texture with the IMAGE flag first used as a sample as well. Tears of the Kingdom gives every effect texture the flag, and its loader registers
+    // them before their data is in memory: the 32x64 R8 raindrop was still empty at its first use, became a cleared image that nothing filled again, and the rain was drawn with
+    // zero alpha; smoke and other effects the same way. DM_VK_DIRTY_IMAGE=0 turns it off (upstream PR #3230, ported to the Mali renderer)
+    int dirty_image = vka_tf_key(tfm, DM_GAME_TEX_DIRTY_UPLOAD) && vka_tf_first_image(d->flags, pf, t->pool != NULL, t->has_layout, sampled)
+                      && VKA_ENV("DM_VK_DIRTY_IMAGE", 1) && !gpu_image_over(t->mem);
     int by_df = 0;   // the first-use path decided the mode (not data in the storage)
     // PEANUTS end
     int want = ST_ZERO;
@@ -1088,7 +1093,7 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int 
     }
     else if (!(d->flags & NVN_TEXTURE_FLAGS_COMPRESSIBLE) && t->pool && ((pf & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_CPU_UNCACHED)) || nvn_flushed(t->mem, t->L.size))
              && mem_any_mapped(c, t)) want = ST_FILL;
-    else if (dirty_first || follow_first) { want = ST_TRACK; by_df = 1; }   // PEANUTS: tex_dirty_upload, tracked from its first use (above)
+    else if (dirty_first || dirty_image || follow_first) { want = ST_TRACK; by_df = 1; }   // PEANUTS: tex_dirty_upload, tracked from its first use (above)
     if (by_df && want == ST_TRACK) {   // which path took it, for the counters and vka_img.tf (vka_tex_get); a following refused below (no tracked range) stays a fill
         if (follow_first) { g_tf_first = 1; g_tf_empty = !mem_any_mapped(c, t); } else g_tf_n[VKA_TF_FIRST_KEY]++;
     }
