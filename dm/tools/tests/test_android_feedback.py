@@ -56,6 +56,7 @@ class Reports(unittest.TestCase):
         out = dict(self.run_java())
         self.assertEqual(out['logx'], ' '.join(['true'] * 11))
         self.assertEqual(out['sendlog'], 'true')
+        self.assertEqual(out['logpre'], ' '.join(['true'] * 8))   # the lines before a crash and its [RED] lines, past a long thread dump
 
 
 if __name__ == '__main__':

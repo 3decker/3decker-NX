@@ -37,6 +37,19 @@ public final class FeedbackJvmTest {
                     + " " + !x.contains("DM_UID") + " " + !x.contains("DM_ROMFS=") + " " + !x.contains("0123456789abcdef0123") + " " + !x.contains("My Dump") + " " + !x.contains("/storage")
                     + " " + (x.length() <= Feedback.LOG_MAX) + " " + !x.contains("frame 100 ok")
                     + " " + (!x.contains("MY GAMES") && !x.contains("Sponge") && x.contains("env DM_ROMFS_OVERLAY=<path>\n") && x.contains("game <path>; pack <path>\n")));
+            // a crash followed by a long thread dump: the lines that ran before it and the [RED] lines before it come with its header
+            StringBuilder d = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");
+            for (int i = 0; i < 3000; i++) d.append("[dm] frame ").append(i).append(" ok\n");
+            d.append("[dm] [RED] vk: early red line\n");
+            for (int i = 0; i < 3000; i++) d.append("[dm] step ").append(i).append(" ok\n");
+            d.append("[dm] [RED] vk: late red line\n[dm] last line before\n[dm] CRASH sig=11 addr=0x10\n[dm] bt: main+0x1\n");
+            for (int i = 0; i < 2000; i++) d.append("[dm] thread 0x").append(Integer.toHexString(0x1000 + i)).append(" '").append("w".repeat(60)).append("' waits\n");
+            java.nio.file.Files.write(log.toPath(), d.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String y = Feedback.logExcerpt(log);
+            log.delete();
+            int at = y.indexOf("CRASH sig=11");
+            System.out.println("logpre\t" + (at >= 0) + " " + y.contains("[dm] bt: main+0x1") + " " + (y.indexOf("last line before") > at) + " " + y.contains("late red line")
+                    + " " + y.contains("early red line") + " " + y.contains("step 2999 ok") + " " + !y.contains("step 2900 ok") + " " + (y.length() <= Feedback.LOG_MAX));
             System.out.println("sendlog\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a\nb").endsWith(",\"log\":\"a\\nb\"}"));
         } catch (java.io.IOException e) { throw new RuntimeException(e); }
     }

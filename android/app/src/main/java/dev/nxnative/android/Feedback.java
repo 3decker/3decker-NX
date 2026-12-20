@@ -35,6 +35,9 @@ final class Feedback {
     static final int LOG_MAX = 48_000;
     static final int LOG_HEAD = 80, LOG_TAIL = 600;   // lines from the start (build, settings, device) and from the end (where a game stops)
     static final int LOG_CRASH = 100;   // 3DECKER-NX: lines kept from the last "[dm] CRASH" on (fault, fault maps, pc, crash thread, bt, stack scan: about 30 to 70 lines) up to the thread dump, which pushed them out of the tail
+    // 3DECKER-NX: with the crash header also the lines that ran just before it and the last [RED] lines before it, which the thread dump pushed out of the tail too
+    // (Breath of the Wild, reports #70/#71: a SIGSEGV with only the header and the dump, nothing of what the game and the host did before)
+    static final int LOG_BEFORE = 40, LOG_RED = 24;
     /** Log lines never sent: the player's own ids and the key and save locations */
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
 
@@ -51,12 +54,21 @@ final class Feedback {
         if (log == null || !log.isFile()) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0;
+        java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
+        java.util.List<String> pre = new java.util.ArrayList<>(), preRed = new java.util.ArrayList<>();   // as they were at the last CRASH line
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
             for (String l; (l = r.readLine()) != null; n++) {
-                if (l.contains("[dm] CRASH")) { crash.clear(); crash.add(l); crashLeft = LOG_CRASH - 1; }
+                if (l.contains("[dm] CRASH")) {
+                    crash.clear(); crash.add(l); crashLeft = LOG_CRASH - 1;
+                    pre = new java.util.ArrayList<>(before); preRed = new java.util.ArrayList<>(reds); preRed.removeAll(pre);
+                }
                 else if (crashLeft > 0) { if (l.startsWith("[dm] thread 0x")) crashLeft = 0; else { crash.add(l); crashLeft--; } }   // the dump's first thread ends the header
                 if (n < LOG_HEAD) head.add(l);
-                else { tail.addLast(l); if (tail.size() > LOG_TAIL) tail.removeFirst(); }
+                else {
+                    tail.addLast(l); if (tail.size() > LOG_TAIL) tail.removeFirst();
+                    before.addLast(l); if (before.size() > LOG_BEFORE) before.removeFirst();
+                    if (l.contains("[RED]")) { reds.addLast(l); if (reds.size() > LOG_RED) reds.removeFirst(); }
+                }
             }
         } catch (java.io.IOException | RuntimeException e) { return null; }
         StringBuilder h = new StringBuilder(), t = new StringBuilder();
@@ -66,6 +78,8 @@ final class Feedback {
         String mid = skipped > 0 ? "… (" + skipped + " lines not sent) …\n" : "";
         StringBuilder c = new StringBuilder();
         for (String l : crash) clean(l, c);
+        if (!c.toString().isEmpty() && !preRed.isEmpty()) { c.append("… ([RED] lines before the crash) …\n"); for (String l : preRed) clean(l, c); }
+        if (!c.toString().isEmpty() && !pre.isEmpty()) { c.append("… (the lines before the crash) …\n"); for (String l : pre) clean(l, c); }
         int room = LOG_MAX - h.length() - mid.length();
         if (room < 0) {   // the head cut on a line's end, never inside a line (or a character's two halves)
             int cut = h.lastIndexOf("\n", Math.max(0, LOG_MAX / 4));
