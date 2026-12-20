@@ -3560,3 +3560,6 @@ Invert right stick up / down	Invertir stick derecho arriba / abajo
 Invert right stick left / right	Invertir stick derecho izquierda / derecha
 Up looks down in games	Arriba mira hacia abajo en los juegos
 Left looks right in games	Izquierda mira hacia la derecha en los juegos
+# amiibo: Place next in cycle (upstream #3355)
+Place next in cycle	Poner el siguiente del ciclo
+Suggest shows a small card over the game after it has looked for a moment. The game keeps looking until you place one or it stops. Next in cycle goes through every amiibo for this game in turn, a different one each time it looks, without opening a menu.	Sugerir muestra una tarjeta pequeña sobre el juego después de que busca por un momento. El juego sigue buscando hasta que pongas uno o se detenga. Siguiente del ciclo pasa por cada amiibo de este juego por turno, uno distinto cada vez que busca, sin abrir ningún menú.
