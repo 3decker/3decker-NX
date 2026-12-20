@@ -171,11 +171,14 @@
     X(DM_VK_GPUPROF_SPLIT,       0, live, perf, "", 0, "=<n>: with DM_VK_GPUPROF, ends each render pass of the timed frame after every n draws and opens it again...") \
     X(DM_VK_GPU_FLOOR,           100, live, perf, "", 0, "=<pct>: the GPU clock floor: through VK_QCOM_queue_perf_hint in % of the highest clock (0 the driver's...") \
     X(DM_VK_GPU_FLOOR_ADPF,      1, live, perf, "", 0, "0: no GPU clock floor without VK_QCOM_queue_perf_hint; with 1 the ADPF session reports each frame's span and...") \
-    X(DM_VK_GPU_FLOOR_AUTO,      0, live, perf, "", 0, "1 / 2: 1: the floor follows each frame's span (recording start to GPU end, p90 over 30 frames) against its...") \
-    X(DM_VK_GPU_FLOOR_HI,        2.0, live, perf, "", 0, "=<ms>: DM_VK_GPU_FLOOR_AUTO=1 raises the floor a step when the span's p90 is within that many ms of the period") \
+    X(DM_VK_GPU_FLOOR_AUTO,      VKS_AT_USE, live, perf, "", 0, "1 / 2 (default 1 on \"highest only\" KGSL kernels, else 0): 1: the floor follows each frame's span against its...") \
+    X(DM_VK_GPU_FLOOR_BEAT,      -1, live, perf, "", 0, "1 / 0: the beat (a CP_NOP from the host's own flagged KGSL context) on \"highest only\" kernels; -1: only without the KGSL filter's flag") \
+    X(DM_VK_GPU_FLOOR_BEAT_MS,   8, live, perf, "", 0, "=<ms>: at most one beat of DM_VK_GPU_FLOOR_BEAT in that many ms") \
+    X(DM_VK_GPU_FLOOR_HI,        VKS_AT_USE, live, perf, "", 0, "=<ms>: DM_VK_GPU_FLOOR_AUTO=1 raises the floor a step when the span's p90 is within that many ms of the period") \
     X(DM_VK_GPU_FLOOR_KGSL,      1, restart, perf, "", 0, "0: no GPU clock floor through KGSL (a power constraint on the queue's kernel context, for drivers without...") \
-    X(DM_VK_GPU_FLOOR_LO,        5.0, live, perf, "", 0, "=<ms>: DM_VK_GPU_FLOOR_AUTO=1 lowers the floor a step when the span's p90 is more than that many ms below the...") \
+    X(DM_VK_GPU_FLOOR_LO,        -1.0, live, perf, "", 0, "=<ms>: DM_VK_GPU_FLOOR_AUTO=1 lowers the floor a step when the span's p90 is more than that many ms below the...") \
     X(DM_VK_GPU_FLOOR_LOG,       0, live, perf, "1", 0, "1 / 2: 1 logs each change of the automatic GPU clock floor (frame, span p90, period); 2 also every floor the...") \
+    X(DM_VK_GPU_FLOOR_OVER,      -1.0, live, perf, "", 0, "=<ms>: on \"highest only\" kernels DM_VK_GPU_FLOOR_AUTO=1 raises to the highest clock when the span's p90 is over period + this...") \
     X(DM_VK_GPU_FLOOR_PERIOD,    0.0, live, perf, "", 0, "=<ms>: the period every GPU clock floor aims at (DM_VK_GPU_FLOOR_AUTO=1, the ADPF floor); 33.3 the cap before...") \
     X(DM_VK_GPU_TAKEOVER_RELOAD, 0, live, tex, "", 1, "1/2: a texture taking over a GPU-owned image of a dead pool (2: any) reloads it") \
     X(DM_VK_GRID_TRACE,          0, restart, tex, "", 0, "2 records terrain probes and mip writeback decisions") \

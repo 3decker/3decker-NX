@@ -1166,7 +1166,9 @@ void vka_present_init(void) {
 
 // The present in two steps: the ticket when the game presents (vka_present_reserve, the game's thread: its order and the bound on frames in flight), the frame when the replay
 // has handed every submission before it to the queue (vka_present_fill, the replay's thread). Without the replay worker both run at once (mtl_present)
+void vka_floor_present(uint64_t dt_ns);   // 3DECKER-NX: the game's present interval for the "highest only" floor_auto (vka_dev.c; Switch 1 engine, Peanuts Native)
 uint64_t vka_present_reserve(void) {
+    { static _Atomic uint64_t plast; uint64_t pn = now_ns(), p0 = atomic_exchange_explicit(&plast, pn, memory_order_relaxed); if (p0 && pn > p0) vka_floor_present(pn - p0); }   // 3DECKER-NX (as above)
     pthread_mutex_lock(&g_pmu);
     if (!g_thread_up) { uint64_t tk = ++g_pq_in; g_pq_read = g_pq_done = g_pq_fill = tk; pres_note(tk, -1); pthread_mutex_unlock(&g_pmu); return tk; }
     while (g_pq_in - g_pq_read >= PQ) pthread_cond_wait(&g_pcv, &g_pmu);

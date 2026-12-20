@@ -5,7 +5,7 @@ package dev.nxnative.android;
 // highest clock while the game plays. Off: DM_VK_GPU_FLOOR=0, the driver's own governor (also no ADPF floor). Battery saver (BatterySaver) makes it Off for its games.
 // Measured on a Galaxy Z Fold6 (Turnip) in NSMBU Deluxe, 2026-12-20: Auto 231 MHz, +1.3 W, 49 °C; the floor at 100 % 1000 MHz, +2.0 W, 54 °C; 60 fps both.
 // Switch 2 games take it too, with Battery saver's Settings value (S2.look sets S2Hooks.runEnv; the Switch 2 GameActivity.settingsEnv adds these lines; s2 vka_dev.c reads the same
-// names; its Auto there is its own default, the fixed floor at the highest clock: the "highest only" auto default and the beat are not in the Switch 2 engine).
+// names; since 1.5.5 its Auto is the same as here: the automatic floor on "highest only" kernels, ported to s2 vka_dev.c with the beat, s2 vka_gpufloor.c).
 // env.txt lines and the game's own lines come later and win. Live while a game runs through ctl.txt "env DM_VK_GPU_FLOOR=…" (not sent from here: from the next start).
 
 import android.content.Context;
