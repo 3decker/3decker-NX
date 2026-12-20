@@ -415,23 +415,23 @@ def refused_nros(d):   # the rows of d/nro.tsv named 'refused' (an online SDK, E
     return [l for l in t.read_text(encoding='utf-8').splitlines() if l.startswith('refused\t')]
 
 
-def collect_nros(exe, romfs, work, in_process=False):
+def collect_nros(exe, romfs, work, in_process=False, optional=()):
     """The NROs the game registers: {name: collected .nro} in <work>/android-nro/ (dm/tools/nro_collect.py, with the version's own ExeFS for a boot stub's NRO),
-    {} without NRRs. Reused while nro_key is unchanged (Super Smash Bros. Ultimate's scan takes minutes). in_process: in this Python, without a pool (the phone).
+    {} without NRRs. optional: SHA-256s (hex) of registered NROs in no file of the game (game.tsv nro_optional), which the collection does not require. Reused while nro_key is unchanged (Super Smash Bros. Ultimate's scan takes minutes). in_process: in this Python, without a pool (the phone).
     Written in place, its key file the marker (deleted first, written last, by a file's rename): a folder renamed under /storage/emulated goes through MediaProvider,
     which may refuse it with EPERM (BananaNative issues #1 and #296; android/app Outputs.java)"""
     work = Path(work); coll, kf = work / 'android-nro', work / 'android-nro.key'
     nrrs = nrr_files(romfs)
     if not nrrs:
         kf.unlink(missing_ok=True); shutil.rmtree(coll, ignore_errors=True); return {}
-    key = nro_key(exe, romfs, nrrs)
+    key = nro_key(exe, romfs, nrrs) + (':' + ','.join(sorted(optional)) if optional else '')
     if collected_nros(work) is None or kf.read_text().strip() != key:
         work.mkdir(parents=True, exist_ok=True); kf.unlink(missing_ok=True)
         shutil.rmtree(work / 'android-nro.partial', ignore_errors=True)   # left by a version that renamed the folder into place
         if coll.exists(): shutil.rmtree(coll)
         coll.mkdir()
         stage('finding the rest of the game\'s code')  # PEANUTS: build text in the player's words (0.1.8)
-        args, log = [str(romfs), str(coll), '--exefs', str(exe)], work / 'nro_collect.log'
+        args, log = [str(romfs), str(coll), '--exefs', str(exe)] + [a for h in sorted(optional) for a in ('--optional', h)], work / 'nro_collect.log'
         if in_process: rc = run_in_process(REPO / 'dm/tools/nro_collect.py', args, {'DM_NRO_COLLECT_J': '1'}, log)
         else:
             with open(log, 'w') as f: rc = subprocess.run([sys.executable, str(REPO / 'dm/tools/nro_collect.py'), *args], env=child_env(), stdout=f, stderr=subprocess.STDOUT).returncode
@@ -1648,7 +1648,7 @@ def main():
             print('  modules kept as they are (--keep-code)')
         else:
             work = folder.parent / f'{app:016X}-work'
-            game_nros = collect_nros(exe, romfs, work, a.in_process)
+            game_nros = collect_nros(exe, romfs, work, a.in_process, [h for row in g.values('nro_optional') for h in row])
             modnros, modnro_rows = mod_nros(a.mod_nro)   # PEANUTS: NROs from mods
             nros = game_nros | modnros
             try:

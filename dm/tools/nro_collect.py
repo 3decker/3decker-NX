@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Collect the NRO modules a game registers (nn::ro): every SHA-256 its NRR files list (RomFS .nrr/*.nrr), found as loose files or inside the RomFS's archives.
-Usage: nro_collect.py <RomFS> <out dir> [<nrr name>] [--exefs <ExeFS>]
-Writes <out dir>/<name>.nro for each registered NRO found and <out dir>/nro.tsv (name, SHA-256, size, NRR, where it was found); exits 1 when a registered hash is not found.
+Usage: nro_collect.py <RomFS> <out dir> [<nrr name>] [--exefs <ExeFS>] [--optional <SHA-256>]...
+Writes <out dir>/<name>.nro for each registered NRO found and <out dir>/nro.tsv (name, SHA-256, size, NRR, where it was found); exits 1 when a registered hash is not found,
+unless --optional names it (game.tsv nro_optional: a registered NRO known to be absent from the game's files; Nintendo 64's l-classics-app.nrr).
 An online SDK (ONLINE_SDKS: Epic Online Services, by its export EOS_Platform_Create) is listed with the name 'refused' and not written: the host refuses to load it.
 <nrr name> picks one NRR (default: every NRR; Super Smash Bros. Ultimate 13.0.5 ships 14, one per release, cross2_130004.nrr the newest, with the 98 current hashes).
 The game passes nn::ro::LoadModule the NRO's bytes; the host finds the rewritten copy by that SHA-256 (hle_ro.c), so the names here are only labels: nro<index> in hash order.
@@ -9,10 +10,12 @@ Where: a loose file whose bytes at +0x10 are NRO0 (Hades and Hades II ship their
 the .nro files among the current files of an archive with an index (Super Smash Bros. Ultimate's data.arc,
 read by dm/gfx/tools/smash_arc.py: 98 NROs, while the NRRs of every older release also register 666 superseded copies the archive still holds, which are left out); else a scan of the
 other RomFS files for stored NROs and zstd frames that inflate to one (on data.arc: all 764 registered hashes in 7 minutes). Also the NROs a boot stub in the ExeFS beside the
+RomFS packs into its own data segment; and Hovercraft's zlib-compressed .dtz title archives (Nintendo 64 - Nintendo Switch Online: 71 per-title NROs, stored at nonzero
+offsets in the expanded archive; from seedds/nxnative, MIT, whose collector and tests read them the same way). Also the NROs a boot stub in the ExeFS beside the
 RomFS packs into its own data segment (dm/tools/boot_nro.py: Mario Tennis Fever's main), kept like any other only when an NRR registers its SHA-256. --exefs names that
 ExeFS when it is not the one beside the RomFS (an update without its own RomFS: pack_android.py). DM_NRO_COLLECT_J=1 scans in this process, without a pool (the phone's
 packer must not fork)."""
-import contextlib, hashlib, struct, sys
+import contextlib, hashlib, struct, sys, zlib
 from multiprocessing import Pool
 from romfs import os, open, mmap
 
@@ -44,6 +47,26 @@ def nro_size(h):   # an NRO header's total size, or 0 when the bytes are not one
     if len(h) < 0x40 or h[0x10:0x14] != b'NRO0': return 0
     n = struct.unpack_from('<I', h, 0x18)[0]
     return n if 0x40 < n < 1 << 30 else 0
+
+
+def read_dtz(path):   # a Hovercraft .dtz archive expanded (one complete zlib stream, at most 1 GB), or b'' when it is not one
+    dec = zlib.decompressobj()
+    with open(path, 'rb') as f:
+        try: data = dec.decompress(f.read(), 1 << 30)
+        except zlib.error: return b''
+    return data if dec.eof and not dec.unused_data else b''
+
+
+def stored_nros(data, want):   # [(sha256, offset, bytes)] of the wanted NROs stored whole in data
+    out, p = [], data.find(b'NRO0')
+    while p != -1:
+        off = p - 0x10
+        n = nro_size(data[off:p + 0x30]) if off >= 0 else 0
+        if n and off + n <= len(data):
+            body = data[off:off + n]; h = hashlib.sha256(body).digest()
+            if h in want: out.append((h, off, body))
+        p = data.find(b'NRO0', p + 4)
+    return out
 
 
 def frame(mm, p, zstd):
@@ -117,9 +140,11 @@ def online_sdk(body):   # the online SDK an NRO is (by its exports), or None
 
 
 def main():
-    args, exe = list(sys.argv[1:]), None
+    args, exe, optional = list(sys.argv[1:]), None, set()
     if '--exefs' in args:
         i = args.index('--exefs'); exe = args[i + 1]; del args[i:i + 2]
+    while '--optional' in args:
+        i = args.index('--optional'); optional.add(bytes.fromhex(args[i + 1])); del args[i:i + 2]
     romfs, out = args[0], args[1]
     want = nrr_hashes(romfs, args[2] if len(args) > 2 else None)
     if not want: sys.exit(f'no NRR file with hashes in {romfs}')
@@ -131,6 +156,11 @@ def main():
         for f in sorted(fs):
             p = os.path.join(dp, f); sz = os.path.getsize(p)
             compressed = f.endswith('.nrolz')
+            if f.lower().endswith('.dtz'):   # zlib: a scan of the compressed bytes finds nothing, so it is not one of the big files either
+                left = want.keys() - found.keys()
+                if left:
+                    for h, off, body in stored_nros(read_dtz(p), left): found[h] = (f'{os.path.relpath(p, romfs)}+{off:#x}', 'zlib', body)
+                continue
             if f.endswith('.nrr') or sz < (5 if compressed else 0x40): continue
             with open(p, 'rb') as fh: head = fh.read(0x40)
             if compressed:
@@ -166,7 +196,7 @@ def main():
     if indexed:   # the NROs a game loads are the current files of its archives: the hashes not among them belong to superseded copies
         print(f'{len(found)} NROs among the current files of {indexed} indexed archive(s); {len(want) - len(found)} registered hashes are superseded copies, left out')
         want = {h: n for h, n in want.items() if h in found}
-    left = {h for h in want if h not in found}
+    left = {h for h in want if h not in found and h not in optional}   # an optional one is not worth a scan of every big file (it is in no file)
     if left and big:
         jobs = []
         for p, sz in big:
@@ -190,7 +220,9 @@ def main():
         rows.append(f'{name}\t{h.hex()}\t{len(body)}\t{want[h]}\t{how} {where}')
     if refused: print(f'{refused} NRO(s) of an online SDK refused, not rewritten (listed as refused in nro.tsv)')
     open(os.path.join(out, 'nro.tsv'), 'w').write('# name\tsha256\tsize\tnrr\twhere\n' + '\n'.join(rows) + '\n')
-    miss = [h.hex() for h in want if h not in found]
+    absent = [h.hex() for h in want if h not in found and h in optional]
+    if absent: print(f'{len(absent)} registered NRO(s) in no file, optional for this game (nro_optional): {", ".join(absent)}')
+    miss = [h.hex() for h in want if h not in found and h not in optional]
     print(f'{len(found)} of {len(want)} registered NROs found ({sum(len(found[h][2]) for h in found) / 2**20:.1f} MB) → {out}')
     if miss: print(f'[RED] {len(miss)} registered NROs not found, first {miss[0]}'); sys.exit(1)
 

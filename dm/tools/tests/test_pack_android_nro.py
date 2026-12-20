@@ -53,6 +53,25 @@ class Collect(unittest.TestCase):
         self.assertEqual(list(got), ['nro0'])
         self.assertEqual(got['nro0'].read_bytes(), self.body)
 
+    def test_collects_nro_inside_dtz_archive(self):
+        # Nintendo 64 - Nintendo Switch Online: a title's NRO stored at a nonzero offset in a zlib-compressed .dtz archive; a truncated stream yields nothing
+        import zlib
+        (self.rom / 'mod.nro').unlink()
+        (self.rom / 'title.dtz').write_bytes(zlib.compress(b'prefix' + nro(tag=b'y') + self.body)[:-1])
+        with self.assertRaisesRegex(pack_android.Error, '1 registered NROs not found'): self.collect()
+        (self.rom / 'title.dtz').write_bytes(zlib.compress(b'prefix' + nro(tag=b'y') + self.body))
+        got = self.collect()
+        self.assertEqual(list(got), ['nro0']); self.assertEqual(got['nro0'].read_bytes(), self.body)
+        self.assertIn('zlib title.dtz+0x106', (self.work / 'android-nro/nro.tsv').read_text())
+
+    def test_optional_nro_absent_does_not_fail(self):
+        # game.tsv nro_optional: a registered hash no file holds (Nintendo 64's l-classics-app.nrr) is not required; any other missing hash still fails
+        absent = hashlib.sha256(b'absent').digest()
+        (self.rom / 'game.nrr').write_bytes(nrr([hashlib.sha256(self.body).digest(), absent]))
+        with self.assertRaisesRegex(pack_android.Error, '1 registered NROs not found'): self.collect()
+        got = pack_android.collect_nros(self.exe, self.rom, self.work, in_process=True, optional=[absent.hex()])
+        self.assertEqual(list(got), ['nro0'])
+
     def test_wrong_nrolz_size_leaves_registration_unresolved(self):
         (self.rom / 'mod.nro').unlink()
         packed = lz4.block.compress(self.body, store_size=False)
