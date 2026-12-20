@@ -251,7 +251,8 @@
     "0100D250083B4000",
     "010001000EB0C000",
     "01007BA01B9B2000",
-    "01005F0017566000"
+    "01005F0017566000",
+    "01007F200B0C0000"
   ],
   "games": [
     {
@@ -5702,6 +5703,26 @@
       "aka": [],
       "profile": "dm/games/01006000040C2000/game.tsv",
       "note": "dm/games/01006000040C2000/README.md"
+    },
+    {
+      "title_id": "01007F200B0C0000",
+      "name": "Ys VIII: Lacrimosa of DANA",
+      "profile_name": "Ys VIII: Lacrimosa of DANA",
+      "builds": [
+        {
+          "version": "v327680",
+          "number": 327680,
+          "display": "1.0.5"
+        }
+      ],
+      "readme_update": "1.0.5",
+      "package": "v327680",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01007F200B0C0000/game.tsv",
+      "note": "dm/games/01007F200B0C0000/README.md"
     },
     {
       "title_id": "0100276009872000",
