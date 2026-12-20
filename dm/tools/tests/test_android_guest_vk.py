@@ -156,5 +156,24 @@ int main(void) {
         self.assertIn('j = s->real_of[i]', body('static VkResult guest_vkQueuePresentKHR('))
 
 
+    def test_setup_calls_are_logged(self):
+        # Nintendo 64 - Nintendo Switch Online: a null read 1 ms after "guest vkCreateInstance: 0" and nothing logged between. A VI surface is refused only for
+        # a create info that is not one (a null window, flags or pNext were refused silently), a direct import of a setup call goes through a logging
+        # wrapper first, a lookup that gives the game no function is red, and both copies of the file stay the same.
+        root = Path(__file__).resolve().parents[3]
+        src = (root / 'dm/gfx/vk_android/vka_guest.c').read_text(encoding='utf-8')
+        surf = src[src.index('static VkResult surface('):]
+        surf = surf[:surf.index('\n}\n')]
+        self.assertNotIn('!in->window || in->flags || in->pNext) return', surf)
+        self.assertIn('taken anyway', surf)
+        imp = src[src.index('void *vka_guest_import('):]
+        self.assertLess(imp.index('diag_import(name)'), imp.index('wrapped(name)'))
+        self.assertIn('VRED("guest %s %s -> NULL', src)
+        for f in ('vkEnumerateDeviceExtensionProperties', 'vkGetPhysicalDeviceProperties', 'vkGetPhysicalDeviceImageFormatProperties'):
+            self.assertIn(f'X({f})', src[src.index('#define DIAG_FNS(X)'):src.index('#define DG_DECL')])
+        mali = (root / 'dm/gfx/vk_android_mali/vka_guest.c').read_text(encoding='utf-8')
+        self.assertIn(src[src.index('// The guest\'s Vulkan setup, logged.'):src.index('// Only these direct, platform-independent')], mali)
+
+
 if __name__ == '__main__':
     unittest.main()

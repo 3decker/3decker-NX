@@ -461,6 +461,9 @@ static pthread_once_t once = PTHREAD_ONCE_INIT;
 
 static void load_noalloc(void);
 static void load_proxy(void);
+static void load_diag(void);
+static int diag_first(const char *a, const char *b, long c);
+static void diag_result(const char *name, VkResult r, const char *what);
 static void open_loader(void) {
     loader = vka_driver_open();
     if (!loader) loader = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
@@ -483,12 +486,17 @@ static void open_loader(void) {
     if (!gipa || !create_instance || !enumerate_extensions) die("[RED] guest Vulkan: selected loader lacks Vulkan instance dispatch");
     load_noalloc();
     load_proxy();
+    load_diag();
     VLOG("guest Vulkan: Android loader (%s), mapping VI surfaces to the game window", vka_driver_tag() ? vka_driver_tag() : "system");
 }
 
 static VkResult enumerate(const char *layer, uint32_t *count, VkExtensionProperties *props) {
+    uint32_t asked = count ? *count : 0;
     VkResult r = enumerate_extensions(layer, count, props);
     if (props && (r == VK_SUCCESS || r == VK_INCOMPLETE)) guest_extension_names(props, *count);
+    if (diag_first("call", "vkEnumerateInstanceExtensionProperties", (layer ? 2 : 0) | (props != NULL)))
+        VLOG("guest vkEnumerateInstanceExtensionProperties (%s%s%s): %d, %u (room for %u)", props ? "list" : "count", layer ? ", layer " : "", layer ? layer : "", r, count ? *count : 0, asked);
+    diag_result("vkEnumerateInstanceExtensionProperties", r, layer ? layer : NULL);
     return r;
 }
 
@@ -505,6 +513,21 @@ static VkResult create(const VkInstanceCreateInfo *in, const VkAllocationCallbac
     FP_IN; VkResult r = create_instance(&ci, NULL, instance); FP_OUT;
     if (names != local) free(names);
     VLOG("guest vkCreateInstance: %d", r);
+    if (diag_first("call", "vkCreateInstance", 0) || r != VK_SUCCESS) {   // what the guest asked for (its first instance, or a failed one)
+        char ext[768]; size_t o = 0; ext[0] = 0;
+        for (uint32_t i = 0; i < in->enabledExtensionCount && o + 2 < sizeof ext; ++i) {
+            int w = snprintf(ext + o, sizeof ext - o, "%s%s", i ? " " : "", in->ppEnabledExtensionNames[i] ? in->ppEnabledExtensionNames[i] : "(null)");
+            if (w < 0) break;
+            o += (size_t)w;
+        }
+        const VkApplicationInfo *ai = in->pApplicationInfo;
+        VLOG("guest vkCreateInstance asked: application %s, engine %s, API %u.%u.%u; %u extensions: %s; %u layers%s%s; pNext %s",
+             ai && ai->pApplicationName ? ai->pApplicationName : "-", ai && ai->pEngineName ? ai->pEngineName : "-",
+             VK_API_VERSION_MAJOR(guest_instance_api), VK_API_VERSION_MINOR(guest_instance_api), VK_API_VERSION_PATCH(guest_instance_api),
+             in->enabledExtensionCount, in->enabledExtensionCount ? ext : "none", in->enabledLayerCount,
+             in->enabledLayerCount && in->ppEnabledLayerNames && in->ppEnabledLayerNames[0] ? ", the first " : "",
+             in->enabledLayerCount && in->ppEnabledLayerNames && in->ppEnabledLayerNames[0] ? in->ppEnabledLayerNames[0] : "", in->pNext ? "set" : "none");
+    }
     return r;
 }
 
@@ -598,7 +621,15 @@ static GSwap *swap_of(VkSwapchainKHR h) { for (GSwap *s = swaps; s; s = s->next)
 static uint64_t now_epoch(void) { uint64_t e; ANativeWindow *w = vka_guest_acquire_window(&e); if (!w) return 0; ANativeWindow_release(w); vka_guest_end_wsi(); return e; }
 
 static VkResult surface(VkInstance instance, const VkViSurfaceCreateInfoNN *in, const VkAllocationCallbacks *alloc, VkSurfaceKHR *out) {
-    if (!in || in->sType != VK_STRUCTURE_TYPE_VI_SURFACE_CREATE_INFO_NN || !in->window || in->flags || in->pNext) return VK_ERROR_INITIALIZATION_FAILED;
+    // The VI token, flags and chain are not used (the surface is the game window's): only a create info that is not one is refused. A null window,
+    // flags or a pNext the Switch's driver may take were refused silently before, and the game had a failed result with nothing in the log
+    if (!in || in->sType != VK_STRUCTURE_TYPE_VI_SURFACE_CREATE_INFO_NN) {
+        VRED("guest vkCreateViSurfaceNN: refused, %s (sType %d): VK_ERROR_INITIALIZATION_FAILED", in ? "not a VkViSurfaceCreateInfoNN" : "no create info", in ? (int)in->sType : -1);
+        return VK_ERROR_INITIALIZATION_FAILED;
+    }
+    if (!in->window || in->flags || in->pNext)
+        VRED_ONCE("guest vkCreateViSurfaceNN: window %p, flags 0x%x, pNext %p (sType %d): taken anyway, the surface is the game window's", in->window, (unsigned)in->flags, in->pNext,
+                  in->pNext ? (int)((const VkBaseInStructure *)in->pNext)->sType : 0);
     // vi::GetNativeWindow returns the guest's VI token, not an ANativeWindow pointer: the Android surface is made on the game window (surf_window)
     GSurf *s = calloc(1, sizeof *s);
     if (!s) return VK_ERROR_OUT_OF_HOST_MEMORY;
@@ -1653,6 +1684,157 @@ GUEST_BIGSTACK(surface)
 static void *const keep_bigstack_targets[] __attribute__((used)) = { GUEST_WSI(KEEP_WSI) (void *)create, (void *)surface };
 #undef KEEP_WSI
 
+// The guest's Vulkan setup, logged. Nintendo 64 – Nintendo Switch Online (main imports its vk* functions) ended in a SIGSEGV at a null read 1 ms after
+// "guest vkCreateInstance: 0" while it formatted a "Result failure [" message: some call between the instance and the device failed, and none of
+// the physical-device calls a direct import reaches said anything. Each entry here (direct imports only: a vkGetInstanceProcAddr lookup gets what it
+// got before) logs its first call, and every result other than VK_SUCCESS once per name and result. Setup calls only, none on a frame's path.
+static pthread_mutex_t diag_mu = PTHREAD_MUTEX_INITIALIZER;
+static uint64_t diag_seen[2048];
+static int diag_first(const char *a, const char *b, long c) {   // 1 the first time (a, b, c) is seen; 0 after, or once the table is full
+    uint64_t h = 1469598103934665603ull;
+    for (const char *t = a; t && *t; t++) h = (h ^ (uint8_t)*t) * 1099511628211ull;
+    h = (h ^ '/') * 1099511628211ull;
+    for (const char *t = b; t && *t; t++) h = (h ^ (uint8_t)*t) * 1099511628211ull;
+    h = (h ^ (uint64_t)c) * 1099511628211ull;
+    if (!h) h = 1;
+    int first = 0;
+    pthread_mutex_lock(&diag_mu);
+    for (unsigned i = (unsigned)h & 2047, n = 0; n < 2048; i = (i + 1) & 2047, n++) {
+        if (diag_seen[i] == h) break;
+        if (!diag_seen[i]) { diag_seen[i] = h; first = 1; break; }
+    }
+    pthread_mutex_unlock(&diag_mu);
+    return first;
+}
+static void diag_result(const char *name, VkResult r, const char *what) {
+    if (r != VK_SUCCESS && diag_first("result", name, r)) VRED("guest %s: %d%s%s (what the game gets)", name, r, what ? ", " : "", what ? what : "");
+}
+
+#define DIAG_FNS(X) X(vkEnumerateInstanceVersion) X(vkEnumerateInstanceLayerProperties) X(vkEnumerateDeviceExtensionProperties) X(vkEnumerateDeviceLayerProperties) \
+    X(vkGetPhysicalDeviceProperties) X(vkGetPhysicalDeviceFeatures) X(vkGetPhysicalDeviceQueueFamilyProperties) X(vkGetPhysicalDeviceMemoryProperties) \
+    X(vkGetPhysicalDeviceFormatProperties) X(vkGetPhysicalDeviceImageFormatProperties)
+#define DG_DECL(f) static PFN_##f dg_real_##f;
+DIAG_FNS(DG_DECL)
+#undef DG_DECL
+static void load_diag(void) {
+#define DG_LOAD(f) dg_real_##f = (PFN_##f)dlsym(loader, #f);
+    DIAG_FNS(DG_LOAD)
+#undef DG_LOAD
+}
+
+static VkResult dg_vkEnumerateInstanceVersion(uint32_t *v) {
+    VkResult r = dg_real_vkEnumerateInstanceVersion(v);
+    if (diag_first("call", "vkEnumerateInstanceVersion", 0)) VLOG("guest vkEnumerateInstanceVersion: %d, %u.%u.%u", r, v ? VK_API_VERSION_MAJOR(*v) : 0, v ? VK_API_VERSION_MINOR(*v) : 0, v ? VK_API_VERSION_PATCH(*v) : 0);
+    diag_result("vkEnumerateInstanceVersion", r, NULL);
+    return r;
+}
+static VkResult dg_vkEnumerateInstanceLayerProperties(uint32_t *n, VkLayerProperties *p) {
+    VkResult r = dg_real_vkEnumerateInstanceLayerProperties(n, p);
+    if (diag_first("call", "vkEnumerateInstanceLayerProperties", p != NULL)) VLOG("guest vkEnumerateInstanceLayerProperties (%s): %d, %u", p ? "list" : "count", r, n ? *n : 0);
+    diag_result("vkEnumerateInstanceLayerProperties", r, NULL);
+    return r;
+}
+static VkResult dg_vkEnumerateDeviceLayerProperties(VkPhysicalDevice d, uint32_t *n, VkLayerProperties *p) {
+    VkResult r = dg_real_vkEnumerateDeviceLayerProperties(d, n, p);
+    if (diag_first("call", "vkEnumerateDeviceLayerProperties", p != NULL)) VLOG("guest vkEnumerateDeviceLayerProperties (%s): %d, %u", p ? "list" : "count", r, n ? *n : 0);
+    diag_result("vkEnumerateDeviceLayerProperties", r, NULL);
+    return r;
+}
+
+// A guest that lists the device extensions into an array of its own size, without asking for the count first, gets VK_INCOMPLETE where the phone's driver has
+// more extensions than the Switch's (Turnip: about 200). Such a guest is given its array filled with the extensions a Switch game asks for first, then the
+// driver's others in its order, and VK_SUCCESS (logged): the extensions left out are ones the Switch's driver never had
+static const char *const switch_dev_ext[] = {
+    "VK_KHR_swapchain", "VK_KHR_push_descriptor", "VK_KHR_descriptor_update_template", "VK_KHR_maintenance1", "VK_KHR_maintenance2", "VK_KHR_maintenance3",
+    "VK_KHR_get_memory_requirements2", "VK_KHR_dedicated_allocation", "VK_KHR_bind_memory2", "VK_KHR_image_format_list", "VK_KHR_create_renderpass2",
+    "VK_KHR_sampler_mirror_clamp_to_edge", "VK_KHR_shader_draw_parameters", "VK_KHR_storage_buffer_storage_class", "VK_KHR_16bit_storage", "VK_KHR_8bit_storage",
+    "VK_KHR_multiview", "VK_KHR_variable_pointers", "VK_KHR_relaxed_block_layout", "VK_KHR_driver_properties", "VK_KHR_timeline_semaphore",
+    "VK_KHR_depth_stencil_resolve", "VK_KHR_imageless_framebuffer", "VK_KHR_draw_indirect_count", "VK_KHR_sampler_ycbcr_conversion",
+    "VK_EXT_extended_dynamic_state", "VK_EXT_extended_dynamic_state2", "VK_EXT_4444_formats", "VK_EXT_custom_border_color", "VK_EXT_depth_clip_enable",
+    "VK_EXT_vertex_attribute_divisor", "VK_EXT_index_type_uint8", "VK_EXT_line_rasterization", "VK_EXT_provoking_vertex", "VK_EXT_scalar_block_layout",
+    "VK_EXT_descriptor_indexing", "VK_EXT_shader_viewport_index_layer", "VK_EXT_sampler_filter_minmax", "VK_EXT_robustness2", "VK_EXT_transform_feedback",
+};
+static VkResult dev_ext_fit(VkPhysicalDevice d, uint32_t *n, VkExtensionProperties *p) {   // the driver's list did not fit in the guest's n
+    uint32_t room = *n, all = 0;
+    if (dg_real_vkEnumerateDeviceExtensionProperties(d, NULL, &all, NULL) != VK_SUCCESS || !all) return VK_INCOMPLETE;
+    VkExtensionProperties *full = calloc(all, sizeof *full);
+    if (!full) return VK_INCOMPLETE;
+    VkResult r = dg_real_vkEnumerateDeviceExtensionProperties(d, NULL, &all, full);
+    if (r != VK_SUCCESS && r != VK_INCOMPLETE) { free(full); return VK_INCOMPLETE; }
+    char *taken = calloc(all, 1);
+    if (!taken) { free(full); return VK_INCOMPLETE; }
+    uint32_t k = 0;
+    for (size_t w = 0; w < sizeof switch_dev_ext / sizeof *switch_dev_ext && k < room; w++)
+        for (uint32_t i = 0; i < all; i++) if (!taken[i] && !strcmp(full[i].extensionName, switch_dev_ext[w])) { p[k++] = full[i]; taken[i] = 1; break; }
+    for (uint32_t i = 0; i < all && k < room; i++) if (!taken[i]) { p[k++] = full[i]; taken[i] = 1; }
+    *n = k;
+    free(taken); free(full);
+    VRED_ONCE("guest vkEnumerateDeviceExtensionProperties: room for %u of the driver's %u extensions and no count asked first: the guest gets the %u a Switch game uses first, and VK_SUCCESS", room, all, k);
+    return VK_SUCCESS;
+}
+static VkResult dg_vkEnumerateDeviceExtensionProperties(VkPhysicalDevice d, const char *layer, uint32_t *n, VkExtensionProperties *p) {
+    uint32_t asked = n ? *n : 0;
+    VkResult r = dg_real_vkEnumerateDeviceExtensionProperties(d, layer, n, p);
+    if (r == VK_INCOMPLETE && p && !layer && n && *n == asked && asked) r = dev_ext_fit(d, n, p);
+    if (diag_first("call", "vkEnumerateDeviceExtensionProperties", (layer ? 2 : 0) | (p != NULL)))
+        VLOG("guest vkEnumerateDeviceExtensionProperties (%s%s%s): %d, %u (room for %u)", p ? "list" : "count", layer ? ", layer " : "", layer ? layer : "", r, n ? *n : 0, asked);
+    diag_result("vkEnumerateDeviceExtensionProperties", r, layer);
+    return r;
+}
+static void dg_vkGetPhysicalDeviceProperties(VkPhysicalDevice d, VkPhysicalDeviceProperties *o) {
+    dg_real_vkGetPhysicalDeviceProperties(d, o);
+    if (o && diag_first("call", "vkGetPhysicalDeviceProperties", 0))
+        VLOG("guest vkGetPhysicalDeviceProperties: %s, vendor 0x%x device 0x%x, type %d, API %u.%u.%u", o->deviceName, o->vendorID, o->deviceID, o->deviceType,
+             VK_API_VERSION_MAJOR(o->apiVersion), VK_API_VERSION_MINOR(o->apiVersion), VK_API_VERSION_PATCH(o->apiVersion));
+}
+static void dg_vkGetPhysicalDeviceFeatures(VkPhysicalDevice d, VkPhysicalDeviceFeatures *o) {
+    dg_real_vkGetPhysicalDeviceFeatures(d, o);
+    if (diag_first("call", "vkGetPhysicalDeviceFeatures", 0)) VLOG("guest vkGetPhysicalDeviceFeatures");
+}
+static void dg_vkGetPhysicalDeviceQueueFamilyProperties(VkPhysicalDevice d, uint32_t *n, VkQueueFamilyProperties *o) {
+    dg_real_vkGetPhysicalDeviceQueueFamilyProperties(d, n, o);
+    if (diag_first("call", "vkGetPhysicalDeviceQueueFamilyProperties", o != NULL))
+        VLOG("guest vkGetPhysicalDeviceQueueFamilyProperties (%s): %u, the first's flags 0x%x", o ? "list" : "count", n ? *n : 0, o && n && *n ? (unsigned)o[0].queueFlags : 0);
+}
+static void dg_vkGetPhysicalDeviceMemoryProperties(VkPhysicalDevice d, VkPhysicalDeviceMemoryProperties *o) {
+    dg_real_vkGetPhysicalDeviceMemoryProperties(d, o);
+    if (o && diag_first("call", "vkGetPhysicalDeviceMemoryProperties", 0)) VLOG("guest vkGetPhysicalDeviceMemoryProperties: %u types, %u heaps", o->memoryTypeCount, o->memoryHeapCount);
+}
+static _Atomic int dg_fmt_told;
+static void dg_vkGetPhysicalDeviceFormatProperties(VkPhysicalDevice d, VkFormat f, VkFormatProperties *o) {
+    dg_real_vkGetPhysicalDeviceFormatProperties(d, f, o);
+    if (o && !o->optimalTilingFeatures && !o->linearTilingFeatures && !o->bufferFeatures && diag_first("nofmt", "vkGetPhysicalDeviceFormatProperties", f) && atomic_fetch_add(&dg_fmt_told, 1) < 32)
+        VLOG("guest vkGetPhysicalDeviceFormatProperties: format %d has no features on this driver", f);
+}
+static _Atomic int dg_ifmt_told;
+static VkResult dg_vkGetPhysicalDeviceImageFormatProperties(VkPhysicalDevice d, VkFormat f, VkImageType t, VkImageTiling tl, VkImageUsageFlags u, VkImageCreateFlags fl, VkImageFormatProperties *o) {
+    VkResult r = dg_real_vkGetPhysicalDeviceImageFormatProperties(d, f, t, tl, u, fl, o);
+    if (r != VK_SUCCESS && diag_first("ifmt", "vkGetPhysicalDeviceImageFormatProperties", (long)f << 8 | r) && atomic_fetch_add(&dg_ifmt_told, 1) < 32)
+        VRED("guest vkGetPhysicalDeviceImageFormatProperties: %d for format %d, type %d, tiling %d, usage 0x%x, flags 0x%x", r, f, t, tl, (unsigned)u, (unsigned)fl);
+    return r;
+}
+static VkResult dg_vkEnumeratePhysicalDevices(VkInstance i, uint32_t *n, VkPhysicalDevice *out) {
+    uint32_t asked = n ? *n : 0;
+    FP_IN; VkResult r = fpreal_vkEnumeratePhysicalDevices(i, n, out); FP_OUT;
+    if (diag_first("call", "vkEnumeratePhysicalDevices", out != NULL)) VLOG("guest vkEnumeratePhysicalDevices (%s): %d, %u (room for %u)", out ? "list" : "count", r, n ? *n : 0, asked);
+    diag_result("vkEnumeratePhysicalDevices", r, NULL);
+    return r;
+}
+#define DG_BS(f) GUEST_BIGSTACK(dg_##f)
+DIAG_FNS(DG_BS)
+DG_BS(vkEnumeratePhysicalDevices)
+#undef DG_BS
+#define DG_KEEP(f) (void *)dg_##f,
+static void *const keep_diag_targets[] __attribute__((used)) = { DIAG_FNS(DG_KEEP) (void *)dg_vkEnumeratePhysicalDevices };
+#undef DG_KEEP
+static void *diag_import(const char *name) {
+    if (!strcmp(name, "vkEnumeratePhysicalDevices")) return (void *)dg_vkEnumeratePhysicalDevices_bs;
+#define DG_W(f) if (!strcmp(name, #f)) return dg_real_##f ? (void *)dg_##f##_bs : NULL;
+    DIAG_FNS(DG_W)
+#undef DG_W
+    return NULL;
+}
+
 // Only these direct, platform-independent loader exports are exposed. Never resolve arbitrary
 // guest strings with dlsym: a handle also searches dependencies. Loader trampolines dispatch on
 // VkInstance/VkDevice/VkQueue etc.; no process-global guest instance or device is assumed.
@@ -1748,7 +1930,10 @@ static void *proc_lookup(const char *kind, const char *name, void *(*real)(const
         fn = wrapped(core); how = "wrapped core";
         if (!fn) { fn = real(core); how = "driver core"; }
     }
-    if (n < 160) VLOG("guest %s %s -> %s%s", kind, name, fn ? how : "NULL", fn ? "" : " (the game gets no function)");
+    if (n < 160 && diag_first(kind, name, fn != NULL)) {   // once per name (and outcome)
+        if (fn) VLOG("guest %s %s -> %s", kind, name, how);
+        else VRED("guest %s %s -> NULL (the game gets no function)", kind, name);
+    }
     return fn;
 }
 static __thread VkInstance lookup_instance;
@@ -1768,7 +1953,9 @@ void *vka_guest_import(const char *name) {
     if (name[0] != 'v' || name[1] != 'k') return NULL;
     if (!vka_guest_enabled()) return NULL;
     pthread_once(&once, open_loader);
-    void *fn = wrapped(name);
+    void *fn = diag_import(name);
+    if (fn) return fn;
+    fn = wrapped(name);
     if (fn) return fn;
     if (!is_direct(name)) { VLOG("guest Vulkan import %s: not on the list (named stub)", name); return NULL; }
     fn = dlsym(loader, name);
