@@ -333,6 +333,9 @@ One row per profile; the notes are each profile's `README.md`.
 | [Subnautica: Below Zero](010014C011146000/README.md) | `010014C011146000` | 1.23.55063 | 13.3.5 | Unity 2019.4.36f1 IL2CPP, FMOD | NVN |
 | [Stray](010075101EF84000/README.md) | `010075101EF84000` | 1.0.0 (base) | 17.5.6 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Suikoden I&II HD Remaster](01004BD017080000/README.md) | `01004BD017080000` | 1.0.3 | 17.5.7 | Unity 2022.3.28f1 IL2CPP, CRIWARE, FMOD | NVN <!-- PEANUTS: Peanuts-only profile --> |
+| [Super Mario 3D All-Stars](010049900F546000/README.md) | `010049900F546000` | 1.1.4 | 10.8.1 | Nintendo EPD (sead / agl / gsys, NintendoWare), the collection's launcher; profile from BananaNative, untested here | NVN |
+| [Super Mario 3D All-Stars: Super Mario 64](010049900F546001/README.md) | `010049900F546001` | 1.1.4 (program 1) | 10.8.1 | Nintendo's N64 layer (recompiled MIPS, JIT through `nn::jit`); profile from BananaNative, untested here | Vulkan |
+| [Super Mario 3D All-Stars: Super Mario Sunshine](010049900F546002/README.md) | `010049900F546002` | 1.1.4 (program 2) | 9.5.1 | NERD's Hagi GameCube layer (recompiled PowerPC); profile from BananaNative, untested here | Vulkan |
 | [Super Mario 3D World + Bowser's Fury](010028600EBDA000/README.md) | `010028600EBDA000` | 1.2.2 | 10.4.0 | Nintendo EPD (sead / agl, NintendoWare) | NVN |
 | [Stray](010075101EF84000/README.md) | `010075101EF84000` | 1.0.0 (base) | 17.5.6 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Super Mario Bros. Wonder](010015100B514000/README.md) | `010015100B514000` | 1.2.0, 1.2.1 (and 1.0.0) | 16.2.12 (1.0.0: 16.2.0) | Nintendo EPD (sead / agl) | NVN |

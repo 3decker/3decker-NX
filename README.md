@@ -102,6 +102,7 @@ What it adds over Peanuts Native:
 | Kingdom Hearts Birth by Sleep Final Mix | `010090C022978004` | New profile |
 | MARVEL Cosmic Invasion | `010059D020C26000` | New profile (guest Vulkan, provisional); frame generation pauses during its movies |
 | Nintendo 64 – Nintendo Switch Online | `0100C9A00ECE6000` | New profile for update 4.2.0 from [seedds/nxnative](https://github.com/seedds/nxnative) (MIT), with the host's `nn::jit` service for its N64 recompiler; untested here |
+| Super Mario 3D All-Stars (menu, Super Mario 64, Super Mario Sunshine) | `010049900F546000`, `…001`, `…002` | New profiles for update 1.1.4 from [BananaNative](https://git.eden-emu.dev/moceure/BananaNative) (MIT), with its guest Vulkan fixes for the two games (R4G4 textures, scaled vertex formats, query ranges, a barrier after the end of a command buffer); untested here |
 | Princess Peach Showtime! | `01007A3009184000` | New profile (1.3.1), with an Unreal heap fix in 1.3.2 so it no longer crashes; tested on a Galaxy Z Fold 6 |
 | Mortal Kombat 1 | `01006560184E6000` | New profile; tested on a Galaxy Z Fold 6 |
 | Yoshi and the Mysterious Book (Switch 2) | `0400245021D2C000` | Profile from Cherry Native, plus two graphics fixes; still missing characters |
