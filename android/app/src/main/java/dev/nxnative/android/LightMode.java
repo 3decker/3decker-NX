@@ -53,7 +53,7 @@ final class LightMode {
     static boolean smallRam(long ramBytes) { return ramBytes > 0 && ramBytes / (1024.0 * 1024 * 1024) < 6.6; }
 
     static int mode(Context c) { int v = Prefs.of(c).getInt(KEY, AUTO); return v < AUTO || v > OFF ? AUTO : v; }
-    static void mode(Context c, int v) { Prefs.of(c).edit().putInt(KEY, v).commit(); }
+    static void mode(Context c, int v) { Prefs.of(c).edit().putInt(KEY, v).commit(); ResScale.lightModePicked(c); }
 
     private static long ram = -1;
     static long ram(Context c) {

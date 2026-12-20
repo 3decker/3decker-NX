@@ -8,6 +8,7 @@ public final class NxApp extends Application {
         super.onCreate();
         Compat.app = this;   // 3DECKER-NX: the context Compat.allFiles() checks the Android 10 storage permission against
         PathUtil.app = this;   // a picked folder on an SD card or USB drive: its mount from StorageManager (PathUtil.listedMount)
+        ResScale.keepLegacyOne(this);   // 3DECKER-NX: once, before any GPU probe: a 1x resolution scale from before Light mode stays 1x
         PickedNup.install(this);
         S2.init(this);   // 3DECKER-NX: the Switch 2 side's own setup (Asterwake's NxApp), when this APK has it
         dev.peanuts.ui.AppScreens.install(this);   // PEANUTS: the app's pages in other processes keep the second display's page (dev.peanuts.ui.AppScreens)

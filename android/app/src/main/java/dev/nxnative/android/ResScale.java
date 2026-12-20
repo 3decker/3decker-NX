@@ -31,9 +31,40 @@ final class ResScale {
     }
 
     static void global(Context c, int quarters) {
+        Prefs.of(c).edit().remove(LEGACY_ONE).commit();   // 3DECKER-NX: the player's own pick replaces a 1x kept from before Light mode
         if (quarters == ONE && LightMode.scaleQuarters(c) == 0) Prefs.of(c).edit().remove(KEY).commit();   // 3DECKER-NX: 1x picked under Light mode is kept as a choice
         else Prefs.of(c).edit().putInt(KEY, quarters).commit();
     }
+
+    // 3DECKER-NX begin: before Light mode (1.5.3) a 1x picked in Settings was stored as no setting at all (global above removed the key), so Light mode read it
+    // as "nothing chosen" and started those players' games at 0.75x or 0.5x. A 1x picked then and a default never touched left the same prefs, so they cannot be
+    // told apart: an install that ran before Light mode (the system driver's facts kept, which the launcher's first GPU probe writes, and no GPU name kept for
+    // Light mode, which 1.5.3's probe writes) keeps the 1x it played at, once. An install that already ran 1.5.3 or 1.5.4 is left as it is (it has played at
+    // Light mode's scale, and a 1x picked there was stored), as is a new install. Picking Light mode or a scale later replaces the kept 1x (LEGACY_ONE).
+    static final String LEGACY_CHECKED = "res_scale_legacy_checked";   // boolean: the check ran on this install
+    static final String LEGACY_ONE = "res_scale_legacy_1x";   // boolean: KEY holds the 1x kept by the check, not a pick of the player's
+
+    /** Whether the check keeps 1x: no scale stored, the install ran before Light mode, and Light mode never ran or was set on it */
+    static boolean keepsLegacyOne(boolean scaleStored, boolean ranBefore, boolean lightModeRan, boolean lightModeSet) {
+        return !scaleStored && ranBefore && !lightModeRan && !lightModeSet;
+    }
+
+    /** Once per install, before the first GPU probe of the process can write Light mode's GPU name (NxApp) */
+    static void keepLegacyOne(Context c) {
+        android.content.SharedPreferences p = Prefs.of(c);
+        if (p.getBoolean(LEGACY_CHECKED, false)) return;
+        android.content.SharedPreferences.Editor e = p.edit().putBoolean(LEGACY_CHECKED, true);
+        if (keepsLegacyOne(p.contains(KEY), p.contains("vk_facts@" + Recommend.SYSTEM), p.contains(LightMode.GPU_KEY), p.contains(LightMode.KEY)))
+            e.putInt(KEY, ONE).putBoolean(LEGACY_ONE, true);
+        e.commit();
+    }
+
+    /** Light mode picked in Settings: a 1x kept by the check gives way to it */
+    static void lightModePicked(Context c) {
+        android.content.SharedPreferences p = Prefs.of(c);
+        if (p.getBoolean(LEGACY_ONE, false)) p.edit().remove(LEGACY_ONE).remove(KEY).commit();
+    }
+    // 3DECKER-NX end
 
     static boolean own(Context c, String id) { return Prefs.of(c).contains(Prefs.gameKey(KEY, id)); }
 
