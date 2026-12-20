@@ -3,6 +3,9 @@
 #include <stdint.h>
 #include <vulkan/vulkan.h>
 
+// Independent GPU resource contexts: one per Interpolate call until its submission completes (frames in flight x generated frames per game frame)
+#define VKA_ZFG_CONTEXTS 12
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -22,7 +25,7 @@ typedef struct {
     uint32_t subgroup_max;
     uint32_t subgroup_stages;
     uint32_t subgroup_ops;
-    int mode;    /* 0 = ReallyZero (DenseFlow), 1 = ZeroLight (RC7+Light), 2 = ZeroFull (RC7) */
+    int mode;    /* kept for the callers; ZeroFG 1.3 has one engine (ReallyZero, dense flow) */
     int backend; /* 0 = Auto, 1 = Compat */
 } vka_zfg_init_t;
 

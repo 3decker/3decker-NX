@@ -29,6 +29,8 @@ final class Lsfg {
     /** The places looked in, in order; then the app's own folders */
     static final String[] KNOWN = {"/storage/emulated/0/Documents/Emulation/bios/Lossless.dll", "/storage/emulated/0/Switch2/Lossless.dll", "/storage/emulated/0/Download/Lossless.dll"};
     static final int[] MULTS = {2, 3, 4}, TARGETS = {0, 60, 90, 120}, FLOWS = {25, 50, 75, 100};
+    /** 3DECKER-NX: the engine (DM_FG_ENGINE, vka_framegen.c): 0 automatic (Lossless Scaling when a Lossless.dll is found, else built-in), 2 built-in (ZeroFG), 1 Lossless Scaling */
+    static final int[] ENGINES = {0, 2, 1};
 
     static File privateCopy(Context c) { return new File(c.getFilesDir(), "lsfg/Lossless.dll"); }
 
@@ -38,6 +40,8 @@ final class Lsfg {
     static boolean on(Context c, String titleId) { return titleId == null ? on(c) : prefs(c).getBoolean(Prefs.gameKey("lsfg", titleId), on(c)); }
     static void on(Context c, String titleId, boolean v) { prefs(c).edit().putBoolean(titleId == null ? "lsfg" : Prefs.gameKey("lsfg", titleId), v).commit(); }
     static int multiplier(Context c) { return prefs(c).getInt("lsfg_mult", 2); }
+    /** 3DECKER-NX: the engine for every game (ENGINES), live in game */
+    static int engine(Context c) { return prefs(c).getInt("fg_engine", 0); }
     static int target(Context c) { return prefs(c).getInt("lsfg_target", 0); }
     /** Motion estimation resolution, % of the picture: 50 by default (at 1280x720 on an Adreno 740, 3x at the game's own 33 fps where 100 % was not worth one
      *  generated frame). The old Auto (0) was the full size: read as 100 */
@@ -109,6 +113,7 @@ final class Lsfg {
         File dll = find(c);
         if (dll != null) env.add("DM_LSFG_DLL=" + dll.getPath());
         env.add("DM_LSFG=" + (on(c, titleId) ? 1 : 0));
+        env.add("DM_FG_ENGINE=" + engine(c));   // 3DECKER-NX
         env.add("DM_LSFG_MULT=" + multiplier(c));
         env.add("DM_LSFG_TARGET=" + target(c));
         env.add("DM_LSFG_FLOW=" + flow(c));
@@ -134,7 +139,7 @@ final class Lsfg {
      *  switch keeps (the in-game panel), null for Settings'. Returns the status line (null without LSFG in this build) */
     static TextView rows(Context c, LinearLayout box, String status, String titleId, Runnable apply) {
         TextView head = new TextView(c);
-        head.setText("Frame generation (Lossless Scaling, your own Lossless.dll)");
+        head.setText("Frame generation");   // 3DECKER-NX: two engines (built-in ZeroFG, or Lossless Scaling with your own Lossless.dll)
         head.setPadding(0, 24, 0, 0);
         box.addView(head);
         if (!BuildConfig.NX_LSFG) { TextView t = new TextView(c); t.setText(dev.peanuts.smooth.DevView.panel(c, "Not in this build (built with -PnxLsfg=false)."));   /* PEANUTS: Developer view off: player words */ box.addView(t); return null; }
@@ -144,7 +149,7 @@ final class Lsfg {
         opts.setOrientation(LinearLayout.VERTICAL); fixed.setOrientation(LinearLayout.VERTICAL);
         Runnable vis = () -> { opts.setVisibility(on(c, titleId) ? View.VISIBLE : View.GONE); fixed.setVisibility(target(c) == 0 ? View.VISIBLE : View.GONE); };
         CheckBox on = new CheckBox(c);
-        on.setText("Frame generation (LSFG)");
+        on.setText("Frame generation");
         on.setChecked(on(c, titleId));
         on.setOnCheckedChangeListener((b, v) -> { on(c, titleId, v); vis.run(); apply.run(); });
         box.addView(on);
@@ -153,12 +158,15 @@ final class Lsfg {
         st.setText(status);
         st.setTextSize(12);
         box.addView(st);
+        TextView l0 = new TextView(c); l0.setText("Engine"); opts.addView(l0);   // 3DECKER-NX
+        opts.addView(choice(c, ENGINES, engine(c), new String[]{"Automatic", "Built-in", "Lossless Scaling"}, v -> { prefs(c).edit().putInt("fg_engine", v).commit(); apply.run(); }));
+        TextView l0n = new TextView(c); l0n.setText("Automatic uses Lossless Scaling when your Lossless.dll is found, else the built-in engine (ZeroFG), which needs no file."); l0n.setTextSize(12); opts.addView(l0n);
         TextView l2 = new TextView(c); l2.setText("Target frame rate"); opts.addView(l2);
         opts.addView(choice(c, TARGETS, target(c), new String[]{"Fixed", "60", "90", "120"}, v -> { prefs(c).edit().putInt("lsfg_target", v).commit(); vis.run(); apply.run(); }));
         TextView l1 = new TextView(c); l1.setText("Frames per game frame"); fixed.addView(l1);
         fixed.addView(choice(c, MULTS, multiplier(c), new String[]{"2x", "3x", "4x"}, v -> { prefs(c).edit().putInt("lsfg_mult", v).commit(); apply.run(); }));
         opts.addView(fixed);
-        TextView l3 = new TextView(c); l3.setText("Motion estimation resolution (lower is faster)"); opts.addView(l3);
+        TextView l3 = new TextView(c); l3.setText("Motion estimation resolution (lower is faster; Lossless Scaling only)"); opts.addView(l3);
         opts.addView(choice(c, FLOWS, flow(c), new String[]{"25%", "50%", "75%", "100%"}, v -> { prefs(c).edit().putInt("lsfg_flow", v).commit(); apply.run(); }));
         CheckBox af = new CheckBox(c);   // PEANUTS: DM_LSFG_AUTOFLOW
         af.setText("Lower it automatically when the GPU is busy (from the next start)");
@@ -171,7 +179,7 @@ final class Lsfg {
         mv.setOnCheckedChangeListener((b, v) -> prefs(c).edit().putBoolean("lsfg_movie", v).commit());
         opts.addView(mv);
         TextView mode = new TextView(c);   // Eden ports only the performance shader set (lossless_dll.h PerformanceShader); the quality set would need its own chain
-        mode.setText(dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set Eden's LSFG uses)"));   // PEANUTS: Developer view off: player words
+        mode.setText(dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set Eden's LSFG uses)"));   // (ZeroFG has one mode)   // PEANUTS: Developer view off: player words
         mode.setTextSize(12);
         opts.addView(mode);
         box.addView(opts);
@@ -182,6 +190,7 @@ final class Lsfg {
     static void push(Context c, String titleId) {
         boolean enabled = on(c, titleId);
         dev.peanuts.display.RunningDisplayMode.beforeFrameGeneration(c, enabled);   // PEANUTS: release the window request before enabling FG
+        Native.frameGenEngine(engine(c));   // 3DECKER-NX
         Native.frameGenSet(enabled, multiplier(c), target(c), flow(c));
     }
 }

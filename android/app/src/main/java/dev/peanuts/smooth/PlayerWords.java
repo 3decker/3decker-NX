@@ -47,6 +47,8 @@ public final class PlayerWords {
         int sp = status.indexOf(' ');
         String code = sp > 0 ? status.substring(0, sp) : status, why = sp > 0 ? status.substring(sp + 1).trim() : "";
         if (why.equals("generating")) return "Now: adding frames.";
+        if (why.equals("generating (built-in, ZeroFG)")) return "Now: adding frames (built-in).";   // 3DECKER-NX: ZeroFG (vka_framegen.c)
+        if (why.startsWith("built-in frame generation (ZeroFG) unavailable")) return "Now: the built-in frame generation cannot run on this phone. Share log has the details.";
         if (why.equals("on, waiting for a steady frame rate")) return "Now: waiting for a steady frame rate.";
         Matcher hz = HZ.matcher(why);
         if (hz.find()) return "Now: paused. At " + hz.group(1) + " Hz the screen has no room for extra frames.";

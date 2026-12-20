@@ -140,6 +140,8 @@ typedef struct {
     uint32_t max_push, max_vin_bindings, subgroup_size, subgroup_min, subgroup_max, subgroup_stages;   // subgroup_stages: VkShaderStageFlags with subgroup operations
     uint32_t subgroup_req_stages;                   // VkShaderStageFlags a pipeline may pin the subgroup size in (requiredSubgroupSizeStages; 0 without subgroupSizeControl)
     int subgroup_quad;                              // PEANUTS: VK_SUBGROUP_FEATURE_QUAD_BIT (quad operations; in the fragment stage wherever it has subgroup operations)
+    int sync2, ext_img_fmt, fp16, maint4;           // 3DECKER-NX: ZeroFG's capability checks (vka_framegen.c, from the Mali engine): synchronization2, shaderStorageImageExtendedFormats, shaderFloat16, maintenance4 (all enabled when present)
+    uint32_t subgroup_ops;                          // 3DECKER-NX: VkSubgroupFeatureFlags (ZeroFG)
     // The driver (VkPhysicalDeviceDriverProperties.driverID: VK_DRIVER_ID_QUALCOMM_PROPRIETARY, VK_DRIVER_ID_MESA_TURNIP, ...). A per-driver default keys on this and on
     // feature queries, never on the driver's name; each such default keeps its DM_VK_* switch (android/README.md "Custom GPU drivers")
     int driver_id;
@@ -823,5 +825,6 @@ void vka_fps_fg(int state, int mult);
 enum { VKA_FG_MAX = 3 };
 int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence, int format,
                  double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period);   // PEANUTS(upstream-candidate): acq_s, game_wait_s
+PFN_vkGetInstanceProcAddr vka_gipa(void);   // 3DECKER-NX: vka_dev.c, the loader entry the replay uses (ZeroFG resolves its own functions through it)
 uint64_t vka_refresh_ns(void);   // vka_present.c: the panel's refresh period in ns from display timing, 0 when not known (present thread)
 #include "vka_tf.h"   // PEANUTS: NVN transform feedback (vka_tf.c)

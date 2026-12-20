@@ -4,6 +4,8 @@
 #include <memory>
 #include "zerofg/zerofg.h"
 
+// The adapter between the replay (C) and ZeroFG 1.3 (dm/peanuts/third_party/zerofg, Apache-2.0 OR GPL-2.0-or-later, used under GPL-2.0-or-later)
+
 namespace {
 std::unique_ptr<zerofg::Interpolator> g_zfg;
 
@@ -59,10 +61,9 @@ extern "C" int vka_zfg_create(const vka_zfg_init_t *in, char *err, size_t err_le
     ci.vulkan.physical_device = in->pd;
     ci.vulkan.device = in->dev;
     ci.vulkan.get_instance_proc_addr = in->gipa;
-    ci.mode = (in->mode == 0) ? zerofg::Mode::kReallyZero : zerofg::Mode::kZero;
+    ci.mode = zerofg::Mode::kReallyZero;   // ZeroFG 1.3 has one engine (dense flow); the old Zero / ZeroLight modes are gone
     ci.backend = (in->backend == 1) ? zerofg::Backend::kCompat : zerofg::Backend::kAuto;
-    ci.frame_context_count = 6;
-    ci.zero_options = (in->mode == 1) ? zerofg::kZeroLight : 0u;
+    ci.frame_context_count = VKA_ZFG_CONTEXTS;
 
     ci.capabilities.effective_api_version = in->api_version;
     ci.capabilities.synchronization2_enabled = in->sync2 != 0;

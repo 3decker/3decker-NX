@@ -493,6 +493,11 @@ static int init_once(void) {
          p11.subgroupSupportedOperations, p11.subgroupQuadOperationsInAllStages ? "yes" : "no", p13.requiredSubgroupSizeStages);
     V.subgroup_stages = p11.subgroupSupportedStages;
     V.subgroup_quad = !!(p11.subgroupSupportedOperations & VK_SUBGROUP_FEATURE_QUAD_BIT);   // PEANUTS: vka_shader.c quad_shfl
+    V.subgroup_ops = p11.subgroupSupportedOperations;   // 3DECKER-NX: ZeroFG (vka_framegen.c); the features below are enabled with the rest of f2 / f12 / f13
+    V.sync2 = dev_v13 && f13.synchronization2 ? 1 : 0;
+    V.ext_img_fmt = f2.features.shaderStorageImageExtendedFormats ? 1 : 0;
+    V.fp16 = dev_v12 && f12.shaderFloat16 ? 1 : 0;
+    V.maint4 = dev_v13 && f13.maintenance4 ? 1 : 0;
     V.cache_ctl = f13.pipelineCreationCacheControl;
     V.subgroup_req_stages = f13.subgroupSizeControl ? p13.requiredSubgroupSizeStages : 0;
     V.subgroup_size = p11.subgroupSize; V.subgroup_min = p13.minSubgroupSize ? p13.minSubgroupSize : p11.subgroupSize; V.subgroup_max = p13.maxSubgroupSize ? p13.maxSubgroupSize : p11.subgroupSize;
@@ -1553,4 +1558,6 @@ void vka_gpu_floor(void) {
     floor_set_(s, 0, again);
     { extern void peanuts_gpu_floor_beat(int, int) __attribute__((weak)); if (g_kg_host && !V.perf_hint && peanuts_gpu_floor_beat && VKA_ENV("PN_GPU_FLOOR_BEAT", 1)) peanuts_gpu_floor_beat(s, VKA_ENV("PN_GPU_FLOOR_BEAT_MS", 8)); }   // PEANUTS: the floor reaches the clock on "highest only" kernels (dm/peanuts/peanuts_gpufloor.c)
 }
+
+PFN_vkGetInstanceProcAddr vka_gipa(void) { return vk.vkGetInstanceProcAddr; }   // 3DECKER-NX: ZeroFG (vka_framegen.c)
 #endif

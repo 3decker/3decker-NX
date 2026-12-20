@@ -67,6 +67,7 @@ void nxhost_motion_sens(float factor);
 void peanuts_ovl_block(int slot, void *px, int w, int h, int stride);   // PEANUTS: its prototype
 #pragma weak nxhost_framegen_set
 #pragma weak nxhost_framegen_status
+#pragma weak nxhost_framegen_engine_set   // 3DECKER-NX: not in the Mali engine
 #pragma weak nxhost_framegen_enabled   // PEANUTS: requested state for the running display policy
 #pragma weak nxhost_picture_place
 #pragma weak nxhost_fps_cap_set
@@ -571,6 +572,10 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_overlayState(JNIEnv *env
 // generating, -1 unavailable; "-2 ..." when this host has no frame generation)
 JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_frameGenSet(JNIEnv *env, jclass cls, jboolean on, jint mult, jint target, jint flow) {
     (void)env; (void)cls; if (nxhost_framegen_set) nxhost_framegen_set(on, mult, target, flow);
+}
+// 3DECKER-NX: the engine (0 automatic, 1 Lossless Scaling, 2 built-in ZeroFG); a host without it ignores it
+JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_frameGenEngine(JNIEnv *env, jclass cls, jint engine) {
+    (void)env; (void)cls; if (nxhost_framegen_engine_set) nxhost_framegen_engine_set(engine);
 }
 JNIEXPORT jstring JNICALL Java_dev_nxnative_android_Native_frameGenStatus(JNIEnv *env, jclass cls) {
     (void)cls; char buf[300], out[320];
