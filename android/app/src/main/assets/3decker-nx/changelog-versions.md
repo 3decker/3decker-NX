@@ -26,6 +26,8 @@
 - **Immortals Fenyx Rising:** nueva opción «Arreglo de búferes partidos» en los ajustes del juego: copia por partes las texturas de búfer cuya memoria está repartida en varios trozos (antes se quedaban sin usar). Apagada por defecto. Sin probar todavía en un teléfono.
 - **No Man's Sky:** nueva opción «Arreglo de texturas comprimidas» en los ajustes del juego: los bloques de textura que el juego comprime en la GPU se copian también a texturas con más niveles de detalle, para texturas turbias o con ruido. Apagada por defecto. Sin probar todavía en un teléfono.
 - **Outlast:** nueva opción «Arreglo de texturas negras» en los ajustes del juego: una textura que el juego agranda sigue recibiendo el detalle fino que carga después (antes podía quedarse totalmente negra). Apagada por defecto. Sin probar todavía en un teléfono.
+- **Ajustes en la segunda pantalla:** Modo ligero, Protección térmica, Sugerir una mejora, Chat de ayuda y Compatibilidad de juegos ya tienen su explicación.
+- **Resident Evil** (sin probar) ya no fuerza dos ajustes antiguos de texturas copiados de The Great Ace Attorney Chronicles: la app ya trata esas texturas en todos los juegos.
 
 ## 1.5.4 (2026-12-20)
 
