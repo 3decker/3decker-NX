@@ -122,11 +122,15 @@ final class FeedbackFlow {
     private static void send(MainActivity a, Feedback.Kind k, String title, String report, String what, java.io.File log) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
         new Thread(() -> {
-            String excerpt = Feedback.logExcerpt(log);
+            String[] ex = {Feedback.logExcerpt(log)};
             int[] got0 = {-1}; String[] body0 = {""};
-            post(Feedback.sendBody(k, title, report, what, excerpt), got0, body0);
-            if (excerpt != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what), got0, body0);   // a Worker without logs yet: the report alone
-            int got = got0[0]; String reply = body0[0];
+            post(Feedback.sendBody(k, title, report, what, ex[0]), got0, body0);
+            if (ex[0] != null && got0[0] == 413) {   // 3DECKER-NX: too big: a smaller part of the log (the crash header kept) before giving the log up
+                String small = Feedback.logExcerpt(log, 16_000);
+                if (small != null) { post(Feedback.sendBody(k, title, report, what, small), got0, body0); if (got0[0] / 100 == 2) ex[0] = small; }
+            }
+            if (ex[0] != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what), got0, body0);   // a Worker without logs yet: the report alone
+            int got = got0[0]; String reply = body0[0]; String excerpt = ex[0];
             a.runOnUiThread(() -> done(a, k, title, report, what, excerpt, got, reply));
         }, "report-send").start();
     }

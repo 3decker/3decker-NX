@@ -34,7 +34,7 @@ final class Feedback {
     /** At most this many characters of log go with a report (the Worker takes 60,000, and a GitHub comment 65,536) */
     static final int LOG_MAX = 48_000;
     static final int LOG_HEAD = 80, LOG_TAIL = 600;   // lines from the start (build, settings, device) and from the end (where a game stops)
-    static final int LOG_CRASH = 60;   // 3DECKER-NX: lines kept from the last "[dm] CRASH" on (fault, pc, crash thread, bt), which a long thread dump after it pushed out of the tail
+    static final int LOG_CRASH = 100;   // 3DECKER-NX: lines kept from the last "[dm] CRASH" on (fault, fault maps, pc, crash thread, bt, stack scan: about 30 to 70 lines) up to the thread dump, which pushed them out of the tail
     /** Log lines never sent: the player's own ids and the key and save locations */
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
 
@@ -44,14 +44,17 @@ final class Feedback {
     /** The part of a game's log a report carries: its first LOG_HEAD lines and its last LOG_TAIL, each line cleaned as Share log's digest is (no keys,
      *  long hex as <hex>) and as the report is (scrub: no paths, file names, e-mail or addresses); lines naming ids, keys or saves left out.
      *  Cut from the start of the tail when longer than LOG_MAX. Null when there is no log or it cannot be read */
-    static String logExcerpt(java.io.File log) {
+    static String logExcerpt(java.io.File log) { return logExcerpt(log, LOG_MAX); }
+
+    /** 3DECKER-NX: as logExcerpt, within max characters (a smaller one when the Worker refused the first as too big; the crash header still kept) */
+    static String logExcerpt(java.io.File log, int LOG_MAX) {
         if (log == null || !log.isFile()) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0;
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
             for (String l; (l = r.readLine()) != null; n++) {
                 if (l.contains("[dm] CRASH")) { crash.clear(); crash.add(l); crashLeft = LOG_CRASH - 1; }
-                else if (crashLeft > 0) { crash.add(l); crashLeft--; }
+                else if (crashLeft > 0) { if (l.startsWith("[dm] thread 0x")) crashLeft = 0; else { crash.add(l); crashLeft--; } }   // the dump's first thread ends the header
                 if (n < LOG_HEAD) head.add(l);
                 else { tail.addLast(l); if (tail.size() > LOG_TAIL) tail.removeFirst(); }
             }
