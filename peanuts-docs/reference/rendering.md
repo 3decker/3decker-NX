@@ -2471,8 +2471,13 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Fix:** In hostseg_take limit the origin to the current recording within the latest guest grant. The byte count resets on a guest grant. Chained host segments inherit the original range. The t_nvn regression checks that a grant in the gap preserves the report and a grant covering the actual jump releases the tail.
 - **Found on:** Borderlands 3 Ultimate Edition 1.0.3, AYN Odin3, Android 15, Turnip Gen8 V41. The Spendopticon reproduced this on a 0.2.0 build.
 
+### Command-buffer handle binds over 32 handles
 ### Large texture uploads leave the scene lit in rainbow colors on Android
 
+- **Symptom:** `[RED] bind handle count 119` or `[RED] bind handle count 121` flooded across frames, with the game's texture/image binds dropped.
+- **Cause:** NVN allows binding up to 128 handles in a single `nvnCommandBufferBindTextures` / `BindTexturesDeferred` / `BindImages` call, while `bind_handles` in `engine/gfx/nvn/nvn_record.c` rejected any count over 32 (`p_bind_handles` holds 32 handles).
+- **Fix:** `bind_handles` and `nvnCommandBufferBindTexturesDeferred` split counts above 32 into back-to-back 32-handle `p_bind_handles` records (`bind_handles_one`), keeping the 280-byte record and capture format unchanged. The accepted range follows the replay's tables (`vka_bind.h`): textures `first + n <= 256` (combined 0-127, separate from `NVN_SEPTEX_SLOT0`), samplers `first + n <= 128`, images `first + n <= 32`. A bind past its table logs `[RED] <texture|sampler|image> bind of stage S first F count N: the host keeps L, the part past it is dropped` (first 8 times) and binds only the part that fits (`bind_handles_clamp`); the replay (`OP_BIND_SAMP` / `OP_BIND_IMG` in `vka_draw.c`) logs a `VRED_ONCE` line for any record that still falls outside its table.
+- **Found on:** MLB The Show 26 (`0100AA7024094000`, 1.0.17, SDK 19.3.11; 35,846 dropped 119/121-handle binds eliminated on AYN Thor with Turnip T30; profile follows in a separate PR).
 - **Symptom:** the first Episode IV corridor is nearly white with bright patches of color. The log shows `65536 workgroups, limit 65535` on two BC6H uploads.
 - **Cause:** the Vulkan replay copies the image but skips the copy into block-linear guest storage when the compute dispatch exceeds the X limit. Later buffer copies can read stale bytes.
 - **Fix:** with `DM_VK_B2T_GRID=1`, spread the mirror over multiple rows within both device limits. The shader counts words across the rows and ignores padding at the end.
