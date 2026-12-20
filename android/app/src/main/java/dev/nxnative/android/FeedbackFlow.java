@@ -127,7 +127,7 @@ final class FeedbackFlow {
             post(Feedback.sendBody(k, title, report, what, excerpt), got0, body0);
             if (excerpt != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what), got0, body0);   // a Worker without logs yet: the report alone
             int got = got0[0]; String reply = body0[0];
-            a.runOnUiThread(() -> done(a, k, title, report, got, reply));
+            a.runOnUiThread(() -> done(a, k, title, report, what, excerpt, got, reply));
         }, "report-send").start();
     }
 
@@ -155,7 +155,7 @@ final class FeedbackFlow {
     }
 
     /** The thank-you with the report's number, or Open GitHub when it could not be sent */
-    private static void done(MainActivity a, Feedback.Kind k, String title, String report, int got, String reply) {
+    private static void done(MainActivity a, Feedback.Kind k, String title, String report, String what, String excerpt, int got, String reply) {
             if (a.isFinishing() || a.isDestroyed()) return;
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"number\":(\\d+)").matcher(reply);
             if (got == 200 && m.find()) {
@@ -168,8 +168,38 @@ final class FeedbackFlow {
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
                         .setMessage(t(a, got == 429 ? "Too many reports today. Try again tomorrow, or send it with GitHub." : "Check the internet connection and try again, or send it with GitHub."))
                         .setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)))
+                        .setNeutralButton("Save to Downloads", (d, w) -> saveToDownloads(a, title, report, what, excerpt))   // 3DECKER-NX: without a browser
                         .setNegativeButton("Cancel", null).show();
             }
+    }
+
+    /**
+     * 3DECKER-NX: the report that could not be sent, as a text file in Downloads (MediaStore, no permission needed): the report, what the player wrote and the
+     * log excerpt it would have carried (Feedback.logExcerpt: already without file names, folders or keys), to attach on GitHub or send another way later
+     */
+    private static void saveToDownloads(MainActivity a, String title, String report, String what, String excerpt) {
+        StringBuilder text = new StringBuilder(title).append("\n\n").append(report);
+        if (what != null && !what.trim().isEmpty()) text.append("\n\nWhat happened:\n").append(what.trim());
+        if (excerpt != null && !excerpt.isEmpty()) text.append("\n\nLog:\n").append(excerpt);
+        String name = "3decker-NX-report-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(new java.util.Date()) + ".txt";
+        android.content.ContentValues v = new android.content.ContentValues();
+        v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+        v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+        v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+        android.content.ContentResolver cr = a.getContentResolver();
+        android.net.Uri uri = null;
+        try {
+            uri = cr.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) throw new java.io.IOException("no place in Downloads");
+            try (java.io.OutputStream o = cr.openOutputStream(uri)) {
+                if (o == null) throw new java.io.IOException("Downloads cannot be written");
+                o.write(text.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            dev.peanuts.ui.Toasts.makeText(a, t(a, "Saved in Downloads: {}").replace("{}", name), android.widget.Toast.LENGTH_LONG).show();
+        } catch (java.io.IOException | RuntimeException e) {
+            if (uri != null) try { cr.delete(uri, null, null); } catch (RuntimeException ignored) { }
+            a.error(t(a, "The report could not be saved in Downloads: {}").replace("{}", String.valueOf(e.getMessage())));
+        }
     }
 
     /** What the app knows about the game, this phone and the last session */

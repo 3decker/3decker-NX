@@ -49,6 +49,7 @@ final class ResScale {
     static void env(Context c, String id, List<String> env) {
         int q = quarters(c, id);
         runStart = q;
+        ThermalGuard.newRun();   // 3DECKER-NX: Heat guard starts each run with nothing held
         if (q != ONE) env.add("DM_RES_SCALE=" + VALUE[index(q)]);
     }
 
@@ -69,14 +70,31 @@ final class ResScale {
      *  engines take it live: vk_android and the Mali flavor's vk_android_mali, vka_resscale.inc vka_rs_live) */
     static void push(Context c, String id) {
         if (runStart == 0) return;
+        ThermalGuard.userSet();   // the player's choice ends Heat guard's steps
+        sendLive(c, quarters(c, id));
+    }
+
+    /** The factor the running game is at now (its start's, or the last one sent), in quarters; 0 before a start */
+    static int live() { return runStart; }
+
+    /** Sends a factor to the running game without saving it (push for the saved one; Heat guard, ThermalGuard, for its steps). False when it could not be sent */
+    static boolean sendLive(Context c, int q) {
+        if (runStart == 0) return false;
         java.io.File ext = c.getExternalFilesDir(null);   // GameActivity's DM_CTL: <app files>/ctl.txt (only the running game reads it)
-        if (ext == null) return;
-        int q = quarters(c, id);
+        if (ext == null) return false;
         try (java.io.FileWriter w = new java.io.FileWriter(new java.io.File(ext, "ctl.txt"), true)) {
             w.write("env DM_RES_SCALE=" + VALUE[index(q)] + "\n");
             runStart = q;   // (this run is at it now: nothing left for a restart)
-        } catch (java.io.IOException e) { Native.note("[RED] Resolution scale: the setting could not be sent to the game (" + e.getMessage() + "); it applies at the next start"); }
+            return true;
+        } catch (java.io.IOException e) { Native.note("[RED] Resolution scale: the setting could not be sent to the game (" + e.getMessage() + "); it applies at the next start"); return false; }
     }
+
+    /** The next factor down (quarters), 0 at 0.5x */
+    static int lower(int q) { int i = index(q); return i > 0 ? QUARTERS[i - 1] : 0; }
+    /** The next factor up (quarters), 0 at 2x */
+    static int higher(int q) { int i = index(q); return i + 1 < QUARTERS.length ? QUARTERS[i + 1] : 0; }
+    /** A factor in short words ("0.75x") */
+    static String name(int q) { return SHORT[index(q)]; }
     // 3DECKER-NX end
 
     /** The game's row in Picture */

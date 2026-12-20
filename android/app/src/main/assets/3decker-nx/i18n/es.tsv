@@ -3578,3 +3578,41 @@ Accelerometer Z	Acelerómetro Z
 4 axes	4 ejes
 5 axes	5 ejes
 6 axes	6 ejes
+# Remove game (from upstream PR #3412)
+Remove game	Quitar juego
+Remove {}?	¿Quitar {}?
+Your saves and the game's settings stay ({}).	Tus partidas y los ajustes del juego se quedan ({}).
+Your saves and the game's settings stay.	Tus partidas y los ajustes del juego se quedan.
+Game files · {}	Archivos del juego · {}
+App data · {}	Datos de la app · {}
+App data	Datos de la app
+Temporary files	Archivos temporales
+DLC links	Enlaces de DLC
+Pack ({})	Pack ({})
+Pack with mods ({})	Pack con mods ({})
+Copy in the app ({})	Copia en la app ({})
+Log, {}	Registro, {}
+Log ({})	Registro ({})
+Only the list entry goes. Its files stay, and while they're in one of your folders the next scan adds it back.	Solo se quita la entrada de la lista. Sus archivos se quedan y, mientras estén en una de tus carpetas, el siguiente escaneo lo vuelve a añadir.
+Deletes {}. This can't be undone: the game needs a new build to play again.	Borra {}. No se puede deshacer: el juego necesitará una nueva compilación para volver a jugarse.
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Build needed.	Borra {}. No se puede deshacer. El archivo del juego se queda, así que el siguiente escaneo vuelve a añadir el juego como Falta compilar.
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back.	Borra {}. No se puede deshacer. El archivo del juego se queda, así que el siguiente escaneo vuelve a añadir el juego.
+Remove and delete {}	Quitar y borrar {}
+Deleting {}…	Borrando {}…
+{} deleted. {} freed.	{} borrado. {} liberados.
+Not everything was deleted	No se borró todo
+{} is in the build queue: remove it from the queue first.	{} está en la cola de compilación: quítalo de la cola primero.
+Your saves live inside the app: uninstalling the app deletes them. Back up saves keeps a copy outside the app.	Tus partidas viven dentro de la app: desinstalar la app las borra. Respaldar partidas guarda una copia fuera de la app.
+Don't show for this game again	No volver a mostrar para este juego
+This app has a profile for {}, made for title ID {} ({}). Your game files are title ID {}: if they are the same game, they are another region's or edition's release, which that profile does not run. Only {} can be played for now.	Esta app tiene un perfil para {}, hecho para el ID de título {} ({}). Tus archivos del juego son el ID de título {}: si es el mismo juego, son la versión de otra región o edición, que ese perfil no ejecuta. Por ahora solo se puede jugar {}.
+This app has a profile for {}, made for title ID {}. Your game files are title ID {}: if they are the same game, they are another region's or edition's release, which that profile does not run. Only {} can be played for now.	Esta app tiene un perfil para {}, hecho para el ID de título {}. Tus archivos del juego son el ID de título {}: si es el mismo juego, son la versión de otra región o edición, que ese perfil no ejecuta. Por ahora solo se puede jugar {}.
+# Heat guard
+Heat guard	Protección térmica
+Lowers the resolution scale while the phone is hot	Baja la escala de resolución mientras el teléfono está caliente
+Heat guard: lower it when the phone gets hot	Protección térmica: bajarla cuando el teléfono se calienta
+When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.	Cuando el teléfono se calienta, la escala de resolución baja un paso cada vez mientras se juega (nunca por debajo de 0.5x) y vuelve a subir cuando se ha enfriado. Tu ajuste guardado no cambia.
+The phone is hot: resolution scale lowered to {} for now. It goes back up when the phone cools down.	El teléfono está caliente: escala de resolución bajada a {} por ahora. Vuelve a subir cuando el teléfono se enfríe.
+# Report saved without a browser
+Save to Downloads	Guardar en Descargas
+Saved in Downloads: {}	Guardado en Descargas: {}
+The report could not be saved in Downloads: {}	No se pudo guardar el informe en Descargas: {}

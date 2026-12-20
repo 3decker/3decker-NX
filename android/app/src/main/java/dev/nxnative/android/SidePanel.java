@@ -587,6 +587,12 @@ final class SidePanel extends FrameLayout {
             restyle(ID_RES_SCALE);
         }).setNegativeButton("Cancel", null).show()));
         note("Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game.");
+        android.widget.CheckBox heat = new android.widget.CheckBox(act);   // 3DECKER-NX: Heat guard (ThermalGuard), for every game, live at its next reading
+        heat.setText("Heat guard: lower it when the phone gets hot");
+        heat.setChecked(ThermalGuard.on(act));
+        heat.setOnCheckedChangeListener((b, on) -> ThermalGuard.on(act, on));
+        box.addView(heat);
+        note(ThermalGuard.NOTE);
     }
 
     /**
