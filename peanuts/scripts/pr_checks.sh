@@ -16,7 +16,13 @@ new=0
 echo "pull request checks: HEAD $(git rev-parse --short HEAD) against the merge-base $(git rev-parse --short "$base")"
 
 # 1. The tool tests (dm/tools/tests): the failing tests by name, HEAD's new ones held against it
-tests() { (cd "$1" && python3 -m unittest discover -s dm/tools/tests -p 'test_*.py' 2>&1) | grep -E '^(FAIL|ERROR):' | sort -u; }
+# 3DECKER-NX: a run that never reaches unittest's "Ran N tests" line (a crash, a hang killed, a test that exits the interpreter) counts as one failure of its
+# own, "ERROR: the test run did not finish", instead of an empty list read as all passing
+tests() {
+    (cd "$1" && python3 -m unittest discover -s dm/tools/tests -p 'test_*.py' > "$out/run.txt" 2>&1)
+    grep -E '^(FAIL|ERROR):' "$out/run.txt" | sort -u
+    grep -qE '^Ran [0-9]+ tests? in ' "$out/run.txt" || echo "ERROR: the test run did not finish ($(tail -n 1 "$out/run.txt" | cut -c1-160))"
+}
 tests "$out/base" > "$out/tests.base"
 tests "$head" > "$out/tests.head"
 added=$(comm -13 "$out/tests.base" "$out/tests.head")
