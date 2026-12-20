@@ -6,8 +6,9 @@
 .DESCRIPTION
   Without -Publish it only checks and builds (a dry run): nothing is tagged, pushed or uploaded.
     1. The work tree is clean, the tag vX.Y.Z does not exist here or on GitHub, the in-app changelog has "## X.Y.Z (<date>)" (not "sin publicar"),
-       the issue forms list X.Y.Z as the newest (peanuts/scripts/issue_forms.py --check).
-    2. The tests: issue forms, Settings sections, the exit notice.
+       the issue forms list X.Y.Z as the newest (peanuts/scripts/issue_forms.py --check), and the changelog's X.Y.Z entry passes
+       tools/release/lint_notes.py (with -Publish, the -Notes file too: docs/release-notes-template.md).
+    2. The tests: issue forms, Settings sections, the exit notice, the notes lint.
     3. The standard, Legacy and Mali APKs (gradlew apk -PnxRelease=true), each checked: its versionName is X.Y.Z, apksigner verifies it and it has one
        signer, the release key (its certificate's full SHA-256 is -CertSha256), it carries the changelog's X.Y.Z entry, every engine's native libraries
        (tools/release/check_apk_libs.py, tools/release/expected_libs.tsv) and no dead bytes (peanuts/scripts/check-apk-holes.py). Before building,
@@ -70,6 +71,16 @@ $py = (Get-Command python -ErrorAction SilentlyContinue).Source
 if (-not $py) { Fail 'python not found' }
 cmd /c "`"$py`" -I peanuts/scripts/issue_forms.py --check 2>&1"
 $formsOk = Check ($LASTEXITCODE -ne 0) 'the issue forms are not up to date: run python peanuts/scripts/issue_forms.py and commit them'
+# 3DECKER-NX: the notes players read (docs/release-notes-template.md): no other app names, internal switch names, hashes, source file names or code
+# spans, and a summary of 500 characters at most. The changelog's entry always; the -Notes file too when publishing, before anything is built
+cmd /c "`"$py`" -I tools/release/lint_notes.py --version $Version 2>&1"
+if (Check ($LASTEXITCODE -ne 0) "the changelog's $Version notes do not pass tools/release/lint_notes.py (FAIL lines above)") { Ok "changelog notes: lint_notes.py passes" }
+if ($Publish) {
+  if (-not $Notes -or -not (Test-Path $Notes)) { Fail 'give -Notes <file> with the release notes' }
+  cmd /c "`"$py`" -I tools/release/lint_notes.py `"$((Resolve-Path $Notes).Path)`" 2>&1"
+  if ($LASTEXITCODE -ne 0) { Fail "the release notes $Notes do not pass tools/release/lint_notes.py (FAIL lines above)" }
+  Ok "release notes: lint_notes.py passes"
+}
 $forms = Get-Content (Join-Path $root '.github\ISSUE_TEMPLATE\1_game_problem.yml') -Raw -Encoding UTF8
 if ((Check ($forms -notmatch [regex]::Escape("$Version (the newest)")) "the issue forms do not list $Version as the newest") -and $formsOk) { Ok "issue forms list $Version as the newest" }
 # 3DECKER-NX: the Switch 2 module is generated (android/s2lib/src, not in git): it must match s2/android/app, or the release ships without a change (1.4.7 did)
@@ -80,7 +91,7 @@ if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
 
 # ---- 2. Tests
 Step 'Tests'
-foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py') {
+foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py') {
   $res = cmd /c "`"$py`" -I $t 2>&1"
   if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$t failed" }
   Ok $t

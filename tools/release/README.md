@@ -20,11 +20,13 @@ The test app starts empty: it needs its own keys, firmware and game folders (the
 pushed or uploaded.
 
 1. Put the release date in the in-app changelog heading (`## <version> (<date>)`), run `python peanuts/scripts/issue_forms.py`, commit.
+   Write the notes with `docs/release-notes-template.md` and check them: `python -I tools/release/lint_notes.py --version <version>` (and the GitHub
+   notes file: `python -I tools/release/lint_notes.py <notes file>`). A FAIL stops `release.ps1`; read the WARN lines too.
 2. Dry run:
    ```
    .\tools\release\release.ps1 -Version <version> -PackStage <builder stage folder>
    ```
-   It checks a clean work tree, a free tag, the changelog heading, the issue forms; runs the forms, Settings sections and exit notice tests; builds the
+   It checks a clean work tree, a free tag, the changelog heading, the issue forms, the changelog entry's notes (`lint_notes.py`); runs the forms, Settings sections, exit notice and notes lint tests; builds the
    standard, Legacy and Mali APKs (first checking that the Dolphin, Cemu and Azahar AARs and the Switch 2 module are there, since the build leaves a
    missing engine out without an error); and checks each one's version, signature (apksigner must pass, one signer, the release certificate's full
    SHA-256, `-CertSha256`), changelog entry, every engine's native libraries (`check_apk_libs.py`, `expected_libs.tsv`) and dead bytes (`check-apk-holes.py`).
@@ -32,7 +34,7 @@ pushed or uploaded.
    ```
    .\tools\release\release.ps1 -Version <version> -PackStage <builder stage folder> -Publish -Notes <notes file>
    ```
-   It tags `v<version>`, pushes the branch and tag to the private repo and to the public one, makes the release "3decker-NX <version>" with the standard
+   It first checks the `-Notes` file with `lint_notes.py` as well, then tags `v<version>`, pushes the branch and tag to the private repo and to the public one, makes the release "3decker-NX <version>" with the standard
    APK first, then Legacy and Mali, and checks that GitHub calls it the latest with all three APKs.
 
 The signing key is read from `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, `NX_SIGN_PASS`, or from the `KEY=value` lines of `-SignFile` (default
