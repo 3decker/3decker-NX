@@ -233,7 +233,8 @@
     "0100CF5010FEC000",
     "0100C29017106000",
     "01002C0008E52000",
-    "0100FD401AB0E000"
+    "0100FD401AB0E000",
+    "0100DC301186A000"
   ],
   "games": [
     {
@@ -2319,6 +2320,26 @@
       "aka": [],
       "profile": "dm/games/01006F600FFC8000/game.tsv",
       "note": "dm/games/01006F600FFC8000/README.md"
+    },
+    {
+      "title_id": "0100DC301186A000",
+      "name": "Life is Strange Remastered",
+      "profile_name": "Life is Strange Remastered",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100DC301186A000/game.tsv",
+      "note": "dm/games/0100DC301186A000/README.md"
     },
     {
       "title_id": "0100C29017106000",
