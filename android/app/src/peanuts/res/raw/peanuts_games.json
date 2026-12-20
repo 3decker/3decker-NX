@@ -248,7 +248,8 @@
     "0100DD301A686000",
     "0100F0C011A68000",
     "01009D60076F6000",
-    "0100D250083B4000"
+    "0100D250083B4000",
+    "010001000EB0C000"
   ],
   "games": [
     {
@@ -866,6 +867,26 @@
       "aka": [],
       "profile": "dm/games/0100C510166F0000/game.tsv",
       "note": "dm/games/0100C510166F0000/README.md"
+    },
+    {
+      "title_id": "010001000EB0C000",
+      "name": "Circuit Superstars",
+      "profile_name": "Circuit Superstars",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.6.0"
+        }
+      ],
+      "readme_update": "1.6.0",
+      "package": "v65536",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010001000EB0C000/game.tsv",
+      "note": "dm/games/010001000EB0C000/README.md"
     },
     {
       "title_id": "010073401175E000",

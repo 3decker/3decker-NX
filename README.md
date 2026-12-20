@@ -225,7 +225,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.2.2.1 includes 247 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.2.2.1 includes 248 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -258,6 +258,7 @@ Peanuts Native 0.2.2.1 includes 247 games. The Companion column shows whether a 
 | Captain Tsubasa: Rise of New Champions | `0100EAE010560000` | 1048576 | No |  |
 | Castlevania: Belmont's Curse | `0100BA4026E94000` | 1.1.0 | Yes |  |
 | Chained Echoes | `0100C510166F0000` | 1.41 | Yes |  |
+| Circuit Superstars | `010001000EB0C000` | 1.6.0 | No |  |
 | Crash Bandicoot 4: It's About Time | `010073401175E000` | 1.2 | No | <a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
 | Crash Bandicoot N. Sane Trilogy | `0100D1B006744000` | 1.0.0 | No | <a href="https://github.com/Sed-El"><img src="https://img.shields.io/badge/Sed--El-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sed-El"></a> |
 | Crash Team Racing Nitro-Fueled | `0100F9F00C696000` | 1.0.15 | Yes |  |
