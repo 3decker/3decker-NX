@@ -1,0 +1,73 @@
+"""3decker-NX: tools/release/check_apk_libs.py, the release check that every engine's native libraries are in an APK.
+
+Runs on small zips made here: a complete APK per flavor passes; one missing an engine's library, one with an empty library, and a Switch 1-only APK
+checked as standard fail; and the expected list itself stays well formed and names every engine the build can leave out."""
+import importlib.util
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+TSV = REPO / 'tools/release/expected_libs.tsv'
+spec = importlib.util.spec_from_file_location('check_apk_libs', REPO / 'tools/release/check_apk_libs.py')
+cal = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cal)
+
+
+def libs_for(flavor):
+    """the library names a complete APK of the flavor has (each * pattern made concrete)"""
+    return [lib.replace('*', '0100000000000000') for _, lib in cal.expected(TSV, flavor)]
+
+
+class CheckApkLibs(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def apk(self, names, empty=()):
+        p = Path(self.tmp.name) / f'a{len(list(Path(self.tmp.name).iterdir()))}.apk'
+        with zipfile.ZipFile(p, 'w') as z:
+            z.writestr('AndroidManifest.xml', b'x')
+            for n in names:
+                z.writestr(cal.ABI + n, b'' if n in empty else b'\x7fELF')
+            z.writestr('lib/armeabi-v7a/libCemuAndroid.so', b'\x7fELF')   # another ABI never counts
+        return p
+
+    def test_complete_apks_pass(self):
+        for fl in ('standard', 'legacy', 'mali'):
+            with self.subTest(flavor=fl):
+                self.assertEqual(cal.check(self.apk(libs_for(fl)), fl, TSV), [])
+                self.assertEqual(cal.main([str(self.apk(libs_for(fl))), fl]), 0)
+
+    def test_a_missing_engine_library_fails(self):
+        names = [n for n in libs_for('legacy') if n != 'libCemuAndroid.so']
+        self.assertEqual(cal.check(self.apk(names), 'legacy', TSV), ['wiiu: libCemuAndroid.so is missing'])
+        self.assertEqual(cal.main([str(self.apk(names)), 'legacy']), 1)
+
+    def test_an_empty_library_fails(self):
+        self.assertEqual(cal.check(self.apk(libs_for('mali'), empty={'libcitra-android.so'}), 'mali', TSV),
+                         ['3ds: libcitra-android.so is empty'])
+
+    def test_a_switch1_only_apk_is_not_a_standard_one(self):
+        problems = cal.check(self.apk(libs_for('mali')), 'standard', TSV)
+        self.assertTrue(problems)
+        self.assertTrue(all(p.startswith('switch2: ') for p in problems), problems)
+
+    def test_the_list_names_every_engine_the_build_can_leave_out(self):
+        engines = {e for e, _ in cal.expected(TSV, 'standard')}
+        self.assertEqual(engines, {'switch1', 'gamecube-wii', 'wiiu', '3ds', 'switch2'})
+        self.assertEqual({e for e, _ in cal.expected(TSV, 'legacy')}, engines - {'switch2'})
+        self.assertEqual({e for e, _ in cal.expected(TSV, 'mali')}, engines - {'switch2'})
+
+    def test_a_malformed_row_is_an_error(self):
+        bad = Path(self.tmp.name) / 'bad.tsv'
+        bad.write_text('engine\tflavors\tlibrary\nwiiu\tall\n', encoding='utf-8')
+        with self.assertRaises(ValueError):
+            cal.expected(bad, 'standard')
+        self.assertEqual(cal.main([str(self.apk(libs_for('mali'))), 'mali', '--expected', str(bad)]), 1)
+
+
+if __name__ == '__main__':
+    sys.exit(unittest.main())

@@ -25,7 +25,9 @@ pushed or uploaded.
    .\tools\release\release.ps1 -Version <version> -PackStage <builder stage folder>
    ```
    It checks a clean work tree, a free tag, the changelog heading, the issue forms; runs the forms, Settings sections and exit notice tests; builds the
-   standard, Legacy and Mali APKs; and checks each one's version, release signature (`-CertPrefix`) and changelog entry.
+   standard, Legacy and Mali APKs (first checking that the Dolphin, Cemu and Azahar AARs and the Switch 2 module are there, since the build leaves a
+   missing engine out without an error); and checks each one's version, signature (apksigner must pass, one signer, the release certificate's full
+   SHA-256, `-CertSha256`), changelog entry, every engine's native libraries (`check_apk_libs.py`, `expected_libs.tsv`) and dead bytes (`check-apk-holes.py`).
 3. Publish (the code and the release together, GPL):
    ```
    .\tools\release\release.ps1 -Version <version> -PackStage <builder stage folder> -Publish -Notes <notes file>

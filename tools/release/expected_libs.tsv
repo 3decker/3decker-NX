@@ -1,0 +1,52 @@
+# 3decker-NX: the native libraries each release APK must carry, by engine (tools/release/check_apk_libs.py reads it; release.ps1 runs it on every APK).
+# An engine is left out of the APK, with no error, when its AAR or generated module is missing (android/app/build.gradle, android/app/settings.gradle):
+# this list is what stops such an APK from being published.
+# Columns: engine, flavors (all, or a comma list), library under lib/arm64-v8a/ (* matches any characters).
+# Taken from the 1.5.2 release APKs (standard 82 libraries, legacy and mali 37 each); add a row when an engine gains a library it cannot run without.
+engine	flavors	library
+switch1	all	libnxhost.so
+switch1	all	libnxlaunch.so
+switch1	all	libnxpack.so
+switch1	all	libnximport.so
+switch1	all	libnxadreno.so
+switch1	all	libdmsh_xlate.so
+switch1	all	libdmsh_spvn.so
+switch1	all	libdmsh_rwspin.so
+switch1	all	libSPIRV-Tools-shared.so
+switch1	all	libhook_impl.so
+switch1	all	libmain_hook.so
+switch1	all	libfile_redirect_hook.so
+switch1	all	libgsl_alloc_hook.so
+switch1	all	libpython3.14.so
+switch1	all	libzbicdec.so
+switch1	all	libcra.so
+switch1	all	libunoodle.so
+switch1	all	libc++_shared.so
+gamecube-wii	all	libmain.so
+gamecube-wii	all	libhook_impl_gc.so
+gamecube-wii	all	libmain_hook_gc.so
+wiiu	all	libCemuAndroid.so
+wiiu	all	libhook_impl_wiiu.so
+wiiu	all	libmain_hook_wiiu.so
+wiiu	all	libfile_redirect_hook_wiiu.so
+wiiu	all	libgsl_alloc_hook_wiiu.so
+3ds	all	libcitra-android.so
+3ds	all	libyuv.so
+3ds	all	libSPIRV-Tools-shared_3ds.so
+3ds	all	libhook_impl_3ds.so
+3ds	all	libmain_hook_3ds.so
+3ds	all	libfile_redirect_hook_3ds.so
+3ds	all	libgsl_alloc_hook_3ds.so
+switch2	standard	libnxhost_generic.so
+switch2	standard	libnxlaunch_generic.so
+switch2	standard	libnxhost_04*.so
+switch2	standard	libnxlaunch_04*.so
+switch2	standard	libnxpack_s2.so
+switch2	standard	libdmsh_xlate_s2.so
+switch2	standard	libnxadreno_s2.so
+switch2	standard	libhook_impl_s2.so
+switch2	standard	libmain_hook_s2.so
+switch2	standard	libSPIRV-Tools-shared_s2.so
+switch2	standard	libcra_s2.so
+switch2	standard	libunoodle_s2.so
+switch2	standard	libzbicdec_s2.so

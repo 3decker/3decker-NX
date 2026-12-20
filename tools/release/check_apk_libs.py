@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""3decker-NX: checks that a release APK carries every engine's native libraries (tools/release/expected_libs.tsv).
+
+    check_apk_libs.py <apk> <flavor> [--expected <tsv>]
+
+An engine is built into the APK only when its AAR (Dolphin, Cemu, Azahar) or generated module (Switch 2) is present, and
+leaving it out is not a build error, so a release could ship without an engine. This exits 1, naming each engine and
+library that is missing or empty, and 0 when all are there. Only lib/arm64-v8a/ is read: the APK is arm64-only.
+"""
+import argparse
+import fnmatch
+import sys
+import zipfile
+from pathlib import Path
+
+ABI = 'lib/arm64-v8a/'
+DEFAULT = Path(__file__).with_name('expected_libs.tsv')
+
+
+def expected(tsv, flavor):
+    """-> [(engine, pattern)] that apply to the flavor"""
+    rows = []
+    for n, line in enumerate(Path(tsv).read_text(encoding='utf-8').splitlines(), 1):
+        if not line.strip() or line.startswith('#') or line.startswith('engine\t'):
+            continue
+        cols = line.split('\t')
+        if len(cols) != 3 or not all(c.strip() for c in cols):
+            raise ValueError(f'{tsv}:{n}: expected 3 tab-separated columns: engine, flavors, library')
+        engine, flavors, lib = (c.strip() for c in cols)
+        if flavors == 'all' or flavor in [f.strip() for f in flavors.split(',')]:
+            rows.append((engine, lib))
+    return rows
+
+
+def apk_libs(apk):
+    """-> {library name: uncompressed size} under lib/arm64-v8a/"""
+    with zipfile.ZipFile(apk) as z:
+        return {i.filename[len(ABI):]: i.file_size for i in z.infolist()
+                if i.filename.startswith(ABI) and '/' not in i.filename[len(ABI):]}
+
+
+def check(apk, flavor, tsv=DEFAULT):
+    """-> list of problems (empty when the APK carries everything)"""
+    libs = apk_libs(apk)
+    problems = []
+    for engine, pat in expected(tsv, flavor):
+        hits = [n for n in libs if fnmatch.fnmatchcase(n, pat)]
+        if not hits:
+            problems.append(f'{engine}: {pat} is missing')
+        else:
+            problems += [f'{engine}: {n} is empty' for n in hits if libs[n] == 0]
+    return problems
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument('apk')
+    ap.add_argument('flavor', choices=['standard', 'legacy', 'mali'])
+    ap.add_argument('--expected', default=str(DEFAULT))
+    a = ap.parse_args(argv)
+    try:
+        problems = check(a.apk, a.flavor, a.expected)
+    except (OSError, zipfile.BadZipFile, ValueError) as e:
+        print(f'check_apk_libs: {e}', file=sys.stderr)
+        return 1
+    name = Path(a.apk).name
+    if problems:
+        print(f'{name} ({a.flavor}) lacks native libraries:', file=sys.stderr)
+        for p in problems:
+            print('  ' + p, file=sys.stderr)
+        return 1
+    engines = sorted({e for e, _ in expected(a.expected, a.flavor)})
+    print(f'{name} ({a.flavor}): {len(apk_libs(a.apk))} libraries, every engine present ({", ".join(engines)})')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

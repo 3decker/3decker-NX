@@ -8,8 +8,10 @@
     1. The work tree is clean, the tag vX.Y.Z does not exist here or on GitHub, the in-app changelog has "## X.Y.Z (<date>)" (not "sin publicar"),
        the issue forms list X.Y.Z as the newest (peanuts/scripts/issue_forms.py --check).
     2. The tests: issue forms, Settings sections, the exit notice.
-    3. The standard, Legacy and Mali APKs (gradlew apk -PnxRelease=true), each checked: its versionName is X.Y.Z, it is signed with the release key
-       (its certificate's SHA-256 starts with -CertPrefix), and it carries the changelog's X.Y.Z entry.
+    3. The standard, Legacy and Mali APKs (gradlew apk -PnxRelease=true), each checked: its versionName is X.Y.Z, apksigner verifies it and it has one
+       signer, the release key (its certificate's full SHA-256 is -CertSha256), it carries the changelog's X.Y.Z entry, every engine's native libraries
+       (tools/release/check_apk_libs.py, tools/release/expected_libs.tsv) and no dead bytes (peanuts/scripts/check-apk-holes.py). Before building,
+       each engine's AAR (Dolphin, Cemu, Azahar) and the Switch 2 module must be there: the build leaves a missing one out without an error.
   With -Publish, after all of that:
     4. Tag vX.Y.Z, push the branch and the tag to the private repo (private: main and 3decker-nx) and to the public one (origin: the same), so the code and
        the release go out together (GPL).
@@ -26,7 +28,7 @@ param(
   [Parameter(Mandatory = $true)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
   [string]$PackStage = $env:NX_PACK_STAGE,
   [string]$SignFile = (Join-Path $env:USERPROFILE '.3decker-nx\sign.txt'),
-  [string]$CertPrefix = '03d6a827',
+  [string]$CertSha256 = '03d6a827c389dff2512174df04f1f98d899f4c55704bf3aadfb0cfe8fc83a8af',   # the release key's certificate (public; apksigner verify --print-certs)
   [string]$Notes,
   [string]$Repo = '3decker/3decker-NX',
   [string[]]$Flavors = @('standard', 'legacy', 'mali'),
@@ -86,6 +88,15 @@ foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings
 # ---- 3. Build and check the APKs
 function ApkName($fl) { if ($fl -eq 'standard') { "3decker-nx-$Version.apk" } else { "3decker-nx-$fl-$Version.apk" } }
 if (-not $SkipBuild) {
+  # 3DECKER-NX: an engine whose AAR or generated module is missing is left out of the APK without an error (android/app/build.gradle, settings.gradle)
+  Step 'Engines present'
+  foreach ($aar in 'android\gclib\dolphin-gc.aar', 'android\wiiulib\cemu-wiiu.aar', 'android\3dslib\azahar-3ds.aar') {
+    if (-not (Test-Path (Join-Path $root $aar))) { Fail "$aar is missing: that engine would be left out of every APK (its README says how to make it)" }
+    Ok $aar
+  }
+  if (($Flavors -contains 'standard') -and -not (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml'))) {
+    Fail 'android/s2lib is not generated: the standard APK would ship without Switch 2 (python android/s2lib/import_s2.py)'
+  }
   Step 'Building the APKs'
   if (-not $PackStage -or -not (Test-Path $PackStage)) { Fail 'give -PackStage (the builder stage folder) or set NX_PACK_STAGE' }
   if (Test-Path $SignFile) {
@@ -120,16 +131,23 @@ foreach ($fl in $Flavors) {
   $badging = cmd /c "`"$aapt`" dump badging `"$f`" 2>nul" | Select-Object -First 1
   if ($badging -notmatch "package: name='dev\.threedecker\.nx' .*versionName='$([regex]::Escape($Version))'") { Fail "$(Split-Path $f -Leaf): $badging" }
   $certs = cmd /c "`"$apksigner`" verify --print-certs `"$f`" 2>nul"
-  $sha = ($certs | Select-String 'certificate SHA-256 digest: (\w+)' | Select-Object -First 1).Matches.Groups[1].Value
-  if (-not $sha.StartsWith($CertPrefix)) { Fail "$(Split-Path $f -Leaf) is not signed with the release key (SHA-256 $($sha.Substring(0, [Math]::Min(8, $sha.Length)))...)" }
+  if ($LASTEXITCODE -ne 0) { Fail "$(Split-Path $f -Leaf): apksigner verify failed ($LASTEXITCODE): the signature is not valid" }
+  $shas = @($certs | Select-String 'certificate SHA-256 digest: (\w+)' | ForEach-Object { $_.Matches.Groups[1].Value.ToLowerInvariant() } | Sort-Object -Unique)
+  if ($shas.Count -ne 1) { Fail "$(Split-Path $f -Leaf) has $($shas.Count) signer certificates, not one" }
+  if ($shas[0] -ne $CertSha256.ToLowerInvariant()) { Fail "$(Split-Path $f -Leaf) is not signed with the release key (certificate SHA-256 $($shas[0]))" }
   $zip = [System.IO.Compression.ZipFile]::OpenRead($f)
   try {
     $e = $zip.GetEntry('assets/3decker-nx/changelog-versions.md')
     $r = New-Object System.IO.StreamReader($e.Open(), [Text.Encoding]::UTF8); $text = $r.ReadToEnd(); $r.Close()
   } finally { $zip.Dispose() }
   if ($text -notmatch [regex]::Escape($head.Value)) { Fail "$(Split-Path $f -Leaf) does not carry the changelog's $Version entry: build it again" }
+  # 3DECKER-NX: every engine's native libraries, and no dead bytes from an earlier output file
+  cmd /c "`"$py`" -I tools/release/check_apk_libs.py `"$f`" $fl 2>&1"
+  if ($LASTEXITCODE -ne 0) { Fail "$(Split-Path $f -Leaf) lacks an engine's native libraries (above)" }
+  cmd /c "`"$py`" -I peanuts/scripts/check-apk-holes.py `"$f`" 2>&1" | Select-Object -Last 3
+  if ($LASTEXITCODE -ne 0) { Fail "$(Split-Path $f -Leaf) has dead bytes between its entries (above): build it again from a clean output" }
   $mb = [Math]::Round((Get-Item $f).Length / 1MB)
-  Ok "$(Split-Path $f -Leaf): $Version, release key, changelog, $mb MB"
+  Ok "$(Split-Path $f -Leaf): $Version, release key, changelog, engines, $mb MB"
   $apks += $f
 }
 
