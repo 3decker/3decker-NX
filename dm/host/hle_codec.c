@@ -346,35 +346,63 @@ HLE_FORCE("_ZN2nn5codec49GetHardwareOpusDecoderCompletedDecodeRequestCountEPKNS0
 // software members; a game that holds the decoder by its own class calls the hardware members by name (devirtualized), and those open hwopus. Each hardware member
 // now forwards to the software class's member of the same signature on the same object. The approach follows seedds/nxnative (MIT; docs/reference/audio.md, "A hardware
 // Opus class's members called directly", PRs #1540 and #2746), which binds them with guest aliases checked against two SDKs; this host has no alias table, so each is
-// a forced take-over that calls the software member found by name. A member the SDK's software class lacks stops with its name (SetContext: a Reset in its place).
-#define OPUS_FWD(hw, soft, ret, cname, params, args)                                                              \
-    HLE_FORCE(hw, "hwopus service; the software Opus class's member on the same object", ret, cname, OPUS_P params) {    \
-        static ret (*f) params;                                                                                   \
-        if (!f) f = opus_fn(soft);                                                                                \
-        return f args;                                                                                            \
-    }
-#define OPUS_FWD_V(hw, soft, cname, params, args)                                                                 \
-    HLE_FORCE(hw, "hwopus service; the software Opus class's member on the same object", void, cname, OPUS_P params) {   \
-        static void (*f) params;                                                                                  \
-        if (!f) f = opus_fn(soft);                                                                                \
-        f args;                                                                                                   \
-    }
-#define OPUS_P(...) __VA_ARGS__
+// a forced take-over that calls the software member found by name, written out
+// rather than made by a macro, since dm/tools/a32/hostsigs.py reads the declarations as text for the 32-bit bridge. A member the SDK's software class lacks stops with its name (SetContext: a Reset in its place).
 // single stream: 19HardwareOpusDecoder -> 11OpusDecoder
-OPUS_FWD("_ZNK2nn5codec19HardwareOpusDecoder17GetWorkBufferSizeEii", "_ZNK2nn5codec11OpusDecoder17GetWorkBufferSizeEii", size_t, h_opus_cpp_size,
-         (const void *self, int rate, int ch), (self, rate, ch))
-OPUS_FWD("_ZNK2nn5codec19HardwareOpusDecoder13IsInitializedEv", "_ZNK2nn5codec11OpusDecoder13IsInitializedEv", int, h_opus_cpp_isinit, (const void *self), (self))
-OPUS_FWD("_ZN2nn5codec19HardwareOpusDecoder10InitializeEiiPvm", "_ZN2nn5codec11OpusDecoder10InitializeEiiPvm", int, h_opus_cpp_init,
-         (void *self, int rate, int ch, void *buf, size_t size), (self, rate, ch, buf, size))
-OPUS_FWD_V("_ZN2nn5codec19HardwareOpusDecoder8FinalizeEv", "_ZN2nn5codec11OpusDecoder8FinalizeEv", h_opus_cpp_fini, (void *self), (self))
-OPUS_FWD("_ZNK2nn5codec19HardwareOpusDecoder13GetSampleRateEv", "_ZNK2nn5codec11OpusDecoder13GetSampleRateEv", int, h_opus_cpp_rate, (const void *self), (self))
-OPUS_FWD("_ZNK2nn5codec19HardwareOpusDecoder15GetChannelCountEv", "_ZNK2nn5codec11OpusDecoder15GetChannelCountEv", int, h_opus_cpp_ch, (const void *self), (self))
-OPUS_FWD_V("_ZN2nn5codec19HardwareOpusDecoder5ResetEv", "_ZN2nn5codec11OpusDecoder5ResetEv", h_opus_cpp_reset, (void *self), (self))
-OPUS_FWD("_ZN2nn5codec19HardwareOpusDecoder17DecodeInterleavedEPmPiPsmPKvm", "_ZN2nn5codec11OpusDecoder17DecodeInterleavedEPmPiPsmPKvm", int, h_opus_cpp_dec,
-         (void *self, size_t *consumed, int *samples, int16_t *out, size_t out_size, const void *in, size_t in_size), (self, consumed, samples, out, out_size, in, in_size))
-OPUS_FWD("_ZN2nn5codec19HardwareOpusDecoder6DecodeEPmPiPPsimPKvm", "_ZN2nn5codec11OpusDecoder6DecodeEPmPiPPsimPKvm", int, h_opus_cpp_decp,
-         (void *self, size_t *consumed, int *samples, int16_t **out, int out_ch, size_t plane, const void *in, size_t in_size),
-         (self, consumed, samples, out, out_ch, plane, in, in_size))
+HLE_FORCE("_ZNK2nn5codec19HardwareOpusDecoder17GetWorkBufferSizeEii", "hwopus service; the software Opus class's member on the same object", size_t, h_opus_cpp_size,
+          const void *self, int rate, int ch) {
+    static size_t (*f)(const void *self, int rate, int ch);
+    if (!f) f = opus_fn("_ZNK2nn5codec11OpusDecoder17GetWorkBufferSizeEii");
+    return f(self, rate, ch);
+}
+HLE_FORCE("_ZNK2nn5codec19HardwareOpusDecoder13IsInitializedEv", "hwopus service; the software Opus class's member on the same object", int, h_opus_cpp_isinit,
+          const void *self) {
+    static int (*f)(const void *self);
+    if (!f) f = opus_fn("_ZNK2nn5codec11OpusDecoder13IsInitializedEv");
+    return f(self);
+}
+HLE_FORCE("_ZN2nn5codec19HardwareOpusDecoder10InitializeEiiPvm", "hwopus service; the software Opus class's member on the same object", int, h_opus_cpp_init,
+          void *self, int rate, int ch, void *buf, size_t size) {
+    static int (*f)(void *self, int rate, int ch, void *buf, size_t size);
+    if (!f) f = opus_fn("_ZN2nn5codec11OpusDecoder10InitializeEiiPvm");
+    return f(self, rate, ch, buf, size);
+}
+HLE_FORCE("_ZN2nn5codec19HardwareOpusDecoder8FinalizeEv", "hwopus service; the software Opus class's member on the same object", void, h_opus_cpp_fini,
+          void *self) {
+    static void (*f)(void *self);
+    if (!f) f = opus_fn("_ZN2nn5codec11OpusDecoder8FinalizeEv");
+    f(self);
+}
+HLE_FORCE("_ZNK2nn5codec19HardwareOpusDecoder13GetSampleRateEv", "hwopus service; the software Opus class's member on the same object", int, h_opus_cpp_rate,
+          const void *self) {
+    static int (*f)(const void *self);
+    if (!f) f = opus_fn("_ZNK2nn5codec11OpusDecoder13GetSampleRateEv");
+    return f(self);
+}
+HLE_FORCE("_ZNK2nn5codec19HardwareOpusDecoder15GetChannelCountEv", "hwopus service; the software Opus class's member on the same object", int, h_opus_cpp_ch,
+          const void *self) {
+    static int (*f)(const void *self);
+    if (!f) f = opus_fn("_ZNK2nn5codec11OpusDecoder15GetChannelCountEv");
+    return f(self);
+}
+HLE_FORCE("_ZN2nn5codec19HardwareOpusDecoder5ResetEv", "hwopus service; the software Opus class's member on the same object", void, h_opus_cpp_reset,
+          void *self) {
+    static void (*f)(void *self);
+    if (!f) f = opus_fn("_ZN2nn5codec11OpusDecoder5ResetEv");
+    f(self);
+}
+HLE_FORCE("_ZN2nn5codec19HardwareOpusDecoder17DecodeInterleavedEPmPiPsmPKvm", "hwopus service; the software Opus class's member on the same object", int, h_opus_cpp_dec,
+          void *self, size_t *consumed, int *samples, int16_t *out, size_t out_size, const void *in, size_t in_size) {
+    static int (*f)(void *self, size_t *consumed, int *samples, int16_t *out, size_t out_size, const void *in, size_t in_size);
+    if (!f) f = opus_fn("_ZN2nn5codec11OpusDecoder17DecodeInterleavedEPmPiPsmPKvm");
+    return f(self, consumed, samples, out, out_size, in, in_size);
+}
+HLE_FORCE("_ZN2nn5codec19HardwareOpusDecoder6DecodeEPmPiPPsimPKvm", "hwopus service; the software Opus class's member on the same object", int, h_opus_cpp_decp,
+          void *self, size_t *consumed, int *samples, int16_t **out, int out_ch, size_t plane, const void *in, size_t in_size) {
+    static int (*f)(void *self, size_t *consumed, int *samples, int16_t **out, int out_ch, size_t plane, const void *in, size_t in_size);
+    if (!f) f = opus_fn("_ZN2nn5codec11OpusDecoder6DecodeEPmPiPPsimPKvm");
+    return f(self, consumed, samples, out, out_ch, plane, in, in_size);
+}
 HLE_FORCE("_ZN2nn5codec19HardwareOpusDecoder10SetContextEPKvm", "hwopus service; the software Opus class's member on the same object (or a Reset)", int, h_opus_cpp_ctx,
           void *self, const void *ctx, size_t size) {
     static int (*f)(void *, const void *, size_t); static void (*reset)(void *); static int warned;
@@ -385,26 +413,64 @@ HLE_FORCE("_ZN2nn5codec19HardwareOpusDecoder10SetContextEPKvm", "hwopus service;
     reset(self); return 0;
 }
 // multi stream: 30HardwareOpusMultiStreamDecoder -> 22OpusMultiStreamDecoder
-OPUS_FWD("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder17GetWorkBufferSizeEiiii", "_ZNK2nn5codec22OpusMultiStreamDecoder17GetWorkBufferSizeEiiii", size_t,
-         h_opus_ms_cpp_size, (const void *self, int rate, int ch, int streams, int stereo), (self, rate, ch, streams, stereo))
-OPUS_FWD("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder13IsInitializedEv", "_ZNK2nn5codec22OpusMultiStreamDecoder13IsInitializedEv", int, h_opus_ms_cpp_isinit,
-         (const void *self), (self))
-OPUS_FWD("_ZN2nn5codec30HardwareOpusMultiStreamDecoder10InitializeEiiiiPKhPvm", "_ZN2nn5codec22OpusMultiStreamDecoder10InitializeEiiiiPKhPvm", int, h_opus_ms_cpp_init,
-         (void *self, int rate, int ch, int streams, int stereo, const uint8_t *map, void *buf, size_t size), (self, rate, ch, streams, stereo, map, buf, size))
-OPUS_FWD_V("_ZN2nn5codec30HardwareOpusMultiStreamDecoder8FinalizeEv", "_ZN2nn5codec22OpusMultiStreamDecoder8FinalizeEv", h_opus_ms_cpp_fini, (void *self), (self))
-OPUS_FWD("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder13GetSampleRateEv", "_ZNK2nn5codec22OpusMultiStreamDecoder13GetSampleRateEv", int, h_opus_ms_cpp_rate,
-         (const void *self), (self))
-OPUS_FWD("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder15GetChannelCountEv", "_ZNK2nn5codec22OpusMultiStreamDecoder15GetChannelCountEv", int, h_opus_ms_cpp_ch,
-         (const void *self), (self))
-OPUS_FWD("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder19GetTotalStreamCountEv", "_ZNK2nn5codec22OpusMultiStreamDecoder19GetTotalStreamCountEv", int,
-         h_opus_ms_cpp_total, (const void *self), (self))
-OPUS_FWD("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder20GetStereoStreamCountEv", "_ZNK2nn5codec22OpusMultiStreamDecoder20GetStereoStreamCountEv", int,
-         h_opus_ms_cpp_stereo, (const void *self), (self))
-OPUS_FWD_V("_ZN2nn5codec30HardwareOpusMultiStreamDecoder5ResetEv", "_ZN2nn5codec22OpusMultiStreamDecoder5ResetEv", h_opus_ms_cpp_reset, (void *self), (self))
-OPUS_FWD("_ZN2nn5codec30HardwareOpusMultiStreamDecoder17DecodeInterleavedEPmPiPsmPKvm", "_ZN2nn5codec22OpusMultiStreamDecoder17DecodeInterleavedEPmPiPsmPKvm", int,
-         h_opus_ms_cpp_dec, (void *self, size_t *consumed, int *samples, int16_t *out, size_t out_size, const void *in, size_t in_size),
-         (self, consumed, samples, out, out_size, in, in_size))
-#undef OPUS_FWD
-#undef OPUS_FWD_V
-#undef OPUS_P
+HLE_FORCE("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder17GetWorkBufferSizeEiiii", "hwopus service; the software Opus class's member on the same object", size_t, h_opus_ms_cpp_size,
+          const void *self, int rate, int ch, int streams, int stereo) {
+    static size_t (*f)(const void *self, int rate, int ch, int streams, int stereo);
+    if (!f) f = opus_fn("_ZNK2nn5codec22OpusMultiStreamDecoder17GetWorkBufferSizeEiiii");
+    return f(self, rate, ch, streams, stereo);
+}
+HLE_FORCE("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder13IsInitializedEv", "hwopus service; the software Opus class's member on the same object", int, h_opus_ms_cpp_isinit,
+          const void *self) {
+    static int (*f)(const void *self);
+    if (!f) f = opus_fn("_ZNK2nn5codec22OpusMultiStreamDecoder13IsInitializedEv");
+    return f(self);
+}
+HLE_FORCE("_ZN2nn5codec30HardwareOpusMultiStreamDecoder10InitializeEiiiiPKhPvm", "hwopus service; the software Opus class's member on the same object", int, h_opus_ms_cpp_init,
+          void *self, int rate, int ch, int streams, int stereo, const uint8_t *map, void *buf, size_t size) {
+    static int (*f)(void *self, int rate, int ch, int streams, int stereo, const uint8_t *map, void *buf, size_t size);
+    if (!f) f = opus_fn("_ZN2nn5codec22OpusMultiStreamDecoder10InitializeEiiiiPKhPvm");
+    return f(self, rate, ch, streams, stereo, map, buf, size);
+}
+HLE_FORCE("_ZN2nn5codec30HardwareOpusMultiStreamDecoder8FinalizeEv", "hwopus service; the software Opus class's member on the same object", void, h_opus_ms_cpp_fini,
+          void *self) {
+    static void (*f)(void *self);
+    if (!f) f = opus_fn("_ZN2nn5codec22OpusMultiStreamDecoder8FinalizeEv");
+    f(self);
+}
+HLE_FORCE("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder13GetSampleRateEv", "hwopus service; the software Opus class's member on the same object", int, h_opus_ms_cpp_rate,
+          const void *self) {
+    static int (*f)(const void *self);
+    if (!f) f = opus_fn("_ZNK2nn5codec22OpusMultiStreamDecoder13GetSampleRateEv");
+    return f(self);
+}
+HLE_FORCE("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder15GetChannelCountEv", "hwopus service; the software Opus class's member on the same object", int, h_opus_ms_cpp_ch,
+          const void *self) {
+    static int (*f)(const void *self);
+    if (!f) f = opus_fn("_ZNK2nn5codec22OpusMultiStreamDecoder15GetChannelCountEv");
+    return f(self);
+}
+HLE_FORCE("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder19GetTotalStreamCountEv", "hwopus service; the software Opus class's member on the same object", int, h_opus_ms_cpp_total,
+          const void *self) {
+    static int (*f)(const void *self);
+    if (!f) f = opus_fn("_ZNK2nn5codec22OpusMultiStreamDecoder19GetTotalStreamCountEv");
+    return f(self);
+}
+HLE_FORCE("_ZNK2nn5codec30HardwareOpusMultiStreamDecoder20GetStereoStreamCountEv", "hwopus service; the software Opus class's member on the same object", int, h_opus_ms_cpp_stereo,
+          const void *self) {
+    static int (*f)(const void *self);
+    if (!f) f = opus_fn("_ZNK2nn5codec22OpusMultiStreamDecoder20GetStereoStreamCountEv");
+    return f(self);
+}
+HLE_FORCE("_ZN2nn5codec30HardwareOpusMultiStreamDecoder5ResetEv", "hwopus service; the software Opus class's member on the same object", void, h_opus_ms_cpp_reset,
+          void *self) {
+    static void (*f)(void *self);
+    if (!f) f = opus_fn("_ZN2nn5codec22OpusMultiStreamDecoder5ResetEv");
+    f(self);
+}
+HLE_FORCE("_ZN2nn5codec30HardwareOpusMultiStreamDecoder17DecodeInterleavedEPmPiPsmPKvm", "hwopus service; the software Opus class's member on the same object", int, h_opus_ms_cpp_dec,
+          void *self, size_t *consumed, int *samples, int16_t *out, size_t out_size, const void *in, size_t in_size) {
+    static int (*f)(void *self, size_t *consumed, int *samples, int16_t *out, size_t out_size, const void *in, size_t in_size);
+    if (!f) f = opus_fn("_ZN2nn5codec22OpusMultiStreamDecoder17DecodeInterleavedEPmPiPsmPKvm");
+    return f(self, consumed, samples, out, out_size, in, in_size);
+}
 // 3DECKER-NX end
