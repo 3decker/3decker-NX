@@ -105,6 +105,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Alien: Isolation](010075D00E8BA000/README.md) | `010075D00E8BA000` | 1.1 | 8.2.0 | Feral Interactive's Cathode engine (NVN); profile from upstream PR #3338, untested | NVN |
 | [SD GUNDAM BATTLE ALLIANCE](010080001783A000/README.md) | `010080001783A000` | 1.4.0 | 13 | Unreal Engine 4.27; profile from upstream PR #3552, untested | NVN |
 | [The War of Genesis: Remnants of Gray](0100276019E96000/README.md) | `0100276019E96000` | 1.1.0 | 15 | Unreal Engine 4; profile from upstream PR #3551, untested | NVN |
+| [Planet of Lana II](010015401F89E000/README.md) | `010015401F89E000` | 1.0.3 | 20.5.28 | Unity 6000.0.61f1 IL2CPP, FMOD; profile from upstream PR #3403, untested | NVN |
 | [ASTLIBRA Revision](0100F8D01A06E000/README.md) | `0100F8D01A06E000` | 1.1.0 | 16.2.0 | KEIZO's own engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [ASTRAL CHAIN](01007300020FA000/README.md) | `01007300020FA000` | 1.0.1 | 6.4.0 | PlatinumGames' engine | NVN |
 | [AI: THE SOMNIUM FILES - nirvanA Initiative](0100713016CCC000/README.md) | `0100713016CCC000` | 1.0.2 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |

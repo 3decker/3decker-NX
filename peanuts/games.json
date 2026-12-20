@@ -243,7 +243,8 @@
     "0100B12017F0A000",
     "010075D00E8BA000",
     "010080001783A000",
-    "0100276019E96000"
+    "0100276019E96000",
+    "010015401F89E000"
   ],
   "games": [
     {
@@ -3759,6 +3760,26 @@
       "aka": [],
       "profile": "dm/games/0100F4C009322000/game.tsv",
       "note": "dm/games/0100F4C009322000/README.md"
+    },
+    {
+      "title_id": "010015401F89E000",
+      "name": "Planet of Lana II",
+      "profile_name": "Planet of Lana II",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": "1.0.3"
+        }
+      ],
+      "readme_update": "1.0.3",
+      "package": "v196608",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010015401F89E000/game.tsv",
+      "note": "dm/games/010015401F89E000/README.md"
     },
     {
       "title_id": "0100000011D90000",
