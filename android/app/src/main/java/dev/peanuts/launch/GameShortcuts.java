@@ -64,6 +64,41 @@ public final class GameShortcuts {
         }
     }
 
+    /** 3DECKER-NX: the id of the app icon's "Choose GPU driver" shortcut ({@link RecentGames} publishes it after the games) */
+    static final String DRIVER_ID = "gpu-driver";
+
+    /** 3DECKER-NX: a long press on the app's icon › Choose GPU driver: Home, then Settings › GPU driver over it (Back goes to Home), so a driver that keeps a game from
+     *  starting can be changed before any game starts (BOTW Recomp Android's "Choose driver" shortcut) */
+    static ShortcutInfo driver(Context c) {
+        String label = dev.peanuts.ui.Lang.pick(c, "Choose GPU driver", "Elegir driver de GPU");
+        Intent home = new Intent(Intent.ACTION_MAIN).setClassName(c.getPackageName(), "dev.nxnative.android.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        Intent page = new Intent(Intent.ACTION_VIEW).setClassName(c.getPackageName(), "dev.peanuts.ui.DriverActivity");
+        return new ShortcutInfo.Builder(c, DRIVER_ID)
+                .setShortLabel(dev.peanuts.ui.Lang.pick(c, "GPU driver", "Driver de GPU"))
+                .setLongLabel(label)
+                .setIcon(gearIcon(c))
+                .setIntents(new Intent[] {home, page})
+                .setRank(99)   // after the games
+                .build();
+    }
+
+    /** The settings gear on banana yellow, as the letter tiles below */
+    private static Icon gearIcon(Context c) {
+        int size = 432;
+        Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        cv.drawColor(c.getColor(R.color.bn_banana));
+        android.graphics.drawable.Drawable g = c.getDrawable(R.drawable.ic_settings);
+        if (g != null) {
+            g = g.mutate();
+            g.setTint(c.getColor(R.color.bn_on_banana));
+            int e = size * 30 / 100;   // the middle 72 of 108 dp shows; the gear a little smaller than that
+            g.setBounds(e, e, size - e, size - e);
+            g.draw(cv);
+        }
+        return Icon.createWithAdaptiveBitmap(b);
+    }
+
     /** The {@link ShortcutInfo} for one title, shared by a pinned shortcut ({@link #pin}) and a dynamic one ({@link RecentGames}) */
     static ShortcutInfo build(Context c, String titleId, String name, Bitmap cover) {
         String label = name == null || name.isEmpty() ? titleId : name;
