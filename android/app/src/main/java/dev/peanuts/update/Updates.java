@@ -402,10 +402,11 @@ public final class Updates {
         } catch (IOException e) { Log.w(TAG, "notes not kept: " + e); }   // only What's new after the update is lost
     }
 
-    /** PEANUTS(3decker-NX): the changelog the APK carries, assets/3decker-nx/: each version's notes, then what sets the fork apart from Peanuts Native; null when neither is there */
+    /** PEANUTS(3decker-NX): the changelog the APK carries, assets/3decker-nx/changelog-versions.md: each version's notes; null when it is not there. The developer
+     * notes (peanuts-docs/project/3decker-nx-notas.md) are not in the APK */
     static String bundledNotes(Context c) {
         StringBuilder b = new StringBuilder();
-        for (String name : new String[] {"3decker-nx/changelog-versions.md", "3decker-nx/notas.md"}) {
+        for (String name : new String[] {"3decker-nx/changelog-versions.md"}) {
             try (java.io.InputStream in = c.getAssets().open(name)) {
                 java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
                 byte[] buf = new byte[16384];
