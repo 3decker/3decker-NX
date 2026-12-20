@@ -231,7 +231,8 @@
     "010048701995E000",
     "010060700AC50000",
     "0100CF5010FEC000",
-    "0100C29017106000"
+    "0100C29017106000",
+    "01002C0008E52000"
   ],
   "games": [
     {
@@ -4519,6 +4520,26 @@
       "aka": [],
       "profile": "dm/games/010006E0230AC000/game.tsv",
       "note": "dm/games/010006E0230AC000/README.md"
+    },
+    {
+      "title_id": "01002C0008E52000",
+      "name": "Tales of Vesperia: Definitive Edition",
+      "profile_name": "Tales of Vesperia: Definitive Edition",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v131072",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01002C0008E52000/game.tsv",
+      "note": "dm/games/01002C0008E52000/README.md"
     },
     {
       "title_id": "0100DE501433A000",
