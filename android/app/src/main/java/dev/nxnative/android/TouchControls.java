@@ -101,7 +101,7 @@ final class TouchControls extends View {
         else if (movie.reset() && prof != null && !editing) relayout();
     }
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); watchMovies(); }
-    @Override protected void onDetachedFromWindow() { removeCallbacks(moviePoll); super.onDetachedFromWindow(); }
+    @Override protected void onDetachedFromWindow() { stopTimed(); removeCallbacks(moviePoll); super.onDetachedFromWindow(); }
     private boolean beside = ControllerSettings.BESIDE;   // Touch beside the buttons: off drops a touch on no control instead of giving it to the game's touchscreen
     private final java.util.HashSet<Integer> dropped = new java.util.HashSet<>();   // pointers that go nowhere (the waking touch, a touch beside the buttons)
     private boolean button = true;   // the show / hide button is there (toggleButton): without it the controls are never hidden by it
@@ -417,8 +417,6 @@ final class TouchControls extends View {
                     Native.touch2(down == 1 ? MotionEvent.ACTION_POINTER_DOWN : MotionEvent.ACTION_POINTER_UP, TIMED_ID + k, TIMED_X - 2 * k, 0.5f, 0);
         timedDown = want;
     }
-
-    @Override protected void onDetachedFromWindow() { stopTimed(); super.onDetachedFromWindow(); }
 
     /** Home or Capture under a touch (the nearest within 1.2 radii), or a timed button it is on and on no other control more; -1 for none */
     private int ownHit(float x, float y) {
