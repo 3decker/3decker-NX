@@ -74,7 +74,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Apollo Justice: Ace Attorney Trilogy](010020D01B890000/README.md) | `010020D01B890000` | 1.0.1 | 15.3.2 | RE Engine; profile from Banana Native via Cherry Native, untested | NVN |
 | [Bloodstained: Curse of the Moon 2](01004680124E6000/README.md) | `01004680124E6000` | 1.3.2 | 10.6.0 | Inti Creates; profile from Banana Native via Cherry Native, untested | NVN |
 | [Cytus α](010063100B2C2000/README.md) | `010063100B2C2000` | 1.0.6 | 6.4.2 | Unity 2018 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
-| [Persona 5 Tactica](010087701B092000/README.md) | `010087701B092000` | 1.1.0 | ? | Unity 2021 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
+| [Persona 5 Tactica](010087701B092000/README.md) | `010087701B092000` | 1.1.0 | 16.2.0 | Unity 2021.3.23f1 IL2CPP; profile from upstream PR #3241, untested | NVN |
 | [Super Nintendo Entertainment System – Nintendo Classics](01008D300C50C000/README.md) | `01008D300C50C000` | 6.0.0 | 20.5.21 | Nintendo SNES emulator (Lua UI); profile from Banana Native via Cherry Native, untested | NVN |
 | [The Rogue Prince of Persia](01008D9022462000/README.md) | `01008D9022462000` | 1.1.0 | 20.5.29 | Unity 6 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
 | [Sonic Superstars](01008F701C074000/README.md) | `01008F701C074000` | 1.1.8 | 16.2.0 | Sonic Team; profile from Banana Native via Cherry Native, untested | NVN |
