@@ -21,7 +21,7 @@ echo "pull request checks: HEAD $(git rev-parse --short HEAD) against the merge-
 tests() {
     (cd "$1" && python3 -m unittest discover -s dm/tools/tests -p 'test_*.py' > "$out/run.txt" 2>&1)
     grep -E '^(FAIL|ERROR):' "$out/run.txt" | sort -u
-    grep -qE '^Ran [0-9]+ tests? in ' "$out/run.txt" || echo "ERROR: the test run did not finish ($(tail -n 1 "$out/run.txt" | cut -c1-160))"
+    grep -qE '^Ran [0-9]+ tests? in ' "$out/run.txt" || { echo "ERROR: the test run did not finish"; tail -n 3 "$out/run.txt" | sed "s/^/  last: /" >&2; }
 }
 tests "$out/base" > "$out/tests.base"
 tests "$head" > "$out/tests.head"
