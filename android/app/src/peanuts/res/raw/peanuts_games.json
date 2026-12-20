@@ -240,7 +240,8 @@
     "010097000BC10000",
     "01009E701356A000",
     "0100D39012C1A000",
-    "0100B12017F0A000"
+    "0100B12017F0A000",
+    "010075D00E8BA000"
   ],
   "games": [
     {
@@ -306,6 +307,26 @@
       "aka": [],
       "profile": "dm/games/0100713016CCC000/game.tsv",
       "note": "dm/games/0100713016CCC000/README.md"
+    },
+    {
+      "title_id": "010075D00E8BA000",
+      "name": "Alien: Isolation",
+      "profile_name": "Alien: Isolation",
+      "builds": [
+        {
+          "version": "v327680",
+          "number": 327680,
+          "display": "1.1"
+        }
+      ],
+      "readme_update": "1.1",
+      "package": "v327680",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010075D00E8BA000/game.tsv",
+      "note": "dm/games/010075D00E8BA000/README.md"
     },
     {
       "title_id": "01006F8002326000",
