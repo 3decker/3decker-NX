@@ -2,6 +2,7 @@
 
 ## 1.5.5 (sin publicar)
 
+- **Juegos de Switch 2:** la información en pantalla muestra ahora el uso de la GPU y de la CPU en porcentaje (por ejemplo «GPU 47% 18.2 ms» y «CPU 23%»), como en Switch 1; el de la GPU solo en teléfonos con GPU Adreno. Sin probar todavía en un teléfono.
 - **Super Nintendo – Nintendo Switch Online** (actualización 6.0.0) ya no se cierra al empezar un juego de la lista (Result 0xe15): el juego pide el servicio de eventos de misiones (mnpp:app), que la app ahora le da sin conexión. Sin probar todavía en un teléfono.
 - **Nintendo 64 – Nintendo Switch Online** (actualización 4.2.0) ya no sale como «Aún no compatible»: se puede preparar. El emulador de N64 del juego traduce el código de cada juego mientras corre (JIT), y la app ahora le da ese servicio. Perfil tomado de seedds/nxnative, sin probar todavía en un teléfono.
 - **El nombre de la app ya no sale como «Dolphin Emulator»** en teléfonos en español o portugués (pasaba desde la 1.5.3 en el icono, en Recientes y en Ajustes de Android).

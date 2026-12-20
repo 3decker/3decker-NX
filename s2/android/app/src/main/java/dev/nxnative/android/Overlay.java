@@ -35,7 +35,7 @@ import java.util.concurrent.Executors;
 
 /**
  * The overlay's top-right text over the game (GameActivity polls it twice a second while the overlay is on; nothing is read while it is off): the frame rate and frame
- * time (nxhost_fps), the throttle dot, the GPU's time a frame (nxhost_fps), the CPU clock caps, the battery and the memory (MemText: the game process's VmRSS and
+ * time (nxhost_fps), the throttle dot, the GPU's load (kgsl) and time a frame (nxhost_fps), the CPU use of this process and the clock caps, the battery and the memory (MemText: the game process's VmRSS and
  * the phone's RAM in use, read every 2 s on a thread of its own). The text is drawn into a bitmap when it changes and handed to the host, whose present draws it into
  * the game's own images (Block, nxhost_overlay_set): Android views over the SurfaceView made the app's window draw a new buffer on the GPU at every change and the
  * compositor take a second changing layer, which cost a GPU-bound game frames (issue #34). The views show it only where the present does not. Each item has its own
@@ -144,6 +144,12 @@ final class Overlay {
     private boolean charging;
     private long notedAt;
     private final float[] rate = new float[6];
+    // GPU load (Adreno kgsl gpu_busy_percentage, readable without root; -1 elsewhere) and this process's CPU use (the host and the game run in it), both read once a second
+    private static final File GPU_BUSY = new File("/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage");
+    private int gpuBusy = -1;
+    private boolean gpuBusyGone;
+    private long cpuAt, cpuMillis;
+    private float cpuLoad = Float.NaN;
 
     // The memory, read every 2 s on a thread of its own (ActivityManager.getMemoryInfo is a call into the system server; the UI thread only formats what it last read)
     private static ExecutorService memThread;
@@ -199,6 +205,25 @@ final class Overlay {
     private void readCpu() {
         if (clusters == null) findClusters();
         for (Cluster k : clusters) k.capKHz = readLong(new File(k.dir, "scaling_max_freq"));
+    }
+
+    /** "47 %" (or "47") in gpu_busy_percentage, 0..100; -1 when the node is missing or unreadable, after which it is not tried again */
+    private void readGpuBusy() {
+        if (gpuBusyGone) return;
+        try {
+            String t = readText(GPU_BUSY);
+            int i = 0;
+            while (i < t.length() && Character.isDigit(t.charAt(i))) i++;
+            gpuBusy = i == 0 ? -1 : Math.min(100, Integer.parseInt(t.substring(0, i)));
+        } catch (IOException | RuntimeException e) { gpuBusy = -1; gpuBusyGone = true; }
+    }
+
+    /** This process's share of all cores since the last reading (Process.getElapsedCpuTime, no /proc/stat: Android hides that from apps) */
+    private void readCpuLoad() {
+        long now = SystemClock.elapsedRealtime(), used = android.os.Process.getElapsedCpuTime();
+        if (cpuAt > 0 && now - cpuAt >= 500)
+            cpuLoad = Math.max(0f, Math.min(1f, (float) (used - cpuMillis) / (now - cpuAt) / Runtime.getRuntime().availableProcessors()));
+        cpuAt = now; cpuMillis = used;
     }
 
     private void readThermal(boolean forecast) {
@@ -258,15 +283,24 @@ final class Overlay {
         return temp == null ? level : level + " " + temp;
     }
 
-    /** "CPU 2.7/3.6" and a line per further cluster ("3.1/4.6 GHz"): cap / top clock in GHz, main cluster first */
+    /** "CPU 23%" (this process's use of all cores, once read), then "2.7/3.6" and a line per further cluster ("3.1/4.6 GHz"): cap / top clock in GHz, main cluster first */
     private void caps(SpannableStringBuilder s) {
+        boolean load = !Float.isNaN(cpuLoad);
+        if (load) line(s, String.format(Locale.ROOT, "CPU %.0f%%", cpuLoad * 100f));
         int n = 0;
         for (Cluster k : clusters) {
             if (k.capKHz <= 0) continue;
-            line(s, (n++ == 0 ? "CPU " : "") + String.format(Locale.ROOT, "%.1f/%.1f", k.capKHz / 1e6, k.maxKHz / 1e6));
+            line(s, (n++ == 0 && !load ? "CPU " : "") + String.format(Locale.ROOT, "%.1f/%.1f", k.capKHz / 1e6, k.maxKHz / 1e6));
         }
-        if (n == 0) line(s, "CPU cap ?");
+        if (n == 0) { if (!load) line(s, "CPU cap ?"); }
         else s.append(" GHz");
+    }
+
+    /** "GPU 47% 18.2 ms", "GPU 47%" (no fresh frame time) or "GPU 18.2 ms" (no kgsl load); null when neither is known */
+    private String gpuText(boolean fresh) {
+        boolean ms = fresh && rate[5] >= 0;
+        if (gpuBusy < 0) return ms ? String.format(Locale.ROOT, "GPU %.1f ms", rate[5]) : null;
+        return ms ? String.format(Locale.ROOT, "GPU %d%% %.1f ms", gpuBusy, rate[5]) : "GPU " + gpuBusy + "%";
     }
 
     private static final int[] DOT = {0xFF4CAF50, 0xFFFFC107, 0xFFF44336};
@@ -320,6 +354,9 @@ final class Overlay {
         if (!fps && !frame && !fg && !dot && !gpu && !cpu && !bat && !mem && warm == null && libsText == null && !pausedCompute && layerMessage == null) return null;
         if (mem) askMemory();
         if (dot || cpu) readCpu();
+        if (gpu && (ticks % 2 == 1 || gpuBusy < 0)) readGpuBusy();   // once a second (the overlay ticks twice a second)
+        if (cpu && (ticks % 2 == 1 || cpuAt == 0)) readCpuLoad();
+        if (!cpu) { cpuAt = 0; cpuLoad = Float.NaN; }   // a stale share would show when the item is turned back on
         if (dot) { readThermal(ticks % 4 == 1); level = level(); note(); }
         if (bat) readBattery(ticks % 4 == 1);
         boolean fresh = (fps || frame || fg || gpu) && Native.fps(rate);
@@ -345,7 +382,8 @@ final class Overlay {
         if (fg && fresh && (rate[3] == 1 || rate[3] == 2))
             line(s, Tx.s(R.string.game_fg_extra, Math.round(Math.max(0, rate[1] - rate[0]))));
         if (fg && fresh && rate[3] < 0) line(s, Tx.s(R.string.game_fg_unavailable));
-        if (gpu && fresh && rate[5] >= 0) line(s, String.format(Locale.ROOT, "GPU %.1f ms", rate[5]));
+        String gpuLine = gpu ? gpuText(fresh) : null;
+        if (gpuLine != null) line(s, gpuLine);
         if (cpu) caps(s);
         if (bat) {
             String battery = batteryText(charge, temp);
