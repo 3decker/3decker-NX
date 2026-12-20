@@ -67,6 +67,30 @@ public final class Lang {
         } catch (RuntimeException e) { /* a system without per-app languages */ }
     }
 
+    /**
+     * 3DECKER-NX: Android 13+'s per-app language is the one source after the first start of this version. Once, a choice made before it is handed to Android
+     * (appLocale); after that, a language set elsewhere (the Switch 2 module's own picker, s2 Languages, or Android's Settings > App languages) is read back
+     * into this app's choice, so "System default" picked there is not undone at the next start by the old value here
+     */
+    private static void syncLocale(Context c) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        android.content.SharedPreferences p = c.getSharedPreferences("app_language", Context.MODE_PRIVATE);
+        if (!p.getBoolean("locale_synced", false)) {
+            if (!code(c).isEmpty() && appLocaleUnset(c)) appLocale(c, code(c));
+            p.edit().putBoolean("locale_synced", true).apply();
+            return;
+        }
+        String sys;
+        try {
+            android.app.LocaleManager lm = c.getSystemService(android.app.LocaleManager.class);
+            if (lm == null) return;
+            android.os.LocaleList l = lm.getApplicationLocales();
+            sys = l.isEmpty() ? "" : l.get(0).getLanguage();
+        } catch (RuntimeException e) { return; }
+        if (!sys.isEmpty() && !java.util.Arrays.asList(CODES).contains(sys)) return;   // a language this app has no table for: its own choice stays
+        if (!sys.equals(code(c))) p.edit().putString(KEY, sys).apply();
+    }
+
     public static String code(Context c) { return c.getSharedPreferences("app_language", Context.MODE_PRIVATE).getString(KEY, ""); }
 
     public static void code(Context c, String v) {
@@ -177,7 +201,7 @@ public final class Lang {
     /** NxApp.onCreate: every activity of this app's own is watched */
     public static void install(Application app) {
         appContext = app;
-        if (!code(app).isEmpty() && appLocaleUnset(app)) appLocale(app, code(app));   // 3DECKER-NX: a choice made before this version, once (the Switch 2 module's own picker, s2 Languages, sets it too: never undone here)
+        syncLocale(app);   // 3DECKER-NX: one language for the whole app (second audit B12)
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityPostCreated(Activity a, Bundle b) { if (a.getClass().getName().startsWith("dev.")) watch(a.getWindow()); }
             @Override public void onActivityCreated(Activity a, Bundle b) {}
