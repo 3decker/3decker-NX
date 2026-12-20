@@ -42,7 +42,8 @@ class LedgerOptions(unittest.TestCase):
         self.assertIn('DM_LM3_FIXED_RES', names)
         reads, _ = env_switches.scan()
         self.assertNotIn('DM_LM3_FIXED_RES', reads, "Luigi's Mansion 3's option is applied by its option_patch rows, not read by the host")
-        self.assertEqual(reads.get('DM_VK_TU_FLUSHALL'), {'dm/gfx/vk_android/vka_dev.c'}, 'an option the replay reads keeps its row, read where the code reads it')
+        # the Mali flavor (1.3.0) carries its own copy of the replay in dm/gfx/vk_android_mali, whose vka_dev.c reads the option too
+        self.assertEqual(reads.get('DM_VK_TU_FLUSHALL'), {'dm/gfx/vk_android/vka_dev.c', 'dm/gfx/vk_android_mali/vka_dev.c'}, 'an option the replay reads keeps its row, read where the code reads it')
 
 
 class Gates(unittest.TestCase):
