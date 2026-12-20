@@ -33,10 +33,18 @@ static PFN_vkCreateGraphicsPipelines compile_pipelines __attribute__((used));  /
 // three-component and scaled formats) is undefined behaviour: vertices fly off the screen with no error. Each such format is named once
 static void vin_formats_check(uint32_t n, const VkGraphicsPipelineCreateInfo *ci);
 static VkPipelineCache gpc_for(VkDevice d, VkPipelineCache c);   // the pipeline cache kept between runs (below, "The guest's pipelines kept between runs")
+// 3DECKER-NX: fixes ported from BananaNative (vka_guest_fix.h, included below): scaled vertex formats, R4G4 twins, commands after vkEndCommandBuffer, query ranges
+static const VkGraphicsPipelineCreateInfo *gx_pso_prep(VkDevice d, uint32_t n, const VkGraphicsPipelineCreateInfo *ci, void **undo);
+static void gx_pso_done(void *undo);
+static void gx_shader_made(VkShaderModule m, const VkShaderModuleCreateInfo *ci);
+static void gx_twin_sync(void);
+static int gx_late_splice(uint32_t n, const VkSubmitInfo *si, VkSubmitInfo **sv, VkCommandBuffer **cbv);
 static VkResult fp_vkCreateGraphicsPipelines(VkDevice d, VkPipelineCache c, uint32_t n, const VkGraphicsPipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out) __attribute__((used));
 static VkResult fp_vkCreateGraphicsPipelines(VkDevice d, VkPipelineCache c, uint32_t n, const VkGraphicsPipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out) {
     vin_formats_check(n, ci);
-    FP_IN; VkResult r = compile_pipelines(d, gpc_for(d, c), n, ci, NULL, out); FP_OUT;
+    void *undo; const VkGraphicsPipelineCreateInfo *use = gx_pso_prep(d, n, ci, &undo);   // scaled vertex formats the driver cannot fetch (vka_guest_fix.h)
+    FP_IN; VkResult r = compile_pipelines(d, gpc_for(d, c), n, use, NULL, out); FP_OUT;
+    gx_pso_done(undo);
     // A refused compile leaves the guest a null pipeline it may bind without checking (a crash in the driver's vkCmdBindPipeline): say so in the log
     uint32_t nulls = 0;
     for (uint32_t i = 0; i < n && out; i++) nulls += out[i] == VK_NULL_HANDLE;
@@ -186,7 +194,6 @@ static const VkShaderModuleCreateInfo *spv_ubo_nonuniform(const VkShaderModuleCr
 }
 // The other calls the host FPCR matters for: (name, return, params, args)
 #define GUEST_FP(X) \
-    X(vkCreateShaderModule, VkResult, (VkDevice d, const VkShaderModuleCreateInfo *ci, const VkAllocationCallbacks *a, VkShaderModule *out), (d, spv_ubo_nonuniform(spv_fix_strides(ci)), NULL, out)) \
     X(vkCreateComputePipelines, VkResult, (VkDevice d, VkPipelineCache c, uint32_t n, const VkComputePipelineCreateInfo *ci, const VkAllocationCallbacks *a, VkPipeline *out), (d, gpc_for(d, c), n, ci, NULL, out)) \
     X(vkDeviceWaitIdle, VkResult, (VkDevice d), (d)) \
     X(vkWaitForFences, VkResult, (VkDevice d, uint32_t n, const VkFence *f, VkBool32 all, uint64_t t), (d, n, f, all, t)) \
@@ -199,15 +206,28 @@ static const VkShaderModuleCreateInfo *spv_ubo_nonuniform(const VkShaderModuleCr
     GUEST_BIGSTACK(fp_##f)
 GUEST_FP(FP_WRAP)
 #undef FP_WRAP
+// vkCreateShaderModule: the fixes above, and the code kept for the scaled vertex input rewrite where the driver needs it (vka_guest_fix.h gx_shader_made)
+static PFN_vkCreateShaderModule fpreal_vkCreateShaderModule;
+static VkResult fp_vkCreateShaderModule(VkDevice d, const VkShaderModuleCreateInfo *ci, const VkAllocationCallbacks *a, VkShaderModule *out) __attribute__((used));
+static VkResult fp_vkCreateShaderModule(VkDevice d, const VkShaderModuleCreateInfo *ci, const VkAllocationCallbacks *a, VkShaderModule *out) {
+    const VkShaderModuleCreateInfo *c = spv_ubo_nonuniform(spv_fix_strides(ci));
+    FP_IN; VkResult r = fpreal_vkCreateShaderModule(d, c, NULL, out); FP_OUT;
+    if (r == VK_SUCCESS && out) gx_shader_made(*out, c);
+    return r;
+}
+GUEST_BIGSTACK(fp_vkCreateShaderModule)
 // PEANUTS (Hades): submissions and queue waits hold their queue's lock (queue_lock below): the host's present copy may go on another queue than the
 // present's (Hades presents on Turnip's queue family 1, which runs no commands), one the game may be submitting to from another thread
 static pthread_mutex_t *queue_lock(VkQueue q);
 static PFN_vkQueueSubmit fpreal_vkQueueSubmit; static PFN_vkQueueWaitIdle fpreal_vkQueueWaitIdle;
 static VkResult fp_vkQueueSubmit(VkQueue q, uint32_t n, const VkSubmitInfo *s, VkFence f) __attribute__((used));
 static VkResult fp_vkQueueSubmit(VkQueue q, uint32_t n, const VkSubmitInfo *s, VkFence f) {
+    gx_twin_sync();   // R4G4 twins whose source bytes changed (vka_guest_fix.h)
+    VkSubmitInfo *sv = NULL; VkCommandBuffer *cbv = NULL;
+    if (gx_late_splice(n, s, &sv, &cbv)) s = sv;   // the side buffers of commands recorded after vkEndCommandBuffer
     pthread_mutex_t *m = queue_lock(q); pthread_mutex_lock(m);
     FP_IN; VkResult r = fpreal_vkQueueSubmit(q, n, s, f); FP_OUT;
-    pthread_mutex_unlock(m); return r;
+    pthread_mutex_unlock(m); free(sv); free(cbv); return r;
 }
 GUEST_BIGSTACK(fp_vkQueueSubmit)
 static VkResult fp_vkQueueWaitIdle(VkQueue q) __attribute__((used));
@@ -493,6 +513,7 @@ GUEST_WSI(DECLARE)
 static pthread_once_t once = PTHREAD_ONCE_INIT;
 
 static void load_noalloc(void);
+static void gx_load(void);
 static void load_proxy(void);
 static void load_diag(void);
 static int diag_first(const char *a, const char *b, long c);
@@ -512,12 +533,14 @@ static void open_loader(void) {
     LOADFP(vkCreateDevice, , , )
     LOADFP(vkQueueSubmit, , , )
     LOADFP(vkQueueWaitIdle, , , )
+    LOADFP(vkCreateShaderModule, , , )
 #undef LOADFP
 #define LOAD(f) real_##f = (PFN_##f)dlsym(loader, #f); if (!real_##f) die("[RED] guest Vulkan: selected loader lacks " #f);
     GUEST_WSI(LOAD)
 #undef LOAD
     if (!gipa || !create_instance || !enumerate_extensions) die("[RED] guest Vulkan: selected loader lacks Vulkan instance dispatch");
     load_noalloc();
+    gx_load();
     load_proxy();
     load_diag();
     VLOG("guest Vulkan: Android loader (%s), mapping VI surfaces to the game window", vka_driver_tag() ? vka_driver_tag() : "system");
@@ -1619,14 +1642,15 @@ done:
 // PEANUTS (Hades): the guest's VkAllocationCallbacks never reach the driver. Hades passes its own allocator; Turnip then placed a command
 // buffer over a live command pool's memory (vkResetCommandPool read a COMMAND_BUFFER object, SIGSEGV in libvulkan_freedreno.so, 2026-11-30).
 // Every driver object is allocated by the driver itself. Create-shaped: (dispatchable, info, allocator, out); destroy-shaped: (dispatchable, handle, allocator).
-#define NA_CREATE(X) X(vkAllocateMemory) X(vkCreateBuffer) X(vkCreateBufferView) X(vkCreateImage) X(vkCreateImageView) X(vkCreateSampler) \
-    X(vkCreateFence) X(vkCreateSemaphore) X(vkCreateEvent) X(vkCreateQueryPool) X(vkCreateRenderPass) X(vkCreateFramebuffer) \
+// (vkCreateImage, vkCreateImageView, vkCreateQueryPool, vkFreeMemory, vkDestroyImage, vkDestroyQueryPool, vkDestroyShaderModule: vka_guest_fix.h, which drops the allocator too)
+#define NA_CREATE(X) X(vkAllocateMemory) X(vkCreateBuffer) X(vkCreateBufferView) X(vkCreateSampler) \
+    X(vkCreateFence) X(vkCreateSemaphore) X(vkCreateEvent) X(vkCreateRenderPass) X(vkCreateFramebuffer) \
     X(vkCreatePipelineLayout) X(vkCreateDescriptorSetLayout) X(vkCreateDescriptorPool) \
     X(vkCreateDescriptorUpdateTemplate) X(vkCreateSamplerYcbcrConversion) X(vkCreateRenderPass2)
-#define NA_DESTROY(X) X(vkFreeMemory) X(vkDestroyBuffer) X(vkDestroyBufferView) X(vkDestroyImage) X(vkDestroyImageView) X(vkDestroySampler) \
-    X(vkDestroyFence) X(vkDestroySemaphore) X(vkDestroyEvent) X(vkDestroyQueryPool) X(vkDestroyRenderPass) X(vkDestroyFramebuffer) \
+#define NA_DESTROY(X) X(vkDestroyBuffer) X(vkDestroyBufferView) X(vkDestroyImageView) X(vkDestroySampler) \
+    X(vkDestroyFence) X(vkDestroySemaphore) X(vkDestroyEvent) X(vkDestroyRenderPass) X(vkDestroyFramebuffer) \
     X(vkDestroyPipelineLayout) X(vkDestroyDescriptorSetLayout) X(vkDestroyDescriptorPool) \
-    X(vkDestroyDescriptorUpdateTemplate) X(vkDestroySamplerYcbcrConversion) X(vkDestroyPipeline) X(vkDestroyShaderModule) X(vkDestroyPipelineCache)
+    X(vkDestroyDescriptorUpdateTemplate) X(vkDestroySamplerYcbcrConversion) X(vkDestroyPipeline) X(vkDestroyPipelineCache)
 #define NA_DESTROY_SELF(X) X(vkDestroyDevice) X(vkDestroyInstance)
 typedef VkResult (*na_create_fn)(void *, const void *, const void *, void *);
 typedef void (*na_destroy_fn)(void *, uint64_t, const void *);
@@ -1666,23 +1690,26 @@ static void track_del(uint64_t k) {   // a tombstone (kind 0) keeps the probe ch
         if (track[i].key == k) { track[i].kind = 0; break; }
     pthread_mutex_unlock(&track_mu);
 }
+static void gx_pool_made(VkCommandPool p, uint32_t family); static void gx_pool_gone(VkCommandPool p);   // (vka_guest_fix.h: a command buffer's queue family)
+static void gx_cbs_made(VkCommandPool p, uint32_t n, const VkCommandBuffer *cbs); static void gx_cbs_freed(uint32_t n, const VkCommandBuffer *cbs);
 static PFN_vkCreateCommandPool tr_create_pool; static PFN_vkDestroyCommandPool tr_destroy_pool; static PFN_vkResetCommandPool tr_reset_pool;
 static PFN_vkAllocateCommandBuffers tr_alloc_cbs; static PFN_vkFreeCommandBuffers tr_free_cbs; static PFN_vkResetCommandBuffer tr_reset_cb;
 static VkResult tr_vkCreateCommandPool(VkDevice d, const VkCommandPoolCreateInfo *ci, const VkAllocationCallbacks *a, VkCommandPool *out) {
     (void)a; VkResult r = tr_create_pool(d, ci, NULL, out);
-    if (r == VK_SUCCESS) track_put((uint64_t)*out, 1);
+    if (r == VK_SUCCESS) { track_put((uint64_t)*out, 1); if (ci) gx_pool_made(*out, ci->queueFamilyIndex); }
     return r;
 }
 static void tr_vkDestroyCommandPool(VkDevice d, VkCommandPool p, const VkAllocationCallbacks *a) {
-    (void)a; if (p) track_del((uint64_t)p); tr_destroy_pool(d, p, NULL);   // (its command buffers stay in the table: a later lookup of a freed one is ignored by the driver's reuse only)
+    (void)a; if (p) { track_del((uint64_t)p); gx_pool_gone(p); } tr_destroy_pool(d, p, NULL);   // (its command buffers stay in the table: a later lookup of a freed one is ignored by the driver's reuse only)
 }
 static VkResult tr_vkAllocateCommandBuffers(VkDevice d, const VkCommandBufferAllocateInfo *ai, VkCommandBuffer *out) {
     VkResult r = tr_alloc_cbs(d, ai, out);
-    if (r == VK_SUCCESS) for (uint32_t i = 0; i < ai->commandBufferCount; i++) track_put((uint64_t)(uintptr_t)out[i], 2);
+    if (r == VK_SUCCESS) { for (uint32_t i = 0; i < ai->commandBufferCount; i++) track_put((uint64_t)(uintptr_t)out[i], 2); gx_cbs_made(ai->commandPool, ai->commandBufferCount, out); }
     return r;
 }
 static void tr_vkFreeCommandBuffers(VkDevice d, VkCommandPool p, uint32_t n, const VkCommandBuffer *cbs) {
     for (uint32_t i = 0; i < n; i++) if (cbs[i]) track_del((uint64_t)(uintptr_t)cbs[i]);
+    if (cbs) gx_cbs_freed(n, cbs);
     tr_free_cbs(d, p, n, cbs);
 }
 static VkResult tr_vkResetCommandPool(VkDevice d, VkCommandPool p, VkCommandPoolResetFlags f) {
@@ -1705,6 +1732,7 @@ static void load_noalloc(void) {
     NA_CREATE(NA_L) NA_DESTROY(NA_L) NA_DESTROY_SELF(NA_L)
 #undef NA_L
 }
+#include "vka_guest_fix.h"
 
 // PEANUTS (Hades): the WSI entries, the instance and the VI surface run on the big host stack too (loader and driver code, deep on a fiber).
 #define BS_WSI(f) GUEST_BIGSTACK(guest_##f)
@@ -1903,6 +1931,7 @@ static void dg_vkGetPhysicalDeviceMemoryProperties2(VkPhysicalDevice d, VkPhysic
 static _Atomic int dg_fmt2_told, dg_ifmt2_told;
 static void dg_vkGetPhysicalDeviceFormatProperties2(VkPhysicalDevice d, VkFormat f, VkFormatProperties2 *o) {
     dg_real_vkGetPhysicalDeviceFormatProperties2(d, f, o);
+    if (o) gx_fmt_props(d, f, &o->formatProperties);   // R4G4 where it gets a twin (vka_guest_fix.h)
     if (diag_first("call", "vkGetPhysicalDeviceFormatProperties2", 0)) VLOG("guest vkGetPhysicalDeviceFormatProperties2: format %d first", f);
     if (o && !o->formatProperties.optimalTilingFeatures && !o->formatProperties.linearTilingFeatures && !o->formatProperties.bufferFeatures &&
         diag_first("nofmt", "vkGetPhysicalDeviceFormatProperties2", f) && atomic_fetch_add(&dg_fmt2_told, 1) < 32)
@@ -1925,6 +1954,7 @@ static void dg_vkGetPhysicalDeviceMemoryProperties(VkPhysicalDevice d, VkPhysica
 static _Atomic int dg_fmt_told;
 static void dg_vkGetPhysicalDeviceFormatProperties(VkPhysicalDevice d, VkFormat f, VkFormatProperties *o) {
     dg_real_vkGetPhysicalDeviceFormatProperties(d, f, o);
+    gx_fmt_props(d, f, o);   // R4G4 where it gets a twin (vka_guest_fix.h)
     if (diag_first("call", "vkGetPhysicalDeviceFormatProperties", 0)) VLOG("guest vkGetPhysicalDeviceFormatProperties: format %d first", f);
     if (o && !o->optimalTilingFeatures && !o->linearTilingFeatures && !o->bufferFeatures && diag_first("nofmt", "vkGetPhysicalDeviceFormatProperties", f) && atomic_fetch_add(&dg_fmt_told, 1) < 32)
         VLOG("guest vkGetPhysicalDeviceFormatProperties: format %d has no features on this driver", f);
@@ -1932,6 +1962,8 @@ static void dg_vkGetPhysicalDeviceFormatProperties(VkPhysicalDevice d, VkFormat 
 static _Atomic int dg_ifmt_told;
 static VkResult dg_vkGetPhysicalDeviceImageFormatProperties(VkPhysicalDevice d, VkFormat f, VkImageType t, VkImageTiling tl, VkImageUsageFlags u, VkImageCreateFlags fl, VkImageFormatProperties *o) {
     VkResult r = dg_real_vkGetPhysicalDeviceImageFormatProperties(d, f, t, tl, u, fl, o);
+    if (r != VK_SUCCESS && f == VK_FORMAT_R4G4_UNORM_PACK8 && tl == VK_IMAGE_TILING_LINEAR && t == VK_IMAGE_TYPE_2D && gx_r4g4_twinned(d))   // its twin's (vka_guest_fix.h)
+        r = dg_real_vkGetPhysicalDeviceImageFormatProperties(d, VK_FORMAT_R4G4B4A4_UNORM_PACK16, t, tl, u & ~VK_IMAGE_USAGE_STORAGE_BIT, fl & ~VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT, o);
     if (r != VK_SUCCESS && diag_first("ifmt", "vkGetPhysicalDeviceImageFormatProperties", (long)f << 8 | r) && atomic_fetch_add(&dg_ifmt_told, 1) < 32)
         VRED("guest vkGetPhysicalDeviceImageFormatProperties: %d for format %d, type %d, tiling %d, usage 0x%x, flags 0x%x", r, f, t, tl, (unsigned)u, (unsigned)fl);
     return r;
@@ -2013,6 +2045,7 @@ static void *wrapped(const char *name) {
     if (!strcmp(name, "vkCreateGraphicsPipelines")) return (void *)fp_vkCreateGraphicsPipelines_bs;
     if (!strcmp(name, "vkGetInstanceProcAddr")) return guest_vkGetInstanceProcAddr;
     if (!strcmp(name, "vkGetDeviceProcAddr")) return guest_vkGetDeviceProcAddr;
+    void *gx = gx_wrapped(name); if (gx) return gx;   // vka_guest_fix.h
 #define TR_W(f) if (!strcmp(name, #f)) return (void *)tr_##f;
     TR_W(vkCreateCommandPool) TR_W(vkDestroyCommandPool) TR_W(vkResetCommandPool) TR_W(vkAllocateCommandBuffers) TR_W(vkFreeCommandBuffers)
 #undef TR_W
@@ -2027,6 +2060,7 @@ static void *wrapped(const char *name) {
     WRAPPED_FP(vkCreateDevice, , , )
     WRAPPED_FP(vkQueueSubmit, , , )
     WRAPPED_FP(vkQueueWaitIdle, , , )
+    WRAPPED_FP(vkCreateShaderModule, , , )
 #undef WRAPPED_FP
     return NULL;
 }

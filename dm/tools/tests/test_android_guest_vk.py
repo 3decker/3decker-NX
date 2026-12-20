@@ -189,6 +189,79 @@ int main(void) {
         self.assertIn('index % qfam_real[family]', src)
         self.assertIn('DM_VK_GUEST_QUEUES\t', (root / 'peanuts-docs/reference/env_switches.tsv').read_text(encoding='utf-8'))
 
+    def test_bananananative_fixes_wired(self):
+        # Super Mario 3D All-Stars (BananaNative's guest Vulkan fixes, vka_guest_fix.h): the wrappers are what the guest gets, each fix acts only on its
+        # condition, the Mali engine has the same files, and every switch is documented
+        root = Path(__file__).resolve().parents[3]
+        vka, mali = root / 'dm/gfx/vk_android', root / 'dm/gfx/vk_android_mali'
+        for f in ('vka_guest_fix.h', 'vka_guest_vin.c'):
+            self.assertEqual((vka / f).read_bytes(), (mali / f).read_bytes(), f)
+        src = (vka / 'vka_guest.c').read_text(encoding='utf-8')
+        self.assertEqual(src.splitlines()[2:], (mali / 'vka_guest.c').read_text(encoding='utf-8').splitlines()[5:])   # (the Mali copy's 3-line header)
+        fix = (vka / 'vka_guest_fix.h').read_text(encoding='utf-8')
+        wrapped = src[src.index('static void *wrapped(const char *name) {'):]
+        self.assertLess(wrapped.index('gx_wrapped(name)'), wrapped.index('NA_W'))   # before the allocator-only wrappers
+        for f in ('vkCreateImage', 'vkDestroyImage', 'vkFreeMemory', 'vkCreateQueryPool', 'vkDestroyQueryPool', 'vkDestroyShaderModule', 'vkCreateImageView'):
+            self.assertNotIn(f'X({f})', src[src.index('#define NA_CREATE(X)'):src.index('#define NA_DESTROY_SELF')], f)
+            self.assertIn(f'X({f})', fix[fix.index('#define GX_WRAPPED(X)'):], f)
+        sub = src[src.index('static VkResult fp_vkQueueSubmit(VkQueue q'):]
+        sub = sub[:sub.index('\n}\n')]
+        self.assertLess(sub.index('gx_twin_sync()'), sub.index('fpreal_vkQueueSubmit'))
+        self.assertLess(sub.index('gx_late_splice('), sub.index('fpreal_vkQueueSubmit'))
+        self.assertIn('if (!ci || !n || !gx_scaled_needed()) return ci;', fix)   # a driver that fetches every scaled format: nothing copied
+        self.assertIn('return v > 0 && VKA_ENV("DM_VK_GUEST_R4G4", 1);', fix)
+        doc = (root / 'peanuts-docs/reference/env_switches.tsv').read_text(encoding='utf-8')
+        for s in ('DM_VK_GUEST_R4G4', 'DM_VK_GUEST_SCALED', 'DM_VK_GUEST_LATE_CMDS'):
+            self.assertIn(f'VKA_ENV("{s}", 1)', fix)
+            self.assertIn(f'{s}\t', doc)
+
+    @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
+    def test_scaled_vertex_rewrite(self):
+        # vkg_spv_scaled: a vec2 float input at location 0 fed as R16G16_USCALED becomes a uvec2 input, and its load an integer load and OpConvertUToF
+        root = Path(__file__).resolve().parents[3]
+        code = r'''
+#include <assert.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+uint32_t *vkg_spv_scaled(const uint32_t *w, size_t n, const uint8_t conv[32], size_t *out_n, char *why, size_t wn);
+int main(void) {
+    const uint32_t m[] = {0x07230203, 0x10000, 0, 11, 0,
+        2u << 16 | 17, 1,                 /* OpCapability Shader */
+        3u << 16 | 14, 0, 1,              /* OpMemoryModel Logical GLSL450 */
+        5u << 16 | 15, 0, 1, 0x6d, 3,     /* OpEntryPoint Vertex %1 "m" %3 */
+        4u << 16 | 71, 3, 30, 0,          /* OpDecorate %3 Location 0 */
+        3u << 16 | 22, 4, 32,             /* %4 = OpTypeFloat 32 */
+        4u << 16 | 23, 5, 4, 2,           /* %5 = OpTypeVector %4 2 */
+        4u << 16 | 32, 6, 1, 5,           /* %6 = OpTypePointer Input %5 */
+        4u << 16 | 59, 6, 3, 1,           /* %3 = OpVariable %6 Input */
+        2u << 16 | 19, 7,                 /* %7 = OpTypeVoid */
+        3u << 16 | 33, 8, 7,              /* %8 = OpTypeFunction %7 */
+        5u << 16 | 54, 7, 1, 0, 8,        /* %1 = OpFunction %7 None %8 */
+        2u << 16 | 248, 9,                /* %9 = OpLabel */
+        4u << 16 | 61, 5, 10, 3,          /* %10 = OpLoad %5 %3 */
+        1u << 16 | 253, 1u << 16 | 56};   /* OpReturn, OpFunctionEnd */
+    size_t n = sizeof m / 4, on = 0; char why[128]; uint8_t conv[32] = {0};
+    assert(!vkg_spv_scaled(m, n, conv, &on, why, sizeof why) && !why[0]);   /* nothing to convert */
+    conv[0] = 1;
+    uint32_t *r = vkg_spv_scaled(m, n, conv, &on, why, sizeof why);
+    assert(r && on == n + 16 && r[3] == 15);
+    const uint32_t ty[] = {4u << 16 | 21, 11, 32, 0, 4u << 16 | 23, 12, 11, 2, 4u << 16 | 32, 13, 1, 12, 4u << 16 | 59, 13, 3, 1};
+    int found = 0; for (size_t i = 0; i + 16 <= on; i++) found |= !memcmp(r + i, ty, sizeof ty);
+    assert(found);   /* uint, uvec2, Input pointer before the variable, which takes it */
+    const uint32_t ld[] = {4u << 16 | 61, 12, 14, 3, 4u << 16 | 112, 5, 10, 14};
+    found = 0; for (size_t i = 0; i + 8 <= on; i++) found |= !memcmp(r + i, ld, sizeof ld);
+    assert(found);   /* the load as uvec2, converted into the old id */
+    free(r);
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            src, exe = Path(tmp) / 'vin.c', Path(tmp) / 'vin'
+            src.write_text(code)
+            subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', str(src), str(root / 'dm/gfx/vk_android/vka_guest_vin.c'), '-o', str(exe)], check=True)
+            subprocess.run([str(exe)], check=True)
+
 
 if __name__ == '__main__':
     unittest.main()
