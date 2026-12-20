@@ -108,6 +108,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Planet of Lana II](010015401F89E000/README.md) | `010015401F89E000` | 1.0.3 | 20.5.28 | Unity 6000.0.61f1 IL2CPP, FMOD; profile from upstream PR #3403, untested | NVN |
 | [LOLLIPOP CHAINSAW RePOP](0100DD301A686000/README.md) | `0100DD301A686000` | 1.0.0 (base) | ? | Unreal Engine 5.3.1 (IoStore); profile from upstream PR #3286, untested | NVN |
 | [Tales from the Borderlands](0100F0C011A68000/README.md) | `0100F0C011A68000` | 1.0.0 (base) | ? | ?; profile from upstream PR #3509, untested | NVN |
+| [Enter the Gungeon](01009D60076F6000/README.md) | `01009D60076F6000` | 2.1.93 | 4.5.0 | Unity; profile from upstream PR #3324, untested | NVN |
 | [ASTLIBRA Revision](0100F8D01A06E000/README.md) | `0100F8D01A06E000` | 1.1.0 | 16.2.0 | KEIZO's own engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [ASTRAL CHAIN](01007300020FA000/README.md) | `01007300020FA000` | 1.0.1 | 6.4.0 | PlatinumGames' engine | NVN |
 | [AI: THE SOMNIUM FILES - nirvanA Initiative](0100713016CCC000/README.md) | `0100713016CCC000` | 1.0.2 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |

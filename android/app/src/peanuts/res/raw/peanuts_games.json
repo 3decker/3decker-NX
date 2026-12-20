@@ -246,7 +246,8 @@
     "0100276019E96000",
     "010015401F89E000",
     "0100DD301A686000",
-    "0100F0C011A68000"
+    "0100F0C011A68000",
+    "01009D60076F6000"
   ],
   "games": [
     {
@@ -1548,6 +1549,26 @@
       "aka": [],
       "profile": "dm/games/0100C49025D3E000/game.tsv",
       "note": "dm/games/0100C49025D3E000/README.md"
+    },
+    {
+      "title_id": "01009D60076F6000",
+      "name": "Enter the Gungeon",
+      "profile_name": "Enter the Gungeon",
+      "builds": [
+        {
+          "version": "v1048576",
+          "number": 1048576,
+          "display": "2.1.93"
+        }
+      ],
+      "readme_update": "2.1.93",
+      "package": "v1048576",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01009D60076F6000/game.tsv",
+      "note": "dm/games/01009D60076F6000/README.md"
     },
     {
       "title_id": "0100C8E01DD16000",
