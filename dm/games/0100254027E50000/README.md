@@ -25,10 +25,11 @@ Plays on Android (current), on Turnip and on the system driver. The profile came
 
 | Version | Module | Build ID |
 |---|---|---|
+| 1.0.0 (v0) | `main` | `4c36bd67effc6f7a51f6fb85715c60b6` |
 | 1.3.1 (v131072) | `main` | `8a367b36955ba1c7dd93e8ee25a161b7` |
 | | `sdk` | `190030518b5d64e5d87b84bc54661af9` |
 
-Only 1.3.1 has a `build` row. The base game 1.0.0 was not surveyed on its own.
+Both builds use the same SDK module. The package build remains 1.3.1. 1.0.0 comes from upstream PR #3344 (sin probar en 3decker-NX): on a Retroid Pocket 6 the base reached the first save prompt; gameplay was checked on 1.3.1 only. The combined shader map has 1,116 shaders: the base has all of them, the update drops four vertex shaders and adds none, and `shader_optional.tsv` lists those four so that Prepare of 1.3.1 alone is not taken as incomplete. The [smoke route](smoke.tsv) now follows a fresh 1.3.1 save to the crops.
 
 ## What it needs
 
