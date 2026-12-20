@@ -1,5 +1,7 @@
 # Live A Live (`0100CF801776C000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base game 1.0.1 (the `.nup` meta block; NCM version 65536), SDK 12.3.2, NVN, Square Enix's Unreal Engine 4 (project `Richard`, `UE4CommandLine.txt` names `../../../Richard/Richard.uproject`), Wwise sound and Bink 2 movies. The dump is one base package — no update or add-on packages in this `.nup` — holding four code modules (`main`, `rtld`, `sdk`, `subsdk0`) and a loose RomFS of 107 files, 4.88 GB. The profile was made from a survey of the user's own `.nup`, read in place (no extraction of the RomFS; only the ExeFS modules were copied out, small); **bring-up is still open** — no Mac or Android run has been made.
 
 ## What the dump holds

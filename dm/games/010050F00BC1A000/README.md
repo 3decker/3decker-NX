@@ -1,5 +1,7 @@
 # Resident Evil (`010050F00BC1A000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 The HD Remaster. Base game 1.0.0 (v0), SDK 5.4.0. Capcom's MT Framework on NVN. Modules `main`, `subsdk0` (the SDK's movie module, NintendoSDK_movie) and `sdk`. Plays on the Mac.
 
 ## What it needs

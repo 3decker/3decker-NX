@@ -1,5 +1,7 @@
 # Fate/hollow ataraxia REMASTERED (`010070E022546000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Switch update 1.0.2 (v131072, NACP `DisplayVersion` `"1.0.2 b723"`) over the base NSP (US and JP share `main`'s build ID `6c16aa06a25504cee9cf0f4f7b5e615c`), SDK 16.2.6, TYPE-MOON's Fuzz engine (`smash::fw`) rendering through Nintendo's OpenGL ES / EGL stack. Modules `main`, `subsdk3` (`NintendoSDK_movie`) and `sdk`; `subsdk0` (`NintendoSDK_OpenGL`), `subsdk1` (`GLSLC`) and `subsdk2` (`NintendoSDK_Vulkan`) are not loaded. All 78 runtime-built GLSL shaders (9 vertex, 69 fragment) are captured on the Mac (`gl_capture.tsv`) and translated offline by `gl_shaders.py`.
 
 Plays on the Mac with no game-specific patches (`patches.py` not needed): 1920×1080 in docked mode (gamepad controls) or touch controls in handheld mode (`DM_OPMODE=0`). Not yet tested on iPhone.

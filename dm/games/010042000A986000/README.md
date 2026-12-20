@@ -1,5 +1,7 @@
 # DRAGON QUEST BUILDERS 2 (`010042000A986000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.7.3d (v393216) over the base game, SDK 5.4.0. Square Enix / Koei Tecmo's Omega Force, on Koei Tecmo's KTGL engine with NVN. Modules `main`, `subsdk0` (GLSLC, NVN's runtime shader compiler), `subsdk1` (the movie library, NintendoSDK_movie) and `sdk`.
 
 Status: played on the Mac from a fresh save: the logos, the title, character creation with the game's own name entry, the settings screen, the DLC messages (the host reports 16 add-on contents as owned), the opening scene, then in control through the prison ship's hold, up the stairs and to the first conversation on deck. No red lines; 60 fps with sound. Not reached: an island, breaking or placing blocks, a battle, a real save. Not run on an iPhone.

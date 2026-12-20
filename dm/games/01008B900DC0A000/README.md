@@ -1,5 +1,7 @@
 # FINAL FANTASY VIII Remastered (`01008B900DC0A000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.0.1_5 (v196608) over the base game, SDK 7.4.0, BaseEngine. The ExeFS loads `main`, `subsdk0` (GLSLC), `subsdk1` (NintendoSDK_movie) and `sdk`; `subsdk2` is NVIDIA's OpenGL driver and is not loaded. The current Mac build plays through the intro and the first playable section. iOS has not been built or tested.
 
 ## Files and modules

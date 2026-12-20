@@ -1,5 +1,7 @@
 # Sam & Max: The Devil's Playhouse (`0100D5501857E000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 **Provisional Mac profile.** On November 20, 2026, the user played the rebuilt game and reported that it "runs great", then authorized landing the profile as provisional. Episode completion, save/reload and iPhone behavior remain unvalidated. The profile and verified shader tables are included; remaining checks are listed below.
 
 Update 1.8.0 (v524288) on the base game v0, SDK 17.5.6. Telltale Tool: 41 `SM3_nx_*.ttarch2` archives, Lua scripts, FMOD sound through AudioOut and NVN. Modules `main` and `sdk` only; `main` imports `nn::ro`, but the RomFS has no `.nro`. Languages: en-US, en-GB, fr, de and ru.

@@ -1,5 +1,7 @@
 # Outlast 2 (`0100DE70085E8000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base game 1.0.0 (NCM `v0`), SDK 4.4.1, NVN, Red Barrels' Unreal Engine 3 with Wwise. The profile was made from a survey of the user's own `.nup`, read in place (no unpack/extraction of the RomFS; only the ExeFS modules, `control.nacp` and the RomFS `.nro` files were copied out, small). Android bring-up is still open: the game now reaches its frame loop in-game at 30 fps (8,038 frames in the 2026-12-09 run, stopped by the user), with rendering faults still open (below).
 
 ## What the dump holds

@@ -1,5 +1,7 @@
 # Diablo II: Resurrected (`0100726014352000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.0.34.0 (v2228224, with Reign of the Warlock; PC build 3.3.94012), SDK 11.4.3, NVN. Blizzard's D2R engine, FMOD, its data in Blizzard's CASC storage (`data/*.data`, 40 archives, 8.4 GB, listed by text manifests). Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. This is the game d2r-mobile, where this repository's approach comes from, was written for; nothing of its code is used here.
 
 On the Mac (2026-11-12, from a fresh save): the Blizzard logo movie, the title, the gamma, screen-space and colour-blind calibration screens, the Act I opening cinematic (skipped by holding A), the main menu, the Online / Offline choice (Offline), hero class selection (the lit 3D heroes around the fire), the game modes, naming the hero (`DM_KBD`), and the Rogue Encampment as a Barbarian: walking, the automap, the camp's palisade and gate. No `[RED]` line, sound, 2.79 GB physical footprint in the camp. 30 fps with the game's own present interval (GPU 6 to 7 ms a frame), 60 fps with `present_interval display` (59 to 60, CPU 65 % of one core) at the same game speed. Offline: "Connection to Battle.net required" on Online, as expected. Not run on the iPhone; no fight yet.

@@ -439,7 +439,7 @@ def onlinePlayOf = { String game -> tsvRows(game, 'online_play').with { rs -> rs
 // it was never run on Android (the imported profiles' "It has never been run on Android", "Current: not run on Android", "Android: not run on a phone yet"), else empty.
 // Column 58: the first three points of the note's "## Open" section in plain words (links, code marks and HTML comments taken out, 220 characters at most each,
 // developer-only points about tables, scripts and docs left out), ';' between them
-def androidUntestedOf = { String game -> def f = new File(repo, "dm/games/$game/README.md"); f.isFile() && f.text =~ /(?i)never been run on Android|Current: not run on Android|Android: not run on a phone yet/ ? '1' : '' }
+def androidUntestedOf = { String game -> def f = new File(repo, "dm/games/$game/README.md"); f.isFile() && f.text =~ /(?i)never been run on Android|Current: not run on Android|Android: not run on a phone yet|not yet tested in 3decker-NX|untested here, so players/ ? '1' : '' }   // 3DECKER-NX: this fork's mark for profiles that ship before a run here (CONTRIBUTING.md)
 def openNotesOf = { String game ->
     def f = new File(repo, "dm/games/$game/README.md"); if (!f.isFile()) return ''
     def out = []; boolean inOpen = false

@@ -1,5 +1,7 @@
 # Hellblade: Senua's Sacrifice (`010044500CF8E000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base game 1.1.0 (the `.nup` meta block; NCM version 65536), SDK 7.3.0, NVN, Unreal Engine 4, with `NintendoSDK_movie` for its cutscenes. The dump is one base package, no updates and no add-ons: four code modules (`main`, `rtld`, `sdk`, `subsdk0`) and a RomFS of 106 files, 18.15 GB, one of them `HellbladeGame/Content/Paks/HellbladeGame-Switch.pak` (13.01 GB). The profile was made from a survey of the user's own `.nup`, read in place; **bring-up is still open** — no Mac, iPhone or Android run has been made.
 
 ## What it needs

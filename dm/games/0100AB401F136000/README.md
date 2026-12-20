@@ -1,5 +1,7 @@
 # Guilty Gear Strive (`0100AB401F136000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base package v524288, display version 1.08, SDK 14.3.0, NVN, ARC SYSTEM WORKS' Unreal Engine 4 (project `RED`), Epic Online Services in an NRO loaded through `nn::ro`. The profile was made from a survey of the user's own `.nup`, read in place (no unpack/extraction of the RomFS; only the ExeFS modules were copied out, small). Android bring-up: runs on a phone reach gameplay (see Open); the Mac host path is untested.
 
 ## What the dump holds

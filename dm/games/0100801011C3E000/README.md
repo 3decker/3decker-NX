@@ -1,5 +1,7 @@
 # Persona 5 Strikers (`0100801011C3E000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base game 1.0.0 (`v0`), SDK 8.3.2. Koei Tecmo's KTGL on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. The two DLC packages provide licenses for indices 1 and 2.
 
 ## Memory and rendering

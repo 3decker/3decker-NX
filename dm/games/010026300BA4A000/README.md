@@ -1,5 +1,7 @@
 # Slay the Spire (`010026300BA4A000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Switch base version 1.0 (`v0`), SDK 7.3.2. Mega Crit's libGDX game runs on MonoGame.Switch, compiled ahead of time by BRUTE. It uses NVIDIA's desktop OpenGL through EGL. The host answers EGL on Metal and loads `main` and `sdk`.
 
 On an Apple M6 running macOS 27.2.1, the base build created a fresh save and started an Ironclad run through the Act I map. The [original bring-up](https://github.com/seedds/nxnative/pull/2322) reports full runs with audio in windowed and fullscreen modes using a transferred save. iPhone validation is open.

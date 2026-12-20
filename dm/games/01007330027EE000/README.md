@@ -1,5 +1,7 @@
 # ULTRA STREET FIGHTER II: The Final Challengers (`01007330027EE000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Version 1.1.1 (v131072), Capcom's MT Framework on NVN, SDK 1.3.1. `main` loads beside `subsdk0` (movie), `subsdk1` (libcurl), `subsdk2` (NVN), `subsdk3` (`nn::sf`) and `sdk`.
 
 ## What it needs

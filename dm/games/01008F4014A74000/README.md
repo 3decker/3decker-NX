@@ -1,5 +1,7 @@
 # UnMetal (`01008F4014A74000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.2.0 (v262144), SDK 14.3.0 (`nnSdk-14_3_0`). Unepic Fran's own engine (its source paths name `arcadix`): a top-down stealth action game, its pictures 2D sprites and tiles, its sound Ogg Vorbis (most of the RomFS's 12,260 files).
 
 It renders with **OpenGL 1.x fixed function through EGL**: `main` imports the EGL entry points and asks `eglGetProcAddress` for its GL functions, and `dm/tools/loader_census.py` finds 26 of them called, all of OpenGL 1.x (`glVertexPointer`, `glColorPointer`, `glTexCoordPointer`, `glEnableClientState`, `glMatrixMode`, `glLoadIdentity`, `glRotatef`, `glTexEnvi`, `glTexEnvf`, `glDrawArrays`, …) plus `EXT_framebuffer_object`. It compiles no shader. Modules `main` and `sdk`; `subsdk0` (NVIDIA's GL driver) is never loaded.

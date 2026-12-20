@@ -1,5 +1,7 @@
 # BRAVELY DEFAULT Ⅱ (`01006DC010326000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base version 1.0.0 (`v0`), Unreal Engine 4.23, Nintendo SDK 10.4.0, NVN 53.313 and CRIWARE. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
 
 ## Memory and graphics

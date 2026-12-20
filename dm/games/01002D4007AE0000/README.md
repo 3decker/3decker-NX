@@ -1,5 +1,7 @@
 # Mega Man Legacy Collection (`01002D4007AE0000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.0.3 (v196608), SDK 3.7.0. Digital Eclipse's collection of the six NES Mega Man games, played on its own NES emulation in `main`. It renders with **OpenGL**, not NVN: NVIDIA's desktop GL through EGL, which the host implements on Metal ([OpenGL layer](../../../peanuts-docs/reference/rendering.md#opengl-layer)); `subsdk0` (NVIDIA's GL driver) is not loaded.
 
 On the Mac (M6, macOS 27.2): the photosensitivity warning, the title, the collection menu, Mega Man 1's title and stage select, and play in Cut Man's stage (running, jumping, shooting), with sound, at 60 fps (300 presents per 300 display ticks; 2 to 6 empty ticks per 300 with the TV filter on); the in-game Options/Controls menu and its TV filter (scanlines and persistence, the CRT and composite shaders). About 0.8 GB footprint and 0.17 GB of Metal allocations. Played for about 5 minutes in all: no other game of the six, no boss, no save or load yet. Not run on an iPhone.

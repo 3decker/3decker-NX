@@ -1,5 +1,7 @@
 # Outlast: Bundle of Terror (`01008D4007A1E000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base game 1.0.1 (NCM version `v65536`), SDK 4.4.1, NVN, Red Barrels' Unreal Engine 3 (package version `0x364` = 864) with Wwise. The profile was made from a survey of the user's own `.nup` (read in place, no extraction). On Android (Turnip on Adreno 650) the game now boots to its frame loop at 30 fps with audio and a picture; the remaining faults below are marked open.
 
 ## What the dump holds

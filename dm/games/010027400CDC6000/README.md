@@ -1,5 +1,7 @@
 # Divinity: Original Sin 2 - Definitive Edition (`010027400CDC6000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.0.12 (v786432), SDK 9.3.0, NVN, Larian's engine and Wwise. Modules `main`, `subsdk0` and `sdk`; the two SDK modules have the same build ID. The RomFS has 47 Larian packages/parts, 10.58 GB. **Plays on the Mac** (M6, 16 GB, macOS 27.2, 2026-11-15): title, New Game, character creation, opening ship, Magister Siwan's dialogue, player movement, an autosave and reloading it with Continue. Gameplay testing stayed under ten minutes. No iPhone or iPad run.
 
 ## What it needs

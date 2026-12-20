@@ -1,5 +1,7 @@
 # Bloodstained: Ritual of the Night (`0100BF500207C000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.60 (v851968) with the base game and five DLC, Nintendo SDK 7.6.0, Unreal Engine 4 on NVN with CRIWARE audio. The modules are `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`.
 
 ## What it needs

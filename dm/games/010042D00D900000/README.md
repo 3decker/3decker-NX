@@ -1,5 +1,7 @@
 # LEGO Star Wars: The Skywalker Saga (`010042D00D900000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.10.0 (v589824), Nintendo SDK 12.3.6, Traveller's Tales' engine, NVN. On an M4 Pro with macOS 27.2.1, the game reaches Episode IV, “Boarding Party.” The corridor, characters, in-game text and subtitles render. The host plays audio and reloads a save in the first slot.
 
 ## What it needs

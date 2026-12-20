@@ -1,5 +1,7 @@
 # Bloodstained: Curse of the Moon (`01004B800AF5A000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.1.1 (v131072), Nintendo SDK 4.5.0, Inti Creates' engine on NVN. The game loads `main`, `subsdk0` (GLSLC) and `sdk`. On the Mac, initial setup and Stage 1 render at 1280×720 with a lower-left window origin. The game uses the SDK 4 audio renderer at 48 kHz.
 
 ## What it needs

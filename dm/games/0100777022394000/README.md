@@ -1,5 +1,7 @@
 # Cozy Land (`0100777022394000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base game 1.0.0 (v0), SDK 17.5.8. Unity 2023.2.20f1 IL2CPP with FMOD on NVN. Modules `main`, `subsdk0` (the movie module: the RedDeer.Games splash and the title's background videos, H.264 with AAC, demuxed by the native `movie::Extractor` from Unity's own stream reader) and `sdk`.
 
 Original bring-up reported in [PR #2167](https://github.com/seedds/nxnative/pull/2167): on an M2 Max, the splash, title menu and seven minutes in the builder (category/item lists, placing houses, shops and decorations, zooming and reshaping the plot) at 60 fps with no red line; 2.2–2.6 GB resident and 1.2–1.5 GB of Metal allocations. The author also played on an iPhone19,4 (A20 Pro, iOS 27.3 beta); a short launch check logged 60 fps, a 0.96 GB footprint and no red line. These runs used the original H.264 change, not the codec-backed replacement now on main; current verification is recorded below.

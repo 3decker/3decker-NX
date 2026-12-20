@@ -1,5 +1,7 @@
 # Factorio (`01004200189F4000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Nintendo Switch update 2.0.76 (`v2031616`, game build 84451), Nintendo SDK 21.4.2. Wube Software's engine uses SDL and desktop OpenGL through EGL. The profile loads `main` and `sdk`. The host answers the EGL imports from `subsdk0` (`NintendoSDK_OpenGL`). The `.vert` and `.frag` files in the RomFS provide 97 shader stages, translated offline for the Mac and iOS.
 
 ## Mac route

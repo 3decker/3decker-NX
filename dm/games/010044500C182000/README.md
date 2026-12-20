@@ -1,5 +1,7 @@
 # Sid Meier's Civilization VI (`010044500C182000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Control version 1.2.19 (`v1638400`; the game displays 1.2.18, build 376452), SDK 8.2.1, Firaxis's engine with Havok and Wwise, on NVN. Modules `main` (`56dc86f30efa78d01071458d31be8d25`), `subsdk0` (`c8a3cc0b1d1858330a881c0c2fc87940`, GLSLC) and `sdk` (`5fd4f531c1195e9e5510c9e73f22cd39`). The base, Expansion 1 and Expansion 2 game-core NROs are registered and loaded through `nn::ro`.
 
 **Mac tested, 2026-11-15/16:** startup, readable menus, new-game setup/world generation and the turn-one Ethiopia map. The player's turn-one autosave reloads successfully. The reported magenta terrain and white trees are resolved; the same save now has green terrain, coloured trees/units and the settler's green/red/grey water-availability overlay. Gameplay coverage is limited to the opening map; diagnostic reloads were used to trace rendering. iOS device testing remains open.

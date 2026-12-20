@@ -1,5 +1,7 @@
 # Unravel Two (`0100E5D00CC0C000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base version 1.0.1 (`v65536`), Nintendo SDK 6.4.0, NVN and FMOD. Coldwood's PhyreEngine (`Phyre::PRendering` throughout `main`). The host loads `main`, `subsdk0` (NintendoSDK_movie 6.4.0) and `sdk`; `subsdk1` (GLSLC) is not loaded, as `main` imports nothing from it that the host does not supply.
 
 Profile made from a survey of the user's own `.nup`, read in place (no unpacking/extraction); its shader tables come from the kit reader added for it (see [Files and shaders](#files-and-shaders)). **Android bring-up reaches gameplay** (boot, title, and `shore` at 60 fps by default and at a 30 fps cap on Adreno 650, with no graphical bugs observed in either; see [Frame rate](#frame-rate)). Mac and iPhone are untested.

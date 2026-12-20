@@ -1,5 +1,7 @@
 # Borderlands: Game of the Year Edition (`010064800F66A000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 1.0.2 (v131072). SDK 9.3.0. Gearbox's Unreal Engine 3 (package version 595) on NVN, with FMOD for sound. Played through the first Fyrestone checkpoint on the Mac, then saved and returned to a lobby that read the character from disk. Gameplay targets 60 fps by default. iOS is untested.
 
 ## What it needs

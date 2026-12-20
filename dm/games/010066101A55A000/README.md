@@ -1,5 +1,7 @@
 # Little Nightmares III (`010066101A55A000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.2.1 (the `.nup` meta block; NCM version 524288), SDK 20.5.27, NVN, Unreal Engine 4.27.2, Wwise, with `NintendoSDK_movie` for its cutscenes. The dump is one base package — no update or add-on packages in this `.nup` — holding four code modules (`main`, `rtld`, `sdk`, `subsdk0`) and a RomFS of 2,082 files, 9.44 GB, whose largest are the IoStore container `SMG031MP/Content/Paks/SMG031MP-Switch.ucas` (5.04 GB) and `SMG031MP-Switch.pak` (2.20 GB). The profile was made from the user's own `.nup`, read in place, adapted from the upstream nxnative profile of 1.2.2 (v589824), whose `sdk` and `subsdk0` build IDs are the same as this build's; **bring-up is still open** — no Android run has been made. The upstream profile reached the single-player opening on a Mac; its 1.0.0 base and later areas, co-op and add-on gameplay were not tested there either.
 
 ## What it needs

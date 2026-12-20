@@ -1,5 +1,7 @@
 # Farming Simulator 26: Nintendo Switch Edition (`0100D440269E8000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.0.1.0 (`v65536`), SDK 20.5.4, GIANTS Engine on NVN. Modules `main` and `sdk`. The [PR author](https://github.com/seedds/nxnative/pull/1962) tested the Mac build through the title screen and menus into 3D gameplay. iOS is unverified.
 
 The full shader split and Mac shader build were repeated on macOS 27.2.1 with Xcode 27.2. All 2,209 Metal libraries built. The translator reported unresolved image slots in 46 compute shaders and unsupported `PrmtI` instructions in seven compute shaders. A focused Mac shader rebuild on an M4 Pro with [Maxwell PRMT implemented](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#maxwell-prmt-byte-permutation) built all seven and reduced the unsupported `PrmtI` diagnostics from 72 to zero. Their runtime impact remains open.

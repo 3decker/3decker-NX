@@ -1,5 +1,7 @@
 # Minecraft for Nintendo Switch (`0100D71004694000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.26.62 (`v10747904`), Nintendo SDK 20.5.14, RenderDragon on Vulkan. The Mac host loads `main` and `sdk` and supplies Vulkan in place of `subsdk0`. The base game and iOS are untested.
 
 ## What it needs

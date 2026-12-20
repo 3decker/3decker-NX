@@ -1,5 +1,7 @@
 # TSUKIHIME A piece of blue glass moon (`010057A01E4D4000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.0.2 (v131072), Nintendo SDK 17.5.4, NVN. The Mac host and packaged app reached the English prologue on an Apple M6 Mac mini (Mac18,5, macOS 27.2.1).
 
 ## What it needs

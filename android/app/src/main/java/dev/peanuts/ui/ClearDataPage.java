@@ -27,10 +27,14 @@ public final class ClearDataPage extends Activity {
             long saves = size(new File(root, "saves")) + size(new File(getFilesDir(), "save"));   // the first versions' private saves (GameActivity.saveDir)
             long backups = size(new File(root, "save-backups"));
             long builds = size(new File(root, "packs"));
+            // 3DECKER-NX: the other consoles keep their saves in this app's storage too, and a clear takes them (the page named only Switch 1's)
+            long gc = size(new File(root, "dolphin/GC")) + size(new File(root, "dolphin/Wii")) + size(new File(root, "dolphin/StateSaves"));
+            long wiiu = size(new File(root, "cemu/mlc01/usr"));
+            long s2 = size(new File(root, "s2/save")) + size(new File(getFilesDir(), "s2/save"));
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;   // Cancel or Back while it counted, or a page made anew that counts again
                 counting.dismiss();
-                ask(saves, backups, builds);
+                ask(saves, backups, builds, gc, wiiu, s2);
             });
         }, "peanuts-clear-size").start();
     }
@@ -49,7 +53,7 @@ public final class ClearDataPage extends Activity {
     }
 
     /** What a clear deletes, in words; Delete all clears it, anything else leaves it */
-    private void ask(long saves, long backups, long builds) {
+    private void ask(long saves, long backups, long builds, long gc, long wiiu, long s2) {
         Sheet.Body box = new Sheet.Body(this);
         box.text("This deletes what only this app holds, and it cannot be undone.");
         LinearLayout list = new LinearLayout(this);   // what goes: one group, its lines close together
@@ -58,6 +62,14 @@ public final class ClearDataPage extends Activity {
         PUi.add(list, PUi.body(this, folder == null ? "Your saves, " + size(saves) + "." : "The saves in the app's storage, " + size(saves) + ". Your saves folder "
                 + folder + " stays: set it again in Settings › Library afterwards, and your games play their saves from it again."), 0);
         PUi.add(list, PUi.body(this, "Their backups, " + size(backups) + "."), 4);
+        if (gc + wiiu + s2 > 0) {   // 3DECKER-NX: named one by one, so nobody loses them thinking only Switch saves go
+            StringBuilder o = new StringBuilder();
+            if (gc > 0) o.append("GameCube and Wii ").append(size(gc));
+            if (wiiu > 0) o.append(o.length() > 0 ? ", " : "").append("Wii U ").append(size(wiiu));
+            if (s2 > 0) o.append(o.length() > 0 ? ", " : "").append("Switch 2 ").append(size(s2));
+            PUi.add(list, PUi.body(this, dev.peanuts.ui.Lang.any(this, "The saves of the other consoles too:") + " " + o + ". "
+                    + dev.peanuts.ui.Lang.any(this, "Back them up first: they are not in Backup saves.")), 4);
+        }
         PUi.add(list, PUi.body(this, "The builds in the app's storage, " + size(builds) + ". Every game builds again."), 4);
         PUi.add(list, PUi.body(this, "Your keys, firmware, GPU drivers and settings."), 4);
         box.group(list);

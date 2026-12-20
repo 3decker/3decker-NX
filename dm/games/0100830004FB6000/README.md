@@ -1,5 +1,7 @@
 # L.A. Noire (`0100830004FB6000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.2 (v131072), Nintendo SDK 1.3.1, NVN. The Mac bring-up tested English on an Apple M4 Pro with macOS 27.2.1.
 
 ## What it needs

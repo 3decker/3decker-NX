@@ -1,5 +1,7 @@
 # Fate/stay night REMASTERED (`010023301E41C000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.4.1 (v589824), SDK 16.2.6. TYPE-MOON's Fuzz engine (`smash::fw`), the same one Fate/hollow ataraxia REMASTERED runs ([its note](../010070E022546000/README.md)): 29 of the 61 shader sources here are byte-identical to that profile's 78, `c5b7066d3afd5bfe` (the sixteen-sampler screen one) among them. It renders with **OpenGL**, not NVN: NVIDIA's desktop GL 3.1 through EGL, which the host implements on Metal (`dm/gfx/gl/hle_gl.m`). Modules `main`, `subsdk3` (Nintendo's movie module) and `sdk`; `subsdk0` (NVIDIA's OpenGL driver), `subsdk1` (GLSLC) and `subsdk2` (NVIDIA's Vulkan driver) are never loaded, since the GL layer answers `main`'s EGL imports.
 
 On the Mac: the disclaimer, `TYPE-MOON PRESENTS`, the prologue's narration and its first scene (the bedroom: full-screen background, character, dialogue and voice), the in-game menu behind `Y` with its save screen, and the backlog behind `X`, at 60 fps (10,500 presents in 180 s, the display link at 16.6 ms a tick) with sound. A four-minute run reached frame 13,500 with no `[RED]` line and no crash; the memory line read 1.95 GB footprint / 260 MB of Metal allocations at frame 1,800 and 2.03 GB / 250 MB at 12,600, with the texture count still growing as scenes loaded.

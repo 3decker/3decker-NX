@@ -1,5 +1,7 @@
 # What Remains of Edith Finch (`010038900DFE0000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base game 1.0.0, SDK 7.3.0, NVN, Unreal Engine 4, Wwise. The dump (a `.nup` made from the user's own console) holds one base package, no updates and no add-ons: five ExeFS modules (`main`, `rtld`, `sdk`, `subsdk0`) and a RomFS of five files, 2.23 GB, one of them `FinchGame-Switch.pak`. The profile was made from a survey of those files; **bring-up is still open** — no Mac, iPhone or Android run has been made.
 
 ## What it needs

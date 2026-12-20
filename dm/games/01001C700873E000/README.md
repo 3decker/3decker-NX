@@ -1,5 +1,7 @@
 # GOD EATER 3 (`01001C700873E000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base version 2.5.1 (`v0`, NCM v720896), BANDAI NAMCO Entertainment, Nintendo SDK 6.4.2, NVN and CRIWARE. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Engine not separately verified.
 
 Profile made from a survey of the user's own `.nup`, read in place (no unpacking/extraction); **bring-up is still open** — no Mac, iPhone or Android run has been made.

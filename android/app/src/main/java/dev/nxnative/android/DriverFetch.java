@@ -72,6 +72,7 @@ final class DriverFetch {
 
     static final class Asset {
         final String repo, tag, name, url; final long size;
+        String sha256;   // 3DECKER-NX: GitHub's digest of the asset ("sha256:…", on assets uploaded since 2025), checked after the download; null when it has none
         Asset(String repo, String tag, String name, String url, long size) { this.repo = repo; this.tag = tag; this.name = name; this.url = url; this.size = size; }
         String label() { return tag + "\n  " + name + String.format(Locale.US, "  (%.1f MB)", size / 1048576.0); }
     }
@@ -119,7 +120,12 @@ final class DriverFetch {
             for (int j = 0; j < as.length(); j++) {
                 JSONObject a = as.getJSONObject(j);
                 String n = a.optString("name", ""), url = a.optString("browser_download_url", "");
-                if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && url.startsWith("https://")) out.add(new Asset(repo, tag, n, url, a.optLong("size", 0)));
+                if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && url.startsWith("https://")) {
+                    Asset z = new Asset(repo, tag, n, url, a.optLong("size", 0));
+                    String dg = a.optString("digest", "");
+                    if (dg.matches("sha256:[0-9a-fA-F]{64}")) z.sha256 = dg.substring(7).toLowerCase(Locale.ROOT);
+                    out.add(z);
+                }
             }
         }
         return out;
@@ -131,10 +137,16 @@ final class DriverFetch {
         File tmp = File.createTempFile("driver-", ".zip", a.getCacheDir());
         try {
             HttpsURLConnection c = open(as.url, "application/octet-stream");
+            java.security.MessageDigest md = dev.peanuts.update.ApkDownload.digest();
             try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
                 byte[] b = new byte[1 << 16]; long n = 0; int k;
-                while ((k = in.read(b)) > 0) { if ((n += k) > MAX_ZIP) throw new Failure("the download is larger than 512 MB: not a driver package"); out.write(b, 0, k); }
+                while ((k = in.read(b)) > 0) { if ((n += k) > MAX_ZIP) throw new Failure("the download is larger than 512 MB: not a driver package"); out.write(b, 0, k); md.update(b, 0, k); }
             } finally { c.disconnect(); }
+            if (as.sha256 != null) {   // 3DECKER-NX: a driver is native code the games load: a download that is not the file GitHub lists is not installed
+                StringBuilder h = new StringBuilder();
+                for (byte x : md.digest()) h.append(String.format(Locale.ROOT, "%02x", x));
+                if (!h.toString().equals(as.sha256)) throw new Failure("the download does not match GitHub's checksum: not installed. Try again");
+            }
             try (InputStream in = new FileInputStream(tmp)) { return GpuDriver.install(a, in, as.name.replaceAll("(?i)(\\.adpkg)?\\.zip$", "")); }
         } finally { tmp.delete(); }
     }

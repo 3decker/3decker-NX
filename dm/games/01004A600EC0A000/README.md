@@ -1,5 +1,7 @@
 # Immortals Fenyx Rising (`01004A600EC0A000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base game 1.3.4 (the `.nup` meta block; NCM version 720896), SDK 10.4.0, NVN, Ubisoft's Anvil engine with Havok and Wwise. The dump is one base package, no updates and no add-ons: three code modules (`main`, `rtld`, `sdk`) and a RomFS of 615 files, 16.35 GB — 372 `.forge` world archives, 132 `.webm` videos, 109 Wwise `.pck` files and the root `ShaderDataNVN.bin`. On Android (Snapdragon 870 / Adreno 650, Turnip v27.0.0-R3), the game reaches open-world gameplay ("A Stranger Shore") at **22–29 fps**; two graphical bugs remain open and troubleshooting is currently paused.
 
 ## What it needs

@@ -1,5 +1,7 @@
 # FIFA 23 Legacy Edition (`01001C8016B4E000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 EA proprietary engine, NVN, SDK 13.3.5. The profile registers base 1.0.0 (v0)
 and update 1.0.3 (v196608), packages the update and extracts shaders from v0.
 `main` and `sdk` load; no game or SDK rewriter cuts are added.

@@ -1,5 +1,7 @@
 # Re:ZERO -Starting Life in Another World- The Prophecy of the Throne (`0100D800117F4000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.0.2 (v131072) uses The Forge renderer on Vulkan and Nintendo SDK 9.5.0. `main` imports `vkGetInstanceProcAddr` and resolves its Vulkan commands through it. The host runs `main`, `sdk` and the movie module `subsdk2`.
 
 ## What it needs

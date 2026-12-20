@@ -1,5 +1,7 @@
 # The Legend of Heroes: Trails into Reverie (`01008CB0156BC000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 NIS America release, update 1.0.4 (`v262144`). PH3's Switch port of Nihon Falcom's PhyreEngine game, using NVN and Nintendo SDK 14.3.0. The loaded modules are `main`, `subsdk0` (Nintendo's movie player), and `sdk`. The five DLC packages in the survey contain licences.
 
 On an Apple M6 Mac (macOS 27.2.1, Xcode 27.2, 2026-11-23), the title screen, New Game on Normal and the opening Crossbell City cutscenes through field `c1400` all draw with the complete shader library. Both the development build and the standalone app reached those scenes. The audio renderer produces non-silent PCM. The app's audio device had one 228 ms callback gap during the concurrent iOS build and resumed callbacks after the host's existing retry.

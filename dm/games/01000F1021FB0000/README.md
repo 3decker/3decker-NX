@@ -1,5 +1,7 @@
 # DRAGON QUEST MONSTERS: The Withered World (`01000F1021FB0000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Square Enix, Unreal Engine 5 (Unreal project `Blossom`, one pak `Blossom/Content/Paks/pakchunk0-Switch.pak`, IoStore `.utoc` / `.ucas` beside it), Nintendo SDK 21, NVN. Base update 1.0.1 (package `v65536`, NACP version `1.0.1`). The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
 
 **Provisional profile**, added read-only from the game's own `.nup` (nothing extracted; `dm/tools/nup.py`, `dm/games/profile_guess.py`, in-place reads). **Bring-up is still open** — no Mac, iPhone or Android run; shader tables not built.

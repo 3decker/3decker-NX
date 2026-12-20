@@ -1,5 +1,7 @@
 # Ys X: Nordics (`0100BAC01E57E000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Base game 1.0.3 (NCM version `v196608`, no update in the supplied package), SDK 17, publisher NIS America. Rendering is through NVN (`main` imports `nvnBootstrapLoader`; 21 GLSLC outputs are embedded in `main`).
 
 **Status (current): provisional profile, bring-up open, but the game reaches gameplay on the phone** (30 fps before the frame-rate patch below, 60 fps with it; see [Frame rate](#frame-rate)). The profile was made straight from the `.nup` (nothing unpacked) with `dm/games/profile_guess.py`; its memory keys are guessed by rule, not measured.

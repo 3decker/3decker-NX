@@ -1,5 +1,7 @@
 # DOOM 3 (`010029D00E740000`)
 
+> **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+
 Update 1.0.5 (v327680), SDK 14.3.0. id Software's id Tech 4 with the BFG Edition renderer: DOOM 3, Resurrection of Evil and The Lost Mission, its data in id's `.resources` containers, its movies Bink, its sound FMOD. It renders with **OpenGL**, not NVN: NVIDIA's desktop GL 4.5 through EGL, which the host implements on Metal ([OpenGL layer](../../../peanuts-docs/reference/rendering.md#opengl-layer)); `subsdk0` (NVIDIA's GL driver) is not loaded.
 
 On the Mac (M6, macOS 27.2): the title, the campaign menus, a new Doom 3 game on Marine through the intro movie into Mars City Hangar, its opening cutscene and play there (walking, turning, saving and loading), lit, with stencil shadows and the HUD, at 60 fps (300 presents per 300 display ticks), about 800 draws a frame; about 0.9 GB footprint and 0.35 GB of Metal allocations. Played for about 8 minutes in all, in the hangar only: no combat, flashlight or later level yet. Not run on an iPhone.
