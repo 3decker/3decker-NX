@@ -439,8 +439,12 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     g_rt.bridge_hi = g_rt.bridge_lo + 0xFFF0; g_rt.stop_pc = g_rt.bridge_lo + 0xFFF0;
     uint32_t proxies = a32_mem_reserve(0x1000000, 0x10000);   /* stand-ins for host objects above 4 GB (a32_bridge.h), never accessible */
     if (!proxies || a32_proxy_init(proxies, 0x1000000)) die("a32: no room below 4 GB for the host objects' stand-ins");
-    static a32_gap gap[256]; int ng = a32_mem_gaps(gap, 256);
-    LOG("a32: a 32-bit game; free ranges below 4 GB of 16 MB or more:");
+    int joined = a32_mem_drop_sentinel();   // first: the heap takes the range on both sides of it (1,249 MB of it lay before the page on an AYN Thor, 325 MB behind it)
+    static a32_gap gap[256]; int ng = a32_mem_gaps(gap, 256), los = 0;
+    /* Less than the heap New Super Mario Bros. U Deluxe needs (more than 1,604 MB; Luigi's Mansion 2 HD more than 1,664 MB): the unused end of ART's large object space below it */
+    if (ng && gap[0].hi - gap[0].lo < 0x74000000u && (los = a32_mem_take_los(0x10000000u))) ng = a32_mem_gaps(gap, 256);
+    LOG("a32: a 32-bit game; free ranges below 4 GB of 16 MB or more%s%s:", joined ? " (Android's sentinel page at 0xebad6000 given back)" : "",
+        los ? " (256 MB taken from the unused end of Android's large object space)" : "");
     for (int i = 0; i < ng; i++) if (gap[i].hi - gap[i].lo >= 0x1000000) LOG("a32:   %#x-%#x (%u MB)", gap[i].lo, gap[i].hi, (gap[i].hi - gap[i].lo) >> 20);
     int unresolved = a32_load(&g_rt, dir, names, n, bind, NULL);
     if (unresolved < 0) die("a32: the modules could not be loaded (above)");
