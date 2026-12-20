@@ -227,7 +227,8 @@ static pthread_mutex_t g_tmu = PTHREAD_MUTEX_INITIALIZER;
 static vksm g_tfcpuw; static vka_gwr g_tfgw; static uint64_t g_tf_epoch, g_tf_n[VKA_TF_N];
 static _Thread_local int g_tf_first, g_tf_empty, g_tf_rule, g_tf_rkey;   // storage_mode's answer for the texture it decided: tracked by the follow rule's first-use path / its storage all zero then /
                                                                          // tracked by the rule alone (vka_tf_takes: vka_img.tf) / the profile key the rule stood in for is set (vka_img.tf_key)
-int nvn_tex_follow(void) { return vka_tf_mode(VKA_ENV("DM_VK_TEX_FOLLOW", 1)); }   // on for every game (0: the old path, the profile keys alone; hle_nvn.c reads it too: its weak default says 0 on the other hosts)
+// 3DECKER-NX: DM_VK_TEX_FOLLOW_OFF=1 (a profile option row, which can only pass 1) is DM_VK_TEX_FOLLOW=0 for that game: Sparking! ZERO (upstream issue #2585)
+int nvn_tex_follow(void) { return VKA_ENV("DM_VK_TEX_FOLLOW_OFF", 0) > 0 ? 0 : vka_tf_mode(VKA_ENV("DM_VK_TEX_FOLLOW", 1)); }   // on for every game (0: the old path, the profile keys alone; hle_nvn.c reads it too: its weak default says 0 on the other hosts)
 // Mode 0's own paths (a key's or WriteTexels' CPU-write mark, a CPU write over a live image, WriteTexels ending its tracking) take a texture back from the rule: from then on it
 // is mode 0's, so the rule decides neither its uploads nor its write-back (vka_tf_wb_tracked). Caller holds g_tmu
 static void tf_mark_mode0(uint64_t serial) { vksm_del(&g_tfcpuw, serial); }   // a mark in g_cpuw of mode 0's own: no longer the rule's alone
@@ -924,6 +925,11 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int 
     // image of a live pool lies anywhere over the storage (not only at its start, as gpu_image_over asks)
     int tfm = nvn_tex_follow(), shape = vka_tf_first_shape(d->flags, pf, t->pool != NULL, t->has_layout, sampled, copy_src);
     int dirty_first = vka_tf_key(tfm, DM_GAME_TEX_DIRTY_UPLOAD) && shape && !gpu_image_over(t->mem);
+    // PEANUTS: with the key in force, a texture with the IMAGE flag first used as a sample as well. Tears of the Kingdom gives every effect texture the flag, and its loader registers
+    // them before their data is in memory: the 32x64 R8 raindrop was still empty at its first use, became a cleared image that nothing filled again, and the rain was drawn with
+    // zero alpha; smoke and other effects the same way. DM_VK_DIRTY_IMAGE=0 turns it off
+    int dirty_image = vka_tf_key(tfm, DM_GAME_TEX_DIRTY_UPLOAD) && vka_tf_first_image(d->flags, pf, t->pool != NULL, t->has_layout, sampled)
+                      && VKA_ENV("DM_VK_DIRTY_IMAGE", 1) && !gpu_image_over(t->mem);
     int follow_first = 0;
     if (vka_tf_follow(tfm, DM_GAME_TEX_DIRTY_UPLOAD) && shape) {
         if (gpu_image_over(t->mem) || tf_gpu_over(t->mem, t->L.size, NULL)) g_tf_n[VKA_TF_FIRST_GPU]++;
@@ -961,7 +967,7 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int 
     }
     else if (!(d->flags & NVN_TEXTURE_FLAGS_COMPRESSIBLE) && t->pool && ((pf & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_CPU_UNCACHED)) || nvn_flushed(t->mem, t->L.size))
              && mem_any_mapped(c, t)) want = ST_FILL;
-    else if (dirty_first || follow_first) { want = ST_TRACK; by_df = 1; }   // PEANUTS: tex_dirty_upload, tracked from its first use (above)
+    else if (dirty_first || dirty_image || follow_first) { want = ST_TRACK; by_df = 1; }   // PEANUTS: tex_dirty_upload, tracked from its first use (above)
     if (by_df && want == ST_TRACK) {   // which path took it, for the counters and vka_img.tf (vka_tex_get); a following refused below (no tracked range) stays a fill
         if (follow_first) { g_tf_first = 1; g_tf_empty = !mem_any_mapped(c, t); } else g_tf_n[VKA_TF_FIRST_KEY]++;
     }

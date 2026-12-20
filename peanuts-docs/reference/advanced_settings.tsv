@@ -364,6 +364,7 @@ DM_VK_DEPTH_FEEDBACK_SPLIT	developer	Diagnostics			text			both
 DM_VK_DEPTH_ONLY_BLEND	developer	Graphics			text		On with Qualcomm's driver before 512.800, off elsewhere	both						
 DM_VK_DESC_LOCK	developer	Diagnostics			text		On with Qualcomm's driver before 512.800, off elsewhere	both						
 DM_VK_DEVICE_FAULT	developer	Graphics			text			both						
+DM_VK_DIRTY_IMAGE	developer	Diagnostics			text			both						
 DM_VK_DISPATCH_LOG	developer	Diagnostics			text			both						
 DM_VK_DISPATCH_ORDER	developer	Graphics			text			both						
 DM_VK_DISPATCH_SKIP	developer	Diagnostics			text			both						
@@ -602,6 +603,7 @@ DM_VK_TEST_HANG	developer	Diagnostics			text			both
 DM_VK_TEXU_ELEM	developer	Diagnostics			text			both						
 DM_VK_TEX_DYN	developer	Diagnostics			text		the proof, for every game	both						
 DM_VK_TEX_FOLLOW	developer	Graphics			text		1: on for every game; 0 the profile keys alone	both						
+DM_VK_TEX_FOLLOW_OFF	developer	Graphics			text		1: texture follow off for this game (a profile option)	both						
 DM_VK_TEX_LINGER	developer	Graphics			text			both						
 DM_VK_TEX_LINGER_FRESH	developer	Graphics			text			both						
 DM_VK_TEX_MEMO	developer	Memory			text			both						

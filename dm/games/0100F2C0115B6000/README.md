@@ -52,6 +52,8 @@ Game-specific findings. The general host changes they led to are listed under [F
 - Its 14,766 vertex shaders have no transform feedback.
 - Attachment loads and stores per frame on the Mac went from 1,100 to 700 MB once an inline uniform update inside a render pass stopped ending the pass ([development.md, Power](../../../peanuts-docs/development/development.md#power)).
 
+- **Rain and smoke effects blank (Android, upstream PR #3230, sin probar en 3decker-NX).** The effect textures have the `IMAGE` flag and are registered before their data is in memory, so `tex_dirty_upload`'s first-sample tracking left them out and the raindrop (32x64 R8) stayed a cleared image. With the key in force, an `IMAGE` texture first used as a sample is tracked too (`vka_tf_first_image`, both renderers). `DM_VK_DIRTY_IMAGE=0` gives the old behaviour. Crash Bandicoot N. Sane Trilogy, the other game with the key, gets it as well.
+
 ## Command memory
 
 - **Resolved (issue #61): `CRASH sig=10` in `mtl_exec` after minutes of play**, the fault address equal to `x19` and shaped like `0x1000000003`. The game gives each model's prerecorded lists fixed slots of the size a recording of that list measured (`GetCommandMemoryUsed`), slot k at base + size × k, and passes `AddCommandMemory` max(size, 512) (`main+0xbb120`); its memory callback is empty. A JUMP the host wrote after a 496-byte list reached 8 bytes into the next slot. The host now never writes past what `GetCommandMemoryUsed` reported (`OP_RESERVE`, [Prerecorded lists in slots of their measured size](../../../peanuts-docs/reference/nvn-objects.md#prerecorded-lists-in-slots-of-their-measured-size)).

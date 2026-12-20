@@ -66,3 +66,11 @@ General host changes first needed here; each applies to every game:
 - `game.tsv` still says "In bring-up" and its memory values "until measured".
 
 - <!-- PEANUTS --> The [targeted shader split](../../../peanuts-docs/development/android/SHADERS.md#targeted-split) uses [56 observed RomFS files](shader_files.tsv) out of 3,728 on 1.2.2. A full split took 4.5 s and the targeted one 2.1 s on a PC; the targeted tables match the full scan's and the profile's byte for byte.
+
+## Update 1.1.0
+
+From upstream PR #3019 (sin probar en 3decker-NX: upstream ran it on an AYN Thor; not run on our build).
+
+Update 1.1.0 (`v65536`) has its own `main` (`891687f016a18f1773d4a88ebf8a973c`) and 1.2.2's `sdk` (`204eaef83fe5e5617d0787c8ef01a080`). The profile registers it with 1.2.2's settings; no row is keyed by `main`'s build, so nothing else changes. Its shader set is not 1.2.2's, so 1.1.0 stays outside `shader_versions` and its build takes the full scan.
+
+**On the AYN Thor.** Snapdragon 8 Gen 2 (Adreno 740), 16 GB, Android 13, Turnip T30 (26.3.0): built on the phone, played from a 1.1.0 save on the World 1 map at 59.5 fps with no frame over 17 ms.
