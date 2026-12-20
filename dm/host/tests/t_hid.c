@@ -284,6 +284,15 @@ static void t_assign(void) {
     CHECK(assign_calls == 5 && assign_op == DM_PAD_DISCONNECT && assign_a == 0, "docked: DisconnectNpad(No1) lets player 1's controller go");
     h_hid_Disconnect(&(uint32_t){NPAD_HANDHELD});
     CHECK(assign_calls == 5, "docked: the Handheld npad has no player");
+    // An npad with no controller: the front end still hears of it, but no style event is signalled, again and again (Mario vs. Donkey Kong, reports issue #65)
+    void *ev2 = (void *)0x2222; h_hid_BindStyleEv(&(uint32_t){2}, ev2, 0);
+    dm_pad_players(1); g_signals = 0;
+    for (int i = 0; i < 3; i++) h_hid_Disconnect(&(uint32_t){2});
+    CHECK(assign_calls == 8 && g_signals == 0, "DisconnectNpad(No3) with no controller on player 3: no style event");
+    dm_pad_players(1u | 1u << 2); g_signals = 0;
+    h_hid_Disconnect(&(uint32_t){2});
+    CHECK(assign_calls == 9 && g_signals == 1 && g_signalled == ev2, "DisconnectNpad(No3) with player 3's controller: its style event");
+    dm_pad_players(1); atomic_store(&g_style_ev[2], NULL);
     dm_pad_assign_callback(NULL); g_mode = 1;
 }
 static void t_join(void) {
