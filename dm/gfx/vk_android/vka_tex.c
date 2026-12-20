@@ -36,7 +36,9 @@
 #include "vka_cubeview.h"   // PEANUTS(upstream-candidate): a cube view's layers, NVN cubes as Vulkan faces (view_of, storage_subres)
 #include "vka_relist.h"   // a sampled view in a format the image's list lacks: the image remade with it (img_relist; dm/host/tests/t_android_relist.c)
 #include "vka_sparse_plain.h"   // PEANUTS: profile sparse_plain_all, on by default (storage_mode, mirror_mip_storage, vka_tex_mirror_mip)
+#include "vka_mirror_grid.h"
 #include "vka_block_linear_spv.h"   // PEANUTS: the block-linear write-back shader (block_linear.comp)
+#include "vka_mirror_grid.h"   // PEANUTS: a large buffer-to-texture mirror over two dispatch dimensions (DM_VK_B2T_GRID)
 #include "../nvn/nvn_tex.h"
 #include "vka_imgfam.h"   // image families: live resolution variants share one allocation (DM_VK_IMG_FAMILY)
 _Static_assert(VKIF_NVN_TARGET_2D == NVN_TEXTURE_TARGET_2D && VKIF_NVN_FLAGS == (NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_COMPRESSIBLE)
@@ -414,14 +416,12 @@ static int same_shape(const vka_img *a, const tex_t *t, const vka_fmt *f, int le
 // format and size takes the other format in its list (MUTABLE_FORMAT; that image loses UBWC). The pairs are kept in $DM_TEMP/vk_view_formats.txt, so the next run makes
 // the image right from its first use. Meanwhile the texture gets its own image (same_shape), and a view keeps the fallback to the image's own format ([RED]) for the life
 // of an image made before the pair was learned (its views are in use; replacing it would mean rebinding every view and descriptor); so it stays in a run without DM_TEMP,
-// once the table is full (64 pairs) or with VL_PER_IMAGE formats learned for that image format and size.
+// once the table is full or with VL_PER_IMAGE formats learned for that image format and size.
 // A pair is taken (learned, or read from the file) only when both formats are uncompressed colour formats (kind 0) of one texel size: a format list may hold only formats
 // compatible with the image's, and a bad pair in the file (an older build's, a hand edit) would break that rule on every image of its format in every run. The file is
 // written whole (a temporary file renamed over it), so a run that ends while writing leaves the old one. DM_VK_VIEW_LEARN=0: nothing learned or read (views in the image's
 // own format, as before)
-typedef struct { VkFormat a, b; uint32_t w, h; uint8_t run; } vlearn;   // PEANUTS: run: learned for this run only, not written (vka_tex_id_view_decl)
-enum { NVL = 64 };
-static vlearn g_vl[NVL]; static int g_nvl, g_vl_loaded; static char g_vl_path[1024]; static pthread_mutex_t g_vlmu = PTHREAD_MUTEX_INITIALIZER;
+static vka_fmtlist_table g_vl; static int g_vl_loaded; static char g_vl_path[1024]; static pthread_mutex_t g_vlmu = PTHREAD_MUTEX_INITIALIZER;   // PEANUTS: pairs (vka_fmtlist.h); run: learned for this run only, not written (vka_tex_id_view_decl) static char g_vl_path[1024]; static pthread_mutex_t g_vlmu = PTHREAD_MUTEX_INITIALIZER;
 enum { VL_PER_IMAGE = VKFL_MAX };   // learned formats one image takes at most (vka_img.fl.x)   // under g_vlmu
 static int vl_bytes(VkFormat v) {   // bytes per texel of an uncompressed colour (kind 0..2) format of the textures (an image's own format or its sRGB view format), else 0
     for (int nf = 1; nf < 0x100; nf++) {
@@ -436,7 +436,7 @@ static void vl_save(void) {   // caller holds g_vlmu
     if (!g_vl_path[0]) return;
     char tmp[1100]; snprintf(tmp, sizeof tmp, "%s.%d.tmp", g_vl_path, (int)getpid());
     FILE *f = fopen(tmp, "we"); if (!f) { VRED("learned view formats: cannot write %s (errno %d): the pairs learned now are not kept", tmp, errno); return; }
-    for (int i = 0; i < g_nvl; i++) if (!g_vl[i].run) fprintf(f,"%u %u %u %u\n", (unsigned)g_vl[i].a, (unsigned)g_vl[i].b, g_vl[i].w, g_vl[i].h);   // PEANUTS: run-only pairs (vka_tex_id_view_decl) are not written to the learned-formats file
+    for (int i = 0; i < g_vl.count; i++) if (!g_vl.pairs[i].run) fprintf(f,"%u %u %u %u\n", (unsigned)g_vl.pairs[i].a, (unsigned)g_vl.pairs[i].b, g_vl.pairs[i].w, g_vl.pairs[i].h);   // PEANUTS: run-only pairs (vka_tex_id_view_decl) are not written to the learned-formats file
     int bad = fflush(f) != 0 || ferror(f); bad |= fclose(f) != 0;
     if (bad || rename(tmp, g_vl_path)) { VRED("learned view formats: cannot write %s (errno %d): the pairs learned now are not kept", g_vl_path, errno); unlink(tmp); }
 }
@@ -446,17 +446,16 @@ static void vl_load(void) {   // caller holds g_vlmu
     snprintf(g_vl_path, sizeof g_vl_path, "%s/vk_view_formats.txt", t);
     FILE *f = fopen(g_vl_path, "re"); if (!f) return;
     char ln[128]; int dropped = 0;
-    while (g_nvl < NVL && fgets(ln, sizeof ln, f)) {
+    while (g_vl.count < VKA_FMTLIST_PAIRS && fgets(ln, sizeof ln, f)) {
         unsigned a, b, w, h; char more;
         if (sscanf(ln, "%u %u %u %u %c", &a, &b, &w, &h, &more) != 4 || (!w) != (!h) || !vl_pair_ok((VkFormat)a, (VkFormat)b)) { dropped++; continue; }
-        int dup = 0, same = 0;
-        for (int i = 0; i < g_nvl; i++) { dup |= g_vl[i].a == (VkFormat)a && g_vl[i].b == (VkFormat)b && g_vl[i].w == w && g_vl[i].h == h; same += g_vl[i].a == (VkFormat)a && g_vl[i].w == w && g_vl[i].h == h; }
-        if (dup || same >= VL_PER_IMAGE) { dropped++; continue; }
-        g_vl[g_nvl++] = (vlearn){(VkFormat)a, (VkFormat)b, w, h};
+        int result = vka_fmtlist_learn(&g_vl, (vka_fmtlist_pair){a, b, w, h, 0});
+        if (result == VKA_FMTLIST_FULL) { VRED("learned view formats: no room to finish loading %s", g_vl_path); fclose(f); g_vl_path[0] = 0; return; }
+        if (result != VKA_FMTLIST_ADDED) dropped++;
     }
     fclose(f);
-    if (g_nvl || dropped) VLOG("learned view formats %s: %d pairs (images of those formats and sizes take the second format in their format list)%s", g_vl_path, g_nvl,
-                               dropped ? "; dropped lines that are not a pair of uncompressed colour formats of one texel size, duplicates and those past 4 for one format and size (the file is written again without them)" : "");
+    if (g_vl.count || dropped) VLOG("learned view formats %s: %d pairs (images of those formats and sizes take the second format in their format list)%s", g_vl_path, g_vl.count,
+                               dropped ? "; dropped lines that are not a pair of uncompressed colour formats of one texel size, duplicates and those past the per-image limit (the file is written again without them)" : "");
     if (dropped) vl_save();
 }
 // img: the texture has image intent (NVN_TEXTURE_FLAGS_IMAGE, or bound to an image slot): it also takes the pairs learned from shader-image views, which are kept for every
@@ -466,19 +465,18 @@ static void vl_load(void) {   // caller holds g_vlmu
 static int vl_formats(VkFormat a, uint32_t w, uint32_t h, int img, VkFormat *out, int max) {   // caller holds g_vlmu
     if (!VKA_ENV("DM_VK_VIEW_LEARN", 1)) return 0;
     vl_load(); int n = 0;
-    for (int i = 0; i < g_nvl && n < max; i++) if (g_vl[i].a == a && ((g_vl[i].w == w && g_vl[i].h == h) || (img && !g_vl[i].w && !g_vl[i].h))) { int dup = 0; for (int k = 0; k < n; k++) dup |= out[k] == g_vl[i].b; if (!dup) out[n++] = g_vl[i].b; }   // (vl_learn and vl_load keep at most VL_PER_IMAGE a format and size)
+    for (int i = 0; i < g_vl.count && n < max; i++) if (g_vl.pairs[i].a == (uint32_t)a && ((g_vl.pairs[i].w == w && g_vl.pairs[i].h == h) || (img && !g_vl.pairs[i].w && !g_vl.pairs[i].h))) { int dup = 0; for (int k = 0; k < n; k++) dup |= out[k] == (VkFormat)g_vl.pairs[i].b; if (!dup) out[n++] = (VkFormat)g_vl.pairs[i].b; }   // (vl_learn and vl_load keep at most VL_PER_IMAGE a format and size)
     return n;
 }
 static int vl_learn(VkFormat a, VkFormat b, uint32_t w, uint32_t h) {   // caller holds g_vlmu; 1 = new
     if (!VKA_ENV("DM_VK_VIEW_LEARN", 1) || !vl_pair_ok(a, b)) return 0;
     vl_load();
-    int same = 0;
-    for (int i = 0; i < g_nvl; i++) { if (g_vl[i].a == a && g_vl[i].b == b && g_vl[i].w == w && g_vl[i].h == h) return 0; same += g_vl[i].a == a && g_vl[i].w == w && g_vl[i].h == h; }
-    if (g_nvl == NVL || same >= VL_PER_IMAGE) {
-        static int nr; if (nr++ < 4) VRED("learned view formats: VkFormat %d as a view of VkFormat %d (%ux%u) not learned: %s", b, a, w, h, same >= VL_PER_IMAGE ? "that image format and size has its most already" : "the table is full (64 pairs)");
+    int result = vka_fmtlist_learn(&g_vl, (vka_fmtlist_pair){(uint32_t)a, (uint32_t)b, w, h, (uint8_t)t_vl_run});   // PEANUTS: t_vl_run
+    if (result == VKA_FMTLIST_DUPLICATE) return 0;
+    if (result != VKA_FMTLIST_ADDED) {
+        static int nr; if (nr++ < 4) VRED("learned view formats: VkFormat %d as a view of VkFormat %d (%ux%u) not learned: %s", b, a, w, h, result == VKA_FMTLIST_IMAGE_FULL ? "that image format and size has its most already" : "no room in the table");
         return 0;
     }
-    g_vl[g_nvl++] = (vlearn){a, b, w, h, (uint8_t)t_vl_run};   // PEANUTS: t_vl_run
     if (!t_vl_run) vl_save();
     return 1;
 }
@@ -754,7 +752,8 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     }
     int fresh = 0;
     if (zs && mt != UINT32_MAX) {   // the key: the whole create info (ALIAS_BIT in its flags), the format list, the memory type and requirements (images that may alias consistently)
-        struct { VkImageCreateFlags fl; VkFormat f; VkImageType it; uint32_t w, h, dp, lv, ly, sm; VkImageUsageFlags u; uint32_t mt, nfl; VkFormat fls[6]; VkDeviceSize size, al; } k;
+        struct { VkImageCreateFlags fl; VkFormat f; VkImageType it; uint32_t w, h, dp, lv, ly, sm; VkImageUsageFlags u; uint32_t mt, nfl; VkFormat fls[2 + VKFL_MAX]; VkDeviceSize size, al; } k;
+        _Static_assert(sizeof k <= VKZ_KEY, "zero-shared image key");
         memset(&k, 0, sizeof k);
         k.fl = fl; k.f = f->vk; k.it = it; k.w = im->w; k.h = im->h; k.dp = im->depth; k.lv = im->levels; k.ly = im->layers; k.sm = im->samples; k.u = u; k.mt = mt; k.size = mr.size; k.al = mr.alignment;
         if (ci.pNext) { k.nfl = (uint32_t)nfl; memcpy(k.fls, fls, (size_t)nfl * sizeof *fls); }
@@ -772,9 +771,10 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
             if (!vk.vkCreateImage(V.dev, &pci, NULL, &probe)) { VkMemoryRequirements pr; vk.vkGetImageMemoryRequirements(V.dev, probe, &pr); vk.vkDestroyImage(V.dev, probe, NULL);
                 if ((pr.memoryTypeBits >> mt & 1) && pr.size > cap) cap = pr.size; }
         }
-        struct { uint64_t pool, pgen; int64_t off; uint32_t nf, vf, u, fl, mt, nfl, unc, pad; VkFormat fls[6]; } k;
+        struct { uint64_t pool, pgen; int64_t off; uint32_t nf, vf, u, fl, mt, nfl, unc, pad; VkFormat fls[2 + VKFL_MAX]; } k;
+        _Static_assert(sizeof k <= VKIF_KEY, "image family key");
         memset(&k, 0, sizeof k); k.pool = (uint64_t)(uintptr_t)t->pool; k.pgen = im->pgen; k.off = t->off; k.nf = d->format; k.vf = (uint32_t)f->vk; k.u = u; k.fl = fl; k.mt = mt; k.unc = 1;
-        if (nfl) { k.nfl = (uint32_t)nfl; memcpy(k.fls, fls, (size_t)(nfl < 6 ? nfl : 6) * sizeof *fls); }
+        if (nfl) { k.nfl = (uint32_t)nfl; memcpy(k.fls, fls, (size_t)nfl * sizeof *fls); }
         if (!vka_imem_bind_fam(im->img, mt, &mr, cap, &k, (uint32_t)sizeof k, &im->m, &ffresh, &fgrew) && im->m.fam) {
             fam = 1;
             static _Atomic int n; if (atomic_fetch_add(&n, 1) < 32)
@@ -1004,7 +1004,7 @@ typedef struct { uint64_t lo, hi, src, seq, fence; uint32_t kind, value; uint8_t
 static gw_t *g_gw; static int g_ngw, g_gwcap; static uint64_t g_gwseq = 1, g_gw_over, g_gw_late;
 static _Atomic uint64_t g_gwseq_atom = 1; static _Atomic int g_ngw_atom;   // PEANUTS: lock-free mirrors of g_gwseq and g_ngw (updated under g_tmu)
 // PEANUTS begin: lock-free 64-KiB chunk bloom filter + 16-entry wide-range table for g_gw (g_gwf) and storage-texel-buffer writes (g_gwtbf)
-enum { GW_BM_BITS = 4096, GW_BM_WORDS = GW_BM_BITS / 64, GW_WIDE_MAX = 16, GW_WIDE_BYTES = 4u << 20 };
+enum { GW_BM_BITS = 4096, GW_BM_WORDS = GW_BM_BITS / 64, GW_WIDE_MAX = 64, GW_WIDE_BYTES = 4u << 20 };
 typedef struct {
     _Atomic uint64_t bm[GW_BM_WORDS];
     uint64_t wlo[GW_WIDE_MAX], whi[GW_WIDE_MAX];
@@ -1114,6 +1114,7 @@ int vka_tex_gw_tbuf_pending(uint64_t addr, uint64_t n) {
     // (none kept: nothing to look for. Most games never store through a texel buffer, and this is asked for every read-only texel buffer of every draw. The stores
     // are recorded by the thread that asks, so a count read as 0 here is 0)
     if (!atomic_load_explicit(&g_gw_tb, memory_order_relaxed)) return 0;
+    if (!addr && n == UINT64_MAX) return 1;
     if (!gwf_may_hit(&g_gwtbf, addr, n)) return 0;   // PEANUTS: lock-free chunk filter
     pthread_mutex_lock(&g_tmu);
     // The newest completed fence as this submission's prepare read it (g_gw_done), not as it is now: the fence watcher raises it at any moment, and an answer that
@@ -3347,7 +3348,14 @@ int vka_tex_b2t_mirror(VkCommandBuffer cb, const vka_img *im, const tex_t *t, un
     if (!gobs) B2T_SKIP("no GOBs");
     if (row % 4 || row < row_bytes || row_bytes % 4 || soff % 4) B2T_SKIP("source: row %zu (level row %u), source offset %#llx", row, row_bytes, (unsigned long long)soff);
     if (base + bytes > t->L.size) B2T_SKIP("level storage %#llx + %#llx beyond the texture's %#llx", (unsigned long long)base, (unsigned long long)bytes, (unsigned long long)t->L.size);
-    if (groups > V.props.limits.maxComputeWorkGroupCount[0]) B2T_SKIP("%llu workgroups, limit %u", (unsigned long long)groups, V.props.limits.maxComputeWorkGroupCount[0]);
+    // A 16 MiB level takes 65536 groups, one more than some devices allow along X.
+    uint32_t max_x = V.props.limits.maxComputeWorkGroupCount[0];
+    uint32_t gx = (uint32_t)groups, gy = 1;
+    if (groups > max_x) {
+        if (!VKA_ENV("DM_VK_B2T_GRID", 0)) B2T_SKIP("%llu workgroups, limit %u", (unsigned long long)groups, max_x);
+        if (!vka_mirror_grid(groups, max_x, V.props.limits.maxComputeWorkGroupCount[1], &gx, &gy))
+            B2T_SKIP("%llu workgroups exceed the dispatch grid", (unsigned long long)groups);
+    }
     if (!tiled_wb_pipeline()) B2T_SKIP("the block-linear pipeline was not made");
     VkDeviceSize align = V.props.limits.minStorageBufferOffsetAlignment, dst_off = 0, so = soff; VkBuffer dst;
     if (!vka_addr((uintptr_t)t->mem + base, bytes, &dst, &dst_off, NULL)) B2T_SKIP("the level storage %p + %#llx (%#llx bytes) is not in placed guest RAM", (void *)t->mem, (unsigned long long)base, (unsigned long long)bytes);   // PEANUTS(upstream-candidate): the level alone, not all of the texture: what a lazily placed pool has placed in one piece
@@ -3364,7 +3372,7 @@ int vka_tex_b2t_mirror(VkCommandBuffer cb, const vka_img *im, const tex_t *t, un
     vk.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_tiled_wb_pipe);
     vk.vkCmdPushDescriptorSetKHR(cb, VK_PIPELINE_BIND_POINT_COMPUTE, g_tiled_wb_layout, 0, 2, writes);
     vk.vkCmdPushConstants(cb, g_tiled_wb_layout, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof g, g);
-    vk.vkCmdDispatch(cb, (uint32_t)groups, 1, 1);
+    vk.vkCmdDispatch(cb, gx, gy, 1);
     // PEANUTS(upstream-candidate): recorded between the game's dispatches (copy_bt), so their last compute push is no longer what is bound (another layout disturbs set 0): the next
     // dispatch pushes again (vka_draw.c push_same), as after nf_pass and the NaN scan. Without it a dispatch with the same descriptors as the one before the copy
     // ran with this pass's two storage buffers bound
@@ -3712,9 +3720,18 @@ void mtl_tex_write_region(const tex_t *t, unsigned level, unsigned layer0, const
         return;
     }
     vka_img *owner = im->par ? im->par : im;   // PEANUTS(upstream-candidate)
-    if (im->gpu_owned || owner->gpu_owned || img_pool_dead(im)) {
-        pthread_mutex_unlock(&g_tmu);
-        return;
+    if (img_pool_dead(im)) { pthread_mutex_unlock(&g_tmu); return; }
+    if (im->gpu_owned || owner->gpu_owned) {
+        // A complete WriteTexels replaces even a GPU clear (the movie decoder writes this way). Only take
+        // ownership when this one write supplies every texel, with no parent, scaling or format conversion.
+        if (im->par || im->nkids || im->base || im->rsc || im->is_video || im->gl_ahb || im->vpool || im->f.kind >= 3 ||
+            im->levels != 1 || im->layers != 1 || im->depth != 1 || im->samples != 1 ||
+            level || layer0 || r->xoffset || r->yoffset || r->zoffset || r->depth != 1 ||
+            r->width <= 0 || r->height <= 0 || (uint32_t)r->width != im->w || (uint32_t)r->height != im->h) {
+            pthread_mutex_unlock(&g_tmu);
+            return;
+        }
+        im->gpu_owned = 0;
     }
     // A texture the game updates through WriteTexels gets its content from those writes (the region copies below, or a whole re-upload): it stops following its pages. Tracking
     // it write-protected the pool memory around it, which is shared with command memory, and a large atlas faulted tens of thousands of times (Splatoon Raiders: 57,000 faults,
@@ -5464,6 +5481,7 @@ void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence) {   // PEANUTS: image r
                 qsort(by, (size_t)nby, sizeof *by, img_by_mem);
             }
         }
+        int had_tb = atomic_load_explicit(&g_gw_tb, memory_order_relaxed) != 0;
         for (int i = 0; i < g_ngw; i++) {
             gw_t *w = &g_gw[i];
             if (!w->fence || w->fence > done) { g_gw[k++] = *w; continue; }
@@ -5483,12 +5501,16 @@ void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence) {   // PEANUTS: image r
             free(w->data);
         }
         #undef GW_TAKES
-        if (k != g_ngw) { g_ngw = k; for (int x = 0; x < GWIX_N; x++) vksx_clear(&g_gwix[x]); gwix_index_from(0); }   // PEANUTS: (gwix)
-        // PEANUTS: rebuild chunk bloom filters from remaining pending writes
-        gwf_clear(&g_gwf); gwf_clear(&g_gwtbf);
-        for (int i = 0; i < g_ngw; i++) {
-            gwf_add(&g_gwf, g_gw[i].lo, g_gw[i].hi);
-            if (g_gw[i].kind == GW_OPAQUE && g_gw[i].value) gwf_add(&g_gwtbf, g_gw[i].lo, g_gw[i].hi);
+        if (k != g_ngw) {   // PEANUTS: (gwix)
+            g_ngw = k;
+            for (int x = 0; x < GWIX_N; x++) vksx_clear(&g_gwix[x]);
+            gwix_index_from(0);
+            // PEANUTS: rebuild chunk bloom filters from remaining pending writes
+            gwf_clear(&g_gwf); if (had_tb) gwf_clear(&g_gwtbf);
+            for (int i = 0; i < g_ngw; i++) {
+                gwf_add(&g_gwf, g_gw[i].lo, g_gw[i].hi);
+                if (g_gw[i].kind == GW_OPAQUE && g_gw[i].value) gwf_add(&g_gwtbf, g_gw[i].lo, g_gw[i].hi);
+            }
         }
         atomic_store_explicit(&g_ngw_atom, g_ngw, memory_order_release);   // PEANUTS
     }

@@ -16,7 +16,7 @@ final class SaveNotice {
                           : "Could not save: the phone's storage is full. Free some storage space; your last save is kept.";
             case 1: case 13:     // EPERM, EACCES
                 return es ? "No se pudo guardar: la app no puede escribir en la carpeta de guardado. Tu último guardado se conserva."
-                          : "Could not save: the app may not write to the save folder. Your last save is kept.";
+                          : "Could not save: the app is not allowed to write to the save folder. Your last save is kept.";
             case 30:             // EROFS
                 return es ? "No se pudo guardar: el almacenamiento es de solo lectura. Tu último guardado se conserva."
                           : "Could not save: the storage is read-only. Your last save is kept.";

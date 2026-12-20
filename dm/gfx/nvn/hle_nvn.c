@@ -828,7 +828,8 @@ NVN(nvnTextureBuilderGetStorageAlignment, size_t, const NVNtextureBuilder *b) {
 // levels) − storage(numTiledLevels levels) and allocates it from its heap at boot (main+0x1f1a688); unimplemented, the count was stack garbage and it asked for the whole 1.75 GB texture twice
 static void sparse_layout(const nvn_texdesc *d, NVNtextureSparseTileLayout *o) {
     uint32_t tw, th, td; memset(o, 0, sizeof *o);
-    o->numTiledLevels = nvn_tex_sparse_tiles(d, &tw, &th, &td); o->tileWidth = (int)tw; o->tileHeight = (int)th; o->tileDepth = (int)td;
+    o->numTiledLevels = nvn_tex_sparse_tiles(d, &tw, &th, &td);
+    if (o->numTiledLevels > 0) { o->tileWidth = (int)tw; o->tileHeight = (int)th; o->tileDepth = (int)td; }
 }
 NVN(nvnTextureBuilderGetSparseTileLayout, void, const NVNtextureBuilder *b, NVNtextureSparseTileLayout *o) { sparse_layout(&((const tex_builder_t *)b)->d, o); }
 #define TX(t) ((tex_t *)(t))
@@ -1657,7 +1658,8 @@ NVN(nvnCommandBufferEndRecording, NVNcommandHandle, NVNcommandBuffer *c) {
 NVN(nvnCommandBufferIsRecording, NVNboolean, const NVNcommandBuffer *c) { return ((const cmd_t *)c)->recording != 0; }
 // PEANUTS begin: CopyCommands copies, as in NVN. The game may record over the source's command memory as soon as the copy is made; a CALL into it, read a frame
 // later by the Android replay worker, found other records there (Unicorn Overlord: a record size of pixel data, then a jump into unmapped memory). Inline replay
-// read the CALL at submit time, before the game reused the memory. The source's records are copied into this buffer up to its END, across its JUMPs.
+// read the CALL at submit time, before the game reused the memory. The source's records are copied into this buffer up to its END, across its JUMPs, and a
+// copied record's pointers to the program or textures it carries name its own copies (nvn_capture.c cap_rec_moved, GitHub issue #3304).
 // The largest record the host records: an uniform update of the NVN limit (64 KiB) and its header. A larger size is stale memory, never a record
 enum { CMD_COPY_REC_MAX = (64 << 10) + 64 };
 static void cmd_copy_list(cmd_t *o, const uint8_t *s) {
@@ -1673,7 +1675,8 @@ static void cmd_copy_list(cmd_t *o, const uint8_t *s) {
             static int once; if (!once++) LOG("[RED] CopyCommands: record %u of the source list at %p is not a record (op %u, size %u): the copy stops there", n, (const void *)s, h.op, h.size);
             return;
         }
-        memcpy(cmd_alloc(o, h.size), s, h.size);
+        uint8_t *d = cmd_alloc(o, h.size); memcpy(d, s, h.size);
+        cap_rec_moved(h.op, d + 8, s + 8, h.size);   // the copies a record carries (its program, its textures) are the copy's own, not the source's the game records over
         s += h.size;
     }
 }
@@ -1801,11 +1804,27 @@ NVN(nvnCommandBufferSetScissor, void, NVNcommandBuffer *c, int x, int y, int w, 
     *REC(c, OP_SCISSOR, p_scissor) = (p_scissor){x, y, w, h}; }
 NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) {
     *REC(c, OP_DEPTH_RANGE, p_depth_range) = (p_depth_range){n, f}; }
-// The record binds its own copy of the program and its keys (nvn_progsnap.h): the game may finalize the program and reuse its memory before the replay reads the record
+// The record binds a copy of the program and its keys (nvn_progsnap.h): the game may finalize the program and reuse its memory before the replay reads the record.
+// The copy is the host's, one per program serial (ps_bind), and the record is 16 bytes: a copy inside the record took the game's command memory, and DRAGON QUEST XI S's
+// pipeline command buffer, a fixed block whose memory callback asserts, ran out ("PSO CommandMemory OOM Event")
+static pthread_mutex_t g_ps_mu = PTHREAD_MUTEX_INITIALIZER; static plat_ptrmap_t *g_ps; static prog_snap_chunk *g_ps_chunks; static unsigned g_ps_n;
+static const prog_t *ps_bind(const prog_t *g) {
+    if (!g || g->magic != PROG_MAGIC) return g;
+    uint8_t key[6][8]; uint8_t ok = pk_copy(g, key); const uint8_t (*kp)[8] = ok ? (const uint8_t (*)[8])key : NULL;
+    pthread_mutex_lock(&g_ps_mu);
+    if (!g_ps) g_ps = plat_ptrmap_create();
+    prog_snap_t *s = (prog_snap_t *)plat_ptrmap_get(g_ps, pk_id(g)); unsigned n = 0;
+    if (!s || !nvn_prog_snap_same(s, g, kp, ok)) {
+        if ((s = nvn_prog_snap_new(&g_ps_chunks))) { nvn_prog_snap(s, g, kp, ok); plat_ptrmap_set(g_ps, pk_id(g), s); n = ++g_ps_n; }
+    }
+    pthread_mutex_unlock(&g_ps_mu);
+    if (n && (n & (n - 1)) == 0 && n >= 4096) LOG("[nvn] program copies for BindProgram records: %u so far (%.1f MiB)", n, n * sizeof(prog_snap_t) / 1048576.0);
+    return s ? &s->p : g;
+}
 NVN(nvnCommandBufferBindProgram, void, NVNcommandBuffer *c, const NVNprogram *p, int stages) {
-    p_bind_program *r = (p_bind_program *)rec(c, OP_BIND_PROGRAM, SNAP_OFF(p_bind_program) + sizeof(prog_snap_t));
-    const prog_t *g = (const prog_t *)p; uint8_t key[6][8]; uint8_t ok = g && g->magic == PROG_MAGIC ? pk_copy(g, key) : 0;
-    r->prog = nvn_prog_snap((prog_snap_t *)((uint8_t *)r + SNAP_OFF(p_bind_program)), g, ok ? (const uint8_t (*)[8])key : NULL, ok); r->stages = stages;
+    p_bind_program *r = REC(c, OP_BIND_PROGRAM, p_bind_program);
+    const prog_t *g = (const prog_t *)p;
+    r->prog = ps_bind(g); r->stages = stages;
     if (g && r->prog == g) { static int red;
         if (red++ < 4) LOG("[RED] BindProgram of an object that is no initialized program (magic %08x): recorded as is; the replay skips its draws while it is not one", g->magic); }
 }
@@ -1857,8 +1876,7 @@ NVN(nvnCommandBufferBindStorageBuffer, void, NVNcommandBuffer *c, NVNshaderStage
 NVN(nvnCommandBufferBindStorageBuffers, void, NVNcommandBuffer *c, NVNshaderStage st, int first, int n, const NVNbufferRange *rg) {
     for (int i = 0; i < n; i++) { ssbo_slot_check(st, first + i); shp_bind(SHK_SSBO, rg[i].address, rg[i].size); *REC(c, OP_BIND_SSBO, p_bind_buf) = (p_bind_buf){st, first + i, rg[i].address, rg[i].size}; }
 }
-static p_bind_handles *bind_handles(NVNcommandBuffer *c, int op, int st, int first, int n, const uint64_t *h) {
-    if (n < 0 || n > 32) { LOG("[RED] bind handle count %d", n); return NULL; }
+static p_bind_handles *bind_handles_one(NVNcommandBuffer *c, int op, int st, int first, int n, const uint64_t *h) {   // one 32-handle record (split by bind_handles below)
     p_bind_handles *r = RECN(c, op, p_bind_handles, h, n); r->stage = st; r->first = first; r->n = n; r->defer = 0; r->src = 0;
     // The driver writes each handle into the c2 table as a 32-bit word (texture ID in bits 0-19, sampler ID in bits 20-31), so the GPU never sees the upper half of the 64-bit handle.
     // EA SPORTS FC 27 binds separate textures with bit 32 set (0x1000001d1): read whole, its sampler ID was 4096, beyond any pool, where the GPU reads sampler 0
@@ -1875,6 +1893,22 @@ static p_bind_handles *bind_handles(NVNcommandBuffer *c, int op, int st, int fir
     }
 #endif   // PEANUTS(upstream-candidate): Vulkan resolves the original handles against the queue's pools at replay.
     return r;
+}
+// NVN allows binding up to 128 handles in one call (MLB The Show 26 binds 119-121 at once); split into 32-handle records so p_bind_handles stays 280 bytes
+// The replay's tables (vka_bind.h): texture slots of a stage 0-255 (combined, then separate from NVN_SEPTEX_SLOT0), samplers 128, images 32. A bind past its table is clamped here, with a log line
+#define BIND_TEX_SLOTS (NVN_SEPTEX_SLOT0 + DMSH_C2_SEP_SLOTS)
+#define BIND_SAMP_SLOTS 128
+#define BIND_IMG_SLOTS 32
+static int bind_handles_clamp(int op, int st, int first, int n) {
+    int lim = op == OP_BIND_SAMP ? BIND_SAMP_SLOTS : op == OP_BIND_IMG ? BIND_IMG_SLOTS : BIND_TEX_SLOTS;
+    if (n >= 0 && first >= 0 && first + n <= lim) return n;
+    static _Atomic int nr;
+    if (atomic_fetch_add(&nr, 1) < 8) LOG("[RED] %s bind of stage %d first %d count %d: the host keeps %d, the part past it is dropped", op == OP_BIND_SAMP ? "sampler" : op == OP_BIND_IMG ? "image" : "texture", st, first, n, lim);
+    return n < 0 || first < 0 || first >= lim ? 0 : lim - first;
+}
+static void bind_handles(NVNcommandBuffer *c, int op, int st, int first, int n, const uint64_t *h) {
+    n = bind_handles_clamp(op, st, first, n);
+    for (int o = 0; o < n; o += 32) { int k = n - o > 32 ? 32 : n - o; bind_handles_one(c, op, st, first + o, k, h + o); }
 }
 // Image (writable texture): handle = texture pool index (GetImageHandle returns it as-is; RegisterImage writes the same table as RegisterTexture)
 NVN(nvnCommandBufferBindImages, void, NVNcommandBuffer *c, NVNshaderStage st, int first, int n, const NVNimageHandle *h) {
@@ -2970,11 +3004,85 @@ NVN(nvnQueuePresentTexture, void, NVNqueue *q, NVNwindow *w, int idx) {
 typedef struct { NVNdevice *dev; const pool_t *pool; int64_t off; uint64_t size; } buf_builder_t;   FITS(buf_builder_t, NVNbufferBuilder);
 // Guest ring allocators write offset/size directly at +0x18/+0x20 (issue #723).
 // The intervening driver bytes have no host meaning; keep them reserved.
-typedef struct { uint32_t magic; const pool_t *pool; uint8_t reserved[8]; int64_t off; uint64_t size; } buf_t; FITS(buf_t, NVNbuffer);
+typedef struct { uint32_t magic; const pool_t *pool; int32_t idx; uint8_t reserved[4]; int64_t off; uint64_t size; } buf_t; FITS(buf_t, NVNbuffer);   // idx: this buffer's slot in g_bufreg (bufreg_put's O(1) fast path), -1 before registered
+
 _Static_assert(offsetof(buf_t, off) == 0x18, "NVNbuffer guest offset");
 _Static_assert(offsetof(buf_t, size) == 0x20, "NVNbuffer guest size");
 #define BB(b) ((buf_builder_t *)(b))
 #define BF(b) ((const buf_t *)(b))
+// ---------- Live buffer objects by GPU address (nvn_buf_span) ----------
+// The size a storage buffer was declared with, for a shader that reaches it through a pointer in its uniform buffer (DMSH_VK_KIND_SBUF_UBO: the bind carries the address
+// only, vka_bind.c r.size = 0). Without it the Vulkan replay tracked the whole rest of the placed memory chunk as written into by every store of such a shader
+// (stage_writes, vka_draw.c), and re-uploaded every CPU-backed texture later in that chunk after each submission: Wolfenstein II: The New Colossus re-uploaded 219 MB
+// of textures 25 times a frame (262,144+ re-uploads, texture prepare 24-30 ms, 22-27 fps, GPU mostly idle). A buffer object made by nvnBufferInitialize has the size.
+typedef struct { const void *obj; uint64_t addr, size; } bufreg_t;
+static bufreg_t *g_bufreg; static int g_nbufreg, g_bufreg_cap; static pthread_mutex_t g_bufreg_mu = PTHREAD_MUTEX_INITIALIZER;
+static _Atomic uint32_t g_bufreg_gen;
+static void bufreg_put(const void *obj, uint64_t addr, uint64_t size) {
+    if (!obj || !size || !addr) return;
+    pthread_mutex_lock(&g_bufreg_mu);
+    int i = ((const buf_t *)obj)->idx;   // O(1) fast path: the buffer remembers its slot; realloc keeps slot indices, bufreg_del repoints a swapped-in entry
+    if (i >= 0 && i < g_nbufreg && g_bufreg[i].obj == obj) {
+        // Already registered. The render thread calls this every GetAddress; an unchanged entry must not touch the array again, and above all must not bump g_bufreg_gen:
+        // a bump per call invalidated nvn_buf_span's cache on the replay thread and turned a 300-frame window into a ~24 ms/frame mutex + linear scan + cache-line ping-pong.
+        if (g_bufreg[i].addr != addr || g_bufreg[i].size != size) {
+            g_bufreg[i].addr = addr; g_bufreg[i].size = size;
+            atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release);
+        }
+        pthread_mutex_unlock(&g_bufreg_mu);
+        return;
+    }
+    for (i = 0; i < g_nbufreg; i++) if (g_bufreg[i].obj == obj) break;   // stale index (the array was reorganized): find it, then cache the slot again
+    if (i == g_nbufreg) {
+        if (g_nbufreg == g_bufreg_cap) {
+            int nc = g_bufreg_cap ? g_bufreg_cap * 2 : 256; bufreg_t *np = realloc(g_bufreg, (size_t)nc * sizeof *np);
+            if (!np) { pthread_mutex_unlock(&g_bufreg_mu); return; }
+            g_bufreg = np; g_bufreg_cap = nc;
+        }
+        i = g_nbufreg++;
+    }
+    g_bufreg[i] = (bufreg_t){obj, addr, size};
+    ((buf_t *)obj)->idx = i;
+    atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release);
+    pthread_mutex_unlock(&g_bufreg_mu);
+}
+static void bufreg_del(const void *obj) {
+    if (!obj) return;
+    pthread_mutex_lock(&g_bufreg_mu);
+    for (int i = 0; i < g_nbufreg; i++) if (g_bufreg[i].obj == obj) {
+        int last = --g_nbufreg;
+        if (i != last) {
+            g_bufreg[i] = g_bufreg[last];
+            ((buf_t *)g_bufreg[i].obj)->idx = i;   // the entry swapped into slot i keeps a correct cached index
+        }
+        ((buf_t *)obj)->idx = -1;
+        atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release);
+        break;
+    }
+    pthread_mutex_unlock(&g_bufreg_mu);
+}
+// The bytes from addr to the end of the smallest live buffer object that holds it (0: no buffer object holds it). A storage buffer's binding base is rounded down by up to
+// 64 bytes (ssbo_align, vka_bind.c), so a buffer starting up to 64 bytes after addr is taken too. Read on the replay thread at every writable storage buffer bind.
+uint64_t nvn_buf_span(uint64_t addr) {
+    enum { BC_N = 64 };
+    typedef struct { uint32_t gen; uint64_t addr, span; } bc_t;
+    static bc_t bc[BC_N];
+    uint32_t gen = atomic_load_explicit(&g_bufreg_gen, memory_order_acquire);
+    unsigned h = (unsigned)((addr >> 4) ^ (addr >> 15)) & (BC_N - 1);
+    if (bc[h].gen == gen && bc[h].addr == addr) return bc[h].span;
+    uint64_t best = 0;
+    pthread_mutex_lock(&g_bufreg_mu);
+    for (int i = 0; i < g_nbufreg; i++) {
+        const bufreg_t *b = &g_bufreg[i];
+        uint64_t lo = b->addr, hi = b->addr + b->size;
+        if (addr > hi || (addr < lo ? lo - addr > 64 : addr >= hi)) continue;
+        uint64_t rem = hi - addr;
+        if (!best || rem < best) best = rem;
+    }
+    pthread_mutex_unlock(&g_bufreg_mu);
+    bc[h] = (bc_t){gen, addr, best};
+    return best;
+}
 NVN(nvnBufferBuilderSetDefaults, void, NVNbufferBuilder *b) { NVNdevice *d = BB(b)->dev; memset(b, 0, sizeof(buf_builder_t)); BB(b)->dev = d; }
 NVN(nvnBufferBuilderSetDevice, void, NVNbufferBuilder *b, NVNdevice *d) { BB(b)->dev = d; }
 NVN(nvnBufferBuilderSetStorage, void, NVNbufferBuilder *b, NVNmemoryPool *p, ptrdiff_t off, size_t n) { BB(b)->pool = (const pool_t *)p; BB(b)->off = off; BB(b)->size = n; }
@@ -2985,14 +3093,15 @@ NVN(nvnBufferInitialize, NVNboolean, NVNbuffer *buf, const NVNbufferBuilder *b) 
     // in the pool's memory and reports a range that leaves the pool as its own red line). Breath of the Wild creates a 256 KB buffer over a 144 KB pool for a screen readback that feeds a
     // compressing encoder (when the pause menu opens, and near a save commit): the buffer's one use is a texture-to-buffer copy of the picture's own extent, which lies inside the pool. Not an error by itself: one line.
     if ((uint64_t)bb->off + bb->size > bb->pool->size) ONCE_LOG("BufferInitialize: a buffer reaches past the end of its pool (offset %#llx size %#llx pool %#llx); only an access that leaves the pool is an error, and it is reported where it happens", (unsigned long long)bb->off, (unsigned long long)bb->size, (unsigned long long)bb->pool->size);
-    *(buf_t *)buf = (buf_t){.magic = MAGIC('B', 'U', 'F', 0), .pool = bb->pool, .off = bb->off, .size = bb->size};
+    *(buf_t *)buf = (buf_t){.magic = MAGIC('B', 'U', 'F', 0), .pool = bb->pool, .idx = -1, .off = bb->off, .size = bb->size};
+    bufreg_put(buf, (uint64_t)(uintptr_t)(bb->pool->mem + bb->off), bb->size);   // PEANUTS: nvn_buf_span
     pc_use(bb->pool, 'b', bb->off, bb->size); if (!shp_skip(SHK_BUFOBJ, (uint64_t)(uintptr_t)(bb->pool->mem + bb->off), bb->size)) mtl_pool_need(bb->pool->mem + bb->off, bb->size, "a buffer");   // the GPU reaches a buffer by its address (Shader-code pools: by a command naming it)
     OLOG("BufferInitialize %p pool=%p off=%#llx size=%#llx", (void *)buf, (const void *)bb->pool, (unsigned long long)bb->off, (unsigned long long)bb->size);
     return 1;
 }
-NVN(nvnBufferFinalize, void, NVNbuffer *buf) { ((buf_t *)buf)->magic = 0; }
+NVN(nvnBufferFinalize, void, NVNbuffer *buf) { bufreg_del(buf); ((buf_t *)buf)->magic = 0; }   // PEANUTS: bufreg_del (nvn_buf_span)
 NVN(nvnBufferSetDebugLabel, void, NVNbuffer *buf, const char *s) { (void)buf; (void)s; }
-NVN(nvnBufferGetAddress, NVNbufferAddress, const NVNbuffer *buf) { if (!shp_skip(SHK_BUFOBJ, (uint64_t)(uintptr_t)(BF(buf)->pool->mem + BF(buf)->off), BF(buf)->size)) mtl_pool_need(BF(buf)->pool->mem + BF(buf)->off, BF(buf)->size, "a buffer's address"); return (NVNbufferAddress)(BF(buf)->pool->mem + BF(buf)->off); }   // (again here: a virtual pool's storage may have moved since the buffer was made)
+NVN(nvnBufferGetAddress, NVNbufferAddress, const NVNbuffer *buf) { if (!shp_skip(SHK_BUFOBJ, (uint64_t)(uintptr_t)(BF(buf)->pool->mem + BF(buf)->off), BF(buf)->size)) mtl_pool_need(BF(buf)->pool->mem + BF(buf)->off, BF(buf)->size, "a buffer's address"); bufreg_put(buf, (uint64_t)(uintptr_t)(BF(buf)->pool->mem + BF(buf)->off), BF(buf)->size); return (NVNbufferAddress)(BF(buf)->pool->mem + BF(buf)->off); }   // (again here: a virtual pool's storage may have moved since the buffer was made)
 // A buffer or pool the CPU has no access to (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS) maps to NULL, as in NVN, though the host's storage is CPU memory: EA SPORTS FC 27's Frostbite
 // renderer takes a buffer's GPU address as GetAddress + (its data pointer − Map), with a null data pointer for such a buffer (OpcodeCopySubresource), so a real pointer made the
 // copy's destination address 0 (FATAL buffer copy address is in no memory pool)
@@ -3547,8 +3656,12 @@ NVN(nvnCommandBufferBindTextures, void, NVNcommandBuffer *c, NVNshaderStage st, 
 //   passing the address of the handle field in the texture sampler object with a count of 1; command blocks are recorded once and submitted repeatedly, and the handle is written / replaced afterwards. The host used to copy the handles at recording (mostly 0),
 //   so every texture of the deferred lighting composite became the dummy texture 0 and the whole 3D picture was black. The address is recorded and the replay layer reads it when it reads the record (bh_fresh)
 NVN_NOPROTO(nvnCommandBufferBindTexturesDeferred, void, NVNcommandBuffer *c, NVNshaderStage st, int first, int n, const NVNtextureHandle *h) {
-    p_bind_handles *r = bind_handles(c, OP_BIND_TEX, st, first, n, (const uint64_t *)h);
-    if (r && h) { r->defer = 1; r->src = (uint64_t)(uintptr_t)h; }
+    n = bind_handles_clamp(OP_BIND_TEX, st, first, n);   // split > 32 into 32-handle records
+    for (int o = 0; o < n; o += 32) {
+        int k = n - o > 32 ? 32 : n - o;
+        p_bind_handles *r = bind_handles_one(c, OP_BIND_TEX, st, first + o, k, (const uint64_t *)h + o);
+        if (r && h) { r->defer = 1; r->src = (uint64_t)(uintptr_t)((const uint64_t *)h + o); }
+    }
 #ifndef __ANDROID__   // PEANUTS(upstream-candidate)
     if (CB(c)->tex_base || CB(c)->samp_base) ONCE_LOG("[RED] deferred-bound handles are read only at replay: the numbering base of this command buffer's bound descriptor pools is not added (pools %d / %d)", CB(c)->tex_base, CB(c)->samp_base);
 #endif

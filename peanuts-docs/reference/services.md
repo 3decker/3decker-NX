@@ -191,6 +191,13 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Found on:** [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md) (PR #25).
 - **Note:** SDK 11's `fs::CommitSaveData(mount)` is the older name of `fs::Commit` ([Older SDK names for the same calls](#older-sdk-names-for-the-same-calls)); `fs::Commit` with a `CommitOption` is under [Device save data on the account save's directory](#device-save-data-on-the-account-saves-directory).
 
+### Save entries missing after a storage read error
+
+- **Symptom:** a commit can remove an unchanged slot or leave an old version in place after reporting success.
+- **Cause:** the Android host accepted a partial directory listing as complete. Stage 1 removed names missing from the keep list. Stage 2 could clear the journal with files still in the staging folder. A failed case lookup could also hide a case-only rename, and recovery treated a failed marker read as an empty marker.
+- **Fix:** check directory and name lookups before accepting a copy. Check exact names when the case probe fails. Keep an unfinished journal and its staged files until recovery can read them and finish the swap.
+- **Found on:** code review of the Android save path. [HostDelta](../../dm/tools/tests/test_android_saves.py) injects read errors during commit and recovery.
+
 ### Save-write failures stay with their backing transaction
 
 - **Symptom:** a failed write in one independent save can make another save's next `Commit` fail and discard its successful changes; the damaged save may then commit its truncated working file.
@@ -207,6 +214,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Check:** `dm/host/tests/t_fs.c` section 8 makes `clonefile` fail with `ENOTSUP` (read-only mount, one front-end notice, committed save unchanged, writable again once cloning works) and deletes save folders holding a symlink to a folder outside the save (the target keeps its files).
 - **Found on:** South Park: The Fractured But Whole 1.05, whose port is [PR #662](https://github.com/seedds/nxnative/pull/662) (not yet in the games table): a development Mac run with its save folder on a Journaled HFS+ external drive.
 
+### A save not written, and the player not told (Android)
+
+- **Symptom:** `[RED] save transaction: …`, `[RED] save commit refused: …` or `[RED] save commit: …` lines in the log (`clonefile … failed errno=28`, `atomic swap failed`, `the in-place update failed after its journal marker`, `an earlier commit's journal … could not be finished`; a full phone storage, a save folder the app may not write), the game carries on as if it saved, and the next start has the older save. Nothing on screen said so.
+- **Cause:** `hle_fs.c` refuses a save commit after a failed save write, or when the commit's own clone, swap or journal fails, or mounts the committed save read-only when its work folder cannot be made. Only a refused write and a read-only mount called `front_save_failed`; the commit's own failures logged only. Only the removed iOS front end implemented it; on Android the default weak implementation only logged. A game retries every save, so the line repeats (one blocked save was refused 8,290 times in one run, #3226).
+- **Fix:** general, every game: every refused commit in `commit_mount_locked` now hands its errno on (EIO for a journal still pending), so both Commit calls report it. `dm/host/plat/front_android.c` implements `front_save_failed`. The first call of a run logs `[RED] save not written (errno=<n>)` and hands the errno to the launcher's callback (`nxhost_save_failed_callback`); later calls return at once. It runs on the game thread with the save path lock held, so the callback in `nxlaunch.c` only starts a detached thread, which calls `GameActivity.saveFailed`; that posts a notice at the bottom of the game screen (`SaveNotice`: "Peanuts could not save: the phone's storage is full. Free some storage space; your last save is kept."). The committed save is unchanged in every case.
+- **Check:** `dm/tools/tests/test_android_savenotice.py` compiles `front_save_failed` as it is and calls it from four threads (one callback, the first errno), compiles `commit_mount_locked` as it is and checks that a pending journal, a failed clone, a failed swap and a failed write each report their errno, `dm/host/tests/t_fs_commit_list.c` expects one report for a clone refused by permissions (it builds on no machine today, NO_HOST_BUILD), checks that the launcher's callback never waits, and runs the notice text on the JVM. On a phone: `DM_TEST_FS_FAIL=write:1` (a write) or `DM_TEST_FS_FAILAT=clone` (the commit's clone) in the test app's `env.txt`, then save in the game.
+- **Found on:** the host's own save path; no device run yet.
+
 ### New save folders on Android shared storage
 
 - **Symptom:** Android, save on `/sdcard` (`/storage/emulated/0/Switch2/saves/<id>`): the first commit succeeds, then `fs mkdir name …/<id>.work/0 failed errno=95` and the game's saving icon spins forever while play goes on. Only a save that does not yet have the folder (a new game) hits it.
@@ -215,6 +230,16 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Found on:** [Donkey Kong Bananza](../../dm/games/040074A01BF12000/README.md) on Android, a new game in the play app (its save had only `config.sav`); the test seed already had the slot folder `0`.
 
 <!-- PEANUTS begin: commits keep the save folder (#485) -->
+
+<!-- commits keep the save folder (#485) -->
+### Repeated warnings for one blocked save
+
+- **Symptom:** a game retries a save so quickly that thousands of identical journal warnings bury the first error in the log.
+- **Cause:** every commit reported the same unfinished journal while the save folder was unwritable.
+- **Fix:** `commit_mount_locked` reports the blockage once per backing transaction. Each retry still attempts recovery and refuses to publish a partial save. Once the journal clears, a later blockage can report again.
+- **Check:** `t_fs_commit_list` retries through two mount names, checks for one warning and commits after the marker clears.
+- **Found on:** Super Mario Bros. Wonder 1.2.1 on AYN Thor, Android 13. Restoring write access to the test folder during the retry loop let the game finish saving and return to the map.
+
 ### Commits keep the Android save folder itself
 
 - **Symptom:** (PEANUTS, Android) a folder sync tool (Syncthing) watching `files/saves/<id>` never sees a save the game made; the files reach the other device only at its next full rescan (hourly by default). The log reads `save commit #N: …/<id>.work swapped atomically into …/<id>`.
