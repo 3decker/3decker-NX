@@ -10,6 +10,8 @@
 - **Arreglos por juego (de Peanuts, sin probar todavía en un teléfono):** Pokémon Legends: Arceus a 60 fps (lanzamientos, combates, escenas, diálogos y menús con su ritmo normal); Super Mario Bros. Wonder (los diálogos ya no se quedan parados a 90/120 fps); Pokémon Espada (el Dinamax termina en las incursiones a 60 fps; hay que volver a preparar el juego); Leyendas Pokémon: Z-A (salir de escaleras y aterrizar a 40–45 fps); Tears of the Kingdom (vuelven la lluvia y el humo); Ōkami HD (la escena inicial se dibuja con el driver de Qualcomm); EA SPORTS FC 27 (dos sombreados corregidos; hay que volver a preparar el juego).
 - **DRAGON BALL Sparking! ZERO:** nueva opción «Arreglo de cámara lenta», recomendada y activada, que en las pruebas de otros jugadores mantuvo los 60 fps.
 - **Nuevas versiones:** Trails in the Sky 2nd Chapter 1.0.5, Octopath Traveler 0 1.0.6, Super Mario 3D World 1.1.0 y Village in the Shade 1.0.0.
+- **Generación de cuadros integrada (ZeroFG) en la versión Adreno:** funciona sin Lossless.dll. En Ajustes de generación de cuadros, Motor: Automático (Lossless Scaling si hay Lossless.dll, si no la integrada), Integrada o Lossless Scaling, y se puede cambiar durante el juego.
+- **Generación de cuadros:** los juegos Vulkan piden 120 Hz aunque Android tenga la pantalla en 60 Hz (antes, a 60 fps x2, no generaba cuadros); los cuadros generados ya no se pierden tras un cuadro tardío, y se mantienen con resolución dinámica (de Peanuts).
 
 ## 1.5.1 (2026-12-19)
 
