@@ -781,6 +781,8 @@ public final class InGamePanel {
     }
 
     /** Closes the one menu when it is open (the on-screen controls' layout editor opens under it otherwise) */
+    /** 3DECKER-NX: the game menu or a quick menu is open (a controller's Back is then theirs, never the game's) */
+    static boolean menuOpen(Activity a) { SidePanel p = panel(a); return p != null && p.isOpen() || one() != null; }
     static void closeOne() { SidePanel o = one(); if (o != null) o.close(); }
 
     /** Whether Home, Back and − + open one menu instead of the game menu and the quick menu */

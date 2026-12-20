@@ -395,6 +395,9 @@ static void t_map(void) {
     CHECK(nxin_pad_key(&p, AK_BUTTON_C, 1, 0) == 1 && p.keys == DM_BTN_ZR, "BUTTON_C mapped to ZR");
     nxin_pad_key(&p, AK_BUTTON_C, 0, 0); CHECK(p.keys == 0, "released");
     CHECK(nxin_pad_key(&p, AK_BUTTON_Z, 1, 0) == 0, "BUTTON_Z unmapped: not the pad's");
+    CHECK(nxin_pad_key(&p, AK_BACK, 1, 0) == 0 && p.keys == 0, "BACK unmapped: not the pad's (the launcher's menu)");
+    { nxin_map mb; nxin_map_parse(&mb, "BACK=MINUS", bad, sizeof bad); nxin_pad pb = {.map = &mb};
+      CHECK(nxin_pad_key(&pb, AK_BACK, 1, 0) == 1 && pb.keys == DM_BTN_MINUS && !*bad, "BACK mapped to MINUS (a Logitech F310's Back)"); }
     nxin_pad_axis(&p, AA_LTRIGGER, 1); nxin_pad_axis(&p, AA_RTRIGGER, 1); nxin_pad_out(&p, 0.1f, &b, &lx, &ly, &rx, &ry);
     CHECK(b == DM_BTN_ZR, "the analog L2 follows BUTTON_L2=NONE, R2 stays ZR: %#llx", (unsigned long long)b);
     nxin_map_parse(&m, "DPAD_LEFT=Y,BUTTON_R2=MINUS", bad, sizeof bad);

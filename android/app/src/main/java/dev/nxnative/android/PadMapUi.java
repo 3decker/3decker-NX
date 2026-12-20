@@ -70,6 +70,7 @@ final class PadMapUi {
         };
         d.setOnKeyListener((x, code, e) -> {   // before the dialog's views: the D-pad would move the focus, B would close it
             int src = PadMap.sourceOfKey(code);
+            if (code == KeyEvent.KEYCODE_BACK && (e.getDevice() == null || e.getDevice().isVirtual() || (e.getSource() & InputDevice.SOURCE_GAMEPAD) != InputDevice.SOURCE_GAMEPAD)) src = -1;   // 3DECKER-NX: only a controller's Back is a button here
             if (src < 0) return false;   // Back, a keyboard key: the dialog's own
             if (e.getAction() == KeyEvent.ACTION_UP) take.accept(src);
             return true;

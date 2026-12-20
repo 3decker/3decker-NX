@@ -2234,6 +2234,25 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         return new PadOrder.Pad(d.getId(), d.getDescriptor(), d.getName(), d.isExternal(), full, d.getVendorId());
     }
     /** A pad key that gives a device without a player one (the keys the host takes: gamepad buttons and the D-pad) */
+    /**
+     * 3DECKER-NX: a controller's Back goes to the game when its button map gives it a Switch button (the controller's own set-up or Button mapping: some pads,
+     * a Logitech F310 among them, send Back for their Select / View button). The host takes it only then (nxhost_input_key: a source with no entry is not the
+     * pad's), so with no such entry Back still opens the game menu. Not while a menu is open, under the preparation cover or with the controller applet up
+     */
+    private boolean padBackToGame(KeyEvent e, boolean down, boolean up) {
+        int k = e.getKeyCode();
+        if (k != KeyEvent.KEYCODE_BACK || !input || !(down || up) || (e.getFlags() & KeyEvent.FLAG_FALLBACK) != 0 || !gamepad(e.getSource())) return false;
+        InputDevice d = e.getDevice();
+        if (d == null || d.isVirtual() || InGamePanel.menuOpen(this) || InGamePanel.backBelongsElsewhere(this, prewarmCover != null)) return false;
+        HashSet<Integer> held = gameKeys.get(e.getDeviceId());
+        if (up && (held == null || !held.contains(k))) return false;   // its press was the menu's
+        if (down && !order.plays(e.getDeviceId()) && !order.active(pad(d))) return false;
+        if (!Native.key(e.getDeviceId(), k, down)) return false;
+        if (down) { gameKeys.computeIfAbsent(e.getDeviceId(), x -> new HashSet<>()).add(k); order.used(e.getDeviceId()); padConnected(e.getDeviceId()); controls.setGamepad(true); }
+        else held.remove(k);
+        return true;
+    }
+
     private static boolean padKey(int code) {
         return KeyEvent.isGamepadButton(code) || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_DPAD_LEFT
                 || code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_DPAD_CENTER;
@@ -2286,6 +2305,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // through it and the game gets no pad keys. A key the panel took a press of stays the panel's until it comes up
         int k = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN, up = e.getAction() == KeyEvent.ACTION_UP;
+        if (padBackToGame(e, down, up)) return true;   // 3DECKER-NX: a controller whose Back is set up as a Switch button (a Logitech F310's Select, upstream issue #2983)
         if (InGamePanel.backKey(this, e, prewarmCover != null)) return true;   // PEANUTS: the controller's Back pressed opens the game menu, held the quick menu (not under the cover, in preparation, in the controller applet)
         if (InGamePanel.quickKey(this, e)) return true;   // PEANUTS: the player's own button for the quick menu (dev.peanuts.ui.QuickButton)
         if (gamepad(e.getSource()) || k == KeyEvent.KEYCODE_BUTTON_MODE) {

@@ -7,15 +7,15 @@ package dev.nxnative.android;
  * A source is an Android button by its key name without KEYCODE_ (SOURCES; Android names face buttons by position, as on an Xbox pad); the analog triggers count as
  * BUTTON_L2 / BUTTON_R2 and the hat as DPAD_*, as in the host. A target is a Switch button (SWITCH, by its DM_BTN_* bit) or NONE (-1). The spec lists every source
  * that has a target ("BUTTON_A=B,BUTTON_B=A,…"); a source left out keeps the host's default. An edited map names all sixteen standard sources, so it holds whatever
- * Xbox button label swap says about which button is A; BUTTON_C and BUTTON_Z are listed only when they press something.
+ * Xbox button label swap says about which button is A; BUTTON_C, BUTTON_Z and BACK (a pad whose Select sends Android's Back) are listed only when they press something.
  */
 final class PadMap {
     static final String[] SOURCES = {
         "BUTTON_A", "BUTTON_B", "BUTTON_X", "BUTTON_Y", "BUTTON_L1", "BUTTON_R1", "BUTTON_L2", "BUTTON_R2", "BUTTON_THUMBL", "BUTTON_THUMBR",
-        "BUTTON_START", "BUTTON_SELECT", "DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT", "BUTTON_C", "BUTTON_Z",
+        "BUTTON_START", "BUTTON_SELECT", "DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT", "BUTTON_C", "BUTTON_Z", "BACK",
     };
     /** android.view.KeyEvent's KEYCODE_ numbers of SOURCES */
-    static final int[] KEYCODES = {96, 97, 99, 100, 102, 103, 104, 105, 106, 107, 108, 109, 19, 20, 21, 22, 98, 101};
+    static final int[] KEYCODES = {96, 97, 99, 100, 102, 103, 104, 105, 106, 107, 108, 109, 19, 20, 21, 22, 98, 101, 4};
     /** The standard sources (all but C and Z): an edited map names each of them */
     static final int STANDARD = 16;
     static final int NONE = -1;
@@ -26,7 +26,7 @@ final class PadMap {
     static final String[] SWITCH_NAMES = {"A", "B", "X", "Y", "L stick click", "R stick click", "L", "R", "ZL", "ZR", "+", "−", "D-pad left", "D-pad up", "D-pad right", "D-pad down"};
 
     /** The host's default by position (labelled 0) for the standard sources: Android's bottom / right / left / top are the Switch's B / A / Y / X */
-    private static final int[] BY_POSITION = {1, 0, 3, 2, 6, 7, 8, 9, 4, 5, 10, 11, 13, 15, 12, 14, NONE, NONE};
+    private static final int[] BY_POSITION = {1, 0, 3, 2, 6, 7, 8, 9, 4, 5, 10, 11, 13, 15, 12, 14, NONE, NONE, NONE};
 
     final int[] target = new int[SOURCES.length];
     final boolean[] set = new boolean[SOURCES.length];

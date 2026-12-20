@@ -12,7 +12,8 @@ public final class PadMapJvmTest {
         PadMap l = PadMap.defaults(2);
         check(l.target[0] == 0 && l.target[1] == 1 && l.target[2] == 3, "labelled 2: A / B by label, X / Y by position");
         for (int i = 0; i < PadMap.KEYCODES.length; i++) check(PadMap.sourceOfKey(PadMap.KEYCODES[i]) == i, "keycode of " + PadMap.SOURCES[i]);
-        check(PadMap.sourceOfKey(4) == -1 && PadMap.sourceOfKey(110) == -1, "Back and Home are not sources");
+        check(PadMap.sourceOfKey(110) == -1, "Home is not a source");
+        check(PadMap.sourceOfKey(4) == PadMap.source("BACK") && PadMap.defaults(0).target[PadMap.source("BACK")] == PadMap.NONE, "a controller's Back is a source with nothing by default (3DECKER-NX, upstream issue #2983)");
 
         PadMap m = PadMap.parse("BUTTON_A=A, BUTTON_B=B,BUTTON_Q=X,BUTTON_C=NONE,BUTTON_X=FOO", 0);
         check(m.target[0] == 0 && m.target[1] == 1 && m.set[0] && m.set[1], "entries read");
