@@ -732,7 +732,7 @@ final class SidePanel extends FrameLayout {
                 String recPreset = Prefs.rec(act, game(), Recommend.RES_PRESET);
                 String[] labels = new String[simple ? ps.size() : ps.size() + 1];   // the same choices and words as Game settings › Resolution
                 for (int k = 0; k < ps.size(); k++) labels[k] = ResPresets.itemText(ps.get(k), k == 0, ps.get(k).id.equals(recPreset));
-                if (!simple) labels[ps.size()] = "Advanced (for testers)\nwindow and 3D scene set apart";
+                if (!simple) labels[ps.size()] = "Advanced (for testing)\nwindow and 3D scene set apart";
                 ResPresets.Preset cur0 = ResPresets.of(ps, Prefs.resolutionChoice(act, game()));
                 new dev.peanuts.ui.Sheet(act).setTitle("Resolution").setSingleChoiceItems(labels, cur0 != null ? ps.indexOf(cur0) : simple ? -1 : ps.size(), (d, w) -> {
                     Prefs.resPreset(act, game(), w < ps.size() ? ps.get(w).id : ResPresets.ADVANCED);   // the game's own setting: the next start takes it too

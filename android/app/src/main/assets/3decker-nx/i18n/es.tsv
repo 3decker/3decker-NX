@@ -85,9 +85,9 @@ GameCube and Wii games	Juegos de GameCube y Wii
 Wii U games	Juegos de Wii U
 Nintendo 3DS games	Juegos de Nintendo 3DS
 Add your game	Agrega tu juego
-Add game: your dump is…	Agregar juego: tu dump es…
-Pick your dump folder, the one with base/ (and updates/), or your game's .nup or .nsp file.	Elige la carpeta de tu dump (la que tiene base/ y updates/), o el archivo .nup o .nsp de tu juego.
-The app needs All files access to read your game dump. Allow it, then come back.	La app necesita acceso a todos los archivos para leer el dump de tu juego. Permítelo y vuelve.
+Add game: your dump is…	Agregar juego: tu volcado es…
+Pick your dump folder, the one with base/ (and updates/), or your game's .nup or .nsp file.	Elige la carpeta de tu volcado (la que tiene base/ y updates/), o el archivo .nup o .nsp de tu juego.
+The app needs All files access to read your game dump. Allow it, then come back.	La app necesita acceso a todos los archivos para leer el volcado de tu juego. Permítelo y vuelve.
 The app needs All files access to read the games in these folders	La app necesita acceso a todos los archivos para leer los juegos de estas carpetas
 Allow file access	Permitir acceso a archivos
 Games in this app:	Juegos en esta app:
@@ -162,8 +162,8 @@ Controllers	Controles
 On-screen controller	Control en pantalla
 Layout, when it shows, size, opacity and vibration	Distribución, cuándo se muestra, tamaño, opacidad y vibración
 Screen rotation	Rotación de pantalla
-Controller: in-game panel	Control: panel en el juego
-Open the in-game panel with a controller	Abrir el panel en el juego con un control
+Controller: in-game panel	Mando: panel en el juego
+Open the in-game panel with a controller	Abrir el panel en el juego con un mando
 Resolution	Resolución
 Frame rate cap	Límite de FPS
 Use fast cores	Usar núcleos rápidos
@@ -227,7 +227,7 @@ Ignore PCs	Ignorar PCs
 Play with other apps' sound	Jugar con el sonido de otras apps
 Only while charging	Solo mientras carga
 Overnight	Durante la noche
-Tester settings	Ajustes para testers
+Tester settings	Ajustes para pruebas
 Graphics self-test	Autoprueba gráfica
 Readiness check	Prueba de preparación
 Can this phone run your games?	¿Puede este teléfono correr tus juegos?
@@ -236,7 +236,7 @@ Restore saves	Restaurar partidas
 Import save	Importar partida
 Saves folder	Carpeta de partidas
 Folders	Carpetas
-Game, pack and save folders	Carpetas de juegos, packs y partidas
+Game, pack and save folders	Carpetas de juegos, paquetes y partidas
 Choose keys	Elegir claves
 Add keys…	Agregar claves…
 Choose firmware…	Elegir firmware…
@@ -246,7 +246,7 @@ Cheats and mods in the quick menu	Trucos y mods en el menú rápido
 Allow build kit downloads	Permitir descargar kits de compilación
 Use mobile data	Usar datos móviles
 Also offer a new version on its first day, before it is a full release	Ofrecer también una versión nueva en su primer día, antes de ser versión completa
-Delete original dumps of games already built	Borrar los dumps originales de juegos ya compilados
+Delete original dumps of games already built	Borrar los volcados originales de juegos ya compilados
 The companion's screen follows the main screen's brightness	La pantalla acompañante sigue el brillo de la pantalla principal
 ADB control (debug)	Control ADB (depuración)
 Lets adb commands add games, start Prepare and install GPU drivers. Off: only you, in the app	Permite que comandos adb agreguen juegos, inicien Preparar e instalen drivers de GPU. Apagado: solo tú, en la app
@@ -303,10 +303,10 @@ The build with mods is not ready	La compilación con mods no está lista
 Add to home screen	Agregar a la pantalla de inicio
 A shortcut that starts this game	Un acceso directo que inicia este juego
 A shortcut that opens this game	Un acceso directo que abre este juego
-Export pack…	Exportar pack…
-Import pack…	Importar pack…
-Pack exported	Pack exportado
-Pack	Pack
+Export pack…	Exportar paquete…
+Import pack…	Importar paquete…
+Pack exported	Paquete exportado
+Pack	Paquete
 Game files	Archivos del juego
 Game resolution	Resolución del juego
 Delete save data	Borrar datos de guardado
@@ -366,7 +366,7 @@ Stop the game	Detener el juego
 Stop the game?	¿Detener el juego?
 The game ends; unsaved progress is lost. The log stays for Share log.	El juego termina; se pierde el progreso sin guardar. El registro queda para Compartir registro.
 Keep running	Seguir jugando
-Paused\n\nTap to continue  (A or Start on a gamepad)	En pausa\n\nToca para continuar  (A o Start en un control)
+Paused\n\nTap to continue  (A or Start on a gamepad)	En pausa\n\nToca para continuar  (A o Start en un mando)
 Menu: swipe in from the right edge, or press Back	Menú: desliza desde el borde derecho o presiona Atrás
 Pause when the game comes back from the background	Pausar cuando el juego vuelve del segundo plano
 Full game speed at low frame rates	Velocidad completa del juego con pocos FPS
@@ -425,7 +425,7 @@ System driver	Driver del sistema
 Set up	Configurar
 Set up again	Configurar de nuevo
 Press a button	Presiona un botón
-The controller went away	El control se desconectó
+The controller went away	El mando se desconectó
 Connect it again to go on where you were.	Conéctalo de nuevo para seguir donde estabas.
 Edit layout	Editar distribución
 Layout to edit	Distribución a editar
@@ -510,7 +510,7 @@ Landscape: the game window stays horizontal on a phone	Horizontal: la ventana de
 Needs no game	No necesita juego
 No Miis yet, shared by every user	Todavía no hay Miis, compartidos por todos los usuarios
 No PC has connected yet	Todavía no se ha conectado ninguna PC
-No controller connected. Buttons, set-up, sticks and rumble for each one	No hay control conectado. Botones, configuración, sticks y vibración de cada uno
+No controller connected. Buttons, set-up, sticks and rumble for each one	No hay mando conectado. Botones, configuración, sticks y vibración de cada uno
 No notice when the graphics driver left out parts of the picture.	Sin aviso cuando el driver gráfico omitió partes de la imagen.
 No notice while the game makes graphics in the background. On a first run parts of the picture may be missing for a moment.	Sin aviso mientras el juego prepara gráficos en segundo plano. La primera vez pueden faltar partes de la imagen por un momento.
 Not set: hold Home (on the AYN Thor: Back) for the quick menu	Sin asignar: mantén Home (en el AYN Thor: Atrás) para el menú rápido
@@ -522,7 +522,7 @@ Off: starting a game pauses music or a video.	Apagado: iniciar un juego pausa la
 Off: the 3decker theme's grid stays still. Tap for pulses along it.	Apagado: la cuadrícula del tema 3decker se queda quieta. Toca para pulsos a lo largo de ella.
 Off: the companion stays on this device.	Apagado: el acompañante se queda en este equipo.
 On. A calm start and no notices over the game. Pick each part below.	Encendido. Un inicio tranquilo y sin avisos sobre el juego. Elige cada parte abajo.
-On: with a controller connected, the game shares this screen with its companion. Arrange screens in the in-game menu moves them.	Encendido: con un control conectado, el juego comparte esta pantalla con su acompañante. Ordenar pantallas en el menú del juego las mueve.
+On: with a controller connected, the game shares this screen with its companion. Arrange screens in the in-game menu moves them.	Encendido: con un mando conectado, el juego comparte esta pantalla con su acompañante. Ordenar pantallas en el menú del juego las mueve.
 Pages made for one game that show beside it or from the in-game menu while you play, like its map or items. Install, update or remove them.	Páginas hechas para un juego que se muestran junto a él o desde el menú del juego mientras juegas, como su mapa u objetos. Instálalas, actualízalas o quítalas.
 Player	Jugador
 Reads the folders again	Vuelve a leer las carpetas
@@ -539,7 +539,7 @@ The size the game's picture is drawn at. Above 1x is sharper and heavier, below 
 Top center	Arriba al centro
 Up to 8, each with saves of their own	Hasta 8, cada uno con sus propias partidas
 Who's playing?	¿Quién juega?
-With a controller connected, the game shares the screen with its companion. Without one, the game has the whole screen and Companion in the in-game menu opens the companion over it.	Con un control conectado, el juego comparte la pantalla con su acompañante. Sin control, el juego ocupa toda la pantalla y Acompañante en el menú del juego lo abre encima.
+With a controller connected, the game shares the screen with its companion. Without one, the game has the whole screen and Companion in the in-game menu opens the companion over it.	Con un mando conectado, el juego comparte la pantalla con su acompañante. Sin mando, el juego ocupa toda la pantalla y Acompañante en el menú del juego lo abre encima.
 Grid	Cuadrícula
 1x (the game's own)	1x (el del juego)
 Each game's own (most: Docked)	El de cada juego (la mayoría: Dock)
@@ -588,7 +588,7 @@ Default location	Ubicación predeterminada
 Draws every layer	Dibuja todas las capas
 Drops to 30 when 60 does not hold	Baja a 30 cuando no se sostienen 60
 Dual-screen companion	Acompañante de doble pantalla
-Dump folder	Carpeta del dump
+Dump folder	Carpeta del volcado
 Fill the screen	Llenar la pantalla
 Firmware is needed before building.	Se necesita el firmware antes de compilar.
 Follow the recommendation for this game or the app default.	Seguir la recomendación para este juego o el predeterminado de la app.
@@ -623,14 +623,14 @@ None found	No se encontró ninguno
 Normal speed when the frame rate drops	Velocidad normal cuando bajan los FPS
 Not built yet	Todavía sin compilar
 Not installed	No instalado
-Pack, folders and shortcut	Pack, carpetas y acceso directo
+Pack, folders and shortcut	Paquete, carpetas y acceso directo
 Paused: the phone is too hot	En pausa: el teléfono está muy caliente
 Pick a file…	Elegir un archivo…
 Pick a DLC (.nsp, .nsz, .xci or .xcz)	Elige un DLC (.nsp, .nsz, .xci o .xcz)
 Pick the update (.nsp, .nsz, .xci or .xcz)	Elige la actualización (.nsp, .nsz, .xci o .xcz)
 Picked by you	Elegido por ti
 Play keeps working with the build it has until the new one is done.	Jugar sigue funcionando con la compilación que tiene hasta que termine la nueva.
-Play starts the Switch 2 Edition (its own pack). Same save as the Switch game.	Jugar inicia la Switch 2 Edition (su propio pack). La misma partida que el juego de Switch.
+Play starts the Switch 2 Edition (its own pack). Same save as the Switch game.	Jugar inicia la Switch 2 Edition (su propio paquete). La misma partida que el juego de Switch.
 Play starts the Switch game. Turn on for the Switch 2 Edition; the save is shared.	Jugar inicia el juego de Switch. Actívalo para la Switch 2 Edition; la partida se comparte.
 Put the missing original NSP/XCI file back before playing or rebuilding.	Vuelve a poner el archivo NSP/XCI original que falta antes de jugar o compilar de nuevo.
 Rebuild, import again	Volver a compilar, importar de nuevo
@@ -654,7 +654,7 @@ Supported, slower first build	Compatible, la primera compilación es más lenta
 Texture data in a file: needs GBs free	Texturas en un archivo: necesita GB libres
 Texture data in compressed RAM	Texturas en RAM comprimida
 The companion did not install	El acompañante no se instaló
-The controller, or the phone without one	El control, o el teléfono si no hay uno
+The controller, or the phone without one	El mando, o el teléfono si no hay uno
 The game's own frames only	Solo los fotogramas del juego
 The last build stopped	La última compilación se detuvo
 The last build was stopped	La última compilación fue detenida
@@ -700,12 +700,12 @@ Input	Entrada
 Packing	Empaquetado
 Game data of another version	Datos del juego de otra versión
 Game file cannot be read	No se puede leer el archivo del juego
-Pack is for another build	El pack es para otra compilación
-Pack is for another update	El pack es para otra actualización
+Pack is for another build	El paquete es para otra compilación
+Pack is for another update	El paquete es para otra actualización
 It holds no cheat ([Name] followed by code lines).	No tiene ningún truco ([Nombre] seguido de líneas de código).
 It is not a text file.	No es un archivo de texto.
 Not a cheats export: no cheat file and no toggles.json.	No es una exportación de trucos: no hay archivo de trucos ni toggles.json.
-This game's build ID is not known yet: Prepare the game first.	Todavía no se conoce el build ID de este juego: primero prepara el juego.
+This game's build ID is not known yet: Prepare the game first.	Todavía no se conoce el ID de compilación de este juego: primero prepara el juego.
 Atmosphère, Eden or Ryujinx cheats for this game's build: a .txt, a .zip or a folder	Trucos de Atmosphère, Eden o Ryujinx para el build de este juego: un .txt, un .zip o una carpeta
 Import cheat folder…	Importar carpeta de trucos…
 It could not be changed. Its files are as they were.	No se pudo cambiar. Sus archivos quedan como estaban.
@@ -713,13 +713,13 @@ It could not be kept in the app's storage. Free some space and import it again.	
 It is a mod (it has romfs or exefs folders). Install it with Install mod… in the Mods section below.	Es un mod (tiene carpetas romfs o exefs). Instálalo con Instalar mod… en la sección Mods de abajo.
 Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.	Sus trucos salen del panel en el juego desde el próximo inicio, y sus archivos se borran de este equipo. El juego y sus partidas no cambian.
 None imported yet	Todavía no se importó ninguno
-None of its cheats are for this game's build: they start to work when the game is that version.	Ninguno de sus trucos es para el build de este juego: empiezan a funcionar cuando el juego sea esa versión.
+None of its cheats are for this game's build: they start to work when the game is that version.	Ninguno de sus trucos es para la compilación de este juego: empiezan a funcionar cuando el juego sea esa versión.
 The game's own	Los del juego
 There is no cheat file in it ([Name] followed by code lines).	No tiene ningún archivo de trucos ([Nombre] seguido de líneas de código).
 Its cheats leave the in-game panel from the next start. The game's own file stays.	Sus trucos salen del panel en el juego desde el próximo inicio. El archivo propio del juego se queda.
 The game's own and N imported	Los del juego y N importados
 GameCube and Wii	GameCube y Wii
-Games must be dumps of games you own. The app neither comes with games nor downloads them.	Los juegos tienen que ser dumps de juegos que tú tienes. La app no trae ni descarga juegos.
+Games must be dumps of games you own. The app neither comes with games nor downloads them.	Los juegos tienen que ser volcados de juegos que tú tienes. La app no trae ni descarga juegos.
 It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew. A .cia is installed from its menu (Install CIA).	Lee juegos descifrados .3ds, .cci y .cxi y homebrew .3dsx. Un .cia se instala desde su menú (Install CIA).
 It reads decrypted game folders (with code, content and meta inside), .wua and .wuhb files. Encrypted .wud and .wux need your own console's keys.txt in Cemu's folder.	Lee carpetas de juegos descifrados (con code, content y meta dentro), y archivos .wua y .wuhb. Los .wud y .wux cifrados necesitan el keys.txt de tu propia consola en la carpeta de Cemu.
 It reads games as .iso, .rvz, .gcz, .wbfs, .ciso and .wia, and channels as .wad.	Lee juegos en .iso, .rvz, .gcz, .wbfs, .ciso y .wia, y canales en .wad.
@@ -756,10 +756,10 @@ This game now starts with the System driver	Este juego ahora inicia con el drive
 Base game	Juego base
 Cannot be read	No se puede leer
 One of the game's original NSP/XCI files is missing. Put it back where it was, or build the game again.	Falta uno de los archivos NSP/XCI originales del juego. Vuelve a ponerlo donde estaba, o compila el juego de nuevo.
-Part of the game's code is missing from these game files. Dump the game again.	Falta parte del código del juego en estos archivos. Haz el dump del juego de nuevo.
-The app cannot read part of these game files. Dump the game again.	La app no puede leer parte de estos archivos del juego. Haz el dump del juego de nuevo.
-The app cannot tell which game these game files hold. Dump the game again.	La app no puede saber qué juego contienen estos archivos. Haz el dump del juego de nuevo.
-The game data is missing from these game files. Dump the game again.	Faltan los datos del juego en estos archivos. Haz el dump del juego de nuevo.
+Part of the game's code is missing from these game files. Dump the game again.	Falta parte del código del juego en estos archivos. Haz el volcado del juego de nuevo.
+The app cannot read part of these game files. Dump the game again.	La app no puede leer parte de estos archivos del juego. Haz el volcado del juego de nuevo.
+The app cannot tell which game these game files hold. Dump the game again.	La app no puede saber qué juego contienen estos archivos. Haz el volcado del juego de nuevo.
+The game data is missing from these game files. Dump the game again.	Faltan los datos del juego en estos archivos. Haz el volcado del juego de nuevo.
 These game files are damaged: copy them again from where they came from.	Estos archivos del juego están dañados: cópialos de nuevo desde donde vinieron.
 These game files mix parts of two different games. Keep only one game's files together, then try again.	Estos archivos mezclan partes de dos juegos distintos. Deja juntos solo los archivos de un juego e intenta de nuevo.
 This folder holds one version's files. Pick the folder above it, the one that holds a folder named base.	Esta carpeta tiene los archivos de una sola versión. Elige la carpeta de arriba, la que tiene una carpeta llamada base.
@@ -773,7 +773,7 @@ Game's save folder gone	La carpeta de partidas del juego ya no está
 It has this app version's shaders. The game is ready to play.	Tiene los shaders de esta versión de la app. El juego está listo para jugar.
 No games yet: + Add game first. Each game has its own folders (tap its tile, then Storage › Folders…).	Todavía no hay juegos: primero + Agregar juego. Cada juego tiene sus propias carpetas (toca su portada, luego Almacenamiento › Carpetas…).
 Or start a new save there: the game starts with no save.	O empieza una partida nueva ahí: el juego inicia sin partida.
-Pack and shader folder (pack.tsv, shaders/)	Carpeta del pack y de shaders (pack.tsv, shaders/)
+Pack and shader folder (pack.tsv, shaders/)	Carpeta del paquete y de shaders (pack.tsv, shaders/)
 Save folder	Carpeta de partidas
 Save folder gone	La carpeta de partidas ya no está
 Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	Ajustes › Biblioteca › Carpeta de partidas › Elegir otro, y elegir la misma carpeta, la copia.)
@@ -806,6 +806,7 @@ Russian	Ruso
 Thai	Tailandés
 Advanced: window and 3D scene apart	Avanzado: ventana y escena 3D por separado
 Custom setup (window and 3D scene set apart)	Configuración personalizada (ventana y escena 3D por separado)
+Advanced (for testing)\nwindow and 3D scene set apart	Avanzado (para pruebas)\nventana y escena 3D por separado
 Dynamic rendering	Renderizado dinámico
 Faster	Más rápido
 Fill the screen (the game draws for this screen's shape; from the next start)	Llenar la pantalla (el juego dibuja para la forma de esta pantalla; desde el próximo inicio)
@@ -886,14 +887,14 @@ Lossless.dll installed	Lossless.dll instalado
 No build	Sin compilación
 No game added	No se agregó ningún juego
 No log yet.	Todavía no hay registro.
-No pack for the Switch 2 Edition yet	Todavía no hay pack para la Switch 2 Edition
-No pack for this game	No hay pack para este juego
+No pack for the Switch 2 Edition yet	Todavía no hay paquete para la Switch 2 Edition
+No pack for this game	No hay paquete para este juego
 Not in this build	No está en esta compilación
-Only the list entry goes. Your dump, its pack and your saves	Solo se quita la entrada de la lista. Tu dump, su pack y tus partidas
-Pick a pack folder	Elige una carpeta de pack
-Pick pack folder	Elegir carpeta de pack
-Pick the pack folder (android-pack, with pack.tsv)	Elige la carpeta del pack (android-pack, con pack.tsv)
-Pick your dump folder (with base/, and updates/ if any)	Elige la carpeta de tu dump (con base/, y updates/ si hay)
+Only the list entry goes. Your dump, its pack and your saves	Solo se quita la entrada de la lista. Tu volcado, su paquete y tus partidas
+Pick a pack folder	Elige una carpeta de paquete
+Pick pack folder	Elegir carpeta de paquete
+Pick the pack folder (android-pack, with pack.tsv)	Elige la carpeta del paquete (android-pack, con pack.tsv)
+Pick your dump folder (with base/, and updates/ if any)	Elige la carpeta de tu volcado (con base/, y updates/ si hay)
 Pick your game's .nup or .nsp file	Elige el archivo .nup o .nsp de tu juego
 Play without mods?	¿Jugar sin mods?
 Ported from Eden (GPL-3.0-or-later). Lossless.dll is yours; it is never part of the app.	Adaptado de Eden (GPL-3.0-or-later). Lossless.dll es tuyo; nunca es parte de la app.
@@ -910,13 +911,13 @@ Shaders need one update	Los shaders necesitan una actualización
 Shaders needed	Faltan shaders
 Shaders up to date: nothing to translate.	Shaders al día: no hay nada que traducir.
 Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	Mostrando las filas hechas para pruebas: Resolución avanzada, Escalador y Resolución dinámica
-The pack cannot start this game	El pack no puede iniciar este juego
-The pack has no shaders for this app version.	El pack no tiene shaders para esta versión de la app.
-The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	El pack es para otra actualización de este juego. Preparar de nuevo reescribe el código del juego (unos minutos; los shaders se conservan).
-This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	Esta versión de la app necesita shaders nuevos. Preparar shaders los traduce desde tu dump (el código del juego se conserva).
+The pack cannot start this game	El paquete no puede iniciar este juego
+The pack has no shaders for this app version.	El paquete no tiene shaders para esta versión de la app.
+The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	El paquete es para otra actualización de este juego. Preparar de nuevo reescribe el código del juego (unos minutos; los shaders se conservan).
+This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	Esta versión de la app necesita shaders nuevos. Preparar shaders los traduce desde tu volcado (el código del juego se conserva).
 This game has no build that fits, and these game files cannot be built from here. Pick a build on the game page under Folders.	Este juego no tiene una compilación que sirva, y estos archivos del juego no se pueden compilar desde aquí. Elige una compilación en la página del juego, en Carpetas.
-This game has no pack that can be used yet.	Este juego todavía no tiene un pack que se pueda usar.
-This game has no pack that can be used. the game page › Folders picks one.	Este juego no tiene un pack que se pueda usar. la página del juego › Carpetas elige uno.
+This game has no pack that can be used yet.	Este juego todavía no tiene un paquete que se pueda usar.
+This game has no pack that can be used. the game page › Folders picks one.	Este juego no tiene un paquete que se pueda usar. la página del juego › Carpetas elige uno.
 Translating %,d new shaders (the other %,d are reused; code is kept).	Traduciendo %,d shaders nuevos (los otros %,d se reutilizan; el código se conserva).
 Turn ADB control on?	¿Activar el control ADB?
 Untested: it may not start or may crash. Play asks first.	Sin probar: puede que no inicie o que se cierre. Jugar pregunta primero.
@@ -924,7 +925,7 @@ While Home shows a game being prepared	Mientras Home muestra un juego que se est
 Without them the game draws nothing.	Sin ellos el juego no dibuja nada.
 You're about to play with the system GPU driver. We recommend Turnip for better game compatibility and stability.	Vas a jugar con el driver de GPU del sistema. Te recomendamos Turnip para mejor compatibilidad y estabilidad en los juegos.
 Spanish	Español
-Make the NSP with NSP Box, or use a .nup or a dump folder.	Haz el NSP con NSP Box, o usa un .nup o una carpeta de dump.
+Make the NSP with NSP Box, or use a .nup or a dump folder.	Haz el NSP con NSP Box, o usa un .nup o una carpeta de volcado.
 RomFS directory name out of bounds	Nombre de carpeta de RomFS fuera de límites
 RomFS file out of bounds	Archivo de RomFS fuera de límites
 RomFS nested too deep	RomFS anidado demasiado profundo
@@ -942,10 +943,10 @@ Its shaders are from an earlier app version. The game plays with them until they
 Its shaders were made from another version of the app's list for this game. Build makes them again.	Sus shaders se hicieron con otra versión de la lista de la app para este juego. Compilar los hace de nuevo.
 The guest Vulkan shader bank is outside the rewritten main.	El banco de shaders de Vulkan invitado está fuera del main reescrito.
 The rewritten main's guest Vulkan shader bank differs from the registered build.	El banco de shaders de Vulkan invitado del main reescrito no coincide con la compilación registrada.
-This pack is not for the registered guest Vulkan build.	Este pack no es para la compilación de Vulkan invitado registrada.
-This pack is not for the registered guest Vulkan shader build.	Este pack no es para la compilación de shaders de Vulkan invitado registrada.
+This pack is not for the registered guest Vulkan build.	Este paquete no es para la compilación de Vulkan invitado registrada.
+This pack is not for the registered guest Vulkan shader build.	Este paquete no es para la compilación de shaders de Vulkan invitado registrada.
 Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.	Sus shaders son de una versión anterior: el juego se juega con ellos mientras la app los actualiza, como después de una actualización de la app.
-Pick the folder for the pack's .zip	Elige la carpeta para el .zip del pack
+Pick the folder for the pack's .zip	Elige la carpeta para el .zip del paquete
 Custom (as the default)	Personalizado (como el predeterminado)
 For every game without its own mapping, from its next start.	Para todos los juegos sin asignación propia, desde su próximo inicio.
 Reset to default	Restablecer al predeterminado
@@ -1003,8 +1004,8 @@ Turnip Gen8 by StevenMXZ (V-numbers, for example V39)	Turnip Gen8 de StevenMXZ (
 Turnip by Mr. Purple (T-numbers, for example T30)	Turnip de Mr. Purple (números T, por ejemplo T30)
 Device	Dispositivo
 Window and 3D picture together; lower is faster and softer. In a running game the window changes at once, the 3D picture the next time the game starts.	Ventana e imagen 3D juntas; más bajo es más rápido y más suave. En un juego en curso la ventana cambia de inmediato, la imagen 3D la próxima vez que inicie el juego.
-Dump the game again	Haz el dump del juego de nuevo
-Dump the update again with its game data patched in	Haz el dump de la actualización de nuevo con sus datos del juego parcheados
+Dump the game again	Haz el volcado del juego de nuevo
+Dump the update again with its game data patched in	Haz el volcado de la actualización de nuevo con sus datos del juego parcheados
 As a .zip, to a place you pick	Como .zip, en un lugar que elijas
 Backup not exported	Respaldo no exportado
 Import save… (a .zip or a folder)	Importar partida… (un .zip o una carpeta)
@@ -1019,7 +1020,7 @@ Restore saves can bring it back. No backup is deleted.	Restaurar partidas puede 
 Save data deleted	Datos de guardado borrados
 Save not deleted	Partida no borrada
 Saves backed up	Partidas respaldadas
-That is a game pack, not a save	Eso es un pack de juego, no una partida
+That is a game pack, not a save	Eso es un paquete de juego, no una partida
 The app never deletes a backup.	La app nunca borra un respaldo.
 The save could not be backed up. It was only read, never changed.	No se pudo respaldar la partida. Solo se leyó, nunca se cambió.
 The save is as it was	La partida está como estaba
@@ -1059,14 +1060,14 @@ Each game's temporary folder and pipeline cache. They come back as you play; the
 Game copies not in your list	Copias de juegos que no están en tu lista
 Game data	Datos del juego
 Game temporary files	Archivos temporales de juegos
-Left by a copy, pack import, driver install or restamp that was stopped part way.	Dejados por una copia, importación de pack, instalación de driver o restamp que se detuvo a la mitad.
-Libraries of earlier app versions in packs that already have this version's library.	Bibliotecas de versiones anteriores de la app en packs que ya tienen la biblioteca de esta versión.
+Left by a copy, pack import, driver install or restamp that was stopped part way.	Dejados por una copia, importación de paquete, instalación de driver o restamp que se detuvo a la mitad.
+Libraries of earlier app versions in packs that already have this version's library.	Bibliotecas de versiones anteriores de la app en paquetes que ya tienen la biblioteca de esta versión.
 Memory files a game left behind when it was stopped.	Archivos de memoria que dejó un juego cuando se detuvo.
 Old logs	Registros viejos
 Old shader library versions	Versiones viejas de la biblioteca de shaders
-Packs of games not in your list	Packs de juegos que no están en tu lista
+Packs of games not in your list	Paquetes de juegos que no están en tu lista
 Run logs, except the newest of each game.	Registros de partidas, excepto el más reciente de cada juego.
-The game's pack with its shaders, temporary files, logs and DLC links. Play then needs Prepare again; saves stay.	El pack del juego con sus shaders, archivos temporales, registros y enlaces de DLC. Después Jugar necesita Preparar de nuevo; las partidas se quedan.
+The game's pack with its shaders, temporary files, logs and DLC links. Play then needs Prepare again; saves stay.	El paquete del juego con sus shaders, archivos temporales, registros y enlaces de DLC. Después Jugar necesita Preparar de nuevo; las partidas se quedan.
 Unfinished copies and imports	Copias e importaciones sin terminar
 Update and driver downloads left in the cache.	Descargas de actualizaciones y drivers que quedaron en la caché.
 What each game's builds keep, so that a Build after an update, an added DLC or an Import again makes only what changed. Without it the game's next build takes as long as its first.	Lo que guardan las compilaciones de cada juego, para que Compilar después de una actualización, un DLC agregado o Importar de nuevo haga solo lo que cambió. Sin esto, la próxima compilación del juego tarda lo mismo que la primera.
@@ -1075,7 +1076,7 @@ Not everything was removed	No se quitó todo
 Nothing to clean up.	No hay nada que limpiar.
 Prepare is running: wait for it, or pause it, and close the app's Prepare first.	Preparar está corriendo: espéralo, o ponlo en pausa, y cierra primero Preparar de la app.
 Remove ticked	Quitar lo marcado
-The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	El juego se queda en tu lista; después Jugar necesita Preparar de nuevo (o Importar pack…). Tus partidas se quedan.
+The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	El juego se queda en tu lista; después Jugar necesita Preparar de nuevo (o Importar paquete…). Tus partidas se quedan.
 Enter text	Escribe un texto
 Pick a date and time…	Elegir fecha y hora…
 As a design of your own	Como diseño propio
@@ -1104,7 +1105,7 @@ Save this game's layout as	Guardar la distribución de este juego como
 Swipe	Deslizar
 Try	Probar
 As for all games	Como para todos los juegos
-Auto: hides when you use a controller, back when it disconnects	Automático: se oculta cuando usas un control, vuelve cuando se desconecta
+Auto: hides when you use a controller, back when it disconnects	Automático: se oculta cuando usas un mando, vuelve cuando se desconecta
 Buttons shown	Botones mostrados
 Everything set on this page for this game goes, and it uses the settings for all games again. Its own layout stays (Edit layout, Reset).	Todo lo que elegiste en esta página para este juego se quita, y vuelve a usar los ajustes para todos los juegos. Su distribución propia se queda (Editar distribución, Restablecer).
 Export layout	Exportar distribución
@@ -1130,7 +1131,7 @@ Nothing was changed. Pick a picture, for example a screenshot.	No se cambió nad
 Off: never shown	Apagado: nunca se muestra
 Offset across	Desplazamiento horizontal
 Offset up and down	Desplazamiento vertical
-On: also while you use a controller	Encendido: también mientras usas un control
+On: also while you use a controller	Encendido: también mientras usas un mando
 Portrait	Vertical
 Preview of the on-screen controller	Vista previa del control en pantalla
 Removes what is set here for this game; its own layout stays	Quita lo que elegiste aquí para este juego; su distribución propia se queda
@@ -1211,7 +1212,7 @@ Did not load	No cargó
 On the TV	En la TV
 On the device's screen	En la pantalla del equipo
 Still loading	Todavía cargando
-Needs a controller	Necesita un control
+Needs a controller	Necesita un mando
 Not beside the game	No está junto al juego
 Off in Settings	Apagado en Ajustes
 This file is not a dual-screen companion. Pick a .dsmod.zip file.	Este archivo no es un acompañante de doble pantalla. Elige un archivo .dsmod.zip.
@@ -1239,7 +1240,7 @@ It was not removed: the app's storage refused. Try again.	No se quitó: el almac
 Names come from AmiiboAPI's list in the app. Its pictures show once you turn them on in Settings › Users › amiibo pictures.	Los nombres vienen de la lista de AmiiboAPI en la app. Sus imágenes se muestran cuando las activas en Ajustes › Usuarios › Imágenes de amiibo.
 No amiibo found	No se encontró ningún amiibo
 None of yours fits this game yet.	Ninguno de los tuyos sirve para este juego todavía.
-None of yours yet. Import .bin files, a folder or a ZIP pack of your own amiibo, or pick one in the game.	Todavía no tienes ninguno. Importa archivos .bin, una carpeta o un pack ZIP de tus propios amiibo, o elige uno en el juego.
+None of yours yet. Import .bin files, a folder or a ZIP pack of your own amiibo, or pick one in the game.	Todavía no tienes ninguno. Importa archivos .bin, una carpeta o un paquete ZIP de tus propios amiibo, o elige uno en el juego.
 Off for this game	Apagado para este juego
 Pictures and names come from AmiiboAPI.	Las imágenes y los nombres vienen de AmiiboAPI.
 Reading the amiibo you picked.	Leyendo el amiibo que elegiste.
@@ -1267,20 +1268,20 @@ The game gets it the next time it looks	El juego lo recibe la próxima vez que b
 The game has not asked for an amiibo yet	El juego todavía no ha pedido un amiibo
 The game is looking for an amiibo	El juego está buscando un amiibo
 The game is reading it	El juego lo está leyendo
-This game's build has no amiibo stand yet.	El build de este juego todavía no tiene base de amiibo.
+This game's build has no amiibo stand yet.	La compilación de este juego todavía no tiene base de amiibo.
 When a game looks for an amiibo	Cuando un juego busca un amiibo
 Android ended it for using too many resources.	Android lo terminó por usar demasiados recursos.
 Android ended it to free memory.	Android lo terminó para liberar memoria.
 Ended by signal 9 (SIGKILL): on many phones this is Android's low-memory killer.	Terminado por la señal 9 (SIGKILL): en muchos teléfonos es el cierre por poca memoria de Android.
 Ended while frozen in the background.	Terminado mientras estaba congelado en segundo plano.
 Not responding (ANR).	No responde (ANR).
-Stopped by the user from the system.	Detenido por el usuario desde el sistema.
+Stopped by the user from the system.	Detenido desde el sistema.
 Stopped from the system (Force stop, a reinstall or adb).	Detenido por el sistema (Forzar detención, una reinstalación o adb).
 The app was updated.	La app se actualizó.
 The process ended itself.	El proceso terminó por sí solo.
 Android 10 keeps no record of how the app's processes ended.	Android 10 no guarda registro de cómo terminaron los procesos de la app.
 Android has no record of an ended process of this app.	Android no tiene registro de un proceso terminado de esta app.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	Adjunta este .zip al issue tal como está. Solo tiene registros y este resumen: ni claves, ni archivos de juegos, ni partidas, ni packs.
+Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	Adjunta este .zip al issue tal como está. Solo tiene registros y este resumen: ni claves, ni archivos de juegos, ni partidas, ni paquetes.
 Build in this app process	Compilación en este proceso de la app
 Build log	Registro de compilación
 Free space	Espacio libre
@@ -1298,7 +1299,7 @@ Pick the game's base file first.	Primero elige el archivo base del juego.
 Starting	Iniciando
 The app cannot tell which game this is. Rescan your games, then build again.	La app no puede saber qué juego es este. Vuelve a buscar tus juegos y compila de nuevo.
 Both games are ready to play.	Los dos juegos están listos para jugar.
-Import pack is working on the next game. Its build starts when the import has finished.	Importar pack está trabajando en el siguiente juego. Su compilación empieza cuando termine la importación.
+Import pack is working on the next game. Its build starts when the import has finished.	Importar paquete está trabajando en el siguiente juego. Su compilación empieza cuando termine la importación.
 Only while charging is on. The next build starts when the phone charges.	Solo mientras carga está encendido. La siguiente compilación empieza cuando el teléfono cargue.
 The battery is low. The next build starts when the phone charges.	La batería está baja. La siguiente compilación empieza cuando el teléfono cargue.
 The game is not ready.	El juego no está listo.
@@ -1330,8 +1331,8 @@ The build queue is paused	La cola de compilación está en pausa
 The build queue was stopped	La cola de compilación se detuvo
 The game's base file is missing.	Falta el archivo base del juego.
 The import stopped.	La importación se detuvo.
-This app version cannot import NSP, NSZ, XCI or XCZ files. Build from a .nup or a dump folder instead.	Esta versión de la app no puede importar archivos NSP, NSZ, XCI o XCZ. Compila desde un .nup o una carpeta de dump.
-This app version cannot read NSP or XCI files directly. Build from a .nup or a dump folder instead.	Esta versión de la app no puede leer archivos NSP o XCI directamente. Compila desde un .nup o una carpeta de dump.
+This app version cannot import NSP, NSZ, XCI or XCZ files. Build from a .nup or a dump folder instead.	Esta versión de la app no puede importar archivos NSP, NSZ, XCI o XCZ. Compila desde un .nup o una carpeta de volcado.
+This app version cannot read NSP or XCI files directly. Build from a .nup or a dump folder instead.	Esta versión de la app no puede leer archivos NSP o XCI directamente. Compila desde un .nup o una carpeta de volcado.
 This plaintext NSP uses its own game version. Open the game's page and start a new build.	Este NSP sin cifrar usa su propia versión del juego. Abre la página del juego e inicia una compilación nueva.
 Your games are ready to play	Tus juegos están listos para jugar
 About a minute	Más o menos un minuto
@@ -1421,23 +1422,23 @@ Both found	Ambos encontrados
 Both skipped	Ambos omitidos
 Button mapping for every game	Asignación de botones para todos los juegos
 Confirm in most games	Confirmar en la mayoría de los juegos
-Connect a controller by Bluetooth or USB, then press any button on it.	Conecta un control por Bluetooth o USB, y luego presiona cualquier botón en él.
+Connect a controller by Bluetooth or USB, then press any button on it.	Conecta un mando por Bluetooth o USB, y luego presiona cualquier botón en él.
 Connected, not playing	Conectado, sin jugar
-Controller	Control
-Controller type	Tipo de control
-Custom. Each controller's own buttons go over it	Personalizada. Los botones propios de cada control tienen prioridad
+Controller	Mando
+Controller type	Tipo de mando
+Custom. Each controller's own buttons go over it	Personalizada. Los botones propios de cada mando tienen prioridad
 Dead zone	Zona muerta
-Default. Each controller's own buttons go over it	Predeterminada. Los botones propios de cada control tienen prioridad
+Default. Each controller's own buttons go over it	Predeterminada. Los botones propios de cada mando tienen prioridad
 Every press only lights up, also B, L and R	Cada botón solo se ilumina, también B, L y R
 Everything you press lights up. Hold B to finish.	Todo lo que presionas se ilumina. Mantén B para terminar.
-For every controller, and the phone without one. A game can turn it off for itself.	Para todos los controles, y el teléfono si no hay uno. Un juego puede apagarlo para sí mismo.
+For every controller, and the phone without one. A game can turn it off for itself.	Para todos los mandos, y el teléfono si no hay uno. Un juego puede apagarlo para sí mismo.
 Found	Encontrado
-From the controller	Desde el control
+From the controller	Desde el mando
 From this device	Desde este equipo
-Games that ask for players open the Players window at their start. What it decides there counts for that game.	Los juegos que piden jugadores abren la ventana Jugadores al iniciar. Lo que se decide ahí vale para ese juego.
+Games that ask for players open the Players window at their start. What it decides there counts for that game.	Los juegos que piden saber quién juega abren la ventana Jugadores al iniciar. Lo que se decide ahí vale para ese juego.
 Handheld, the console's own controls	Portátil, los controles propios de la consola
 Hold B for two seconds to stop.	Mantén B dos segundos para detener.
-How strongly this controller rumbles in games. Pick one to feel it.	Qué tan fuerte vibra este control en los juegos. Elige uno para sentirlo.
+How strongly this controller rumbles in games. Pick one to feel it.	Qué tan fuerte vibra este mando en los juegos. Elige uno para sentirlo.
 In games, A is	En los juegos, A es
 It has symbols, no letters	Tiene símbolos, no letras
 It rumbles now.	Está vibrando ahora.
@@ -1447,12 +1448,12 @@ Left found, right skipped	Izquierdo encontrado, derecho omitido
 Left stick	Stick izquierdo
 Nintendo layout	Distribución Nintendo
 Nintendo: A on the right	Nintendo: A a la derecha
-No controller	Sin control
-No controller. Connect one, then press any button on it.	No hay control. Conecta uno y presiona cualquier botón en él.
-No rumble: the AYN Thor's mapping service passes this controller on without it.	Sin vibración: el servicio de asignación del AYN Thor pasa este control sin ella.
+No controller	Sin mando
+No controller. Connect one, then press any button on it.	No hay mando. Conecta uno y presiona cualquier botón en él.
+No rumble: the AYN Thor's mapping service passes this controller on without it.	Sin vibración: el servicio de asignación del AYN Thor pasa este mando sin ella.
 None	Ninguno
 Not known yet. Set up finds it.	Aún desconocido. Configurar lo detecta.
-Not on this controller	No en este control
+Not on this controller	No en este mando
 Not set up yet	Todavía sin configurar
 Not set up yet. Press each button once, about a minute	Todavía sin configurar. Presiona cada botón una vez, más o menos un minuto
 Not while the AYN Thor's mapping service passes it on	No mientras el servicio de asignación del AYN Thor lo pase
@@ -1473,7 +1474,7 @@ Rumble no	Vibración no
 Rumble to find	Vibración por detectar
 Rumble yes	Vibración sí
 Skipped	Omitido
-So 3decker-NX knows where your controller has its A.	Para que 3decker-NX sepa dónde tiene tu control su A.
+So 3decker-NX knows where your controller has its A.	Para que 3decker-NX sepa dónde tiene tu mando su A.
 Steps	Pasos
 Test every button	Probar todos los botones
 The bottom one	El de abajo
@@ -1482,23 +1483,23 @@ The one that lights up. Any letter is fine.	El que se ilumina. Cualquier letra s
 The other one connected shares these settings.	El otro conectado comparte estos ajustes.
 The others connected share these settings.	Los otros conectados comparten estos ajustes.
 The right one, like a Switch	El de la derecha, como en una Switch
-This controller cannot rumble.	Este control no puede vibrar.
+This controller cannot rumble.	Este mando no puede vibrar.
 This device	Este equipo
-This game has a Button mapping of its own. Here you change the controller's buttons for every game; in this game they go over the game's.	Este juego tiene su propia Asignación de botones. Aquí cambias los botones del control para todos los juegos; en este juego tienen prioridad sobre los del juego.
+This game has a Button mapping of its own. Here you change the controller's buttons for every game; in this game they go over the game's.	Este juego tiene su propia Asignación de botones. Aquí cambias los botones del mando para todos los juegos; en este juego tienen prioridad sobre los del juego.
 To keep it, press the button it has now or touch the row again.	Para conservarlo, presiona el botón que tiene ahora o toca la fila de nuevo.
-What 3decker-NX keeps for this controller	Lo que 3decker-NX guarda para este control
+What 3decker-NX keeps for this controller	Lo que 3decker-NX guarda para este mando
 Xbox layout	Distribución Xbox
 Xbox: A at the bottom	Xbox: A abajo
-Asked again: in Handheld this game may take only one player.	Se pregunta de nuevo: en Portátil este juego puede aceptar solo un jugador.
+Asked again: in Handheld this game may take only one player.	Se pregunta de nuevo: en Portátil este juego puede aceptar solo una persona.
 Docked now.	Ahora en Dock.
 Needed	Necesario
 On-screen controls	Controles en pantalla
 Play with touch	Jugar con táctil
 Players	Jugadores
 Switch to Docked	Cambiar a Dock
-Each player presses L and R together.	Cada jugador presiona L y R a la vez.
+Each player presses L and R together.	Cada persona presiona L y R a la vez.
 Optional	Opcional
-Press L and R together on the controller you want to play with.	Presiona L y R a la vez en el control con el que quieres jugar.
+Press L and R together on the controller you want to play with.	Presiona L y R a la vez en el mando con el que quieres jugar.
 Bottom button	Botón de abajo
 Circle	Círculo
 Cross	Equis
@@ -1552,14 +1553,14 @@ Stored, but the bottom screen is off in Settings › Library, so games do not us
 Stored, but this device has no second screen now, so the in-game menu shows at the right until it has one.	Guardado, pero este equipo no tiene segunda pantalla ahora, así que el menú del juego se muestra a la derecha hasta que tenga una.
 The Prepare card does not offer Try anyway now (it does after a failure that an untested version explains).	La tarjeta Preparar no ofrece Probar de todos modos ahora (lo hace tras un fallo que explica una versión no probada).
 The Prepare job was asked to pause (its card's Pause).	Se pidió pausar el trabajo de Preparar (Pausar de su tarjeta).
-The app needs All files access to read the dump.	La app necesita acceso a todos los archivos para leer el dump.
+The app needs All files access to read the dump.	La app necesita acceso a todos los archivos para leer el volcado.
 The app's shared storage is not there now.	El almacenamiento compartido de la app no está disponible ahora.
 The build did not start.	La compilación no empezó.
 The build was asked to stop (the build card's Stop): what is written so far stays; the build queue goes on with its next game.	Se pidió detener la compilación (Detener de la tarjeta de compilación): lo escrito hasta ahora se queda; la cola de compilación sigue con su siguiente juego.
 The folders are being read again (Settings › Library › Rescan). screen.home.scanning says when it has ended; the library follows.	Se están leyendo las carpetas de nuevo (Ajustes › Biblioteca › Volver a buscar). screen.home.scanning indica cuándo terminó; la biblioteca se actualiza después.
-The game did not answer, so its process was ended from the launcher (marked as stopped by the player first). Unsaved progress is lost.	El juego no respondió, así que su proceso se terminó desde el launcher (primero se marcó como detenido por el jugador). Se pierde el progreso sin guardar.
+The game did not answer, so its process was ended from the launcher (marked as stopped by the player first). Unsaved progress is lost.	El juego no respondió, así que su proceso se terminó desde la app (primero se marcó como detenido a mano). Se pierde el progreso sin guardar.
 The game was started.	El juego se inició.
-The game was stopped as its panel's Stop does: marked as stopped by the player, its play time written, then its screen and process ended. Unsaved progress is lost.	El juego se detuvo como lo hace Detener de su panel: marcado como detenido por el jugador, su tiempo de juego guardado, y luego su pantalla y proceso terminados. Se pierde el progreso sin guardar.
+The game was stopped as its panel's Stop does: marked as stopped by the player, its play time written, then its screen and process ended. Unsaved progress is lost.	El juego se detuvo como lo hace Detener de su panel: marcado como detenido a mano, su tiempo de juego guardado, y luego su pantalla y proceso terminados. Se pierde el progreso sin guardar.
 The import did not start.	La importación no empezó.
 The job goes on with its checks relaxed (the card's Try anyway): the game may not start or may draw wrongly.	El trabajo sigue con sus comprobaciones relajadas (Probar de todos modos de la tarjeta): puede que el juego no inicie o se dibuje mal.
 The job runs already.	El trabajo ya está en curso.
@@ -1647,12 +1648,12 @@ Keep this screen on, or everyone leaves the room.	Mantén esta pantalla encendid
 Local play ended.	El juego local terminó.
 Lost the connection to the room. Is the host's screen on and on the same Wi-Fi?	Se perdió la conexión con la sala. ¿La pantalla del anfitrión está encendida y en la misma Wi-Fi?
 No name	Sin nombre
-Open the game's local play to see players here.	Abre el juego local del juego para ver jugadores aquí.
+Open the game's local play to see players here.	Abre el modo local del juego para ver aquí quién juega.
 Removed by the host.	Quitado por el anfitrión.
 Removing someone takes them out of the game's session, as if their connection dropped. They can join again.	Quitar a alguien lo saca de la sesión del juego, como si se cayera su conexión. Puede unirse de nuevo.
 The connection to the room ended.	La conexión con la sala terminó.
 The host closed the room.	El anfitrión cerró la sala.
-The player	El jugador
+The player	Quien juega
 The room closed.	La sala se cerró.
 To leave, use the game's own menu. If the host's game stops, the room closes for everyone.	Para salir, usa el menú propio del juego. Si el juego del anfitrión se detiene, la sala se cierra para todos.
 You closed the room.	Cerraste la sala.
@@ -1710,7 +1711,7 @@ No rooms on this Wi-Fi yet	Todavía no hay salas en esta Wi-Fi
 None on	Ninguno activado
 Not open	No abierta
 On the train or at a friend's place: one phone makes a hotspot, the others connect to it. No internet is used.	En el tren o en casa de un amigo: un teléfono crea un hotspot y los demás se conectan a él. No se usa internet.
-One player turns on the hotspot	Un jugador activa el hotspot
+One player turns on the hotspot	Una persona activa el hotspot
 Or just press Play, then create or join a room in the game.	O solo presiona Jugar, y luego crea o únete a una sala en el juego.
 Other game	Otro juego
 Other games	Otros juegos
@@ -1741,7 +1742,7 @@ The host needs to update 3decker-NX first.	El anfitrión primero tiene que actua
 The host sees the code in the game's quick menu under Players, and under Host a room.	El anfitrión ve el código en el menú rápido del juego en Jugadores, y en Crear una sala.
 The hotspot phone or any other. If the room doesn't show up, type its code.	El teléfono del hotspot u otro cualquiera. Si la sala no aparece, escribe su código.
 The hotspot uses more battery. If the host's phone is also the hotspot, plug it in for long sessions.	El hotspot usa más batería. Si el teléfono del anfitrión también es el hotspot, conéctalo al cargador en sesiones largas.
-The room is full (8 players).	La sala está llena (8 jugadores).
+The room is full (8 players).	La sala está llena (8 personas).
 Up to 8	Hasta 8
 Update 3decker-NX on this device, then join.	Actualiza 3decker-NX en este equipo, y luego únete.
 Your name	Tu nombre
@@ -1880,8 +1881,8 @@ Add cheats	Agregar trucos
 Add cheats or mods	Agregar trucos o mods
 Added already	Ya agregado
 Build the game first	Compila el juego primero
-Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	Los trucos se hacen para una build concreta del juego, y la build de este juego todavía no se conoce. Prepara el juego y luego agrégalos.
-Cheats only work on the exact build they were made for.	Los trucos solo funcionan en la build exacta para la que se hicieron.
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	Los trucos se hacen para una compilación concreta del juego, y la compilación de este juego todavía no se conoce. Prepara el juego y luego agrégalos.
+Cheats only work on the exact build they were made for.	Los trucos solo funcionan en la compilación exacta para la que se hicieron.
 Cheats or a mod for this game: from this device, or downloaded from the community databases and GameBanana.	Trucos o un mod para este juego: desde este equipo, o descargados de las bases de datos de la comunidad y de GameBanana.
 Keep them anyway	Conservarlos de todos modos
 Kept for another version.	Guardado para otra versión.
@@ -2017,7 +2018,7 @@ Friends playing now	Amigos jugando ahora
 Games that play online	Juegos que se juegan en línea
 Hasn't answered yet	Todavía no responde
 Held back by Nextendo	Retenida por Nextendo
-In a match, the other players' consoles and phones connect to yours directly and see your name and internet address.	En una partida, las consolas y teléfonos de los otros jugadores se conectan directamente al tuyo y ven tu nombre y tu dirección de internet.
+In a match, the other players' consoles and phones connect to yours directly and see your name and internet address.	En una partida, las consolas y teléfonos de las demás personas se conectan directamente al tuyo y ven tu nombre y tu dirección de internet.
 Local play with friends needs no account. You can connect later under Users.	Jugar en local con amigos no necesita cuenta. Puedes conectarte después en Usuarios.
 Make a favorite	Marcar como favorito
 Needs another version	Necesita otra versión
@@ -2034,7 +2035,7 @@ Nextendo has no games in this account's play history yet.	Nextendo todavía no t
 Nextendo holds this account back from online play right now. nextendo.network says why.	Nextendo retiene esta cuenta del juego en línea por ahora. nextendo.network dice por qué.
 Nextendo isn't reachable	No se puede conectar con Nextendo
 Nextendo isn't reachable right now. Playing offline works.	No se puede conectar con Nextendo ahora. Jugar sin conexión funciona.
-Nextendo knows no player with this friend code.	Nextendo no conoce a ningún jugador con este código de amigo.
+Nextendo knows no player with this friend code.	No hay ninguna cuenta de Nextendo con este código de amigo.
 Nextendo name	Nombre en Nextendo
 Nextendo needs a confirmed e-mail address before online play.	Nextendo necesita un correo confirmado antes de jugar en línea.
 Nextendo needs a confirmed e-mail address. Confirm it on nextendo.network.	Nextendo necesita un correo confirmado. Confírmalo en nextendo.network.
@@ -2075,7 +2076,7 @@ Online with Nextendo	En línea con Nextendo
 Online works now. Restart the game to go online: progress since the last save is lost.	El juego en línea ya funciona. Reinicia el juego para conectarte: se pierde el progreso desde el último guardado.
 Open nextendo.network	Abrir nextendo.network
 Opens the account's page	Abre la página de la cuenta
-Other players see your profile's flag on nextendo.network. Not now keeps the one it shows.	Los otros jugadores ven la bandera de tu perfil en nextendo.network. Ahora no conserva la que muestra.
+Other players see your profile's flag on nextendo.network. Not now keeps the one it shows.	Las demás personas ven la bandera de tu perfil en nextendo.network. Ahora no conserva la que muestra.
 Pick Online in the game's menu to connect.	Elige En línea en el menú del juego para conectarte.
 Play history	Historial de juego
 Playing now	Jugando ahora
@@ -2097,7 +2098,7 @@ Sign in under Settings, Users, then come back and restart the game.	Inicia sesi�
 Signed in, but Nextendo gave no online pass yet. Try again in a moment.	Sesión iniciada, pero Nextendo todavía no dio un pase en línea. Intenta de nuevo en un momento.
 That's your own friend code.	Ese es tu propio código de amigo.
 The browser didn't answer within 5 minutes. Nothing changed.	El navegador no respondió en 5 minutos. No cambió nada.
-The game's own online menu plays on Nextendo, with players worldwide. Off: this game stays offline.	El menú en línea del propio juego se juega en Nextendo, con jugadores de todo el mundo. Apagado: este juego se queda sin conexión.
+The game's own online menu plays on Nextendo, with players worldwide. Off: this game stays offline.	El menú en línea del propio juego se juega en Nextendo, con gente de todo el mundo. Apagado: este juego se queda sin conexión.
 The phone's own	La del teléfono
 The sign-in didn't finish in the browser. Nothing changed.	El inicio de sesión no terminó en el navegador. No cambió nada.
 The sign-in didn't finish. Nothing changed. Check the internet connection and try again.	El inicio de sesión no terminó. No cambió nada. Revisa la conexión a internet e intenta de nuevo.
@@ -2142,12 +2143,12 @@ Table	Tabla
 Throttle dot (green / yellow / red)	Punto de throttling (verde / amarillo / rojo)
 Top	Arriba
 With bottom stats	Con estadísticas abajo
-Build makes the game's .nup from your files and uses this pack	Compilar hace el .nup del juego con tus archivos y usa este pack
-Build uses this pack	Compilar usa este pack
+Build makes the game's .nup from your files and uses this pack	Compilar hace el .nup del juego con tus archivos y usa este paquete
+Build uses this pack	Compilar usa este paquete
 Delete its working files first (the folder is under Details), then import the pack.	Primero borra sus archivos de trabajo (la carpeta está en Detalles) y luego importa el pack.
-Import the pack again, or give that folder its name back.	Importa el pack de nuevo, o devuélvele su nombre a esa carpeta.
-The pack could not be read	No se pudo leer el pack
-The pack could not be imported: the app ran into an error (see Details)	No se pudo importar el pack: la app tuvo un error (mira Detalles)
+Import the pack again, or give that folder its name back.	Importa el paquete de nuevo, o devuélvele su nombre a esa carpeta.
+The pack could not be read	No se pudo leer el paquete
+The pack could not be imported: the app ran into an error (see Details)	No se pudo importar el paquete: la app tuvo un error (mira Detalles)
 Built before companions could read the game	Compilado antes de que los acompañantes pudieran leer el juego
 Direct actions are off	Las acciones directas están apagadas
 Parts of this companion may stay empty because the game's build is missing a file they need. Rebuild the game to fix that.	Partes de este acompañante pueden quedar vacías porque a la compilación del juego le falta un archivo que necesitan. Vuelve a compilar el juego para arreglarlo.
@@ -2401,7 +2402,7 @@ On this device	En este equipo
 Rumble, buttons and motion for this game. What is not set here follows Settings.	Vibración, botones y movimiento para este juego. Lo que no se elija aquí sigue Ajustes.
 Sharpness	Nitidez
 Temporal sharpness	Nitidez temporal
-The game's files, its pack, its folders and its shortcut.	Los archivos del juego, su pack, sus carpetas y su acceso directo.
+The game's files, its pack, its folders and its shortcut.	Los archivos del juego, su paquete, sus carpetas y su acceso directo.
 The game's own switches and its language. Most apply from the next start.	Las opciones propias del juego y su idioma. La mayoría se aplican desde el próximo inicio.
 The game's saves: back one up, bring one back, or give it to another user.	Las partidas del juego: respalda una, restaura una o dásela a otro usuario.
 The second screen's page made for this game, and what that screen shows while it runs.	La página de la segunda pantalla hecha para este juego, y lo que muestra esa pantalla mientras corre.
@@ -2410,8 +2411,8 @@ Your play time, the newest log for a bug report, and the game's details.	Tu tiem
 Add game files	Agregar archivos del juego
 Brought by	Traído por
 Cheats come with it	Incluye trucos
-Dump the base game and one of its updates. Their title IDs differ in the last three digits only: 000 is the game, 800 its update.	Haz un dump del juego base y de una de sus actualizaciones. Sus title ID solo cambian en los últimos tres dígitos: 000 es el juego, 800 su actualización.
-Dump the base game. This app builds it without an update.	Haz un dump del juego base. Esta app lo compila sin actualización.
+Dump the base game and one of its updates. Their title IDs differ in the last three digits only: 000 is the game, 800 its update.	Haz un volcado del juego base y de una de sus actualizaciones. Sus title ID solo cambian en los últimos tres dígitos: 000 es el juego, 800 su actualización.
+Dump the base game. This app builds it without an update.	Haz un volcado del juego base. Esta app lo compila sin actualización.
 Frame rate cap, in the game's Graphics.	Límite de FPS, en Gráficos del juego.
 In the game's Game options.	En Opciones del juego.
 It may stop or draw wrongly on any device.	Puede detenerse o dibujarse mal en cualquier equipo.
@@ -2421,7 +2422,7 @@ On the second screen while you play, from Settings, Screens.	En la segunda panta
 Open game page	Abrir la página del juego
 Optional. DLC you own goes with the game into the build.	Opcional. Los DLC que tienes van con el juego en la compilación.
 Plays together with a PC that hosts the game.	Juega junto con una PC que aloja el juego.
-Reports from players are on GitHub.	Los reportes de los jugadores están en GitHub.
+Reports from players are on GitHub.	Los reportes de la comunidad están en GitHub.
 Reports on GitHub, opens the browser	Reportes en GitHub, abre el navegador
 Show the older version	Mostrar la versión anterior
 Still being brought up on Android	Todavía se está adaptando a Android
@@ -2457,18 +2458,18 @@ Keeps the game at its normal speed when the frame rate drops. Off, it slows down
 Keeps the game's busiest threads off the small cores. Faster, and a little warmer.	Mantiene los hilos más ocupados del juego fuera de los núcleos pequeños. Más rápido, y un poco más caliente.
 Lets the game draw smaller while a scene is heavy, so its frame rate holds.	Deja que el juego se dibuje más pequeño mientras una escena es pesada, para que se sostengan los FPS.
 Lets this game find your amiibo on 3decker-NX's own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.	Deja que este juego encuentre tus amiibo en la base propia de 3decker-NX. Apagado, no encuentra ninguno, como antes. Por defecto sigue Ajustes › Usuarios › amiibo. Desde el próximo inicio.
-Lets this game rumble the controller, or the phone when no controller is connected.	Deja que este juego haga vibrar el control, o el teléfono cuando no hay control conectado.
-Lines for the game's environment, for testers.	Líneas para el entorno del juego, para testers.
-Makes the game's pack again from its dump, for what no longer fits.	Vuelve a hacer el pack del juego desde su dump, para lo que ya no encaja.
+Lets this game rumble the controller, or the phone when no controller is connected.	Deja que este juego haga vibrar el mando, o el teléfono cuando no hay mando conectado.
+Lines for the game's environment, for testers.	Líneas para el entorno del juego, para pruebas.
+Makes the game's pack again from its dump, for what no longer fits.	Vuelve a hacer el paquete del juego desde su volcado, para lo que ya no encaja.
 Makes the game's pipelines in the background: a short pop-in instead of a stutter.	Hace los pipelines del juego en segundo plano: un breve pop-in en lugar de un tirón.
 Opens a report on GitHub with this phone, its driver and this game's settings filled in: tell what works, or a problem.	Abre un reporte en GitHub con este teléfono, su driver y los ajustes de este juego ya llenados: cuenta lo que funciona, o un problema.
 Render passes as before dynamic rendering: less work on the CPU with Qualcomm's driver. For testing.	Render passes como antes del renderizado dinámico: menos trabajo para la CPU con el driver de Qualcomm. Para pruebas.
-Saves the game's pack as one .zip, in a folder you pick.	Guarda el pack del juego como un solo .zip, en una carpeta que elijas.
+Saves the game's pack as one .zip, in a folder you pick.	Guarda el paquete del juego como un solo .zip, en una carpeta que elijas.
 Sends the logs of this game's build in one .zip, for a bug report.	Envía los registros de la compilación de este juego en un solo .zip, para un reporte de error.
 Sends the newest log of a run of this game, for a bug report.	Envía el registro más reciente de una partida de este juego, para un reporte de error.
 Sends the newest log of a run or a build of this game, for a bug report.	Envía el registro más reciente de una partida o una compilación de este juego, para un reporte de error.
 Skips layers the picture covers anyway. Faster; turn it off if something is missing from the picture.	Omite capas que la imagen cubre de todos modos. Más rápido; apágalo si falta algo en la imagen.
-Takes a pack from a .zip or a folder. It is checked before it replaces anything.	Toma un pack de un .zip o de una carpeta. Se comprueba antes de reemplazar nada.
+Takes a pack from a .zip or a folder. It is checked before it replaces anything.	Toma un paquete de un .zip o de una carpeta. Se comprueba antes de reemplazar nada.
 Takes a save from a .zip or a folder. The save you have now is backed up first.	Toma una partida de un .zip o de una carpeta. La partida que tienes ahora se respalda primero.
 The Vulkan driver this game runs on. A driver picked here is for this game only; Default follows Settings.	El driver de Vulkan con el que corre este juego. Un driver elegido aquí es solo para este juego; Por defecto sigue Ajustes.
 The highest frame rate this game runs at. A lower cap saves battery and keeps the device cooler. It changes at once in a running game.	Los FPS máximos a los que corre este juego. Un límite más bajo ahorra batería y mantiene el equipo más fresco. Cambia de inmediato en un juego en curso.
@@ -2476,18 +2477,18 @@ The language the game starts in. Default follows the phone's language where the 
 The preparation of this game that runs now: forget it, or delete its files.	La preparación de este juego que corre ahora: olvídala o borra sus archivos.
 The second screen's page made for this game: install it, update it or remove it.	La página de la segunda pantalla hecha para este juego: instálala, actualízala o quítala.
 The size of the game's 3D scene inside its window. Menus and text stay sharp. From the next start.	El tamaño de la escena 3D del juego dentro de su ventana. Los menús y el texto se quedan nítidos. Desde el próximo inicio.
-The size of the game's window, set apart from its 3D scene. For testers.	El tamaño de la ventana del juego, aparte de su escena 3D. Para testers.
+The size of the game's window, set apart from its 3D scene. For testers.	El tamaño de la ventana del juego, aparte de su escena 3D. Para pruebas.
 The size the game draws at. Higher is sharper and needs more of the GPU. From the next start.	El tamaño al que dibuja el juego. Más alto es más nítido y necesita más de la GPU. Desde el próximo inicio.
 The time you played this game in this app, counted only while it runs.	El tiempo que jugaste este juego en esta app, contado solo mientras corre.
 The touch buttons for this game: its own Show, Size, sticks and layout. What is not set here follows Settings.	Los botones táctiles de este juego: su propio Mostrar, Tamaño, sticks y distribución. Lo que no se elija aquí sigue Ajustes.
 What the game's GPU timestamps measure. Per segment lets its dynamic resolution see the real GPU time.	Lo que miden las marcas de tiempo de GPU del juego. Por segmento deja que su resolución dinámica vea el tiempo real de GPU.
 When you come back to the game from another app, it waits paused until a tap.	Cuando vuelves al juego desde otra app, espera en pausa hasta que toques.
-Where the game's files, its pack and its saves are.	Dónde están los archivos del juego, su pack y sus partidas.
+Where the game's files, its pack and its saves are.	Dónde están los archivos del juego, su paquete y sus partidas.
 Whether the companion shows on the second screen while the game runs.	Si el acompañante se muestra en la segunda pantalla mientras corre el juego.
-Which button of your controller presses which Switch button, for this game. Default follows Settings.	Qué botón de tu control presiona qué botón de Switch, para este juego. Por defecto sigue Ajustes.
+Which button of your controller presses which Switch button, for this game. Default follows Settings.	Qué botón de tu mando presiona qué botón de Switch, para este juego. Por defecto sigue Ajustes.
 Which game Play starts: the Switch game or its Switch 2 Edition. Both use one save.	Qué juego inicia Jugar: el juego de Switch o su Switch 2 Edition. Ambos usan la misma partida.
 Built with an unsigned build kit: needs a signed kit	Compilado con un kit de compilación sin firmar: necesita un kit firmado
-Import pack, home screen shortcut	Importar pack, acceso directo en la pantalla de inicio
+Import pack, home screen shortcut	Importar paquete, acceso directo en la pantalla de inicio
 Recommended	Recomendado
 Search every switch; ...	Busca cualquier opción; ...
 Starts the game's Switch 2 Edition with what is set on this page.	Inicia la Switch 2 Edition del juego con lo que está elegido en esta página.
@@ -2600,12 +2601,12 @@ The game menu at the left, the settings at the right.	El menú del juego a la iz
 Two menus	Dos menús
 Jump to a letter	Saltar a una letra
 Add your firmware first in Settings › Console, then build.	Primero agrega tu firmware en Ajustes › Consola, luego compila.
-Allow file access: dump folders need it, .nup files do not. Opens Android's settings	Permitir acceso a archivos: las carpetas de dump lo necesitan, los archivos .nup no. Abre los ajustes de Android
+Allow file access: dump folders need it, .nup files do not. Opens Android's settings	Permitir acceso a archivos: las carpetas de volcado lo necesitan, los archivos .nup no. Abre los ajustes de Android
 Build all that need it	Compilar todos los que lo necesiten
 Build stopped	Compilación detenida
 Builds shows how far it is.	Compilaciones muestra cuánto falta.
 Checking your games.	Revisando tus juegos.
-Dump folders need it, .nup files do not.	Las carpetas de dump lo necesitan, los archivos .nup no.
+Dump folders need it, .nup files do not.	Las carpetas de volcado lo necesitan, los archivos .nup no.
 File gone	Archivo no encontrado
 Find a game	Buscar un juego
 Free some	Liberar algo
@@ -2632,7 +2633,7 @@ Android has no Alarms & reminders page here	Android no tiene aquí una página d
 Android's own screen while you play. Tap for the game's live stats there.	La pantalla propia de Android mientras juegas. Toca para ver ahí las estadísticas en vivo del juego.
 Copying the firmware zip	Copiando el zip del firmware
 Copying the firmware zip…	Copiando el zip del firmware…
-Delete the original dump?	¿Borrar el dump original?
+Delete the original dump?	¿Borrar el volcado original?
 Firmware added	Firmware agregado
 Firmware and keys	Firmware y claves
 Firmware not added: add your prod.keys	Firmware no agregado: agrega tus prod.keys
@@ -2644,11 +2645,11 @@ Nothing to free: no built game still has its original game files in your folders
 Off. Tap to follow the system's touch feedback setting again.	Apagado. Toca para seguir de nuevo el ajuste de respuesta táctil del sistema.
 Off: a second screen shows Android's own launcher while you are here. Tap to turn it on.	Apagado: una segunda pantalla muestra el launcher propio de Android mientras estás aquí. Toca para encenderlo.
 Off: games start on this screen, the companion is on the other one. Tap to swap, for a clip-on top screen. Takes effect at the next game start.	Apagado: los juegos inician en esta pantalla y el acompañante en la otra. Toca para intercambiar, para una pantalla superior acoplable. Se aplica al próximo inicio de un juego.
-Off: no messages for testers, and the in-game menu in plain words. The log keeps them. Tap to show them.	Apagado: sin mensajes para testers, y el menú del juego en palabras sencillas. El registro los conserva. Toca para mostrarlos.
+Off: no messages for testers, and the in-game menu in plain words. The log keeps them. Tap to show them.	Apagado: sin mensajes técnicos, y el menú del juego en palabras sencillas. El registro los conserva. Toca para mostrarlos.
 Off: the game keeps the whole screen; Companion in the in-game menu opens the companion over it.	Apagado: el juego ocupa toda la pantalla; Acompañante en el menú del juego lo abre encima.
 On: a second screen shows the game you are on, with Play and its page. Tap to leave that screen to Android.	Encendido: una segunda pantalla muestra el juego en el que estás, con Jugar y su página. Toca para dejarle esa pantalla a Android.
 On: games start on the other screen, the companion is on this one. Tap to swap back. Takes effect at the next game start.	Encendido: los juegos inician en la otra pantalla y el acompañante en esta. Toca para volver a intercambiar. Se aplica al próximo inicio de un juego.
-On: messages for testers and the in-game menu's tool words show. Tap to turn them off.	Encendido: se muestran los mensajes para testers y las palabras técnicas del menú del juego. Toca para apagarlos.
+On: messages for testers and the in-game menu's tool words show. Tap to turn them off.	Encendido: se muestran los mensajes técnicos y las palabras técnicas del menú del juego. Toca para apagarlos.
 On: music or a video keeps playing beside the game.	Encendido: la música o un video siguen sonando junto al juego.
 On: no .nup copy for NSP and XCI	Encendido: sin copia .nup para NSP y XCI
 On: pulses run along the 3decker theme's grid. They rest when you stop touching the screen. Tap to turn off.	Encendido: corren pulsos por la cuadrícula del tema 3decker. Descansan cuando dejas de tocar la pantalla. Toca para apagar.
@@ -2668,7 +2669,7 @@ That file is not a prod.keys the app can read. Your keys were not changed. Pick 
 The game	El juego
 The game's cover stays on the second screen while you play. A four-finger tap on the game hides or shows it. Tap to leave it to Android.	La portada del juego se queda en la segunda pantalla mientras juegas. Un toque con cuatro dedos sobre el juego la oculta o muestra. Toca para dejársela a Android.
 The importer is not in this build: the firmware is read when it is.	El importador no está en esta compilación: el firmware se lee cuando esté.
-These games are built, so they play and rebuild without their original dump. Keep the original if you will add a later game update: an update can only be applied to the original.	Estos juegos están compilados, así que se juegan y se vuelven a compilar sin su dump original. Conserva el original si vas a agregar una actualización posterior del juego: una actualización solo se puede aplicar al original.
+These games are built, so they play and rebuild without their original dump. Keep the original if you will add a later game update: an update can only be applied to the original.	Estos juegos están compilados, así que se juegan y se vuelven a compilar sin su volcado original. Conserva el original si vas a agregar una actualización posterior del juego: una actualización solo se puede aplicar al original.
 To add a later game update you will need this file again.	Para agregar una actualización posterior del juego vas a necesitar este archivo de nuevo.
 Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it. Off: 3decker-NX's own card, nothing downloaded.	Al activar esto se descarga la imagen de cada amiibo desde AmiiboAPI en GitHub (raw.githubusercontent.com) cuando una página la muestra. Apagado: la tarjeta propia de 3decker-NX, no se descarga nada.
 Used by games and companions. Missing characters in Android's fonts can prevent a game from starting.	La usan los juegos y los acompañantes. Si faltan caracteres en las fuentes de Android, un juego puede no iniciar.
@@ -2679,7 +2680,7 @@ Last played	Jugado por última vez
 Most hours first	Más horas primero
 Most recent first	Más reciente primero
 Newest in the library first	Lo más nuevo en la biblioteca primero
-Checking the dump	Revisando el dump
+Checking the dump	Revisando el volcado
 Closed	Cerrado
 Completing	Completando
 Completing graphics setup	Completando la preparación de gráficos
@@ -2691,7 +2692,7 @@ Failed because a game file is damaged	Falló porque un archivo del juego está d
 Failed because a game file is missing	Falló porque falta un archivo del juego
 Failed because the game files cannot be used	Falló porque los archivos del juego no se pueden usar
 Finished	Terminado
-Finishing the pack	Terminando el pack
+Finishing the pack	Terminando el paquete
 Not started yet	Todavía no empieza
 Ran out of space	Se quedó sin espacio
 Rewriting the game's code	Reescribiendo el código del juego
@@ -2722,23 +2723,23 @@ Copy details	Copiar detalles
 Hide details	Ocultar detalles
 Show details	Mostrar detalles
 Building now: the progress is on the game's card.	Compilando ahora: el progreso está en la tarjeta del juego.
-Import pack	Importar pack
+Import pack	Importar paquete
 It is checked before it replaces anything.	Se comprueba antes de reemplazar algo.
-Pack imported	Pack importado
-Pack not imported	Pack no importado
-Pick the new pack	Elige el pack nuevo
-Pick the pack folder (the one with pack.tsv and shaders/)	Elige la carpeta del pack (la que tiene pack.tsv y shaders/)
-Pick the pack's .zip file	Elige el archivo .zip del pack
+Pack imported	Paquete importado
+Pack not imported	Paquete no importado
+Pick the new pack	Elige el paquete nuevo
+Pick the pack folder (the one with pack.tsv and shaders/)	Elige la carpeta del paquete (la que tiene pack.tsv y shaders/)
+Pick the pack's .zip file	Elige el archivo .zip del paquete
 Replace it	Reemplazarlo
-Replace the pack?	¿Reemplazar el pack?
-The app needs All files access to read the pack and write it where Build looks for it.	La app necesita acceso a todos los archivos para leer el pack y escribirlo donde Compilar lo busca.
+Replace the pack?	¿Reemplazar el paquete?
+The app needs All files access to read the pack and write it where Build looks for it.	La app necesita acceso a todos los archivos para leer el paquete y escribirlo donde Compilar lo busca.
 The app needs All files access to read the pack. Allow it, then import the pack.	La app necesita acceso a todos los archivos para leer el pack. Permítelo y luego importa el pack.
 An update	Una actualización
 Get the update from the PC	Obtener la actualización desde la PC
 On your PC	En tu PC
 The PC is getting it ready	La PC la está preparando
 Not tested yet.	Todavía sin probar.
-Tested with 2 players.	Probado con 2 jugadores.
+Tested with 2 players.	Probado con 2 personas.
 Bottom center	Abajo al centro
 Bottom left	Abajo a la izquierda
 Bottom right	Abajo a la derecha
@@ -2763,7 +2764,7 @@ This happens once for each graphics driver. After that the game starts right awa
 Android keeps that button for itself.	Android se reserva ese botón.
 Change the button	Cambiar el botón
 Home opens the game menu already, and held the quick menu.	Home ya abre el menú del juego, y mantenido, el menú rápido.
-Press the button on your controller that should open the quick menu in a game. Back cancels.	Presiona el botón de tu control que debe abrir el menú rápido en un juego. Atrás cancela.
+Press the button on your controller that should open the quick menu in a game. Back cancels.	Presiona el botón de tu mando que debe abrir el menú rápido en un juego. Atrás cancela.
 Remove it	Quitarlo
 That button sets the volume.	Ese botón controla el volumen.
 The build goes on. Tap a screen to bring it back.	La compilación sigue. Toca una pantalla para volver a encenderla.
@@ -2771,7 +2772,7 @@ Adds a folder with games, with updates and DLC, for builds, for your saves, with
 Answers to common questions, and what to try when something fails. Opens the browser.	Respuestas a preguntas comunes y qué probar cuando algo falla. Abre el navegador.
 Builds and plays uncompressed NSP and XCI files directly without creating a .nup copy. Saves gigabytes of storage, but the original files must stay where they are and your keys must stay in the app at every start. NSZ and XCZ files still import to .nup.	Compila y juega archivos NSP y XCI sin comprimir directamente, sin crear una copia .nup. Ahorra gigabytes de almacenamiento, pero los archivos originales deben quedarse donde están y tus claves deben estar en la app en cada inicio. Los archivos NSZ y XCZ se siguen importando a .nup.
 Checks whether this device can run your games: Android, memory, file access, the GPU and its driver, and each game's needs.	Comprueba si este equipo puede correr tus juegos: Android, memoria, acceso a archivos, la GPU y su driver, y lo que necesita cada juego.
-Deletes the original dump of a game that is built already. The game keeps playing from its build. Keep the original while a later update may come: an update needs it.	Borra el dump original de un juego que ya está compilado. El juego se sigue jugando desde su compilación. Conserva el original mientras pueda salir una actualización posterior: una actualización lo necesita.
+Deletes the original dump of a game that is built already. The game keeps playing from its build. Keep the original while a later update may come: an update needs it.	Borra el volcado original de un juego que ya está compilado. El juego se sigue jugando desde su compilación. Conserva el original mientras pueda salir una actualización posterior: una actualización lo necesita.
 Docked draws as on a TV, up to 1080p. Handheld draws as on the Switch's own screen, up to 720p, which is lighter. Unset, each game uses its own mode.	Dock dibuja como en una TV, hasta 1080p. Portátil dibuja como en la pantalla propia de la Switch, hasta 720p, que es más ligero. Sin elegir, cada juego usa su propio modo.
 Draws a test picture for a few seconds, with no game, and says whether the GPU and its driver passed.	Dibuja una imagen de prueba por unos segundos, sin juego, y dice si la GPU y su driver pasaron.
 Draws frames between the game's own, for smoother motion with a little more input delay. Needs Lossless.dll.	Dibuja fotogramas entre los del juego, para un movimiento más fluido con un poco más de retraso de entrada. Necesita Lossless.dll.
@@ -2780,12 +2781,12 @@ Draws the picture as a CRT shows it: scanlines, and for the CRT looks an apertur
 Draws the same CRT filter look on a game's companion screen on the bottom screen too, live. Android 13 and later; not on the companion beside the game.	Dibuja el mismo aspecto del filtro CRT también en la pantalla acompañante de un juego en la pantalla inferior, en vivo. Android 13 o más; no en el acompañante junto al juego.
 Dual-screen companions are pages made for one game that show while you play, like its map, items or stats: on a second screen, beside the game or from the in-game menu. Install, update or remove them here, also from a .dsmod.zip file without the internet.	Los acompañantes de doble pantalla son páginas hechas para un juego que se muestran mientras juegas, como su mapa, objetos o estadísticas: en una segunda pantalla, junto al juego o desde el menú del juego. Instálalos, actualízalos o quítalos aquí, también desde un archivo .dsmod.zip sin internet.
 Each game's own	El de cada juego
-Each player and the controller on it: its button mapping, the set-up, sticks and rumble. Kept for each controller.	Cada jugador y el control que usa: su asignación de botones, la configuración, los sticks y la vibración. Se guarda para cada control.
+Each player and the controller on it: its button mapping, the set-up, sticks and rumble. Kept for each controller.	Cada puesto de juego y el mando que usa: su asignación de botones, la configuración, los sticks y la vibración. Se guarda para cada mando.
 Every switch the app's host offers, by area, with a search. Each starts at Auto, which writes nothing.	Todas las opciones que ofrece el host de la app, por área, con búsqueda. Cada una empieza en Automático, que no escribe nada.
 Finds leftovers and old files the app no longer needs, and removes the ones you tick. Saves are never listed.	Encuentra restos y archivos viejos que la app ya no necesita, y quita los que marques. Las partidas nunca aparecen.
 Home, or hold − and +	Home, o mantén − y +
 How Home shows your games: Grid, Row, Compact, Carousel or Covers. The View button on Home switches it too; hold it to choose.	Cómo muestra Home tus juegos: Cuadrícula, Fila, Compacta, Carrusel o Portadas. El botón Vista en Home también lo cambia; mantenlo para elegir.
-How a controller opens the in-game menus: pressed, the game menu; held, the quick menu. By touch, swipe in from the left edge for the game menu or from the right edge for the quick menu.	Cómo abre un control los menús del juego: presionado, el menú del juego; mantenido, el menú rápido. Táctil: desliza desde el borde izquierdo para el menú del juego o desde el borde derecho para el menú rápido.
+How a controller opens the in-game menus: pressed, the game menu; held, the quick menu. By touch, swipe in from the left edge for the game menu or from the right edge for the quick menu.	Cómo abre un mando los menús del juego: presionado, el menú del juego; mantenido, el menú rápido. Táctil: desliza desde el borde izquierdo para el menú del juego o desde el borde derecho para el menú rápido.
 How long a pop-up stays before it goes. A warning stays half as long again. With TalkBack on, as long as Android's accessibility timeout asks.	Cuánto tiempo se queda un aviso antes de irse. Una advertencia se queda la mitad más. Con TalkBack encendido, lo que pida el tiempo de espera de accesibilidad de Android.
 How many pop-ups show at the same time. The others wait their turn.	Cuántos avisos se muestran al mismo tiempo. Los demás esperan su turno.
 How the app looks: its background and its colours, on both screens. Games never change.	Cómo se ve la app: su fondo y sus colores, en ambas pantallas. Los juegos nunca cambian.
@@ -2802,7 +2803,7 @@ New builds start only from 23:00 to 7:00. A build that runs at 7:00 goes on; the
 Not set	Sin asignar
 Off, starting a game pauses music or a video, as most games do. On, they keep playing beside the game, a video in picture-in-picture too, and a phone call still pauses the game's sound. From the next game start.	Apagado, iniciar un juego pausa la música o un video, como hacen la mayoría de los juegos. Encendido, siguen sonando junto al juego, un video también en pantalla en pantalla, y una llamada sigue pausando el sonido del juego. Desde el próximo inicio de un juego.
 On a device with a second screen: the game you are on, with Play and its page, while you are in the app. Off leaves that screen to Android.	En un equipo con segunda pantalla: el juego en el que estás, con Jugar y su página, mientras estás en la app. Apagado deja esa pantalla a Android.
-One game's folders: where its game files, its pack and its saves are. With more than one game, it asks which game first.	Las carpetas de un juego: dónde están sus archivos, su pack y sus partidas. Con más de un juego, primero pregunta cuál.
+One game's folders: where its game files, its pack and its saves are. With more than one game, it asks which game first.	Las carpetas de un juego: dónde están sus archivos, su paquete y sus partidas. Con más de un juego, primero pregunta cuál.
 Part of Smooth Experience: no notice when the graphics driver left out parts of the picture.	Parte de Experiencia fluida: sin aviso cuando el driver gráfico omitió partes de la imagen.
 Part of Smooth Experience: no notice while a game makes graphics in the background. On a first run parts of the picture may be missing for a moment.	Parte de Experiencia fluida: sin aviso mientras un juego prepara gráficos en segundo plano. La primera vez pueden faltar partes de la imagen por un momento.
 Part of Smooth Experience: the game's cover and the 3decker-NX logo instead of log lines, until the game shows.	Parte de Experiencia fluida: la portada del juego y el logo de 3decker-NX en lugar de líneas del registro, hasta que el juego aparece.
@@ -2811,7 +2812,7 @@ Reads the folders again, for games you added or removed while the app was open.	
 Sends the newest log of a game run or of a build, for a bug report.	Envía el registro más reciente de una partida o de una compilación, para un reporte de error.
 Short messages over the game and in the app, like when the second screen hides or comes back. Off shows none.	Mensajes cortos sobre el juego y en la app, como cuando la segunda pantalla se oculta o vuelve. Apagado no muestra ninguno.
 Shows the frame rate and other values over the game. Tap the row to pick what it shows.	Muestra los FPS y otros valores sobre el juego. Toca la fila para elegir qué muestra.
-Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu's tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one.	Muestra los mensajes que solo necesitan los testers, como una opción desconocida o un comando adb ignorado, y las palabras técnicas del menú del juego. Apagado, esos mensajes van solo al registro y el menú del juego lo dice en palabras sencillas. Encendido para una app instalada antes de esta versión, apagado para una nueva.
+Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu's tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one.	Muestra los mensajes técnicos que solo hacen falta en pruebas, como una opción desconocida o un comando adb ignorado, y las palabras técnicas del menú del juego. Apagado, esos mensajes van solo al registro y el menú del juego lo dice en palabras sencillas. Encendido para una app instalada antes de esta versión, apagado para una nueva.
 Shows the rows made for testing in a game's settings: advanced resolution, Upscaler and Dynamic resolution.	Muestra las filas hechas para pruebas en los ajustes de un juego: resolución avanzada, Escalador y Resolución dinámica.
 Soft sounds for each step, choice and Play, in the app and in the in-game menus. Silent when Android's touch sounds are off or the phone is on silent.	Sonidos suaves en cada paso, elección y Jugar, en la app y en los menús del juego. En silencio cuando los sonidos táctiles de Android están apagados o el teléfono está en silencio.
 Starts games on the other screen and the companion on this one, for a clip-on top screen. From the next game start.	Inicia los juegos en la otra pantalla y el acompañante en esta, para una pantalla superior acoplable. Desde el próximo inicio de un juego.
@@ -2844,11 +2845,11 @@ Missing	Falta
 Nothing matches. Try another word, or a word of what the setting does.	No hay coincidencias. Prueba otra palabra, o una palabra de lo que hace el ajuste.
 Search every setting	Buscar en todos los ajustes
 Search settings	Buscar ajustes
-Advanced, tester settings, adb and Developer view	Avanzado, ajustes para testers, adb y Vista de desarrollador
+Advanced, tester settings, adb and Developer view	Avanzado, ajustes para pruebas, adb y Vista de desarrollador
 Automatic	Automático
 Both screens, the companion, a TV, rotation, keeping the screen on	Ambas pantallas, el acompañante, una TV, la rotación, mantener la pantalla encendida
-Buttons, touch and controller	Botones, táctil y control
-Buttons, touch controls and the controller	Botones, controles táctiles y el control
+Buttons, touch and controller	Botones, táctil y mando
+Buttons, touch controls and the controller	Botones, controles táctiles y el mando
 Driver, picture and speed	Driver, imagen y velocidad
 Folders, builds and space	Carpetas, compilaciones y espacio
 Game defaults	Valores de los juegos
@@ -2883,7 +2884,7 @@ Building a game	Compilar un juego
 Choose another file	Elegir otro archivo
 Choose prod.keys	Elegir prod.keys
 Copying	Copiando
-Every folder with NSP, NSZ, XCI, XCZ, .nup files or dump folders. Add each place you keep games.	Cada carpeta con archivos NSP, NSZ, XCI, XCZ, .nup o carpetas de dump. Agrega cada lugar donde guardas juegos.
+Every folder with NSP, NSZ, XCI, XCZ, .nup files or dump folders. Add each place you keep games.	Cada carpeta con archivos NSP, NSZ, XCI, XCZ, .nup o carpetas de volcado. Agrega cada lugar donde guardas juegos.
 File access	Acceso a archivos
 File access allowed	Acceso a archivos permitido
 Firmware later: needed before your first build	Firmware después: se necesita antes de tu primera compilación
@@ -2913,7 +2914,7 @@ The prod.keys of your own console. The app opens NSP and XCI files with them; th
 Update and DLC folders	Carpetas de actualizaciones y DLC
 Updates and DLC in a folder of their own? Add it too	¿Actualizaciones y DLC en una carpeta aparte? Agrégala también
 Use the Games folder	Usar la carpeta Games
-Welcome	Bienvenido
+Welcome	Te damos la bienvenida
 Where are your games?	¿Dónde están tus juegos?
 Your games are set up	Tus juegos están listos
 Your games show on Home now. Anything here can be changed later in Settings.	Tus juegos ya aparecen en Home. Todo lo de aquí se puede cambiar después en Ajustes.
@@ -2974,7 +2975,7 @@ Background	Fondo
 Charcoal	Carbón
 Choose a picture	Elegir una imagen
 Choose another picture	Elegir otra imagen
-Controller focus	Foco del control
+Controller focus	Foco del mando
 Corners	Esquinas
 Custom could not be written there.	No se pudo escribir Personalizado ahí.
 Custom is in the file now.	Personalizado ya está en el archivo.
@@ -3228,7 +3229,7 @@ FSR or SGSR: sharper picture, a little more GPU work.	FSR o SGSR: imagen más n�
 Lower: cooler, longer battery, steadier. Higher: smoother when the phone keeps up.	Más bajo: más fresco, más batería, más estable. Más alto: más fluido si el teléfono aguanta.
 On: no drops to 30. Off: lighter for a phone that cannot hold 60.	Encendido: no baja a 30. Apagado: más ligero para un teléfono que no aguanta 60.
 On: steadier frame rate in heavy scenes. Costs: a softer picture in those moments.	Encendido: fps más estables en escenas pesadas. A cambio: imagen menos nítida en esos momentos.
-On: all the grass. Off: faster on a weaker GPU.	Encendido: toda la hierba. Apagado: más rápido en una GPU débil.
+On: all the grass. Off: faster on entry-level and mid-range GPUs.	Encendido: toda la hierba. Apagado: más rápido en GPU de gama baja y media.
 On: faster. Off if something is missing from the picture.	Encendido: más rápido. Apágalo si falta algo en la imagen.
 On: fewer stutters the first time you see something. Costs: a moment of missing pieces instead.	Encendido: menos tirones la primera vez que ves algo. A cambio: un momento con partes que faltan.
 Another driver can be faster or fix a wrong picture: try Compare drivers on the game's page.	Otro driver puede ser más rápido o arreglar una imagen rota: prueba Comparar drivers en la página del juego.
@@ -3270,11 +3271,11 @@ You have {}. The new version brings fixes and improvements; its notes are on the
 Other app	App distinta
 The language of the app's own pages: Automatic follows the phone, Español shows them in Spanish. Games keep their Console language.	El idioma de las páginas de la app: Automático sigue al teléfono, Español las muestra en español. Los juegos mantienen su Idioma de la consola.
 Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions.	Pide que se añada un juego: abre la página de Ideas de las Discussions de la app en GitHub.
-For older phones: games start at a lower resolution scale (0.75x, or 0.5x on the slowest), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.	Para teléfonos antiguos: los juegos empiezan con una escala de resolución menor (0.75x, o 0.5x en los más lentos), con el ahorro de RAM y el Control de calor activados. Automático lo activa según la GPU y la memoria de este teléfono. Solo cambian los valores por defecto: lo que elijas para un juego sigue mandando.
+For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x on the lowest-end GPUs), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.	Para teléfonos de gama baja: los juegos empiezan con una escala de resolución menor (0.75x, o 0.5x en las GPU de gama más baja), con el ahorro de RAM y el Control de calor activados. Automático lo activa según la GPU y la memoria de este teléfono. Solo cambian los valores por defecto: lo que elijas para un juego sigue mandando.
 Off, on in Light mode	Apagado, activado en el Modo ligero
 Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.	Envía al desarrollador una idea para la app: una opción nueva, un cambio o un arreglo, sin cuenta. Se envían el modelo y la GPU de tu teléfono, y las ideas son públicas en GitHub.
 Opens the help page in the app's language: answers to common questions, and a way to ask the developer.	Abre la página de ayuda en el idioma de la app: respuestas a preguntas frecuentes y una forma de preguntar al desarrollador.
-Opens the table of which games work, and on which GPUs, built from players' reports.	Abre la tabla de qué juegos funcionan, y en qué GPU, hecha con los reportes de los jugadores.
+Opens the table of which games work, and on which GPUs, built from players' reports.	Abre la tabla de qué juegos funcionan, y en qué GPU, hecha con los reportes de la comunidad.
 While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	Mientras carga, la opción "Pausar carga USB PD" de Game Booster hace funcionar el teléfono desde el cargador sin calentar la batería.
 Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	El modo Batería está activado en el panel de juegos del teléfono: este juego va a 30 fps, más fresco y con más batería.
 Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	Driver de GPU distinto a la última vez: prepara de nuevo los shaders de este juego, así que los primeros minutos pueden dar tirones. Va mejorando mientras juegas.
@@ -3306,14 +3307,14 @@ Automatic save backups	Copias automáticas de partidas
 After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	Después de cada sesión, la partida del juego se copia en save-backups si cambió. Se guardan las 5 últimas; una app de sincronización puede copiar esa carpeta fuera del teléfono
 Off: only the backups you make	Apagado: solo las copias que hagas tú
 Last automatic backup: {}	Última copia automática: {}
-Works well for {n} players with your {gpu}	Le funciona bien a {n} jugadores con tu {gpu}
+Works well for {n} players with your {gpu}	Funciona bien en {n} reportes con tu {gpu}
 Use these settings	Usar estos ajustes
 Share my settings	Compartir mis ajustes
 Import settings	Importar ajustes
 Nothing to share yet	Todavía no hay nada que compartir
-This game uses the recommended settings: change one first, or share them as they are by telling the other player to tap Use recommended.	Este juego usa los ajustes recomendados: cambia alguno primero, o dile al otro jugador que toque Usar lo recomendado.
+This game uses the recommended settings: change one first, or share them as they are by telling the other player to tap Use recommended.	Este juego usa los ajustes recomendados: cambia alguno primero, o dile a la otra persona que toque Usar lo recomendado.
 My 3decker-NX settings for {}:	Mis ajustes de 3decker-NX para {}:
-Paste the code another player shared (it starts with 3DNX1.).	Pega el código que compartió otro jugador (empieza por 3DNX1.).
+Paste the code another player shared (it starts with 3DNX1.).	Pega el código que compartió otra persona (empieza por 3DNX1.).
 Not a settings code	No es un código de ajustes
 Copy the whole code, from 3DNX1. to its end, and try again.	Copia el código completo, desde 3DNX1. hasta el final, e inténtalo de nuevo.
 Another game's settings	Ajustes de otro juego
@@ -3598,7 +3599,7 @@ Place next in cycle	Poner el siguiente del ciclo
 Suggest shows a small card over the game after it has looked for a moment. The game keeps looking until you place one or it stops. Next in cycle goes through every amiibo for this game in turn, a different one each time it looks, without opening a menu.	Sugerir muestra una tarjeta pequeña sobre el juego después de que busca por un momento. El juego sigue buscando hasta que pongas uno o se detenga. Siguiente del ciclo pasa por cada amiibo de este juego por turno, uno distinto cada vez que busca, sin abrir ningún menú.
 # Game settings: Invert motion (gyro and accelerometer axes)
 Invert motion	Invertir movimiento
-Turns gyro or accelerometer axes over, for the phone and controllers; from the next start	Invierte ejes del giroscopio o del acelerómetro, del teléfono y de los controles; desde el próximo inicio
+Turns gyro or accelerometer axes over, for the phone and controllers; from the next start	Invierte ejes del giroscopio o del acelerómetro, del teléfono y de los mandos; desde el próximo inicio
 Gyro X: tilt forward / back	Giroscopio X: inclinar adelante / atrás
 Gyro Y: turn left / right (screen upright)	Giroscopio Y: girar a izquierda / derecha (pantalla vertical)
 Gyro Z: twist, as a steering wheel	Giroscopio Z: torcer, como un volante
@@ -3621,8 +3622,8 @@ App data · {}	Datos de la app · {}
 App data	Datos de la app
 Temporary files	Archivos temporales
 DLC links	Enlaces de DLC
-Pack ({})	Pack ({})
-Pack with mods ({})	Pack con mods ({})
+Pack ({})	Paquete ({})
+Pack with mods ({})	Paquete con mods ({})
 Copy in the app ({})	Copia en la app ({})
 Log, {}	Registro, {}
 Log ({})	Registro ({})
@@ -3660,8 +3661,8 @@ Draws frames between the game's own, for smoother motion with a little more inpu
 Now: adding frames (built-in).	Ahora: agregando fotogramas (integrado).
 Now: the built-in frame generation cannot run on this phone. Share log has the details.	Ahora: la generación de fotogramas integrada no puede funcionar en este teléfono. Compartir registro tiene los detalles.
 # Light mode (LightMode)
-Light mode for older phones	Modo ligero para teléfonos antiguos
-For older phones: games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.	Para teléfonos antiguos: los juegos inician con una escala de resolución más baja, con el ahorro de RAM y la protección térmica activados. Solo cambian los valores de inicio: lo que elijas para un juego sigue mandando.
+Light mode for entry-level phones	Modo ligero para teléfonos de gama baja
+For entry-level phones: games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.	Para teléfonos de gama baja: los juegos inician con una escala de resolución más baja, con el ahorro de RAM y la protección térmica activados. Solo cambian los valores de inicio: lo que elijas para un juego sigue mandando.
 Automatic (by this phone)	Automático (según este teléfono)
 Automatic: off for this phone	Automático: apagado en este teléfono
 Automatic: 0.5x on this phone	Automático: 0.5x en este teléfono
@@ -3681,7 +3682,7 @@ Your idea #{} was sent to the developer.	Tu idea #{} le llegó al desarrollador.
 Too many messages today. Try again tomorrow.	Demasiados mensajes hoy. Inténtalo mañana.
 Check the internet connection and try again.	Revisa la conexión a internet e inténtalo de nuevo.
 Game compatibility	Compatibilidad de juegos
-Which games work, and on which GPUs, from players' reports	Qué juegos funcionan y en qué GPUs, según los reportes de los jugadores
+Which games work, and on which GPUs, from players' reports	Qué juegos funcionan y en qué GPUs, según los reportes de la comunidad
 We need more information	Necesitamos más información
 The developer has a question about your report #{}:	El desarrollador tiene una pregunta sobre tu reporte #{}:
 Your answer (optional)	Tu respuesta (opcional)
@@ -3752,7 +3753,7 @@ About an hour left	Falta más o menos una hora
 About {} hours left	Faltan unas {} horas
 Step {} of {}	Paso {} de {}
 The game may not start, may crash or may draw parts wrongly. Asks first. Your game files and saves stay as they are.	Puede que el juego no arranque, se cierre o dibuje partes mal. Pregunta antes. Tus archivos del juego y partidas no cambian.
-A pack made on a computer or exported from another phone, instead of building here.	Un pack hecho en una computadora o exportado desde otro teléfono, en vez de compilar aquí.
+A pack made on a computer or exported from another phone, instead of building here.	Un paquete hecho en una computadora o exportado desde otro teléfono, en vez de compilar aquí.
 Not Supported Yet	Aún no compatible
 {} wants 1 player	{} es para 1 jugador
 {} wants {} players	{} es para {} jugadores
@@ -3762,8 +3763,8 @@ Not Supported Yet	Aún no compatible
 {} more players needed	Faltan {} jugadores más
 Player {}	Jugador {}
 Press L + R	Pulsa L + R
-The app could not read one of the game's files, which may be damaged. Dump the game again, then tap Retry.	La app no pudo leer uno de los archivos del juego, que puede estar dañado. Vuelve a hacer el dump del juego y toca Reintentar.
-The app could not read {} of the game's files, which may be damaged. Dump the game again, then tap Retry.	La app no pudo leer {} de los archivos del juego, que pueden estar dañados. Vuelve a hacer el dump del juego y toca Reintentar.
+The app could not read one of the game's files, which may be damaged. Dump the game again, then tap Retry.	La app no pudo leer uno de los archivos del juego, que puede estar dañado. Vuelve a hacer el volcado del juego y toca Reintentar.
+The app could not read {} of the game's files, which may be damaged. Dump the game again, then tap Retry.	La app no pudo leer {} de los archivos del juego, que pueden estar dañados. Vuelve a hacer el volcado del juego y toca Reintentar.
 # Battery saver (BatterySaver)
 Battery saver	Ahorro
 Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. Switch 2 games: only the GPU clock. From the next start.	Más fresco y con más batería: el reloj de la GPU lo decide el teléfono, modo Portátil donde el juego lo permite, la protección térmica activada y sin generación de fotogramas salvo que la actives para un juego. Los juegos a 30 fps se quedan en 30; los de 60 fps siguen a 60. En los juegos de Switch 2: solo el reloj de la GPU. Desde el próximo inicio.
@@ -3847,10 +3848,10 @@ The game ran out of memory.	El juego se quedó sin memoria.
 The low-memory killer's lines name the game.	Las líneas del liberador de memoria nombran al juego.
 The game's own code called nn::diag abort.	El propio código del juego llamó a nn::diag abort.
 The game stopped itself on one of its own checks.	El juego se detuvo solo en una de sus propias comprobaciones.
-A file of the game or of its pack is missing or unreadable.	Falta un archivo del juego o de su pack, o no se puede leer.
+A file of the game or of its pack is missing or unreadable.	Falta un archivo del juego o de su paquete, o no se puede leer.
 The game's files are missing or were moved.	Faltan los archivos del juego o se movieron.
 Check the game's folder in ⋯ › Folders, or tap ⋯ › Prepare again.	Revisa la carpeta del juego en ⋯ › Carpetas, o toca ⋯ › Preparar de nuevo.
-The game's code lacks a symbol the host needs: the pack was made for another host.	Al código del juego le falta un símbolo que el host necesita: el pack se hizo para otro host.
+The game's code lacks a symbol the host needs: the pack was made for another host.	Al código del juego le falta un símbolo que el host necesita: el paquete se hizo para otro host.
 This game's prepared files do not fit this app version.	Los archivos preparados de este juego no corresponden a esta versión de la app.
 Tap ⋯ › Prepare again on the game card.	Toca ⋯ › Preparar de nuevo en la tarjeta del juego.
 The save folder holds an unfinished swap the host refuses to touch.	La carpeta de partidas tiene un cambio sin terminar que el host no quiere tocar.
@@ -3934,7 +3935,7 @@ The game took too long to complete its exit and was closed immediately. No actio
 The game's own code stopped itself (nn::diag abort): something it needed did not behave as on the console.	El propio código del juego se detuvo (nn::diag abort): algo que necesitaba no se comportó como en la consola.
 The game encountered an internal error and stopped itself. Try launching the game again, or use ⋯ › Prepare again on the game card to re-prepare the pack.	El juego encontró un error interno y se detuvo. Intenta abrir el juego de nuevo, o usa ⋯ › Preparar de nuevo en la tarjeta del juego para volver a preparar el paquete.
 The game files are missing or unreadable: check the game folder or .nup in the launcher.	Faltan los archivos del juego o no se pueden leer: revisa la carpeta del juego o el .nup en la app.
-The game files could not be found or read. Check that your dump folder or .nup file still exists and has not been moved, or check ⋯ › Folders on the game card.	No se encontraron o no se pudieron leer los archivos del juego. Revisa que la carpeta del dump o el archivo .nup siga existiendo y no se haya movido, o mira ⋯ › Carpetas en la tarjeta del juego.
+The game files could not be found or read. Check that your dump folder or .nup file still exists and has not been moved, or check ⋯ › Folders on the game card.	No se encontraron o no se pudieron leer los archivos del juego. Revisa que la carpeta del volcado o el archivo .nup siga existiendo y no se haya movido, o mira ⋯ › Carpetas en la tarjeta del juego.
 A file the pack should have is missing: prepare the pack again.	Falta un archivo que el paquete debería tener: prepara el paquete de nuevo.
 A file needed by the game pack is missing. Tap ⋯ › Prepare again on the game card to recreate the missing pack files.	Falta un archivo que necesita el paquete del juego. Toca ⋯ › Preparar de nuevo en la tarjeta del juego para recrear los archivos que faltan.
 Another library on this phone uses the thread slot the host needs, so the host cannot run here.	Otra biblioteca de este teléfono usa el espacio de hilo que necesita el host, así que el host no puede funcionar aquí.
@@ -3967,8 +3968,8 @@ The pack's shaders are from before versioned updates and may draw wrong: update 
 The game pack has older graphics shaders that may cause visual errors. Tap the Shaders need one update chip on the game card or run ⋯ › Prepare again to update them.	El paquete del juego tiene shaders viejos que pueden causar errores visuales. Toca la etiqueta Los shaders necesitan una actualización en la tarjeta del juego o usa ⋯ › Preparar de nuevo para actualizarlos.
 The pack's code was not finished: use Prepare again on the game.	El código del paquete no se terminó: usa Preparar de nuevo en el juego.
 Preparing the game was interrupted before code processing completed. Tap ⋯ › Prepare again on the game card to finish preparing the game.	La preparación del juego se interrumpió antes de terminar el código. Toca ⋯ › Preparar de nuevo en la tarjeta del juego para terminar de prepararlo.
-A DLC folder of the dump could not be linked for the game.	No se pudo enlazar una carpeta de DLC del dump para el juego.
-An add-on content folder could not be linked to the game. Check your game dump dlc folder in ⋯ › Folders, or tap ⋯ › Prepare again.	No se pudo enlazar una carpeta de contenido adicional al juego. Revisa la carpeta dlc del dump en ⋯ › Carpetas, o toca ⋯ › Preparar de nuevo.
+A DLC folder of the dump could not be linked for the game.	No se pudo enlazar una carpeta de DLC del volcado para el juego.
+An add-on content folder could not be linked to the game. Check your game dump dlc folder in ⋯ › Folders, or tap ⋯ › Prepare again.	No se pudo enlazar una carpeta de contenido adicional al juego. Revisa la carpeta dlc del volcado en ⋯ › Carpetas, o toca ⋯ › Preparar de nuevo.
 env.txt exists but the app cannot read it, so the run had no switches: chmod 666 it.	env.txt existe pero la app no puede leerlo, así que la partida no tuvo opciones: dale chmod 666.
 The diagnostic file env.txt exists but the app does not have permission to read it. Adjust its file permissions or delete env.txt to run with normal settings.	El archivo de diagnóstico env.txt existe pero la app no tiene permiso para leerlo. Cambia sus permisos o borra env.txt para jugar con los ajustes normales.
 Some environment lines set the game's paths and were not taken.	Algunas líneas de entorno cambiaban las rutas del juego y no se aplicaron.
@@ -3981,8 +3982,8 @@ The game's own threads held a frame for 200 ms or more while the GPU was idle an
 The game's own work fell behind, not the graphics. Under a frame rate limit this is often a game catching up on late frames until the frame rate collapses; pick Game owned or a lower limit in ⋯ › Game settings › Frame rate cap, and send the log.	Se atrasó el trabajo del propio juego, no los gráficos. Con un límite de FPS suele ser el juego recuperando cuadros atrasados hasta que los FPS se desploman; elige Juego propio o un límite menor en ⋯ › Ajustes del juego › Límite de FPS, y envía el registro.
 The pack's shaders are an older version; the app's shader update makes the current one.	Los shaders del paquete son de una versión anterior; la actualización de shaders de la app crea la actual.
 The game is using older graphics shaders while an update is available. Tap Update shaders on the game card to update them in the background.	El juego usa shaders viejos y hay una actualización disponible. Toca Actualizar shaders en la tarjeta del juego para actualizarlos en segundo plano.
-The game sees no DLC; if you own some, check the dump's dlc folder.	El juego no ve ningún DLC; si tienes alguno, revisa la carpeta dlc del dump.
-The game did not detect any add-on content. If you own DLC for this game, make sure its files are in the dump dlc folder and tap ⋯ › Prepare again.	El juego no detectó contenido adicional. Si tienes DLC de este juego, revisa que sus archivos estén en la carpeta dlc del dump y toca ⋯ › Preparar de nuevo.
+The game sees no DLC; if you own some, check the dump's dlc folder.	El juego no ve ningún DLC; si tienes alguno, revisa la carpeta dlc del volcado.
+The game did not detect any add-on content. If you own DLC for this game, make sure its files are in the dump dlc folder and tap ⋯ › Prepare again.	El juego no detectó contenido adicional. Si tienes DLC de este juego, revisa que sus archivos estén en la carpeta dlc del volcado y toca ⋯ › Preparar de nuevo.
 The game ended by itself (a normal exit).	El juego terminó solo (una salida normal).
 The game exited normally as requested. No action is needed.	El juego salió normalmente, como se pidió. No hace falta hacer nada.
 # Switch 2 texts made in English in its code (game card, shader check, Advanced, Settings choices)
@@ -4002,7 +4003,7 @@ Unsupported game version	Versión del juego no soportada
 Shaders: built while playing · {} built · none waiting	Shaders: creados mientras juegas · {} creados · ninguno en espera
 Part of the picture is not drawn ({} % of draws skipped).	Parte de la imagen no se dibuja ({} % de los dibujos omitidos).
 This GPU has no mesh shading, so some models are missing from the picture ({} % of draws skipped).	Esta GPU no tiene mesh shading, así que faltan algunos modelos en la imagen ({} % de los dibujos omitidos).
-Part of the picture is not drawn: this game's pack lacks shaders the game uses ({} % of draws skipped). Another GPU driver will not change this. Prepare the game again from a complete dump: its page › Prepare again.	Parte de la imagen no se dibuja: al paquete de este juego le faltan shaders que el juego usa ({} % de los dibujos omitidos). Otro driver de GPU no lo cambia. Prepara el juego de nuevo desde un dump completo: su página › Preparar de nuevo.
+Part of the picture is not drawn: this game's pack lacks shaders the game uses ({} % of draws skipped). Another GPU driver will not change this. Prepare the game again from a complete dump: its page › Prepare again.	Parte de la imagen no se dibuja: al paquete de este juego le faltan shaders que el juego usa ({} % de los dibujos omitidos). Otro driver de GPU no lo cambia. Prepara el juego de nuevo desde un volcado completo: su página › Preparar de nuevo.
 The game file is gone: {}. Pick it again, or remove the game.	El archivo del juego ya no está: {}. Elígelo de nuevo, o quita el juego.
 The save folder {} is gone. Use the app's save, or pick the folder again.	La carpeta de partidas {} ya no está. Usa la partida de la app, o elige la carpeta de nuevo.
 The save folder {} is there, but this app cannot read or write it (it was made or replaced outside the app, by a file manager or adb). Nothing was changed. Move that folder out with the tool that made it, then use Import save on the game's page.	La carpeta de partidas {} está, pero esta app no puede leerla ni escribirla (se creó o reemplazó fuera de la app, con un gestor de archivos o adb). No se cambió nada. Saca esa carpeta con la herramienta que la creó y luego usa Importar partida en la página del juego.

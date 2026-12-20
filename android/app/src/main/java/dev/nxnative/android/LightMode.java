@@ -17,7 +17,7 @@ final class LightMode {
     static final String KEY = "light_mode";   // int: 0 Automatic (by the phone), 1 always on, 2 off
     static final int AUTO = 0, ON = 1, OFF = 2;
     static final String[] NAMES = {"Automatic (by this phone)", "On", "Off"};
-    static final String NOTE = "For older phones: games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.";
+    static final String NOTE = "For entry-level phones: games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.";
 
     /** How light a phone needs games to be: NONE, LIGHT (0.75x), LIGHTER (0.5x) */
     static final int NONE = 0, LIGHT = 1, LIGHTER = 2;

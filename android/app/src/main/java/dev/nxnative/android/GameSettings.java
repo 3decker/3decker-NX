@@ -642,7 +642,7 @@ final class GameSettings {
                 ResPresets.Preset p = ps.get(k);
                 boolean missing = p.overlay() && SceneRes.overlay(rows, pd, p.id) == null;
                 rb.setText(ResPresets.itemText(p, k == 0, p.id.equals(recPreset)) + (missing ? " \u00b7 needs Prepare again" : ""));
-            } else rb.setText("Advanced (for testers)\nwindow and 3D scene set apart");
+            } else rb.setText("Advanced (for testing)\nwindow and 3D scene set apart");
             rb.setId(k + 1);
             rg.addView(rb);
         }

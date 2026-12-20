@@ -92,8 +92,8 @@ public final class DriverAdvice {
             // a user report (2026-12, Adreno 610, OPPO CPH2363): Mr. Purple EOL-24.3.4 says Vulkan 1.0 there, with no timeline semaphores, dynamic rendering or
             // texture tables, so every game fails its start-up check; a Turnip 27.0 build gave a picture
             if (n >= 600) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip 27.0 (such as Mr. Purple T31)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip 27.0 (como Mr. Purple T31)",
-                    "Adreno " + n + " is below what Switch games ask: a Turnip 27.0 build is the only way most start, and expect them slow. Older Turnip (24.x, such as EOL-24.3.4) reports only Vulkan 1.0 here and games do not start.",
-                    "La Adreno " + n + " está por debajo de lo que piden los juegos de Switch: un Turnip 27.0 es la única forma de que la mayoría inicie, y van a ir lentos. Los Turnip viejos (24.x, como EOL-24.3.4) solo dan Vulkan 1.0 aquí y los juegos no inician.",
+                    "Adreno " + n + " is an entry-level GPU for Switch games: a Turnip 27.0 build is the only way most start, and most run slowly. Older Turnip (24.x, such as EOL-24.3.4) reports only Vulkan 1.0 here and games do not start.",
+                    "La Adreno " + n + " es una GPU de gama baja para los juegos de Switch: un Turnip 27.0 es la única forma de que la mayoría inicie, y la mayoría va lenta. Los Turnip anteriores (24.x, como EOL-24.3.4) solo dan Vulkan 1.0 aquí y los juegos no inician.",
                     legacy ? "Also: Mr. Purple T31." : "The Legacy APK brings Turnip 27.0 and lighter memory settings.",
                     legacy ? "También: Mr. Purple T31." : "La APK Legacy trae Turnip 27.0 y ajustes de memoria más ligeros.", MEDIUM, PURPLE);
             return systemOnly("Adreno " + n);
