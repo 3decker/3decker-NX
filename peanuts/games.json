@@ -247,7 +247,8 @@
     "010015401F89E000",
     "0100DD301A686000",
     "0100F0C011A68000",
-    "01009D60076F6000"
+    "01009D60076F6000",
+    "0100D250083B4000"
   ],
   "games": [
     {
@@ -4229,6 +4230,31 @@
       "aka": [],
       "profile": "dm/games/0100ED7012DB2000/game.tsv",
       "note": "dm/games/0100ED7012DB2000/README.md"
+    },
+    {
+      "title_id": "0100D250083B4000",
+      "name": "Salt and Sanctuary",
+      "profile_name": "Salt and Sanctuary",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": "1.0.3"
+        },
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0, 1.0.3",
+      "package": "v196608",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100D250083B4000/game.tsv",
+      "note": "dm/games/0100D250083B4000/README.md"
     },
     {
       "title_id": "010080001783A000",
