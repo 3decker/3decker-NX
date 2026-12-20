@@ -3486,3 +3486,11 @@ Driver for this game	Driver de este juego
 Applies when the game starts again. Default follows the recommendation for this phone, else Settings.	Se aplica cuando el juego vuelve a arrancar. Predeterminado sigue la recomendación para este teléfono, si no, Ajustes.
 No games found in {}. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders there, then Rescan (Settings › Library).	No se encontraron juegos en {}. Pon ahí archivos NSP, NSZ, XCI, XCZ, .nup o carpetas de juegos extraídos, y luego toca Volver a buscar (Ajustes › Biblioteca).
 No games found in your {} game folders. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders in one of them, then Rescan (Settings › Library).	No se encontraron juegos en tus {} carpetas de juegos. Pon archivos NSP, NSZ, XCI, XCZ, .nup o carpetas de juegos extraídos en una de ellas, y luego toca Volver a buscar (Ajustes › Biblioteca).
+Scale for this game	Escala de este juego
+Above 1x is sharper and heavier, below 1x is lighter. Applies when the game starts again.	Por encima de 1x se ve más nítido y pesa más, por debajo de 1x es más ligero. Se aplica cuando el juego vuelve a arrancar.
+Restart now	Reiniciar ahora
+Restart the game	Reiniciar el juego
+The game stops and starts again with the settings as they are now. Unsaved progress is lost.	El juego se detiene y vuelve a arrancar con los ajustes como están ahora. Se pierde el progreso sin guardar.
+Screen scaling	Escalado a la pantalla
+How the picture is scaled up to the screen. Applies from the next frame, kept for this game (the same setting as Game settings › Upscaler).	Cómo se escala la imagen a la pantalla. Se aplica desde el siguiente fotograma y se guarda para este juego (el mismo ajuste que Ajustes del juego › Escalador).
+Resolution scale for {}	Escala de resolución de {}

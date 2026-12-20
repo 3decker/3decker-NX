@@ -138,6 +138,34 @@ final class GameUpscaler {
         g.setOnCheckedChangeListener((gr, id) -> { mode(c, titleId, id - 3100); shown.run(); });
     }
 
+    /**
+     * 3DECKER-NX: Screen scaling, as the Switch 2 panel has for every game: for a game whose Upscaler rows do not show (no network the host replaces), the same per-game
+     * choice (Game settings › Upscaler), which for such a game is the present's scaling of the picture to the screen alone (lines: DM_VK_FSR, DM_VK_PRESENT_NEAREST,
+     * DM_VK_PRESENT_SGSR, all live), with FSR's sharpness while FSR 1 is the choice. Native is not offered (at the present it is bilinear) unless it is the choice already
+     */
+    static void screenRows(Context c, String titleId, LinearLayout box) {
+        TextView head = new TextView(c);
+        head.setText("Screen scaling");
+        head.setPadding(0, 24, 0, 0);
+        box.addView(head);
+        RadioGroup g = new RadioGroup(c);
+        int cur = mode(c, titleId);
+        for (int i = 0; i < MODES.length; i++) {
+            if (NDSR[i] == 0 && i != cur) continue;   // Native: the game's network, which this game does not have
+            RadioButton b = new RadioButton(c); b.setText(MODES[i]); b.setId(3600 + i); g.addView(b); if (i == cur) b.setChecked(true);
+        }
+        box.addView(g);
+        TextView l = new TextView(c); l.setText("FSR sharpness"); box.addView(l);
+        RadioGroup s = new RadioGroup(c);
+        s.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < SHARPS.length; i++) { RadioButton b = new RadioButton(c); b.setText(SHARP_NAMES[i]); b.setId(3700 + i); s.addView(b); if (SHARPS[i] == sharp(c, titleId)) b.setChecked(true); }
+        s.setOnCheckedChangeListener((gr, id) -> sharp(c, titleId, SHARPS[id - 3700]));
+        box.addView(s);
+        Runnable shown = () -> { int v = mode(c, titleId) == MODE_FSR ? android.view.View.VISIBLE : android.view.View.GONE; l.setVisibility(v); s.setVisibility(v); };
+        shown.run();
+        g.setOnCheckedChangeListener((gr, id) -> { mode(c, titleId, id - 3600); shown.run(); });
+    }
+
     /** A game on the DLSS stand-in: "Upscaler" (the stand-in's mode) with Motion clarity and Temporal sharpness under GSR 2, the sharpness alone ("FSR sharpness") under FSR 1. Each applied at once */
     private static void dlssRows(Context c, String titleId, LinearLayout box) {
         TextView head = new TextView(c);

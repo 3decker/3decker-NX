@@ -42,25 +42,43 @@ final class ResScale {
         else Prefs.of(c).edit().putInt(Prefs.gameKey(KEY, id), quarters).commit();
     }
 
+    /** 3DECKER-NX: the factor this run of the game started with (env, in the game's own process), in quarters; 0 before a start */
+    private static int runStart;
+
     /** The host's line: none at 1x */
     static void env(Context c, String id, List<String> env) {
         int q = quarters(c, id);
+        runStart = q;
         if (q != ONE) env.add("DM_RES_SCALE=" + VALUE[index(q)]);
     }
+
+    // 3DECKER-NX begin: the in-game panel's row (SidePanel.resScaleRow), the same per-game setting as Game settings' row
+    /** The value the row shows: the factor, "(default)" when the game has no choice of its own */
+    static String value(Context c, String id) { return SHORT[index(quarters(c, id))] + (own(c, id) ? "" : " (default)"); }
+    /** The choices: Default (the Settings default's factor) first, then each factor */
+    static String[] labels(Context c) {
+        String[] labels = new String[NAMES.length + 1];
+        labels[0] = "Default (Settings: " + SHORT[index(global(c))] + ")";
+        System.arraycopy(NAMES, 0, labels, 1, NAMES.length);
+        return labels;
+    }
+    static int checked(Context c, String id) { return own(c, id) ? index(quarters(c, id)) + 1 : 0; }
+    /** A choice from labels: 0 Default, else the factor */
+    static void pick(Context c, String id, int w) { set(c, id, w == 0 ? null : QUARTERS[w - 1]); }
+    /** Whether the stored factor differs from the one this run started with (a restart applies it); false outside a running game */
+    static boolean pending(Context c, String id) { return runStart != 0 && quarters(c, id) != runStart; }
+    // 3DECKER-NX end
 
     /** The game's row in Picture */
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
         Ui.Setting s = new Ui.Setting(a, "🔍", "Resolution scale", v -> {
-            String[] labels = new String[NAMES.length + 1];
-            labels[0] = "Default (Settings: " + SHORT[index(global(a))] + ")";
-            System.arraycopy(NAMES, 0, labels, 1, NAMES.length);
-            new dev.peanuts.ui.Sheet(a).setTitle("Resolution scale \u00b7 " + g.name).setSingleChoiceItems(labels, own(a, id) ? index(quarters(a, id)) + 1 : 0, (x, w) -> {
-                set(a, id, w == 0 ? null : QUARTERS[w - 1]);
+            new dev.peanuts.ui.Sheet(a).setTitle("Resolution scale for " + g.name).setSingleChoiceItems(labels(a), checked(a, id), (x, w) -> {
+                pick(a, id, w);
                 x.dismiss();
                 done.run();
             }).setNegativeButton("Cancel", null).show();
-        }).value(SHORT[index(quarters(a, id))] + (own(a, id) ? "" : " (default)")).chevron(a);
+        }).value(value(a, id)).chevron(a);
         return s.note(NOTE);
     }
 

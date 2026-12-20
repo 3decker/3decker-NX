@@ -64,7 +64,7 @@ final class SidePanel extends FrameLayout {
     }
 
     // The ids of the choices a rebuild gives the focus back to (restyle)
-    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the two buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
+    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the two buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_RES_SCALE = 5810 /* 3DECKER-NX: Resolution scale (resScaleRow) */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
 
     SidePanel(Activity a, Rows rows) {
         super(a);
@@ -408,6 +408,7 @@ final class SidePanel extends FrameLayout {
         if (tab == TAB_GENERAL) { general(); return; }
 
         quickRows();   // 3DECKER-NX: the quick menu's own switches first (as Eden's): the performance overlay
+        resScaleRow();   // 3DECKER-NX: Resolution scale for every game, at the next start (Restart now)
 
         // PEANUTS begin: Console mode (Docked / Handheld) while the game runs, for a game whose Resolution does not set the mode (ScreenMode): the host changes the
         // operation mode and posts the console's change notifications, as when a Switch is taken out of its dock (Native.graphicsModeSet with the scale following the
@@ -498,6 +499,11 @@ final class SidePanel extends FrameLayout {
             GameUpscaler.rows(act, game(), box);
             note(dev.peanuts.smooth.DevView.panel(act, act instanceof GameActivity && ((GameActivity) act).live() ? "Applies from the next frame, kept for this game (the same setting as Game settings › Upscaler)."
                     : "Applies at the next start (this run takes no live changes: DM_CTL is off)."));   // PEANUTS: Developer view off: player words (DevView.panel)
+        } else if (!Prefs.dlssGame(game()) && !GameUpscaler.shown(act, game())) {   // 3DECKER-NX: Screen scaling for every other game, as the Switch 2 panel's (the same setting as Game settings › Upscaler)
+            GameUpscaler.screenRows(act, game(), box);
+            boolean liveRun = act instanceof GameActivity && ((GameActivity) act).live();
+            note(dev.peanuts.smooth.DevView.panel(act, liveRun ? "How the picture is scaled up to the screen. Applies from the next frame, kept for this game (the same setting as Game settings › Upscaler)."
+                    : "Applies at the next start (this run takes no live changes: DM_CTL is off)."));
         }
         if (Prefs.drsGame(game()) && !simple) {
             TextView drsHead = head("Dynamic resolution");   // the render size's range (Prefs.DRS), applied at each step; the heading shows it
@@ -519,6 +525,7 @@ final class SidePanel extends FrameLayout {
                 cb.setChecked(Prefs.gameOption(act, game(), opt.env));
                 cb.setOnCheckedChangeListener((b, on) -> Prefs.gameOption(act, game(), opt.env, on));
                 box.addView(cb);
+                if (opt.description != null && !opt.description.isEmpty()) note(opt.description);   // 3DECKER-NX: what the option does, as the Switch 2 panel shows it
             }
         }
         driverRow();   // 3DECKER-NX: this game's GPU driver, for its next start
@@ -561,6 +568,41 @@ final class SidePanel extends FrameLayout {
             }).setNegativeButton("Cancel", null).show());
         });
         note("Applies when the game starts again. Default follows the recommendation for this phone, else Settings.");
+        restartButton();
+    }
+
+    /**
+     * 3DECKER-NX: Resolution scale for every game (ResScale: the same choices and the same per-game setting as Game settings › Resolution scale). The host makes its
+     * render targets at the scale it read at the start (vka_resscale.inc: DM_RES_SCALE is restart only, the targets already made keep their size), so a choice
+     * applies when the game starts again: the row says so and offers Restart now while the choice differs from this run's
+     */
+    private void resScaleRow() {
+        String id = game();
+        head("Resolution scale");
+        Button r = row(ID_RES_SCALE, "Scale for this game", ResScale.value(act, id));
+        r.setOnClickListener(v -> padDialog(new dev.peanuts.ui.Sheet(act).setTitle("Resolution scale").setSingleChoiceItems(ResScale.labels(act), ResScale.checked(act, id), (d, w) -> {
+            ResScale.pick(act, id, w);
+            d.dismiss();
+            restyle(ID_RES_SCALE);
+        }).setNegativeButton("Cancel", null).show()));
+        note("Above 1x is sharper and heavier, below 1x is lighter. Applies when the game starts again.");
+        if (ResScale.pending(act, id)) restartButton();
+    }
+
+    /**
+     * 3DECKER-NX: Restart now, under a setting that applies at the next start: asks once (unsaved progress is lost), then the game stops as Stop the game stops it and
+     * starts again by itself with the settings as they are now (ModsPanel.restart: the same start, again, a moment after this process ended)
+     */
+    private void restartButton() {
+        if (!(act instanceof GameActivity)) return;
+        Button b = new Button(act);
+        b.setText("Restart now");
+        b.setOnClickListener(v -> restartDialog());
+        box.addView(b, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+    private void restartDialog() {
+        padDialog(new dev.peanuts.ui.Sheet(act).setTitle("Restart the game?").setMessage("The game stops and starts again with the settings as they are now. Unsaved progress is lost.")
+                .setPositiveButton("Restart", (d, w) -> ModsPanel.restart(act)).setNegativeButton("Keep playing", null).show());
     }
 
     /** Display: the picture (Fit / Stretch, size, position) and the overlay's items (Resolution is in Performance: 3DECKER-NX) */
@@ -650,6 +692,12 @@ final class SidePanel extends FrameLayout {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = Math.round(24 * getResources().getDisplayMetrics().density);
         box.addView(stop, lp);
+        if (act instanceof GameActivity) {   // 3DECKER-NX: Restart the game (stops and starts again, as Restart now under a next-start setting)
+            Button again = new Button(act);
+            again.setText("Restart the game");
+            again.setOnClickListener(v -> restartDialog());
+            box.addView(again, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        }
         Button done = new Button(act);
         done.setText("Back to the game");
         done.setOnClickListener(v -> close());
@@ -874,9 +922,11 @@ final class SidePanel extends FrameLayout {
         head("Next start");
         Profile prof = Profile.of(game());
         if (prof != null && !prof.options.isEmpty()) {
+            int shown = 0;
             for (Profile.Option opt : prof.options) {
                 if (opt.live) continue;
                 if (!opt.group.isEmpty()) continue;   // PEANUTS: option groups show in Performance (optionGroupRows)
+                shown++;
                 android.widget.CheckBox cb = new android.widget.CheckBox(act);
                 cb.setText(opt.label);
                 Profile.Option source = Profile.findImpliedBy(prof.options, opt, env -> Prefs.gameOption(act, game(), env));
@@ -891,7 +941,9 @@ final class SidePanel extends FrameLayout {
                     });
                 }
                 box.addView(cb);
+                if (opt.description != null && !opt.description.isEmpty()) note(opt.description);   // 3DECKER-NX: what the option does, as the Switch 2 panel shows it
             }
+            if (shown > 0) restartButton();   // 3DECKER-NX: these apply at the next start
         }
         String sum = PadMapUi.label(act, game());
         Button map = row(ID_MAP, "Button mapping", sum);
