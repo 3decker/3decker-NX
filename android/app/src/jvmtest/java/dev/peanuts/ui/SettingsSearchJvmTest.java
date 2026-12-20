@@ -48,7 +48,7 @@ public final class SettingsSearchJvmTest {
         eq("[Frame rate cap, Dynamic resolution, Overlay]", find("frame rate"));
         eq("[Keys]", find("prod.keys"));   // what it does
         eq("[Console language, Console mode, Open on All consoles, Files each console reads, Keys, Firmware, Time of day, Users, Miis, App language, Show the Home tour]", find("console"));   // a title first, then the section Console, then what the rows do (3DECKER-NX: Open on All consoles; Files each console reads; App language, whose help names Console language; Show the Home tour, whose help names the consoles)
-        eq("[Console language, App language]", find("language"));   // 3DECKER-NX: App language
+        eq("[Console language, App language, Help chat]", find("language"));   // 3DECKER-NX: App language; Help chat, whose help (c259b8b60) says the page opens "in the app's language"
         eq("[GPU driver, Graphics driver notice, Readiness check, Graphics self-test, ADB control (debug)]", find("driver"));   // PEANUTS: Smooth Experience's part (a title)
         eq("[Free up space, Load NSP / XCI directly, Storage]", find("space"));
         eq("[Miis, amiibo, amiibo pictures, Firmware]", find("mii"));   // the firmware brings the Mii parts; amiibo has the letters too
