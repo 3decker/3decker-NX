@@ -3,6 +3,10 @@
 ## 1.5.2 (sin publicar)
 
 - **Controles:** un botón en pantalla puede quedar pulsado, repetir solo (turbo) o hacer una macro; el stick derecho se puede invertir (en controles y en pantalla); el botón Atrás de un control (por ejemplo Logitech F310) se puede asignar; y en Ajustes del juego › Controles, «Invertir movimiento» por eje del giroscopio y del acelerómetro. El giroscopio del teléfono sigue funcionando después de una suspensión larga, y amiibo tiene «Poner el siguiente del ciclo» (de Peanuts).
+- **Quitar juego** puede borrar también los archivos del juego, cada uno marcado por separado (de Peanuts), y avisa si tus partidas están dentro de la app (desinstalarla las borra), con un botón para respaldarlas.
+- **Protección térmica** (apagada de inicio, en Ajustes › Gráficos y en la pestaña Rendimiento del juego): cuando el teléfono se calienta baja un paso la escala de resolución, nunca por debajo de 0.5x, y la vuelve a subir al enfriarse.
+- **Aviso de versión sin probar:** «No volver a mostrar para este juego». Y si un juego sin perfil es de otra región, el aviso dice qué ID de título y versión espera el perfil.
+- **Reportes:** si no se pueden enviar, se pueden guardar en Descargas.
 
 ## 1.5.1 (2026-12-19)
 
