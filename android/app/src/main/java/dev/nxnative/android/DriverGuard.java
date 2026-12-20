@@ -15,6 +15,8 @@ import java.util.Map;
  * self-test too, and the player never learned the driver was the cause). Each place that loads a picked driver writes &lt;app files&gt;/driver-guard.txt first (begin) and
  * removes it once the driver has worked (end: the check answered, the game's first frame). When the launcher comes to the front and finds the file with its process gone
  * (check), it asks whether to use the phone's own driver instead: for that game, or as the default when the readiness check or the self-test crashed.
+ * 3DECKER-NX: a game is asked about only when its start crashed twice in a row with the same driver (one crash can be the game's own; the exit notice tells of it),
+ * and after "Keep this driver" not again for that game and driver. A start that gets to its first frame, or ends on its own, counts the crashes from zero again.
  */
 final class DriverGuard {
     private DriverGuard() {}
@@ -34,8 +36,14 @@ final class DriverGuard {
     /** The driver worked (or the run ended on its own): nothing to offer */
     static void end(Context c) {
         File f = file(c);
-        if (f.isFile() && pidOf(c) == android.os.Process.myPid()) f.delete();
+        if (f.isFile() && pidOf(c) == android.os.Process.myPid()) {
+            Map<String, String> m = read(c);
+            String title = m.getOrDefault("title", "");
+            if (GAME.equals(m.getOrDefault("where", GAME)) && !title.isEmpty()) Prefs.of(c).edit().remove(Prefs.gameKey(DriverFails.FAILS, title)).commit();   // 3DECKER-NX: no longer in a row
+            f.delete();
+        }
     }
+
 
     private static int pidOf(Context c) {
         Map<String, String> m = read(c);
@@ -53,19 +61,19 @@ final class DriverGuard {
 
     /** The words of the offer (pure, for the JVM test) */
     static String message(String where, String label, String gameName) {
-        String what = GAME.equals(where) ? (gameName != null && !gameName.isEmpty() ? gameName : "The game") + " closed"
+        String what = GAME.equals(where) ? (gameName != null && !gameName.isEmpty() ? gameName : "The game") + " closed twice in a row"
                 : CHECK.equals(where) ? "The readiness check closed" : "The graphics self-test closed";
         return what + " while the " + label + " GPU driver was loading. Some drivers do not work on every phone or Android version.\n\n"
                 + "Use the phone's own driver (System) instead? You can pick another one any time in "
-                + (GAME.equals(where) ? "the game's settings › GPU driver." : "Settings › GPU driver.");
+                + (GAME.equals(where) ? "the game's settings › GPU driver. Only this game changes; this question is asked once." : "Settings › GPU driver.");
     }
 
     static String messageEs(String where, String label, String gameName) {
-        String what = GAME.equals(where) ? (gameName != null && !gameName.isEmpty() ? gameName : "El juego") + " se cerró"
+        String what = GAME.equals(where) ? (gameName != null && !gameName.isEmpty() ? gameName : "El juego") + " se cerró dos veces seguidas"
                 : CHECK.equals(where) ? "La prueba de preparación se cerró" : "La autoprueba gráfica se cerró";
         return what + " mientras cargaba el driver de GPU " + label + ". Algunos drivers no funcionan en todos los teléfonos o versiones de Android.\n\n"
                 + "¿Usar el driver del propio teléfono (System)? Puedes elegir otro cuando quieras en "
-                + (GAME.equals(where) ? "los ajustes del juego › Driver de GPU." : "Ajustes › Driver de GPU.");
+                + (GAME.equals(where) ? "los ajustes del juego › Driver de GPU. Solo cambia este juego; esta pregunta se hace una vez." : "Ajustes › Driver de GPU.");
     }
 
     /** MainActivity.onResume, before the exit notice: true when the offer shows (the game's exit notice is then marked shown, it says the same) */
@@ -77,9 +85,20 @@ final class DriverGuard {
         if (pid == android.os.Process.myPid()) { f.delete(); return false; }   // written by this process (never by design): stale
         if (pid > 0 && alive(a, pid)) return false;   // still loading, or still running before its first frame
         f.delete();
-        if (!crashed(a, pid, m)) return false;   // stopped by the player, swiped away, or ended for memory: not the driver's doing
         String where = m.getOrDefault("where", GAME), title = m.getOrDefault("title", ""), label = m.getOrDefault("label", "custom");
+        if (!crashed(a, pid, m)) {   // stopped by the player, swiped away, or ended for memory: not the driver's doing
+            if (GAME.equals(where) && !title.isEmpty()) Prefs.of(a).edit().remove(Prefs.gameKey(DriverFails.FAILS, title)).commit();   // 3DECKER-NX: no longer in a row
+            return false;
+        }
         boolean forGame = GAME.equals(where) && !title.isEmpty();
+        String driver = m.getOrDefault("driver", "");
+        if (forGame) {   // 3DECKER-NX: only the second crash in a row with this driver, and never after "Keep this driver"
+            android.content.SharedPreferences p = Prefs.of(a);
+            String fails = DriverFails.bump(p.getString(Prefs.gameKey(DriverFails.FAILS, title), null), driver);
+            p.edit().putString(Prefs.gameKey(DriverFails.FAILS, title), fails).commit();
+            if (!DriverFails.offer(DriverFails.count(fails), p.getString(Prefs.gameKey(DriverFails.KEPT, title), null), driver)) return false;   // the exit notice tells of this crash
+            p.edit().remove(Prefs.gameKey(DriverFails.FAILS, title)).commit();
+        }
         String name = null;
         if (forGame) {
             Map<String, String> rec = ExitWatch.read(a);
@@ -93,7 +112,9 @@ final class DriverGuard {
                     android.widget.Toast.makeText(a, forGame ? dev.peanuts.ui.Lang.pick(a, "This game now starts with the System driver", "Este juego ahora inicia con el driver System")
                             : dev.peanuts.ui.Lang.pick(a, "The System driver is now the default", "El driver System es ahora el predeterminado"), android.widget.Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton(dev.peanuts.ui.Lang.pick(a, "Keep this driver", "Conservar este driver"), null)
+                .setNegativeButton(dev.peanuts.ui.Lang.pick(a, "Keep this driver", "Conservar este driver"), (d, w) -> {
+                    if (forGame) Prefs.of(a).edit().putString(Prefs.gameKey(DriverFails.KEPT, title), driver).commit();   // 3DECKER-NX: not asked again for this game and driver
+                })
                 .show();
         return true;
     }
