@@ -225,7 +225,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.2.2.1 includes 235 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.2.2.1 includes 236 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Brought by |
 |---|---|---|---|---|
@@ -400,6 +400,7 @@ Peanuts Native 0.2.2.1 includes 235 games. The Companion column shows whether a 
 | Princess Peach Showtime! | `01007A3009184000` | 1.0.0 | No |  |
 | Professor Layton and the New World of Steam | `01007E301AA90000` | 1.0.1 | No |  |
 | Red Dead Redemption | `01007820196A6000` | 1.0.7 | No |  |
+| Resident Evil 0 HD Remaster | `010097000BC10000` | 1.0.0 | No |  |
 | Resident Evil 4 | `010099A00BC1E000` | 131072 | Yes |  |
 | Resident Evil 6 | `01002A000CD48000` | 2.0.0 | No | <a href="https://github.com/aldotms89"><img src="https://img.shields.io/badge/aldotms89-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aldotms89"></a> |
 | Rhythm Heaven Groove | `0100D9F01D474000` | 1.0.0 | No | <a href="https://github.com/Coolaaron88"><img src="https://img.shields.io/badge/Coolaaron88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Coolaaron88"></a> |
