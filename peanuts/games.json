@@ -229,7 +229,8 @@
     "0100F28011892000",
     "0100F4C009322000",
     "010048701995E000",
-    "010060700AC50000"
+    "010060700AC50000",
+    "0100CF5010FEC000"
   ],
   "games": [
     {
@@ -552,6 +553,26 @@
       "aka": [],
       "profile": "dm/games/01004A4010FEA000/game.tsv",
       "note": "dm/games/01004A4010FEA000/README.md"
+    },
+    {
+      "title_id": "0100CF5010FEC000",
+      "name": "Bayonetta Origins: Cereza and the Lost Demon",
+      "profile_name": "Bayonetta Origins: Cereza and the Lost Demon",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100CF5010FEC000/game.tsv",
+      "note": "dm/games/0100CF5010FEC000/README.md"
     },
     {
       "title_id": "0100D560102C8000",
