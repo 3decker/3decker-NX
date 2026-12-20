@@ -735,6 +735,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (Prefs.instancedDraws(this, id)) env.add("DM_VK_INSTANCE=1");   // Game settings › Instanced draws
         if (Prefs.classicPasses(this, id)) env.add("DM_VK_CLASSIC_RP=1");   // Game settings › Classic render passes
         if (Prefs.keepGpuUp(this, id)) env.add("DM_VK_ADPF_SPAN_ANY=1");   // Game settings › Keep GPU clock up (off: the ADPF reports keep the span only for the ADPF floor)
+        { java.util.function.BiConsumer<Context, List<String>> app = S2Hooks.runEnv; if (app != null) app.accept(this, env); }   // 3DECKER-NX: the app's Settings › GPU clock and Battery saver (Off: DM_VK_GPU_FLOOR=0; Always max: 100 with DM_VK_GPU_FLOOR_AUTO=0; Auto: nothing)
         if (!Prefs.layerBuild(this, id)) env.add("DM_VK_LAYER=0");   // Game settings › Shaders while playing off: no run-time shader layer (the game then needs a library, as before)
         if (Prefs.skipLayersGame(id) && Prefs.skipLayers(this, id)) env.add("DM_VK_SKIP_FS=" + Prefs.skipLayersKeys(id));   // Game settings › Skip hidden layers
         if (Prefs.fp16(this, id)) { env.add("TU_DEBUG=fp16"); env.add("FD_MESA_DEBUG=fp16"); }   // Game settings › Fast FP16 shader math

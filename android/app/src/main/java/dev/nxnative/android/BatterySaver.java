@@ -16,7 +16,7 @@ final class BatterySaver {
     private BatterySaver() {}
 
     static final String KEY = "battery_saver";   // boolean; per game: Prefs.gameKey(KEY, id), absent = Settings'
-    static final String NOTE = "Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. From the next start.";
+    static final String NOTE = "Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. Switch 2 games: only the GPU clock. From the next start.";
 
     /** Settings' value, the default for every game (off) */
     static boolean global(Context c) { return Prefs.of(c).getBoolean(KEY, false); }

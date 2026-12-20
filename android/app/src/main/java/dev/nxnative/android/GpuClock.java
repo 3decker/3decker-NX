@@ -4,6 +4,8 @@ package dev.nxnative.android;
 // the 8 Gen 2 and 8 Gen 3 with Turnip, DM_VK_GPU_FLOOR_AUTO=1, the floor follows what each frame needs). Always max: DM_VK_GPU_FLOOR=100 and DM_VK_GPU_FLOOR_AUTO=0, the
 // highest clock while the game plays. Off: DM_VK_GPU_FLOOR=0, the driver's own governor (also no ADPF floor). Battery saver (BatterySaver) makes it Off for its games.
 // Measured on a Galaxy Z Fold6 (Turnip) in NSMBU Deluxe, 2026-12-20: Auto 231 MHz, +1.3 W, 49 °C; the floor at 100 % 1000 MHz, +2.0 W, 54 °C; 60 fps both.
+// Switch 2 games take it too, with Battery saver's Settings value (S2.look sets S2Hooks.runEnv; the Switch 2 GameActivity.settingsEnv adds these lines; s2 vka_dev.c reads the same
+// names; its Auto there is its own default, the fixed floor at the highest clock: the "highest only" auto default and the beat are not in the Switch 2 engine).
 // env.txt lines and the game's own lines come later and win. Live while a game runs through ctl.txt "env DM_VK_GPU_FLOOR=…" (not sent from here: from the next start).
 
 import android.content.Context;
@@ -17,7 +19,7 @@ final class GpuClock {
     static final int AUTO = 0, MAX = 1, OFF = 2;
     static final String[] NAMES = {"Auto: as fast as each frame needs", "Always max: the highest clock, more heat", "Off: the phone decides, coolest"};
     static final String[] SHORT = {"Auto", "Always max", "Off"};
-    static final String NOTE = "How the app holds the GPU's clock while a game plays. Auto suits most games; Always max can help a game that stutters, but the phone gets warmer. Battery saver makes it Off. From the next start.";
+    static final String NOTE = "How the app holds the GPU's clock while a game plays. Auto suits most games; Always max can help a game that stutters, but the phone gets warmer. Battery saver makes it Off. Switch 2 games follow it too. From the next start.";
 
     static int mode(Context c) { int v = Prefs.of(c).getInt(KEY, AUTO); return v < AUTO || v > OFF ? AUTO : v; }
     static void mode(Context c, int v) { Prefs.of(c).edit().putInt(KEY, v).commit(); }

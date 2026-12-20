@@ -3,6 +3,8 @@ package dev.nxnative.android;
 import android.content.Context;
 import android.view.View;
 
+import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
@@ -18,4 +20,6 @@ public final class S2Hooks {
     public static volatile Function<Context, View> badge;
     /** The title and the line under it beside the mark */
     public static volatile String title, subtitle;
+    /** A game's start: the app's own lines for the run (Settings' GPU clock and Battery saver: DM_VK_GPU_FLOOR, DM_VK_GPU_FLOOR_AUTO), added in GameActivity.settingsEnv before env.txt's and the game's own lines */
+    public static volatile BiConsumer<Context, List<String>> runEnv;
 }

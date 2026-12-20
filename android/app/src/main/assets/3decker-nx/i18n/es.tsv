@@ -3762,7 +3762,7 @@ The app could not read one of the game's files, which may be damaged. Dump the g
 The app could not read {} of the game's files, which may be damaged. Dump the game again, then tap Retry.	La app no pudo leer {} de los archivos del juego, que pueden estar dañados. Vuelve a hacer el dump del juego y toca Reintentar.
 # Battery saver (BatterySaver)
 Battery saver	Ahorro
-Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. From the next start.	Más fresco y con más batería: el reloj de la GPU lo decide el teléfono, modo Portátil donde el juego lo permite, la protección térmica activada y sin generación de fotogramas salvo que la actives para un juego. Los juegos a 30 fps se quedan en 30; los de 60 fps siguen a 60. Desde el próximo inicio.
+Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. Switch 2 games: only the GPU clock. From the next start.	Más fresco y con más batería: el reloj de la GPU lo decide el teléfono, modo Portátil donde el juego lo permite, la protección térmica activada y sin generación de fotogramas salvo que la actives para un juego. Los juegos a 30 fps se quedan en 30; los de 60 fps siguen a 60. En los juegos de Switch 2: solo el reloj de la GPU. Desde el próximo inicio.
 Battery saver · {}	Ahorro · {}
 Default (Settings: {})	Predeterminado (Ajustes: {})
 On (default)	Encendido (predeterminado)
@@ -3770,7 +3770,7 @@ Off (default)	Apagado (predeterminado)
 Battery saver: Handheld	Ahorro: Portátil
 # GPU clock (GpuClock)
 GPU clock	Reloj de la GPU
-How the app holds the GPU's clock while a game plays. Auto suits most games; Always max can help a game that stutters, but the phone gets warmer. Battery saver makes it Off. From the next start.	Cómo mantiene la app el reloj de la GPU mientras juegas. Automático va bien en la mayoría de los juegos; Siempre al máximo puede ayudar a un juego que da tirones, pero el teléfono se calienta más. Ahorro lo pone en Apagado. Desde el próximo inicio.
+How the app holds the GPU's clock while a game plays. Auto suits most games; Always max can help a game that stutters, but the phone gets warmer. Battery saver makes it Off. Switch 2 games follow it too. From the next start.	Cómo mantiene la app el reloj de la GPU mientras juegas. Automático va bien en la mayoría de los juegos; Siempre al máximo puede ayudar a un juego que da tirones, pero el teléfono se calienta más. Ahorro lo pone en Apagado. También se aplica a los juegos de Switch 2. Desde el próximo inicio.
 Auto: as fast as each frame needs	Automático: tan rápido como pide cada fotograma
 Always max: the highest clock, more heat	Siempre al máximo: el reloj más alto, más calor
 Off: the phone decides, coolest	Apagado: decide el teléfono, lo más fresco
