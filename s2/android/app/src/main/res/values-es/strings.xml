@@ -56,7 +56,7 @@
     <string name="common_frame_rate_cap">Límite de fotogramas</string>
     <string name="common_fsr_sharpness">Nitidez de FSR</string>
     <string name="common_game_pack_and_save_folders">Carpetas del juego, del paquete y de las partidas guardadas</string>
-    <string name="common_gpu_driver">Controlador de GPU</string>
+    <string name="common_gpu_driver">Driver de GPU</string>
     <string name="common_help">Ayuda</string>
     <string name="common_hide">Ocultar</string>
     <string name="common_import_pack">Importar paquete…</string>
@@ -179,7 +179,7 @@
     <string name="settings_keep_the_screen_on_while">Mantener la pantalla encendida al preparar</string>
     <string name="settings_keeps_the_busiest_threads_off">Mantiene los hilos más ocupados fuera de los núcleos pequeños</string>
     <string name="settings_later">Más tarde</string>
-    <string name="settings_lets_adb_commands_add_games">Permite que los comandos adb añadan juegos, inicien Preparar e instalen controladores de GPU. Desactivado: solo tú, en la app</string>
+    <string name="settings_lets_adb_commands_add_games">Permite que los comandos adb añadan juegos, inicien Preparar e instalen drivers de GPU. Desactivado: solo tú, en la app</string>
     <string name="settings_loading_picture">Cargando imagen…</string>
     <string name="settings_my_sound">Mi sonido</string>
     <string name="settings_name">Nombre</string>
@@ -210,7 +210,7 @@
     <string name="lower_screen_ms">%1$.1f ms</string>
     <string name="lower_screen_graph">Tiempo por fotograma · Últimos 60 s · Línea a 33 ms</string>
     <string name="lower_screen_celsius">%1$d °C</string>
-    <string name="lower_screen_driver">Controlador de GPU: %1$s</string>
+    <string name="lower_screen_driver">Driver de GPU: %1$s</string>
     <string name="lower_screen_hold">Mantén pulsado para abrir una app</string>
     <string name="lower_screen_unknown">—</string>
     <string name="settings_picture_from_the_release_notes">Imagen de las notas de la versión</string>
@@ -292,7 +292,7 @@
     <string name="game_could_not_save_link_play">No se pudieron guardar los ajustes de Link Play.</string>
     <string name="game_details">Detalles</string>
     <string name="game_don_t_show_this_again">No volver a mostrar</string>
-    <string name="game_download_a_driver_github_releases">Descargar un controlador (versiones de GitHub)</string>
+    <string name="game_download_a_driver_github_releases">Descargar un driver (versiones de GitHub)</string>
     <string name="game_draws_every_layer">Dibuja todas las capas</string>
     <string name="game_dynamic_rendering">Renderizado dinámico</string>
     <string name="game_edit_the_controls_layout">Editar la disposición de los controles…</string>
@@ -316,7 +316,7 @@
     <string name="game_cover_use">Usar esta</string>
     <string name="game_cover_crop_hint">Arrastra para mover, pellizca para ampliar. Mando: la cruceta o el stick izquierdo mueve, L1 / R1 amplía, A confirma, B cancela.</string>
     <string name="game_cover_could_not_be_read">No se pudo leer esa imagen.</string>
-    <string name="game_gpu_driver_takes_effect_at">Controlador de GPU (se aplica al iniciar el juego la próxima vez)</string>
+    <string name="game_gpu_driver_takes_effect_at">Driver de GPU (se aplica al iniciar el juego la próxima vez)</string>
     <string name="game_gpu_diagnostics">Diagnóstico de GPU</string>
     <string name="game_gpu_diagnostics_off">Actívalo si la GPU se bloquea o hay fallos gráficos. El registro adicional puede ralentizar el juego.</string>
     <string name="game_gpu_diagnostics_on">El registro adicional comenzará al volver a iniciar el juego y puede ralentizarlo. Reproduce el problema y elige %1$s › %2$s.</string>
@@ -330,13 +330,13 @@
     <string name="game_how_far_the_phone_s">Cuánto gira el giroscopio del teléfono la puntería; desde el próximo inicio</string>
     <string name="game_import_a_library">Importar una biblioteca</string>
     <string name="game_install">Instalar…</string>
-    <string name="game_install_a_driver_zip_with">Instalar un .zip de controlador (con meta.json)</string>
+    <string name="game_install_a_driver_zip_with">Instalar un .zip de driver (con meta.json)</string>
     <string name="game_instanced_draws">Dibujos instanciados</string>
     <string name="game_internet_tailscale">Internet / Tailscale</string>
     <string name="game_its_cheats_leave_the_in">Sus trucos salen del panel del juego desde el próximo inicio. El archivo propio del juego se conserva.</string>
     <string name="game_join_a_world_hosted_in">Únete a un mundo alojado en Recompia en un PC. Introduce la dirección IPv4 del anfitrión y, para Internet / Tailscale, su código de sala.</string>
     <string name="game_keep_running">Seguir ejecutando</string>
-    <string name="game_less_cpu_a_pass_on">Menos CPU por pasada en el controlador de Qualcomm</string>
+    <string name="game_less_cpu_a_pass_on">Menos CPU por pasada en el driver de Qualcomm</string>
     <string name="game_link_play">Link Play</string>
     <string name="game_looking_at_the_app_s">Revisando el almacenamiento de la app…</string>
     <string name="game_made_when_first_drawn_may">Solo los efectos en segundo plano: los pipelines nuevos pueden dar tirones</string>
@@ -526,7 +526,7 @@
     <string name="common_pick_the_pack_folder_the">Elige la carpeta del paquete (la que tiene pack.tsv y shaders/)</string>
     <string name="prepare_a_copy_is_already_running">Ya hay una copia en curso.</string>
     <string name="prepare_copy_into_the_app">Copiar en la app</string>
-    <string name="game_remove_drivers">Quitar controladores</string>
+    <string name="game_remove_drivers">Quitar drivers</string>
     <string name="settings_settings">Ajustes</string>
     <string name="settings_turn_adb_control_on">¿Activar el control ADB?</string>
     <string name="settings_turn_on">Activar</string>
@@ -608,7 +608,7 @@
     <string name="err_save_busy">Una copia o restauración de partidas de %1$s sigue en curso: Jugar espera.</string>
     <string name="err_pack_busy">Una exportación o importación del paquete de %1$s sigue en curso: Jugar espera.</string>
     <string name="err_no_app_can_open">Ninguna app puede abrir %1$s</string>
-    <string name="settings_adb_control_warning">Mientras esté activado, adb, y cualquier otra app de este teléfono, puede añadir juegos, iniciar Preparar e instalar o elegir un controlador de GPU a través del launcher de 3decker-NX, sin preguntarte. Un controlador de GPU es código que se ejecuta dentro del juego. Actívalo solo mientras uses adb y desactívalo después.</string>
+    <string name="settings_adb_control_warning">Mientras esté activado, adb, y cualquier otra app de este teléfono, puede añadir juegos, iniciar Preparar e instalar o elegir un driver de GPU a través del launcher de 3decker-NX, sin preguntarte. Un driver de GPU es código que se ejecuta dentro del juego. Actívalo solo mientras uses adb y desactívalo después.</string>
     <string name="home_pick_dump_folder_again">Elige de nuevo la carpeta de volcado de %1$s</string>
     <string name="err_no_game_in_folder">%1$s no contiene main.npdm (base/exefs/, updates/&lt;version&gt;/exefs/ o exefs/), ni archivo .nup, ni carpeta de juego. Elige la carpeta propia del juego, su archivo .nup o la carpeta que contiene tus juegos.</string>
     <string name="err_nup_rename">%1$s: renómbralo para que su nombre termine en «.nup» o «.nsp» (en minúsculas); el juego y las herramientas solo leen ese nombre.</string>
@@ -661,7 +661,7 @@
     <string name="err_name_is_running">%1$s se está ejecutando</string>
     <string name="err_stop_it_first_then_start">Deténlo primero (el panel del juego › Detener el juego) y luego inicia %1$s. Solo se ejecuta un juego a la vez.</string>
     <string name="game_menu_hint">Menú: pulsa Atrás\nAjustes: desliza desde el borde derecho</string>
-    <string name="game_menu_gpu_driver">Controlador de GPU: %1$s</string>
+    <string name="game_menu_gpu_driver">Driver de GPU: %1$s</string>
     <string name="game_menu_system_driver">Sistema</string>
     <string name="game_n_fps">%1$d fps</string>
     <string name="game_uncapped">Sin límite</string>
@@ -715,13 +715,13 @@
     <string name="prepare_pack_exported_message">%1$s\n\n%2$s, verificado contra el paquete archivo por archivo. Importar paquete… en otro teléfono (o tras una instalación nueva) lo recupera.</string>
     <string name="prepare_sentence_nothing_changed">%1$s No se cambió nada.</string>
     <string name="game_installing_what">Instalando %1$s…</string>
-    <string name="game_gpu_driver_not_installed">Controlador de GPU no instalado: %1$s</string>
-    <string name="game_gpu_driver_installed_picked">Controlador de GPU instalado y elegido: %1$s</string>
-    <string name="game_gpu_driver_colon">Controlador de GPU: %1$s</string>
+    <string name="game_gpu_driver_not_installed">Driver de GPU no instalado: %1$s</string>
+    <string name="game_gpu_driver_installed_picked">Driver de GPU instalado y elegido: %1$s</string>
+    <string name="game_gpu_driver_colon">Driver de GPU: %1$s</string>
     <string name="game_system_driver">sistema</string>
-    <string name="game_remove_drivers_question">¿Quitar los controladores seleccionados?</string>
-    <string name="game_remove_driver_message">Solo se eliminarán las copias instaladas. Se conservarán los archivos ZIP, los juegos y las partidas guardadas. Los controladores incluidos volverán al reiniciar la aplicación.</string>
-    <string name="game_driver_reset">El controlador del sistema será el predeterminado.</string>
+    <string name="game_remove_drivers_question">¿Quitar los drivers seleccionados?</string>
+    <string name="game_remove_driver_message">Solo se eliminarán las copias instaladas. Se conservarán los archivos ZIP, los juegos y las partidas guardadas. Los drivers incluidos volverán al reiniciar la aplicación.</string>
+    <string name="game_driver_reset">El driver del sistema será el predeterminado.</string>
     <string name="game_no_zip_assets">%1$s: sin archivos .zip en sus versiones</string>
     <string name="game_not_installed_reason">No instalado: %1$s</string>
     <string name="game_installed_and_picked">Instalado y elegido: %1$s</string>
@@ -787,7 +787,7 @@
     <string-array name="arr_upscaler_modes">
         <item>Vecino más cercano (el más rápido, pixelado)</item>
         <item>Bilineal (el más rápido, el más suave)</item>
-        <item>FSR 1 (nítido, rápido; demasiado brillante en el controlador de Qualcomm en algunos juegos)</item>
+        <item>FSR 1 (nítido, rápido; demasiado brillante en el driver de Qualcomm en algunos juegos)</item>
         <item>Nativo (el más nítido, el más lento)</item>
         <item>SGSR 1 (nítido, rápido, una pasada)</item>
         <item>FSR 4.1 Lite</item>
@@ -917,9 +917,9 @@
     <string name="game_old_logs">Registros antiguos</string>
     <string name="game_memory_files_a_game_left">Archivos de memoria que un juego dejó al detenerse.</string>
     <string name="game_ram_saver_files">Archivos del ahorro de RAM</string>
-    <string name="game_update_and_driver_downloads_left">Descargas de actualizaciones y controladores que quedaron en la caché.</string>
+    <string name="game_update_and_driver_downloads_left">Descargas de actualizaciones y drivers que quedaron en la caché.</string>
     <string name="game_downloads">Descargas</string>
-    <string name="game_left_by_a_copy_pack">Dejado por una copia, importación de paquete, instalación de controlador o nuevo sellado que se detuvo a medias.</string>
+    <string name="game_left_by_a_copy_pack">Dejado por una copia, importación de paquete, instalación de driver o nuevo sellado que se detuvo a medias.</string>
     <string name="game_unfinished_copies_and_imports">Copias e importaciones sin terminar</string>
     <string name="game_libraries_of_earlier_app_versions">Bibliotecas de versiones anteriores de la app en paquetes que ya tienen la biblioteca de esta versión.</string>
     <string name="game_old_shader_library_versions">Versiones antiguas de la biblioteca de shaders</string>
@@ -948,7 +948,7 @@
     <string name="err_android_closed_it_without_saying">Android lo cerró sin decir por qué. A menudo es por la memoria: cerrar otras apps antes de jugar puede ayudar.</string>
     <string name="err_android_closed_it_while_it">Android lo cerró mientras estaba en segundo plano: el móvil se quedó sin memoria. Se pierde el progreso sin guardar.</string>
     <string name="err_android_closed_it_the_phone">Android lo cerró: el móvil se quedó sin memoria. Cerrar otras apps antes de jugar puede ayudar.</string>
-    <string name="err_the_gpu_driver_stopped_responding">El controlador de GPU dejó de responder, así que el juego tuvo que cerrarse.</string>
+    <string name="err_the_gpu_driver_stopped_responding">El driver de GPU dejó de responder, así que el juego tuvo que cerrarse.</string>
     <string name="err_the_game_reached_something_the">El juego llegó a algo que la app aún no puede manejar, así que se detuvo.</string>
     <string name="err_the_game_ran_into_an">El juego encontró un error y se bloqueó.</string>
     <string name="err_the_app_ran_into_an">La app encontró un error y tuvo que cerrar el juego.</string>
@@ -960,7 +960,7 @@
     <string name="ready_this_device_lacks_it_this">"Este dispositivo no lo tiene; este juego lo necesita. "</string>
     <string name="ready_not_reported">no informado</string>
     <string name="ready_guest_address_memory_is_available">La memoria de direcciones del invitado está disponible mediante un alias de memoria exportada probado (memory.fdAlias=1).</string>
-    <string name="ready_placed_remap_test_failed">El controlador indica mapas de memoria colocados, pero su prueba de reasignación del búfer invitado falló: %1$s</string>
+    <string name="ready_placed_remap_test_failed">El driver indica mapas de memoria colocados, pero su prueba de reasignación del búfer invitado falló: %1$s</string>
     <string name="ready_gpu_features">Funciones de la GPU</string>
     <string name="ready_texture_tables_runtime_arrays_the">Tablas de texturas (arrays en tiempo de ejecución): los grupos de texturas del juego viven en ellas</string>
     <string name="ready_texture_tables_partially_bound_the">Tablas de texturas (parcialmente enlazadas): los grupos de texturas del juego viven en ellas</string>
@@ -971,7 +971,7 @@
     <string name="ready_dynamic_rendering_every_render_pas">Dynamic rendering: cada pasada de render se graba con él</string>
     <string name="ready_timeline_semaphores_the_game_s">Timeline semaphores: los fences del juego se construyen sobre ellos</string>
     <string name="ready_a_graphics_and_compute_queue">Una cola de gráficos y cómputo: todo se envía a una cola así</string>
-    <string name="ready_vulkan_1_3_gpu_driver">Controlador de GPU Vulkan 1.3: la reproducción gráfica está escrita para Vulkan 1.3</string>
+    <string name="ready_vulkan_1_3_gpu_driver">Driver de GPU Vulkan 1.3: la reproducción gráfica está escrita para Vulkan 1.3</string>
     <string name="ready_vulkan_1_3_loader_the">Loader de Vulkan 1.3: la reproducción gráfica está escrita para Vulkan 1.3</string>
     <string name="ready_android_12_or_newer_the">Android 12 o posterior (experimental): la app está hecha para él</string>
     <string name="ready_android_13_or_newer_the">Android 13 o posterior: la app está hecha para él</string>
@@ -1003,10 +1003,10 @@
     <string name="ready_every_game_s_needs_are_2">Se cumplen los requisitos de todos los juegos; mira los avisos de abajo.</string>
     <string name="ready_ready_with_limits">Listo, con límites</string>
     <string name="ready_not_ready">No listo</string>
-    <string name="ready_its_own_gpu_driver">Su propio controlador de GPU</string>
+    <string name="ready_its_own_gpu_driver">Su propio driver de GPU</string>
     <string name="ready_this_phone">Este móvil</string>
-    <string name="ready_gpu_driver_picked">Controlador de GPU elegido</string>
-    <string name="ready_gpu_and_driver">GPU y controlador</string>
+    <string name="ready_gpu_driver_picked">Driver de GPU elegido</string>
+    <string name="ready_gpu_and_driver">GPU y driver</string>
     <string name="prepare_step_checking_the_dump">Comprobando el volcado</string>
     <string name="prepare_step_rewriting_the_game_s_code">Reescribiendo el código del juego</string>
     <string name="prepare_step_finding_the_shaders">Buscando los shaders</string>
@@ -1053,10 +1053,10 @@
     <string name="game_16_9_as_shipped">16:9 (de fábrica)</string>
     <string name="game_sharper">Más nítido</string>
     <string name="game_softer">Más suave</string>
-    <string name="game_system_the_phone_s_own">Sistema (el controlador propio del móvil)</string>
+    <string name="game_system_the_phone_s_own">Sistema (el driver propio del móvil)</string>
     <string name="game_game_default_its_own_dynamic">Predeterminado del juego (su propia resolución dinámica)</string>
     <string name="game_advanced_window_and_3d_scene">Avanzado: ventana y escena 3D por separado</string>
-    <string name="game_system_driver_2">Controlador del sistema</string>
+    <string name="game_system_driver_2">Driver del sistema</string>
     <string name="game_for_testing_and_troubleshooting">Para pruebas y resolución de problemas.</string>
     <string name="game_these_apply_at_the_next">Se aplican al próximo inicio.</string>
     <string name="game_the_in_game_panel_changes">El panel del juego cambia el límite de fotogramas, Mantener 60 fps y Velocidad completa del juego mientras el juego se ejecuta.</string>
@@ -1115,17 +1115,17 @@
     <string name="game_join_pc_host_same_wi">Unirse al anfitrión PC - misma Wi-Fi</string>
     <string name="game_join_pc_host_internet_tailscale">Unirse al anfitrión PC - Internet / Tailscale</string>
     <string name="game_join_pc_host_needs_setup">Unirse al anfitrión PC - requiere configuración</string>
-    <string name="game_the_driver">el controlador</string>
+    <string name="game_the_driver">el driver</string>
     <string name="game_download">Descargar…</string>
     <string name="game_pick_a_zip">Elegir un zip…</string>
-    <string name="game_gpu_driver_system">Controlador de GPU: sistema</string>
+    <string name="game_gpu_driver_system">Driver de GPU: sistema</string>
     <string name="ready_frozen_in_the_background">congelado en segundo plano</string>
     <string name="ready_a_signal">una señal</string>
     <string name="game_no_gamepad">sin mando</string>
     <string name="game_the_game_s_own_palette">la paleta propia del juego</string>
     <string name="game_start_anyway_black_screen">Iniciar de todos modos (pantalla negra)</string>
     <string name="game_not_ready_for_this_game">No listo para este juego</string>
-    <string name="game_pick_system_the_phone_s">Elige Sistema (el controlador propio del móvil)</string>
+    <string name="game_pick_system_the_phone_s">Elige Sistema (el driver propio del móvil)</string>
     <string name="game_missing">"Falta: "</string>
     <string name="game_chosen_new">elegido, nuevo</string>
     <string name="game_a_save_restore_or_swap">una restauración o cambio de partida que se había detenido se terminó primero</string>
@@ -1178,10 +1178,10 @@
     <string name="game_files_size_device">%1$d archivos, %2$s%3$s</string>
     <string name="err_stopped_in_background">El juego se detuvo mientras estaba en segundo plano (Android terminó su proceso).</string>
     <string name="err_unsaved_progress_lost">Se pierde el progreso sin guardar; vuelve a iniciarlo desde el lanzador.</string>
-    <string name="err_gpu_no_placed_maps">El controlador propio de esta GPU no tiene mapas de memoria colocada, así que no se dibuja nada: la pantalla se queda en negro mientras el juego se ejecuta. Los controladores personalizados que la app puede instalar son solo para GPU Adreno, así que este móvil aún no puede dibujar el juego.</string>
-    <string name="err_gpu_driver_black_pick_custom">Con este controlador de GPU (%1$s) no se dibuja nada: la pantalla se queda en negro mientras el juego se ejecuta. Elige un controlador personalizado con mapas de memoria colocada en Ajustes › Controlador de GPU, o en los Ajustes del juego.</string>
-    <string name="err_gpu_driver_black_pick_system">Con este controlador de GPU (%1$s) no se dibuja nada: la pantalla se queda en negro mientras el juego se ejecuta. Elige Sistema (el controlador propio del móvil) en Ajustes › Controlador de GPU, o en los Ajustes del juego.</string>
-    <string name="err_may_stop_custom_driver">El juego puede detenerse o dibujar mal. Un controlador de GPU personalizado (Ajustes › Controlador de GPU) puede ayudar.</string>
+    <string name="err_gpu_no_placed_maps">El driver propio de esta GPU no tiene mapas de memoria colocada, así que no se dibuja nada: la pantalla se queda en negro mientras el juego se ejecuta. Los drivers personalizados que la app puede instalar son solo para GPU Adreno, así que este móvil aún no puede dibujar el juego.</string>
+    <string name="err_gpu_driver_black_pick_custom">Con este driver de GPU (%1$s) no se dibuja nada: la pantalla se queda en negro mientras el juego se ejecuta. Elige un driver personalizado con mapas de memoria colocada en Ajustes › Driver de GPU, o en los Ajustes del juego.</string>
+    <string name="err_gpu_driver_black_pick_system">Con este driver de GPU (%1$s) no se dibuja nada: la pantalla se queda en negro mientras el juego se ejecuta. Elige Sistema (el driver propio del móvil) en Ajustes › Driver de GPU, o en los Ajustes del juego.</string>
+    <string name="err_may_stop_custom_driver">El juego puede detenerse o dibujar mal. Un driver de GPU personalizado (Ajustes › Driver de GPU) puede ayudar.</string>
     <string name="err_may_stop">El juego puede detenerse o dibujar mal.</string>
     <string name="game_controller_press_home">Mando: pulsa Inicio</string>
     <string name="game_controller_hold_minus_plus">Mando: mantén − y +</string>
@@ -1333,12 +1333,12 @@
     <string name="ready_a_nup_used_where_it">": un .nup usado donde está (elegido con el selector de archivos; "</string>
     <string name="ready_with_less_here">" con menos aquí."</string>
     <string name="ready_what_it_needs">" lo que necesita"</string>
-    <string name="ready_the_check_before_the_game">. La comprobación antes de iniciar el juego usa el controlador del juego, y su resultado puede diferir de este.</string>
+    <string name="ready_the_check_before_the_game">. La comprobación antes de iniciar el juego usa el driver del juego, y su resultado puede diferir de este.</string>
     <string name="ready_this_screen_checked">"; esta pantalla comprobó "</string>
-    <string name="ready_this_game_uses_its_own">"Este juego usa su propio controlador de GPU, "</string>
+    <string name="ready_this_game_uses_its_own">"Este juego usa su propio driver de GPU, "</string>
     <string name="ready_the_one_this_screen_checked">, el que comprobó esta pantalla.</string>
-    <string name="ready_settings_gpu_driver">" (Ajustes › Controlador de GPU)."</string>
-    <string name="ready_the_gpu_driver_was_changed">. El controlador de GPU cambió mientras esta pantalla estaba abierta: sal y ábrela de nuevo para comprobar el nuevo.</string>
+    <string name="ready_settings_gpu_driver">" (Ajustes › Driver de GPU)."</string>
+    <string name="ready_the_gpu_driver_was_changed">. El driver de GPU cambió mientras esta pantalla estaba abierta: sal y ábrela de nuevo para comprobar el nuevo.</string>
     <string name="err_is_on_home_add_it">" está en Inicio. Añádelo en "</string>
     <string name="err_no_game_with_title_id">"Ningún juego con ID de título "</string>
     <string name="err_cannot_be_read_check_that">" no se puede leer. Comprueba que el acceso a todos los archivos esté activado."</string>
@@ -1349,7 +1349,7 @@
     <string name="err_the_frontend_sent">"El frontend envió "</string>
     <string name="ready_gib_android_sdk">" GiB; Android SDK "</string>
     <string name="ready_gib_android_sdk_2">" GiB, Android SDK "</string>
-    <string name="ready_the_system_s_driver">, el controlador del sistema</string>
+    <string name="ready_the_system_s_driver">, el driver del sistema</string>
     <string name="ready_gpu_not_reported">GPU no informada</string>
     <string name="ready_docs_env_switches_tsv_lists">" (docs/env_switches.tsv lista los interruptores)"</string>
     <string name="ready_did_you_mean">"; ¿quisiste decir "</string>
@@ -1417,7 +1417,7 @@
     <string name="prepare_translating_shaders_from_your_dump">Traduciendo shaders de tu volcado (</string>
     <string name="ready_whether_this_gpu_has_what">): no se sabe si esta GPU tiene lo que el juego necesita.</string>
     <string name="ready_the_game_needs_vulkan_1">): el juego necesita Vulkan 1.3.</string>
-    <string name="ready_the_gpu_driver_could_not">No se pudo usar el controlador de GPU (</string>
+    <string name="ready_the_gpu_driver_could_not">No se pudo usar el driver de GPU (</string>
     <string name="prepare_translator_does_not_match_the">"el traductor no coincide con el archivo de bloqueo: "</string>
     <string name="prepare_this_app_build_s_shader_transl">"El traductor de shaders de esta compilación de la app no coincide con sus propias herramientas, así que reintentar no ayudará. Instala la última versión "</string>
     <string name="prepare_this_goes_on_without_the_check">"Esto continúa sin la comprobación que lo detuvo. Puede que el juego no inicie, se bloquee, o dibuje partes mal o no las dibuje. "</string>
@@ -1426,22 +1426,22 @@
     <string name="prepare_the_game_plays_with_the_shader">"El juego se ejecuta con los shaders que tiene, de una versión anterior. El archivo de este juego no es de los que el móvil puede preparar, así que los nuevos vienen de un ordenador: "</string>
     <string name="settings_choose_an_icon">Elige un icono</string>
     <string name="settings_new_player">Jugador</string>
-    <string name="settings_users_hint">Los juegos empiezan con el jugador seleccionado.</string>
-    <string name="settings_edit_player">Editar jugador</string>
+    <string name="settings_users_hint">Los juegos empiezan con el perfil seleccionado.</string>
+    <string name="settings_edit_player">Editar perfil</string>
     <string name="settings_choose_a_picture">Elegir una foto</string>
     <string name="settings_from_your_photos">De tus fotos</string>
     <string name="settings_use_an_icon_instead">Usar un icono</string>
-    <string name="settings_player_id">ID de jugador</string>
+    <string name="settings_player_id">ID de perfil</string>
     <string name="settings_player_id_hint">Los nombres son solo etiquetas: los datos guardados siguen al ID, así que cambiar el nombre nunca mueve ni mezcla partidas.</string>
     <string name="settings_that_picture_could_not_be_read">No se pudo leer esa imagen</string>
     <string name="home_move_left">Mover a la izquierda</string>
     <string name="home_move_right">Mover a la derecha</string>
     <string name="home_delete_game_menu">Quitar juego…</string>
     <string name="home_delete_game">Quitar juego…</string>
-    <string name="home_delete_game_hint">Quita el juego de la lista y elimina su pack, shaders y archivos de trabajo en la app (y la copia del juego, si la hizo la app). Tu carpeta de volcado y tus partidas guardadas se quedan.</string>
+    <string name="home_delete_game_hint">Quita el juego de la lista y elimina su paquete, shaders y archivos de trabajo en la app (y la copia del juego, si la hizo la app). Tu carpeta de volcado y tus partidas guardadas se quedan.</string>
     <string name="settings_home_layout">Diseño de Inicio</string>
     <string name="game_delete_prepare_running">%1$s se está preparando: detén o termina eso primero.</string>
-    <string name="game_delete_list_only">Solo se quita la entrada de la lista: la app no tiene pack ni archivos de trabajo de este juego.</string>
+    <string name="game_delete_list_only">Solo se quita la entrada de la lista: la app no tiene paquete ni archivos de trabajo de este juego.</string>
     <string name="game_delete_what">Se quita de la lista y se elimina del almacenamiento de la app:</string>
     <string name="game_delete_copy_line">La copia del juego en la app (%1$s)</string>
     <string name="game_delete_copy_kept">La copia del juego se conserva: hay una carpeta de guardado dentro.</string>
@@ -1474,12 +1474,12 @@
     <string name="game_host_a_world">Alojar un mundo</string>
     <string name="game_host_world_same_wi">Alojar un mundo - misma Wi-Fi</string>
     <string name="game_host_world_internet">Alojar un mundo - Internet / Tailscale</string>
-    <string name="game_host_world_intro">Otros jugadores se unen a un mundo alojado en este teléfono. Mantén el juego abierto mientras juegan.</string>
+    <string name="game_host_world_intro">Otras personas se unen a un mundo alojado en este teléfono. Mantén el juego abierto mientras juegan.</string>
     <string name="game_host_world_address">Dirección de este teléfono:\n%1$s</string>
     <string name="game_host_world_no_address">No se encontró ninguna dirección Wi-Fi. Conéctate primero a una red Wi-Fi.</string>
     <string name="game_host_world_code">Código de sala: %1$s</string>
     <string name="game_host_world_new_code">Nuevo código</string>
-    <string name="game_host_world_note">Los jugadores de la misma Wi-Fi se unen con la dirección. Por Internet o Tailscale también necesitan el código de sala. El tráfico no está cifrado. Se aplica en el próximo inicio del juego. Experimental: aún no probado con dos teléfonos.</string>
+    <string name="game_host_world_note">Quienes están en la misma Wi-Fi se unen con la dirección. Por Internet o Tailscale también necesitan el código de sala. El tráfico no está cifrado. Se aplica en el próximo inicio del juego. Experimental: aún no probado con dos teléfonos.</string>
     <string name="game_mods">Mods</string>
     <string name="game_mods_none">Ninguno</string>
     <string name="game_mods_on_of">%1$d de %2$d activados</string>
@@ -1501,7 +1501,7 @@
     <string name="game_fast_fp16_shader_math">Matemáticas de sombreado FP16 rápidas</string>
     <string name="game_fp16_on_turnip_faster">Media precisión de 16 bits en Turnip: sombreado más rápido y menos calor</string>
     <string name="game_fp16_default_precision">Precisión predeterminada</string>
-    <string name="thor_preparing_driver">Preparando el controlador gráfico…</string>
+    <string name="thor_preparing_driver">Preparando el driver gráfico…</string>
     <string name="thor_quiet_screen">Usar pantalla inferior</string>
     <string name="thor_quiet_detail">Muestra estadísticas, la carátula o una pantalla negra según los ajustes.</string>
     <string name="thor_lower_screen_default">Muestra la aplicación habitual en la pantalla inferior.</string>
@@ -1546,7 +1546,7 @@
     <string name="boot_hold_left_soon">Casi listo</string>
     <string name="boot_hold_left_seconds">Quedan unos %1$d s</string>
     <string name="boot_hold_left_minutes">Quedan unos %1$d min</string>
-    <string name="boot_hold_note">Esto ocurre una vez por cada controlador de GPU, después de que cambie el juego o el controlador. Los siguientes inicios lo omiten.</string>
+    <string name="boot_hold_note">Esto ocurre una vez por cada driver de GPU, después de que cambie el juego o el driver. Los siguientes inicios lo omiten.</string>
     <string name="boot_hold_skip">Omitir</string>
     <string name="boot_hold_skip_note">El juego empieza ahora y puede ir a tirones mientras se compila el resto.</string>
     <string name="settings_build_preview">Estás usando una versión de vista previa (v%1$s). Las vistas previas pueden romper juegos. La versión estable v%2$s la reemplaza cuando salga.</string>

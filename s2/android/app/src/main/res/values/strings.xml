@@ -235,7 +235,7 @@
     <string name="settings_channel_hotfix">Hotfix</string>
     <string name="settings_channel_hotfix_help">Every release, also the small fixes between the weekly ones.</string>
     <string name="settings_channel_preview">Preview</string>
-    <string name="settings_channel_preview_help">Early builds of bigger changes, such as a new shader version, about a week before Stable. They may break games; for testers.</string>
+    <string name="settings_channel_preview_help">Early builds of bigger changes, such as a new shader version, about a week before Stable. They may break games; for testing.</string>
     <string name="settings_backup_before_update">Back up saves before updating</string>
     <string name="settings_backup_before_update_note">Before an update installs, changed saves are copied to save-backups beside your games, outside the app\'s storage.</string>
     <string name="settings_update_backing_up">Backing up saves…</string>
@@ -291,7 +291,7 @@
     <string name="game_a_game_s_data">A game\'s data</string>
     <string name="game_a_game_s_pack_and">A game\'s pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.</string>
     <string name="game_a_short_pop_in_not">Built in the background: a brief pop-in, fewer stutters</string>
-    <string name="game_advanced_for_testers_nwindow_and">Advanced (for testers)\nwindow and 3D scene set apart</string>
+    <string name="game_advanced_for_testers_nwindow_and">Advanced (for testing)\nwindow and 3D scene set apart</string>
     <string name="game_res_custom">Custom\nwindow and 3D scene on sliders</string>
     <string name="game_res_custom_title">Custom resolution</string>
     <string name="game_advanced_switches">Advanced switches</string>
