@@ -85,7 +85,8 @@ public final class SettingsSections {
                     new Group("Miis", r("Miis", "mii")),
                     new Group("amiibo", r("amiibo", "amiibo"), r("amiibo pictures", "amiibo"))),
             new Section("app", "App", "settings", "How the app looks and feels, its pop-ups, its in-game panel, and its updates.",
-                    new Group("Look", r("Home view", "library"), r("Theme", "contrast"), r("App language", "language"), r("Open on All consoles", "library")),
+                    new Group("Look", r("Home view", "library"), r("Theme", "contrast"), r("App language", "language"), r("Open on All consoles", "library"),
+                            r("Seasonal decoration", "star"), r("Seasonal icon", "star")),
                     new Group("Feel", r("Haptics", "haptics"), r("Motion", "motion"), r("Living circuits", "peanut"), r("Sounds", "sound")),
                     new Group("Pop-ups", r("Pop-ups", "info"), r("Place in games", "aim"), r("Pop-up time", "clock"), r("Pop-up size", "scale"),
                             r("Pop-ups at once", "layers"), r("Pop-up sound", "sound")),
@@ -98,7 +99,7 @@ public final class SettingsSections {
                     new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Show the Home tour", "info"), r("Files each console reads", "question"), r("Check my game files", "warning"), r("Does my game work?", "search"), r("Request a game", "add")),
                     new Group("Extras", r("Achievements (RetroAchievements)", "check"), r("Samsung tips", "info"))),   // 3DECKER-NX (Gc.openAchievements, SamsungTips)
             new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one.",
-                    new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
+                    new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("Preview season", "eye"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
             new Section("about", "About", "peanut", "The app, the games in it and the people who made it.")));
 
     /** What each section holds, in a few words: a tablet's tile of it (SettingsPage's hub) */

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: New Year's icon (logo variant 6, party hat and confetti): the logo at 80 % so the hat stays inside the mask, the hat 20 px lower than on the design -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="10.8dp" android:right="10.8dp" android:top="10.8dp" android:bottom="10.8dp">
+        <bitmap android:src="@drawable/tdx_icon_fg" android:gravity="fill" />
+    </item>
+    <item android:drawable="@drawable/tdx_season_confetti" android:left="10.8dp" android:right="10.8dp" android:top="10.8dp" android:bottom="10.8dp" />
+    <item android:drawable="@drawable/tdx_season_partyhat" android:left="10.8dp" android:right="10.8dp" android:top="14.8dp" android:bottom="6.8dp" />
+</layer-list>

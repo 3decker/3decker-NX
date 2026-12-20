@@ -86,6 +86,7 @@ public final class MainActivity extends Activity {
         else if (saved != null && saved.getInt("home_y", 0) > 0) dev.peanuts.ui.PagePlace.at(saved.getInt("home_y")).restore(pageScroll());   // PEANUTS: Home too, its scroll only (3decker-nx)
         if (saved == null) { setIntent(gated(getIntent())); fromIntent(getIntent()); if (!dev.peanuts.GameReturn.back(this, getIntent())) { dev.peanuts.users.WhoPlaysActivity.appOpened(this, getIntent()); if (Intent.ACTION_MAIN.equals(getIntent().getAction()) && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER) && AllGamesActivity.openHere(this)) AllGamesActivity.open(this); } /* PEANUTS: Home made anew by the app's icon while a game runs (GameReturn); else, opened by the icon, "Who's playing?" first with two users or more (dev.peanuts.users) */ }   // start() reads no_pause from getIntent() too
         GpuGl.probe(this, () -> { if (!isFinishing() && settingsGame != null) gameSettingsAgain(); });   // the GPU's name and, before any readiness check, the system driver's facts for the recommendations
+        dev.peanuts.ui.Seasonal.splash(this);   // 3DECKER-NX: the launch screen's icon for the next start in the season (Android 13+)
         Updater.onStart(this);   // the release app: a newer release on GitHub opens the update popup (once per process start: not on a resume or a rotation)
         dev.peanuts.ctl.Ctl.attach(this);   // PEANUTS: control commands that waited for this screen run now (they come from dev.peanuts.ctl's own queue, never from this intent)
     }
@@ -246,7 +247,7 @@ public final class MainActivity extends Activity {
         else if (settingsGame != null) { gameBox = null; overlayRow = null; GameSettings.build(this, content, settingsGame, this::gameSettingsAgain, () -> page(false)); }
         else if (settingsPage) buildSettings(content);
         else if (dev.peanuts.ui.BuildsPage.lay(this, content)) { gameBox = null; overlayRow = null; }   // PEANUTS: the Builds page in Home's place while it is open (dev.peanuts.ui.BuildsPage)
-        else { buildHome(content); frame.addView(addButton(), addButtonPlace()); }   // 3DECKER: Add game floats at Home's bottom right, as on the Switch 2 side
+        else { buildHome(content); frame.addView(addButton(), addButtonPlace()); dev.peanuts.ui.Seasonal.home(this, frame); }   // 3DECKER: Add game floats at Home's bottom right, as on the Switch 2 side; 3DECKER-NX: the season's snow behind the page, New Year's fireworks once a day (dev.peanuts.ui.Seasonal)
         bananaTaps(frame);
         if (settingsGame != null || settingsPage || advancedOpen) frame.post(() -> {   // a controller (not touch mode): the focus starts on the page's selected tab, else its first row (Home: refresh puts it on the first tile)
             if (frame.isInTouchMode() || getCurrentFocus() != null && frame.hasFocus()) return;
@@ -349,6 +350,7 @@ public final class MainActivity extends Activity {
         headerButtons(trailing);
         // PEANUTS end
         content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "3decker-NX", (S2.present() ? "Switch 1 · " : "") + Prefs.buildId(), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // PEANUTS: rebrand; homeHeader: the build line is no focus stop
+        dev.peanuts.ui.Seasonal.lights(this, content);   // 3DECKER-NX: Christmas lights under the top bar (dev.peanuts.ui.Seasonal)
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // PEANUTS: bottom screen (dev.peanuts.ui.BottomScreen)
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)
         fixGap(content, Ui.GAP);
@@ -766,6 +768,12 @@ public final class MainActivity extends Activity {
         gameBox.removeAllViews();
         if (firstSteps != null) {   // 3DECKER-NX: First steps, again after each step (keys, access, folder, driver)
             firstSteps.removeAllViews();
+            View season = SeasonCard.card(this, this::refresh);   // 3DECKER-NX: New Year's countdown, then Happy {year} (SeasonCard)
+            if (season != null) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.bottomMargin = dp(16);
+                firstSteps.addView(season, lp);
+            }
             View fs = FirstSteps.card(this, this::refresh);
             if (fs != null) {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -784,7 +792,7 @@ public final class MainActivity extends Activity {
         c.setPadding(dp(20), dp(28), dp(20), dp(20));
         ImageView im = new ImageView(this);
         int tdx = getResources().getIdentifier("tdx_mark", "drawable", getPackageName());   // 3DECKER-NX: the logo, not the happy banana
-        im.setImageResource(tdx != 0 ? tdx : R.drawable.ic_banana_happy);
+        if (tdx != 0) im.setImageDrawable(dev.peanuts.ui.Seasonal.logo(this, tdx)); else im.setImageResource(R.drawable.ic_banana_happy);   // 3DECKER-NX: the season's decoration on it (dev.peanuts.ui.Seasonal)
         im.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         c.addView(im, new LinearLayout.LayoutParams(dp(80), dp(80)));
         TextView h = Ui.heading(this, "Add your game");

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: New Year: confetti round the logo, in the logo's 432 px space (tdx_icon_fg.png), as the design's logo variants -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="432" android:viewportHeight="432">
+    <group android:rotation="0" android:pivotX="52" android:pivotY="60">
+        <path android:fillColor="#FFF5C451" android:pathData="M54,60 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="47" android:pivotX="92" android:pivotY="210">
+        <path android:fillColor="#FFD9DEE7" android:pathData="M94,210 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="94" android:pivotX="44" android:pivotY="300">
+        <path android:fillColor="#FFB9A4F5" android:pathData="M46,300 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="141" android:pivotX="80" android:pivotY="380">
+        <path android:fillColor="#FF3CC8F0" android:pathData="M82,380 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="8" android:pivotX="360" android:pivotY="60">
+        <path android:fillColor="#FFE5484D" android:pathData="M362,60 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="55" android:pivotX="392" android:pivotY="180">
+        <path android:fillColor="#FFF5C451" android:pathData="M394,180 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="102" android:pivotX="340" android:pivotY="300">
+        <path android:fillColor="#FFD9DEE7" android:pathData="M342,300 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="149" android:pivotX="380" android:pivotY="390">
+        <path android:fillColor="#FFB9A4F5" android:pathData="M382,390 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="16" android:pivotX="300" android:pivotY="30">
+        <path android:fillColor="#FF3CC8F0" android:pathData="M302,30 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="63" android:pivotX="130" android:pivotY="40">
+        <path android:fillColor="#FFE5484D" android:pathData="M132,40 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="110" android:pivotX="150" android:pivotY="390">
+        <path android:fillColor="#FFF5C451" android:pathData="M152,390 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="157" android:pivotX="270" android:pivotY="400">
+        <path android:fillColor="#FFD9DEE7" android:pathData="M272,400 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+</vector>

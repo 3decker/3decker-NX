@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: New Year's icon foreground; here the usual one (a build without the 3decker-NX logo): the 3decker-NX overlay (src/peanuts/res) puts the decoration on the logo -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_foreground" />
+</layer-list>

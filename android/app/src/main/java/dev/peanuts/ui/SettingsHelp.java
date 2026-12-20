@@ -87,6 +87,8 @@ public final class SettingsHelp {
         put(m, "Home view", "How Home shows your games: Grid, Row, Compact, Carousel or Covers. The View button on Home switches it too; hold it to choose.", "Grid");
         put(m, "Haptics", "The app's touch feedback. System follows Android's setting, Off turns the app's own feedback off.", "System");
         put(m, "Theme", "How the app looks: its background and its colours, on both screens. Games never change.", "Classic");
+        put(m, "Seasonal decoration", "Snow and lights on Home from December 1 to January 6, fireworks and a countdown to the new year from December 31 to January 2, and the logo dressed for the season. Never during a game. Automatic stays still in battery saver, Always on moves then too.", "Automatic");   // 3DECKER-NX (Seasonal)
+        put(m, "Seasonal icon", "The phone's icon for the app wears a Santa hat at Christmas and a party hat at New Year. It changes when you leave the app, never during a game. Some launchers take the icon off the home screen when it changes: add it again from the app list, or turn this off.", "On");
         put(m, "Living circuits", "Pulses of light run along the 3decker theme's grid, as current through a circuit board. They rest when you stop touching the screen and never run during a game.", "Off");   // 3DECKER-NX
         put(m, "Motion", "The app's animations and the moving backgrounds. System follows Android's setting, Reduced keeps fades and progress only.", "System");
         put(m, "Sounds", "Soft sounds for each step, choice and Play, in the app and in the in-game menus. Silent when Android's touch sounds are off or the phone is on silent.", "Off");
@@ -125,6 +127,7 @@ public final class SettingsHelp {
         put(m, "Share log", "Sends the newest log of a game run or of a build, for a bug report.", null);
         // Developer
         put(m, "Advanced", "Every switch the app's host offers, by area, with a search. Each starts at Auto, which writes nothing.", "Auto");
+        put(m, "Preview season", "Shows Christmas's or New Year's decoration on any day, to try it. Auto follows the phone's date.", "Auto");   // 3DECKER-NX (Seasonal)
         put(m, "Tester settings", "Shows the rows made for testing in a game's settings: advanced resolution, Upscaler and Dynamic resolution.", "Off");
         put(m, "ADB control (debug)", "Lets adb commands add games, start Prepare and install GPU drivers. Turn it on only while you use adb.", "Off");
         put(m, "Developer view", "Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu's tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one.", null);

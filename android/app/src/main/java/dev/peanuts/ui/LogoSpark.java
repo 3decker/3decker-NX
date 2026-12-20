@@ -307,8 +307,12 @@ public final class LogoSpark extends Drawable {
             int w = getWidth() - 2 * pad, h = getHeight() - 2 * pad;
             c.save();
             c.translate(pad, pad);
-            if (shown >= 1f) live(c, getContext(), w, h, climb);
-            else charge(c, getContext(), w, h, shown, phase);
+            if (shown >= 1f) {
+                if (live(c, getContext(), w, h, climb)) {   // 3DECKER-NX: whole, with the season's decoration (Seasonal)
+                    float size = Math.min(w, h) * 0.94f;
+                    Seasonal.over(c, getContext(), Seasonal.now(getContext()), (w - size) / 2f, (h - size) / 2f, size);
+                }
+            } else charge(c, getContext(), w, h, shown, phase);
             c.restore();
         }
     }

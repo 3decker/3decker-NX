@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Christmas: snow on the top layer's edges and icicles under it, in the logo's 432 px space (tdx_icon_fg.png), as the design's logo variants -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="432" android:viewportHeight="432">
+    <path android:strokeColor="#FFF4F8FC" android:strokeWidth="13" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M104,151 L215,96 L326,151" />
+    <path android:strokeColor="#FFF4F8FC" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M108,163 L215,216 L322,163" />
+    <path android:strokeColor="#FFDCECF8" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#FFDCECF8" android:pathData="M130,172 l5,14 l5,-12 M160,187 l4,18 l4,-16 M190,202 l5,12 l4,-10 M238,205 l4,16 l5,-18 M270,189 l4,12 l5,-14 M300,174 l4,15 l4,-13" />
+</vector>

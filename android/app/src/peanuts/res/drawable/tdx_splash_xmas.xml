@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: the launch screen's icon at Christmas (Theme.Banana.SplashChristmas, Seasonal.splash): the logo with snow, icicles and Santa's hat, still -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="10.8dp" android:right="10.8dp" android:top="10.8dp" android:bottom="10.8dp">
+        <bitmap android:src="@drawable/tdx_icon_fg" android:gravity="fill" />
+    </item>
+    <item android:drawable="@drawable/tdx_season_snow" android:left="10.8dp" android:right="10.8dp" android:top="10.8dp" android:bottom="10.8dp" />
+    <item android:drawable="@drawable/tdx_season_hat" android:left="10.8dp" android:right="10.8dp" android:top="13.6dp" android:bottom="8dp" />
+</layer-list>

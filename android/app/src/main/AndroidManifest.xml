@@ -84,12 +84,42 @@
             android:theme="@style/Theme.Banana"
             android:launchMode="singleTask"
             android:exported="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <!-- 3DECKER-NX: the app's icon on the phone, one alias of Home each (dev.peanuts.ui.Seasonal.icon enables one, the others are off): the usual one,
+             Christmas's and New Year's. MainActivity itself stays exported with no filter, for adb's am start -n and the app's own intents -->
+        <activity-alias
+            android:name="dev.nxnative.android.Home"
+            android:targetActivity=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name="dev.nxnative.android.HomeChristmas"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_xmas"
+            android:roundIcon="@mipmap/ic_launcher_xmas"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="dev.nxnative.android.HomeNewYear"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_newyear"
+            android:roundIcon="@mipmap/ic_launcher_newyear"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <!-- Emulator frontends (FRONTENDS.md): reached only by the exported alias <application ID>.Launch (dev.nxnative.android.peanuts/.Launch); draws nothing of its own -->
         <activity
             android:name=".FrontendLaunch"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: New Year: three fireworks round the logo, in the logo's 432 px space (tdx_icon_fg.png), as the design's logo variants -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="432" android:viewportHeight="432">
+    <path android:strokeColor="#FFF5C451" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M88,78 L118,78 M86,86 L112,101 M80,92 L95,118 M72,94 L72,124 M64,92 L49,118 M58,86 L32,101 M56,78 L26,78 M58,70 L32,55 M64,64 L49,38 M72,62 L72,32 M80,64 L95,38 M86,70 L112,55" />
+    <path android:strokeColor="#FFB9A4F5" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M376,82 L402,82 M374,89 L397,102 M369,94 L382,117 M362,96 L362,122 M355,94 L342,117 M350,89 L327,102 M348,82 L322,82 M350,75 L327,62 M355,70 L342,47 M362,68 L362,42 M369,70 L382,47 M374,75 L397,62" />
+    <path android:strokeColor="#FF5AA9FF" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M381,352 L408,352 M379,359 L402,373 M373,365 L387,388 M366,367 L366,394 M359,365 L345,388 M353,359 L330,373 M351,352 L324,352 M353,345 L330,331 M359,339 L345,316 M366,337 L366,310 M373,339 L387,316 M379,345 L402,331" />
+</vector>
