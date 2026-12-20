@@ -3521,3 +3521,27 @@ Until {}	Faltan para {}
 At midnight it turns to Happy {}.	A medianoche cambia a Feliz {}.
 Happy {}	Feliz {}
 Thanks for playing with 3decker-NX this year.	Gracias por jugar con 3decker-NX este año.
+# Remove game (from upstream PR #3412)
+Remove game	Quitar juego
+Remove {}?	¿Quitar {}?
+Your saves and the game's settings stay ({}).	Tus partidas y los ajustes del juego se quedan ({}).
+Your saves and the game's settings stay.	Tus partidas y los ajustes del juego se quedan.
+Game files · {}	Archivos del juego · {}
+App data · {}	Datos de la app · {}
+App data	Datos de la app
+Temporary files	Archivos temporales
+DLC links	Enlaces de DLC
+Pack ({})	Pack ({})
+Pack with mods ({})	Pack con mods ({})
+Copy in the app ({})	Copia en la app ({})
+Log, {}	Registro, {}
+Log ({})	Registro ({})
+Only the list entry goes. Its files stay, and while they're in one of your folders the next scan adds it back.	Solo se quita la entrada de la lista. Sus archivos se quedan y, mientras estén en una de tus carpetas, el siguiente escaneo lo vuelve a añadir.
+Deletes {}. This can't be undone: the game needs a new build to play again.	Borra {}. No se puede deshacer: el juego necesitará una nueva compilación para volver a jugarse.
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Build needed.	Borra {}. No se puede deshacer. El archivo del juego se queda, así que el siguiente escaneo vuelve a añadir el juego como Falta compilar.
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back.	Borra {}. No se puede deshacer. El archivo del juego se queda, así que el siguiente escaneo vuelve a añadir el juego.
+Remove and delete {}	Quitar y borrar {}
+Deleting {}…	Borrando {}…
+{} deleted. {} freed.	{} borrado. {} liberados.
+Not everything was deleted	No se borró todo
+{} is in the build queue: remove it from the queue first.	{} está en la cola de compilación: quítalo de la cola primero.
