@@ -689,6 +689,7 @@ public final class MainActivity extends Activity {
         ExitWatch.resume(this);
         dev.peanuts.play.PlayMode.renew(this);   // the Nextendo game token renewed in the background, so the next Play reads a fresh one
         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
+        if (ModsPanel.takeRestart(this)) return;   // the in-game panel's Restart: the game again at once, no "How did it run?"
         AutoBackup.afterSession(this, games);   // 3DECKER-NX: the save of the session that just ended, backed up
         if (!AfterPlay.ask(this, games)) SamsungTips.offer(this);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Samsung, its game tools once
     }

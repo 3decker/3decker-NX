@@ -1,8 +1,6 @@
 package dev.nxnative.android;
 
 import android.app.Activity;
-import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.util.TypedValue;
@@ -158,16 +156,39 @@ final class ModsPanel {
 
     // ---- For the tab (CheatsBridge carries the rest) ----
 
+    static final String RESTART_FILE = "restart_game.txt";
+
+    /** Home, on resume: the start a restart left (restart), taken once and only while fresh (30 s); true when the game was started again */
+    static boolean takeRestart(Activity a) {
+        java.io.File f = new java.io.File(a.getFilesDir(), RESTART_FILE);
+        if (!f.exists()) return false;
+        String t;
+        try { t = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8); } catch (java.io.IOException e) { t = ""; }
+        f.delete();
+        int nl = t.indexOf('\n');
+        try {
+            if (nl < 0 || System.currentTimeMillis() - Long.parseLong(t.substring(0, nl).trim()) > 30000) return false;
+            a.startActivity(Intent.parseUri(t.substring(nl + 1), Intent.URI_INTENT_SCHEME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /**
      * The game started again, as Play started it: the same start (GameActivity's intent) in a moment, then this process ends as Stop ends it. The game's host
      * starts once per process, so a mod's files or code take effect only in a new one
      */
     static void restart(Activity a) {
-        Intent again = new Intent(a.getIntent()).setClass(a, a.getClass()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        PendingIntent pi = PendingIntent.getActivity(a, 4711, again, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_CANCEL_CURRENT);
-        AlarmManager am = (AlarmManager) a.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.set(AlarmManager.ELAPSED_REALTIME, android.os.SystemClock.elapsedRealtime() + 800, pi);
-        Native.note("restarted by the user (the in-game panel's Mods tab)");
+        // Android 14 and later block an activity start from an alarm while the app is in the background, so the start is left in a file instead: Home comes back to
+        // the front when this process ends and starts it at once (takeRestart). A file, not the preferences: the main process keeps its own copy of those
+        Intent again = new Intent(a.getIntent()).setClass(a, a.getClass());
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(a.getFilesDir(), RESTART_FILE))) {
+            o.write((System.currentTimeMillis() + "\n" + again.toUri(Intent.URI_INTENT_SCHEME)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (java.io.IOException e) {
+            Native.note("restart: could not leave the start for Home: " + e);
+        }
+        Native.note("restarted by the user (the in-game panel)");
         ExitWatch.stopped();
         dev.peanuts.online.OnlineBeat.end(a);   // PEANUTS: the kill skips onDestroy, so the online start's end goes to Nextendo here
         dev.peanuts.launch.PlayTime.stopped(a);   // PEANUTS: the kill skips onDestroy, so the play time and Last run are written here
