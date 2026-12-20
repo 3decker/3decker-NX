@@ -290,7 +290,7 @@ public final class ReadinessActivity extends Activity {
     }
 
     private void share() {
-        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "nxnative readiness report").putExtra(Intent.EXTRA_TEXT, report);
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "3decker-NX readiness report").putExtra(Intent.EXTRA_TEXT, report);
         startActivity(Intent.createChooser(send, Tx.s(R.string.ready_share_the_readiness_report)));
     }
 

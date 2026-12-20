@@ -94,7 +94,6 @@
     <string name="home_allow">許可</string>
     <string name="home_allow_file_access">ファイルへのアクセスを許可</string>
     <string name="home_back_up_saves">セーブをバックアップ</string>
-    <string name="home_banana_native">Banana Native</string>
     <string name="home_continue_preparing">準備を続ける</string>
     <string name="home_copy_into_the_app">アプリにコピー</string>
     <string name="home_copy_its_dump_folder">ダンプフォルダをコピー</string>
@@ -114,8 +113,6 @@
     <string name="home_keep_both">両方残す</string>
     <string name="home_added_to_name">%1$sに追加しました</string>
     <string name="home_companion_added">%1$sはゲームと同じ場所に更新データやDLCとして別ファイルのまま残ります。再準備するまでは準備済みのバージョンでプレイします。再準備すると最新バージョンのコードをビルドし、変換済みのシェーダーを再利用します。セーブは残ります。</string>
-    <string name="thor_driver_oq">Turnip 944ddb8 · Asterwake、クエリ待ちなし</string>
-    <string name="thor_driver_default">Turnip c5ef4bd · Asterwake、Adreno 6xx–8xx</string>
     <string name="home_lossless_dll_installed">Lossless.dllをインストール済み</string>
     <string name="home_more">その他</string>
     <string name="home_needed_to_read_a_dump">ダンプフォルダを元の場所で読み込むために必要です。.nupファイルなら不要です。ダンプフォルダをアプリにコピーすることもできます。</string>
@@ -615,7 +612,6 @@
     <string name="prepare_delete_the_prepared_pack">準備済みのパックを削除しますか？</string>
     <string name="prepare_delete_working_files_2">作業ファイルを削除しますか？</string>
     <string name="prepare_delete">削除</string>
-    <string name="settings_about_games">このアプリのゲーム：%1$s\n\nmoceureによるBanana Nativeのフォークで、Banana Nativeはseeddsのnxnativeをベースにしています。LSFGはEdenから（GPL-3.0）。</string>
     <string name="home_the_save_at">セーブ：%1$s</string>
     <string name="home_copied_into_the_app">アプリにコピーしました：%1$s</string>
     <string name="home_game_now_uses">%1$sで%2$sを使用するようになりました。</string>
@@ -751,7 +747,6 @@
     <string name="game_no_zip_assets">%1$s：リリースに.zipファイルがありません</string>
     <string name="game_not_installed_reason">インストールできませんでした：%1$s</string>
     <string name="game_installed_and_picked">%1$sをインストールして選択しました</string>
-    <string name="settings_banana_native_version">3decker-NX Switch 2 · Asterwake %1$s (GPL-3.0)</string>
     <string name="settings_version_is_available">バージョン%1$sを利用できます</string>
     <string name="settings_you_have_install_over">現在は%1$sです。上書きインストールしてもセーブ、パック、設定は保持されます。</string>
     <string name="settings_apk_size_from">%1$s · %2$s · 提供元 %3$s</string>
@@ -1339,7 +1334,6 @@
     <string name="ready_last_start_of">"-- 前回の起動： "</string>
     <string name="ready_settings_changed_from_the_defaults">-- デフォルトから変更した設定</string>
     <string name="ready_sha_256_of_the_signing">" （署名証明書のSHA-256の先頭16桁、16進数）\n端末： "</string>
-    <string name="ready_nxnative_readiness_report">"nxnative起動前チェックのレポート： "</string>
     <string name="ready_a_folder_that_reads">：読み込み可能なフォルダです。</string>
     <string name="ready_has_no_main_npdm_base">" にmain.npdmがありません（base/exefs/、updates/&lt;version&gt;/exefs/またはexefs/）。"</string>
     <string name="ready_is_not_a_folder_this">" はこのアプリで読み込めるフォルダではありません。"</string>
@@ -1382,7 +1376,7 @@
     <string name="settings_the_release_sources">リリースの取得元</string>
     <string name="settings_is_not_a_release_version">）はリリース版ではないため比較できません。</string>
     <string name="settings_this_build_s_version">このビルドのバージョン（</string>
-    <string name="settings_only_the_release_app_dev">更新を確認するのはリリース版アプリ（dev.bananative.android）のみです。テスト版はfilesフォルダのupdate.txtにrepo=またはurl=が指定されている場合に確認します。</string>
+    <string name="settings_only_the_release_app_dev">更新を確認するのはリリース版アプリのみです。テスト版はfilesフォルダのupdate.txtにrepo=またはurl=が指定されている場合に確認します。</string>
     <string name="settings_no_release_source">リリースの取得元がありません</string>
     <string name="settings_did_not_answer_in_time">" が時間内に応答しませんでした）"</string>
     <string name="settings_s_answer_is_too_large">の応答が大きすぎます</string>
@@ -1686,7 +1680,6 @@
     <string name="npu_enable">このゲームで NPU を使用</string>
     <string name="npu_enable_note">起動時に対応する処理で NPU の使用をリクエストします。オフにしても設定は保持されます。</string>
     <string name="npu_test">NPU の設定とテスト</string>
-    <string name="npu_builtin">Asterwake は利用可能なアクセラレータを直接使用します。対応状況を確認するか、全ゲーム共通の補助アプリを選択してください。</string>
     <string name="npu_result">加算テストに合格した NNAPI ドライバは %2$d 件中 %1$d 件です</string>
     <string name="npu_test_failed">Android のアクセラレータドライバを確認できませんでした。</string>
     <string name="npu_no_driver">専用の NNAPI ドライバが見つかりません。他のランタイムは使用できる可能性があります。</string>
@@ -1694,7 +1687,6 @@
     <string name="npu_included">3decker-NX には別アプリとして %1$s 0.10.0 が含まれます。求められたら 3decker-NX からのインストールを許可し、Android で承認してください。権限は後で取り消せます。</string>
     <string name="npu_risk">Kit には root 権限とシステム保護の緩和が必要です。Check に合格した場合のみ進み、有効化後に Self-test と Check QNN を実行してください。</string>
     <string name="npu_support_note">オプションの NPU サポート（%1$s）を一度インストールすると、すべてのゲームで使えます。GPU でも引き続きプレイできます。</string>
-    <string name="npu_support_invalid">Asterwake NPU を確認できませんでした。GPU で引き続きプレイできます。</string>
     <string name="npu_install_failed">インストール未完了です。再試行するか設定を閉じてください。</string>
     <string name="npu_return">補助アプリで NPU を有効にし、ここに戻ってアクセスを確認してください。</string>
     <string name="npu_open_helper">補助アプリを開く</string>

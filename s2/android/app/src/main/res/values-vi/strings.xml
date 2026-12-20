@@ -94,7 +94,6 @@
     <string name="home_allow">Cho phép</string>
     <string name="home_allow_file_access">Cho phép truy cập tệp</string>
     <string name="home_back_up_saves">Sao lưu dữ liệu lưu</string>
-    <string name="home_banana_native">Banana Native</string>
     <string name="home_continue_preparing">Tiếp tục chuẩn bị</string>
     <string name="home_copy_into_the_app">Sao chép vào ứng dụng</string>
     <string name="home_copy_its_dump_folder">Sao chép thư mục bản trích xuất</string>
@@ -114,8 +113,6 @@
     <string name="home_keep_both">Giữ cả hai</string>
     <string name="home_added_to_name">Đã thêm vào %1$s</string>
     <string name="home_companion_added">%1$s vẫn là một tệp riêng bên cạnh trò chơi, chứa bản cập nhật và DLC. Trò chơi chạy phiên bản đã chuẩn bị cho đến khi bạn chọn Chuẩn bị lại để tạo mã cho phiên bản mới nhất và dùng lại các shader đã chuyển đổi. Dữ liệu lưu được giữ nguyên.</string>
-    <string name="thor_driver_oq">Turnip 944ddb8 · Asterwake, không chờ truy vấn</string>
-    <string name="thor_driver_default">Turnip c5ef4bd · Asterwake, Adreno 6xx–8xx</string>
     <string name="home_lossless_dll_installed">Đã cài Lossless.dll</string>
     <string name="home_more">Thêm</string>
     <string name="home_needed_to_read_a_dump">Cần quyền này để đọc thư mục bản trích xuất tại chỗ. Tệp .nup không cần quyền này. Bạn cũng có thể sao chép thư mục bản trích xuất vào ứng dụng.</string>
@@ -131,7 +128,6 @@
     <string name="home_pick_your_dump_folder_with">Chọn thư mục bản trích xuất (chứa base/ và updates/ nếu có)</string>
     <string name="home_pick_your_game_s_nup">Chọn tệp .nup hoặc .nsp của trò chơi. Với thư mục bản trích xuất, hãy chọn một tệp bất kỳ trong đó</string>
     <string name="home_play_anyway">Vẫn chơi</string>
-    <string name="home_ported_from_eden_gpl_3">Chuyển từ Eden (GPL-3.0-or-later). Lossless.dll là của bạn; tệp này không bao giờ là một phần của ứng dụng.</string>
     <string name="home_reading_the_game_files">Đang đọc tệp trò chơi…</string>
     <string name="home_ready">Sẵn sàng</string>
     <string name="home_ready_game_code_update_paused">Sẵn sàng · đã tạm dừng cập nhật mã trò chơi</string>
@@ -615,7 +611,6 @@
     <string name="prepare_delete_the_prepared_pack">Xóa gói đã chuẩn bị?</string>
     <string name="prepare_delete_working_files_2">Xóa tệp làm việc?</string>
     <string name="prepare_delete">Xóa</string>
-    <string name="settings_about_games">Trò chơi trong ứng dụng này:%1$s\n\nMột bản fork của Banana Native do moceure làm, dựa trên nxnative của seedds. LSFG từ Eden (GPL-3.0).</string>
     <string name="home_the_save_at">Dữ liệu lưu: %1$s</string>
     <string name="home_copied_into_the_app">Đã sao chép vào ứng dụng: %1$s</string>
     <string name="home_game_now_uses">%1$s hiện dùng %2$s.</string>
@@ -751,7 +746,6 @@
     <string name="game_no_zip_assets">%1$s: không có tệp .zip trong các bản phát hành</string>
     <string name="game_not_installed_reason">Chưa cài đặt: %1$s</string>
     <string name="game_installed_and_picked">Đã cài và chọn %1$s</string>
-    <string name="settings_banana_native_version">3decker-NX Switch 2 · Asterwake %1$s (GPL-3.0)</string>
     <string name="settings_version_is_available">Đã có phiên bản %1$s</string>
     <string name="settings_you_have_install_over">Bạn đang dùng %1$s. Cài đè sẽ giữ lại dữ liệu lưu, gói và cài đặt.</string>
     <string name="settings_apk_size_from">%1$s · %2$s · từ %3$s</string>
@@ -1339,7 +1333,6 @@
     <string name="ready_last_start_of">"-- lần khởi động gần nhất của "</string>
     <string name="ready_settings_changed_from_the_defaults">-- Các cài đặt đã thay đổi so với mặc định</string>
     <string name="ready_sha_256_of_the_signing">" (SHA-256 của chứng chỉ ký, 16 chữ số thập lục phân đầu tiên)\nĐiện thoại: "</string>
-    <string name="ready_nxnative_readiness_report">"Báo cáo mức độ sẵn sàng của nxnative: "</string>
     <string name="ready_a_folder_that_reads">: thư mục đọc được.</string>
     <string name="ready_has_no_main_npdm_base">" không có main.npdm (base/exefs/, updates/&lt;version&gt;/exefs/ hoặc exefs/)."</string>
     <string name="ready_is_not_a_folder_this">" không phải thư mục ứng dụng này đọc được."</string>
@@ -1382,7 +1375,7 @@
     <string name="settings_the_release_sources">nguồn phát hành</string>
     <string name="settings_is_not_a_release_version">) không phải phiên bản phát hành nên không thể so sánh.</string>
     <string name="settings_this_build_s_version">Phiên bản của bản dựng này (</string>
-    <string name="settings_only_the_release_app_dev">Chỉ ứng dụng bản phát hành (dev.bananative.android) mới kiểm tra cập nhật. Ứng dụng thử nghiệm kiểm tra khi update.txt trong thư mục tệp của nó ghi repo= hoặc url=.</string>
+    <string name="settings_only_the_release_app_dev">Chỉ ứng dụng bản phát hành mới kiểm tra cập nhật. Ứng dụng thử nghiệm kiểm tra khi update.txt trong thư mục tệp của nó ghi repo= hoặc url=.</string>
     <string name="settings_no_release_source">không có nguồn phát hành</string>
     <string name="settings_did_not_answer_in_time">" không phản hồi kịp thời)"</string>
     <string name="settings_s_answer_is_too_large">trả về phản hồi quá lớn</string>
@@ -1684,17 +1677,13 @@
     <string name="npu_graphics">Đã tải thư viện DSP của Qualcomm. Trò chơi vẫn cần xác minh quyền truy cập.</string>
     <string name="npu_picture_check">Chọn một tính năng trong %1$s. Khi tạo khung hình, hãy kiểm tra cách xử lý chuyển động trong bảng điều khiển trong trò chơi.</string>
     <string name="npu_enable">Dùng NPU cho trò chơi này</string>
-    <string name="npu_enable_note">Khi khởi chạy, Asterwake yêu cầu quyền truy cập NPU cho các tác vụ được hỗ trợ. Khi tắt, các cài đặt vẫn được giữ lại.</string>
     <string name="npu_test">Thiết lập và kiểm tra NPU</string>
-    <string name="npu_builtin">Asterwake trực tiếp sử dụng các bộ tăng tốc hiện có. Kiểm tra khả năng hỗ trợ hoặc chọn ứng dụng hỗ trợ cho mọi trò chơi.</string>
     <string name="npu_result">%1$d trong số %2$d trình điều khiển NNAPI vượt qua bài kiểm tra phép cộng</string>
-    <string name="npu_test_failed">Asterwake không thể kiểm tra trình điều khiển bộ tăng tốc của Android.</string>
     <string name="npu_no_driver">Không tìm thấy trình điều khiển NNAPI chuyên dụng. Các môi trường thực thi khác vẫn có thể hoạt động.</string>
     <string name="npu_test_guard">Android không thể xác nhận NPU đang bật. Đã tạm dừng kiểm tra. Chọn ứng dụng hỗ trợ tương thích hoặc tiếp tục chơi bằng CPU và GPU.</string>
     <string name="npu_included">3decker-NX tích hợp %1$s 0.10.0 dưới dạng ứng dụng riêng. Khi được hỏi, hãy cho phép cài đặt từ 3decker-NX và xác nhận trên Android. Bạn có thể thu hồi quyền sau đó.</string>
     <string name="npu_risk">Kit cần quyền root và giảm mức bảo vệ hệ thống. Chỉ tiếp tục nếu Check thành công. Sau khi bật, chạy Self-test và Check QNN.</string>
     <string name="npu_support_note">Cài đặt hỗ trợ NPU tùy chọn (%1$s) một lần cho mọi trò chơi. Bạn có thể tiếp tục chơi bằng GPU.</string>
-    <string name="npu_support_invalid">Không thể xác minh Asterwake NPU. Bạn có thể tiếp tục chơi bằng GPU.</string>
     <string name="npu_install_failed">Chưa cài đặt xong. Hãy thử lại hoặc đóng thiết lập.</string>
     <string name="npu_return">Bật NPU trong ứng dụng hỗ trợ rồi quay lại để kiểm tra quyền truy cập.</string>
     <string name="npu_open_helper">Mở ứng dụng hỗ trợ</string>

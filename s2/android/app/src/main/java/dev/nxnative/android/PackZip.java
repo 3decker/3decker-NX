@@ -42,8 +42,8 @@ final class PackZip {
 
     private PackZip() {}
 
-    /** banana-pack-&lt;title ID&gt;-&lt;version&gt;.zip */
-    static String exportName(Pack p) { return "banana-pack-" + p.titleId + "-" + p.version.replaceAll("[^0-9A-Za-z._-]", "_") + ".zip"; }
+    /** 3decker-nx-switch2-pack-&lt;title ID&gt;-&lt;version&gt;.zip (before 1.5.5: banana-pack-…; Import pack reads the zip's pack.tsv, not its name) */
+    static String exportName(Pack p) { return "3decker-nx-switch2-pack-" + p.titleId + "-" + p.version.replaceAll("[^0-9A-Za-z._-]", "_") + ".zip"; }
 
     /** Every file under a folder by its relative path ("/" between names), sorted; a link or anything but files and folders is refused */
     static TreeMap<String, File> files(File dir) throws IOException { return files(dir, false); }

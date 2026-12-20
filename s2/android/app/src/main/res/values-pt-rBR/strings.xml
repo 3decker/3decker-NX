@@ -94,7 +94,6 @@
     <string name="home_allow">Permitir</string>
     <string name="home_allow_file_access">Permitir acesso aos arquivos</string>
     <string name="home_back_up_saves">Fazer backup dos dados salvos</string>
-    <string name="home_banana_native">Banana Native</string>
     <string name="home_continue_preparing">Continuar preparando</string>
     <string name="home_copy_into_the_app">Copiar para o app</string>
     <string name="home_copy_its_dump_folder">Copiar a pasta do dump</string>
@@ -114,8 +113,8 @@
     <string name="home_keep_both">Manter ambos</string>
     <string name="home_added_to_name">Adicionado a %1$s</string>
     <string name="home_companion_added">%1$s fica em um arquivo separado junto ao jogo, como atualização e DLC. O jogo continua na versão preparada até você prepará-lo novamente. Isso gera o código da versão mais recente e reutiliza os shaders já traduzidos. Os dados salvos são mantidos.</string>
-    <string name="thor_driver_oq">Turnip 944ddb8 · Asterwake, sem espera por consultas</string>
-    <string name="thor_driver_default">Turnip c5ef4bd · Asterwake, Adreno 6xx–8xx</string>
+    <string name="thor_driver_oq">Turnip 944ddb8 · Switch 2, sem espera por consultas</string>
+    <string name="thor_driver_default">Turnip c5ef4bd · Switch 2, Adreno 6xx–8xx</string>
     <string name="home_lossless_dll_installed">Lossless.dll instalada</string>
     <string name="home_more">Mais</string>
     <string name="home_needed_to_read_a_dump">Necessário para ler a pasta do dump no local original. Um arquivo .nup funciona sem essa permissão. Você também pode copiar a pasta do dump para o app.</string>
@@ -131,7 +130,7 @@
     <string name="home_pick_your_dump_folder_with">Escolha a pasta do dump (com base/ e, se houver, updates/)</string>
     <string name="home_pick_your_game_s_nup">Escolha o arquivo .nup ou .nsp do jogo. Para uma pasta de dump, escolha qualquer arquivo dentro dela</string>
     <string name="home_play_anyway">Jogar mesmo assim</string>
-    <string name="home_ported_from_eden_gpl_3">Portado do Eden (GPL-3.0-or-later). A Lossless.dll é sua; nunca faz parte do app.</string>
+    <string name="home_ported_from_eden_gpl_3">O Lossless.dll é um arquivo seu; nunca faz parte do app. Licença: Configurações › Sobre.</string>
     <string name="home_reading_the_game_files">Lendo os arquivos do jogo…</string>
     <string name="home_ready">Pronto</string>
     <string name="home_ready_game_code_update_paused">Pronto · atualização do código do jogo pausada</string>
@@ -617,7 +616,7 @@
     <string name="prepare_delete_the_prepared_pack">Excluir o pacote preparado?</string>
     <string name="prepare_delete_working_files_2">Excluir arquivos de trabalho?</string>
     <string name="prepare_delete">Excluir</string>
-    <string name="settings_about_games">Jogos neste app:%1$s\n\nUm fork do Banana Native de moceure, que por sua vez é baseado no nxnative de seedds. LSFG do Eden (GPL-3.0).</string>
+    <string name="settings_about_games">Jogos neste app:%1$s\n\nLicenças de código aberto: Configurações › Sobre.</string>
     <string name="home_the_save_at">Dados salvos: %1$s</string>
     <string name="home_copied_into_the_app">Copiado para o app: %1$s</string>
     <string name="home_game_now_uses">%1$s agora usa %2$s.</string>
@@ -759,7 +758,7 @@
     <string name="game_no_zip_assets">%1$s: nenhum arquivo .zip nas versões publicadas</string>
     <string name="game_not_installed_reason">Não instalado: %1$s</string>
     <string name="game_installed_and_picked">%1$s instalado e selecionado</string>
-    <string name="settings_banana_native_version">3decker-NX Switch 2 · Asterwake %1$s (GPL-3.0)</string>
+    <string name="settings_banana_native_version">3decker-NX · motor do Switch 2 %1$s</string>
     <string name="settings_version_is_available">A versão %1$s está disponível</string>
     <string name="settings_you_have_install_over">Você tem a versão %1$s. Instale por cima para manter dados salvos, pacotes e configurações.</string>
     <string name="settings_apk_size_from">%1$s · %2$s · de %3$s</string>
@@ -1355,7 +1354,7 @@
     <string name="ready_last_start_of">"-- última inicialização de "</string>
     <string name="ready_settings_changed_from_the_defaults">-- Configurações diferentes do padrão</string>
     <string name="ready_sha_256_of_the_signing">" (SHA-256 do certificado de assinatura, primeiros 16 dígitos hexadecimais)\nCelular: "</string>
-    <string name="ready_nxnative_readiness_report">"Relatório de prontidão do nxnative: "</string>
+    <string name="ready_nxnative_readiness_report">"Relatório de compatibilidade do 3decker-NX: "</string>
     <string name="ready_a_folder_that_reads">: pasta legível.</string>
     <string name="ready_has_no_main_npdm_base">" não tem main.npdm (base/exefs/, updates/&lt;versão&gt;/exefs/ ou exefs/)."</string>
     <string name="ready_is_not_a_folder_this">" não é uma pasta que este app possa ler."</string>
@@ -1398,7 +1397,7 @@
     <string name="settings_the_release_sources">as fontes das versões</string>
     <string name="settings_is_not_a_release_version">) não corresponde a uma versão publicada. Não há o que comparar.</string>
     <string name="settings_this_build_s_version">A versão desta compilação (</string>
-    <string name="settings_only_the_release_app_dev">Apenas o app de produção (dev.bananative.android) verifica se há atualizações. Um app de teste verifica quando o update.txt na pasta de arquivos dele indica repo= ou url=.</string>
+    <string name="settings_only_the_release_app_dev">Apenas o app de produção verifica se há atualizações. Um app de teste verifica quando o update.txt na pasta de arquivos dele indica repo= ou url=.</string>
     <string name="settings_no_release_source">nenhuma fonte de versões</string>
     <string name="settings_did_not_answer_in_time">" não respondeu a tempo)"</string>
     <string name="settings_s_answer_is_too_large">enviou uma resposta grande demais</string>
@@ -1700,17 +1699,17 @@
     <string name="npu_graphics">Biblioteca do DSP da Qualcomm carregada. O jogo ainda precisa verificar o acesso.</string>
     <string name="npu_picture_check">Escolha um recurso em %1$s. Para a geração de quadros, verifique o processamento de movimento no painel do jogo.</string>
     <string name="npu_enable">Usar a NPU neste jogo</string>
-    <string name="npu_enable_note">Ao iniciar, o Asterwake solicita acesso à NPU para tarefas compatíveis. Desativar mantém as configurações.</string>
+    <string name="npu_enable_note">Solicita processamento na NPU para os recursos que você escolher. Desativar mantém suas escolhas.</string>
     <string name="npu_test">Configuração e teste da NPU</string>
-    <string name="npu_builtin">O Asterwake usa diretamente os aceleradores disponíveis. Confira a compatibilidade ou escolha um app auxiliar para todos os jogos.</string>
+    <string name="npu_builtin">Confira o suporte a aceleradores neste aparelho. Escolha um app auxiliar só se o acesso exigir um.</string>
     <string name="npu_result">%1$d de %2$d drivers NNAPI passaram no teste de adição</string>
-    <string name="npu_test_failed">O Asterwake não conseguiu verificar os drivers de aceleração do Android.</string>
+    <string name="npu_test_failed">O teste NNAPI do Android não pôde ser executado. Ele verifica só o driver do Android.</string>
     <string name="npu_no_driver">Nenhum driver NNAPI dedicado encontrado. Outros ambientes de execução ainda podem funcionar.</string>
     <string name="npu_test_guard">O Android não consegue confirmar se a NPU está ativa. Testes pausados. Escolha um app auxiliar compatível ou continue jogando com a CPU e a GPU.</string>
     <string name="npu_included">O 3decker-NX inclui o %1$s 0.10.0 como app separado. Se necessário, permita instalações pelo 3decker-NX e confirme no Android. Depois, você pode revogar a permissão.</string>
     <string name="npu_risk">O Kit exige acesso root e proteção reduzida do sistema. Só prossiga se passar no Check. Após ativar, execute Self-test e Check QNN.</string>
     <string name="npu_support_note">Instale o suporte opcional à NPU (%1$s) uma só vez para todos os jogos. Você pode continuar jogando com a GPU.</string>
-    <string name="npu_support_invalid">Não foi possível verificar o Asterwake NPU. Você pode continuar jogando com a GPU.</string>
+    <string name="npu_support_invalid">Não foi possível verificar o suporte a NPU. Você pode continuar jogando com a GPU.</string>
     <string name="npu_install_failed">Instalação incompleta. Tente de novo ou feche a configuração.</string>
     <string name="npu_return">Ative a NPU no app auxiliar e volte para verificar o acesso.</string>
     <string name="npu_open_helper">Abrir app auxiliar</string>

@@ -94,7 +94,6 @@
     <string name="home_allow">Izinkan</string>
     <string name="home_allow_file_access">Izinkan akses file</string>
     <string name="home_back_up_saves">Cadangkan data simpanan</string>
-    <string name="home_banana_native">Banana Native</string>
     <string name="home_continue_preparing">Lanjutkan persiapan</string>
     <string name="home_copy_into_the_app">Salin ke aplikasi</string>
     <string name="home_copy_its_dump_folder">Salin folder dump</string>
@@ -114,8 +113,6 @@
     <string name="home_keep_both">Simpan keduanya</string>
     <string name="home_added_to_name">Ditambahkan ke %1$s</string>
     <string name="home_companion_added">%1$s tetap berupa file terpisah di samping game sebagai pembaruan dan DLC. Game berjalan dengan versi yang sudah disiapkan hingga Anda menyiapkannya ulang. Proses ini membuat kode versi terbaru dan menggunakan kembali shader yang sudah diterjemahkan. Data simpanan tetap ada.</string>
-    <string name="thor_driver_oq">Turnip 944ddb8 · Asterwake, tanpa menunggu kueri</string>
-    <string name="thor_driver_default">Turnip c5ef4bd · Asterwake, Adreno 6xx–8xx</string>
     <string name="home_lossless_dll_installed">Lossless.dll terinstal</string>
     <string name="home_more">Lainnya</string>
     <string name="home_needed_to_read_a_dump">Diperlukan untuk membaca folder dump di lokasi asalnya. File .nup bisa digunakan tanpa izin ini. Anda juga bisa menyalin folder dump ke aplikasi.</string>
@@ -131,7 +128,6 @@
     <string name="home_pick_your_dump_folder_with">Pilih folder dump (berisi base/ dan updates/ jika ada)</string>
     <string name="home_pick_your_game_s_nup">Pilih file .nup atau .nsp game. Untuk folder dump, pilih file apa pun di dalamnya</string>
     <string name="home_play_anyway">Tetap mainkan</string>
-    <string name="home_ported_from_eden_gpl_3">Di-port dari Eden (GPL-3.0-or-later). Lossless.dll milik Anda; tidak pernah menjadi bagian dari aplikasi.</string>
     <string name="home_reading_the_game_files">Membaca file game…</string>
     <string name="home_ready">Siap</string>
     <string name="home_ready_game_code_update_paused">Siap · pembaruan kode game dijeda</string>
@@ -615,7 +611,6 @@
     <string name="prepare_delete_the_prepared_pack">Hapus paket yang sudah disiapkan?</string>
     <string name="prepare_delete_working_files_2">Hapus file kerja?</string>
     <string name="prepare_delete">Hapus</string>
-    <string name="settings_about_games">Game di aplikasi ini:%1$s\n\nFork dari Banana Native oleh moceure, yang berbasis nxnative oleh seedds. LSFG dari Eden (GPL-3.0).</string>
     <string name="home_the_save_at">Data simpanan: %1$s</string>
     <string name="home_copied_into_the_app">Disalin ke aplikasi: %1$s</string>
     <string name="home_game_now_uses">%1$s kini menggunakan %2$s.</string>
@@ -751,7 +746,6 @@
     <string name="game_no_zip_assets">%1$s: tidak ada file .zip dalam rilisnya</string>
     <string name="game_not_installed_reason">Tidak diinstal: %1$s</string>
     <string name="game_installed_and_picked">%1$s diinstal dan dipilih</string>
-    <string name="settings_banana_native_version">3decker-NX Switch 2 · Asterwake %1$s (GPL-3.0)</string>
     <string name="settings_version_is_available">Versi %1$s tersedia</string>
     <string name="settings_you_have_install_over">Versi Anda %1$s. Instal langsung di atasnya untuk mempertahankan data simpanan, paket, dan setelan.</string>
     <string name="settings_apk_size_from">%1$s · %2$s · dari %3$s</string>
@@ -1339,7 +1333,6 @@
     <string name="ready_last_start_of">"-- sesi terakhir "</string>
     <string name="ready_settings_changed_from_the_defaults">-- Setelan yang berbeda dari default</string>
     <string name="ready_sha_256_of_the_signing">" (SHA-256 sertifikat penandatanganan, 16 digit heksadesimal pertama)\nPonsel: "</string>
-    <string name="ready_nxnative_readiness_report">"Laporan kesiapan nxnative: "</string>
     <string name="ready_a_folder_that_reads">: folder dapat dibaca.</string>
     <string name="ready_has_no_main_npdm_base">" tidak memiliki main.npdm (base/exefs/, updates/&lt;versi&gt;/exefs/ atau exefs/)."</string>
     <string name="ready_is_not_a_folder_this">" bukan folder yang dapat dibaca aplikasi ini."</string>
@@ -1382,7 +1375,7 @@
     <string name="settings_the_release_sources">sumber rilis</string>
     <string name="settings_is_not_a_release_version">) bukan versi rilis sehingga tidak ada yang bisa dibandingkan.</string>
     <string name="settings_this_build_s_version">Versi build ini (</string>
-    <string name="settings_only_the_release_app_dev">Hanya aplikasi rilis (dev.bananative.android) yang memeriksa pembaruan. Aplikasi uji memeriksa jika update.txt di folder file-nya menyebut repo= atau url=.</string>
+    <string name="settings_only_the_release_app_dev">Hanya aplikasi rilis yang memeriksa pembaruan. Aplikasi uji memeriksa jika update.txt di folder file-nya menyebut repo= atau url=.</string>
     <string name="settings_no_release_source">tidak ada sumber rilis</string>
     <string name="settings_did_not_answer_in_time">" tidak merespons tepat waktu)"</string>
     <string name="settings_s_answer_is_too_large">memberikan respons terlalu besar</string>
@@ -1684,17 +1677,13 @@
     <string name="npu_graphics">Pustaka DSP Qualcomm dimuat. Game masih perlu memverifikasi akses.</string>
     <string name="npu_picture_check">Pilih fitur di %1$s. Untuk pembuatan frame, periksa pemrosesan gerakan di panel dalam game.</string>
     <string name="npu_enable">Gunakan NPU untuk game ini</string>
-    <string name="npu_enable_note">Saat game dimulai, Asterwake meminta akses NPU untuk tugas yang didukung. Setelan tetap tersimpan saat dinonaktifkan.</string>
     <string name="npu_test">Penyiapan dan pengujian NPU</string>
-    <string name="npu_builtin">Asterwake langsung menggunakan akselerator yang tersedia. Periksa dukungan atau pilih aplikasi pendamping untuk semua game.</string>
     <string name="npu_result">%1$d dari %2$d driver NNAPI lolos uji penjumlahan</string>
-    <string name="npu_test_failed">Asterwake tidak dapat memeriksa driver akselerator Android.</string>
     <string name="npu_no_driver">Driver NNAPI khusus tidak ditemukan. Runtime lain mungkin masih dapat digunakan.</string>
     <string name="npu_test_guard">Android tidak dapat memastikan NPU aktif. Pengujian dijeda. Pilih aplikasi pendamping yang kompatibel atau lanjutkan bermain dengan CPU dan GPU.</string>
     <string name="npu_included">3decker-NX menyertakan %1$s 0.10.0 sebagai aplikasi terpisah. Jika diminta, izinkan instalasi dari 3decker-NX lalu setujui di Android. Izin dapat dicabut setelahnya.</string>
     <string name="npu_risk">Kit memerlukan akses root dan perlindungan sistem yang lebih rendah. Lanjutkan hanya jika Check berhasil. Setelah aktivasi, jalankan Self-test dan Check QNN.</string>
     <string name="npu_support_note">Instal dukungan NPU opsional (%1$s) sekali untuk semua game. Anda bisa terus bermain dengan GPU.</string>
-    <string name="npu_support_invalid">Asterwake NPU tidak dapat diverifikasi. Anda bisa terus bermain dengan GPU.</string>
     <string name="npu_install_failed">Instalasi belum selesai. Coba lagi atau tutup pengaturan.</string>
     <string name="npu_return">Aktifkan NPU di aplikasi bantuan, lalu kembali untuk memeriksa akses.</string>
     <string name="npu_open_helper">Buka aplikasi bantuan</string>

@@ -3165,7 +3165,7 @@ public final class MainActivity extends Activity {
             Uri du = LogProvider.uri(digest);
             send = new Intent(Intent.ACTION_SEND_MULTIPLE).setType("text/plain").putParcelableArrayListExtra(Intent.EXTRA_STREAM, new ArrayList<>(List.of(uri, du)));
         }
-        send.putExtra(Intent.EXTRA_SUBJECT, "nxnative log " + log.getName());
+        send.putExtra(Intent.EXTRA_SUBJECT, "3decker-NX log " + log.getName());
         ClipData clip = ClipData.newRawUri(log.getName(), uri);
         if (digest != null) clip.addItem(new ClipData.Item(LogProvider.uri(digest)));
         send.setClipData(clip);

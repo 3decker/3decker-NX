@@ -94,7 +94,6 @@
     <string name="home_allow">允许</string>
     <string name="home_allow_file_access">允许文件访问</string>
     <string name="home_back_up_saves">备份存档</string>
-    <string name="home_banana_native">Banana Native</string>
     <string name="home_continue_preparing">继续准备</string>
     <string name="home_copy_into_the_app">复制到应用中</string>
     <string name="home_copy_its_dump_folder">复制其转储文件夹</string>
@@ -114,8 +113,6 @@
     <string name="home_keep_both">全部保留</string>
     <string name="home_added_to_name">已添加到 %1$s</string>
     <string name="home_companion_added">%1$s 作为游戏的更新和 DLC，以独立文件保留在游戏旁边。重新准备之前，游戏运行已准备好的版本；重新准备会构建最新版本的代码，并复用已转换的着色器。存档保留。</string>
-    <string name="thor_driver_oq">Turnip 944ddb8 · Asterwake，不等待查询</string>
-    <string name="thor_driver_default">Turnip c5ef4bd · Asterwake，Adreno 6xx–8xx，不等待查询</string>
     <string name="home_lossless_dll_installed">已安装 Lossless.dll</string>
     <string name="home_more">更多</string>
     <string name="home_needed_to_read_a_dump">用于在原位置读取转储文件夹。.nup 文件无需此权限，也可以改为将转储文件夹复制到应用中。</string>
@@ -131,7 +128,6 @@
     <string name="home_pick_your_dump_folder_with">选择你的转储文件夹（包含 base/，如有 updates/ 也一并包含）</string>
     <string name="home_pick_your_game_s_nup">选择游戏的 .nup 或 .nsp 文件。转储文件夹：选择其中任一文件</string>
     <string name="home_play_anyway">仍然游玩</string>
-    <string name="home_ported_from_eden_gpl_3">移植自 Eden（GPL-3.0-or-later）。Lossless.dll 由你自己提供，绝不属于本应用。</string>
     <string name="home_reading_the_game_files">正在读取游戏文件…</string>
     <string name="home_ready">就绪</string>
     <string name="home_ready_game_code_update_paused">就绪 · 游戏代码更新已暂停</string>
@@ -581,7 +577,6 @@
     <string name="prepare_delete_the_prepared_pack">删除已准备的游戏包？</string>
     <string name="prepare_delete_working_files_2">删除工作文件？</string>
     <string name="prepare_delete">删除</string>
-    <string name="settings_about_games">此应用中的游戏：%1$s\n\n派生自 moceure 的 Banana Native，Banana Native 基于 seedds 的 nxnative。LSFG 来自 Eden（GPL-3.0）。</string>
     <string name="home_the_save_at">存档：%1$s</string>
     <string name="home_copied_into_the_app">已复制到应用中：%1$s</string>
     <string name="home_game_now_uses">%1$s 现在使用 %2$s。</string>
@@ -717,7 +712,6 @@
     <string name="game_no_zip_assets">%1$s：其发布版本中没有 .zip 资源</string>
     <string name="game_not_installed_reason">未安装：%1$s</string>
     <string name="game_installed_and_picked">已安装并选用 %1$s</string>
-    <string name="settings_banana_native_version">3decker-NX Switch 2 · Asterwake %1$s (GPL-3.0)</string>
     <string name="settings_version_is_available">版本 %1$s 可用</string>
     <string name="settings_you_have_install_over">你当前的版本是 %1$s。直接覆盖安装：存档、游戏包和设置都会保留。</string>
     <string name="settings_apk_size_from">%1$s · %2$s · 来自 %3$s</string>
@@ -1305,7 +1299,6 @@
     <string name="ready_last_start_of">-- 上次启动：</string>
     <string name="ready_settings_changed_from_the_defaults">-- 与默认值不同的设置</string>
     <string name="ready_sha_256_of_the_signing">（签名证书的 SHA-256，前 16 位十六进制数字）\n手机：</string>
-    <string name="ready_nxnative_readiness_report">nxnative 就绪报告：</string>
     <string name="ready_a_folder_that_reads">：可读取的文件夹。</string>
     <string name="ready_has_no_main_npdm_base">" 没有 main.npdm（base/exefs/、updates/&lt;version&gt;/exefs/ 或 exefs/）。"</string>
     <string name="ready_is_not_a_folder_this">" 不是此应用可读取的文件夹。"</string>
@@ -1348,7 +1341,7 @@
     <string name="settings_the_release_sources">发布来源</string>
     <string name="settings_is_not_a_release_version">）不是正式版本号：无法比较。</string>
     <string name="settings_this_build_s_version">此版本的版本号（</string>
-    <string name="settings_only_the_release_app_dev">只有正式版应用（dev.bananative.android）会检查更新。测试版应用在其 files 文件夹中的 update.txt 指定了 repo= 或 url= 时才会检查。</string>
+    <string name="settings_only_the_release_app_dev">只有正式版应用会检查更新。测试版应用在其 files 文件夹中的 update.txt 指定了 repo= 或 url= 时才会检查。</string>
     <string name="settings_no_release_source">无发布来源</string>
     <string name="settings_did_not_answer_in_time">" 未及时响应）"</string>
     <string name="settings_s_answer_is_too_large">" 的响应过大"</string>
@@ -1685,17 +1678,13 @@
     <string name="npu_graphics">已加载高通 DSP 库。仍需在游戏中验证能否访问。</string>
     <string name="npu_picture_check">在“%1$s”中选择功能。使用帧生成时，请在游戏内面板中查看运动处理状态。</string>
     <string name="npu_enable">为此游戏使用 NPU</string>
-    <string name="npu_enable_note">启动时，Asterwake 会为支持的任务请求使用 NPU。关闭后保留设置。</string>
     <string name="npu_test">NPU 设置与测试</string>
-    <string name="npu_builtin">Asterwake 直接使用可用的加速器。检查支持情况或为所有游戏选择辅助应用。</string>
     <string name="npu_result">通过加法测试的 NNAPI 驱动 — %1$d / %2$d</string>
-    <string name="npu_test_failed">Asterwake 无法检查 Android 加速器驱动程序。</string>
     <string name="npu_no_driver">未找到专用 NNAPI 驱动。其他运行时仍可能可用。</string>
     <string name="npu_test_guard">Android 无法确认 NPU 已开启，测试已暂停。请选择兼容的辅助应用，或继续使用 CPU 和 GPU 游玩。</string>
     <string name="npu_included">3decker-NX 内含独立应用 %1$s 0.10.0。请按提示允许来自 3decker-NX 的安装，然后在 Android 中确认。之后可以撤销此权限。</string>
     <string name="npu_risk">Kit 需要 root 权限并降低系统防护。仅在 Check 通过后继续。启用后请运行 Self-test 和 Check QNN。</string>
     <string name="npu_support_note">可选的 NPU 支持组件（%1$s）只需安装一次，所有游戏均可使用。你也可以继续使用 GPU 游玩。</string>
-    <string name="npu_support_invalid">无法验证 Asterwake NPU。你可以继续使用 GPU 游玩。</string>
     <string name="npu_install_failed">安装未完成。请重试或关闭设置。</string>
     <string name="npu_return">在辅助应用中启用 NPU，然后返回此处重新检查访问权限。</string>
     <string name="npu_open_helper">打开辅助应用</string>

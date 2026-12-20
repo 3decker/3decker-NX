@@ -94,7 +94,6 @@
     <string name="home_allow">Consenti</string>
     <string name="home_allow_file_access">Consenti l\'accesso ai file</string>
     <string name="home_back_up_saves">Esegui backup dei salvataggi</string>
-    <string name="home_banana_native">Banana Native</string>
     <string name="home_continue_preparing">Continua la preparazione</string>
     <string name="home_copy_into_the_app">Copia nell\'app</string>
     <string name="home_copy_its_dump_folder">Copia la sua cartella di dump</string>
@@ -114,8 +113,6 @@
     <string name="home_keep_both">Tieni entrambi</string>
     <string name="home_added_to_name">Aggiunto a %1$s</string>
     <string name="home_companion_added">%1$s resta un file a sé accanto al gioco, come suo aggiornamento e DLC. Il gioco usa la versione per cui è preparato finché non lo prepari di nuovo: così si crea il codice della versione più recente e si riutilizzano gli shader già tradotti. I salvataggi restano.</string>
-    <string name="thor_driver_oq">Turnip 944ddb8 · Asterwake, senza attese delle query</string>
-    <string name="thor_driver_default">Turnip c5ef4bd · Asterwake, Adreno 6xx–8xx, senza attese delle query</string>
     <string name="home_lossless_dll_installed">Lossless.dll installata</string>
     <string name="home_more">Altro</string>
     <string name="home_needed_to_read_a_dump">Serve per leggere una cartella di dump dov\'è. Un file .nup funziona anche senza, e una cartella di dump può invece essere copiata nell\'app.</string>
@@ -131,7 +128,6 @@
     <string name="home_pick_your_dump_folder_with">Scegli la tua cartella di dump (con base/ ed eventualmente updates/)</string>
     <string name="home_pick_your_game_s_nup">Scegli il file .nup o .nsp del tuo gioco. Una cartella di dump: scegli un file qualsiasi al suo interno</string>
     <string name="home_play_anyway">Gioca comunque</string>
-    <string name="home_ported_from_eden_gpl_3">Portato da Eden (GPL-3.0-or-later). Lossless.dll è tua; non fa mai parte dell\'app.</string>
     <string name="home_reading_the_game_files">Lettura dei file del gioco…</string>
     <string name="home_ready">Pronto</string>
     <string name="home_ready_game_code_update_paused">Pronto · aggiornamento del codice del gioco in pausa</string>
@@ -583,7 +579,6 @@
     <string name="prepare_delete_the_prepared_pack">Eliminare il pacchetto preparato?</string>
     <string name="prepare_delete_working_files_2">Eliminare i file di lavoro?</string>
     <string name="prepare_delete">Elimina</string>
-    <string name="settings_about_games">Giochi in questa app:%1$s\n\nUn fork di Banana Native di moceure, a sua volta basato su nxnative di seedds. LSFG da Eden (GPL-3.0).</string>
     <string name="home_the_save_at">Il salvataggio: %1$s</string>
     <string name="home_copied_into_the_app">Copiato nell\'app: %1$s</string>
     <string name="home_game_now_uses">%1$s ora usa %2$s.</string>
@@ -725,7 +720,6 @@
     <string name="game_no_zip_assets">%1$s: nessun asset .zip nelle sue release</string>
     <string name="game_not_installed_reason">Non installato: %1$s</string>
     <string name="game_installed_and_picked">%1$s installato e scelto</string>
-    <string name="settings_banana_native_version">3decker-NX Switch 2 · Asterwake %1$s (GPL-3.0)</string>
     <string name="settings_version_is_available">La versione %1$s è disponibile</string>
     <string name="settings_you_have_install_over">Hai %1$s. Installa sopra: salvataggi, pacchetti e impostazioni vengono mantenuti.</string>
     <string name="settings_apk_size_from">%1$s · %2$s · da %3$s</string>
@@ -1321,7 +1315,6 @@
     <string name="ready_last_start_of">"-- ultimo avvio di "</string>
     <string name="ready_settings_changed_from_the_defaults">-- Impostazioni modificate rispetto ai predefiniti</string>
     <string name="ready_sha_256_of_the_signing">" (SHA-256 del certificato di firma, prime 16 cifre esadecimali)\nTelefono: "</string>
-    <string name="ready_nxnative_readiness_report">"Rapporto di idoneità di nxnative: "</string>
     <string name="ready_a_folder_that_reads">: una cartella leggibile.</string>
     <string name="ready_has_no_main_npdm_base">" non ha main.npdm (base/exefs/, updates/&lt;version&gt;/exefs/ o exefs/)."</string>
     <string name="ready_is_not_a_folder_this">" non è una cartella che questa app possa leggere."</string>
@@ -1364,7 +1357,7 @@
     <string name="settings_the_release_sources">le fonti delle release</string>
     <string name="settings_is_not_a_release_version">) non è una versione di rilascio: niente da confrontare.</string>
     <string name="settings_this_build_s_version">La versione di questa build (</string>
-    <string name="settings_only_the_release_app_dev">Solo l\'app di rilascio (dev.bananative.android) cerca aggiornamenti. Un\'app di test cerca quando update.txt nella sua cartella dei file indica repo= o url=.</string>
+    <string name="settings_only_the_release_app_dev">Solo l\'app di rilascio cerca aggiornamenti. Un\'app di test cerca quando update.txt nella sua cartella dei file indica repo= o url=.</string>
     <string name="settings_no_release_source">nessuna fonte di release</string>
     <string name="settings_did_not_answer_in_time">" non ha risposto in tempo)"</string>
     <string name="settings_s_answer_is_too_large">: la risposta è troppo grande</string>
@@ -1690,7 +1683,6 @@
     <string name="npu_missing">3decker-NX non può verificare questa copia di %1$s. Scarica la versione ufficiale 0.10.0 o successiva da GitHub.</string>
     <string name="npu_confirm">Android nasconde lo stato del DSP. Conferma solo se il dispositivo mostra “NPU on” dopo l’ultimo riavvio. Un errore può riavviare il dispositivo.</string>
     <string name="npu_stopped">Il DSP è fermo.</string>
-    <string name="npu_local">Solo Asterwake</string>
     <string name="npu_other">Altra app…</string>
     <string name="npu_trusted">Scegli un’app NPU affidabile</string>
     <string name="npu_get">Scarica Kit</string>
@@ -1701,17 +1693,13 @@
     <string name="npu_graphics">Libreria DSP Qualcomm caricata. Il gioco deve ancora verificare l’accesso.</string>
     <string name="npu_picture_check">Scegli una funzione in %1$s. Per la generazione dei fotogrammi, verifica come viene elaborato il movimento nel pannello di gioco.</string>
     <string name="npu_enable">Usa la NPU per questo gioco</string>
-    <string name="npu_enable_note">All’avvio Asterwake richiede l’accesso alla NPU per le attività supportate. Disattivando questa opzione le impostazioni restano salvate.</string>
     <string name="npu_test">Configura e prova la NPU</string>
-    <string name="npu_builtin">Asterwake usa direttamente gli acceleratori disponibili. Verifica il supporto o scegli un’app per tutti i giochi.</string>
     <string name="npu_result">Driver NNAPI che hanno superato il test di addizione — %1$d su %2$d</string>
-    <string name="npu_test_failed">Asterwake non ha potuto verificare i driver degli acceleratori Android.</string>
     <string name="npu_no_driver">Nessun driver NNAPI dedicato rilevato. Altri ambienti potrebbero funzionare.</string>
     <string name="npu_test_guard">Android non conferma l’attivazione della NPU. Test sospesi. Scegli un’app compatibile o continua con CPU e GPU.</string>
     <string name="npu_included">3decker-NX include %1$s 0.10.0 come app separata. Se richiesto, consenti le installazioni da 3decker-NX e conferma in Android. Puoi revocare il permesso dopo.</string>
     <string name="npu_risk">Il Kit richiede accesso root e protezione di sistema ridotta. Procedi solo se Check riesce. Dopo l’attivazione esegui Self-test e Check QNN.</string>
     <string name="npu_support_note">Installa il supporto NPU facoltativo (%1$s) una sola volta per tutti i giochi. Puoi continuare a giocare con la GPU.</string>
-    <string name="npu_support_invalid">Impossibile verificare Asterwake NPU. Puoi continuare a giocare con la GPU.</string>
     <string name="npu_install_failed">Installazione incompleta. Riprova o chiudi la configurazione.</string>
     <string name="npu_return">Attiva la NPU nell’app ausiliaria e torna qui per verificare l’accesso.</string>
     <string name="npu_open_helper">Apri app ausiliaria</string>

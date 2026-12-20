@@ -107,7 +107,6 @@
     <string name="home_allow">Allow</string>
     <string name="home_allow_file_access">Allow file access</string>
     <string name="home_back_up_saves">Back up saves</string>
-    <string name="home_banana_native">Banana Native</string>
     <string name="home_continue_preparing">Continue preparing</string>
     <string name="home_copy_into_the_app">Copy into the app</string>
     <string name="home_copy_its_dump_folder">Copy its dump folder</string>
@@ -127,8 +126,8 @@
     <string name="home_keep_both">Keep both</string>
     <string name="home_added_to_name">Added to %1$s</string>
     <string name="home_companion_added">%1$s stays a file of its own beside the game, as its update and DLC. The game plays the version it is prepared for until you prepare it again: that builds the newest version’s code and reuses the shaders already translated. Saves stay.</string>
-    <string name="thor_driver_oq">Turnip 944ddb8 · Asterwake, no query waits</string>
-    <string name="thor_driver_default">Turnip c5ef4bd · Asterwake, Adreno 6xx–8xx</string>
+    <string name="thor_driver_oq">Turnip 944ddb8 · Switch 2, no query waits</string>
+    <string name="thor_driver_default">Turnip c5ef4bd · Switch 2, Adreno 6xx–8xx</string>
     <string name="home_lossless_dll_installed">Lossless.dll installed</string>
     <string name="home_more">More</string>
     <string name="home_needed_to_read_a_dump">Needed to read a dump folder where it is. A .nup file works without it, and a dump folder can be copied into the app instead.</string>
@@ -144,7 +143,7 @@
     <string name="home_pick_your_dump_folder_with">Pick your dump folder (with base/, and updates/ if any)</string>
     <string name="home_pick_your_game_s_nup">Pick your game\'s .nup or .nsp file. A dump folder: pick any file inside it</string>
     <string name="home_play_anyway">Play anyway</string>
-    <string name="home_ported_from_eden_gpl_3">Ported from Eden (GPL-3.0-or-later). Lossless.dll is yours; it is never part of the app.</string>
+    <string name="home_ported_from_eden_gpl_3">Lossless.dll is your own file; it is never part of the app. License: Settings › About.</string>
     <string name="home_reading_the_game_files">Reading the game files…</string>
     <string name="home_ready">Ready</string>
     <string name="home_ready_game_code_update_paused">Ready · game code update paused</string>
@@ -645,7 +644,7 @@
     <string name="prepare_delete">Delete</string>
 
     <!-- placeholders: sentences that had variables glued in (MainActivity) -->
-    <string name="settings_about_games">Games in this app:%1$s\n\nA fork of Banana Native by moceure, which is based on nxnative by seedds. LSFG from Eden (GPL-3.0).</string>
+    <string name="settings_about_games">Games in this app:%1$s\n\nOpen-source licenses: Settings › About.</string>
     <string name="home_the_save_at">The save: %1$s</string>
     <string name="home_copied_into_the_app">Copied into the app: %1$s</string>
     <string name="home_game_now_uses">%1$s now uses %2$s.</string>
@@ -800,7 +799,7 @@
     <string name="game_installed_and_picked">Installed and picked %1$s</string>
 
     <!-- placeholders (update, release page, Ui, controller mapping) -->
-    <string name="settings_banana_native_version">3decker-NX Switch 2 · Asterwake %1$s (GPL-3.0)</string>
+    <string name="settings_banana_native_version">3decker-NX · Switch 2 engine %1$s</string>
     <string name="settings_version_is_available">Version %1$s is available</string>
     <string name="settings_you_have_install_over">You have %1$s. Install over it: saves, packs and settings are kept.</string>
     <string name="settings_apk_size_from">%1$s · %2$s · from %3$s</string>
@@ -1422,7 +1421,7 @@
     <string name="ready_last_start_of">"-- last start of "</string>
     <string name="ready_settings_changed_from_the_defaults">-- Settings changed from the defaults</string>
     <string name="ready_sha_256_of_the_signing">" (SHA-256 of the signing certificate, first 16 hex digits)\nPhone: "</string>
-    <string name="ready_nxnative_readiness_report">"nxnative readiness report: "</string>
+    <string name="ready_nxnative_readiness_report">"3decker-NX readiness report: "</string>
     <string name="ready_a_folder_that_reads">: a folder that reads.</string>
     <string name="ready_has_no_main_npdm_base">" has no main.npdm (base/exefs/, updates/&lt;version&gt;/exefs/ or exefs/)."</string>
     <string name="ready_is_not_a_folder_this">" is not a folder this app can read."</string>
@@ -1465,7 +1464,7 @@
     <string name="settings_the_release_sources">the release sources</string>
     <string name="settings_is_not_a_release_version">) is not a release version: nothing to compare.</string>
     <string name="settings_this_build_s_version">This build\'s version (</string>
-    <string name="settings_only_the_release_app_dev">Only the release app (dev.bananative.android) checks for updates. A test app checks when update.txt in its files folder names repo= or url=.</string>
+    <string name="settings_only_the_release_app_dev">Only the release app checks for updates. A test app checks when update.txt in its files folder names repo= or url=.</string>
     <string name="settings_no_release_source">no release source</string>
     <string name="settings_did_not_answer_in_time">" did not answer in time)"</string>
     <string name="settings_s_answer_is_too_large">\'s answer is too large</string>
@@ -1797,9 +1796,9 @@
     </string-array>
     <string name="npu_included">Install %1$s 0.10.0 from 3decker-NX. Approve in Android. You can revoke install access afterward.</string>
     <string name="npu_risk">The Kit needs root and weaker system protection. Stop if Check fails. After activation, run Self-test and Check QNN.</string>
-    <string name="npu_support" translatable="false">Asterwake NPU</string>
+    <string name="npu_support" translatable="false">NPU support</string>
     <string name="npu_support_note">Install optional NPU support (%1$s) once for all games. You can keep playing on the GPU.</string>
-    <string name="npu_support_invalid">Asterwake NPU couldn’t be verified. You can keep playing on the GPU.</string>
+    <string name="npu_support_invalid">NPU support couldn’t be verified. You can keep playing on the GPU.</string>
     <string name="npu_install_failed">Installation didn’t finish. Retry or close setup.</string>
     <string name="npu_return">Enable the NPU in the helper, then return here to recheck access.</string>
     <string name="npu_open_helper">Open helper</string>
