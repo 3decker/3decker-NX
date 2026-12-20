@@ -46,3 +46,11 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `libadrenotools`: its four hook libraries are built and loaded as `*_wiiu`.
 - Resources: `ic_add`, `ic_build`, `ic_close`, `ic_delete`, `ic_refresh`, `ic_save`, `ic_search`, `ic_settings`, `ic_launcher`, `ic_launcher_round`,
   `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`.
+
+## Spanish and Portuguese
+
+Cemu's Android screens translate their texts with gettext (`tr("…")`, `common/ui/localization/Translation.kt`): a language is offered in Cemu's
+**General settings › Language** when the APK has `assets/translations/<code>/cemu.po`. Upstream ships none, so `assets/translations/es/cemu.po` and
+`assets/translations/pt/cemu.po` here hold the 391 texts of tag `0.5` translated; the app build adds this `assets` folder when the AAR is there, so
+the AAR itself does not change. Cemu's `tr` formats with Java's `MessageFormat`: a translation keeps the `{0}` placeholders and has no apostrophe.
+After a new Cemu version, extract the `tr("…")` and `trNoop("…")` texts again and translate the new ones.

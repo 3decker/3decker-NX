@@ -662,6 +662,7 @@ if (nxGc) {
 // 3DECKER: Wii U (Cemu 0.5, android/wiiulib): its AAR and the libraries its build has (src/android/gradle/libs.versions.toml at tag 0.5); AndroidX libraries newer
 // than this Gradle plugin's own list name AGP 9 in their metadata, a check skipped as for Dolphin
 if (nxWiiu) {
+    android.sourceSets.main.assets.srcDir('../wiiulib/assets')   // 3DECKER-NX: Cemu's texts in Spanish and Portuguese (translations/es, translations/pt: cemu.po), offered in its General settings > Language
     tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
     dependencies {
         implementation files(nxWiiuAar)

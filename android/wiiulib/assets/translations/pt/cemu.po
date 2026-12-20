@@ -1,0 +1,1179 @@
+# Cemu (SSimco Android port 0.5) texts in Brazilian Portuguese, for 3decker-NX (android/wiiulib/README.md)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "About Cemu"
+msgstr "Sobre o Cemu"
+
+msgid "About title"
+msgstr "Sobre o título"
+
+msgid "Above"
+msgstr "Acima"
+
+msgid "Account information"
+msgstr "Informações da conta"
+
+msgid "Account name may not be empty!"
+msgstr "O nome da conta não pode estar vazio!"
+
+msgid "Account settings"
+msgstr "Configurações da conta"
+
+msgid "AccountId missing (The account is not connected to a NNID/PNID)"
+msgstr "AccountId ausente (a conta não está conectada a uma NNID/PNID)"
+
+msgid "AccountPasswordCache is empty (The remember password option on your Wii U must be enabled for this account before dumping it)"
+msgstr "AccountPasswordCache está vazio (a opção de lembrar senha no seu Wii U deve estar ativada para esta conta antes de extraí-la)"
+
+msgid "Accurate barriers"
+msgstr "Barreiras precisas"
+
+msgid "Active account"
+msgstr "Conta ativa"
+
+msgid "Active preset"
+msgstr "Predefinição ativa"
+
+msgid "Add game path"
+msgstr "Adicionar caminho de jogos"
+
+msgid "Add games folder"
+msgstr "Adicionar pasta de jogos"
+
+msgid "Add the root directory of your game(s). It will scan all directories in it for games"
+msgstr "Adicione o diretório raiz dos seus jogos. Todos os diretórios dentro dele serão verificados em busca de jogos"
+
+msgid "Are you really sure you want to delete the following entry?"
+msgstr "Tem certeza de que deseja excluir a seguinte entrada?"
+
+msgid "Are you sure you want to delete the account {0} with id {1}?"
+msgstr "Tem certeza de que deseja excluir a conta {0} com id {1}?"
+
+msgid "Are you sure you want to exit?"
+msgstr "Tem certeza de que deseja sair?"
+
+msgid "Async shader compile"
+msgstr "Compilação assíncrona de shaders"
+
+msgid "Audio settings"
+msgstr "Configurações de áudio"
+
+msgid "Australia"
+msgstr "Austrália"
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Auto"
+msgstr "Automático"
+
+msgid "Auto (recommended)"
+msgstr "Automático (recomendado)"
+
+msgid "Axis"
+msgstr "Eixo"
+
+msgid "Base"
+msgstr "Base"
+
+msgid "Base game"
+msgstr "Jogo base"
+
+msgid "Below"
+msgstr "Abaixo"
+
+msgid "Bicubic"
+msgstr "Bicúbico"
+
+msgid "Bilinear"
+msgstr "Bilinear"
+
+msgid "Birthday"
+msgstr "Data de nascimento"
+
+msgid "Blow mic"
+msgstr "Soprar no microfone"
+
+msgid "Bottom center"
+msgstr "Inferior central"
+
+msgid "Bottom left"
+msgstr "Inferior esquerdo"
+
+msgid "Bottom right"
+msgstr "Inferior direito"
+
+msgid "Buttons"
+msgstr "Botões"
+
+msgid "CPU mode"
+msgstr "Modo da CPU"
+
+msgid "CPU usage"
+msgstr "Uso da CPU"
+
+msgid "CPU usage of Cemu in percent"
+msgstr "Uso da CPU pelo Cemu em porcentagem"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Cancel compressing title"
+msgstr "Cancelar compressão do título"
+
+msgid "Cancel installing title"
+msgstr "Cancelar instalação do título"
+
+msgid "Cemu RAM usage in MB"
+msgstr "Uso de RAM do Cemu em MB"
+
+msgid "Cemu is a Wii U emulator.\n\nWii and Wii U are trademarks of Nintendo.\nCemu is not affiliated with Nintendo."
+msgstr "O Cemu é um emulador de Wii U.\n\nWii e Wii U são marcas registradas da Nintendo.\nO Cemu não é afiliado à Nintendo."
+
+msgid "Checking version..."
+msgstr "Verificando versão..."
+
+msgid "China"
+msgstr "China"
+
+msgid "Chinese"
+msgstr "Chinês"
+
+msgid "Choose the folder where your Wii U games are"
+msgstr "Escolha a pasta onde estão seus jogos de Wii U"
+
+msgid "Clear"
+msgstr "Limpar"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Collecting list of files..."
+msgstr "Coletando lista de arquivos..."
+
+msgid "Compressing title"
+msgstr "Comprimindo título"
+
+msgid "Confirmation"
+msgstr "Confirmação"
+
+msgid "Console language"
+msgstr "Idioma do console"
+
+msgid "Controller"
+msgstr "Controle"
+
+msgid "Controller has no motion sensors"
+msgstr "O controle não tem sensores de movimento"
+
+msgid "Controller profiles"
+msgstr "Perfis de controle"
+
+msgid "Controller settings"
+msgstr "Configurações do controle"
+
+msgid "Controller {0}"
+msgstr "Controle {0}"
+
+msgid "Controls the accuracy of floating point multiplication in shaders"
+msgstr "Controla a precisão da multiplicação de ponto flutuante nos shaders"
+
+msgid "Convert to WUA"
+msgstr "Converter para WUA"
+
+msgid "Converting files..."
+msgstr "Convertendo arquivos..."
+
+msgid "Copied to clipboard"
+msgstr "Copiado para a área de transferência"
+
+msgid "Could not decrypt title because title.tik is missing."
+msgstr "Não foi possível descriptografar o título porque o title.tik está ausente."
+
+msgid "Could not decrypt title. Make sure that keys.txt contains the correct disc key for this title."
+msgstr "Não foi possível descriptografar o título. Verifique se o keys.txt contém a chave de disco correta para este título."
+
+msgid "Couldn't create shortcut for game"
+msgstr "Não foi possível criar o atalho do jogo"
+
+msgid "Country"
+msgstr "País"
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "Create new account"
+msgstr "Criar nova conta"
+
+msgid "Create shortcut"
+msgstr "Criar atalho"
+
+msgid "Current choice"
+msgstr "Opção atual"
+
+msgid "Custom"
+msgstr "Personalizado"
+
+msgid "Custom driver"
+msgstr "Driver personalizado"
+
+msgid "Custom drivers"
+msgstr "Drivers personalizados"
+
+msgid "D-pad"
+msgstr "Direcional"
+
+msgid "DLC"
+msgstr "DLC"
+
+msgid "Deadzone"
+msgstr "Zona morta"
+
+msgid "Debug"
+msgstr "Depuração"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Deleted title entry"
+msgstr "Entrada do título excluída"
+
+msgid "Deleting"
+msgstr "Excluindo"
+
+msgid "Deleting: {0}"
+msgstr "Excluindo: {0}"
+
+msgid "Description"
+msgstr "Descrição"
+
+msgid "Device controller"
+msgstr "Controle do dispositivo"
+
+msgid "Device settings"
+msgstr "Configurações do dispositivo"
+
+msgid "Dimensions Figure Mover"
+msgstr "Mover figuras do Dimensions"
+
+msgid "Dimensions Toypad"
+msgstr "Toypad do Dimensions"
+
+msgid "Dimensions figure"
+msgstr "Figura do Dimensions"
+
+msgid "Dimensions figure creator"
+msgstr "Criador de figuras do Dimensions"
+
+msgid "Dimensions figures"
+msgstr "Figuras do Dimensions"
+
+msgid "Disabled"
+msgstr "Desativado"
+
+msgid "Disabling the accurate barriers option will lead to flickering graphics but may improve performance. It is highly recommended to leave it turned on"
+msgstr "Desativar a opção de barreiras precisas causará gráficos piscando, mas pode melhorar o desempenho. É altamente recomendado deixá-la ativada"
+
+msgid "Displays internal debug information (Vulkan only)"
+msgstr "Exibe informações internas de depuração (somente Vulkan)"
+
+msgid "Displays the active controller profile when starting a game"
+msgstr "Exibe o perfil de controle ativo ao iniciar um jogo"
+
+msgid "Do you really want to cancel compressing the title?"
+msgstr "Deseja realmente cancelar a compressão do título?"
+
+msgid "Do you really want to cancel the installation process?\n\nCanceling the process will delete the applied files."
+msgstr "Deseja realmente cancelar o processo de instalação?\n\nCancelar o processo excluirá os arquivos aplicados."
+
+msgid "Done"
+msgstr "Concluído"
+
+msgid "Double buffering"
+msgstr "Buffer duplo"
+
+msgid "Downloaded latest graphic packs"
+msgstr "Pacotes gráficos mais recentes baixados"
+
+msgid "Downloading graphic packs..."
+msgstr "Baixando pacotes gráficos..."
+
+msgid "Downscale filter"
+msgstr "Filtro de redução de escala"
+
+msgid "Draw calls per frame"
+msgstr "Chamadas de desenho por quadro"
+
+msgid "Driver already installed"
+msgstr "O driver já está instalado"
+
+msgid "Driver installed successfully"
+msgstr "Driver instalado com sucesso"
+
+msgid "Driver version"
+msgstr "Versão do driver"
+
+msgid "Dutch"
+msgstr "Holandês"
+
+msgid "Edit game profile"
+msgstr "Editar perfil do jogo"
+
+msgid "Edit input positions"
+msgstr "Editar posição dos controles"
+
+msgid "Edit input size"
+msgstr "Editar tamanho dos controles"
+
+msgid "Edit inputs"
+msgstr "Editar controles"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Emulate Dimensions Toypad"
+msgstr "Emular Dimensions Toypad"
+
+msgid "Emulate Infinity Base"
+msgstr "Emular Infinity Base"
+
+msgid "Emulate Skylander Portal"
+msgstr "Emular Skylander Portal"
+
+msgid "Emulated USB Devices"
+msgstr "Dispositivos USB emulados"
+
+msgid "Emulated USB Devices settings"
+msgstr "Configurações de dispositivos USB emulados"
+
+msgid "Emulated controller"
+msgstr "Controle emulado"
+
+msgid "Emulated controller: {0}"
+msgstr "Controle emulado: {0}"
+
+msgid "Enable audio output for the Wii U Gamepad"
+msgstr "Ativar saída de áudio do Wii U GamePad"
+
+msgid "Enable audio output for the Wii U TV"
+msgstr "Ativar saída de áudio da TV do Wii U"
+
+msgid "Enable input overlay"
+msgstr "Ativar controles na tela"
+
+msgid "Enable motion"
+msgstr "Ativar movimento"
+
+msgid "Enable vibrate on touch"
+msgstr "Vibrar ao tocar"
+
+msgid "Enabled"
+msgstr "Ativado"
+
+msgid "Enables async shader and pipeline compilation. Reduces stutter at the cost of objects not rendering for a short time.\nVulkan only"
+msgstr "Ativa a compilação assíncrona de shaders e pipelines. Reduz os travamentos ao custo de alguns objetos não aparecerem por um curto período.\nSomente Vulkan"
+
+msgid "English"
+msgstr "Inglês"
+
+msgid "Error"
+msgstr "Erro"
+
+msgid "Error installing"
+msgstr "Erro ao instalar"
+
+msgid "Error while converting"
+msgstr "Erro ao converter"
+
+msgid "Europe"
+msgstr "Europa"
+
+msgid "Exit"
+msgstr "Sair"
+
+msgid "Exit confirmation"
+msgstr "Confirmação de saída"
+
+msgid "Exited input edit mode"
+msgstr "Você saiu do modo de edição de controles"
+
+msgid "Extra"
+msgstr "Extra"
+
+msgid "Extracting..."
+msgstr "Extraindo..."
+
+msgid "FPS"
+msgstr "FPS"
+
+msgid "Failed creating renderer: {0}"
+msgstr "Falha ao criar o renderizador: {0}"
+
+msgid "Failed creating surface: {0}"
+msgstr "Falha ao criar a superfície: {0}"
+
+msgid "Failed to create figure"
+msgstr "Falha ao criar a figura"
+
+msgid "Failed to delete title entry"
+msgstr "Falha ao excluir a entrada do título"
+
+msgid "Failed to download graphic packs"
+msgstr "Falha ao baixar os pacotes gráficos"
+
+msgid "Failed to initialize"
+msgstr "Falha ao inicializar"
+
+msgid "Failed to install driver"
+msgstr "Falha ao instalar o driver"
+
+msgid "Failed to launch title"
+msgstr "Falha ao iniciar o título"
+
+msgid "Failed to load figure"
+msgstr "Falha ao carregar a figura"
+
+msgid "Failed to open Cemu folder"
+msgstr "Falha ao abrir a pasta do Cemu"
+
+msgid "Failed to open log file"
+msgstr "Falha ao abrir o arquivo de log"
+
+msgid "Favorite"
+msgstr "Favorito"
+
+msgid "Female"
+msgstr "Feminino"
+
+msgid "Figure number"
+msgstr "Número da figura"
+
+msgid "Finalizing..."
+msgstr "Finalizando..."
+
+msgid "Finished converting"
+msgstr "Conversão concluída"
+
+msgid "Finished installing"
+msgstr "Instalação concluída"
+
+msgid "Folder"
+msgstr "Pasta"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Formats"
+msgstr "Formatos"
+
+msgid "French"
+msgstr "Francês"
+
+msgid "Friend list"
+msgstr "Lista de amigos"
+
+msgid "Fullscreen scaling"
+msgstr "Escala em tela cheia"
+
+msgid "Game paths"
+msgstr "Caminhos dos jogos"
+
+msgid "GamePad position"
+msgstr "Posição do GamePad"
+
+msgid "Gamepad"
+msgstr "GamePad"
+
+msgid "Gamepad channels"
+msgstr "Canais do GamePad"
+
+msgid "Gamepad volume"
+msgstr "Volume do GamePad"
+
+msgid "Games folder added"
+msgstr "Pasta de jogos adicionada"
+
+msgid "Games path already added"
+msgstr "O caminho dos jogos já foi adicionado"
+
+msgid "Gender"
+msgstr "Gênero"
+
+msgid "General settings"
+msgstr "Configurações gerais"
+
+msgid "German"
+msgstr "Alemão"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Graphic packs"
+msgstr "Pacotes gráficos"
+
+msgid "Graphic packs download"
+msgstr "Download de pacotes gráficos"
+
+msgid "Graphics settings"
+msgstr "Configurações de gráficos"
+
+msgid "Hermite"
+msgstr "Hermite"
+
+msgid "Hold to confirm"
+msgstr "Segure para confirmar"
+
+msgid "Home"
+msgstr "Início"
+
+msgid "Hotkey settings"
+msgstr "Configurações de atalhos"
+
+msgid "Hours: {0} Minutes: {1}"
+msgstr "Horas: {0} Minutos: {1}"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Infinity Base"
+msgstr "Infinity Base"
+
+msgid "Infinity figure"
+msgstr "Figura do Infinity"
+
+msgid "Infinity figure creator"
+msgstr "Criador de figuras do Infinity"
+
+msgid "Infinity figures"
+msgstr "Figuras do Infinity"
+
+msgid "Initializing emulation"
+msgstr "Iniciando a emulação"
+
+msgid "Input binding"
+msgstr "Mapeamento de controles"
+
+msgid "Input overlay"
+msgstr "Controles na tela"
+
+msgid "Input overlay settings"
+msgstr "Configurações dos controles na tela"
+
+msgid "Input settings"
+msgstr "Configurações de controles"
+
+msgid "Input text"
+msgstr "Inserir texto"
+
+msgid "Inputs opacity"
+msgstr "Opacidade dos controles"
+
+msgid "Installed only"
+msgstr "Somente instalados"
+
+msgid "Installing"
+msgstr "Instalando"
+
+msgid "Installing driver in progress"
+msgstr "Instalando o driver"
+
+msgid "Installing title"
+msgstr "Instalando título"
+
+msgid "Invalid title"
+msgstr "Título inválido"
+
+msgid "IsPasswordCacheEnabled is set to false (The remember password option on your Wii U must be enabled for this account before dumping it)"
+msgstr "IsPasswordCacheEnabled está definido como false (a opção de lembrar a senha no seu Wii U deve estar ativada para esta conta antes de extraí-la)"
+
+msgid "It seems that a newer version is already installed, do you still want to install the older version?"
+msgstr "Parece que uma versão mais recente já está instalada. Deseja instalar a versão mais antiga mesmo assim?"
+
+msgid "It seems that the selected title is already installed, do you want to reinstall it?"
+msgstr "Parece que o título selecionado já está instalado. Deseja reinstalá-lo?"
+
+msgid "Italian"
+msgstr "Italiano"
+
+msgid "Japan"
+msgstr "Japão"
+
+msgid "Japanese"
+msgstr "Japonês"
+
+msgid "Keep aspect ratio"
+msgstr "Manter proporção da tela"
+
+msgid "Korea"
+msgstr "Coreia"
+
+msgid "Korean"
+msgstr "Coreano"
+
+msgid "Kotlin libraries:"
+msgstr "Bibliotecas Kotlin:"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Last played"
+msgstr "Última vez jogado"
+
+msgid "Latency"
+msgstr "Latência"
+
+msgid "Left"
+msgstr "Esquerda"
+
+msgid "Left Axis"
+msgstr "Eixo esquerdo"
+
+msgid "Left joystick"
+msgstr "Joystick esquerdo"
+
+msgid "Left stick click"
+msgstr "Clique do analógico esquerdo"
+
+msgid "Load libraries from the cafeLibs directory"
+msgstr "Carregar bibliotecas da pasta cafeLibs"
+
+msgid "Load shared libraries"
+msgstr "Carregar bibliotecas compartilhadas"
+
+msgid "Location"
+msgstr "Local"
+
+msgid "Locations"
+msgstr "Locais"
+
+msgid "Log file doesn't exist"
+msgstr "O arquivo de log não existe"
+
+msgid "MLC"
+msgstr "MLC"
+
+msgid "Makes the \"show screen\" button toggle between the TV and gamepad screens"
+msgstr "Faz o botão \"mostrar tela\" alternar entre a tela da TV e a do GamePad"
+
+msgid "Male"
+msgstr "Masculino"
+
+msgid "Manage list"
+msgstr "Gerenciar lista"
+
+msgid "Many"
+msgstr "Muitos"
+
+msgid "Mii name"
+msgstr "Nome do Mii"
+
+msgid "Min api"
+msgstr "API mínima"
+
+msgid "Minus"
+msgstr "Menos"
+
+msgid "Minutes: {0}"
+msgstr "Minutos: {0}"
+
+msgid "Missing certificate and key files:"
+msgstr "Arquivos de certificado e chave ausentes:"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "Move here"
+msgstr "Mover para cá"
+
+msgid "Multi-core recompiler"
+msgstr "Recompilador multinúcleo"
+
+msgid "NUS"
+msgstr "NUS"
+
+msgid "Nearest neighbor"
+msgstr "Vizinho mais próximo"
+
+msgid "Network service"
+msgstr "Serviço de rede"
+
+msgid "Never played"
+msgstr "Nunca jogado"
+
+msgid "Nintendo"
+msgstr "Nintendo"
+
+msgid "No"
+msgstr "Não"
+
+msgid "No available figures"
+msgstr "Nenhuma figura disponível"
+
+msgid "No controllers available"
+msgstr "Nenhum controle disponível"
+
+msgid "No emulated USB device is enabled"
+msgstr "Nenhum dispositivo USB emulado está ativado"
+
+msgid "No persistent id entered!"
+msgstr "Nenhum ID persistente inserido!"
+
+msgid "No updates available."
+msgstr "Nenhuma atualização disponível."
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "Not enough space"
+msgstr "Espaço insuficiente"
+
+msgid "Not installed"
+msgstr "Não instalado"
+
+msgid "Not set"
+msgstr "Não definido"
+
+msgid "Notifications"
+msgstr "Notificações"
+
+msgid "Nunchuck"
+msgstr "Nunchuk"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "OTP and SEEPROM present but no certificate files were found"
+msgstr "OTP e SEEPROM presentes, mas nenhum arquivo de certificado foi encontrado"
+
+msgid "OTP.bin or SEEPROM.bin is missing"
+msgstr "OTP.bin ou SEEPROM.bin está ausente"
+
+msgid "Off"
+msgstr "Desativado"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Online play is not set up. Follow the guide below to get started"
+msgstr "O jogo online não está configurado. Siga o guia abaixo para começar"
+
+msgid "Online play requirements"
+msgstr "Requisitos do jogo online"
+
+msgid "Online play tutorial"
+msgstr "Tutorial do jogo online"
+
+msgid "Online status"
+msgstr "Status online"
+
+msgid "Open Cemu folder"
+msgstr "Abrir pasta do Cemu"
+
+msgid "Operation failed"
+msgstr "A operação falhou"
+
+msgid "Original authors: {0}"
+msgstr "Autores originais: {0}"
+
+msgid "Overlay"
+msgstr "Sobreposição"
+
+msgid "Overlay controller"
+msgstr "Controle sobreposto"
+
+msgid "Overlay settings"
+msgstr "Configurações de sobreposição"
+
+msgid "Package version"
+msgstr "Versão do pacote"
+
+msgid "Parsing title content..."
+msgstr "Analisando o conteúdo do título..."
+
+msgid "Path"
+msgstr "Caminho"
+
+msgid "PersistentId"
+msgstr "PersistentId"
+
+msgid "Pick a date"
+msgstr "Escolha uma data"
+
+msgid "Pick up and place"
+msgstr "Pegar e posicionar"
+
+msgid "Plus"
+msgstr "Mais"
+
+msgid "Portuguese"
+msgstr "Português"
+
+msgid "Position"
+msgstr "Posição"
+
+msgid "Press a button"
+msgstr "Pressione um botão"
+
+msgid "Press a key combination"
+msgstr "Pressione uma combinação de teclas"
+
+msgid "Pretendo"
+msgstr "Pretendo"
+
+msgid "PrincipalId missing"
+msgstr "PrincipalId ausente"
+
+msgid "Processing..."
+msgstr "Processando..."
+
+msgid "Quit"
+msgstr "Sair"
+
+msgid "RAM usage"
+msgstr "Uso de RAM"
+
+msgid "Range"
+msgstr "Alcance"
+
+msgid "Refreshing titles"
+msgstr "Atualizando títulos"
+
+msgid "Region"
+msgstr "Região"
+
+msgid "Remove shader caches"
+msgstr "Remover caches de shaders"
+
+msgid "Remove the shader caches for {0}?"
+msgstr "Remover os caches de shaders de {0}?"
+
+msgid "Replace TV with PAD"
+msgstr "Substituir TV pelo PAD"
+
+msgid "Requires Wii U GamePad"
+msgstr "Requer o Wii U GamePad"
+
+msgid "Reset input overlay"
+msgstr "Redefinir sobreposição de controles"
+
+msgid "Resize"
+msgstr "Redimensionar"
+
+msgid "Right"
+msgstr "Direita"
+
+msgid "Right Axis"
+msgstr "Eixo direito"
+
+msgid "Right joystick"
+msgstr "Joystick direito"
+
+msgid "Right stick click"
+msgstr "Clique do analógico direito"
+
+msgid "Rotation"
+msgstr "Rotação"
+
+msgid "Rumble"
+msgstr "Vibração"
+
+msgid "Russian"
+msgstr "Russo"
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Save folder"
+msgstr "Pasta de saves"
+
+msgid "Scale"
+msgstr "Escala"
+
+msgid "Search games"
+msgstr "Pesquisar jogos"
+
+msgid "Search graphic packs"
+msgstr "Pesquisar pacotes gráficos"
+
+msgid "Search titles"
+msgstr "Pesquisar títulos"
+
+msgid "Select"
+msgstr "Selecionar"
+
+msgid "Select a controller"
+msgstr "Selecione um controle"
+
+msgid "Select a figure"
+msgstr "Selecione uma figura"
+
+msgid "Selected account is a valid online account"
+msgstr "A conta selecionada é uma conta online válida"
+
+msgid "Selected account is not linked to a NNID or PNID"
+msgstr "A conta selecionada não está vinculada a um NNID ou PNID"
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "Setup all inputs"
+msgstr "Configurar todas as entradas"
+
+msgid "Shader caches removed"
+msgstr "Caches de shaders removidos"
+
+msgid "Shader compiler"
+msgstr "Compilador de shaders"
+
+msgid "Shader multiplication accuracy"
+msgstr "Precisão de multiplicação de shaders"
+
+msgid "Share log file"
+msgstr "Compartilhar arquivo de log"
+
+msgid "Show Emulated USB Devices dialog"
+msgstr "Mostrar diálogo de dispositivos USB emulados"
+
+msgid "Show PAD"
+msgstr "Mostrar PAD"
+
+msgid "Show input overlay"
+msgstr "Mostrar sobreposição de controles"
+
+msgid "Show online status"
+msgstr "Mostrar status online"
+
+msgid "Shows a notification after shaders have been compiled"
+msgstr "Mostra uma notificação após a compilação dos shaders"
+
+msgid "Shows friend list related data if online"
+msgstr "Mostra dados da lista de amigos se estiver online"
+
+msgid "Single-core interpreter"
+msgstr "Interpretador de núcleo único"
+
+msgid "Single-core recompiler"
+msgstr "Recompilador de núcleo único"
+
+msgid "Skylander figure"
+msgstr "Figura de Skylander"
+
+msgid "Skylander figure creator"
+msgstr "Criador de figuras de Skylander"
+
+msgid "Skylanders Portal"
+msgstr "Portal de Skylanders"
+
+msgid "Skylanders figures"
+msgstr "Figuras de Skylanders"
+
+msgid "Spanish"
+msgstr "Espanhol"
+
+msgid "Starting..."
+msgstr "Iniciando..."
+
+msgid "Stereo"
+msgstr "Estéreo"
+
+msgid "Stretch"
+msgstr "Esticar"
+
+msgid "Surround"
+msgstr "Surround"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "System driver"
+msgstr "Driver do sistema"
+
+msgid "TV"
+msgstr "TV"
+
+msgid "TV channels"
+msgstr "Canais da TV"
+
+msgid "TV volume"
+msgstr "Volume da TV"
+
+msgid "Taiwan"
+msgstr "Taiwan"
+
+msgid "Taiwanese"
+msgstr "Taiwanês"
+
+msgid "The following content will be converted to a compressed Wii U archive file (.wua)"
+msgstr "O seguinte conteúdo será convertido em um arquivo compactado de Wii U (.wua)"
+
+msgid "The number of draw calls per frame. Average over last 5 seconds"
+msgstr "Número de chamadas de desenho por quadro. Média dos últimos 5 segundos"
+
+msgid "The number of frames per second. Average over last 5 seconds"
+msgstr "Número de quadros por segundo. Média dos últimos 5 segundos"
+
+msgid "The persistent id must be greater than {0}!"
+msgstr "O ID persistente deve ser maior que {0}!"
+
+msgid "The persistent id {0} is already in use by account {1}!"
+msgstr "O ID persistente {0} já está em uso pela conta {1}!"
+
+msgid "Thread quantum"
+msgstr "Quantum de threads"
+
+msgid "Title ID"
+msgstr "ID do título"
+
+msgid "Title manager"
+msgstr "Gerenciador de títulos"
+
+msgid "Title name"
+msgstr "Nome do título"
+
+msgid "To use motion input, the controller type must be set to Wii U GamePad"
+msgstr "Para usar controles de movimento, o tipo de controle deve ser Wii U GamePad"
+
+msgid "Toggle menu"
+msgstr "Alternar menu"
+
+msgid "Toggle screen"
+msgstr "Alternar tela"
+
+msgid "Top center"
+msgstr "Topo central"
+
+msgid "Top left"
+msgstr "Topo esquerdo"
+
+msgid "Top right"
+msgstr "Topo direito"
+
+msgid "Trigger"
+msgstr "Gatilho"
+
+msgid "Trigger an input to bind it to {0}"
+msgstr "Pressione uma entrada para atribuí-la a {0}"
+
+msgid "Triple buffering"
+msgstr "Buffer triplo"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Types"
+msgstr "Tipos"
+
+msgid "USA"
+msgstr "EUA"
+
+msgid "Unable to launch game\nPath: {0}"
+msgstr "Não foi possível iniciar o jogo\nCaminho: {0}"
+
+msgid "Unable to launch game because the base files were not found."
+msgstr "Não foi possível iniciar o jogo porque os arquivos base não foram encontrados."
+
+msgid "Update"
+msgstr "Atualização"
+
+msgid "Upscale filter"
+msgstr "Filtro de upscale"
+
+msgid "Use motion"
+msgstr "Usar movimento"
+
+msgid "Used libraries:"
+msgstr "Bibliotecas utilizadas:"
+
+msgid "VSync"
+msgstr "VSync"
+
+msgid "Variant"
+msgstr "Variante"
+
+msgid "Vendor"
+msgstr "Fabricante"
+
+msgid "Version"
+msgstr "Versão"
+
+msgid "Version: {0}"
+msgstr "Versão: {0}"
+
+msgid "Vibrate"
+msgstr "Vibrar"
+
+msgid "Visible Inputs"
+msgstr "Entradas visíveis"
+
+msgid "WUA"
+msgstr "WUA"
+
+msgid "WUD"
+msgstr "WUD"
+
+msgid "WUHB"
+msgstr "WUHB"
+
+msgid "Warning"
+msgstr "Aviso"
+
+msgid "Wii U Classic Controller"
+msgstr "Wii U Classic Controller"
+
+msgid "Wii U GamePad"
+msgstr "Wii U GamePad"
+
+msgid "Wii U Pro Controller"
+msgstr "Wii U Pro Controller"
+
+msgid "Wiimote"
+msgstr "Wiimote"
+
+msgid "Yes"
+msgstr "Sim"
+
+msgid "You've played"
+msgstr "Você jogou"
+
+msgid "blow mic"
+msgstr "soprar microfone"
+
+msgid "click"
+msgstr "clique"
+
+msgid "down"
+msgstr "baixo"
+
+msgid "home"
+msgstr "início"
+
+msgid "left"
+msgstr "esquerda"
+
+msgid "otp.bin is invalid"
+msgstr "otp.bin é inválido"
+
+msgid "otp.bin missing in Cemu directory"
+msgstr "otp.bin ausente no diretório do Cemu"
+
+msgid "right"
+msgstr "direita"
+
+msgid "seeprom.bin is invalid"
+msgstr "seeprom.bin é inválido"
+
+msgid "seeprom.bin missing in Cemu directory"
+msgstr "seeprom.bin ausente no diretório do Cemu"
+
+msgid "show screen"
+msgstr "mostrar tela"
+
+msgid "up"
+msgstr "cima"

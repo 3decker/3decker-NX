@@ -9,7 +9,7 @@
 - **Idioma: Português (Brasil).** En Ajustes › App › Idioma de la app; Automático lo elige en un teléfono en portugués. También los textos que la app arma por partes (revisión de archivos, consejos de driver, contadores, avisos).
 - **Compatibilidad de juegos** (Ayuda): una tabla que se arma sola con los reportes de los jugadores: qué juegos funcionan, en qué GPUs y a cuántos FPS.
 - **Zelda: Skyward Sword HD ya no se cierra en Mali** (reportes #16, #17, #19 y #20, Mali-G57): el motor leía los datos de un shader que el juego ya había liberado; ahora lo detecta y sigue.
-- **GameCube y Wii (Dolphin) y 3DS (Azahar) en español y portugués:** el idioma de la app ahora es también el idioma de Android para la app (Android 13 o más), así que las pantallas de Azahar, que ya traían español y portugués, lo siguen, y las de Dolphin vienen traducidas por nosotros. Switch 2 ya los tenía. Wii U (Cemu) sigue en inglés por ahora.
+- **GameCube y Wii (Dolphin) y 3DS (Azahar) en español y portugués:** el idioma de la app ahora es también el idioma de Android para la app (Android 13 o más), así que las pantallas de Azahar, que ya traían español y portugués, lo siguen, y las de Dolphin vienen traducidas por nosotros. Switch 2 ya los tenía. Wii U (Cemu) también viene traducido: elige el idioma en sus Ajustes › Generales › Idioma.
 - **Sugerir una mejora** (Ajustes › Ayuda): pide una opción nueva, un cambio o un arreglo, sin cuenta; le llega al desarrollador. Y **Chat de ayuda**: respuestas a las preguntas comunes, con forma de preguntarle al desarrollador.
 
 ## 1.5.2 (2026-12-20)
