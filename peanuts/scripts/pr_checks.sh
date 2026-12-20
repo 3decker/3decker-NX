@@ -18,16 +18,33 @@ echo "pull request checks: HEAD $(git rev-parse --short HEAD) against the merge-
 # 1. The tool tests (dm/tools/tests): the failing tests by name, HEAD's new ones held against it
 # 3DECKER-NX: a run that never reaches unittest's "Ran N tests" line (a crash, a hang killed, a test that exits the interpreter) counts as one failure of its
 # own, "ERROR: the test run did not finish", instead of an empty list read as all passing
-tests() {
-    (cd "$1" && python3 -m unittest discover -s dm/tools/tests -p 'test_*.py' > "$out/run.txt" 2>&1)
-    grep -E '^(FAIL|ERROR):' "$out/run.txt" | sort -u
-    grep -qE '^Ran [0-9]+ tests? in ' "$out/run.txt" || { echo "ERROR: the test run did not finish"; tail -n 3 "$out/run.txt" | sed "s/^/  last: /" >&2; }
+# 3DECKER-NX: so does a run that ran no test, and one whose exit code says it failed with no failing test named. PN_TEST_SUITES (space-separated, default
+# dm/tools/tests) names the suites; <root>:<dir> runs <dir> from the folder <root> (s2:dm/tools/tests, the Switch 2 side's own tests). A suite missing at one
+# end lists nothing there. A suite's lines carry its name, so two suites' tests of the same name stay apart. PN_TESTS_ONLY=1 stops after this step (3decker-ci.yml)
+suites=${PN_TEST_SUITES:-dm/tools/tests}
+tests() {   # tests <tree>: every suite's failures, one line each
+    for s in $suites; do
+        case $s in *:*) root=${s%%:*} dir=${s#*:} ;; *) root=. dir=$s ;; esac
+        [ -d "$1/$root/$dir" ] || continue
+        (cd "$1/$root" && python3 -m unittest discover -s "$dir" -p 'test_*.py' > "$out/run.txt" 2>&1); rc=$?
+        grep -E '^(FAIL|ERROR):' "$out/run.txt" | sort -u > "$out/fails.txt"
+        if ! grep -qE '^Ran [1-9][0-9]* tests? in ' "$out/run.txt"; then
+            echo "ERROR: the test run did not finish or ran no test" >> "$out/fails.txt"; tail -n 3 "$out/run.txt" | sed "s/^/  last ($s): /" >&2
+        elif [ $rc -ne 0 ] && [ ! -s "$out/fails.txt" ]; then
+            echo "ERROR: the test run failed (exit $rc) with no failing test named" >> "$out/fails.txt"; tail -n 3 "$out/run.txt" | sed "s/^/  last ($s): /" >&2
+        fi
+        [ "$s" = dm/tools/tests ] && cat "$out/fails.txt" || sed "s|^|[$s] |" "$out/fails.txt"
+    done
 }
-tests "$out/base" > "$out/tests.base"
-tests "$head" > "$out/tests.head"
+tests "$out/base" | sort -u > "$out/tests.base"
+tests "$head" | sort -u > "$out/tests.head"
 added=$(comm -13 "$out/tests.base" "$out/tests.head")
-echo "tool tests: $(wc -l < "$out/tests.head" | tr -d ' ') failing at HEAD, $(wc -l < "$out/tests.base" | tr -d ' ') at the merge-base"
+echo "tool tests ($suites): $(wc -l < "$out/tests.head" | tr -d ' ') failing at HEAD, $(wc -l < "$out/tests.base" | tr -d ' ') at the merge-base"
 if [ -n "$added" ]; then new=1; echo "NEW tool test failures:"; echo "$added" | sed 's/^/  /'; fi
+if [ "${PN_TESTS_ONLY:-}" = 1 ]; then
+    [ $new -eq 0 ] && echo "No new failures." || echo "This pull request adds the failures marked NEW above."
+    exit $new
+fi
 
 # 2. The checks that pass or fail as a whole
 check() {   # check <name> <command...>: run at both; a failure only at HEAD is new
