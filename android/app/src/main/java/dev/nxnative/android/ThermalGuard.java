@@ -21,7 +21,7 @@ final class ThermalGuard {
     private ThermalGuard() {}
 
     static final String KEY = "thermal_guard";
-    static final long POLL_MS = 10_000, HOT_MS = 10_000, COOL_MS = 60_000;
+    static final long POLL_MS = 10_000, HOT_MS = 10_000, STEP_MS = 30_000, COOL_MS = 60_000;   // STEP_MS: a further step only after 30 s more as hot (on the Fold6, 1x to 0.5x took 10 s at 10 s steps, before the first step could cool anything)
     static final float HOT = 0.95f, COOL = 0.80f;
     static final String NOTE = "When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.";
 
@@ -32,9 +32,10 @@ final class ThermalGuard {
     private static int from;
     private static boolean told;
     private static long hotSince = -1, coolSince = -1;
+    private static boolean stepped;   // a step down was taken this run: the next one waits STEP_MS
 
     /** A new run (ResScale.env): nothing held, the player not told yet */
-    static void newRun() { from = 0; told = false; hotSince = coolSince = -1; }
+    static void newRun() { from = 0; told = false; stepped = false; hotSince = coolSince = -1; }
 
     /** The player picked a scale while the game runs (ResScale.push): that is the scale now, the guard's steps end */
     static void userSet() { from = 0; hotSince = coolSince = -1; }
@@ -73,8 +74,8 @@ final class ThermalGuard {
         if (hot) {
             coolSince = -1;
             if (hotSince < 0) { hotSince = t; return; }
-            if (t - hotSince < HOT_MS) return;
-            hotSince = t;   // the next step after another HOT_MS as hot
+            if (t - hotSince < (stepped ? STEP_MS : HOT_MS)) return;
+            hotSince = t; stepped = true;   // the next step after another HOT_MS as hot
             int lower = ResScale.lower(now);
             if (lower == 0) return;   // at 0.5x already
             if (from == 0) from = now;
