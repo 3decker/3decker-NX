@@ -31,6 +31,11 @@ mem_stack	0x10000000
 app_pool	0xCD500000
 sys_resource	0x1000000
 
+# ---- Graphics ----
+# 3DECKER-NX: a texture copy into an untracked destination mirrored into its storage, which then follows the CPU's writes (DM_VK_T2T_MIRROR_ANY, vka_tex.c
+# vka_tex_mirror_mip; after Polar's vka_tex_copy_mirror_t2t). Off by default, a player option: untested in this replay, README.md
+option	DM_VK_T2T_MIRROR_ANY	Black texture fix	Lets a texture the game enlarges keep the finer detail it streams in afterwards, for walls and objects that stay pitch black. Untested. Restart the game to apply.	restart
+
 # ---- Shader split ----
 shader_groups	/OLGame/=olgame /.nrr/=nrr
 shader_note	Outlast: Bundle of Terror shaders (Unreal Engine 3, SDK 4 LZ4 caches and cooked packages)

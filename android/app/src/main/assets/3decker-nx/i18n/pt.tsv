@@ -675,6 +675,12 @@ Zoom to fill	Zoom para preencher
 The game's .nup was made without its update, and a .nup is used as it is. With the game's NSP or XCI in your folders, open the game page and tap Import again under More ways: the .nup is made again with the update in it.	O .nup do jogo foi feito sem a atualização, e um .nup é usado como está. Com o NSP ou XCI do jogo nas suas pastas, abra a página do jogo e toque em Importar de novo em Mais opções: o .nup é refeito com a atualização dentro.
 Slow motion fix	Correção de câmera lenta
 Turns texture follow off for this game, so it keeps 60 fps instead of slowing down after a few minutes or from the second match. Restart the game to apply.	Desliga o acompanhamento de texturas neste jogo, para manter 60 fps em vez de ficar lento após alguns minutos ou a partir da segunda partida. Reinicie o jogo para aplicar.
+Split buffer fix	Correção de buffers partidos
+Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	Copia por partes as texturas de buffer cuja memória está em vários pedaços, para que as malhas e os personagens que as leem não fiquem sem dados. Não testado. Reinicie o jogo para aplicar.
+Compressed texture fix	Correção de texturas comprimidas
+Also copies the texture blocks the game compresses on the GPU into textures with more detail levels than the blocks, for murky or noisy textures. Untested. Restart the game to apply.	Copia também os blocos de textura que o jogo comprime na GPU para texturas com mais níveis de detalhe que os blocos, para texturas turvas ou com ruído. Não testado. Reinicie o jogo para aplicar.
+Black texture fix	Correção de texturas pretas
+Lets a texture the game enlarges keep the finer detail it streams in afterwards, for walls and objects that stay pitch black. Untested. Restart the game to apply.	Deixa que uma textura que o jogo aumenta receba o detalhe fino que carrega depois, para paredes e objetos que ficam totalmente pretos. Não testado. Reinicie o jogo para aplicar.
 # Every page (translated in bulk from the app's texts)
 Empty or Auto writes nothing.	Vazio ou Automático não escreve nada.
 Every row you set under Advanced goes back to Auto, for every game.	Toda linha que você definiu em Avançado volta para Automático, em todos os jogos.

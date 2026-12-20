@@ -38,6 +38,9 @@ depth_mode	zero
 # (DM_VK_WORKER=0 eliminates the KGSL VK_ERROR_DEVICE_LOST hang). Polar also set DM_VK_WALK_MEMO=0 and DM_VK_WRITE_MEMO=0
 # against rings around the moon; this replay has no such switches (nothing reads them), so they are not set here: README.md.
 game_env	DM_VK_WORKER=0
+# 3DECKER-NX: buffer textures in several runs of a sparse virtual pool (DM_VK_TBUF_RUNS, vka_tbuf.c copy_runs; after Polar's vka_addr_next_phys). Off by default,
+# a player option: untested in this replay, README.md
+option	DM_VK_TBUF_RUNS	Split buffer fix	Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	restart
 
 # ---- Shaders ----
 # All NVN programs are in the root ShaderDataNVN.bin: repeated GPUCODEONLY code-only blobs whose control

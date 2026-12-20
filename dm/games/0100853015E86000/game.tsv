@@ -37,6 +37,11 @@ sys_resource	0x0
 # (main+0x2614c58). As in Catherine: Full Body, report 96 MB used; the heap request then fits beside the modules.
 mem_used	0x6000000
 
+# ---- Graphics ----
+# 3DECKER-NX: block-compressed aliases with fewer levels than their BC texture (DM_VK_BC_ALIAS_LEVELS, vka_tex.c bc_alias_match; after Polar's vka_tex_id_bc_sync).
+# Off by default, a player option: untested in this replay, README.md
+option	DM_VK_BC_ALIAS_LEVELS	Compressed texture fix	Also copies the texture blocks the game compresses on the GPU into textures with more detail levels than the blocks, for murky or noisy textures. Untested. Restart the game to apply.	restart
+
 # ---- Shader split (shader_split.py) ----
 # The whole RomFS is NMSARC*.pak; the compiled shaders are expected in NMSARC.Shaders.pak.
 shader_groups	/NMSARC.Shaders.pak=shaders .pak=pak
