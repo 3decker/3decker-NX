@@ -50,8 +50,10 @@ final class ThorProfile {
     private static boolean supportsBundledDriver(String title) {
         return (OOT.equals(title) || KIRBY_AIR_RIDERS.equals(title)) && startsOnBundled();
     }
-    /** The main screen's driver until the player picks one there (GpuDriver.selected), so every game's without a pick: DRIVER where startsOnBundled, else the phone's own */
-    static String mainDefault() { return BuildConfig.NX_THOR_DRIVER && startsOnBundled() ? DRIVER : ""; }
+    /** The main screen's driver until the player picks one there (GpuDriver.selected), so every game's without a pick: DRIVER where startsOnBundled, else the phone's own.
+     *  An APK built without the bundled zips (3DECKER-NX: build_s2.ps1 without -Thor) still starts on DRIVER when its folder is there (kept from an earlier APK, or the
+     *  same zip installed by hand), so Adreno phones do not fall back to Qualcomm's driver */
+    static String mainDefault(Context c) { return startsOnBundled() && (BuildConfig.NX_THOR_DRIVER || present(c, DRIVER)) ? DRIVER : ""; }
     private static boolean present(Context c, String name) {
         File driver = new File(GpuDriver.root(c), name);
         return new File(driver, "meta.json").isFile() && new File(driver, "libvulkan_freedreno.so").isFile();
@@ -59,7 +61,8 @@ final class ThorProfile {
     /** Without a game-specific driver rule, show the current bundled default as recommended.
      *  A different choice in Settings, including System, still applies to those games. */
     static String defaultRecommendation(Context c) {
-        if (!DRIVER.equals(Prefs.of(c).getString("gpu_driver", DRIVER)) || !DRIVER.equals(mainDefault())) return null;
+        if (!DRIVER.equals(Prefs.of(c).getString("gpu_driver", DRIVER)) || !DRIVER.equals(mainDefault(c))) return null;
+        if (!BuildConfig.NX_THOR_DRIVER) return present(c, DRIVER) ? DRIVER : null;   // not this APK's to stamp: any copy of that folder
         return present(c, DRIVER) && String.valueOf(BuildConfig.VERSION_CODE).equals(readStamp(stamp(c, DRIVER))) ? DRIVER : null;
     }
     static boolean needsDriver(Context c, String title) {
@@ -80,8 +83,10 @@ final class ThorProfile {
         for (String[] b : bundled()) installOnce(c, b[0], b[1]);
         dropRetired(c);
     }
-    /** A build an older APK bundled (it has our stamp) and this one does not goes, unless a game or the main screen has it picked */
+    /** A build an older APK bundled (it has our stamp) and this one does not goes, unless a game or the main screen has it picked. An APK made
+     *  without the bundled zips (3DECKER-NX: build_s2.ps1 without -Thor) retires nothing: it must not take away the default the games ran on */
     private static void dropRetired(Context c) {
+        if (!BuildConfig.NX_THOR_DRIVER) return;
         File[] dirs = GpuDriver.root(c).listFiles();
         if (dirs == null) return;
         java.util.Set<Object> keep = new java.util.HashSet<>(Prefs.of(c).getAll().values());

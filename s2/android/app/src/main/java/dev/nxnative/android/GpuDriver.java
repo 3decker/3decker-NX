@@ -73,7 +73,7 @@ final class GpuDriver {
     }
 
     private static String selectedName(Context c) {
-        return Prefs.of(c).getString("gpu_driver", ThorProfile.mainDefault());   // "" once the player picks the system's
+        return Prefs.of(c).getString("gpu_driver", ThorProfile.mainDefault(c));   // "" once the player picks the system's
     }
 
     /** The picked driver, null = the system's (also when the picked one was removed) */
@@ -263,7 +263,7 @@ final class GpuDriver {
         rows.clear();
         rows.add(Tx.s(R.string.game_system_the_phone_s_own));
         int checked = 0;
-        String recommended = ThorProfile.mainDefault();
+        String recommended = ThorProfile.mainDefault(a);
         for (int k = 0; k < inst.size(); k++) {
             Info driver = inst.get(k);
             rows.add(driver.dir.getName().equals(recommended) ? Tx.s(R.string.game_recommended_value, driver.label()) : driver.label());

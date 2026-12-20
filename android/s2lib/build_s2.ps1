@@ -7,9 +7,12 @@ param(
     [Parameter(Mandatory = $true)][string]$Stage,
     [Parameter(Mandatory = $true)][string]$PythonAndroid,
     [string]$Games = '',   # -PnxGames for Asterwake's build; empty: its gradle.properties list
-    [string]$Thor = ''   # a folder with Asterwake's Turnip zips (turnip.zip, turnip-oq.zip, turnip-r3.zip; its build.gradle checks their SHA-256): bundled for the Switch 2 driver picker
+    [string]$Thor = '',   # a folder with Asterwake's Turnip zips (turnip.zip, turnip-oq.zip, turnip-r3.zip; its build.gradle checks their SHA-256): bundled for the Switch 2 driver picker
+    [switch]$NoThor   # a module without them on purpose: Switch 2 games then start on the phone's own driver (Qualcomm's crashes Mario Kart World on the Adreno 750)
 )
 $ErrorActionPreference = 'Stop'
+if (-not $Thor -and -not $NoThor) { throw '-Thor <folder with turnip.zip> is required (or -NoThor): a module without the bundled Turnip leaves Switch 2 games on the phone''s own driver' }
+if ($Thor -and -not (Test-Path "$Thor\turnip.zip")) { throw "no turnip.zip in $Thor" }
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 $aw = "$repo\s2\android\app"
 $work = "$repo\android\s2lib\build"

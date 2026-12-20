@@ -270,6 +270,8 @@ def main():
     for want in BUILT_S2:
         if not (libs / want).is_file(): fail(f'the Asterwake APK has no {want}')
     shutil.copyfile(nxpack, libs / 'libnxpack_s2.so')
+    if not (assets / 'thor/turnip.zip').is_file():   # build_s2.ps1 -NoThor, or Asterwake's build run by hand without -PnxThorDriver
+        print('[WARN] import_s2: the Asterwake APK bundles no Turnip (assets/thor/turnip.zip): Switch 2 games start on the phone\'s own driver', file=sys.stderr)
     print(f'import_s2: {n} Java files, {sum(len(v) for v in names.values())} resources, {len(list(libs.iterdir()))} libraries, '
           f'{sum(1 for _ in assets.rglob("*") if _.is_file())} assets -> {out}')
 
