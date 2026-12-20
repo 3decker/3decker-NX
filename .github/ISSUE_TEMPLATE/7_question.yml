@@ -32,7 +32,7 @@ body:
     id: context
     attributes:
       label: "Device, app version and game, if they matter"
-      placeholder: "Samsung Galaxy Z Fold 6, 3decker-NX 1.5.1, Mario Kart 8 Deluxe"
+      placeholder: "Samsung Galaxy Z Fold 6, 3decker-NX 1.5.2, Mario Kart 8 Deluxe"
   - type: textarea
     id: links
     attributes:
