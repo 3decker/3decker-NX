@@ -557,6 +557,13 @@ final class HistoryCard {
         Window w = d.getWindow();
         FrameLayout frame = new FrameLayout(a);
         frame.setBackgroundColor(Ui.col(a, R.color.bn_bg));
+        frame.setOnApplyWindowInsetsListener((v, in) -> {   // 3DECKER-NX: clear of the status bar, the navigation bar and a cutout (landscape too)
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = in.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+            } else v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
+            return in;
+        });
         ScrollView scroll = new ScrollView(a);
         scroll.setFillViewport(true);
         Capped centre = new Capped(a, 720);

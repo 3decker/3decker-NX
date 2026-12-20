@@ -46,8 +46,10 @@ public final class LegalText {
     /** One text in a sheet that scrolls, in a fixed-width font, selectable; a text not in this APK says so */
     public static void show(Activity a, String title, String path) {
         String s = read(a, path);
-        TextView t = PUi.text(a, s != null ? s : Lang.any(a, "This text is not in this build of the app."), 12, R.color.bn_text, 400);
-        if (s != null) t.setTypeface(Typeface.MONOSPACE);
+        boolean md = s != null && path.endsWith(".md");   // 3DECKER-NX: a Markdown page (Privacy) reads as plain text, not with its # and ** marks
+        if (md) s = s.replaceAll("(?m)^#+\\s*", "").replace("**", "").replaceAll("(?m)^- ", "• ");
+        TextView t = PUi.text(a, s != null ? s : Lang.any(a, "This text is not in this build of the app."), md ? 14 : 12, R.color.bn_text, 400);
+        if (s != null && !md) t.setTypeface(Typeface.MONOSPACE);
         t.setTextIsSelectable(true);
         new Sheet(a).setTitle(title).setView(t).setPositiveButton("Close", null).show();
     }

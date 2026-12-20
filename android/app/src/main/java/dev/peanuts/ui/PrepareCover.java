@@ -131,7 +131,10 @@ public final class PrepareCover extends FrameLayout {
         if (done > total) done = total;
         bar.setMax(total);
         bar.setProgress(done);
-        count.setText(PUi.joined("Preparing shaders", String.format(Locale.US, "%,d of %,d", done, total), (int) (100L * done / total) + "%"));
+        Context c = getContext();   // 3DECKER-NX: in the app's language (es/pt), numbers as that language writes them
+        Locale loc = "en".equals(Lang.lang(c)) ? Locale.US : Locale.getDefault();
+        String n = String.format(loc, "%,d", done), of = String.format(loc, "%,d", total);
+        count.setText(PUi.joined(Lang.any(c, "Preparing shaders"), Lang.pick(c, n + " of " + of, n + " de " + of, n + " de " + of), (int) (100L * done / total) + "%"));
         peanut.open(done / (float) total);
     }
 
