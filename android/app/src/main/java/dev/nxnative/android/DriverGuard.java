@@ -76,6 +76,14 @@ final class DriverGuard {
                 + (GAME.equals(where) ? "los ajustes del juego › Driver de GPU. Solo cambia este juego; esta pregunta se hace una vez." : "Ajustes › Driver de GPU.");
     }
 
+    static String messagePt(String where, String label, String gameName) {   // 3DECKER-NX: Portuguese (Brasil)
+        String what = GAME.equals(where) ? (gameName != null && !gameName.isEmpty() ? gameName : "O jogo") + " fechou duas vezes seguidas"
+                : CHECK.equals(where) ? "A verificação de prontidão fechou" : "O autoteste gráfico fechou";
+        return what + " enquanto o driver de GPU " + label + " carregava. Alguns drivers não funcionam em todos os celulares ou versões do Android.\n\n"
+                + "Usar o driver do próprio celular (System)? Você pode escolher outro quando quiser "
+                + (GAME.equals(where) ? "nas configurações do jogo › Driver de GPU. Só este jogo muda; esta pergunta é feita uma vez." : "em Configurações › Driver de GPU.");
+    }
+
     /** MainActivity.onResume, before the exit notice: true when the offer shows (the game's exit notice is then marked shown, it says the same) */
     static boolean check(MainActivity a) {
         File f = file(a);
@@ -105,7 +113,7 @@ final class DriverGuard {
             if (title.equals(rec.get("title"))) { name = rec.get("name"); if (ExitNotice.pending(rec)) ExitWatch.shown(a); }
         }
         new dev.peanuts.ui.Sheet(a).setTitle("The GPU driver may not work here")
-                .setMessage(dev.peanuts.ui.Lang.pick(a, message(where, label, name), messageEs(where, label, name)))
+                .setMessage(dev.peanuts.ui.Lang.pick(a, message(where, label, name), messageEs(where, label, name), messagePt(where, label, name)))
                 .setPositiveButton("Use System", (d, w) -> {
                     if (forGame) GpuDriver.choice(a, title, GpuDriver.SYSTEM);
                     else GpuDriver.select(a, null);

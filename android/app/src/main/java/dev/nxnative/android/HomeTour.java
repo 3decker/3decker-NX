@@ -111,7 +111,7 @@ final class HomeTour {
         show[0] = () -> {
             int i = at[0];
             Stop s = stops.get(i);
-            step.setText(String.format(Locale.ROOT, es ? "%d de %d" : "%d of %d", i + 1, stops.size()));
+            step.setText(String.format(Locale.ROOT, dev.peanuts.ui.Lang.pick(a, "%d of %d", "%d de %d", "%d de %d"), i + 1, stops.size()));
             title.setText(es ? s.titleEs : s.titleEn);
             body.setText(es ? s.es : s.en);
             next.setText(i == stops.size() - 1 ? (es ? "Entendido" : "Got it") : (es ? "Siguiente" : "Next"));

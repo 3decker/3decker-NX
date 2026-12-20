@@ -70,7 +70,7 @@ final class GameFinder {
                         v -> a.openLink(dev.peanuts.ui.AboutData.requestGame(typed.matches("(?i)0[14]00[0-9a-f]{12}") ? null : typed,
                                 typed.matches("(?i)0[14]00[0-9a-f]{12}") ? typed.toUpperCase(Locale.ROOT) : null, null, null))));
             }
-            count.setText(es ? n + (n == 1 ? " juego" : " juegos") : n + (n == 1 ? " game" : " games"));
+            count.setText(n + dev.peanuts.ui.Lang.pick(a, n == 1 ? " game" : " games", n == 1 ? " juego" : " juegos", n == 1 ? " jogo" : " jogos"));
         };
         find.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a1, int b, int c) { }

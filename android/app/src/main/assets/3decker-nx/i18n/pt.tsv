@@ -3737,3 +3737,42 @@ Automatic: 0.5x on this phone	Automático: 0.5x neste celular
 Automatic: 0.75x on this phone	Automático: 0.75x neste celular
 On: 0.5x	Ligado: 0.5x
 On: 0.75x	Ligado: 0.75x
+Suggest an improvement	Sugerir uma melhoria
+A new option, a change or a fix: sent to the developer	Uma opção nova, uma mudança ou uma correção: chega ao desenvolvedor
+Help chat	Chat de ajuda
+Answers to common questions, and a way to ask the developer	Respostas para perguntas comuns, e um jeito de perguntar ao desenvolvedor
+Ask for a new option, a change, a fix or anything you would like in the app. It goes straight to the developer, with no account.	Peça uma opção nova, uma mudança, uma correção ou o que você gostaria no app. Chega direto ao desenvolvedor, sem conta.
+Your idea	Sua ideia
+Your Facebook, email or @ (optional, for an answer)	Seu Facebook, email ou @ (opcional, para te responder)
+Your phone's model and GPU go with it. Ideas are public on GitHub, so leave out anything private.	Também vão o modelo do celular e a GPU. As ideias são públicas no GitHub: não coloque nada privado.
+Write your idea first	Escreva sua ideia primeiro
+Your idea #{} was sent to the developer.	Sua ideia #{} chegou ao desenvolvedor.
+Too many messages today. Try again tomorrow.	Mensagens demais hoje. Tente de novo amanhã.
+Check the internet connection and try again.	Verifique a conexão com a internet e tente de novo.
+Could not start it	Não foi possível iniciar
+Could not save: a storage error (errno {}). Your last save is kept.	Não foi possível salvar: erro de armazenamento (errno {}). Seu último save foi mantido.
+{} has {} NSP or XCI file(s). Those are not added with this button: the Library reads them with your own console's keys (prod.keys). Go to Settings, Library, add this folder as a game folder and tap Rescan.	{} tem {} arquivo(s) NSP ou XCI. Eles não são adicionados com este botão: a Biblioteca os lê com as chaves do seu próprio console (prod.keys). Vá em Configurações, Biblioteca, adicione esta pasta como pasta de jogos e toque em Buscar de novo.
+{} is empty. Copy your game files (NSP, XCI or .nup) there and pick it again.	{} está vazia. Copie para ela os arquivos dos seus jogos (NSP, XCI ou .nup) e escolha de novo.
+{} holds no Switch game the app can add ({} file(s) checked).	{} não tem nenhum jogo de Switch que o app possa adicionar ({} arquivo(s) verificado(s)).
+There are {} compressed file(s) (.zip, .rar or .7z). Extract them first: inside there should be an NSP, XCI or the game's folder.	Há {} arquivo(s) compactado(s) (.zip, .rar ou .7z). Extraia primeiro: dentro deve haver um NSP, XCI ou a pasta do jogo.
+There are {} game(s) for another console (3DS, GameCube, Wii or Wii U). Those open under Consoles, with their console's button.	Há {} jogo(s) de outro console (3DS, GameCube, Wii ou Wii U). Eles abrem em Consoles, com o botão do console deles.
+{} is damaged: it was copied in text mode (such as an FTP client in ASCII or Auto mode), which adds a byte at every line break and cuts the end. Copy it again from the original over USB, or with FTP in binary mode.	{} está danificado: foi copiado em modo texto (por exemplo, um cliente FTP em modo ASCII ou Auto), que acrescenta um byte a cada quebra de linha e corta o final. Copie de novo do original por cabo USB ou com o FTP em modo binário.
+{} does not start as a file of its kind: it may be damaged, encrypted or incomplete, or have the wrong extension. Copy it again from the original.	{} não começa como um arquivo desse tipo: pode estar danificado, criptografado ou incompleto, ou ter a extensão errada. Copie de novo do original.
+{} has a part still encrypted (often the digital manual). The 3DS installs it only with your own 3DS's keys: put your aes_keys.txt in Azahar's sysdata folder. Otherwise it needs a fully decrypted .cia.	{} tem uma parte ainda criptografada (muitas vezes o manual digital). O 3DS só o instala com as chaves do seu próprio 3DS: coloque seu aes_keys.txt na pasta sysdata do Azahar. Se não, é preciso um .cia totalmente descriptografado.
+{} is a Nintendo DS game, not a 3DS one. This app's 3DS (Azahar) does not run DS games, and no other console in the app does.	{} é um jogo de Nintendo DS, não de 3DS. O 3DS deste app (Azahar) não roda jogos de DS, e nenhum outro console do app roda.
+{} could not be read: it may be incomplete.	{} não pôde ser lido: pode estar incompleto.
+{} game files checked: none has a problem.	{} arquivos de jogo verificados: nenhum tem problema.
+{} of {} files have a problem:	{} de {} arquivos têm um problema:
+{} is not a game file this app knows. Switch: .nup, .nsp, .xci; GameCube and Wii: .iso, .rvz, .wbfs; Wii U: .wua, .wud, .rpx; 3DS: .3ds, .cia.	{} não é um arquivo de jogo que este app conheça. Switch: .nup, .nsp, .xci; GameCube e Wii: .iso, .rvz, .wbfs; Wii U: .wua, .wud, .rpx; 3DS: .3ds, .cia.
+{} is a {} game. It is added on the {} page: open it and add the folder that holds it there.	{} é um jogo de {}. Ele é adicionado na página do {}: abra-a e adicione lá a pasta que o contém.
+On Adreno {} no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young.	Na Adreno {} nenhum driver vence em todos os jogos: o driver do próprio celular funciona com a maioria, e o Turnip para Adreno 8xx ainda é novo.
+On Adreno 830 no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young (on the 830 it needs its sysmem mode).	Na Adreno 830 nenhum driver vence em todos os jogos: o driver do próprio celular funciona com a maioria, e o Turnip para Adreno 8xx ainda é novo (na 830 ele precisa do modo sysmem).
+Adreno {} is not in Mesa's own list: only builds patched for it (GMEM) know it, and that support has broken between versions.	A Adreno {} não está na lista do Mesa: só builds corrigidos para ela (GMEM) a conhecem, e esse suporte já quebrou entre versões.
+Turnip runs the most games on Adreno 750; Qualcomm's own 7xx drivers get some dynamic state wrong. This app is tested on an Adreno 750 with Turnip 27.0.0-R2.	O Turnip roda mais jogos na Adreno 750; os drivers próprios da Qualcomm para 7xx erram parte do estado dinâmico. Este app é testado numa Adreno 750 com Turnip 27.0.0-R2.
+Turnip runs the most games on Adreno {}; Qualcomm's own 7xx drivers get some dynamic state wrong.	O Turnip roda mais jogos na Adreno {}; os drivers próprios da Qualcomm para 7xx erram parte do estado dinâmico.
+Adreno {} is below what Switch games ask: a Turnip 27.0 build is the only way most start, and expect them slow. Older Turnip (24.x, such as EOL-24.3.4) reports only Vulkan 1.0 here and games do not start.	A Adreno {} está abaixo do que os jogos de Switch pedem: um build do Turnip 27.0 é o único jeito de a maioria iniciar, e espere que rodem lentos. Turnip mais antigo (24.x, como EOL-24.3.4) informa só Vulkan 1.0 aqui e os jogos não iniciam.
+No custom driver is known to help {} with this app.	Não se conhece um driver personalizado que ajude a {} com este app.
+★ {}	★ {}
+Download from {}	Baixar de {}
+Use the phone's own driver (System) instead? You can pick another one any time in the game's settings › GPU driver. Only this game changes; this question is asked once.	Usar o driver do próprio celular (System)? Você pode escolher outro quando quiser nas configurações do jogo › Driver de GPU. Só este jogo muda; esta pergunta é feita uma vez.
+Use the phone's own driver (System) instead? You can pick another one any time in Settings › GPU driver.	Usar o driver do próprio celular (System)? Você pode escolher outro quando quiser em Configurações › Driver de GPU.

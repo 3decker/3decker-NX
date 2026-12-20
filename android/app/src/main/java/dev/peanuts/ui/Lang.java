@@ -105,7 +105,10 @@ public final class Lang {
     }
 
     /** The words for a text the code makes itself: the Spanish one when Spanish shows */
-    public static String pick(Context c, String en, String esText) { return spanish(c) ? esText : t(c, en); }
+    public static String pick(Context c, String en, String esText) { return spanish(c) ? esText : any(c, en); }   // 3DECKER-NX: any (the table's {} rows too: a text made from parts), not t
+
+    /** 3DECKER-NX: a text the code makes from parts, written in each language (Portuguese and Spanish as given, English otherwise) */
+    public static String pick(Context c, String en, String esText, String ptText) { return "pt".equals(lang(c)) ? ptText : spanish(c) ? esText : en; }
 
     /** The Spanish line for an English one, else the English one (when Spanish shows) */
     public static String t(Context c, String en) {

@@ -205,7 +205,7 @@ public final class AllGamesActivity extends Activity {
         b.setClickable(true);
         b.setFocusable(true);
         b.setOnClickListener(v -> {
-            dev.peanuts.ui.Toasts.makeText(this, es() ? "Elige el archivo del juego, de cualquier consola: la app sabe a cuál va." : "Pick the game's file, for any console: the app knows which one it goes to.", android.widget.Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(this, Lang.pick(this, "Pick the game's file, for any console: the app knows which one it goes to.", "Elige el archivo del juego, de cualquier consola: la app sabe a cuál va."), android.widget.Toast.LENGTH_LONG).show();
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
                     .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.net.Uri.parse("content://com.android.externalstorage.documents/document/primary%3A")), PICK_ANY);
@@ -411,10 +411,10 @@ public final class AllGamesActivity extends Activity {
     private void render() {
         // the chips: All, then each console that has a game
         chips.removeAllViews();
-        chip(es() ? "Todos" : "All", null, items.size());
+        chip(Lang.pick(this, "All", "Todos", "Todos"), null, items.size());
         int favs = 0;
         for (Item it : items) if (favorites.contains(it.key)) favs++;
-        if (favs > 0) chip(es() ? "★ Favoritos" : "★ Favorites", FAVORITES, favs);
+        if (favs > 0) chip(Lang.pick(this, "★ Favorites", "★ Favoritos", "★ Favoritos"), FAVORITES, favs);
         for (String[] k : CONSOLES) {
             int n = 0;
             for (Item it : items) if (it.console.equals(k[0])) n++;
@@ -430,7 +430,7 @@ public final class AllGamesActivity extends Activity {
                 ? (es() ? "Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola."
                         : "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console.")
                 : shown.isEmpty() ? (es() ? "Ningún juego con ese nombre" : "No game by that name")
-                : shown.size() + (es() ? (shown.size() == 1 ? " juego" : " juegos") : (shown.size() == 1 ? " game" : " games")));
+                : shown.size() + Lang.pick(this, shown.size() == 1 ? " game" : " games", shown.size() == 1 ? " juego" : " juegos", shown.size() == 1 ? " jogo" : " jogos"));
         // the grid: as many columns as fit, about 150 dp each
         grid.removeAllViews();
         tiles.clear();

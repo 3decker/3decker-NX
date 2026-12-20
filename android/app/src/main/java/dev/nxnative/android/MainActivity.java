@@ -553,6 +553,12 @@ public final class MainActivity extends Activity {
                 .value("Search the games this app runs").chevron(this).view);
         help.addView(new Ui.Setting(this, "🙋", "Request a game", v -> openLink(dev.peanuts.ui.AboutData.REQUEST_GAME))   // 3DECKER: Discussions › Ideas
                 .value("Ask for a game to be added (opens GitHub Discussions)").chevron(this).view);
+        if (!SuggestIdea.ASK_URL.isEmpty()) {   // 3DECKER-NX: an idea for the app, sent with no account (SuggestIdea), and the web help chat
+            help.addView(new Ui.Setting(this, "💡", "Suggest an improvement", v -> SuggestIdea.open(this))
+                    .value("A new option, a change or a fix: sent to the developer").chevron(this).view);
+            help.addView(new Ui.Setting(this, "💬", "Help chat", v -> openLink(SuggestIdea.helpUrl(this)))
+                    .value("Answers to common questions, and a way to ask the developer").chevron(this).view);
+        }
         if (Gc.present()) {   // 3DECKER-NX: Dolphin's own RetroAchievements (GameCube and Wii; Azahar has none)
             String[] ra = Gc.achievements(this);
             String raLine = ra == null ? dev.peanuts.ui.Lang.any(this, "Off. GameCube and Wii: turn on and log in with your RetroAchievements account")
@@ -588,7 +594,7 @@ public final class MainActivity extends Activity {
         StringBuilder ids = new StringBuilder();   // the games this build includes, so a player can tell whether it has theirs (Profile.missing points here)
         for (Profile p : Profile.all()) ids.append("\n· ").append(p.name).append(" (").append(p.titleId).append(")");
         String basedOn = !BuildConfig.NX_PEANUTS_ID.isEmpty()   // PEANUTS: the fork credits Banana Native and its maker first (a Peanuts build, whatever its -PnxAppId)
-                ? "3decker-NX is a fork of Peanuts Native by igawa6, davdxpx and contributors (GPL-3.0), with profiles from Cherry Native. Peanuts Native is a fork of Banana Native by moceure (GPL-3.0), which is based on nxnative by seedds. Companions run on the Eden Duo runtime. LSFG from Eden (GPL-3.0)."
+                ? "3decker-NX is a fork of Peanuts Native by igawa6, davdxpx and contributors (GPL-3.0), with profiles from Cherry Native and Polar. Peanuts Native is a fork of Banana Native by moceure (GPL-3.0), which is based on nxnative by seedds. Companions run on the Eden Duo runtime. LSFG from Eden (GPL-3.0)."
                     + (BuildConfig.NX_GC ? " GameCube and Wii run on Dolphin by the Dolphin Emulator Project (GPL-2.0-or-later)." : "")   // 3DECKER
                     + (BuildConfig.NX_WIIU ? " Wii U runs on Cemu's Android port by SSimco and the Cemu project (MPL-2.0)." : "")
                     + (BuildConfig.NX_3DS ? " Nintendo 3DS runs on Azahar by the Azahar and Citra projects (GPL-3.0)." : "")
