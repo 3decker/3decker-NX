@@ -7,6 +7,7 @@ REPO = Path(__file__).resolve().parents[3]
 ACT = REPO / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java'
 LINE = 'if (env.contains("DM_VK_TU_FLUSHALL=1")) env.add("TU_DEBUG=flushall");'
 PREAMBLE = 'if (env.contains("DM_VK_TU_LATE_PREAMBLE=1")) env.add("IR3_SHADER_DEBUG=noearlypreamble");'
+NO_LRZ_FC = 'if (env.contains("DM_VK_TU_NO_LRZ_FC=1")) env.add(env.contains("DM_VK_TU_FLUSHALL=1") ? "TU_DEBUG=flushall,nolrzfc" : "TU_DEBUG=nolrzfc");'
 
 
 class TuFlushall(unittest.TestCase):
@@ -21,6 +22,12 @@ class TuFlushall(unittest.TestCase):
         body = s[s.index('private String settingsEnv('):]
         self.assertLess(body.index('prof.optionsEnv('), body.index(PREAMBLE))
         self.assertLess(body.index(PREAMBLE), body.index('fpsModeAtStart = onScreen('), 'the line is inside settingsEnv')
+
+    def test_lrz_fast_clear_option_comes_after_and_keeps_flushall(self):
+        s = ACT.read_text(encoding='utf-8')
+        body = s[s.index('private String settingsEnv('):]
+        self.assertLess(body.index(LINE), body.index(NO_LRZ_FC), 'the last TU_DEBUG line wins, so the one that can hold both flags comes second')
+        self.assertLess(body.index(NO_LRZ_FC), body.index('fpsModeAtStart = onScreen('), 'the line is inside settingsEnv')
 
     def test_readiness_check_takes_it_before_the_user_lines(self):
         s = ACT.read_text(encoding='utf-8')
