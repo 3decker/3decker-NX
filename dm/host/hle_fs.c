@@ -25,6 +25,7 @@
 
 #define RES_PATH_NOT_FOUND 0x202u      // fs module 2, description 1
 #define RES_PATH_EXISTS    0x402u      // fs module 2, description 2
+#define RES_DIR_NOT_EMPTY  0x1002u     // fs module 2, description 8 (ResultDirectoryNotEmpty)
 #define RES_MOUNT_NAME_EXISTS 0x7802u  // PEANUTS: fs module 2, description 60 (ResultMountNameAlreadyExists)
 #define RES_TARGET_NOT_FOUND 0x7D402u   // fs module 2, description 1002
 enum { MODE_READ = 1, MODE_WRITE = 2, MODE_APPEND = 4 };
@@ -1824,7 +1825,11 @@ HLE_FORCE("_ZN2nn2fs26DisableGlobalFileDataCacheEv", "fsp-srv global read cache;
 // SDK 11 (Metroid Dread): delete an empty directory
 HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc", "fsp-srv → rmdir(2) (the directory must be empty)", Result, h_fs_DeleteDir, const char *path) { dm_thread_service_request();
     if (is_save_path(path)) dm_thread_save_request();   // PEANUTS: #299
-    HP_EX(path, 2); RW(); return rmdir(hp) ? err_res("rmdir", hp) : RES_OK;
+    HP_EX(path, 2); RW(); if (!rmdir(hp)) return RES_OK;
+    // A directory that still holds entries is fs::ResultDirectoryNotEmpty on Horizon, not a generic failure (or PathAlreadyExists: POSIX lets rmdir report EEXIST for it):
+    // a game that checks for it falls back to a recursive delete. After Lichii 37d0ad6018 ("fs: DeleteDirectory on a non-empty directory returned ResultUnknown")
+    if (errno == ENOTEMPTY || errno == EEXIST) { if (g_flag.fs) LOG("fs rmdir %s: not empty", hp); return RES_DIR_NOT_EMPTY; }
+    return err_res("rmdir", hp);
 }
 static Result rename_entry(const char *from, const char *to) {
     HP_EX(from, 2); RW(); char hp2[1024];

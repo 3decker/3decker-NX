@@ -94,6 +94,18 @@ int main(void) {
     CHECK(r == 0 && bytes_eq(w7, sizeof w7) && g_called == 0, "DM_KBD path differs (input box called %d times)", g_called);
     unsetenv("DM_KBD");
 
+    printf("8 the initial text must lie inside the work buffer (after Lichii d9eced1a0c)\n");
+    {   int bad = -2, big = 4000, edge = 0x1000 - 4; uint64_t sz = 0x1000;
+        mkarg(1, 16, hero, 4); memcpy(arg + 0x3c0, &bad, 4); g_ret = 1; g_reply = "x"; swkbd_show(&str, arg, stub);
+        CHECK(g_called == 1 && g_init[0] == 0, "a negative offset gave initial text '%s'", g_init);
+        mkarg(1, 16, hero, 4); memcpy(arg + 0x3c4, &big, 4); g_ret = 1; g_reply = "x"; swkbd_show(&str, arg, stub);
+        CHECK(g_called == 1 && g_init[0] == 0, "4000 characters gave initial text '%s'", g_init);
+        mkarg(1, 16, hero, 4); memcpy(arg + 0x4d0 + 8, &sz, 8); memcpy(arg + 0x3c0, &edge, 4); g_ret = 1; g_reply = "x"; swkbd_show(&str, arg, stub);
+        CHECK(g_called == 1 && g_init[0] == 0, "a text past the buffer's size gave initial text '%s'", g_init);
+        mkarg(1, 16, hero, 4); memcpy(arg + 0x4d0 + 8, &sz, 8); g_ret = 1; g_reply = "x"; swkbd_show(&str, arg, stub);
+        CHECK(g_called == 1 && !strcmp(g_init, "Hero"), "a text inside the buffer's size decoded as '%s', expected Hero", g_init);
+    }
+
     printf("%s: %d/%d\n", fails ? "FAILED" : "all passed", checks - fails, checks);
     return fails != 0;
 }
