@@ -57,7 +57,12 @@ final class Feedback {
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
         java.util.List<String> pre = new java.util.ArrayList<>(), preRed = new java.util.ArrayList<>();   // as they were at the last CRASH line
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
-            for (String l; (l = r.readLine()) != null; n++) {
+            Repeats rep = new Repeats();   // 3DECKER-NX: runs of a repeated line or block (up to 8 lines) come as their first copy and a count
+            java.util.List<String> got = new java.util.ArrayList<>();
+            for (String raw; ; ) {
+                raw = r.readLine();
+                if (raw == null) rep.finish(got); else rep.add(raw, got);
+                for (String l : got) {
                 if (l.contains("[dm] CRASH")) {
                     crash.clear(); crash.add(l); crashLeft = LOG_CRASH - 1;
                     pre = new java.util.ArrayList<>(before); preRed = new java.util.ArrayList<>(reds); preRed.removeAll(pre);
@@ -69,6 +74,10 @@ final class Feedback {
                     before.addLast(l); if (before.size() > LOG_BEFORE) before.removeFirst();
                     if (l.contains("[RED]")) { reds.addLast(l); if (reds.size() > LOG_RED) reds.removeFirst(); }
                 }
+                n++;
+                }
+                got.clear();
+                if (raw == null) break;
             }
         } catch (java.io.IOException | RuntimeException e) { return null; }
         StringBuilder h = new StringBuilder(), t = new StringBuilder();
@@ -98,6 +107,72 @@ final class Feedback {
             ts = at + cutTail(t.toString(), room - at.length());
         }
         return (h + mid + ts).trim();
+    }
+
+    /** 3DECKER-NX: a log's lines with each run of a repeated line or block of up to MAX lines (the same apart from a logcat time/pid prefix) as its
+     *  first copy and a line "[… the 6 lines above repeat 98 more times]": spam (report #65, a block of six hid npad lines filling the whole tail)
+     *  no longer pushes out what matters. Crash and [RED] lines always come as they are. Lines wait in pending (at most MAX) until known not to start a run */
+    static final class Repeats {
+        static final int MAX = 8;
+        private static final Pattern PREFIX = Pattern.compile("^\\s*(?:\\[\\s*\\d+\\.\\d+\\]\\s*)?(?:\\d{2,4}-\\d\\d(?:-\\d\\d)?[ T])?(?:\\d\\d:\\d\\d:\\d\\d(?:[.,]\\d+)?\\s+)?(?:\\d+\\s+\\d+\\s+[VDIWEFA]\\s+)?");
+        private final java.util.ArrayDeque<String> seen = new java.util.ArrayDeque<>();   // keys of the last MAX lines given out
+        private final java.util.ArrayList<String> pending = new java.util.ArrayList<>(), pendingKeys = new java.util.ArrayList<>();   // raw lines not given out yet, their keys
+        private java.util.List<String> block;   // the repeating block's keys while in a run, else null
+        private final java.util.ArrayList<String> part = new java.util.ArrayList<>();   // raw lines of a copy matched so far
+        private int more;   // whole copies after the first
+
+        static String key(String l) { return PREFIX.matcher(l).replaceFirst("").trim(); }
+        private static boolean kept(String l) { return l.contains("[dm] CRASH") || l.contains("[RED]"); }
+
+        void add(String l, java.util.List<String> out) {
+            if (kept(l)) { finish(out); give(l, out); return; }
+            if (block != null) {
+                if (key(l).equals(block.get(part.size()))) { part.add(l); if (part.size() == block.size()) { more++; part.clear(); } return; }
+                java.util.List<String> back = endRun(out);
+                for (String b : back) add(b, out);
+                add(l, out); return;
+            }
+            pending.add(l); pendingKeys.add(key(l));
+            java.util.List<String> all = new java.util.ArrayList<>(seen);
+            all.addAll(pendingKeys);
+            for (int q = 1; q <= MAX && q <= pending.size(); q++) {
+                if (2 * q > all.size()) break;
+                if (!all.subList(all.size() - q, all.size()).equals(all.subList(all.size() - 2 * q, all.size() - q))) continue;
+                java.util.List<String> lead = new java.util.ArrayList<>(pending.subList(0, pending.size() - q));
+                pending.clear(); pendingKeys.clear();
+                for (String p : lead) give(p, out);
+                block = new java.util.ArrayList<>(all.subList(all.size() - q, all.size())); more = 1; part.clear();
+                return;
+            }
+            if (pending.size() > MAX) { pendingKeys.remove(0); give(pending.remove(0), out); }
+        }
+
+        /** The end of the log, or a line kept as it is: the run's count, then the lines still waiting */
+        void finish(java.util.List<String> out) {
+            java.util.List<String> back = block != null ? endRun(out) : new java.util.ArrayList<>();
+            java.util.List<String> wait = new java.util.ArrayList<>(pending);
+            pending.clear(); pendingKeys.clear();
+            for (String p : wait) give(p, out);
+            for (String b : back) give(b, out);
+        }
+
+        private java.util.List<String> endRun(java.util.List<String> out) {
+            int p = block.size();
+            if (more * p >= 2) give(p == 1 ? "[… the line above repeats " + more + (more == 1 ? " more time]" : " more times]")
+                    : "[… the " + p + " lines above repeat " + more + (more == 1 ? " more time]" : " more times]"), out);
+            else give(seenLast(), out);   // one copy of one line: the line itself
+            block = null;
+            java.util.List<String> back = new java.util.ArrayList<>(part); part.clear();
+            return back;
+        }
+
+        private String last;
+        private String seenLast() { return last; }
+
+        private void give(String l, java.util.List<String> out) {
+            out.add(l); last = l;
+            seen.addLast(key(l)); if (seen.size() > MAX) seen.removeFirst();
+        }
     }
 
     private static String cutTail(String ts, int room) {

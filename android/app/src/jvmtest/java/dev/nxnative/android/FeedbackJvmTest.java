@@ -50,6 +50,25 @@ public final class FeedbackJvmTest {
             int at = y.indexOf("CRASH sig=11");
             System.out.println("logpre\t" + (at >= 0) + " " + y.contains("[dm] bt: main+0x1") + " " + (y.indexOf("last line before") > at) + " " + y.contains("late red line")
                     + " " + y.contains("early red line") + " " + y.contains("step 2999 ok") + " " + !y.contains("step 2900 ok") + " " + (y.length() <= Feedback.LOG_MAX));
+            // spam (report #65): a block of six lines repeated hundreds of times, with logcat time/pid prefixes, between the useful lines
+            StringBuilder m = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");
+            for (int i = 0; i < 100; i++) m.append("[dm] boot ").append(i).append('\n');
+            m.append("[dm] useful one\n");
+            for (int k = 0; k < 2; k++) {
+                for (int i = 0; i < 400; i++) for (int j = 2; j < 8; j++)
+                    m.append(String.format("12-20 10:%02d:%02d.%03d  4321  %d I nx: [dm] hid: the game disconnects npad 0x%d (player %d) /storage/emulated/0/x.nsp%n", i / 60, i % 60, j * 7, 4400 + j, j, j + 1));
+                m.append(k == 0 ? "[dm] useful two\n" : "[dm] [RED] vk: useful red\n");
+            }
+            for (int i = 0; i < 50; i++) m.append("[dm] same line\n");
+            m.append("[dm] useful three\n");
+            java.nio.file.Files.write(log.toPath(), m.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String z = Feedback.logExcerpt(log);
+            log.delete();
+            int npad = z.split("disconnects npad", -1).length - 1;
+            System.out.println("logspam\t" + z.contains("useful one") + " " + z.contains("useful two") + " " + z.contains("useful red") + " " + z.contains("useful three")
+                    + " " + z.contains("[dm] boot 99") + " " + (npad == 12) + " " + z.contains("[… the 6 lines above repeat 399 more times]")
+                    + " " + z.contains("[… the line above repeats 49 more times]") + " " + !z.contains("/storage") + " " + (z.length() <= Feedback.LOG_MAX)
+                    + " " + (z.indexOf("useful one") < z.indexOf("useful two") && z.indexOf("useful two") < z.indexOf("useful red") && z.indexOf("useful red") < z.indexOf("useful three")));
             System.out.println("sendlog\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a\nb").endsWith(",\"log\":\"a\\nb\"}"));
         } catch (java.io.IOException e) { throw new RuntimeException(e); }
     }

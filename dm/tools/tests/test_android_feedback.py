@@ -57,6 +57,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logx'], ' '.join(['true'] * 11))
         self.assertEqual(out['sendlog'], 'true')
         self.assertEqual(out['logpre'], ' '.join(['true'] * 8))   # the lines before a crash and its [RED] lines, past a long thread dump
+        self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 
 
 if __name__ == '__main__':
