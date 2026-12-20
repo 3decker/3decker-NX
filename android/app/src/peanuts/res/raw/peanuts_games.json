@@ -249,7 +249,8 @@
     "0100F0C011A68000",
     "01009D60076F6000",
     "0100D250083B4000",
-    "010001000EB0C000"
+    "010001000EB0C000",
+    "01007BA01B9B2000"
   ],
   "games": [
     {
@@ -4127,6 +4128,26 @@
       "aka": [],
       "profile": "dm/games/01007E301AA90000/game.tsv",
       "note": "dm/games/01007E301AA90000/README.md"
+    },
+    {
+      "title_id": "01007BA01B9B2000",
+      "name": "Pummel Party",
+      "profile_name": "Pummel Party",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.14.1i"
+        }
+      ],
+      "readme_update": "1.14.1i",
+      "package": "v65536",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01007BA01B9B2000/game.tsv",
+      "note": "dm/games/01007BA01B9B2000/README.md"
     },
     {
       "title_id": "01007820196A6000",
