@@ -1156,12 +1156,7 @@ static int64_t img_serve(mount_t *m, int64_t k, const char *path) {
             got_header = m->img->reader(m->img->aux, ent->a, 0, h, sizeof h) == sizeof h;
         } else if (f & IMG_ENT_ZSTD) {
             char why[400] = "";
-            const uint8_t *zbytes = nup_z_get(m->img, ent->a, why, sizeof why);
-            if (zbytes) {
-                memcpy(h, zbytes, 4);
-                nup_z_put(m->img, ent->a);
-                got_header = 1;
-            }
+            got_header = nup_z_read(m->img, ent->a, 0, h, 4, why, sizeof why);
         } else {
             got_header = romfs_image_read(m->img->fd, h, 4, (off_t)ent->a);
         }
@@ -1192,9 +1187,9 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
             LOG("[RED] fs %s is marked damaged in its image (it failed a hash check when the image was made); its bytes may be wrong", path);
         if ((k = img_serve(&g_mnt[mi], k, path)) < 0) return RES_PATH_NOT_FOUND;
         ent = &g_mnt[mi].img->e[k];
-        if (img_flags(ent) & IMG_ENT_ZSTD) {   // a compressed file of a NUP package: decompressed now, held until CloseFile
+        if (img_flags(ent) & IMG_ENT_ZSTD) {   // a compressed file of a NUP package: decompressed now and held until CloseFile, or read by blocks (nup_z_open)
             char why[400] = "";
-            if (!nup_z_get(g_mnt[mi].img, ent->a, why, sizeof why)) { LOG("[RED] fs %s: cannot decompress it from %s: %s", path, ((nup_aux *)g_mnt[mi].img->aux)->what, why); return RES_FAIL; }
+            if (!nup_z_open(g_mnt[mi].img, ent->a, why, sizeof why)) { LOG("[RED] fs %s: cannot decompress it from %s: %s", path, ((nup_aux *)g_mnt[mi].img->aux)->what, why); return RES_FAIL; }
         }
         *out = FH_OUT(IMG_HANDLE(mi, k));
         fs_stat_note(0, fst0, 0);
@@ -1231,13 +1226,10 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
         fd = image->fd; base = (int64_t)x->a;
         sz = off < 0 || (uint64_t)off >= x->b ? 0 : (size_t)(x->b - off) < sz ? (size_t)(x->b - off) : sz;
         if (sz && (img_flags(x) & IMG_ENT_ZSTD)) {
-            // Keep a reference through the copy even if the game closed its handle. All readers share the accounting below.
+            // nup_z_read holds the bytes through the copy even if the game closed its handle. All readers share the accounting below.
             char why[400] = "";
-            const uint8_t *src = nup_z_get(image, x->a, why, sizeof why);
-            if (!src) { LOG("[RED] fs ReadFile: cannot decompress a file of %s: %s", ((nup_aux *)image->aux)->what, why); return RES_FAIL; }
             dm_guest_write_prepare(buf, sz);
-            memcpy(buf, src + off, sz);
-            nup_z_put(image, x->a);
+            if (!nup_z_read(image, x->a, (uint64_t)off, buf, sz, why, sizeof why)) { LOG("[RED] fs ReadFile: cannot decompress a file of %s: %s", ((nup_aux *)image->aux)->what, why); return RES_FAIL; }
             got = sz;
         }
     }
@@ -1322,7 +1314,7 @@ HLE_FORCE("_ZN2nn2fs9FlushFileENS0_10FileHandleE", "fsp-srv; host writes are alr
 HLE_FORCE("_ZN2nn2fs9CloseFileENS0_10FileHandleE", "fsp-srv → close(2)", void, h_fs_CloseFile, uint64_t h) { dm_thread_service_request(); h = FH_IN(h);
     if (h && IMG_H(h)) {   // an image entry holds no descriptor; a compressed NUP file gives back the bytes its open held
         const img_ent *x = &g_mnt[IMG_M(h)].img->e[IMG_K(h)];
-        if (img_flags(x) & IMG_ENT_ZSTD) nup_z_put(g_mnt[IMG_M(h)].img, x->a);
+        if (img_flags(x) & IMG_ENT_ZSTD) nup_z_close(g_mnt[IMG_M(h)].img, x->a);
         return; }
     if (!h) return;   // the null handle after a failed open (see ReadFile): do not touch fd 0
     g_fmode[(int)h & 0xffff] = 0; atomic_store(&g_ftxn[(int)h & 0xffff], 0);

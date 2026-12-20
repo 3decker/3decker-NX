@@ -170,6 +170,8 @@ final class Nup {
     final List<Pkg> packages;
     private final long offDir, offFile, offKids;
     private byte[] synth;   // an NSP's TOC (Nsp.build); null for a .nup, whose TOC is read from the file
+    /** Where the extents end: -1 the file's end; the TOC's start in the trailing layout (read) */
+    long extentEnd = -1;
 
     private Nup(File file, String identity, long fileSize, long tocOffset, long tocSize, long blobOffset, long dirCount, long fileCount, long poolOff, long poolSize,
                 List<Pkg> packages) {
@@ -288,9 +290,12 @@ final class Nup {
             long tocOff = u64(sb, 8), tocSize = u64(sb, 0x10), blob = u64(sb, 0x38), size = u64(sb, 0x40);
             long pkgCount = u32(sb, 0x48), flags = u32(sb, 0x4C);
             if (headerSize < 0x80) throw new IOException(f.getName() + ": header size " + headerSize);
-            if (tocOff != headerSize) throw new IOException(f.getName() + ": the TOC is not right after the header");
-            if ((blob & 15) != 0 || tocSize < 0x30 || blob < tocOff + tocSize) throw new IOException(f.getName() + ": the TOC and blob offsets do not fit");
-            if (size != len) throw new IOException(f.getName() + " is " + len + " bytes, its header says " + size + ": it is incomplete (still being copied?) or damaged");
+            // The other layout (other NUP packers, which also write codec 2, Lz4b): the extents right after the header and the TOC last, ending the file (blob = its
+            // end; the header's size field then counts the content, not the file). Its TOC is still checked against its SHA-256 when a .nup is verified (Cherry Native 1.2.0)
+            boolean trailing = tocOff > headerSize && tocSize >= 0x30 && tocOff + tocSize == len && blob == len;
+            if (!trailing && tocOff != headerSize) throw new IOException(f.getName() + ": the TOC is not right after the header");
+            if (!trailing && ((blob & 15) != 0 || tocSize < 0x30 || blob < tocOff + tocSize)) throw new IOException(f.getName() + ": the TOC and blob offsets do not fit");
+            if (!trailing && size != len) throw new IOException(f.getName() + " is " + len + " bytes, its header says " + size + ": it is incomplete (still being copied?) or damaged");
             if (flags != 0) throw new IOException(f.getName() + " has flags " + flags + " this app does not know");
             if (pkgCount < 1 || pkgCount > 65536) throw new IOException(f.getName() + " has " + pkgCount + " packages");
             if (0x30 + 0x40 * pkgCount > tocSize) throw new IOException(f.getName() + ": the package records do not fit in the TOC");
@@ -332,7 +337,8 @@ final class Nup {
                 if (kind == BASE) bases++;
                 pk.add(p);
             }
-            Nup n = new Nup(f, r.key, len, tocOff, tocSize, blob, dirs, files, poolOff, poolSize, pk);
+            Nup n = new Nup(f, r.key, len, tocOff, tocSize, trailing ? headerSize : blob, dirs, files, poolOff, poolSize, pk);
+            if (trailing) n.extentEnd = tocOff;
             if (bases > 1) n.classifyBases(verify);
             return n;
         }
@@ -489,8 +495,9 @@ final class Nup {
         byte[] b = toc(r, offFile + 0x50 * fi, 0x50);
         long size = u64(b, 8), eo = u64(b, 0x10), es = u64(b, 0x18);
         int codec = b[0x40] & 0xff;
-        if (codec > 1) throw new IOException(file.getName() + ": a file of codec " + codec + ", which this app does not read");
-        if (es > 0 && (eo < blobOffset || eo + es > fileSize || eo + es < eo)) throw new IOException(file.getName() + ": a file's extent is outside the blob region");
+        if (codec > 2) throw new IOException(file.getName() + ": a file of codec " + codec + ", which this app does not read");
+        long hi = extentEnd >= 0 ? extentEnd : fileSize;
+        if (es > 0 && (eo < blobOffset || eo + es > hi || eo + es < eo)) throw new IOException(file.getName() + ": a file's extent is outside the blob region");
         return new Node(false, fi, name(r, u32(b, 0), u32(b, 4)), size, eo, es, codec, Arrays.copyOfRange(b, 0x20, 0x40), 0, 0);
     }
 
@@ -555,7 +562,7 @@ final class Nup {
                 int at = (i - first) * 0x50;
                 int codec = page[at + 0x40] & 0xff;
                 long size = u64(page, at + 8);
-                if (codec > 1 || size < 0) return -1;
+                if (codec > 2 || size < 0) return -1;
                 if (codec == 1) largest = Math.max(largest, size);
             }
             return p.compressedMax = largest;
@@ -641,6 +648,12 @@ final class Nup {
                 out = new byte[n];
                 r.read(f.extentOffset, out, 0, n);
                 if (max >= 0) return out;
+            } else if (f.codec == 2) {   // LZ4B (Cherry Native 1.2.0)
+                byte[] z = new byte[(int) f.extentSize];
+                r.read(f.extentOffset, z, 0, z.length);
+                out = Lz4b.decode(z, 0, z.length, f.size, max);
+                if (max >= 0) return out;
+                if (out.length != f.size) throw new IOException(f.name + ": decompressed to " + out.length + " bytes, the TOC says " + f.size);
             } else {
                 if (max >= 0) {   // a head (an NSO's build ID, 0x60 bytes of a module of tens of MiB): only the extent's first pieces, not the whole compressed file (Forgejo #214, second path)
                     for (long take = Math.min(f.extentSize, HEAD_EXTENT); ; take = Math.min(f.extentSize, take * 4)) {
@@ -691,6 +704,12 @@ final class Nup {
                     r.read(f.extentOffset + at, buf, 0, k);
                     sink.accept(buf, 0, k);
                 }
+            } else if (f.codec == 2) {   // LZ4B (Cherry Native 1.2.0)
+                if (f.extentSize > Integer.MAX_VALUE - 16) throw new IOException(f.name + " is too large to read into memory");
+                byte[] z = new byte[(int) f.extentSize];
+                r.read(f.extentOffset, z, 0, z.length);
+                Lz4b.decodeTo(z, 0, z.length, f.size, -1, sink::accept);
+                if (n[0] != f.size) throw new IOException(f.name + ": decompressed to " + n[0] + " bytes, the TOC says " + f.size);
             } else {
                 if (f.extentSize > Integer.MAX_VALUE - 16) throw new IOException(f.name + " is too large to read into memory");
                 byte[] z = new byte[(int) f.extentSize];
