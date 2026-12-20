@@ -9,7 +9,7 @@ The HD Remaster. Base game 1.0.0 (v0), SDK 5.4.0. Capcom's MT Framework on NVN. 
 | Setting | Where | Why |
 |---|---|---|
 | 4 GB layout: `mem_reserve 0x100000000`, `mem_alias 0x10000000`, `mem_stack 0x10000000`, `app_pool 0xCD500000`, `sys_resource 0x0` | [`game.tsv`](game.tsv) | the NPDM declares no system resource: `main` sets a heap of at most the pool − 64 MB (a 3,328 MB heap region), as the survey's provisional profile gave it |
-| `tex_flush_upload on`, `tex_dirty_upload on`, `depth_mode zero` | `game.tsv` | taken from The Great Ace Attorney Chronicles ([010036E00FB20000](../010036E00FB20000/README.md)), the other MT Framework game; not tried without them |
+| `depth_mode zero` | `game.tsv` | taken from The Great Ace Attorney Chronicles ([010036E00FB20000](../010036E00FB20000/README.md)), the other MT Framework game; not tried without it. Its `tex_flush_upload` / `tex_dirty_upload` rows are not carried: the texture follow rule (`DM_VK_TEX_FOLLOW`, default 1) takes those textures for every game, and Ace Attorney dropped them (#2110) |
 | `romfs_marker nativeNXx64/sa/NX_64/root.arc` | `game.tsv` | the archive with the engine's root shader package, as in Ace Attorney |
 
 ## Files and shaders
