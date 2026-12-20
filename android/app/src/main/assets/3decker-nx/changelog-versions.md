@@ -8,6 +8,7 @@
 - **Más textos traducidos:** los avisos cortos de la app (unos 120) ya salen en español y portugués.
 - **Drivers:** la página principal de drivers también comprueba que el archivo descargado es el que publica GitHub.
 - **Versión Mali:** las texturas ya no se vuelven a subir en cada cuadro en juegos como Trails in the Sky (un arreglo que la versión Adreno ya tenía).
+- **Versión Mali:** si la pantalla se queda atascada (1 imagen por segundo), la app la rehace sola en vez de seguir así el resto de la partida.
 - **Switch 2:** la lectura de archivos grandes ya no falla cuando la memoria del juego se protege a la vez (un arreglo que Switch 1 ya tenía).
 - **«Necesitamos más información»:** si la ventana se cerraba sin responder (al girar o plegar el teléfono), vuelve a salir la próxima vez que abras la app.
 
