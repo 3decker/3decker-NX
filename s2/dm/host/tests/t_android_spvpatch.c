@@ -633,6 +633,56 @@ int main(void) {
         x = vka_spv_i64_ptr(SPV_TRI_VERT, n, &xn, &sites, err, sizeof err);
         CHECK(!x && !err[0], "the selftest vertex shader declares no Int64: nothing to do (%s)", err); free(x);
     }
+    {   // vka_spv_warp_shared (profile warp_shared_order, after Lichii 42f94b8d7e): a compute module's Workgroup load after a Workgroup store gets a subgroup memory barrier, one
+        // after a guest barrier none, and a load a store reaches over a loop's back edge one; the scope constant is added, the semantics one (0x108) reused. Hand-assembled
+        static const uint32_t WS_STORE_LOAD[101] = {
+            0x07230203, 0x00010300, 0x00000000, 0x0000001e, 0x00000000, 0x00020011, 0x00000001, 0x0003000e, 0x00000000, 0x00000001, 0x0005000f, 0x00000005,
+            0x0000000b, 0x6e69616d, 0x00000000, 0x00060010, 0x0000000b, 0x00000011, 0x00000020, 0x00000001, 0x00000001, 0x00020013, 0x00000001, 0x00030021,
+            0x00000002, 0x00000001, 0x00040015, 0x00000003, 0x00000020, 0x00000000, 0x00020014, 0x00000015, 0x0004002b, 0x00000003, 0x00000004, 0x00000000,
+            0x0004002b, 0x00000003, 0x00000005, 0x00000001, 0x0004002b, 0x00000003, 0x00000006, 0x00000004, 0x0004002b, 0x00000003, 0x00000017, 0x00000002,
+            0x0004002b, 0x00000003, 0x00000018, 0x00000108, 0x00030029, 0x00000015, 0x00000016, 0x0004001c, 0x00000007, 0x00000003, 0x00000006, 0x00040020,
+            0x00000008, 0x00000004, 0x00000007, 0x00040020, 0x00000009, 0x00000004, 0x00000003, 0x0004003b, 0x00000008, 0x0000000a, 0x00000004, 0x00050036,
+            0x00000001, 0x0000000b, 0x00000000, 0x00000002, 0x000200f8, 0x0000000c, 0x00050041, 0x00000009, 0x0000000d, 0x0000000a, 0x00000004, 0x00050041,
+            0x00000009, 0x0000000e, 0x0000000a, 0x00000005, 0x0003003e, 0x0000000d, 0x00000005, 0x0004003d, 0x00000003, 0x0000000f, 0x0000000e, 0x0004003d,
+            0x00000003, 0x00000010, 0x0000000e, 0x000100fd, 0x00010038,
+        };
+        static const uint32_t WS_BARRIER[101] = {
+            0x07230203, 0x00010300, 0x00000000, 0x0000001e, 0x00000000, 0x00020011, 0x00000001, 0x0003000e, 0x00000000, 0x00000001, 0x0005000f, 0x00000005,
+            0x0000000b, 0x6e69616d, 0x00000000, 0x00060010, 0x0000000b, 0x00000011, 0x00000020, 0x00000001, 0x00000001, 0x00020013, 0x00000001, 0x00030021,
+            0x00000002, 0x00000001, 0x00040015, 0x00000003, 0x00000020, 0x00000000, 0x00020014, 0x00000015, 0x0004002b, 0x00000003, 0x00000004, 0x00000000,
+            0x0004002b, 0x00000003, 0x00000005, 0x00000001, 0x0004002b, 0x00000003, 0x00000006, 0x00000004, 0x0004002b, 0x00000003, 0x00000017, 0x00000002,
+            0x0004002b, 0x00000003, 0x00000018, 0x00000108, 0x00030029, 0x00000015, 0x00000016, 0x0004001c, 0x00000007, 0x00000003, 0x00000006, 0x00040020,
+            0x00000008, 0x00000004, 0x00000007, 0x00040020, 0x00000009, 0x00000004, 0x00000003, 0x0004003b, 0x00000008, 0x0000000a, 0x00000004, 0x00050036,
+            0x00000001, 0x0000000b, 0x00000000, 0x00000002, 0x000200f8, 0x0000000c, 0x00050041, 0x00000009, 0x0000000d, 0x0000000a, 0x00000004, 0x00050041,
+            0x00000009, 0x0000000e, 0x0000000a, 0x00000005, 0x0003003e, 0x0000000d, 0x00000005, 0x000400e0, 0x00000017, 0x00000017, 0x00000018, 0x0004003d,
+            0x00000003, 0x0000000f, 0x0000000e, 0x000100fd, 0x00010038,
+        };
+        static const uint32_t WS_LOOP[119] = {
+            0x07230203, 0x00010300, 0x00000000, 0x0000001e, 0x00000000, 0x00020011, 0x00000001, 0x0003000e, 0x00000000, 0x00000001, 0x0005000f, 0x00000005,
+            0x0000000b, 0x6e69616d, 0x00000000, 0x00060010, 0x0000000b, 0x00000011, 0x00000020, 0x00000001, 0x00000001, 0x00020013, 0x00000001, 0x00030021,
+            0x00000002, 0x00000001, 0x00040015, 0x00000003, 0x00000020, 0x00000000, 0x00020014, 0x00000015, 0x0004002b, 0x00000003, 0x00000004, 0x00000000,
+            0x0004002b, 0x00000003, 0x00000005, 0x00000001, 0x0004002b, 0x00000003, 0x00000006, 0x00000004, 0x0004002b, 0x00000003, 0x00000017, 0x00000002,
+            0x0004002b, 0x00000003, 0x00000018, 0x00000108, 0x00030029, 0x00000015, 0x00000016, 0x0004001c, 0x00000007, 0x00000003, 0x00000006, 0x00040020,
+            0x00000008, 0x00000004, 0x00000007, 0x00040020, 0x00000009, 0x00000004, 0x00000003, 0x0004003b, 0x00000008, 0x0000000a, 0x00000004, 0x00050036,
+            0x00000001, 0x0000000b, 0x00000000, 0x00000002, 0x000200f8, 0x0000000c, 0x00050041, 0x00000009, 0x0000000d, 0x0000000a, 0x00000004, 0x00050041,
+            0x00000009, 0x0000000e, 0x0000000a, 0x00000005, 0x000200f9, 0x00000011, 0x000200f8, 0x00000011, 0x000400f6, 0x00000013, 0x00000012, 0x00000000,
+            0x000200f9, 0x00000014, 0x000200f8, 0x00000014, 0x0004003d, 0x00000003, 0x00000019, 0x0000000e, 0x0003003e, 0x0000000d, 0x00000019, 0x000200f9,
+            0x00000012, 0x000200f8, 0x00000012, 0x000400fa, 0x00000016, 0x00000011, 0x00000013, 0x000200f8, 0x00000013, 0x000100fd, 0x00010038,
+        };
+        size_t xn = 0; int sites = -1;
+        uint32_t *x = vka_spv_warp_shared(WS_STORE_LOAD, sizeof WS_STORE_LOAD / 4, &xn, &sites, err, sizeof err);
+        CHECK(x && sites == 1 && count_op(x, xn, 225) == 1, "a store then two loads: one barrier, before the first load (%d sites: %s)", sites, err);
+        if (x) { CHECK(x[3] == WS_STORE_LOAD[3] + 1, "one new id (the subgroup scope constant)"); if (val) CHECK(validate(x, xn, "warp shared order"), "valid SPIR-V"); free(x); }
+        x = vka_spv_warp_shared(WS_BARRIER, sizeof WS_BARRIER / 4, &xn, &sites, err, sizeof err);
+        CHECK(!x && !sites && !err[0], "a guest barrier between store and load: nothing to do (%s)", err); free(x);
+        x = vka_spv_warp_shared(WS_LOOP, sizeof WS_LOOP / 4, &xn, &sites, err, sizeof err);
+        CHECK(x && sites == 1, "a load the loop's store reaches over the back edge: one barrier (%d sites: %s)", sites, err);
+        if (x) { if (val) CHECK(validate(x, xn, "warp shared order, loop"), "valid SPIR-V");
+                 size_t yn = 0; int s2 = -1; uint32_t *y = vka_spv_warp_shared(x, xn, &yn, &s2, err, sizeof err);
+                 CHECK(!y && !s2 && !err[0], "an ordered module: nothing more to do (%s)", err); free(y); free(x); }
+        x = vka_spv_warp_shared(SPV_TRI_VERT, n, &xn, &sites, err, sizeof err);
+        CHECK(!x && !err[0], "the selftest vertex shader has no Workgroup memory: nothing to do (%s)", err); free(x);
+    }
     printf("t_android_spvpatch: %s%s\n", g_fail ? "FAILED" : "ok", val ? "" : " (no spirv-val: structure only)");
     return g_fail != 0;
 }

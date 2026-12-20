@@ -59,6 +59,11 @@ aspect	screen
 # 43: native 4:3 (1280x960 / 4:3 world camera via OBS 28-30 + kg175 ScreenLayout UI via 3 cuts and OBS 30|3..5): main only.
 variant	43	main	4:3
 
+# ---- Keyboard ----
+# The game's 0x530-byte keyboard config gets UTF-8 text back on the console whatever its isUseUtf8 byte says; read as UTF-16 the name came back as its first letter
+# (hle_swkbd.c, after Lichii 4ad2ab0f90 / 0c806a781b). Not yet checked on a device here
+swkbd_utf8	on
+
 # ---- Shader split (shader_split.py) ----
 shader_groups	/motor_asset_re/=rdb
 shader_note	Pokemon Pokopia shaders

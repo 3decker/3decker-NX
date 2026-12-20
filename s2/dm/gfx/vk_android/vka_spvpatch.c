@@ -1997,3 +1997,132 @@ fail:
     return NULL;
 #undef FAIL
 }
+
+// ---------- Warp-synchronous shared memory (vka_spv_warp_shared; profile warp_shared_order) ----------
+// NVIDIA guest code reads shared memory words other threads of its warp stored with no barrier in between (warp-synchronous scans and reductions: the warp runs in step).
+// Vulkan orders such accesses only through a barrier, so a device can read a neighbour's word from before its store. Orbitals' Niagara GPU sort lost a quarter of its keys
+// that way on RADV and its aurora sprites read particle indices out of range. Each Workgroup load that a Workgroup store (or an atomic, for a later load) can reach with no
+// barrier on the way, loop back edges included, gets an OpMemoryBarrier(Subgroup, AcquireRelease | WorkgroupMemory) before it; an atomic after a plain store gets one too.
+// A memory barrier, not an execution barrier: it relies on the device running the subgroup in step, which the Vulkan memory model does not promise. A function other
+// than an entry point starts as if a store came just before (its callers are not traced), and a call to a function that writes Workgroup memory counts as a store.
+// After Lichii 42f94b8d7e (shader: order shared loads after warp-synchronous stores, WarpSharedOrderPass); reimplemented on SPIR-V here, no Lichii code copied
+enum { WS_SCWorkgroup = 4, WS_OpFunctionParameter = 55, WS_OpFunctionEnd = 56, WS_OpFunctionCall = 57, WS_OpStore = 62, WS_OpCopyMemory = 63, WS_OpPtrAccessChain = 67,
+       WS_OpInBoundsPtrAccessChain = 70, WS_OpCopyObject = 83, WS_OpBitcast = 124, WS_OpSelect = 169, WS_OpControlBarrier = 224, WS_OpMemoryBarrier = 225,
+       WS_OpAtomicLoad = 227, WS_OpAtomicStore = 228, WS_OpAtomicXor = 242, WS_OpPhi = 245, WS_OpLabel = 248, WS_OpBranch = 249, WS_OpBranchConditional = 250,
+       WS_OpSwitch = 251, WS_OpAtomicFlagTestAndSet = 318, WS_OpAtomicFlagClear = 319, WS_OpAtomicFMinEXT = 5614, WS_OpAtomicFMaxEXT = 5615, WS_OpAtomicFAddEXT = 6035,
+       WS_ScopeSubgroup = 3, WS_Semantics = 0x108 /* AcquireRelease | WorkgroupMemory */ };
+enum { WS_NONE, WS_ATOMIC, WS_STORE };   // the shared accesses that may still be unordered, least to most
+static int ws_atomic(uint32_t op) { return (op >= WS_OpAtomicLoad && op <= WS_OpAtomicXor && op != WS_OpAtomicStore) || op == WS_OpAtomicFlagTestAndSet || op == WS_OpAtomicFMinEXT || op == WS_OpAtomicFMaxEXT || op == WS_OpAtomicFAddEXT; }
+// What instruction i does to Workgroup memory: bit 0 reads it plainly, bit 1 writes it plainly, bit 2 an atomic on it, bit 3 orders it (a barrier); wg[id]: id points into it
+static unsigned ws_kind(const uint32_t *w, size_t i, const uint8_t *wg, uint32_t bound) {
+    uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+#define WSP(k) ((k) < len && w[i + (k)] < bound && wg[w[i + (k)]])
+    if (op == WS_OpControlBarrier || op == WS_OpMemoryBarrier) return 8;
+    if (op == OpLoad) return WSP(3) ? 1 : 0;
+    if (op == WS_OpStore) return WSP(1) ? 2 : 0;
+    if (op == WS_OpCopyMemory) return (WSP(2) ? 1 : 0) | (WSP(1) ? 2 : 0);
+    if (op == WS_OpAtomicStore || op == WS_OpAtomicFlagClear) return WSP(1) ? 2 : 0;
+    if (ws_atomic(op)) return WSP(3) ? 4 : 0;
+#undef WSP
+    return 0;
+}
+// The state past one instruction; *need: a barrier goes before it (as Lichii's Step: loads after any pending access, atomics after a plain store)
+static int ws_step(unsigned k, int callw, int p, int *need) {
+    *need = 0;
+    if (k & 8) return WS_NONE;
+    if (((k & 1) && p != WS_NONE) || ((k & 4) && p == WS_STORE)) { *need = 1; p = WS_NONE; }
+    if ((k & 2) || callw) p = WS_STORE;
+    else if ((k & 4) && p < WS_ATOMIC) p = WS_ATOMIC;
+    return p;
+}
+uint32_t *vka_spv_warp_shared(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn) {
+#define FAIL(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
+    uint8_t *wgp = NULL, *wg = NULL, *fw = NULL, *entry = NULL; size_t *blk = NULL, *bend = NULL; uint32_t *lab = NULL, *bix = NULL; uint8_t *bin = NULL; vec_t o = {0};
+    *sites = 0; if (errn) err[0] = 0;
+    if (nw < 5 || w[0] != 0x07230203) { snprintf(err, errn, "not SPIR-V"); return NULL; }
+    uint32_t bound = w[3];
+    if (!(wgp = calloc(bound, 1)) || !(wg = calloc(bound, 1)) || !(fw = calloc(bound, 1)) || !(entry = calloc(bound, 1)) || !(bix = calloc(bound, 4))) FAIL("out of memory");
+    uint32_t t_u32 = 0, c_scope = 0, c_sem = 0; size_t first_fn = nw; int any = 0;
+    for (size_t i = 5; i < nw;) {   // Workgroup pointer types, the ids of that type, uint and its two constants, the entry points
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw) FAIL("bad instruction at word %zu", i);
+        if (op == OpEntryPoint && len >= 3 && w[i + 2] < bound) entry[w[i + 2]] = 1;
+        else if (op == OpTypeInt && len >= 4 && w[i + 2] == 32 && !w[i + 3] && !t_u32) t_u32 = w[i + 1];
+        else if (op == OpTypePointer && len >= 4 && w[i + 2] == WS_SCWorkgroup && w[i + 1] < bound) wgp[w[i + 1]] = 1;
+        else if (op == OpConstant && len == 4 && w[i + 1] == t_u32 && t_u32) { if (w[i + 3] == WS_ScopeSubgroup && !c_scope) c_scope = w[i + 2]; if (w[i + 3] == WS_Semantics && !c_sem) c_sem = w[i + 2]; }
+        else if ((op == OpVariable || op == OpAccessChain || op == OpInBoundsAccessChain || op == WS_OpPtrAccessChain || op == WS_OpInBoundsPtrAccessChain || op == WS_OpCopyObject
+                  || op == WS_OpBitcast || op == WS_OpSelect || op == WS_OpPhi || op == WS_OpFunctionParameter) && len >= 3 && w[i + 1] < bound && wgp[w[i + 1]] && w[i + 2] < bound) {
+            wg[w[i + 2]] = 1; any = 1;
+        }
+        if (op == OpFunction && first_fn == nw) first_fn = i;
+        i += len;
+    }
+    if (!any) goto none;   // no Workgroup memory: nothing to do
+    for (int changed = 1; changed;) {   // the functions that write Workgroup memory, through their calls too
+        changed = 0; uint32_t f = 0;
+        for (size_t i = first_fn; i < nw; i += w[i] >> 16) {
+            uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+            if (op == OpFunction && len >= 3) f = w[i + 2] < bound ? w[i + 2] : 0;
+            else if (f && !fw[f] && ((ws_kind(w, i, wg, bound) & 6) || (op == WS_OpFunctionCall && len >= 4 && w[i + 3] < bound && fw[w[i + 3]]))) { fw[f] = 1; changed = 1; }
+        }
+    }
+    size_t nblk = 0;
+    for (size_t i = first_fn; i < nw; i += w[i] >> 16) if ((w[i] & 0xffff) == WS_OpLabel) nblk++;
+    if (!(blk = calloc(nblk + 1, sizeof *blk)) || !(bend = calloc(nblk + 1, sizeof *bend)) || !(lab = calloc(nblk + 1, 4)) || !(bin = calloc(nblk + 1, 1))) FAIL("out of memory");
+    // Per function: its blocks (label at blk, terminator at bend), the state each block starts in (bin) by forward iteration to a fixed point, then the output
+    if (!put_n(&o, w, 5)) FAIL("out of memory");
+    uint32_t nb = bound;
+    if (!put_n(&o, w + 5, first_fn - 5)) FAIL("out of memory");
+    if (!t_u32) { t_u32 = nb++; uint32_t x[4] = {4u << 16 | OpTypeInt, t_u32, 32, 0}; if (!put_n(&o, x, 4)) FAIL("out of memory"); }
+    if (!c_scope) { c_scope = nb++; uint32_t x[4] = {4u << 16 | OpConstant, t_u32, c_scope, WS_ScopeSubgroup}; if (!put_n(&o, x, 4)) FAIL("out of memory"); }
+    if (!c_sem) { c_sem = nb++; uint32_t x[4] = {4u << 16 | OpConstant, t_u32, c_sem, WS_Semantics}; if (!put_n(&o, x, 4)) FAIL("out of memory"); }
+    for (size_t i = first_fn; i < nw;) {
+        if ((w[i] & 0xffff) != OpFunction) { if (!put_n(&o, w + i, w[i] >> 16)) FAIL("out of memory"); i += w[i] >> 16; continue; }
+        size_t fstart = i, fend = i; uint32_t fid = (w[i] >> 16) >= 3 ? w[i + 2] : 0; size_t n = 0;
+        for (size_t j = i; j < nw; j += w[j] >> 16) {
+            uint32_t op = w[j] & 0xffff;
+            if (op == WS_OpLabel && (w[j] >> 16) >= 2 && w[j + 1] < bound) { blk[n] = j; lab[n] = w[j + 1]; bix[w[j + 1]] = (uint32_t)n + 1; bin[n] = WS_NONE; bend[n] = j; n++; }
+            else if (n && (op == WS_OpBranch || op == WS_OpBranchConditional || op == WS_OpSwitch || is_term(op))) bend[n - 1] = j;
+            if (op == WS_OpFunctionEnd) { fend = j + (w[j] >> 16); break; }
+        }
+        if (fend == fstart) FAIL("a function without its end");
+        if (n) bin[0] = fid < bound && entry[fid] ? WS_NONE : WS_STORE;
+        for (int changed = 1; changed;) {
+            changed = 0;
+            for (size_t b = 0; b < n; b++) {
+                int p = bin[b], need;
+                for (size_t j = blk[b]; j < bend[b]; j += w[j] >> 16) {
+                    uint32_t op = w[j] & 0xffff;
+                    p = ws_step(ws_kind(w, j, wg, bound), op == WS_OpFunctionCall && (w[j] >> 16) >= 4 && w[j + 3] < bound && fw[w[j + 3]], p, &need);
+                }
+                uint32_t op = w[bend[b]] & 0xffff, len = w[bend[b]] >> 16; const uint32_t *t = w + bend[b];
+                uint32_t succ[64]; int ns = 0;
+                if (op == WS_OpBranch && len >= 2) succ[ns++] = t[1];
+                else if (op == WS_OpBranchConditional && len >= 4) { succ[ns++] = t[2]; succ[ns++] = t[3]; }
+                else if (op == WS_OpSwitch && len >= 3) { succ[ns++] = t[2]; for (uint32_t k = 4; k < len && ns < 64; k += 2) succ[ns++] = t[k]; if ((len - 3) % 2) FAIL("a switch with wide literals"); }
+                for (int s = 0; s < ns; s++) { uint32_t c = succ[s] < bound ? bix[succ[s]] : 0; if (c && c <= n && lab[c - 1] == succ[s] && bin[c - 1] < p) { bin[c - 1] = (uint8_t)p; changed = 1; } }
+                if (ns == 64) FAIL("a switch with more than 63 cases");
+            }
+        }
+        size_t b = 0; int p = WS_NONE, need;
+        for (size_t j = fstart; j < fend; j += w[j] >> 16) {
+            uint32_t op = w[j] & 0xffff;
+            if (b < n && j == blk[b]) p = bin[b++];
+            p = ws_step(ws_kind(w, j, wg, bound), op == WS_OpFunctionCall && (w[j] >> 16) >= 4 && w[j + 3] < bound && fw[w[j + 3]], p, &need);
+            if (need) { uint32_t x[3] = {3u << 16 | WS_OpMemoryBarrier, c_scope, c_sem}; if (!put_n(&o, x, 3)) FAIL("out of memory"); (*sites)++; }
+            if (!put_n(&o, w + j, w[j] >> 16)) FAIL("out of memory");
+        }
+        i = fend;
+    }
+    if (!*sites) goto none;
+    o.w[3] = nb;
+    free(wgp); free(wg); free(fw); free(entry); free(blk); free(bend); free(lab); free(bix); free(bin);
+    *out_nw = o.n; return o.w;
+none:
+    free(wgp); free(wg); free(fw); free(entry); free(blk); free(bend); free(lab); free(bix); free(bin); free(o.w);
+    return NULL;
+fail:
+    free(wgp); free(wg); free(fw); free(entry); free(blk); free(bend); free(lab); free(bix); free(bin); free(o.w); *sites = 0;
+    return NULL;
+#undef FAIL
+}

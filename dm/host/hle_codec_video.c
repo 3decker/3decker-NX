@@ -59,6 +59,7 @@ typedef struct {
     uint32_t pend[CV_BUFS], phead, pcount;    // released, waiting for a picture
     vpx_image_t *held[CV_HOLDMAX]; int64_t held_ts[CV_HOLDMAX]; uint8_t held_eos[CV_HOLDMAX]; int nheld;
     int eos_pending;
+    int stopped;   // Stop came and Start not yet (cv_stop_fences): fences of buffers released meanwhile are passed at once
     int seq, skipped; uint64_t stream_pkts;   // DM_MOVIE_SKIP: the decoder's place in the session; the stream was ended by it (later packets dropped until Stop / Flush); packets since Stop / Flush
     int ref_pending; int64_t ref_ts; uint64_t ref_size;   // the last packet refused (CV_BUSY), until a packet is taken: that one sent again, or another (the refused one lost)
     struct {   // DM_CODEC_STATS (=1): one log line every 5 s of a stream (cv_stat_*)
@@ -475,11 +476,33 @@ static Result cv_dec_reset(void *t) {   // Stop / Flush: pictures not yet given 
     pthread_mutex_unlock(&d->mu);
     return 0;
 }
+// Fences after Stop (DM_CODEC_STOP_FENCES=1; off by default here: no Switch 1 game is known to need it). A game that keeps releasing output buffers after Stop and waits
+// on their sync handles before Finalize never sees them signalled, since no picture fills them while the decoder is stopped (Kirby Air Riders' menu freeze on the Switch 2
+// side, s2/dm/host/hle_codec_video.c, profile video_stop_fences). While stopped, every handle given out is passed (filled_gen = gen; the buffer stays unfilled), at Stop for
+// the ones out already and at each Release until Start. After Lichii 84a8aea2b2 (nx2:vdec); behaviour reimplemented, no Lichii code copied
+static int cv_stop_fences(void) { static int v = -1; if (v < 0) { const char *e = getenv("DM_CODEC_STOP_FENCES"); v = e && *e && *e != '0'; } return v; }
+static int cv_pass_fence(cv_dec *d, uint32_t i) {   // decoder lock held: buffer i's handles read as reached; 1 when one was waiting
+    typeof(d->buf[0]) *b = &d->buf[i];
+    if (!b->reg || b->filled_gen >= b->gen) return 0;
+    b->filled_gen = b->gen; spt_fire(d, i);
+    return 1;
+}
+static Result cv_dec_stop(void *t) {
+    Result r = cv_dec_reset(t);
+    cv_dec *d = cv_of(t); if (!d || !cv_stop_fences()) return r;
+    pthread_mutex_lock(&d->mu);
+    int n = 0; d->stopped = 1;
+    for (uint32_t i = 0; i < CV_BUFS; i++) n += cv_pass_fence(d, i);
+    pthread_mutex_unlock(&d->mu);
+    if (n) LOG("[codec] decoder %u: Stop passed the sync handles of %d unfilled buffers (DM_CODEC_STOP_FENCES)", d->id, n);
+    return r;
+}
 // A started decoder that has room takes packets, whatever became of the signal Initialize gave. Mario Tennis Fever's player (nro0+0xd19d18) clears that one and drops it while it is not yet started,
 // then counts only later signals: with none at Start it never sent a packet, and every movie stayed black, with the game waiting behind it
 static Result cv_dec_start(void *t) {
     cv_dec *d = cv_of(t); if (!d) return CV_R(2004);
     pthread_mutex_lock(&d->mu);
+    d->stopped = 0;
     if (d->event && cv_load(d) < cv_ready_at(d)) hle_signal_system_event(d->event);
     pthread_mutex_unlock(&d->mu);
     return 0;
@@ -668,6 +691,7 @@ static void cv_dec_rel(void *t, uint32_t i, cv_sync sync) {
     if (d->pcount < CV_BUFS) { d->pend[(d->phead + d->pcount) % CV_BUFS] = i; d->pcount++; }
     if (d->fcount < 8) { d->fifo[(d->fhead + d->fcount) % 8] = i; d->fcount++; } else LOG("[RED] nn::codec: acquirable queue full at release %u", i);
     drain(d, 0);
+    if (d->stopped && !d->buf[i].filled) cv_pass_fence(d, i);   // released after Stop: no picture comes until Start (cv_stop_fences)
     pthread_mutex_unlock(&d->mu);
 }
 static Result cv_dec_props(uint16_t *w, uint16_t *h, uint16_t *cw, uint16_t *ch, int64_t *ts, bool *eos, void *t, uint32_t i) {
@@ -696,7 +720,7 @@ static Result cv_dec_encrypted(void) { static int once; if (!once++) LOG("[RED] 
     HLE_FORCE(s_reg, "a buffer of the host decoder, acquirable at once", Result, h_cv_##tag##reg, void *t, uint32_t i, void *pool, uint32_t pidx) { return cv_dec_reg(t, i, pool, pidx); } \
     HLE_FORCE(s_unreg, "the buffer leaves the host decoder", Result, h_cv_##tag##unreg, void *t, uint32_t i) { return cv_dec_unreg(t, i); } \
     HLE_FORCE(s_start, "the host decoder decodes on submission; ready for packets from here on", Result, h_cv_##tag##start, void *t) { return cv_dec_start(t); } \
-    HLE_FORCE(s_stop, "drops undelivered pictures", Result, h_cv_##tag##stop, void *t) { return cv_dec_reset(t); } \
+    HLE_FORCE(s_stop, "drops undelivered pictures", Result, h_cv_##tag##stop, void *t) { return cv_dec_stop(t); } \
     HLE_FORCE(s_flush, "drops undelivered pictures", Result, h_cv_##tag##flush, void *t) { return cv_dec_reset(t); } \
     HLE_FORCE(s_ev, "signalled while the host decoder takes packets", Result, h_cv_##tag##event, void **out, void *t) { return cv_dec_event(out, t); } \
     HLE_FORCE(s_sub, "decodes the packet on the submitting thread", Result, h_cv_##tag##submit, uint64_t *out, void *t, const void *data, uint64_t size, int64_t ts, bool eos) { return cv_dec_submit(out, t, data, size, ts, eos); } \

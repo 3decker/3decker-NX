@@ -40,7 +40,7 @@ void dm_applet_enter(const char *name) { (void)name; }   // hle_oe.c: ShowKeyboa
 void dm_applet_leave(void) {}
 void guest_clock_freeze_for(int reason, int on) { (void)reason; (void)on; }   // the real implementation is in hle_os.c; the unit test does not care about the clock
 int main(void) {
-    unsetenv("DM_KBD");
+    unsetenv("DM_KBD"); setenv("DM_SWKBD_UTF8", "0", 1);   // the cases below follow isUseUtf8, whatever the profile built in (swkbd_utf8)
     static const uint16_t hero[] = {'H', 'e', 'r', 'o'};
 
     printf("1 OK, UTF-8 output (what the game actually uses)\n");
@@ -105,6 +105,14 @@ int main(void) {
         mkarg(1, 16, hero, 4); memcpy(arg + 0x4d0 + 8, &sz, 8); g_ret = 1; g_reply = "x"; swkbd_show(&str, arg, stub);
         CHECK(g_called == 1 && !strcmp(g_init, "Hero"), "a text inside the buffer's size decoded as '%s', expected Hero", g_init);
     }
+
+    printf("9 profile swkbd_utf8 (DM_SWKBD_UTF8=1): UTF-8 back with isUseUtf8 = 0, as a 0x530-byte config on the console (after Lichii 4ad2ab0f90)\n");
+    setenv("DM_SWKBD_UTF8", "1", 1);
+    mkarg(0, 16, hero, 0); g_ret = 1; g_reply = "Pi\xE5\x90\x8D";
+    r = swkbd_show(&str, arg, stub);
+    static const uint8_t w9[] = {'P', 'i', 0xE5, 0x90, 0x8D, 0};
+    CHECK(r == 0 && bytes_eq(w9, sizeof w9), "forced UTF-8 write-back bytes differ");
+    unsetenv("DM_SWKBD_UTF8");
 
     printf("%s: %d/%d\n", fails ? "FAILED" : "all passed", checks - fails, checks);
     return fails != 0;

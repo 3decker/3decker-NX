@@ -125,6 +125,8 @@ The first boot shows the language list: `A`, `LUp`, `A` picks English. The chara
 
 ## Open
 
+- Open (2026-12-19), unchecked on a device: the keyboard's text now goes back as UTF-8 whatever the game's isUseUtf8 byte holds (profile `swkbd_utf8 on`, `hle_swkbd.c`), as the console does for this game's 0x530-byte keyboard config (Lichii 4ad2ab0f90: read as UTF-16 the name came back as its first letter). If the byte was already 1 nothing changes. A player: name the character (and anything else typed in) with a few letters and check the whole name shows in the game; `DM_SWKBD_UTF8=0` is the earlier behaviour.
+
 - The picture has not been compared with a Switch 2. The user's playtest found it fine. Sunlit ground matches published iPhone shots of the game. Shaded ground and walls are lavender. The player carries fine contour lines, already present in colour target 5435, which may be the material. In some moving shots far blocks showed through near ones; this has not been rechecked since the fixes below.
 - Only the first area has been played on this build. A new save written through the game has not been checked: the 31-minute playtest wrote none.
 - An IPA has not been built. A full iOS shader build would be needed first.

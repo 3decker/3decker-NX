@@ -29,6 +29,10 @@ zip_store	.bk2:.pak:.ttf:.txt:.ucas:.utoc:.metallib
 # The game sets near-zero NVN depth (nvnDeviceSetDepthMode); offline pipeline bases use main0_z.
 depth_mode	zero
 
+# Warp-synchronous shared memory (the Niagara GPU sort's digit histogram, the aurora): a subgroup memory barrier before each shared load a shared store reaches with no barrier
+# between (vka_spvpatch.c vka_spv_warp_shared, after Lichii 42f94b8d7e). Not yet checked on a device here
+warp_shared_order	on
+
 # ---- Memory ----
 # Unreal Engine 5.6: nninitStartup reserves one 62 GB region for the engine; the rewriter's engine-wide rules cut the FMallocBinned3 constructor call (the host runs Unreal's heap on a malloc zone,
 # dm/tools/ue_malloc.py, hle_uemalloc.c) and give the region what the alias region has room for (dm/tools/ue_region.py, hle_svc.c), after the SDK's node area cut to 62 MB (sdk_patches.py, the

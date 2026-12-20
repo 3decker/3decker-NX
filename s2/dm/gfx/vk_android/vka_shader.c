@@ -607,6 +607,21 @@ static void fs_nan_zero(uint64_t key, uint32_t **w, size_t *nb) {
     static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("pixel shader %016llx: NaN / infinite colour outputs written as 0 at %d stores (profile fs_nan_zero / DM_VK_FS_NAN_ZERO)", (unsigned long long)key, sites);
     free(*w); *w = o; *nb = on * 4;
 }
+// Profile warp_shared_order: every library module that uses Workgroup memory gets a subgroup memory barrier before each shared load a shared store reaches with no barrier
+// between (vka_spv_warp_shared): NVIDIA guest code's warp-synchronous scans and reductions read words their warp's other threads just stored. Orbitals' GPU particle sort
+// (the aurora), after Lichii 42f94b8d7e. DM_VK_WARP_SHARED (restart; read once): 0 = off, 1 = on for any game
+static int warp_shared_on(void) {
+    static int on = -1;
+    if (on < 0) { const char *e = getenv("DM_VK_WARP_SHARED"); on = e && *e ? strcmp(e, "0") != 0 : DM_GAME_WARP_SHARED_ORDER;
+                  if (on) VLOG("warp-synchronous shared memory: shared loads after shared stores get a subgroup memory barrier (%s)", e && *e ? "DM_VK_WARP_SHARED=1" : "profile warp_shared_order; DM_VK_WARP_SHARED=0: off"); }
+    return on;
+}
+static void warp_shared(uint64_t key, uint32_t **w, size_t *nb) {
+    size_t on = 0; int sites = 0; char e[200] = ""; uint32_t *o = vka_spv_warp_shared(*w, *nb / 4, &on, &sites, e, sizeof e);
+    if (!o) { if (e[0]) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("shader %016llx: shared memory not ordered for its warp (profile warp_shared_order): %s", (unsigned long long)key, e); } return; }
+    static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("shader %016llx: %d subgroup memory barriers before shared loads (profile warp_shared_order / DM_VK_WARP_SHARED)", (unsigned long long)key, sites);
+    free(*w); *w = o; *nb = on * 4;
+}
 // A library module's words. With the mesh draws drawn through compute (V.memu, vka_memu.c), a pixel shader of per-primitive inputs is only ever drawn behind the generated
 // vertex shader: every module of it is made from its words with those inputs flat (vka_memu_fs_flat), so the variants and retypes made from them are too. A pixel shader the
 // profile names in fs_nan_zero has its colour outputs made finite here for the same reason (fs_nan_zero)
@@ -623,6 +638,7 @@ static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dms
         }
     }
     if (w && e && e->stage == DMSH_VK_STAGE_FS && fs_nan_zero_key(e->key)) fs_nan_zero(e->key, &w, nb);
+    if (w && warp_shared_on()) warp_shared(e ? e->key : 0, &w, nb);
     if (w && V.memu && e && e->stage == DMSH_VK_STAGE_FS && (e->flags & DMSH_VK_F_MESH_PRIM)) {
         size_t on = 0; char e2[160]; uint32_t *o = vka_memu_fs_flat(w, *nb / 4, &on, e2, sizeof e2);
         if (o) { free(w); w = o; *nb = on * 4; }

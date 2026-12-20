@@ -59,6 +59,7 @@ typedef struct {
     uint32_t pend[CV_BUFS], phead, pcount;    // released, waiting for a picture
     vpx_image_t *held[CV_HOLDMAX]; int64_t held_ts[CV_HOLDMAX]; uint8_t held_eos[CV_HOLDMAX]; int nheld;
     int eos_pending, input_ended;   // EOS waiting for an output slot; separately, the last input was accepted
+    int stopped;   // Stop came and Start not yet (cv_stop_fences): fences of buffers released meanwhile are passed at once
     unsigned startup_trace_left;   // DM_CODEC_STATS=2, under mu after Initialize
     FILE *picture_trace;   // optional VP9 reference stream, written by the thread that calls libvpx
     int seq; uint64_t stream_pkts;   // DM_MOVIE_SKIP: the decoder's place in the session and packets since Stop / Flush
@@ -593,6 +594,19 @@ static Result cv_dec_unreg(void *t, uint32_t i) {   // the buffer leaves the dec
     pthread_mutex_unlock(&d->mu);
     return 0;
 }
+// Fences after Stop (profile video_stop_fences; DM_CODEC_STOP_FENCES=0 / 1 overrides). Kirby Air Riders keeps releasing output buffers after Stop and has its work wait on
+// their sync handles before it calls Finalize; no picture fills them while the decoder is stopped, so the wait never ended (a menu freeze when the preview movies switch).
+// While stopped, every handle the host gave out is passed (filled_gen = gen, the buffer itself stays unfilled: its properties still answer CV_NONE), at Stop for the ones
+// out already and at each Release until Start. A later fill of such a buffer finds its handle passed already, as on the console, where Stop advances the decoder's sync
+// point past every value handed out. After Lichii 84a8aea2b2 (nx2:vdec, "complete fences of images released after Stop"); behaviour reimplemented for this decoder's
+// per-buffer generations, no Lichii code copied. Flush keeps the stream running and passes nothing
+static int cv_stop_fences(void) { static int v = -1; if (v < 0) { const char *e = getenv("DM_CODEC_STOP_FENCES"); v = e && *e ? *e != '0' : DM_GAME_VIDEO_STOP_FENCES; } return v; }
+static int cv_pass_fence(cv_dec *d, uint32_t i) {   // decoder lock held: buffer i's handles read as reached; 1 when one was waiting
+    typeof(d->buf[0]) *b = &d->buf[i];
+    if (!b->reg || b->filled_gen >= b->gen) return 0;
+    b->filled_gen = b->gen; spt_fire(d, i);
+    return 1;
+}
 static Result cv_dec_reset(void *t, const char *call) {   // Stop / Flush: pictures not yet given to a buffer and a pending end of stream are dropped, the decoder starts over at the next key frame
     cv_dec *d = cv_of(t); if (!d) return 0;
     { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 32) LOGQ(codec, "[codec] %s decoder %u stopped or flushed at %.1f s: %llu packets in, %llu pictures out so far", k_cv_name[d->codec], d->id, dm_rel_s(), (unsigned long long)d->submits, (unsigned long long)d->pictures); }
@@ -602,6 +616,11 @@ static Result cv_dec_reset(void *t, const char *call) {   // Stop / Flush: pictu
     if (cv_stat_on()) { cv_stat_flush(d, now_ns(), " (to Stop / Flush)"); d->st.last_pic_ns = 0; }
     d->nheld = 0; d->eos_pending = 0; d->input_ended = 0; d->stream_pkts = 0; d->ref_pending = 0;
     cv_open(d);
+    if (!strcmp(call, "stop") && cv_stop_fences()) {
+        int n = 0; d->stopped = 1;
+        for (uint32_t i = 0; i < CV_BUFS; i++) n += cv_pass_fence(d, i);
+        static _Atomic int logs; if (n && atomic_fetch_add(&logs, 1) < 16) LOGQ(codec, "[codec] %s decoder %u: Stop passed the sync handles of %d unfilled buffers (video_stop_fences)", k_cv_name[d->codec], d->id, n);
+    }
     if (d->event) hle_signal_system_event(d->event);
     cv_startup_call(d, call, -1, 0);
     pthread_mutex_unlock(&d->mu);
@@ -613,6 +632,7 @@ static Result cv_dec_start(void *t) {
     cv_dec *d = cv_of(t); if (!d) return CV_R(2004);
     { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 32) LOGQ(codec, "[codec] %s decoder %u started at %.1f s", k_cv_name[d->codec], d->id, dm_rel_s()); }
     pthread_mutex_lock(&d->mu);
+    d->stopped = 0;
     if (d->event && !d->input_ended && cv_load(d) < cv_ready_at(d)) hle_signal_system_event(d->event);
     cv_startup_call(d, "start", -1, 0);
     pthread_mutex_unlock(&d->mu);
@@ -821,6 +841,7 @@ static void cv_dec_rel(void *t, uint32_t i, cv_sync sync) {
     if (d->pcount < CV_BUFS) { d->pend[(d->phead + d->pcount) % CV_BUFS] = i; d->pcount++; }
     if (d->fcount < 8) { d->fifo[(d->fhead + d->fcount) % 8] = i; d->fcount++; } else LOG("[RED] nn::codec: acquirable queue full at release %u", i);
     drain(d, 0);
+    if (d->stopped && !d->buf[i].filled) cv_pass_fence(d, i);   // released after Stop: no picture comes until Start (cv_stop_fences)
     cv_startup_call(d, "release", (int)i, 0);
     pthread_mutex_unlock(&d->mu);
 }

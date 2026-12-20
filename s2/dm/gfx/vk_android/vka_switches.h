@@ -535,6 +535,7 @@
     X(DM_VK_VIEW_LEARN,          1, live, tex, "", 0, "a texture of another format over a live image's memory, or a view in a format the image's list lacks, is...") \
     X(DM_VK_VIN_DYN,             VKS_AT_USE, restart, shader, "", 0, "0 / 1 the vertex input set per draw (VK_EXT_vertex_input_dynamic_state) off / on wherever the device has it;...") \
     X(DM_VK_VIN_SKIP,            1, live, draw, "", 0, "0: the vertex input descriptions are built and the vertex buffers bound (and compared) at every draw instead...") \
+    X(DM_VK_WARP_SHARED,         VKS_AT_USE, restart, shader, "", 0, "0 / 1: overrides the profile's warp_shared_order: a subgroup memory barrier before each shared load a shared store reaches with...") \
     X(DM_VK_WB_FOLLOW,           1, live, tex, "", 0, "0: stops uploading a GPU-written linear texture's storage after the CPU writes it (the copy-back case of...") \
     X(DM_VK_WORKER,              VKS_AT_USE, restart, sync, "", 0, "0: submissions and presents are replayed inline on the game's thread instead of on the replay worker thread") \
     X(DM_VK_WORKER_FRAMES,       VKS_AT_USE, restart, sync, "", 0, "=<n>: the replay worker may be at most n presents behind the game") \

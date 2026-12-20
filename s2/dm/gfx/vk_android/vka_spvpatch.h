@@ -40,6 +40,10 @@ uint32_t *vka_spv_gs_fill(const uint32_t *w, size_t nw, size_t *out_nw, char *er
 // A pixel shader's float colour outputs written as 0 where the value is NaN or infinite (the profile's fs_nan_zero; vka_spvpatch.c). A malloc'd copy (*out_nw words, *sites
 // the stores rewritten); NULL with err empty: no such store; NULL with the reason in err: an output used in a way this does not rewrite
 uint32_t *vka_spv_fout_finite(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn);
+// A subgroup memory barrier on Workgroup memory before each Workgroup load (and atomic after a plain store) that a Workgroup store can reach with no barrier on the way:
+// warp-synchronous shared memory of NVIDIA guest code (the profile's warp_shared_order; vka_spvpatch.c, after Lichii 42f94b8d7e). A malloc'd copy (*out_nw words, *sites
+// the barriers added); NULL with err empty: nothing to order; NULL with the reason in err: a module this does not read
+uint32_t *vka_spv_warp_shared(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn);
 // A pixel shader's colour outputs: the components each location's stores can write (bit c of comp[loc]), for the colour write mask: 0, or -1 when the module is not read
 int vka_spv_fout_comps(const uint32_t *w, size_t nw, uint8_t comp[8]);
 // Texture-use feedback for the texture pool (vka_spvpatch.c vka_spv_pool_fb): before each read of the pool (a one-index access chain into the sampled-image array at set

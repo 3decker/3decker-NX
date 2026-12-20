@@ -31,6 +31,11 @@ mem_stack	0x10000000
 app_pool	0x240000000
 sys_resource	0x2000000
 
+# ---- Movies ----
+# The menu's preview movies: the game keeps releasing decoder buffers after Stop and waits on their sync handles before Finalize, so Stop passes them (hle_codec_video.c
+# cv_stop_fences, after Lichii 84a8aea2b2, where this froze the menu when the previews switched). Not yet checked on a device here
+video_stop_fences	on
+
 # ---- Shader split ----
 # every shader is in /Asset/assets_a000.dat or /Bin/Nvn2-upper_left.ndsr
 shader_groups	/Asset/=shader /Bin/=shader

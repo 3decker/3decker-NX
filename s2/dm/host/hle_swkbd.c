@@ -69,6 +69,12 @@ static int swkbd_init_text_ok(const uint8_t *arg, int work_off, int32_t ioff, in
     if (size >= 0x1000 && size < (1u << 24) && (uint64_t)ioff + (uint64_t)ilen * 2 > size) return 0;
     return 1;
 }
+// Profile swkbd_utf8 (DM_SWKBD_UTF8=0 / 1 overrides): the text goes back as UTF-8 whatever isUseUtf8 holds. On the console a keyboard config of revision 0x140010 that is
+// 0x530 bytes long (Pokemon Pokopia's) exchanges UTF-8 with the applet whatever its isUseUtf8 byte says, and ReadCloseResultAndString copies the reply as it is: written as
+// UTF-16, the game read the name as its first letter only. The host answers ShowKeyboard itself and never sees the config's size, so the profile names the game. After
+// Lichii 4ad2ab0f90 / 0c806a781b ("am: keep UTF-8 for Pokopia's 0x530-byte software keyboard config"); its text-check part has no counterpart here (no text check is
+// served). Behaviour reimplemented, no Lichii code copied
+static int swkbd_force_utf8(void) { const char *e = getenv("DM_SWKBD_UTF8"); return e && *e ? *e != '0' : DM_GAME_SWKBD_UTF8; }   // read at each call: a keyboard is rare
 Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
     const uint8_t *arg = arg_;
     char title[HEADER_N * 3 + 1], sub[SUB_N * 3 + 1], guide[GUIDE_N * 3 + 1], init[501 * 3 + 1] = "";
@@ -101,7 +107,7 @@ Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
     if (!buf || !cap) return RES_OK;                         // same as the SDK: if String has no buffer, the text is not read
     memset(buf, 0, cap);
     uint16_t u16[1003]; size_t n = swkbd_u8_to_u16(text, maxlen > 0 ? (size_t)maxlen : 1002, u16, 1003);   // truncate to the character limit (counted in UTF-16 units)
-    if (arg[ARG_UTF8]) swkbd_u16_to_u8(u16, n, (char *)buf, cap);   // String's +8 stays the game's capacity: ReadCloseResultAndString only reads it (Pikmin 4's sdk+0x39b81c)
+    if (arg[ARG_UTF8] || swkbd_force_utf8()) swkbd_u16_to_u8(u16, n, (char *)buf, cap);   // String's +8 stays the game's capacity: ReadCloseResultAndString only reads it (Pikmin 4's sdk+0x39b81c)
     else memcpy(buf, u16, (n + 1) * 2 <= cap ? n * 2 : (cap / 2 - 1) * 2);
     { const char *lag = getenv("DM_TEST_SWKBD_LAG_MS"); if (lag) usleep((useconds_t)atoi(lag) * 1000); }   // test: slow down "keyboard handed back → the game's thread gets the result" to verify that auto-accept does not jump the gun   // front end path cleanup (dm_cursor.c): auto-accept after the name is typed on the naming page
     return RES_OK;
