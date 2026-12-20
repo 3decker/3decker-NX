@@ -519,6 +519,7 @@
     X(DM_VK_TS_TICK,             1, live, sync, "", 0, "0: keeps the driver's timestampPeriod. By default the five-window estimate in vka_tstick.h replaces the...") \
     X(DM_VK_TU_UBWC_HINT,        1, restart, dev, "", 0, "0: Turnip on an Adreno 740 does not get FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=<1|0> from the system...") \
     X(DM_VK_UBWC,                1, live, tex, "", 0, "0: every colour image is MUTABLE_FORMAT without a format list, as before (any view format; no UBWC...") \
+    X(DM_VK_UBWC_RAWVIEW,        1, restart, tex, "", 0, "0: no VK_EXT_image_compression_control, no R32 twins of packed formats; images whose view list holds another texel layout stay UBWC") \
     X(DM_VK_UB_DEFER,            1, live, draw, "", 0, "0: an inline uniform update (OP_UPDATE_UB) ends an open render pass at once, as before; by default it is...") \
     X(DM_VK_UB_JOIN,             0, restart, draw, "", 0, "Join touching inline uniform writes and stage them together at pass end.") \
     X(DM_VK_UB_PEEK,             VKS_AT_USE, restart, draw, "", 0, "=<hex key>[,…]: logs the uniform buffers (constant buffers) those shaders' draws and dispatches bind from...") \

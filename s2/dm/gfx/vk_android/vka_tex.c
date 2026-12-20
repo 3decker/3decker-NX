@@ -910,8 +910,23 @@ static vka_img *img_create(const tex_t *t, const vka_fmt *f, uint32_t base) {
         VRED("sparse texture serial %llu %ux%u format %#x: dense from level %u (levels %u-%u left out: the sparse address space is full)", (unsigned long long)t->serial, t->d.width, t->d.height, t->d.format, b, base, b - 1); }
     return im;
 }
+// PEANUTS: DM_VK_UBWC_RAWVIEW (default 1, every game; ported from the Switch 1 engine, found on Xenoblade Chronicles: Definitive Edition): raw uint views of packed 4-byte
+// formats (class_twin) and uncompressed images that hold one (img_rawview). 0: both as before. Read once with the device (restart)
+static int rawview_on(void) { return VKA_ENV("DM_VK_UBWC_RAWVIEW", 1); }
+// PEANUTS: 1 = the image's format list holds a view of another texel layout than its own (not its sRGB / raw UNORM twin: A2B10G10R10 or B10G11R11 with R32_UINT, a shader
+// reading the raw bits), so it is made uncompressed (VK_EXT_image_compression_control, image_create_handle): Turnip on a7xx keeps UBWC whatever the view formats
+// (ubwc_all_formats_compatible) and the R32_UINT view read compressed blocks (Switch 1: Xenoblade Chronicles: Definitive Edition's Colony 9 roads, AYN Thor, Turnip v27;
+// TU_DEBUG=noubwc drew them right. BananaNative fixed Ocarina of Time's UBWC artifacts on Turnip and its RGB9E5 storage images the same way). From the image's own list,
+// decided once at creation (im->rawv), so a remake of the handle (a moved image) matches its memory. DM_VK_UBWC_RAWVIEW=0: compressed as the driver decides, as before
+static int img_rawview(const vka_img *im) {
+    if (im->nvf < 2 || im->f.kind > 2 || !rawview_on()) return 0;
+    VkFormat own = im->f.vk;
+    for (uint32_t k = 0; k < im->nvf; k++) { VkFormat x = im->vf[k]; if (x != own && x != srgb_twin(own) && x != raw_unorm_twin(own) && srgb_twin(x) != own) return 1; }
+    return 0;
+}
 static VkResult image_create_handle(const vka_img *im, VkImage *out) {
-    VkImageFormatListCreateInfo fli = {VK_STRUCTURE_TYPE_IMAGE_FORMAT_LIST_CREATE_INFO, .viewFormatCount = im->nvf, .pViewFormats = im->vf};
+    VkImageCompressionControlEXT icc = {VK_STRUCTURE_TYPE_IMAGE_COMPRESSION_CONTROL_EXT, .flags = VK_IMAGE_COMPRESSION_DISABLED_EXT};   // PEANUTS: img_rawview
+    VkImageFormatListCreateInfo fli = {VK_STRUCTURE_TYPE_IMAGE_FORMAT_LIST_CREATE_INFO, .pNext = im->rawv ? &icc : NULL, .viewFormatCount = im->nvf, .pViewFormats = im->vf};
     VkImageCreateInfo ci = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .pNext = im->nvf ? &fli : NULL, .flags = im->cflags,
         .imageType = im->d.target == NVN_TEXTURE_TARGET_3D ? VK_IMAGE_TYPE_3D : VK_IMAGE_TYPE_2D, .format = im->f.vk, .extent = {im->w, im->h, im->depth},
         .mipLevels = im->levels, .arrayLayers = im->layers, .samples = (VkSampleCountFlagBits)im->samples, .tiling = VK_IMAGE_TILING_OPTIMAL, .usage = im->usage};
@@ -1003,6 +1018,11 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     for (int k = 0; k < 3 && vk.vkGetPhysicalDeviceImageFormatProperties(V.pd, f->vk, it, VK_IMAGE_TILING_OPTIMAL, u, fl, &ip); k++)
         u &= k == 0 ? ~(VkImageUsageFlags)VK_IMAGE_USAGE_STORAGE_BIT : ~(VkImageUsageFlags)(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT);
     im->usage = u; im->cflags = fl; im->nvf = (uint32_t)nfl; memcpy(im->vf, fls, sizeof im->vf);   // (fls: 2 + VKFL_MAX entries, as vf)
+    im->rawv = (uint8_t)(V.comp_ctl && img_rawview(im));   // PEANUTS (image_create_handle)
+    if (im->rawv && !res) {   // PEANUTS: (the GPU cost to compare with DM_VK_UBWC_RAWVIEW=0: how many images go without UBWC, the first ones and then at each power of two)
+        static _Atomic unsigned n_unc; unsigned c = atomic_fetch_add(&n_unc, 1) + 1;
+        if (c <= 8 || !(c & (c - 1))) VLOG("UBWC_RAWVIEW: a %ux%u image of format %d made uncompressed (its view list holds another texel layout); %u so far", im->w, im->h, (int)f->vk, c);
+    }
     VkResult r = image_create_handle(im, &im->img);
     if (r && res) { VRED_ONCE("sparse residency image of serial %llu: vkCreateImage %d: dense images instead", (unsigned long long)t->serial, r); *why = 2; free(im); return NULL; }
     if (r) { VRED("texture serial %llu %ux%ux%u format %#x (VkFormat %d) levels %u layers %u samples %u: vkCreateImage %d", (unsigned long long)t->serial, im->w, im->h, im->depth, d->format, f->vk, im->levels, im->layers, im->samples, r); free(im); return NULL; }
@@ -5811,6 +5831,12 @@ static VkFormat class_twin(VkFormat v, int cls) {
     for (size_t i = 0; i < sizeof t / sizeof *t; i++) for (int c = 0; c < 3; c++) if (t[i].f[c] == v) return t[i].f[cls];
     if (v == VK_FORMAT_R16_UNORM || v == VK_FORMAT_R16_SNORM) return cls == 1 ? VK_FORMAT_R16_UINT : cls == 2 ? VK_FORMAT_R16_SINT : VK_FORMAT_UNDEFINED;
     if (v == VK_FORMAT_R16G16_UNORM || v == VK_FORMAT_R16G16_SNORM) return cls == 1 ? VK_FORMAT_R16G16_UINT : cls == 2 ? VK_FORMAT_R16G16_SINT : VK_FORMAT_UNDEFINED;
+    // PEANUTS: a packed 4-byte texel with no integer layout of its own, read through a uint / int shader image: the texel's 32-bit word, as Maxwell's raw image load gives it
+    // (one compatibility class with R32_UINT). Switch 1: Xenoblade Chronicles: Definitive Edition reads its R11G11B10 targets as uint images; with no twin they read as unbound.
+    // With DM_VK_UBWC_RAWVIEW, on for every game (the twin is learned into the image's format list, which then makes it uncompressed: img_rawview); 0: no twin, as before
+    if (rawview_on() && (v == VK_FORMAT_B10G11R11_UFLOAT_PACK32 || v == VK_FORMAT_E5B9G9R9_UFLOAT_PACK32 || v == VK_FORMAT_A2B10G10R10_UNORM_PACK32 || v == VK_FORMAT_A2R10G10B10_UNORM_PACK32 ||
+        v == VK_FORMAT_B8G8R8A8_UNORM || v == VK_FORMAT_B8G8R8A8_SRGB || v == VK_FORMAT_R8G8B8A8_SRGB))
+        return cls == 1 ? VK_FORMAT_R32_UINT : cls == 2 ? VK_FORMAT_R32_SINT : VK_FORMAT_UNDEFINED;
     return VK_FORMAT_UNDEFINED;
 }
 // Only registered low IDs have versions. A pass attachment always resolves its view again.
