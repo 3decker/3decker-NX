@@ -146,7 +146,7 @@ class Library(unittest.TestCase):
 
     def test_settings(self):
         sec = (UI / 'SettingsSections.java').read_text(encoding='utf-8')
-        self.assertIn('new Group("Look", r("Home view", "library"), r("Theme", "contrast"), r("App language", "language"), r("Open on All consoles", "library")),', sec)   # 3DECKER-NX: language and All consoles
+        self.assertIn('new Group("Look", r("Home view", "library"), r("Theme", "contrast"), r("App language", "language"), r("Open on All consoles", "library"),', sec)   # 3DECKER-NX: language and All consoles
         lib = (UI / 'LibrarySettings.java').read_text(encoding='utf-8')
         self.assertIn('"Home view"', lib)
         self.assertIn('Library.chooseView(a, LibrarySettings::refreshRows)', lib)

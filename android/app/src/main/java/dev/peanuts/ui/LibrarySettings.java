@@ -37,7 +37,7 @@ public final class LibrarySettings {
     public static final int REQ_MOD_FOLDER = 69, REQ_MOD_ZIP = 70;
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static String fontsState;   // "Reading the firmware…" and what came of it, while the rows show
-    private static PUi.Setting circuitsRow, keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
+    private static PUi.Setting seasonRow, seasonPreviewRow, circuitsRow, keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
     private static Activity rowsOf;
     private static boolean rescanAsked;   // Rescan was tapped: its row says what the scan found
 
@@ -86,6 +86,20 @@ public final class LibrarySettings {
         // Theme: the Theme page (dev.peanuts.ui.ThemePage), the chosen theme's name as the value
         themeRow = new PUi.Setting(a, "🎨", "Theme", Haptics.on(Haptics.Word.TICK, v -> ThemePage.open(a))).chevron(a);
         card.addView(themeRow.view);
+        // 3DECKER-NX: the season's decoration (Seasonal): Automatic, Always on or Off; the phone's icon in the season; and, for testing, a season on any day
+        seasonRow = new PUi.Setting(a, "", "Seasonal decoration", Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle("Seasonal decoration")
+                .setSingleChoiceItems(Season.MODES, PeanutsPrefs.seasonMode(a), (d, w) -> { PeanutsPrefs.seasonMode(a, w); d.dismiss(); refreshRows(); })
+                .setNegativeButton("Cancel", null).show())).chevron(a);
+        card.addView(seasonRow.view);
+        PUi.Setting seasonIcon = new PUi.Setting(a, "", "Seasonal icon", null)
+                .value("The phone's icon wears a Santa hat at Christmas and a party hat at New Year. It changes when you leave the app. Some launchers take it off the home screen when it changes.")
+                .toggle(a, PeanutsPrefs.seasonIcon(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.seasonIcon(a, on); });
+        seasonIcon.view.setOnClickListener(v -> seasonIcon.toggle.toggle());
+        card.addView(seasonIcon.view);
+        seasonPreviewRow = new PUi.Setting(a, "", "Preview season", Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle("Preview season")
+                .setSingleChoiceItems(Season.PREVIEWS, PeanutsPrefs.seasonPreview(a), (d, w) -> { PeanutsPrefs.seasonPreview(a, w); d.dismiss(); refreshRows(); })
+                .setNegativeButton("Cancel", null).show())).chevron(a);
+        card.addView(seasonPreviewRow.view);
         // Haptics and Motion: each row is its own switch between two values, System (the default: what Android's settings say) and the quieter one
         hapticsRow = new PUi.Setting(a, "📳", "Haptics", v -> {
             boolean off = !PeanutsPrefs.hapticsOff(a);
@@ -288,6 +302,11 @@ public final class LibrarySettings {
         return PeanutsPrefs.developerReadout(a) ? PUi.joined(base, "developer readout on (long press to turn off)") : base;
     }
 
+    private static final String[] SEASON_LINES = {
+            "Automatic: snow and lights at Christmas, fireworks and a countdown at New Year. Still in battery saver",
+            "Always on: it moves in battery saver too", "Off: the app looks as on any other day"};
+    private static final String[] PREVIEW_LINES = {"Auto: the season of the phone's date", "Christmas, on any day", "New Year, on any day"};
+
     static void refreshRows() {
         Activity a = rowsOf;
         if (a == null || keysRow == null) return;
@@ -299,6 +318,8 @@ public final class LibrarySettings {
         if (companionsRow != null) companionsRow.value(companionsValue(a));
         if (homeViewRow != null) homeViewRow.value(HomeViews.NAMES[HomeViews.of(PeanutsPrefs.homeView(a))]);
         if (themeRow != null) themeRow.value(Themes.name(Themes.current(a)));
+        if (seasonRow != null) seasonRow.value(SEASON_LINES[Math.max(0, Math.min(2, PeanutsPrefs.seasonMode(a)))]);   // 3DECKER-NX (Seasonal)
+        if (seasonPreviewRow != null) seasonPreviewRow.value(PREVIEW_LINES[Math.max(0, Math.min(2, PeanutsPrefs.seasonPreview(a)))]);
         if (hapticsRow != null) hapticsRow.value(PeanutsPrefs.hapticsOff(a) ? "Off. Tap to follow the system's touch feedback setting again."
                 : "System: follows Android's touch feedback setting. Tap to turn the app's own haptics off.");
         if (motionRow != null) motionRow.value(PeanutsPrefs.motionReduced(a) ? "Reduced: fades and progress only. Tap to follow the system's animation setting again."

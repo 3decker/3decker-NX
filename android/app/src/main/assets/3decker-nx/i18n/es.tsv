@@ -3498,3 +3498,26 @@ Resolution scale for {}	Escala de resolución de {}
 Run at a steady 30 fps?	¿Jugar a 30 fps estables?
 Use 30 fps	Usar 30 fps
 {} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in Game settings.	{} fue a {} fps de media con muchas caídas. Un límite de 30 fps da imágenes más estables y calienta menos el teléfono. Puedes cambiarlo luego en Ajustes del juego.
+Seasonal decoration	Decoración de temporada
+Seasonal icon	Ícono de temporada
+Preview season	Probar temporada
+Always on	Siempre activa
+Christmas	Navidad
+New Year	Año Nuevo
+Automatic: snow and lights at Christmas, fireworks and a countdown at New Year. Still in battery saver	Automática: nieve y luces en Navidad, fuegos artificiales y cuenta regresiva en Año Nuevo. Quieta con el ahorro de batería
+Always on: it moves in battery saver too	Siempre activa: se mueve también con el ahorro de batería
+Off: the app looks as on any other day	Apagada: la app se ve como cualquier otro día
+Auto: the season of the phone's date	Automático: la temporada según la fecha del teléfono
+Christmas, on any day	Navidad, cualquier día
+New Year, on any day	Año Nuevo, cualquier día
+The phone's icon wears a Santa hat at Christmas and a party hat at New Year. It changes when you leave the app. Some launchers take it off the home screen when it changes.	El ícono del teléfono lleva gorro de Santa en Navidad y gorro de fiesta en Año Nuevo. Cambia cuando sales de la app. Algunos launchers lo quitan de la pantalla de inicio cuando cambia.
+Snow and lights on Home from December 1 to January 6, fireworks and a countdown to the new year from December 31 to January 2, and the logo dressed for the season. Never during a game. Automatic stays still in battery saver, Always on moves then too.	Nieve y luces en Home del 1 de diciembre al 6 de enero, fuegos artificiales y una cuenta regresiva al año nuevo del 31 de diciembre al 2 de enero, y el logo vestido para la temporada. Nunca durante un juego. Automática se queda quieta con el ahorro de batería, Siempre activa se mueve también entonces.
+The phone's icon for the app wears a Santa hat at Christmas and a party hat at New Year. It changes when you leave the app, never during a game. Some launchers take the icon off the home screen when it changes: add it again from the app list, or turn this off.	El ícono de la app en el teléfono lleva gorro de Santa en Navidad y gorro de fiesta en Año Nuevo. Cambia cuando sales de la app, nunca durante un juego. Algunos launchers quitan el ícono de la pantalla de inicio cuando cambia: vuelve a añadirlo desde la lista de apps, o apaga esta opción.
+Shows Christmas's or New Year's decoration on any day, to try it. Auto follows the phone's date.	Muestra la decoración de Navidad o de Año Nuevo cualquier día, para probarla. Automático sigue la fecha del teléfono.
+hours	horas
+minutes	minutos
+seconds	segundos
+Until {}	Faltan para {}
+At midnight it turns to Happy {}.	A medianoche cambia a Feliz {}.
+Happy {}	Feliz {}
+Thanks for playing with 3decker-NX this year.	Gracias por jugar con 3decker-NX este año.

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: the launch screen in the season (dev.peanuts.ui.Seasonal.splash, Android 13+: SplashScreen.setSplashScreenTheme). Theme.Banana's own colours (values-night too), only its icon changes -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Banana.SplashChristmas" parent="Theme.Banana">
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/tdx_splash_xmas</item>
+    </style>
+    <style name="Theme.Banana.SplashNewYear" parent="Theme.Banana">
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/tdx_splash_newyear</item>
+    </style>
+</resources>

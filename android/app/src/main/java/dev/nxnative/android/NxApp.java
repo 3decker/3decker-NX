@@ -15,6 +15,7 @@ public final class NxApp extends Application {
         dev.peanuts.ui.SystemBars.install(this);
         AllGamesPlay.install(this);   // 3DECKER-NX: the emulators' screens count a game's play time for the All consoles page
         dev.peanuts.ui.Lang.install(this);   // 3DECKER-NX: the app's pages in Spanish when picked (Settings › App › App language)   // landscape: the launcher's pages without Android's status and navigation bars, as a game
+        if (getPackageName().equals(Application.getProcessName())) dev.peanuts.ui.Seasonal.install(this);   // 3DECKER-NX: the phone's icon follows the season, changed while the app is in the background
         if (getPackageName().equals(Application.getProcessName())) BundledDrivers.installInBackground(this);   // 3DECKER-NX: the GPU drivers the APK carries (Legacy: Turnip), installed once in the launcher's process
     }
 }

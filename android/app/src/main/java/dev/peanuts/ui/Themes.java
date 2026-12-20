@@ -147,7 +147,7 @@ public final class Themes {
         int id = markOf(c);
         if (id == 0) return PUi.badge(c, sizeDp);
         android.widget.ImageView v = new android.widget.ImageView(c);
-        v.setImageDrawable(c.getDrawable(id));
+        v.setImageDrawable(Seasonal.logo(c, id));   // 3DECKER-NX: with the season's decoration (Seasonal)
         v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         v.setLayoutParams(new android.widget.LinearLayout.LayoutParams(PUi.dp(c, sizeDp), PUi.dp(c, sizeDp)));
         v.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -162,7 +162,7 @@ public final class Themes {
         for (int i = 0; i < header.getChildCount(); i++) {
             android.view.View v = header.getChildAt(i);
             if (v instanceof android.widget.ImageView && v.getBackground() instanceof android.graphics.drawable.GradientDrawable) {
-                ((android.widget.ImageView) v).setImageDrawable(header.getContext().getDrawable(id));
+                ((android.widget.ImageView) v).setImageDrawable(Seasonal.logo(header.getContext(), id));   // 3DECKER-NX: with the season's decoration (Seasonal)
                 v.setBackground(null);
                 LogoSpark.attach((android.widget.ImageView) v, LogoSpark.FLASH);   // 3DECKER-NX: a spark round the top layer on Home
                 return;
@@ -247,7 +247,7 @@ public final class Themes {
     /** The style an activity names in the manifest: only Banana's own screens get the theme's status bar icons (a game keeps its own window) */
     private static int themeOf(Activity a) {
         try {
-            ActivityInfo i = a.getPackageManager().getActivityInfo(a.getComponentName(), 0);
+            ActivityInfo i = a.getPackageManager().getActivityInfo(a.getComponentName(), PackageManager.MATCH_DISABLED_COMPONENTS);   // 3DECKER-NX: Home opened by a launcher alias Seasonal.icon has since turned off
             return i.getThemeResource();
         } catch (PackageManager.NameNotFoundException | RuntimeException e) { return 0; }
     }

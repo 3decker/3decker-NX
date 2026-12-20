@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: confetti round the logo for the phone's icon and the launch screen: smaller and lower than in the app, inside the adaptive icon's safe zone, between the logo and its edge -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="432" android:viewportHeight="432">
+    <group android:rotation="0" android:pivotX="124" android:pivotY="112">
+        <path android:fillColor="#FFF5C451" android:pathData="M126,112 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="47" android:pivotX="300" android:pivotY="112">
+        <path android:fillColor="#FFD9DEE7" android:pathData="M302,112 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="94" android:pivotX="78" android:pivotY="200">
+        <path android:fillColor="#FFB9A4F5" android:pathData="M80,200 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="141" android:pivotX="352" android:pivotY="206">
+        <path android:fillColor="#FF3CC8F0" android:pathData="M354,206 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="8" android:pivotX="82" android:pivotY="238">
+        <path android:fillColor="#FFE5484D" android:pathData="M84,238 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="55" android:pivotX="124" android:pivotY="318">
+        <path android:fillColor="#FFF5C451" android:pathData="M126,318 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="102" android:pivotX="300" android:pivotY="316">
+        <path android:fillColor="#FFD9DEE7" android:pathData="M302,316 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+    <group android:rotation="149" android:pivotX="210" android:pivotY="350">
+        <path android:fillColor="#FFB9A4F5" android:pathData="M212,350 h6 a2,2 0 0 1 2,2 v12 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-12 a2,2 0 0 1 2,-2 Z" />
+    </group>
+</vector>

@@ -297,6 +297,22 @@ public final class PeanutsPrefs {
     /** 3DECKER-NX: Settings › App › Living circuits: pulses run along the 3decker theme's grid. Off by default */
     public static boolean livingCircuits(Context c) { return of(c).getBoolean("tdx_living_circuits", false); }
     public static void livingCircuits(Context c, boolean on) { of(c).edit().putBoolean("tdx_living_circuits", on).apply(); }
+    // 3DECKER-NX: the seasonal decoration (dev.peanuts.ui.Seasonal): Settings › App › Look's Seasonal decoration (Season.AUTO, ALWAYS, OFF) and Seasonal icon, and
+    // Settings › Developer's Preview season (0 the date's, 1 Christmas, 2 New Year)
+    public static int seasonMode(Context c) { return of(c).getInt("tdx_season_mode", 0); }
+    public static void seasonMode(Context c, int v) { of(c).edit().putInt("tdx_season_mode", v).apply(); }
+    public static boolean seasonIcon(Context c) { return of(c).getBoolean("tdx_season_icon", true); }
+    public static void seasonIcon(Context c, boolean on) { of(c).edit().putBoolean("tdx_season_icon", on).apply(); }
+    public static int seasonPreview(Context c) { return of(c).getInt("tdx_season_preview", 0); }
+    public static void seasonPreview(Context c, int v) { of(c).edit().putInt("tdx_season_preview", v).apply(); }
+    /** The day (Season.day) New Year's fireworks last played when the app opened, and the year whose countdown card was hidden */
+    public static int seasonFireworksDay(Context c) { return of(c).getInt("tdx_season_fireworks_day", 0); }
+    public static void seasonFireworksDay(Context c, int v) { of(c).edit().putInt("tdx_season_fireworks_day", v).apply(); }
+    public static int seasonCountdownHidden(Context c) { return of(c).getInt("tdx_season_countdown_hidden", 0); }
+    public static void seasonCountdownHidden(Context c, int year) { of(c).edit().putInt("tdx_season_countdown_hidden", year).apply(); }
+    /** The splash theme last set (Seasonal.splash), so it is only written when it changes */
+    public static String seasonSplash(Context c) { return of(c).getString("tdx_season_splash", ""); }
+    public static void seasonSplash(Context c, String v) { of(c).edit().putString("tdx_season_splash", v).apply(); }
     /** Settings › App › Look › Theme › Glass (dev.peanuts.ui.ThemeParts): the panels of every theme with a background as clear glass. Off by default */
     public static boolean glassPanels(Context c) { return of(c).getBoolean("glass_panels", false); }
     /** Whether the player set Glass themselves (choosing Lens turns it on until then) */
