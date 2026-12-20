@@ -17,7 +17,9 @@
 typedef Result (*sf_answer)(unsigned cmd, uint32_t *copy);
 static struct { char name[16]; int used, domain; uint64_t seen; sf_answer answer; sf_serve serve; unsigned next_obj; } g_sf[SF_MAX];   // PEANUTS: seen is a 64-bit set of the objects / commands logged; serve, next_obj: services that read their requests (hle.h sf_req)
 static pthread_mutex_t g_sf_mu = PTHREAD_MUTEX_INITIALIZER;
-static const char *const sf_served[] = {"olsc:u", "caps:su", "caps:u", "caps:a", "caps:c", "caps:sc", "caps:ss", "bt", "btm:u"};   // PEANUTS(upstream-candidate): offline Bluetooth
+static const char *const sf_served[] = {"olsc:u", "caps:su", "caps:u", "caps:a", "caps:c", "caps:sc", "caps:ss", "bt", "btm:u", "mnpp:app"};   // PEANUTS(upstream-candidate): offline Bluetooth
+// mnpp:app (13.0.0+, mission events): Initialize (command 0) takes a PID and a reserved u64, SubmitEvent (1) a Uid and an input buffer; neither has output. SNES – Nintendo Switch Online 6.0.0
+// links its own client in main and aborts with sm's 0xe15 (main+0x37084) when it is refused, as a game is started. Offline stand-in: events are acknowledged and dropped (upstream nxnative did the same)
 // PEANUTS: services that read their requests and answer with data (hle.h sf_req), each only when its condition holds (the audio renderer service: an SDK with no renderer of its own)
 Result dm_audren_serve(sf_req *r); int dm_audren_served(void);   // hle_audren_svc.c
 static struct { const char *name; sf_serve serve; int (*when)(void); } const sf_serving[] = {{"audren:u", dm_audren_serve, dm_audren_served}};

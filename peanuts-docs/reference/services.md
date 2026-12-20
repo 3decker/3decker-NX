@@ -54,6 +54,13 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** `hle_sf.c` takes over the SDK's HIPC client entry points (`InitializeHipcServiceResolution`, `ConnectToHipcService`, `SendSyncRequest`, `CloseClientSessionHandle` and the control requests `QueryPointerBufferSize`, `ConvertSessionToDomain`, `DuplicateSession(Ex)`): a service it serves (`olsc:u`) gets a host session, and every request on it succeeds with zeroed output, which reads as backup off for every user. Any other name is refused with a red line, as `sm` refuses a service nobody registered (`npns` was never connected). `DM_SF_TRACE=1` dumps each request.
 - **Found on:** [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md) (SDK 20.5.4).
 
+### Mission events through `mnpp:app`
+
+- **Symptom:** `[RED] sf: the game connects to service mnpp:app itself, which the host does not serve`, then an `nn::diag` abort with Result 0xe15 (sm, not registered; call site `main+0x37084`) when a game is started from the list.
+- **Cause:** `main` links its own `mnpp:app` client (13.0.0+: command 0 Initialize with a PID and a reserved `u64`, command 1 SubmitEvent with a `Uid` and an input buffer; neither has output) and aborts when `sm` refuses the connection.
+- **Fix:** `hle_sf.c` serves `mnpp:app` with the success / zeroed-output answer of `olsc:u`: events are acknowledged and dropped, nothing is queued for upload. Other `mnpp` names stay refused. `t_sf` checks both commands.
+- **Found on:** [Super Nintendo Entertainment System – Nintendo Switch Online](../../dm/games/01008D300C50C000/README.md) 6.0.0 (SDK 20.5.21), on a Galaxy Z Fold6; the same service change as upstream nxnative's.
+
 ## SDK names that changed between versions
 
 ### Older SDK names for the same calls
