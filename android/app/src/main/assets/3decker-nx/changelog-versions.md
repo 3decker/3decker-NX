@@ -37,6 +37,7 @@
 - **Driver de Qualcomm (Adreno):** los borrados completos de profundidad se hacen ahora dentro de un pase de dibujo; en Adreno 830 el borrado anterior dejaba una profundidad vieja y la escena podía salir vacía (arreglo tomado de BananaNative). Sin probar todavía en un teléfono.
 - **Menos cierres por falta de memoria del driver:** la compilación anticipada de shaders (la que ningún dibujo espera) se pausa cuando el proceso ya usa la mitad de las regiones de memoria que permite Android; el compilador del driver de Qualcomm y Turnip deja regiones que no libera y el juego podía cerrarse (arreglo tomado de BananaNative). Sin probar todavía en un teléfono.
 - **Ahorro de RAM con almacenamiento (memoria en archivo):** si mover un bloque de memoria al archivo o de vuelta falla, o falta memoria para la lista de bloques, sus datos ya no se pierden ni se mezclan con los de un bloque nuevo en la misma dirección (arreglo tomado de BananaNative; puede tener que ver con cierres de Zelda: Breath of the Wild en teléfonos de 8 GB). Sin probar todavía en un teléfono.
+- **Caché de shaders más segura:** se escribe del todo al almacenamiento antes de reemplazar la anterior, así un apagón o un cierre a mitad ya no la deja vacía o rota (arreglo de Peanuts Native, vía BananaNative). Sin probar todavía en un teléfono.
 
 ## 1.5.4 (2026-12-20)
 
