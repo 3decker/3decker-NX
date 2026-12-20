@@ -4,6 +4,10 @@
 
 - **«Necesitamos más información»:** si el desarrollador tiene una pregunta sobre un reporte que enviaste, la app te la muestra al abrirla, con un cuadro para responder y el registro del juego. Tu respuesta se añade al reporte. Solo vale para reportes enviados desde esta versión.
 - **Reportes más útiles cuando un juego se cierra:** el registro que se adjunta guarda siempre la parte del cierre (dónde y en qué hilo falló), que antes se perdía en juegos grandes como Zelda: Breath of the Wild. Si un reporte es demasiado grande, se envía con un registro más corto en vez de sin registro.
+- **Borrar los datos de la app** ahora avisa también de las partidas de GameCube, Wii, Wii U y Switch 2, que se borran con todo lo demás.
+- **Copias de seguridad:** las claves de Wii U y la sesión de RetroAchievements ya no van a las copias de Android ni al pasar a otro teléfono, y en Android 11 o anterior tampoco las claves y el firmware.
+- **Drivers descargados:** se comprueba que el archivo es el mismo que publica GitHub antes de instalarlo.
+- **Juegos sin probar:** los 49 juegos de Polar dicen «Probado en Android: Aún no» en vez de «Sí».
 
 ## 1.5.3 (2026-12-20)
 
