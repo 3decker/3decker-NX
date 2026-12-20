@@ -142,7 +142,23 @@ final class Prefs {
     // PEANUTS: Optional presentation caps use the maximum from the profile.
     static int paceMax(String titleId) { return FrameRateCaps.paceMax(Profile.of(titleId)); }
     /** The frame limits the game's profile allows, whatever the display (FrameRateCaps.paceCaps); what the menus enable is paceOffered */
-    static int[] paceCaps(String titleId) { return FrameRateCaps.paceCaps(Profile.of(titleId)); }
+    static int[] paceCaps(String titleId) { return FrameRateCaps.paceCaps(Profile.of(titleId), MAIN_BUILDS.get(titleId.toUpperCase(java.util.Locale.ROOT))); }
+    // 3DECKER-NX begin: the main build of each title's pack as this process last saw it (the game's start sets it exactly: GameActivity; the launcher reads it once a
+    // title, mainBuild), so a fps_modes rate under 60 is offered only where the profile's FPSLocker rows hold it (FrameRateCaps.paceCaps; DRAGON BALL: Sparking! ZERO 1.0.0)
+    private static final java.util.Map<String, String> MAIN_BUILDS = new java.util.concurrent.ConcurrentHashMap<>();
+    static void mainBuild(String titleId, String build) {
+        if (titleId == null) return;
+        String k = titleId.toUpperCase(java.util.Locale.ROOT);
+        if (build == null) MAIN_BUILDS.remove(k); else MAIN_BUILDS.put(k, build);
+    }
+    /** The title's frame limits with its pack's main build read once in this process (paceCaps alone takes a build only once one is known) */
+    static int[] paceCaps(Context c, String titleId) {
+        Profile p = Profile.of(titleId);
+        if (p != null && !p.fpsModes.isEmpty() && !p.fpsLocker.isEmpty() && !MAIN_BUILDS.containsKey(titleId.toUpperCase(java.util.Locale.ROOT)))
+            mainBuild(titleId, GameSettings.mainBuild(c, titleId));
+        return paceCaps(titleId);
+    }
+    // 3DECKER-NX end
     // PEANUTS begin: caps above 60 only where the game's display can show them (fps cap audit B5)
     /** The highest refresh rate of a display at its current resolution (Display.getSupportedModes; GameActivity's present and vsync Hz use it too), 60 when it cannot be read */
     static int displayMaxHz(android.view.Display d) {
@@ -164,7 +180,7 @@ final class Prefs {
         return displayMaxHz(d);
     }
     /** The frame limits the menus enable for a limited game: paceCaps without those above the display's highest refresh rate */
-    static int[] paceOffered(Context c, String titleId) { return FrameRateCaps.paceOffered(Profile.of(titleId), displayMaxHz(c)); }
+    static int[] paceOffered(Context c, String titleId) { return FrameRateCaps.onScreen(paceCaps(c, titleId), displayMaxHz(c)); }
     /** Why a cap the profile allows is greyed on this display, null when none is: "This screen shows up to 60 fps." */
     static String screenNote(Context c, String titleId) {
         if (!limited(titleId)) return null;
@@ -259,7 +275,7 @@ final class Prefs {
         boolean owned = FrameRateCaps.ownedBefore(p);
         int defaultCap = owned ? FrameRateCaps.defaultLimit(p) : of(c).getInt("fps_cap", -1);
         int v = FrameRateCaps.normalize(of(c).getInt(gameKey("fps_cap", titleId), r != null ? r : pl > 0 && !owned ? pl : defaultCap), paceMax(titleId));
-        if (p != null && !p.fpsModes.isEmpty()) return p.fpsMode(v);
+        if (p != null && !p.fpsModes.isEmpty()) { int m = p.fpsMode(v); return FrameRateCaps.contains(paceCaps(c, titleId), m) ? m : 0; }   // 3DECKER-NX: a rate this build does not hold: 60
         return v > 0 && p != null && v < p.fpsLimitMin ? p.fpsLimitMin : v;
     }
     /** The recommended frame rate cap as the launcher stores it (Recommend.cap), null for none */

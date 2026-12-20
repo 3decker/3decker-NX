@@ -51,8 +51,19 @@ final class FrameRateCaps {
     /** The highest frame limit the profile allows: fps_limit_max for a limited game that is not paced, else 60 */
     static int paceMax(Profile p) { return p != null && !p.decoupled && (p.fpsLimit > 0 || p.optInPresentRate()) ? p.fpsLimitMax : 60; }
     /** The frame limits the profile allows (stored values: 0 = 60 fps, GAME_OWNED), whatever the display */
-    static int[] paceCaps(Profile p) {
-        if (p != null && !p.fpsModes.isEmpty()) return p.fpsModeCaps();
+    static int[] paceCaps(Profile p) { return paceCaps(p, null); }
+    /** 3DECKER-NX: the same for a pack whose main build is mainBuild (null: not known): a fps_modes rate under 60 only where the profile's FPSLocker rows name that build
+     *  (Profile.fpsModesBelow60), so no build gets a cap that runs it slow */
+    static int[] paceCaps(Profile p, String mainBuild) {
+        if (p != null && !p.fpsModes.isEmpty()) {
+            int[] caps = p.fpsModeCaps();
+            if (p.fpsModesBelow60(mainBuild)) return caps;
+            int n = 0;
+            for (int v : caps) if (v <= 0 || v >= 60) n++;
+            int[] out = new int[n]; int i = 0;
+            for (int v : caps) if (v <= 0 || v >= 60) out[i++] = v;
+            return out;
+        }
         // PEANUTS: Whole-step games expose only their supported divisors.
         return p != null && (steps(p) || p.fpsLocker.contains(",vsync_u32,")) ? new int[] {GAME_OWNED, 0, 30, 20} : rates(paceMax(p), p == null ? 20 : p.fpsLimitMin);
     }
@@ -86,8 +97,8 @@ final class FrameRateCaps {
      * The fps_target list's caps a game offers (0 = Game owned, always). hostRates: the rates the host holds (the mask above: its answer while the game runs, else the last
      * run's, else what it will hold by startRates), -1 when that is not known before a run: Game owned alone then, the menus say the others are unknown until the first run
      * (GitHub issue #2238: a cap offered before then could do nothing). 0: none, the game picks its own rate. Nothing above 60 on this list: the host's target takes 15 to
-     * 60 only (hle_fpslock.c target_ok). A profile's fps_modes restricts the list as it does the frame limit list (DRAGON BALL: Sparking! ZERO: 60 only, its battle step is
-     * fixed at 1/60 s).
+     * 60 only (hle_fpslock.c target_ok). A profile's fps_modes restricts the list as it does the frame limit list (Mega Man 11: 60 only, it steps one frame a 1/60 s; DRAGON
+     * BALL: Sparking! ZERO: 30 and 60, 30 only on 2.0.76, paceCaps).
      */
     static int[] targetCaps(Profile p, int hostRates) {
         int[] menu = targetMenu();

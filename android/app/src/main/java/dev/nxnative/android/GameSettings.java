@@ -825,6 +825,7 @@ final class GameSettings {
 
     private static void cap(MainActivity a, Game g, Runnable done) {
         if (Prefs.limited(g.titleId)) {   // a frame limit, no locking (Prefs.PACE_CAPS)
+            Prefs.mainBuild(g.titleId, mainBuild(g));   // 3DECKER-NX: this card's pack build (a fps_modes rate under 60 only where it holds)
             int[] choices = FrameRateCaps.menu(), allowed = Prefs.paceCaps(g.titleId);
             boolean[] enabled = new boolean[choices.length + 1]; enabled[0] = true;
             String[] labels = new String[choices.length + 1];

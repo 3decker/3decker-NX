@@ -128,6 +128,16 @@ final class Profile {
         return false;
     }
 
+    // 3DECKER-NX: a fps_modes rate under 60 relies on the profile's FPSLocker rows to put the game's own timing at that rate; on a main build the rows do not name, the
+    // cap would only pace the presents (DRAGON BALL: Sparking! ZERO 1.0.0: its battle step stays 1/60 s, so 30 fps would run it at half speed). null: build not known
+    boolean fpsModesBelow60(String mainBuild) {
+        if (fpsModes.isEmpty() || fpsLocker.isEmpty() || mainBuild == null) return true;
+        String b = mainBuild.toLowerCase(java.util.Locale.ROOT);
+        for (String row : fpsLocker.split(";"))
+            if (row.startsWith(b + ",")) return true;
+        return false;
+    }
+
     boolean fpsRestart(int started, int selected) {
         return (started == -2) != (selected == -2) || !fpsPlan120.isEmpty() && (started == 120) != (selected == 120);
     }

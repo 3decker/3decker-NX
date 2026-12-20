@@ -3494,3 +3494,6 @@ The game stops and starts again with the settings as they are now. Unsaved progr
 Screen scaling	Escalado a la pantalla
 How the picture is scaled up to the screen. Applies from the next frame, kept for this game (the same setting as Game settings › Upscaler).	Cómo se escala la imagen a la pantalla. Se aplica desde el siguiente fotograma y se guarda para este juego (el mismo ajuste que Ajustes del juego › Escalador).
 Resolution scale for {}	Escala de resolución de {}
+Run at a steady 30 fps?	¿Jugar a 30 fps estables?
+Use 30 fps	Usar 30 fps
+{} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in Game settings.	{} fue a {} fps de media con muchas caídas. Un límite de 30 fps da imágenes más estables y calienta menos el teléfono. Puedes cambiarlo luego en Ajustes del juego.
