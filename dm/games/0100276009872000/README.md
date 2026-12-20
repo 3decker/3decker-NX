@@ -17,6 +17,8 @@ On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default
 
 **System driver: failed before gameplay** on the same device (Qualcomm driver ID 8, version `0x802a4035`, Vulkan 1.3.128). The initial run had a pipeline failure at about 42 seconds using vertex `2dfb6ded16f75047`, geometry `f0aaea64df272914` and pixel `4d4cf5d56a079e24` (result -13), followed by 7% skipped draws and SIGABRT after frame 1,812. The cold-cache retest on `dev` build `1ad7039e7974` (2026-11-29) reproduced the same pipeline failure and SIGABRT after frame 1,573, about 53 seconds into the run; one pipeline failed and 24 keys were reflected in the last logged cache write. The precise cause of the abort is not established. Use Turnip T30 for this device.
 
+**Qualcomm pipeline failure (upstream PR #3532, sin probar en 3decker-NX).** The geometry stage reads a per-vertex vec4 at location 0 that the vertex shader does not write; Qualcomm's driver refused the linked pipeline (-13) and the opening scroll lost its draws. The geometry link (`vka_spv_gs_link`) now gives a missing simple vec4 input the (0, 0, 0, 1) default, and links against the tessellation stage when there is one. Adreno renderer only (the Mali renderer's linker has diverged). Upstream measured 26 pipelines and no failures on the Thor's system driver.
+
 ## Builds
 
 - `v0` (1.0.0): `main=a4fddc7fd35b30cb763bf70c3213dcb7`, `subsdk0=303578054faefc2198114b62e408c498`, `sdk=e01ad5381c948c4ec3b0bb210b08d5c8`. The main build ID was verified in the Android log. No other version is supported by this profile.
