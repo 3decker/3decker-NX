@@ -2361,6 +2361,10 @@ Turnip builds, and Qualcomm's own drivers taken from other devices.	Compilacione
 Turnip built from Mesa every two weeks, with builds for some phones' quirks.	Turnip compilado desde Mesa cada dos semanas, con compilaciones para las particularidades de algunos teléfonos.
 Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.	Compilaciones de prueba de Turnip pensadas para Adreno 8xx. Su autor dice que son inestables.
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip, el driver abierto de Mesa, en una sola compilación para Adreno 6xx, 7xx y 8xx.
+Turnip tuned for Peanuts Native: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip ajustado para Peanuts Native: un zip para Adreno 6xx y 7xx, otro para Adreno 8xx. Mantiene el piso de reloj de la GPU sin root.
+Turnip for Adreno 6xx only that keeps images compressed (UBWC): about 10 to 15% faster on those GPUs.	Turnip solo para Adreno 6xx que mantiene las imágenes comprimidas (UBWC): entre un 10 y un 15% más rápido en esas GPU.
+Alliance-Sky Turnip for Peanuts	Turnip de Alliance-Sky para Peanuts
+seph1709 Turnip for Adreno 6xx	Turnip de seph1709 para Adreno 6xx
 Cheat files	Archivos de trucos
 Cheats and mods you added from this device. A cheat works at once in the game, a mod from its next start.	Trucos y mods que agregaste desde este equipo. Un truco funciona de inmediato en el juego, un mod desde su próximo inicio.
 Docked	Dock
