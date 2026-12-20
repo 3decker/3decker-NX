@@ -13,6 +13,9 @@ Wii U: Cemu's Android port 0.5 (https://github.com/SSimco/Cemu), MPL-2.0, by SSi
 built as a library with the changes in android/wiiulib/cemu-0.5-3decker.patch
 Nintendo 3DS: Azahar 2127.1.1 (https://github.com/azahar-emu/azahar), GPL-3.0, by the Azahar and Citra projects,
 built as a library with the changes in android/3dslib/azahar-2127.1.1-3decker.patch
+Some Switch 1 engine fixes in dm/gfx/vk_android and dm/gfx/vk_android_mali are ported from BananaNative
+(https://git.eden-emu.dev/Wick3dPhant0m/BananaNative), MIT, Copyright (c) 2026 seedds, Swap2-Native contributors and
+EddizEge, under the MIT notice preserved below; each carries a "from BananaNative <commit> (MIT)" comment
 
 Peanuts Native
 Copyright (C) 2026 igawa6, davdxpx and Peanuts Native contributors

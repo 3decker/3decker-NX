@@ -34,6 +34,7 @@
 - **Ajustes en la segunda pantalla:** Modo ligero, Protección térmica, Sugerir una mejora, Chat de ayuda y Compatibilidad de juegos ya tienen su explicación.
 - **Resident Evil** (sin probar) ya no fuerza dos ajustes antiguos de texturas copiados de The Great Ace Attorney Chronicles: la app ya trata esas texturas en todos los juegos.
 - **Immortals Fenyx Rising y Alan Wake Remastered:** dos ajustes que sus perfiles traían de Polar nunca llegaban a la app (gráficos en el hilo del juego contra los cuelgues de Fenyx Rising; sonido que ya no frena las escenas de Alan Wake a 20 fps). Ahora son opciones del juego, activadas por defecto como recomendadas. Sin probar todavía en un teléfono.
+- **Driver de Qualcomm (Adreno):** los borrados completos de profundidad se hacen ahora dentro de un pase de dibujo; en Adreno 830 el borrado anterior dejaba una profundidad vieja y la escena podía salir vacía (arreglo tomado de BananaNative). Sin probar todavía en un teléfono.
 
 ## 1.5.4 (2026-12-20)
 
