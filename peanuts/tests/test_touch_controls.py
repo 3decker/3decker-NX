@@ -215,7 +215,7 @@ class Wiring(unittest.TestCase):
         zipsrc = (TOUCH / 'SkinZip.java').read_text(encoding='utf-8')
         # a skin is a setting for all games or a game's own, read as the others are; one that cannot be read draws as none
         self.assertIn('painter.skin = Skins.load(getContext(), p.getString(own(p, "skin"), ""));', t)
-        self.assertIn('"swipe", "skin"};', (TOUCH / 'ControllerSettings.java').read_text(encoding='utf-8'))
+        self.assertIn('"swipe", "skin", "movie"};', (TOUCH / 'ControllerSettings.java').read_text(encoding='utf-8'))
         self.assertIn('painter.button(c, list.get(src[i]).id,', t)
         self.assertIn('painter.stick(c, list.get(src[i]).id,', t)
         # the painter draws a control's own picture, else the shared one with the label on it, else as without a skin
@@ -286,6 +286,19 @@ class Wiring(unittest.TestCase):
         self.assertIn('TIMED_ID = 40;', t)
         self.assertIn('Arrays.fill(pressed, nHost, ALL, 0);', t)
 
+    def test_fewer_controls_during_movies(self):
+        t = VIEW.read_text(encoding='utf-8')
+        # the host's movie state (the one DM_LSFG_MOVIE uses) reaches the view through Native.moviePlaying, polled only while the setting is on
+        self.assertIn('nxhost_movie_playing(void) { return dm_movie_playing(); }', (ROOT / 'dm/host/hle_movie.c').read_text(encoding='utf-8'))
+        self.assertIn('Java_dev_nxnative_android_Native_moviePlaying', (ROOT / 'android/app/src/main/cpp/nxlaunch.c').read_text(encoding='utf-8'))
+        self.assertIn('static native int moviePlaying();', (VIEW.parent / 'Native.java').read_text(encoding='utf-8'))
+        self.assertIn('movie.update(Native.moviePlaying() == 1,', t)
+        self.assertIn('if (movie.collapsed() && !editing && !MovieControls.keep(c)) continue;', t)   # never while the editor is open
+        self.assertIn('movie.touched()', t)
+        self.assertIn('boolean mv = p.getBoolean(own(p, "movie"), MovieControls.ON);', t)
+        self.assertIn('"movie"', (TOUCH / 'ControllerSettings.java').read_text(encoding='utf-8').split('PER_GAME =')[1].split(';')[0])
+        self.assertIn('"Fewer controls during movies"', (VIEW.parent / 'TouchPage.java').read_text(encoding='utf-8'))
+
     def test_snapshots_from_the_code_before(self):
         head = SNAPSHOTS.read_text(encoding='utf-8').splitlines()[0]
         self.assertIn('8f11b3190', head)
@@ -302,7 +315,7 @@ class TouchJvm(unittest.TestCase):
             src = [str(p) for p in sorted(TOUCH.glob('*.java'))] + [str(JSON)] + [str(p) for p in sorted(TESTS.glob('*.java'))]
             c = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *src], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            for name, args in (('ControlsDocJvmTest', []), ('LegacyLayoutJvmTest', [str(SNAPSHOTS)]), ('EditorModelJvmTest', []), ('ControllerSettingsJvmTest', []), ('GameLayoutsJvmTest', []), ('ColorsJvmTest', []), ('AutoHideJvmTest', []), ('OverlayImportJvmTest', []), ('Armsx2ImportJvmTest', []), ('PncJvmTest', []), ('PncRoundTripJvmTest', []), ('PresetsJvmTest', []), ('SkinZipJvmTest', []), ('TimedButtonsJvmTest', [])):
+            for name, args in (('ControlsDocJvmTest', []), ('LegacyLayoutJvmTest', [str(SNAPSHOTS)]), ('EditorModelJvmTest', []), ('ControllerSettingsJvmTest', []), ('GameLayoutsJvmTest', []), ('ColorsJvmTest', []), ('AutoHideJvmTest', []), ('OverlayImportJvmTest', []), ('Armsx2ImportJvmTest', []), ('PncJvmTest', []), ('PncRoundTripJvmTest', []), ('PresetsJvmTest', []), ('SkinZipJvmTest', []), ('TimedButtonsJvmTest', []), ('MovieControlsJvmTest', [])):
                 with self.subTest(name):
                     r = subprocess.run(['java', '-cp', d, 'dev.peanuts.touch.' + name, *args], capture_output=True, text=True)
                     self.assertEqual(r.returncode, 0, r.stderr)

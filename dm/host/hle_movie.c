@@ -113,6 +113,8 @@ static struct {
 #define MD_PLAYING_NS 500000000ull
 static _Atomic uint64_t g_movie_pic_ns;   // when a video decoder last handed out a picture (0 = stopped since)
 int dm_movie_playing(void) { uint64_t t = atomic_load_explicit(&g_movie_pic_ns, memory_order_relaxed); return t && now_ns() - t < MD_PLAYING_NS; }
+// PEANUTS: the same state for the launcher (nxlaunch.c Native.moviePlaying): the on-screen controls' Fewer controls during movies (TouchControls, MovieControls.java)
+__attribute__((visibility("default"))) int nxhost_movie_playing(void) { return dm_movie_playing(); }
 static void *msym(const char *n) { void *p = guest_sym(n); if (!p) die("movie: missing SDK symbol %s", n); return p; }
 // PEANUTS: SDK 1.3.1's movie module (LEGO CITY UNDERCOVER, subsdk4 ad84f543…) declares movie::Buffer's getters without const (_ZN5movie6Buffer4DataEv, not _ZNK…): the same
 // functions and calling convention, another mangled name. The const name first, then the older one; neither stops the game as before

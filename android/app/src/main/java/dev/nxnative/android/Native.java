@@ -210,4 +210,6 @@ final class Native {
     static native void prewarmSkip();       // PEANUTS: Play anyway: the preparing step stops where it is
     /** PEANUTS: the "Preparing graphics" notice (vka_exec.c nxhost_warm_status; dev.peanuts.ui.WarmNotice): pipelines still being made while draws are skipped for them, 0 = none, -1 = this host cannot say */
     static native int warmStatus();
+    /** PEANUTS: a game movie is playing now (hle_movie.c nxhost_movie_playing; the on-screen controls' Fewer controls during movies): 1 or 0, -1 = this host cannot say */
+    static native int moviePlaying();
 }

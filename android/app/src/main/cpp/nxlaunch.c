@@ -832,6 +832,10 @@ JNIEXPORT jstring JNICALL Java_dev_nxnative_android_Native_skipStatus(JNIEnv *en
     if (nxhost_skip_status) nxhost_skip_status(buf, sizeof buf);
     return (*env)->NewStringUTF(env, buf);
 }
+// PEANUTS: a game movie is playing now (hle_movie.c nxhost_movie_playing, the state DM_LSFG_MOVIE pauses frame generation by): 1 or 0, -1 when this host cannot say
+#pragma weak nxhost_movie_playing
+int nxhost_movie_playing(void);   // hle_movie.c
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_moviePlaying(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_movie_playing ? nxhost_movie_playing() : -1; }
 // PEANUTS: the "Preparing graphics" notice (dev.peanuts.ui.WarmNotice): pipelines still waiting while draws are skipped for them, 0 = none, -1 = this host cannot say
 #pragma weak nxhost_warm_status
 int nxhost_warm_status(void);   // vka_exec.c
