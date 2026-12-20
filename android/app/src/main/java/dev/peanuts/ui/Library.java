@@ -1518,15 +1518,16 @@ public final class Library {
         boolean any = !rows.isEmpty();
         tools(rows, any);
         LinearLayout chipRow = PUi.row(a);
-        if (chipsOn[ALL]) chip(chipRow, "All " + all, ALL);
+        if (chipsOn[ALL]) chip(chipRow, Lang.t(a, "All") + " " + all, ALL);   // 3DECKER-NX: the words through the table (they stayed English in Spanish and Portuguese)
         if (building > 0) {
-            SpannableString s = new SpannableString("Building " + building);
-            if (filter != BUILDING) s.setSpan(new ForegroundColorSpan(PUi.col(a, R.color.bn_banana)), 9, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // the count in banana: something runs
+            String bw = Lang.t(a, "Building") + " ";
+            SpannableString s = new SpannableString(bw + building);
+            if (filter != BUILDING) s.setSpan(new ForegroundColorSpan(PUi.col(a, R.color.bn_banana)), bw.length(), s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // the count in banana: something runs
             chip(chipRow, s, BUILDING);
         }
-        if (chipsOn[READY]) chip(chipRow, "Ready " + ready, READY);
-        if (chipsOn[BUILD]) chip(chipRow, "Build needed " + toBuild, BUILD);
-        if (chipsOn[NO_PROFILE]) chip(chipRow, a.getString(R.string.not_supported_yet) + " " + noProfile, NO_PROFILE);
+        if (chipsOn[READY]) chip(chipRow, Lang.t(a, "Ready") + " " + ready, READY);
+        if (chipsOn[BUILD]) chip(chipRow, Lang.t(a, "Build needed") + " " + toBuild, BUILD);
+        if (chipsOn[NO_PROFILE]) chip(chipRow, notSupportedYet() + " " + noProfile, NO_PROFILE);
         if (hidden > 0) {
             // Found in review: lets the player see and remove a confirmed-missing (or currently unreachable) game themselves, through upstream's
             // own "Game file gone → Remove" dialog, instead of this code ever deleting the record on its own
@@ -1756,7 +1757,7 @@ public final class Library {
     private View pinnedTabs(int all, int building, int ready, int toBuild, int noProfile, boolean[] chipsOn) {
         LinearLayout row = PUi.row(a);
         int[] which = {ALL, BUILDING, READY, BUILD, NO_PROFILE};
-        CharSequence[] words = {"All " + all, "Building " + building, "Ready " + ready, "Build needed " + toBuild, a.getString(R.string.not_supported_yet) + " " + noProfile};
+        CharSequence[] words = {Lang.t(a, "All") + " " + all, Lang.t(a, "Building") + " " + building, Lang.t(a, "Ready") + " " + ready, Lang.t(a, "Build needed") + " " + toBuild, notSupportedYet() + " " + noProfile};
         for (int i = 0; i < which.length; i++) {
             boolean shows = which[i] == BUILDING ? building > 0 : chipsOn[which[i]];
             if (!shows) continue;
@@ -1945,6 +1946,12 @@ public final class Library {
 
     /** A tab: its words (the accent and bold when chosen) over a short bar in the accent, as a game's page's tabs; L and R step through them */
 
+
+    /** 3DECKER-NX: the not-yet-supported tab's word, translated (the table has it as "Not supported yet"; English keeps the resource's capitals) */
+    private String notSupportedYet() {
+        String t = Lang.t(a, "Not supported yet");
+        return "Not supported yet".equals(t) ? a.getString(R.string.not_supported_yet) : t;
+    }
 
     private void chip(LinearLayout row, CharSequence label, int which) {
         LinearLayout tab = tab(label, which);
