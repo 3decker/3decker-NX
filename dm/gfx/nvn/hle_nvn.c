@@ -1216,22 +1216,45 @@ void nvn_ctl_lens(const void *control, uint32_t *nctl, uint32_t *ncode) {
     memcpy(&own, c + 0x20, 4);
     *nctl = own >= 0x760 && own < 0x880 ? own : 0x880;
 }
+// 3DECKER-NX: at the first draw the control section and the code are read through host_copy_safe, which reports an address that is not mapped instead of faulting. The key made at the first
+// draw (prog_key, mapped 0) reads a program the game may have finalized and reused meanwhile: Skyward Sword HD on a Mali-G57 (reports #16, #17, #19, #20, 1.5.1) faulted
+// on a host thread here, its program's control pointer being vertex data (0x180000000c). Such a stage gets no key (its draws are skipped) instead of a crash; the bytes hashed
+// for a readable section are the same as before, so no key changes
+#if defined(__linux__)
+static int host_copy_safe(void *dst, const void *src, size_t n) {   // through a pipe: write() of an address not mapped fails with EFAULT (no signal, and no syscall an app's seccomp filter could refuse)
+    int fd[2]; if (pipe(fd)) { memcpy(dst, src, n); return 1; }   // (no pipe: as before)
+    int ok = n <= 65536 && write(fd[1], src, n) == (ssize_t)n && read(fd[0], dst, n) == (ssize_t)n;
+    close(fd[0]); close(fd[1]);
+    return ok;
+}
+#else
+static int host_copy_safe(void *dst, const void *src, size_t n) { memcpy(dst, src, n); return 1; }
+#endif
+// mapped 1 (SetShaders): the section is valid during the call, copied as before; mapped 0 (the first draw): through host_copy_safe
+static int host_copy(int mapped, void *dst, const void *src, size_t n) { if (mapped) { memcpy(dst, src, n); return 1; } return host_copy_safe(dst, src, n); }
 static int keys_hash(const NVNshaderData *sd, int mapped, uint8_t out[8]) {
     uint32_t ncode = 0, nctl; void *mb; uint64_t mo;
     if (!sd->control) return 0;
-    nvn_ctl_lens(sd->control, &nctl, &ncode);
+    uint8_t ctl[0x880];
+    int ok = host_copy(mapped, ctl, sd->control, NVN2_KEY_CTL) && (nvn2_ctl(ctl) || host_copy(mapped, ctl, sd->control, 0x708));
+    if (ok) { nvn_ctl_lens(ctl, &nctl, &ncode); ok = nvn2_ctl(ctl) || host_copy(mapped, ctl, sd->control, nctl); }
+    if (!ok) {
+        static _Atomic unsigned logs; if (atomic_fetch_add(&logs, 1) < 4) LOG("nvn: a program's control section at %p cannot be read (the program was finalized?): its stage gets no key", sd->control);
+        return 0;
+    }
     int code = sd->data && ncode && ncode < (1u << 24);
+    if (code && !mapped) { uint8_t b; code = host_copy_safe(&b, (const void *)(uintptr_t)sd->data, 1) && host_copy_safe(&b, (const void *)(uintptr_t)(sd->data + ncode - 1), 1); if (!code) return 0; }
     if (mapped && !(code && (mtl_addr(sd->data, ncode, &mb, &mo) || nvn_shader_code_readable(sd->data, ncode)))) return 0;   // (a shader-code pool not placed: guest memory, read here as placed memory is)
     uint8_t md[32]; plat_sha256_t hc; plat_sha256_init(&hc);
     // Profile key shader_key_skip: bytes of the control section hashed as zeros (shader_split.py key_ctl). Batman: Arkham Knight's engine shares one control section among shaders whose
     // sections differ only in GLSLC's compile information (+0x778..+0x791, +0x7d0..+0x7e7): it hands a program the section of an earlier shader with the same rest, so the bytes there name another shader
-    if (nvn2_ctl(sd->control)) {
-        uint8_t ctl[NVN2_KEY_CTL]; memcpy(ctl, sd->control, NVN2_KEY_CTL); memset(ctl + 0x30, 0, 4);
+    if (nvn2_ctl(ctl)) {
+        memset(ctl + 0x30, 0, 4);
         plat_sha256_update(&hc, ctl, NVN2_KEY_CTL);
-    } else if (DM_GAME_SHADER_KEY_SKIP_LEN && DM_GAME_SHADER_KEY_SKIP_OFF + DM_GAME_SHADER_KEY_SKIP_LEN <= nctl) {
-        uint8_t ctl[0x880]; memcpy(ctl, sd->control, nctl); memset(ctl + DM_GAME_SHADER_KEY_SKIP_OFF, 0, DM_GAME_SHADER_KEY_SKIP_LEN);
+    } else {
+        if (DM_GAME_SHADER_KEY_SKIP_LEN && DM_GAME_SHADER_KEY_SKIP_OFF + DM_GAME_SHADER_KEY_SKIP_LEN <= nctl) memset(ctl + DM_GAME_SHADER_KEY_SKIP_OFF, 0, DM_GAME_SHADER_KEY_SKIP_LEN);
         plat_sha256_update(&hc, ctl, nctl);
-    } else plat_sha256_update(&hc, sd->control, nctl);
+    }
     if (code) plat_sha256_update(&hc, (const void *)(uintptr_t)sd->data, ncode);
     plat_sha256_final(md, &hc); memcpy(out, md, 8);
     return 1;

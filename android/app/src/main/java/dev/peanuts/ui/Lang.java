@@ -46,11 +46,33 @@ public final class Lang {
     /** The language shown: "es", "pt" or "" (English) */
     private static volatile String shown;
 
+    /**
+     * 3DECKER-NX: the choice as Android's own per-app language too (Android 13+, LocaleManager), so the screens this app does not walk follow it: the 3DS (Azahar's
+     * es and pt-BR resources), GameCube and Wii (Dolphin's) and anything else built from Android resources. Automatic: none, the phone's language. Set only when it
+     * differs (a change recreates the open pages). Older Android: nothing (those screens stay in the phone's language)
+     */
+    private static boolean appLocaleUnset(Context c) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return false;
+        try { android.app.LocaleManager lm = c.getSystemService(android.app.LocaleManager.class); return lm != null && lm.getApplicationLocales().isEmpty(); }
+        catch (RuntimeException e) { return false; }
+    }
+
+    static void appLocale(Context c, String v) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        try {
+            android.app.LocaleManager lm = c.getSystemService(android.app.LocaleManager.class);
+            if (lm == null) return;
+            android.os.LocaleList want = v == null || v.isEmpty() ? android.os.LocaleList.getEmptyLocaleList() : android.os.LocaleList.forLanguageTags("pt".equals(v) ? "pt-BR" : v);
+            if (!lm.getApplicationLocales().equals(want)) lm.setApplicationLocales(want);
+        } catch (RuntimeException e) { /* a system without per-app languages */ }
+    }
+
     public static String code(Context c) { return c.getSharedPreferences("app_language", Context.MODE_PRIVATE).getString(KEY, ""); }
 
     public static void code(Context c, String v) {
         c.getSharedPreferences("app_language", Context.MODE_PRIVATE).edit().putString(KEY, v).commit();
         on = null; shown = null;
+        appLocale(c, v);
         synchronized (memo) { memo.clear(); }
     }
 
@@ -155,6 +177,7 @@ public final class Lang {
     /** NxApp.onCreate: every activity of this app's own is watched */
     public static void install(Application app) {
         appContext = app;
+        if (!code(app).isEmpty() && appLocaleUnset(app)) appLocale(app, code(app));   // 3DECKER-NX: a choice made before this version, once (the Switch 2 module's own picker, s2 Languages, sets it too: never undone here)
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityPostCreated(Activity a, Bundle b) { if (a.getClass().getName().startsWith("dev.")) watch(a.getWindow()); }
             @Override public void onActivityCreated(Activity a, Bundle b) {}

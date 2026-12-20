@@ -38,3 +38,10 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `GCAdapter.kt`: the USB permission action from the package name (a library has no `BuildConfig.APPLICATION_ID`).
 - `libadrenotools`: `hook_impl` and `main_hook` are built and loaded as `*_gc`.
 - Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`.
+
+## Spanish and Portuguese
+
+Dolphin's Android texts (`Source/Android/app/src/main/res/values/strings.xml` at 2609b, 903 of them) are English only upstream. `res/values-es` and
+`res/values-pt-rBR` here hold them translated; the app build adds this `res` folder when the AAR is there (`build.gradle`, `nxGc`), and Android's
+resource merge puts them over the AAR's English by name, so the AAR itself does not change. They show when the app's language is Spanish or
+Portuguese (Settings › App › App language sets Android's per-app language too, Android 13+). After a new Dolphin version, translate the names it adds.
