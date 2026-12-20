@@ -28,6 +28,7 @@ import dev.peanuts.touch.Colors;
 import dev.peanuts.touch.ControllerSettings;
 import dev.peanuts.touch.ControlsDoc;
 import dev.peanuts.touch.GameLayouts;
+import dev.peanuts.touch.MovieControls;
 import dev.peanuts.touch.Pnc;
 import dev.peanuts.touch.SkinZip;
 import dev.peanuts.ui.Icons;
@@ -148,6 +149,7 @@ public final class TouchPage extends Activity {
         button.toggle.setOnCheckedChangeListener((b, on) -> { prefs().edit().putBoolean(k("button"), on).commit(); Icons.tile(tile(button), on ? "eye" : "eye-off"); preview.reload(); });
         Icons.tile(tile(button), button.toggle.isChecked() ? "eye" : "eye-off");
         show.addView(button.view);
+        show.addView(toggle("play", "Fewer controls during movies", "Only A, B, + and − while a game movie plays; touch beside them for all", "movie", MovieControls.ON).view);
 
         LinearLayout look = card(content, "Look");
         look.addView(slider("scale", "Size", "scale", ControllerSettings.SIZE, 60, 150));

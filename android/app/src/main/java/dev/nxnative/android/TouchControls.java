@@ -34,6 +34,7 @@ import dev.peanuts.touch.Defaults;
 import dev.peanuts.touch.EditorModel;
 import dev.peanuts.touch.GameLayouts;
 import dev.peanuts.touch.LegacyLayout;
+import dev.peanuts.touch.MovieControls;
 import dev.peanuts.touch.Presets;
 
 /**
@@ -74,6 +75,28 @@ final class TouchControls extends View {
     // Auto (a real controller used hides them until the last one disconnects) and Hide after no touch (hideAfter s; the touch that brings them back goes nowhere)
     private final AutoHide rule = new AutoHide();
     private int hideAfter;
+    // Fewer controls during movies (pref "movie", MovieControls): while the host says a game movie plays, only A, B, + and − (and Home and Capture) are laid out
+    private final MovieControls movie = new MovieControls();
+    private boolean movieOn = MovieControls.ON;
+    private final Runnable moviePoll = new Runnable() {
+        @Override public void run() {
+            if (!input || !movieOn) return;
+            boolean was = movie.collapsed();
+            if (movie.update(Native.moviePlaying() == 1, android.os.SystemClock.uptimeMillis()) && !editing) {
+                note("on-screen controls: " + (was ? "all back after the movie" : "fewer during a movie (A, B, + and -)"));
+                relayout();
+            }
+            postDelayed(this, MovieControls.POLL_MS);
+        }
+    };
+    /** The movie poll runs while the view is in its window and the setting is on (a host that cannot say answers -1: never shrunk) */
+    private void watchMovies() {
+        removeCallbacks(moviePoll);
+        if (input && movieOn && isAttachedToWindow()) postDelayed(moviePoll, MovieControls.POLL_MS);
+        else if (movie.reset() && prof != null && !editing) relayout();
+    }
+    @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); watchMovies(); }
+    @Override protected void onDetachedFromWindow() { removeCallbacks(moviePoll); super.onDetachedFromWindow(); }
     private boolean beside = ControllerSettings.BESIDE;   // Touch beside the buttons: off drops a touch on no control instead of giving it to the game's touchscreen
     private final java.util.HashSet<Integer> dropped = new java.util.HashSet<>();   // pointers that go nowhere (the waking touch, a touch beside the buttons)
     private boolean button = true;   // the show / hide button is there (toggleButton): without it the controls are never hidden by it
@@ -184,6 +207,8 @@ final class TouchControls extends View {
         hideAfter = p.getInt(own(p, "hide_after"), ControllerSettings.HIDE_AFTER);
         beside = p.getBoolean(own(p, "beside"), ControllerSettings.BESIDE);
         swipeSens = p.getFloat(own(p, "swipe"), ControllerSettings.SWIPE);
+        boolean mv = p.getBoolean(own(p, "movie"), MovieControls.ON);
+        if (mv != movieOn) { movieOn = mv; watchMovies(); }
         painter.skin = Skins.load(getContext(), p.getString(own(p, "skin"), ""));   // "": the default look; a skin that cannot be read draws as none
     }
 
@@ -445,6 +470,7 @@ final class TouchControls extends View {
             for (int i = 0; i < list.size(); i++) {
                 ControlsDoc.Control c = list.get(i);
                 if (at[2][i] <= 0 || c.host() == (pass == 1)) continue;   // hidden
+                if (movie.collapsed() && !editing && !MovieControls.keep(c)) continue;   // a movie plays: only what skips or pauses it
                 int k = ControlsDoc.STICK.equals(c.kind) ? STICK : ControlsDoc.DPAD.equals(c.kind) ? DPAD : ControlsDoc.HOME.equals(c.kind) ? HOME
                         : ControlsDoc.CAPTURE.equals(c.kind) ? CAPTURE : BUTTON;
                 int sh = c.id.equals("zl") || c.id.equals("l") || c.id.equals("zr") || c.id.equals("r") ? SHAPE_SHOULDER : SHAPE_ROUND;
@@ -1116,6 +1142,13 @@ final class TouchControls extends View {
                     toggleId = id; toggleLong = false;
                     postDelayed(longPress, 600);
                     if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                    return true;
+                }
+                // Fewer controls during a movie: a touch beside the buttons left brings every control back until the movie ends, and goes nowhere
+                if (movie.collapsed() && active() && !onControls(e.getX(i), e.getY(i)) && ownHit(e.getX(i), e.getY(i)) < 0 && movie.touched()) {
+                    dropped.add(id);
+                    note("on-screen controls: all back by a touch during the movie");
+                    relayout();
                     return true;
                 }
                 int own = active() ? ownHit(e.getX(i), e.getY(i)) : -1;
