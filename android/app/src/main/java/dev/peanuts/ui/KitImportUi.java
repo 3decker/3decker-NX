@@ -88,8 +88,8 @@ public final class KitImportUi {
         if (!u.source.isEmpty()) m.append("Source: ").append(u.source).append('\n');
         m.append("Game: ").append(game).append(" (").append(u.titleId).append(")\n");
         m.append("SHA-256: ").append(u.sha256, 0, 12).append("…\n\n");
-        m.append(u.adds ? "This app version does not include this game. The kit adds it, listed from the next start of the app. "
-                : "Builds of this game use this kit instead of the signed one, and may change how it plays. ");
+        m.append(Lang.any(a, u.adds ? "This app version does not include this game. The kit adds it, listed from the next start of the app."
+                : "Builds of this game use this kit instead of the signed one, and may change how it plays.")).append(' ');   // 3DECKER-NX: the sentence in the app's language
         m.append(KitsUi.UNSIGNED_WARNING);
         android.content.Context app = a.getApplicationContext();
         new Sheet(a).setTitle("Use an unsigned build kit?").setMessage(m)

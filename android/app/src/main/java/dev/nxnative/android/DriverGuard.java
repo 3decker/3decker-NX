@@ -114,11 +114,11 @@ final class DriverGuard {
         }
         new dev.peanuts.ui.Sheet(a).setTitle("The GPU driver may not work here")
                 .setMessage(dev.peanuts.ui.Lang.pick(a, message(where, label, name), messageEs(where, label, name), messagePt(where, label, name)))
-                .setPositiveButton("Use System", (d, w) -> {
+                .setPositiveButton(dev.peanuts.ui.Lang.pick(a, "Use System", "Usar el del sistema", "Usar o do sistema"), (d, w) -> {   // 3DECKER-NX: not "System" inside Spanish or Portuguese
                     if (forGame) GpuDriver.choice(a, title, GpuDriver.SYSTEM);
                     else GpuDriver.select(a, null);
-                    android.widget.Toast.makeText(a, forGame ? dev.peanuts.ui.Lang.pick(a, "This game now starts with the System driver", "Este juego ahora inicia con el driver System")
-                            : dev.peanuts.ui.Lang.pick(a, "The System driver is now the default", "El driver System es ahora el predeterminado"), android.widget.Toast.LENGTH_LONG).show();
+                    android.widget.Toast.makeText(a, forGame ? dev.peanuts.ui.Lang.pick(a, "This game now starts with the System driver", "Este juego ahora inicia con el driver del sistema")
+                            : dev.peanuts.ui.Lang.pick(a, "The System driver is now the default", "El driver del sistema es ahora el predeterminado"), android.widget.Toast.LENGTH_LONG).show();
                 })
                 .setNegativeButton(dev.peanuts.ui.Lang.pick(a, "Keep this driver", "Conservar este driver"), (d, w) -> {
                     if (forGame) Prefs.of(a).edit().putString(Prefs.gameKey(DriverFails.KEPT, title), driver).commit();   // 3DECKER-NX: not asked again for this game and driver

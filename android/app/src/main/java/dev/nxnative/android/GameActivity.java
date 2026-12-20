@@ -2015,12 +2015,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (!Prefs.limited(titleId())) return null;
                 int v = cap();
                 boolean pending = fpsRestartRequired(v) || (v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart();
-                String restart = pending ? "Restart the game to apply " + Prefs.paceLabel(v) + ". " : "";
+                String restart = pending ? dev.peanuts.ui.Lang.format(act, "Restart the game to apply {}.", dev.peanuts.ui.Lang.any(act, Prefs.paceLabel(v))) + " " : "";   // 3DECKER-NX: each sentence in the app's language
                 // PEANUTS: "Above 60 fps is experimental" only where something above 60 is offered; the display's limit when it greys a cap or holds a stored one lower
-                String high = FrameRateCaps.above60(Prefs.paceOffered(act, titleId())) ? "Above 60 fps is experimental. " : "";
+                String high = FrameRateCaps.above60(Prefs.paceOffered(act, titleId())) ? dev.peanuts.ui.Lang.any(act, "Above 60 fps is experimental.") + " " : "";
                 String runs = Prefs.screenRunsNote(act, titleId()), why = Prefs.screenNote(act, titleId());
                 if (fpsVariantMissing) restart = Prefs.FPS_VARIANT_MISSING + " " + restart;   // PEANUTS: the cap's variant is not in the build (Profile.fpsVariant)
-                return restart + (runs != null ? runs + " " : why != null ? why + " " : "") + high + "Switching to or from Game owned applies on the next start.";
+                return restart + (runs != null ? runs + " " : why != null ? why + " " : "") + high + dev.peanuts.ui.Lang.any(act, "Switching to or from Game owned applies on the next start.");
             }
         };
     }

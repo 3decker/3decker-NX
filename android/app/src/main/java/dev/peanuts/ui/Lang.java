@@ -174,6 +174,28 @@ public final class Lang {
         return s != null ? s : en;
     }
 
+    /**
+     * 3DECKER-NX: a sentence made from parts, in the app's language: the table's row for the English template ("{} is ready."), each {} filled in order with
+     * the values. In English the template is filled as written, so the English text is the same as the code would join it
+     */
+    public static String format(Context c, String en, Object... values) { return fill(c == null ? en : any(c, en), values); }
+
+    /** As format(Context, …), for code without a Context of its own (the app's, set by install) */
+    public static String format(String en, Object... values) { return format(appContext, en, values); }
+
+    static String fill(String template, Object... values) {
+        if (template == null || values.length == 0) return template;
+        StringBuilder b = new StringBuilder();
+        int from = 0;
+        for (Object v : values) {
+            int i = template.indexOf("{}", from);
+            if (i < 0) break;
+            b.append(template, from, i).append(v);
+            from = i + 2;
+        }
+        return b.append(template, from, template.length()).toString();
+    }
+
     static Map<String, String> table(Context c) {
         boolean p = "pt".equals(lang(c));
         Map<String, String> m = p ? pt : es;

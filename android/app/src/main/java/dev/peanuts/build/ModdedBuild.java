@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 
 import dev.peanuts.mods.ModStore;
+import dev.peanuts.ui.Lang;
 
 /**
  * Plain-Java glue between {@link ModBuild}'s module-list plan and the on-device build (DESIGN-MODS.md "Code injection"/"ExeFS binary patch"): the
@@ -128,18 +129,18 @@ public final class ModdedBuild {
      * none runs; elapsedMs: how long it has run; waits: it waits for another build, an install or a delete; failed: why its last try failed, null: none
      */
     public static String waitText(String name, boolean stale, int percent, long elapsedMs, boolean waits, String failed) {
-        StringBuilder b = new StringBuilder(name).append(stale ? " has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again. "
-                : " has code mods on, and their build with mods is not ready yet. ");
+        // 3DECKER-NX: each sentence through the language tables (Lang.format: a {} row per sentence), the English joined as before
+        StringBuilder b = new StringBuilder(Lang.format(stale ? "{} has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again."
+                : "{} has code mods on, and their build with mods is not ready yet.", name)).append(' ');
         if (percent >= 0) {
-            b.append("It is being made now: ").append(percent).append(" %");
             String eta = eta(elapsedMs, percent);
-            if (eta != null) b.append(", ready in ").append(eta);
-            b.append(". ");
-        } else if (waits) b.append("It starts by itself when the build that is running now finishes. ");
-        else if (failed != null) b.append("The last try failed: ").append(failed.trim()).append(failed.trim().endsWith(".") ? " " : ". ").append("The game's Mods & Cheats area can start it again. ");
-        else if (stale) b.append("Tap Rebuild with mods in the game's Mods & Cheats area to make it again. ");
-        else b.append("The game's Mods & Cheats area makes it. ");
-        return b.append("Play when it is ready: without its mods the game can write over the save you made with them, even before its first picture shows.").toString();
+            b.append(eta != null ? Lang.format("It is being made now: {} %, ready in {}.", percent, Lang.format(eta)) : Lang.format("It is being made now: {} %.", percent)).append(' ');
+        } else if (waits) b.append(Lang.format("It starts by itself when the build that is running now finishes.")).append(' ');
+        else if (failed != null) b.append(Lang.format(failed.trim().endsWith(".") ? "The last try failed: {}" : "The last try failed: {}.", failed.trim())).append(' ')
+                .append(Lang.format("The game's Mods & Cheats area can start it again.")).append(' ');
+        else if (stale) b.append(Lang.format("Tap Rebuild with mods in the game's Mods & Cheats area to make it again.")).append(' ');
+        else b.append(Lang.format("The game's Mods & Cheats area makes it.")).append(' ');
+        return b.append(Lang.format("Play when it is ready: without its mods the game can write over the save you made with them, even before its first picture shows.")).toString();
     }
 
     /** What is left of a build with mods, from how long it has run and how far it is: "about a minute", "about 4 min"; null below 5 % (too early to tell) and at 100 % */

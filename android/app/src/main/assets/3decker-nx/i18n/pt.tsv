@@ -4182,3 +4182,904 @@ One step left	Falta um passo
 No games yet	Nenhum jogo ainda
 Add games	Adicionar jogos
 Open to see your games	Abra para ver seus jogos
+# Untranslated-text audit (2026-12-20): texts the app made in English with no row yet: game settings, game start and build, mods, cheats, kits, drivers, saves, pages.
+# A text made from parts has a {} row (Lang.pattern). tools/i18n/check_untranslated.py lists what still has none.
+{}, {} game	{}, {} jogo
+{}, {} games	{}, {} jogos
+{}, {}, opens the browser	{}, {}, abre o navegador
+{}, opens the browser	{}, abre o navegador
+Also known as {}	Também conhecido como {}
+Found by its short name {}	Encontrado pelo nome curto {}
+No browser to open {}	Nenhum navegador para abrir {}
+No game matches “{}”.{}	Nenhum jogo corresponde a “{}”.{}
+This file is an update this app does not build. Dump update {}.	Este arquivo é uma atualização que este app não prepara. Faça o dump da atualização {}.
+This file is update {}. This app builds it.	Este arquivo é a atualização {}. Este app a prepara.
+Nothing matches. Turn on Developer to search every switch.	Nada corresponde. Ative Desenvolvedor para buscar em todas as opções.
+Nothing to set here.	Não há nada para ajustar aqui.
+Nothing to set here. Experimental shows the rest.	Não há nada para ajustar aqui. Experimental mostra o resto.
+Try this if {}.	Tente isto se {}.
+A {} game	Um jogo de {}
+{} more of yours do not fit this game.	Mais {} dos seus não servem para este jogo.
+{} starts over with this amiibo, as the first time it is placed. Other games keep their data on it.	{} começa do zero com este amiibo, como na primeira vez em que é colocado. Os outros jogos mantêm os dados deles nele.
+{}, yours	{}, seu
+1 amiibo	1 amiibo
+1 more of yours does not fit this game.	Mais 1 dos seus não serve para este jogo.
+A folder	Uma pasta
+Every .bin in it and its folders	Cada .bin nela e nas suas pastas
+It came with game data from its file. {} reads it when it shares that data, as on a console.	Veio com dados de jogo do seu arquivo. {} os lê quando compartilha esses dados, como num console.
+It leaves yours with every game's data on it. The file you imported it from stays where it is.	Remove o seu com os dados de cada jogo que ele tem. O arquivo de onde você o importou fica onde está.
+Names come from AmiiboAPI's list in the app. Its pictures show once you turn them on in Settings › Users › amiibo pictures. Each game keeps its own data on an amiibo; nothing is written to a figure.	Os nomes vêm da lista da AmiiboAPI incluída no app. As imagens aparecem quando você as ativa em Configurações › Usuários › Imagens de amiibo. Cada jogo guarda os próprios dados num amiibo; nada é gravado numa figura.
+Pictures and names come from AmiiboAPI. Each game keeps its own data on an amiibo; nothing is written to a figure.	As imagens e os nomes vêm da AmiiboAPI. Cada jogo guarda os próprios dados num amiibo; nada é gravado numa figura.
+Yours, imported from {}.	Seu, importado de {}.
+Yours, picked from the list.	Seu, escolhido da lista.
+Take off	Retirar
+Swap	Trocar
+{}, reached	{}, alcançado
+App default: {}	Padrão do app: {}
+This app version does not include this game.	Esta versão do app não inclui este jogo.
+The pack is for {} ({}), a version this app has not been tested with (it supports {}).	O pack é para {} ({}), uma versão com a qual este app não foi testado (ele suporta {}).
+The pack is for {} {}, but the game .nup has no {}. Pick the dump that has that update, or Prepare again from this one.	O pack é para {} {}, mas o .nup do jogo não tem {}. Escolha o dump que tem essa atualização, ou use Preparar de novo a partir deste.
+The pack is for {} {}, but the game folder has no {}. Pick the dump that has that update, or Prepare again from this one.	O pack é para {} {}, mas a pasta do jogo não tem {}. Escolha o dump que tem essa atualização, ou use Preparar de novo a partir deste.
+The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	O pack foi feito de outra preparação de {} ({} {}…) diferente da do .nup do jogo ({}…, {}). O código dele travaria com este jogo: Preparar de novo reescreve o código do jogo a partir deste dump (alguns minutos; os shaders são mantidos).\n\nBuild IDs diferentes: {}
+The pack was made from another build of {} ({} {}…) than the one in the game folder ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	O pack foi feito de outra preparação de {} ({} {}…) diferente da da pasta do jogo ({}…, {}). O código dele travaria com este jogo: Preparar de novo reescreve o código do jogo a partir deste dump (alguns minutos; os shaders são mantidos).\n\nBuild IDs diferentes: {}
+Ended by signal {}.	Encerrado pelo sinal {}.
+Error	Erro
+Android did not say: {}	O Android não informou: {}
+Jobs ({})	Tarefas ({})
+Build log of {}	Log de preparação de {}
+Newest build	Preparação mais recente
+Newest game run	Sessão de jogo mais recente
+No build log of {} yet. A log is written from the next build on.	Ainda não há log de preparação de {}. Um log é gravado a partir da próxima preparação.
+Share a log of {}	Compartilhar um log de {}
+The build log could not be made: {}	Não foi possível criar o log de preparação: {}
+The logs could not be read: {}	Não foi possível ler os logs: {}
+The game's base file is missing. Open the game page to pick it again.	O arquivo base do jogo está faltando. Abra a página do jogo para escolhê-lo de novo.
+All {} games are ready to play.	Os {} jogos estão prontos para jogar.
+None of the {} games is ready.	Nenhum dos {} jogos está pronto.
+Overnight is on. The next build starts at {}:00.	Durante a noite está ativado. A próxima preparação começa às {}:00.
+The app ended {} times while building {}, so the queue went on without it. Its build log says how far it got. Tap Retry to build it again.	O app fechou {} vezes enquanto compilava {}, então a fila continuou sem ele. O log de preparação diz até onde chegou. Toque em Tentar de novo para compilá-lo outra vez.
+Invalid DLC file: {}. Remove it from the added DLC list and choose an NSP, NSZ, XCI or XCZ file.	Arquivo de DLC inválido: {}. Remova-o da lista de DLCs adicionados e escolha um arquivo NSP, NSZ, XCI ou XCZ.
+Extracting game code ({})	Extraindo o código do jogo ({})
+Game files imported earlier	Arquivos do jogo importados antes
+Getting {} build kits, {}	Obtendo {} kits de preparação, {}
+Getting the build kit, {} of {}	Obtendo o kit de preparação, {} de {}
+The app crashed while importing {}'s game files, so the queue went on without it. What the import wrote was deleted. {}	O app fechou inesperadamente enquanto importava os arquivos de {}, então a fila continuou sem ele. O que a importação gravou foi apagado. {}
+The build stopped because of a problem in the app. {}	A preparação parou por um problema no app. {}
+The import of {} made no progress for {} and did not stop, so the app ended it and the queue went on. {}	A importação de {} não avançou por {} e não parava, então o app a encerrou e a fila continuou. {}
+Waiting to build {}	Aguardando para preparar {}
+{} builds next.	{} é preparado em seguida.
+{} is being built now.	{} está sendo preparado agora.
+{} leaves the build queue and is not built. Its files do not change, and Build adds it again.	{} sai da fila de preparação e não é preparado. Os arquivos dele não mudam, e Preparar o adiciona de novo.
+{} of {} ready	{} de {} prontos
+{} What is built so far is kept, and Build adds a game again.	{} O que foi preparado até agora é mantido, e Preparar adiciona um jogo de novo.
+{} with mods	{} com mods
+{}, waits. Build next, move or remove	{}, aguardando. Preparar em seguida, mover ou remover
+A game's page builds it, and Build all builds every game that needs it, one after the other. History shows the builds that ended.	A página de um jogo o prepara, e Preparar todos prepara cada jogo que precisar, um após o outro. Histórico mostra as preparações terminadas.
+All done at about {}	Tudo pronto por volta de {}
+It builds after {}. It takes {}. Build next puts it right after the game that builds now.	É preparado depois de {}. Leva {}. Preparar em seguida o coloca logo depois do jogo que está sendo preparado agora.
+It builds first. It takes {}. Build next puts it right after the game that builds now.	É preparado primeiro. Leva {}. Preparar em seguida o coloca logo depois do jogo que está sendo preparado agora.
+Nothing starts until Resume. {} goes on first, where it stopped.	Nada começa até você tocar em Retomar. {} continua primeiro, de onde parou.
+Resume goes on with {}, where it stopped.	Retomar continua com {}, de onde parou.
+The build of {} stops. What it made so far is kept, and the next build goes on from there.	A preparação de {} para. O que foi feito até agora é mantido, e a próxima preparação continua dali.
+This builds {} without the shaders that come with its DLC. The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. Your game files and saves do not change.	Isto prepara {} sem os shaders que vêm com o DLC. O jogo base funciona, e o que o DLC adiciona é desenhado sem eles. Importar de novo com DLC os faz depois. Seus arquivos do jogo e salvamentos não mudam.
+This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or Update shaders. It plays with the shaders it has until then.	Esta versão do app faz os shaders de outro jeito, então os shaders deste jogo são feitos de novo uma vez, com Preparar de novo ou Atualizar shaders. Até lá ele roda com os shaders que já tem.
+{} dual-screen companions in the catalog	{} complementos de tela dupla no catálogo
+{} game in your list	{} jogo na sua lista
+{} games in your list	{} jogos na sua lista
+{} Install it anyway? The installed version stays on this device, and Versions can switch back to it.	{} Instalar mesmo assim? A versão instalada fica neste dispositivo, e Versões pode voltar para ela.
+{}'s dual-screen companion is deleted from this device. The game and its saves stay.	O complemento de tela dupla de {} é apagado deste dispositivo. O jogo e os salvamentos ficam.
+Installed {} {} into {}	{} {} instalado em {}
+Installing {} {}…	Instalando {} {}…
+Installing from the file… {} %	Instalando a partir do arquivo… {} %
+Installing from the file… {} files	Instalando a partir do arquivo… {} arquivos
+Remove failed: {}	Não foi possível remover: {}
+Start the game to use it	Inicie o jogo para usá-lo
+up to date	atualizado
+Changes {} in the game's code. Off puts the original code back.	Muda {} no código do jogo. Desativado devolve o código original.
+While you hold {}, it changes {} in the game's code. Let go and the original code is back.	Enquanto você segura {}, muda {} no código do jogo. Ao soltar, o código original volta.
+A file	Um arquivo
+Added {}. Turn on the ones you want.	{} adicionado. Ative os que você quiser.
+The {} has them under the title ID {}, not this game's. Nothing was added.	O {} os tem sob o title ID {}, não o deste jogo. Nada foi adicionado.
+The cheats could not be kept in the app's storage ({} was). Free some space and add them again.	Não foi possível guardar as trapaças no armazenamento do app ({} foi). Libere espaço e adicione-as de novo.
+The cheats could not be kept in the app's storage. Free some space and add them again.	Não foi possível guardar as trapaças no armazenamento do app. Libere espaço e adicione-as de novo.
+It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>".	Ele não diz para qual build do jogo é: nomeie-o <build ID>.txt (como os arquivos de trapaças do Atmosphère) ou comece-o com uma linha "build <build ID>".
+It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	É para o build {}; este jogo é o build {}. Trapaças de outro build gravam nos lugares errados, então não foi importado.
+It is larger than {} KB: not a cheat file.	Tem mais de {} KB: não é um arquivo de trapaças.
+Imported already: {}.	Já importado: {}.
+It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>". This game is build {}.	Ele não diz para qual build do jogo é: nomeie-o <build ID>.txt (como os arquivos de trapaças do Atmosphère) ou comece-o com uma linha "build <build ID>". Este jogo é o build {}.
+It is for another game ({}), not {}.	É para outro jogo ({}), não para {}.
+{} of {} on	{} de {} ativados
+Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	Adicione um zip, um arquivo de texto ou uma pasta com trapaças para {} (build {}), ou baixe-as.
+Cheats for {}	Trapaças para {}
+Could not remove {}.	Não foi possível remover {}.
+Could not turn {} off. Its files are as they were.	Não foi possível desativar {}. Os arquivos ficam como estavam.
+Could not turn {} on. Its files are as they were.	Não foi possível ativar {}. Os arquivos ficam como estavam.
+Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	Os {} saem do jogo a partir do próximo início. Os arquivos são apagados deste dispositivo. O jogo e os salvamentos não mudam.
+Its files are deleted from this device. The game and its saves are not changed.	Os arquivos são apagados deste dispositivo. O jogo e os salvamentos não mudam.
+Made for {}. Each was looked up in {}: it runs at its new place only where the code there is the code it was made for.	Feito para {}. Cada um foi procurado em {}: funciona no novo lugar só onde o código é o código para o qual foi feito.
+Made for {}. Its place was found again in {} by the code around it, and the code there is the code it was made for.	Feito para {}. O lugar dele foi encontrado de novo em {} pelo código ao redor, e o código ali é o código para o qual foi feito.
+Made for {}. Looking up each cheat's place in {}.	Feito para {}. Procurando o lugar de cada trapaça em {}.
+No cheats for {}.	Não há trapaças para {}.
+No cheats yet	Ainda não há trapaças
+None of its cheats are for {}. Tap to see its versions.	Nenhuma das trapaças é para {}. Toque para ver as versões.
+None of its cheats are for {}: {} for another version.	Nenhuma das trapaças é para {}: {} para outra versão.
+Only for {}	Só para {}
+Save as a ZIP	Salvar como ZIP
+The Cheats and Mods tabs in the quick menu	As abas Trapaças e Mods do menu rápido
+It uses a part of the cheat format 3decker-NX does not run{}.	Usa uma parte do formato de trapaças que o 3decker-NX não executa{}.
+Removed {} {}. The game and its saves stay.	{} {} removido. O jogo e os salvamentos ficam.
+Removed {}. The game and its saves stay.	{} removido. O jogo e os salvamentos ficam.
+The catalog has no companion for {}.	O catálogo não tem complemento para {}.
+This companion file is damaged ({}). Download it again.	Este arquivo de complemento está danificado ({}). Baixe-o de novo.
+Installed {}, version {}, for {}.	{} instalado, versão {}, para {}.
+Installed the older version {} of {} for {}. Version {} stays on this device under Versions.	A versão anterior {} de {} foi instalada para {}. A versão {} fica neste dispositivo, em Versões.
+Updated {} from version {} to {}, for {}.	{} atualizado da versão {} para a {}, para {}.
+Updated {} to version {}, for {}.	{} atualizado para a versão {}, para {}.
+build the game first	compile o jogo primeiro
+checking the catalog…	verificando o catálogo…
+Installed version {}. It shows on the second screen the next time the game starts.	Versão {} instalada. Ela aparece na segunda tela na próxima vez que o jogo iniciar.
+{} is active	{} está ativo
+{} is active. It loads at the game's next start.	{} está ativo. É carregado no próximo início do jogo.
+{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	O complemento de {} (todas as versões neste dispositivo) é apagado. O catálogo pode instalá-lo de novo. O jogo e os salvamentos ficam.
+Could not forget it: {}	Não foi possível esquecê-lo: {}
+Forget {}?	Esquecer {}?
+Its files are deleted from this device. It can be downloaded again from the catalog.	Os arquivos são apagados deste dispositivo. Ele pode ser baixado de novo pelo catálogo.
+newest first	mais recentes primeiro
+Version {}	Versão {}
+Importing the game files{}	Importando os arquivos do jogo{}
+Reading the game files{}	Lendo os arquivos do jogo{}
+A to change it, then press the button you want. The button it replaces takes the old one.	A para mudá-lo, depois aperte o botão que você quiser. O botão substituído fica com o antigo.
+Dead zone {} and {}	Zona morta {} e {}
+Dead zone {} and {}. Right stick inverted	Zona morta {} e {}. Analógico direito invertido
+Every press only lights up. Hold {} to leave.	Cada toque só acende. Segure {} para sair.
+Here every press only lights up. To leave, tap the arrow or hold {} together.	Aqui cada toque só acende. Para sair, toque na seta ou segure {} juntos.
+Nintendo: A on the right{}	Nintendo: A à direita{}
+Press A	Aperte A
+Press the button you want	Aperte o botão que você quiser
+Press the button you want for {}. The one it had moves to the button that is free. To keep it, press the button it has now or touch the row again.	Aperte o botão que você quiser para {}. O que ele tinha passa para o botão que fica livre. Para mantê-lo, aperte o botão que ele tem agora ou toque na linha de novo.
+Pushed.	Pressionado.
+Rumble in games	Vibração nos jogos
+Set up {}	Configurar {}
+Sticks	Analógicos
+The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	O ponto é o seu analógico agora. Solte-o: o círculo amarelo deve conter só o ponto. Um círculo maior evita o drift, um menor reage antes. Alcance: um analógico que nunca chega à borda alcança a inclinação total antes, com menos movimento.
+The next {} you connect is known at once, on any player.	O próximo {} que você conectar é reconhecido na hora, em qualquer jogador.
+Xbox: A at the bottom{}	Xbox: A embaixo{}
+Copying {}'s save failed ({}). {} What was copied stays in {}.	Não foi possível copiar o salvamento de {} ({}). {} O que foi copiado fica em {}.
+That looks like one game's save folder. Pick the folder that should hold every game's save (an empty folder such as "Switch saves"): each game gets a folder of its own inside it.	Parece a pasta de salvamentos de um só jogo. Escolha a pasta que deve guardar os salvamentos de todos os jogos (uma pasta vazia como "Switch saves"): cada jogo ganha a própria pasta dentro dela.
+The app needs All files access to copy the saves into {} and play them from there. Allow it (Settings › Library › Allow file access), then pick the folder again. {}	O app precisa de Acesso a todos os arquivos para copiar os salvamentos para {} e jogá-los de lá. Permita (Configurações › Biblioteca › Permitir acesso a arquivos) e escolha a pasta de novo. {}
+The save was not copied: {}	O salvamento não foi copiado: {}
+Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This {} has none.	Tela inferior, Jogos sem complemento, Trocar telas e Igualar o brilho da tela principal são para uma segunda tela integrada ao dispositivo. Este {} não tem.
+While you play, the game is on {} and its companion on the TV.	Enquanto você joga, o jogo fica em {} e o complemento na TV.
+While you play, the game is on the {} screen and its companion on the {} one.	Enquanto você joga, o jogo fica na tela {} e o complemento na {}.
+While you play, the game is on the {} screen and its companion on the TV.	Enquanto você joga, o jogo fica na tela {} e o complemento na TV.
+While you play, the game is on the TV and its companion on {}.	Enquanto você joga, o jogo fica na TV e o complemento em {}.
+While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	Enquanto você joga, o jogo fica na TV e o complemento na tela {}. A tela {} fica desligada.
+Bilinear (fastest, softest)	Bilinear (o mais rápido, o mais suave)
+{}, in use	{}, em uso
+Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	É apagada: a cópia deste driver no app.\n\nFica: o zip de onde você o instalou, seus jogos, packs e salvamentos. Isto remove o driver de todos os jogos do app. Os jogos que o escolheram usarão o driver do sistema.
+Install {}?	Instalar {}?
+It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	Ele é feito para {}. A GPU deste celular é {}, então os jogos podem não iniciar com ele. Você pode voltar a escolher o driver do sistema quando quiser.
+Not made for this phone's {}	Não é feito para a {} deste celular
+Recommended for this phone.	Recomendado para este celular.
+System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. Your choice applies to this game on its next start.	Sistema é o driver do próprio celular. Um personalizado pode fazer um jogo rodar mais rápido ou aparecer certo, e outro jogo pior. Sua escolha vale para este jogo no próximo início.
+The releases did not load: {}. Check the connection and try again.	As versões publicadas não carregaram: {}. Verifique a conexão e tente de novo.
+On Adreno {} no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young (on the 830 it needs its sysmem mode).	Na Adreno {} nenhum driver vence em todos os jogos: o driver do próprio celular funciona com a maioria, e o Turnip para Adreno 8xx ainda é novo (na 830 ele precisa do modo sysmem).
+Turnip runs the most games on Adreno {}; Qualcomm's own 7xx drivers get some dynamic state wrong. This app is tested on an Adreno 750 with Turnip 27.0.0-R2.	O Turnip roda mais jogos na Adreno {}; os drivers da própria Qualcomm para 7xx erram parte do estado dinâmico. Este app é testado numa Adreno 750 com Turnip 27.0.0-R2.
+{}: no .zip assets in its releases	{}: não há arquivos .zip nas versões publicadas
+GitHub's answer could not be read: {}	Não foi possível ler a resposta do GitHub: {}
+Reading the releases of {}…	Lendo as versões publicadas de {}…
+{} (add-on {})	{} (conteúdo adicional {})
+{} (direct), a build this app supports	{} (direto), uma preparação que este app suporta
+a build this app supports	uma preparação que este app suporta
+Missing source file(s) referenced by {}/{}: {}	Faltam arquivos de origem referenciados por {}/{}: {}
+No DLC	Sem DLC
+no game code of its own	sem código de jogo próprio
+Rename {} so that its name ends in .nup or .nsp in lower case. The app and the game read only those names.	Renomeie {} para que o nome termine em .nup ou .nsp em minúsculas. O app e o jogo só leem esses nomes.
+The app cannot find a game in {}. Pick the folder that holds a folder named base or updates.	O app não encontra um jogo em {}. Escolha a pasta que contém uma pasta chamada base ou updates.
+The app cannot open {}. Pick it again, or copy it to the phone's storage and pick it there.	O app não consegue abrir {}. Escolha-o de novo, ou copie-o para o armazenamento do celular e escolha-o lá.
+The app cannot read {}. Check that All files access is on for the app.	O app não consegue ler {}. Verifique se Acesso a todos os arquivos está ativado para o app.
+The app cannot read the folder {}. Check that All files access is on for the app.	O app não consegue ler a pasta {}. Verifique se Acesso a todos os arquivos está ativado para o app.
+The game files hold {}.\n{}	Os arquivos do jogo contêm {}.\n{}
+There is no game code in {}. Make it again from the game and its update.	Não há código do jogo em {}. Faça-o de novo a partir do jogo e da atualização.
+These game files hold {} this app has not been tested with. It is tested with {}. Dump that version, or use Try anyway, but the game may not start or may crash.	Estes arquivos do jogo contêm {} com a qual este app não foi testado. Ele é testado com {}. Faça o dump dessa versão, ou use Tentar mesmo assim, mas o jogo pode não iniciar ou fechar inesperadamente.
+version {}, {}	versão {}, {}
+version {}, {}, a build this app supports	versão {}, {}, uma preparação que este app suporta
+version {}, a build this app supports	versão {}, uma preparação que este app suporta
+version {}, a build this app supports, a whole game (packed from an update dump)	versão {}, uma preparação que este app suporta, um jogo completo (empacotado a partir de um dump de atualização)
+version {}, a whole game (packed from an update dump)	versão {}, um jogo completo (empacotado a partir de um dump de atualização)
+No app can open {}	Nenhum app consegue abrir {}
+Add {}'s game file to your game folder, then import the pack from its sheet.	Adicione o arquivo do jogo de {} à sua pasta de jogos e depois importe o pack pela ficha dele.
+An export or import of {}'s pack is still working.	Ainda há uma exportação ou importação do pack de {} em andamento.
+Another copy of {} in your list plays from this pack folder. Import the pack on that game's page, on its Storage tab.	Outra cópia de {} na sua lista roda a partir desta pasta de pack. Importe o pack na página desse jogo, na aba Armazenamento.
+Choose {} under Update, then import the pack again.	Escolha {} em Atualização e depois importe o pack de novo.
+Import a pack made from {}, or add the file of {} to your update folder.	Importe um pack feito a partir de {}, ou adicione o arquivo de {} à sua pasta de atualizações.
+Import a pack made from {}.	Importe um pack feito a partir de {}.
+Import it from {}'s sheet.	Importe-o pela ficha de {}.
+Import it on {}'s page, on its Storage tab.	Importe-o na página de {}, na aba Armazenamento.
+It fits {}'s game file and has this app's shaders: ready to play.	Combina com o arquivo do jogo de {} e tem os shaders deste app: pronto para jogar.
+It fits {}'s game file. Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.	Combina com o arquivo do jogo de {}. Os shaders são de uma versão anterior: o jogo roda com eles enquanto o app os atualiza, como depois de uma atualização do app.
+That pack is for {}, not {}. {}	Esse pack é para {}, não para {}. {}
+That pack is for a game this app version does not include ({}), not {}.	Esse pack é para um jogo que esta versão do app não inclui ({}), não para {}.
+That pack was made from {} of {}, and Build uses {} here. {}	Esse pack foi feito a partir de {} de {}, e Preparar usa {} aqui. {}
+The new pack of {} could not be put in place, and the pack that was there could not be put back: it is kept under the name in Details. Import the pack again, or give that folder its name back.	Não foi possível colocar no lugar o novo pack de {}, nem devolver o pack que estava lá: ele é mantido com o nome mostrado em Detalhes. Importe o pack de novo, ou devolva o nome a essa pasta.
+The pack is in {}'s pack folder. Build uses what fits of it.	O pack está na pasta de pack de {}. Preparar usa o que combinar dele.
+The pack needs {} free, and its folder's storage has {}.	O pack precisa de {} livres, e o armazenamento da pasta dele tem {}.
+The app needs All files access to read {}. Allow it, then come back.	O app precisa de Acesso a todos os arquivos para ler {}. Permita e depois volte.
+{} Its card on Home has "Fix the saves folder", which puts its save back first. {}	{} O card dele no Início tem "Corrigir a pasta de salvamentos", que primeiro devolve o salvamento dele. {}
+A game's save folder is gone	A pasta de salvamentos de um jogo sumiu
+Each game's save is copied back into the app's storage and plays from there. A game with a different save in each place asks which one to keep. The saves in {} stay as they are: nothing is deleted.	O salvamento de cada jogo é copiado de volta para o armazenamento do app e roda de lá. Um jogo com um salvamento diferente em cada lugar pergunta qual manter. Os salvamentos em {} ficam como estão: nada é apagado.
+The app removes the files it wrote in {}, so frontends no longer list these games after their next rescan. Your games, builds and saves stay.	O app remove os arquivos que gravou em {}, então os frontends deixam de listar estes jogos depois da próxima varredura. Seus jogos, preparações e salvamentos ficam.
+The saves in {} cannot be read now, so none is copied back. Each game then plays its copy in the app's storage, which may be older, or a new empty save. Nothing is deleted: once the folder is back, set it again, and each game with two different saves is asked about.	Os salvamentos em {} não podem ser lidos agora, então nenhum é copiado de volta. Cada jogo usa então a cópia no armazenamento do app, que pode ser mais antiga, ou um salvamento novo vazio. Nada é apagado: quando a pasta voltar, defina-a de novo, e cada jogo com dois salvamentos diferentes vai perguntar.
+Build folder: {}\nShaders: v-{}	Pasta de preparação: {}\nShaders: v-{}
+Not a pack folder: {}	Não é uma pasta de pack: {}
+Or play the app's own copy, saved {}, from before the saves folder was set or last turned off: it is copied into the saves folder, and the game plays it from there. The copy in the app stays as it is.	Ou jogue a cópia do próprio app, salva {}, de antes de a pasta de salvamentos ser definida ou desativada pela última vez: ela é copiada para a pasta de salvamentos, e o jogo a usa de lá. A cópia no app fica como está.
+Pick the folder for {}'s save	Escolha a pasta para o salvamento de {}
+That pack is for {}, not {} ({}).	Esse pack é para {}, não para {} ({}).
+The copy failed ({}); the save folder was not changed.	A cópia falhou ({}); a pasta de salvamentos não foi alterada.
+The folder you picked is empty. Your current save is in {}.\n\nCopy it into {}? The current folder stays as it is: nothing is deleted.	A pasta que você escolheu está vazia. Seu salvamento atual está em {}.\n\nCopiá-lo para {}? A pasta atual fica como está: nada é apagado.
+Could not add {} to the folder. Check that it can be written to, or pick another one.	Não foi possível adicionar {} à pasta. Verifique se é possível gravar nela, ou escolha outra.
+Turn on All files access for {}, then start the game again.	Ative o Acesso a todos os arquivos para {} e depois inicie o jogo de novo.
+{} (start-up check)	{} (verificação de início)
+{} {} (start-up check)	{} {} (verificação de início)
+{} is running	{} está em execução
+{}: checking this phone's GPU…	{}: verificando a GPU deste celular…
+{}: starting. Log: {}	{}: iniciando. Log: {}
+Cannot start {}	Não é possível iniciar {}
+Environment lines {}	Linhas de ambiente {}
+Not ready for this game	Não está pronto para este jogo
+Start anyway (black screen)	Iniciar mesmo assim (tela preta)
+Stop it first (the in-game panel › Stop the game), then start {}. One game runs at a time.	Pare-o primeiro (o painel do jogo › Parar o jogo) e depois inicie {}. Só um jogo roda por vez.
+Your save could not be backed up before the first start after an update or a pack change: {}	Não foi possível fazer backup do seu salvamento antes do primeiro início após uma atualização ou uma troca de pack: {}
+Your save could not be copied into {} ({}). This start plays it where it is, {}.	Não foi possível copiar seu salvamento para {} ({}). Este início o usa onde está, {}.
+Your save was copied into {} ({}). The old folder {} is kept as it was.	Seu salvamento foi copiado para {} ({}). A pasta antiga {} é mantida como estava.
+Needs {} GB of memory	Precisa de {} GB de memória
+Runs best with {} GB of memory or more	Roda melhor com {} GB de memória ou mais
+Add the mod in the game's Mods & Cheats, the build kit makes it run.	Adicione o mod em Mods e trapaças do jogo; o kit de preparação o faz funcionar.
+Dump update {} (title ID {}) and add it, then build again.	Faça o dump da atualização {} (title ID {}) e adicione-a, depois compile de novo.
+Show {} older versions	Mostrar {} versões anteriores
+Title ID {} copied.	Title ID {} copiado.
+Up to {} fps	Até {} fps
+Copying {}: {} of {} GiB ({} %)\n{}\n\nKeep the app open. The copy goes to the app's own storage, so it needs no All files access.	Copiando {}: {} de {} GiB ({} %)\n{}\n\nMantenha o app aberto. A cópia vai para o armazenamento do próprio app, então não precisa de Acesso a todos os arquivos.
+What's new in the build kit. {}	Novidades do kit de preparação. {}
+What's new in the build kit. {}. {}	Novidades do kit de preparação. {}. {}
+No banner for this game in your frontend yet.	Ainda não há banner para este jogo no seu frontend.
+No cover for this game in your frontend yet.	Ainda não há capa para este jogo no seu frontend.
+{} · needs Prepare again	{} · precisa Preparar de novo
+{} Recommended puts them back.	{} Recomendado os restaura.
+A short pop-in, not a stutter	Um surgimento rápido, não um travamento
+Advanced (for testers)\nwindow and 3D scene set apart	Avançado (para testes)\njanela e cena 3D separadas
+Between {} and 100% of the window	Entre {} e 100% da janela
+Default (this game's: {} fps)	Padrão (o deste jogo: {} fps)
+Default (this game's: {})	Padrão (o deste jogo: {})
+Hide Advanced	Ocultar Avançado
+Show Advanced, {} settings	Mostrar Avançado, {} configurações
+Turned on by {}	Ativado por {}
+Zoom to fill{}	Zoom para preencher{}
+Added by you: {}	Adicionado por você: {}
+Build with update {}	Preparar com a atualização {}
+Builds the game from this plaintext NSP as it is, with no copy. Keep the file where it is. It goes on in the background and with the screens off.	Prepara o jogo a partir deste NSP sem criptografia como está, sem cópia. Deixe o arquivo onde está. Continua em segundo plano e com as telas desligadas.
+Choose a DLC file (.nsp, .nsz, .xci or .xcz). Unsupported file: {}	Escolha um arquivo de DLC (.nsp, .nsz, .xci ou .xcz). Arquivo não suportado: {}
+DLC that goes in	DLC incluído
+How long builds of this size took on this device, step by step. The shader step takes the most: a game's shaders are made for this phone. It goes on with the screens off.	Quanto tempo as preparações deste tamanho levaram neste dispositivo, passo a passo. A etapa de shaders é a mais longa: os shaders de um jogo são feitos para este celular. Continua com as telas desligadas.
+It builds after {}. Remove from queue takes it out; its files do not change.	É preparado depois de {}. Remover da fila o tira; os arquivos dele não mudam.
+It builds after {}. The files chosen here go into its build.	É preparado depois de {}. Os arquivos escolhidos aqui entram na preparação dele.
+It builds when the games before it are done. Remove from queue takes it out; its files do not change.	É preparado quando os jogos anteriores terminarem. Remover da fila o tira; os arquivos dele não mudam.
+It builds when the games before it are done. The files chosen here go into its build.	É preparado quando os jogos anteriores terminarem. Os arquivos escolhidos aqui entram na preparação dele.
+Keeps its place{}, with the files chosen here	Mantém o lugar{}, com os arquivos escolhidos aqui
+Made from your game files before	Feito antes a partir dos seus arquivos do jogo
+Makes again what no longer fits this app version, and updates the dual-screen companion. It keeps the game's .nup and is quick when little changed.	Refaz o que não combina mais com esta versão do app e atualiza o complemento de tela dupla. Mantém o .nup do jogo e é rápido quando pouca coisa mudou.
+Makes again what no longer fits this app version, and updates the dual-screen companion. It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed.	Refaz o que não combina mais com esta versão do app e atualiza o complemento de tela dupla. Lê seus arquivos NSP/XCI originais diretamente, sem cópia .nup, e é rápido quando pouca coisa mudou.
+Makes again what no longer fits this app version, and updates the dual-screen companion. It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed. It holds other games too, which need a .nup: Rebuild makes one from your files first ({}) and removes the direct folder once the build is ready.	Refaz o que não combina mais com esta versão do app e atualiza o complemento de tela dupla. Lê seus arquivos NSP/XCI originais diretamente, sem cópia .nup, e é rápido quando pouca coisa mudou. Ele também contém outros jogos, que precisam de um .nup: Preparar de novo faz um a partir dos seus arquivos primeiro ({}) e remove a pasta direta quando a preparação estiver pronta.
+Makes again what no longer fits this app version, and updates the dual-screen companion. It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed. The update or DLC chosen here needs a .nup: Rebuild makes one from your files first and removes the direct folder once the build is ready.	Refaz o que não combina mais com esta versão do app e atualiza o complemento de tela dupla. Lê seus arquivos NSP/XCI originais diretamente, sem cópia .nup, e é rápido quando pouca coisa mudou. A atualização ou o DLC escolhidos aqui precisam de um .nup: Preparar de novo faz um a partir dos seus arquivos primeiro e remove a pasta direta quando a preparação estiver pronta.
+Makes again what no longer fits this app version, and updates the dual-screen companion. It uses your original NSP and is quick when little changed.	Refaz o que não combina mais com esta versão do app e atualiza o complemento de tela dupla. Usa seu NSP original e é rápido quando pouca coisa mudou.
+Makes again what no longer fits this app version, and updates the dual-screen companion. Play keeps working with the build it has until the new one is done.	Refaz o que não combina mais com esta versão do app e atualiza o complemento de tela dupla. Jogar continua funcionando com a preparação que existe até a nova ficar pronta.
+No DLC goes in, as you chose. Add picks a DLC file yourself.	Nenhum DLC é incluído, como você escolheu. Adicionar permite escolher um arquivo de DLC.
+No DLC goes in, as you chose. Choose leaves one out or adds a file.	Nenhum DLC é incluído, como você escolheu. Escolher deixa um de fora ou adiciona um arquivo.
+No DLC goes in, as you chose. Left out: {}. Add picks a DLC file yourself.	Nenhum DLC é incluído, como você escolheu. De fora: {}. Adicionar permite escolher um arquivo de DLC.
+No DLC goes in, as you chose. Left out: {}. Choose leaves one out or adds a file.	Nenhum DLC é incluído, como você escolheu. De fora: {}. Escolher deixa um de fora ou adiciona um arquivo.
+No DLC was found for this game. Add picks a DLC file yourself.	Nenhum DLC foi encontrado para este jogo. Adicionar permite escolher um arquivo de DLC.
+No DLC was found for this game. Choose leaves one out or adds a file.	Nenhum DLC foi encontrado para este jogo. Escolher deixa um de fora ou adiciona um arquivo.
+No DLC was found for this game. Left out: {}. Add picks a DLC file yourself.	Nenhum DLC foi encontrado para este jogo. De fora: {}. Adicionar permite escolher um arquivo de DLC.
+No DLC was found for this game. Left out: {}. Choose leaves one out or adds a file.	Nenhum DLC foi encontrado para este jogo. De fora: {}. Escolher deixa um de fora ou adiciona um arquivo.
+No DLC goes in, as you chose. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	Nenhum DLC é incluído, como você escolheu. {}. Eles vêm com um DLC que não foi importado: o jogo base funciona, e o que o DLC adiciona é desenhado sem eles. Importar de novo pega o DLC encontrado agora. Adicionar permite escolher um arquivo de DLC.
+No DLC goes in, as you chose. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	Nenhum DLC é incluído, como você escolheu. {}. Eles vêm com um DLC que não foi importado: o jogo base funciona, e o que o DLC adiciona é desenhado sem eles. Importar de novo pega o DLC encontrado agora. Escolher deixa um de fora ou adiciona um arquivo.
+No DLC goes in, as you chose. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	Nenhum DLC é incluído, como você escolheu. De fora: {}. {}. Eles vêm com um DLC que não foi importado: o jogo base funciona, e o que o DLC adiciona é desenhado sem eles. Importar de novo pega o DLC encontrado agora. Adicionar permite escolher um arquivo de DLC.
+No DLC goes in, as you chose. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	Nenhum DLC é incluído, como você escolheu. De fora: {}. {}. Eles vêm com um DLC que não foi importado: o jogo base funciona, e o que o DLC adiciona é desenhado sem eles. Importar de novo pega o DLC encontrado agora. Escolher deixa um de fora ou adiciona um arquivo.
+No DLC was found for this game. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	Nenhum DLC foi encontrado para este jogo. {}. Eles vêm com um DLC que não foi importado: o jogo base funciona, e o que o DLC adiciona é desenhado sem eles. Importar de novo pega o DLC encontrado agora. Adicionar permite escolher um arquivo de DLC.
+No DLC was found for this game. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	Nenhum DLC foi encontrado para este jogo. {}. Eles vêm com um DLC que não foi importado: o jogo base funciona, e o que o DLC adiciona é desenhado sem eles. Importar de novo pega o DLC encontrado agora. Escolher deixa um de fora ou adiciona um arquivo.
+No DLC was found for this game. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	Nenhum DLC foi encontrado para este jogo. De fora: {}. {}. Eles vêm com um DLC que não foi importado: o jogo base funciona, e o que o DLC adiciona é desenhado sem eles. Importar de novo pega o DLC encontrado agora. Adicionar permite escolher um arquivo de DLC.
+No DLC was found for this game. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	Nenhum DLC foi encontrado para este jogo. De fora: {}. {}. Eles vêm com um DLC que não foi importado: o jogo base funciona, e o que o DLC adiciona é desenhado sem eles. Importar de novo pega o DLC encontrado agora. Escolher deixa um de fora ou adiciona um arquivo.
+Not built yet. {} found.	Ainda não preparado. {} encontrado.
+One .nup for all of its games first, {}	Primeiro um .nup para todos os jogos dele, {}
+Reads your NSP/XCI files directly (no .nup copy), then builds the game. Keep the original files where they are. It goes on in the background and with the screens off.	Lê seus arquivos NSP/XCI diretamente (sem cópia .nup) e depois prepara o jogo. Deixe os arquivos originais onde estão. Continua em segundo plano e com as telas desligadas.
+Reads your original NSP/XCI files	Lê seus arquivos NSP/XCI originais
+These game files are not in your game folders, so the app cannot list them here. Add the folder they are in under Settings › Library › Folders to build the game again from this page.	Estes arquivos do jogo não estão nas suas pastas de jogos, então o app não pode listá-los aqui. Adicione a pasta onde eles estão em Configurações › Biblioteca › Pastas para preparar o jogo de novo nesta página.
+Title ID	Title ID
+Used as it is	Usado como está
+Version {} installed, up to date	Versão {} instalada, atualizada
+Version {} installed, version {} {}	Versão {} instalada, versão {} {}
+Version {} is untested. This app version supports {}. The build goes on without that check, so the game may not start, may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change.	A versão {} não foi testada. Esta versão do app suporta {}. A preparação continua sem essa verificação, então o jogo pode não iniciar, fechar inesperadamente ou desenhar partes errado, e a primeira preparação é mais lenta porque examina cada shader. Seus arquivos do jogo e salvamentos não mudam.
+Version {} is untested. This app version supports {}. The build goes on without that check, so the game may not start, may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change.\n\n{}	A versão {} não foi testada. Esta versão do app suporta {}. A preparação continua sem essa verificação, então o jogo pode não iniciar, fechar inesperadamente ou desenhar partes errado, e a primeira preparação é mais lenta porque examina cada shader. Seus arquivos do jogo e salvamentos não mudam.\n\n{}
+Versions…	Versões…
+What the build needs: the .nup it imports and the pack it makes, a rough estimate. A warning never stops Build: the build checks the space itself before it imports.	O que a preparação precisa: o .nup que ela importa e o pack que ela faz, uma estimativa aproximada. Um aviso nunca impede Preparar: a preparação verifica o espaço sozinha antes de importar.
+Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	Para onde vai a preparação: o .nup e o pack dela. O padrão é a primeira pasta de preparação de Configurações › Biblioteca; Adicionar pasta ali adiciona outra.
+Could not add the shortcut: {}	Não foi possível adicionar o atalho: {}
+Native (sharpest, slowest)	Nativo (o mais nítido, o mais lento)
+Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	É apagada: a cópia deste driver dentro do app ({}).\n\nFica: o zip de onde você o instalou, seus jogos, packs e salvamentos. O jogo usa o driver do próprio celular até você escolher outro.
+GPU driver installed and picked: {}	Driver de GPU instalado e escolhido: {}
+GPU driver not installed: {}	Driver de GPU não instalado: {}
+Installing {}…	Instalando {}…
+Removed {}; the system driver is used	{} removido; o driver do sistema é usado
+{} of {} ▸	{} de {} ▸
+{} of {} ▾	{} de {} ▾
+Size {} %	Tamanho {} %
+SoC temperature (hottest CPU / GPU zone)	Temperatura do SoC (zona mais quente de CPU / GPU)
+Mod kit {} checked. The game's Mods & Cheats offers it for the mod.	Kit de mod {} verificado. Mods e trapaças do jogo o oferece para o mod.
+No release names this build kit, so the app could not check where it comes from. It holds no code and only changes the game's tables, so builds of the game use it, and their card and log say so. Settings › App › Build kits stops using it.	Nenhuma versão publicada cita este kit de preparação, então o app não pôde verificar de onde ele vem. Ele não tem código e só muda as tabelas do jogo, então as preparações do jogo o usam, e o card e o log delas dizem isso. Configurações › App › Kits de preparação para de usá-lo.
+Unsigned build kit used. Builds of {} use it.	Kit de preparação sem assinatura em uso. As preparações de {} o usam.
+Unsigned build kit used. Close and open the app to see {}.	Kit de preparação sem assinatura em uso. Feche e abra o app para ver {}.
+Allow unsigned build kits {}	Permitir kits de preparação sem assinatura {}
+{} build kits could not be downloaded. {}	Não foi possível baixar {} kits de preparação. {}
+{} of {} build kits on this phone	{} de {} kits de preparação neste celular
+{} of {} build kits on this phone, {}.	{} de {} kits de preparação neste celular, {}.
+1 build kit could not be downloaded. {}	Não foi possível baixar 1 kit de preparação. {}
+All {} build kits are on this phone ({}).	Os {} kits de preparação estão neste celular ({}).
+All {} games, {} once	Todos os {} jogos, {} uma vez
+Build kit	Kit de preparação
+Built with {}. Version {} is ready, rebuild to use it.	Compilado com {}. A versão {} está pronta; compile de novo para usá-la.
+Check now	Verificar agora
+Downloading {}	Baixando {}
+GitHub could not be reached, so nothing more was downloaded. Check the connection, then try again. {}	Não foi possível acessar o GitHub, então nada mais foi baixado. Verifique a conexão e tente de novo. {}
+None of these {} build kits is on this phone yet.	Nenhum destes {} kits de preparação está neste celular ainda.
+Remove unsigned kits	Remover os kits sem assinatura
+Stop using kit files that are not checked	Parar de usar arquivos de kit não verificados
+Stopped. {} The one that was downloading was not kept.	Parado. {} O que estava sendo baixado não foi mantido.
+Stopping.	Parando.
+The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	Os kits sem assinatura ficam neste celular, sem uso. Os jogos preparados com um deles precisam de um kit assinado: compile-os de novo. Um jogo que só um kit sem assinatura adiciona deixa de ser suportado a partir do próximo início do app.
+There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	Não há Wi-Fi, e Usar dados móveis está desativado, então os kits de preparação aguardam o Wi-Fi. {}
+This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. {} or another driver works.	Este driver de GPU desenha com defeitos neste celular: a imagem e as telas do próprio app podem ficar listradas ou piscar. {} ou outro driver funciona.
+{} games are in the build queue.	Há {} jogos na fila de preparação.
+{} is in the build queue, {}.	{} está na fila de preparação, {}.
+{} is ready to play.	{} está pronto para jogar.
+{} needs a signed kit	{} precisa de um kit assinado
+{} supported games match “{}”.	{} jogos suportados correspondem a “{}”.
+{} waits in the build queue.	{} aguarda na fila de preparação.
+{}, for later	{}, para depois
+1 game is in the build queue.	Há 1 jogo na fila de preparação.
+1 supported game matches “{}”.	1 jogo suportado corresponde a “{}”.
+A fix for {} is ready	Há uma correção pronta para {}
+A fix is ready	Há uma correção pronta
+An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	Uma atualização do app mudou como {} é preparado. Atualizar faz só o que mudou e mantém o resto da sua preparação.{}\nSeus arquivos do jogo e salvamentos ficam como estão.
+Another game is building now, so {} builds after it, {} in the build queue.	Outro jogo está sendo preparado agora, então {} é preparado depois dele, {} na fila de preparação.
+Another game is building now, so {} builds after it.	Outro jogo está sendo preparado agora, então {} é preparado depois dele.
+Build {} games?	Preparar {} jogos?
+Build 1 game?	Preparar 1 jogo?
+Build kit {} changes how {} is built. {} Your game files and saves stay as they are.	O kit de preparação {} muda como {} é preparado. {} Seus arquivos do jogo e salvamentos ficam como estão.
+Checking your built games: {} of {}	Verificando seus jogos preparados: {} de {}
+Every game is built and up to date with this app version.{}	Todos os jogos estão preparados e atualizados com esta versão do app.{}
+Import pack is working on {}. Wait for it to finish, then build.	Importar pack está trabalhando em {}. Espere terminar e depois compile.
+importing the game	importando o jogo
+in progress	em andamento
+installing the dual-screen companion	instalando o complemento de tela dupla
+It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again in Settings › App › Build kits. Nothing was deleted.	Foi preparado com um kit de preparação sem assinatura, e Permitir kits de preparação sem assinatura está desativado. Compile-o de novo com o kit assinado, ou ative de novo os kits sem assinatura em Configurações › App › Kits de preparação. Nada foi apagado.
+Looking in {} folder…	Procurando em {} pasta…
+Looking in {} folders…	Procurando em {} pastas…
+making the game	fazendo o jogo
+No game's name has “{}”.	Nenhum nome de jogo tem “{}”.
+The build stopped.{}	A preparação parou.{}
+Working.{}	Trabalhando.{}
+{} is already in the list	{} já está na lista
+Add the folders with your {}	Adicione as pastas com seus {}
+{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	{} ({}) é apagado. O jogo continua rodando a partir da cópia preparada, com os salvamentos. Para adicionar uma atualização posterior do jogo, você vai precisar deste arquivo de novo.
+Builds start from {}	As preparações começam a partir de {}
+Could not delete {}	Não foi possível apagar {}
+Could not place the keys in {}	Não foi possível colocar as chaves em {}
+Deleted {}, {} freed	{} apagado, {} liberados
+developer readout on (long press to turn off)	leitura de desenvolvimento ativada (toque longo para desativar)
+Developer second-screen readout: off	Leitura de desenvolvimento na segunda tela: desativada
+Developer second-screen readout: on	Leitura de desenvolvimento na segunda tela: ativada
+Folder	Pasta
+not added yet	ainda não adicionado
+Original {}	{} original
+Overnight sets an alarm for {}:00 so the builds start on time. Allow Alarms & reminders for the app. Without it the app waits in the background, and Android may stop that wait before the night.	Durante a noite define um alarme para {}:00 para que as preparações comecem na hora. Permita Alarmes e lembretes para o app. Sem isso o app espera em segundo plano, e o Android pode interromper essa espera antes da noite.
+the importer is not in this build	o importador não está nesta preparação
+Host IPv4 address (optional :port)	Endereço IPv4 do anfitrião (:porta opcional)
+Join PC host	Entrar num anfitrião no PC
+Join PC host - same Wi-Fi	Entrar num anfitrião no PC - mesmo Wi-Fi
+Saved for next time, including when Link Play is off. Applies at the game's next start. In the game: PC > Link Play > Local connection > Visit.	Salvo para a próxima vez, inclusive quando o Link Play está desativado. Vale no próximo início do jogo. No jogo: PC > Link Play > Local connection > Visit.
+{}: checking its mods…	{}: verificando os mods…
+After the game starts, open {} and make a room. Players see it in 3decker-NX as soon as the game runs.	Depois que o jogo iniciar, abra {} e crie uma sala. Os outros a veem no 3decker-NX assim que o jogo roda.
+After the game starts, open {} and pick {}'s session.	Depois que o jogo iniciar, abra {} e escolha a sessão de {}.
+After the game starts, open its local play.{} The room stays open while the game runs. If this screen turns off, everyone leaves the room.	Depois que o jogo iniciar, abra o modo local dele.{} A sala fica aberta enquanto o jogo roda. Se esta tela desligar, todas as pessoas saem da sala.
+Couldn't reach the room. {}	Não foi possível acessar a sala. {}
+Everyone in a room needs the same mods and cheats. Turn on the same ones as the host, or turn them off on both devices.	Todas as pessoas numa sala precisam dos mesmos mods e trapaças. Ative os mesmos que o anfitrião, ou desative-os nos dois dispositivos.
+Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	Todas as pessoas numa sala precisam da mesma versão do jogo. Importe a mesma atualização nos dois dispositivos e depois compile de novo.
+Open {}'s Play together to join this room.	Abra Jogar juntos de {} para entrar nesta sala.
+Pick {}'s session. Your name in the {} is {}.	Escolha a sessão de {}. Seu nome em {} é {}.
+Play this game with others on the same Wi-Fi. Start it with Play and use the game's own local play, or host or join a room here. Every device plays its own copy with its own save.	Jogue este jogo com outras pessoas no mesmo Wi-Fi. Inicie-o com Jogar e use o modo local do próprio jogo, ou crie uma sala ou entre numa aqui. Cada dispositivo joga a própria cópia com o próprio salvamento.
+Some Wi-Fi networks keep devices apart, often guest and public ones. A phone's hotspot works: one player turns it on and everyone else connects to it.	Algumas redes Wi-Fi separam os dispositivos, muitas vezes as de convidados e as públicas. O ponto de acesso de um celular funciona: uma pessoa o ativa e as outras se conectam a ele.
+When someone hosts {} on this Wi-Fi, their room shows up here.	Quando alguém hospedar {} neste Wi-Fi, a sala aparece aqui.
+Yours is {}. Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	A sua é {}. Todas as pessoas numa sala precisam da mesma versão do jogo. Importe a mesma atualização nos dois dispositivos e depois compile de novo.
+Building now, started {}	Preparando agora, começou {}
+Ran out of space while {}	Ficou sem espaço enquanto {}
+Running now, started {}	Em execução agora, começou {}
+Stopped responding while {}	Parou de responder enquanto {}
+Lossless.dll at {} could not be copied: {}	Não foi possível copiar o Lossless.dll de {}: {}
+Lossless.dll from {}	Lossless.dll de {}
+Not in this build (built with -PnxLsfg=false).	Não está nesta preparação (preparada com -PnxLsfg=false).
+{} needs its own pack (its own code and shaders). Prepare it on a computer with scripts/pack_android.py --program 1 and put it in the app's packs/{}, or switch the edition back on the game's page.	{} precisa do próprio pack (código e shaders próprios). Prepare-o num computador com scripts/pack_android.py --program 1 e coloque-o em packs/{} do app, ou volte a edição na página do jogo.
+{} now uses {}.	{} agora usa {}.
+{}\n\nIf you have a pack folder made for exactly this {} (with pack.tsv), you can pick it.	{}\n\nSe você tem uma pasta de pack feita exatamente para este {} (com pack.tsv), pode escolhê-la.
+{}\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept).	{}\n\nPreparar de novo reescreve o código do jogo a partir do seu dump (alguns minutos; os shaders são mantidos).
+A command from another app was ignored (Settings › ADB control is off)	Um comando de outro app foi ignorado (Configurações › Controle por ADB está desativado)
+Added {}.{}	{} adicionado.{}
+An export or import of {}'s pack is still working: Play waits for it.	Ainda há uma exportação ou importação do pack de {} em andamento: Jogar espera terminar.
+Another dump of {} is on your list:{}\n\nUse {} instead? Only the list entry changes: no dump, pack or save is deleted.	Há outro dump de {} na sua lista:{}\n\nUsar {} no lugar? Só a entrada da lista muda: nenhum dump, pack ou salvamento é apagado.
+Checking {} games…	Verificando {} jogos…
+Checking {}…	Verificando {}…
+Copied into the app: {}	Copiado para o app: {}
+Forget the job or delete its files	Esquecer a tarefa ou apagar os arquivos dela
+Games in this app:{}\n\n{}	Jogos neste app:{}\n\n{}
+Games in this app:{}\n\n{} Built without LSFG.	Jogos neste app:{}\n\n{} Compilado sem LSFG.
+Lossless.dll not installed: {}	Lossless.dll não instalado: {}
+No pack for this {}	Não há pack para este {}
+No pack found for {} next to {}.	Nenhum pack encontrado para {} ao lado de {}.
+One .zip, into a folder you pick	Um .zip, numa pasta que você escolher
+Pick {}'s dump folder again	Escolha de novo a pasta do dump de {}
+Pick Lossless.dll	Escolher Lossless.dll
+Remakes what does not fit	Refaz o que não combina
+Replace {}?	Substituir {}?
+That folder is not on this phone's storage ({}).	Essa pasta não está no armazenamento deste celular ({}).
+The pack is for {}, the game {} holds {}.	O pack é para {}, o jogo {} contém {}.
+The save: not set	O salvamento: não definido
+Title ID: {}\nGame: {} (.nup used where it is, picked with the file picker)\nPack: {}\nShaders: present ({})\nSaves: not set	Title ID: {}\nJogo: {} (.nup usado onde está, escolhido com o seletor de arquivos)\nPack: {}\nShaders: presentes ({})\nSalvamentos: não definidos
+Title ID: {}\nGame: {} (.nup)\nPack: {}\nShaders: present ({})\nSaves: not set	Title ID: {}\nJogo: {} (.nup)\nPack: {}\nShaders: presentes ({})\nSalvamentos: não definidos
+Title ID: {}\nGame: {}\nPack: {}\nShaders: present ({})\nSaves: not set	Title ID: {}\nJogo: {}\nPack: {}\nShaders: presentes ({})\nSalvamentos: não definidos
+While it is on, adb, and any other app on this phone, can add games, start Prepare and install or pick a GPU driver through 3decker-NX's launcher, without asking you. A GPU driver is code that runs inside the game. Turn it on only while you use adb, then off again.	Enquanto estiver ativado, o adb e qualquer outro app deste celular podem adicionar jogos, iniciar Preparar e instalar ou escolher um driver de GPU pelo início do 3decker-NX, sem perguntar a você. Um driver de GPU é código que roda dentro do jogo. Ative-o só enquanto usar o adb e depois desative.
+Why?	Por quê?
+You're about to play with the system GPU driver. We recommend Turnip for better game compatibility and stability.\n\nAn extra driver setting is forcing the system driver. Change that setting to use your selected driver.	Você vai jogar com o driver de GPU do sistema. Recomendamos o Turnip para melhor compatibilidade e estabilidade dos jogos.\n\nUma configuração extra do driver está forçando o driver do sistema. Mude essa configuração para usar o driver escolhido.
+All {} Miis in {} are among your Miis already.	Os {} Miis de {} já estão entre os seus Miis.
+Delete {}?	Apagar {}?
+Games no longer list this Mii. A game that saved it keeps its own copy. A user whose picture it was keeps their background.	Os jogos deixam de listar este Mii. Um jogo que o salvou mantém a própria cópia. Um usuário que o usava como imagem mantém o fundo.
+Import {} Miis?	Importar {} Miis?
+Import 1 Mii?	Importar 1 Mii?
+Import Miis	Importar Miis
+New Mii	Novo Mii
+There are already {} Miis. Delete one first.	Já há {} Miis. Apague um primeiro.
+There are already {} Miis. Delete some first.	Já há {} Miis. Apague alguns primeiro.
+This Mii is among your Miis already.	Este Mii já está entre os seus Miis.
+Name (up to {} characters)	Nome (até {} caracteres)
+Part on the other side	Repartição do outro lado
+You keep it to the version it was made for{}.	Você o mantém na versão para a qual foi feito{}.
+The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\nTechnical: the mod's main is build {}, the app's list for this game has {}.	O mod substitui o código do jogo por uma versão que o app não testou, então o jogo pode não funcionar direito com ele. Não foi preparado.\nTécnico: o main do mod é o build {}, a lista do app para este jogo tem {}.
+Building {} with mods	Preparando {} com mods
+Building {} with mods stopped	A preparação de {} com mods parou
+The build with mods stopped because of a problem in the app. Try again from the game's Mods section. If it stops again, share the build log with a bug report.\n{}	A preparação com mods parou por um problema no app. Tente de novo na seção Mods do jogo. Se parar outra vez, compartilhe o log de preparação com um relatório de erro.\n{}
+Converts it for your version of {} when you add it	Converte-o para a sua versão de {} quando você o adiciona
+Does not work on {}	Não funciona em {}
+It was made for another version of {}. Its mod kit converts it for yours when you add it.	Foi feito para outra versão de {}. O kit de mod o converte para a sua quando você o adiciona.
+Its download page on {}, in your browser. Add the zip with Add mod.	A página de download em {}, no seu navegador. Adicione o zip com Adicionar mod.
+No app here opens web pages. Open {} on another device.	Nenhum app aqui abre páginas da web. Abra {} em outro dispositivo.
+Version {} on game version {} {}	Versão {} na versão do jogo {} {}
+Works on {} with its mod kit	Funciona em {} com o kit de mod
+Needs about {} free; only {} is available.	Precisa de cerca de {} livres; só há {} disponíveis.
+This mod is for another game or another version of this game: its patches are for build {}, and this game's build is {}. Not installed. Use the mod made for this game and version.	Este mod é para outro jogo ou outra versão deste jogo: os patches são para o build {}, e o build deste jogo é {}. Não instalado. Use o mod feito para este jogo e versão.
+Could not copy the zip: {}	Não foi possível copiar o zip: {}
+Could not extract the zip: {}	Não foi possível extrair o zip: {}
+Could not install the mod: {}	Não foi possível instalar o mod: {}
+Installed {}. It is off, as the one added before was.	{} instalado. Está desativado, como o adicionado antes.
+Installed {}. It is off, as the one added before was. It took the place of {}.	{} instalado. Está desativado, como o adicionado antes. Ficou no lugar de {}.
+Installed {}. It is off, as the one added before was. It took the place of {}. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	{} instalado. Está desativado, como o adicionado antes. Ficou no lugar de {}. O código dele precisa de uma preparação com mods, que começa sozinha: a seção Mods mostra o progresso.
+Installed {}. It is off, as the one added before was. It took the place of the one added before.	{} instalado. Está desativado, como o adicionado antes. Ficou no lugar do adicionado antes.
+Installed {}. It is off, as the one added before was. It took the place of the one added before. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	{} instalado. Está desativado, como o adicionado antes. Ficou no lugar do adicionado antes. O código dele precisa de uma preparação com mods, que começa sozinha: a seção Mods mostra o progresso.
+Installed {}. It is off, as the one added before was. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	{} instalado. Está desativado, como o adicionado antes. O código dele precisa de uma preparação com mods, que começa sozinha: a seção Mods mostra o progresso.
+Installed {}. It is on from the game's next start.	{} instalado. Fica ativado a partir do próximo início do jogo.
+Installed {}. It is on from the game's next start. It took the place of {}.	{} instalado. Fica ativado a partir do próximo início do jogo. Ficou no lugar de {}.
+Installed {}. It is on from the game's next start. It took the place of {}. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	{} instalado. Fica ativado a partir do próximo início do jogo. Ficou no lugar de {}. O código dele precisa de uma preparação com mods, que começa sozinha: a seção Mods mostra o progresso.
+Installed {}. It is on from the game's next start. It took the place of the one added before.	{} instalado. Fica ativado a partir do próximo início do jogo. Ficou no lugar do adicionado antes.
+Installed {}. It is on from the game's next start. It took the place of the one added before. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	{} instalado. Fica ativado a partir do próximo início do jogo. Ficou no lugar do adicionado antes. O código dele precisa de uma preparação com mods, que começa sozinha: a seção Mods mostra o progresso.
+Installed {}. It is on from the game's next start. Its code needs a build with mods, which starts by itself: the Mods section shows how far it is.	{} instalado. Fica ativado a partir do próximo início do jogo. O código dele precisa de uma preparação com mods, que começa sozinha: a seção Mods mostra o progresso.
+Pick the mod's folder (with romfs/exefs inside, or an Atmosphère-layout folder), or its zip. No mod is downloaded or checked against a catalog, only files already on this device are added.	Escolha a pasta do mod (com romfs/exefs dentro, ou uma pasta no formato do Atmosphère), ou o zip dele. Nenhum mod é baixado nem comparado com um catálogo; só são adicionados arquivos que já estão neste dispositivo.
+{} needs its mod kit	{} precisa do kit de mod
+{}'s mod kit	Kit de mod de {}
+Version {} of {}'s mod kit could not be downloaded ({}).	Não foi possível baixar a versão {} do kit de mod de {} ({}).
+Version {} of {}'s mod kit could not be downloaded.	Não foi possível baixar a versão {} do kit de mod de {}.
+Converted without its mod kit's record. Add the mod's own download once more to get version {} and its updates.	Convertido sem o registro do kit de mod. Adicione mais uma vez o download original do mod para obter a versão {} e as atualizações.
+Go back to {}	Voltar para {}
+Made for another version of the game. Version {} converts it, without adding it again.	Feito para outra versão do jogo. A versão {} o converte, sem adicioná-lo de novo.
+What's new in {}	Novidades de {}
+Adding to {}	Adicionando a {}
+The zip could not be read ({}). Nothing was added.	Não foi possível ler o zip ({}). Nada foi adicionado.
+This zip is a mod for {}.	Este zip é um mod para {}.
+Which game is this mod for?	Para qual jogo é este mod?
+{} and its files are deleted from this device, and the builds with mods made with it. The game and its saves are not changed.	{} e os arquivos dele são apagados deste dispositivo, junto com as preparações com mods feitas com ele. O jogo e os salvamentos não mudam.
+{} and its files are deleted from this device. The game and its saves are not changed.	{} e os arquivos dele são apagados deste dispositivo. O jogo e os salvamentos não mudam.
+{} is off from the game's next start.	{} fica desativado a partir do próximo início do jogo.
+{} is on from the game's next start.	{} fica ativado a partir do próximo início do jogo.
+{} was made for another version of {}, so it cannot run as it is. Its mod kit converts it on this device in about a minute, and you do not add it again. Its files stay on this device. Its own code goes, it cannot run here.	{} foi feito para outra versão de {}, então não pode rodar como está. O kit de mod o converte neste dispositivo em cerca de um minuto, e você não precisa adicioná-lo de novo. Os arquivos dele ficam neste dispositivo. O código próprio dele sai, não pode rodar aqui.
+{} with mods is ready.	{} com mods está pronto.
+A hook module: it changes the game's code while the game runs	Um módulo de gancho: muda o código do jogo enquanto ele roda
+Add {} again	Adicionar {} de novo
+Build with mods failed	A preparação com mods falhou
+Build with mods failed: {}	A preparação com mods falhou: {}
+Converting with mod kit {}. Until that is done, the mod stays as it is.	Convertendo com o kit de mod {}. Até terminar, o mod fica como está.
+Could not save the order: {}	Não foi possível salvar a ordem: {}
+Could not turn {} off: {}	Não foi possível desativar {}: {}
+Could not turn {} on: {}	Não foi possível ativar {}: {}
+Files, cheats and code mods from this device	Arquivos, trapaças e mods de código deste dispositivo
+Mods	Mods
+Move down {}	Mover {} para baixo
+Move up {}	Mover {} para cima
+No mods installed	Nenhum mod instalado
+Not made for this version of the game	Não é feito para esta versão do jogo
+The build ended, but {}.	A preparação terminou, mas {}.
+The build with mods must be made again: {}. Until then Play waits for it.	A preparação com mods precisa ser feita de novo: {}. Até lá Jogar espera por ela.
+The game's build cannot be read: {} is missing or has no modules row. Leave this page and open it again; if it still says so, build the game again (its mods are then built by themselves).	Não é possível ler a preparação do jogo: {} está faltando ou não tem a linha de módulos. Saia desta página e abra-a de novo; se continuar assim, compile o jogo de novo (os mods dele são preparados sozinhos depois).
+To version {}. Until that is done, the mod stays as it is.	Para a versão {}. Até terminar, o mod fica como está.
+{}, number {}	{}, número {}
+{}, number {}, the file has {}	{}, número {}, o arquivo tem {}
+0 to {}	0 a {}
+All off	Tudo desativado
+File: {}	Arquivo: {}
+One less	Um a menos
+One more	Um a mais
+Search {} cheats	Buscar em {} trapaças
+Nextendo holds the account back: (no reason)	A Nextendo retém a conta: (sem motivo)
+{}'s Nextendo account blocked 3decker-NX. Allow it again under the account's apps.	A conta Nextendo de {} bloqueou o 3decker-NX. Permita de novo nos apps da conta.
+{}'s Nextendo account is closed. Connect another one under Settings, Users.	A conta Nextendo de {} está encerrada. Conecte outra em Configurações, Usuários.
+{}'s Nextendo account plays online somewhere else right now. Here it works a few minutes after that game ends.	A conta Nextendo de {} está jogando online em outro lugar agora. Aqui ela funciona alguns minutos depois que esse jogo terminar.
+{}'s online pass needs renewing. 3decker-NX renews it while it has internet, then the game can go online.	O passe online de {} precisa ser renovado. O 3decker-NX o renova quando tem internet, e depois o jogo pode ficar online.
+{}'s sign-in to Nextendo ran out.	O login de {} na Nextendo expirou.
+3decker-NX doesn't know this game's build yet. Build it once, then it can go online.	O 3decker-NX ainda não conhece o build deste jogo. Compile-o uma vez e depois ele pode ficar online.
+3decker-NX hasn't read Nextendo's list of games and versions yet. It does with an internet connection.	O 3decker-NX ainda não leu a lista de jogos e versões da Nextendo. Ele faz isso com conexão à internet.
+3decker-NX is blocked on Nextendo	O 3decker-NX está bloqueado na Nextendo
+Accept {} as a friend?	Aceitar {} como amizade?
+Blocking ends your friendship with {} and moves them to Blocked. You can unblock them there.	Bloquear encerra sua amizade com {} e move a conta para Bloqueados. Você pode desbloquear lá.
+Connect {}'s Nextendo account to play games' own online modes, like worldwide races. The sign-in opens in the browser.	Conecte a conta Nextendo de {} para jogar os modos online dos próprios jogos, como corridas mundiais. O login abre no navegador.
+Needs version {}	Precisa da versão {}
+Nextendo account {}. Who plays is chosen on Home.	Conta Nextendo {}. Quem joga é escolhido no Início.
+Nextendo account of {}	Conta Nextendo de {}
+Nextendo doesn't know {}'s account anymore.	A Nextendo não reconhece mais a conta de {}.
+Nextendo holds {}'s account back from online play right now. nextendo.network says why.	A Nextendo está retendo a conta de {} do jogo online agora. nextendo.network diz por quê.
+Nextendo plays another version of this game. Import the update, then build the game again.	A Nextendo usa outra versão deste jogo. Importe a atualização e depois compile o jogo de novo.
+Nextendo plays version {}.	A Nextendo usa a versão {}.
+Nextendo plays version {}. {}	A Nextendo usa a versão {}. {}
+Nextendo suspended {}'s account. nextendo.network says more.	A Nextendo suspendeu a conta de {}. nextendo.network dá mais detalhes.
+Online play needs the game without mods and cheats. {} are on.	O jogo online precisa do jogo sem mods nem trapaças. Há {} ativados.
+Online play needs the game without mods and cheats. 1 is on.	O jogo online precisa do jogo sem mods nem trapaças. Há 1 ativado.
+Play online as {}?	Jogar online como {}?
+Plays online as {}	Joga online como {}
+Ready to play online as {}.	Pronto para jogar online como {}.
+Ready to play online.	Pronto para jogar online.
+Send a friend request to {}?	Enviar um pedido de amizade para {}?
+Show {} on your Nextendo profile too?	Mostrar {} também no seu perfil da Nextendo?
+Shown next to {}'s name in online matches. Pick any country, or keep the phone's own.	Aparece ao lado do nome de {} nas partidas online. Escolha qualquer país, ou mantenha o do celular.
+The phone's own ({})	O do celular ({})
+The sign-in is removed from this device and ended at Nextendo. {} plays offline until you connect again. The Nextendo account itself stays as it is.	O login é removido deste dispositivo e encerrado na Nextendo. {} joga offline até você conectar de novo. A conta Nextendo fica como está.
+The sign-in is removed from this device. Another user here plays with the same Nextendo account, so it stays signed in at Nextendo. {} plays offline until you connect again.	O login é removido deste dispositivo. Outro usuário daqui joga com a mesma conta Nextendo, então o login continua ativo na Nextendo. {} joga offline até você conectar de novo.
+Your friend code: {}	Seu código de amizade: {}
+Your Nextendo profile shows {} now.	Seu perfil da Nextendo mostra {} agora.
+This NSP is encrypted. The app reads only the plain NSPs that NSP Box writes (it has no keys and needs none). Make the NSP with NSP Box, or use a .nup or a dump folder.	Este NSP está criptografado. O app só lê os NSPs sem criptografia que o NSP Box grava (ele não tem chaves nem precisa delas). Faça o NSP com o NSP Box, ou use um .nup ou uma pasta de dump.
+Cannot verify this pack's embedded Vulkan shaders: {}	Não é possível verificar os shaders Vulkan incluídos neste pack: {}
+The pack folder {} has no shader library: this app needs shaders/v-{}/dmsh_vk.lib in it.	A pasta de pack {} não tem biblioteca de shaders: este app precisa de shaders/v-{}/dmsh_vk.lib dentro dela.
+The pack folder {} has the shader library version {}, but this app needs version {} (shaders/v-{}/dmsh_vk.lib).	A pasta de pack {} tem a versão {} da biblioteca de shaders, mas este app precisa da versão {} (shaders/v-{}/dmsh_vk.lib).
+The pack's shader library ({}) cannot be read: {}	Não é possível ler a biblioteca de shaders do pack ({}): {}
+The pack's shader library was built from other shader tables (inputs {}) than {} ({}): its shaders need making again.	A biblioteca de shaders do pack foi preparada com outras tabelas de shaders (entradas {}) diferentes de {} ({}): os shaders precisam ser feitos de novo.
+The pack's game code is being rewritten ({}: {}). Let preparing finish first.	O código do jogo do pack está sendo reescrito ({}: {}). Deixe a preparação terminar primeiro.
+The pack's game code is unfinished ({}.android.key is missing: an update of the pack was stopped part way). Prepare again finishes it (a few minutes; shaders are kept).	O código do jogo do pack está incompleto (falta {}.android.key: uma atualização do pack parou no meio). Preparar de novo o termina (alguns minutos; os shaders são mantidos).
+An import of {}'s pack is still working.	Ainda há uma importação do pack de {} em andamento.
+Import {}'s pack from…	Importar o pack de {} de…
+No base game of {} was found. Only an update or DLC is in the folder.	O jogo base de {} não foi encontrado. Na pasta só há uma atualização ou um DLC.
+That file is not on the phone's storage by a path the app can read. Pick it from the phone's storage (the menu, then the phone's name), not from Recent, Downloads or a cloud provider.	Esse arquivo não está no armazenamento do celular por um caminho que o app consiga ler. Escolha-o pelo armazenamento do celular (o menu e depois o nome do celular), não em Recentes, Downloads ou um serviço de nuvem.
+That folder is not on the phone's storage by a path the app can read. Pick it from the phone's storage (the menu, then the phone's name), not from Recent, Downloads or a cloud provider.	Essa pasta não está no armazenamento do celular por um caminho que o app consiga ler. Escolha-a pelo armazenamento do celular (o menu e depois o nome do celular), não em Recentes, Downloads ou um serviço de nuvem.
+{} Nothing was changed.	{} Nada foi alterado.
+{}. Nothing was changed.	{}. Nada foi alterado.
+{}\n\n{}, checked against the pack file by file. Import pack… on another phone (or after a new install) puts it back.	{}\n\n{}, verificado com o pack arquivo por arquivo. Importar pack… em outro celular (ou depois de uma instalação nova) o restaura.
+{}\nPack folder: {}	{}\nPasta do pack: {}
+No game of {} in the list.	Nenhum jogo de {} na lista.
+No pack was exported: {}\n\nThe pack in {} was only read.	Nenhum pack foi exportado: {}\n\nO pack em {} só foi lido.
+Pack folder: {}	Pasta do pack: {}
+Pack folder: {}\nThe pack folder picked before ({}) is kept as it was; the game now uses this one.	Pasta do pack: {}\nA pasta de pack escolhida antes ({}) é mantida como estava; o jogo agora usa esta.
+That file is not on this phone's storage by a path the app can read ({}). Pick it from the phone's storage (☰ › the phone's name), not from Recent or Downloads.	Esse arquivo não está no armazenamento deste celular por um caminho que o app consiga ler ({}). Escolha-o pelo armazenamento do celular (☰ › o nome do celular), não em Recentes ou Downloads.
+There is no pack to export: {}	Não há pack para exportar: {}
+Custom ({} button{} moved)	Personalizado ({} botão{} movido)
+For {} only, from its next start. Reset: back to Settings' mapping.	Só para {}, a partir do próximo início. Redefinir: volta ao mapeamento das Configurações.
+Press the controller button for Switch {}.	Aperte o botão do controle para o {} do Switch.
+{}. {}. Do not unplug.	{}. {}. Não desconecte.
+{}. The PC is getting it ready	{}. O PC está preparando
+Get {} from the PC	Obter {} do PC
+The app can no longer open {}. It may have been moved, renamed or deleted. Pick it again.	O app não consegue mais abrir {}. Ele pode ter sido movido, renomeado ou apagado. Escolha-o de novo.
+The app can no longer open {}. It may have been moved, renamed or deleted. Pick it again. ({})	O app não consegue mais abrir {}. Ele pode ter sido movido, renomeado ou apagado. Escolha-o de novo. ({})
+That file's name cannot be used ({}).	O nome desse arquivo não pode ser usado ({}).
+A picture from your firmware	Uma imagem do seu firmware
+For {}, on {}	Para {}, em {}
+Couldn't remove {}. They are still in the room. Try again.	Não foi possível remover {}. Continua na sala. Tente de novo.
+Joined {} hours ago	Entrou há {} horas
+Joined {} min ago	Entrou há {} min
+With others on this Wi-Fi or a phone's hotspot. {}	Com outras pessoas neste Wi-Fi ou no ponto de acesso de um celular. {}
+This screen shows up to {} fps.	Esta tela mostra até {} fps.
+Waiting for {} to finish building	Aguardando {} terminar de preparar
+For the graphics driver {}	Para o driver gráfico {}
+Keeping the shaders made before{}	Mantendo os shaders feitos antes{}
+The build stopped while {}. Tap Retry. Details says why.	A preparação parou enquanto {}. Toque em Tentar de novo. Detalhes diz por quê.
+This app version's shader maker does not match the rest of the app, so Retry will not help. Install the latest release of the app, or share the build log with a bug report.	O gerador de shaders desta versão do app não combina com o resto do app, então Tentar de novo não vai ajudar. Instale a versão mais recente do app, ou compartilhe o log de preparação com um relatório de erro.
+This goes on without the check that stopped it. The game may not start, may crash, or may draw parts wrongly or not at all. It has not been tested this way. Your game files and saves are not changed.	Isto continua sem a verificação que o parou. O jogo pode não iniciar, fechar inesperadamente ou desenhar partes errado ou não desenhá-las. Não foi testado assim. Seus arquivos do jogo e salvamentos não mudam.
+This app supports {} ({}) {} only.	Este app só suporta {} ({}) {}.
+This app version does not include {}. Install an app version that includes it.	Esta versão do app não inclui {}. Instale uma versão do app que o inclua.
+This app version does not include {}: {}.	Esta versão do app não inclui {}: {}.
+{}, playing now	{}, jogando agora
+{}, playing now. Profile and switching users	{}, jogando agora. Perfil e troca de usuário
+Switching to {}	Trocando para {}
+Return to {}	Voltar para {}
+{}: tap for details	{}: toque para ver detalhes
+{} is a button games use	{} é um botão que os jogos usam
+{} now opens the quick menu in a game	{} agora abre o menu rápido num jogo
+{} Press another button, or Back to cancel.	{} Aperte outro botão, ou Voltar para cancelar.
+Opens the quick menu in a game: {}	Abre o menu rápido num jogo: {}
+While it opens the quick menu, the game no longer gets this button: whatever the game does with it stops working. A button games leave free, such as an extra button on the back of the controller, is better.	Enquanto ele abrir o menu rápido, o jogo não recebe mais este botão: o que o jogo faz com ele para de funcionar. Um botão que os jogos deixam livre, como um botão extra na parte de trás do controle, é melhor.
+Android 10 or newer: {} runs games from Android 10	Android 10 ou mais recente: {} roda jogos a partir do Android 10
+Guest-address memory is available through a tested exported-memory alias (memory.fdAlias=1).	A memória de endereços do jogo está disponível por um alias de memória exportada testado (memory.fdAlias=1).
+Memory map 2: placed memory maps need it	Memory map 2: os mapas de memória fixos precisam dele
+Not checked ({}): whether this GPU has what the game needs is not known.	Não verificado ({}): não se sabe se esta GPU tem o que o jogo precisa.
+Placed memory maps: the game's GPU memory is mapped at the game's own addresses; without them nothing is drawn	Mapas de memória fixos: a memória de GPU do jogo é mapeada nos endereços do próprio jogo; sem eles nada é desenhado
+Present ({} {}, needs {}).	Presente ({} {}, precisa de {}).
+Swapchain: without it no picture reaches the screen	Swapchain: sem ela nenhuma imagem chega à tela
+Texture tables (partially bound): the game's texture pools live in them	Tabelas de texturas (vinculação parcial): os conjuntos de texturas do jogo ficam nelas
+Texture tables (runtime arrays): the game's texture pools live in them	Tabelas de texturas (arrays em tempo de execução): os conjuntos de texturas do jogo ficam nelas
+Texture tables (update after bind): the game's texture pools live in them	Tabelas de texturas (atualização após vincular): os conjuntos de texturas do jogo ficam nelas
+The driver reports placed memory maps, but its guest-buffer remap test failed. {}	O driver informa mapas de memória fixos, mas o teste de remapeamento de buffers do jogo falhou. {}
+The GPU driver could not be used ({}): the game needs Vulkan 1.3.	Não foi possível usar o driver de GPU ({}): o jogo precisa de Vulkan 1.3.
+Timeline semaphores: the game's fences are built on them	Semáforos de linha do tempo: as barreiras do jogo se baseiam neles
+Vulkan 1.1 GPU driver: {} runs games from Vulkan 1.1 (newer features through extensions)	Driver de GPU Vulkan 1.1: {} roda jogos a partir do Vulkan 1.1 (recursos mais novos por extensões)
+Vulkan 1.1 loader: {} runs games from Vulkan 1.1	Carregador Vulkan 1.1: {} roda jogos a partir do Vulkan 1.1
+{} ({}; its card's button picks it.)	{} ({}; o botão do card dele o escolhe.)
+{} (its card's button picks it.)	{} (o botão do card dele o escolhe.)
+{} {}, Android {}, 64-bit ARM	{} {}, Android {}, ARM de 64 bits
+{} {}, Android {}: not a 64-bit ARM phone, which the app needs	{} {}, Android {}: não é um celular ARM de 64 bits, que o app precisa
+{} cannot be used: {}	Não é possível usar {}: {}
+{} game was stopped for memory in the last 7 days, the last {}. Close other apps before playing.	{} jogo foi parado por falta de memória nos últimos 7 dias, o último {}. Feche outros apps antes de jogar.
+{} games were stopped for memory in the last 7 days, the last {}. Close other apps before playing.	{} jogos foram parados por falta de memória nos últimos 7 dias, o último {}. Feche outros apps antes de jogar.
+{} is not a folder this app can read.	{} não é uma pasta que este app consiga ler.
+{}, the one this screen checked.	{}, o que esta tela verificou.
+{}. The GPU driver was changed while this screen was open: leave it and open it again to check the new one.	{}. O driver de GPU mudou enquanto esta tela estava aberta: saia e abra-a de novo para verificar o novo.
+{}: a .nup that reads and checks ({}).	{}: um .nup que é lido e verificado ({}).
+{}: a .nup used where it is (picked with the file picker; {} packages, its table of contents checked). It needs no All files access.	{}: um .nup usado onde está (escolhido com o seletor de arquivos; {} pacotes, o índice verificado). Não precisa de Acesso a todos os arquivos.
+{}: a folder that reads.	{}: uma pasta que pode ser lida.
+Not granted: the app reads .nup files picked with the file picker and dump folders copied into it, not a dump folder elsewhere on the phone.	Não concedido: o app lê arquivos .nup escolhidos com o seletor de arquivos e pastas de dump copiadas para ele, não uma pasta de dump em outro lugar do celular.
+On in env.txt: {}.	Ativado no env.txt: {}.
+System (Settings › GPU driver).	Sistema (Configurações › Driver de GPU).
+The last game {}, {} ({}).	O último jogo {}, {} ({}).
+The last game {}, {} ({}). Settings › Help › Share log sends its log.	O último jogo {}, {} ({}). Configurações › Ajuda › Compartilhar log envia o log dele.
+The last game {}, {}.	O último jogo {}, {}.
+The last game {}, {}. Settings › Help › Share log sends its log.	O último jogo {}, {}. Configurações › Ajuda › Compartilhar log envia o log dele.
+This game uses its own GPU driver, {}; this screen checked {}. The check before the game starts uses the game's driver, and its result can differ from this one.	Este jogo usa o próprio driver de GPU, {}; esta tela verificou {}. A verificação antes de o jogo iniciar usa o driver do jogo, e o resultado pode ser diferente deste.
+Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about {} free in {}, and {} is free now. Free up {} and tap Import again. Nothing was changed.	Importar de novo mantém o .nup antigo até o novo ficar completo, então os dois ficam no armazenamento por um tempo. O novo precisa de cerca de {} livres em {}, e agora há {} livres. Libere {} e toque em Importar de novo. Nada foi alterado.
+Import again makes the .nup from your game files, and not all of them were found. Missing: {}. Looked in {}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap Import again. Nothing was changed.	Importar de novo faz o .nup a partir dos seus arquivos do jogo, e nem todos foram encontrados. Faltam: {}. Procurado em {}, com duas pastas de profundidade, e nos arquivos adicionados na página do jogo. Coloque os arquivos de volta, ou defina as pastas deles em Configurações › Biblioteca, e toque em Importar de novo. Nada foi alterado.
+This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	Isto refaz o .nup de {} a partir dos seus arquivos do jogo, com o DLC encontrado agora, e depois prepara o jogo de novo. Leva cerca de 25 minutos, em segundo plano.\n\nÉ apagado: o .nup que existe agora ({}, {}). Ele só é substituído quando o novo estiver completo: se a importação falhar ou for parada, o jogo fica como está.\n\nFica: seus salvamentos, mods e configurações, e o jogo preparado até a nova preparação substituí-lo.\n\n{}Encontrado: {}. Estes arquivos devem ficar nas pastas até a importação terminar.
+{} · {} · from {}	{} · {} · de {}
+Version {} is available	A versão {} está disponível
+You have {}. Install over it: saves, packs and settings are kept.	Você tem {}. Instale por cima: salvamentos, packs e configurações são mantidos.
+Snapdragon 888, 870 or 865 (Adreno 660 or 650)	Snapdragon 888, 870 ou 865 (Adreno 660 ou 650)
+The game data in these game files is not {}. {}	Os dados do jogo nestes arquivos não são {}. {}
+{}, {}, can join	{}, {}, pode entrar
+Imported:\n{}\n\nLeft as it was:\n{}	Importado:\n{}\n\nDeixado como estava:\n{}
+Left as it was:\n{}	Deixado como estava:\n{}
+Left out:\n{}\n\n{}	De fora:\n{}\n\n{}
+The folder {} in the saves folder {} is gone, and {} played its save from there. Was it moved, deleted, or removed by a sync app? Put it back.	A pasta {} na pasta de salvamentos {} sumiu, e {} usava o salvamento dali. Ela foi movida, apagada ou removida por um app de sincronização? Coloque-a de volta.
+The saves folder {} cannot be reached: an SD card that is out, or a folder renamed or moved? Put it back where it was. If it is gone for good, Settings › Library › Saves folder › Turn off asks what to do.	Não é possível acessar a pasta de salvamentos {}: um cartão SD removido, ou uma pasta renomeada ou movida? Coloque-a de volta onde estava. Se ela sumiu de vez, Configurações › Biblioteca › Pasta de salvamentos › Desativar pergunta o que fazer.
+The saves folder {} needs All files access, which the app does not have now. Allow it again in Settings › Library › Allow file access.	A pasta de salvamentos {} precisa de Acesso a todos os arquivos, que o app não tem agora. Permita de novo em Configurações › Biblioteca › Permitir acesso a arquivos.
+{} backups of {}. Import which?	{} backups de {}. Importar qual?
+{} files, {}, checked file by file. The app never deletes a backup.	{} arquivos, {}, verificados arquivo por arquivo. O app nunca apaga um backup.
+{} files, {}, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	{} arquivos, {}, no zip que você escolheu, verificados arquivo por arquivo. Importar salvamento… o restaura. Uma cópia fica no app (Restaurar salvamentos a lista).
+{} files, {}, with the device save, checked file by file. The app never deletes a backup.	{} arquivos, {}, com o salvamento do dispositivo, verificados arquivo por arquivo. O app nunca apaga um backup.
+{} files, {}, with the device save, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	{} arquivos, {}, com o salvamento do dispositivo, no zip que você escolheu, verificados arquivo por arquivo. Importar salvamento… o restaura. Uma cópia fica no app (Restaurar salvamentos a lista).
+{} is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	{} é substituído por {}. Primeiro é feito um backup (verificado), então Restaurar salvamentos… pode desfazer isto. Nenhum backup é apagado.{}\n\nSalvamento: {}\nBackup dele: {}
+{} starts from the beginning{}. The old save ({} files, {}) is in Restore saves.	{} começa do início{}. O salvamento antigo ({} arquivos, {}) está em Restaurar salvamentos.
+{} users have a save of {}. Import which?	{} usuários têm um salvamento de {}. Importar qual?
+{}\nZip: {}	{}\nZip: {}
+Backing up, then deleting {}…	Fazendo backup e depois apagando {}…
+Import {} from	Importar {} de
+No backups of {} here yet	Ainda não há backups de {} aqui
+Restore {} from	Restaurar {} de
+Restore {}?	Restaurar {}?
+Restored {} files ({})	{} arquivos restaurados ({})
+Restored {} files ({}); the old save is in {}	{} arquivos restaurados ({}); o salvamento antigo está em {}
+Restored {} files ({}, with the device save)	{} arquivos restaurados ({}, com o salvamento do dispositivo)
+Restored {} files ({}, with the device save); the old save is in {}	{} arquivos restaurados ({}, com o salvamento do dispositivo); o salvamento antigo está em {}
+Something went wrong. What is left of the save is as it was; if a backup was made it is in Restore saves.	Algo deu errado. O que restou do salvamento está como estava; se um backup foi feito, ele está em Restaurar salvamentos.
+That folder could not be read as a save. Nothing was changed.	Essa pasta não pôde ser lida como salvamento. Nada foi alterado.
+That is not the save of {}. Nothing was changed.	Esse não é o salvamento de {}. Nada foi alterado.
+That zip could not be read as a save. Nothing was changed.	Esse zip não pôde ser lido como salvamento. Nada foi alterado.
+The game starts from the beginning{} the next time. The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{} The game's device save, which every user shares, stays as it is.\n\nSave: {}\nBackup of it: {}	O jogo começa do início{} na próxima vez. Primeiro é feito um backup do salvamento (verificado), então Restaurar salvamentos pode trazê-lo de volta. Nenhum backup é apagado.{} O salvamento do dispositivo do jogo, que todos os usuários compartilham, fica como está.\n\nSalvamento: {}\nBackup dele: {}
+The game starts from the beginning{} the next time. The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	O jogo começa do início{} na próxima vez. Primeiro é feito um backup do salvamento (verificado), então Restaurar salvamentos pode trazê-lo de volta. Nenhum backup é apagado.{}\n\nSalvamento: {}\nBackup dele: {}
+The save is as it was, but for a swap that finishes at the next backup, restore or game start.	O salvamento está como estava, exceto por uma troca que termina no próximo backup, restauração ou início do jogo.
+The save is as it was.	O salvamento está como estava.
+The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{} The game's device save, which every user shares, stays as it is.\n\nSave: {}\nBackup of it: {}	Primeiro é feito um backup do salvamento (verificado), então Restaurar salvamentos pode trazê-lo de volta. Nenhum backup é apagado.{} O salvamento do dispositivo do jogo, que todos os usuários compartilham, fica como está.\n\nSalvamento: {}\nBackup dele: {}
+The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	Primeiro é feito um backup do salvamento (verificado), então Restaurar salvamentos pode trazê-lo de volta. Nenhum backup é apagado.{}\n\nSalvamento: {}\nBackup dele: {}
+Zip: {}\nIn the app: {}	Zip: {}\nNo app: {}
+The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. From the next start; while the game runs, its in-game panel changes it at once.	O tamanho de imagem em que o jogo desenha, como num Switch. Portátil também ativa a tela de toque do jogo. A partir do próximo início; enquanto o jogo roda, o painel dele muda isso na hora.
+{}. Goes to {}.	{}. Vai para {}.
+TV connected	TV conectada
+On a device with one screen, while a controller is connected, the game and its companion share the screen: the game at the left or on top, the companion beside it. Arrange screens in the in-game menu moves and resizes them. Without a controller the touch controls need the whole screen, so the game keeps it.	Num dispositivo com uma só tela, enquanto há um controle conectado, o jogo e o complemento dele dividem a tela: o jogo à esquerda ou em cima, o complemento ao lado. Organizar telas no menu do jogo os move e redimensiona. Sem controle, os controles de toque precisam da tela inteira, então o jogo fica com ela.
+One folder for every game's save, each in a folder named after its title ID, so a sync app such as Syncthing or a save editor can reach them, and they stay when the app is uninstalled. Setting it copies your saves there, and a game with a different save in each place asks which one to keep; nothing is deleted. A game with its own save folder keeps that one. Open it to pick another or turn it off.	Uma pasta para os salvamentos de todos os jogos, cada um numa pasta com o nome do title ID, para que um app de sincronização como o Syncthing ou um editor de salvamentos possa acessá-los, e eles ficam se o app for desinstalado. Ao defini-la, seus salvamentos são copiados para lá, e um jogo com um salvamento diferente em cada lugar pergunta qual manter; nada é apagado. Um jogo com a própria pasta de salvamentos mantém essa. Abra-a para escolher outra ou desativá-la.
+{} circuit lit	{} circuito aceso
+{}, 3decker-NX. {}	{}, 3decker-NX. {}
+All {} in Advanced	Todos os {} em Avançado
+In {}. Anything here can be changed later in Settings.	Em {}. Tudo aqui pode ser mudado depois em Configurações.
+Its NCA files, unpacked	Os arquivos NCA dele, descompactados
+prod.keys added	prod.keys adicionado
+Press {}, the left shoulder button	Aperte {}, o botão superior esquerdo
+Press {}, the left trigger	Aperte {}, o gatilho esquerdo
+Press {}, the right shoulder button	Aperte {}, o botão superior direito
+Press {}, the right trigger	Aperte {}, o gatilho direito
+Finishing graphics setup\n\nThis step finishes automatically.	Terminando a configuração gráfica\n\nEsta etapa termina sozinha.
+This game's shaders were made before versioned shader updates, so this app version cannot update them in part. You can keep playing on them, but updating the shaders once more with Prepare shaders is suggested: after that, shader fixes arrive as small incremental updates.	Os shaders deste jogo foram feitos antes das atualizações de shaders por versão, então esta versão do app não pode atualizá-los em parte. Você pode continuar jogando com eles, mas é sugerido atualizar os shaders mais uma vez com Preparar shaders: depois disso, as correções de shaders chegam como pequenas atualizações.
+{} tab, {} of {}	Aba {}, {} de {}
+{} tab, {} of {}, selected	Aba {}, {} de {}, selecionada
+Applies now: the game resizes its picture within a few frames. Kept for this game (the same setting as Game settings › Game resolution). The larger sizes run the game as on a docked console.	Vale agora: o jogo redimensiona a imagem em poucos quadros. Fica salvo para este jogo (a mesma configuração de Configurações do jogo › Resolução do jogo). Os tamanhos maiores rodam o jogo como num console no modo TV.
+Fill makes the game draw for this screen's shape, so nothing is stretched and there are no bars: from the next start. Untested on this game: it may look wrong or not start; pick Fit to go back.	Preencher faz o jogo desenhar para o formato desta tela, então nada é esticado e não há barras: a partir do próximo início. Não testado neste jogo: pode aparecer errado ou não iniciar; escolha Ajustar para voltar.
+Panel	Painel
+Restart the game to apply {}.	Reinicie o jogo para aplicar {}.
+Size {} % (full)	Tamanho {} % (completo)
+Switching to or from Game owned applies on the next start.	Mudar para Do jogo ou a partir dele vale no próximo início.
+This game moves in whole frames: {} fps runs at {} fps, at full game speed.	Este jogo avança por quadros inteiros: {} fps roda a {} fps, na velocidade total do jogo.
+Zoom {} %	Zoom {} %
+Zoom {} % (fills the screen, edges cut)	Zoom {} % (preenche a tela, bordas cortadas)
+Zoom {} % (off: Fit)	Zoom {} % (desativado: Ajustar)
+Part of the picture is not drawn on this GPU driver ({} % of draws skipped). Another driver may draw it: Settings › GPU driver, or this game's Game settings. Driver now: {}.	Parte da imagem não é desenhada com este driver de GPU ({} % dos desenhos pulados). Outro driver pode desenhá-la: Configurações › Driver de GPU, ou Configurações do jogo deste jogo. Driver atual: {}.
+This GPU has no mesh shading, so some models are missing from the picture ({} % of draws skipped). Another GPU driver may not change this.	Esta GPU não tem mesh shading, então alguns modelos faltam na imagem ({} % dos desenhos pulados). Outro driver de GPU pode não mudar isso.
+Download for my games, {}	Baixar para meus jogos, {}
+Your {} built games play as before, also without internet.	Seus {} jogos preparados rodam como antes, também sem internet.
+Your built game plays as before, also without internet.	Seu jogo preparado roda como antes, também sem internet.
+On. {} of {} parts below picked.	Ativado. {} de {} partes abaixo escolhidas.
+{}: starting	{}: iniciando
+▲{}° peak	▲{}° pico
+CPU cap {}%	Limite de CPU {}%
+Docked ▾	Modo TV ▾
+Handheld ▾	Portátil ▾
+Live ▾	Ao vivo ▾
+Temp ▲{}°	Temp. ▲{}°
+Default ({})	Padrão ({})
+A game's data	Os dados de um jogo
+Found {} that can go; {} ticked. Saves are never listed or removed.	Encontrados {} que podem sair; {} marcados. Os salvamentos nunca são listados nem removidos.
+Remove {} data…	Remover os dados de {}…
+Removing…	Removendo…
+{}, chosen	{}, escolhido
+A tap uses the theme at once; Custom opens its own page. Classic is the app's own look.	Um toque usa o tema na hora; Personalizado abre a própria página. Clássico é a aparência própria do app.
+Over both screens	Nas duas telas
+Not a valid date and time: {}	Não é uma data e hora válida: {}
+3decker-NX note	Nota do 3decker-NX
+Not a color	Não é uma cor
+Nothing was changed. Write a color as # and six digits or letters A to F, for example #F08C14.	Nada foi alterado. Escreva uma cor como # e seis dígitos ou letras de A a F, por exemplo #F08C14.
+The design goes. The colors in use stay.	O design sai. As cores em uso ficam.
+{}: look	{}: aparência
+Opacity {} %	Opacidade {} %
+Press the controls to try them. Tap Try again to move them.	Aperte os controles para testá-los. Toque em Tentar de novo para movê-los.
+This game uses its layout {} instead.	Este jogo usa o layout {} no lugar.
+{}: its own settings	{}: as próprias configurações
+After {} s. Tap the screen to bring it back	Depois de {} s. Toque na tela para trazer de volta
+It could not be kept on this device ({}).	Não foi possível guardar neste dispositivo ({}).
+Reset {}'s layout?	Redefinir o layout de {}?
+Use the {} profile?	Usar o perfil {}?
+Use the skin {}?	Usar a skin {}?
+Use these skins?	Usar estas skins?
+{} imported and in use	{} importado e em uso
+{}: its own	{}: o próprio
+A skin changes how the controls look. Where they are, their size and what they press stay.	Uma skin muda a aparência dos controles. Onde ficam, o tamanho e o que apertam continuam iguais.
+Skin	Skin
+The skin {} {} on this device becomes {} {}.	A skin {} {} deste dispositivo passa a ser {} {}.
+The skin {} {} on this device becomes {}.	A skin {} {} deste dispositivo passa a ser {}.
+The skin {} on this device becomes {} {}.	A skin {} deste dispositivo passa a ser {} {}.
+The skin {} on this device becomes {}.	A skin {} deste dispositivo passa a ser {}.
+Without a skin	Sem skin
+{}%, {} of {}	{}%, {} de {}
+A pre-release: it becomes a full release after about a day without problems, and until then it may still have a fault. You get it because Beta updates is on in Settings, App.	Uma versão prévia: ela vira uma versão completa depois de cerca de um dia sem problemas, e até lá ainda pode ter alguma falha. Você a recebe porque Atualizações beta está ativado em Configurações, App.
+Android asks once. Then the app closes, and the next start is {}.	O Android pergunta uma vez. Depois o app fecha, e o próximo início é {}.
+Beta	Beta
+Download and install {}	Baixar e instalar {}
+No network ({} did not answer in time)	Sem rede ({} não respondeu a tempo)
+No network (cannot reach {})	Sem rede (não é possível acessar {})
+Only the release app checks for updates. A test app checks when update.txt in its files folder names repo= or url=.	Só o app publicado procura atualizações. Um app de teste procura quando o update.txt na pasta de arquivos dele indica repo= ou url=.
+The installer answered status {}.	O instalador respondeu com o status {}.
+This build's version ({}) is not a release version: nothing to compare.	A versão desta preparação ({}) não é uma versão publicada: não há nada para comparar.
+To install the update, allow 3decker-NX to install apps ("Install unknown apps"), then come back.	Para instalar a atualização, permita que o 3decker-NX instale apps ("Instalar apps desconhecidos") e depois volte.
+You're up to date (v{})	Você está atualizado (v{})
+{}, picked	{}, escolhido
+{}\nFrom: {}\nTo: {}	{}\nDe: {}\nPara: {}
+{}'s save is as it was, but for a copy that finishes at the next backup, restore or game start. {}'s save was only read.	O salvamento de {} está como estava, exceto por uma cópia que termina no próximo backup, restauração ou início do jogo. O salvamento de {} só foi lido.
+{}'s save is as it was, but for a copy that finishes at the next backup, restore or game start. The save copied was only read.	O salvamento de {} está como estava, exceto por uma cópia que termina no próximo backup, restauração ou início do jogo. O salvamento copiado só foi lido.
+{}'s save is as it was. {}'s save was only read.	O salvamento de {} está como estava. O salvamento de {} só foi lido.
+{}'s save is as it was. The save copied was only read.	O salvamento de {} está como estava. O salvamento copiado só foi lido.
+Copied to {}: {} files ({})	Copiado para {}: {} arquivos ({})
+Copied to {}: {} files ({}); their old save is in Restore saves	Copiado para {}: {} arquivos ({}); o salvamento antigo está em Restaurar salvamentos
+Copy	Copiar
+Copy {} to	Copiar {} para
+Copy to {}?	Copiar para {}?
+Copying {}'s save to {}…	Copiando o salvamento de {} para {}…
+Gives {}'s save to another user; theirs is backed up first	Dá o salvamento de {} a outro usuário; o dele é copiado em backup primeiro
+{} is not in the library	{} não está na biblioteca
+{}, open	{}, abrir
+{}'s saves	Salvamentos de {}
+A user needs a name	Um usuário precisa de um nome
+Don't ask, {} plays	Não perguntar, {} joga
+Games no longer offer this user. Their saves stay on the phone: each game's Saves tab shows them as a removed user's, to back up, copy to another user or delete.	Os jogos não oferecem mais este usuário. Os salvamentos ficam no celular: a aba Salvamentos de cada jogo os mostra como de um usuário removido, para fazer backup, copiar para outro usuário ou apagar.
+Switch to {}	Trocar para {}
+There are already {} users	Já há {} usuários
+Up to {}, each with saves of their own	Até {}, cada um com os próprios salvamentos
+Games no longer offer this user. Its saves stay on the phone (each game's save folder with _user_{}… at the end), and come back if the user is added again with the same ID, which a new user never has.	Os jogos não oferecem mais este usuário. Os salvamentos ficam no celular (a pasta de salvamentos de cada jogo com _user_{}… no final), e voltam se o usuário for adicionado de novo com o mesmo ID, que um usuário novo nunca tem.
+{} has a save	{} tem um salvamento
+A new save for {}	Um salvamento novo para {}
+Always {} for this game	Sempre {} para este jogo
+Continue as {}	Continuar como {}
+Play as {}	Jogar como {}
+This game keeps a save for each user.	Este jogo guarda um salvamento para cada usuário.
+Menu: swipe in from the right edge, or press Back{}	Menu: deslize a partir da borda direita, ou aperte Voltar{}
+Not copied: {}. Nothing of the copy is kept.	Não copiado: {}. Nada da cópia é mantido.
+Optional: the game plays as it does now. This version of {} makes shaders with an updated translator. Updating makes this game's shaders again on the phone, which can take a long time for a big game: keep the phone charging.	Opcional: o jogo roda como agora. Esta versão de {} faz os shaders com um tradutor atualizado. Atualizar refaz os shaders deste jogo no celular, o que pode levar muito tempo num jogo grande: deixe o celular carregando.
+GPU driver: system	Driver de GPU: do sistema
+Automatic: {} on this phone	Automático: {} neste celular
+Ready · update	Pronto · atualizar
+On · {}x · Lossless.dll missing	Ativado · {}x · falta Lossless.dll
+Dynamic rendering: every render pass is recorded with it	Renderização dinâmica: cada passagem de renderização é gravada com ela
+Button mapping: {}, applies at the next start	Mapeamento de botões: {}, vale no próximo início
+Color: as the others	Cor: como os outros
+This game: this screen goes back to the layout for all games.\n\nAll games: the layout for all games goes back to the default on this screen, and the picture to its default place. Games with their own layout keep it.	Este jogo: esta tela volta ao layout de todos os jogos.\n\nTodos os jogos: o layout de todos os jogos volta ao padrão nesta tela, e a imagem ao lugar padrão. Os jogos com layout próprio o mantêm.
+Installed: version {}	Instalado: versão {}
+Available: version {}	Disponível: versão {}
+Off: the companion does not load	Desativado: o complemento não carrega
+On: Companion in the in-game menu opens it	Ativado: Complemento no menu do jogo o abre
+On: the companion shows on the second screen	Ativado: o complemento aparece na segunda tela
+Waiting: starts when the {} that is running finishes.	Aguardando: começa quando o {} em andamento terminar.
+Now: paused. At {} Hz the screen has no room for extra frames.	Agora: pausado. A {} Hz a tela não tem espaço para quadros extras.
+Now: not running yet.	Agora: ainda não está rodando.
+Reading the update you picked: its version decides what the build makes, so Build waits for it.	Lendo a atualização que você escolheu: a versão dela decide o que a preparação faz, então Preparar espera por ela.
+Off: only kits a release names. {}	Desativado: só os kits que uma versão publicada cita. {}
+Go on anyway: build {} without pausing for heat	Continuar mesmo assim: preparar {} sem pausar pelo calor
+Done: {} in your library. Tap to read the folders again.	Pronto: {} na sua biblioteca. Toque para ler as pastas de novo.
+Preparing graphics: {} left. Parts of the picture may be missing until they are ready (first run only).	Preparando os gráficos: faltam {}. Partes da imagem podem faltar até ficarem prontos (só na primeira vez).
+Experimental  	Experimental
+Developer  	Desenvolvedor
+{} has a different save in each place.	{} tem um salvamento diferente em cada lugar.
+Played until now, in {}: saved {}	Jogado até agora, em {}: salvo {}
+Played until now, in {}: saved {} (newer)	Jogado até agora, em {}: salvo {} (mais recente)
+In {}: saved {}	Em {}: salvo {}
+In {}: saved {} (newer)	Em {}: salvo {} (mais recente)
+Each game's save goes into {}, in a folder named after its title ID, once you have chosen which save plays for the games below.	O salvamento de cada jogo vai para {}, numa pasta com o nome do title ID, quando você tiver escolhido qual salvamento usar para os jogos abaixo.
+Each game's save goes into {}, once you have chosen which save plays for the games below.	O salvamento de cada jogo vai para {}, quando você tiver escolhido qual salvamento usar para os jogos abaixo.
+Each game's save is now in {}, in a folder named after its title ID.	O salvamento de cada jogo agora está em {}, numa pasta com o nome do title ID.
+Each game's save is now in {}.	O salvamento de cada jogo agora está em {}.
+{} leaves the queue. What is built so far is kept, and Build adds a game again.	{} sai da fila. O que foi preparado até agora é mantido, e Preparar adiciona um jogo de novo.
+{} waiting games leave the queue. What is built so far is kept, and Build adds a game again.	{} jogos aguardando saem da fila. O que foi preparado até agora é mantido, e Preparar adiciona um jogo de novo.
+The build of {} stops, and {} leaves the queue. What is built so far is kept, and Build adds a game again.	A preparação de {} para, e {} sai da fila. O que foi preparado até agora é mantido, e Preparar adiciona um jogo de novo.
+The build of {} stops, and {} waiting games leave the queue. What is built so far is kept, and Build adds a game again.	A preparação de {} para, e {} jogos aguardando saem da fila. O que foi preparado até agora é mantido, e Preparar adiciona um jogo de novo.
+Installed and verified. {}.	Instalado e verificado. {}.
+Installed, not verified. {}.	Instalado, não verificado. {}.
+No checksum, so it cannot be installed. {}.	Sem checksum, então não pode ser instalado. {}.
+On this device. {}.	Neste dispositivo. {}.
+The layout for all games on this screen becomes the overlay's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	O layout de todos os jogos nesta tela passa a ser os {} controles do overlay; os que ele não tem ficam ocultos. As cores, as outras telas e os jogos com layout próprio ficam.
+The layout for all games on this screen becomes the profile's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	O layout de todos os jogos nesta tela passa a ser os {} controles do perfil; os que ele não tem ficam ocultos. As cores, as outras telas e os jogos com layout próprio ficam.
+No pack found: {}. Add it on its own to pick its pack folder.	Nenhum pack encontrado: {}. Adicione-o sozinho para escolher a pasta de pack dele.
+Another dump of the same game was on the list already, so both cards are kept: {}. the game page › Remove game takes one away (with nothing ticked, nothing is deleted).	Já havia outro dump do mesmo jogo na lista, então os dois cards são mantidos: {}. A página do jogo › Remover jogo tira um (sem nada marcado, nada é apagado).
+Not added: {}	Não adicionado: {}
+{} has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again.	{} tem mods de código ativados, e a preparação com mods foi feita para outra versão do app ou do jogo. Ela precisa ser feita de novo.
+{} has code mods on, and their build with mods is not ready yet.	{} tem mods de código ativados, e a preparação com mods ainda não está pronta.
+It is being made now: {} %, ready in {}.	Está sendo feita agora: {} %, pronta em {}.
+It is being made now: {} %.	Está sendo feita agora: {} %.
+It starts by itself when the build that is running now finishes.	Começa sozinha quando a preparação em andamento terminar.
+The last try failed: {}	A última tentativa falhou: {}
+The last try failed: {}.	A última tentativa falhou: {}.
+The game's Mods & Cheats area can start it again.	A área Mods e trapaças do jogo pode iniciá-la de novo.
+Tap Rebuild with mods in the game's Mods & Cheats area to make it again.	Toque em Preparar de novo com mods na área Mods e trapaças do jogo para fazê-la de novo.
+The game's Mods & Cheats area makes it.	A área Mods e trapaças do jogo a faz.
+about a minute	cerca de um minuto
+about {} min	cerca de {} min
+Above 60 fps is experimental.	Acima de 60 fps é experimental.
+This app version does not include this game. The kit adds it, listed from the next start of the app.	Esta versão do app não inclui este jogo. O kit o adiciona, e ele aparece a partir do próximo início do app.
+Builds of this game use this kit instead of the signed one, and may change how it plays.	As preparações deste jogo usam este kit no lugar do assinado, e isso pode mudar como ele roda.
+Charging.	Carregando.
+Now {} W, about {} left.	Agora {} W, restam cerca de {}.
+Now {} W.	Agora {} W.
+About {} left.	Restam cerca de {}.
+The time to play for is over; the cap stays at {}.	O tempo de jogo escolhido acabou; o limite fica em {}.
+Frame rate cap: {}.	Limite de quadros: {}.
+the game's own rate	a taxa do próprio jogo

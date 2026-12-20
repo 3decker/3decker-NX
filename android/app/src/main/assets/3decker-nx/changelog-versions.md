@@ -5,6 +5,7 @@
 **Resumen:** reporta desde la pausa del juego, nuevo modo Ahorro y control del Reloj de la GPU, copia de tus partidas antes de actualizar, 4 juegos nuevos de Switch 2, y Rayman Legends, Diablo II y los Nintendo Switch Online de Super Nintendo y Nintendo 64 ya se pueden jugar. Casi todo está por probar: cuéntanos cómo te va.
 
 ### Nuevo
+- Más de 900 textos que seguían en inglés ya salen en español y portugués: ajustes de cada juego, inicio y compilación, mods, trucos, kits, drivers, partidas y avisos. El botón «Usar el del sistema» ya no mezcla «System» con el español.
 - La app ya no nombra otros emuladores ni otras apps: habla de la consola (Switch 1, Switch 2, Wii U, Wii, GameCube, 3DS) o de «otro emulador». Al reportar un juego, «¿Funciona en otro emulador?» se responde con Sí, No o No lo probé. Los paquetes que exportas ahora se llaman 3decker-nx-switch1-pack-… y 3decker-nx-switch2-pack-…, y los de nombre antiguo se siguen importando igual.
 - **Consolas, más fácil:** el botón Consolas de la pantalla principal abre tarjetas con cada consola, cuántos juegos tiene y si está lista, y botones para abrirla, agregar juegos o ir a sus ajustes. Arriba, «Seguir jugando» vuelve al último juego que jugaste.
 - Textos más claros en español y portugués: los teléfonos se nombran por gama (baja, media, alta) en vez de «antiguos», se habla de «quien juega» o «la comunidad», y los términos son los mismos en todas partes (driver, volcado, paquete, mando; en portugués preparação, salvamentos y trapaças).

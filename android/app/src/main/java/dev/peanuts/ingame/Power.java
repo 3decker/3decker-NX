@@ -99,17 +99,19 @@ public final class Power {
         float w = Session.watts();
         int left = Session.minutesLeft();
         StringBuilder s = new StringBuilder();
-        if (Session.charging()) s.append("Charging.");
-        else if (!Float.isNaN(w)) s.append(String.format(java.util.Locale.ROOT, "Now %.1f W", w)).append(left > 0 ? ", about " + dev.peanuts.ui.GameStats.duration(left) + " left." : ".");
-        else if (left > 0) s.append("About ").append(dev.peanuts.ui.GameStats.duration(left)).append(" left.");
+        // 3DECKER-NX: each sentence through the language tables (Lang.format), the English as before
+        if (Session.charging()) s.append(dev.peanuts.ui.Lang.format("Charging."));
+        else if (!Float.isNaN(w)) s.append(left > 0 ? dev.peanuts.ui.Lang.format("Now {} W, about {} left.", String.format(java.util.Locale.ROOT, "%.1f", w), dev.peanuts.ui.GameStats.duration(left))
+                : dev.peanuts.ui.Lang.format("Now {} W.", String.format(java.util.Locale.ROOT, "%.1f", w)));
+        else if (left > 0) s.append(dev.peanuts.ui.Lang.format("About {} left.", dev.peanuts.ui.GameStats.duration(left)));
         int cur = caps == null ? -1 : caps.current();
-        String at = cur == 0 ? "the game's own rate" : cur + " fps";
+        String at = cur == 0 ? dev.peanuts.ui.Lang.format("the game's own rate") : cur + " fps";
         if (goal > 0 && cur >= 0) {
             long l = left();
-            if (l <= 0) s.append(s.length() > 0 ? " " : "").append("The time to play for is over; the cap stays at ").append(at).append('.');
+            if (l <= 0) s.append(s.length() > 0 ? " " : "").append(dev.peanuts.ui.Lang.format("The time to play for is over; the cap stays at {}.", at));
             else s.append(s.length() > 0 ? " " : "").append("To last another ").append(dev.peanuts.ui.GameStats.duration((int) Math.ceil(l / 60_000.0))).append(", the app holds ").append(at).append('.');
         } else if (cur >= 0) {
-            s.append(s.length() > 0 ? " " : "").append("Frame rate cap: ").append(at).append('.');
+            s.append(s.length() > 0 ? " " : "").append(dev.peanuts.ui.Lang.format("Frame rate cap: {}.", at));
         }
         return s.toString();
     }
