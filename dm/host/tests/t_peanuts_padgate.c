@@ -1,5 +1,10 @@
 // PEANUTS: the companion runtime's two pad hooks in hle_hid.c: dm_pad_raw (what player 1 holds, before the gate and without taking a press away from the game) and
 // dm_pad_gate (the filter over every state the game reads). Built over t_hid.c, whose stand-ins for the rest of the host it uses; only its main is replaced.
+#if defined(__x86_64__)   // the Linux CI job builds this on x86-64 as if for Android: HLE_FORCE_BIG's trampoline is arm64 assembly, and the test calls the take-overs directly
+#include "../hle.h"
+#undef HLE_FORCE_BIG
+#define HLE_FORCE_BIG HLE_FORCE
+#endif
 #define main t_hid_main
 #include "t_hid.c"
 #undef main
