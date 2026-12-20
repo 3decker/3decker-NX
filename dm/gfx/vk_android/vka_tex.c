@@ -2128,7 +2128,11 @@ static void bc_cancel_locked(vka_img *im) {   // PEANUTS: caller holds g_tmu: th
 static int bc_alias_match(const vka_img *src, const vka_img *dst) {
     if (!src || !dst || src == dst || !src->mem || src->mem != dst->mem) return 0;
     if (compressed(&src->f) || !compressed(&dst->f) || src->f.bpb != dst->f.bpb) return 0;
-    if (src->levels != dst->levels || src->layers != dst->layers) return 0;
+    // 3DECKER-NX (after Polar, hidayat077/Polar, a Banana Native fork: No Man's Sky, vka_tex_id_bc_sync): its genmipmap_comp_compressbc1/3/4/5/7 compute shaders write
+    // 4x4 blocks into R32G32B32A32_UINT / R32G32_UINT storage images over a BCn texture's memory. With DM_VK_BC_ALIAS_LEVELS=1 (the profile's option; off by default)
+    // an uncompressed alias with fewer levels than the BC texture counts too: its levels are copied into the BC texture's first ones (the copies below go by the
+    // source's levels and check each level's size). Both creation orders were already synced here (PR #167 at the BC image's creation, PR #824 at the writes)
+    if ((src->levels != dst->levels && !(src->levels < dst->levels && VKA_ENV("DM_VK_BC_ALIAS_LEVELS", 0))) || src->layers != dst->layers) return 0;
     uint32_t bw = (dst->w + dst->f.bw - 1) / dst->f.bw, bh = (dst->h + dst->f.bh - 1) / dst->f.bh;
     return src->w == bw && src->h == bh;
 }

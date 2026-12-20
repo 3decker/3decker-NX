@@ -23,6 +23,7 @@
 - **Nuevo: Reloj de la GPU** (Ajustes › Rendimiento e imagen): Automático (como hasta ahora), Siempre al máximo o Apagado (lo decide el teléfono, más fresco). Con Ahorro queda en Apagado. Sin probar todavía en un teléfono.
 - **Menos trabajo durante el juego:** con el juego en marcha, la app mira su registro cada 2 segundos en vez de cada segundo y ya no reescribe el registro oculto (eso volvía a dibujar la pantalla del juego y a pasar la traducción por ella); el indicador de temperatura del overlay pregunta cada 2 segundos en vez de cada medio segundo. Sin probar todavía en un teléfono.
 - **Immortals Fenyx Rising:** nueva opción «Arreglo de búferes partidos» en los ajustes del juego: copia por partes las texturas de búfer cuya memoria está repartida en varios trozos (antes se quedaban sin usar). Apagada por defecto. Sin probar todavía en un teléfono.
+- **No Man's Sky:** nueva opción «Arreglo de texturas comprimidas» en los ajustes del juego: los bloques de textura que el juego comprime en la GPU se copian también a texturas con más niveles de detalle, para texturas turbias o con ruido. Apagada por defecto. Sin probar todavía en un teléfono.
 
 ## 1.5.4 (2026-12-20)
 
