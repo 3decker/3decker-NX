@@ -1829,9 +1829,22 @@ public final class MainActivity extends Activity {
                 packProblem(g, cut > 0 ? bad.substring(0, cut) : bad, cut > 0 ? bad.substring(cut + 2) : "", pickPack);
                 return;
             }
-            if (!playAnyway.contains(g.gameDir)) {
-                Ui.explain(this, "Untested game version", b.message + "\n\n" + PrepareText.ANYWAY_WARNING, b.detail + "\nPack: " + g.packDir)
-                        .setPositiveButton("Play anyway", (d, w) -> { playAnyway.add(g.gameDir); launch(g); })
+            // From upstream PR #3347: "Don't show for this game again", kept per game and per pack version (3DECKER-NX: a later untested version asks again)
+            String rememberKey = Prefs.gameKey("untested_version_skip", g.titleId);
+            boolean remembered = String.valueOf(p.version).equals(Prefs.of(this).getString(rememberKey, null));
+            if (!remembered && !playAnyway.contains(g.gameDir)) {
+                android.widget.CheckBox again = new android.widget.CheckBox(this);
+                again.setText("Don't show for this game again");
+                final String packVersion = String.valueOf(p.version);
+                dev.peanuts.ui.Sheet.Body untestedBox = new dev.peanuts.ui.Sheet.Body(this);   // Ui.explain's body, with the check box under it
+                untestedBox.text(b.message + "\n\n" + PrepareText.ANYWAY_WARNING);
+                untestedBox.add(Ui.details(this, b.detail + "\nPack: " + g.packDir), dev.peanuts.ui.Sheet.LABEL);
+                untestedBox.group(again);
+                new dev.peanuts.ui.Sheet(this).setTitle("Untested game version").setView(untestedBox).setPositiveButton("Play anyway", (d, w) -> {
+                            if (again.isChecked()) Prefs.of(this).edit().putString(rememberKey, packVersion).commit();
+                            playAnyway.add(g.gameDir);
+                            launch(g);
+                        })
                         .setNegativeButton("Cancel", null).show();
                 return;
             }
