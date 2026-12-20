@@ -80,6 +80,7 @@ public final class DriverActivity extends Activity {
 
     static final class Asset {
         final String name, url; final long size; TreeSet<String> gpus = new TreeSet<>();
+        String sha256;   // 3DECKER-NX: GitHub's digest of the asset (sha256:…, on assets uploaded since 2025): the download must match it; null when it has none
         Asset(String name, String url, long size) { this.name = name; this.url = url; this.size = size; }
     }
 
@@ -535,6 +536,7 @@ public final class DriverActivity extends Activity {
                 tmp = File.createTempFile("driver-", ".zip", app.getCacheDir());
                 HttpsURLConnection c = open(a.url, "application/octet-stream");
                 long last = 0;
+                java.security.MessageDigest md = dev.peanuts.update.ApkDownload.digest();
                 try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
                     byte[] buf = new byte[1 << 16];
                     int k;
@@ -542,11 +544,14 @@ public final class DriverActivity extends Activity {
                         j.done += k;
                         if (j.done > MAX_ZIP) throw new IOException("the download is larger than 512 MB, so it is no driver package");
                         out.write(buf, 0, k);
+                        md.update(buf, 0, k);
                         long now = System.currentTimeMillis();
                         if (now - last > 250) { last = now; ui.post(this::progress); }
                     }
                 } finally { c.disconnect(); }
                 ui.post(this::progress);
+                // 3DECKER-NX: a driver is native code every game loads: a file that is not the one GitHub lists is not installed
+                if (a.sha256 != null && !dev.peanuts.update.ApkDownload.hex(md).equals(a.sha256)) throw new IOException("the download does not match GitHub's checksum, try again");
                 DriverPort.Driver d;
                 try (InputStream in = new FileInputStream(tmp)) { d = DriverPort.install(app, in, a.name.replaceAll("(?i)(\\.adpkg)?\\.zip$", "")); }
                 select(app, d, false);
@@ -595,7 +600,12 @@ public final class DriverActivity extends Activity {
             for (int j = 0; as != null && j < as.length(); j++) {
                 JSONObject a = as.getJSONObject(j);
                 String n = a.optString("name", ""), url = a.optString("browser_download_url", "");
-                if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && url.startsWith("https://")) r.assets.add(new Asset(n, url, a.optLong("size", 0)));
+                if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && url.startsWith("https://")) {
+                    Asset z = new Asset(n, url, a.optLong("size", 0));
+                    String dg = a.optString("digest", "");
+                    if (dg.matches("sha256:[0-9a-fA-F]{64}")) z.sha256 = dg.substring(7).toLowerCase(Locale.ROOT);
+                    r.assets.add(z);
+                }
             }
             if (r.assets.isEmpty()) continue;
             List<String> names = new ArrayList<>();

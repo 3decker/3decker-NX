@@ -39,6 +39,18 @@ def apk_libs(apk):
                 if i.filename.startswith(ABI) and '/' not in i.filename[len(ABI):]}
 
 
+# Files the build makes with a tool that may be missing on the release machine, where Gradle only warns (build.gradle: python3 and fontTools):
+# without the font, button icons in game text show as '?'
+REQUIRED_ASSETS = ('assets/fonts/nintendo_ext.ttf',)
+
+
+def check_assets(apk, required=REQUIRED_ASSETS):
+    """-> list of problems: each required asset missing or empty"""
+    with zipfile.ZipFile(apk) as z:
+        have = {i.filename: i.file_size for i in z.infolist()}
+    return [f'asset {a} is missing' if a not in have else f'asset {a} is empty' for a in required if not have.get(a)]
+
+
 def check(apk, flavor, tsv=DEFAULT):
     """-> list of problems (empty when the APK carries everything)"""
     libs = apk_libs(apk)
@@ -59,13 +71,13 @@ def main(argv=None):
     ap.add_argument('--expected', default=str(DEFAULT))
     a = ap.parse_args(argv)
     try:
-        problems = check(a.apk, a.flavor, a.expected)
+        problems = check(a.apk, a.flavor, a.expected) + check_assets(a.apk)
     except (OSError, zipfile.BadZipFile, ValueError) as e:
         print(f'check_apk_libs: {e}', file=sys.stderr)
         return 1
     name = Path(a.apk).name
     if problems:
-        print(f'{name} ({a.flavor}) lacks native libraries:', file=sys.stderr)
+        print(f'{name} ({a.flavor}) lacks files it must carry:', file=sys.stderr)
         for p in problems:
             print('  ' + p, file=sys.stderr)
         return 1

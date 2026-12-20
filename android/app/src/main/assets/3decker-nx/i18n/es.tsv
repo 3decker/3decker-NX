@@ -3683,3 +3683,8 @@ Works in:	Funciona en:
 Its version (for example 1.2.0)	Su versión (por ejemplo 1.2.0)
 fps there (optional)	fps allí (opcional)
 Another app	Otra app (dila en «¿Qué pasó?»)
+Your saves, {}.	Tus partidas, {}.
+Their backups, {}.	Sus copias de seguridad, {}.
+The builds in the app's storage, {}. Every game builds again.	Las compilaciones guardadas en la app, {}. Todos los juegos se vuelven a compilar.
+The saves in the app's storage, {}. Your saves folder {} stays: set it again in Settings › Library afterwards, and your games play their saves from it again.	Las partidas guardadas en la app, {}. Tu carpeta de partidas {} se queda: vuelve a elegirla después en Ajustes › Biblioteca y tus juegos usarán otra vez sus partidas.
+none	nada

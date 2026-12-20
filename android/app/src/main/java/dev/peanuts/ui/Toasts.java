@@ -49,6 +49,7 @@ public final class Toasts {
     private static final Runnable GONE = Toasts::dismiss;
 
     static void show(Context c, CharSequence text, int duration) {
+        if (text instanceof String) text = Lang.any(c, (String) text);   // 3DECKER-NX: a note in the app's language (the walk sees activities and sheets, not these)
         boolean main = Looper.myLooper() == Looper.getMainLooper();
         Activity a = main ? Themes.resumed() : null;
         if (a == null || a.isFinishing() || a.isDestroyed() || !ThemeParts.glassNotes(a)) { Toast.makeText(c, text, duration).show(); return; }

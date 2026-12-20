@@ -42,7 +42,6 @@ final class FollowUp {
         SharedPreferences p = prefs(a);
         String reports = p.getString("reports", "");
         if (reports.isEmpty() || System.currentTimeMillis() - p.getLong("asked_at", 0) < EVERY_MS) return;
-        p.edit().putLong("asked_at", System.currentTimeMillis()).apply();
         StringBuilder r = new StringBuilder();
         java.util.Map<String, String[]> byN = new java.util.HashMap<>();
         for (String l : reports.split("\n")) {
@@ -57,6 +56,8 @@ final class FollowUp {
         new Thread(() -> {
             String[] got = get(q);
             if (got == null) return;
+            // the hour starts only when there was nothing to show: a question shown and lost (the app closed, the phone folded) comes back at the next start
+            boolean[] shown = {false};
             try {
                 org.json.JSONArray asks = new org.json.JSONObject(got[0]).optJSONArray("asks");
                 if (asks == null) return;
@@ -68,9 +69,11 @@ final class FollowUp {
                     if (f == null || seen.contains(n + ":" + id)) continue;
                     String title = o.optString("title"), text = o.optString("text");
                     a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed()) show(a, n, f[1], f[2], id, title, text); });
+                    shown[0] = true;
                     return;   // one at a time: the next one shows at a later start
                 }
             } catch (org.json.JSONException e) { /* nothing to show */ }
+            finally { if (!shown[0]) p.edit().putLong("asked_at", System.currentTimeMillis()).apply(); }
         }, "followup-check").start();
     }
 
@@ -93,7 +96,7 @@ final class FollowUp {
         box.note(t(a, "Your answer is added to the public report on GitHub."));
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, "We need more information")).setView(box);
-        sh.setPositiveButton("Send", (d, w) -> send(a, n, key, id, answer.getText().toString().trim(), log != null && attach.isChecked() ? log : null));
+        sh.setPositiveButton("Send", (d, w) -> send(a, n, key, id, Feedback.scrub(answer.getText().toString().trim(), 3000), log != null && attach.isChecked() ? log : null));   // no paths, file names or e-mail, as a report
         sh.setNeutralButton("Don't ask again", (d, w) -> seen(a, n, id));
         sh.setNegativeButton("Later", (d, w) -> prefs(a).edit().putLong("asked_at", 0).apply());   // asked again at the next start
         sh.show();

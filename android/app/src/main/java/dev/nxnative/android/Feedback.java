@@ -67,12 +67,19 @@ final class Feedback {
         StringBuilder c = new StringBuilder();
         for (String l : crash) clean(l, c);
         int room = LOG_MAX - h.length() - mid.length();
-        if (room < 0) { h.setLength(Math.max(0, LOG_MAX / 4)); room = LOG_MAX - h.length() - mid.length(); }
+        if (room < 0) {   // the head cut on a line's end, never inside a line (or a character's two halves)
+            int cut = h.lastIndexOf("\n", Math.max(0, LOG_MAX / 4));
+            h.setLength(Math.max(0, cut + 1)); room = LOG_MAX - h.length() - mid.length();
+        }
         String ts = cutTail(t.toString(), room);
         String cs = c.toString();
         // 3DECKER-NX: the crash header the tail lost goes before the tail, and the tail gives up its oldest lines for it
         String first = cs.indexOf('\n') > 0 ? cs.substring(0, cs.indexOf('\n')) : cs;
-        if (!first.isEmpty() && !ts.contains(first) && cs.length() < room / 2) {
+        if (cs.length() >= room / 2) {   // a header longer than half the room keeps its first lines (the CRASH line, fault, crash thread and bt come first)
+            int cut = cs.lastIndexOf('\n', Math.max(0, room / 2 - 1));
+            cs = cut > 0 ? cs.substring(0, cut + 1) : "";
+        }
+        if (!first.isEmpty() && !cs.isEmpty() && !ts.contains(first) && h.indexOf(first) < 0) {   // not when the head or the tail already has it
             String at = "… (the crash, from further up) …\n" + cs + "… (the end of the log) …\n";
             ts = at + cutTail(t.toString(), room - at.length());
         }

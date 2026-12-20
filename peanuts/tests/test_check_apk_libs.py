@@ -26,14 +26,21 @@ class CheckApkLibs(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
 
-    def apk(self, names, empty=()):
+    def apk(self, names, empty=(), font=True):
         p = Path(self.tmp.name) / f'a{len(list(Path(self.tmp.name).iterdir()))}.apk'
         with zipfile.ZipFile(p, 'w') as z:
             z.writestr('AndroidManifest.xml', b'x')
             for n in names:
                 z.writestr(cal.ABI + n, b'' if n in empty else b'\x7fELF')
             z.writestr('lib/armeabi-v7a/libCemuAndroid.so', b'\x7fELF')   # another ABI never counts
+            if font:
+                z.writestr('assets/fonts/nintendo_ext.ttf', b'\x00\x01\x00\x00')
         return p
+
+    def test_the_button_font_is_required(self):
+        a = self.apk(libs_for('legacy'), font=False)
+        self.assertEqual(cal.check_assets(a), ['asset assets/fonts/nintendo_ext.ttf is missing'])
+        self.assertEqual(cal.main([str(a), 'legacy']), 1)
 
     def test_complete_apks_pass(self):
         for fl in ('standard', 'legacy', 'mali'):

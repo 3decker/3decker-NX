@@ -49,7 +49,7 @@ class Page(unittest.TestCase):
         on_create = self.src[self.src.index('protected void onCreate('):self.src.index('private AlertDialog counting()')]
         self.assertLess(on_create.index('AlertDialog counting = counting();'), on_create.index('new Thread('), 'the sheet is there before the counting starts')
         self.assertIn('if (isFinishing() || isDestroyed()) return;', on_create, 'Cancel, Back or a page made anew: nothing more from this count')
-        self.assertLess(on_create.index('counting.dismiss();'), on_create.index('ask(saves, backups, builds);'))
+        self.assertLess(on_create.index('counting.dismiss();'), on_create.index('ask(saves, backups, builds, gc, wiiu, s2);'))
         counting = self.src[self.src.index('private AlertDialog counting()'):self.src.index('/** What a clear deletes')]
         self.assertIn('bar.setIndeterminate(true);', counting)
         self.assertIn('.setNegativeButton("Cancel", (x, w) -> finish())', counting)

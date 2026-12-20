@@ -60,6 +60,7 @@ if ($Force -and $Publish) { Fail '-Force is for dry runs only' }
 function Check($bad, $why) { if ($bad) { if ($Force) { Write-Host "  (-Force) $why" -ForegroundColor Yellow; return $false } else { Fail $why } }; return $true }
 if (Check (git status --porcelain) 'the work tree has changes: commit or set them aside first') { Ok 'work tree clean' }
 $remoteTag = cmd /c "git ls-remote --tags origin refs/tags/$tag 2>nul"
+if ($LASTEXITCODE -ne 0) { Fail "GitHub could not be asked whether $tag exists (git ls-remote failed): check the connection and try again" }   # 3DECKER-NX: an empty answer from a failed call read as a free tag
 if ((Check (git tag -l $tag) "the tag $tag already exists here") -and (Check $remoteTag "the tag $tag already exists on GitHub")) { Ok "tag $tag is free" }
 $changelog = Get-Content (Join-Path $app 'src\main\assets\3decker-nx\changelog-versions.md') -Raw -Encoding UTF8
 $head = [regex]::Match($changelog, "(?m)^## $([regex]::Escape($Version)) \(([^)]*)\)")

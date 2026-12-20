@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 3DECKER-NX: Dolphin 2609b's Android texts (its values/strings.xml) in Spanish, overriding the AAR's English by name (android/gclib/README.md) -->
 <resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" tools:ignore="MissingTranslation,ExtraTranslation">
-    <string name="app_name">Dolphin Emulator</string>
     <string name="host">app</string>
     <string name="scheme">dolphinemu</string>
     <string name="none">Ninguno</string>
