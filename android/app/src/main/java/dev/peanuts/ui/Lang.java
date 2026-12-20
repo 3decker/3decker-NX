@@ -40,6 +40,7 @@ public final class Lang {
     static final String ASSET_PT = "3decker-nx/i18n/pt.tsv";
     /** The middle dot between spaces, to split a line by, not to show (the launcher's own screens join with PUi.joined) */
     private static final String DOT_SEP = " " + (char) 0xB7 + " ";
+    private static final String STATUS_DOT = (char) 0x25CF + "  ";   // PUi.status
 
     private static volatile Map<String, String> es, pt;
     private static volatile Boolean on;
@@ -240,6 +241,10 @@ public final class Lang {
     static String text(String s, Map<String, String> m) {
         String whole = m.get(s);
         if (whole != null) return whole;
+        if (s.startsWith(STATUS_DOT)) {   // 3DECKER-NX: PUi.status's line ("●  Installed from this file"): the dot stays, the words take the table's row
+            String rest = text(s.substring(STATUS_DOT.length()), m);
+            return rest == null ? null : STATUS_DOT + rest;
+        }
         String[] lines = s.split("\n", -1);
         boolean any = false;
         StringBuilder b = new StringBuilder();

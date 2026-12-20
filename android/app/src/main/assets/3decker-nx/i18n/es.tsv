@@ -3688,3 +3688,9 @@ Their backups, {}.	Sus copias de seguridad, {}.
 The builds in the app's storage, {}. Every game builds again.	Las compilaciones guardadas en la app, {}. Todos los juegos se vuelven a compilar.
 The saves in the app's storage, {}. Your saves folder {} stays: set it again in Settings › Library afterwards, and your games play their saves from it again.	Las partidas guardadas en la app, {}. Tu carpeta de partidas {} se queda: vuelve a elegirla después en Ajustes › Biblioteca y tus juegos usarán otra vez sus partidas.
 none	nada
+Installed and picked {}. It applies from the next game start.	Instalado y elegido {}. Se aplica desde el próximo inicio del juego.
+Installed and picked {} for this game. It applies from the next game start.	Instalado y elegido {} para este juego. Se aplica desde el próximo inicio del juego.
+Installed and picked {}	Instalado y elegido {}
+This phone's GPU is {}. Look for drivers made for Adreno {}.	La GPU de este teléfono es {}. Busca drivers hechos para Adreno {}.
+This phone's GPU is {}. Check each release's supported GPUs.	La GPU de este teléfono es {}. Revisa las GPU compatibles de cada versión.
+{}, {} files.	{}, {} archivos.
