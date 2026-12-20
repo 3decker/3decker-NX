@@ -2,54 +2,61 @@
 
 ## 1.5.5 (sin publicar)
 
-- El menú de pausa y el indicador de rendimiento ya salen en español y portugués («Hoy 18:41», «Jugando desde hace…», «Batería», «Energía», «Reloj de CPU»…). El reporte del menú de pausa tiene su icono.
-- Con el Fold abierto, el engranaje de Ajustes ya no queda fuera de la barra de arriba: con varias consolas se usa el botón «Consolas», como con el teléfono cerrado.
-- **Juegos de Switch 2, reportes:** el aviso de cierre de un juego de Switch 2 tiene ahora el botón «Enviar reporte», que abre el mismo formulario que en Switch 1 (qué pasó, «¿Funciona en otra app?», el registro de esa partida adjunto y limpio) con el juego, su versión, «Switch 2», el driver y la causa del cierre ya puestos, y lo envía sin cuenta de GitHub. Antes solo estaba «Compartir registro», que abre el menú de compartir de Android con los archivos (sigue ahí). La página de cada juego de Switch 2 tiene también «Reportar este juego». Sin probar todavía en un teléfono.
-- **Juegos de Switch 2, driver Turnip:** en teléfonos Adreno (como el Galaxy Z Fold6), si el Turnip de la app de Switch 2 ya estaba instalado, una actualización que no lo trae ya no lo borra ni deja los juegos en el driver del sistema (con el de Qualcomm, Mario Kart World se cerraba al compilar shaders): ese Turnip sigue siendo el predeterminado y el recomendado. Sin probar todavía en un teléfono.
-- **Reportar sin salir del juego (Switch 1 y Switch 2):** el menú de pausa del juego tiene ahora «Enviar reporte»: pausa el juego y abre el mismo formulario de la página del juego (qué pasó, la valoración y lo que se enviará) con el juego, su versión, el driver, la GPU y el registro de esta partida ya puestos. Al cerrarlo el juego sigue en pausa; se continúa tocando la pantalla o con A. GameCube/Wii, Wii U y 3DS aún no lo tienen. Sin probar todavía en un teléfono.
-- **Asignación de botones, diseños rápidos:** el editor de Asignación de botones (para todos los juegos y la de cada juego) tiene ahora tres botones para poner A, B, X e Y de una vez: Switch (B/A, Y/X), Xbox (A/B, X/Y) y Xbox A/B. Los demás botones no cambian y ningún botón de Switch queda repetido. Tomado de BananaNative (MIT), sin probar todavía en un teléfono.
-- **Mandos integrados de AYN (Thor, Odin 2, Odin 2 Portal, Odin 2 Mini, Odin 3):** el mando del propio aparato se reconoce también en los Odin (antes solo en el Thor) y, mientras el estilo de mando del sistema no sea Xbox, sus botones van por la letra impresa: el botón A de la derecha es la A de Switch (antes el mando sin configurar cambiaba A por B y X por Y). Solo afecta a un mando que aún no tenga configuración guardada o al usar «Restablecer». Idea tomada de BananaNative (MIT), sin probar todavía en un aparato AYN.
-- **Nuevos juegos de Switch 2, sin probar todavía:** Super Mario Odyssey – Nintendo Switch 2 Edition, Red Dead Redemption: Nintendo Switch 2 Edition, Overcooked! 2 – Nintendo Switch 2 Edition y Super Mario Party Jamboree – Nintendo Switch 2 Edition + Jamboree TV. Sus perfiles y shaders vienen de BananaNative (MIT); ninguno se ha probado aún en 3decker-NX. Además, la app de Switch 2 informa al juego de todos los núcleos que permite (Red Dead Redemption se quedaba en negro sin eso), y Mario Kart 8 Deluxe de Switch 2 queda preparado para más adelante (aún sin activar).
-- **Super Mario 3D All-Stars** (actualización 1.1.4): el menú, Super Mario 64 y Super Mario Sunshine ya no salen como «Aún no compatible»: se pueden preparar. Para los dos juegos, que dibujan con Vulkan, la app ahora corrige lo que los drivers del teléfono no aceptan: texturas R4G4 (las de Super Mario 64), formatos de vértice escalados (Sunshine en el driver de Qualcomm), consultas fuera de su rango y una barrera grabada después de cerrar un búfer de comandos. El menú tampoco debería cerrarse al arrancar: la fuente de iconos de la app dibuja ahora un círculo para los iconos que le faltaban (el menú pide uno sin comprobarlo). Perfiles y correcciones tomados de BananaNative, sin probar todavía en un teléfono.
-- **Información en pantalla (Switch 1), consumo:** con el teléfono enchufado ya no muestra vatios falsos (en un Galaxy Z Fold6 al 100 % salían de +1 W a +35 W en la misma pantalla); ahora dice «Cargando» o «Conectado». Con batería, la lectura detecta mejor las unidades del teléfono y descarta valores absurdos; la página de estadísticas de la segunda pantalla y el resumen de la partida siguen la misma regla. Sin probar todavía en un teléfono.
-- **Más textos en español y portugués:** el aviso cuando un juego se cierra (qué pasó, qué hacer y la página «Qué significa», para todos los tipos de cierre), el valor de Reloj de la GPU con Ahorro activado, la línea del Overlay («11 de 11 elementos») y el estado de la preparación de los juegos de Switch 2 («En pausa: por ti…»). Sin probar todavía en un teléfono.
-- **Switch 2, más textos en español y portugués:** el aviso cuando un juego se cierra ya no mezcla inglés: «Causa probable» y la página «Qué significa» salen traducidas (también para Switch 1, que en esa línea seguía en inglés). También el estado de la revisión de shaders en la tarjeta del juego, los avisos de imagen incompleta, la página Avanzado, varias opciones de Ajustes y las ventanas de la app de Switch 2 con textos fijos en inglés. Sin probar todavía en un teléfono.
-- **Informes:** el registro que va con un informe ya no se llena de líneas repetidas: un bloque que se repite (por ejemplo, los mandos que el juego desconecta una y otra vez) se envía una sola vez con «se repite N veces más», y así caben las líneas útiles. Las líneas de cierre y [RED] se envían siempre.
-- **Juegos de Switch 2:** la información en pantalla muestra ahora el uso de la GPU y de la CPU en porcentaje (por ejemplo «GPU 47% 18.2 ms» y «CPU 23%»), como en Switch 1; el de la GPU solo en teléfonos con GPU Adreno. Sin probar todavía en un teléfono.
-- **Juegos de Switch 2, Reloj de la GPU en «Automático»:** en los Snapdragon 8 Gen 2 y 8 Gen 3 con Turnip, la GPU ya no va siempre al máximo: sube el reloj solo cuando el juego lo necesita, como en Switch 1 (allí, en un Galaxy Z Fold6, NSMBU Deluxe bajó a 231 MHz a 60 fps y unos 5 °C menos). «Siempre al máximo» sigue igual. Sin probar todavía en un teléfono.
-- **Copia de tus partidas antes de cada actualización:** al tocar Instalar en la página de actualización, la app copia primero las partidas de Switch, Switch 2, GameCube y Wii y Wii U a un .zip en su carpeta (backups), y guarda las 3 más recientes; si pasan de 2 GB avisa y no las copia. En Ajustes, Biblioteca, Partidas de todos los juegos, «Copias de partidas antes de actualizar» las lista y permite guardar una copia en otro lugar. Idea tomada de BananaNative. Sin probar todavía en un teléfono.
-- **Super Nintendo – Nintendo Switch Online** (actualización 6.0.0) ya no se cierra al empezar un juego de la lista (Result 0xe15): el juego pide el servicio de eventos de misiones (mnpp:app), que la app ahora le da sin conexión. Sin probar todavía en un teléfono.
-- **Nintendo 64 – Nintendo Switch Online** (actualización 4.2.0) ya no sale como «Aún no compatible»: se puede preparar. El emulador de N64 del juego traduce el código de cada juego mientras corre (JIT), y la app ahora le da ese servicio. Perfil tomado de seedds/nxnative, sin probar todavía en un teléfono.
-- **El nombre de la app ya no sale como «Dolphin Emulator»** en teléfonos en español o portugués (pasaba desde la 1.5.3 en el icono, en Recientes y en Ajustes de Android).
-- **Rayman Legends: Definitive Edition** ya no se cierra a los pocos segundos: el juego usa el decodificador de audio Opus de una forma que la app no atendía (reporte #61). Además, la preparación encuentra ahora sus shaders, guardados en los archivos IPK del juego (antes solo encontraba 8 y la pantalla quedaba negra). Hay que prepararlo de nuevo. Sin probar todavía en un teléfono.
-- **Diablo II: Resurrected:** la preparación encuentra ahora sus shaders, guardados en el almacenamiento CASC de Blizzard (antes solo encontraba los pocos de su programa y la pantalla quedaba negra). Hay que prepararlo de nuevo. Sin probar todavía en un teléfono.
-- **Borrar los datos de la app** cuenta bien las partidas de Switch 2 antes de borrarlas, y su ventana está en español y portugués.
-- **Idioma:** si eliges «Predeterminado del sistema» en los ajustes de Switch 2, ya no vuelve al idioma anterior al abrir la app otra vez.
-- **Más textos traducidos:** los avisos cortos de la app (unos 120) ya salen en español y portugués.
-- **Drivers:** la página principal de drivers también comprueba que el archivo descargado es el que publica GitHub.
-- **Versión Mali:** las texturas ya no se vuelven a subir en cada cuadro en juegos como Trails in the Sky (un arreglo que la versión Adreno ya tenía).
-- **Versión Mali:** si la pantalla se queda atascada (1 imagen por segundo), la app la rehace sola en vez de seguir así el resto de la partida.
-- **Switch 2:** la lectura de archivos grandes ya no falla cuando la memoria del juego se protege a la vez (un arreglo que Switch 1 ya tenía).
+**Resumen:** reporta desde la pausa del juego, nuevo modo Ahorro y control del Reloj de la GPU, copia de tus partidas antes de actualizar, 4 juegos nuevos de Switch 2, y Rayman Legends, Diablo II y los Nintendo Switch Online de Super Nintendo y Nintendo 64 ya se pueden jugar. Casi todo está por probar: cuéntanos cómo te va.
+
+### Nuevo
+- **Enviar reporte desde el menú de pausa** (Switch 1 y Switch 2): abre el formulario con el juego, su versión, el driver y el registro de la partida ya puestos. Al cerrarlo, el juego sigue en pausa.
+- **Reportes de Switch 2 sin cuenta de GitHub:** el aviso de cierre tiene «Enviar reporte», como en Switch 1, y cada juego tiene «Reportar este juego».
+- **Ahorro** (Ajustes › Rendimiento e imagen, y en los ajustes de cada juego): menos calor y más batería (reloj de la GPU al teléfono, modo Portátil, Protección térmica, sin generación de fotogramas salvo que la actives). Los juegos a 30 fps se quedan en 30 y los de 60, en 60.
+- **Reloj de la GPU** (Ajustes › Rendimiento e imagen): Automático (como hasta ahora), Siempre al máximo o Apagado (lo decide el teléfono). También en Switch 2.
+- **Copia de tus partidas antes de actualizar:** al tocar Instalar, la app copia las partidas de Switch 1, Switch 2, GameCube, Wii y Wii U (las 3 copias más recientes, hasta 2 GB). Están en Ajustes › Biblioteca › Partidas de todos los juegos › «Copias de partidas antes de actualizar».
+- **Asignación de botones, diseños rápidos:** un toque pone A, B, X e Y al estilo Switch, Xbox o Xbox A/B.
+- **Mandos integrados de AYN (Thor, Odin 2, Odin 2 Portal, Odin 2 Mini, Odin 3):** el mando se reconoce también en los Odin, y sus botones siguen la letra impresa (en un mando sin configuración guardada o tras «Restablecer»).
+- **Información en pantalla de Switch 2:** muestra el uso de la GPU y de la CPU en porcentaje, como en Switch 1 (la GPU, solo en teléfonos Adreno).
+
+### Mejoras por juego
+- **Juegos nuevos de Switch 2:** Super Mario Odyssey, Red Dead Redemption, Overcooked! 2 y Super Mario Party Jamboree + Jamboree TV (Nintendo Switch 2 Edition). Red Dead Redemption ya no se queda en negro.
+- **Super Mario 3D All-Stars** (Switch 1, actualización 1.1.4): el menú, Super Mario 64 y Super Mario Sunshine ya se pueden preparar.
+- **Nintendo 64 – Nintendo Switch Online** (actualización 4.2.0): ya se puede preparar.
+- **Super Nintendo – Nintendo Switch Online** (actualización 6.0.0): ya no se cierra al empezar un juego de la lista.
+- **Rayman Legends: Definitive Edition:** ya no se cierra a los pocos segundos ni se queda con la pantalla negra (reporte #61). **Prepáralo de nuevo.**
+- **Diablo II: Resurrected:** ya no se queda con la pantalla negra. **Prepáralo de nuevo.**
+- **Mario vs. Donkey Kong:** menos bajones de fps en cada nivel (reporte #65).
+- **Immortals Fenyx Rising:** nueva opción «Arreglo de búferes partidos» (apagada de inicio), y una opción activada contra los cuelgues.
+- **Alan Wake Remastered:** nueva opción activada: el sonido ya no frena las escenas a 20 fps.
+- **No Man's Sky:** nueva opción «Arreglo de texturas comprimidas» (apagada de inicio), para texturas turbias o con ruido.
+- **Outlast:** nueva opción «Arreglo de texturas negras» (apagada de inicio).
+- **Resident Evil:** ya no fuerza dos ajustes de texturas que ya no necesita.
+
+### Arreglos
+- Con el Fold abierto, el botón de Ajustes ya no queda fuera de la barra de arriba.
+- **Información en pantalla:** con el teléfono enchufado dice «Cargando» o «Conectado» en vez de vatios falsos; con batería, la lectura es más fiable.
+- **Reportes:** el registro adjunto ya no se llena de líneas repetidas y lleva siempre las líneas de justo antes del cierre (reportes #70 y #71).
 - **«Necesitamos más información»:** si la ventana se cerraba sin responder (al girar o plegar el teléfono), vuelve a salir la próxima vez que abras la app.
-- **Escala de resolución 1x:** si antes de la 1.5.3 elegiste 1x en Ajustes, el modo ligero ya no la cambia a 0.75x o 0.5x; se mantiene 1x hasta que elijas otra escala o cambies el modo ligero.
-- **Modo ligero y PowerVR:** solo las PowerVR antiguas (Rogue, SGX, BXM/BXE) inician más ligeras; las actuales, como la DXT de los Pixel 10, ya no bajan a 0.5x.
-- **Mario vs. Donkey Kong:** el juego desconecta una y otra vez los mandos 3 a 8 aunque no haya ninguno; la app ya no avisa al juego de un cambio que no ocurrió ni llena el registro con esas líneas (reporte #65, bajones de fps en cada nivel). Sin probar todavía en ese teléfono.
-- **Reportes de cierres:** el registro adjunto lleva también las líneas justo antes del cierre y los avisos en rojo anteriores, que la lista de hilos dejaba fuera (lo pedían los cierres de Zelda: Breath of the Wild en la AYN Odin2 Portal, reportes #70 y #71). Sin probar todavía en ese dispositivo.
-- **Nuevo: Ahorro** (Ajustes › Rendimiento e imagen, y en los ajustes de cada juego): deja el reloj de la GPU al teléfono, usa el modo Portátil donde el juego lo permite, activa la protección térmica y quita la generación de fotogramas salvo que la actives para ese juego. Los juegos a 30 fps se quedan en 30 y los de 60 siguen a 60. Sin probar todavía en un teléfono.
-- **Nuevo: Reloj de la GPU** (Ajustes › Rendimiento e imagen): Automático (como hasta ahora), Siempre al máximo o Apagado (lo decide el teléfono, más fresco). Con Ahorro queda en Apagado. Sin probar todavía en un teléfono.
-- **Juegos de Switch 2:** también siguen el Reloj de la GPU y el Ahorro (de este solo la parte del reloj de la GPU). En Automático los juegos de Switch 2 siguen como hasta ahora. Sin probar todavía en un teléfono.
-- **Menos trabajo durante el juego:** con el juego en marcha, la app mira su registro cada 2 segundos en vez de cada segundo y ya no reescribe el registro oculto (eso volvía a dibujar la pantalla del juego y a pasar la traducción por ella); el indicador de temperatura del overlay pregunta cada 2 segundos en vez de cada medio segundo. Sin probar todavía en un teléfono.
-- **Immortals Fenyx Rising:** nueva opción «Arreglo de búferes partidos» en los ajustes del juego: copia por partes las texturas de búfer cuya memoria está repartida en varios trozos (antes se quedaban sin usar). Apagada por defecto. Sin probar todavía en un teléfono.
-- **No Man's Sky:** nueva opción «Arreglo de texturas comprimidas» en los ajustes del juego: los bloques de textura que el juego comprime en la GPU se copian también a texturas con más niveles de detalle, para texturas turbias o con ruido. Apagada por defecto. Sin probar todavía en un teléfono.
-- **Outlast:** nueva opción «Arreglo de texturas negras» en los ajustes del juego: una textura que el juego agranda sigue recibiendo el detalle fino que carga después (antes podía quedarse totalmente negra). Apagada por defecto. Sin probar todavía en un teléfono.
-- **Ajustes en la segunda pantalla:** Modo ligero, Protección térmica, Sugerir una mejora, Chat de ayuda y Compatibilidad de juegos ya tienen su explicación.
-- **Resident Evil** (sin probar) ya no fuerza dos ajustes antiguos de texturas copiados de The Great Ace Attorney Chronicles: la app ya trata esas texturas en todos los juegos.
-- **Immortals Fenyx Rising y Alan Wake Remastered:** dos ajustes que sus perfiles traían de Polar nunca llegaban a la app (gráficos en el hilo del juego contra los cuelgues de Fenyx Rising; sonido que ya no frena las escenas de Alan Wake a 20 fps). Ahora son opciones del juego, activadas por defecto como recomendadas. Sin probar todavía en un teléfono.
-- **Driver de Qualcomm (Adreno):** los borrados completos de profundidad se hacen ahora dentro de un pase de dibujo; en Adreno 830 el borrado anterior dejaba una profundidad vieja y la escena podía salir vacía (arreglo tomado de BananaNative). Sin probar todavía en un teléfono.
-- **Menos cierres por falta de memoria del driver:** la compilación anticipada de shaders (la que ningún dibujo espera) se pausa cuando el proceso ya usa la mitad de las regiones de memoria que permite Android; el compilador del driver de Qualcomm y Turnip deja regiones que no libera y el juego podía cerrarse (arreglo tomado de BananaNative). Sin probar todavía en un teléfono.
-- **Ahorro de RAM con almacenamiento (memoria en archivo):** si mover un bloque de memoria al archivo o de vuelta falla, o falta memoria para la lista de bloques, sus datos ya no se pierden ni se mezclan con los de un bloque nuevo en la misma dirección (arreglo tomado de BananaNative; puede tener que ver con cierres de Zelda: Breath of the Wild en teléfonos de 8 GB). Sin probar todavía en un teléfono.
-- **Caché de shaders más segura:** se escribe del todo al almacenamiento antes de reemplazar la anterior, así un apagón o un cierre a mitad ya no la deja vacía o rota (arreglo de Peanuts Native, vía BananaNative). Sin probar todavía en un teléfono.
-- **Juegos de Switch 2, gráficos:** dos arreglos de Switch 1 pasan también a Switch 2: con Turnip, las texturas que el juego lee con otro formato (como RGB9E5 o R11G11B10) se crean sin compresión UBWC, para evitar bloques y colores rotos (BananaNative lo arregló así en Ocarina of Time); y con el driver de Qualcomm, los borrados completos de profundidad se hacen dentro de un pase de dibujo para que la escena no salga vacía en Adreno 830 (arreglo tomado de BananaNative). Sin probar todavía en un teléfono.
+- **Menos cierres:** por falta de memoria del driver y con el Ahorro de RAM con almacenamiento (quizá los de Zelda: Breath of the Wild con 8 GB); la caché de shaders ya no se rompe si el teléfono se apaga.
+- **Switch 2:** una actualización ya no quita el driver Turnip que tenías instalado (sin él, Mario Kart World se cerraba). Con Turnip, las texturas ya no salen con bloques o colores rotos, y leer archivos grandes ya no falla.
+- La página de drivers comprueba que el archivo descargado es el de GitHub, y **Borrar los datos de la app** cuenta bien las partidas de Switch 2.
+- **Idioma:** si eliges «Predeterminado del sistema» en los ajustes de Switch 2, ya no vuelve al idioma anterior. El nombre de la app ya no sale cambiado en español o portugués.
+- **Más textos en español y portugués:** el menú de pausa, el indicador de rendimiento, el aviso de cierre, unos 120 avisos cortos y muchas pantallas de Switch 2.
+- Más ajustes explicados en la segunda pantalla, y la app trabaja menos en segundo plano mientras juegas.
+
+### Teléfonos
+- **Gama baja:** el Modo ligero respeta la escala 1x que elegiste antes de la 1.5.3. Entre las PowerVR, solo las de líneas anteriores (Rogue, SGX, BXM/BXE) inician en Modo ligero; la de los Pixel 10 ya no baja a 0.5x.
+- **Gama alta:** en Switch 2 con Turnip y el Reloj de la GPU en «Automático», la GPU sube el reloj solo cuando hace falta: menos calor. Con el driver de Qualcomm (Adreno 830), la escena ya no sale vacía.
+- **Versión Mali:** menos tirones en juegos como Trails in the Sky, y la pantalla se recupera sola si se queda atascada.
+
+### Qué hacer al actualizar
+- Prepara de nuevo Rayman Legends: Definitive Edition y Diablo II: Resurrected si ya los tenías.
+- Nada más: tus juegos y partidas se mantienen, y la app copia tus partidas antes de instalar.
+
+### Por probar
+Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cuéntanos cómo va con **Reportar este juego**:
+- Todo lo de **Nuevo** y todos los juegos de **Mejoras por juego**.
+- De **Arreglos**: información en pantalla, reportes, cierres, Switch 2 y textos traducidos.
+- Lo de **gama alta** en **Teléfonos**.
+
+### Problemas conocidos
+- GameCube, Wii, Wii U y 3DS aún no tienen «Enviar reporte» en el menú de pausa.
 
 ## 1.5.4 (2026-12-20)
 
