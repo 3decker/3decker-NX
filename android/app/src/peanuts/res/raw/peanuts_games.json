@@ -245,7 +245,8 @@
     "010080001783A000",
     "0100276019E96000",
     "010015401F89E000",
-    "0100DD301A686000"
+    "0100DD301A686000",
+    "0100F0C011A68000"
   ],
   "games": [
     {
@@ -4758,6 +4759,26 @@
       "aka": [],
       "profile": "dm/games/01006A800016E000/game.tsv",
       "note": "dm/games/01006A800016E000/README.md"
+    },
+    {
+      "title_id": "0100F0C011A68000",
+      "name": "Tales from the Borderlands",
+      "profile_name": "Tales from the Borderlands",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100F0C011A68000/game.tsv",
+      "note": "dm/games/0100F0C011A68000/README.md"
     },
     {
       "title_id": "010006E0230AC000",
