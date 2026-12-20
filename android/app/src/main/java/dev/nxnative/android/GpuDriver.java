@@ -47,6 +47,8 @@ final class GpuDriver {
             description = m.optString("description", "");   // PEANUTS
         }
         String label() { return name + (version.isEmpty() ? "" : " (" + version + ")"); }
+        /** 3DECKER-NX: a Turnip (Mesa freedreno) build, which reads TU_DEBUG (TurnipMode) */
+        boolean turnip() { return TurnipMode.isTurnip(name, description, vendor, library); }
     }
 
     static File root(Context c) { return new File(c.getFilesDir(), "gpu_drivers"); }

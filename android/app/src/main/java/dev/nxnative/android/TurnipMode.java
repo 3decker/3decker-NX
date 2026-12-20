@@ -1,0 +1,61 @@
+package dev.nxnative.android;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * 3DECKER-NX: Game settings › Turnip render mode, a per-game TU_DEBUG preset (Eden's Freedreno page has the same presets). Shown only when the game starts with a
+ * Turnip build (isTurnip); the value goes into the game's environment from GameActivity.settingsEnv, which the readiness check also reads: Turnip reads TU_DEBUG once,
+ * when the process makes its first Vulkan device, so a setenv in the host would come too late. Merged with the TU_DEBUG=flushall a game option may add; a TU_DEBUG
+ * line of env.txt or the game's own lines comes later and wins. No Android classes, so the JVM test runs it.
+ */
+final class TurnipMode {
+    private TurnipMode() {}
+
+    /** The presets, by TU_DEBUG flag. Each one only changes how Turnip draws (no flag that dumps files, logs every call or turns off a check) */
+    static final String[] MODES = {"sysmem", "gmem", "nobin", "noubwc", "nolrz"};
+
+    /** The picker's lines, English; index k + 1 is MODES[k], 0 is the driver's own choice */
+    static final String[] LABELS = {
+        "Driver default",
+        "sysmem: draw straight to memory (fixes some black or garbled pictures; slower)",
+        "gmem: always draw in the GPU's tile memory (faster in some games; may draw wrong)",
+        "nobin: no binning pass (fixes some flicker; slower in busy scenes)",
+        "noubwc: no image compression (fixes blocky or striped textures; uses more bandwidth)",
+        "nolrz: no early depth test (fixes missing or flickering objects; slower)",
+    };
+
+    /** The row's short value */
+    static String label(String mode) { return mode == null ? "Driver default" : mode; }
+
+    /** A preset the app knows, else null (an old or hand-written value) */
+    static String known(String mode) {
+        if (mode == null) return null;
+        for (String m : MODES) if (m.equals(mode)) return m;
+        return null;
+    }
+
+    /** Whether an installed driver is a Turnip (Mesa freedreno) build, by its meta.json: name, description, vendor and library. PanVK (Mesa for Mali) is not */
+    static boolean isTurnip(String name, String description, String vendor, String library) {
+        String all = (name + " " + description + " " + vendor + " " + library).toLowerCase(Locale.ROOT);
+        if (all.contains("panvk") || all.contains("mali")) return false;
+        return all.contains("turnip") || all.contains("freedreno") || all.contains("purplevk");
+    }
+
+    /** The environment with the preset added to TU_DEBUG: the last TU_DEBUG line (flushall from a game option) and the preset become one line, at the end */
+    static void merge(List<String> env, String mode) {
+        mode = known(mode);
+        if (mode == null) return;
+        LinkedHashSet<String> flags = new LinkedHashSet<>();
+        for (int k = env.size() - 1; k >= 0; k--) {
+            String l = env.get(k);
+            if (!l.startsWith("TU_DEBUG=")) continue;
+            if (flags.isEmpty()) for (String f : l.substring("TU_DEBUG=".length()).split(",")) if (!f.trim().isEmpty()) flags.add(f.trim());
+            env.remove(k);
+        }
+        flags.add(mode);
+        env.add("TU_DEBUG=" + String.join(",", new ArrayList<>(flags)));
+    }
+}
