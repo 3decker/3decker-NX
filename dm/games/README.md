@@ -101,6 +101,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Resident Evil 0 HD Remaster](010097000BC10000/README.md) | `010097000BC10000` | 1.0.0 | 5.4.0 | Capcom MT Framework; profile from upstream PR #3323, untested | NVN |
 | [Destroy All Humans!](01009E701356A000/README.md) | `01009E701356A000` | 1.0.1 | 11.4.0 | Unreal Engine 4; profile from upstream PR #3570, untested | NVN |
 | [Disney Dreamlight Valley](0100D39012C1A000/README.md) | `0100D39012C1A000` | 1.25.3 | 20.5.21 | Unity 6000.0.62f1 IL2CPP, Wwise, FMOD; profile from upstream PR #3568, untested | NVN |
+| [LEGO Bricktales](0100B12017F0A000/README.md) | `0100B12017F0A000` | 1.8.73 | 16.2.6 | Unity 2021.3.30f1; profile from upstream PR #3567, untested | NVN |
 | [ASTLIBRA Revision](0100F8D01A06E000/README.md) | `0100F8D01A06E000` | 1.1.0 | 16.2.0 | KEIZO's own engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [ASTRAL CHAIN](01007300020FA000/README.md) | `01007300020FA000` | 1.0.1 | 6.4.0 | PlatinumGames' engine | NVN |
 | [AI: THE SOMNIUM FILES - nirvanA Initiative](0100713016CCC000/README.md) | `0100713016CCC000` | 1.0.2 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |

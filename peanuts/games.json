@@ -239,7 +239,8 @@
     "0100AE0003424000",
     "010097000BC10000",
     "01009E701356A000",
-    "0100D39012C1A000"
+    "0100D39012C1A000",
+    "0100B12017F0A000"
   ],
   "games": [
     {
@@ -2326,6 +2327,26 @@
       "aka": [],
       "profile": "dm/games/0100739018020000/game.tsv",
       "note": "dm/games/0100739018020000/README.md"
+    },
+    {
+      "title_id": "0100B12017F0A000",
+      "name": "LEGO Bricktales",
+      "profile_name": "LEGO Bricktales",
+      "builds": [
+        {
+          "version": "v720896",
+          "number": 720896,
+          "display": "1.8.73"
+        }
+      ],
+      "readme_update": "1.8.73",
+      "package": "v720896",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100B12017F0A000/game.tsv",
+      "note": "dm/games/0100B12017F0A000/README.md"
     },
     {
       "title_id": "010085500130A000",
