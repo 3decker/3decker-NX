@@ -1,0 +1,70 @@
+package dev.nxnative.android;
+// 3DECKER-NX: new file. Battery saver (Settings › Performance and picture, and each game's Game settings › Speed). It only combines switches the app already has, at the
+// game's next start: the GPU clock floor off (DM_VK_GPU_FLOOR=0: the driver's own clock governor; on a Galaxy Z Fold6 with Turnip and NSMBU Deluxe the floor at the
+// highest clock was 1000 MHz and +2.0 W against 231 MHz and +1.3 W without it, both at 60 fps, 2026-12-20), Handheld as the Console mode default where the game lets
+// the player choose it (ScreenMode), the Heat guard on unless the player turned it off (ThermalGuard), frame generation off unless the player turned it on for this
+// game (Lsfg.on), and a game whose own rate is 30 fps (game.tsv fps_target 30 or fps_limit 30) kept at 30 when the player chose no cap for it: a recommended or
+// Settings-wide 60 is not taken (Prefs.recCap, Prefs.fpsCap). A 60 fps game keeps 60: a 30 fps cap can slow a game made for 60 down (LightMode's note).
+// Each game's own choice (its Console mode, its frame rate cap, its frame generation) still wins; lines of env.txt or the game's own come later and win too.
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.util.List;
+
+final class BatterySaver {
+    private BatterySaver() {}
+
+    static final String KEY = "battery_saver";   // boolean; per game: Prefs.gameKey(KEY, id), absent = Settings'
+    static final String NOTE = "Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. From the next start.";
+
+    /** Settings' value, the default for every game (off) */
+    static boolean global(Context c) { return Prefs.of(c).getBoolean(KEY, false); }
+    static void global(Context c, boolean on) { Prefs.of(c).edit().putBoolean(KEY, on).commit(); }
+
+    static boolean own(Context c, String id) { return id != null && Prefs.of(c).contains(Prefs.gameKey(KEY, id)); }
+    /** On for this game: its own choice, else Settings' */
+    static boolean on(Context c, String id) {
+        SharedPreferences p = Prefs.of(c);
+        return id == null ? global(c) : p.getBoolean(Prefs.gameKey(KEY, id), global(c));
+    }
+    /** null: back to Settings' */
+    static void set(Context c, String id, Boolean v) {
+        if (v == null) Prefs.of(c).edit().remove(Prefs.gameKey(KEY, id)).commit();
+        else Prefs.of(c).edit().putBoolean(Prefs.gameKey(KEY, id), v).commit();
+    }
+
+    /** A game whose own rate is 30 fps: its profile's fps_target or fps_limit is 30 */
+    static boolean thirty(String id) { Profile p = Profile.of(id); return p != null && (p.fpsTarget == 30 || p.fpsLimit == 30); }
+    /** Battery saver keeps this game at its own 30: a recommended or Settings-wide cap above 30 is not taken (the game's own cap still is) */
+    static boolean keeps30(Context c, String id) { return id != null && thirty(id) && on(c, id); }
+
+    /** The run's lines (GameActivity.settingsEnv); the game's process remembers the choice for the Heat guard */
+    static void env(Context c, String id, List<String> env) {
+        boolean on = on(c, id);
+        ThermalGuard.saverRun = on;
+        if (!on) return;
+        env.add("DM_VK_GPU_FLOOR=0");
+    }
+
+    static String label(boolean on) { return on ? "On" : "Off"; }
+
+    /** Settings › Performance and picture */
+    static Ui.Setting defaultRow(MainActivity a) {
+        return new Ui.Setting(a, "🔋", "Battery saver", null).toggle(a, global(a), (b, on) -> global(a, on)).note(NOTE);
+    }
+
+    /** The game's row in Speed: Default (Settings' value), On or Off */
+    static Ui.Setting row(MainActivity a, Game g, Runnable done) {
+        String id = g.titleId;
+        return new Ui.Setting(a, "🔋", "Battery saver", v -> {
+            String[] labels = {"Default (Settings: " + label(global(a)) + ")", "On", "Off"};
+            int sel = own(a, id) ? (on(a, id) ? 1 : 2) : 0;
+            new dev.peanuts.ui.Sheet(a).setTitle("Battery saver \u00b7 " + g.name).setMessage(NOTE).setSingleChoiceItems(labels, sel, (x, w) -> {
+                set(a, id, w == 0 ? null : w == 1);
+                x.dismiss();
+                done.run();
+            }).setNegativeButton("Cancel", null).show();
+        }).value(label(on(a, id)) + (own(a, id) ? "" : " (default)")).note(NOTE).chevron(a);
+    }
+}

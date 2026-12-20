@@ -25,7 +25,9 @@ final class ThermalGuard {
     static final float HOT = 0.95f, COOL = 0.80f;
     static final String NOTE = "When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.";
 
-    static boolean on(Context c) { return Prefs.of(c).getBoolean(KEY, LightMode.active(c)); }   // 3DECKER-NX: on by default under Light mode
+    static boolean on(Context c) { return Prefs.of(c).getBoolean(KEY, LightMode.active(c) || saverRun); }   // 3DECKER-NX: on by default under Light mode, and in a run with Battery saver
+    /** This process's run has Battery saver on (BatterySaver.env, in the game's process): the guard is on unless the player turned it off */
+    static volatile boolean saverRun;
     static void on(Context c, boolean on) { Prefs.of(c).edit().putBoolean(KEY, on).apply(); }
 
     /** The factor (quarters) this run had before the guard's first step down; 0 while the guard holds nothing */

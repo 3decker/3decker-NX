@@ -12,7 +12,8 @@ def read(name):
 class FrameGenerationPerGame(unittest.TestCase):
     def test_game_value_else_settings(self):
         lsfg = read('Lsfg.java')
-        self.assertIn('titleId == null ? on(c) : prefs(c).getBoolean(Prefs.gameKey("lsfg", titleId), on(c))', lsfg)
+        # Battery saver turns Settings' value off for its games; the game's own value still wins
+        self.assertIn('titleId == null ? on(c) : prefs(c).getBoolean(Prefs.gameKey("lsfg", titleId), on(c) && !BatterySaver.on(c, titleId))', lsfg)
         self.assertIn('putBoolean(titleId == null ? "lsfg" : Prefs.gameKey("lsfg", titleId), v)', lsfg)
         self.assertIn('env.add("DM_LSFG=" + (on(c, titleId) ? 1 : 0));', lsfg, "the start takes the game's value")
         self.assertIn('boolean enabled = on(c, titleId);', lsfg, 'a change in the running game too')

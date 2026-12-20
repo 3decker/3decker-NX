@@ -279,9 +279,14 @@ final class Prefs {
         return v > 0 && p != null && v < p.fpsLimitMin ? p.fpsLimitMin : v;
     }
     /** The recommended frame rate cap as the launcher stores it (Recommend.cap), null for none */
-    static Integer recCap(Context c, String titleId) { return Recommend.cap(rec(c, titleId, Recommend.FPS_CAP), limited(titleId)); }
+    static Integer recCap(Context c, String titleId) {
+        Integer r = Recommend.cap(rec(c, titleId, Recommend.FPS_CAP), limited(titleId));
+        // 3DECKER-NX: Battery saver keeps a game whose own rate is 30 at 30: a recommended 60 (0 on the frame limit list) is not taken
+        if (r != null && BatterySaver.keeps30(c, titleId) && (limited(titleId) ? r == 0 || r > 30 : r > 30)) return null;
+        return r;
+    }
     /** Game settings › Reset to defaults: every choice of the game's own back to the main screen's default (Extra environment's lines stay) */
-    static final String[] GAME_SETTINGS = {"window", "render_pct", "gfx_quality", "fps_cap", "gpu_driver", "gpu_ts", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "decouple", "hold60", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "console_mode", "res_scale", "lsfg", "tu_mode"};   // PEANUTS: console_mode (ScreenMode), res_scale (ResScale); lsfg: frame generation on / off (Lsfg.on)
+    static final String[] GAME_SETTINGS = {"window", "render_pct", "gfx_quality", "fps_cap", "gpu_driver", "gpu_ts", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "decouple", "hold60", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "console_mode", "res_scale", "lsfg", "tu_mode", "battery_saver"};   // PEANUTS: console_mode (ScreenMode), res_scale (ResScale); lsfg: frame generation on / off (Lsfg.on)
     static void resetGame(Context c, String titleId) {
         SharedPreferences.Editor e = of(c).edit();
         for (String k : GAME_SETTINGS) e.remove(gameKey(k, titleId));
@@ -548,7 +553,7 @@ final class Prefs {
     static int fpsCap(Context c, String titleId) {
         migrateFpsCap(c, titleId);
         Integer r = limited(titleId) ? null : recCap(c, titleId);
-        int dflt = FrameRateCaps.targetDefault(Profile.of(titleId), of(c).contains("fps_cap") ? fpsCap(c) : null);
+        int dflt = FrameRateCaps.targetDefault(Profile.of(titleId), of(c).contains("fps_cap") && !(BatterySaver.keeps30(c, titleId) && fpsCap(c) > 30) ? fpsCap(c) : null);   // 3DECKER-NX: Battery saver: a 30 fps game starts at its own 30, not Settings' 60
         int v = of(c).getInt(gameKey("fps_cap", titleId), r != null ? r : dflt);
         return limited(titleId) ? capOf(v) : FrameRateCaps.targetCap(v, offeredCaps(c, titleId));
     }

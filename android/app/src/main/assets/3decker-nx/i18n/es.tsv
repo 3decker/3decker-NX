@@ -3749,3 +3749,11 @@ Player {}	Jugador {}
 Press L + R	Pulsa L + R
 The app could not read one of the game's files, which may be damaged. Dump the game again, then tap Retry.	La app no pudo leer uno de los archivos del juego, que puede estar dañado. Vuelve a hacer el dump del juego y toca Reintentar.
 The app could not read {} of the game's files, which may be damaged. Dump the game again, then tap Retry.	La app no pudo leer {} de los archivos del juego, que pueden estar dañados. Vuelve a hacer el dump del juego y toca Reintentar.
+# Battery saver (BatterySaver)
+Battery saver	Ahorro
+Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. From the next start.	Más fresco y con más batería: el reloj de la GPU lo decide el teléfono, modo Portátil donde el juego lo permite, la protección térmica activada y sin generación de fotogramas salvo que la actives para un juego. Los juegos a 30 fps se quedan en 30; los de 60 fps siguen a 60. Desde el próximo inicio.
+Battery saver · {}	Ahorro · {}
+Default (Settings: {})	Predeterminado (Ajustes: {})
+On (default)	Encendido (predeterminado)
+Off (default)	Apagado (predeterminado)
+Battery saver: Handheld	Ahorro: Portátil

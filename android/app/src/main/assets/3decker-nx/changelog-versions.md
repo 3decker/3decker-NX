@@ -18,6 +18,7 @@
 - **Modo ligero y PowerVR:** solo las PowerVR antiguas (Rogue, SGX, BXM/BXE) inician más ligeras; las actuales, como la DXT de los Pixel 10, ya no bajan a 0.5x.
 - **Mario vs. Donkey Kong:** el juego desconecta una y otra vez los mandos 3 a 8 aunque no haya ninguno; la app ya no avisa al juego de un cambio que no ocurrió ni llena el registro con esas líneas (reporte #65, bajones de fps en cada nivel). Sin probar todavía en ese teléfono.
 - **Reportes de cierres:** el registro adjunto lleva también las líneas justo antes del cierre y los avisos en rojo anteriores, que la lista de hilos dejaba fuera (lo pedían los cierres de Zelda: Breath of the Wild en la AYN Odin2 Portal, reportes #70 y #71). Sin probar todavía en ese dispositivo.
+- **Nuevo: Ahorro** (Ajustes › Rendimiento e imagen, y en los ajustes de cada juego): deja el reloj de la GPU al teléfono, usa el modo Portátil donde el juego lo permite, activa la protección térmica y quita la generación de fotogramas salvo que la actives para ese juego. Los juegos a 30 fps se quedan en 30 y los de 60 siguen a 60. Sin probar todavía en un teléfono.
 
 ## 1.5.4 (2026-12-20)
 
