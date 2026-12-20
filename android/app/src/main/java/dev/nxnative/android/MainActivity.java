@@ -601,12 +601,8 @@ public final class MainActivity extends Activity {
         Ui.add(about, poppedText, 10);
         StringBuilder ids = new StringBuilder();   // the games this build includes, so a player can tell whether it has theirs (Profile.missing points here)
         for (Profile p : Profile.all()) ids.append("\n· ").append(p.name).append(" (").append(p.titleId).append(")");
-        String basedOn = !BuildConfig.NX_PEANUTS_ID.isEmpty()   // PEANUTS: the fork credits Banana Native and its maker first (a Peanuts build, whatever its -PnxAppId)
-                ? "3decker-NX is a fork of Peanuts Native by igawa6, davdxpx and contributors (GPL-3.0), with profiles from Cherry Native and Polar. Peanuts Native is a fork of Banana Native by moceure (GPL-3.0), which is based on nxnative by seedds. Companions run on the Eden Duo runtime. LSFG from Eden (GPL-3.0)."
-                    + (BuildConfig.NX_GC ? " GameCube and Wii run on Dolphin by the Dolphin Emulator Project (GPL-2.0-or-later)." : "")   // 3DECKER
-                    + (BuildConfig.NX_WIIU ? " Wii U runs on Cemu's Android port by SSimco and the Cemu project (MPL-2.0)." : "")
-                    + (BuildConfig.NX_3DS ? " Nintendo 3DS runs on Azahar by the Azahar and Citra projects (GPL-3.0)." : "")
-                : "Based on nxnative by seedds. LSFG from Eden (GPL-3.0).";
+        // 3DECKER-NX: the credits and licence texts are in Settings › About › Licenses (dev.peanuts.ui.AboutData, LegalText) and NOTICE, not in this card
+        String basedOn = "3decker-NX is free software under the GPL-3.0-or-later. The open-source licenses and credits are in Settings, About, Licenses.";
         TextView t = Ui.small(this, "Games in this app:" + ids + "\n\n" + basedOn + (BuildConfig.NX_LSFG ? "" : " Built without LSFG."));   // PEANUTS: basedOn above
         t.setTextIsSelectable(true);
         Ui.add(about, t, 10);

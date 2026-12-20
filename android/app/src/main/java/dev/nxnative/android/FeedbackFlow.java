@@ -154,12 +154,17 @@ final class FeedbackFlow {
         boolean auto = !Feedback.SEND_URL.isEmpty();
         box.text(t(a, auto ? "Send it from here with no account, or open GitHub to send it with yours. Reports are public: they help others with your phone and help improve the settings."
                 : "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
+        // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK), beside the "Reports are public" notice
+        android.widget.Button privacy = Ui.button(a, t(a, "Privacy"), Ui.Kind.QUIET, v -> dev.peanuts.ui.LegalText.privacy(a));
+        privacy.setLayoutParams(new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        box.add(privacy, dev.peanuts.ui.Sheet.NOTE);
         android.widget.EditText what = new android.widget.EditText(a);
         what.setHint(t(a, "What happened? (optional)"));
         what.setMinLines(2);
         what.setMaxLines(5);
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         if (auto) box.group(what);
+        if (auto) box.note(t(a, "Don't write personal data (email, phone) in the description."));   // 3DECKER-NX: the description is public
         // 3DECKER-NX: another app where the game works (its name, version and fps): a lead to the fix that app has; one report line, works_elsewhere
         String[] other = {null};
         android.widget.EditText otherVer = new android.widget.EditText(a), otherFps = new android.widget.EditText(a);

@@ -26,17 +26,17 @@ import java.util.List;
 import dev.nxnative.android.R;
 
 /**
- * Settings › About: a Segmented at its top right, Overview, Games, Credits and Licenses.
+ * Settings › About: a Segmented at its top right, Overview, Games and Licenses.
  * <ul>
- * <li>Overview: the app's badge, its name and version (the build tag below, to copy), what it is, Check for updates, the website, GitHub, the
- *     project's own Forgejo and Questions and answers; beside it Peanuts
- * cracked, the app's own peanut cracked open (CrackedPeanut) over the count.</li>
+ * <li>Overview: the app's badge, its name and version (the build tag below, to copy), what it is, Check for updates, Source code, Questions and answers,
+ *     Request a game; under them the legal notices GPL-3.0 §5(d) asks for (copyright, no warranty, View license) with Privacy, and the trademark notice
+ *     (3DECKER-NX: other projects are named in Licenses only); beside it Peanuts cracked, the app's own peanut cracked open (CrackedPeanut) over the count.</li>
  * <li>Games: the games this version includes (GameCatalog), a search over them (GameSearch: names, short names, title IDs, a file's name), All, the ones
  * new in this version and the ones with a companion, each a card with the cover the library shows or its letter, its name, versions and tag, In your
  * library, and why a search found it; a card opens the game's page (GameCatalogPage). With a controller Y goes to the search, ZL and ZR jump by letter,
  * L and R change the filter; on a second screen the game the focus is on is explained.</li>
- * <li>Credits: the makers of the three projects, and up to ten contributors, the rest behind Everyone on GitHub (AboutData).</li>
- * <li>Licenses: what Peanuts Native is built on and what it carries, each opening its page or notice.</li>
+ * <li>Licenses (Open-source licenses): what the app is built on and what it carries, each opening its licence text in the APK (LegalText, no connection
+ *     needed) or its page; then the makers and up to ten contributors, the rest behind Everyone on GitHub (AboutData).</li>
  * </ul>
  * The tab, the Games filter and its search are kept while the app runs. Upstream's own About card (its build tag, "Bananas Popped" and list of games) is left out:
  * its three things are here.
@@ -44,7 +44,7 @@ import dev.nxnative.android.R;
 final class AboutPage {
     private AboutPage() {}
 
-    static final String[] TABS = {"Overview", "Games", "Credits", "Licenses"};
+    static final String[] TABS = {"Overview", "Games", "Licenses"};   // 3DECKER-NX: Credits is part of Licenses
     private static int tab, filter;
 
     /** The About section's page below its top: the tabs and the one picked. update and faq press the App and Help rows' own actions */
@@ -69,8 +69,7 @@ final class AboutPage {
         field = null;
         switch (tab) {
             case 1: games(a, body, wide); break;
-            case 2: credits(a, body, wide); break;
-            case 3: licenses(a, body, wide); break;
+            case 2: licenses(a, body, wide); break;
             default: overview(a, body, wide, buildTag, update, faq);
         }
         View first = tab == 1 && body.getChildCount() > 1 ? SettingsPage.firstClickable(body.getChildAt(1)) : null;   // Games: the first chip, not the search field (Y goes there)
@@ -106,18 +105,26 @@ final class AboutPage {
             tag.setTextIsSelectable(true);
             PUi.add(info, tag, 10, PUi.wrap());
         }
-        TextView what = PUi.body(a, "Plays your own Switch games natively on this device. A fork of Peanuts Native by igawa6, davdxpx and the Peanuts Native contributors (GPL-3.0), with changes by 3decker and from Cherry Native.");   // 3DECKER-NX: credit
+        TextView what = PUi.body(a, "Plays games from your own consoles natively on this device.");   // 3DECKER-NX: the credits are in Licenses and NOTICE
         what.setLineSpacing(0, 1.3f);
         PUi.add(info, what, 12);
         Flow buttons = new Flow(a, PUi.dp(a, 8));
         buttons.addView(PUi.button(a, "Check for updates", PUi.Kind.PRIMARY, v -> update.run()));
-        buttons.addView(PUi.button(a, "GitHub", PUi.Kind.TONAL, v -> open(a, AboutData.REPO)));
-        buttons.addView(PUi.button(a, "Peanuts Native", PUi.Kind.TONAL, v -> open(a, AboutData.UPSTREAM)));   // 3DECKER-NX: the original project
-        buttons.addView(PUi.button(a, "Website", PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
-        buttons.addView(PUi.button(a, "Forgejo", PUi.Kind.TONAL, v -> open(a, AboutData.MIRROR)));
+        buttons.addView(PUi.button(a, "Source code", PUi.Kind.TONAL, v -> open(a, AboutData.REPO)));
         buttons.addView(PUi.button(a, "Questions and answers", PUi.Kind.TONAL, v -> faq.run()));
         buttons.addView(PUi.button(a, "Request a game", PUi.Kind.TONAL, v -> open(a, AboutData.REQUEST_GAME)));   // 3DECKER: Discussions › Ideas
         PUi.add(info, buttons, 14);
+        // 3DECKER-NX: GPL-3.0 §5(d)'s Appropriate Legal Notices (copyright, no warranty, how to see the license), the privacy policy, the trademark notice
+        TextView legal = PUi.small(a, "© 2026 3decker and contributors. GPL-3.0-or-later. This program comes WITHOUT ANY WARRANTY.");
+        legal.setLineSpacing(0, 1.2f);
+        PUi.add(info, legal, 16);
+        Flow notices = new Flow(a, PUi.dp(a, 8));
+        notices.addView(PUi.button(a, "View license", PUi.Kind.QUIET, v -> LegalText.license(a)));
+        notices.addView(PUi.button(a, "Privacy", PUi.Kind.QUIET, v -> LegalText.privacy(a)));
+        PUi.add(info, notices, 6);
+        TextView marks = PUi.small(a, "3decker-NX is not affiliated with or endorsed by Nintendo. Nintendo Switch, Wii U, Wii, GameCube and 3DS are trademarks of Nintendo. Use only games, keys and firmware you dumped from your own consoles.");
+        marks.setLineSpacing(0, 1.2f);
+        PUi.add(info, marks, 8);
         View cracked = crackedCard(a, wide);
         if (wide) {
             LinearLayout row = PUi.row(a);
@@ -537,7 +544,7 @@ final class AboutPage {
         BottomScreen.explain(a, e);
     }
 
-    // ---- Credits ----
+    // ---- Credits (the end of Licenses) ----
 
     private static void credits(Activity a, LinearLayout body, boolean wide) {
         LinearLayout made = section(a, "Made by");
@@ -591,17 +598,22 @@ final class AboutPage {
 
     // ---- Licenses ----
 
+    /** 3DECKER-NX: the open-source licenses (each text in the APK where it can be), then the credits under them */
     private static void licenses(Activity a, LinearLayout body, boolean wide) {
-        LinearLayout built = section(a, "Built on");
+        LinearLayout built = section(a, "Open-source licenses");
         for (String[] l : AboutData.BUILT_ON) built.addView(linkRow(a, l[0], l[1], l[2], l[3], null));
         LinearLayout third = section(a, "In this app");
         for (String[] l : AboutData.THIRD_PARTY) third.addView(linkRow(a, l[0], l[1], l[2], l[3], null));
         pair(a, body, wide, built, third);
+        LinearLayout credits = new LinearLayout(a);
+        credits.setOrientation(LinearLayout.VERTICAL);
+        credits(a, credits, wide);
+        PUi.add(body, credits, 12);
     }
 
     // ---- Pieces ----
 
-    /** A card with its label inside at the top (Made by, Contributors, Built on, In this app) */
+    /** A card with its label inside at the top (Made by, Contributors, Open-source licenses, In this app) */
     private static LinearLayout section(Activity a, String label) {
         LinearLayout card = PUi.listCard(a);
         TextView l = PUi.section(a, label);
@@ -622,7 +634,8 @@ final class AboutPage {
         body.addView(row, PUi.fill());
     }
 
-    /** A row that opens a page: optional leading tile, the title over its line, an optional license pill, the "opens outside" mark */
+    /** A row that opens a page, or a text in the APK (LegalText.ASSET): optional leading tile, the title over its line, an optional license pill, the "opens
+     * outside" mark for a page */
     private static View linkRow(Activity a, String title, String line, String pill, String url, View lead) {
         LinearLayout r = PUi.row(a);
         r.setMinimumHeight(PUi.dp(a, 48));
@@ -644,14 +657,17 @@ final class AboutPage {
             pp.setMarginEnd(PUi.dp(a, 8));
             r.addView(t, pp);
         }
-        ImageView out = new ImageView(a);
-        out.setImageDrawable(Icons.get(a, "external", Icons.Ink.QUIET));
-        out.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        r.addView(out, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
+        boolean here = url.startsWith(LegalText.ASSET);   // 3DECKER-NX: a licence text in the APK, read without a connection
+        if (!here) {
+            ImageView out = new ImageView(a);
+            out.setImageDrawable(Icons.get(a, "external", Icons.Ink.QUIET));
+            out.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            r.addView(out, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
+        }
         r.setClickable(true);
         r.setFocusable(true);
-        r.setContentDescription(title + (line == null ? "" : ", " + line) + ", opens the browser");
-        r.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.TICK); open(a, url); });
+        r.setContentDescription(title + (line == null ? "" : ", " + line) + (here ? "" : ", opens the browser"));
+        r.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.TICK); if (!LegalText.open(a, title, url)) open(a, url); });
         return r;
     }
 

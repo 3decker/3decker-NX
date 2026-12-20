@@ -741,6 +741,34 @@ def nxFontAssets = tasks.register('nxFontAssets', Sync) {
 android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxfonts/assets'))
 tasks.named('preBuild') { dependsOn nxFontAssets }
 
+// 3DECKER-NX: the licence and notice texts every APK carries (GPL-3.0 §4 and §6, MIT, BSD, MPL-2.0 ask for them with the program), shown offline by Settings › About ›
+// Licenses (dev.peanuts.ui.LegalText): the repository's LICENSE and NOTICE, android/NOTICE.md, the Switch 2 engine's notice and each bundled part's own licence file, into
+// assets/licenses/ (third_party/ keeps each file's repository path); PRIVACY.md into assets/legal/. The texts of the parts built outside this repository (Dolphin,
+// Cemu, Mesa's Turnip) and the MIT notice of nxnative and the BananaNative ports are kept in src/main/assets/licenses/
+def nxLegal = tasks.register('nxLegalAssets', Sync) {
+    from(repo) {
+        include 'LICENSE', 'NOTICE'
+        rename '^LICENSE$', 'GPL-3.0.txt'
+        rename '^NOTICE$', 'NOTICE.txt'
+        into 'licenses'
+    }
+    from(new File(repo, 'android/NOTICE.md')) { rename { 'android-NOTICE.md' }; into 'licenses' }
+    from(new File(repo, 's2/android/NOTICE.md')) { rename { 'switch2-engine-NOTICE.md' }; into 'licenses' }
+    from(repo) {
+        include 'dm/third_party/**/LICENSE*', 'dm/third_party/**/COPYING*', 'dm/third_party/**/OFL.txt'
+        include 'dm/peanuts/third_party/**/LICENSE*', 'dm/peanuts/coop/LICENSE'
+        include 'dm/gfx/vk_android*/gsr2/LICENSE', 'dm/gfx/vk_android*/lsfg/COPYING', 'dm/gfx/vk_android*/lsfg/LICENSE.md'
+        include 'dm/games/*/LICENSE*', 'dm/games/*/*/NOTICE.md'
+        include 's2/LICENSE-MIT', 's2/dm/third_party/**/LICENSE*', 's2/dm/third_party/**/COPYING*', 's2/dm/third_party/**/OFL.txt'
+        include 's2/dm/gfx/vk_android/*/LICENSE*', 's2/dm/gfx/vk_android/lsfg/COPYING'
+        into 'licenses/third_party'
+    }
+    from(new File(repo, 'PRIVACY.md')) { into 'legal' }
+    into layout.buildDirectory.dir('generated/nxlegal/assets')
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxlegal/assets'))
+tasks.named('preBuild') { dependsOn nxLegal }
+
 // The Nintendo extension shared font's stand-in (button icons in game text, e.g. "Press L + R"): dm/tools/make_ext_font.py makes assets/fonts/nintendo_ext.ttf at
 // every build where its inputs changed (no font file in the sources); GameFonts places it beside standard.ttf in DM_FONT_DIR (hle_sdk16.c, shared-font type 5).
 // Its letters come from the bundled Noto Sans above (SIL OFL, so the APK ships no system font's glyphs); -PnxLetterFont=<a .ttf> names another. It needs a python3

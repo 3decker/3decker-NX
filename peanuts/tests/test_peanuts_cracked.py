@@ -111,14 +111,17 @@ class About(unittest.TestCase):
 
     def test_licenses_say_what_the_notices_say(self):
         # About › Licenses named Banana Native GPL-3.0, where the README and NOTICE say GPL-3.0-or-later (#315's review). A GPL row names its version
-        # rule as the notices do (SPDX: -only or -or-later), and the two GPL rows match the sentences they come from
+        # rule as the notices do (SPDX: -only or -or-later), and the two GPL rows match the sentences they come from. 3DECKER-NX: the app's own row is the
+        # README's sentence; the BananaNative ports are MIT, as NOTICE says
         data = (UI / 'AboutData.java').read_text(encoding='utf-8')
         rows = {m.group(1): m.group(2) for m in re.finditer(r'\{"([^"]+)", "[^"]*", "([^"]+)", ', data)}
         for name, lic in rows.items():
             if 'GPL' in lic:
                 self.assertRegex(lic, r'^(?:L|A)?GPL-\d\.\d-(?:only|or-later)$', name + ': ' + lic)
         readme = (REPO / 'README.md').read_text(encoding='utf-8')
-        self.assertIn('The project is licensed ' + rows['Banana Native'] + '.', readme)   # PEANUTS: the README's sentence after the trim
+        self.assertIn('The project is licensed ' + rows['3decker-NX'] + '.', readme)   # PEANUTS: the README's sentence after the trim
+        self.assertEqual(rows['Banana Native (ported parts)'], 'MIT')
+        self.assertIn('BananaNative (MIT)', (REPO / 'NOTICE').read_text(encoding='utf-8'))
         notice = (REPO / 'android/NOTICE.md').read_text(encoding='utf-8')
         self.assertIn('**The Android build that includes LSFG is ' + rows['Frame generation'] + '.**', notice)
         lsfg = (REPO / 'dm/gfx/vk_android/lsfg/LICENSE.md').read_text(encoding='utf-8')
@@ -131,7 +134,7 @@ class About(unittest.TestCase):
 
     def test_about_page(self):
         page = (UI / 'AboutPage.java').read_text(encoding='utf-8')
-        self.assertIn('TABS = {"Overview", "Games", "Credits", "Licenses"}', page)
+        self.assertIn('TABS = {"Overview", "Games", "Licenses"}', page)   # 3DECKER-NX: Credits is part of Licenses (Open-source licenses)
         self.assertIn('GameCatalog.all(a)', page, 'the Games tab lists the catalog')
         self.assertIn('getIdentifier("peanuts_games", "raw"', (UI / 'GameCatalog.java').read_text(encoding='utf-8'))
         settings = (UI / 'SettingsPage.java').read_text(encoding='utf-8')

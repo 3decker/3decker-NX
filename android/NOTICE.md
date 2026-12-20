@@ -1,6 +1,6 @@
-# Banana Native: license notice for the Android build
+# 3decker-NX: license notices for the Android build
 
-Banana Native (the Android launcher in `android/app` and the host it builds, `libnxhost.so`) is based on [nxnative](https://github.com/seedds/nxnative) by seedds,
+3decker-NX (the Android launcher in `android/app` and the host it builds, `libnxhost.so`) comes from Peanuts Native, a fork of Banana Native, which is based on [nxnative](https://github.com/seedds/nxnative) by seedds,
 which is MIT-licensed ([LICENSE](../LICENSE)).
 
 **The Android build that includes LSFG is GPL-3.0-or-later.** By default the host links Lossless Scaling frame generation, a C port of
@@ -163,9 +163,13 @@ from Recompia revision `75dae2f2ccdada74e6b8ba12ea7de30560a84221`, whose file ca
 The Android adaptation keeps the game's original aspect field and corrects its completed projection. The GPL implementation lives under
 `dm/host/android/` so the Mac and iPhone host builds do not include it; the MIT files retain their own license.
 
-3decker-NX Legacy carries a Turnip build (Turnip 27.0.0-R2, `assets/gpu_drivers/`, from [StevenMXZ/Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers), release v39), Mesa's Vulkan driver for Adreno GPUs: Mesa is under the MIT license (Copyright the Mesa authors). It is installed as a selectable GPU driver; the app runs on the system's driver unless the player picks it. The idea is Cherry Native Legacy's.
+3decker-NX Legacy carries a Turnip build (Turnip 27.0.0-R2, `assets/gpu_drivers/`, from [StevenMXZ/Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers), release v39, `Turnip_v27.0.0-R2.zip`, SHA-256 `8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781`), Mesa's Vulkan driver for Adreno GPUs: Mesa is under the MIT license (Copyright the Mesa authors; the text is in the APK's `assets/licenses/mesa-turnip-MIT.txt`). It is installed as a selectable GPU driver; the app runs on the system's driver unless the player picks it. The idea is Cherry Native Legacy's.
 
 The PC prepare tool ([`tools/pc-prep`](../tools/pc-prep/README.md)) carries Ryujinx build files and three GLSL helper files in `tools/pc-prep/ryujinx-extra/` (MIT License, Copyright (c) Ryujinx Team and Contributors; `ryujinx-extra/LICENSE.txt`), which the APK's tools need to build the shader translator on Windows. It runs the APK's own Asterwake (GPL-3.0) and Peanuts tools unchanged.
+
+**The Switch 2 engine** <!-- 3DECKER-NX --> (`s2/`, the `android/s2lib` module) is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 and the Asterwake contributors, GPL-3.0 ([s2/LICENSE](../s2/LICENSE)); its own notices are in [s2/android/NOTICE.md](../s2/android/NOTICE.md).
+
+**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu and Mesa's Turnip, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
 
 Two host behaviours in both engines (`dm/host` and `s2/dm/host`) follow [Lichii](https://github.com/zortos293/Lichii) (GPL-3.0-or-later; yuzu / Eden lineage): `nn::fs::DeleteDirectory` answers ResultDirectoryNotEmpty for a folder that still holds entries (`hle_fs.c`, after Lichii 37d0ad6018), and the software keyboard checks that the initial text lies inside the game's work buffer (`hle_swkbd.c`, after Lichii d9eced1a0c). The behaviour is reimplemented in this project's C; no Lichii code is copied. Thanks to them. <!-- 3DECKER-NX -->
 

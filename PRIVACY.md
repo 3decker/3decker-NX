@@ -1,0 +1,35 @@
+# Privacidad / Privacy — 3decker-NX
+
+Última actualización / Last updated: 2026-12-20
+
+## Español
+
+3decker-NX no tiene cuentas propias, no muestra anuncios y no vende ni comparte datos con nadie para publicidad. La app solo usa internet para lo que se explica aquí.
+
+**Reportes.** Cuando envías un reporte de un juego, la app manda: el modelo del equipo, la GPU, la memoria RAM, la versión de Android, el driver y los ajustes que usas, el juego y su versión, lo que escribas en la descripción y, si dejas marcada la casilla, una parte del registro (log) del juego, limpia de nombres de archivo, carpetas, correos, direcciones IP y claves. Antes de enviarlo puedes ver todo lo que se mandará. **Los reportes son públicos:** se publican como issues en GitHub, en el repositorio 3decker/3decker-NX-reports. No escribas datos personales (correo, teléfono) en la descripción.
+
+**El servidor de reportes** guarda una huella (hash) de tu dirección IP, no la dirección en sí, solo para limitar envíos abusivos. Si das un contacto de forma voluntaria (para que te avisemos), se guarda en privado hasta 1 año y no se publica.
+
+**Portadas e iconos.** Para mostrar portadas, la app las pide a sitios de arte de juegos (por ejemplo GameTDB) y a GitHub usando el identificador del juego (title ID o ID del disco). Esos sitios ven tu dirección IP, como en cualquier descarga. Puedes desactivarlo en la página Todas las consolas (Descargar portadas).
+
+**Descargas.** Las actualizaciones de la app, los drivers de GPU, los mods y los kits se descargan de GitHub, GameBanana u otros sitios públicos solo cuando tú lo pides (o cuando la app busca actualizaciones). Esos sitios ven tu dirección IP.
+
+**Tus datos en el equipo.** Tus juegos, claves, firmware y partidas guardadas se quedan en tu equipo. La app no los sube a ningún sitio.
+
+**Borrar tus datos.** Para pedir que se borre un reporte o un contacto que enviaste, abre un issue en https://github.com/3decker/3decker-NX/issues indicando el reporte (sin escribir datos personales en el issue).
+
+## English
+
+3decker-NX has no accounts of its own, shows no ads, and does not sell or share data with anyone for advertising. The app only uses the internet for what is described here.
+
+**Reports.** When you send a game report, the app sends: the device model, GPU, RAM, Android version, the driver and settings you use, the game and its version, what you write in the description and, if you leave the box ticked, part of the game's log, cleaned of file names, folders, e-mail addresses, IP addresses and keys. You can see everything that will be sent before sending it. **Reports are public:** they are published as GitHub issues in the 3decker/3decker-NX-reports repository. Don't write personal data (email, phone) in the description.
+
+**The report server** keeps a hash of your IP address, not the address itself, only to limit abusive sending. If you choose to give a contact (so we can reply), it is kept privately for up to 1 year and is never published.
+
+**Covers and icons.** To show covers, the app asks game-art sites (for example GameTDB) and GitHub for them using the game's ID (title ID or disc ID). Those sites see your IP address, as with any download. You can turn this off on the All consoles page (Download covers).
+
+**Downloads.** App updates, GPU drivers, mods and kits are downloaded from GitHub, GameBanana or other public sites only when you ask (or when the app checks for updates). Those sites see your IP address.
+
+**Your data on the device.** Your games, keys, firmware and saves stay on your device. The app does not upload them anywhere.
+
+**Deleting your data.** To ask for a report or a contact you sent to be deleted, open an issue at https://github.com/3decker/3decker-NX/issues naming the report (don't write personal data in the issue).

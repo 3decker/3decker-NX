@@ -1,9 +1,10 @@
 package dev.peanuts.ui;
 
 /**
- * What About › Credits and Licenses list, with where each opens (its GitHub page or its notice). The README's credits are the source: the makers of the
- * three projects Peanuts Native stands on, up to ten of its contributors, and the notices of android/NOTICE.md and
- * dm/third_party/README.md for the parts the app carries. peanuts/tests/test_peanuts_cracked.py checks the contributors against peanuts/contributors.tsv.
+ * What About › Licenses lists, with where each opens: its licence or notice text in the APK (LegalText.ASSET, shown without a connection), else its page. NOTICE,
+ * android/NOTICE.md and dm/third_party/README.md are the source: the projects this app stands on, the parts it carries, the makers and up to ten contributors.
+ * 3DECKER-NX: the other projects are named here and in NOTICE only, never in the app's other pages. peanuts/tests/test_peanuts_cracked.py checks the contributors
+ * against peanuts/contributors.tsv.
  */
 public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivity)
     private AboutData() {}
@@ -30,10 +31,13 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
     private static String enc(String s) {
         try { return java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (java.io.UnsupportedEncodingException e) { return s; }
     }
-    static final String UPSTREAM = "https://github.com/igawa6/peanuts-native";   // 3DECKER-NX: Peanuts Native, the project this fork is based on
-    static final String SITE = "https://peanuts-native.dev";   // the website
-    static final String MIRROR = "https://git.peanuts-native.dev/igawa6/peanuts-native";   // the project's own Forgejo, kept if GitHub is unavailable
+    static final String UPSTREAM = "https://github.com/igawa6/peanuts-native";   // 3DECKER-NX: Peanuts Native, the project this fork is based on (Credits' contributors)
     static final String CONTRIBUTORS = UPSTREAM + "/graphs/contributors";
+
+    /** 3DECKER-NX: the texts in the APK (LegalText) */
+    private static final String A = LegalText.ASSET + "licenses/";
+    static final String GPL = A + "GPL-3.0.txt", NOTICE = A + "NOTICE.txt", ANDROID_NOTICE = A + "android-NOTICE.md", MIT = A + "MIT-nxnative-BananaNative.txt";
+    private static final String T = A + "third_party/";
 
     /** The makers: name, project, page */
     static final String[][] MADE_BY = {
@@ -42,35 +46,44 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"skoghostz", "Cherry Native", "https://github.com/skoghostz"},   // 3DECKER-NX: Yoshi profile and graphics fixes from Cherry Native
             {"moceure", "Banana Native", "https://git.eden-emu.dev/moceure"},
             {"seedds", "nxnative", "https://github.com/seedds"},
+            {"Link-248", "Asterwake", "https://github.com/Link-248"},   // 3DECKER-NX: the Switch 2 engine
     };
 
     /** The contributors named on the page, ten at most, from peanuts/contributors.tsv; "Everyone on GitHub" has the rest */
     static final String[] CONTRIBUTED = {"davdxpx", "intermission88", "tapionallanaire", "g0giberry", "rossmessing", "zeedif", "Alliance-Sky", "Sed-El"};   // PEANUTS: peanuts/contributors.tsv
 
-    /** Built on: name, what it is, its license, its page */
+    /** This app and what it is built on: name, what it is, its license, its text (in the APK) or page */
     static final String[][] BUILT_ON = {
-            {"Banana Native", "moceure", "GPL-3.0-or-later", "https://git.eden-emu.dev/moceure/BananaNative"},
-            {"nxnative", "seedds", "MIT", "https://github.com/seedds/nxnative"},
+            {"3decker-NX", "This app, © 2026 3decker and contributors", "GPL-3.0-or-later", GPL},
+            {"Copyright notices", "Who made each part, and its license", "Read", NOTICE},
+            {"Android build notices", "Every part the app carries", "Read", ANDROID_NOTICE},
+            {"Peanuts Native", "igawa6, davdxpx and contributors", "GPL-3.0-or-later", GPL},
+            {"Cherry Native", "skoghostz", "GPL-3.0-or-later", GPL},
+            {"Banana Native (ported parts)", "seedds, Swap2-Native contributors, EddizEge", "MIT", MIT},   // NOTICE: the BananaNative ports are MIT
+            {"nxnative", "seedds", "MIT", MIT},
+            {"Asterwake", "The Switch 2 engine, by Link-248 and contributors", "GPL-3.0-or-later", A + "switch2-engine-NOTICE.md"},
             {"Eden Duo", "The companions' runtime", "Its notice", "https://github.com/igawa6/eden-duo"},
-            {"All notices", "This app's license notice", "Read", REPO + "/blob/main/android/NOTICE.md"},
+            {"All license texts", "Every license and notice in this app", "Read", A},
     };
 
-    /** In the app: name, what it does here, its license, its notice */
+    /** In the app: name, what it does here, its license, its text (in the APK) or page */
     static final String[][] THIRD_PARTY = {
-            {"Frame generation", "From Eden and lsfg-vk", "GPL-3.0-or-later", REPO + "/blob/main/android/NOTICE.md"},
-            {"MaliPeanutGPT", "The Mali APK's Switch 1 engine, through Cherry Native", "MIT", REPO + "/blob/main/android/NOTICE.md"},   // 3DECKER-NX
-            {"Dolphin", "GameCube and Wii games", "GPL-2.0-or-later", REPO + "/blob/main/android/gclib/README.md"},   // 3DECKER
-            {"Cemu (SSimco's Android port)", "Wii U games", "MPL-2.0", REPO + "/blob/main/android/wiiulib/README.md"},   // 3DECKER
-            {"Azahar", "Nintendo 3DS games", "GPL-3.0-or-later", REPO + "/blob/main/android/3dslib/README.md"},   // 3DECKER
-            {"FidelityFX FSR 1", "The FSR upscaler", "MIT", REPO + "/blob/main/dm/third_party/README.md"},
-            {"libadrenotools", "Loads a custom GPU driver", "BSD-2", REPO + "/blob/main/dm/third_party/README.md"},
-            {"Zstandard", "Unpacks the shader library", "BSD", REPO + "/blob/main/dm/third_party/README.md"},
-            {"Noto Sans", "The font games fall back to", "OFL-1.1", REPO + "/blob/main/dm/third_party/README.md"},
-            {"Ryujinx", "Shader translation, the default Miis", "MIT", REPO + "/blob/main/dm/third_party/README.md"},
+            {"Frame generation", "From Eden and lsfg-vk", "GPL-3.0-or-later", T + "dm/gfx/vk_android/lsfg/LICENSE.md"},
+            {"ZeroFG", "Built-in frame generation", "GPL-2.0-or-later", T + "dm/peanuts/third_party/zerofg/LICENSE-GPL-2.0"},   // 3DECKER-NX
+            {"MaliPeanutGPT", "The Mali APK's Switch 1 engine, through Cherry Native", "MIT", ANDROID_NOTICE},   // 3DECKER-NX
+            {"Dolphin", "GameCube and Wii games", "GPL-2.0-or-later", A + "dolphin-GPL-2.0.txt"},   // 3DECKER
+            {"Cemu (SSimco's Android port)", "Wii U games", "MPL-2.0", A + "cemu-MPL-2.0.txt"},   // 3DECKER
+            {"Azahar", "Nintendo 3DS games, by the Azahar and Citra projects", "GPL-3.0-or-later", GPL},   // 3DECKER
+            {"Turnip (Mesa)", "The bundled GPU drivers", "MIT", A + "mesa-turnip-MIT.txt"},   // 3DECKER-NX
+            {"FidelityFX FSR 1", "The FSR upscaler", "MIT", T + "dm/third_party/fidelityfx-fsr1/LICENSE.txt"},
+            {"libadrenotools", "Loads a custom GPU driver", "BSD-2", T + "dm/third_party/libadrenotools/LICENSE"},
+            {"Zstandard", "Unpacks the shader library", "BSD", T + "dm/third_party/zstd/LICENSE"},
+            {"Noto Sans", "The font games fall back to", "OFL-1.1", LegalText.ASSET + "fonts/OFL.txt"},
+            {"Ryujinx", "Shader translation, the default Miis", "MIT", T + "dm/third_party/ryujinx/LICENSE.txt"},
             {"nx2android", "Some fixes, adapted", "MIT", "https://github.com/shirai91/nx2android"},
             {"vee", "The Miis' colours and face layout", "MIT", "https://github.com/j0lol/vee"},
             {"bcdec", "Unpacks the Mii parts' textures", "MIT", "https://github.com/iOrange/bcdec"},
             {"AmiiboAPI", "Every amiibo's name, use and picture", "MIT", "https://github.com/N3evin/AmiiboAPI"},
-            {"ACNH 60 FPS + SpeedFix", "tmouh's 60 fps for Animal Crossing", "CC BY-NC 4.0", "https://github.com/tmouh/acnh-60fps"},
+            {"ACNH 60 FPS + SpeedFix", "tmouh's 60 fps for Animal Crossing", "CC BY-NC 4.0", T + "dm/games/01006F8002326000/speedfix60/NOTICE.md"},
     };
 }
