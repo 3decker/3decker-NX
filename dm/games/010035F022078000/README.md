@@ -47,6 +47,12 @@ With the base NUP, a separate save and Turnip T30, the same APK loaded the v0 li
 - Cutting all 11 bit-6 checks routes both `UpdateTimeAndHandleMaxTickRate` (elapsed `DeltaTime`) and Spike Chunsoft's `1.0f / 60.0f` battle step (`0x17dbc84`, `0x17ea0b4`) onto the 60 Hz path; `fps_modes 60` restricted the Android launcher selector to 60 fps (and `Game owned`) so the fixed 60 Hz battle step does not run fast at higher caps; 1.0.0 still gets only those two (the 30 above is for 2.0.76).
 - Measured on Xiaomi `25053RT47C` (Adreno 825, Turnip `26.3.0-T30`, Android 17): `60.0` fps (`16.7 ms` frame time), `0` audio underruns across 62,000+ callbacks, and 1.00× battle clock speed (`180 → 171` in `00:09` real time).
 
+### Slow motion after a few minutes (3decker-NX, sin probar en 3decker-NX)
+
+Upstream issue [#2585](https://github.com/igawa6/peanuts-native/issues/2585): after about two minutes, or from the second match, the game drops to 40 to 48 fps and runs in slow motion. Its frame work grows with texture follow's `registered` count (past 35,000 within minutes; a `TextureInitialize` on a still-live object registers it again without removing the old entry), while the GPU time stays flat. Three players' runs with `DM_VK_TEX_FOLLOW=0` held 59 to 60 fps for 7 to 10 minutes, and the rule had taken nothing in this game (`flushes marked 0.00`).
+
+So the profile has a **Slow motion fix** game option (`DM_VK_TEX_FOLLOW_OFF`, which the replay reads as `DM_VK_TEX_FOLLOW=0`), recommended on for every phone. A profile `option` row can only pass `1`, hence the separate switch. It goes once the stale entries are removed for every game (`ft_del` in `nvnTextureInitialize`'s live-object branch, `hle_nvn.c`) and a 10-minute run keeps `registered` flat.
+
 ## Shaders
 
 - **13,769 shaders** (`1,215` compute, `2` geometry, `9,271` pixel, `3,281` vertex) extracted from `ShaderArchive-Global-` and `ShaderArchive-` IoStore archives (`dm/gfx/tools/shader_split.py`, Oodle-compressed).

@@ -661,6 +661,8 @@ Your choice applies to this game on its next start.	Tu elección aplica a este j
 Your own values stay: change any setting below.	Tus valores se quedan: cambia cualquier ajuste abajo.
 Zoom to fill	Acercar para llenar
 The game's .nup was made without its update, and a .nup is used as it is. With the game's NSP or XCI in your folders, open the game page and tap Import again under More ways: the .nup is made again with the update in it.	El .nup del juego se hizo sin su actualización, y un .nup se usa tal como está. Con el NSP o XCI del juego en tus carpetas, abre la página del juego y toca Importar de nuevo en Más opciones: el .nup se hace otra vez con la actualización adentro.
+Slow motion fix	Arreglo de cámara lenta
+Turns texture follow off for this game, so it keeps 60 fps instead of slowing down after a few minutes or from the second match. Restart the game to apply.	Apaga el seguimiento de texturas en este juego, para que mantenga 60 fps en vez de ir más lento a los pocos minutos o desde el segundo combate. Reinicia el juego para aplicarlo.
 # Every page (translated in bulk from the app's texts)
 Empty or Auto writes nothing.	Vacío o Automático no escribe nada.
 Every row you set under Advanced goes back to Auto, for every game.	Cada fila que elegiste en Avanzado vuelve a Automático, para todos los juegos.
