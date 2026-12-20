@@ -14,7 +14,7 @@ The main session is the coordinator, not another implementer of everything.
 5. Delegate to the matching agent in `.claude/agents/`:
    - `android-launcher-specialist`, `native-runtime-specialist`, `emulator-port-specialist`, `game-profile-compatibility-specialist`, `python-tooling-specialist` — may edit within their scope.
    - `vulkan-shader-pipeline-specialist` — analysis only.
-   - `qa-validation-specialist` — runs checks, no edits.
+   - `qa-validation-specialist` — runs checks; may fix broken tests and test infrastructure (never the code under test) and reports each change.
    - `independent-code-reviewer` — reviews the diff, no edits.
 6. Parallelism: 1–3 agents at once. Parallel read-only investigation is fine when scopes do not overlap. Parallel edits only for isolated modules with one owner per file; otherwise sequence them. Never two agents on the same file.
 7. After implementation: QA runs the relevant checks against the baseline; the reviewer reads the diff itself, not the implementer's summary.
