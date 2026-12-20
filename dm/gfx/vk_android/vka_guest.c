@@ -1201,7 +1201,10 @@ static VkResult fg_present(GSwap *s, VkQueue q, uint32_t i, uint32_t j, const Vk
           static int was; if (on != was) { was = on; mv = on; VLOG("guest frame generation: %s (DM_LSFG_MOVIE)", mv ? "paused while a movie plays" : "resumed after the movie"); } }
         if (ng > s->fg_room) ng = s->fg_room;   // no more than the Android images beside the game's: an acquire past them waits (and stutters the game)
         int out_fps = target > 0 ? target : (int)(mult / (po.interval > 0 ? po.interval : period) + 0.5);
-        if (rns && out_fps > (int)(1e9 / rns + 0.5)) out_fps = (int)(1e9 / rns + 0.5);   // no more than the panel runs at (x4 of a 60 fps game asked for 240)
+        // No more than the panel runs at (x4 of a 60 fps game asked for 240). 3DECKER-NX: but a panel held at 60 Hz (Android 15+ runs games at 60 Hz unless the window
+        // asks for more) is not the ceiling: capped to it, 60 fps x2 asked for 60, the panel stayed at 60 and the pacing found no refresh left for a generated frame.
+        // Under 90 Hz the ceiling is 120 (a panel without such a mode keeps its own: the request is a preference)
+        { int hz = rns ? (int)(1e9 / rns + 0.5) : 0, top = hz >= 90 ? hz : 120; if (out_fps > top) out_fps = top; }
         fg_window_rate(win, out_fps);
         k = G.fi++ % GFG_SLOTS;
         if (G.fr[k].busy) { FP_IN; fpreal_vkWaitForFences(s->dev, 1, &G.fr[k].fence, VK_TRUE, UINT64_MAX); lsfg_watch_take(G.watch, (int)k); FP_OUT; G.fr[k].busy = 0; }
