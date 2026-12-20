@@ -94,6 +94,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Bayonetta Origins: Cereza and the Lost Demon](0100CF5010FEC000/README.md) | `0100CF5010FEC000` | 1.0.0 (base) | 13.3.2 | PlatinumGames; profile from upstream PR #3571, untested | NVN |
 | [LIVE A LIVE](0100C29017106000/README.md) | `0100C29017106000` | 1.0.0 (base) | 12.3.2 | Unreal Engine 4; profile from upstream PR #3550, untested | NVN |
 | [Tales of Vesperia: Definitive Edition](01002C0008E52000/README.md) | `01002C0008E52000` | 1.0.2 | 5.4.0 | not identified; profile from upstream PR #3136, untested | NVN |
+| [SHIN MEGAMI TENSEI V: Vengeance (Asian release)](0100FD401AB0E000/README.md) | `0100FD401AB0E000` | 1.0.3 | 15.3.2 | Unreal Engine 4.27; profile from upstream PR #3159, untested | NVN |
 | [ASTLIBRA Revision](0100F8D01A06E000/README.md) | `0100F8D01A06E000` | 1.1.0 | 16.2.0 | KEIZO's own engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [ASTRAL CHAIN](01007300020FA000/README.md) | `01007300020FA000` | 1.0.1 | 6.4.0 | PlatinumGames' engine | NVN |
 | [AI: THE SOMNIUM FILES - nirvanA Initiative](0100713016CCC000/README.md) | `0100713016CCC000` | 1.0.2 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |

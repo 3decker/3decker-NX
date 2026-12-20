@@ -232,7 +232,8 @@
     "010060700AC50000",
     "0100CF5010FEC000",
     "0100C29017106000",
-    "01002C0008E52000"
+    "01002C0008E52000",
+    "0100FD401AB0E000"
   ],
   "games": [
     {
@@ -4061,6 +4062,26 @@
       "aka": [],
       "profile": "dm/games/010069C01AB82000/game.tsv",
       "note": "dm/games/010069C01AB82000/README.md"
+    },
+    {
+      "title_id": "0100FD401AB0E000",
+      "name": "SHIN MEGAMI TENSEI V: Vengeance (Asian release)",
+      "profile_name": "SHIN MEGAMI TENSEI V: Vengeance (Asian release)",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": "1.0.3"
+        }
+      ],
+      "readme_update": "1.0.3",
+      "package": "v196608",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100FD401AB0E000/game.tsv",
+      "note": "dm/games/0100FD401AB0E000/README.md"
     },
     {
       "title_id": "01008F701C074000",
