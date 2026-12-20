@@ -26,6 +26,46 @@ public enum PadKind {
      */
     public static boolean aynOwn(String name) { return name != null && name.trim().toLowerCase(Locale.ROOT).startsWith("odin"); }
 
+    /**
+     * AYN's system Controller style (from BananaNative, MIT, OdinPad.java): the property AYN's settings, game assistant and touch mapping name. In the default
+     * style the built-in "Odin Controller" sends its face buttons by the Nintendo letters printed on them (BUTTON_A is the right button; seen by BananaNative
+     * on a Thor with dumpsys input). Its value 1 is the Xbox style, in which the pad is taken to send by position: inferred from AYN's own strings ("XBox
+     * Style", "Flipped Gamepad"), not seen on a device.
+     */
+    static final String AYN_STYLE_PROPERTY = "persist.sys.gamepad.type", AYN_STYLE_XBOX = "1";
+
+    /** Whether the style read is AYN's Xbox style */
+    public static boolean aynXboxStyle(String style) { return AYN_STYLE_XBOX.equals(style == null ? "" : style.trim()); }
+
+    /**
+     * Whether this device is an AYN handheld whose own controls send by Nintendo's letters: the Thor (by its model, as before) and the Odin 2 / 2 Portal /
+     * 2 Mini / 3 (made by AYN, or a model named Odin), unless the system's Controller style is Xbox
+     */
+    public static boolean aynByLetter(String maker, String model, String style) {
+        String mk = maker == null ? "" : maker.trim().toLowerCase(Locale.ROOT), md = model == null ? "" : model.trim().toLowerCase(Locale.ROOT);
+        boolean ayn = mk.equals("ayn") || md.contains("thor") || md.contains("odin");
+        return ayn && !aynXboxStyle(style);
+    }
+
+    private static volatile String styleRead;
+    private static volatile long styleAt;
+
+    /** The system's Controller style, read again at most every 2 seconds ("" off an AYN device, or where the platform class is absent, as on the JVM) */
+    public static String aynStyle() {
+        long now = System.nanoTime();
+        String s = styleRead;
+        if (s != null && now - styleAt < 2_000_000_000L) return s;
+        try {
+            Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, AYN_STYLE_PROPERTY, "");
+            s = v instanceof String ? (String) v : "";
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            s = "";
+        }
+        styleRead = s;
+        styleAt = now;
+        return s;
+    }
+
     public static PadKind of(int vendor, int product, String name, boolean external) {
         if (!external || vendor == AYN && aynOwn(name)) return HANDHELD;
         switch (vendor) {

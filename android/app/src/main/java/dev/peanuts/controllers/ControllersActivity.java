@@ -883,7 +883,7 @@ public final class ControllersActivity extends Activity implements InputManager.
 
     private void resetButtons(InputDevice d) {
         PadSetup t = PadPrefs.get(this, d), fresh = PadPrefs.fresh(d);
-        t.layout = fresh.layout; t.aByLabel = true; t.map = ""; t.setUp = false;
+        t.layout = fresh.layout; t.aByLabel = true; t.map = fresh.map; t.setUp = false;   // fresh.map: an AYN handheld's own face buttons by letter
         PadPrefs.put(this, d, t);
         PadPrefs.parts(this, d, "");
     }

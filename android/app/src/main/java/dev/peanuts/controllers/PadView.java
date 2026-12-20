@@ -75,8 +75,17 @@ public final class PadView extends View {
         kind(kind);
     }
 
-    /** The drawing for a kind of controller (PadKind); the handheld's own controls show the AYN Thor on a Thor */
-    public static String kind(PadKind k) { return PadArt.kind(k, Build.MODEL != null && Build.MODEL.toLowerCase(Locale.ROOT).contains("thor")); }
+    /**
+     * The drawing for a kind of controller (PadKind); the handheld's own controls show the AYN Thor on a Thor, and on AYN's Odin handhelds too (the same
+     * Nintendo-placed face buttons and L1 / R1 / L2 / R2 names; AYN's built-in pads after BananaNative's OdinPad, MIT)
+     */
+    public static String kind(PadKind k) { return PadArt.kind(k, aynDevice()); }
+
+    /** An AYN handheld: the Thor by its model, as before, or any device AYN made or named Odin (Odin 2, 2 Portal, 2 Mini, 3) */
+    public static boolean aynDevice() { return PadKind.aynByLetter(Build.MANUFACTURER, Build.MODEL, ""); }
+
+    /** An AYN handheld whose own controls send by letter now: not in AYN's Xbox Controller style */
+    public static boolean aynByLetter() { return PadKind.aynByLetter(Build.MANUFACTURER, Build.MODEL, PadKind.aynStyle()); }
 
     /** Which drawing: PadArt.KINDS */
     public PadView kind(String k) {

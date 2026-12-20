@@ -50,10 +50,16 @@ public final class PadPrefs {
         return s == null ? fresh(d) : PadSetup.decode(s);
     }
 
-    /** The defaults for its kind: its layout (the Thor's own controls Nintendo's), nothing else changed */
+    /**
+     * The defaults for its kind: its layout (an AYN handheld's own controls Nintendo's, outside AYN's Xbox Controller style) and, for those controls, their
+     * face buttons by letter (PadSetup.freshMap), nothing else changed
+     */
     public static PadSetup fresh(InputDevice d) {
         PadSetup p = new PadSetup();
-        p.layout = PadSetup.layoutOf(kind(d), PadView.kind(kind(d)).equals("thor"));
+        String drawing = PadView.kind(kind(d));
+        boolean byLetter = PadView.aynByLetter();
+        p.layout = PadSetup.layoutOf(kind(d), drawing.equals("thor") && byLetter);
+        p.map = PadSetup.freshMap(drawing, byLetter);
         return p;
     }
 

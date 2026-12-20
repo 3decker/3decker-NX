@@ -67,8 +67,19 @@ public final class PadSetup {
      */
     public static String defaultParts(String drawing, int vendor, int product) {
         boolean resentNintendo = vendor == 0x2020 && ("pro".equals(drawing) || "joycon".equals(drawing));
-        return "thor".equals(drawing) || vendor == 0x057e && product == 0x2009 || resentNintendo ? "BUTTON_A=east,BUTTON_B=south,BUTTON_X=north,BUTTON_Y=west" : "";
+        boolean aynLetters = "thor".equals(drawing) && !PadKind.aynXboxStyle(PadKind.aynStyle());   // AYN's Xbox Controller style sends by position (BananaNative's OdinPad)
+        return aynLetters || vendor == 0x057e && product == 0x2009 || resentNintendo ? "BUTTON_A=east,BUTTON_B=south,BUTTON_X=north,BUTTON_Y=west" : "";
     }
+
+    /** All four face buttons by their letters: what an AYN handheld's own controls need (their right button, A, sends BUTTON_A) */
+    public static final String FACES_BY_LETTER = "BUTTON_A=A,BUTTON_B=B,BUTTON_X=X,BUTTON_Y=Y";
+
+    /**
+     * A model's own map before any set-up: AYN's built-in pad (the "thor" drawing) sending by letter gets its face buttons by letter, so its right button
+     * (labelled A, sending BUTTON_A) is the Switch's A, as the set-up would find; the host's default by position traded A with B and X with Y on it
+     * (BananaNative, MIT, OdinPad: "labelled" for AYN's pad outside the Xbox style). Every other controller: "" (the host's default)
+     */
+    public static String freshMap(String drawing, boolean byLetter) { return "thor".equals(drawing) && byLetter ? FACES_BY_LETTER : ""; }
 
     // ---- The Buttons list: which button of the controller presses which Switch button ----
 

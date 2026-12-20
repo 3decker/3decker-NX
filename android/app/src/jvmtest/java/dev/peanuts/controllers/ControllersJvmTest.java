@@ -87,6 +87,17 @@ public final class ControllersJvmTest {
         eq(PadSetup.layoutOf(PadKind.PS5), PadSetup.PLAYSTATION, "PlayStation layout");
         eq(PadSetup.layoutOf(PadKind.SWITCH_PRO), PadSetup.NINTENDO, "Nintendo layout");
         eq(PadSetup.layoutOf(PadKind.GENERIC), PadSetup.XBOX, "Android's names are Xbox positions");
+        // AYN's built-in pads (after BananaNative's OdinPad): by letter on the Thor and the Odins, unless AYN's Controller style is Xbox
+        eq(PadKind.aynByLetter("AYN", "Odin2 Portal", "0") && PadKind.aynByLetter("AYN", "AYN Thor", "") && PadKind.aynByLetter("ayn", "Odin3", null), true, "AYN handhelds by letter");
+        eq(PadKind.aynByLetter("AYN", "Odin2", "1") || PadKind.aynByLetter("AYN", "AYN Thor", " 1 "), false, "AYN's Xbox style: by position");
+        eq(PadKind.aynByLetter("samsung", "SM-F956B", "") || PadKind.aynByLetter("Retroid", "Retroid Pocket 5", ""), false, "not an AYN handheld");
+        eq(PadKind.aynStyle(), "", "no Controller style off Android");
+        eq(PadSetup.freshMap("thor", true), PadSetup.FACES_BY_LETTER, "AYN's own pad: face buttons by letter before any set-up");
+        eq(PadSetup.freshMap("thor", false) + PadSetup.freshMap("generic", true) + PadSetup.freshMap("xbox", true), "", "Xbox style, other pads: the host's default");
+        java.util.Map<String, String> thorEff = PadSetup.effective("", PadSetup.freshMap("thor", true)), thorParts = PadSetup.parts("thor", "");
+        eq(thorParts.get(PadSetup.sourceOf(thorEff, "A")), "east", "AYN's pad: the Switch's A is the right button");
+        eq(thorParts.get(PadSetup.sourceOf(thorEff, "B")), "south", "and B the bottom one");
+        eq(thorParts.get(PadSetup.sourceOf(thorEff, "X")), "north", "X the top one");
         String[] pos = {"BUTTON_Y", "BUTTON_B", "BUTTON_A", "BUTTON_X"};   // an Xbox pad: top Y, right B, bottom A, left X
         eq(PadSetup.faceMap(pos, PadSetup.XBOX, true), "BUTTON_Y=Y,BUTTON_B=B,BUTTON_A=A,BUTTON_X=X", "Xbox by label");
         eq(PadSetup.faceMap(pos, PadSetup.XBOX, false), "BUTTON_Y=X,BUTTON_B=A,BUTTON_A=B,BUTTON_X=Y", "Xbox by position, as on a Switch");
