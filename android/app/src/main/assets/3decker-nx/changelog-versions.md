@@ -1,5 +1,9 @@
 # Changelog de 3decker-NX
 
+## 1.5.2 (sin publicar)
+
+- **Controles:** un botón en pantalla puede quedar pulsado, repetir solo (turbo) o hacer una macro; el stick derecho se puede invertir (en controles y en pantalla); el botón Atrás de un control (por ejemplo Logitech F310) se puede asignar; y en Ajustes del juego › Controles, «Invertir movimiento» por eje del giroscopio y del acelerómetro. El giroscopio del teléfono sigue funcionando después de una suspensión larga, y amiibo tiene «Poner el siguiente del ciclo» (de Peanuts).
+
 ## 1.5.1 (2026-12-19)
 
 - **Borrar carpetas de guardado:** cuando un juego (de Switch 1 o Switch 2) intenta borrar una carpeta que todavía tiene archivos, recibe la respuesta de la consola (carpeta no vacía) y no un error desconocido, así puede borrarla por completo. Corrección tomada de Lichii.
