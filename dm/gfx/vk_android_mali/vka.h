@@ -374,6 +374,7 @@ typedef struct vka_img {
     uint8_t mali_astc_out;   // M9C-D: transcoded to ASTC 4x4 LDR when DM_VK_MALI_TEX_OUTPUT=1
     uint8_t gl_ahb;          // PEANUTS: the image of a GL texture's AHardwareBuffer, imported (vka_tex.c img_create_gl, vka_gl.c): GL draws its content
     uint64_t last_frame;
+    uint64_t wr_last; uint32_t wr_run;   // PEANUTS: the newest frame of a GPU write (0 = none) and its run of close written frames (vktl_gpu_wrote): whether the game draws it again (vktl_gpu_redrawn) (3DECKER-NX: d6c53de08)
     uint64_t linger;         // PEANUTS: the frame a GPU-drawn image's last texture object was finalized in, kept for one of the same storage and shape (vka_tex.c linger_*); 0 = not lingering
     uint64_t pool_frame;     // the last prune that found a live texture pool slot naming it (vka_tex_prune_locked): shaders may read it through the pool, so it is in use
     uint64_t last_fence;
@@ -436,10 +437,11 @@ typedef struct vka_img {
     // through (1 linear, 2 sRGB); rb_holds: how many of its holds are a readback's (they read no field of it unlocked: img_storage_upgrade does not count them)
     uint64_t rb_gen, rb_fence, rb_pgen, rb_pfence, rb_frame; uint8_t rb_rt, rb_redrawn, rb_pok, rb_srgb; uint16_t rb_holds;
     uint32_t smap_n;   // PEANUTS: its entries in the serial map (vka_smap.h vksm_del_im), under g_tmu
+    int32_t reg_id;    // the texture ID img_registered_locked last found it under (0: none), under g_tmu (3DECKER-NX: abda70601)
 } vka_img;
 // The image family and texel buffer switches (DM_VK_IMG_FAMILY, DM_VK_TBUF_STATIC) leave these as they were: the sizes and the offset below are
-// the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers
-_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 792 && __builtin_offsetof(vka_img, gl_ahb) == 270), "vka_imem / vka_img layout");   // Mali: 270 (its mali_bc_dec / mali_astc_out bytes come before gl_ahb)
+// the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 808 with wr_last, wr_run; 3DECKER-NX: d6c53de08)
+_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 808 && __builtin_offsetof(vka_img, gl_ahb) == 270), "vka_imem / vka_img layout");   // Mali: 270 (its mali_bc_dec / mali_astc_out bytes come before gl_ahb)
 // PEANUTS begin: resolution scale (DM_RES_SCALE, live: vka_rs_live): vka_resscale.h the arithmetic, vka_resscale.inc (in vka_tex.c) the images and what the rest is for
 #include "vka_resscale.h"
 #include "vka_imgdecl.h"   // PEANUTS: the formats its shader images declare (vka_shader.c, vka_draw.c)

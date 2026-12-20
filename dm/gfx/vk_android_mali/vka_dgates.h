@@ -4,7 +4,10 @@
     X("DM_VK_IMG_DECL_REMAKE", 1u, 0) \
     X("DM_VK_IMG_DEAD", 2u, 0) \
     X("DM_VK_TEX_LINGER_FRESH", 2u, 0) \
+    X("DM_VK_IMG_GPU_ONCE", 3u, 0) \
     X("DM_VK_GUEST_SPV_STRIDES", 4u, 0) \
     X("DM_VK_GUEST_SURFACE_CAPS", 4u, 0) \
+    X("DM_VK_PRESENT_CATCH_UP", 4u, 0) \
     X("DM_VK_UBO_NONUNIFORM", 4u, 0)
 // 3DECKER-NX: from our vk_android: the three guest Vulkan gates (Super Mario Galaxy's fixes, epoch 4) added by hand for the Mali engine's vka_guest.c
+// 3DECKER-NX: DM_VK_IMG_GPU_ONCE (d6c53de08) and DM_VK_PRESENT_CATCH_UP (abda70601) as the standard tree, also by hand

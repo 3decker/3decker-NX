@@ -1399,6 +1399,7 @@ static int present_one(const pq_item *it) {
             // PEANUTS(upstream-candidate): honor the compositor queue deadline, not merely a future desired-present timestamp.
             uint64_t lead = VKA_ENV("DM_VK_PRESENT_DEADLINE", 1) ? atomic_load_explicit(&g_presentation_deadline, memory_order_relaxed) : 0;
             if (g_fg_on && (it->ticket & 0x80000000ull)) lead += 4000000ull;   /* F1E: 4ms GPU headroom for ZeroFG compute before gen frame's deadline */
+            if (VKA_ENV("DM_VK_PRESENT_CATCH_UP", 1)) vkgrid_catch_up(&g_grid, g_panel.period, per, now_ns(), lead);   // 3DECKER-NX: as the standard tree (abda70601; a default gate, epoch 4; the lead the deadline below takes)
             grid = vkgrid_next_deadline(&g_grid, g_panel.last, g_panel.period, per, now_ns(), lead, &late);
             if (grid) {
                 want = grid - g_panel.period / 2; g_last_desired = 0;
