@@ -52,9 +52,9 @@ final class FollowUp {
             byN.put(f[0], f);
         }
         if (r.length() == 0) return;
-        String q = URL + "?r=" + r;
+        String pairs = r.toString();
         new Thread(() -> {
-            String[] got = get(q);
+            String[] got = check(pairs);
             if (got == null) return;
             // the hour starts only when there was nothing to show: a question shown and lost (the app closed, the phone folded) comes back at the next start
             boolean[] shown = {false};
@@ -135,14 +135,30 @@ final class FollowUp {
         } catch (org.json.JSONException | NumberFormatException e) { return "{}"; }
     }
 
-    /** GET with the app's header: {body}, or null when there is no answer */
-    private static String[] get(String url) {
+    /** The questions on these reports ("n.key,n.key"): the keys go in a POST body (POST /followup/check), not in a URL that logs keep;
+     *  a Worker without that route (404) is asked the 1.5.4 way, GET /followup?r= */
+    private static String[] check(String pairs) {
+        int[] code = {0};
+        String[] got = fetch(URL + "/check", "{\"r\":" + org.json.JSONObject.quote(pairs) + "}", code);
+        return got == null && code[0] == 404 ? fetch(URL + "?r=" + pairs, null, code) : got;
+    }
+
+    /** GET (body null) or POST with the app's header: {answer}, or null when there is none (code[0]: the HTTP status, 0 when none came) */
+    private static String[] fetch(String url, String body, int[] code) {
         try {
             java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
             c.setConnectTimeout(10_000); c.setReadTimeout(20_000);
             c.setRequestProperty("X-3decker-NX", "1");
             c.setRequestProperty("User-Agent", "3decker-NX/" + BuildConfig.VERSION_NAME);
-            if (c.getResponseCode() != 200) { c.disconnect(); return null; }
+            if (body != null) {
+                byte[] b = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                c.setRequestMethod("POST"); c.setDoOutput(true);
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                c.setFixedLengthStreamingMode(b.length);
+                try (java.io.OutputStream o = c.getOutputStream()) { o.write(b); }
+            }
+            code[0] = c.getResponseCode();
+            if (code[0] != 200) { c.disconnect(); return null; }
             try (java.io.InputStream i = c.getInputStream()) {
                 java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r;
                 while ((r = i.read(buf)) > 0 && out.size() < 65536) out.write(buf, 0, r);
