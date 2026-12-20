@@ -89,6 +89,46 @@ final class PadMap {
         for (int i = 0; i < STANDARD; i++) set[i] = true;
     }
 
+    /**
+     * Quick face layouts (from BananaNative, MIT, commit 9362bc00a "per-controller button mappings and quick face-layout presets"): PRESET_SWITCH is the
+     * host's default by position (Android's bottom / right / left / top are B / A / Y / X), PRESET_XBOX_ABXY all four by label (bottom is A, right B, left X,
+     * top Y), PRESET_XBOX_AB A and B by label with X and Y by position.
+     */
+    static final int PRESET_SWITCH = 0, PRESET_XBOX_ABXY = 1, PRESET_XBOX_AB = 2;
+    private static final int[][] FACE_PRESETS = {{1, 0, 3, 2}, {0, 1, 2, 3}, {0, 1, 3, 2}};
+
+    /**
+     * Sets the four face buttons (BUTTON_A, B, X, Y) to a quick layout. Unlike BananaNative's, every Switch button stays on one button: another standard source
+     * that pressed one of the face layout's Switch buttons takes a Switch button no standard source presses any more (the lowest such), and C, Z or Back
+     * pressing one gives it up
+     */
+    void applyFacePreset(int preset) {
+        if (preset < PRESET_SWITCH || preset > PRESET_XBOX_AB) return;
+        int[] f = FACE_PRESETS[preset];
+        for (int i = 0; i < 4; i++) target[i] = f[i];
+        for (int i = 4; i < SOURCES.length; i++) {
+            if (target[i] < 0 || target[i] > 3) continue;
+            if (i >= STANDARD) { target[i] = NONE; set[i] = false; continue; }
+            target[i] = NONE;
+            for (int sw = 4; sw < SWITCH.length && target[i] == NONE; sw++) {
+                boolean used = false;
+                for (int j = 0; j < STANDARD; j++) if (target[j] == sw) used = true;
+                if (!used) target[i] = sw;
+            }
+        }
+        for (int i = 0; i < STANDARD; i++) set[i] = true;
+    }
+
+    /** The quick layout the face buttons are on now, -1 for none of them */
+    int facePreset() {
+        for (int p = 0; p < FACE_PRESETS.length; p++) {
+            boolean same = true;
+            for (int i = 0; i < 4; i++) if (target[i] != FACE_PRESETS[p][i]) same = false;
+            if (same) return p;
+        }
+        return -1;
+    }
+
     /** The sources that press Switch button sw, their names joined ("BUTTON_B"), "nothing" when none */
     String pressedBy(int sw) {
         StringBuilder b = new StringBuilder();

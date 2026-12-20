@@ -3903,3 +3903,8 @@ Copy saved	Copia guardada
 Copy not saved	Copia no guardada
 The .zip could not be written there.	No se pudo escribir el .zip ahí.
 Your saves are copied first to {}	Antes se copian tus partidas a {}
+# Button mapping: quick face layouts (after BananaNative)
+Quick layouts for the A, B, X and Y buttons:	Diseños rápidos para los botones A, B, X e Y:
+Switch (B/A, Y/X)	Switch (B/A, Y/X)
+Xbox (A/B, X/Y)	Xbox (A/B, X/Y)
+Xbox A/B	Xbox A/B

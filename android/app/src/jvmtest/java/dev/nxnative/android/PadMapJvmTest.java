@@ -37,6 +37,30 @@ public final class PadMapJvmTest {
         check(PadMap.summary("BUTTON_A=B").equals("Custom (as the default)"), "summary unchanged");
         check(PadMap.gameLabel(false, "").equals("As in Settings: no buttons moved") && PadMap.gameLabel(false, "BUTTON_A=A,BUTTON_B=B").equals("As in Settings: Custom (2 buttons moved)")
               && PadMap.gameLabel(true, "").equals("Default"), "a game's row names where its mapping comes from, never Default · Default");
+
+        // Quick face layouts (after BananaNative's 9362bc00a), every Switch button kept on one button
+        PadMap p = PadMap.parse("BUTTON_L1=R,BUTTON_R1=L", 0);
+        p.applyFacePreset(PadMap.PRESET_XBOX_ABXY);
+        check(p.target[0] == 0 && p.target[1] == 1 && p.target[2] == 2 && p.target[3] == 3 && p.facePreset() == PadMap.PRESET_XBOX_ABXY, "Xbox: all four by label");
+        check(p.target[PadMap.source("BUTTON_L1")] == 7 && p.target[PadMap.source("BUTTON_R1")] == 6, "a preset keeps the shoulders");
+        p.applyFacePreset(PadMap.PRESET_XBOX_AB);
+        check(p.target[0] == 0 && p.target[1] == 1 && p.target[2] == 3 && p.target[3] == 2 && p.facePreset() == PadMap.PRESET_XBOX_AB, "Xbox A/B");
+        p.applyFacePreset(PadMap.PRESET_SWITCH);
+        check(p.target[0] == 1 && p.target[1] == 0 && p.target[2] == 3 && p.target[3] == 2 && p.facePreset() == PadMap.PRESET_SWITCH, "Switch: by position");
+        for (int sw = 0; sw < 16; sw++) { int n = 0; for (int i = 0; i < PadMap.STANDARD; i++) if (p.target[i] == sw) n++; check(n == 1, "a preset keeps every Switch button on one button: " + sw); }
+        check(PadMap.parse(p.spec(), 0).spec().equals(p.spec()) && p.spec().split(",").length == PadMap.STANDARD, "a preset's spec round-trips");
+        p.applyFacePreset(7);
+        check(p.facePreset() == PadMap.PRESET_SWITCH, "an unknown preset changes nothing");
+
+        PadMap l1a = PadMap.defaults(0);
+        l1a.assign(PadMap.source("BUTTON_L1"), 0);   // L1 presses A; the right button (A before) takes L
+        l1a.assign(PadMap.source("BUTTON_C"), 3);    // C presses Y; the left button gives it up
+        l1a.applyFacePreset(PadMap.PRESET_XBOX_ABXY);
+        check(l1a.target[0] == 0 && l1a.target[1] == 1 && l1a.target[2] == 2 && l1a.target[3] == 3, "the face buttons as the preset says");
+        check(l1a.target[PadMap.source("BUTTON_L1")] == 6, "L1 gives A up and takes L, which no button pressed any more: " + l1a.spec());
+        check(l1a.target[PadMap.source("BUTTON_C")] == PadMap.NONE && !l1a.spec().contains("BUTTON_C"), "C gives Y up: " + l1a.spec());
+        for (int sw = 0; sw < 16; sw++) { int n = 0; for (int t : l1a.target) if (t == sw) n++; check(n == 1, "one button each after a preset: " + sw); }
+        check(PadMap.defaults(0).facePreset() == PadMap.PRESET_SWITCH && PadMap.parse("BUTTON_A=X", 0).facePreset() == -1, "facePreset of the default and of a custom map");
         System.out.println("ok");
     }
 }

@@ -37,12 +37,37 @@ final class PadMapUi {
         return PadMap.gameLabel(Prefs.ownPadMap(a, titleId), Prefs.padMap(a, titleId));
     }
 
+    /**
+     * One-tap face layouts over the editor's map (PadMap.applyFacePreset), from BananaNative (MIT, commit 9362bc00a): Switch (the bottom button is B, as on a
+     * Switch), Xbox (all four by the Xbox labels: the bottom button is A) and Xbox A/B (A and B by label, X and Y by position). Nothing is kept until Save
+     */
+    private static android.widget.HorizontalScrollView presetBar(Activity a, PadMap m, Runnable refresh) {
+        android.widget.LinearLayout row = new android.widget.LinearLayout(a);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        String[] names = {"Switch (B/A, Y/X)", "Xbox (A/B, X/Y)", "Xbox A/B"};
+        int[] presets = {PadMap.PRESET_SWITCH, PadMap.PRESET_XBOX_ABXY, PadMap.PRESET_XBOX_AB};
+        for (int i = 0; i < names.length; i++) {
+            int preset = presets[i];
+            android.widget.Button b = Ui.button(a, names[i], Ui.Kind.TONAL, v -> { m.applyFacePreset(preset); refresh.run(); });
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.setMarginStart(Ui.dp(a, 8));
+            row.addView(b, lp);
+        }
+        android.widget.HorizontalScrollView hsv = new android.widget.HorizontalScrollView(a);
+        hsv.setHorizontalScrollBarEnabled(false);
+        hsv.addView(row);
+        return hsv;
+    }
+
     private static void edit(Activity a, String title, String note, String spec, int labelled, Consumer<String> save, String resetName, Runnable reset) {
         PadMap m = PadMap.parse(spec, labelled);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text(note + " Tap a Switch button, then press the controller button for it.");
         Ui.Setting[] rows = new Ui.Setting[PadMap.SWITCH.length];
         Runnable refresh = () -> { for (int sw : PadMap.EDIT_ORDER) rows[sw].value("Controller: " + m.pressedBy(sw)); };
+        box.text("Quick layouts for the A, B, X and Y buttons:");
+        box.row(presetBar(a, m, refresh));
         for (int sw : PadMap.EDIT_ORDER) {
             rows[sw] = new Ui.Setting(a, "🎮", "Switch " + PadMap.SWITCH_NAMES[sw], v -> capture(a, sw, src -> { m.assign(src, sw); refresh.run(); })).chevron(a);
             box.row(rows[sw].view);
