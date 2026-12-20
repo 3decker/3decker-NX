@@ -268,7 +268,16 @@ static int img_path(const char *p, int *mi, int64_t *k) {
         char normed[1024]; const char *rest = c + 1; *mi = i;
         if (strstr(rest, "/.")) { if (!norm_rest(rest, normed, sizeof normed)) { *k = -1; return 1; } rest = normed; }
         char ov[1024]; if (g_mnt[i].overlay[0] && rom_overlay_path(&g_mnt[i], rest, ov, sizeof ov)) return 0;
-        *k = img_find(g_mnt[i].img, rest); return 1;
+        *k = img_find(g_mnt[i].img, rest);
+        // REDengine 3 (The Witcher 3 Switch 2 Edition): the game reads its startup options at bin/commandline.txt and, failing that, loops in SleepThread before its first
+        // frame; the NUP has them at the RomFS root. In an image with the REDengine Switch 2 shader cache, a missing bin/commandline.txt is the root file (a file at the
+        // asked path wins). Android reads the image as it is, so upstream's packer staging (build_ipa_from_nsp.py packed_romfs) is done here at the lookup (350)
+        if (*k < 0) { const char *r = rest; while (*r == '/') r++;
+            if (!strcmp(r, "bin/commandline.txt") && img_find(g_mnt[i].img, "content/content0/shaderswitch2.cache") >= 0) {
+                int64_t rk = img_find(g_mnt[i].img, "commandline.txt");
+                if (rk >= 0) { static int said; if (!said++) LOG("fs: REDengine startup options: bin/commandline.txt is the RomFS root's commandline.txt"); *k = rk; errno = 0; }
+            } }
+        return 1;
     }
     return 0;
 }
@@ -1147,12 +1156,7 @@ static int64_t img_serve(mount_t *m, int64_t k, const char *path) {
             got_header = m->img->reader(m->img->aux, ent->a, 0, h, sizeof h) == sizeof h;
         } else if (f & IMG_ENT_ZSTD) {
             char why[400] = "";
-            const uint8_t *zbytes = nup_z_get(m->img, ent->a, why, sizeof why);
-            if (zbytes) {
-                memcpy(h, zbytes, 4);
-                nup_z_put(m->img, ent->a);
-                got_header = 1;
-            }
+            got_header = nup_z_read(m->img, ent->a, 0, h, 4, why, sizeof why);
         } else {
             got_header = romfs_image_read(m->img->fd, h, 4, (off_t)ent->a);
         }
@@ -1183,9 +1187,9 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
             LOG("[RED] fs %s is marked damaged in its image (it failed a hash check when the image was made); its bytes may be wrong", path);
         if ((k = img_serve(&g_mnt[mi], k, path)) < 0) return RES_PATH_NOT_FOUND;
         ent = &g_mnt[mi].img->e[k];
-        if (img_flags(ent) & IMG_ENT_ZSTD) {   // a compressed file of a NUP package: decompressed now, held until CloseFile
+        if (img_flags(ent) & IMG_ENT_ZSTD) {   // a compressed file of a NUP package: decompressed now and held until CloseFile, or read by blocks (nup_z_open)
             char why[400] = "";
-            if (!nup_z_get(g_mnt[mi].img, ent->a, why, sizeof why)) { LOG("[RED] fs %s: cannot decompress it from %s: %s", path, ((nup_aux *)g_mnt[mi].img->aux)->what, why); return RES_FAIL; }
+            if (!nup_z_open(g_mnt[mi].img, ent->a, why, sizeof why)) { LOG("[RED] fs %s: cannot decompress it from %s: %s", path, ((nup_aux *)g_mnt[mi].img->aux)->what, why); return RES_FAIL; }
         }
         *out = FH_OUT(IMG_HANDLE(mi, k));
         fs_stat_note(0, fst0, 0);
@@ -1222,13 +1226,10 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
         fd = image->fd; base = (int64_t)x->a;
         sz = off < 0 || (uint64_t)off >= x->b ? 0 : (size_t)(x->b - off) < sz ? (size_t)(x->b - off) : sz;
         if (sz && (img_flags(x) & IMG_ENT_ZSTD)) {
-            // Keep a reference through the copy even if the game closed its handle. All readers share the accounting below.
+            // nup_z_read holds the bytes through the copy even if the game closed its handle. All readers share the accounting below.
             char why[400] = "";
-            const uint8_t *src = nup_z_get(image, x->a, why, sizeof why);
-            if (!src) { LOG("[RED] fs ReadFile: cannot decompress a file of %s: %s", ((nup_aux *)image->aux)->what, why); return RES_FAIL; }
             dm_guest_write_prepare(buf, sz);
-            memcpy(buf, src + off, sz);
-            nup_z_put(image, x->a);
+            if (!nup_z_read(image, x->a, (uint64_t)off, buf, sz, why, sizeof why)) { LOG("[RED] fs ReadFile: cannot decompress a file of %s: %s", ((nup_aux *)image->aux)->what, why); return RES_FAIL; }
             got = sz;
         }
     }
@@ -1313,7 +1314,7 @@ HLE_FORCE("_ZN2nn2fs9FlushFileENS0_10FileHandleE", "fsp-srv; host writes are alr
 HLE_FORCE("_ZN2nn2fs9CloseFileENS0_10FileHandleE", "fsp-srv → close(2)", void, h_fs_CloseFile, uint64_t h) { dm_thread_service_request(); h = FH_IN(h);
     if (h && IMG_H(h)) {   // an image entry holds no descriptor; a compressed NUP file gives back the bytes its open held
         const img_ent *x = &g_mnt[IMG_M(h)].img->e[IMG_K(h)];
-        if (img_flags(x) & IMG_ENT_ZSTD) nup_z_put(g_mnt[IMG_M(h)].img, x->a);
+        if (img_flags(x) & IMG_ENT_ZSTD) nup_z_close(g_mnt[IMG_M(h)].img, x->a);
         return; }
     if (!h) return;   // the null handle after a failed open (see ReadFile): do not touch fd 0
     g_fmode[(int)h & 0xffff] = 0; atomic_store(&g_ftxn[(int)h & 0xffff], 0);
@@ -1329,6 +1330,9 @@ HLE_FORCE("_ZN2nn2fs15GetFileOpenModeENS0_10FileHandleE", "fsp-srv; the open mod
 // again; the archive's size does not change, so its own tables stay valid. The result is served as a zstd frame of raw blocks from a memfd
 #ifdef DM_NUP_ZSTD
 #include <sys/mman.h>
+#if defined(__linux__)
+#include <sys/syscall.h>
+#endif
 unsigned long long ZSTD_getFrameContentSize(const void *src, size_t src_size);
 static const uint8_t LB_KEY[4] = {0xa6, 0x01, 0x85, 0x02};
 static uint32_t lb_be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
@@ -1460,7 +1464,8 @@ static __thread int g_labels_busy;
 // An anonymous file for the patched archive: a memfd on Linux and Android; elsewhere (the Mac host has no memfd_create) an unlinked temporary file
 static int lb_anon_fd(void) {
 #ifdef __linux__
-    return memfd_create("xbox-labels", MFD_CLOEXEC);
+    // The system call itself: bionic declares memfd_create only from API 30, and the Mali and Legacy builds target Android 10 (API 29), whose kernels have it
+    return (int)syscall(__NR_memfd_create, "xbox-labels", MFD_CLOEXEC);
 #else
     const char *td = getenv("TMPDIR"); char t[1024];
     if (snprintf(t, sizeof t, "%s/xbox-labels-XXXXXX", td && *td ? td : "/tmp") >= (int)sizeof t) return -1;

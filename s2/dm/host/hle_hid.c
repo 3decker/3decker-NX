@@ -1215,6 +1215,13 @@ HLE_FORCE("_ZN2nn3hid14GetMouseStatesEPNS0_10MouseStateEi", "mouse states: 0 ent
 HLE_FORCE("_ZN2nn3hid13GetMouseStateEPNS0_10MouseStateE", "mouse state: not connected (MouseState 0x28 bytes zeroed)", void, h_hid_MouseState, void *s) {
     memset(s, 0, 0x28); ((int64_t *)s)[0] = atomic_fetch_add(&g_sampling, 1) + 1;
 }
+// The same mouse by handle (Switch 2 SDKs; The Witcher 3's Switch 2 Edition, main+0x32f000, right before its first load): the SDK's InitializeMouse(handle) opens the hid service
+// itself, which the host does not serve (abort 0xe15). Handle 0 is the standard mouse, 1 the debug one, as the SDK makes them (utility::GetMouseHandle)
+HLE_FORCE("_ZN2nn3hid14GetMouseHandleEv", "mouse handle: 0, the standard mouse", uint32_t, h_hid_MouseHandle, void) { return 0; }
+HLE_FORCE("_ZN2nn3hid15InitializeMouseERKNS0_11MouseHandleE", "mouse by handle; not provided by the host", void, h_hid_InitMouseH, const uint32_t *h) { (void)h; }
+HLE_FORCE("_ZN2nn3hid13FinalizeMouseERKNS0_11MouseHandleE", "mouse by handle: nothing to release", void, h_hid_FiniMouseH, const uint32_t *h) { (void)h; }
+HLE_FORCE("_ZN2nn3hid14GetMouseStatesEPNS0_10MouseStateEiRKNS0_11MouseHandleE", "mouse states by handle: 0 entries", int, h_hid_MouseStatesH, void *out, int n, const uint32_t *h) { (void)out; (void)n; (void)h; return 0; }
+HLE_FORCE("_ZN2nn3hid13GetMouseStateEPNS0_10MouseStateERKNS0_11MouseHandleE", "mouse state by handle: not connected (MouseState 0x28 bytes zeroed)", void, h_hid_MouseStateH, void *s, const uint32_t *h) { (void)h; h_hid_MouseState(s); }
 HLE_FORCE("_ZN2nn3hid18InitializeKeyboardEv", "keyboard; not provided by the host", void, h_hid_InitKbd, void) {}
 HLE_FORCE("_ZN2nn3hid16GetKeyboardStateEPNS0_13KeyboardStateE", "keyboard state: not connected (KeyboardState 0x30 bytes zeroed)", void, h_hid_KbdState, void *s) {
     memset(s, 0, 0x30); ((int64_t *)s)[0] = atomic_fetch_add(&g_sampling, 1) + 1;
