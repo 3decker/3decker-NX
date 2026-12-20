@@ -61,7 +61,7 @@ final class SaveBulk {
         box.row(new Ui.Setting(a, "📦", "Export all saves", v -> { d[0].dismiss(); exportPick(a); })
                 .value("One .zip with every game's save, in a place you pick").chevron(a).view);
         box.row(new Ui.Setting(a, "📥", "Import from another emulator", v -> { d[0].dismiss(); importPick(a); })
-                .value("Eden, yuzu, Citron or Sudachi: pick its save folder, and the app finds your games' saves").chevron(a).view);
+                .value("Another Switch 1 emulator: pick its save folder (nand › user › save), and the app finds your games' saves").chevron(a).view);
         box.row(new Ui.Setting(a, "🛟", "Backups before updates", v -> { d[0].dismiss(); UpdateSavesUi.sheet(a); })
                 .value("Your saves are copied before each in-app update").chevron(a).view);   // UpdateSavesUi
         d[0] = Ui.sheet(a, "Saves of every game", box).setNegativeButton("Close", null).show();
@@ -130,8 +130,8 @@ final class SaveBulk {
                     return;
                 }
                 String msg = done.isEmpty() ? "No game has a save yet, so the .zip is empty."
-                        : done.size() + (done.size() == 1 ? " game's save" : " games' saves") + ", " + fb[0] + " files, " + SaveStore.size(fb[1]) + ". The .zip keeps the folders of "
-                        + "Eden and yuzu, so a game's Import save, Import from another emulator, or another emulator can read it back.";
+                        : done.size() + (done.size() == 1 ? " game's save" : " games' saves") + ", " + fb[0] + " files, " + SaveStore.size(fb[1]) + ". The .zip uses the usual "
+                        + "Switch 1 emulator save folders, so a game's Import save, Import from another emulator, or another emulator can read it back.";
                 Ui.explain(a, "Saves exported", msg, (skipped.isEmpty() ? "" : "Left out:\n" + String.join("\n", skipped) + "\n\n") + String.join("\n", done))
                         .setPositiveButton("OK", null).show();
             });
@@ -160,11 +160,11 @@ final class SaveBulk {
     static void importPick(MainActivity a) {
         if (games(a).isEmpty()) { a.error("No games yet. Add your games first: the app looks for the saves of the games in your library."); return; }
         new dev.peanuts.ui.Sheet(a).setTitle("Import from another emulator")
-                .setMessage("Pick the emulator's save folder: in Eden, yuzu, Citron or Sudachi it is nand › user › save. Its nand folder, or one user's folder in it, "
+                .setMessage("Pick the emulator's save folder: in most Switch 1 emulators it is nand › user › save. Its nand folder, or one user's folder in it, "
                         + "works too. The app finds the saves of the games in your library and asks before it changes any. Each current save is backed up first.\n\n"
                         + "Android lets no app open another app's own data folder. If the picker cannot reach the emulator's folder, use the emulator's own "
                         + "Open user folder or export, or copy its save folder somewhere the picker reaches.\n\n"
-                        + "Ryujinx keeps saves by number, not by game: import a Ryujinx save from the game's own Saves tab › Import save.")
+                        + "Some emulators keep saves by number, not by game: import such a save from the game's own Saves tab › Import save.")
                 .setPositiveButton("Pick the folder", (x, y) -> a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_EMULATOR))
                 .setNegativeButton("Cancel", null).show();
     }

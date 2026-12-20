@@ -111,7 +111,7 @@ public final class BuiltWith {
 
     /** What the OLD chip says when tapped; null for any other kind */
     public static String warning(Result r) {
-        return r == null || r.kind != Kind.OLD ? null : "This game's graphics were prepared with Peanuts Native " + r.release
+        return r == null || r.kind != Kind.OLD ? null : "This game's graphics were prepared with app version " + r.release
                 + ". It still plays, but it misses the graphics fixes since then. Rebuild it to get them.";
     }
 

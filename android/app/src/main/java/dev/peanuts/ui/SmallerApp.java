@@ -62,8 +62,8 @@ final class SmallerApp {
     private static void ask(Activity a, int built, long bytes) {
         Sheet.Body box = new Sheet.Body(a);
         box.text((built == 1 ? "Your built game plays" : "Your " + built + " built games play") + " as before, also without internet.");
-        box.text("The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from Peanuts Native's "
-                + "releases on GitHub.");
+        box.text("The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from the kits "
+                + "release on GitHub.");
         box.note("Downloads run on Wi-Fi only. You can change it in Settings › App › Build kits.");
         AlertDialog.Builder b = PUi.sheet(a, "Your games stay as they are", box)
                 .setPositiveButton("Download for my games, " + BuildLogBundle.size(bytes), (d, w) -> {

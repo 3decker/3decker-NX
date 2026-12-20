@@ -160,7 +160,7 @@ final class KitsUi {
         wrap.text("A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded "
                 + "only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.");
         android.widget.Switch allow = new android.widget.Switch(a);
-        allow.setText(PUi.joined("Download mod kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded"));
+        allow.setText(PUi.joined("Download mod kits", "From the kits release on GitHub. Off, nothing is downloaded"));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
         wrap.group(allow);
@@ -204,7 +204,7 @@ final class KitsUi {
         wrap.text("A game's build kit holds its shader list and fixes. Kept on the phone, a build starts at once and works without internet. "
                 + "Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.");
         android.widget.Switch allow = new android.widget.Switch(a);
-        allow.setText(PUi.joined("Download build kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file"));
+        allow.setText(PUi.joined("Download build kits", "From the kits release on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file"));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
         wrap.group(allow);
@@ -289,7 +289,7 @@ final class KitsUi {
     }
 
     /** Allow unsigned build kits' words: what it means, under the switch and in the question before it turns on */
-    static final String UNSIGNED_WARNING = "An unsigned build kit is a kit file no Peanuts Native release names, from someone else or made by you. The project has not checked it. "
+    static final String UNSIGNED_WARNING = "An unsigned build kit is a kit file no official kits release names, from someone else or made by you. The project has not checked it. "
             + "It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, "
             + "for that game only. Each kit file asks before it is used, "
             + "and games that use one say Unsigned kit on their card, their page and in their logs.";

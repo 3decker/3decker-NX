@@ -27,7 +27,7 @@ public final class PlayerWords {
         PANEL.put("Applies at the next start (this run takes no live changes: DM_CTL is off).", "Applies at the next start.");   // SidePanel
         PANEL.put("This build has no frame rate cap.", "This version of the app has no frame rate cap.");                         // SidePanel.refresh
         PANEL.put("Not in this build (built with -PnxLsfg=false).", "Not in this version of the app.");                           // Lsfg.rows
-        PANEL.put("Mode: performance (the only shader set Eden's LSFG uses)", "Mode: performance.");                              // Lsfg.rows
+        PANEL.put("Mode: performance (the only shader set this frame generation uses)", "Mode: performance.");                              // Lsfg.rows
     }
 
     /** A line of the in-game menu in player words; the line itself when there is none for it */

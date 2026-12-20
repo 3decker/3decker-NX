@@ -32,4 +32,4 @@ Nothing on Android yet. seedds' Mac run (Apple M6, macOS 27.2.1): the North Amer
 
 - Not booted on a phone. To check first: the plugin's load (`jit::CreateJitEnvironment` line), the first `jit::GenerateCode` lines after a title is selected, and whether the code the plugin writes runs (a crash in the code memory is outside every module, so `addr2line` has no symbol for it).
 - The plugin's output runs as it is, without the rewriter: seedds' Mac run of Donkey Kong 64 (the same native code, 23.3 MiB generated in 29 ms) shows it needs nothing from the rewriter there.
-- Other catalogue titles, suspend points and multiplayer are untested in seedds too.
+- Other catalogue titles, suspend points and multiplayer are untested.

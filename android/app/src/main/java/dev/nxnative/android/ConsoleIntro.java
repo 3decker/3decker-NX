@@ -30,7 +30,7 @@ final class ConsoleIntro {
      */
     static String switchText(boolean two, boolean es) {
         String head = two
-                ? (es ? "Asterwake corre los juegos de Switch 2 dentro de 3decker-NX, con su propia lista, ajustes y compilaciones." : "Asterwake runs Switch 2 games inside 3decker-NX, with its own list, settings and builds.")
+                ? (es ? "Los juegos de Switch 2 corren en su propia sección de 3decker-NX, con su lista, ajustes y compilaciones." : "Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.")
                 : (es ? "3decker-NX compila cada juego de Switch para tu teléfono la primera vez, y luego lo juega." : "3decker-NX builds each Switch game for your phone the first time, then plays it.");
         String files = es ? "Un juego puede ser un .nsp, .nsz, .xci, .xcz, un .nup o una carpeta de dump."
                 : "A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.";
@@ -66,8 +66,7 @@ final class ConsoleIntro {
                         + "\n\nTo add games tap Add games, at the bottom right: install a .cia, or choose your games folder (a .3ds, .cci or .cia there shows in the list without installing it). An encrypted .cia or .3ds (even only its manual) needs your own 3DS's keys: your aes_keys.txt in Azahar's sysdata folder. Nintendo DS games (.nds) do not run here.";
                 add = es ? "En la siguiente pantalla toca Agregar carpeta de juegos (Add games folder) y elige la carpeta donde tienes tus juegos." : "On the next screen, tap Add games folder and pick the folder with your games.";
         }
-        String who = key.equals(GC) ? "Dolphin" : key.equals(WIIU) ? "Cemu" : "Azahar";
-        String head = es ? who + " corre estos juegos dentro de 3decker-NX, con sus propias pantallas y ajustes." : who + " runs these games inside 3decker-NX, with its own screens and settings.";
+        String head = es ? "Estos juegos corren en su propia sección de 3decker-NX, con sus propias pantallas y ajustes." : "These games run in their own part of 3decker-NX, with their own screens and settings.";   // 3DECKER-NX: by the console, not the other project's name
         String own = es ? "Los juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos." : "Games must be dumps of games you own. The app neither comes with games nor downloads them.";
         return head + "\n\n" + files + "\n\n" + own + "\n\n" + add + extra;
     }

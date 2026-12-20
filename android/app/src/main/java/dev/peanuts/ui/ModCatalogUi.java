@@ -50,7 +50,7 @@ public final class ModCatalogUi {
     public static View row(Activity a, ModKitUi.Row row, String titleId, String gameName, String gameDir, String packDir, File modsDir, boolean enabled) {
         List<ModCatalog.Entry> all = catalog(a, titleId);
         if (all.isEmpty()) return null;
-        View v = row.make(all.size() == 1 ? all.get(0).name + ", tested in Peanuts Native" : all.size() + " mods tested in Peanuts Native",
+        View v = row.make(all.size() == 1 ? all.get(0).name + ", tested" : all.size() + " tested mods",
                 Feel.row(x -> { if (!dev.peanuts.mods.CheatsPage.getMods()) Toasts.makeText(a, "Open the game's Mods & Cheats again to get mods.", Toast.LENGTH_LONG).show(); }));
         v.setEnabled(enabled);
         v.setAlpha(enabled ? 1f : 0.5f);
@@ -72,7 +72,7 @@ public final class ModCatalogUi {
         Game g = new Game(titleId, gameName, gameVersion, gameDir, packDir, modsDir);
         List<ModCatalog.Entry> all = catalog(a, titleId);
         for (ModCatalog.Entry e : all) if (e.id.equals(entryId)) { entry(a, content, g, e); return; }
-        PUi.add(content, note(a, "Each mod comes from its makers' own site. Peanuts Native hosts none of them, and tried each on a device with the versions it names."), 12);
+        PUi.add(content, note(a, "Each mod comes from its makers' own site. This app hosts none of them; each was tried on a device with the versions it names."), 12);
         boolean wide = a.getResources().getConfiguration().screenWidthDp >= 720;
         LinearLayout pair = null;
         for (int i = 0; i < all.size(); i++) {
@@ -131,12 +131,12 @@ public final class ModCatalogUi {
         fact(a, facts, "download", "Comes from", "Its download page on " + host(src.link()) + ", in your browser. Add the zip with Add mod.", null);
         if (e.kit != null) fact(a, facts, "kit", "Mod kit", "Converts it for your version of " + g.name + " when you add it", null);
 
-        PUi.add(content, PUi.heading(a, "Tested in Peanuts Native"), 20);
+        PUi.add(content, PUi.heading(a, "Tested mods"), 20);
         List<ModCatalog.Status> tests = new java.util.ArrayList<>(e.status);
         tests.sort((x, y) -> dev.peanuts.build.KitNotes.compare(y.mod, x.mod));
         LinearLayout box = PUi.add(content, PUi.card(a), 8);
         for (ModCatalog.Status s : tests) PUi.add(box, PUi.body(a, said(s)), box.getChildCount() == 0 ? 0 : 10);
-        PUi.add(content, note(a, "Peanuts Native hosts none of these files. Get opens the makers' site in your browser."), 12);
+        PUi.add(content, note(a, "This app hosts none of these files. Get opens the makers' site in your browser."), 12);
     }
 
     private static void fact(Activity a, LinearLayout box, String icon, String label, String value, View.OnClickListener tap) {
@@ -229,7 +229,7 @@ public final class ModCatalogUi {
     private static void get(Activity a, Game g, ModCatalog.Entry e) {
         ModSource src = e.source();
         LinearLayout box = column(a);
-        PUi.add(box, PUi.body(a, e.name + " comes from its makers' site, " + host(src.link()) + ". Download it there, then open the download with Add mod, or share it with Peanuts Native."), 0);
+        PUi.add(box, PUi.body(a, e.name + " comes from its makers' site, " + host(src.link()) + ". Download it there, then open the download with Add mod, or share it with 3decker-NX."), 0);
         if (e.kit != null) PUi.add(box, PUi.small(a, "It was made for another version of " + g.name + ". Its mod kit converts it for yours when you add it."), 6);
         PUi.sheet(a, "Get " + e.name, box).setPositiveButton("Open the download page", (x, w) -> open(a, src.link())).setNegativeButton("Cancel", null).show();
     }

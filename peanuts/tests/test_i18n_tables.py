@@ -13,7 +13,8 @@ NEEDED = [
     'We need more information', 'The developer has a question about your report #{}:', 'Your answer (optional)',
     'Your answer is added to the public report on GitHub.', 'Write an answer or attach the log.',
     'Thank you! Your answer was added to report #{}.', 'Could not send it. It will be asked again at the next start.',
-    'Works in another app?', 'Where does it work?', 'Works in:', 'Its version (for example 1.2.0)', 'fps there (optional)', 'Another app',
+    'Works in another emulator?', 'Does it work in another emulator?', 'Yes, in another emulator', 'No, it does not work in another emulator either', 'I did not try',
+    'Its version (for example 1.2.0)', 'fps there (optional)',
     'Your saves, {}.', 'Their backups, {}.', 'The builds in the app\'s storage, {}. Every game builds again.',
     'The saves of the other consoles too:', 'Back them up first: they are not in Backup saves.',
 ]

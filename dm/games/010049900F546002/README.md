@@ -22,5 +22,5 @@ Not prepared or run on a phone here yet. On BananaNative (AYN Thor, Qualcomm's d
 
 ## Open
 
-- On Qualcomm's driver BananaNative saw Peach's dress, Mario's cap and the plane partly see-through at Delfino Airstrip; its later dual-source blending rewrite (`vkg_spv_dual`) is not ported here.
+- On Qualcomm's driver, Peach's dress, Mario's cap and the plane can look partly see-through at Delfino Airstrip; a later dual-source blending rewrite (`vkg_spv_dual`) is not ported here.
 - Super Mario Galaxy here needs `core_preempt lock_always` (Hagi's GX FIFO pointer raced between its threads); Sunshine runs on the same layer and may need it too if it crashes in GX code.

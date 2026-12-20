@@ -182,7 +182,7 @@ public final class MiiActivity extends Activity {
         TextView t = PUi.text(this, "Import Miis", 13, R.color.bn_text_2, 600);
         t.setPadding(0, PUi.dp(this, 6), 0, 0);
         c.addView(t, PUi.wrap());
-        TextView from = PUi.text(this, "From Eden, yuzu or Ryujinx", 11, R.color.bn_text_2, 400);
+        TextView from = PUi.text(this, "From another Switch 1 emulator", 11, R.color.bn_text_2, 400);
         from.setGravity(Gravity.CENTER);
         from.setPadding(PUi.dp(this, 6), PUi.dp(this, 2), PUi.dp(this, 6), 0);
         c.addView(from, PUi.wrap());
@@ -220,8 +220,8 @@ public final class MiiActivity extends Activity {
         List<MiiStore.Mii> add = found == 0 ? new java.util.ArrayList<>() : MiiImport.newOnes(miis, f.miis);
         android.app.AlertDialog.Builder b = new dev.peanuts.ui.Sheet(this);
         if (found == 0) {
-            b.setTitle("No Miis found").setMessage(file + " holds no Miis. Pick the Mii database of Eden, yuzu or Ryujinx: MiiDatabase.dat, in "
-                    + "nand/system/save/8000000000000030 (Eden shows its files in the picker under its own name). A zip of the emulator's exported user data "
+            b.setTitle("No Miis found").setMessage(file + " holds no Miis. Pick the Mii database of another Switch 1 emulator: MiiDatabase.dat, in "
+                    + "nand/system/save/8000000000000030 (some emulators show their files in the picker under their own name). A zip of the emulator's exported user data "
                     + "or a .charinfo file works too.").setPositiveButton("OK", null);
         } else if (add.isEmpty()) {
             b.setTitle("Nothing new").setMessage(miis.size() >= MiiStore.MAX_MIIS ? "There are already " + MiiStore.MAX_MIIS + " Miis. Delete some first."

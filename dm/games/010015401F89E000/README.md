@@ -41,4 +41,4 @@ Draft. The profile is built from the game files: the survey, the provisional pro
 - The system driver run; the memory peak and the `# guess` keys.
 - SDK 20.5.28, not the SDK 16 the host's NVN object sizes and API version were built on (`dm/games/01003DC0144B6000` and the rest): the sizes and the version the game passes to `nvn*` calls need checking one by one on the first run (`peanuts-docs/reference/nvn-objects.md`).
 - The smoke route (`smoke.tsv`): a video of a run with its log for the maintainers to write it from, or the route from the first device run.
-- A companion, if eden-duo-companions has one covering build `0943b1d2…`; not checked.
+- A companion, if the companion catalogue has one covering build `0943b1d2…`; not checked.

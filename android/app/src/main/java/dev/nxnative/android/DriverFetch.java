@@ -60,7 +60,7 @@ final class DriverFetch {
         {"Weab-chan/freedreno_turnip-CI", "Weab-chan Freedreno CI"},
         {"crueter/GameHub-8Elite-Drivers", "GameHub Adreno 8xx"},
         {"StevenMXZ/Adreno-Tools-Drivers", "StevenMXZ Turnip and Qualcomm"},
-        {"Alliance-Sky/turnip-peanuts-native", "Alliance-Sky Turnip for Peanuts"},   // 3DECKER-NX: A6xx/A7xx and A8xx zips, GPU-floor patch
+        {"Alliance-Sky/turnip-peanuts-native", "Turnip by Alliance-Sky (Adreno 6xx–8xx)"},   // 3DECKER-NX: A6xx/A7xx and A8xx zips, GPU-floor patch
         {"seph1709/turnip-a6xx-ubwc", "seph1709 Turnip for Adreno 6xx"},   // 3DECKER-NX: UBWC kept on (Adreno 6xx only)
         {"Balemuni/Balemunis-Aurora", "Balemuni Turnip"},   // PEANUTS: Android driver releases
         {"JimVulkan/mali-panvk", "PanVK for Mali"},   // PEANUTS: Android driver releases

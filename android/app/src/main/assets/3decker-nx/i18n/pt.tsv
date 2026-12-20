@@ -706,7 +706,7 @@ It holds no cheat ([Name] followed by code lines).	Não tem nenhuma trapaça ([N
 It is not a text file.	Não é um arquivo de texto.
 Not a cheats export: no cheat file and no toggles.json.	Não é uma exportação de trapaças: sem arquivo de trapaças e sem toggles.json.
 This game's build ID is not known yet: Prepare the game first.	O ID de versão deste jogo ainda é desconhecido: prepare o jogo primeiro.
-Atmosphère, Eden or Ryujinx cheats for this game's build: a .txt, a .zip or a folder	Cheats de Atmosphère, Eden ou Ryujinx para o build deste jogo: um .txt, um .zip ou uma pasta
+Atmosphère-format cheats for this game's build: a .txt, a .zip or a folder	Cheats no formato Atmosphère para o build deste jogo: um .txt, um .zip ou uma pasta
 Import cheat folder…	Importar pasta de trapaças…
 It could not be changed. Its files are as they were.	Não foi possível alterar. Os arquivos continuam como estavam.
 It could not be kept in the app's storage. Free some space and import it again.	Não foi possível guardar no armazenamento do app. Libere espaço e importe de novo.
@@ -897,7 +897,7 @@ Pick the pack folder (android-pack, with pack.tsv)	Escolha a pasta do pack (andr
 Pick your dump folder (with base/, and updates/ if any)	Escolha a pasta do seu dump (com base/, e updates/ se houver)
 Pick your game's .nup or .nsp file	Escolha o arquivo .nup ou .nsp do seu jogo
 Play without mods?	Jogar sem mods?
-Ported from Eden (GPL-3.0-or-later). Lossless.dll is yours; it is never part of the app.	Portado do Eden (GPL-3.0-or-later). O Lossless.dll é seu; nunca faz parte do app.
+Lossless.dll is your own file; it is never part of the app. License: Settings › About.	O Lossless.dll é um arquivo seu; nunca faz parte do app. Licença: Configurações › Sobre.
 Prepare shaders	Preparar shaders
 Ready · game code update paused	Pronto · atualização do código do jogo pausada
 Ready · game code update waits	Pronto · atualização do código do jogo aguardando
@@ -1359,7 +1359,7 @@ Rebuild now keeps what did not change.	Refazer agora mantém o que não mudou.
 The build kit for this game is not on this phone. Build the game again, so it is downloaded.	O kit de preparação deste jogo não está neste celular. Prepare o jogo de novo para que ele seja baixado.
 There is no internet now	Sem internet agora
 This file is not a kit this app knows, so it was not used.	Este arquivo não é um kit que este app conhece, então não foi usado.
-This file is not a mod kit this app knows, so it was not used. Download it from the Peanuts Native releases page, or connect once so the app can check newer kits.	Este arquivo não é um kit de mod que este app conhece, então não foi usado. Baixe-o na página de releases do Peanuts Native, ou conecte uma vez para o app verificar kits mais novos.
+This file is not a mod kit this app knows, so it was not used. Download it from the kits release page, or connect once so the app can check newer kits.	Este arquivo não é um kit de mod que este app conheça, então não foi usado. Baixe-o da página da publicação de kits, ou conecte-se uma vez para o app verificar kits mais novos.
 This unsigned build kit changed since you were asked, so it was not used.	Este kit de preparação sem assinatura mudou desde que você foi perguntado, então não foi usado.
 This unsigned build kit is no longer here. Pick the file again.	Este kit de preparação sem assinatura não está mais aqui. Escolha o arquivo de novo.
 Unsigned kit	Kit sem assinatura
@@ -1765,7 +1765,7 @@ Black	Preto
 Blue	Azul
 Brown	Marrom
 Duplicate	Duplicar
-From Eden, yuzu or Ryujinx	Do Eden, yuzu ou Ryujinx
+From another Switch 1 emulator	De outro emulador de Switch 1
 Games that ask for a Mii show yours first, then the six default Miis. A game started after a change sees it.	Jogos que pedem um Mii mostram os seus primeiro, depois os seis Miis padrão. Um jogo iniciado depois de uma mudança já a vê.
 Green	Verde
 Light blue	Azul-claro
@@ -2194,7 +2194,7 @@ Wait for the build	Aguarde a preparação
 When two mods that are on have the same file, the one higher in the list wins.	Quando dois mods ativos têm o mesmo arquivo, vence o que está mais acima na lista.
 Applies at the next start (this run takes no live changes: DM_CTL is off).	Vale no próximo início (esta sessão não aceita mudanças ao vivo: DM_CTL está desligado).
 Applies at the next start.	Vale no próximo início.
-Mode: performance (the only shader set Eden's LSFG uses)	Modo: desempenho (o único conjunto de shaders que o LSFG do Eden usa)
+Mode: performance (the only shader set this frame generation uses)	Modo: desempenho (o único conjunto de shaders que esta geração de quadros usa)
 Not in this version of the app.	Não está nesta versão do app.
 Now: adding frames.	Agora: adicionando quadros.
 Now: could not start. Share log has the details.	Agora: não conseguiu iniciar. Compartilhar log tem os detalhes.
@@ -2386,9 +2386,9 @@ Turnip builds, and Qualcomm's own drivers taken from other devices.	Versões do 
 Turnip built from Mesa every two weeks, with builds for some phones' quirks.	Turnip compilado do Mesa a cada duas semanas, com versões para as peculiaridades de alguns celulares.
 Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.	Versões de teste do Turnip voltadas para Adreno 8xx. O autor diz que são instáveis.
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip, o driver aberto do Mesa, em uma única versão para Adreno 6xx, 7xx e 8xx.
-Turnip tuned for Peanuts Native: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip ajustado para Peanuts Native: um zip para Adreno 6xx e 7xx, outro para Adreno 8xx. Mantém o piso de clock da GPU funcionando sem root.
+Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip ajustado para jogos de Switch 1: um zip para Adreno 6xx e 7xx, outro para Adreno 8xx. Mantém o piso de clock da GPU sem root.
 Turnip for Adreno 6xx only that keeps images compressed (UBWC): about 10 to 15% faster on those GPUs.	Turnip só para Adreno 6xx que mantém as imagens comprimidas (UBWC): cerca de 10 a 15% mais rápido nessas GPUs.
-Alliance-Sky Turnip for Peanuts	Turnip Alliance-Sky para Peanuts
+Turnip by Alliance-Sky (Adreno 6xx–8xx)	Turnip da Alliance-Sky (Adreno 6xx–8xx)
 seph1709 Turnip for Adreno 6xx	Turnip seph1709 para Adreno 6xx
 Cheat files	Arquivos de trapaças
 Cheats and mods you added from this device. A cheat works at once in the game, a mod from its next start.	Trapaças e mods que você adicionou deste aparelho. Uma trapaça funciona na hora no jogo, um mod a partir do próximo início.
@@ -2570,8 +2570,8 @@ Each game's kit when you build it	O kit de cada jogo quando você o prepara
 Fixed	Corrigido
 For all games	Para todos os jogos
 For my games	Para meus jogos
-From Peanuts Native's releases on GitHub. Off, nothing is downloaded	Das releases do Peanuts Native no GitHub. Desligado, nada é baixado
-From Peanuts Native's releases on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file	Das releases do Peanuts Native no GitHub. Desligado, nada é baixado, e um jogo só é preparado com um kit que já está aqui ou um arquivo de kit
+From the kits release on GitHub. Off, nothing is downloaded	Da publicação de kits no GitHub. Desligado, nada é baixado
+From the kits release on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file	Da publicação de kits no GitHub. Desligado, nada é baixado, e um jogo só compila com um kit que já esteja aqui ou com um arquivo de kit
 Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	Jogos que são preparados com um pegam o kit assinado de novo. Um jogo que só um kit não assinado adiciona deixa de aparecer a partir do próximo início. As preparações ficam.
 Go on	Continuar
 Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.	Kits de mod, que convertem um mod inteiro como CTGP Deluxe, são verificados junto.
@@ -2704,20 +2704,20 @@ Translating shaders	Traduzindo shaders
 Games need a PanVK build with placed memory maps, and not every build has them. Check the release notes for your GPU model.	Os jogos precisam de uma versão do PanVK com placed memory maps, e nem toda versão tem. Veja as notas de versão do modelo da sua GPU.
 Settings › GPU driver › Add a driver	Configurações › Driver da GPU › Adicionar um driver
 Comes from	Vem de
-Each mod comes from its makers' own site. Peanuts Native hosts none of them, and tried each on a device with the versions it names.	Cada mod vem do site dos próprios criadores. O Peanuts Native não hospeda nenhum deles, e testou cada um num aparelho com as versões que indica.
+Each mod comes from its makers' own site. This app hosts none of them; each was tried on a device with the versions it names.	Cada mod vem do site dos próprios criadores. Este app não hospeda nenhum; cada um foi testado num aparelho com as versões que indica.
 Its makers were asked, and allow more	Os criadores foram consultados e permitem mais
 License	Licença
 Needs a build with mods	Precisa de uma preparação com mods
 Open the game's Mods & Cheats again to get mods.	Abra Mods e Trapaças do jogo de novo para pegar mods.
-Peanuts Native hosts none of these files. Get opens the makers' site in your browser.	O Peanuts Native não hospeda nenhum destes arquivos. Obter abre o site dos criadores no seu navegador.
+This app hosts none of these files. Get opens the makers' site in your browser.	Este app não hospeda nenhum destes arquivos. Obter abre o site dos criadores no seu navegador.
 Site	Site
-Tested in Peanuts Native	Testado no Peanuts Native
+Tested mods	Mods testados
 You may download it and install it	Você pode baixar e instalar
 Allow downloads	Permitir downloads
 Getting the mod kit…	Obtendo o kit de mod…
-Kits come from Peanuts Native's releases on GitHub, and Settings turns downloads off again. The mod itself is never downloaded.	Os kits vêm das releases do Peanuts Native no GitHub, e Configurações desliga os downloads de novo. O mod em si nunca é baixado.
+Kits come from the kits release on GitHub, and Settings turns downloads off again. The mod itself is never downloaded.	Os kits vêm da publicação de kits no GitHub, e Configurações desliga os downloads de novo. O mod em si nunca é baixado.
 Mod kit not downloaded	Kit de mod não baixado
-Its mod kit needs a newer Peanuts Native.	O kit de mod precisa de um Peanuts Native mais novo.
+Its mod kit needs a newer version of 3decker-NX.	O kit de mod precisa de uma versão mais nova do 3decker-NX.
 No notes for this mod kit yet.	Ainda não há notas para este kit de mod.
 Copy details	Copiar detalhes
 Hide details	Ocultar detalhes
@@ -3025,7 +3025,7 @@ Monochrome	Monocromático
 Northern lights moving slowly over both screens.	Auroras boreais se movendo devagar nas duas telas.
 Only greys, from white to black. Nothing moves.	Só tons de cinza, do branco ao preto. Nada se move.
 Paper	Papel
-Peanuts drifting across both screens. Follows Android’s dark mode.	Amendoins flutuando pelas duas telas. Segue o modo escuro do Android.
+Shapes drifting across both screens. Follows Android’s dark mode.	Formas flutuando pelas duas telas. Segue o modo escuro do Android.
 Sky above, hills below. Small stars drift slowly.	Céu em cima, colinas embaixo. Pequenas estrelas flutuam devagar.
 The 3decker-NX colours: navy, cyan, violet and orange. Nothing moves.	As cores do 3decker-NX: azul-marinho, ciano, violeta e laranja. Nada se move.
 The game you are on fills both screens, softly blurred.	O jogo em que você está preenche as duas telas, levemente desfocado.
@@ -3451,7 +3451,7 @@ Random game	Jogo aleatório
 No game is ready to play yet.	Nenhum jogo está pronto para jogar ainda.
 Saves of every game	Salvamentos de todos os jogos
 Where they are, export all, import from another emulator	Onde estão, exportar todos, importar de outro emulador
-Where every game's save is, one .zip of all of them in a place you pick, and saves from Eden, yuzu, Citron or Sudachi: pick that emulator's save folder and the app finds the saves of your games. Each current save is backed up first.	Onde está o save de cada jogo, um .zip com todos num lugar que você escolher, e saves do Eden, yuzu, Citron ou Sudachi: escolha a pasta de saves desse emulador e o app encontra os saves dos seus jogos. Cada save atual tem backup feito antes.
+Where every game's save is, one .zip of all of them in a place you pick, and saves from another Switch 1 emulator: pick that emulator's save folder and the app finds the saves of your games. Each current save is backed up first.	Onde está o save de cada jogo, um .zip com todos num lugar que você escolher, e saves de outro emulador de Switch 1: escolha a pasta de saves desse emulador e o app encontra os saves dos seus jogos. Cada save atual tem backup feito antes.
 No games yet. Each game you add keeps its save in a folder of its own, named after its title ID.	Nenhum jogo ainda. Cada jogo que você adicionar guarda o salvamento numa pasta própria, com o nome do ID do título.
 Each game's save is a folder named after its title ID, in:\n{}	O salvamento de cada jogo é uma pasta com o nome do ID do título, em:\n{}
 Each game's save is a folder named after its title ID. Where each one is:\n{}	O salvamento de cada jogo é uma pasta com o nome do ID do título. Onde cada um está:\n{}
@@ -3459,18 +3459,18 @@ A game's own Saves tab backs up, restores or imports that game's save. Settings 
 Export all saves	Exportar todos os salvamentos
 One .zip with every game's save, in a place you pick	Um .zip com o salvamento de cada jogo, num lugar que você escolher
 Import from another emulator	Importar de outro emulador
-Eden, yuzu, Citron or Sudachi: pick its save folder, and the app finds your games' saves	Eden, yuzu, Citron ou Sudachi: escolha a pasta de saves dele e o app encontra os saves dos seus jogos
+Another Switch 1 emulator: pick its save folder (nand › user › save), and the app finds your games' saves	Outro emulador de Switch 1: escolha a pasta de saves dele (nand › user › save) e o app encontra os saves dos seus jogos
 No games yet, so no saves to export.	Nenhum jogo ainda, então não há salvamentos para exportar.
 Pick where the .zip of every save goes	Escolha onde vai o .zip com todos os salvamentos
 Exporting every save	Exportando todos os salvamentos
 Saves not exported	Salvamentos não exportados
 The .zip could not be written. The saves were only read, never changed.	Não deu para gravar o .zip. Os salvamentos foram só lidos, nunca alterados.
 No game has a save yet, so the .zip is empty.	Nenhum jogo tem salvamento ainda, então o .zip está vazio.
-{} game's save, {} files, {}. The .zip keeps the folders of Eden and yuzu, so a game's Import save, Import from another emulator, or another emulator can read it back.	Save de {} jogo, {} arquivos, {}. O .zip mantém as pastas do Eden e do yuzu, então o Importar save de um jogo, o Importar de outro emulador ou outro emulador podem lê-lo de volta.
-{} games' saves, {} files, {}. The .zip keeps the folders of Eden and yuzu, so a game's Import save, Import from another emulator, or another emulator can read it back.	Saves de {} jogos, {} arquivos, {}. O .zip mantém as pastas do Eden e do yuzu, então o Importar save de um jogo, o Importar de outro emulador ou outro emulador podem lê-lo de volta.
+{} game's save, {} files, {}. The .zip uses the usual Switch 1 emulator save folders, so a game's Import save, Import from another emulator, or another emulator can read it back.	Save de {} jogo, {} arquivos, {}. O .zip mantém as pastas de saves habituais dos emuladores de Switch 1, então o Importar save de um jogo, o Importar de outro emulador ou outro emulador podem lê-lo de volta.
+{} games' saves, {} files, {}. The .zip uses the usual Switch 1 emulator save folders, so a game's Import save, Import from another emulator, or another emulator can read it back.	Saves de {} jogos, {} arquivos, {}. O .zip mantém as pastas de saves habituais dos emuladores de Switch 1, então o Importar save de um jogo, o Importar de outro emulador ou outro emulador podem lê-lo de volta.
 Saves exported	Salvamentos exportados
 No games yet. Add your games first: the app looks for the saves of the games in your library.	Nenhum jogo ainda. Adicione seus jogos antes: o app procura os salvamentos dos jogos da sua biblioteca.
-Pick the emulator's save folder: in Eden, yuzu, Citron or Sudachi it is nand › user › save. Its nand folder, or one user's folder in it, works too. The app finds the saves of the games in your library and asks before it changes any. Each current save is backed up first.\n\nAndroid lets no app open another app's own data folder. If the picker cannot reach the emulator's folder, use the emulator's own Open user folder or export, or copy its save folder somewhere the picker reaches.\n\nRyujinx keeps saves by number, not by game: import a Ryujinx save from the game's own Saves tab › Import save.	Escolha a pasta de saves do emulador: no Eden, yuzu, Citron ou Sudachi é nand › user › save. A pasta nand dele, ou a pasta de um usuário dentro dela, também serve. O app encontra os saves dos jogos da sua biblioteca e pergunta antes de mudar qualquer um. Cada save atual tem backup feito antes.\n\nO Android não deixa nenhum app abrir a pasta de dados de outro app. Se o seletor não alcançar a pasta do emulador, use a opção do próprio emulador de abrir a pasta do usuário ou exportar, ou copie a pasta de saves dele para um lugar que o seletor alcance.\n\nO Ryujinx guarda saves por número, não por jogo: importe um save do Ryujinx pela aba Saves do jogo › Importar save.
+Pick the emulator's save folder: in most Switch 1 emulators it is nand › user › save. Its nand folder, or one user's folder in it, works too. The app finds the saves of the games in your library and asks before it changes any. Each current save is backed up first.\n\nAndroid lets no app open another app's own data folder. If the picker cannot reach the emulator's folder, use the emulator's own Open user folder or export, or copy its save folder somewhere the picker reaches.\n\nSome emulators keep saves by number, not by game: import such a save from the game's own Saves tab › Import save.	Escolha a pasta de saves do emulador: na maioria dos emuladores de Switch 1 é nand › user › save. A pasta nand dele, ou a pasta de um usuário dentro dela, também serve. O app encontra os saves dos jogos da sua biblioteca e pergunta antes de mudar qualquer um. Cada save atual tem backup feito antes.\n\nO Android não deixa nenhum app abrir a pasta de dados de outro app. Se o seletor não alcançar a pasta do emulador, use a opção do próprio emulador de abrir a pasta do usuário ou exportar, ou copie a pasta de saves dele para um lugar que o seletor alcance.\n\nAlguns emuladores guardam saves por número, não por jogo: importe esse save pela aba Saves do jogo › Importar save.
 Looking for your games' saves in the picked folder	Procurando os salvamentos dos seus jogos na pasta escolhida
 Nothing imported	Nada importado
 That folder could not be read. Nothing was changed.	Não deu para ler essa pasta. Nada foi alterado.
@@ -3667,16 +3667,14 @@ Could not save: the storage is read-only. Your last save is kept.	Não foi poss�
 Nintendo DS games (.nds) do not run in this app.	Jogos de Nintendo DS (.nds) não rodam neste app.
 You can also pick an already extracted game's folder or its .nup file.	Você também pode escolher a pasta de um jogo já extraído ou o arquivo .nup dele.
 Adding a Switch game	Adicionar um jogo de Switch
-Asterwake runs Switch 2 games inside 3decker-NX, with its own list, settings and builds.	O Asterwake roda jogos de Switch 2 dentro do 3decker-NX, com lista, configurações e builds próprios.
+Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.	Os jogos de Switch 2 rodam numa seção própria do 3decker-NX, com lista, configurações e compilações próprias.
 3decker-NX builds each Switch game for your phone the first time, then plays it.	O 3decker-NX compila cada jogo de Switch para o seu celular na primeira vez e depois o roda.
 A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.	Um jogo pode ser um .nsp, .nsz, .xci ou .xcz, um .nup ou uma pasta de dump.
 Updates: a .nup is used as it is, so it must already hold the update the game needs (the game page says which). If your .nup does not, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it. If you already have a .nup without the update, tap Import again under More ways on the game page.	Atualizações: um .nup é usado como está, então ele já precisa conter a atualização que o jogo pede (a página do jogo diz qual). Se o seu .nup não tiver, use o NSP ou XCI base junto com o NSP da atualização (e das DLCs dele): o app cria um .nup novo com tudo dentro. Se você já tem um .nup sem a atualização, toque em Importar de novo, em Mais opções, na página do jogo.
 Wii U needs Android 11 or newer.	O Wii U precisa do Android 11 ou mais recente.
 It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew: those show in the folder's list by themselves.	Lê jogos descriptografados em .3ds, .cci e .cxi e homebrew .3dsx: eles aparecem sozinhos na lista da pasta.
 To add games tap Add games, at the bottom right: install a .cia, or choose your games folder (a .3ds, .cci or .cia there shows in the list without installing it). An encrypted .cia or .3ds (even only its manual) needs your own 3DS's keys: your aes_keys.txt in Azahar's sysdata folder. Nintendo DS games (.nds) do not run here.	Para adicionar jogos, toque em Add games (Adicionar jogos), embaixo à direita: instale um .cia ou escolha sua pasta de jogos (um .3ds, .cci ou .cia nela aparece na lista sem ser instalado). Um .cia ou .3ds criptografado (mesmo que só o manual) precisa das chaves do seu próprio 3DS: seu aes_keys.txt na pasta sysdata do Azahar. Jogos de Nintendo DS (.nds) não rodam aqui.
-Dolphin runs these games inside 3decker-NX, with its own screens and settings.	O Dolphin roda estes jogos dentro do 3decker-NX, com telas e configurações próprias.
-Cemu runs these games inside 3decker-NX, with its own screens and settings.	O Cemu roda estes jogos dentro do 3decker-NX, com telas e configurações próprias.
-Azahar runs these games inside 3decker-NX, with its own screens and settings.	O Azahar roda estes jogos dentro do 3decker-NX, com telas e configurações próprias.
+These games run in their own part of 3decker-NX, with their own screens and settings.	Estes jogos rodam numa seção própria do 3decker-NX, com telas e configurações próprias.
 Game name or title ID (0100…)	Nome do jogo ou ID do título (0100…)
 Not in the list: that game has no profile in 3decker-NX yet. GameCube, Wii, Wii U and 3DS games are not listed here: most of them work.	Não está na lista: esse jogo ainda não tem perfil no 3decker-NX. Jogos de GameCube, Wii, Wii U e 3DS não aparecem aqui: a maioria deles funciona.
 tested: playable	testado: jogável
@@ -3696,7 +3694,7 @@ Checking your games	Verificando seus jogos
 It reads a piece of each game file. It may take a minute.	Ele lê um pedaço de cada arquivo de jogo. Pode levar um minuto.
 Search for a game	Buscar um jogo
 Download covers	Baixar capas
-From GameTDB, the database Dolphin itself uses (and a missing Switch 2 icon from the service Asterwake uses). Only each game's code is sent. Off: the game's own icon, or its first letter.	Do GameTDB, o banco de dados que o próprio Dolphin usa (e os ícones de Switch 2 que faltarem, do serviço que o Asterwake usa). Só o código de cada jogo é enviado. Desligado: o ícone do próprio jogo ou a inicial dele.
+From GameTDB (GameCube, Wii, Wii U) and an online icon service (Switch 2). Only each game's code is sent. Off: the game's own icon, or its first letter.	Do GameTDB (GameCube, Wii, Wii U) e de um serviço de ícones on-line (Switch 2). Só o código de cada jogo é enviado. Desligado: o ícone do próprio jogo ou a inicial dele.
 Open the app here	Abrir o app aqui
 The app's icon opens this page instead of Home. Back goes to Home. Also in Settings › App.	O ícone do app abre esta página em vez do Início. Voltar leva ao Início. Também em Configurações › App.
 Pick the game's file, for any console: the app knows which one it goes to.	Escolha o arquivo do jogo, de qualquer console: o app sabe para qual ele vai.
@@ -3804,13 +3802,18 @@ Thank you! Your answer was added to report #{}.	Obrigado! Sua resposta foi adici
 Could not send it. It will be asked again at the next start.	Não foi possível enviar. Será perguntado de novo na próxima vez que abrir o app.
 The saves of the other consoles too:	Também os salvamentos dos outros consoles:
 Back them up first: they are not in Backup saves.	Copie-os antes: eles não estão no Backup de salvamentos.
+Works in another emulator?	Funciona em outro emulador?
+Does it work in another emulator?	Funciona em outro emulador?
+Yes, in another emulator	Sim, em outro emulador
+Its version (for example 1.2.0)	A versão (por exemplo 1.2.0)
+fps there (optional)	fps lá (opcional)
+No, it does not work in another emulator either	Não, também não funciona em outro emulador
+I did not try	Não testei
+Your saves, {}.	Seus salvamentos, {}.
 Works in another app?	Funciona em outro app?
 Where does it work?	Onde funciona?
 Works in:	Funciona em:
-Its version (for example 1.2.0)	A versão (por exemplo 1.2.0)
-fps there (optional)	fps lá (opcional)
 Another app	Outro app (diga em «O que aconteceu?»)
-Your saves, {}.	Seus salvamentos, {}.
 Their backups, {}.	Os backups deles, {}.
 The builds in the app's storage, {}. Every game builds again.	As compilações guardadas no app, {}. Todos os jogos são preparados de novo.
 The saves in the app's storage, {}. Your saves folder {} stays: set it again in Settings › Library afterwards, and your games play their saves from it again.	Os salvamentos guardados no app, {}. Sua pasta de salvamentos {} fica: escolha-a de novo depois em Configurações › Biblioteca e seus jogos voltam a usar os salvamentos dela.
@@ -3912,10 +3915,10 @@ Check free space and the SD card, then start the game again.	Verifique o espaço
 The fault is inside the GPU driver ({}).	A falha está dentro do driver de GPU ({}).
 The GPU driver crashed.	O driver de GPU parou de funcionar.
 The host's own code faulted on guest memory (a host bug: memory given back, a pool or mapping race).	O próprio código do host falhou na memória do jogo (um bug do host: memória já devolvida, uma corrida em um pool ou mapeamento).
-Peanuts Native crashed while handling the game's memory. This is a bug in the app, not in your game files.	O app travou ao lidar com a memória do jogo. É um bug do app, não dos seus arquivos do jogo.
+The app closed while handling the game's memory. This is a problem in the app, not in your game files.	O app fechou ao lidar com a memória do jogo. É um problema do app, não dos seus arquivos do jogo.
 Start the game again. Share log helps fix it.	Inicie o jogo de novo. Compartilhar log ajuda a corrigir.
 The fault is in the host's own code (libnxhost or libnxlaunch): a host bug.	A falha está no próprio código do host (libnxhost ou libnxlaunch): um bug do host.
-Peanuts Native itself crashed. This is a bug in the app, not in your game files.	O próprio app travou. É um bug do app, não dos seus arquivos do jogo.
+The app itself closed unexpectedly. This is a problem in the app, not in your game files.	O próprio app fechou inesperadamente. É um problema do app, não dos seus arquivos do jogo.
 The fault address is next to the stack pointer: a thread ran out of stack.	O endereço da falha está junto ao ponteiro de pilha: uma thread ficou sem pilha.
 One of the game's threads ran out of stack space.	Uma das threads do jogo ficou sem espaço de pilha.
 Share log, so the app can give the game more.	Compartilhe o log, para que o app possa dar mais ao jogo.
@@ -3923,7 +3926,7 @@ SIGILL: an instruction this CPU does not run.	SIGILL: uma instrução que esta C
 The game uses a processor instruction this phone does not have.	O jogo usa uma instrução de processador que este celular não tem.
 This game cannot run on this phone yet. Share log.	Este jogo ainda não roda neste celular. Compartilhe o log.
 SIGABRT without a FATAL line: abort() in the host or a library.	SIGABRT sem linha FATAL: abort() no host ou em uma biblioteca.
-Peanuts Native stopped itself on an internal check.	O app parou sozinho em uma verificação interna.
+The app stopped itself on an internal check.	O app parou sozinho em uma verificação interna.
 The game jumped to an address with no code (0 or nothing mapped): a function pointer the host should have set is missing.	O jogo saltou para um endereço sem código (0 ou nada mapeado): falta um ponteiro de função que o host deveria ter definido.
 The game called a function the app does not provide.	O jogo chamou uma função que o app não oferece.
 Share log: this game needs a fix in the app.	Compartilhe o log: este jogo precisa de uma correção no app.
@@ -3975,7 +3978,7 @@ The guest memory block could not be reserved at its address.	O bloco de memória
 The app could not reserve the memory the game needs.	O app não conseguiu reservar a memória de que o jogo precisa.
 Close other apps or restart the phone, then start the game again.	Feche outros apps ou reinicie o celular e inicie o jogo de novo.
 The host reached a FATAL: something it does not implement yet.	O host chegou a um FATAL: algo que ainda não implementa.
-The game asked for something Peanuts Native cannot do yet.	O jogo pediu algo que o app ainda não consegue fazer.
+The game asked for something the app cannot do yet.	O jogo pediu algo que o app ainda não consegue fazer.
 Check Settings › Updates for a newer version. Share log helps.	Procure uma versão mais nova em Configurações › Atualizações. Compartilhar log ajuda.
 Android ended the process as not responding (ANR).	O Android encerrou o processo por não responder (ANR).
 Android closed the game because it stopped responding.	O Android fechou o jogo porque ele parou de responder.

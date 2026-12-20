@@ -37,7 +37,7 @@ Samsung Z Fold6 (SM-F956N, Snapdragon 8 Gen 3, 12 GB, Android 17), Peanuts Nativ
 
 ## Open
 
-- Boot, play, frame rate, driver behaviour in Peanuts Native: nothing has run. The game is 30 fps
+- Boot, play, frame rate, driver behaviour in this app: nothing has run. The game is 30 fps
   on the Switch with three graphics modes; the profile offers no frame-rate row until a device run
   measures one.
 - Memory values are guessed (below), `sys_resource` included.

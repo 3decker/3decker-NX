@@ -80,7 +80,7 @@ public final class ModImporter {
         try {
             Layout layout = detect(staging, titleId);
             if (layout == null) return Result.fail("No romfs, exefs or cheats folder found. Point to the mod's own folder (with romfs/exefs inside), "
-                    + "an Atmosphère-layout folder (atmosphere/contents/<title ID>/...), a Ryujinx-layout folder with one mod (mods/contents/<title ID>/<mod>/...), or its zip.");
+                    + "an Atmosphère-layout folder (atmosphere/contents/<title ID>/...), a folder with one mod in mods/contents/<title ID>/<mod>/..., or its zip.");
             if (layout.mismatchedTitleId != null) return Result.fail("This mod is for title ID " + layout.mismatchedTitleId + ", not this game ("
                     + titleId.toUpperCase(Locale.ROOT) + "). Not imported.");
             // A pick named after one of the game's add-ons (atmosphere/contents/<add-on ID>/ picked on its own) holds that add-on's files, which went over the

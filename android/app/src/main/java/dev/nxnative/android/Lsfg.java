@@ -179,7 +179,7 @@ final class Lsfg {
         mv.setOnCheckedChangeListener((b, v) -> prefs(c).edit().putBoolean("lsfg_movie", v).commit());
         opts.addView(mv);
         TextView mode = new TextView(c);   // Eden ports only the performance shader set (lossless_dll.h PerformanceShader); the quality set would need its own chain
-        mode.setText(dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set Eden's LSFG uses)"));   // (ZeroFG has one mode)   // PEANUTS: Developer view off: player words
+        mode.setText(dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set this frame generation uses)"));   // (ZeroFG has one mode)   // PEANUTS: Developer view off: player words
         mode.setTextSize(12);
         opts.addView(mode);
         box.addView(opts);

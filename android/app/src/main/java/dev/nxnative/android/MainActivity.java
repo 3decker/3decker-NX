@@ -2094,7 +2094,7 @@ public final class MainActivity extends Activity {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);
         File dll = Lsfg.find(this);
         Lsfg.rows(this, box, Lsfg.note + (dll != null ? "" : ". Put it in Documents/Emulation/bios or Switch2, or pick it."), null, () -> {});
-        box.group(Ui.small(this, "Ported from Eden (GPL-3.0-or-later). Lossless.dll is yours; it is never part of the app."));
+        box.group(Ui.small(this, "Lossless.dll is your own file; it is never part of the app. License: Settings › About."));
         box.group(Ui.small(this, "The built-in engine is ZeroFG by ZeroFGLabs (Apache-2.0 or GPL-2.0-or-later)."));   // 3DECKER-NX
         Ui.sheet(this, "Frame generation", box).setPositiveButton("Done", null).setOnDismissListener(d -> refreshSettings())
                 .setNeutralButton("Pick Lossless.dll", (d, w) -> {
@@ -2124,7 +2124,7 @@ public final class MainActivity extends Activity {
             Uri du = LogProvider.uri(digest);
             send = new Intent(Intent.ACTION_SEND_MULTIPLE).setType("text/plain").putParcelableArrayListExtra(Intent.EXTRA_STREAM, new ArrayList<>(List.of(uri, du)));
         }
-        send.putExtra(Intent.EXTRA_SUBJECT, "nxnative log " + log.getName());
+        send.putExtra(Intent.EXTRA_SUBJECT, "3decker-NX log " + log.getName());
         ClipData clip = ClipData.newRawUri(log.getName(), uri);
         if (digest != null) clip.addItem(new ClipData.Item(LogProvider.uri(digest)));
         send.setClipData(clip);

@@ -289,7 +289,7 @@ final class SaveUi {
             if (r == PACK) {
                 clean.run();
                 Ui.explain(a, "That is a game pack, not a save", "The " + (tree ? "folder" : "zip") + " holds the prepared game (Export pack…), not a save. "
-                        + "Nothing was changed.\n\nTo use the pack: the game's Pack › Import pack…\nTo bring a save from Peanuts Native: there, the game's Saves › "
+                        + "Nothing was changed.\n\nTo use the pack: the game's Pack › Import pack…\nTo bring a save from another Switch 1 app: there, the game's Saves › "
                         + "Back up saves, then here Import save › A save folder, and pick save-backups › " + g.titleId + " in your games folder.", null)
                         .setPositiveButton("OK", null).show();
                 return;

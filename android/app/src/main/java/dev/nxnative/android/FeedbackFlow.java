@@ -165,21 +165,22 @@ final class FeedbackFlow {
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         if (auto) box.group(what);
         if (auto) box.note(t(a, "Don't write personal data (email, phone) in the description."));   // 3DECKER-NX: the description is public
-        // 3DECKER-NX: another app where the game works (its name, version and fps): a lead to the fix that app has; one report line, works_elsewhere
+        // 3DECKER-NX: whether the game works in another emulator (with its version and fps when it does): a lead to a fix; one report line, works_elsewhere
         String[] other = {null};
         android.widget.EditText otherVer = new android.widget.EditText(a), otherFps = new android.widget.EditText(a);
         if (auto && k != Feedback.Kind.WORKS) {
             otherVer.setHint(t(a, "Its version (for example 1.2.0)")); otherVer.setSingleLine(true); otherVer.setVisibility(View.GONE);
             otherFps.setHint(t(a, "fps there (optional)")); otherFps.setSingleLine(true); otherFps.setVisibility(View.GONE);
             otherFps.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-            android.widget.Button pick = Ui.button(a, t(a, "Works in another app?"), Ui.Kind.TONAL, null);
+            android.widget.Button pick = Ui.button(a, t(a, "Works in another emulator?"), Ui.Kind.TONAL, null);
             pick.setOnClickListener(v -> {
-                String[] apps = OTHER_APPS.clone();
-                for (int i = 0; i < apps.length; i++) apps[i] = t(a, apps[i]);
-                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Where does it work?")).setItems(apps, (d, w) -> {
-                    other[0] = OTHER_APPS[w];
-                    pick.setText(t(a, "Works in:") + " " + apps[w]);
-                    otherVer.setVisibility(View.VISIBLE); otherFps.setVisibility(View.VISIBLE);
+                String[] answers = ELSEWHERE.clone();
+                for (int i = 0; i < answers.length; i++) answers[i] = t(a, answers[i]);
+                new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Does it work in another emulator?")).setItems(answers, (d, w) -> {
+                    other[0] = ELSEWHERE[w];
+                    pick.setText(answers[w]);
+                    int there = w == 0 ? View.VISIBLE : View.GONE;   // version and fps only for "Yes"
+                    otherVer.setVisibility(there); otherFps.setVisibility(there);
                 }).setNegativeButton("Cancel", null).show();
             });
             box.group(pick); box.group(otherVer); box.group(otherFps);
@@ -202,12 +203,13 @@ final class FeedbackFlow {
         sh.setNegativeButton("Cancel", null).show();
     }
 
-    /** 3DECKER-NX: the apps a player can name in "Does it work in another app?" (Other: the player names it in What happened) */
-    static final String[] OTHER_APPS = {"Peanuts Native", "Asterwake", "Cherry Native", "Banana Native", "Eden", "Citron", "Sudachi", "Another app"};
+    /** 3DECKER-NX: the answers to "Does it work in another emulator?", as the report line says them (the Worker reads them: worker.js, compat.js). No app names */
+    static final String[] ELSEWHERE = {"Yes, in another emulator", "No, it does not work in another emulator either", "I did not try"};
 
-    /** The report with its works_elsewhere line ("Cherry Native 1.2.0, 60 fps"), or as it was when no app was picked */
+    /** The report with its works_elsewhere line ("Yes, in another emulator 1.2.0, 60 fps"), or as it was when nothing was picked; version and fps only with Yes */
     static String withElsewhere(String report, String app, String ver, String fps) {
         if (app == null) return report;
+        if (!app.equals(ELSEWHERE[0])) return report + "\nworks_elsewhere: " + app;
         String v = ver == null ? "" : ver.replaceAll("[\\r\\n|]", " ").trim(), f = fps == null ? "" : fps.replaceAll("[^0-9]", "");
         if (v.length() > 40) v = v.substring(0, 40);
         if (f.length() > 3) f = f.substring(0, 3);

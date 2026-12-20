@@ -49,7 +49,7 @@ public final class CheatImportUi {
         PUi.Setting file = new PUi.Setting(a, "", "A file", Feel.row(v -> { d[0].dismiss(); pick(a, false); })).value("A .zip or a .txt").chevron(a);
         Icons.tile((TextView) file.view.getChildAt(0), "list");
         box.row(file.view);
-        PUi.Setting folder = new PUi.Setting(a, "", "A folder", Feel.row(v -> { d[0].dismiss(); pick(a, true); })).value("With Atmosphère, Eden or Ryujinx folders, or a mod's").chevron(a);
+        PUi.Setting folder = new PUi.Setting(a, "", "A folder", Feel.row(v -> { d[0].dismiss(); pick(a, true); })).value("With Atmosphère or emulator folders, or a mod's").chevron(a);
         Icons.tile((TextView) folder.view.getChildAt(0), "folder");
         box.row(folder.view);
         PUi.Setting web = new PUi.Setting(a, "", "Download cheats", Feel.row(v -> { d[0].dismiss(); download(a); })).value("From the community databases, for your version").chevron(a);
@@ -400,7 +400,7 @@ public final class CheatImportUi {
             dialog(a, "These cheats do not name their version", "A cheat file has to say which build of the game it was made for. Nothing was added.", lines, null, null, "OK", null);
             return;
         }
-        message(a, "No cheats in it", "There is no cheat file in the " + kind + ". Cheats are text files in the Atmosphère, Eden or Ryujinx folders; a mod is a zip or a folder with romfs or exefs folders.");
+        message(a, "No cheats in it", "There is no cheat file in the " + kind + ". Cheats are text files in Atmosphère or emulator cheat folders; a mod is a zip or a folder with romfs or exefs folders.");
     }
 
     /** The pick's sources added (one per Eden or Ryujinx set, else one), on; n: the game's cheats, for the line after */

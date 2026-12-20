@@ -20,7 +20,7 @@ JAVA_DIR = REPO / 'android/app/src/main/java/dev/nxnative/android'
 SRC = [JAVA_DIR / 'LogDigest.java', JAVA_DIR / 'ExitNotice.java', JAVA_DIR / 'Errors.java', REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/LogDigestJvmTest.java']
 RULES, NOISE, ERRORS = REPO / 'dm/tools/log_rules.tsv', REPO / 'dm/tools/log_noise.tsv', REPO / 'dm/tools/errors.tsv'
 GRADLE = REPO / 'android/app/build.gradle'
-DOCS = 'https://github.com/igawa6/peanuts-native/blob/main/'
+DOCS = 'https://github.com/3decker/3decker-NX/blob/main/'
 
 NONE, SIGNALED, LOW_MEMORY, CRASH_NATIVE = -1, 2, 3, 5
 RUN = f'v=1\ntitle={TID}\nname=Test Game\npid=1234\nstart=1700000000000\nstate=running\nlog={TID}-20261109-101010.log\n'
@@ -308,10 +308,9 @@ class Packaging(unittest.TestCase):
         copies = [p for p in [*(REPO / 'android').rglob('log_*.tsv'), *(REPO / 'android').rglob('errors.tsv')] if 'build' not in p.relative_to(REPO / 'android').parts]
         self.assertEqual(copies, [], 'a hand copy of a digest table in android/')
 
-    def test_docs_base_is_the_updaters_forgejo(self):
-        u = (JAVA_DIR / 'UpdateCheck.java').read_text()
-        self.assertIn('FORGEJO_HOST = "git.eden-emu.dev"', u)
-        self.assertIn('REPO = "igawa6/peanuts-native"', u)
+    def test_docs_base_is_this_projects_repository(self):   # 3DECKER-NX: the notice's links open this project's own repository, where the updater looks too
+        u = (JAVA_DIR / 'UpdateCheck.java').read_text(encoding='utf-8')
+        self.assertIn('REPO = "3decker/3decker-NX"', u)
         self.assertIn(f'DOCS_BASE = "{DOCS}"', (JAVA_DIR / 'LogDigest.java').read_text())
 
 
