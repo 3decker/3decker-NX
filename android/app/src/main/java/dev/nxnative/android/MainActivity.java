@@ -65,6 +65,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        if (saved == null) dev.peanuts.ui.Seasonal.left();   // 3DECKER-NX: a fresh Home (opened again after Back) is a new opening for the fireworks
         Prefs.dropXboxSwap(this);   // PEANUTS: Xbox button label swap removed
         if (saved != null) settingsPage = saved.getBoolean("settings");
         if (saved != null && saved.getString("game_settings") != null)   // a fold or unfold makes the activity again: the game's settings page stays open
@@ -678,6 +679,16 @@ public final class MainActivity extends Activity {
         if (needAccess(game)) return;
         for (Game g : games) if (GameList.samePath(g.gameDir, game.getPath())) { launch(g); return; }
         gamePicked(game);
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        dev.peanuts.ui.Seasonal.opened(this);   // 3DECKER-NX: New Year's fireworks each time the app is opened
+    }
+
+    @Override protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        dev.peanuts.ui.Seasonal.left();
     }
 
     @Override protected void onResume() {

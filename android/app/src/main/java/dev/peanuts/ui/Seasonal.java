@@ -37,7 +37,7 @@ import dev.peanuts.PeanutsPrefs;
  * <li>The logo in the app ({@link #logo}, {@link #over}): Christmas, Santa's hat, snow on the top layer and icicles; New Year, fireworks, a party hat and
  * the year's badge (the year drawn here, so it follows the date). The launch screen's icon ({@link #splash}, Android 13+): the same, still.</li>
  * <li>Home only (never a game, the :game process, nor the other consoles' screens): Christmas, snow behind the covers and lights under the top bar
- * (SeasonFx); New Year, fireworks the first time the app opens each day and the countdown card (SeasonCard) on December 31.</li>
+ * (SeasonFx); New Year, fireworks each time the app is opened and the countdown card (SeasonCard) on December 31.</li>
  * </ul>
  * Settings › App › Look › Seasonal decoration: Automatic (the default: the dates, still in battery saver), Always on (moves in battery saver too) or Off.
  * Reduce motion and Android's animations off leave everything still. Settings › Developer › Preview season shows either season on any day.
@@ -154,18 +154,23 @@ public final class Seasonal {
 
     // ---- Home ----
 
-    /** Home's decoration (MainActivity.build, Home only): the snow behind the page (index 1 of frame, over the background) and New Year's fireworks once a day */
+    /** Home's decoration (MainActivity.build, Home only): the snow behind the page (index 1 of frame, over the background); New Year's fireworks play from opened */
     public static void home(Activity a, FrameLayout frame) {
         int s = now(a);
         if (s == Season.CHRISTMAS) frame.addView(new SeasonFx.Snow(a, moving(a)), 1, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        if (s == Season.NEW_YEAR) {
-            LocalDateTime t = LocalDateTime.now();
-            int today = Season.day(t.getYear(), t.getMonthValue(), t.getDayOfMonth());
-            if (PeanutsPrefs.seasonFireworksDay(a) != today) {
-                PeanutsPrefs.seasonFireworksDay(a, today);
-                fireworks(a, false);
-            }
-        }
+    }
+
+    /** True until New Year's fireworks played for this opening of the app: a new process, or the user left the app (left) and came back */
+    private static boolean opening = true;
+
+    /** MainActivity.onUserLeaveHint (the user went to the phone's Home or another app) and a fresh MainActivity.onCreate: the next start is a new opening */
+    public static void left() { opening = true; }
+
+    /** MainActivity.onStart: at New Year, fireworks each time the app is opened or reopened (not when coming back from a game page or a game started from it) */
+    public static void opened(Activity a) {
+        if (!opening) return;
+        opening = false;
+        if (now(a) == Season.NEW_YEAR) fireworks(a, false);
     }
 
     /** The lights under Home's top bar at Christmas (MainActivity.buildHome, after the header) */
