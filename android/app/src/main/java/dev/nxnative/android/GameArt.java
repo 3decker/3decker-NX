@@ -494,33 +494,14 @@ final class GameArt {
     }
 
     /**
-     * A Switch 2 game's icon from the icon service Asterwake itself asks when a game has none on disk (its NetIcons: tinfoil.media by title ID), kept in
-     * files/covers; null when downloads are off, the service has none (asked again a week later) or the phone is offline
+     * A Switch 2 game's icon kept in files/covers by an earlier version (which fetched it from an online icon service); null when there is none. 3DECKER-NX:
+     * nothing is downloaded any more (that service is no longer used): a game without one shows its own icon or its first letter
      */
     static Bitmap switchIcon(Context c, String titleId) {
         if (titleId == null || !titleId.matches("[0-9A-F]{16}")) return null;
-        File have = new File(dir(c), "switch-" + titleId + ".img"), none = new File(dir(c), "switch-" + titleId + ".none");
-        if (have.isFile()) { Bitmap b = BitmapFactory.decodeFile(have.getPath()); if (b != null) return b; }
-        if (!downloads(c) || none.isFile() && System.currentTimeMillis() - none.lastModified() < RETRY_MS) return null;
-        HttpURLConnection h = null;
-        try {
-            h = (HttpURLConnection) new URL("https://tinfoil.media/ti/" + titleId + "/512/512/").openConnection();
-            h.setConnectTimeout(8000);
-            h.setReadTimeout(10000);
-            h.setInstanceFollowRedirects(false);
-            h.setRequestProperty("User-Agent", "3decker-NX");
-            if (h.getResponseCode() != 200) { new FileOutputStream(none).close(); return null; }
-            byte[] img;
-            try (InputStream in = h.getInputStream()) { img = all(in, 2 << 20); }
-            Bitmap b = img == null ? null : BitmapFactory.decodeByteArray(img, 0, img.length);
-            if (b == null) { new FileOutputStream(none).close(); return null; }
-            try (FileOutputStream o = new FileOutputStream(have)) { o.write(img); }
-            return b;
-        } catch (IOException | RuntimeException e) {
-            return null;   // offline: tried again next time
-        } finally {
-            if (h != null) h.disconnect();
-        }
+        File have = new File(dir(c), "switch-" + titleId + ".img");
+        if (!have.isFile()) return null;
+        return BitmapFactory.decodeFile(have.getPath());
     }
 
     /** Whether the last fetch reached GameTDB: a miss is remembered only then, never for a phone that is offline */

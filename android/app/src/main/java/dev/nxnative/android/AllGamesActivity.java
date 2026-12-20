@@ -99,7 +99,7 @@ public final class AllGamesActivity extends Activity {
         }
         Bitmap own = SwitchGamesPort.cover(g.titleId);
         if (own == null && g.titleId.matches("04[0-9A-F]{11}001")) own = SwitchGamesPort.cover("01" + g.titleId.substring(2, 13) + "000");   // an Edition: program 1 of the Switch game
-        if (own == null) own = GameArt.switchIcon(getApplicationContext(), g.titleId);   // its icon is inside the game (Asterwake reads it with the keys): the icon service's
+        if (own == null) own = GameArt.switchIcon(getApplicationContext(), g.titleId);   // its icon is inside the game (read with the keys): one an earlier version kept
         return own;
     }
 
@@ -177,8 +177,8 @@ public final class AllGamesActivity extends Activity {
         LinearLayout card = Ui.add(content, Ui.card(this), 24);
         Ui.Setting dl = new Ui.Setting(this, "🖼️", es() ? "Descargar portadas" : "Download covers", null)
                 .toggle(this, GameArt.downloads(this), (b, on) -> { GameArt.downloads(this, on); if (on) load(); })
-                .note(es() ? "De GameTDB, la misma base de datos que usa Dolphin (y los íconos de Switch 2 que falten, del mismo servicio que usa Asterwake). Solo se envía el código de cada juego. Apagado: el ícono del propio juego, o su inicial."
-                        : "From GameTDB, the database Dolphin itself uses (and a missing Switch 2 icon from the service Asterwake uses). Only each game's code is sent. Off: the game's own icon, or its first letter.");
+                .note(es() ? "De GameTDB, una base de datos pública de portadas. Solo se envía el código de cada juego. Apagado: el ícono del propio juego, o su inicial."
+                        : "From GameTDB, a public cover database. Only each game's code is sent. Off: the game's own icon, or its first letter.");
         card.addView(dl.view);
         Ui.Setting here = new Ui.Setting(this, "🏠", es() ? "Abrir la app aquí" : "Open the app here", null)
                 .toggle(this, openHere(this), (b, on) -> openHere(this, on))
