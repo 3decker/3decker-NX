@@ -1,6 +1,8 @@
 3decker-NX, a fork of Peanuts Native
 Modifications Copyright (C) 2026 3decker
 Portions from Cherry Native (https://github.com/skoghostz/cherry-native), GPL-3.0, by skoghostz
+Game profiles (dm/games) and dm/host/android/{unravel,ysx,ol2}_wide.c from Polar (https://github.com/hidayat077/Polar)
+by hidayat077 and its contributors: the profiles under the MIT notice preserved below, the three files GPL-3.0-or-later
 The Mali APK's Switch 1 engine (dm/gfx/vk_android_mali) is MaliPeanutGPT's, by its developers (MIT),
 as Cherry Native vendors it (see android/NOTICE.md)
 Built-in frame generation: ZeroFG 1.3 (https://github.com/ZeroFGLabs/ZeroFG), Copyright 2026 hy300leosquizz and the

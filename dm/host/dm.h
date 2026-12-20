@@ -144,7 +144,11 @@ enum { OBS_UE_MALLOC = 21,                                       // Unreal's FMa
        // their profiles and host files (Switch 1 only; peanuts/scripts/dropped.py). The numbers stay taken: a rewritten module may still name them
        // 35, 36 and 37 are mod libraries' (dm/mods/ctgp, dm/mods/dbfz; peanuts/obs-gates.tsv): each registers its callbacks by name and number when the host opens it (hle_mod.c, dm_mod.h)
        OBS_GUEST_LOCK = 38,                                            // PEANUTS: a lock the game's own code lacks, around a function two of its threads run at once (hle_thread.c guest_lock): bit 8 = leave (0 = enter), bits 9-12 the lock
-       OBS_MAX = 39 };   // PEANUTS: 28-34 have no callback here (the Switch 2 games' gates, above)
+       // 39, 40 and 43 are Polar's (Switch 2 games' and others' gates) and have no callback here: the numbers are kept the same as Polar's for its profiles
+       OBS_UNR_WIDE = 41,                                              // Unravel Two (main 1.0.1): the projection builder's entry and the camera aspect stores (android/unravel_wide.c, from Polar)
+       OBS_YSX_WIDE = 42,                                              // Ys X: Nordics (main 1.0.3): the perspective camera's aspect store (android/ysx_wide.c, from Polar)
+       OBS_OL2_WIDE = 44,                                              // Outlast 2 (main 1.0.0): the view aspect division and the constrained camera's horizontal scale division (android/ol2_wide.c, from Polar)
+       OBS_MAX = 45 };   // PEANUTS: 28-34 have no callback here (the Switch 2 games' gates, above)
 // A gate number's bits from 8 up are a parameter for its callback (OBS_REGION_GOT: the register that holds the address). Callbacks read the registers; a write to x0–x29 takes
 // effect when the gate returns (entry.S restores them from the frame), which OBS_STDALLOC_INIT and OBS_UE_REGION do
 void gate_obs_set(int id, void (*fn)(uint64_t *regs, int param));

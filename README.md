@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 226 Switch 1 games (32-bit ones too, from 1.4.3; [18 new in 1.4.5](#about-this-fork)), plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 274 Switch 1 games (32-bit ones too, from 1.4.3; [48 new in 1.5.3](#about-this-fork)), plus 13 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish** | From 1.3.8, Settings › App › App language: Automatic, English or Español. |
@@ -64,7 +64,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **226 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **274 Switch 1 games** (Peanuts Native's, plus the ones below) and **13 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -115,6 +115,59 @@ What it adds over Peanuts Native:
 | New Super Mario Bros. U Deluxe | `0100EA80032EA000` | Update 1.0.2. On a Galaxy Z Fold 6 (Turnip): 60 fps, prepared on the phone in about 5 minutes. Profile from [#3383](https://github.com/igawa6/peanuts-native/pull/3383) by Kyss007 |
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
+
+**New in 1.5.3.** 48 more Switch 1 games. These profiles come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (a Banana Native fork, MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
+
+| Game | Title ID | Status |
+|---|---|---|
+| Bloodstained: Curse of the Moon | `01004B800AF5A000` | Profile from Polar |
+| Bloodstained: Ritual of the Night | `0100BF500207C000` | Profile from Polar |
+| Borderlands: Game of the Year Edition | `010064800F66A000` | Profile from Polar |
+| BRAVELY DEFAULT Ⅱ | `01006DC010326000` | Profile from Polar |
+| Cozy Land | `0100777022394000` | Profile from Polar |
+| Diablo II: Resurrected | `0100726014352000` | Profile from Polar, playable offline |
+| Divinity: Original Sin 2 - Definitive Edition | `010027400CDC6000` | Profile from Polar |
+| DOOM 3 | `010029D00E740000` | Profile from Polar |
+| DRAGON QUEST BUILDERS 2 | `010042000A986000` | Profile from Polar |
+| DRAGON QUEST MONSTERS: The Withered World | `01000F1021FB0000` | Profile from Polar |
+| Factorio | `01004200189F4000` | Profile from Polar |
+| Farming Simulator 26: Nintendo Switch Edition | `0100D440269E8000` | Profile from Polar |
+| Fate/hollow ataraxia REMASTERED | `010070E022546000` | Profile from Polar |
+| Fate/stay night REMASTERED | `010023301E41C000` | Profile from Polar |
+| FIFA 23 Legacy Edition | `01001C8016B4E000` | Profile from Polar |
+| FINAL FANTASY VIII Remastered | `01008B900DC0A000` | Profile from Polar |
+| GOD EATER 3 | `01001C700873E000` | Profile from Polar |
+| Guilty Gear Strive | `0100AB401F136000` | Profile from Polar |
+| Hellblade: Senua's Sacrifice | `010044500CF8E000` | Profile from Polar |
+| Immortals Fenyx Rising | `01004A600EC0A000` | Profile from Polar |
+| L.A. Noire | `0100830004FB6000` | Profile from Polar |
+| LEGO Star Wars: The Skywalker Saga | `010042D00D900000` | Profile from Polar |
+| Little Nightmares III | `010066101A55A000` | Profile from Polar |
+| Live A Live | `0100CF801776C000` | Profile from Polar |
+| Mega Man Legacy Collection | `01002D4007AE0000` | Profile from Polar |
+| Metro 2033 Redux | `0100D4900E82C000` | Profile from Polar |
+| Minecraft for Nintendo Switch | `0100D71004694000` | Profile from Polar |
+| No Man's Sky | `0100853015E86000` | Profile from Polar |
+| Outlast 2 | `0100DE70085E8000` | Profile from Polar, with a 60 fps patch and a wider picture for wide phones |
+| Outlast: Bundle of Terror | `01008D4007A1E000` | Profile from Polar |
+| Persona 5 Strikers | `0100801011C3E000` | Profile from Polar, with a 60 fps patch |
+| Rayman Legends: Definitive Edition | `01005FF002E2A000` | Profile from Polar |
+| Re:ZERO -Starting Life in Another World- The Prophecy of the Throne | `0100D800117F4000` | Profile from Polar |
+| Resident Evil | `010050F00BC1A000` | Profile from Polar |
+| Sam & Max: The Devil's Playhouse | `0100D5501857E000` | Profile from Polar |
+| Sid Meier's Civilization VI | `010044500C182000` | Profile from Polar |
+| Sid Meier's Civilization VII | `0100C3601518C000` | Profile from Polar |
+| Slay the Spire | `010026300BA4A000` | Profile from Polar |
+| South Park: The Fractured but Whole | `01008F2005154000` | Profile from Polar |
+| The Legend of Heroes: Trails into Reverie | `01008CB0156BC000` | Profile from Polar, with a 60 fps patch |
+| The Witcher 3: Wild Hunt — Complete Edition | `0100A0800E9C4000` | Profile from Polar |
+| TSUKIHIME A piece of blue glass moon | `010057A01E4D4000` | Profile from Polar |
+| ULTRA STREET FIGHTER II: The Final Challengers | `01007330027EE000` | Profile from Polar |
+| UnMetal | `01008F4014A74000` | Profile from Polar |
+| Unravel Two | `0100E5D00CC0C000` | Profile from Polar, with a 60 fps patch and a wider picture for wide phones |
+| Warhammer Survivors | `0100CAA026246000` | Profile from Polar |
+| What Remains of Edith Finch | `010038900DFE0000` | Profile from Polar |
+| Ys X: Nordics | `0100BAC01E57E000` | Profile from Polar, with a 60 fps patch and a wider picture for wide phones |
 
 **New in 1.4.5.** 18 more Switch 1 games, cheat and mod downloads, and more. These profiles come from Banana Native through Cherry Native 1.2.0 and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
 
@@ -173,7 +226,7 @@ Also in 1.4.5:
   - frame pacing and a refresh-rate cap.
 - Touch controls and side panel changes.
 
-**Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. The Mali APK's Switch 1 engine is MaliPeanutGPT's by its developers (MIT), as Cherry Native carries it, with Granite's BCn shaders by Hans-Kristian Arntzen (MIT), BOTWRecompAndroid's ASTC decoder (MIT) and bc_decoder (MPL-2.0). The Switch 2 side is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 (in `s2/`, with its own credits and license). GameCube and Wii run on [Dolphin](https://github.com/dolphin-emu/dolphin) 2609b by the Dolphin Emulator Project (GPL-2.0-or-later), Wii U on [Cemu's Android port](https://github.com/SSimco/Cemu) 0.5 by SSimco and the Cemu project (MPL-2.0), Nintendo 3DS on [Azahar](https://github.com/azahar-emu/azahar) 2127.1.1 by the Azahar and Citra projects (GPL-3.0-or-later): all built as libraries, with our changes and build steps in [`android/gclib`](android/gclib/README.md), [`android/wiiulib`](android/wiiulib/README.md) and [`android/3dslib`](android/3dslib/README.md). Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
+**Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. 48 Switch 1 profiles and three wide-picture camera fixes (Unravel Two, Ys X, Outlast 2) come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (MIT; the camera fixes GPL-3.0-or-later). The Mali APK's Switch 1 engine is MaliPeanutGPT's by its developers (MIT), as Cherry Native carries it, with Granite's BCn shaders by Hans-Kristian Arntzen (MIT), BOTWRecompAndroid's ASTC decoder (MIT) and bc_decoder (MPL-2.0). The Switch 2 side is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 (in `s2/`, with its own credits and license). GameCube and Wii run on [Dolphin](https://github.com/dolphin-emu/dolphin) 2609b by the Dolphin Emulator Project (GPL-2.0-or-later), Wii U on [Cemu's Android port](https://github.com/SSimco/Cemu) 0.5 by SSimco and the Cemu project (MPL-2.0), Nintendo 3DS on [Azahar](https://github.com/azahar-emu/azahar) 2127.1.1 by the Azahar and Citra projects (GPL-3.0-or-later): all built as libraries, with our changes and build steps in [`android/gclib`](android/gclib/README.md), [`android/wiiulib`](android/wiiulib/README.md) and [`android/3dslib`](android/3dslib/README.md). Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
 
 **Tutorial (en español).** Step by step, from installing the app to playing Switch 1 and Switch 2 games, and preparing games on a Windows PC: [docs/tutorial](docs/tutorial/README.md).
 

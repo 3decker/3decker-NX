@@ -392,6 +392,54 @@ One row per profile; the notes are each profile's `README.md`.
 | [Xenoblade Chronicles X: Definitive Edition](0100453019AA8000/README.md) | `0100453019AA8000` | 1.0.2 (experimental) | 19.3.2 | Monolith's engine | NVN <!-- PEANUTS: nxnative-derived profile; experimental Android title/movie tests --> |
 | [Yoru, Tomosu](0100C2901153C000/README.md) | `0100C2901153C000` | v0 (base, Japanese release) | 9.5.0 | Nippon Ichi Software's engine on nn::gfx (NintendoWare Atk / Font) | NVN |
 | [Yoshi's Crafted World](01006000040C2000/README.md) | `01006000040C2000` | 1.0.1 | 4.4.1 | Unreal Engine 4.18 era (Good-Feel) | NVN |
+| [DRAGON QUEST MONSTERS: The Withered World](01000F1021FB0000/README.md) | `01000F1021FB0000` | 1.0.1 | 21 | Unreal Engine 5; profile from Polar (a Banana Native fork), untested here | NVN |
+| [GOD EATER 3](01001C700873E000/README.md) | `01001C700873E000` | 2.5.1 (base) | 6.4.2 | not verified; NVN + CRIWARE; profile from Polar (a Banana Native fork), untested here | NVN |
+| [FIFA 23 Legacy Edition](01001C8016B4E000/README.md) | `01001C8016B4E000` | 1.0.0, 1.0.3 | 13.3.5 | EA proprietary engine; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Fate/stay night REMASTERED](010023301E41C000/README.md) | `010023301E41C000` | 1.4.1 | 16.2.6 | TYPE-MOON's Fuzz engine (`smash::fw`); profile from Polar (a Banana Native fork), untested here | OpenGL |
+| [Slay the Spire](010026300BA4A000/README.md) | `010026300BA4A000` | 1.0 (base) | 7.3.2 | libGDX on MonoGame.Switch (BRUTE); profile from Polar (a Banana Native fork), untested here | OpenGL |
+| [Divinity: Original Sin 2 - Definitive Edition](010027400CDC6000/README.md) | `010027400CDC6000` | 1.0.12 | 9.3.0 | Larian's engine, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [DOOM 3](010029D00E740000/README.md) | `010029D00E740000` | 1.0.5 | 14.3.0 | id Tech 4 (BFG Edition renderer), FMOD; profile from Polar (a Banana Native fork), untested here | OpenGL |
+| [Mega Man Legacy Collection](01002D4007AE0000/README.md) | `01002D4007AE0000` | 1.0.3 | 3.7.0 | Digital Eclipse's NES emulation; profile from Polar (a Banana Native fork), untested here | OpenGL |
+| [What Remains of Edith Finch](010038900DFE0000/README.md) | `010038900DFE0000` | 1.0.0 (base) | 7.3.0 | Unreal Engine 4 (version 5 pak, shaders inline), Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [DRAGON QUEST BUILDERS 2](010042000A986000/README.md) | `010042000A986000` | 1.7.3d | 5.4.0 | Koei Tecmo's KTGL; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Factorio](01004200189F4000/README.md) | `01004200189F4000` | 2.0.76 | 21.4.2 | Wube Software's engine, SDL; profile from Polar (a Banana Native fork), untested here | OpenGL |
+| [LEGO Star Wars: The Skywalker Saga](010042D00D900000/README.md) | `010042D00D900000` | 1.10.0 | 12.3.6 | Traveller's Tales' engine; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Sid Meier's Civilization VI](010044500C182000/README.md) | `010044500C182000` | 1.2.19 | 8.2.1 | Firaxis, Havok, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Hellblade: Senua's Sacrifice](010044500CF8E000/README.md) | `010044500CF8E000` | 1.1.0 (base) | 7.3.0 | Unreal Engine 4 (version 4 pak, shaders inline), NintendoSDK_movie; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Immortals Fenyx Rising](01004A600EC0A000/README.md) | `01004A600EC0A000` | 1.3.4 (base) | 10.4.0 | Ubisoft's Anvil (GPUCODEONLY archives), Havok, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Bloodstained: Curse of the Moon](01004B800AF5A000/README.md) | `01004B800AF5A000` | 1.1.1 | 4.5.0 | Inti Creates' engine; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Resident Evil](010050F00BC1A000/README.md) | `010050F00BC1A000` | 1.0.0 (base) | 5.4.0 | Capcom's MT Framework; profile from Polar (a Banana Native fork), untested here | NVN |
+| [TSUKIHIME A piece of blue glass moon](010057A01E4D4000/README.md) | `010057A01E4D4000` | 1.0.2 | 17.5.4 | its own (not named); profile from Polar (a Banana Native fork), untested here | NVN |
+| [Rayman Legends: Definitive Edition](01005FF002E2A000/README.md) | `01005FF002E2A000` | 1.2 | 1.3.1 | Ubisoft's UbiArt Framework; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Borderlands: Game of the Year Edition](010064800F66A000/README.md) | `010064800F66A000` | 1.0.2 | 9.3.0 | Unreal Engine 3 (package version 595), FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Little Nightmares III](010066101A55A000/README.md) | `010066101A55A000` | 1.2.1 | 20.5.27 | Unreal Engine 4.27.2, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [BRAVELY DEFAULT Ⅱ](01006DC010326000/README.md) | `01006DC010326000` | 1.0.0 (base) | 10.4.0 | Unreal Engine 4.23, CRIWARE; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Fate/hollow ataraxia REMASTERED](010070E022546000/README.md) | `010070E022546000` | 1.0.2 | 16.2.6 | TYPE-MOON's Fuzz engine (`smash::fw`); profile from Polar (a Banana Native fork), untested here | OpenGL |
+| [Diablo II: Resurrected](0100726014352000/README.md) | `0100726014352000` | 1.0.34.0 | 11.4.3 | Blizzard's D2R engine, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
+| [ULTRA STREET FIGHTER II: The Final Challengers](01007330027EE000/README.md) | `01007330027EE000` | 1.1.1 | 1.3.1 | Capcom's MT Framework; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Cozy Land](0100777022394000/README.md) | `0100777022394000` | 1.0.0 (base) | 17.5.8 | Unity 2023.2.20f1 IL2CPP; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Persona 5 Strikers](0100801011C3E000/README.md) | `0100801011C3E000` | 1.0.0 (base) | 8.3.2 | Koei Tecmo's KTGL; profile from Polar (a Banana Native fork), untested here | NVN |
+| [L.A. Noire](0100830004FB6000/README.md) | `0100830004FB6000` | 1.2 | 1.3.1 | Team Bondi's engine (Havok, FMOD); profile from Polar (a Banana Native fork), untested here | NVN |
+| [No Man's Sky](0100853015E86000/README.md) | `0100853015E86000` | v5308416 | 20.5.17 | Hello Games' engine, Havok, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [FINAL FANTASY VIII Remastered](01008B900DC0A000/README.md) | `01008B900DC0A000` | 1.0.1_5 | 7.4.0 | BaseEngine; profile from Polar (a Banana Native fork), untested here | OpenGL |
+| [The Legend of Heroes: Trails into Reverie](01008CB0156BC000/README.md) | `01008CB0156BC000` | 1.0.4 | 14.3.0 | PhyreEngine (PH3 Switch port); profile from Polar (a Banana Native fork), untested here | NVN |
+| [Outlast: Bundle of Terror](01008D4007A1E000/README.md) | `01008D4007A1E000` | 1.0.1 (base) | 4.4.1 | Unreal Engine 3 (Red Barrels), Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [South Park: The Fractured but Whole](01008F2005154000/README.md) | `01008F2005154000` | v327680 | 3.5.1 | Unreal Engine 4, Havok, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [UnMetal](01008F4014A74000/README.md) | `01008F4014A74000` | 1.2.0 | 14.3.0 | Unepic Fran's own engine (`arcadix`); profile from Polar (a Banana Native fork), untested here | OpenGL |
+| [The Witcher 3: Wild Hunt — Complete Edition](0100A0800E9C4000/README.md) | `0100A0800E9C4000` | 4.04b | 15.3.0 | CD PROJEKT RED's REDengine 3 (Saber Interactive port); profile from Polar (a Banana Native fork), untested here | NVN |
+| [Guilty Gear Strive](0100AB401F136000/README.md) | `0100AB401F136000` | 1.08 | 14.3.0 | Unreal Engine 4; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Ys X: Nordics](0100BAC01E57E000/README.md) | `0100BAC01E57E000` | 1.0.3 (base, provisional) | 17 | Falcom's engine (not examined); profile from Polar (a Banana Native fork), untested here | NVN |
+| [Bloodstained: Ritual of the Night](0100BF500207C000/README.md) | `0100BF500207C000` | 1.60 | 7.6.0 | Unreal Engine 4, CRIWARE; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Sid Meier's Civilization VII](0100C3601518C000/README.md) | `0100C3601518C000` | 1.5.1 (dump); 1.5.0.1 (Mac-tested; iOS/Android open) | 19.3.11 | Firaxis, Coherent Gameface / V8, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Warhammer Survivors](0100CAA026246000/README.md) | `0100CAA026246000` | 1.0.0 (base) | 21.4.7 | Unity 6000.0.74f1 IL2CPP, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Live A Live](0100CF801776C000/README.md) | `0100CF801776C000` | 1.0.1 (base) | 12.3.2 | Unreal Engine 4, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Farming Simulator 26: Nintendo Switch Edition](0100D440269E8000/README.md) | `0100D440269E8000` | 1.0.1.0 | 20.5.4 | GIANTS Engine; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Metro 2033 Redux](0100D4900E82C000/README.md) | `0100D4900E82C000` | 1.0.0 (base) | 8.2.0 | 4A Engine; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Sam & Max: The Devil's Playhouse](0100D5501857E000/README.md) | `0100D5501857E000` | 1.8.0 (provisional Mac profile) | 17.5.6 | Telltale Tool, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Minecraft for Nintendo Switch](0100D71004694000/README.md) | `0100D71004694000` | 1.26.62 | 20.5.14 | RenderDragon, FMOD; profile from Polar (a Banana Native fork), untested here | Vulkan |
+| [Re:ZERO -Starting Life in Another World- The Prophecy of the Throne](0100D800117F4000/README.md) | `0100D800117F4000` | 1.0.2 | 9.5.0 | The Forge renderer; profile from Polar (a Banana Native fork), untested here | Vulkan |
+| [Outlast 2](0100DE70085E8000/README.md) | `0100DE70085E8000` | 1.0.0 (base) | 4.4.1 | Unreal Engine 3 (Red Barrels), Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Unravel Two](0100E5D00CC0C000/README.md) | `0100E5D00CC0C000` | 1.0.1 (base) | 6.4.0 | PhyreEngine, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
 
 ## Keys
 

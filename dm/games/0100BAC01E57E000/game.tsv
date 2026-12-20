@@ -1,0 +1,53 @@
+# Game profile of Ys X: Nordics (Switch, base game 1.0.3). Provisional: made from the game's .nup by dm/games/profile_guess.py; bring-up on Android is open.
+# Format: key <TAB> value; several values of one key are separated by spaces; one build row per version; comments must be on their own line.
+
+# ---- Identity ----
+title_id	0100BAC01E57E000
+program_id	0100BAC01E57E000
+
+# ---- App ----
+name	Ys X: Nordics
+ipa	YsXNordics.ipa
+app_category	public.app-category.action-games
+pad_layout	full
+
+# ---- Versions ----
+# the .nup's base package (NCM version 196608, meta version 1.0.3) holds the only build
+build	v196608	1.0.3	main=c55f6b8aefa54324c8e3debe0912c57c	sdk=71b1a025aa30641a53aa4fc53ca742a6
+package	v196608
+shader_versions	v196608
+
+# ---- Files ----
+# subsdk0 is NintendoSDK_movie; the host supplies its imported entry points.
+modules	main subsdk0 sdk
+romfs_marker	scene
+zip_store	.metallib
+
+# ---- Memory (profile_guess.py: the NPDM declares 16 MB of system resource and main sets a heap) ----
+# profile_guess left a 128 MB heap region (reserve 0x140000000): nninitStartup's SetMemoryHeapSize asked for 0x86c00000 and aborted (Result 0x1003).
+# mem_alias 0x400000000 (16 GB, PROT_NONE|MAP_NORESERVE, zero physical RAM) + mem_reserve raised by the same delta (mem_reserve = mem_alias + 0xB0000000) so heap stays 0x90000000 (2.25 GB):
+# nnSdk 17.5.8 nn::mem::VirtualMemoryAllocator::Initialize needs ~10.39 GB virtual address region (a real Switch has 64 GB alias); a 4.375 GB alias returned nn::os Result 0x1803.
+# The heap region is the reserve less the alias and stack regions (0x400000000 + 0x10000000 + 0x10000000 below it): 0x90000000 holds the request.
+mem_reserve	0x4B0000000
+mem_alias	0x400000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+# ---- Frame rate ----
+# Falcom's frame-config blocks ask for 30 fps (config field + presenter arg); patches.py asks for 60 at those sites.
+# The game steps by elapsed time with a minimum delta from that field, so follow the display ticks and leave the
+# rate to the host's frame limit, 60 by default (lower caps keep the speed).
+present_interval	display
+fps_limit	60
+
+# ---- Aspect ratio ----
+# Game settings > Aspect ratio (dm/games/README.md "Aspect ratio without a variant"): a picture shape wider
+# than 16:9 that the perspective cameras follow (dm/host/android/ysx_wide.c, patches.py OBS row). Screen
+# shape (the phone window's own 19.5:9..21:9) works the same way; 16:9 and narrower stay as shipped.
+aspect	21:9
+
+# ---- Shader split ----
+# GLSLC outputs are embedded in main; the RomFS lists them in shader_list.txt and ui_shader_list.txt
+shader_groups	/vfx/=effect /ui_=layout /=other
+shader_note	Ys X: Nordics shaders
