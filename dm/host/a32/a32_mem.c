@@ -1,9 +1,12 @@
 /* See a32_mem.h. */
 #define _GNU_SOURCE
 #include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/mman.h>
+#include <unistd.h>
 #include "a32_mem.h"
 
 #define TOP 0x100000000ull
@@ -33,6 +36,40 @@ int a32_mem_gaps(a32_gap *out, int max) {
     fclose(f);
     qsort(out, (size_t)n, sizeof *out, by_size);
     return n;
+}
+
+int a32_mem_drop_sentinel(void) {
+    FILE *f = fopen("/proc/self/maps", "r");
+    if (!f) return 0;
+    char line[512], prot[8]; unsigned long long lo, hi; int is = 0;
+    while (!is && fgets(line, sizeof line, f))
+        is = sscanf(line, "%llx-%llx %7s", &lo, &hi, prot) == 3 && lo == A32_ART_SENTINEL && hi - lo == (unsigned long long)sysconf(_SC_PAGESIZE) && !strncmp(prot, "---p", 4);
+    fclose(f);
+    return is && !munmap((void *)(uintptr_t)lo, (size_t)(hi - lo));
+}
+
+/* 1 when no page of the range is in memory or swapped out (/proc/self/pagemap: bits 63 and 62) */
+static int untouched(uint64_t lo, uint64_t hi) {
+    long pg = sysconf(_SC_PAGESIZE); int fd = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC), clean = fd >= 0;
+    uint64_t e[512];
+    while (clean && lo < hi) {
+        size_t n = (size_t)((hi - lo) / (uint64_t)pg); if (n > 512) n = 512;
+        clean = pread(fd, e, n * 8, (off_t)(lo / (uint64_t)pg * 8)) == (ssize_t)(n * 8);
+        for (size_t i = 0; clean && i < n; i++) clean = !(e[i] >> 62);
+        lo += n * (uint64_t)pg;
+    }
+    if (fd >= 0) close(fd);
+    return clean;
+}
+
+int a32_mem_take_los(uint32_t size) {
+    a32_gap g[256]; FILE *f;
+    if (!a32_mem_gaps(g, 256) || !(f = fopen("/proc/self/maps", "r"))) return 0;
+    char line[512]; unsigned long long lo, hi; int is = 0;
+    while (!is && fgets(line, sizeof line, f))
+        is = sscanf(line, "%llx-%llx", &lo, &hi) == 2 && hi == g[0].lo && strstr(line, "[anon:dalvik-free list large object space]") && hi - lo >= 2ull * size;
+    fclose(f);
+    return is && untouched(hi - size, hi) && !munmap((void *)(uintptr_t)(hi - size), size);
 }
 
 uint32_t a32_mem_reserve(uint32_t size, uint32_t align) {

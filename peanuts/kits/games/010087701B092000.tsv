@@ -1,3 +1,5 @@
 # kit notes	format 1
+version	1.0.1	2026-12-19	0.2.2.1
+fixed	The game's own 30 fps, a larger address space and stack, and Turnip recommended on one Qualcomm driver (upstream PR #3241).
 version	1.0.0	2026-12-19	0.2.2.1
 new	Builds version 1.1.0.

@@ -74,7 +74,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Apollo Justice: Ace Attorney Trilogy](010020D01B890000/README.md) | `010020D01B890000` | 1.0.1 | 15.3.2 | RE Engine; profile from Banana Native via Cherry Native, untested | NVN |
 | [Bloodstained: Curse of the Moon 2](01004680124E6000/README.md) | `01004680124E6000` | 1.3.2 | 10.6.0 | Inti Creates; profile from Banana Native via Cherry Native, untested | NVN |
 | [Cytus α](010063100B2C2000/README.md) | `010063100B2C2000` | 1.0.6 | 6.4.2 | Unity 2018 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
-| [Persona 5 Tactica](010087701B092000/README.md) | `010087701B092000` | 1.1.0 | ? | Unity 2021 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
+| [Persona 5 Tactica](010087701B092000/README.md) | `010087701B092000` | 1.1.0 | 16.2.0 | Unity 2021.3.23f1 IL2CPP; profile from upstream PR #3241, untested | NVN |
 | [Super Nintendo Entertainment System – Nintendo Classics](01008D300C50C000/README.md) | `01008D300C50C000` | 6.0.0 | 20.5.21 | Nintendo SNES emulator (Lua UI); profile from Banana Native via Cherry Native, untested | NVN |
 | [The Rogue Prince of Persia](01008D9022462000/README.md) | `01008D9022462000` | 1.1.0 | 20.5.29 | Unity 6 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
 | [Sonic Superstars](01008F701C074000/README.md) | `01008F701C074000` | 1.1.8 | 16.2.0 | Sonic Team; profile from Banana Native via Cherry Native, untested | NVN |
@@ -88,6 +88,30 @@ One row per profile; the notes are each profile's `README.md`.
 | [Twelve Minutes](0100CD701434C000/README.md) | `0100CD701434C000` | 1.0.1 | 12.3.7 | Unity 2019 IL2CPP; profile from Banana Native via Cherry Native, untested | NVN |
 | [ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack](0100ED7012DB2000/README.md) | `0100ED7012DB2000` | 1.0.10 | 10.4.1 | Koei Tecmo; profile from Banana Native via Cherry Native, untested | NVN |
 | [Overcooked! All You Can Eat](0100F28011892000/README.md) | `0100F28011892000` | 1.0.12 | 10.4.1 | Unity; profile from Banana Native via Cherry Native, untested | NVN |
+| [Pikmin 3 Deluxe](0100F4C009322000/README.md) | `0100F4C009322000` | 1.2.0 | 8.2.0 | Nintendo (agl), 32-bit; profile from upstream PR #3272, untested | NVN |
+| [Luigi's Mansion 2 HD](010048701995E000/README.md) | `010048701995E000` | 1.0.0 (base) | 16.2.4 | Next Level Games' engine, 32-bit; profile from upstream PR #3288, untested | NVN |
+| [Marvel Ultimate Alliance 3: The Black Order](010060700AC50000/README.md) | `010060700AC50000` | 4.0.1 | 6.5.0 | Koei Tecmo's KTGL; profile from upstream PR #3284, untested | NVN |
+| [Bayonetta Origins: Cereza and the Lost Demon](0100CF5010FEC000/README.md) | `0100CF5010FEC000` | 1.0.0 (base) | 13.3.2 | PlatinumGames; profile from upstream PR #3571, untested | NVN |
+| [LIVE A LIVE](0100C29017106000/README.md) | `0100C29017106000` | 1.0.0 (base) | 12.3.2 | Unreal Engine 4; profile from upstream PR #3550, untested | NVN |
+| [Tales of Vesperia: Definitive Edition](01002C0008E52000/README.md) | `01002C0008E52000` | 1.0.2 | 5.4.0 | not identified; profile from upstream PR #3136, untested | NVN |
+| [SHIN MEGAMI TENSEI V: Vengeance (Asian release)](0100FD401AB0E000/README.md) | `0100FD401AB0E000` | 1.0.3 | 15.3.2 | Unreal Engine 4.27; profile from upstream PR #3159, untested | NVN |
+| [Life is Strange Remastered](0100DC301186A000/README.md) | `0100DC301186A000` | 1.0.0 (base) | 10.4.1 | Unreal Engine 4.26 / 4.27, Wwise; profile from upstream PR #3317, untested | NVN |
+| [Nine Sols](0100D810170D0000/README.md) | `0100D810170D0000` | 1.5 | 18.3.2 | Unity 2022.3.33f1 IL2CPP, FMOD, Wwise; profile from upstream PR #3336, untested | NVN |
+| [Shantae: Half-Genie Hero](0100AE0003424000/README.md) | `0100AE0003424000` | 1.0.5 | 1.4.0 | WayForward's engine; profile from upstream PR #3152, untested | NVN |
+| [Resident Evil 0 HD Remaster](010097000BC10000/README.md) | `010097000BC10000` | 1.0.0 | 5.4.0 | Capcom MT Framework; profile from upstream PR #3323, untested | NVN |
+| [Destroy All Humans!](01009E701356A000/README.md) | `01009E701356A000` | 1.0.1 | 11.4.0 | Unreal Engine 4; profile from upstream PR #3570, untested | NVN |
+| [Disney Dreamlight Valley](0100D39012C1A000/README.md) | `0100D39012C1A000` | 1.25.3 | 20.5.21 | Unity 6000.0.62f1 IL2CPP, Wwise, FMOD; profile from upstream PR #3568, untested | NVN |
+| [LEGO Bricktales](0100B12017F0A000/README.md) | `0100B12017F0A000` | 1.8.73 | 16.2.6 | Unity 2021.3.30f1; profile from upstream PR #3567, untested | NVN |
+| [Alien: Isolation](010075D00E8BA000/README.md) | `010075D00E8BA000` | 1.1 | 8.2.0 | Feral Interactive's Cathode engine (NVN); profile from upstream PR #3338, untested | NVN |
+| [SD GUNDAM BATTLE ALLIANCE](010080001783A000/README.md) | `010080001783A000` | 1.4.0 | 13 | Unreal Engine 4.27; profile from upstream PR #3552, untested | NVN |
+| [The War of Genesis: Remnants of Gray](0100276019E96000/README.md) | `0100276019E96000` | 1.1.0 | 15 | Unreal Engine 4; profile from upstream PR #3551, untested | NVN |
+| [Planet of Lana II](010015401F89E000/README.md) | `010015401F89E000` | 1.0.3 | 20.5.28 | Unity 6000.0.61f1 IL2CPP, FMOD; profile from upstream PR #3403, untested | NVN |
+| [LOLLIPOP CHAINSAW RePOP](0100DD301A686000/README.md) | `0100DD301A686000` | 1.0.0 (base) | ? | Unreal Engine 5.3.1 (IoStore); profile from upstream PR #3286, untested | NVN |
+| [Tales from the Borderlands](0100F0C011A68000/README.md) | `0100F0C011A68000` | 1.0.0 (base) | ? | Telltale Tool; profile from upstream PR #3509, untested | NVN |
+| [Salt and Sanctuary](0100D250083B4000/README.md) | `0100D250083B4000` | 1.0.3 | 4.5.0 | MonoGame; profile from upstream PR #3372, untested | NVN |
+| [Circuit Superstars](010001000EB0C000/README.md) | `010001000EB0C000` | 1.6.0 | 14.3.1 | Unity 2020.3.40f1 IL2CPP, FMOD; profile from upstream PR #3424, untested | NVN |
+| [Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey-](01005F0017566000/README.md) | `01005F0017566000` | 1.0.0 (base) | 11.4.3 | Unity 2019.4.24f1 IL2CPP, FMOD; profile from upstream PR #3392, untested | NVN |
+| [Ys VIII: Lacrimosa of DANA](01007F200B0C0000/README.md) | `01007F200B0C0000` | 1.0.5 | 4.5.0 | Nihon Falcom; profile from upstream PR #3399, untested | NVN |
 | [ASTLIBRA Revision](0100F8D01A06E000/README.md) | `0100F8D01A06E000` | 1.1.0 | 16.2.0 | KEIZO's own engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [ASTRAL CHAIN](01007300020FA000/README.md) | `01007300020FA000` | 1.0.1 | 6.4.0 | PlatinumGames' engine | NVN |
 | [AI: THE SOMNIUM FILES - nirvanA Initiative](0100713016CCC000/README.md) | `0100713016CCC000` | 1.0.2 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |
