@@ -1132,7 +1132,7 @@ static _Atomic uint64_t g_gw_epoch = 1;
 uint64_t vka_tex_gw_epoch(void) { return atomic_load_explicit(&g_gw_epoch, memory_order_relaxed); }
 static _Atomic uint64_t g_gwseq_atom = 1; static _Atomic int g_ngw_atom;   // PEANUTS: lock-free mirrors of g_gwseq and g_ngw (updated under g_tmu)
 // PEANUTS begin: lock-free 64-KiB chunk bloom filter + 16-entry wide-range table for g_gw (g_gwf) and storage-texel-buffer writes (g_gwtbf)
-enum { GW_BM_BITS = 4096, GW_BM_WORDS = GW_BM_BITS / 64, GW_WIDE_MAX = 16, GW_WIDE_BYTES = 4u << 20 };
+enum { GW_BM_BITS = 4096, GW_BM_WORDS = GW_BM_BITS / 64, GW_WIDE_MAX = 64, GW_WIDE_BYTES = 4u << 20 };
 typedef struct {
     _Atomic uint64_t bm[GW_BM_WORDS];
     uint64_t wlo[GW_WIDE_MAX], whi[GW_WIDE_MAX];
@@ -1234,6 +1234,7 @@ int vka_tex_gw_tbuf_pending(uint64_t addr, uint64_t n) {
     // (none kept: nothing to look for. Most games never store through a texel buffer, and this is asked for every read-only texel buffer of every draw. The stores
     // are recorded by the thread that asks, so a count read as 0 here is 0)
     if (!atomic_load_explicit(&g_gw_tb, memory_order_relaxed)) return 0;
+    if (!addr && n == UINT64_MAX) return 1;
     if (!gwf_may_hit(&g_gwtbf, addr, n)) return 0;   // PEANUTS: lock-free chunk filter
     pthread_mutex_lock(&g_tmu);
     // The newest completed fence as this submission's prepare read it (g_gw_done), not as it is now: the fence watcher raises it at any moment, and an answer that
@@ -7180,13 +7181,16 @@ void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence) {   // PEANUTS: image r
             free(w->data);
         }
         #undef GW_TAKES
+        int gw_changed = k != g_ngw;
         g_ngw = k;
         g_m5c_gw_up_ns += now_ns() - m5c_t1;
-        // PEANUTS: rebuild chunk bloom filters from remaining pending writes
-        gwf_clear(&g_gwf); gwf_clear(&g_gwtbf);
-        for (int i = 0; i < g_ngw; i++) {
-            gwf_add(&g_gwf, g_gw[i].lo, g_gw[i].hi);
-            if (g_gw[i].kind == GW_OPAQUE && g_gw[i].value) gwf_add(&g_gwtbf, g_gw[i].lo, g_gw[i].hi);
+        // PEANUTS: rebuild chunk bloom filters from remaining pending writes (only when one retired: the same writes give the same filters)
+        if (gw_changed) {
+            gwf_clear(&g_gwf); gwf_clear(&g_gwtbf);
+            for (int i = 0; i < g_ngw; i++) {
+                gwf_add(&g_gwf, g_gw[i].lo, g_gw[i].hi);
+                if (g_gw[i].kind == GW_OPAQUE && g_gw[i].value) gwf_add(&g_gwtbf, g_gw[i].lo, g_gw[i].hi);
+            }
         }
         atomic_store_explicit(&g_ngw_atom, g_ngw, memory_order_release);   // PEANUTS
     }
