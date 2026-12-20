@@ -35,9 +35,9 @@ sys_resource	0x800000
 # The game selects near = 0 through nvnDeviceSetDepthMode (upstream nxnative).
 depth_mode	zero
 # Anvil submits from multiple TaskThreads and reuses indirect/guest buffers concurrently if vk-replay runs async
-# (DM_VK_WORKER=0 eliminates the KGSL VK_ERROR_DEVICE_LOST hang); DM_VK_WALK_MEMO=0 + DM_VK_WRITE_MEMO=0 clears
-# concentric black/rainbow rings around the moon.
-game_env	DM_VK_WORKER=0 DM_VK_WALK_MEMO=0 DM_VK_WRITE_MEMO=0
+# (DM_VK_WORKER=0 eliminates the KGSL VK_ERROR_DEVICE_LOST hang). Polar also set DM_VK_WALK_MEMO=0 and DM_VK_WRITE_MEMO=0
+# against rings around the moon; this replay has no such switches (nothing reads them), so they are not set here: README.md.
+game_env	DM_VK_WORKER=0
 
 # ---- Shaders ----
 # All NVN programs are in the root ShaderDataNVN.bin: repeated GPUCODEONLY code-only blobs whose control
