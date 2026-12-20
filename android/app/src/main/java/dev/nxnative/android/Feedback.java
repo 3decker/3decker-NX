@@ -34,6 +34,7 @@ final class Feedback {
     /** At most this many characters of log go with a report (the Worker takes 60,000, and a GitHub comment 65,536) */
     static final int LOG_MAX = 48_000;
     static final int LOG_HEAD = 80, LOG_TAIL = 600;   // lines from the start (build, settings, device) and from the end (where a game stops)
+    static final int LOG_CRASH = 60;   // 3DECKER-NX: lines kept from the last "[dm] CRASH" on (fault, pc, crash thread, bt), which a long thread dump after it pushed out of the tail
     /** Log lines never sent: the player's own ids and the key and save locations */
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
 
@@ -46,8 +47,11 @@ final class Feedback {
     static String logExcerpt(java.io.File log) {
         if (log == null || !log.isFile()) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
+        java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0;
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
             for (String l; (l = r.readLine()) != null; n++) {
+                if (l.contains("[dm] CRASH")) { crash.clear(); crash.add(l); crashLeft = LOG_CRASH - 1; }
+                else if (crashLeft > 0) { crash.add(l); crashLeft--; }
                 if (n < LOG_HEAD) head.add(l);
                 else { tail.addLast(l); if (tail.size() > LOG_TAIL) tail.removeFirst(); }
             }
@@ -57,11 +61,24 @@ final class Feedback {
         for (String l : tail) clean(l, t);
         int skipped = n - head.size() - tail.size();
         String mid = skipped > 0 ? "… (" + skipped + " lines not sent) …\n" : "";
+        StringBuilder c = new StringBuilder();
+        for (String l : crash) clean(l, c);
         int room = LOG_MAX - h.length() - mid.length();
         if (room < 0) { h.setLength(Math.max(0, LOG_MAX / 4)); room = LOG_MAX - h.length() - mid.length(); }
-        String ts = t.toString();
-        if (ts.length() > room) { ts = ts.substring(ts.length() - room); int nl = ts.indexOf('\n'); if (nl >= 0) ts = ts.substring(nl + 1); }
+        String ts = cutTail(t.toString(), room);
+        String cs = c.toString();
+        // 3DECKER-NX: the crash header the tail lost goes before the tail, and the tail gives up its oldest lines for it
+        String first = cs.indexOf('\n') > 0 ? cs.substring(0, cs.indexOf('\n')) : cs;
+        if (!first.isEmpty() && !ts.contains(first) && cs.length() < room / 2) {
+            String at = "… (the crash, from further up) …\n" + cs + "… (the end of the log) …\n";
+            ts = at + cutTail(t.toString(), room - at.length());
+        }
         return (h + mid + ts).trim();
+    }
+
+    private static String cutTail(String ts, int room) {
+        if (ts.length() > room) { ts = ts.substring(ts.length() - Math.max(0, room)); int nl = ts.indexOf('\n'); if (nl >= 0) ts = ts.substring(nl + 1); }
+        return ts;
     }
 
     private static void clean(String l, StringBuilder out) {
