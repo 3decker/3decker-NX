@@ -317,6 +317,17 @@ final class SidePanel extends FrameLayout {
         }
         String[] names = Tx.arr(R.array.arr_panel_tabs);
         for (int i = 0; i < TAB_NAMES.length; i++) { int k = i; menuRow(TAB_ICONS[i], names[i], k, () -> showPage(k)); }
+        // 3DECKER-NX: Send a report without leaving the game: the game paused (Paused stays over it, a tap or A continues), then the app's report form
+        // (S2Hooks.report: what happened, the rating, the preview) with this game's facts and this run's log so far. None in Asterwake's own build (no hook)
+        if (ga != null && S2Hooks.report != null)
+            menuRow(R.drawable.ic_edit, S2Hooks.t(act, "Send a report"), -1, () -> {
+                java.util.function.BiConsumer<android.app.Activity, java.util.Map<String, String>> r = S2Hooks.report;
+                close();
+                if (r == null) return;
+                ga.pause();
+                try { r.accept(act, ExitWatch.gameFacts(act, game(), act.getIntent().getStringExtra("name"), LogProvider.newest(act, game()))); }
+                catch (RuntimeException e) { android.util.Log.e("nxnative", "[RED] report form", e); }
+            });
         menuRow(R.drawable.ic_exit, Tx.s(R.string.game_stop_the_game), -1, this::stopDialog);
         paintMenu();
     }

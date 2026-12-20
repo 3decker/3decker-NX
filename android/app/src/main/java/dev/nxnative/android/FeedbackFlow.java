@@ -18,7 +18,7 @@ import java.util.Map;
  * </ol>
  * Called from the game page (Performance's "How did it run? Report it" and the page's "Report this game"), from the question after a session (AfterPlay) and from
  * the notice of a game that stopped unexpectedly (ExitWatch, with its cause). The app collects the facts; the player only answers and sends.
- * A Switch 2 game's notice and game page come here too (switch2, through the Switch 2 side's S2Hooks.report, set by S2.look).
+ * The in-game menu's Send a report comes here too (inGame, in the game's process). A Switch 2 game's notice, game page and in-game menu come here too (switch2, through the Switch 2 side's S2Hooks.report, set by S2.look).
  */
 final class FeedbackFlow {
     private FeedbackFlow() {}
@@ -50,6 +50,17 @@ final class FeedbackFlow {
         new dev.peanuts.ui.Sheet(a).setTitle(t(a, "How did it run overall?"))
                 .setItems(items, (d, w) -> then.accept(5 - w))
                 .setNegativeButton("Cancel", null).show();
+    }
+
+    /**
+     * The in-game menu's Send a report (InGamePanel, in the game's own process over the paused game): the two questions, then the preview with this game's facts
+     * (facts: Context only, no launcher state) and the running game's log (log: this run's file so far, its excerpt as for the game page; null: none offered)
+     */
+    static void inGame(Activity a, Game g, java.io.File log) {
+        if (a == null || g == null || a.isFinishing() || a.isDestroyed()) return;
+        java.io.File runLog = log != null && log.isFile() ? log : null;
+        ask(a, g.name, true, (k, r) -> show(a, g.name, k, r, facts(a, g),
+                k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? runLog : null));
     }
 
     /** The keys a Switch 2 report's input may carry from the launcher's crash notice, copied as they are */

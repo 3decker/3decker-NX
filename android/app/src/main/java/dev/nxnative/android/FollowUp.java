@@ -19,7 +19,9 @@ final class FollowUp {
     private static boolean checked;                           // once per process start
 
     private static String t(Context c, String en) { return dev.peanuts.ui.Lang.any(c, en); }
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    /** MODE_MULTI_PROCESS: the in-game menu's Send a report remembers its report in the game's process (InGamePanel), read again here in the launcher's */
+    @SuppressWarnings("deprecation")
+    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS); }
 
     /** After a report was sent: its number, key and game's title id (from the report's "game: Name (id)" line) */
     static void remember(Context c, String n, String key, String report) {
