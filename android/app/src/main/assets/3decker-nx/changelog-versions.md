@@ -60,54 +60,54 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 
 ## 1.5.4 (2026-12-20)
 
-- **«Necesitamos más información»:** si el desarrollador tiene una pregunta sobre un reporte que enviaste, la app te la muestra al abrirla, con un cuadro para responder y el registro del juego. Tu respuesta se añade al reporte. Solo vale para reportes enviados desde esta versión.
-- **Reportes más útiles cuando un juego se cierra:** el registro que se adjunta guarda siempre la parte del cierre (dónde y en qué hilo falló), que antes se perdía en juegos grandes como Zelda: Breath of the Wild. Si un reporte es demasiado grande, se envía con un registro más corto en vez de sin registro.
-- **«¿Funciona en otra app?»** en los reportes de cierres, gráficos y lentitud: eliges la app (Peanuts, Asterwake, Cherry, Banana, Eden, Citron, Sudachi u otra), su versión y a cuántos fps va allí. Nos ayuda a buscar el arreglo que esa app ya tiene.
+- **«Necesitamos más información»:** si el equipo de 3decker-NX tiene una pregunta sobre un reporte que enviaste, la app te la muestra al abrirla, con un cuadro para responder y el registro del juego. Tu respuesta se añade al reporte. Solo vale para reportes enviados desde esta versión.
+- **Reportes más útiles cuando un juego se cierra:** el registro que se adjunta guarda siempre la parte del cierre (dónde falló), que antes se perdía en juegos grandes como Zelda: Breath of the Wild. Si un reporte es demasiado grande, se envía con un registro más corto en vez de sin registro.
+- **«¿Funciona en otra app?»** en los reportes de cierres, gráficos y lentitud: eliges la otra app de la lista, su versión y a cuántos fps va allí. Nos ayuda a buscar el arreglo que esa app ya tiene.
 - **Borrar los datos de la app** ahora avisa también de las partidas de GameCube, Wii, Wii U y Switch 2, que se borran con todo lo demás.
 - **Copias de seguridad:** las claves de Wii U y la sesión de RetroAchievements ya no van a las copias de Android ni al pasar a otro teléfono, y en Android 11 o anterior tampoco las claves y el firmware.
 - **Drivers descargados:** se comprueba que el archivo es el mismo que publica GitHub antes de instalarlo.
-- **Juegos sin probar:** los 49 juegos de Polar dicen «Probado en Android: Aún no» en vez de «Sí».
+- **Juegos sin probar:** los 49 juegos nuevos de la 1.5.3 dicen «Probado en Android: Aún no» en vez de «Sí».
 
 ## 1.5.3 (2026-12-20)
 
-- **Super Mario Galaxy:** ya no se cierra en los niveles de agua. Los hilos del juego de Wii, que en la Switch se turnan en un solo núcleo, corrían a la vez en el teléfono y uno borraba el puntero de gráficos que otro estaba usando. Ahora se turnan como en la consola. Sin probar todavía en un teléfono: si se sigue cerrando, repórtalo.
-- **Modo ligero para teléfonos antiguos** (Ajustes › Gráficos › Velocidad, Automático de inicio): en una GPU por debajo de lo que piden los juegos (Adreno 610 a 630, Mali-G52/G57/G76, PowerVR) o un teléfono de 4 GB, los juegos inician a 0.75x (0.5x en las más débiles), con el ahorro de RAM en teléfonos de 6 GB y la protección térmica activados. Solo cambian los valores de inicio; lo que elijas para un juego sigue mandando. En una Adreno 610, New Super Mario Bros. U Deluxe pasó de 16-24 a 45 fps a 0.5x.
-- **49 juegos nuevos de Switch 1 (de Polar, sin probar todavía en esta app):** Alan Wake Remastered, Bloodstained: Curse of the Moon, Bloodstained: Ritual of the Night, Borderlands: Game of the Year Edition, BRAVELY DEFAULT Ⅱ, Cozy Land, Diablo II: Resurrected, Divinity: Original Sin 2 - Definitive Edition, DOOM 3, DRAGON QUEST BUILDERS 2, DRAGON QUEST MONSTERS: The Withered World, Factorio, Farming Simulator 26: Nintendo Switch Edition, Fate/hollow ataraxia REMASTERED, Fate/stay night REMASTERED, FIFA 23 Legacy Edition, FINAL FANTASY VIII Remastered, GOD EATER 3, Guilty Gear Strive, Hellblade: Senua's Sacrifice, Immortals Fenyx Rising, L.A. Noire, LEGO Star Wars: The Skywalker Saga, Little Nightmares III, Live A Live, Mega Man Legacy Collection, Metro 2033 Redux, Minecraft for Nintendo Switch, No Man's Sky, Outlast 2, Outlast: Bundle of Terror, Persona 5 Strikers, Rayman Legends: Definitive Edition, Re:ZERO -Starting Life in Another World- The Prophecy of the Throne, Resident Evil, Sam & Max: The Devil's Playhouse, Sid Meier's Civilization VI, Sid Meier's Civilization VII, Slay the Spire, South Park: The Fractured but Whole, The Legend of Heroes: Trails into Reverie, The Witcher 3: Wild Hunt — Complete Edition, TSUKIHIME A piece of blue glass moon, ULTRA STREET FIGHTER II: The Final Challengers, UnMetal, Unravel Two, Warhammer Survivors, What Remains of Edith Finch y Ys X: Nordics. Persona 5 Strikers, Trails into Reverie, Ys X, Outlast 2, Unravel Two, Naruto Storm 3 y Xenoverse 2 traen parche de 60 fps; Ys X, Outlast 2 y Unravel Two, imagen más ancha en teléfonos anchos; Diablo II se juega sin conexión. Pruébalos y cuéntanos cómo van con **Reportar este juego**.
+- **Super Mario Galaxy:** ya no se cierra en los niveles de agua. Partes del juego que en la Switch se turnan corrían a la vez en el teléfono y se pisaban. Ahora se turnan como en la consola. Sin probar todavía en un teléfono: si se sigue cerrando, repórtalo.
+- **Modo ligero para teléfonos de gama baja** (Ajustes › Gráficos › Velocidad, Automático de inicio): en una GPU por debajo de lo que piden los juegos (Adreno 610 a 630, Mali-G52/G57/G76, PowerVR) o un teléfono de 4 GB, los juegos inician a 0.75x (0.5x en las más lentas), con el ahorro de RAM en teléfonos de 6 GB y la protección térmica activados. Solo cambian los valores de inicio; lo que elijas para un juego sigue mandando. En una Adreno 610, New Super Mario Bros. U Deluxe pasó de 16-24 a 45 fps a 0.5x.
+- **49 juegos nuevos de Switch 1 (sin probar todavía en esta app):** Alan Wake Remastered, Bloodstained: Curse of the Moon, Bloodstained: Ritual of the Night, Borderlands: Game of the Year Edition, BRAVELY DEFAULT Ⅱ, Cozy Land, Diablo II: Resurrected, Divinity: Original Sin 2 - Definitive Edition, DOOM 3, DRAGON QUEST BUILDERS 2, DRAGON QUEST MONSTERS: The Withered World, Factorio, Farming Simulator 26: Nintendo Switch Edition, Fate/hollow ataraxia REMASTERED, Fate/stay night REMASTERED, FIFA 23 Legacy Edition, FINAL FANTASY VIII Remastered, GOD EATER 3, Guilty Gear Strive, Hellblade: Senua's Sacrifice, Immortals Fenyx Rising, L.A. Noire, LEGO Star Wars: The Skywalker Saga, Little Nightmares III, Live A Live, Mega Man Legacy Collection, Metro 2033 Redux, Minecraft for Nintendo Switch, No Man's Sky, Outlast 2, Outlast: Bundle of Terror, Persona 5 Strikers, Rayman Legends: Definitive Edition, Re:ZERO -Starting Life in Another World- The Prophecy of the Throne, Resident Evil, Sam & Max: The Devil's Playhouse, Sid Meier's Civilization VI, Sid Meier's Civilization VII, Slay the Spire, South Park: The Fractured but Whole, The Legend of Heroes: Trails into Reverie, The Witcher 3: Wild Hunt — Complete Edition, TSUKIHIME A piece of blue glass moon, ULTRA STREET FIGHTER II: The Final Challengers, UnMetal, Unravel Two, Warhammer Survivors, What Remains of Edith Finch y Ys X: Nordics. Persona 5 Strikers, Trails into Reverie, Ys X, Outlast 2, Unravel Two, Naruto Storm 3 y Xenoverse 2 traen parche de 60 fps; Ys X, Outlast 2 y Unravel Two, imagen más ancha en teléfonos anchos; Diablo II se juega sin conexión. Pruébalos y cuéntanos cómo van con **Reportar este juego**.
 - **Ya no hay que volver a preparar los juegos al actualizar:** desde la 1.4.5 cada actualización convertía otra vez el código de todos los juegos preparados antes, aunque el resultado era idéntico. Ahora la app reconoce esa versión del convertidor como equivalente.
 - **Idioma: Português (Brasil).** En Ajustes › App › Idioma de la app; Automático lo elige en un teléfono en portugués. También los textos que la app arma por partes (revisión de archivos, consejos de driver, contadores, avisos).
-- **Compatibilidad de juegos** (Ayuda): una tabla que se arma sola con los reportes de los jugadores: qué juegos funcionan, en qué GPUs y a cuántos FPS.
-- **Turnip ya no se cierra al empezar en Android 11** (GitHub #1, Adreno 620): la librería de ganchos del driver exportaba nombres de funciones del sistema, y el cargador de Vulkan de Android 11 saltaba a una de ellas, que era un dato y no código. Ahora quedan ocultos.
-- **Zelda: Skyward Sword HD ya no se cierra en Mali** (reportes #16, #17, #19 y #20, Mali-G57): el motor leía los datos de un shader que el juego ya había liberado; ahora lo detecta y sigue.
-- **GameCube y Wii (Dolphin) y 3DS (Azahar) en español y portugués:** el idioma de la app ahora es también el idioma de Android para la app (Android 13 o más), así que las pantallas de Azahar, que ya traían español y portugués, lo siguen, y las de Dolphin vienen traducidas por nosotros. Switch 2 ya los tenía. Wii U (Cemu) también viene traducido: elige el idioma en sus Ajustes › Generales › Idioma.
-- **Sugerir una mejora** (Ajustes › Ayuda): pide una opción nueva, un cambio o un arreglo, sin cuenta; le llega al desarrollador. Y **Chat de ayuda**: respuestas a las preguntas comunes, con forma de preguntarle al desarrollador.
+- **Compatibilidad de juegos** (Ayuda): una tabla que se arma sola con los reportes de la comunidad: qué juegos funcionan, en qué GPUs y a cuántos FPS.
+- **Turnip ya no se cierra al empezar en Android 11** (GitHub #1, Adreno 620): la app dejaba a la vista algo que confundía al cargador de drivers de Android 11. Ahora queda oculto.
+- **Zelda: Skyward Sword HD ya no se cierra en Mali** (reportes #16, #17, #19 y #20, Mali-G57): la app leía datos gráficos que el juego ya había liberado; ahora lo detecta y sigue.
+- **GameCube, Wii y 3DS en español y portugués:** el idioma de la app ahora es también el idioma de Android para la app (Android 13 o más), así que las pantallas de 3DS, que ya traían español y portugués, lo siguen, y las de GameCube y Wii vienen traducidas por nosotros. Switch 2 ya los tenía. Wii U también viene traducido: elige el idioma en sus Ajustes › Generales › Idioma.
+- **Sugerir una mejora** (Ajustes › Ayuda): pide una opción nueva, un cambio o un arreglo, sin cuenta; le llega al equipo de 3decker-NX. Y **Chat de ayuda**: respuestas a las preguntas comunes, con forma de preguntarle al equipo.
 - **Buscar** encuentra los juegos de Switch 2 por su ID de título (los que empiezan por 04), no solo los de Switch 1.
 - **Inicio en español y portugués:** las pestañas Todos, Compilando, Listo, Falta compilar y Aún no compatible ya no salen en inglés.
 
 ## 1.5.2 (2026-12-20)
 
-- **Controles:** un botón en pantalla puede quedar pulsado, repetir solo (turbo) o hacer una macro; el stick derecho se puede invertir (en controles y en pantalla); el botón Atrás de un control (por ejemplo Logitech F310) se puede asignar; y en Ajustes del juego › Controles, «Invertir movimiento» por eje del giroscopio y del acelerómetro. El giroscopio del teléfono sigue funcionando después de una suspensión larga, y amiibo tiene «Poner el siguiente del ciclo» (de Peanuts). Nueva opción «Menos controles durante los videos» (apagada de inicio): mientras el juego muestra un video, solo quedan A, B, + y −; toca junto a ellos para verlos todos.
-- **Quitar juego** puede borrar también los archivos del juego, cada uno marcado por separado (de Peanuts), y avisa si tus partidas están dentro de la app (desinstalarla las borra), con un botón para respaldarlas.
+- **Controles:** un botón en pantalla puede quedar pulsado, repetir solo (turbo) o hacer una macro; el stick derecho se puede invertir (en controles y en pantalla); el botón Atrás de un control (por ejemplo Logitech F310) se puede asignar; y en Ajustes del juego › Controles, «Invertir movimiento» por eje del giroscopio y del acelerómetro. El giroscopio del teléfono sigue funcionando después de una suspensión larga, y amiibo tiene «Poner el siguiente del ciclo». Nueva opción «Menos controles durante los videos» (apagada de inicio): mientras el juego muestra un video, solo quedan A, B, + y −; toca junto a ellos para verlos todos.
+- **Quitar juego** puede borrar también los archivos del juego, cada uno marcado por separado, y avisa si tus partidas están dentro de la app (desinstalarla las borra), con un botón para respaldarlas.
 - **Protección térmica** (apagada de inicio, en Ajustes › Gráficos y en la pestaña Rendimiento del juego): cuando el teléfono se calienta baja la escala de resolución un paso cada 30 segundos mientras siga caliente, nunca por debajo de 0.5x, y la vuelve a subir al enfriarse.
 - **Aviso de versión sin probar:** «No volver a mostrar para este juego». Y si un juego sin perfil es de otra región, el aviso dice qué ID de título y versión espera el perfil.
 - **Reportes:** si no se pueden enviar, se pueden guardar en Descargas.
-- **Arreglos por juego (de Peanuts, sin probar todavía en un teléfono):** Pokémon Legends: Arceus a 60 fps (lanzamientos, combates, escenas, diálogos y menús con su ritmo normal); Super Mario Bros. Wonder (los diálogos ya no se quedan parados a 90/120 fps); Pokémon Espada (el Dinamax termina en las incursiones a 60 fps; hay que volver a preparar el juego); Leyendas Pokémon: Z-A (salir de escaleras y aterrizar a 40–45 fps); Tears of the Kingdom (vuelven la lluvia y el humo); Ōkami HD (la escena inicial se dibuja con el driver de Qualcomm); EA SPORTS FC 27 (dos sombreados corregidos; hay que volver a preparar el juego).
-- **DRAGON BALL Sparking! ZERO:** nueva opción «Arreglo de cámara lenta», recomendada y activada, que en las pruebas de otros jugadores mantuvo los 60 fps.
+- **Arreglos por juego (sin probar todavía en un teléfono):** Pokémon Legends: Arceus a 60 fps (lanzamientos, combates, escenas, diálogos y menús con su ritmo normal); Super Mario Bros. Wonder (los diálogos ya no se quedan parados a 90/120 fps); Pokémon Espada (el Dinamax termina en las incursiones a 60 fps; hay que volver a preparar el juego); Leyendas Pokémon: Z-A (salir de escaleras y aterrizar a 40–45 fps); Tears of the Kingdom (vuelven la lluvia y el humo); Ōkami HD (la escena inicial se dibuja con el driver de Qualcomm); EA SPORTS FC 27 (dos sombreados corregidos; hay que volver a preparar el juego).
+- **DRAGON BALL Sparking! ZERO:** nueva opción «Arreglo de cámara lenta», recomendada y activada, que en las pruebas de otras personas mantuvo los 60 fps.
 - **Nuevas versiones:** Trails in the Sky 2nd Chapter 1.0.5, Octopath Traveler 0 1.0.6, Super Mario 3D World 1.1.0 y Village in the Shade 1.0.0.
 - **Generación de cuadros integrada (ZeroFG) en la versión Adreno:** funciona sin Lossless.dll. En Ajustes de generación de cuadros, Motor: Automático (Lossless Scaling si hay Lossless.dll, si no la integrada), Integrada o Lossless Scaling, y se puede cambiar durante el juego.
-- **Generación de cuadros:** los juegos Vulkan piden 120 Hz aunque Android tenga la pantalla en 60 Hz (antes, a 60 fps x2, no generaba cuadros); los cuadros generados ya no se pierden tras un cuadro tardío, y se mantienen con resolución dinámica (de Peanuts).
-- **Juegos nuevos (de Peanuts, sin probar todavía en esta app):** Pikmin 3 Deluxe, Luigi's Mansion 2 HD, Marvel Ultimate Alliance 3, Bayonetta Origins, LIVE A LIVE, Tales of Vesperia Definitive Edition, Ys VIII, Shin Megami Tensei V: Vengeance (Asia), Life is Strange Remastered, Nine Sols, Shantae: Half-Genie Hero, Resident Evil 0, Destroy All Humans!, Disney Dreamlight Valley, LEGO Bricktales, Alien: Isolation, SD Gundam Battle Alliance, The War of Genesis, Planet of Lana II, Lollipop Chainsaw RePOP, Tales from the Borderlands, Salt and Sanctuary, Circuit Superstars y Shin chan: Me and the Professor on Summer Vacation.
-- **Persona 5 Tactica:** perfil nuevo de Peanuts; las batallas a 60 fps iban al doble de velocidad, ahora el juego va a sus 30 fps.
+- **Generación de cuadros:** los juegos Vulkan piden 120 Hz aunque Android tenga la pantalla en 60 Hz (antes, a 60 fps x2, no generaba cuadros); los cuadros generados ya no se pierden tras un cuadro tardío, y se mantienen con resolución dinámica.
+- **Juegos nuevos (sin probar todavía en esta app):** Pikmin 3 Deluxe, Luigi's Mansion 2 HD, Marvel Ultimate Alliance 3, Bayonetta Origins, LIVE A LIVE, Tales of Vesperia Definitive Edition, Ys VIII, Shin Megami Tensei V: Vengeance (Asia), Life is Strange Remastered, Nine Sols, Shantae: Half-Genie Hero, Resident Evil 0, Destroy All Humans!, Disney Dreamlight Valley, LEGO Bricktales, Alien: Isolation, SD Gundam Battle Alliance, The War of Genesis, Planet of Lana II, Lollipop Chainsaw RePOP, Tales from the Borderlands, Salt and Sanctuary, Circuit Superstars y Shin chan: Me and the Professor on Summer Vacation.
+- **Persona 5 Tactica:** perfil nuevo; las batallas a 60 fps iban al doble de velocidad, ahora el juego va a sus 30 fps.
 - **Juegos de 32 bits:** más memoria por debajo de 4 GB (Luigi's Mansion 2 HD la necesita).
-- **Motor, para todos los juegos (de Peanuts, sin probar todavía en un teléfono):** menos caídas de fps en sesiones largas; la preparación de shaders se detiene si falta memoria en vez de cerrar el juego; más de 32 texturas por llamada, formatos de vértice 10-10-10-2 y videos sobre texturas que la GPU borró; Dragon Quest XI S ya no se cierra al iniciar por los registros de programa.
+- **Para todos los juegos (sin probar todavía en un teléfono):** menos caídas de fps en sesiones largas; la preparación de shaders se detiene si falta memoria en vez de cerrar el juego; más de 32 texturas por llamada, formatos de vértice 10-10-10-2 y videos sobre texturas que la GPU borró; Dragon Quest XI S ya no se cierra al iniciar.
 - **Guardado más seguro:** un error al leer la carpeta de guardado ya no termina un guardado a medias ni borra archivos, y el aviso de «no se pudo guardar» sale en más casos.
-- **Drivers de GPU:** dos fuentes nuevas para descargar Turnip (Alliance-Sky para Peanuts y seph1709 para Adreno 6xx); nuevo ajuste por juego «Modo de dibujo de Turnip» (sysmem, gmem, nobin, noubwc, nolrz), visible solo con un driver Turnip; el aviso de volver al driver del teléfono sale tras dos cierres seguidos al iniciar, y una sola vez si eliges conservar el driver; y manteniendo pulsado el ícono de la app, «Elegir driver de GPU».
-- **Switch 2 (de Cherry Native, sin probar):** se aceptan los .nup con compresión LZ4 (codec 2) de otros empaquetadores; los juegos Unreal (Yoshi, Orbitals) usan memoria alineada a 64 KB como en Switch 1; y arreglos de arranque para The Witcher 3, Animal Crossing, Mario Party Jamboree y Hogwarts Legacy.
+- **Drivers de GPU:** dos fuentes nuevas para descargar Turnip (Alliance-Sky, y seph1709 para Adreno 6xx); nuevo ajuste por juego «Modo de dibujo de Turnip» (sysmem, gmem, nobin, noubwc, nolrz), visible solo con un driver Turnip; el aviso de volver al driver del teléfono sale tras dos cierres seguidos al iniciar, y una sola vez si eliges conservar el driver; y manteniendo pulsado el ícono de la app, «Elegir driver de GPU».
+- **Switch 2 (sin probar):** se aceptan los .nup comprimidos de otros empaquetadores; los juegos Unreal (Yoshi, Orbitals) usan memoria alineada a 64 KB como en Switch 1; y arreglos de arranque para The Witcher 3, Animal Crossing, Mario Party Jamboree y Hogwarts Legacy.
 - **Adreno 610 a 639 (Snapdragon 680 y parecidos):** el driver recomendado es ahora un Turnip 27.0 (como Mr. Purple T31). El EOL-24.3.4 que recomendábamos solo da Vulkan 1.0 en estas GPU y los juegos no inician (gracias por el reporte).
 
 ## 1.5.1 (2026-12-19)
 
-- **Borrar carpetas de guardado:** cuando un juego (de Switch 1 o Switch 2) intenta borrar una carpeta que todavía tiene archivos, recibe la respuesta de la consola (carpeta no vacía) y no un error desconocido, así puede borrarla por completo. Corrección tomada de Lichii.
-- **Correcciones de Switch 2 tomadas de Lichii (sin probar en un teléfono):** Kirby Air Riders ya no debería congelarse en el menú al cambiar los vídeos de muestra; Pokémon Pokopia recibe el nombre escrito completo en UTF-8 (no solo la primera letra); Orbitals ordena la memoria compartida de sus partículas para que la aurora se vea bien. Los arreglos del agua de Splatoon Raiders y de la música por encima de 60 fps de Ocarina of Time no aplican todavía aquí.
+- **Borrar carpetas de guardado:** cuando un juego (de Switch 1 o Switch 2) intenta borrar una carpeta que todavía tiene archivos, recibe la respuesta de la consola (carpeta no vacía) y no un error desconocido, así puede borrarla por completo.
+- **Correcciones de Switch 2 (sin probar en un teléfono):** Kirby Air Riders ya no debería congelarse en el menú al cambiar los vídeos de muestra; Pokémon Pokopia recibe el nombre escrito completo (no solo la primera letra); Orbitals ordena la memoria compartida de sus partículas para que la aurora se vea bien. Los arreglos del agua de Splatoon Raiders y de la música por encima de 60 fps de Ocarina of Time no aplican todavía aquí.
 - **Navidad y Año Nuevo:** del 1 de diciembre al 6 de enero cae nieve en Home y cuelgan luces bajo la barra de arriba; del 31 de diciembre al 2 de enero hay fuegos artificiales cada vez que abres la app y, el 31, una tarjeta con la cuenta regresiva al año nuevo (se cierra con Ocultar). El logo de la app lleva gorro de Santa y nieve en Navidad, y fuegos, gorro de fiesta y el año en Año Nuevo; el ícono del teléfono también cambia (se puede apagar). Nada de esto se ve durante un juego, y todo queda quieto con Reducir movimiento o el ahorro de batería. Ajustes › App › Apariencia › Decoración de temporada: Automática, Siempre activa o Apagada.
 
 ## 1.5.0 (2026-12-19)
@@ -119,7 +119,7 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 - **Recorrido de Home:** la primera vez, unas burbujas señalan tus juegos, Compilar todo, Consolas, Ajustes y el menú del juego. Se puede ver otra vez en Ajustes › Ayuda.
 - **Archivos de cada consola:** en Ajustes › Ayuda, qué archivos acepta cada consola y cómo se instala un .cia de 3DS.
 - **Revisar mis juegos:** en Ajustes › Ayuda, revisa los archivos de juego de tus carpetas y avisa de los que no van a funcionar: un .cia con una parte cifrada (necesita las claves de tu propia 3DS), un juego de Nintendo DS (.nds, no corre aquí), o un archivo dañado. El botón + de Todas las consolas avisa lo mismo.
-- **3DS con lo mejor de AzaharPlus:** con el aes_keys.txt de tu propia 3DS en la carpeta sysdata de Azahar, los juegos cifrados funcionan y un .cia cifrado se instala. Un .cia en tu carpeta de juegos aparece en la lista y se juega sin instalarlo. Trucos incluidos para cientos de juegos (Menú del juego › Cheats). La app no trae ninguna clave.
+- **3DS más completo:** con el aes_keys.txt de tu propia 3DS en la carpeta sysdata de los datos de 3DS, los juegos cifrados funcionan y un .cia cifrado se instala. Un .cia en tu carpeta de juegos aparece en la lista y se juega sin instalarlo. Trucos incluidos para cientos de juegos (Menú del juego › Cheats). La app no trae ninguna clave.
 - **El 3DS dice por qué no instala:** si un .cia no se instala, sale un aviso en pantalla con la razón, no solo en las notificaciones.
 - **Tiempo de compilación por juego:** las portadas con Falta compilar dicen cuánto tarda más o menos ("unos 5 a 9 min"), aprendido de las compilaciones de tu propio teléfono.
 - **Aviso de guardado:** si un juego no puede guardar (por ejemplo, el teléfono está lleno), sale un aviso en el juego; tu último guardado se conserva.
@@ -127,13 +127,13 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 - **Actualización rápida:** después de actualizar la app, un juego ya compilado que necesita rehacer algo dice Actualización rápida con el tiempo que tarda, y solo rehace lo que cambió. Jugar ahora sigue disponible.
 - **Sobre este juego:** la página de cada juego dice para qué versión está hecho el perfil, qué versión tienes, si ya se probó en Android y el driver recomendado. Antes de compilar avisa si tu versión no es la del perfil o si el perfil no está probado en Android.
 - **Menú rápido en el juego:** en Rendimiento, el overlay de rendimiento, la resolución y el driver de GPU (el driver se aplica la próxima vez que abras el juego).
-- **Guardados de todos los juegos:** en Ajustes › Biblioteca › Guardados, dónde están, exportarlos todos a un .zip, e importar los de otro emulador (carpetas de Eden, yuzu, Citron o Sudachi). Antes de importar se hace una copia de tu guardado.
+- **Guardados de todos los juegos:** en Ajustes › Biblioteca › Guardados, dónde están, exportarlos todos a un .zip, e importar los de otro emulador de Switch. Antes de importar se hace una copia de tu guardado.
 - **Mods:** un .7z o .rar dice que no se puede instalar (usa un .zip).
 - **Controles:** en Mandos, cualquier mando puede pasar a ser el jugador 1.
 - **Juego al azar:** en Ordenar, abre un juego listo al azar.
 - **Home recuerda dónde estabas** al volver de Ajustes.
 - **Agregar juego explica qué hay en la carpeta:** si eliges una carpeta sin un juego que se pueda agregar, la app dice qué encontró (vacía, archivos comprimidos que hay que descomprimir, juegos de otra consola, NSP o XCI que lee la Biblioteca) y qué hacer, en vez de "no main.npdm". El aviso de Home sin juegos sale en español.
-- **Arreglos de Peanuts:** el juego ya no se queda trabado si falla un envío a la GPU, hilos más estables, texturas que no leen fuera de su memoria, mods en la tarjeta SD que no se sobrescriben, un empaquetador más seguro, y una compilación ya no retoma la que otra app dejó a medias.
+- **Más arreglos:** el juego ya no se queda trabado si falla un envío a la GPU, más estabilidad, texturas que no leen fuera de su memoria, mods en la tarjeta SD que no se sobrescriben, un empaquetador más seguro, y una compilación ya no retoma la que otra app dejó a medias.
 
 ## 1.4.9 (2026-12-19)
 
@@ -164,11 +164,11 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 
 ## 1.4.5 (2026-12-19)
 
-- **18 juegos nuevos de Switch 1** (perfiles de Banana Native que trae Cherry Native 1.2.0, sin probar aquí todavía): Metroid Prime 4: Beyond, Apollo Justice: Ace Attorney Trilogy, Bloodstained: Curse of the Moon 2, Cytus α, Persona 5 Tactica, Super Nintendo Entertainment System – Nintendo Classics, The Rogue Prince of Persia, Sonic Superstars, It Takes Two, South Park: The Stick of Truth (a 60 fps), The Binding of Isaac: Rebirth, Kirby's Dream Buffet, Final Fantasy V y VI, Mario Golf: Super Rush, Twelve Minutes, Romance of the Three Kingdoms XIV: Diplomacy and Strategy Expansion Pack y Overcooked! All You Can Eat.
+- **18 juegos nuevos de Switch 1** (sin probar aquí todavía): Metroid Prime 4: Beyond, Apollo Justice: Ace Attorney Trilogy, Bloodstained: Curse of the Moon 2, Cytus α, Persona 5 Tactica, Super Nintendo Entertainment System – Nintendo Classics, The Rogue Prince of Persia, Sonic Superstars, It Takes Two, South Park: The Stick of Truth (a 60 fps), The Binding of Isaac: Rebirth, Kirby's Dream Buffet, Final Fantasy V y VI, Mario Golf: Super Rush, Twelve Minutes, Romance of the Three Kingdoms XIV: Diplomacy and Strategy Expansion Pack y Overcooked! All You Can Eat.
 - **Descargar trucos:** en Mods y trucos › Añadir, Descargar trucos busca en las bases de datos de la comunidad (nx-cheats-db y switch-cheats-db) los trucos de la versión exacta de tu juego. Si solo hay para otra versión, te dice para cuáles.
 - **Descargar mods:** Descargar mods busca en GameBanana los mods de tu juego, con búsqueda por nombre; se descargan y se instalan como un zip que eligieras tú. Los que vienen en 7z o RAR se abren en su página.
 - **Carpetas que antes no se podían elegir:** una carpeta de mods o trucos de la que el teléfono no da la ruta (una app de archivos del fabricante, o sin acceso a todos los archivos) ahora se copia primero y se instala igual.
-- **Archivos .nup con LZ4:** se leen los .nup de otros empaquetadores (codec 2, LZ4, y el índice al final del archivo).
+- **Más archivos .nup:** se leen los .nup comprimidos de otros empaquetadores.
 - **"¿Cómo te fue?" antes:** la pregunta para reportar al volver de un juego sale ahora después de 2 minutos de juego (antes 5).
 
 ## 1.4.4 (2026-12-19)
@@ -177,17 +177,17 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 
 ## 1.4.3 (2026-12-19)
 
-- **Juegos de Switch de 32 bits:** algunos juegos de Switch son programas de 32 bits y hasta ahora no corrían. 3decker-NX trae el traductor de Peanuts Native (por Kyss007) que, al preparar el juego, pasa su código a 64 bits una sola vez. Los juegos de 32 y de 64 bits corren en la misma app; cada uno en su modo, sin que elijas nada.
+- **Juegos de Switch de 32 bits:** algunos juegos de Switch son programas de 32 bits y hasta ahora no corrían. 3decker-NX trae un traductor que, al preparar el juego, pasa su código a 64 bits una sola vez. Los juegos de 32 y de 64 bits corren en la misma app; cada uno en su modo, sin que elijas nada.
 - **New Super Mario Bros. U Deluxe:** perfil nuevo (actualización 1.0.2). Probado en un Galaxy Z Fold 6 con Turnip: a 60 fps, y se prepara en el teléfono en unos 5 minutos.
 - **Probado que no cambia nada en los de 64 bits:** Super Mario Odyssey, Mario Kart 8 Deluxe y Super Mario Galaxy 2 siguen a 60 fps. Un arreglo hace que Odyssey se siga preparando igual que antes.
 
 ## 1.4.2 (2026-12-19)
 
 - **Copias automáticas de partidas:** después de cada sesión, si la partida cambió, se copia sola en la carpeta save-backups (verificada, como Copiar partidas). Se guardan las 5 últimas automáticas; tus copias propias nunca se tocan. Una app de sincronización (Syncthing o una de carpetas en la nube) puede llevarla fuera del teléfono. Se apaga en Ajustes › Biblioteca, y la pestaña Partidas dice cuándo fue la última.
-- **Compartir ajustes:** en la tarjeta Recomendado de cada juego, Compartir mis ajustes envía un código (3DNX1.…) y Importar ajustes pega el de otro jugador. Solo lleva ajustes de rendimiento, nunca el driver, los controles ni los trucos.
-- **Lo que le funciona a otros:** cuando dos o más jugadores con tu misma GPU reportan con 4 o 5 estrellas que un juego funciona bien con los mismos ajustes, la tarjeta lo muestra ("Le funciona bien a N jugadores con tu Adreno 750") con Usar estos ajustes.
-- **Limpieza de cachés:** al abrir un juego se borran solas las cachés de shaders de un driver que no usas hace 45 días, y las de versiones viejas.
-- **Logros (RetroAchievements):** Ajustes › Ayuda › Logros abre la página de Dolphin para activarlos en GameCube y Wii e iniciar sesión con tu cuenta; dice si tienes sesión iniciada.
+- **Compartir ajustes:** en la tarjeta Recomendado de cada juego, Compartir mis ajustes envía un código (3DNX1.…) y Importar ajustes pega el de otra persona. Solo lleva ajustes de rendimiento, nunca el driver, los controles ni los trucos.
+- **Lo que le funciona a otros:** cuando dos o más personas con tu misma GPU reportan con 4 o 5 estrellas que un juego funciona bien con los mismos ajustes, la tarjeta lo muestra ("Le funciona bien a N jugadores con tu Adreno 750") con Usar estos ajustes.
+- **Limpieza de cachés:** al abrir un juego se borran solas las cachés de shaders de un driver que no usas hace 45 días, y las de versiones anteriores.
+- **Logros (RetroAchievements):** Ajustes › Ayuda › Logros abre la página de GameCube y Wii para activarlos e iniciar sesión con tu cuenta; dice si tienes sesión iniciada.
 - **Consejos para Samsung:** una vez después de tu primer juego (y en Ajustes › Ayuda): añadir la app a Game Launcher, el rendimiento de Game Booster y Pausar carga USB PD.
 - **Arreglos:** las copias automáticas esperan a que el juego suelte la partida; abrir Ajustes ya no cierra la app; se importan actualizaciones cuyo parche no trae tabla de subsecciones (antes salían como dañadas, por ejemplo New Super Mario Bros. U Deluxe 1.0.2; ese juego es de 32 bits y todavía no corre en 3decker-NX).
 
@@ -202,7 +202,7 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 - **Cambio de driver:** si abres un juego con un driver distinto al de la última vez, un aviso explica que los primeros minutos pueden dar tirones mientras se preparan los shaders.
 - **Cierres con Turnip:** si un juego se cierra después de 10 minutos o más con Turnip, el aviso sugiere probar el driver del sistema.
 - **Driver recomendado:** la tarjeta dice cuándo se revisó la recomendación (12/2026).
-- **Arreglos:** etiqueta "App distinta" en la lista de jugadores, licencia de Azahar (GPL-3.0 o posterior) y textos de ayuda de Idioma de la app y Pedir un juego.
+- **Arreglos:** etiqueta "App distinta" en la lista de jugadores, licencia del motor de 3DS (GPL-3.0 o posterior) y textos de ayuda de Idioma de la app y Pedir un juego.
 
 ## 1.4.0 (2026-12-18)
 
@@ -230,7 +230,7 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 
 - **App en español:** nueva opción en Ajustes › App › Idioma de la app (Automático, English, Español). Automático sigue el idioma del teléfono. Casi toda la app se muestra en español: Home, Ajustes, la página de cada juego, compilaciones, controles, amiibo, partidas, los avisos y las pruebas. Los nombres de juegos, drivers y archivos no cambian, y algún texto raro todavía puede salir en inglés.
 - **Aviso cuando un driver de GPU no funciona:** si un juego, la prueba de preparación o la autoprueba se cierran mientras cargan un driver propio (como Turnip), al volver la app lo dice y ofrece usar el driver del propio teléfono (System), para ese juego o como predeterminado. Solo avisa si Android dice que fue un cierre por error, no cuando tú detienes la app.
-- **Todas las consolas en una página, con portadas:** Consolas › Todas las consolas muestra en una cuadrícula, como Home, tus juegos de Switch, Switch 2, GameCube/Wii, Wii U y 3DS, cada uno con su portada y una etiqueta de su consola. Arriba hay filtros por consola, y la página se acomoda al Fold abierto o cerrado. Tocar un juego lo abre (un juego de Switch sin compilar abre su página; mantener presionado un juego de Switch abre su página). Las portadas de GameCube, Wii, Wii U y 3DS vienen de GameTDB, la misma base de datos que usa Dolphin; solo se envía el código del juego, y se puede apagar en la misma página. Sin internet, o apagado, se usa el ícono del propio juego (3DS, Wii U) o su inicial.
+- **Todas las consolas en una página, con portadas:** Consolas › Todas las consolas muestra en una cuadrícula, como Home, tus juegos de Switch, Switch 2, GameCube/Wii, Wii U y 3DS, cada uno con su portada y una etiqueta de su consola. Arriba hay filtros por consola, y la página se acomoda al Fold abierto o cerrado. Tocar un juego lo abre (un juego de Switch sin compilar abre su página; mantener presionado un juego de Switch abre su página). Las portadas de GameCube, Wii, Wii U y 3DS vienen de GameTDB, una base de datos de portadas de la comunidad; solo se envía el código del juego, y se puede apagar en la misma página. Sin internet, o apagado, se usa el ícono del propio juego (3DS, Wii U) o su inicial.
 - **Todas las consolas, más útil:** buscar por nombre; ordenar por jugados hace poco o A–Z; favoritos (mantén presionado un juego) con su propio filtro; y el tiempo de juego debajo de cada juego (Switch y Switch 2 como antes; GameCube, Wii, Wii U y 3DS cuentan desde ahora el tiempo en pantalla de los juegos abiertos desde 3decker-NX). Los paquetes .wuhb de Wii U muestran su ícono y su nombre.
 - **Abrir en Todas las consolas:** en Ajustes › App, o en la misma página, el ícono de la app puede abrir Todas las consolas en vez de Home. Viene apagado.
 - **Fechas en el idioma de la app:** "jugado por última vez" y las demás fechas salen en español aunque el teléfono esté en inglés.
@@ -241,15 +241,15 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 
 ## 1.3.7 (2026-12-18)
 
-- **Nintendo 3DS dentro de la app:** el botón **3DS** abre Azahar (2127.1.1, el sucesor de Citra) dentro de 3decker-NX. La primera vez te pide una carpeta para sus datos (crea una nueva, por ejemplo `Azahar`). Agregas la carpeta de tus juegos con el botón **+** (**Add games folder** la primera vez), o instalas un `.cia` desde **••• › Install CIA**. Probado en un Galaxy Z Fold 6 con Checkpoint (un programa casero libre): se instala, arranca y muestra las dos pantallas con los controles táctiles, con la APK estándar y la Legacy.
+- **Nintendo 3DS dentro de la app:** el botón **3DS** abre la parte de 3DS dentro de 3decker-NX. La primera vez te pide una carpeta para sus datos (crea una nueva, por ejemplo «3DS»). Agregas la carpeta de tus juegos con el botón **+** (**Add games folder** la primera vez), o instalas un .cia desde **••• › Install CIA**. Probado en un Galaxy Z Fold 6 con Checkpoint (un programa casero libre): se instala, arranca y muestra las dos pantallas con los controles táctiles, con la APK estándar y la Legacy.
 - Los juegos tienen que ser copias tuyas, sacadas de tu propia consola o cartucho (por ejemplo con GodMode9). La app no trae juegos, claves ni archivos de sistema de Nintendo, y no explica cómo conseguirlos.
-- En las tres APKs: estándar, Legacy y Mali (Azahar necesita Android 10, como Legacy y Mali). En GPUs Mali no se ha probado todavía. Azahar guarda sus datos en la carpeta que eliges y no toca los de un Azahar instalado por separado. Se actualiza con 3decker-NX: no te pide descargar Azahar aparte.
+- En las tres APKs: estándar, Legacy y Mali (3DS necesita Android 10, como Legacy y Mali). En GPUs Mali no se ha probado todavía. 3DS guarda sus datos en la carpeta que eliges y no toca los de otro emulador de 3DS instalado por separado. Se actualiza con 3decker-NX: no hay que descargar nada aparte.
 - **Botón Consoles:** en pantallas angostas, 3DS va junto a Switch 2, GC / Wii y Wii U en el botón **Consoles**.
-- **About** nombra a Azahar (GPL-3.0) entre lo que trae la app.
+- **About** nombra el motor de 3DS (GPL-3.0) entre lo que trae la app.
 - **¿Qué APK instalo?** Igual que en la 1.3.4, ahora con 3DS en las tres:
-  - **Estándar** (`3decker-nx-1.3.7.apk`): Snapdragon con Android 12 o más. Trae Switch 1, Switch 2, GameCube / Wii, Wii U y 3DS.
-  - **Legacy** (`3decker-nx-legacy-1.3.7.apk`): Snapdragon con Android 10, 11 o 12, o un Snapdragon viejo. Trae Switch 1, GameCube / Wii, Wii U (desde Android 11) y 3DS.
-  - **Mali** (`3decker-nx-mali-1.3.7.apk`): GPU Mali o Immortalis (MediaTek, Google Tensor, Exynos viejos). Trae Switch 1, GameCube / Wii, Wii U (desde Android 11) y 3DS.
+  - **Estándar** (3decker-nx-1.3.7.apk): Snapdragon con Android 12 o más. Trae Switch 1, Switch 2, GameCube / Wii, Wii U y 3DS.
+  - **Legacy** (3decker-nx-legacy-1.3.7.apk): Snapdragon con Android 10, 11 o 12, o un Snapdragon de gama baja. Trae Switch 1, GameCube / Wii, Wii U (desde Android 11) y 3DS.
+  - **Mali** (3decker-nx-mali-1.3.7.apk): GPU Mali o Immortalis (MediaTek, Google Tensor, Exynos de generaciones anteriores). Trae Switch 1, GameCube / Wii, Wii U (desde Android 11) y 3DS.
 
 ## 1.3.6 (2026-12-18)
 
@@ -262,62 +262,62 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 ## 1.3.5 (2026-12-18)
 
 - **Pedir un juego:** en **Settings › Help › Request a game** (y en **About**) se abre en GitHub un formulario para pedir un juego (Discussions › Ideas): nombre, consola (Switch 1, Switch 2, GameCube, Wii o Wii U), versión, región y detalles. Los pedidos de juegos van ahí, no en **Report this game**, que es para juegos que ya tienes.
-- **About** nombra a Dolphin (GameCube y Wii) y a Cemu (Wii U) entre lo que trae la app.
+- **About** nombra los motores de GameCube y Wii y de Wii U entre lo que trae la app.
 
 ## 1.3.4 (2026-12-18)
 
 - **Reportar este juego:** en la página de cada juego, **More › Report this game** abre en GitHub el formulario ya llenado con tu teléfono, su chip, la RAM, la versión de Android, el driver y los ajustes de ese juego. Eliges **It works** (lo que te funcionó, para que otros con el mismo teléfono lo copien) o **A problem** (un error; adjunta allí el log con **Share log…**). La app no envía nada sola: tú revisas y envías el formulario.
 - **Tabla de compatibilidad:** los reportes de "It works on my device" se juntan solos en una tabla por juego, con el teléfono, el driver y los ajustes: [COMPATIBILITY.md](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md).
-- **GameCube y Wii dentro de la app:** el botón **GC / Wii** abre Dolphin (2609b) dentro de 3decker-NX. Agregas la carpeta de tus juegos (`.iso`, `.rvz`, `.wbfs`…) con **Add Games**. Probado en un Galaxy Z Fold 6 con Mario Kart Wii: arranca y guarda.
-- **Wii U dentro de la app:** el botón **Wii U** abre Cemu (0.5, el port para Android) dentro de 3decker-NX. Toca **+** arriba (o **Add games folder** en el centro la primera vez) y elige la carpeta de tus juegos; ya no hace falta ir a los ajustes de Cemu. Los juegos descifrados (carpetas `code`, `content`, `meta`, o `.wua`) no necesitan claves. Probado en un Galaxy Z Fold 6 con Mario Party 10: llega al menú principal, también con la APK Legacy (60 fps).
+- **GameCube y Wii dentro de la app:** el botón **GC / Wii** abre GameCube y Wii dentro de 3decker-NX. Agregas la carpeta de tus juegos (.iso, .rvz, .wbfs…) con **Add Games**. Probado en un Galaxy Z Fold 6 con Mario Kart Wii: arranca y guarda.
+- **Wii U dentro de la app:** el botón **Wii U** abre Wii U dentro de 3decker-NX. Toca **+** arriba (o **Add games folder** en el centro la primera vez) y elige la carpeta de tus juegos; ya no hace falta ir a sus ajustes. Los juegos descifrados (carpetas code, content, meta, o .wua) no necesitan claves. Probado en un Galaxy Z Fold 6 con Mario Party 10: llega al menú principal, también con la APK Legacy (60 fps).
 - **Botón Consoles:** en pantallas angostas (el Fold cerrado), Switch 2, GC / Wii y Wii U van juntos en un solo botón **Consoles**; con la pantalla abierta cada consola tiene su botón.
-- En las tres APKs: estándar, Legacy y Mali. Wii U necesita Android 11 o más: en Android 10, Legacy y Mali no muestran Wii U. En GPUs Mali, Cemu rinde bastante menos que en Adreno. Dolphin y Cemu guardan sus datos aparte, en las carpetas `dolphin` y `cemu` de la app, y no tocan los de un Dolphin o Cemu instalado por separado.
+- En las tres APKs: estándar, Legacy y Mali. Wii U necesita Android 11 o más: en Android 10, Legacy y Mali no muestran Wii U. En GPUs Mali, Wii U rinde bastante menos que en Adreno. GameCube, Wii y Wii U guardan sus datos aparte, en sus propias carpetas de la app, y no tocan los de otro emulador instalado por separado.
 - **¿Qué APK instalo?**
-  - **Estándar** (`3decker-nx-1.3.4.apk`): Snapdragon con Android 12 o más (los juegos de Switch piden Android 13). Trae Switch 1, Switch 2, GameCube / Wii y Wii U.
-  - **Legacy** (`3decker-nx-legacy-1.3.4.apk`): Snapdragon con Android 10, 11 o 12, o un Snapdragon viejo con Vulkan 1.1 o 1.2. Trae Switch 1, GameCube / Wii y Wii U (Wii U desde Android 11).
-  - **Mali** (`3decker-nx-mali-1.3.4.apk`): GPU Mali o Immortalis (MediaTek Dimensity y Helio, Google Tensor, Exynos viejos). Trae Switch 1, GameCube / Wii y Wii U (desde Android 11; en Mali va bastante más lento).
-  - **¿Por qué Legacy y Mali no traen Switch 2?** El motor de Switch 2 necesita Android 12 o más, las funciones más nuevas de Vulkan, drivers de Snapdragon (Adreno) y un teléfono muy potente. Los teléfonos para los que existen Legacy y Mali no lo pueden correr; si el tuyo puede, te toca la estándar.
+  - **Estándar** (3decker-nx-1.3.4.apk): Snapdragon con Android 12 o más (los juegos de Switch piden Android 13). Trae Switch 1, Switch 2, GameCube / Wii y Wii U.
+  - **Legacy** (3decker-nx-legacy-1.3.4.apk): Snapdragon con Android 10, 11 o 12, o un Snapdragon de gama baja con Vulkan 1.1 o 1.2. Trae Switch 1, GameCube / Wii y Wii U (Wii U desde Android 11).
+  - **Mali** (3decker-nx-mali-1.3.4.apk): GPU Mali o Immortalis (MediaTek Dimensity y Helio, Google Tensor, Exynos de generaciones anteriores). Trae Switch 1, GameCube / Wii y Wii U (desde Android 11; en Mali va bastante más lento).
+  - **¿Por qué Legacy y Mali no traen Switch 2?** El motor de Switch 2 necesita Android 12 o más, las funciones más nuevas de Vulkan, drivers de Snapdragon (Adreno) y un teléfono de gama alta. Los teléfonos para los que existen Legacy y Mali no lo pueden correr; si el tuyo puede, te toca la estándar.
   - Para cambiar de tipo, instala la otra APK encima: tus juegos y partidas se quedan.
 
 ## 1.3.3 (2026-12-17)
 
-- **Importar partidas de Peanuts Native es más fácil:** si en **Import save** eliges la carpeta de copias de **Back up saves** (`save-backups`), ahora sale la lista de copias con fecha y hora, la más reciente arriba. Antes se importaba la carpeta entera y el juego no encontraba la partida. Probado en un Galaxy Z Fold 6 con Paper Mario: The Thousand-Year Door.
-- **Un paquete de juego ya no se importa como partida:** si eliges un `peanuts-pack-….zip` en **Import save**, la app avisa que es el juego preparado y que va en **Import pack…**.
-- **Tutorial, sección 8:** cómo traer tus partidas de Peanuts Native u otro emulador.
+- **Importar partidas de otra app, más claro:** si en **Import save** eliges la carpeta de copias de **Back up saves** (save-backups), ahora sale la lista de copias con fecha y hora, la más reciente arriba. Antes se importaba la carpeta entera y el juego no encontraba la partida. Probado en un Galaxy Z Fold 6 con Paper Mario: The Thousand-Year Door.
+- **Un paquete de juego ya no se importa como partida:** si eliges el .zip de un juego preparado en **Import save**, la app avisa que es el juego preparado y que va en **Import pack…**.
+- **Tutorial, sección 8:** cómo traer tus partidas de otro emulador.
 
 ## 1.3.2 (2026-12-17)
 
-- **Princess Peach Showtime! ya no se cierra:** se cerraba a los pocos segundos de empezar. Su administrador de memoria (rpmalloc) espera bloques alineados a 64 KB, como en la Switch; ahora los juegos Unreal reciben así los bloques de 64 KB exactos. Probado en un Galaxy Z Fold 6, junto con Mortal Kombat 1.
+- **Princess Peach Showtime! ya no se cierra:** se cerraba a los pocos segundos de empezar. Su administrador de memoria espera bloques alineados a 64 KB, como en la Switch; ahora los juegos Unreal reciben así los bloques de 64 KB exactos. Probado en un Galaxy Z Fold 6, junto con Mortal Kombat 1.
 
 ## 1.3.1 (2026-12-17)
 
-- **Botón + para agregar juegos en Switch 1:** un botón redondo abajo a la derecha de la pantalla principal, como en Switch 2. Agrega un juego que no está en tu carpeta de juegos: una carpeta de dump o un archivo `.nup`/`.nsp`.
+- **Botón + para agregar juegos en Switch 1:** un botón redondo abajo a la derecha de la pantalla principal, como en Switch 2. Agrega un juego que no está en tu carpeta de juegos: una carpeta de dump o un archivo .nup/.nsp.
 - **Los juegos de Switch 2 ya no salen en la lista de Switch 1:** Kirby and the Forgotten Land NS2 (y cualquier juego de Switch 2 en tu carpeta) salía con "No support" y su número en lugar del nombre. Ahora solo aparece en la sección Switch 2, donde se juega.
-- **La etiqueta de Switch 2 dice la versión de la app:** en el juego y en la pantalla de Switch 2 ahora dice "3decker-NX 1.3.1 · Switch 2", en lugar de "3decker-NX Switch 2 0.1 · … · unofficial build". El registro del juego sigue guardando también la versión interna de Asterwake.
+- **La etiqueta de Switch 2 dice la versión de la app:** en el juego y en la pantalla de Switch 2 ahora dice "3decker-NX 1.3.1 · Switch 2", en lugar de "3decker-NX Switch 2 0.1 · … · unofficial build". El registro del juego sigue guardando también la versión interna del motor de Switch 2.
 - **Tutorial con fotos:** las 10 capturas tomadas en un Galaxy Z Fold 6.
 - **Princess Peach Showtime! tiene perfil (provisional):** ya no sale como "No support". Es Unreal Engine 4, como Mortal Kombat 1; sus 56,594 shaders se separaron en la PC. En esta versión se cierra a los pocos segundos: lo arregla la 1.3.2.
 
 ## 1.3.0 (2026-12-17)
 
-- **Nueva APK Mali para teléfonos con GPU Arm Mali o Immortalis** (`3decker-nx-mali-1.3.0.apk`: MediaTek Dimensity, Samsung Exynos, Google Tensor), con el motor de Switch 1 de MaliPeanutGPT tal como lo trae Cherry Native Mali:
+- **Nueva APK Mali para teléfonos con GPU Arm Mali o Immortalis** (3decker-nx-mali-1.3.0.apk: MediaTek Dimensity, Samsung Exynos, Google Tensor), con un motor de Switch 1 adaptado a Mali:
   - Solo juegos de Switch 1. No trae Switch 2 ni frame generation.
   - Corre desde Android 10 y Vulkan 1.1.
-  - Si el driver no tiene placed memory maps, el motor usa su modo de copia en lugar de quedar en pantalla negra.
-  - Usa ajustes de memoria más bajos y los ajustes por juego que Cherry Native Mali midió (EA SPORTS FC 27, Zelda: Breath of the Wild, Stray, Demon Slayer 2, Hogwarts Legacy).
+  - Si al driver le falta una función de memoria que el motor necesita, el motor usa su modo de copia en lugar de quedar en pantalla negra.
+  - Usa ajustes de memoria más bajos y ajustes por juego medidos en Mali (EA SPORTS FC 27, Zelda: Breath of the Wild, Stray, Demon Slayer 2, Hogwarts Legacy).
   - Entre las descargas de drivers aparecen primero los drivers PanVK para Mali.
   - Se actualiza sola, pero solo a Mali.
-  - Trae los arreglos de 3decker-NX para juegos con Vulkan propio (Super Mario Galaxy 1 y 2, Hades, Kingdom Hearts): caché de pipelines, pantalla derecha, arreglos de shaders.
+  - Trae los arreglos de 3decker-NX para juegos con Vulkan propio (Super Mario Galaxy 1 y 2, Hades, Kingdom Hearts): caché de gráficos, pantalla derecha, arreglos de shaders.
   - Trae **Zoom para llenar** la pantalla y el estirado por juego.
   - **No probada en un teléfono con Mali todavía.**
 - **Aviso claro para archivos .nup dañados:** si el índice de un .nup está roto (como pasó con Kirby), la app ya no dice que el dump está incompleto. Ahora dice que el archivo está dañado y que hay que volver a copiarlo.
-- **La APK Legacy trae un driver Turnip incluido** (Mesa Turnip 27.0.0-R2, de StevenMXZ). Los drivers de fábrica de los Adreno viejos no tienen placed memory maps y los juegos se quedan en negro; con este, la Legacy puede dibujar sin descargar nada. Se instala solo como driver elegible: el del sistema sigue siendo el predeterminado, y se elige en Ajustes › GPU driver. **No probado en un teléfono con Android 10–12 todavía.**
-- **Herramienta de PC para preparar juegos** (`tools/pc-prep` en el repositorio): prepara un juego en una PC con Windows usando las mismas herramientas de tu APK y lo pasa al teléfono. Kirby NS2 tarda unos 17 minutos en vez de unas 3 horas. **No probada en un teléfono todavía.**
-- **Tutorial en español** (`docs/tutorial` en el repositorio): de instalar la app a jugar juegos de Switch 1 y Switch 2, y cómo usar la herramienta de PC.
-- Créditos: MaliPeanutGPT (MIT), Cherry Native de skoghostz (GPL-3.0), los shaders BCn de Granite de Hans-Kristian Arntzen (MIT), el decodificador ASTC de BOTWRecompAndroid (MIT) y bc_decoder (MPL-2.0).
+- **La APK Legacy trae un driver Turnip incluido** (Mesa Turnip 27.0.0-R2, de StevenMXZ). A los drivers de fábrica de los Adreno de gama baja les falta una función de memoria que el motor necesita y los juegos se quedan en negro; con este, la Legacy puede dibujar sin descargar nada. Se instala solo como driver elegible: el del sistema sigue siendo el predeterminado, y se elige en Ajustes › GPU driver. **No probado en un teléfono con Android 10–12 todavía.**
+- **Herramienta de PC para preparar juegos** (tools/pc-prep en el repositorio): prepara un juego en una PC con Windows usando las mismas herramientas de tu APK y lo pasa al teléfono. Kirby NS2 tarda unos 17 minutos en vez de unas 3 horas. **No probada en un teléfono todavía.**
+- **Tutorial en español** (docs/tutorial en el repositorio): de instalar la app a jugar juegos de Switch 1 y Switch 2, y cómo usar la herramienta de PC.
+- Créditos y licencias de lo que trae la versión Mali: en Ajustes › App › About.
 
 ## 1.2.0 (2026-12-17)
 
-- **Nueva APK Legacy para Android 10, 11 y 12** (`3decker-nx-legacy-1.2.0.apk`), con la idea y los arreglos de Cherry Native Legacy:
+- **Nueva APK Legacy para Android 10, 11 y 12** (3decker-nx-legacy-1.2.0.apk):
   - Corre juegos de Switch 1 en GPUs con Vulkan 1.1 o 1.2, tomando de las extensiones lo que Vulkan 1.3 trae de serie.
   - Usa ajustes de memoria para teléfonos de 4 a 6 GB.
   - No trae Switch 2 ni frame generation.
@@ -329,7 +329,7 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 
 ## 1.1.9 (2026-12-17)
 
-- **Preparar juegos de Switch 1 más rápido:** igual que en Switch 2, la búsqueda de shaders lee el principio de cada archivo del juego una sola vez, con varios hilos, en lugar de cinco veces, una por cada tipo de archivo comprimido. Los shaders encontrados son los mismos. Se nota más en juegos con muchos archivos.
+- **Preparar juegos de Switch 1 más rápido:** igual que en Switch 2, la búsqueda de shaders lee el principio de cada archivo del juego una sola vez, en paralelo, en lugar de cinco veces, una por cada tipo de archivo comprimido. Los shaders encontrados son los mismos. Se nota más en juegos con muchos archivos.
 
 ## 1.1.8 (2026-12-17)
 
@@ -337,7 +337,7 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 
 ## 1.1.7 (2026-12-17, publicada dentro de 1.1.8)
 
-- **Preparar juegos de Switch 2 más rápido:** antes de buscar shaders, la app revisaba los archivos del juego cuatro veces, una por cada tipo de archivo comprimido. Ahora lee el principio de cada archivo una sola vez, con varios hilos. En Mario Kart World (206 mil archivos) ese paso tarda la mitad en la PC; en el teléfono deberían ahorrarse unos 15 minutos. Los shaders encontrados son los mismos.
+- **Preparar juegos de Switch 2 más rápido:** antes de buscar shaders, la app revisaba los archivos del juego cuatro veces, una por cada tipo de archivo comprimido. Ahora lee el principio de cada archivo una sola vez, en paralelo. En Mario Kart World (206 mil archivos) ese paso tarda la mitad en la PC; en el teléfono deberían ahorrarse unos 15 minutos. Los shaders encontrados son los mismos.
 
 ## 1.1.6 (2026-12-17, publicada dentro de 1.1.8)
 
@@ -349,15 +349,15 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 
 ## 1.1.4 (2026-12-17, publicada dentro de 1.1.8)
 
-- **El jugador de Switch 2 con el logo de 3decker-NX:** el primer ícono de jugador (antes la estrella fugaz de Asterwake) es tu logo, en el botón de arriba y en la página de jugadores.
+- **Tu perfil de Switch 2 con el logo de 3decker-NX:** el primer ícono de perfil (antes una estrella fugaz) es tu logo, en el botón de arriba y en la página de perfiles.
 
 ## 1.1.3 (2026-12-17, publicada dentro de 1.1.8)
 
-- **Switch 2 sin rastro de Asterwake en pantalla:** los textos dicen 3decker-NX, el logo de 3decker reemplaza la nave de Asterwake (y su parpadeo), y el enlace de GitHub lleva a 3decker-NX (la ayuda de los logs sigue en los documentos de Asterwake). El crédito al motor Asterwake (GPL-3.0) queda en Ajustes.
+- **Switch 2 con la imagen de 3decker-NX:** los textos dicen 3decker-NX, el logo de 3decker reemplaza la nave anterior (y su parpadeo), y el enlace de GitHub lleva a 3decker-NX (la ayuda de los logs sigue en los documentos del motor de Switch 2). El crédito al motor de Switch 2 (GPL-3.0) queda en Ajustes.
 - **El fondo de Switch 2 con la cuadrícula de 3decker**, y el usuario en cian.
 - **Títulos completos en la pantalla de afuera:** "3decker-NX" se achica para caber al lado de los botones, en Home y en Switch 2.
 - **El librito de Home lleva a la página de 3decker-NX** en GitHub.
-- **Drivers Turnip en el lado Switch 2:** vienen los tres de Asterwake (Turnip_c5ef4bd_universal_oq, el de "sin esperas de consultas" y el v27.0.0-R3). Mario Kart World 1.9.0 se cerraba con el driver de Qualcomm del teléfono; con Turnip c5ef4bd corría estable en Asterwake.
+- **Drivers Turnip en el lado Switch 2:** vienen tres drivers Turnip (el universal, el de "sin esperas de consultas" y el v27.0.0-R3). Mario Kart World 1.9.0 se cerraba con el driver de Qualcomm del teléfono; con el Turnip universal corría estable.
 - **Captain Toad: Treasure Tracker 1.3.0:** la update v196608 queda registrada, así que se prepara sin **Try anyway** (con sus dos DLC). Corre a 60 fps en el Fold 6.
 
 ## 1.1.2 (2026-12-17, publicada dentro de 1.1.8)
@@ -371,25 +371,25 @@ Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cué
 
 ## 1.1.0 (2026-12-17, publicada dentro de 1.1.8)
 
-- **Switch 1 y Switch 2 en una sola app:** el motor de Switch 2 de Asterwake 1.3.4 (GPL-3.0, github.com/Link-248/asterwake) viene dentro de 3decker-NX. Toca **Switch 2** arriba en Home para abrir su biblioteca, con sus 13 juegos de Switch 2. Sus packs, saves, keys y ajustes van aparte de los de Switch 1.
+- **Switch 1 y Switch 2 en una sola app:** un motor de Switch 2 (GPL-3.0, créditos en Ajustes) viene dentro de 3decker-NX. Toca **Switch 2** arriba en Home para abrir su biblioteca, con sus 13 juegos de Switch 2. Sus packs, saves, keys y ajustes van aparte de los de Switch 1.
 - Un juego de Switch 2 añadido en la biblioteca de Switch 1 te dice que lo abras en el lado Switch 2.
 
 ## 1.0.3 (2026-12-16)
 
-- **Notas más cortas:** el changelog muestra la identidad de la app, la pantalla y la generación de cuadros, los juegos guest Vulkan y la tabla de juegos.
+- **Notas más cortas:** el changelog muestra la identidad de la app, la pantalla y la generación de cuadros, los juegos con Vulkan propio y la tabla de juegos.
 
 ## 1.0.2 (2026-12-16)
 
-- **Changelog dentro de la app:** Ajustes › Updates › Changelog muestra estas notas y todo lo que distingue a 3decker-NX de Peanuts, sin conexión.
+- **Changelog dentro de la app:** Ajustes › Updates › Changelog muestra estas notas y todo lo que añade 3decker-NX, sin conexión.
 
 ## 1.0.1 (2026-12-16)
 
-- **Mortal Kombat 1:** perfil nuevo, provisional. Sus 27,925 shaders (LZ4, sin Oodle) ya están separados. Toca **Build** en la biblioteca; falta probarlo en el teléfono.
+- **Mortal Kombat 1:** perfil nuevo, provisional. Sus 27,925 shaders ya están separados. Toca **Build** en la biblioteca; falta probarlo en el teléfono.
 
 ## 1.0.0 (2026-12-16)
 
 Primera versión privada. Reúne todo el trabajo anterior (descrito abajo). Además:
 
 - **Super Mario Galaxy 1 y 2** vuelven a la lista de juegos de la app.
-- **Devil May Cry 3 Special Edition** se agrega a la lista de juegos, como en Cherry Native.
+- **Devil May Cry 3 Special Edition** se agrega a la lista de juegos.
 
