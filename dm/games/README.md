@@ -411,6 +411,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Resident Evil](010050F00BC1A000/README.md) | `010050F00BC1A000` | 1.0.0 (base) | 5.4.0 | Capcom's MT Framework; profile from Polar (a Banana Native fork), untested here | NVN |
 | [TSUKIHIME A piece of blue glass moon](010057A01E4D4000/README.md) | `010057A01E4D4000` | 1.0.2 | 17.5.4 | its own (not named); profile from Polar (a Banana Native fork), untested here | NVN |
 | [Rayman Legends: Definitive Edition](01005FF002E2A000/README.md) | `01005FF002E2A000` | 1.2 | 1.3.1 | Ubisoft's UbiArt Framework; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Alan Wake Remastered](0100623017A58000/README.md) | `0100623017A58000` | 1.0.1 | 13.3.0 | Remedy's engine (RFX / `.rmdp`), Havok, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Borderlands: Game of the Year Edition](010064800F66A000/README.md) | `010064800F66A000` | 1.0.2 | 9.3.0 | Unreal Engine 3 (package version 595), FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Little Nightmares III](010066101A55A000/README.md) | `010066101A55A000` | 1.2.1 | 20.5.27 | Unreal Engine 4.27.2, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
 | [BRAVELY DEFAULT Ⅱ](01006DC010326000/README.md) | `01006DC010326000` | 1.0.0 (base) | 10.4.0 | Unreal Engine 4.23, CRIWARE; profile from Polar (a Banana Native fork), untested here | NVN |

@@ -109,6 +109,7 @@ typedef struct {
     int16_t frame[FRAME_MAX * 2]; int frame_n;   // the latest frame (stereo int16)
     _Atomic uint64_t frames, nonsilent, updates, renders, catchups;
     uint64_t last_r; int updated;            // the render count at the last update, once there was one
+    uint64_t last_cut_ns;                    // 3DECKER-NX: DM_AUDREN_NOBLOCK: when its last catch-up frame was rendered (h_ars_Update)
     int effects;                             // the effect count it was opened with, -1 when the parameter's layout is not known (ar_effects); whether its updates are held (ar_holds)
     int16_t cq[CQ][FRAME_MAX * 2]; int cq_n[CQ]; _Atomic uint32_t cq_head, cq_tail;   // output queue of catch-up frames
     pthread_mutex_t cq_mu; pthread_cond_t cq_cv;   // the render thread signals each frame it takes off the queue, and each render (catch-up pacing)
@@ -720,7 +721,16 @@ HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer
     // voice's four 5 ms wave buffers and refills them by the clock: one update in four rendered a catch-up frame, the voice reached buffers not refilled yet, and a quarter
     // of the sounding blocks were exact copies of the block 20 ms before (crackle); Animal Crossing: New Horizons the same
     int hold = ar_holds(a);
-    if (hold && a->updated && r == a->last_r) {   // PEANUTS: a->
+    // 3DECKER-NX (from Polar, a Banana Native fork: Alan Wake Remastered): DM_AUDREN_NOBLOCK=1 (the profile's game_env) replaces both waits below with a rate limit, for a game
+    // that calls Update from its frame path: an update less than one render period (5 ms) after the last catch-up renders nothing and returns at once; a later one renders one
+    // catch-up frame without waiting for the queue
+    static int noblock = -1; if (noblock < 0) { const char *e = getenv("DM_AUDREN_NOBLOCK"); noblock = e && atoi(e) > 0; }
+    if (noblock && hold && a->updated && r == a->last_r) {
+        uint64_t t = now_ns();
+        if (t - a->last_cut_ns < 5000000) r = a->last_r + 1;   // pretend the renderer advanced: no wait and no catch-up frame
+        else a->last_cut_ns = t;
+    }
+    if (hold && a->updated && r == a->last_r && !noblock) {   // PEANUTS: a->
         static int wait_on = -1; if (wait_on < 0) { const char *e = getenv("DM_AUDREN_WAIT"); wait_on = !e || atoi(e); }
         if (wait_on && atomic_load(&a->cq_tail) == atomic_load(&a->cq_head)) {   // (no queued frame: the render thread renders its next one itself)   PEANUTS: a->
             struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl); dl.tv_nsec += 15000000; if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; }
@@ -746,7 +756,7 @@ HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer
         uint64_t c = atomic_fetch_add(&a->catchups, 1) + 1;
         if (c <= 3) LOG("audren: renderer %d: no frame rendered before update %llu, rendering a catch-up frame first (%llu so far)", ar_index(a), (unsigned long long)u, (unsigned long long)c);
         uint32_t t = atomic_load(&a->cq_tail);
-        if (t - atomic_load(&a->cq_head) >= CQ) {   // queue full: wait for the render thread to play one (every 5 ms), so catch-up frames keep real time; at most 50 ms (an output that stopped)
+        if (!noblock && t - atomic_load(&a->cq_head) >= CQ) {   // queue full: wait for the render thread to play one (every 5 ms), so catch-up frames keep real time; at most 50 ms (an output that stopped)
             struct timespec dl; clock_gettime(CLOCK_REALTIME, &dl); dl.tv_nsec += 50000000; if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; }
             pthread_mutex_lock(&a->cq_mu);   // PEANUTS: a->
             dm_host_work++;   // PEANUTS: a wait for the render thread is not a thread running on its core (same-core handoff, see render_lock)

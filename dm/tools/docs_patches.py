@@ -69,6 +69,16 @@ def payoff(gap):   # the Gaps order: open gaps, then blocked, kept and unreviewe
 
 # The host's build-keyed rows: (table, the start of the row's label ('' = any), main build ('' = any), entry); the first that fits classifies a row
 HOST_BINDING = [
+    # 3DECKER-NX: the widescreen callbacks ported from Polar (dm/host/android/unravel_wide.c, ysx_wide.c, ol2_wide.c), its entries
+    ('', '', 'f04d4fe8bf580369c4a44a810645ece7', {'what': 'Unravel Two camera aspect callback in main 1.0.1', 'now': 'build', 'goal': 'game', 'purpose': 'rendering',
+     'why': "PhyreEngine's projection builder (main+0x2ac2c0, aspect in s0) and the camera aspect stores (the persistent camera apply at main+0x2abe9c, m_aspect at +0x130; three stack cameras storing s8 to struct+0x130 at main+0x2ad168/+0x2e19d8/+0x2d9a74) are this build's addresses; the aspect getter (main+0x209c40) and the screen-size fitter on it (main+0x391cd0) stay ungated, so only the projections widen (Hor+)",
+     'blocked': 'one build on hand; the builder entry and the aspect stores could be found by function fingerprint (the getter call feeding the store/builder)'}),
+    ('', '', 'c55f6b8aefa54324c8e3debe0912c57c', {'what': 'Ys X: Nordics perspective camera aspect callback in main 1.0.3', 'now': 'build', 'goal': 'game', 'purpose': 'rendering',
+     'why': "Falcom's camera update (main+0x8ff49c) perspective arm computes aspect = (float)width/height (fields +0xa8/+0xac, fdiv at main+0x8ff698) and stores it to the stack parameter block at main+0x8ff6bc; the orthographic and child-copy arms and the presenter's window/crop fitting stay ungated, so only the perspective projections widen (Hor+)",
+     'blocked': 'one build on hand; the aspect store could be found by function fingerprint (the width/height fdiv feeding the parameter block)'}),
+    ('', '', 'f18acda7a11cb2875beda73d69d915a1', {'what': 'Outlast 2 view aspect callback in main 1.0.0', 'now': 'build', 'goal': 'game', 'purpose': 'rendering',
+     'why': "ULocalPlayer::CalcSceneView (main+0x760b1c) builds the projection matrix each frame: the default arm divides the view rect width/height at main+0x761100 (sx = (1.6/aspect)/tan, sy = 1.6/tan), the constrained arm (PlayerCamera flag at camera+0x26c bit 1) scales x by 1.0/tan at main+0x7611b4 and y by the custom aspect at camera+0x274; the gates adjust only the aspect divisor and the sx dividend on a frame ratio, so fov and the clip planes keep their shipped form (Hor+)",
+     'blocked': 'one build on hand; the divisions could be found by function fingerprint (CalcSceneView\'s rect aspect fdiv feeding the two tanf projection arms)'}),
     ('', '', '39adb54619956c8e93d3a37777f32ece', {'what': 'DRAGON BALL FighterZ window, camera and UI picture-shape callback in main 1.33', 'now': 'build', 'goal': 'engine', 'purpose': 'rendering',
      'why': "the callback writes the width r.SetRes's sink just parsed and the view info's aspect fields at fixed offsets, and its two gates sit at fixed addresses of this build; the UI part keys on Slate's vertex shaders, not on the build",
      'blocked': "one build on hand; the sink and CalculateProjectionMatrixGivenView are plain Unreal Engine 4 code a function fingerprint could find in other Unreal Engine 4 games"}),
@@ -211,6 +221,9 @@ SWITCH_BINDING = [
     ('game_env', 'DM_VK_WORKER=0 DM_VK_WALK_MEMO=0 DM_VK_WRITE_MEMO=0', {'what': "Vulkan replay on the game's thread, without the walk and write memos", 'now': 'game', 'goal': 'host', 'purpose': 'rendering',
      'why': "Immortals Fenyx Rising (from Polar): Anvil submits from several task threads and reuses indirect and guest buffers while an asynchronous replay still reads them (a VK_ERROR_DEVICE_LOST hang on Qualcomm's driver), and the memos left rings around the moon",
      'blocked': 'the host cannot yet tell such reuse apart from a buffer the game is done with; untested here'}),
+    ('game_env', 'DM_AUDREN_NOBLOCK=1', {'what': "audio renderer updates rate-limited instead of waiting for a rendered frame", 'now': 'game', 'goal': 'host', 'purpose': 'frame rate',
+     'why': "Alan Wake Remastered (from Polar): it calls AudioRenderSystem::Update from its frame path, so the 15 ms wait for a rendered frame and the full-queue wait (hle_audren.c h_ars_Update) held its frames",
+     'blocked': 'the host cannot yet tell a frame-path update from a sound thread\'s; untested here'}),
     ('game_env', 'DOTNET_GCRegionRange=', {'what': ".NET's garbage-collector region range", 'now': 'game', 'goal': 'game', 'purpose': 'address space', 'why': "measured for the game's regions"}),
     ('stdalloc_cap', '', {'what': "StandardAllocator's address space", 'now': 'game', 'goal': 'game', 'purpose': 'address space',
      'why': "what the regions after it need, measured by the NSP script's region check; the host's cap is the default"}),
