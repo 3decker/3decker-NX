@@ -36,6 +36,7 @@ ue_texture_pool	1000
 # 3DECKER-NX: texture follow off (DM_VK_TEX_FOLLOW_OFF, upstream issue #2585). Its registered list grows past 35,000 within minutes and the game's frame work with it,
 # into 40-48 fps and slow motion; three players' runs held 59-60 fps for 7-10 minutes with DM_VK_TEX_FOLLOW=0. The rule took nothing in this game (flushes marked 0.00)
 option	DM_VK_TEX_FOLLOW_OFF	Slow motion fix	Turns texture follow off for this game, so it keeps 60 fps instead of slowing down after a few minutes or from the second match. Restart the game to apply.	restart
+# On for every phone: README.md, "Slow motion after a few minutes"
 recommend	any	option.DM_VK_TEX_FOLLOW_OFF=on
 
 # ---- Memory ----
