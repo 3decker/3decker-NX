@@ -228,7 +228,8 @@
     "0100ED7012DB2000",
     "0100F28011892000",
     "0100F4C009322000",
-    "010048701995E000"
+    "010048701995E000",
+    "010060700AC50000"
   ],
   "games": [
     {
@@ -2495,6 +2496,26 @@
       "aka": [],
       "profile": "dm/games/010059D020C26000/game.tsv",
       "note": "dm/games/010059D020C26000/README.md"
+    },
+    {
+      "title_id": "010060700AC50000",
+      "name": "Marvel Ultimate Alliance 3: The Black Order",
+      "profile_name": "Marvel Ultimate Alliance 3: The Black Order",
+      "builds": [
+        {
+          "version": "v524288",
+          "number": 524288,
+          "display": "4.0.1"
+        }
+      ],
+      "readme_update": "4.0.1",
+      "package": "v524288",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010060700AC50000/game.tsv",
+      "note": "dm/games/010060700AC50000/README.md"
     },
     {
       "title_id": "0100149019460000",
