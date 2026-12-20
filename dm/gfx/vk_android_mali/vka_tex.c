@@ -4370,10 +4370,16 @@ int vka_tex_mirror_mip(const p_copy_t2t *c, vka_img *s, vka_img *d) {   // calle
     // A new destination can still be entirely empty (ST_ZERO): its registration (or SPARSE in a plain CPU-accessible pool, unless sparse_plain_all is off) says to follow its first
     // CPU write. Take the flush registry lock before, not under, the image table lock (hle_nvn.c ft_flush calls mtl_tex_cpu_written under the registry lock).
     int registered = nvn_ft_tracked(c->dst->serial), sparse_plain = sparse_plain_mirror_dst((c->dst->d.flags & NVN_TEXTURE_FLAGS_SPARSE) != 0, VKA_ENV("DM_VK_SPARSE_PLAIN_TRACK", 1) != 0, sp_all), ok = 0;
+    // 3DECKER-NX (after Polar, hidayat077/Polar, a Banana Native fork: Outlast, vka_tex_copy_mirror_t2t / copy_mirror_land): with DM_VK_T2T_MIRROR_ANY=1 (the profile's
+    // option; off by default) any destination the GPU has not written is mirrored too, an untracked one included (a new texture whose first use is this copy: ST_ZERO).
+    // Unreal Engine 3's FSwitchNVNRHI::AsyncReallocateTexture2D makes a new texture, copies the coarse mips (3..10) into it on the GPU, then FSwitchNVNTexture::Lock streams the
+    // fine mips (0..2) into its pool memory from the CPU: the destination was neither registered nor tracked, so the copy made it GPU content and those CPU writes never
+    // reached it (streamed textures stayed pitch black). Mirrored, it follows its storage from the next submission on (redo_add_locked below: tracked and write-protected)
+    int any_dst = VKA_ENV("DM_VK_T2T_MIRROR_ANY", 0) != 0;
     nvn_pool_use(1); pthread_mutex_lock(&g_tmu);
     // A raw global store names its pages only after completion; until the log is consumed, no guest level is known not to overlap it.
     if (g_gml_init) for (int i = 0; i < GML_N; i++) if (g_gml[i].used) goto out;
-    if ((s->from_mem || s->track || s->wt) && (registered || sparse_plain || d->from_mem || d->track || d->wt) &&
+    if ((s->from_mem || s->track || s->wt) && (registered || sparse_plain || d->from_mem || d->track || d->wt || any_dst) &&   // 3DECKER-NX: any_dst (above)
         mirror_mip_storage(c->src, s, sl, sz0, &c->sr, 0, sp_all) && mirror_mip_storage(c->dst, d, dl, dz0, &c->dr, 1, sp_all) &&
         !nvn_tex_mirror_t2t(c->src, sl, sz0, &c->sr, c->dst, dl, dz0, &c->dr)) {
 // PEANUTS(upstream-candidate) end
