@@ -36,6 +36,7 @@ General tool changes first needed here; each applies to every game:
 - **Truncated PFS0 payloads** (resolved, package validation): [PFS0 files extend beyond a truncated package](https://github.com/seedds/nxnative/blob/main/docs/reference/packing.md#pfs0-files-extend-beyond-a-truncated-package).
 
 - **Blizzard's CASC storage and SHAD containers** (`dm/gfx/tools/casc.py`, `casc_jobs` / `casc_shaders` / `shad_shaders` in `shader_split.py`, and `raw_shaders`'s records in `main`): [Blizzard's CASC storage and SHAD containers](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#blizzards-casc-storage-and-shad-containers).
+- **3decker-NX:** up to 1.5.4 this tree's split had no CASC or SHAD reader, so a phone build found only the shaders of `main` (a black screen). Since 1.5.5 `dm/gfx/tools/casc.py` and the reader `dm/gfx/tools/ssr_casc.py` read the storage, `shad_shaders` in `shader_split.py` the containers, and `raw_shaders` takes `main`'s records by the reference to their start (ported from seedds/nxnative f1cc3fddc); not yet run on the real game here. The map's sources (`/data/data:…`) name no RomFS file, so the targeted scan cannot read them and the full scan does the work.
 
 Game behaviour:
 

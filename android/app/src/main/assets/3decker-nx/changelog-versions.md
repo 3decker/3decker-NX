@@ -4,6 +4,7 @@
 
 - **El nombre de la app ya no sale como «Dolphin Emulator»** en teléfonos en español o portugués (pasaba desde la 1.5.3 en el icono, en Recientes y en Ajustes de Android).
 - **Rayman Legends: Definitive Edition** ya no se cierra a los pocos segundos: el juego usa el decodificador de audio Opus de una forma que la app no atendía (reporte #61). Además, la preparación encuentra ahora sus shaders, guardados en los archivos IPK del juego (antes solo encontraba 8 y la pantalla quedaba negra). Hay que prepararlo de nuevo. Sin probar todavía en un teléfono.
+- **Diablo II: Resurrected:** la preparación encuentra ahora sus shaders, guardados en el almacenamiento CASC de Blizzard (antes solo encontraba los pocos de su programa y la pantalla quedaba negra). Hay que prepararlo de nuevo. Sin probar todavía en un teléfono.
 - **Borrar los datos de la app** cuenta bien las partidas de Switch 2 antes de borrarlas, y su ventana está en español y portugués.
 - **Idioma:** si eliges «Predeterminado del sistema» en los ajustes de Switch 2, ya no vuelve al idioma anterior al abrir la app otra vez.
 - **Más textos traducidos:** los avisos cortos de la app (unos 120) ya salen en español y portugués.
