@@ -1848,15 +1848,24 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (text.contains("[nvn] frame ") || text.contains("[longframe]") || text.contains("window frame rate") || text.contains("[vk] fps: ")) drawing = true;   // the host logs these once frames are presented   // PEANUTS: [vk] fps: counted at each present (vka_fps.c), also a guest Vulkan game's
             if (LogDigest.runFailed(text, from > 0)) failed = true;   // PEANUTS(upstream-candidate): not a game's own "[game] … FATAL" line (LogDigest.runFailed)
             if (drawing || failed) DriverGuard.end(this);   // the driver made frames, or the run ended with its own error: not the driver's crash
-            overlay.setVisibility(!drawing || failed || TouchControls.showLog(this) ? View.VISIBLE : View.GONE);
+            boolean shown = !drawing || failed || TouchControls.showLog(this);
+            overlay.setVisibility(shown ? View.VISIBLE : View.GONE);
             dev.peanuts.ui.StartCover.tail(this, overlay, drawing, failed, TouchControls.showLog(this));   // PEANUTS: the start screen goes at the first frame, a failure shows its card
-            String[] lines = text.split("\n");
-            StringBuilder s = new StringBuilder();
-            for (int i = Math.max(from > 0 ? 1 : 0, lines.length - 8); i < lines.length; i++) s.append(lines[i]).append('\n');
-            overlay.setText(s.toString().trim());
+            // 3DECKER-NX: the lines only while the log shows, and only when they changed: a setText on the hidden log laid the game's window out again every second
+            // (and the language tables' walk over it, Lang.watch)
+            if (shown) {
+                String[] lines = text.split("\n");
+                StringBuilder s = new StringBuilder();
+                for (int i = Math.max(from > 0 ? 1 : 0, lines.length - 8); i < lines.length; i++) s.append(lines[i]).append('\n');
+                String t = s.toString().trim();
+                if (!t.contentEquals(overlay.getText())) overlay.setText(t);
+            }
+            tailHidden = !shown;
         } catch (IOException ignored) { /* next time */ }
+        if (tailHidden) { ui.postDelayed(this::tail, 2000); return; }   // 3DECKER-NX: every 2 s while the log is hidden (a failure still shows within 2 s)
         ui.postDelayed(this::tail, dev.peanuts.ui.StartCover.next(1000));   // PEANUTS: every 250 ms while the start screen waits for the first frame
     }
+    private boolean tailHidden;   // 3DECKER-NX: the last look found the game drawing and the log hidden
 
     // ---- The host's side of the Activity: input devices, audio focus and route, motion, lifecycle ----
     private void hostSetup() {

@@ -20,6 +20,7 @@
 - **Reportes de cierres:** el registro adjunto lleva también las líneas justo antes del cierre y los avisos en rojo anteriores, que la lista de hilos dejaba fuera (lo pedían los cierres de Zelda: Breath of the Wild en la AYN Odin2 Portal, reportes #70 y #71). Sin probar todavía en ese dispositivo.
 - **Nuevo: Ahorro** (Ajustes › Rendimiento e imagen, y en los ajustes de cada juego): deja el reloj de la GPU al teléfono, usa el modo Portátil donde el juego lo permite, activa la protección térmica y quita la generación de fotogramas salvo que la actives para ese juego. Los juegos a 30 fps se quedan en 30 y los de 60 siguen a 60. Sin probar todavía en un teléfono.
 - **Nuevo: Reloj de la GPU** (Ajustes › Rendimiento e imagen): Automático (como hasta ahora), Siempre al máximo o Apagado (lo decide el teléfono, más fresco). Con Ahorro queda en Apagado. Sin probar todavía en un teléfono.
+- **Menos trabajo durante el juego:** con el juego en marcha, la app mira su registro cada 2 segundos en vez de cada segundo y ya no reescribe el registro oculto (eso volvía a dibujar la pantalla del juego y a pasar la traducción por ella); el indicador de temperatura del overlay pregunta cada 2 segundos en vez de cada medio segundo. Sin probar todavía en un teléfono.
 
 ## 1.5.4 (2026-12-20)
 

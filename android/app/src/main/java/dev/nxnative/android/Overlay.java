@@ -154,8 +154,10 @@ final class Overlay {
     }
 
     private void readThermal() {
-        thermal = power != null ? power.getCurrentThermalStatus() : -1;
-        if (power != null && ticks % 4 == 1) headroom = Compat.headroom(power, 10);   // NaN when asked more than about once a second: every 2 s
+        if (power == null) { thermal = -1; return; }
+        if (ticks % 4 != 1 && thermal >= 0) return;   // 3DECKER-NX: every 2 s, as the headroom and the battery (each a binder call; the status changes over seconds, not every 500 ms)
+        thermal = power.getCurrentThermalStatus();
+        if (ticks % 4 == 1) headroom = Compat.headroom(power, 10);   // NaN when asked more than about once a second: every 2 s
     }
 
     private void readBattery() {
