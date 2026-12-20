@@ -1,8 +1,11 @@
 # Changelog de 3decker-NX
 
-## 1.5.0 (2026-12-19)
+## 1.5.1 (sin publicar)
 
 - **Borrar carpetas de guardado:** cuando un juego (de Switch 1 o Switch 2) intenta borrar una carpeta que todavía tiene archivos, recibe la respuesta de la consola (carpeta no vacía) y no un error desconocido, así puede borrarla por completo. Corrección tomada de Lichii.
+
+## 1.5.0 (2026-12-19)
+
 - **Escala de resolución durante el juego:** el panel del juego (Rendimiento) tiene Escala de resolución para todos los juegos de Switch 1, el mismo ajuste de Ajustes del juego. Se aplica al instante, sin reiniciar, como en Switch 2: el juego rehace su imagen al nuevo tamaño en uno o dos fotogramas, y queda guardado para ese juego. Funciona así en todos los teléfonos, también en la versión Mali (Exynos y otros Mali). También hay Reiniciar el juego en General y bajo el driver gráfico.
 - **Escalado a la pantalla en todos los juegos:** como en Switch 2, el panel deja elegir cómo se escala la imagen a la pantalla (SGSR 1, FSR 1, bilineal o vecino más cercano), al instante. Las opciones de cada juego muestran también qué hacen.
 - **30 fps estables:** DRAGON BALL: Sparking! ZERO 2.0.76 ofrece un límite de 30 fps para teléfonos que no llegan a 60, y tras una partida lenta la app ofrece una vez pasar ese juego a 30 fps.
