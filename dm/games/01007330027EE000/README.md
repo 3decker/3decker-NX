@@ -14,7 +14,7 @@ The profile uses the host's existing SDK 1 paths for graphics, audio and movies.
 ## Files and shaders
 
 - RomFS has 922 files, including 564 ARC v7 archives, Opus audio and `nativeNXx64/app/movie/advertise.mp4` (H.264 and AAC).
-- Six headed SPKs hold 337 shader records and 246 unique shaders (54 vertex, 192 pixel). All 246 compiled for Metal on the Mac. Each vertex shader is paired with the two-pixel-shader cover for the stage inputs. See [SPK shader package in an MT Framework ARC](../../../docs/reference/shaders.md#spk-shader-package-in-an-mt-framework-arc).
+- Six headed SPKs hold 337 shader records and 246 unique shaders (54 vertex, 192 pixel). All 246 compiled for Metal on the Mac. Each vertex shader is paired with the two-pixel-shader cover for the stage inputs. See [SPK shader package in an MT Framework ARC](../../../peanuts-docs/reference/shaders.md#spk-shader-package-in-an-mt-framework-arc).
 
 ## On the Mac
 
@@ -32,7 +32,7 @@ All 246 shaders built for iOS and the unsigned IPA packed. Device testing remain
 
 ## Found on this game
 
-- Two rewriter jump tables, [bit-test bounded index](../../../docs/reference/rewriter.md#bit-test-bounded-masked-jump-table-index) and [distant bounds check](../../../docs/reference/rewriter.md#bounds-check-further-back-than-16-instructions).
-- Short ARC v7 directory entries and [headed SPK records](../../../docs/reference/shaders.md#spk-shader-package-in-an-mt-framework-arc).
+- Two rewriter jump tables, [bit-test bounded index](../../../peanuts-docs/reference/rewriter.md#bit-test-bounded-masked-jump-table-index) and [distant bounds check](../../../peanuts-docs/reference/rewriter.md#bounds-check-further-back-than-16-instructions).
+- Short ARC v7 directory entries and [headed SPK records](../../../peanuts-docs/reference/shaders.md#spk-shader-package-in-an-mt-framework-arc).
 - [SDK 1 movie buffer getters](https://github.com/seedds/nxnative/blob/main/docs/reference/movies.md#sdk-1-movie-buffer-getters) and [SDK 1 `audren:u`](https://github.com/seedds/nxnative/blob/main/docs/reference/audio.md#sdk-1-the-renderer-is-the-audrenu-service).
 - PikaMan80 reported the original bring-up failures and supplied a patch. [Issue #960](https://github.com/seedds/nxnative/issues/960)

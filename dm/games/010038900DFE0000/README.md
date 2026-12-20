@@ -13,13 +13,13 @@ Base game 1.0.0, SDK 7.3.0, NVN, Unreal Engine 4, Wwise. The dump (a `.nup` made
 | `shader_groups` | `game.tsv` | the game's and the engine's shader code archives (see Shaders) |
 | `status bring-up` | [`readiness.tsv`](readiness.tsv) | the launcher warns that the game may stop or draw wrongly; nothing has been tested on a phone yet |
 
-No game-specific host hook or rewriter cut is needed at this stage. SDK 7.3.0 is much older than Mario's SDK 16: NVN object sizes, API versions and service layouts differ, so any boot failure must be checked against [NVN objects](../../../docs/reference/nvn-objects.md) rather than assumed to be the game's own code.
+No game-specific host hook or rewriter cut is needed at this stage. SDK 7.3.0 is much older than Mario's SDK 16: NVN object sizes, API versions and service layouts differ, so any boot failure must be checked against [NVN objects](../../../peanuts-docs/reference/nvn-objects.md) rather than assumed to be the game's own code.
 
 ## Pak and shaders
 
 `FinchGame/Content/Paks/FinchGame-Switch.pak` is an **Unreal pak version 5**, 46,574 files, mount point `../../../`, unencrypted index, Zlib blocks. It names two shader code archives, `shaderarchive-finchgame-glsl_switch.ushaderbytecode` (19,097 shaders) and `shaderarchive-global-glsl_switch.ushaderbytecode` (1,399), both in **format version 1** with every shader a Zlib stream that inflates to an `LSLG` record. This is the same kind of single-stage shader as [Octopath Traveler 0](../01005270232F2000/README.md)'s version 2 archives; Unreal combines vertex and pixel shaders per draw, so the split pairs each vertex shader with a pixel-input cover.
 
-The split finds **19,694 distinct shaders** (17,364 pixel, 1,794 vertex, 511 compute, 25 geometry; 18,297 in the game's archive and 1,397 in the global one) with zero `[RED]` lines, and 1,794 variation pairs. [Early Unreal Engine 4 pak version 5 and shader archives version 1 (Zlib)](../../../docs/reference/shaders.md#early-unreal-engine-4-pak-version-5-and-shader-archives-version-1-zlib) says what the general tool changes were: `uepak.py` was taught both formats, and decodes this game's Zlib shaders locally with no Mac Oodle job. The `test_uepak*` unit tests still pass.
+The split finds **19,694 distinct shaders** (17,364 pixel, 1,794 vertex, 511 compute, 25 geometry; 18,297 in the game's archive and 1,397 in the global one) with zero `[RED]` lines, and 1,794 variation pairs. [Early Unreal Engine 4 pak version 5 and shader archives version 1 (Zlib)](../../../peanuts-docs/reference/shaders.md#early-unreal-engine-4-pak-version-5-and-shader-archives-version-1-zlib) says what the general tool changes were: `uepak.py` was taught both formats, and decodes this game's Zlib shaders locally with no Mac Oodle job. The `test_uepak*` unit tests still pass.
 
 ## Survey
 
@@ -27,4 +27,4 @@ The survey did not extract the 2.39 GB pak: `010038900DFE0000-work/make_survey_d
 
 ## Status
 
-Profile, shader tables, docs and the Android game list are in place; the docs / Android game-list checks pass. Nothing is known yet about boot, input, rendering or performance. Next: bring-up on the Mac, then a phone run on the system driver and a Turnip driver, as in [03-bringup](../../../docs/agents/03-bringup.md) and [06-dev-loop](../../../docs/agents/06-dev-loop.md).
+Profile, shader tables, docs and the Android game list are in place; the docs / Android game-list checks pass. Nothing is known yet about boot, input, rendering or performance. Next: bring-up on the Mac, then a phone run on the system driver and a Turnip driver, as in [03-bringup](../../../peanuts-docs/agents/03-bringup.md) and [06-dev-loop](../../../peanuts-docs/agents/06-dev-loop.md).

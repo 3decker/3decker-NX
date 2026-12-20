@@ -131,6 +131,7 @@ Device evidence, in two tiers
 - Tier B, to be considered for the release list: an Adreno phone (12 GB of RAM recommended; less is fine when the game runs fine on it, with no low-memory kill in the run), and a run on a named Turnip build (not 27.0.0-R3). At least 10 minutes of play past the first scene, with its log. The median and slowest frame times and the game speed at each cap the profile offers (10 game seconds should take 10 s). The memory peak. Runs on Mali, Xclipse or PowerVR phones, or only in menus, do not count.
 - A run on Qualcomm's own driver as well, with its log, counts as a bonus at either tier.
 - Say what you did not check.
+- 3DECKER-NX: this fork may put a profile on the release list (`peanuts/release-titles.txt`, `nxGames`) before the maintainer's own device runs, so that players can test it and report back (the owner's decision, 2026-12-20). Such a title is marked as not tested yet in this app in the README's games table and in the changelog, its profile README says where its evidence comes from, and it loses that mark only after a Tier B run or player reports showing it plays. Profiles imported from other forks come in this way.
 
 ## The profile rules
 

@@ -6,7 +6,7 @@ Base game 1.0.0 (`v0`), SDK 8.3.2. Koei Tecmo's KTGL on NVN. Modules `main`, `su
 
 - The NPDM declares no system resource. The SDK sets a 3.14 GB heap in the same 4 GiB partition used by other games without virtual address memory.
 - NVN sets the upper-left window origin and near = 0 depth mode. The profile's `depth_mode zero` makes the pipeline prebuild use the same vertex entry points as the running game.
-- The shader split found 23,092 unique keys: 20,241 pixel, 2,653 vertex, 196 compute and two geometry. The KTGL RDB archives supply 22,976 keys and `main` supplies 116. The existing [RDB reader](../../../docs/reference/shaders.md#g2s-containers-in-ktgl-rdb-archives) reads the archives.
+- The shader split found 23,092 unique keys: 20,241 pixel, 2,653 vertex, 196 compute and two geometry. The KTGL RDB archives supply 22,976 keys and `main` supplies 116. The existing [RDB reader](../../../peanuts-docs/reference/shaders.md#g2s-containers-in-ktgl-rdb-archives) reads the archives.
 
 ## Mac validation
 

@@ -15,8 +15,8 @@
 ## Files and shaders
 
 - RomFS: 1,173 files, 11.5 GB, of which 923 are cooked `.xxx` packages (Oodle Mermaid chunks of 0x20000 bytes, each package padded to 32 KB) and the rest texture caches (`.tfc`), FMOD banks (`.afc`) and Bink movies (`.bk2`). The engine's global shader cache, `WillowGame/CookedSwitch/GlobalShaderCache-PC-NVN-SM5.bin`, is a `BMSG` of 1,060,867 bytes.
-- **28,479 shaders (27,227 pixel, 1,252 vertex)** from **922 compressed packages** and the global cache. A fresh Mac split matched the committed tables and built every shader on Apple M6, macOS 27.2.1, `metalfe-32023.922.4`. Before the zero-tail rule all 922 packages raised `[RED] … no compressed chunk at 0x1da4 (the chunks do not run to the end of the package)` and only the global cache's shaders were found. See [Unreal Engine 3 shader caches (Oodle packages)](../../../docs/reference/shaders.md#unreal-engine-3-shader-caches-oodle-packages).
-- **Resolved:** 251 of the 1,252 vertex shaders have both VertexA and VertexB. In 75, control +0x700 points 0x30 bytes before B's SPH, as in Catherine, and the merged shader and c1 are byte-identical to main's output. The other 176 supply nonzero c1 data before B and have zero padding after it. The scope reticle's vertex shader reads `c1[0].x` as the minimum for `max(|axis|², c1[0].x)` when normalising its billboard axis. Reading zero from the tail made its clip positions NaN. See [VertexA and VertexB parts merged into one vertex shader](../../../docs/reference/shaders.md#vertexa-and-vertexb-parts-merged-into-one-vertex-shader).
+- **28,479 shaders (27,227 pixel, 1,252 vertex)** from **922 compressed packages** and the global cache. A fresh Mac split matched the committed tables and built every shader on Apple M6, macOS 27.2.1, `metalfe-32023.922.4`. Before the zero-tail rule all 922 packages raised `[RED] … no compressed chunk at 0x1da4 (the chunks do not run to the end of the package)` and only the global cache's shaders were found. See [Unreal Engine 3 shader caches (Oodle packages)](../../../peanuts-docs/reference/shaders.md#unreal-engine-3-shader-caches-oodle-packages).
+- **Resolved:** 251 of the 1,252 vertex shaders have both VertexA and VertexB. In 75, control +0x700 points 0x30 bytes before B's SPH, as in Catherine, and the merged shader and c1 are byte-identical to main's output. The other 176 supply nonzero c1 data before B and have zero padding after it. The scope reticle's vertex shader reads `c1[0].x` as the minimum for `max(|axis|², c1[0].x)` when normalising its billboard axis. Reading zero from the tail made its clip positions NaN. See [VertexA and VertexB parts merged into one vertex shader](../../../peanuts-docs/reference/shaders.md#vertexa-and-vertexb-parts-merged-into-one-vertex-shader).
 - `c1_guard`: `c1_full.tsv: not proven bounded: 18 shaders` (not chased; it is a uniform-read bound annotation and no run reports a missing uniform). `cb_extent.tsv`: 47,229 uniform slots over 27,715 shaders, storage slots never written 0.
 - The pipeline archive is built from this profile's bases at `depth_mode zero`: the packaged run logs `pipeline bases so far: 0 compiled, 68 from the archive, 4 reused` and no mismatch line.
 
@@ -30,7 +30,7 @@
 ## Memory
 
 - 4 GB block (`mem_reserve 0x100000000`), `mem_alias 0x10000000`, `app_pool 0xCD500000`, `sys_resource 0x0` (the NPDM declares no system resource, so `IsVirtualAddressMemoryEnabled` is false).
-- The original host refused the `app pool − 64 MB` heap and the SDK used the unwritten out-parameter, crashing at `sdk+0xbf430`. The shared accounting fix makes that request fit with the default `mem_used`. See [Heap sized from the application pool less used memory](../../../docs/reference/memory.md#heap-sized-from-the-application-pool-less-used-memory).
+- The original host refused the `app pool − 64 MB` heap and the SDK used the unwritten out-parameter, crashing at `sdk+0xbf430`. The shared accounting fix makes that request fit with the default `mem_used`. See [Heap sized from the application pool less used memory](../../../peanuts-docs/reference/memory.md#heap-sized-from-the-application-pool-less-used-memory).
 
 ## Rendering
 
@@ -61,5 +61,5 @@
 ## Found on this game
 
 - [Local account selection, sessions and separate saves](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#local-account-selection-sessions-and-separate-saves) explains the open session semantics behind the empty character list and stuck saving panel.
-- [VertexA and VertexB parts merged into one vertex shader](../../../docs/reference/shaders.md#vertexa-and-vertexb-parts-merged-into-one-vertex-shader): the second two-part form, where control +0x700 is the c1 offset and not part B's header.
-- [Unreal Engine 3 shader caches (Oodle packages)](../../../docs/reference/shaders.md#unreal-engine-3-shader-caches-oodle-packages): a package zero-padded past its last chunk.
+- [VertexA and VertexB parts merged into one vertex shader](../../../peanuts-docs/reference/shaders.md#vertexa-and-vertexb-parts-merged-into-one-vertex-shader): the second two-part form, where control +0x700 is the c1 offset and not part B's header.
+- [Unreal Engine 3 shader caches (Oodle packages)](../../../peanuts-docs/reference/shaders.md#unreal-engine-3-shader-caches-oodle-packages): a package zero-padded past its last chunk.

@@ -110,4 +110,4 @@ the user to test this route.
 - [Compressed IMAGE copy storage](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#gpu-copies-into-compressed-image-textures).
 - [Empty direct compute grids](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#direct-compute-dispatches-with-an-empty-grid).
 - [Placed-texture parent residency](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#views-of-placed-textures-need-their-parent-resident).
-- [Nested views](../../../docs/reference/rendering.md#compatible-views-made-from-the-texture-under-a-view).
+- [Nested views](../../../peanuts-docs/reference/rendering.md#compatible-views-made-from-the-texture-under-a-view).

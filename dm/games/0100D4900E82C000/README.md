@@ -8,7 +8,7 @@ Base game 1.0.0 (v0), SDK 8.2.0, NVN, 4A Engine (`uEngine :: Secondary` and `uEn
 
 - [The AudioOutBuffer handed to the SDK is its own 40-byte object](https://github.com/seedds/nxnative/blob/main/docs/reference/audio.md#the-audiooutbuffer-handed-to-the-sdk-is-its-own-40-byte-object) (resolved, PR #2739): the resampler read the previous block's data size as its buffer's capacity and replayed 170 ms old audio in one block of four.
 - [A 4-sample target over a single-sample image's pool storage](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#a-4-sample-target-over-a-single-sample-images-pool-storage) (resolved, PR #2789): the effects pass drew into Metal memory nothing read ([Rendering](#rendering)).
-- The note also relies on [GLSLC outputs in main and in loose files](../../../docs/reference/shaders.md#glslc-outputs-in-main-and-in-loose-files) for the shader file, and on [A present interval that is the game's only limit, in display mode](https://github.com/seedds/nxnative/blob/main/docs/reference/frame-rate.md#a-present-interval-that-is-the-games-only-limit-in-display-mode) for the frame-rate lever this profile does not use.
+- The note also relies on [GLSLC outputs in main and in loose files](../../../peanuts-docs/reference/shaders.md#glslc-outputs-in-main-and-in-loose-files) for the shader file, and on [A present interval that is the game's only limit, in display mode](https://github.com/seedds/nxnative/blob/main/docs/reference/frame-rate.md#a-present-interval-that-is-the-games-only-limit-in-display-mode) for the frame-rate lever this profile does not use.
 
 ## What it needs
 

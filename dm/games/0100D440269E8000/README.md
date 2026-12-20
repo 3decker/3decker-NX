@@ -14,4 +14,4 @@ The full shader split and Mac shader build were repeated on macOS 27.2.1 with Xc
 - [Maxwell PRMT byte permutation](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#maxwell-prmt-byte-permutation)
 
 - [SHARC archives in GIANTS Engine](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#sharc-archives-in-giants-engine)
-- [VertexA and VertexB parts merged into one vertex shader](../../../docs/reference/shaders.md#vertexa-and-vertexb-parts-merged-into-one-vertex-shader)
+- [VertexA and VertexB parts merged into one vertex shader](../../../peanuts-docs/reference/shaders.md#vertexa-and-vertexb-parts-merged-into-one-vertex-shader)

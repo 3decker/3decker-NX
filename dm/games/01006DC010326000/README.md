@@ -4,12 +4,12 @@ Base version 1.0.0 (`v0`), Unreal Engine 4.23, Nintendo SDK 10.4.0, NVN 53.313 a
 
 ## Memory and graphics
 
-- The NPDM declares 80 MiB of system resource. Unreal requests a 62 GiB address region at startup and uses the host's existing `FMallocBinned3` replacement for the slot-17 layout. With the iPhone-sized 4.375 GiB alias region on the Mac, the shared Unreal region gate grants 4.0625 GiB and the game enters its frame loop. [Unreal's engine address region](../../../docs/reference/memory.md#unreals-engine-address-region-and-its-options) · [Unreal's FMallocBinned3 replacement](../../../docs/reference/memory.md#unreals-fmallocbinned3-replaced-by-the-host-allocator)
+- The NPDM declares 80 MiB of system resource. Unreal requests a 62 GiB address region at startup and uses the host's existing `FMallocBinned3` replacement for the slot-17 layout. With the iPhone-sized 4.375 GiB alias region on the Mac, the shared Unreal region gate grants 4.0625 GiB and the game enters its frame loop. [Unreal's engine address region](../../../peanuts-docs/reference/memory.md#unreals-engine-address-region-and-its-options) · [Unreal's FMallocBinned3 replacement](../../../peanuts-docs/reference/memory.md#unreals-fmallocbinned3-replaced-by-the-host-allocator)
 - The game sets NVN depth mode to near = 0. The profile uses that mode for its offline pipelines.
 
 ## Frame rate
 
-The profile defaults to 60 fps. `Sunrise-E/Config/DefaultGameUserSettings.ini` sets `FrameRateLimit=30.000000`, and `DefaultEngine.ini` leaves fixed-rate simulation off. Unreal already presents at interval 1. The shared rewriter locates `t.MaxFPS` by its registered name and the host updates the game and render threads' copies. The launcher also offers 30 fps. `DM_FPS_TARGET=0` uses the game's own limit. [Unreal's frame limit and present interval](../../../docs/reference/frame-rate.md#unreals-frame-limit-and-present-interval-found-by-name)
+The profile defaults to 60 fps. `Sunrise-E/Config/DefaultGameUserSettings.ini` sets `FrameRateLimit=30.000000`, and `DefaultEngine.ini` leaves fixed-rate simulation off. Unreal already presents at interval 1. The shared rewriter locates `t.MaxFPS` by its registered name and the host updates the game and render threads' copies. The launcher also offers 30 fps. `DM_FPS_TARGET=0` uses the game's own limit. [Unreal's frame limit and present interval](../../../peanuts-docs/reference/frame-rate.md#unreals-frame-limit-and-present-interval-found-by-name)
 
 In a windowed comparison on Apple M6 with macOS 27.2.1, the automatic opening reached the difficulty menu 40.6 s after choosing New Game at the stock cap and 39.4 s at 60 fps. That difference is within the roughly 1.5 s screenshot sampling interval.
 

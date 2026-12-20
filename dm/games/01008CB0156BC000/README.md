@@ -28,7 +28,7 @@ At the title, press A, go up from Load Game to New Game and confirm with A. Choo
 
 ## Found on this game
 
-- **Resolved.** The controller setup at `main+0xa240e4` expects two vibration handles for each FullKey slot and retains the handles by actuator position. The host originally returned zero handles for empty slots. Once enumeration was corrected, returning a position of zero for unmounted devices triggered a second assertion. [Vibration handle enumeration](../../../docs/reference/services.md#vibration-handles-before-a-controller-is-reported) and [Vibration device type and position](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#vibration-device-type-and-position)
+- **Resolved.** The controller setup at `main+0xa240e4` expects two vibration handles for each FullKey slot and retains the handles by actuator position. The host originally returned zero handles for empty slots. Once enumeration was corrected, returning a position of zero for unmounted devices triggered a second assertion. [Vibration handle enumeration](../../../peanuts-docs/reference/services.md#vibration-handles-before-a-controller-is-reported) and [Vibration device type and position](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#vibration-device-type-and-position)
 
 ## Open
 

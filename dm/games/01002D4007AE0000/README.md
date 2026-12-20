@@ -1,6 +1,6 @@
 # Mega Man Legacy Collection (`01002D4007AE0000`)
 
-Update 1.0.3 (v196608), SDK 3.7.0. Digital Eclipse's collection of the six NES Mega Man games, played on its own NES emulation in `main`. It renders with **OpenGL**, not NVN: NVIDIA's desktop GL through EGL, which the host implements on Metal ([OpenGL layer](../../../docs/reference/rendering.md#opengl-layer)); `subsdk0` (NVIDIA's GL driver) is not loaded.
+Update 1.0.3 (v196608), SDK 3.7.0. Digital Eclipse's collection of the six NES Mega Man games, played on its own NES emulation in `main`. It renders with **OpenGL**, not NVN: NVIDIA's desktop GL through EGL, which the host implements on Metal ([OpenGL layer](../../../peanuts-docs/reference/rendering.md#opengl-layer)); `subsdk0` (NVIDIA's GL driver) is not loaded.
 
 On the Mac (M6, macOS 27.2): the photosensitivity warning, the title, the collection menu, Mega Man 1's title and stage select, and play in Cut Man's stage (running, jumping, shooting), with sound, at 60 fps (300 presents per 300 display ticks; 2 to 6 empty ticks per 300 with the TV filter on); the in-game Options/Controls menu and its TV filter (scanlines and persistence, the CRT and composite shaders). About 0.8 GB footprint and 0.17 GB of Metal allocations. Played for about 5 minutes in all: no other game of the six, no boss, no save or load yet. Not run on an iPhone.
 
@@ -28,7 +28,7 @@ No rewriter cut, build-keyed host row, capture table or profile switch: everythi
 
 ## Services
 
-- `time::StandardSteadyClock::now()` returned 0 on every call (six call sites in `main`), now the host's monotonic seconds ([Steady clock, clock snapshots and user clocks](../../../docs/reference/services.md#steady-clock-clock-snapshots-and-user-clocks)). Nothing visible was shown to change.
+- `time::StandardSteadyClock::now()` returned 0 on every call (six call sites in `main`), now the host's monotonic seconds ([Steady clock, clock snapshots and user clocks](../../../peanuts-docs/reference/services.md#steady-clock-clock-snapshots-and-user-clocks)). Nothing visible was shown to change.
 
 ## Mac routes
 
@@ -48,7 +48,7 @@ General changes first needed here; each applies to every game:
 - **Only the samplers the MSL takes in the table**: [A sampler the shader never reads](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#a-sampler-the-shader-never-reads).
 - **GL sampler objects**: [GL sampler objects](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#gl-sampler-objects).
 - **No uniform at location 0**: [No uniform at location 0](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#no-uniform-at-location-0).
-- **`StandardSteadyClock::now()`**: [Steady clock, clock snapshots and user clocks](../../../docs/reference/services.md#steady-clock-clock-snapshots-and-user-clocks).
+- **`StandardSteadyClock::now()`**: [Steady clock, clock snapshots and user clocks](../../../peanuts-docs/reference/services.md#steady-clock-clock-snapshots-and-user-clocks).
 
 PRs [#2723](https://github.com/seedds/nxnative/pull/2723) to [#2729](https://github.com/seedds/nxnative/pull/2729) reported this game first; their findings were checked against the game here and implemented anew (no code from them). Two differ: the AudioOut rate is refused as audout does, not accepted (#2723), and the shaders are RomFS files the tools now read, not shaders put together at run time that need a capture key (#2725).
 

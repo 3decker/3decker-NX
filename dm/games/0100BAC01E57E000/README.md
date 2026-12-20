@@ -26,4 +26,4 @@ Base game 1.0.3 (NCM version `v196608`, no update in the supplied package), SDK 
 
 ## Open
 
-- Memory keys and shader groups are still provisional (the game reaches gameplay on the phone with them, but no measured `mem_used`/`readiness.tsv` rows have been recorded yet); see [03-bringup.md](../../../docs/agents/03-bringup.md).
+- Memory keys and shader groups are still provisional (the game reaches gameplay on the phone with them, but no measured `mem_used`/`readiness.tsv` rows have been recorded yet); see [03-bringup.md](../../../peanuts-docs/agents/03-bringup.md).

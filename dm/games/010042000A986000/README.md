@@ -11,7 +11,7 @@ Status: played on the Mac from a fresh save: the logos, the title, character cre
 | No game-specific code | | no rewriter cut, no build gate; the two fixes it needed are general ([Found on this game](#found-on-this-game)) |
 | `pad_layout full` | [`game.tsv`](game.tsv) | the camera is on the right stick |
 | 4 GB layout: `mem_reserve 0x100000000`, `mem_alias 0x10000000`, `mem_stack 0x10000000`, `app_pool 0xCD500000` | `game.tsv` | the NPDM declares no system resource, so the game uses `SetHeapSize`. The guessed partition held: heap 3.02 GB, footprint 2.5 GB on the ship |
-| GLSLC capture (`/glslc_capture/=runtime` in `shader_groups`) | `game.tsv`, NSP script | 6 built-in shaders exist only as compiles of the game's own GLSLC at boot ([Built-in shaders compiled with the game's own GLSLC](../../../docs/reference/shaders.md#built-in-shaders-compiled-with-the-games-own-glslc)) |
+| GLSLC capture (`/glslc_capture/=runtime` in `shader_groups`) | `game.tsv`, NSP script | 6 built-in shaders exist only as compiles of the game's own GLSLC at boot ([Built-in shaders compiled with the game's own GLSLC](../../../peanuts-docs/reference/shaders.md#built-in-shaders-compiled-with-the-games-own-glslc)) |
 
 ## Frame rate
 
@@ -38,8 +38,8 @@ The hold and the deck have no save point yet: `run/save_deck` in the work folder
 
 General host changes first needed here; each applies to every game:
 
-- [Creating an ssl context needs no network](../../../docs/reference/services.md#creating-an-ssl-context-needs-no-network) (`hle_net.c`): startup failed without it.
-- `LINKDATA.IDX` beside `LINKDATA.BIN`: [SPKG packages in KTGL LINKDATA](../../../docs/reference/shaders.md#spkg-packages-in-ktgl-linkdata) (`shader_split.py`).
+- [Creating an ssl context needs no network](../../../peanuts-docs/reference/services.md#creating-an-ssl-context-needs-no-network) (`hle_net.c`): startup failed without it.
+- `LINKDATA.IDX` beside `LINKDATA.BIN`: [SPKG packages in KTGL LINKDATA](../../../peanuts-docs/reference/shaders.md#spkg-packages-in-ktgl-linkdata) (`shader_split.py`).
 
 ## Open
 

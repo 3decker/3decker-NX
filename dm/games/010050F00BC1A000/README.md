@@ -21,4 +21,4 @@ The HD Remaster. Base game 1.0.0 (v0), SDK 5.4.0. Capcom's MT Framework on NVN. 
 
 ## Found on this game
 
-- **MT Framework ARC version 9 and its headed SPK records**: [SPK shader package in an MT Framework ARC](../../../docs/reference/shaders.md#spk-shader-package-in-an-mt-framework-arc).
+- **MT Framework ARC version 9 and its headed SPK records**: [SPK shader package in an MT Framework ARC](../../../peanuts-docs/reference/shaders.md#spk-shader-package-in-an-mt-framework-arc).

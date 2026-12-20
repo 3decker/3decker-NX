@@ -4,7 +4,7 @@ Update 1.0.12 (v786432), SDK 9.3.0, NVN, Larian's engine and Wwise. Modules `mai
 
 ## What it needs
 
-The NSP script's provisional profile, with the memory split and depth mode measured by its Mac checks. No game-specific host code or rewriter cuts. The general [UDP loopback service](../../../docs/reference/services.md#udp-loopback-works-offline) lets RakNet initialize offline; there is no networking profile flag.
+The NSP script's provisional profile, with the memory split and depth mode measured by its Mac checks. No game-specific host code or rewriter cuts. The general [UDP loopback service](../../../peanuts-docs/reference/services.md#udp-loopback-works-offline) lets RakNet initialize offline; there is no networking profile flag.
 
 | Setting | Where | Why |
 |---|---|---|
@@ -37,7 +37,7 @@ The local Mac app was repacked with its existing tested host and `d254f45e8002` 
 
 12,329 (6,132 vertex, 6,192 pixel, 5 compute), with 6,147 program pairs. `main` contributes 73 and the Larian packages 12,256. The archive reader takes about one second on an M6, against 39 seconds for the earlier scan that found only the executable's shaders. All 93 missing shader keys captured during the first boot occur in the package extraction.
 
-The shader archives are `Engine.pak`, `EngineShaders.pak`, `CommunityMods.pak` and `Materials.pak`. Their indices also name compiled programs for other platforms; only GLSLC stages are taken. See [Larian LSPK packages and BSHD programs](../../../docs/reference/shaders.md#larian-lspk-packages-and-bshd-programs) for the format and reader.
+The shader archives are `Engine.pak`, `EngineShaders.pak`, `CommunityMods.pak` and `Materials.pak`. Their indices also name compiled programs for other platforms; only GLSLC stages are taken. See [Larian LSPK packages and BSHD programs](../../../peanuts-docs/reference/shaders.md#larian-lspk-packages-and-bshd-programs) for the format and reader.
 
 ## Driving it on the Mac
 
@@ -63,9 +63,9 @@ After rebasing onto `f226affd`, the rebuilt Mac host reloads the autosave into t
 
 ## Found on this game
 
-- [Larian LSPK packages and BSHD programs](../../../docs/reference/shaders.md#larian-lspk-packages-and-bshd-programs): black rendering with the executable's shaders alone.
-- [UDP loopback works offline](../../../docs/reference/services.md#udp-loopback-works-offline): New Game stayed on the loading artwork with an empty progress bar. Before the fix both socket attempts failed; afterward the first socket succeeded and the bind, send and receive calls executed, reaching the opening ship. On Android (host `a773ef8`) the same hang: the artwork drew at 60 fps for ~9,000 frames with no file reads after it appeared, because this host answered every socket with ENETDOWN; the in-process loopback service above is the fix, checked by `t_net_loopback` (on-device verification still open).
-- [Time zone rules, calendar conversion and the network clock](../../../docs/reference/services.md#time-zone-rules-calendar-conversion-and-the-network-clock): found earlier on the Android host fork; the Mac host already has the general fix.
+- [Larian LSPK packages and BSHD programs](../../../peanuts-docs/reference/shaders.md#larian-lspk-packages-and-bshd-programs): black rendering with the executable's shaders alone.
+- [UDP loopback works offline](../../../peanuts-docs/reference/services.md#udp-loopback-works-offline): New Game stayed on the loading artwork with an empty progress bar. Before the fix both socket attempts failed; afterward the first socket succeeded and the bind, send and receive calls executed, reaching the opening ship. On Android (host `a773ef8`) the same hang: the artwork drew at 60 fps for ~9,000 frames with no file reads after it appeared, because this host answered every socket with ENETDOWN; the in-process loopback service above is the fix, checked by `t_net_loopback` (on-device verification still open).
+- [Time zone rules, calendar conversion and the network clock](../../../peanuts-docs/reference/services.md#time-zone-rules-calendar-conversion-and-the-network-clock): found earlier on the Android host fork; the Mac host already has the general fix.
 - [Alpha-test comparisons without an alpha export](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#alpha-test-comparisons-without-an-alpha-export): the depth-pass warnings described below.
 
 ## Alpha-test warnings
