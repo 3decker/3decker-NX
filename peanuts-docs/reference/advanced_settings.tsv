@@ -380,6 +380,7 @@ DM_VK_DRAW_SKIP_KEY	developer	Diagnostics			text			both
 DM_VK_DRIVER	advanced	Graphics	GPU driver		toggle			game		Settings > GPU driver				
 DM_VK_DRV_MEMO	developer	Memory			text			both						
 DM_VK_DRV_STAMP	developer	Graphics			text			both						
+DM_VK_DS_CLEAR_PASS	developer	Graphics			text		1 with Qualcomm's driver, 0 with others	both						
 DM_VK_DS_PASS	developer	Diagnostics			text			both						
 DM_VK_DYN_FILTER	developer	Diagnostics			text		On; 0 (off) with Qualcomm's driver before 512.800	both						
 DM_VK_EAGER_TEX	developer	Diagnostics			text			both						
@@ -585,6 +586,7 @@ DM_VK_SKIP_WARN	developer	Diagnostics			number	0..100 %|0,5,10,25		both
 DM_VK_SPARSE_PLAIN_ALL	developer	Graphics			text			both						
 DM_VK_SPARSE_PLAIN_TRACK	developer	Graphics			text			both						
 DM_VK_SPARSE_RES	developer	Graphics			text			both						
+DM_VK_SPEC_MAPS_PCT	developer	Performance			text			both						
 DM_VK_SPV_DIR	internal	Diagnostics			text			both						test harness
 DM_VK_SPV_OVERRIDE	developer	Diagnostics			text			both						
 DM_VK_STATS	developer	Diagnostics			text			both						
