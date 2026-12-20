@@ -318,8 +318,10 @@ public final class MainActivity extends Activity {
         if (WiiU.present()) { words.add("Wii U"); descriptions.add("Wii U games"); icons.add(R.drawable.ic_wiiu); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.WIIU, () -> WiiU.open(this))); }
         if (N3ds.present()) { words.add("3DS"); descriptions.add("Nintendo 3DS games"); icons.add(R.drawable.ic_3ds); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.N3DS, () -> N3ds.open(this))); }   // Azahar, android/3dslib, its process :n3ds
         if (Gc.present() || WiiU.present() || N3ds.present()) { words.add("All consoles"); descriptions.add("Games of every console on one page"); icons.add(R.drawable.ic_all_consoles); opens.add(() -> AllGamesActivity.open(this)); }   // 3DECKER-NX: AllGamesActivity, covers of every console; a tap starts the game
-        if (words.size() == 1 || (!words.isEmpty() && getResources().getConfiguration().screenWidthDp >= 600)) {
-            // one console, or a wide screen (600 dp or more: the Fold open, a tablet): a button each, its word beside its icon
+        // 3DECKER-NX: a button each only for one or two consoles on a wide screen; with Switch 2, GC / Wii, Wii U, 3DS and All consoles the Fold open
+        // (about 880 dp) had no room left beside the library's tools, and FAQ and Settings went off the bar
+        if (words.size() == 1 || (!words.isEmpty() && words.size() <= 2 && getResources().getConfiguration().screenWidthDp >= 600)) {
+            // one console, or two on a wide screen (600 dp or more: the Fold open, a tablet): a button each, its word beside its icon
             for (int i = 0; i < words.size(); i++) {
                 Runnable open = opens.get(i);
                 dev.peanuts.ui.HomeBar.Item b = dev.peanuts.ui.HomeBar.item(this, icons.get(i), words.get(i), descriptions.get(i), null, v -> open.run());
