@@ -420,6 +420,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void skipStart() {
         ui.removeCallbacks(skipRun);
         warmStart();   // PEANUTS: the "Preparing graphics" notice, started and stopped with this one
+        ThermalGuard.start(this, ui, () -> !stopped && !paused);   // 3DECKER-NX: Heat guard (off by default), started with this one
         if (!skipShown) ui.postDelayed(skipRun, 30000);
     }
     // 3DECKER-NX begin: the heat notice and Compare drivers' end of a run
