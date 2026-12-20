@@ -268,7 +268,16 @@ static int img_path(const char *p, int *mi, int64_t *k) {
         char normed[1024]; const char *rest = c + 1; *mi = i;
         if (strstr(rest, "/.")) { if (!norm_rest(rest, normed, sizeof normed)) { *k = -1; return 1; } rest = normed; }
         char ov[1024]; if (g_mnt[i].overlay[0] && rom_overlay_path(&g_mnt[i], rest, ov, sizeof ov)) return 0;
-        *k = img_find(g_mnt[i].img, rest); return 1;
+        *k = img_find(g_mnt[i].img, rest);
+        // REDengine 3 (The Witcher 3 Switch 2 Edition): the game reads its startup options at bin/commandline.txt and, failing that, loops in SleepThread before its first
+        // frame; the NUP has them at the RomFS root. In an image with the REDengine Switch 2 shader cache, a missing bin/commandline.txt is the root file (a file at the
+        // asked path wins). Android reads the image as it is, so upstream's packer staging (build_ipa_from_nsp.py packed_romfs) is done here at the lookup (350)
+        if (*k < 0) { const char *r = rest; while (*r == '/') r++;
+            if (!strcmp(r, "bin/commandline.txt") && img_find(g_mnt[i].img, "content/content0/shaderswitch2.cache") >= 0) {
+                int64_t rk = img_find(g_mnt[i].img, "commandline.txt");
+                if (rk >= 0) { static int said; if (!said++) LOG("fs: REDengine startup options: bin/commandline.txt is the RomFS root's commandline.txt"); *k = rk; errno = 0; }
+            } }
+        return 1;
     }
     return 0;
 }
@@ -1329,6 +1338,9 @@ HLE_FORCE("_ZN2nn2fs15GetFileOpenModeENS0_10FileHandleE", "fsp-srv; the open mod
 // again; the archive's size does not change, so its own tables stay valid. The result is served as a zstd frame of raw blocks from a memfd
 #ifdef DM_NUP_ZSTD
 #include <sys/mman.h>
+#if defined(__linux__)
+#include <sys/syscall.h>
+#endif
 unsigned long long ZSTD_getFrameContentSize(const void *src, size_t src_size);
 static const uint8_t LB_KEY[4] = {0xa6, 0x01, 0x85, 0x02};
 static uint32_t lb_be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
@@ -1460,7 +1472,8 @@ static __thread int g_labels_busy;
 // An anonymous file for the patched archive: a memfd on Linux and Android; elsewhere (the Mac host has no memfd_create) an unlinked temporary file
 static int lb_anon_fd(void) {
 #ifdef __linux__
-    return memfd_create("xbox-labels", MFD_CLOEXEC);
+    // The system call itself: bionic declares memfd_create only from API 30, and the Mali and Legacy builds target Android 10 (API 29), whose kernels have it
+    return (int)syscall(__NR_memfd_create, "xbox-labels", MFD_CLOEXEC);
 #else
     const char *td = getenv("TMPDIR"); char t[1024];
     if (snprintf(t, sizeof t, "%s/xbox-labels-XXXXXX", td && *td ? td : "/tmp") >= (int)sizeof t) return -1;
