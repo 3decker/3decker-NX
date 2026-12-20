@@ -3563,3 +3563,18 @@ Left looks right in games	Izquierda mira hacia la derecha en los juegos
 # amiibo: Place next in cycle (upstream #3355)
 Place next in cycle	Poner el siguiente del ciclo
 Suggest shows a small card over the game after it has looked for a moment. The game keeps looking until you place one or it stops. Next in cycle goes through every amiibo for this game in turn, a different one each time it looks, without opening a menu.	Sugerir muestra una tarjeta pequeña sobre el juego después de que busca por un momento. El juego sigue buscando hasta que pongas uno o se detenga. Siguiente del ciclo pasa por cada amiibo de este juego por turno, uno distinto cada vez que busca, sin abrir ningún menú.
+# Game settings: Invert motion (gyro and accelerometer axes)
+Invert motion	Invertir movimiento
+Turns gyro or accelerometer axes over, for the phone and controllers; from the next start	Invierte ejes del giroscopio o del acelerómetro, del teléfono y de los controles; desde el próximo inicio
+Gyro X: tilt forward / back	Giroscopio X: inclinar adelante / atrás
+Gyro Y: turn left / right (screen upright)	Giroscopio Y: girar a izquierda / derecha (pantalla vertical)
+Gyro Z: twist, as a steering wheel	Giroscopio Z: torcer, como un volante
+Accelerometer X	Acelerómetro X
+Accelerometer Y	Acelerómetro Y
+Accelerometer Z	Acelerómetro Z
+1 axis	1 eje
+2 axes	2 ejes
+3 axes	3 ejes
+4 axes	4 ejes
+5 axes	5 ejes
+6 axes	6 ejes

@@ -730,6 +730,19 @@ static live_motion g_motion[DM_PLAYERS] = {[0 ... DM_PLAYERS - 1] = {.mu = PTHRE
 static live_motion g_hid_motion[DM_PLAYERS] = {[0 ... DM_PLAYERS - 1] = {.mu = PTHREAD_MUTEX_INITIALIZER}};
 static live_motion g_phone_motion = {.mu = PTHREAD_MUTEX_INITIALIZER};
 static pthread_once_t g_motion_once = PTHREAD_ONCE_INIT;
+// 3DECKER-NX: DM_MOTION_INVERT ("gx,ay": gyro x / y / z, accelerometer x / y / z) turns those axes of every live motion sample over, gyroscope and accelerometer
+// apart (upstream issue #748: a third-party pad in DualShock 4 mode with its accelerometer's vertical upside down; a player who wants the aim inverted)
+static float g_motion_flip_acc[3] = {1, 1, 1}, g_motion_flip_rot[3] = {1, 1, 1};
+static void motion_invert_parse(const char *e) {
+    for (const char *s = e; s && *s;) {
+        while (*s == ',' || *s == ' ') s++;
+        if ((s[0] == 'g' || s[0] == 'a') && s[1] >= 'x' && s[1] <= 'z' && (!s[2] || s[2] == ',' || s[2] == ' ')) (s[0] == 'g' ? g_motion_flip_rot : g_motion_flip_acc)[s[1] - 'x'] = -1;
+        else if (*s) { LOG("[hid] DM_MOTION_INVERT='%s': only gx gy gz ax ay az, with commas", e); break; }
+        s += 2;
+    }
+    if (e && *e) LOG("[hid] motion inverted: gyro %+.0f %+.0f %+.0f, accelerometer %+.0f %+.0f %+.0f", g_motion_flip_rot[0], g_motion_flip_rot[1], g_motion_flip_rot[2],
+                     g_motion_flip_acc[0], g_motion_flip_acc[1], g_motion_flip_acc[2]);
+}
 static motion_map g_motion_map; static float g_motion_gain = 0.5f, g_motion_dz = -1; static _Atomic float g_motion_sens = 1; static int g_motion_off, g_motion_log, g_phone_mode;
 static void motion_env(void) {
     const char *e = getenv("DM_MOTION"); g_motion_off = e && !atoi(e);
@@ -738,6 +751,7 @@ static void motion_env(void) {
     if ((e = getenv("DM_MOTION_SENS")) && atof(e) > 0) atomic_store(&g_motion_sens, (float)atof(e));
     g_motion_log = (e = getenv("DM_MOTION_LOG")) && atoi(e);
     e = getenv("DM_PHONE_MOTION"); g_phone_mode = !e || !strcmp(e, "auto") ? -1 : !!atoi(e);
+    motion_invert_parse(getenv("DM_MOTION_INVERT"));   // 3DECKER-NX
 }
 static void motion_set(int p, const float acc[3], const float rot[3], int source, uint64_t sample_ns) {
     if (p < 0 || p >= DM_PLAYERS || (source == 1 && p)) return;
@@ -751,9 +765,10 @@ static void motion_set(int p, const float acc[3], const float rot[3], int source
     if (!m->last_ns || now - m->received_ns > MOTION_STALE_NS) { motion_reset(&m->st); m->last_ns = 0; m->hist_n = 0; /* PEANUTS: the history starts again too */ }
     if (m->last_ns && t <= m->last_ns) { pthread_mutex_unlock(&m->mu); return; }
     float dt = m->last_ns && t > m->last_ns ? (float)((double)(t - m->last_ns) / 1e9) : 0;
-    float rs[3] = {rot[0], rot[1], rot[2]};
+    float rs[3] = {rot[0] * g_motion_flip_rot[0], rot[1] * g_motion_flip_rot[1], rot[2] * g_motion_flip_rot[2]};   // 3DECKER-NX: DM_MOTION_INVERT
+    float as[3] = {acc[0] * g_motion_flip_acc[0], acc[1] * g_motion_flip_acc[1], acc[2] * g_motion_flip_acc[2]};
     motion_shape(rs, source == 1 ? atomic_load(&g_motion_sens) : 1, g_motion_dz >= 0 ? g_motion_dz : source == 1 ? 0.5f * (float)M_PI / 180 : 0);
-    motion_update(&m->st, source ? &identity : &g_motion_map, acc, rs, dt, g_motion_gain);
+    motion_update(&m->st, source ? &identity : &g_motion_map, as, rs, dt, g_motion_gain);
     if (g_motion_log && !p && t - m->logged > 1000000000ull) {
         m->logged = t;
         LOG("[hid] motion player 1 (%s): acc %+.2f %+.2f %+.2f G, gyro %+.3f %+.3f %+.3f rev/s (flat and still should read acc 0 0 -1)",

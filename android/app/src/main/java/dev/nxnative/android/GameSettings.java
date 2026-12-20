@@ -314,6 +314,7 @@ final class GameSettings {
         controls.add(new Ui.Setting(a, "🕹️", "Button mapping", v -> PadMapUi.forGame(a, g, again)).value(PadMapUi.label(a, id)).chevron(a));
         controls.add(new Ui.Setting(a, "🎮", "On-screen controller", v -> TouchPage.open(a, id, g.name)).value(TouchPage.gameLabel(a, id)).chevron(a));   // this game's own settings and layout
         controls.add(new Ui.Setting(a, "🎯", "Motion sensitivity", v -> motionSens(a, g, again)).value(Prefs.MOTION_NAMES[Prefs.motionSens(a, id)]).note("How far the phone's gyro turns the aim; from the next start").chevron(a));
+        controls.add(new Ui.Setting(a, "🔃", "Invert motion", v -> motionInvert(a, g, again)).value(motionInvertLabel(a, id)).note("Turns gyro or accelerometer axes over, for the phone and controllers; from the next start").chevron(a));   // 3DECKER-NX
         // PEANUTS: the Xbox button labels row is removed (owner 2026-11-26; Prefs.dropXboxSwap)
 
         // ---- Advanced: for testers ----
@@ -945,6 +946,20 @@ final class GameSettings {
     private static void motionSens(MainActivity a, Game g, Runnable done) {   // the phone's gyro scale (Prefs.MOTION_PCT, DM_MOTION_SENS); read when the game starts
         StepSlider.dialog(a, "Motion sensitivity", " · " + g.name, Prefs.MOTION_NAMES, Prefs.motionSens(a, g.titleId), "Slower", "Faster",
                           Prefs.MOTION_NAMES[Prefs.MOTION_DEFAULT], Prefs.ownMotionSens(a, g.titleId), v -> Prefs.motionSens(a, g.titleId, v), done);
+    }
+    /** 3DECKER-NX: the axes Invert motion turns over (Prefs.MOTION_AXES, DM_MOTION_INVERT); read when the game starts */
+    private static void motionInvert(MainActivity a, Game g, Runnable done) {
+        boolean[] on = Prefs.motionInvert(a, g.titleId);
+        new dev.peanuts.ui.Sheet(a).setTitle("Invert motion \u00b7 " + g.name).setMultiChoiceItems(Prefs.MOTION_AXIS_NAMES, on, (d, w, v) -> on[w] = v)
+                .setPositiveButton("Save", (d, w) -> { Prefs.motionInvert(a, g.titleId, on); done.run(); })
+                .setNeutralButton("Reset", (d, w) -> { Prefs.motionInvert(a, g.titleId, new boolean[Prefs.MOTION_AXES.length]); done.run(); })
+                .setNegativeButton("Cancel", null).show();
+    }
+    private static String motionInvertLabel(android.content.Context c, String titleId) {
+        boolean[] b = Prefs.motionInvert(c, titleId);
+        int n = 0;
+        for (boolean x : b) if (x) n++;
+        return n == 0 ? "Off" : n == 1 ? "1 axis" : n + " axes";
     }
     private static void drs(MainActivity a, Game g, Runnable done) {   // the render size's range (Prefs.DRS), from the next start; the in-game panel changes it live
         DrsSlider.dialog(a, " · " + g.name, Prefs.drs(a, g.titleId), firstLabel(recLabel(Prefs.DRS_NAMES, Recommend.DRS_VALUES, Prefs.rec(a, g.titleId, Recommend.DRS)), Prefs.DRS_NAMES[Prefs.drs(a)]), Prefs.ownDrs(a, g.titleId), v -> Prefs.drs(a, g.titleId, v), done);

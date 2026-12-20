@@ -602,6 +602,30 @@ final class Prefs {
     static void motionSens(Context c, String titleId, Integer v) {
         if (v == null) of(c).edit().remove(gameKey("motion_pct", titleId)).commit(); else of(c).edit().putInt(gameKey("motion_pct", titleId), MOTION_PCT[v]).commit();
     }
+    /**
+     * 3DECKER-NX: Game settings › Controls › Invert motion: the gyroscope's and the accelerometer's axes this game turns over, every motion source alike (the phone's,
+     * a controller's), DM_MOTION_INVERT ("gx,ay"); in MOTION_AXES order, "" for none. Upstream issue #748
+     */
+    static final String[] MOTION_AXES = {"gx", "gy", "gz", "ax", "ay", "az"};
+    static final String[] MOTION_AXIS_NAMES = {"Gyro X: tilt forward / back", "Gyro Y: turn left / right (screen upright)", "Gyro Z: twist, as a steering wheel",
+            "Accelerometer X", "Accelerometer Y", "Accelerometer Z"};
+    static boolean[] motionInvert(Context c, String titleId) {
+        java.util.List<String> on = java.util.Arrays.asList(of(c).getString(gameKey("motion_invert", titleId), "").split(","));
+        boolean[] b = new boolean[MOTION_AXES.length];
+        for (int i = 0; i < b.length; i++) b[i] = on.contains(MOTION_AXES[i]);
+        return b;
+    }
+    static String motionInvertSpec(Context c, String titleId) {
+        boolean[] b = motionInvert(c, titleId);
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < b.length; i++) if (b[i]) s.append(s.length() > 0 ? "," : "").append(MOTION_AXES[i]);
+        return s.toString();
+    }
+    static void motionInvert(Context c, String titleId, boolean[] b) {
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < MOTION_AXES.length; i++) if (b[i]) s.append(s.length() > 0 ? "," : "").append(MOTION_AXES[i]);
+        if (s.length() == 0) of(c).edit().remove(gameKey("motion_invert", titleId)).commit(); else of(c).edit().putString(gameKey("motion_invert", titleId), s.toString()).commit();
+    }
     static boolean pauseOnReturn(Context c, String titleId) { return of(c).getBoolean(gameKey("pause_return", titleId), true); }
     static void pauseOnReturn(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("pause_return", titleId), on).commit(); }
     /** Game settings › Speedhack: Turn off hidden layers (experimental), for a game whose profile names such layers (game.tsv skip_layers): draws of those pixel shaders are
