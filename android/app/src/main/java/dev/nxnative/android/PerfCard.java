@@ -172,7 +172,7 @@ final class PerfCard {
             String better = better(a, id, first, second);
             Ui.add(card, Ui.small(a, dev.peanuts.ui.Lang.any(a, "Smoother here: {}").replace("{}", driverName(a, better))), 6);
             for (String c : new String[] {better, better.equals(first) ? second : first}) {
-                String label = dev.peanuts.ui.Lang.any(a, "Use {}").replace("{}", driverName(a, c));
+                String label = dev.peanuts.ui.Lang.any(a, "Use") + " " + driverName(a, c);   // not a "Use {}" row: the screen walk matched it to whole English sentences ("Usar X instead?…")
                 Ui.add(card, Ui.button(a, label, c.equals(better) ? Ui.Kind.PRIMARY : Ui.Kind.TONAL, v -> { GpuDriver.choice(a, id, c); SessionStats.Compare.clear(a, id); again.run(); }), 8);
             }
             return;

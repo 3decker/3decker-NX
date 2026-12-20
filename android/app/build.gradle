@@ -447,7 +447,7 @@ def openNotesOf = { String game ->
         if (l.startsWith('## ')) { inOpen = l.trim() == '## Open'; continue }
         if (!inOpen || !(l ==~ /^[-*] .*/)) continue
         def t = l.substring(2).replaceAll(/<!--.*?-->/, '').replaceAll(/\[([^\]]*)\]\([^)]*\)/, '$1').replaceAll(/[`*_]/, '').replaceAll(/[\t\n\\";|]/, ',').replaceAll(/\s+/, ' ').trim()
-        if (t.isEmpty() || t =~ /(?i)\.(py|tsv|md|c|h|java|sh)\b|development|PEANUTS|shader split|game\.tsv|profile_guess|commit|PR #/) continue
+        if (t.isEmpty() || t =~ /(?i)\.(py|tsv|md|c|h|java|sh)\b|development|PEANUTS|shader split|game\.tsv|profile_guess|commit|PR #|\bmacOS\b|\bMac\b|\biOS\b|\biPhone\b|\biPad\b|Apple M\d|\bSIG(SEGV|BUS|ILL|ABRT)\b|\bmain\+0x|\bsdk\+0x|\b0x[0-9a-f]{5,}|\bDM_[A-Z0-9_]+/) continue   // 3DECKER-NX: other hosts, addresses and settings are not a player's (second audit)
         out << (t.length() > 220 ? t.substring(0, 217).replaceAll(/\s+\S*$/, '') + ' ...' : t)
         if (out.size() == 3) break
     }
