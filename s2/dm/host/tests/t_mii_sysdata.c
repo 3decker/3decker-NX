@@ -128,6 +128,10 @@ int main(void) {
     CHECK(h_fs_QuerySysDataCache(&cache, 0x0100000000000802ull) == RES_OK && h_fs_MountSysData("MiiResource", 0x0100000000000802ull, NULL, cache) == RES_OK,
           "the Switch's MiiModel still mounts");
     CHECK(texture_ok("MiiResource:/NXTextureMidSRGB.dat") && shape_ok("MiiResource:/ShapeHigh.dat"), "with its files");
+    g_nmnt = 0;
+    CHECK(h_fs_QuerySysDataCache(&cache, 0x0400000000000802ull) == RES_OK && h_fs_MountSysData("MiiResource", 0x0400000000000802ull, NULL, cache) == RES_OK,
+          "the Switch 2's NX-format MiiModel (Mario Kart 8 Deluxe for Switch 2) mounts");
+    CHECK(texture_ok("MiiResource:/NXTextureMidSRGB.dat"), "with the same files");
     snprintf(p, sizeof p, "%s/temp_sysdata/mii", root); struct stat a;
     char q[1200]; snprintf(q, sizeof q, "%s/temp_sysdata/0100000000000802", root); struct stat b2;
     CHECK(!stat(p, &a) && S_ISDIR(a.st_mode) && stat(q, &b2), "both archives are the one stand-in directory");

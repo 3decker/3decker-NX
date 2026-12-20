@@ -293,5 +293,26 @@ class SkipLayers(unittest.TestCase):   # skip_layers (DM_VK_SKIP_FS through the 
         self.assertTrue(all(len(k) == 16 and int(k, 16) >= 0 for k in keys))
 
 
+class CoreMask(unittest.TestCase):   # core_mask: GetInfo(CoreMask), cores 0-2 without the key
+    def generated(self, rows):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, ID).mkdir()
+            (Path(d, ID) / 'game.tsv').write_text(TSV + rows)
+            r = subprocess.run([sys.executable, str(GAME), 'header', ID, str(Path(d, ID) / 'game.h')],
+                               env={**os.environ, 'DM_GAMES_DIR': d}, capture_output=True, text=True)
+            return r.returncode, (r.stderr + r.stdout).strip(), (Path(d, ID) / 'game.h').read_text() if r.returncode == 0 else ''
+
+    def test_default_and_value(self):
+        for rows, want in (('', '#define DM_GAME_CORE_MASK 0x7ull'), ('core_mask\t0x3f\n', '#define DM_GAME_CORE_MASK 0x3full')):
+            rc, out, h = self.generated(rows)
+            self.assertEqual((rc, out), (0, ''), rows)
+            self.assertIn(want + '\n', h + '\n', rows)
+
+    def test_rejected(self):
+        for rows in ('core_mask\t0\n', 'core_mask\t0x100\n', 'core_mask\tx\n'):
+            rc, out, _ = self.generated(rows)
+            self.assertNotEqual(rc, 0, rows)
+
+
 if __name__ == '__main__':
     unittest.main()

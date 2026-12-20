@@ -24,3 +24,4 @@ const char *generic_profile_read(struct generic_profile *out, const char *path,
 #define DM_GAME_APP_POOL     dm_generic.pool
 #define DM_GAME_MEM_USED     dm_generic.used
 #define DM_GAME_SYS_RESOURCE dm_generic.sys_resource
+#define DM_GAME_CORE_MASK    UINT64_C(7)  // a generated profile has no core_mask key: cores 0-2

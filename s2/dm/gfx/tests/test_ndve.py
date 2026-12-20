@@ -84,5 +84,35 @@ class NdveTests(unittest.TestCase):
         self.assertEqual(len(found), 3)
 
 
+def ndsr_pack(codes=(b'code', b'cod2')):
+    """An NDSR pack of two compute shaders with data entries between them (the second's control entry 8 bytes off), offsets from the pack's start"""
+    c1, k1, c2, k2 = 0x200, 0x300, 0x400, 0x500
+    d = bytearray(0x600)
+    d[:4] = b'NDSR'
+    entries = [(0x600, 0xcb), (0x100, 0x100000c), (c1, 0xe06), (k1, 0x1007), (0x60c, 0x49), (c2, 0xe06), (k2, 0x1007)]
+    for i, (a, b) in enumerate(entries): struct.pack_into('<II', d, 0x14 + 8 * i, a, b)
+    d[c1:c1 + 0xe0] = ctl(0, 0xe0, 0x100); d[k1:k1 + 4] = codes[0]
+    d[c2:c2 + 0xe0] = ctl(0, 0xe0, 0x100); d[k2:k2 + 4] = codes[1]
+    return bytes(d)
+
+
+class NdveTwoPacks(unittest.TestCase):   # from BananaNative dff7c0c5af22 (MIT), dm/tools/tests/test_split_ndve.py
+    def test_two_ndsr_packs_and_networks(self):
+        # Mario Kart 8 Deluxe Switch 2 (UI/cmn/rouleau/Ndve-Nvn2-Legacy-vid_seq4.dat): version 0x0ff00005, the two packs' lengths and the networks', then 8-byte entries
+        pack0, pack1 = ndsr_pack(), ndsr_pack((b'cod3', b'cod4'))
+        net = bytes(ctl(0, 0x770, 0x100, length=0x770)) + b'net1'.ljust(0x100, b'\0') + bytes(0x10) + bytes(ctl(0, 0xf18, 0x80, length=0xf18)) + b'net2'.ljust(0x80, b'\0')
+        d = b'NDVE' + struct.pack('<IIIII', 0x0ff00005, len(pack0), len(pack1), len(net), 2) + struct.pack('<IfIf', 0x1010003, 2.0, 0x10002, 2.0) + pack0 + pack1 + net
+        out = split.ndve_shaders(d, '/x')
+        self.assertEqual([st for _, st, _, _ in out], ['cs'] * 6)
+        self.assertEqual([code[:4] for _, _, _, code in out], [b'code', b'cod2', b'cod3', b'cod4', b'net1', b'net2'])
+        self.assertEqual([len(c) for _, _, c, _ in out], [0xe0, 0xe0, 0xe0, 0xe0, 0x770, 0xf18])
+
+    def test_single_pack_keeps_the_old_layout(self):
+        pack = ndsr_pack()
+        net = bytes(ctl(0x14, 0xe0, 0x100)) + b'net1'.ljust(0x100, b'\0')
+        d = b'NDVE' + struct.pack('<IIIII', 0x0ff00005, 0, len(pack), len(net), 1) + bytes(8) + pack + net
+        self.assertEqual([code[:4] for _, _, _, code in split.ndve_shaders(d, '/movie')], [b'code', b'cod2', b'net1'])
+
+
 if __name__ == '__main__':
     unittest.main()
