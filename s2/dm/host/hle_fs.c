@@ -1255,6 +1255,7 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
             return err_res("pread", "fd"); }
         if (r == 0) break;
         got += r;
+        reprep = 0;   // 3DECKER-NX: as Switch 1 (72be2ba8e, #1444): the 8 EFAULT retries count per stuck offset, not across a large read that keeps moving
     }
     *out = got;
     fs_stat_note(1, fst0, got);
