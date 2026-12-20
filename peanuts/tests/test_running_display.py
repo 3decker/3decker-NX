@@ -281,7 +281,7 @@ public class DisplayTest {
 #include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
-static _Atomic int g_on=-1,g_mult=2,g_target,g_flow=75;
+static _Atomic int g_on=-1,g_mult=2,g_target,g_flow=75,g_engine;   /* 3DECKER-NX: g_engine, read from DM_FG_ENGINE in settings_init and set by nxhost_framegen_engine_set */
 static int initial;
 static const char *environment(const char *key) {return !strcmp(key,"DM_LSFG") ? initial ? "1" : "0" : NULL;}
 #define getenv environment

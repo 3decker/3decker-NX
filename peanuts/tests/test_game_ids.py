@@ -122,7 +122,9 @@ class GameLevels(unittest.TestCase):
         for k in ('enc_thread', 'vconv_range', 'tbuf_copy', 'render_cond'): self.assertIn(k, gaps)
         # core_preempt lock guards Xenoblade's own cross-core race (its core masks: the crashing thread is alone on core 2), which no scheduling of one core retires: compat, not a gap
         self.assertNotIn('core_preempt', gaps)
-        cp = [b for k, v, b in docs_patches.SWITCH_BINDING if k == 'core_preempt']
+        # 3DECKER-NX: core_preempt lock_always (Super Mario Galaxy's Wii threads on core 0, reports #24 #35) is a second game-goal binding of the key
+        self.assertEqual({v: b['goal'] for k, v, b in docs_patches.SWITCH_BINDING if k == 'core_preempt'}, {'lock': 'game', 'lock_always': 'game'})
+        cp = [b for k, v, b in docs_patches.SWITCH_BINDING if k == 'core_preempt' and v == 'lock']
         self.assertEqual([b['goal'] for b in cp], ['game'])
         for k in ('mask 0x1', 'mask 0x2', 'mask 0x4', 'DM_CORE_PREEMPT=lock', 'compat'): self.assertIn(k, cp[0]['why'])
 
