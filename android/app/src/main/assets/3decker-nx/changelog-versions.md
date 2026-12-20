@@ -12,6 +12,9 @@
 - **Nuevas versiones:** Trails in the Sky 2nd Chapter 1.0.5, Octopath Traveler 0 1.0.6, Super Mario 3D World 1.1.0 y Village in the Shade 1.0.0.
 - **Generación de cuadros integrada (ZeroFG) en la versión Adreno:** funciona sin Lossless.dll. En Ajustes de generación de cuadros, Motor: Automático (Lossless Scaling si hay Lossless.dll, si no la integrada), Integrada o Lossless Scaling, y se puede cambiar durante el juego.
 - **Generación de cuadros:** los juegos Vulkan piden 120 Hz aunque Android tenga la pantalla en 60 Hz (antes, a 60 fps x2, no generaba cuadros); los cuadros generados ya no se pierden tras un cuadro tardío, y se mantienen con resolución dinámica (de Peanuts).
+- **Juegos nuevos (de Peanuts, sin probar todavía en esta app):** Pikmin 3 Deluxe, Luigi's Mansion 2 HD, Marvel Ultimate Alliance 3, Bayonetta Origins, LIVE A LIVE, Tales of Vesperia Definitive Edition, Ys VIII, Shin Megami Tensei V: Vengeance (Asia), Life is Strange Remastered, Nine Sols, Shantae: Half-Genie Hero, Resident Evil 0, Destroy All Humans!, Disney Dreamlight Valley, LEGO Bricktales, Alien: Isolation, SD Gundam Battle Alliance, The War of Genesis, Planet of Lana II, Lollipop Chainsaw RePOP, Tales from the Borderlands, Salt and Sanctuary, Circuit Superstars y Shin chan: Me and the Professor on Summer Vacation.
+- **Persona 5 Tactica:** perfil nuevo de Peanuts; las batallas a 60 fps iban al doble de velocidad, ahora el juego va a sus 30 fps.
+- **Juegos de 32 bits:** más memoria por debajo de 4 GB (Luigi's Mansion 2 HD la necesita).
 
 ## 1.5.1 (2026-12-19)
 
