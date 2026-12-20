@@ -230,6 +230,16 @@ static void crash_fault_where(int sig, const siginfo_t *si, uint64_t esr, uint64
 #endif
     for (int i = 0; i < g_nfault_explain; i++) g_fault_explain[i](si->si_addr);
 }
+// One line with write(): head, sig, and pc / lr as module offsets (module_of is a table lookup): the crash header a report keeps when nothing after it gets out
+static void crash_line(const char *head, int sig, ucontext_t *uc, const char *note) {
+    char b[256]; int n = snprintf(b, sizeof b, "%s sig=%d (%s)", head, sig, note);
+    uint64_t at[2] = {PLAT_UC_PC(uc), PLAT_UC_LR(uc)};
+    for (int k = 0; k < 2 && n < (int)sizeof b - 1; k++) { module_t *m = module_of((void *)at[k]);
+        n += m ? snprintf(b + n, sizeof b - n, " %s=%s+%#llx", k ? "lr" : "pc", m->name, at[k] - (uint64_t)m->base) : snprintf(b + n, sizeof b - n, " %s=%#llx", k ? "lr" : "pc", at[k]); }
+    if (n > (int)sizeof b - 2) n = (int)sizeof b - 2;
+    b[n++] = '\n';
+    if (write(2, b, (size_t)n) < 0) {}
+}
 static void on_crash(int sig, siginfo_t *si, void *uc_) {
     ucontext_t *uc = uc_;
     if (sig == SIGTRAP && g_trap_hook && g_trap_hook(uc)) return;
@@ -303,14 +313,11 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
     // If it still cannot be taken after 1 s, write a single line with write() (pc / lr as module offsets) and exit. When this thread itself holds the lock, ftrylockfile still succeeds (file locks are recursive), unaffected
     for (int i = 0; ftrylockfile(stderr); i++) {
         if (i < 100) { usleep(10000); continue; }
-        char b[256]; int n = snprintf(b, sizeof b, "[dm] CRASH sig=%d (stderr held for 1 s, no dump)", sig);
-        uint64_t at[2] = {PLAT_UC_PC(uc), PLAT_UC_LR(uc)};
-        for (int k = 0; k < 2; k++) { module_t *m = module_of((void *)at[k]);
-            n += m ? snprintf(b + n, sizeof b - n, " %s=%s+%#llx", k ? "lr" : "pc", m->name, at[k] - (uint64_t)m->base) : snprintf(b + n, sizeof b - n, " %s=%#llx", k ? "lr" : "pc", at[k]); }
-        n += snprintf(b + n, sizeof b - n, "\n");
-        if (write(2, b, (size_t)n) < 0) {}
+        crash_line("[dm] CRASH", sig, uc, "stderr held for 1 s, no dump");
         _exit(128 + sig);
     }
+    crash_line("[dm] crash first", sig, uc, "the full report follows");   // 3DECKER-NX: before anything that can fault again (dladdr, the stdio report), so a log always has it;
+    // its own prefix, not "[dm] CRASH": the log digests (LogDigest.java, log_digest.py) read and count the first CRASH line, which is the full one
     funlockfile(stderr);
     fprintf(stderr, "[dm] CRASH sig=%d", sig);
     off("addr", (uint64_t)si->si_addr); off("pc", PLAT_UC_PC(uc)); off("lr", PLAT_UC_LR(uc));
