@@ -3553,3 +3553,10 @@ Hold the button for	Mantener el botón durante
 Wait before the next step	Esperar antes del siguiente paso
 1000 ms is 1 second. If the game misses a press, make the hold or the wait longer.	1000 ms es 1 segundo. Si el juego no detecta una pulsación, alarga el tiempo de mantener o de espera.
 No room for this: a screen takes at most {} buttons, sticks and D-pads, and each button that a turbo or macro presses counts too	No hay espacio: una pantalla admite como máximo {} botones, sticks y crucetas, y cada botón que presiona un turbo o una macro también cuenta
+# Controls: invert the right stick (upstream #3541)
+Invert up / down	Invertir arriba / abajo
+Invert left / right	Invertir izquierda / derecha
+Invert right stick up / down	Invertir stick derecho arriba / abajo
+Invert right stick left / right	Invertir stick derecho izquierda / derecha
+Up looks down in games	Arriba mira hacia abajo en los juegos
+Left looks right in games	Izquierda mira hacia la derecha en los juegos
