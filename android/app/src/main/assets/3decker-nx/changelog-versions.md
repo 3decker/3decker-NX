@@ -7,6 +7,8 @@
 - **Borrar los datos de la app** cuenta bien las partidas de Switch 2 antes de borrarlas, y su ventana está en español y portugués.
 - **Más textos traducidos:** los avisos cortos de la app (unos 120) ya salen en español y portugués.
 - **Drivers:** la página principal de drivers también comprueba que el archivo descargado es el que publica GitHub.
+- **Versión Mali:** las texturas ya no se vuelven a subir en cada cuadro en juegos como Trails in the Sky (un arreglo que la versión Adreno ya tenía).
+- **Switch 2:** la lectura de archivos grandes ya no falla cuando la memoria del juego se protege a la vez (un arreglo que Switch 1 ya tenía).
 - **«Necesitamos más información»:** si la ventana se cerraba sin responder (al girar o plegar el teléfono), vuelve a salir la próxima vez que abras la app.
 
 ## 1.5.4 (2026-12-20)
