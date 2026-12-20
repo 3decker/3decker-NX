@@ -64,7 +64,7 @@ public final class ClearDataPage extends Activity {
         PUi.add(list, PUi.body(this, "Their backups, " + size(backups) + "."), 4);
         if (gc + wiiu + s2 > 0) {   // 3DECKER-NX: named one by one, so nobody loses them thinking only Switch saves go
             StringBuilder o = new StringBuilder();
-            if (gc > 0) o.append("GameCube and Wii ").append(size(gc));
+            if (gc > 0) o.append(dev.peanuts.ui.Lang.any(this, "GameCube and Wii")).append(" ").append(size(gc));
             if (wiiu > 0) o.append(o.length() > 0 ? ", " : "").append("Wii U ").append(size(wiiu));
             if (s2 > 0) o.append(o.length() > 0 ? ", " : "").append("Switch 2 ").append(size(s2));
             PUi.add(list, PUi.body(this, dev.peanuts.ui.Lang.any(this, "The saves of the other consoles too:") + " " + o + ". "

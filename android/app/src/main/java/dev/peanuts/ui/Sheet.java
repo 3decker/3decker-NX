@@ -132,6 +132,7 @@ public class Sheet extends AlertDialog.Builder {
         if (hasTitle) d.setTitle(title);   // the window's title, for TalkBack; Android's own title view stays hidden under the custom one
         PARTS.put(d, laid);
         d.create();
+        Lang.watch(d.getWindow());   // 3DECKER-NX: here, not in show(): a sheet made with create() and shown by its caller (ClearDataPage, confirmDanger) is in the app's language too
         buttonRow(d);
         Feel.dialog(d);   // a choice picked in the list clicks
         DialogInterface.OnKeyListener own = keys;
@@ -149,7 +150,6 @@ public class Sheet extends AlertDialog.Builder {
         d.show();
         Window w = d.getWindow();
         if (w != null) dev.nxnative.android.PadFocus.watch(w);
-        Lang.watch(w);   // 3DECKER-NX: the dialog in Spanish when the app shows Spanish
         ListView l = d.getListView();
         if (l != null) l.setSelector(dev.nxnative.android.PadFocus.frame(d.getContext()));
         View f = d.getCurrentFocus();
