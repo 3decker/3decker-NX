@@ -92,6 +92,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Luigi's Mansion 2 HD](010048701995E000/README.md) | `010048701995E000` | 1.0.0 (base) | 16.2.4 | Next Level Games' engine, 32-bit; profile from upstream PR #3288, untested | NVN |
 | [Marvel Ultimate Alliance 3: The Black Order](010060700AC50000/README.md) | `010060700AC50000` | 4.0.1 | 6.5.0 | Koei Tecmo's KTGL; profile from upstream PR #3284, untested | NVN |
 | [Bayonetta Origins: Cereza and the Lost Demon](0100CF5010FEC000/README.md) | `0100CF5010FEC000` | 1.0.0 (base) | 13.3.2 | PlatinumGames; profile from upstream PR #3571, untested | NVN |
+| [LIVE A LIVE](0100C29017106000/README.md) | `0100C29017106000` | 1.0.0 (base) | 12.3.2 | Unreal Engine 4; profile from upstream PR #3550, untested | NVN |
 | [ASTLIBRA Revision](0100F8D01A06E000/README.md) | `0100F8D01A06E000` | 1.1.0 | 16.2.0 | KEIZO's own engine | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [ASTRAL CHAIN](01007300020FA000/README.md) | `01007300020FA000` | 1.0.1 | 6.4.0 | PlatinumGames' engine | NVN |
 | [AI: THE SOMNIUM FILES - nirvanA Initiative](0100713016CCC000/README.md) | `0100713016CCC000` | 1.0.2 | 13.3.5 | Unity 2020.3.30f1 IL2CPP | NVN |

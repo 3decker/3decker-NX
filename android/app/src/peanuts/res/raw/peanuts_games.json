@@ -230,7 +230,8 @@
     "0100F4C009322000",
     "010048701995E000",
     "010060700AC50000",
-    "0100CF5010FEC000"
+    "0100CF5010FEC000",
+    "0100C29017106000"
   ],
   "games": [
     {
@@ -2316,6 +2317,26 @@
       "aka": [],
       "profile": "dm/games/01006F600FFC8000/game.tsv",
       "note": "dm/games/01006F600FFC8000/README.md"
+    },
+    {
+      "title_id": "0100C29017106000",
+      "name": "LIVE A LIVE",
+      "profile_name": "LIVE A LIVE",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": null,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100C29017106000/game.tsv",
+      "note": "dm/games/0100C29017106000/README.md"
     },
     {
       "title_id": "010048701995E000",
