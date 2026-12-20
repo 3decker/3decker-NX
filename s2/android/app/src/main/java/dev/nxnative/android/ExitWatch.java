@@ -287,7 +287,8 @@ final class ExitWatch {
                 FixFinder.Fix fix = FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
                 AlertDialog.Builder b = new PadFocus.Builder(a).setTitle(ExitNotice.TITLE()).setMessage(S2Hooks.t(a, ExitNotice.message(rec.get("name"), end.why, likely)))   // 3DECKER-NX: "Likely cause: " and the rule's sentence in the app's language
                         .setPositiveButton(android.R.string.ok, null);
-                FixOffer.add(a, b, fix, rec);
+                AlertDialog[] self = new AlertDialog[1];
+                FixOffer.add(a, b, fix, rec, reportButton(a, rec, end, v, log, () -> { if (self[0] != null) self[0].dismiss(); }));   // 3DECKER-NX: Send a report (S2Hooks.report), Share log stays
                 if (log != null) b.setNeutralButton(Tx.s(R.string.common_share_log), (d, w) -> a.shareLog(log, dg != null && dg.isFile() ? dg : null));
                 if (v != null && v.rule != null) {
                     b.setNegativeButton(Tx.s(R.string.err_what_it_means), (d, w) -> {
@@ -308,9 +309,59 @@ final class ExitWatch {
                         showing = mb.show();
                     });
                 }
-                showing = b.show();
+                showing = self[0] = b.show();
             });
         }, "exit-digest").start();
+    }
+
+    /** 3DECKER-NX: the notice's Send a report (the app's report form, S2Hooks.report), or null when the app gave none (Asterwake's own build) */
+    private static android.view.View reportButton(Activity a, Map<String, String> rec, End end, LogDigest.Verdict v, File log, Runnable close) {
+        if (S2Hooks.report == null) return null;
+        return Ui.button(a, S2Hooks.t(a, "Send a report"), Ui.Kind.TONAL, x -> {
+            java.util.function.BiConsumer<Activity, Map<String, String>> r = S2Hooks.report;
+            if (r == null) return;
+            if (close != null) close.run();
+            Map<String, String> m = gameFacts(a, rec.get("title"), rec.get("name"), log);
+            m.put("kind", "crash");
+            if (v != null && v.rule != null) m.put("crash_rule", v.rule);
+            if (v != null && v.label != null) m.put("crash_kind", v.label);
+            if (v != null && v.cause != null) m.put("crash_line", v.cause);
+            if (end != null) {
+                m.put("crash_cause", end.why);
+                m.put("crash_android", "reason " + end.reason + ", status " + end.status + (end.background ? ", in the background" : "") + (end.desc == null ? "" : ", " + end.desc));
+            }
+            try { r.accept(a, m); } catch (RuntimeException e) { android.util.Log.e("nxnative", "[RED] report form", e); }
+        });
+    }
+
+    /** 3DECKER-NX: what a report says of a game (S2Hooks.report): title, name, version (game.tsv's words for the pack's build, else "update v<n>"), gpu, driver
+     *  (the game's driver choice) and log (a run's log, its path: the app sends an excerpt of it, never the path) */
+    static Map<String, String> gameFacts(Context c, String id, String name, File log) {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        m.put("title", id == null ? "" : id);
+        if (name != null) m.put("name", name);
+        if (id == null) return m;
+        try {
+            for (Game g : Game.load(c)) {
+                if (!id.equalsIgnoreCase(g.titleId) || g.packDir == null) continue;
+                if (name == null) m.put("name", g.name);
+                Pack p = Pack.read(new File(g.packDir));
+                long ver = Long.parseLong(p.version);
+                Profile pr = Profile.of(id);
+                String d = pr == null ? null : pr.display(ver);
+                m.put("version", d != null ? d : "update v" + ver);
+                break;
+            }
+        } catch (IOException | RuntimeException e) { /* no pack to read: no version line */ }
+        try {
+            GpuDriver.Info drv = GpuDriver.selected(c, id);
+            m.put("driver", drv == null ? "System driver" : drv.label());
+            String gpu = Prefs.facts(c, Prefs.driverChoice(c, id)).get("gpu.name");
+            if (gpu == null) gpu = Prefs.facts(c, Recommend.SYSTEM).get("gpu.name");
+            if (gpu != null) m.put("gpu", gpu);
+        } catch (RuntimeException e) { /* the app's own facts stand in */ }
+        if (log != null && log.isFile()) m.put("log", log.getPath());
+        return m;
     }
 
     /** The game's screen restored into a new process (GameActivity.onCreate): the cause of the end before, when the record has one, else null; marked shown */

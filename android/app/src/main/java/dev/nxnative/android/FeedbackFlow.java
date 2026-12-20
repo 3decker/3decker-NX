@@ -1,5 +1,6 @@
 package dev.nxnative.android;
 
+import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.os.Build;
@@ -17,6 +18,7 @@ import java.util.Map;
  * </ol>
  * Called from the game page (Performance's "How did it run? Report it" and the page's "Report this game"), from the question after a session (AfterPlay) and from
  * the notice of a game that stopped unexpectedly (ExitWatch, with its cause). The app collects the facts; the player only answers and sends.
+ * A Switch 2 game's notice and game page come here too (switch2, through the Switch 2 side's S2Hooks.report, set by S2.look).
  */
 final class FeedbackFlow {
     private FeedbackFlow() {}
@@ -26,23 +28,64 @@ final class FeedbackFlow {
     /** Step 1: what happened, then the rest */
     static void pick(MainActivity a, Game g) { pick(a, g, true); }
 
-    static void pick(MainActivity a, Game g, boolean withWorks) {
+    static void pick(MainActivity a, Game g, boolean withWorks) { ask(a, g.name, withWorks, (k, r) -> preview(a, g, k, r, null)); }
+
+    /** Step 2: the rating, then the preview */
+    static void rate(MainActivity a, Game g, Feedback.Kind k) { stars(a, k, r -> preview(a, g, k, r, null)); }
+
+    /** Steps 1 and 2 for any screen: what happened, then the rating, then (kind, rating) to the caller */
+    private static void ask(Activity a, String name, boolean withWorks, java.util.function.BiConsumer<Feedback.Kind, Integer> then) {
         Feedback.Kind[] all = Feedback.Kind.values();
         int n = withWorks ? all.length : all.length - 1;   // WORKS is the last
         String[] items = new String[n];
         for (int i = 0; i < n; i++) items[i] = t(a, all[i].words);
-        new dev.peanuts.ui.Sheet(a).setTitle(t(a, "What happened with {}?").replace("{}", g.name))
-                .setItems(items, (d, w) -> rate(a, g, all[w]))
+        new dev.peanuts.ui.Sheet(a).setTitle(t(a, "What happened with {}?").replace("{}", name))
+                .setItems(items, (d, w) -> stars(a, all[w], r -> then.accept(all[w], r)))
                 .setNegativeButton("Cancel", null).show();
     }
 
-    /** Step 2: the rating, then the preview */
-    static void rate(MainActivity a, Game g, Feedback.Kind k) {
+    private static void stars(Activity a, Feedback.Kind k, java.util.function.IntConsumer then) {
         String[] items = new String[5];
         for (int i = 0; i < 5; i++) items[i] = Feedback.stars(5 - i) + "  " + t(a, Feedback.STARS[4 - i]);
         new dev.peanuts.ui.Sheet(a).setTitle(t(a, "How did it run overall?"))
-                .setItems(items, (d, w) -> preview(a, g, k, 5 - w, null))
+                .setItems(items, (d, w) -> then.accept(5 - w))
                 .setNegativeButton("Cancel", null).show();
+    }
+
+    /** The keys a Switch 2 report's input may carry from the launcher's crash notice, copied as they are */
+    private static final String[] CRASH_KEYS = {"crash_id", "crash_rule", "crash_kind", "crash_cause", "crash_android", "crash_line"};
+
+    /**
+     * A Switch 2 game's report (the Switch 2 side's S2Hooks.report: its crash notice and its game page). in: title, name, version, gpu, driver and log (the run's log,
+     * a file of files/s2/logs: its excerpt goes as for Switch 1, the path itself is never sent), kind=crash for the notice with its crash_* lines (straight to the
+     * preview), else the two questions first. The report says console: Switch 2
+     */
+    static void switch2(Activity a, Map<String, String> in) {
+        if (in == null || a == null || a.isFinishing() || a.isDestroyed()) return;
+        String id = in.get("title"), name = in.get("name");
+        if (id == null) id = "";
+        if (name == null || name.trim().isEmpty()) name = id;
+        Map<String, String> f = new LinkedHashMap<>();
+        f.put("game", name + " (" + id + ")");
+        f.put("console", "Switch 2");
+        if (in.get("version") != null) f.put("game_version", in.get("version"));
+        f.put("app", "3decker-NX " + BuildConfig.VERSION_NAME + " " + BuildConfig.NX_FLAVOR);
+        f.put("device", Build.MANUFACTURER + " " + Build.MODEL);
+        String gpu = in.get("gpu");
+        if (gpu == null) gpu = GpuGl.name();
+        if (gpu != null) f.put("gpu", gpu.replace("Qualcomm ", "").replace("(TM) ", ""));
+        f.put("soc", Compat.socModel());
+        f.put("ram_gb", Feedback.ramGb(totalRam(a)));
+        f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
+        f.put("driver", in.get("driver") == null ? "System driver" : in.get("driver"));
+        if (in.get("settings") != null) f.put("settings", in.get("settings"));
+        for (String k : CRASH_KEYS) if (in.get(k) != null) f.put(k, in.get(k));
+        java.io.File log = in.get("log") == null ? null : new java.io.File(in.get("log"));
+        java.io.File runLog = log != null && log.isFile() ? log : null;
+        String shown = name + " (Switch 2)";
+        if ("crash".equals(in.get("kind"))) show(a, shown, Feedback.Kind.CRASH, 0, f, runLog);
+        else ask(a, name, true, (k, r) -> show(a, shown, k, r, f,
+                k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? runLog : null));
     }
 
     /** A crash's report from the notice (ExitWatch): the game's facts and the cause the app found, straight to the preview */
@@ -89,8 +132,13 @@ final class FeedbackFlow {
     static void preview(MainActivity a, Game g, Feedback.Kind k, int rating, Map<String, String> extra, java.io.File log) {
         Map<String, String> f = facts(a, g);
         if (extra != null) f.putAll(extra);
+        show(a, g.name, k, rating, f, log);
+    }
+
+    /** Step 3 for any screen: f, every fact; name, the game's name in the title */
+    private static void show(Activity a, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log) {
         String report = Feedback.report(k, rating, f);
-        String title = Feedback.title(k, g.name, f.get("gpu"), f.get("driver"), rating);
+        String title = Feedback.title(k, name, f.get("gpu"), f.get("driver"), rating);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         boolean auto = !Feedback.SEND_URL.isEmpty();
         box.text(t(a, auto ? "Send it from here with no account, or open GitHub to send it with yours. Reports are public: they help others with your phone and help improve the settings."
@@ -133,8 +181,8 @@ final class FeedbackFlow {
         if (auto) {
             sh.setPositiveButton("Send", (d, w) -> send(a, k, title, withElsewhere(report, other[0], otherVer.getText().toString(), otherFps.getText().toString()),
                     what.getText().toString(), log != null && attach.isChecked() ? log : null));
-            sh.setNeutralButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)));
-        } else sh.setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)));
+            sh.setNeutralButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report)));
+        } else sh.setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report)));
         sh.setNegativeButton("Cancel", null).show();
     }
 
@@ -151,7 +199,16 @@ final class FeedbackFlow {
     }
 
     /** Send: the report to the Worker off the main thread; then a thank-you with the report's number, or Open GitHub when it could not be sent */
-    private static void send(MainActivity a, Feedback.Kind k, String title, String report, String what, java.io.File log) {
+    /** A web page in the phone's browser (MainActivity.openLink's, for any screen) */
+    static void openLink(Activity a, String url) {
+        if (a instanceof MainActivity) { ((MainActivity) a).openLink(url); return; }
+        try { a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))); }
+        catch (android.content.ActivityNotFoundException e) { error(a, "No app can open " + url); }
+    }
+
+    private static void error(Activity a, String msg) { new dev.peanuts.ui.Sheet(a).setMessage(msg).setPositiveButton("OK", null).show(); }
+
+    private static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             String[] ex = {Feedback.logExcerpt(log)};
@@ -191,7 +248,7 @@ final class FeedbackFlow {
     }
 
     /** The thank-you with the report's number, or Open GitHub when it could not be sent */
-    private static void done(MainActivity a, Feedback.Kind k, String title, String report, String what, String excerpt, int got, String reply) {
+    private static void done(Activity a, Feedback.Kind k, String title, String report, String what, String excerpt, int got, String reply) {
             if (a.isFinishing() || a.isDestroyed()) return;
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"number\":(\\d+)").matcher(reply);
             if (got == 200 && m.find()) {
@@ -201,11 +258,11 @@ final class FeedbackFlow {
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
                         .setMessage(t(a, "Report #{} was sent. Each week the reports are read to improve the settings for every phone.").replace("{}", n))
                         .setPositiveButton("OK", null)
-                        .setNeutralButton("See it", (d, w) -> a.openLink("https://github.com/" + Feedback.REPO + "/issues/" + n)).show();
+                        .setNeutralButton("See it", (d, w) -> openLink(a, "https://github.com/" + Feedback.REPO + "/issues/" + n)).show();
             } else {
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
                         .setMessage(t(a, got == 429 ? "Too many reports today. Try again tomorrow, or send it with GitHub." : "Check the internet connection and try again, or send it with GitHub."))
-                        .setPositiveButton("Open GitHub", (d, w) -> a.openLink(Feedback.url(k, title, report)))
+                        .setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report)))
                         .setNeutralButton("Save to Downloads", (d, w) -> saveToDownloads(a, title, report, what, excerpt))   // 3DECKER-NX: without a browser
                         .setNegativeButton("Cancel", null).show();
             }
@@ -215,7 +272,7 @@ final class FeedbackFlow {
      * 3DECKER-NX: the report that could not be sent, as a text file in Downloads (MediaStore, no permission needed): the report, what the player wrote and the
      * log excerpt it would have carried (Feedback.logExcerpt: already without file names, folders or keys), to attach on GitHub or send another way later
      */
-    private static void saveToDownloads(MainActivity a, String title, String report, String what, String excerpt) {
+    private static void saveToDownloads(Activity a, String title, String report, String what, String excerpt) {
         StringBuilder text = new StringBuilder(title).append("\n\n").append(report);
         if (what != null && !what.trim().isEmpty()) text.append("\n\nWhat happened:\n").append(what.trim());
         if (excerpt != null && !excerpt.isEmpty()) text.append("\n\nLog:\n").append(excerpt);
@@ -236,7 +293,7 @@ final class FeedbackFlow {
             dev.peanuts.ui.Toasts.makeText(a, t(a, "Saved in Downloads: {}").replace("{}", name), android.widget.Toast.LENGTH_LONG).show();
         } catch (java.io.IOException | RuntimeException e) {
             if (uri != null) try { cr.delete(uri, null, null); } catch (RuntimeException ignored) { }
-            a.error(t(a, "The report could not be saved in Downloads: {}").replace("{}", String.valueOf(e.getMessage())));
+            error(a, t(a, "The report could not be saved in Downloads: {}").replace("{}", String.valueOf(e.getMessage())));
         }
     }
 

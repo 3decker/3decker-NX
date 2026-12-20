@@ -48,15 +48,21 @@ final class FixOffer {
     }
 
     /** The line and the button under a dialog's message, for a fix find returned; nothing when there is none, or the row is no longer Auto (set on the other dialog) */
-    static void add(Context c, AlertDialog.Builder b, FixFinder.Fix f, Map<String, String> rec) {
+    static void add(Context c, AlertDialog.Builder b, FixFinder.Fix f, Map<String, String> rec) { add(c, b, f, rec, null); }
+
+    /** The same, with one more view under it (3DECKER-NX: the notice's Send a report, ExitWatch.reportButton); that view alone when there is no fix */
+    static void add(Context c, AlertDialog.Builder b, FixFinder.Fix f, Map<String, String> rec, android.view.View extra) {
         String id = rec.get("title");
         AdvancedTable.Row r = f == null ? null : FixFinder.row(AdvancedSettings.table(c, id), f, id);
-        if (r == null || !FixFinder.auto(state(c), f.name, id)) return;
-        String target = FixFinder.target(f, id);
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = Ui.dp(c, 20);
         box.setPadding(pad, Ui.dp(c, 4), pad, 0);
+        if (r == null || !FixFinder.auto(state(c), f.name, id)) {
+            if (extra != null) { Ui.add(box, extra, 8); b.setView(box); }
+            return;
+        }
+        String target = FixFinder.target(f, id);
         TextView line = Ui.add(box, Ui.small(c, FixFinder.offerText(r, f)), 0);
         Button[] btn = new Button[1];
         boolean[] set = new boolean[1];
@@ -66,6 +72,7 @@ final class FixOffer {
             line.setText(set[0] ? FixFinder.doneText(r, f, rec.get("name")) : FixFinder.offerText(r, f));
             btn[0].setText(set[0] ? Tx.s(R.string.err_undo) : FixFinder.button(r));
         }), 8);
+        if (extra != null) Ui.add(box, extra, 8);
         b.setView(box);
     }
 }

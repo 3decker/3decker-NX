@@ -2125,6 +2125,11 @@ public final class MainActivity extends Activity {
         if (noProfile == null && Shortcuts.supported(this))
             more.addView(new Ui.Setting(this, "🏠", Tx.s(R.string.home_add_to_home_screen), v -> Shortcuts.pin(this, g)).value(Tx.s(R.string.home_a_shortcut_that_starts_this)).chevron(this).view);
         more.addView(new Ui.Setting(this, "📨", Tx.s(R.string.common_share_log), v -> shareLog(g.titleId)).value(Tx.s(R.string.home_this_game_s_newest_log)).chevron(this).view);
+        if (S2Hooks.report != null)   // 3DECKER-NX: the app's report form (S2Hooks.report), with this game's newest log
+            more.addView(new Ui.Setting(this, "📝", S2Hooks.t(this, "Report this game"), v -> {
+                java.util.function.BiConsumer<android.app.Activity, java.util.Map<String, String>> r = S2Hooks.report;
+                if (r != null) r.accept(this, ExitWatch.gameFacts(this, g.titleId, g.name, LogProvider.newest(this, g.titleId)));
+            }).value(S2Hooks.t(this, "What works, or a problem, on GitHub")).chevron(this).view);
         String lp = Pack.libraryProblem(new File(g.packDir), g.titleId);
         File save = Folders.save(this, g);
         Ui.Details info = Ui.details(this, Tx.s(R.string.home_game_details, g.titleId,

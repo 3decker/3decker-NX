@@ -45,6 +45,9 @@ final class S2 {
             java.util.function.Consumer<android.view.Window> window = dev.peanuts.ui.Lang::watch;
             h.getField("text").set(null, text);
             h.getField("window").set(null, window);
+            // Send a report on its crash notice and game page: this app's report form (FeedbackFlow.switch2), console Switch 2, with the run's log excerpt
+            java.util.function.BiConsumer<Activity, java.util.Map<String, String>> report = FeedbackFlow::switch2;
+            h.getField("report").set(null, report);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.e("3decker-NX", "[RED] Switch 2 side's look", e); }
     }
 
