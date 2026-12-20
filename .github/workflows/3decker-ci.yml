@@ -1,0 +1,99 @@
+# 3DECKER-NX: this fork's own CI, on a GitHub-hosted Linux runner, for the branches it develops and releases from. Peanuts' workflows beside it run their tool tests only
+# for pull requests into dev (peanuts.yml pr-checks) or only with UPSTREAM_CI (lint-python.yml), so a push to a32 or main ran none of them.
+#   new-failures  peanuts/scripts/pr_checks.sh: the tool tests (dm/tools/tests), the catalog, issue-form, docs and profile checks and the publishing rules, at the push
+#                 (or pull request) and at its base; only a failure the push adds fails the job, since the base already fails some tool tests
+#   c-tests       the graphics layer's C unit tests (dm/gfx/tests, built as if for Android on Linux). Non-blocking until a first green run shows they pass on Linux.
+#   lint          dm/tools/lint_python.py, the ruff + pyright ratchet against dm/tools/lint_python_baseline.tsv. Non-blocking: the baseline predates this fork's own tools.
+name: 3decker-ci
+
+on:
+  push:
+    branches: [a32, main, 3decker-nx, switch2, 'ci-*']
+  pull_request:
+    branches: [main, a32]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 3decker-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+# Actions are pinned to commit SHAs (the tag in the comment), as in peanuts.yml.
+jobs:
+  new-failures:
+    name: What this push makes fail (tool tests and checks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: .github/requirements/lint.txt
+      - name: Install the packages the tools import
+        run: python -m pip install -r .github/requirements/lint.txt
+      - name: Checks, this push against its base
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          PN_SKIP_LINT: '1'   # test_android_api31's Gradle lint needs the Android SDK; the runner has none set up here
+        run: |
+          # the base: a pull request's target branch; a push's previous tip when the runner has it (not after a force push or on a new branch); else the parent
+          if [ "$EVENT" = pull_request ]; then base="origin/$BASE_REF"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then base=$BEFORE
+          else base=HEAD~1
+          fi
+          echo "base: $base"
+          set +e   # the summary is written whatever the checks say
+          sh peanuts/scripts/pr_checks.sh "$base" | tee "$RUNNER_TEMP/checks.txt"
+          status=${PIPESTATUS[0]}
+          set -e
+          { echo '### What this push makes fail'; echo '```'; tail -n 40 "$RUNNER_TEMP/checks.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+  c-tests:
+    name: C unit tests, graphics layer (non-blocking while new)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Build and run dm/gfx/tests (Super Mario Odyssey's profile for the generated header)
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+        run: make -C dm/gfx/tests GAME=0100000000010000 CC=clang -j4 run
+
+  lint:
+    name: Python lint ratchet (non-blocking)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: .github/requirements/lint.txt
+      - name: Install the pinned tools
+        run: python -m pip install -r .github/requirements/lint.txt
+      - name: ruff and pyright against the baseline
+        run: python dm/tools/lint_python.py
