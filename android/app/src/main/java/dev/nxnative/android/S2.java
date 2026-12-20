@@ -40,6 +40,11 @@ final class S2 {
             // Settings value, a Switch 2 game has no own choice). The game's process is the app's too (:game_s2), so NxApp ran S2.init there and this is set.
             java.util.function.BiConsumer<android.content.Context, java.util.List<String>> run = (c, env) -> GpuClock.env(c, null, env);
             h.getField("runEnv").set(null, run);
+            // Its texts made in English in code (the crash notice's likely cause and What it means, dialogs' hard-coded words): this app's i18n tables
+            java.util.function.BiFunction<android.content.Context, String, String> text = dev.peanuts.ui.Lang::any;
+            java.util.function.Consumer<android.view.Window> window = dev.peanuts.ui.Lang::watch;
+            h.getField("text").set(null, text);
+            h.getField("window").set(null, window);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.e("3decker-NX", "[RED] Switch 2 side's look", e); }
     }
 

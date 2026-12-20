@@ -285,16 +285,17 @@ final class ExitWatch {
                 String url = v == null ? null : v.docUrl();
                 String likely = LogDigest.likely(v, end.why);
                 FixFinder.Fix fix = FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
-                AlertDialog.Builder b = new PadFocus.Builder(a).setTitle(ExitNotice.TITLE()).setMessage(ExitNotice.message(rec.get("name"), end.why, likely))
+                AlertDialog.Builder b = new PadFocus.Builder(a).setTitle(ExitNotice.TITLE()).setMessage(S2Hooks.t(a, ExitNotice.message(rec.get("name"), end.why, likely)))   // 3DECKER-NX: "Likely cause: " and the rule's sentence in the app's language
                         .setPositiveButton(android.R.string.ok, null);
                 FixOffer.add(a, b, fix, rec);
                 if (log != null) b.setNeutralButton(Tx.s(R.string.common_share_log), (d, w) -> a.shareLog(log, dg != null && dg.isFile() ? dg : null));
                 if (v != null && v.rule != null) {
                     b.setNegativeButton(Tx.s(R.string.err_what_it_means), (d, w) -> {
-                        CharSequence msg = ExitNotice.meaningMessage(v.meaning, v.cause);
-                        if (v.cause != null && !v.cause.isEmpty() && v.meaning != null && !v.meaning.isEmpty()) {
+                        String meaning = S2Hooks.t(a, v.meaning), cause = S2Hooks.t(a, v.cause);   // 3DECKER-NX: in the app's language (a styled text: the walk leaves it)
+                        CharSequence msg = ExitNotice.meaningMessage(meaning, cause);
+                        if (cause != null && !cause.isEmpty() && meaning != null && !meaning.isEmpty() && !cause.equals(meaning)) {
                             SpannableString ss = new SpannableString(msg);
-                            int start = v.meaning.length() + 2;
+                            int start = meaning.length() + 2;
                             if (start < ss.length()) {
                                 ss.setSpan(new RelativeSizeSpan(0.85f), start, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                                 msg = ss;

@@ -5,6 +5,8 @@ import android.view.View;
 
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -22,4 +24,15 @@ public final class S2Hooks {
     public static volatile String title, subtitle;
     /** A game's start: the app's own lines for the run (Settings' GPU clock and Battery saver: DM_VK_GPU_FLOOR, DM_VK_GPU_FLOOR_AUTO), added in GameActivity.settingsEnv before env.txt's and the game's own lines */
     public static volatile BiConsumer<Context, List<String>> runEnv;
+    /** A text this launcher makes in English (the log rules' sentences, the crash notice's "Likely cause: " line) in the app's language: its i18n tables (Lang.any) */
+    public static volatile BiFunction<Context, String, String> text;
+    /** A dialog's window, walked into the app's language as its own dialogs are (Lang.watch): PadFocus.Builder.show */
+    public static volatile Consumer<android.view.Window> window;
+
+    /** text, or s as it is when the app gave none (Asterwake's own build) */
+    static String t(Context c, String s) {
+        BiFunction<Context, String, String> f = text;
+        if (f == null || s == null || s.isEmpty()) return s;
+        try { String r = f.apply(c, s); return r != null ? r : s; } catch (RuntimeException e) { return s; }
+    }
 }

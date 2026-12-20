@@ -116,6 +116,8 @@ final class PadFocus {
             AlertDialog d = super.show();
             Window w = d.getWindow();
             if (w != null) watch(w);
+            java.util.function.Consumer<Window> lang = S2Hooks.window;
+            if (w != null && lang != null) lang.accept(w);   // 3DECKER-NX: the app's language tables over the dialog's texts (S2Hooks.window)
             ListView l = d.getListView();
             if (l != null) {
                 l.setSelector(frame(d.getContext()));

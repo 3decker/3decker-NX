@@ -3908,3 +3908,119 @@ Quick layouts for the A, B, X and Y buttons:	Diseños rápidos para los botones 
 Switch (B/A, Y/X)	Switch (B/A, Y/X)
 Xbox (A/B, X/Y)	Xbox (A/B, X/Y)
 Xbox A/B	Xbox A/B
+# The log rules' sentences (dm/tools/log_rules.tsv and s2/dm/tools/log_rules.tsv: cause, meaning): the crash notice's "Likely cause" line and its What it means page
+The GPU stopped responding (a frame did not finish in time), so the game had to close.	La GPU dejó de responder (un cuadro no terminó a tiempo), así que el juego tuvo que cerrarse.
+The graphics processor stopped responding while drawing a frame. Try picking another GPU driver in Settings › GPU driver or ⋯ › Game settings › GPU driver, or restart your phone.	El procesador gráfico dejó de responder mientras dibujaba un cuadro. Prueba otro driver en Ajustes › Driver de GPU o ⋯ › Ajustes del juego › Driver de GPU, o reinicia el teléfono.
+The GPU driver lost the device, so nothing more could be drawn.	El driver de GPU perdió el dispositivo, así que no se pudo dibujar nada más.
+The graphics driver crashed and lost communication with the graphics processor. Try switching to another GPU driver in Settings › GPU driver or ⋯ › Game settings › GPU driver, or restart your phone.	El driver gráfico falló y perdió la comunicación con el procesador gráfico. Prueba cambiar a otro driver en Ajustes › Driver de GPU o ⋯ › Ajustes del juego › Driver de GPU, o reinicia el teléfono.
+The GPU did not finish its work for seconds; the driver may be stuck.	La GPU no terminó su trabajo durante segundos; el driver puede estar trabado.
+The graphics processor did not finish its work in time, likely due to a driver stall. Try picking another GPU driver in Settings › GPU driver, or restart your phone and try again.	El procesador gráfico no terminó su trabajo a tiempo, probablemente porque el driver se trabó. Prueba otro driver en Ajustes › Driver de GPU, o reinicia el teléfono e intenta de nuevo.
+A texture upload did not finish in time; the GPU or its driver was stuck.	Una subida de textura no terminó a tiempo; la GPU o su driver estaba trabado.
+Copying image data to the graphics processor timed out because the driver stalled. Try choosing a different GPU driver in Settings › GPU driver or ⋯ › Game settings › GPU driver, or restart your phone.	Copiar datos de imagen al procesador gráfico tardó demasiado porque el driver se trabó. Prueba otro driver en Ajustes › Driver de GPU o ⋯ › Ajustes del juego › Driver de GPU, o reinicia el teléfono.
+The game process ran out of memory (an allocation failed).	El proceso del juego se quedó sin memoria (falló una reserva).
+The game process ran out of available memory. Close other apps before playing, or turn on ⋯ › Game settings › RAM saver (uses storage). You can also lower the resolution in ⋯ › Game settings › Game resolution.	El proceso del juego se quedó sin memoria disponible. Cierra otras apps antes de jugar, o activa ⋯ › Ajustes del juego › Ahorro de RAM (usa almacenamiento). También puedes bajar la resolución en ⋯ › Ajustes del juego › Resolución del juego.
+An allocation in the host failed (std::bad_alloc): the process ran out of memory.	Falló una reserva de memoria en el host (std::bad_alloc): el proceso se quedó sin memoria.
+The app could not allocate enough memory to keep running. Close background apps to free memory, or enable ⋯ › Game settings › RAM saver (uses storage) and lower Game resolution.	La app no pudo reservar suficiente memoria para seguir. Cierra apps en segundo plano para liberar memoria, o activa ⋯ › Ajustes del juego › Ahorro de RAM (usa almacenamiento) y baja la Resolución del juego.
+Android's low-memory killer ended the game: the phone ran out of memory.	El sistema de memoria baja de Android cerró el juego: el teléfono se quedó sin memoria.
+Android closed the game because your phone was critically low on free memory. Close other open apps before playing, or enable ⋯ › Game settings › RAM saver (uses storage) and lower Game resolution.	Android cerró el juego porque el teléfono tenía muy poca memoria libre. Cierra otras apps abiertas antes de jugar, o activa ⋯ › Ajustes del juego › Ahorro de RAM (usa almacenamiento) y baja la Resolución del juego.
+A line says the game or the host ran out of memory.	Una línea dice que el juego o el host se quedó sin memoria.
+The game or the app ran out of memory. Close background apps before playing, or enable ⋯ › Game settings › RAM saver (uses storage) to reduce memory pressure.	El juego o la app se quedó sin memoria. Cierra las apps en segundo plano antes de jugar, o activa ⋯ › Ajustes del juego › Ahorro de RAM (usa almacenamiento) para usar menos memoria.
+The game stopped making progress and the watchdog (DM_WATCH_STALL) ended it.	El juego dejó de avanzar y el vigilante (DM_WATCH_STALL) lo cerró.
+The game froze and stopped making progress, so it was closed. Try starting the game again, or try another GPU driver in Settings › GPU driver if it freezes repeatedly in the same spot.	El juego se congeló y dejó de avanzar, así que se cerró. Intenta abrir el juego de nuevo, o prueba otro driver en Ajustes › Driver de GPU si se congela siempre en el mismo lugar.
+The run's time limit or watchdog (SIGALRM) ended it.	El límite de tiempo de la partida o el vigilante (SIGALRM) la cerró.
+The game was closed by a watchdog timer after it stopped responding. Start the game again, or tap Share log if the problem persists.	Un temporizador vigilante cerró el juego después de que dejó de responder. Abre el juego de nuevo, o toca Compartir registro si el problema sigue.
+The game did not finish its own exit in time and was ended at once.	El juego no terminó su propia salida a tiempo y se cerró de inmediato.
+The game took too long to complete its exit and was closed immediately. No action is usually required, but if this occurs often you can tap Share log.	El juego tardó demasiado en salir y se cerró de inmediato. Normalmente no hace falta hacer nada, pero si pasa seguido puedes tocar Compartir registro.
+The game's own code stopped itself (nn::diag abort): something it needed did not behave as on the console.	El propio código del juego se detuvo (nn::diag abort): algo que necesitaba no se comportó como en la consola.
+The game encountered an internal error and stopped itself. Try launching the game again, or use ⋯ › Prepare again on the game card to re-prepare the pack.	El juego encontró un error interno y se detuvo. Intenta abrir el juego de nuevo, o usa ⋯ › Preparar de nuevo en la tarjeta del juego para volver a preparar el paquete.
+The game files are missing or unreadable: check the game folder or .nup in the launcher.	Faltan los archivos del juego o no se pueden leer: revisa la carpeta del juego o el .nup en la app.
+The game files could not be found or read. Check that your dump folder or .nup file still exists and has not been moved, or check ⋯ › Folders on the game card.	No se encontraron o no se pudieron leer los archivos del juego. Revisa que la carpeta del dump o el archivo .nup siga existiendo y no se haya movido, o mira ⋯ › Carpetas en la tarjeta del juego.
+A file the pack should have is missing: prepare the pack again.	Falta un archivo que el paquete debería tener: prepara el paquete de nuevo.
+A file needed by the game pack is missing. Tap ⋯ › Prepare again on the game card to recreate the missing pack files.	Falta un archivo que necesita el paquete del juego. Toca ⋯ › Preparar de nuevo en la tarjeta del juego para recrear los archivos que faltan.
+Another library on this phone uses the thread slot the host needs, so the host cannot run here.	Otra biblioteca de este teléfono usa el espacio de hilo que necesita el host, así que el host no puede funcionar aquí.
+Another background app or library on your phone is conflicting with system resources the game needs. Restart your phone and launch the game again.	Otra app en segundo plano o biblioteca del teléfono choca con recursos del sistema que el juego necesita. Reinicia el teléfono y abre el juego de nuevo.
+The game's code lacks a symbol the host needs: the pack does not fit this host.	Al código del juego le falta un símbolo que el host necesita: el paquete no corresponde a este host.
+The prepared game pack does not match this version of the app. Tap ⋯ › Prepare again on the game card to update the pack.	El paquete preparado no corresponde a esta versión de la app. Toca ⋯ › Preparar de nuevo en la tarjeta del juego para actualizarlo.
+The game's memory block could not be reserved at its address.	No se pudo reservar el bloque de memoria del juego en su dirección.
+The app could not reserve the memory address space required for the game. Close other apps, restart your phone, and launch the game again.	La app no pudo reservar el espacio de direcciones de memoria que necesita el juego. Cierra otras apps, reinicia el teléfono y abre el juego de nuevo.
+The save folder has an unfinished swap the host refuses to touch; move the marker away to use the save.	La carpeta de partidas tiene un cambio sin terminar que el host no quiere tocar; quita el marcador para usar la partida.
+The save folder contains an interrupted save file update. Use ⋯ › Restore saves on the game card to restore a backup, or check the folder in ⋯ › Folders.	La carpeta de partidas tiene una actualización de partida interrumpida. Usa ⋯ › Restaurar partidas en la tarjeta del juego para restaurar una copia, o revisa la carpeta en ⋯ › Carpetas.
+The game called a feature that this app does not support yet. Check Settings › Updates for a newer release, or tap Share log to report the issue.	El juego usó una función que esta app todavía no soporta. Busca una versión nueva en Ajustes › Actualizaciones, o toca Compartir registro para reportarlo.
+The game crashed while another thread held the log, so only the crash address was written.	El juego se bloqueó mientras otro hilo tenía el registro, así que solo se escribió la dirección del fallo.
+The game crashed while busy with background tasks. Launch the game again, or tap Share log if it crashes repeatedly at the same spot.	El juego se bloqueó mientras hacía tareas en segundo plano. Abre el juego de nuevo, o toca Compartir registro si se bloquea siempre en el mismo lugar.
+The game crashed reading or writing memory it should not (SIGSEGV).	El juego se bloqueó al leer o escribir memoria que no debía (SIGSEGV).
+The game tried to access an invalid memory location and crashed. Try starting the game again, try another GPU driver in Settings › GPU driver, or tap ⋯ › Prepare again on the game card.	El juego intentó acceder a una dirección de memoria no válida y se bloqueó. Intenta abrir el juego de nuevo, prueba otro driver en Ajustes › Driver de GPU, o toca ⋯ › Preparar de nuevo en la tarjeta del juego.
+The game crashed on a bad memory access (SIGBUS).	El juego se bloqueó por un acceso a memoria incorrecto (SIGBUS).
+The game crashed because storage or memory could not be read properly. Make sure your phone has free space in Settings › Storage, or verify your storage if using an SD card.	El juego se bloqueó porque no se pudo leer bien el almacenamiento o la memoria. Revisa que el teléfono tenga espacio libre (Ajustes de Android › Almacenamiento), o revisa la tarjeta SD si usas una.
+The game crashed on an instruction this CPU does not run (SIGILL).	El juego se bloqueó en una instrucción que esta CPU no ejecuta (SIGILL).
+The game executed an instruction that your phone processor does not support. Tap ⋯ › Prepare again on the game card to make sure the code was prepared properly for your device.	El juego ejecutó una instrucción que el procesador del teléfono no soporta. Toca ⋯ › Preparar de nuevo en la tarjeta del juego para que el código se prepare bien para tu dispositivo.
+The game crashed on a trap instruction (SIGTRAP).	El juego se bloqueó en una instrucción de trampa (SIGTRAP).
+The game triggered an internal error check and stopped. Try launching the game again, or tap Share log if it continues to crash in the same place.	El juego activó una comprobación de error interna y se detuvo. Intenta abrir el juego de nuevo, o toca Compartir registro si sigue bloqueándose en el mismo lugar.
+The process aborted (SIGABRT): the lines just before the crash say who called abort.	El proceso abortó (SIGABRT): las líneas justo antes del fallo dicen quién llamó a abort.
+The game or the app encountered an unrecoverable error and shut down. Restart the game, or tap Share log so the cause can be checked.	El juego o la app encontró un error del que no pudo recuperarse y se cerró. Vuelve a abrir el juego, o toca Compartir registro para que se pueda revisar la causa.
+An unexpected error occurred in the launcher itself. Restart the app, check Settings › Updates for an update, or tap Share log.	Ocurrió un error inesperado en la propia app. Reinicia la app, busca una actualización en Ajustes › Actualizaciones, o toca Compartir registro.
+Android reports a fatal signal in the game process.	Android informa una señal fatal en el proceso del juego.
+Android shut down the game process due to a critical crash. Restart your phone and launch the game again, or tap Share log if it persists.	Android cerró el proceso del juego por un fallo grave. Reinicia el teléfono y abre el juego de nuevo, o toca Compartir registro si sigue pasando.
+The pack has no usable shader library for this app, so nothing is drawn: update the shaders in the app.	El paquete no tiene una biblioteca de shaders que esta app pueda usar, así que no se dibuja nada: actualiza los shaders en la app.
+The game pack has no compatible graphics shaders for this app version. Tap Update shaders on the game card, or tap ⋯ › Prepare again to build them.	El paquete del juego no tiene shaders compatibles con esta versión de la app. Toca Actualizar shaders en la tarjeta del juego, o toca ⋯ › Preparar de nuevo para crearlos.
+The pack's shaders are from before versioned updates and may draw wrong: update the shaders once in the app.	Los shaders del paquete son de antes de las actualizaciones con versión y pueden dibujar mal: actualiza los shaders una vez en la app.
+The game pack has older graphics shaders that may cause visual errors. Tap the Shaders need one update chip on the game card or run ⋯ › Prepare again to update them.	El paquete del juego tiene shaders viejos que pueden causar errores visuales. Toca la etiqueta Los shaders necesitan una actualización en la tarjeta del juego o usa ⋯ › Preparar de nuevo para actualizarlos.
+The pack's code was not finished: use Prepare again on the game.	El código del paquete no se terminó: usa Preparar de nuevo en el juego.
+Preparing the game was interrupted before code processing completed. Tap ⋯ › Prepare again on the game card to finish preparing the game.	La preparación del juego se interrumpió antes de terminar el código. Toca ⋯ › Preparar de nuevo en la tarjeta del juego para terminar de prepararlo.
+A DLC folder of the dump could not be linked for the game.	No se pudo enlazar una carpeta de DLC del dump para el juego.
+An add-on content folder could not be linked to the game. Check your game dump dlc folder in ⋯ › Folders, or tap ⋯ › Prepare again.	No se pudo enlazar una carpeta de contenido adicional al juego. Revisa la carpeta dlc del dump en ⋯ › Carpetas, o toca ⋯ › Preparar de nuevo.
+env.txt exists but the app cannot read it, so the run had no switches: chmod 666 it.	env.txt existe pero la app no puede leerlo, así que la partida no tuvo opciones: dale chmod 666.
+The diagnostic file env.txt exists but the app does not have permission to read it. Adjust its file permissions or delete env.txt to run with normal settings.	El archivo de diagnóstico env.txt existe pero la app no tiene permiso para leerlo. Cambia sus permisos o borra env.txt para jugar con los ajustes normales.
+Some environment lines set the game's paths and were not taken.	Algunas líneas de entorno cambiaban las rutas del juego y no se aplicaron.
+Custom settings attempted to override protected app paths and were ignored. Remove any path settings from env.txt or ⋯ › Game settings › Extra environment.	Ajustes personalizados intentaron cambiar rutas protegidas de la app y se ignoraron. Quita las rutas de env.txt o de ⋯ › Ajustes del juego › Entorno extra.
+The phone was hot and slowed its CPU or GPU down; frame rate drops follow.	El teléfono estaba caliente y bajó la velocidad de la CPU o la GPU; por eso bajan los FPS.
+Your phone became too warm and slowed down the processor to protect itself. Let the phone cool down before playing, or lower ⋯ › Game settings › Frame rate cap and Game resolution.	El teléfono se calentó demasiado y bajó la velocidad del procesador para protegerse. Deja que se enfríe antes de jugar, o baja ⋯ › Ajustes del juego › Límite de FPS y Resolución del juego.
+Prepare paused because the phone reported it was too hot.	La preparación se pausó porque el teléfono avisó que estaba muy caliente.
+Game preparation paused because your phone reported high temperature. Let the phone cool down in a cool environment; preparation will resume automatically.	La preparación del juego se pausó porque el teléfono avisó una temperatura alta. Deja que se enfríe en un lugar fresco; la preparación seguirá sola.
+The game's own threads held a frame for 200 ms or more while the GPU was idle and nothing was loading.	Los propios hilos del juego retuvieron un cuadro 200 ms o más mientras la GPU estaba libre y no se cargaba nada.
+The game's own work fell behind, not the graphics. Under a frame rate limit this is often a game catching up on late frames until the frame rate collapses; pick Game owned or a lower limit in ⋯ › Game settings › Frame rate cap, and send the log.	Se atrasó el trabajo del propio juego, no los gráficos. Con un límite de FPS suele ser el juego recuperando cuadros atrasados hasta que los FPS se desploman; elige Juego propio o un límite menor en ⋯ › Ajustes del juego › Límite de FPS, y envía el registro.
+The pack's shaders are an older version; the app's shader update makes the current one.	Los shaders del paquete son de una versión anterior; la actualización de shaders de la app crea la actual.
+The game is using older graphics shaders while an update is available. Tap Update shaders on the game card to update them in the background.	El juego usa shaders viejos y hay una actualización disponible. Toca Actualizar shaders en la tarjeta del juego para actualizarlos en segundo plano.
+The game sees no DLC; if you own some, check the dump's dlc folder.	El juego no ve ningún DLC; si tienes alguno, revisa la carpeta dlc del dump.
+The game did not detect any add-on content. If you own DLC for this game, make sure its files are in the dump dlc folder and tap ⋯ › Prepare again.	El juego no detectó contenido adicional. Si tienes DLC de este juego, revisa que sus archivos estén en la carpeta dlc del dump y toca ⋯ › Preparar de nuevo.
+The game ended by itself (a normal exit).	El juego terminó solo (una salida normal).
+The game exited normally as requested. No action is needed.	El juego salió normalmente, como se pidió. No hace falta hacer nada.
+# Switch 2 texts made in English in its code (game card, shader check, Advanced, Settings choices)
+Checking shaders	Revisando shaders
+Waiting to check shaders	Esperando para revisar shaders
+Shaders up to date	Shaders al día
+Resuming shader check	Retomando la revisión de shaders
+Waiting to resume shader check	Esperando para retomar la revisión de shaders
+Waiting to check shaders (next)	Esperando para revisar shaders (la siguiente)
+Waiting to check shaders ({} ahead)	Esperando para revisar shaders ({} antes)
+Waiting to resume shader check (next)	Esperando para retomar la revisión de shaders (la siguiente)
+Waiting to resume shader check ({} ahead)	Esperando para retomar la revisión de shaders ({} antes)
+Resumes in about {} min	Se retoma en unos {} min
+Shaders checked	Shaders revisados
+Shader build paused ({})	Creación de shaders en pausa ({})
+Unsupported game version	Versión del juego no soportada
+Shaders: built while playing · {} built · none waiting	Shaders: creados mientras juegas · {} creados · ninguno en espera
+Part of the picture is not drawn ({} % of draws skipped).	Parte de la imagen no se dibuja ({} % de los dibujos omitidos).
+This GPU has no mesh shading, so some models are missing from the picture ({} % of draws skipped).	Esta GPU no tiene mesh shading, así que faltan algunos modelos en la imagen ({} % de los dibujos omitidos).
+Part of the picture is not drawn: this game's pack lacks shaders the game uses ({} % of draws skipped). Another GPU driver will not change this. Prepare the game again from a complete dump: its page › Prepare again.	Parte de la imagen no se dibuja: al paquete de este juego le faltan shaders que el juego usa ({} % de los dibujos omitidos). Otro driver de GPU no lo cambia. Prepara el juego de nuevo desde un dump completo: su página › Preparar de nuevo.
+The game file is gone: {}. Pick it again, or remove the game.	El archivo del juego ya no está: {}. Elígelo de nuevo, o quita el juego.
+The save folder {} is gone. Use the app's save, or pick the folder again.	La carpeta de partidas {} ya no está. Usa la partida de la app, o elige la carpeta de nuevo.
+The save folder {} is there, but this app cannot read or write it (it was made or replaced outside the app, by a file manager or adb). Nothing was changed. Move that folder out with the tool that made it, then use Import save on the game's page.	La carpeta de partidas {} está, pero esta app no puede leerla ni escribirla (se creó o reemplazó fuera de la app, con un gestor de archivos o adb). No se cambió nada. Saca esa carpeta con la herramienta que la creó y luego usa Importar partida en la página del juego.
+{} is not a game this app can read.	{} no es un juego que esta app pueda leer.
+Not enough free space: the copy needs {} GiB and {} GiB stay free for Prepare and the saves; {} GiB are free.	No hay suficiente espacio libre: la copia necesita {} GiB y {} GiB quedan libres para Preparar y las partidas; hay {} GiB libres.
+Every row you set for {} goes back to Auto.	Cada opción que ajustaste para {} vuelve a Auto.
+For {} only; these win over Settings > Advanced. Auto writes nothing. A change applies at the next start.	Solo para {}; estas ganan sobre Ajustes > Avanzado. Auto no escribe nada. Un cambio se aplica al próximo inicio.
+Set in {}.	Se ajusta en {}.
+This one has its own control: {}.	Esta tiene su propio control: {}.
+{} (from Settings)	{} (de Ajustes)
+Swap labels for X/Y and A/B	Cambiar etiquetas de X/Y y A/B
+Swap labels for X/Y, swap buttons A/B	Cambiar etiquetas de X/Y, cambiar botones A/B
+Follow the system	Seguir el sistema
+Plain	Liso
+My picture	Mi imagen
+Keep GPU clock up	Mantener alto el reloj de la GPU
+Predict unseen pipelines	Predecir pipelines no vistos
+Skip query waits	Saltar esperas de consultas
+Skip hidden layers	Saltar capas ocultas
+battery low	batería baja
+battery saver	ahorro de batería
