@@ -151,6 +151,65 @@ static timg *img_make(const tb_t *t, int is2d) {   // (g_mu held)
     g_i[slot] = x;
     return &g_i[slot];
 }
+// 3DECKER-NX (after Polar, hidayat077/Polar, a Banana Native fork: Immortals Fenyx Rising, "Sparse virtual-pool timg CPU-write tracking", vka_tbuf.c / vka_mem.c
+// vka_addr_next_phys): a buffer texture in a sparse virtual pool whose pages lie in several runs of physical memory (the game maps its 64 KiB chunks where it finds room:
+// a 144 MiB mesh index buffer, a 32 MiB skinning buffer) is no one buffer range, so vka_gpu_addr_run gives only its first run and the image was not bound at all. With
+// DM_VK_TBUF_RUNS=1 (the profile's option; off by default) it is copied run by run instead, each run's texels into their own place of the image: a 1D image's columns,
+// or the 16384-texel rows of a 2D one, split where a run starts or ends inside a row. Polar also re-copies only the runs the CPU wrote (write protection of the physical
+// runs, vka_vmap_any_dirty); here the image is copied whole at its first use in each frame and after a GPU write, as every buffer texture is. (g_mu held)
+enum { MAX_RUNS = 4096 };
+static int copy_runs(timg *x, const tb_t *t, int is2d, uint64_t bytes, VkCommandBuffer cb) {
+    static struct { uint64_t at, len; VkBuffer b; VkDeviceSize o; } runs[MAX_RUNS];
+    int nr = 0; uint32_t bpb = t->f.bpb;
+    for (uint64_t done = 0; done < bytes; ) {
+        VkBuffer b = VK_NULL_HANDLE; VkDeviceSize o = 0;
+        uint64_t r = vka_gpu_addr_run(t->addr + done, bytes - done, &b, &o);
+        if (!r || nr == MAX_RUNS || o % bpb || (r % bpb && done + r < bytes)) {
+            static _Atomic int k; if (atomic_fetch_add(&k, 1) < 8)
+                VRED("buffer texture ID %d at %#llx: run %d at +%#llx (%llu bytes, offset %#llx) cannot be copied run by run (%s): not bound", t->id, (unsigned long long)t->addr, nr,
+                     (unsigned long long)done, (unsigned long long)r, (unsigned long long)o, !r ? "not placed" : nr == MAX_RUNS ? "too many runs" : "not on a texel boundary");
+            return 0;
+        }
+        runs[nr].at = done; runs[nr].len = r; runs[nr].b = b; runs[nr].o = o; nr++;
+        done += r;
+    }
+    vka_tex_gw_sync_cpu_to_gpu_src(t->addr, bytes, vka_mali_upload_opt_on() ? 1 : 0, M6E_SRC_TBUF);   // (as the one-run copy below)
+    vka_barrier(cb);   // the work recorded before (stores into the memory) before the copies read it
+    if (!x->laid) {
+        VkImageMemoryBarrier ib = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER, .srcAccessMask = 0, .dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT, .oldLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+                                   .newLayout = VK_IMAGE_LAYOUT_GENERAL, .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED, .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED, .image = x->img,
+                                   .subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1}};
+        vk.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, NULL, 0, NULL, 1, &ib);
+        x->laid = 1;
+    }
+    for (int i = 0; i < nr; i++) {
+        uint64_t e = runs[i].at / bpb, n = (runs[i].len + bpb - 1) / bpb, lim = is2d ? t->elems : x->w;
+        if (e >= lim) continue;
+        if (n > lim - e) n = lim - e;
+        VkBufferImageCopy rg[3]; uint32_t k = 0; VkDeviceSize bo = runs[i].o;
+        if (!is2d) rg[k++] = (VkBufferImageCopy){bo, 0, 0, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {(int32_t)e, 0, 0}, {(uint32_t)n, 1, 1}};
+        else {
+            uint64_t col = e % ROW, row = e / ROW;
+            if (col) {   // the run starts inside a row: the rest of that row (or less)
+                uint64_t m = ROW - col < n ? ROW - col : n;
+                rg[k++] = (VkBufferImageCopy){bo, 0, 0, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {(int32_t)col, (int32_t)row, 0}, {(uint32_t)m, 1, 1}};
+                bo += m * bpb; n -= m; row++;
+            }
+            if (n >= ROW) {   // whole rows
+                uint64_t rows = n / ROW;
+                rg[k++] = (VkBufferImageCopy){bo, ROW, (uint32_t)rows, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {0, (int32_t)row, 0}, {ROW, (uint32_t)rows, 1}};
+                bo += rows * ROW * bpb; n -= rows * ROW; row += rows;
+            }
+            if (n) rg[k++] = (VkBufferImageCopy){bo, 0, 0, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {0, (int32_t)row, 0}, {(uint32_t)n, 1, 1}};   // the run ends inside a row
+        }
+        vk.vkCmdCopyBufferToImage(cb, runs[i].b, x->img, VK_IMAGE_LAYOUT_GENERAL, k, rg);
+    }
+    vka_barrier(cb);   // the copies before the reads
+    static _Atomic int noted; if (atomic_fetch_add(&noted, 1) < 4)
+        VLOG("buffer texture ID %d at %#llx (%u elements, %llu bytes): in %d runs of physical memory, copied run by run into its %s image (DM_VK_TBUF_RUNS)", t->id,
+             (unsigned long long)t->addr, t->elems, (unsigned long long)bytes, nr, is2d ? "2D" : "1D");
+    return 1;
+}
 int vka_tbuf_pending(int id, uint8_t dim) {
     tb_t t; int is2d;
     if (!vka_tex_id_is_buffer(id) || !tbuf_mode() || !shape(dim, &is2d) || !tb_of(id, &t)) return 0;
@@ -170,7 +229,13 @@ void vka_tbuf_refresh(int id, uint8_t dim, VkCommandBuffer cb) {
     if (!x || (x->copied_frame == fr && !x->dirty)) { pthread_mutex_unlock(&g_mu); return; }
     uint64_t n = is2d ? t.elems : x->w, bytes = n * t.f.bpb;
     VkBuffer buf = VK_NULL_HANDLE; VkDeviceSize off = 0;
-    if (vka_gpu_addr_run(t.addr, bytes, &buf, &off) < bytes) { pthread_mutex_unlock(&g_mu); not_placed(&t, "sampled image"); return; }   // PEANUTS: resolve virtual pool texel buffers
+    if (vka_gpu_addr_run(t.addr, bytes, &buf, &off) < bytes) {   // PEANUTS: resolve virtual pool texel buffers
+        if (VKA_ENV("DM_VK_TBUF_RUNS", 0) && copy_runs(x, &t, is2d, bytes, cb)) {   // 3DECKER-NX: a virtual pool range in several physical runs (below)
+            x->copied_frame = fr; x->dirty = 0; x->last = fr;
+            pthread_mutex_unlock(&g_mu); return;
+        }
+        pthread_mutex_unlock(&g_mu); not_placed(&t, "sampled image"); return;
+    }
     if (off % t.f.bpb) {
         pthread_mutex_unlock(&g_mu); static _Atomic int k; if (atomic_fetch_add(&k, 1) < 8)
             VRED("buffer texture ID %d at %#llx: offset %#llx in its segment is not a multiple of its texel size (%u): not copied into its image", id, (unsigned long long)t.addr, (unsigned long long)off, t.f.bpb);
