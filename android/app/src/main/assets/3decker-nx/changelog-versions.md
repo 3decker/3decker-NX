@@ -2,7 +2,7 @@
 
 ## 1.5.0 (sin publicar)
 
-- **Escala de resolución durante el juego:** el panel del juego (Rendimiento) tiene Escala de resolución para todos los juegos de Switch 1, el mismo ajuste de Ajustes del juego. Se aplica al instante, sin reiniciar, como en Switch 2: el juego rehace su imagen al nuevo tamaño en uno o dos fotogramas, y queda guardado para ese juego (en la versión Mali se aplica al volver a arrancar). También hay Reiniciar el juego en General y bajo el driver gráfico.
+- **Escala de resolución durante el juego:** el panel del juego (Rendimiento) tiene Escala de resolución para todos los juegos de Switch 1, el mismo ajuste de Ajustes del juego. Se aplica al instante, sin reiniciar, como en Switch 2: el juego rehace su imagen al nuevo tamaño en uno o dos fotogramas, y queda guardado para ese juego. Funciona así en todos los teléfonos, también en la versión Mali (Exynos y otros Mali). También hay Reiniciar el juego en General y bajo el driver gráfico.
 - **Escalado a la pantalla en todos los juegos:** como en Switch 2, el panel deja elegir cómo se escala la imagen a la pantalla (SGSR 1, FSR 1, bilineal o vecino más cercano), al instante. Las opciones de cada juego muestran también qué hacen.
 - **30 fps estables:** DRAGON BALL: Sparking! ZERO 2.0.76 ofrece un límite de 30 fps para teléfonos que no llegan a 60, y tras una partida lenta la app ofrece una vez pasar ese juego a 30 fps.
 - **Configuración guiada con driver:** el asistente del primer inicio tiene un quinto paso, el driver gráfico recomendado para tu teléfono, y al terminar explica dónde está cada consola y qué quiere decir Falta compilar.

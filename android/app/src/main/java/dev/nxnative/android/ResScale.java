@@ -65,13 +65,10 @@ final class ResScale {
     static int checked(Context c, String id) { return own(c, id) ? index(quarters(c, id)) + 1 : 0; }
     /** A choice from labels: 0 Default, else the factor */
     static void pick(Context c, String id, int w) { set(c, id, w == 0 ? null : QUARTERS[w - 1]); }
-    /** Whether the stored factor differs from the one this run started with (a restart applies it); false outside a running game */
-    static boolean pending(Context c, String id) { return runStart != 0 && quarters(c, id) != runStart; }
-    /** Whether this build's Switch 1 engine takes a change while the game runs (vka_resscale.inc vka_rs_live); the Mali engine reads it at the start only */
-    static boolean live() { return !"mali".equals(BuildConfig.NX_FLAVOR); }
-    /** The stored factor sent to the running game at once (a DM_CTL line, as CrtFilter's): its render targets follow it within a frame or two */
+    /** The stored factor sent to the running game at once (a DM_CTL line, as CrtFilter's): its render targets follow it within a frame or two (both Switch 1
+     *  engines take it live: vk_android and the Mali flavor's vk_android_mali, vka_resscale.inc vka_rs_live) */
     static void push(Context c, String id) {
-        if (!live() || runStart == 0) return;
+        if (runStart == 0) return;
         java.io.File ext = c.getExternalFilesDir(null);   // GameActivity's DM_CTL: <app files>/ctl.txt (only the running game reads it)
         if (ext == null) return;
         int q = quarters(c, id);

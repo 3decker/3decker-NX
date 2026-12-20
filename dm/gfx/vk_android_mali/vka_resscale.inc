@@ -1,4 +1,4 @@
-// PEANUTS: new file. Resolution scale (DM_RES_SCALE=0.5 | 0.75 | 1.25 | 1.5 | 2, read once at the device's start): the game's render targets are made larger or
+// PEANUTS: new file. Resolution scale (DM_RES_SCALE=0.5 | 0.75 | 1.25 | 1.5 | 2, read at the device's start and again on a live change): the game's render targets are made larger or
 // smaller than the game asked for, for every game, without the game knowing. Part of vka_tex.c (included there: it works on the texture cache's own tables under its
 // lock); the arithmetic is vka_resscale.h, the hooks are in vka_draw.c (the pass, viewport, scissor, the shaders' support buffer), vka_exec.c (clears, copies) and
 // vka_present.c (the crop).
@@ -26,7 +26,16 @@
 // once: by the callback queued for the submission after the last one reserved, or, while im is held, from im->zold when the last holder lets go (im_unhold_locked) or
 // im itself goes (img_destroy). im keeps its identity: its references, holds, map entries, place in the live list and lingering are untouched. Nothing is evicted
 // here (no prune: the next new image's creation makes room), so no other image is freed while a caller holds pointers from this pass.
+//
+// Live change (vka_rs_live, the in-game panel's Resolution scale through the control file): the factor changes at a frame boundary on the recording thread; each image
+// keeps the factor it was made at (rsq) and every rectangle of it is scaled by that one, so nothing already made is wrong meanwhile. An image at another factor is made
+// again at the current one (vka_tex_rs_follow: the same swap) at its next use as a target (vka_draw.c vka_rp_rs: all of a pass's targets before it opens), as either
+// side of a copy, or when a shader fetches from it by pixel; to 1x when the scale is turned off or it cannot be scaled at the new factor. Such a return to 1x is no
+// denial: the deny table keeps only what a use refused (none of its reasons depends on the factor, so it stays), and rs_no is asked again at the new factor.
+// The holders outside the recording thread take vka_rs_mu whether the scale is on or not, since it can be turned on at any frame.
 uint32_t vka_rs_q = VKRS_ONE;
+int vka_rs_seen;
+static uint64_t g_rs_follow_n;   // follow events logged since the last live change (the first 16)
 vka_rs_stat vka_rs_st;
 _Atomic uint32_t vka_rs_sh[3];
 pthread_mutex_t vka_rs_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -52,9 +61,21 @@ void vka_rs_init(void) {
     const char *e = getenv("DM_RES_SCALE"); uint32_t q = vkrs_parse(e);
     if (e && *e && q == VKRS_ONE && strtod(e, NULL) != 1.0) VRED("res scale: DM_RES_SCALE=%s is not a multiple of 0.25 from 0.25 to 3: off", e);
     if (q == VKRS_ONE) return;
-    vka_rs_q = q;
-    VLOG("res scale: x%.2f (DM_RES_SCALE=%s): render targets are made at %u/4 of the size the game asks for (a 1920x1080 target: %ux%u), from their first use as a target; restart only",
+    vka_rs_q = q; vka_rs_seen = 1;
+    VLOG("res scale: x%.2f (DM_RES_SCALE=%s): render targets are made at %u/4 of the size the game asks for (a 1920x1080 target: %ux%u), from their first use as a target; live changes follow (vka_rs_live)",
          q / 4.0, e, q, vkrs_dim(1920, q), vkrs_dim(1080, q));
+}
+// A live change (vka_ctl.c vka_ctl_sub, after the queued switches were applied: the recording thread, no submission being recorded, so no pass is open): the factor
+// read again; images follow it at their next use (above). One log line per change
+void vka_rs_live(void) {
+    char b[64]; uint32_t q = vka_env_str("DM_RES_SCALE", b, sizeof b) ? vkrs_parse(b) : VKRS_ONE;
+    if (q == vka_rs_q) return;
+    VLOG("res scale: live change to x%.2f (from x%.2f, frame %llu): render targets follow it at their next use", q / 4.0, vka_rs_q / 4.0, (unsigned long long)vka_frame());
+    pthread_mutex_lock(&g_tmu);
+    vka_rs_q = q; if (q != VKRS_ONE) vka_rs_seen = 1;
+    for (int i = 0; i < g_nlive; i++) g_live[i]->rs_no = 0;   // (asked again at the new factor: memory and size limits depend on it; a denied shape is found in the table again)
+    g_rs_follow_n = 0;
+    pthread_mutex_unlock(&g_tmu);
 }
 // im may be scaled: what it is and how it is filled, and its shape is not denied. Caller holds g_tmu
 // 322: why an image stays at 1x, counted and the first of each kind logged (the rules below were silent: a game could show no scaled image and no reason)
@@ -83,6 +104,9 @@ static int rs_can_locked(vka_img *im) {
     return 1;
 }
 static void rs_event(const vka_img *im, int up, int why, uint32_t ow, uint32_t oh, const char *content) {
+    if (why < 0) { if (g_rs_follow_n++ < 16) VLOG("res scale: follow (live change): texture serial %llu %ux%u NVN format %#x: image %ux%u -> %ux%u (x%.2f), %s (frame %llu)", (unsigned long long)im->serial,
+                                                    im->d.width, im->d.height, im->d.format, ow, oh, im->w, im->h, (im->rsc ? im->rsq : VKRS_ONE) / 4.0, content, (unsigned long long)vka_frame());
+                   return; }
     uint64_t *n = up ? &vka_rs_st.up : &vka_rs_st.down[why];
     if ((*n)++ >= 16) return;
     char key[40] = ""; if (!up && why == RS_WHY_FETCH_MIX && vka_rs_st.ctx_key) snprintf(key, sizeof key, ", shader %016llx", (unsigned long long)vka_rs_st.ctx_key);
@@ -91,24 +115,26 @@ static void rs_event(const vka_img *im, int up, int why, uint32_t ow, uint32_t o
     else VLOG("res scale: down (%s): texture serial %llu %ux%u NVN format %#x (VkFormat %d) flags %#x: %s%s; image %ux%u -> %ux%u, %s; its shape stays at 1x from now on (frame %llu)", g_rs_short[why],
               (unsigned long long)im->serial, im->d.width, im->d.height, im->d.format, im->f.vk, im->d.flags, g_rs_why[why], key, ow, oh, im->w, im->h, content, (unsigned long long)vka_frame());
 }
-// The image made again at the other scale (up: scaled; else 1x, why = RS_WHY_*), its content kept, swapped in place. self: the holds the caller itself has on im
-// (id_view's). Caller holds g_tmu; no render pass may be open in cb. 1 = done (or it is at that scale already), 0 = not, and not later either (up: it cannot be
-// scaled; down: no image could be made), -1 = not this time (a holder is reading it)
+// The image made again at the other scale (up: at the current factor; else 1x, why = RS_WHY_*, or < 0: a live change's return to 1x, not denied), its content kept,
+// swapped in place. self: the holds the caller itself has on im (id_view's). Caller holds g_tmu; no render pass may be open in cb. 1 = done (or it is at that scale
+// already), 0 = not, and not later either (up: it cannot be scaled; down: no image could be made), -1 = not this time (a holder is reading it)
 static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int self) {
-    if (!!im->rsc == !!up) return 1;
+    uint32_t q = up ? vka_rs_q : VKRS_ONE, cur = im->rsc ? im->rsq : VKRS_ONE;   // (up with the scale turned off live: to 1x)
+    if (q == cur) return 1;
     if (!cb) return 0;
+    up = q != VKRS_ONE;
     if (up && !rs_can_locked(im)) return 0;
-    uint64_t now = im->m.z ? im->m.size : im->bytes;
-    if (up && g_img_lim && vkrs_bytes(now, vka_rs_q) > g_img_lim / 4) {   // one image of a quarter of all the cache may hold: not worth what it would push out
+    uint64_t now = im->m.z ? im->m.size : im->bytes; if (cur != VKRS_ONE) now = now * 16 / (cur * cur);   // (its bytes at 1x)
+    if (up && g_img_lim && vkrs_bytes(now, q) > g_img_lim / 4) {   // one image of a quarter of all the cache may hold: not worth what it would push out
         if (vka_rs_st.up_no_mem++ < 16) VLOG("res scale: texture serial %llu %ux%u format %#x stays at 1x: scaled it would take %.0f MiB of the image cache's %llu MiB", (unsigned long long)im->serial,
-                                             im->d.width, im->d.height, im->d.format, vkrs_bytes(now, vka_rs_q) / 1048576.0, (unsigned long long)(g_img_lim >> 20));
+                                             im->d.width, im->d.height, im->d.format, vkrs_bytes(now, q) / 1048576.0, (unsigned long long)(g_img_lim >> 20));
         im->rs_no = 1; return 0;
     }
     int locked = 0;
     if (im->holds > self) { if (pthread_mutex_trylock(&vka_rs_mu)) { vka_rs_st.busy++; return -1; } locked = 1; }
     tex_t t = {0}; t.serial = im->serial; t.mem = (uint8_t *)im->mem; t.d = im->d; t.L = im->L;
     if (im->usage & VK_IMAGE_USAGE_STORAGE_BIT) t.d.flags |= NVN_TEXTURE_FLAGS_IMAGE;   // (down only: made with storage use, or upgraded to it)
-    g_rswant = up; vka_img *n = img_create(&t, &im->f, 0); g_rswant = 0;
+    g_rswant = up ? (int)q : 0; vka_img *n = img_create(&t, &im->f, 0); g_rswant = 0;
     if (!n) { if (locked) pthread_mutex_unlock(&vka_rs_mu);
               static _Atomic int k; if (atomic_fetch_add(&k, 1) < 8) VRED("res scale: texture serial %llu %ux%u format %#x: no image at %s could be made: it stays as it is", (unsigned long long)im->serial, im->d.width, im->d.height, im->d.format, up ? "the scaled size" : "1x");
               if (up) im->rs_no = 1;
@@ -138,7 +164,7 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
     n->refs = INT32_MAX / 2;
     VkImage oi = im->img; vka_imem om = im->m; void *ov = im->views; uint64_t ob = im->bytes; uint32_t ow = im->w, oh = im->h;
     im->img = n->img; im->m = n->m; im->views = NULL; im->usage = n->usage; im->cflags = n->cflags; im->nvf = n->nvf; memcpy(im->vf, n->vf, sizeof im->vf); im->bytes = n->bytes; im->fl = n->fl;
-    im->w = n->w; im->h = n->h; im->pool_fit = n->pool_fit; im->rsc = (uint8_t)(up != 0);
+    im->w = n->w; im->h = n->h; im->pool_fit = n->pool_fit; im->rsc = (uint8_t)(up != 0); im->rsq = (uint8_t)q;
     n->img = oi; n->m = om; n->views = ov; n->bytes = 0; n->w = ow; n->h = oh; g_img_bytes -= ob;
     if (om.z) vka_imem_zowned();   // (it left the zeroed memory it shared: the new image has its own)
     if (im->holds) { n->zold = im->zold; im->zold = n; }   // (a holder may have recorded commands that read the old image, or read im->img unlocked on the recording thread: it stays until they let go)
@@ -146,7 +172,7 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
     if (locked) pthread_mutex_unlock(&vka_rs_mu);
     atomic_fetch_add_explicit(&g_tgen, 1, memory_order_release);   // views of the old image are gone with it: the recording memo and the pool slots that name the image are made again
     redirty_ids(im);
-    if (!up) { int r = vkrs_deny_add(&g_rs_deny, (uint32_t)im->d.width, (uint32_t)im->d.height, (uint32_t)im->f.vk, (uint32_t)im->d.flags, (uint8_t)why); im->rs_no = 1;
+    if (!up && why >= 0) { int r = vkrs_deny_add(&g_rs_deny, (uint32_t)im->d.width, (uint32_t)im->d.height, (uint32_t)im->f.vk, (uint32_t)im->d.flags, (uint8_t)why); im->rs_no = 1;
                if (r < 0 && !vka_rs_st.deny_full++) VRED("res scale: the table of shapes kept at 1x is full (%d): further shapes may change scale again and again", VKRS_DENY_MAX); }
     rs_event(im, up, why, ow, oh, content);
     return 1;
@@ -154,9 +180,16 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
 int vka_tex_rs_can(vka_img *im) { if (!im || im->rs_no) return 0;   // (rs_no is set on the recording thread only, which is the one asking, as rsc in vka_tex_rs_up: a target that cannot be scaled costs a pass no lock)
     pthread_mutex_lock(&g_tmu); int r = rs_can_locked(im); pthread_mutex_unlock(&g_tmu); return r; }
 int vka_tex_rs_up(vka_img *im, VkCommandBuffer cb) {
-    if (!im || !vka_rs_on()) return 0;
-    if (im->rsc) return 1;   // (changes on the recording thread only, which is the one asking)
+    if (!im || vka_rs_q == VKRS_ONE) return 0;
+    if (im->rsc && im->rsq == vka_rs_q) return 1;   // (changes on the recording thread only, which is the one asking)
     pthread_mutex_lock(&g_tmu); int r = rs_set_locked(im, cb, 1, 0, 0); pthread_mutex_unlock(&g_tmu); return r;
+}
+int vka_tex_rs_follow(vka_img *im, VkCommandBuffer cb) {
+    if (!im || (im->rsc ? im->rsq : VKRS_ONE) == vka_rs_q) return 1;
+    pthread_mutex_lock(&g_tmu);
+    int r = rs_set_locked(im, cb, 1, -1, 0);
+    if (!r && im->rsc) r = rs_set_locked(im, cb, 0, -1, 0);   // (it cannot be scaled at the new factor: back to 1x, not denied)
+    pthread_mutex_unlock(&g_tmu); return r;
 }
 int vka_tex_rs_down(vka_img *im, VkCommandBuffer cb, int why) {
     if (!im || !im->rsc) return 1;
@@ -168,14 +201,14 @@ void vka_rs_stats(char *b, size_t n, double frames) {
     if (!vka_rs_on() || frames <= 0) return;
     static vka_rs_stat p;   // the counts at the last line (the per-frame rates)
     const vka_rs_stat *s = &vka_rs_st;
-    int ni = 0; uint64_t by = 0;
+    int ni = 0; uint64_t by = 0, by1 = 0;
     pthread_mutex_lock(&g_tmu);
-    for (int i = 0; i < g_nlive; i++) if (g_live[i]->rsc) { ni++; by += g_live[i]->bytes; }
+    for (int i = 0; i < g_nlive; i++) if (g_live[i]->rsc) { ni++; by += g_live[i]->bytes; by1 += g_live[i]->bytes * 16 / ((uint64_t)g_live[i]->rsq * g_live[i]->rsq); }
     uint32_t nd = g_rs_deny.n;
     pthread_mutex_unlock(&g_tmu);
     uint64_t downs = 0; for (int i = 0; i < RS_WHY_N; i++) downs += s->down[i];
     size_t k = (size_t)snprintf(b, n, "res scale: x%.2f, %d images scaled %.1f MiB (%.1f MiB at 1x); passes per frame %.1f scaled / %.1f at 1x / %.1f forced to 1x by a mix; scale-ups %llu (refused: memory %llu, busy %llu); scale-downs %llu [",
-                                vka_rs_q / 4.0, ni, by / 1048576.0, by * 16.0 / (vka_rs_q * vka_rs_q) / 1048576.0, (s->pass_s - p.pass_s) / frames, (s->pass_1 - p.pass_1) / frames, (s->pass_forced - p.pass_forced) / frames,
+                                vka_rs_q / 4.0, ni, by / 1048576.0, by1 / 1048576.0, (s->pass_s - p.pass_s) / frames, (s->pass_1 - p.pass_1) / frames, (s->pass_forced - p.pass_forced) / frames,
                                 (unsigned long long)s->up, (unsigned long long)s->up_no_mem, (unsigned long long)s->busy, (unsigned long long)downs);
     for (int i = 0; i < RS_WHY_N && k < n; i++) k += (size_t)snprintf(b + k, n - k, "%s%s %llu", i ? ", " : "", g_rs_short[i], (unsigned long long)s->down[i]);
     if (k < n) snprintf(b + k, n - k, "]; work left out %llu; shapes kept at 1x %u; converting copies per frame %.1f; draws and dispatches that fetch by pixel, per frame: all scaled %.1f / none %.1f / mixed %.1f; "

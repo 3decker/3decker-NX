@@ -408,7 +408,7 @@ final class SidePanel extends FrameLayout {
         if (tab == TAB_GENERAL) { general(); return; }
 
         quickRows();   // 3DECKER-NX: the quick menu's own switches first (as Eden's): the performance overlay
-        resScaleRow();   // 3DECKER-NX: Resolution scale for every game, applied at once (the Mali engine: at the next start, Restart now)
+        resScaleRow();   // 3DECKER-NX: Resolution scale for every game, applied at once
 
         // PEANUTS begin: Console mode (Docked / Handheld) while the game runs, for a game whose Resolution does not set the mode (ScreenMode): the host changes the
         // operation mode and posts the console's change notifications, as when a Switch is taken out of its dock (Native.graphicsModeSet with the scale following the
@@ -574,8 +574,7 @@ final class SidePanel extends FrameLayout {
     /**
      * 3DECKER-NX: Resolution scale for every game (ResScale: the same choices and the same per-game setting as Game settings › Resolution scale). The host makes its
      * render targets at the scale DM_RES_SCALE says, and a change sent while the game runs (ResScale.push, a DM_CTL line) makes each target again at the new size
-     * at its next use (vka_resscale.inc vka_rs_live), so a choice applies at once, as Switch 2's. The Mali engine reads it at the start only: there the row says so and
-     * offers Restart now while the choice differs from this run's
+     * at its next use (vka_resscale.inc vka_rs_live, in both Switch 1 engines: the Mali flavor's too), so a choice applies at once, as Switch 2's
      */
     private void resScaleRow() {
         String id = game();
@@ -587,9 +586,7 @@ final class SidePanel extends FrameLayout {
             d.dismiss();
             restyle(ID_RES_SCALE);
         }).setNegativeButton("Cancel", null).show()));
-        if (ResScale.live()) { note("Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game."); return; }
-        note("Above 1x is sharper and heavier, below 1x is lighter. Applies when the game starts again.");
-        if (ResScale.pending(act, id)) restartButton();
+        note("Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game.");
     }
 
     /**

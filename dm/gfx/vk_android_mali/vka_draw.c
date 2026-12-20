@@ -268,7 +268,7 @@ static struct {
     int dwrote;                                          // PEANUTS: the pass wrote its depth / stencil attachment (a draw, a clear in it, a CLEAR load op): a draw sampling it ends the pass first (vka_dfeed_split)
     int oqsys;                                           // PEANUTS: a draw of the pass announced the feedback loop for an occlusion query (DM_VK_OQ_SYSMEM, vka_oqsys.h)
     struct { vka_img *im, *sh; uint32_t lv, l0, nl, bw, bh; VkBuffer zb; VkDeviceSize zo; } bc[8]; int nbc;   // block-compressed targets drawn through their shadows (bcrt_attach), copied back at the pass end   // PEANUTS: zb is the staging buffer of a depth texture drawn through a colour view (zrt_attach)
-    int rsc; float rsf;                                  // PEANUTS: its targets are scaled images (DM_RES_SCALE, vka_rp_rs), and the factor (1.0 when not): viewports and scissors are scaled by it
+    int rsc; float rsf; uint32_t rsq;                    // PEANUTS: its targets are scaled images (DM_RES_SCALE, vka_rp_rs), and the factor (1.0 when not; rsq in quarters, what the targets were made at): viewports and scissors are scaled by it
 } R;
 // Inline uniform updates (OP_UPDATE_UB) that came with a render pass open (DM_VK_UB_DEFER, default 1): Vulkan forbids vkCmdCopyBuffer inside a rendering pass, and ending the
 // pass for each update split Splatoon Raiders' 6400x6400 ink-map occlusion-query pass 150-1,550 times a frame (7 inline updates per query). While R.on is open, the updates are
@@ -858,8 +858,12 @@ int vka_rp_rs(const p_set_rt *rt, int has_rt) {
         const tex_t *t = i < nc ? rt->color[i] : rt->depth; vka_img *x = t ? vka_tex_get(t, g_cb) : NULL;
         if (!x) continue;
         im[n++] = x;
-        if (x->rsc) any = 1; else if (vka_tex_rs_can(x)) could = 1; else all = 0;
     }
+    // A live change of the factor (vka_rs_live): a target made at another one is made again at the current one (or 1x) first, so the pass is at one factor, the current
+    int stale = 0; for (int i = 0; i < n; i++) if (im[i]->rsc && im[i]->rsq != vka_rs_q) stale = 1;
+    if (stale) { if (PC.n) pc_flush(); for (int i = 0; i < n; i++) if (im[i]->rsc && im[i]->rsq != vka_rs_q && vka_tex_rs_follow(im[i], g_cb) <= 0) return -1; }
+    if (vka_rs_q == VKRS_ONE) return 0;        // the scale was turned off live: every target is at 1x now
+    for (int i = 0; i < n; i++) { vka_img *x = im[i]; if (x->rsc) any = 1; else if (vka_tex_rs_can(x)) could = 1; else all = 0; }
     if (!n || (!any && !could)) return 0;      // nothing here is or can be scaled
     if (all && !could) return 1;               // all scaled already
     if (!all && !any) { g_rs_forced = 1; return 0; }
@@ -871,7 +875,7 @@ int vka_rp_rs(const p_set_rt *rt, int has_rt) {
 // A scissor's edges in a pass's pixels (rsc: the pass is over scaled targets): the game's own, clamped at 0 on the low side as before, or scaled with both edges rounded down
 static inline void rs_sc(const p_scissor *sc, int rsc, int64_t *x0, int64_t *y0, int64_t *x1, int64_t *y1) {
     *x0 = sc->x < 0 ? 0 : sc->x; *y0 = sc->y < 0 ? 0 : sc->y; *x1 = (int64_t)sc->x + sc->w; *y1 = (int64_t)sc->y + sc->h;
-    if (rsc) { vkrs_span(x0, x1, vka_rs_q); vkrs_span(y0, y1, vka_rs_q); }
+    if (rsc) { vkrs_span(x0, x1, R.rsq); vkrs_span(y0, y1, R.rsq); }   // (the pass's own factor: a live change applies at the next pass)
 }
 // PEANUTS end
 // PEANUTS(upstream-candidate) begin: colour attachments written only by shader image stores must keep DONT_CARE store on TBDRs (avoid stale tile overwrite)
@@ -910,7 +914,7 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
     vka_img *s_im[9] = {0}; uint32_t s_lv[9] = {0}, s_nl[9] = {0};   // per colour slot and the depth / stencil target (8): for a classic pass's framebuffer
     memset(&R, 0, sizeof R);
     if (has_rt) R.rt = *rt; R.has_rt = has_rt;
-    R.rsc = rs; R.rsf = rs ? vka_rs_q / 4.0f : 1.0f;   // PEANUTS: (DM_RES_SCALE)
+    R.rsc = rs; R.rsq = rs ? vka_rs_q : VKRS_ONE; R.rsf = R.rsq / 4.0f;   // PEANUTS: (DM_RES_SCALE; vka_rp_rs brought every target to the current factor)
     int n = has_rt ? (rt->n < 8 ? rt->n : 8) : 0;
     for (int i = 0; i < n; i++) {
         ca[i] = (VkRenderingAttachmentInfo){VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, .imageLayout = VK_IMAGE_LAYOUT_GENERAL, .loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, .storeOp = VK_ATTACHMENT_STORE_OP_STORE};
@@ -2214,10 +2218,10 @@ static VkBufferView tbuf_view(const vka_shader *sh, int tid, const vka_res *r, i
 static const p_set_rt *g_rs_cur_rt;
 static int g_rs_cur_has_rt;
 static int rs_fs_storage_ok(const vka_dstate *d, int st, const vka_shader *sh, const vka_res *r);
-static struct { uint8_t tx; uint32_t w, h; } g_rsx[VKA_NSTAGE];   // per stage, from rs_fetch_fix: its fetched 2D textures are scaled images, and their size when they have one size
+static struct { uint8_t tx; uint32_t w, h, q; } g_rsx[VKA_NSTAGE];   // per stage, from rs_fetch_fix: its fetched 2D textures are scaled images, their factor (quarters), and their size when they have one size
 static int rs_support(const vka_dstate *d, int st, const vka_shader *sh, VkDescriptorBufferInfo *bi) {   // 1 = *bi is a support buffer with the scale in it
-    float f = vka_rs_q / 4.0f, rs0 = st == 1 && R.on && R.rsc ? f : 1.0f, v = 0;
-    if (g_rsx[st].tx) v = st == 1 && rs0 != 1.0f && g_rsx[st].w == R.full_w && g_rsx[st].h == R.full_h ? -f : f;
+    float f = g_rsx[st].q / 4.0f, rs0 = st == 1 && R.on && R.rsc ? R.rsf : 1.0f, v = 0;   // (each its own factor: a live change leaves sampled-only textures at the old one)
+    if (g_rsx[st].tx) v = st == 1 && rs0 == f && g_rsx[st].w == R.full_w && g_rsx[st].h == R.full_h ? -f : f;
     if (rs0 == 1.0f && !v) return 0;
     int alpha = st == 1 && (sh->e->flags & DMSH_VK_F_ALPHA_TEST) && d->color.alpha_func && d->color.alpha_func != NVN_ALPHA_FUNC_ALWAYS; uint32_t ref = 0;
     if (alpha) memcpy(&ref, &d->alpha_ref, 4);   // word 0: the alpha test's reference, as below
@@ -2647,7 +2651,7 @@ static int bind_sets(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], cons
 static void rs_fetch_fix(vka_shader *const sh[VKA_NSTAGE], const vka_dstate *d) {
     for (int st = 0; st < VKA_NSTAGE; st++) {
         const vka_shader *s = sh[st]; if (!s || !s->rs_fetch || (st == 1 && d->rast_discard)) continue;
-        const vka_res *r = g_wk.r[st]; int n = g_wk.n[st], ns = 0, nu = 0, same = 1, mixed = 0; uint32_t w = 0, h = 0;
+        const vka_res *r = g_wk.r[st]; int n = g_wk.n[st], ns = 0, nu = 0, same = 1, mixed = 0, stale = 0, qd = 0; uint32_t w = 0, h = 0, q = 0;
         if (VKA_ENV("DM_VK_MALI_RS_RECOVER", 1)) {
             int has_s = 0, can_u = 0;
             for (int i = 0; i < n; i++) {
@@ -2669,20 +2673,22 @@ static void rs_fetch_fix(vka_shader *const sh[VKA_NSTAGE], const vka_dstate *d) 
             }
         }
         for (int pass = 0; pass < 2; pass++) {
-            ns = nu = 0; same = 1; w = h = 0;
+            ns = nu = 0; same = 1; w = h = 0; stale = 0; qd = 0; q = 0;
             for (int i = 0; i < n; i++) {
                 if (r[i].what != VKA_R_TEX || !r[i].tid || (r[i].dim & (DMSH_VK_DIM_MASK | DMSH_VK_DIM_ARRAY | DMSH_VK_DIM_MS)) != 1) continue;   // (SPIR-V Dim 2D)
                 if ((i && r[i - 1].binding == r[i].binding) || (i + 1 < n && r[i + 1].binding == r[i].binding)) continue;                       // an array of textures: read without the helper
                 if (!vkrs_fb_has(&s->rs_fb, r[i].binding)) continue;                                                                                // only sampled by normalized coordinates: right at any scale (#703)
                 vka_img *im = vka_tex_id_img(r[i].tid, g_cb); if (!im) continue;
-                if (pass && im->rsc) { vka_rs_st.ctx_key = s->key; if (!vka_tex_rs_down(im, g_cb, RS_WHY_FETCH_MIX)) vka_rs_st.skip++; vka_rs_st.ctx_key = 0; }
-                if (im->rsc) { ns++; if (w && (w != im->w || h != im->h)) same = 0; w = im->w; h = im->h; }
+                if (pass && im->rsc && im->rsq != vka_rs_q && vka_tex_rs_follow(im, g_cb) < 0) vka_rs_st.skip++;   // a live change (vka_rs_live): to the current factor first
+                if (pass && mixed && im->rsc) { vka_rs_st.ctx_key = s->key; if (!vka_tex_rs_down(im, g_cb, RS_WHY_FETCH_MIX)) vka_rs_st.skip++; vka_rs_st.ctx_key = 0; }
+                if (im->rsc) { ns++; if (w && (w != im->w || h != im->h)) same = 0; w = im->w; h = im->h; if (im->rsq != vka_rs_q) stale = 1; if (q && q != im->rsq) qd = 1; q = im->rsq; }
                 else nu++;
             }
-            if (pass || !ns || !nu) break;
-            mixed = 1; vka_rs_st.fd_mixed++; vka_rp_end();   // a mix: the second round scales the scaled ones down (no pass open)
+            if (pass || ((!ns || !nu) && !stale)) break;
+            if (ns && nu) { mixed = 1; vka_rs_st.fd_mixed++; }
+            vka_rp_end();   // a mix: the second round scales the scaled ones down; a texture at an old factor follows the new one (no pass open)
         }
-        if (ns && !nu) { g_rsx[st].tx = 1; if (same) { g_rsx[st].w = w; g_rsx[st].h = h; } vka_rs_st.fd_all++; }
+        if (ns && !nu && !qd) { g_rsx[st].tx = 1; g_rsx[st].q = q; if (same) { g_rsx[st].w = w; g_rsx[st].h = h; } vka_rs_st.fd_all++; }   // (q: the current factor, or the old one of a texture that could not follow yet; two factors: read as 1)
         else if (!ns && !mixed) vka_rs_st.fd_none++;
     }
 }
@@ -2692,6 +2698,7 @@ static int rs_fs_storage_ok(const vka_dstate *d, int st, const vka_shader *sh, c
     if (!g_rs_cur_has_rt || !g_rs_cur_rt || r->what != VKA_R_IMG || !r->tid) return 0;
     vka_img *im = vka_tex_id_img(r->tid, g_cb);
     if (!im || !im->rsc || im->d.width < 64 || im->d.height < 64) return 0;
+    if (im->rsq != vka_rs_q && (vka_rp_is_open() || vka_tex_rs_follow(im, g_cb) <= 0 || !im->rsc)) return 0;   // a live change (vka_rs_live): kept scaled only at the factor the pass will have
     if (R.on && rt_same(g_rs_cur_rt, g_rs_cur_has_rt, &R.rt, R.has_rt) && !R.rsc) return 0;
     int nc = g_rs_cur_rt->n < 8 ? g_rs_cur_rt->n : 8, match = 0, all_ok = 1;
     for (int i = 0; i <= nc; i++) {
