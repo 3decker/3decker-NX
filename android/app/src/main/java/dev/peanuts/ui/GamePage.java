@@ -63,6 +63,7 @@ public final class GamePage {
         public boolean edition, built;
         public Boolean recommended;   // null: no recommendation for this device
         public java.util.function.Supplier<View> recCard;   // 3DECKER-NX: the "Recommended for your GPU" card over the tiles (RecCard), null for none
+        public java.util.function.Supplier<View> historyBadge;   // 3DECKER-NX: "Improved in 1.5.5" under the name (HistoryCard.badge; null, or a null view, for none)
         public LinearLayout performance, saves, storage;   // upstream's page with every section, its Saves and Storage tabs (when their area shows)
         public java.util.function.Consumer<Meta> meta;
         /** The game's build (its Build area and, for a game without a build, the page's yellow button); scanned: a game without a build, not in upstream's
@@ -265,6 +266,8 @@ public final class GamePage {
         }
         View unsigned = unsignedChip(a, f);
         if (unsigned != null) PUi.add(col, unsigned, 6, PUi.wrap());
+        View history = f.historyBadge != null ? f.historyBadge.get() : null;   // 3DECKER-NX
+        if (history != null) PUi.add(col, history, 2, PUi.wrap());
         CharSequence played = dev.peanuts.launch.PlayTime.line(a, f.titleId);
         if (played != null) PUi.add(col, PUi.small(a, played), 6);
         head.addView(col, PUi.weight());
@@ -379,6 +382,8 @@ public final class GamePage {
         }
         View unsigned = unsignedChip(a, f);
         if (unsigned != null) PUi.add(side, unsigned, 6, PUi.wrap());
+        View history = f.historyBadge != null ? f.historyBadge.get() : null;   // 3DECKER-NX
+        if (history != null) PUi.add(side, history, 2, PUi.wrap());
         CharSequence played = dev.peanuts.launch.PlayTime.line(a, f.titleId);
         if (played != null) {
             TextView pt = PUi.small(a, played);

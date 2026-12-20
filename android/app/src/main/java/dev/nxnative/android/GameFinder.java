@@ -1,6 +1,7 @@
 package dev.nxnative.android;
 
 import android.app.Activity;
+import android.graphics.drawable.Drawable;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -16,13 +17,15 @@ import java.util.Locale;
 /**
  * 3DECKER-NX: Does my game work? (Settings › Help, and Consoles): a search over the games this APK has a profile of, Switch 1 (Profile.all, with its
  * readiness status: playable, bring-up) and Switch 2 (the Switch 2 side's own table, read by reflection so this side compiles without it), by name or title
- * ID, before the player downloads anything. A game it does not find says so, with Request a game filled in with what was typed.
+ * ID, before the player downloads anything. A game it does not find says so, with Request a game filled in with what was typed. Each game shows how many
+ * changes its history has and opens it (HistoryCard), and the search finds words of its history too.
  */
 final class GameFinder {
     private GameFinder() {}
 
     private static final class Entry {
-        final String id, name, console, status, key;
+        final String id, name, console, status;
+        String key;
         Entry(String id, String name, String console, String status) {
             this.id = id; this.name = name; this.console = console; this.status = status;
             key = fold(name + " " + id);
@@ -34,6 +37,7 @@ final class GameFinder {
         for (Profile p : Profile.all()) all.add(new Entry(p.titleId, p.name, "Switch 1", p.status == null ? "" : p.status));
         for (String[] r : switch2()) all.add(new Entry(r[0], r[1], "Switch 2", ""));
         all.sort((x, y) -> x.name.compareToIgnoreCase(y.name));
+        for (Entry e : all) e.key += HistoryCard.searchable(a, e.id);   // 3DECKER-NX: the history's words find a game too ("agua": Super Mario Galaxy)
         boolean es = dev.peanuts.ui.Lang.spanish(a);
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -90,6 +94,23 @@ final class GameFinder {
         String st = "playable".equals(e.status) ? (es ? "probado: jugable" : "tested: playable")
                 : "bring-up".equals(e.status) ? (es ? "perfil nuevo, sin probar a fondo" : "new profile, not fully tested") : (es ? "tiene perfil" : "has a profile");
         r.addView(Ui.small(a, e.console + " · " + st + " · " + e.id));
+        String worked = HistoryCard.summary(a, e.id);   // 3DECKER-NX: the game's history, before the player has it
+        if (worked != null) {
+            TextView w = Ui.text(a, worked, 13, R.color.bn_accent, 600);
+            Drawable h = HistoryCard.icon(a, "history", Ui.col(a, R.color.bn_accent));
+            if (h != null) {
+                h.setBounds(0, 0, Ui.dp(a, 16), Ui.dp(a, 16));
+                w.setCompoundDrawablesRelative(h, null, null, null);
+                w.setCompoundDrawablePadding(Ui.dp(a, 6));
+            }
+            Ui.add(r, w, 4);
+            r.setMinimumHeight(Ui.dp(a, 48));
+            r.setClickable(true);
+            r.setFocusable(true);
+            r.setBackground(dev.peanuts.ui.ThemeParts.pressable(a, dev.peanuts.ui.ThemeParts.Part.ROW, android.graphics.Color.TRANSPARENT, Ui.dp(a, 10), 0, 0));
+            r.setContentDescription(e.name + ", " + e.console + ". " + worked + ". " + dev.peanuts.ui.Lang.any(a, "Opens what has been worked on in this game"));
+            r.setOnClickListener(dev.peanuts.ui.Feel.button(v -> HistoryCard.open(a, e.id, e.name, e.console, null)));
+        }
         return r;
     }
 

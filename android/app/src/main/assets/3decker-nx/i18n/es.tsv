@@ -4984,3 +4984,17 @@ An unsigned build kit is a kit file no official kits release names, from someone
 Download {} on another device, copy it to this one, then pick it here. It is in the kits release on GitHub: Open that page.	Descarga {} en otro dispositivo, cópialo a este y luego elígelo aquí. Está en la publicación de kits en GitHub: abre esa página.
 {} comes from its makers' site, {}. Download it there, then open the download with Add mod, or share it with 3decker-NX.	{} viene del sitio de sus creadores, {}. Descárgalo allí y luego abre la descarga con Agregar mod, o compártela con 3decker-NX.
 The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from the kits release on GitHub.	La app ahora es más pequeña: ya no lleva las listas de shaders de todos los juegos. Una compilación nueva necesita el kit de compilación del juego, un archivo pequeño de la publicación de kits en GitHub.
+
+# 3DECKER-NX: each game's history (HistoryCard: the game page's card, its full list, ¿Funciona mi juego?). Short labels with a number or a kind are in the code (Lang.pick)
+What has been worked on in this game	Lo que se ha trabajado en este juego
+What has been worked on	Lo que se ha trabajado
+See the change	Ver el cambio
+Is something still happening in this game?	¿Sigue pasando algo en este juego?
+Report it	Repórtalo
+Still happening? Report it	¿Sigue pasando? Repórtalo
+You have to build the game again.	Hay que preparar el juego de nuevo.
+No changes for this game yet. Did you find a problem? Report it	Aún no hay cambios para este juego. ¿Encontraste un problema? Repórtalo
+Opens what has been worked on in this game	Abre lo que se ha trabajado en este juego
+Search the changes (water, crash, fps…)	Busca en los cambios (agua, cierre, fps…)
+Nothing of this kind for your phone yet.	Nada de este tipo todavía para tu teléfono.
+Nothing of this kind yet.	Nada de este tipo todavía.

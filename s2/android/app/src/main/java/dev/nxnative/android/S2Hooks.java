@@ -31,6 +31,9 @@ public final class S2Hooks {
     /** Send a report (the crash notice's button, the game page's Report this game): the app's report form with what this launcher knows (ExitWatch.reportFacts:
      *  title, name, version, gpu, driver, log, and kind=crash with the crash_* lines on the notice). Null in Asterwake's own build: Share log only */
     public static volatile BiConsumer<android.app.Activity, java.util.Map<String, String>> report;
+    /** A game's card "What has been worked on in this game" (the app's HistoryCard, its history.tsv): the activity and {title ID, name, the game's Report
+     *  it (a Runnable, or null)}; a null view for none. Null in Asterwake's own build */
+    public static volatile BiFunction<android.app.Activity, Object[], View> history;
 
     /** text, or s as it is when the app gave none (Asterwake's own build) */
     static String t(Context c, String s) {

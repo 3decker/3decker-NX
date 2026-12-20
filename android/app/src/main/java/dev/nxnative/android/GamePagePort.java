@@ -51,6 +51,7 @@ public final class GamePagePort {
         f.savesLine = UserSaves.several(a, g) ? UserSaves.saveOf(a, g, "save").replace(" of " + g.name, "") : null;
         f.meta = done -> GameMeta.loadControl(new File(g.gameDir), Edition.control(a, g), m -> done.meta(m.icon, m.version, m.publisher));
         f.sheet = dev.peanuts.ui.GameSheet.forPage(a, g.titleId, g.name);   // PEANUTS: its Build area
+        f.historyBadge = historyBadge(a, g);   // 3DECKER-NX
         String area = dev.peanuts.ui.GamePage.area(g.titleId);
         String was = tab();
         harvesting = true;
@@ -81,21 +82,39 @@ public final class GamePagePort {
         f.scanned = true;
         f.built = false;
         f.sheet = dev.peanuts.ui.GameSheet.forPage(a, g.titleId, g.name);
+        f.historyBadge = historyBadge(a, g);   // 3DECKER-NX
         dev.peanuts.ui.GameSheet sheet = f.sheet;
         if (f.missing == null) f.recCard = () -> withAbout(a, g, sheet.versionToBuild(), null);   // 3DECKER-NX: About this game (GameAbout) with the version a build takes
         dev.peanuts.ui.GamePage.lay(a, content, f);
     }
 
-    /** 3DECKER-NX: the game's About this game card (GameAbout) over below, in one column; null when neither is there */
+    /**
+     * 3DECKER-NX: the game's About this game card (GameAbout), then what has been worked on in it (HistoryCard), over below, in one column; null when none
+     * is there
+     */
     private static android.view.View withAbout(MainActivity a, Game g, long have, android.view.View below) {
         android.view.View about = GameAbout.card(a, g, have);
-        if (about == null) return below;
-        if (below == null) return about;
+        android.view.View history = Profile.of(g.titleId) != null || !HistoryStore.of(a, g.titleId).isEmpty()
+                ? HistoryCard.card(a, g.titleId, g.name, "Switch 1", report(a, g)) : null;
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(about);
-        Ui.add(col, below, 10);
-        return col;
+        for (android.view.View v : new android.view.View[] {about, history, below}) if (v != null) Ui.add(col, v, col.getChildCount() == 0 ? 0 : 10);
+        if (col.getChildCount() == 0) return null;
+        return col.getChildCount() == 1 ? detach(col) : col;
+    }
+
+    private static android.view.View detach(LinearLayout col) {
+        android.view.View v = col.getChildAt(0);
+        col.removeView(v);
+        return v;
+    }
+
+    /** 3DECKER-NX: the report form for this game (the page's Report this game), for the history's Report it */
+    private static Runnable report(MainActivity a, Game g) { return () -> FeedbackFlow.pick(a, g); }
+
+    /** 3DECKER-NX: the header's "Improved in 1.5.5" (HistoryCard.badge) */
+    private static java.util.function.Supplier<android.view.View> historyBadge(MainActivity a, Game g) {
+        return () -> HistoryCard.badge(a, g.titleId, g.name, "Switch 1", report(a, g));
     }
 
     /** Whether the game is one of upstream's list (its page has upstream's rows) */

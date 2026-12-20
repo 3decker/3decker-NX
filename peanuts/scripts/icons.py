@@ -271,6 +271,12 @@ ICONS = {
                ("s", "M8.40 5.38A4.7 4.7 0 0 0 8.40 11.42M15.60 5.38A4.7 4.7 0 0 1 15.60 11.42M5.70 4.15A7.6 7.6 0 0 0 5.70 12.65M18.30 4.15A7.6 7.6 0 0 1 18.30 12.65"),
                ("k", "M9.9 8.4a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z")],
 
+    # 3DECKER-NX: a game's history (dev.nxnative.android.HistoryCard): the kinds of change. "history" is the card's, "star" nuevo, "picture"
+    # gráficos, "sound" sonido and "controller" controles; these three are arreglo, rendimiento and estabilidad
+    "wrench": [("s", "M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16v4h4l5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.5-.5-.5-2.5Z"), ("k", circle(6.6, 17.4, 1.1))],
+    "bolt": [("s", "M13 3 5 13.5h6L10 21l8-10.5h-6Z"), ("k", "M11.6 8.4 9.4 11.6h2.6Z")],
+    "shield": [("s", "M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6Z"), ("k", "M12 7.2l3.6 1.45v3.1c0 2.4-1.5 4.3-3.6 5.2Z")],
+
     # Peanuts Online (the game page's tile and area, consent, Who can join)
     "globe": [("s", circle(12, 12, 8.5)), ("s", "M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5Z")],
 

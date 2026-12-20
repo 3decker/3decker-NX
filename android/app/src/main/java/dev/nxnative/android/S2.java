@@ -49,6 +49,11 @@ final class S2 {
             java.util.function.BiConsumer<Activity, java.util.Map<String, String>> report = FeedbackFlow::switch2;
             h.getField("report").set(null, report);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.e("3decker-NX", "[RED] Switch 2 side's look", e); }
+        try {   // What has been worked on in this game, on a Switch 2 game's page (HistoryCard, the same history.tsv); a module made before it has no such field
+            java.util.function.BiFunction<Activity, Object[], android.view.View> history =
+                    (act, x) -> HistoryCard.card(act, (String) x[0], (String) x[1], "Switch 2", (Runnable) x[2]);
+            Class.forName(HOOKS).getField("history").set(null, history);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w("3decker-NX", "Switch 2 side has no history hook: " + e); }
     }
 
     static void open(Activity from) {

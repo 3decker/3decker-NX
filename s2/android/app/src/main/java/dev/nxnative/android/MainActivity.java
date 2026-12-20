@@ -2120,6 +2120,17 @@ public final class MainActivity extends Activity {
         if (noProfile == null)
             pack.addView(new Ui.Setting(this, "📲", Tx.s(R.string.common_import_pack), v -> PackUi.importPick(this, g)).value(Tx.s(R.string.home_a_zip_or_a_pack)).chevron(this).view);
         pack.addView(new Ui.Setting(this, "📁", Tx.s(R.string.common_folders), v -> Folders.dialog(this, g)).value(Tx.s(R.string.common_game_pack_and_save_folders)).chevron(this).view);
+        java.util.function.BiFunction<android.app.Activity, Object[], View> history = S2Hooks.history;   // 3DECKER-NX: what has been worked on in this game (S2Hooks.history)
+        if (history != null) {
+            Runnable rep = S2Hooks.report == null ? null : () -> {
+                java.util.function.BiConsumer<android.app.Activity, java.util.Map<String, String>> r = S2Hooks.report;
+                if (r != null) r.accept(this, ExitWatch.gameFacts(this, g.titleId, g.name, LogProvider.newest(this, g.titleId)));
+            };
+            try {
+                View hv = history.apply(this, new Object[] {g.titleId, g.name, rep});
+                if (hv != null) Ui.add(content, hv, 16);
+            } catch (RuntimeException e) { android.util.Log.w("3decker-NX", "history card: " + e); }
+        }
         Ui.add(content, Ui.section(this, Tx.s(R.string.home_more)), 16);
         LinearLayout more = Ui.add(content, Ui.listCard(this), 6);
         if (noProfile == null && Shortcuts.supported(this))
