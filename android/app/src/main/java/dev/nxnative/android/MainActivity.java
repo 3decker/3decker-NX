@@ -1637,6 +1637,8 @@ public final class MainActivity extends Activity {
         File save = Folders.save(this, g);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);
         box.text("Your saves and the game's settings stay" + (save != null ? " (" + save.getPath() + ")" : "") + ".");
+        boolean savesInApp = savesInApp(g, save);   // 3DECKER-NX: saves in the app's own storage go when the app is uninstalled
+        if (savesInApp) box.note("Your saves live inside the app: uninstalling the app deletes them. Back up saves keeps a copy outside the app.");
         TextView says = box.text("");
         List<android.widget.CheckBox> boxes = new ArrayList<>();
         List<GameFiles.Item> order = new ArrayList<>();
@@ -1666,13 +1668,15 @@ public final class MainActivity extends Activity {
             }
             all.setOnCheckedChangeListener((b, on) -> { if (!quiet[0]) for (android.widget.CheckBox x : mine) x.setChecked(on); });
         }
-        AlertDialog d = Ui.sheet(this, "Remove " + g.name + "?", box)
-                .setPositiveButton("Remove from list", (x, w) -> {
+        dev.peanuts.ui.Sheet sheet = Ui.sheet(this, "Remove " + g.name + "?", box);
+        sheet.setPositiveButton("Remove from list", (x, w) -> {
                     List<GameFiles.Item> ticked = new ArrayList<>();
                     for (int k = 0; k < boxes.size(); k++) if (boxes.get(k).isChecked()) ticked.add(order.get(k));
                     if (ticked.isEmpty()) dropEntry(g); else deleteGame(g, r, fs, plan, ticked);
                 })
-                .setNegativeButton("Cancel", null).create();
+                .setNegativeButton("Cancel", null);
+        if (savesInApp) sheet.setNeutralButton("Back up saves", (x, w) -> SaveUi.backup(this, g));
+        AlertDialog d = sheet.create();
         sum[0] = () -> {
             List<GameFiles.Item> ticked = new ArrayList<>();
             for (int k = 0; k < boxes.size(); k++) if (boxes.get(k).isChecked()) ticked.add(order.get(k));
@@ -1694,6 +1698,17 @@ public final class MainActivity extends Activity {
         });
         sum[0].run();
         d.show();
+    }
+
+    /** 3DECKER-NX: whether the game's save is in the app's own storage (Android/data/<package>, which uninstalling the app deletes) and holds a file */
+    private boolean savesInApp(Game g, File save) {
+        if (save == null) return false;
+        try {
+            String root = AppStorage.root(this).getCanonicalPath() + File.separator;
+            if (!save.getCanonicalPath().startsWith(root)) return false;
+        } catch (IOException e) { return false; }
+        for (File p : SaveStore.parts(save).values()) { String[] l = p.list(); if (l != null && l.length > 0) return true; }
+        return false;
     }
 
     /** v moved in by dp under its group's box */

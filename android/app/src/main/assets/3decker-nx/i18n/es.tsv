@@ -3545,3 +3545,4 @@ Deleting {}…	Borrando {}…
 {} deleted. {} freed.	{} borrado. {} liberados.
 Not everything was deleted	No se borró todo
 {} is in the build queue: remove it from the queue first.	{} está en la cola de compilación: quítalo de la cola primero.
+Your saves live inside the app: uninstalling the app deletes them. Back up saves keeps a copy outside the app.	Tus partidas viven dentro de la app: desinstalar la app las borra. Respaldar partidas guarda una copia fuera de la app.
