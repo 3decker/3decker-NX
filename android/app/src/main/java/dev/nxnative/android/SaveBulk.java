@@ -62,6 +62,8 @@ final class SaveBulk {
                 .value("One .zip with every game's save, in a place you pick").chevron(a).view);
         box.row(new Ui.Setting(a, "📥", "Import from another emulator", v -> { d[0].dismiss(); importPick(a); })
                 .value("Eden, yuzu, Citron or Sudachi: pick its save folder, and the app finds your games' saves").chevron(a).view);
+        box.row(new Ui.Setting(a, "🛟", "Backups before updates", v -> { d[0].dismiss(); UpdateSavesUi.sheet(a); })
+                .value("Your saves are copied before each in-app update").chevron(a).view);   // UpdateSavesUi
         d[0] = Ui.sheet(a, "Saves of every game", box).setNegativeButton("Close", null).show();
     }
 
@@ -69,6 +71,7 @@ final class SaveBulk {
     static boolean documentResult(MainActivity a, int request, Uri doc) {
         if (request == PICK_EMULATOR) { scan(a, doc); return true; }
         if (request == CREATE_ALL) { export(a, doc); return true; }
+        if (request == UpdateSavesUi.CREATE_COPY) { UpdateSavesUi.copy(a, doc); return true; }
         return false;
     }
 

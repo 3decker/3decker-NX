@@ -3886,3 +3886,20 @@ Android did not let it start in the background: open the app and tap Resume	Andr
 the app was updated with other shader tools: the shaders are translated again	la app se actualizó con otras herramientas de shaders: los shaders se traducen de nuevo
 Not started yet.	Todavía no empezó.
 Interrupted at {}	Interrumpido en {}
+Copying your saves before the update	Copiando tus partidas antes de la actualización
+Backing up saves	Respaldando partidas
+Saves backed up: {}	Partidas respaldadas: {}
+Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	No se respaldaron las partidas: {} es más de 2 GB. Expórtalas en Ajustes, Biblioteca, Partidas de todos los juegos.
+Saves not backed up	Partidas no respaldadas
+The copy of your saves could not be written. Your saves were only read, never changed.	No se pudo escribir la copia de tus partidas. Tus partidas solo se leyeron, nunca se cambiaron.
+Install anyway	Instalar de todos modos
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U) se copian a un .zip en {}
+The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.	Se guardan las 3 más recientes. Desinstalar la app borra esta carpeta: guarda antes una copia en otro lugar. Las partidas de 3DS quedan en la carpeta que elegiste en Azahar.
+No backup yet. The next update makes one.	Todavía no hay copias. La próxima actualización hará una.
+Tap to save a copy	Toca para guardar una copia
+Backups before updates	Copias de partidas antes de actualizar
+Your saves are copied before each in-app update	Tus partidas se copian antes de cada actualización desde la app
+Copy saved	Copia guardada
+Copy not saved	Copia no guardada
+The .zip could not be written there.	No se pudo escribir el .zip ahí.
+Your saves are copied first to {}	Antes se copian tus partidas a {}

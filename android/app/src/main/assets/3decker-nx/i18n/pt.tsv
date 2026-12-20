@@ -3997,3 +3997,20 @@ Android did not let it start in the background: open the app and tap Resume	o An
 the app was updated with other shader tools: the shaders are translated again	o app foi atualizado com outras ferramentas de shaders: os shaders são traduzidos de novo
 Not started yet.	Ainda não começou.
 Interrupted at {}	Interrompido em {}
+Copying your saves before the update	Copiando seus saves antes da atualização
+Backing up saves	Fazendo backup dos saves
+Saves backed up: {}	Backup dos saves feito: {}
+Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	Backup dos saves não feito: {} passa de 2 GB. Exporte-os em Configurações, Biblioteca, Saves de todos os jogos.
+Saves not backed up	Backup dos saves não feito
+The copy of your saves could not be written. Your saves were only read, never changed.	Não foi possível gravar a cópia dos seus saves. Seus saves só foram lidos, nunca alterados.
+Install anyway	Instalar mesmo assim
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U) are copied to one .zip in {}	Antes de cada atualização pelo app, seus saves (Switch, Switch 2, GameCube e Wii, Wii U) são copiados para um .zip em {}
+The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.	Ficam os 3 mais recentes. Desinstalar o app apaga esta pasta: salve antes uma cópia em outro lugar. Os saves de 3DS ficam na pasta que você escolheu no Azahar.
+No backup yet. The next update makes one.	Ainda não há cópias. A próxima atualização fará uma.
+Tap to save a copy	Toque para salvar uma cópia
+Backups before updates	Cópias dos saves antes de atualizar
+Your saves are copied before each in-app update	Seus saves são copiados antes de cada atualização pelo app
+Copy saved	Cópia salva
+Copy not saved	Cópia não salva
+The .zip could not be written there.	Não foi possível gravar o .zip ali.
+Your saves are copied first to {}	Seus saves são copiados antes para {}

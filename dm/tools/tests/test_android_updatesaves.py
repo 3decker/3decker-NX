@@ -1,0 +1,25 @@
+"""The save backup before an in-app update (UpdateSaves.java with android/app/src/jvmtest's UpdateSavesJvmTest; UpdateSavesUi runs it on the phone): the
+backup's name, which ones stay, the size cap, the .zip. The JVM part is skipped without a JDK."""
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+SRC = REPO / 'android/app/src/main/java/dev/nxnative/android/UpdateSaves.java'
+TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/UpdateSavesJvmTest.java'
+
+
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class UpdateSavesJvm(unittest.TestCase):
+    def test_jvm(self):
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), str(TEST)], check=True, capture_output=True, text=True)
+            r = subprocess.run(['java', '-cp', d, 'dev.nxnative.android.UpdateSavesJvmTest'], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.strip(), 'ok')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -355,7 +355,8 @@ public final class UpdatePage extends Activity {
                 break;
             case READY:
                 words("Downloaded and checked", "Android asks once. Then the app closes, and the next start is " + o.version + ".");
-                buttons(main("Install", () -> Updates.install(this)), other("Later", this::finish));
+                PUi.add(state, PUi.small(this, Lang.any(this, "Your saves are copied first to {}").replace("{}", dev.nxnative.android.UpdateSavesUi.folder(this).getPath())), 6);   // 3DECKER-NX: UpdateSavesUi
+                buttons(main("Install", this::install), other("Later", this::finish));
                 break;
             case INSTALLING:
                 words(Updates.asks() ? "Android asks you now" : "Handing it to Android", Updates.asks() ? "Confirm the installation there. Nothing is installed without your yes." : "The download is checked once more.");
@@ -375,7 +376,7 @@ public final class UpdatePage extends Activity {
         words(p.why.title, p.text);
         boolean check = Updates.failedIn() == Updates.Phase.CHECKING, install = Updates.failedIn() == Updates.Phase.INSTALLING;
         if (!check && !install && Updates.done() > 0 && Updates.done() < Updates.total()) progress();
-        Runnable again = check ? () -> { if (source != null) Updates.check(this, source); } : install ? () -> Updates.install(this) : () -> Updates.download(this, false);
+        Runnable again = check ? () -> { if (source != null) Updates.check(this, source); } : install ? this::install : () -> Updates.download(this, false);
         String word = check ? "Check again" : install ? "Install" : Updates.done() > 0 ? "Go on" : "Try again";
         View page = o != null && o.page != null ? other("Open release page", () -> Updates.openPage(this)) : null;
         switch (p.why.next) {
@@ -389,6 +390,12 @@ public final class UpdatePage extends Activity {
                 else buttons(main(word, again), p.why == Problem.Why.ABORTED || p.why == Problem.Why.GAME_RUNS ? null : page);
                 break;
         }
+    }
+
+    /** 3DECKER-NX: Install, the saves backed up first (UpdateSavesUi, once a process for the version) */
+    private void install() {
+        Offer o = Updates.offer();
+        dev.nxnative.android.UpdateSavesUi.beforeInstall(this, o == null ? null : o.version, () -> Updates.install(this));
     }
 
     /** The Builds page, as a build's notification opens it */
