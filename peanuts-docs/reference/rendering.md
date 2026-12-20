@@ -2177,7 +2177,7 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 
 - **Symptom:** Android kills the game before its first frame while Preparing shaders stays on one program. Memory can grow rapidly even with one worker.
 - **Cause:** The profile pairs can include programs the game never draws. A single compile in the driver can consume the remaining RAM. The memory floor is checked between programs and the in-flight list only helps after a failed launch.
-- **Fix:** A profile can select `DM_VK_PSO_DRAW_ONLY=1` to use the low-memory path at any RAM size. `prep_full` in `engine/gfx/vk_android/vka_pso.c` then leaves out the profile lists and speculative work at `nvnProgramSetShaders`. Draw misses still populate the device's learned list for the next launch. Existing learned entries and pipeline keys are kept. First use can stall, and a shader that a draw actually needs still goes through the driver. `DM_VK_PSO_PREP=2` forces the full lists.
+- **Fix:** A profile can select `DM_VK_PSO_DRAW_ONLY=1` to use the low-memory path at any RAM size. `prep_full` in `dm/gfx/vk_android/vka_pso.c` then leaves out the profile lists and speculative work at `nvnProgramSetShaders`. Draw misses still populate the device's learned list for the next launch. Existing learned entries and pipeline keys are kept. First use can stall, and a shader that a draw actually needs still goes through the driver. `DM_VK_PSO_PREP=2` forces the full lists.
 - **Found on:** Splatoon 3 12.0.1, AYN Thor (12 GB), Turnip 27.0.0-R2. The in-flight slot stayed on pair 4 (zero-based) as process RSS rose from 1,419,316 to 4,115,340 KiB in 1.2 seconds with one worker.
 
 ### Preparing shaders waits for detached prewarm workers before guest entry (Android)
@@ -2213,8 +2213,8 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 
 - **Symptom:** A request for a new view reports `the table is full (64 pairs)` on every launch. The image can still have free slots in its own format list.
 - **Cause:** All formats and sizes shared a fixed array. Once it filled, the replay could neither learn another pair nor read one past the first 64 in `vk_view_formats.txt`.
-- **Fix:** The cache in `engine/gfx/vk_android/vka_tex_fmt.c` grows on demand. Loading and learning use the same insertion rule, keeping the per-image limit and the order of the pairs. The image allocation keys hold the full format list including the base format and its twin.
-- **Found on:** [Tears of the Kingdom](../../games/0100F2C0115B6000/README.md), [issue #2350](https://github.com/igawa6/peanuts-native/issues/2350). The log shows VkFormat 37 over 64 at 192x192 and 48x48. The connection to missing effects remains unverified.
+- **Fix:** The cache in `dm/gfx/vk_android/vka_tex_fmt.c` grows on demand. Loading and learning use the same insertion rule, keeping the per-image limit and the order of the pairs. The image allocation keys hold the full format list including the base format and its twin.
+- **Found on:** [Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md), [issue #2350](https://github.com/igawa6/peanuts-native/issues/2350). The log shows VkFormat 37 over 64 at 192x192 and 48x48. The connection to missing effects remains unverified.
 
 ### A fifth learned view format left out of the image on the Vulkan replay
 
@@ -2486,14 +2486,14 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 ### Packed 10-10-10-2 integer and scaled vertex attribute formats (Android)
 
 - **Symptom:** `[RED] vk: vertex attribute format 0x3e is not mapped`, dropping or misreading vertex attributes using `NVN_FORMAT_RGB10A2UI` (or `RGB10A2I`, `RGB10A2_UI2F`, `RGB10A2_I2F`).
-- **Cause:** `vin_format()` in `engine/gfx/vk_android/vka_draw.c` lacked mappings for NVN formats `0x3E` (`RGB10A2UI`), `0x6A` (`RGB10A2I`), `0x6B` (`RGB10A2_UI2F`), and `0x6C` (`RGB10A2_I2F`).
+- **Cause:** `vin_format()` in `dm/gfx/vk_android/vka_draw.c` lacked mappings for NVN formats `0x3E` (`RGB10A2UI`), `0x6A` (`RGB10A2I`), `0x6B` (`RGB10A2_UI2F`), and `0x6C` (`RGB10A2_I2F`).
 - **Fix:** map `0x3E` / `0x6A` / `0x6B` / `0x6C` to `VK_FORMAT_A2B10G10R10_{UINT,SINT,USCALED,SSCALED}_PACK32` in `vin_format()`, with full `want` / `*retype` / `*changed` handling.
 - **Found on:** MLB The Show 26 (`0100AA7024094000`, 1.0.17, SDK 19.3.11; AYN Thor with Turnip T30; profile follows in a separate PR).
 
 ### Command-buffer handle binds over 32 handles
 
 - **Symptom:** `[RED] bind handle count 119` or `[RED] bind handle count 121` flooded across frames, with the game's texture/image binds dropped.
-- **Cause:** NVN allows binding up to 128 handles in a single `nvnCommandBufferBindTextures` / `BindTexturesDeferred` / `BindImages` call, while `bind_handles` in `engine/gfx/nvn/nvn_record.c` rejected any count over 32 (`p_bind_handles` holds 32 handles).
+- **Cause:** NVN allows binding up to 128 handles in a single `nvnCommandBufferBindTextures` / `BindTexturesDeferred` / `BindImages` call, while `bind_handles` in `dm/gfx/nvn/nvn_record.c` rejected any count over 32 (`p_bind_handles` holds 32 handles).
 - **Fix:** `bind_handles` and `nvnCommandBufferBindTexturesDeferred` split counts above 32 into back-to-back 32-handle `p_bind_handles` records (`bind_handles_one`), keeping the 280-byte record and capture format unchanged. The accepted range follows the replay's tables (`vka_bind.h`): textures `first + n <= 256` (combined 0-127, separate from `NVN_SEPTEX_SLOT0`), samplers `first + n <= 128`, images `first + n <= 32`. A bind past its table logs `[RED] <texture|sampler|image> bind of stage S first F count N: the host keeps L, the part past it is dropped` (first 8 times) and binds only the part that fits (`bind_handles_clamp`); the replay (`OP_BIND_SAMP` / `OP_BIND_IMG` in `vka_draw.c`) logs a `VRED_ONCE` line for any record that still falls outside its table.
 - **Found on:** MLB The Show 26 (`0100AA7024094000`, 1.0.17, SDK 19.3.11; 35,846 dropped 119/121-handle binds eliminated on AYN Thor with Turnip T30; profile follows in a separate PR).
 

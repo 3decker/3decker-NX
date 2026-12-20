@@ -555,7 +555,7 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Symptom:** A first launch succeeds. Later launches compile saved pipeline keys while the game loads, and Android can close the process before the title screen.
 - **Cause:** Below `DM_VK_PREWARM_MEM_MB` the first worker kept compiling the ordinary list. Those keys came from earlier runs and may never be needed in this one. Unlike a frame waiting for a pipeline, this work can stop.
 - **Fix:** In `vka_pso.c` the last worker now has the same half-threshold as the single compute warmer. Below it, stop the group between keys, including workers waiting for memory. Waiting for memory to return on every thread could block guest entry. The list survives, and a draw can still build its pipeline. Drivers warming only learned keys keep their full threshold.
-- **Found on:** [Kirby Star Allies](../../games/01007E3006DDA000/README.md), [#1756](https://github.com/igawa6/peanuts-native/issues/1756). On AYN Thor, raising the threshold above device memory reproduced the first worker taking all 32 keys, then none after the change. The reported 8 GB Android termination remains unverified.
+- **Found on:** [Kirby Star Allies](../../dm/games/01007E3006DDA000/README.md), [#1756](https://github.com/igawa6/peanuts-native/issues/1756). On AYN Thor, raising the threshold above device memory reproduced the first worker taking all 32 keys, then none after the change. The reported 8 GB Android termination remains unverified.
 
 ### Long driver compiles at once fill the process's memory maps (Android)
 

@@ -196,7 +196,7 @@ A decoder hands out as many outputs as it has slots, and while every slot is tak
 - **Symptom:** the opening movie stays black behind moving subtitles. Audio continues and the decoder hands out pictures.
 - **Cause:** the player clears each output texture on the GPU before decoding into it. The Vulkan replay treated those textures as GPU-owned forever, so `gpb_tex_write_region` discarded every full picture from `nvn_host_write_texture`.
 - **Fix:** a complete WriteTexels on a standalone single-level, single-layer color image replaces the old GPU contents. Queue the new texels through the normal region upload path. Partial writes and views cannot replace the whole image.
-- **Found on:** [Skyward Sword HD](../../games/01002DA013484000/README.md) 1.0.1, [#1630](https://github.com/igawa6/peanuts-native/issues/1630). The game cleared three 1920×1080 images before the first picture.
+- **Found on:** [Skyward Sword HD](../../dm/games/01002DA013484000/README.md) 1.0.1, [#1630](https://github.com/igawa6/peanuts-native/issues/1630). The game cleared three 1920×1080 images before the first picture.
 
 ### SDK 4's `movie::Buffer` has no sync object
 
