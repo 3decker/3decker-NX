@@ -369,7 +369,7 @@ final class HomeShelf extends ViewGroup implements FocusGlide.Part {
     private void describe() {
         if (covers.isEmpty()) return;
         CharSequence d = listener.describe(sel);
-        setContentDescription(d + ", " + (sel + 1) + " of " + covers.size());
+        setContentDescription(d + ", " + Lang.of(getContext(), sel + 1, covers.size()));
     }
 
     @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {

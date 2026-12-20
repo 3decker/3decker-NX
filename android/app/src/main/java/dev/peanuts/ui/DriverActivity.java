@@ -440,7 +440,7 @@ public final class DriverActivity extends Activity {
     private View release(Release r, String phone, Map<String, String> from) {
         LinearLayout card = PUi.card(this);
         card.setPadding(PUi.dp(this, 18), PUi.dp(this, 12), PUi.dp(this, 12), PUi.dp(this, 12));
-        String when = (r.prerelease ? "Pre-release, " : "") + day(r.date);
+        String when = (r.prerelease ? Lang.any(this, "Pre-release") + ", " : "") + day(this, r.date);
         TextView notes = null;
         Button toggle = null;
         if (!r.notes.trim().isEmpty()) {
@@ -463,7 +463,7 @@ public final class DriverActivity extends Activity {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.addView(PUi.text(this, r.title, 17, R.color.bn_text, 700));
-            col.addView(PUi.small(this, when + ", " + r.assets.size() + " files."));
+            col.addView(PUi.small(this, when + ", " + r.assets.size() + " " + Lang.any(this, "files") + "."));
             head.addView(col, PUi.weight());
             if (toggle != null) head.addView(toggle);
             card.addView(head);
@@ -484,7 +484,7 @@ public final class DriverActivity extends Activity {
         col.addView(title != null ? PUi.text(this, title, 17, R.color.bn_text, 700) : PUi.text(this, a.name, 15, R.color.bn_text, 600));
         String gpus = DriverMatch.words(a.gpus);
         boolean other = DriverMatch.otherGpu(a.gpus, phone);
-        col.addView(PUi.small(this, (when != null ? when + ", " : "") + mb(a.size) + (gpus.isEmpty() ? "." : ", for " + gpus + ".")));
+        col.addView(PUi.small(this, (when != null ? when + ", " : "") + mb(a.size) + (gpus.isEmpty() ? "." : ", " + Lang.any(this, "for") + " " + gpus.replace(" and ", " " + Lang.any(this, "and") + " ") + ".")));
         boolean installed = from.containsKey(a.url);
         boolean mine = job != null && job.url.equals(a.url);
         if (other) PUi.add(col, PUi.status(this, "Not made for this phone's " + DriverPort.gpu(), R.color.bn_danger), 2);
@@ -682,8 +682,8 @@ public final class DriverActivity extends Activity {
     private static String mb(long bytes) { return bytes >= 1 << 20 ? String.format(Locale.US, "%.1f MB", bytes / 1048576.0) : String.format(Locale.US, "%.0f KB", bytes / 1024.0); }
 
     /** "2026-08-17T12:38:01Z" → "17 Aug 2026" */
-    private static String day(String date) {
-        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)); }
+    private static String day(android.content.Context c, String date) {   // 3DECKER-NX: the month in the app's language
+        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", Lang.translated(c) ? Locale.forLanguageTag(Lang.lang(c)) : Locale.ENGLISH)); }
         catch (RuntimeException e) { return date; }
     }
 

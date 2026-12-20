@@ -1821,7 +1821,7 @@ public final class Library {
         focusRing(p, PUi.col(a, R.color.bn_tint));
         p.setFocusable(true);
         p.setClickable(true);
-        p.setContentDescription("Continue " + r.name());
+        p.setContentDescription(Lang.any(a, "Continue") + " " + r.name());
         p.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); if (!open || !dev.peanuts.GameReturn.resume(a)) play(r); });
         p.setOnKeyListener(shoulders);
         track(p, "continue", null);
@@ -1916,7 +1916,7 @@ public final class Library {
     /** A cover's words for TalkBack with its place in the list, as the strip says it: "…, Grid, 3 of 12" */
     private String placed(Cover k) {
         Integer at = gridPos.get(k.r.id());
-        return at == null || showNow.isEmpty() ? k.description() : k.description() + ", " + HomeViews.NAMES[view] + ", " + (at + 1) + " of " + showNow.size();
+        return at == null || showNow.isEmpty() ? k.description() : k.description() + ", " + Lang.any(a, HomeViews.NAMES[view]) + ", " + Lang.of(a, at + 1, showNow.size());
     }
 
 
@@ -1940,7 +1940,7 @@ public final class Library {
         tab.setBackground(PUi.ripple(a, PUi.round(Color.TRANSPARENT, PUi.dp(a, 12), 0, 0)));
         tab.setClickable(true);
         tab.setSelected(on);
-        tab.setContentDescription(label + (on ? ", tab, selected" : ", tab"));
+        tab.setContentDescription(label + ", " + Lang.any(a, "tab") + (on ? ", " + Lang.any(a, "selected") : ""));
         return tab;
     }
 
@@ -2308,7 +2308,7 @@ public final class Library {
         BuildQueue.Item qi;
         Runnable tap, hold;
 
-        String description() { return name + ", " + state + (fresh ? ", new" : "") + (companion ? ", companion installed" : ""); }
+        String description() { return name + ", " + Lang.any(a, String.valueOf(state)) + (fresh ? ", " + Lang.any(a, "new") : "") + (companion ? ", " + Lang.any(a, "companion installed") : ""); }   // 3DECKER-NX: in the app's language (the walker leaves a list with an English word in it)
 
         /** Y: Stop on a running build, Remove from queue on a waiting one, while the bottom screen offers them; else the long press */
         Runnable second() {

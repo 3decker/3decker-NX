@@ -152,6 +152,9 @@ public final class Lang {
     }
 
     /** The words for a text the code makes itself: the Spanish one when Spanish shows */
+    /** "3 of 20" in the app's language (a spoken position: a card in a list, a tab) */
+    public static String of(Context c, int i, int n) { return i + " " + any(c, "of") + " " + n; }
+
     public static String pick(Context c, String en, String esText) { return spanish(c) ? esText : any(c, en); }   // 3DECKER-NX: any (the table's {} rows too: a text made from parts), not t
 
     /** 3DECKER-NX: a text the code makes from parts, written in each language (Portuguese and Spanish as given, English otherwise) */
@@ -357,6 +360,7 @@ public final class Lang {
         if (i <= 0 || m.containsKey(d)) return whole;
         String a = d.substring(0, i), rest = d.substring(i + 2);
         String ea = m.get(a), er = cached(rest, m);
+        if (ea == null && a.length() <= 40) ea = pattern(a, m);   // 3DECKER-NX: a short first sentence made from parts ("Update 1.5.4", "About, 3decker-NX")
         if (ea == null && er == null) return whole;
         return (ea != null ? ea : a) + ". " + (er != null ? er : rest);
     }

@@ -3694,3 +3694,18 @@ Installed and picked {}	Instalado y elegido {}
 This phone's GPU is {}. Look for drivers made for Adreno {}.	La GPU de este teléfono es {}. Busca drivers hechos para Adreno {}.
 This phone's GPU is {}. Check each release's supported GPUs.	La GPU de este teléfono es {}. Revisa las GPU compatibles de cada versión.
 {}, {} files.	{}, {} archivos.
+of	de
+new	nuevo
+companion installed	acompañante instalado
+tab	pestaña
+selected	seleccionada
+Pre-release	Versión previa
+files	archivos
+for	para
+and	y
+Build needed about {} to {} min	Falta compilar, unos {} a {} min
+Build needed under 1 min	Falta compilar, menos de 1 min
+Build needed about {} h	Falta compilar, unas {} h
+Update {}	Actualización {}
+Version {} is available, {}	La versión {} está disponible, {}
+About, {}	Acerca de, {}
