@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 3DECKER-NX: Christmas's icon (logo variant 1, Santa's hat): the logo at 80 % so the hat stays inside the mask, the hat 14 px lower than on the design -->
+<!-- 3DECKER-NX: Christmas's icon (logo variant 1, Santa's hat): the logo at 80 %, the hat smaller and lower (tdx_season_hat_icon): all inside the 66 dp safe zone -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:left="10.8dp" android:right="10.8dp" android:top="10.8dp" android:bottom="10.8dp">
         <bitmap android:src="@drawable/tdx_icon_fg" android:gravity="fill" />
     </item>
-    <item android:drawable="@drawable/tdx_season_hat" android:left="10.8dp" android:right="10.8dp" android:top="13.6dp" android:bottom="8dp" />
+    <item android:drawable="@drawable/tdx_season_hat_icon" android:left="10.8dp" android:right="10.8dp" android:top="10.8dp" android:bottom="10.8dp" />
 </layer-list>

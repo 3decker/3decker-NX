@@ -45,6 +45,30 @@ class Wiring(unittest.TestCase):
         self.assertIn('"dev.nxnative.android." + alias', seasonal)
         self.assertIn('PackageManager.DONT_KILL_APP', seasonal)
 
+    def test_icon_inside_the_safe_zone(self):
+        """The phone's icon and the launch screen take the logo at 80 % and only the *_icon overlays, made for the 66 dp safe zone (One UI draws a
+        foreground past its mask): every confetti piece's corners and the hats' tips within 132 px of the centre of the 432 px icon"""
+        import math
+        res = APP / 'peanuts/res/drawable'
+        for f in ('ic_launcher_xmas_foreground', 'ic_launcher_newyear_foreground', 'tdx_splash_xmas', 'tdx_splash_newyear'):
+            xml = (res / f'{f}.xml').read_text(encoding='utf-8')
+            for d in re.findall(r'@drawable/(tdx_season_\w+)', xml):
+                self.assertTrue(d.endswith('_icon') or d == 'tdx_season_snow', f'{f}: {d}')
+            self.assertEqual(set(re.findall(r'android:(?:left|right|top|bottom)="([\d.]+)dp"', xml)), {'10.8'}, f)
+        conf = (APP / 'main/res/drawable/tdx_season_confetti_icon.xml').read_text(encoding='utf-8')
+        pieces = re.findall(r'rotation="(\d+)" android:pivotX="(\d+)" android:pivotY="(\d+)"', conf)
+        self.assertGreaterEqual(len(pieces), 6)
+        for rot, x, y in pieces:
+            a, x, y = math.radians(int(rot)), int(x), int(y)
+            for dx, dy in ((0, 0), (10, 0), (0, 16), (10, 16)):
+                px, py = x + dx * math.cos(a) - dy * math.sin(a), y + dx * math.sin(a) + dy * math.cos(a)
+                self.assertLess(math.hypot(px - 216, py - 216) * 0.8, 128, (rot, x, y))
+        for f, (cx, cy, r) in (('tdx_season_hat_icon', (278, 40, 15)), ('tdx_season_partyhat_icon', (232, 22, 11))):
+            xml = (APP / f'main/res/drawable/{f}.xml').read_text(encoding='utf-8')
+            self.assertIn('android:pivotX="216" android:pivotY="112" android:scaleX="0.8" android:scaleY="0.8" android:translateY="30"', xml)
+            X, Y = 216 + (cx - 216) * 0.8, 112 + (cy - 112) * 0.8 + 30
+            self.assertLess((math.hypot(X - 216, Y - 216) + r * 0.8) * 0.8, 128, f)
+
     def test_never_in_a_game(self):
         """Home builds the effects; the game's screens and processes never name them"""
         for f in (APP / 'main/java').rglob('*.java'):
