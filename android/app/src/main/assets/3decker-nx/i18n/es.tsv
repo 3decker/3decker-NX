@@ -4024,3 +4024,12 @@ Skip query waits	Saltar esperas de consultas
 Skip hidden layers	Saltar capas ocultas
 battery low	batería baja
 battery saver	ahorro de batería
+# Overlay rows and the game menu (Hud, InGamePanel, GameMenu)
+1% low	1 % más bajo
+CPU clock	Reloj de CPU
+Temp	Temp.
+RAM	RAM
+low	baja
+Today {}	Hoy {}
+Yesterday {}	Ayer {}
+Playing for {}	Jugando desde hace {}

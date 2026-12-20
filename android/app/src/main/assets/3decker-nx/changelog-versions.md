@@ -2,6 +2,7 @@
 
 ## 1.5.5 (sin publicar)
 
+- El menú de pausa y el indicador de rendimiento ya salen en español y portugués («Hoy 18:41», «Jugando desde hace…», «Batería», «Energía», «Reloj de CPU»…). El reporte del menú de pausa tiene su icono.
 - Con el Fold abierto, el engranaje de Ajustes ya no queda fuera de la barra de arriba: con varias consolas se usa el botón «Consolas», como con el teléfono cerrado.
 - **Juegos de Switch 2, reportes:** el aviso de cierre de un juego de Switch 2 tiene ahora el botón «Enviar reporte», que abre el mismo formulario que en Switch 1 (qué pasó, «¿Funciona en otra app?», el registro de esa partida adjunto y limpio) con el juego, su versión, «Switch 2», el driver y la causa del cierre ya puestos, y lo envía sin cuenta de GitHub. Antes solo estaba «Compartir registro», que abre el menú de compartir de Android con los archivos (sigue ahí). La página de cada juego de Switch 2 tiene también «Reportar este juego». Sin probar todavía en un teléfono.
 - **Juegos de Switch 2, driver Turnip:** en teléfonos Adreno (como el Galaxy Z Fold6), si el Turnip de la app de Switch 2 ya estaba instalado, una actualización que no lo trae ya no lo borra ni deja los juegos en el driver del sistema (con el de Qualcomm, Mario Kart World se cerraba al compilar shaders): ese Turnip sigue siendo el predeterminado y el recomendado. Sin probar todavía en un teléfono.

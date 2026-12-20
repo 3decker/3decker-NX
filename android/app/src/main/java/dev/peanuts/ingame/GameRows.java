@@ -196,7 +196,7 @@ public final class GameRows extends LinearLayout {
         if (startedAt <= 0) return "";
         long min = (android.os.SystemClock.elapsedRealtime() - startedAt) / 60000;
         if (min < 1) return "Just started";
-        if (min < 60) return "Playing for " + min + " min";
-        return "Playing for " + (min / 60) + " h" + (min % 60 > 0 ? " " + (min % 60) + " min" : "");
+        if (min < 60) return dev.peanuts.ui.Lang.any(getContext(), "Playing for {}").replace("{}", min + " min");
+        return dev.peanuts.ui.Lang.any(getContext(), "Playing for {}").replace("{}", (min / 60) + " h" + (min % 60 > 0 ? " " + (min % 60) + " min" : ""));
     }
 }

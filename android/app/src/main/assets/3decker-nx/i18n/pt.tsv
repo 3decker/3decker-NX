@@ -4135,3 +4135,12 @@ Skip query waits	Pular esperas de consultas
 Skip hidden layers	Pular camadas ocultas
 battery low	bateria fraca
 battery saver	economia de bateria
+# Overlay rows and the game menu (Hud, InGamePanel, GameMenu)
+1% low	1 % mais baixo
+CPU clock	Clock da CPU
+Temp	Temp.
+RAM	RAM
+low	baixa
+Today {}	Hoje {}
+Yesterday {}	Ontem {}
+Playing for {}	Jogando há {}

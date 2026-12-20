@@ -145,33 +145,33 @@ public final class Hud {
             rows.add(h);
         }
         float low = n >= 10 ? FrameStats.onePercentLowFps(frames, n) : Float.NaN;
-        if (low1 && !Float.isNaN(low)) rows.add(row(0, "1% low", fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
-        if (ft) rows.add(row(0, "Frame", fmt("%.1f ms", rate[2]), -1, pace));
+        if (low1 && !Float.isNaN(low)) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "1% low"), fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
+        if (ft) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "Frame"), fmt("%.1f ms", rate[2]), -1, pace));
         if (has.test("gpu")) {
             String gpuVal = gpuText(rate[5], fresh);
-            if (!gpuVal.isEmpty()) rows.add(row(0, "GPU", gpuVal, -1, 0));
+            if (!gpuVal.isEmpty()) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "GPU"), gpuVal, -1, 0));
         }
         // the main cluster's clock cap (Overlay.mainCap), not its load: never coloured, as a cap is not a fault (the fps, frame and graph show when it slows the game)
-        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, "CPU clock", fmt("%.0f%%", cap * 100f), -1, 0));
+        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "CPU clock"), fmt("%.0f%%", cap * 100f), -1, 0));
         if (has.test("soc")) {
             int t = SocTemp.celsius();
-            if (t != SocZones.NONE) rows.add(row(1, "Temp", t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
+            if (t != SocZones.NONE) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Temp"), t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
         }
         if (has.test("power")) {
             // on USB power the battery's current is what goes in or out of it, not what the game draws (a full Fold6 on a charger read +1 W to +35 W on one screen):
             // no figure then, only the state
             float w = power(c, charging);
-            if (charging) rows.add(row(1, "Power", dev.peanuts.ui.Lang.any(c, batLevel >= 100 ? "Plugged in" : "Charging"), IconSpan.POWER, 0));
-            else if (!Float.isNaN(w)) rows.add(row(1, "Power", fmt("%.1f W", w), IconSpan.POWER, 0));
+            if (charging) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Power"), dev.peanuts.ui.Lang.any(c, batLevel >= 100 ? "Plugged in" : "Charging"), IconSpan.POWER, 0));
+            else if (!Float.isNaN(w)) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Power"), fmt("%.1f W", w), IconSpan.POWER, 0));
         }
         if (has.test("battery") && batLevel >= 0) {
             int lv = FrameStats.batteryLevel(batTemp);   // the battery's own temperature shows only when it is the problem, as in the pill
-            rows.add(row(1, "Battery", (lv > 0 && !Float.isNaN(batTemp) ? fmt("%.0f° ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
+            rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Battery"), (lv > 0 && !Float.isNaN(batTemp) ? fmt("%.0f° ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
         }
         if (has.test("memory")) {
             // Game: the app's own resident memory; RAM: the phone's used / total (" low" when it runs short)
-            if (rss >= 0) rows.add(row(1, "Game", fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
-            if (memTotal > 0) rows.add(row(1, "RAM", fmt("%.1f / %.1f GB", (memTotal - memAvail) / GIB, memTotal / GIB) + (memLow ? " low" : ""), IconSpan.RAM,
+            if (rss >= 0) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Game"), fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
+            if (memTotal > 0) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "RAM"), fmt("%.1f / %.1f GB", (memTotal - memAvail) / GIB, memTotal / GIB) + (memLow ? " " + dev.peanuts.ui.Lang.any(c, "low") : ""), IconSpan.RAM,
                     FrameStats.ramLevel(memTotal - memAvail, memTotal, memLow)));
         }
         String drv = driver;
@@ -431,7 +431,7 @@ public final class Hud {
             float low = FrameStats.onePercentLowFps(frames, n);
             if (low1 && !Float.isNaN(low)) {
                 s.append('\u2002');
-                put(s, "1% low", GREY, SECONDARY_SIZE, false);
+                put(s, dev.peanuts.ui.Lang.any(c, "1% low"), GREY, SECONDARY_SIZE, false);
                 put(s, String.format(Locale.ROOT, "%.0f", low), secondary(FrameStats.lowLevel(low, target)), SECONDARY_SIZE, false);
             }
         }
@@ -454,7 +454,7 @@ public final class Hud {
             int lv = FrameStats.ramLevel(memTotal - memAvail, memTotal, memLow);
             if (has.test("memory") || lv > 0) {
                 icon(d, IconSpan.RAM, lv);
-                put(d, String.format(Locale.ROOT, "%.1f GB", (memTotal - memAvail) / GIB) + (memLow ? " low" : ""), secondary(lv), SECONDARY_SIZE, false);
+                put(d, String.format(Locale.ROOT, "%.1f GB", (memTotal - memAvail) / GIB) + (memLow ? " " + dev.peanuts.ui.Lang.any(c, "low") : ""), secondary(lv), SECONDARY_SIZE, false);
             }
         }
         if (s.length() > 0 && d.length() > 0) s.append(s.length() > chipEnd ? '\u2003' : '\u2002');   // both groups: an em space, twice the room between items, so they read without a line (after the frame rate segment alone, its own tint sets it apart)
