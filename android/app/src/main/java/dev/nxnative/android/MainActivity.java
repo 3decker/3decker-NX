@@ -558,6 +558,8 @@ public final class MainActivity extends Activity {
                     .value("A new option, a change or a fix: sent to the developer").chevron(this).view);
             help.addView(new Ui.Setting(this, "💬", "Help chat", v -> openLink(SuggestIdea.helpUrl(this)))
                     .value("Answers to common questions, and a way to ask the developer").chevron(this).view);
+            help.addView(new Ui.Setting(this, "📊", "Game compatibility", v -> openLink(SuggestIdea.compatUrl(this)))
+                    .value("Which games work, and on which GPUs, from players' reports").chevron(this).view);
         }
         if (Gc.present()) {   // 3DECKER-NX: Dolphin's own RetroAchievements (GameCube and Wii; Azahar has none)
             String[] ra = Gc.achievements(this);

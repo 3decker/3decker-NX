@@ -21,6 +21,12 @@ final class SuggestIdea {
         return HELP_URL + "?lang=" + (l.isEmpty() ? "en" : l);
     }
 
+    /** The compatibility table the Worker builds from the reports (worker/compat.js), in the app's language */
+    static String compatUrl(Context c) {
+        String l = dev.peanuts.ui.Lang.lang(c);
+        return HELP_URL.replaceAll("/help$", "/compat") + "?lang=" + (l.isEmpty() ? "en" : l);
+    }
+
     /** What the idea carries about the phone: model, GPU, Android and app version (no account, file or folder) */
     static String device(Context c) {
         String gpu = GpuGl.name() != null ? GpuGl.name() : Prefs.of(c).getString(LightMode.GPU_KEY, "");
