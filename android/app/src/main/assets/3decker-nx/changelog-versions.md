@@ -1,5 +1,28 @@
 # Changelog de 3decker-NX
 
+## 1.5.7 (sin publicar)
+
+**Resumen:** tocar un juego abre su página (con una opción para volver a jugar directo); la información en pantalla muestra el uso real del CPU; Kingdom Hearts y MARVEL Cosmic Invasion eligen solos el driver que les funciona.
+
+### Nuevo
+- **Tocar un juego abre su página:** en el inicio, en la lista de Switch 2 y en Todas las consolas, tocar un juego abre su página, donde está el botón **Jugar**. Mantén pulsado para jugar al instante. Si prefieres lo de antes, activa **Ajustes › Biblioteca › Tocar un juego lo inicia**. **Continuar** siempre juega directo.
+- **Página para juegos de GameCube, Wii, Wii U y 3DS:** en Todas las consolas, sus juegos tienen ahora una página con su portada, la consola, el tiempo jugado, **Jugar**, **Favorito** y **Ajustes del emulador**.
+- **Uso de CPU en la información en pantalla:** una fila nueva muestra cuánto CPU usa el juego de verdad y, entre paréntesis, la parte del juego más ocupada: si esa llega a 100 %, es el CPU lo que frena el juego. La fila que antes decía «Reloj de CPU» ahora se llama **Límite de CPU**: es la velocidad máxima que el teléfono permite, no el uso. Que marque 100 % es bueno: significa que el teléfono no está bajando la velocidad por calor.
+- **Avisos de la preparación en tu idioma:** las notificaciones de «Preparando…» y «está listo para jugar» ya salen en español y portugués.
+
+### Mejoras por juego
+- **Kingdom Hearts (los cuatro) y MARVEL Cosmic Invasion:** con un driver de Qualcomm 886.6 o más nuevo instalado, el juego lo usa solo; si no lo tienes, su página te dice que lo instales. Con el driver Turnip A6xx/A7xx P1 se cierran al empezar.
+
+### Qué hacer al actualizar
+- Si quieres que tocar un juego lo inicie como antes, activa **Ajustes › Biblioteca › Tocar un juego lo inicia**.
+
+### Por probar
+Ya probado en un teléfono (Galaxy Z Fold6): tocar un juego en el inicio y en Todas las consolas (Switch 1 y Switch 2), la opción para jugar directo, la fila de uso de CPU, y que Kingdom Hearts y MARVEL Cosmic Invasion arranquen solos con el 886.6. También 75 segundos de Paper Mario: La Puerta Milenaria, Princess Peach Showtime!, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario Galaxy y Super Mario RPG: los seis a 60 fps. Lo demás todavía no:
+- La página de juegos de GameCube, Wii, Wii U y 3DS (no había juegos de esas consolas en el teléfono de pruebas): si la usas, cuéntanos.
+
+### Problemas conocidos
+- Ninguno nuevo.
+
 ## 1.5.6 (2026-12-20)
 
 **Resumen:** si el equipo de 3decker-NX te pregunta algo sobre un reporte, ahora te llega una notificación; «compilar» pasa a llamarse «preparar» en toda la app; Pikmin 3 Deluxe ya no se cierra tras ver varios videos.

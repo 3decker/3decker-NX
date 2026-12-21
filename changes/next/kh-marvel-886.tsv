@@ -1,0 +1,9 @@
+games	010090C022978001 010090C022978002 010090C022978003 010090C022978004 010059D020C26000
+kind	estabilidad
+status	arreglado
+tier	gama alta
+driver	Qualcomm
+reports	-
+es	Con un driver de Qualcomm 886.6 o más nuevo instalado, el juego lo usa solo; si no lo tienes, su página te dice que lo instales. Con el Turnip A6xx/A7xx P1 se cerraba al empezar.
+pt	Com um driver Qualcomm 886.6 ou mais novo instalado, o jogo o usa sozinho; se você não tiver, a página dele diz para instalar. Com o Turnip A6xx/A7xx P1 ele fechava ao começar.
+en	With a Qualcomm 886.6 or newer driver installed, the game uses it by itself; without one, its page says to install one. On the Turnip A6xx/A7xx P1 build it closed at start.

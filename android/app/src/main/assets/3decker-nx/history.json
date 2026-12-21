@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.5.7",
+   "date": "-"
+  },
+  {
    "version": "1.5.6",
    "date": "2026-12-20"
   },
@@ -1812,6 +1816,46 @@
   }
  },
  "entries": [
+  {
+   "id": "1.5.7-tocar-abre-pagina",
+   "version": "1.5.7",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Tocar un juego abre su página, donde está Jugar; Ajustes › Biblioteca › Tocar un juego lo inicia vuelve a lo de antes. Los juegos de GameCube, Wii, Wii U y 3DS tienen página en Todas las consolas.",
+    "pt": "Tocar num jogo abre a página dele, onde está Jogar; Configurações › Biblioteca › Tocar num jogo o inicia volta ao de antes. Os jogos de GameCube, Wii, Wii U e 3DS têm página em Todos os consoles.",
+    "en": "Tapping a game opens its page, where Play is; Settings › Library › Tap a game to play it brings the old tap back. GameCube, Wii, Wii U and 3DS games have a page in All consoles."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.5.7-kh-marvel-886",
+   "version": "1.5.7",
+   "date": "-",
+   "games": [
+    "010090C022978001",
+    "010090C022978002",
+    "010090C022978003",
+    "010090C022978004",
+    "010059D020C26000"
+   ],
+   "kind": "estabilidad",
+   "status": "arreglado",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "Con un driver de Qualcomm 886.6 o más nuevo instalado, el juego lo usa solo; si no lo tienes, su página te dice que lo instales. Con el Turnip A6xx/A7xx P1 se cerraba al empezar.",
+    "pt": "Com um driver Qualcomm 886.6 ou mais novo instalado, o jogo o usa sozinho; se você não tiver, a página dele diz para instalar. Com o Turnip A6xx/A7xx P1 ele fechava ao começar.",
+    "en": "With a Qualcomm 886.6 or newer driver installed, the game uses it by itself; without one, its page says to install one. On the Turnip A6xx/A7xx P1 build it closed at start."
+   },
+   "driver": "Qualcomm"
+  },
   {
    "id": "1.5.6-rabbids-mezcla-mali",
    "version": "1.5.6",
