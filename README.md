@@ -125,7 +125,7 @@ What it adds over Peanuts Native:
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
 
-**Coming in 1.5.7 (not released yet).** Tapping a game's tile opens its page (Settings › Library › *Tap a game to play it* brings the old tap back); GameCube, Wii, Wii U and 3DS games get a page in All consoles; the overlay shows the game's real **CPU use** (the old "CPU clock" row was the clock limit, now labelled *CPU limit*); the four Kingdom Hearts games and MARVEL Cosmic Invasion pick Qualcomm's 886.6 or newer driver by themselves; build notifications in Spanish and Portuguese. Also run for 75 seconds on the Galaxy Z Fold 6 with the 1.5.7 test build, all at 60 fps: Paper Mario: The Thousand-Year Door, Princess Peach Showtime!, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario Galaxy, Super Mario RPG and Super Mario 3D All-Stars (menu).
+**New in 1.5.7 (December 21, 2026).** Tapping a game's tile opens its page (Settings › Library › *Tap a game to play it* brings the old tap back); GameCube, Wii, Wii U and 3DS games get a page in All consoles; the overlay shows the game's real **CPU use** (the old "CPU clock" row was the clock limit, now labelled *CPU limit*); the four Kingdom Hearts games and MARVEL Cosmic Invasion pick Qualcomm's 886.6 or newer driver by themselves; build notifications in Spanish and Portuguese. Also run for 75 seconds on the Galaxy Z Fold 6 with the 1.5.7 test build, all at 60 fps: Paper Mario: The Thousand-Year Door, Princess Peach Showtime!, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario Galaxy, Super Mario RPG and Super Mario 3D All-Stars (menu).
 
 **New in 1.5.4 to 1.5.6 (December 2026).**
 

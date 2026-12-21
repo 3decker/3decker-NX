@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.5.7 (sin publicar)
+## 1.5.7 (2026-12-21)
 
 **Resumen:** tocar un juego abre su página (con una opción para volver a jugar directo); la información en pantalla muestra el uso real del CPU; Kingdom Hearts y MARVEL Cosmic Invasion eligen solos el driver que les funciona.
 
