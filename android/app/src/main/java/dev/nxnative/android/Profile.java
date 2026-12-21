@@ -645,10 +645,21 @@ final class Profile {
             return "These game files hold only the Switch game. This app version runs " + other.name + ", which they do not hold. Dump the game again with its "   // PEANUTS: build text in the player's words (0.1.8)
                     + "Nintendo Switch 2 Edition upgrade, then add the new game files.";
         if (titleId != null && titleId.startsWith("04") && s2Present())   // 3DECKER-NX: a Switch 2 game this side has no profile of: the Switch 2 side may run it
-            return (name == null || name.isEmpty() || name.equals(titleId) ? "This Switch 2 game (" + titleId + ")" : name) + " runs on the Switch 2 side of this app: "
-                    + "tap Switch 2 at the top of Home and add its game files there.";
+            return name == null || name.isEmpty() || name.equals(titleId)   // one template each, so both translate
+                    ? "This Switch 2 game (" + titleId + ") runs on the Switch 2 side of this app: tap Switch 2 at the top of Home and add its game files there."
+                    : name + " runs on the Switch 2 side of this app: tap Switch 2 at the top of Home and add its game files there.";
+        if (titleId != null && titleId.startsWith("04") && !s2Present()) {   // 3DECKER-NX: the Legacy and Mali APKs have no Switch 2 side: say which APK runs it
+            if (name == null || name.isEmpty() || name.equals(titleId))
+                return "This is a Nintendo Switch 2 game (" + titleId + "). Switch 2 games run only in the standard APK, on a Snapdragon phone with Android 12 or later: "
+                        + "this app version (Legacy or Mali) has no Switch 2 side.";
+            return name + " is a Nintendo Switch 2 game. Switch 2 games run only in the standard APK, on a Snapdragon phone with Android 12 or later: "
+                    + "this app version (Legacy or Mali) has no Switch 2 side.";
+        }
         String notAdded = kitNotAdded(titleId);   // PEANUTS: a game the build kit index names and does not add (a profile with code): say why
-        if (notAdded != null) return "This app version does not include " + (name == null || name.isEmpty() || name.equals(titleId) ? "this game, " + titleId : name) + ": " + notAdded + ".";
+        if (notAdded != null) {
+            if (name == null || name.isEmpty() || name.equals(titleId)) return "This app version does not include this game, " + titleId + ": " + notAdded + ".";   // 3DECKER-NX: one template each, so both translate
+            return "This app version does not include " + name + ": " + notAdded + ".";
+        }
         return notIncluded(titleId, name);
     }
 
@@ -668,7 +679,9 @@ final class Profile {
     static String notIncluded(String titleId, String name) {
         String region = otherRegionText(titleId, name);   // 3DECKER-NX
         if (region != null) return region;
-        return "This app version does not include " + (name == null || name.isEmpty() || name.equals(titleId) ? "this game, " + titleId : name) + ". Install an app version that includes it.";   // PEANUTS: build text in the player's words (0.1.8)
+        if (name == null || name.isEmpty() || name.equals(titleId))   // 3DECKER-NX: one template each, so "this game" translates too
+            return "This app version does not include this game, " + titleId + ". Install an app version that includes it.";
+        return "This app version does not include " + name + ". Install an app version that includes it.";   // PEANUTS: build text in the player's words (0.1.8)
     }
 
     /**

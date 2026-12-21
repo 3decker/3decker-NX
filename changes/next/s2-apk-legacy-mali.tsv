@@ -1,0 +1,10 @@
+games	-
+area	consolas
+kind	arreglo
+status	arreglado
+tier	todas
+reports	-
+es	Agregar un juego de Switch 2 en la versión Legacy o Mali ahora explica que esos juegos solo corren en la APK estándar (Snapdragon con Android 12 o más nuevo), en vez de un aviso a medias en inglés.
+pt	Adicionar um jogo de Switch 2 na versão Legacy ou Mali agora explica que esses jogos só rodam no APK padrão (Snapdragon com Android 12 ou mais novo), em vez de um aviso pela metade em inglês.
+en	Adding a Switch 2 game in the Legacy or Mali version now explains that those games run only in the standard APK (Snapdragon with Android 12 or later), instead of a half-English notice.
+source	player screenshot: Mario Kart World in a Legacy/Mali APK showed "no incluye this game"; Profile.missing names the standard APK and its templates are split so Lang translates them

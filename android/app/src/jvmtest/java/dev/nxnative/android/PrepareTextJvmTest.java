@@ -155,9 +155,13 @@ public final class PrepareTextJvmTest {
         // PEANUTS end
 
         // The trigger: a job of a game this APK does not include gets one sentence and no Retry
-        String missing = Profile.missing("0400A3A01EE4C000", "Pokemon Pokopia");
+        String missing = Profile.missing("0100A3A01EE4C000", "Pokemon Pokopia");
         check(missing.equals("This app version does not include Pokemon Pokopia. Install an app version that includes it."), "Profile.missing: " + missing);
-        check(Profile.missing("0400A3A01EE4C000", null).startsWith("This app version does not include this game, 0400A3A01EE4C000."), "Profile.missing without a name: its title ID is all there is to name it");
+        check(Profile.missing("0100A3A01EE4C000", null).startsWith("This app version does not include this game, 0100A3A01EE4C000."), "Profile.missing without a name: its title ID is all there is to name it");
+        // 3DECKER-NX: a Switch 2 title in an APK without the Switch 2 side (the JVM has none, as Legacy and Mali) names the APK that runs it
+        String s2 = Profile.missing("0400A3A01EE4C000", "Pokemon Pokopia");
+        check(s2.startsWith("Pokemon Pokopia is a Nintendo Switch 2 game. Switch 2 games run only in the standard APK"), "Profile.missing, Switch 2 in Legacy or Mali: " + s2);
+        check(Profile.missing("0400A3A01EE4C000", null).startsWith("This is a Nintendo Switch 2 game (0400A3A01EE4C000)."), "the same without a name");
         check(Profile.missing("040074A01BF12000", "Donkey Kong Bananza") == null, "a game the APK has");
         f = PrepareText.notIncluded(missing);
         check(f.fix.equals(PrepareText.FIX_NONE) && f.text.equals(missing), "not included: nothing to retry");
