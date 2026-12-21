@@ -18,6 +18,7 @@
 #include "a32_bridge.h"
 #include "a32_hostsigs.h"   /* generated at build time from dm/host's HLE_FORCE declarations (dm/tools/a32/hostsigs.py) */
 #include "a32_load.h"
+#include "a32_low.h"
 #include "a32_start.h"
 
 static a32_rt g_rt; static a32_os g_os; static a32_ctx g_main;
@@ -393,6 +394,9 @@ uint64_t a32_thunk_call(uint64_t i, const uint64_t *x) {
 /* ---- the game's other threads (svc CreateThread / StartThread): their entries run through the a32 runtime ---- */
 static void *low_stack(size_t size);
 static void low_stack_free(void *stack, size_t size);
+static a32_low g_low;   /* the host's memory below 4 GB (a32_low.h) */
+static uint32_t low_reserve(uint32_t size);
+static uint32_t low_heap_top(uint32_t size, uint32_t *got);
 static pthread_mutex_t g_tlr_mu = PTHREAD_MUTEX_INITIALIZER;
 static void thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {
     a32_ctx *c = calloc(1, sizeof *c);
@@ -435,6 +439,7 @@ int a32_pack_is(const char *dir) {
 void a32_app_preload(const char *dir, const char **names, int n) {
     dm_set_module_dir(dir);   /* the pack: its shader library (vka_shader.c) and the rewriter's tables are read there */
     where_start();
+    a32_low_init(&g_low, (uint32_t)sysconf(_SC_PAGESIZE), 4u << 20, low_reserve, low_heap_top);
     g_rt.bridge_lo = a32_mem_reserve(0x10000, 0x10000);
     if (!g_rt.bridge_lo) die("a32: no room below 4 GB for the bridge page");
     g_rt.bridge_hi = g_rt.bridge_lo + 0xFFF0; g_rt.stop_pc = g_rt.bridge_lo + 0xFFF0;
@@ -476,25 +481,32 @@ void a32_app_preload(const char *dir, const char **names, int n) {
 }
 
 /* A host stack below 4 GB for each thread that runs the game's code: host functions hand pointers to their locals to the game's functions (the audio renderer's
-   parameter copy, hle_audren.c), which a 32-bit address reaches only there. A guard page below it; never given back (1 MB for each thread the game makes) */
-/* 3DECKER-NX: stacks of threads that ended (hle_thread.c joins them first), reused for the next thread of the same size before more is reserved */
-enum { LOW_POOL = 64 };
-static struct { void *p; size_t size; } low_pool[LOW_POOL];
-static int low_pool_n;
-static pthread_mutex_t low_pool_mu = PTHREAD_MUTEX_INITIALIZER;
-static void low_stack_free(void *stack, size_t size) {
-    pthread_mutex_lock(&low_pool_mu);
-    if (low_pool_n < LOW_POOL) { low_pool[low_pool_n].p = stack; low_pool[low_pool_n].size = size; low_pool_n++; }   // a full pool keeps the stack reserved, as before
-    pthread_mutex_unlock(&low_pool_mu);
+   parameter copy, hle_audren.c), which a 32-bit address reaches only there. 3DECKER-NX: from a32_low.c, which gives back and reuses blocks of any size (stacks
+   of threads that ended, hle_thread.c joins them first) and takes the top of the heap region the game left unused when no free range below 4 GB has room */
+static uint32_t low_reserve(uint32_t size) { return a32_mem_reserve(size, 0x10000u); }
+static uint32_t low_heap_top(uint32_t size, uint32_t *got) {
+    uint32_t at = a32_os_heap_take(&g_os, size, 8u << 20, got);
+    if (at) LOG("a32: host memory below 4 GB: %u MB taken from the top of the heap region (the game set %u MB; %u MB of the region left, %u MB taken in all)",
+                *got >> 20, g_os.heap_size >> 20, g_os.heap_max >> 20, g_os.heap_taken >> 20);
+    return at;
 }
+/* what holds the low 4 GB, for a report when it is full */
+static void low_report(size_t asked) {
+    a32_low_stats s = a32_low_stats_get(&g_low);
+    static a32_gap gap[256]; int ng = a32_mem_gaps(gap, 256); uint64_t gfree = 0;
+    for (int i = 0; i < ng; i++) gfree += gap[i].hi - gap[i].lo;
+    LOG("a32: below 4 GB, asked %zu KB: heap region %#x+%u MB (game set %u MB, %u MB taken for the host), stack region %u MB, alias %u MB, modules %d",
+        asked >> 10, g_os.heap_lo, g_os.heap_max >> 20, g_os.heap_size >> 20, g_os.heap_taken >> 20, g_os.stack_size >> 20, g_os.alias_size >> 20, g_rt.n_mods);
+    LOG("a32: host blocks: %u KB in use in %u blocks (most %u KB), %u KB reserved in %u pieces + %u KB from the heap top in %u, pool %u KB free in %u ranges (largest %u KB), %u refused",
+        s.used >> 10, s.used_n, s.peak >> 10, s.reserved >> 10, s.reserved_n, s.from_heap >> 10, s.from_heap_n, s.free_total >> 10, s.free_n, s.free_largest >> 10, s.fails);
+    LOG("a32: free below 4 GB: %llu KB in %d ranges, largest %u KB%s", (unsigned long long)(gfree >> 10), ng, ng ? (gap[0].hi - gap[0].lo) >> 10 : 0, ng ? ":" : "");
+    for (int i = 0; i < ng && i < 8; i++) LOG("a32:   %#x-%#x (%u KB)", gap[i].lo, gap[i].hi, (gap[i].hi - gap[i].lo) >> 10);
+}
+static void low_stack_free(void *stack, size_t size) { a32_low_put(&g_low, stack, size); }
 static void *low_stack(size_t size) {
-    pthread_mutex_lock(&low_pool_mu);
-    for (int i = 0; i < low_pool_n; i++)
-        if (low_pool[i].size == size) { void *p = low_pool[i].p; low_pool[i] = low_pool[--low_pool_n]; pthread_mutex_unlock(&low_pool_mu); return p; }
-    pthread_mutex_unlock(&low_pool_mu);
-    uint32_t lo = a32_mem_reserve((uint32_t)size + 0x10000u, 0x10000u);
-    if (!lo || a32_mem_commit(lo + 0x10000u, (uint32_t)size, PROT_READ | PROT_WRITE)) die("a32: no room below 4 GB for a thread's stack");
-    return (void *)(uintptr_t)(lo + 0x10000u);
+    void *p = a32_low_get(&g_low, size);
+    if (!p) { low_report(size); die("a32: no room below 4 GB for a thread's stack"); }
+    return p;
 }
 
 static void guest_main_body(int argc, char **argv);

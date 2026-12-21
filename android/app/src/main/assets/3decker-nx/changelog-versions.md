@@ -10,10 +10,12 @@
 
 ### Arreglos
 - **3DS en Todas las consolas:** la lista no mostraba los juegos de 3DS (decía «Ábrela para ver tus juegos» aunque ya la hubieras abierto) y los archivos .cia no salían nunca. Ahora salen con su nombre real y su carátula, y **Jugar** los abre en el emulador. Los títulos instalados dentro del emulador (como Checkpoint) siguen abriéndose desde la lista del propio 3DS.
+- **Pikmin 3 Deluxe se cerraba al crear la partida** («no room below 4 GB for a thread's stack»): los juegos de 32 bits ya reutilizan la memoria que el emulador usa por su cuenta y, si falta, toman la que el juego deja libre. Si aun así se cierra, el registro dice qué ocupa la memoria. Sin probar en un teléfono (no tenemos el juego): si lo juegas, cuéntanos.
 
 ### Por probar
 Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land y Super Mario Advance 4 (.cia) en Todas las consolas con su carátula, la página y **Jugar** (3D Land arranca); **Reportar este juego** con Mario Kart: Double Dash!! hasta la vista previa (no se envió); la pantalla de actualización en español. Lo demás todavía no:
 - Juegos de 3DS en .3ds o .cci: si los usas, cuéntanos.
+- Pikmin 3 Deluxe al crear la partida.
 
 ### Problemas conocidos
 - Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan: el emulador de 3DS no los admite. Al tocar **Jugar** en uno, la app ahora te lo explica en vez de abrir el emulador y cerrarse.

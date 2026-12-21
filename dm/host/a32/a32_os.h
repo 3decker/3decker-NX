@@ -8,6 +8,7 @@
 typedef struct a32_os {
     a32_rt *rt;
     uint32_t heap_lo, heap_max, heap_size;   /* heap region: reserved heap_max, committed heap_size (SetHeapSize) */
+    uint32_t heap_taken;                     /* 3DECKER-NX: taken from the heap region's top for the host (a32_os_heap_take); heap_max is what is left */
     uint32_t stack_lo, stack_size;           /* stack region (MapMemory destinations) */
     uint32_t alias_lo, alias_size;
     uint32_t tlr_lo, tlr_next, tlr_end;      /* ThreadLocalRegion pool */
@@ -20,5 +21,8 @@ int a32_os_init(a32_os *os, a32_rt *rt, uint32_t heap_max, uint32_t stack_size, 
 int a32_os_svc(a32_os *os, a32_ctx *c, uint32_t num);
 /* serves an instruction the translator left (the word at c->next_pc): 1 and c->next_pc advanced, or 0 */
 int a32_os_undef(a32_os *os, a32_ctx *c, uint32_t word);
+/* 3DECKER-NX: the top of the heap region for the host's own memory below 4 GB, when no free range has room: at least size bytes (at least min, whole 2 MB
+   blocks; *got of them), without access. Only once the game has set its heap, and only above it: heap_max (what GetInfo and SetHeapSize go by) shrinks. 0 if not */
+uint32_t a32_os_heap_take(a32_os *os, uint32_t size, uint32_t min, uint32_t *got);
 /* a new ThreadLocalRegion (0x200 bytes, zero) in guest memory: its address, 0 if the pool is full */
 uint32_t a32_os_tlr_new(a32_os *os);

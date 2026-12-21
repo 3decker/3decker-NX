@@ -1821,6 +1821,29 @@
  },
  "entries": [
   {
+   "id": "1.5.8-pikmin-partida-32bits",
+   "version": "1.5.8",
+   "date": "-",
+   "games": [
+    "0100F4C009322000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse al crear la partida: la app reutiliza su propia memoria y, si falta, toma la que el juego deja libre. Si aun así se cierra, el registro dice qué ocupa la memoria.",
+    "pt": "Não deve mais fechar ao criar o jogo salvo: o app reutiliza a própria memória e, se faltar, usa a que o jogo deixa livre. Se ainda fechar, o registro mostra o que ocupa a memória.",
+    "en": "Should no longer close when creating a save: the app reuses its own memory and, when short, takes what the game leaves free. If it still closes, the log shows what holds the memory."
+   },
+   "reports": [
+    80,
+    115,
+    116
+   ]
+  },
+  {
    "id": "1.5.7-tocar-abre-pagina",
    "version": "1.5.7",
    "date": "2026-12-21",

@@ -23,10 +23,29 @@ int a32_os_init(a32_os *os, a32_rt *rt, uint32_t heap_max, uint32_t stack_size, 
         munmap((void *)(uintptr_t)os->heap_lo, heap_max); if (os->stack_lo) munmap((void *)(uintptr_t)os->stack_lo, stack_size);
         return -1;
     }
-    if (!(os->tlr_lo = a32_mem_reserve(TLR_POOL, 0x10000)) || a32_mem_commit(os->tlr_lo, TLR_POOL, PROT_READ | PROT_WRITE)) return -1;
+    if (!(os->tlr_lo = a32_mem_reserve(TLR_POOL, 0x10000)) || a32_mem_commit(os->tlr_lo, TLR_POOL, PROT_READ | PROT_WRITE)) {   /* 3DECKER-NX: all given back, as above */
+        munmap((void *)(uintptr_t)os->heap_lo, heap_max); munmap((void *)(uintptr_t)os->stack_lo, stack_size); munmap((void *)(uintptr_t)os->alias_lo, alias_size);
+        if (os->tlr_lo) munmap((void *)(uintptr_t)os->tlr_lo, TLR_POOL);
+        return -1;
+    }
     os->tlr_next = os->tlr_lo; os->tlr_end = os->tlr_lo + TLR_POOL;
     a32_host_log("a32: heap %#x+%#x, stack region %#x+%#x, alias %#x+%#x", os->heap_lo, heap_max, os->stack_lo, stack_size, os->alias_lo, alias_size);
     return 0;
+}
+
+/* 3DECKER-NX: SetHeapSize and the host's taking of the heap region's top (a32_os_heap_take) */
+static pthread_mutex_t g_heap_mu = PTHREAD_MUTEX_INITIALIZER;
+
+uint32_t a32_os_heap_take(a32_os *os, uint32_t size, uint32_t min, uint32_t *got) {
+    uint32_t take = size > min ? size : min, at = 0;
+    take = (take + 0x1FFFFFu) & ~0x1FFFFFu;
+    pthread_mutex_lock(&g_heap_mu);
+    if (os->heap_size && take >= size && os->heap_max - os->heap_size >= take) {   /* only once the game has set its heap, and never into it */
+        os->heap_max -= take; at = os->heap_lo + os->heap_max; os->heap_taken += take;
+    }
+    pthread_mutex_unlock(&g_heap_mu);
+    if (got) *got = at ? take : 0;
+    return at;
 }
 
 uint32_t a32_os_tlr_new(a32_os *os) {
@@ -79,13 +98,14 @@ static int memory_svc(a32_os *os, a32_ctx *c, uint32_t num) {
     switch (num) {
     case 0x01:   /* SetHeapSize(size) -> r1 heap address */
         if (r[1] % 0x200000) { r[0] = R_INVALID_SIZE; return 1; }
-        if (r[1] > os->heap_max) { r[0] = R_OUT_OF_MEMORY; return 1; }
-        if (r[1] > os->heap_size && a32_mem_commit(os->heap_lo + os->heap_size, r[1] - os->heap_size, PROT_READ | PROT_WRITE)) { r[0] = R_OUT_OF_MEMORY; return 1; }
+        pthread_mutex_lock(&g_heap_mu);
+        if (r[1] > os->heap_max) { pthread_mutex_unlock(&g_heap_mu); r[0] = R_OUT_OF_MEMORY; return 1; }
+        if (r[1] > os->heap_size && a32_mem_commit(os->heap_lo + os->heap_size, r[1] - os->heap_size, PROT_READ | PROT_WRITE)) { pthread_mutex_unlock(&g_heap_mu); r[0] = R_OUT_OF_MEMORY; return 1; }
         if (r[1] < os->heap_size) {   /* shrinking: the memory goes back, zero when given again */
             void *at = (void *)(uintptr_t)(os->heap_lo + r[1]);
             mmap(at, os->heap_size - r[1], PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED, -1, 0);
         }
-        os->heap_size = r[1]; r[0] = R_OK; r[1] = os->heap_lo; return 1;
+        os->heap_size = r[1]; pthread_mutex_unlock(&g_heap_mu); r[0] = R_OK; r[1] = os->heap_lo; return 1;
     case 0x02: case 0x03:   /* SetMemoryPermission / SetMemoryAttribute: accepted, not enforced */
         r[0] = R_OK; return 1;
     case 0x04: {   /* MapMemory(dst, src, size): the SDK moves a thread's stack from the heap into the stack region */
