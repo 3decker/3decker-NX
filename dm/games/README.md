@@ -417,6 +417,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Rayman Legends: Definitive Edition](01005FF002E2A000/README.md) | `01005FF002E2A000` | 1.2 | 1.3.1 | Ubisoft's UbiArt Framework; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Alan Wake Remastered](0100623017A58000/README.md) | `0100623017A58000` | 1.0.1 | 13.3.0 | Remedy's engine (RFX / `.rmdp`), Havok, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Borderlands: Game of the Year Edition](010064800F66A000/README.md) | `010064800F66A000` | 1.0.2 | 9.3.0 | Unreal Engine 3 (package version 595), FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Little Nightmares II](010097100EDD6000/README.md) | `010097100EDD6000` | 1.4 | 10.4.1 | Unreal Engine 4 (project Helios), Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Little Nightmares III](010066101A55A000/README.md) | `010066101A55A000` | 1.2.1 | 20.5.27 | Unreal Engine 4.27.2, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
 | [BRAVELY DEFAULT Ⅱ](01006DC010326000/README.md) | `01006DC010326000` | 1.0.0 (base) | 10.4.0 | Unreal Engine 4.23, CRIWARE; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Fate/hollow ataraxia REMASTERED](010070E022546000/README.md) | `010070E022546000` | 1.0.2 | 16.2.6 | TYPE-MOON's Fuzz engine (`smash::fw`); profile from Polar (a Banana Native fork), untested here | OpenGL |

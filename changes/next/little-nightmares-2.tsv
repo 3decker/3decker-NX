@@ -1,0 +1,8 @@
+games	010097100EDD6000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Nuevo perfil: puedes prepararlo y probarlo. Aún no se ha jugado en la app; en otro emulador arranca y va a unos 30 fps con sonido.
+pt	Novo perfil: você pode prepará-lo e testá-lo. Ainda não foi jogado no app; em outro emulador ele inicia e roda a uns 30 fps com som.
+en	New profile: you can prepare it and try it. Not played in the app yet; in another emulator it boots and runs at about 30 fps with sound.
+source	Polar (hidayat077/Polar, MIT) 49df63ee1 + 60b600fc8: profile, shader tables (20,170 shaders), readiness bring-up

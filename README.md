@@ -111,8 +111,8 @@ What it adds over Peanuts Native:
 | Mortal Kombat 1 | `01006560184E6000` | New profile; tested on a Galaxy Z Fold 6 |
 | FIFA 23 Legacy Edition | `01001C8016B4E000` | 1.5.8: the preparation finds its encrypted shaders, and the game no longer closes at the start (menus and matches tested on a Galaxy Z Fold 6, and players report it on an Adreno 650 too) |
 | Yoshi and the Mysterious Book (Switch 2) | `0400245021D2C000` | Profile from Cherry Native, plus two graphics fixes; still missing characters |
-| Super Mario Galaxy | `010099C022B96000` | Runs on Android through guest Vulkan (the fixes below) and is in the app's game list; 1.5.8: the missing dialog boxes are back; 60 fps on a Galaxy Z Fold 6. This is the version to play: the copy inside Super Mario 3D All-Stars cannot run (see above) |
-| Super Mario Galaxy 2 | `0100FD8022DAA000` | The same as Super Mario Galaxy |
+| Super Mario Galaxy | `010099C022B96000` | Runs on Android through guest Vulkan (the fixes below) and is in the app's game list; 1.5.8: the missing dialog boxes are back; 60 fps on a Galaxy Z Fold 6. This is the version to play: the copy inside Super Mario 3D All-Stars cannot run (see above) After 1.5.8 (untested): a sound effects fix from [Polar](https://github.com/hidayat077/Polar) (effects and voices cut off after a short audio stall), on by default, and an Audio thread priority option. |
+| Super Mario Galaxy 2 | `0100FD8022DAA000` | The same as Super Mario Galaxy. After 1.5.8 (untested): the same sound effects fix and audio thread priority, both on, and the in-pass copy fix from Super Mario Galaxy 1.5.8. |
 | Devil May Cry 3 Special Edition | `01007B600D5BC000` | In the app's game list (the profile was already in Peanuts Native) |
 | Mighty Morphin Power Rangers: Rita's Rewind | `0100CAC01C2E4000` | Update 1.0.4 (v262144) |
 | Captain Toad: Treasure Tracker | `01009BF0072D4000` | Update 1.3.0 (v196608) |
@@ -125,6 +125,7 @@ What it adds over Peanuts Native:
 |---|---|---|
 | New Super Mario Bros. U Deluxe | `0100EA80032EA000` | Update 1.0.2. On a Galaxy Z Fold 6 (Turnip): 60 fps, prepared on the phone in about 5 minutes. Profile from [#3383](https://github.com/igawa6/peanuts-native/pull/3383) by Kyss007 |
 | Pikmin 3 Deluxe | `0100F4C009322000` | 1.5.8: no longer closes when it creates the save; on a Galaxy Z Fold 6 it reaches the Story at 30 fps (the game's own speed) |
+| Luigi's Mansion 2 HD | `010048701995E000` | Profile from upstream PR [#3288](https://github.com/igawa6/peanuts-native/pull/3288); after 1.5.8 it aims at 60 fps (the game steps by elapsed time), as [Polar](https://github.com/hidayat077/Polar) measured on a Snapdragon 870 (59.5–60.7 fps); untested here |
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
 
@@ -189,6 +190,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Immortals Fenyx Rising | `01004A600EC0A000` | Profile from Polar |
 | L.A. Noire | `0100830004FB6000` | Profile from Polar |
 | LEGO Star Wars: The Skywalker Saga | `010042D00D900000` | Profile from Polar |
+| Little Nightmares II | `010097100EDD6000` | Profile from Polar (added after 1.5.8) |
 | Little Nightmares III | `010066101A55A000` | Profile from Polar |
 | Live A Live | `0100CF801776C000` | Profile from Polar |
 | Mega Man Legacy Collection | `01002D4007AE0000` | Profile from Polar |
