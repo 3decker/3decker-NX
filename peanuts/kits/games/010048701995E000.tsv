@@ -1,3 +1,5 @@
 # kit notes	format 1
+version	1.0.1	2026-12-21	0.2.2.1
+changed	Presents every display tick for 60 fps (from Polar).	3decker
 version	1.0.0	2026-12-19	0.2.2.1
 new	Builds version 1.0.0.

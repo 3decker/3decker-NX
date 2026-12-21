@@ -1,3 +1,6 @@
 # kit notes	format 1
+version	1.0.1	2026-12-21	0.2.2.1
+fixed	Sound effects and voices no longer cut off, audio thread priority on (options; from Polar).	3decker
+changed	Takes the app's newer defaults (in-pass copies run where the game put them).	3decker
 version	1.0.0	2026-12-18	0.2.2.1
 new	Builds version 1.4.0.	igawa6,3decker
