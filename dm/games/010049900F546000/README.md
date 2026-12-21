@@ -37,4 +37,10 @@ Read from a player's own `.nup` of update 1.1.4 (`program/3/update/393216`, titl
 
 ## Open
 
-- The offline HTML page each game's pause menu opens (`web::ShowOfflineHtmlPage`) is not in this tree.
+- The offline HTML page each game's pause menu opens (`web::OfflineWebSession`, `launcher_pause_menu.htdocs/html/<language>/index.html?game=…`) is the title's
+  HtmlDocument content. Since 2026-12-21 (unreleased, untested on a phone) the importer keeps it as each package's `html/` folder
+  ([NUP.md](../../../peanuts-docs/development/android/NUP.md), Offline web pages) and [`hle_web_session.c`](../../host/hle_web_session.c) shows it in a WebView over
+  the game (`WebApplet.java`, a `window.nx` stand-in in `WebNx.java`), returning the page's messages and its `http://localhost/…` URL to the game; without
+  the page (a `.nup` made before, so the game must be imported again) or when the WebView fails, the game carries on as in 1.5.8. Not known yet: which
+  program's HtmlDocument holds the page (the host tries the program's own, then program 0's), which `nx` calls the page makes beyond the ones yuzu's
+  stand-in lists, and whether its controls follow the D-pad as arrow keys.

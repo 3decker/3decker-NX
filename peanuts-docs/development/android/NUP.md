@@ -78,6 +78,17 @@ the rest after it is unambiguous. Tools take these wherever they take the matchi
 `<file>.nup:<selector>/romfs` (also `<file>.nup:<selector>` and plain `<file>.nup`, both meaning that package's RomFS), and
 `pack.tsv` writes the full `/romfs` form.
 
+### Offline web pages
+
+A title's HtmlDocument content (CNMT content type 4: the offline pages a game opens with `nn::web::ShowOfflineHtmlPage` or `OfflineWebSession`;
+Super Mario 3D All-Stars' pause menus, `html-document/launcher_pause_menu.htdocs/...`) is kept by the importer (`nximport.c` `add_html`, 2026-12-21) as
+the folder `html/` of the title's package, beside `exefs/` and `romfs/`, for the base, each update and each program. It is a plain folder of the package
+root: the package record has no field for it, and readers that go by the record (`exefs_dir`, `romfs_dir`) see the package as before. An update's
+HtmlDocument that is a BKTR patch is read over the base's; when the base package is left out, an update without pages of its own takes the base's. A
+missing or unreadable HtmlDocument is left out with a line on stderr and never fails an import. The host opens it as `<file>.nup:<selector>/html` (or
+`<file>.nup:html`, the newest package that has one), the same image as a RomFS (`nup_image.h`; `dm/host/web_pages.h`, `hle_web_session.c`). A `.nup`
+made before has no `html/`: its game runs as before, without the pages. Tests: `dm/peanuts/import/tests/html_test.c`, `dm/host/tests/t_web.c`.
+
 ## Host (dm/host/hle_fs.c, dm/host/nup_image.h)
 
 - `DM_ROMFS` may be `<file>.nup` or `<file>.nup:<selector>`. The mount reads the TOC, checks it, and maps the chosen

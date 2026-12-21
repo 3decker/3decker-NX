@@ -1909,6 +1909,24 @@
  },
  "entries": [
   {
+   "id": "1.6.1-sunshine-menu-pausa-pagina",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [
+    "010049900F546000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Super Mario Sunshine puede mostrar su menú de pausa: la app guarda las páginas del menú al importar el juego y las abre sobre el juego, y lo que elijas en el menú (cámara, volver al menú de los tres juegos) se aplica. Hace falta importar el juego otra vez; con un juego importado antes, la pausa sigue como hasta ahora.",
+    "pt": "O Super Mario Sunshine pode mostrar o menu de pausa: o app guarda as páginas do menu ao importar o jogo e as abre sobre o jogo, e o que você escolher no menu (câmera, voltar ao menu dos três jogos) é aplicado. É preciso importar o jogo de novo; com um jogo importado antes, a pausa continua como até agora.",
+    "en": "Super Mario Sunshine can show its pause menu: the app keeps the menu's pages when it imports the game and opens them over the game, and what you choose in the menu (camera, back to the three games' menu) applies. The game must be imported again; with a game imported before, pausing works as it did."
+   }
+  },
+  {
    "id": "1.6.1-mk8d-devolucion-memoria",
    "version": "1.6.1",
    "date": "-",

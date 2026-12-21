@@ -1,0 +1,8 @@
+games	010049900F546000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Super Mario Sunshine puede mostrar su menú de pausa: la app guarda las páginas del menú al importar el juego y las abre sobre el juego, y lo que elijas en el menú (cámara, volver al menú de los tres juegos) se aplica. Hace falta importar el juego otra vez; con un juego importado antes, la pausa sigue como hasta ahora.
+pt	O Super Mario Sunshine pode mostrar o menu de pausa: o app guarda as páginas do menu ao importar o jogo e as abre sobre o jogo, e o que você escolher no menu (câmera, voltar ao menu dos três jogos) é aplicado. É preciso importar o jogo de novo; com um jogo importado antes, a pausa continua como até agora.
+en	Super Mario Sunshine can show its pause menu: the app keeps the menu's pages when it imports the game and opens them over the game, and what you choose in the menu (camera, back to the three games' menu) applies. The game must be imported again; with a game imported before, pausing works as it did.
+source	nximport.c add_html: the title's HtmlDocument content kept as each package's html/ folder; hle_web_session.c + WebApplet.java: the OfflineWebSession page in a WebView with a window.nx stand-in (after yuzu's Qt web applet script), its messages and callback URL returned to the game; the old answer stays as the fallback
