@@ -45,14 +45,15 @@ typedef struct { int kind; } pop;
 static struct { pthread_mutex_t qmu; VkSemaphore tl; uint64_t tl_queued; } V = {PTHREAD_MUTEX_INITIALIZER, (VkSemaphore)1, 0};
 static struct { uint64_t serial; } S;
 static VkCommandBuffer g_cb;
-static int g_hung, g_submit_r;
+static int g_hung, g_submit_r, idle_failed;
 static char g_log[64]; static uint64_t g_val;   // the calls, in order: s(ubmit) i(dle) h(ost signal) c(pu effects) p(ost after the fence)
 static void note(char c) { size_t k = strlen(g_log); g_log[k] = c; g_log[k + 1] = 0; }
 static int vka_hung(void) { return g_hung; }
 static void vka_qtrace(int a, uint64_t b, uint64_t c, uint64_t d, uint32_t e, uint64_t f, uint64_t g, uint64_t h, void *p) {}
 static VkResult vka_submit(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *w, const uint64_t *wv, const void *st, VkSemaphore bin) {
     assert(!cb && !nwait && !bin); note('s'); g_val = signal; if (!g_submit_r && signal > V.tl_queued) V.tl_queued = signal; return g_submit_r; }
-static int vka_queue_idle(void) { assert(pthread_mutex_trylock(&V.qmu) == 0); pthread_mutex_unlock(&V.qmu); note('i'); return 1; }   // (takes V.qmu itself)
+static int vka_queue_idle(void) { assert(pthread_mutex_trylock(&V.qmu) == 0); pthread_mutex_unlock(&V.qmu); note('i'); return !idle_failed; }   // (takes V.qmu itself)
+static void vka_signal_failed(uint64_t signal) { note('x'); g_hung = 1; }
 static VkResult vka_host_signal(VkSemaphore s, uint64_t v) { assert(pthread_mutex_trylock(&V.qmu) != 0); note('h'); g_val = v; return VK_SUCCESS; }
 static void post_run(void *ops, int n) {}
 static void vka_fence_cpu(uint64_t f, pop *ops, int n, void (*run)(void *, int)) { note('c'); }
@@ -72,6 +73,8 @@ int main(void) {
     g_submit_r = -1; failed(-1, 9, 9); assert(!strcmp(g_log, "sihp") && g_val == 9 && V.tl_queued == 9);
     // no signal: nothing to queue
     failed(-1, 10, 0); assert(!strcmp(g_log, ""));
+    // the queue cannot be confirmed idle: no host signal, a GPU hang is declared and the effects run on the CPU
+    idle_failed = 1; failed(-1, 10, 10); assert(!strcmp(g_log, "sixc") && V.tl_queued == 9);
     // a lost device: nothing submitted or signalled, the effects run on the CPU
     g_hung = 1; failed(-4, 11, 11); assert(!strcmp(g_log, "c"));
     return 0;
