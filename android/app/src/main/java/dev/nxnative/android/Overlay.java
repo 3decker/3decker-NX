@@ -60,7 +60,7 @@ final class Overlay {
             {"gpu", "GPU load, clock and time a frame"},
             {"cpu", "CPU clock caps"},
             {"battery", "Battery temperature and level"},
-            {"soc", "SoC temperature (hottest CPU / GPU zone)"},   // PEANUTS: SoC temperature (dev.peanuts.overlay.SocTemp)
+            {"soc", "Phone temperature (its case, else the battery)"},   // PEANUTS: SoC temperature (dev.peanuts.overlay.SocTemp)   // 3DECKER-NX: the case now (dev.peanuts.overlay.CaseTemp), not the hottest core
             {"graph", "Frame time graph and 1% low"},   // PEANUTS: frame time table (dev.peanuts.overlay.Hud)
             {"driver", "GPU driver"},   // PEANUTS: frame time table (Hud)
             {"tag", "Build tag"},
@@ -239,7 +239,15 @@ final class Overlay {
             line(s, String.format(Locale.ROOT, "GPU %.1f ms", rate[5]));
         }
         if (cpu) caps(s);
-        if (soc) dev.peanuts.overlay.SocTemp.append(s);   // PEANUTS: SoC temperature line (SocTemp)
+        if (soc) {   // PEANUTS: SoC temperature line (SocTemp)   // 3DECKER-NX: the phone's case, else the battery (CaseTemp), as the table and the pill
+            if (!bat) readBattery();
+            int t = dev.peanuts.overlay.CaseTemp.celsius(batTemp);
+            if (t != dev.peanuts.overlay.CaseTemp.NONE) {
+                int start = s.length() + (s.length() > 0 ? 1 : 0);
+                line(s, "TEMP " + t + "°C");
+                if (dev.peanuts.overlay.CaseTemp.level(t) == 2) s.setSpan(new ForegroundColorSpan(DOT[2]), start, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
         if (bat && batLevel >= 0) {
             float w = Prefs.overlayItem(ctx, "power") && dev.peanuts.overlay.Hud.classic(ctx) ? dev.peanuts.overlay.Hud.power(ctx, charging) : Float.NaN;   // PEANUTS: one power reading (Hud.power)
             line(s, (Float.isNaN(batTemp) ? "" : String.format(Locale.ROOT, "%.0f°C ", batTemp)) + batLevel + (charging ? "% ⚡\uFE0E" : "%")

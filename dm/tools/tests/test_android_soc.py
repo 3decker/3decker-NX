@@ -15,10 +15,10 @@ OVERLAY = REPO / 'android/app/src/main/java/dev/nxnative/android/Overlay.java'
 class Wiring(unittest.TestCase):
     def test_overlay_hooks(self):
         t = OVERLAY.read_text()
-        self.assertIn('{"soc", "SoC temperature (hottest CPU / GPU zone)"}', t)
+        self.assertIn('{"soc", "Phone temperature (its case, else the battery)"}', t)
         self.assertIn('boolean soc = Prefs.overlayItem(ctx, "soc");', t)
         self.assertIn('&& !soc && ', t)
-        self.assertIn('if (soc) dev.peanuts.overlay.SocTemp.append(s);', t)
+        self.assertIn('int t = dev.peanuts.overlay.CaseTemp.celsius(batTemp);', t)
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

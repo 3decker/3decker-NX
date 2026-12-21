@@ -5179,3 +5179,4 @@ Graphics self-test running ({} frames, about {} s)	Autoteste gráfico em andamen
 PASS (return code {})	PASSOU (código de saída {})
 FAIL (return code {})	FALHOU (código de saída {})
 Back to return; Share log sends this run's log.	Voltar para sair; Compartilhar log envia o log deste teste.
+Phone temperature (its case, else the battery)	Temperatura do telefone (a carcaça, senão a bateria)

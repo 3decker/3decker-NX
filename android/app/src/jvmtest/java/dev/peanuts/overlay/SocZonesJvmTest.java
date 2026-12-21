@@ -47,6 +47,21 @@ public final class SocZonesJvmTest {
         check(SocZones.hottest(z) == 61, "hottest is 61: " + SocZones.hottest(z));
         check(SocZones.hottest(List.of()) == SocZones.NONE, "no zone reads: no reading");
 
+        // 3DECKER-NX: the case zone the overlay shows (CaseTemp): xo-therm before skin, a disabled or unreadable one skipped, none without a case zone
+        check(SocZones.caseRank("xo-therm\n") == 0 && SocZones.caseRank("skin-msm-therm") == 2 && SocZones.caseRank("skin-ap") == 3, "case ranks");
+        check(SocZones.caseRank("cpu-0-0-0") == -1 && SocZones.caseRank("battery") == -1 && SocZones.caseRank(null) == -1, "not case zones");
+        File c = java.nio.file.Files.createTempDirectory("case").toFile();
+        zone(c, 0, "cpu-1-0-0", null, "85000");
+        zone(c, 1, "skin-therm", "disabled", "39000");
+        zone(c, 2, "quiet-therm", null, "33000");
+        zone(c, 3, "xo-therm", null, "31500");
+        File best = SocZones.discoverCase(c);
+        check(best != null && best.getParentFile().getName().equals("thermal_zone3"), "xo-therm wins: " + best);
+        check(SocZones.celsius(SocZones.read(best)) == 31, "the case reads 31: " + SocZones.celsius(SocZones.read(best)));
+        File none = java.nio.file.Files.createTempDirectory("nocase").toFile();
+        zone(none, 0, "cpu-1-0-0", null, "85000");
+        check(SocZones.discoverCase(none) == null, "no case zone: null (the battery's temperature then)");
+
         System.out.println("ok");
     }
 }

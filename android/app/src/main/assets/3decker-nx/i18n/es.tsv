@@ -5067,3 +5067,4 @@ Graphics self-test running ({} frames, about {} s)	Autoprueba gráfica en curso 
 PASS (return code {})	CORRECTO (código de salida {})
 FAIL (return code {})	FALLÓ (código de salida {})
 Back to return; Share log sends this run's log.	Atrás para volver; Compartir registro envía el registro de esta prueba.
+Phone temperature (its case, else the battery)	Temperatura del teléfono (su carcasa, si no la batería)

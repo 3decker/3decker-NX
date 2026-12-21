@@ -158,8 +158,8 @@ public final class Hud {
         }
         if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "CPU limit"), fmt("%.0f%%", cap * 100f), -1, 0));
         if (has.test("soc")) {
-            int t = SocTemp.celsius();
-            if (t != SocZones.NONE) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Temp"), t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
+            int t = CaseTemp.celsius(batTemp);   // 3DECKER-NX: the phone's case (else its battery), not the hottest core's short peaks (CaseTemp)
+            if (t != CaseTemp.NONE) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Temp"), t + "°", IconSpan.TEMP, CaseTemp.level(t)));
         }
         if (has.test("power")) {
             // on USB power the battery's current is what goes in or out of it, not what the game draws (a full Fold6 on a charger read +1 W to +35 W on one screen):
@@ -441,9 +441,9 @@ public final class Hud {
         }
         // the phone's group: the temperature, the battery, RAM (the throttle is the bottom screen stats page's: its level reads red on a capped clock, not heat)
         SpannableStringBuilder d = new SpannableStringBuilder();
-        int t = SocTemp.celsius();
-        if (t != SocZones.NONE) {
-            int lv = t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0;
+        int t = CaseTemp.celsius(batTemp);   // 3DECKER-NX: the phone's case (else its battery), as the table (CaseTemp)
+        if (t != CaseTemp.NONE) {
+            int lv = CaseTemp.level(t);
             if (has.test("soc") || lv > 0) { icon(d, IconSpan.TEMP, lv); put(d, t + "°", secondary(lv), SECONDARY_SIZE, false); }
         }
         if (batLevel >= 0) {

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	La temperatura del overlay ahora es la de la carcasa del teléfono (si no hay sensor, la de la batería), no la del núcleo más caliente: ese núcleo sube a 80-85 °C unos segundos al cargar aunque el teléfono esté fresco en la mano. Naranja desde 40 °C, rojo desde 45 °C.
+pt	A temperatura do overlay agora é a da carcaça do telefone (sem sensor, a da bateria), não a do núcleo mais quente: esse núcleo sobe a 80-85 °C por alguns segundos ao carregar mesmo com o telefone frio na mão. Laranja a partir de 40 °C, vermelho a partir de 45 °C.
+en	The overlay temperature is now the phone case (the battery when there is no case sensor), not the hottest core, which jumps to 80-85 °C for a few seconds while loading even when the phone is cool in the hand. Orange from 40 °C, red from 45 °C.
+source	CaseTemp, SocZones.discoverCase (xo-therm first); Hud table and pill, Overlay classic line
