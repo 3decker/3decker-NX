@@ -7,6 +7,13 @@ build	v0	1.0.0	main=a71ec0b9ff4f54cb41a5de4cf7472d89	subsdk0=858b30ecef7cb7fb033
 package	v0
 shader_versions	v0
 baseline	4
+# ---- Frame rate (3DECKER-NX, from Polar: hidayat077/Polar 47336e778 and eb9bdcec2, MIT) ----
+# The game asks for present interval 2 (30 fps at 60 Hz) but steps by the time that passed, so presenting every display tick runs it at 60 fps at the same speed.
+# Measured elsewhere on this build: the A-1 arrival sequence 24.00 s at 30 fps and 23.83 s at 60 (Polar's notes of the upstream profile, M4 Pro), and on Android
+# (Polar, realme RMX3371, Snapdragon 870, Turnip v27.0.0-R3, 2026-12-21) 59.5-60.7 fps at normal speed over 15,000+ frames, GPU p50 8-11 ms. With no engine
+# limiter row the host does not apply a 30 cap here (hle_nvn.c fps_present_cap), so DM_PRESENT_INTERVAL=game (Extra environment) brings the game's 30 fps back
+present_interval	display
+fps_target	60
 modules	main subsdk0 subsdk1 sdk
 mem_reserve	0xe0000000
 mem_alias	0x10000000

@@ -11,7 +11,7 @@ game's own shader compiler), `subsdk1` (its movie player) and `sdk`.
 ## Status
 
 Playable on one phone: title, file select, saving, the whole opening, the bunker, the Front Yard, the garage and the first
-rooms of Gloomy Manor, with sound. 30 fps, the game's own rate. The Guide's tip clips play.
+rooms of Gloomy Manor, with sound. 30 fps, the game's own rate (before the frame rate rows below, which aim at 60). The Guide's tip clips play.
 
 ## Tested on
 
@@ -22,6 +22,15 @@ mansion was played on a build before it, with the pack made on a PC: no crash, 1
 
 The capture start was run by hand with the same save, switches and buttons the app uses, and Prepare's second pass
 took what it caught. The app's own Build from dumps, which chains the two, was not run.
+
+## Frame rate (60 fps, from Polar; untested here)
+
+The game asks for present interval 2 (30 fps) but advances by elapsed time, so the profile presents one frame per display tick (`present_interval display`,
+`fps_target 60`): 60 fps at the same game speed. From [Polar](https://github.com/hidayat077/Polar) (`47336e778`, `eb9bdcec2`, `60b600fc8`; MIT): the A-1
+arrival sequence took 24.00 s at 30 fps and 23.83 s at 60 on this build, and on a realme RMX3371 (Snapdragon 870, Turnip v27.0.0-R3, 2026-12-21) the game
+presented 59.5–60.7 fps at normal speed over 15,000+ frames (GPU p50 8–11 ms). Polar runs the 32-bit code through its own translator, not this app's
+`dm/host/a32`; not run here yet. `DM_PRESENT_INTERVAL=game` in the game's Extra environment brings back the game's own 30 fps (without an engine limiter row
+the host does not apply a 30 fps cap, `hle_nvn.c` `fps_present_cap`).
 
 ## Builds
 
@@ -44,6 +53,7 @@ Updates are not listed and were not tried.
 |---|---|---|
 | `modules main subsdk0 subsdk1 sdk` | [`game.tsv`](game.tsv) | `main` imports from all of them |
 | `baseline 4` | `game.tsv` | the current defaults |
+| `present_interval display`, `fps_target 60` | `game.tsv` | 60 fps: the game steps by elapsed time (see Frame rate) |
 | `shader_groups`, `capture_keys` | `game.tsv` | the clip player's two shaders are compiled by the game at the first tip clip, see below |
 | `romfs_marker filemap.txt` | `game.tsv` | a file at the top of the RomFS |
 | memory rows | `game.tsv` | the 64-bit layout's defaults; the 32-bit host lays out its own regions below 4 GB and does not read them |

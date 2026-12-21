@@ -1,0 +1,8 @@
+games	010048701995E000
+kind	rendimiento
+status	en prueba
+tier	gama media, gama alta
+es	Ahora apunta a 60 fps en vez de 30, a la misma velocidad de juego: el juego avanza según el tiempo que pasa, así que puede mostrar un cuadro en cada refresco de la pantalla.
+pt	Agora mira 60 fps em vez de 30, na mesma velocidade de jogo: o jogo avança pelo tempo que passa, então pode mostrar um quadro a cada atualização da tela.
+en	Now aims at 60 fps instead of 30, at the same game speed: the game advances by elapsed time, so it can show a frame on every screen refresh.
+source	Polar (hidayat077/Polar, MIT) 47336e778 / eb9bdcec2 / 60b600fc8: present_interval display + fps_target 60; 59.5-60.7 fps on SD870 Turnip in Polar's own 32-bit translator
