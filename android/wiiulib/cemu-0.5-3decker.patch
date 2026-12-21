@@ -1308,3 +1308,564 @@ index 28bfc038..9521bca2 100644
      CrashLog_WriteLine(to_string(boost::stacktrace::stacktrace()));
  #else
  	void* backtraceArray[128];
+diff --git a/dependencies/ih264d/common/armv8/ih264_weighted_bi_pred_av8.s b/dependencies/ih264d/common/armv8/ih264_weighted_bi_pred_av8.s
+index 8d6aa995..394d918a 100644
+--- a/dependencies/ih264d/common/armv8/ih264_weighted_bi_pred_av8.s
++++ b/dependencies/ih264d/common/armv8/ih264_weighted_bi_pred_av8.s
+@@ -142,6 +142,9 @@ ih264_weighted_bi_pred_luma_av8:
+     sxtw      x4, w4
+     sxtw      x5, w5
+     stp       x19, x20, [sp, #-16]!
++    add       w6, w6, #1                //w6  = log_WD + 1
++    neg       w10, w6                   //w10 = -(log_WD + 1)
++    dup       v0.8h, w10                //Q0  = -(log_WD + 1) (32-bit)
+ #ifndef __APPLE__
+     ldr       w8, [sp, #80]             //Load wt2 in w8
+     ldr       w9, [sp, #88]             //Load ofst1 in w9
+@@ -155,9 +158,6 @@ ih264_weighted_bi_pred_luma_av8:
+     ldr       w11,  [sp, #92]           //Load ht in w11
+     ldr       w12,  [sp, #96]           //Load wd in w12
+ #endif
+-    add       w6, w6, #1                //w6  = log_WD + 1
+-    neg       w10, w6                   //w10 = -(log_WD + 1)
+-    dup       v0.8h, w10                //Q0  = -(log_WD + 1) (32-bit)
+     add       w9, w9, #1                //w9 = ofst1 + 1
+     add       w9, w9, w10               //w9 = ofst1 + ofst2 + 1
+     mov       v2.s[0], w7
+diff --git a/dependencies/ih264d/decoder/ih264d_api.c b/dependencies/ih264d/decoder/ih264d_api.c
+index 69dfe6bd..f273028a 100644
+--- a/dependencies/ih264d/decoder/ih264d_api.c
++++ b/dependencies/ih264d/decoder/ih264d_api.c
+@@ -2636,12 +2636,9 @@ WORD32 ih264d_video_decode(iv_obj_t *dec_hdl, void *pv_api_ip, void *pv_api_op)
+ 
+ 
+     {
+-        /* In case the decoder is configured to run in low delay mode,
+-         * then get display buffer and then format convert.
+-         * Note in this mode, format conversion does not run paralelly in a thread and adds to the codec cycles
+-         */
+-
+-        if((IVD_DECODE_FRAME_OUT == ps_dec->e_frm_out_mode)
++        // Cemu: adjust this late buffer check so that a frame that became available during current decode is immediately output. Otherwise we'd have an extra frame of delay in buffered mode (unbuffered mode is unaffected)
++        if(((IVD_DECODE_FRAME_OUT == ps_dec->e_frm_out_mode)
++                        || (0 == ps_dec->u4_output_present))
+                         && ps_dec->u1_init_dec_flag)
+         {
+ 
+diff --git a/dependencies/ih264d/decoder/ih264d_defs.h b/dependencies/ih264d/decoder/ih264d_defs.h
+index aeb25204..bd9dc5a2 100644
+--- a/dependencies/ih264d/decoder/ih264d_defs.h
++++ b/dependencies/ih264d/decoder/ih264d_defs.h
+@@ -45,10 +45,13 @@
+ 
+ #define FMT_CONV_NUM_ROWS       16
+ 
+-/** Decoder currently has an additional latency of 2 pictures when
++/** Decoder currently has an additional latency of 1 picture when
+   * returning output for display
+   */
+-#define DISPLAY_LATENCY         2
++#define DISPLAY_LATENCY         1
++
++/* Cemu: keep at most 5 pictures for presentation */
++#define MAX_DISPLAY_DELAY       5
+ 
+ /** Bit manipulation macros */
+ #define CHECKBIT(a,i) ((a) &  (1 << i))
+diff --git a/dependencies/ih264d/decoder/ih264d_parse_headers.c b/dependencies/ih264d/decoder/ih264d_parse_headers.c
+index 5dca4066..73ca3a5f 100644
+--- a/dependencies/ih264d/decoder/ih264d_parse_headers.c
++++ b/dependencies/ih264d/decoder/ih264d_parse_headers.c
+@@ -1137,6 +1137,7 @@ WORD32 ih264d_parse_sps(dec_struct_t *ps_dec, dec_bit_stream_t *ps_bitstrm)
+ 
+         if(ps_seq->u1_frame_mbs_only_flag != 1)
+             reorder_depth *= 2;
++        reorder_depth = MIN(reorder_depth, MAX_DISPLAY_DELAY);
+         ps_dec->i4_reorder_depth = reorder_depth + DISPLAY_LATENCY;
+     }
+     ps_dec->u2_disp_height = i4_cropped_ht;
+diff --git a/dependencies/ih264d/decoder/ih264d_utils.c b/dependencies/ih264d/decoder/ih264d_utils.c
+index 93c379b3..58405807 100644
+--- a/dependencies/ih264d/decoder/ih264d_utils.c
++++ b/dependencies/ih264d/decoder/ih264d_utils.c
+@@ -823,6 +823,9 @@ WORD32 ih264d_init_pic(dec_struct_t *ps_dec,
+                 ps_dec->i4_display_delay = ps_seq->s_vui.u4_num_reorder_frames * 2 + 2;
+         }
+ 
++        // Cemu: cap to 5 frames of display delay
++        ps_dec->i4_display_delay = MIN(ps_dec->i4_display_delay, MAX_DISPLAY_DELAY);
++
+         if(IVD_DECODE_FRAME_OUT == ps_dec->e_frm_out_mode)
+             ps_dec->i4_display_delay = 0;
+ 
+diff --git a/src/Cafe/OS/libs/h264_avc/H264Dec.cpp b/src/Cafe/OS/libs/h264_avc/H264Dec.cpp
+index 108b2f3c..3ce59261 100644
+--- a/src/Cafe/OS/libs/h264_avc/H264Dec.cpp
++++ b/src/Cafe/OS/libs/h264_avc/H264Dec.cpp
+@@ -39,7 +39,7 @@ namespace H264
+ 		struct
+ 		{
+ 			MEMPTR<void> outputFunc{ nullptr };
+-			uint8be outputPerFrame{ 0 }; // whats the default?
++			uint8be outputPerFrame{ 0 }; // default is 0
+ 			MEMPTR<void> userMemoryParam{ nullptr };
+ 		}Param;
+ 		// misc
+@@ -49,21 +49,23 @@ namespace H264
+ 		struct
+ 		{
+ 			uint32 numFramesInFlight{0};
++			bool isFirstBegin{true};
++			bool isTryingToRecover{false};
+ 		}decoderState;
+ 	};
+ 
+-	uint32 H264DECMemoryRequirement(uint32 codecProfile, uint32 codecLevel, uint32 width, uint32 height, uint32be* sizeRequirementOut)
++	H264DEC_STATUS H264DECMemoryRequirement(uint32 codecProfile, uint32 codecLevel, uint32 width, uint32 height, uint32be* sizeRequirementOut)
+ 	{
+ 		if (H264_IsBotW())
+ 		{
+ 			static_assert(sizeof(H264Context) < 256);
+ 			*sizeRequirementOut = 256;
+-			return 0;
++			return H264DEC_STATUS::SUCCESS;
+ 		}
+ 
+ 		// note: On console this seems to check if maxWidth or maxHeight < 64 but Pikmin 3 passes 32x32 and crashes if this function fails ?
+-		if (width < 0x20 || height < 0x20 || width > 2800 || height > 1408 || sizeRequirementOut == MPTR_NULL || codecLevel >= 52 || (codecProfile != 0x42 && codecProfile != 0x4D && codecProfile != 0x64))
+-			return 0x1010000;
++		if (width < 32 || height < 32 || width > 2800 || height > 1408 || !sizeRequirementOut || codecLevel >= 52 || (codecProfile != 66 && codecProfile != 77 && codecProfile != 100))
++			return H264DEC_STATUS::INVALID_PARAM;
+ 
+ 		uint32 workbufferSize = 0;
+ 		if (codecLevel < 0xB)
+@@ -112,7 +114,7 @@ namespace H264
+ 		}
+ 		workbufferSize += 0x447;
+ 		*sizeRequirementOut = workbufferSize;
+-		return 0;
++		return H264DEC_STATUS::SUCCESS;
+ 	}
+ 
+ 	uint32 H264DECCheckMemSegmentation(MPTR memory, uint32 size)
+@@ -189,16 +191,120 @@ namespace H264
+ 		return H264DEC_STATUS::BAD_STREAM;
+ 	}
+ 
+-	H264DEC_STATUS H264DECGetImageSize(uint8* stream, uint32 length, uint32 offset, uint32be* outputWidth, uint32be* outputHeight)
++	struct H264Dec_SeqParameterSet
++	{
++		// for now this contains only the fields we care about
++		uint32 pic_width_in_luma_samples{};
++		uint32 pic_height_in_map_units_x16{};
++		uint8 frame_mbs_only_flag{};
++	};
++
++	void H264Dec_parseScalingList(RBSPInputBitstream& stream, sint32 size)
++	{
++		sint32 lastScale = 8;
++		sint32 nextScale = 8;
++		for (sint32 i = 0; i < size; i++)
++		{
++			if (nextScale != 0)
++			{
++				sint32 deltaScale = stream.readSV_E();
++				nextScale = (lastScale + deltaScale + 256) % 256;
++			}
++			if (nextScale != 0)
++				lastScale = nextScale;
++		}
++	}
++
++	bool H264Dec_parseSequencePS(RBSPInputBitstream& stream, H264Dec_SeqParameterSet& ps)
++	{
++		ps = {};
++		uint32 profileIdc = stream.readBits<8>();
++		if (profileIdc != 66 && profileIdc != 77 && profileIdc != 100)
++			return false;
++		stream.readBits<8>(); // constraint_set flags
++		stream.readBits<8>(); // level_idc
++		uint32 seqParameterSetId = stream.readUV_E();
++		if (seqParameterSetId >= 32)
++			return false;
++		if (profileIdc == 100)
++		{
++			uint32 chromaFormatIdc = stream.readUV_E();
++			if (chromaFormatIdc > 1)
++				return false;
++			stream.readUV_E(); // bit_depth_luma_minus8
++			stream.readUV_E(); // bit_depth_chroma_minus8
++			stream.readBit(); // qpprime_y_zero_transform_bypass_flag
++			if (stream.readBit()) // seq_scaling_matrix_present_flag
++			{
++				for (sint32 i = 0; i < 8; i++)
++				{
++					if (stream.readBit())
++						H264Dec_parseScalingList(stream, i < 6 ? 16 : 64);
++				}
++			}
++		}
++		uint32 log2MaxFrameNumMinus4 = stream.readUV_E();
++		if (log2MaxFrameNumMinus4 > 12)
++			return false;
++		uint32 picOrderCntType = stream.readUV_E();
++		if (picOrderCntType > 2)
++			return false;
++		if (picOrderCntType == 0)
++		{
++			uint32 log2MaxPicOrderCntLsbMinus4 = stream.readUV_E();
++			if (log2MaxPicOrderCntLsbMinus4 > 12)
++				return false;
++		}
++		else if (picOrderCntType == 1)
++		{
++			stream.readBit(); // delta_pic_order_always_zero_flag
++			stream.readSV_E(); // offset_for_non_ref_pic
++			stream.readSV_E(); // offset_for_top_to_bottom_field
++			uint32 numRefFramesInPicOrderCntCycle = stream.readUV_E();
++			if (numRefFramesInPicOrderCntCycle > 0xFF)
++				return false;
++			for (uint32 i = 0; i < numRefFramesInPicOrderCntCycle; i++)
++				stream.readSV_E();
++		}
++		uint32 maxNumRefFrames = stream.readUV_E();
++		if (maxNumRefFrames > 16)
++			return false;
++		stream.readBit(); // gaps_in_frame_num_value_allowed_flag
++		uint32 picWidthInMbsMinus1 = stream.readUV_E();
++		uint32 width = 16 * (picWidthInMbsMinus1 + 1);
++		if ((width & 0xFFF0) < 0x10)
++			return false;
++		uint32 picHeightInMapUnitsMinus1 = stream.readUV_E();
++		uint32 heightInMapUnitsX16 = 16 * (picHeightInMapUnitsMinus1 + 1);
++		if ((heightInMapUnitsX16 & 0xFFF0) < 0x10)
++			return false;
++		ps.pic_width_in_luma_samples = width;
++		ps.pic_height_in_map_units_x16 = heightInMapUnitsX16;
++		ps.frame_mbs_only_flag = stream.readBit();
++		if (!ps.frame_mbs_only_flag)
++			stream.readBit(); // mb_adaptive_frame_field_flag
++		stream.readBit(); // direct_8x8_inference_flag
++		if (stream.readBit()) // frame_cropping_flag
++		{
++			stream.readUV_E(); // frame_crop_left_offset
++			stream.readUV_E(); // frame_crop_right_offset
++			stream.readUV_E(); // frame_crop_top_offset
++			stream.readUV_E(); // frame_crop_bottom_offset
++		}
++		stream.readBit(); // vui_parameters_present_flag
++		// vui parsing unnecessary as we currently dont need any of the fields
++		return true;
++	}
++
++	H264DEC_STATUS H264DECGetImageSize(uint8* stream, sint32 streamSize, sint32 offset, uint32be* outputWidth, uint32be* outputHeight)
+ 	{
+-		if(!stream || length < 4 || !outputWidth || !outputHeight)
++		if (!stream || streamSize < 4 || offset < 0 || !outputWidth || !outputHeight || offset >= streamSize)
+ 			return H264DEC_STATUS::INVALID_PARAM;
+-		if( (offset+4) > length )
++		if ( (offset+4) >= streamSize )
+ 			return H264DEC_STATUS::INVALID_PARAM;
+ 		uint8* cur = stream + offset;
+-		uint8* end = stream + length;
+-		cur += 2; // we access cur[-2] and cur[-1] so we need to start at offset 2
+-		while(cur < end-2)
++		uint8* end = stream + streamSize;
++		while (cur < end-2)
+ 		{
+ 			// check for start code
+ 			if(*cur != 1)
+@@ -207,7 +313,7 @@ namespace H264
+ 				continue;
+ 			}
+ 			// check if this is a valid NAL header
+-			if(cur[-2] != 0 || cur[-1] != 0 || cur[0] != 1)
++			if(cur[-2] != 0 || cur[-1] != 0 || cur[0] != 1) // if offset is < 2, this will read out of bounds. The console implementation has this behavior too so we have to replicate this bug
+ 			{
+ 				cur++;
+ 				continue;
+@@ -218,15 +324,26 @@ namespace H264
+ 				cur++;
+ 				continue;
+ 			}
+-			h264State_seq_parameter_set_t psp;
+-			bool r = h264Parser_ParseSPS(cur+2, end-cur-2, psp);
++			uint8* spsStart = cur + 2;
++			uint32 spsLength = (uint32)(end - spsStart);
++			H264Dec_SeqParameterSet psp;
++			RBSPInputBitstream rbspStream(spsStart, spsLength, false);
++			bool r = H264Dec_parseSequencePS(rbspStream, psp);
+ 			if(!r)
+ 			{
++				cemuLog_log(LogType::Force, "H264DECGetImageSize: Invalid SPS data");
+ 				cemu_assert_suspicious(); // should not happen
+ 				return H264DEC_STATUS::BAD_STREAM;
+ 			}
+-			*outputWidth = (psp.pic_width_in_mbs_minus1 + 1) * 16;
+-			*outputHeight = (psp.pic_height_in_map_units_minus1 + 1) * 16; // affected by frame_mbs_only_flag?
++			*outputWidth = psp.pic_width_in_luma_samples;
++			*outputHeight = psp.pic_height_in_map_units_x16;
++			if (!psp.frame_mbs_only_flag)
++				*outputHeight *= 2;
++			if (!*outputHeight || !*outputWidth)
++				return H264DEC_STATUS::BAD_STREAM;
++			// BotW 1080p video support
++			if (H264_IsBotW() && *outputWidth == 1920 && *outputHeight == 1088)
++				*outputHeight = 1080;
+ 			return H264DEC_STATUS::SUCCESS;
+ 		}
+ 		return H264DEC_STATUS::BAD_STREAM;
+@@ -282,7 +399,6 @@ namespace H264
+ 		if (it == sDecoderSessions.end())
+ 			return;
+ 		H264DecoderBackend* session = it->second;
+-		session->Destroy();
+ 		delete session;
+ 		sDecoderSessions.erase(it);
+ 	}
+@@ -315,8 +431,14 @@ namespace H264
+ 			cemuLog_log(LogType::Force, "H264DECBegin(): Invalid session");
+ 			return 0;
+ 		}
+-		session->Init(ctx->Param.outputPerFrame == 0);
+-		ctx->decoderState.numFramesInFlight = 0;
++		if (ctx->decoderState.isFirstBegin)
++		{
++			session->Init(ctx->Param.outputPerFrame == 0);
++			ctx->decoderState.isFirstBegin = false;
++		}
++		else
++			ctx->decoderState.isTryingToRecover = true;
++		//ctx->decoderState.numFramesInFlight = 0;
+ 		_ReleaseDecoderSession(session);
+ 		return 0;
+ 	}
+@@ -347,6 +469,7 @@ namespace H264
+ 		}
+ 		cemu_assert_debug(ctx->decoderState.numFramesInFlight == 0); // no frames should be in flight anymore. Exact behavior is not well understood but we may have to output dummy frames if necessary
+ 		_ReleaseDecoderSession(session);
++		// does not destroy decoder session, keeps it mostly intact so playback can resume after the next H264DECBegin call (potentially at a different location in the stream)
+ 		return H264DEC_STATUS::SUCCESS;
+ 	}
+ 
+@@ -483,8 +606,35 @@ namespace H264
+ 		}
+ 	}
+ 
++	// find the first framedata slice (if there is any) and check if the type is idr
++	bool IsIDRSlice(uint8* streamData, sint32 length)
++	{
++		NALInputBitstream nalStream(streamData, length);
++		RBSPInputBitstream rbspStream;
++		while (nalStream.getNextRBSP(rbspStream))
++		{
++			// parse NAL header
++			uint8 nalHeaderByte = rbspStream.readU8();
++			if ((nalHeaderByte & 0x80) == 0)
++			{
++				uint8 nal_unit_type = (nalHeaderByte >> 0) & 0x1f;
++				if (nal_unit_type == 1) // non-idr
++					return false;
++				else if (nal_unit_type == 5) // idr
++					return true;
++			}
++			else
++			{
++				cemu_assert_suspicious();
++				return false; // corrupted stream?
++			}
++		}
++		return false;
++	}
++
+ 	uint32 H264DECExecute(void* workMemory, void* imageOutput)
+ 	{
++		cemuLog_log(LogType::H264, "H264DECExecute(): [BEGIN]");
+ 		BenchmarkTimer bt;
+ 		bt.Start();
+ 		H264Context* ctx = (H264Context*)workMemory;
+@@ -494,6 +644,19 @@ namespace H264
+ 			cemuLog_log(LogType::Force, "H264DECExecute(): Invalid session");
+ 			return 0;
+ 		}
++		// if in recovery mode then return an error until we reach a IDR frame
++		if (ctx->decoderState.isTryingToRecover)
++		{
++			bool isIDR = IsIDRSlice((uint8*)ctx->BitStream.ptr.GetPtr(), ctx->BitStream.length);
++			if (isIDR)
++			{
++				ctx->decoderState.isTryingToRecover = false;
++			}
++			else
++			{
++				return 0x400; // error (figure out exact error code. Bit 0x80 indicates presence of frame?)
++			}
++		}
+ 		// feed data to backend
+ 		session->QueueForDecode((uint8*)ctx->BitStream.ptr.GetPtr(), ctx->BitStream.length, ctx->BitStream.timestamp, imageOutput);
+ 		ctx->decoderState.numFramesInFlight++;
+@@ -627,6 +790,7 @@ namespace H264
+ 
+ 		void RPLMapped() override
+ 		{
++			sCurrentSessionHandle = 1;
+ 			cafeExportRegister("h264", H264DECCheckMemSegmentation, LogType::H264);
+ 			cafeExportRegister("h264", H264DECMemoryRequirement, LogType::H264);
+ 			cafeExportRegister("h264", H264DECFindDecstartpoint, LogType::H264);
+@@ -649,6 +813,13 @@ namespace H264
+ 
+ 			cafeExportRegister("h264", H264DECCheckDecunitLength, LogType::H264);
+ 		};
++
++		void RPLUnmapped() override
++		{
++			for (auto& session : sDecoderSessions)
++				delete session.second;
++			sDecoderSessions.clear();
++		}
+ 	}s_COSh264Module;
+ 
+ 	COSModule* GetModule()
+diff --git a/src/Cafe/OS/libs/h264_avc/H264DecBackendAVC.cpp b/src/Cafe/OS/libs/h264_avc/H264DecBackendAVC.cpp
+index bf99f23d..af00c8e5 100644
+--- a/src/Cafe/OS/libs/h264_avc/H264DecBackendAVC.cpp
++++ b/src/Cafe/OS/libs/h264_avc/H264DecBackendAVC.cpp
+@@ -54,10 +54,7 @@ namespace H264
+ 
+ 		~H264AVCDecoder()
+ 		{
+-			m_threadShouldExit = true;
+-			m_decodeSem.increment();
+-			if (m_decoderThread.joinable())
+-				m_decoderThread.join();
++			Destroy();
+ 		}
+ 
+ 		void Init(bool isBufferedMode)
+@@ -94,6 +91,10 @@ namespace H264
+ 
+ 		void Destroy()
+ 		{
++			m_threadShouldExit = true;
++			m_decodeSem.increment();
++			if (m_decoderThread.joinable())
++				m_decoderThread.join();
+ 			if (!m_codecCtx)
+ 				return;
+ 			ih264d_delete_ip_t s_delete_ip{ 0 };
+@@ -179,6 +180,7 @@ namespace H264
+ 				// resolution change
+ 				ResetDecoder();
+ 				m_hasBufferSizeInfo = false;
++				cemuLog_log(LogType::H264, "H264: Resolution change detected");
+ 				Decode(decodedSlice);
+ 				return;
+ 			}
+@@ -255,6 +257,19 @@ namespace H264
+ 
+ 		void Flush()
+ 		{
++			auto releaseDisplayFrame = [this](uint32 displayBufferId)
++			{
++				ivd_rel_display_frame_ip_t s_video_rel_disp_ip{ 0 };
++				ivd_rel_display_frame_op_t s_video_rel_disp_op{ 0 };
++				s_video_rel_disp_ip.e_cmd = IVD_CMD_REL_DISPLAY_FRAME;
++				s_video_rel_disp_ip.u4_size = sizeof(ivd_rel_display_frame_ip_t);
++				s_video_rel_disp_op.u4_size = sizeof(ivd_rel_display_frame_op_t);
++				s_video_rel_disp_ip.u4_disp_buf_id = displayBufferId;
++
++				WORD32 status = ih264d_api_function(m_codecCtx, &s_video_rel_disp_ip, &s_video_rel_disp_op);
++				cemu_assert(!status);
++			};
++
+ 			// set flush mode
+ 			ivd_ctl_flush_ip_t s_video_flush_ip{ 0 };
+ 			ivd_ctl_flush_op_t s_video_flush_op{ 0 };
+@@ -290,7 +305,12 @@ namespace H264
+ 						s_dec_op.s_disp_frm_buf.u4_y_ht = 1080;
+ 				}
+ 				PushDecodedFrame(s_dec_op);
++				releaseDisplayFrame(s_dec_op.u4_disp_buf_id);
+ 			}
++
++			// release display buffers
++			for (size_t i = 0; i < m_displayBuf.size(); i++)
++				releaseDisplayFrame((uint32)i);
+ 		}
+ 
+ 		void CopyImageToResultBuffer(uint8* yIn, uint8* uvIn, uint8* bufOut, ivd_video_decode_op_t& decodeInfo)
+@@ -366,7 +386,6 @@ namespace H264
+ 		{
+ 			ivd_ctl_getbufinfo_ip_t s_ctl_ip{ 0 };
+ 			ivd_ctl_getbufinfo_op_t s_ctl_op{ 0 };
+-			WORD32 outlen = 0;
+ 
+ 			s_ctl_ip.e_cmd = IVD_CMD_VIDEO_CTL;
+ 			s_ctl_ip.e_sub_cmd = IVD_CMD_CTL_GETBUFINFO;
+@@ -376,7 +395,6 @@ namespace H264
+ 			WORD32 status = ih264d_api_function(m_codecCtx, &s_ctl_ip, &s_ctl_op);
+ 			cemu_assert(!status);
+ 
+-			//away with the old.
+ 			m_displayBuf.clear();
+ 			// allocate
+ 			for (uint32 i = 0; i < s_ctl_op.u4_num_disp_bufs; i++)
+@@ -408,7 +426,6 @@ namespace H264
+ 			status = ih264d_api_function(m_codecCtx, &s_set_display_frame_ip, &s_set_display_frame_op);
+ 			cemu_assert(!status);
+ 
+-
+ 			// mark all as released (available)
+ 			for (uint32 i = 0; i < s_ctl_op.u4_num_disp_bufs; i++)
+ 			{
+@@ -465,6 +482,8 @@ namespace H264
+ 			while(!m_threadShouldExit)
+ 			{
+ 				m_decodeSem.decrementWithWait();
++				if (m_threadShouldExit)
++					break;
+ 				std::unique_lock _l(m_decodeQueueMtx);
+ 				if (m_decodeQueue.empty())
+ 					continue;
+diff --git a/src/Cafe/OS/libs/h264_avc/H264DecInternal.h b/src/Cafe/OS/libs/h264_avc/H264DecInternal.h
+index 498cccfa..9b9a3e29 100644
+--- a/src/Cafe/OS/libs/h264_avc/H264DecInternal.h
++++ b/src/Cafe/OS/libs/h264_avc/H264DecInternal.h
+@@ -59,7 +59,6 @@ namespace H264
+ 		};
+ 
+ 		virtual void Init(bool isBufferedMode) = 0;
+-		virtual void Destroy() = 0;
+ 
+ 		void QueueForDecode(uint8* data, uint32 length, double timestamp, void* imagePtr)
+ 		{
+diff --git a/src/Cafe/OS/libs/h264_avc/parser/H264Parser.h b/src/Cafe/OS/libs/h264_avc/parser/H264Parser.h
+index 6f2b3cf6..2d5aaf1a 100644
+--- a/src/Cafe/OS/libs/h264_avc/parser/H264Parser.h
++++ b/src/Cafe/OS/libs/h264_avc/parser/H264Parser.h
+@@ -7,7 +7,7 @@ class RBSPInputBitstream
+ public:
+ 	RBSPInputBitstream() {};
+ 
+-	RBSPInputBitstream(uint8* stream, uint32 length)
++	RBSPInputBitstream(uint8* stream, uint32 length, bool removeEmulationByte = true) : m_removeEmulationByte(removeEmulationByte)
+ 	{
+ 		this->streamPtr = stream;
+ 		this->streamLength = length;
+@@ -169,7 +169,7 @@ private:
+ 	void _nextRBSPByte()
+ 	{
+ 		readIndex += sizeof(uint8);
+-		if (readIndex >= 2 && streamPtr[readIndex - 2] == 0x00 && streamPtr[readIndex - 1] == 0x00 && streamPtr[readIndex] == 0x03)
++		if (readIndex >= 2 && streamPtr[readIndex - 2] == 0x00 && streamPtr[readIndex - 1] == 0x00 && streamPtr[readIndex] == 0x03 && m_removeEmulationByte)
+ 		{
+ 			readIndex += 1;
+ 			currentRBSPByte = streamPtr[readIndex];
+@@ -188,6 +188,7 @@ private:
+ 	uint8  currentRBSPByte{};
+ 	sint32 bitIndex{};
+ 	bool errorFlag{};
++	bool m_removeEmulationByte{};
+ };
+ 
+ class NALInputBitstream
