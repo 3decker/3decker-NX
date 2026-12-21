@@ -26,8 +26,8 @@ import java.util.List;
 /**
  * The game menu: everything about this session, on a sheet that slides in from the left over the
  * running game. A header with the game's cover, name, version and how long this session has run; the rows (Back to the game, Pause the game, Quick menu,
- * Back up the save, Button mapping, Share log); Stop the game set apart at the bottom, which asks once, inline. The header and Stop stay while the rows
- * scroll on a short screen. The controller moves a selection (up and down, A, B); a touch presses a row. The caller (dev.nxnative.android.InGamePanel)
+ * Back up the save, Button mapping, Share log); Stop the game set apart right under the rows (3DECKER-NX), which asks once, inline. The header stays while the rows
+ * and Stop scroll on a short screen. The controller moves a selection (up and down, A, B); a touch presses a row. The caller (dev.nxnative.android.InGamePanel)
  * gives the rows their work and routes the keys.
  */
 public final class GameMenu extends FrameLayout {
@@ -143,28 +143,33 @@ public final class GameMenu extends FrameLayout {
         head.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         sheet.addView(head);
 
-        // The rows, scrolling between the header and Stop
+        // The rows, scrolling under the header; Stop right after them (3DECKER-NX: it sat at the sheet's bottom, far from the rows on a tall screen; it asks
+        // before it stops, so it no longer needs the distance), set apart by a hairline, and scrolling with them on a short screen
         scroll = new ScrollView(c);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setFadingEdgeLength(Look.dp(c, 24));
         scroll.setVerticalFadingEdgeEnabled(true);
+        LinearLayout content = new LinearLayout(c);
+        content.setOrientation(LinearLayout.VERTICAL);
         list = new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list);
-        sheet.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        content.addView(list);
         note = label(c, 12, Look.TAN, Typeface.NORMAL);
         note.setPadding(Look.dp(c, 8), Look.dp(c, 4), Look.dp(c, 8), Look.dp(c, 4));
         note.setVisibility(GONE);
-        sheet.addView(note);
+        content.addView(note);
 
         // Stop, set apart
         View hair = new View(c);
         hair.setBackgroundColor(Look.HAIRLINE);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Look.dp(c, 1)));
-        hl.topMargin = hl.bottomMargin = Look.dp(c, 6);
-        sheet.addView(hair, hl);
+        hl.topMargin = Look.dp(c, 10);
+        hl.bottomMargin = Look.dp(c, 6);
+        content.addView(hair, hl);
         bottom = new FrameLayout(c);
-        sheet.addView(bottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        content.addView(bottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        scroll.addView(content);
+        sheet.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         // The selection is the menu's own (move, confirm): nothing in it takes Android's focus. The menu itself takes it when a controller opens it, which
         // leaves touch mode at once, so the framework does not eat the first D-pad press to leave it (and give the focus to a scrolling list)

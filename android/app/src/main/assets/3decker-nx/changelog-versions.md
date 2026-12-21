@@ -7,6 +7,7 @@
 ### Nuevo
 - **Reportar juegos de GameCube, Wii, Wii U y 3DS:** desde la página del juego en Todas las consolas o desde el menú de pausa del emulador, como en Switch. Lleva la consola y la versión del emulador, sin nombres de archivos ni carpetas.
 - **Temperatura del teléfono en la información en pantalla:** ahora es la de la carcasa (o la de la batería), no la de la parte más caliente del procesador, que sube a 80-85 °C unos segundos al cargar aunque el teléfono esté fresco. Naranja desde 40 °C, rojo desde 45 °C.
+- **Detener el juego, más a mano:** en el menú del juego ahora está justo debajo de **Enviar reporte**, no al fondo de la pantalla. Sigue preguntando antes de detener.
 - **Más textos traducidos:** actualización, avisos de partidas, controles táctiles, cola de preparación, información en pantalla y autoprueba gráfica.
 
 ### Arreglos
