@@ -185,6 +185,9 @@ final class OtherGames {
         }
     }
 
+    /** 3DECKER-NX: the emulator inside the app that plays the console, with the release its AAR is made from (android/gclib, wiiulib, 3dslib), for a report */
+    static String core(String k) { return GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : "Azahar 2127.1.1"; }
+
     static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : "Nintendo 3DS"; }
 
     /** Azahar's Game made from the JSON its list keeps (kotlinx: Json.Default.decodeFromString(Game.serializer(), json)); by reflection, so the app

@@ -13,6 +13,7 @@ Building, testing and changing the app, its games and its kits. How a change get
 | [PACK-UPGRADE.md](PACK-UPGRADE.md) | What happens to a built game when the app's tools change |
 | [UPDATES.md](UPDATES.md) | How the app finds, downloads and installs its own newer version |
 | [CONTROL.md](CONTROL.md) | Driving the app from a computer over adb, for tests and scripts |
+| [other-console-reports.md](other-console-reports.md) | Reports from GameCube, Wii, Wii U and 3DS games: the game page's button, and the pause-menu entries the emulators' patches need |
 | [SESSION-REPORT.md](SESSION-REPORT.md) | The session report: a game session's numbers, from the quick menu or with adb, as a test build's evidence |
 | [HOME.md](HOME.md) | How Home looks, moves and answers |
 | [DESIGN-library.md](DESIGN-library.md) | The library flow: first run, the game folder, the library |

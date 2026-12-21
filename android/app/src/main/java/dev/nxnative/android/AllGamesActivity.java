@@ -270,7 +270,7 @@ public final class AllGamesActivity extends Activity {
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(this).setTitle(es() ? "Un juego de " + console : "A " + console + " game")
                 .setMessage(es() ? name + " es un juego de " + console + ". Se agrega en la página de " + console + ": ábrela y agrega ahí la carpeta que lo contiene."
                         : name + " is a " + console + " game. It is added on the " + console + " page: open it and add the folder that holds it there.");
-        if (open != null) sh.setPositiveButton(es() ? "Abrir " + console : "Open " + console, (d, w) -> open.run()).setNegativeButton(es() ? "Cancelar" : "Cancel", null);
+        if (open != null) sh.setPositiveButton(dev.peanuts.ui.Lang.pick(this, "Open " + console, "Abrir " + console, "Abrir " + console), (d, w) -> open.run()).setNegativeButton(es() ? "Cancelar" : "Cancel", null);
         else sh.setPositiveButton("OK", null);
         sh.show();
     }
@@ -593,7 +593,7 @@ public final class AllGamesActivity extends Activity {
     }
 
     /** 3DECKER-NX: a GameCube, Wii, Wii U or 3DS game's page (they have none of their own outside their emulator's list): its cover, console, play time, Play,
-     *  Favorite and the emulator's settings */
+     *  Favorite, the emulator's settings and Report this game */
     private void page(Item it) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -628,6 +628,12 @@ public final class AllGamesActivity extends Activity {
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         el.topMargin = Ui.dp(this, 8);
         box.addView(set, el);
+        // 3DECKER-NX: Report this game, as a Switch game's page has it (FeedbackFlow.otherConsole: the console and its emulator, this phone, no file names)
+        Button report = Ui.button(this, Lang.any(this, "Report this game"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss();
+            FeedbackFlow.otherConsole(this, OtherGames.consoleWord(it.console), it.name, OtherGames.core(it.console)); });
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rl.topMargin = Ui.dp(this, 8);
+        box.addView(report, rl);
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(box);
         shown[0] = new dev.peanuts.ui.Sheet(this).setTitle(it.name).setView(sv).setNegativeButton(Lang.any(this, "Close"), null).show();

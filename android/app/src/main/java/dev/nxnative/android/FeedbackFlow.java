@@ -36,7 +36,12 @@ final class FeedbackFlow {
     /** Steps 1 and 2 for any screen: what happened, then the rating, then (kind, rating) to the caller */
     private static void ask(Activity a, String name, boolean withWorks, java.util.function.BiConsumer<Feedback.Kind, Integer> then) {
         Feedback.Kind[] all = Feedback.Kind.values();
-        int n = withWorks ? all.length : all.length - 1;   // WORKS is the last
+        ask(a, name, withWorks ? all : java.util.Arrays.copyOf(all, all.length - 1), then);   // WORKS is the last
+    }
+
+    /** As ask, with the answers offered: all, in their order */
+    private static void ask(Activity a, String name, Feedback.Kind[] all, java.util.function.BiConsumer<Feedback.Kind, Integer> then) {
+        int n = all.length;
         String[] items = new String[n];
         for (int i = 0; i < n; i++) items[i] = t(a, all[i].words);
         new dev.peanuts.ui.Sheet(a).setTitle(t(a, "What happened with {}?").replace("{}", name))
@@ -97,6 +102,33 @@ final class FeedbackFlow {
         if ("crash".equals(in.get("kind"))) show(a, shown, Feedback.Kind.CRASH, 0, f, runLog);
         else ask(a, name, true, (k, r) -> show(a, shown, k, r, f,
                 k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? runLog : null));
+    }
+
+    /** 3DECKER-NX: what a GameCube, Wii, Wii U or 3DS report offers: no "It did not build or import" (those games are played as they are, never built) */
+    static final Feedback.Kind[] OTHER_KINDS = {Feedback.Kind.CRASH, Feedback.Kind.GRAPHICS, Feedback.Kind.PERFORMANCE, Feedback.Kind.WORKS};
+
+    /**
+     * 3DECKER-NX: a GameCube, Wii, Wii U or 3DS game's report (All consoles › the game's page › Report this game): the two questions, then the preview. console:
+     * the console as the page names it ("GameCube / Wii", "Wii U", "Nintendo 3DS"); core: the emulator inside the app and its version. The game is named by its
+     * name only (these games have no title ID the app reads, and the file's name is never sent). Their emulators keep their own driver and settings, and their
+     * logs stay inside them, so the report carries neither: the in-emulator pause menus have no entry yet (peanuts-docs/development/other-console-reports.md)
+     */
+    static void otherConsole(Activity a, String console, String name, String core) {
+        if (a == null || a.isFinishing() || a.isDestroyed() || name == null) return;
+        Map<String, String> f = new LinkedHashMap<>();
+        f.put("game", name);
+        f.put("console", console);
+        if (core != null) f.put("core", core);
+        f.put("app", "3decker-NX " + BuildConfig.VERSION_NAME + " " + BuildConfig.NX_FLAVOR);
+        f.put("device", Build.MANUFACTURER + " " + Build.MODEL);
+        String gpu = GpuGl.name();
+        if (gpu != null) f.put("gpu", gpu.replace("Qualcomm ", "").replace("(TM) ", ""));
+        f.put("soc", Compat.socModel());
+        f.put("ram_gb", Feedback.ramGb(totalRam(a)));
+        f.put("android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
+        f.put("driver", "Set in the emulator");
+        String shown = name + " (" + console + ")";
+        ask(a, name, OTHER_KINDS, (k, r) -> show(a, shown, k, r, f, null));
     }
 
     /** A crash's report from the notice (ExitWatch): the game's facts and the cause the app found, straight to the preview */
