@@ -1825,6 +1825,27 @@
  },
  "entries": [
   {
+   "id": "1.5.9-usf2-tablas-saltos",
+   "version": "1.5.9",
+   "date": "-",
+   "games": [
+    "01007330027EE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no se detiene siempre en \"Convirtiendo el código del juego\": el convertidor ahora entiende dos tablas de saltos de este juego. Todavía no se ha probado el juego en un teléfono.",
+    "pt": "A preparação não para mais sempre em \"Convertendo o código do jogo\": o conversor agora entende duas tabelas de saltos deste jogo. O jogo ainda não foi testado em um celular.",
+    "en": "Preparing no longer always stops at \"Converting the game's code\": the converter now understands two jump tables of this game. The game has not been tested on a phone yet."
+   },
+   "reports": [
+    145
+   ]
+  },
+  {
    "id": "1.5.9-smrpg-espacio-direcciones",
    "version": "1.5.9",
    "date": "-",

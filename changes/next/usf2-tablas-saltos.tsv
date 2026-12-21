@@ -1,0 +1,9 @@
+games	01007330027EE000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	145
+es	La preparación ya no se detiene siempre en "Convirtiendo el código del juego": el convertidor ahora entiende dos tablas de saltos de este juego. Todavía no se ha probado el juego en un teléfono.
+pt	A preparação não para mais sempre em "Convertendo o código do jogo": o conversor agora entende duas tabelas de saltos deste jogo. O jogo ainda não foi testado em um celular.
+en	Preparing no longer always stops at "Converting the game's code": the converter now understands two jump tables of this game. The game has not been tested on a phone yet.
+source	report #145: patch_nso.py jump_guarded_tail (upstream 7b5d631) for main+0x590ee8 (tbnz bound) and main+0x63607c (far cmp)
