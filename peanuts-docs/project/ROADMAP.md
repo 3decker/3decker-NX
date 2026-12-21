@@ -95,6 +95,9 @@ Hay 8 agentes y 7 skills en `.claude/`, creados con `CLAUDE_AGENT_UPGRADE.md` el
 3. **Issue #1 (Legacy, Android 11):** el arreglo ya salió; pedir confirmación a quien lo abrió.
 4. Los 92 textos que siguen en inglés, sobre todo los que ve quien juega.
 
+5. **Reloj del CPU al 100 % en todos los juegos** (visto por el dueño en la información en pantalla, 2026-12-20): medir por juego cuánto del tiempo de cada fotograma usa el CPU y, en juegos ligeros o a 30 fps, dejar que el reloj baje cuando sobra tiempo (pistas de rendimiento de Android, Ahorro). Objetivo: menos calor y más batería sin tirones.
+6. Las notificaciones de la preparación («Building…», «is ready») siguen en inglés y dicen «Building»: traducirlas y usar «Preparando».
+
 ### Paso 2: menos trabajo por versión
 
 1. `release.ps1` llama a `history.py release X.Y.Z`, para no hacerlo a mano.

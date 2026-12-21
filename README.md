@@ -25,9 +25,12 @@
 | 🎮 **Switch 1 and Switch 2 in one app** | 276 Switch 1 games (32-bit ones too, from 1.4.3; [49 new in 1.5.3](#about-this-fork)), plus 17 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
-| 🇪🇸 **In Spanish** | From 1.3.8, Settings › App › App language: Automatic, English or Español. |
+| 🇪🇸 **In Spanish and Portuguese** | From 1.3.8, Settings › App › App language: Automatic, English, Español or (from 1.5.3) Português (Brasil). From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
 | ⚡ **Each game tuned for your phone** | From 1.3.9, every game's page has a *Recommended for your GPU* card (driver and settings), and from 1.4.0 a *Performance* card: Battery / Balanced / Performance in one tap, how your last session ran, and a side-by-side test of two drivers. Heat and memory warnings come before the phone slows down. |
 | 📣 **Send a report in three taps** | From 1.4.0, say how a game ran (crashed, looks wrong, slow, works well) with stars; from 1.4.1 it can be sent with no GitHub account, and from 1.4.4 it can carry the game's log (cleaned: no file names, folders or keys). Every report lists what it sends before it goes, and a weekly summary in [3decker-NX-reports](https://github.com/3decker/3decker-NX-reports) feeds the recommended settings. |
+| 💬 **We answer your reports** | From 1.5.4, when the 3decker-NX team needs more information about a report you sent, the app shows the question with a box to answer and the game's log; from 1.5.6 it also arrives as an **Android notification**, even with the app closed. From 1.5.5 you can send a report from the game's **pause menu**. |
+| 🕓 **What was done for each game** | From 1.5.5, every game's page shows a timeline of the changes made for it: version, date, and whether it is fixed, improved, being tested or a known problem. |
+| 🔋 **Saver mode and GPU clock** | From 1.5.5, *Saver* gives less heat and more battery in one switch, and *GPU clock* can be Automatic, Always max or Off. Saves are copied before each app update. |
 | 🧩 **Cheats and mods, downloaded** | From 1.4.5, *Mods & Cheats › Add* downloads the cheats for your exact game version from the community databases (nx-cheats-db and switch-cheats-db), and mods from GameBanana, installed in one tap. |
 | 💾 **Saves and settings, shared and safe** | From 1.4.2, your saves are copied by themselves after each session (the last 5 are kept), settings can be shared as a code (`3DNX1.…`), and a game's card shows what works for other players with your GPU. |
 | 📱 **An APK for your phone** | The standard APK (Snapdragon, Android 12+), **Legacy** for older Android or older Snapdragon phones, and **Mali** for Mali GPUs. [Which APK do I need?](#which-apk-do-i-need) |
@@ -121,6 +124,34 @@ What it adds over Peanuts Native:
 | New Super Mario Bros. U Deluxe | `0100EA80032EA000` | Update 1.0.2. On a Galaxy Z Fold 6 (Turnip): 60 fps, prepared on the phone in about 5 minutes. Profile from [#3383](https://github.com/igawa6/peanuts-native/pull/3383) by Kyss007 |
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
+
+**New in 1.5.4 to 1.5.6 (December 2026).**
+
+| Game | Title ID | What changed |
+|---|---|---|
+| Pikmin 3 Deluxe | `0100F4C009322000` | 1.5.6: no longer closes after several movies (report #80); 32-bit games now reuse the memory of threads that ended |
+| Mario + Rabbids Kingdom Battle | `010067300059A000` | 1.5.6: an effect that blends two colours no longer comes out black on Mali (report #82); prepare it again |
+| Rayman Legends: Definitive Edition | `01005FF002E2A000` | 1.5.5: no longer closes after a few seconds or stays black (report #61); 60 fps on a Galaxy Z Fold 6 |
+| Diablo II: Resurrected | `0100726014352000` | 1.5.5: no longer stays black |
+| Mario vs. Donkey Kong | `0100B99019412000` | 1.5.5: fewer frame rate drops in each level (report #65) |
+| Super Nintendo – Nintendo Switch Online | `01008D300C50C000` | 1.5.5: update 6.0.0 no longer closes when a game from the list starts; 60 fps on a Galaxy Z Fold 6 |
+| Nintendo 64 – Nintendo Switch Online | `0100C9A00ECE6000` | 1.5.5: update 4.2.0 can be prepared |
+| Super Mario 3D All-Stars | `010049900F546000` | 1.5.5: the menu, Super Mario 64 and Super Mario Sunshine (update 1.1.4) can be prepared |
+| Immortals Fenyx Rising, Alan Wake Remastered, No Man's Sky, Outlast | | 1.5.5: new per-game options against hangs, slow scenes and black or noisy textures |
+| Super Mario Galaxy | `010099C022B96000` | 1.5.3: no longer closes in water levels |
+| The Legend of Zelda: Skyward Sword HD | `01002DA013484000` | 1.5.3: no longer closes on Mali |
+
+On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Overcooked! 2 and Super Mario Party Jamboree + Jamboree TV (Nintendo Switch 2 Editions; untested), and Red Dead Redemption no longer stays black.
+
+**Tested before 1.5.6** on a Samsung Galaxy Z Fold 6 (Adreno 750, Turnip), each game started and left running for 75 seconds with no one touching the phone:
+
+| Game | Result |
+|---|---|
+| Super Mario Galaxy 2, Super Mario Odyssey, Mario Kart 8 Deluxe, Rayman Legends, Captain Toad, Donkey Kong Country Returns HD, New Super Mario Bros. U Deluxe, Rita's Rewind, Super Nintendo – NSO | Runs, 60 fps |
+| Nintendo 64 – NSO | Runs, 120 fps in its menu |
+| Mario & Luigi: Brothership, Mortal Kombat 1 | Runs |
+| Kingdom Hearts Final Mix, Kingdom Hearts II Final Mix, Re:Chain of Memories, MARVEL Cosmic Invasion | Runs, 60 fps with Qualcomm's 886.6 driver package (they close at start with the Turnip A6xx/A7xx P1 build) |
+| Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
 
 **New in 1.5.3.** 49 more Switch 1 games. These profiles come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (a Banana Native fork, MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
 

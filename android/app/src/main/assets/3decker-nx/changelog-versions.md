@@ -1,5 +1,30 @@
 # Changelog de 3decker-NX
 
+## 1.5.6 (2026-12-20)
+
+**Resumen:** si el equipo de 3decker-NX te pregunta algo sobre un reporte, ahora te llega una notificación; «compilar» pasa a llamarse «preparar» en toda la app; Pikmin 3 Deluxe ya no se cierra tras ver varios videos.
+
+### Nuevo
+- **Notificación cuando te preguntan por tu reporte:** si enviaste un reporte desde la app y el equipo de 3decker-NX necesita más información, te llega una notificación con la pregunta, aunque no tengas la app abierta. Al tocarla se abre la ventana para responder. La app lo revisa unas pocas veces al día y solo si enviaste reportes. En Android 13 o más, la app te pide permiso de notificaciones una vez, después de enviar un reporte.
+- **Respuesta enviada:** al responder una pregunta del equipo, una ventana te confirma que tu respuesta se añadió al reporte.
+- **«Preparar» en vez de «compilar»:** en español, todos los botones y avisos dicen ahora Preparar, Preparando, Falta preparar y Preparar de nuevo, como en portugués.
+
+### Mejoras por juego
+- **Pikmin 3 Deluxe:** ya no se cierra después de ver varios videos («no room below 4 GB for a thread's stack», reporte #80). El arreglo vale para todos los juegos de 32 bits, que ahora pueden correr mucho más tiempo sin quedarse sin memoria.
+- **Mario + Rabbids Kingdom Battle:** en Mali, un efecto que mezcla dos colores ya no sale negro (reporte #82). **Prepáralo de nuevo.**
+
+### Qué hacer al actualizar
+- Prepara de nuevo Mario + Rabbids Kingdom Battle si lo juegas en un teléfono Mali.
+- Si Android te pide permiso de notificaciones después de enviar un reporte, acéptalo para enterarte cuando el equipo te pregunte algo.
+
+### Por probar
+Ya probado en un teléfono (Galaxy Z Fold6): la notificación, la ventana de respuesta y «Respuesta enviada», los textos con «preparar», y 75 segundos de cada juego listo: Super Mario Galaxy 2, Super Mario Odyssey, Mario Kart 8 Deluxe, Rayman Legends, Captain Toad, Donkey Kong Country Returns HD, New Super Mario Bros. U Deluxe, Rita's Rewind y los dos Nintendo Switch Online corren a 60 fps; Mario & Luigi: Brothership y Mortal Kombat 1 también corren. Los cuatro Kingdom Hearts y MARVEL Cosmic Invasion corren con el driver de Qualcomm 886.6 (con el Turnip A6xx/A7xx P1 se cierran al empezar). Lo demás todavía no:
+- Pikmin 3 Deluxe y Mario + Rabbids (no estaban en el teléfono de pruebas): si los juegas, cuéntanos con **Reportar este juego**.
+
+### Problemas conocidos
+- Las notificaciones de la preparación («Building…», «is ready») siguen en inglés.
+- Kingdom Hearts y MARVEL Cosmic Invasion se cierran al empezar con el driver Turnip A6xx/A7xx P1: usa otro driver en los ajustes del juego (con el de Qualcomm 886.6 funcionan).
+
 ## 1.5.5 (2026-12-20)
 
 **Resumen:** reporta desde la pausa del juego, nuevo modo Ahorro y control del Reloj de la GPU, copia de tus partidas antes de actualizar, 4 juegos nuevos de Switch 2, y Rayman Legends, Diablo II y los Nintendo Switch Online de Super Nintendo y Nintendo 64 ya se pueden jugar. Casi todo está por probar: cuéntanos cómo te va.

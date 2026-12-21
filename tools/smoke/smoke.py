@@ -74,20 +74,21 @@ def differ(a, b):
     return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
 
 def run_game(ph, g, out, secs):
-    tid, res = g["title_id"], {"title_id": tid, "name": g["name"]}
+    tid = g["title_id"]; res = {"title_id": tid, "name": g["name"]}
     r = ph.cmd("play", wait=90, title_id=tid)
     if not r.get("ok"):
         res.update(verdict="did not start", why=f"{r.get('error')}: {r.get('message') or ''}".strip(": ")); return res
     t0 = time.time(); game = {}
-    while time.time() - t0 < 60:   # its process comes up
+    started_ms = int(t0 * 1000) - 5000   # the run record's "since" is the phone's clock: allow a little skew
+    while time.time() - t0 < 60:   # its process comes up (or already ended: a crash in the first seconds is a crash, not "did not start")
         game = ph.status().get("game") or {}
-        if game.get("running") and game.get("title_id") == tid: break
+        if game.get("title_id") == tid and (game.get("running") or (game.get("since") or 0) >= started_ms): break
         time.sleep(2)
     else:
         res.update(verdict="did not start", why="no game process within 60 s"); return res
     res["log"] = game.get("log")
-    died, mid = None, False
-    while time.time() - t0 < secs:
+    died, mid = (None if game.get("running") else (game.get("ended_as") or "ended")), False
+    while not died and time.time() - t0 < secs:
         time.sleep(5)
         game = ph.status().get("game") or {}
         if not game.get("running"):
