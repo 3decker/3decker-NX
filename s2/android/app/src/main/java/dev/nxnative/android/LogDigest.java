@@ -29,7 +29,7 @@ final class LogDigest {
     static final long TAIL_BYTES = 2L << 20;
     static final String RULES_ASSET = "digest/log_rules.tsv", NOISE_ASSET = "digest/log_noise.tsv";
     /** A rule's doc (a repository path with its anchor) is read on the public repository's android branch */
-    static final String DOCS_BASE = "https://github.com/Link-248/asterwake/blob/main/";   // 3DECKER-NX: kept on Asterwake's docs, which explain each finding (the user chose so)   // the updater's repository (UpdateCheck.REPO); Banana Native's Forgejo until 1.0.0
+    static final String DOCS_BASE = "https://github.com/3decker/3decker-NX#readme";   // 3DECKER-NX: the app's own page (the user chose so); the rules' doc paths were another project's pages
     static final int CUT = 200, MAX_GROUPS = 15, TRACK_GROUPS = 4000;
     private static final int FLAGS = "The Android Project".equals(System.getProperty("java.vendor")) ? 0 : Pattern.UNICODE_CHARACTER_CLASS;
 
@@ -180,7 +180,7 @@ final class LogDigest {
         String kind, label, sentence, rule, cause, meaning, doc;
         int line;
         /** The rule's doc as a web link, or null */
-        String docUrl() { return doc == null || doc.isEmpty() ? null : DOCS_BASE + doc; }
+        String docUrl() { return doc == null || doc.isEmpty() ? null : DOCS_BASE; }
     }
 
     static final int HEAD_BYTES = 1 << 16;
