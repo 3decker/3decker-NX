@@ -1,6 +1,18 @@
 # Recorded routes for the smoke test
 
-Status 2026-12-21: built and **tested on the Galaxy Z Fold6** (1.5.7 test build): the NSMBUD route's five presses landed on time (log `DM_PAD_ROUTE` lines) and the run ended on the world map at 60 fps. smoke.py had to open the route folder's permissions (adb's shell user makes it; the app could not read it). Still to do: `t_hid`'s `t_route` on a Linux/Mac host, and routes for the other smoke games. Step 3 is not started.
+Status 2026-12-21: built and **tested on the Galaxy Z Fold6** (1.5.7 test build): the NSMBUD route's five presses landed on time (log `DM_PAD_ROUTE` lines) and the run ended on the world map at 60 fps. smoke.py had to open the route folder's permissions (adb's shell user makes it; the app could not read it). `t_pad_route` (19 checks) and `t_hid` with its `t_route` (266 checks) also pass, built with the Android NDK on Windows and run on the phone (no Linux or Mac needed):
+
+```sh
+CC=<sdk>/ndk/29.0.14206865/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android30-clang.cmd; G=0100EA80032EA000; O=<out>
+python -I dm/games/game.py header $G $O/gen/$G/game_profile.h
+cd dm/host/tests
+$CC -O1 -Wall -Werror -Wno-unused-function -o $O/t_pad_route t_pad_route.c
+$CC -O1 -Wall -Werror -Wno-format -Wno-unused-function -ffunction-sections -fdata-sections -I.. -I$O/gen/$G -I../../games/$G \
+    -o $O/t_hid t_hid.c ../hle_haptics.c ndk_stubs.c -lm -Wl,--gc-sections
+adb push $O/t_pad_route $O/t_hid /data/local/tmp/tdx/ && adb shell 'cd /data/local/tmp/tdx && chmod 755 t_* && ./t_pad_route && ./t_hid | tail -1'
+```
+
+(`-Wno-format`: hle_hid.c prints uint64_t with %llu, which is unsigned long on Linux.) Still to do: routes for the other smoke games. Step 3 is not started.
 
 ## Built (2026-12-21)
 
