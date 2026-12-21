@@ -1,5 +1,7 @@
 """PEANUTS: EA BIG4 archives (eabig.py, shader_split.py ea_big_shaders): the table, then only members named .big or .fxo, through chunkzip, down to the GLSLC output
-of an NXSHADER effect. Synthetic archives; no game files. EASF (the encrypted layer) needs main's code for its key and is not covered here."""
+of an NXSHADER effect. Synthetic archives; no game files. EASF's key search (eabig.key_for) runs with a stand-in for AES: the cipher itself needs the phone's or the
+Mac's AES and a game's main, which are not covered here."""
+import hashlib
 import struct
 import sys
 import tempfile
@@ -95,6 +97,48 @@ class Big4(unittest.TestCase):
             self.assertEqual(keys, {})
         finally:
             sys.modules.clear(); sys.modules.update(saved)
+
+
+def xor_cipher(key, data):   # stands in for AES-CBC (eabig._cbc_decrypt) in the key search tests: what matters is which key is tried, not the cipher
+    return bytes(b ^ key[i % 16] for i, b in enumerate(data))
+
+
+def easf(key, plain, name=b'datax   '):
+    body = plain + bytes((-len(plain)) % 16)
+    return b'EASF' + struct.pack('>I', len(plain)) + name + hashlib.sha256(plain[:32]).digest() + xor_cipher(key, body)
+
+
+class EasfKeys(unittest.TestCase):
+    def setUp(self):
+        self.saved = eabig._cbc_decrypt
+        eabig._cbc_decrypt = xor_cipher
+        eabig._CANDS.clear()
+
+    def tearDown(self):
+        eabig._cbc_decrypt = self.saved
+        eabig._CANDS.clear()
+
+    def test_a_key_in_mains_registry_is_found(self):   # FIFA 23 Legacy Edition: {char name[8]; u8 key[16]} records in main's data, no compare in code
+        key, other = bytes(range(1, 17)), bytes(range(101, 117))
+        img = b'\0' * 64 + b'datax   ' + other + b'\0' * 8 + b'datax   ' + key + b'\0' * 32   # the first record's key does not decrypt the file: the second is kept
+        d = easf(key, b'BIG4' + bytes(60))
+        self.assertEqual(eabig.key_for(lambda: img, d), key)
+        self.assertEqual(eabig.easf_decrypt(key, d), b'BIG4' + bytes(60))
+        self.assertIsNone(eabig.key_for(lambda: img, easf(bytes(range(50, 66)), b'x' * 40)))   # no record of main decrypts it: left out
+
+    def test_each_main_of_the_split_is_asked_newest_first_and_only_when_needed(self):
+        old_key, new_key = bytes(range(1, 17)), bytes(range(21, 37))
+        asked = []
+        def main(n, k):
+            def load(): asked.append(n); return b'datax   ' + k
+            return load
+        mains = lambda: [main('new', new_key), main('old', old_key)]
+        self.assertEqual(eabig.key_for(mains, easf(new_key, b'n' * 48)), new_key)
+        self.assertEqual(asked, ['new'])
+        self.assertEqual(eabig.key_for(mains, easf(old_key, b'o' * 48)), old_key)   # a base game's file keyed by the base's own main
+        self.assertEqual(asked, ['new', 'old'])
+        self.assertEqual(eabig.key_for(mains, easf(old_key, b'p' * 48)), old_key)   # found again among the keys already searched: no main is read again
+        self.assertEqual(asked, ['new', 'old'])
 
 
 if __name__ == '__main__':

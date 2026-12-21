@@ -11,6 +11,8 @@
 #     mov xT, #<name, top 16 bits>, lsl #48; movk ... (the name built in a register) ... cmp xN, xT; b.eq L
 #  L: adrp x8, <page>; add x8, x8, #<offset>; ldp x9, x8, [x8, #<8n>]      the 16 key bytes at page + offset + 8n
 # find_key follows that pattern for the name in the EASF header and keeps the candidate whose decryption matches the header's hash; nothing about the key is stored here.
+# FIFA 23 Legacy Edition keeps its keys in a registry in main's data instead: one record per name, the 8-byte name then its 16 key bytes (registry_candidates). Both kinds of
+# candidate are tried, in every main the split has (each version keys its own files), and only one that decrypts to the header's hash is kept.
 import hashlib, re, struct, zlib
 
 EASF = b'EASF'
@@ -173,18 +175,43 @@ def easf_parts(d):
     return size, bytes(d[8:16]), bytes(d[16:0x30]), body
 
 
-_KEYS = {}   # key name → key (or None: no key in main for it), per process
+def registry_candidates(img, name):
+    """16-byte keys that follow the 8-byte key name in main's image (FIFA 23's key registry: {char name[8]; u8 key[16]} per record), in image order, without repeats
+    or all-zero keys"""
+    if len(name) != 8: return []
+    seen, out, at = set(), [], img.find(name)
+    while at >= 0:
+        k = bytes(img[at + 8:at + 24])
+        if len(k) == 16 and any(k) and k not in seen: seen.add(k); out.append(k)
+        at = img.find(name, at + 1)
+    return out
+
+
+_CANDS = {}   # (key name, main's place in the split's list) → its candidates, searched once per process: a name main has no key for is not searched again for each file
+
+
+def _verifies(k, d):
+    size, name, digest, body = easf_parts(d)
+    n = min(size, 32)
+    return hashlib.sha256(_cbc_decrypt(k, body[:(n + 15) // 16 * 16])[:n]).digest() == digest
 
 
 def key_for(img_loader, d):
-    """The key of EASF file d, from main's code (img_loader() gives main's image, read once); None when main has no key for its name that matches its hash"""
-    size, name, digest, body = easf_parts(d)
-    if name not in _KEYS:
-        _KEYS[name] = None
-        n = min(size, 32); first = body[:(n + 15) // 16 * 16]
-        for k in key_candidates(img_loader(), name):
-            if hashlib.sha256(_cbc_decrypt(k, first)[:n]).digest() == digest: _KEYS[name] = k; break
-    return _KEYS[name]
+    """The key of EASF file d, from main's code or data; None when no main has a key for its name that matches its hash. img_loader() gives main's image (read
+    once), or a list of functions that each give the image of one main of the split, newest first (one is read only when the mains before it had no key for d)"""
+    name = easf_parts(d)[1]
+    for (n, _), cands in _CANDS.items():   # the candidates already searched (the versions of a game can key one name differently: each file is checked against its own hash)
+        if n == name:
+            for k in cands:
+                if _verifies(k, d): return k
+    got = img_loader()
+    for i, load in enumerate([lambda: got] if isinstance(got, (bytes, bytearray, memoryview)) else got):
+        if (name, i) in _CANDS: continue
+        img = load(); code = key_candidates(img, name)
+        _CANDS[name, i] = code + [k for k in registry_candidates(img, name) if k not in code]
+        for k in _CANDS[name, i]:
+            if _verifies(k, d): return k
+    return None
 
 
 def easf_decrypt(key, d):

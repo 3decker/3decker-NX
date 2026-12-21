@@ -1,0 +1,9 @@
+games	01001C8016B4E000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	112 128
+es	La preparación de FIFA 23 Legacy Edition ya no debería terminar sin encontrar ningún shader: los archivos del juego están cifrados y la app ahora busca su llave donde este juego la guarda. Si al final dice que los shaders no son los que conoce, toca Probar de todos modos.
+pt	A preparação de FIFA 23 Legacy Edition não deve mais terminar sem encontrar nenhum shader: os arquivos do jogo são cifrados e o app agora procura a chave onde este jogo a guarda. Se no fim disser que os shaders não são os que conhece, toque em Tentar mesmo assim.
+en	FIFA 23 Legacy Edition's preparation should no longer end without finding any shader: the game's files are encrypted and the app now looks for their key where this game keeps it. If it then says the shaders are not the ones it knows, tap Try anyway.
+source	eabig.py: EASF keys also from main's key registry {name[8], key[16]}, every main of the split; profile tables still from another app's reader
