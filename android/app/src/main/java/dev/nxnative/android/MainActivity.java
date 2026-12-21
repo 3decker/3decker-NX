@@ -482,7 +482,7 @@ public final class MainActivity extends Activity {
         drsRow = new Ui.Setting(this, "📐", "Dynamic resolution", v -> DrsSlider.dialog(this, "", Prefs.drs(this), null, true, w -> Prefs.drsDefault(this, w),
                 this::refreshSettings)).chevron(this);
         perf.addView(drsRow.view);
-        lsfgRow = new Ui.Setting(this, "✨", Lsfg.title(), v -> frameGen()).chevron(this);   // 3DECKER-NX: (experimental) in Legacy
+        lsfgRow = new Ui.Setting(this, "✨", "Frame generation", v -> frameGen()).chevron(this);   // 3DECKER-NX: Legacy says (experimental) on the page it opens (Lsfg.title): this title places the row in Speed (SettingsSections)
         perf.addView(lsfgRow.view);
         TextView hint = Ui.small(this, "A game's own settings (tap its tile) override these.");
         hint.setPadding(dp(4), 0, dp(4), 0);
