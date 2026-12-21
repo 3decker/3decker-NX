@@ -762,6 +762,14 @@ $(B)/t_android_pend_race: t_android_pend_race.c $(VKA)/vka_pend.h | $(B)
 .PHONY: android-pend-race
 android-pend-race: $(B)/t_android_pend_race
 	$(B)/t_android_pend_race
+# 3DECKER-NX: the atomic give-back's move (vka_gbmove.h; vka_mem.c unplace, DM_VK_GIVEBACK_ATOMIC=1) against a reader and a writer thread; the copy path must be caught.
+# Built with run; android-gbmove builds and runs it. On the phone: the NDK's aarch64-linux-android31-clang with the same flags, pushed to /data/local/tmp
+run: $(B)/t_android_gbmove
+$(B)/t_android_gbmove: t_android_gbmove.c $(VKA)/vka_gbmove.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -pthread -o $@ t_android_gbmove.c
+.PHONY: android-gbmove
+android-gbmove: $(B)/t_android_gbmove
+	$(B)/t_android_gbmove
 # PEANUTS end
 # PEANUTS begin: the resolution scale's arithmetic (vka_resscale.h; vka_tex.c vka_resscale.inc, DM_RES_SCALE): the factor, image sizes, rectangles, the table of
 # shapes kept at 1x and the scan of a module for the translator's scale code. Built with run; android-resscale builds and runs it
