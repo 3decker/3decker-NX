@@ -66,6 +66,8 @@ int main(void) {
     CHECK(h_oe_InactivityMode() == 2 && h_oe_InactivityExtQ(), "unsafe inactivity extension is mode 2");
     h_oe_InactivityExtSafe(0x100);
     CHECK(h_oe_InactivityMode() == 0 && !h_oe_InactivityExtQ(), "clearing the extension restores mode 0");
+    h_oe_CrashReportOff(); CHECK(g_crash_report == 0, "DisableCrashReport returns without an am proxy (as in the Switch 1 engine: FIFA 23 Legacy Edition crashed on a null one)");
+    h_oe_CrashReportOn(); CHECK(g_crash_report == 1, "EnableCrashReport returns without an am proxy");
     CHECK(empty(), "empty queue at start: returns false and leaves the output alone");
     h_oe_FinishLogo();
     CHECK(empty(), "finishing absent startup logo does not notify without registration");
