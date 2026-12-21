@@ -5125,3 +5125,7 @@ Off: a tap opens the game's page, with Play on it. Hold a tile for the other.	De
 Tap a game to play it	Tocar num jogo o inicia
 last played	última vez
 Off (the default): tapping a game's tile, on Home, the Switch 2 list or All consoles, opens the game's page, where Play is; hold the tile to play it at once. On: a tap plays it, as before, and holding opens the page. Continue always plays.	Desligado (padrão): tocar no bloco de um jogo, na tela inicial, na lista do Switch 2 ou em Todos os consoles, abre a página do jogo, onde está Jogar; segure o bloco para jogar na hora. Ligado: tocar inicia o jogo, como antes, e segurar abre a página. Continuar sempre joga.
+Building {}	Preparando {}
+{} is ready to play	{} está pronto para jogar
+Building {} stopped	A preparação de {} parou
+{} is ready to play with mods	{} está pronto para jogar com mods

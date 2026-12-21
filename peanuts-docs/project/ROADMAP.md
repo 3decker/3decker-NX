@@ -95,7 +95,7 @@ Hay 8 agentes y 7 skills en `.claude/`, creados con `CLAUDE_AGENT_UPGRADE.md` el
 3. **Issue #1 (Legacy, Android 11):** el arreglo ya salió; pedir confirmación a quien lo abrió.
 4. Los 92 textos que siguen en inglés, sobre todo los que ve quien juega.
 
-5. **Reloj del CPU al 100 % en todos los juegos** (visto por el dueño en la información en pantalla, 2026-12-20): medir por juego cuánto del tiempo de cada fotograma usa el CPU y, en juegos ligeros o a 30 fps, dejar que el reloj baje cuando sobra tiempo (pistas de rendimiento de Android, Ahorro). Objetivo: menos calor y más batería sin tirones.
+5. **Reloj del CPU al 100 % en todos los juegos** — revisado 2026-12-20: el 100 % era el *límite* del reloj (scaling_max / cpuinfo_max), no el uso. Medido en el Fold6 (10 s cada uno, en el menú o la intro): Odyssey 0.6 núcleos, MK8D 1.7, Rayman 0.7, KH BbS 0.4 de 8; el reloj real ya baja solo (0.8–1 GHz de 3.1–3.4 GHz) y la app no fija el reloj (sin modo de rendimiento sostenido ni pistas ADPF). Hecho en 1.5.7: la fila se llama «Límite de CPU» y hay una fila nueva «Uso de CPU» (todo el proceso y el hilo más ocupado). Idea para más adelante: sesiones de pistas de rendimiento (ADPF) con la duración real de cada fotograma, solo si una medición en juego (no en menús) muestra tirones o calor de sobra.
 6. Las notificaciones de la preparación («Building…», «is ready») siguen en inglés y dicen «Building»: traducirlas y usar «Preparando».
 
 ### Paso 2: menos trabajo por versión
