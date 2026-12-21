@@ -19,11 +19,17 @@
     5. The GitHub release "3decker-NX X.Y.Z" on 3decker/3decker-NX with -Notes, the standard APK uploaded first, then Legacy, then Mali; then it checks that
        GitHub calls it the latest release and that it has the three APKs.
 
+  -Beta (with -Publish): the same, but the GitHub release is a pre-release: only players with Settings › App › Beta updates on are offered it
+  (UpdateCheck.pick), and GitHub's latest release stays the last stable one. -Promote: no build; the beta vX.Y.Z becomes a normal release, the latest,
+  so every player is offered it (its notes may be replaced with -Notes).
+
   The signing key is read as in the build (NX_SIGN_STORE, NX_SIGN_ALIAS, NX_SIGN_PASS), from -SignFile's KEY=value lines when given; its contents are never printed.
 
 .EXAMPLE
   .\tools\release\release.ps1 -Version 1.3.8 -PackStage <stage folder>                       # dry run: checks and builds
   .\tools\release\release.ps1 -Version 1.3.8 -PackStage <stage folder> -Publish -Notes notes.md
+  .\tools\release\release.ps1 -Version 1.3.8 -PackStage <stage folder> -Publish -Beta -Notes notes.md   # a beta for Beta updates players
+  .\tools\release\release.ps1 -Version 1.3.8 -Promote                                                     # the beta becomes the release for everyone
 #>
 param(
   [Parameter(Mandatory = $true)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
@@ -34,10 +40,28 @@ param(
   [string]$Repo = '3decker/3decker-NX',
   [string[]]$Flavors = @('standard', 'legacy', 'mali'),
   [switch]$Publish,
+  [switch]$Beta,      # 3DECKER-NX: with -Publish, a GitHub pre-release (Beta updates players only)
+  [switch]$Promote,   # 3DECKER-NX: an earlier -Beta release of -Version becomes the latest release, for everyone (nothing built or tagged)
   [switch]$SkipBuild,   # check APKs already in android/app/out instead of building them
   [switch]$Force        # a dry run on a work tree with changes, a used tag or an unreleased changelog (for trying this script); never with -Publish
 )
 $ErrorActionPreference = 'Stop'
+if ($Beta -and -not $Publish) { throw '-Beta goes with -Publish' }
+if ($Promote) {
+  if ($Publish -or $Beta) { throw '-Promote stands alone: the beta is built and published already' }
+  $t = "v$Version"
+  $pre = gh release view $t --repo $Repo --json isPrerelease --jq '.isPrerelease'
+  if ($LASTEXITCODE -ne 0) { throw "no GitHub release $t on $Repo" }
+  if ($pre -ne 'true') { throw "$t is not a beta (pre-release): nothing to promote" }
+  $editArgs = @('release', 'edit', $t, '--repo', $Repo, '--prerelease=false', '--latest')
+  if ($Notes) { if (-not (Test-Path $Notes)) { throw "no notes file $Notes" }; $editArgs += @('--notes-file', $Notes) }
+  & gh @editArgs
+  if ($LASTEXITCODE -ne 0) { throw "gh release edit $t failed" }
+  $latest = gh api "repos/$Repo/releases/latest" --jq '.tag_name'
+  if ($latest -ne $t) { throw "GitHub's latest release is $latest, not $t" }
+  Write-Host "$t is now the release for everyone (the latest)." -ForegroundColor Green
+  exit 0
+}
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $app = Join-Path $root 'android\app'
 $out = Join-Path $app 'out'
@@ -187,15 +211,19 @@ Run git @('push', 'origin', 'HEAD:main', 'HEAD:3decker-nx', $tag)
 Ok 'pushed to the public repo'
 
 # ---- 5. The release: the standard APK first
-Run gh @('release', 'create', $tag, $apks[0], '--repo', $Repo, '--title', "3decker-NX $Version", '--notes-file', $Notes, '--target', 'main', '--latest')
+$kind = if ($Beta) { @('--prerelease', '--latest=false') } else { @('--latest') }   # 3DECKER-NX: a beta is a pre-release, and the latest stays the last stable one
+Run gh (@('release', 'create', $tag, $apks[0], '--repo', $Repo, '--title', $(if ($Beta) { "3decker-NX $Version (beta)" } else { "3decker-NX $Version" }), '--notes-file', $Notes, '--target', 'main') + $kind)
 Ok "release $tag with $(Split-Path $apks[0] -Leaf)"
 foreach ($f in $apks | Select-Object -Skip 1) {
   Run gh @('release', 'upload', $tag, $f, '--repo', $Repo)
   Ok "uploaded $(Split-Path $f -Leaf)"
 }
 $latest = gh api "repos/$Repo/releases/latest" --jq '.tag_name'
-if ($latest -ne $tag) { Fail "GitHub's latest release is $latest, not $tag" }
+if ($Beta) {
+  if ($latest -eq $tag) { Fail "GitHub calls the beta $tag the latest release" }
+  if ((gh release view $tag --repo $Repo --json isPrerelease --jq '.isPrerelease') -ne 'true') { Fail "$tag is not marked a pre-release" }
+} elseif ($latest -ne $tag) { Fail "GitHub's latest release is $latest, not $tag" }
 $names = (gh release view $tag --repo $Repo --json assets --jq '.assets[].name') -join ','   # one name a line: Windows PowerShell 5.1 strips the quotes inside a native argument (join(",") reached jq as join(,))
 foreach ($f in $apks) { if ($names -notmatch [regex]::Escape((Split-Path $f -Leaf))) { Fail "the release lacks $(Split-Path $f -Leaf)" } }
-Ok "GitHub: $tag is the latest release, with $($apks.Count) APKs"
+Ok $(if ($Beta) { "GitHub: $tag is a beta (pre-release), with $($apks.Count) APKs; promote it later with -Promote" } else { "GitHub: $tag is the latest release, with $($apks.Count) APKs" })
 Write-Host "`n$Version is published (branch $branch)." -ForegroundColor Green
