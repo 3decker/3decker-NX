@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.os.Process;
 import android.view.Display;
 
+import dev.peanuts.ui.Lang;
+
 import java.io.File;
 import java.io.IOException;
 
@@ -38,16 +40,16 @@ public final class ProgramSwitchActivity extends Activity {
         }
         Game card = null;
         for (Game g : Game.load(this)) if (g.titleId.equalsIgnoreCase(cardId) || card == null && g.gameDir.equals(gameDir)) card = g;
-        if (card == null) { showError(req, null, "Cannot switch game", "The game is no longer on Home."); return; }
+        if (card == null) { showError(req, null, Lang.t(this, "Cannot switch game"), Lang.t(this, "The game is no longer on Home.")); return; }
         Game target = Edition.program(this, card, to);
-        if (target == null) { showError(req, card, "Cannot switch game", "Program " + to + " of " + card.name + " was not found, or it has no pack yet. Add its game files, then build it."); return; }
+        if (target == null) { showError(req, card, Lang.t(this, "Cannot switch game"), notReady(card, to)); return; }
         String missing = Profile.missing(target.titleId, target.name);
-        if (missing != null) { showError(req, card, "Not supported yet", missing); return; }
+        if (missing != null) { showError(req, card, Lang.t(this, "Not supported yet"), Lang.any(this, missing)); return; }
         // code mods (#514): the pack Play would take; never the plain pack in silence when the build with mods is not ready
         boolean[] notBuilt = {false};
         String modPack = dev.peanuts.settings.ModsSection.packToPlay(this, target.titleId, target.gameDir, target.packDir, () -> notBuilt[0] = true);
         if (!notBuilt[0] && modPack != null && !modPack.equals(target.packDir)) target = new Game(target.titleId, target.name, target.gameDir, modPack, target.used);
-        if (notBuilt[0]) { showError(req, card, "The build with mods is not ready", target.name + " has code mods on and their build is not ready. Open its Game settings to build it or turn the mods off."); return; }
+        if (notBuilt[0]) { showError(req, card, Lang.t(this, "The build with mods is not ready"), Lang.format(this, "{} has code mods on and their build is not ready. Open its Game settings to build it or turn the mods off.", target.name)); return; }
         String problem;
         try {
             File game = new File(target.gameDir), packDir = new File(target.packDir);
@@ -57,10 +59,25 @@ public final class ProgramSwitchActivity extends Activity {
         } catch (IOException e) {
             problem = e.getMessage();
         }
-        if (problem != null) { showError(req, card, "Cannot start " + target.name, problem); return; }
+        if (problem != null) { showError(req, card, Lang.format(this, "Cannot start {}", target.name), Lang.any(this, problem)); return; }
         gameEnv(target);
         final Game t = target;
         runOnUiThread(() -> launch(req, t, req.getStringExtra("param_file")));
+    }
+
+    /**
+     * 3DECKER-NX: why program to of the card's game cannot start when Edition.program finds nothing, in the player's words: a game this app has no profile of is
+     * not supported yet (nothing the player can do), a game the files lack needs the full game files, and one with a profile and its files only needs Prepare
+     */
+    private String notReady(Game card, int to) {
+        String id = Edition.programTitleId(card, to);
+        Profile p = Profile.of(id);
+        if (p == null)
+            return Lang.format(this, "This game of {} is not supported by this app yet, so it cannot be played for now. The collection's other games can still be played.", card.name);
+        String name = p.name.isEmpty() ? card.name : p.name;
+        if (!Edition.holds(card, to))
+            return Lang.format(this, "Your game files of {} do not include {}. Add the full game with its update, then prepare it again.", card.name, name);
+        return Lang.format(this, "{} is not ready yet in this collection. On Home, open {}'s Game settings, then Storage › Prepare again: the app prepares the collection's games one after another.", name, card.name);
     }
 
     /**
@@ -124,8 +141,8 @@ public final class ProgramSwitchActivity extends Activity {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
             dev.peanuts.ui.Sheet b = new dev.peanuts.ui.Sheet(this).setTitle(title).setMessage(message).setCancelable(false)
-                    .setNegativeButton("Close", (d, w) -> finish());
-            if (menu != null && Profile.missing(menu.titleId, menu.name) == null) b.setPositiveButton("Return to " + menu.name, (d, w) -> launch(req, menu, null));
+                    .setNegativeButton(Lang.t(this, "Close"), (d, w) -> finish());
+            if (menu != null && Profile.missing(menu.titleId, menu.name) == null) b.setPositiveButton(Lang.format(this, "Return to {}", menu.name), (d, w) -> launch(req, menu, null));
             b.show();
         });
     }

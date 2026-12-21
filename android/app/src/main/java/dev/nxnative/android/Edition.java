@@ -99,16 +99,27 @@ final class Edition {
     }
 
     static Game program(Context c, Game card, int n) {
-        String id = String.format(java.util.Locale.ROOT, "%016X", (Long.parseUnsignedLong(card.titleId, 16) & ~0xFFL) | n);
+        String id = programTitleId(card, n);
         for (Game g : Game.load(c)) if (g.titleId.equalsIgnoreCase(id)) return g;
-        File dump = new File(card.gameDir);   // PEANUTS: a .nup holds program n as program/<n>/ packages (NUP.md, Programs)
-        if (n == 0 || !id.equals(Nup.isNup(dump) ? nupProgramId(dump, n) : programId(dump, n))) return null;
+        if (!holds(card, n)) return null;
         File game = new File(card.gameDir).getAbsoluteFile();
         File[] places = {AppStorage.pack(c, id), new File(game.getParentFile(), id + "-work/android-pack")};
         Profile p = Profile.of(id);
         for (File d : places)
-            if (new File(d, "pack.tsv").isFile()) return new Game(id, p != null && !p.name.isEmpty() ? p.name : card.name + " (program " + n + ")", card.gameDir, d.getPath());
+            if (new File(d, "pack.tsv").isFile()) return new Game(id, p != null && !p.name.isEmpty() ? p.name : dev.peanuts.ui.Lang.format(c, "{} (game {})", card.name, n), card.gameDir, d.getPath());
         return null;
+    }
+
+    /** 3DECKER-NX: program n's title ID: the application's with n in its low byte */
+    static String programTitleId(Game card, int n) {
+        return String.format(java.util.Locale.ROOT, "%016X", (Long.parseUnsignedLong(card.titleId, 16) & ~0xFFL) | n);
+    }
+
+    /** 3DECKER-NX: whether the card's own game files hold program n (n > 0): a .nup's program/<n>/ packages (NUP.md, Programs), else the dump folder's program n */
+    static boolean holds(Game card, int n) {
+        String id = programTitleId(card, n);
+        File dump = new File(card.gameDir);
+        return n != 0 && id.equals(Nup.isNup(dump) ? nupProgramId(dump, n) : programId(dump, n));
     }
 
     /** Program 1's name on the card: the game's with the edition */

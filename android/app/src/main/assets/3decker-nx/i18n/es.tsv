@@ -980,6 +980,11 @@ Nintendo Switch 2 Edition upgrade, then add the new game files.	Nintendo Switch 
 Cannot switch game	No se puede cambiar de juego
 Not supported yet	Aún no compatible
 The game is no longer on Home.	El juego ya no está en Home.
+{} (game {})	{} (juego {})
+This game of {} is not supported by this app yet, so it cannot be played for now. The collection's other games can still be played.	Este juego de {} todavía no es compatible con la app, así que por ahora no se puede jugar. Los demás juegos de la colección sí se pueden jugar.
+Your game files of {} do not include {}. Add the full game with its update, then prepare it again.	Tus archivos de {} no incluyen {}. Agrega el juego completo con su actualización y vuelve a prepararlo.
+{} is not ready yet in this collection. On Home, open {}'s Game settings, then Storage › Prepare again: the app prepares the collection's games one after another.	{} todavía no está listo en esta colección. En Home, abre los Ajustes del juego de {} y luego Almacenamiento › Preparar de nuevo: la app prepara los juegos de la colección uno tras otro.
+{} has code mods on and their build is not ready. Open its Game settings to build it or turn the mods off.	{} tiene mods de código activados y su preparación no está lista. Abre sus Ajustes del juego para prepararla o desactiva los mods.
 Android 13 or newer: games need it (the app itself runs on Android 12)	Android 13 o más: los juegos lo necesitan (la app en sí corre en Android 12)
 Vulkan 1.3 GPU driver: the graphics replay is written for Vulkan 1.3	Driver de GPU con Vulkan 1.3: la reproducción gráfica está escrita para Vulkan 1.3
 Vulkan 1.3 loader: the graphics replay is written for Vulkan 1.3	Loader de Vulkan 1.3: la reproducción gráfica está escrita para Vulkan 1.3

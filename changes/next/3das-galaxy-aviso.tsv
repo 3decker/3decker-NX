@@ -1,0 +1,8 @@
+games	010049900F546000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al elegir Super Mario Galaxy en el menú, el aviso sale en tu idioma: el Super Mario Galaxy de esta colección todavía no es compatible con la app; Super Mario 64 y Super Mario Sunshine sí.
+pt	Ao escolher Super Mario Galaxy no menu, o aviso aparece no seu idioma: o Super Mario Galaxy desta coleção ainda não é compatível com o app; Super Mario 64 e Super Mario Sunshine sim.
+en	Picking Super Mario Galaxy in the menu now says, in your language, that this collection's Super Mario Galaxy is not supported by the app yet; Super Mario 64 and Super Mario Sunshine are.
+source	ProgramSwitchActivity.notReady; program 3 is 32-bit on Vulkan, which the a32 bridge does not take (dm/games/010049900F546000/README.md)

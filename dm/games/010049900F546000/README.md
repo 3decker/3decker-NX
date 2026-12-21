@@ -9,7 +9,7 @@ Update 1.1.4 (v393216), SDK 10.8.1. One game of four programs, as on the cartrid
 | 0, the launcher (this profile) | NVN, SDK 10.8.1 | NVN shaders from the shader tables BananaNative made (`shader_map.tsv`, 3,900 keys) |
 | 1, [Super Mario 64](../010049900F546001/README.md) | Nintendo's N64 layer: recompiled MIPS in an NRO, the rest through a JIT plugin under `nn::jit`, on Vulkan | guest Vulkan, the host's `nn::jit` |
 | 2, [Super Mario Sunshine](../010049900F546002/README.md) | NERD's Hagi GameCube layer: recompiled PowerPC in an LZ4-packed NRO, on Vulkan with shaders generated at run time | guest Vulkan |
-| 3, Super Mario Galaxy | the Wii game built for **32-bit ARM** (its NPDM's 64-bit flag clear) | no profile: its tile starts nothing. [Super Mario Galaxy](../010099C022B96000/README.md), the later 64-bit release, has its own |
+| 3, Super Mario Galaxy | the Wii game built for **32-bit ARM** (its NPDM's 64-bit flag clear) on NERD's Hagi Wii layer, **on Vulkan** | no profile: the 32-bit path has no Vulkan bridge ([Program 3](#program-3-super-mario-galaxy)). Its tile shows "not supported yet" (`ProgramSwitchActivity.notReady`). [Super Mario Galaxy](../010099C022B96000/README.md), the later 64-bit release, has its own |
 
 ## What it needs
 
@@ -25,6 +25,15 @@ BananaNative's `programs` key (`1=010049900F546001 2=010049900F546002`) is not r
 ## Status
 
 Not prepared or run on a phone here yet. On BananaNative (AYN Thor, Adreno 740, Qualcomm's driver and Turnip v27.0.0-R3) the launcher plays at 60 fps (the opening movie, the title, the menu with its movies and the soundtrack) and hands off to Super Mario 64 and Sunshine from a complete pack.
+
+## Program 3, Super Mario Galaxy
+
+Read from a player's own `.nup` of update 1.1.4 (`program/3/update/393216`, title ID `010049900F546003`, 2026-12-21; no game file was kept here):
+
+- Modules, build IDs (first 16 bytes): `main` `1f1cb275438e7b0fc6bb2b3ccc7edc77` (bss 0x164bf760, about 357 MB: the emulated Wii memory), `sdk` `1b311275604e09eb7edb18727a97e51c`, `subsdk0` `87513fab3620601795556b0b894b73ed` (the movie library), `subsdk1` `ed41ac97838b20bd85a54e6d7a0f4263` (GLSLC), `subsdk2` `4141d0a75c8cb4f44763b6485ea8a52c` (`nn::pcm`), `subsdk3` `e9dd08f5194cddaeb8c67356fa5a9e98` (NVIDIA's OpenGL driver), `subsdk4` `67cbf90b3f82394207d70ee2dc38a2af` (NVIDIA's Vulkan driver). Every module is A32 code (no AArch64 `ret`, thousands of `bx lr`).
+- The same layout as the 64-bit [Super Mario Galaxy](../010099C022B96000/README.md): Hagi (`hagi.config`: `Cpu` `Jit false`, `Statifier true`, the PowerPC code recompiled into `main`, no NRO), the Wii disc files in `data/`, `data/database/pip/pipelineDB.pip` and a Vulkan pipeline cache in `data/database/vulkan/`, so SPIR-V generated at run time. `main` imports about 100 `vk*` functions (from `subsdk4`) and no `nvnBootstrapLoader`.
+- What is missing is not a profile but a piece of the host: a 32-bit game's imports go through the a32 bridge (`dm/host/a32/a32_host_app.c` `bind`, `dm/tools/a32/hostsigs.py`), which places arguments only for the host's `HLE_FORCE` functions (with NVN's arrays widened: kinds `S`, `E`, `M`). No `vk*` function is among them, and the guest Vulkan path (`dm/gfx/vk_android`) hands a 64-bit game's calls to the phone's driver as they are: from a 32-bit game every Vulkan struct (4-byte pointers, `pNext` chains, arrays of handles, dispatchable handles) would have to be widened on the way in and narrowed on the way out, for each of the ~100 functions, and the driver's callbacks and mapped memory kept below 4 GB. Without that, the first `vkCreateInstance` lands on a slot "no module defines it and the host does not replace it".
+- After such a bridge, the rest looks like the 64-bit Galaxy's profile: `guest_vulkan` on the main build above, `baseline 4`, `modules main subsdk0 sdk`, `op_mode handheld`, `pad_layout full`, a 32-bit memory layout as New Super Mario Bros. U Deluxe's (`mem_reserve 0xe0000000` …, to be measured), and the launch parameter through the launcher as programs 1 and 2. Its core lock (`core_preempt lock_always`, the 64-bit Galaxy's water-level crash) may be needed too.
 
 ## Open
 
