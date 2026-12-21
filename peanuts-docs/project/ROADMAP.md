@@ -46,7 +46,7 @@ Meta del dueño: **no gastar dinero y mantener buena calidad**. Si algo de pago 
 
 Hay 8 agentes y 7 skills en `.claude/`, creados con `CLAUDE_AGENT_UPGRADE.md` el 2026-12-19. En la práctica, el trabajo de la auditoría lo hicieron agentes generales con su propia copia de trabajo, guiados por un buen encargo. Los especialistas casi no se usaron.
 
-**Propuesta: pasar de 8 a 4 agentes.** Menos archivos que mantener, sin perder alcance.
+**Propuesta: pasar de 8 a 4 agentes.** Menos archivos que mantener, sin perder alcance. **Hecho el 2026-12-20** (commit «Agents: 8 to 4…»); el 2026-12-21 se revisaron los 3 skills nuevos contra el repositorio (rutas de i18n y del changelog, etiquetas de 3decker-NX-reports, idioma de quien reporta, `--routes`, `adb exec-out`).
 
 | Se queda | Absorbe | Por qué |
 |---|---|---|
