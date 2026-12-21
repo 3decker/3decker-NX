@@ -74,7 +74,7 @@ Hay 8 agentes y 7 skills en `.claude/`, creados con `CLAUDE_AGENT_UPGRADE.md` el
 ### Paso 0: orden (esta semana, sin riesgo)
 
 - [x] Quitar el pipeline nuevo (`3decker-ci.yml`). `peanuts.yml` vuelve a correr solo en `main`. Las pruebas que hacía corren en `release.ps1`.
-- [x] Mover `CLAUDE_AGENT_UPGRADE.md` a `peanuts-docs/project/`: ya se cumplió y no debe estar en la raíz.
+- [ ] `CLAUDE_AGENT_UPGRADE.md` (en la raíz, fuera de git): ya se cumplió; guardarlo fuera del repositorio o borrarlo.
 - [ ] Borrar las 34 copias de trabajo de agentes ya juntadas (`.claude/worktrees/agent-*`).
 - [ ] Borrar los APK viejos de `android/app/out`, que ocupan 8.6 GB. Se guardan los de la última versión pública.
 - [ ] Juntar el equipo de agentes como en la sección 3.
