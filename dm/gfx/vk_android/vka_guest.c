@@ -6,6 +6,7 @@
 #include "vka_guest_ext.h"
 #include "vka_guest_crop.h"
 #include "vka_guest_layers.h"
+#include "vka_guest_pool.h"
 #include "game_profile.h"
 #include <dlfcn.h>
 #include <stdio.h>
@@ -1693,6 +1694,17 @@ typedef void (*na_self_fn)(void *, const void *);
 #define NA_D(f) static na_destroy_fn na_real_##f; static void na_##f(void *d, uint64_t h, const void *a) { (void)a; na_real_##f(d, h, NULL); }
 #define NA_S(f) static na_self_fn na_real_##f; static void na_##f(void *d, const void *a) { (void)a; na_real_##f(d, NULL); }
 NA_CREATE(NA_C) NA_DESTROY(NA_D) NA_DESTROY_SELF(NA_S)
+// The guest's descriptor pools with VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT (vka_guest_pool.h; DM_VK_GUEST_POOL_FREE=0: as asked)
+static VkResult pool_vkCreateDescriptorPool(void *d, const void *ci, const void *a, void *o) {
+    (void)a;
+    if (!ci) return na_real_vkCreateDescriptorPool(d, ci, NULL, o);
+    VkDescriptorPoolCreateInfo c = *(const VkDescriptorPoolCreateInfo *)ci; int added = 0;
+    c.flags = guest_pool_flags(c.flags, VKA_ENV("DM_VK_GUEST_POOL_FREE", 1), &added);
+    VkResult r = na_real_vkCreateDescriptorPool(d, &c, NULL, o);
+    if (added && diag_first("note", "guest pool free", 0))
+        VLOG("guest vkCreateDescriptorPool: %d, made with FREE_DESCRIPTOR_SET (the game frees sets of a pool without it, as Nintendo's driver allows; maxSets %u)", r, c.maxSets);
+    return r;
+}
 #undef NA_C
 #undef NA_D
 #undef NA_S
@@ -2084,6 +2096,7 @@ static void *wrapped(const char *name) {
     TR_W(vkCreateCommandPool) TR_W(vkDestroyCommandPool) TR_W(vkResetCommandPool) TR_W(vkAllocateCommandBuffers) TR_W(vkFreeCommandBuffers)
 #undef TR_W
 #define NA_W(f) if (!strcmp(name, #f)) return na_real_##f ? (void *)na_##f : NULL;
+    if (!strcmp(name, "vkCreateDescriptorPool")) return na_real_vkCreateDescriptorPool ? (void *)pool_vkCreateDescriptorPool : NULL;
     NA_CREATE(NA_W) NA_DESTROY(NA_W) NA_DESTROY_SELF(NA_W)
 #undef NA_W
 #define WRAPPED(f) if (!strcmp(name, #f)) return (void *)guest_##f##_bs;

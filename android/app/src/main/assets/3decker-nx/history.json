@@ -1862,6 +1862,24 @@
    }
   },
   {
+   "id": "1.5.8-sm64-texturas-pool",
+   "version": "1.5.8",
+   "date": "-",
+   "games": [
+    "010049900F546000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Super Mario 64 ya no debería cerrarse tras unos segundos de juego con un driver Turnip: el juego suelta las texturas que ya no usa de una forma que Turnip no recupera, y al rato se quedaba sin espacio para texturas nuevas. Ahora la app hace que ese espacio se recupere, como en la consola.",
+    "pt": "O Super Mario 64 não deve mais fechar após alguns segundos de jogo com um driver Turnip: o jogo libera as texturas que não usa mais de um jeito que o Turnip não recupera, e depois de um tempo ficava sem espaço para texturas novas. Agora o app faz esse espaço ser recuperado, como no console.",
+    "en": "Super Mario 64 should no longer close after some seconds of play with a Turnip driver: the game frees textures it no longer uses in a way Turnip does not take back, and after a while it ran out of room for new ones. Now the app makes that room come back, as on the console."
+   }
+  },
+  {
    "id": "1.5.8-pikmin-partida-32bits",
    "version": "1.5.8",
    "date": "-",

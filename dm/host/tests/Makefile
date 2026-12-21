@@ -388,7 +388,7 @@ $(B)/t_web_session: t_web_session.c ../hle_web_session.c ../hle.h ../dm.h $(GAME
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function $(GINC) -o $@ t_web_session.c
 # t_vk_layers: the guest's instance layers less the Switch's own VK_LAYER_NN_* (dm/gfx/vk_android/vka_guest_layers.h)
 run: $(B)/t_vk_layers
-$(B)/t_vk_layers: t_vk_layers.c ../../gfx/vk_android/vka_guest_layers.h | $(B)
+$(B)/t_vk_layers: t_vk_layers.c ../../gfx/vk_android/vka_guest_layers.h ../../gfx/vk_android/vka_guest_pool.h | $(B)
 	$(CLANG) -O1 -Wall -Werror -o $@ t_vk_layers.c
 # t_vk_guest_pass: the render pass variants a guest transfer inside a render pass is recorded between (dm/gfx/vk_android/vka_guest_pass.h; Super Mario Galaxy's EFB copies)
 run: $(B)/t_vk_guest_pass

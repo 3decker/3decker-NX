@@ -2,7 +2,9 @@
 // VK_LAYER_NN_vi_swapchain, which Android's loader refuses with VK_ERROR_LAYER_NOT_PRESENT; any other layer is passed on in its order.
 // And the guest instance's Vulkan version (guest_instance_api_for_loader, guest_instance_has_props2): Super Mario 64's instance asks for 1.0, and on Turnip
 // Android's loader then jumped to 0 for vkGetPhysicalDeviceFeatures2 and vkGetPhysicalDeviceImageFormatProperties2.
+// And the guest's descriptor pools (guest_pool_flags, vka_guest_pool.h): Super Mario 64's texture pool, made without FREE_DESCRIPTOR_SET, gets it.
 #include "../../gfx/vk_android/vka_guest_layers.h"
+#include "../../gfx/vk_android/vka_guest_pool.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -38,6 +40,12 @@ int main(void) {
     const char *sdl[] = {"VK_KHR_surface", GUEST_PROPS2_EXTENSION, NULL};                        // SDL's GPU layer: 1.0 with the extension
     assert(guest_instance_has_props2(V(1, 0), sdl, 3)); checks++;
     assert(!guest_instance_has_props2(0, NULL, 5)); checks++;
+    int added = -1;
+    assert(guest_pool_flags(0, 1, &added) == GUEST_POOL_FREE_BIT && added == 1); checks++;          // Super Mario 64's texture pool (flags 0)
+    assert(guest_pool_flags(GUEST_POOL_FREE_BIT, 1, &added) == GUEST_POOL_FREE_BIT && added == 0); checks++;   // already free-able: as asked
+    assert(guest_pool_flags(0x2, 1, &added) == (0x2 | GUEST_POOL_FREE_BIT) && added == 1); checks++;   // UPDATE_AFTER_BIND kept
+    assert(guest_pool_flags(0, 0, &added) == 0 && added == 0); checks++;                            // DM_VK_GUEST_POOL_FREE=0
+    assert(guest_pool_flags(0x2, 1, NULL) == 0x3); checks++;
     printf("t_vk_layers: %d checks passed\n", checks);
     return 0;
 }
