@@ -1413,6 +1413,8 @@ public final class PackService extends Service {
         try {
             File want = j.buildKey() == null ? new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv")
                     : new File(new File(j.profile().gamesDir, j.titleId()), "shader_map.tsv");
+            if (j.buildKey() == null && ShaderLibs.adoptSplitTables(want.getParentFile(), split))   // 3DECKER-NX: a profile shipped without shader tables takes this dump's
+                Log.i(TAG, "shaders: the profile " + j.titleId() + " has no shader tables of its own; this dump's split tables are taken as its own");
             if (ShaderLibs.sameMap(want, have)) return null;   // row by row: the comment lines are the split tool's wording, which changed (ShaderLibs.tableRows)
             if (ShaderLibs.absentOptional(want.getParentFile(), have, j.version()) != null) return null;   // a registered build that lacks only the profile's optional shaders, or only what another listed version of the game has (the shaders step leaves them out)
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {

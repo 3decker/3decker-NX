@@ -33,3 +33,5 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
 - `libnxadreno`, `libhook_impl`, `libmain_hook` and `libunoodle` are built as `*_s2` (end of `android/app/src/main/cpp/CMakeLists.txt`),
   and loaded by those names (`dm/gfx/vk_android/vka_driver.c`, `dm/third_party/libadrenotools/src/driver.cpp`, `src/hook/hook_impl.cpp`).
 - Its Switch 1 profiles (`dm/games/01*`), its docs (but the two tables its build reads) and its images are left out.
+- Profiles shipped without shader tables (nxnative's newer ones, as Cherry Native carries them): Prepare's full split makes the tables and the app's
+  unpacked copy of the profile takes them as its own (`ShaderLibs.adoptSplitTables`, called from `PackService.splitMatchesProfile`; after Cherry Native 349/350).

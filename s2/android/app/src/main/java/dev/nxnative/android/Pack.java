@@ -302,6 +302,10 @@ final class Pack {
                 }
             }
             if (inputs.equals(st.get("inputs"))) return null;
+            // 3DECKER-NX (after Cherry Native 350): a profile shipped without shader tables (shaderTotal 0; ShaderLibs.adoptSplitTables takes the dump's split tables as
+            // its own) has its inputs digest baked from the missing tables, which no library made from a dump carries: its library is current when its stamp names this game
+            if (prof != null && !prof.generated && prof.shaderTotal == 0 && st.get("inputs") != null && !st.get("inputs").isEmpty()
+                    && (st.get("game") == null || titleId.equalsIgnoreCase(st.get("game")))) return null;
             return "The pack's shader library was built from other shader tables (inputs " + st.get("inputs") + ") than this app's (" + inputs
                     + "): its shaders need making again.";
         }

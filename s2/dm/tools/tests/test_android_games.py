@@ -1,6 +1,7 @@
 """The games an APK carries by default: android/app/gradle.properties' nxGames is every game supported on Android, the profiles whose readiness.tsv has a status row
 (dm/games/README.md "Readiness rows"), so a build made without -PnxGames never lacks one (a player's card once said "Could not prepare" for a game the APK did not have).
-Each listed game has what build.gradle reads of it: game.tsv with build rows, and shader_map.tsv for Prepare's shaders."""
+Each listed game has what build.gradle reads of it: game.tsv with build rows, and shader_map.tsv for Prepare's shaders (3DECKER-NX: or no shader table at all, when
+Prepare takes the dump's split tables, ShaderLibs.adoptSplitTables)."""
 import unittest
 from pathlib import Path
 
@@ -36,7 +37,9 @@ class Games(unittest.TestCase):
             d = REPO / 'dm/games' / g
             self.assertTrue((d / 'game.tsv').is_file(), f'{g}: no game.tsv')
             self.assertTrue(any(l.startswith('build\t') for l in (d / 'game.tsv').read_text(encoding='utf-8').splitlines()), f'{g}: no build row (Prepare checks dumps against them)')
-            self.assertTrue((d / 'shader_map.tsv').is_file(), f'{g}: no shader_map.tsv (Prepare builds its shaders from it)')
+            # 3DECKER-NX: a profile shipped with no shader table at all takes the dump's split tables at Prepare (ShaderLibs.adoptSplitTables); one with some has its map
+            tables = [t for t in ('shader_map.tsv', 'shader_facts.tsv', 'shader_pairs.tsv', 'pso_pairs.tsv') if (d / t).is_file()]
+            if tables: self.assertTrue((d / 'shader_map.tsv').is_file(), f'{g}: no shader_map.tsv (Prepare builds its shaders from it)')
 
     def test_no_single_game_default(self):   # the old one-game default (nxGame) is gone: build.gradle reads nxGames
         self.assertNotIn('\nnxGame=', '\n' + PROPS.read_text(encoding='utf-8'))

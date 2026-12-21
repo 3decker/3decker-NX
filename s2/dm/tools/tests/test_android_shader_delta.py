@@ -666,6 +666,30 @@ METHODS
         (d / 'shader_seen.tsv').write_text('# a comment 00000000000000cc\nkey\tstage\n00000000000000bb\tvertex\n00000000000000aa\tpixel\n00000000000000dd\tpixel\n00000000000000bb\tvertex\n')
         self.assertEqual(self.java('selection', d), '00000000000000aa,00000000000000bb', 'only keys of the map, sorted, once')
 
+    def test_adopt_split_tables(self):
+        """3DECKER-NX: a profile shipped without shader tables takes a split's (ShaderLibs.adoptSplitTables) and keeps taking them (its marker); a profile with its own
+        map never does; a selected set without a map is no selection (the whole split), in Java and in pack_android.selected_keys"""
+        sys.path.insert(0, str(REPO / 'scripts'))
+        import pack_android
+        rows = '# kind: evidence\npackage\tindex\tstage\tdm_ctl_sha16\tsource\nvs_0.bin\t0\tvs\t00000000000000bb\tx\n'
+        prof, split = self.tmp / 'adopt_prof', self.tmp / 'adopt_split'
+        prof.mkdir(exist_ok=True); split.mkdir(exist_ok=True)
+        (prof / 'shader_seen.tsv').write_text('key\tstage\n00000000000000bb\tvertex\n')
+        self.assertEqual(self.java('selection', prof), 'none', 'no map: no selection')
+        self.assertIsNone(pack_android.selected_keys(prof))
+        self.assertEqual(self.java('adopt', prof, split), 'false', 'a split without a map gives nothing')
+        (split / 'shader_map.tsv').write_text(rows); (split / 'shader_facts.tsv').write_text('# facts\n')
+        self.assertEqual(self.java('adopt', prof, split), 'true')
+        self.assertEqual((prof / 'shader_map.tsv').read_text(), rows)
+        self.assertTrue((prof / 'shader_facts.tsv').is_file() and (prof / 'shader_tables_adopted').is_file())
+        (split / 'shader_map.tsv').write_text(rows + 'ps_0.bin\t0\tps\t00000000000000aa\tx\n'); (split / 'shader_facts.tsv').unlink()
+        self.assertEqual(self.java('adopt', prof, split), 'true', 'adopted tables follow the next split (a dump of another version)')
+        self.assertIn('00000000000000aa', (prof / 'shader_map.tsv').read_text())
+        self.assertFalse((prof / 'shader_facts.tsv').is_file(), 'a table the new split lacks goes')
+        own = self.tmp / 'adopt_own'; own.mkdir(exist_ok=True); (own / 'shader_map.tsv').write_text(rows)
+        self.assertEqual(self.java('adopt', own, split), 'false', 'a shipped map stays')
+        self.assertEqual((own / 'shader_map.tsv').read_text(), rows)
+
     def test_mac_pack_builds_the_phones_selection(self):
         """scripts/pack_android.py builds the keys the phone builds (issue 178: it built Pokopia's whole map, 131,426 shaders, where its manifest and the phone hold
         the selected set, so a new version translated every other shader from scratch): pack_android.selected_keys is ShaderLibs.selection, on a fixture and on
@@ -765,6 +789,7 @@ METHODS
         """Every profile with a selected set: the Java selection is what the Mac's selected build passes (shader_seen.tsv keys in shader_map.tsv)"""
         for seen in sorted((REPO / 'dm/games').glob('*/shader_seen.tsv')):
             mp = seen.parent / 'shader_map.tsv'
+            if not mp.is_file(): continue   # 3DECKER-NX: a profile shipped without its tables has no selection (test_adopt_split_tables)
             keys = {c[3] for c in (l.rstrip('\n').split('\t') for l in mp.read_text().splitlines()) if len(c) > 3 and not c[0].startswith('#') and c[0] != 'package'}
             want = sorted({l[:16] for l in seen.read_text().splitlines() if re.match(r'[0-9a-f]{16}', l)} & keys)
             self.assertEqual(self.java('selection', seen.parent), ','.join(want), seen.parent.name)

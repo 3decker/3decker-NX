@@ -695,6 +695,29 @@ final class ShaderLibs {
     /** The profile's selected shader set: its file in dm/games/&lt;title ID&gt;/ (rows "key&lt;TAB&gt;stage"; android/SHADERS.md "Selected shaders") */
     static final String SELECTED = "shader_seen.tsv";
 
+    /** 3DECKER-NX: the marker a profile folder gets when its shader tables are a dump's split tables ({@link #adoptSplitTables}), not shipped with the app */
+    static final String ADOPTED = "shader_tables_adopted";
+
+    /**
+     * 3DECKER-NX (after Cherry Native 349, PackService.adoptSplitTables): some profiles ship without shader tables (nxnative's newer ones make shader_map.tsv and the
+     * others from each dump with shader_split.py). The split of such a profile scans every file ("the profile has no map"), and its tables then become the profile's:
+     * copied into the app's unpacked copy of the profile (its repo/ folder), so the comparison, vk_android_build.py and the pack step read them as they read a shipped
+     * map. A profile with its own map is left as it is; one whose tables were adopted before (the {@link #ADOPTED} marker) takes the new split's, so a dump of another
+     * version prepares too. true when the tables were taken.
+     */
+    static boolean adoptSplitTables(File profile, File split) throws IOException {
+        File marker = new File(profile, ADOPTED);
+        if (new File(profile, "shader_map.tsv").isFile() && !marker.isFile() || !new File(split, "shader_map.tsv").isFile()) return false;
+        for (String t : new String[] {"shader_map.tsv", "shader_facts.tsv", "shader_pairs.tsv", "pso_pairs.tsv"}) {
+            File from = new File(split, t), to = new File(profile, t);
+            if (from.isFile()) Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            else Files.deleteIfExists(to.toPath());
+        }
+        Files.write(marker.toPath(), "the shader tables of this folder are a dump's split tables (ShaderLibs.adoptSplitTables)\n".getBytes(StandardCharsets.UTF_8));
+        return true;
+    }
+
+
     /**
      * The shader keys the shaders step passes to vk_android_build.py for a profile with a selected set ({@link #SELECTED}): its keys that the profile's shader_map.tsv
      * has (column 4), sorted, each once; the tool adds the pixel shaders paired with them (dmsh_build.py build_keys). null when the profile has no selected set: the
@@ -704,6 +727,7 @@ final class ShaderLibs {
     static List<String> selection(File profile) throws IOException {
         File seen = new File(profile, SELECTED);
         if (!seen.isFile()) return null;
+        if (!new File(profile, "shader_map.tsv").isFile()) return null;   // 3DECKER-NX: a profile shipped without its tables ({@link #adoptSplitTables}): every shader, from a full split
         Set<String> map = new HashSet<>();
         for (String l : Files.readAllLines(new File(profile, "shader_map.tsv").toPath(), StandardCharsets.UTF_8)) {
             if (l.isEmpty() || l.startsWith("#") || l.startsWith("package\t")) continue;
