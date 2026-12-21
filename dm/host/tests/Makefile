@@ -163,6 +163,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_pace
 	$(B)/t_android_skipwarn
 	$(B)/t_android_gmem
+	$(B)/t_android_retire
 	$(B)/t_android_fpenv
 	$(B)/t_android_soft
 	$(B)/t_android_qsched
@@ -903,6 +904,10 @@ $(B)/t_android_gbar: t_android_gbar.c $(VKA)/vka_gbar.h | $(B)
 $(B)/t_android_ovl: t_android_ovl.c $(VKA)/vka_ovl.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_ovl.c
 # Raw global memory's pool table: the lookup hints and the sink (vka_gmem.h; vka_draw.c gmem_map, vka_mem.c vka_mem_sink)
+run: $(B)/t_android_retire
+$(B)/t_android_retire: t_android_retire.c $(VKA)/vka_retire.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ $<
+
 $(B)/t_android_gmem: t_android_gmem.c $(VKA)/vka_gmem.h ../../gfx/nvn/dmsh_abi.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_gmem.c
 # The pace line's parts (vka_pace.h)

@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Menos cuelgues cuando el driver rechaza un envío de la GPU: la imagen se recupera en vez de quedarse esperando hasta que la app declara la GPU colgada.
+pt	Menos travamentos quando o driver rejeita um envio da GPU: a imagem se recupera em vez de ficar esperando até o app declarar a GPU travada.
+en	Fewer freezes when the driver rejects a GPU submission: the picture recovers instead of waiting until the app declares the GPU hung.
+source	Banana Native PRs "Recover Vulkan present slots after a rejected queue submission" (23e94a6508, 25fabf6861) and "Order failed Vulkan submissions" (d00ccdb920), on top of the Peanuts fixes we already had; "Keep replaced replay resources alive through submission" (bfb00da009)
