@@ -91,10 +91,17 @@ if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
 
 # ---- 2. Tests
 Step 'Tests'
-foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py') {
+# 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
+foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py',
+               'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py') {
   $res = cmd /c "`"$py`" -I $t 2>&1"
   if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$t failed" }
   Ok $t
+}
+foreach ($c in 'tools/i18n/check_untranslated.py --baseline tools/i18n/untranslated_baseline.tsv', 'tools/history/history.py check') {
+  $res = cmd /c "`"$py`" -I $c 2>&1"
+  if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$c failed: a new English text without es/pt rows, or a history fragment with an error" }
+  Ok $c
 }
 
 # ---- 3. Build and check the APKs

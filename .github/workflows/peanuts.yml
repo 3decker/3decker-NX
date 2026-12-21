@@ -5,7 +5,7 @@ name: peanuts
 on:
   pull_request:
   push:
-    branches: [main, a32]   # 3DECKER-NX: a32 is where this fork develops
+    branches: [main]
   workflow_dispatch:
 
 permissions:
