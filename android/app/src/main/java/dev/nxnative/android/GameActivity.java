@@ -1324,6 +1324,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             skipStart();
             // DM_TEST_CRASH (a test crash, ExitWatch): the test app only
             if (!testApp() && user.removeIf(kv -> kv.startsWith("DM_TEST_CRASH="))) unknownNotes.add("[nxlaunch] DM_TEST_CRASH not taken: the test app only");
+            // DM_PAD_ROUTE (a recorded smoke-test route, SmokeRoute): the test app only (BuildConfig.NX_TEST; testApp() is true in every build), from files/routes/<title ID>.route
+            if (SmokeRoute.dropOutsideTest(BuildConfig.NX_TEST, user)) unknownNotes.add("[nxlaunch] DM_PAD_ROUTE not taken: the test app only");
+            String routeLine = SmokeRoute.line(BuildConfig.NX_TEST, files, id);
+            if (routeLine != null) { env.add(routeLine); quietNotes.add("smoke-test route: " + routeLine.substring(SmokeRoute.ENV.length() + 1)); }
             dev.peanuts.play.PlayMode.complete(this, env, user);   // PEANUTS: a Local start's mods value from what it runs, its Wi-Fi lock and room beacon; online play's lines when the start goes online (PlayMode)
             env.addAll(user);
             // oe::ExecuteProgram: the launch parameter the program before this one handed over (ProgramSwitchActivity), after the user's lines so that none replaces it
