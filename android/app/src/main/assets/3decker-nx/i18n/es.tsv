@@ -5044,3 +5044,19 @@ Switch {}	Switch {}
 Bat	Bat
 The Mali APK's Switch 1 engine, through Cherry Native	El motor de Switch 1 del APK Mali, a través de Cherry Native
 Imported:\n{}\n\n	Importado:\n{}\n\n
+# 1.5.8: names, the graphics self-test, companion versions
+Nintendo DS	Nintendo DS
+3DNX1.…	3DNX1.…
+PanVK faux123 (rg556)	PanVK faux123 (rg556)
+Internet / Tailscale	Internet / Tailscale
+{}, GitHub	{}, GitHub
+Installed and verified.	Instalado y verificado.
+Installed, not verified.	Instalado, sin verificar.
+No checksum, so it cannot be installed.	Sin suma de verificación, así que no se puede instalar.
+On this device.	En este dispositivo.
+FAIL: cannot open the log {}	FALLÓ: no se puede abrir el registro {}
+FAIL: this host has no nxhost_vk_selftest	FALLÓ: esta versión no incluye nxhost_vk_selftest
+Graphics self-test running ({} frames, about {} s)	Autoprueba gráfica en curso ({} cuadros, unos {} s)
+PASS (return code {})	CORRECTO (código de salida {})
+FAIL (return code {})	FALLÓ (código de salida {})
+Back to return; Share log sends this run's log.	Atrás para volver; Compartir registro envía el registro de esta prueba.

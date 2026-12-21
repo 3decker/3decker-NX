@@ -5156,3 +5156,19 @@ The Mali APK's Switch 1 engine, through Cherry Native	O motor de Switch 1 do APK
 Turnip (Mr. Purple T19)	Turnip (Mr. Purple T19)
 Turnip (Mr. Purple T29)	Turnip (Mr. Purple T29)
 Imported:\n{}\n\n	Importado:\n{}\n\n
+# 1.5.8: names, the graphics self-test, companion versions
+Nintendo DS	Nintendo DS
+3DNX1.…	3DNX1.…
+PanVK faux123 (rg556)	PanVK faux123 (rg556)
+Internet / Tailscale	Internet / Tailscale
+{}, GitHub	{}, GitHub
+Installed and verified.	Instalado e verificado.
+Installed, not verified.	Instalado, não verificado.
+No checksum, so it cannot be installed.	Sem checksum, então não pode ser instalado.
+On this device.	Neste dispositivo.
+FAIL: cannot open the log {}	FALHOU: não foi possível abrir o log {}
+FAIL: this host has no nxhost_vk_selftest	FALHOU: esta versão não inclui nxhost_vk_selftest
+Graphics self-test running ({} frames, about {} s)	Autoteste gráfico em andamento ({} quadros, cerca de {} s)
+PASS (return code {})	PASSOU (código de saída {})
+FAIL (return code {})	FALHOU (código de saída {})
+Back to return; Share log sends this run's log.	Voltar para sair; Compartilhar log envia o log deste teste.

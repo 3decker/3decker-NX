@@ -6,7 +6,7 @@
 
 ### Nuevo
 - **Reportar juegos de GameCube, Wii, Wii U y 3DS:** en Todas las consolas, la página del juego tiene **Reportar este juego**, como en Switch: qué pasó, estrellas, y se envía sin cuenta. Lleva la consola y la versión del emulador; no lleva nombres de archivos ni carpetas.
-- **Más textos traducidos:** la pantalla de actualización (incluido el botón para omitir una versión), los avisos de partidas, los controles táctiles, la cola de preparación y la información en pantalla.
+- **Más textos traducidos:** la pantalla de actualización (incluido el botón para omitir una versión), los avisos de partidas, los controles táctiles, la cola de preparación, la información en pantalla, la autoprueba gráfica y la lista de versiones del acompañante.
 
 ### Arreglos
 - **3DS en Todas las consolas:** la lista no mostraba los juegos de 3DS (decía «Ábrela para ver tus juegos» aunque ya la hubieras abierto) y los archivos .cia no salían nunca. Ahora salen con su nombre real y su carátula, y **Jugar** los abre en el emulador. Los títulos instalados dentro del emulador (como Checkpoint) siguen abriéndose desde la lista del propio 3DS.

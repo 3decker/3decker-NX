@@ -1,25 +1,7 @@
 # 3DECKER-NX: English texts with no row in es.tsv / pt.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).
 # CI fails only on a text not listed here. Add the rows, then shrink this file with --update. path<TAB>lang<TAB>text (\n = line break)
-android/app/src/main/java/dev/nxnative/android/AllGamesActivity.java	es	Nintendo DS
-android/app/src/main/java/dev/nxnative/android/AllGamesActivity.java	pt	Nintendo DS
-android/app/src/main/java/dev/nxnative/android/CommunitySettings.java	es	3DNX1.…
-android/app/src/main/java/dev/nxnative/android/CommunitySettings.java	pt	3DNX1.…
-android/app/src/main/java/dev/nxnative/android/DriverFetch.java	es	PanVK faux123 (rg556)
-android/app/src/main/java/dev/nxnative/android/DriverFetch.java	pt	PanVK faux123 (rg556)
 android/app/src/main/java/dev/nxnative/android/FeedbackFlow.java	es	Set in the emulator
 android/app/src/main/java/dev/nxnative/android/FeedbackFlow.java	pt	Set in the emulator
-android/app/src/main/java/dev/nxnative/android/LinkPlay.java	es	Internet / Tailscale
-android/app/src/main/java/dev/nxnative/android/LinkPlay.java	pt	Internet / Tailscale
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	FAIL (return code {})\nBack to return; Share log sends this run's log.
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	FAIL: cannot open the log {}
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	FAIL: this host has no nxhost_vk_selftest
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	Graphics self-test running ({} frames, about {} s)
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	es	PASS (return code {})\nBack to return; Share log sends this run's log.
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	FAIL (return code {})\nBack to return; Share log sends this run's log.
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	FAIL: cannot open the log {}
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	FAIL: this host has no nxhost_vk_selftest
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	Graphics self-test running ({} frames, about {} s)
-android/app/src/main/java/dev/nxnative/android/SelftestActivity.java	pt	PASS (return code {})\nBack to return; Share log sends this run's log.
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman stream not used up
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman tree deeper than 11
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman weights do not complete a tree
@@ -112,12 +94,6 @@ android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	The console mode is {
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	The frame rate cap is {}
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	The game that runs is {}, not {}.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	This game does not offer {}. It offers {}.
-android/app/src/main/java/dev/peanuts/ui/AboutPage.java	es	{}, GitHub
-android/app/src/main/java/dev/peanuts/ui/AboutPage.java	pt	{}, GitHub
-android/app/src/main/java/dev/peanuts/ui/CompanionVersions.java	es	No checksum, so it cannot be installed. 
-android/app/src/main/java/dev/peanuts/ui/CompanionVersions.java	es	On this device. 
-android/app/src/main/java/dev/peanuts/ui/CompanionVersions.java	pt	No checksum, so it cannot be installed. 
-android/app/src/main/java/dev/peanuts/ui/CompanionVersions.java	pt	On this device. 
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	es	Import again makes a game's .nup anew: {} has none ({}).
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	es	The .nup of {} does not hold what was chosen on its page: the reimport command makes it again.
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	es	The base file is no longer where the app found it: {}

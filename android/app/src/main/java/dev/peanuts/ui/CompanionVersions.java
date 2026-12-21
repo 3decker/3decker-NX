@@ -178,9 +178,9 @@ public final class CompanionVersions {
         boolean isActive = item.version.equals(activeVersion);
         boolean isLocal = localVersions.contains(item.version);
         boolean installable = isLocal || (item.sha256 != null || item.sha256Url != null);   // Found in review: a digest-less release is refused by Installer anyway; grey it out here too rather than let the user hit the error
-        String state = isActive ? (activeVerified ? "Installed and verified. " : "Installed, not verified. ")
-                : !installable ? "No checksum, so it cannot be installed. " : isLocal ? "On this device. " : "";
-        String line = state + (item.date.isEmpty() ? "" : day(item.date, "d MMM yyyy") + ", ") + size(item.size) + ".";
+        String state = isActive ? (activeVerified ? "Installed and verified." : "Installed, not verified.")
+                : !installable ? "No checksum, so it cannot be installed." : isLocal ? "On this device." : "";
+        String line = (state.isEmpty() ? "" : state + " ") + (item.date.isEmpty() ? "" : day(item.date, "d MMM yyyy") + ", ") + size(item.size) + ".";
         String summary = CompanionNotes.summary(item.notes);
         PUi.Setting s = new PUi.Setting(act, "", item.version, v -> showVersion(item));
         Icons.tile((android.widget.TextView) s.view.getChildAt(0), "companion");
