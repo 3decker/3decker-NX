@@ -126,6 +126,21 @@ To enroll a cut for any game's own module:
 - **Found on:** [Return of the Obra Dinn](../../dm/games/010032E00E6E2000/README.md) 1.0.1 (`main` build `9e93a6566aaa27418dd2435d8d5dffe5`), two dispatches in the function at `main+0x6ee8c0`.
 - **Check:** `dm/tools/tests/test_jump_copies.py` exercises the exact seven-entry extent with an invalid next word, mismatched guards / masks / sources, register clobbers, incoming edges, undecodable words and invalid targets. The extracted update's two sites resolve to seven targets each; this is static verification, with gameplay validation recorded in the game note.
 
+### Bit-test bounded masked jump-table index
+
+- **Symptom:** `jump table 590ee8` assertion in `patch_nso.py` on ULTRA STREET FIGHTER II: The Final Challengers 1.1.1 (3decker-NX report #145, 1.5.4 to 1.5.8).
+- **Cause:** `tbnz w17, #3, next; and x18, x17, #0xf; ldrsw x18, [x13, x18, lsl #2]; add x18, x18, x13; br x18` bounds the index without a compare: on the fall-through bit 3 is clear and the mask removes every higher bit, so 8 entries, not the 16 the mask allows. No recognizer read a `tbnz` as a bound. The base `x13` is built by `adrp` + `add` before two loops around the dispatch.
+- **Fix:** `jump_guarded_tail` (after seedds/nxnative `7b5d631`, PR #2108), tried after every other recognizer so their tables keep their targets: a guard on one straight run of at most 32 instructions to the `br`, giving the entries (`tbnz wS, #B` with mask `2^(B+1) - 1`: 2^B; `cmp wI, #N; b.hi` on the index: N + 1; and the zero-extended and complemented forms). The run must have no gap, no control flow or trap after the guard, the registers unchanged where read, the base by `copied_base`, every target a decoded instruction of the function outside the run. After every function the driver checks that no later table and no direct branch anywhere in the module lands past the guard (`jump table past a guard`, `branch past a guard`); the summary line is `guarded jump tables: …`.
+- **Found on:** [ULTRA STREET FIGHTER II: The Final Challengers](../../dm/games/01007330027EE000/README.md) 1.1.1, `main` build `8726f5e816b001b2af588df35996c4c0`, `main+0x590ee8`.
+- **Check:** `dm/tools/tests/test_jump_guarded.py` (the loop shape, guards that bound nothing, clobbers, incoming edges, the driver with one and two workers). Not run here on the real `main` (no copy of the game on the build PC).
+
+### Bounds check further back than 16 instructions
+
+- **Symptom:** `jump table 63607c` assertion in `patch_nso.py` on ULTRA STREET FIGHTER II: The Final Challengers 1.1.1 (upstream report; expected next after `590ee8`).
+- **Cause:** an ordinary `cmp w18, #0x11; b.hi`, then the base, the load and nine constants moved into registers: the `cmp` is 24 instructions before the `br`, and `jump_offsets` searches 16.
+- **Fix:** `jump_guarded_tail`'s compare form ([above](#bit-test-bounded-masked-jump-table-index)).
+- **Found on:** ULTRA STREET FIGHTER II: The Final Challengers 1.1.1 `main+0x63607c`, 18 entries.
+
 ### Offset table base set far back in the function
 
 - **Symptom:** `jump table <addr>` assertion on an offset table whose base was set far back (`cmp w18,#5; b.hi; ldrsw x18,[x24,x18,lsl #2]; add x18,x18,x24; br x18`).
