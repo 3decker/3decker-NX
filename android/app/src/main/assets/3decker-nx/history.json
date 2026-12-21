@@ -1126,6 +1126,10 @@
    "console": "Switch 1",
    "name": "Resident Evil 0 HD Remaster"
   },
+  "010097100EDD6000": {
+   "console": "Switch 1",
+   "name": "Little Nightmares II"
+  },
   "01009720213B0000": {
    "console": "Switch 1",
    "name": "CAPTAIN TSUBASA 2: WORLD FIGHTERS"
@@ -1901,6 +1905,102 @@
  },
  "entries": [
   {
+   "id": "1.6.0-lm2hd-60fps",
+   "version": "1.6.0",
+   "date": "-",
+   "games": [
+    "010048701995E000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama media",
+    "gama alta"
+   ],
+   "text": {
+    "es": "Ahora apunta a 60 fps en vez de 30, a la misma velocidad de juego: el juego avanza según el tiempo que pasa, así que puede mostrar un cuadro en cada refresco de la pantalla.",
+    "pt": "Agora mira 60 fps em vez de 30, na mesma velocidade de jogo: o jogo avança pelo tempo que passa, então pode mostrar um quadro a cada atualização da tela.",
+    "en": "Now aims at 60 fps instead of 30, at the same game speed: the game advances by elapsed time, so it can show a frame on every screen refresh."
+   }
+  },
+  {
+   "id": "1.6.0-little-nightmares-2",
+   "version": "1.6.0",
+   "date": "-",
+   "games": [
+    "010097100EDD6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo perfil: puedes prepararlo y probarlo. Aún no se ha jugado en la app; en otro emulador arranca y va a unos 30 fps con sonido.",
+    "pt": "Novo perfil: você pode prepará-lo e testá-lo. Ainda não foi jogado no app; em outro emulador ele inicia e roda a uns 30 fps com som.",
+    "en": "New profile: you can prepare it and try it. Not played in the app yet; in another emulator it boots and runs at about 30 fps with sound."
+   }
+  },
+  {
+   "id": "1.6.0-galaxy2-copias-en-pase",
+   "version": "1.6.0",
+   "date": "-",
+   "games": [
+    "0100FD8022DAA000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Podrían volver texturas que faltaban, como el cielo o los ojos de algunos personajes: las copias de imagen que el juego hace a mitad de un dibujo se hacen ya en su sitio, como en Super Mario Galaxy.",
+    "pt": "Texturas que faltavam, como o céu ou os olhos de alguns personagens, podem voltar: as cópias de imagem que o jogo faz no meio de um desenho agora acontecem no lugar certo, como em Super Mario Galaxy.",
+    "en": "Missing textures such as the sky or some characters' eyes may come back: the image copies the game makes in the middle of a draw now happen where it put them, as in Super Mario Galaxy."
+   }
+  },
+  {
+   "id": "1.6.0-galaxy-sonido-cortes",
+   "version": "1.6.0",
+   "date": "-",
+   "games": [
+    "010099C022B96000",
+    "0100FD8022DAA000"
+   ],
+   "kind": "sonido",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los efectos de sonido y las voces ya no se cortan tras un breve atasco del audio, como la carta de Peach al empezar. La nueva opción Prioridad de los hilos de sonido puede ayudar contra chasquidos y cortes de la música.",
+    "pt": "Os efeitos sonoros e as vozes não são mais cortados após um breve travamento do áudio, como a carta da Peach no início. A nova opção Prioridade das threads de som pode ajudar contra estalos e cortes na música.",
+    "en": "Sound effects and voices are no longer cut off after a short audio stall, as Peach's letter at the start. The new option Audio thread priority may help against crackles and music dropouts."
+   },
+   "text_by_game": {
+    "es@0100FD8022DAA000": "Los efectos de sonido y las voces ya no se cortan tras un breve atasco del audio. Los hilos de sonido tienen además prioridad, contra chasquidos y cortes de la música.",
+    "pt@0100FD8022DAA000": "Os efeitos sonoros e as vozes não são mais cortados após um breve travamento do áudio. As threads de som também têm prioridade, contra estalos e cortes na música.",
+    "en@0100FD8022DAA000": "Sound effects and voices are no longer cut off after a short audio stall. The sound threads also get priority, against crackles and music dropouts."
+   }
+  },
+  {
+   "id": "1.6.0-framegen-zerofg-sin-dll",
+   "version": "1.6.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La generación de fotogramas integrada ya se puede ajustar en el juego sin Lossless.dll: el menú del juego muestra sus opciones aunque no tengas el archivo, y la información en pantalla dice qué motor agrega los fotogramas (ZeroFG o LSFG). Apagada ya no dice que falla, y la espera de cada fotograma generado ya no se queda colgada si la GPU se traba.",
+    "pt": "A geração de quadros integrada agora pode ser ajustada no jogo sem Lossless.dll: o menu do jogo mostra suas opções mesmo sem o arquivo, e a informação na tela diz qual motor adiciona os quadros (ZeroFG ou LSFG). Desligada, não diz mais que falhou, e a espera de cada quadro gerado não fica mais travada se a GPU travar.",
+    "en": "Built-in frame generation can now be adjusted in game without a Lossless.dll: the game menu shows its options even without the file, and the on-screen info says which engine adds the frames (ZeroFG or LSFG). Turned off, it no longer reports a failure, and the wait for each generated frame no longer hangs if the GPU locks up."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.6.0-cherry-s2-perfiles",
    "version": "1.6.0",
    "date": "-",
@@ -1940,6 +2040,44 @@
     "pt@0400F2C0115B6001": "Novo no Switch 2, ainda sem teste em um celular: você pode prepará-lo e contar como ele roda.",
     "en@0400F2C0115B6001": "New on Switch 2, not yet tried on a phone: you can prepare it and tell us how it runs."
    }
+  },
+  {
+   "id": "1.6.0-banana-envio-rechazado",
+   "version": "1.6.0",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos cuelgues cuando el driver rechaza un envío de la GPU: la imagen se recupera en vez de quedarse esperando hasta que la app declara la GPU colgada.",
+    "pt": "Menos travamentos quando o driver rejeita um envio da GPU: a imagem se recupera em vez de ficar esperando até o app declarar a GPU travada.",
+    "en": "Fewer freezes when the driver rejects a GPU submission: the picture recovers instead of waiting until the app declares the GPU hung."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.6.0-banana-busqueda-memoria",
+   "version": "1.6.0",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La búsqueda de la memoria de cada dibujo y de cada resultado de la GPU es más rápida: menos trabajo del procesador en escenas con muchos objetos.",
+    "pt": "A busca da memória de cada desenho e de cada resultado da GPU ficou mais rápida: menos trabalho do processador em cenas com muitos objetos.",
+    "en": "The memory lookup for each draw and each GPU result is faster: less CPU work in scenes with many objects."
+   },
+   "area": "app"
   },
   {
    "id": "1.5.9-usf2-tablas-saltos",
@@ -2032,25 +2170,6 @@
     "en": "Mario Party 10 (Wii U) no longer closes when a minigame starts: the instruction video wrote over the game's memory. The app carries the fix Cemu made in newer versions."
    },
    "area": "consolas"
-  },
-  {
-   "id": "1.5.9-banana-busqueda-memoria",
-   "version": "1.5.9",
-   "date": "-",
-   "games": [
-    "*switch1"
-   ],
-   "kind": "rendimiento",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "La búsqueda de la memoria de cada dibujo y de cada resultado de la GPU es más rápida: menos trabajo del procesador en escenas con muchos objetos.",
-    "pt": "A busca da memória de cada desenho e de cada resultado da GPU ficou mais rápida: menos trabalho do processador em cenas com muitos objetos.",
-    "en": "The memory lookup for each draw and each GPU result is faster: less CPU work in scenes with many objects."
-   },
-   "area": "app"
   },
   {
    "id": "1.5.8-sunshine-menu-pausa-web",
