@@ -59,5 +59,6 @@ uint32_t dm_player_npad(int player);  // the npad id the game reads player p + 1
 // Private skill-aim-v1: takes only paired received samples of the right axis that GetNpad has actually returned, not values the front end has not yet had consumed.
 void dm_input_sampled_right(int32_t *rx,int32_t *ry);
 
-// Controller state injection point: called after GetNpadState has filled in the original state and before the pseudo-key override. The Mac host touch point script (touch_mac.c, Mac only, kept out of the iOS app by the _mac convention) registers at startup; iOS does not carry that file and it stays empty
+// Controller state injection point: called for player 1 after GetNpadState has filled in the original state and before the pseudo-key override. In this fork only DM_PAD_ROUTE sets it
+// (hle_hid.c route_hook, pad_route.h: a recorded smoke-test route); without that switch it stays null
 extern void (*dm_pad_hook)(uint64_t now, uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx, int32_t *ry);

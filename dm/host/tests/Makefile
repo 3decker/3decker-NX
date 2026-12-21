@@ -70,6 +70,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nfc
 	$(B)/t_motion
 	$(B)/t_pad_motion
+	$(B)/t_pad_route
 	$(B)/t_account # PEANUTS(upstream-candidate): nxnative 84e63860
 	TMPDIR="$(abspath $(B))" $(B)/t_hid
 	$(B)/t_haptics
@@ -369,14 +370,18 @@ $(B)/t_motion: t_motion.c ../motion_fusion.h | $(B)
 run: $(B)/t_pad_motion
 $(B)/t_pad_motion: t_pad_motion.c ../android/pad_motion.h | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -o $@ t_pad_motion.c -lm
+# t_pad_route: a recorded smoke-test route (pad_route.h, DM_PAD_ROUTE) parsed and played by time; t_hid's t_route plays one through fill
+run: $(B)/t_pad_route
+$(B)/t_pad_route: t_pad_route.c ../pad_route.h | $(B)
+	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -o $@ t_pad_route.c
 # PEANUTS begin(upstream-candidate): nxnative 84e63860, account::GetUserId takes any handle
 run: $(B)/t_account
 $(B)/t_account: t_account.c ../hle_account.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function $(GINC) -o $@ t_account.c
 # PEANUTS end
-$(B)/t_hid: t_hid.c ../hle_hid.c ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
+$(B)/t_hid: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_hid.c ../hle_haptics.c
-$(B)/t_hid_tsan: t_hid.c ../hle_hid.c ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
+$(B)/t_hid_tsan: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -fsanitize=thread -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_hid.c ../hle_haptics.c
 $(B)/t_haptics: t_haptics.c ../hle_haptics.c ../hle_haptics.h ../dm_input.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -I.. -o $@ t_haptics.c ../hle_haptics.c

@@ -785,6 +785,50 @@ static void t_motion_hid(void) {
     dm_pad_players(1); g_phone_mode = -1;
 }
 
+// DM_PAD_ROUTE (pad_route.h, hle_hid.c route_hook): a route of three steps through fill. Its times count from the game's first read; while a step lasts its button is ORed
+// with what player 1 holds and a stick step replaces the left stick; before, between and after the steps the game reads exactly what the other sources hold
+static NpadState read_p1(void) { NpadState s; fill(&s, 0, STYLE_FULLKEY); return s; }
+static void t_route(void) {
+    g_mode = 1; h_hid_SetStyles(7); ids((const uint32_t[]){0, NPAD_HANDHELD}, 2); dm_pad_players(1);
+    dm_input_set(0, 0, 0, 0, 0); dm_pad_set(0, 0, 0, 0, 0); script_set(0, 0, 0, 0, 0); read_p1();
+    CHECK(!dm_pad_hook, "no DM_PAD_ROUTE: the hook stays null");
+    char path[512]; const char *tmp = getenv("TMPDIR"); snprintf(path, sizeof path, "%s/t_hid_route.route", tmp && *tmp ? tmp : "/tmp");
+    FILE *f = fopen(path, "w"); CHECK(f != NULL, "route file written");
+    if (!f) return;
+    fputs("# a test route\n2.0 press A\n3 hold up 1.5   # the stick\nwait 1\nhold ZR 0.5\n", f); fclose(f);
+    setenv("DM_PAD_ROUTE", path, 1); route_start(); unsetenv("DM_PAD_ROUTE"); remove(path);
+    CHECK(dm_pad_hook == route_hook && g_route.n == 3 && !g_route.bad, "DM_PAD_ROUTE: three steps, the hook set");
+    const uint64_t s = 1000000000ull, t0 = 50 * s;
+    dm_pad_set(0, -20000, 0, 0, 0);   // the player's own controller: its stick tilted left, no buttons
+    motion_now = t0; NpadState r = read_p1();
+    CHECK(atomic_load(&g_route_t0) == t0 && (r.buttons & 0xffff) == 0 && r.lx == -20000 && r.ly == 0, "the first read starts the route's clock; nothing pressed at 0 s");
+    motion_now = t0 + 1900000000ull; r = read_p1();
+    CHECK((r.buttons & 0xffff) == 0 && r.lx == -20000, "1.9 s: before the first step, nothing");
+    dm_input_set(DM_BTN_X, 0, 0, 0, 0);
+    motion_now = t0 + 2050000000ull; r = read_p1();
+    CHECK((r.buttons & 0xffff) == (DM_BTN_A | DM_BTN_X) && r.lx == -20000, "2.05 s: A pressed, ORed with the X the keyboard holds; the stick untouched");
+    dm_input_set(0, 0, 0, 0, 0);
+    motion_now = t0 + 2150000000ull; r = read_p1();
+    CHECK((r.buttons & 0xffff) == 0, "2.15 s: the press (0.1 s) is over");
+    motion_now = t0 + 3 * s; r = read_p1();
+    CHECK((r.buttons & 0xffff) == 0 && r.lx == 0 && r.ly == DM_STICK_MAX && (r.buttons >> 17 & 1) && !(r.buttons >> 16 & 1), "3 s: the left stick is up (replacing the controller's tilt), with its direction bit");
+    motion_now = t0 + 4400000000ull; r = read_p1();
+    CHECK(r.ly == DM_STICK_MAX && r.lx == 0, "4.4 s: still held");
+    motion_now = t0 + 4600000000ull; r = read_p1();
+    CHECK(r.lx == -20000 && r.ly == 0 && !(r.buttons >> 17 & 1) && (r.buttons & 0xffff) == 0, "4.6 s: the hold is over, the controller's stick is back");
+    motion_now = t0 + 5400000000ull; r = read_p1();
+    CHECK((r.buttons & 0xffff) == 0, "5.4 s: the wait, nothing");
+    motion_now = t0 + 5700000000ull; r = read_p1();
+    CHECK((r.buttons & 0xffff) == DM_BTN_ZR && r.lx == -20000, "5.7 s: ZR held after the wait (an untimed step starts where the previous one and the wait end)");
+    motion_now = t0 + 6100000000ull; r = read_p1();
+    CHECK((r.buttons & 0xffff) == 0 && r.lx == -20000 && r.rx == 0 && r.ry == 0, "6.1 s: the route is over, the pad is the player's alone");
+    dm_pad_set_player(1, 0, 0, 0, 0, 0); dm_pad_players(3); ids((const uint32_t[]){0, 1, NPAD_HANDHELD}, 3);
+    motion_now = t0 + 2050000000ull; NpadState p2; fill(&p2, 1, STYLE_FULLKEY);
+    CHECK(p2.attributes && (p2.buttons & 0xffff) == 0 && p2.ly == 0, "player 2 (connected, read at 2.05 s) never gets the route's A");
+    CHECK((read_p1().buttons & 0xffff) == DM_BTN_A, "player 1 does at that time");
+    dm_pad_hook = NULL; dm_pad_set(0, 0, 0, 0, 0); dm_pad_players(1); read_p1();
+}
+
 int main(void) {
     CHECK(setenv("DM_RUMBLE_LOG", "1", 1) == 0, "enable rumble diagnostics");
     t_slots();
@@ -800,6 +844,7 @@ int main(void) {
     t_fill();
     t_join();
     t_assign();
+    t_route();
     printf("hid players: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

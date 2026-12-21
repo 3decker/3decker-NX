@@ -16,6 +16,7 @@
 #include <math.h>
 #include "motion_fusion.h"
 #include "pad_join.h"
+#include "pad_route.h"
 
 enum { NPAD_NO1 = 0, NPAD_HANDHELD = 0x20 };
 enum { STYLE_FULLKEY = 1u << 0, STYLE_HANDHELD = 1u << 1, STYLE_JOYDUAL = 1u << 2, STYLE_JOYLEFT = 1u << 3, STYLE_JOYRIGHT = 1u << 4 };
@@ -201,9 +202,11 @@ static char *keys_file(const char *path) {
 }
 static void ctl_start(void);
 static void rec_start(void);
+static void route_start(void);
 void hid_keys_init(void) {
     ctl_start();
     rec_start();
+    route_start();
     const char *e = getenv("DM_KEYS"); if (!e || !*e) return;
     if (e[0] == '@') {
         char *text = keys_file(e + 1); if (!text) { LOG("[RED] DM_KEYS: cannot read %s", e + 1); return; }
@@ -211,6 +214,41 @@ void hid_keys_init(void) {
     } else keys_parse(e);
     if (keys_framed()) { atomic_store(&g_sync_on, 1); LOG("DM_KEYS: %d steps, all in frames: applied at the game's input reads of their frames", g_nsteps); return; }
     pthread_t th; if (g_nsteps && !pthread_create(&th, NULL, keys_main, NULL)) { pthread_detach(th); LOG("DM_KEYS: %d steps", g_nsteps); }
+}
+
+// DM_PAD_ROUTE=<file>: a recorded route for the smoke test (pad_route.h, peanuts-docs/development/android/ROUTES.md), played into player 1's pad through dm_pad_hook. Its times
+// count from the game's first read of player 1's state (the hook's first call), not from host start: how long the host takes to load before the game reads the controller
+// varies from phone to phone and run to run, the game's own start does not. Buttons are ORed in; a stick step replaces the left stick while it lasts. No route: the hook stays null
+void (*dm_pad_hook)(uint64_t now, uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx, int32_t *ry);
+static pad_route g_route;
+static _Atomic uint64_t g_route_t0;   // now_ns() of the game's first read (0: not read yet)
+static _Atomic unsigned char g_route_said[PAD_ROUTE_STEPS + 1];   // each step's start logged once; [n]: the route's end
+static void route_hook(uint64_t now, uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx, int32_t *ry) {
+    (void)rx; (void)ry;
+    uint64_t t0 = atomic_load(&g_route_t0);
+    if (!t0) {
+        uint64_t zero = 0;
+        if (atomic_compare_exchange_strong(&g_route_t0, &zero, now ? now : 1)) LOG("DM_PAD_ROUTE: the game's first controller read; the route's times count from here");
+        t0 = atomic_load(&g_route_t0);
+    }
+    double t = now > t0 ? (double)(now - t0) / 1e9 : 0;
+    uint64_t b; int stick; int32_t x = 0, y = 0;
+    if (pad_route_at(&g_route, t, &b, &stick, &x, &y)) {
+        *buttons |= b;
+        if (stick) { *lx = x; *ly = y; }
+        for (int i = 0; i < g_route.n; i++)
+            if (t >= g_route.s[i].at && t < g_route.s[i].at + g_route.s[i].len && !atomic_exchange(&g_route_said[i], 1))
+                LOG("DM_PAD_ROUTE: %.2f s: step %d (at %.2f s for %.2f s)", t, i + 1, g_route.s[i].at, g_route.s[i].len);
+    } else if (t >= pad_route_end(&g_route) && !atomic_exchange(&g_route_said[PAD_ROUTE_STEPS], 1)) LOG("DM_PAD_ROUTE: the route is over (%.2f s)", t);
+}
+static void route_start(void) {
+    const char *e = getenv("DM_PAD_ROUTE"); if (!e || !*e) return;
+    char *text = keys_file(e); if (!text) { LOG("[RED] DM_PAD_ROUTE: cannot read %s", e); return; }
+    pad_route_parse(text, &g_route); free(text);
+    if (g_route.bad) LOG("[RED] DM_PAD_ROUTE: %d line(s) of %s not understood and skipped (the first: line %d)", g_route.bad, e, g_route.first_bad);
+    if (!g_route.n) { LOG("[RED] DM_PAD_ROUTE: %s has no steps", e); return; }
+    LOG("DM_PAD_ROUTE: %d steps from %s, %.2f s long from the game's first controller read", g_route.n, e, pad_route_end(&g_route));
+    dm_pad_hook = route_hook;   // before the game runs (hid_keys_init), so its reading threads see it set
 }
 
 // DM_CTL=<file> (for driving a game step by step from a shell): the host reads the lines appended to the file (polled every 100 ms) and acts on each at once:
@@ -513,6 +551,7 @@ static void fill(NpadState *s, uint32_t id, uint32_t style) {
         if (atomic_load_explicit(&g_rec_on, memory_order_relaxed)) rec_read((b & 0xffffull) | ((atomic_load(&g_btn) | atomic_load(&g_pad_btn[0])) & DM_BTN_SHAKE), a);
         b |= atomic_load(&g_sc_btn) | atomic_exchange(&g_sc_latch, 0);
         uint64_t c = atomic_load(&g_sc_axes); for (int i = 0; i < 4; i++) a[i] = pick(a[i], ax(c, i));
+        if (dm_pad_hook) dm_pad_hook(now_ns(), &b, &a[0], &a[1], &a[2], &a[3]);   // DM_PAD_ROUTE (route_hook): after every source, before the sticks' direction bits
     }
     s->lx = a[0]; s->ly = a[1]; s->rx = a[2]; s->ry = a[3];
     b &= 0xffffull;
