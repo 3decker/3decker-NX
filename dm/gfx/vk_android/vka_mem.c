@@ -901,7 +901,18 @@ static int cover(uintptr_t lo, uintptr_t hi, seglist *l) {
         if (place_ref(a, e, &grow, l)) { a = e; continue; }
         if (grow) {   // the driver wants more than the gap: take the bytes after it too, when nothing placed is there
             uintptr_t g = a + ((grow + pg_align() - 1) & ~(VkDeviceSize)(pg_align() - 1));
-            if (k + 1 >= g_nsg || g_sg[k + 1].lo >= g) { if (pend_wait(a, g)) continue; if (place_ref(a, g, NULL, l)) { a = g; continue; } }
+            if (k + 1 >= g_nsg || g_sg[k + 1].lo >= g) {
+                if (pend_wait(a, g)) continue;
+                if (place_ref(a, g, NULL, l)) {
+                    // The segment now holds guest bytes past the pool (g > hi: the heap's own data, which other guest threads use). Its give-back (unplace) swaps those bytes
+                    // too, and they read zeros between the fresh map and the copy back (reports #84, #133: Mario Kart 8 Deluxe read stale pointers after give-backs). Logged
+                    // to learn whether a driver in use takes this path
+                    static _Atomic unsigned ngrow; unsigned ng = atomic_fetch_add(&ngrow, 1) + 1;
+                    if (g > hi && (ng <= 8 || !(ng & 255))) VLOG("pool memory %#lx+%#lx: the driver wants %llu bytes, so its segment runs %#lx bytes past the pool into guest memory the game may use (%u such segments)",
+                                                                 (unsigned long)a, (unsigned long)(e - a), (unsigned long long)grow, (unsigned long)(g - hi), ng);
+                    a = g; continue;
+                }
+            }
             VRED("pool memory %#lx+%#lx: the driver wants %llu bytes, which would overlap placed memory: not placed", (unsigned long)a, (unsigned long)(e - a), (unsigned long long)grow);
             ok = 0; a = e; continue;
         }
