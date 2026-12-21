@@ -54,6 +54,8 @@ final class Lsfg {
     static int multiplier(Context c) { return prefs(c).getInt("lsfg_mult", 2); }
     /** 3DECKER-NX: the engine for every game (ENGINES), live in game */
     static int engine(Context c) { return prefs(c).getInt("fg_engine", 0); }
+    /** 3DECKER-NX: the engine's name as the Engine choice says it (Settings' row) */
+    static String engineName(Context c) { int e = engine(c); return e == 2 ? "Built-in" : e == 1 ? "Lossless Scaling" : "Automatic"; }
     static int target(Context c) { return prefs(c).getInt("lsfg_target", 0); }
     /** Motion estimation resolution, % of the picture: 50 by default (at 1280x720 on an Adreno 740, 3x at the game's own 33 fps where 100 % was not worth one
      *  generated frame). The old Auto (0) was the full size: read as 100 */

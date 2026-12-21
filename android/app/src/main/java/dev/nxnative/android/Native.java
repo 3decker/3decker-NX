@@ -125,6 +125,8 @@ final class Native {
     static native void frameGenSet(boolean on, int multiplier, int targetRate, int flowPct);
     /** 3DECKER-NX: frame generation's engine for the next frames: 0 automatic (Lossless Scaling with a Lossless.dll, else built-in), 1 Lossless Scaling, 2 built-in (ZeroFG). */
     static native void frameGenEngine(int engine);
+    /** 3DECKER-NX: the engine that runs now: "lsfg", "zerofg", or "" (none runs, or a host that does not say). */
+    static native String frameGenBackend();
 
     /** "<state> <reason>": state 0 off, 1 generating, 2 on and not generating, -1 unavailable, -2 not in this host. */
     static native String frameGenStatus();

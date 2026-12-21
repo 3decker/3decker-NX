@@ -203,6 +203,9 @@ final class Overlay {
 
     private static final int[] DOT = {0xFF4CAF50, 0xFFFFC107, 0xFFF44336};
 
+    /** 3DECKER-NX: the host's engine name (Native.frameGenBackend) as players read it: "ZeroFG", "LSFG", or "" */
+    static String frameGenName(String backend) { return "zerofg".equals(backend) ? "ZeroFG" : "lsfg".equals(backend) ? "LSFG" : ""; }
+
     /** The text for the top-right view, or null when no item there is on */
     CharSequence tick() {
         ticks++;
@@ -230,8 +233,10 @@ final class Overlay {
             else s.append(String.format(Locale.ROOT, "%.0f fps", rate[0]));
         }
         if (fps && fresh) line(s, String.format(Locale.ROOT, "%.1f ms", rate[2]));
-        if (fps && (rate[3] == 1 || rate[3] == 2)) line(s, "LSFG");
-        if (fps && rate[3] < 0) line(s, "no LSFG");
+        String fgName = fresh && (rate[3] == 1 || rate[3] == 2) ? frameGenName(Native.frameGenBackend()) : "";   // 3DECKER-NX: the engine that runs, in every style
+        dev.peanuts.overlay.Hud.frameGenName(fgName);
+        if (fps && (rate[3] == 1 || rate[3] == 2)) line(s, fgName.isEmpty() ? "FG" : fgName);   // 3DECKER-NX: it said LSFG for either engine
+        if (fps && rate[3] < 0) line(s, "no FG");
         if (gpu && dev.peanuts.overlay.Hud.classic(ctx)) {   // PEANUTS: GPU load % and clock (Hud.gpuText)
             String gpuVal = dev.peanuts.overlay.Hud.gpuText(rate[5], fresh);   // PEANUTS
             if (!gpuVal.isEmpty()) line(s, "GPU " + gpuVal);

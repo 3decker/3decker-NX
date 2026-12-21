@@ -1,0 +1,10 @@
+games	-
+area	ajustes
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	La generación de fotogramas integrada ya se puede ajustar en el juego sin Lossless.dll: el menú del juego muestra sus opciones aunque no tengas el archivo, y la información en pantalla dice qué motor agrega los fotogramas (ZeroFG o LSFG). Apagada ya no dice que falla, y la espera de cada fotograma generado ya no se queda colgada si la GPU se traba.
+pt	A geração de quadros integrada agora pode ser ajustada no jogo sem Lossless.dll: o menu do jogo mostra suas opções mesmo sem o arquivo, e a informação na tela diz qual motor adiciona os quadros (ZeroFG ou LSFG). Desligada, não diz mais que falhou, e a espera de cada quadro gerado não fica mais travada se a GPU travar.
+en	Built-in frame generation can now be adjusted in game without a Lossless.dll: the game menu shows its options even without the file, and the on-screen info says which engine adds the frames (ZeroFG or LSFG). Turned off, it no longer reports a failure, and the wait for each generated frame no longer hangs if the GPU locks up.
+source	upstream Peanuts Native #3581 (bounded fence wait, CPU pre-wait before the submit, hold clamp when not generating) and #3591 (engine name in the overlay, off reads off); GameActivity.frameGen no longer needs a Lossless.dll; nxhost_framegen_backend / Native.frameGenBackend

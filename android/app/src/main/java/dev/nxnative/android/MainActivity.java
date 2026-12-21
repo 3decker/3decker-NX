@@ -627,7 +627,7 @@ public final class MainActivity extends Activity {
         sharpRow.value(GameUpscaler.sharpName(GameUpscaler.sharp(this)));
         sharpRow.view.setVisibility(GameUpscaler.mode(this) == GameUpscaler.MODE_FSR ? View.VISIBLE : View.GONE);
         drsRow.value(Prefs.DRS_NAMES[Prefs.drs(this)]);
-        lsfgRow.value(!BuildConfig.NX_LSFG ? "Not in this build" : Lsfg.on(this) ? "On · " + Lsfg.multiplier(this) + "x" + (Lsfg.engine(this) == 1 && Lsfg.find(this) == null ? " · Lossless.dll missing" : "") : "Off");
+        lsfgRow.value(!BuildConfig.NX_LSFG ? "Not in this build" : Lsfg.on(this) ? "On · " + Lsfg.engineName(this) + " · " + Lsfg.multiplier(this) + "x" + (Lsfg.engine(this) == 1 && Lsfg.find(this) == null ? " · Lossless.dll missing" : "") : "Off");   // 3DECKER-NX: the engine named
         GpuDriver.Info d = GpuDriver.selected(this);
         gpuRow.value(d == null ? "System" : d.label());
         timeRow.value(TimeOfDay.label(this));
@@ -2093,7 +2093,7 @@ public final class MainActivity extends Activity {
     private void frameGen() {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);
         File dll = Lsfg.find(this);
-        Lsfg.rows(this, box, Lsfg.note + (dll != null ? "" : ". Put it in Documents/Emulation/bios or Switch2, or pick it."), null, () -> {});
+        Lsfg.rows(this, box, Lsfg.note + (dll != null ? "" : Lsfg.engine(this) == 1 ? "\nPut it in Documents/Emulation/bios or Switch2, or pick it." : "\nThe built-in engine (ZeroFG) needs no file."), null, () -> {});   // 3DECKER-NX: no file needed for ZeroFG
         box.group(Ui.small(this, "Lossless.dll is your own file; it is never part of the app. License: Settings › About."));
         box.group(Ui.small(this, "The built-in engine is ZeroFG by ZeroFGLabs (Apache-2.0 or GPL-2.0-or-later)."));   // 3DECKER-NX
         Ui.sheet(this, "Frame generation", box).setPositiveButton("Done", null).setOnDismissListener(d -> refreshSettings())

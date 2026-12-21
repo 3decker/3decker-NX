@@ -5077,3 +5077,7 @@ This is a Nintendo Switch 2 game ({}). Switch 2 games run only in the standard A
 This Switch 2 game ({}) runs on the Switch 2 side of this app: tap Switch 2 at the top of Home and add its game files there.	Este juego de Switch 2 ({}) corre en la parte de Switch 2 de esta app: toca Switch 2 arriba en Inicio y agrega ahí los archivos del juego.
 {} runs on the Switch 2 side of this app: tap Switch 2 at the top of Home and add its game files there.	{} corre en la parte de Switch 2 de esta app: toca Switch 2 arriba en Inicio y agrega ahí los archivos del juego.
 These game files hold only the Switch game. This app version runs {}, which they do not hold. Dump the game again with its Nintendo Switch 2 Edition upgrade, then add the new game files.	Estos archivos tienen solo el juego de Switch. Esta versión de la app corre {}, que no está en ellos. Vuelca el juego otra vez con su mejora Nintendo Switch 2 Edition y luego agrega los archivos nuevos.
+# Frame generation: the engine named (3DECKER-NX, upstream #3591)
+The built-in engine (ZeroFG) needs no file.	El motor integrado (ZeroFG) no necesita ningún archivo.
+Put it in Documents/Emulation/bios or Switch2, or pick it.	Ponlo en Documents/Emulation/bios o Switch2, o elígelo.
+no FG	sin FG

@@ -2005,8 +2005,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             }
             @Override public boolean heldForHeat() { return GameActivity.heldForHeat(); }   // PEANUTS
             @Override public String frameGen() {   // PEANUTS: the stats page's frame generation pill and pop-up, the in-game panel's settings (Lsfg)
-                if (!BuildConfig.NX_LSFG || !Lsfg.privateCopy(act).isFile()) return null;
-                return !Lsfg.on(act, titleId()) ? "FG off" : Lsfg.target(act) > 0 ? "FG " + Lsfg.target(act) : "FG " + Lsfg.multiplier(act) + "\u00D7";
+                if (!BuildConfig.NX_LSFG) return null;   // 3DECKER-NX: also without a Lossless.dll: the built-in engine needs none (it was hidden then)
+                if (!Lsfg.on(act, titleId())) return "FG off";
+                String name = Overlay.frameGenName(Native.frameGenBackend());   // 3DECKER-NX: the engine that runs ("ZeroFG 2×", "LSFG 60"), else FG
+                return (name.isEmpty() ? "FG" : name) + " " + (Lsfg.target(act) > 0 ? String.valueOf(Lsfg.target(act)) : Lsfg.multiplier(act) + "\u00D7");
             }
             @Override public float frameGenShown() { float[] r = new float[6]; return Native.fps(r) && r[3] == 1 ? r[1] : Float.NaN; }
             @Override public Runnable frameGenRows(LinearLayout box) {

@@ -14,7 +14,9 @@ builds) stays MIT. `./gradlew apk -PnxLsfg=false` builds an APK without LSFG; it
 (commit c9c8f14) by hy300leosquizz and the ZeroFG contributors, vendored unchanged in [`dm/peanuts/third_party/zerofg`](../dm/peanuts/third_party/zerofg)
 (engine, shader sources and the shipped SPIR-V; its `docs/`, `legacy/` and `host/` folders are left out). ZeroFG is `Apache-2.0 OR GPL-2.0-or-later`; 3decker-NX
 uses it under GPL-2.0-or-later ([LICENSE-GPL-2.0](../dm/peanuts/third_party/zerofg/LICENSE-GPL-2.0); the Apache text is kept beside it as ZeroFG asks). The adapter
-`dm/gfx/vk_android/vka_zerofg.cpp` comes from the Mali engine (MaliPeanutGPT, MIT, below), adjusted to ZeroFG 1.3's interface. The Mali and Legacy APKs do not build it.
+`dm/gfx/vk_android/vka_zerofg.cpp` comes from the Mali engine (MaliPeanutGPT, MIT, below), adjusted to ZeroFG 1.3's interface. The Mali APK does not build it (Legacy has it since 1.5.8, experimental). The engine choice, the bounded waits around
+its submissions and the engine's name in the overlay follow Peanuts Native's frame generation backend work (upstream #3581, #3584, #3591; ZeroFG integration by
+vfvx001), GPL-3.0-or-later.
 
 **The shader translator is GPL-3.0-or-later as a whole.** It translates Switch 2 task and mesh programs with
 [`InstEmitAmpereMesh.cs`](../dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Instructions/InstEmitAmpereMesh.cs), ported from

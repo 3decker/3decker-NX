@@ -90,6 +90,10 @@ public final class Hud {
     /** The short driver name the DRV row shows, null before GameActivity set it (the second screen's stats page, dev.peanuts.ui.StatsView) */
     public static String driverName() { return driver; }
 
+    /** 3DECKER-NX: the frame generation engine that runs now ("ZeroFG", "LSFG"; "" when the host does not say), for the table's FG row and the pill (Overlay.tick) */
+    private static String fg = "";
+    public static void frameGenName(String name) { fg = name == null ? "" : name; }
+
     /** The GPU driver's name for the DRV row (null: the system driver) */
     public static void driver(String label) {
         String s = FrameStats.shortDriver(label);
@@ -137,6 +141,7 @@ public final class Hud {
             Row r = row(0, "FPS", !fresh ? "--" : rate[3] == 1 || rate[3] == 2 ? fmt("%.0f→%.0f", rate[0], rate[1]) : fmt("%.0f", rate[0]), -1, pace);
             r.big = true;   // medium, the same size as the other rows: the graph under it and its place at the top make it the first thing read
             rows.add(r);
+            if (fresh && (rate[3] == 1 || rate[3] == 2) && !fg.isEmpty()) rows.add(row(0, "FG", fg, -1, 0));   // 3DECKER-NX: the engine that adds the frames
         }
         if (graph && n >= 10) {
             Row h = new Row(0, "", "");
@@ -418,6 +423,7 @@ public final class Hud {
             String v = !fresh ? "--" : rate[3] == 1 || rate[3] == 2 ? String.format(Locale.ROOT, "%.0f→%.0f", rate[0], rate[1]) : String.format(Locale.ROOT, "%.0f", rate[0]);
             int lv = fresh && !Float.isNaN(target) && !Float.isNaN(rate[2]) ? FrameStats.level(rate[2], target) : 0;
             int col = lv == 2 ? RED : lv == 1 ? dev.peanuts.ingame.Look.BAD : dev.peanuts.ingame.Look.YELLOW;
+            if (fresh && (rate[3] == 1 || rate[3] == 2) && !fg.isEmpty()) s.append(fg).append(' ');   // 3DECKER-NX: "ZeroFG 30→60 FPS"
             s.append(v).append(" FPS");
             s.setSpan(new ChipSpan(col), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             s.setSpan(new ForegroundColorSpan(col), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // Overlay.key sees a change of state
