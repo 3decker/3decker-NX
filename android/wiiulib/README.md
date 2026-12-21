@@ -47,6 +47,8 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
   `dev.nxnative.android.EmuReportActivity` by name with `console=wiiu` and the game's name (extra `tdx_name`, put by Cemu's list and by the app's
   All consoles). Its Spanish and Portuguese rows are in `assets/translations`.
 - `libadrenotools`: its four hook libraries are built and loaded as `*_wiiu`.
+- H264 video decoder (`src/Cafe/OS/libs/h264_avc`, `dependencies/ih264d`): upstream Cemu's H264 fixes made after 0.5 (a39e99ec, 359f1d9b, 0e1c927d, a53cf0ec, 02b5f211, 8e4eb1e5) and its ARM colour fix (65a37336). Without them Mario Party 10 crashed at the start of every minigame (its instruction video overwrote the game's memory; cemu-project/Cemu#1470), and the minigame titles lost letters.
+- CPU and memory fixes from upstream (3a1d2573, 10ba5585, 8cf39971, 9a5b3301, daacdda0), NaN-safe 32-bit `fctiwz`, a longer crash log, and a debug-only `norec.txt` in Cemu's folder that keeps listed guest address ranges interpreted (nothing happens without the file).
 - Resources: `ic_add`, `ic_build`, `ic_close`, `ic_delete`, `ic_refresh`, `ic_save`, `ic_search`, `ic_settings`, `ic_launcher`, `ic_launcher_round`,
   `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`.
 
