@@ -111,7 +111,8 @@ typedef struct Pkg {
 } Pkg;
 typedef struct Src { NxContainer c; NxTitle *ts; int n; } Src;
 typedef struct Job {
-    // Sized once from the inputs (cap: every title they hold), never grown: each title gives at most one package and one NCA, and nodes point into ncas.
+    // Sized once from the inputs (cap: every title they hold), never grown: each title gives at most one package and two NCAs (its content and, PEANUTS, its
+    // HtmlDocument), and nodes point into ncas.
     // Fixed arrays of 64 packages stopped a game with many add-ons (#570: a game, its update and 98 DLC files)
     int cap;
     Pkg *pk; int npk;
@@ -177,7 +178,7 @@ static int nca_checks(NxNca *n, const NxTitle *t, const NxEntry *e) {
 // (nca_checks), or <id>.ncz rebuilt from its compressed bytes and checked against both
 static NxNca *job_nca(Job *j, const NxTitle *t, const char *id, const uint8_t sha[32], uint64_t size) {
     const NxContainer *c = t->c;
-    if (j->nncas >= j->cap) { nx_err("too many NCAs"); return NULL; }
+    if (j->nncas >= 2 * j->cap) { nx_err("too many NCAs"); return NULL; }   // PEANUTS: 2: a title's content NCA and its HtmlDocument (add_html)
     char nm[48]; snprintf(nm, sizeof nm, "%s.nca", id);
     const NxEntry *e = nx_container_find(c, nm); NxNcz *z = NULL;
     if (!e) { snprintf(nm, sizeof nm, "%s.ncz", id); e = nx_container_find(c, nm); }
@@ -237,6 +238,42 @@ static int add_pkg(Job *j, const NxTitle *t, int kind, uint64_t tid, uint32_t ve
     else if (kind == 0) strcpy(p->sel, "base"); else if (kind == 1) snprintf(p->sel, sizeof p->sel, "update/%u", ver); else snprintf(p->sel, sizeof p->sel, "addon/%016llx", (unsigned long long)tid);
     j->npk++; return 0;
 }
+
+// PEANUTS begin: the title's HtmlDocument content (CNMT type 4), the offline web pages a game opens with nn::web::ShowOfflineHtmlPage or OfflineWebSession
+// (Super Mario 3D All-Stars: each game's pause menu, html-document/launcher_pause_menu.htdocs/...). Its RomFS goes into the title's package as the folder
+// "html" beside exefs and romfs (peanuts-docs/development/android/NUP.md "Offline web pages"), the host's "<file>.nup:<selector>/html". An update's HtmlDocument
+// that is a patch (BKTR) is read over the base's of the same program (base_html). Optional: a title without one imports as before, and one that cannot be
+// read is left out with a line on stderr, never failing the import. *out (may be NULL): the NCA opened, NULL when none
+static void add_html(Job *j, const NxTitle *t, int pk, NxNca *base_html, NxNca **out) {
+    if (out) *out = NULL;
+    if (!t->html[0] || pk < 0 || pk >= j->npk) return;
+    Pkg *p = &j->pk[pk];
+    NxNca *hn = job_nca(j, t, t->html, t->html_sha, t->html_size);
+    if (!hn) { fprintf(stderr, "nximport: %s: its offline web pages (HtmlDocument %s) are left out: %s\n", p->sel, t->html, nximport_last_error()); return; }
+    int ro = nx_nca_find_section(hn, NX_FS_ROMFS);
+    if (ro < 0) { fprintf(stderr, "nximport: %s: its HtmlDocument %s has no RomFS: left out\n", p->sel, t->html); return; }
+    if (hn->sec[ro].crypt_type == 4) {
+        int bro = base_html ? nx_nca_find_section(base_html, NX_FS_ROMFS) : -1;
+        if (bro < 0) { fprintf(stderr, "nximport: %s: its HtmlDocument patches the base's, which is not among the inputs: left out\n", p->sel); return; }
+        if (nx_nca_set_base(hn, ro, base_html, bro)) { fprintf(stderr, "nximport: %s: its HtmlDocument cannot be read over the base's (%s): left out\n", p->sel, nximport_last_error()); return; }
+        if (!j->ncz[j->nncas - 1]) { char what[320]; title_what(t, what, sizeof what);
+            if (nx_sec_verify(hn, ro, what)) { fprintf(stderr, "nximport: %s: its HtmlDocument does not match its hashes (%s): left out\n", p->sel, nximport_last_error()); return; } }
+    }
+    NxNode *tree = nx_romfs_tree(hn, ro);
+    if (!tree) { fprintf(stderr, "nximport: %s: the RomFS of its HtmlDocument cannot be read (%s): left out\n", p->sel, nximport_last_error()); return; }
+    char *nm = strdup("html"); if (!nm) { nx_node_free(tree); return; }
+    free(tree->name); tree->name = nm;
+    if (!nx_node_add(p->root, tree)) { nx_node_free(tree); return; }
+    if (out) *out = hn;
+}
+// A child of dir taken out of it (not freed), NULL when there is none
+static NxNode *node_take(NxNode *dir, const char *name) {
+    for (int k = 0; k < dir->nkids; k++) if (!strcmp(dir->kids[k]->name, name)) {
+        NxNode *x = dir->kids[k]; memmove(&dir->kids[k], &dir->kids[k + 1], (size_t)(dir->nkids - k - 1) * sizeof *dir->kids); dir->nkids--; return x;
+    }
+    return NULL;
+}
+// PEANUTS end
 
 // ---- a package's meta block (SPEC §5): records of a type (u16), a zero (u16), a size (u32) and the bytes, no padding, sorted by type. The spec's own type
 // numbers: the nup packer from a55uka/nup 1d904e10 on writes them one lower and so has a type 0 record, which tells the readers (Nup.Meta.shifted, peanuts-docs/development/android/NUP.md);
@@ -540,11 +577,11 @@ static int write_nup(Job *j, const char *out) {
     for (uint32_t i = 0; i < j->nd; i++) { NxNode *d = j->dirs[i]; d->id = i; for (int k = 0; k < d->nkids; k++) if (d->kids[k]->is_dir && push(&j->dirs, &j->nd, &j->dcap, d->kids[k])) goto out; }
     for (uint32_t i = 0; i < j->nd; i++) { NxNode *d = j->dirs[i]; for (int k = 0; k < d->nkids; k++) if (!d->kids[k]->is_dir) { d->kids[k]->id = j->nf; if (push(&j->files, &j->nf, &j->fcap, d->kids[k])) goto out; } }
     // the step name of each file: "<selector>/<exefs|romfs>"
-    if (!(stepnames = calloc((size_t)j->npk * 2, 64)) || !(steps = calloc(j->nf ? j->nf : 1, sizeof *steps))) NX_FAIL("out of memory");
-    for (int p = 0; p < j->npk; p++) for (int t = 0; t < j->pk[p].root->nkids; t++) {
-        NxNode *top = j->pk[p].root->kids[t]; snprintf(stepnames[p * 2 + t], 64, "%s/%s", j->pk[p].sel, top->name);
+    if (!(stepnames = calloc((size_t)j->npk * 3, 64)) || !(steps = calloc(j->nf ? j->nf : 1, sizeof *steps))) NX_FAIL("out of memory");   // PEANUTS: 3, exefs html romfs
+    for (int p = 0; p < j->npk; p++) for (int t = 0; t < j->pk[p].root->nkids && t < 3; t++) {
+        NxNode *top = j->pk[p].root->kids[t]; snprintf(stepnames[p * 3 + t], 64, "%s/%s", j->pk[p].sel, top->name);
         NxNode **fl = NULL; uint32_t nfl = 0, cfl = 0; if (collect_files(top, &fl, &nfl, &cfl)) goto out;
-        for (uint32_t i = 0; i < nfl; i++) steps[fl[i]->id] = stepnames[p * 2 + t];
+        for (uint32_t i = 0; i < nfl; i++) steps[fl[i]->id] = stepnames[p * 3 + t];
         free(fl);
     }
     uint64_t nkids = 0; for (uint32_t i = 0; i < j->nd; i++) nkids += (uint64_t)j->dirs[i]->nkids;
@@ -644,10 +681,10 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
         j->cap += s->n;
     }
     if (j->cap < 1) j->cap = 1;
-    if (!(j->pk = calloc((size_t)j->cap, sizeof *j->pk)) || !(j->ncas = calloc((size_t)j->cap, sizeof *j->ncas)) || !(j->ncz = calloc((size_t)j->cap, sizeof *j->ncz)))
+    if (!(j->pk = calloc((size_t)j->cap, sizeof *j->pk)) || !(j->ncas = calloc((size_t)j->cap * 2, sizeof *j->ncas)) || !(j->ncz = calloc((size_t)j->cap * 2, sizeof *j->ncz)))
         NX_FAIL("out of memory");
     // the base first (its RomFS is the updates' base), then the updates by version, then the add-ons
-    const NxTitle *base = NULL; NxNca *base_prog = NULL; int base_rom = -1;
+    const NxTitle *base = NULL; NxNca *base_prog = NULL, *base_html = NULL; int base_rom = -1;   // PEANUTS: base_html, its HtmlDocument (add_html)
     for (int i = 0; i < n_inputs && !base; i++) for (int k = 0; k < src[i].n; k++) if (src[i].ts[k].kind == 0 && src[i].ts[k].title_id == base_tid) { base = &src[i].ts[k]; break; }
     // compressed inputs: where solid NCZs are unpacked (NXIMPORT_TMPDIR, else a hidden folder beside the .nup, which is gone again at the end), and what
     // unpacking and checking them takes, for their progress. The titles as the loops below take them: the base, each update version once, each add-on once
@@ -656,11 +693,11 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
       else snprintf(j->tmp, sizeof j->tmp, "%.*s.%s.unpack", sl ? (int)(sl - out_nup + 1) : 0, out_nup, sl ? sl + 1 : out_nup); }
     { uint64_t sum = 0; uint32_t *vers = calloc((size_t)j->cap, sizeof *vers); uint64_t *aoc = calloc((size_t)j->cap, sizeof *aoc); int nv = 0, na = 0, bad = !vers || !aoc;
       if (bad) nx_err("out of memory");
-      if (!bad && base && job_ncz_bytes(base, base->program, &sum)) bad = 1;
+      if (!bad && base && (job_ncz_bytes(base, base->program, &sum) || job_ncz_bytes(base, base->html, &sum))) bad = 1;   // PEANUTS: its HtmlDocument
       for (int pass = 0; pass < 2 && !bad; pass++) for (int i = 0; i < n_inputs && !bad; i++) for (int k = 0; k < src[i].n && !bad; k++) {
           const NxTitle *t = &src[i].ts[k]; int dup = 0;
           if (t->app_id != base_tid || t->kind != (pass ? 2 : 1) || !taken(take, t)) continue;
-          if (t->kind == 1) { for (int q = 0; q < nv; q++) dup |= vers[q] == t->version; if (dup || nv == j->cap) continue; vers[nv++] = t->version; if (job_ncz_bytes(t, t->program, &sum)) bad = 1; }
+          if (t->kind == 1) { for (int q = 0; q < nv; q++) dup |= vers[q] == t->version; if (dup || nv == j->cap) continue; vers[nv++] = t->version; if (job_ncz_bytes(t, t->program, &sum) || job_ncz_bytes(t, t->html, &sum)) bad = 1; }
           else { for (int q = 0; q < na; q++) dup |= aoc[q] == t->title_id; if (dup || na == j->cap) continue; aoc[na++] = t->title_id; if (job_ncz_bytes(t, t->data, &sum)) bad = 1; }
       }
       free(vers); free(aoc);
@@ -677,6 +714,7 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
         int rom_tree = base_rom >= 0 && !base_prog->sec[base_rom].sparse;
         NxNode *romfs = rom_tree ? nx_romfs_tree(base_prog, base_rom) : NULL; if (rom_tree && !romfs) { nx_node_free(exefs); goto out; }
         if (add_pkg(j, base, 0, base->title_id + (uint64_t)nx_program, base->version, exefs, romfs)) goto out;   // PEANUTS: program N: the application's title ID + N
+        add_html(j, base, j->npk - 1, NULL, &base_html);   // PEANUTS
         j->base_rom = base_prog; j->base_rom_sec = base_rom;
     }
 
@@ -706,6 +744,7 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
             NxNode *exefs = ex >= 0 ? nx_pfs0_tree(pn, ex) : NULL; if (ex >= 0 && !exefs) goto out;
             NxNode *romfs = ro >= 0 ? nx_romfs_tree(pn, ro) : NULL; if (ro >= 0 && !romfs) { nx_node_free(exefs); goto out; }
             if (add_pkg(j, t, 1, t->title_id + (uint64_t)nx_program, t->version, exefs, romfs)) goto out;   // PEANUTS: program N
+            add_html(j, t, j->npk - 1, base_html, NULL);   // PEANUTS
             j->pk[j->npk - 1].flags = base ? 0 : 1;
         } else {
             int dup = 0; for (int p = 0; p < j->npk; p++) if (j->pk[p].kind == 2 && j->pk[p].tid == t->title_id) dup = 1; if (dup) continue;
@@ -719,7 +758,7 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
     // PEANUTS: programs 1-N: each its base (title ID + N) and its updates (the update's title ID + N), its update's RomFS patched over its own base. The
     // update the pick takes is the application's version, which every program of it has
     for (int q = 1; q <= nprog; q++) {
-        const NxTitle *pb = NULL; NxNca *pp = NULL; int pr = -1;
+        const NxTitle *pb = NULL; NxNca *pp = NULL, *ph = NULL; int pr = -1;   // ph: the program's base HtmlDocument
         for (int i = 0; i < n_inputs && !pb; i++) { Src *s = &psrc[(q - 1) * n_inputs + i]; for (int k = 0; k < s->n; k++) if (s->ts[k].kind == 0 && s->ts[k].title_id == base_tid && s->ts[k].program[0]) { pb = &s->ts[k]; break; } }
         if (pb) {
             if (!(pp = job_nca(j, pb, pb->program, pb->program_sha, pb->program_size))) goto out;
@@ -728,6 +767,7 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
             int rom_tree = pr >= 0 && !pp->sec[pr].sparse;
             NxNode *romfs = rom_tree ? nx_romfs_tree(pp, pr) : NULL; if (rom_tree && !romfs) { nx_node_free(exefs); goto out; }
             if (add_pkg(j, pb, 0, base_tid + (uint64_t)q, pb->version, exefs, romfs)) goto out;
+            add_html(j, pb, j->npk - 1, NULL, &ph);
         }
         for (int i = 0; i < n_inputs; i++) { Src *s = &psrc[(q - 1) * n_inputs + i]; for (int k = 0; k < s->n; k++) {
             const NxTitle *t = &s->ts[k];
@@ -745,6 +785,7 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
             NxNode *exefs = ex >= 0 ? nx_pfs0_tree(pn, ex) : NULL; if (ex >= 0 && !exefs) goto out;
             NxNode *romfs = ro >= 0 ? nx_romfs_tree(pn, ro) : NULL; if (ro >= 0 && !romfs) { nx_node_free(exefs); goto out; }
             if (add_pkg(j, t, 1, t->title_id + (uint64_t)q, t->version, exefs, romfs)) goto out;
+            add_html(j, t, j->npk - 1, ph, NULL);
             j->pk[j->npk - 1].flags = pb ? 0 : 1;
         } }
     }
@@ -761,6 +802,8 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
         NxNode *main = nw >= 0 ? nx_node_find(j->pk[nw].root, "exefs/main") : NULL, *npdm = nw >= 0 ? nx_node_find(j->pk[nw].root, "exefs/main.npdm") : NULL,
                *rom = nw >= 0 ? nx_node_find(j->pk[nw].root, "romfs") : NULL;
         if (b >= 0 && main && !main->is_dir && npdm && !npdm->is_dir && rom && rom->is_dir && rom->nkids) {
+            // an update without offline web pages of its own keeps the base's (its NCA stays open with the job)
+            if (!nx_node_find(j->pk[nw].root, "html")) { NxNode *h = node_take(j->pk[b].root, "html"); if (h && !nx_node_add(j->pk[nw].root, h)) nx_node_free(h); }
             nx_node_free(j->pk[b].root);
             memmove(&j->pk[b], &j->pk[b + 1], (size_t)(j->npk - b - 1) * sizeof *j->pk); j->npk--;
             for (int p = 0; p < j->npk; p++) if (j->pk[p].kind == 1 && (int)(j->pk[p].tid & 0xF) == q) j->pk[p].flags = 1;

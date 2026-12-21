@@ -112,6 +112,12 @@ else()
     target_link_libraries(program_test PRIVATE Threads::Threads ZLIB::ZLIB ${CMAKE_DL_LIBS})
     target_compile_options(program_test PRIVATE -O2 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-misleading-indentation)
     add_test(NAME program_test COMMAND program_test)
+    # PEANUTS: a title's HtmlDocument (its offline web pages) as the package's html/ folder (nximport.c add_html): tests/html_test.c; no game data
+    add_executable(html_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/html_test.c ${NXIMPORT_SOURCES})
+    target_include_directories(html_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(html_test PRIVATE Threads::Threads ZLIB::ZLIB ${CMAKE_DL_LIBS})
+    target_compile_options(html_test PRIVATE -O2 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-misleading-indentation)
+    add_test(NAME html_test COMMAND html_test)
     # keys a prod.keys derives from its master keys (issue #1427): a DLC whose meta NCA is of a key generation the file does not list; no game data
     add_executable(keys_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/keys_test.c ${NXIMPORT_SOURCES})
     target_include_directories(keys_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

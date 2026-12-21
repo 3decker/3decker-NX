@@ -157,6 +157,7 @@ typedef struct NxTitle {
     char program[33], control[33], data[33];   // NCA ids (hex, "" none)
     uint8_t program_sha[32], control_sha[32], data_sha[32];   // their SHA-256 as the CNMT records it (the whole NCA's)
     uint64_t program_size, control_size, data_size;           // and their sizes
+    char html[33]; uint8_t html_sha[32]; uint64_t html_size;  // the HtmlDocument content (CNMT type 4: the offline web pages, nn::web::ShowOfflineHtmlPage), "" none
     uint32_t programs;                                          // a base's or an update's program indices (bit n: a Program record of index n), whichever is read
     const NxContainer *c; const NxEntry *meta;
     char name[256], publisher[256];
