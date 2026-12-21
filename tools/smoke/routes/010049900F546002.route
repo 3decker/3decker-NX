@@ -1,0 +1,50 @@
+# 010049900F546002 Super Mario Sunshine (Super Mario 3D All-Stars program 2): title -> file -> intro -> the airstrip (plays after 010049900F546000.route)
+# Tested 2026-12-21 on the Galaxy Z Fold6 (1.5.8 test build): reaches play on the airstrip, Peach's line in Spanish, 30 fps, no crash.
+6.0 press A
+8.0 press PLUS
+10.0 press A
+12.0 press PLUS
+14.0 press A
+16.0 press PLUS
+18.0 press A
+20.0 press PLUS
+22.0 press A
+24.0 press PLUS
+26.0 press A
+28.0 press PLUS
+30.0 press A
+32.0 press PLUS
+34.0 press A
+36.0 press PLUS
+38.0 press A
+40.0 press PLUS
+42.0 press A
+44.0 press PLUS
+46.0 press A
+48.0 press PLUS
+50.0 press A
+52.0 press PLUS
+54.0 press A
+56.0 press PLUS
+58.0 press A
+60.0 press PLUS
+62.0 press A
+64.0 press PLUS
+66.0 press A
+68.0 press PLUS
+70.0 press A
+72.0 press PLUS
+74.0 press A
+76.0 press PLUS
+78.0 press A
+80.0 press PLUS
+82.0 press A
+84.0 press PLUS
+86.0 press A
+88.0 press PLUS
+90.0 press A
+92.0 press PLUS
+100.0 hold up 4
+106.0 hold left 2
+110.0 press B
+114.0 hold up 3

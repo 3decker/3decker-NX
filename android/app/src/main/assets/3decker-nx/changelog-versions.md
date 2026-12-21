@@ -13,7 +13,7 @@
 ### Arreglos
 - **3DS en Todas las consolas:** los juegos de 3DS y los .cia no salían. Ahora salen con su nombre y carátula, y **Jugar** los abre en el emulador.
 - **Pikmin 3 Deluxe se cerraba al crear la partida:** los juegos de 32 bits ya encuentran la memoria que necesitan. Probado: llega a la Historia a 30 fps.
-- **Super Mario Sunshine (3D All-Stars) se cerraba al empezar:** el juego prepara su menú de pausa como una página web; ahora se da por cargada. El menú de pausa aún no se ve.
+- **Super Mario Sunshine (3D All-Stars) se cerraba al empezar:** el juego prepara su menú de pausa como una página web; ahora se da por cargada. Probado: se juega en la pista de aterrizaje a 30 fps. El menú de pausa aún no se ve.
 - **Super Mario 64 (3D All-Stars) se cerraba con Turnip:** al elegirlo y tras unos segundos de juego. Probado dentro de un nivel.
 - **Super Mario Galaxy:** vuelven los cuadros de diálogo que faltaban, como el del pingüino surfista.
 - **3D All-Stars, al elegir Super Mario Galaxy:** el aviso ahora sale en tu idioma y explica que ese Galaxy aún no es compatible; Super Mario 64 y Sunshine sí.
@@ -21,9 +21,8 @@
 - **FIFA 23 Legacy Edition:** la preparación ya encuentra los shaders (con **Probar de todos modos**), y el juego ya no se cierra al empezar. Probado hasta la intro del estadio a 60 fps; los menús y un partido, todavía no.
 
 ### Por probar
-Ya probado en un Galaxy Z Fold6: lo marcado arriba, 3D Land y Advance 4 (.cia) desde Todas las consolas, reportes desde la pausa de GameCube, Wii U y 3DS, y Kingdom Hearts (tercer juego) con Turnip Balemuni a 60 fps. Lo demás todavía no:
+Ya probado en un Galaxy Z Fold6: lo marcado arriba, 3D Land y Advance 4 (.cia) desde Todas las consolas, reportes desde la pausa de GameCube, Wii U y 3DS, y Kingdom Hearts 1, 2 y el tercero con Turnip Balemuni. Lo demás todavía no:
 - Juegos de 3DS en .3ds o .cci, y reportar desde la pausa de Wii.
-- Super Mario Sunshine más allá de la escena de entrada.
 
 ### Problemas conocidos
 - Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan; la app ahora lo explica al tocar **Jugar**.
