@@ -5,7 +5,8 @@ Reads the reports of 3decker/3decker-NX-reports (through `gh`, or a folder made 
 `crash`, the app's fields (game, version, GPU, driver, app version, crash_android) and the attached game log's crash
 lines: `[dm] CRASH sig=… pc=… lr=…`, `[dm] fault: …`, `[dm] crash thread: …`, `[dm] bt: …`. A crash's fingerprint is the
 game, the signal, where it stopped (pc: a module and offset; addresses inside the app's library are kept as offsets)
-and the thread's name. Reports with no crash line in their log are grouped by Android's exit reason instead.
+and the thread's name. Reports with no crash line in their log are grouped by the tombstone's line the app adds (crash_native: thread, signal,
+first frame) when there is one, else by Android's exit reason.
 
 Standard library only; run with `python -I`. Prints Markdown (or --json).
   python -I tools/reports/group_crashes.py                       # read the reports through gh
@@ -110,6 +111,13 @@ def main():
             key = (game, f"signal {c['sig']} at {c['pc']}", c.get("thread", "?"))
         elif c.get("bt"):   # logs before 1.5.5 could lose the CRASH line in the trim, but keep the backtrace
             key = (game, f"crash in {c['bt'].split()[0]} (the log lost its CRASH line)", c.get("thread", "?"))
+        elif field(b, "crash_native"):   # 1.6.1 on: Android's tombstone of a native crash (thread, signal, fault, first frames), for a log with no crash line
+            w = field(b, "crash_native")
+            sig = re.search(r"(?:^|, )(SIG[A-Z0-9]+|signal \d+)", w)
+            top = w.split("; ", 1)[1].split(" ")[0] if "; " in w else "?"
+            top = "code outside any library (the game's?)" if top.startswith("0x") else top   # an address differs from run to run
+            th = re.match(r"thread '([^']*)'", w)
+            key = (game, f"{sig.group(1) if sig else 'native crash'} at {top} (Android's tombstone, no crash line in the log)", th.group(1) if th else "?")
         else:
             r = field(b, "crash_android")
             code = r.split(",")[0].replace("reason ", "")

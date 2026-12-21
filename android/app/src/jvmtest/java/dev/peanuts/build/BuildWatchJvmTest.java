@@ -414,6 +414,7 @@ public final class BuildWatchJvmTest {
         same(null, BuildWatch.abortMessage(t), "no abort_message field");
         same(null, BuildWatch.abortMessage(new ByteArrayInputStream(ta), 16), "abort_message longer than allowed");
         same(null, BuildWatch.abortMessage(null, 1 << 20), "abort_message no trace");
+        where(t);
         // which ends stop a game at once
         check(BuildWatch.stopsAtOnce(BuildWatch.CRASH_NATIVE, "import", "peanuts-import"), "the importer crashed on the files");
         check(BuildWatch.stopsAtOnce(BuildWatch.CRASH_NATIVE, "import", null), "a crash while importing that the record does not name: the step decides");
@@ -422,6 +423,64 @@ public final class BuildWatchJvmTest {
         check(!BuildWatch.stopsAtOnce(BuildWatch.LOW_MEMORY, "import", null), "an end for memory runs again");
         check(!BuildWatch.stopsAtOnce(BuildWatch.SIGNALED, "import", null), "kill -9 runs again");
         check(!BuildWatch.stopsAtOnce(0, "import", null), "no record runs again");
+    }
+
+    private static byte[] frame(long rel, long pc, String fn, long off, String file) {
+        ByteArrayOutputStream f = new ByteArrayOutputStream();
+        num(f, 1, rel);
+        num(f, 2, pc);
+        num(f, 3, 0x7f00001000L);   // sp
+        if (fn != null) { bytes(f, 4, fn.getBytes(StandardCharsets.UTF_8)); num(f, 5, off); }
+        if (file != null) bytes(f, 6, file.getBytes(StandardCharsets.UTF_8));
+        bytes(f, 8, "0123abcd".getBytes(StandardCharsets.UTF_8));   // build_id
+        return f.toByteArray();
+    }
+
+    /** crashWhere: the crashed thread, the signal and fault, the first frames as file name + offset (tombstone.proto fields 6, 10, 16) */
+    private static void where(byte[] noSignal) {
+        same("thread 'peanuts-import'", BuildWatch.crashWhere(noSignal), "a thread and nothing else");
+        ByteArrayOutputStream sig = new ByteArrayOutputStream();
+        num(sig, 1, 11);
+        bytes(sig, 2, "SIGSEGV".getBytes(StandardCharsets.UTF_8));
+        num(sig, 3, 1);
+        bytes(sig, 4, "SEGV_MAPERR".getBytes(StandardCharsets.UTF_8));
+        num(sig, 8, 1);
+        num(sig, 9, 0x180000000cL);
+        ByteArrayOutputStream th = new ByteArrayOutputStream();
+        num(th, 1, 4_600);
+        bytes(th, 2, "vk-replay".getBytes(StandardCharsets.UTF_8));
+        bytes(th, 3, new byte[] {8, 1, 16, 2});
+        bytes(th, 4, frame(0x47d19c, 0x6cb489319cL, null, 0, "/data/app/~~x==/dev.example-y==/lib/arm64/libnxhost.so"));
+        bytes(th, 4, frame(0x1234, 0x7007746fe0L, "pthread_mutex_unlock", 8, "/apex/com.android.runtime/lib64/bionic/libc.so"));
+        bytes(th, 4, frame(0, 0x4000123456L, null, 0, "[anon:nxnative guest]"));
+        bytes(th, 4, frame(0, 0x10L, null, 0, null));
+        for (int i = 0; i < 10; i++) bytes(th, 4, frame(i, i, null, 0, "libz.so"));
+        key(th, 6, 0); varint(th, -1L);
+        ByteArrayOutputStream e = new ByteArrayOutputStream();
+        num(e, 1, 4_600);
+        bytes(e, 2, th.toByteArray());
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        num(o, 1, 3);
+        num(o, 6, 4_600);
+        bytes(o, 10, sig.toByteArray());
+        bytes(o, 16, thread(4_321, "dev.example.app"));
+        bytes(o, 16, e.toByteArray());
+        bytes(o, 14, "abort".getBytes(StandardCharsets.UTF_8));
+        byte[] t = o.toByteArray();
+        String want = "thread 'vk-replay', SIGSEGV (SEGV_MAPERR), fault 0x180000000c; libnxhost.so+0x47d19c libc.so+0x1234 (pthread_mutex_unlock+8)"
+                + " 0x4000123456 [anon:nxnative guest] 0x10 libz.so+0x0 libz.so+0x1 libz.so+0x2 libz.so+0x3";
+        same(want, BuildWatch.crashWhere(t), "the whole line, no folders, " + BuildWatch.WHERE_FRAMES + " frames at most");
+        same(want, BuildWatch.crashWhere(new ByteArrayInputStream(t), 1 << 20), "from a stream");
+        same(null, BuildWatch.crashWhere(new ByteArrayInputStream(t), 16), "longer than allowed");
+        same(null, BuildWatch.crashWhere(null, 1 << 20), "no trace");
+        same(null, BuildWatch.crashWhere(Arrays.copyOf(t, t.length - 3)), "cut short");
+        same(null, BuildWatch.crashWhere(new byte[0]), "empty");
+        ByteArrayOutputStream bare = new ByteArrayOutputStream();
+        num(bare, 6, 1);
+        ByteArrayOutputStream s2 = new ByteArrayOutputStream();
+        num(s2, 1, 6);
+        bytes(bare, 10, s2.toByteArray());
+        same("signal 6", BuildWatch.crashWhere(bare.toByteArray()), "a signal with no name and a tid of no thread listed");
     }
 
     private static void full() {

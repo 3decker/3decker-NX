@@ -166,6 +166,8 @@ final class FeedbackFlow {
             c.put("crash_android", "reason " + end.reason + ", status " + end.status + (end.background ? ", in the background" : "") + (end.desc == null ? "" : ", " + end.desc));
         }
         if (v != null && v.cause != null) c.put("crash_line", v.cause);
+        String where = ExitWatch.nativeWhere(a, rec);   // 3DECKER-NX: the tombstone's thread, signal and first frames (reports #51, #56, #77 had no crash line)
+        if (where != null) c.put("crash_native", where);
         java.io.File ext = a.getExternalFilesDir(null), log = null;
         String name = rec.get("log");
         if (ext != null && name != null && !name.contains("/") && !name.contains("..")) log = new java.io.File(new java.io.File(ext, "logs"), name);

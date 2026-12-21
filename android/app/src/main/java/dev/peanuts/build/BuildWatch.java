@@ -459,6 +459,114 @@ public final class BuildWatch {
         }
     }
 
+    /**
+     * 3DECKER-NX: where a native crash happened, in one line, from its tombstone (ApplicationExitInfo.getTraceInputStream for REASON_CRASH_NATIVE): the crashed
+     * thread's name, the signal and its code, the fault address, and the first frames of its backtrace as file name (no folders) + offset, with the function
+     * when the file has symbols: "thread 'vk-replay', SIGSEGV (SEGV_MAPERR), fault 0x180000000c; libnxhost.so+0x47d19c libnxhost.so+0x47d128 ...". A game
+     * report carries it (crash_native) so a crash whose log lost or never wrote its CRASH line still says where it was (Breath of the Wild reports #51, #56,
+     * #77: Android said native crash, status 11, the log had no crash line). null when it cannot be read or holds none of these
+     */
+    public static String crashWhere(InputStream in, int max) {
+        if (in == null) return null;
+        try (InputStream s = in) {
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] buf = new byte[64 * 1024];
+            for (int n; (n = s.read(buf)) > 0; ) {
+                if (b.size() + n > max) return null;
+                b.write(buf, 0, n);
+            }
+            return crashWhere(b.toByteArray());
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The frames crashWhere names at most */
+    static final int WHERE_FRAMES = 8;
+
+    static String crashWhere(byte[] tombstone) {
+        try {
+            Proto p = new Proto(tombstone, 0, tombstone.length);
+            long tid = -1;
+            String sig = null, code = null; long fault = -1;
+            Map<Long, Proto> threads = new HashMap<>();
+            while (p.more()) {
+                long key = p.varint();
+                int field = (int) (key >>> 3), type = (int) (key & 7);
+                if (field == 6 && type == 0) tid = p.varint();
+                else if (field == 10 && type == 2) {   // Signal: number 1, name 2, code 3, code_name 4, has_fault_address 8, fault_address 9
+                    Proto s = p.sub();
+                    long num = -1; boolean hasFault = false; long addr = 0;
+                    while (s.more()) {
+                        long k = s.varint();
+                        int f = (int) (k >>> 3), t = (int) (k & 7);
+                        if (f == 1 && t == 0) num = s.varint();
+                        else if (f == 2 && t == 2) sig = s.string();
+                        else if (f == 4 && t == 2) code = s.string();
+                        else if (f == 8 && t == 0) hasFault = s.varint() != 0;
+                        else if (f == 9 && t == 0) addr = s.varint();
+                        else s.skip(t);
+                    }
+                    if (sig == null && num >= 0) sig = "signal " + num;
+                    if (hasFault) fault = addr;
+                } else if (field == 16 && type == 2) {   // threads: map entries of key 1, value 2 (a Thread)
+                    Proto e = p.sub();
+                    long id = -1; Proto th = null;
+                    while (e.more()) {
+                        long k = e.varint();
+                        int f = (int) (k >>> 3), t = (int) (k & 7);
+                        if (f == 1 && t == 0) id = e.varint();
+                        else if (f == 2 && t == 2) th = e.sub();
+                        else e.skip(t);
+                    }
+                    if (id >= 0 && th != null) threads.put(id, th);
+                } else p.skip(type);
+            }
+            StringBuilder out = new StringBuilder();
+            Proto th = tid < 0 ? null : threads.get(tid);
+            String name = null;
+            List<String> frames = new ArrayList<>();
+            if (th != null) {   // Thread: id 1, name 2, current_backtrace 4 (BacktraceFrame: rel_pc 1, pc 2, function_name 4, function_offset 5, file_name 6)
+                while (th.more()) {
+                    long k = th.varint();
+                    int f = (int) (k >>> 3), t = (int) (k & 7);
+                    if (f == 2 && t == 2) name = th.string();
+                    else if (f == 4 && t == 2) {
+                        Proto fr = th.sub();
+                        long rel = 0, pc = 0, off = 0; String fn = null, file = null;
+                        while (fr.more()) {
+                            long fk = fr.varint();
+                            int ff = (int) (fk >>> 3), ft = (int) (fk & 7);
+                            if (ff == 1 && ft == 0) rel = fr.varint();
+                            else if (ff == 2 && ft == 0) pc = fr.varint();
+                            else if (ff == 4 && ft == 2) fn = fr.string();
+                            else if (ff == 5 && ft == 0) off = fr.varint();
+                            else if (ff == 6 && ft == 2) file = fr.string();
+                            else fr.skip(ft);
+                        }
+                        if (frames.size() < WHERE_FRAMES) frames.add(frame(rel, pc, fn, off, file));
+                    } else th.skip(t);
+                }
+            }
+            if (name != null) out.append("thread '").append(name).append('\'');
+            if (sig != null) out.append(out.length() > 0 ? ", " : "").append(sig).append(code == null || code.isEmpty() ? "" : " (" + code + ")");
+            if (fault >= 0) out.append(out.length() > 0 ? ", " : "").append("fault 0x").append(Long.toHexString(fault));
+            if (!frames.isEmpty()) out.append(out.length() > 0 ? "; " : "").append(String.join(" ", frames));
+            return out.length() == 0 ? null : out.toString();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** One frame as crashWhere writes it: file name (no folders) + offset, (function+offset) when known; a frame with no file is its address */
+    private static String frame(long rel, long pc, String fn, long off, String file) {
+        if (file == null || file.isEmpty()) return "0x" + Long.toHexString(pc);
+        String base = file.substring(file.lastIndexOf('/') + 1);
+        if (base.isEmpty() || file.startsWith("[")) return "0x" + Long.toHexString(pc) + (file.startsWith("[") ? " " + file : "");   // anonymous memory ([anon:...]): the guest's code
+        String s = base + "+0x" + Long.toHexString(rel);
+        return fn == null || fn.isEmpty() ? s : s + " (" + fn + "+" + off + ")";
+    }
+
     /** The protobuf wire format, as far as crashThread reads it */
     private static final class Proto {
         private final byte[] b;

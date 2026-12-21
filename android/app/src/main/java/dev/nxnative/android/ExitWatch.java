@@ -150,6 +150,19 @@ final class ExitWatch {
         return null;
     }
 
+    /**
+     * 3DECKER-NX: where the run's native crash happened, from Android's tombstone of it (Android 12+ keeps one with the exit record): the crashed thread, the
+     * signal and fault address, the first frames (BuildWatch.crashWhere). A report carries it as crash_native, so a crash whose log has no CRASH line still says
+     * where it was (Breath of the Wild reports #51, #56, #77). null for another end, before Android 12, or when the tombstone cannot be read
+     */
+    static String nativeWhere(Context c, Map<String, String> rec) {
+        if (c == null || rec == null || android.os.Build.VERSION.SDK_INT < 31) return null;
+        ApplicationExitInfo e = exitInfo(c, c.getPackageName() + ":game", (int) num(rec.get("pid")), num(rec.get("start")) - 1000);
+        if (e == null || e.getReason() != ApplicationExitInfo.REASON_CRASH_NATIVE) return null;
+        try { return dev.peanuts.build.BuildWatch.crashWhere(e.getTraceInputStream(), 16 << 20); }
+        catch (IOException | RuntimeException x) { return null; }
+    }
+
     static File logOf(Context c, Map<String, String> rec) {
         String n = rec.get("log");
         if (n == null || n.contains("/")) return null;
