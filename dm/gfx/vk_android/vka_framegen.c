@@ -83,6 +83,16 @@ void vka_fg_report(int state, const char *why) {
     reason("%s", why);
 }
 
+// Banana Native: a frame generation slot's fence, waited in 100 ms steps that stop at a declared GPU hang (an endless wait held the present thread on a GPU that
+// never signals); a failed wait is not completion: the caller keeps the slot and its input for a later wait
+static VkResult fg_fence_wait(VkFence fence) {
+    while (!vka_hung()) {
+        VkResult w = vk.vkWaitForFences(V.dev, 1, &fence, VK_TRUE, 100000000ull);
+        if (w != VK_TIMEOUT) { if (w != VK_SUCCESS && w != VK_ERROR_DEVICE_LOST) VRED_ONCE("frame generation fence wait failed (%d)", w); return w; }
+    }
+    return VK_ERROR_DEVICE_LOST;
+}
+
 #ifndef NX_LSFG
 int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence, int format,
                  double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period) {   // PEANUTS(upstream-candidate)
@@ -490,7 +500,7 @@ static int zfg_frame(uint64_t serial, const int *crop, double period, uint64_t f
         vk.vkAllocateCommandBuffers(V.dev, &ai, &Z.fr[k].cb); vk.vkCreateFence(V.dev, &fi, NULL, &Z.fr[k].fence);
     }
     if (Z.fr[k].submitted) {
-        VkResult w = vk.vkWaitForFences(V.dev, 1, &Z.fr[k].fence, VK_TRUE, UINT64_MAX);
+        VkResult w = fg_fence_wait(Z.fr[k].fence);
         if (w != VK_SUCCESS) {
             if (w == VK_ERROR_DEVICE_LOST) vka_device_lost("vkWaitForFences on a frame generation submission");
             vka_tex_drop(im); Z.count = count; Z.warm_streak = 0; Z.pacer.issued = 0; Z.prev_ng = 0;
@@ -690,7 +700,7 @@ int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence
         vk.vkAllocateCommandBuffers(V.dev, &ai, &F.fr[k].cb); vk.vkCreateFence(V.dev, &fi, NULL, &F.fr[k].fence);
     }
     if (F.fr[k].submitted) {
-        VkResult wait = vk.vkWaitForFences(V.dev, 1, &F.fr[k].fence, VK_TRUE, UINT64_MAX);
+        VkResult wait = fg_fence_wait(F.fr[k].fence);
         if (wait != VK_SUCCESS) {
             if (wait == VK_ERROR_DEVICE_LOST) vka_device_lost("vkWaitForFences on a frame generation submission");
             // The old input can still be in use. Skip the new one and leave the fence and command buffer for a later wait.
