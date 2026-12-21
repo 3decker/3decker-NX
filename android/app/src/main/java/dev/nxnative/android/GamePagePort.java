@@ -109,6 +109,9 @@ public final class GamePagePort {
         return v;
     }
 
+    /** 3DECKER-NX: a report of a preparation that stopped or failed, with the preparation's log (FeedbackFlow.build), for the build cards and a page without a build */
+    public static void reportBuild(android.app.Activity act, String titleId, String name) { FeedbackFlow.build(act, titleId, name); }
+
     /** 3DECKER-NX: the report form for this game (the page's Report this game), for the history's Report it */
     private static Runnable report(MainActivity a, Game g) { return () -> FeedbackFlow.pick(a, g); }
 

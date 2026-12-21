@@ -65,7 +65,28 @@ final class FeedbackFlow {
         if (a == null || g == null || a.isFinishing() || a.isDestroyed()) return;
         java.io.File runLog = log != null && log.isFile() ? log : null;
         ask(a, g.name, true, (k, r) -> show(a, g.name, k, r, facts(a, g),
-                k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? runLog : null));
+                k == Feedback.Kind.BUILD ? buildLog(a, g.titleId) : k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? runLog : null));
+    }
+
+    /**
+     * 3DECKER-NX: a preparation that stopped or failed (the failed build card on Home, Builds, the Help of a game page without a build): "It did not build" is
+     * known, so the rating, then the sheet with "What happened?" and the preparation's log. Reports #112/#128: there only Share build log was offered (a zip
+     * file to send some other way), and a report sent from elsewhere carried no log of the preparation
+     */
+    static void build(Activity a, String titleId, String name) {
+        if (a == null || a.isFinishing() || a.isDestroyed() || dev.peanuts.build.BuildLog.title(titleId) == null) return;
+        Game known = null;
+        try { for (Game x : Game.load(a)) if (x.titleId.equalsIgnoreCase(titleId)) { known = x; break; } }
+        catch (RuntimeException e) { /* no library yet: the title alone */ }
+        Game g = known != null ? known : new Game(titleId, name == null || name.trim().isEmpty() ? titleId : name, null, null);
+        stars(a, Feedback.Kind.BUILD, r -> show(a, g.name, Feedback.Kind.BUILD, r, facts(a, g), buildLog(a, titleId)));
+    }
+
+    /** 3DECKER-NX: the game's preparation log (dev.peanuts.build.BuildLog: what the import and the build did, its last runs), or null when it has none */
+    static java.io.File buildLog(Context c, String titleId) {
+        if (c == null || dev.peanuts.build.BuildLog.title(titleId) == null) return null;
+        java.io.File f = dev.peanuts.build.BuildLog.file(dev.peanuts.build.BuildLogShare.dir(c), titleId);
+        return f.isFile() ? f : null;
     }
 
     /** The keys a Switch 2 report's input may carry from the launcher's crash notice, copied as they are */
@@ -168,7 +189,8 @@ final class FeedbackFlow {
 
     /** Step 3: every line that will be sent, then GitHub's form */
     static void preview(MainActivity a, Game g, Feedback.Kind k, int rating, Map<String, String> extra) {
-        preview(a, g, k, rating, extra, k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? lastLog(a, g.titleId) : null);
+        preview(a, g, k, rating, extra, k == Feedback.Kind.BUILD ? buildLog(a, g.titleId)   // 3DECKER-NX: a build report with the preparation's log (reports #112/#128)
+                : k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? lastLog(a, g.titleId) : null);
     }
 
     /** log: the run's log a Send may carry (a part of it, cleaned: Feedback.logExcerpt), offered with "Attach the log", on by default; null: none offered */
@@ -218,7 +240,8 @@ final class FeedbackFlow {
             box.group(pick); box.group(otherVer); box.group(otherFps);
         }
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
-        attach.setText(t(a, "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
+        attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped"
+                : "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
         if (auto && log != null) box.group(attach);
         android.widget.TextView lines = box.group(Ui.small(a, report));

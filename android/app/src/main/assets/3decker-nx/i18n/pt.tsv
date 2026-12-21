@@ -3335,6 +3335,8 @@ After each session, a copy of the game's save goes to the save-backups folder if
 GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	Jogos de GameCube e Wii podem ganhar RetroAchievements: isto abre a página do Dolphin para ativar e fazer login com sua conta retroachievements.org. O Dolphin guarda só seu nome e um token, nunca a senha. Jogos de 3DS ainda não têm.
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Como o Game Launcher e o Game Booster da Samsung podem ajudar em vez de deixar os jogos lentos, e Pausar carregamento USB PD para jogar no carregador.
 Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	Anexar o log do jogo (primeiras e últimas linhas, sem nomes de arquivos, pastas ou chaves): mostra o que deu errado
+Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped	Anexar o registro da preparação (primeiras e últimas linhas, sem nomes de arquivos, pastas ou chaves): mostra onde parou
+It did not finish preparing? Send a report with its log	Não terminou de preparar? Envie um relatório com o registro
 # Cheat and mod downloads (from Cherry Native 1.2.0)
 Download cheats	Baixar trapaças
 From the community databases, for your version	Dos bancos de dados da comunidade, para a sua versão

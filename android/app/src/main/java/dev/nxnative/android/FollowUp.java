@@ -163,7 +163,7 @@ public final class FollowUp {
         box.note(t(a, "Your answer is added to the public report on GitHub."));
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, "We need more information")).setView(box);
-        sh.setPositiveButton("Send", (d, w) -> send(a, n, key, id, Feedback.scrub(answer.getText().toString().trim(), 3000), log != null && attach.isChecked() ? log : null));   // no paths, file names or e-mail, as a report
+        sh.setPositiveButton("Send", (d, w) -> send(a, n, key, id, Feedback.scrubWords(answer.getText().toString().trim(), 3000), log != null && attach.isChecked() ? log : null));   // no paths, file names or e-mail, as a report
         sh.setNeutralButton("Don't ask again", (d, w) -> seen(a, n, id));
         sh.setNegativeButton("Later", (d, w) -> prefs(a).edit().putLong("asked_at", 0).apply());   // asked again at the next start
         sh.show();

@@ -1880,6 +1880,26 @@
    }
   },
   {
+   "id": "1.5.8-reporte-preparacion-registro",
+   "version": "1.5.8",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si una preparación no termina, su tarjeta y la página del juego tienen Enviar reporte: puedes escribir qué pasó y se adjunta el registro de la preparación, sin nombres de archivo, carpetas ni llaves. Además, un nombre de archivo en tu texto ya no borra la frase entera, solo el nombre.",
+    "pt": "Se uma preparação não termina, o cartão dela e a página do jogo têm Enviar relatório: você pode escrever o que aconteceu e o registro da preparação vai junto, sem nomes de arquivos, pastas ou chaves. Além disso, um nome de arquivo no seu texto não apaga mais a frase inteira, só o nome.",
+    "en": "When a preparation does not finish, its card and the game's page have Send a report: you can write what happened and the preparation log goes with it, without file names, folders or keys. A file name in your text no longer wipes the whole sentence, only the name."
+   },
+   "area": "reportes",
+   "reports": [
+    128
+   ]
+  },
+  {
    "id": "1.5.8-pikmin-partida-32bits",
    "version": "1.5.8",
    "date": "-",

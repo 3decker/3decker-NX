@@ -3818,6 +3818,8 @@ public final class Library {
                 }), dl);
             }
             PUi.add(c, quiet, 8, PUi.wrap());
+            // 3DECKER-NX: a report with the player's words and the preparation's log, as from a game page (reports #112/#128: only the log's zip was offered here)
+            PUi.add(c, PUi.button(a, "Send a report", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> dev.nxnative.android.GamePagePort.reportBuild(a, b.titleId, name))), 4, PUi.wrap());
         }
         updateBuildCard(b, true);
         return c;

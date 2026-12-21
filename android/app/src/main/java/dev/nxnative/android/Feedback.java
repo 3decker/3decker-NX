@@ -27,7 +27,7 @@ final class Feedback {
 
     /** The same with the game's log excerpt (logExcerpt), when the player left "Attach the log" on; null or empty: none */
     static String sendBody(Kind k, String title, String report, String what, String log) {
-        return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(scrub(what == null ? "" : what.trim(), 3000))
+        return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(scrubWords(what == null ? "" : what.trim(), 3000))
                 + (log == null || log.isEmpty() ? "" : ",\"log\":" + quote(log)) + "}";
     }
 
@@ -233,16 +233,24 @@ final class Feedback {
     private static final Pattern ENV_PATH = Pattern.compile("\\benv [A-Z0-9_]+=<path>");
     private static final Pattern PATH = Pattern.compile("(?i)(?:content|file)://\\S*|(?<![\\w.])/(?:storage|sdcard|data|mnt|system|vendor|apex|proc|odm|product)(?:/\\S*)?|\\b[a-z]:[\\\\/]\\S*");
     private static final Pattern FILE = Pattern.compile("(?i)[^<>/\\\\:;=,\"'\\n]*\\.(?:nsp|nsz|xci|xcz|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|wbfs|rvz|gcm|ciso|wua|wux|rpx|cia|3ds|cci|cxi|keys|log|tsv|txt|bin|dat|sav)\\b");
+    /** 3DECKER-NX: a file name in the player's own words: one word ending in a game's or a log's extension ("FIFA23[v0].nsp"), never the words before it (report #128:
+     *  FILE took a whole clause, from the comma before it to ".nsp", and the report read "problema,<file> solamente") */
+    private static final Pattern FILE_WORD = Pattern.compile("(?i)[^\\s<>/\\\\:;=,\"']*\\.(?:nsp|nsz|xci|xcz|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|wbfs|rvz|gcm|ciso|wua|wux|rpx|cia|3ds|cci|cxi|keys|log|tsv|txt|bin|dat|sav)\\b");
     private static final Pattern MAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
     private static final Pattern IP = Pattern.compile("\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?\\b");
     private static final Pattern MAC = Pattern.compile("(?i)\\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\\b");
 
     /** A value without what could name the player or their files: paths, file names (spaces and all: a game file's name back to the separator before it, so a
      *  dump's or a download's tags go too), e-mail, network addresses; one line, at most max characters */
-    static String scrub(String s, int max) {
+    static String scrub(String s, int max) { return scrub(s, max, FILE); }
+
+    /** 3DECKER-NX: as scrub, for what the player wrote (a report's "What happened?", a follow-up's answer): a file name goes as one word, the words around it stay */
+    static String scrubWords(String s, int max) { return scrub(s, max, FILE_WORD); }
+
+    private static String scrub(String s, int max, Pattern file) {
         if (s == null) return "";
         String t = PATH.matcher(s).replaceAll("<path>");
-        t = FILE.matcher(t).replaceAll("<file>");
+        t = file.matcher(t).replaceAll("<file>");
         t = MAIL.matcher(t).replaceAll("<mail>");
         t = IP.matcher(t).replaceAll("<address>");
         t = MAC.matcher(t).replaceAll("<address>");

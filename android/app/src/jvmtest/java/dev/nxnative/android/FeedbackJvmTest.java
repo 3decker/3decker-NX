@@ -23,6 +23,8 @@ public final class FeedbackJvmTest {
         String u = Feedback.url(Feedback.Kind.CRASH, "t", big.toString().trim());
         System.out.println("long\t" + (u.length() <= Feedback.MAX_URL) + " " + u.startsWith(Feedback.NEW_ISSUE + "?template=1_crash.yml&title=t&report=k0%3A"));
         System.out.println("send\t" + Feedback.sendBody(Feedback.Kind.WORKS, "[Works] \"Q\"", "format: 1\nk: v", "line\tone\\ /storage/emulated/0/x.nsp"));
+        // the player's words (report #128): a file name goes as one word, the clause around it stays
+        System.out.println("words\t" + Feedback.scrubWords("Probé otra copia, el archivo FIFA 23 [01001C8016B4E000][v0].nsp solamente, no deja /storage/emulated/0/a b.xci y yo@example.com", 300));
         System.out.println("ram\t" + Feedback.ramGb(7_600_000_000L) + " " + Feedback.ramGb(11L << 30));
         try {   // a run log: its excerpt keeps the head and the end, drops ids, keys and file names
             java.io.File log = java.io.File.createTempFile("game", ".log");

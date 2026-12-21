@@ -1560,6 +1560,11 @@ public final class GameSheet {
                 .value("The newest build of this game, for a bug report").chevron(a);
         tile(log, "log");
         list.addView(log.view);
+        // 3DECKER-NX: a report with the player's words and the preparation's log (FeedbackFlow.build): a game that never finished preparing had only the log's zip (reports #112/#128)
+        PUi.Setting report = new PUi.Setting(a, "📝", "Report this game", Haptics.on(Haptics.Word.TICK, v -> dev.nxnative.android.GamePagePort.reportBuild(a, titleId, name)))
+                .value("It did not finish preparing? Send a report with its log").chevron(a);
+        tile(report, "share");
+        list.addView(report.view);
         PUi.Setting id = new PUi.Setting(a, "ℹ️", "Title ID", null).value(titleId);
         tile(id, "info");
         list.addView(id.view);

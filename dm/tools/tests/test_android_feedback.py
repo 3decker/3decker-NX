@@ -50,6 +50,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['title'], '[Performance] Game \u00b7 Adreno 750 \u00b7 System driver \u00b7 \u2605\u2605\u2605\u2605')
         self.assertEqual(out['long'], 'true true')
         self.assertEqual(out['ram'], '8 12')
+        self.assertEqual(out['words'], 'Probé otra copia, el archivo FIFA 23 <file> solamente, no deja <path> <file> y <mail>')   # report #128: not "copia,<file> solamente"
 
 
     def test_log_excerpt(self):
