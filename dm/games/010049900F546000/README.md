@@ -53,3 +53,9 @@ Read from a player's own `.nup` of update 1.1.4 (`program/3/update/393216`, titl
   controls drive the page while it shows (a touch on a control stays the controls'), the page sits on the game's picture at 1280x720 scaled, and the game
   presents at 30 at most under it (`hle_fpslock.c`, `hle_web_page_shows`). Checked on the PC in headless Chrome with the page and the stand-in: tap Options,
   tap Camera (reverse), tap Pump, B, B → `http://localhost/continue?camera_h=reverse&camera_v=normal&pump_v=reverse&fpcamera_h=normal&fpcamera_v=normal`.
+  Second phone test (2026-12-21): controls, Options, Right and B, B work and the camera setting comes back in the reloaded page's query; 30 fps under it.
+  Left then: the page sat at the window's top left (it took the touchscreen's rectangle, but a guest-Vulkan game's picture is its own smaller view,
+  `GameActivity.guestView`; now `GameActivity.picture`), its images were missing (the CSS asks `../../img/` from `css/`, which climbs to the site root: the
+  console serves the `.htdocs` folder as the root, so `img/x.png` is looked up there too, `WebNx.underRoot`), and the hints' button icons were boxes
+  (private-use characters of the shared font's extension: the page now gets the firmware's `nintendo_ext.ttf`, else the app's stand-in, as a web font for
+  U+E000–E1FF). The view is now the picture's size with the page's viewport set to 1280 CSS pixels (no view scaling).

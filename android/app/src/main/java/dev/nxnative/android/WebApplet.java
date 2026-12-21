@@ -21,6 +21,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,7 +32,7 @@ import java.util.List;
  * title's HtmlDocument, which the importer keeps in the .nup. The host hands the page here when the game starts it (hidden, as the console loads it in the
  * background), shows it when the game calls Appear, passes the game's messages to it and takes its own (WebNx's window.nx stand-in), and ends it when it goes to
  * http://localhost/... (its choices, as the console's callback URL), on nx.endApplet or Back with nothing of the page's to do (no choice: the game keeps its
- * settings), or when the game asks it to end. A WebView over the game's picture (laid out at the console browser's 1280x720 and scaled to the picture: WebNx.fit),
+ * settings), or when the game asks it to end. A WebView over the game's picture (GameActivity.picture; its viewport the console browser's 1280 CSS pixels wide: WebNx.VIEWPORT),
  * under the in-game panel. While it shows, the controller and the on-screen controls are the page's controller (WebNx's navigator.getGamepads stand-in, A and the
  * D-pad also as the keys the console's browser gives: WebNx.SHIM), Back and B are the page's B, and a tap on an item moves the page's cursor there and chooses it.
  * A touch on an on-screen control goes to the controls under the page, not to the page.
@@ -51,6 +52,7 @@ final class WebApplet {
     private static final class Page {
         final String url; WebView view; boolean loaded, shown, ended;
         final List<String> pending = new ArrayList<>();   // the game's messages before the page loaded
+        boolean noFontSaid;
         long padBits;                                      // a real controller's buttons held, as WebNx.PAD_NAMES bits (its stick and hat as the D-pad)
         Page(String url) { this.url = url; }
     }
@@ -93,7 +95,7 @@ final class WebApplet {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setSupportZoom(false);
-        s.setUseWideViewPort(true);   // the view is PAGE_W x PAGE_H CSS pixels (fit): the page's device-width
+        s.setUseWideViewPort(true);   // the page's viewport (WebNx.VIEWPORT, 1280 CSS pixels) fitted to the view's width
         s.setLoadWithOverviewMode(true);
         s.setTextZoom(100);           // the phone's font size does not resize a page made for 1280x720
         w.setBackgroundColor(Color.TRANSPARENT);
@@ -111,31 +113,28 @@ final class WebApplet {
         FrameLayout root = a.rootView(); if (root == null) return;
         ViewGroup old = (ViewGroup) w.getParent(); if (old != null) old.removeView(w);
         int at = a.panelView() != null ? root.indexOfChild(a.panelView()) : -1;   // under the in-game panel, over the on-screen controls
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(WebNx.PAGE_W * density(a)), Math.round(WebNx.PAGE_H * density(a)), Gravity.TOP | Gravity.START);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Gravity.START);   // fit: the picture's place and size
         if (at >= 0) root.addView(w, at, lp); else root.addView(w, lp);
         fit(a, w);
         root.post(() -> { Page p = page; if (p != null && p.view == w && screen == a) fit(a, w); });   // once the screen has its size
     }
-    private static float density(GameActivity a) { return a.getResources().getDisplayMetrics().density; }
-    /** The page over the game's picture (TouchControls' rectangle, the one the touchscreen uses; the middle 16:9 without it) */
+    /** The page over the game's picture (GameActivity.picture, in the root's pixels; the middle 16:9 without it): the view's place and size, no scaling */
     private static void fit(GameActivity a, WebView w) {
-        FrameLayout root = a.rootView(); if (root == null) return;
-        TouchControls tc = a.touchControls();
-        float[] pic = tc != null && tc.getWidth() > 0 ? tc.picture() : null;
+        FrameLayout root = a.rootView(); if (root == null || w.getParent() != root) return;
+        float[] pic = a.picture();
         if (pic == null || !(pic[2] > 1 && pic[3] > 1)) pic = WebNx.middle(root.getWidth(), root.getHeight());
         if (pic == null) return;
-        float[] f = WebNx.fit(pic[0], pic[1], pic[2], pic[3], density(a));
+        int[] f = WebNx.fit(pic[0], pic[1], pic[2], pic[3]);
         if (f == null) return;
-        ViewGroup.LayoutParams lp = w.getLayoutParams();
-        if (lp != null && (lp.width != (int) f[0] || lp.height != (int) f[1])) { lp.width = (int) f[0]; lp.height = (int) f[1]; w.setLayoutParams(lp); }
-        w.setPivotX(0); w.setPivotY(0);
-        w.setScaleX(f[2]); w.setScaleY(f[3]);
-        w.setTranslationX(f[4]); w.setTranslationY(f[5]);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) w.getLayoutParams();
+        if (lp.leftMargin == f[0] && lp.topMargin == f[1] && lp.width == f[2] && lp.height == f[3]) return;
+        lp.leftMargin = f[0]; lp.topMargin = f[1]; lp.width = f[2]; lp.height = f[3]; lp.gravity = Gravity.TOP | Gravity.START;
+        w.setLayoutParams(lp);
+        Native.note("web page: on the picture at " + f[0] + "," + f[1] + " " + f[2] + "x" + f[3] + " (screen " + root.getWidth() + "x" + root.getHeight() + ")");
     }
-    /** The game's picture moved (TouchControls laid out again: a fold, a rotation, Zoom to fill) */
+    /** The game's picture moved (the game's view or the on-screen controls laid out again: a fold, a rotation, Zoom to fill); after the layout pass */
     static void refit() {
-        Page p = page; GameActivity a = screen;
-        if (p != null && p.view != null && a != null) fit(a, p.view);
+        UI.post(() -> { Page p = page; GameActivity a = screen; if (p != null && p.view != null && a != null) fit(a, p.view); });
     }
 
     /** The page's WebView: a touch that starts on an on-screen control is the controls' (it goes on to the views under the page) */
@@ -210,11 +209,29 @@ final class WebApplet {
             }
             String rel = WebNx.relPath(url);
             if (rel == null) { Native.note("web page: refused " + url); return empty(); }   // offline: nothing but the page's own files
+            if (rel.equals(WebNx.FONT_PATH)) return font();
             byte[] b = Native.webRead(rel);
+            if (b == null) {   // a path that climbed past the page's folder (css/'s ../../img/): the console's site root is that folder
+                String in = WebNx.underRoot(rel, WebNx.siteRoot(WebNx.relPath(p.url)));
+                if (in != null) { b = Native.webRead(in); if (b != null) rel = in; }
+            }
             if (b == null) { Native.note("web page: no file " + rel); return empty(); }
             String mime = WebNx.mime(rel);
             if (mime.equals("text/html")) b = WebNx.inject(b);
             return new WebResourceResponse(mime, WebNx.isText(mime) ? "utf-8" : null, new ByteArrayInputStream(b));
+        }
+        /** The button icons' font (WebNx.FONT_PATH): the firmware's own when the player added one, else the app's stand-in (GameFonts), else none */
+        private WebResourceResponse font() {
+            GameActivity a = screen;
+            if (a == null) return empty();
+            File[] at = { new File(dev.peanuts.PeanutsPrefs.fontsDir(a), GameFonts.EXT), new File(new File(a.getFilesDir(), "fonts"), GameFonts.EXT) };
+            for (File f : at) {
+                if (!f.isFile()) continue;
+                try { return new WebResourceResponse("font/ttf", null, new ByteArrayInputStream(java.nio.file.Files.readAllBytes(f.toPath()))); }
+                catch (java.io.IOException e) { Native.note("web page: the button icons' font " + f.getName() + " cannot be read: " + e.getMessage()); }
+            }
+            if (!p.noFontSaid) { p.noFontSaid = true; Native.note("web page: no button icons' font (add a firmware, Settings > Console): the page's button icons show as boxes"); }
+            return empty();
         }
         private static WebResourceResponse empty() { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", Collections.emptyMap(), new ByteArrayInputStream(new byte[0])); }
 

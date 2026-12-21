@@ -33,6 +33,9 @@ class Sources(unittest.TestCase):
         w = (PKG / 'WebApplet.java').read_text(encoding='utf-8')
         self.assertIn('tc.controlAt(', w, 'a touch on a control is not the page\'s')
         self.assertIn('WebNx.fit(', w)
+        self.assertIn('float[] picture()', (PKG / 'GameActivity.java').read_text(encoding='utf-8'), 'a guest game\'s own view is the picture')
+        self.assertIn('WebNx.underRoot(', w, 'css/\'s ../../img/ is the page folder\'s img/')
+        self.assertIn('WebNx.FONT_PATH', w)
         self.assertNotIn('MATCH_PARENT', w, 'the page sits on the picture, not the whole screen')
 
     def test_presents_paced_while_a_page_shows(self):

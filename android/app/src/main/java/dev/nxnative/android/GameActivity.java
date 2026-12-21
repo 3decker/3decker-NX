@@ -127,6 +127,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         surface.getHolder().addCallback(this);
         root.setBackgroundColor(0xFF000000);   // PEANUTS: the bars around a smaller game view (GameActivity.guestView) are black
         root.addView(surface);
+        surface.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> { if (l != ol || tp != ot || r != or || b != ob) WebApplet.refit(); });   // PEANUTS: a game's offline web page follows the game's view
         root.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> { if (r - l != or - ol || b - tp != ob - ot) v.post(this::guestView); });   // PEANUTS: the zoomed guest view follows the screen (fold, rotation)
         // The log's last lines (tail()): bottom left, one block only as high as its text, so it stays clear of the build tag in the corner above
         overlay = overlayText(Gravity.BOTTOM | Gravity.START, 1f);
@@ -2428,7 +2429,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     // For CtrlScreen: the view tree it goes into (under the in-game panel); whether the on-screen controls may take player 1 (they are not Off, and the device has
     // no controls of its own, as a phone); the on-screen controls kept shown beside controllers while they are player 1
     FrameLayout rootView() { return rootView; }
-    TouchControls touchControls() { return controls; }   // PEANUTS: WebApplet (the picture, the controls a touch is on)
+    TouchControls touchControls() { return controls; }   // PEANUTS: WebApplet (the controls a touch is on)
+    /**
+     * PEANUTS: where the game's picture is, in the root's pixels (x, y, width, height), for a game's offline web page over it (WebApplet): a guest-Vulkan game's own
+     * smaller view when it has one (guestView: the compositor fits the game's frames into it), else the rectangle the touchscreen uses (TouchControls); null before layout
+     */
+    float[] picture() {
+        if (guestViewSet && gameSurface != null && gameSurface.getWidth() > 0)
+            return new float[] {gameSurface.getLeft() + gameSurface.getTranslationX(), gameSurface.getTop() + gameSurface.getTranslationY(), gameSurface.getWidth(), gameSurface.getHeight()};
+        return controls != null && controls.getWidth() > 0 ? controls.picture() : null;
+    }
     View panelView() { return panel; }
     boolean touchOffered() {
         if (TouchControls.mode(this, titleId()) == TouchControls.MODE_OFF || !controls.available()) return false;   // the game's own Show when it has one

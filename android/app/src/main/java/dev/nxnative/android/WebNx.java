@@ -1,6 +1,5 @@
 package dev.nxnative.android;
 
-import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -208,16 +207,20 @@ final class WebNx {
         "})();");
 
 
-    /** An HTML file with the stand-in first: after the head tag when there is one, else before everything (as UTF-8) */
+    /**
+     * An HTML file with the stand-in and the button icons' font first (after the head tag when there is one, else before everything) and VIEWPORT last in the
+     * head (before its end tag; without one, with the stand-in), as UTF-8
+     */
     static byte[] inject(byte[] html) {
-        String s = new String(html, StandardCharsets.UTF_8), tag = "<script>" + SHIM + "</script>";
+        String s = new String(html, StandardCharsets.UTF_8), tag = "<script>" + SHIM + "</script>" + FONT_CSS;
         int at = 0, h = find(s, "<head", true);
         if (h >= 0) { int e = s.indexOf('>', h); if (e >= 0) at = e + 1; }
         else { int d = find(s, "<!doctype", false); if (d >= 0) { int e = s.indexOf('>', d); if (e >= 0) at = e + 1; } }
-        ByteArrayOutputStream o = new ByteArrayOutputStream(html.length + tag.length() + 16);
-        byte[] a = s.substring(0, at).getBytes(StandardCharsets.UTF_8), t = tag.getBytes(StandardCharsets.UTF_8), b = s.substring(at).getBytes(StandardCharsets.UTF_8);
-        o.write(a, 0, a.length); o.write(t, 0, t.length); o.write(b, 0, b.length);
-        return o.toByteArray();
+        int end = find(s, "</head", true);
+        StringBuilder b = new StringBuilder(s.length() + tag.length() + VIEWPORT.length());
+        if (end >= at) b.append(s, 0, at).append(tag).append(s, at, end).append(VIEWPORT).append(s, end, s.length());
+        else b.append(s, 0, at).append(tag).append(VIEWPORT).append(s, at, s.length());
+        return b.toString().getBytes(StandardCharsets.UTF_8);
     }
 
     // The first place of a tag's start (case ignored); tagName: the name must end there (<head>, <head lang=..>, not <header>)
@@ -259,14 +262,12 @@ final class WebNx {
     /** The page's size: the console's browser shows a page at 1280x720 (Super Mario 3D All-Stars' pause menu is laid out for it) */
     static final int PAGE_W = 1280, PAGE_H = 720;
     /**
-     * Where the page goes over the game's picture (x, y, width, height in the screen's pixels): the WebView laid out at PAGE_W x PAGE_H CSS pixels (that many
-     * times density screen pixels), its top-left corner at the picture's and scaled to the picture's size. {view width, view height, scale x, scale y, x, y};
-     * null without a picture
+     * Where the page's view goes: the game's picture (x, y, width, height in the screen's pixels) as whole pixels {x, y, width, height}; null without a picture.
+     * The view is the picture's size and the page's viewport is PAGE_W CSS pixels wide (VIEWPORT), so the WebView fits the page's width to the picture's
      */
-    static float[] fit(float x, float y, float w, float h, float density) {
-        if (!(w > 1 && h > 1 && density > 0)) return null;
-        float vw = Math.round(PAGE_W * density), vh = Math.round(PAGE_H * density);
-        return new float[] {vw, vh, w / vw, h / vh, x, y};
+    static int[] fit(float x, float y, float w, float h) {
+        if (!(w >= 2 && h >= 2)) return null;
+        return new int[] {Math.round(x), Math.round(y), Math.round(w), Math.round(h)};
     }
     /** The 16:9 picture in the middle of a screen, for a screen with no picture rectangle of its own (x, y, width, height) */
     static float[] middle(int sw, int sh) {
@@ -274,6 +275,33 @@ final class WebNx {
         float w = sw, h = w * PAGE_H / PAGE_W;
         if (h > sh) { h = sh; w = h * PAGE_W / PAGE_H; }
         return new float[] {(sw - w) / 2, (sh - h) / 2, w, h};
+    }
+    /** The page's viewport, put last in its head so it wins over the page's own (width=device-width): PAGE_W CSS pixels across the view, as on the console */
+    static final String VIEWPORT = "<meta name=\"viewport\" content=\"width=" + PAGE_W + ",user-scalable=no\">";
+
+    /**
+     * The console's button icons (the shared font's extension, nintendo_ext: private-use characters such as U+E0E0 for A) for the page: served at FONT_PATH
+     * (WebApplet: the firmware's own font when the player added a firmware, else the app's stand-in) and used before the page's own fonts for those characters
+     */
+    static final String FONT_PATH = "__nx/nintendo_ext.ttf";
+    static final String FONT_CSS = "<style>@font-face{font-family:'nx-ext';src:url('/" + FONT_PATH + "') format('truetype');unicode-range:U+E000-E1FF;}"
+            + "html{font-family:'nx-ext',sans-serif;}</style>";
+
+    /**
+     * A page's files are named from its own folder (X.htdocs): the console serves that folder as the site's root, so a path that climbs past it (css/'s
+     * ../../img/a.png, which the WebView resolves to /img/a.png) still means X.htdocs/img/a.png. The folder of a page's file, null when it is not in one
+     */
+    static String siteRoot(String rel) {
+        if (rel == null) return null;
+        int s = rel.indexOf('/');
+        String first = s < 0 ? null : rel.substring(0, s);
+        return first != null && first.endsWith(".htdocs") && pathOk(first) ? first : null;
+    }
+    /** Where a file the page asked for is when it is not where the URL says: under the page's own root, null when that is no other place */
+    static String underRoot(String rel, String root) {
+        if (rel == null || root == null || rel.startsWith(root + "/")) return null;
+        String p = root + "/" + rel;
+        return pathOk(p) ? p : null;
     }
 
     /** The script that runs the page's footer button k (A, B, X, Y, L, R): its value is true when the page had one */

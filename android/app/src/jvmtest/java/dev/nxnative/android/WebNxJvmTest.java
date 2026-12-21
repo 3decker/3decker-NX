@@ -43,12 +43,24 @@ public final class WebNxJvmTest {
         ck("mime unknown", eq(WebNx.mime("x.bin"), "application/octet-stream") && eq(WebNx.mime("noext"), "application/octet-stream"));
         ck("text types", WebNx.isText("text/css") && WebNx.isText("application/javascript") && !WebNx.isText("image/png"));
 
-        String tag = "<script>" + WebNx.SHIM + "</script>";
-        ck("inject after <head>", eq(inj("<!DOCTYPE html><html><head><title>t</title></head></html>"), "<!DOCTYPE html><html><head>" + tag + "<title>t</title></head></html>"));
-        ck("inject after <HEAD lang=..>", eq(inj("<html><HEAD lang=\"en\"><meta></HEAD></html>"), "<html><HEAD lang=\"en\">" + tag + "<meta></HEAD></html>"));
-        ck("inject: <header> is no head", eq(inj("<!doctype html><body><header>x</header></body>"), "<!doctype html>" + tag + "<body><header>x</header></body>"));
-        ck("inject without head or doctype: first", eq(inj("<p>x</p>"), tag + "<p>x</p>"));
-        ck("inject keeps UTF-8", eq(inj("<head>\u00e9\u65e5\u672c</head>"), "<head>" + tag + "\u00e9\u65e5\u672c</head>"));
+        String tag = "<script>" + WebNx.SHIM + "</script>" + WebNx.FONT_CSS, vp = WebNx.VIEWPORT;
+        ck("inject after <head>, the viewport last in it", eq(inj("<!DOCTYPE html><html><head><title>t</title></head></html>"), "<!DOCTYPE html><html><head>" + tag + "<title>t</title>" + vp + "</head></html>"));
+        ck("inject after <HEAD lang=..>", eq(inj("<html><HEAD lang=\"en\"><meta></HEAD></html>"), "<html><HEAD lang=\"en\">" + tag + "<meta>" + vp + "</HEAD></html>"));
+        ck("inject: <header> is no head", eq(inj("<!doctype html><body><header>x</header></body>"), "<!doctype html>" + tag + vp + "<body><header>x</header></body>"));
+        ck("inject without head or doctype: first", eq(inj("<p>x</p>"), tag + vp + "<p>x</p>"));
+        ck("inject keeps UTF-8", eq(inj("<head>\u00e9\u65e5\u672c</head>"), "<head>" + tag + "\u00e9\u65e5\u672c" + vp + "</head>"));
+        ck("viewport: the console's 1280 across", eq(vp, "<meta name=\"viewport\" content=\"width=1280,user-scalable=no\">"));
+        ck("font: the private-use button icons from the served font", WebNx.FONT_CSS.contains("url('/__nx/nintendo_ext.ttf')") && WebNx.FONT_CSS.contains("unicode-range:U+E000-E1FF")
+                && eq(WebNx.relPath("https://offline.nx/" + WebNx.FONT_PATH), WebNx.FONT_PATH));
+
+        String page = "launcher_pause_menu.htdocs/html/es/index.html";
+        ck("site root: the page's .htdocs folder", eq(WebNx.siteRoot(page), "launcher_pause_menu.htdocs"));
+        ck("site root: none outside one", WebNx.siteRoot("html/es/index.html") == null && WebNx.siteRoot("index.html") == null && WebNx.siteRoot(null) == null);
+        ck("under root: css's ../../img/ (resolved to /img/)", eq(WebNx.underRoot(WebNx.relPath("https://offline.nx/img/basic_sunshine.png"), "launcher_pause_menu.htdocs"),
+                "launcher_pause_menu.htdocs/img/basic_sunshine.png"));
+        ck("under root: a file already under it has no other place", WebNx.underRoot("launcher_pause_menu.htdocs/img/a.png", "launcher_pause_menu.htdocs") == null);
+        ck("under root: no root, no other place", WebNx.underRoot("img/a.png", null) == null);
+        ck("under root: still no way out", WebNx.relPath("https://offline.nx/%2e%2e/img/a.png") == null);
 
         ck("shim defines nx and its parts", WebNx.SHIM.contains("window.nx = lenient(nx, '')") && WebNx.SHIM.contains("sendMessage") && WebNx.SHIM.contains("endApplet")
                 && WebNx.SHIM.contains("setAssign") && WebNx.SHIM.contains("playReport") && WebNx.SHIM.contains("window." + WebNx.BRIDGE));
@@ -75,11 +87,9 @@ public final class WebNxJvmTest {
         ck("stick: right and up", WebNx.stickBits(0.9f, 0.8f) == (1L << WebNx.BIT_RIGHT | 1L << WebNx.BIT_UP));
         ck("stick: left and down", WebNx.stickBits(-0.9f, -0.8f) == (1L << WebNx.BIT_LEFT | 1L << WebNx.BIT_DOWN));
         ck("stick: the middle", WebNx.stickBits(0.3f, -0.4f) == 0);
-        float[] f = WebNx.fit(0, 100, 1856, 1044, 2.625f);
-        ck("fit: 1280x720 CSS pixels at the density", f != null && f[0] == 3360 && f[1] == 1890);
-        ck("fit: scaled to the picture", f != null && Math.abs(f[2] * f[0] - 1856) < 0.01f && Math.abs(f[3] * f[1] - 1044) < 0.01f);
-        ck("fit: at the picture's corner", f != null && f[4] == 0 && f[5] == 100);
-        ck("fit: no picture", WebNx.fit(0, 0, 0, 0, 2f) == null && WebNx.fit(0, 0, 100, 100, 0) == null);
+        int[] f = WebNx.fit(0f, 557.6f, 1856f, 1044.2f);
+        ck("fit: the picture's place and size in whole pixels", f != null && f[0] == 0 && f[1] == 558 && f[2] == 1856 && f[3] == 1044);
+        ck("fit: no picture", WebNx.fit(0, 0, 0, 0) == null && WebNx.fit(0, 0, 100, 1) == null);
         float[] m = WebNx.middle(1856, 2160);
         ck("middle: a portrait screen, 16:9 across it", m != null && m[0] == 0 && m[2] == 1856 && m[3] == 1044 && m[1] == 558);
         float[] l = WebNx.middle(2376, 1080);
