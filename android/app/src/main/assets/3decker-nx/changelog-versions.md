@@ -17,7 +17,7 @@
 - Si quieres que tocar un juego lo inicie como antes, activa **Ajustes › Biblioteca › Tocar un juego lo inicia**.
 
 ### Por probar
-Ya probado en un teléfono (Galaxy Z Fold6): tocar un juego en el inicio y en Todas las consolas (Switch 1 y Switch 2), la opción para jugar directo, la fila de uso de CPU, y que Kingdom Hearts y MARVEL Cosmic Invasion arranquen solos con el 886.6. También 75 segundos de Paper Mario: La Puerta Milenaria, Princess Peach Showtime!, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario Galaxy y Super Mario RPG: los seis a 60 fps. Lo demás todavía no:
+Ya probado en un teléfono (Galaxy Z Fold6): tocar un juego en el inicio y en Todas las consolas (Switch 1 y Switch 2), la opción para jugar directo, la fila de uso de CPU, y que Kingdom Hearts y MARVEL Cosmic Invasion arranquen solos con el 886.6. También 75 segundos de Paper Mario: La Puerta Milenaria, Princess Peach Showtime!, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario Galaxy, Super Mario RPG y el menú de Super Mario 3D All-Stars: los siete a 60 fps. Las notificaciones de la preparación salen en español al terminar la cola; la de la preparación en curso no se pudo ver (todos los juegos del teléfono ya estaban preparados). Lo demás todavía no:
 - La página de juegos de GameCube, Wii, Wii U y 3DS (no había juegos de esas consolas en el teléfono de pruebas): si la usas, cuéntanos.
 
 ### Problemas conocidos
