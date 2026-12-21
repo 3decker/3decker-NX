@@ -32,6 +32,21 @@ shader_versions	v327680
 # another wrote (main+0x2621f0 under main+0x262110, read at 0x10: reports #24 and #35, water levels, 1.3.1). lock_always: the core lock for the whole session
 core_preempt	lock_always
 
+# ---- Sound (3DECKER-NX, from Polar: hidayat077/Polar ec3177dce and 17eb912c6, MIT) ----
+# JASDriver::updateDSP() (main+0x374f0) checks subframe_ticks[0] / subframe_ticks[k] < 1.1f (fcmp s0, s1 at main+0x37570) and branches to JASDsp::killChannel()
+# (b.mi at main+0x37574). When the 3-slot AI ring is not full at a block's end (boot, after an underrun, any short stall), DSP-MAIN chains the next block at once,
+# subframe_ticks[0] drops under 0.66 ms, and normal 0.6-2.4 ms subframes trip the check: sound effects and long voices (Peach's opening letter) are killed while the
+# music plays on. Polar measured it on an SD870 (Turnip). The option makes the b.mi a nop, on this build only (the loader checks the build and the original word).
+option	DM_HAGI_DSP_WATCHDOG_OFF	Sound effects fix	Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	restart
+option_patch	DM_HAGI_DSP_WATCHDOG_OFF	9d08cadcbcc1cea428381745291f8bc2	0x37574	24030054	1f2003d5
+# On by default: the patch only removes the false kill (Polar's device runs); turning it off brings the game's own check back
+recommend	any	option.DM_HAGI_DSP_WATCHDOG_OFF=on
+# Guest priority to host QoS / nice (hle_thread.c qos_map_init) with Polar's edges: Hagi's audio and DSP threads (priority <= 18) at nice -4, main and subsdk0
+# (19..44) at nice 0, the rest at nice +10. Polar: fewer JASDriver 560-frame underruns and AAudio underruns on an SD870. Off by default here: this game holds 60 fps
+# on our phones with every thread at one class, and the core lock above (lock_always) was checked that way; an option a player can try
+qos_edges	18,44
+option	DM_QOS_MAP	Audio thread priority	Gives the game's sound threads priority over its other threads, against crackles and music dropouts. Untested. Restart the game to apply.	restart
+
 # ---- Files ----
 # load order as on Horizon: main, subsdk*, sdk; subsdk1–4 (GLSLC, nn::pcm, NVIDIA's OpenGL and Vulkan drivers) are replaced by the host's Vulkan layer and not loaded
 modules	main subsdk0 sdk

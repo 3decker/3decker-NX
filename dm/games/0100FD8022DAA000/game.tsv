@@ -42,11 +42,27 @@ mem_alias	0x20000000
 mem_stack	0x10000000
 app_pool	0xCD500000
 
+# ---- Sound (3DECKER-NX, from Polar: hidayat077/Polar 553e04007, MIT) ----
+# The same JASDriver::updateDSP() check as Super Mario Galaxy (010099C022B96000/game.tsv, Sound): fcmp s0, s1 at main+0x53d730, then b.pl main+0x53d748 at main+0x53d734,
+# which skips the report and the bl JASDsp::killChannel(). The branch's sense is the other way round from Galaxy's, so the option makes it an unconditional b (not a nop),
+# on this build only (the loader checks the build and the original word)
+option	DM_HAGI_DSP_WATCHDOG_OFF	Sound effects fix	Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	restart
+option_patch	DM_HAGI_DSP_WATCHDOG_OFF	4c4513d976582b4a7a766401a8ea6dbf	0x53d734	a5000054	05000014
+recommend	any	option.DM_HAGI_DSP_WATCHDOG_OFF=on
+# Guest priority to host QoS / nice (hle_thread.c qos_map_init) with Polar's edges: Hagi's audio and DSP threads (<= 18: AudioEventHandler 0, DVD Async Thread 1,
+# JASDriver 3, JASDvdThread 6, Dsp 15, Hagi CPU 16, OSInit 17) at nice -4 above subsdk0 (30-31) and main (44) at nice 0, the rest at nice +10. Polar's Galaxy 2
+# profile has it on (qos_map on); here it is an option recommended on, so a player can turn it off
+qos_edges	18,44
+option	DM_QOS_MAP	Audio thread priority	Gives the game's sound threads priority over its other threads, against crackles and music dropouts. Untested. Restart the game to apply.	restart
+recommend	any	option.DM_QOS_MAP=on
+
 # ---- Shader split ----
 # On Android the guest's Vulkan goes straight to the phone's loader and driver (dm/gfx/vk_android/vka_guest.c), as Hades's: the SPIR-V Hagi generates
 # at run time is the driver's input as it is, so the pack needs no shader library. guest_vulkan <main build>: the launcher and pack_android.py allow it for this build only
 guest_vulkan	4c4513d976582b4a7a766401a8ea6dbf
 # Epoch 4: the guest Vulkan default gates DM_VK_GUEST_SURFACE_CAPS, DM_VK_UBO_NONUNIFORM (the skinned models' bone matrices) and DM_VK_GUEST_SPV_STRIDES, as Super
-# Mario Galaxy (peanuts-docs/reference/rendering.md, Guest Vulkan on Android). Epochs 1 to 3 are the NVN replay's texture cache, which a guest Vulkan game does not run
-baseline	4
+# Mario Galaxy (peanuts-docs/reference/rendering.md, Guest Vulkan on Android). Epochs 1 to 3 are the NVN replay's texture cache, which a guest Vulkan game does not run.
+# Epoch 5 (3DECKER-NX, 2026-12-21): DM_VK_GUEST_PASS_COPY, transfers recorded inside a render pass run where the game put them, as Galaxy's EFB copies (Polar
+# b3ccaa147 turns its in-pass split on for Galaxy 2 too: it saw the same missing skybox and eye textures there). Not run on a phone yet with this epoch
+baseline	5
 shader_note	Super Mario Galaxy 2 has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)

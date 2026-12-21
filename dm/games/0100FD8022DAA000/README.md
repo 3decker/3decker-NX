@@ -60,6 +60,8 @@ The game's Vulkan goes to the phone's loader and driver (`guest_vulkan`, `dm/gfx
 
 - **Runs (2026-12-14), with these fixes on before they were gated:** on a Samsung Galaxy Z Fold6 (Adreno 750, Android 17) with Turnip the models are right at 60 fps. Not run yet with the gated build.
 - **Open:** Qualcomm's driver still tears the skinned models.
+- **Epoch 5 (2026-12-21, not run on a phone yet):** `baseline 5` adds `DM_VK_GUEST_PASS_COPY` ([transfers inside a render pass](../../../peanuts-docs/reference/rendering.md#transfers-inside-a-render-pass-guest-vulkan)), Galaxy's fix for its EFB copies on Turnip. Polar ([hidayat077/Polar](https://github.com/hidayat077/Polar) `b3ccaa147`, MIT) turned its own in-pass split on for this game after the same missing skybox and eye textures as Galaxy's.
+- **Sound (3DECKER-NX, from Polar `553e04007`, untested here):** the same false "kill DSP channel" check as Galaxy's (see [its notes](../010099C022B96000/README.md#android)): `fcmp s0, s1` at `main+0x53d730`, then `b.pl main+0x53d748` at `main+0x53d734`, which skips the kill. The branch's sense is the other way round from Galaxy's, so the option **Sound effects fix** (`DM_HAGI_DSP_WATCHDOG_OFF`, `option_patch` on build `4c4513d9…`) makes it an unconditional `b`, not a `nop`. On by default (`recommend any`), and so is **Audio thread priority** (`DM_QOS_MAP` with `qos_edges 18,44`: Hagi's threads at priority ≤ 18 — `AudioEventHandler` 0, `DVD Async Thread` 1, `JASDriver` 3, `JASDvdThread` 6, `Dsp` 15, `Hagi CPU` 16, `OSInit` 17 — above `subsdk0` (30–31) and `main` (44)), as Polar's profile has `qos_map on`. Polar dropped `core_preempt on` again in `00efbf8a3`; this profile never had it.
 
 ## Found on this game
 

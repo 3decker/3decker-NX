@@ -1,0 +1,11 @@
+games	010099C022B96000 0100FD8022DAA000
+kind	sonido
+status	en prueba
+tier	todas
+es	Los efectos de sonido y las voces ya no se cortan tras un breve atasco del audio, como la carta de Peach al empezar. La nueva opción Prioridad de los hilos de sonido puede ayudar contra chasquidos y cortes de la música.
+pt	Os efeitos sonoros e as vozes não são mais cortados após um breve travamento do áudio, como a carta da Peach no início. A nova opção Prioridade das threads de som pode ajudar contra estalos e cortes na música.
+en	Sound effects and voices are no longer cut off after a short audio stall, as Peach's letter at the start. The new option Audio thread priority may help against crackles and music dropouts.
+es@0100FD8022DAA000	Los efectos de sonido y las voces ya no se cortan tras un breve atasco del audio. Los hilos de sonido tienen además prioridad, contra chasquidos y cortes de la música.
+pt@0100FD8022DAA000	Os efeitos sonoros e as vozes não são mais cortados após um breve travamento do áudio. As threads de som também têm prioridade, contra estalos e cortes na música.
+en@0100FD8022DAA000	Sound effects and voices are no longer cut off after a short audio stall. The sound threads also get priority, against crackles and music dropouts.
+source	Polar (hidayat077/Polar, MIT) ec3177dce, 553e04007, 17eb912c6: JASDriver::updateDSP false kill-channel check made a nop / b via option_patch DM_HAGI_DSP_WATCHDOG_OFF (recommend any); qos_edges 18,44 + DM_QOS_MAP option (recommended on Galaxy 2 only)

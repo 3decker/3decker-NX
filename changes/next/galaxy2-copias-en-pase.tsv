@@ -1,0 +1,8 @@
+games	0100FD8022DAA000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Podrían volver texturas que faltaban, como el cielo o los ojos de algunos personajes: las copias de imagen que el juego hace a mitad de un dibujo se hacen ya en su sitio, como en Super Mario Galaxy.
+pt	Texturas que faltavam, como o céu ou os olhos de alguns personagens, podem voltar: as cópias de imagem que o jogo faz no meio de um desenho agora acontecem no lugar certo, como em Super Mario Galaxy.
+en	Missing textures such as the sky or some characters' eyes may come back: the image copies the game makes in the middle of a draw now happen where it put them, as in Super Mario Galaxy.
+source	baseline 4 -> 5 (DM_VK_GUEST_PASS_COPY), after Polar b3ccaa147 (in-pass split on for Galaxy 2)

@@ -685,6 +685,10 @@ Replay on game thread	Gráficos en el hilo del juego
 Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	Procesa los gráficos en el propio hilo del juego en vez de en uno aparte, contra cuelgues en los que la pantalla se congela y el juego se detiene. Más lento. Sin probar. Reinicia el juego para aplicarlo.
 Cutscene speed fix	Arreglo de velocidad de escenas
 Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	Evita que el sonido retenga los cuadros del juego, para que las escenas no bajen a unos 20 fps. Sin probar. Reinicia el juego para aplicarlo.
+Sound effects fix	Arreglo de efectos de sonido
+Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	Evita que los efectos de sonido y las voces se corten tras un breve atasco del audio, como la carta de Peach al empezar. Sin probar. Reinicia el juego para aplicarlo.
+Audio thread priority	Prioridad de los hilos de sonido
+Gives the game's sound threads priority over its other threads, against crackles and music dropouts. Untested. Restart the game to apply.	Da a los hilos de sonido del juego prioridad sobre sus otros hilos, contra chasquidos y cortes de la música. Sin probar. Reinicia el juego para aplicarlo.
 # Every page (translated in bulk from the app's texts)
 Empty or Auto writes nothing.	Vacío o Automático no escribe nada.
 Every row you set under Advanced goes back to Auto, for every game.	Cada fila que elegiste en Avanzado vuelve a Automático, para todos los juegos.
