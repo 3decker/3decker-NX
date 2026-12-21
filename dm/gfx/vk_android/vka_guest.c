@@ -1653,13 +1653,14 @@ done:
 // PEANUTS (Hades): the guest's VkAllocationCallbacks never reach the driver. Hades passes its own allocator; Turnip then placed a command
 // buffer over a live command pool's memory (vkResetCommandPool read a COMMAND_BUFFER object, SIGSEGV in libvulkan_freedreno.so, 2026-11-30).
 // Every driver object is allocated by the driver itself. Create-shaped: (dispatchable, info, allocator, out); destroy-shaped: (dispatchable, handle, allocator).
-// (vkCreateImage, vkCreateImageView, vkCreateQueryPool, vkFreeMemory, vkDestroyImage, vkDestroyQueryPool, vkDestroyShaderModule: vka_guest_fix.h, which drops the allocator too)
+// (vkCreateImage, vkCreateImageView, vkCreateQueryPool, vkFreeMemory, vkDestroyImage, vkDestroyQueryPool, vkDestroyShaderModule, vkCreateRenderPass, vkCreateFramebuffer,
+// vkDestroyRenderPass, vkDestroyFramebuffer, vkDestroyImageView: vka_guest_fix.h, which drops the allocator too)
 #define NA_CREATE(X) X(vkAllocateMemory) X(vkCreateBuffer) X(vkCreateBufferView) X(vkCreateSampler) \
-    X(vkCreateFence) X(vkCreateSemaphore) X(vkCreateEvent) X(vkCreateRenderPass) X(vkCreateFramebuffer) \
+    X(vkCreateFence) X(vkCreateSemaphore) X(vkCreateEvent) \
     X(vkCreatePipelineLayout) X(vkCreateDescriptorSetLayout) X(vkCreateDescriptorPool) \
     X(vkCreateDescriptorUpdateTemplate) X(vkCreateSamplerYcbcrConversion) X(vkCreateRenderPass2)
-#define NA_DESTROY(X) X(vkDestroyBuffer) X(vkDestroyBufferView) X(vkDestroyImageView) X(vkDestroySampler) \
-    X(vkDestroyFence) X(vkDestroySemaphore) X(vkDestroyEvent) X(vkDestroyRenderPass) X(vkDestroyFramebuffer) \
+#define NA_DESTROY(X) X(vkDestroyBuffer) X(vkDestroyBufferView) X(vkDestroySampler) \
+    X(vkDestroyFence) X(vkDestroySemaphore) X(vkDestroyEvent) \
     X(vkDestroyPipelineLayout) X(vkDestroyDescriptorSetLayout) X(vkDestroyDescriptorPool) \
     X(vkDestroyDescriptorUpdateTemplate) X(vkDestroySamplerYcbcrConversion) X(vkDestroyPipeline) X(vkDestroyPipelineCache)
 #define NA_DESTROY_SELF(X) X(vkDestroyDevice) X(vkDestroyInstance)

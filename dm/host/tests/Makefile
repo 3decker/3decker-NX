@@ -74,6 +74,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_account # PEANUTS(upstream-candidate): nxnative 84e63860
 	$(B)/t_web_session
 	$(B)/t_vk_layers
+	$(B)/t_vk_guest_pass
 	TMPDIR="$(abspath $(B))" $(B)/t_hid
 	$(B)/t_haptics
 	TMPDIR="$(abspath $(B))" $(B)/t_cheats $(QUIET)
@@ -389,6 +390,10 @@ $(B)/t_web_session: t_web_session.c ../hle_web_session.c ../hle.h ../dm.h $(GAME
 run: $(B)/t_vk_layers
 $(B)/t_vk_layers: t_vk_layers.c ../../gfx/vk_android/vka_guest_layers.h | $(B)
 	$(CLANG) -O1 -Wall -Werror -o $@ t_vk_layers.c
+# t_vk_guest_pass: the render pass variants a guest transfer inside a render pass is recorded between (dm/gfx/vk_android/vka_guest_pass.h; Super Mario Galaxy's EFB copies)
+run: $(B)/t_vk_guest_pass
+$(B)/t_vk_guest_pass: t_vk_guest_pass.c ../../gfx/vk_android/vka_guest_pass.h | $(B)
+	$(CLANG) -O1 -Wall -Werror -I../../third_party/vulkan-headers/include -o $@ t_vk_guest_pass.c
 $(B)/t_hid: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_hid.c ../hle_haptics.c
 $(B)/t_hid_tsan: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)

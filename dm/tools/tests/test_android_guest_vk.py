@@ -201,7 +201,8 @@ int main(void) {
         fix = (vka / 'vka_guest_fix.h').read_text(encoding='utf-8')
         wrapped = src[src.index('static void *wrapped(const char *name) {'):]
         self.assertLess(wrapped.index('gx_wrapped(name)'), wrapped.index('NA_W'))   # before the allocator-only wrappers
-        for f in ('vkCreateImage', 'vkDestroyImage', 'vkFreeMemory', 'vkCreateQueryPool', 'vkDestroyQueryPool', 'vkDestroyShaderModule', 'vkCreateImageView'):
+        for f in ('vkCreateImage', 'vkDestroyImage', 'vkFreeMemory', 'vkCreateQueryPool', 'vkDestroyQueryPool', 'vkDestroyShaderModule', 'vkCreateImageView',
+                  'vkCreateRenderPass', 'vkDestroyRenderPass', 'vkCreateFramebuffer', 'vkDestroyFramebuffer', 'vkDestroyImageView'):
             self.assertNotIn(f'X({f})', src[src.index('#define NA_CREATE(X)'):src.index('#define NA_DESTROY_SELF')], f)
             self.assertIn(f'X({f})', fix[fix.index('#define GX_WRAPPED(X)'):], f)
         sub = src[src.index('static VkResult fp_vkQueueSubmit(VkQueue q'):]
@@ -210,6 +211,13 @@ int main(void) {
         self.assertLess(sub.index('gx_late_splice('), sub.index('fpreal_vkQueueSubmit'))
         self.assertIn('if (!ci || !n || !gx_scaled_needed()) return ci;', fix)   # a driver that fetches every scaled format: nothing copied
         self.assertIn('return v > 0 && VKA_ENV("DM_VK_GUEST_R4G4", 1);', fix)
+        # 3DECKER-NX: transfers inside a render pass (Super Mario Galaxy's EFB copies): the pass and transfer commands are wrapped, the switch is a default gate
+        for f in ('vkCmdBeginRenderPass', 'vkCmdEndRenderPass', 'vkCmdNextSubpass', 'vkCmdCopyImage', 'vkCmdBlitImage', 'vkCmdResolveImage', 'vkCmdCopyImageToBuffer', 'vkCmdCopyBufferToImage'):
+            self.assertIn(f'X({f})', fix[fix.index('#define GX_WRAPPED(X)'):], f)
+        self.assertEqual((vka / 'vka_guest_pass.h').read_bytes(), (mali / 'vka_guest_pass.h').read_bytes())
+        self.assertIn('VKA_ENV("DM_VK_GUEST_PASS_COPY", 1)', fix)
+        for d in (vka, mali):
+            self.assertIn('X("DM_VK_GUEST_PASS_COPY", 5u, 0)', (d / 'vka_dgates.h').read_text(encoding='utf-8'))
         doc = (root / 'peanuts-docs/reference/env_switches.tsv').read_text(encoding='utf-8')
         for s in ('DM_VK_GUEST_R4G4', 'DM_VK_GUEST_SCALED', 'DM_VK_GUEST_LATE_CMDS'):
             self.assertIn(f'VKA_ENV("{s}", 1)', fix)

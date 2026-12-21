@@ -1656,6 +1656,13 @@ A game that renders with Vulkan (a profile's `guest_vulkan` or `guest_spirv` row
 - **Cause:** the host's frame limiter waits in the NVN present (`nvnQueuePresentTexture`), which a guest Vulkan game never calls.
 - **Fix:** the guest's `vkQueuePresentKHR` calls `dm_fps_lock_tick` before it holds the window, so `fps_limit`, `DM_FPS_LIMIT` and the in-game panel's cap apply as for an NVN game. A `guest frame times` line every 30 s gives p50 / p95 / max for the last 30 s and the whole run.
 
+### Transfers inside a render pass (guest Vulkan)
+
+- **Symptom (reported, not reproduced):** on Super Mario Galaxy, some text and dialog boxes are missing on an Adreno 830 with Turnip (reports #76 and a player's Facebook comment: the surfing penguin's yes/no choice in Beach Bowl Galaxy), and water lost its textures on another Adreno 830 (#25).
+- **Cause (from the code, not yet seen on a capture):** the game copies from its EFB with `vkCmdCopyImage` between `vkCmdBeginRenderPass` and `vkCmdEndRenderPass` ([Copies inside a render pass](#copies-inside-a-render-pass)). Vulkan has no transfer inside a render pass; NVIDIA's immediate-mode driver runs it where it stands. A phone's GPU draws a pass in tiles and writes them to memory at its end, and Turnip records a pass's draws in a stream of their own, replayed per tile at `vkCmdEndRenderPass`, while a transfer goes to the main stream: the copy runs before every draw of the pass and copies what the image held before it.
+- **Fix:** with `DM_VK_GUEST_PASS_COPY` (a default gate, epoch 5: only games whose `baseline` took it), each single-subpass render pass gets a variant that stores every attachment and one that loads them, and each framebuffer the images of its views. A pass begun inline is begun with the storing variant; a `vkCmdCopyImage`, `vkCmdBlitImage`, `vkCmdResolveImage`, `vkCmdCopyImageToBuffer` or `vkCmdCopyBufferToImage` recorded in it ends the pass, moves the attachments it touches to a transfer layout, runs, moves them back and begins the loading variant over the same framebuffer and area (`vka_guest_fix.h` `gx_pass_*`, `vka_guest_pass.h`; host test `dm/host/tests/t_vk_guest_pass.c`). A pass with an occlusion query open, more than one subpass, an extension structure or an imageless framebuffer is not paused (one red line names it). Log: `guest vkCmdCopyImage inside a render pass: the pass is stored and ended, …`.
+- **Checked:** builds with the NDK; not run on a phone yet.
+
 ### A null pipeline bound after a refused compile (guest Vulkan)
 
 - **Symptom:** `CRASH` in the driver's `vkCmdBindPipeline` with a null pipeline, called from `main+0x3d08ec`, about 49 s into Kingdom Hearts Birth by Sleep Final Mix (Qualcomm's system driver, Vulkan 1.3.128).
