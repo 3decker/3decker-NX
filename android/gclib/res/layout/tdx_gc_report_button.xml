@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Report this game in Dolphin's in-game menu, added by the app (dev.nxnative.android.EmuMenus), styled as the menu's own buttons; its text is set there -->
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/InGameMenuOption" />

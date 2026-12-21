@@ -45,3 +45,9 @@ Dolphin's Android texts (`Source/Android/app/src/main/res/values/strings.xml` at
 `res/values-pt-rBR` here hold them translated; the app build adds this `res` folder when the AAR is there (`build.gradle`, `nxGc`), and Android's
 resource merge puts them over the AAR's English by name, so the AAR itself does not change. They show when the app's language is Spanish or
 Portuguese (Settings › App › App language sets Android's per-app language too, Android 13+). After a new Dolphin version, translate the names it adds.
+
+## Report this game in the in-game menu
+
+Not in the patch: the app adds it (`dev.nxnative.android.EmuMenus`, in the `:gc` process) at the end of the menu's `layout_options` list, as a button
+made from `res/layout/tdx_gc_report_button.xml` here (Dolphin's `InGameMenuOption` style). After a new Dolphin version, check that
+`layout_options`, `text_game_title` and `InGameMenuOption` still exist.

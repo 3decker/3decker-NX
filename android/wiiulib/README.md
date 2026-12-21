@@ -43,6 +43,9 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `DocumentsProvider.kt`, `EmulationActivity.kt`: no `BuildConfig.APPLICATION_ID` (a library has none).
 - `GamesListScreen.kt`: an Add games folder button on the games list (its toolbar, and in the middle while no folder is set), so a folder
   is added without going to Settings › General › Game paths.
+- `EmulationScreen.kt`, `EmulationActivity.kt`, `MainActivity.kt`: the side menu's **Report this game**, above Exit, starts 3decker-NX's
+  `dev.nxnative.android.EmuReportActivity` by name with `console=wiiu` and the game's name (extra `tdx_name`, put by Cemu's list and by the app's
+  All consoles). Its Spanish and Portuguese rows are in `assets/translations`.
 - `libadrenotools`: its four hook libraries are built and loaded as `*_wiiu`.
 - Resources: `ic_add`, `ic_build`, `ic_close`, `ic_delete`, `ic_refresh`, `ic_save`, `ic_search`, `ic_settings`, `ic_launcher`, `ic_launcher_round`,
   `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`.

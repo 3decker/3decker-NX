@@ -54,3 +54,9 @@ The app's `build.gradle` adds it, with the libraries Azahar's own build has, whe
   libadrenotools (custom drivers) reads its hook libraries from the APK (`<apk>!/lib/arm64-v8a/`), since 3decker-NX does not extract them;
   custom drivers go to `files/gpu_driver_3ds/`.
 - `drawable/scrollbar_thumb.xml` lost a stray second XML declaration (a library build rejects it).
+
+## Report this game in the in-game menu
+
+Not in the patch: the app adds the item (`dev.nxnative.android.EmuMenus`, in the `:n3ds` process) to the `in_game_menu` NavigationView, before
+Close game (`menu_exit`, taken out and added again after it), with its own click listener. After a new Azahar version, check that `in_game_menu`,
+`menu_exit`, `text_game_title` (the menu's header) and `ic_chat` still exist.

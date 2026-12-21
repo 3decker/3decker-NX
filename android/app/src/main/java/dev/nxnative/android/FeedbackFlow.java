@@ -111,7 +111,7 @@ final class FeedbackFlow {
      * 3DECKER-NX: a GameCube, Wii, Wii U or 3DS game's report (All consoles › the game's page › Report this game): the two questions, then the preview. console:
      * the console as the page names it ("GameCube / Wii", "Wii U", "Nintendo 3DS"); core: the emulator inside the app and its version. The game is named by its
      * name only (these games have no title ID the app reads, and the file's name is never sent). Their emulators keep their own driver and settings, and their
-     * logs stay inside them, so the report carries neither: the in-emulator pause menus have no entry yet (peanuts-docs/development/other-console-reports.md)
+     * logs stay inside them, so the report carries neither. The emulators' pause menus come here too (EmuReportActivity)
      */
     static void otherConsole(Activity a, String console, String name, String core) {
         if (a == null || a.isFinishing() || a.isDestroyed() || name == null) return;
@@ -258,8 +258,14 @@ final class FeedbackFlow {
 
     private static void error(Activity a, String msg) { new dev.peanuts.ui.Sheet(a).setMessage(msg).setPositiveButton("OK", null).show(); }
 
+    /** 3DECKER-NX: reports being sent now (EmuReportActivity stays while one is, for its thank-you) */
+    private static final java.util.concurrent.atomic.AtomicInteger SENDING = new java.util.concurrent.atomic.AtomicInteger();
+
+    static boolean sending() { return SENDING.get() > 0; }
+
     private static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
+        SENDING.incrementAndGet();
         new Thread(() -> {
             String[] ex = {Feedback.logExcerpt(log)};
             int[] got0 = {-1}; String[] body0 = {""};
@@ -270,7 +276,7 @@ final class FeedbackFlow {
             }
             if (ex[0] != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what), got0, body0);   // a Worker without logs yet: the report alone
             int got = got0[0]; String reply = body0[0]; String excerpt = ex[0];
-            a.runOnUiThread(() -> done(a, k, title, report, what, excerpt, got, reply));
+            a.runOnUiThread(() -> { SENDING.decrementAndGet(); done(a, k, title, report, what, excerpt, got, reply); });
         }, "report-send").start();
     }
 

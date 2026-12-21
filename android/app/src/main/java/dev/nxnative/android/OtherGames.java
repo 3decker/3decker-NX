@@ -242,6 +242,7 @@ final class OtherGames {
                     android.os.Parcelable whole = azaharGame(g.azahar);
                     if (whole != null) i.putExtra("game", whole);   // as Azahar's own list starts it: a .cia it plays without installing needs its Game, not only its file
             }
+            i.putExtra("tdx_name", g.name);   // the game's name for its pause menu's Report this game (EmuMenus, Cemu's patch); never sent with the path
             AllGamesPlay.starting(a.getApplicationContext(), g.console + ":" + g.path);   // when it was played, and for how long (All consoles)
             a.startActivity(i);
         } catch (RuntimeException e) {

@@ -233,10 +233,18 @@ index 55c88e64..d8a88d1d 100644
      }
  }
 diff --git a/src/android/app/src/main/java/info/cemu/cemu/MainActivity.kt b/src/android/app/src/main/java/info/cemu/cemu/MainActivity.kt
-index f6957071..65dbc0ca 100644
+index f6957071..93f2aa06 100644
 --- a/src/android/app/src/main/java/info/cemu/cemu/MainActivity.kt
 +++ b/src/android/app/src/main/java/info/cemu/cemu/MainActivity.kt
-@@ -135,7 +135,7 @@ private fun tryCreateShortcutForGame(
+@@ -110,6 +110,7 @@ private fun createIntentForGame(context: Context, game: Game): Intent {
+     )
+     intent.action = Intent.ACTION_VIEW
+     intent.putExtra(EmulationActivity.EXTRA_LAUNCH_PATH, game.path)
++    intent.putExtra(EmulationActivity.EXTRA_TDX_NAME, game.name)   // 3DECKER: for the menu's Report this game
+ 
+     return intent
+ }
+@@ -135,7 +136,7 @@ private fun tryCreateShortcutForGame(
  
          val icon = game.icon?.asAndroidBitmap().let {
              if (it != null) Icon.createWithBitmap(it)
@@ -329,17 +337,98 @@ index fc062231..f8f291c9 100644
              contentDescription = null
          )
 diff --git a/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationActivity.kt b/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationActivity.kt
-index 29a5c740..7906cb54 100644
+index 29a5c740..6cf89567 100644
 --- a/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationActivity.kt
 +++ b/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationActivity.kt
-@@ -175,6 +175,6 @@ class EmulationActivity : AppCompatActivity() {
+@@ -1,6 +1,8 @@
+ package info.cemu.cemu.emulation
+ 
++import android.content.ActivityNotFoundException
+ import android.content.Context
++import android.content.Intent
+ import android.os.Bundle
+ import android.view.KeyEvent
+ import android.view.MotionEvent
+@@ -132,6 +134,7 @@ class EmulationActivity : AppCompatActivity() {
+                         gamePath = gamePath,
+                         setMotionSensorEnabled = inputManager::setDeviceMotionEnabled,
+                         onQuit = ::onQuit,
++                        onReport = ::onReport,
+                         setInputListeningEnabled = { processInputEvents = it },
+                     )
+                 }
+@@ -169,12 +172,23 @@ class EmulationActivity : AppCompatActivity() {
+         controller.hide(WindowInsetsCompat.Type.systemBars())
+     }
+ 
++    // 3DECKER: the menu's Report this game: 3decker-NX's report for this game (its activity, by name: this library never compiles against the app)
++    private fun onReport() {
++        try {
++            startActivity(Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity")
++                .putExtra("console", "wiiu").putExtra("name", intent.getStringExtra(EXTRA_TDX_NAME)))
++        } catch (e: ActivityNotFoundException) {
++        } catch (e: SecurityException) {
++        }
++    }
++
+     private fun onQuit() {
+         finish()
+         exitProcess(0)
      }
  
      companion object {
 -        const val EXTRA_LAUNCH_PATH: String = BuildConfig.APPLICATION_ID + ".LaunchPath"
 +        const val EXTRA_LAUNCH_PATH: String = "info.cemu.cemu.LaunchPath"   // 3DECKER: a library has no APPLICATION_ID
++        const val EXTRA_TDX_NAME: String = "tdx_name"   // 3DECKER: the game's name for Report this game (3decker-NX's All consoles and Cemu's list put it)
      }
  }
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationScreen.kt b/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationScreen.kt
+index 2a58ee00..4e77dbb7 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationScreen.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/emulation/EmulationScreen.kt
+@@ -76,6 +76,7 @@ fun EmulationScreen(
+     setMotionSensorEnabled: (Boolean) -> Unit,
+     setInputListeningEnabled: (Boolean) -> Unit,
+     onQuit: () -> Unit,
++    onReport: (() -> Unit)? = null,
+     viewModel: EmulationViewModel = viewModel(
+         factory = EmulationViewModel.Factory, extras = MutableCreationExtras().apply {
+             set(EmulationViewModel.LAUNCH_PATH_KEY, gamePath)
+@@ -168,6 +169,12 @@ fun EmulationScreen(
+                             showQuitConfirmationDialog = true
+                             closeDrawer()
+                         },
++                        onReport = onReport?.let { report ->
++                            {
++                                closeDrawer()
++                                report()
++                            }
++                        },
+                         onShowEmulatedUSBDevices = {
+                             showEmulatedUSBDevices = true
+                             closeDrawer()
+@@ -290,6 +297,7 @@ private fun EmulationSideMenuContent(
+     onEditInputOverlay: () -> Unit,
+     onResetInputOverlay: () -> Unit,
+     onQuit: () -> Unit,
++    onReport: (() -> Unit)? = null,
+ ) {
+     CheckboxItem(
+         label = tr("Enable motion"),
+@@ -332,6 +340,13 @@ private fun EmulationSideMenuContent(
+         onClick = onResetInputOverlay,
+     )
+ 
++    if (onReport != null) {
++        TextButtonItem(
++            label = tr("Report this game"),
++            onClick = onReport,
++        )
++    }
++
+     TextButtonItem(
+         label = tr("Exit"),
+         onClick = onQuit,
 diff --git a/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/EmulatedUSBDevicesDialog.kt b/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/EmulatedUSBDevicesDialog.kt
 index 6b9e6c2e..85818f3a 100644
 --- a/src/android/app/src/main/java/info/cemu/cemu/emulation/emulatedusbdevices/EmulatedUSBDevicesDialog.kt

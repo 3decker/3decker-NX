@@ -6,6 +6,7 @@
 
 ### Nuevo
 - **Reportar juegos de GameCube, Wii, Wii U y 3DS:** en Todas las consolas, la página del juego tiene **Reportar este juego**, como en Switch: qué pasó, estrellas, y se envía sin cuenta. Lleva la consola y la versión del emulador; no lleva nombres de archivos ni carpetas.
+- **Reportar desde el menú de pausa:** mientras juegas a GameCube, Wii, Wii U o 3DS, el menú del emulador tiene **Reportar este juego**. Abre el mismo reporte encima del juego; al terminar o cancelar, vuelves al juego.
 - **Más textos traducidos:** la pantalla de actualización (incluido el botón para omitir una versión), los avisos de partidas, los controles táctiles, la cola de preparación, la información en pantalla, la autoprueba gráfica y la lista de versiones del acompañante.
 
 ### Arreglos
@@ -16,6 +17,7 @@
 Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land y Super Mario Advance 4 (.cia) en Todas las consolas con su carátula, la página y **Jugar** (3D Land arranca); **Reportar este juego** con Mario Kart: Double Dash!! hasta la vista previa (no se envió); la pantalla de actualización en español. Lo demás todavía no:
 - Juegos de 3DS en .3ds o .cci: si los usas, cuéntanos.
 - Pikmin 3 Deluxe al crear la partida.
+- **Reportar este juego** desde el menú de pausa de GameCube, Wii, Wii U y 3DS.
 
 ### Problemas conocidos
 - Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan: el emulador de 3DS no los admite. Al tocar **Jugar** en uno, la app ahora te lo explica en vez de abrir el emulador y cerrarse.

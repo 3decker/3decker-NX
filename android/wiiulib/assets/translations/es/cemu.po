@@ -392,6 +392,9 @@ msgstr "Error al convertir"
 msgid "Europe"
 msgstr "Europa"
 
+msgid "Report this game"
+msgstr "Reportar este juego"
+
 msgid "Exit"
 msgstr "Salir"
 
