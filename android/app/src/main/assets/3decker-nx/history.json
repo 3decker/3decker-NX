@@ -1862,6 +1862,28 @@
    ]
   },
   {
+   "id": "1.5.8-galaxy-dialogos",
+   "version": "1.5.8",
+   "date": "-",
+   "games": [
+    "010099C022B96000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Vuelven los cuadros de diálogo que faltaban, como la pregunta del pingüino surfista: el juego copia la imagen de la pantalla en medio del dibujo, y en el teléfono esa copia salía antes de tiempo. También puede devolver el agua que faltaba; si aún falta algún texto, repórtalo.",
+    "pt": "Voltam as caixas de diálogo que faltavam, como a pergunta do pinguim surfista: o jogo copia a imagem da tela no meio do desenho, e no celular essa cópia saía antes da hora. Também pode trazer de volta a água que faltava; se ainda faltar algum texto, reporte.",
+    "en": "Missing dialog boxes come back, like the surfing penguin's question: the game copies the screen image in the middle of drawing, and on the phone that copy came out too early. It may also bring back missing water; if any text is still missing, report it."
+   },
+   "reports": [
+    76,
+    25
+   ]
+  },
+  {
    "id": "1.5.8-3das-galaxy-aviso",
    "version": "1.5.8",
    "date": "-",

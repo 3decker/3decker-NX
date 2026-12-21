@@ -53,6 +53,8 @@ app_pool	0xCD500000
 guest_vulkan	9d08cadcbcc1cea428381745291f8bc2
 # Epoch 4: the guest Vulkan default gates DM_VK_GUEST_SURFACE_CAPS (the game asserts on a minimum above 2 images or without OPAQUE alpha), DM_VK_UBO_NONUNIFORM (the
 # skinned models' bone matrices) and DM_VK_GUEST_SPV_STRIDES (peanuts-docs/reference/rendering.md, Guest Vulkan on Android). Epochs 1 to 3 are the NVN replay's texture
-# cache, which a guest Vulkan game does not run
-baseline	4
+# cache, which a guest Vulkan game does not run. Epoch 5 (3DECKER-NX): DM_VK_GUEST_PASS_COPY, the EFB copies the game records inside a render pass (vkCmdCopyImage) run
+# where it put them; a tiling driver (Turnip) ran them ahead of the pass's draws (missing dialog boxes, report #76; peanuts-docs/reference/rendering.md, Transfers inside
+# a render pass)
+baseline	5
 shader_note	Super Mario Galaxy has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)
