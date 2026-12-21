@@ -22,6 +22,7 @@ defaults:
 # Actions are pinned to commit SHAs (the tag in the comment), as in tests.yml.
 jobs:
   checks:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: Peanuts tests and checks
     runs-on: ubuntu-24.04
     timeout-minutes: 30   # 3DECKER-NX: our test set is larger than upstream's
@@ -68,7 +69,7 @@ jobs:
   # rules (PEANUTS: check-publish.sh: no AI attribution in its commits, no private data in the files it changes).
   pr-checks:
     name: What this pull request makes fail
-    if: github.event_name == 'pull_request' && (github.base_ref == 'dev' || startsWith(github.base_ref, 'dev-0.1'))
+    if: (github.event_name == 'workflow_dispatch' || !github.event.repository.private) && (github.event_name == 'pull_request' && (github.base_ref == 'dev' || startsWith(github.base_ref, 'dev-0.1')))   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

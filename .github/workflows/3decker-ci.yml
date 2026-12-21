@@ -36,6 +36,7 @@ defaults:
 # Actions are pinned to commit SHAs (the tag in the comment), as in peanuts.yml.
 jobs:
   new-failures:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: What this push makes fail (tool tests and checks)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -74,6 +75,7 @@ jobs:
           exit "$status"
 
   more-tests:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: What this push makes fail (app tests and Switch 2 side tests, non-blocking)
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -115,6 +117,7 @@ jobs:
           exit "$status"
 
   c-tests:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: C unit tests, graphics layer
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -131,6 +134,7 @@ jobs:
         run: make -C dm/gfx/tests GAME=0100000000010000 CC=clang -j4 run
 
   lint:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: Python lint ratchet (non-blocking)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -150,6 +154,7 @@ jobs:
         run: python dm/tools/lint_python.py
 
   i18n-tables:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: App language tables (es, pt)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -176,6 +181,7 @@ jobs:
           python -I tools/i18n/check_untranslated.py --baseline tools/i18n/untranslated_baseline.tsv
 
   java-compile:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: App Java compiles (no native build)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -201,6 +207,7 @@ jobs:
           ./gradlew --no-daemon --console=plain compileDebugJavaWithJavac -PnxPackEngine=fake
 
   host-tests:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: Host unit tests, Linux part (non-blocking)
     runs-on: ubuntu-24.04
     timeout-minutes: 20

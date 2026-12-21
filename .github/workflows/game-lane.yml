@@ -29,7 +29,7 @@ defaults:
 jobs:
   rules:
     name: Game rules
-    if: github.event_name == 'pull_request' && (github.base_ref == 'dev' || startsWith(github.base_ref, 'dev-0.'))
+    if: (github.event_name == 'workflow_dispatch' || !github.event.repository.private) && (github.event_name == 'pull_request' && (github.base_ref == 'dev' || startsWith(github.base_ref, 'dev-0.')))   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -70,7 +70,7 @@ jobs:
 
   lane:
     name: Game lane
-    if: github.event_name == 'pull_request_target'
+    if: (github.event_name == 'workflow_dispatch' || !github.event.repository.private) && (github.event_name == 'pull_request_target')   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

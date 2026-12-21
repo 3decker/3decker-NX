@@ -13,6 +13,7 @@ permissions: {}
 
 jobs:
   protected-files:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: Protected files
     runs-on: ubuntu-24.04
     timeout-minutes: 5

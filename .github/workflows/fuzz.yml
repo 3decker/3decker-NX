@@ -27,6 +27,7 @@ defaults:
 # Actions are pinned to commit SHAs (the tag in the comment), as in tests.yml.
 jobs:
   fuzz:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     name: Fuzz the file parsers
     runs-on: ubuntu-24.04   # atheris ships Linux wheels; the parsers are pure Python
     timeout-minutes: 15

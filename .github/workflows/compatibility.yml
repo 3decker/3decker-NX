@@ -26,9 +26,7 @@ defaults:
 jobs:
   table:
     name: Compatibility table
-    if: >-
-      github.repository == '3decker/3decker-NX' &&
-      (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'compatibility') || github.event.label.name == 'compatibility')
+    if: (github.event_name == 'workflow_dispatch' || !github.event.repository.private) && (github.repository == '3decker/3decker-NX' && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'compatibility') || github.event.label.name == 'compatibility'))   # 3DECKER-NX: in the private dev repo only when run by hand (Actions minutes); the public repo runs it on every push, free
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
