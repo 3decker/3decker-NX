@@ -1929,9 +1929,9 @@
     "todas"
    ],
    "text": {
-    "es": "La búsqueda de la memoria de cada dibujo es un poco más rápida: menos trabajo del procesador en escenas con muchos objetos.",
-    "pt": "A busca da memória de cada desenho ficou um pouco mais rápida: menos trabalho do processador em cenas com muitos objetos.",
-    "en": "The memory lookup for each draw is a bit faster: less CPU work in scenes with many objects."
+    "es": "La búsqueda de la memoria de cada dibujo y de cada resultado de la GPU es más rápida: menos trabajo del procesador en escenas con muchos objetos.",
+    "pt": "A busca da memória de cada desenho e de cada resultado da GPU ficou mais rápida: menos trabalho do processador em cenas com muitos objetos.",
+    "en": "The memory lookup for each draw and each GPU result is faster: less CPU work in scenes with many objects."
    },
    "area": "app"
   },

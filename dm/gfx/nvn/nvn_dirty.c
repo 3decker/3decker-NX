@@ -259,17 +259,45 @@ static void release_pages(range_t *r, uintptr_t p, uintptr_t q, _Atomic uint64_t
         if (i <= q && st == PG_BUSY) release_page(r, i, count);   // another thread is changing it: wait, then unprotect it if it ended up protected
     }
 }
+// From Banana Native (PR #1086, "NVN: cache prep_write range lookups"): a host write releases every live range over its span. The Vulkan replay's completion writes
+// (query reports, event signals: dm_guest_write_prepare in vka_exec.c) come by the thousand a frame, and a scan of every range for each made the completion thread busy in
+// games with many pools. So each thread keeps its last PREP_CACHE scans that met at most one range, with the window [win_lo, win_hi) between the nearest live ranges that
+// missed the span: a span inside the window meets that range or none, so it is the scan's own answer. g_range_epoch is odd while the registry changes (add / remove a
+// range, under g_slot_mu) and moves on each change: an entry of another epoch is not used, and none is used or kept while it is odd. A span over two ranges is always scanned
+static _Atomic uint64_t g_range_epoch;
+typedef struct { range_t *r; uintptr_t base, end, win_lo, win_hi; uint64_t epoch; } prep_cache_t;   // r: the one range met (NULL = none), with its bounds then
+enum { PREP_CACHE = 8, PREP_CACHE_MASK = PREP_CACHE - 1 };   // a power of two, so the insertion counter wraps
+static void prep_release(range_t *r, uintptr_t base, uintptr_t end, uintptr_t a, uintptr_t e) {
+    uintptr_t lo = a > base ? a : base, hi = e < end ? e : end;
+    uintptr_t p = (lo - base) >> g_shift, q = (hi - 1 - base) >> g_shift;
+    if (g_bmask) block_bounds(r, &p, &q);
+    release_pages(r, p, q, &g_preps);
+}
 static void prep_write(void *addr, size_t len) {
-    uintptr_t a = (uintptr_t)addr, e = a + len; int n = atomic_load(&g_nr);
+    uintptr_t a = (uintptr_t)addr, e = a + len;
     if (!len) return;
-    for (int i = 0; i < n; i++) {
-        range_t *r = rg(i);
-        if (!live_at(i) || e <= r->base || a >= r->end) continue;   // PEANUTS(upstream-candidate): every overlapping range, as before eeeedd52's nprot skip (#618, release_pages)
-        uintptr_t lo = a > r->base ? a : r->base, hi = e < r->end ? e : r->end;
-        uintptr_t p = (lo - r->base) >> g_shift, q = (hi - 1 - r->base) >> g_shift;
-        if (g_bmask) block_bounds(r, &p, &q);
-        release_pages(r, p, q, &g_preps);
+    static _Thread_local prep_cache_t pc[PREP_CACHE]; static _Thread_local unsigned next;
+    uint64_t ep = atomic_load_explicit(&g_range_epoch, memory_order_acquire);
+    int cache = e > a && !(ep & 1);
+    for (unsigned k = 0; cache && k < PREP_CACHE; k++) {   // newest first
+        const prep_cache_t *c = &pc[(next - 1 - k) & PREP_CACHE_MASK];
+        if (c->epoch != ep || a < c->win_lo || e > c->win_hi) continue;   // (an unused entry's window [0, 0) holds no span)
+        if (c->r && e > c->base && a < c->end) prep_release(c->r, c->base, c->end, a, e);
+        if (atomic_load_explicit(&g_range_epoch, memory_order_acquire) == ep) return;
+        break;   // the registry changed meanwhile: scan
     }
+    int n = atomic_load(&g_nr), hits = 0;
+    range_t *hit = NULL; uintptr_t hb = 0, hl = 0, win_lo = 0, win_hi = UINTPTR_MAX;
+    for (int i = 0; i < n; i++) {
+        if (!live_at(i)) continue;   // PEANUTS(upstream-candidate): every overlapping range, as before eeeedd52's nprot skip (#618, release_pages)
+        range_t *r = rg(i); uintptr_t b = r->base, l = r->end;
+        if (l <= a) { if (l > win_lo) win_lo = l; continue; }   // a later span must keep starting past this range
+        if (b >= e) { if (b < win_hi) win_hi = b; continue; }   // and keep ending before this one
+        prep_release(r, b, l, a, e);
+        hit = r; hb = b; hl = l; hits++;
+    }
+    if (cache && hits <= 1 && atomic_load_explicit(&g_range_epoch, memory_order_acquire) == ep)
+        pc[next++ & PREP_CACHE_MASK] = (prep_cache_t){hit, hb, hl, win_lo, win_hi, ep};
 }
 
 // For the crash report (a write fault no hook claimed): every range, live or retired, that covers the address, with the page's state, generation and whether it was ever
@@ -323,6 +351,7 @@ void nvn_dirty_add_range(const void *mem, size_t size) {
             atomic_store_explicit(&g_blk[n >> BLK_SHIFT], b, memory_order_release);
         }
     }
+    atomic_fetch_add(&g_range_epoch, 1);   // odd while the registry changes: prep_write's cached lookups are dropped
     { int lv = atomic_fetch_add(&g_live, 1) + 1, pk = atomic_load(&g_live_peak); while (lv > pk && !atomic_compare_exchange_weak(&g_live_peak, &pk, lv)) {} }
     range_t *r = rg(slot);
     uintptr_t base = (uintptr_t)mem & ~(g_pg - 1), end = ((uintptr_t)mem + size + g_pg - 1) & ~(g_pg - 1);
@@ -364,6 +393,7 @@ void nvn_dirty_add_range(const void *mem, size_t size) {
     atomic_store_explicit(&r->born, atomic_fetch_add(&g_now, 1) + 1, memory_order_relaxed); atomic_fetch_add(&g_now, 1);   // PEANUTS: published by the release store of live below; stamps taken from now on are past it
     if (slot == n) atomic_store(&g_nr, n + 1);
     atomic_store_explicit(&r->live, 1, memory_order_release);
+    atomic_fetch_add(&g_range_epoch, 1);
     pthread_mutex_unlock(&g_slot_mu);
 }
 // Pool destruction: first restore still-protected pages to writable (the pool memory may be reused for something else once returned to the game), then mark invalid
@@ -371,7 +401,7 @@ void nvn_dirty_remove_range(const void *mem) {
     pthread_mutex_lock(&g_slot_mu);
     range_t *r = NULL; int n = atomic_load(&g_nr);
     for (int i = 0; i < n && !r; i++) if (live_at(i) && rg(i)->mem == (uintptr_t)mem) r = rg(i);   // Match by the pool's exact start: an adjacent pool sharing a page may have the same rounded base
-    if (r) { prep_write((void *)r->base, r->end - r->base); atomic_store_explicit(&r->live, 0, memory_order_release); atomic_fetch_sub(&g_live, 1); }
+    if (r) { atomic_fetch_add(&g_range_epoch, 1); prep_write((void *)r->base, r->end - r->base); atomic_store_explicit(&r->live, 0, memory_order_release); atomic_fetch_sub(&g_live, 1); atomic_fetch_add(&g_range_epoch, 1); }   // (odd meanwhile: prep_write's cache)
     pthread_mutex_unlock(&g_slot_mu);
 }
 int nvn_dirty_tracked(const void *addr, size_t len) {
