@@ -45,6 +45,14 @@ int main(void) {
     CHECK(vkfl_view_usage(u, F_SAMPLED) == (XFER | SAMPLED | COLOR), "RGB9E5 view of its own image (no storage feature): storage left out");
     CHECK(vkfl_view_usage(u, F_SAMPLED | F_COLOR) == (XFER | SAMPLED | COLOR), "sRGB twin view: storage left out");
     CHECK(vkfl_view_usage(XFER | SAMPLED, F_STORAGE) == (XFER | SAMPLED), "an image without storage: no storage added");
+    // Turnip on the Adreno 740: a D16 array drawn into and sampled is made uncompressed; nothing else is (vka_tex.c img_create_)
+    const uint32_t gpu = 0x43050a01, DEPTH = 0x20, D16 = 124, D32 = 126;
+    CHECK(vkfl_turnip_depth_array(gpu, D16, 3, XFER | SAMPLED | DEPTH), "sampled D16 array on the affected GPU");
+    CHECK(!vkfl_turnip_depth_array(gpu, D16, 1, XFER | SAMPLED | DEPTH), "single-layer D16 keeps compression");
+    CHECK(!vkfl_turnip_depth_array(gpu, D32, 3, XFER | SAMPLED | DEPTH), "D32 array keeps compression");
+    CHECK(!vkfl_turnip_depth_array(gpu, D16, 3, DEPTH), "depth only");
+    CHECK(!vkfl_turnip_depth_array(gpu, D16, 3, SAMPLED), "no depth writes");
+    CHECK(!vkfl_turnip_depth_array(0x43050c01, D16, 3, XFER | SAMPLED | DEPTH), "another GPU");
     printf("t_android_fmtlist: %s\n", fails ? "FAILED" : "ok");
     return fails != 0;
 }

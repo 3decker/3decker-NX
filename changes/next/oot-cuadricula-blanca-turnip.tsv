@@ -1,0 +1,9 @@
+games	0400486024DEC000
+kind	gráficos
+status	en prueba
+tier	gama alta
+driver	Turnip
+es	Sin la cuadrícula de bloques blancos que parpadeaba sobre la escena con Turnip en el Adreno 740: las sombras en capas ahora se guardan sin compresión en esa GPU.
+pt	Sem a grade de blocos brancos que piscava sobre a cena com Turnip no Adreno 740: as sombras em camadas agora são guardadas sem compressão nessa GPU.
+en	No more grid of white blocks flashing over the scene with Turnip on the Adreno 740: layered shadow maps are now kept uncompressed on that GPU.
+source	BananaNative b7edbda55 (white grid in Link's house, AYN Thor, Turnip 27.0.0 R3): D16 arrays sampled after depth writes made uncompressed on device 0x43050a01; vka_fmtlist.h vkfl_turnip_depth_array

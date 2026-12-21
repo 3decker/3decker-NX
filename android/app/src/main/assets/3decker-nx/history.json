@@ -1881,6 +1881,25 @@
    "area": "consolas"
   },
   {
+   "id": "1.5.9-oot-cuadricula-blanca-turnip",
+   "version": "1.5.9",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "Sin la cuadrícula de bloques blancos que parpadeaba sobre la escena con Turnip en el Adreno 740: las sombras en capas ahora se guardan sin compresión en esa GPU.",
+    "pt": "Sem a grade de blocos brancos que piscava sobre a cena com Turnip no Adreno 740: as sombras em camadas agora são guardadas sem compressão nessa GPU.",
+    "en": "No more grid of white blocks flashing over the scene with Turnip on the Adreno 740: layered shadow maps are now kept uncompressed on that GPU."
+   },
+   "driver": "Turnip"
+  },
+  {
    "id": "1.5.8-sunshine-menu-pausa-web",
    "version": "1.5.8",
    "date": "2026-12-21",

@@ -1023,6 +1023,12 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
         static _Atomic unsigned n_unc; unsigned c = atomic_fetch_add(&n_unc, 1) + 1;
         if (c <= 8 || !(c & (c - 1))) VLOG("UBWC_RAWVIEW: a %ux%u image of format %d made uncompressed (its view list holds another texel layout); %u so far", im->w, im->h, (int)f->vk, c);
     }
+    // Turnip on the Adreno 740: a D16 array drawn into and sampled is made uncompressed as well (vka_fmtlist.h vkfl_turnip_depth_array: the white grid of Ocarina of Time)
+    _Static_assert(VKFL_D16 == VK_FORMAT_D16_UNORM && VKFL_USAGE_SAMPLED == VK_IMAGE_USAGE_SAMPLED_BIT && VKFL_USAGE_DEPTH == VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, "vka_fmtlist.h depth arrays");
+    if (!im->rawv && V.comp_ctl && V.driver_id == VK_DRIVER_ID_MESA_TURNIP && vkfl_turnip_depth_array(V.props.deviceID, (uint32_t)f->vk, im->layers, (uint32_t)u)) {
+        im->rawv = 1;
+        static _Atomic int once; if (!res && !atomic_exchange(&once, 1)) VLOG("UBWC: a %ux%u D16 depth array of %u layers made uncompressed (Turnip, Adreno 740: sampled after depth writes)", im->w, im->h, im->layers);
+    }
     VkResult r = image_create_handle(im, &im->img);
     if (r && res) { VRED_ONCE("sparse residency image of serial %llu: vkCreateImage %d: dense images instead", (unsigned long long)t->serial, r); *why = 2; free(im); return NULL; }
     if (r) { VRED("texture serial %llu %ux%ux%u format %#x (VkFormat %d) levels %u layers %u samples %u: vkCreateImage %d", (unsigned long long)t->serial, im->w, im->h, im->depth, d->format, f->vk, im->levels, im->layers, im->samples, r); free(im); return NULL; }

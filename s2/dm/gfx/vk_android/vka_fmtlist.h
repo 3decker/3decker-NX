@@ -39,4 +39,12 @@ enum { VKFL_USAGE_STORAGE = 0x8, VKFL_FEAT_STORAGE_IMAGE = 0x2 };
 static inline uint32_t vkfl_view_usage(uint32_t img_usage, uint32_t view_feats) {
     return view_feats & VKFL_FEAT_STORAGE_IMAGE ? img_usage : img_usage & ~(uint32_t)VKFL_USAGE_STORAGE;
 }
+// Turnip on the Adreno 740 (device ID 0x43050a01) can return white blocks when sampling a compressed D16 array after depth writes (Ocarina of Time, Link's house: a
+// white grid over the scene; BananaNative b7edbda55). Such an image is made uncompressed (vka_tex.c img_create_); single-layer shadow maps keep their compression.
+// Values: VkFormat / VkImageUsageFlagBits
+enum { VKFL_D16 = 124, VKFL_USAGE_SAMPLED = 0x4, VKFL_USAGE_DEPTH = 0x20, VKFL_ADRENO_740 = 0x43050a01 };
+static inline int vkfl_turnip_depth_array(uint32_t device, uint32_t format, uint32_t layers, uint32_t usage) {
+    const uint32_t both = VKFL_USAGE_SAMPLED | VKFL_USAGE_DEPTH;
+    return device == VKFL_ADRENO_740 && format == VKFL_D16 && layers > 1 && (usage & both) == both;
+}
 #endif
