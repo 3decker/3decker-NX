@@ -21,8 +21,8 @@
 - **FIFA 23 Legacy Edition:** la preparación ya encuentra los shaders (con **Probar de todos modos**), y el juego ya no se cierra al empezar. Probado hasta la intro del estadio a 60 fps; los menús y un partido, todavía no.
 
 ### Por probar
-Ya probado en un Galaxy Z Fold6: lo marcado arriba, 3D Land y Advance 4 (.cia) desde Todas las consolas, reportes desde la pausa de GameCube, Wii U y 3DS, y Kingdom Hearts 1, 2 y el tercero con Turnip Balemuni. Lo demás todavía no:
-- Juegos de 3DS en .3ds o .cci, y reportar desde la pausa de Wii.
+Ya probado en un Galaxy Z Fold6: lo marcado arriba, 3D Land y Advance 4 (.cia) desde Todas las consolas, reportes desde la pausa de GameCube, Wii (Mario Kart Wii), Wii U y 3DS, y Kingdom Hearts 1, 2 y el tercero con Turnip Balemuni. Lo demás todavía no:
+- Juegos de 3DS en .3ds o .cci.
 
 ### Problemas conocidos
 - Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan; la app ahora lo explica al tocar **Jugar**.
