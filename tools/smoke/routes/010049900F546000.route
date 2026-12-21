@@ -1,0 +1,6 @@
+# 010049900F546000 Super Mario 3D All-Stars: title -> game select -> Super Mario Sunshine (oe::ExecuteProgram(2))
+# Tested 2026-12-21 on the Galaxy Z Fold6 (1.5.8 test build): Sunshine starts and plays its intro at 30 fps.
+20.0  press A      # title: Pulsa A
+26.0  press right  # Super Mario 64 -> Super Mario Sunshine
+28.0  press A      # pick it
+31.0  press A      # confirm, if the menu asks
