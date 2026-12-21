@@ -2,13 +2,17 @@
 
 ## 1.5.8 (sin publicar)
 
-**Resumen:** los juegos de 3DS ya salen en Todas las consolas y se pueden jugar desde ahí.
+**Resumen:** los juegos de 3DS ya salen en Todas las consolas y se pueden jugar desde ahí; puedes reportar juegos de GameCube, Wii, Wii U y 3DS; más textos en español y portugués.
+
+### Nuevo
+- **Reportar juegos de GameCube, Wii, Wii U y 3DS:** en Todas las consolas, la página del juego tiene **Reportar este juego**, como en Switch: qué pasó, estrellas, y se envía sin cuenta. Lleva la consola y la versión del emulador; no lleva nombres de archivos ni carpetas.
+- **Más textos traducidos:** la pantalla de actualización (incluido el botón para omitir una versión), los avisos de partidas, los controles táctiles, la cola de preparación y la información en pantalla.
 
 ### Arreglos
 - **3DS en Todas las consolas:** la lista no mostraba los juegos de 3DS (decía «Ábrela para ver tus juegos» aunque ya la hubieras abierto) y los archivos .cia no salían nunca. Ahora salen con su nombre real y su carátula, y **Jugar** los abre en el emulador. Los títulos instalados dentro del emulador (como Checkpoint) siguen abriéndose desde la lista del propio 3DS.
 
 ### Por probar
-Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land y Super Mario Advance 4 (.cia) en Todas las consolas con su carátula, la página y **Jugar** (3D Land arranca). Lo demás todavía no:
+Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land y Super Mario Advance 4 (.cia) en Todas las consolas con su carátula, la página y **Jugar** (3D Land arranca); **Reportar este juego** con Mario Kart: Double Dash!! hasta la vista previa (no se envió); la pantalla de actualización en español. Lo demás todavía no:
 - Juegos de 3DS en .3ds o .cci: si los usas, cuéntanos.
 
 ### Problemas conocidos
