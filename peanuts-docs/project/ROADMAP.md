@@ -75,9 +75,11 @@ Hay 8 agentes y 7 skills en `.claude/`, creados con `CLAUDE_AGENT_UPGRADE.md` el
 
 - [x] Quitar el pipeline nuevo (`3decker-ci.yml`). `peanuts.yml` vuelve a correr solo en `main`. Las pruebas que hacía corren en `release.ps1`.
 - [ ] `CLAUDE_AGENT_UPGRADE.md` (en la raíz, fuera de git): ya se cumplió; guardarlo fuera del repositorio o borrarlo.
-- [ ] Borrar las 34 copias de trabajo de agentes ya juntadas (`.claude/worktrees/agent-*`).
-- [ ] Borrar los APK viejos de `android/app/out`, que ocupan 8.6 GB. Se guardan los de la última versión pública.
-- [ ] Juntar el equipo de agentes como en la sección 3.
+- [x] Borrar las 34 copias de trabajo de agentes ya juntadas (`.claude/worktrees/agent-*`).
+- [x] Borrar los APK viejos de `android/app/out`, que ocupan 8.6 GB. Se guardan los de la última versión pública.
+- [x] Juntar el equipo de agentes como en la sección 3 (2026-12-20: 4 agentes; skills nuevos `report-triage`, `phone-test`, `translation-update`).
+- [x] Agrupar los reportes: `tools/reports/group_crashes.py` lee los dos lugares (3decker-NX-reports y los issues de 3decker-NX).
+- [x] Prueba de humo en el teléfono: `tools/smoke/smoke.py` (juega cada juego listo, fps, captura, compara con la prueba anterior).
 
 ### Paso 1: calidad de lo publicado (1.5.6)
 
@@ -106,6 +108,7 @@ Hay 8 agentes y 7 skills en `.claude/`, creados con `CLAUDE_AGENT_UPGRADE.md` el
 2. Más reportes útiles: «Reportar» desde la pausa en GameCube, Wii, Wii U y 3DS.
 3. Pruebas en otros teléfonos: una lista de voluntarios por gama (baja, media, alta) y Mali, avisada en las notas.
 4. Ayuda en español, portugués e inglés con el chat de ayuda que ya existe; no hace falta un servicio de pago.
+5. **Difusión (a cargo de Claude, gratis):** un foro en GitHub Discussions; publicaciones de cada versión y mejora en Reddit, Discord, grupos de Facebook, clips cortos y Bluesky/X; un reporte semanal (descargas, estrellas, reportes). Tú creas las cuentas e inicias sesión en Chrome; cada texto se publica con tu «sí». Nunca se mencionan ROMs, keys ni de dónde sacar juegos.
 
 ### Fuera del plan
 
