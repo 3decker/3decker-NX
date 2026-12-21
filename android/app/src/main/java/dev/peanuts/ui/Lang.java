@@ -307,6 +307,7 @@ public final class Lang {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < p.length; i++) {
             String e = m.get(p[i]);
+            if (e == null) e = pattern(p[i], m);   // 3DECKER-NX: a part with a number in it ("1 switch on")
             if (e == null && NAME.matcher(p[i]).find()) return null;   // an English word not in the table
             if (e != null) any = true;
             if (i > 0) b.append(", ");
