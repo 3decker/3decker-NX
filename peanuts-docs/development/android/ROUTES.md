@@ -1,7 +1,6 @@
 # Recorded routes for the smoke test
 
-Status 2026-12-21: built and **tested on the Galaxy Z Fold6** (1.5.7 test build): the NSMBUD route's five presses landed on time (log `DM_PAD_ROUTE` lines) and the run ended on the world map at 60 fps. smoke.py had to open the route folder's permissions (adb's shell user makes it; the app could not read it). Still to do: `t_hid`'s `t_route` on a Linux/Mac host, and routes for the other smoke games. Earlier note: step 2 has
-its code and one route but no phone run yet; step 3 is not started.
+Status 2026-12-21: built and **tested on the Galaxy Z Fold6** (1.5.7 test build): the NSMBUD route's five presses landed on time (log `DM_PAD_ROUTE` lines) and the run ended on the world map at 60 fps. smoke.py had to open the route folder's permissions (adb's shell user makes it; the app could not read it). Still to do: `t_hid`'s `t_route` on a Linux/Mac host, and routes for the other smoke games. Step 3 is not started.
 
 ## Built (2026-12-21)
 
