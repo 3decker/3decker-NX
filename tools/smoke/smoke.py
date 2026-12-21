@@ -56,6 +56,7 @@ class Phone:
             adb("shell", f"rm -f {d}/{tid}.route"); return False
         adb("shell", f"mkdir -p {d}")
         adb("push", local, f"{d}/{tid}.route")
+        adb("shell", f"chmod 0777 {d}; chmod 0666 {d}/{tid}.route")   # made by adb's shell user: the app (another user) must be able to read it
         return "1" in adb("shell", f"test -f {d}/{tid}.route && echo 1")
 
     def busy(self):

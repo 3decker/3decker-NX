@@ -345,7 +345,7 @@ public final class UpdatePage extends Activity {
                 break;
             case FOUND:
                 if (wide) words("Version " + version(o), facts(o));   // else the card over the notes says it
-                buttons(main("Update", () -> Updates.download(this, false)), other("Later", this::finish), other("Skip " + o.version, () -> { Updates.skip(this); finish(); }));
+                buttons(main("Update", () -> Updates.download(this, false)), other("Later", this::finish), other(dev.peanuts.ui.Lang.pick(this, "Skip " + o.version, "Omitir la " + o.version, "Pular a " + o.version), () -> { Updates.skip(this); finish(); }));
                 break;
             case RUNNING:
                 words("Downloading " + o.version, null);

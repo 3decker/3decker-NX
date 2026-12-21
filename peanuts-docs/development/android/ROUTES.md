@@ -1,6 +1,6 @@
 # Recorded routes for the smoke test
 
-Status 2026-12-21: built, **untested on a phone**. Order of work step 1 is done and its host tests pass where they could be run (below); step 2 has
+Status 2026-12-21: built and **tested on the Galaxy Z Fold6** (1.5.7 test build): the NSMBUD route's five presses landed on time (log `DM_PAD_ROUTE` lines) and the run ended on the world map at 60 fps. smoke.py had to open the route folder's permissions (adb's shell user makes it; the app could not read it). Still to do: `t_hid`'s `t_route` on a Linux/Mac host, and routes for the other smoke games. Earlier note: step 2 has
 its code and one route but no phone run yet; step 3 is not started.
 
 ## Built (2026-12-21)
@@ -21,7 +21,7 @@ its code and one route but no phone run yet; step 3 is not started.
 - **smoke.py**: `--routes <dir>` pushes the route (or removes an old one), takes `<id>-first.png` before the first step, and reports `route`
   (`used`, `moved`: the mean grey change from first to last screenshot, `differs`: above 30, a threshold not yet tuned) in `results.json` and a Route column in
   `report.md`.
-- **Routes**: `tools/smoke/routes/0100EA80032EA000.route` (New Super Mario Bros. U Deluxe, A at the title and menus), untested: its times are guesses.
+- **Routes**: `tools/smoke/routes/0100EA80032EA000.route` (New Super Mario Bros. U Deluxe, A at the title and menus): tested, ends on the world map with an existing save.
 
 Still needs the phone: a test-app build with this code, a smoke run with `--routes`, the log's `DM_PAD_ROUTE` lines and the two screenshots checked, the NSMBUD
 route's times fixed, and the threshold looked at.
