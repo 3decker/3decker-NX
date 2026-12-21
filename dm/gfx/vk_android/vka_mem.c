@@ -799,7 +799,7 @@ static void unplace(const seg_t *sp) {
     // PEANUTS end
     swap_begin(s.lo, s.hi);
     prot_readonly(pr, npr);
-    const int atom = !s.fd_alias && giveback_atomic() && !maps_crowded();   // 3DECKER-NX: DM_VK_GIVEBACK_ATOMIC (gb_move_in): t is made like the guest block's pages (flags, name)
+    const int atom = giveback_atomic() && !maps_crowded();   // 3DECKER-NX: DM_VK_GIVEBACK_ATOMIC (gb_move_in; an exported alias too: the move replaces its map as the fixed map did): t is made like the guest block's pages (flags, name)
     uint8_t *t = mmap(NULL, n, PROT_READ | PROT_WRITE, atom ? PLAT_GUEST_MAP : MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (atom && t != MAP_FAILED) plat_mem_name_guest(t, n);
     if (t != MAP_FAILED)
@@ -886,10 +886,12 @@ static void unplace(const seg_t *sp) {
     uint64_t unp_nz = atomic_fetch_add(&g_unp_nz, nz_cnt) + nz_cnt;
     uint64_t unp_dt = mono_ns() - unp_t0;
     uint64_t unp_ns = atomic_fetch_add(&g_unp_ns, unp_dt) + unp_dt;
+    static _Atomic uint64_t g_unp_mv; uint64_t unp_mv = moved ? atomic_fetch_add(&g_unp_mv, 1) + 1 : atomic_load(&g_unp_mv);   // 3DECKER-NX: DM_VK_GIVEBACK_ATOMIC's moves
     if (unp_n <= 4 || !(unp_n & 31))
-        VLOG("placed memory: %llu give-backs: %.1f MiB non-zero of %.1f MiB (%.0f%% skipped), %.0f ms",
+        VLOG("placed memory: %llu give-backs: %.1f MiB non-zero of %.1f MiB (%.0f%% skipped), %.0f ms%s",
              (unsigned long long)unp_n, unp_nz / 256.0, unp_pg / 256.0,
-             unp_pg ? 100.0 * (double)(unp_pg - unp_nz) / (double)unp_pg : 0.0, unp_ns / 1e6);
+             unp_pg ? 100.0 * (double)(unp_pg - unp_nz) / (double)unp_pg : 0.0, unp_ns / 1e6,
+             giveback_atomic() ? (unp_mv == unp_n ? "; all moved into place (DM_VK_GIVEBACK_ATOMIC)" : "; some copied, not moved (DM_VK_GIVEBACK_ATOMIC: map count or a failed move)") : "");
     // PEANUTS end
     free(hpr);   // PEANUTS
     uint64_t left = vka_mem_placed_bytes(NULL);
