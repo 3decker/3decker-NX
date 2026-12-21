@@ -16,12 +16,11 @@
 - **Super Mario 3D All-Stars, al elegir Super Mario Galaxy:** el aviso salía en inglés y te pedía agregar los archivos del juego y prepararlo, algo que no lo arreglaba. Ahora sale en tu idioma y dice la verdad: el Super Mario Galaxy de esta colección todavía no es compatible con la app (está hecho de una forma que la app aún no puede correr); Super Mario 64 y Super Mario Sunshine sí. Los demás avisos al cambiar de juego dentro de una colección también salen en español y portugués.
 
 ### Por probar
-Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land y Super Mario Advance 4 (.cia) en Todas las consolas con su carátula, la página y **Jugar** (3D Land arranca); **Reportar este juego** con Mario Kart: Double Dash!! hasta la vista previa (no se envió); la pantalla de actualización en español. Lo demás todavía no:
+Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land y Super Mario Advance 4 (.cia) en Todas las consolas con su carátula, la página y **Jugar** (3D Land arranca); **Reportar este juego** con Mario Kart: Double Dash!! hasta la vista previa (no se envió); la pantalla de actualización en español; Super Mario Sunshine desde el menú de Super Mario 3D All-Stars (arranca y corre la escena de entrada a 30 fps); el aviso nuevo al elegir Super Mario Galaxy, con **Volver a Super Mario 3D All-Stars**; **Reportar este juego** desde el menú de pausa de GameCube, Wii U y 3DS hasta la vista previa (no se envió). Lo demás todavía no:
 - Juegos de 3DS en .3ds o .cci: si los usas, cuéntanos.
 - Pikmin 3 Deluxe al crear la partida.
-- Super Mario Sunshine desde el menú de Super Mario 3D All-Stars.
-- Elegir Super Mario Galaxy en el menú de Super Mario 3D All-Stars: debe salir el aviso nuevo en tu idioma, con **Volver a Super Mario 3D All-Stars**.
-- **Reportar este juego** desde el menú de pausa de GameCube, Wii, Wii U y 3DS.
+- **Reportar este juego** desde el menú de pausa de un juego de Wii, y en portugués.
+- Super Mario Sunshine más allá de la escena de entrada.
 
 ### Problemas conocidos
 - Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan: el emulador de 3DS no los admite. Al tocar **Jugar** en uno, la app ahora te lo explica en vez de abrir el emulador y cerrarse.
