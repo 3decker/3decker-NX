@@ -67,6 +67,11 @@ public final class LibrarySettings {
                 .toggle(a, PeanutsPrefs.buildOvernight(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.buildOvernight(a, on); dev.peanuts.build.BuildPipeline.lookAgain(a); if (on) askAlarms(a); });
         night.view.setOnClickListener(v -> night.toggle.toggle());
         card.addView(night.view);
+        // 3DECKER-NX: what a tap on a game's tile does, on every console's list (PeanutsPrefs.tapPlays); the Continue button plays either way
+        PUi.Setting tapRow = new PUi.Setting(a, "👆", "Tap a game to play it", null).value("Off: a tap opens the game's page, with Play on it. Hold a tile for the other.")
+                .toggle(a, PeanutsPrefs.tapPlays(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.tapPlays(a, on); });
+        tapRow.view.setOnClickListener(v -> tapRow.toggle.toggle());
+        card.addView(tapRow.view);
         directNspRow = new PUi.Setting(a, "", "Load NSP / XCI directly", null)
                 .toggle(a, PeanutsPrefs.directNsp(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.directNsp(a, on); refreshRows(); });
         directNspRow.view.setOnClickListener(v -> directNspRow.toggle.toggle());

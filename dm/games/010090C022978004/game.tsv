@@ -17,3 +17,5 @@ mem_used	0xe500000
 sys_resource	0x0
 guest_spirv	f6716b59006be88b0c55874fbf83dc3b	50ae94	317d8	b52c690589823afbec647ef9d6fdce886b4af4243c3b0f16ae4ba8f7ea0efd8b
 shader_note	Kingdom Hearts Birth by Sleep Final Mix has no NVN shaders (native Vulkan: its SPIR-V modules come from the verified bank in main, guest_spirv)
+# 3decker-NX: closes at start with the Turnip A6xx/A7xx P1 build and (Birth by Sleep, Fold 6) after the movies with Qualcomm's system driver; the custom Qualcomm package 886.6 (driver.version 0x80376006) runs it at 60 fps on a Galaxy Z Fold6 (2026-12-20 smoke test; README.md, Recommended driver)
+recommend	driver.id=8,driver.version<0x80376006	driver=8@0x80376006

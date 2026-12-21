@@ -52,11 +52,18 @@ final class RecCard {
             Ui.add(card, Ui.small(a, "From tests written down for this game."), 8);
         }
         if (lacks != null) {
-            Ui.add(card, Ui.small(a, "18".equals(lacks) ? "Turnip works better in this game on your GPU. Install a Turnip driver to use it." : "Another GPU driver works better in this game on your GPU. Install one to use it."), 8);
+            Ui.add(card, Ui.small(a, lackLine(a, lacks)), 8);
             Ui.add(card, Ui.button(a, "GPU driver", Ui.Kind.TONAL, v -> dev.peanuts.ui.DriverActivity.openForGame(a, id, g.name)), 10);
         }
         CommunitySettings.addTo(a, card, g, gpu, again);   // 3DECKER-NX: what works for others, Share my settings, Import settings
         return card;
+    }
+
+    /** 3DECKER-NX: what the card says when the recommended driver is not installed */
+    static String lackLine(MainActivity a, String lacks) {
+        String q = Recommend.qualcommVersion(lacks);
+        if (q != null) return dev.peanuts.ui.Lang.any(a, "A newer Qualcomm driver ({} or later) works better in this game on your GPU: your phone's own driver closes it. Install one to use it.").replace("{}", q);
+        return "18".equals(lacks) ? "Turnip works better in this game on your GPU. Install a Turnip driver to use it." : "Another GPU driver works better in this game on your GPU. Install one to use it.";
     }
 
     /** The driver a matching driver row asks for (a VkDriverId, or "system") when no driver this phone has is known to report it; null otherwise */

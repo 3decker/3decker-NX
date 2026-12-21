@@ -151,8 +151,12 @@ public final class Hud {
             String gpuVal = gpuText(rate[5], fresh);
             if (!gpuVal.isEmpty()) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "GPU"), gpuVal, -1, 0));
         }
-        // the main cluster's clock cap (Overlay.mainCap), not its load: never coloured, as a cap is not a fault (the fps, frame and graph show when it slows the game)
-        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "CPU clock"), fmt("%.0f%%", cap * 100f), -1, 0));
+        // the main cluster's clock cap (Overlay.mainCap), not its load (3DECKER-NX: labelled "CPU limit", as "CPU clock 100%" read as a CPU always at full load): never coloured, as a cap is not a fault (the fps, frame and graph show when it slows the game)
+        if (has.test("cpu")) {   // 3DECKER-NX: the game's real CPU use (CpuUse): every core, and its busiest thread, which holds the frame back at 100
+            int[] u = CpuUse.now();
+            if (u[0] >= 0) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "CPU use"), u[1] >= 0 ? fmt("%d%% (", u[0]) + dev.peanuts.ui.Lang.any(c, "top") + fmt(" %d%%)", u[1]) : fmt("%d%%", u[0]), -1, u[1] >= 95 ? 1 : 0));
+        }
+        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, dev.peanuts.ui.Lang.any(c, "CPU limit"), fmt("%.0f%%", cap * 100f), -1, 0));
         if (has.test("soc")) {
             int t = SocTemp.celsius();
             if (t != SocZones.NONE) rows.add(row(1, dev.peanuts.ui.Lang.any(c, "Temp"), t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));

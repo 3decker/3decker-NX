@@ -17,3 +17,5 @@ mem_used	0x4600000
 sys_resource	0x0
 guest_spirv	badf2faf580b712464365c4d529d92c9	30c838	31ce8	8c7e503ad269efa6bd85b18eb19ed9d580fc9bdf8fd7e372df80f9150f52ebf4
 shader_note	Kingdom Hearts Final Mix has no NVN shaders (native Vulkan: its SPIR-V modules come from the verified bank in main, guest_spirv)
+# 3decker-NX: closes at start with the Turnip A6xx/A7xx P1 build and (Birth by Sleep, Fold 6) after the movies with Qualcomm's system driver; the custom Qualcomm package 886.6 (driver.version 0x80376006) runs it at 60 fps on a Galaxy Z Fold6 (2026-12-20 smoke test; README.md, Recommended driver)
+recommend	driver.id=8,driver.version<0x80376006	driver=8@0x80376006

@@ -140,13 +140,29 @@ final class Recommend {
     static String resolveDriver(String want, Map<String, String> systemFacts, Map<String, Map<String, String>> installed, String prefer) {
         if (want == null) return null;
         if (want.equals("system")) return SYSTEM;
-        if (known(systemFacts) && want.equals(systemFacts.get("driver.id"))) return SYSTEM;
-        if (prefer != null && installed.containsKey(prefer) && want.equals(idOf(installed.get(prefer)))) return prefer;
-        for (Map.Entry<String, Map<String, String>> e : installed.entrySet()) if (want.equals(idOf(e.getValue()))) return e.getKey();
+        if (reports(systemFacts, want)) return SYSTEM;
+        if (prefer != null && installed.containsKey(prefer) && reports(installed.get(prefer), want)) return prefer;
+        for (Map.Entry<String, Map<String, String>> e : installed.entrySet()) if (reports(e.getValue(), want)) return e.getKey();
         return null;
     }
 
-    private static String idOf(Map<String, String> f) { return known(f) ? f.get("driver.id") : null; }
+    /** 3DECKER-NX: a driver value "<VkDriverId>@<driver.version>" asks for that driver at that version or newer (a custom Qualcomm package newer than the phone's own
+     *  Qualcomm driver, which reports the same ID); a bare VkDriverId takes any version */
+    static boolean reports(Map<String, String> f, String want) {
+        if (!known(f)) return false;
+        int at = want.indexOf('@');
+        String id = at < 0 ? want : want.substring(0, at);
+        if (!id.equals(f.get("driver.id"))) return false;
+        return at < 0 || num(f.getOrDefault("driver.version", "0")) >= num(want.substring(at + 1));
+    }
+
+    /** 3DECKER-NX: a Qualcomm driver.version (0x80000000 | minor &lt;&lt; 12 | patch) as players read it, "886.6"; null for another form */
+    static String qualcommVersion(String want) {
+        int at = want == null ? -1 : want.indexOf('@');
+        if (at < 0 || !"8".equals(want.substring(0, at))) return null;
+        long v = num(want.substring(at + 1));
+        return (v & 0x80000000L) == 0 ? null : ((v >> 12) & 0x3ff) + "." + (v & 0xfff);
+    }
 
     /** What the launcher keeps of a readiness answer for matching (the facts a match may read), "" when it is no real answer */
     static String keep(String vulkan) {

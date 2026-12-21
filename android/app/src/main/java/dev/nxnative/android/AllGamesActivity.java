@@ -15,6 +15,8 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.app.Dialog;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -472,15 +474,26 @@ public final class AllGamesActivity extends Activity {
         render();
     }
 
-    /** A long press: Favorite, and a Switch game's page */
+    /** The page whatever Tap a game to play it says (the hold's Game page when the tap plays) */
+    private void tapPage(Item it) {
+        if (it.s2 != null) startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra("tdx_game_page", it.s2.titleId).putExtra("tdx_game_page_dir", it.s2.game));
+        else page(it);
+    }
+
+    /** A long press: Favorite, and the game's page or Play (whichever the tap does not) */
     private void menu(Item it) {
         boolean fav = favorites.contains(it.key);
         List<String> labels = new ArrayList<>();
         labels.add(fav ? (es() ? "Quitar de favoritos" : "Remove from favorites") : (es() ? "★ Agregar a favoritos" : "★ Add to favorites"));
-        if (it.sw != null) labels.add(es() ? "Página del juego" : "Game page");
+        boolean plays = dev.peanuts.PeanutsPrefs.tapPlays(this);   // 3DECKER-NX: the hold offers what the tap does not (tap())
+        if (plays) labels.add(es() ? "Página del juego" : "Game page");
+        else labels.add(Lang.any(this, "Play"));
         new dev.peanuts.ui.Sheet(this).setTitle(it.name).setItems(labels.toArray(new String[0]), (d, w) -> {
             if (w == 0) favorite(it, !fav);
-            else SwitchGamesPort.open(this, it.sw.titleId);
+            else if (!plays) open(it);
+            else if (it.sw != null) SwitchGamesPort.open(this, it.sw.titleId);
+            else tapPage(it);
         }).setNegativeButton(es() ? "Cerrar" : "Close", null).show();
     }
 
@@ -548,7 +561,7 @@ public final class AllGamesActivity extends Activity {
                     : it.ms > 0 ? Lang.any(AllGamesActivity.this, dev.peanuts.launch.PlayLedger.text(it.ms)) : null;
             if (line != null) view.addView(Ui.small(AllGamesActivity.this, line));
             view.setContentDescription(it.name + ", " + it.kind);
-            view.setOnClickListener(v -> open(it));
+            view.setOnClickListener(v -> tap(it));
             view.setOnLongClickListener(v -> { menu(it); return true; });
             show(it);
         }
@@ -564,6 +577,67 @@ public final class AllGamesActivity extends Activity {
             if (b instanceof TextView) ((TextView) b).setText(it.kind);
             view.setContentDescription(it.name + ", " + it.kind);
         }
+    }
+
+    /** 3DECKER-NX: a tap opens the game's page (Switch 1: GamePage; Switch 2: its own page; the other consoles: page(it)); with Tap a game to play it on
+     *  (PeanutsPrefs.tapPlays) it plays, as before */
+    private void tap(Item it) {
+        if (dev.peanuts.PeanutsPrefs.tapPlays(this)) { open(it); return; }
+        if (it.sw != null) { SwitchGamesPort.open(this, it.sw.titleId); return; }
+        if (it.s2 != null) {   // Asterwake's Home shows the page of the game with this title ID and pack (its MainActivity.fromIntent, tdx_game_page)
+            startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra("tdx_game_page", it.s2.titleId).putExtra("tdx_game_page_dir", it.s2.game));
+            return;
+        }
+        page(it);
+    }
+
+    /** 3DECKER-NX: a GameCube, Wii, Wii U or 3DS game's page (they have none of their own outside their emulator's list): its cover, console, play time, Play,
+     *  Favorite and the emulator's settings */
+    private void page(Item it) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(this, 4);
+        box.setPadding(pad, pad, pad, pad);
+        if (it.picture != null) {
+            ImageView cover = new ImageView(this);
+            cover.setImageBitmap(it.picture);
+            cover.setAdjustViewBounds(true);
+            cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 180));
+            box.addView(cover, cl);
+        }
+        TextView kind = Ui.text(this, OtherGames.consoleWord(it.console), 14, R.color.bn_text_2, 600);
+        LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        kl.topMargin = Ui.dp(this, 10);
+        box.addView(kind, kl);
+        String played = it.ms > 0 ? Lang.any(this, dev.peanuts.launch.PlayLedger.text(it.ms)) + (it.last > 0 ? " · " + Lang.any(this, "last played") + " " + Lang.date(this, it.last) : "")
+                : Lang.any(this, "Not played yet");
+        box.addView(Ui.small(this, played));
+        Dialog[] shown = new Dialog[1];
+        Button play = Ui.button(this, Lang.any(this, "Play"), Ui.Kind.PRIMARY, v -> { if (shown[0] != null) shown[0].dismiss(); open(it); });
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pl.topMargin = Ui.dp(this, 14);
+        box.addView(play, pl);
+        boolean fav = favorites.contains(it.key);
+        Button star = Ui.button(this, Lang.any(this, fav ? "Remove from favorites" : "★ Add to favorites"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); favorite(it, !fav); });
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sl.topMargin = Ui.dp(this, 8);
+        box.addView(star, sl);
+        Button set = Ui.button(this, Lang.any(this, "Emulator settings"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); emulatorSettings(it.console); });
+        LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        el.topMargin = Ui.dp(this, 8);
+        box.addView(set, el);
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(box);
+        shown[0] = new dev.peanuts.ui.Sheet(this).setTitle(it.name).setView(sv).setNegativeButton(Lang.any(this, "Close"), null).show();
+    }
+
+    /** The emulator's own settings: Dolphin's and Azahar's settings screens; Cemu's list, where its settings are */
+    private void emulatorSettings(String console) {
+        if (OtherGames.GC.equals(console)) { if (!Gc.openSettings(this)) Gc.open(this); }
+        else if (OtherGames.N3DS.equals(console)) { if (!N3ds.openSettings(this)) N3ds.open(this); }
+        else WiiU.open(this);
     }
 
     /** A Switch game as a home-screen shortcut starts it (FrontendLaunch); one not built yet opens its page; any other in its emulator */

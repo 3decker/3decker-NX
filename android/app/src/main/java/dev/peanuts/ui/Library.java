@@ -2340,6 +2340,7 @@ public final class Library {
         UpdateFound.Found found;
         BuildQueue.Item qi;
         Runnable tap, hold;
+        boolean pageFirst;   // 3DECKER-NX: the tap opens the page and the hold plays (PeanutsPrefs.tapPlays off)
 
         String description() { return name + ", " + Lang.any(a, String.valueOf(state)) + (fresh ? ", " + Lang.any(a, "new") : "") + (companion ? ", " + Lang.any(a, "companion installed") : ""); }   // 3DECKER-NX: in the app's language (the walker leaves a list with an English word in it)
 
@@ -2353,14 +2354,14 @@ public final class Library {
         String primaryLabel() {
             int st = r.status();
             if (building) return "Open Builds";
-            if (st == READY) return askFound ? "Update…" : kitFix ? "Rebuild…" : update != null ? "Update" : r.game != null ? "Play" : "Open";
+            if (st == READY) return askFound ? "Update…" : kitFix ? "Rebuild…" : update != null ? "Update" : pageFirst ? "Game page" : r.game != null ? "Play" : "Open";
             if (st == BUILD) return "Build…";
             return r.game != null ? null : "Details";
         }
 
         int primaryIcon() {
             int st = r.status();
-            return !building && st == READY && r.game != null && !askFound && !kitFix && update == null ? R.drawable.ic_play : !building && (st == BUILD || askFound || kitFix || update != null) ? R.drawable.ic_build : 0;
+            return !building && st == READY && r.game != null && !askFound && !kitFix && update == null && !pageFirst ? R.drawable.ic_play : !building && (st == BUILD || askFound || kitFix || update != null) ? R.drawable.ic_build : 0;
         }
 
         /** Y's words on one screen (where it is the long press, or Stop), null when it is the same as A */
@@ -2368,7 +2369,7 @@ public final class Library {
             if (ownBuild && !stopped) return "Stop";
             if (queued) return "Remove from queue";
             if (r.status() == BUILD) return null;
-            return r.game != null ? "Game page" : null;
+            return pageFirst ? "Play" : r.game != null ? "Game page" : null;
         }
 
         Runnable secondAction() { return ownBuild && !stopped ? stopAsk(name) : queued ? () -> removeAsk(qi) : hold; }
@@ -2456,7 +2457,13 @@ public final class Library {
         Runnable manageOrSheet = r.game != null ? () -> toPage(r, null) : () -> sheet(r.title);
         k.plays = !k.building && st == READY && r.game != null;
         if (k.building) { k.tap = () -> BuildsPage.open(a, r.id()); k.hold = manageOrSheet; }   // Builds shows it (its steps, its place, why it stopped); hold: its page's Build area says it too
-        else if (st == READY) { UpdateFound.Found f = k.found; k.tap = k.askFound ? () -> askFound(r, f) : k.kitFix ? () -> askKitFix(r) : k.update != null ? () -> askAppUpdate(r) : k.plays ? () -> play(r) : () -> sheet(r.title); k.hold = manageOrSheet; }
+        else if (st == READY) {
+            UpdateFound.Found f = k.found;
+            k.tap = k.askFound ? () -> askFound(r, f) : k.kitFix ? () -> askKitFix(r) : k.update != null ? () -> askAppUpdate(r) : k.plays ? () -> play(r) : () -> sheet(r.title);
+            k.hold = manageOrSheet;
+            // 3DECKER-NX: a ready game's tap opens its page unless Tap a game to play it is on (PeanutsPrefs.tapPlays); the hold then plays
+            if (k.plays && !k.askFound && !k.kitFix && k.update == null && !PeanutsPrefs.tapPlays(a)) { k.pageFirst = true; k.tap = manageOrSheet; k.hold = () -> play(r); }
+        }
         else if (st == BUILD) { k.tap = r.title != null ? () -> sheet(r.title) : () -> toPage(r, null); k.hold = k.tap; }
         else { k.tap = manageOrSheet; k.hold = manageOrSheet; }   // listed: Banana's Manage (the sentence, Remove from list); scanned: the sheet (Profile.missing's sentence)
         k.frame = cover;

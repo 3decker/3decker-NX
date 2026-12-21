@@ -65,3 +65,12 @@ The pack needs a dump folder with program 0 (`base/exefs`, `base/romfs`) and pro
 - No `smoke.tsv` yet: a `reach` needs the log's `[nvn] frame <n>` lines, and the guest Vulkan path logs none (checked in the 2026-11-30 and 2026-12-01 logs).
 
 On the release list from 0.2.0 (`peanuts/release-titles.txt`, so in the default APK); device runs by the author, owner decision 2026-12-10. <!-- PEANUTS: on the 0.2.0 release list -->
+
+## Recommended driver: Qualcomm 886.6 or newer (3decker-NX, 2026-12-20)
+
+Smoke test on a Samsung Galaxy Z Fold6 (Adreno 750), 3decker-NX 1.5.6 test build, each start left 75 s untouched (`tools/smoke/smoke.py`):
+
+- **Turnip A6xx/A7xx P1 build (Vulkan 1.4.367):** closes right after the game creates its Vulkan device: `CRASH sig=11 addr=0 pc=0` with the return address in `libvulkan.so`, a call into a driver function that is not there.
+- **Custom Qualcomm package 886.6** (Vulkan 1.3.295, build `d19dedb9cd`, `driver.version=0x80376006`): runs, 60.0 fps (lowest 59.9) on the opening text.
+
+So game.tsv's `recommend` row asks for Qualcomm's driver at 886.6 or newer (`driver=8@0x80376006`) when the phone's own Qualcomm driver is older; the Game settings card says to install one when it is missing.

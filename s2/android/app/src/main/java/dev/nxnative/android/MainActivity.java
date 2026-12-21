@@ -1225,6 +1225,14 @@ public final class MainActivity extends Activity {
         GpuDriver.fromIntent(this, i);   // --es gpu_driver_zip <zip> / --es gpu_driver <name | system>
         if (!BuildConfig.NX_LIVE && i.getBooleanExtra("release_page_sample", false)) Updater.popup(this, ReleasePage.sample(this));   // test builds: --ez release_page_sample true shows the release page with a sample body
         PackUi.fromIntent(this, i);   // test app: --es pack_title <id> --es pack_export <folder> | --es pack_import <zip or folder>
+        String gp = i.getStringExtra("tdx_game_page");   // 3DECKER-NX: All consoles' tap on a Switch 2 game opens its page (the game folder picks between two packs of one title)
+        if (gp != null) {
+            String dir = i.getStringExtra("tdx_game_page_dir");
+            Game found = null;
+            for (Game g : Game.load(this)) if (g.titleId.equalsIgnoreCase(gp) && (found == null || (dir != null && dir.equals(g.gameDir)))) found = g;
+            if (found != null) manage(found);
+            return;
+        }
         String fg = i.getStringExtra("frontend_game");   // FrontendLaunch: a game it could not start at once
         if (fg != null) { fromFrontend(new File(fg)); return; }
         String ag = i.getStringExtra("add_game");   // Add game's own path for a picked folder or .nup (gamePicked), without the picker
@@ -1792,7 +1800,7 @@ public final class MainActivity extends Activity {
         st.setTag(ST_HIDDEN);
         LinearLayout meta = new LinearLayout(this);
         meta.setOrientation(LinearLayout.VERTICAL);
-        FrameLayout c = artTile(g.name, st, meta, v -> { if (moveId != null) tapMove(g); else manage(g); });   // in move mode a tap places the lifted game
+        FrameLayout c = artTile(g.name, st, meta, v -> { if (moveId != null) tapMove(g); else if (Prefs.of(this).getBoolean("tdx_tap_plays", false)) launch(g); else manage(g); });   // in move mode a tap places the lifted game; 3DECKER-NX: Settings › Library › Tap a game to play it (the Switch 1 side writes tdx_tap_plays here)
         c.setOnLongClickListener(v -> { optionsMenu(g); return true; });   // the game's options (workTile puts the job's sheet back on the tile being prepared)
         ((TileInfo) c.getTag()).id = g.orderId();
         TextView tile = (TextView) c.getChildAt(0);

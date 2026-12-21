@@ -53,3 +53,12 @@ The member's RomFS holds 20 files (5,659,561,286 bytes), `bbs_first.pkg` among t
 - The 30 fps stretches: the game's own cap or the phone's heat. Programs 1 and 3 pace themselves on the 60 Hz vsync event and offer no cap.
 - The memory peak, against the 202.5 MiB of bss.
 - No `smoke.tsv` yet: a `reach` needs the log's `[nvn] frame <n>` lines, and the guest Vulkan path logs none (as for programs 1 and 3).
+
+## Recommended driver: Qualcomm 886.6 or newer (3decker-NX, 2026-12-20)
+
+Smoke test on a Samsung Galaxy Z Fold6 (Adreno 750), 3decker-NX 1.5.6 test build, each start left 75 s untouched (`tools/smoke/smoke.py`):
+
+- **Turnip A6xx/A7xx P1 build (Vulkan 1.4.367):** closes right after the game creates its Vulkan device: `CRASH sig=11 addr=0 pc=0` with the return address in `libvulkan.so`, a call into a driver function that is not there.
+- **Custom Qualcomm package 886.6** (Vulkan 1.3.295, build `d19dedb9cd`, `driver.version=0x80376006`): runs; 30 fps during its opening movie, which is 30. With Qualcomm's own system driver it closes after the opening movies (above).
+
+So game.tsv's `recommend` row asks for Qualcomm's driver at 886.6 or newer (`driver=8@0x80376006`) when the phone's own Qualcomm driver is older; the Game settings card says to install one when it is missing.

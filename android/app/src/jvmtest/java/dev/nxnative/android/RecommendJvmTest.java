@@ -71,6 +71,16 @@ public final class RecommendJvmTest {
               "an installed driver known to report it, the main screen's pick first");
         check(Recommend.resolveDriver("18", honor, Map.of("d-unknown", facts()), "d-unknown") == null && Recommend.resolveDriver("99", honor, inst, "") == null
               && Recommend.resolveDriver(null, honor, inst, "") == null, "none known: the row is left out");
+        // 3DECKER-NX: a minimum version ("8@0x80376006", Qualcomm 886.6): the phone's own older Qualcomm driver reports the same ID but is too old
+        Map<String, String> oldQ = facts("gpu.vendor", "0x5143", "driver.id", "8", "driver.version", "0x80300000");
+        Map<String, Map<String, String>> pk = new LinkedHashMap<>();
+        pk.put("886.5", facts("gpu.vendor", "0x5143", "driver.id", "8", "driver.version", "0x80376005"));
+        pk.put("886.6", facts("gpu.vendor", "0x5143", "driver.id", "8", "driver.version", "0x80376006"));
+        check("886.6".equals(Recommend.resolveDriver("8@0x80376006", oldQ, pk, "")) && Recommend.resolveDriver("8@0x80376006", oldQ, Map.of("886.5", pk.get("886.5")), "") == null
+              && Recommend.SYSTEM.equals(Recommend.resolveDriver("8@0x80376006", facts("gpu.vendor", "0x5143", "driver.id", "8", "driver.version", "0x80380000"), pk, ""))
+              && Recommend.SYSTEM.equals(Recommend.resolveDriver("8", oldQ, pk, "")), "a minimum version: an installed package at or past it, not the older system driver");
+        check("886.6".equals(Recommend.qualcommVersion("8@0x80376006")) && Recommend.qualcommVersion("18") == null && Recommend.qualcommVersion("18@0x80376006") == null,
+              "a Qualcomm minimum version as players read it");
 
         // Fire Emblem's row (args[1]): Qualcomm's driver before 512.800 (the host's qcom_old) → an installed Turnip; the tested phone's 512.842 is not one
         List<Recommend.Row> fe = Recommend.parse(args[1]);

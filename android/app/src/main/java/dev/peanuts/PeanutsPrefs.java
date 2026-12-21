@@ -103,6 +103,13 @@ public final class PeanutsPrefs {
 
     /** Settings › Library › Space › Load NSP / XCI directly: false (default in 0.1.10) = import to .nup; true = build and play uncompressed NSP/XCI directly without a .nup copy */
     public static boolean directNsp(Context c) { return of(c).getBoolean("direct_nsp", false); }
+    /** 3DECKER-NX: a tap on a game's tile plays it (Settings › Library › Tap a game to play it); off, the default: it opens the game's page, where Play is. Mirrored
+     *  into the Switch 2 side's own preferences file (its import renames "launcher" to "s2_launcher"), which runs in its own processes and reads only its files */
+    public static boolean tapPlays(Context c) { return of(c).getBoolean("tap_plays", false); }
+    public static void tapPlays(Context c, boolean on) {
+        of(c).edit().putBoolean("tap_plays", on).apply();
+        c.getSharedPreferences("s2_launcher", Context.MODE_MULTI_PROCESS).edit().putBoolean("tdx_tap_plays", on).apply();
+    }
     public static void directNsp(Context c, boolean on) { of(c).edit().putBoolean("direct_nsp", on).apply(); }
 
     /** Settings › Library › Build folder: null (default) = beside the game, today's behaviour. A folder the user picked, on the phone or an SD card,

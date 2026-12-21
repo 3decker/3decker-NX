@@ -5114,3 +5114,14 @@ Answer sent	Resposta enviada
 Questions about your reports	Perguntas sobre seus relatórios
 The developer has a question about your report #{}	O desenvolvedor tem uma pergunta sobre o seu relatório #{}
 When the developer asks something about a report you sent	Quando o desenvolvedor pergunta algo sobre um relatório que você enviou
+A newer Qualcomm driver ({} or later) works better in this game on your GPU: your phone's own driver closes it. Install one to use it.	Um driver Qualcomm mais novo ({} ou posterior) funciona melhor neste jogo na sua GPU: com o driver do seu celular ele fecha. Instale um para usá-lo.
+Qualcomm {} or later, not installed	Qualcomm {} ou posterior, não instalado
+CPU limit	Limite da CPU
+CPU use	Uso da CPU
+top	máx.
+Emulator settings	Configurações do emulador
+Not played yet	Ainda não jogado
+Off: a tap opens the game's page, with Play on it. Hold a tile for the other.	Desligado: tocar num jogo abre a página dele, com o botão Jogar. Segure para a outra opção.
+Tap a game to play it	Tocar num jogo o inicia
+last played	última vez
+Off (the default): tapping a game's tile, on Home, the Switch 2 list or All consoles, opens the game's page, where Play is; hold the tile to play it at once. On: a tap plays it, as before, and holding opens the page. Continue always plays.	Desligado (padrão): tocar no bloco de um jogo, na tela inicial, na lista do Switch 2 ou em Todos os consoles, abre a página do jogo, onde está Jogar; segure o bloco para jogar na hora. Ligado: tocar inicia o jogo, como antes, e segurar abre a página. Continuar sempre joga.

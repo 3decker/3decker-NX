@@ -132,7 +132,7 @@ public final class GameAbout {
 
         String rec = Prefs.recommendedDriver(a, id), lacks = RecCard.lackedDriver(a, id), recName = null;
         if (rec != null) recName = rec.equals(GpuDriver.SYSTEM) ? "System driver" : installedLabel(a, rec);
-        else if (lacks != null) recName = ("18".equals(lacks) ? "Turnip" : "Another driver") + ", not installed";
+        else if (lacks != null) recName = Recommend.qualcommVersion(lacks) != null ? dev.peanuts.ui.Lang.any(a, "Qualcomm {} or later, not installed").replace("{}", Recommend.qualcommVersion(lacks)) : ("18".equals(lacks) ? "Turnip" : "Another driver") + ", not installed";
         if (recName != null) Ui.add(card, line(a, "Recommended driver: " + dev.peanuts.ui.Lang.any(a, recName)), 4);
         Ui.add(card, line(a, "Starts with: " + GameSettings.driverShort(a, id)), 4);
 
