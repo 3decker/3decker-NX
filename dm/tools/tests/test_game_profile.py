@@ -258,5 +258,28 @@ class UeMalloc(unittest.TestCase):   # PEANUTS: ue_malloc <main build> <layout> 
             self.assertIn(': ue_malloc takes <registered main build, once>', out, rows)
 
 
+class QosMap(unittest.TestCase):   # 3DECKER-NX (from Polar 17eb912c6): qos_map / qos_edges (hle_thread.c qos_map_init)
+    def header_text(self, rows):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, ID).mkdir()
+            (Path(d, ID) / 'game.tsv').write_text(TSV + rows)
+            r = subprocess.run([sys.executable, str(GAME), 'header', ID, str(Path(d, ID) / 'game.h')], env={**os.environ, 'DM_GAMES_DIR': d}, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return (Path(d, ID) / 'game.h').read_text()
+
+    def test_defaults_and_values(self):
+        h = self.header_text('')
+        for m in ('#define DM_GAME_QOS_MAP 0', '#define DM_GAME_QOS_E1 44', '#define DM_GAME_QOS_E2 59'): self.assertIn(m, h)
+        h = self.header_text('qos_map\ton\nqos_edges\t18,44\n')
+        for m in ('#define DM_GAME_QOS_MAP 1', '#define DM_GAME_QOS_E1 18', '#define DM_GAME_QOS_E2 44'): self.assertIn(m, h)
+
+    def test_rejected(self):
+        for rows, msg in (('qos_map\tyes\n', 'qos_map must be on or off'), ('qos_edges\t44,18\n', 'qos_edges must be e1,e2'),
+                          ('qos_edges\t18,64\n', 'qos_edges must be e1,e2'), ('qos_edges\t18\n', 'qos_edges must be e1,e2')):
+            rc, out = header(rows)
+            self.assertNotEqual(rc, 0, rows)
+            self.assertIn(msg, out, rows)
+
+
 if __name__ == '__main__':
     unittest.main()

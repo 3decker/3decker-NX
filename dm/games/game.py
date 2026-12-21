@@ -186,6 +186,12 @@ def header(g):
     if et not in ('', 'on', 'off'): sys.exit(f'{g.id}: enc_thread must be on or off: {et}')
     cp = g.get('core_preempt', 'off')   # same-core preemption approximation (hle_thread.c): on / off; PEANUTS: lock, one core's threads take turns (DM_CORE_PREEMPT=lock)
     if cp not in ('on', 'off', 'lock', 'lock_always'): sys.exit(f'{g.id}: core_preempt must be on, off, lock or lock_always: {cp}')   # 3DECKER-NX: lock_always, the lock for the whole session (Super Mario Galaxy's Wii threads)
+    qm = g.get('qos_map', 'off')   # 3DECKER-NX (from Polar): Switch priority -> host QoS / Android nice mapping (hle_thread.c qos_map_init): on / off; DM_QOS_MAP overrides
+    if qm not in ('on', 'off'): sys.exit(f'{g.id}: qos_map must be on or off: {qm}')
+    qe = g.get('qos_edges', '44,59')   # qos_map priority edges e1,e2 (<= e1 interactive, <= e2 user-initiated, > e2 utility); DM_QOS_EDGES overrides
+    qem = re.fullmatch(r'(\d+),(\d+)', qe)
+    if not qem or not (0 <= int(qem[1]) <= int(qem[2]) <= 63): sys.exit(f'{g.id}: qos_edges must be e1,e2 with 0 <= e1 <= e2 <= 63: {qe}')
+    qe1, qe2 = int(qem[1]), int(qem[2])
     aba = g.get('alloc_big_align', 'off')   # nn::mem::StandardAllocator::Allocate aligns blocks of 64 KB or more to 64 KB (hle_os.c; Vanillaware's memory pool storage): on / off
     if aba not in ('on', 'off'): sys.exit(f'{g.id}: alloc_big_align must be on or off: {aba}')
     for rc in g.values('romfs_check'):   # a RomFS file line that tells the version's own data from another version's (the Android launcher's RomfsCheck: Prepare and the card): <path> <line> <expected | main>
@@ -438,6 +444,9 @@ def header(g):
          f'#define DM_GAME_DISPLAY_VERSIONS {vers}',
          f'#define DM_GAME_PRESENT_DISPLAY {int(pi == "display")}',
          f'#define DM_GAME_CORE_PREEMPT {3 if cp == "lock_always" else 2 if cp == "lock" else int(cp == "on")}',   # PEANUTS: lock = DM_CORE_PREEMPT=lock (hle_thread.c)
+         f'#define DM_GAME_QOS_MAP {int(qm == "on")}',   # 3DECKER-NX: qos_map / qos_edges (hle_thread.c qos_map_init)
+         f'#define DM_GAME_QOS_E1 {qe1}',
+         f'#define DM_GAME_QOS_E2 {qe2}',
          f'#define DM_GAME_ALLOC_BIG_ALIGN {int(aba == "on")}',
          f'#define DM_GAME_FPS_TARGET {int(ft)}',
          f'#define DM_GAME_FPS_HOLD {int(fh == "on")}',

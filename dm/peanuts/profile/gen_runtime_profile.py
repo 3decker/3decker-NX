@@ -62,6 +62,9 @@ SCALAR = {
     'MEM_FILEBACK': ('mem_fileback', 'int'),   # vka_mem.c fb_kinds (game.tsv mem_fileback)
     'POOL_GIVEBACK_ASYNC': ('pool_giveback_async', 'int'),   # vka_mem.c giveback_async (game.tsv pool_giveback)
     'TEX_ALIAS_SEPARATE': ('tex_alias_separate', 'int'),   # vka_tex.c same_shape (game.tsv tex_alias_formats)
+    'QOS_MAP': ('qos_map', 'int'),   # 3DECKER-NX: hle_thread.c qos_map_init (game.tsv qos_map)
+    'QOS_E1': ('qos_e1', 'int'),   # 3DECKER-NX: hle_thread.c qos_map_init (game.tsv qos_edges, first edge)
+    'QOS_E2': ('qos_e2', 'int'),   # 3DECKER-NX: hle_thread.c qos_map_init (game.tsv qos_edges, second edge)
 }
 # PRESENCE: macros header() emits only when the game.tsv key is set (optional; absent means "the host decides some other way", e.g. by SDK version).
 PRESENCE = {}   # none today: the NVN API version (once device_api) follows the game's SDK for every game (hle_nvn.c nvn_api)
@@ -107,6 +110,9 @@ LAYOUT = [
     ('mem_fileback', 'u32'),
     ('pool_giveback_async', 'u32'),
     ('tex_alias_separate', 'u32'),
+    ('qos_map', 'u32'),   # 3DECKER-NX
+    ('qos_e1', 'u32'),   # 3DECKER-NX
+    ('qos_e2', 'u32'),   # 3DECKER-NX
 ]
 
 
@@ -430,6 +436,9 @@ FIELD_NOTES = {
     'mem_fileback': 'game.tsv mem_fileback on (vka_mem.c fb_kinds)',
     'pool_giveback_async': 'game.tsv pool_giveback async (vka_mem.c giveback_async)',
     'tex_alias_separate': 'game.tsv tex_alias_formats separate (vka_tex.c same_shape)',
+    'qos_map': '3DECKER-NX: game.tsv qos_map on (hle_thread.c qos_map_init: guest priority to host QoS / nice; DM_QOS_MAP overrides)',
+    'qos_e1': '3DECKER-NX: game.tsv qos_edges, first edge (<= e1 user-interactive; DM_QOS_EDGES overrides)',
+    'qos_e2': '3DECKER-NX: game.tsv qos_edges, second edge (<= e2 user-initiated, the rest utility)',
 }
 # Scalar macros whose call sites want an int (the field itself keeps its LAYOUT width): the #define casts, and the dump files print it as %d.
 INT_CAST = {'MOVIE_NV12_COLORSPACE', 'IKB_APPEAR_DELAY', 'DEPTH_MODE'}

@@ -110,6 +110,9 @@ typedef struct {
     uint32_t mem_fileback;   // game.tsv mem_fileback on (vka_mem.c fb_kinds)
     uint32_t pool_giveback_async;   // game.tsv pool_giveback async (vka_mem.c giveback_async)
     uint32_t tex_alias_separate;   // game.tsv tex_alias_formats separate (vka_tex.c same_shape)
+    uint32_t qos_map;   // 3DECKER-NX: game.tsv qos_map on (hle_thread.c qos_map_init: guest priority to host QoS / nice; DM_QOS_MAP overrides)
+    uint32_t qos_e1;   // 3DECKER-NX: game.tsv qos_edges, first edge (<= e1 user-interactive; DM_QOS_EDGES overrides)
+    uint32_t qos_e2;   // 3DECKER-NX: game.tsv qos_edges, second edge (<= e2 user-initiated, the rest utility)
 // END GENERATED: struct-fields
 } dm_game_profile_t;
 
