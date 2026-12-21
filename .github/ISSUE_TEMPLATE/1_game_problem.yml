@@ -370,6 +370,7 @@ body:
         - "Story of Seasons: Friends of Mineral Town 1.0.5 (0100ED400EEC2000)"
         - "STORY OF SEASONS: Grand Bazaar update v655360 (0100DAE01E4C8000)"
         - "Stray 1.0.0 (010075101EF84000)"
+        - "Super Mario 3D All-Stars 1.1.4 (010049900F546000)"
         - "Super Mario 3D World + Bowser's Fury 1.2.2 (010028600EBDA000)"
         - "Super Mario 3D World + Bowser's Fury 1.1.0 (010028600EBDA000)"
         - "Super Mario Bros. Wonder 1.2.1 (010015100B514000)"
@@ -451,10 +452,10 @@ body:
       label: "3decker-NX version"
       description: "Filled by the app above? Leave this empty. Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
       options:
-        - "1.5.4 (the newest)"
+        - "1.5.5 (the newest)"
+        - "1.5.4"
         - "1.5.3"
-        - "1.5.2"
-        - "1.5.1 or older"
+        - "1.5.2 or older"
         - "A test or development build (say which in \"Anything else\")"
   - type: dropdown
     id: apk

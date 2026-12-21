@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.5.5 (sin publicar)
+## 1.5.5 (2026-12-20)
 
 **Resumen:** reporta desde la pausa del juego, nuevo modo Ahorro y control del Reloj de la GPU, copia de tus partidas antes de actualizar, 4 juegos nuevos de Switch 2, y Rayman Legends, Diablo II y los Nintendo Switch Online de Super Nintendo y Nintendo 64 ya se pueden jugar. Casi todo está por probar: cuéntanos cómo te va.
 
@@ -56,9 +56,10 @@
 - Nada más: tus juegos y partidas se mantienen, y la app copia tus partidas antes de instalar.
 
 ### Por probar
-Estos cambios todavía no se han probado en un teléfono. Si juegas alguno, cuéntanos cómo va con **Reportar este juego**:
-- Todo lo de **Nuevo** y todos los juegos de **Mejoras por juego**.
-- De **Arreglos**: información en pantalla, reportes, cierres, Switch 2 y textos traducidos.
+Ya probado en un teléfono: el historial de cada juego, la ventana Consolas, Acerca de, el formulario de reporte (también desde la pausa), los textos traducidos y Rayman Legends (inicia a 60 fps). Lo demás todavía no; si juegas alguno, cuéntanos cómo va con **Reportar este juego**:
+- De **Nuevo**: Ahorro, Reloj de la GPU, la copia de partidas, los diseños rápidos de botones, los mandos AYN y los reportes e información en pantalla de Switch 2.
+- Los demás juegos de **Mejoras por juego**.
+- De **Arreglos**: los cierres por memoria y lo de Switch 2.
 - Lo de **gama alta** en **Teléfonos**.
 
 ### Problemas conocidos

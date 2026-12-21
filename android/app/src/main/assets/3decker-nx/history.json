@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.5.5",
-   "date": "-"
+   "date": "2026-12-20"
   },
   {
    "version": "1.5.4",
@@ -1811,7 +1811,7 @@
   {
    "id": "1.5.5-switch-2-juegos-nuevos",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "0400000000010000",
     "040000B0196AA000",
@@ -1840,7 +1840,7 @@
   {
    "id": "1.5.5-super-mario-3d-all-stars",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "010049900F546000",
     "010049900F546001",
@@ -1860,7 +1860,7 @@
   {
    "id": "1.5.5-snes-online-inicio",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "01008D300C50C000"
    ],
@@ -1878,7 +1878,7 @@
   {
    "id": "1.5.5-resident-evil-texturas",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "010050F00BC1A000"
    ],
@@ -1896,7 +1896,7 @@
   {
    "id": "1.5.5-rayman-shaders",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "01005FF002E2A000"
    ],
@@ -1915,7 +1915,7 @@
   {
    "id": "1.5.5-rayman-opus",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "01005FF002E2A000"
    ],
@@ -1936,7 +1936,7 @@
   {
    "id": "1.5.5-outlast-texturas-negras",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "01008D4007A1E000"
    ],
@@ -1954,7 +1954,7 @@
   {
    "id": "1.5.5-no-mans-sky-texturas",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "0100853015E86000"
    ],
@@ -1972,7 +1972,7 @@
   {
    "id": "1.5.5-n64-online",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "0100C9A00ECE6000"
    ],
@@ -1990,7 +1990,7 @@
   {
    "id": "1.5.5-mario-vs-dk-mandos",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "0100B99019412000"
    ],
@@ -2011,7 +2011,7 @@
   {
    "id": "1.5.5-mario-kart-world-turnip-se-queda",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "0400C3F00006E000"
    ],
@@ -2030,7 +2030,7 @@
   {
    "id": "1.5.5-mario-kart-8-switch-2-preparado",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "0400152000022000"
    ],
@@ -2048,7 +2048,7 @@
   {
    "id": "1.5.5-historial-por-juego",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2065,7 +2065,7 @@
   {
    "id": "1.5.5-fenyx-buferes-partidos",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "01004A600EC0A000"
    ],
@@ -2083,7 +2083,7 @@
   {
    "id": "1.5.5-fenyx-alan-wake-opciones",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "01004A600EC0A000",
     "0100623017A58000"
@@ -2110,7 +2110,7 @@
   {
    "id": "1.5.5-diablo-ii-shaders",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "0100726014352000"
    ],
@@ -2129,7 +2129,7 @@
   {
    "id": "1.5.5-botw-cierres-registro",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "01007EF00011E000"
    ],
@@ -2151,7 +2151,7 @@
   {
    "id": "1.5.5-botw-ahorro-ram",
    "version": "1.5.5",
-   "date": "-",
+   "date": "2026-12-20",
    "games": [
     "01007EF00011E000"
    ],
