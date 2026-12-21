@@ -1,6 +1,32 @@
-# Recorded routes for the smoke test (design, not built yet)
+# Recorded routes for the smoke test
 
-Status 2026-12-21: a design only. Nothing here is in the app yet.
+Status 2026-12-21: built, **untested on a phone**. Order of work step 1 is done and its host tests pass where they could be run (below); step 2 has
+its code and one route but no phone run yet; step 3 is not started.
+
+## Built (2026-12-21)
+
+- **Engine**: `dm/host/pad_route.h` (the route file's steps and what they hold at a time, plain C) and `dm/host/hle_hid.c` (`route_start`, read once from
+  `hid_keys_init`; `route_hook`, set as `dm_pad_hook`; the call in `fill` for player 1 only, after every input source and before the sticks' direction bits).
+  Times count from the game's **first read of player 1's controller** (the hook's first call), not from the first frame: the host's load time before that
+  varies by phone and run, the game's own start does not, and the hook already sees every read. Without `DM_PAD_ROUTE` the hook is null and `fill` pays one
+  pointer check. The log says `DM_PAD_ROUTE: …` at the start, at the first read, at each step and at the end.
+- **Route file**: as below, plus: a line without a leading time starts where the previous step (or `wait`) ended; `wait` only moves that point; up to 256
+  steps; a line it cannot read is skipped and counted in a `[RED]` line.
+- **Host tests**: `dm/host/tests/t_pad_route.c` (the parser and the timing; run on Windows with the NDK's clang and the mingw runtime: 19 checks pass) and
+  `t_hid.c`'s `t_route` (a three-step route through `fill`: buttons and stick at the right times, nothing outside them, player 2 untouched; compiled with
+  `-fsyntax-only` for Android, **not run**: it needs the Linux / Mac `make -C dm/host/tests GAME=<id> run`).
+- **App**: `SmokeRoute.java`, called from `GameActivity.start()`: only when `BuildConfig.NX_TEST` (the test app; `testApp()` is true in every build, so it is not
+  used) and `files/routes/<title ID>.route` exists, `DM_PAD_ROUTE=<that path>` is passed; in the released app a `DM_PAD_ROUTE` line of the player's is dropped.
+  `dm/tools/tests/test_android_smoke_route.py` runs it on the JVM.
+- **smoke.py**: `--routes <dir>` pushes the route (or removes an old one), takes `<id>-first.png` before the first step, and reports `route`
+  (`used`, `moved`: the mean grey change from first to last screenshot, `differs`: above 30, a threshold not yet tuned) in `results.json` and a Route column in
+  `report.md`.
+- **Routes**: `tools/smoke/routes/0100EA80032EA000.route` (New Super Mario Bros. U Deluxe, A at the title and menus), untested: its times are guesses.
+
+Still needs the phone: a test-app build with this code, a smoke run with `--routes`, the log's `DM_PAD_ROUTE` lines and the two screenshots checked, the NSMBUD
+route's times fixed, and the threshold looked at.
+
+## The original design
 
 ## Why
 
@@ -14,7 +40,7 @@ Status 2026-12-21: a design only. Nothing here is in the app yet.
 
 ## Design
 
-1. **Route file** (text, one step a line, times from the game's first frame):
+1. **Route file** (text, one step a line, times from the game's first controller read; the design said first frame, see Built):
    ```
    # 0100EA80032EA000 New Super Mario Bros. U Deluxe: title → world map
    20.0  press A
@@ -34,4 +60,4 @@ Status 2026-12-21: a design only. Nothing here is in the app yet.
 2. Test-flavor env line, one route (NSMBUD), a phone run.
 3. Routes for the games in the smoke test; README table says which reached gameplay.
 
-Needs the owner's yes before step 1: it touches the engine's input path.
+The owner's yes for step 1 (it touches the engine's input path) was given on 2026-12-21.

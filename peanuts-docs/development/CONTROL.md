@@ -366,6 +366,17 @@ readable for itself only, and the app then logs it as not read (seen on an AYN T
 `status.json` is written at once when a request is added or dropped. A second tap on the same game adds nothing new. The app keeps at most 20 requests, the newest, and drops any older
 than a day. The computer lists the ids it has taken in `pc.json` › `handled`. Nothing in a request deletes anything.
 
+## The smoke test: `tools/smoke/smoke.py`
+
+`python -I tools/smoke/smoke.py --out <folder>` starts each ready game with `play`, follows it in `status.json`, takes
+screenshots with `adb screencap`, stops it with `game do=stop` and writes `report.md` and `results.json` (the script's
+header lists its options). With `--routes tools/smoke/routes` a game's recorded route (`<title ID>.route`) is pushed to
+the test app's `files/routes/` before its start, and an older route of a game without one is removed; the test app
+passes it to the engine as `DM_PAD_ROUTE`, which plays its button presses and stick holds into player 1's pad
+([ROUTES.md](android/ROUTES.md)). The report's Route column says whether a route ran and whether the last screenshot
+differs from the one taken before the route's first step. A route is not a control command: it is a file the test app
+reads at a game's start, and the released app never reads one.
+
 ## Not offered, and why
 
 - Deleting or replacing anything else: removing a game, a job's files or a pack, storage cleanup, saves

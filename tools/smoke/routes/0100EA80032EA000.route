@@ -1,0 +1,10 @@
+# 0100EA80032EA000 New Super Mario Bros. U Deluxe: title screen -> file select -> world map
+# UNTESTED: written from how the game's menus go, not yet played on a phone. Times are guesses; fix them after the first run's log
+# (DM_PAD_ROUTE lines) and its <id>-first.png / <id>.png.
+# Times are seconds from the game's first controller read (dm/host/pad_route.h); one step a line:
+#   [<seconds>] press <button> | hold <button|up|down|left|right> <seconds> | wait <seconds>
+20.0  press A     # title screen: start
+24.0  press A     # mode select (New Super Mario Bros. U)
+28.0  press A     # file 1
+32.0  press A     # confirm / skip the save's intro if one plays
+38.0  press A     # a second chance in case the title took longer
