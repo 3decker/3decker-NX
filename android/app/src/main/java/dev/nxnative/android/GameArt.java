@@ -213,6 +213,7 @@ final class GameArt {
         } catch (IOException | RuntimeException e) {
             // unreadable or of another layout: the page falls back to the name's letter
         }
+        if (f.id == null) android.util.Log.i("GameArt", g.console + " " + g.name + ": no ID in its file (" + extOf(g) + ")");
         if (f.id == null) f.id = idInName(g.name);
         if (f.id == null) f.id = idInName(Uri.decode(g.path));   // a folder named for its ID ("MarioParty10-ABAE01")
         return f;
@@ -449,6 +450,7 @@ final class GameArt {
                 @Override public void close() { try { f.close(); } catch (IOException ignored) { } }
             };
         } catch (IOException | RuntimeException e) {
+            android.util.Log.w("GameArt", "cannot open " + (path.length() > 120 ? path.substring(0, 120) + "…" : path) + ": " + e);
             return null;
         }
     }

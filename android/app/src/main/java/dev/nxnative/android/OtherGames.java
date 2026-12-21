@@ -130,6 +130,7 @@ final class OtherGames {
                 org.json.JSONObject o = new org.json.JSONObject(one);
                 if (o.optBoolean("isInstalled") || o.optBoolean("isSystemTitle")) continue;
                 String path = o.optString("path", ""), title = o.optString("title", "").trim();
+                if (path.startsWith("!")) path = path.substring(1);   // Azahar marks a plain file path with "!" (GameHelper.getGameFromIntent); the file itself is after it
                 if (path.isEmpty() || !seen.add(path)) continue;
                 if (title.isEmpty()) title = o.optString("filename", path);
                 Game g = new Game(N3DS, title, path);

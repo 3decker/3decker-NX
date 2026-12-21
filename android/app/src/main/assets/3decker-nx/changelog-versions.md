@@ -5,11 +5,14 @@
 **Resumen:** los juegos de 3DS ya salen en Todas las consolas y se pueden jugar desde ahí.
 
 ### Arreglos
-- **3DS en Todas las consolas:** la lista no mostraba los juegos de 3DS (decía «Ábrela para ver tus juegos» aunque ya la hubieras abierto) y los archivos .cia no salían nunca. Ahora salen con su nombre real, y **Jugar** los abre en el emulador. Los títulos instalados dentro del emulador (como Checkpoint) siguen abriéndose desde la lista del propio 3DS.
+- **3DS en Todas las consolas:** la lista no mostraba los juegos de 3DS (decía «Ábrela para ver tus juegos» aunque ya la hubieras abierto) y los archivos .cia no salían nunca. Ahora salen con su nombre real y su carátula, y **Jugar** los abre en el emulador. Los títulos instalados dentro del emulador (como Checkpoint) siguen abriéndose desde la lista del propio 3DS.
 
 ### Por probar
-Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land (.cia) en Todas las consolas, su página y **Jugar**. Lo demás todavía no:
+Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land y Super Mario Advance 4 (.cia) en Todas las consolas con su carátula, la página y **Jugar** (3D Land arranca). Lo demás todavía no:
 - Juegos de 3DS en .3ds o .cci: si los usas, cuéntanos.
+
+### Problemas conocidos
+- Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan: el emulador de 3DS (Azahar) no los admite.
 
 ## 1.5.7 (2026-12-21)
 
