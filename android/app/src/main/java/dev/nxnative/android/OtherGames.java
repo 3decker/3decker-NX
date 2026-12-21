@@ -33,11 +33,12 @@ final class OtherGames {
 
     static final class Game {
         final String console, name, path;
+        String azahar;   // 3DECKER-NX: Azahar's own JSON for this game (its list), handed back to it whole when it starts
         Game(String console, String name, String path) { this.console = console; this.name = name; this.path = path; }
     }
 
     static final String[] GC_EXT = {".iso", ".rvz", ".gcz", ".wbfs", ".ciso", ".wia", ".gcm", ".wad", ".dol", ".elf", ".tgc", ".nfs"};
-    static final String[] N3DS_EXT = {".3ds", ".cci", ".cxi", ".3dsx", ".app", ".elf", ".axf"};
+    static final String[] N3DS_EXT = {".3ds", ".cci", ".cxi", ".3dsx", ".app", ".elf", ".axf", ".cia", ".zcia", ".zcci", ".zcxi", ".z3dsx"};   // 3DECKER-NX: our Azahar lists and plays a .cia without installing it (azahar patch, Game.ciaExtensions)
 
     /** The file's extension in this list (lower case), else null */
     static String ext(String name, String[] list) {
@@ -100,8 +101,13 @@ final class OtherGames {
         }
         if (WiiU.present() && ext != null) out.addAll(cemuTitles(read(new File(ext, "cemu/title_list_cache.xml"))));
         if (N3ds.present()) {
-            @SuppressWarnings("deprecation") String p = c.getSharedPreferences("azahar_preferences", Context.MODE_MULTI_PROCESS).getString("game_path", "");
-            if (p != null && !p.isEmpty()) walk(c, p, N3DS, N3DS_EXT, out);
+            @SuppressWarnings("deprecation") android.content.SharedPreferences az = c.getSharedPreferences("azahar_preferences", Context.MODE_MULTI_PROCESS);
+            List<Game> listed = azaharList(az.getStringSet("Games", null));   // 3DECKER-NX: Azahar's own list, with its titles, once it was opened
+            if (!listed.isEmpty()) out.addAll(listed);
+            else {
+                String p = az.getString("game_path", "");
+                if (p != null && !p.isEmpty()) walk(c, p, N3DS, N3DS_EXT, out);
+            }
         }
         List<Game> sorted = new ArrayList<>();
         for (String k : new String[] {GC, WIIU, N3DS}) {
@@ -111,6 +117,27 @@ final class OtherGames {
             sorted.addAll(one);
         }
         return sorted;
+    }
+
+    /** Azahar's game list as it keeps it (GameHelper.KEY_GAMES: one JSON Game a string). Games in its folder only: an installed title's path is inside
+     *  Azahar's user folder, which only its own process knows, and system titles are not games (pure but for org.json) */
+    static List<Game> azaharList(java.util.Set<String> set) {
+        List<Game> out = new ArrayList<>();
+        if (set == null) return out;
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String one : set) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(one);
+                if (o.optBoolean("isInstalled") || o.optBoolean("isSystemTitle")) continue;
+                String path = o.optString("path", ""), title = o.optString("title", "").trim();
+                if (path.isEmpty() || !seen.add(path)) continue;
+                if (title.isEmpty()) title = o.optString("filename", path);
+                Game g = new Game(N3DS, title, path);
+                g.azahar = one;
+                out.add(g);
+            } catch (org.json.JSONException e) { /* an entry of another shape: skipped */ }
+        }
+        return out;
     }
 
     private static String read(File f) {
@@ -159,6 +186,24 @@ final class OtherGames {
 
     static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : "Nintendo 3DS"; }
 
+    /** Azahar's Game made from the JSON its list keeps (kotlinx: Json.Default.decodeFromString(Game.serializer(), json)); by reflection, so the app
+     *  builds without the 3DS library too; null when it cannot be made */
+    static android.os.Parcelable azaharGame(String json) {
+        if (json == null) return null;
+        try {
+            Class<?> gameClass = Class.forName("org.citra.citra_emu.model.Game");
+            Object companion = gameClass.getField("Companion").get(null);
+            Object serializer = companion.getClass().getMethod("serializer").invoke(companion);
+            Class<?> jsonClass = Class.forName("kotlinx.serialization.json.Json");
+            Object format = jsonClass.getField("Default").get(null);
+            Object game = jsonClass.getMethod("decodeFromString", Class.forName("kotlinx.serialization.DeserializationStrategy"), String.class).invoke(format, serializer, json);
+            return game instanceof android.os.Parcelable ? (android.os.Parcelable) game : null;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            android.util.Log.w("OtherGames", "Azahar's game not made: " + e);
+            return null;
+        }
+    }
+
     /** The game started straight in its emulator (each in its own process, as from its own list) */
     static void start(Activity a, Game g) {
         try {
@@ -179,6 +224,8 @@ final class OtherGames {
                     i.setAction(Intent.ACTION_VIEW);
                     i.setData(g.path.startsWith("content://") ? Uri.parse(g.path) : Uri.fromFile(new File(g.path)));
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    android.os.Parcelable whole = azaharGame(g.azahar);
+                    if (whole != null) i.putExtra("game", whole);   // as Azahar's own list starts it: a .cia it plays without installing needs its Game, not only its file
             }
             AllGamesPlay.starting(a.getApplicationContext(), g.console + ":" + g.path);   // when it was played, and for how long (All consoles)
             a.startActivity(i);
