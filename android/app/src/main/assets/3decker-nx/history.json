@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.6.1",
+   "date": "-"
+  },
+  {
    "version": "1.6.0",
    "date": "2026-12-21"
   },
@@ -1904,6 +1908,27 @@
   }
  },
  "entries": [
+  {
+   "id": "1.6.1-mk8d-devolucion-memoria",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [
+    "0100152000022000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción Devolución de memoria más segura, encendida por defecto: puede evitar el cierre poco frecuente al cargar una pista. Probado 20 minutos a 60 fps sin cierres.",
+    "pt": "Nova opção Devolução de memória mais segura, ligada por padrão: pode evitar o fechamento raro ao carregar uma pista. Testado 20 minutos a 60 fps sem fechamentos.",
+    "en": "New option Safer memory give-back, on by default: it may prevent the rare crash while a course loads. Tested 20 minutes at 60 fps with no crash."
+   },
+   "reports": [
+    133
+   ]
+  },
   {
    "id": "1.6.0-lm2hd-60fps",
    "version": "1.6.0",

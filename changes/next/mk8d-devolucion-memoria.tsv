@@ -1,0 +1,9 @@
+games	0100152000022000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	133
+es	Nueva opción Devolución de memoria más segura, encendida por defecto: puede evitar el cierre poco frecuente al cargar una pista. Probado 20 minutos a 60 fps sin cierres.
+pt	Nova opção Devolução de memória mais segura, ligada por padrão: pode evitar o fechamento raro ao carregar uma pista. Testado 20 minutos a 60 fps sem fechamentos.
+en	New option Safer memory give-back, on by default: it may prevent the rare crash while a course loads. Tested 20 minutes at 60 fps with no crash.
+source	DM_VK_GIVEBACK_ATOMIC (vka_mem.c unplace, vka_gbmove.h) as a game option recommended on; Fold6 test 2026-12-21: 12,384 give-backs all moved
