@@ -2,31 +2,31 @@
 
 ## 1.5.8 (sin publicar)
 
-**Resumen:** los juegos de 3DS ya salen en Todas las consolas y se pueden jugar desde ahí; puedes reportar juegos de GameCube, Wii, Wii U y 3DS; más textos en español y portugués.
+**Resumen:** los juegos de 3DS ya salen en Todas las consolas; puedes reportar juegos de GameCube, Wii, Wii U y 3DS; arreglos en Super Mario 3D All-Stars, Super Mario Galaxy y Pikmin 3 Deluxe.
 
 ### Nuevo
-- **Reportar juegos de GameCube, Wii, Wii U y 3DS:** en Todas las consolas, la página del juego tiene **Reportar este juego**, como en Switch: qué pasó, estrellas, y se envía sin cuenta. Lleva la consola y la versión del emulador; no lleva nombres de archivos ni carpetas.
-- **Reportar desde el menú de pausa:** mientras juegas a GameCube, Wii, Wii U o 3DS, el menú del emulador tiene **Reportar este juego**. Abre el mismo reporte encima del juego; al terminar o cancelar, vuelves al juego.
-- **Más textos traducidos:** la pantalla de actualización (incluido el botón para omitir una versión), los avisos de partidas, los controles táctiles, la cola de preparación, la información en pantalla, la autoprueba gráfica y la lista de versiones del acompañante.
+- **Reportar juegos de GameCube, Wii, Wii U y 3DS:** desde la página del juego en Todas las consolas o desde el menú de pausa del emulador, como en Switch. Lleva la consola y la versión del emulador, sin nombres de archivos ni carpetas.
+- **Temperatura del teléfono en la información en pantalla:** ahora es la de la carcasa (o la de la batería), no la de la parte más caliente del procesador, que sube a 80-85 °C unos segundos al cargar aunque el teléfono esté fresco. Naranja desde 40 °C, rojo desde 45 °C.
+- **Más textos traducidos:** actualización, avisos de partidas, controles táctiles, cola de preparación, información en pantalla y autoprueba gráfica.
 
 ### Arreglos
-- **3DS en Todas las consolas:** la lista no mostraba los juegos de 3DS (decía «Ábrela para ver tus juegos» aunque ya la hubieras abierto) y los archivos .cia no salían nunca. Ahora salen con su nombre real y su carátula, y **Jugar** los abre en el emulador. Los títulos instalados dentro del emulador (como Checkpoint) siguen abriéndose desde la lista del propio 3DS.
-- **Pikmin 3 Deluxe se cerraba al crear la partida** («no room below 4 GB for a thread's stack»): los juegos de 32 bits ya reutilizan la memoria que el emulador usa por su cuenta y, si falta, toman la que el juego deja libre. Si aun así se cierra, el registro dice qué ocupa la memoria. Probado en un Galaxy Z Fold6: crea la partida y empieza la Historia a 30 fps, la velocidad del propio juego.
-- **Super Mario Sunshine (Super Mario 3D All-Stars) se cerraba al empezar:** el juego prepara su menú de pausa como una página web, y la app no tiene navegador. Ahora la página se da por cargada y, al pausar, el juego sigue con tus ajustes de cámara como estaban. El menú de pausa del juego todavía no se ve.
-- **Super Mario 64 (Super Mario 3D All-Stars) se cerraba al elegirlo en el menú:** con un driver Turnip faltaban funciones de Vulkan que el juego no pide pero Android y la app sí usan. Ahora la app las pide; también debería arreglar Kingdom Hearts con Turnip.
-- **Super Mario 64 se cerraba tras unos segundos de juego con Turnip:** el juego suelta las texturas que ya no usa de una forma que Turnip no recupera, y se quedaba sin espacio para texturas nuevas. Ahora ese espacio se recupera, como en la consola.
-- **Super Mario 3D All-Stars, al elegir Super Mario Galaxy:** el aviso salía en inglés y te pedía agregar los archivos del juego y prepararlo, algo que no lo arreglaba. Ahora sale en tu idioma y dice la verdad: el Super Mario Galaxy de esta colección todavía no es compatible con la app (está hecho de una forma que la app aún no puede correr); Super Mario 64 y Super Mario Sunshine sí. Los demás avisos al cambiar de juego dentro de una colección también salen en español y portugués.
-- **Reportar una preparación que no terminó:** la tarjeta de la preparación y la página de un juego sin preparar tienen **Enviar reporte**, con tu texto y el registro de la preparación. Un nombre de archivo en tu texto ya no borra la frase entera.
-- **FIFA 23 Legacy Edition:** la preparación no encontraba ningún shader (arreglo sin probar).
+- **3DS en Todas las consolas:** los juegos de 3DS y los .cia no salían. Ahora salen con su nombre y carátula, y **Jugar** los abre en el emulador.
+- **Pikmin 3 Deluxe se cerraba al crear la partida:** los juegos de 32 bits ya encuentran la memoria que necesitan. Probado: llega a la Historia a 30 fps.
+- **Super Mario Sunshine (3D All-Stars) se cerraba al empezar:** el juego prepara su menú de pausa como una página web; ahora se da por cargada. El menú de pausa aún no se ve.
+- **Super Mario 64 (3D All-Stars) se cerraba con Turnip:** al elegirlo y tras unos segundos de juego. Probado dentro de un nivel.
+- **Super Mario Galaxy:** vuelven los cuadros de diálogo que faltaban, como el del pingüino surfista.
+- **3D All-Stars, al elegir Super Mario Galaxy:** el aviso ahora sale en tu idioma y explica que ese Galaxy aún no es compatible; Super Mario 64 y Sunshine sí.
+- **Reportar una preparación que no terminó:** su tarjeta tiene **Enviar reporte**, con tu texto y el registro. Un nombre de archivo en tu texto ya no borra la frase.
+- **FIFA 23 Legacy Edition:** la preparación ya encuentra los shaders (con **Probar de todos modos**). El juego todavía se cierra al empezar.
 
 ### Por probar
-Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land y Super Mario Advance 4 (.cia) en Todas las consolas con su carátula, la página y **Jugar** (3D Land arranca); **Reportar este juego** con Mario Kart: Double Dash!! hasta la vista previa (no se envió); la pantalla de actualización en español; Super Mario Sunshine desde el menú de Super Mario 3D All-Stars (arranca y corre la escena de entrada a 30 fps); el aviso nuevo al elegir Super Mario Galaxy, con **Volver a Super Mario 3D All-Stars**; **Reportar este juego** desde el menú de pausa de GameCube, Wii U y 3DS hasta la vista previa (no se envió); Pikmin 3 Deluxe hasta la Historia; Super Mario 64 dentro de un nivel con Balemuni. Lo demás todavía no:
-- Juegos de 3DS en .3ds o .cci: si los usas, cuéntanos.
-- **Reportar este juego** desde el menú de pausa de un juego de Wii, y en portugués.
+Ya probado en un Galaxy Z Fold6: lo marcado arriba, 3D Land y Advance 4 (.cia) desde Todas las consolas, reportes desde la pausa de GameCube, Wii U y 3DS, y Kingdom Hearts (tercer juego) con Turnip Balemuni a 60 fps. Lo demás todavía no:
+- Juegos de 3DS en .3ds o .cci, y reportar desde la pausa de Wii.
 - Super Mario Sunshine más allá de la escena de entrada.
 
 ### Problemas conocidos
-- Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan: el emulador de 3DS no los admite. Al tocar **Jugar** en uno, la app ahora te lo explica en vez de abrir el emulador y cerrarse.
+- Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan; la app ahora lo explica al tocar **Jugar**.
+- FIFA 23 Legacy Edition se cierra al empezar; lo estamos investigando.
 
 ## 1.5.7 (2026-12-21)
 
