@@ -129,6 +129,13 @@ class Files(unittest.TestCase):
         with self.assertRaises(H.Bad):
             H.release('1.5.5', None, self.ch, out=out)
 
+    def test_release_other_version_undated(self):
+        out = io.StringIO()
+        with self.assertRaises(H.Bad):   # next/ is 1.5.5's: releasing 1.5.4 must not take its fragments
+            H.release('1.5.4', '2026-12-21', self.ch, out=out)
+        self.assertTrue((self.ch / 'next' / 'juegos.tsv').is_file())
+        self.assertEqual(H.versions(self.ch)[0], ('1.5.5', '-'))
+
     def test_check_fails(self):
         H.write_fragment(self.ch / 'next' / 'mal.tsv', dict(GOOD, es='De Asterwake.'))
         out = io.StringIO()

@@ -100,7 +100,7 @@ Hay 8 agentes y 7 skills en `.claude/`, creados con `CLAUDE_AGENT_UPGRADE.md` el
 
 ### Paso 2: menos trabajo por versión
 
-1. `release.ps1` llama a `history.py release X.Y.Z`, para no hacerlo a mano.
+1. [x] `release.ps1` llama a `history.py release X.Y.Z` (con la fecha del changelog) y a `build`, y se detiene para el commit: ya no se hace a mano.
 2. Las notas cortas (`<es-419>`, `<pt-BR>`, `<en-US>`) se generan desde el changelog.
 3. La página de compatibilidad muestra también el historial de cada juego (`history.json`), gratis en el mismo Worker.
 4. Historial por juego para GameCube/Wii, Wii U y 3DS.

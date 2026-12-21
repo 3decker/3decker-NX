@@ -26,7 +26,9 @@ pushed or uploaded.
    ```
    .\tools\release\release.ps1 -Version <version> -PackStage <builder stage folder>
    ```
-   It checks a clean work tree, a free tag, the changelog heading, the issue forms, the changelog entry's notes (`lint_notes.py`); runs the forms, Settings sections, exit notice and notes lint tests; builds the
+   If `changes/versions.tsv` still has `<version>` without a date (or `changes/next/` has fragments), it first does the history's release step itself:
+   `history.py release <version> --date <the changelog's date>` and `history.py build`, then stops so you commit `changes/` and the APK's `history.tsv` and
+   `history.json`; run it again after the commit. Then it checks a clean work tree, a free tag, the changelog heading, the issue forms, the changelog entry's notes (`lint_notes.py`); runs the forms, Settings sections, exit notice and notes lint tests; builds the
    standard, Legacy and Mali APKs (first checking that the Dolphin, Cemu and Azahar AARs and the Switch 2 module are there, since the build leaves a
    missing engine out without an error); and checks each one's version, signature (apksigner must pass, one signer, the release certificate's full
    SHA-256, `-CertSha256`), changelog entry, every engine's native libraries (`check_apk_libs.py`, `expected_libs.tsv`) and dead bytes (`check-apk-holes.py`).

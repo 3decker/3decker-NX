@@ -5,7 +5,8 @@
 
 .DESCRIPTION
   Without -Publish it only checks and builds (a dry run): nothing is tagged, pushed or uploaded.
-    1. The work tree is clean, the tag vX.Y.Z does not exist here or on GitHub, the in-app changelog has "## X.Y.Z (<date>)" (not "sin publicar"),
+    1. Each game's history: while changes/versions.tsv has X.Y.Z without a date, it runs tools/history/history.py release X.Y.Z (with the
+       changelog's date) and build, then stops for you to commit them. Then: the work tree is clean, the tag vX.Y.Z does not exist here or on GitHub, the in-app changelog has "## X.Y.Z (<date>)" (not "sin publicar"),
        the issue forms list X.Y.Z as the newest (peanuts/scripts/issue_forms.py --check), and the changelog's X.Y.Z entry passes
        tools/release/lint_notes.py (with -Publish, the -Notes file too: docs/release-notes-template.md).
     2. The tests: issue forms, Settings sections, the exit notice, the notes lint.
@@ -82,6 +83,31 @@ Set-Location $root
 # ---- 1. Before anything
 Step "Checks before building $Version"
 if ($Force -and $Publish) { Fail '-Force is for dry runs only' }
+$py = (Get-Command python -ErrorAction SilentlyContinue).Source
+if (-not $py) { Fail 'python not found' }
+# 3DECKER-NX: each game's history (changes/): while versions.tsv still has "$Version<TAB>-" (or next/ has fragments), the release step is done here,
+# not by hand: history.py release moves changes/next/ to changes/$Version/ with the changelog's date, build writes the APK's history.tsv and .json.
+# Then it stops for the commit, so the work tree check below and the APKs see the dated history. The next version is opened by the first fragment after it.
+$vtsv = Join-Path $root 'changes\versions.tsv'
+$undated = (Test-Path $vtsv) -and ((Get-Content $vtsv -Encoding UTF8) -match "^$([regex]::Escape($Version))\t-\s*$")
+$pending = @(Get-ChildItem (Join-Path $root 'changes\next') -Filter *.tsv -ErrorAction SilentlyContinue).Count
+if ($undated -or $pending) {
+  $cl = Get-Content (Join-Path $app 'src\main\assets\3decker-nx\changelog-versions.md') -Raw -Encoding UTF8
+  $d = [regex]::Match($cl, "(?m)^## $([regex]::Escape($Version)) \((\d{4}-\d{2}-\d{2})\)")
+  if ($Force) {
+    Write-Host "  (-Force) the history of $Version is not released yet ($pending fragments in changes/next): a real run releases it" -ForegroundColor Yellow
+  } elseif (-not $d.Success) {
+    Fail "the history of $Version is not released yet and the changelog has no '## $Version (YYYY-MM-DD)' heading: put the release date there first"
+  } else {
+    cmd /c "`"$py`" -I tools/history/history.py release $Version --date $($d.Groups[1].Value) 2>&1"
+    if ($LASTEXITCODE -ne 0) { Fail "history.py release $Version failed (above)" }
+    cmd /c "`"$py`" -I tools/history/history.py build 2>&1"
+    if ($LASTEXITCODE -ne 0) { Fail 'history.py build failed (above)' }
+    git status --short -- changes android/app/src/main/assets/3decker-nx/history.tsv android/app/src/main/assets/3decker-nx/history.json
+    Write-Host "  history of $Version released, dated $($d.Groups[1].Value)" -ForegroundColor Green
+    Fail "commit the history above (git add changes android/app/src/main/assets/3decker-nx/history.tsv android/app/src/main/assets/3decker-nx/history.json), then run this again"
+  }
+}
 function Check($bad, $why) { if ($bad) { if ($Force) { Write-Host "  (-Force) $why" -ForegroundColor Yellow; return $false } else { Fail $why } }; return $true }
 if (Check (git status --porcelain) 'the work tree has changes: commit or set them aside first') { Ok 'work tree clean' }
 $remoteTag = cmd /c "git ls-remote --tags origin refs/tags/$tag 2>nul"
@@ -91,8 +117,6 @@ $changelog = Get-Content (Join-Path $app 'src\main\assets\3decker-nx\changelog-v
 $head = [regex]::Match($changelog, "(?m)^## $([regex]::Escape($Version)) \(([^)]*)\)")
 if (-not $head.Success) { Fail "the changelog has no '## $Version (<date>)' heading" }
 if (Check ($head.Groups[1].Value -match 'sin publicar|unreleased') "the changelog still says '$($head.Groups[1].Value)' for ${Version}: put the release date there") { Ok "changelog: $($head.Value)" }
-$py = (Get-Command python -ErrorAction SilentlyContinue).Source
-if (-not $py) { Fail 'python not found' }
 cmd /c "`"$py`" -I peanuts/scripts/issue_forms.py --check 2>&1"
 $formsOk = Check ($LASTEXITCODE -ne 0) 'the issue forms are not up to date: run python peanuts/scripts/issue_forms.py and commit them'
 # 3DECKER-NX: the notes players read (docs/release-notes-template.md): no other app names, internal switch names, hashes, source file names or code

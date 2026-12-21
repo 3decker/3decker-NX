@@ -513,6 +513,9 @@ def release(version, date=None, root=CHANGES, out=sys.stdout):
     vs = versions(root)
     if any(v == version and d != '-' for v, d in vs):
         raise Bad(f'{version} is already published in versions.tsv')
+    other = [v for v, d in vs if d == '-' and v != version]
+    if other:   # next/ holds that version's changes: dating this one instead would file them under the wrong version
+        raise Bad(f'versions.tsv has {other[0]} without a date, not {version}: is {version} the version being released?')
     dst.mkdir(parents=True, exist_ok=True)
     moved = 0
     for f in sorted(src.glob('*.tsv')) if src.is_dir() else []:

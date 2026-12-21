@@ -4,7 +4,9 @@ What was worked on for each game, for players: the game page's card "Lo que se h
 One small fragment per change, written once; `tools/history/history.py build` makes the APK's `history.tsv` (and `history.json` for the web) from them.
 
 - `next/<slug>.tsv`: the changes of the version not published yet. `versions.tsv` lists every version, newest first, with its date (`-` for that one).
-- `X.Y.Z/<slug>.tsv`: a published version's changes. `history.py release X.Y.Z` moves `next/` there and dates it.
+- `X.Y.Z/<slug>.tsv`: a published version's changes. `history.py release X.Y.Z` moves `next/` there and dates it;
+  `tools/release/release.ps1` runs it (and `build`) itself, with the changelog's date, and stops for the commit. The next version gets its `X.Y.Z<TAB>-` line
+  with the first fragment after a release.
 
 Every change that affects how a game runs (its profile in `dm/games/<id>/` or `s2/dm/games/<id>/`, a new profile, an engine fix made for a game's
 report) adds a fragment:
