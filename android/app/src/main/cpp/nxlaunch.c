@@ -92,6 +92,9 @@ void nxhost_fps_hold60_set(int on);   // hle_fpslock.c: a steps framework held a
 #pragma weak nxhost_ctrl_button
 #pragma weak nxhost_exec_program_callback
 #pragma weak nxhost_save_failed_callback
+#pragma weak nxhost_web_callback   // PEANUTS: offline web pages (hle_web_session.c)
+#pragma weak nxhost_web_read
+#pragma weak nxhost_web_event
 
 // ---- Log: the host's stdout and stderr go straight into the log file (nothing is lost when the process dies), and a thread copies new lines to logcat ----
 // At the end of the file the thread sleeps until the file is written (inotify IN_MODIFY), not on a 20 ms timer: the timer woke it 50 times a second for the whole game,
@@ -357,6 +360,50 @@ static void save_failed_setup(JNIEnv *env) {
     g_sf_class = (*env)->NewGlobalRef(env, k); g_sf_show = m;
     nxhost_save_failed_callback(save_failed, NULL);
 }
+// ---- PEANUTS: offline web pages (nxhost_web_callback; hle_web_session.c): WebApplet.op loads, shows, messages, ends or drops the game's page on the UI thread
+// and returns at once, on a thread of this shim attached for the call while the host thread waits (as the controller applet's). The page's files come from
+// Native.webRead and what it does goes back through Native.webEvent ----
+static jclass g_wa_class; static jmethodID g_wa_op;
+typedef struct { int op; const char *a, *b; int r; } web_req;
+static void *web_thread(void *p) {
+    web_req *q = p; JNIEnv *env = NULL; q->r = -1;
+    JavaVMAttachArgs a = {JNI_VERSION_1_6, "nxweb", NULL};
+    if ((*g_vm)->AttachCurrentThread(g_vm, &env, &a) != JNI_OK) { fprintf(stderr, "[RED] [nxlaunch] web page: cannot attach to the VM\n"); return NULL; }
+    jbyteArray ja = q->a ? jbytes(env, q->a) : NULL, jb = q->b ? jbytes(env, q->b) : NULL;
+    q->r = (*env)->CallStaticIntMethod(env, g_wa_class, g_wa_op, (jint)q->op, ja, jb);
+    if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionDescribe(env); (*env)->ExceptionClear(env); fprintf(stderr, "[RED] [nxlaunch] web page: WebApplet.op threw\n"); q->r = -1; }
+    (*g_vm)->DetachCurrentThread(g_vm);
+    return NULL;
+}
+static int web_op(void *ctx, int op, const char *a, const char *b) {
+    (void)ctx; web_req q = {op, a, b, -1}; pthread_t t;
+    int e = pthread_create(&t, NULL, web_thread, &q);
+    if (e) { fprintf(stderr, "[RED] [nxlaunch] web page: cannot start its thread: %s\n", strerror(e)); return -1; }
+    pthread_join(t, NULL);
+    return q.r;
+}
+static void web_setup(JNIEnv *env) {
+    if (!nxhost_web_callback) return;
+    jclass k = (*env)->FindClass(env, "dev/nxnative/android/WebApplet");
+    jmethodID m = k ? (*env)->GetStaticMethodID(env, k, "op", "(I[B[B)I") : NULL;
+    if (!m || (!g_vm && (*env)->GetJavaVM(env, &g_vm) != JNI_OK)) { (*env)->ExceptionClear(env); fprintf(stderr, "[RED] [nxlaunch] web page: no WebApplet.op: the host answers the game on its own\n"); return; }
+    g_wa_class = (*env)->NewGlobalRef(env, k); g_wa_op = m;
+    nxhost_web_callback(web_op, NULL);
+}
+JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_Native_webRead(JNIEnv *env, jclass cls, jstring rel) {   // a file of the page's, null when it is not there
+    (void)cls; if (!nxhost_web_read || !rel) return NULL;
+    char *r = jstr(env, rel); size_t n = 0; uint8_t *b = nxhost_web_read(r, &n); free(r);
+    if (!b) return NULL;
+    jbyteArray a = n <= 0x7fffffff ? (*env)->NewByteArray(env, (jsize)n) : NULL;
+    if (a && n) (*env)->SetByteArrayRegion(env, a, 0, (jsize)n, (const jbyte *)b);
+    free(b); return a;
+}
+JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_webEvent(JNIEnv *env, jclass cls, jint kind, jint reason, jbyteArray data) {   // UTF-8 bytes
+    (void)cls; if (!nxhost_web_event) return;
+    jsize n = data ? (*env)->GetArrayLength(env, data) : 0; char *d = malloc((size_t)n + 1); if (!d) return;
+    if (n) (*env)->GetByteArrayRegion(env, data, 0, n, (jbyte *)d);
+    d[n] = 0; nxhost_web_event(kind, reason, d); free(d);
+}
 static void ctrl_setup(JNIEnv *env) {
     if (!nxhost_ctrl_callback) { fprintf(stderr, "[nxlaunch] controller applet: not in this host (it answers at once)\n"); return; }
     jclass k = (*env)->FindClass(env, "dev/nxnative/android/CtrlScreen");
@@ -446,6 +493,7 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_start(JNIEnv *env, jclas
     ctrl_setup(env);
     exec_program_setup(env);
     save_failed_setup(env);
+    web_setup(env);   // PEANUTS
     pthread_attr_t a; pthread_attr_init(&a); pthread_attr_setstacksize(&a, HOST_STACK);
     pthread_t t; int r = pthread_create(&t, &a, host_thread, NULL); pthread_attr_destroy(&a);
     if (r) { fprintf(stderr, "[nxlaunch] cannot start the host thread: %s\n", strerror(r)); return -3; }

@@ -406,6 +406,17 @@ int android_user_select(const char *const *names, const int *offered, int n, int
     return r;
 }
 
+// ---- PEANUTS: offline web page: the launcher's WebView (WebApplet.java through nxlaunch.c); each call is short, the page's events come back through nxhost_web_event ----
+static nxhost_web_fn _Atomic g_web_fn; static void *_Atomic g_web_ctx;
+void nxhost_web_callback(nxhost_web_fn fn, void *ctx) {
+    atomic_store(&g_web_ctx, ctx); atomic_store(&g_web_fn, fn);
+    LOG("input: offline web pages go to the launcher's WebView%s", fn ? "" : " (none: the host answers on its own)");
+}
+int android_web(int op, const char *a, const char *b) {
+    nxhost_web_fn fn = atomic_load(&g_web_fn);
+    return fn ? fn(atomic_load(&g_web_ctx), op, a, b) : -2;
+}
+
 // ---- Controller applet: the join screen (pad_join.h), drawn by the launcher (CtrlScreen.java), fed here by the pad keys (nxhost_input_key) and the screen's buttons ----
 static nxhost_ctrl_fn _Atomic g_ctrl_fn; static void *_Atomic g_ctrl_ctx;
 void nxhost_ctrl_callback(nxhost_ctrl_fn fn, void *ctx) {

@@ -38,6 +38,13 @@ int front_user_select(const char *const *names, const int *offered, int n, int d
 // blocks until it ends; the joined controllers are then the game's players (dm_pad_players). 1 OK with *count players, 0 canceled, -2 when the front end has no join screen
 // (the host then answers at once with the controllers already connected). Android: the launcher's screen (front_android.c); elsewhere a weak default returns -2
 int front_controller_support(const void *arg, int *count);   // arg: a const ctrl_arg *
+// PEANUTS: offline web page (nn::web::OfflineWebSession, hle_web_session.c): the front end shows the title's own page (its HtmlDocument files, read back with
+// nxhost_web_read) over the game. FRONT_WEB_LOAD a = the document path with its query (from html-document/), b = the URL the host answers when the page closes
+// without a choice: the page loads hidden; APPEAR shows it; SEND a = a message to the page; EXIT asks the page to end (it ends as RequestExit); CLOSE hides and
+// drops it (the session is over). What the page does comes back through nxhost_web_event. 1 taken, -1 refused, -2 when the front end shows no pages (the host
+// then answers on its own, as before); never blocks on the page. Android: the launcher's WebView (front_android.c); elsewhere a weak default returns -2
+enum { FRONT_WEB_LOAD = 0, FRONT_WEB_APPEAR = 1, FRONT_WEB_SEND = 2, FRONT_WEB_EXIT = 3, FRONT_WEB_CLOSE = 4 };
+int front_web(int op, const char *a, const char *b);
 
 // Early start of host loading (main.c): reading the NSO / relocation / forced takeover / prefetch start are moved to a background thread, in parallel with the front end (UIKit launch chain, Metal view);
 // the dm_main / main called afterwards waits for it to finish. For call timing and preconditions see the comments in main.c (set DM_ROMFS and the other environment variables and the cwd first; arguments identical item by item to those of the later main).

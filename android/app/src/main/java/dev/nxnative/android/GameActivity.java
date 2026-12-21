@@ -217,6 +217,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }   // PEANUTS
         TextInput.screen(this);
         CtrlScreen.screen(this);   // the controller applet's join screen shows on this screen (again, when the game was waiting on it as the screen was recreated)
+        WebApplet.screen(this);   // PEANUTS: a game's offline web page (Super Mario 3D All-Stars' pause menus) shows on this screen
         UserPicker.screen(this);   // the user selector shows on this screen, as the input box   // the keyboard applet's input box shows on this screen (again, when the game was waiting on it as the screen was recreated)
         // The host starts once per process. A screen created again while it runs (Android recreated the activity: "Don't keep activities", a font or language
         // change while in the background) takes its window over; a screen restored into a new process (Android ended the old one while it was in the background)
@@ -1601,6 +1602,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         TextInput.gone(this);
         UserPicker.gone(this);
         CtrlScreen.gone(this);
+        WebApplet.gone(this);   // PEANUTS
         ui.removeCallbacksAndMessages(null);
         if (rumble != null) rumble.stopAll();
         if (padMotion != null) { padMotion.release(); padMotion = null; }
@@ -2365,6 +2367,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             return took || super.dispatchKeyEvent(e);
         }
         if (gamepad(e.getSource()) && panelKeys.contains(k)) { if (up) panelKeys.remove(k); return true; }
+        if (gamepad(e.getSource()) && WebApplet.key(e)) return true;   // PEANUTS: a game's offline web page shows: the controller moves through it
         if (paused && gamepad(e.getSource())) {   // paused: A or Start continues; no pad key reaches the game
             if (e.getAction() == KeyEvent.ACTION_UP && (e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_A || e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_START)) unpause();
             return true;
@@ -2405,6 +2408,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (dev.peanuts.build.ShaderCapture.active(this)) return true;   // PEANUTS: no gameplay input during preparation
         if (InGamePanel.menuMotion(this, e)) return true;   // PEANUTS: the stick moves the game menu's selection
         if (panel != null && panel.isOpen() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) return panel.padMotion(e);   // the panel's, never the game's
+        if (WebApplet.motion(e)) return true;   // PEANUTS: a game's offline web page shows: the stick moves through it
         if (!input || panel.isOpen() || paused || (e.getSource() & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK || e.getAction() != MotionEvent.ACTION_MOVE || e.getDevice() == null)
             return super.onGenericMotionEvent(e);
         int[] have = axesOf(e.getDevice(), e.getSource());
@@ -2419,7 +2423,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     /** Back (the phone's button or its edge swipe) opens and closes the in-game panel, which has Stop; while the controller applet's join screen shows, it cancels that */
     @SuppressWarnings("deprecation")
-    @Override public void onBackPressed() { if (prewarmCover != null) return; /* PEANUTS: Preparing shaders has its own Close; the panel is under it */ if (dev.peanuts.build.ShaderCapture.active(this)) { dev.peanuts.build.ShaderCapture.cancel(this); return; } /* PEANUTS: Back cancels preparation */ if (panel != null && !panel.isOpen() && CtrlScreen.back()) return; if (panel != null) InGamePanel.back(this); /* PEANUTS: the game menu, or one step back in the quick menu (InGamePanel) */ else end(); }
+    @Override public void onBackPressed() { if (prewarmCover != null) return; /* PEANUTS: Preparing shaders has its own Close; the panel is under it */ if (dev.peanuts.build.ShaderCapture.active(this)) { dev.peanuts.build.ShaderCapture.cancel(this); return; } /* PEANUTS: Back cancels preparation */ if (panel != null && !panel.isOpen() && CtrlScreen.back()) return; if (panel != null && !panel.isOpen() && WebApplet.back()) return; /* PEANUTS: a game's offline web page */ if (panel != null) InGamePanel.back(this); /* PEANUTS: the game menu, or one step back in the quick menu (InGamePanel) */ else end(); }
 
     // For CtrlScreen: the view tree it goes into (under the in-game panel); whether the on-screen controls may take player 1 (they are not Off, and the device has
     // no controls of its own, as a phone); the on-screen controls kept shown beside controllers while they are player 1

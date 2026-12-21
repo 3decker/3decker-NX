@@ -96,6 +96,17 @@ NXHOST_API int nxhost_ctrl_state(char *buf, int n);
 enum { NXHOST_CTRL_CANCEL = 0, NXHOST_CTRL_OK = 1, NXHOST_CTRL_JOIN_TOUCH = 2 };
 NXHOST_API void nxhost_ctrl_button(int what);
 int android_controller_support(const void *arg, int *count);   // host-internal (front_android.c): -2 without a callback
+// ---- PEANUTS: offline web page (nn::web::OfflineWebSession, hle_web_session.c; front.h front_web) ----
+// Optional. fn(ctx, op, a, b) with op one of FRONT_WEB_* (front.h): the launcher loads the title's page hidden, shows it, hands it a message, asks it to end, or
+// drops it; a short call each (the launcher does the work on its own thread), 1 taken. The launcher reads the page's files with nxhost_web_read and says what the
+// page did with nxhost_web_event (both in hle_web_session.c). Without a callback the host answers the game on its own (no page shown)
+typedef int (*nxhost_web_fn)(void *ctx, int op, const char *a, const char *b);
+NXHOST_API void nxhost_web_callback(nxhost_web_fn fn, void *ctx);
+int android_web(int op, const char *a, const char *b);   // host-internal (front_android.c): -2 without a callback
+// A file of the page's (rel: from html-document/, no query): malloc'd (free it), its size in *len; NULL when it is not there or the path leaves the pages
+NXHOST_API uint8_t *nxhost_web_read(const char *rel, size_t *len);
+// What the page did: kind 0 a message (data), 1 it ended (reason: an OfflineExitReason, 0 closed without a choice; data: its last URL), 2 it cannot show (data: why)
+NXHOST_API void nxhost_web_event(int kind, int reason, const char *data);
 // ---- A save not written (front_save_failed, hle_fs.c) ----
 // Optional. The host calls fn(ctx, err) once a run, the first time a save commit is refused or a save mounts read-only (err = the first failing errno, ENOSPC = 28
 // for a full storage). It is called on the game thread while the save code holds its lock: fn must return at once and never call back into the host

@@ -269,6 +269,13 @@ $(B)/t_nup_lz4b: t_nup_lz4b.c ../nup_image.h ../nsp_toc.h ../romfs_image.h ../..
 .PHONY: nup-lz4b
 nup-lz4b: $(B)/t_nup_lz4b
 	$(B)/t_nup_lz4b
+
+# PEANUTS: offline web pages, a package's html/ folder (web_pages.h, nup_image.h "<selector>/html"; hle_web_session.c)
+$(B)/t_web: t_web.c ../web_pages.h ../nup_image.h ../nsp_toc.h ../romfs_image.h ../../peanuts/import/nx_crypto.c $(B)/zstddec.o | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -DDM_NUP_ZSTD -I.. -o $@ t_web.c ../../peanuts/import/nx_crypto.c $(B)/zstddec.o -lpthread
+
+web: $(B)/t_web
+	$(B)/t_web
 # Manual check of the NUP reader against a real dump (not in run): build/t_nup_dump <file>.nup:<selector> <RomFS folder>
 $(B)/t_nup_dump: t_nup_dump.c t_fs_stub.c ../hle_fs.c ../save_sync.c ../hle_bigstack.c ../nup_image.h ../nsp_toc.h ../romfs_image.h $(B)/zstddec.o $(GAME_H) | $(B)
 	$(CLANG) -O2 -Wno-unused-function -DDM_NUP_ZSTD -I.. $(GINC) -o $@ t_nup_dump.c t_fs_stub.c ../hle_bigstack.c ../save_sync.c $(B)/zstddec.o

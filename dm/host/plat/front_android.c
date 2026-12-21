@@ -31,6 +31,8 @@ int front_text_input(const char *title, const char *sub, const char *guide, cons
 int front_user_select(const char *const *names, const int *offered, int n, int def) { return android_user_select(names, offered, n, def); }
 // Controller applet (front.h): the launcher's join screen over the game (input_android.c, GameActivity's CtrlScreen); -2 without its callback (the host answers at once)
 int front_controller_support(const void *arg, int *count) { return android_controller_support(arg, count); }
+// PEANUTS: offline web page (front.h): the launcher's WebView over the game (input_android.c, GameActivity's WebApplet); -2 without its callback (the host answers on its own)
+int front_web(int op, const char *a, const char *b) { return android_web(op, a, b); }
 // Save not written (front.h; upstream ad8502790): the launcher's notice over the game (nxlaunch.c, GameActivity.saveFailed), once a run. hle_fs.c calls this on the
 // game thread with its path lock held, so nothing here waits: the callback only starts a thread of the launcher's. Each later refusal keeps its own log line
 static nxhost_save_failed_fn _Atomic g_sf_fn; static void *_Atomic g_sf_ctx; static atomic_int g_sf_told;

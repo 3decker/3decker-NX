@@ -172,7 +172,24 @@ static int nup_open_file(const char *file) {
 }
 
 
+// PEANUTS: a package's folder "name" (its root's child directory of that name: "html", the offline web pages the importer keeps beside exefs and romfs),
+// NUP_NONE when there is none or the tree is out of range
+static uint32_t nup_pkg_child(const uint8_t *toc, uint64_t o_dir, uint64_t o_kids, uint64_t nkids, uint64_t nd, const uint8_t *pool, uint64_t pool_size,
+                              uint32_t root, const char *name) {
+    if (root >= nd) return NUP_NONE;
+    const uint8_t *d = toc + o_dir + 0x18ull * root; uint64_t first = nup_u32(d + 8), cnt = nup_u32(d + 12); size_t L = strlen(name);
+    if (first > nkids || cnt > nkids - first) return NUP_NONE;
+    for (uint64_t j = 0; j < cnt; j++) {
+        uint32_t id = nup_u32(toc + o_kids + 4 * (first + j)); if (id >= nd) continue;
+        const uint8_t *r = toc + o_dir + 0x18ull * id; uint32_t no = nup_u32(r), nl = nup_u32(r + 4);
+        if (nl == L && (uint64_t)no + nl <= pool_size && !memcmp(pool + no, name, L)) return id;
+    }
+    return NUP_NONE;
+}
+
 // Opens spec as an image; NULL with errno set (EINVAL for a file that is not a valid NUP or a selector naming no package) and a reason in why.
+// PEANUTS: "<file>.nup:<selector>/html" (or "<file>.nup:html", the newest package's) opens that package's html/ folder in place of its RomFS: the title's
+// offline web pages (HtmlDocument, nximport.c add_html), html-document/<name>.htdocs/... (hle_web_session.c)
 static romfs_img *nup_image_open(const char *spec, char *why, size_t wn) {
     char file[1100], sel[128]; uint8_t sb[0x80]; uint8_t *toc = NULL; romfs_img *m = NULL; nup_aux *aux = NULL; uint32_t *queue = NULL; uint8_t *seen = NULL;
     int fd = -1, e = EINVAL; struct stat st;
@@ -215,6 +232,8 @@ static romfs_img *nup_image_open(const char *spec, char *why, size_t wn) {
 
     // The package
     int64_t pick = -1; uint32_t best_ver = 0; int want_kind = -1; uint64_t want_tid = 0; uint32_t want_ver = 0; int aoc = -1, want_prog = 0;
+    int html = 0;   // PEANUTS: the package's html/ folder, not its RomFS
+    { size_t sl = strlen(sel); if (!strcmp(sel, "html")) { html = 1; sel[0] = 0; } else if (sl >= 5 && !strcmp(sel + sl - 5, "/html")) { html = 1; sel[sl - 5] = 0; } }
     // PEANUTS: program/<n>/base and program/<n>/update/<version>: program n of a multi-program application, base and update packages of title ID + n
     // (peanuts-docs/development/android/NUP.md, Programs); base and update/<version> are program 0's
     if (!strncmp(sel, "program/", 8)) { char *e; long q = strtol(sel + 8, &e, 10); if (e == sel + 8 || *e != '/' || q < 1 || q > 15) NUP_BAD("bad program in selector \"%s\"", sel); want_prog = (int)q; memmove(sel, e + 1, strlen(e + 1) + 1);
@@ -230,7 +249,7 @@ static romfs_img *nup_image_open(const char *spec, char *why, size_t wn) {
     for (uint32_t i = 0; i < npk; i++) {
         const uint8_t *p = toc + o_pk + 0x40ull * i; uint8_t kind = p[0x18];
         if (kind >= 5) NUP_BAD("package %u: unknown kind %u", i, kind);
-        if (nup_u32(p + 0x10) == NUP_NONE) continue;   // no RomFS
+        if (html ? nup_pkg_child(toc, o_dir, o_kids, nkids, nd, pool, pool_size, nup_u32(p + 8), "html") == NUP_NONE : nup_u32(p + 0x10) == NUP_NONE) continue;   // no RomFS (PEANUTS: or no html/)
         uint64_t tid = nup_u64(p); uint32_t ver = nup_u32(p + 0x14);
         int prog = (int)(tid & 0xF) == own ? 0 : (int)(tid & 0xF);
         if (kind < 2 && prog != want_prog) continue;   // PEANUTS: another program's package
@@ -238,8 +257,8 @@ static romfs_img *nup_image_open(const char *spec, char *why, size_t wn) {
                                else if (kind == 0 && pick < 0) pick = i; }
         else if (kind == want_kind && (want_kind == 0 || (want_kind == 1 && ver == want_ver) || (want_kind == 2 && (aoc >= 0 ? (int)(tid & 0xfff) == aoc : tid == want_tid)))) { pick = i; break; }
     }
-    if (pick < 0) NUP_BAD("no package %s with a RomFS", sel[0] ? sel : "(update or base)");
-    uint32_t root = nup_u32(toc + o_pk + 0x40 * pick + 0x10);
+    if (pick < 0) NUP_BAD("no package %s with %s", sel[0] ? sel : "(update or base)", html ? "offline web pages (html/)" : "a RomFS");
+    uint32_t root = html ? nup_pkg_child(toc, o_dir, o_kids, nkids, nd, pool, pool_size, nup_u32(toc + o_pk + 0x40 * pick + 8), "html") : nup_u32(toc + o_pk + 0x40 * pick + 0x10);   // PEANUTS: html
     if (root >= nd) NUP_BAD("package romfs_dir out of range");
 
     // Breadth-first walk from the RomFS root: entry 0 is the root, each directory's children are one run of entries (romfs_image_open's shape)

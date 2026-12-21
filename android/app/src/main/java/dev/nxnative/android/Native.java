@@ -35,6 +35,10 @@ final class Native {
 
     /** A launcher line in the host's log. */
     static native void note(String line);
+    /** PEANUTS: a file of the running game's offline web page (rel: from html-document/; WebApplet), null when it is not there (nxlaunch.c, the host's nxhost_web_read) */
+    static native byte[] webRead(String rel);
+    /** PEANUTS: what the page did (the host's nxhost_web_event): kind 0 a message, 1 it ended (reason, its last URL), 2 it cannot show (why); data in UTF-8 */
+    static native void webEvent(int kind, int reason, byte[] data);
 
     /** PEANUTS: a Nextendo game token renewed during the run, for the host's next sign-in (dm/peanuts/net/pn_account.c); nothing in a host without online play. */
     static native void nextendoToken(String token);
