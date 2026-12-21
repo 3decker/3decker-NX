@@ -1055,3 +1055,256 @@ index 50e79a9..148ba6b 100644
              LOGI("hook_android_dlopen_ext: hook failed: failed to apply libgsl_alloc_hook!");
              return fallback();
          }
+diff --git a/src/Cafe/HW/Espresso/Interpreter/PPCInterpreterFPU.cpp b/src/Cafe/HW/Espresso/Interpreter/PPCInterpreterFPU.cpp
+index 2c99b84c..3afb2e42 100644
+--- a/src/Cafe/HW/Espresso/Interpreter/PPCInterpreterFPU.cpp
++++ b/src/Cafe/HW/Espresso/Interpreter/PPCInterpreterFPU.cpp
+@@ -236,7 +236,11 @@ void PPCInterpreter_FCTIWZ(PPCInterpreter_t* hCPU, uint32 Opcode)
+ 
+ 	double b = hCPU->fpr[frB].fpr;
+ 	uint64 v;
+-	if (b > (double)0x7FFFFFFF)
++	if (b != b) // 3DECKER: NaN -> 0x80000000 as on PPC (a cast gives 0 on ARM)
++	{
++		v = (uint64)0x80000000;
++	}
++	else if (b > (double)0x7FFFFFFF)
+ 	{
+ 		v = (uint64)0x7FFFFFFF;
+ 	}
+@@ -266,7 +270,11 @@ void PPCInterpreter_FCTIW(PPCInterpreter_t* hCPU, uint32 Opcode)
+ 
+ 	double b = hCPU->fpr[frB].fpr;
+ 	uint64 v;
+-	if (b > (double)0x7FFFFFFF)
++	if (b != b) // 3DECKER: NaN -> 0x80000000 as on PPC (a cast gives 0 on ARM)
++	{
++		v = (uint64)0x80000000;
++	}
++	else if (b > (double)0x7FFFFFFF)
+ 	{
+ 		v = (uint64)0x7FFFFFFF;
+ 	}
+diff --git a/src/Cafe/HW/Espresso/Recompiler/BackendAArch64/BackendAArch64.cpp b/src/Cafe/HW/Espresso/Recompiler/BackendAArch64/BackendAArch64.cpp
+index 2555101d..55d333bb 100644
+--- a/src/Cafe/HW/Espresso/Recompiler/BackendAArch64/BackendAArch64.cpp
++++ b/src/Cafe/HW/Espresso/Recompiler/BackendAArch64/BackendAArch64.cpp
+@@ -1253,7 +1253,13 @@ void AArch64GenContext_t::fpr_r_r(IMLInstruction* imlInstruction)
+ 
+ 	if (imlInstruction->operation == PPCREC_IML_OP_FPR_FLOAT_TO_INT)
+ 	{
+-		fcvtzs(gpReg<WReg>(imlRegR), fpReg<DReg>(imlRegA));
++		// 3DECKER: like x86 cvttsd2si and PPC, NaN becomes 0x80000000 (AArch64 fcvtzs gives 0)
++		WReg regR = gpReg<WReg>(imlRegR);
++		DReg regA = fpReg<DReg>(imlRegA);
++		fcvtzs(regR, regA);
++		mov(TEMP_GPR1.WReg, 0x80000000);
++		fcmp(regA, regA);
++		csel(regR, TEMP_GPR1.WReg, regR, Cond::VS);
+ 		return;
+ 	}
+ 	else if (imlInstruction->operation == PPCREC_IML_OP_FPR_INT_TO_FLOAT)
+@@ -1309,7 +1315,13 @@ void AArch64GenContext_t::fpr_r_r(IMLInstruction* imlInstruction)
+ 	}
+ 	else if (imlInstruction->operation == PPCREC_IML_OP_FPR_FCTIWZ)
+ 	{
+-		fcvtzs(regR, regA);
++		// 3DECKER: PPC fctiwz saturates to a 32-bit integer (NaN -> 0x80000000). fcvtzs on D registers converted to
++		// 64 bits, so out-of-range values kept wrong low bits, and NaN became 0. Match the x86 backend: 32-bit result, upper half zero.
++		fcvtzs(TEMP_GPR1.WReg, regA);
++		mov(TEMP_GPR2.WReg, 0x80000000);
++		fcmp(regA, regA);
++		csel(TEMP_GPR1.WReg, TEMP_GPR2.WReg, TEMP_GPR1.WReg, Cond::VS);
++		fmov(aliasAs<SReg>(regR), TEMP_GPR1.WReg);
+ 	}
+ 	else
+ 	{
+@@ -1608,11 +1620,13 @@ bool PPCRecompiler_generateAArch64Code(struct PPCRecFunction_t* PPCRecFunction,
+ 		return false;
+ 	}
+ 
++	const size_t codeSize = aarch64GenContext.getSize();
+ 	if (!aarch64GenContext.processAllJumps())
+ 	{
+ 		cemuLog_log(LogType::Recompiler, "PPCRecompiler_generateAArch64Code(): some jumps exceeded the +/-128MB offset.");
+ 		return false;
+ 	}
++	aarch64GenContext.setSize(codeSize);
+ 
+ 	aarch64GenContext.readyRE();
+ 
+diff --git a/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp b/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp
+index 6125c7da..7b91ffc9 100644
+--- a/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp
++++ b/src/Cafe/HW/Espresso/Recompiler/PPCRecompiler.cpp
+@@ -1,3 +1,4 @@
++#include <fstream>
+ #include "Cafe/HW/Espresso/Interpreter/PPCInterpreterInternal.h"
+ #include "PPCFunctionBoundaryTracker.h"
+ #include "PPCRecompiler.h"
+@@ -164,8 +165,28 @@ void PPCRecompiler_attemptEnter(PPCInterpreter_t* hCPU, uint32 enterAddress)
+ }
+ bool PPCRecompiler_ApplyIMLPasses(ppcImlGenContext_t& ppcImlGenContext);
+ 
++// 3DECKER debug: functions starting inside the ranges listed in <log folder>/norec.txt ("start end" in hex per line) stay interpreted
++static std::vector<std::pair<uint32, uint32>> s_noRecompileRanges;
++static void PPCRecompiler_loadNoRecompileRanges()
++{
++	s_noRecompileRanges.clear();
++	std::ifstream f(cemuLog_GetLogFilePath().parent_path() / "norec.txt");
++	std::string line;
++	while (std::getline(f, line))
++	{
++		uint32 a = 0, b = 0;
++		if (sscanf(line.c_str(), "%x %x", &a, &b) == 2 && b > a)
++			s_noRecompileRanges.emplace_back(a, b);
++	}
++	if (!s_noRecompileRanges.empty())
++		cemuLog_log(LogType::Force, "Recompiler: {} address ranges stay interpreted (norec.txt)", s_noRecompileRanges.size());
++}
++
+ PPCRecFunction_t* PPCRecompiler_recompileFunction(PPCFunctionBoundaryTracker::PPCRange_t range, std::set<uint32>& entryAddresses, std::vector<std::pair<MPTR, uint32>>& entryPointsOut, PPCFunctionBoundaryTracker& boundaryTracker)
+ {
++	for (auto& r : s_noRecompileRanges)
++		if (range.startAddress >= r.first && range.startAddress < r.second)
++			return nullptr;
+ 	if (range.startAddress >= PPC_REC_CODE_AREA_END)
+ 	{
+ 		cemuLog_log(LogType::Force, "Attempting to recompile function outside of allowed code area");
+@@ -716,6 +737,7 @@ void PPCRecompiler_init()
+     PPCRecompiler_initPlatform();
+     
+ 	cemuLog_log(LogType::Force, "Recompiler initialized");
++	PPCRecompiler_loadNoRecompileRanges();
+ 
+ 	ppcRecompilerEnabled = true;
+ 
+diff --git a/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp b/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp
+index e76a53fa..89e805d9 100644
+--- a/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp
++++ b/src/Cafe/HW/Espresso/Recompiler/PPCRecompilerImlGen.cpp
+@@ -975,7 +975,9 @@ bool PPCRecompilerImlGen_SUBFIC(ppcImlGenContext_t* ppcImlGenContext, uint32 opc
+ 	IMLReg regCa = PPCRecompilerImlGen_loadRegister(ppcImlGenContext, PPCREC_NAME_XER_CA);
+ 	IMLReg regTmp = PPCRecompilerImlGen_loadRegister(ppcImlGenContext, PPCREC_NAME_TEMPORARY + 0);
+ 	ppcImlGenContext->emitInst().make_r_r(PPCREC_IML_OP_NOT, regTmp, regA);
+-	ppcImlGenContext->emitInst().make_r_r_s32_carry(PPCREC_IML_OP_ADD, regD, regTmp, (sint32)imm + 1, regCa);
++	// imm + 1 wraps for imm == -1, which drops the carry. pass the +1 as input carry instead
++	ppcImlGenContext->emitInst().make_r_s32(PPCREC_IML_OP_ASSIGN, regCa, 1);
++	ppcImlGenContext->emitInst().make_r_r_s32_carry(PPCREC_IML_OP_ADD_WITH_CARRY, regD, regTmp, (sint32)imm, regCa);
+ 	return true;
+ }
+ 
+@@ -2505,7 +2507,7 @@ bool PPCRecompiler_decodePPCInstruction(ppcImlGenContext_t* ppcImlGenContext)
+ 				unsupportedInstructionFound = true;
+ 			break;
+ 		case 918: // STHBRX
+-			if (!PPCRecompilerImlGen_STORE_INDEXED(ppcImlGenContext, opcode, 16, false, true))
++			if (!PPCRecompilerImlGen_STORE_INDEXED(ppcImlGenContext, opcode, 16, false, false))
+ 				unsupportedInstructionFound = true;
+ 			break;
+ 		case 922:
+@@ -2703,8 +2705,21 @@ bool PPCRecompiler_decodePPCInstruction(ppcImlGenContext_t* ppcImlGenContext)
+ 		switch (PPC_getBits(opcode, 30, 5))
+ 		{
+ 		case 0:
+-			if (PPCRecompilerImlGen_FCMPU(ppcImlGenContext, opcode) == false)
++			// fcmpo (32) and mcrfs (64) are X-form and share the low 5 bits with fcmpu
++			switch (PPC_getBits(opcode, 30, 10))
++			{
++			case 0:
++				if (PPCRecompilerImlGen_FCMPU(ppcImlGenContext, opcode) == false)
++					unsupportedInstructionFound = true;
++				break;
++			case 32:
++				if (PPCRecompilerImlGen_FCMPO(ppcImlGenContext, opcode) == false)
++					unsupportedInstructionFound = true;
++				break;
++			default:
+ 				unsupportedInstructionFound = true;
++				break;
++			}
+ 			ppcImlGenContext->hasFPUInstruction = true;
+ 			break;
+ 		case 12:
+@@ -2765,11 +2780,6 @@ bool PPCRecompiler_decodePPCInstruction(ppcImlGenContext_t* ppcImlGenContext)
+ 		default:
+ 			switch (PPC_getBits(opcode, 30, 10))
+ 			{
+-			case 32:
+-				if (PPCRecompilerImlGen_FCMPO(ppcImlGenContext, opcode) == false)
+-					unsupportedInstructionFound = true;
+-				ppcImlGenContext->hasFPUInstruction = true;
+-				break;
+ 			case 40:
+ 				if (PPCRecompilerImlGen_FNEG(ppcImlGenContext, opcode) == false)
+ 					unsupportedInstructionFound = true;
+diff --git a/src/Cafe/OS/libs/coreinit/coreinit_MEM_ExpHeap.cpp b/src/Cafe/OS/libs/coreinit/coreinit_MEM_ExpHeap.cpp
+index 552a610f..04cc5d84 100644
+--- a/src/Cafe/OS/libs/coreinit/coreinit_MEM_ExpHeap.cpp
++++ b/src/Cafe/OS/libs/coreinit/coreinit_MEM_ExpHeap.cpp
+@@ -643,6 +643,10 @@ uint32 MEMResizeForMBlockExpHeap(MEMHeapHandle heap, void* memBlock, uint32 size
+ 				newSize = 0;
+ 		}
+ 	}
++	else
++	{
++		newSize = dataSize;
++	}
+ 
+ 	heap->ReleaseLock();
+ 
+diff --git a/src/Common/ExceptionHandler/ExceptionHandler_posix.cpp b/src/Common/ExceptionHandler/ExceptionHandler_posix.cpp
+index 28bfc038..9521bca2 100644
+--- a/src/Common/ExceptionHandler/ExceptionHandler_posix.cpp
++++ b/src/Common/ExceptionHandler/ExceptionHandler_posix.cpp
+@@ -15,6 +15,9 @@
+ 
+ #if BOOST_PLAT_ANDROID
+ #include <boost/stacktrace.hpp>
++#include <ucontext.h>
++#include <dlfcn.h>
++#include "Cafe/HW/MMU/MMU.h"
+ #endif
+ 
+ #if BOOST_OS_LINUX && !BOOST_PLAT_ANDROID
+@@ -93,6 +96,40 @@ void handlerDumpingSignal(int sig, siginfo_t *info, void *context)
+ 	}
+     CrashLog_WriteLine(fmt::format("Error: signal {}:", sig));
+ #if BOOST_PLAT_ANDROID
++#if defined(__aarch64__)
++	// 3decker: the unwinder stops at the signal frame, so log where the fault really happened
++	if (context)
++	{
++		ucontext_t* uc = (ucontext_t*)context;
++		uint64 pc = uc->uc_mcontext.pc;
++		uint64 faultAddr = (uint64)info->si_addr;
++		CrashLog_WriteLine(fmt::format("Fault address 0x{:016x} host PC 0x{:016x} LR 0x{:016x} SP 0x{:016x}", faultAddr, pc, (uint64)uc->uc_mcontext.regs[30], (uint64)uc->uc_mcontext.sp));
++		if (memory_base && faultAddr >= (uint64)memory_base && faultAddr < (uint64)memory_base + 0x100000000ULL)
++			CrashLog_WriteLine(fmt::format("Fault is in PPC address space: guest address 0x{:08x}", (uint32)(faultAddr - (uint64)memory_base)));
++		Dl_info dli{};
++		if (dladdr((void*)pc, &dli) && dli.dli_fname)
++			CrashLog_WriteLine(fmt::format("Host PC module {} +0x{:x} ({})", dli.dli_fname, pc - (uint64)dli.dli_fbase, dli.dli_sname ? dli.dli_sname : "?"));
++		else
++		{
++			CrashLog_WriteLine("Host PC is not in a loaded library (recompiled PPC code), code around it:");
++			const uint32* code = (const uint32*)(pc & ~3ULL);
++			for (int i = -48; i < 16; i += 8)
++			{
++				std::string line = fmt::format("{:016x}:", (uint64)(code + i));
++				for (int j = 0; j < 8; j++)
++					line += fmt::format(" {:08x}", code[i + j]);
++				CrashLog_WriteLine(line);
++			}
++		}
++		for (int i = 0; i < 31; i += 4)
++		{
++			std::string line;
++			for (int j = i; j < i + 4 && j < 31; j++)
++				line += fmt::format("x{:<2}={:016x} ", j, (uint64)uc->uc_mcontext.regs[j]);
++			CrashLog_WriteLine(line);
++		}
++	}
++#endif
+     CrashLog_WriteLine(to_string(boost::stacktrace::stacktrace()));
+ #else
+ 	void* backtraceArray[128];
