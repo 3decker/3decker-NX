@@ -1839,6 +1839,29 @@
    }
   },
   {
+   "id": "1.5.8-sm64-vulkan-1-0",
+   "version": "1.5.8",
+   "date": "-",
+   "games": [
+    "010049900F546000",
+    "010090C022978001",
+    "010090C022978002",
+    "010090C022978003",
+    "010090C022978004",
+    "010059D020C26000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse Super Mario 64 al elegirlo en el menú con un driver Turnip: el juego pide una versión antigua de Vulkan y en ella Turnip no ofrece funciones que Android y la app usan. Ahora la app pide una versión un poco más nueva. Lo mismo arregla el cierre al empezar de otros juegos que piden esa versión con Turnip.",
+    "pt": "Não deve mais fechar o Super Mario 64 ao escolhê-lo no menu com um driver Turnip: o jogo pede uma versão antiga do Vulkan e nela o Turnip não oferece funções que o Android e o app usam. Agora o app pede uma versão um pouco mais nova. Isso também corrige o fechamento ao começar de outros jogos que pedem essa versão com Turnip.",
+    "en": "Should no longer close when you pick Super Mario 64 in the menu with a Turnip driver: the game asks for an old Vulkan version, where Turnip does not offer functions Android and the app use. Now the app asks for a slightly newer one. This also fixes the close at start of other games that ask for that version on Turnip."
+   }
+  },
+  {
    "id": "1.5.8-pikmin-partida-32bits",
    "version": "1.5.8",
    "date": "-",

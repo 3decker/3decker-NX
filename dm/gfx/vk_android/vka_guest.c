@@ -143,6 +143,7 @@ enum { SPV_OP_EXTENSION = 10, SPV_OP_CAPABILITY = 17, SPV_OP_TYPE_POINTER = 32, 
        SPV_CAP_SHADER_NON_UNIFORM = 5301, SPV_CAP_UBO_ARRAY_NON_UNIFORM = 5306 };
 static _Atomic int ubo_nonuniform;   // 1: the guest's device has shaderUniformBufferArrayNonUniformIndexing on
 static uint32_t guest_instance_api = VK_API_VERSION_1_0;   // the apiVersion the guest gave vkCreateInstance
+static int guest_instance_props2;   // 1: the guest's instance answers vkGetPhysicalDeviceFeatures2 (made for 1.1 or later, or with the extension: vka_guest_layers.h)
 static int spv_is_const(uint32_t op) { return (op >= 41 && op <= 46) || (op >= 48 && op <= 52); }   // OpConstantTrue … OpConstantNull, OpSpecConstant*
 static int spv_preamble(uint32_t op) {   // the instructions before the first type: capabilities, extensions, imports, memory model, entry points, debug, annotations
     return (op >= 2 && op <= 7) || op == SPV_OP_EXTENSION || op == 11 || (op >= 14 && op <= SPV_OP_CAPABILITY) || op == SPV_OP_DECORATE || op == SPV_OP_MEMBER_DECORATE
@@ -437,7 +438,8 @@ static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *
         if (qclamped) nci.pQueueCreateInfos = qci;
     }
     int want_nu = VKA_ENV("DM_VK_UBO_NONUNIFORM", 1);
-    PFN_vkGetPhysicalDeviceFeatures2 feats2 = (PFN_vkGetPhysicalDeviceFeatures2)dlsym(loader, "vkGetPhysicalDeviceFeatures2");
+    // (only where the guest's instance answers it: Android's loader jumps to 0 on an instance of Vulkan 1.0 without VK_KHR_get_physical_device_properties2)
+    PFN_vkGetPhysicalDeviceFeatures2 feats2 = guest_instance_props2 ? (PFN_vkGetPhysicalDeviceFeatures2)dlsym(loader, "vkGetPhysicalDeviceFeatures2") : NULL;
     PFN_vkGetPhysicalDeviceProperties props = (PFN_vkGetPhysicalDeviceProperties)dlsym(loader, "vkGetPhysicalDeviceProperties");
     PFN_vkEnumerateDeviceExtensionProperties dexts = (PFN_vkEnumerateDeviceExtensionProperties)dlsym(loader, "vkEnumerateDeviceExtensionProperties");
     if (ci && want_nu && feats2 && props && dexts) {
@@ -576,7 +578,27 @@ static VkResult create(const VkInstanceCreateInfo *in, const VkAllocationCallbac
     if (ci.enabledLayerCount != in->enabledLayerCount && diag_first("note", "guest system layers", 0))
         VLOG("guest vkCreateInstance: %u of the %u layers asked for are the Switch's own (" GUEST_SYSTEM_LAYER_PREFIX "*), left out", in->enabledLayerCount - ci.enabledLayerCount, in->enabledLayerCount);
     guest_instance_api = in->pApplicationInfo && in->pApplicationInfo->apiVersion ? in->pApplicationInfo->apiVersion : VK_API_VERSION_1_0;
+    // made for Vulkan 1.1 where the guest asks for 1.0 (vka_guest_layers.h: on Turnip, Android's loader jumps to 0 for 1.1 functions it calls itself)
+    uint32_t loader_api = VK_API_VERSION_1_0;
+    PFN_vkEnumerateInstanceVersion eiv = (PFN_vkEnumerateInstanceVersion)dlsym(loader, "vkEnumerateInstanceVersion");
+    if (eiv) { FP_IN; if (eiv(&loader_api) != VK_SUCCESS) loader_api = VK_API_VERSION_1_0; FP_OUT; }
+    uint32_t api = guest_instance_api_for_loader(guest_instance_api, loader_api);
+    VkApplicationInfo app = {.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO};
+    if (api != guest_instance_api) { if (in->pApplicationInfo) app = *in->pApplicationInfo; app.apiVersion = api; ci.pApplicationInfo = &app; }
     FP_IN; VkResult r = create_instance(&ci, NULL, instance); FP_OUT;
+    if (api != guest_instance_api && r != VK_SUCCESS) {   // as the guest asked
+        VRED("guest vkCreateInstance: %d for Vulkan %u.%u: again for the %u.%u the game asked for", r, VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api),
+             VK_API_VERSION_MAJOR(guest_instance_api), VK_API_VERSION_MINOR(guest_instance_api));
+        api = guest_instance_api; ci.pApplicationInfo = in->pApplicationInfo;
+        FP_IN; r = create_instance(&ci, NULL, instance); FP_OUT;
+    }
+    if (r == VK_SUCCESS) {
+        guest_instance_props2 = guest_instance_has_props2(api, ci.ppEnabledExtensionNames, ci.enabledExtensionCount);
+        if (api != guest_instance_api && diag_first("note", "guest instance 1.1", 0))
+            VLOG("guest vkCreateInstance: made for Vulkan %u.%u (the game asked for %u.%u): Android's loader calls Vulkan 1.1 functions itself", VK_API_VERSION_MAJOR(api),
+                 VK_API_VERSION_MINOR(api), VK_API_VERSION_MAJOR(guest_instance_api), VK_API_VERSION_MINOR(guest_instance_api));
+        if (!guest_instance_props2) VRED("guest vkCreateInstance: Vulkan 1.0 without " GUEST_PROPS2_EXTENSION ": the host does not ask for the driver's device features");
+    }
     if (names != local) free(names);
     if (layers != layer_local) free(layers);
     VLOG("guest vkCreateInstance: %d", r);

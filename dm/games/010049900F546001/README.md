@@ -17,7 +17,9 @@ BananaNative's `program_of`, `launch_param` and `jit_key_data` / `jit_out_code` 
 
 ## Status
 
-Not prepared or run on a phone here yet. On BananaNative (AYN Thor, Qualcomm's driver and Turnip) it played at 30 fps: the Mario head, the file select, a new file through Peach's letter and Lakitu to the castle grounds.
+On the Galaxy Z Fold6 (Adreno 750, Turnip Balemuni Apex v2; 1.5.7 and 1.5.8 test builds, report #127 of the reports repository) it crashed right after the launcher started it: SIGSEGV at pc 0, lr `libvulkan.so+0x2acb4`, in the guest's `vkCreateDevice`. The game makes its instance for Vulkan 1.0 with only `VK_EXT_debug_report`, `VK_KHR_surface` and `VK_NN_vi_surface`. Turnip answers Vulkan 1.1 core functions only on a 1.1 instance, so Android's loader keeps 0 for them: with `baseline 4` the host's `fp_vkCreateDevice` calls `vkGetPhysicalDeviceFeatures2` (`DM_VK_UBO_NONUNIFORM`) and jumps to 0. With `DM_VK_UBO_NONUNIFORM=0` (a test run on the same phone) the device is made and the next crash is the loader's own call of `vkGetPhysicalDeviceImageFormatProperties2` (lr `libvulkan.so+0x33570`, its surface format query); Kingdom Hearts (also 1.0) crashed there on Turnip on 2026-12-20 and ran on Qualcomm's driver. The host now makes such an instance for Vulkan 1.1 ([`vka_guest_layers.h`](../../gfx/vk_android/vka_guest_layers.h)). Not run on a phone with that fix yet.
+
+Earlier: not prepared or run on a phone here. On BananaNative (AYN Thor, Qualcomm's driver and Turnip) it played at 30 fps: the Mario head, the file select, a new file through Peach's letter and Lakitu to the castle grounds.
 
 ## Controls
 
