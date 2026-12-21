@@ -58,6 +58,33 @@ public final class WebNxJvmTest {
         ck("button", eq(WebNx.button("B"), "(window.__nxButton ? window.__nxButton(\"B\") : false)"));
         ck("exit reasons as the host's", WebNx.EXIT_NO_CHOICE == 0 && WebNx.EXIT_REQUESTED == 3 && WebNx.EXIT_CALLBACK_URL == 4);
 
+        // The controller the page reads (Super Mario 3D All-Stars' pause menu: pad 0's buttons B 0, A 1, Y 2, X 3, - 8, + 9; A as key 32, the D-pad as 37..40)
+        ck("shim: pad 0 in the console's order", WebNx.SHIM.contains("B: 0, A: 1, Y: 2, X: 3") && WebNx.SHIM.contains("MINUS: 8, PLUS: 9") && WebNx.SHIM.contains("'getGamepads'"));
+        ck("shim: A is key 32, the D-pad 37..40", WebNx.SHIM.contains("A: 32, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40"));
+        ck("shim: a tap moves the page's cursor, then chooses", WebNx.SHIM.contains("addEventListener('click'") && WebNx.SHIM.contains("walkTo(t)") && WebNx.SHIM.contains("addEventListener('mousedown'"));
+        ck("shim: an item with normal / reverse switches with Right", WebNx.SHIM.contains("[id$=\"_normal\"],[id$=\"_reverse\"]') ? 'RIGHT' : 'A'"));
+        ck("shim: Back is the page's B", WebNx.SHIM.contains("window.__nxBack = function") && eq(WebNx.BACK, "(window.__nxBack ? window.__nxBack() : false)"));
+        ck("pad script", eq(WebNx.pad("A", true), "window.__nxPad && window.__nxPad(\"A\", true);"));
+        ck("pad names in ControlsDoc.PRESS's order", WebNx.PAD_NAMES.length == 16 && eq(WebNx.PAD_NAMES[0], "A") && eq(WebNx.PAD_NAMES[WebNx.BIT_B], "B")
+                && eq(WebNx.PAD_NAMES[10], "PLUS") && eq(WebNx.PAD_NAMES[11], "MINUS") && eq(WebNx.PAD_NAMES[WebNx.BIT_LEFT], "LEFT") && eq(WebNx.PAD_NAMES[WebNx.BIT_UP], "UP")
+                && eq(WebNx.PAD_NAMES[WebNx.BIT_RIGHT], "RIGHT") && eq(WebNx.PAD_NAMES[WebNx.BIT_DOWN], "DOWN"));
+        ck("edges: none", WebNx.padEdges(5, 5) == null);
+        ck("edges: A down", eq(WebNx.padEdges(0, 1), WebNx.pad("A", true)));
+        ck("edges: let go first, then press", eq(WebNx.padEdges(1L << WebNx.BIT_UP, 1L << WebNx.BIT_DOWN), WebNx.pad("UP", false) + WebNx.pad("DOWN", true)));
+        ck("edges: B is Back, not a pad press", WebNx.padEdges(0, 1L << WebNx.BIT_B) == null);
+        ck("stick: right and up", WebNx.stickBits(0.9f, 0.8f) == (1L << WebNx.BIT_RIGHT | 1L << WebNx.BIT_UP));
+        ck("stick: left and down", WebNx.stickBits(-0.9f, -0.8f) == (1L << WebNx.BIT_LEFT | 1L << WebNx.BIT_DOWN));
+        ck("stick: the middle", WebNx.stickBits(0.3f, -0.4f) == 0);
+        float[] f = WebNx.fit(0, 100, 1856, 1044, 2.625f);
+        ck("fit: 1280x720 CSS pixels at the density", f != null && f[0] == 3360 && f[1] == 1890);
+        ck("fit: scaled to the picture", f != null && Math.abs(f[2] * f[0] - 1856) < 0.01f && Math.abs(f[3] * f[1] - 1044) < 0.01f);
+        ck("fit: at the picture's corner", f != null && f[4] == 0 && f[5] == 100);
+        ck("fit: no picture", WebNx.fit(0, 0, 0, 0, 2f) == null && WebNx.fit(0, 0, 100, 100, 0) == null);
+        float[] m = WebNx.middle(1856, 2160);
+        ck("middle: a portrait screen, 16:9 across it", m != null && m[0] == 0 && m[2] == 1856 && m[3] == 1044 && m[1] == 558);
+        float[] l = WebNx.middle(2376, 1080);
+        ck("middle: a wide screen, 16:9 up it", l != null && l[3] == 1080 && l[2] == 1920 && l[0] == 228 && l[1] == 0);
+
         System.out.println(fails == 0 ? "ok " + checks : "failed " + fails + " of " + checks);
         if (fails != 0) System.exit(1);
     }

@@ -23,6 +23,27 @@ class Sources(unittest.TestCase):
         self.assertIn('WebApplet.motion(e)', s)
         self.assertIn('WebApplet.back()', s)
 
+    def test_touch_controls_and_picture(self):
+        t = (PKG / 'TouchControls.java').read_text(encoding='utf-8')
+        self.assertIn('WebApplet.touchPad(b, sticks[0], sticks[1]);', t, 'the on-screen controls drive a page that shows')
+        self.assertIn('WebApplet.refit();', t, 'the page follows the picture')
+        self.assertIn('boolean controlAt(float x, float y)', t)
+        self.assertIn('float[] picture()', t)
+        self.assertIn('TouchControls touchControls() { return controls; }', (PKG / 'GameActivity.java').read_text(encoding='utf-8'))
+        w = (PKG / 'WebApplet.java').read_text(encoding='utf-8')
+        self.assertIn('tc.controlAt(', w, 'a touch on a control is not the page\'s')
+        self.assertIn('WebNx.fit(', w)
+        self.assertNotIn('MATCH_PARENT', w, 'the page sits on the picture, not the whole screen')
+
+    def test_presents_paced_while_a_page_shows(self):
+        f = (REPO / 'dm/host/hle_fpslock.c').read_text(encoding='utf-8')
+        self.assertIn('int hle_web_page_shows(void) __attribute__((weak));', f)
+        self.assertIn('if (web && (!lim || lim > WEB_PAGE_FPS)) lim = WEB_PAGE_FPS;', f)
+        w = (REPO / 'dm/host/hle_web_session.c').read_text(encoding='utf-8')
+        self.assertIn('int hle_web_page_shows(void) {', w)
+        self.assertEqual(w.count('atomic_store(&g_web_shows, 0)'), 3, 'cleared when the page ends, fails or closes')
+        self.assertEqual(w.count('atomic_store(&g_web_shows, 1)'), 1, 'set when it shows')
+
     def test_natives_match_the_shim(self):
         n = (PKG / 'Native.java').read_text(encoding='utf-8')
         self.assertIn('static native byte[] webRead(String rel);', n)

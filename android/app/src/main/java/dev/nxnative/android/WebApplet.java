@@ -4,7 +4,7 @@ import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
+import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -31,8 +31,10 @@ import java.util.List;
  * title's HtmlDocument, which the importer keeps in the .nup. The host hands the page here when the game starts it (hidden, as the console loads it in the
  * background), shows it when the game calls Appear, passes the game's messages to it and takes its own (WebNx's window.nx stand-in), and ends it when it goes to
  * http://localhost/... (its choices, as the console's callback URL), on nx.endApplet or Back with nothing of the page's to do (no choice: the game keeps its
- * settings), or when the game asks it to end. A WebView over the game, under the in-game panel; while it shows, the controller moves through the page (the D-pad
- * and the left stick as arrow keys, A as Enter, B, X, Y, L and R as the page's footer buttons) and nothing reaches the game.
+ * settings), or when the game asks it to end. A WebView over the game's picture (laid out at the console browser's 1280x720 and scaled to the picture: WebNx.fit),
+ * under the in-game panel. While it shows, the controller and the on-screen controls are the page's controller (WebNx's navigator.getGamepads stand-in, A and the
+ * D-pad also as the keys the console's browser gives: WebNx.SHIM), Back and B are the page's B, and a tap on an item moves the page's cursor there and chooses it.
+ * A touch on an on-screen control goes to the controls under the page, not to the page.
  *
  * <p>The page loads only its own files, read from the host (Native.webRead): any other address is refused. When it cannot load or the game's screen goes, the host
  * is told (Native.webEvent kind 2) and answers the game on its own, so the game never waits on a page that is not there.
@@ -49,7 +51,7 @@ final class WebApplet {
     private static final class Page {
         final String url; WebView view; boolean loaded, shown, ended;
         final List<String> pending = new ArrayList<>();   // the game's messages before the page loaded
-        int stickX, stickY;                                // the last stick / hat direction sent as an arrow (-1, 0, 1)
+        long padBits;                                      // a real controller's buttons held, as WebNx.PAD_NAMES bits (its stick and hat as the D-pad)
         Page(String url) { this.url = url; }
     }
 
@@ -80,7 +82,7 @@ final class WebApplet {
         if (a == null || a.isFinishing() || a.isDestroyed()) { failed(null, "no game screen"); return; }
         Page p = new Page(url);
         WebView w;
-        try { w = new WebView(a); }
+        try { w = new PageView(a); }
         catch (Throwable t) { failed(null, "no WebView on this device: " + t); return; }   // the system WebView missing or being updated
         p.view = w; page = p;
         WebSettings s = w.getSettings();
@@ -91,10 +93,12 @@ final class WebApplet {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setSupportZoom(false);
-        s.setUseWideViewPort(true);
+        s.setUseWideViewPort(true);   // the view is PAGE_W x PAGE_H CSS pixels (fit): the page's device-width
         s.setLoadWithOverviewMode(true);
+        s.setTextZoom(100);           // the phone's font size does not resize a page made for 1280x720
         w.setBackgroundColor(Color.TRANSPARENT);
         w.setVerticalScrollBarEnabled(false); w.setHorizontalScrollBarEnabled(false);
+        w.setOverScrollMode(View.OVER_SCROLL_NEVER);
         w.addJavascriptInterface(new Bridge(p), WebNx.BRIDGE);
         w.setWebViewClient(new Client(p));
         w.setVisibility(View.INVISIBLE);   // loads and runs, not shown (the console's hidden boot mode)
@@ -106,9 +110,45 @@ final class WebApplet {
     private static void place(GameActivity a, WebView w) {
         FrameLayout root = a.rootView(); if (root == null) return;
         ViewGroup old = (ViewGroup) w.getParent(); if (old != null) old.removeView(w);
-        int at = a.panelView() != null ? root.indexOfChild(a.panelView()) : -1;   // under the in-game panel
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        int at = a.panelView() != null ? root.indexOfChild(a.panelView()) : -1;   // under the in-game panel, over the on-screen controls
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(WebNx.PAGE_W * density(a)), Math.round(WebNx.PAGE_H * density(a)), Gravity.TOP | Gravity.START);
         if (at >= 0) root.addView(w, at, lp); else root.addView(w, lp);
+        fit(a, w);
+        root.post(() -> { Page p = page; if (p != null && p.view == w && screen == a) fit(a, w); });   // once the screen has its size
+    }
+    private static float density(GameActivity a) { return a.getResources().getDisplayMetrics().density; }
+    /** The page over the game's picture (TouchControls' rectangle, the one the touchscreen uses; the middle 16:9 without it) */
+    private static void fit(GameActivity a, WebView w) {
+        FrameLayout root = a.rootView(); if (root == null) return;
+        TouchControls tc = a.touchControls();
+        float[] pic = tc != null && tc.getWidth() > 0 ? tc.picture() : null;
+        if (pic == null || !(pic[2] > 1 && pic[3] > 1)) pic = WebNx.middle(root.getWidth(), root.getHeight());
+        if (pic == null) return;
+        float[] f = WebNx.fit(pic[0], pic[1], pic[2], pic[3], density(a));
+        if (f == null) return;
+        ViewGroup.LayoutParams lp = w.getLayoutParams();
+        if (lp != null && (lp.width != (int) f[0] || lp.height != (int) f[1])) { lp.width = (int) f[0]; lp.height = (int) f[1]; w.setLayoutParams(lp); }
+        w.setPivotX(0); w.setPivotY(0);
+        w.setScaleX(f[2]); w.setScaleY(f[3]);
+        w.setTranslationX(f[4]); w.setTranslationY(f[5]);
+    }
+    /** The game's picture moved (TouchControls laid out again: a fold, a rotation, Zoom to fill) */
+    static void refit() {
+        Page p = page; GameActivity a = screen;
+        if (p != null && p.view != null && a != null) fit(a, p.view);
+    }
+
+    /** The page's WebView: a touch that starts on an on-screen control is the controls' (it goes on to the views under the page) */
+    private static final class PageView extends WebView {
+        PageView(GameActivity a) { super(a); }
+        @Override public boolean dispatchTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                GameActivity a = screen; TouchControls tc = a == null ? null : a.touchControls();
+                float x = getLeft() + getTranslationX() + e.getX() * getScaleX(), y = getTop() + getTranslationY() + e.getY() * getScaleY();   // pivot 0: the screen's pixels
+                if (tc != null && tc.controlAt(x - tc.getLeft(), y - tc.getTop())) return false;
+            }
+            return super.dispatchTouchEvent(e);
+        }
     }
     private static void appear() {
         Page p = page;
@@ -211,53 +251,70 @@ final class WebApplet {
     /** Whether the page shows (the controller is the page's) */
     static boolean shown() { Page p = page; return p != null && p.shown && !p.ended && p.view != null; }
 
-    /** A key while the page shows: the page's (true), never the game's. Back is {@link #back} */
+    /** A key while the page shows: the page's (true), never the game's: the page's controller (WebNx.SHIM). B is Back ({@link #back}) */
     static boolean key(KeyEvent e) {
         Page p = page;
         if (!shown()) return false;
-        int k = e.getKeyCode(); boolean down = e.getAction() == KeyEvent.ACTION_DOWN, up = e.getAction() == KeyEvent.ACTION_UP;
-        switch (k) {
-            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
-                p.view.dispatchKeyEvent(new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount())); return true;
-            case KeyEvent.KEYCODE_BUTTON_A: case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
-                if (down || up) p.view.dispatchKeyEvent(new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), KeyEvent.KEYCODE_ENTER, e.getRepeatCount()));
-                return true;
-            case KeyEvent.KEYCODE_BUTTON_B: if (up) back(); return true;
-            case KeyEvent.KEYCODE_BUTTON_X: if (up) footer("X"); return true;
-            case KeyEvent.KEYCODE_BUTTON_Y: if (up) footer("Y"); return true;
-            case KeyEvent.KEYCODE_BUTTON_L1: if (up) footer("L"); return true;
-            case KeyEvent.KEYCODE_BUTTON_R1: if (up) footer("R"); return true;
-            case KeyEvent.KEYCODE_BUTTON_START: if (up) footer("PLUS"); return true;
-            default:
-                return (e.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD;   // no pad key reaches the game while the page shows
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN, up = e.getAction() == KeyEvent.ACTION_UP;
+        String k;
+        switch (e.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_UP: k = "UP"; break;
+            case KeyEvent.KEYCODE_DPAD_DOWN: k = "DOWN"; break;
+            case KeyEvent.KEYCODE_DPAD_LEFT: k = "LEFT"; break;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: k = "RIGHT"; break;
+            case KeyEvent.KEYCODE_BUTTON_A: case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: k = "A"; break;
+            case KeyEvent.KEYCODE_BUTTON_B: if (down && e.getRepeatCount() == 0) back(); return true;
+            case KeyEvent.KEYCODE_BUTTON_X: k = "X"; break;
+            case KeyEvent.KEYCODE_BUTTON_Y: k = "Y"; break;
+            case KeyEvent.KEYCODE_BUTTON_L1: k = "L"; break;
+            case KeyEvent.KEYCODE_BUTTON_R1: k = "R"; break;
+            case KeyEvent.KEYCODE_BUTTON_L2: k = "ZL"; break;
+            case KeyEvent.KEYCODE_BUTTON_R2: k = "ZR"; break;
+            case KeyEvent.KEYCODE_BUTTON_START: k = "PLUS"; break;
+            case KeyEvent.KEYCODE_BUTTON_SELECT: k = "MINUS"; break;
+            default: return (e.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD;   // no pad key reaches the game while the page shows
         }
+        int bit = java.util.Arrays.asList(WebNx.PAD_NAMES).indexOf(k);
+        long was = p.padBits;
+        if (down && e.getRepeatCount() == 0) p.padBits |= 1L << bit;
+        else if (up) p.padBits &= ~(1L << bit);
+        String js = WebNx.padEdges(was, p.padBits);
+        if (js != null) p.view.evaluateJavascript(js, null);
+        return true;
     }
-    private static void footer(String k) { Page p = page; if (shown()) p.view.evaluateJavascript(WebNx.button(k), null); }
 
-    /** The left stick and the hat as arrow keys while the page shows (a press each time one leaves the middle); true: the page's */
+    /** The left stick and the hat as the D-pad while the page shows; true: the page's */
     static boolean motion(MotionEvent e) {
         Page p = page;
         if (!shown() || (e.getSource() & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK) return false;
         float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
         if (Math.abs(x) < 0.5f) x = e.getAxisValue(MotionEvent.AXIS_X);
         if (Math.abs(y) < 0.5f) y = e.getAxisValue(MotionEvent.AXIS_Y);
-        int dx = x > 0.5f ? 1 : x < -0.5f ? -1 : 0, dy = y > 0.5f ? 1 : y < -0.5f ? -1 : 0;
-        if (dx != 0 && dx != p.stickX) arrow(p, dx > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
-        if (dy != 0 && dy != p.stickY) arrow(p, dy > 0 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP);
-        p.stickX = dx; p.stickY = dy;
+        long dirs = 1L << WebNx.BIT_LEFT | 1L << WebNx.BIT_UP | 1L << WebNx.BIT_RIGHT | 1L << WebNx.BIT_DOWN;
+        long was = p.padBits;
+        p.padBits = (p.padBits & ~dirs) | WebNx.stickBits(x, -y);   // Android's y grows down
+        String js = WebNx.padEdges(was, p.padBits);
+        if (js != null) p.view.evaluateJavascript(js, null);
         return true;
     }
-    private static void arrow(Page p, int k) {
-        long t = SystemClock.uptimeMillis();
-        p.view.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, k, 0));
-        p.view.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, k, 0));
+
+    private static long touchBits;   // UI thread: the on-screen controls' buttons held (WebNx.PAD_NAMES bits, the left stick as the D-pad), page or not
+    /** The on-screen controls after a touch (TouchControls.poll): bits as WebNx.PAD_NAMES, the left stick (y up). While the page shows, what changed is the page's; B is Back */
+    static void touchPad(long bits, float sx, float sy) {
+        long now = bits | WebNx.stickBits(sx, sy), was = touchBits;
+        touchBits = now;
+        if (now == was || !shown()) return;   // a button held as the page appears stays the game's
+        Page p = page;
+        if ((now & ~was & 1L << WebNx.BIT_B) != 0) back();
+        String js = WebNx.padEdges(was, now);
+        if (js != null) p.view.evaluateJavascript(js, null);
     }
 
-    /** Back (the phone's, or B) while the page shows: the page's B button when it assigned one, else its previous page, else it closes with no choice. True: taken */
+    /** Back (the phone's, B on a controller or on screen) while the page shows: the page's B (WebNx.BACK), else its previous page, else it closes with no choice. True: taken */
     static boolean back() {
         Page p = page;
         if (!shown()) return false;
-        p.view.evaluateJavascript(WebNx.button("B"), v -> {
+        p.view.evaluateJavascript(WebNx.BACK, v -> {
             if (page != p || p.ended || "true".equals(v)) return;
             if (p.view.canGoBack()) p.view.goBack(); else end(p, WebNx.EXIT_NO_CHOICE, "");
         });

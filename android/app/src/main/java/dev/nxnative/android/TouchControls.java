@@ -418,6 +418,15 @@ final class TouchControls extends View {
         timedDown = want;
     }
 
+    /** PEANUTS: the game's picture in this view's pixels (x, y, width, height): a game's offline web page goes over it (WebApplet) */
+    float[] picture() { int w = getWidth(), h = getHeight(); return new float[] {picX * w, picY * h, picW * w, picH * h}; }
+    /** PEANUTS: whether a point (this view's pixels) is on a control that shows (within 1.2 radii, a stick's grab ring 1.6): a touch there is the controls', not a web page's over the picture */
+    boolean controlAt(float x, float y) {
+        if (!available || editing || !active()) return false;
+        for (int i = 0; i < n; i++) if (Math.hypot(x - cx[i], y - cy[i]) <= r[i] * (kind[i] == STICK ? 1.6f : 1.2f)) return true;
+        return false;
+    }
+
     /** Home or Capture under a touch (the nearest within 1.2 radii), or a timed button it is on and on no other control more; -1 for none */
     private int ownHit(float x, float y) {
         int on = EditorModel.hit(cx, cy, r, n, x, y, 0);
@@ -558,6 +567,7 @@ final class TouchControls extends View {
         if (!host) sample = new LinearGradient(0, picY * h, 0, (picY + picH) * h, Color.rgb(44, 54, 68), Color.rgb(14, 17, 22), Shader.TileMode.CLAMP);
         apply();
         if (onLaidOut != null) onLaidOut.run();
+        if (input) WebApplet.refit();   // PEANUTS: a game's offline web page sits on the picture
     }
 
     /** Run after each layout (Settings' page: Buttons shown's count) */
@@ -1433,6 +1443,7 @@ final class TouchControls extends View {
         if (!active()) return;
         float s0 = sticks[0], s1 = sticks[1], s2 = sticks[2], s3 = sticks[3];
         if (host) { Native.touchControlsState(pressed, sticks); Arrays.fill(pressed, nHost, ALL, 0); }   // after the host's: the parked buttons, which are not drawn
+        if (host) { long b = 0; for (int i = 0; i < nHost; i++) b |= pressed[i]; WebApplet.touchPad(b, sticks[0], sticks[1]); }   // PEANUTS: a game's offline web page that shows takes them
         else light(e);
         boolean changed = s0 != sticks[0] || s1 != sticks[1] || s2 != sticks[2] || s3 != sticks[3], tick = false;
         for (int s = 0; s < 2; s++) {   // a floated stick's first tilt past 0.3, as the host has it: the log says each mode works

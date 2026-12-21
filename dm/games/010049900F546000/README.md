@@ -41,6 +41,15 @@ Read from a player's own `.nup` of update 1.1.4 (`program/3/update/393216`, titl
   HtmlDocument content. Since 2026-12-21 (unreleased, untested on a phone) the importer keeps it as each package's `html/` folder
   ([NUP.md](../../../peanuts-docs/development/android/NUP.md), Offline web pages) and [`hle_web_session.c`](../../host/hle_web_session.c) shows it in a WebView over
   the game (`WebApplet.java`, a `window.nx` stand-in in `WebNx.java`), returning the page's messages and its `http://localhost/…` URL to the game; without
-  the page (a `.nup` made before, so the game must be imported again) or when the WebView fails, the game carries on as in 1.5.8. Not known yet: which
-  program's HtmlDocument holds the page (the host tries the program's own, then program 0's), which `nx` calls the page makes beyond the ones yuzu's
-  stand-in lists, and whether its controls follow the D-pad as arrow keys.
+  the page (a `.nup` made before, so the game must be imported again) or when the WebView fails, the game carries on as in 1.5.8.
+  First phone test (1.6.1 test build, Fold6, 2026-12-21): the page is program 2's update's (`program/2/update/393216/html`), it loads hidden and shows on
+  Minus, Back closes it and the game goes on; the on-screen controls and taps did nothing, it covered the whole screen, and the game presented unpaced
+  (about 2,000 fps) under it. What the page reads (its `js/index.js`): A as a `keydown` of key code 32 (the space bar's) on the focused item and the D-pad as
+  the arrows' 37–40; B, X, Y, + and − from `navigator.getGamepads()[0]` (buttons 0, 3, 2, 9, 8) in a `requestAnimationFrame` loop, which is also the only
+  place it goes to its callback URL; no click handlers; the body is 1280x720. Its choices: `http://localhost/continue?camera_h=…&camera_v=…&pump_v=…&fpcamera_h=…&fpcamera_v=…`
+  (each `normal` or `reverse`, Sunshine's five; Continue, B, + and −), `http://localhost/return_to_launcher` (Game selection, Yes), `request_play_1p` /
+  `request_play_2p` (Galaxy's co-op). The second round (unreleased, untested): `WebNx.SHIM` gives pad 0 and those key codes, a tap moves the page's own
+  cursor to the item with the D-pad keys and then presses A (Right on an item with a normal / reverse value), Back and B press the page's B, the on-screen
+  controls drive the page while it shows (a touch on a control stays the controls'), the page sits on the game's picture at 1280x720 scaled, and the game
+  presents at 30 at most under it (`hle_fpslock.c`, `hle_web_page_shows`). Checked on the PC in headless Chrome with the page and the stand-in: tap Options,
+  tap Camera (reverse), tap Pump, B, B → `http://localhost/continue?camera_h=reverse&camera_v=normal&pump_v=reverse&fpcamera_h=normal&fpcamera_v=normal`.

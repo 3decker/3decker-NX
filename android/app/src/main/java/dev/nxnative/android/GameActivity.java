@@ -2428,6 +2428,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     // For CtrlScreen: the view tree it goes into (under the in-game panel); whether the on-screen controls may take player 1 (they are not Off, and the device has
     // no controls of its own, as a phone); the on-screen controls kept shown beside controllers while they are player 1
     FrameLayout rootView() { return rootView; }
+    TouchControls touchControls() { return controls; }   // PEANUTS: WebApplet (the picture, the controls a touch is on)
     View panelView() { return panel; }
     boolean touchOffered() {
         if (TouchControls.mode(this, titleId()) == TouchControls.MODE_OFF || !controls.available()) return false;   // the game's own Show when it has one

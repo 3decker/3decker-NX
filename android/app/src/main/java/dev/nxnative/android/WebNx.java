@@ -96,6 +96,9 @@ final class WebNx {
     /** The name of the launcher's bridge object in the page (WebApplet's addJavascriptInterface): sendMessage(String), endApplet(), log(String) */
     static final String BRIDGE = "__nxHost";
 
+    /** The least time a controller press shows to the page's own loop (it reads the controller once a frame), and the wait for A after a tap moved the cursor */
+    static final int PRESS_MS = 100, TAP_AFTER_MOVE_MS = 250;
+
     /** The window.nx stand-in, run before the page's own scripts (inject) */
     static final String SHIM = String.join("\n",
         "(function () {",
@@ -135,7 +138,75 @@ final class WebNx {
         "    footer: lenient(footer, 'footer.'), playReport: lenient(playReport, 'playReport.')",
         "  };",
         "  window.nx = lenient(nx, '');",
+        // The controller as the console's browser gives it to a page: pad 0 of navigator.getGamepads, buttons in the console's order (Super Mario 3D All-Stars'
+        // pause menu reads B, X, Y, + and - there every frame, and goes to its callback URL only from that loop), and A and the D-pad also as keys on the
+        // focused element (A is the space bar's key code, 32; the D-pad the arrows', 37 to 40). A press shows for at least PRESS_MS, so a quick tap is seen
+        "  var PADI = { B: 0, A: 1, Y: 2, X: 3, L: 4, R: 5, ZL: 6, ZR: 7, MINUS: 8, PLUS: 9, LS: 10, RS: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };",
+        "  var KEYC = { A: 32, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40 };",
+        "  var held = [], until = [], polled = false;",
+        "  for (var i = 0; i < 16; i++) { held.push(false); until.push(0); }",
+        "  function now() { return window.performance && performance.now ? performance.now() : Date.now(); }",
+        "  function pad() {",
+        "    polled = true;",
+        "    var t = now(), b = [];",
+        "    for (var i = 0; i < 16; i++) { var p = held[i] || t < until[i]; b.push({ pressed: p, touched: p, value: p ? 1 : 0 }); }",
+        "    return { id: 'Nintendo Switch controller', index: 0, connected: true, mapping: 'standard', timestamp: t, axes: [0, 0, 0, 0], buttons: b };",
+        "  }",
+        "  try { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: function () { return [pad(), null, null, null]; } }); } catch (e) { log('gamepad: ' + e); }",
+        "  function key(code, type) {",
+        "    var t = document.activeElement || document.body; if (!t) return;",
+        "    var ev;",
+        "    try { ev = new KeyboardEvent(type, { bubbles: true, cancelable: true, keyCode: code, which: code }); }",
+        "    catch (e) { ev = document.createEvent('Event'); ev.initEvent(type, true, true); }",
+        "    if (ev.keyCode !== code) { try { Object.defineProperty(ev, 'keyCode', { get: function () { return code; } }); Object.defineProperty(ev, 'which', { get: function () { return code; } }); } catch (e) {} }",
+        "    t.dispatchEvent(ev);",
+        "  }",
+        "  window.__nxPad = function (k, down) {",   // a controller button pressed or let go (WebApplet: the on-screen controls and a real controller)
+        "    k = String(k).toUpperCase(); var i = PADI[k]; if (i === undefined) return false;",
+        "    if (down && !held[i]) { held[i] = true; until[i] = now() + " + PRESS_MS + "; if (KEYC[k]) key(KEYC[k], 'keydown'); if (typeof keys[k] === 'function') window.__nxButton(k); }",
+        "    else if (!down && held[i]) { held[i] = false; if (KEYC[k]) key(KEYC[k], 'keyup'); }",
+        "    return true;",
+        "  };",
+        "  window.__nxBack = function () {",   // Back: the page's B (its footer's, else B on the controller it reads); false when it takes neither
+        "    if (window.__nxButton('B')) return true;",
+        "    if (!polled) return false;",
+        "    window.__nxPad('B', true); window.__nxPad('B', false);",
+        "    return true;",
+        "  };",
+        // A tap: the item it is on gets the cursor the way the page moves it (the D-pad's keys, so the page's own cursor follows; never the browser's focus, which
+        // the page does not know about), then A, or Right on an item with a value to switch (its normal / reverse parts). The page ignores A for 200 ms after
+        // some moves, so A comes later after a move
+        "  var NAV = [40, 39, 37];",
+        "  function item(el) { for (; el && el !== document; el = el.parentNode) if (el.nodeType === 1 && (el.tagName === 'BUTTON' || el.tagName === 'A' || el.hasAttribute('tabindex'))) return el; return null; }",
+        "  function walkTo(t) {",
+        "    var start = document.activeElement;",
+        "    for (var d = 0; d < NAV.length; d++) {",
+        "      var moved = false;",
+        "      for (var n = 0; n < 24; n++) {",
+        "        var was = document.activeElement; key(NAV[d], 'keydown'); key(NAV[d], 'keyup');",
+        "        if (document.activeElement === t) return true;",
+        "        if (document.activeElement === was) break;",
+        "        moved = true;",
+        "        if (document.activeElement === start) break;",
+        "      }",
+        "      if (moved) return false;",   // this way goes round the page's own list without it: no other way (left and right switch values in a list)
+        "    }",
+        "    return false;",
+        "  }",
+        "  function choose(t) {",
+        "    if (document.activeElement !== t) return;",
+        "    var k = t.querySelector('[id$=\"_normal\"],[id$=\"_reverse\"]') ? 'RIGHT' : 'A';",
+        "    window.__nxPad(k, true); window.__nxPad(k, false);",
+        "  }",
+        "  document.addEventListener('mousedown', function (e) { if (item(e.target)) e.preventDefault(); }, true);",
+        "  document.addEventListener('click', function (e) {",
+        "    var t = item(e.target); if (!t) return;",
+        "    e.preventDefault(); e.stopPropagation();",
+        "    if (document.activeElement === t) choose(t);",
+        "    else if (walkTo(t)) setTimeout(function () { choose(t); }, " + TAP_AFTER_MOVE_MS + ");",
+        "  }, true);",
         "})();");
+
 
     /** An HTML file with the stand-in first: after the head tag when there is one, else before everything (as UTF-8) */
     static byte[] inject(byte[] html) {
@@ -161,6 +232,50 @@ final class WebNx {
 
     /** The script that hands the page one message from the game */
     static String deliver(String msg) { return "window.__nxDeliver && window.__nxDeliver(" + quote(msg) + ");"; }
+    /** The script that presses (down) or lets go of controller button k (PAD_NAMES) in the page */
+    static String pad(String k, boolean down) { return "window.__nxPad && window.__nxPad(" + quote(k) + ", " + down + ");"; }
+    /** The script for Back: its value is true when the page took it (its B) */
+    static final String BACK = "(window.__nxBack ? window.__nxBack() : false)";
+
+    /** The on-screen controls' Switch buttons by bit (dev.peanuts.touch.ControlsDoc.PRESS's order), by the names the page's controller uses */
+    static final String[] PAD_NAMES = {"A", "B", "X", "Y", "LS", "RS", "L", "R", "ZL", "ZR", "PLUS", "MINUS", "LEFT", "UP", "RIGHT", "DOWN"};
+    static final int BIT_B = 1, BIT_LEFT = 12, BIT_UP = 13, BIT_RIGHT = 14, BIT_DOWN = 15;
+    /** A stick (x right, y up, -1 to 1) as D-pad bits: past half way */
+    static long stickBits(float x, float y) {
+        return (x > 0.5f ? 1L << BIT_RIGHT : x < -0.5f ? 1L << BIT_LEFT : 0) | (y > 0.5f ? 1L << BIT_UP : y < -0.5f ? 1L << BIT_DOWN : 0);
+    }
+    /** The script for what changed between two sets of held buttons (bits as PAD_NAMES; B is left out: it is Back, WebApplet): lets go first, then presses; null for none */
+    static String padEdges(long was, long now) {
+        StringBuilder b = new StringBuilder();
+        for (int pass = 0; pass < 2; pass++)
+            for (int i = 0; i < PAD_NAMES.length; i++) {
+                if (i == BIT_B) continue;
+                boolean w = (was >> i & 1) != 0, n = (now >> i & 1) != 0;
+                if (w != n && n == (pass == 1)) b.append(pad(PAD_NAMES[i], n));
+            }
+        return b.length() == 0 ? null : b.toString();
+    }
+
+    /** The page's size: the console's browser shows a page at 1280x720 (Super Mario 3D All-Stars' pause menu is laid out for it) */
+    static final int PAGE_W = 1280, PAGE_H = 720;
+    /**
+     * Where the page goes over the game's picture (x, y, width, height in the screen's pixels): the WebView laid out at PAGE_W x PAGE_H CSS pixels (that many
+     * times density screen pixels), its top-left corner at the picture's and scaled to the picture's size. {view width, view height, scale x, scale y, x, y};
+     * null without a picture
+     */
+    static float[] fit(float x, float y, float w, float h, float density) {
+        if (!(w > 1 && h > 1 && density > 0)) return null;
+        float vw = Math.round(PAGE_W * density), vh = Math.round(PAGE_H * density);
+        return new float[] {vw, vh, w / vw, h / vh, x, y};
+    }
+    /** The 16:9 picture in the middle of a screen, for a screen with no picture rectangle of its own (x, y, width, height) */
+    static float[] middle(int sw, int sh) {
+        if (sw <= 0 || sh <= 0) return null;
+        float w = sw, h = w * PAGE_H / PAGE_W;
+        if (h > sh) { h = sh; w = h * PAGE_W / PAGE_H; }
+        return new float[] {(sw - w) / 2, (sh - h) / 2, w, h};
+    }
+
     /** The script that runs the page's footer button k (A, B, X, Y, L, R): its value is true when the page had one */
     static String button(String k) { return "(window.__nxButton ? window.__nxButton(" + quote(k) + ") : false)"; }
 
