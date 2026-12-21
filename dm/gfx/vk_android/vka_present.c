@@ -834,7 +834,7 @@ static void window_take(void) {   // g_pmu held
     ANativeWindow *w = g_win_new; uint64_t gen = g_win_gen; g_win_new = NULL;
     pthread_mutex_unlock(&g_pmu);
     if (!swap_destroy(1)) {
-        // Banana Native: keep the old surface and its resources alive while the queue may still use them, and never present to a detached window
+        // From BananaNative 25fabf6861 (MIT): keep the old surface and its resources alive while the queue may still use them, and never present to a detached window
         if (w) ANativeWindow_release(w);
         g_detached = 1;
         pthread_mutex_lock(&g_pmu);
@@ -961,7 +961,7 @@ static int present_one(const pq_item *it) {
         VkFenceCreateInfo fi = {VK_STRUCTURE_TYPE_FENCE_CREATE_INFO, .flags = VK_FENCE_CREATE_SIGNALED_BIT};
         vk.vkAllocateCommandBuffers(V.dev, &ai, &g_fr[k].cb); vk.vkCreateFence(V.dev, &fi, NULL, &g_fr[k].fence);
     }
-    if (!g_fr[k].acq) {   // first use, or a rejected present's semaphore retired by swap_destroy (Banana Native)
+    if (!g_fr[k].acq) {   // first use, or a rejected present's semaphore retired by swap_destroy (from BananaNative 23e94a6508 (MIT))
         VkSemaphoreCreateInfo sci = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO}; VkSemaphore acq;
         VkResult created = vk.vkCreateSemaphore(V.dev, &sci, NULL, &acq);
         if (created) {
@@ -975,7 +975,7 @@ static int present_one(const pq_item *it) {
     VkResult rb_fw = VK_SUCCESS;   // PEANUTS: the wait's result is kept for the texture readback below (it was a variable of the loop)
     for (; g_fr[k].submitted && !vka_hung() && (rb_fw = vk.vkWaitForFences(V.dev, 1, &g_fr[k].fence, VK_TRUE, 100000000ull)) == VK_TIMEOUT;) {}
     if (g_fr[k].submitted && !vka_hung() && rb_fw != VK_SUCCESS) {
-        // Banana Native: a wait error does not establish completion: keep the slot and what it holds pending
+        // From BananaNative 23e94a6508 (MIT): a wait error does not establish completion: keep the slot and what it holds pending
         if (rb_fw == VK_ERROR_DEVICE_LOST) vka_device_lost("waiting for the present fence");
         VRED_ONCE("present fence wait %d", rb_fw);
         vka_tex_drop(im); return 0;
@@ -1213,7 +1213,7 @@ static int present_one(const pq_item *it) {
         if (r == VK_ERROR_DEVICE_LOST) return 0;
         // The acquired image was not presented and nothing waited on the acquire semaphore: a new swapchain at the next present gives the image back, a new semaphore
         // replaces the signalled one
-        // (Banana Native: the semaphore is destroyed only once the queue is confirmed idle; a failed teardown is retried before the next acquire)
+        // (from BananaNative 25fabf6861 (MIT): the semaphore is destroyed only once the queue is confirmed idle; a failed teardown is retried before the next acquire)
         g_fr[k].stale_acq = 1;
         g_recreate = 1;
         swap_destroy(0);

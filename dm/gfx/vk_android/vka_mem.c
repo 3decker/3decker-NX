@@ -1070,7 +1070,7 @@ static const seg_t *lookup(uintptr_t a, seg_t *tmp) {   // the segment holding a
     if (__builtin_thread_pointer() == atomic_load_explicit(&g_rlc_tp, memory_order_relaxed)) c = &g_rlc;
     else { c = t_lc; if (!c) c = t_lc = calloc(1, sizeof *c); }
     uint64_t gen = atomic_load_explicit(&g_sg_gen, memory_order_acquire);
-    // Banana Native: contiguous 64 KiB blocks have distinct direct slots, probed first; the hash is paid for only on a miss (every slot holds a whole segment, checked)
+    // From BananaNative 48affabbeb (MIT): contiguous 64 KiB blocks have distinct direct slots, probed first; the hash is paid for only on a miss (every slot holds a whole segment, checked)
     unsigned direct = (unsigned)(a >> 16) & (NLC - 1);
     seg_t *primary = c ? &c->s[direct] : NULL;
     if (primary && c->gen == gen && a >= primary->lo && a < primary->hi) return primary;
@@ -1096,7 +1096,7 @@ static const seg_t *lookup(uintptr_t a, seg_t *tmp) {   // the segment holding a
             else { tmp->boff = plo - tmp->lo; if (tmp->bda) tmp->bda += tmp->boff; tmp->lo = (uintptr_t)plo; tmp->hi = (uintptr_t)phi; }
         }
         // PEANUTS end
-        if (c && r) { seg_t *slot = primary->hi && !e->hi ? e : primary; *slot = *tmp; }   // PEANUTS: the answer (was g_sg[i]); Banana Native: the direct slot, or the hashed one when it is free and the direct one taken
+        if (c && r) { seg_t *slot = primary->hi && !e->hi ? e : primary; *slot = *tmp; }   // PEANUTS: the answer (was g_sg[i]); from BananaNative 48affabbeb (MIT): the direct slot, or the hashed one when it is free and the direct one taken
     } else if (c) {   // in no segment: the gap from the segment before a to the one after it
         c->ng[li][0] = i >= 0 ? g_sg[i].hi : 0; c->ng[li][1] = i + 1 < g_nsg ? g_sg[i + 1].lo : UINTPTR_MAX;
     }

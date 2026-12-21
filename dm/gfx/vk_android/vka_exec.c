@@ -841,7 +841,7 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
         if (signal) sr = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_submit(VK_NULL_HANDLE, signal, 0, NULL, NULL, NULL, VK_NULL_HANDLE);
         if (signal && sr && !vka_hung()) {
             VRED_ONCE("submission %llu: its timeline value %llu not queued either (%d): signalled by the host once the queue is idle", (unsigned long long)fence, (unsigned long long)signal, sr);
-            if (vka_queue_idle()) {   // Banana Native: the host signals only once the queue is confirmed idle
+            if (vka_queue_idle()) {   // from BananaNative d00ccdb920 (MIT): the host signals only once the queue is confirmed idle
                 pthread_mutex_lock(&V.qmu);
                 sr = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_host_signal(V.tl, signal);
                 if (!sr && signal > V.tl_queued) __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE);

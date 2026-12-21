@@ -259,7 +259,7 @@ static void release_pages(range_t *r, uintptr_t p, uintptr_t q, _Atomic uint64_t
         if (i <= q && st == PG_BUSY) release_page(r, i, count);   // another thread is changing it: wait, then unprotect it if it ended up protected
     }
 }
-// From Banana Native (PR #1086, "NVN: cache prep_write range lookups"): a host write releases every live range over its span. The Vulkan replay's completion writes
+// From BananaNative 78c2e008fd (MIT), "NVN: cache prep_write range lookups": a host write releases every live range over its span. The Vulkan replay's completion writes
 // (query reports, event signals: dm_guest_write_prepare in vka_exec.c) come by the thousand a frame, and a scan of every range for each made the completion thread busy in
 // games with many pools. So each thread keeps its last PREP_CACHE scans that met at most one range, with the window [win_lo, win_hi) between the nearest live ranges that
 // missed the span: a span inside the window meets that range or none, so it is the scan's own answer. g_range_epoch is odd while the registry changes (add / remove a

@@ -83,7 +83,7 @@ void vka_fg_report(int state, const char *why) {
     reason("%s", why);
 }
 
-// Banana Native: a frame generation slot's fence, waited in 100 ms steps that stop at a declared GPU hang (an endless wait held the present thread on a GPU that
+// From BananaNative 95b128e170 (MIT): a frame generation slot's fence, waited in 100 ms steps that stop at a declared GPU hang (an endless wait held the present thread on a GPU that
 // never signals); a failed wait is not completion: the caller keeps the slot and its input for a later wait
 static VkResult fg_fence_wait(VkFence fence) {
     while (!vka_hung()) {

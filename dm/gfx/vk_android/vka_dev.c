@@ -751,7 +751,7 @@ int vka_queue_idle(void) {
     vka_worker_cpu_wait_end(cw);
     if (r) { VRED("queue idle: fence %llu not reached in %.1f s (%d): not waited for", (unsigned long long)q, vka_hang_ns() / 1e9, r); return 0; }
     pthread_mutex_lock(&V.qmu); r = vk.vkQueueWaitIdle(V.q); pthread_mutex_unlock(&V.qmu);
-    if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("vkQueueWaitIdle");   // Banana Native: an idle wait that failed confirms nothing
+    if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("vkQueueWaitIdle");   // from BananaNative 25fabf6861 (MIT): an idle wait that failed confirms nothing
     return r == VK_SUCCESS;
 }
 uint64_t vka_fence_queued(void) { return __atomic_load_n(&V.tl_queued, __ATOMIC_ACQUIRE); }
@@ -1002,7 +1002,7 @@ static void fault_report(void) {
         VRED("GPU hang: vendor fault \"%s\": code %#llx, data %#llx", vi[i].description, (unsigned long long)vi[i].vendorFaultCode, (unsigned long long)vi[i].vendorFaultData);
 }
 void vka_signal_failed(uint64_t signal) {
-    // Banana Native: no safe timeline signal remains. Stop submissions before scratch can be reused.
+    // From BananaNative d00ccdb920 (MIT): no safe timeline signal remains. Stop submissions before scratch can be reused.
     hang_declare(signal, vka_done(), 0, "could not complete the submission timeline in queue order");
 }
 void vka_device_lost(const char *what) {
