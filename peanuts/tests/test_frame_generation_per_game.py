@@ -30,7 +30,7 @@ class FrameGenerationPerGame(unittest.TestCase):
         self.assertIn('Lsfg.rows(act, box, "", game(), () -> { Lsfg.push(act, game()); refresh(); });', read('SidePanel.java'))
         self.assertIn('null, () -> {});', read('MainActivity.java'), "Settings' dialog keeps the value for every game")
         page = read('GameSettings.java')
-        self.assertIn('"Frame generation", null).toggle(a, Lsfg.on(a, id), (b, on) -> Lsfg.on(a, id, on))', page)
+        self.assertIn('Lsfg.title(), null).toggle(a, Lsfg.on(a, id), (b, on) -> Lsfg.on(a, id, on))', page)
 
     def test_reset_forgets_it_and_extra_environment_wins(self):
         self.assertIn('"lsfg"', read('Prefs.java').split('GAME_SETTINGS')[1].split(';')[0], 'Reset to defaults forgets it')

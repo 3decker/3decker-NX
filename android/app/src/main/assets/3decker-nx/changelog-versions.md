@@ -8,6 +8,7 @@
 - **Reportar juegos de GameCube, Wii, Wii U y 3DS:** desde la página del juego en Todas las consolas o desde el menú de pausa del emulador, como en Switch. Lleva la consola y la versión del emulador, sin nombres de archivos ni carpetas.
 - **Temperatura del teléfono en la información en pantalla:** ahora es la de la carcasa (o la de la batería), no la de la parte más caliente del procesador, que sube a 80-85 °C unos segundos al cargar aunque el teléfono esté fresco. Naranja desde 40 °C, rojo desde 45 °C.
 - **Detener el juego, más a mano:** en el menú del juego ahora está justo debajo de **Enviar reporte**, no al fondo de la pantalla. Sigue preguntando antes de detener.
+- **Generación de fotogramas en la versión Legacy (experimental):** ya se puede activar en **Ajustes** y en los ajustes de cada juego; viene apagada. Si la GPU o el driver del teléfono no tiene lo que necesita, se apaga sola y te avisa.
 - **Más textos traducidos:** actualización, avisos de partidas, controles táctiles, cola de preparación, información en pantalla y autoprueba gráfica.
 
 ### Arreglos
@@ -23,6 +24,7 @@
 ### Por probar
 Ya probado en un Galaxy Z Fold6: lo marcado arriba, 3D Land y Advance 4 (.cia) desde Todas las consolas, reportes desde la pausa de GameCube, Wii (Mario Kart Wii), Wii U y 3DS, y Kingdom Hearts 1, 2 y el tercero con Turnip Balemuni. Lo demás todavía no:
 - Juegos de 3DS en .3ds o .cci.
+- Generación de fotogramas de Legacy en un teléfono con Vulkan 1.1 o 1.2 (en el Fold6 funciona: 60 → 120 fps).
 
 ### Problemas conocidos
 - Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan; la app ahora lo explica al tocar **Jugar**.

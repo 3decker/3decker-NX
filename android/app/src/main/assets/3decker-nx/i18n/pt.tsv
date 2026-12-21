@@ -5180,3 +5180,5 @@ PASS (return code {})	PASSOU (código de saída {})
 FAIL (return code {})	FALHOU (código de saída {})
 Back to return; Share log sends this run's log.	Voltar para sair; Compartilhar log envia o log deste teste.
 Phone temperature (its case, else the battery)	Temperatura do telefone (a carcaça, senão a bateria)
+Frame generation (experimental)	Geração de quadros (experimental)
+Frame generation is off for this game: this phone's GPU or driver lacks what it needs. Share log names what.	A geração de quadros ficou desligada neste jogo: falta à GPU ou ao driver deste celular o que ela precisa. Compartilhar log diz o que falta.

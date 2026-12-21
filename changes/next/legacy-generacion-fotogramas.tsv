@@ -1,0 +1,10 @@
+games	-
+area	ajustes
+kind	nuevo
+status	en prueba
+tier	gama baja,gama media
+reports	-
+es	La versión Legacy ya tiene generación de fotogramas, como opción experimental: viene apagada y, si la GPU o el driver del teléfono no tiene lo que necesita, se apaga sola y te avisa.
+pt	A versão Legacy agora tem geração de quadros, como opção experimental: vem desligada e, se a GPU ou o driver do celular não tiver o que ela precisa, ela se desliga sozinha e avisa você.
+en	The Legacy version now has frame generation as an experimental option: it starts off, and when the phone's GPU or driver lacks what it needs it turns itself off and tells you.
+source	Legacy flavor builds LSFG (NX_LSFG) with a device and SPIR-V capability check under NX_VK_LEGACY (vka_framegen.c device_ok, lsfg_modules_need); GameActivity.fgNotice

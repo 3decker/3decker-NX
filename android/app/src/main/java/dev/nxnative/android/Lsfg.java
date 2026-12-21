@@ -34,6 +34,18 @@ final class Lsfg {
 
     static File privateCopy(Context c) { return new File(c.getFilesDir(), "lsfg/Lossless.dll"); }
 
+    /** 3DECKER-NX: Legacy's frame generation is experimental: Vulkan 1.1 / 1.2 drivers, where it was never run before; the host turns it off for the run where the
+     *  driver lacks what it needs (vka_framegen.c, "the GPU lacks ...") and the game tells the player once (GameActivity.fgNotice). Off by default, as everywhere */
+    static final boolean EXPERIMENTAL = "legacy".equals(BuildConfig.NX_FLAVOR);
+    /** The switch's name, marked experimental in Legacy */
+    static String title() { return EXPERIMENTAL ? "Frame generation (experimental)" : "Frame generation"; }
+    /** The status means frame generation cannot run on this phone's GPU or driver (either engine), as vka_framegen.c words it */
+    static boolean cannotRun(String status) {
+        if (status == null || !status.startsWith("-1 ")) return false;
+        String why = status.substring(3);
+        return why.startsWith("the GPU lacks") || why.startsWith("built-in frame generation (ZeroFG) unavailable");
+    }
+
     private static SharedPreferences prefs(Context c) { return Prefs.of(c); }
     static boolean on(Context c) { return prefs(c).getBoolean("lsfg", false); }
     /** On or off for one game: its own (the game's page, the in-game panel), else Settings'. Only on / off is per game; the other three are for every game */
@@ -139,7 +151,7 @@ final class Lsfg {
      *  switch keeps (the in-game panel), null for Settings'. Returns the status line (null without LSFG in this build) */
     static TextView rows(Context c, LinearLayout box, String status, String titleId, Runnable apply) {
         TextView head = new TextView(c);
-        head.setText("Frame generation");   // 3DECKER-NX: two engines (built-in ZeroFG, or Lossless Scaling with your own Lossless.dll)
+        head.setText(title());   // 3DECKER-NX: (experimental) in Legacy;: two engines (built-in ZeroFG, or Lossless Scaling with your own Lossless.dll)
         head.setPadding(0, 24, 0, 0);
         box.addView(head);
         if (!BuildConfig.NX_LSFG) { TextView t = new TextView(c); t.setText(dev.peanuts.smooth.DevView.panel(c, "Not in this build (built with -PnxLsfg=false)."));   /* PEANUTS: Developer view off: player words */ box.addView(t); return null; }
@@ -149,7 +161,7 @@ final class Lsfg {
         opts.setOrientation(LinearLayout.VERTICAL); fixed.setOrientation(LinearLayout.VERTICAL);
         Runnable vis = () -> { opts.setVisibility(on(c, titleId) ? View.VISIBLE : View.GONE); fixed.setVisibility(target(c) == 0 ? View.VISIBLE : View.GONE); };
         CheckBox on = new CheckBox(c);
-        on.setText("Frame generation");
+        on.setText(title());
         on.setChecked(on(c, titleId));
         on.setOnCheckedChangeListener((b, v) -> { on(c, titleId, v); vis.run(); apply.run(); });
         box.addView(on);

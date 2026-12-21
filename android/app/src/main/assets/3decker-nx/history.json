@@ -1940,6 +1940,24 @@
    "area": "app"
   },
   {
+   "id": "1.5.8-legacy-generacion-fotogramas",
+   "version": "1.5.8",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "gama baja",
+    "gama media"
+   ],
+   "text": {
+    "es": "La versión Legacy ya tiene generación de fotogramas, como opción experimental: viene apagada y, si la GPU o el driver del teléfono no tiene lo que necesita, se apaga sola y te avisa.",
+    "pt": "A versão Legacy agora tem geração de quadros, como opção experimental: vem desligada e, se a GPU ou o driver do celular não tiver o que ela precisa, ela se desliga sozinha e avisa você.",
+    "en": "The Legacy version now has frame generation as an experimental option: it starts off, and when the phone's GPU or driver lacks what it needs it turns itself off and tells you."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.5.8-galaxy-dialogos",
    "version": "1.5.8",
    "date": "-",

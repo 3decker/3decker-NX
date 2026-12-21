@@ -620,6 +620,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         else runningDisplayMode.clear(this);
         if (stopped || paused) { ui.postDelayed(this::fpsTick, 2000); return; }   // nothing to show: no readings (thermal, battery, the host's counters) while suspended
         if (started && resumedNow) presentationDeadlineUpdate();   // PEANUTS: reuse the active 500 ms tick, after the mode request
+        fgNotice();   // 3DECKER-NX
         boolean on = overlayOn() && !dev.peanuts.ui.GameScreen.hidesOverlay(this);   // PEANUTS: && !GameScreen.hidesOverlay (the second screen's stats page is up)
         CharSequence t = on ? stats.tick() : null, g = on && dev.peanuts.overlay.Hud.tagOn(this) ? tag.getText() : null;   // PEANUTS: Hud.tagOn (off by default under the pill)
         dev.peanuts.ui.GameScreen.buildTag(tag.getText());   // PEANUTS: the stats page always names the build (whatever the overlay's own tag switch says)
@@ -2027,6 +2028,20 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 return restart + (runs != null ? runs + " " : why != null ? why + " " : "") + high + dev.peanuts.ui.Lang.any(act, "Switching to or from Game owned applies on the next start.");
             }
         };
+    }
+
+    private int fgCannot;   // 3DECKER-NX: ticks in a row frame generation said it cannot run here; -1 once told
+    /**
+     * 3DECKER-NX Legacy: frame generation is on for this game but turned itself off for the run, the phone's GPU or driver lacking what it needs (Lsfg.cannotRun): said
+     * once. Two seconds in a row, as automatic changes over to the other engine on the next frame
+     */
+    private void fgNotice() {
+        if (fgCannot < 0 || !Lsfg.EXPERIMENTAL || !BuildConfig.NX_LSFG || !started || !Lsfg.on(this, titleId())) return;
+        fgCannot = Lsfg.cannotRun(Native.frameGenStatus()) ? fgCannot + 1 : 0;
+        if (fgCannot < 4) return;
+        fgCannot = -1;
+        dev.peanuts.ui.Toasts.makeText(this, "Frame generation is off for this game: this phone's GPU or driver lacks what it needs. Share log names what.", Toast.LENGTH_LONG).show();
+        Native.note("frame generation (Legacy, experimental): the player was told it cannot run on this phone");
     }
 
     /** PEANUTS: frame generation's "Now:" line, as SidePanel.refresh writes it */
