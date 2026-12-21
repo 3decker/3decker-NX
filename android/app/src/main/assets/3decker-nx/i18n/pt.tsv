@@ -5129,3 +5129,9 @@ Building {}	Preparando {}
 {} is ready to play	{} está pronto para jogar
 Building {} stopped	A preparação de {} parou
 {} is ready to play with mods	{} está pronto para jogar com mods
+Open {} and tap Play.	Abra {} e toque em Jogar.
+Paused: {}	Pausado: {}
+Checking {}'s shaders	Verificando os shaders de {}
+Starting…	Começando…
+Step {} of {}, {} %	Etapa {} de {}, {} %
+Its build fits these game files: nothing needs building.	A preparação já corresponde a estes arquivos do jogo: não há nada a preparar.

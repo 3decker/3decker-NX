@@ -1959,7 +1959,19 @@ public final class PackService extends Service {
         }
     }
 
+    /** 3DECKER-NX: the notification in the app's language: its title, texts and buttons through the translation tables (Lang.any: {} rows for a name inside) */
     private Notification note(Job j) {
+        Notification n = noteEn(j);
+        android.os.Bundle x = n.extras;
+        for (String k : new String[] {Notification.EXTRA_TITLE, Notification.EXTRA_TEXT, Notification.EXTRA_SUB_TEXT, Notification.EXTRA_BIG_TEXT}) {
+            CharSequence v = x.getCharSequence(k);
+            if (v != null && v.length() > 0) x.putCharSequence(k, dev.peanuts.ui.Lang.any(this, v.toString()));
+        }
+        if (n.actions != null) for (Notification.Action a : n.actions) if (a.title != null) a.title = dev.peanuts.ui.Lang.any(this, a.title.toString());
+        return n;
+    }
+
+    private Notification noteEn(Job j) {
         Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_banana_mono).setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_PROGRESS)
