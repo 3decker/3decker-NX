@@ -23,6 +23,22 @@ void lsfg_modules_free(lsfg_modules *m);
 const lsfg_module *lsfg_module_get(const lsfg_modules *m, uint32_t id);
 const char *lsfg_status_name(int status);
 
+// ---------- What the modules ask of the device (lsfg_dll.c; the Legacy flavor's check, vka_framegen.c) ----------
+// 3DECKER-NX: the Legacy APK runs on Vulkan 1.1 / 1.2 drivers, where LSFG was never tried: before the chain is made, every module's SPIR-V version and OpCapability
+// declarations are held against what the device has turned on. Plain C, no Vulkan (dm/tools/tests/test_lsfg_legacy_needs.py runs it on a host)
+typedef struct {
+    uint32_t spirv_max;      // the highest SPIR-V version the device takes: 0x10300 on Vulkan 1.1, 0x10500 on 1.2, 0x10600 on 1.3 and up
+    int fp16, int16, int8, fp64, int64;                     // shaderFloat16, shaderInt16, shaderInt8, shaderFloat64, shaderInt64 (on in the device)
+    int ext_formats, write_no_fmt, read_no_fmt;             // shaderStorageImageExtendedFormats, ...WriteWithoutFormat, ...ReadWithoutFormat
+    int sb16, ubo16, pc16, io16, sb8, ubo8, pc8;            // 16-bit and 8-bit storage features
+    uint32_t subgroup_ops;   // VkSubgroupFeatureFlags in the compute stage (0: none)
+} lsfg_devcaps;
+// The highest SPIR-V version of the modules, and up to max distinct capabilities they declare (*ncaps, sorted). 0: a module is not SPIR-V
+int lsfg_modules_scan(const lsfg_modules *m, uint32_t *version, uint32_t *caps, int max, int *ncaps);
+// 0: the device has everything the modules ask for (a capability this check does not know is written to unknown, when given, and not held against the device);
+// else 1 with why (n bytes) naming the first thing missing, e.g. "SPIR-V 1.5 (the device takes up to 1.3)" or "shaderFloat16 (SPIR-V capability Float16)"
+int lsfg_modules_need(const lsfg_modules *m, const lsfg_devcaps *d, char *why, size_t n, char *unknown, size_t un);
+
 // ---------- The pacer (lsfg_pacer.c): how many frames to generate for the next game frame ----------
 typedef struct {
     double last_frame, stable_until, probe_until, next_probe, deficit_since;   // seconds (CLOCK_MONOTONIC); 0 = unset

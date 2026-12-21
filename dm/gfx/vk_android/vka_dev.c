@@ -235,7 +235,7 @@ static int init_once(void) {
 
     uint32_t nde = 0; vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, NULL);
     VkExtensionProperties *de = calloc(nde ? nde : 1, sizeof *de); vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, de);
-    const char *dext[34]; uint32_t ndext = 0;   // PEANUTS: 28 (the AHardwareBuffer import below); 3DECKER-NX: 34 (Legacy's six extensions)
+    const char *dext[35]; uint32_t ndext = 0;   // PEANUTS: 28 (the AHardwareBuffer import below); 3DECKER-NX: 35 (Legacy's seven extensions)
     { char q[700]; size_t qn = 0; q[0] = 0;   // the vendor's own extensions (tile properties, render pass transforms ...): what a tiler-specific path could use
       for (uint32_t i = 0; i < nde && qn < sizeof q; i++) if (strstr(de[i].extensionName, "_QCOM_")) qn += (size_t)snprintf(q + qn, sizeof q - qn, " %s", de[i].extensionName + 3);
       if (qn) VLOG("device extensions of the vendor:%s", q); }
@@ -322,8 +322,11 @@ static int init_once(void) {
     if (x_dyn13) dext[ndext++] = VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME;
     if (x_eds1) dext[ndext++] = VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME;
     if (x_eds2) dext[ndext++] = VK_EXT_EXTENDED_DYNAMIC_STATE_2_EXTENSION_NAME;
+    // 3DECKER-NX Legacy: shaderFloat16 on a Vulkan 1.1 device (core in 1.2), for frame generation's shaders (vka_framegen.c device_ok); nothing else asks for it
+    int x_f16 = !dev_v12 && has_ext(de, nde, VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME);
+    if (x_f16) dext[ndext++] = VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME;
 #else
-    enum { x_tl12 = 0, x_il12 = 0, x_drvp = 0, x_dyn13 = 0, x_eds1 = 0, x_eds2 = 0 };
+    enum { x_tl12 = 0, x_il12 = 0, x_drvp = 0, x_dyn13 = 0, x_eds1 = 0, x_eds2 = 0, x_f16 = 0 };
 #endif
     (void)x_drvp;
     free(de);
@@ -358,7 +361,8 @@ static int init_once(void) {
     VkPhysicalDeviceDynamicRenderingFeatures fdyn13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES};
     VkPhysicalDeviceExtendedDynamicStateFeaturesEXT feds1 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT};
     VkPhysicalDeviceExtendedDynamicState2FeaturesEXT feds2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT};
-    LINK(x_tl12, ftl12) LINK(x_il12, fil12) LINK(x_dyn13, fdyn13) LINK(x_eds1, feds1) LINK(x_eds2, feds2)
+    VkPhysicalDeviceShaderFloat16Int8Features ff16 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};
+    LINK(x_tl12, ftl12) LINK(x_il12, fil12) LINK(x_dyn13, fdyn13) LINK(x_eds1, feds1) LINK(x_eds2, feds2) LINK(x_f16, ff16)
 #undef LINK
     // a Vulkan 1.1 / 1.2 device (Legacy) is not asked for the newer versions' feature structures
     VkPhysicalDeviceVulkan13Features f13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES, .pNext = chain};
@@ -499,7 +503,8 @@ static int init_once(void) {
     V.subgroup_ops = p11.subgroupSupportedOperations;   // 3DECKER-NX: ZeroFG (vka_framegen.c); the features below are enabled with the rest of f2 / f12 / f13
     V.sync2 = dev_v13 && f13.synchronization2 ? 1 : 0;
     V.ext_img_fmt = f2.features.shaderStorageImageExtendedFormats ? 1 : 0;
-    V.fp16 = dev_v12 && f12.shaderFloat16 ? 1 : 0;
+    V.fp16 = dev_v12 ? f12.shaderFloat16 != 0 : x_f16 && ff16.shaderFloat16;   // (Legacy on 1.1: VK_KHR_shader_float16_int8)
+    V.int8 = dev_v12 ? f12.shaderInt8 != 0 : x_f16 && ff16.shaderInt8;   // 3DECKER-NX: frame generation's check (Legacy)
     V.maint4 = dev_v13 && f13.maintenance4 ? 1 : 0;
     V.cache_ctl = f13.pipelineCreationCacheControl;
     V.subgroup_req_stages = f13.subgroupSizeControl ? p13.requiredSubgroupSizeStages : 0;

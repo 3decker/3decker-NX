@@ -45,7 +45,7 @@ if (nxRelease && !(signStore && signAlias && signPass && new File(signStore).isF
 // upstream keeps 33. -PnxMinSdk=32 or 33 raises it again; only 31..33 are accepted. The launcher runs on 31/32 (every API 33 call has a SDK_INT guard, lint's
 // NewApi check finds none unguarded: dm/tools/tests/test_android_api31.py); games still need Android 13 or a Vulkan 1.3 driver (Readiness's android.sdk row)
 // 3DECKER-NX: -PnxFlavor=standard (default) | legacy (Cherry Native Legacy's idea: Android 10+, Vulkan 1.1/1.2 in the Switch 1 replay under NX_VK_LEGACY, no Switch 2 side,
-// no frame generation; settings.gradle leaves :s2 out). Its APK is 3decker-nx-legacy-<version>.apk, and its updater takes that asset (UpdateCheck.FLAVOR)
+// frame generation experimental (off until the player turns it on; vka_framegen.c checks the driver has what it needs); settings.gradle leaves :s2 out). Its APK is 3decker-nx-legacy-<version>.apk, and its updater takes that asset (UpdateCheck.FLAVOR)
 // 3DECKER-NX: | mali (Cherry Native Mali's idea: Android 10+, the Switch 1 replay from dm/gfx/vk_android_mali, MaliPeanutGPT's engine for Arm Mali stock drivers, under
 // NX_VK_MALI; Switch 1 only, no frame generation; settings.gradle leaves :s2 out). Its APK is 3decker-nx-mali-<version>.apk
 def nxFlavor = providers.gradleProperty('nxFlavor').getOrElse('standard')
@@ -92,7 +92,7 @@ def peanutsVersionFile = file('../../peanuts/VERSION')
 def peanutsVersion = providers.gradleProperty('nxVersion').getOrElse(peanutsVersionFile.isFile() ? peanutsVersionFile.text.trim() : '0.0.0')
 def nxPeanutsId = nxApp == 'peanuts' ? "3decker-nx-${peanutsVersion}" + (nxTest ? '-test' : nxRelease ? '' : '-dev') : ''   // 3DECKER-NX: -test on the test app (Home's build line says it)
 // Lossless Scaling frame generation (GPL-3.0-or-later, dm/gfx/vk_android/lsfg): in by default, which makes the APK GPL-3.0-or-later; -PnxLsfg=false builds without it (the packer's libdmsh_xlate.so is GPL-3.0-or-later too: android/NOTICE.md)
-def nxLsfg = !nxOldAndroid && providers.gradleProperty('nxLsfg').getOrElse('true') != 'false'   // 3DECKER-NX: Legacy and Mali have no frame generation
+def nxLsfg = !nxMali && providers.gradleProperty('nxLsfg').getOrElse('true') != 'false'   // 3DECKER-NX: Mali has no frame generation; Legacy's is experimental (a player asked for it)
 // Preparing the game on the phone (android/ONDEVICE.md): "+ Add game" on a dump without a usable pack offers Prepare, which runs PackService (a foreground service
 // in :pack) with the embedded packer: CPython 3.14 with the repository's tools, the translator (libdmsh_xlate.so) and SPIRV-Tools (libSPIRV-Tools-shared.so). Part of
 // every APK (test and play). -PnxPackStage=<android/ondevice/build.sh work dir>/stage (or NX_PACK_STAGE) names the native side's stage; -PnxPackEngine=fake builds a

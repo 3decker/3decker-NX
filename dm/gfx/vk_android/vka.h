@@ -142,6 +142,7 @@ typedef struct {
     int subgroup_quad;                              // PEANUTS: VK_SUBGROUP_FEATURE_QUAD_BIT (quad operations; in the fragment stage wherever it has subgroup operations)
     int sync2, ext_img_fmt, fp16, maint4;           // 3DECKER-NX: ZeroFG's capability checks (vka_framegen.c, from the Mali engine): synchronization2, shaderStorageImageExtendedFormats, shaderFloat16, maintenance4 (all enabled when present)
     uint32_t subgroup_ops;                          // 3DECKER-NX: VkSubgroupFeatureFlags (ZeroFG)
+    int int8;                                       // 3DECKER-NX: shaderInt8 is on (frame generation's check in the Legacy flavor, vka_framegen.c)
     // The driver (VkPhysicalDeviceDriverProperties.driverID: VK_DRIVER_ID_QUALCOMM_PROPRIETARY, VK_DRIVER_ID_MESA_TURNIP, ...). A per-driver default keys on this and on
     // feature queries, never on the driver's name; each such default keeps its DM_VK_* switch (android/README.md "Custom GPU drivers")
     int driver_id;

@@ -117,6 +117,57 @@ static double mono_s(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &
 static void unavailable(const char *why, const char *a) { F.state = -1; reason(why, a); atomic_store(&g_state, -1); VRED("frame generation unavailable: %s", g_reason); }
 
 // The device must have what the shaders use (Float16, StorageImageExtendedFormats, StorageImageWriteWithoutFormat), null descriptors, and storage images of the chain's formats
+#ifdef NX_VK_LEGACY
+// 3DECKER-NX Legacy: frame generation on a Vulkan 1.1 / 1.2 driver, experimental (it was only ever run on 1.3). The device is asked only through the structures its version
+// has (a 1.1 device is never handed VkPhysicalDeviceVulkan12Features), the features are the ones vka_dev.c turned on (shaderFloat16 on 1.1 through
+// VK_KHR_shader_float16_int8), and once Lossless.dll is read every module's SPIR-V version and capabilities are held against them (legacy_modules_ok). What is missing
+// turns frame generation off for the run: a [RED] line naming it, and the status "the GPU lacks ..." the launcher shows the player (PlayerWords.frameGen)
+static lsfg_devcaps legacy_caps;
+static int device_ok(void) {
+    const uint32_t api = V.props.apiVersion; const int v12 = api >= VK_API_VERSION_1_2;
+    VkPhysicalDeviceShaderFloat16Int8Features f168 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};
+    VkPhysicalDevice8BitStorageFeatures f8 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_8BIT_STORAGE_FEATURES, .pNext = &f168};
+    VkPhysicalDevice16BitStorageFeatures f16s = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_16BIT_STORAGE_FEATURES, .pNext = v12 ? (void *)&f8 : NULL};
+    VkPhysicalDeviceFeatures2 f2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = &f16s};
+    vk.vkGetPhysicalDeviceFeatures2(V.pd, &f2);
+    VkPhysicalDeviceSubgroupProperties sp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_PROPERTIES};
+    VkPhysicalDeviceProperties2 p2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &sp};
+    vk.vkGetPhysicalDeviceProperties2(V.pd, &p2);
+    const VkPhysicalDeviceFeatures *c = &f2.features;
+    legacy_caps = (lsfg_devcaps){
+        .spirv_max = api >= VK_API_VERSION_1_3 ? 0x10600u : v12 ? 0x10500u : 0x10300u,
+        .fp16 = V.fp16, .int8 = V.int8, .int16 = !!c->shaderInt16, .fp64 = !!c->shaderFloat64, .int64 = !!c->shaderInt64,
+        .ext_formats = !!c->shaderStorageImageExtendedFormats, .write_no_fmt = !!c->shaderStorageImageWriteWithoutFormat, .read_no_fmt = !!c->shaderStorageImageReadWithoutFormat,
+        .sb16 = !!f16s.storageBuffer16BitAccess, .ubo16 = !!f16s.uniformAndStorageBuffer16BitAccess, .pc16 = !!f16s.storagePushConstant16, .io16 = !!f16s.storageInputOutput16,
+        .sb8 = v12 && f8.storageBuffer8BitAccess, .ubo8 = v12 && f8.uniformAndStorageBuffer8BitAccess, .pc8 = v12 && f8.storagePushConstant8,   // (no 8-bit storage on 1.1: not turned on)
+        .subgroup_ops = sp.supportedStages & VK_SHADER_STAGE_COMPUTE_BIT ? sp.supportedOperations : 0,
+    };
+    const char *miss = !V.fp16 ? (v12 ? "shaderFloat16" : "shaderFloat16 (VK_KHR_shader_float16_int8)") : !c->shaderStorageImageExtendedFormats ? "shaderStorageImageExtendedFormats"
+                     : !c->shaderStorageImageWriteWithoutFormat ? "shaderStorageImageWriteWithoutFormat" : !V.null_desc ? "null descriptors (robustness2)" : NULL;
+    VkFormat fmts[3] = {VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_R8_UNORM, VK_FORMAT_R16G16B16A16_SFLOAT};
+    for (int i = 0; i < 3 && !miss; i++) {
+        VkFormatProperties fp; vk.vkGetPhysicalDeviceFormatProperties(V.pd, fmts[i], &fp);
+        if (!(fp.optimalTilingFeatures & VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT) || !(fp.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT)) miss = "storage images of R8, RGBA8 or RGBA16F";
+    }
+    VLOG("frame generation (Legacy, experimental): Vulkan %u.%u device, SPIR-V up to 1.%u, shaderFloat16 %d, shaderInt8 %d, shaderInt16 %d, null descriptors %d, compute subgroup operations %#x",
+         VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api), legacy_caps.spirv_max >> 8 & 0xff, V.fp16, V.int8, legacy_caps.int16, V.null_desc, legacy_caps.subgroup_ops);
+    if (miss) { unavailable("the GPU lacks %s", miss); return 0; }
+    return 1;
+}
+// After Lossless.dll is read: what its modules declare, against the device (lsfg_modules_need)
+static int legacy_modules_ok(void) {
+    uint32_t ver, caps[64]; int nc; char list[400] = ""; size_t ln = 0;
+    if (lsfg_modules_scan(&F.mods, &ver, caps, 64, &nc)) {
+        for (int i = 0; i < nc && ln + 8 < sizeof list; i++) ln += (size_t)snprintf(list + ln, sizeof list - ln, "%s%u", i ? " " : "", caps[i]);
+        VLOG("frame generation (Legacy): the shaders are SPIR-V %u.%u, capabilities %s", ver >> 16 & 0xff, ver >> 8 & 0xff, list);
+    }
+    char why[160], unknown[160];
+    int r = lsfg_modules_need(&F.mods, &legacy_caps, why, sizeof why, unknown, sizeof unknown);
+    if (unknown[0]) VLOG("frame generation (Legacy): capabilities this check does not know, not checked: %s", unknown);
+    if (r) { lsfg_modules_free(&F.mods); unavailable("the GPU lacks %s", why); return 0; }
+    return 1;
+}
+#else
 static int device_ok(void) {
     VkPhysicalDeviceVulkan12Features f12 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES};
     VkPhysicalDeviceFeatures2 f2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = &f12};
@@ -131,6 +182,7 @@ static int device_ok(void) {
     if (miss) { unavailable("the GPU lacks %s", miss); return 0; }
     return 1;
 }
+#endif
 
 static int load(void) {
     if (F.state) return F.state > 0;
@@ -141,6 +193,9 @@ static int load(void) {
     int r = lsfg_dll_load(path, &F.mods);
     if (r) { char b[200]; snprintf(b, sizeof b, "%s: %s", path, lsfg_status_name(r)); unavailable("%s", b); return 0; }
     VLOG("frame generation: %d shaders from %s (%.1f ms)", F.mods.n, path, (now_ns() - t0) / 1e6);
+#ifdef NX_VK_LEGACY
+    if (!legacy_modules_ok()) return 0;
+#endif
     F.state = 1;
     return 1;
 }

@@ -199,3 +199,90 @@ const char *lsfg_status_name(int s) {
     default: return "unknown";
     }
 }
+
+// 3DECKER-NX: what the modules ask of the device (lsfg.h lsfg_devcaps), for the Legacy flavor's Vulkan 1.1 / 1.2 drivers. OpCapability is opcode 17; the version is
+// the header's second word. The capabilities every Vulkan device has are left out; one this table does not know is reported (logged), not held against the device
+int lsfg_modules_scan(const lsfg_modules *m, uint32_t *version, uint32_t *caps, int max, int *ncaps) {
+    *version = 0; *ncaps = 0;
+    for (int i = 0; i < m->n; i++) {
+        const uint32_t *w = m->m[i].words; size_t nw = m->m[i].nwords;
+        if (!w || nw < 5 || w[0] != SPIRV_MAGIC) return 0;
+        if (w[1] > *version) *version = w[1];
+        for (size_t o = 5; o < nw;) {
+            uint32_t len = w[o] >> 16, op = w[o] & 0xffff;
+            if (!len || o + len > nw) break;
+            if (op == 54) break;   // OpFunction: no more capabilities
+            if (op == 17 && len == 2) {
+                int k = 0; while (k < *ncaps && caps[k] < w[o + 1]) k++;
+                if ((k == *ncaps || caps[k] != w[o + 1]) && *ncaps < max) {
+                    memmove(caps + k + 1, caps + k, (size_t)(*ncaps - k) * sizeof *caps);
+                    caps[k] = w[o + 1]; (*ncaps)++;
+                }
+            }
+            o += len;
+        }
+    }
+    return 1;
+}
+
+int lsfg_modules_need(const lsfg_modules *m, const lsfg_devcaps *d, char *why, size_t n, char *unknown, size_t un) {
+    uint32_t ver, caps[128]; int nc;
+    if (unknown && un) unknown[0] = 0;
+    if (!lsfg_modules_scan(m, &ver, caps, 128, &nc)) { snprintf(why, n, "%s", "a shader that is not SPIR-V"); return 1; }
+    if (ver > d->spirv_max) {
+        snprintf(why, n, "SPIR-V %u.%u (the device takes up to %u.%u)", ver >> 16 & 0xff, ver >> 8 & 0xff, d->spirv_max >> 16 & 0xff, d->spirv_max >> 8 & 0xff);
+        return 1;
+    }
+    enum { SG_BASIC = 1, SG_VOTE = 2, SG_ARITH = 4, SG_BALLOT = 8, SG_SHUFFLE = 16, SG_SHREL = 32, SG_CLUSTER = 64, SG_QUAD = 128 };   // VkSubgroupFeatureFlagBits
+    static const struct { uint32_t cap; const char *name, *feature; } T[] = {
+        {9, "Float16", "shaderFloat16"}, {10, "Float64", "shaderFloat64"}, {11, "Int64", "shaderInt64"}, {22, "Int16", "shaderInt16"}, {39, "Int8", "shaderInt8"},
+        {49, "StorageImageExtendedFormats", "shaderStorageImageExtendedFormats"}, {55, "StorageImageReadWithoutFormat", "shaderStorageImageReadWithoutFormat"},
+        {56, "StorageImageWriteWithoutFormat", "shaderStorageImageWriteWithoutFormat"},
+        {61, "GroupNonUniform", "subgroup basic operations in compute"}, {62, "GroupNonUniformVote", "subgroup vote operations in compute"},
+        {63, "GroupNonUniformArithmetic", "subgroup arithmetic operations in compute"}, {64, "GroupNonUniformBallot", "subgroup ballot operations in compute"},
+        {65, "GroupNonUniformShuffle", "subgroup shuffle operations in compute"}, {66, "GroupNonUniformShuffleRelative", "subgroup relative shuffle operations in compute"},
+        {67, "GroupNonUniformClustered", "subgroup clustered operations in compute"}, {68, "GroupNonUniformQuad", "subgroup quad operations in compute"},
+        {4433, "StorageBuffer16BitAccess", "storageBuffer16BitAccess"}, {4434, "UniformAndStorageBuffer16BitAccess", "uniformAndStorageBuffer16BitAccess"},
+        {4435, "StoragePushConstant16", "storagePushConstant16"}, {4436, "StorageInputOutput16", "storageInputOutput16"},
+        {4448, "StorageBuffer8BitAccess", "storageBuffer8BitAccess"}, {4449, "UniformAndStorageBuffer8BitAccess", "uniformAndStorageBuffer8BitAccess"},
+        {4450, "StoragePushConstant8", "storagePushConstant8"},
+    };
+    const uint32_t sg = d->subgroup_ops;
+    for (int i = 0; i < nc; i++) {
+        uint32_t c = caps[i]; int have = -1;
+        switch (c) {
+        case 0: case 1: case 40: case 43: case 44: case 46: case 47: case 50: case 51: continue;   // Matrix, Shader, InputAttachment, Sampled1D, Image1D, SampledBuffer, ImageBuffer, ImageQuery, DerivativeControl: every device
+        case 9: have = d->fp16; break;
+        case 10: have = d->fp64; break;
+        case 11: have = d->int64; break;
+        case 22: have = d->int16; break;
+        case 39: have = d->int8; break;
+        case 49: have = d->ext_formats; break;
+        case 55: have = d->read_no_fmt; break;
+        case 56: have = d->write_no_fmt; break;
+        case 61: have = !!(sg & SG_BASIC); break;
+        case 62: have = !!(sg & SG_VOTE); break;
+        case 63: have = !!(sg & SG_ARITH); break;
+        case 64: have = !!(sg & SG_BALLOT); break;
+        case 65: have = !!(sg & SG_SHUFFLE); break;
+        case 66: have = !!(sg & SG_SHREL); break;
+        case 67: have = !!(sg & SG_CLUSTER); break;
+        case 68: have = !!(sg & SG_QUAD); break;
+        case 4433: have = d->sb16; break;
+        case 4434: have = d->ubo16; break;
+        case 4435: have = d->pc16; break;
+        case 4436: have = d->io16; break;
+        case 4448: have = d->sb8; break;
+        case 4449: have = d->ubo8; break;
+        case 4450: have = d->pc8; break;
+        default:
+            if (unknown && un) { size_t l = strlen(unknown); if (l + 12 < un) snprintf(unknown + l, un - l, "%s%u", l ? " " : "", c); }
+            continue;
+        }
+        if (!have) {
+            for (size_t k = 0; k < sizeof T / sizeof *T; k++)
+                if (T[k].cap == c) { snprintf(why, n, "%s (SPIR-V capability %s)", T[k].feature, T[k].name); return 1; }
+        }
+    }
+    return 0;
+}
