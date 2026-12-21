@@ -39,7 +39,8 @@ core_preempt	lock_always
 # music plays on. Polar measured it on an SD870 (Turnip). The option makes the b.mi a nop, on this build only (the loader checks the build and the original word).
 option	DM_HAGI_DSP_WATCHDOG_OFF	Sound effects fix	Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	restart
 option_patch	DM_HAGI_DSP_WATCHDOG_OFF	9d08cadcbcc1cea428381745291f8bc2	0x37574	24030054	1f2003d5
-# On by default: the patch only removes the false kill (Polar's device runs); turning it off brings the game's own check back
+# On by default: the patch only removes the false kill (Polar's device runs; README.md, Android, Sound effects and voices cut off); turning it off brings the
+# game's own check back
 recommend	any	option.DM_HAGI_DSP_WATCHDOG_OFF=on
 # Guest priority to host QoS / nice (hle_thread.c qos_map_init) with Polar's edges: Hagi's audio and DSP threads (priority <= 18) at nice -4, main and subsdk0
 # (19..44) at nice 0, the rest at nice +10. Polar: fewer JASDriver 560-frame underruns and AAudio underruns on an SD870. Off by default here: this game holds 60 fps

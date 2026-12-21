@@ -48,12 +48,14 @@ app_pool	0xCD500000
 # on this build only (the loader checks the build and the original word)
 option	DM_HAGI_DSP_WATCHDOG_OFF	Sound effects fix	Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	restart
 option_patch	DM_HAGI_DSP_WATCHDOG_OFF	4c4513d976582b4a7a766401a8ea6dbf	0x53d734	a5000054	05000014
+# On by default, as Galaxy's (README.md, Android, Sound)
 recommend	any	option.DM_HAGI_DSP_WATCHDOG_OFF=on
 # Guest priority to host QoS / nice (hle_thread.c qos_map_init) with Polar's edges: Hagi's audio and DSP threads (<= 18: AudioEventHandler 0, DVD Async Thread 1,
 # JASDriver 3, JASDvdThread 6, Dsp 15, Hagi CPU 16, OSInit 17) at nice -4 above subsdk0 (30-31) and main (44) at nice 0, the rest at nice +10. Polar's Galaxy 2
 # profile has it on (qos_map on); here it is an option recommended on, so a player can turn it off
 qos_edges	18,44
 option	DM_QOS_MAP	Audio thread priority	Gives the game's sound threads priority over its other threads, against crackles and music dropouts. Untested. Restart the game to apply.	restart
+# On by default: Polar's profile has qos_map on (README.md, Android, Sound)
 recommend	any	option.DM_QOS_MAP=on
 
 # ---- Shader split ----
