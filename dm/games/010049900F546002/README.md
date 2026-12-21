@@ -20,6 +20,8 @@ BananaNative's `program_of` and `launch_param` keys are not read by this tree. T
 
 Not prepared or run on a phone here yet. On BananaNative (AYN Thor, Qualcomm's driver and Turnip v27.0.0-R3) it played at 30 fps: the opening, the file select, the plane scene and control at Delfino Airstrip.
 
+2026-12-21, Galaxy Z Fold6 (1.5.7 test build), started from the launcher: crashed a few seconds after `nnMain` (SIGSEGV reading 0 at sdk+0x140784, nn::applet's GetLibraryAppletLaunchableEvent helper reading `am::GetSelfController()`, from `CreateLibraryApplet` ← `web::OfflineWebSession::Start`). Hagi's `StardustMenu` loads the pause menu as an offline web page at boot (`launcher_pause_menu.htdocs/html/<language>/index.html?game=sunshine&camera_h=…`) and shows it with content messages; the host has no applet proxy and no browser. [`hle_web_session.c`](../../host/hle_web_session.c) takes the session over: the page counts as loaded and ends at once on the query it was started with, so the pause button goes straight back to the game with the settings unchanged (no menu, no "return to launcher"). The same run's `vkCreateInstance` failed with -6: the game asks for `VK_LAYER_NN_vi_swapchain`, which the guest Vulkan path now leaves out ([`vka_guest_layers.h`](../../gfx/vk_android/vka_guest_layers.h)). Both untested on the phone.
+
 ## Open
 
 - On Qualcomm's driver, Peach's dress, Mario's cap and the plane can look partly see-through at Delfino Airstrip; a later dual-source blending rewrite (`vkg_spv_dual`) is not ported here.

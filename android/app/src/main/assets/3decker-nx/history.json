@@ -1821,6 +1821,24 @@
  },
  "entries": [
   {
+   "id": "1.5.8-sunshine-menu-pausa-web",
+   "version": "1.5.8",
+   "date": "-",
+   "games": [
+    "010049900F546000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse Super Mario Sunshine al empezar: el juego prepara su menú de pausa como una página web y la app no tiene navegador. Ahora la página se da por cargada y, al pausar, el juego sigue con tus ajustes de cámara como estaban. El menú de pausa del juego todavía no se ve.",
+    "pt": "Não deve mais fechar o Super Mario Sunshine ao começar: o jogo prepara o menu de pausa como uma página web e o app não tem navegador. Agora a página é dada como carregada e, ao pausar, o jogo continua com os seus ajustes de câmera como estavam. O menu de pausa do jogo ainda não aparece.",
+    "en": "Should no longer close at start (Super Mario Sunshine): the game prepares its pause menu as a web page and the app has no browser. Now the page counts as loaded and, on pause, the game carries on with your camera settings as they were. The game's own pause menu does not show yet."
+   }
+  },
+  {
    "id": "1.5.8-pikmin-partida-32bits",
    "version": "1.5.8",
    "date": "-",

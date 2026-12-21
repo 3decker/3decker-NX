@@ -5,6 +5,7 @@
 #include "vk_android.h"
 #include "vka_guest_ext.h"
 #include "vka_guest_crop.h"
+#include "vka_guest_layers.h"
 #include "game_profile.h"
 #include <dlfcn.h>
 #include <stdio.h>
@@ -565,9 +566,19 @@ static VkResult create(const VkInstanceCreateInfo *in, const VkAllocationCallbac
     for (uint32_t i = 0; i < in->enabledExtensionCount; ++i) names[i] = android_extension_name(in->ppEnabledExtensionNames[i]);
     VkInstanceCreateInfo ci = *in;
     ci.ppEnabledExtensionNames = names;
+    const char *layer_local[8], **layers = layer_local;   // less the Switch's own VK_LAYER_NN_* layers (vka_guest_layers.h)
+    if (in->enabledLayerCount > sizeof layer_local / sizeof *layer_local) {
+        layers = malloc((size_t)in->enabledLayerCount * sizeof *layers);
+        if (!layers) { if (names != local) free(names); return VK_ERROR_OUT_OF_HOST_MEMORY; }
+    }
+    ci.enabledLayerCount = guest_layers_keep(in->ppEnabledLayerNames, in->enabledLayerCount, layers);
+    ci.ppEnabledLayerNames = ci.enabledLayerCount ? layers : NULL;
+    if (ci.enabledLayerCount != in->enabledLayerCount && diag_first("note", "guest system layers", 0))
+        VLOG("guest vkCreateInstance: %u of the %u layers asked for are the Switch's own (" GUEST_SYSTEM_LAYER_PREFIX "*), left out", in->enabledLayerCount - ci.enabledLayerCount, in->enabledLayerCount);
     guest_instance_api = in->pApplicationInfo && in->pApplicationInfo->apiVersion ? in->pApplicationInfo->apiVersion : VK_API_VERSION_1_0;
     FP_IN; VkResult r = create_instance(&ci, NULL, instance); FP_OUT;
     if (names != local) free(names);
+    if (layers != layer_local) free(layers);
     VLOG("guest vkCreateInstance: %d", r);
     if (diag_first("call", "vkCreateInstance", 0) || r != VK_SUCCESS) {   // what the guest asked for (its first instance, or a failed one)
         char ext[768]; size_t o = 0; ext[0] = 0;

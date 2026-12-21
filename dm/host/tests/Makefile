@@ -72,6 +72,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_pad_motion
 	$(B)/t_pad_route
 	$(B)/t_account # PEANUTS(upstream-candidate): nxnative 84e63860
+	$(B)/t_web_session
+	$(B)/t_vk_layers
 	TMPDIR="$(abspath $(B))" $(B)/t_hid
 	$(B)/t_haptics
 	TMPDIR="$(abspath $(B))" $(B)/t_cheats $(QUIET)
@@ -379,6 +381,14 @@ run: $(B)/t_account
 $(B)/t_account: t_account.c ../hle_account.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function $(GINC) -o $@ t_account.c
 # PEANUTS end
+# t_web_session: nn::web::OfflineWebSession taken over (hle_web_session.c; Super Mario 3D All-Stars' Sunshine pause menu page)
+run: $(B)/t_web_session
+$(B)/t_web_session: t_web_session.c ../hle_web_session.c ../hle.h ../dm.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function $(GINC) -o $@ t_web_session.c
+# t_vk_layers: the guest's instance layers less the Switch's own VK_LAYER_NN_* (dm/gfx/vk_android/vka_guest_layers.h)
+run: $(B)/t_vk_layers
+$(B)/t_vk_layers: t_vk_layers.c ../../gfx/vk_android/vka_guest_layers.h | $(B)
+	$(CLANG) -O1 -Wall -Werror -o $@ t_vk_layers.c
 $(B)/t_hid: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_hid.c ../hle_haptics.c
 $(B)/t_hid_tsan: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
