@@ -1,0 +1,8 @@
+games	0100F4C009322000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	80
+es	Ya no se cierra después de ver varios videos: la app reutiliza la memoria de los hilos que terminan.
+pt	Não fecha mais depois de ver vários vídeos: o app reutiliza a memória das threads que terminam.
+en	No longer closes after several movies: the app reuses the memory of threads that ended.

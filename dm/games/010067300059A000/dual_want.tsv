@@ -1,0 +1,2 @@
+# Pixel shaders a pipeline blends with their output 1 as the second source (dual-source blending): dmsh_build.py gives each a dual-source entry point (fs_dual). Rows: shader key. From report #82 (Mali-G57, 1.5.4): [RED] "a SRC1 blend factor with no dual-source module" for this key, 16 times
+fd260ce50f4a5625

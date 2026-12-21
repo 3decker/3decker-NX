@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.5.6",
+   "date": "-"
+  },
+  {
    "version": "1.5.5",
    "date": "2026-12-20"
   },
@@ -1808,6 +1812,48 @@
   }
  },
  "entries": [
+  {
+   "id": "1.5.6-rabbids-mezcla-mali",
+   "version": "1.5.6",
+   "date": "-",
+   "games": [
+    "010067300059A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un efecto que mezcla dos colores ya se dibuja bien en Mali (antes el segundo color salía negro). Prepara el juego de nuevo.",
+    "pt": "Um efeito que mistura duas cores agora é desenhado corretamente em Mali (antes a segunda cor saía preta). Prepare o jogo de novo.",
+    "en": "An effect that blends two colours now draws right on Mali (the second colour came out black). Prepare the game again."
+   },
+   "reports": [
+    82
+   ]
+  },
+  {
+   "id": "1.5.6-pikmin-hilos-32bits",
+   "version": "1.5.6",
+   "date": "-",
+   "games": [
+    "0100F4C009322000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no se cierra después de ver varios videos: la app reutiliza la memoria de los hilos que terminan.",
+    "pt": "Não fecha mais depois de ver vários vídeos: o app reutiliza a memória das threads que terminam.",
+    "en": "No longer closes after several movies: the app reuses the memory of threads that ended."
+   },
+   "reports": [
+    80
+   ]
+  },
   {
    "id": "1.5.5-switch-2-juegos-nuevos",
    "version": "1.5.5",
