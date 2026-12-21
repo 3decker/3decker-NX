@@ -1,0 +1,8 @@
+games	0100BC0018138000
+kind	estabilidad
+status	arreglado
+tier	todas
+es	Ya no se cierra tras unos minutos de juego: se quedaba sin espacio de memoria al cargar; ahora tiene el mismo espacio que en la consola.
+pt	Não fecha mais depois de alguns minutos de jogo: ficava sem espaço de memória ao carregar; agora tem o mesmo espaço que no console.
+en	No longer closes after a few minutes of play: it ran out of memory address space while loading; it now has the same space as on the console.
+source	report #141: Unity's 128 MiB hash-table growth failed past the 4.375 GB alias region; game.tsv mem_alias 0x1000000000 (64 GB), as 0100BD400DC52000
