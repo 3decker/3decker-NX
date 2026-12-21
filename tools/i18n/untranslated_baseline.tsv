@@ -61,6 +61,7 @@ android/app/src/main/java/dev/peanuts/build/Prepare.java	es	PackService start re
 android/app/src/main/java/dev/peanuts/build/Prepare.java	pt	PackService start refused (modded): {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	pt	PackService start refused: {}
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Home has no {} filter now (it shows only while something builds). It shows {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	No build or Prepare job runs for {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	No build or Prepare job runs.
@@ -82,10 +83,13 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The game did not answer, a
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The game that runs is {}, not {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The game's settings have no such row: {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The import started: the old .nup is replaced when the new one is complete, then the game is built. Its progress is under "build".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The launcher's main screen is not in front.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The screens are black while it builds. A tap, a pad button or screens_off with on=false brings them back.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	This app version does not include {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Home has no {} filter now (it shows only while something builds). It shows {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	No build or Prepare job runs for {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	No build or Prepare job runs.
@@ -107,9 +111,11 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The game did not answer, a
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The game that runs is {}, not {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The game's settings have no such row: {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The import started: the old .nup is replaced when the new one is complete, then the game is built. Its progress is under "build".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The launcher's main screen is not in front.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The screens are black while it builds. A tap, a pad button or screens_off with on=false brings them back.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	This app version does not include {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen hidden.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen not there.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	es	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen shown.

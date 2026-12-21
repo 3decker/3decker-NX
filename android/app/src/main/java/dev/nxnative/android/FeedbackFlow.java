@@ -276,7 +276,8 @@ final class FeedbackFlow {
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
                         .setMessage(t(a, "Report #{} was sent. Each week the reports are read to improve the settings for every phone.").replace("{}", n))
                         .setPositiveButton("OK", null)
-                        .setNeutralButton("See it", (d, w) -> openLink(a, "https://github.com/" + Feedback.REPO + "/issues/" + n)).show();
+                        .setNeutralButton("See it", (d, w) -> openLink(a, "https://github.com/" + Feedback.REPO + "/issues/" + n))
+                        .setOnDismissListener(d -> FollowUp.askNotifications(a)).show();   // 3DECKER-NX: then, once, the notification permission for the developer's questions
             } else {
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
                         .setMessage(t(a, got == 429 ? "Too many reports today. Try again tomorrow, or send it with GitHub." : "Check the internet connection and try again, or send it with GitHub."))

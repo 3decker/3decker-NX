@@ -35,12 +35,63 @@ public final class FollowUp {
             out.append('\n').append(l); kept++;
         }
         prefs(c).edit().putString("reports", out.toString()).apply();
+        FollowUpJob.schedule(c);   // a notification when the developer asks about it (FollowUpJob)
+    }
+
+    /** The extra of the notification's tap (FollowUpJob): the report's number; MainActivity then shows its question at once */
+    static final String EXTRA = "3decker_followup";
+    static boolean fromNotification(android.content.Intent i) { return i != null && i.hasExtra(EXTRA); }
+
+    static boolean hasReports(Context c) { return !URL.isEmpty() && !prefs(c).getString("reports", "").isEmpty(); }
+
+    /** A question for the notification: report number, title and the developer's words */
+    static final class Ask { final String n, title, text; Ask(String n, String title, String text) { this.n = n; this.title = title; this.text = text; } }
+
+    /** FollowUpJob: the first question not answered, put aside or notified already; null when there is none (it is then marked notified, once) */
+    static Ask newQuestion(Context c) {
+        if (URL.isEmpty()) return null;
+        SharedPreferences p = prefs(c);
+        StringBuilder r = new StringBuilder();
+        java.util.Set<String> mine = new java.util.HashSet<>();
+        for (String l : p.getString("reports", "").split("\n")) {
+            String[] f = l.split("\\|", -1);
+            if (f.length < 3) continue;
+            if (r.length() > 0) r.append(',');
+            r.append(f[0]).append('.').append(f[1]);
+            mine.add(f[0]);
+        }
+        if (r.length() == 0) return null;
+        String[] got = check(r.toString());
+        if (got == null) return null;
+        try {
+            org.json.JSONArray asks = new org.json.JSONObject(got[0]).optJSONArray("asks");
+            if (asks == null) return null;
+            java.util.Set<String> seen = p.getStringSet("seen", java.util.Collections.emptySet()), told = p.getStringSet("notified", java.util.Collections.emptySet());
+            for (int i = 0; i < asks.length(); i++) {
+                org.json.JSONObject o = asks.getJSONObject(i);
+                String n = String.valueOf(o.optInt("n")), id = String.valueOf(o.optLong("id"));
+                if (!mine.contains(n) || seen.contains(n + ":" + id) || told.contains(n + ":" + id)) continue;
+                java.util.Set<String> t2 = new java.util.HashSet<>(told); t2.add(n + ":" + id);
+                p.edit().putStringSet("notified", t2).apply();
+                return new Ask(n, o.optString("title"), o.optString("text"));
+            }
+        } catch (org.json.JSONException e) { /* nothing to tell */ }
+        return null;
+    }
+
+    /** After the thank-you of a sent report: Android 13+ asks once for notifications, so a question about the report can reach the player */
+    static void askNotifications(android.app.Activity a) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || URL.isEmpty() || prefs(a).getBoolean("asked_notify", false)) return;
+        if (a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        prefs(a).edit().putBoolean("asked_notify", true).apply();
+        a.requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 0x3f01);
     }
 
     /** At start: ask the Worker whether a report of this phone has a question, and show the first one not answered or put aside */
     static void onStart(MainActivity a) {
         if (checked || URL.isEmpty()) return;
         checked = true;
+        FollowUpJob.schedule(a);
         if (System.currentTimeMillis() - prefs(a).getLong("asked_at", 0) < EVERY_MS) return;
         ask(a);
     }
@@ -94,6 +145,7 @@ public final class FollowUp {
 
     /** The question of report n: the owner's words, an answer box and "Attach the game's newest log" */
     static void show(MainActivity a, String n, String key, String tid, String id, String title, String text) {
+        FollowUpJob.cancel(a, n);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text(t(a, "The developer has a question about your report #{}:").replace("{}", n) + "\n" + title);
         android.widget.TextView q = box.group(Ui.small(a, text));
@@ -134,8 +186,11 @@ public final class FollowUp {
             a.runOnUiThread(() -> {
                 if (got / 100 == 2 || got == 409) seen(a, n, id);   // 409: the question was closed meanwhile
                 if (a.isFinishing() || a.isDestroyed()) return;
-                android.widget.Toast.makeText(a, t(a, got / 100 == 2 ? "Thank you! Your answer was added to report #{}." : "Could not send it. It will be asked again at the next start.").replace("{}", n),
-                        android.widget.Toast.LENGTH_LONG).show();
+                if (got / 100 == 2)   // a window, not a toast: the player sees that the answer arrived (a toast went by unnoticed in testing)
+                    new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Answer sent"))
+                            .setMessage(t(a, "Thank you! Your answer was added to report #{}.").replace("{}", n))
+                            .setPositiveButton("OK", null).show();
+                else android.widget.Toast.makeText(a, t(a, "Could not send it. It will be asked again at the next start."), android.widget.Toast.LENGTH_LONG).show();
                 if (got / 100 != 2 && got != 409) prefs(a).edit().putLong("asked_at", 0).apply();
             });
         }, "followup-send").start();
