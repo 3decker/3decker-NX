@@ -1,0 +1,12 @@
+games	04000470212CE000 0400101024F7A000 040012F028BC2000 0400341027E14000 04007EF00011E001 04008C6024BB4000 040091C0232EE000 0400984020BE8000 0400A3D008C5C000 0400A58024718000 0400A71024D16000 0400B6302227E000 0400B7C00933A000 0400CA902660C000 0400DC401FCE6000 0400DDB020648000 0400F2C0115B6001 0400F43008C44001
+area	consolas
+kind	nuevo
+status	en prueba
+tier	gama alta
+es	Nuevo en Switch 2, sin probar todavía en un teléfono: puedes prepararlo y contarnos cómo corre. La primera preparación tarda más, porque la app busca todos los shaders en tus archivos del juego.
+pt	Novo no Switch 2, ainda sem teste em um celular: você pode prepará-lo e contar como ele roda. A primeira preparação demora mais, porque o app procura todos os shaders nos seus arquivos do jogo.
+en	New on Switch 2, not yet tried on a phone: you can prepare it and tell us how it runs. The first Prepare takes longer, because the app looks for every shader in your game files.
+es@0400F2C0115B6001	Nuevo en Switch 2, sin probar todavía en un teléfono: puedes prepararlo y contarnos cómo corre.
+pt@0400F2C0115B6001	Novo no Switch 2, ainda sem teste em um celular: você pode prepará-lo e contar como ele roda.
+en@0400F2C0115B6001	New on Switch 2, not yet tried on a phone: you can prepare it and tell us how it runs.
+source	Cherry Native cherry-v1.2.0-352 profiles (nxnative Mac profiles, no shader tables; Prepare adopts the split's tables: ShaderLibs.adoptSplitTables); Tears of the Kingdom NS2 from Banana Native android 0a947784ed5c with its tables

@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 276 Switch 1 games (32-bit ones too, from 1.4.3; [49 new in 1.5.3](#about-this-fork)), plus 17 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 276 Switch 1 games (32-bit ones too, from 1.4.3; [49 new in 1.5.3](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish and Portuguese** | From 1.3.8, Settings › App › App language: Automatic, English, Español or (from 1.5.3) Português (Brasil). From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
@@ -68,27 +68,45 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **276 Switch 1 games** (Peanuts Native's, plus the ones below) and **17 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **276 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
+| Bravely Default Flying Fairy HD Remaster | `0400DC401FCE6000` | v131072 (from Cherry Native, untested) |
+| Cyberpunk 2077 | `0400DDB020648000` | v262144 (from Cherry Native, untested) |
+| Devil May Cry 5 | `0400CA902660C000` | 1.1.0 (from Cherry Native, untested) |
 | Donkey Kong Bananza | `040074A01BF12000` | v458752 |
+| eFootball Kick-Off! | `0400984020BE8000` | v0 (from Cherry Native, untested) |
 | Fast Fusion | `040041E0212AE000` | v262144 |
 | Fire Emblem Fortune's Weave | `04007EF01F8AE000` | v131072 |
 | Hyrule Warriors: Age of Imprisonment | `04003F40232DE000` | v196608 |
 | Kirby Air Riders | `040077201BE50000` | v458752 |
 | Kirby and the Forgotten Land - Nintendo Switch 2 Edition | `04004D300C5AE001` | 1.1.0 |
+| Kunitsu-Gami: Path of the Goddess | `04000470212CE000` | 4.1.0 (from Cherry Native, untested) |
 | Mario Kart World | `0400C3F00006E000` | 1.8.0 and **1.9.0** (3decker-NX) |
 | Mario Tennis Fever | `0400D4201C6EA000` | v327680 |
 | Overcooked! 2 - Nintendo Switch 2 Edition | `04006FD0080B2001` | 1.0.19 (from BananaNative, untested) |
+| Persona 3 Reload | `040091C0232EE000` | v262144 (from Cherry Native, untested) |
+| Pikmin 4 – Nintendo Switch 2 Edition | `0400B7C00933A000` | 2.0.0 (from Cherry Native, untested) |
+| Pokémon Legends: Z-A – Nintendo Switch 2 Edition | `0400F43008C44001` | 2.0.2 (from Cherry Native, untested) |
 | Pokémon Pokopia | `0400A3A01EE4C000` | v655360 |
+| Pokémon Scarlet – Nintendo Switch 2 Edition | `0400A3D008C5C000` | 4.0.0 (from Cherry Native, untested) |
 | Red Dead Redemption: Nintendo Switch 2 Edition | `040000B0196AA000` | v458752 (from BananaNative, untested) |
+| Resident Evil 7 Biohazard Gold Edition | `0400101024F7A000` | v0 (from Cherry Native, untested) |
+| Resident Evil Requiem | `0400A58024718000` | v0 (from Cherry Native, untested) |
 | Splatoon Raiders | `0400380020056000` | v65536 |
 | Star Fox | `0400E88025B1A000` | v131072 |
+| Stellar Blade Complete Edition | `0400341027E14000` | 1.0.0 (from Cherry Native, untested) |
 | Super Mario Bros. Wonder - Nintendo Switch 2 Edition | `040015100B514001` | 1.2.1 |
 | Super Mario Odyssey - Nintendo Switch 2 Edition | `0400000000010000` | 1.4.1 (from BananaNative, untested) |
 | Super Mario Party Jamboree - Nintendo Switch 2 Edition + Jamboree TV | `0400965017338001` | 2.3.0 (from BananaNative, untested) |
+| The Adventures of Elliot: The Millennium Tales | `0400B6302227E000` | v196608 (from Cherry Native, untested) |
+| The Elder Scrolls IV: Oblivion Remastered | `0400A71024D16000` | 0.1 (from Cherry Native, untested) |
+| The Elder Scrolls V: Skyrim Anniversary Edition | `04008C6024BB4000` | 1.7.86.0 (from Cherry Native, untested) |
+| The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition | `04007EF00011E001` | 1.9.0 (from Cherry Native, untested) |
 | The Legend of Zelda: Ocarina of Time | `0400486024DEC000` | v0 |
+| The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition | `0400F2C0115B6001` | 1.4.3 (from BananaNative, untested) |
+| The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition | `040012F028BC2000` | 5.01 (from Cherry Native, untested) |
 
 What 3decker-NX adds on the Switch 2 side:
 
@@ -275,7 +293,7 @@ Also in 1.4.5:
   - frame pacing and a refresh-rate cap.
 - Touch controls and side panel changes.
 
-**Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz. 48 Switch 1 profiles and three wide-picture camera fixes (Unravel Two, Ys X, Outlast 2) come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (MIT; the camera fixes GPL-3.0-or-later). The Mali APK's Switch 1 engine is MaliPeanutGPT's by its developers (MIT), as Cherry Native carries it, with Granite's BCn shaders by Hans-Kristian Arntzen (MIT), BOTWRecompAndroid's ASTC decoder (MIT) and bc_decoder (MPL-2.0). The Switch 2 side is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 (in `s2/`, with its own credits and license). GameCube and Wii run on [Dolphin](https://github.com/dolphin-emu/dolphin) 2609b by the Dolphin Emulator Project (GPL-2.0-or-later), Wii U on [Cemu's Android port](https://github.com/SSimco/Cemu) 0.5 by SSimco and the Cemu project (MPL-2.0), Nintendo 3DS on [Azahar](https://github.com/azahar-emu/azahar) 2127.1.1 by the Azahar and Citra projects (GPL-3.0-or-later): all built as libraries, with our changes and build steps in [`android/gclib`](android/gclib/README.md), [`android/wiiulib`](android/wiiulib/README.md) and [`android/3dslib`](android/3dslib/README.md). Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
+**Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile, 17 more Switch 2 profiles (nxnative's, by seedds, MIT) and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz; the Switch 2 profile of Tears of the Kingdom comes from [BananaNative](https://git.eden-emu.dev/Wick3dPhant0m/BananaNative) (MIT). 48 Switch 1 profiles and three wide-picture camera fixes (Unravel Two, Ys X, Outlast 2) come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (MIT; the camera fixes GPL-3.0-or-later). The Mali APK's Switch 1 engine is MaliPeanutGPT's by its developers (MIT), as Cherry Native carries it, with Granite's BCn shaders by Hans-Kristian Arntzen (MIT), BOTWRecompAndroid's ASTC decoder (MIT) and bc_decoder (MPL-2.0). The Switch 2 side is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 (in `s2/`, with its own credits and license). GameCube and Wii run on [Dolphin](https://github.com/dolphin-emu/dolphin) 2609b by the Dolphin Emulator Project (GPL-2.0-or-later), Wii U on [Cemu's Android port](https://github.com/SSimco/Cemu) 0.5 by SSimco and the Cemu project (MPL-2.0), Nintendo 3DS on [Azahar](https://github.com/azahar-emu/azahar) 2127.1.1 by the Azahar and Citra projects (GPL-3.0-or-later): all built as libraries, with our changes and build steps in [`android/gclib`](android/gclib/README.md), [`android/wiiulib`](android/wiiulib/README.md) and [`android/3dslib`](android/3dslib/README.md). Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
 
 **Tutorial (en español).** Step by step, from installing the app to playing Switch 1 and Switch 2 games, and preparing games on a Windows PC: [docs/tutorial](docs/tutorial/README.md).
 
