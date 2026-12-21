@@ -18,7 +18,7 @@
 - **Super Mario Galaxy:** vuelven los cuadros de diálogo que faltaban, como el del pingüino surfista.
 - **3D All-Stars, al elegir Super Mario Galaxy:** el aviso ahora sale en tu idioma y explica que ese Galaxy aún no es compatible; Super Mario 64 y Sunshine sí.
 - **Reportar una preparación que no terminó:** su tarjeta tiene **Enviar reporte**, con tu texto y el registro. Un nombre de archivo en tu texto ya no borra la frase.
-- **FIFA 23 Legacy Edition:** la preparación ya encuentra los shaders (con **Probar de todos modos**). El juego todavía se cierra al empezar.
+- **FIFA 23 Legacy Edition:** la preparación ya encuentra los shaders (con **Probar de todos modos**), y el juego ya no se cierra al empezar. Probado hasta la intro del estadio a 60 fps; los menús y un partido, todavía no.
 
 ### Por probar
 Ya probado en un Galaxy Z Fold6: lo marcado arriba, 3D Land y Advance 4 (.cia) desde Todas las consolas, reportes desde la pausa de GameCube, Wii U y 3DS, y Kingdom Hearts (tercer juego) con Turnip Balemuni a 60 fps. Lo demás todavía no:
@@ -27,7 +27,6 @@ Ya probado en un Galaxy Z Fold6: lo marcado arriba, 3D Land y Advance 4 (.cia) d
 
 ### Problemas conocidos
 - Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan; la app ahora lo explica al tocar **Jugar**.
-- FIFA 23 Legacy Edition se cierra al empezar; lo estamos investigando.
 
 ## 1.5.7 (2026-12-21)
 

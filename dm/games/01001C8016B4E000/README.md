@@ -39,6 +39,16 @@ Two gaps of this app's split, found from the code (no dump here, no phone run):
   prep tool) to regenerate the three tables, and a player's preparation log
   (`split.log`: the `shaders:` total and any `EA BIG4` red line).
 
+## 3decker-NX: the crash after the controller setup (resolved)
+
+The phone's first boot (1.5.8 test, Galaxy Z Fold6, Balemuni Turnip) loaded the
+button files and crashed: `pc=lr=sdk+0x36ee40`, read at 0, from `main+0x13257c8`.
+That is the SDK's `nn::oe::DisableCrashReport` described under
+[Crash-report call path](#crash-report-call-path-resolved). `hle_oe.c` now takes
+over `EnableCrashReport` and `DisableCrashReport` (the host sends no crash
+reports). With it the game reached the EA user agreement and its intro at 60 fps
+and ran 120 s untouched without a crash; nothing past the agreement was tried.
+
 ## What it needs
 
 BIG4 archives contain EASF-encrypted chunkzip archives and NXSHADER programs.

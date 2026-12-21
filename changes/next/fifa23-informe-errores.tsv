@@ -1,0 +1,8 @@
+games	01001C8016B4E000
+kind	estabilidad
+status	arreglado
+tier	todas
+es	Ya no se cierra al empezar, justo después de cargar los controles: el juego apaga los informes de errores de la consola, y la app no atendía esa petición.
+pt	Não fecha mais ao começar, logo depois de carregar os controles: o jogo desliga os relatórios de erros do console, e o app não atendia esse pedido.
+en	No longer closes at start, right after loading the controls: the game turns off the console's crash reports, and the app did not handle that request.
+source	hle_oe.c: nn::oe::EnableCrashReport / DisableCrashReport take-overs; the SDK's DisableCrashReport (sdk+0x36ee30) read a null am IApplicationFunctions proxy at +0x10

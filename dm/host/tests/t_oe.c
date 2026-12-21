@@ -94,6 +94,8 @@ int main(void) {
     CHECK(h_oe_InactivityMode() == 2 && h_oe_InactivityExtQ(), "unsafe inactivity extension is mode 2");
     h_oe_InactivityExtSafe(0x100);
     CHECK(h_oe_InactivityMode() == 0 && !h_oe_InactivityExtQ(), "clearing the extension restores mode 0");
+    h_oe_CrashReportOff(); CHECK(g_crash_report == 0, "DisableCrashReport returns without an am proxy (FIFA 23 Legacy Edition crashed on a null one)");
+    h_oe_CrashReportOn(); CHECK(g_crash_report == 1, "EnableCrashReport returns without an am proxy");
     CHECK(empty(), "empty queue at start: returns false and leaves the output alone");
     dm_focus_set(1); dm_set_opmode(1); CHECK(empty(), "same state sends no notification");
     dm_focus_set(3); CHECK(h_oe_GetFocus() == 3, "background state 3 can be queried before popping");

@@ -220,6 +220,12 @@ HLE_FORCE("_ZN2nn2oe16DisableRecordingEv", "video recording switch; the host has
 // Silence the game's sound in system video captures (through am; FINAL FANTASY RESONANCE imports both): the host records nothing
 HLE_FORCE("_ZN2nn2oe13MuteRecordingEv", "mute the sound of system video recording; the host has no system recording", void, h_oe_MuteRec, void) {}
 HLE_FORCE("_ZN2nn2oe15UnmuteRecordingEv", "unmute the sound of system video recording; the host has no system recording", void, h_oe_UnmuteRec, void) {}
+// FIFA 23 Legacy Edition (SDK 13.3.5, main+0x13257c8): the crash-report switch (am IApplicationFunctions command 90, EnableApplicationCrashReport). The SDK's own
+// DisableCrashReport (sdk+0x36ee30 there) calls through the application-functions proxy, which the host never makes (oe::Initialize is a no-op), so it read a null
+// interface at its first instruction after the getter. The host sends no crash reports; the switch is kept only for the test
+static _Atomic int g_crash_report = 1;
+HLE_FORCE("_ZN2nn2oe17EnableCrashReportEv", "application crash reports on (through am); the host sends no crash reports", void, h_oe_CrashReportOn, void) { g_crash_report = 1; }
+HLE_FORCE("_ZN2nn2oe18DisableCrashReportEv", "application crash reports off (through am); the host sends no crash reports", void, h_oe_CrashReportOff, void) { g_crash_report = 0; }
 HLE_FORCE("_ZN2nn2oe16EnableScreenShotEv", "screenshot switch; the host has no system screenshot", void, h_oe_EnableShot, void) {}
 HLE_FORCE("_ZN2nn2oe17DisableScreenShotEv", "screenshot switch; the host has no system screenshot", void, h_oe_DisableShot, void) {}
 // Super Mario Odyssey: HOME button blocking around its own menus, screenshot orientation, and the auto-sleep query (all through am)
