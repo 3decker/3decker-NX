@@ -17,6 +17,28 @@ without the PR's separate upload-residency set.
 Historical gameplay on the contributor's combined candidate does not validate
 this integration.
 
+## 3decker-NX: why the phone's preparation stops (reports #112, #128)
+
+Two gaps of this app's split, found from the code (no dump here, no phone run):
+
+- **EASF keys.** `eabig.key_for` only knew FIFA 18's way (the key name compared in
+  `main`'s code, then the key loaded by `adrp`/`add`/`ldp`). This game keeps a key
+  registry in `main`'s data (`{name[8], key[16]}`, as the other app's reader below
+  reads it), so every EASF member was left out without a red line and the split
+  read no shader ("no shaders found"). The split now also tries the registry, in
+  every `main` of the split; still unproven on this game.
+- **Foreign tables.** `shader_map.tsv`, `shader_pairs.tsv` and `shader_facts.tsv`
+  were made by another app's reader: its sources are named
+  `datax.big#…#x.fxo#NXSHADER@<program offset>`, this app's split names them
+  `/datax.big/…/x.fxo#GLSLC@<offset>`, and the package indices follow each reader's
+  order. The phone compares the split's map with the profile's byte for byte
+  (`PackService.splitMatchesProfile`), so even with every key found it says the
+  shaders differ; **Try anyway** builds by key (`vk_android_build.py` reads each
+  record where its hash is), which should work if the keys match.
+- **Needed to close it:** a full split of a real dump by this app (phone or PC
+  prep tool) to regenerate the three tables, and a player's preparation log
+  (`split.log`: the `shaders:` total and any `EA BIG4` red line).
+
 ## What it needs
 
 BIG4 archives contain EASF-encrypted chunkzip archives and NXSHADER programs.
