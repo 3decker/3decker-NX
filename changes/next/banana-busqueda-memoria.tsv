@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	La búsqueda de la memoria de cada dibujo es un poco más rápida: menos trabajo del procesador en escenas con muchos objetos.
+pt	A busca da memória de cada desenho ficou um pouco mais rápida: menos trabalho do processador em cenas com muitos objetos.
+en	The memory lookup for each draw is a bit faster: less CPU work in scenes with many objects.
+source	Banana Native PR #1081 "restore fast segment cache hits" (48affabbeb): direct slot probed before the hash in vka_mem.c lookup
