@@ -827,7 +827,7 @@ void vka_fps_fg(int state, int mult);
 // and the output period for the window's frame rate (0 = frame generation off). Present thread only
 enum { VKA_FG_MAX = 3 };
 int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence, int format,
-                 double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period);   // PEANUTS(upstream-candidate): acq_s, game_wait_s
+                 double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period, uint64_t *wait_ns);   // PEANUTS(upstream-candidate): acq_s, game_wait_s   // 3DECKER-NX: wait_ns, its CPU wait for the frame's fence (upstream #3581)
 PFN_vkGetInstanceProcAddr vka_gipa(void);   // 3DECKER-NX: vka_dev.c, the loader entry the replay uses (ZeroFG resolves its own functions through it)
 uint64_t vka_refresh_ns(void);   // vka_present.c: the panel's refresh period in ns from display timing, 0 when not known (present thread)
 #include "vka_tf.h"   // PEANUTS: NVN transform feedback (vka_tf.c)

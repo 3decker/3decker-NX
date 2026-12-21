@@ -30,6 +30,7 @@
 
 static _Atomic int g_on = -1, g_mult = 2, g_target, g_flow = 75, g_state, g_engine;   // 3DECKER-NX: g_engine (DM_FG_ENGINE: 0 automatic, 1 Lossless Scaling, 2 ZeroFG)   // g_state: 0 off, 1 generating, 2 on and not generating, -1 unavailable
 static char g_reason[256] = "off";
+static _Atomic int g_running;   // 3DECKER-NX: the engine that runs now, for the overlay (nxhost_framegen_backend): 0 none, 1 Lossless Scaling, 2 ZeroFG
 static pthread_mutex_t g_rmu = PTHREAD_MUTEX_INITIALIZER;
 static void reason(const char *fmt, const char *a) { pthread_mutex_lock(&g_rmu); snprintf(g_reason, sizeof g_reason, fmt, a); pthread_mutex_unlock(&g_rmu); }
 
@@ -70,6 +71,14 @@ int nxhost_framegen_status(char *buf, int n) {
     return st;
 }
 
+// 3DECKER-NX (as upstream #3591's nxhost_framegen_backend): the engine that runs now, by name, for the overlay and the stats pill: "lsfg", "zerofg", or "" (off,
+// unavailable, or not made yet). The launcher reads it through Native.frameGenBackend (weak: an older host names none)
+int nxhost_framegen_backend(char *buf, int n) {
+    int e = atomic_load(&g_running);
+    if (buf && n > 0) snprintf(buf, (size_t)n, "%s", e == 1 ? "lsfg" : e == 2 ? "zerofg" : "");
+    return e;
+}
+
 // The same settings and status for a guest Vulkan game's frame generation (vka_guest_fg.c): its settings (1 = on), and its state and reason for the launcher's status
 int vka_fg_settings(int *mult, int *target, int *flow) {
     settings_init();
@@ -79,25 +88,18 @@ int vka_fg_settings(int *mult, int *target, int *flow) {
     return atomic_load(&g_on) > 0;
 }
 void vka_fg_report(int state, const char *why) {
+    atomic_store(&g_running, state > 0 ? 1 : 0);   // 3DECKER-NX: the guest path is Lossless Scaling's
     if (atomic_exchange(&g_state, state) == state && state != -1) return;
     reason("%s", why);
 }
 
-// From BananaNative 95b128e170 (MIT): a frame generation slot's fence, waited in 100 ms steps that stop at a declared GPU hang (an endless wait held the present thread on a GPU that
-// never signals); a failed wait is not completion: the caller keeps the slot and its input for a later wait
-static VkResult fg_fence_wait(VkFence fence) {
-    while (!vka_hung()) {
-        VkResult w = vk.vkWaitForFences(V.dev, 1, &fence, VK_TRUE, 100000000ull);
-        if (w != VK_TIMEOUT) { if (w != VK_SUCCESS && w != VK_ERROR_DEVICE_LOST) VRED_ONCE("frame generation fence wait failed (%d)", w); return w; }
-    }
-    return VK_ERROR_DEVICE_LOST;
-}
+// The slot fence waits below are bounded in 100 ms steps that stop at a declared GPU hang (upstream #3581; the same fix as BananaNative 95b128e170, MIT)
 
 #ifndef NX_LSFG
 int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence, int format,
-                 double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period) {   // PEANUTS(upstream-candidate)
+                 double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period, uint64_t *wait_ns) {   // PEANUTS(upstream-candidate)   // 3DECKER-NX: wait_ns (upstream #3581)
     (void)serial; (void)crop; (void)period; (void)fence; (void)format; (void)acq_s; (void)game_wait_s; (void)gen;
-    settings_init(); *hold = 0; *out_period = 0;
+    settings_init(); *hold = 0; *out_period = 0; *wait_ns = 0;
     if (atomic_load(&g_on) > 0) { atomic_store(&g_state, -1); reason("%s", "not in this build (built without NX_LSFG)"); vka_fps_fg(-1, 1); }
     return 0;
 }
@@ -112,6 +114,7 @@ static struct {
     lsfg_pacer pacer; uint64_t count; uint32_t warm_streak; size_t prev_ng;   // PEANUTS(upstream-candidate): prev_ng
     double out_period, longer_since;   // the output period the window's frame rate is set for, and since when a longer one is wanted
     lsfg_watch *watch; vka_fg_caphold caphold; vka_fg_autoflow af;   // PEANUTS: GPU time and the still picture (lsfg_watch), the refresh cap held, the automatic flow
+    char why[256];   // 3DECKER-NX: why it is unavailable (state -1), said again when it is picked again after Off or the other engine (fg_unavailable_again)
 } F;
 
 // The replay's device for the chain (lsfg.h lsfg_dev)
@@ -124,7 +127,12 @@ static const lsfg_dev *replay_dev(void) {
 }
 
 static double mono_s(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec / 1e9; }
-static void unavailable(const char *why, const char *a) { F.state = -1; reason(why, a); atomic_store(&g_state, -1); VRED("frame generation unavailable: %s", g_reason); }
+static void unavailable(const char *why, const char *a) {
+    F.state = -1; reason(why, a); atomic_store(&g_state, -1); VRED("frame generation unavailable: %s", g_reason);
+    pthread_mutex_lock(&g_rmu); snprintf(F.why, sizeof F.why, "%s", g_reason); pthread_mutex_unlock(&g_rmu);   // 3DECKER-NX
+}
+// 3DECKER-NX: an engine that failed earlier in this run, picked again (after Off, which now reads "off", or after the other engine): its state and reason again
+static void fg_unavailable_again(const char *why) { if (atomic_exchange(&g_state, -1) != -1 && why[0]) reason("%s", why); }
 
 // The device must have what the shaders use (Float16, StorageImageExtendedFormats, StorageImageWriteWithoutFormat), null descriptors, and storage images of the chain's formats
 #ifdef NX_VK_LEGACY
@@ -346,6 +354,10 @@ static void fg_dump(unsigned k, uint64_t count, size_t ng) {
     if (mem) vk.vkFreeMemory(V.dev, mem, NULL);
 }
 
+// 3DECKER-NX (from upstream #3581): one step of a slot's fence wait, 100 ms; vka_fg_wait_bounded (vka_fg_pace.h) repeats it until the fence is signalled or a GPU hang is
+// declared, as present_one's loop does (a hung GPU on these drivers may never signal the fence nor report a lost device)
+static int fence_step(void *f) { return (int)vk.vkWaitForFences(V.dev, 1, (VkFence *)f, VK_TRUE, 100000000ull); }
+
 #ifdef NX_ZEROFG
 // 3DECKER-NX: ZeroFG, the built-in engine (from the Mali engine's vka_framegen.c, reworked for this replay): each game frame's picture is copied into one of two inputs,
 // and the generated frames between the previous input and this one are recorded by ZeroFG (vka_zerofg.cpp) into the same kind of command buffer as the chain's, at the
@@ -359,11 +371,13 @@ static struct {
     VkCommandPool pool; struct { VkCommandBuffer cb; VkFence fence; vka_img *held; int submitted; } fr[NFG]; unsigned fi;
     lsfg_pacer pacer; uint64_t count; uint32_t warm_streak; size_t prev_ng; vka_fg_caphold caphold;
     double out_period, longer_since;
+    char why[256];   // why it is unavailable (state -1), as F.why
 } Z;
 
 static void zfg_unavailable(const char *why) {
     Z.state = -1;
     reason("built-in frame generation (ZeroFG) unavailable: %s", why);
+    pthread_mutex_lock(&g_rmu); snprintf(Z.why, sizeof Z.why, "%s", g_reason); pthread_mutex_unlock(&g_rmu);   // 3DECKER-NX
     atomic_store(&g_state, -1);
     VRED("frame generation: %s", g_reason);
 }
@@ -449,8 +463,8 @@ static vka_zfg_img_t zfg_img(vka_img *im, VkImageView view, VkFormat fmt, VkExte
 }
 
 static int zfg_frame(uint64_t serial, const int *crop, double period, uint64_t fence, int format, double acq_s, double game_wait_s, int mult, int target,
-                     vka_img **gen, double *hold, double *out_period) {
-    if (!zfg_load()) { vka_fps_fg(-1, 1); return 0; }
+                     vka_img **gen, double *hold, double *out_period, uint64_t *wait_ns) {
+    if (!zfg_load()) { if (Z.state < 0) fg_unavailable_again(Z.why); vka_fps_fg(-1, 1); return 0; }
     int nxhost_fps_limit_get(void) __attribute__((weak)), nxhost_fps_decoupled(void) __attribute__((weak));
     { int lim = &nxhost_fps_limit_get ? nxhost_fps_limit_get() : 0; if (lim > 0 && period < 1.0 / lim) period = 1.0 / lim; }   // (as the Lossless Scaling path)
     double want = target > 0 ? 1.0 / target : period / (mult < 2 ? 2 : mult > 4 ? 4 : mult), tnow = mono_s();
@@ -500,7 +514,7 @@ static int zfg_frame(uint64_t serial, const int *crop, double period, uint64_t f
         vk.vkAllocateCommandBuffers(V.dev, &ai, &Z.fr[k].cb); vk.vkCreateFence(V.dev, &fi, NULL, &Z.fr[k].fence);
     }
     if (Z.fr[k].submitted) {
-        VkResult w = fg_fence_wait(Z.fr[k].fence);
+        VkResult w = (VkResult)vka_fg_wait_bounded(fence_step, vka_hung, &Z.fr[k].fence, VK_TIMEOUT);   // 3DECKER-NX: 100 ms steps until a GPU hang (upstream #3581)
         if (w != VK_SUCCESS) {
             if (w == VK_ERROR_DEVICE_LOST) vka_device_lost("vkWaitForFences on a frame generation submission");
             vka_tex_drop(im); Z.count = count; Z.warm_streak = 0; Z.pacer.issued = 0; Z.prev_ng = 0;
@@ -554,6 +568,14 @@ static int zfg_frame(uint64_t serial, const int *crop, double period, uint64_t f
     VkTimelineSemaphoreSubmitInfo ti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = 1, .pWaitSemaphoreValues = &fence};
     VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, .pNext = &ti, .waitSemaphoreCount = fence ? 1 : 0, .pWaitSemaphores = &V.tl, .pWaitDstStageMask = &st,
                        .commandBufferCount = 1, .pCommandBuffers = &cb};
+    // 3DECKER-NX (from upstream #3581): the game frame done on the GPU before the queue lock is taken, as the present's own pre-wait (vka_present.c present_one): on
+    // Turnip/KGSL a submission that waits for a timeline value still pending can block inside vkQueueSubmit with the lock held. The time is the game's GPU wait for the
+    // pacer (*wait_ns, present_main). DM_VK_PRESENT_PREWAIT=0 turns this off too
+    if (fence && !vka_hung() && VKA_ENV("DM_VK_PRESENT_PREWAIT", -1) != 0 && fence <= __atomic_load_n(&V.tl_queued, __ATOMIC_ACQUIRE)) {
+        uint64_t t0 = now_ns(); VkResult vka_tl_wait(VkSemaphore s, uint64_t v, uint64_t timeout_ns); vka_tl_wait(V.tl, fence, vka_hang_ns()); *wait_ns = now_ns() - t0;
+    }
+    // A hang declared during that wait: no submit that waits for a value never signalled while holding the lock. The frame is dropped as a failed submit is
+    if (vka_hung()) { vka_tex_drop(im); Z.fr[k].submitted = 0; Z.count = count; Z.warm_streak = 0; Z.pacer.issued = 0; Z.prev_ng = 0; return 0; }
     pthread_mutex_lock(&V.qmu); VkResult r = vk.vkQueueSubmit(V.q, 1, &si, Z.fr[k].fence); pthread_mutex_unlock(&V.qmu);
     Z.fr[k].submitted = r == VK_SUCCESS;
     Z.fr[k].held = im;
@@ -594,33 +616,34 @@ static int engine_now(void) {
 }
 
 int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence, int format,
-                 double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period) {   // PEANUTS(upstream-candidate)
+                 double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period, uint64_t *wait_ns) {   // PEANUTS(upstream-candidate)   // 3DECKER-NX: wait_ns (upstream #3581)
     settings_init();
-    *hold = 0; *out_period = 0;
+    *hold = 0; *out_period = 0; *wait_ns = 0;
     if (vka_hung()) return 0;
     int on = atomic_load(&g_on) > 0, mult = atomic_load(&g_mult), target = atomic_load(&g_target), flow = atomic_load(&g_flow);
     if (!on) {
+        atomic_store(&g_running, 0);   // 3DECKER-NX
         if (F.chain) { teardown(); VLOG("frame generation off"); }
 #ifdef NX_ZEROFG
         if (Z.in[0] || Z.state > 0) { zfg_teardown(); VLOG("frame generation off (ZeroFG)"); }
 #endif
-#ifdef NX_ZEROFG
-        int un = engine_now() == 2 ? Z.state < 0 : F.state < 0;   // 3DECKER-NX: the unavailable state of the engine that would run
-#else
-        int un = F.state < 0;
-#endif
-        if (!un) { atomic_store(&g_state, 0); reason("%s", "off"); }
-        vka_fps_fg(un ? -1 : 0, 1);
+        // 3DECKER-NX (as upstream #3591): off reads off, also after the chosen engine failed (the overlay said "no LSFG" and the panel the reason while it was off);
+        // picked again, the engine says its failure again (fg_unavailable_again)
+        if (atomic_exchange(&g_state, 0) != 0) reason("%s", "off");
+        vka_fps_fg(0, 1);
         return 0;
     }
 #ifdef NX_ZEROFG
     if (engine_now() == 2) {   // 3DECKER-NX: the built-in engine
         if (F.chain) { teardown(); VLOG("frame generation: Lossless Scaling's chain released (ZeroFG)"); }
-        return zfg_frame(serial, crop, period, fence, format, acq_s, game_wait_s, mult, target, gen, hold, out_period);
+        int zr = zfg_frame(serial, crop, period, fence, format, acq_s, game_wait_s, mult, target, gen, hold, out_period, wait_ns);
+        atomic_store(&g_running, Z.state > 0 ? 2 : 0);
+        return zr;
     }
     if (Z.in[0] || Z.state > 0) { zfg_teardown(); VLOG("frame generation: ZeroFG released (Lossless Scaling)"); }
 #endif
-    if (!load()) { vka_fps_fg(-1, 1); return 0; }
+    if (!load()) { if (F.state < 0) fg_unavailable_again(F.why); atomic_store(&g_running, 0); vka_fps_fg(-1, 1); return 0; }
+    atomic_store(&g_running, 1);   // 3DECKER-NX
     // The game's frame period is never shorter than the host's frame limit allows (hle_fpslock.c): a game that asks for interval 1 (16.7 ms) but is held to 30 fps has two
     // refreshes of a 60 Hz panel a frame, room for one generated frame, and its output rate is 60, not 120. Donkey Kong Bananza's presents ride the host's tick
     // (DM_PRESENT_INTERVAL=display, 8.3 ms at 120 Hz) whatever its limit
@@ -700,7 +723,7 @@ int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence
         vk.vkAllocateCommandBuffers(V.dev, &ai, &F.fr[k].cb); vk.vkCreateFence(V.dev, &fi, NULL, &F.fr[k].fence);
     }
     if (F.fr[k].submitted) {
-        VkResult wait = fg_fence_wait(F.fr[k].fence);
+        VkResult wait = (VkResult)vka_fg_wait_bounded(fence_step, vka_hung, &F.fr[k].fence, VK_TIMEOUT);   // 3DECKER-NX: 100 ms steps until a GPU hang (upstream #3581)
         if (wait != VK_SUCCESS) {
             if (wait == VK_ERROR_DEVICE_LOST) vka_device_lost("vkWaitForFences on a frame generation submission");
             // The old input can still be in use. Skip the new one and leave the fence and command buffer for a later wait.
@@ -732,6 +755,14 @@ int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence
     VkTimelineSemaphoreSubmitInfo ti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = 1, .pWaitSemaphoreValues = &fence};
     VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, .pNext = &ti, .waitSemaphoreCount = fence ? 1 : 0, .pWaitSemaphores = &V.tl, .pWaitDstStageMask = &st,
                        .commandBufferCount = 1, .pCommandBuffers = &cb};
+    // 3DECKER-NX (from upstream #3581): the game frame done on the GPU before the queue lock is taken, as the present's own pre-wait (vka_present.c present_one): on
+    // Turnip/KGSL a submission that waits for a timeline value still pending can block inside vkQueueSubmit with the lock held. The time is the game's GPU wait for the
+    // pacer (*wait_ns, present_main). DM_VK_PRESENT_PREWAIT=0 turns this off too
+    if (fence && !vka_hung() && VKA_ENV("DM_VK_PRESENT_PREWAIT", -1) != 0 && fence <= __atomic_load_n(&V.tl_queued, __ATOMIC_ACQUIRE)) {
+        uint64_t t0 = now_ns(); VkResult vka_tl_wait(VkSemaphore s, uint64_t v, uint64_t timeout_ns); vka_tl_wait(V.tl, fence, vka_hang_ns()); *wait_ns = now_ns() - t0;
+    }
+    // A hang declared during that wait: no submit that waits for a value never signalled while holding the lock. The frame is dropped as a failed submit is
+    if (vka_hung()) { vka_tex_drop(im); F.fr[k].submitted = 0; F.count = count; F.warm_streak = 0; F.pacer.issued = 0; F.prev_ng = 0; return 0; }
     pthread_mutex_lock(&V.qmu); VkResult r = vk.vkQueueSubmit(V.q, 1, &si, F.fr[k].fence); pthread_mutex_unlock(&V.qmu);
     F.fr[k].submitted = r == VK_SUCCESS;   // teardown can release the held image without changing the fence
     F.fr[k].held = im;   // the window texture stays alive until this submission is done
