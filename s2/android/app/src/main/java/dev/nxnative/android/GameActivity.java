@@ -1315,7 +1315,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                         ", graphics transport=" + npuTransport);
             if (npu.graphics(motionDll != null, true))
                 Native.note("activation: " + activationStatus + ", support=" + supportReady + ", motion session=" + motionSession);
-            Native.note("frame generation: " + (Lsfg.on(this) ? "on" : "off") + "; " + Lsfg.note);
+            Native.note(Lsfg.on(this) ? "frame generation: on, engine Lossless Scaling; " + Lsfg.note : "frame generation: off");   // 3DECKER-NX: the Lossless.dll search only when it is on
             Native.note("texture detail " + Prefs.texDetailNames()[Prefs.texDetail(this, id)] + (Prefs.ramSaver(this, id) ? ", RAM saver " + (Prefs.ramSaverLevel(this, id) > 1 ? "strong" : "on") + " (DM_VK_RAM_SAVER=" + Prefs.ramSaverLevel(this, id) + ")" : ""));
             Native.note(gpuNote + " (picked in the launcher; a DM_VK_DRIVER line in env.txt wins, the host's [vk] driver line says which ran)");
             Native.note(Recommend.logLine(Prefs.recStates(this, id)));   // each recommended setting with its value and source (yours / recommended / default); env.txt lines come later and win

@@ -1,5 +1,33 @@
 # Changelog de 3decker-NX
 
+## 1.6.0 (2026-12-21)
+
+**Resumen:** 18 juegos nuevos de Switch 2 para preparar y probar; el sonido de Super Mario Galaxy 1 y 2 ya no se corta; Luigi's Mansion 2 HD apunta a 60 fps; la generación de fotogramas integrada se ajusta sin Lossless.dll; menos cuelgues de la GPU.
+
+### Nuevo
+- **18 juegos de Switch 2:** Zelda: Breath of the Wild y Tears of the Kingdom, Pokémon Escarlata y Leyendas Z-A, Pikmin 4, Cyberpunk 2077, The Witcher 3, Skyrim, Oblivion Remastered, Persona 3 Reload, Stellar Blade, Devil May Cry 5, Resident Evil 7 y Requiem, Kunitsu-Gami, Bravely Default HD, The Adventures of Elliot y eFootball Kick-Off!. Aún no se han jugado en un teléfono: prepáralos y cuéntanos cómo corren. La primera preparación tarda más, porque la app busca todos los shaders en tus archivos del juego. Necesitan la APK estándar y un teléfono de gama alta.
+- **Little Nightmares II:** perfil nuevo para preparar y probar.
+- **Prioridad del sonido** (Super Mario Galaxy 1 y 2): una opción nueva que puede ayudar contra chasquidos y cortes de la música. En Galaxy 2 viene encendida.
+
+### Mejoras
+- **Luigi's Mansion 2 HD:** apunta a 60 fps en vez de 30, a la misma velocidad de juego.
+- **Generación de fotogramas integrada (ZeroFG):** se ajusta en el menú del juego aunque no tengas Lossless.dll, y la información en pantalla dice qué motor agrega los fotogramas. Probado en Mario Kart 8 Deluxe: 60 fps del juego, 120 en pantalla. El registro del juego ya no habla de Lossless.dll cuando no hace falta, y con **Ahorro** dice que hay que encenderla en los ajustes del juego.
+- **Menos trabajo del procesador** en escenas con muchos objetos: la búsqueda de memoria de cada dibujo es más rápida.
+
+### Arreglos
+- **Super Mario Galaxy 1 y 2:** los efectos de sonido y las voces ya no se cortan tras un breve atasco del audio, como la carta de Peach al empezar. Probado: los dos juegos a 60 fps con el arreglo aplicado.
+- **Super Mario Galaxy 2:** podrían volver texturas que faltaban, como el cielo o los ojos de algunos personajes.
+- **Menos cuelgues cuando el driver rechaza un envío de la GPU:** la imagen se recupera en vez de quedarse esperando.
+- **Generación de fotogramas:** la espera de cada fotograma generado ya no se queda colgada si la GPU se traba, y apagada ya no dice que falla.
+
+### Por probar
+Ya probado en un Galaxy Z Fold6: Odyssey, Mario Kart 8 Deluxe, Wonder, Galaxy 1 y 2, Super Mario RPG y New Super Mario Bros. U Deluxe a 60 fps, y Mario Kart World hasta el título. Lo demás todavía no:
+- Los 18 juegos nuevos de Switch 2 y Little Nightmares II.
+- Luigi's Mansion 2 HD a 60 fps.
+
+### Problemas conocidos
+- Mario Kart 8 Deluxe puede cerrarse muy de vez en cuando al cargar una pista; seguimos buscando la causa.
+
 ## 1.5.9 (2026-12-21)
 
 **Resumen:** Mario Party 10 (Wii U) y Super Mario RPG ya no se cierran; Ultra Street Fighter II ya se puede preparar; agregar un juego de Switch 2 en la versión Legacy o Mali explica qué APK hace falta.

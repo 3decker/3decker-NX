@@ -56,6 +56,16 @@ final class Lsfg {
     static int engine(Context c) { return prefs(c).getInt("fg_engine", 0); }
     /** 3DECKER-NX: the engine's name as the Engine choice says it (Settings' row) */
     static String engineName(Context c) { int e = engine(c); return e == 2 ? "Built-in" : e == 1 ? "Lossless Scaling" : "Automatic"; }
+    /** 3DECKER-NX: the launch log's frame generation line: on or off, why off (Battery saver), and which engine runs; the Lossless.dll search only when that engine can use it */
+    static String launchNote(Context c, String titleId) {
+        boolean on = on(c, titleId);
+        if (!on) return "frame generation: off" + (titleId != null && on(c) && BatterySaver.on(c, titleId) && !prefs(c).contains(Prefs.gameKey("lsfg", titleId))
+                ? " (Battery saver: on for a game only when switched on in that game's settings)" : "");
+        boolean dll = note.startsWith("Lossless.dll from") || note.startsWith("Lossless.dll: ");
+        int e = engine(c);
+        boolean builtIn = e == 2 || (e == 0 && !dll);
+        return "frame generation: on, engine " + engineName(c) + " -> " + (builtIn ? "built-in (ZeroFG, needs no Lossless.dll)" : "Lossless Scaling; " + note);
+    }
     static int target(Context c) { return prefs(c).getInt("lsfg_target", 0); }
     /** Motion estimation resolution, % of the picture: 50 by default (at 1280x720 on an Adreno 740, 3x at the game's own 33 fps where 100 % was not worth one
      *  generated frame). The old Auto (0) was the full size: read as 100 */

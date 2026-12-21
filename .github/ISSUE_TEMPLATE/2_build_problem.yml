@@ -233,6 +233,7 @@ body:
         - "LEGO MARVEL Super Heroes 1.0.1 (01006F600FFC8000)"
         - "LEGO® Star Wars™: The Skywalker Saga 1.10.0 (010042D00D900000)"
         - "Life is Strange Remastered 1.0.0 (0100DC301186A000)"
+        - "Little Nightmares II 1.4 (010097100EDD6000)"
         - "Little Nightmares III 1.2.1 (010066101A55A000)"
         - "LIVE A LIVE 1.0.0 (0100C29017106000)"
         - "Live A Live 1.0.1 (0100CF801776C000)"
@@ -508,10 +509,10 @@ body:
       label: "3decker-NX version"
       description: "Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
       options:
-        - "1.5.9 (the newest)"
+        - "1.6.0 (the newest)"
+        - "1.5.9"
         - "1.5.8"
-        - "1.5.7"
-        - "1.5.6 or older"
+        - "1.5.7 or older"
         - "A test or development build (say which in \"Anything else\")"
     validations:
       required: true
