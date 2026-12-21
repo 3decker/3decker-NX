@@ -56,6 +56,7 @@ typedef struct thr {
     uint64_t born_ns, exit_ns; uint32_t born_tick, exit_tick;   // Time of creation / exit and the game tick at that time (for the state dump: did the job worker exit before the stall)
     int started, entered, exited, cancel;   // entered: its pthread has been dispatched and goes on to guest code
     pthread_t pt; pthread_cond_t cv;
+    struct low_stk *lstk;   // 3DECKER-NX: a 32-bit game's host stack (guest_thread_stack_hook), given back once the thread is joined
     // Current wait: kind 0=none 1=lock 2=condition 3=address 4=synchronization object
     int wkind, woke; uint64_t waddr, wkey; uint32_t wtag; int64_t wres;
     _Atomic int sleeping;      // inside SleepThread's timed sleep (not runnable; used by dm_yield_to_core_peers)
@@ -692,6 +693,20 @@ static int lock_spin(thr_t *t, uint32_t tag, uint64_t addr, uint64_t spin) {
 extern void dm_thread_enter(uint64_t entry, uint64_t arg, uint64_t sp);   // entry.S
 void (*guest_thread_enter_hook)(uint64_t entry, uint64_t arg, uint64_t sp);
 void *(*guest_thread_stack_hook)(size_t size);
+void (*guest_thread_stack_free_hook)(void *stack, size_t size);
+/* 3DECKER-NX: a 32-bit game's threads get host stacks below 4 GB, which are scarce (the heap takes most of it). They used to be kept forever, 1 MB for each
+   thread the game made: Pikmin 3 Deluxe makes one for each movie and died with "no room below 4 GB for a thread's stack" (report #80). Such a thread is
+   made joinable; when it ends its entry is marked done (under G), and the next CreateThread joins the done ones (outside G) and hands their stacks back. */
+struct low_stk { struct low_stk *next; pthread_t pt; void *stack; size_t size; int done; };
+static struct low_stk *g_low_stks;   // under G
+static void low_stacks_reap(void) {
+    if (!guest_thread_stack_free_hook) return;
+    struct low_stk *done = NULL;
+    pthread_mutex_lock(&G);
+    for (struct low_stk **p = &g_low_stks; *p; ) { struct low_stk *e = *p; if (e->done) { *p = e->next; e->next = done; done = e; } else p = &e->next; }
+    pthread_mutex_unlock(&G);
+    while (done) { struct low_stk *e = done; done = e->next; pthread_join(e->pt, NULL); guest_thread_stack_free_hook(e->stack, e->size); free(e); }
+}
 uint32_t (*dm_thread_tick_fn)(void);   // Gets the current game tick; registered when diag.c initializes (unit tests do not register it, the tick number is recorded as 0)
 void crash_thread_init(void);
 void guest_thread_init(void);   // thread.c: the single place that sets the per-thread TSD slots (x18, TLS, TLR)
@@ -760,7 +775,7 @@ static void *thread_main(void *p) {
     t->clk = -1;   // PEANUTS: core lock, no core lock held yet
     guest_gate_stack(1);   // the guest runs on its own stack from dm_thread_enter on: this pthread's stack below this frame is where its SVCs run
     pthread_mutex_lock(&G); while (!t->started && !t->exited) pthread_cond_wait(&t->cv, &G);
-    if (!t->started) { pthread_setspecific(g_keythr, NULL); thr_free(t); pthread_mutex_unlock(&G); return NULL; }   // closed before StartThread (CloseHandle)
+    if (!t->started) { pthread_setspecific(g_keythr, NULL); if (t->lstk) t->lstk->done = 1; thr_free(t); pthread_mutex_unlock(&G); return NULL; }   // closed before StartThread (CloseHandle); 3DECKER-NX: its low stack can be reaped
     t->entered = 1; pthread_mutex_unlock(&G);
     { char nb[48], hn[64]; snprintf(hn, sizeof hn, "%#x %s", t->handle, thr_name(t, nb, sizeof nb)); plat_thread_set_name(hn); }   // the guest's name (set before StartThread) for sample / Instruments
     core_lock_take(t);   // PEANUTS: core lock
@@ -786,6 +801,7 @@ static void thread_exit(thr_t *t) {
     // a paused thread does not exit until it is resumed, as on Horizon (the resume of an exited thread is InvalidState, which nn::os aborts on); as thr_svc_leave
     while (atomic_load(&t->pause_req)) { t->paused = 1; pthread_cond_broadcast(&t->pcv); pthread_cond_wait(&t->pcv, &G); }
     t->exited = 1;
+    if (t->lstk) { t->lstk->done = 1; t->lstk = NULL; }   // 3DECKER-NX: the next CreateThread joins this pthread and reuses its stack
     main_handoff_notify(t);   // PEANUTS
     wake_sync_waiters(t);   // Synchronization waiters on this thread re-check
     atomic_store(&t->svc_regs, NULL);   // the gate frame is on this pthread's stack, which goes away
@@ -1715,12 +1731,18 @@ static int svc_thread_impl(int num, uint64_t *regs) {
         t->born_ns = now_ns(); t->born_tick = dm_thread_tick_fn ? dm_thread_tick_fn() : 0;
         pthread_mutex_lock(&G); t->handle = h_new(O_THREAD, t); t->id = g_next_id++; pthread_mutex_unlock(&G);
         pthread_attr_t a; pthread_attr_init(&a); pthread_attr_setstacksize(&a, 1 << 20);
-        if (guest_thread_stack_hook) pthread_attr_setstack(&a, guest_thread_stack_hook(1 << 20), 1 << 20);   // a 32-bit game's: below 4 GB (dm/host/a32)
-        pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);   // Host resources are reclaimed on exit (the guest waits through the handle, no join)
+        struct low_stk *ls = NULL;
+        if (guest_thread_stack_hook) {   // a 32-bit game's: below 4 GB (dm/host/a32)
+            low_stacks_reap();   // 3DECKER-NX: stacks of threads that ended, back first
+            void *stk = guest_thread_stack_hook(1 << 20);
+            pthread_attr_setstack(&a, stk, 1 << 20);
+            if (guest_thread_stack_free_hook) { ls = calloc(1, sizeof *ls); ls->stack = stk; ls->size = 1 << 20; t->lstk = ls; }
+        }
+        if (!ls) pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);   // Host resources are reclaimed on exit (the guest waits through the handle, no join); a low stack's thread is joined by low_stacks_reap
         pthread_t pt; if (pthread_create(&pt, &a, thread_main, t)) die("pthread_create");
         pthread_attr_destroy(&a);
         // pthread_create writes its output without G; publish that value and the registry link together.
-        pthread_mutex_lock(&G); t->pt = pt; t->all = g_all; g_all = t; pthread_mutex_unlock(&G);
+        pthread_mutex_lock(&G); t->pt = pt; t->all = g_all; g_all = t; if (ls) { ls->pt = pt; ls->next = g_low_stks; g_low_stks = ls; } pthread_mutex_unlock(&G);
         if (g_flag.thr) LOG("CreateThread h=%#x entry=%#llx arg=%#llx sp=%#llx prio=%d core=%d", t->handle, t->entry, t->arg, t->stack_top, t->prio, t->core);
         regs[0] = 0; regs[1] = t->handle; return 1;
     }

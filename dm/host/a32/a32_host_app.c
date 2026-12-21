@@ -392,6 +392,7 @@ uint64_t a32_thunk_call(uint64_t i, const uint64_t *x) {
 
 /* ---- the game's other threads (svc CreateThread / StartThread): their entries run through the a32 runtime ---- */
 static void *low_stack(size_t size);
+static void low_stack_free(void *stack, size_t size);
 static pthread_mutex_t g_tlr_mu = PTHREAD_MUTEX_INITIALIZER;
 static void thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {
     a32_ctx *c = calloc(1, sizeof *c);
@@ -463,7 +464,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     a32_bridge_set_fn_hook(callback_thunk);
     a32_bridge_set_thunk_guest(thunk_guest);
     guest_thread_enter_hook = thread_enter;
-    guest_thread_stack_hook = low_stack;
+    guest_thread_stack_hook = low_stack; guest_thread_stack_free_hook = low_stack_free;
     dm_guest_ptr4 = 1; dm_guest_code = guest_code;
     extern void *(*dm_guest_low_alloc)(size_t), *(*dm_guest_low_map)(size_t); extern void (*dm_guest_low_free)(void *); extern void *(*dm_guest_entry_hook)(void (*)(void *));
     dm_guest_low_alloc = guest_malloc; dm_guest_low_map = low_stack; dm_guest_low_free = guest_free; dm_guest_entry_hook = guest_entry;
@@ -476,7 +477,21 @@ void a32_app_preload(const char *dir, const char **names, int n) {
 
 /* A host stack below 4 GB for each thread that runs the game's code: host functions hand pointers to their locals to the game's functions (the audio renderer's
    parameter copy, hle_audren.c), which a 32-bit address reaches only there. A guard page below it; never given back (1 MB for each thread the game makes) */
+/* 3DECKER-NX: stacks of threads that ended (hle_thread.c joins them first), reused for the next thread of the same size before more is reserved */
+enum { LOW_POOL = 64 };
+static struct { void *p; size_t size; } low_pool[LOW_POOL];
+static int low_pool_n;
+static pthread_mutex_t low_pool_mu = PTHREAD_MUTEX_INITIALIZER;
+static void low_stack_free(void *stack, size_t size) {
+    pthread_mutex_lock(&low_pool_mu);
+    if (low_pool_n < LOW_POOL) { low_pool[low_pool_n].p = stack; low_pool[low_pool_n].size = size; low_pool_n++; }   // a full pool keeps the stack reserved, as before
+    pthread_mutex_unlock(&low_pool_mu);
+}
 static void *low_stack(size_t size) {
+    pthread_mutex_lock(&low_pool_mu);
+    for (int i = 0; i < low_pool_n; i++)
+        if (low_pool[i].size == size) { void *p = low_pool[i].p; low_pool[i] = low_pool[--low_pool_n]; pthread_mutex_unlock(&low_pool_mu); return p; }
+    pthread_mutex_unlock(&low_pool_mu);
     uint32_t lo = a32_mem_reserve((uint32_t)size + 0x10000u, 0x10000u);
     if (!lo || a32_mem_commit(lo + 0x10000u, (uint32_t)size, PROT_READ | PROT_WRITE)) die("a32: no room below 4 GB for a thread's stack");
     return (void *)(uintptr_t)(lo + 0x10000u);

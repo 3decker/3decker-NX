@@ -123,6 +123,7 @@ int dm_game_imports(const char *prefix);   // main or an NRO imports a symbol wh
 void *guest_sym(const char *name);
 extern void *(*guest_sym_fallback)(const char *name);
 extern void *(*guest_thread_stack_hook)(size_t size);   // a 32-bit game: a new guest thread's host stack, below 4 GB (host code hands its locals to the game's code)
+extern void (*guest_thread_stack_free_hook)(void *stack, size_t size);   // 3DECKER-NX: that stack back, once its thread has ended (joined): a 32-bit game that keeps making threads (Pikmin 3 Deluxe's movie decoder) ran out of room below 4 GB
 extern void (*guest_thread_enter_hook)(uint64_t entry, uint64_t arg, uint64_t sp);   // a 32-bit game: runs a new guest thread's entry instead of dm_thread_enter   // a 32-bit game (dm/host/a32): its functions as host-callable thunks, when no 64-bit module defines name
 void *guest_sym_next(const void *caller, const char *name);   // PEANUTS(upstream-candidate): RTLD_NEXT lookup after caller's module (nn::ro::LookupNextSymbol)
 module_t *module_of(const void *p);
