@@ -37,6 +37,7 @@
 // the interval's change logged as "<name> <was> → <now> (<rate> fps; <source>)" (the mode's not at all)
 enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, INTERVAL_I32, INTERVAL_MODE_U32 };
 #define MS_MARGIN 0.5f
+#define WEB_PAGE_FPS 30   // PEANUTS: the most presents a second while a game's offline web page shows over it (fps_limit_wait)
 static float ms_want(int fps) { return 1000.0f / (float)fps - (fps == 60 ? MS_MARGIN : 0); }
 // deref: after [main + ptr_off], nderef more pointers, each at the object reached so far + deref[i] (an object behind a global, then members)
 typedef struct { const char *build, *what; uint64_t ptr_off; uint32_t field; uint8_t kind, copies; uint32_t scale; uint8_t nderef; uint16_t deref[3]; } lock_t;
@@ -661,10 +662,15 @@ static void fps_limit_wait(void) {
     // PEANUTS: Preserve fixed-rate cinematics.
     int fixed = dm_fps_elapsed_step() && (__atomic_load_n((const uint32_t *)(dm_fps_state + 0x24), __ATOMIC_RELAXED) || dm_movie_playing());
     if (fixed) lim = 30;
+    // PEANUTS: a game's offline web page shows over it (hle_web_session.c): the game keeps presenting its paused picture under the page with nothing to pace it
+    // (Super Mario 3D All-Stars' pause menu: 1,200 to 1,900 presents a second on the Fold6, 2026-12-21), so it presents at 30 at most until the page ends
+    int hle_web_page_shows(void) __attribute__((weak));
+    int web = &hle_web_page_shows && hle_web_page_shows();
+    if (web && (!lim || lim > WEB_PAGE_FPS)) lim = WEB_PAGE_FPS;
     static uint64_t next; static uint32_t last_gen;   // PEANUTS(upstream-candidate): reset pacer phase immediately on live panel cap changes
     uint32_t gen = atomic_load(&g_fps_limit_gen);
     if (gen != last_gen) { last_gen = gen; next = 0; }
-    if (!lim || dm_fps_limit_step()) { next = 0; return; }   // none, or the frame step holds it (dm_fps_limit_step)
+    if (!lim || (!web && dm_fps_limit_step())) { next = 0; return; }   // none, or the frame step holds it (dm_fps_limit_step)
     uint64_t now = plat_abs_time(), period = 1000000000ull / (uint64_t)lim;   // the platform's monotonic clock and sleep (plat.h): clock_nanosleep is Linux only
     // PEANUTS: DM_VK_PACE_PANEL: a limit that is the panel's rate or a whole division of it ticks in the panel's measured refreshes (60 on a 59.83 Hz panel: 16.71 ms)
     { uint64_t vka_panel_tick(uint64_t) __attribute__((weak)); if (!fixed && &vka_panel_tick) period = vka_panel_tick(period); }

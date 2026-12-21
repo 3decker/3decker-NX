@@ -44,6 +44,7 @@ int main(void) {
     CHECK(h_webs_Recv(&session, &n, msg, sizeof msg) && n == 5 && !strcmp(msg, "ready"));
     CHECK(!h_webs_Recv(&session, &n, msg, sizeof msg));   // once
     h_webs_Appear(&session);
+    CHECK(!hle_web_page_shows());   // no page of the launcher's: the game's presents are not held to the page's pace
     CHECK(h_webs_Send(&session, "appear", 6));
     CHECK(h_webs_Needs(&session));
     memset(rv, 0xee, sizeof rv);

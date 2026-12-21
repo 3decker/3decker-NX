@@ -26,6 +26,7 @@
 #include "nup_image.h"
 #include "web_pages.h"
 #include <pthread.h>
+#include <stdatomic.h>
 #include <string.h>
 
 // ShowOfflineHtmlPageArg: a 0x2000-byte list of entries. u16 count at +0; from +8 each entry is {u16 kind, u16 size, u32 0} and size bytes of data
@@ -98,6 +99,10 @@ static struct {
     int exited; uint64_t reason; char url[WEB_RV_URL_MAX];
     uint64_t first_poll;
 } g_web;
+// A page shows over the game (Appear until it ends): hle_fpslock.c paces the game's presents meanwhile (web_page_shows)
+static _Atomic int g_web_shows;
+int hle_web_page_shows(void);
+int hle_web_page_shows(void) { return atomic_load_explicit(&g_web_shows, memory_order_relaxed); }
 
 // The pages for this game, under g_web_lock: DM_WEB_HTML (a .nup html spec, for a test), else the html/ folder of DM_ROMFS's package, else of program 0's
 // (a multi-program application whose pages are the launcher's)
@@ -150,13 +155,13 @@ void nxhost_web_event(int kind, int reason, const char *data) {
         if (g_web.qn == WEB_MSG_QUEUE) { g_web.qh = (g_web.qh + 1) % WEB_MSG_QUEUE; g_web.qn--; LOG("[RED] web: the game reads the page's messages too slowly: the oldest is dropped"); }
         snprintf(g_web.q[at], WEB_MSG_MAX, "%s", data ? data : ""); g_web.qn++; g_web.got++;
     } else if (kind == 1 && !g_web.exited) {
-        g_web.exited = 1;
+        g_web.exited = 1; atomic_store(&g_web_shows, 0);
         if (reason <= 0) { g_web.reason = WEB_EXIT_CALLBACK_URL; snprintf(g_web.url, sizeof g_web.url, "%s", g_web_url); }
         else { g_web.reason = (uint64_t)reason; snprintf(g_web.url, sizeof g_web.url, "%s", data ? data : ""); }
         LOG("web: the page ended (reason %llu) on '%s'", (unsigned long long)g_web.reason, g_web.url);
         hle_signal_bound_system_event(g_web_event);
     } else if (kind == 2 && !g_web.failed) {
-        g_web.failed = 1;
+        g_web.failed = 1; atomic_store(&g_web_shows, 0);
         LOG("[RED] web: the page cannot be shown (%s): the game carries on with its settings as they were", data ? data : "no reason given");
     }
     pthread_cond_broadcast(&g_web_cv);
@@ -166,7 +171,7 @@ void nxhost_web_event(int kind, int reason, const char *data) {
 // its files through nxhost_web_read, which takes it)
 static int web_close_locked(void) {
     int was = g_web.live;
-    memset(&g_web, 0, sizeof g_web);
+    memset(&g_web, 0, sizeof g_web); atomic_store(&g_web_shows, 0);
     return was;
 }
 
@@ -223,7 +228,11 @@ HLE_FORCE("_ZN2nn3web17OfflineWebSession5StartEPPNS_2os15SystemEventTypeERKNS0_2
 HLE_FORCE("_ZN2nn3web17OfflineWebSession6AppearEv", "offline web session: the launcher's page shows over the game (none: nothing to show)", void, h_webs_Appear, void *self) {
     (void)self;
     pthread_mutex_lock(&g_web_lock); int live = g_web.live && !g_web.failed; pthread_mutex_unlock(&g_web_lock);
-    if (live && front_web(FRONT_WEB_APPEAR, NULL, NULL) == 1) { LOG("web::OfflineWebSession::Appear: the page shows"); return; }
+    if (live && front_web(FRONT_WEB_APPEAR, NULL, NULL) == 1) {
+        pthread_mutex_lock(&g_web_lock); if (g_web.live && !g_web.failed && !g_web.exited) atomic_store(&g_web_shows, 1); pthread_mutex_unlock(&g_web_lock);
+        LOG("web::OfflineWebSession::Appear: the page shows");
+        return;
+    }
     LOG("web::OfflineWebSession::Appear: no page, it ends at once");
 }
 // The page's messages: the launcher's page's (nx.sendMessage), else one "ready" (Super Mario 3D All-Stars' ShowMenu waits for any message and does not read it)
