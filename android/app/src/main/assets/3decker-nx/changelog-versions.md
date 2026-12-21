@@ -16,7 +16,7 @@ Ya probado en un teléfono (Galaxy Z Fold6): Super Mario 3D Land y Super Mario A
 - Juegos de 3DS en .3ds o .cci: si los usas, cuéntanos.
 
 ### Problemas conocidos
-- Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan: el emulador de 3DS no los admite.
+- Los juegos de Game Boy Advance de la Consola Virtual de 3DS no arrancan: el emulador de 3DS no los admite. Al tocar **Jugar** en uno, la app ahora te lo explica en vez de abrir el emulador y cerrarse.
 
 ## 1.5.7 (2026-12-21)
 

@@ -210,6 +210,17 @@ final class OtherGames {
 
     /** The game started straight in its emulator (each in its own process, as from its own list) */
     static void start(Activity a, Game g) {
+        if (GameArt.gbaVirtualConsole(a, g)) {   // the 3DS emulator stops these at once ("a GBA title"): say why instead
+            new android.app.AlertDialog.Builder(a)
+                    .setTitle(g.name)
+                    .setMessage(Lang.pick(a,
+                            "This is a Game Boy Advance game from the 3DS Virtual Console. The 3DS emulator cannot play those yet.",
+                            "Este es un juego de Game Boy Advance de la Consola Virtual de 3DS. El emulador de 3DS todavía no puede jugarlos.",
+                            "Este é um jogo de Game Boy Advance do Virtual Console do 3DS. O emulador de 3DS ainda não consegue jogá-los."))
+                    .setPositiveButton(Lang.pick(a, "OK", "Entendido", "Entendi"), null)
+                    .show();
+            return;
+        }
         try {
             Intent i = new Intent();
             switch (g.console) {

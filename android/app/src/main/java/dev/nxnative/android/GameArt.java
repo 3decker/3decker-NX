@@ -78,6 +78,20 @@ final class GameArt {
         return id.matches("[A-Z0-9]{4}") ? id : null;
     }
 
+    /** A 3DS NCCH's whole product code ("CTR-P-AMKE"); null when it is not an NCCH */
+    static String ncchProduct(byte[] h) {
+        if (h == null || h.length < 0x160 || !"NCCH".equals(new String(h, 0x100, 4, StandardCharsets.US_ASCII))) return null;
+        String pc = new String(h, 0x150, 16, StandardCharsets.US_ASCII).replace("\0", "").trim();
+        return pc.isEmpty() ? null : pc;
+    }
+
+    /** A 3DS GBA Virtual Console title (its product code starts "GBA-"): the 3DS emulator refuses those ("a GBA title"), so the page says so instead of starting it */
+    static boolean gbaVirtualConsole(Context c, OtherGames.Game g) {
+        if (!OtherGames.N3DS.equals(g.console)) return false;
+        String pc = facts(c, g).product;
+        return pc != null && pc.startsWith("GBA-");
+    }
+
     /** A Wii U meta.xml's ID as GameTDB names it: product code's last four characters and the company code's last two ("ARPE" + "01") */
     static String wiiuId(String metaXml) {
         if (metaXml == null) return null;
@@ -195,6 +209,7 @@ final class GameArt {
     /** What a game's files say about it: its ID for GameTDB, and its own icon and title when it has them */
     static final class Facts {
         String id, title;
+        String product;   // a 3DS NCCH's whole product code ("CTR-P-AREE", "GBA-P-DAAX" for a GBA Virtual Console title)
         Bitmap icon;
     }
 
@@ -274,7 +289,9 @@ final class GameArt {
                 byte[] h = s.read(0, 0x20);
                 if (h.length < 0x20) return;
                 long content = align64(u32(h, 0) & 0xFFFFFFFFL) + align64(u32(h, 8) & 0xFFFFFFFFL) + align64(u32(h, 0xC) & 0xFFFFFFFFL) + align64(u32(h, 0x10) & 0xFFFFFFFFL);
-                f.id = ncchId(s.read(content, 0x200));
+                byte[] nh = s.read(content, 0x200);
+                f.id = ncchId(nh);
+                f.product = ncchProduct(nh);
                 long meta = u32(h, 0x14) & 0xFFFFFFFFL;
                 if (meta >= 0x400 + 0x36C0) smdh(s.read(content + align64(u64(h, 0x18)) + 0x400, 0x36C0), f);
                 return;
@@ -296,6 +313,7 @@ final class GameArt {
     private static void ncch(Source s, long at, Facts f) throws IOException {
         byte[] h = s.read(at, 0x200);
         f.id = ncchId(h);
+        f.product = ncchProduct(h);
         if (f.id == null || h.length < 0x1A8 || (h[0x188 + 7] & 0x04) == 0) return;
         long exefs = at + (u32(h, 0x1A0) & 0xFFFFFFFFL) * 0x200;
         byte[] eh = s.read(exefs, 0xA0);
