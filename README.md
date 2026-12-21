@@ -105,11 +105,12 @@ What it adds over Peanuts Native:
 | Kingdom Hearts Birth by Sleep Final Mix | `010090C022978004` | New profile |
 | MARVEL Cosmic Invasion | `010059D020C26000` | New profile (guest Vulkan, provisional); frame generation pauses during its movies |
 | Nintendo 64 – Nintendo Switch Online | `0100C9A00ECE6000` | New profile for update 4.2.0 from [seedds/nxnative](https://github.com/seedds/nxnative) (MIT), with the host's `nn::jit` service for its N64 recompiler; untested here |
-| Super Mario 3D All-Stars (menu, Super Mario 64, Super Mario Sunshine) | `010049900F546000`, `…001`, `…002` | New profiles for update 1.1.4 from [BananaNative](https://git.eden-emu.dev/moceure/BananaNative) (MIT), with its guest Vulkan fixes for the two games (R4G4 textures, scaled vertex formats, query ranges, a barrier after the end of a command buffer); untested here |
+| Super Mario 3D All-Stars (menu, Super Mario 64, Super Mario Sunshine) | `010049900F546000`, `…001`, `…002` | New profiles for update 1.1.4 from [BananaNative](https://git.eden-emu.dev/moceure/BananaNative) (MIT), with its guest Vulkan fixes for the two games (R4G4 textures, scaled vertex formats, query ranges, a barrier after the end of a command buffer); untested here; 1.5.8: Super Mario Sunshine and Super Mario 64 no longer close (both tested in play on a Galaxy Z Fold 6) |
 | Princess Peach Showtime! | `01007A3009184000` | New profile (1.3.1), with an Unreal heap fix in 1.3.2 so it no longer crashes; tested on a Galaxy Z Fold 6 |
 | Mortal Kombat 1 | `01006560184E6000` | New profile; tested on a Galaxy Z Fold 6 |
+| FIFA 23 Legacy Edition | `01001C8016B4E000` | 1.5.8: the preparation finds its encrypted shaders, and the game no longer closes at the start (stadium intro at 60 fps on a Galaxy Z Fold 6; menus and matches untested) |
 | Yoshi and the Mysterious Book (Switch 2) | `0400245021D2C000` | Profile from Cherry Native, plus two graphics fixes; still missing characters |
-| Super Mario Galaxy | `010099C022B96000` | Runs on Android through guest Vulkan (the fixes below) and is in the app's game list |
+| Super Mario Galaxy | `010099C022B96000` | Runs on Android through guest Vulkan (the fixes below) and is in the app's game list; 1.5.8: the missing dialog boxes are back |
 | Super Mario Galaxy 2 | `0100FD8022DAA000` | The same as Super Mario Galaxy |
 | Devil May Cry 3 Special Edition | `01007B600D5BC000` | In the app's game list (the profile was already in Peanuts Native) |
 | Mighty Morphin Power Rangers: Rita's Rewind | `0100CAC01C2E4000` | Update 1.0.4 (v262144) |
@@ -122,8 +123,11 @@ What it adds over Peanuts Native:
 | Game | Title ID | Status |
 |---|---|---|
 | New Super Mario Bros. U Deluxe | `0100EA80032EA000` | Update 1.0.2. On a Galaxy Z Fold 6 (Turnip): 60 fps, prepared on the phone in about 5 minutes. Profile from [#3383](https://github.com/igawa6/peanuts-native/pull/3383) by Kyss007 |
+| Pikmin 3 Deluxe | `0100F4C009322000` | 1.5.8: no longer closes when it creates the save; on a Galaxy Z Fold 6 it reaches the Story at 30 fps (the game's own speed) |
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
+
+**New in 1.5.8 (December 21, 2026).** Fixes, each tested on a Galaxy Z Fold 6: **Super Mario 3D All-Stars**: Super Mario Sunshine no longer closes at the start and plays (its own pause menu does not show yet), Super Mario 64 no longer closes with Turnip drivers (tested inside a level), and picking Super Mario Galaxy explains in your language that this version cannot run yet; **Super Mario Galaxy**: the missing dialog boxes are back; **Pikmin 3 Deluxe** no longer closes when it creates the save (reaches the Story at 30 fps); **FIFA 23 Legacy Edition**: the preparation finds its shaders and the game no longer closes at the start (stadium intro at 60 fps; menus and matches untested); the four **Kingdom Hearts** games run with Turnip. New: **Report this game** for GameCube, Wii, Wii U and 3DS games, from their page in All consoles and from the emulator's pause menu; 3DS games (.cia too) show in All consoles and play from there; **Send a report** on a preparation that stopped, with its log; the overlay's temperature is now the phone's case (or its battery), not the hottest core; **Stop the game** sits right under the game menu's rows; frame generation in the **Legacy** APK as an experimental option (off by default; it turns itself off on a GPU that cannot run it).
 
 **New in 1.5.7 (December 21, 2026).** Tapping a game's tile opens its page (Settings › Library › *Tap a game to play it* brings the old tap back); GameCube, Wii, Wii U and 3DS games get a page in All consoles; the overlay shows the game's real **CPU use** (the old "CPU clock" row was the clock limit, now labelled *CPU limit*); the four Kingdom Hearts games and MARVEL Cosmic Invasion pick Qualcomm's 886.6 or newer driver by themselves; build notifications in Spanish and Portuguese. Also run for 75 seconds on the Galaxy Z Fold 6 with the 1.5.7 test build, all at 60 fps: Paper Mario: The Thousand-Year Door, Princess Peach Showtime!, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario Galaxy, Super Mario RPG and Super Mario 3D All-Stars (menu).
 

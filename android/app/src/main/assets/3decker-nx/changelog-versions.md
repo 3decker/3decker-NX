@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.5.8 (sin publicar)
+## 1.5.8 (2026-12-21)
 
 **Resumen:** los juegos de 3DS ya salen en Todas las consolas; puedes reportar juegos de GameCube, Wii, Wii U y 3DS; arreglos en Super Mario 3D All-Stars, Super Mario Galaxy y Pikmin 3 Deluxe.
 
