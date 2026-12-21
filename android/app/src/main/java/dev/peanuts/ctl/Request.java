@@ -19,7 +19,7 @@ public final class Request {
         public Bad(String code, String message) { super(message); this.code = code; }
     }
 
-    public static final List<String> COMMANDS = Arrays.asList("status", "list", "scan", "nav", "build", "reimport", "prepare", "job", "play", "game", "screens_off", "set", "companion", "share_build_log", "import_pack", "rooms");
+    public static final List<String> COMMANDS = Arrays.asList("status", "list", "scan", "nav", "build", "reimport", "prepare", "job", "play", "game", "screens_off", "set", "companion", "share_build_log", "import_pack", "rooms", "followup");
     static final List<String> FILTERS = Arrays.asList("all", "building", "ready", "build", "not_in_app");
     /** Home's views (dev.peanuts.ui.HomeViews.KEYS) */
     static final List<String> VIEWS = Arrays.asList("grid", "row", "compact", "carousel", "covers");
@@ -177,7 +177,7 @@ public final class Request {
     /** Whether the command works on the launcher's screen (its pages, the build sheet's choices, the Prepare card), so the launcher has to be in front */
     public boolean needsScreen() throws Bad {
         switch (cmd) {
-            case "nav": case "build": case "reimport": case "prepare": case "play": case "scan": case "import_pack": return true;
+            case "nav": case "build": case "reimport": case "prepare": case "play": case "scan": case "import_pack": case "followup": return true;
             case "screens_off": return on("on");
             case "job": return !"pause".equals(action());
             default: return false;

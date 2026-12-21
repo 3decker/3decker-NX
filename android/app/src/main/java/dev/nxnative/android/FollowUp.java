@@ -9,7 +9,7 @@ import android.content.SharedPreferences;
  * for the answer and the game's newest log (cleaned as a report's: Feedback.logExcerpt). Only the numbers and keys of this phone's own reports are
  * sent to ask; nothing else about the player. Reports sent by an app before this one kept no key and cannot be asked.
  */
-final class FollowUp {
+public final class FollowUp {
     private FollowUp() {}
 
     static final String URL = Feedback.SEND_URL.isEmpty() ? "" : Feedback.SEND_URL.replaceAll("/report$", "/followup");
@@ -41,9 +41,21 @@ final class FollowUp {
     static void onStart(MainActivity a) {
         if (checked || URL.isEmpty()) return;
         checked = true;
+        if (System.currentTimeMillis() - prefs(a).getLong("asked_at", 0) < EVERY_MS) return;
+        ask(a);
+    }
+
+    /** The control interface's followup command (dev.peanuts.ctl.Ctl): the same check at once; the number of reports asked about, -1 when there are none */
+    public static int checkNow(MainActivity a) {
+        if (URL.isEmpty()) return -1;
+        checked = true;
+        return ask(a);
+    }
+
+    private static int ask(MainActivity a) {
         SharedPreferences p = prefs(a);
         String reports = p.getString("reports", "");
-        if (reports.isEmpty() || System.currentTimeMillis() - p.getLong("asked_at", 0) < EVERY_MS) return;
+        if (reports.isEmpty()) return -1;
         StringBuilder r = new StringBuilder();
         java.util.Map<String, String[]> byN = new java.util.HashMap<>();
         for (String l : reports.split("\n")) {
@@ -53,7 +65,7 @@ final class FollowUp {
             r.append(f[0]).append('.').append(f[1]);
             byN.put(f[0], f);
         }
-        if (r.length() == 0) return;
+        if (r.length() == 0) return -1;
         String pairs = r.toString();
         new Thread(() -> {
             String[] got = check(pairs);
@@ -77,6 +89,7 @@ final class FollowUp {
             } catch (org.json.JSONException e) { /* nothing to show */ }
             finally { if (!shown[0]) p.edit().putLong("asked_at", System.currentTimeMillis()).apply(); }
         }, "followup-check").start();
+        return byN.size();
     }
 
     /** The question of report n: the owner's words, an answer box and "Attach the game's newest log" */

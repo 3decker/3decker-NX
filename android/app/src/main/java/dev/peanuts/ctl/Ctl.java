@@ -489,6 +489,7 @@ public final class Ctl {
                 case "play": play(a, r, res); break;
                 case "job": job(a, r, res); break;
                 case "screens_off": screensOff(a, res); break;
+                case "followup": followUp(a, res); break;
                 default: throw new Request.Bad("unknown_command", r.cmd);
             }
         } catch (Request.Bad e) {
@@ -538,6 +539,14 @@ public final class Ctl {
             Up.openGame(a, g.raw, tab);
             res.ok(null).put("page", "game").put("title_id", g.titleId).put("tab", Up.tab());
         }
+    }
+
+    /** 3DECKER-NX: the start's question check (FollowUp.onStart) now, without its once-an-hour and once-a-process limits: a question on one of this phone's reports shows at once */
+    private static void followUp(Activity a, Result res) throws Request.Bad {
+        if (!(a instanceof dev.nxnative.android.MainActivity)) throw new Request.Bad("needs_ui", "The launcher's main screen is not in front.");
+        int n = dev.nxnative.android.FollowUp.checkNow((dev.nxnative.android.MainActivity) a);
+        if (n < 0) throw new Request.Bad("no_reports", "This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.");
+        res.ok("Asked the Worker about " + n + " report(s) of this phone; a question shows as the popup, or nothing when there is none.");
     }
 
     private static void scan(Activity a, Result res) throws Request.Bad, ReflectiveOperationException {

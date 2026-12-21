@@ -88,6 +88,7 @@ rest of the file.
 | | `-e cmd game -e do console_mode -e value handheld` | The running game's console mode, `docked` or `handheld`, as the stats page sets it |
 | | `-e cmd game -e do second_screen -e value off` | Hides or shows the second screen's companion or game page, as a four-finger tap on the game does: `toggle`, `on` or `off` |
 | | `-e cmd game -e do controls` | The running game's console mode, frame rate cap, the caps it offers and whether the second screen shows |
+| `followup` | `-e cmd followup` | 3DECKER-NX: the start's check for a developer question on this phone's reports, now, without its once-an-hour limit: a question shows as the popup. Refused with `no_reports` when the phone has sent none the Worker can be asked about (sent from 1.5.4 on) |
 | `screens_off` | `-e cmd screens_off -e on true` | The black cover while a build runs; `-e on false` lifts it |
 | `set` | `-e cmd set -e key fps_cap -e value 30 -e title_id 0100F2C0115B6000` | One of the settings below, for every game or, with `title_id`, for one |
 | `share_build_log` | `-e cmd share_build_log -e title_id 0100F2C0115B6000` | Share build log without the game page: the game's `.zip` into `ctl/build-logs/` (`adb pull` it). `data`: `file` (relative to `ctl/`), `path`, `bytes`, `files`, `jobs`, `mod_jobs`, `cut`. Pending while it is written; `no_build_log` when the game has no build log and no job folder. Bundles older than a day are deleted when the next one is made |
