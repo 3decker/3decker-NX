@@ -70,7 +70,7 @@ int main(void) {
     CHECK(big == a && n_reserve == r0, "merged neighbours hold a larger block: %p (want %p), reserves %d→%d", (void *)big, (void *)a, r0, n_reserve);
     a32_low_put(&l, big, 2 * MB + pg);
     char *small = a32_low_get(&l, 64 << 10);
-    CHECK(small == a && n_reserve == r0, "and a smaller one: %p", (void *)small);
+    CHECK(small == c + MB + pg && n_reserve == r0, "and a smaller one: best fit, the rest of the piece after c: %p (want %p)", (void *)small, (void *)(c + MB + pg));
     a32_low_put(&l, small, 64 << 10);
     a32_low_stats s = a32_low_stats_get(&l);
     CHECK(s.used_n == 1 && s.used == MB + pg && s.free_n == 2 && s.free_largest == 2 * (MB + pg), "stats: used %u in %u, free %u in %u",
