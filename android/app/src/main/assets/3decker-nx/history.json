@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.5.9",
+   "date": "-"
+  },
+  {
    "version": "1.5.8",
    "date": "2026-12-21"
   },
@@ -1820,6 +1824,24 @@
   }
  },
  "entries": [
+  {
+   "id": "1.5.9-smrpg-espacio-direcciones",
+   "version": "1.5.9",
+   "date": "-",
+   "games": [
+    "0100BC0018138000"
+   ],
+   "kind": "estabilidad",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no se cierra tras unos minutos de juego: se quedaba sin espacio de memoria al cargar; ahora tiene el mismo espacio que en la consola.",
+    "pt": "Não fecha mais depois de alguns minutos de jogo: ficava sem espaço de memória ao carregar; agora tem o mesmo espaço que no console.",
+    "en": "No longer closes after a few minutes of play: it ran out of memory address space while loading; it now has the same space as on the console."
+   }
+  },
   {
    "id": "1.5.8-sunshine-menu-pausa-web",
    "version": "1.5.8",
