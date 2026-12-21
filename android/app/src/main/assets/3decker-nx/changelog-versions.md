@@ -1,5 +1,25 @@
 # Changelog de 3decker-NX
 
+## 1.5.9 (2026-12-21)
+
+**Resumen:** Mario Party 10 (Wii U) y Super Mario RPG ya no se cierran; Ultra Street Fighter II ya se puede preparar; agregar un juego de Switch 2 en la versión Legacy o Mali explica qué APK hace falta.
+
+### Arreglos
+- **Mario Party 10 (Wii U) se cerraba al empezar un minijuego:** el video de instrucciones de cada minijuego escribía encima de la memoria del juego (un fallo del emulador de Wii U que ya estaba corregido en sus versiones nuevas; ahora la app trae esa corrección). De paso, los nombres de los minijuegos se ven completos. Probado: Bonus Games › Badminton Bash, un partido completo hasta «Victory!».
+- **Super Mario RPG se cerraba a los pocos minutos:** se quedaba sin espacio de memoria al cargar; ahora tiene el mismo espacio que en la consola. Probado: 90 segundos de juego a 60 fps, sin cierres.
+- **Ultra Street Fighter II: The Final Challengers no terminaba de prepararse:** se detenía siempre en «Convirtiendo el código del juego». El convertidor ya entiende esa parte del código del juego.
+- **Juegos de Switch 2 en la versión Legacy o Mali:** el aviso salía a medias en inglés («no incluye this game»). Ahora explica que esos juegos solo corren en la APK estándar, en un teléfono Snapdragon con Android 12 o más nuevo.
+- **Ocarina of Time (Switch 2) con Turnip en Adreno 740:** se quita una cuadrícula blanca que parpadeaba sobre la imagen.
+
+### Por probar
+Ya probado en un Galaxy Z Fold6: Mario Party 10 y Super Mario RPG como se indica arriba. Lo demás todavía no:
+- Ultra Street Fighter II en un teléfono (no se ha probado en 3decker-NX).
+- Ocarina of Time en un teléfono con Adreno 740 y Turnip.
+- Mario Party 10 en un tablero (modo Mario Party o Bowser Party).
+
+### Problemas conocidos
+- Mario Kart 8 Deluxe puede cerrarse muy de vez en cuando al cargar una pista; esta versión registra más datos para encontrar la causa.
+
 ## 1.5.8 (2026-12-21)
 
 **Resumen:** los juegos de 3DS ya salen en Todas las consolas; puedes reportar juegos de GameCube, Wii, Wii U y 3DS; arreglos en Super Mario 3D All-Stars, Super Mario Galaxy y Pikmin 3 Deluxe.

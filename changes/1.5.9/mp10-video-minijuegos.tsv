@@ -1,0 +1,10 @@
+games	-
+area	consolas
+kind	arreglo
+status	arreglado
+tier	todas
+reports	-
+es	Mario Party 10 (Wii U) ya no se cierra al empezar un minijuego: el video de instrucciones escribía encima de la memoria del juego. La app trae la corrección que Cemu hizo en versiones nuevas.
+pt	Mario Party 10 (Wii U) não fecha mais ao começar um minijogo: o vídeo de instruções escrevia por cima da memória do jogo. O app traz a correção que o Cemu fez em versões novas.
+en	Mario Party 10 (Wii U) no longer closes when a minigame starts: the instruction video wrote over the game's memory. The app carries the fix Cemu made in newer versions.
+source	android/wiiulib/cemu-0.5-3decker.patch: upstream H264 decoder backport (a39e99ec … 65a37336); Bonus Games › Badminton Bash full match on the Fold6
