@@ -1532,11 +1532,11 @@ public final class MainActivity extends Activity {
                 .append(". No pack that fits was found: its card's Prepare makes one on this phone (one game at a time).");
         if (!unsupported.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(getString(R.string.not_supported_yet)).append(": ").append(TextUtils.join(", ", unsupported))   // PEANUTS: shared unsupported-game label
                 .append(". Install a build that includes them (Settings › About lists the games this one has).");
-        if (!noPack.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("No pack found: ").append(TextUtils.join(", ", noPack))
-                .append(". Add it on its own to pick its pack folder.");
+        if (!noPack.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(dev.peanuts.ui.Lang.format(this, "No pack found: {}. Add it on its own to pick its pack folder.", TextUtils.join(", ", noPack)));
         if (!failed.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Not added: ").append(TextUtils.join(" ", failed));
-        if (!twice.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("Another dump of the same game was on the list already, so both cards are kept: ")
-                .append(TextUtils.join(", ", twice)).append(". the game page › Remove game takes one away (with nothing ticked, nothing is deleted).");
+        if (!twice.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(dev.peanuts.ui.Lang.format(this,
+                "Another dump of the same game was on the list already, so both cards are kept: {}. the game page › Remove game takes one away (with nothing ticked, nothing is deleted).",
+                TextUtils.join(", ", twice)));
         android.util.Log.i("nxnative", "Add game: " + m.toString().replace("\n\n", " | "));
         new dev.peanuts.ui.Sheet(this).setTitle(ok.isEmpty() && prepare.isEmpty() ? "No game added" : "Games added").setMessage(m).setPositiveButton("OK", null).show();
     }
@@ -2129,7 +2129,7 @@ public final class MainActivity extends Activity {
         if (digest != null) clip.addItem(new ClipData.Item(LogProvider.uri(digest)));
         send.setClipData(clip);
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(send, "Share " + log.getName()));
+        startActivity(Intent.createChooser(send, dev.peanuts.ui.Lang.pick(this, "Share " + log.getName(), "Compartir " + log.getName(), "Compartilhar " + log.getName())));
     }
 
     /** A web page (a rule's doc from ExitWatch's notice) in the phone's browser */

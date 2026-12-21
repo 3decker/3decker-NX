@@ -212,7 +212,7 @@ public final class MiiEditor extends Activity {
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(16), dp(12), dp(16), dp(8));
         frame.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        LinearLayout head = PUi.header(this, PUi.back(this, v -> leave()), index >= 0 ? "Edit " + m.name : "New Mii", null);
+        LinearLayout head = PUi.header(this, PUi.back(this, v -> leave()), index >= 0 ? dev.peanuts.ui.Lang.pick(this, "Edit " + m.name, "Editar " + m.name, "Editar " + m.name) : "New Mii", null);
         // Random, Undo and Done as icons (a die, an arrow turning back, a check), so the title keeps its room on a phone; the controller's Y and X do the same
         head.addView(headIcon("random", "Random", PUi.Kind.TONAL, Feel.button(v -> random())), square(8));
         undoButton = headIcon("undo", "Undo", PUi.Kind.TONAL, Feel.button(v -> undo()));

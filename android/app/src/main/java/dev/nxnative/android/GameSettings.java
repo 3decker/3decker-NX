@@ -432,7 +432,7 @@ final class GameSettings {
             Runnable show = () -> {
                 s.rows.setVisibility(advancedOpen ? View.VISIBLE : View.GONE);
                 sum.setText(advancedOpen ? s.info : s.info + " " + String.join(", ", s.titles) + ".");
-                act.setText(advancedOpen ? "Hide" : "Show " + s.titles.size());
+                act.setText(advancedOpen ? "Hide" : dev.peanuts.ui.Lang.pick(a, "Show " + s.titles.size(), "Mostrar " + s.titles.size(), "Mostrar " + s.titles.size()));
                 ch.setRotation(advancedOpen ? -90 : 90);
                 head.setContentDescription(advancedOpen ? "Hide Advanced" : "Show Advanced, " + s.titles.size() + " settings");
             };

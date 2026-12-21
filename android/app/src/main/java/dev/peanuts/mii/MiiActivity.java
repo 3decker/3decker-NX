@@ -289,7 +289,7 @@ public final class MiiActivity extends Activity {
         text.addView(chips);
         card.addView(text, PUi.weight());
         col.addView(card, PUi.fill());
-        PUi.add(col, PUi.button(c, "Edit " + m.name, PUi.Kind.PRIMARY, Feel.button(v -> MiiEditor.edit(this, EDIT, focused))), 12);
+        PUi.add(col, PUi.button(c, dev.peanuts.ui.Lang.pick(c, "Edit " + m.name, "Editar " + m.name, "Editar " + m.name), PUi.Kind.PRIMARY, Feel.button(v -> MiiEditor.edit(this, EDIT, focused))), 12);
         View dup = PUi.button(c, "Duplicate", PUi.Kind.TONAL, Feel.button(v -> duplicate(m)));
         View del = PUi.button(c, "Delete", PUi.Kind.DANGER, Feel.button(v -> delete(m)));
         PUi.add(col, PUi.pair(c, dup, del), 8);

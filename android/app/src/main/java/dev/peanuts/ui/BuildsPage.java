@@ -591,9 +591,12 @@ public final class BuildsPage {
         BuildQueue q = BuildPipeline.queue(a);
         BuildQueue.Item r = q.running();
         List<BuildQueue.Item> w = q.waiting();
-        String now = r != null ? "The build of " + r.name() + " stops, and " : "";
-        String rest = w.size() == 1 ? w.get(0).name() + " leaves the queue." : w.size() + " waiting games leave the queue.";
-        PUi.confirmDanger(a, "Stop the build queue?", now + rest + " What is built so far is kept, and Build adds a game again.", "Stop all", () -> {
+        String ask = r != null
+                ? (w.size() == 1 ? Lang.format(a, "The build of {} stops, and {} leaves the queue. What is built so far is kept, and Build adds a game again.", r.name(), w.get(0).name())
+                        : Lang.format(a, "The build of {} stops, and {} waiting games leave the queue. What is built so far is kept, and Build adds a game again.", r.name(), w.size()))
+                : w.size() == 1 ? Lang.format(a, "{} leaves the queue. What is built so far is kept, and Build adds a game again.", w.get(0).name())
+                : Lang.format(a, "{} waiting games leave the queue. What is built so far is kept, and Build adds a game again.", w.size());
+        PUi.confirmDanger(a, "Stop the build queue?", ask, "Stop all", () -> {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK);
             BuildPipeline.cancelAll(a);
         });

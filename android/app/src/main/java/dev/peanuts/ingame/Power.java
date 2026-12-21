@@ -109,7 +109,7 @@ public final class Power {
         if (goal > 0 && cur >= 0) {
             long l = left();
             if (l <= 0) s.append(s.length() > 0 ? " " : "").append(dev.peanuts.ui.Lang.format("The time to play for is over; the cap stays at {}.", at));
-            else s.append(s.length() > 0 ? " " : "").append("To last another ").append(dev.peanuts.ui.GameStats.duration((int) Math.ceil(l / 60_000.0))).append(", the app holds ").append(at).append('.');
+            else s.append(s.length() > 0 ? " " : "").append(dev.peanuts.ui.Lang.format("To last another {}, the app holds {}.", dev.peanuts.ui.GameStats.duration((int) Math.ceil(l / 60_000.0)), at));
         } else if (cur >= 0) {
             s.append(s.length() > 0 ? " " : "").append(dev.peanuts.ui.Lang.format("Frame rate cap: {}.", at));
         }

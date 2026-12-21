@@ -277,7 +277,7 @@ public final class DriverActivity extends Activity {
         row.setOrientation(LinearLayout.VERTICAL);
         if (inUse) PUi.add(card, PUi.status(this, (es ? "En uso" : "In use") + (fit != null ? ": " + fit.name : ""), R.color.bn_leaf), 10);
         else if (ad.system) row.addView(PUi.button(this, es ? "Usar el driver del sistema" : "Use the system driver", PUi.Kind.PRIMARY, v -> pick(null, false)), PUi.wrap());
-        else if (fit != null) { DriverPort.Driver f = fit; row.addView(PUi.button(this, (es ? "Usar " : "Use ") + f.name, PUi.Kind.PRIMARY, v -> pick(f, false)), PUi.wrap()); }
+        else if (fit != null) { DriverPort.Driver f = fit; row.addView(PUi.button(this, Lang.pick(this, "Use " + f.name, "Usar " + f.name, "Usar " + f.name), PUi.Kind.PRIMARY, v -> pick(f, false)), PUi.wrap()); }
         if (ad.repo != null && (fit == null || !ad.system)) {
             String[] src = null;
             try { for (String[] s : DriverPort.sources()) if (s[0].equals(ad.repo)) src = s; } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver sources: " + e); }

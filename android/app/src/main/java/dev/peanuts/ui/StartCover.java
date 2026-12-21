@@ -383,7 +383,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "3decker-NX log " + log.getName());
         send.setClipData(ClipData.newRawUri(log.getName(), uri));
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try { a.startActivity(Intent.createChooser(send, "Share " + log.getName())); }
+        try { a.startActivity(Intent.createChooser(send, dev.peanuts.ui.Lang.pick(a, "Share " + log.getName(), "Compartir " + log.getName(), "Compartilhar " + log.getName()))); }
         catch (RuntimeException e) { android.widget.Toast.makeText(a, "The log could not be shared from here. Settings › Help › Share log sends it.", android.widget.Toast.LENGTH_LONG).show(); }
     }
 

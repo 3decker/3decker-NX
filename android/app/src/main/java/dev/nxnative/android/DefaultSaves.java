@@ -262,8 +262,8 @@ public final class DefaultSaves {
         boolean tie = d.from == d.there, fromNewer = d.from > d.there;
         // the two times and what is safe in the message, the long part behind Details: on a 1080p landscape screen all of it ran below the buttons
         StringBuilder s = new StringBuilder(d.label).append(" has a different save in each place.\n\n")
-                .append("Played until now, in ").append(where(from)).append(": saved ").append(when(d.from)).append(fromNewer ? " (newer)" : "").append('\n')
-                .append("In ").append(where(to)).append(": saved ").append(when(d.there)).append(!tie && !fromNewer ? " (newer)" : "")
+                .append(dev.peanuts.ui.Lang.format(a, fromNewer ? "Played until now, in {}: saved {} (newer)" : "Played until now, in {}: saved {}", where(from), when(d.from))).append('\n')
+                .append(dev.peanuts.ui.Lang.format(a, !tie && !fromNewer ? "In {}: saved {} (newer)" : "In {}: saved {}", where(to), when(d.there)))
                 .append("\n\nThe one you keep plays. Nothing is deleted: a save copied over is backed up first.");
         StringBuilder more = new StringBuilder("The times come from the save's files, and a folder that another app or a sync app writes can keep old times, so check them.")
                 .append("\n\nKeep the one played until now: it is copied into ").append(where(to))
@@ -436,8 +436,9 @@ public final class DefaultSaves {
         if (r.stop != null) s.append(r.stop);
         else {
             boolean asks = !r.differ.isEmpty();   // the change waits for the last answer (changed): not "now" yet
-            s.append(asks ? "Each game's save goes into " : "Each game's save is now in ").append(where(to)).append(to != null ? ", in a folder named after its title ID" : "")
-                    .append(asks ? ", once you have chosen which save plays for the games below." : ".");
+            s.append(dev.peanuts.ui.Lang.format(a, asks ? (to != null ? "Each game's save goes into {}, in a folder named after its title ID, once you have chosen which save plays for the games below."
+                            : "Each game's save goes into {}, once you have chosen which save plays for the games below.")
+                    : to != null ? "Each game's save is now in {}, in a folder named after its title ID." : "Each game's save is now in {}.", where(to)));
             if (!r.copied.isEmpty()) s.append("\n\nCopied: ").append(String.join(", ", r.copied)).append(". The old copies stay where they were: nothing was deleted.");
             if (!r.same.isEmpty()) s.append("\n\nAlready there, the same save: ").append(String.join(", ", r.same)).append('.');
             if (!r.differ.isEmpty()) {

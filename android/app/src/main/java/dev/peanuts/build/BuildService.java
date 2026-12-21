@@ -1037,7 +1037,7 @@ public final class BuildService extends Service {
         percent.importSize(nupBytes + unpackBytes + checkBytes);   // what the importer reads and writes: the import's planned time (BuildPercent)
         long importNeed = nupBytes + unpackBytes;   // on the .nup's volume while it imports
         if (nupForPrograms != null) nupForProgramsBytes = nupBytes;
-        final String forAll = nupForPrograms == null ? "" : "One .nup for all of its games, about " + Reimport.size(nupBytes) + ". ";   // #2603: why it is not played directly
+        final String forAll = nupForPrograms == null ? "" : dev.peanuts.ui.Lang.format(this, "One .nup for all of its games, about {}. ", Reimport.size(nupBytes));   // #2603: why it is not played directly
         // SpaceEstimate's pre-flight (P4): warn-only (found in review — the multiplier is uncalibrated, so it never blocks Build; a real
         // ENOSPC further down still fails with OUT_OF_SPACE through category()). getExternalFilesDir(null), not getFilesDir(): AppStorage puts the pack there
         // (found in review). Importing: the pack's basis is the merged .nup's own size, the game-folder check's need that and the unpacking

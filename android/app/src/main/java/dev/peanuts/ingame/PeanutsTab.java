@@ -277,7 +277,7 @@ public final class PeanutsTab extends LinearLayout {
             int pk = Session.socPeak();
             peak[0].setText(pk == Integer.MIN_VALUE ? NONE : pk + " °C");
             int st = ShaderWatch.status(a, tid).stutters;
-            peak[1].setText(st == 1 ? "1 stutter" : st + " stutters");
+            peak[1].setText(st == 1 ? dev.peanuts.ui.Lang.format(a, "1 stutter") : dev.peanuts.ui.Lang.format(a, "{} stutters", st));
             String drv = Session.driverNow(), set = Session.settingsNow();
             StringBuilder s = new StringBuilder();
             if (drv != null) s.append("GPU driver: ").append(drv);
@@ -323,12 +323,13 @@ public final class PeanutsTab extends LinearLayout {
 
     private static String guardText(Host h) {
         String why = h.guardNote();
-        if (h.guardOn() && why != null) return "On. The last backup did not finish: " + why;
+        if (h.guardOn() && why != null) return dev.peanuts.ui.Lang.format("On. The last backup did not finish: {}", why);
         if (!h.guardOn()) return "Off. Keeps the newest 10 of its own backups. They come back with Restore saves on the game's page.";
         int n = h.guardCount();
         if (n == 0) return "On. Nothing backed up yet: the game has not saved since.";
         long min = (android.os.SystemClock.elapsedRealtime() - h.guardLast()) / 60000;
-        return "On. " + n + (n == 1 ? " backup" : " backups") + " this session, the last one " + (min < 1 ? "just now" : min + " min ago") + ".";
+        String last = min < 1 ? dev.peanuts.ui.Lang.format("just now") : dev.peanuts.ui.Lang.format("{} min ago", min);
+        return n == 1 ? dev.peanuts.ui.Lang.format("On. 1 backup this session, the last one {}.", last) : dev.peanuts.ui.Lang.format("On. {} backups this session, the last one {}.", n, last);
     }
 
     private static String learnText(Context c, String tid) {

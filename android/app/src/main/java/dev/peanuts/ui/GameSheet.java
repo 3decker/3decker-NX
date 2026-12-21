@@ -791,7 +791,7 @@ public final class GameSheet {
             n.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
             r.addView(n, PUi.weight());
             Button rm = PUi.button(a, "Remove", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> { extraDlc.remove(f); saveDlc(); refresh(); }));
-            rm.setContentDescription("Remove " + f.getName());
+            rm.setContentDescription(Lang.pick(a, "Remove " + f.getName(), "Quitar " + f.getName(), "Remover " + f.getName()));
             rm.setEnabled(!building);
             r.addView(rm, PUi.wrap());
             PUi.add(box, r, 4);

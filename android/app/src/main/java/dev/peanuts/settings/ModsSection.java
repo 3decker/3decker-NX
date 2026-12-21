@@ -384,7 +384,7 @@ public final class ModsSection {
             bin.setText("🗑");
             bin.setTextSize(17);
             bin.setGravity(Gravity.CENTER);
-            bin.setContentDescription("Delete " + m.name);
+            bin.setContentDescription(dev.peanuts.ui.Lang.pick(a, "Delete " + m.name, "Borrar " + m.name, "Apagar " + m.name));
             bin.setFocusable(true);
             bin.setEnabled(enabled);
             bin.setAlpha(enabled ? 1f : 0.4f);
@@ -710,7 +710,7 @@ public final class ModsSection {
     }
 
     private void askConvert(ModStore.Mod m, dev.peanuts.build.ModKits.Mod of, Runnable withoutMods) {
-        AlertDialog.Builder d = new dev.peanuts.ui.Sheet(a).setTitle("Convert " + of.name)
+        AlertDialog.Builder d = new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.pick(a, "Convert " + of.name, "Convertir " + of.name, "Converter " + of.name))
                 .setMessage(of.name + " was made for another version of " + gameName + ", so it cannot run as it is. Its mod kit converts it on this device in about a minute, and you do not add it again. "
                         + "Its files stay on this device. Its own code goes, it cannot run here.")
                 .setPositiveButton("Convert", dev.peanuts.ui.Feel.confirm((x, w) -> convert(m, of))).setNegativeButton("Not now", null);

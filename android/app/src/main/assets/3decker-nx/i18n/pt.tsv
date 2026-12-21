@@ -5135,3 +5135,24 @@ Checking {}'s shaders	Verificando os shaders de {}
 Starting…	Começando…
 Step {} of {}, {} %	Etapa {} de {}, {} %
 Its build fits these game files: nothing needs building.	A preparação já corresponde a estes arquivos do jogo: não há nada a preparar.
+# Update page, in-game panel and texts made from parts (2026-12-21)
+You have {}, a beta.	Você tem a {}, uma beta.
+You have {}, a beta. Beta updates is off, so the next update is a full release.	Você tem a {}, uma beta. Atualizações beta está desativado, então a próxima atualização é uma versão completa.
+You have {}. {} from {}. Games, builds, saves, mods and settings stay.	Você tem a {}. {} via {}. Jogos, preparações, salvamentos, mods e configurações ficam.
+You have {}, a beta. {} from {}. Games, builds, saves, mods and settings stay.	Você tem a {}, uma beta. {} via {}. Jogos, preparações, salvamentos, mods e configurações ficam.
+1 stutter	1 travamento
+{} stutters	{} travamentos
+On. The last backup did not finish: {}	Ligado. O último backup não terminou: {}
+On. 1 backup this session, the last one {}.	Ligado. 1 backup nesta sessão, o último {}.
+On. {} backups this session, the last one {}.	Ligado. {} backups nesta sessão, o último {}.
+just now	agora mesmo
+{} min ago	há {} min
+To last another {}, the app holds {}.	Para durar mais {}, o app mantém {}.
+One .nup for all of its games, about {}. 	Um .nup para todos os jogos dele, de cerca de {}. 
+{}: {} fps · {} min · {} ⚠	{}: {} fps · {} mín · {} ⚠
+Switch {}	Switch {}
+Bat	Bat
+The Mali APK's Switch 1 engine, through Cherry Native	O motor de Switch 1 do APK Mali, via Cherry Native
+Turnip (Mr. Purple T19)	Turnip (Mr. Purple T19)
+Turnip (Mr. Purple T29)	Turnip (Mr. Purple T29)
+Imported:\n{}\n\n	Importado:\n{}\n\n

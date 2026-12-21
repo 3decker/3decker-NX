@@ -3716,7 +3716,7 @@ public final class Library {
         buildStatus.setPadding(0, PUi.dp(a, 2), 0, 0);
         info.addView(buildStatus);
         top.addView(info, PUi.weight());
-        top.addView(PUi.more(a, "Manage " + name, Haptics.on(Haptics.Word.CLICK, v -> { if (t != null) sheet(t); })));
+        top.addView(PUi.more(a, Lang.pick(a, "Manage " + name, "Administrar " + name, "Gerenciar " + name), Haptics.on(Haptics.Word.CLICK, v -> { if (t != null) sheet(t); })));
         c.addView(top);
         buildBody = PUi.body(a, "");
         PUi.add(c, buildBody, 12);

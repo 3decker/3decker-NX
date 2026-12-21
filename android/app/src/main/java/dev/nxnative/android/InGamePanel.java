@@ -610,7 +610,7 @@ public final class InGamePanel {
             Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "3decker-NX log " + log.getName());
             send.setClipData(ClipData.newRawUri(log.getName(), uri));
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            a.startActivity(Intent.createChooser(send, "Share " + log.getName()));
+            a.startActivity(Intent.createChooser(send, dev.peanuts.ui.Lang.pick(a, "Share " + log.getName(), "Compartir " + log.getName(), "Compartilhar " + log.getName())));
         });
     }
 

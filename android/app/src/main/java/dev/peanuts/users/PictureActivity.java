@@ -294,7 +294,7 @@ public final class PictureActivity extends Activity {
         n.setGravity(Gravity.CENTER);
         PUi.add(col, n, 12, PUi.wrap());
         String bg = UserPictures.BACKGROUND_NAMES[pick.background].toLowerCase(java.util.Locale.ROOT);
-        PUi.add(col, PUi.small(c, pick.mii() != null ? "For " + name + ", on " + bg : "On " + bg), 4, PUi.wrap());   // the title names the user already when it is not a Mii
+        PUi.add(col, PUi.small(c, pick.mii() != null ? "For " + name + ", on " + bg : dev.peanuts.ui.Lang.pick(c, "On " + bg, "En " + bg, "Em " + bg)), 4, PUi.wrap());   // the title names the user already when it is not a Mii
         return col;
     }
 

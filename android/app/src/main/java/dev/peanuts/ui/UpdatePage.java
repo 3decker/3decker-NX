@@ -284,7 +284,10 @@ public final class UpdatePage extends Activity {
 
     private static String version(Offer o) { return o.version + (o.beta ? " (beta)" : ""); }
 
-    private static String have() { return "You have " + haveVersion() + (Updates.runningBeta() ? ", a beta." : "."); }
+    private String have() {   // pick, not a "You have {}." row: such a row would also match any other "You have ..." sentence
+        String v = haveVersion();
+        return Updates.runningBeta() ? Lang.format(this, "You have {}, a beta.", v) : Lang.pick(this, "You have " + v + ".", "Tienes la " + v + ".", "Você tem a " + v + ".");
+    }
 
     /** 3DECKER-NX: the version the update check compared (Updater.version: a test app's update.txt version=), else this build's; null: this build's */
     public static volatile String compared;
@@ -294,7 +297,7 @@ public final class UpdatePage extends Activity {
     /** Nothing newer: the version that runs, and with a beta, where its next update comes from */
     private String newest() {
         if (!Updates.runningBeta()) return have();
-        return have() + (dev.peanuts.PeanutsPrefs.betaUpdates(this) ? "" : " Beta updates is off, so the next update is a full release.");
+        return dev.peanuts.PeanutsPrefs.betaUpdates(this) ? have() : Lang.format(this, "You have {}, a beta. Beta updates is off, so the next update is a full release.", haveVersion());
     }
 
     private void update() {
@@ -314,7 +317,10 @@ public final class UpdatePage extends Activity {
         else if (o == null && notesOf == null && Updates.phase() != Updates.Phase.CHECKING) { notesOf = ""; changelog(); }
     }
 
-    private String facts(Offer o) { return have() + " " + Problem.mb(o.apk.size) + " from " + o.sourceName + ". Games, builds, saves, mods and settings stay."; }
+    private String facts(Offer o) {
+        return Lang.format(this, Updates.runningBeta() ? "You have {}, a beta. {} from {}. Games, builds, saves, mods and settings stay."
+                : "You have {}. {} from {}. Games, builds, saves, mods and settings stay.", haveVersion(), Problem.mb(o.apk.size), o.sourceName);
+    }
 
     // ---- The state: its words and its buttons
 

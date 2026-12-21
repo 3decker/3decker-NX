@@ -220,7 +220,7 @@ public final class WhoPlaysActivity extends Activity {
         alwaysHolder.removeAllViews();
         UsersPort.User u = user(picked);
         LinearLayout box = PUi.listCard(this);
-        PUi.Setting s = new PUi.Setting(this, "", game == null ? "Always " + u.name : "Always " + u.name + " for this game", null)
+        PUi.Setting s = new PUi.Setting(this, "", game == null ? dev.peanuts.ui.Lang.pick(this, "Always " + u.name, "Siempre " + u.name, "Sempre " + u.name) : "Always " + u.name + " for this game", null)
                 .value(game == null ? "Skips this question and the one before games from shortcuts or frontends" : "Skips this question for this game")
                 .toggle(this, always, (b, on) -> { Feel.toggled(b, on); always = on; });
         s.view.setOnClickListener(v -> s.toggle.toggle());

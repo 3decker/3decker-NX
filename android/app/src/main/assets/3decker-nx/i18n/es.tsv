@@ -4146,7 +4146,7 @@ It builds after {}. It takes {}. Build next puts it right after the game that bu
 It builds first. It takes {}. Build next puts it right after the game that builds now.	Se prepara primero. Tarda {}. Preparar a continuación lo pone justo después del juego que se prepara ahora.
 Nothing starts until Resume. {} goes on first, where it stopped.	Nada empieza hasta que toques Reanudar. {} sigue primero, donde se detuvo.
 Resume goes on with {}, where it stopped.	Reanudar sigue con {}, donde se detuvo.
-The build of {} stops. What it made so far is kept, and the next build goes on from there.	La versión de {} se detiene. Lo que hizo hasta ahora se conserva, y la próxima versión sigue desde ahí.
+The build of {} stops. What it made so far is kept, and the next build goes on from there.	La preparación de {} se detiene. Lo que hizo hasta ahora se conserva, y la próxima preparación sigue desde ahí.
 This builds {} without the shaders that come with its DLC. The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. Your game files and saves do not change.	Esto prepara {} sin los shaders que vienen con su DLC. El juego base funciona, y lo que agrega el DLC se dibuja sin ellos. Importar de nuevo con DLC los hace después. Tus archivos del juego y tus partidas no cambian.
 This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or Update shaders. It plays with the shaders it has until then.	Esta versión de la app hace los shaders de otra forma, así que los shaders de este juego se hacen de nuevo una vez, con Preparar de nuevo o Actualizar shaders. Hasta entonces se juega con los shaders que tiene.
 {} dual-screen companions in the catalog	{} complementos de doble pantalla en el catálogo
@@ -4938,8 +4938,8 @@ Each game's save is now in {}, in a folder named after its title ID.	La partida 
 Each game's save is now in {}.	La partida de cada juego ahora está en {}.
 {} leaves the queue. What is built so far is kept, and Build adds a game again.	{} sale de la cola. Lo preparado hasta ahora se conserva, y Preparar vuelve a agregar un juego.
 {} waiting games leave the queue. What is built so far is kept, and Build adds a game again.	{} juegos en espera salen de la cola. Lo preparado hasta ahora se conserva, y Preparar vuelve a agregar un juego.
-The build of {} stops, and {} leaves the queue. What is built so far is kept, and Build adds a game again.	La versión de {} se detiene, y {} sale de la cola. Lo preparado hasta ahora se conserva, y Preparar vuelve a agregar un juego.
-The build of {} stops, and {} waiting games leave the queue. What is built so far is kept, and Build adds a game again.	La versión de {} se detiene, y {} juegos en espera salen de la cola. Lo preparado hasta ahora se conserva, y Preparar vuelve a agregar un juego.
+The build of {} stops, and {} leaves the queue. What is built so far is kept, and Build adds a game again.	La preparación de {} se detiene, y {} sale de la cola. Lo preparado hasta ahora se conserva, y Preparar vuelve a agregar un juego.
+The build of {} stops, and {} waiting games leave the queue. What is built so far is kept, and Build adds a game again.	La preparación de {} se detiene, y {} juegos en espera salen de la cola. Lo preparado hasta ahora se conserva, y Preparar vuelve a agregar un juego.
 Installed and verified. {}.	Instalado y verificado. {}.
 Installed, not verified. {}.	Instalado, sin verificar. {}.
 No checksum, so it cannot be installed. {}.	Sin suma de verificación, así que no se puede instalar. {}.
@@ -5025,3 +5025,22 @@ Checking {}'s shaders	Revisando los shaders de {}
 Starting…	Empezando…
 Step {} of {}, {} %	Paso {} de {}, {} %
 Its build fits these game files: nothing needs building.	Su preparación ya corresponde a estos archivos del juego: no hay nada que preparar.
+# Update page, in-game panel and texts made from parts (2026-12-21)
+You have {}, a beta.	Tienes la {}, una beta.
+You have {}, a beta. Beta updates is off, so the next update is a full release.	Tienes la {}, una beta. Actualizaciones beta está apagado, así que la próxima actualización es una versión completa.
+You have {}. {} from {}. Games, builds, saves, mods and settings stay.	Tienes la {}. {} desde {}. Los juegos, preparaciones, partidas, mods y ajustes se quedan.
+You have {}, a beta. {} from {}. Games, builds, saves, mods and settings stay.	Tienes la {}, una beta. {} desde {}. Los juegos, preparaciones, partidas, mods y ajustes se quedan.
+1 stutter	1 tirón
+{} stutters	{} tirones
+On. The last backup did not finish: {}	Encendido. El último respaldo no terminó: {}
+On. 1 backup this session, the last one {}.	Encendido. 1 respaldo en esta sesión, el último {}.
+On. {} backups this session, the last one {}.	Encendido. {} respaldos en esta sesión, el último {}.
+just now	justo ahora
+{} min ago	hace {} min
+To last another {}, the app holds {}.	Para que dure {} más, la app mantiene {}.
+One .nup for all of its games, about {}. 	Un .nup para todos sus juegos, de unos {}. 
+{}: {} fps · {} min · {} ⚠	{}: {} fps · {} mín · {} ⚠
+Switch {}	Switch {}
+Bat	Bat
+The Mali APK's Switch 1 engine, through Cherry Native	El motor de Switch 1 del APK Mali, a través de Cherry Native
+Imported:\n{}\n\n	Importado:\n{}\n\n

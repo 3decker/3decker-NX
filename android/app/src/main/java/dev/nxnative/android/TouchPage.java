@@ -500,8 +500,8 @@ public final class TouchPage extends Activity {
         } else if (b.layout != null) {
             boolean ra = "RetroArch".equals(from);
             title = ra ? "Use the RetroArch layout?" : "Use the " + from + " profile?";
-            m.append("The layout for all games on this screen becomes the ").append(ra ? "overlay's " : "profile's ").append(b.taken)
-                    .append(" controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.");
+            m.append(dev.peanuts.ui.Lang.format(this, ra ? "The layout for all games on this screen becomes the overlay's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay."
+                    : "The layout for all games on this screen becomes the profile's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.", b.taken));
         } else {
             title = skins.size() == 1 ? "Use the skin " + skins.values().iterator().next().name + "?" : "Use these skins?";
             m.append("It is kept on this device and used for all games.");

@@ -121,7 +121,7 @@ public final class AmiiboPage {
         List<Item> rest = new ArrayList<>();
         for (AmiiboDb.Amiibo x : fit) if (!own.contains(x.id)) rest.add(new Item(x, null));
         if (!rest.isEmpty()) {
-            PUi.add(body, PUi.section(a, dev.peanuts.ui.Lang.pick(a, "Fit " + game, "Para " + game)), 22);
+            PUi.add(body, PUi.section(a, dev.peanuts.ui.Lang.pick(a, "Fit " + game, "Para " + game, "Para " + game)), 22);
             grid(a, body, rest);
         } else if (fit.isEmpty()) {
             PUi.add(body, PUi.small(a, "AmiiboAPI lists no amiibo for this game. It looked for one, so any of yours can be placed."), 14)
@@ -300,7 +300,7 @@ public final class AmiiboPage {
         if (chips.getChildCount() > 0) PUi.add(info, chips, 8);
 
         LinearLayout uses = PUi.add(info, PUi.card(a), 14);
-        uses.addView(PUi.section(a, "In " + game));
+        uses.addView(PUi.section(a, dev.peanuts.ui.Lang.pick(a, "In " + game, "En " + game, "Em " + game)));
         List<String> u = db.usesIn(titleId, id);
         if (u.isEmpty()) PUi.add(uses, PUi.body(a, "AmiiboAPI lists no use of it in this game. The game may still take it."), 6);
         for (String s : u) PUi.add(uses, PUi.body(a, s.endsWith(".") ? s : s + "."), 6);

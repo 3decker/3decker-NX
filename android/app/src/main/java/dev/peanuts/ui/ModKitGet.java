@@ -75,7 +75,7 @@ public final class ModKitGet {
             box.note("Kits come from the kits release on GitHub, and Settings turns downloads off again. The mod itself is never downloaded.");
             AlertDialog.Builder d = PUi.sheet(a, here != null ? mod.name + "'s mod kit" : may ? "Mod kit not downloaded" : mod.name + " needs its mod kit", box);
             if (ModKits.fetches()) d.setPositiveButton(may ? "Try again" : "Allow downloads", Feel.confirm((x, w) -> answer.offer(may ? Answer.AGAIN : Answer.ALLOW)));
-            if (here != null) d.setNegativeButton("Use " + here.version, (x, w) -> answer.offer(Answer.HERE));
+            if (here != null) d.setNegativeButton(Lang.pick(a, "Use " + here.version, "Usar " + here.version, "Usar " + here.version), (x, w) -> answer.offer(Answer.HERE));
             else {
                 d.setNeutralButton("Use a kit file…", (x, w) -> answer.offer(Answer.FILE));
                 d.setNegativeButton("Cancel", (x, w) -> answer.offer(Answer.CANCEL));
