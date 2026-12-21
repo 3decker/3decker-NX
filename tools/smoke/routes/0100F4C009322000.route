@@ -1,0 +1,13 @@
+# 0100F4C009322000 Pikmin 3 Deluxe: title (L+R) -> Story -> new game
+# Tested 2026-12-21 on the Galaxy Z Fold6 (1.5.8 test build, new save): reaches the Story intro at 30 fps (the game's own rate).
+# Two steps at the same time are held together (L+R on the title).
+25.0  press A      # "save data created", if shown
+35.0  hold L 1.5   # title: L+R together
+35.0  hold R 1.5
+45.0  press A      # main menu: Story
+50.0  press A      # new game / first slot
+55.0  press A
+60.0  press A
+66.0  press A
+72.0  press A
+80.0  press A
