@@ -214,13 +214,21 @@
             android:screenOrientation="sensorLandscape"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
         <!-- The graphics selftest (nxhost_vk_selftest), in a process of its own so it never meets a running game's Vulkan device -->
+        <!-- 3DECKER-NX: exported only for Firebase Test Lab's Game Loop test (action TEST_LOOP): it runs the selftest untouched and writes PASS or FAIL to the
+             results file the intent names (SelftestActivity.testLoop). It draws a test picture for 10 s and reads nothing of the player's -->
         <activity
             android:name=".SelftestActivity"
-            android:exported="false"
+            android:exported="true"
             android:process=":selftest"
             android:screenOrientation="sensorLandscape"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density">
+            <intent-filter>
+                <action android:name="com.google.intent.action.TEST_LOOP" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/javascript" />
+            </intent-filter>
+        </activity>
         <!-- Consoles › All consoles: every game on one page, with covers (AllGamesActivity) -->
         <activity
             android:name=".AllGamesActivity"

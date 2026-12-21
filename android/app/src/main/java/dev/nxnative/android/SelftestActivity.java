@@ -71,12 +71,32 @@ public final class SelftestActivity extends Activity implements SurfaceHolder.Ca
             DriverGuard.begin(SelftestActivity.this, DriverGuard.SELFTEST, null, drv);
             int rc = Native.selftest(h.getSurface(), FRAMES);
             DriverGuard.end(SelftestActivity.this);
+            if (testLoop()) { writeTestLoopResult(rc); return; }
             ui.post(() -> {
                 status.setTextColor(rc == 0 ? Color.GREEN : Color.RED);
                 status.setText((rc == 0 ? "PASS" : "FAIL") + " (return code " + rc + ")\nBack to return; Share log sends this run's log.");
             });
         }, "nxselftest", 1 << 20);
         t.start();
+    }
+
+    /** 3DECKER-NX: started by Firebase Test Lab's Game Loop test (no one at the phone): the result goes to the file the intent names, then the process ends */
+    static final String TEST_LOOP = "com.google.intent.action.TEST_LOOP";
+    private boolean testLoop() { return getIntent() != null && TEST_LOOP.equals(getIntent().getAction()); }
+
+    /** One JSON line into the results file: only a content:// file another app gave us (Test Lab's), never a file:// path, which could name this app's own files */
+    private void writeTestLoopResult(int rc) {
+        android.net.Uri u = getIntent().getData();
+        String json = "{\"test\":\"graphics-selftest\",\"result\":\"" + (rc == 0 ? "PASS" : "FAIL") + "\",\"code\":" + rc + ",\"app\":\"" + BuildConfig.VERSION_NAME
+                + "\",\"flavor\":\"" + BuildConfig.NX_FLAVOR + "\",\"device\":\"" + (Build.MANUFACTURER + " " + Build.MODEL).replace("\"", "") + "\",\"sdk\":" + Build.VERSION.SDK_INT + "}\n";
+        Native.note("graphics selftest: Test Lab game loop, " + json.trim());
+        if (u != null && "content".equals(u.getScheme())) {
+            try (android.os.ParcelFileDescriptor fd = getContentResolver().openFileDescriptor(u, "w");
+                 java.io.FileOutputStream o = new java.io.FileOutputStream(fd.getFileDescriptor())) {
+                o.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            } catch (Exception e) { Native.note("graphics selftest: cannot write the Test Lab result: " + e); }
+        }
+        ui.post(() -> { finish(); ui.postDelayed(() -> Process.killProcess(Process.myPid()), 300); });
     }
 
     @Override public void surfaceChanged(SurfaceHolder h, int format, int w, int ht) { if (running) Native.setSurface(h.getSurface()); }
