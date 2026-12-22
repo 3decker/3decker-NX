@@ -198,16 +198,16 @@ public final class PeanutsTab extends LinearLayout {
             nuts.setContentDescription(total + " circuits lit");
             float f = Session.fps(), l = Session.low1(), w = Session.watts();
             fps[0].setText(Float.isNaN(f) ? NONE : String.format(Locale.ROOT, "%.0f", f));
-            fps[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "1%% low %.0f", l));
-            pow[0].setText(Session.charging() ? "Charging" : Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w));
+            fps[1].setText(Float.isNaN(l) ? "" : dev.peanuts.ui.Lang.format(a, "1% low {}", String.format(Locale.ROOT, "%.0f", l)));
+            pow[0].setText(Session.charging() ? dev.peanuts.ui.Lang.any(a, "Charging") : Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w));
             float avg = Session.average(true, 150);   // the last five minutes
-            pow[1].setText(Float.isNaN(avg) ? "" : String.format(Locale.ROOT, "%.1f W average", avg));
+            pow[1].setText(Float.isNaN(avg) ? "" : dev.peanuts.ui.Lang.format(a, "{} W average", String.format(Locale.ROOT, "%.1f", avg)));
             int lv = Session.level(), left = Session.minutesLeft();
             bat[0].setText(lv < 0 ? NONE : lv + " %");
-            bat[1].setText(left > 0 ? GameStats.duration(left) + " left" : "");
+            bat[1].setText(left > 0 ? dev.peanuts.ui.Lang.format(a, "{} left", GameStats.duration(left)) : "");
             int s = Session.soc(), pk = Session.socPeak();
             soc[0].setText(s == dev.peanuts.overlay.SocTemp.NONE ? NONE : s + " °C");
-            soc[1].setText(pk == Integer.MIN_VALUE ? "" : "peak " + pk);
+            soc[1].setText(pk == Integer.MIN_VALUE ? "" : dev.peanuts.ui.Lang.format(a, "peak {}", pk));
         });
         return card;
     }
@@ -271,7 +271,7 @@ public final class PeanutsTab extends LinearLayout {
             graph.set(Session.fpsHistory(60));
             float f = Session.fpsAverage(), l = Session.low1Session(), w = Session.wattsAverage();
             avg[0].setText(Float.isNaN(f) ? NONE : String.format(Locale.ROOT, "%.0f fps", f));
-            avg[1].setText(Float.isNaN(l) ? "" : String.format(Locale.ROOT, "1%% low %.0f", l));
+            avg[1].setText(Float.isNaN(l) ? "" : dev.peanuts.ui.Lang.format(a, "1% low {}", String.format(Locale.ROOT, "%.0f", l)));
             pow[0].setText(Float.isNaN(w) ? NONE : String.format(Locale.ROOT, "%.1f W", w));
             pow[1].setText(String.format(Locale.ROOT, "%.1f Wh used", Session.whUsed()));
             int pk = Session.socPeak();
@@ -334,10 +334,10 @@ public final class PeanutsTab extends LinearLayout {
 
     private static String learnText(Context c, String tid) {
         ShaderWatch.Status s = ShaderWatch.status(c, tid);
-        String st = "This session: " + s.stutters + (s.stutters == 1 ? " stutter" : " stutters");
-        if (!ShaderWatch.available(c, tid)) return st + ". Not available for this game yet.";
-        if (!ShaderWatch.on(c, tid)) return st + ". On: the shaders this game uses are made before its next start, so it stutters less.";
-        return st + (s.learned >= 0 ? ", " + s.learned + " shaders learned" : "") + "." + (s.ready > 0 ? " " + s.ready + " are ready for the next start." : "");
+        String st = s.stutters == 1 ? dev.peanuts.ui.Lang.format(c, "This session: 1 stutter") : dev.peanuts.ui.Lang.format(c, "This session: {} stutters", s.stutters);   // 3DECKER-NX: each part in the app's language
+        if (!ShaderWatch.available(c, tid)) return st + ". " + dev.peanuts.ui.Lang.any(c, "Not available for this game yet.");
+        if (!ShaderWatch.on(c, tid)) return st + ". " + dev.peanuts.ui.Lang.any(c, "On: the shaders this game uses are made before its next start, so it stutters less.");
+        return st + (s.learned >= 0 ? ", " + dev.peanuts.ui.Lang.format(c, "{} shaders learned", s.learned) : "") + "." + (s.ready > 0 ? " " + dev.peanuts.ui.Lang.format(c, "{} are ready for the next start.", s.ready) : "");
     }
 
     // ---- Small views in the panel's conventions (PanelPolish styles them) ----
@@ -422,7 +422,7 @@ public final class PeanutsTab extends LinearLayout {
 
     private static TextView label(Context c, String s) {
         TextView t = text(c, 10, LABEL, true);
-        t.setText(s);
+        t.setText(dev.peanuts.ui.Lang.any(c, s));   // 3DECKER-NX: the tile and card labels in the app's language
         t.setLetterSpacing(0.08f);
         return t;
     }

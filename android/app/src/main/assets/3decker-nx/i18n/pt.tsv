@@ -5207,3 +5207,19 @@ Above 1x is sharper and heavier, below 1x is lighter. Applies at the next start.
 Set in the emulator	Escolhido no emulador
 Now: off	Agora: desligada
 FSR 1 (sharp, fast; too bright on Qualcomm's driver in some games)	FSR 1 (nítido, rápido; claro demais com o driver da Qualcomm em alguns jogos)
+THIS SESSION	ESTA SESSÃO
+AVERAGE	MÉDIA
+BATTERY	BATERIA
+PEAK	PICO
+POWER	ENERGIA
+SOC	SOC
+1% low {}	1% mais baixo {}
+{} W average	{} W de média
+{} left	restam {}
+peak {}	pico {}
+This session: 1 stutter	Esta sessão: 1 travada
+This session: {} stutters	Esta sessão: {} travadas
+Not available for this game yet.	Ainda não disponível para este jogo.
+On: the shaders this game uses are made before its next start, so it stutters less.	Ligado: os shaders que este jogo usa são preparados antes do próximo início, então ele trava menos.
+{} shaders learned	{} shaders aprendidos
+{} are ready for the next start.	{} estão prontos para o próximo início.
