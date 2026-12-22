@@ -61,6 +61,7 @@ recommend	any	option.DM_QOS_MAP=on
 # The yield back-off starts after 0.5 ms of repeated yields instead of 2 ms (hle_thread.c spin_env, DM_SPIN=backoff=250:500): Galaxy Z Fold6 (Adreno 750) A/B
 # 2026-12-21: 60 % fewer yields, CPU 136 → 128 %, 60 fps either way; on by default, a player can turn it off
 option	DM_SPIN_EARLY	Lighter CPU waits	Uses a little less CPU and battery while the game waits between frames. Turn it off if the game stutters. Restart the game to apply.	restart
+# recommended on: README.md, Android (Lighter CPU waits)
 recommend	any	option.DM_SPIN_EARLY=on
 
 # ---- Shader split ----
