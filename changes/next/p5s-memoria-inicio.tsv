@@ -1,0 +1,9 @@
+games	0100801011C3E000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	189
+es	Ya no se cierra al iniciar: el juego no recibía su memoria porque la app le decía que quedaba menos libre de la que hay. Vuelve a preparar el juego.
+pt	Não fecha mais ao iniciar: o jogo não recebia sua memória porque o app dizia que havia menos livre do que há. Prepare o jogo de novo.
+en	No longer closes at start: the game was refused its memory because the app reported less free than there is. Prepare the game again.
+source	game.tsv mem_used 0x4600000: SetHeapSize 0xc9400000 + modules 0x4200000 > app pool 0xcd500000 refused (heap_signals); test_p5s_heap.py
