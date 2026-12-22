@@ -1469,6 +1469,55 @@ def shad_record(d, at, end):
     return d[at + 0x14 + w[3]:end], d[at + 0x14:at + 0x14 + w[3]]
 
 
+# 3DECKER-NX: PhyreEngine kit archives (Unravel Two), from Polar (hidayat077/Polar): without them the scan read Data.kit.0 whole and found none of its LZ4X-packed shaders
+KIT = b'KIT!'              # job tag: entries of a PhyreEngine kit part (kit_jobs, kit.py)
+def kit_jobs(files, parts=64):
+    """PhyreEngine kit archives (Unravel Two's NVNKits/Data.kit + Data.kit.0..11, kit.py): the `kit!` index names every entry (part, offset, stored and
+    plain sizes); a job is one part file's entries in ranges of stored sizes, its rel the part's (so a targeted split that wants the part runs it).
+    → (jobs, the index and part paths taken)"""
+    jobs, taken = [], set()
+    byrel = {r: p for p, r in files}
+    for p, r in files:
+        if not r.endswith('.kit'): continue
+        with open(p, 'rb') as f:
+            if f.read(4) != b'kit!': continue
+        import kit
+        try:
+            with open(p, 'rb') as f: ents = kit.entries(f.read())
+        except ValueError as e:
+            print(f'[RED] {p}: kit index is not read ({e})', flush=True); continue
+        taken.add(p)
+        bypak = collections.defaultdict(list)
+        for flags, pak, off, zsize, size in ents: bypak[pak].append((off, zsize, size))
+        whole = max(1, sum(z for es in bypak.values() for _, z, _ in es) // parts)
+        for pak, es in sorted(bypak.items()):
+            prel = f'{r}.{pak}'
+            if prel not in byrel:
+                print(f'[RED] {prel}: a part of {r} its kit index names is not in the RomFS (its {len(es)} entries are left out)', flush=True); continue
+            taken.add(byrel[prel])
+            cur, size = [], 0
+            for e in es:
+                cur.append(e); size += e[1]
+                if size >= whole: jobs.append((byrel[prel], prel, (KIT, tuple(cur)))); cur, size = [], 0
+            if cur: jobs.append((byrel[prel], prel, (KIT, tuple(cur))))
+    return jobs, taken
+
+def kit_shaders(path, rel, ents, out):
+    """One kit part's entries (kit_jobs): stored plain or LZ4X (kit.py), then scanned as the loose files they are (RYHP effects by phyre_shaders, with their compute stages)"""
+    import kit
+    with open(path, 'rb') as f:
+        for off, zsize, size in ents:
+            f.seek(off); z = f.read(zsize)
+            if len(z) != zsize:
+                print(f'[RED] /{rel}@{off:#x}: kit entry runs past the part file', flush=True); continue
+            try: data = z if zsize == size else kit.decompress(z, size)
+            except ValueError as e:
+                print(f'[RED] /{rel}@{off:#x}: {e}', flush=True); continue
+            if len(data) != size:
+                print(f'[RED] /{rel}@{off:#x}: kit entry decompresses to {len(data)} of {size} bytes', flush=True); continue
+            if data[:4] == b'RYHP': out.extend(phyre_shaders(data, f'/{rel}@{off:#x}', compute=True))
+            else: scan_blob(data, f'/{rel}@{off:#x}', out)
+
 # Telltale .ttarch2 (NCTT/4ATT with ZCTT chunked Deflate .t3fxpack)
 TTARCH2 = b'TT2.'
 def ttarch2_jobs(files, parts=64):
@@ -2802,8 +2851,19 @@ def sumo_shaders(d, label):
         out.append(sumo_program(d, h, size, co, ko, cn, kn, f'{label}#NVNSH@{h:#x}', STAGES[stage]))
     return out
 
-def phyre_shaders(d, label):
-    """Phyre's NVN code immediately precedes its control section, unaligned in RYHP effects; loose blobs also prefix their two lengths (FFX/X-2)."""
+# 3DECKER-NX: Polar's (hidayat077/Polar) headerless compute stages, for the kit's entries only (kit_shaders): the other Phyre games' maps (FINAL FANTASY X/X-2 and two more) stay as they are
+def _is_maxwell_cs(ctl, code):
+    """True when code looks like a Maxwell compute code area (with CS_MAGIC header or headerless SASS with valid control words and an EXIT)."""
+    s = 0x100 if code[:4] == CS_MAGIC else 0
+    if len(code) < s + 32 or (len(code) - s) % 8 != 0: return False
+    c1 = struct.unpack_from('<I', ctl, 0x700)[0]
+    e = c1 if s < c1 <= len(code) else len(code)
+    return (e - s) >= 32 and all(struct.unpack_from('<Q', code, i)[0] >> 63 == 0 for i in range(s, e - 7, 32)) and any(
+        struct.unpack_from('<Q', code, i)[0] >> 52 == 0xe30 for i in range(s, e - 7, 8) if (i - s) % 32)
+
+def phyre_shaders(d, label, compute=False):
+    """Phyre's NVN code immediately precedes its control section, unaligned in RYHP effects; loose blobs also prefix their two lengths (FFX/X-2).
+    Graphics stages carry GFX_MAGIC. compute (3DECKER-NX, the kit's entries): compute stages too, CS_MAGIC or headerless Maxwell SASS (Unravel Two's Data.kit.0: 398 of its 2,629)"""
     out = []
     for m in re.finditer(re.escape(CTL_MAGIC), d):
         c = m.start()
@@ -2811,9 +2871,11 @@ def phyre_shaders(d, label):
         cn = struct.unpack_from('<I', d, c + 0x20)[0]
         kn = struct.unpack_from('<I', d, c + 0x704)[0]
         k = c - kn
-        if k < 0 or kn < 0x80 or cn < 0x760 or c + cn > len(d) or d[k:k + 4] != GFX_MAGIC: continue
+        if k < 0 or cn < 0x760 or c + cn > len(d): continue
         ctl, code = d[c:c + cn], d[k:c]
-        st = sph_stage(code)
+        if kn >= 0x80 and code[:4] == GFX_MAGIC: st = sph_stage(code)
+        elif compute and kn >= 0x20 and _is_maxwell_cs(ctl, code): st = 'cs'
+        else: continue
         if st and not check(label, st, ctl, code): out.append((f'{label}#PHYRE@{k:#x}', st, ctl, code))
     return out
 
@@ -4708,6 +4770,9 @@ def scan_file_in(args):
     if len(args) > 2 and args[2][0] == TTARCH2:   # chunks of a Telltale .ttarch2 (ttarch2_jobs)
         ttarch2_shaders(path, rel, args[2][1], args[2][2], args[2][3], found)
         return rel, uniq_keys(found), var_pairs(found), trees
+    if len(args) > 2 and args[2][0] == KIT:   # 3DECKER-NX: entries of a PhyreEngine kit part (kit_jobs)
+        kit_shaders(path, rel, args[2][1], found)
+        return rel, uniq_keys(found), var_pairs(found), trees
     if (res := shader_readers.scan(_SS, path, rel, head, args, found, trees)) is not None: return res
     # a file read whole: one of LARGE_FILE bytes or more is read by one worker at a time (LARGE_LOCK). Orbitals Deluxe Edition has a 6.4 GB IoStore container and
     # 0.1 to 0.9 GB videos; with every worker holding one, its full scan ran a 32 GB PC out of memory. Their shader markers occur in them by chance, so they are read
@@ -5813,12 +5878,13 @@ def _scan_jobs(files, want, mains, nros, ue_archived):
     bl_jobs, bls = shader_readers.ssr_bl.jobs(files, mains)   # PEANUTS: Tactics Ogre: Reborn's scrambled BL Shader.dat archive
     tg_jobs, tgs = shader_readers.ssr_tiger.jobs(_SS, by_head)   # Tomb Raider: Definitive Edition's TAFS .tiger sets
     id_jobs, idcls = shader_readers.ssr_idcl.jobs(_SS, by_head)   # PEANUTS: DOOM Eternal's id Tech 7 IDCL v12 .resources archives
+    kit_j, kits = kit_jobs(files)   # 3DECKER-NX: PhyreEngine kit archives (Unravel Two): the Data.kit parts' entries by the kit! index, LZ4X compressed
     # PEANUTS: Schedule package ranges alongside other split jobs.
-    big += pak_jobs + tr_jobs + ue_jobs + bd_jobs + arc_jobs + pz_jobs + ck_jobs + d3_jobs + ca_jobs + cr_jobs + zp_jobs + ah_jobs + fb_jobs + pd_jobs + mv_jobs + tt_jobs + t2_jobs + bl_jobs + vc_jobs + tg_jobs + id_jobs   # PEANUTS: + mv_jobs, + tt_jobs, + id_jobs
+    big += pak_jobs + tr_jobs + ue_jobs + bd_jobs + arc_jobs + pz_jobs + ck_jobs + d3_jobs + ca_jobs + cr_jobs + zp_jobs + ah_jobs + fb_jobs + pd_jobs + mv_jobs + tt_jobs + t2_jobs + bl_jobs + vc_jobs + tg_jobs + id_jobs + kit_j   # PEANUTS: + mv_jobs, + tt_jobs, + id_jobs
     ue_skip = ue_archived_files(files, uep) if ue_archived else set()   # PEANUTS
     if ue_skip and want is None:
         print(f'split: {len(ue_skip):,} Unreal paks and containers ({sum(os.path.getsize(p) for p in ue_skip) / 2**30:.1f} GB) are not read: their shaders are in the decoded shader code archives', flush=True)
-    files = [(p, r) for p, r in files if p not in ue_skip and not linkdata_jobs(p, r) and p not in vc2ks and p not in paks and p not in trp and p not in uep and p not in bdts and p not in arcs and p not in pkzs and p not in cpks and p not in d3s and p not in cascs and p not in cras and p not in zips and p not in arhs and p not in fbs and p not in pdats and p not in mvgls and p not in tts and p not in t2s and p not in bls and p not in tgs and p not in idcls]   # PEANUTS: and mvgls, and tts, and idcls
+    files = [(p, r) for p, r in files if p not in ue_skip and not linkdata_jobs(p, r) and p not in vc2ks and p not in paks and p not in trp and p not in uep and p not in bdts and p not in arcs and p not in pkzs and p not in cpks and p not in d3s and p not in cascs and p not in cras and p not in zips and p not in arhs and p not in fbs and p not in pdats and p not in mvgls and p not in tts and p not in t2s and p not in bls and p not in tgs and p not in idcls and p not in kits]   # PEANUTS: and mvgls, and tts, and idcls
     if want is not None: big, files = [j for j in big if j[1] in want], [f for f in files if f[1] in want]
     return big, files
 

@@ -1,0 +1,9 @@
+games	0100E5D00CC0C000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	218
+es	Ya no se queda la pantalla en negro con sonido: al preparar el juego, la app no sabía abrir el archivo comprimido donde el juego guarda sus sombreadores, así que no tenía nada que dibujar. Vuelve a preparar el juego.
+pt	A tela não fica mais preta com som: ao preparar o jogo, o app não sabia abrir o arquivo compactado onde o jogo guarda seus shaders, então não tinha nada para desenhar. Prepare o jogo de novo.
+en	No more black screen with sound: when preparing the game, the app could not open the packed file where the game keeps its shaders, so it had nothing to draw. Prepare the game again.
+source	shader_split.py kit_jobs / kit_shaders + kit.py (Polar's PhyreEngine kit reader, LZ4X): the library lacked every shader of Data.kit.0, 0 pipelines in 300 frames; test_kit.py

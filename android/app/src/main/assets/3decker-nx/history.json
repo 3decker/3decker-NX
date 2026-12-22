@@ -1909,6 +1909,27 @@
  },
  "entries": [
   {
+   "id": "1.6.1-unravel2-pantalla-negra",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [
+    "0100E5D00CC0C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no se queda la pantalla en negro con sonido: al preparar el juego, la app no sabía abrir el archivo comprimido donde el juego guarda sus sombreadores, así que no tenía nada que dibujar. Vuelve a preparar el juego.",
+    "pt": "A tela não fica mais preta com som: ao preparar o jogo, o app não sabia abrir o arquivo compactado onde o jogo guarda seus shaders, então não tinha nada para desenhar. Prepare o jogo de novo.",
+    "en": "No more black screen with sound: when preparing the game, the app could not open the packed file where the game keeps its shaders, so it had nothing to draw. Prepare the game again."
+   },
+   "reports": [
+    218
+   ]
+  },
+  {
    "id": "1.6.1-sunshine-menu-pausa-pagina",
    "version": "1.6.1",
    "date": "-",
