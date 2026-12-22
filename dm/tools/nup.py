@@ -68,6 +68,19 @@ else:
         return b''.join(out)
 
 
+def fs_name(b):
+    """A name's bytes as text: os.fsdecode, or where the filesystem encoding refuses them (Windows: UTF-8 with surrogatepass) UTF-8 with surrogateescape,
+    which is what os.fsdecode gives on a UTF-8 POSIX system"""
+    try: return os.fsdecode(b)
+    except UnicodeDecodeError: return b.decode('utf-8', 'surrogateescape')
+
+
+def fs_bytes(name):
+    """fs_name's inverse"""
+    try: return os.fsencode(name)
+    except UnicodeEncodeError: return name.encode('utf-8', 'surrogateescape')
+
+
 def fd_of(path):
     """The descriptor DM_NUP_FD gives for path (`<fd>:<path>`, the paths compared after realpath), else None. Read at each call: the phone's packer runs the tools
     in one Python, with the environment of each run"""
@@ -298,13 +311,13 @@ class Nup:
         if isinstance(k, tuple) and k[0] == 'pkg':
             p = self.packages[k[1]]
             own = {'exefs': p.exefs, 'romfs': p.romfs}   # resolved through the record fields (SPEC §3.1.3), the root's other folders as they are
-            kids = {os.fsdecode(self.name(c)): c for c in self._dir_kids(p.root)}
+            kids = {fs_name(self.name(c)): c for c in self._dir_kids(p.root)}
             for n, d in own.items():
                 if d == NONE: kids.pop(n, None)
                 else: kids[n] = d
-            return sorted(kids.items(), key=lambda c: os.fsencode(c[0]))   # the name's own bytes: a name that is not UTF-8 sorts too
+            return sorted(kids.items(), key=lambda c: fs_bytes(c[0]))   # the name's own bytes: a name that is not UTF-8 sorts too
         if k >= self.nd: raise NotADirectoryError(errno.ENOTDIR, 'not a directory', self.path)
-        return [(os.fsdecode(self.name(c)), c) for c in self._dir_kids(k)]
+        return [(fs_name(self.name(c)), c) for c in self._dir_kids(k)]
 
     def lookup(self, k, name):
         """The child of directory node k named name, or None"""
