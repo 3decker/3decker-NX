@@ -19,6 +19,9 @@ class CoverChecking(unittest.TestCase):
         self.assertIn('if (stale || wasSlow) l.render();', self.lib)
         self.assertIn('slowCheck = false;', self.lib)
 
+    def test_check_starts_without_a_rebuild(self):
+        self.assertIn('if (!checkingPacks && !rows.isEmpty()) offersBuildAll(rows);', self.lib)
+
     def test_talkback_words_translated_by_part(self):
         self.assertIn('String description() { return name + ", " + spoken(a, state) +', self.lib)
         pui = (UI / 'PUi.java').read_text(encoding='utf-8')

@@ -1555,6 +1555,7 @@ public final class Library {
         animateNext = false;
         if (sig != null && sig.equals(shown) && box.getChildCount() > 0) {
             if (b != null) updateBuildCard(b, false);
+            if (!checkingPacks && !rows.isEmpty()) offersBuildAll(rows);   // 3DECKER-NX: the scan may have found the built games since the last rebuild (the first one at a start has none yet): their packs are checked now, not only at the next rebuild
             focusGrid = false;
             return;
         }
