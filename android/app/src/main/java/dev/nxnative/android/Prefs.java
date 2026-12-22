@@ -274,7 +274,7 @@ public final class Prefs {
         // (Game owned among them); before the profile's limit and the main screen's (FrameRateCaps.defaultLimit)
         boolean owned = FrameRateCaps.ownedBefore(p);
         Integer g = storedCap(c, null), own = storedCap(c, titleId);
-        int defaultCap = owned ? FrameRateCaps.defaultLimit(p) : g == null ? -1 : FrameCap.toLimitGlobal(g);   // 3DECKER-NX: the main screen's as a rate only (FrameCap)
+        int defaultCap = owned ? FrameRateCaps.defaultLimit(p) : FrameCap.globalLimit(g);   // 3DECKER-NX: the main screen's as a rate only, 60 when never set (FrameCap)
         if (own != null) own = FrameCap.toLimit(own);   // Default: none of its own
         int v = FrameRateCaps.normalize(own != null ? own : r != null ? r : pl > 0 && !owned ? pl : defaultCap, paceMax(titleId));
         if (p != null && !p.fpsModes.isEmpty()) { int m = p.fpsMode(v); return FrameRateCaps.contains(paceCaps(c, titleId), m) ? m : 0; }   // 3DECKER-NX: a rate this build does not hold: 60
@@ -551,7 +551,9 @@ public final class Prefs {
         return best;
     }
     /** The main screen's cap in the fps_target list's encoding (-1 Default, 0 Game owned, a rate); 60 when never set. Stored as FrameCap's model */
-    static int fpsCap(Context c) { Integer g = storedCap(c, null); return capOf(g == null ? 60 : FrameCap.toTarget(g)); }
+    static int fpsCap(Context c) { return capOf(FrameCap.globalTarget(storedCap(c, null))); }
+    /** The main screen's cap as fpsCap(c), null when the player never set it (a profile's own fps_target then comes first: FrameRateCaps.targetDefault) */
+    static Integer fpsCapSet(Context c) { return storedCap(c, null) == null ? null : Integer.valueOf(fpsCap(c)); }
     public static void fpsCap(Context c, int v) { capModel(c); of(c).edit().putInt("fps_cap", FrameCap.fromTarget(v)).commit(); }
     /** The game's cap: its own (set in its Game settings or its in-game panel), else the recommended one, else the default */
     // PEANUTS: without the player's own cap or a recommended one, a profile's fps_target beats the main screen's default 60 (-1: passed as nothing, the host starts at the
@@ -561,7 +563,7 @@ public final class Prefs {
         capModel(c);
         boolean lim = limited(titleId);
         Integer r = lim ? null : recCap(c, titleId);
-        int dflt = FrameRateCaps.targetDefault(Profile.of(titleId), of(c).contains("fps_cap") && !(BatterySaver.keeps30(c, titleId) && fpsCap(c) > 30) ? fpsCap(c) : null);   // 3DECKER-NX: Battery saver: a 30 fps game starts at its own 30, not Settings' 60
+        int dflt = FrameRateCaps.targetDefault(Profile.of(titleId), fpsCapSet(c) != null && !(BatterySaver.keeps30(c, titleId) && fpsCap(c) > 30) ? fpsCapSet(c) : null);   // 3DECKER-NX: Battery saver: a 30 fps game starts at its own 30, not Settings' 60
         Integer own = storedCap(c, titleId);
         if (own != null) own = lim ? FrameCap.toLimit(own) : Integer.valueOf(FrameCap.toTarget(own));   // the game's list's encoding
         int v = own != null ? own : r != null ? r : dflt;

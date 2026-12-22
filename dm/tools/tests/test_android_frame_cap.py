@@ -58,6 +58,16 @@ class Sources(unittest.TestCase):
         self.assertIn('SettingsCode.stored(v.getKey(), v.getValue(), limitList)', (JAVA / 'CommunitySettings.java').read_text(encoding='utf-8'))
         self.assertIn('FrameRateCaps.savedIn(xml, key, Prefs.storedCapOf(id, v))', (JAVA / 'GameActivity.java').read_text(encoding='utf-8'))
 
+    def test_main_screen_one_reader(self):
+        """The main screen's fps_cap is read in one place with one default (FrameCap.GLOBAL_DEFAULT): never a second getInt or contains on the key"""
+        prefs = (JAVA / 'Prefs.java').read_text(encoding='utf-8')
+        self.assertIn('FrameCap.globalLimit(g)', prefs)
+        self.assertIn('capOf(FrameCap.globalTarget(storedCap(c, null)))', prefs)
+        for src in JAVA.glob('*.java'):
+            t = src.read_text(encoding='utf-8')
+            self.assertNotIn('contains("fps_cap")', t, src.name)
+            self.assertNotIn('getInt("fps_cap"', t, src.name)
+
     def test_switch2_keeps_its_own_file(self):
         """The Switch 2 side (vendored Asterwake, built apart) keeps its caps in its own s2_launcher file in its own model: the move never touches it"""
         s2 = (REPO / 's2/android/app/src/main/java/dev/nxnative/android/Prefs.java').read_text(encoding='utf-8')

@@ -44,6 +44,14 @@ public final class FrameCap {
     /** The main screen's stored value for a game on the frame limit list (then FrameRateCaps.normalize): a rate only, Game owned and Default are 60 fps (0) */
     public static int toLimitGlobal(int s) { return s == OWN ? 0 : s < 0 ? -1 : s == 60 ? 0 : s; }
 
+    /** The main screen's fps_cap when the player never set it: 60 fps, for both lists (the one default; absent still means "never set" to targetDefault) */
+    public static final int GLOBAL_DEFAULT = 60;
+    /** The main screen's stored value (null: never set) on the fps_target list's encoding: GLOBAL_DEFAULT when never set. Prefs.fpsCap's one reader */
+    public static int globalTarget(Integer stored) { return toTarget(stored == null ? GLOBAL_DEFAULT : stored); }
+    /** The same on the frame limit list (then FrameRateCaps.normalize): GLOBAL_DEFAULT when never set, a rate only. Prefs.paceCap's one reader. Before, a never-set
+     *  value was read as -1 here and 60 on the other list; normalize makes -1 and 0 the same limit at every maximum (FrameCapJvmTest checks it) */
+    public static int globalLimit(Integer stored) { return toLimitGlobal(stored == null ? GLOBAL_DEFAULT : stored); }
+
     /** The main screen's value as model 1 stored it (the fps_target list's encoding, MainActivity and adb) in this model */
     public static int legacyGlobal(int v) { return fromTarget(v); }
 

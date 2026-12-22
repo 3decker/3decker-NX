@@ -83,6 +83,16 @@ public final class FrameCapJvmTest {
             }
         }
 
+        // the main screen's one reader and one default (FrameCap.globalLimit / globalTarget, GLOBAL_DEFAULT): never set reads as model 2's two readers did
+        // (Prefs.paceCap's -1 on the frame limit list, Prefs.fpsCap's 60 on the fps_target list), and a stored value as it did, on every maximum
+        for (int max : new int[] {0, 20, 30, 45, 60, 90, 120, 144}) {
+            check(FrameRateCaps.normalize(FrameCap.globalLimit(null), max) == FrameRateCaps.normalize(-1, max), "never set on the frame limit list, max " + max);
+            for (int s : LEGACY) check(FrameCap.globalLimit(s) == FrameCap.toLimitGlobal(s), "stored " + s + " on the frame limit list");
+        }
+        check(capOf(FrameCap.globalTarget(null)) == 60, "never set on the fps_target list: 60");
+        for (int s : LEGACY) check(FrameCap.globalTarget(s) == FrameCap.toTarget(s), "stored " + s + " on the fps_target list");
+        for (Profile p : games.values()) check(FrameRateCaps.targetDefault(p, null) == (p != null && p.fpsTarget > 0 ? -1 : FrameCap.GLOBAL_DEFAULT), "never set: the profile's target, else the default");
+
         // what the menus write now reads back as it was picked, on both lists
         for (int v : FrameCap.limitMenu()) check(FrameCap.toLimit(FrameCap.store(v, true)) == v, "limit pick " + v);
         for (int v : FrameCap.targetMenu()) check(FrameCap.toTarget(FrameCap.store(v, false)) == v, "target pick " + v);
