@@ -1,5 +1,28 @@
 # Changelog de 3decker-NX
 
+## 1.6.2 (2026-12-22)
+
+**Resumen:** dos formas nuevas de hablar con el desarrollador desde la app: reportar juegos probados en otro emulador y hacer preguntas cuya respuesta te llega en la app. Además, Minecraft ya puede pasar la conversión del código y el aviso de preparación sale en tu idioma.
+
+### Nuevo
+- **Reportar desde otro emulador** (Ajustes › Ayuda, y en «¿Funciona mi juego?»): cuenta cómo corrió un juego en otra app, con sus registros (.txt, .log o Word) y hasta 3 capturas que eliges en tu teléfono. Los registros se envían sin carpetas, nombres de archivo ni claves, y las capturas se achican y pierden sus datos de ubicación. Antes de enviar ves todo lo que se manda.
+- **Preguntar al desarrollador** (Ajustes › Ayuda): elige el tema, escribe tu duda y, si quieres, adjunta el registro más reciente. Cuando el desarrollador responda, la respuesta aparece en un aviso al abrir la app y puedes contestar ahí mismo.
+
+### Mejoras por juego
+- **Minecraft** (Switch 1, actualización 1.26.62): Preparar ya no se detiene en «Convirtiendo el código del juego» con un error de las herramientas. Su código es tan grande que hacían falta saltos intermedios. Sin probar todavía con el juego.
+- **Juegos de 32 bits en teléfonos como el AYN Thor:** si un juego no cabe en la memoria disponible, el registro ahora dice qué la ocupa, para poder buscar un arreglo.
+
+### Arreglos
+- **El aviso de preparación** muestra el paso y su avance en tu idioma («Convirtiendo el código del juego (61 %)», «0 de 2»).
+- **Los juegos ya preparados no piden actualización rápida** por el cambio de Minecraft: su código queda igual.
+
+### Qué hacer al actualizar
+- Nada. Si Minecraft se detenía al prepararlo, vuelve a intentarlo.
+
+### Por probar
+Ya probado en un Galaxy Z Fold6: Reportar desde otro emulador (con registro y 3 capturas), Preguntar al desarrollador (pregunta, respuesta en la app y contestación), las portadas sin actualización rápida y Luigi's Mansion 2 HD 4 minutos a 60 fps. Lo demás todavía no:
+- Minecraft 1.26.62 completo.
+
 ## 1.6.1 (2026-12-22)
 
 **Resumen:** la versión se ve en Home; la app queda en tu idioma también en la página de cada juego; los juegos preparados con versiones anteriores ya no piden actualización rápida; arreglos en Mario Kart 8 Deluxe, Persona 5 Strikers, Unravel Two, Kirby's Dream Buffet, Mario Golf y Super Mario Galaxy 2.

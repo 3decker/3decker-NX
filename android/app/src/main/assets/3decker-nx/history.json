@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.6.2",
-   "date": "-"
+   "date": "2026-12-22"
   },
   {
    "version": "1.6.1",
@@ -1915,7 +1915,7 @@
   {
    "id": "1.6.2-minecraft-codigo-muy-grande",
    "version": "1.6.2",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100D71004694000"
    ],
@@ -1936,7 +1936,7 @@
   {
    "id": "1.6.2-app-reportar-otro-emulador",
    "version": "1.6.2",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -1953,7 +1953,7 @@
   {
    "id": "1.6.2-app-preguntar-desarrollador",
    "version": "1.6.2",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -1970,7 +1970,7 @@
   {
    "id": "1.6.2-app-aviso-preparacion-idioma",
    "version": "1.6.2",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "arreglado",
