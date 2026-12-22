@@ -559,8 +559,8 @@ public final class MainActivity extends Activity {
                 .value("Switch, GameCube, Wii, Wii U and 3DS").chevron(this).view);
         help.addView(new Ui.Setting(this, "🩺", "Check my game files", v -> GameFileScan.open(this))   // 3DECKER-NX: FileCheck over the game folders
                 .value("Finds files damaged while copying").chevron(this).view);
-        help.addView(new Ui.Setting(this, "🔎", "Does my game work?", v -> GameFinder.open(this))   // 3DECKER-NX: the games with a profile, searched (GameFinder)
-                .value("Search the games this app runs").chevron(this).view);
+        help.addView(new Ui.Setting(this, "🔎", "Does my game work?", v -> GameFinder.open(this))   // 3DECKER-NX: the compatible games list, searched (GameFinder, CompatList)
+                .value("Every compatible game and what players report").chevron(this).view);
         help.addView(new Ui.Setting(this, "🙋", "Request a game", v -> openLink(dev.peanuts.ui.AboutData.REQUEST_GAME))   // 3DECKER: Discussions › Ideas
                 .value("Ask for a game to be added (opens GitHub Discussions)").chevron(this).view);
         if (!SuggestIdea.ASK_URL.isEmpty()) {   // 3DECKER-NX: an idea for the app, sent with no account (SuggestIdea), and the web help chat

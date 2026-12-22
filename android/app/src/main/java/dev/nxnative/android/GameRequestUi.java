@@ -83,6 +83,7 @@ public final class GameRequestUi {
         count.setVisibility(View.GONE);
         box.note(t(a, "Request this game sends its name, title ID, version and console, the app's version, your phone's model and its GPU. Never your game files, keys or folders."));
         if (e.requested) box.note(t(a, "You already requested it from this phone."));
+        box.add(Ui.button(a, t(a, "See compatible games"), Ui.Kind.TONAL, v -> GameFinder.open(a)), 8);   // 3DECKER-NX: the list of games with a profile (GameFinder)
         sh.setTitle(card ? e.shown() : t(a, "No profile yet")).setView(box);
         sh.setPositiveButton(t(a, "Request this game"), (d, w) -> send(a, e, changed));
         if (card) sh.setNeutralButton(t(a, "Remove"), (d, w) -> { remove(a, e.titleId); if (changed != null) changed.run(); });

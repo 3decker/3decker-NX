@@ -108,6 +108,27 @@ if ($undated -or $pending) {
     Fail "commit the history above (git add changes android/app/src/main/assets/3decker-nx/history.tsv android/app/src/main/assets/3decker-nx/history.json), then run this again"
   }
 }
+# 3DECKER-NX: the compatible games list (Settings › Help › Does my game work?, GameFinder): games.tsv from the shipped profiles and history (games_list.py),
+# community.tsv a snapshot of the players' reports (community.py fetch, gh; once a day: skipped when the snapshot is already today's). Like the history,
+# a change stops for the commit, so every release carries the list of its own profiles and the reports up to its day.
+$ctsv = Join-Path $app 'src\main\assets\3decker-nx\community.tsv'
+$today = Get-Date -Format 'yyyy-MM-dd'
+if ($Force) {
+  Write-Host '  (-Force) the compatible games list and the players'' reports are not refreshed in a dry run with -Force' -ForegroundColor Yellow
+} else {
+  if (-not ((Test-Path $ctsv) -and ((Get-Content $ctsv -TotalCount 1 -Encoding UTF8) -match "Snapshot $today"))) {
+    cmd /c "`"$py`" -I tools/compat/community.py fetch 2>&1"
+    if ($LASTEXITCODE -ne 0) { Fail 'community.py fetch failed (above): gh must be signed in' }
+  }
+  cmd /c "`"$py`" -I tools/compat/games_list.py build 2>&1"
+  if ($LASTEXITCODE -ne 0) { Fail 'games_list.py build failed (above)' }
+  $lists = git status --porcelain -- android/app/src/main/assets/3decker-nx/games.tsv android/app/src/main/assets/3decker-nx/community.tsv
+  if ($lists) {
+    $lists
+    Fail 'commit the compatible games list above (git add android/app/src/main/assets/3decker-nx/games.tsv android/app/src/main/assets/3decker-nx/community.tsv), then run this again'
+  }
+  Ok 'compatible games list and players'' reports up to date'
+}
 function Check($bad, $why) { if ($bad) { if ($Force) { Write-Host "  (-Force) $why" -ForegroundColor Yellow; return $false } else { Fail $why } }; return $true }
 if (Check (git status --porcelain) 'the work tree has changes: commit or set them aside first') { Ok 'work tree clean' }
 $remoteTag = cmd /c "git ls-remote --tags origin refs/tags/$tag 2>nul"
@@ -141,12 +162,13 @@ if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
 Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
 foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py',
-               'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py') {
+               'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py',
+               'dm/tools/tests/test_android_compat_list.py') {
   $res = cmd /c "`"$py`" -I $t 2>&1"
   if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$t failed" }
   Ok $t
 }
-foreach ($c in 'tools/i18n/check_untranslated.py --baseline tools/i18n/untranslated_baseline.tsv', 'tools/history/history.py check') {
+foreach ($c in 'tools/i18n/check_untranslated.py --baseline tools/i18n/untranslated_baseline.tsv', 'tools/history/history.py check', 'tools/compat/games_list.py check') {
   $res = cmd /c "`"$py`" -I $c 2>&1"
   if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$c failed: a new English text without es/pt rows, or a history fragment with an error" }
   Ok $c
