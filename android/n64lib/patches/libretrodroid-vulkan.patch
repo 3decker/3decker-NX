@@ -66,7 +66,7 @@ index 941de81..d1f684a 100644
              LOGD("Called RETRO_ENVIRONMENT_SET_HW_RENDER");
              return environment_handle_set_hw_render(static_cast<struct retro_hw_render_callback*>(data));
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..25e5e83 100644
+index 60640c4..658c9ff 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -44,6 +44,7 @@
@@ -114,24 +114,67 @@ index 60640c4..25e5e83 100644
      video = nullptr;
      core = nullptr;
      rumble = nullptr;
-@@ -532,6 +549,11 @@ void LibretroDroid::handleVideoRefresh(
+@@ -532,6 +549,13 @@ void LibretroDroid::handleVideoRefresh(
      if (video) {
          video->onNewFrame(data, width, height, pitch);
  
 +        // 3DECKER-NX: a Vulkan core's frame into the framebuffer a GL core would have drawn in
 +        if (data == RETRO_HW_FRAME_BUFFER_VALID && VulkanBridge::getInstance().isRequested()) {
-+            VulkanBridge::getInstance().present(width, height, (GLuint) video->getCurrentFramebuffer());
++            auto target = video->getCurrentFramebufferSize();
++            VulkanBridge::getInstance().present(width, height, (GLuint) video->getCurrentFramebuffer(),
++                                                target.first, target.second);
 +        }
 +
          if (video->rendersInVideoCallback()) {
              video->renderFrame();
          }
+diff --git a/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.h b/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.h
+index 612a992..f7bacc9 100644
+--- a/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.h
++++ b/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.h
+@@ -46,6 +46,8 @@ public:
+     void setShaders(ShaderManager::Chain shaders) override;
+     PassData getPassData(unsigned int layer) override;
+ 
++    std::pair<int, int> getFramebufferSize() override { return std::make_pair((int) width, (int) height); }
++
+ private:
+     bool depth = false;
+     bool stencil = false;
+diff --git a/libretrodroid/src/main/cpp/renderers/renderer.h b/libretrodroid/src/main/cpp/renderers/renderer.h
+index dc8e5a9..69ac2b7 100644
+--- a/libretrodroid/src/main/cpp/renderers/renderer.h
++++ b/libretrodroid/src/main/cpp/renderers/renderer.h
+@@ -45,6 +45,8 @@ public:
+     virtual bool rendersInVideoCallback() = 0;
+     virtual void setShaders(ShaderManager::Chain shaders) = 0;
+     virtual PassData getPassData(unsigned int layer) = 0;
++    // 3DECKER-NX: the size of the framebuffer a hardware frame is drawn into
++    virtual std::pair<int, int> getFramebufferSize() { return lastFrameSize; }
+ 
+     virtual ~Renderer() = default;
+ 
+diff --git a/libretrodroid/src/main/cpp/video.h b/libretrodroid/src/main/cpp/video.h
+index 05bd6b6..f57dda3 100644
+--- a/libretrodroid/src/main/cpp/video.h
++++ b/libretrodroid/src/main/cpp/video.h
+@@ -83,6 +83,10 @@ public:
+         return renderer->getFramebuffer();
+     };
+ 
++    std::pair<int, int> getCurrentFramebufferSize() {
++        return renderer->getFramebufferSize();
++    };
++
+     bool rendersInVideoCallback() {
+         return renderer->rendersInVideoCallback();
+     }
 diff --git a/libretrodroid/src/main/cpp/vulkan/vulkanbridge.cpp b/libretrodroid/src/main/cpp/vulkan/vulkanbridge.cpp
 new file mode 100644
-index 0000000..d78c9fa
+index 0000000..0f92011
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/vulkan/vulkanbridge.cpp
-@@ -0,0 +1,658 @@
+@@ -0,0 +1,688 @@
 +/*
 + *     3DECKER-NX: a libretro Vulkan context for LibretroDroid's OpenGL ES screen.
 + *     Copyright (C) 2026 3decker-NX contributors
@@ -155,6 +198,8 @@ index 0000000..d78c9fa
 +#include <cstring>
 +#include <string>
 +#include <dlfcn.h>
++#include <ctime>
++#include <android/log.h>
 +#include <GLES2/gl2ext.h>
 +
 +#include "../log.h"
@@ -235,7 +280,7 @@ index 0000000..d78c9fa
 +
 +/*
 + * 3DECKER-NX: the driver. TDX_VK_DRIVER_DIR (a folder) and TDX_VK_DRIVER_LIB (the .so in it, its meta.json's libraryName) name a custom driver the app
-+ * installed (Settings › GPU driver, such as Mesa Turnip); it is loaded as the app's Switch engines load one (dm/gfx/vk_android/vka_driver.c): libnxadreno.so's
++ * installed (Settings > GPU driver, such as Mesa Turnip); it is loaded as the app's Switch engines load one (dm/gfx/vk_android/vka_driver.c): libnxadreno.so's
 + * adrenotools_open_libvulkan with the hook libraries in TDX_VK_HOOKDIR, else in this library's own folder inside the APK. Without them, or when that fails,
 + * the system's libvulkan.so.
 + */
@@ -649,7 +694,8 @@ index 0000000..d78c9fa
 +    return true;
 +}
 +
-+bool VulkanBridge::present(unsigned width, unsigned height, GLuint glFramebuffer) {
++bool VulkanBridge::present(unsigned width, unsigned height, GLuint glFramebuffer, int framebufferWidth,
++                           int framebufferHeight) {
 +    if (!ready || !hasImage || width == 0 || height == 0) return false;
 +    if (!ensureTarget(width, height)) {
 +        destroyTarget(true);
@@ -752,9 +798,36 @@ index 0000000..d78c9fa
 +
 +    glBindFramebuffer(GL_READ_FRAMEBUFFER, glReadFramebuffer);
 +    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, glFramebuffer);
-+    glBlitFramebuffer(0, 0, (GLint) width, (GLint) height, 0, 0, (GLint) width, (GLint) height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
++    // paraLLEl's frame (for example 640x240) is often smaller than the framebuffer (640x480): copied 1:1 it filled
++    // only part of the texture, which the view then stretched to the full width
++    GLint dstW = framebufferWidth > 0 ? framebufferWidth : (GLint) width;
++    GLint dstH = framebufferHeight > 0 ? framebufferHeight : (GLint) height;
++    bool scaled = dstW != (GLint) width || dstH != (GLint) height;
++    glBlitFramebuffer(0, 0, (GLint) width, (GLint) height, 0, 0, dstW, dstH, GL_COLOR_BUFFER_BIT,
++                      scaled ? GL_LINEAR : GL_NEAREST);
 +    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
 +    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
++
++    if (width != lastWidth || height != lastHeight) {
++        lastWidth = width;
++        lastHeight = height;
++        __android_log_print(ANDROID_LOG_INFO, "nxn64", "Vulkan frame %ux%u drawn into %dx%d", width, height, dstW,
++                            dstH);
++    }
++    timespec now {};
++    clock_gettime(CLOCK_MONOTONIC, &now);
++    int64_t nowMs = (int64_t) now.tv_sec * 1000 + now.tv_nsec / 1000000;
++    presentedFrames++;
++    if (presentedSince == 0) {
++        presentedSince = nowMs;
++        presentedFrames = 0;
++    } else if (nowMs - presentedSince >= 5000) {
++        __android_log_print(ANDROID_LOG_INFO, "nxn64", "fps %.1f (%u frames in %.1f s, %ux%u)",
++                            presentedFrames * 1000.0 / (double) (nowMs - presentedSince), presentedFrames,
++                            (nowMs - presentedSince) / 1000.0, width, height);
++        presentedSince = nowMs;
++        presentedFrames = 0;
++    }
 +    return true;
 +}
 +
@@ -792,10 +865,10 @@ index 0000000..d78c9fa
 +}
 diff --git a/libretrodroid/src/main/cpp/vulkan/vulkanbridge.h b/libretrodroid/src/main/cpp/vulkan/vulkanbridge.h
 new file mode 100644
-index 0000000..efcdc4b
+index 0000000..fc2fb38
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/vulkan/vulkanbridge.h
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,149 @@
 +/*
 + *     3DECKER-NX: a libretro Vulkan context for LibretroDroid's OpenGL ES screen.
 + *     Copyright (C) 2026 3decker-NX contributors
@@ -869,7 +942,9 @@ index 0000000..efcdc4b
 +    void releaseInstance();
 +
 +    // A RETRO_HW_FRAME_BUFFER_VALID frame: copies the core's last image (width x height) into the GL framebuffer glFramebuffer
-+    bool present(unsigned width, unsigned height, GLuint glFramebuffer);
++    // The frame is scaled to fill glFramebuffer (framebufferWidth x framebufferHeight, the core's base geometry):
++    // the view keeps the core's aspect ratio only when the whole texture holds the picture
++    bool present(unsigned width, unsigned height, GLuint glFramebuffer, int framebufferWidth, int framebufferHeight);
 +
 +private:
 +    VulkanBridge() = default;
@@ -894,6 +969,11 @@ index 0000000..efcdc4b
 +    bool requested = false;
 +    void *driverLibrary = nullptr;
 +    bool ready = false;
++    // Frames presented, for the speed line in the log every 5 s
++    uint32_t presentedFrames = 0;
++    int64_t presentedSince = 0;
++    unsigned lastWidth = 0;
++    unsigned lastHeight = 0;
 +    const struct retro_hw_render_context_negotiation_interface_vulkan *negotiation = nullptr;
 +
 +    VkInstance instance = VK_NULL_HANDLE;

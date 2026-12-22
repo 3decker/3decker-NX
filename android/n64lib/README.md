@@ -1,6 +1,6 @@
 # Nintendo 64 inside 3decker-NX (prototype) and the license decision
 
-Status, 2026-12-22: **a prototype, not in any released APK and not tried on a phone.** An APK has Nintendo 64 only when `build_n64.ps1` was run and its two
+Status, 2026-12-22: **a prototype, not in any released APK; on the Fold 6 with Turnip Paper Mario runs (below).** An APK has Nintendo 64 only when `build_n64.ps1` was run and its two
 AARs are here besides android/gbalib's (`nxN64`, `BuildConfig.NX_N64`); every other build is the same as before. The owner decides which path ships (the end
 of this page).
 
@@ -79,6 +79,13 @@ holds `KEY=VALUE` lines (PARALLEL_RDP_*, GRANITE_*, TU_*, FD_*, MESA_*, TDX_VK_*
 (`AHARDWAREBUFFER_USAGE_CPU_READ_RARELY`), since a custom Vulkan driver and the system's GL need not agree on a compressed layout. "Unable to open
 libpenguin.so" in that log comes from Qualcomm's own driver and is not ours.
 
+**Second phone test (same phone, Turnip "Balemuni Apex v2"):** the device was made on Turnip (API 1.4.359), no AdrenoVK errors, Paper Mario's intro drew
+with the right colors and the right way up, the pause menu, save state, `.srm` and closing worked. The picture was stretched to about 2.6:1: paraLLEl hands
+over frames smaller than the 640x480 framebuffer LibretroDroid makes from the core's geometry (such as 640x240), the blit copied them 1:1, so they filled
+part of the texture and the 4:3 view showed that part stretched. The bridge now scales each frame to the whole framebuffer (`present` takes its size;
+LINEAR when it scales). It also logs, under the tag `nxn64`, "Vulkan frame WxH drawn into WxH" when the frame size changes and "fps N (frames in s, WxH)"
+every 5 s (frames presented; the first line after a pause counts the pause).
+
 Practical limits: paraLLEl-RDP is LLE (accurate, with the framebuffer effects GLideN64 struggles with) but heavy: on phones it is known to run full speed at 1x on
 recent Adreno (Snapdragon 8 Gen 2/3 class); weaker or Mali GPUs may be slow, and it needs Vulkan 1.1 with 8/16-bit storage. Upscaling (2x+) costs a lot more.
 The synchronous wait per frame costs some throughput; a second sync index can come later.
@@ -149,8 +156,7 @@ Then android/gbalib's three AARs must be there too (its `build_gba.ps1`); the ap
 
 ### Before it can ship (needs the phone and the owner)
 
-1. Boot a game on the Fold 6 with Turnip (the system driver gave a black picture, above): first frame, picture the right way up (the blit assumes row 0 is the top in both images and `bottom_left_origin`
-   false), colors, frame rate at 1x, no crash on pause/resume (a new GL surface remakes the GL side only) and on close.
+1. Done on the Fold 6 with Turnip (above), except: 4:3 after the scaling fix, frame rate at 1x (the fps line), pause/resume to the home screen and back.
 2. A Mali phone (the Mali APK) and the Legacy APK: Vulkan 1.1 and `VK_ANDROID_external_memory_android_hardware_buffer` present? Without them the core
    stops with an error; a check before start with a plain message is still to do.
 3. Release wiring not done yet: `tools/release/expected_libs.tsv`, `release.ps1`'s AAR list, the license texts in `assets/licenses/`, `NOTICE.md` and
