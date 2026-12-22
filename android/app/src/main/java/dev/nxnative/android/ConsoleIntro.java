@@ -12,7 +12,7 @@ import dev.peanuts.ui.Lang;
 final class ConsoleIntro {
     private ConsoleIntro() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba";
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba", NDS = "nds";
 
     static String title(String key, boolean es) {
         switch (key) {
@@ -21,6 +21,7 @@ final class ConsoleIntro {
             case GC: return "GameCube / Wii";
             case WIIU: return "Wii U";
             case GBA: return "Game Boy";
+            case NDS: return "Nintendo DS";
             default: return "Nintendo 3DS";
         }
     }
@@ -59,10 +60,25 @@ final class ConsoleIntro {
                 + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
     }
 
+    /** 3DECKER-NX: Nintendo DS: the Game Boy's screen with another core; the page says where its folder, saves and optional BIOS are, and how the touch screen works */
+    static String ndsText(boolean es) {
+        return es ? "Los juegos de Nintendo DS se juegan en la app, con botones en pantalla o con un mando. La pantalla táctil del DS es la de abajo: tócala con el dedo."
+                + "\n\nLee juegos en .nds, o uno dentro de un .zip. No hace falta BIOS; si tienes la de tu propia consola, ponla en la carpeta nds/system de la app (bios7.bin, bios9.bin y firmware.bin)."
+                + "\n\nLas partidas se guardan solas en la carpeta nds/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado, intercambia las pantallas y las pone una al lado de la otra."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : "Nintendo DS games play inside the app, with on-screen buttons or a controller. The DS's touch screen is the bottom one: touch it with your finger."
+                + "\n\nIt reads .nds games, or one inside a .zip. No BIOS is needed; if you have your own console's, put it in the app's nds/system folder (bios7.bin, bios9.bin and firmware.bin)."
+                + "\n\nGames save by themselves in the app's nds/saves folder; the game's menu (the ≡ button or Back) saves and loads a state, swaps the screens and puts them side by side."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
+    }
+
     /** The page's words (pure, for the JVM test) */
     static String text(String key, boolean es) {
         if (SWITCH.equals(key) || SWITCH2.equals(key)) return switchText(SWITCH2.equals(key), es);
         if (GBA.equals(key)) return gbaText(es);
+        if (NDS.equals(key)) return ndsText(es);
         String files, add, extra = "";
         switch (key) {
             case GC:
@@ -97,6 +113,7 @@ final class ConsoleIntro {
         if (WiiU.present()) keys.add(WIIU);
         if (N3ds.present()) keys.add(N3DS);
         if (Gba.present()) keys.add(GBA);
+        if (Nds.present()) keys.add(NDS);
         String[] names = new String[keys.size()];
         for (int i = 0; i < names.length; i++) names[i] = SWITCH.equals(keys.get(i)) ? "Switch 1" : title(keys.get(i), es);
         new dev.peanuts.ui.Sheet(a).setTitle(es ? "Archivos de cada consola" : "Files each console reads")

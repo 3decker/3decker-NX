@@ -64,7 +64,7 @@ class CheckApkLibs(unittest.TestCase):
 
     def test_the_list_names_every_engine_the_build_can_leave_out(self):
         engines = {e for e, _ in cal.expected(TSV, 'standard')}
-        self.assertEqual(engines, {'switch1', 'gamecube-wii', 'wiiu', '3ds', 'gameboy', 'switch2'})
+        self.assertEqual(engines, {'switch1', 'gamecube-wii', 'wiiu', '3ds', 'gameboy', 'nintendo-ds', 'switch2'})
         self.assertEqual({e for e, _ in cal.expected(TSV, 'legacy')}, engines - {'switch2'})
         self.assertEqual({e for e, _ in cal.expected(TSV, 'mali')}, engines - {'switch2'})
 

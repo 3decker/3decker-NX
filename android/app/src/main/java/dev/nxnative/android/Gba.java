@@ -28,7 +28,7 @@ final class Gba {
     /** The game screen's process: its name in the phone's process list is the package's with this after it */
     static final String PROCESS = ":retro";
     static final String[] EXT = {".gba", ".gbc", ".gb", ".zip"};
-    private static final String FOLDERS = "gba_folders";
+    static final String FOLDERS = "gba_folders";
 
     static boolean present() {
         return BuildConfig.NX_GBA;
@@ -36,20 +36,31 @@ final class Gba {
 
     /** The games folders picked (document tree URIs), in the order they were added */
     static List<String> folders(Context c) {
-        return new ArrayList<>(Prefs.of(c).getStringSet(FOLDERS, new LinkedHashSet<>()));
+        return folders(c, FOLDERS);
     }
 
     static void addFolder(Context c, Uri tree) {
-        try { c.getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { /* a provider without lasting grants */ }
-        Set<String> s = new LinkedHashSet<>(folders(c));
-        s.add(tree.toString());
-        Prefs.of(c).edit().putStringSet(FOLDERS, s).apply();
+        addFolder(c, tree, FOLDERS);
     }
 
-    static void removeFolder(Context c, String tree) {
-        Set<String> s = new LinkedHashSet<>(folders(c));
+    /** 3DECKER-NX: a console's folders list, by its preferences key (FOLDERS, Nds.FOLDERS): the Nintendo DS keeps its own the same way */
+    static List<String> folders(Context c, String key) {
+        return new ArrayList<>(Prefs.of(c).getStringSet(key, new LinkedHashSet<>()));
+    }
+
+    static void addFolder(Context c, Uri tree, String key) {
+        try { c.getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { /* a provider without lasting grants */ }
+        Set<String> s = new LinkedHashSet<>(folders(c, key));
+        s.add(tree.toString());
+        Prefs.of(c).edit().putStringSet(key, s).apply();
+    }
+
+    /** A folder out of a console's list; its read grant is given back only when no console's list still has it */
+    static void removeFolder(Context c, String tree, String key) {
+        Set<String> s = new LinkedHashSet<>(folders(c, key));
         s.remove(tree);
-        Prefs.of(c).edit().putStringSet(FOLDERS, s).apply();
+        Prefs.of(c).edit().putStringSet(key, s).apply();
+        if (folders(c, FOLDERS).contains(tree) || folders(c, Nds.FOLDERS).contains(tree)) return;
         try { c.getContentResolver().releasePersistableUriPermission(Uri.parse(tree), Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { }
     }
 
@@ -69,12 +80,17 @@ final class Gba {
 
     /** A .zip's kind (its first entry's), or null when it does not hold a Game Boy game first */
     static String zipKind(Context c, String path) {
+        return GbaFiles.kind(zipFirst(c, path));
+    }
+
+    /** The name of a .zip's first entry (its first local header), or null; 3DECKER-NX: the Nintendo DS's folders read it too */
+    static String zipFirst(Context c, String path) {
         byte[] b = new byte[1024];
         try (InputStream in = path.startsWith("content://") ? c.getContentResolver().openInputStream(Uri.parse(path)) : new java.io.FileInputStream(path)) {
             if (in == null) return null;
             int n = 0, r;
             while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
-            return GbaFiles.kind(GbaFiles.zipFirstName(b, n));
+            return GbaFiles.zipFirstName(b, n);
         } catch (IOException | RuntimeException e) {
             return null;
         }
@@ -109,17 +125,22 @@ final class Gba {
 
     /** The folders sheet: each folder (tap to remove it) and Add games folder */
     static void foldersSheet(Activity a, int request, Runnable changed) {
-        List<String> f = folders(a);
+        foldersSheet(a, request, changed, FOLDERS, Lang.any(a, "Game Boy games folders"));
+    }
+
+    /** 3DECKER-NX: a console's folders sheet, by its preferences key and title (the Nintendo DS's too) */
+    static void foldersSheet(Activity a, int request, Runnable changed, String key, String title) {
+        List<String> f = folders(a, key);
         String[] items = new String[f.size() + 1];
         for (int i = 0; i < f.size(); i++) items[i] = "📁 " + folderName(f.get(i));
         items[f.size()] = "+ " + Lang.any(a, "Add games folder");
-        new dev.peanuts.ui.Sheet(a).setTitle(Lang.any(a, "Game Boy games folders"))
+        new dev.peanuts.ui.Sheet(a).setTitle(title)
                 .setItems(items, (d, w) -> {
                     if (w == f.size()) { pickFolder(a, request); return; }
                     String tree = f.get(w);
                     new dev.peanuts.ui.Sheet(a).setTitle(folderName(tree))
                             .setMessage(Lang.any(a, "Remove this folder from the list? Its games stay where they are."))
-                            .setPositiveButton(Lang.any(a, "Remove"), (d2, w2) -> { removeFolder(a, tree); if (changed != null) changed.run(); })
+                            .setPositiveButton(Lang.any(a, "Remove"), (d2, w2) -> { removeFolder(a, tree, key); if (changed != null) changed.run(); })
                             .setNegativeButton(Lang.any(a, "Cancel"), null).show();
                 })
                 .setNegativeButton(Lang.any(a, "Close"), null).show();

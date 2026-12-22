@@ -3,7 +3,7 @@ package dev.nxnative.android;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/** 3DECKER-NX: what a Game Boy game's file says (Gba), pure, for the JVM test (dm/tools/tests/test_android_console_swipe.py) */
+/** 3DECKER-NX: what a Game Boy game's file says (Gba), and a Nintendo DS one's (Nds), pure, for the JVM test (dm/tools/tests/test_android_console_swipe.py) */
 final class GbaFiles {
     private GbaFiles() {}
 
@@ -11,6 +11,11 @@ final class GbaFiles {
     static String kind(String fileName) {
         String n = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
         return n.endsWith(".gba") ? "GBA" : n.endsWith(".gbc") ? "GBC" : n.endsWith(".gb") ? "GB" : null;
+    }
+
+    /** 3DECKER-NX: a Nintendo DS game's file name (.nds; a DSi-only .dsi is not one this core starts from a folder) (pure) */
+    static boolean ndsGame(String fileName) {
+        return fileName != null && fileName.toLowerCase(Locale.ROOT).endsWith(".nds");
     }
 
     /**

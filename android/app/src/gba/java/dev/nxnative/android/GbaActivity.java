@@ -2,9 +2,12 @@ package dev.nxnative.android;
 
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.RectF;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.opengl.GLSurfaceView;
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.InputDevice;
@@ -18,6 +21,7 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
+import androidx.lifecycle.Lifecycle;
 
 import com.swordfish.libretrodroid.GLRetroView;
 import com.swordfish.libretrodroid.GLRetroViewData;
@@ -32,6 +36,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -43,10 +50,13 @@ import dev.peanuts.ui.Lang;
  * core, RadialGamePad's two halves over it, and physical controllers. In its own process, :retro (the library's manifest): LibretroDroid keeps one session
  * per process and a core is not unloaded cleanly, so the process ends with the game (finish → onDestroy). The battery save is written at every pause and
  * at the end; one save state per game (the pause menu). Only built into an APK that has android/gbalib's AARs (build.gradle adds src/gba/java then).
+ * 3DECKER-NX: a Nintendo DS game (the intent's "console" is Nds.CONSOLE; android/ndslib) runs here too, on the melonDS DS core: both screens in one picture,
+ * the bottom one touched as the DS's touch screen (LibretroDroid hands a touch on the picture to the core as its pointer), the DS's buttons, its folder nds/.
  */
 public final class GbaActivity extends ComponentActivity {
     private static final String TAG = "nxgba";
     private static final String CORE = "libmgba_libretro_android.so";   // in the APK's lib/arm64-v8a, opened by name (libraries are not extracted)
+    private static final String NDS_CORE = "libmelondsds_libretro_android.so";   // 3DECKER-NX: the Nintendo DS's (android/ndslib)
 
     private GLRetroView view;
     private RadialGamePad left, right;
@@ -55,6 +65,7 @@ public final class GbaActivity extends ComponentActivity {
     private volatile boolean loaded;   // the first frame was drawn: the core has the game, its save can be read and written
     private boolean menuOpen, fast, padsHidden, byController;
     private float crossX, crossY;
+    private boolean nds, swap, side;   // 3DECKER-NX: a Nintendo DS game; its screens swapped (bottom above) and side by side, kept for the next game
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -63,30 +74,53 @@ public final class GbaActivity extends ComponentActivity {
         name = in.getStringExtra("tdx_name");
         String file = in.getStringExtra("file");
         if (path == null) { finish(); return; }
-        if (name == null) name = file != null ? file : "Game Boy";
+        nds = Nds.CONSOLE.equals(in.getStringExtra("console")) && Nds.present();
+        if (name == null) name = file != null ? file : nds ? "Nintendo DS" : "Game Boy";
         saveName = Gba.saveName(file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName());
-        File dir = Gba.dir(this);
+        File dir = nds ? Nds.dir(this) : Gba.dir(this);
         saveFile = new File(new File(dir, "saves"), saveName + ".srm");
         stateFile = new File(new File(dir, "states"), saveName + ".state");
 
-        byte[] rom;
-        try { rom = readGame(); }
-        catch (IOException | RuntimeException e) {
-            Log.w(TAG, "game not read: " + e);
-            rom = null;
-        }
-        if (rom == null || rom.length == 0) {
-            fail(Lang.any(this, "This file could not be read as a Game Boy game."));
-            return;
-        }
-        boolean advance = rom.length > 0xC0 && isGba(rom);
-
         GLRetroViewData data = new GLRetroViewData(this);
-        data.setCoreFilePath(CORE);
-        data.setGameFileBytes(rom);
+        boolean advance = false;
+        if (nds) {
+            // the game is read by LibretroDroid from a path (a DS game is up to 512 MB: never through this process's Java heap). Not from a descriptor
+            // (setGameVirtualFiles): LibretroDroid 0.14.0's Utils::readFileAsBytes(int) fdopen()s it and then close()s the descriptor its FILE still owns,
+            // which Android's fdsan aborts on (phone test 2026-12-22: "fdsan: attempted to close file descriptor ... owned by FILE*" in :retro)
+            String game;
+            try { game = ndsGame(file); }
+            catch (IOException | RuntimeException e) {
+                Log.w(TAG, "DS game not opened: " + e);
+                game = null;
+            }
+            if (game == null) {
+                fail(Lang.any(this, "This file could not be read as a Nintendo DS game."));
+                return;
+            }
+            SharedPreferences sp = getSharedPreferences(NDS_SCREENS, MODE_PRIVATE);
+            swap = sp.getBoolean("swap", false);
+            side = sp.getBoolean("side", false);
+            data.setCoreFilePath(NDS_CORE);
+            data.setGameFilePath(game);
+            data.setVariables(ndsVariables());
+        } else {
+            byte[] rom;
+            try { rom = readGame(); }
+            catch (IOException | RuntimeException e) {
+                Log.w(TAG, "game not read: " + e);
+                rom = null;
+            }
+            if (rom == null || rom.length == 0) {
+                fail(Lang.any(this, "This file could not be read as a Game Boy game."));
+                return;
+            }
+            advance = rom.length > 0xC0 && isGba(rom);
+            data.setCoreFilePath(CORE);
+            data.setGameFileBytes(rom);
+            data.setVariables(new Variable[] {new Variable("mgba_skip_bios", "ON", null)});
+        }
         data.setSystemDirectory(new File(dir, "system").getAbsolutePath());
         data.setSavesDirectory(new File(dir, "saves").getAbsolutePath());
-        data.setVariables(new Variable[] {new Variable("mgba_skip_bios", "ON", null)});
         data.setSaveRAMState(readFile(saveFile));
         data.setPreferLowLatencyAudio(true);
         data.setRumbleEventsEnabled(false);
@@ -98,10 +132,12 @@ public final class GbaActivity extends ComponentActivity {
         view.setContentDescription(name);
         getLifecycle().addObserver(view);
         root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        left = GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
-        right = GbaBridge.right(this, advance, Lang.any(this, "Start"));
+        left = nds ? NdsPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
+        right = nds ? NdsPads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
         root.addView(left, padPlace(true));
         root.addView(right, padPlace(false));
+        if (nds) view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> ndsPlace());   // 3DECKER-NX: the DS's screens clear of the buttons
+        if (nds) view.setOnTouchListener(this::ndsTouch);
         setContentView(root);
         immersive();
 
@@ -109,7 +145,9 @@ public final class GbaActivity extends ComponentActivity {
             @Override public void onFirstFrame() { loaded = true; }
             @Override public void onError(int code) {
                 Log.w(TAG, "LibretroDroid error " + code);
-                fail(code == GLRetroView.ERROR_LOAD_GAME ? Lang.any(GbaActivity.this, "This file could not be read as a Game Boy game.")
+                if (nds) fail(code == GLRetroView.ERROR_LOAD_GAME ? Lang.any(GbaActivity.this, "This file could not be read as a Nintendo DS game.")
+                        : Lang.format(GbaActivity.this, "The Nintendo DS emulator stopped (error {}).", code));
+                else fail(code == GLRetroView.ERROR_LOAD_GAME ? Lang.any(GbaActivity.this, "This file could not be read as a Game Boy game.")
                         : Lang.format(GbaActivity.this, "The Game Boy emulator stopped (error {}).", code));
             }
         });
@@ -122,7 +160,166 @@ public final class GbaActivity extends ComponentActivity {
         };
         GbaBridge.listen(this, left, pads);
         GbaBridge.listen(this, right, pads);
-        Log.i(TAG, "started " + (advance ? "GBA" : "GB/GBC") + " game, " + rom.length + " bytes");
+        Log.i(TAG, "started " + (nds ? "NDS" : advance ? "GBA" : "GB/GBC") + " game");
+    }
+
+    // ---- 3DECKER-NX: Nintendo DS ----
+
+    private static final String NDS_SCREENS = "nds_screens";   // this process's own preferences: the screens' layout the player chose last
+
+    /** melonDS DS's layout of the two screens in its picture: one above the other (portrait and landscape alike, between the buttons), or side by side */
+    private String ndsLayout() {
+        return side ? (swap ? "right-left" : "left-right") : (swap ? "bottom-top" : "top-bottom");
+    }
+
+    /**
+     * melonDS DS's options (its core option keys and values, v1.4.0): a DS, started straight into the game; the player's own BIOS and firmware from nds/system
+     * when they are all there, else melonDS's FreeBIOS; the software renderer (the only one this build has) on its own thread; the JIT; the touch screen by
+     * the pointer (a finger), no cursor drawn; no Wi-Fi; one screen layout, the menu's
+     */
+    private Variable[] ndsVariables() {
+        return new Variable[] {
+                new Variable("melonds_console_mode", "ds", null),
+                new Variable("melonds_boot_mode", "direct", null),
+                new Variable("melonds_sysfile_mode", "native", null),
+                new Variable("melonds_render_mode", "software", null),
+                new Variable("melonds_threaded_renderer", "enabled", null),
+                new Variable("melonds_jit_enable", "enabled", null),
+                new Variable("melonds_touch_mode", "touch", null),
+                new Variable("melonds_show_cursor", "disabled", null),
+                new Variable("melonds_network_mode", "disabled", null),
+                new Variable("melonds_number_of_screen_layouts", "1", null),
+                new Variable("melonds_screen_layout1", ndsLayout(), null),
+        };
+    }
+
+    /** The screens' layout from the pause menu: given to the core (it takes it at its next frame) and kept */
+    private void ndsScreens(boolean newSwap, boolean newSide) {
+        swap = newSwap;
+        side = newSide;
+        getSharedPreferences(NDS_SCREENS, MODE_PRIVATE).edit().putBoolean("swap", swap).putBoolean("side", side).apply();
+        if (view != null) view.updateVariables(new Variable("melonds_screen_layout1", ndsLayout(), null));
+        ndsPlace();   // the picture's shape changes with side by side
+    }
+
+    private RectF ndsViewport;   // the part of the view the DS's screens were last given (ndsPlace)
+
+    /**
+     * The DS's two screens placed clear of the on-screen buttons (in the bottom corners, padPlace): either between the two halves at the full height, or
+     * above them at the full width, whichever shows the screens larger (phone test, Galaxy Z Fold6 inner screen 2160 x 1856: stacked screens centred on
+     * the whole view had L, R and + over the bottom screen's edges; side by side sat low, under - , L and R). LibretroDroid's viewport is a part of the
+     * view in 0..1 units, from the top left; the picture keeps its shape inside it, and a touch is read where the picture is drawn
+     */
+    private void ndsPlace() {
+        if (view == null) return;
+        float w = view.getWidth(), h = view.getHeight();
+        if (w <= 0 || h <= 0) return;
+        float pad = padPlace(true).width, gap = 16 * getResources().getDisplayMetrics().density;
+        float aspect = side ? 512f / 192f : 256f / 384f;   // melonDS DS's picture: both screens, no gap between them
+        float betweenW = Math.max(0, w - 2 * pad), aboveH = Math.max(0, h - pad - gap);
+        float between = Math.min(betweenW, h * aspect), above = Math.min(w, aboveH * aspect);   // the picture's width either way
+        RectF vp = between >= above ? new RectF(pad / w, 0f, 1f - pad / w, 1f) : new RectF(0f, 0f, 1f, aboveH / h);
+        ViewportAlignment align = between >= above ? ViewportAlignment.CENTER : ViewportAlignment.TOP;
+        if (vp.equals(ndsViewport)) return;
+        ndsViewport = vp;
+        view.setViewportAlignment(align);
+        view.setViewport(vp);
+    }
+
+    private static final long NDS_MIN_TOUCH_MS = 50;   // three of the DS's frames
+    private long ndsDownAt;
+    private int ndsTouches;
+
+    /**
+     * A touch on the DS's screen lasts at least NDS_MIN_TOUCH_MS: GLRetroView lifts the pointer at once on ACTION_UP, and a tap shorter than a frame
+     * (phone test: a 50 ms tap) was never seen by the core. A quick tap's ACTION_UP is handed to the view that much later (unless another touch began).
+     * ACTION_CANCEL lifts it too (GLRetroView ignores it and the stylus stayed down)
+     */
+    private boolean ndsTouch(View v, MotionEvent e) {
+        int a = e.getActionMasked();
+        if (a == MotionEvent.ACTION_DOWN) { ndsDownAt = e.getEventTime(); ndsTouches++; return false; }
+        if (a != MotionEvent.ACTION_UP && a != MotionEvent.ACTION_CANCEL) return false;
+        long held = e.getEventTime() - ndsDownAt;
+        if (held >= NDS_MIN_TOUCH_MS && a == MotionEvent.ACTION_UP) return false;
+        MotionEvent up = MotionEvent.obtain(e);
+        up.setAction(MotionEvent.ACTION_UP);
+        int touch = ndsTouches;
+        v.postDelayed(() -> {
+            if (touch == ndsTouches && view != null) view.onTouchEvent(up);
+            up.recycle();
+        }, Math.max(0, NDS_MIN_TOUCH_MS - held));
+        return true;
+    }
+
+    /** Where a .zip's DS game is unpacked: the app's cache, one game at a time (the core has read it whole once the game starts) */
+    private File ndsUnpacked() { return new File(getCacheDir(), "nds-game"); }
+
+    /** A document's descriptor, open while the game starts: its /proc/self/fd path is the game's path for LibretroDroid (ndsGame) */
+    private ParcelFileDescriptor ndsDoc;
+
+    /**
+     * The DS game's path for LibretroDroid, which reads it whole into native memory when the game starts: a plain file's own path; a document's
+     * /proc/self/fd/N path while its descriptor stays open (when this process can open it again by that path: the app's All files access); else, as for a
+     * .zip's first .nds entry, a copy in the app's cache. Null when there is no DS game
+     */
+    private String ndsGame(String file) throws IOException {
+        File cache = ndsUnpacked();
+        File[] old = cache.listFiles();
+        if (old != null) for (File f : old) //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        boolean content = path.startsWith("content://");
+        if (path.toLowerCase(Locale.ROOT).endsWith(".zip")) {
+            try (InputStream raw = content ? getContentResolver().openInputStream(Uri.parse(path)) : new FileInputStream(path)) {
+                if (raw == null) return null;
+                try (ZipInputStream z = new ZipInputStream(raw)) {
+                    for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                        if (e.isDirectory() || !GbaFiles.ndsGame(e.getName())) continue;
+                        return copyToCache(z, new File(e.getName()).getName()).getAbsolutePath();
+                    }
+                }
+            }
+            return null;
+        }
+        if (!content) {
+            File f = new File(path);
+            return f.isFile() && f.length() > 0x200 ? f.getAbsolutePath() : null;   // a DS game's header alone is 0x200 bytes
+        }
+        String n = file != null && GbaFiles.ndsGame(file) ? file : "game.nds";
+        ParcelFileDescriptor fd = getContentResolver().openFileDescriptor(Uri.parse(path), "r");
+        if (fd == null) return null;
+        long size = fd.getStatSize();
+        if (size >= 0 && size <= 0x200) { fd.close(); return null; }
+        if (size > 0x200) {
+            String proc = "/proc/self/fd/" + fd.getFd();
+            boolean opens;
+            try (InputStream probe = new FileInputStream(proc)) { opens = probe.read() >= 0; }
+            catch (IOException | RuntimeException e) { opens = false; }
+            if (opens) { ndsDoc = fd; return proc; }
+            Log.i(TAG, "DS game: its document cannot be opened by path, copying it to the cache");
+        }
+        fd.close();   // no size (a stream, not a file) or not openable by path: read it into the cache
+        try (InputStream raw = getContentResolver().openInputStream(Uri.parse(path))) {
+            if (raw == null) return null;
+            return copyToCache(raw, n).getAbsolutePath();
+        }
+    }
+
+    private File copyToCache(InputStream in, String fileName) throws IOException {
+        File cache = ndsUnpacked();
+        //noinspection ResultOfMethodCallIgnored
+        cache.mkdirs();
+        File out = new File(cache, fileName.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1F]", "_"));
+        long total = 0;
+        try (FileOutputStream o = new FileOutputStream(out)) {
+            byte[] b = new byte[1 << 16];
+            for (int n; (n = in.read(b)) > 0; ) {
+                o.write(b, 0, n);
+                total += n;
+                if (total > (1L << 30)) throw new IOException("larger than any DS game");
+            }
+        }
+        if (total <= 0x200) throw new IOException("too small for a DS game");
+        return out;
     }
 
     private boolean portrait() {
@@ -143,7 +340,7 @@ public final class GbaActivity extends ComponentActivity {
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         if (view == null) return;
-        view.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);
+        if (!nds) view.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);   // a DS game: ndsPlace, at the next layout
         left.setLayoutParams(padPlace(true));
         right.setLayoutParams(padPlace(false));
     }
@@ -195,9 +392,13 @@ public final class GbaActivity extends ComponentActivity {
         return tmp.renameTo(f);
     }
 
-    /** The battery save to its file (a game without one has none); called on the main thread: the core is locked while it is read */
+    /**
+     * The battery save to its file (a game without one has none); called on the main thread: the core is locked while it is read. Never once the screen is
+     * destroyed: GLRetroView ends LibretroDroid's session at ON_DESTROY, which reaches it before onDestroy runs, and serializeSRAM on that ended session
+     * read a freed core (phone test 2026-12-22: SIGSEGV at 0x68 in LibretroDroid::serializeSRAM on Close game). onPause, always before, has saved it
+     */
     private void saveBattery() {
-        if (!loaded || view == null) return;
+        if (!loaded || view == null || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.CREATED)) return;
         try { writeFile(saveFile, view.serializeSRAM(false)); } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
     }
 
@@ -207,7 +408,12 @@ public final class GbaActivity extends ComponentActivity {
     }
 
     @Override protected void onDestroy() {
-        saveBattery();
+        if (ndsDoc != null) { try { ndsDoc.close(); } catch (IOException ignored) { } ndsDoc = null; }
+        if (nds && isFinishing()) {   // a .zip's DS game unpacked for this game: the core read it whole at the start
+            File[] l = ndsUnpacked().listFiles();
+            if (l != null) for (File f : l) //noinspection ResultOfMethodCallIgnored
+                f.delete();
+        }
         super.onDestroy();
         // LibretroDroid's session and the core belong to this process: it ends with the game, so the next game starts in a fresh one
         if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid());
@@ -236,27 +442,24 @@ public final class GbaActivity extends ComponentActivity {
         menuOpen = true;
         pauseGame(true);
         boolean hasState = stateFile.isFile();
-        String[] items = {
-                Lang.any(this, "Resume"),
-                Lang.any(this, "Save state"),
-                hasState ? Lang.any(this, "Load state") : Lang.any(this, "Load state (none yet)"),
-                fast ? Lang.any(this, "Normal speed") : Lang.any(this, "Fast forward"),
-                padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons"),
-                Lang.any(this, "Restart game"),
-                Lang.any(this, "Report this game"),
-                Lang.any(this, "Close game"),
-        };
-        new dev.peanuts.ui.Sheet(this).setTitle(name).setItems(items, (d, w) -> {
-            switch (w) {
-                case 1: saveState(); break;
-                case 2: if (hasState) loadState(); break;
-                case 3: fast = !fast; view.setFrameSpeed(fast ? 2 : 1); break;
-                case 4: showPads(padsHidden); break;
-                case 5: if (loaded) view.reset(false); break;
-                case 6: startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity").putExtra("console", OtherGames.GBA).putExtra("name", name)); break;
-                case 7: finish(); break;
-                default: break;
-            }
+        List<String> items = new ArrayList<>();
+        List<Runnable> acts = new ArrayList<>();
+        items.add(Lang.any(this, "Resume")); acts.add(null);
+        items.add(Lang.any(this, "Save state")); acts.add(this::saveState);
+        items.add(hasState ? Lang.any(this, "Load state") : Lang.any(this, "Load state (none yet)")); acts.add(() -> { if (hasState) loadState(); });
+        items.add(fast ? Lang.any(this, "Normal speed") : Lang.any(this, "Fast forward")); acts.add(() -> { fast = !fast; view.setFrameSpeed(fast ? 2 : 1); });
+        if (nds) {   // 3DECKER-NX: the DS's two screens
+            items.add(Lang.any(this, "Swap screens")); acts.add(() -> ndsScreens(!swap, side));
+            items.add(side ? Lang.any(this, "Screens one above the other") : Lang.any(this, "Screens side by side")); acts.add(() -> ndsScreens(swap, !side));
+        }
+        items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
+        items.add(Lang.any(this, "Restart game")); acts.add(() -> { if (loaded) view.reset(false); });
+        items.add(Lang.any(this, "Report this game")); acts.add(() -> startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity")
+                .putExtra("console", nds ? OtherGames.NDS : OtherGames.GBA).putExtra("name", name)));
+        items.add(Lang.any(this, "Close game")); acts.add(this::finish);
+        new dev.peanuts.ui.Sheet(this).setTitle(name).setItems(items.toArray(new String[0]), (d, w) -> {
+            Runnable r = w >= 0 && w < acts.size() ? acts.get(w) : null;
+            if (r != null) r.run();
         }).setOnDismissListener(d -> { menuOpen = false; if (!isFinishing()) pauseGame(false); }).show();
     }
 

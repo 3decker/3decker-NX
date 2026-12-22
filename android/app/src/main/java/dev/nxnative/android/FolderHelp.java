@@ -51,7 +51,9 @@ final class FolderHelp {
                 : "\n\nThere are " + s.archives + " compressed file(s) (.zip, .rar or .7z). Extract them first: inside there should be an NSP, XCI or the game's folder.");
         if (s.otherConsole > 0) b.append(es ? "\n\nHay " + s.otherConsole + " juego(s) de otra consola (3DS, GameCube, Wii o Wii U). Esos se abren en Consolas, con el botón de su consola."
                 : "\n\nThere are " + s.otherConsole + " game(s) for another console (3DS, GameCube, Wii or Wii U). Those open under Consoles, with their console's button.");
-        if (s.ds > 0) b.append(es ? "\n\nLos juegos de Nintendo DS (.nds) no corren en esta app." : "\n\nNintendo DS games (.nds) do not run in this app.");
+        if (s.ds > 0) b.append(Nds.present()   // 3DECKER-NX: the app plays them, from All consoles
+                ? (es ? "\n\nLos juegos de Nintendo DS (.nds) se agregan en Todas las consolas, en Carpetas de juegos de Nintendo DS." : "\n\nNintendo DS games (.nds) are added under All consoles, in Nintendo DS games folders.")
+                : es ? "\n\nLos juegos de Nintendo DS (.nds) no corren en esta app." : "\n\nNintendo DS games (.nds) do not run in this app.");
         if (s.switchFiles == 0) b.append(es ? "\n\nTambién puedes elegir la carpeta de un juego ya extraído o su archivo .nup."
                 : "\n\nYou can also pick an already extracted game's folder or its .nup file.");
         return b.toString();

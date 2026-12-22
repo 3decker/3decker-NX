@@ -1,5 +1,5 @@
-"""3DECKER-NX 1.7.0: All consoles' swipe between consoles and Console order (ConsoleSwipe, AllGamesActivity), and Game Boy games (Gba, GbaFiles,
-OtherGames.GBA, android/gbalib). The plain-Java parts on a JVM (skipped without a JDK); static checks that the swipe stays out of the chips' row and the
+"""3DECKER-NX 1.7.0: All consoles' swipe between consoles and Console order (ConsoleSwipe, AllGamesActivity), Game Boy games (Gba, GbaFiles,
+OtherGames.GBA, android/gbalib) and Nintendo DS games (Nds, OtherGames.NDS, android/ndslib, on the Game Boy's screen). The plain-Java parts on a JVM (skipped without a JDK); static checks that the swipe stays out of the chips' row and the
 search box, says the console to TalkBack and follows Motion, that ConsoleSwipe's keys are the app's, and that the Game Boy engine is wired into the build,
 the release checks and the licenses."""
 import re
@@ -26,8 +26,10 @@ class Static(unittest.TestCase):
         all_games = read(NX / 'AllGamesActivity.java')
         other = read(NX / 'OtherGames.java')
         self.assertIn('SWITCH = "switch", SWITCH2 = "switch2", FAVORITES = "favorites"', all_games)
-        self.assertIn('GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba"', other)
-        self.assertEqual(re.findall(r'"([^"]+)"', keys), ['switch', 'switch2', 'gc', 'wiiu', '3ds', 'gba'])
+        self.assertIn('GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds"', other)
+        self.assertEqual(re.findall(r'"([^"]+)"', keys), ['switch', 'switch2', 'gc', 'wiiu', '3ds', 'gba', 'nds'])
+        self.assertIn('CONSOLE = "nds"', read(NX / 'Nds.java'))
+        self.assertIn('NDS = "nds"', read(NX / 'ConsoleIntro.java'))
         self.assertIn('FAVORITES = "favorites"', swipe)
 
     def test_swipe_leaves_scrolls_and_taps_alone(self):
@@ -58,6 +60,47 @@ class Static(unittest.TestCase):
             self.assertIn(n, about)
         for f in ('mgba-MPL-2.0.txt', 'mgba-blip_buf-LGPL-2.1.txt', 'mgba-inih-BSD-3.txt', 'oboe-Apache-2.0.txt', 'libretro-common-MIT.txt'):
             self.assertTrue((SRC / 'main/assets/licenses' / f).is_file(), f)
+
+    def test_nintendo_ds_wired(self):
+        gradle = read(REPO / 'android/app/build.gradle')
+        self.assertIn("new File(projectDir, '../ndslib/nds-melonds.aar')", gradle)
+        self.assertIn('def nxNds = nxGba && nxNdsAar.isFile()', gradle)   # the DS runs on the Game Boy's screen and libraries
+        self.assertIn("nxNds ? 'src/nds/java' : 'src/nonds/java'", gradle)
+        self.assertIn("buildConfigField 'boolean', 'NX_NDS'", gradle)
+        for d in ('nds', 'nonds'):   # the same NdsPads either way, so GbaActivity builds without the DS too
+            self.assertIn('static RadialGamePad left(Context c, String select, String menu)', read(SRC / d / 'java/dev/nxnative/android/NdsPads.java'))
+        screen = read(SRC / 'gba/java/dev/nxnative/android/GbaActivity.java')
+        self.assertIn('NDS_CORE = "libmelondsds_libretro_android.so"', screen)
+        self.assertIn('new Variable("melonds_touch_mode", "touch", null)', screen)   # a finger on the bottom screen is the stylus
+        self.assertIn('new Variable("melonds_network_mode", "disabled", null)', screen)
+        self.assertIn('data.setGameFilePath(game);', screen)   # read by path in native code, not through the Java heap
+        self.assertIn('getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.CREATED)', screen)   # no SRAM read after LibretroDroid's session ended
+        self.assertNotIn('protected void onDestroy() {\n        saveBattery();', screen)
+        self.assertIn('NDS_MIN_TOUCH_MS', screen)   # a quick tap lasts a frame or more
+        self.assertIn('view.setViewport(vp);', screen)   # the screens clear of the buttons
+        self.assertNotIn('data.setGameVirtualFiles(', screen)   # LibretroDroid 0.14.0's descriptor path double-closes it: fdsan aborts :retro
+        self.assertIn('.putExtra("console", nds ? OtherGames.NDS : OtherGames.GBA)', screen)
+        self.assertIn('nintendo-ds\tall\tlibmelondsds_libretro_android.so', read(REPO / 'tools/release/expected_libs.tsv'))
+        self.assertIn("android\\ndslib\\nds-melonds.aar", read(REPO / 'tools/release/release.ps1'))
+        self.assertIn('"melonDS DS"', read(SRC / 'main/java/dev/peanuts/ui/AboutData.java'))
+        self.assertTrue((SRC / 'main/assets/licenses/melondsds-LICENSE.txt').is_file())
+        self.assertIn('Nintendo_-_Nintendo_DS', read(NX / 'GameArt.java'))
+        self.assertIn('OtherGames.NDS.equals(k)', read(NX / 'EmuReportActivity.java'))
+        sheet = read(NX / 'ConsolesSheet.java')
+        self.assertIn('else if (OtherGames.NDS.equals(g.console)) d0++; else t0++;', sheet)   # a DS game is not counted as a 3DS one
+
+    def test_nintendo_ds_pins_match(self):
+        readme = read(REPO / 'android/ndslib/README.md')
+        script = read(REPO / 'android/ndslib/build_nds.ps1')
+        commits = re.findall(r"Commit = '([0-9a-f]{40})'", script)
+        self.assertEqual(len(commits), 13)
+        for commit in commits:
+            self.assertIn(commit, readme)
+        self.assertNotIn('buildbot', script.lower())
+        self.assertIn('-DFETCHCONTENT_FULLY_DISCONNECTED=ON', script)   # the build fetches nothing of its own
+        ignore = read(REPO / 'android/ndslib/.gitignore')
+        self.assertIn('*.aar', ignore)
+        self.assertIn('project/nds/jniLibs/', ignore)
 
     def test_pins_match(self):
         readme = read(REPO / 'android/gbalib/README.md')

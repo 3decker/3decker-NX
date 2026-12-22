@@ -81,7 +81,7 @@ final class ConsolesSheet {
         final MainActivity a;
         final Dialog d;
         final List<Console> consoles = new ArrayList<>();
-        Console switch1, switch2, gc, wiiu, n3ds, gba, all;
+        Console switch1, switch2, gc, wiiu, n3ds, gba, nds, all;
         int selected;
         LinearLayout continueRow, panel, buttons;
         TextView continueLabel, continueName, panelTitle;
@@ -104,7 +104,9 @@ final class ConsolesSheet {
                     () -> ConsoleIntro.open(a, ConsoleIntro.N3DS, () -> N3ds.open(a)), null, () -> N3ds.openSettings(a)));
             if (Gba.present()) consoles.add(gba = new Console("Game Boy", R.drawable.ic_gameboy, 0xFF9BBC0F, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.GBA, () -> Gba.open(a)), null, null));   // 3DECKER-NX: the app's own screen; its folders are on All consoles
-            if (gc != null || wiiu != null || n3ds != null || gba != null)
+            if (Nds.present()) consoles.add(nds = new Console("Nintendo DS", R.drawable.ic_nds, 0xFFE86A8E, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.NDS, () -> Nds.open(a)), null, null));   // 3DECKER-NX: the Game Boy's screen with melonDS DS; its folders are on All consoles
+            if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null)
                 consoles.add(all = new Console("All consoles", R.drawable.ic_all_consoles, GREEN, false, () -> AllGamesActivity.open(a), () -> AllGamesActivity.openAdd(a), null));
             selected = consoles.size() > 1 ? 1 : 0;   // the first console that is not this one
             for (Console c : consoles) c.loading = c != switch1;
@@ -437,7 +439,7 @@ final class ConsolesSheet {
             if (consoles.size() == 1) return;
             Context app = a.getApplicationContext();
             new Thread(() -> {
-                int s2Count = UNKNOWN, gcCount = UNKNOWN, wiiuCount = UNKNOWN, n3dsCount = UNKNOWN, gbaCount = UNKNOWN;
+                int s2Count = UNKNOWN, gcCount = UNKNOWN, wiiuCount = UNKNOWN, n3dsCount = UNKNOWN, gbaCount = UNKNOWN, ndsCount = UNKNOWN;
                 Last best = last;
                 if (switch2 != null) {
                     List<AllGamesActivity.S2Game> s2 = AllGamesActivity.s2Games(app);
@@ -448,13 +450,14 @@ final class ConsolesSheet {
                         best = new Last("Switch 2", g.name, g.used, () -> a.startActivity(i));
                     }
                 }
-                if (gc != null || wiiu != null || n3ds != null || gba != null) {
+                if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null) {
                     List<OtherGames.Game> games = OtherGames.scan(app);
-                    int g0 = 0, w0 = 0, t0 = 0, b0 = 0;
+                    int g0 = 0, w0 = 0, t0 = 0, b0 = 0, d0 = 0;
                     for (OtherGames.Game g : games) {
-                        if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else t0++;
+                        if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else if (OtherGames.NDS.equals(g.console)) d0++; else t0++;
                     }
                     if (gba != null) gbaCount = Gba.folders(app).isEmpty() ? UNKNOWN : b0;
+                    if (nds != null) ndsCount = Nds.folders(app).isEmpty() ? UNKNOWN : d0;
                     java.io.File ext = app.getExternalFilesDir(null);
                     // a list the emulator has never written (it was never opened) is not known; 3DS games installed from a .cia are not in its folder, so none found is not known either
                     if (gc != null) gcCount = ext != null && new java.io.File(ext, "dolphin/Config/Dolphin.ini").isFile() ? g0 : UNKNOWN;
@@ -464,11 +467,12 @@ final class ConsolesSheet {
                     for (OtherGames.Game g : games) {
                         AllGamesPlay.Entry p = played.get(g.console + ":" + g.path);
                         if (p == null || p.last <= 0 || best != null && p.last <= best.at) continue;
-                        String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy" : "3DS";
+                        String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy"
+                                : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : "3DS";
                         best = new Last(word, g.name, p.last, () -> OtherGames.start(a, g));
                     }
                 }
-                final int s2n = s2Count, gcn = gcCount, wun = wiiuCount, tdn = n3dsCount, gbn = gbaCount;
+                final int s2n = s2Count, gcn = gcCount, wun = wiiuCount, tdn = n3dsCount, gbn = gbaCount, dsn = ndsCount;
                 final Last found = best;
                 a.runOnUiThread(() -> {
                     if (!d.isShowing()) return;
@@ -477,6 +481,7 @@ final class ConsolesSheet {
                     set(wiiu, wun);
                     set(n3ds, tdn);
                     set(gba, gbn);
+                    set(nds, dsn);
                     if (all != null) {
                         int total = 0;
                         boolean known = false;

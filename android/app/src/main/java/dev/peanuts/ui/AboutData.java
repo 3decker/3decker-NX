@@ -81,6 +81,7 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"RadialGamePad", "The Game Boy's on-screen buttons, by Filippo Scognamiglio", "GPL-3.0-or-later", GPL},   // 3DECKER-NX
             {"Oboe (in LibretroDroid)", "The Game Boy's sound output", "Apache-2.0", A + "oboe-Apache-2.0.txt"},   // 3DECKER-NX
             {"libretro-common (in LibretroDroid)", "File helpers", "MIT", A + "libretro-common-MIT.txt"},   // 3DECKER-NX
+            {"melonDS DS", "Nintendo DS games, by Jesse Talavera-Greenberg, around melonDS by the melonDS team (with the projects listed in its license file)", "GPL-3.0-or-later", A + "melondsds-LICENSE.txt"},   // 3DECKER-NX
             {"Turnip (Mesa)", "The bundled GPU drivers", "MIT", A + "mesa-turnip-MIT.txt"},   // 3DECKER-NX
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", T + "dm/third_party/fidelityfx-fsr1/LICENSE.txt"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", T + "dm/third_party/libadrenotools/LICENSE"},

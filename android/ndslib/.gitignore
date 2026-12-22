@@ -1,0 +1,7 @@
+*.aar
+melondsds-LICENSE.txt
+project/.gradle/
+project/build/
+project/*/build/
+project/nds/jniLibs/
+project/local.properties

@@ -157,7 +157,7 @@ function ApkName($fl) { if ($fl -eq 'standard') { "3decker-nx-$Version.apk" } el
 if (-not $SkipBuild) {
   # 3DECKER-NX: an engine whose AAR or generated module is missing is left out of the APK without an error (android/app/build.gradle, settings.gradle)
   Step 'Engines present'
-  foreach ($aar in 'android\gclib\dolphin-gc.aar', 'android\wiiulib\cemu-wiiu.aar', 'android\3dslib\azahar-3ds.aar', 'android\gbalib\libretrodroid.aar', 'android\gbalib\radialgamepad.aar', 'android\gbalib\gba-mgba.aar') {   # 3DECKER-NX: Game Boy's three (android/gbalib/build_gba.ps1)
+  foreach ($aar in 'android\gclib\dolphin-gc.aar', 'android\wiiulib\cemu-wiiu.aar', 'android\3dslib\azahar-3ds.aar', 'android\gbalib\libretrodroid.aar', 'android\gbalib\radialgamepad.aar', 'android\gbalib\gba-mgba.aar', 'android\ndslib\nds-melonds.aar') {   # 3DECKER-NX: Game Boy's three (android/gbalib/build_gba.ps1), Nintendo DS's (android/ndslib/build_nds.ps1)
     if (-not (Test-Path (Join-Path $root $aar))) { Fail "$aar is missing: that engine would be left out of every APK (its README says how to make it)" }
     Ok $aar
   }
