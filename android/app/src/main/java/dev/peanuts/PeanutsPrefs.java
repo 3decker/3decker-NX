@@ -110,6 +110,13 @@ public final class PeanutsPrefs {
         of(c).edit().putBoolean("tap_plays", on).apply();
         c.getSharedPreferences("s2_launcher", Context.MODE_MULTI_PROCESS).edit().putBoolean("tdx_tap_plays", on).apply();
     }
+    /** 3DECKER-NX: at the launcher's start, the Switch 2 side's copy made equal to this one when they differ: a choice made before the mirroring (or a lost write)
+     *  left S2 on the old behaviour until the switch was toggled again */
+    public static void mirrorTapPlays(Context c) {
+        boolean on = tapPlays(c);
+        SharedPreferences s2 = c.getSharedPreferences("s2_launcher", Context.MODE_MULTI_PROCESS);
+        if (s2.getBoolean("tdx_tap_plays", false) != on || !s2.contains("tdx_tap_plays")) s2.edit().putBoolean("tdx_tap_plays", on).apply();
+    }
     public static void directNsp(Context c, boolean on) { of(c).edit().putBoolean("direct_nsp", on).apply(); }
 
     /** Settings › Library › Build folder: null (default) = beside the game, today's behaviour. A folder the user picked, on the phone or an SD card,
