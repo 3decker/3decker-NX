@@ -49,25 +49,22 @@ upstream edit rows are needed for new changes. Leave the `PEANUTS` comments alre
 
 ## Verification checklist (mandatory before marking anything done)
 
-- [ ] **Booted on a real device**, not just "it compiles" or "the build succeeded." Name the device, the GPU driver
+- [ ] **Booted on a real device**, not just "it builds." Name the device, the GPU driver
       (system or Turnip + version), the title, and its build ID as reported in the log.
 - [ ] **Pack build vs. profile build checked**, for anything touching version handling: is the dump's build *listed*
       in `game.tsv`, and if so is it the *package* build (fast targeted shader scan) or a different listed one
-      (slower full scan, not a bug)? A build not listed at all is a real gap (Dragon Quest III HD-2D Remake is the
-      live example) — say which case you're in, don't conflate them.
+      (slower full scan, not a bug)? A build not listed at all is a real gap — say which case you're in.
 - [ ] **Companion loads and reads correctly**, if the change touches companion code: confirm with an actual gameplay
       state (not just the standby page) when the change could affect live reads. Also confirm the companion's own
-      `build_ids` actually cover the pack build you tested — a companion can support fewer builds than the pack
-      profile (Mario Kart 8 Deluxe's 4.0.0-only companion against a 4.0.0/4.0.1 pack is the live example).
+      `build_ids` cover the pack build you tested — a companion can support fewer builds than the pack profile.
 - [ ] **Frame rate / crash status checked**, not assumed, for anything that could regress performance or stability:
       state the number or the "no crash in N seconds" window actually observed, with what that's based on (watched
       live, or how long a log/recording covers).
 - [ ] **Driver coverage stated.** If only the system driver was tried, or only Turnip, say so — don't imply both were
       checked when they weren't.
 - [ ] **A native crash is symbolicated**, not guessed at: `llvm-addr2line -f -C -e <unstripped libnxhost_<id>.so>
-      <pc offset>` — note it is `libnxhost_<id>.so`, not `libnxlaunch.so`, for a companion-side crash too, since
-      `dm/peanuts/` and the runtime are linked into the host. Match the symbol file to the exact build that produced
-      the log, before proposing a fix.
+      <pc offset>` — `libnxhost_<id>.so`, not `libnxlaunch.so`, for a companion-side crash too (`dm/peanuts/` and the
+      runtime are linked into the host). Match the symbol file to the exact build that produced the log.
 
 ## Hard rules — never do these
 
@@ -77,10 +74,9 @@ upstream edit rows are needed for new changes. Leave the `PEANUTS` comments alre
 - Never publish or distribute a shader library, pack, or `.nup` — these are derived directly from someone's own game
   files and redistributing them is redistributing that game's assets.
 - Never add anything that asks for keys/games, explains how to obtain them, or links to a site that provides them.
-- Never send a contribution derived from this project toward Eden's upstream (the Eden emulator) — that project bans
-  AI-assisted contributions, which is exactly why Eden Duo's companion runtime (and this port of it) stays private.
-  Keep that boundary; don't assume work done here is upstream-portable to Eden itself. (Banana Native's own upstream
-  has no such restriction and does accept AI-assisted PRs — don't conflate the two upstreams' policies.)
+- Never send a contribution derived from this project toward Eden's upstream (the Eden emulator): it bans
+  AI-assisted contributions, which is why Eden Duo's companion runtime (and this port of it) stays private. Banana
+  Native's upstream does accept AI-assisted PRs — don't conflate the two policies.
 - Never install, uninstall, or overwrite a build on someone else's device without saying the package name and size
   first and getting an explicit go-ahead; never touch their existing (non-test) install without being told to.
 - Never carry a fixed/hardcoded address or offset across a game build without checking its build ID gate first.
@@ -93,7 +89,7 @@ upstream edit rows are needed for new changes. Leave the `PEANUTS` comments alre
 
 - Small, single-concern, independently verifiable. A large speculative change is hard to review.
 - Commit message states the symptom, the cause, the fix, and what was checked on-device — cite the evidence (log
-  line, crash address + symbol, frame-rate number, screenshot filename), don't just assert it works.
+  line, crash address + symbol, frame-rate number, screenshot filename).
 - Commit and push only when explicitly asked. `origin` is a local bare repo; the GitHub repository is private and
   only the owner pushes to it.
 - **No AI attribution:** never add a `Co-Authored-By`, `Signed-off-by`, `Assisted-by` or "Generated with" line naming
@@ -101,12 +97,12 @@ upstream edit rows are needed for new changes. Leave the `PEANUTS` comments alre
 - **No private data:** no LAN or adb addresses, home or mount paths, work-folder paths, or personal e-mails in any
   committed file or message; use placeholders (`<work dir>`, `<device ip>`).
 - `sh peanuts/scripts/check-publish.sh` must print "clean" before any push.
-- Run `sh peanuts/scripts/install-hooks.sh` once in every clone (worktrees share its hooks): the `commit-msg` and `pre-push` hooks then refuse an AI trailer and run `check-publish.sh` on every push, so the rules above are checked, not only read. `CLAUDE.md` at the root links to this file and `CLAUDE.md` here to the `AGENTS.md` beside it, for agents that read only that name; the repository-wide notes are in `AGENTS.md` at the root. A Windows checkout with `core.symlinks=false` gets a one-line text file holding the target path instead of the link: open that path yourself.
+- Run `sh peanuts/scripts/install-hooks.sh` once in every clone (worktrees share its hooks): the `commit-msg` and `pre-push` hooks then refuse an AI trailer and run `check-publish.sh` on every push. Each `CLAUDE.md` links to the `AGENTS.md` beside it; with `core.symlinks=false` (Windows) the link is a one-line file naming its target: open that path.
 
 ## Each game's history (changes/)
 
 Every change that affects a game (a profile, a fix, speed, graphics, sound, controls, crashes) adds a fragment in the same commit:
-`python -I tools/history/history.py new` (it asks for the games, the kind, the status and the text in Spanish, Portuguese and English), then
+`python -I tools/history/history.py new` (it asks for the games, kind, status and the text in Spanish, Portuguese and English), then
 `python -I tools/history/history.py check` and `build`. The app shows these on the game's page (Lo que se ha trabajado en este juego), so the text is
 for players: plain Spanish with tú, no other app's name, no switch names (`DM_*`), no commit hashes; a change not tried on a phone yet has the status
 "en prueba". A change with no game (the app itself) uses `games -`. Rules and format: `changes/README.md`.
