@@ -29,7 +29,7 @@ final class Shortcuts {
 
     /** The intent a shortcut for the game runs (a pinned shortcut needs an action) */
     static Intent intent(Context c, Game g) {
-        return new Intent(Intent.ACTION_MAIN).setClassName(c, FrontendLaunch.class.getName()).putExtra("title_id", g.titleId.toUpperCase(Locale.ROOT));
+        return ConsoleShortcuts.intent(c, ShortcutKeys.switchKey(g.titleId));   // 3DECKER-NX: ShortcutLaunch (one game at a time across consoles), then FrontendLaunch
     }
 
     static boolean supported(Context c) {

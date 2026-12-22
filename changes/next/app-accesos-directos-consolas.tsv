@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	284
+es	Ahora puedes crear un acceso directo en la pantalla de inicio para juegos de cualquier consola: en Todas las consolas, mantén presionado el juego y toca Agregar a la pantalla de inicio. El acceso directo abre el juego sin pasar por la app; si ya hay otro juego abierto, te lo dice y te ofrece volver a él.
+pt	Agora você pode criar um atalho na tela inicial para jogos de qualquer console: em Todos os consoles, mantenha o jogo pressionado e toque em Adicionar à tela inicial. O atalho abre o jogo sem passar pelo app; se outro jogo já estiver aberto, ele avisa e oferece voltar a ele.
+en	You can now add a home screen shortcut for games of any console: in All consoles, hold the game and tap Add to home screen. The shortcut opens the game without going through the app; if another game is already open, it says so and offers to go back to it.
+source	ShortcutLaunch / ConsoleShortcuts / ShortcutKeys, AllGamesActivity menu and page (#284)

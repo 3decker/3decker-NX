@@ -16,13 +16,23 @@ shortcut later starts the game directly if it is ready, or opens Home with that 
 build, keys, or firmware fonts.
 
 The shortcut's intent carries only the game's title ID, never a file path, and it is always explicit (it
-names `dev.nxnative.android.FrontendLaunch` directly, never a broad action another app could also answer).
-`FrontendLaunch` looks that title ID up again in the library's own list before doing anything, so a
-shortcut (or anything else that starts this exact component with an unknown title ID) can never reach a
-file outside the library. If the game or its pack is later moved, the shortcut keeps working: it follows
-the title ID's card, not a fixed path.
+names `dev.nxnative.android.ShortcutLaunch` directly, never a broad action another app could also answer;
+shortcuts pinned by earlier versions name `dev.nxnative.android.FrontendLaunch` and keep working).
+`ShortcutLaunch` is not exported (a pinned shortcut starts as the app itself); it checks that no other
+console's game is running, then hands the title ID to `FrontendLaunch`, which looks it up again in the
+library's own list before doing anything, so a shortcut can never reach a file outside the library. If the
+game or its pack is later moved, the shortcut keeps working: it follows the title ID's card, not a fixed path.
 
-Code: `android/app/src/main/java/dev/peanuts/launch/GameShortcuts.java`.
+Every other console's game gets the same from All consoles (hold the game, or its page: **Add to home
+screen**; report #284). Its shortcut carries only a key, the console and a hash (`ShortcutKeys`); the
+game's place (a path or a document URI) is kept by that key in the app's private preferences
+(`console_shortcuts`). `ShortcutLaunch` checks the game is still there (else All consoles opens on its
+console and says why), that no other game runs (the same game is brought back; another one: a sheet that
+offers to go back to it), and starts it as All consoles does. A Switch 2 game's shortcut has the same id
+as the one its own page pins, so one replaces the other.
+
+Code: `android/app/src/main/java/dev/peanuts/launch/GameShortcuts.java`,
+`android/app/src/main/java/dev/nxnative/android/ConsoleShortcuts.java`, `ShortcutLaunch.java`, `ShortcutKeys.java`.
 
 ## Dynamic shortcuts (last 3 played)
 
