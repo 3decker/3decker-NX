@@ -191,6 +191,10 @@
   {
    "version": "1.0.0",
    "date": "2026-12-16"
+  },
+  {
+   "version": "1.6.3",
+   "date": "-"
   }
  ],
  "games": {
@@ -1912,6 +1916,23 @@
   }
  },
  "entries": [
+  {
+   "id": "1.6.3-app-r8-apk-mas-chica",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ocupa unos 53 MB menos: el código Java se compacta al compilar (las tres versiones).",
+    "pt": "O app ocupa uns 53 MB a menos: o código Java é compactado na compilação (as três versões).",
+    "en": "The app is about 53 MB smaller: its Java code is shrunk at build time (all three versions)."
+   },
+   "area": "app"
+  },
   {
    "id": "1.6.2-minecraft-codigo-muy-grande",
    "version": "1.6.2",
