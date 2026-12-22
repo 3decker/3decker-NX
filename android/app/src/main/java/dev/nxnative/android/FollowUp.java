@@ -47,21 +47,30 @@ public final class FollowUp {
 
     static boolean hasReports(Context c) { return !URL.isEmpty() && !prefs(c).getString("reports", "").isEmpty(); }
 
-    /** A question for the notification: report number, title and the developer's words */
-    static final class Ask { final String n, title, text; Ask(String n, String title, String text) { this.n = n; this.title = title; this.text = text; } }
+    /** A question for the notification: report number, title and the developer's words; answer: the developer's answer to a question the player asked
+     *  (Ask the developer, AskDevForm), not a question about a report */
+    static final class Ask {
+        final String n, title, text; final boolean answer;
+        Ask(String n, String title, String text, boolean answer) { this.n = n; this.title = title; this.text = text; this.answer = answer; }
+    }
+
+    /** 3DECKER-NX (Ask the developer): the Worker's ask is the answer to the player's own question (its kind, or the category kept with it) */
+    static boolean isAnswer(org.json.JSONObject o, String[] kept) {
+        return AskDev.CATEGORY.equals(o.optString("kind")) || kept != null && kept.length > 3 && AskDev.CATEGORY.equals(kept[3]);
+    }
 
     /** FollowUpJob: the first question not answered, put aside or notified already; null when there is none (it is then marked notified, once) */
     static Ask newQuestion(Context c) {
         if (URL.isEmpty()) return null;
         SharedPreferences p = prefs(c);
         StringBuilder r = new StringBuilder();
-        java.util.Set<String> mine = new java.util.HashSet<>();
+        java.util.Map<String, String[]> mine = new java.util.HashMap<>();
         for (String l : p.getString("reports", "").split("\n")) {
             String[] f = l.split("\\|", -1);
             if (f.length < 3) continue;
             if (r.length() > 0) r.append(',');
             r.append(f[0]).append('.').append(f[1]);
-            mine.add(f[0]);
+            mine.put(f[0], f);
         }
         if (r.length() == 0) return null;
         String[] got = check(r.toString());
@@ -73,10 +82,10 @@ public final class FollowUp {
             for (int i = 0; i < asks.length(); i++) {
                 org.json.JSONObject o = asks.getJSONObject(i);
                 String n = String.valueOf(o.optInt("n")), id = String.valueOf(o.optLong("id"));
-                if (!mine.contains(n) || seen.contains(n + ":" + id) || told.contains(n + ":" + id)) continue;
+                if (!mine.containsKey(n) || seen.contains(n + ":" + id) || told.contains(n + ":" + id)) continue;
                 java.util.Set<String> t2 = new java.util.HashSet<>(told); t2.add(n + ":" + id);
                 p.edit().putStringSet("notified", t2).apply();
-                return new Ask(n, o.optString("title"), o.optString("text"));
+                return new Ask(n, o.optString("title"), o.optString("text"), isAnswer(o, mine.get(n)));
             }
         } catch (org.json.JSONException e) { /* nothing to tell */ }
         return null;
@@ -136,7 +145,11 @@ public final class FollowUp {
                     String[] f = byN.get(n);
                     if (f == null || seen.contains(n + ":" + id)) continue;
                     String title = o.optString("title"), text = o.optString("text");
-                    a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed()) show(a, n, f[1], f[2], f.length > 3 ? f[3] : null, id, title, text); });
+                    boolean answer = isAnswer(o, f);
+                    a.runOnUiThread(() -> {
+                        if (a.isFinishing() || a.isDestroyed()) return;
+                        if (answer) answer(a, n, f[1], id, title, text); else show(a, n, f[1], f[2], f.length > 3 ? f[3] : null, id, title, text);
+                    });
                     shown[0] = true;
                     return;   // one at a time: the next one shows at a later start
                 }
@@ -176,13 +189,46 @@ public final class FollowUp {
         sh.show();
     }
 
+    /** 3DECKER-NX (Ask the developer): the developer's answer to the player's question n, with a box to answer back (posted through /followup like a
+     *  report's answer). Answered, closed or opened on GitHub, that answer is not shown again; the developer's next one is */
+    static void answer(MainActivity a, String n, String key, String id, String title, String text) {
+        FollowUpJob.cancel(a, n);
+        dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
+        box.text(t(a, "The developer answered your question #{}:").replace("{}", n) + "\n" + title);
+        android.widget.TextView q = box.group(Ui.small(a, text));
+        q.setTextIsSelectable(true);
+        android.widget.EditText reply = new android.widget.EditText(a);
+        reply.setHint(t(a, "Your reply (optional)"));
+        reply.setMinLines(2); reply.setMaxLines(6);
+        reply.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        box.group(reply);
+        box.note(t(a, "Your reply is added to your public question on GitHub. Don't write personal data (email, phone)."));
+        dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
+        sh.setTitle(t(a, "Answer from the developer")).setView(box);
+        sh.setPositiveButton("Send", (d, w) -> send(a, n, key, id, Feedback.scrubWords(reply.getText().toString().trim(), 3000), null, true));
+        sh.setNeutralButton("See it", (d, w) -> { seen(a, n, id); a.openLink("https://github.com/" + Feedback.REPO + "/issues/" + n); });
+        sh.setNegativeButton("Close", (d, w) -> seen(a, n, id));
+        android.app.AlertDialog dialog = sh.show();
+        android.widget.Button send = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
+        if (send == null) return;
+        send.setEnabled(false);   // a reply first; Close puts the answer away
+        reply.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable s) { send.setEnabled(s.toString().trim().length() > 0); }
+        });
+    }
+
     private static void seen(Context c, String n, String id) {
         java.util.Set<String> s = new java.util.HashSet<>(prefs(c).getStringSet("seen", java.util.Collections.emptySet()));
         s.add(n + ":" + id);
         prefs(c).edit().putStringSet("seen", s).apply();
     }
 
-    private static void send(MainActivity a, String n, String key, String id, String text, java.io.File log) {
+    private static void send(MainActivity a, String n, String key, String id, String text, java.io.File log) { send(a, n, key, id, text, log, false); }
+
+    /** answer: a reply to the developer's answer to the player's question (Ask the developer) */
+    private static void send(MainActivity a, String n, String key, String id, String text, java.io.File log, boolean answer) {
         if (text.isEmpty() && log == null) { android.widget.Toast.makeText(a, t(a, "Write an answer or attach the log."), android.widget.Toast.LENGTH_LONG).show(); return; }
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
         new Thread(() -> {
@@ -195,9 +241,9 @@ public final class FollowUp {
                 if (a.isFinishing() || a.isDestroyed()) return;
                 if (got / 100 == 2)   // a window, not a toast: the player sees that the answer arrived (a toast went by unnoticed in testing)
                     new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Answer sent"))
-                            .setMessage(t(a, "Thank you! Your answer was added to report #{}.").replace("{}", n))
+                            .setMessage(t(a, answer ? "Thank you! Your reply was added to your question #{}." : "Thank you! Your answer was added to report #{}.").replace("{}", n))
                             .setPositiveButton("OK", null).show();
-                else android.widget.Toast.makeText(a, t(a, "Could not send it. It will be asked again at the next start."), android.widget.Toast.LENGTH_LONG).show();
+                else android.widget.Toast.makeText(a, t(a, answer ? "Could not send it. The answer shows again at the next start." : "Could not send it. It will be asked again at the next start."), android.widget.Toast.LENGTH_LONG).show();
                 if (got / 100 != 2 && got != 409) prefs(a).edit().putLong("asked_at", 0).apply();
             });
         }, "followup-send").start();

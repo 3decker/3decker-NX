@@ -1,0 +1,106 @@
+"""Ask the developer (AskDev, AskDevForm, FollowUp.answer, the Worker's /ask and /followup in tools/reports/worker): a question about the app, sent with no
+account, whose answer comes back in the app. The pure-Java part runs on the JVM (skipped without a JDK); the wiring, the popup, the texts' rows and the
+Worker's route are read from the source."""
+import re
+import shutil
+import tempfile
+import unittest
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I (release.ps1) leaves the script folder out
+import javarun  # UTF-8 javac/java and a timeout on every OS
+
+REPO = Path(__file__).resolve().parents[3]
+J = REPO / 'android/app/src/main/java/dev/nxnative/android'
+UI = REPO / 'android/app/src/main/java/dev/peanuts/ui'
+TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/AskDevJvmTest.java'
+I18N = REPO / 'android/app/src/main/assets/3decker-nx/i18n'
+WORKER = REPO / 'tools/reports/worker'
+
+
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class OnTheJvm(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix='askdev_'))
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp), str(J / 'Feedback.java'), str(J / 'AskDev.java'), str(TEST)], check=True)
+        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(cls.tmp), 'dev.nxnative.android.AskDevJvmTest'],
+                        capture_output=True, encoding='utf-8')
+        assert r.returncode == 0, r.stderr
+        cls.out = dict(l.split('\t', 1) for l in r.stdout.splitlines())
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_body(self):   # the question cleaned as a report's words (no paths): a path takes its last character with it, the device on one line
+        self.assertEqual(self.out['body'], '{"kind":"question","source":"app","topic":"controls","lang":"es","question":"¿Cómo uso <path>","device":"Phone X Adreno 750","log":"l\\"1"}')
+        self.assertEqual(self.out['nolog'], '{"kind":"question","source":"app","topic":"other","lang":"en","question":"hola","device":""}')
+        self.assertEqual(self.out['device'], 'true')
+
+    def test_missing(self):
+        self.assertEqual(self.out['missing'], 'Pick a topic first|Write your question first|The question is too long (at most 2000 characters)|null')
+
+    def test_topics_and_reply(self):
+        self.assertEqual(self.out['topics'], 'start other null null')
+        self.assertEqual(self.out['reply'], '42 0123456789abcdef0123456789abcdef null null')
+
+
+class Source(unittest.TestCase):
+    form = (J / 'AskDevForm.java').read_text(encoding='utf-8')
+    pure = (J / 'AskDev.java').read_text(encoding='utf-8')
+    follow = (J / 'FollowUp.java').read_text(encoding='utf-8')
+    main = (J / 'MainActivity.java').read_text(encoding='utf-8')
+
+    def test_help_row_in_both_places(self):
+        self.assertIn('"Ask the developer", v -> AskDevForm.open(this)', self.main)
+        self.assertLess(self.main.index('"Report from another emulator", v -> OtherEmuReport.open(this, null)'), self.main.index('"Ask the developer", v -> AskDevForm.open(this)'))
+        sections = (UI / 'SettingsSections.java').read_text(encoding='utf-8')
+        self.assertIn('r("Report from another emulator", "log"), r("Ask the developer", "question")', sections)
+        self.assertIn('put(m, "Ask the developer", ', (UI / 'SettingsHelp.java').read_text(encoding='utf-8'))
+
+    def test_key_kept_and_answer_shown(self):
+        self.assertIn('FollowUp.remember(a, n, key, "category: " + AskDev.CATEGORY)', self.form)
+        self.assertIn('static final String CATEGORY = "question";', self.pure)
+        self.assertIn('if (answer) answer(a, n, f[1], id, title, text); else show(', self.follow)
+        # answered, closed or opened on GitHub: that comment is not shown again
+        body = self.follow[self.follow.index('static void answer(MainActivity a'):self.follow.index('private static void seen(')]
+        self.assertIn('sh.setNegativeButton("Close", (d, w) -> seen(a, n, id));', body)
+        self.assertIn('seen(a, n, id); a.openLink(', body)
+        self.assertIn('send(a, n, key, id, Feedback.scrubWords(', body)
+        self.assertIn('if (got / 100 == 2 || got == 409) seen(a, n, id);', self.follow)
+        self.assertIn('q.answer ? "The developer answered your question #{}"', (J / 'FollowUpJob.java').read_text(encoding='utf-8'))
+
+    def test_log_and_privacy(self):
+        self.assertIn('Feedback.logExcerpt(log, AskDev.LOG_MAX)', self.form)
+        self.assertIn('static final int LOG_MAX = 48_000, LOG_SMALL = 16_000;', self.pure)
+        self.assertIn('Questions are public on GitHub', self.form)
+        p = (REPO / 'PRIVACY.md').read_text(encoding='utf-8')
+        self.assertIn('**Preguntas al desarrollador.**', p)
+        self.assertIn('**Questions to the developer.**', p)
+
+    def test_worker(self):
+        w = (WORKER / 'askdev.js').read_text(encoding='utf-8')
+        self.assertIn('export async function ask(req, env, repo, h)', w)
+        self.assertIn('export const LOG_MAX = 64000;', w)
+        self.assertIn('return h.json({ number: issue.number, url: issue.html_url, key: await h.reportKey(env, issue.number) });', w)
+        self.assertIn('if (names.includes(QUESTION_LABEL)) return "question";', w)
+        self.assertRegex(w, r'TOPICS = \{\s*start: .*\s*prepare: .*\s*performance: .*\s*controls: .*\s*consoles: .*\s*other: ')
+        for k, _ in re.findall(r'\{"(\w+)", "([^"]+)"\}', self.pure):   # every topic the app sends is one the Worker knows
+            self.assertRegex(w, r'\n  %s: "' % k)
+        p = (WORKER / 'worker.js.ask.patch').read_text(encoding='utf-8')
+        self.assertIn('+    if (url.pathname === "/ask" && req.method === "POST") return ask(req, env, REPO, { json, overLimit, plain, quiet, reportKey, github, keepContact, contactNote: CONTACT_NOTE });', p)
+        self.assertIn('+  let body = (asked === "question" ? REPLY_HEADING : ANSWER_HEADING)', p)
+
+    def test_rows(self):
+        for l in ('es', 'pt'):
+            rows = {r.split('\t')[0] for r in (I18N / f'{l}.tsv').read_text(encoding='utf-8').split('\n')}
+            for w in ('Ask the developer', 'A question about the app: the answer comes back here', 'What is it about?', 'Your question', 'Preparing games',
+                      'Pick a topic first', 'Write your question first', 'The developer answered your question #{}:', 'The developer answered your question #{}',
+                      'Answer from the developer', 'Your reply (optional)', 'Thank you! Your reply was added to your question #{}.',
+                      'Your question #{} was sent to the developer. The answer shows here when you open the app.'):
+                self.assertIn(w, rows, (l, w))
+
+
+if __name__ == '__main__':
+    unittest.main()

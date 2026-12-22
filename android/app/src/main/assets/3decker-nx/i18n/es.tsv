@@ -5217,3 +5217,25 @@ Edit	Editar
 Report #{} was sent to the developer.	El reporte #{} se envió al desarrollador.
 Too many reports today. Try again tomorrow.	Demasiados reportes hoy. Inténtalo mañana.
 The reports server cannot take these reports yet. Try again in a few days.	El servidor de reportes aún no recibe estos reportes. Inténtalo en unos días.
+Ask the developer	Preguntar al desarrollador
+A question about the app: the answer comes back here	Una pregunta sobre la app: la respuesta te llega aquí
+Ask the developer anything about the app. It goes straight to them, with no account, and the answer comes back here, in the app.	Pregúntale al desarrollador lo que quieras sobre la app. Le llega directo, sin cuenta, y la respuesta te llega aquí, en la app.
+What is it about?	¿De qué se trata?
+Preparing games	Preparar juegos
+Your question	Tu pregunta
+Attach the newest log (without file names, folders or keys)	Adjuntar el registro más reciente (sin nombres de archivo, carpetas ni claves)
+Your phone's model, GPU and Android version go with it. Questions are public on GitHub: don't write personal data (email, phone).	Se envían el modelo de tu teléfono, la GPU y la versión de Android. Las preguntas son públicas en GitHub: no escribas datos personales (correo, teléfono).
+Pick a topic first	Primero elige un tema
+Write your question first	Primero escribe tu pregunta
+The question is too long (at most 2000 characters)	La pregunta es demasiado larga (2000 caracteres como máximo)
+Questions are public on GitHub, so others with the same doubt find the answer too.	Las preguntas son públicas en GitHub, así quien tenga la misma duda también encuentra la respuesta.
+The developer's answer shows here when you open the app.	La respuesta del desarrollador aparece aquí cuando abras la app.
+Your question #{} was sent to the developer. The answer shows here when you open the app.	Tu pregunta #{} se envió al desarrollador. La respuesta aparece aquí cuando abras la app.
+The developer answered your question #{}:	El desarrollador respondió tu pregunta #{}:
+The developer answered your question #{}	El desarrollador respondió tu pregunta #{}
+Your reply (optional)	Tu respuesta (opcional)
+Your reply is added to your public question on GitHub. Don't write personal data (email, phone).	Tu respuesta se añade a tu pregunta pública en GitHub. No escribas datos personales (correo, teléfono).
+Answer from the developer	Respuesta del desarrollador
+Thank you! Your reply was added to your question #{}.	¡Gracias! Tu respuesta se añadió a tu pregunta #{}.
+Could not send it. The answer shows again at the next start.	No se pudo enviar. La respuesta aparece de nuevo la próxima vez que abras la app.
+Send the developer a question about the app, with no account: pick its topic and, if you want, attach the newest log. When the developer answers, the answer shows in a pop-up when you open the app, and you can reply there. Your phone's model and GPU go with it, and questions are public on GitHub.	Envíale al desarrollador una pregunta sobre la app, sin cuenta: elige el tema y, si quieres, adjunta el registro más reciente. Cuando el desarrollador responda, la respuesta aparece en un aviso al abrir la app, y ahí puedes contestar. Se envían el modelo de tu teléfono y la GPU, y las preguntas son públicas en GitHub.

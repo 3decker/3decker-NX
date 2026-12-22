@@ -57,7 +57,7 @@ public final class FollowUpJob extends JobService {
         PendingIntent pi = PendingIntent.getActivity(c, Integer.parseInt(q.n), open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         String text = q.text.length() > 200 ? q.text.substring(0, 200) + "…" : q.text;
         Notification n = new Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_chat)
-                .setContentTitle(dev.peanuts.ui.Lang.any(c, "The developer has a question about your report #{}").replace("{}", q.n))
+                .setContentTitle(dev.peanuts.ui.Lang.any(c, q.answer ? "The developer answered your question #{}" : "The developer has a question about your report #{}").replace("{}", q.n))
                 .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(pi).setAutoCancel(true).build();
         nm.notify(CHANNEL, Integer.parseInt(q.n), n);

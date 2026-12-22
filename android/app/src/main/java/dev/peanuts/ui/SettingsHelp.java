@@ -114,6 +114,7 @@ public final class SettingsHelp {
         put(m, "Check my game files", "Reads a piece of each game file in your folders and lists the ones damaged while copying (a text-mode copy, a wrong header), with what to do.", null);   // 3DECKER-NX
         put(m, "Does my game work?", "Search the games this app has a profile for, Switch 1 and Switch 2, by name or title ID, before you download one.", null);   // 3DECKER-NX
         put(m, "Request a game", "Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions.", null);   // 3DECKER-NX
+        put(m, "Ask the developer", "Send the developer a question about the app, with no account: pick its topic and, if you want, attach the newest log. When the developer answers, the answer shows in a pop-up when you open the app, and you can reply there. Your phone's model and GPU go with it, and questions are public on GitHub.", null);   // 3DECKER-NX (AskDevForm)
         put(m, "Suggest an improvement", "Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.", null);   // 3DECKER-NX (SuggestIdea)
         put(m, "Help chat", "Opens the help page in the app's language: answers to common questions, and a way to ask the developer.", null);   // 3DECKER-NX (SuggestIdea)
         put(m, "Game compatibility", "Opens the table of which games work, and on which GPUs, built from players' reports.", null);   // 3DECKER-NX (SuggestIdea)
