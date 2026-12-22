@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 
-/** 3DECKER-NX: ConsoleSwipe (Console order, the swipe's stops) and GbaFiles (a Game Boy file's kind, a .zip's first entry, a save's name) on a plain JVM */
+/** 3DECKER-NX: ConsoleSwipe (Console order, the swipe's stops) and GbaFiles (a Game Boy file's kind, a Nintendo DS file, a .zip's first entry, a save's name) on a plain JVM */
 public final class ConsoleSwipeJvmTest {
     private static void eq(Object want, Object got) {
         if (want == null ? got != null : !want.equals(got)) throw new AssertionError("want " + want + ", got " + got);
@@ -12,8 +12,9 @@ public final class ConsoleSwipeJvmTest {
 
     public static void main(String[] args) {
         // the order: kept keys first, unknown and repeated ones dropped, missing ones after in the default order
-        eq(Arrays.asList("switch", "switch2", "gc", "wiiu", "3ds", "gba"), ConsoleSwipe.order(null));
-        eq(Arrays.asList("gba", "3ds", "switch", "switch2", "gc", "wiiu"), ConsoleSwipe.order("gba,3ds,nds,gba"));
+        eq(Arrays.asList("switch", "switch2", "gc", "wiiu", "3ds", "gba", "nds"), ConsoleSwipe.order(null));
+        eq(Arrays.asList("gba", "3ds", "switch", "switch2", "gc", "wiiu", "nds"), ConsoleSwipe.order("gba,3ds,n64,gba"));
+        eq(Arrays.asList("nds", "gba", "switch", "switch2", "gc", "wiiu", "3ds"), ConsoleSwipe.order("nds,gba"));
         // the stops: All, Favorites when any, then consoles with games in that order
         List<String> order = ConsoleSwipe.order("gba,switch");
         List<String> st = ConsoleSwipe.stops(order, new HashSet<>(Arrays.asList("switch", "gba", "wiiu")), true);
@@ -29,8 +30,8 @@ public final class ConsoleSwipeJvmTest {
         // moving a console: among the APK's own, the others after them
         List<String> all = ConsoleSwipe.order(null);
         List<String> mine = Arrays.asList("switch", "gc", "gba");
-        eq(Arrays.asList("gc", "switch", "gba", "switch2", "wiiu", "3ds"), ConsoleSwipe.moved(mine, all, 1, -1));
-        eq(Arrays.asList("switch", "gc", "gba", "switch2", "wiiu", "3ds"), ConsoleSwipe.moved(mine, all, 2, 1));
+        eq(Arrays.asList("gc", "switch", "gba", "switch2", "wiiu", "3ds", "nds"), ConsoleSwipe.moved(mine, all, 1, -1));
+        eq(Arrays.asList("switch", "gc", "gba", "switch2", "wiiu", "3ds", "nds"), ConsoleSwipe.moved(mine, all, 2, 1));
         // Game Boy files
         eq("GBA", GbaFiles.kind("Game (USA).GBA"));
         eq("GBC", GbaFiles.kind("a.gbc"));
@@ -47,6 +48,14 @@ public final class ConsoleSwipeJvmTest {
         eq(null, GbaFiles.zipFirstName(h, 35));
         h[0] = 'X';
         eq(null, GbaFiles.zipFirstName(h, h.length));
+        // Nintendo DS files: .nds only, never a Game Boy kind
+        eq(true, GbaFiles.ndsGame("New Super Mario Bros. (USA).NDS"));
+        eq(true, GbaFiles.ndsGame("dir/homebrew.nds"));
+        eq(false, GbaFiles.ndsGame("a.dsi"));
+        eq(false, GbaFiles.ndsGame("a.nds.zip"));
+        eq(false, GbaFiles.ndsGame(null));
+        eq(null, GbaFiles.kind("a.nds"));
+        eq("Game (USA)", GbaFiles.saveName("Game (USA).nds"));
         eq("Pokemon - Emerald Version (USA, Europe)", GbaFiles.saveName("Pokemon - Emerald Version (USA, Europe).gba"));
         eq("a_b_c", GbaFiles.saveName("a/b:c.gb"));
         eq("game", GbaFiles.saveName(""));

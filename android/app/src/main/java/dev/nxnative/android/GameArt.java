@@ -215,7 +215,7 @@ final class GameArt {
 
     static Facts facts(Context c, OtherGames.Game g) {
         Facts f = new Facts();
-        if (OtherGames.GBA.equals(g.console)) return f;   // 3DECKER-NX: a Game Boy game's box is found by its file's name (gbaPicture), not an ID in it
+        if (OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console)) return f;   // 3DECKER-NX: a Game Boy or DS game's box is found by its file's name (gbaPicture), not an ID in it
         try {
             if (OtherGames.WIIU.equals(g.console)) wiiu(c, g, f);
             else {
@@ -497,7 +497,7 @@ final class GameArt {
      * than maxPx on its short side needs (sampled(): All consoles' tile, not the box's full size)
      */
     static Bitmap picture(Context c, OtherGames.Game g, Facts f, int maxPx) {
-        if (OtherGames.GBA.equals(g.console)) return gbaPicture(c, g, maxPx);
+        if (OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console)) return gbaPicture(c, g, maxPx);
         if (f.id != null) {
             String key = g.console + "-" + f.id;
             File have = new File(dir(c), key + ".img"), none = new File(dir(c), key + ".none");
@@ -519,12 +519,13 @@ final class GameArt {
     }
 
     /**
-     * 3DECKER-NX: a Game Boy, Game Boy Color or Game Boy Advance game's box from the libretro-thumbnails collection (GitHub), found by the game file's own
+     * 3DECKER-NX: a Game Boy, Game Boy Color, Game Boy Advance or Nintendo DS game's box from the libretro-thumbnails collection (GitHub), found by the game file's own
      * name (No-Intro names, as those sets are named), kept in files/covers like GameTDB's; a miss is asked again after a week. Only the file's name is sent
      */
     static String gbaCoverUrl(String sub, String file) {
         if (sub == null || file == null) return null;
-        String system = "GBA".equals(sub) ? "Nintendo_-_Game_Boy_Advance" : "GBC".equals(sub) ? "Nintendo_-_Game_Boy_Color" : "Nintendo_-_Game_Boy";
+        String system = "GBA".equals(sub) ? "Nintendo_-_Game_Boy_Advance" : "GBC".equals(sub) ? "Nintendo_-_Game_Boy_Color" : "NDS".equals(sub) ? "Nintendo_-_Nintendo_DS"
+                : "Nintendo_-_Game_Boy";
         String n = file;
         int dot = n.lastIndexOf('.');
         if (dot > 0) n = n.substring(0, dot);

@@ -1934,6 +1934,23 @@
    "area": "app"
   },
   {
+   "id": "1.6.3-app-nintendo-ds",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo: juegos de Nintendo DS. Agrega tu carpeta de juegos (.nds o uno dentro de un .zip) en Todas las consolas y juega con botones en pantalla o con un mando; la pantalla de abajo se toca con el dedo. Las dos pantallas van una sobre la otra, y el menú del juego las intercambia o las pone una al lado de la otra; la partida se guarda sola y el menú guarda y carga un estado. No hace falta BIOS.",
+    "pt": "Novo: jogos de Nintendo DS. Adicione a sua pasta de jogos (.nds ou um dentro de um .zip) em Todos os consoles e jogue com botões na tela ou com um controle; a tela de baixo se toca com o dedo. As duas telas ficam uma acima da outra, e o menu do jogo as troca ou as coloca lado a lado; o progresso salva sozinho e o menu salva e carrega um estado. Não precisa de BIOS.",
+    "en": "New: Nintendo DS games. Add your games folder (.nds or one inside a .zip) in All consoles and play with on-screen buttons or a controller; touch the bottom screen with your finger. The two screens sit one above the other, and the game's menu swaps them or puts them side by side; the game saves by itself and the menu saves and loads a state. No BIOS needed."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.3-app-game-boy",
    "version": "1.6.3",
    "date": "-",

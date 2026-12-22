@@ -5287,3 +5287,16 @@ blip_buf (in mGBA)	blip_buf (dentro de mGBA)
 inih (in mGBA)	inih (dentro de mGBA)
 Oboe (in LibretroDroid)	Oboe (dentro de LibretroDroid)
 libretro-common (in LibretroDroid)	libretro-common (dentro de LibretroDroid)
+# Nintendo DS (1.7.0)
+Nintendo DS games folders	Carpetas de juegos de Nintendo DS
+Nintendo DS games (.nds, or one in a .zip) in these folders show here.	Los juegos de Nintendo DS (.nds, o uno dentro de un .zip) de estas carpetas aparecen aquí.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy and Nintendo DS boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.	De GameTDB, una base de datos pública de portadas: solo se envía el código de cada juego. Las cajas de Game Boy y Nintendo DS vienen de la colección libretro-thumbnails en GitHub: solo se envía el nombre del archivo del juego. Apagado: el ícono del propio juego, o su inicial.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy and Nintendo DS games once their folder is added below.	Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola; los de Game Boy y Nintendo DS, después de agregar su carpeta aquí abajo.
+A Nintendo DS game	Un juego de Nintendo DS
+{} is a Nintendo DS game. Nintendo DS games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} es un juego de Nintendo DS. Los juegos de Nintendo DS se juegan desde una carpeta: elige la carpeta donde está y todos sus juegos aparecen aquí.
+This file could not be read as a Nintendo DS game.	Este archivo no se pudo leer como un juego de Nintendo DS.
+The Nintendo DS emulator stopped (error {}).	El emulador de Nintendo DS se detuvo (error {}).
+Screens one above the other	Pantallas una sobre la otra
+Screens side by side	Pantallas una al lado de la otra
+Nintendo DS games	Juegos de Nintendo DS
+Nintendo DS games, by Jesse Talavera-Greenberg, around melonDS by the melonDS team (with the projects listed in its license file)	Juegos de Nintendo DS, de Jesse Talavera-Greenberg, sobre melonDS del equipo de melonDS (con los proyectos que nombra su archivo de licencia)
