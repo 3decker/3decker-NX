@@ -1941,6 +1941,25 @@
    ]
   },
   {
+   "id": "1.6.3-lista-texturas-crece",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos que vuelven a crear sus texturas sin liberarlas ya no acumulan una lista cada vez más larga: ya no se vuelven más lentos partida tras partida en sesiones largas.",
+    "pt": "Os jogos que recriam suas texturas sem liberá-las não acumulam mais uma lista cada vez maior: não ficam mais lentos partida após partida em sessões longas.",
+    "en": "Games that create their textures again without releasing them no longer build up an ever longer list: they no longer slow down match after match in long sessions."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.3-app-r8-apk-mas-chica",
    "version": "1.6.3",
    "date": "-",

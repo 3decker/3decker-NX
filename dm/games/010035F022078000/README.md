@@ -51,7 +51,7 @@ With the base NUP, a separate save and Turnip T30, the same APK loaded the v0 li
 
 Upstream issue [#2585](https://github.com/igawa6/peanuts-native/issues/2585): after about two minutes, or from the second match, the game drops to 40 to 48 fps and runs in slow motion. Its frame work grows with texture follow's `registered` count (past 35,000 within minutes; a `TextureInitialize` on a still-live object registers it again without removing the old entry), while the GPU time stays flat. Three players' runs with `DM_VK_TEX_FOLLOW=0` held 59 to 60 fps for 7 to 10 minutes, and the rule had taken nothing in this game (`flushes marked 0.00`).
 
-So the profile has a **Slow motion fix** game option (`DM_VK_TEX_FOLLOW_OFF`, which the replay reads as `DM_VK_TEX_FOLLOW=0`), recommended on for every phone. A profile `option` row can only pass `1`, hence the separate switch. It goes once the stale entries are removed for every game (`ft_del` in `nvnTextureInitialize`'s live-object branch, `hle_nvn.c`) and a 10-minute run keeps `registered` flat.
+So the profile has a **Slow motion fix** game option (`DM_VK_TEX_FOLLOW_OFF`, which the replay reads as `DM_VK_TEX_FOLLOW=0`), recommended on for every phone. A profile `option` row can only pass `1`, hence the separate switch. It goes once the stale entries are removed for every game and a 10-minute run keeps `registered` flat. The removal is in since 1.6.3 (`ft_del` in `nvnTextureInitialize`'s live-object branch and in `nvnTextureFinalize`, `hle_nvn.c`, from Peanuts PR #3689); the option stays on until that run is done with it off.
 
 ## Shaders
 
