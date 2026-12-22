@@ -508,8 +508,8 @@ def seed_header(g):   # vk_prewarm_seed.h: the seed's bytes for vka_pso.c (none:
 
 def write_if_changed(out, text):   # written only when it changes: make runs this every time (the profile folder can change under the same GAME), and an unchanged header must not rebuild the host
     out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
-    if not (out.exists() and out.read_text() == text):
-        tmp = out.with_name(out.name + '.tmp'); tmp.write_text(text); tmp.replace(out)
+    if not (out.exists() and out.read_text(encoding='utf-8') == text):   # UTF-8 and LF on every OS: the locale's encoding (cp1252 on a Western Windows) cannot hold every name
+        tmp = out.with_name(out.name + '.tmp'); tmp.write_text(text, encoding='utf-8', newline=''); tmp.replace(out)
 
 
 if __name__ == '__main__':
