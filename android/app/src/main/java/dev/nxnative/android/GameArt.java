@@ -21,8 +21,12 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -520,27 +524,67 @@ final class GameArt {
     }
 
     /**
-     * 3DECKER-NX: a Game Boy, Game Boy Color, Game Boy Advance or Nintendo DS game's box from the libretro-thumbnails collection (GitHub), found by the game file's own
-     * name (No-Intro names, as those sets are named), kept in files/covers like GameTDB's; a miss is asked again after a week. Only the file's name is sent
+     * 3DECKER-NX: a Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS or Nintendo 64 game's box from the libretro-thumbnails collection (GitHub), found
+     * by the game file's own name (No-Intro names, as those sets are named), kept in files/covers like GameTDB's; a miss is asked again after a week. Only the
+     * file's name is sent
      */
     static String gbaCoverUrl(String sub, String file) {
         if (sub == null || file == null) return null;
-        String system = "GBA".equals(sub) ? "Nintendo_-_Game_Boy_Advance" : "GBC".equals(sub) ? "Nintendo_-_Game_Boy_Color" : "NDS".equals(sub) ? "Nintendo_-_Nintendo_DS"
-                : "N64".equals(sub) ? "Nintendo_-_Nintendo_64" : "Nintendo_-_Game_Boy";
         String n = file;
         int dot = n.lastIndexOf('.');
         if (dot > 0) n = n.substring(0, dot);
-        n = n.replaceAll("[&*/:`<>?\\\\|\"]", "_");   // the collection's own rule for characters a file name cannot hold
+        return boxUrl(boxSystem(sub), n);
+    }
+
+    /** The collection's repository for a sub (GB, GBC, GBA, NDS, N64) */
+    static String boxSystem(String sub) {
+        return "GBA".equals(sub) ? "Nintendo_-_Game_Boy_Advance" : "GBC".equals(sub) ? "Nintendo_-_Game_Boy_Color" : "NDS".equals(sub) ? "Nintendo_-_Nintendo_DS"
+                : "N64".equals(sub) ? "Nintendo_-_Nintendo_64" : "Nintendo_-_Game_Boy";
+    }
+
+    /** A box's address by its name in the collection (without ".png") */
+    static String boxUrl(String system, String name) {
+        String n = name.replaceAll("[&*/:`<>?\\\\|\"]", "_");   // the collection's own rule for characters a file name cannot hold
         if (n.trim().isEmpty()) return null;
         return "https://raw.githubusercontent.com/libretro-thumbnails/" + system + "/master/Named_Boxarts/" + Uri.encode(n) + ".png";
     }
 
+    /**
+     * The box by the file's exact name; else, 3DECKER-NX 1.7.0, by the collection's list of names (CoverMatch: "Paper Mario 64.z64" finds "Paper Mario (USA)"),
+     * then by the title in the game's own header; a Game Boy or Game Boy Color game is looked for in the other's list too
+     */
     private static Bitmap gbaPicture(Context c, OtherGames.Game g, int maxPx) {
         String url = gbaCoverUrl(g.sub, g.file);
         if (url == null) return null;
+        Bitmap b = box(c, url, maxPx);
+        if (b != null) return b;
+        List<String> systems = new ArrayList<>();
+        systems.add(boxSystem(g.sub));
+        if ("GB".equals(g.sub)) systems.add(boxSystem("GBC"));
+        else if ("GBC".equals(g.sub)) systems.add(boxSystem("GB"));
+        String[] header = null;
+        for (String system : systems) {
+            CoverMatch.Index ix = boxNames(c, system);
+            if (ix == null) continue;
+            String name = CoverMatch.best(ix, g.file, g.sub);
+            if (name == null) {
+                if (header == null) header = headerTitle(c, g);
+                if (header[0] != null) name = CoverMatch.byTitle(ix, header[0], header[1] != null);
+            }
+            if (name == null) continue;
+            String u = boxUrl(system, name);
+            if (u == null || u.equals(url)) continue;
+            android.util.Log.i("GameArt", g.sub + " " + g.file + ": box " + name);
+            return box(c, u, maxPx);
+        }
+        return null;
+    }
+
+    /** A box kept in files/covers, else downloaded (with Download covers on); a miss (or a reply that is not a picture) is asked again after a week */
+    private static Bitmap box(Context c, String url, int maxPx) {
         String key = "gba-" + Integer.toHexString(url.hashCode());
         File have = new File(dir(c), key + ".img"), none = new File(dir(c), key + ".none");
-        if (have.isFile()) { Bitmap b = sampled(have, null, maxPx); if (b != null) return b; }
+        if (have.isFile()) { Bitmap b = sampled(have, null, maxPx); if (b != null) return b; have.delete(); }
         if (!downloads(c) || none.isFile() && System.currentTimeMillis() - none.lastModified() < RETRY_MS) return null;
         HttpURLConnection h = null;
         try {
@@ -552,12 +596,92 @@ final class GameArt {
             byte[] img;
             try (InputStream in = h.getInputStream()) { img = all(in, 4 << 20); }
             if (img == null || img.length == 0) return null;
+            Bitmap b = sampled(null, img, maxPx);
+            if (b == null) { new FileOutputStream(none).close(); return null; }   // a link's text, not a picture
             try (FileOutputStream o = new FileOutputStream(have)) { o.write(img); }
-            return sampled(null, img, maxPx);
+            return b;
         } catch (IOException | RuntimeException e) {
             return null;   // offline: tried again next time
         } finally {
             if (h != null) h.disconnect();
+        }
+    }
+
+    /** The title in the game file's own header and, when it fills its field (maybe cut short), a second non-null; {null, null} for a .zip or none */
+    private static String[] headerTitle(Context c, OtherGames.Game g) {
+        String[] out = new String[2];
+        if (g.path == null || g.path.toLowerCase(Locale.ROOT).endsWith(".zip") || g.file != null && g.file.toLowerCase(Locale.ROOT).endsWith(".zip")) return out;
+        try (Source s = open(c, g.path)) {
+            if (s == null) return out;
+            String t = CoverMatch.headerTitle(g.sub, s.read(0, CoverMatch.HEADER));
+            out[0] = t;
+            if (CoverMatch.cut(g.sub, t)) out[1] = "cut";
+        } catch (IOException | RuntimeException e) {
+            // unreadable: the file's name only
+        }
+        return out;
+    }
+
+    private static final long NAMES_RETRY_MS = 3600L * 1000;
+    private static final Map<String, CoverMatch.Index> NAMES = new HashMap<>();
+    private static final Set<String> NAMES_ASKED = new HashSet<>();
+
+    /**
+     * 3DECKER-NX 1.7.0: the collection's box names for a system, from GitHub's git trees API (two public requests: master's tree, then its Named_Boxarts
+     * folder; nothing about the player is sent), kept in files/covers/names-&lt;system&gt;.txt and asked again at most once a week. Offline, refused (GitHub's
+     * hourly limit) or cut short: the kept list stays, or none (the tile keeps its letter) and it is asked again an hour later. Never on the main thread
+     */
+    private static synchronized CoverMatch.Index boxNames(Context c, String system) {
+        File f = new File(dir(c), "names-" + system + ".txt"), fail = new File(dir(c), "names-" + system + ".fail");
+        long now = System.currentTimeMillis();
+        CoverMatch.Index ix = NAMES.get(system);
+        boolean fresh = f.isFile() && now - f.lastModified() < RETRY_MS;
+        boolean waiting = fail.isFile() && now - fail.lastModified() < NAMES_RETRY_MS;
+        if (!fresh && !waiting && downloads(c) && NAMES_ASKED.add(system)) {
+            List<String> got = null;
+            try {
+                String root = github("https://api.github.com/repos/libretro-thumbnails/" + system + "/git/trees/master");
+                String sha = CoverMatch.treeSha(root, "Named_Boxarts");
+                String tree = sha == null ? null : github("https://api.github.com/repos/libretro-thumbnails/" + system + "/git/trees/" + sha);
+                if (tree != null && !CoverMatch.truncated(tree)) got = CoverMatch.treePngs(tree);
+                if (got == null || got.isEmpty()) { got = null; new FileOutputStream(fail).close(); }
+            } catch (IOException | RuntimeException e) {
+                got = null;   // offline: asked again when the app starts next
+            }
+            if (got != null) {
+                File tmp = new File(dir(c), "names-" + system + ".tmp");
+                try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(String.join("\n", got).getBytes(StandardCharsets.UTF_8)); }
+                catch (IOException e) { tmp.delete(); }
+                if (tmp.isFile() && (!f.exists() || f.delete()) && tmp.renameTo(f)) fail.delete();
+                ix = new CoverMatch.Index(got);
+                NAMES.put(system, ix);
+                android.util.Log.i("GameArt", system + ": " + got.size() + " box names");
+            }
+        }
+        if (ix == null && f.isFile()) {
+            byte[] b = readAll(f, 8 << 20);
+            if (b != null) {
+                List<String> list = new ArrayList<>();
+                for (String line : new String(b, StandardCharsets.UTF_8).split("\n")) if (!line.isEmpty()) list.add(line);
+                ix = new CoverMatch.Index(list);
+                NAMES.put(system, ix);
+            }
+        }
+        return ix;
+    }
+
+    /** A GitHub API answer's text; null when it is refused (403 over the hourly limit, 404); IOException offline */
+    private static String github(String url) throws IOException {
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            h.setConnectTimeout(8000);
+            h.setReadTimeout(20000);
+            h.setRequestProperty("User-Agent", "3decker-NX");
+            h.setRequestProperty("Accept", "application/vnd.github+json");
+            if (h.getResponseCode() != 200) return null;
+            try (InputStream in = h.getInputStream()) { byte[] b = all(in, 16 << 20); return b == null ? null : new String(b, StandardCharsets.UTF_8); }
+        } finally {
+            h.disconnect();
         }
     }
 
