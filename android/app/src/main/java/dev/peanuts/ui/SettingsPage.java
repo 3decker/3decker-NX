@@ -521,7 +521,7 @@ public final class SettingsPage {
         String heading = null;
         for (int i = 0; i < content.getChildCount(); i++) {
             View v = content.getChildAt(i);
-            if (v instanceof TextView && v.isAccessibilityHeading()) { heading = String.valueOf(((TextView) v).getText()).trim(); continue; }
+            if (v instanceof TextView && v.isAccessibilityHeading()) { heading = SettingsSections.key(v, ((TextView) v).getText()); continue; }   // 3DECKER-NX: its key, not its shown text
             if (!(v instanceof LinearLayout) || ((LinearLayout) v).getOrientation() != LinearLayout.VERTICAL) continue;   // the header (a row), the hint line
             LinearLayout card = (LinearLayout) v;
             List<View> kids = new ArrayList<>();
@@ -547,7 +547,8 @@ public final class SettingsPage {
         if (r.getChildCount() < 2 || !(r.getChildAt(0) instanceof TextView || r.getChildAt(0) instanceof dev.peanuts.controllers.PadView) || !(r.getChildAt(1) instanceof LinearLayout)) return null;
         LinearLayout col = (LinearLayout) r.getChildAt(1);
         if (col.getOrientation() != LinearLayout.VERTICAL || col.getChildCount() == 0 || !(col.getChildAt(0) instanceof TextView)) return null;
-        return String.valueOf(((TextView) col.getChildAt(0)).getText()).trim();
+        TextView t = (TextView) col.getChildAt(0);
+        return SettingsSections.key(t, String.valueOf(t.getText()));   // 3DECKER-NX: the row's key (the code's English title), whatever language it shows in
     }
 
     /**
@@ -584,7 +585,7 @@ public final class SettingsPage {
         if (x == null) return null;
         TextView v = value(row);
         android.widget.Switch sw = toggle(row);
-        String i = SettingsSections.icon(x.place, x.title, v != null ? v.getText() : null, sw != null ? sw.isChecked() : null);
+        String i = SettingsSections.icon(x.place, x.title, v != null ? v.getText() : null, sw != null ? sw.isChecked() : null, w -> Lang.any(row.getContext(), w));   // 3DECKER-NX: a translated value line
         return i != null ? i : icon(x.place.section);
     }
 
@@ -727,7 +728,7 @@ public final class SettingsPage {
         ScrollView sv = (ScrollView) pane.getParent();
         for (int i = 0; i < page.getChildCount(); i++) {
             View v = page.getChildAt(i);
-            if (v instanceof TextView && v.isAccessibilityHeading() && group.equalsIgnoreCase(String.valueOf(((TextView) v).getText()).trim())) {
+            if (v instanceof TextView && v.isAccessibilityHeading() && group.equalsIgnoreCase(SettingsSections.key(v, ((TextView) v).getText()))) {   // 3DECKER-NX: by its key, also in Spanish
                 sv.post(() -> {
                     android.graphics.Rect r = new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight());
                     sv.offsetDescendantRectToMyCoords(v, r);

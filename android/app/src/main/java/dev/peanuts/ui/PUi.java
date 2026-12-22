@@ -146,6 +146,7 @@ public final class PUi {
     /** A group's label above its card (the settings page, a sheet) */
     public static TextView section(Context c, CharSequence s) {
         TextView t = text(c, s, 12, R.color.bn_text_2, 700);
+        SettingsSections.stamp(t, s);   // 3DECKER-NX: the heading's key (SettingsPage)
         t.setAllCaps(true);
         t.setLetterSpacing(0.08f);
         t.setPadding(dp(c, 4), 0, 0, 0);
@@ -571,6 +572,7 @@ public final class PUi {
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(dp(c, 14), 0, dp(c, 8), 0);
             TextView t = text(c, title, 16, R.color.bn_text, 600);
+            SettingsSections.stamp(t, title);   // 3DECKER-NX: Settings places the row by these words, not the translated text
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(t);

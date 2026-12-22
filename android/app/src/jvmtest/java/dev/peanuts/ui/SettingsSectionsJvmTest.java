@@ -176,6 +176,41 @@ public final class SettingsSectionsJvmTest {
             yes(!b.equals(s.line) && b.length() <= SettingsSections.GLANCE_LONGEST + 4, s.key + " has its fewest words for a phone's card: " + b);
         }
 
+        // 3DECKER-NX: rows are placed by their key (the code's English title, stamped on the title view), not by the text they show. a[0], when given: the
+        // language tables' rows ("English<TAB>es<TAB>pt", test_settings_sections.py) for every row title and heading of the table
+        java.util.Map<String, String[]> tr = new java.util.HashMap<>();
+        if (a.length > 0) {
+            try {
+                for (String line : java.nio.file.Files.readAllLines(java.nio.file.Paths.get(a[0]), java.nio.charset.StandardCharsets.UTF_8)) {
+                    String[] f = line.split("\t", -1);
+                    if (f.length == 3) tr.put(f[0], new String[] {f[1], f[2]});
+                }
+            } catch (java.io.IOException e) { throw new AssertionError(e); }
+        }
+        int moved = 0;
+        for (SettingsSections.Section s : SettingsSections.ALL)
+            for (SettingsSections.Group g : s.groups)
+                for (SettingsSections.Row r : g.rows) {
+                    String want = s.key + "/" + g.label;
+                    eq(want, SettingsSections.place(r.title, null));   // every row lands in its intended section and group, whatever heading it was built under
+                    for (String[] h : new String[][] {{"Library"}, {"Display"}, {"Help"}, {"Ajustes"}}) eq(want, SettingsSections.place(r.title, h[0]));
+                    String[] t = tr.getOrDefault(r.title, new String[] {r.title, r.title});
+                    for (String text : t) {
+                        Object view = new Object();   // a title view: made with the English words, then shown translated
+                        SettingsSections.stamp(view, r.title);
+                        eq(want, SettingsSections.place(SettingsSections.key(view, text), "Biblioteca"));
+                        if (!text.equals(r.title) && SettingsSections.place(text, null).group.equals(SettingsSections.MORE)) moved++;   // what the shown text alone would do
+                    }
+                }
+        if (a.length > 0) yes(moved > 20, "the translated titles alone would have put " + moved + " rows in More (the stamp is what keeps them)");
+        Object unstamped = new Object();
+        eq("Rescan", SettingsSections.key(unstamped, " Rescan "));   // a view made elsewhere: its text
+        // an icon that follows its value also follows the translated value line
+        SettingsSections.Place cm = SettingsSections.place("Console mode", null);
+        eq("docked", SettingsSections.icon(cm, "Console mode", "Acoplado (TV)", null, w -> w.equals("Docked") ? "Acoplado" : w.equals("Handheld") ? "Portátil" : w));
+        eq("console", SettingsSections.icon(cm, "Console mode", "Portátil", null, w -> w.equals("Docked") ? "Acoplado" : w.equals("Handheld") ? "Portátil" : w));
+        eq("docked", SettingsSections.icon(cm, "Console mode", "Docked", null));
+
         System.out.println("ok " + n);
     }
 }

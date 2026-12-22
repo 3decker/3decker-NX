@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Ajustes en español o portugués: cada opción queda siempre en su sección (nunca en «Más») y su ícono sigue lo que eliges, por ejemplo Modo de consola o Rotación de pantalla.
+pt	Configurações em português ou espanhol: cada opção fica sempre na sua seção (nunca em «Mais») e o ícone acompanha o que você escolhe, por exemplo Modo do console ou Rotação da tela.
+en	Settings in Spanish or Portuguese: every row always stays in its section (never in "More") and its icon follows your choice, for example Console mode or Screen rotation.
+source	SettingsSections.stamp/key (rows placed by the code's English title, not the shown text), SettingsSections.icon with Lang; test_settings_sections.py

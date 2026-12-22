@@ -107,6 +107,7 @@ public final class Ui {
     /** A group's label above its card (the settings page, a sheet) */
     public static TextView section(Context c, CharSequence s) {
         TextView t = text(c, s, 12, R.color.bn_text_2, 700);
+        dev.peanuts.ui.SettingsSections.stamp(t, s);   // 3DECKER-NX: the heading's key (SettingsPage)
         t.setAllCaps(true);
         t.setLetterSpacing(0.08f);
         t.setPadding(dp(c, 4), 0, 0, 0);
@@ -571,6 +572,7 @@ public final class Ui {
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(dp(c, 12), 0, dp(c, 8), 0);
             this.title = text(c, title, 15, R.color.bn_text, 600);
+            dev.peanuts.ui.SettingsSections.stamp(this.title, title);   // 3DECKER-NX: Settings places the row by these words, not the translated text
             this.title.setMaxLines(3);   // one line at the normal font scale (titles are kept short); a large font scale wraps it rather than cut it
             this.title.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(this.title);

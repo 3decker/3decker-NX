@@ -9,6 +9,8 @@ import java.util.List;
  * line under its title and groups, and in each group the rows by their title as Settings builds them (upstream's MainActivity.buildSettings and
  * LibrarySettings.add), each with the Peanuts icon of its tile. SettingsPage puts the rows Settings built into these places. A row this table does not
  * know (upstream added one) goes to the section of the heading it was built under, in a group "More", so nothing is lost after an update.
+ * 3DECKER-NX: a row is matched by its key, the English title the code gave it, stamped on its title view when the row is made (stamp: Ui.Setting,
+ * PUi.Setting and the section headings), never by the text it shows, which Lang puts in Spanish or Portuguese once the page is laid out.
  * Plain Java, no Android: peanuts/tests/test_settings_sections.py runs SettingsSectionsJvmTest on it.
  */
 public final class SettingsSections {
@@ -47,6 +49,20 @@ public final class SettingsSections {
     }
 
     public static final String MORE = "More";
+
+    // 3DECKER-NX begin: the stable key of a row's title (or a heading): the code's own English words, kept beside the view (weakly: the view goes, its key
+    // goes), so a translated or later changed text cannot move the row
+    private static final java.util.Map<Object, String> KEYS = Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** A title or heading view made with these English words (Ui.Setting, PUi.Setting, Ui.section, PUi.section); null words: nothing */
+    public static void stamp(Object view, CharSequence words) { if (view != null && words != null) KEYS.put(view, words.toString().trim()); }
+
+    /** The key of a title or heading view: the words it was made with, else (a view made elsewhere) the text it shows */
+    public static String key(Object view, CharSequence shown) {
+        String k = view == null ? null : KEYS.get(view);
+        return k != null ? k : shown == null ? null : shown.toString().trim();
+    }
+    // 3DECKER-NX end
     private static final String DEFAULTS = "For every game. A game's own settings come first.";
 
     private static Row r(String title, String icon) { return new Row(title, icon); }
@@ -204,11 +220,18 @@ public final class SettingsSections {
      * The icon of a row's tile as it is set now: from its value line, or from its switch (on: null when it has none); otherwise the table's icon (the
      * place's), null for a row the table does not know
      */
-    public static String icon(Place p, String title, CharSequence value, Boolean on) {
+    public static String icon(Place p, String title, CharSequence value, Boolean on) { return icon(p, title, value, on, null); }
+
+    /** The same where the value line may show in the page's language: lang gives a start's words in it (Lang.any; null: English only) */
+    public static String icon(Place p, String title, CharSequence value, Boolean on, java.util.function.UnaryOperator<String> lang) {
         for (String[] r : BY_VALUE) {
             if (!r[0].equals(title)) continue;
             String now = on != null ? (on ? "on" : "off") : value == null ? "" : value.toString();
-            for (int i = 1; i + 1 < r.length; i += 2) if (startsWord(now, r[i])) return r[i + 1];
+            for (int i = 1; i + 1 < r.length; i += 2) {
+                if (startsWord(now, r[i])) return r[i + 1];
+                String t = on == null && lang != null ? lang.apply(r[i]) : null;   // 3DECKER-NX: "Acoplado" is Docked's start in Spanish
+                if (t != null && !t.isEmpty() && !t.equals(r[i]) && startsWord(now, t)) return r[i + 1];
+            }
         }
         return p == null ? null : p.icon;
     }

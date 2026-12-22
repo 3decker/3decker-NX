@@ -72,7 +72,12 @@ class Jvm(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='settingssections_') as t:
             javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(TABLE), str(UI / 'DeviceScreens.java'),
                             str(APP / 'jvmtest/java/dev/peanuts/ui/SettingsSectionsJvmTest.java')], check=True)
-            r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.SettingsSectionsJvmTest'], capture_output=True, text=True)
+            # 3DECKER-NX: each row title's Spanish and Portuguese, so the test places rows shown in those languages
+            tables = [dict(l.split('\t', 1) for l in (APP / f'main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').splitlines() if '\t' in l and not l.startswith('#'))
+                      for lang in ('es', 'pt')]
+            rows = Path(t) / 'titles.tsv'
+            rows.write_text(''.join(f'{title}\t{tables[0].get(title, title)}\t{tables[1].get(title, title)}\n' for title, _ in table()[1]), encoding='utf-8', newline='')
+            r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.SettingsSectionsJvmTest', str(rows)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 
@@ -112,6 +117,21 @@ class Mapping(unittest.TestCase):
         page = (UI / 'Icons.java').read_text(encoding='utf-8')
         for style in re.findall(r'\("(PeanutsIcon\w*)"\)', page):
             self.assertIn(f'<style name="{style}"', styles)
+
+
+class Keys(unittest.TestCase):
+    def test_rows_and_headings_are_stamped(self):
+        """3DECKER-NX: every row and heading Settings builds is made through a helper that stamps its English words, and SettingsPage reads the stamp"""
+        ui = (APP / 'main/java/dev/nxnative/android/Ui.java').read_text(encoding='utf-8')
+        pui = (UI / 'PUi.java').read_text(encoding='utf-8')
+        page = (UI / 'SettingsPage.java').read_text(encoding='utf-8')
+        self.assertIn('dev.peanuts.ui.SettingsSections.stamp(this.title, title);', ui)
+        self.assertIn('dev.peanuts.ui.SettingsSections.stamp(t, s);', ui)
+        self.assertIn('SettingsSections.stamp(t, title);', pui)
+        self.assertIn('SettingsSections.stamp(t, s);', pui)
+        self.assertIn('return SettingsSections.key(t, String.valueOf(t.getText()));', page)
+        self.assertIn('heading = SettingsSections.key(v, ((TextView) v).getText());', page)
+        self.assertNotIn('String.valueOf(((TextView) col.getChildAt(0)).getText())', page, 'a row title read from its shown text')
 
 
 class Values(unittest.TestCase):
