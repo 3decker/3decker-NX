@@ -29,8 +29,8 @@ final class Recommend {
     static final String[] UPSCALERS = {"nearest", "bilinear", "fsr1", "native", "sgsr1"};
     static final String[] DLSS_MODES = {"gsr2", "fsr1", "bilinear", "fsr3"};
     static final String[] DRS_VALUES = {"off", "80", "70", "60", "50", "40", "30"};
-    static final String[] CAPS = {"own", "60", "30", "20", "15"};   // Prefs.FPS_CAPS {0, 60, 30, 20, 15}
-    static final String[] PACE = {"60", "45", "40", "30", "20"};   // Prefs.PACE_CAPS {0, 45, 40, 30, 20}: 60 is stored as 0
+    static final String[] CAPS = FrameCap.words(FrameCap.targetBase(), "own");   // 3DECKER-NX: Prefs.FPS_CAPS in words, from FrameCap: own, 60, 30, 20, 15
+    static final String[] PACE = FrameCap.words(FrameCap.paceBase(), "60");   // Prefs.PACE_CAPS in words (60 is stored as 0): 60, 45, 40, 30, 20
 
     /** The phone's own driver as a driver choice (GpuDriver.SYSTEM) */
     static final String SYSTEM = ":system";

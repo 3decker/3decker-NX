@@ -47,8 +47,15 @@ class Wiring(unittest.TestCase):
         g = GRADLE.read_text(encoding='utf-8')
         rec = (SRC / 'Recommend.java').read_text(encoding='utf-8')
         for py, jname in ((recommend.UPSCALERS, 'UPSCALERS'), (recommend.DLSS_MODES, 'DLSS_MODES'), (recommend.DRS, 'DRS_VALUES'), (recommend.CAPS, 'CAPS'), (recommend.PACE, 'PACE')):
+            if jname in ('CAPS', 'PACE'): continue   # cut from FrameCap (below)
             self.assertEqual(java_list(rec, jname), py, jname)
+        for py in (recommend.UPSCALERS, recommend.DLSS_MODES, recommend.DRS, recommend.CAPS, recommend.PACE):
             self.assertIn('[' + ', '.join(f"'{v}'" for v in py) + ']', g, f'build.gradle takes {py}')
+        # 3DECKER-NX: the caps in words are cut from FrameCap's lists (test_android_frame_cap checks targetBase [0, 60, 30, 20, 15] and paceBase [0, 45, 40, 30, 20])
+        self.assertIn('CAPS = FrameCap.words(FrameCap.targetBase(), "own");', rec)
+        self.assertIn('PACE = FrameCap.words(FrameCap.paceBase(), "60");', rec)
+        self.assertEqual(recommend.CAPS, ['own' if v == 0 else str(v) for v in (0, 60, 30, 20, 15)])
+        self.assertEqual(recommend.PACE, ['60' if v == 0 else str(v) for v in (0, 45, 40, 30, 20)])
         self.assertIn('"' + '", "'.join(recommend.FACTS) + '"', rec)
         self.assertIn('[' + ', '.join(f"'{v}'" for v in recommend.FACTS) + ']', g)
         for p in recommend.FACT_PREFIXES: self.assertIn(f'"{p}"', rec); self.assertIn(f"'{p}'", g)
@@ -139,7 +146,7 @@ class RecommendJvm(unittest.TestCase):
             d = Path(d)
             (d / 'stub').mkdir()
             (d / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
-            srcs = [SRC / f'{n}.java' for n in ('Recommend', 'Readiness', 'Profile', 'SettingKeys')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
+            srcs = [SRC / f'{n}.java' for n in ('Recommend', 'FrameCap', 'Readiness', 'Profile', 'SettingKeys')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

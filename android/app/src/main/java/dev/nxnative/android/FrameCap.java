@@ -68,6 +68,14 @@ public final class FrameCap {
     /** What adb's set fps_cap takes for every game (ctl Settings): Default (-1), then the main screen's caps */
     public static int[] globalMenu() { int[] b = targetBase(), out = new int[b.length + 1]; out[0] = DEFAULT; System.arraycopy(b, 0, out, 1, b.length); return out; }
 
+    /** A list's values in a recommend row's words (Recommend.CAPS, Recommend.PACE: the index is the stored value): 0 as zero ("own" on the fps_target list,
+     *  "60" on the frame limit list), a rate as its number */
+    public static String[] words(int[] list, String zero) {
+        String[] out = new String[list.length];
+        for (int i = 0; i < list.length; i++) out[i] = list[i] == 0 ? zero : String.valueOf(list[i]);
+        return out;
+    }
+
     private static int[] cut(boolean ownFirst, boolean sixtyAsZero, int min, int max, boolean divisorsOnly) {
         int n = ownFirst ? 1 : 0;
         for (int r : RATES) if (r >= min && r <= max && (!divisorsOnly || 60 % r == 0)) n++;

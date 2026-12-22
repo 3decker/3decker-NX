@@ -40,6 +40,17 @@ class Model(unittest.TestCase):
         self.assertEqual(self.out['globalMenu'], '[-1, 0, 60, 30, 20, 15]')   # adb's set fps_cap for every game
         self.assertEqual(self.out['rates'], '[-2, 120, 90, 0, 45, 40, 30, 20] [-2, 90, 0, 45, 40, 30, 20] [-2, 0, 45, 40, 30, 20] [-2, 30, 20] [-2, 0, 45, 40, 30, 20]')
 
+    def test_words_and_switch2_copies(self):
+        """The recommend rows' words come from the same lists; the Switch 2 side (vendored, built apart, no FrameCap) keeps literal copies that must match them"""
+        self.assertEqual(self.out['capsWords'], '[own, 60, 30, 20, 15]')
+        self.assertEqual(self.out['paceWords'], '[60, 45, 40, 30, 20]')
+        s2 = REPO / 's2/android/app/src/main/java/dev/nxnative/android'
+        prefs, rec = (s2 / 'Prefs.java').read_text(encoding='utf-8'), (s2 / 'Recommend.java').read_text(encoding='utf-8')
+        self.assertIn('static final int[] FPS_CAPS = {' + self.out['targetBase'][1:-1] + '};', prefs)
+        self.assertIn('static final int[] PACE_CAPS = {' + self.out['paceBase'][1:-1] + '};', prefs)
+        self.assertIn('static final String[] CAPS = {' + ', '.join('"%s"' % w for w in self.out['capsWords'][1:-1].split(', ')) + '};', rec)
+        self.assertIn('static final String[] PACE = {' + ', '.join('"%s"' % w for w in self.out['paceWords'][1:-1].split(', ')) + '};', rec)
+
     def test_move_once(self):
         self.assertEqual(self.out['file'], '{fps_cap=-2, fps_cap@AAAAAAAAAAAAAAAA=60, fps_cap@BBBBBBBBBBBBBBBB=-2, fps_cap@EEEEEEEEEEEEEEEE=30, fps_cap_model=2, '
                                            'hold60@AAAAAAAAAAAAAAAA=true}')

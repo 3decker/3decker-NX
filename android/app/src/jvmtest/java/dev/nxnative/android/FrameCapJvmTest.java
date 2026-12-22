@@ -128,6 +128,8 @@ public final class FrameCapJvmTest {
         System.out.println("globalMenu\t" + Arrays.toString(FrameCap.globalMenu()));
         System.out.println("rates\t" + Arrays.toString(FrameRateCaps.rates(120)) + " " + Arrays.toString(FrameRateCaps.rates(90)) + " " + Arrays.toString(FrameRateCaps.rates(60))
                 + " " + Arrays.toString(FrameRateCaps.rates(30)) + " " + Arrays.toString(FrameRateCaps.rates(0)));
+        System.out.println("capsWords\t" + Arrays.toString(FrameCap.words(FrameCap.targetBase(), "own")));
+        System.out.println("paceWords\t" + Arrays.toString(FrameCap.words(FrameCap.paceBase(), "60")));
         System.out.println("cases\t" + cases);
     }
 }

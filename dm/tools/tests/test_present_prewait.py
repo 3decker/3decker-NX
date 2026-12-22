@@ -85,7 +85,7 @@ class Equivalence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); (d / 'stub').mkdir()
             (d / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline=''); (d / 'PrewaitProbe.java').write_text(MAIN, encoding='utf-8', newline='')
-            srcs = [SRC / f'{n}.java' for n in ('Recommend', 'Readiness', 'Profile', 'SettingKeys')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
+            srcs = [SRC / f'{n}.java' for n in ('Recommend', 'FrameCap', 'Readiness', 'Profile', 'SettingKeys')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
             r = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(d / 'PrewaitProbe.java'), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
