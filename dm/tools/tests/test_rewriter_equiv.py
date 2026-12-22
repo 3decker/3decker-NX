@@ -3,25 +3,28 @@
 A pack's code key counts as current when it was made with the current REWRITER files or with any of them replaced by a kept copy. The key of a pack
 some commit's tools made is one of those only when every REWRITER file of that commit is the current file or a kept copy (a covered tool set).
 
-Proof: each covered tool set of the window (below), and each copy alone in the current file's place, rewrites the synthetic modules here byte for byte as
+Proof: each covered tool set of the history (below), and each copy alone in the current file's place, rewrites the synthetic modules here byte for byte as
 the current files do (every output file but build_src.sha256, which names the files). A copy whose tool set rewrites them differently is not an equivalent:
 its packs must rewrite. The modules cover each rule a rewriter change has moved since (a Unity 2018 module for the ThreadedStreamBuffer rule, which
 runs on every such module since that change: the copies of patch_nso.py from before it went then, with the companions and copies no tool set used after;
 a module with both halves of the task ring for the ue3_task_ring rule, with which the copy of patch_nso.py from before it went;
 a main with Unreal Engine 3's GMalloc setup for the ue3_gmalloc rule)
 
-Cap: a copy stays only while it completes a covered tool set of the window: the tools of the newest WINDOW releases (tags v<x>.<y>.<z>-<n>) and of
-every commit since the oldest of them. A copy no such tool set uses completes the key of no pack those tools made: it only makes the launcher and the
-packer hash each module once more per variant (RewriteKey.keys hashes the module into every combination of copies). After a release the test names
-the copies that left the window: delete them. Also at most MAX_PER_FILE copies of one file and MAX_VARIANTS combinations. Needs the git history;
-skipped in a shallow clone or without release tags.
+Cap: a copy stays only while it completes a covered tool set of the history: the tools of any commit of HEAD's history or of any tag. A copy no
+such tool set uses completes the key of no pack any build of this tree made (every other file of each tool set it was part of is gone): it only makes the
+launcher and the packer hash each module once more per variant (RewriteKey.keys hashes the module into every combination of copies): delete it.
+Age is no measure: a pack keeps the key it was made with until the packer runs on it again (upgrade_keys, a Prepare); the launcher only reads keys
+(PackCheck). Packs are made by every build players and testers ran, releases of this fork (v<x>.<y>.<z>), of the apps it comes from (v<x>.<y>.<z>-<n>)
+and builds of commits between tags (the Android test builds "based on dev c9cc92eab05b"), and a phone keeps them through many updates: a window of
+the newest releases dropped the copies of c9cc92eab's tool set (71147e3e1) and a Super Mario Galaxy 2 pack made with it asked for a Quick update
+(reverted in de8cd36a1). What bounds the folder is MAX_PER_FILE copies of one file and MAX_VARIANTS combinations: past them, delete the copy whose tools
+are the oldest (its packs rewrite). Needs the git history; skipped in a shallow clone.
 
 Companion: sdk_patches.tsv.<commit> is no REWRITER file but the data of sdk_patches.py.<commit>, the same commit's whole file from the time the SDK rows were in
 it (pack_android.py sdk_legacy): the pair is one copy. It is counted once, kept and deleted together, and its key counts only with the tool sets its `with`
-rows name, so those rows are in the window too: each names a covered tool set of the window that has the copy, and each such tool set has its row."""
+rows name, so those rows follow the history too: each names a covered tool set of the history that has the copy, and each such tool set has its row."""
 import hashlib
 import os
-import re
 import shutil
 import struct
 import subprocess
@@ -38,10 +41,8 @@ sys.path.insert(0, str(REPO / 'scripts'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pack_android  # noqa: E402
 
-WINDOW = 3          # releases whose packs keep their code keys through an equivalent rewriter edit
 MAX_PER_FILE = 8    # copies of one REWRITER file
 MAX_VARIANTS = 256  # combinations of copies: RewriteKey.keys and rewrite_keys hash each module once per combination
-RELEASE = re.compile(r'v\d+\.\d+\.\d+-\d+')
 
 try:
     import capstone
@@ -49,8 +50,8 @@ try:
 except ImportError: HAVE_REWRITER = False
 
 
-def git(*a, inp=None):   # bytes in and out: a text-mode pipe on Windows sends '\r\n', and git reads each name with a '\r'
-    r = subprocess.run(['git', '-C', str(REPO), *a], input=None if inp is None else inp.encode('utf-8'), capture_output=True)
+def git(*a, inp=None, repo=None):   # bytes in and out: a text-mode pipe on Windows sends '\r\n', and git reads each name with a '\r'
+    r = subprocess.run(['git', '-C', str(repo or REPO), *a], input=None if inp is None else inp.encode('utf-8'), capture_output=True)
     return r.stdout.decode('utf-8').replace('\r\n', '\n') if r.returncode == 0 else None
 
 
@@ -99,53 +100,86 @@ def variants(names):
     return out + extra
 
 
-_WINDOW = []
-def window_sets():
-    """[(tool set as {file: copy name or None for the current file}, the commits that have it)] of the covered tool sets of the window, or a reason
-    to skip"""
-    if _WINDOW: return _WINDOW[0]
-    if git('rev-parse', '--is-shallow-repository') != 'false\n': _WINDOW.append('no full git history'); return _WINDOW[0]
-    tags = [t for t in (git('tag', '--list', 'v*') or '').split() if RELEASE.fullmatch(t)]
-    times = {t: int(git('log', '-1', '--format=%ct', t) or 0) for t in tags}
-    newest = sorted(tags, key=lambda t: times[t])[-WINDOW:]
-    if len(newest) < WINDOW: _WINDOW.append(f'fewer than {WINDOW} release tags'); return _WINDOW[0]
-    since = min(times[t] for t in newest)
-    commits = [l.split()[0] for l in (git('log', '--format=%H %ct', 'HEAD') or '').splitlines() if int(l.split()[1]) >= since]
-    commits += [git('rev-parse', f'{t}^{{commit}}').strip() for t in newest]
-    commits = list(dict.fromkeys(commits))
-    names = pack_android.REWRITER
-    asked = ''.join(f'{c}:dm/tools/{f}\n' for c in commits for f in names)
-    got = (git('cat-file', '--batch-check=%(objectname)', inp=asked) or '').splitlines()
-    cur = {f: git('rev-parse', f'HEAD:dm/tools/{f}').strip() for f in names}
-    kept, sets = copies(), {}
-    for i, c in enumerate(commits):
-        blobs = got[i * len(names):(i + 1) * len(names)]
-        if len(blobs) != len(names) or any(b.endswith('missing') for b in blobs): continue
-        if all(b == cur[f] or b in kept for f, b in zip(names, blobs)):
-            sets.setdefault(tuple(None if b == cur[f] else kept[b] for f, b in zip(names, blobs)), []).append(c)
-    _WINDOW.append([(dict(zip(names, s)), cs) for s, cs in sets.items()])
-    return _WINDOW[0]
+_HISTORY = []
+def history_sets(repo=None, kept=None):
+    """[(tool set as {file: copy name or None for the current file}, the commits that have it)] of the covered tool sets of the history (each commit of
+    HEAD's history and each tag's commit), or a reason to skip. repo and kept ({blob id: copy name}, copies()) for another tree (test_history_rule)"""
+    if repo is None and _HISTORY: return _HISTORY[0]
+    g = lambda *a, inp=None: git(*a, inp=inp, repo=repo)
+    if g('rev-parse', '--is-shallow-repository') != 'false\n':
+        out = 'no full git history'
+    else:
+        commits = (g('rev-list', 'HEAD') or '').split()
+        commits += (g('for-each-ref', '--format=%(*objectname) %(objectname)', 'refs/tags') or '').split()   # a tag's commit (an annotated tag's first)
+        commits = [c for c in dict.fromkeys(commits) if c]
+        names = pack_android.REWRITER
+        asked = ''.join(f'{c}:dm/tools/{f}\n' for c in commits for f in names)
+        got = (g('cat-file', '--batch-check=%(objectname) %(objecttype)', inp=asked) or '').splitlines()
+        cur = {f: (g('rev-parse', f'HEAD:dm/tools/{f}') or '').strip() for f in names}
+        kept, sets = copies() if kept is None else kept, {}
+        for i, c in enumerate(commits):
+            blobs = [b.split()[0] for b in got[i * len(names):(i + 1) * len(names)]]
+            rows = got[i * len(names):(i + 1) * len(names)]
+            if len(rows) != len(names) or any(not r.endswith(' blob') for r in rows): continue   # no commit (a tag of a tree, a blob) or a file missing
+            if all(b == cur[f] or b in kept for f, b in zip(names, blobs)):
+                sets.setdefault(tuple(None if b == cur[f] else kept[b] for f, b in zip(names, blobs)), []).append(c)
+        out = [(dict(zip(names, s)), cs) for s, cs in sets.items()]
+    if repo is None: _HISTORY.append(out)
+    return out
+
+
+def stale_copies(sets, names):
+    """The copies of names (copy names) that complete no tool set of sets (history_sets), each companion after them"""
+    used = {n for s, _ in sets for n in s.values() if n}
+    stale = sorted(set(names) - used)
+    return stale + sorted(d for d in map(companion, stale) if d)   # a companion goes with its code copy
 
 
 class Cap(unittest.TestCase):
     def test_count(self):
         per = {}
         for name in copies().values(): per[name.rsplit('.', 1)[0]] = per.get(name.rsplit('.', 1)[0], 0) + 1   # a companion pair once, as its code copy
-        for f, n in per.items(): self.assertLessEqual(n, MAX_PER_FILE, f'{n} copies of {f}: delete the oldest that left the window (test_every_copy_is_in_the_window)')
+        for f, n in per.items(): self.assertLessEqual(n, MAX_PER_FILE, f'{n} copies of {f}: delete the one whose tools are the oldest (its packs rewrite)')
         v = variants(p.name for p in EQUIV.iterdir()) if EQUIV.is_dir() else 1
         self.assertLessEqual(v, MAX_VARIANTS, f'{v} combinations of copies: every module is hashed once per combination')
 
-    def test_every_copy_is_in_the_window(self):
-        sets = window_sets()
+    def test_every_copy_completes_a_tool_set(self):
+        sets = history_sets()
         if isinstance(sets, str): self.skipTest(sets)
-        used = {n for s, _ in sets for n in s.values() if n}
-        stale = sorted(set(copies().values()) - used)
-        stale += sorted(d for d in map(companion, stale) if d)   # a companion goes with its code copy
-        self.assertEqual(stale, [], f'kept copies that complete no tool set of the newest {WINDOW} releases or of a commit since: delete them'
-                                    ' (no pack those tools made has a key they make count)')
+        self.assertEqual(stale_copies(sets, copies().values()), [], 'kept copies that complete the tools of no commit and no tag: delete them'
+                                                                     ' (the other files they were current with are neither current nor kept, so no pack has a key they make count)')
 
-    def test_companion_with_rows_are_the_window(self):
-        sets = window_sets()
+    def test_history_rule(self):   # the rule on a scratch repository: a copy counts while some commit's whole tool set is current or kept, however old
+        d = Path(tempfile.mkdtemp(prefix='rwequiv_hist_'))
+        try:
+            run = lambda *a: subprocess.run(['git', '-C', str(d), *a], capture_output=True, check=True)
+            run('init', '-q'); run('config', 'user.email', 't@t'); run('config', 'user.name', 't'); run('config', 'commit.gpgsign', 'false')
+            run('config', 'core.hooksPath', str(d / '.git/no-hooks'))   # a scratch repository: none of the user's global hooks
+            (d / 'dm/tools').mkdir(parents=True)
+            blob = lambda b: hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest()
+            def commit(msg, **files):
+                for f in pack_android.REWRITER: (d / 'dm/tools' / f).write_bytes(files.get(f.split('.')[0], b'same ' + f.encode() + b'\n'))
+                run('add', '-A'); run('commit', '-q', '-m', msg)
+            commit('one', patch_nso=b'a\n', nso=b'x\n')
+            run('tag', 'v0.1.0-1')
+            commit('two', patch_nso=b'b\n', nso=b'x\n')
+            commit('three', patch_nso=b'c\n', nso=b'y\n')   # current: patch_nso c, nso y
+            kept = {blob(b'a\n'): 'patch_nso.py.aaaaaaaaaaaa', blob(b'b\n'): 'patch_nso.py.bbbbbbbbbbbb', blob(b'z\n'): 'patch_nso.py.cccccccccccc'}
+            sets = history_sets(d, kept)
+            self.assertIsInstance(sets, list, sets)
+            # nso.py x is neither current nor kept: the first two commits' tools are no covered set, their patch_nso.py copies complete nothing; a copy of
+            # bytes no commit had never does
+            self.assertEqual(stale_copies(sets, kept.values()), sorted(kept.values()))
+            kept[blob(b'x\n')] = 'nso.py.dddddddddddd'
+            sets = history_sets(d, kept)
+            self.assertEqual(stale_copies(sets, kept.values()), ['patch_nso.py.cccccccccccc'])   # the oldest commit's set counts as much as the newest's
+            self.assertIn(({**{f: None for f in pack_android.REWRITER}, 'patch_nso.py': 'patch_nso.py.aaaaaaaaaaaa', 'nso.py': 'nso.py.dddddddddddd'},),
+                          [(s,) for s, _ in sets])
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_companion_with_rows_are_the_history(self):
+        sets = history_sets()
         if isinstance(sets, str): self.skipTest(sets)
         for name in filter(companion, copies().values()):
             sha = {f: {hashlib.sha256((TOOLS / f).read_bytes()).hexdigest(): None} for f in pack_android.REWRITER}
@@ -153,9 +187,9 @@ class Cap(unittest.TestCase):
                 if n != name and not companion(n): sha[n.rsplit('.', 1)[0]][hashlib.sha256((EQUIV / n).read_bytes()).hexdigest()] = n
             rows = [tuple(sha[f].get(r.get(f, ''), '?') if f != pack_android.SDK_CODE else name for f in pack_android.REWRITER) for r in with_rows(name)]
             want = {tuple(s[f] for f in pack_android.REWRITER) for s, _ in sets if s[pack_android.SDK_CODE] == name}
-            self.assertEqual(sorted(set(rows) - want, key=str), [], f'{companion(name)}: `with` rows of no covered tool set of the window (a copy they'
-                                                                    ' name is gone, or the tools left the window): delete them')
-            self.assertEqual(sorted(want - set(rows), key=str), [], f'{companion(name)}: covered tool sets of the window with {name} and no `with` row:'
+            self.assertEqual(sorted(set(rows) - want, key=str), [], f'{companion(name)}: `with` rows of no covered tool set of the history (a copy they'
+                                                                    ' name is gone): delete them')
+            self.assertEqual(sorted(want - set(rows), key=str), [], f'{companion(name)}: covered tool sets of the history with {name} and no `with` row:'
                                                                     ' the keys their packs carry do not count; add the rows')
             self.assertEqual(len(rows), len(set(rows)), f'{companion(name)}: a `with` row twice')
 
@@ -181,7 +215,7 @@ class Cap(unittest.TestCase):
             self.assertEqual(companion('sdk_patches.py.cccccccccccc'), 'sdk_patches.tsv.cccccccccccc')
             self.assertEqual(code_of('sdk_patches.tsv.cccccccccccc'), 'sdk_patches.py.cccccccccccc')
             self.assertIsNone(companion('patch_nso.py.aaaaaaaaaaaa'))
-            self.assertNotIn('sdk_patches.tsv.cccccccccccc', copies().values())   # no copy of its own: no per-file count, no window entry
+            self.assertNotIn('sdk_patches.tsv.cccccccccccc', copies().values())   # no copy of its own: no per-file count, no history entry
             self.assertEqual(len(with_rows('sdk_patches.py.cccccccccccc')), 2)
             self.assertEqual(variants(p.name for p in d.iterdir()), 3 + 2)
         finally:
@@ -189,7 +223,7 @@ class Cap(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
 
-# ---- the synthetic modules: each rewritten by the current files and by each covered tool set of the window ----
+# ---- the synthetic modules: each rewritten by the current files and by each covered tool set of the history ----
 NOP, RET = 0xd503201f, 0xd65f03c0
 
 
@@ -241,7 +275,7 @@ class Proof(unittest.TestCase):
 
     @unittest.skipUnless(oscaps.CAN_SYMLINK, 'makes symlinks (Windows: admin or Developer Mode)')
     def test_every_covered_tool_set_rewrites_the_same(self):
-        sets = window_sets()
+        sets = history_sets()
         sets = [] if isinstance(sets, str) else list(sets)
         # and each copy alone in the current file's place, a combination the key takes too (rewrite_keys hashes every combination of copies): a copy no
         # covered tool set uses (Cap names it) still fails here when it rewrites differently. Without history these are the only sets

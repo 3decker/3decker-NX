@@ -21,8 +21,8 @@ folder only. This page is the target; the Levels section shows how far the repos
   facts awaiting reclassification; those need no issue.
 - **P4 Versioned seams.** The pack format (`pack.tsv` `format 1`) is never bumped silently; new information goes in optional rows ([the pack contract](../reference/packing.md#the-pack-contract-a-new-fact-about-a-pack-would-have-needed-a-new-pack-format)).
   The rewriter key stays a byte hash: an edit that does not change the output adds a verified `dm/tools/rewriter_equiv/` copy in the
-  same pull request; an edit that does says "Rewrite output: changes" in its body. A copy stays only while it completes the tools of
-  one of the newest three releases or of a commit since (`dm/tools/tests/test_rewriter_equiv.py`, which also rewrites synthetic modules,
+  same pull request; an edit that does says "Rewrite output: changes" in its body. A copy stays while it completes the tools of
+  any commit or tag of the history, however old, since a pack keeps its key until it is prepared again (`dm/tools/tests/test_rewriter_equiv.py`, which also rewrites synthetic modules,
   a Unity 2018 one among them, with each such tool set, with each copy alone, and with the current files, and fails when they differ; `sdk_patches.tsv.<commit>` is the data half of
   `sdk_patches.py.<commit>`, one copy with it). Gate numbers between rewritten code and the host are only appended, never renumbered or reused
   (`peanuts/obs-gates.tsv`, checked by `peanuts/tests/test_obs_gates.py`).
