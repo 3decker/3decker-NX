@@ -18,6 +18,7 @@
 #include <dirent.h>
 #include <string.h>
 #include <pthread.h>
+#include "vka_pace.h"   // 3DECKER-NX: vkpace_span_pct (span_pct below; the pace line's parts further down)
 uint64_t vka_frame(void); double mtl_gpu_ms(uint64_t f);
 
 typedef struct APerformanceHintManager APerformanceHintManager;
@@ -34,6 +35,7 @@ static struct {
     // API 36: a session made from a creation config, marked as part of the graphics pipeline (the frame's work, CPU and GPU, rather than any thread's); the feature query
     void *(*cfg_create)(void); void (*cfg_release)(void *); void (*cfg_tids)(void *, const int32_t *, size_t); void (*cfg_target)(void *, int64_t); void (*cfg_pipeline)(void *, _Bool);
     int (*create_cfg)(APerformanceHintManager *, void *, APerformanceHintSession **); _Bool (*feature)(int);
+    int (*pe)(APerformanceHintSession *, _Bool);   // 3DECKER-NX: APerformanceHint_setPreferPowerEfficiency (API 35), DM_VK_ADPF_EFFICIENT
 } H;
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 static APerformanceHintSession *g_s; static int g_state;   // 0 not tried, 1 usable, -1 not available / off
@@ -55,6 +57,7 @@ static void avail_init(void) {
     H.cfg_create = dlsym(h, "ASessionCreationConfig_create"); H.cfg_release = dlsym(h, "ASessionCreationConfig_release"); H.cfg_tids = dlsym(h, "ASessionCreationConfig_setTids");
     H.cfg_target = dlsym(h, "ASessionCreationConfig_setTargetWorkDurationNanos"); H.cfg_pipeline = dlsym(h, "ASessionCreationConfig_setGraphicsPipeline");
     H.create_cfg = dlsym(h, "APerformanceHint_createSessionUsingConfig"); H.feature = dlsym(h, "APerformanceHint_isFeatureSupported");
+    H.pe = dlsym(h, "APerformanceHint_setPreferPowerEfficiency");   // 3DECKER-NX
     if (H.feature) {   // APerformanceHintFeature in the NDK's order: sessions, power efficiency, surface binding, graphics pipeline, auto CPU, auto GPU
         static const char *const nm[] = {"sessions", "power efficiency", "surface binding", "graphics pipeline", "auto CPU", "auto GPU"};
         char b[160]; size_t o = 0; for (int i = 0; i < 6 && o < sizeof b; i++) o += (size_t)snprintf(b + o, sizeof b - o, "%s%s %d", i ? "," : "", nm[i], (int)H.feature(i));
@@ -82,6 +85,10 @@ static void session_update(void) {   // g_mu held
     if (!g_s) g_s = H.create(H.get(), g_tid, (size_t)g_nt, g_target);
     if (!g_s) { static int n; if (n++ < 2) VRED("ADPF session of %d threads not made", g_nt); }
     else VLOG("ADPF session%s: %d threads, target %.2f ms", pipe ? " (graphics pipeline)" : "", g_nt, g_target / 1e6);
+    if (g_s && VKA_ENV("DM_VK_ADPF_EFFICIENT", 0)) {   // 3DECKER-NX: Battery saver (the launcher passes 1): the session's threads prefer power efficiency (API 35)
+        static int said; int r = H.pe ? H.pe(g_s, 1) : -1;
+        if (!said++) { if (H.pe) VLOG("ADPF: the session prefers power efficiency (DM_VK_ADPF_EFFICIENT=1): %d", r); else VLOG("ADPF: DM_VK_ADPF_EFFICIENT=1, but this Android has no APerformanceHint_setPreferPowerEfficiency (API 35)"); }
+    }
 }
 // The calling thread takes part in frames: into the session (once)
 void vka_perf_thread(int nice) {
@@ -111,9 +118,13 @@ void vka_perf_thread(int nice) {
 // the GPU clock floor (vka_floor_adpf: neither VK_QCOM_queue_perf_hint nor the KGSL constraint) and 0 otherwise. With the queue hint or KGSL as the floor the session still
 // sets the CPU clocks and cores of the replay's threads, and the old reports read a frame recorded in 30 ms at 20 fps as on target against the 50 ms period; whether that
 // holds the frame rate low after the phone cools is open (peanuts-docs/reference/frame-rate.md "A dynamic interval that does not step back up after the phone cools on the Vulkan
-// replay"): DM_VK_ADPF_SPAN=100 is that A/B arm, the default stays until a phone run shows it helps
+// replay"): DM_VK_ADPF_SPAN=100 was that A/B arm (the default with any floor since 3decker-NX 1.6.3, below)
 int64_t vka_cap_period_clamp(int64_t ns);   // PEANUTS: the active frame cap's period as the shortest (vka_dev.c, the GPU floor's rule too)
-static int span_pct(void) { int vka_floor_adpf(void); int p = VKA_ENV("DM_VK_ADPF_SPAN", -1); if (p < 0) p = vka_floor_adpf() ? 100 : 0; return p <= 0 ? 0 : p > 100 ? 100 : p; }
+// 3DECKER-NX: since 1.6.3 the span is the default whenever a GPU clock floor is on (vka_floor_on: the queue hint and KGSL too, not only the ADPF floor; vkpace_span_pct), so
+// a light frame reads as the slack it has and the session can lower the clocks of the frame's CPU threads; 0 with no floor (DM_VK_GPU_FLOOR=0: Settings' Off, Battery saver).
+// Not measured on a phone. The Switch 2 engine made the same choice opt-in again (Keep GPU clock up, DM_VK_ADPF_SPAN_ANY) after it held the GPU clock higher in menus on an
+// Adreno 830 with the system driver (572 -> 986 MHz, s2 vka_perf.c): watch the GPU MHz of the pace line in menus. DM_VK_ADPF_SPAN=0 gives the reports before 1.6.3
+static int span_pct(void) { int vka_floor_on(void); return vkpace_span_pct(VKA_ENV("DM_VK_ADPF_SPAN", -1), vka_floor_on()); }
 static int64_t span_target(double period_s, int pct) { (void)period_s; int64_t vka_floor_period_ns(void); return vka_floor_period_ns() * pct / 100; }
 uint64_t vka_floor_span_of(uint64_t f); uint64_t vka_frame_start_ns(uint64_t f); uint64_t now_ns(void);
 static void pace_tick(double period_s);

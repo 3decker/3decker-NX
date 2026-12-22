@@ -32,7 +32,7 @@ struct dm_rt {
     int tex_flush_upload; const char *tex_copy_staging_build; uint64_t tex_copy_staging_pc;
     int shader_key_skip_off, shader_key_skip_len;
     int render_cond, tex_dirty_upload, tex_dyn_slots, tex_mip_writeback, tex_soft, occlusion_split_pass, event_wait, gpu_ts_segment, draw_barriers_game,
-        vconv_range, av1_dav1d, video_stop_fences, swkbd_utf8, warp_shared_order;
+        vconv_range, av1_dav1d, video_stop_fences, swkbd_utf8, warp_shared_order, gpu_floor_fixed;
     int low_ram_place_part_mb, low_ram_img_cache_max_mb, low_ram_app_pool_mb;
     const char *romfs_subst;
     const dm_window_fn_row *window_fn; int nwindow_fn;
@@ -124,6 +124,7 @@ void dm_rt_defaults(struct dm_rt *r);
 #define DM_GAME_VIDEO_STOP_FENCES dm_rt.video_stop_fences
 #define DM_GAME_SWKBD_UTF8 dm_rt.swkbd_utf8
 #define DM_GAME_WARP_SHARED_ORDER dm_rt.warp_shared_order
+#define DM_GAME_GPU_FLOOR_FIXED dm_rt.gpu_floor_fixed
 #define DM_GAME_LOW_RAM_PLACE_PART_MB dm_rt.low_ram_place_part_mb
 #define DM_GAME_LOW_RAM_IMG_CACHE_MAX_MB dm_rt.low_ram_img_cache_max_mb
 #define DM_GAME_LOW_RAM_APP_POOL_MB dm_rt.low_ram_app_pool_mb
