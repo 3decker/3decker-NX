@@ -1,0 +1,9 @@
+games	0100D71004694000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	265
+es	Preparar Minecraft (actualización 1.26.62) se detenía al 34 % de «Convirtiendo el código del juego» con AssertionError: su código es tan grande que algunos saltos no llegaban. Ahora esos saltos pasan por puntos intermedios, como en la app original.
+pt	Preparar o Minecraft (atualização 1.26.62) parava em 34 % de «Convertendo o código do jogo» com AssertionError: o código é tão grande que alguns saltos não alcançavam. Agora esses saltos passam por pontos intermediários, como no app original.
+en	Preparing Minecraft (update 1.26.62) stopped at 34 % of "Converting the game's code" with AssertionError: its code is so large that some jumps did not reach. Those jumps now go through hops in between, as in the original app.
+source	report 265: B() range assertion in site_window (patch_nso.py); seedds/nxnative reach_via/BX hops and gap-site split ported; equivalent copy rewriter_equiv/patch_nso.py.744396a3ee34
