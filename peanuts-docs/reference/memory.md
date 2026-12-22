@@ -830,4 +830,9 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   forwarder at `main+0x8f5d44`; the fixed sizes are `SoundHeap` 360 MB (`main+0x23698`), `CourseSelectCacheMgr` 180 MB (its `CacheHeapA` 120 MB and `CacheHeapB`
   52 MB inside it), `CourseCacheMgr` 70 MB; the heaps made with size 0 take the rest. `DM_A32_HEAP_LOG=1` hooks the forwarder (`a32_module_hook`: the translation of its
   first word branches to a stub that exits to a bridge address, the host calls `ExpHeap::create` itself) and logs every heap and how much of each was touched;
-  `DM_A32_HEAP_CAP=<name>:<MB>` makes a fixed heap smaller while the region is below 1,696 MB. Not run on a phone yet.
+  `DM_A32_HEAP_CAP=<name>:<MB>` makes a fixed heap smaller while the region is below 1,696 MB.
+- **Measured and made automatic (2026-12-22):** Galaxy Z Fold6, region 1,568 MB, `SoundHeap` capped at 224 MB: no crash, 60 fps for 3 min on the title and demo levels;
+  911 MB of the heap touched at 20 s, 967 MB at 3 min, 231 heaps. `SoundHeapSub` (inside `SoundHeap`, its free size less 10 MB, for `Sound.bfsar`'s 338 MiB) had 211 of its
+  214 MB touched, so 224 MB is the floor; the course caches were not touched but what they hold was not read, so they stay. The profile's option `DM_A32_HEAP_FIT`
+  (recommended) cuts `SoundHeap` by what the region lacks of 1,696 MB, down to 224 MB. The heap region now follows the largest free range in 2 MB steps, not 32 MB: the
+  reports' ranges (1,549, 1,561, 1,570, 1,580 MB) give 1,546, 1,558, 1,568 and 1,578 MB regions instead of 1,536 / 1,536 / 1,568 / 1,568.

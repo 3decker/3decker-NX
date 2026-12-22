@@ -3,7 +3,7 @@ kind	estabilidad
 status	en prueba
 tier	todas
 reports	260 286 313 321 322
-es	Prueba para teléfonos con Android 13 que tienen poca memoria de 32 bits (AYN Thor, MANGMI Pocket Max): una opción de prueba anota cuánta memoria usa de verdad cada parte del juego, y otra achica una parte fija (como la del sonido) para que el resto quepa y el juego pueda arrancar. No cambia nada si no se activa.
-pt	Teste para celulares com Android 13 que têm pouca memória de 32 bits (AYN Thor, MANGMI Pocket Max): uma opção de teste anota quanta memória cada parte do jogo usa de verdade, e outra diminui uma parte fixa (como a do som) para que o resto caiba e o jogo possa abrir. Não muda nada se não for ativado.
-en	Test for Android 13 phones short of 32-bit memory (AYN Thor, MANGMI Pocket Max): a test option logs how much memory each part of the game really uses, and another shrinks a fixed part (such as the sound one) so the rest fits and the game can start. Nothing changes unless it is turned on.
-source	a32_host_app.c heap_create_hook (sead::ExpHeap::create forwarder main+0x8f5d44, build aee6dccc…); memory.md reports 260/286
+es	Nueva opción «Ajustar a la memoria de 32 bits», activada: en teléfonos con Android 13 que dejan poca memoria de 32 bits (AYN Thor, MANGMI Pocket Max) achica la memoria del sonido para que el juego pueda arrancar. En los demás teléfonos no cambia nada. Probado simulando el Thor en un Galaxy Z Fold6: arranca y va a 60 fps.
+pt	Nova opção «Ajustar à memória de 32 bits», ativada: em celulares com Android 13 que deixam pouca memória de 32 bits (AYN Thor, MANGMI Pocket Max) diminui a memória do som para que o jogo possa abrir. Nos outros celulares não muda nada. Testado simulando o Thor num Galaxy Z Fold6: abre e roda a 60 fps.
+en	New option "Fit in 32-bit memory", on: on Android 13 phones that leave little 32-bit memory (AYN Thor, MANGMI Pocket Max) it makes the sound memory smaller so the game can start. Nothing changes on other phones. Tested simulating the Thor on a Galaxy Z Fold6: it starts and runs at 60 fps.
+source	a32_host_app.c heap_cap / heap_create_hook (DM_A32_HEAP_FIT, sead::ExpHeap::create forwarder main+0x8f5d44); README.md Memory; memory.md reports 260/286
