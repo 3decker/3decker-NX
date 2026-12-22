@@ -1,0 +1,36 @@
+// LibretroDroid (Swordfish90/LibretroDroid, GPL-3.0), its library module built from the checkout: Kotlin and Java sources, and its native library
+// (liblibretrodroid.so, with Oboe and libretro-common from its submodules) for arm64-v8a, 16 KB pages
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def up = new File(rootProject.ext.gbaSrc, 'LibretroDroid/libretrodroid')
+if (!new File(up, 'src/main/cpp/oboe/CMakeLists.txt').isFile()) throw new GradleException("no LibretroDroid checkout with its submodules at $up (build_gba.ps1 makes it)")
+
+android {
+    namespace 'com.swordfish.libretrodroid'
+    compileSdk 36
+    ndkVersion '28.2.13676358'
+    defaultConfig {
+        minSdk 29
+        ndk { abiFilters 'arm64-v8a' }
+        // NDK 28's libc++ no longer brings <functional> in through other headers, which LibretroDroid's sources (written for NDK 26) rely on: it is
+        // included first in every C++ file, instead of patching them
+        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'; cppFlags '-include', 'functional' } }
+        consumerProguardFiles new File(up, 'consumer-rules.pro')
+    }
+    sourceSets.main {
+        manifest.srcFile 'AndroidManifest.xml'
+        java.srcDirs = [new File(up, 'src/main/java')]
+    }
+    externalNativeBuild { cmake { version '3.31.6'; path new File(up, 'src/main/cpp/CMakeLists.txt') } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlin { jvmToolchain(17) }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.2.10'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.7'
+}

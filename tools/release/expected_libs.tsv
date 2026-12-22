@@ -37,6 +37,8 @@ wiiu	all	libgsl_alloc_hook_wiiu.so
 3ds	all	libmain_hook_3ds.so
 3ds	all	libfile_redirect_hook_3ds.so
 3ds	all	libgsl_alloc_hook_3ds.so
+gameboy	all	liblibretrodroid.so
+gameboy	all	libmgba_libretro_android.so
 switch2	standard	libnxhost_generic.so
 switch2	standard	libnxlaunch_generic.so
 switch2	standard	libnxpack_s2.so

@@ -1,0 +1,7 @@
+*.aar
+project/.gradle/
+project/build/
+project/*/build/
+project/*/.cxx/
+project/gba/jniLibs/
+project/local.properties

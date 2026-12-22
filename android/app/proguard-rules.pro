@@ -57,3 +57,8 @@
 # Found by scanning every arm64 .so in the APK for class names outside the packages kept above.
 -keep class androidx.core.util.Pair { *; }
 -keep class androidx.graphics.path.** { *; }
+
+# Game Boy (android/gbalib): LibretroDroid's liblibretrodroid.so reads its Java classes' fields and calls their methods by name (Variable.key,
+# GLRetroView callbacks); its GLRetroView observes the lifecycle through @OnLifecycleEvent methods found by reflection.
+-keep class com.swordfish.libretrodroid.** { *; }
+-keepclassmembers class * { @androidx.lifecycle.OnLifecycleEvent <methods>; }

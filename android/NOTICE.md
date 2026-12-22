@@ -171,7 +171,14 @@ The PC prepare tool ([`tools/pc-prep`](../tools/pc-prep/README.md)) carries Ryuj
 
 **The Switch 2 engine** <!-- 3DECKER-NX --> (`s2/`, the `android/s2lib` module) is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 and the Asterwake contributors, GPL-3.0 ([s2/LICENSE](../s2/LICENSE)); its own notices are in [s2/android/NOTICE.md](../s2/android/NOTICE.md).
 
-**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu and Mesa's Turnip, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
+**Game Boy, Game Boy Color and Game Boy Advance** <!-- 3DECKER-NX --> (`android/gbalib`, built from source by `android/gbalib/build_gba.ps1` at the commits its README pins) run on
+[mGBA](https://github.com/mgba-emu/mgba) 0.10.5's libretro core by endrift and the mGBA contributors, MPL-2.0 (`assets/licenses/mgba-MPL-2.0.txt`; the source of the core is mGBA's
+repository at that tag, built unchanged), with blip_buf (LGPL-2.1, `assets/licenses/mgba-blip_buf-LGPL-2.1.txt`) and inih (BSD-3-Clause, `assets/licenses/mgba-inih-BSD-3.txt`) inside it;
+[LibretroDroid](https://github.com/Swordfish90/LibretroDroid) 0.14.0 by Filippo Scognamiglio, GPL-3.0, with Google's [Oboe](https://github.com/google/oboe) (Apache-2.0,
+`assets/licenses/oboe-Apache-2.0.txt`) and the RetroArch team's [libretro-common](https://github.com/libretro/libretro-common) (MIT, `assets/licenses/libretro-common-MIT.txt`) inside it;
+and [RadialGamePad](https://github.com/Swordfish90/RadialGamePad) 2.0.0 by Filippo Scognamiglio, GPL-3.0, the on-screen gamepad.
+
+**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip and the Game Boy parts, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
 
 Two host behaviours in both engines (`dm/host` and `s2/dm/host`) follow [Lichii](https://github.com/zortos293/Lichii) (GPL-3.0-or-later; yuzu / Eden lineage): `nn::fs::DeleteDirectory` answers ResultDirectoryNotEmpty for a folder that still holds entries (`hle_fs.c`, after Lichii 37d0ad6018), and the software keyboard checks that the initial text lies inside the game's work buffer (`hle_swkbd.c`, after Lichii d9eced1a0c). The behaviour is reimplemented in this project's C; no Lichii code is copied. Thanks to them. <!-- 3DECKER-NX -->
 

@@ -20,6 +20,9 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
+import android.view.accessibility.AccessibilityNodeInfo;
 
 import dev.peanuts.ui.Lang;
 import dev.peanuts.ui.SwitchGamesPort;
@@ -40,11 +43,17 @@ import java.util.Set;
  * (SwitchGamesPort); Switch 2 games from Asterwake's own list (s2Games); GameCube, Wii, Wii U and 3DS games from each emulator's own folders (OtherGames.scan), with their box from GameTDB or their own icon
  * (GameArt). A tap starts a game (a Switch game that is not built yet opens its page); a long press offers Favorite and, for a Switch game, its page. Above
  * the grid: a search by name, the order (last played first, or A–Z) and chips that show the favorites or one console. Under each game: its play time
- * (Switch: PlayTime; Switch 2: Asterwake's; the others: AllGamesPlay, for games started from here).
+ * (Switch: PlayTime; Switch 2: Asterwake's; the others: AllGamesPlay, for games started from here). 3DECKER-NX: a sideways swipe on the page moves to the
+ * chip before or after (All, Favorites, then each console in the player's order: Console order, consoleOrder); TalkBack says the console, and offers the same
+ * as the page's Next console and Previous console actions. Game Boy games come from the folders picked here (Gba).
  */
 public final class AllGamesActivity extends Activity {
     static final String SWITCH = "switch", SWITCH2 = "switch2", FAVORITES = "favorites";
-    private static final String SORT = "sort", RECENT = "recent", AZ = "az", OPEN_HERE = "open_here";
+    private static final String SORT = "sort", RECENT = "recent", AZ = "az", OPEN_HERE = "open_here", ORDER = "console_order", CONSOLE = "tdx_console";
+
+    /** Settings › Console order: the consoles in the player's order (ConsoleSwipe) */
+    static List<String> consoleOrder(android.content.Context c) { return ConsoleSwipe.order(prefs(c).getString(ORDER, null)); }
+    static void consoleOrder(android.content.Context c, List<String> keys) { prefs(c).edit().putString(ORDER, TextUtils.join(",", keys)).apply(); }
 
     private static android.content.SharedPreferences prefs(android.content.Context c) { return c.getSharedPreferences(GameArt.PREF, MODE_PRIVATE); }
 
@@ -123,7 +132,7 @@ public final class AllGamesActivity extends Activity {
         }
         Item(OtherGames.Game g) {
             console = g.console; key = g.console + ":" + g.path; name = g.name; sw = null; s2 = null; other = g; wanted = null;
-            kind = OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.N3DS.equals(g.console) ? "3DS" : "GameCube / Wii";
+            kind = OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.N3DS.equals(g.console) ? "3DS" : OtherGames.GBA.equals(g.console) ? (g.sub != null ? g.sub : "Game Boy") : "GameCube / Wii";
         }
     }
 
@@ -192,10 +201,15 @@ public final class AllGamesActivity extends Activity {
         Ui.add(content, hs, 12);
         grid = Ui.add(content, new LinearLayout(this), 14);
         grid.setOrientation(LinearLayout.VERTICAL);
+        chipsScroll = hs;
+        swipeActions();
+        String start = getIntent().getStringExtra(CONSOLE);   // Home's Game Boy button: this console's games
+        if (saved == null && start != null) filter = start;
         LinearLayout card = Ui.add(content, Ui.card(this), 24);
         Ui.Setting dl = new Ui.Setting(this, "🖼️", es() ? "Descargar portadas" : "Download covers", null)
                 .toggle(this, GameArt.downloads(this), (b, on) -> { GameArt.downloads(this, on); if (on) load(); })
-                .note(es() ? "De GameTDB, una base de datos pública de portadas. Solo se envía el código de cada juego. Apagado: el ícono del propio juego, o su inicial."
+                .note(Gba.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.")
+                        : es() ? "De GameTDB, una base de datos pública de portadas. Solo se envía el código de cada juego. Apagado: el ícono del propio juego, o su inicial."
                         : "From GameTDB, a public cover database. Only each game's code is sent. Off: the game's own icon, or its first letter.");
         card.addView(dl.view);
         Ui.Setting here = new Ui.Setting(this, "🏠", es() ? "Abrir en Todas las consolas" : "Open on All consoles", null)
@@ -203,15 +217,24 @@ public final class AllGamesActivity extends Activity {
                 .note(es() ? "El ícono de la app abre esta página en vez de Home. Atrás lleva a Home. También en Ajustes › App."
                         : "The app's icon opens this page instead of Home. Back goes to Home. Also in Settings › App.");
         card.addView(here.view);
+        Ui.Setting order = new Ui.Setting(this, "↕️", Lang.any(this, "Console order"), v -> orderSheet())
+                .note(Lang.any(this, "The order of the consoles here. Swipe sideways on this page to go from one console to the next."));
+        card.addView(order.chevron(this).view);
+        if (Gba.present()) {
+            Ui.Setting gb = new Ui.Setting(this, "🎮", Lang.any(this, "Game Boy games folders"), v -> Gba.foldersSheet(this, PICK_GBA, this::scan))
+                    .note(Lang.any(this, "Game Boy, Game Boy Color and Game Boy Advance games (.gb, .gbc, .gba, or one in a .zip) in these folders show here."));
+            card.addView(gb.chevron(this).view);
+        }
         content.addView(new View(this), new LinearLayout.LayoutParams(1, Ui.dp(this, 88)));   // 3DECKER-NX: room under the last row for Add game
         frame.addView(addButton(), addPlace());
         scan();
         if (saved == null && getIntent().getBooleanExtra(ADD, false)) pickAny();   // Home's Consoles sheet: All consoles › Add games
+        if (saved == null && OtherGames.GBA.equals(start) && Gba.folders(this).isEmpty()) Gba.foldersSheet(this, PICK_GBA, this::scan);   // no folder yet: where the games are
     }
 
     // ---- 3DECKER-NX: Add game here: one button for every console; the file says which console it is for ----
 
-    private static final int PICK_ANY = 41;
+    private static final int PICK_ANY = 41, PICK_GBA = 42;
 
     private View addButton() {
         ImageView b = new ImageView(this);
@@ -244,6 +267,10 @@ public final class AllGamesActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == PICK_GBA) {   // 3DECKER-NX: a Game Boy games folder
+            if (result == RESULT_OK && data != null && data.getData() != null) { Gba.addFolder(this, data.getData()); filter = OtherGames.GBA; scan(); }
+            return;
+        }
         if (request != PICK_ANY || result != RESULT_OK || data == null || data.getData() == null) return;
         android.net.Uri u = data.getData();
         try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { /* a provider without lasting grants */ }
@@ -271,6 +298,13 @@ public final class AllGamesActivity extends Activity {
 
     private void route(android.net.Uri u, String path, String name, String ext) {
         if (ext.matches("nup|nsp|xci|nsz|xcz")) { switchFile(path, u, name); return; }
+        if (ext.matches("gb|gbc|gba") && Gba.present()) {   // 3DECKER-NX: played from its folder: the folder is added here
+            new dev.peanuts.ui.Sheet(this).setTitle(Lang.any(this, "A Game Boy game"))
+                    .setMessage(Lang.format(this, "{} is a Game Boy game. Game Boy games are played from a folder: pick the folder that holds it, and every game in it shows here.", name))
+                    .setPositiveButton(Lang.any(this, "Add games folder"), (d, w) -> Gba.pickFolder(this, PICK_GBA))
+                    .setNegativeButton(Lang.any(this, "Cancel"), null).show();
+            return;
+        }
         String console = ext.matches("iso|rvz|gcz|wbfs|ciso|wia|gcm|nkit|dol|elf|tgc|wad") ? "GameCube / Wii" : ext.matches("wua|wud|wux|rpx") ? "Wii U"
                 : ext.matches("3ds|cia|cci|cxi|3dsx|z3dsx|app") ? "3DS" : null;
         if (console == null) {
@@ -439,7 +473,30 @@ public final class AllGamesActivity extends Activity {
         }, "all-games-art").start();
     }
 
-    private static final String[][] CONSOLES = {{SWITCH, "Switch 1", "Switch 1"}, {SWITCH2, "Switch 2", "Switch 2"}, {OtherGames.GC, "GameCube / Wii", "GameCube / Wii"}, {OtherGames.WIIU, "Wii U", "Wii U"}, {OtherGames.N3DS, "3DS", "3DS"}};
+    /** A console's word on its chip and in the swipe's announcement */
+    static String consoleLabel(String k) {
+        switch (k) {
+            case SWITCH: return "Switch 1";
+            case SWITCH2: return "Switch 2";
+            case OtherGames.GC: return "GameCube / Wii";
+            case OtherGames.WIIU: return "Wii U";
+            case OtherGames.N3DS: return "3DS";
+            case OtherGames.GBA: return "Game Boy";
+            default: return k;
+        }
+    }
+
+    /** Whether this APK has the console at all (Console order lists only those) */
+    private static boolean has(String k) {
+        switch (k) {
+            case SWITCH2: return S2.present();
+            case OtherGames.GC: return Gc.present();
+            case OtherGames.WIIU: return WiiU.present();
+            case OtherGames.N3DS: return N3ds.present();
+            case OtherGames.GBA: return Gba.present();
+            default: return true;
+        }
+    }
 
     private final Runnable searchRender = () -> render();   // the search box's render, 150 ms after its last change
     private void render() {
@@ -449,10 +506,10 @@ public final class AllGamesActivity extends Activity {
         int favs = 0;
         for (Item it : items) if (favorites.contains(it.key)) favs++;
         if (favs > 0) chip(Lang.pick(this, "★ Favorites", "★ Favoritos", "★ Favoritos"), FAVORITES, favs);
-        for (String[] k : CONSOLES) {
+        for (String k : consoleOrder(this)) {
             int n = 0;
-            for (Item it : items) if (it.console.equals(k[0])) n++;
-            if (n > 0) chip(k[1], k[0], n);
+            for (Item it : items) if (it.console.equals(k)) n++;
+            if (n > 0) chip(consoleLabel(k), k, n);
         }
         if (filter != null) { boolean any = false; for (Item it : items) if (in(it)) any = true; if (!any) filter = null; }
         List<Item> shown = new ArrayList<>();
@@ -461,7 +518,8 @@ public final class AllGamesActivity extends Activity {
         sortButton.setContentDescription(es() ? (recent() ? "Orden: jugados hace poco primero. Toca para A–Z" : "Orden: A–Z. Toca para recientes primero")
                 : (recent() ? "Order: played last first. Tap for A–Z" : "Order: A–Z. Tap for recent first"));
         summary.setText(items.isEmpty()
-                ? (es() ? "Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola."
+                ? (Gba.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy games once their folder is added below.")
+                        : es() ? "Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola."
                         : "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console.")
                 : shown.isEmpty() ? (es() ? "Ningún juego con ese nombre" : "No game by that name")
                 : shown.size() + Lang.pick(this, shown.size() == 1 ? " game" : " games", shown.size() == 1 ? " juego" : " juegos", shown.size() == 1 ? " jogo" : " jogos"));
@@ -613,6 +671,7 @@ public final class AllGamesActivity extends Activity {
             view.setContentDescription(it.name + ", " + it.kind);
             view.setOnClickListener(v -> tap(it));
             view.setOnLongClickListener(v -> { menu(it); return true; });
+            if (consoleActions != null) view.setAccessibilityDelegate(consoleActions);
             show(it);
         }
 
@@ -692,7 +751,8 @@ public final class AllGamesActivity extends Activity {
 
     /** The emulator's own settings: Dolphin's and Azahar's settings screens; Cemu's list, where its settings are */
     private void emulatorSettings(String console) {
-        if (OtherGames.GC.equals(console)) { if (!Gc.openSettings(this)) Gc.open(this); }
+        if (OtherGames.GBA.equals(console)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // 3DECKER-NX: the app's own screen: its folders are its settings
+        else if (OtherGames.GC.equals(console)) { if (!Gc.openSettings(this)) Gc.open(this); }
         else if (OtherGames.N3DS.equals(console)) { if (!N3ds.openSettings(this)) N3ds.open(this); }
         else WiiU.open(this);
     }
@@ -723,6 +783,186 @@ public final class AllGamesActivity extends Activity {
     }
 
     static void open(Activity a) { a.startActivity(new Intent(a, AllGamesActivity.class)); }
+
+    /** 3DECKER-NX: the page showing one console's games (Home's Game Boy button) */
+    static void openConsole(Activity a, String console) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console)); }
+
+    // ---- 3DECKER-NX: swipe between consoles ----
+
+    private HorizontalScrollView chipsScroll;
+    private float downX, downY;
+    private boolean swiping, decided, blocked;
+
+    private static final int ACTION_NEXT = R.id.all_games_next_console, ACTION_PREVIOUS = R.id.all_games_previous_console;
+
+    /** The app's Motion is Reduced, or the phone's animations are off: no slide, the page changes at once */
+    private boolean still() { return dev.peanuts.PeanutsPrefs.motionReduced(this) || !android.animation.ValueAnimator.areAnimatorsEnabled(); }
+
+    private List<String> stops() {
+        Set<String> with = new HashSet<>();
+        for (Item it : items) with.add(it.console);
+        boolean favs = false;
+        for (Item it : items) if (favorites.contains(it.key)) { favs = true; break; }
+        return ConsoleSwipe.stops(consoleOrder(this), with, favs);
+    }
+
+    private String stopLabel(String k) {
+        return k == null ? Lang.pick(this, "All", "Todos", "Todos") : FAVORITES.equals(k) ? Lang.pick(this, "★ Favorites", "★ Favoritos", "★ Favoritos") : consoleLabel(k);
+    }
+
+    /** One step to the next console (+1) or the one before (-1); false when there is none that way */
+    private boolean step(int dir) {
+        List<String> st = stops();
+        int j = ConsoleSwipe.next(st, filter, dir);
+        if (j < 0) return false;
+        filter = st.get(j);
+        int w = Math.max(1, grid.getWidth());
+        if (still()) {
+            grid.setTranslationX(0);
+            grid.setAlpha(1);
+            render();
+        } else {
+            grid.animate().cancel();
+            grid.animate().translationX(-dir * w * 0.25f).alpha(0f).setDuration(110).withEndAction(() -> {
+                render();
+                grid.setTranslationX(dir * w * 0.25f);
+                grid.animate().translationX(0).alpha(1f).setDuration(160).start();
+            }).start();
+        }
+        scrollChipIntoView(filter);
+        grid.announceForAccessibility(stopLabel(filter));
+        return true;
+    }
+
+    private void scrollChipIntoView(String key) {
+        if (chipsScroll == null) return;
+        int i = stops().indexOf(key);
+        if (i >= 0 && i < chips.getChildCount()) {
+            View c = chips.getChildAt(i);
+            chipsScroll.post(() -> chipsScroll.smoothScrollTo(Math.max(0, c.getLeft() - Ui.dp(this, 24)), 0));
+        }
+    }
+
+    private View.AccessibilityDelegate consoleActions;
+
+    /** TalkBack's own swipes move between items, so the grid and each game in it also offer Next console and Previous console in TalkBack's actions menu */
+    private void swipeActions() {
+        consoleActions = new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(ACTION_NEXT, Lang.any(AllGamesActivity.this, "Next console")));
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(ACTION_PREVIOUS, Lang.any(AllGamesActivity.this, "Previous console")));
+            }
+            @Override public boolean performAccessibilityAction(View host, int action, Bundle args) {
+                if (action == ACTION_NEXT) return step(1);
+                if (action == ACTION_PREVIOUS) return step(-1);
+                return super.performAccessibilityAction(host, action, args);
+            }
+        };
+        grid.setAccessibilityDelegate(consoleActions);
+    }
+
+    private static boolean inside(View v, MotionEvent e) {
+        if (v == null || !v.isShown()) return false;
+        int[] at = new int[2];
+        v.getLocationOnScreen(at);
+        float x = e.getRawX(), y = e.getRawY();
+        return x >= at[0] && x < at[0] + v.getWidth() && y >= at[1] && y < at[1] + v.getHeight();
+    }
+
+    /**
+     * A sideways swipe anywhere on the page but the chips' row and the search box (they scroll or select sideways themselves): once the finger has moved past
+     * the touch slop mostly sideways (twice as far as up or down) the page takes the gesture, cancels the tap or the scroll under it, and the grid follows
+     * the finger; let go past 72 dp (or flung) moves one console. A mostly vertical move is left to the page's scroll, as before
+     */
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        int slop = ViewConfiguration.get(this).getScaledTouchSlop();
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                downX = e.getRawX(); downY = e.getRawY();
+                swiping = false; decided = false;
+                blocked = grid == null || inside(chipsScroll, e) || (getCurrentFocus() instanceof EditText && inside(getCurrentFocus(), e));
+                break;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                if (!swiping) blocked = true;
+                break;
+            case MotionEvent.ACTION_MOVE:
+                if (!decided && !blocked) {
+                    float dx = e.getRawX() - downX, dy = e.getRawY() - downY;
+                    if (Math.abs(dx) > slop * 2 || Math.abs(dy) > slop * 2) {
+                        decided = true;
+                        if (Math.abs(dx) > 2 * Math.abs(dy)) {
+                            swiping = true;
+                            MotionEvent cancel = MotionEvent.obtain(e);
+                            cancel.setAction(MotionEvent.ACTION_CANCEL);
+                            super.dispatchTouchEvent(cancel);
+                            cancel.recycle();
+                        }
+                    }
+                }
+                if (swiping) {
+                    if (!still()) grid.setTranslationX((e.getRawX() - downX) * 0.4f);
+                    return true;
+                }
+                break;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (swiping) {
+                    swiping = false;
+                    float dx = e.getRawX() - downX;
+                    boolean moved = e.getActionMasked() == MotionEvent.ACTION_UP && Math.abs(dx) > Ui.dp(this, 72) && step(dx < 0 ? 1 : -1);
+                    if (!moved) grid.animate().translationX(0).alpha(1f).setDuration(still() ? 0 : 150).start();
+                    return true;
+                }
+                break;
+            default:
+                break;
+        }
+        return super.dispatchTouchEvent(e);
+    }
+
+    /** Console order: the consoles this APK has, each with Up and Down; kept at once */
+    private void orderSheet() {
+        List<String> all = consoleOrder(this);
+        List<String> mine = new ArrayList<>();
+        for (String k : all) if (has(k)) mine.add(k);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        Runnable[] fill = new Runnable[1];
+        fill[0] = () -> {
+            box.removeAllViews();
+            for (int i = 0; i < mine.size(); i++) {
+                int at = i;
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                TextView t = Ui.text(this, (i + 1) + ".  " + consoleLabel(mine.get(i)), 16, R.color.bn_text, 600);
+                row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+                for (int dir : new int[] {-1, 1}) {
+                    TextView b = Ui.text(this, dir < 0 ? "▲" : "▼", 18, R.color.bn_text, 700);
+                    b.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+                    boolean can = dir < 0 ? at > 0 : at < mine.size() - 1;
+                    b.setAlpha(can ? 1f : 0.25f);
+                    b.setEnabled(can);
+                    b.setContentDescription(Lang.format(this, dir < 0 ? "Move {} up" : "Move {} down", consoleLabel(mine.get(at))));
+                    b.setOnClickListener(v -> {
+                        List<String> keep = ConsoleSwipe.moved(mine, all, at, dir);   // consoles this APK lacks keep their place after the others
+                        Collections.swap(mine, at, at + dir);
+                        consoleOrder(this, keep);
+                        fill[0].run();
+                        box.announceForAccessibility(Lang.format(this, "{} is number {}", consoleLabel(mine.get(at + dir)), at + dir + 1));
+                        render();
+                    });
+                    row.addView(b);
+                }
+                box.addView(row);
+            }
+        };
+        fill[0].run();
+        new dev.peanuts.ui.Sheet(this).setTitle(Lang.any(this, "Console order")).setView(box)
+                .setNeutralButton(Lang.any(this, "Default"), (d, w) -> { consoleOrder(this, java.util.Arrays.asList(ConsoleSwipe.DEFAULT_ORDER)); render(); })
+                .setPositiveButton(Lang.any(this, "Done"), null).show();
+    }
 
     private static final String ADD = "tdx_add_game";
 

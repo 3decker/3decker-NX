@@ -1961,6 +1961,40 @@
    "area": "app"
   },
   {
+   "id": "1.6.4-app-game-boy",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo: juegos de Game Boy, Game Boy Color y Game Boy Advance. Agrega tu carpeta de juegos (.gb, .gbc, .gba o uno dentro de un .zip) en Todas las consolas y juega con botones en pantalla o con un mando; la partida se guarda sola y el menú del juego guarda y carga un estado.",
+    "pt": "Novo: jogos de Game Boy, Game Boy Color e Game Boy Advance. Adicione a sua pasta de jogos (.gb, .gbc, .gba ou um dentro de um .zip) em Todos os consoles e jogue com botões na tela ou com um controle; o progresso salva sozinho e o menu do jogo salva e carrega um estado.",
+    "en": "New: Game Boy, Game Boy Color and Game Boy Advance games. Add your games folder (.gb, .gbc, .gba or one inside a .zip) in All consoles and play with on-screen buttons or a controller; the game saves by itself and the game's menu saves and loads a state."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.6.4-app-deslizar-consolas",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ahora puedes cambiar de consola deslizando hacia los lados en Todas las consolas. El orden de las consolas se elige en Orden de las consolas, al final de la página; con TalkBack, las acciones Consola siguiente y Consola anterior hacen lo mismo.",
+    "pt": "Agora você pode trocar de console deslizando para os lados em Todos os consoles. A ordem dos consoles se escolhe em Ordem dos consoles, no fim da página; com o TalkBack, as ações Próximo console e Console anterior fazem o mesmo.",
+    "en": "You can now change console by swiping sideways in All consoles. The order of the consoles is chosen in Console order, at the end of the page; with TalkBack, the Next console and Previous console actions do the same."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.4-apollo-justice-memoria-arranque",
    "version": "1.6.4",
    "date": "-",

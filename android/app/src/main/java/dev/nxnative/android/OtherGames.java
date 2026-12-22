@@ -24,16 +24,19 @@ import dev.peanuts.ui.Lang;
 /**
  * 3DECKER-NX: the games of the other consoles in one list (Home's All consoles), each started straight in its emulator. Nothing is scanned that the emulator does not
  * already know: Dolphin's game folders (ISOPath lines of dolphin/Config/Dolphin.ini), Cemu's title list (cemu/title_list_cache.xml, names included) and Azahar's games
- * folder (its "game_path" in azahar_preferences). Folders picked in an emulator are document trees this app was granted, so this process reads them too.
+ * folder (its "game_path" in azahar_preferences); 3DECKER-NX: and the Game Boy games folders picked in the app itself (Gba.folders). Folders picked in an emulator are
+ * document trees this app was granted, so this process reads them too.
  */
 final class OtherGames {
     private OtherGames() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds";
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba";   // 3DECKER-NX: gba is the Game Boy family (GB, GBC, GBA: Game.sub)
 
     static final class Game {
         final String console, name, path;
         String azahar;   // 3DECKER-NX: Azahar's own JSON for this game (its list), handed back to it whole when it starts
+        String sub;   // 3DECKER-NX: a Game Boy game's own console: GB, GBC or GBA (Gba.kind; a .zip's first entry)
+        String file;   // 3DECKER-NX: a Game Boy game's file name (its saves are named after it)
         Game(String console, String name, String path) { this.console = console; this.name = name; this.path = path; }
     }
 
@@ -109,8 +112,9 @@ final class OtherGames {
                 if (p != null && !p.isEmpty()) walk(c, p, N3DS, N3DS_EXT, out);
             }
         }
+        if (Gba.present()) for (String f : Gba.folders(c)) walk(c, f, GBA, Gba.EXT, out);
         List<Game> sorted = new ArrayList<>();
-        for (String k : new String[] {GC, WIIU, N3DS}) {
+        for (String k : new String[] {GC, WIIU, N3DS, GBA}) {
             List<Game> one = new ArrayList<>();
             for (Game g : out) if (g.console.equals(k)) one.add(g);
             Collections.sort(one, (a, b) -> a.name.compareToIgnoreCase(b.name));
@@ -154,7 +158,7 @@ final class OtherGames {
                 walkTree(c, tree, doc, console, exts, out, 0);
             } catch (RuntimeException e) { /* a folder no longer granted or gone: skipped */ }
         } else {
-            walkFile(new File(folder), console, exts, out, 0);
+            walkFile(c, new File(folder), console, exts, out, 0);
         }
     }
 
@@ -170,25 +174,36 @@ final class OtherGames {
                     continue;
                 }
                 String e = name == null ? null : ext(name, exts);
-                if (e != null) out.add(new Game(console, nameOf(name, e), DocumentsContract.buildDocumentUriUsingTree(tree, id).toString()));
+                if (e != null) add(c, out, console, name, e, DocumentsContract.buildDocumentUriUsingTree(tree, id).toString());
             }
         } catch (RuntimeException ignored) { /* a folder that cannot be read: skipped */ }
     }
 
-    private static void walkFile(File dir, String console, String[] exts, List<Game> out, int depth) {
+    private static void walkFile(Context c, File dir, String console, String[] exts, List<Game> out, int depth) {
         File[] l = dir.listFiles();
         if (l == null) return;
         for (File f : l) {
-            if (f.isDirectory()) { if (depth < 2) walkFile(f, console, exts, out, depth + 1); continue; }
+            if (f.isDirectory()) { if (depth < 2) walkFile(c, f, console, exts, out, depth + 1); continue; }
             String e = ext(f.getName(), exts);
-            if (e != null) out.add(new Game(console, nameOf(f.getName(), e), f.getPath()));
+            if (e != null) add(c, out, console, f.getName(), e, f.getPath());
         }
     }
 
-    /** 3DECKER-NX: the emulator inside the app that plays the console, with the release its AAR is made from (android/gclib, wiiulib, 3dslib), for a report */
-    static String core(String k) { return GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : "Azahar 2127.1.1"; }
+    /** A file found: a game of the console; 3DECKER-NX: a Game Boy game knows its own console, and a .zip counts only when its first entry is one */
+    private static void add(Context c, List<Game> out, String console, String name, String e, String path) {
+        Game g = new Game(console, nameOf(name, e), path);
+        if (GBA.equals(console)) {
+            g.sub = ".zip".equals(e) ? Gba.zipKind(c, path) : Gba.kind(name);
+            if (g.sub == null) return;
+            g.file = name;
+        }
+        out.add(g);
+    }
 
-    static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : "Nintendo 3DS"; }
+    /** 3DECKER-NX: the emulator inside the app that plays the console, with the release its AAR is made from (android/gclib, wiiulib, 3dslib), for a report */
+    static String core(String k) { return GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : GBA.equals(k) ? "mGBA 0.10.5 (LibretroDroid 0.14.0)" : "Azahar 2127.1.1"; }
+
+    static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : GBA.equals(k) ? "Game Boy / Color / Advance" : "Nintendo 3DS"; }
 
     /** Azahar's Game made from the JSON its list keeps (kotlinx: Json.Default.decodeFromString(Game.serializer(), json)); by reflection, so the app
      *  builds without the 3DS library too; null when it cannot be made */
@@ -224,6 +239,9 @@ final class OtherGames {
         try {
             Intent i = new Intent();
             switch (g.console) {
+                case GBA:   // 3DECKER-NX: the app's own game screen (GbaActivity, its process :retro)
+                    i = Gba.intent(a, g.path, g.name, g.file);
+                    break;
                 case GC:   // Dolphin's MainActivity starts what an intent names (its StartupHandler), then leaves
                     i.setClassName(a, "org.dolphinemu.dolphinemu.ui.main.MainActivity");
                     if (g.path.startsWith("content://")) { i.setData(Uri.parse(g.path)); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); }
