@@ -126,7 +126,7 @@ final class GameFinder {
             if (bar.getChildCount() > 0) wl.setMarginStart(Ui.dp(a, 8));
             bar.addView(Ui.button(a, CompatList.pick(lang, "See it on the web", "Ver en la web", "Ver na web"), Ui.Kind.QUIET, v -> open(a, SuggestIdea.compatUrl(a))), wl);
         }
-        bar.addView(new View(a), Ui.weight());
+        bar.addView(new View(a), new LinearLayout.LayoutParams(0, 0, 1));   // a plain View measured wrap_content AT_MOST takes the whole height: 0 high, or the bar ate the list (phone test)
         bar.addView(Ui.button(a, CompatList.pick(lang, "Close", "Cerrar", "Fechar"), Ui.Kind.PRIMARY, v -> d.dismiss()), Ui.wrap());
         page.addView(bar);
 
