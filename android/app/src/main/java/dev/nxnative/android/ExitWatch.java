@@ -255,17 +255,47 @@ public final class ExitWatch {
     private static AlertDialog showing;
     private static boolean digesting;   // a notice's digest is being made (off the main thread): no second check meanwhile
 
-    /** MainActivity.onResume: a check now, and every 2 s while it shows and a game runs */
+    /** 3DECKER-NX: the launcher's file and process look-ups that need no screen (this watch's 2 s look, Home's list on resume), one after another */
+    static final java.util.concurrent.ExecutorService BG = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "nx-exitwatch"); t.setDaemon(true); return t; });
+
+    /**
+     * MainActivity.onResume: a check now, and every 2 s while it shows and a game runs. 3DECKER-NX: the look that only says "a game still runs" (the record
+     * read, the process list asked) is made on BG; the UI thread runs the check only when there may be something to tell
+     */
     static void resume(MainActivity a) {
         pause();
         waits = 0;
         poll = new Runnable() {
             @Override public void run() {
-                if (a.isFinishing() || a.isDestroyed()) return;
-                if (check(a)) UI.postDelayed(this, 2000);
+                if (a.isFinishing() || a.isDestroyed() || poll != this) return;
+                if (showing != null && showing.isShowing() || digesting) return;   // as check(): no second look while a notice shows or is made
+                Runnable me = this;
+                BG.execute(() -> {
+                    int look = look(a);
+                    UI.post(() -> {
+                        if (poll != me || a.isFinishing() || a.isDestroyed()) return;   // paused or resumed again meanwhile
+                        if (look == STILL_RUNNING) UI.postDelayed(me, 2000);
+                        else if (look == TELL && check(a)) UI.postDelayed(me, 2000);
+                    });
+                });
             }
         };
         UI.post(poll);
+    }
+
+    private static final int NOTHING = 0, STILL_RUNNING = 1, TELL = 2;
+
+    /** Off the UI thread: nothing to tell (no driver offer, no run ended), the game still running, or a check to make on the UI thread (check()) */
+    private static int look(MainActivity a) {
+        try {
+            if (DriverGuard.pending(a)) return TELL;   // its offer and its wait are check()'s
+            Map<String, String> rec = read(a);
+            if (!ExitNotice.pending(rec)) return NOTHING;
+            int pid = (int) num(rec.get("pid"));
+            return pid > 0 && alive(a, pid) ? STILL_RUNNING : TELL;
+        } catch (RuntimeException e) {
+            return TELL;   // not known here: check() as before
+        }
     }
 
     static void pause() {

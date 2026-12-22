@@ -717,7 +717,13 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
-        if (gameBox != null && Game.load(this).size() != games.size()) refresh();   // a card FrontendLaunch added while Home was in the background
+        if (gameBox != null) {   // a card FrontendLaunch added while Home was in the background; 3DECKER-NX: the list parsed off the UI thread
+            android.content.Context app = getApplicationContext();
+            ExitWatch.BG.execute(() -> {
+                int n = Game.load(app).size();
+                runOnUiThread(() -> { if (resumed && !isFinishing() && gameBox != null && n != games.size()) refresh(); });
+            });
+        }
         onResumeViews();
         Ondevice.resume(this);
         Updater.resume(this);   // back from "Install unknown apps" with an update download waiting

@@ -303,6 +303,14 @@ public final class LogoSpark extends Drawable {
 
         @Override protected void onDetachedFromWindow() { if (loop != null) { loop.cancel(); loop = null; } phase = -1f; climb = -1f; super.onDetachedFromWindow(); }
 
+        /** 3DECKER-NX: the endless shimmer rests while the bar is not seen (its page covered, the app in the background, the view hidden), as Home's bananas do */
+        @Override public void onVisibilityAggregated(boolean seen) {
+            super.onVisibilityAggregated(seen);
+            if (loop == null) return;
+            if (seen && loop.isPaused()) loop.resume();
+            else if (!seen && !loop.isPaused()) loop.pause();
+        }
+
         @Override protected void onDraw(Canvas c) {
             int w = getWidth() - 2 * pad, h = getHeight() - 2 * pad;
             c.save();
