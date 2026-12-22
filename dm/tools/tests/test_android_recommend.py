@@ -61,8 +61,9 @@ class Wiring(unittest.TestCase):
         self.assertEqual([x.split(' (')[0].lower().replace(' ', '').replace('.1', '') for x in dl], recommend.DLSS_MODES)
         prefs = (SRC / 'Prefs.java').read_text(encoding='utf-8')
         self.assertEqual([x.rstrip('%').lower() for x in java_list(prefs, 'DRS_NAMES')], recommend.DRS)
-        self.assertEqual(java_list(prefs, 'int\\[\\] FPS_CAPS'), ['0', '60', '30', '20', '15'])
-        self.assertEqual(java_list(prefs, 'int\\[\\] PACE_CAPS'), ['0', '45', '40', '30', '20'])
+        # cut from FrameCap.RATES (test_android_frame_cap.py checks the values: 0, 60, 30, 20, 15 and 0, 45, 40, 30, 20, index for index with CAPS and PACE)
+        self.assertIn('static final int[] FPS_CAPS = FrameCap.targetBase();', prefs)
+        self.assertIn('static final int[] PACE_CAPS = FrameCap.paceBase();', prefs)
 
     def test_settings_and_start(self):
         prefs = (SRC / 'Prefs.java').read_text(encoding='utf-8')
@@ -138,7 +139,7 @@ class RecommendJvm(unittest.TestCase):
             d = Path(d)
             (d / 'stub').mkdir()
             (d / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
-            srcs = [SRC / f'{n}.java' for n in ('Recommend', 'Readiness', 'Profile')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
+            srcs = [SRC / f'{n}.java' for n in ('Recommend', 'Readiness', 'Profile', 'SettingKeys')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

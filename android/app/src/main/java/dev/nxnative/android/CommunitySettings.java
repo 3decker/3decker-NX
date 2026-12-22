@@ -67,13 +67,13 @@ final class CommunitySettings {
     }
 
     /** Puts a code's values in as the game's own: the game's settings a code can carry go back to their defaults first, then the code's are set */
-    static void apply(android.content.SharedPreferences prefs, SettingsCode.Parsed p) {
+    static void apply(android.content.SharedPreferences prefs, SettingsCode.Parsed p, boolean limitList) {   // limitList: the game's frame rate list (SettingsCode.stored)
         android.content.SharedPreferences.Editor e = prefs.edit();
         String tail = "@" + p.titleId;
         for (String k : prefs.getAll().keySet()) if (k.endsWith(tail) && SettingsCode.type(k.substring(0, k.length() - tail.length())) != null) e.remove(k);
         for (java.util.Map.Entry<String, Object> v : p.values.entrySet()) {
             String k = v.getKey() + tail;
-            Object o = v.getValue();
+            Object o = SettingsCode.stored(v.getKey(), v.getValue(), limitList);
             if (o instanceof Integer) e.putInt(k, (Integer) o);
             else if (o instanceof Boolean) e.putBoolean(k, (Boolean) o);
             else if (o instanceof Float) e.putFloat(k, (Float) o);
@@ -97,7 +97,7 @@ final class CommunitySettings {
     }
 
     static void share(Activity a, Game g) {
-        String code = SettingsCode.encode(g.titleId, Prefs.of(a).getAll());
+        String code = Prefs.settingsCode(a, g.titleId);
         if (code == null) {
             new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.any(a, "Nothing to share yet")).setMessage(dev.peanuts.ui.Lang.any(a, "This game uses the recommended settings: change one first, or share them as they are by telling the other player to tap Use recommended.")).setPositiveButton("OK", null).show();
             return;
@@ -132,7 +132,7 @@ final class CommunitySettings {
         if (p == null) return;
         new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.any(a, "Use these settings?"))
                 .setMessage(SettingsCode.describe(p) + "\n\n" + dev.peanuts.ui.Lang.any(a, "Your other changed performance settings for this game go back to the recommended ones. Controls, driver and cheats stay."))
-                .setPositiveButton("Use them", (d, w) -> { apply(Prefs.of(a), p); if (again != null) again.run(); })
+                .setPositiveButton("Use them", (d, w) -> { Prefs.capModel(a); apply(Prefs.of(a), p, Prefs.limited(p.titleId)); if (again != null) again.run(); })
                 .setNegativeButton("Cancel", null).show();
     }
 }

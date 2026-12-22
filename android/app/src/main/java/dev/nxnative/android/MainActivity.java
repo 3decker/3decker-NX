@@ -67,6 +67,7 @@ public final class MainActivity extends Activity {
         super.onCreate(saved);
         if (saved == null) dev.peanuts.ui.Seasonal.left();   // 3DECKER-NX: a fresh Home (opened again after Back) is a new opening for the fireworks
         Prefs.dropXboxSwap(this);   // PEANUTS: Xbox button label swap removed
+        Prefs.capModel(this);   // 3DECKER-NX: stored frame rate caps in FrameCap's model, once (before any screen reads or shares one)
         if (saved != null) settingsPage = saved.getBoolean("settings");
         if (saved != null && saved.getString("game_settings") != null)   // a fold or unfold makes the activity again: the game's settings page stays open
             for (Game g : Game.load(this)) if (g.gameDir.equals(saved.getString("game_settings")) && !GameList.otherProgram(g.titleId, saved.getString("game_settings_id"), g.gameDir)) { settingsGame = g; break; }

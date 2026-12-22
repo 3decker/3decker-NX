@@ -398,7 +398,7 @@ final class FeedbackFlow {
         GpuDriver.Info drv = GpuDriver.selected(c, id);
         f.put("driver", drv == null ? "System driver" : drv.label());
         f.put("settings", ReportIssue.settings(c, id).replace("\n", "; "));
-        String code = SettingsCode.encode(id, Prefs.of(c).getAll());   // 3DECKER-NX: the same settings as a code, for "works for others" (CommunitySettings)
+        String code = Prefs.settingsCode(c, id);   // 3DECKER-NX: the same settings as a code, for "works for others" (CommunitySettings)
         if (code != null) f.put("settings_code", code);
         Map<String, String> last = SessionStats.read(c, id);
         if (last != null) {

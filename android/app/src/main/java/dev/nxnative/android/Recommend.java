@@ -229,20 +229,7 @@ final class Recommend {
 
     /** The launcher's per-game keys (Prefs.gameKey) that hold the player's own value of a setting: what "Use recommended" clears. Resolution's include the window and
      *  3D scene chosen before the presets, which ResPresets.current still reads as a choice */
-    static List<String> prefKeys(String setting, boolean dlss) {
-        switch (setting) {
-            case RES_PRESET: return Arrays.asList("res_preset", "window", "scene_res");
-            case DRIVER: return Collections.singletonList("gpu_driver");
-            case UPSCALER: return Collections.singletonList(dlss ? "dlss_mode" : "ndsr_choice2");
-            case HOLD60: return Collections.singletonList("hold60");
-            case FPS_CAP: return Collections.singletonList("fps_cap");
-            case DRS: return Collections.singletonList("drs2");
-            case VEGETATION: return Collections.singletonList("full_vegetation");
-            case SKIP_LAYERS: return Collections.singletonList("vk_skip_layers");
-            case PSO_ASYNC: return Collections.singletonList("vk_pso_async");   // PEANUTS(upstream-candidate)
-            default: return setting.startsWith(OPTION) ? Collections.singletonList("opt_" + setting.substring(OPTION.length())) : Collections.emptyList();
-        }
-    }
+    static List<String> prefKeys(String setting, boolean dlss) { return SettingKeys.recKeys(setting, dlss); }   // 3DECKER-NX: the registry's rec column
 
     /** A setting's name as Game settings shows it (an option's is its label, from the profile) */
     static String label(String setting) {

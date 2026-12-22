@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import javarun  # UTF-8 javac/java and a timeout on every OS
+import setting_keys  # SettingKeys.java, the per-game settings registry
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/tools')); sys.path.insert(0, str(REPO / 'dm/games'))
@@ -91,7 +92,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('"Resolution", v -> presets(a, g, again)', gs)
         self.assertIn('"Window", v -> resolution(a, g, again)', gs); self.assertIn('"3D scene", v -> scene(a, g, again)', gs)
         prefs = (SRC / 'Prefs.java').read_text(encoding='utf-8')
-        self.assertIn('"res_preset"', prefs.split('GAME_SETTINGS')[1].split(';')[0], 'Reset to defaults forgets it')
+        self.assertIn('res_preset', setting_keys.keys('S1', 'RESET'), 'Reset to defaults forgets it')
         side = (SRC / 'SidePanel.java').read_text(encoding='utf-8')
         self.assertIn('p.resolutionLive(Prefs.startWindow(act, game()))', side, 'the in-game panel changes the preset\'s window live')
 

@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import javarun  # UTF-8 javac/java and a timeout on every OS
+import setting_keys  # SettingKeys.java, the per-game settings registry
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -76,7 +77,7 @@ class Wiring(unittest.TestCase):
         self.assertLess(act.index('SceneRes.envLine(ov)'), act.index('env.addAll(user);'), "the player's own DM_ROMFS_OVERLAY line comes later and wins")
         gs = (SRC / 'GameSettings.java').read_text(encoding='utf-8')
         self.assertIn('"3D scene", v -> scene(a, g, again)', gs); self.assertIn('.sub()', gs, 'under Resolution in Advanced')
-        self.assertIn('"scene_res"', (SRC / 'Prefs.java').read_text(encoding='utf-8').split('GAME_SETTINGS')[1].split(';')[0], 'Reset to defaults forgets it')
+        self.assertIn('scene_res', setting_keys.keys('S1', 'RESET'), 'Reset to defaults forgets it')
         self.assertIn("('scene_res', f'{n}\\t{p}')", (REPO / 'scripts/pack_android.py').read_text(encoding='utf-8'))
 
 

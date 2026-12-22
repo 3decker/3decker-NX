@@ -16,7 +16,7 @@ TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/SettingsCodeJvm
 class Code(unittest.TestCase):
     def test_round_trip_and_refusals(self):
         with tempfile.TemporaryDirectory() as t:
-            javarun.run(['javac', '-encoding', 'UTF-8', '-d', t, str(SRC), str(TEST)], check=True)
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', t, str(SRC), str(SRC.with_name('SettingKeys.java')), str(SRC.with_name('FrameCap.java')), str(TEST)], check=True)
             r = javarun.run(['java', '-cp', t, 'dev.nxnative.android.SettingsCodeJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             out = dict(l.split('\t', 1) for l in r.stdout.splitlines())

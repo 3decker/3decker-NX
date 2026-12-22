@@ -14,15 +14,14 @@ import java.util.Locale;
 public final class Settings {
     private Settings() {}
 
-    public static final List<String> KEYS = Arrays.asList("console_mode", "res_scale", "upscaler", "fps_cap", "overlay", "keep_screen_on",
-            "gpu_driver", "fast_cores", "hold60", "bottom_screen_games", "display", "menu_layout");
+    public static final List<String> KEYS = dev.nxnative.android.SettingKeys.ctlKeys();   // 3DECKER-NX: the registry's ctl column, in its order
     static final List<String> GAMES_PAGES = Arrays.asList("android", "stats", "cover");   // Settings > Library > Games without a companion, in its order
     static final List<String> MENU_LAYOUTS = Arrays.asList("two", "right", "bottom");   // PeanutsPrefs.LAYOUT_TWO, LAYOUT_RIGHT, LAYOUT_BOTTOM, in that order
     static final List<String> DISPLAYS = Arrays.asList("fit", "stretch", "fill");   // Game settings > Display, in its order (GameSettings.setDisplay)
     static final List<String> UPSCALERS = Arrays.asList("nearest", "bilinear", "fsr1", "native", "sgsr1");   // the order of the launcher's Upscaler list
     static final String[] SCALES = {"0.5", "0.75", "1", "1.25", "1.5", "2"};
     static final int[] QUARTERS = {2, 3, 4, 5, 6, 8};
-    static final int[] GLOBAL_CAPS = {-1, 0, 60, 30, 20, 15};
+    static final int[] GLOBAL_CAPS = dev.nxnative.android.FrameCap.globalMenu();   // 3DECKER-NX: -1 Default, 0 Game owned, 60, 30, 20, 15 (the main screen's list)
 
     /** A checked change: the key, whether it is one game's, and the value to store (an Integer, a Boolean or a String; null: back to the default, one game's only) */
     public static final class Change {

@@ -15,7 +15,8 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 CTL = REPO / 'android/app/src/main/java/dev/peanuts/ctl'
-SRC = [CTL / n for n in ('Request.java', 'Settings.java', 'Result.java', 'Json.java', 'ExitRecord.java', 'GameLive.java', 'PcLink.java')]
+SRC = [CTL / n for n in ('Request.java', 'Settings.java', 'Result.java', 'Json.java', 'ExitRecord.java', 'GameLive.java', 'PcLink.java')] + \
+      [REPO / 'android/app/src/main/java/dev/nxnative/android' / n for n in ('SettingKeys.java', 'FrameCap.java')]   # the registry and the cap model ctl's lists come from
 TITLE = '0100F2C0115B6000'
 
 RUNNER = r'''package dev.peanuts.ctl;

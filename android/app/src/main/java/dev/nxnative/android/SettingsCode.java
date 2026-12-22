@@ -16,11 +16,8 @@ final class SettingsCode {
     static final String PREFIX = "3DNX1.";
     /** The settings a code carries and the type each is read as: i int, b boolean, f float, s short word */
     static final Map<String, Character> KEYS = new LinkedHashMap<>();
-    static {
-        KEYS.put("fps_cap", 'i'); KEYS.put("res_scale", 'i'); KEYS.put("console_mode", 'i'); KEYS.put("drs2", 'i');
-        KEYS.put("ndsr_choice2", 'i'); KEYS.put("ndsr_sharp", 'f'); KEYS.put("gsr2_clarity", 'i'); KEYS.put("dlss_sharp", 'i'); KEYS.put("dlss_mode", 'i');
-        KEYS.put("scene_res", 's'); KEYS.put("res_preset", 's');
-        KEYS.put("ram_saver", 'b'); KEYS.put("decouple", 'b'); KEYS.put("hold60", 'b'); KEYS.put("full_vegetation", 'b');
+    static {   // 3DECKER-NX: the registry's SHARE rows (SettingKeys), each with its type
+        for (SettingKeys.Key k : SettingKeys.ALL) if (k.has(SettingKeys.S1 | SettingKeys.SHARE)) KEYS.put(k.key, k.type);
     }
 
     static Character type(String key) {
@@ -28,7 +25,24 @@ final class SettingsCode {
         return KEYS.get(key);
     }
 
-    /** A game's own values (the prefs' "key@titleId" entries) as a code; null when the game has none of its own */
+    /**
+     * 3DECKER-NX: a code's fps_cap stays in the game's list's encoding (the frame limit list's 0 = 60 fps and -2 Game owned, the fps_target list's -1 Default and
+     * 0 Game owned), as codes always carried it and older apps and the reports' weekly summary read it, while the launcher file stores FrameCap's model:
+     * limitList is the game's list (Prefs.limited). A Default on the frame limit list is none of the game's own, so it is left out
+     */
+    static String encode(String titleId, Map<String, ?> prefs, boolean limitList) {
+        String k = "fps_cap@" + titleId;
+        Object v = prefs.get(k);
+        if (!(v instanceof Integer)) return encode(titleId, prefs);
+        Map<String, Object> m = new java.util.HashMap<>(prefs);
+        Integer w = limitList ? FrameCap.toLimit((Integer) v) : Integer.valueOf(FrameCap.toTarget((Integer) v));
+        if (w == null) m.remove(k); else m.put(k, w);
+        return encode(titleId, m);
+    }
+    /** A code's value as the launcher file stores it (fps_cap: FrameCap's model, from the game's list's encoding) */
+    static Object stored(String key, Object v, boolean limitList) { return key.equals("fps_cap") && v instanceof Integer ? (Object) FrameCap.store((Integer) v, limitList) : v; }
+
+    /** A game's own values (the prefs' "key@titleId" entries, fps_cap as it is) as a code; null when the game has none of its own */
     static String encode(String titleId, Map<String, ?> prefs) {
         StringBuilder b = new StringBuilder();
         String tail = "@" + titleId;

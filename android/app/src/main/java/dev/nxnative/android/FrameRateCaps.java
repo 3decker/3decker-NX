@@ -5,15 +5,21 @@ final class FrameRateCaps {
     static final int GAME_OWNED = -2;
     private FrameRateCaps() {}
 
-    static int[] menu() { return new int[] {GAME_OWNED, 120, 90, 0, 45, 40, 30, 20}; }
+    static int[] menu() { return FrameCap.limitMenu(); }   // 3DECKER-NX: cut from FrameCap.RATES, the one list
     static boolean contains(int[] values, int value) { for (int v : values) if (v == value) return true; return false; }
 
     static int[] rates(int maximum) {
-        if (maximum >= 120) return new int[] {GAME_OWNED, 120, 90, 0, 45, 40, 30, 20};
-        if (maximum >= 90) return new int[] {GAME_OWNED, 90, 0, 45, 40, 30, 20};
-        if (maximum > 0 && maximum <= 30) return new int[] {GAME_OWNED, 30, 20};   // 3DECKER-NX: fps_limit_max 30, a game that only runs right at 30 (Life is Strange Remastered, Lollipop Chainsaw RePOP)
-        return new int[] {GAME_OWNED, 0, 45, 40, 30, 20};
+        // 3DECKER-NX: the frame limit menu (FrameCap.limitMenu) up to the profile's maximum: 120, 90, else 60; fps_limit_max 30 keeps 30 and 20 only, a game that
+        // only runs right at 30 (Life is Strange Remastered, Lollipop Chainsaw RePOP)
+        int top = maximum >= 120 ? 120 : maximum >= 90 ? 90 : maximum > 0 && maximum <= 30 ? 30 : 60;
+        int[] all = menu();
+        int n = 0;
+        for (int v : all) if (keep(v, top)) n++;
+        int[] out = new int[n]; int i = 0;
+        for (int v : all) if (keep(v, top)) out[i++] = v;
+        return out;
     }
+    private static boolean keep(int v, int top) { return v == GAME_OWNED || (v == 0 ? 60 : v) <= top; }
 
     static int[] rates(int maximum, int minimum) {
         int[] all = rates(maximum);
@@ -38,7 +44,7 @@ final class FrameRateCaps {
 
     /** The frame limit list (the host's limiter, DM_FPS_LIMIT): paced games, a profile's fps_limit, and opt-in present pacing (fps_limit_present with no fps_limit) */
     static boolean limited(Profile p) { return p != null && (p.decoupled || p.fpsLimit > 0 || p.optInPresentRate() || p.ownedByDefault); }   // PEANUTS: fps_owned_default too, as a safety net (its Game owned default is a frame limit list choice; Hogwarts Legacy and Kirby are on the list through fps_limit_present and fps_limit)
-    /** Which list a game was on before 0.1.8, when opt-in present pacing also needed fps_limit_max above 60: the list a saved cap with no list marker was written for (Prefs.migrateFpsCap) */
+    /** Which list a game was on before 0.1.8, when opt-in present pacing also needed fps_limit_max above 60: the list a saved cap with no list marker was written for (Prefs.capModel, through toModel) */
     static boolean legacyLimited(Profile p) { return p != null && (p.decoupled || p.fpsLimit > 0 || p.presentOnly && p.fpsLimit == 0 && p.fpsLimitMax > 60 && !p.decoupled); }
     /** A framework of whole steps a frame that Hold 60 fps keeps at one (fps_steps, or a frame step without an elapsed clock) */
     static boolean steps(Profile p) { return p != null && p.steps && !p.elapsedFrameStep && !p.fpsLocker.contains(",time_ratio_f32,") && !p.fpsLockerPlan.contains(",clock,-,1"); }
@@ -92,7 +98,7 @@ final class FrameRateCaps {
     static int limitRate(int stored, int displayHz) { int v = onScreen(stored, displayHz); return v > 0 ? v : 60; }
 
     /** The fps_target list in menu order (Game settings, the in-game panel, the stats page): 0 is Game owned there */
-    static int[] targetMenu() { return new int[] {0, 120, 90, 60, 45, 40, 30, 20, 15}; }
+    static int[] targetMenu() { return FrameCap.targetMenu(); }   // 3DECKER-NX: cut from FrameCap.RATES
     /** The host's rates mask (nxhost_fps_cap_status, hle_fpslock.c dm_fps_lock_rates): bit 0 15, 1 20, 2 30, 3 40, 4 45, 5 60 */
     static int rateBit(int fps) { return fps == 15 ? 0 : fps == 20 ? 1 : fps == 30 ? 2 : fps == 40 ? 3 : fps == 45 ? 4 : fps == 60 ? 5 : -1; }
     /**
@@ -180,15 +186,48 @@ final class FrameRateCaps {
         String name = key.replace("&", "&amp;").replace("\"", "&quot;");
         return xml != null && java.util.regex.Pattern.compile("<int\\s+name=\"" + java.util.regex.Pattern.quote(name) + "\"\\s+value=\"" + v + "\"\\s*/>").matcher(xml).find();
     }
-    /** What Prefs.migrateFpsCap writes: the list marker, and the cap (null: removed) when one is saved */
+    /** What model 1's per-game move wrote (FrameRateCaps.toModel reads it): the list marker, and the cap (null: removed) when one is saved */
     static final class Saved {
         final String marker; final Integer cap;
         Saved(String marker, Integer cap) { this.marker = marker; this.cap = cap; }
     }
+    /**
+     * 3DECKER-NX: a game's cap as model 1 stored it (marker: its fps_cap_list@<title ID>, null for none) in FrameCap's model, for Prefs.capModel's one-time move:
+     * first what model 1's reader made of it on the game's list now (migrateSaved, as its first read did), then that list value as stored. null: removed (the
+     * game's default, as model 1's move between lists removed a Default)
+     */
+    static Integer toModel(Profile p, String marker, int stored) {
+        Integer now = stored;
+        Saved s = migrateSaved(p, marker, stored);
+        if (s != null) now = s.cap;
+        return now == null ? null : FrameCap.store(now, limited(p));
+    }
+    /**
+     * 3DECKER-NX: Prefs.capModel's one-time move of a launcher file (all: its entries) to FrameCap's model, as edits: key → the int to write, null to remove. The
+     * main screen's fps_cap by FrameCap.legacyGlobal, each fps_cap@<title ID> by toModel with its marker (profiles: Profile.of), every marker removed, and
+     * fps_cap_model written. Empty when fps_cap_model says it was done: a second run changes nothing
+     */
+    static java.util.Map<String, Integer> modelEdits(java.util.Map<String, ?> all, java.util.function.Function<String, Profile> profiles) {
+        java.util.Map<String, Integer> out = new java.util.TreeMap<>();
+        Object done = all.get(FrameCap.MODEL_KEY);
+        if (done instanceof Integer && (Integer) done >= FrameCap.MODEL) return out;
+        Object g = all.get("fps_cap");
+        if (g instanceof Integer) out.put("fps_cap", FrameCap.legacyGlobal((Integer) g));
+        for (java.util.Map.Entry<String, ?> en : all.entrySet()) {
+            String k = en.getKey();
+            if (k.startsWith("fps_cap_list@")) { out.put(k, null); continue; }
+            if (!k.startsWith("fps_cap@") || !(en.getValue() instanceof Integer)) continue;
+            String id = k.substring("fps_cap@".length());
+            Object m = all.get("fps_cap_list@" + id);
+            out.put(k, toModel(profiles.apply(id), m instanceof String ? (String) m : null, (Integer) en.getValue()));
+        }
+        out.put(FrameCap.MODEL_KEY, FrameCap.MODEL);
+        return out;
+    }
     /** The game's list as its marker names it (Prefs' fps_cap_list@<title ID>) */
     static String list(Profile p) { return limited(p) ? "limit" : "target"; }
     /**
-     * Prefs.migrateFpsCap's rule, once per game: marker is the list the saved cap was written for (null: none yet, written before the marker existed, so for the list of
+     * Model 1's per-game move (Prefs.capModel takes it through toModel, once for every game): marker is the list the saved cap was written for (null: none yet, written before the marker existed, so for the list of
      * the rule before 0.1.8, legacyLimited), stored the saved cap (null: none). null: nothing to write (the marker already names the game's list, or nothing is saved and
      * no marker needs moving); else the marker to write and, with a saved cap, the cap that keeps its meaning on the game's list now
      */

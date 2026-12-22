@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import javarun  # UTF-8 javac/java and a timeout on every OS
+import setting_keys  # SettingKeys.java, the per-game settings registry
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -33,8 +34,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (drv != null && drv.turnip())', g[i - 200:i])
 
     def test_reset_and_spanish(self):
-        prefs = read(SRC / 'Prefs.java'); game_settings = prefs[prefs.index('static final String[] GAME_SETTINGS = {'):]; game_settings = game_settings[:game_settings.index('};')]
-        self.assertIn('"tu_mode"', game_settings)   # Reset forgets it (no longer the last key: "battery_saver" came after it, 57bb92024)
+        self.assertIn('tu_mode', setting_keys.keys('S1', 'RESET', 'REPORT'))   # Reset forgets it (the registry, SettingKeys)
         es = read(ES)
         mode = read(SRC / 'TurnipMode.java')
         labels = mode[mode.index('LABELS = {'):mode.index('};', mode.index('LABELS = {'))]

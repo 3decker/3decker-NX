@@ -55,7 +55,7 @@ class Wiring(unittest.TestCase):
 class KnownDriversJvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
-            srcs = [SRC / f'{n}.java' for n in ('KnownDrivers', 'Recommend', 'Readiness')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
+            srcs = [SRC / f'{n}.java' for n in ('KnownDrivers', 'Recommend', 'Readiness', 'SettingKeys')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
             stub = Path(d) / 'BuildConfig.java'   # 3DECKER-NX: Readiness reads BuildConfig.NX_FLAVOR (the Legacy / Mali rows)
             stub.write_text('package dev.nxnative.android;\npublic final class BuildConfig { public static final String NX_FLAVOR = "standard"; }\n', encoding='utf-8', newline='')
             r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, srcs), str(stub), str(TEST)], capture_output=True, text=True)

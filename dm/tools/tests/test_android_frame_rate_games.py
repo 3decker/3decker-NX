@@ -110,7 +110,7 @@ def run_harness(titles):
         (Path(d) / 'BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
         (Path(d) / 'FrameRateGames.java').write_text(HARNESS, encoding='utf-8', newline='')
         (Path(d) / 'table.tsv').write_text(table(titles), encoding='utf-8', newline='')
-        javarun.run(['javac', '-encoding', 'UTF-8', '-d', d, str(JAVA / 'Profile.java'), str(JAVA / 'FrameRateCaps.java'), str(Path(d) / 'BuildConfig.java'), str(Path(d) / 'FrameRateGames.java')],
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', d, str(JAVA / 'Profile.java'), str(JAVA / 'FrameRateCaps.java'), str(JAVA / 'FrameCap.java'), str(Path(d) / 'BuildConfig.java'), str(Path(d) / 'FrameRateGames.java')],
                        check=True, capture_output=True, text=True)
         r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.FrameRateGames', str(Path(d) / 'table.tsv')], capture_output=True, text=True, check=True)
         return {l.split('|')[0]: tuple(l.split('|')[1:]) for l in r.stdout.splitlines()}

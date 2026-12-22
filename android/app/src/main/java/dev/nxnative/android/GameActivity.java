@@ -2119,7 +2119,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         new Thread(() -> {
             String xml;
             try { xml = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8); } catch (java.io.IOException e) { xml = null; }
-            Native.note(what + (FrameRateCaps.savedIn(xml, key, v) ? "; saved for this game" : "; [RED] not in the saved settings (" + f.getName() + ") after the write"));
+            Native.note(what + (FrameRateCaps.savedIn(xml, key, Prefs.storedCapOf(id, v)) ? "; saved for this game" : "; [RED] not in the saved settings (" + f.getName() + ") after the write"));
         }, "cap-pick-note").start();
     }
     // PEANUTS end

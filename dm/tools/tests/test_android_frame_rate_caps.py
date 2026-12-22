@@ -140,7 +140,7 @@ public class FrameRateCapsTest {
         check(FrameRateCaps.migrate(45, true, false) == 45 && FrameRateCaps.migrate(30, true, false) == 30 && FrameRateCaps.migrate(20, true, false) == 20);
         // the same list: as it is
         for (int v : new int[] {-2, -1, 0, 15, 20, 30, 45, 60, 90, 120}) check(FrameRateCaps.migrate(v, true, true) == v && FrameRateCaps.migrate(v, false, false) == v);
-        // Once per game (Prefs.migrateFpsCap): a cap saved before the marker was saved for the list of the rule before 0.1.8; the marker then names the game's list
+        // Once per game (model 1's move; Prefs.capModel runs it once through FrameRateCaps.toModel): a cap saved before the marker was saved for the list of the rule before 0.1.8; the marker then names the game's list
         FrameRateCaps.Saved s = FrameRateCaps.migrateSaved(ycw, null, 0);   // Yoshi's Crafted World's saved "Game owned" from 0.1.7
         check(s != null && s.marker.equals("limit") && s.cap == -2);
         check(FrameRateCaps.migrateSaved(ycw, "limit", -2) == null);   // the second read: nothing more
@@ -172,25 +172,25 @@ class FrameRateCaps(unittest.TestCase):
             main = path / 'FrameRateCapsTest.java'
             main.write_text(MAIN, encoding='utf-8', newline='')
             (path / 'BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
-            javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(path), str(SOURCE), str(PROFILE), str(path / 'BuildConfig.java'), str(main)], check=True, capture_output=True)
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(path), str(SOURCE), str(SOURCE.with_name('FrameCap.java')), str(PROFILE), str(path / 'BuildConfig.java'), str(main)], check=True, capture_output=True)
             run = javarun.run(['java', '-ea', '-cp', str(path), 'dev.nxnative.android.FrameRateCapsTest'], capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)
 
 
 class MigrationInPrefs(unittest.TestCase):
-    """Prefs.migrateFpsCap is Android code (SharedPreferences): its shape, so the rule above is what it runs, once per game"""
-    def test_prefs_migrates_once_per_game(self):
+    """3DECKER-NX: model 1's per-game move (migrateSaved) now runs once for every game, inside Prefs.capModel's move to FrameCap's model
+    (FrameRateCaps.modelEdits; every legacy value: test_android_frame_cap.py). Its shape, so the rule tested there is what the app runs"""
+    def test_prefs_moves_once(self):
         src = (REPO / 'android/app/src/main/java/dev/nxnative/android/Prefs.java').read_text(encoding='utf-8')
-        body = src[src.index('    static void migrateFpsCap('):]
+        body = src[src.index('    static void capModel(Context c) {'):]
         body = body[:body.index('\n    }\n') + 6]
-        self.assertIn('FrameRateCaps.migrateSaved(Profile.of(titleId), sp.getString(marker, null), saved ? sp.getInt(key, -1) : null)', body)
-        self.assertIn('if (s == null) return;', body)
-        self.assertIn('putString(marker, s.marker)', body)
-        self.assertIn('if (saved) { if (s.cap == null) e.remove(key); else e.putInt(key, s.cap); }', body)
-        for getter in ('static int paceCap(Context c, String titleId) {\n        migrateFpsCap(c, titleId);', 'static int fpsCap(Context c, String titleId) {\n        migrateFpsCap(c, titleId);',
-                       'static boolean ownFpsCap(Context c, String titleId) { migrateFpsCap(c, titleId);'):
+        self.assertIn('FrameRateCaps.modelEdits(sp.getAll(), Profile::of)', body)
+        self.assertIn('if (e.commit()) capModelDone = true;', body)   # one commit: all of it or none
+        for getter in ('static int paceCap(Context c, String titleId) {\n        capModel(c);', 'static int fpsCap(Context c, String titleId) {\n        capModel(c);',
+                       'static void fpsCap(Context c, String titleId, Integer v) {\n        capModel(c);', 'static void fpsCap(Context c, int v) { capModel(c);'):
             self.assertIn(getter, src)
-        self.assertEqual(src.count('putString(gameKey(FPS_LIST, titleId), fpsList(titleId))'), 2)   # a cap set (or cleared) now is marked with the game's list
+        self.assertNotIn('FPS_LIST', src)   # no marker is written any more
+        self.assertIn('Prefs.capModel(this);', (REPO / 'android/app/src/main/java/dev/nxnative/android/MainActivity.java').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

@@ -1,6 +1,9 @@
 """Frame generation on / off per game (#893): the game's own value, else Settings', at the start, on the game's page and in the in-game panel."""
 from pathlib import Path
 import unittest
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import setting_keys  # noqa: E402  (SettingKeys.java, the per-game settings registry)
 
 SRC = Path(__file__).resolve().parents[2] / 'android/app/src/main/java/dev/nxnative/android'
 
@@ -35,7 +38,7 @@ class FrameGenerationPerGame(unittest.TestCase):
         self.assertIn('Lsfg.title(), null).toggle(a, Lsfg.on(a, id), (b, on) -> Lsfg.on(a, id, on))', page)
 
     def test_reset_forgets_it_and_extra_environment_wins(self):
-        self.assertIn('"lsfg"', read('Prefs.java').split('GAME_SETTINGS')[1].split(';')[0], 'Reset to defaults forgets it')
+        self.assertIn('lsfg', setting_keys.keys('S1', 'RESET'), 'Reset to defaults forgets it')
         game = read('GameActivity.java')
         # the game's Extra environment lines (DM_LSFG=0 / 1) come after the settings' lines, so they still win at its start
         self.assertLess(game.index('String gpuNote = settingsEnv(id, pack, env);'), game.index('env.addAll(user);'))

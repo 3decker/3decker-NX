@@ -138,7 +138,7 @@ final class Prefs {
     static void panelText(Context c, int v) { of(c).edit().putInt("panel_text", PanelLook.of(v)).commit(); }
     /** Games whose speed follows the measured frame rate (their profile has fps_decouple sead: the host's sead_rate) get a frame limit instead of 60 / 30 / 20 locking.
      *  The limit is one of PACE_CAPS: 0 = 60 fps (the game's fastest rate, where the measured rate is clamped), or at most that many frames a second (paceOf) */
-    static final int[] PACE_CAPS = {0, 45, 40, 30, 20};   // saved as the rate itself (fps_cap), not an index: 20 was added last, the others keep their meaning
+    static final int[] PACE_CAPS = FrameCap.paceBase();   // {0, 45, 40, 30, 20}, cut from FrameCap.RATES; stored as FrameCap's model (Prefs.fpsCap)
     // PEANUTS: Optional presentation caps use the maximum from the profile.
     static int paceMax(String titleId) { return FrameRateCaps.paceMax(Profile.of(titleId)); }
     /** The frame limits the game's profile allows, whatever the display (FrameRateCaps.paceCaps); what the menus enable is paceOffered */
@@ -266,15 +266,17 @@ final class Prefs {
     static String paceLabel(int v) { return v == FrameRateCaps.GAME_OWNED ? "Game owned" : (v <= 0 ? 60 : v) + " fps" + (v > 60 ? " (experimental)" : ""); }   // saved 0 remains 60
     /** A limited game's cap as saved, without capOf (which turns 45 and 40 into 30 for the other games): its own, else its profile's fps_limit, else the main screen's default, as one of PACE_CAPS */
     static int paceCap(Context c, String titleId) {
-        migrateFpsCap(c, titleId);
+        capModel(c);
         int pl = profileLimit(titleId);
         Integer r = recCap(c, titleId);   // the recommended limit comes before the profile's and the main screen's (Recommend.effective)
         Profile p = Profile.of(titleId);
         // PEANUTS: opt-in present pacing and fps_owned_default, Game owned until a pick before 0.1.8, start at 60 fps (30 without 60) until the player picks a cap
         // (Game owned among them); before the profile's limit and the main screen's (FrameRateCaps.defaultLimit)
         boolean owned = FrameRateCaps.ownedBefore(p);
-        int defaultCap = owned ? FrameRateCaps.defaultLimit(p) : of(c).getInt("fps_cap", -1);
-        int v = FrameRateCaps.normalize(of(c).getInt(gameKey("fps_cap", titleId), r != null ? r : pl > 0 && !owned ? pl : defaultCap), paceMax(titleId));
+        Integer g = storedCap(c, null), own = storedCap(c, titleId);
+        int defaultCap = owned ? FrameRateCaps.defaultLimit(p) : g == null ? -1 : FrameCap.toLimitGlobal(g);   // 3DECKER-NX: the main screen's as a rate only (FrameCap)
+        if (own != null) own = FrameCap.toLimit(own);   // Default: none of its own
+        int v = FrameRateCaps.normalize(own != null ? own : r != null ? r : pl > 0 && !owned ? pl : defaultCap, paceMax(titleId));
         if (p != null && !p.fpsModes.isEmpty()) { int m = p.fpsMode(v); return FrameRateCaps.contains(paceCaps(c, titleId), m) ? m : 0; }   // 3DECKER-NX: a rate this build does not hold: 60
         return v > 0 && p != null && v < p.fpsLimitMin ? p.fpsLimitMin : v;
     }
@@ -285,21 +287,19 @@ final class Prefs {
         if (r != null && BatterySaver.keeps30(c, titleId) && (limited(titleId) ? r == 0 || r > 30 : r > 30)) return null;
         return r;
     }
-    /** Game settings › Reset to defaults: every choice of the game's own back to the main screen's default (Extra environment's lines stay) */
-    static final String[] GAME_SETTINGS = {"window", "fps_cap", "gpu_driver", "gpu_ts", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "decouple", "hold60", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "console_mode", "res_scale", "lsfg", "tu_mode", "battery_saver"};   // PEANUTS: console_mode (ScreenMode), res_scale (ResScale); lsfg: frame generation on / off (Lsfg.on)
-    /** 3DECKER-NX: the game's other own choices that have a global default, which Reset to defaults promises too ("The game will follow global settings"): kept
-     *  apart from GAME_SETTINGS, which the report's settings list (ReportIssue) also reads. zoom is the old Fill switch zoompct replaced; own_rate is Game owned */
-    static final String[] RESET_ALSO = {"own_rate", "pin_threads", "rumble", "stretch", "zoompct", "zoom", "picture_size", "crt_mode", "vk_skip_layers", "vk_pso_async",
-            "vk_guest_pcache", "vk_instance", "vk_classic_rp", "motion_pct", "motion_invert", "pad_map", "lang"};
+    /** Game settings › Reset to defaults: every choice of the game's own back to the main screen's default (Extra environment's lines stay). The report's settings
+     *  list (ReportIssue) reads these too. 3DECKER-NX: one registry for every per-game key (SettingKeys: its REPORT rows here, its RESET rows in resetGame) */
+    static final String[] GAME_SETTINGS = SettingKeys.keys(SettingKeys.S1 | SettingKeys.REPORT);
+    /** 3DECKER-NX: the game's other own choices Reset to defaults promises too ("The game will follow global settings"), not in the report's list */
+    static final String[] RESET_ALSO = SettingKeys.keys(SettingKeys.S1 | SettingKeys.RESET, SettingKeys.REPORT);
     static void resetGame(Context c, String titleId) {
-        SharedPreferences.Editor e = of(c).edit();
-        for (String k : GAME_SETTINGS) e.remove(gameKey(k, titleId));
-        for (String k : RESET_ALSO) e.remove(gameKey(k, titleId));
+        SharedPreferences sp = of(c);
+        SharedPreferences.Editor e = sp.edit();
+        for (String k : SettingKeys.keys(SettingKeys.S1 | SettingKeys.RESET)) e.remove(gameKey(k, titleId));
         e.remove(gameKey("lp_mode", titleId));   // Turn Link Play off, retaining the saved host and room for next time.
-        Profile p = Profile.of(titleId);
-        if (p != null) {
-            for (Profile.Option opt : p.options) e.remove(gameKey("opt_" + opt.env, titleId));
-        }
+        // the profile's option rows: every opt_* of the game, also one an older profile had (it stayed, and a shared settings code still carried it)
+        String tail = "@" + titleId;
+        for (String k : sp.getAll().keySet()) if (k.startsWith("opt_") && k.endsWith(tail)) e.remove(k);
         e.commit();
         AdvancedSettings.resetAll(c, titleId);   // 3DECKER-NX: the Advanced pages' rows of this game too (adv:<NAME>@<title ID>)
     }
@@ -542,7 +542,7 @@ final class Prefs {
      * start, and Native.fpsCapSet while the game runs. A DM_FPS_TARGET line in env.txt overrides it for a run. The main screen offers these for every game; 40 and 45 (PEANUTS: frame rate caps (0.1.8))
      * only a game's own list offers, where its engine rows hold any rate (FrameRateCaps.targetCaps): elsewhere a stored 40 or 45 reads as the next lower cap (capOf).
      */
-    static final int[] FPS_CAPS = {0, 60, 30, 20, 15};
+    static final int[] FPS_CAPS = FrameCap.targetBase();   // {0, 60, 30, 20, 15}, cut from FrameCap.RATES
     /** A stored cap as one of FPS_CAPS: -1 and 0 as they are, else the highest offered cap at or below it (45 → 30), the game's own when none is */
     static int capOf(int v) {
         if (v <= 0) return v;
@@ -550,18 +550,22 @@ final class Prefs {
         for (int k : FPS_CAPS) if (k > 0 && k <= v && k > best) best = k;
         return best;
     }
-    static int fpsCap(Context c) { return capOf(of(c).getInt("fps_cap", 60)); }
-    static void fpsCap(Context c, int v) { of(c).edit().putInt("fps_cap", v).commit(); }
+    /** The main screen's cap in the fps_target list's encoding (-1 Default, 0 Game owned, a rate); 60 when never set. Stored as FrameCap's model */
+    static int fpsCap(Context c) { Integer g = storedCap(c, null); return capOf(g == null ? 60 : FrameCap.toTarget(g)); }
+    static void fpsCap(Context c, int v) { capModel(c); of(c).edit().putInt("fps_cap", FrameCap.fromTarget(v)).commit(); }
     /** The game's cap: its own (set in its Game settings or its in-game panel), else the recommended one, else the default */
     // PEANUTS: without the player's own cap or a recommended one, a profile's fps_target beats the main screen's default 60 (-1: passed as nothing, the host starts at the
     // profile's target; EA SPORTS FC 27's 30, fps cap audit B3); a main screen cap the player set still applies. A stored cap the game's list does not offer reads as the
     // nearest one it does (FrameRateCaps.targetCap: 45 and 40 stay where the engine rows hold them)
     static int fpsCap(Context c, String titleId) {
-        migrateFpsCap(c, titleId);
-        Integer r = limited(titleId) ? null : recCap(c, titleId);
+        capModel(c);
+        boolean lim = limited(titleId);
+        Integer r = lim ? null : recCap(c, titleId);
         int dflt = FrameRateCaps.targetDefault(Profile.of(titleId), of(c).contains("fps_cap") && !(BatterySaver.keeps30(c, titleId) && fpsCap(c) > 30) ? fpsCap(c) : null);   // 3DECKER-NX: Battery saver: a 30 fps game starts at its own 30, not Settings' 60
-        int v = of(c).getInt(gameKey("fps_cap", titleId), r != null ? r : dflt);
-        return limited(titleId) ? capOf(v) : FrameRateCaps.targetCap(v, offeredCaps(c, titleId));
+        Integer own = storedCap(c, titleId);
+        if (own != null) own = lim ? FrameCap.toLimit(own) : Integer.valueOf(FrameCap.toTarget(own));   // the game's list's encoding
+        int v = own != null ? own : r != null ? r : dflt;
+        return lim ? capOf(v) : FrameRateCaps.targetCap(v, offeredCaps(c, titleId));
     }
     /** Whether the game starts with a cap chosen for it, its own or the recommended one (a limited game passes DM_FPS_LIMIT only then: GameActivity) */
     static boolean chosenFpsCap(Context c, String titleId) { return ownFpsCap(c, titleId) || recCap(c, titleId) != null; }
@@ -572,28 +576,43 @@ final class Prefs {
      */
     static boolean ownRate(Context c, String titleId) { return !limited(titleId) && !steps(titleId) && of(c).getBoolean(gameKey("own_rate", titleId), false); }
     static void ownRate(Context c, String titleId, boolean v) { if (ownRate(c, titleId) != v) of(c).edit().putBoolean(gameKey("own_rate", titleId), v).commit(); }
-    /** null: back to the default */
+    /** v in the game's list's encoding (paceCap's on the frame limit list, fpsCap's on the fps_target list), stored as FrameCap's model; null: back to the default */
     static void fpsCap(Context c, String titleId, Integer v) {
-        if (v == null) of(c).edit().remove(gameKey("fps_cap", titleId)).putString(gameKey(FPS_LIST, titleId), fpsList(titleId)).commit();
-        else of(c).edit().putInt(gameKey("fps_cap", titleId), v).putString(gameKey(FPS_LIST, titleId), fpsList(titleId)).commit();
+        capModel(c);
+        if (v == null) of(c).edit().remove(gameKey("fps_cap", titleId)).commit();
+        else of(c).edit().putInt(gameKey("fps_cap", titleId), storedCapOf(titleId, v)).commit();
     }
-    static boolean ownFpsCap(Context c, String titleId) { migrateFpsCap(c, titleId); return of(c).contains(gameKey("fps_cap", titleId)); }
-    // PEANUTS begin: a saved cap keeps its meaning when its game moves between the two lists (fps cap audit B9: 0 is Game owned on the fps_target list, 60 fps on the
-    // frame limit list). The list a cap was saved for is kept beside it (fps_cap_list@<title ID>: "limit" or "target"); a cap saved before the marker existed was saved for
-    // the list of the rule before 0.1.8 (FrameRateCaps.legacyLimited). Once per game: afterwards the marker names the list the game is on
-    static final String FPS_LIST = "fps_cap_list";
-    static String fpsList(String titleId) { return FrameRateCaps.list(Profile.of(titleId)); }
-    static void migrateFpsCap(Context c, String titleId) {
+    /** 3DECKER-NX: the game's own values as a shared settings code (SettingsCode, its fps_cap in the game's list's encoding); null without any */
+    static String settingsCode(Context c, String titleId) { capModel(c); return SettingsCode.encode(titleId, of(c).getAll(), limited(titleId)); }
+    /** What fpsCap(c, titleId, v) stores for v (GameActivity.noteCapPick looks for it in the file) */
+    static int storedCapOf(String titleId, int v) { return FrameCap.store(v, limited(titleId)); }
+    /** Whether the game has a cap of its own (a Default on the frame limit list is none) */
+    static boolean ownFpsCap(Context c, String titleId) {
+        Integer s = storedCap(c, titleId);
+        return s != null && (!limited(titleId) || FrameCap.toLimit(s) != null);
+    }
+    /** The stored cap as FrameCap's model (titleId null: the main screen's), null when none is stored */
+    private static Integer storedCap(Context c, String titleId) {
+        capModel(c);
         SharedPreferences sp = of(c);
-        String key = gameKey("fps_cap", titleId), marker = gameKey(FPS_LIST, titleId);
-        boolean saved = sp.contains(key);
-        FrameRateCaps.Saved s = FrameRateCaps.migrateSaved(Profile.of(titleId), sp.getString(marker, null), saved ? sp.getInt(key, -1) : null);
-        if (s == null) return;   // the marker names the game's list already, or nothing to move
-        SharedPreferences.Editor e = sp.edit().putString(marker, s.marker);
-        if (saved) { if (s.cap == null) e.remove(key); else e.putInt(key, s.cap); }
-        e.commit();
+        String k = titleId == null ? "fps_cap" : gameKey("fps_cap", titleId);
+        return sp.contains(k) ? Integer.valueOf(sp.getInt(k, 0)) : null;
     }
-    // PEANUTS end
+    // 3DECKER-NX begin: FrameCap's model, once. Model 1 stored the fps_target list's encoding for the main screen and for fps_target games (0 Game owned), the frame
+    // limit list's for limited games (0 = 60 fps), with a marker per game (fps_cap_list@<title ID>) naming the list a value was written for, which each game's
+    // first read moved it from (FrameRateCaps.migrateSaved). Every stored value moves at once, to what model 1's reader made of it on the game's list now
+    // (FrameRateCaps.toModel; the main screen's: FrameCap.legacyGlobal), the markers go, and fps_cap_model says it is done. One commit: all of it, or none
+    private static volatile boolean capModelDone;
+    static void capModel(Context c) {
+        if (capModelDone) return;
+        SharedPreferences sp = of(c);
+        java.util.Map<String, Integer> edits = FrameRateCaps.modelEdits(sp.getAll(), Profile::of);
+        if (edits.isEmpty()) { capModelDone = true; return; }   // done before (fps_cap_model)
+        SharedPreferences.Editor e = sp.edit();
+        for (java.util.Map.Entry<String, Integer> en : edits.entrySet()) { if (en.getValue() == null) e.remove(en.getKey()); else e.putInt(en.getKey(), en.getValue()); }
+        if (e.commit()) capModelDone = true;
+    }
+    // 3DECKER-NX end
 
     /** Pause on return (per game, on by default): the game's screen coming back from the background shows it paused, suspended until a tap (GameActivity.onStart) */
     /** Game settings › Controls › Motion sensitivity: how far the phone's gyro turns the game's aim, a step of MOTION_PCT (100 % = the real turn, as on a console); DM_MOTION_SENS, always
