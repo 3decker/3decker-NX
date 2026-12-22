@@ -5101,7 +5101,7 @@ BATTERY	BATERÍA
 PEAK	MÁXIMO
 POWER	ENERGÍA
 SOC	SOC
-1% low {}	1 % más bajo {}
+1% low {}	mín. {}
 {} W average	{} W de media
 {} left	quedan {}
 peak {}	máx. {}

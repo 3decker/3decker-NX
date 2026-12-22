@@ -5213,7 +5213,7 @@ BATTERY	BATERIA
 PEAK	PICO
 POWER	ENERGIA
 SOC	SOC
-1% low {}	1% mais baixo {}
+1% low {}	mín. {}
 {} W average	{} W de média
 {} left	restam {}
 peak {}	pico {}
