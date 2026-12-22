@@ -45,6 +45,13 @@ Resolution 2 (BSD-3-Clause, [gsr2/LICENSE](../dm/gfx/vk_android_mali/gsr2/LICENS
 SwiftShader, MPL-2.0, [dm/peanuts/third_party/bc_decoder/LICENSE](../dm/peanuts/third_party/bc_decoder/LICENSE)). The folder's `lsfg/` copy is not built (the Mali APK
 has no frame generation). The standard and Legacy APKs compile none of this folder. Thanks to them.
 
+**Valhall Native's Mali findings.** <!-- 3DECKER-NX --> Three workarounds in 3decker-NX's engines are reimplemented from the findings of
+[Valhall Native](https://github.com/NeeKinG-bot/valhall-native) by NeeKinG (GPL-3.0, itself derived from Peanuts Native): keeping render-target image views on Arm's
+Mali driver (Arm erratum 3786926, `DM_VK_MALI_KEEP_RTVIEW`) and making 10-bit packed and mixed-layout targets without AFBC there (`DM_VK_MALI_NO_AFBC`), both in
+`dm/gfx/vk_android_mali/vka_tex.c` (with `vka_draw.c`, `vka_exec.c`, `vka_dev.c`, `vka.h`), and the thermal guard of background shader compiles (`DM_VK_THERMAL_BG`)
+in `vka_pso.c` and `vka_perf.c` of both `dm/gfx/vk_android_mali` and `dm/gfx/vk_android`. These files were modified by 3decker-NX on 2026-12-22 (marked `3DECKER-NX`).
+Thanks to them.
+
 Local wireless play between devices <!-- PEANUTS --> runs on pokopia-native's co-op module (`dm/peanuts/coop`, its `windows/src/coop` at
 commit 035bd9c, MIT: "Copyright (c) 2026 the pokopia-native contributors" with the MIT permission notice in
 [`LICENSE`](../dm/peanuts/coop/LICENSE)), as [Recompia](https://github.com/Dittobyte/Recompia) carries it at 75dae2f2. Recompia's relay UDP
