@@ -48,5 +48,5 @@ Only arm64-v8a: every flavor's APK (standard, Legacy, Mali) is arm64-v8a only.
 | Another game while one is open | the open one saves and closes; `GbaRelaunch` (the app's process) starts the next once `:retro` is gone |
 | Games | the folders the player picks (All consoles › Game Boy games folders; `Gba.folders`, document trees) |
 | Battery saves, save states, BIOS | the app's external files folder: `gba/saves/<file name>.srm`, `gba/states/<file name>.state`, `gba/system/` (optional `gba_bios.bin`, `gb_bios.bin`, `gbc_bios.bin`; mGBA's own BIOS is used without one) |
-| Covers | libretro-thumbnails' Named_Boxarts on GitHub, by the game file's name, only with All consoles' Download covers on (`GameArt.gbaPicture`) |
+| Covers | libretro-thumbnails' Named_Boxarts on GitHub, by the game file's name, only with All consoles' Download covers on; a file not named the No-Intro way is matched against the collection's list of names (GitHub git trees API, kept a week), then by the ROM header's title (`GameArt.gbaPicture`, `CoverMatch`) |
 | Controls | RadialGamePad (cross, A, B, Start, Select, and L/R on a Game Boy Advance, a menu button); a controller hides them until the screen is touched |

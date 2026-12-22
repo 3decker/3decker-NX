@@ -2043,6 +2043,23 @@
    "area": "app"
   },
   {
+   "id": "1.6.4-app-portadas-retro",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Todas las consolas: los juegos de Game Boy, Nintendo DS y Nintendo 64 muestran su caja aunque el archivo no tenga el nombre exacto de la colección («Paper Mario 64.z64», «pokemon_emerald.gba», «The Legend of Zelda - Spirit Tracks.nds»). La app compara el nombre del archivo, y si hace falta el título guardado en el propio juego, con la lista pública de cajas de libretro-thumbnails, que se descarga una vez por semana solo con «Descargar portadas» activado; si no hay una coincidencia segura, queda la inicial.",
+    "pt": "Todos os consoles: os jogos de Game Boy, Nintendo DS e Nintendo 64 mostram a capa mesmo quando o arquivo não tem o nome exato da coleção («Paper Mario 64.z64», «pokemon_emerald.gba», «The Legend of Zelda - Spirit Tracks.nds»). O app compara o nome do arquivo, e se preciso o título gravado no próprio jogo, com a lista pública de capas do libretro-thumbnails, baixada uma vez por semana só com «Baixar capas» ligado; sem uma correspondência segura, fica a inicial.",
+    "en": "All consoles: Game Boy, Nintendo DS and Nintendo 64 games show their box even when the file is not named exactly as the collection names it (\"Paper Mario 64.z64\", \"pokemon_emerald.gba\", \"The Legend of Zelda - Spirit Tracks.nds\"). The app compares the file's name, and if needed the title stored in the game itself, with libretro-thumbnails' public list of boxes, downloaded once a week and only with \"Download covers\" on; without a safe match the first letter stays."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.4-app-pedir-juego-version",
    "version": "1.6.4",
    "date": "-",

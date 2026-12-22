@@ -56,5 +56,5 @@ Only arm64-v8a, as every flavor's APK.
 | Battery saves, save states, BIOS | the app's external files folder: `nds/saves/<file name>.srm`, `nds/states/<file name>.state`, `nds/system/` (optional `bios7.bin`, `bios9.bin`, `firmware.bin`; melonDS's own FreeBIOS is used without them) |
 | Screens | both screens stacked (top above bottom); at the top of a portrait screen, in the middle of a landscape one, between the buttons. The pause menu swaps them and switches to side by side; the choice is kept |
 | Touch screen | a touch on the DS's bottom screen is the stylus (LibretroDroid's pointer, melonDS DS's touch mode "touch") |
-| Covers | libretro-thumbnails' `Nintendo_-_Nintendo_DS` Named_Boxarts on GitHub, by the game file's name, only with All consoles' Download covers on (`GameArt.gbaPicture`) |
+| Covers | libretro-thumbnails' `Nintendo_-_Nintendo_DS` Named_Boxarts on GitHub, by the game file's name, only with All consoles' Download covers on; a file not named the No-Intro way is matched against the collection's list of names (GitHub git trees API, kept a week), then by the ROM header's title (`GameArt.gbaPicture`, `CoverMatch`) |
 | Controls | RadialGamePad: the cross, Select, L and a menu button on the left; A, B, X, Y, Start and R on the right; a controller hides them until the screen is touched |
