@@ -1968,6 +1968,27 @@
    ]
   },
   {
+   "id": "1.6.4-mk1-memoria-buscar-shaders",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no se queda sin memoria al buscar los shaders: los archivos grandes de la actualización se leen por partes. Y si una preparación de otra versión quedó a medias, la nueva la reemplaza sola.",
+    "pt": "A preparação não fica mais sem memória ao procurar os shaders: os arquivos grandes da atualização são lidos em partes. E se uma preparação de outra versão ficou pela metade, a nova a substitui sozinha.",
+    "en": "Preparing no longer runs out of memory while finding the shaders: the large files of the update are read in parts. And if a build of another version was left half done, the new one replaces it on its own."
+   },
+   "reports": [
+    343
+   ]
+  },
+  {
    "id": "1.6.4-minecraft-sin-shaders-nvn-aviso",
    "version": "1.6.4",
    "date": "-",
@@ -2049,6 +2070,27 @@
    },
    "area": "app",
    "driver": "Mali"
+  },
+  {
+   "id": "1.6.4-lm3-luz-textura-3d",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "0100DCA0064A6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos parpadeos de luz al entrar a una habitación nueva: una textura de luz de cada tamaño ya no se lee vacía la primera vez que aparece.",
+    "pt": "Menos piscadas de luz ao entrar num cômodo novo: uma textura de luz de cada tamanho não é mais lida vazia na primeira vez que aparece.",
+    "en": "Fewer light flickers when entering a new room: a light texture of each size is no longer read as empty the first time it shows up."
+   },
+   "reports": [
+    347
+   ]
   },
   {
    "id": "1.6.4-app-reporte-continua",

@@ -1,0 +1,9 @@
+games	0100DCA0064A6000
+kind	gráficos
+status	en prueba
+tier	todas
+reports	347
+es	Menos parpadeos de luz al entrar a una habitación nueva: una textura de luz de cada tamaño ya no se lee vacía la primera vez que aparece.
+pt	Menos piscadas de luz ao entrar num cômodo novo: uma textura de luz de cada tamanho não é mais lida vazia na primeira vez que aparece.
+en	Fewer light flickers when entering a new room: a light texture of each size is no longer read as empty the first time it shows up.
+source	vka_tex.c vl_any_size: 3D view-format pairs learned for every size (DM_VK_VIEW_LEARN_3D); log [RED] no view of shape 0x29, 12x10x6 R32G32_UINT sampled as SFLOAT
