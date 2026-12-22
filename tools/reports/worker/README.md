@@ -28,3 +28,36 @@ The Worker checks sizes and types, commits the pictures to `adjuntos/<date>-<id>
 `<details>` block (its start and end when it is too long, with the link to `log.txt`). Labels: the result's (`works`, `crash`, `graphics`,
 `performance`, `no-arranca`), `automatico`, `log` when there is one, then `otro-emulador`. It answers `{number, url, key}` like `/report`,
 so the follow-up questions (`necesita-info`) work for these reports too.
+
+# Reports Worker: Ask the developer (`/ask` and `/followup`, app 1.6.2+)
+
+For the app's **Settings › Help › Ask the developer** (`AskDev.java`, `AskDevForm.java`) and its answers (`FollowUp.answer`):
+
+- `askdev.js`: the route `POST /ask` (it replaces the `ask` function that was inside `worker.js`; the web help chat's requests work as before) and
+  what `/followup/check` shows (`asksFor`, `pickAsk`). Copy beside `worker.js`.
+- `worker.js.ask.patch`: the changes to `worker.js` (on top of the `/other` patch, which the reports repository already has): the `/ask` route
+  calls `askdev.js`, `question()` uses `pickAsk`, `POST /followup` takes replies on `pregunta` issues, `github()` takes a method (PATCH).
+- `askdev.test.mjs`: its tests. Beside `worker.js` (the reports repository) all of them run; here the three that need `worker.js` are skipped.
+- `otheremu.js`: `scrubLog`'s e-mail pattern bounded (a long token without spaces took seconds of CPU; a Worker has milliseconds).
+
+## Deploying (the owner)
+
+1. Copy `askdev.js`, `askdev.test.mjs` and `otheremu.js` into `3decker-NX-reports/worker/`, then from that repository's root
+   `git apply <3decker-NX>/tools/reports/worker/worker.js.ask.patch`. Check: `node --test worker/askdev.test.mjs worker/otheremu.test.mjs`.
+2. Cloudflare: the Worker `3decker-nx-reports` → *Edit code* → add the file `askdev.js` beside `worker.js` (the modules are then `worker.js`,
+   `help.js`, `compat.js`, `history.js`, `upstream.js`, `otheremu.js`, `askdev.js`), paste the new `worker.js` and `otheremu.js` → *Deploy*.
+3. Nothing else: no new secret or binding (it uses `FOLLOWUP_SECRET`, `GITHUB_TOKEN` with Issues: Read and write, and the `LIMITS` KV pool `ask`).
+   GitHub makes the label `app` on first use.
+
+## What it does
+
+The app sends `{kind: "question", source: "app", topic, lang, question, device, log?}` (topic: `start`, `prepare`, `performance`, `controls`,
+`consoles` or `other`; the log: the newest game log cleaned on the phone, at most 48,000 characters; the Worker takes 64,000 and cleans it again).
+The issue is `[Pregunta] <the question's start>`, labeled `pregunta`, `app` (and `log`), with the topic, language, phone line and the log folded.
+It answers `{number, url, key}` (the web chat gets the same and reads only the number). The app keeps the key with its reports' keys.
+
+Answers: on a `pregunta` issue, open or closed, the owner's newest own comment (not the Worker's log or reply posts) is returned by
+`/followup/check` with `kind: "question"` and its comment id; no `necesita-info` label is needed. The app shows it once in a popup at start (a
+notification too, like the reports' questions); Close or a reply marks that comment id as seen on the phone, so only a newer comment shows again.
+A reply (`POST /followup`) is posted under "Respuesta de quien preguntó (desde la app)", adds the label `respondido` and opens the issue again
+if it was closed. Reports keep their rules: only open and labeled `necesita-info`, and the label is swapped for `respondido` on an answer.

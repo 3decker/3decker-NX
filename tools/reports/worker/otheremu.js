@@ -53,7 +53,7 @@ export function scrubLog(s) {
     .replace(/(?:content|file):\/\/\S*/gi, "<path>")
     .replace(/(?<![\w.])\/(?:storage|sdcard|data|mnt)(?:\/\S*)?/g, "<path>")
     .replace(/\b[a-z]:[\\/]\S*/gi, "<path>")
-    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "<mail>")
+    .replace(/[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+/g, "<mail>")   // bounded: an unbounded run before @ took seconds on a long token
     .replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, "<address>");
 }
 

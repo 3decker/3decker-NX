@@ -1,0 +1,128 @@
+diff --git a/worker/worker.js b/worker/worker.js
+index af43863..d99f3c0 100644
+--- a/worker/worker.js
++++ b/worker/worker.js
+@@ -3,6 +3,8 @@
+ // GET /help (also /ayuda, /ajuda): the help chat page (help.js); GET /compat (also /compatibilidad, /compatibilidade): the compatibility table
+ // built from the reports (compat.js); POST /ask: a question or an idea from it, opened as an issue labeled pregunta or idea, and chat.
+ // POST /other (app 1.6.2+): a report about a game run in another emulator, with its logs and pictures (otheremu.js).
++// POST /ask also takes the app's Ask the developer (1.6.2+: a topic and the newest log, askdev.js) and answers a follow-up key: the owner's comments on a
++// pregunta issue then reach the player in the app (/followup/check), who can reply (/followup).
+ //
+ // Settings the Worker needs (Cloudflare: the Worker > Settings > Variables and Secrets / Bindings):
+ //   GITHUB_TOKEN  secret: a fine-grained GitHub token for 3decker/3decker-NX-reports only, permission "Issues: Read and write"
+@@ -20,6 +22,7 @@
+ import { helpPage, pickLang } from "./help.js";
+ import { compatPage } from "./compat.js";
+ import { otherReport } from "./otheremu.js";
++import { ask, asksFor, pickAsk, REPLY_HEADING } from "./askdev.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+ const KINDS = ["crash", "build", "graphics", "performance", "works"];
+@@ -35,7 +38,7 @@ export default {
+         { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+     if ((url.pathname === "/compat" || url.pathname === "/compatibilidad" || url.pathname === "/compatibilidade") && req.method === "GET")
+       return compatPage(req, env, ctx, url.pathname === "/compatibilidad" && !url.searchParams.get("lang") ? "es" : url.pathname === "/compatibilidade" && !url.searchParams.get("lang") ? "pt" : pickLang(req, url));
+-    if (url.pathname === "/ask" && req.method === "POST") return ask(req, env);
++    if (url.pathname === "/ask" && req.method === "POST") return ask(req, env, REPO, { json, overLimit, plain, quiet, reportKey, github, keepContact, contactNote: CONTACT_NOTE });
+     if (url.pathname === "/followup" && req.method === "GET") return followupGet(req, env, ctx, url.searchParams.get("r"));   // 1.5.4's apps
+     if (url.pathname === "/followup/check" && req.method === "POST") {   // 1.5.5+: the keys in the body, not in a URL that logs keep
+       if (Number(req.headers.get("content-length") || 0) > 4000) return json({ error: "too big" }, 413);
+@@ -89,33 +92,6 @@ export default {
+   },
+ };
+ 
+-// The help chat (help.js): a question it could not answer, or an idea for the app, opened as an issue the owner gets by email (GitHub's notification)
+-async function ask(req, env) {
+-  if (req.headers.get("X-3decker-NX") !== "1") return json({ error: "forbidden" }, 403);
+-  if (Number(req.headers.get("content-length") || 0) > 8000) return json({ error: "too big" }, 413);
+-  let d;
+-  try { d = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+-  const kind = d.kind === "idea" ? "idea" : "question";
+-  const lang = ["es", "en", "pt"].includes(d.lang) ? d.lang : "es";
+-  const q = String(d.question || "").trim(), contact = String(d.contact || "").replace(/[\r\n]+/g, " ").trim(), device = String(d.device || "").replace(/[\r\n]+/g, " ").trim();
+-  if (q.length < 3 || q.length > 2000 || contact.length > 120 || device.length > 160) return json({ error: "bad length" }, 400);
+-  const limited = await overLimit(req, env, "ask");
+-  if (limited) return json({ error: "limit", message: limited }, 429);
+-  if (!env.GITHUB_TOKEN) return json({ error: "not set up" }, 503);
+-  const first = q.replace(/\s+/g, " ").slice(0, 80);
+-  const title = (kind === "idea" ? "[Idea] " : "[Pregunta] ") + first + (q.length > 80 ? "…" : "");
+-  const body = (kind === "idea" ? "### Idea para la app / Idea for the app\n\n" : "### Pregunta / Question\n\n") + plain(q) + "\n\n"
+-    + "- Idioma / Language: " + lang + "\n"
+-    + (device ? "- Teléfono y juego / Phone and game: " + plain(device) + "\n" : "")
+-    + "- Contacto / Contact: " + (contact ? (env.LIMITS ? CONTACT_NOTE : "_no guardado / not kept_") : "_ninguno / none_") + "\n\n"
+-    + "---\n_Enviado desde la ayuda web (chat), sin cuenta de GitHub. / Sent from the web help chat, without a GitHub account._\n";
+-  const gh = await github(env, `https://api.github.com/repos/${REPO}/issues`, { title: quiet(title), body, labels: [kind === "idea" ? "idea" : "pregunta", "chat"] });
+-  if (!gh.ok) return json({ error: "github", status: gh.status }, 502);
+-  const issue = await gh.json();
+-  await keepContact(env, issue.number, contact);
+-  return json({ number: issue.number });
+-}
+-
+ // The follow-up key of a report: an HMAC of its number with FOLLOWUP_SECRET (a Worker secret of its own, so a new GitHub token keeps the keys);
+ // keys made before that secret (from the GitHub token, 1.5.4's first reports) are still accepted
+ async function hmacHex(secret, msg, len) {
+@@ -141,9 +117,9 @@ async function keyOk(env, n, key) {
+ const ASK_LABEL = "necesita-info", DONE_LABEL = "respondido";
+ // The heading of an answer from the app (the old one stays known, for answers posted before 1.5.5's Worker)
+ const ANSWER_HEADING = "### Respuesta de quien reportó (desde la app) / Reporter's answer (from the app)";
+-const STAFF = ["OWNER", "MEMBER", "COLLABORATOR"];
+ 
+-// The owner's question on one report, or null: the report is open, labeled necesita-info, and its newest staff comment is the question
++// The owner's question on one report, or null: the report is open, labeled necesita-info, and its newest staff comment is the question; or (1.6.2+, the
++// app's Ask the developer) the owner's newest comment on a pregunta issue, open or closed: the answer to the player's question (askdev.js pickAsk)
+ async function question(env, ctx, n) {
+   const cache = caches.default, key = new Request(`https://followup.cache/${n}`);
+   const hit = await cache.match(key);
+@@ -152,13 +128,11 @@ async function question(env, ctx, n) {
+   const is = await ghGet(env, `https://api.github.com/repos/${REPO}/issues/${n}`);
+   if (is.ok) {
+     const i = await is.json();
+-    if (i.state === "open" && !i.pull_request && (i.labels || []).some(l => l.name === ASK_LABEL)) {
++    if (asksFor(i)) {
+       const cs = await ghGet(env, `https://api.github.com/repos/${REPO}/issues/${n}/comments?per_page=100`);
+-      const all = cs.ok ? await cs.json() : [];
+       // the owner's own words only: not the logs and player answers this Worker posts with the same account
+-      const staff = all.filter(c => STAFF.includes(c.author_association) && !/^(<details>|### Respuesta del jugador|### Respuesta de quien reportó)/.test(String(c.body || "")));
+-      const c = staff[staff.length - 1];
+-      if (c) q = { n, id: c.id, title: String(i.title || "").slice(0, 200), text: String(c.body || "").slice(0, 2000), at: c.created_at };
++      const c = pickAsk(i, cs.ok ? await cs.json() : []);
++      if (c) q = { n, ...c };
+     }
+   }
+   ctx.waitUntil(cache.put(key, new Response(JSON.stringify({ q }), { headers: { "Cache-Control": "public, max-age=300" } })));
+@@ -193,13 +167,20 @@ async function followupPost(req, env) {
+   const is = await ghGet(env, `https://api.github.com/repos/${REPO}/issues/${n}`);
+   if (!is.ok) return json({ error: "github", status: is.status }, 502);
+   const i = await is.json();
+-  if (!(i.labels || []).some(l => l.name === ASK_LABEL)) return json({ error: "not asked" }, 409);
++  const asked = asksFor(i) === "question" ? "question" : (i.labels || []).some(l => l.name === ASK_LABEL) ? "report" : null;   // a report's: open or closed, as before
++  if (!asked) return json({ error: "not asked" }, 409);
+   const limited = await overLimit(req, env, "followup");
+   if (limited) return json({ error: "limit", message: limited }, 429);
+-  let body = ANSWER_HEADING + "\n\n" + (text ? plain(text) : "_Solo el registro / Log only_") + "\n";
++  let body = (asked === "question" ? REPLY_HEADING : ANSWER_HEADING) + "\n\n" + (text ? plain(text) : "_Solo el registro / Log only_") + "\n";
+   if (log) body += "\n<details><summary>Log del juego (limpiado por la app) / Game log (cleaned by the app)</summary>\n\n```text\n" + quiet(log.replace(/```/g, "'''")) + "\n```\n</details>\n";
+   const c = await github(env, `https://api.github.com/repos/${REPO}/issues/${n}/comments`, { body });
+   if (!c.ok) return json({ error: "github", status: c.status }, 502);
++  if (asked === "question") {   // the asker replied: marked respondido, and a closed question opened again so the owner sees it among the open ones
++    await github(env, `https://api.github.com/repos/${REPO}/issues/${n}/labels`, { labels: log ? [DONE_LABEL, "log"] : [DONE_LABEL] }).catch(() => null);
++    if (i.state === "closed") await github(env, `https://api.github.com/repos/${REPO}/issues/${n}`, { state: "open" }, "PATCH").catch(() => null);
++    await caches.default.delete(new Request(`https://followup.cache/${n}`)).catch(() => null);
++    return json({ ok: true });
++  }
+   for (let t = 0; t < 2; t++) {   // the question must end here, or the player's app asks it again
+     const r = await ghReq(env, "DELETE", `https://api.github.com/repos/${REPO}/issues/${n}/labels/${ASK_LABEL}`).catch(() => null);
+     if (r && (r.ok || r.status === 404)) break;
+@@ -214,9 +195,9 @@ function ghReq(env, method, url) {
+   return fetch(url, { method, headers: { "Authorization": `Bearer ${env.GITHUB_TOKEN}`, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "3decker-NX-reports-worker" } });
+ }
+ 
+-function github(env, url, payload) {
++function github(env, url, payload, method = "POST") {
+   return fetch(url, {
+-    method: "POST",
++    method,
+     headers: {
+       "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
+       "Accept": "application/vnd.github+json",
