@@ -417,10 +417,10 @@ class NspDirectJavaTests(unittest.TestCase):
                 stub,
                 runner,
             ]
-            # NspDirect uses Importer.CLASS and Importer.lastError(); Importer.java imports org.json and more of dev.peanuts.importer.Native, so a stub
-            # with those two, lastError through the Native stand-in below
+            # NspDirect uses Importer.lastError() and calls dev.peanuts.importer.Native; Importer.java imports org.json and more of Native, so a stub
+            # with lastError through the Native stand-in below
             imp_stub = root / 'Importer.java'
-            imp_stub.write_text('package dev.peanuts.build;\nfinal class Importer {\n    static final String CLASS = "dev.peanuts.importer.Native";\n'
+            imp_stub.write_text('package dev.peanuts.build;\nfinal class Importer {\n'
                                 '    static String lastError() { String s = dev.peanuts.importer.Native.lastError(); return s == null ? "" : s; }\n}\n', encoding='utf-8', newline='')
             srcs.append(imp_stub)
             native_stub = root / 'Native.java'

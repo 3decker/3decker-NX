@@ -56,13 +56,13 @@ class Hook(unittest.TestCase):
 
 
 class UpstreamNames(unittest.TestCase):
-    """What FrontendFolder reaches by reflection or by name in upstream's Game: a rename there would leave the folder quietly unchanged"""
+    """What FrontendFolder calls or reads by name in upstream's Game: a rename of the list's preferences there would leave the folder quietly unchanged"""
 
     def test_game(self):
         game = read(UP / 'Game.java')
-        self.assertRegex(game, r'\n\s+static Game fromJson\(JSONObject o\) throws JSONException \{')
+        self.assertRegex(game, r'\n\s+(public )?static Game fromJson\(JSONObject o\) throws JSONException \{')
         self.assertIn('return new Game(o.getString("title_id"), o.getString("name"), o.getString("game"), o.getString("pack"), o.optLong("used", 0));', game)
-        self.assertRegex(game, r'\n\s+static boolean ready\(Game g\) \{')
+        self.assertRegex(game, r'\n\s+(public )?static boolean ready\(Game g\) \{')
         self.assertIn('private static SharedPreferences prefs(Context c) { return Prefs.open(c, "games"); }', game)
         self.assertIn('new JSONArray(prefs(c).getString("list", "[]"))', game)
         self.assertIn('prefs(c).edit().putString("list", a.toString()).commit();', game)
@@ -71,7 +71,7 @@ class UpstreamNames(unittest.TestCase):
         folder = read(LAUNCH / 'FrontendFolder.java')
         self.assertIn('LIST_PREFS = "games", LIST_KEY = "list";', folder)
         self.assertIn('getSharedPreferences(LIST_PREFS, Context.MODE_MULTI_PROCESS).registerOnSharedPreferenceChangeListener(onList)', folder)
-        for name in ('getDeclaredMethod("fromJson", JSONObject.class)', 'getDeclaredMethod("ready", g.getClass())', 'o.getString("title_id")', 'o.getString("name")'):
+        for name in ('dev.nxnative.android.Game.fromJson(o)', 'dev.nxnative.android.Game.ready(g)', 'o.getString("title_id")', 'o.getString("name")'):
             self.assertIn(name, folder)
 
     def test_an_untested_build_is_built(self):
@@ -89,7 +89,7 @@ class UpstreamNames(unittest.TestCase):
         self.assertIn('list.getJSONObject(i)', listed)
         run = folder[folder.index('private static void syncNow('):folder.index('/** The folders turned off or swapped for another')]
         self.assertLess(run.index('games = listed(c);'), run.index('.delete()'))
-        self.assertIn('catch (ReflectiveOperationException | JSONException | RuntimeException e) {', run)
+        self.assertIn('catch (JSONException | RuntimeException e) {', run)
         self.assertIn('return;', run[run.index('games = listed(c);'):run.index('.delete()')])
 
     def test_launch_alias_takes_the_extra_game(self):

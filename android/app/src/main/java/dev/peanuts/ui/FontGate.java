@@ -15,20 +15,14 @@ final class FontGate {
     private FontGate() {}
 
     /**
-     * Whether the game stops at boot with the fallback font: its profile's needs_firmware_fonts 1 (game.tsv, upstream's Profile.firmwareFonts, read by reflection
-     * as dev.peanuts.local.LdnGames reads Profile.localPlay). Other games run without firmware fonts and are never held back. The JVM test puts its own table here
+     * Whether the game stops at boot with the fallback font: its profile's needs_firmware_fonts 1 (game.tsv, upstream's Profile.firmwareFonts). Other games run without firmware fonts and are never held back. The JVM test puts its own table here
      */
     static java.util.function.Predicate<String> profile = FontGate::firmwareFontsOf;
 
     private static boolean firmwareFontsOf(String titleId) {
         try {
-            java.lang.reflect.Method m = Class.forName("dev.nxnative.android.Profile").getDeclaredMethod("of", String.class);
-            m.setAccessible(true);
-            Object p = m.invoke(null, titleId);
-            if (p == null) return false;
-            java.lang.reflect.Field f = p.getClass().getDeclaredField("firmwareFonts");
-            f.setAccessible(true);
-            return f.getBoolean(p);
+            dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(titleId);
+            return p != null && p.firmwareFonts;
         } catch (Throwable t) { return false; }
     }
 

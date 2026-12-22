@@ -14,7 +14,6 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -272,15 +271,11 @@ final class LibraryScanner {
         return null;
     }
 
-    /** Game.ready for a game file and a pack folder that are not in upstream's list (reflection: Game is upstream's); false when it cannot be asked */
+    /** Game.ready for a game file and a pack folder that are not in upstream's list; false when it cannot be asked */
     private static boolean ready(String titleId, File game, File pack) {
         try {
-            Class<?> k = Class.forName("dev.nxnative.android.Game");
-            java.lang.reflect.Constructor<?> ctor = k.getDeclaredConstructor(String.class, String.class, String.class, String.class);
-            java.lang.reflect.Method m = k.getDeclaredMethod("ready", k);
-            ctor.setAccessible(true); m.setAccessible(true);
-            return Boolean.TRUE.equals(m.invoke(null, ctor.newInstance(titleId, "", game.getPath(), pack.getPath())));
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return dev.nxnative.android.Game.ready(new dev.nxnative.android.Game(titleId, "", game.getPath(), pack.getPath()));
+        } catch (RuntimeException e) {
             return false;
         }
     }
@@ -294,8 +289,6 @@ final class LibraryScanner {
     }
 
     // ---- P1: version truth ----
-
-    private static final String NXP = "dev.nxnative.android.";
 
     /** The update a build of this title takes: the player's choice on its page (its version, else the last entry with its file), else the newest found; null
      *  when there is none, or none goes in (issue #867) */
@@ -346,7 +339,7 @@ final class LibraryScanner {
         return s != null && (!s.file.exists() || (s.isDirect() && !dev.peanuts.build.NspDirect.missingFiles(s.file).isEmpty()));
     }
 
-    /** The profile's builds (game.tsv build rows) for a title, via upstream's Profile (reflection, Upstream.java's own pattern): version → display, and the
+    /** The profile's builds (game.tsv build rows) for a title, via upstream's Profile: version → display, and the
      *  highest version (the class doc's gap note: an approximation of game.tsv's "package" line, which Profile does not expose — checked at build time
      *  instead of at runtime, see the class doc) */
     static final class VersionInfo {
@@ -357,17 +350,13 @@ final class LibraryScanner {
     private static VersionInfo versionInfo(String titleId) {
         VersionInfo info = new VersionInfo();
         try {
-            Class<?> profileClass = Class.forName(NXP + "Profile");
-            Method of = profileClass.getDeclaredMethod("of", String.class); of.setAccessible(true);
-            Object p = of.invoke(null, titleId);
+            dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(titleId);
             if (p == null) return info;
-            Method buildMap = profileClass.getDeclaredMethod("buildMap"); buildMap.setAccessible(true);
-            Method display = profileClass.getDeclaredMethod("display", long.class); display.setAccessible(true);
-            Map<?, ?> bm = (Map<?, ?>) buildMap.invoke(p);
-            for (Object k : bm.keySet()) {
-                long v = (Long) k;
-                Object d = display.invoke(p, v);
-                info.builds.put(v, d == null ? null : d.toString());
+            Map<Long, Map<String, String>> bm = p.buildMap();
+            for (Long k : bm.keySet()) {
+                long v = k;
+                String d = p.display(v);
+                info.builds.put(v, d);
                 if (v > info.recommended) info.recommended = v;
             }
         } catch (Throwable t) {
@@ -407,17 +396,13 @@ final class LibraryScanner {
         return Collections.singletonList(new Source(d, BASE, id, id, v, "", ""));
     }
 
-    /** The profile's builds (game.tsv build rows: version to module to build ID) through upstream's Profile (reflection, as versionInfo); null when it has none */
+    /** The profile's builds (game.tsv build rows: version to module to build ID) through upstream's Profile (as versionInfo); null when it has none */
     private static Map<Long, Map<String, String>> profileBuilds(String titleId) {
         try {
-            Class<?> profileClass = Class.forName(NXP + "Profile");
-            Method of = profileClass.getDeclaredMethod("of", String.class); of.setAccessible(true);
-            Object p = of.invoke(null, titleId);
+            dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(titleId);
             if (p == null) return null;
-            Method buildMap = profileClass.getDeclaredMethod("buildMap"); buildMap.setAccessible(true);
-            @SuppressWarnings("unchecked") Map<Long, Map<String, String>> bm = (Map<Long, Map<String, String>>) buildMap.invoke(p);
-            return bm;
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return p.buildMap();
+        } catch (RuntimeException e) {
             Log.w("peanuts", "profile builds " + titleId + ": " + e);
             return null;
         }

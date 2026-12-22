@@ -67,7 +67,7 @@ class Ambient(unittest.TestCase):
         keys = method(main, '@Override public boolean dispatchKeyEvent(KeyEvent e) {')
         self.assertLess(keys.index('awake();'), keys.index('return true;'), 'a controller key wakes it before any shortcut returns')
         self.assertIn('awake();', method(main, '@Override public void onWindowFocusChanged(boolean focus) {'))
-        resume = method(main, 'private void onResumeViews() {')
+        resume = method(main, 'public void onResumeViews() {')
         self.assertLess(resume.index('awake();'), resume.index('bananas.setRunning(true);'))
         self.assertIn('bananas.setRunning(false);', method(main, '@Override protected void onPause() {'), 'still stopped while a game runs over Home')
         panel = read(UI / 'BottomPanel.java')

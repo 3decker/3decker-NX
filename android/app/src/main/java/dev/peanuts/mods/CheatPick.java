@@ -52,7 +52,7 @@ public final class CheatPick {
                 List<String> paths = new ArrayList<>();
                 List<CheatImport.In> in;
                 if (folder) {
-                    String path = path("treeToPath", u);
+                    String path = treePath(u);
                     File dir = path == null ? null : new File(path);
                     if (dir == null || dir.listFiles() == null) {   // (Cherry Native 1.2.0) no path the app can list: a copy through the picker's grant
                         File tmp = new File(a.getCacheDir(), "cheat_tree_" + System.nanoTime());
@@ -117,13 +117,11 @@ public final class CheatPick {
         return p == null ? null : new File(p).getName();
     }
 
-    /** A document's path on the device (dev.nxnative.android.PathUtil, package-private there, as ModImportUi reaches it), null when it has none */
-    private static String path(String method, Uri u) {
+    /** A picked folder's path on the device (dev.nxnative.android.PathUtil.treeToPath, as ModImportUi reads it), null when it has none */
+    private static String treePath(Uri u) {
         try {
-            java.lang.reflect.Method m = Class.forName("dev.nxnative.android.PathUtil").getDeclaredMethod(method, Uri.class);
-            m.setAccessible(true);
-            return (String) m.invoke(null, u);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return dev.nxnative.android.PathUtil.treeToPath(u);
+        } catch (RuntimeException e) {
             return null;
         }
     }

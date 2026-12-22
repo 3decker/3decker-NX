@@ -120,9 +120,9 @@ class Wiring(unittest.TestCase):
         self.assertIn('BuildLogShare.make(app, titleId, name, BuildLogShare.outDir(app))', body(self.ui, sheets[0]).split('new Thread(')[1])
 
     def test_upstream_names_it_reads(self):
-        # BuildLogUi reads upstream's run logs and exit record by their names, and shares a run through MainActivity.shareLog(File, File) (reflection)
-        self.assertIn('void shareLog(File log, File digest) {', self.main)
-        self.assertIn('getDeclaredMethod("shareLog", File.class, File.class)', self.ui)
+        # BuildLogUi reads upstream's run logs and exit record by their names, and shares a run through MainActivity.shareLog(File, File)
+        self.assertIn('public void shareLog(File log, File digest) {', self.main)
+        self.assertIn('((dev.nxnative.android.MainActivity) a).shareLog(log, digest);', self.ui)
         self.assertIn('return new File(c.getFilesDir(), "last-exit.txt");', self.exit)
         self.assertIn('static File digestOf(File log) { return new File(log.getParentFile(), log.getName().replaceFirst("\\\\.log$", "") + LogProvider.DIGEST); }', self.exit)
         self.assertIn('static final String DIGEST = ".digest.txt";', read(APP / 'main/java/dev/nxnative/android/LogProvider.java'))

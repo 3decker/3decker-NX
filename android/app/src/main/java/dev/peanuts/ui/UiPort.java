@@ -5,14 +5,14 @@ import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
+import dev.nxnative.android.Ui;
+
 import java.util.function.IntConsumer;
 
 /**
- * Upstream's choice controls for Peanuts' own pages, through reflection as dev.peanuts.settings.SectionUi does (Ui is package-private): Ui.Segmented (a few
+ * Upstream's choice controls for Peanuts' own pages: Ui.Segmented (a few
  * choices side by side, the picked one on banana yellow: the profile picture's Miis or firmware pictures) and Ui.tabs (a page's tabs, the current one in the
- * accent over a bar: the Mii editor's parts). If upstream changes them, plain rows of buttons stand in.
+ * accent over a bar: the Mii editor's parts). If one fails to build, a plain row of buttons stands in.
  */
 public final class UiPort {
     private UiPort() {}
@@ -20,11 +20,8 @@ public final class UiPort {
     /** A Segmented of labels with sel picked; pick gets the index the player picks */
     public static View segmented(Context c, String[] labels, int sel, IntConsumer pick) {
         try {
-            Class<?> k = Class.forName("dev.nxnative.android.Ui$Segmented");
-            Constructor<?> m = k.getDeclaredConstructor(Context.class, String[].class, int.class, IntConsumer.class);
-            m.setAccessible(true);
-            return (View) m.newInstance(c, labels, sel, pick);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return new Ui.Segmented(c, labels, sel, pick);
+        } catch (RuntimeException e) {
             Log.w("peanuts", "Ui.Segmented", e);
             return fallback(c, labels, pick);
         }
@@ -33,10 +30,8 @@ public final class UiPort {
     /** Ui.tabs of labels with sel current; pick gets the index of another */
     public static View tabs(Context c, String[] labels, int sel, IntConsumer pick) {
         try {
-            Method m = Class.forName("dev.nxnative.android.Ui").getDeclaredMethod("tabs", Context.class, String[].class, int.class, IntConsumer.class);
-            m.setAccessible(true);
-            return (View) m.invoke(null, c, labels, sel, pick);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return Ui.tabs(c, labels, sel, pick);
+        } catch (RuntimeException e) {
             Log.w("peanuts", "Ui.tabs", e);
             return fallback(c, labels, pick);
         }

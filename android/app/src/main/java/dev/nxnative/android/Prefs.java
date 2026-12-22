@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /** The launcher's own settings (the on-screen controls keep theirs in TouchControls): the overlay over the game, frame generation. */
-final class Prefs {
+public final class Prefs {
     private Prefs() {}
 
     /**
@@ -14,12 +14,12 @@ final class Prefs {
      * here, and writes use commit(): written before the call returns, so Stop (which ends the game's process) cannot drop one still queued by apply().
      */
     @SuppressWarnings("deprecation")
-    static SharedPreferences open(Context c, String name) { return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }
+    public static SharedPreferences open(Context c, String name) { return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS); }
     static SharedPreferences of(Context c) { return open(c, "launcher"); }
 
     /** The overlay over the game (master switch: the frame rate and the other items top right, Overlay; the build tag top left is always shown); on by default. DM_OVERLAY=0 / 1 in env.txt overrides it for a run. */
     static boolean overlay(Context c) { return of(c).getBoolean("overlay", true); }
-    static void overlay(Context c, boolean on) { of(c).edit().putBoolean("overlay", on).commit(); }
+    public static void overlay(Context c, boolean on) { of(c).edit().putBoolean("overlay", on).commit(); }
 
     /** The bananas popped on the launcher's background (BananaBackgroundView), all time; shown in Settings › About */
     static long bananasPopped(Context c) { return of(c).getLong("bananas_popped", 0); }
@@ -46,17 +46,17 @@ final class Prefs {
 
     // ---- A game's own settings (its Manage sheet › Game settings, the in-game panel), stored per title ID as "<key>@<title ID>"; a game without its own value
     // takes the default (the main screen's Settings, global). DKB with nothing of its own set runs exactly as before ----
-    static String gameKey(String key, String titleId) { return key + "@" + titleId; }
+    public static String gameKey(String key, String titleId) { return key + "@" + titleId; }
     /** Rumble (Rumble.java): the main screen's default (on), then each game's own */
     static boolean rumble(Context c) { return of(c).getBoolean("rumble", true); }
     static void rumbleDefault(Context c, boolean on) { of(c).edit().putBoolean("rumble", on).commit(); }
     static boolean rumble(Context c, String titleId) { return of(c).getBoolean(gameKey("rumble", titleId), rumble(c)); }
     static void rumble(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("rumble", titleId), on).commit(); }
     /** Use fast cores (Native.pinThreads): the main screen's default (off: not measured yet, and it may work against the ADPF hint session of vka_perf.c), then each game's own */
-    static boolean pinThreads(Context c) { return of(c).getBoolean("pin_threads", false); }
-    static void pinThreadsDefault(Context c, boolean on) { of(c).edit().putBoolean("pin_threads", on).commit(); }
-    static boolean pinThreads(Context c, String titleId) { return of(c).getBoolean(gameKey("pin_threads", titleId), pinThreads(c)); }
-    static void pinThreads(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("pin_threads", titleId), on).commit(); }
+    public static boolean pinThreads(Context c) { return of(c).getBoolean("pin_threads", false); }
+    public static void pinThreadsDefault(Context c, boolean on) { of(c).edit().putBoolean("pin_threads", on).commit(); }
+    public static boolean pinThreads(Context c, String titleId) { return of(c).getBoolean(gameKey("pin_threads", titleId), pinThreads(c)); }
+    public static void pinThreads(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("pin_threads", titleId), on).commit(); }
     // PEANUTS begin: Xbox button label swap removed (owner 2026-11-26). Peanuts' Button mapping already maps face buttons by label (PEANUTS_PAD_MAP), which wins
     // over the swap's A/B, and its label redraw (DM_XBOX_LABELS) then drew the prompts wrong; DM_XBOX_LABELS / DM_PAD_LABELLED stay as Advanced switches. Once, at the
     // launcher's start: a saved "swap buttons A/B" (2) whose mapping is empty becomes that mapping's A/B, then every xbox_buttons key is dropped
@@ -138,11 +138,11 @@ final class Prefs {
     static void panelText(Context c, int v) { of(c).edit().putInt("panel_text", PanelLook.of(v)).commit(); }
     /** Games whose speed follows the measured frame rate (their profile has fps_decouple sead: the host's sead_rate) get a frame limit instead of 60 / 30 / 20 locking.
      *  The limit is one of PACE_CAPS: 0 = 60 fps (the game's fastest rate, where the measured rate is clamped), or at most that many frames a second (paceOf) */
-    static final int[] PACE_CAPS = FrameCap.paceBase();   // {0, 45, 40, 30, 20}, cut from FrameCap.RATES; stored as FrameCap's model (Prefs.fpsCap)
+    public static final int[] PACE_CAPS = FrameCap.paceBase();   // {0, 45, 40, 30, 20}, cut from FrameCap.RATES; stored as FrameCap's model (Prefs.fpsCap)
     // PEANUTS: Optional presentation caps use the maximum from the profile.
     static int paceMax(String titleId) { return FrameRateCaps.paceMax(Profile.of(titleId)); }
     /** The frame limits the game's profile allows, whatever the display (FrameRateCaps.paceCaps); what the menus enable is paceOffered */
-    static int[] paceCaps(String titleId) { return FrameRateCaps.paceCaps(Profile.of(titleId), MAIN_BUILDS.get(titleId.toUpperCase(java.util.Locale.ROOT))); }
+    public static int[] paceCaps(String titleId) { return FrameRateCaps.paceCaps(Profile.of(titleId), MAIN_BUILDS.get(titleId.toUpperCase(java.util.Locale.ROOT))); }
     // 3DECKER-NX begin: the main build of each title's pack as this process last saw it (the game's start sets it exactly: GameActivity; the launcher reads it once a
     // title, mainBuild), so a fps_modes rate under 60 is offered only where the profile's FPSLocker rows hold it (FrameRateCaps.paceCaps; DRAGON BALL: Sparking! ZERO 1.0.0)
     private static final java.util.Map<String, String> MAIN_BUILDS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -182,7 +182,7 @@ final class Prefs {
     /** The frame limits the menus enable for a limited game: paceCaps without those above the display's highest refresh rate */
     static int[] paceOffered(Context c, String titleId) { return FrameRateCaps.onScreen(paceCaps(c, titleId), displayMaxHz(c)); }
     /** Why a cap the profile allows is greyed on this display, null when none is: "This screen shows up to 60 fps." */
-    static String screenNote(Context c, String titleId) {
+    public static String screenNote(Context c, String titleId) {
         if (!limited(titleId)) return null;
         int hz = displayMaxHz(c);
         return FrameRateCaps.hidesAbove(paceCaps(titleId), hz) ? "This screen shows up to " + FrameRateCaps.screenMax(hz) + " fps." : null;
@@ -201,7 +201,7 @@ final class Prefs {
         if (limited(titleId)) return paceOffered(c, titleId);
         return FrameRateCaps.targetCaps(Profile.of(titleId), rates(c, titleId, liveRates));
     }
-    static int[] offeredCaps(Context c, String titleId) { return offeredCaps(c, titleId, -1); }
+    public static int[] offeredCaps(Context c, String titleId) { return offeredCaps(c, titleId, -1); }
     /** The rates the host holds for a game on the fps_target list (FrameRateCaps.rateBit mask): liveRates, its answer while the game runs (Native.fpsCapStatus), -1 for none;
      *  else the last run's (hostRates); else, before a first run, what it will hold by the game's pack (startRates). -1: unknown until the first run */
     static int rates(Context c, String titleId, int liveRates) {
@@ -230,7 +230,7 @@ final class Prefs {
     static void decouple(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("decouple", titleId), on).commit(); }
     /** Games whose framework runs whole fixed steps a frame that the host holds (game.tsv fps_steps: hle_fpslock.c steps_tick), as Mario Kart World's */
     // PEANUTS: Elapsed-time hooks do not use whole-vsync steps.
-    static boolean steps(String titleId) { return FrameRateCaps.steps(Profile.of(titleId)); }
+    public static boolean steps(String titleId) { return FrameRateCaps.steps(Profile.of(titleId)); }
     /** Hold 60 fps (per game, default off), for steps games at the cap of 60: one step a frame always, where the game's own mode runs two (30 fps) after a frame its work
      *  overran. A frame that runs long then plays a little slower instead of dropping to 30 (DM_FPS_HOLD60=1 at start, Native.hold60Set while it runs) */
     static boolean fullVegetation(Context c, String titleId) { return of(c).getBoolean(gameKey("full_vegetation", titleId), Recommend.bool(rec(c, titleId, Recommend.VEGETATION), true)); }
@@ -251,11 +251,11 @@ final class Prefs {
         for (Profile.Option o : Profile.groupMembers(p.options, group)) e.putBoolean(gameKey("opt_" + o.env, titleId), o.env.equals(env));
         e.commit();
     }
-    static boolean hold60(Context c, String titleId) { return of(c).getBoolean(gameKey("hold60", titleId), Recommend.bool(rec(c, titleId, Recommend.HOLD60), false)); }
-    static void hold60(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("hold60", titleId), on).commit(); }
+    public static boolean hold60(Context c, String titleId) { return of(c).getBoolean(gameKey("hold60", titleId), Recommend.bool(rec(c, titleId, Recommend.HOLD60), false)); }
+    public static void hold60(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("hold60", titleId), on).commit(); }
     static final String HOLD60_TEXT = "Off: the game drops to 30 fps when it cannot keep 60, as on the console. On: the game always runs its 60 fps mode and the app does not hold frames, so it never drops to 30; the frame rate is less even and the game runs a little slower while under 60. Only with the 60 fps cap";
     // PEANUTS: Include opt-in presentation caps in the game settings.
-    static boolean limited(String titleId) { return FrameRateCaps.limited(Profile.of(titleId)); }
+    public static boolean limited(String titleId) { return FrameRateCaps.limited(Profile.of(titleId)); }
     /** PEANUTS: the in-game panel's and the stats page's line while the thermal cap holds (Native.fpsCapStatus' fifth: a profile's thermal_cap) */
     static final String HEAT_TEXT = "Held at 30 fps while the phone is hot; the chosen rate comes back 30 s after it has cooled.";
     /** The profile's default frame limit (game.tsv fps_limit), 0 without one */
@@ -265,7 +265,7 @@ final class Prefs {
     static int paceOf(int v) { return v <= 0 || v >= 60 ? 0 : v >= 45 ? 45 : v >= 40 ? 40 : v >= 30 ? 30 : 20; }
     static String paceLabel(int v) { return v == FrameRateCaps.GAME_OWNED ? "Game owned" : (v <= 0 ? 60 : v) + " fps" + (v > 60 ? " (experimental)" : ""); }   // saved 0 remains 60
     /** A limited game's cap as saved, without capOf (which turns 45 and 40 into 30 for the other games): its own, else its profile's fps_limit, else the main screen's default, as one of PACE_CAPS */
-    static int paceCap(Context c, String titleId) {
+    public static int paceCap(Context c, String titleId) {
         capModel(c);
         int pl = profileLimit(titleId);
         Integer r = recCap(c, titleId);   // the recommended limit comes before the profile's and the main screen's (Recommend.effective)
@@ -341,7 +341,7 @@ final class Prefs {
     static void pinDriver(Context c, String titleId) { pinnedDriver = recommendedDriver(c, titleId); pinnedFor = titleId; }
 
     /** The recommended driver choice (Recommend.SYSTEM or an installed driver's folder) of the rows matching the phone's own driver, null for none (or none installed) */
-    static String recommendedDriver(Context c, String titleId) {
+    public static String recommendedDriver(Context c, String titleId) {
         if (titleId == null) return null;
         if (titleId.equals(pinnedFor)) return pinnedDriver;
         Profile p = Profile.of(titleId);
@@ -461,7 +461,7 @@ final class Prefs {
     static final String FPS_VARIANT_NOTE = "60 fps plays the game with its speed fixed for 60 fps. Your pick applies at the next start.";
     static final String FPS_VARIANT_MISSING = "60 fps is not in this game's build, so the game started at its own frame rate. Build the game again to add it.";
     // PEANUTS end
-    static boolean dlssGame(String titleId) { Profile p = Profile.of(titleId); return p != null && p.dlss; }
+    public static boolean dlssGame(String titleId) { Profile p = Profile.of(titleId); return p != null && p.dlss; }
     static final int[][] DRS = {{100, 100}, {80, 100}, {70, 100}, {60, 100}, {50, 100}, {40, 100}, {30, 100}};   // 30 %: the game's rate table stops at 3x (640x360 at 1080p)
     static final String[] DRS_NAMES = {"Off", "80%", "70%", "60%", "50%", "40%", "30%"};   // the lowest render size, as % of the window (always up to 100 %)
     static final int DRS_DEFAULT = 5;   // 40-100 %
@@ -513,7 +513,7 @@ final class Prefs {
     static boolean testerRows(Context c) { return of(c).getBoolean("tester_rows", false); }
     static void testerRows(Context c, boolean on) { of(c).edit().putBoolean("tester_rows", on).commit(); }
     /** Whether a game shows the simple Resolution only: its profile has Resolution presets and the tester rows are off */
-    static boolean simpleRes(Context c, String titleId) { return !testerRows(c) && !ResPresets.presets(Profile.of(titleId)).isEmpty(); }
+    public static boolean simpleRes(Context c, String titleId) { return !testerRows(c) && !ResPresets.presets(Profile.of(titleId)).isEmpty(); }
     /** Whether the player chose this game's Resolution: a preset or Advanced, or (from before the presets) its own window or 3D scene */
     static boolean ownResolution(Context c, String titleId) {
         return !resPreset(c, titleId).isEmpty() || ownWindow(c, titleId) || !sceneRes(c, titleId).isEmpty();
@@ -542,7 +542,7 @@ final class Prefs {
      * start, and Native.fpsCapSet while the game runs. A DM_FPS_TARGET line in env.txt overrides it for a run. The main screen offers these for every game; 40 and 45 (PEANUTS: frame rate caps (0.1.8))
      * only a game's own list offers, where its engine rows hold any rate (FrameRateCaps.targetCaps): elsewhere a stored 40 or 45 reads as the next lower cap (capOf).
      */
-    static final int[] FPS_CAPS = FrameCap.targetBase();   // {0, 60, 30, 20, 15}, cut from FrameCap.RATES
+    public static final int[] FPS_CAPS = FrameCap.targetBase();   // {0, 60, 30, 20, 15}, cut from FrameCap.RATES
     /** A stored cap as one of FPS_CAPS: -1 and 0 as they are, else the highest offered cap at or below it (45 → 30), the game's own when none is */
     static int capOf(int v) {
         if (v <= 0) return v;
@@ -552,12 +552,12 @@ final class Prefs {
     }
     /** The main screen's cap in the fps_target list's encoding (-1 Default, 0 Game owned, a rate); 60 when never set. Stored as FrameCap's model */
     static int fpsCap(Context c) { Integer g = storedCap(c, null); return capOf(g == null ? 60 : FrameCap.toTarget(g)); }
-    static void fpsCap(Context c, int v) { capModel(c); of(c).edit().putInt("fps_cap", FrameCap.fromTarget(v)).commit(); }
+    public static void fpsCap(Context c, int v) { capModel(c); of(c).edit().putInt("fps_cap", FrameCap.fromTarget(v)).commit(); }
     /** The game's cap: its own (set in its Game settings or its in-game panel), else the recommended one, else the default */
     // PEANUTS: without the player's own cap or a recommended one, a profile's fps_target beats the main screen's default 60 (-1: passed as nothing, the host starts at the
     // profile's target; EA SPORTS FC 27's 30, fps cap audit B3); a main screen cap the player set still applies. A stored cap the game's list does not offer reads as the
     // nearest one it does (FrameRateCaps.targetCap: 45 and 40 stay where the engine rows hold them)
-    static int fpsCap(Context c, String titleId) {
+    public static int fpsCap(Context c, String titleId) {
         capModel(c);
         boolean lim = limited(titleId);
         Integer r = lim ? null : recCap(c, titleId);
@@ -577,7 +577,7 @@ final class Prefs {
     static boolean ownRate(Context c, String titleId) { return !limited(titleId) && !steps(titleId) && of(c).getBoolean(gameKey("own_rate", titleId), false); }
     static void ownRate(Context c, String titleId, boolean v) { if (ownRate(c, titleId) != v) of(c).edit().putBoolean(gameKey("own_rate", titleId), v).commit(); }
     /** v in the game's list's encoding (paceCap's on the frame limit list, fpsCap's on the fps_target list), stored as FrameCap's model; null: back to the default */
-    static void fpsCap(Context c, String titleId, Integer v) {
+    public static void fpsCap(Context c, String titleId, Integer v) {
         capModel(c);
         if (v == null) of(c).edit().remove(gameKey("fps_cap", titleId)).commit();
         else of(c).edit().putInt(gameKey("fps_cap", titleId), storedCapOf(titleId, v)).commit();
@@ -719,7 +719,7 @@ final class Prefs {
 
     /** Keep the screen on while a game is prepared (Settings › System, on by default): Home keeps it on while the job runs and its card shows (Ondevice) */
     static boolean keepScreenPreparing(Context c) { return of(c).getBoolean("keep_screen_preparing", true); }
-    static void keepScreenPreparing(Context c, boolean on) { of(c).edit().putBoolean("keep_screen_preparing", on).commit(); }
+    public static void keepScreenPreparing(Context c, boolean on) { of(c).edit().putBoolean("keep_screen_preparing", on).commit(); }
 
     // PEANUTS(upstream-candidate): global console language fallback in Settings > System
     /** Global console language (Settings › System): a console language code (GameLanguage.CODES), null for the phone's language */
@@ -734,8 +734,8 @@ final class Prefs {
     }
     static void gameLang(Context c, String titleId, String code) { put(c, gameKey("lang", titleId), code); }
 
-    static String gameEnv(Context c, String titleId) { return of(c).getString(gameKey("env", titleId), ""); }
-    static void gameEnv(Context c, String titleId, String text) { put(c, gameKey("env", titleId), text == null || text.trim().isEmpty() ? null : text.trim()); }
+    public static String gameEnv(Context c, String titleId) { return of(c).getString(gameKey("env", titleId), ""); }
+    public static void gameEnv(Context c, String titleId, String text) { put(c, gameKey("env", titleId), text == null || text.trim().isEmpty() ? null : text.trim()); }
 
     private static void put(Context c, String key, String v) {
         if (v == null) of(c).edit().remove(key).commit();
@@ -755,8 +755,8 @@ final class Prefs {
      * <game>/../<id>-work/android-pack, Pack.find; the older single-game "pack" key is still read when it holds a pack of that title, Folders.packFor);
      * "save_<title ID>": the game's save folder, given to the host as DM_SAVE (default the app's saves/<id>, AppStorage.save).
      */
-    static String folder(Context c, String key) { return of(c).getString("folder_" + key, null); }
-    static void folder(Context c, String key, String path) { of(c).edit().putString("folder_" + key, path).commit(); }
+    public static String folder(Context c, String key) { return of(c).getString("folder_" + key, null); }
+    public static void folder(Context c, String key, String path) { of(c).edit().putString("folder_" + key, path).commit(); }
 
     /**
      * The default save folder of versions up to 0.1.0, on shared storage: <Switch2 root>/saves-test/<id> (saves/<id> was Banana Native's play app's), the root
@@ -783,7 +783,7 @@ final class Prefs {
      * tree had changes. The play app adds " · official" when the release key signed the APK, else " · unofficial build" (Signer). The main screen shows it and it
      * is the first line of every game log ("[nxlaunch] build ...").
      */
-    static String buildTag(Context ctx) { return Signer.tag(buildTag(), false, signers(ctx)); }
+    public static String buildTag(Context ctx) { return Signer.tag(buildTag(), false, signers(ctx)); }
 
     private static String[] signers;
 
@@ -806,7 +806,7 @@ final class Prefs {
     static String signerId(Context ctx) { return Signer.shortId(signers(ctx)); }
 
     /** The build identifier alone (Signer.buildId): "launcher-2@4a15067", "0.1 · 6a6448d". Home shows it under its title (the build tag would not fit a phone's width) */
-    static String buildId() {
+    public static String buildId() {
         if (!BuildConfig.NX_PEANUTS_ID.isEmpty()) return BuildConfig.NX_PEANUTS_ID;   // PEANUTS: "peanuts-native-0.1.1" (release), "peanuts-native-0.1.1-dev" (any other build): build.gradle nxPeanutsId
         return Signer.buildId(false, BuildConfig.VERSION_NAME, BuildConfig.NX_COMMIT, BuildConfig.NX_DIRTY, BuildConfig.NX_BRANCH);
     }

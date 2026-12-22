@@ -84,7 +84,7 @@ public final class PackImport {
         if (!busy(g.titleId)) throw new IllegalStateException("import pack: " + g.titleId + " was not taken");
         try {
             return run0(c, g, source, titles);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (RuntimeException e) {
             Log.w(TAG, "import pack: " + g.titleId + " from " + source + ": " + e, e);
             throw failed(g, "The pack could not be imported: the app ran into an error (see Details)", "Pack folder: " + g.target + "\n" + e);
         } finally {
@@ -92,7 +92,7 @@ public final class PackImport {
         }
     }
 
-    private static Done run0(Context c, FirstImport.Game g, File source, Titles titles) throws Refused, ReflectiveOperationException {
+    private static Done run0(Context c, FirstImport.Game g, File source, Titles titles) throws Refused {
         String where = "Pack folder: " + g.target;
         try {
             before(c, g, where);
@@ -103,7 +103,7 @@ public final class PackImport {
         } catch (IOException e) {
             throw new Refused(e.getMessage(), "Source: " + source + "\n" + where);
         }
-        Object pack;
+        dev.nxnative.android.Pack pack;
         try {
             pack = Upstream.stage(source, g.target.getParentFile(), g.titleId);   // beside the pack folder: the rename stays on its storage
         } catch (IOException e) {
@@ -124,7 +124,7 @@ public final class PackImport {
     }
 
     /** The checks before anything is read from the source: who else works with the pack folder */
-    private static void before(Context c, FirstImport.Game g, String where) throws Refused, IOException, ReflectiveOperationException {
+    private static void before(Context c, FirstImport.Game g, String where) throws Refused, IOException {
         if (Upstream.packUiBusy(g.titleId)) throw new Refused(FirstImport.busy(g), where);
         if (Upstream.gameRunning(c, g.titleId, g.name, saveKey(g), g.target.getPath())) throw new Refused(FirstImport.running(g), where);
         boolean packThere = new File(g.target, "pack.tsv").isFile();
@@ -144,12 +144,12 @@ public final class PackImport {
     }
 
     /** A job file's {state, pack}, null when it is not one of this app's format (it then writes nothing) */
-    private static String[] job(File f) throws ReflectiveOperationException {
+    private static String[] job(File f) {
         try { return Upstream.job(f); } catch (IOException e) { return null; }
     }
 
     /** The staged pack against the game: its file's build (a dump folder or .nup), else its version */
-    private static void check(Context c, FirstImport.Game g, Object pack, String where) throws Refused, IOException, ReflectiveOperationException {
+    private static void check(Context c, FirstImport.Game g, dev.nxnative.android.Pack pack, String where) throws Refused {
         String version = Upstream.packVersion(pack);
         if (g.file == null) {
             String bad = FirstImport.versionProblem(g, version);
@@ -178,7 +178,7 @@ public final class PackImport {
             boolean listed = FirstImport.lists(g, lp, older);
             if (listed) Upstream.addGame(c, g.titleId, g.name, g.file.getPath(), g.target.getPath());
             return new Done(listed, FirstImport.imported(g, listed, lp, older), detail);
-        } catch (IOException | ReflectiveOperationException | RuntimeException e) {
+        } catch (RuntimeException e) {
             // the pack is in (so never "Nothing was changed" from here); what failed is the bookkeeping after it, and Build finds the pack where it is
             Log.w(TAG, "import pack: " + g.titleId + ": after the import: " + e, e);
             return new Done(false, FirstImport.importedOnly(g), detail + "\n" + e);

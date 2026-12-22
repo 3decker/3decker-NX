@@ -17,6 +17,8 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app/src'
 CODE = APP / 'main/java/dev/peanuts/local/LdnGames.java'
+PROFILE = APP / 'main/java/dev/nxnative/android/Profile.java'   # LdnGames reads Profile.localPlay; the JVM test swaps LdnGames.profile, Profile only compiles
+BUILD_CONFIG_STUB = 'package dev.nxnative.android;\npublic final class BuildConfig {\n    public static final String NX_PROFILES = "";\n}\n'
 TEST = APP / 'jvmtest/java/dev/peanuts/local/LdnGamesJvmTest.java'
 sys.path.insert(0, str(REPO / 'dm/tools'))
 import nso_syms  # noqa: E402
@@ -34,7 +36,8 @@ class Tables(unittest.TestCase):
         profile = (APP / 'main/java/dev/nxnative/android/Profile.java').read_text(encoding='utf-8')
         self.assertIn('p.optionGroups = parseOptionGroups(c.length > 44 ? c[44] : "");', profile)
         self.assertIn('p.localPlay = c.length > 45 ? c[45] : "";', profile)
-        self.assertIn('getDeclaredField("localPlay")', CODE.read_text(encoding='utf-8'))
+        self.assertIn('dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(titleId);', CODE.read_text(encoding='utf-8'))
+        self.assertIn('String v = p.localPlay;', CODE.read_text(encoding='utf-8'))
 
     def test_game_tsv_rows_match_the_jvm_table(self):
         src = TEST.read_text(encoding='utf-8')
@@ -56,8 +59,11 @@ class Jvm(unittest.TestCase):
             d = Path(t)
             out = d / 'img'
             out.mkdir()
-            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d), str(CODE), str(TEST)], check=True, capture_output=True, text=True)
-            r = javarun.run(['java', '-cp', str(d), 'dev.peanuts.local.LdnGamesJvmTest', str(out)], capture_output=True, text=True)
+            (d / 'classes').mkdir()
+            stub = d / 'BuildConfig.java'
+            stub.write_text(BUILD_CONFIG_STUB, encoding='utf-8', newline='')
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(CODE), str(TEST), str(PROFILE), str(stub)], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.local.LdnGamesJvmTest', str(out)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             lines = r.stdout.split('\n')
             self.assertEqual(lines[-2] if lines[-1] == '' else lines[-1], 'ok')

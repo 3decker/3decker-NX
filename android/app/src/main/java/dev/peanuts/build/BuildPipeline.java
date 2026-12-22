@@ -358,7 +358,7 @@ public final class BuildPipeline {
     /** The build card's Go on anyway: the packer's heat pause is lifted for this job, as the build notification's Go on anyway does (remembered for the device, #93) */
     public static void goOnAnyway(Context ctx) {
         try { ctx.startService(Upstream.packGoOn(ctx)); }
-        catch (ClassNotFoundException | RuntimeException e) { Log.w(TAG, "go on anyway: " + e); }
+        catch (RuntimeException e) { Log.w(TAG, "go on anyway: " + e); }
     }
 
     /** A setting the queue's wait reads changed (Settings › Library › Builds): a service that waits looks again now, not at its next round; a queue parked for the night starts again */

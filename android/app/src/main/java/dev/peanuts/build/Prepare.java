@@ -138,7 +138,7 @@ final class Prepare {
         if (jf.isFile()) {
             try {
                 existing = Upstream.jobRead(jf);
-                anyBuild = Boolean.TRUE.equals(Upstream.call(existing.getClass(), existing, "tryAnyway", new Class<?>[0]));
+                anyBuild = Upstream.jobTryAnyway(existing);
             } catch (ReflectiveOperationException | RuntimeException e) {
                 existing = null;   // another format or damaged: a new job replaces it
             }
@@ -156,7 +156,7 @@ final class Prepare {
         // shaders answered "Already prepared" for a .nup that now has the DLC
         boolean fresh = existing == null, reimported = false, had = anyBuild;
         if (existing != null) {
-            try { reimported = PackNote.stale(Upstream.jobPack(existing)); } catch (ReflectiveOperationException | RuntimeException e) { /* no pack named: not stale */ }
+            try { reimported = PackNote.stale(Upstream.jobPack(existing)); } catch (RuntimeException e) { /* no pack named: not stale */ }
             if (reimported) { anyBuild = false; log("prepare: " + dump.getName() + " was imported again since its pack was made: the shaders and the pack are made again"); }
         }
         // 2. the dump. A version this app's profile does not list (otherBuild) used to be retried silently here ("Try anyway" done for the player without asking:
@@ -164,23 +164,23 @@ final class Prepare {
         // Version row got the player's explicit "Build anyway" for this request (consent); a resumed job that was already marked tryAnyway (anyBuild from the
         // existing job.json) still resumes as it was, since that choice was already made once
         Object r = program > 0 ? Upstream.dumpCheckProgram(dump, program, fresh) : Upstream.dumpCheck(dump, fresh, anyBuild);
-        String error = (String) Upstream.get(r, "error");
-        if (error != null && !anyBuild && Boolean.TRUE.equals(Upstream.get(r, "otherBuild"))) {
+        String error = Upstream.resultError(r);
+        if (error != null && !anyBuild && Upstream.resultOtherBuild(r)) {
             if (!consent && !had) {
-                String detail = Upstream.str(Upstream.get(r, "detail"));
+                String detail = Upstream.resultDetail(r);
                 throw new BuildListener.Failure(UNTESTED + "\n" + error + (detail.isEmpty() ? "" : "\n" + detail)
                         + "\nBuild anyway may make a game that does not start or crashes, and its first build looks at every shader.",
                         BuildListener.WRONG_VERSION);
             }
             log("prepare: untested version (" + error + "), building anyway (the player chose Build anyway)");
             Object again = Upstream.dumpCheck(dump, fresh, true);
-            if (Upstream.get(again, "error") == null) { r = again; error = null; anyBuild = true; p.on(percent.percent(), "Untested game version, building it anyway"); }
+            if (Upstream.resultError(again) == null) { r = again; error = null; anyBuild = true; p.on(percent.percent(), "Untested game version, building it anyway"); }
         }
         if (error != null) {
             // not a version mismatch (that already returned above): an incomplete/corrupt dump, no RomFS, the wrong title ID, a bad file name, … — a bad dump,
             // not a missing one (found in review; this used to say FILE_MISSING and offer "pick the file again", which does not fix a bad dump)
-            boolean other = Boolean.TRUE.equals(Upstream.get(r, "otherBuild"));
-            String detail = Upstream.str(Upstream.get(r, "detail"));
+            boolean other = Upstream.resultOtherBuild(r);
+            String detail = Upstream.resultDetail(r);
             String flat = other ? null : VersionFolder.why(dump);   // one version's folder: where its files go, not "pick the folder above it" (GitHub issue #370)
             // the card's first line in the player's words; the checker's own sentence (file names, folders, title IDs) goes to Details. A version's folder
             // (VersionFolder) is the exception: its sentence is the fix, so it is the first line
@@ -188,10 +188,10 @@ final class Prepare {
             throw new BuildListener.Failure(head + (flat != null ? "" : "\n" + error) + (detail.isEmpty() ? "" : "\n" + detail),
                     other ? BuildListener.WRONG_VERSION : BuildListener.INVALID_DUMP);
         }
-        String rid = Upstream.str(Upstream.get(r, "titleId"));
+        String rid = Upstream.resultTitleId(r);
         if (!rid.isEmpty()) id = rid;
-        File dumpR = (File) Upstream.get(r, "dump");
-        long version = ((Number) Upstream.get(r, "version")).longValue();
+        File dumpR = Upstream.resultDump(r);
+        long version = Upstream.resultVersion(r);
         Object job = null;
         if (reimported) existing = null;   // the job of the old game file: step 3 takes its pack over with the shaders to make again
         if (existing != null) {
@@ -219,10 +219,10 @@ final class Prepare {
         if (job == null) {
             File packDir = destination;
             if (packDir == null) {
-                try { packDir = Upstream.packFor(c, dumpR, id); } catch (ReflectiveOperationException | RuntimeException e) { /* no pack: the whole job */ }
+                try { packDir = Upstream.packFor(c, dumpR, id); } catch (RuntimeException e) { /* no pack: the whole job */ }
             }
             Object pack = packDir == null ? null : Upstream.packRead(packDir);
-            if (pack != null && !Boolean.TRUE.equals(Upstream.get(pack, "simulated")) && id.equals(Upstream.str(Upstream.get(pack, "titleId")))) {
+            if (pack != null && !Upstream.packSimulated(pack) && id.equals(Upstream.packTitleId(pack))) {
                 String blocking = Upstream.packBlocking(c, pack, dumpR);
                 String shaders = Upstream.packShaders(packDir, id);
                 // The code is redone when it cannot be started (blocking) and also when it is another rewriter's: an app update with a changed rewriter or
@@ -449,7 +449,7 @@ final class Prepare {
             Object pack = Upstream.packRead(packDir);
             return pack != null && Upstream.packBlocking(c, pack, dump) == null && !Boolean.FALSE.equals(Upstream.packCode(c, pack, dump)) && Upstream.packShaders(packDir, id) == null && !needsShaderRepair(packDir, id)
                     && !Kits.asks(Kits.fix(c, id, packDir));   // a newer build kit that changes a step: not current
-        } catch (ReflectiveOperationException | RuntimeException e) { return true; }   // cannot judge: as before
+        } catch (RuntimeException e) { return true; }   // cannot judge: as before
     }
 
     /**
@@ -465,7 +465,7 @@ final class Prepare {
             Upstream.jobRemember(c, jf);
             c.startForegroundService(Upstream.packStart(c, jf));
             log("prepare: another program of " + dump.getName() + " has no build yet: its build starts now (" + jf + ")");
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (RuntimeException e) {
             log("prepare: another program of " + dump.getName() + " has no build, and its build could not start: " + e);
         }
     }
@@ -477,9 +477,9 @@ final class Prepare {
         if (!library.isFile()) return false;   // the normal version check already rebuilds it
         try {
             Object p = Upstream.packRead(pack);
-            @SuppressWarnings("unchecked") java.util.List<String> builds = (java.util.List<String>) Upstream.get(p, "builds");
+            java.util.List<String> builds = Upstream.packBuilds(p);
             if (!RuntimeShaderMap.matchesBuild(Kits.tables(c, titleId), titleId, builds)) return false;
-        } catch (ReflectiveOperationException | RuntimeException e) { return false; }   // cannot establish that this map describes the pack
+        } catch (RuntimeException e) { return false; }   // cannot establish that this map describes the pack
         int missing;
         try { missing = RuntimeShaderMap.missingStatic(Kits.tables(c, titleId), titleId, library); }
         catch (IOException e) {   // a library that cannot be read, is another game's or has a cut entry table is what this repair is for: its shaders are made again
@@ -504,12 +504,12 @@ final class Prepare {
         try { id = Upstream.titleIdOf(dump); } catch (ReflectiveOperationException | RuntimeException e) { /* DumpCheck says what is wrong */ }
         if (id == null || id.isEmpty()) id = titleId;
         Object r = Upstream.dumpCheck(dump, true, true);   // true/true: the normal build already checked the version; a modded rebuild of the same dump never asks again
-        String error = (String) Upstream.get(r, "error");
+        String error = Upstream.resultError(r);
         if (error != null) throw new BuildListener.Failure("The app cannot use these game files for a build with mods.\n" + error, BuildListener.INVALID_DUMP);
-        String rid = Upstream.str(Upstream.get(r, "titleId"));
+        String rid = Upstream.resultTitleId(r);
         if (!rid.isEmpty()) id = rid;
         // The variant's own work folder, not DumpCheck's fixed <dump>/../<id>-work convention (Job.create reads r.work directly)
-        Upstream.set(r, "work", workDir);
+        Upstream.resultWork(r, workDir);
         File jf = Upstream.jobFileOf(workDir);
         Object job = null;
         long firstRead = -1;   // job.json's "updated" as this run first read it (as in run0)
@@ -524,7 +524,7 @@ final class Prepare {
                 // left a pack an earlier app built wrong as it was, whatever was tapped.
                 // Nor is a stopped one whose extra arguments are not this build's (the mod's patch folders changed, or an update of the app writes them
                 // another way): resumed, it went on with the folders and the module list it was created with
-                String had = Upstream.str(Upstream.call(existing.getClass(), existing, "modArgs", new Class<?>[0]));
+                String had = Upstream.jobModArgs(existing);
                 if (!s.equals("done") && had.equals(modArgs == null ? "" : modArgs)) job = existing;
             } catch (ReflectiveOperationException | RuntimeException e) { /* damaged: a fresh job replaces it */ }
         }
@@ -587,7 +587,7 @@ final class Prepare {
             String stage = st == null ? "" : st.optString("stage");
             if (state.equals("done")) {
                 p.on(percent.prepared(SystemClock.elapsedRealtime()), "Build with mods finished");
-                return (File) Upstream.call(job.getClass(), job, "pack", new Class<?>[0]);
+                return Upstream.jobPack(job);
             }
             if (state.equals("failed")) {
                 String err = o.optString("error"), detail = o.optString("error_detail");
@@ -636,9 +636,9 @@ final class Prepare {
         String[] st = new String[STEPS.length];
         java.util.Arrays.fill(st, "");
         try {
-            JSONObject steps = ((JSONObject) Upstream.get(job, "o")).optJSONObject("steps");
+            JSONObject steps = Upstream.jobJson(job).optJSONObject("steps");
             for (int i = 0; i < STEPS.length; i++) { JSONObject s = steps == null ? null : steps.optJSONObject(STEPS[i]); if (s != null) st[i] = s.optString("state"); }
-        } catch (ReflectiveOperationException | RuntimeException e) { /* unknown: no step counts as done before */ }
+        } catch (RuntimeException e) { /* unknown: no step counts as done before */ }
         return st;
     }
 
@@ -713,7 +713,7 @@ final class Prepare {
      * nothing more for a done job
      */
     private static long updatedOf(Object job) {
-        try { return ((JSONObject) Upstream.get(job, "o")).optLong("updated", -1); } catch (ReflectiveOperationException | RuntimeException e) { return -1; }
+        try { return Upstream.jobJson(job).optLong("updated", -1); } catch (RuntimeException e) { return -1; }
     }
 
     /** The "updated" of states from before a run, the unknown ones (-1) left out: a state without one counts */
@@ -820,10 +820,10 @@ final class Prepare {
         try {
             Object j = Upstream.jobRead(jobFile);
             String st = Upstream.jobState(j);
-            String why = "paused".equals(st) ? Upstream.str(Upstream.call(j.getClass(), j, "reason", new Class<?>[0])) : "";
+            String why = "paused".equals(st) ? Upstream.jobReason(j) : "";
             boolean waited = why.equals("thermal") || why.equals("battery");
             if (!"running".equals(st) && !waited) return;
-            Upstream.call(j.getClass(), j, "state", new Class<?>[] {String.class, String.class, String.class}, "paused", reason, detail);
+            Upstream.jobState(j, "paused", reason, detail);
             Upstream.jobSave(j);
         } catch (ReflectiveOperationException | RuntimeException e) {
             log("prepare: the job could not be kept as paused: " + e);
@@ -849,7 +849,7 @@ final class Prepare {
             link = new Link();
             try {
                 if (!c.bindService(Upstream.packBind(c), link, Context.BIND_AUTO_CREATE)) { Log.w(TAG, "PackService: bind refused"); link = null; }
-            } catch (ClassNotFoundException | RuntimeException e) {
+            } catch (RuntimeException e) {
                 Log.w(TAG, "PackService: bind " + e);
                 link = null;
             }

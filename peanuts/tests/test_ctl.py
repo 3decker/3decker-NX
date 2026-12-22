@@ -276,19 +276,20 @@ class CtlTest(unittest.TestCase):
             self.assertIn(f'"{code}"', refused, code)
 
     def test_pages_of_the_status_file(self):
-        """The pages Up.pageOf names are the ones CONTROL.md lists, and what it reads of upstream's MainActivity by name is there (a rename shows only as a
-        command's error on the phone): the Advanced page of Banana Native v0.3.26 is a page of its own, and Up.page closes it before it changes the page"""
+        """The pages Up.pageOf names are the ones CONTROL.md lists, and it reads upstream's MainActivity directly (a rename is a compile error): the Advanced
+        page of Banana Native v0.3.26 is a page of its own, and Up.page closes it before it changes the page"""
         up = (CTL / 'Up.java').read_text(encoding='utf-8')
         body = up[up.index('static String pageOf('):]; body = body[:body.index('\n    }')]
-        pages = set(re.findall(r'"([a-z]+)"', body)) - {'settingsGame', 'settingsPage', 'advancedOpen'}
+        pages = set(re.findall(r'"([a-z]+)"', body))
         self.assertEqual(pages, {'home', 'settings', 'game', 'advanced'})
         row = next(l for l in (REPO / 'peanuts-docs/development/CONTROL.md').read_text(encoding='utf-8').splitlines() if l.startswith('| `screen`'))
         for p in pages: self.assertIn(f'`{p}`', row)
         main = (REPO / 'android/app/src/main/java/dev/nxnative/android/MainActivity.java').read_text(encoding='utf-8')
-        for decl in ('private boolean advancedOpen;', 'private void closeAdvanced() {', 'private void page(boolean settings) {', 'private Game settingsGame;', 'private boolean resumed, settingsPage;'):
-            self.assertIn(decl, main, 'upstream changed what dev.peanuts.ctl.Up reads by name')
+        for decl in ('public boolean advancedOpen;', 'public void closeAdvanced() {', 'public void page(boolean settings) {', 'public Game settingsGame;', 'public boolean resumed, settingsPage;'):
+            self.assertIn(decl, main, 'what dev.peanuts.ctl.Up reads of MainActivity')
+        for x in ('m.advancedOpen', 'm.settingsGame', 'm.settingsPage'): self.assertIn(x, body)
         page = up[up.index('static void page('):]; page = page[:page.index('\n    }')]
-        self.assertLess(page.index('closeAdvanced'), page.index('"page"'), 'Up.page closes the Advanced page first')
+        self.assertLess(page.index('closeAdvanced'), page.index('m.page(settings)'), 'Up.page closes the Advanced page first')
 
     def test_refusals(self):
         self.assertEqual(self.request(), 'bad bad_args')
@@ -429,10 +430,10 @@ class CtlTest(unittest.TestCase):
         self.assertIn('Up.fillable(app, id)', body)
         self.assertLess(body.index('Up.fillable(app, id)'), body.index('Up.apply('), 'Fill is refused before anything is stored')
         self.assertIn('Up.fillUntested(id)', body)
-        for call in ('"pinThreadsDefault"', '"pinThreads"', '"hold60"', '"select"', '"choice"', '"setDisplay"', 'bottomScreenInGames(c, false)', 'bottomScreenGamesPage(c,',
+        for call in ('Prefs.pinThreadsDefault(', 'Prefs.pinThreads(', 'Prefs.hold60(', 'GpuDriver.select(', 'GpuDriver.choice(', 'GameSettings.setDisplay(', 'bottomScreenInGames(c, false)', 'bottomScreenGamesPage(c,',
                      'PeanutsPrefs.menuLayoutPick(c, (Integer) ch.value)', 'Settings.MENU_LAYOUTS.get(dev.peanuts.PeanutsPrefs.menuLayout(c))'):
             self.assertIn(call, up)
-        self.assertIn('prefsBool("steps", titleId)', up)
+        self.assertIn('Prefs.steps(titleId)', up)
         disp = gs[gs.index('private static void display('):]; disp = disp[:disp.index('\n    }')]
         self.assertIn('setDisplay(a, g, w)', disp)   # PEANUTS: the opened card's Fill (#701 review)
         self.assertNotIn('Prefs.stretch(a, g.titleId, w == 1)', disp, 'the dialog stores through setDisplay')

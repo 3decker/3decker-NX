@@ -102,7 +102,7 @@ final class Status {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("package", c.getPackageName());
         m.put("version", BuildConfig.VERSION_NAME);
-        try { m.put("build_id", Up.buildId()); } catch (ReflectiveOperationException | RuntimeException e) { m.put("build_id", null); }   // as Home's header shows it
+        try { m.put("build_id", Up.buildId()); } catch (RuntimeException e) { m.put("build_id", null); }   // as Home's header shows it
         m.put("commit", BuildConfig.NX_COMMIT.isEmpty() ? null : BuildConfig.NX_COMMIT);
         m.put("keys", PeanutsPrefs.hasKeys(c));
         m.put("firmware", PeanutsPrefs.hasFonts(c));
@@ -123,7 +123,7 @@ final class Status {
         File ext = c.getExternalFilesDir(null);
         folders.put("app", ext == null ? null : folder(ext.getPath()));
         m.put("folders", folders);
-        try { m.put("gpu_driver", Up.gpuDriver(c)); } catch (ReflectiveOperationException | RuntimeException e) { m.put("gpu_driver", null); }
+        try { m.put("gpu_driver", Up.gpuDriver(c)); } catch (RuntimeException e) { m.put("gpu_driver", null); }
         Map<String, Object> unsigned = new LinkedHashMap<>();   // Settings › App › Build kits › Allow unsigned build kits, read only: set refuses it
         unsigned.put("allowed", dev.peanuts.build.Kits.unsignedAllowed(c));
         unsigned.put("games", dev.peanuts.build.Kits.unsignedGames(c));
@@ -212,11 +212,11 @@ final class Status {
     // ---- Upstream's Prepare job (job.json) ----
 
     private static Map<String, Object> job(Context c) {
-        Object j = Up.job(c);
+        dev.nxnative.android.Job j = Up.job(c);
         if (j == null) return null;
         Map<String, Object> m = new LinkedHashMap<>();
         try {
-            File f = (File) Up.get(j, "file");
+            File f = j.file;
             JSONObject o = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
             String state = o.optString("state"), step = o.optString("step");
             boolean alive = GameReturn.processAlive(c, ":pack", -1);
@@ -240,16 +240,16 @@ final class Status {
                 counts.put(k, one);
             }
             m.put("counts", counts);
-            m.put("percent", Math.round(((Number) Up.call(j, "overall")).doubleValue() * 100));
-            long eta = ((Number) Up.call(j, "shadersEta")).longValue();
-            String etaText = Up.str(Up.call(Up.k("Job"), null, "etaText", new Class<?>[] {long.class}, eta));
+            m.put("percent", Math.round(j.overall() * 100));
+            long eta = j.shadersEta();
+            String etaText = Up.str(dev.nxnative.android.Job.etaText(eta));
             m.put("eta_s", eta >= 0 ? (Object) eta : null);
             m.put("eta", etaText.isEmpty() ? null : etaText);
-            m.put("text", Up.str(Up.call(j.getClass(), j, "statusText", new Class<?>[] {boolean.class}, alive)));   // the card's line
+            m.put("text", Up.str(j.statusText(alive)));   // the card's line
             if (state.equals("failed")) {
                 m.put("error", o.optString("error"));
-                m.put("error_detail", Up.jobText(j, "errorDetail"));
-                m.put("fix", Up.jobText(j, "fix"));
+                m.put("error_detail", j.errorDetail());
+                m.put("fix", j.fix());
                 m.put("cause", o.has("cause") ? o.optString("cause") : null);   // addon_not_imported: the build stops and asks instead of trying anyway by itself
             }
             m.put("try_anyway", o.optBoolean("try_anyway", false));
@@ -257,7 +257,7 @@ final class Status {
             m.put("job_file", f.getPath());
             File log = new File(new File(f.getParentFile(), "logs"), step + ".log");
             m.put("log", log.isFile() ? log.getPath() : null);
-        } catch (IOException | org.json.JSONException | ReflectiveOperationException | RuntimeException e) {
+        } catch (IOException | org.json.JSONException | RuntimeException e) {
             m.put("unreadable", String.valueOf(e.getMessage()));
         }
         return m;

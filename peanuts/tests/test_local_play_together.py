@@ -18,6 +18,7 @@ REPO = Path(__file__).resolve().parents[2]
 LOCAL = REPO / 'android/app/src/main/java/dev/peanuts/local'
 PAGE = REPO / 'android/app/src/main/java/dev/peanuts/ui/GamePage.java'
 JVM = REPO / 'android/app/src/jvmtest/java/dev/peanuts/local'
+BUILD_CONFIG_STUB = 'package dev.nxnative.android;\npublic final class BuildConfig {\n    public static final String NX_PROFILES = "";\n}\n'
 
 # C8's texts as the boards write them (P1's Host line and P6's reach sentence are the boards' words)
 C8 = ['Play together', 'Host a room', 'Others on your Wi-Fi join you', 'Join a room', 'Start game',
@@ -155,7 +156,7 @@ class Controller(unittest.TestCase):
         self.assertIn('new BottomPanel.KeyGlyph(', p)
         self.assertIn('PUi.back(a, Feel.button(v -> d.cancel()))', p)
         self.assertIn('d.setOnCancelListener(x -> { if (back != null) back.run(); });', p)
-        self.assertIn('Class.forName("dev.nxnative.android.PadFocus").getDeclaredMethod("watch", Window.class)', p)   # the focus frame
+        self.assertIn('dev.nxnative.android.PadFocus.watch(w);', p)   # the focus frame
 
     def test_each_page_has_the_boards_buttons(self):
         t = src('PlayTogether.java')
@@ -211,7 +212,11 @@ class Controller(unittest.TestCase):
 class Jvm(unittest.TestCase):
     def test_local_text(self):
         srcs = [LOCAL / n for n in ('LocalText.java', 'RoomCompat.java', 'RoomTxt.java', 'RoomState.java', 'LdnGames.java')] + [JVM / 'LocalTextJvmTest.java']
+        srcs.append(LOCAL.parents[1] / 'nxnative/android/Profile.java')   # LdnGames reads upstream's Profile.localPlay (Profile with a BuildConfig stub, as test_local_ldn_games)
         with tempfile.TemporaryDirectory() as t:
+            stub = Path(t) / 'BuildConfig.java'
+            stub.write_text(BUILD_CONFIG_STUB, encoding='utf-8', newline='')
+            srcs.append(stub)
             r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             r = javarun.run(['java', '-cp', t, 'dev.peanuts.local.LocalTextJvmTest'], capture_output=True, text=True)

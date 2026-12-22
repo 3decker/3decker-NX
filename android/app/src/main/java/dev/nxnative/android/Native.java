@@ -8,7 +8,7 @@ import android.view.Surface;
  * libnxhost_&lt;title ID&gt;.so, with its profile compiled in, and its own shim libnxlaunch_&lt;title ID&gt;.so; the JNI names are the same in each).
  * Each call does nothing (false, -1) in a host without that entry point.
  */
-final class Native {
+public final class Native {
     private static String loaded;
 
     private Native() {}
@@ -34,7 +34,7 @@ final class Native {
     static native int start(String[] args, String[] env, String logPath, String cwd);
 
     /** A launcher line in the host's log. */
-    static native void note(String line);
+    public static native void note(String line);
     /** PEANUTS: a file of the running game's offline web page (rel: from html-document/; WebApplet), null when it is not there (nxlaunch.c, the host's nxhost_web_read) */
     static native byte[] webRead(String rel);
     /** PEANUTS: what the page did (the host's nxhost_web_event): kind 0 a message, 1 it ended (reason, its last URL), 2 it cannot show (why); data in UTF-8 */

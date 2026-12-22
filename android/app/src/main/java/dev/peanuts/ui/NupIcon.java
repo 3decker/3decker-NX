@@ -2,9 +2,6 @@ package dev.peanuts.ui;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.util.HashSet;
 import java.util.Locale;
@@ -40,23 +37,16 @@ final class NupIcon {
 
     /**
      * The image bytes (a JPEG or a PNG, by their first bytes: Nup.Meta takes no other) of the icon inside the .nup, from its base package, else its newest update
-     * (Nup.gameMeta); null when it carries none or a larger one than {@link #MAX}. An IOException when the .nup cannot be read, or upstream's reader is not the
-     * one this was written against (NupIconJvmTest calls the same methods)
+     * (Nup.gameMeta); null when it carries none or a larger one than {@link #MAX}. An IOException when the .nup cannot be read, or upstream's reader is missing
+     * (NupIconJvmTest calls the same methods)
      */
     static byte[] inside(File nup) throws IOException {
         try {
-            Class<?> k = Class.forName("dev.nxnative.android.Nup");
-            Method peek = k.getDeclaredMethod("peek", File.class), meta = k.getDeclaredMethod("gameMeta");
-            peek.setAccessible(true); meta.setAccessible(true);
-            Object m = meta.invoke(peek.invoke(null, nup));
-            Field icon = m.getClass().getDeclaredField("icon");
-            icon.setAccessible(true);
-            byte[] b = (byte[]) icon.get(m);
+            byte[] b = dev.nxnative.android.Nup.peek(nup).gameMeta().icon;
             return b == null || b.length == 0 || b.length > MAX ? null : b;
-        } catch (InvocationTargetException e) {
-            Throwable c = e.getCause();
-            throw c instanceof IOException ? (IOException) c : new IOException(String.valueOf(c), c);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+        } catch (RuntimeException e) {
+            throw new IOException(String.valueOf(e), e);
+        } catch (LinkageError e) {
             throw new IOException("upstream's .nup reader: " + e, e);
         }
     }

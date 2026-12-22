@@ -26,21 +26,14 @@ public final class GameEnv {
         if (titleId == null) return;
         for (String[] d : DEFAULTS) {
             if (!d[0].equalsIgnoreCase(titleId)) continue;
-            try {
-                String env = Upstream.gameEnv(c, titleId);
-                String out = withDefault(env, d[1], d[2]);
-                if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + ": " + d[1] + "=" + d[2] + " (Peanuts default)"); }
-            } catch (ReflectiveOperationException e) {
-                Log.w(TAG, "env " + titleId + ": " + e);
-            }
-        }
-        try {   // the app's own lines that earlier versions wrote into the player's Extra environment (OwnEnv); the start sets them now
             String env = Upstream.gameEnv(c, titleId);
-            String out = OwnEnv.without(env, own(c, false));
-            if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + ": the app's own lines taken out"); }
-        } catch (ReflectiveOperationException e) {
-            Log.w(TAG, "env " + titleId + ": " + e);
+            String out = withDefault(env, d[1], d[2]);
+            if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + ": " + d[1] + "=" + d[2] + " (Peanuts default)"); }
         }
+        // the app's own lines that earlier versions wrote into the player's Extra environment (OwnEnv); the start sets them now
+        String env = Upstream.gameEnv(c, titleId);
+        String out = OwnEnv.without(env, own(c, false));
+        if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + ": the app's own lines taken out"); }
     }
 
     /** The app's own lines on this device (OwnEnv); present: only those whose file is there, as GameActivity.start sets them */
@@ -56,17 +49,17 @@ public final class GameEnv {
         if (titleId == null || dump == null) return;
         if (Upstream.collectionApp(titleId) != null) return;   // a collection's game: DumpLayout.find reads program 0, the menu, whose build ID is not the game's
         try {
-            Object found = Upstream.call(Upstream.k("DumpLayout"), null, "find", new Class<?>[] {File.class, boolean.class}, dump, true);
-            Object ids = Upstream.get(found, "buildIds");
-            Object main = ids instanceof java.util.Map ? ((java.util.Map<?, ?>) ids).get("main") : null;
+            String[] why = {null};
+            java.util.Map<String, String> ids = Upstream.dumpBuildIds(dump, true, why);
+            Object main = ids != null ? ids.get("main") : null;
             if (main == null || main.toString().length() < 16) {   // no PN_BUILD_ID: a companion module that lists whole build ids then refuses the game, so say why
-                Log.w(TAG, "env " + titleId + " build id: none from " + dump + ": " + Upstream.get(found, "error"));
+                Log.w(TAG, "env " + titleId + " build id: none from " + dump + ": " + why[0]);
                 return;
             }
             String env = Upstream.gameEnv(c, titleId);
             String out = RuntimeShaders.withLine(env, "PN_BUILD_ID=" + main.toString().toUpperCase(java.util.Locale.ROOT));
             if (!out.equals(env == null ? "" : env)) Upstream.gameEnv(c, titleId, out);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (RuntimeException e) {
             Log.w(TAG, "env " + titleId + " build id: " + e);
         }
     }

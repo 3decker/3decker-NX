@@ -8,6 +8,11 @@ import android.util.Log;
 /**
  * 3DECKER-NX: the Switch 2 side, Asterwake's launcher (GPL-3.0, android/s2lib), in the package dev.nxnative.android.s2. An APK built without it
  * (no android/s2lib/src/main) has no such classes: everything here asks first, by reflection, so this side compiles either way.
+ * This class is the app's only reflection into the module (ConsoleDrivers and GameFinder ask here). It stays reflection on purpose: the module is
+ * optional at compile time (settings.gradle includes :s2 only when import_s2.py made its sources, never in the Legacy and Mali flavors) and its
+ * generated sources may be older than this app (a module made before S2Hooks.history / menuIcon or S2Dirs.SHARED_GPU_DRIVERS has no such field, and
+ * each hook is then left out alone). :s2 cannot implement an interface of :app (it does not depend on :app). R8 keeps the module whole
+ * (proguard-rules.pro: dev.nxnative.android.s2.**), so the names asked for here stay as they are.
  */
 final class S2 {
     private static final String APP = "dev.nxnative.android.s2.NxApp", MAIN = "dev.nxnative.android.s2.MainActivity",
@@ -60,6 +65,18 @@ final class S2 {
                     (c, name) -> dev.peanuts.ingame.Look.icon(c, name, dev.peanuts.ingame.Look.Ink.MENU);
             Class.forName(HOOKS).getField("menuIcon").set(null, icon);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w("3decker-NX", "Switch 2 side has no menu icon hook: " + e); }
+    }
+
+    /** The module's word that its GpuDriver.root is the app's one driver store (S2Dirs.SHARED_GPU_DRIVERS, import_s2.py writes it); false without it or for an older module */
+    static boolean sharedGpuDrivers() {
+        try { return Class.forName("dev.nxnative.android.s2.S2Dirs").getField("SHARED_GPU_DRIVERS").getBoolean(null); }
+        catch (ReflectiveOperationException | RuntimeException e) { return false; }
+    }
+
+    /** The module's games (its BuildConfig.NX_PROFILES: one line per game, title ID then name, tab-separated); "" without a Switch 2 side */
+    static String profiles() {
+        try { Object t = Class.forName("dev.nxnative.android.s2.BuildConfig").getField("NX_PROFILES").get(null); return t == null ? "" : t.toString(); }
+        catch (ReflectiveOperationException | RuntimeException e) { return ""; }
     }
 
     static void open(Activity from) {

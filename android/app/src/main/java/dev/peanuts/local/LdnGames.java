@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
  * Which games get "Play together": every game whose main imports nn::ldn (the local wireless interface Pia and the other libraries use), read from the
  * built pack's main.patched.bin, the module image with its dynamic tables unchanged at 1:1 offsets (the same table dm/tools/nso_syms.py dynsyms reads;
  * the scan of five packs: the design's measure/imports.md). What a game's profile says decides the rest, its game.tsv local_play row (dm/games/README.md;
- * build.gradle localPlayOf, upstream's Profile.localPlay, read here by reflection as dev.peanuts.ui.Upstream reads the profile): "0" leaves out a game that
+ * build.gradle localPlayOf, upstream's Profile.localPlay): "0" leaves out a game that
  * imports nn::ldn without local play, "tested" first marks it Tested (every other one "Not tested yet"), and the fields after it are the game's words for
  * its local play. Plain Java: LdnGamesJvmTest, which replaces {@link #profile}.
  */
@@ -23,14 +23,10 @@ public final class LdnGames {
 
     private static String localPlayOf(String titleId) {
         try {
-            java.lang.reflect.Method m = Class.forName("dev.nxnative.android.Profile").getDeclaredMethod("of", String.class);
-            m.setAccessible(true);
-            Object p = m.invoke(null, titleId);
+            dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(titleId);
             if (p == null) return "";
-            java.lang.reflect.Field f = p.getClass().getDeclaredField("localPlay");
-            f.setAccessible(true);
-            Object v = f.get(p);
-            return v == null ? "" : v.toString();
+            String v = p.localPlay;
+            return v == null ? "" : v;
         } catch (Throwable t) { return ""; }
     }
 

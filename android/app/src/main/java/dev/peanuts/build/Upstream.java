@@ -3,69 +3,49 @@ package dev.peanuts.build;
 import android.content.Context;
 import android.content.Intent;
 
+import dev.nxnative.android.AppStorage;
+import dev.nxnative.android.CpuCores;
+import dev.nxnative.android.DumpCheck;
+import dev.nxnative.android.DumpLayout;
+import dev.nxnative.android.Folders;
+import dev.nxnative.android.Game;
+import dev.nxnative.android.GameList;
+import dev.nxnative.android.Job;
+import dev.nxnative.android.Nup;
+import dev.nxnative.android.Ondevice;
+import dev.nxnative.android.Pack;
+import dev.nxnative.android.PackCheck;
+import dev.nxnative.android.PackPolicy;
+import dev.nxnative.android.PackService;
+import dev.nxnative.android.Prefs;
+import dev.nxnative.android.Profile;
+
 import java.io.File;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.List;
 
 /**
- * Upstream's on-device classes (dev.nxnative.android: DumpCheck, Job, AppStorage, PackService, Pack, PackCheck, Folders, Game, Prefs; all package-private) reached
- * through reflection, as dev.peanuts.Games does for the game list, so no upstream file needs a hook. Every name here is one of upstream's; a rename shows up
- * as a ReflectiveOperationException in the build's error, not as a compile error.
+ * Upstream's on-device classes (dev.nxnative.android: DumpCheck, Job, AppStorage, PackService, Pack, PackCheck, Folders, Game, Prefs), called directly: a rename
+ * there is a compile error here. The build keeps their objects as Object (a DumpCheck.Result, a Job, a Pack), so the accessors below read them. A checked
+ * failure of upstream's method (Job.save's IOException, Job.create's JSONException...) comes as a ReflectiveOperationException "&lt;method&gt;: &lt;its
+ * exception&gt;", as when these calls were reflective, so the build's handling of it is unchanged.
  */
 final class Upstream {
-    static final String PKG = "dev.nxnative.android.";
     static final String ACTION_START = "dev.nxnative.android.pack.START", EXTRA_JOB = "job";
     static final int MSG_REGISTER = 1, MSG_UNREGISTER = 2, MSG_STATE = 3;
 
     private Upstream() {}
 
-    static Class<?> k(String simple) throws ClassNotFoundException { return Class.forName(PKG + simple); }
-
-    static Object call(Class<?> k, Object self, String name, Class<?>[] types, Object... args) throws ReflectiveOperationException {
-        Method m = k.getDeclaredMethod(name, types);
-        m.setAccessible(true);
-        try {
-            return m.invoke(self, args);
-        } catch (InvocationTargetException e) {
-            Throwable c = e.getCause();
-            if (c instanceof RuntimeException) throw (RuntimeException) c;
-            throw new ReflectiveOperationException(name + ": " + c, c);
-        }
-    }
-
-    /** A static field of one of upstream's classes (PackService.ACTION_PAUSE) */
-    static Object getStatic(Class<?> k, String field) throws ReflectiveOperationException {
-        Field f = k.getDeclaredField(field);
-        f.setAccessible(true);
-        return f.get(null);
-    }
+    /** A checked failure of upstream's method, as the reflective call reported it */
+    private static ReflectiveOperationException failed(String name, Exception c) { return new ReflectiveOperationException(name + ": " + c, c); }
 
     /** The packages of a .nup (Nup.open(f).packages), empty when it cannot be read */
     static List<Reimport.Part> nupParts(File nup) {
         List<Reimport.Part> out = new java.util.ArrayList<>();
         try {
-            for (Object p : (List<?>) get(call(k("Nup"), null, "open", new Class<?>[] {File.class}, nup), "packages"))
-                out.add(new Reimport.Part((Integer) get(p, "kind"), String.format(java.util.Locale.ROOT, "%016X", (Long) get(p, "titleId")), ((Number) get(p, "version")).longValue(), null));
-        } catch (ReflectiveOperationException | RuntimeException e) { android.util.Log.w("peanuts", "nup " + nup + ": " + e); out.clear(); }
+            for (Nup.Pkg p : Nup.open(nup).packages)
+                out.add(new Reimport.Part(p.kind, String.format(java.util.Locale.ROOT, "%016X", p.titleId), p.version, null));
+        } catch (java.io.IOException | RuntimeException e) { android.util.Log.w("peanuts", "nup " + nup + ": " + e); out.clear(); }
         return out;
-    }
-
-    static Object get(Object self, String field) throws ReflectiveOperationException {
-        Field f = self.getClass().getDeclaredField(field);
-        f.setAccessible(true);
-        return f.get(self);
-    }
-
-    /** Sets a declared field on self by reflection (the write-side counterpart of {@link #get}) - used by ModdedBuild/Prepare.runModded to redirect a
-     *  freshly made DumpCheck.Result's "work" field at the variant's own work folder before Job.create reads it, instead of DumpCheck's own fixed
-     *  &lt;dump&gt;/../&lt;id&gt;-work convention, so the modded job never shares (and so never fights over) the normal job's job.json. */
-    static void set(Object self, String field, Object value) throws ReflectiveOperationException {
-        Field f = self.getClass().getDeclaredField(field);
-        f.setAccessible(true);
-        try { f.set(self, value); } catch (IllegalAccessException e) { throw new ReflectiveOperationException(field, e); }
     }
 
     static String str(Object o) { return o == null ? "" : o.toString(); }
@@ -73,9 +53,21 @@ final class Upstream {
     // ---- DumpCheck ----
 
     /** DumpCheck.check(dump, needFree, anyBuild): the Result object (fields dump, work, titleId, error, version, otherBuild, untested, detail) */
-    static Object dumpCheck(File dump, boolean needFree, boolean anyBuild) throws ReflectiveOperationException {
-        return call(k("DumpCheck"), null, "check", new Class<?>[] {File.class, boolean.class, boolean.class}, dump, needFree, anyBuild);
+    static Object dumpCheck(File dump, boolean needFree, boolean anyBuild) {
+        return DumpCheck.check(dump, needFree, anyBuild);
     }
+
+    // A DumpCheck.Result's fields
+    static String resultError(Object r) { return ((DumpCheck.Result) r).error; }
+    static boolean resultOtherBuild(Object r) { return ((DumpCheck.Result) r).otherBuild; }
+    static String resultDetail(Object r) { return str(((DumpCheck.Result) r).detail); }
+    static String resultTitleId(Object r) { return str(((DumpCheck.Result) r).titleId); }
+    static File resultDump(Object r) { return ((DumpCheck.Result) r).dump; }
+    static long resultVersion(Object r) { return ((DumpCheck.Result) r).version; }
+
+    /** Points a freshly made DumpCheck.Result's work folder at the variant's own (ModdedBuild/Prepare.runModded) before Job.create reads it, instead of
+     *  DumpCheck's own fixed &lt;dump&gt;/../&lt;id&gt;-work convention, so the modded job never shares (and so never fights over) the normal job's job.json */
+    static void resultWork(Object r, File work) { ((DumpCheck.Result) r).work = work; }
 
     /**
      * The application of a collection's game (titleId is program n &gt; 0 of it, with a profile, and its program 0 has none: Kingdom Hearts HD 1.5+2.5 ReMIX's
@@ -88,23 +80,21 @@ final class Upstream {
         if ((t & 0xF) == 0) return null;
         String app = String.format(java.util.Locale.ROOT, "%016X", t & ~0xFL);
         try {
-            Class<?> profile = k("Profile");
-            Class<?>[] s = {String.class};
-            return call(profile, null, "of", s, titleId.toUpperCase(java.util.Locale.ROOT)) != null && call(profile, null, "of", s, app) == null ? app : null;
-        } catch (ReflectiveOperationException | RuntimeException e) { return null; }
+            return Profile.of(titleId.toUpperCase(java.util.Locale.ROOT)) != null && Profile.of(app) == null ? app : null;
+        } catch (RuntimeException e) { return null; }
     }
 
     /** Pack.nupMembers(nup): the games of a collection's .nup, empty for every other file */
     static List<String> collectionGames(File nup) {
         List<String> out = new java.util.ArrayList<>();
-        try { for (Object id : (List<?>) call(k("Pack"), null, "nupMembers", new Class<?>[] {File.class}, nup)) out.add(String.valueOf(id)); }
-        catch (ReflectiveOperationException | RuntimeException e) { android.util.Log.w("peanuts", "collection " + nup + ": " + e); }
+        try { for (Object id : Pack.nupMembers(nup)) out.add(String.valueOf(id)); }
+        catch (RuntimeException e) { android.util.Log.w("peanuts", "collection " + nup + ": " + e); }
         return out;
     }
 
     /** DumpCheck.checkProgram(dump, n, needFree): program n &gt; 0 of a .nup as a job's game, the same Result as dumpCheck */
-    static Object dumpCheckProgram(File dump, int n, boolean needFree) throws ReflectiveOperationException {
-        return call(k("DumpCheck"), null, "checkProgram", new Class<?>[] {File.class, int.class, boolean.class}, dump, n, needFree);
+    static Object dumpCheckProgram(File dump, int n, boolean needFree) {
+        return DumpCheck.checkProgram(dump, n, needFree);
     }
 
     /**
@@ -117,16 +107,16 @@ final class Upstream {
         return 0;
     }
 
-    static File workOf(File dump, String titleId) throws ReflectiveOperationException {
-        return (File) call(k("DumpCheck"), null, "workOf", new Class<?>[] {File.class, String.class}, dump, titleId);
+    static File workOf(File dump, String titleId) {
+        return DumpCheck.workOf(dump, titleId);
     }
 
     /** Profile.of(titleId).shaderTotal: the shaders Prepare translates for this app's profile of the game (the build's percent plans with it), 0 when unknown */
     static int shaderTotal(String titleId) {
         try {
-            Object p = call(k("Profile"), null, "of", new Class<?>[] {String.class}, titleId);
-            return p == null ? 0 : ((Number) get(p, "shaderTotal")).intValue();
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            Profile p = Profile.of(titleId);
+            return p == null ? 0 : p.shaderTotal;
+        } catch (RuntimeException e) {
             return 0;
         }
     }
@@ -135,181 +125,212 @@ final class Upstream {
     static String otherPrograms(String titleId) {
         try {
             StringBuilder s = new StringBuilder();
-            for (Object p : (java.util.List<?>) call(k("Profile"), null, "otherPrograms", new Class<?>[] {String.class}, titleId))
-                s.append(s.length() == 0 ? "" : ", ").append(str(get(p, "titleId")));
+            for (Profile p : Profile.otherPrograms(titleId)) s.append(s.length() == 0 ? "" : ", ").append(str(p.titleId));
             return s.toString();
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (RuntimeException e) {
             return "";
         }
+    }
+
+    /** DumpLayout.find(dump, anyBuild): its modules' build IDs (module → NSO build ID), null when it found none; why goes to why[0] */
+    static java.util.Map<String, String> dumpBuildIds(File dump, boolean anyBuild, String[] why) {
+        DumpLayout.Found f = DumpLayout.find(dump, anyBuild);
+        why[0] = f.error;
+        return f.buildIds;
     }
 
     // ---- Pack / titles ----
 
     /** Pack.titleIdOf(game): a .nup's or a dump folder's base title id */
     static String titleIdOf(File game) throws ReflectiveOperationException {
-        return str(call(k("Pack"), null, "titleIdOf", new Class<?>[] {File.class}, game));
+        try { return str(Pack.titleIdOf(game)); } catch (java.io.IOException e) { throw failed("titleIdOf", e); }
     }
 
     /** Pack.read(dir), or null when it does not read */
     static Object packRead(File dir) {
-        try { return call(k("Pack"), null, "read", new Class<?>[] {File.class}, dir); } catch (ReflectiveOperationException | RuntimeException e) { return null; }
+        try { return Pack.read(dir); } catch (java.io.IOException | RuntimeException e) { return null; }
     }
 
-    static File appPack(Context c, String titleId) throws ReflectiveOperationException {
-        return (File) call(k("AppStorage"), null, "pack", new Class<?>[] {Context.class, String.class}, c, titleId);
+    // A Pack's fields
+    static boolean packSimulated(Object pack) { return ((Pack) pack).simulated; }
+    static String packTitleId(Object pack) { return str(((Pack) pack).titleId); }
+    static String packName(Object pack) { return str(((Pack) pack).name); }
+    static List<String> packBuilds(Object pack) { return ((Pack) pack).builds; }
+
+    static File appPack(Context c, String titleId) {
+        return AppStorage.pack(c, titleId);
     }
 
-    static File packFor(Context c, File game, String titleId) throws ReflectiveOperationException {
-        return (File) call(k("Folders"), null, "packFor", new Class<?>[] {Context.class, File.class, String.class}, c, game, titleId);
+    static File packFor(Context c, File game, String titleId) {
+        return Folders.packFor(c, game, titleId);
     }
 
     /** PackCheck.blocking(c, pack, dump): why the pack's code cannot run with this dump, null when it fits */
-    static String packBlocking(Context c, Object pack, File dump) throws ReflectiveOperationException {
-        Object s = call(k("PackCheck"), null, "blocking", new Class<?>[] {Context.class, k("Pack"), File.class}, c, pack, dump);
-        return s == null ? null : s.toString();
+    static String packBlocking(Context c, Object pack, File dump) {
+        return PackCheck.blocking(c, (Pack) pack, dump);
     }
 
     /** PackCheck.code(c, pack, dump): TRUE when the pack's rewritten code is this APK's rewriter's (its tools, the profile's patches.py and build rows), FALSE when it
      *  is out of date, null when it cannot be judged */
-    static Boolean packCode(Context c, Object pack, File dump) throws ReflectiveOperationException {
-        Object s = call(k("PackCheck"), null, "code", new Class<?>[] {Context.class, k("Pack"), File.class}, c, pack, dump);
-        return s instanceof Boolean ? (Boolean) s : null;
+    static Boolean packCode(Context c, Object pack, File dump) {
+        return PackCheck.code(c, (Pack) pack, dump);
     }
 
     /** PackCheck.shaders(packDir, titleId): the shader library's problem, null when current */
-    static String packShaders(File packDir, String titleId) throws ReflectiveOperationException {
-        Object s = call(k("PackCheck"), null, "shaders", new Class<?>[] {File.class, String.class}, packDir, titleId);
-        return s == null ? null : s.toString();
+    static String packShaders(File packDir, String titleId) {
+        return PackCheck.shaders(packDir, titleId);
     }
+
+    /** PackPolicy.reason(battery %, charging, thermal status, the reason it was paused for, heat override, ms hot): why the packer pauses now, null to run */
+    static String packPolicyReason(int batteryPct, boolean charging, int thermal, String was, boolean heatOverride, long hotMs) {
+        return PackPolicy.reason(batteryPct, charging, thermal, was, heatOverride, hotMs);
+    }
+
+    /** PackPolicy.canOverride(reason, thermal): whether Go on anyway may lift the pause */
+    static boolean packPolicyCanOverride(String reason, int thermal) { return PackPolicy.canOverride(reason, thermal); }
 
     // ---- Job ----
 
-    static File jobFileOf(File work) throws ReflectiveOperationException {
-        return (File) call(k("Job"), null, "fileOf", new Class<?>[] {File.class}, work);
+    static File jobFileOf(File work) {
+        return Job.fileOf(work);
     }
 
     static Object jobRead(File f) throws ReflectiveOperationException {
-        return call(k("Job"), null, "read", new Class<?>[] {File.class}, f);
+        try { return Job.read(f); } catch (java.io.IOException e) { throw failed("read", e); }
     }
 
     static Object jobCreate(Object dumpResult, File appPack) throws ReflectiveOperationException {
-        return call(k("Job"), null, "create", new Class<?>[] {k("DumpCheck$Result"), File.class}, dumpResult, appPack);
+        try { return Job.create((DumpCheck.Result) dumpResult, appPack); } catch (org.json.JSONException e) { throw failed("create", e); }
     }
 
     /** A job of program n &gt; 0 (Job.program, as Job.createProgram marks one): its steps run on program/&lt;n&gt;/ with pack_android.py --program n */
     static void jobProgram(Object job, int n) throws ReflectiveOperationException {
-        try { ((org.json.JSONObject) get(job, "o")).put("program", n); } catch (org.json.JSONException e) { throw new ReflectiveOperationException("program", e); }
+        try { jobJson(job).put("program", n); } catch (org.json.JSONException e) { throw new ReflectiveOperationException("program", e); }
     }
+
+    /** The job's JSON (job.json as this run holds it) */
+    static org.json.JSONObject jobJson(Object job) { return ((Job) job).o; }
 
     static Object jobAdopt(Object dumpResult, File packDir, boolean code, boolean shaders) throws ReflectiveOperationException {
-        return call(k("Job"), null, "adopt", new Class<?>[] {k("DumpCheck$Result"), File.class, boolean.class, boolean.class}, dumpResult, packDir, code, shaders);
+        try { return Job.adopt((DumpCheck.Result) dumpResult, packDir, code, shaders); } catch (org.json.JSONException e) { throw failed("adopt", e); }
     }
 
-    static void jobSave(Object job) throws ReflectiveOperationException { call(job.getClass(), job, "save", new Class<?>[0]); }
+    static void jobSave(Object job) throws ReflectiveOperationException {
+        try { ((Job) job).save(); } catch (java.io.IOException e) { throw failed("save", e); }
+    }
 
     /** Job.tryAnyway(on): the job goes on with its checks relaxed (an untested game version, shaders the profile does not list) */
-    static void jobTryAnyway(Object job, boolean on) throws ReflectiveOperationException { call(job.getClass(), job, "tryAnyway", new Class<?>[] {boolean.class}, on); }
+    static void jobTryAnyway(Object job, boolean on) { ((Job) job).tryAnyway(on); }
 
-    static boolean jobTryAnyway(Object job) throws ReflectiveOperationException { return Boolean.TRUE.equals(call(job.getClass(), job, "tryAnyway", new Class<?>[0])); }
+    static boolean jobTryAnyway(Object job) { return ((Job) job).tryAnyway(); }
 
     /** Job.modArgs(joinedArgv): a modded variant job's extra rewrite-step argv, one token per line (dev.peanuts.build.ModdedBuild.rewriteArgv) */
     static void jobModArgs(Object job, String joinedArgv) throws ReflectiveOperationException {
-        call(job.getClass(), job, "modArgs", new Class<?>[] {String.class}, joinedArgv);
+        try { ((Job) job).modArgs(joinedArgv); } catch (org.json.JSONException e) { throw failed("modArgs", e); }
     }
+
+    /** Job.modArgs(): the job's extra rewrite-step argv, "" for none */
+    static String jobModArgs(Object job) { return str(((Job) job).modArgs()); }
 
     /** Job.reuseShaders(normalPackShaders): skips split/shaders on a modded variant job and points its shader cache at the normal pack's own library */
     static void jobReuseShaders(Object job, File normalPackShaders) throws ReflectiveOperationException {
-        call(job.getClass(), job, "reuseShaders", new Class<?>[] {File.class}, normalPackShaders);
+        try { ((Job) job).reuseShaders(normalPackShaders); } catch (org.json.JSONException e) { throw failed("reuseShaders", e); }
     }
 
     // ---- Prefs: the game's own env lines (its Game settings) ----
 
-    static String gameEnv(Context c, String titleId) throws ReflectiveOperationException {
-        return str(call(k("Prefs"), null, "gameEnv", new Class<?>[] {Context.class, String.class}, c, titleId));
+    static String gameEnv(Context c, String titleId) {
+        return str(Prefs.gameEnv(c, titleId));
     }
 
-    static void gameEnv(Context c, String titleId, String text) throws ReflectiveOperationException {
-        call(k("Prefs"), null, "gameEnv", new Class<?>[] {Context.class, String.class, String.class}, c, titleId, text);
+    static void gameEnv(Context c, String titleId, String text) {
+        Prefs.gameEnv(c, titleId, text);
     }
 
     /** Job.fix(): what a failed job's card offers (PrepareText.FIX_*: "retry", "anyway", "none", "update") */
-    static String jobFix(Object job) throws ReflectiveOperationException { return str(call(job.getClass(), job, "fix", new Class<?>[0])); }
+    static String jobFix(Object job) { return str(((Job) job).fix()); }
 
     /** Job.remembered: the job file Home's Prepare card follows, null when none */
-    static File jobRemembered(Context c) throws ReflectiveOperationException {
-        return (File) call(k("Job"), null, "remembered", new Class<?>[] {Context.class}, c);
+    static File jobRemembered(Context c) {
+        return Job.remembered(c);
     }
 
-    static String jobTitle(Object job) throws ReflectiveOperationException { return str(call(job.getClass(), job, "titleId", new Class<?>[0])); }
-    static long jobUpdated(Object job) throws ReflectiveOperationException { return ((Number) call(job.getClass(), job, "updated", new Class<?>[0])).longValue(); }
+    static String jobTitle(Object job) { return str(((Job) job).titleId()); }
+    static long jobUpdated(Object job) { return ((Job) job).updated(); }
 
-    static void jobRemember(Context c, File jobFile) throws ReflectiveOperationException {
-        call(k("Job"), null, "remember", new Class<?>[] {Context.class, File.class}, c, jobFile);
+    static void jobRemember(Context c, File jobFile) {
+        Job.remember(c, jobFile);
     }
 
-    static File jobFile(Object job) throws ReflectiveOperationException { return (File) get(job, "file"); }
+    static File jobFile(Object job) { return ((Job) job).file; }
 
     /**
      * Ondevice.Panel.programDue(dumpResult, c): the first program n &gt; 0 of a .nup game that this app has a profile for and that has no build in the app's packs/
      * nor beside the game, as a saved job; its job file, null when every such program has a build (or the game is not a .nup)
      */
-    static File programDue(Context c, Object dumpResult) throws ReflectiveOperationException {
-        Object j = call(k("Ondevice$Panel"), null, "programDue", new Class<?>[] {k("DumpCheck$Result"), Context.class}, dumpResult, c);
+    static File programDue(Context c, Object dumpResult) {
+        Job j = Ondevice.Panel.programDue((DumpCheck.Result) dumpResult, c);
         return j == null ? null : jobFile(j);
     }
-    static String jobState(Object job) throws ReflectiveOperationException { return str(call(job.getClass(), job, "state", new Class<?>[0])); }
-    static String jobName(Object job) throws ReflectiveOperationException { return str(call(job.getClass(), job, "name", new Class<?>[0])); }
-    static File jobDump(Object job) throws ReflectiveOperationException { return (File) call(job.getClass(), job, "dump", new Class<?>[0]); }
-    static File jobPack(Object job) throws ReflectiveOperationException { return (File) call(job.getClass(), job, "pack", new Class<?>[0]); }
-    static long jobVersion(Object job) throws ReflectiveOperationException { return ((Number) call(job.getClass(), job, "version", new Class<?>[0])).longValue(); }
-    static long jobCreated(Object job) throws ReflectiveOperationException { return ((Number) call(job.getClass(), job, "created", new Class<?>[0])).longValue(); }
+    static String jobState(Object job) { return str(((Job) job).state()); }
+    /** Job.state(state, reason, error): a new state of the job (saved by jobSave) */
+    static void jobState(Object job, String state, String reason, String error) { ((Job) job).state(state, reason, error); }
+    static String jobReason(Object job) { return str(((Job) job).reason()); }
+    static String jobName(Object job) { return str(((Job) job).name()); }
+    static File jobDump(Object job) { return ((Job) job).dump(); }
+    static File jobPack(Object job) { return ((Job) job).pack(); }
+    static long jobVersion(Object job) { return ((Job) job).version(); }
+    static long jobCreated(Object job) { return ((Job) job).created(); }
 
     /** The intent Ondevice's panel sends to run a job: PackService ACTION_START with the job file (the ":pack" process) */
-    static Intent packStart(Context c, File jobFile) throws ClassNotFoundException {
-        return new Intent(c, k("PackService")).setAction(ACTION_START).putExtra(EXTRA_JOB, jobFile.getPath());
+    static Intent packStart(Context c, File jobFile) {
+        return new Intent(c, PackService.class).setAction(ACTION_START).putExtra(EXTRA_JOB, jobFile.getPath());
     }
 
-    static Intent packBind(Context c) throws ClassNotFoundException { return new Intent(c, k("PackService")); }
+    static Intent packBind(Context c) { return new Intent(c, PackService.class); }
 
     /** The packer's Go on anyway (PackService.ACTION_GO_ON, EXTRA_FROM): its heat pause is lifted while it runs the job; from the build card (#803) */
-    static Intent packGoOn(Context c) throws ClassNotFoundException {
-        return new Intent(c, k("PackService")).setAction("dev.nxnative.android.pack.GO_ON").putExtra("from", "card");
+    static Intent packGoOn(Context c) {
+        return new Intent(c, PackService.class).setAction("dev.nxnative.android.pack.GO_ON").putExtra("from", "card");
+    }
+
+    /** The packer's Pause (PackService.ACTION_PAUSE, EXTRA_FROM: who asked, for its log) */
+    static Intent packPause(Context c, String from) {
+        return new Intent(c, PackService.class).setAction(PackService.ACTION_PAUSE).putExtra(PackService.EXTRA_FROM, from);
     }
 
     // ---- The game list (Ondevice.Panel.addGame, once a job is done) ----
 
     /** Whether the launcher's list has a game with this dump and pack */
-    static boolean listed(Context c, File dump, File pack) throws ReflectiveOperationException {
-        Class<?> game = k("Game");
-        for (Object g : (List<?>) call(game, null, "load", new Class<?>[] {Context.class}, c)) {
-            if (samePath(str(get(g, "gameDir")), dump.getPath()) && samePath(str(get(g, "packDir")), pack.getPath())) return true;
+    static boolean listed(Context c, File dump, File pack) {
+        for (Game g : Game.load(c)) {
+            if (samePath(str(g.gameDir), dump.getPath()) && samePath(str(g.packDir), pack.getPath())) return true;
         }
         return false;
     }
 
     /** The launcher's list rows of one title: {name, gameDir, packDir} each (Share build log finds the game's work folders from them) */
-    static List<String[]> listedGames(Context c, String titleId) throws ReflectiveOperationException {
+    static List<String[]> listedGames(Context c, String titleId) {
         List<String[]> out = new java.util.ArrayList<>();
-        Class<?> game = k("Game");
-        for (Object g : (List<?>) call(game, null, "load", new Class<?>[] {Context.class}, c))
-            if (titleId.equalsIgnoreCase(str(get(g, "titleId")))) out.add(new String[] {str(get(g, "name")), str(get(g, "gameDir")), str(get(g, "packDir"))});
+        for (Game g : Game.load(c))
+            if (titleId.equalsIgnoreCase(str(g.titleId))) out.add(new String[] {str(g.name), str(g.gameDir), str(g.packDir)});
         return out;
     }
 
     /** Prefs.buildTag(c): the build tag Home's header and every log's first line show */
     static String buildTag(Context c) {
-        try { return str(call(k("Prefs"), null, "buildTag", new Class<?>[] {Context.class}, c)); } catch (ReflectiveOperationException | RuntimeException e) { return "?"; }
+        try { return str(Prefs.buildTag(c)); } catch (RuntimeException e) { return "?"; }
     }
 
     /** CpuCores.shaderWorkers(): the packer's worker count by cores (an APK without the on-device packer: 4) */
     static int cpuWorkers() {
-        try { return ((Number) call(k("CpuCores"), null, "shaderWorkers", new Class<?>[0])).intValue(); } catch (ReflectiveOperationException | RuntimeException e) { return 4; }
+        try { return CpuCores.shaderWorkers(); } catch (RuntimeException e) { return 4; }
     }
 
     static boolean samePath(String a, String b) {
         try {
-            return (Boolean) call(k("GameList"), null, "samePath", new Class<?>[] {String.class, String.class}, a, b);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return GameList.samePath(a, b);
+        } catch (RuntimeException e) {
             return a != null && a.equals(b);
         }
     }
@@ -319,28 +340,23 @@ final class Upstream {
      * so the panel does not add it again), a picked pack folder moved to the new pack (Folders.pickedPack). A simulated pack (the fake engine) is not listed.
      * Returns the game's name, or null when nothing was added.
      */
-    static String addGame(Context c, Object job) throws ReflectiveOperationException {
+    static String addGame(Context c, Object job) {
         File jf = jobFile(job);
         prefs(c, "ondevice").edit().putString("added", jf.getPath() + "@" + jobCreated(job)).apply();
         File dump = jobDump(job), pack = jobPack(job);
         if (listed(c, dump, pack)) return jobName(job);
         Object p = packRead(pack);
         if (p == null) return null;
-        if (Boolean.TRUE.equals(get(p, "simulated"))) return null;
-        String name = str(get(p, "name"));
+        if (packSimulated(p)) return null;
+        String name = packName(p);
         if (name.isEmpty()) name = jobName(job);
-        String titleId = str(get(p, "titleId"));
-        if (titleId.isEmpty()) titleId = str(call(job.getClass(), job, "titleId", new Class<?>[0]));
-        Class<?> game = k("Game");
-        Constructor<?> ctor = game.getDeclaredConstructor(String.class, String.class, String.class, String.class);
-        ctor.setAccessible(true);
-        Object g = ctor.newInstance(titleId, name, dump.getPath(), pack.getPath());
-        call(game, null, "put", new Class<?>[] {Context.class, game}, c, g);
+        String titleId = packTitleId(p);
+        if (titleId.isEmpty()) titleId = jobTitle(job);
+        Game.put(c, new Game(titleId, name, dump.getPath(), pack.getPath()));
         try {
-            Class<?> folders = k("Folders");
-            Object picked = call(folders, null, "pickedPack", new Class<?>[] {Context.class, String.class}, c, titleId);
-            if (picked != null && !picked.toString().equals(pack.getPath())) call(folders, null, "pickedPack", new Class<?>[] {Context.class, String.class, String.class}, c, titleId, pack.getPath());
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            String picked = Folders.pickedPack(c, titleId);
+            if (picked != null && !picked.equals(pack.getPath())) Folders.pickedPack(c, titleId, pack.getPath());
+        } catch (RuntimeException e) {
             // the picked pack folder is a convenience; the game is listed
         }
         return name;
@@ -349,8 +365,8 @@ final class Upstream {
     /** Prefs.open(c, name): MODE_MULTI_PROCESS, shared with the ":pack" process */
     static android.content.SharedPreferences prefs(Context c, String name) {
         try {
-            return (android.content.SharedPreferences) call(k("Prefs"), null, "open", new Class<?>[] {Context.class, String.class}, c, name);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return Prefs.open(c, name);
+        } catch (RuntimeException e) {
             return c.getSharedPreferences(name, Context.MODE_MULTI_PROCESS);
         }
     }

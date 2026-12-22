@@ -29,17 +29,17 @@ import java.util.Map;
  * Drivers already installed in the old per-console folders are taken into the store once (import, deduplicated by content), and each console's current driver
  * becomes its pick here, so no player's choice changes.
  */
-final class ConsoleDrivers {
+public final class ConsoleDrivers {
     private ConsoleDrivers() {}
 
     static final String S2 = "s2", GC = "gc", WIIU = "wiiu", N3DS = "n3ds";
-    static final String[] OTHERS = {S2, GC, WIIU, N3DS};
+    public static final String[] OTHERS = {S2, GC, WIIU, N3DS};
     static final String SYSTEM = GpuDriver.SYSTEM;
     private static final String TAG = "3decker-NX";
     private static final DriverZip.MetaReader META = GpuDriver::metaFields;
     private static final String IMPORTED = ".imported-v1", IMPORTED_S2 = ".imported-s2-v1", LOCK = ".import.lock";
 
-    static String label(String console) {
+    public static String label(String console) {
         switch (console) {
             case S2: return "Switch 2";
             case GC: return "GameCube / Wii";
@@ -50,7 +50,7 @@ final class ConsoleDrivers {
     }
 
     /** The emulator whose own driver screen the "absent" pick leaves in charge */
-    static String emulator(String console) {
+    public static String emulator(String console) {
         switch (console) {
             case GC: return "Dolphin";
             case WIIU: return "Cemu";
@@ -60,7 +60,7 @@ final class ConsoleDrivers {
     }
 
     /** Whether this APK has the console (and, for Switch 2, a module that reads this store) */
-    static boolean present(String console) {
+    public static boolean present(String console) {
         switch (console) {
             case S2: return dev.nxnative.android.S2.present() && s2Shared();
             case GC: return Gc.present();
@@ -72,8 +72,7 @@ final class ConsoleDrivers {
 
     /** The Switch 2 module's word that its GpuDriver.root is this store (import_s2.py writes it); an older module keeps files/s2/gpu_drivers */
     static boolean s2Shared() {
-        try { return Class.forName("dev.nxnative.android.s2.S2Dirs").getField("SHARED_GPU_DRIVERS").getBoolean(null); }
-        catch (ReflectiveOperationException | RuntimeException e) { return false; }
+        return dev.nxnative.android.S2.sharedGpuDrivers();
     }
 
     @SuppressWarnings("deprecation")
@@ -83,7 +82,7 @@ final class ConsoleDrivers {
     private static String appliedKey(String console) { return key(console) + "_applied"; }
 
     /** A console's pick: null = its default (Switch 2: the bundled Turnip; the others: the emulator's own setting), SYSTEM, or a store folder name */
-    static String pick(Context c, String console) {
+    public static String pick(Context c, String console) {
         if (S2.equals(console)) {
             SharedPreferences p = s2Prefs(c);
             if (!p.contains("gpu_driver")) return null;
@@ -94,7 +93,7 @@ final class ConsoleDrivers {
     }
 
     /** Sets a console's pick (null: back to its default); Dolphin, Cemu and Azahar take it at their next start */
-    static void pick(Context c, String console, String value) {
+    public static void pick(Context c, String console, String value) {
         if (S2.equals(console)) {
             SharedPreferences.Editor e = s2Prefs(c).edit();
             if (value == null) e.remove("gpu_driver"); else e.putString("gpu_driver", SYSTEM.equals(value) ? "" : value);
@@ -107,7 +106,7 @@ final class ConsoleDrivers {
     }
 
     /** A driver removed from the store: every console that picked it goes to System (Switch 2 falls back by itself) */
-    static void forget(Context c, String folder) {
+    public static void forget(Context c, String folder) {
         for (String k : new String[] {GC, WIIU, N3DS}) if (folder.equals(pick(c, k))) pick(c, k, SYSTEM);
     }
 

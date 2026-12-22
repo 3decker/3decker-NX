@@ -49,7 +49,6 @@ import dev.peanuts.build.GameEnv;
 import dev.peanuts.build.UpdateFound;
 
 import java.io.File;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -768,24 +767,20 @@ public final class Library {
     /**
      * Removes one entry from upstream's Game list, as its own "Game file gone > Remove" does for a game that is not a picked .nup: only the list entry
      * goes; the dump, its pack and the saves stay (Add game brings it back). On the UI thread, where upstream itself loads and saves the list, so the two
-     * never write it at once. Reached by reflection (Game is package-private upstream). Any failure leaves the entry as it is.
+     * never write it at once. Any failure leaves the entry as it is.
      */
     private static void removeEntry(Activity act, String gameDir) {
         act.runOnUiThread(() -> {
             try {
-                Class<?> g = Class.forName("dev.nxnative.android.Game");
-                java.lang.reflect.Method load = g.getDeclaredMethod("load", Context.class), save = g.getDeclaredMethod("save", Context.class, List.class);
-                java.lang.reflect.Field dir = g.getDeclaredField("gameDir");
-                load.setAccessible(true); save.setAccessible(true); dir.setAccessible(true);
-                synchronized (g) {   // Game's own lock (its put/load/save take Game.class): a scan thread adding a game between our load and save would be lost
-                    @SuppressWarnings("unchecked") List<Object> games = (List<Object>) load.invoke(null, act);
-                    boolean gone = games.removeIf(x -> { try { return gameDir.equals(dir.get(x)); } catch (IllegalAccessException e) { return false; } });
+                synchronized (dev.nxnative.android.Game.class) {   // Game's own lock (its put/load/save take Game.class): a scan thread adding a game between our load and save would be lost
+                    List<dev.nxnative.android.Game> games = dev.nxnative.android.Game.load(act);
+                    boolean gone = games.removeIf(x -> gameDir.equals(x.gameDir));
                     if (!gone) return;
-                    save.invoke(null, act, games);
+                    dev.nxnative.android.Game.save(act, games);
                 }
                 Log.i("peanuts", "[library] removed the entry of a missing game: " + gameDir);
                 rescan(act);
-            } catch (ReflectiveOperationException | RuntimeException e) {
+            } catch (RuntimeException e) {
                 Log.w("peanuts", "[library] could not remove the entry of " + gameDir + ": " + e);
             }
         });
@@ -812,29 +807,23 @@ public final class Library {
         }
     }
 
-    /** {@code PickedNup.is(Context, String)} by reflection: true for a .nup picked through the system file picker (its gameDir is a stand-in path
+    /** {@code PickedNup.is(Context, String)}: true for a .nup picked through the system file picker (its gameDir is a stand-in path
      *  that is never itself created, PickedNup.java:157 — exists() on it is false always, by design, so this logic must never act on it). An
      *  exception defaults to true: "might be a stand-in" is the safe guess, since treating one as a stand-in only ever means leaving it alone */
     private static boolean pickedNupStandIn(Context ctx, String gameDir) {
         try {
-            Class<?> k = Class.forName("dev.nxnative.android.PickedNup");
-            Method is = k.getDeclaredMethod("is", Context.class, String.class); is.setAccessible(true);
-            return Boolean.TRUE.equals(is.invoke(null, ctx, gameDir));
+            return dev.nxnative.android.PickedNup.is(ctx, gameDir);
         } catch (Throwable t) { return true; }
     }
 
     /** Mirrors upstream's own `readable` gate in {@code MainActivity.gone} (found in review): All files access, or the path is inside this
-     *  app's own storage ({@code CopyPlan.inApp}, reflection). Without either, upstream itself treats "cannot tell" as "not gone" — never as "gone" —
+     *  app's own storage ({@code CopyPlan.inApp}). Without either, upstream itself treats "cannot tell" as "not gone" — never as "gone" —
      *  and so does this: an exception here also defaults to false, the same "not gone" reading */
     private static boolean readableOutsideApp(Context ctx, String gameDir) {
         try {
             if (dev.nxnative.android.Compat.allFiles()) return true;
-            Class<?> appStorage = Class.forName("dev.nxnative.android.AppStorage");
-            Method root = appStorage.getDeclaredMethod("root", Context.class); root.setAccessible(true);
-            File appRoot = (File) root.invoke(null, ctx);
-            Class<?> copyPlan = Class.forName("dev.nxnative.android.CopyPlan");
-            Method inApp = copyPlan.getDeclaredMethod("inApp", File.class, String.class); inApp.setAccessible(true);
-            return Boolean.TRUE.equals(inApp.invoke(null, appRoot, gameDir));
+            File appRoot = dev.nxnative.android.AppStorage.root(ctx);
+            return dev.nxnative.android.CopyPlan.inApp(appRoot, gameDir);
         } catch (Throwable t) { return false; }
     }
 

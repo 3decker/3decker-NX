@@ -125,16 +125,12 @@ public final class CompanionVersions {
     }
 
     /** PN_BUILD_ID set for this title (dev.peanuts.build.GameEnv.ensureBuildId writes it into the game's env; dev.nxnative.android.Prefs.gameEnv holds the
-     * text), or null when none is set yet (the game has never been built, or the line was never written). Read the same way dev.peanuts.build.Upstream does,
-     * by its own small reflective call - that bridge is package-private to dev.peanuts.build, not reachable from here. */
+     * text), or null when none is set yet (the game has never been built, or the line was never written). */
     private String runningBuildId(String titleId) {
         try {
-            Class<?> prefs = Class.forName("dev.nxnative.android.Prefs");
-            java.lang.reflect.Method m = prefs.getDeclaredMethod("gameEnv", android.content.Context.class, String.class);
-            m.setAccessible(true);
-            Object env = m.invoke(null, act, titleId);
+            String env = dev.nxnative.android.Prefs.gameEnv(act, titleId);
             if (env == null) return null;
-            for (String line : env.toString().split("\n")) {
+            for (String line : env.split("\n")) {
                 String l = line.trim();
                 if (l.startsWith("PN_BUILD_ID=")) { String id = l.substring("PN_BUILD_ID=".length()).trim(); return id.isEmpty() ? null : id; }
             }

@@ -117,13 +117,10 @@ final class GameFinder {
     /** The Switch 2 side's games {title ID, name}: its BuildConfig.NX_PROFILES (tab separated, ID then name), empty without that side */
     private static List<String[]> switch2() {
         List<String[]> out = new ArrayList<>();
-        try {
-            String t = (String) Class.forName("dev.nxnative.android.s2.BuildConfig").getField("NX_PROFILES").get(null);
-            for (String line : t.split("\n")) {
-                String[] c = line.split("\t");
-                if (c.length >= 2 && c[0].matches("[0-9A-Fa-f]{16}")) out.add(new String[] {c[0].toUpperCase(Locale.ROOT), c[1]});
-            }
-        } catch (ReflectiveOperationException | RuntimeException e) { /* no Switch 2 side */ }
+        for (String line : S2.profiles().split("\n")) {   // "" without a Switch 2 side
+            String[] c = line.split("\t");
+            if (c.length >= 2 && c[0].matches("[0-9A-Fa-f]{16}")) out.add(new String[] {c[0].toUpperCase(Locale.ROOT), c[1]});
+        }
         return out;
     }
 

@@ -129,7 +129,7 @@ public final class ShaderUpgradeUi {
         };
         boolean bound;
         try { bound = app.bindService(Upstream.packBind(app), conn[0], Context.BIND_AUTO_CREATE); }
-        catch (ClassNotFoundException | RuntimeException e) { Log.w(TAG, "shader upgrade: " + e); bound = false; }
+        catch (RuntimeException e) { Log.w(TAG, "shader upgrade: " + e); bound = false; }
         if (!bound) {
             try { app.unbindService(conn[0]); } catch (RuntimeException e) { /* not bound */ }
             return false;

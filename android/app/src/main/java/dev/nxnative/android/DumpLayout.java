@@ -310,11 +310,11 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
     }
 
     /** What {@link #find} found: the game and the version Prepare starts from with its modules' build IDs, or why there is none (error, a sentence) */
-    static final class Found {
-        String titleId, error;
+    public static final class Found {
+        public String titleId, error;
         long version = -1;
         long build = -1;   // the profile's build row (its version key) whose build IDs the version's modules have: another number than version when the dump keeps that code under another version
-        final Map<String, String> buildIds = new LinkedHashMap<>();   // module → its NSO build ID (64 hex digits)
+        public final Map<String, String> buildIds = new LinkedHashMap<>();   // module → its NSO build ID (64 hex digits)
         int dlc;
         boolean otherBuild;   // refused only because no version is one of the profile's builds: Try anyway (find with anyBuild) can prepare it untested
         boolean untested;     // found with anyBuild: the newest version, of a build the profile does not list
@@ -344,7 +344,7 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
      * main.npdm and a RomFS is taken (untested), with its modules' own build IDs. The rewriter then applies only what holds for any build (build-gated cuts and the
      * host's fixed addresses check the build ID), and the shaders are found by key
      */
-    static Found find(File dump, boolean anyBuild) {
+    public static Found find(File dump, boolean anyBuild) {
         Found f = new Found();
         f.error = find(f, dump, anyBuild);
         return f;
@@ -609,6 +609,7 @@ public final class DumpLayout {   // PEANUTS: the library previews the same snap
         static boolean filesExist(File dir) { try { return read(dir).missing().isEmpty(); } catch (IOException | RuntimeException e) { return false; } }
         static List<File> missing(File dir) { try { return read(dir).missing(); } catch (IOException | RuntimeException e) { return List.of(new File(dir, MANIFEST)); } }
         static byte[] readFile(String romfs, String path, int maxBytes) throws IOException {
+            // kept by reflection: the JVM tests compile DumpLayout with upstream's readers only (test_android_packfind, test_android_gamelist and others), without dev.peanuts.build
             try {
                 Class<?> k = Class.forName("dev.peanuts.build.NspDirect");
                 return (byte[]) k.getMethod("readRomfsFile", String.class, String.class, int.class).invoke(null, romfs, path, maxBytes);

@@ -159,7 +159,7 @@ public final class BuildLogShare {
                 w.add(Upstream.workOf(game, t));
                 where.add("the launcher's list: " + g[1]);
             }
-        } catch (ReflectiveOperationException | RuntimeException e) { where.add("the launcher's list could not be read: " + e); }
+        } catch (RuntimeException e) { where.add("the launcher's list could not be read: " + e); }
         for (File b : dev.peanuts.PeanutsPrefs.buildGameDirs(c, t)) {
             w.add(new File(b, t + "-work"));
             where.add("a build folder: " + b);
@@ -404,13 +404,13 @@ public final class BuildLogShare {
     public static String gameName(Context c, String titleId) {
         String t = BuildLog.title(titleId);
         if (t == null) return String.valueOf(titleId);
-        try { for (String[] g : Upstream.listedGames(c, t)) if (!g[0].isEmpty()) return g[0]; } catch (ReflectiveOperationException | RuntimeException e) { /* the log's */ }
+        try { for (String[] g : Upstream.listedGames(c, t)) if (!g[0].isEmpty()) return g[0]; } catch (RuntimeException e) { /* the log's */ }
         return nameOf(new ArrayList<>(), BuildLog.file(dir(c), t), t);
     }
 
     /** The game's pack folder as the launcher's list has it (its kit record says which build kit it was built with), null when it is not listed */
     private static File pack(Context c, String t) {
-        try { for (String[] g : Upstream.listedGames(c, t)) if (!g[2].isEmpty()) return new File(g[2]); } catch (ReflectiveOperationException | RuntimeException e) { /* not listed */ }
+        try { for (String[] g : Upstream.listedGames(c, t)) if (!g[2].isEmpty()) return new File(g[2]); } catch (RuntimeException e) { /* not listed */ }
         return null;
     }
 

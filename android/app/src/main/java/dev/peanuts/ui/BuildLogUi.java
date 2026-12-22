@@ -29,7 +29,6 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -327,10 +326,9 @@ public final class BuildLogUi {
     /** A run's log through MainActivity's own Share log, with its digest (digestOf) when there is one */
     static void shareRun(Activity a, File log, File digest) {
         try {
-            Method m = a.getClass().getDeclaredMethod("shareLog", File.class, File.class);
-            m.setAccessible(true);
-            m.invoke(a, log, digest);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (!(a instanceof dev.nxnative.android.MainActivity)) throw new IllegalStateException("not the launcher's screen: " + a.getClass().getName());
+            ((dev.nxnative.android.MainActivity) a).shareLog(log, digest);
+        } catch (RuntimeException e) {
             Log.w(TAG, "share log: " + e);
             Toasts.makeText(a, "The log could not be shared from here. Settings › Help › Share log sends it.", Toast.LENGTH_LONG).show();
         }

@@ -4,6 +4,8 @@ package dev.peanuts.importer;
 public final class Native {
     static { System.loadLibrary("nximport"); }
     private Native() {}
+    /** Nothing: a call runs the static initializer above, so it throws (UnsatisfiedLinkError, NoClassDefFoundError) in an APK built without libnximport.so */
+    public static void load() {}
     public interface Progress { void on(String step, long done, long total); }
     public static native int    keys(String prodKeysPath);
     public static native String probe(String file);                                  // JSON array: [{"title_id","app_id","kind","version","name","publisher","size","unpack","check"}], null on failure

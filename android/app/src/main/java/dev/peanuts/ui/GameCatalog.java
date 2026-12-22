@@ -140,7 +140,7 @@ final class GameCatalog {
     /** The cover the library shows for a game, null when it has none (not in the library, or not read yet) */
     static android.graphics.Bitmap cover(String titleId) { return Library.iconNow(titleId); }
 
-    // ---- What the game's profile says (upstream's Profile, package-private: read through reflection as LdnGames does) ----
+    // ---- What the game's profile says (upstream's Profile) ----
 
     /** The profile's facts a player reads before dumping: what comes with it and how it runs on Android */
     static final class Facts {
@@ -152,31 +152,20 @@ final class GameCatalog {
     static Facts facts(String titleId) {
         Facts f = new Facts();
         try {
-            java.lang.reflect.Method m = Class.forName("dev.nxnative.android.Profile").getDeclaredMethod("of", String.class);
-            m.setAccessible(true);
-            Object p = m.invoke(null, titleId);
+            dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(titleId);
             if (p == null) return f;
-            f.cheats = Boolean.TRUE.equals(field(p, "cheats"));
-            f.linkPlay = Boolean.TRUE.equals(field(p, "linkPlay"));
-            Object max = field(p, "fpsLimitMax");
-            if (max instanceof Integer) f.fpsMax = (Integer) max;
-            Object o = field(p, "options");
-            if (o instanceof List) f.options = ((List<?>) o).size();
-            f.fill = !String.valueOf(field(p, "cameraAspects")).isEmpty() || !String.valueOf(field(p, "aspectPlan")).isEmpty();
-            f.fillUntested = Boolean.TRUE.equals(field(p, "aspectUntested"));
-            Object s = field(p, "status"), r = field(p, "reqs");
-            f.status = s == null ? "" : s.toString();
-            f.reqs = r == null ? "" : r.toString();
+            f.cheats = p.cheats;
+            f.linkPlay = p.linkPlay;
+            f.fpsMax = p.fpsLimitMax;
+            if (p.options != null) f.options = p.options.size();
+            f.fill = !String.valueOf(p.cameraAspects).isEmpty() || !String.valueOf(p.aspectPlan).isEmpty();
+            f.fillUntested = p.aspectUntested;
+            f.status = p.status == null ? "" : p.status;
+            f.reqs = p.reqs == null ? "" : p.reqs;
         } catch (Throwable t) {
             android.util.Log.w("peanuts", "games: the profile of " + titleId + " is not readable: " + t);
         }
         return f;
-    }
-
-    private static Object field(Object p, String name) throws ReflectiveOperationException {
-        java.lang.reflect.Field f = p.getClass().getDeclaredField(name);
-        f.setAccessible(true);
-        return f.get(p);
     }
 
     /** The memory a game asks for (its readiness row of fact ram_gib: "level|ram_gib|min|what"), in words; null without one */

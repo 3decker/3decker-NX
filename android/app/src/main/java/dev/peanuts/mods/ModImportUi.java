@@ -13,7 +13,6 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.lang.reflect.Method;
 import java.util.Map;
 
 /**
@@ -335,18 +334,9 @@ public final class ModImportUi {
             }
         }
     }
-    private static String treeToPath(Uri u) { return path("treeToPath", u); }
-    private static String documentToPath(Uri u) { return path("documentToPath", u); }
-
-    private static String path(String method, Uri u) {
-        try {
-            Method m = Class.forName("dev.nxnative.android.PathUtil").getDeclaredMethod(method, Uri.class);
-            m.setAccessible(true);
-            return (String) m.invoke(null, u);
-        } catch (ReflectiveOperationException e) {
-            return null;
-        }
-    }
+    // dev.nxnative.android.PathUtil's; null when it fails (the reflective call this replaced caught the method's own exceptions too)
+    private static String treeToPath(Uri u) { try { return dev.nxnative.android.PathUtil.treeToPath(u); } catch (RuntimeException e) { return null; } }
+    private static String documentToPath(Uri u) { try { return dev.nxnative.android.PathUtil.documentToPath(u); } catch (RuntimeException e) { return null; } }
 
     // ---- tiny dialog bits (PUi lives in dev.peanuts.ui and this package deliberately does not depend on it) ----
 

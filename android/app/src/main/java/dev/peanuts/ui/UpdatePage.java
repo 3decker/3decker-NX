@@ -127,11 +127,9 @@ public final class UpdatePage extends Activity {
             finish();
             return;
         }
-        try {   // a controller: Settings' focus frame (PadFocus, package-private)
-            java.lang.reflect.Method m = Class.forName("dev.nxnative.android.PadFocus").getDeclaredMethod("watch", android.view.Window.class);
-            m.setAccessible(true);
-            m.invoke(null, getWindow());
-        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "focus frame: " + e); }
+        try {   // a controller: Settings' focus frame (PadFocus.watch)
+            dev.nxnative.android.PadFocus.watch(getWindow());
+        } catch (RuntimeException e) { Log.w(TAG, "focus frame: " + e); }
     }
 
     @Override protected void onStart() {

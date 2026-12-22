@@ -13,8 +13,6 @@ import android.util.Log;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
@@ -288,7 +286,7 @@ public final class RoomBrowser {
         }
     }
 
-    /** One game of the launcher's library: upstream's Game entry (package-private: read through reflection as dev.peanuts.Games does) */
+    /** One game of the launcher's library: upstream's Game entry (read by reflection: see games) */
     private static final class Game {
         final String titleId, name, gameDir, packDir;
         final long used;   // when Play last started it (ms), 0: never
@@ -300,13 +298,13 @@ public final class RoomBrowser {
 
     private static List<Game> games(Context c) {
         List<Game> out = new ArrayList<>();
-        try {
+        try {   // kept by reflection: test_local_ready compiles this class with the launcher's sources on its source path, and upstream's Game pulls in all of them (R, BuildConfig)
             Class<?> game = Class.forName("dev.nxnative.android.Game");
-            Method load = game.getDeclaredMethod("load", Context.class);
+            java.lang.reflect.Method load = game.getDeclaredMethod("load", Context.class);
             load.setAccessible(true);
-            Field id = game.getDeclaredField("titleId"), name = game.getDeclaredField("name"), from = game.getDeclaredField("gameDir"),
+            java.lang.reflect.Field id = game.getDeclaredField("titleId"), name = game.getDeclaredField("name"), from = game.getDeclaredField("gameDir"),
                     dir = game.getDeclaredField("packDir"), used = game.getDeclaredField("used");
-            for (Field f : new Field[] {id, name, from, dir, used}) f.setAccessible(true);
+            for (java.lang.reflect.Field f : new java.lang.reflect.Field[] {id, name, from, dir, used}) f.setAccessible(true);
             for (Object g : (List<?>) load.invoke(null, c))
                 out.add(new Game(String.valueOf(id.get(g)), String.valueOf(name.get(g)), (String) from.get(g), (String) dir.get(g), used.getLong(g)));
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -333,19 +331,14 @@ public final class RoomBrowser {
         return out;
     }
 
-    /** A game's name from this APK's profiles (upstream's Profile, package-private: read through reflection as LibraryScanner does), null when none */
+    /** A game's name from this APK's profiles (upstream's Profile.name), null when none */
     static String profileName(String titleId) {
         try {
-            Class<?> profile = Class.forName("dev.nxnative.android.Profile");
-            Method of = profile.getDeclaredMethod("of", String.class);
-            of.setAccessible(true);
-            Object p = of.invoke(null, titleId);
+            dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(titleId);
             if (p == null) return null;
-            Field name = profile.getDeclaredField("name");
-            name.setAccessible(true);
-            Object n = name.get(p);
-            return n == null || n.toString().isEmpty() ? null : n.toString();
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            String n = p.name;
+            return n == null || n.isEmpty() ? null : n;
+        } catch (RuntimeException e) {
             Log.w(TAG, "profile name " + titleId + ": " + e);
             return null;
         }

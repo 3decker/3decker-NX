@@ -6,9 +6,14 @@ import android.util.Log;
 
 import dev.nxnative.android.BuildConfig;
 
+import dev.nxnative.android.Game;
+import dev.nxnative.android.MainActivity;
+import dev.nxnative.android.Nup;
+import dev.nxnative.android.Pack;
+import dev.nxnative.android.PathUtil;
+import dev.nxnative.android.Profile;
+
 import java.io.File;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -17,12 +22,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Upstream's launcher classes (dev.nxnative.android, package-private) read through reflection, as dev.peanuts.Games does, so no upstream file needs a hook: the APK's
+ * Upstream's launcher classes (dev.nxnative.android), called directly: the APK's
  * profiles (BuildConfig.NX_PROFILES, public, with a remote APK's build kit index over it: dev.peanuts.build.Kits.index), a dump's or .nup's title ID (Pack.titleIdOf), a .nup's packages (Nup.open().packages), SAF URIs → paths (PathUtil),
  * the game list and its readiness (Game.load, Game.ready). Everything that reads files runs off the main thread.
  */
 final class Upstream {
-    private static final String P = "dev.nxnative.android.";
     private Upstream() {}
 
     /** Title ID → name of every game this APK runs (NX_PROFILES: one line per game, title ID then name, tab-separated; Profile.java), and every game a build kit added (Kits.index, as Profile.all) */
@@ -54,10 +58,7 @@ final class Upstream {
     /** Profile.missing's sentence for a game this APK has no profile for (null when it has one) */
     static String profileMissing(String titleId, String name) {
         try {
-            Method m = Class.forName(P + "Profile").getDeclaredMethod("missing", String.class, String.class);
-            m.setAccessible(true);
-            Object o = m.invoke(null, titleId, name);
-            return o == null ? null : o.toString();
+            return Profile.missing(titleId, name);
         } catch (Throwable t) {
             return hasProfile(titleId) ? null : "This app version does not include " + name + ". Install an app version that includes it.";
         }
@@ -68,23 +69,16 @@ final class Upstream {
     /** The profile's shader count (Profile.shaderTotal: what a build makes), 0 when this app has no profile for the game or it does not say */
     static int shaderTotal(String titleId) {
         try {
-            Method m = Class.forName(P + "Profile").getDeclaredMethod("of", String.class);
-            m.setAccessible(true);
-            Object p = m.invoke(null, titleId);
-            if (p == null) return 0;
-            java.lang.reflect.Field f = p.getClass().getDeclaredField("shaderTotal");
-            f.setAccessible(true);
-            return Math.max(0, f.getInt(p));
+            Profile p = Profile.of(titleId);
+            return p == null ? 0 : Math.max(0, p.shaderTotal);
         } catch (Throwable t) { return 0; }
     }
 
     /** A dump folder's or .nup's title ID (Pack.titleIdOf), null when it is neither */
     static String titleIdOf(File game) {
         try {
-            Method m = Class.forName(P + "Pack").getDeclaredMethod("titleIdOf", File.class);
-            m.setAccessible(true);
-            Object o = m.invoke(null, game);
-            return o == null ? null : o.toString().toUpperCase(Locale.ROOT);
+            String o = Pack.titleIdOf(game);
+            return o == null ? null : o.toUpperCase(Locale.ROOT);
         } catch (Throwable t) { Log.w("peanuts", "titleIdOf " + game + ": " + cause(t)); return null; }
     }
 
@@ -106,30 +100,21 @@ final class Upstream {
     static List<NupPkg> nupPackages(File nup) {
         List<NupPkg> out = new ArrayList<>();
         try {
-            Class<?> k = Class.forName(P + "Nup");
-            Method open = k.getDeclaredMethod("open", File.class); open.setAccessible(true);
-            Object n = open.invoke(null, nup);
-            Field pk = k.getDeclaredField("packages"); pk.setAccessible(true);
-            Class<?> pkg = Class.forName(P + "Nup$Pkg");
-            Field kind = field(pkg, "kind"), title = field(pkg, "titleId"), ver = field(pkg, "version"), flags = field(pkg, "flags");
-            for (Object p : (List<?>) pk.get(n)) out.add(new NupPkg(kind.getInt(p), String.format(Locale.ROOT, "%016X", title.getLong(p)), ver.getLong(p), flags.getInt(p)));
+            for (Nup.Pkg p : Nup.open(nup).packages) out.add(new NupPkg(p.kind, String.format(Locale.ROOT, "%016X", p.titleId), p.version, p.flags));
         } catch (Throwable t) { Log.w("peanuts", "nup " + nup + ": " + cause(t)); }
         return out;
     }
 
     /** A folder picker's tree URI → its /storage path (PathUtil.treeToPath); null off a local volume */
-    static String treeToPath(Uri tree) { return path("treeToPath", tree); }
+    static String treeToPath(Uri tree) { return path("treeToPath", () -> PathUtil.treeToPath(tree)); }
     /** A file picker's document URI → its path (PathUtil.documentToPath); null when the provider gives none */
-    static String documentToPath(Uri doc) { return path("documentToPath", doc); }
+    static String documentToPath(Uri doc) { return path("documentToPath", () -> PathUtil.documentToPath(doc)); }
     /** What a folder picker says when treeToPath gives no path (PathUtil.refused): a drive not readable yet, or a folder off the phone's storage */
-    static String refused(Uri tree) { return path("refused", tree); }
+    static String refused(Uri tree) { return path("refused", () -> PathUtil.refused(tree)); }
 
-    private static String path(String method, Uri u) {
+    private static String path(String method, java.util.function.Supplier<String> call) {
         try {
-            Method m = Class.forName(P + "PathUtil").getDeclaredMethod(method, Uri.class);
-            m.setAccessible(true);
-            Object o = m.invoke(null, u);
-            return o == null ? null : o.toString();
+            return call.get();
         } catch (Throwable t) { Log.w("peanuts", method + ": " + cause(t)); return null; }
     }
 
@@ -142,23 +127,17 @@ final class Upstream {
 
     /** The fields of one of upstream's Game objects (MainActivity's list, handed to Library.fill), without the readiness check; null when it is not one */
     static Entry entryOf(Object g) {
-        if (g == null) return null;
+        if (!(g instanceof Game)) { if (g != null) Log.w("peanuts", "game entry: not a Game: " + g.getClass().getName()); return null; }
         try {
-            Class<?> game = g.getClass();
-            Field titleId = field(game, "titleId"), name = field(game, "name"), gameDir = field(game, "gameDir"), packDir = field(game, "packDir"), used = field(game, "used");
-            return new Entry(str(titleId.get(g)).toUpperCase(Locale.ROOT), str(name.get(g)), str(gameDir.get(g)), str(packDir.get(g)), false, used.getLong(g));
+            Game x = (Game) g;
+            return new Entry(str(x.titleId).toUpperCase(Locale.ROOT), str(x.name), str(x.gameDir), str(x.packDir), false, x.used);
         } catch (Throwable t) { Log.w("peanuts", "game entry: " + cause(t)); return null; }
     }
 
     /** A scanned game that is ready (a dump or .nup with its pack) into upstream's list (Game.put), so Home shows it as one of Banana's own cards; false when it could not be added */
     static boolean addToList(Context c, File game, File pack, String titleId, String name) {
         try {
-            Class<?> k = Class.forName(P + "Game");
-            java.lang.reflect.Constructor<?> ctor = k.getDeclaredConstructor(String.class, String.class, String.class, String.class);
-            ctor.setAccessible(true);
-            Object g = ctor.newInstance(titleId, name, game.getPath(), pack.getPath());
-            Method put = k.getDeclaredMethod("put", Context.class, k); put.setAccessible(true);
-            put.invoke(null, c, g);
+            Game.put(c, new Game(titleId, name, game.getPath(), pack.getPath()));
             return true;
         } catch (Throwable t) { Log.w("peanuts", "add to list " + game + ": " + cause(t)); return false; }
     }
@@ -170,11 +149,8 @@ final class Upstream {
     static List<Entry> list(Context c) {
         List<Entry> out = new ArrayList<>();
         try {
-            Class<?> game = Class.forName(P + "Game");
-            Method load = game.getDeclaredMethod("load", Context.class); load.setAccessible(true);
-            Field titleId = field(game, "titleId"), name = field(game, "name"), gameDir = field(game, "gameDir"), packDir = field(game, "packDir");
-            for (Object g : (List<?>) load.invoke(null, c))
-                out.add(new Entry(str(titleId.get(g)).toUpperCase(Locale.ROOT), str(name.get(g)), str(gameDir.get(g)), str(packDir.get(g)), false));
+            for (Game g : Game.load(c))
+                out.add(new Entry(str(g.titleId).toUpperCase(Locale.ROOT), str(g.name), str(g.gameDir), str(g.packDir), false));
         } catch (Throwable t) { Log.w("peanuts", "game list unreadable: " + cause(t)); }
         return out;
     }
@@ -183,13 +159,9 @@ final class Upstream {
     static List<Entry> games(Context c) {
         List<Entry> out = new ArrayList<>();
         try {
-            Class<?> game = Class.forName(P + "Game");
-            Method load = game.getDeclaredMethod("load", Context.class); load.setAccessible(true);
-            Method ready = game.getDeclaredMethod("ready", game); ready.setAccessible(true);
-            Field titleId = field(game, "titleId"), name = field(game, "name"), gameDir = field(game, "gameDir"), packDir = field(game, "packDir");
-            for (Object g : (List<?>) load.invoke(null, c)) {
-                boolean r; try { r = Boolean.TRUE.equals(ready.invoke(null, g)); } catch (Throwable t) { r = false; }
-                out.add(new Entry(str(titleId.get(g)).toUpperCase(Locale.ROOT), str(name.get(g)), str(gameDir.get(g)), str(packDir.get(g)), r));
+            for (Game g : Game.load(c)) {
+                boolean r; try { r = Game.ready(g); } catch (Throwable t) { r = false; }
+                out.add(new Entry(str(g.titleId).toUpperCase(Locale.ROOT), str(g.name), str(g.gameDir), str(g.packDir), r));
             }
         } catch (Throwable t) { Log.w("peanuts", "game list unreadable: " + cause(t)); }
         return out;
@@ -198,14 +170,11 @@ final class Upstream {
     /** Banana's Play for a listed game (MainActivity.launch(Game): the pack search, the save and shader checks, its dialogs); false when it could not be called */
     static boolean launch(android.app.Activity a, Object g) {
         try {
-            Method m = Class.forName(P + "MainActivity").getDeclaredMethod("launch", Class.forName(P + "Game"));
-            m.setAccessible(true);
-            m.invoke(a, g);
+            ((MainActivity) a).launch((Game) g);
             return true;
         } catch (Throwable t) { Log.w("peanuts", "launch: " + cause(t)); return false; }
     }
 
-    private static Field field(Class<?> k, String n) throws NoSuchFieldException { Field f = k.getDeclaredField(n); f.setAccessible(true); return f; }
     private static String str(Object o) { return o == null ? "" : o.toString(); }
     private static Throwable cause(Throwable t) { return t.getCause() != null ? t.getCause() : t; }
 }

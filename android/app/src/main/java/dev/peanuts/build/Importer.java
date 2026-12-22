@@ -1,14 +1,11 @@
 package dev.peanuts.build;
 
 import java.io.File;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
 import java.util.List;
 
 /**
- * The .nup importer's Java face (dev.peanuts.importer.Native, the JNI over dm/peanuts/import) reached through reflection, so this package compiles and
- * runs without it: without the class, {@link #available()} is false and an NSP/XCI build says so.
+ * The .nup importer's Java face (dev.peanuts.importer.Native, the JNI over dm/peanuts/import), called directly: its library (libnximport.so) is only in the
+ * APKs built with it, so {@link #available()} loads it first and is false without it, and an NSP/XCI build says so.
  * <pre>
  *   static int keys(String prodKeys);  static String probe(String file);  static String lastError();
  *   static int writeNup(String out, String[] inputs, String baseTitleId, long update, String[] without, Native.Progress cb);  interface Progress { void on(String step, long done, long total); }
@@ -17,18 +14,16 @@ import java.util.List;
 final class Importer {
     interface Progress { void on(String step, long done, long total); }
 
-    static final String CLASS = "dev.peanuts.importer.Native";
-
     private Importer() {}
 
     static boolean available() {
-        try { Class.forName(CLASS); return true; } catch (Throwable t) { return false; }
+        try { dev.peanuts.importer.Native.load(); return true; } catch (Throwable t) { return false; }   // its static initializer loads libnximport.so
     }
 
     static String lastError() {
         try {
-            Object s = Class.forName(CLASS).getMethod("lastError").invoke(null);
-            return s == null ? "" : s.toString();
+            String s = dev.peanuts.importer.Native.lastError();
+            return s == null ? "" : s;
         } catch (Throwable t) {
             return "";
         }
@@ -36,12 +31,15 @@ final class Importer {
 
     /** 0 ok, else the importer's code (lastError says why) */
     static int keys(File prodKeys) throws ReflectiveOperationException {
-        return (Integer) Class.forName(CLASS).getMethod("keys", String.class).invoke(null, prodKeys.getPath());
+        try { return dev.peanuts.importer.Native.keys(prodKeys.getPath()); }
+        catch (LinkageError e) { throw new java.lang.reflect.InvocationTargetException(e, "keys"); }   // an importer without it: as the reflective call this was reported it
     }
 
     static String probe(File f) throws ReflectiveOperationException {
-        Object s = Class.forName(CLASS).getMethod("probe", String.class).invoke(null, f.getPath());
-        return s == null ? "" : s.toString();
+        String s;
+        try { s = dev.peanuts.importer.Native.probe(f.getPath()); }
+        catch (LinkageError e) { throw new java.lang.reflect.InvocationTargetException(e, "probe"); }
+        return s == null ? "" : s;
     }
 
     /** Stop (on), or clear a Stop meant for an earlier import (off, before one starts). An older importer without it: nothing (Stop then waits for the end) */

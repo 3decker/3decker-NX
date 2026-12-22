@@ -134,11 +134,9 @@ public final class DriverActivity extends Activity {
         setContentView(frame);
         content = PUi.page(this, frame, 760);
         ((View) content.getParent()).setFocusable(false);   // past a long text the page scrolls on; as the focus itself it would grey out whole
-        try {   // a controller: Settings' focus frame (PadFocus, package-private)
-            java.lang.reflect.Method m = Class.forName("dev.nxnative.android.PadFocus").getDeclaredMethod("watch", android.view.Window.class);
-            m.setAccessible(true);
-            m.invoke(null, getWindow());
-        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "focus frame: " + e); }
+        try {   // a controller: Settings' focus frame (PadFocus.watch)
+            dev.nxnative.android.PadFocus.watch(getWindow());
+        } catch (RuntimeException e) { Log.w(TAG, "focus frame: " + e); }
     }
 
     @Override protected void onStart() {
@@ -197,7 +195,7 @@ public final class DriverActivity extends Activity {
                         : "Recommended (" + driverName(drivers, recommended) + ")";
             }
         }
-        catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
+        catch (RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
         String gpu = DriverPort.gpu();
 
         recommended(drivers, chosen, gameTitleId != null && chosen == null);
@@ -229,7 +227,7 @@ public final class DriverActivity extends Activity {
             try {
                 label = DriverPort.consoleLabel(k);
                 now = consoleChoiceText(k, DriverPort.consolePick(this, k), drivers);
-            } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "console driver: " + e); now = ""; }
+            } catch (RuntimeException e) { Log.w(TAG, "console driver: " + e); now = ""; }
             LinearLayout r = row(label, now, v -> openForConsole(this, k));
             r.addView(chevron());
             list.addView(r);
@@ -237,13 +235,13 @@ public final class DriverActivity extends Activity {
     }
 
     /** What a console's pick reads as: its default's name, System or the driver's */
-    private String consoleChoiceText(String k, String pick, List<DriverPort.Driver> drivers) throws ReflectiveOperationException {
+    private String consoleChoiceText(String k, String pick, List<DriverPort.Driver> drivers) {
         if (pick == null) return consoleDefault(k);
         DriverPort.Driver d = pickedDriver(drivers, pick);
         return d == null ? "System" : d.name;
     }
 
-    private String consoleDefault(String k) throws ReflectiveOperationException {
+    private String consoleDefault(String k) {
         String emu = DriverPort.consoleEmulator(k);
         return emu == null ? "Default (the Turnip build the app carries)" : "Set in " + emu;
     }
@@ -251,7 +249,7 @@ public final class DriverActivity extends Activity {
     /** 3DECKER-NX: a console's own page: its default, System and every installed driver; the ways to add one as on Switch's */
     private void consoleMain() {
         String label = console, emu = null;
-        try { label = DriverPort.consoleLabel(console); emu = DriverPort.consoleEmulator(console); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "console driver: " + e); }
+        try { label = DriverPort.consoleLabel(console); emu = DriverPort.consoleEmulator(console); } catch (RuntimeException e) { Log.w(TAG, "console driver: " + e); }
         content.addView(PUi.header(this, PUi.back(this, v -> finish()), "GPU driver", label, null));
         PUi.add(content, PUi.body(this, emu == null
                 ? "The drivers here are the same for every console: install one once and pick it for each. Your choice applies to Switch 2 games without a driver of their own, on their next start."
@@ -259,15 +257,15 @@ public final class DriverActivity extends Activity {
         List<DriverPort.Driver> drivers = new ArrayList<>();
         String chosen = null;
         try { drivers = DriverPort.installed(this); chosen = DriverPort.consolePick(this, console); }
-        catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
+        catch (RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
         String system = null;
-        try { system = DriverPort.systemChoice(); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
+        try { system = DriverPort.systemChoice(); } catch (RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
         String gpu = DriverPort.gpu();
         PUi.add(content, PUi.section(this, "On this phone"), PUi.SECTION_GAP);
         LinearLayout list = PUi.add(content, PUi.listCard(this), 8);
         boolean useDefault = chosen == null;
         String def = label;
-        try { def = consoleDefault(console); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "console driver: " + e); }
+        try { def = consoleDefault(console); } catch (RuntimeException e) { Log.w(TAG, "console driver: " + e); }
         list.addView(choice(def, emu == null ? "On Adreno phones, the Turnip build the app carries; on others, the phone's own driver."
                 : "Leave the driver to " + emu + "'s own settings.", useDefault, null, true));
         boolean useSystem = !useDefault && (chosen.equals(system) || pickedDriver(drivers, chosen) == null);
@@ -286,7 +284,7 @@ public final class DriverActivity extends Activity {
                 : "Look for drivers made for Adreno " + family + ".")), 8);
         LinearLayout sources = PUi.add(content, PUi.listCard(this), 8);
         String[][] all = new String[0][];
-        try { all = DriverPort.sources(); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver sources: " + e); }
+        try { all = DriverPort.sources(); } catch (RuntimeException e) { Log.w(TAG, "driver sources: " + e); }
         View focus = null;
         for (String[] s : all) {
             String about = ABOUT.get(s[0]);
@@ -299,7 +297,7 @@ public final class DriverActivity extends Activity {
         PUi.add(content, PUi.section(this, "From a file"), PUi.SECTION_GAP);
         LinearLayout files = PUi.add(content, PUi.listCard(this), 8);
         List<File> zips = new ArrayList<>();
-        try { zips = DriverPort.zips(this); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver zips: " + e); }
+        try { zips = DriverPort.zips(this); } catch (RuntimeException e) { Log.w(TAG, "driver zips: " + e); }
         for (File z : zips) {
             LinearLayout r = row(z.getName(), "In the app's driver folder.", null);
             Button b = PUi.button(this, "Install", PUi.Kind.TONAL, v -> installFile(z.getName(), () -> DriverPort.install(this, z)));
@@ -353,7 +351,7 @@ public final class DriverActivity extends Activity {
         else if (fit != null) { DriverPort.Driver f = fit; row.addView(PUi.button(this, Lang.pick(this, "Use " + f.name, "Usar " + f.name, "Usar " + f.name), PUi.Kind.PRIMARY, v -> pick(f, false)), PUi.wrap()); }
         if (ad.repo != null && (fit == null || !ad.system)) {
             String[] src = null;
-            try { for (String[] s : DriverPort.sources()) if (s[0].equals(ad.repo)) src = s; } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver sources: " + e); }
+            try { for (String[] s : DriverPort.sources()) if (s[0].equals(ad.repo)) src = s; } catch (RuntimeException e) { Log.w(TAG, "driver sources: " + e); }
             if (src != null) {
                 String[] s = src;
                 if (row.getChildCount() > 0) row.addView(new View(this), new LinearLayout.LayoutParams(1, PUi.dp(this, 8)));
@@ -376,7 +374,7 @@ public final class DriverActivity extends Activity {
 
     /** A known bad build's line for this phone (KnownDrivers through DriverPort.problem), null for none */
     private String problem(DriverPort.Driver d) {
-        try { return DriverPort.problem(this, d); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver problem: " + e); return null; }
+        try { return DriverPort.problem(this, d); } catch (RuntimeException e) { Log.w(TAG, "driver problem: " + e); return null; }
     }
 
     /** The line under a driver's name with a known problem after it, in the danger colour */
@@ -415,7 +413,7 @@ public final class DriverActivity extends Activity {
         return r;
     }
 
-    private void select(Context c, DriverPort.Driver d, boolean useDefault) throws ReflectiveOperationException {
+    private void select(Context c, DriverPort.Driver d, boolean useDefault) {
         if (console != null) {
             DriverPort.consolePick(c, console, useDefault ? null : d == null ? DriverPort.systemChoice() : d.dir.getName());
         } else if (gameTitleId == null) {
@@ -428,7 +426,7 @@ public final class DriverActivity extends Activity {
 
     private void pick(DriverPort.Driver d, boolean useDefault) {
         if (installing) return;
-        try { select(this, d, useDefault); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "pick driver: " + e); }
+        try { select(this, d, useDefault); } catch (RuntimeException e) { Log.w(TAG, "pick driver: " + e); }
         Haptics.quiet(150);
         render();
     }
@@ -438,7 +436,7 @@ public final class DriverActivity extends Activity {
         PUi.confirmDanger(this, "Remove " + d.name + "?", "Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. "
                 + "This removes the driver for every game in the app. Games that picked it will use System.", "Remove driver", () -> {
             if (installing) return;
-            try { DriverPort.remove(this, d); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "remove driver: " + e); }
+            try { DriverPort.remove(this, d); } catch (RuntimeException e) { Log.w(TAG, "remove driver: " + e); }
             render();
         });
     }
@@ -721,7 +719,7 @@ public final class DriverActivity extends Activity {
     private Map<String, String> installedFrom() {
         Map<String, String> out = new HashMap<>();
         List<String> dirs = new ArrayList<>();
-        try { for (DriverPort.Driver d : DriverPort.installed(this)) dirs.add(d.dir.getName()); } catch (ReflectiveOperationException | RuntimeException e) { return out; }
+        try { for (DriverPort.Driver d : DriverPort.installed(this)) dirs.add(d.dir.getName()); } catch (RuntimeException e) { return out; }
         for (Map.Entry<String, ?> e : prefs().getAll().entrySet()) if (e.getValue() instanceof String && dirs.contains(e.getValue())) out.put(e.getKey(), (String) e.getValue());
         return out;
     }

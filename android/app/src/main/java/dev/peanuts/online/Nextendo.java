@@ -192,18 +192,14 @@ public final class Nextendo {
     /** Whether its online_play row says tested (the Tested chip; else Not tested yet) */
     public static boolean tested(String titleId) { return onlinePlay(titleId).trim().toLowerCase(java.util.Locale.ROOT).startsWith("tested"); }
 
-    /** The game's profile row online_play (Profile.onlinePlay, upstream's class: read as dev.peanuts.local.LdnGames reads local_play); "" without one */
+    /** The game's profile row online_play (upstream's Profile.onlinePlay); "" without one */
     static String onlinePlay(String titleId) {
         if (titleId == null) return "";
         try {
-            java.lang.reflect.Method m = Class.forName("dev.nxnative.android.Profile").getDeclaredMethod("of", String.class);
-            m.setAccessible(true);
-            Object p = m.invoke(null, titleId.toUpperCase(java.util.Locale.ROOT));
+            dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(titleId.toUpperCase(java.util.Locale.ROOT));
             if (p == null) return "";
-            java.lang.reflect.Field f = p.getClass().getDeclaredField("onlinePlay");
-            f.setAccessible(true);
-            Object v = f.get(p);
-            return v == null ? "" : v.toString();
+            String v = p.onlinePlay;
+            return v == null ? "" : v;
         } catch (Throwable t) { return ""; }
     }
 

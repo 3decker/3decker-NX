@@ -199,7 +199,7 @@ class Source(unittest.TestCase):
         self.assertNotIn('listFiles();', s.split('LibraryWalk.walk(')[0].split('// ---- The walk ----')[-1], 'no walk of its own')
         # a dump folder with no updates/<version> takes its main's build's version (GitHub issue #370)
         self.assertIn('if (v == 0) v = Math.max(0, LibraryWalk.versionOf(LibraryWalk.mainBuildId(d), profileBuilds(id)));', s)
-        self.assertIn('Method buildMap = profileClass.getDeclaredMethod("buildMap");', s)
+        self.assertIn('Map<Long, Map<String, String>> bm = p.buildMap();', s)
         self.assertIn('Map<Long, Map<String, String>> buildMap() {', (REPO / 'android/app/src/main/java/dev/nxnative/android/Profile.java').read_text(encoding='utf-8'))
 
     def test_probe_cache_versioned(self):

@@ -62,14 +62,11 @@ public final class ModRuntime {
         return (home.isDirectory() || home.mkdirs()) && old.renameTo(now);
     }
 
-    /** {@code PickedNup.is(Context, File)} by reflection: true for a .nup picked in place, whose stand-in path never exists on disk (PickedPath) */
+    /** {@code PickedNup.is(Context, File)}: true for a .nup picked in place, whose stand-in path never exists on disk (PickedPath) */
     private static boolean pickedStandIn(Context c, File f) {
         if (c == null || f == null) return false;
         try {
-            Class<?> k = Class.forName("dev.nxnative.android.PickedNup");
-            java.lang.reflect.Method is = k.getDeclaredMethod("is", Context.class, File.class);
-            is.setAccessible(true);
-            return Boolean.TRUE.equals(is.invoke(null, c, f));
+            return dev.nxnative.android.PickedNup.is(c, f);
         } catch (Throwable t) { return false; }
     }
 

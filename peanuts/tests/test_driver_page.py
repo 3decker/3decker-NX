@@ -45,7 +45,7 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('ZipFile', page)
         self.assertIn('DriverPort.install(', page)
         port = (UI / 'DriverPort.java').read_text(encoding='utf-8')
-        self.assertIn('method("GpuDriver", "install"', port)
+        self.assertIn('GpuDriver.install(c, ', port)
 
     def test_game_uses_shared_page_and_scopes_both_install_paths(self):
         settings = MAIN.with_name('GameSettings.java').read_text(encoding='utf-8')

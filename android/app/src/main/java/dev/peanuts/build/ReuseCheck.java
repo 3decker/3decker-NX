@@ -87,7 +87,7 @@ public final class ReuseCheck {
             c.startForegroundService(Upstream.packStart(c, jobFile).putExtra(EXTRA_CHECK, true));
             Log.i(TAG, "reuse check: " + titleId + ": the packer checks the shaders the last build kept");
             return null;
-        } catch (ClassNotFoundException | RuntimeException e) {   // no packer in this build, or Android refused a start from the background
+        } catch (RuntimeException e) {   // no packer in this build, or Android refused a start from the background
             return "not started: " + e;
         }
     }

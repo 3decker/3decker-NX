@@ -58,9 +58,9 @@ class OtherPrograms(unittest.TestCase):
             classes.mkdir()
             (root / 'BuildConfig.java').write_text(BUILD_CONFIG_STUB, encoding='utf-8', newline='')
             (root / 'ProgramsJvmTest.java').write_text(RUNNER, encoding='utf-8', newline='')
-            (root / 'Importer.java').write_text('package dev.peanuts.build;\nfinal class Importer {\n    static final String CLASS = "dev.peanuts.importer.Native";\n'
+            (root / 'Importer.java').write_text('package dev.peanuts.build;\nfinal class Importer {\n'
                                                 '    static String lastError() { return ""; }\n}\n', encoding='utf-8', newline='')
-            srcs = [BUILD / 'Compressed.java', BUILD / 'NspDirect.java',
+            srcs = [BUILD / 'Compressed.java', BUILD / 'NspDirect.java', BUILD.parent / 'importer/Native.java',
                     *(UP / f'{n}.java' for n in ('Nup', 'Lz4b', 'Nsp', 'Zstd', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs')),
                     root / 'BuildConfig.java', root / 'ProgramsJvmTest.java', root / 'Importer.java']
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(classes), *map(str, srcs)], capture_output=True, text=True)
@@ -93,8 +93,8 @@ class Wiring(unittest.TestCase):
         pipe = self.read(BUILD / 'BuildPipeline.java')
         self.assertIn('public static String otherPrograms(String titleId) { return Upstream.otherPrograms(titleId); }', pipe)
         up = self.read(BUILD / 'Upstream.java')
-        self.assertIn('call(k("Profile"), null, "otherPrograms", new Class<?>[] {String.class}, titleId)', up)
-        self.assertRegex(self.read(UP / 'Profile.java'), r'\n    static List<Profile> otherPrograms\(String titleId\) \{', 'the name Upstream reaches by reflection')
+        self.assertIn('for (Profile p : Profile.otherPrograms(titleId))', up)
+        self.assertRegex(self.read(UP / 'Profile.java'), r'\n    public static List<Profile> otherPrograms\(String titleId\) \{', 'the method Upstream calls')
 
     def test_the_direct_folder_goes_only_after_a_ready_build(self):
         svc = self.read(BUILD / 'BuildService.java')

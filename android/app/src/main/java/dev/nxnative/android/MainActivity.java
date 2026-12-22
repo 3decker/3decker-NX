@@ -51,10 +51,10 @@ public final class MainActivity extends Activity {
     private BananaBackgroundView bananas;   // the drifting bananas behind the screen
     private TextView poppedText;   // Settings › About: "Bananas Popped: n" (null when Settings is not shown)
     private Ui.Setting overlayRow, resRow, capRow, upsRow, sharpRow, drsRow, lsfgRow, gpuRow, updateRow, timeRow;
-    private boolean resumed, settingsPage;
-    private boolean advancedOpen;   // the Advanced page (AdvancedPage) is open over Settings or a game's page
+    public boolean resumed, settingsPage;
+    public boolean advancedOpen;   // the Advanced page (AdvancedPage) is open over Settings or a game's page
     private String advancedTitleId, advancedName;   // its game (null: Settings' page for every game)
-    private Game settingsGame;   // the game whose settings page shows (GameSettings), else null
+    public Game settingsGame;   // the game whose settings page shows (GameSettings), else null
     private dev.peanuts.ui.PagePlace libraryPlace;   // PEANUTS: touch scroll of the library under a game page
     private String libraryCover;   // controller focus returns to this game, even if its cover moved
     private dev.peanuts.ui.PagePlace homePlace;   // PEANUTS: touch scroll of Home under Settings (3decker-nx)
@@ -120,7 +120,7 @@ public final class MainActivity extends Activity {
 
     /** Home ↔ Settings */
     /** The Advanced page in place of the current one (AdvancedPage); Back returns to it */
-    void openAdvanced(String titleId, String name) {
+    public void openAdvanced(String titleId, String name) {
         advancedOpen = true;
         advancedTitleId = titleId;
         advancedName = name;
@@ -128,14 +128,14 @@ public final class MainActivity extends Activity {
         build();
     }
 
-    private void closeAdvanced() {
+    public void closeAdvanced() {
         advancedOpen = false;
         build();
         dev.peanuts.ui.PagePlace.uncover(pageScroll());   // PEANUTS: the page back where it was when Advanced opened
         if (resumed) onResumeViews();
     }
 
-    private void page(boolean settings) {
+    public void page(boolean settings) {
         advancedOpen = false;
         if (settingsPage == settings && settingsGame == null) return;
         boolean backFromGame = !settings && settingsGame != null;
@@ -219,7 +219,7 @@ public final class MainActivity extends Activity {
     private static void awake() { dev.peanuts.ui.Ambient.poke(android.os.SystemClock.uptimeMillis()); }
 
     /** The game's page at its top (another tab) */
-    void gameSettingsTop() { if (settingsGame != null) dev.peanuts.ui.Feel.tab(pageRoot(), 2, this::build); }   // PEANUTS: was build(); a tab's tap and L1 / R1 click, and what is under the header and the tabs (children 0 and 1, GameSettings.build) enters
+    public void gameSettingsTop() { if (settingsGame != null) dev.peanuts.ui.Feel.tab(pageRoot(), 2, this::build); }   // PEANUTS: was build(); a tab's tap and L1 / R1 click, and what is under the header and the tabs (children 0 and 1, GameSettings.build) enters
 
     /** The page's ScrollView (Ui.page: the first view above the bananas) */
     private android.widget.ScrollView pageScroll() {
@@ -240,7 +240,7 @@ public final class MainActivity extends Activity {
     }
 
     /** (Re)builds the current page above the bananas (Ui.page: the same gutter, width and header spacing as every screen; a game's settings page wider on a wide window, for its rail) */
-    private void build() {
+    public void build() {
         FrameLayout frame = (FrameLayout) bananas.getParent();
         while (frame.getChildCount() > 1) frame.removeViewAt(1);
         boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
@@ -733,7 +733,7 @@ public final class MainActivity extends Activity {
         if (!AfterPlay.ask(this, games)) SamsungTips.offer(this);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Samsung, its game tools once
     }
 
-    private void onResumeViews() {
+    public void onResumeViews() {
         if (gameBox != null) dev.peanuts.ui.Library.accessNeeded(this, !dev.nxnative.android.Compat.allFiles() && listNeedsAccess());   // Home: "Allow file access" over its tabs (Library.accessRow)
         awake();   // back on Home: the background moves again (dev.peanuts.ui.Ambient)
         bananas.setRunning(true);
@@ -1193,7 +1193,7 @@ public final class MainActivity extends Activity {
     }
 
     /** A game in app storage (Copy into the app, GameCopy) or a .nup picked in place (PickedNup: its stand-in path is in app storage) is read without All files access */
-    boolean needAccess(File game) { return (game == null || !CopyPlan.inApp(AppStorage.root(this), game.getPath())) && needAccess(); }
+    public boolean needAccess(File game) { return (game == null || !CopyPlan.inApp(AppStorage.root(this), game.getPath())) && needAccess(); }
 
     /** Whether Home's access card is worth showing: no game yet, or one that is read where it is by its path */
     private boolean listNeedsAccess() {
@@ -1783,7 +1783,7 @@ public final class MainActivity extends Activity {
         }, "nx-remove-files").start();
     }
 
-    void launch(Game card) {
+    public void launch(Game card) {
         if (AfterPlay.memoryAsk(this, card)) return;   // 3DECKER-NX: little free memory for a game that needs much: close other apps first, or Play anyway
         final Game asked = card;   // PEANUTS: the card as asked for, before its edition switch: what Play without mods starts again (modsNotReady)
         dev.peanuts.play.PlayMode.launching(this, card.titleId);   // PEANUTS: the device's player ID for Peanuts Local, made in the launcher before any start, and a fresh Nextendo game token (PlayMode)
@@ -2129,7 +2129,7 @@ public final class MainActivity extends Activity {
     void shareLog(File log) { shareLog(log, null); }
 
     /** One log file, with its digest beside it when there is one (ExitWatch's notice: the log of the run that ended and LogDigest's text of it) */
-    void shareLog(File log, File digest) {
+    public void shareLog(File log, File digest) {
         Uri uri = LogProvider.uri(log);
         Intent send;
         if (digest == null) send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri);

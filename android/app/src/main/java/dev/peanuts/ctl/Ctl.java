@@ -155,8 +155,8 @@ public final class Ctl {
             } else headless(r, res);
         } catch (Request.Bad e) {
             res.fail(e.code, e.getMessage());
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            res.fail("internal", "upstream changed, or the app refused: " + e);
+        } catch (RuntimeException e) {
+            res.fail("internal", "the app refused: " + e);
         }
         done(res);
     }
@@ -244,7 +244,7 @@ public final class Ctl {
                     m.put("game_page", g);
                 }
                 if (page.equals("settings")) m.put("settings_section", dev.peanuts.ui.SettingsPage.current());   // the section that shows (dev.peanuts.ui.SettingsPage)
-            } catch (ReflectiveOperationException | RuntimeException e) {
+            } catch (RuntimeException e) {
                 m.put("page", null);
             }
             m.put("home", CtlPort.home());
@@ -260,7 +260,7 @@ public final class Ctl {
 
     // ---- Commands that need no screen ----
 
-    private static void headless(Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void headless(Request r, Result res) throws Request.Bad {
         switch (r.cmd) {
             case "status": res.ok(null); break;
             case "list":
@@ -307,11 +307,11 @@ public final class Ctl {
         }
     }
 
-    private static void set(Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void set(Request r, Result res) throws Request.Bad {
         String id = r.titleId(false);
         boolean own = id != null;
         if (own && !Up.hasProfile(id)) throw new Request.Bad("unknown_title", "This app has no game " + id + ".");
-        boolean paced = own && Up.prefsBool("limited", id);
+        boolean paced = own && Up.limited(id);
         boolean drivers = "gpu_driver".equalsIgnoreCase(r.need("key"));   // the installed drivers are read only for the key that names one
         // PEANUTS: the caps the game's Frame rate cap row enables (Prefs.offeredCaps: the frame limits this display shows, else the rates the host held last run)
         int[] caps = own ? Up.offeredCaps(app, id) : null;
@@ -345,13 +345,13 @@ public final class Ctl {
      * job, do=pause (or stop): the button of the card that shows. While the library's build imports or installs the companion that is its own card's Stop (what is
      * written stays, resume builds on); while it prepares, and for a Prepare job of upstream's own, it is the Prepare card's Pause.
      */
-    private static void pause(Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void pause(Request r, Result res) throws Request.Bad {
         String id = r.titleId(false);
         Map<String, Object> b = BuildPipeline.snapshot();
         boolean builds = b != null && Boolean.TRUE.equals(b.get("running"));
         if (builds && id != null && !id.equalsIgnoreCase(String.valueOf(b.get("title_id")))) throw new Request.Bad("no_job", "The build that runs is " + b.get("title_id") + "'s.");
-        Object job = Up.job(app);
-        boolean prepares = job != null && "running".equals(Up.jobText(job, "state")) && (id == null || id.equalsIgnoreCase(Up.jobText(job, "titleId")));
+        dev.nxnative.android.Job job = Up.job(app);
+        boolean prepares = job != null && "running".equals(job.state()) && (id == null || id.equalsIgnoreCase(job.titleId()));
         // the build queue (issue #348): stop stops this game and the queue goes on with the next; pause pauses the queue, and do=resume goes on with this game
         boolean stop = r.stopAsked();
         if (builds && (stop || !(prepares && "prepare".equals(b.get("step"))))) {
@@ -448,7 +448,7 @@ public final class Ctl {
     }
 
     /** game, do=ctl: one line into the file the running game reads its live control lines from (DM_CTL: the launcher sets it to ctl.txt at every start) */
-    private static void gameCtl(Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void gameCtl(Request r, Result res) throws Request.Bad {
         if (gamePid() < 0) throw new Request.Bad("not_running", "No game runs.");
         Map<String, String> rec = Status.record(app);
         String id = rec.get("title");
@@ -494,19 +494,19 @@ public final class Ctl {
             }
         } catch (Request.Bad e) {
             res.fail(e.code, e.getMessage());
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            res.fail("internal", "upstream changed, or the app refused: " + e);
+        } catch (RuntimeException e) {
+            res.fail("internal", "the app refused: " + e);
         }
         done(res);
     }
 
-    private static void home(Activity a) throws ReflectiveOperationException, Request.Bad {
+    private static void home(Activity a) throws Request.Bad {
         CtlPort.closeBuilds(a);   // the Builds page shows in Home's place: Home itself
         if (!Up.pageOf(a).equals("home")) Up.page(a, false);
         if (!CtlPort.hasHome(a)) throw new Request.Bad("no_home", "Home could not be drawn.");
     }
 
-    private static void nav(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void nav(Activity a, Request r, Result res) throws Request.Bad {
         String to = r.word("to", java.util.Arrays.asList("home", "settings", "game", "builds"));
         if (to.equals("home")) {
             home(a);
@@ -549,7 +549,7 @@ public final class Ctl {
         res.ok("Asked the Worker about " + n + " report(s) of this phone; a question shows as the popup, or nothing when there is none.");
     }
 
-    private static void scan(Activity a, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void scan(Activity a, Result res) throws Request.Bad {
         if (PeanutsPrefs.gameDirs(a).isEmpty()) throw new Request.Bad("no_game_dir", "No game folder is set (Settings › Library).");
         home(a);
         CtlPort.rescan(a);
@@ -557,11 +557,11 @@ public final class Ctl {
     }
 
     /** The library's build, with the files the sheet would choose. Its answer is the pipeline's: accepted (the build then shows under "build"), or refused */
-    private static void build(Activity a, Result res, String id, boolean anyway) throws Request.Bad, ReflectiveOperationException {
+    private static void build(Activity a, Result res, String id, boolean anyway) throws Request.Bad {
         home(a);
-        Object job = Up.job(app);
+        dev.nxnative.android.Job job = Up.job(app);
         // upstream's own Prepare: the library's builds go into the build queue (issue #348), whose Prepare waits for the packer
-        if (!BuildPipeline.busy() && job != null && "running".equals(Up.jobText(job, "state")) && GameReturn.processAlive(app, ":pack", -1)) throw new Request.Bad("busy", Up.jobText(job, "name") + " is being prepared now.");
+        if (!BuildPipeline.busy() && job != null && "running".equals(job.state()) && GameReturn.processAlive(app, ":pack", -1)) throw new Request.Bad("busy", job.name() + " is being prepared now.");
         String[] no = CtlPort.build(a, id, anyway);
         if (no != null) throw new Request.Bad(no[0], no[1]);
         if (CtlPort.building(a, id)) { res.ok("The build started. Its progress is under \"build\" and, while it prepares, under \"job\"."); return; }
@@ -575,11 +575,11 @@ public final class Ctl {
      * The sheet's Import again: the game's .nup made anew from its dumps, then the build. It replaces a file, so it wants -e confirm true as the answer to the
      * sheet's question; without it the refusal (needs_confirm) carries that question and data carries what would be used
      */
-    private static void reimport(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void reimport(Activity a, Request r, Result res) throws Request.Bad {
         String id = r.titleId(true);
         home(a);
-        Object job = Up.job(app);
-        if (!BuildPipeline.busy() && job != null && "running".equals(Up.jobText(job, "state")) && GameReturn.processAlive(app, ":pack", -1)) throw new Request.Bad("busy", Up.jobText(job, "name") + " is being prepared now.");
+        dev.nxnative.android.Job job = Up.job(app);
+        if (!BuildPipeline.busy() && job != null && "running".equals(job.state()) && GameReturn.processAlive(app, ":pack", -1)) throw new Request.Bad("busy", job.name() + " is being prepared now.");
         Map<String, Object> data = new LinkedHashMap<>();
         String[] no = CtlPort.reimport(a, id, r.on("confirm"), r.on("delete_first"), data);
         for (Map.Entry<String, Object> e : data.entrySet()) res.put(e.getKey(), e.getValue());
@@ -594,7 +594,7 @@ public final class Ctl {
      * The game sheet's Import pack… without the picker (GitHub issue #44): the pack (a .zip made by Export pack…, or a pack folder) for a game that is not built
      * yet, with the same checks and dialogs. Pending while it is imported; then ok with what the "Pack imported" dialog says, or refused with its sentence
      */
-    private static void importPack(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void importPack(Activity a, Request r, Result res) throws Request.Bad {
         String id = r.titleId(true);
         home(a);
         String[] no = CtlPort.importPack(a, id, r.need("path"), out -> {
@@ -648,7 +648,7 @@ public final class Ctl {
     private static Request.Bad refusal(String[] d) { return new Request.Bad("refused", (d[0].isEmpty() ? "" : d[0] + ": ") + d[1]); }
 
     /** Home's Play: the font check of a cover's tap, then MainActivity.launch with its pack choice (mods) and its checks. A dialog it shows is the refusal */
-    private static void play(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void play(Activity a, Request r, Result res) throws Request.Bad {
         String id = r.titleId(true);
         Up.Game g = Up.game(a, id);
         if (g == null) throw new Request.Bad("not_listed", id + " is not a game Home can play: build it first.");
@@ -676,7 +676,7 @@ public final class Ctl {
     }
 
     /** Storage › Prepare again without its question: the card checks the dump off the main thread, then starts the job or says why not in a dialog */
-    private static void prepare(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void prepare(Activity a, Request r, Result res) throws Request.Bad {
         String id = r.titleId(true);
         Up.Game g = Up.game(a, id);
         if (g == null) throw new Request.Bad("not_listed", id + " is not in Home's list: build it first.");
@@ -691,10 +691,10 @@ public final class Ctl {
             if (!queuedAnswer(res, id)) throw new Request.Bad("refused", "Prepare again could not be added to the build queue.");
             return;
         }
-        Object panel = Up.panel(a);
+        dev.nxnative.android.Ondevice.Panel panel = Up.panel(a);
         if (panel == null) throw new Request.Bad("no_home", "Home's Prepare card is not there.");
         watch();
-        try { Up.panelPrepareAgain(panel, dump); } catch (ReflectiveOperationException | RuntimeException e) { watched(); throw e; }
+        try { Up.panelPrepareAgain(panel, dump); } catch (RuntimeException e) { watched(); throw e; }
         long until = System.currentTimeMillis() + PREPARE_MS;
         UI.postDelayed(new Runnable() {
             @Override public void run() {
@@ -704,13 +704,13 @@ public final class Ctl {
                     else done(res.fail("refused", (d[0].isEmpty() ? "" : d[0] + ": ") + d[1]));
                     return;
                 }
-                Object job = Up.job(app);
+                dev.nxnative.android.Job job = Up.job(app);
                 try {
-                    if (job != null && id.equalsIgnoreCase(Up.jobText(job, "titleId")) && ((Number) Up.call(job, "updated")).longValue() >= r.time - 2000) {
-                        String s = Up.jobText(job, "state");
+                    if (job != null && id.equalsIgnoreCase(job.titleId()) && job.updated() >= r.time - 2000) {
+                        String s = job.state();
                         if (s.equals("running") || s.equals("pending") || s.equals("paused")) { watched(); done(res.ok("Preparing started. Its progress is under \"job\".")); return; }
                     }
-                } catch (ReflectiveOperationException | RuntimeException e) { /* the job does not read yet: asked again */ }
+                } catch (RuntimeException e) { /* the job does not read yet: asked again */ }
                 if (System.currentTimeMillis() > until) { watched(); done(res.fail("no_answer", "The Prepare card gave no answer in 30 s. \"job\" says how it stands.")); return; }
                 UI.postDelayed(this, 500);
             }
@@ -718,7 +718,7 @@ public final class Ctl {
     }
 
     /** job, do=resume / retry / try_anyway: the buttons of the card that shows, the library's build card first (a build that stopped in Prepare shows only that one) */
-    private static void job(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
+    private static void job(Activity a, Request r, Result res) throws Request.Bad {
         String id = r.titleId(false), act = r.action();
         home(a);
         // a paused build queue (issue #348): resume goes on with its first game, where it stopped (the Up next card's Resume)
@@ -738,11 +738,12 @@ public final class Ctl {
             build(a, res, failed != null ? failed : id, anyway);
             return;
         }
-        Object panel = Up.panel(a), job = panel == null ? null : Up.panelJob(panel);
-        if (job == null || id != null && !id.equalsIgnoreCase(Up.jobText(job, "titleId"))) throw new Request.Bad("no_job", "No stopped build or Prepare job" + (id == null ? "." : " of " + id + "."));
+        dev.nxnative.android.Ondevice.Panel panel = Up.panel(a);
+        dev.nxnative.android.Job job = panel == null ? null : Up.panelJob(panel);
+        if (job == null || id != null && !id.equalsIgnoreCase(job.titleId())) throw new Request.Bad("no_job", "No stopped build or Prepare job" + (id == null ? "." : " of " + id + "."));
         watch();
         boolean need;
-        try { need = Up.needAccess(a, (File) Up.call(job, "dump")); } finally { watched(); }
+        try { need = Up.needAccess(a, job.dump()); } finally { watched(); }
         if (need) throw new Request.Bad("need_access", "The app needs All files access to read the dump.");
         if (anyway) {
             if (!Up.panelOffersAnyway(panel)) throw new Request.Bad("not_offered", "The Prepare card does not offer Try anyway now (it does after a failure that an untested version explains).");
@@ -752,7 +753,7 @@ public final class Ctl {
         }
         String button = Up.panelButton(panel);
         if (button.equals("Pause")) throw new Request.Bad("running", "The job runs already.");
-        if (button.isEmpty()) throw new Request.Bad("not_offered", "The Prepare card offers no Resume or Retry now: " + Up.jobText(job, "state") + ".");
+        if (button.isEmpty()) throw new Request.Bad("not_offered", "The Prepare card offers no Resume or Retry now: " + job.state() + ".");
         watch();
         String[] d;
         try { Up.panelGoOrPause(panel); } finally { d = watched(); }
@@ -760,9 +761,9 @@ public final class Ctl {
         res.ok("The card's " + button + " was pressed.").put("button", button);
     }
 
-    private static void screensOff(Activity a, Result res) throws Request.Bad, ReflectiveOperationException {
-        Object job = Up.job(app);
-        boolean builds = BuildPipeline.busy() || job != null && "running".equals(Up.jobText(job, "state"));   // busy: a game builds, or the build queue waits to build the next (issue #348), as Home shows the button
+    private static void screensOff(Activity a, Result res) throws Request.Bad {
+        dev.nxnative.android.Job job = Up.job(app);
+        boolean builds = BuildPipeline.busy() || job != null && "running".equals(job.state());   // busy: a game builds, or the build queue waits to build the next (issue #348), as Home shows the button
         if (!builds) throw new Request.Bad("nothing_builds", "Screens off is for a running build: nothing builds now.");
         ScreensOff.show(a);
         if (!ScreensOff.on()) throw new Request.Bad("refused", "The screens could not be covered.");

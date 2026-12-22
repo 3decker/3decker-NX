@@ -166,25 +166,18 @@ public final class GamePagePort {
     }
 
     /**
-     * dev.peanuts.ui.BuildsPage: Home's place drawn again (the Builds page opened or closed there, or from a game's page or Settings). MainActivity's page and
-     * build are its own (private): called as its Back and a rebuild would
+     * dev.peanuts.ui.BuildsPage: Home's place drawn again (the Builds page opened or closed there, or from a game's page or Settings): MainActivity's page and
+     * build, called as its Back and a rebuild would
      */
     public static void showHome(android.app.Activity act) {
         if (!(act instanceof MainActivity) || act.isFinishing() || act.isDestroyed()) return;
+        MainActivity a = (MainActivity) act;
         try {
-            java.lang.reflect.Method page = MainActivity.class.getDeclaredMethod("page", boolean.class);
-            page.setAccessible(true);
-            page.invoke(act, false);   // from Settings or a game's page: Home's place (nothing on Home)
-            java.lang.reflect.Method build = MainActivity.class.getDeclaredMethod("build");
-            build.setAccessible(true);
-            build.invoke(act);
-            java.lang.reflect.Field resumed = MainActivity.class.getDeclaredField("resumed");
-            resumed.setAccessible(true);
-            if (!resumed.getBoolean(act)) return;   // its onResume does it
-            java.lang.reflect.Method views = MainActivity.class.getDeclaredMethod("onResumeViews");   // as after its own rebuilds: the file access card only when the access is missing
-            views.setAccessible(true);
-            views.invoke(act);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            a.page(false);   // from Settings or a game's page: Home's place (nothing on Home)
+            a.build();
+            if (!a.resumed) return;   // its onResume does it
+            a.onResumeViews();   // as after its own rebuilds: the file access card only when the access is missing
+        } catch (RuntimeException e) {
             android.util.Log.w("peanuts", "builds: Home's place was not drawn again: " + e);
         }
     }
@@ -193,10 +186,8 @@ public final class GamePagePort {
     public static void showSettings(android.app.Activity act, String section) {
         if (!(act instanceof MainActivity)) return;
         try {
-            java.lang.reflect.Method page = MainActivity.class.getDeclaredMethod("page", boolean.class);
-            page.setAccessible(true);
-            page.invoke(act, true);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            ((MainActivity) act).page(true);
+        } catch (RuntimeException e) {
             android.util.Log.w("peanuts", "builds: Settings did not open: " + e);
             return;
         }
@@ -229,22 +220,8 @@ public final class GamePagePort {
         dev.peanuts.ui.GamePage.openAt(GameSettings.SAVES.equals(upstreamTab) ? dev.peanuts.ui.GamePage.SAVES_AREA : GameSettings.STORAGE.equals(upstreamTab) ? "files" : null);
     }
 
-    // GameSettings.tab is private: its tab is read and set here, as its own L1 / R1 would
-    private static String tab() {
-        try {
-            java.lang.reflect.Field f = GameSettings.class.getDeclaredField("tab");
-            f.setAccessible(true);
-            return (String) f.get(null);
-        } catch (ReflectiveOperationException e) {
-            return GameSettings.PERFORMANCE;
-        }
-    }
+    // GameSettings.tab: its tab is read and set here, as its own L1 / R1 would
+    private static String tab() { return GameSettings.tab; }
 
-    private static void tab(String t) {
-        try {
-            java.lang.reflect.Field f = GameSettings.class.getDeclaredField("tab");
-            f.setAccessible(true);
-            f.set(null, t);
-        } catch (ReflectiveOperationException ignored) { /* the page builds what it has */ }
-    }
+    private static void tab(String t) { GameSettings.tab = t; }
 }

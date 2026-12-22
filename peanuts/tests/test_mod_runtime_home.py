@@ -14,6 +14,7 @@ JAVA = REPO / 'android/app/src/main/java/dev/peanuts'
 SRCS = [
     JAVA / 'build/Compressed.java',
     JAVA / 'build/NspDirect.java',
+    JAVA / 'importer/Native.java',   # NspDirect calls it; its library is never loaded here (no NSP read)
     JAVA / 'mods/ModRuntime.java',
     JAVA / 'mods/ModStore.java',
     JAVA / 'mods/ModImporter.java',
@@ -42,8 +43,16 @@ public final class PeanutsPrefs {
 
 IMPORTER_STUB = """package dev.peanuts.build;
 public final class Importer {
-    public static final String CLASS = "dev.peanuts.importer.Native";
     static String lastError() { return ""; }
+}
+"""
+
+# ModRuntime asks PickedNup.is (Android's content resolver there): no .nup is picked in place in this test
+PICKED_STUB = """package dev.nxnative.android;
+import android.content.Context;
+import java.io.File;
+public final class PickedNup {
+    public static boolean is(Context c, File f) { return false; }
 }
 """
 
@@ -123,17 +132,20 @@ class ModRuntimeHomeJvmTest(unittest.TestCase):
             (stubs / 'android/content').mkdir(parents=True)
             (stubs / 'dev/peanuts/mods').mkdir(parents=True)
             (stubs / 'dev/peanuts/build').mkdir(parents=True)
+            (stubs / 'dev/nxnative/android').mkdir(parents=True)
             ctx = stubs / 'android/content/Context.java'
             prefs = stubs / 'dev/peanuts/PeanutsPrefs.java'
             imp = stubs / 'dev/peanuts/build/Importer.java'
             runner = stubs / 'dev/peanuts/mods/ModRuntimeHomeTest.java'
+            picked = stubs / 'dev/nxnative/android/PickedNup.java'
+            picked.write_text(PICKED_STUB, encoding='utf-8', newline='')
             ctx.write_text(CTX_STUB, encoding='utf-8', newline='')
             prefs.write_text(PREFS_STUB, encoding='utf-8', newline='')
             imp.write_text(IMPORTER_STUB, encoding='utf-8', newline='')
             runner.write_text(RUNNER, encoding='utf-8', newline='')
             classes = tmp / 'classes'
             classes.mkdir()
-            cmd = ['javac', '-encoding', 'UTF-8', '-d', str(classes), str(ctx), str(prefs), str(imp), str(runner)] + [str(s) for s in SRCS]
+            cmd = ['javac', '-encoding', 'UTF-8', '-d', str(classes), str(ctx), str(prefs), str(imp), str(picked), str(runner)] + [str(s) for s in SRCS]
             c = javarun.run(cmd, capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             work = tmp / 'work'
@@ -145,12 +157,12 @@ class ModRuntimeHomeJvmTest(unittest.TestCase):
 
 
 class ModRuntimeHomeWiringTest(unittest.TestCase):
-    def test_picked_nup_reflection_matches_picked_nup_signature(self):
+    def test_picked_nup_call_matches_picked_nup_signature(self):
         picked = (REPO / 'android/app/src/main/java/dev/nxnative/android/PickedNup.java').read_text(encoding='utf-8')
         runtime = (JAVA / 'mods/ModRuntime.java').read_text(encoding='utf-8')
-        self.assertIn('static boolean is(Context c, File f)', picked)
-        self.assertIn('dev.nxnative.android.PickedNup', runtime)
-        self.assertIn('getDeclaredMethod("is", Context.class, File.class)', runtime)
+        self.assertIn('public static boolean is(Context c, File f)', picked)
+        self.assertIn('public static boolean is(Context c, File f)', PICKED_STUB, 'the stand-in has the real signature')
+        self.assertIn('return dev.nxnative.android.PickedNup.is(c, f);', runtime)
 
 
 if __name__ == '__main__':

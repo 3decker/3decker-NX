@@ -3,7 +3,6 @@ package dev.peanuts.build;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -417,13 +416,10 @@ public final class NspDirect {
         Reader r = testReader;
         if (r != null) return r.read(spec, clean, maxBytes);
         try {
-            Class<?> cls = Class.forName(Importer.CLASS);
-            Method m = cls.getMethod("readRomfsFile", String.class, String.class, int.class);
-            byte[] data = (byte[]) m.invoke(null, spec, clean, maxBytes);
+            byte[] data = dev.peanuts.importer.Native.readRomfsFile(spec, clean, maxBytes);
             if (data == null && keysPath != null && new File(keysPath).isFile()) {
-                Method km = cls.getMethod("keys", String.class);
-                if (((Integer) km.invoke(null, keysPath)) == 0) {
-                    data = (byte[]) m.invoke(null, spec, clean, maxBytes);
+                if (dev.peanuts.importer.Native.keys(keysPath) == 0) {
+                    data = dev.peanuts.importer.Native.readRomfsFile(spec, clean, maxBytes);
                 }
             }
             return data;

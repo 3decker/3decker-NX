@@ -4,7 +4,7 @@ On the JVM (FirstImportJvmTest): the rules and the words, and the whole import t
 and a zip in, into the app's packs/<id> and into a build folder's <id>/pack (staged beside it), the old pack kept until the new one is in, a pack of another
 version or another game refused with nothing written, the Storage tab's import, a running game, another list entry on the same pack folder and an unfinished
 Prepare job refusing it, a picked pack folder let go, a dump folder the pack fits listed (ready to play) and one of another build refused. The upstream classes
-that need Android are stand-ins written here; the source checks below say that upstream's still have the names and parameters Upstream.java reflects on, and
+that need Android are stand-ins written here; the source checks below say that upstream's still have the names and parameters Upstream.java calls, and
 that Build still takes a pack it finds where the import puts it. The hand-over to Build: a real .nup (dm/tools/nup_pack.py of a dump made here, the profile's
 build in its update) put where Build writes it, and upstream's own PackFind and BuildCheck choose the imported pack for it, the way Folders.packFor does for
 Prepare; a .nup of another build gets none. Skipped without a JDK."""
@@ -38,7 +38,7 @@ public final class BuildConfig {
 }
 '''
 
-# Stand-ins for upstream's classes that need Android: each method has the parameters of upstream's (checked by Reflection.test_names); their state is public
+# Stand-ins for upstream's classes that need Android: each method has the parameters of upstream's (checked by Names.test_names); their state is public
 STUBS = {
     'android/content/Context.java': 'package android.content;\npublic abstract class Context {}\n',
     'android/util/Log.java': '''package android.util;
@@ -54,17 +54,17 @@ import java.util.ArrayList;
 import java.util.List;
 public final class Game {
     public static final List<Game> LIST = new ArrayList<>();
-    final String titleId, name, gameDir, packDir;
-    Game(String titleId, String name, String gameDir, String packDir) { this.titleId = titleId; this.name = name; this.gameDir = gameDir; this.packDir = packDir; }
-    static List<Game> load(Context c) { return new ArrayList<>(LIST); }
-    static Game put(Context c, Game g) { LIST.removeIf(x -> x.gameDir.equals(g.gameDir)); LIST.add(g); return g; }
+    public final String titleId, name, gameDir, packDir;
+    public Game(String titleId, String name, String gameDir, String packDir) { this.titleId = titleId; this.name = name; this.gameDir = gameDir; this.packDir = packDir; }
+    public static List<Game> load(Context c) { return new ArrayList<>(LIST); }
+    public static Game put(Context c, Game g) { LIST.removeIf(x -> x.gameDir.equals(g.gameDir)); LIST.add(g); return g; }
 }
 ''',
     'dev/nxnative/android/GameList.java': '''package dev.nxnative.android;
 import java.io.File;
 import java.io.IOException;
-final class GameList {
-    static boolean samePath(String a, String b) {
+public final class GameList {
+    public static boolean samePath(String a, String b) {
         if (a == null || b == null) return false;
         try { return new File(a).getCanonicalPath().equals(new File(b).getCanonicalPath()); } catch (IOException e) { return a.equals(b); }
     }
@@ -73,14 +73,14 @@ final class GameList {
     'dev/nxnative/android/PackUi.java': '''package dev.nxnative.android;
 public final class PackUi {
     public static boolean BUSY;
-    static synchronized boolean busy(String titleId) { return BUSY; }
+    public static synchronized boolean busy(String titleId) { return BUSY; }
 }
 ''',
     'dev/nxnative/android/SaveUi.java': '''package dev.nxnative.android;
 import android.content.Context;
 public final class SaveUi {
     public static boolean RUNNING;
-    static boolean gameRunning(Context c, Game g) { return RUNNING; }
+    public static boolean gameRunning(Context c, Game g) { return RUNNING; }
 }
 ''',
     'dev/nxnative/android/Folders.java': '''package dev.nxnative.android;
@@ -89,8 +89,8 @@ import java.util.HashMap;
 import java.util.Map;
 public final class Folders {
     public static final Map<String, String> PICKED = new HashMap<>();
-    static String pickedPack(Context a, String id) { return PICKED.get(id); }
-    static void pickedPack(Context a, String id, String path) { if (path == null) PICKED.remove(id); else PICKED.put(id, path); }
+    public static String pickedPack(Context a, String id) { return PICKED.get(id); }
+    public static void pickedPack(Context a, String id, String path) { if (path == null) PICKED.remove(id); else PICKED.put(id, path); }
 }
 ''',
     'dev/nxnative/android/Prefs.java': '''package dev.nxnative.android;
@@ -99,14 +99,14 @@ import java.util.HashMap;
 import java.util.Map;
 public final class Prefs {
     public static final Map<String, String> FOLDERS = new HashMap<>();
-    static String folder(Context c, String key) { return FOLDERS.get(key); }
-    static void folder(Context c, String key, String path) { if (path == null) FOLDERS.remove(key); else FOLDERS.put(key, path); }
+    public static String folder(Context c, String key) { return FOLDERS.get(key); }
+    public static void folder(Context c, String key, String path) { if (path == null) FOLDERS.remove(key); else FOLDERS.put(key, path); }
 }
 ''',
     'dev/nxnative/android/DumpCheck.java': '''package dev.nxnative.android;
 import java.io.File;
-final class DumpCheck {
-    static File workOf(File dump, String titleId) {
+public final class DumpCheck {
+    public static File workOf(File dump, String titleId) {
         File parent = dump.getAbsoluteFile().getParentFile();
         return new File(parent != null ? parent : dump, titleId + "-work");
     }
@@ -124,15 +124,15 @@ public final class Job {
     private final String state;
     private final File pack;
     private Job(String state, File pack) { this.state = state; this.pack = pack; }
-    static File fileOf(File work) { return new File(new File(work, "ondevice"), "job.json"); }
-    static File remembered(Context c) { return REMEMBERED; }
-    static Job read(File f) throws IOException {
+    public static File fileOf(File work) { return new File(new File(work, "ondevice"), "job.json"); }
+    public static File remembered(Context c) { return REMEMBERED; }
+    public static Job read(File f) throws IOException {
         String[] c = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).trim().split("\\t");
         if (c.length != 2) throw new IOException(f + " is not a job");
         return new Job(c[0], new File(c[1]));
     }
-    synchronized String state() { return state; }
-    synchronized File pack() { return pack; }
+    public synchronized String state() { return state; }
+    public synchronized File pack() { return pack; }
 }
 ''',
 }
@@ -148,8 +148,8 @@ def method(src, signature):
     return src[start:src.index('\n    }\n', start) + 6]
 
 
-class Reflection(unittest.TestCase):
-    """Upstream.java reaches upstream's package-private classes by name: each name and its parameters, as upstream's sources have them"""
+class Names(unittest.TestCase):
+    """Upstream.java calls upstream's classes directly: each name and its parameters, as upstream's sources have them (the stand-ins below copy them)"""
 
     def test_names(self):
         want = {
@@ -176,10 +176,11 @@ class Reflection(unittest.TestCase):
             for p in pats:
                 self.assertRegex(src, p, f'{f.name}: {p}')
 
-    def test_reflected_names_are_checked(self):
-        """Every class Upstream.java names is one test_names reads: a new reflective call comes with its check"""
+    def test_called_names_are_checked(self):
+        """Every class Upstream.java imports is one test_names reads: a new call comes with its check (and its stand-in, where it needs Android)"""
         up = text(OWN / 'pack/Upstream.java')
-        named = set(re.findall(r'k\("(\w+)"\)', up))
+        self.assertNotIn('java.lang.reflect', up)
+        named = set(re.findall(r'^import dev\.nxnative\.android\.(\w+);', up, re.M))
         self.assertEqual(named, {'PackZip', 'SaveStore', 'Pack', 'BuildCheck', 'PackUi', 'SaveUi', 'Game', 'GameList', 'Folders', 'Prefs', 'DumpCheck', 'Job'})
 
     def test_stubs_match(self):
@@ -188,7 +189,7 @@ class Reflection(unittest.TestCase):
             if not rel.startswith('dev/'):
                 continue
             real = text((OND if rel.endswith(('DumpCheck.java', 'Job.java')) else UP) / Path(rel).name)
-            for sig in re.findall(r'^\s*((?:static |synchronized )+[\w<>]+ \w+\([^)]*\))', src, re.M):
+            for sig in re.findall(r'^\s*(?:public )?((?:static |synchronized )+[\w<>]+ \w+\([^)]*\))', src, re.M):
                 self.assertIn(sig.strip(), real, f'{rel}: {sig.strip()}')
 
 
@@ -294,7 +295,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('public static void packImportPick(Context c, String pick) { put(c, "pack_import_pick", pick); }', prefs)
 
     def test_no_upstream_file_changed_for_it(self):
-        """The feature reaches upstream only through reflection: no upstream source names it"""
+        """The feature calls upstream; no upstream source names it"""
         for f in list(UP.glob('*.java')) + list(OND.glob('*.java')):
             src = text(f)
             self.assertNotIn('PackImport', src, f.name)

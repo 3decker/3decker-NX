@@ -346,9 +346,8 @@ public final class BuildService extends Service {
     private String policy(String was, long hotMs) {
         boolean override = heatGoOn || heatGoOnRemembered();
         try {   // hotMs: how long the heat wait has lasted, for the pause's cool-down (PackPolicy.COOL_MS, #803)
-            return (String) Upstream.call(Upstream.k("PackPolicy"), null, "reason", new Class<?>[] {int.class, boolean.class, int.class, String.class, boolean.class, long.class},
-                    batteryPct, charging, thermal, was, override, hotMs);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return Upstream.packPolicyReason(batteryPct, charging, thermal, was, override, hotMs);
+        } catch (RuntimeException e) {
             if (!policyBroken) { policyBroken = true; Log.w(TAG, "queue: the packer's pause rule cannot be read (" + e + "): the queue does not wait for heat or the battery"); }
             return null;
         }
@@ -357,8 +356,8 @@ public final class BuildService extends Service {
     /** Whether Go on anyway lifts this heat wait (PackPolicy.canOverride: not at CRITICAL or worse) */
     private boolean canGoOn() {
         try {
-            return Boolean.TRUE.equals(Upstream.call(Upstream.k("PackPolicy"), null, "canOverride", new Class<?>[] {String.class, int.class}, "thermal", thermal));
-        } catch (ReflectiveOperationException | RuntimeException e) { return false; }
+            return Upstream.packPolicyCanOverride("thermal", thermal);
+        } catch (RuntimeException e) { return false; }
     }
 
     /**
@@ -431,9 +430,8 @@ public final class BuildService extends Service {
     /** The packer's Pause for the job this game prepares (as its notification's Pause): its job is kept, the game's Resume goes on with it */
     private void pausePacker() {
         try {
-            Class<?> s = Upstream.k("PackService");
-            startService(new Intent(this, s).setAction(Upstream.str(Upstream.getStatic(s, "ACTION_PAUSE"))).putExtra(Upstream.str(Upstream.getStatic(s, "EXTRA_FROM")), "launcher"));
-        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "the packer's pause: " + e); }
+            startService(Upstream.packPause(this, "launcher"));
+        } catch (RuntimeException e) { Log.w(TAG, "the packer's pause: " + e); }
     }
 
     /** The partial wake lock: held while a game builds and while the queue waits for heat or a game, so the screen can be off all night; not while it waits for a charger */
@@ -616,15 +614,11 @@ public final class BuildService extends Service {
     }
 
     private String shadersNotMade(BuildRequest r, File dump) {
-        try {
-            File work = Upstream.workOf(dump, r.titleId);
-            long[] f = RuntimeShaders.failed(Upstream.jobFileOf(work));
-            if (f[0] <= 0) return "";
-            Log.w(TAG, "shaders: " + f[0] + " of " + f[1] + " of " + name + "'s shaders are not in its library");
-            return String.format(java.util.Locale.ROOT, " %,d of its %,d shaders could not be made, so some effects may not show. Its build log lists them.", f[0], f[1]);
-        } catch (ReflectiveOperationException e) {
-            return "";
-        }
+        File work = Upstream.workOf(dump, r.titleId);
+        long[] f = RuntimeShaders.failed(Upstream.jobFileOf(work));
+        if (f[0] <= 0) return "";
+        Log.w(TAG, "shaders: " + f[0] + " of " + f[1] + " of " + name + "'s shaders are not in its library");
+        return String.format(java.util.Locale.ROOT, " %,d of its %,d shaders could not be made, so some effects may not show. Its build log lists them.", f[0], f[1]);
     }
 
     /**
@@ -642,7 +636,7 @@ public final class BuildService extends Service {
                 org.json.JSONObject steps = o.optJSONObject("steps"), sh = steps == null ? null : steps.optJSONObject("shaders");
                 if (sh != null && jf.lastModified() >= since) shaders = Math.max(0, sh.optLong("total", 0));
             }
-        } catch (ReflectiveOperationException | IOException | org.json.JSONException e) {
+        } catch (IOException | org.json.JSONException e) {
             Log.w(TAG, "peanuts cracked: the build's job is not readable: " + e);
         }
         dev.peanuts.ui.Cracked.built(this, r.titleId, version < 0 ? null : "v" + version, shaders);
@@ -658,7 +652,7 @@ public final class BuildService extends Service {
             String t = BuildReuse.text(BuildReuse.read(logs, runStart), (System.currentTimeMillis() - runStart) / 1000);
             if (!t.isEmpty()) log("reused:" + t);
             return t;
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (RuntimeException e) {
             return "";
         }
     }
@@ -671,7 +665,7 @@ public final class BuildService extends Service {
             String why = ReuseCheck.start(this, jobFile, r.titleId);
             if (why == null) log("reuse check: the full check of the kept shaders starts in the background (a game that starts stops it)");
             else if (!why.equals("nothing due")) log("reuse check: later (" + why + ")");
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (RuntimeException e) {
             log("reuse check: " + e);
         }
     }
@@ -701,7 +695,7 @@ public final class BuildService extends Service {
                 File work = Upstream.workOf(dump, r.titleId);
                 BuildLogShare.remember(this, r.titleId, work);
                 log("work folder: " + work);
-            } catch (ReflectiveOperationException | RuntimeException e) { log("work folder: unknown (" + e + ")"); }
+            } catch (RuntimeException e) { log("work folder: unknown (" + e + ")"); }
             if (cancelled) throw new BuildListener.Failure("Build cancelled.", BuildListener.CANCELLED);
             // The storage check before Prepare: no pack is made in less than MIN_PACK_FREE, and a build that ran out of space part way would leave its files
             // for the next game of the queue to run out on as well
@@ -1162,7 +1156,7 @@ public final class BuildService extends Service {
                 File jf = Upstream.jobFileOf(Upstream.workOf(nup, id));
                 if (jf.isFile()) packs.add(Upstream.jobPack(Upstream.jobRead(jf)));
             } catch (ReflectiveOperationException | RuntimeException e) { /* no job, or one of another format: the pack below is enough */ }
-            try { packs.add(Upstream.packFor(this, nup, id)); } catch (ReflectiveOperationException | RuntimeException e) { /* no pack found */ }
+            try { packs.add(Upstream.packFor(this, nup, id)); } catch (RuntimeException e) { /* no pack found */ }
         }
         for (File p : packs) {
             try { if (p != null && PackNote.markStale(p)) log("import: the pack " + p + " is of the old game file: its shaders are made again"); }
@@ -1211,14 +1205,7 @@ public final class BuildService extends Service {
      * and the job is run again from its split; the pack of the second run is returned (the same folder)
      */
     private File stepRuntimeShaders(BuildRequest r, File dump, File pack) throws IOException {
-        File work, jobFile;
-        try {
-            work = Upstream.workOf(dump, r.titleId);
-            jobFile = Upstream.jobFileOf(work);
-        } catch (ReflectiveOperationException e) {
-            log("runtime shaders: " + e);
-            return pack;
-        }
+        File work = Upstream.workOf(dump, r.titleId), jobFile = Upstream.jobFileOf(work);
         int need = RuntimeShaders.missing(jobFile);
         if (!jobFile.isFile()) return pack;
         boolean runtime;

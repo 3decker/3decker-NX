@@ -38,7 +38,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (read == null) { run = null; ready = false; }', hold, 'a game without local play starts plainly')
 
     def test_the_launcher_makes_the_player_id_before_every_start(self):
-        launch = body(src(APP / 'main/java/dev/nxnative/android/MainActivity.java'), '    void launch(Game card) {')
+        launch = body(src(APP / 'main/java/dev/nxnative/android/MainActivity.java'), '    public void launch(Game card) {')
         self.assertLess(launch.index('dev.peanuts.play.PlayMode.launching(this, card.titleId);'), launch.index('if (needAccess('), 'first thing')
         self.assertIn('        LocalStart.launching(a);\n', body(src(APP / 'main/java/dev/peanuts/play/PlayMode.java'), '    public static void launching(Activity a, String titleId) {'))
         self.assertIn('public static void launching(Context c) { playerId(c, PlayerId.FIRST); }', src(LOCAL / 'LocalStart.java'))
@@ -91,10 +91,16 @@ class Jvm(unittest.TestCase):
     def test_local_game(self):
         srcs = [TEST] + [LOCAL / f for f in ('LocalGame.java', 'RoomBrowser.java', 'RoomTxt.java', 'RoomCode.java', 'RoomState.java', 'RoomCompat.java')]
         with tempfile.TemporaryDirectory() as d:
-            c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-implicit:none', '-sourcepath', str(APP / 'main/java'), '-cp', str(jar()),
-                                '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
+            # RoomBrowser.profileName reads upstream's Profile, which needs the generated BuildConfig: a stub of it on the source path
+            stub = Path(d) / 'stub/dev/nxnative/android'
+            stub.mkdir(parents=True)
+            (stub / 'BuildConfig.java').write_text('package dev.nxnative.android;\npublic final class BuildConfig {\n    public static final String NX_PROFILES = "";\n}\n', encoding='utf-8', newline='')
+            out = Path(d) / 'classes'
+            out.mkdir()
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-implicit:none', '-sourcepath', os.pathsep.join([str(APP / 'main/java'), str(Path(d) / 'stub')]),
+                                '-cp', str(jar()), '-d', str(out)] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = javarun.run(['java', '-cp', d + os.pathsep + str(jar()), 'dev.peanuts.local.LocalGameJvmTest'], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(out) + os.pathsep + str(jar()), 'dev.peanuts.local.LocalGameJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
