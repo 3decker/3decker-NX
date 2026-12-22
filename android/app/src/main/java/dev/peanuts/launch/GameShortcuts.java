@@ -34,9 +34,11 @@ public final class GameShortcuts {
 
     static String id(String titleId) { return "game-" + titleId.toUpperCase(Locale.ROOT); }
 
-    /** The intent a pinned or dynamic shortcut for the title runs: an explicit class name, so only this app's own activity ever answers it */
+    /** The intent a pinned or dynamic shortcut for the title runs: an explicit class name, so only this app's own activity ever answers it. 3DECKER-NX: through
+     *  ShortcutLaunch (key "s1-" and the title ID, ShortcutKeys.switchKey), which says when another console's game runs (one game at a time) and then hands
+     *  the title ID to FrontendLaunch as before; a shortcut pinned by an earlier version names FrontendLaunch itself and still works */
     static Intent intent(Context c, String titleId) {
-        return new Intent(Intent.ACTION_MAIN).setClassName(c.getPackageName(), "dev.nxnative.android.FrontendLaunch").putExtra("title_id", titleId.toUpperCase(Locale.ROOT));
+        return new Intent(Intent.ACTION_MAIN).setClassName(c.getPackageName(), "dev.nxnative.android.ShortcutLaunch").putExtra("key", "s1-" + titleId.toUpperCase(Locale.ROOT));
     }
 
     public static boolean supported(Context c) {
@@ -113,8 +115,11 @@ public final class GameShortcuts {
     /** The whole cover in the part of an adaptive icon a launcher shows, on its own average colour (ShortcutArt), else a letter tile on banana yellow (upstream
      *  Shortcuts.icon's look, kept the same) */
     private static Icon icon(Context c, String name, Bitmap cover) {
-        return cover != null ? Icon.createWithAdaptiveBitmap(framed(cover)) : letterIcon(c, name);
+        return cover != null ? coverIcon(cover) : letterIcon(c, name);
     }
+
+    /** 3DECKER-NX: a cover as a shortcut's adaptive icon, framed as a Switch game's (ConsoleShortcuts: every other console's game) */
+    public static Icon coverIcon(Bitmap cover) { return Icon.createWithAdaptiveBitmap(framed(cover)); }
 
     // Not cropped and full-bleed any more: a launcher shows only the middle 72 of 108 dp, so a tall cover showed about half of itself, zoomed in (issue #258)
     private static Bitmap framed(Bitmap src) {

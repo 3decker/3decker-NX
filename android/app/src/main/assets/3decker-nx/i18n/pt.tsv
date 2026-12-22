@@ -5438,3 +5438,9 @@ This file could not be read as a Nintendo 64 game.	Não foi possível ler este a
 The Nintendo 64 emulator stopped (error {}).	O emulador de Nintendo 64 parou (erro {}).
 Nintendo 64 needs a Turnip GPU driver on this phone: with the phone's own driver the picture stays black. Install one in Settings › GPU driver › Add a driver, then open the game again.	O Nintendo 64 precisa de um driver de GPU Turnip neste celular: com o driver do próprio celular a imagem fica preta. Instale um em Configurações › Driver de GPU › Adicionar um driver e abra o jogo de novo.
 Nintendo 64 is a test version that runs on Vulkan, and it has only been tried on Adreno GPUs with Turnip. On this phone the picture may stay black.	O Nintendo 64 é uma versão de teste que roda em Vulkan e só foi testada em GPUs Adreno com Turnip. Neste celular a imagem pode ficar preta.
+# 3DECKER-NX: home-screen shortcuts for every console (ShortcutLaunch, AllGamesActivity)
+A game is running	Um jogo está aberto
+A {} game is running. Close it first, then use the shortcut again. One game runs at a time.	Um jogo de {} está aberto. Feche-o primeiro e depois use o atalho de novo. Só se joga um jogo por vez.
+Go back to the game	Voltar ao jogo
+This version of the app cannot play that console's games. Install the version that has it, then add the shortcut again.	Esta versão do app não consegue jogar os jogos desse console. Instale a versão que o tem e depois adicione o atalho de novo.
+The game this shortcut starts is not where it was: it was moved or deleted, or its folder was taken off the list. Find it here, hold it and tap Add to home screen to make the shortcut again.	O jogo que este atalho inicia não está mais onde estava: foi movido ou apagado, ou a pasta dele saiu da lista. Encontre-o aqui, mantenha pressionado e toque em Adicionar à tela inicial para criar o atalho de novo.

@@ -233,9 +233,12 @@ final class OtherGames {
     }
 
     /** The game started straight in its emulator (each in its own process, as from its own list) */
-    static void start(Activity a, Game g) {
+    static void start(Activity a, Game g) { start(a, g, 0); }
+
+    /** The same, with flags for the emulator's screen (ShortcutLaunch: a task of its own); 3DECKER-NX: the sheet shown instead of a start, else null */
+    static android.app.Dialog start(Activity a, Game g, int flags) {
         if (GameArt.gbaVirtualConsole(a, g)) {   // the 3DS emulator stops these at once ("a GBA title"): say why instead
-            new dev.peanuts.ui.Sheet(a)
+            return new dev.peanuts.ui.Sheet(a)
                     .setTitle(g.name)
                     .setMessage(Lang.pick(a,
                             "This is a Game Boy Advance game from the 3DS Virtual Console. The 3DS emulator cannot play those yet.",
@@ -243,7 +246,6 @@ final class OtherGames {
                             "Este é um jogo de Game Boy Advance do Virtual Console do 3DS. O emulador de 3DS ainda não consegue jogá-los."))
                     .setPositiveButton(Lang.pick(a, "OK", "Entendido", "Entendi"), null)
                     .show();
-            return;
         }
         try {
             Intent i = new Intent();
@@ -275,11 +277,13 @@ final class OtherGames {
                     android.os.Parcelable whole = azaharGame(g.azahar);
                     if (whole != null) i.putExtra("game", whole);   // as Azahar's own list starts it: a .cia it plays without installing needs its Game, not only its file
             }
+            i.addFlags(flags);
             i.putExtra("tdx_name", g.name);   // the game's name for its pause menu's Report this game (EmuMenus, Cemu's patch); never sent with the path
             AllGamesPlay.starting(a.getApplicationContext(), g.console + ":" + g.path);   // when it was played, and for how long (All consoles)
             a.startActivity(i);
         } catch (RuntimeException e) {
             dev.peanuts.ui.Toasts.makeText(a, Lang.pick(a, "Could not start it", "No se pudo iniciar") + ": " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
+        return null;
     }
 }

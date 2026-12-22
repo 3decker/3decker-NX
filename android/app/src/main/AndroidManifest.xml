@@ -230,6 +230,13 @@
                 <data android:mimeType="application/javascript" />
             </intent-filter>
         </activity>
+        <!-- 3DECKER-NX: every game's home-screen shortcut (ShortcutLaunch, ConsoleShortcuts): not exported, a pinned shortcut starts as this app; only its sheets show -->
+        <activity
+            android:name=".ShortcutLaunch"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Banana.Share" />
         <!-- Consoles › All consoles: every game on one page, with covers (AllGamesActivity) -->
         <activity
             android:name=".AllGamesActivity"

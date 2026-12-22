@@ -49,7 +49,8 @@ import java.util.Set;
  */
 public final class AllGamesActivity extends Activity {
     static final String SWITCH = "switch", SWITCH2 = "switch2", FAVORITES = "favorites";
-    private static final String SORT = "sort", RECENT = "recent", AZ = "az", OPEN_HERE = "open_here", ORDER = "console_order", CONSOLE = "tdx_console";
+    private static final String SORT = "sort", RECENT = "recent", AZ = "az", OPEN_HERE = "open_here", ORDER = "console_order";
+    static final String CONSOLE = "tdx_console";   // 3DECKER-NX: also ShortcutLaunch's, for a shortcut whose game is gone
 
     /** Settings › Console order: the consoles in the player's order (ConsoleSwipe) */
     static List<String> consoleOrder(android.content.Context c) { return ConsoleSwipe.order(prefs(c).getString(ORDER, null)); }
@@ -241,8 +242,38 @@ public final class AllGamesActivity extends Activity {
         frame.addView(addButton(), addPlace());
         scan();
         if (saved == null && getIntent().getBooleanExtra(ADD, false)) pickAny();   // Home's Consoles sheet: All consoles › Add games
-        if (saved == null && OtherGames.GBA.equals(start) && Gba.folders(this).isEmpty()) Gba.foldersSheet(this, PICK_GBA, this::scan);   // no folder yet: where the games are
-        if (saved == null && OtherGames.NDS.equals(start) && Nds.folders(this).isEmpty()) Nds.foldersSheet(this, PICK_NDS, this::scan);
+        if (saved == null && OtherGames.GBA.equals(start) && Gba.folders(this).isEmpty() && !getIntent().hasExtra(ShortcutLaunch.GONE)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // no folder yet: where the games are
+        if (saved == null && OtherGames.NDS.equals(start) && Nds.folders(this).isEmpty() && !getIntent().hasExtra(ShortcutLaunch.GONE)) Nds.foldersSheet(this, PICK_NDS, this::scan);
+        if (saved == null && getIntent().hasExtra(ShortcutLaunch.GONE)) shortcutGone(getIntent().getStringExtra(ShortcutLaunch.GONE), getIntent().getStringExtra(ShortcutLaunch.GONE_WHY));
+    }
+
+    /** 3DECKER-NX: a home-screen shortcut whose game is gone (ShortcutLaunch) opened this page: why, and how to make it again */
+    private void shortcutGone(String name, String why) {
+        String msg = ShortcutLaunch.WHY_NO_CONSOLE.equals(why)
+                ? Lang.any(this, "This version of the app cannot play that console's games. Install the version that has it, then add the shortcut again.")
+                : Lang.any(this, "The game this shortcut starts is not where it was: it was moved or deleted, or its folder was taken off the list. Find it here, hold it and tap Add to home screen to make the shortcut again.");
+        new dev.peanuts.ui.Sheet(this).setTitle(name == null || name.isEmpty() ? Lang.any(this, "Cannot start the game") : name)
+                .setMessage(msg).setPositiveButton(Lang.any(this, "OK"), null).show();
+    }
+
+    /** 3DECKER-NX: Add to home screen for any console's game (ConsoleShortcuts); the cover as the tile shows it, else found now (off the UI thread), else the console's symbol */
+    private void addShortcut(Item it) {
+        Bitmap have = it.picture;
+        new Thread(() -> {
+            Bitmap cover = have;
+            try {
+                if (cover == null && it.sw != null) cover = SwitchGamesPort.cover(it.sw.titleId);
+                else if (cover == null && it.s2 != null) cover = s2Picture(it.s2);
+                else if (cover == null && it.other != null) cover = GameArt.picture(getApplicationContext(), it.other, GameArt.facts(getApplicationContext(), it.other), tilePx);
+            } catch (RuntimeException e) { cover = null; }
+            Bitmap c = cover;
+            runOnUiThread(() -> {
+                if (gone) return;
+                if (it.sw != null) ConsoleShortcuts.pinSwitch(this, it.sw.titleId, it.name, c);
+                else if (it.s2 != null) ConsoleShortcuts.pinSwitch2(this, it.s2.titleId, it.name, c);
+                else ConsoleShortcuts.pinOther(this, it.other, c);
+            });
+        }, "all-games-shortcut").start();
     }
 
     // ---- 3DECKER-NX: Add game here: one button for every console; the file says which console it is for ----
@@ -629,8 +660,11 @@ public final class AllGamesActivity extends Activity {
         boolean plays = dev.peanuts.PeanutsPrefs.tapPlays(this);   // 3DECKER-NX: the hold offers what the tap does not (tap())
         if (plays) labels.add(es() ? "Página del juego" : "Game page");
         else labels.add(Lang.any(this, "Play"));
+        boolean pin = ConsoleShortcuts.supported(this);   // 3DECKER-NX: a home-screen shortcut for any console's game (report #284)
+        if (pin) labels.add("🏠 " + Lang.any(this, "Add to home screen"));
         new dev.peanuts.ui.Sheet(this).setTitle(it.name).setItems(labels.toArray(new String[0]), (d, w) -> {
             if (w == 0) favorite(it, !fav);
+            else if (w == 2) addShortcut(it);
             else if (!plays) open(it);
             else if (it.sw != null) SwitchGamesPort.open(this, it.sw.titleId);
             else tapPage(it);
@@ -768,6 +802,12 @@ public final class AllGamesActivity extends Activity {
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sl.topMargin = Ui.dp(this, 8);
         box.addView(star, sl);
+        if (ConsoleShortcuts.supported(this)) {   // 3DECKER-NX: report #284
+            Button home = Ui.button(this, Lang.any(this, "Add to home screen"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); addShortcut(it); });
+            LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            hl.topMargin = Ui.dp(this, 8);
+            box.addView(home, hl);
+        }
         Button set = Ui.button(this, Lang.any(this, "Emulator settings"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); emulatorSettings(it.console); });
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         el.topMargin = Ui.dp(this, 8);

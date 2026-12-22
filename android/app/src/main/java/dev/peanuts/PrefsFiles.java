@@ -16,6 +16,8 @@ public final class PrefsFiles {
     public static final String GAMES = "games";
     /** GameArt, AllGamesActivity: All consoles' sort, favourites and cover downloads */
     public static final String ALL_GAMES = "all_games";
+    /** ConsoleShortcuts, ShortcutLaunch: what each home-screen shortcut of another console's game starts (its place, kept here and never in the shortcut) */
+    public static final String CONSOLE_SHORTCUTS = "console_shortcuts";
     /** BundledDrivers: which bundled drivers were installed */
     public static final String BUNDLED_DRIVERS = "bundled_drivers";
     /** FollowUp: report follow-ups already shown */
