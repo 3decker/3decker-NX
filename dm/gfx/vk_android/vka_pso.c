@@ -1030,9 +1030,8 @@ static int gate_thermal_hot(void) {
     int st = vka_thermal_status();
     if (st < 0) { if (!atomic_exchange(&said_na, 1)) VLOG("thermal guard (DM_VK_THERMAL_BG=%d): this Android has no thermal status (AThermal, Android 11+): background compiles are not held", thr); return 0; }
     int hot = st >= thr, w = atomic_exchange(&was, hot);
-    if (hot != w && (w >= 0 || hot))
-        VLOG(hot ? "thermal guard (DM_VK_THERMAL_BG=%d): thermal status %d: background shader compiles (prewarm, optimizer) one at a time, 50 ms apart; the frame's compiles go on"
-                 : "thermal guard (DM_VK_THERMAL_BG=%d): thermal status %d: background shader compiles as before", thr, st);
+    if (hot != w && hot) VLOG("thermal guard (DM_VK_THERMAL_BG=%d): thermal status %d: background shader compiles (prewarm, optimizer) one at a time, 50 ms apart; the frame's compiles go on", thr, st);
+    else if (hot != w && w >= 0) VLOG("thermal guard (DM_VK_THERMAL_BG=%d): thermal status %d: background shader compiles as before", thr, st);
     return hot;
 }
 // frame: a compile a draw waits for (an asynchronous thread's); heavy: its shader is in the .heavy list. Returns the token gate_leave takes (-1: not gated)
