@@ -419,21 +419,24 @@ static void thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {
    makes and, 20 s, 1, 3 and 10 min in, how much of each it has touched; DM_A32_HEAP_CAP=<name>:<MB>[,...] makes the named heaps smaller, only when the heap region is
    below 1,696 MB (the [RED] line's phones), so the rest heaps get what they need. Through an entry hook of sead::ExpHeap::create's forwarder (a32_module_hook), for the
    builds below only ---- */
-/* fit, fit_floor: the heap DM_A32_HEAP_FIT=1 (the profile's option) makes smaller by what the region lacks of 1,696 MB, and the least it may have */
+/* fit, fit_floor: the heaps DM_A32_HEAP_FIT=1 (the profile's option) makes smaller, in this order, by what the region lacks of 1,760 MB, and the least each may have */
 /* try_alloc, w_try: ExpHeap::tryAlloc(this, size, alignment) (the vtable's +0x18), whose first word is push {r4-r11, lr}: hooked to log the allocations that fail */
-typedef struct { const char *module, *build, *game; uint32_t fwd, body, w_fwd, w_fwd2, w_body; const char *fit; uint32_t fit_floor, try_alloc, w_try; } heap_create_site;
+typedef struct { const char *module, *build, *game; uint32_t fwd, body, w_fwd, w_fwd2, w_body; const char *fit[2]; uint32_t fit_floor[2], try_alloc, w_try; } heap_create_site;
 static const heap_create_site k_heap_create[] = {
     /* New Super Mario Bros. U Deluxe 1.0.2: sead::ExpHeap::create(size, name, parent, alignment, direction, enable_lock) at main+0x8f5d68 and its forwarder at
        main+0x8f5d44 (push {fp, lr}; sub sp, sp, #8; the two stack arguments copied; bl; ...), which 63 of its 69 calls use (SoundHeap at main+0x23698).
        SoundHeap (360 MB) holds SoundHeapSub, made with SoundHeap's free size less 10 MB (main+0x8072a0), into which the sound system loads Sound.bfsar's data (the file is
        338 MiB). Galaxy Z Fold6, 2026-12-22, DM_A32_HEAP_MB=1568 and SoundHeap at 224 MB: SoundHeapSub 214 MB, 211 MB of it touched in 3 min, title and demo levels at 60 fps,
-       no crash. 224 MB is the floor: the least run. The course caches (CourseSelectCacheMgr 180 MB, CourseCacheMgr 70 MB) were not touched there, but what they must hold
-       was not read, so they stay */
-    {"main", "aee6dccc06d9c05b42061e2019123a61", "New Super Mario Bros. U Deluxe 1.0.2", 0x8f5d44, 0x8f5d68, 0xE92D4800u, 0xE24DD008u, 0xE92D4BF0u, "SoundHeap", 224u << 20,
+       no crash. 224 MB is the floor: the least run. CourseCacheMgr (70 MB, made again for each course, main+0x81af40) gets the course and its actors' resources from a
+       "loadThread" (main+0x81b070: the "%d-%d" course file, then each layer's actors through main+0x817728). At 1,546 MB the rest still ran out (TaskHeap, 60 s); with
+       CourseCacheMgr at 24 MB the demo ran 10 min over several courses with no failed allocation. What the loader does when its heap is full was not read: 24 MB is the
+       floor measured, not proven for every course. CourseSelectCacheMgr (180 MB) stays: not read */
+    {"main", "aee6dccc06d9c05b42061e2019123a61", "New Super Mario Bros. U Deluxe 1.0.2", 0x8f5d44, 0x8f5d68, 0xE92D4800u, 0xE24DD008u, 0xE92D4BF0u, {"SoundHeap", "CourseCacheMgr"}, {224u << 20, 24u << 20},
      0x8f682c, 0xE92D4FF0u},   /* ExpHeap's vtable at main+0xc5c8b8 (the GOT slot main+0xc798fc, ExpHeap::create stores it) */
 };
 enum { HOOK_SLOT0 = 0x3FC0, HEAPS_MAX = 512, CAPS_MAX = 16 };   /* the hooks' bridge addresses: bridge_lo + 0xFF00 on, below stop_pc (bind keeps the slots under them) */
 static uint32_t g_heap_body, g_heap_region; static const heap_create_site *g_heap_site; static int g_heap_fit;
+static uint32_t g_fit_size[2];   /* each fit heap's size as first asked (0 until then): a later heap's cut is what the earlier ones' floors leave */
 static struct { char name[48]; uint32_t at, size, asked; } g_heaps[HEAPS_MAX];
 static _Atomic int g_nheaps; static int g_heap_log;
 static struct { char name[48]; uint32_t bytes; } g_caps[CAPS_MAX]; static int g_ncaps;
@@ -449,20 +452,28 @@ static uint32_t heap_cap(const char *name, uint32_t size, const char **why) {
     *why = "";
     if (!size) return size;
     if (g_heap_region >= HEAP_ENOUGH) {
-        if (g_heap_fit && g_heap_site && !strcmp(name, g_heap_site->fit))
+        if (g_heap_fit && g_heap_site && !strcmp(name, g_heap_site->fit[0]))
             LOG("a32: heap %s left at %u MB (DM_A32_HEAP_FIT): the heap region is %u MB, enough", name, size >> 20, g_heap_region >> 20);
         return size;
     }
     for (int i = 0; i < g_ncaps; i++) if (!strcmp(g_caps[i].name, name)) { *why = "DM_A32_HEAP_CAP"; return g_caps[i].bytes < size ? g_caps[i].bytes : size; }   /* the manual cap wins */
-    if (g_heap_fit && g_heap_site && !strcmp(name, g_heap_site->fit)) {
+    for (int f = 0; g_heap_fit && g_heap_site && f < 2; f++) {
+        if (!g_heap_site->fit[f] || strcmp(name, g_heap_site->fit[f])) continue;
         /* cut towards 1,760 MB, not the 1,696 MB gate: a 1,568 MB region with SoundHeap at 232 MB (1,696 MB as it were) crashed 80 s into the demo, at 224 MB it ran 3 min */
-        uint32_t cut = (HEAP_WANT - g_heap_region + 0x1FFFFFu) & ~0x1FFFFFu, want = size > cut ? size - cut : 0;
-        if (want < g_heap_site->fit_floor) want = g_heap_site->fit_floor;
+        uint32_t cut = (HEAP_WANT - g_heap_region + 0x1FFFFFu) & ~0x1FFFFFu, earlier = 0;
+        if (!g_fit_size[f]) g_fit_size[f] = size;
+        for (int e = 0; e < f; e++) {   /* what the heaps before it gave (their whole cut down to the floor, as asked the first time) */
+            uint32_t sz = g_fit_size[e], fl = g_heap_site->fit_floor[e];
+            earlier += sz > fl ? sz - fl : 0;
+        }
+        uint32_t left = cut > earlier ? cut - earlier : 0, want = size > left ? size - left : 0;
+        if (want < g_heap_site->fit_floor[f]) want = g_heap_site->fit_floor[f];
         if (want > size) want = size;
         *why = "DM_A32_HEAP_FIT";
-        LOG("%sa32: DM_A32_HEAP_FIT: the heap region is %u MB, %u MB short of 1,760 MB: %s %u MB instead of %u MB (at least %u MB)%s", size - want < cut ? "[RED] " : "",
-            g_heap_region >> 20, cut >> 20, name, want >> 20, size >> 20, g_heap_site->fit_floor >> 20,
-            size - want < cut ? "; the rest of the shortfall stays, the game may still run out" : "");
+        int last = f == 1 || !g_heap_site->fit[f + 1];
+        LOG("%sa32: DM_A32_HEAP_FIT: the heap region is %u MB, %u MB short of 1,760 MB (%u MB of it from the heaps before): %s %u MB instead of %u MB (at least %u MB)%s",
+            last && size - want < left ? "[RED] " : "", g_heap_region >> 20, cut >> 20, earlier >> 20, name, want >> 20, size >> 20, g_heap_site->fit_floor[f] >> 20,
+            last && size - want < left ? "; the rest of the shortfall stays, the game may still run out" : "");
         return want;
     }
     return size;
@@ -557,9 +568,9 @@ static void heap_hooks_install(void) {
                     g_try_alloc = m->base + h->try_alloc;
                 else LOG("[RED] a32: DM_A32_HEAP_*: ExpHeap::tryAlloc at %s+%#x not hooked: failed allocations are not logged", h->module, h->try_alloc);
             }
-            LOG("a32: sead::ExpHeap::create hooked at %s+%#x (%s): heap log %s, %d heap caps (DM_A32_HEAP_CAP=%s), fit %s (DM_A32_HEAP_FIT: %s, at least %u MB), "
+            LOG("a32: sead::ExpHeap::create hooked at %s+%#x (%s): heap log %s, %d heap caps (DM_A32_HEAP_CAP=%s), fit %s (DM_A32_HEAP_FIT: %s at least %u MB, then CourseCacheMgr), "
                 "applied only while the heap region (%u MB) is below 1,696 MB; failed allocations %s", h->module, h->fwd, h->game, g_heap_log ? "on" : "off", g_ncaps, cp ? cp : "",
-                g_heap_fit ? "on" : "off", h->fit, h->fit_floor >> 20, g_heap_region >> 20, g_try_alloc ? "logged" : "not logged");
+                g_heap_fit ? "on" : "off", h->fit[0], h->fit_floor[0] >> 20, g_heap_region >> 20, g_try_alloc ? "logged" : "not logged");
             pthread_t th;
             if (g_heap_log && !pthread_create(&th, NULL, heap_log_thread, NULL)) pthread_detach(th);
             return;

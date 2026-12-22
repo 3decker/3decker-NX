@@ -843,3 +843,8 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   `DM_A32_HEAP_LOG`, `ExpHeap::tryAlloc` (`main+0x8f682c`, the vtable's +0x18) is hooked too: it runs through the host (its `push` done there, then on from its second
   word) and a null result is a `[RED] a32: heap <name> could not give <KB>` line, so a field log names the heap that ran out. Such a crash on a short region (`heap32`
   with `a32: the crash is in a host function the game called`) is `crash-a32-heap-short` now, not `crash-host`. `DM_A32_HEAP_MB` takes 2 MB steps.
+- **CourseCacheMgr too (2026-12-22):** at 1,546 MB with SoundHeap at 224 MB the failed-allocation line named the heap: `TaskHeap could not give 3840 KB` 60 s in,
+  then the crash. With `CourseCacheMgr` (70 MB, made again for each course; its `loadThread`, `main+0x81b070`, loads the course file and each layer's actors' resources
+  into it) at 24 MB the demo ran 10 min over several courses at 60 fps with no failed allocation. `DM_A32_HEAP_FIT` now cuts `SoundHeap` to its floor first, then
+  `CourseCacheMgr` down to 24 MB: on every reported region (1,546-1,578 MB) both end at their floors. What the loader does with a full heap was not read, so 24 MB is a
+  measured floor for the demo's courses, not a proof for every course.
