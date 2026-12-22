@@ -181,10 +181,11 @@ class Workflow(unittest.TestCase):
     def test_nothing_of_the_pull_request_runs(self):
         self.assertNotIn('${{', SCRIPT, 'values reach the script as environment variables only')
         self.assertNotIn('pull_request.head', LANE, 'the job that may write checks out the default branch only')
-        self.assertIn("if: github.event_name == 'pull_request_target'", LANE)
+        cond = next(l for l in LANE.splitlines() if l.strip().startswith('if:'))   # (6b7e9ff9b: the private repo's Actions-minutes guard joined the condition)
+        self.assertIn("&& (github.event_name == 'pull_request_target')", cond.split('#')[0])
         self.assertIn('permissions: {}', YML)
         rules = YML.split('\n  rules:\n', 1)[1].split('\n  lane:\n', 1)[0]
-        self.assertIn("if: github.event_name == 'pull_request'", rules)
+        self.assertIn("&& (github.event_name == 'pull_request' && ", next(l for l in rules.splitlines() if l.strip().startswith('if:')))
         self.assertIn('permissions:\n      contents: read\n    steps:', rules)   # the job that runs the pull request's code reads only
         self.assertIn('pr_ready.py --base "origin/$BASE_REF" --body "$RUNNER_TEMP/body" --labels "$LABELS"', rules)   # "Depends on: #<n>", a migration
         self.assertIn("LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}", rules)   # labels as an environment variable too

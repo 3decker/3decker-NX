@@ -2,8 +2,10 @@
 import pathlib
 import subprocess
 import tempfile
+import shutil
 import unittest
 ROOT=pathlib.Path(__file__).resolve().parents[3]
+@unittest.skipUnless(shutil.which('cc'), 'needs a C compiler (cc)')
 class CodePlans(unittest.TestCase):
     def test_transaction_and_relocations(self):
         c=r'''

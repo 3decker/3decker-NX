@@ -49,7 +49,7 @@ public final class SmoothJvmTest {
         eq("Applies at the next start.", PlayerWords.panel("Applies at the next start (this run takes no live changes: DM_CTL is off)."));
         eq("This version of the app has no frame rate cap.", PlayerWords.panel("This build has no frame rate cap."));
         eq("Not in this version of the app.", PlayerWords.panel("Not in this build (built with -PnxLsfg=false)."));
-        eq("Mode: performance.", PlayerWords.panel("Mode: performance (the only shader set Eden's LSFG uses)"));
+        eq("Mode: performance.", PlayerWords.panel("Mode: performance (the only shader set this frame generation uses)"));   // (no other app's name since 089811117)
         eq("Now 60 fps, capped at 60.", PlayerWords.panel("Now 60 fps, capped at 60."));   // a line it has no words for stays as it is
         eq(null, PlayerWords.panel(null));
 

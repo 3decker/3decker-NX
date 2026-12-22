@@ -148,8 +148,11 @@ int main(void) {
             b = src[src.index(head):]
             return b[:b.index('\n}\n')]
         caps = body('static VkResult guest_vkGetPhysicalDeviceSurfaceCapabilitiesKHR(')
-        self.assertIn('out->minImageCount > 3', caps)
-        self.assertIn('out->minImageCount = 3;', caps)
+        # (4841dee5c: the 3-image cap is DM_VK_GUEST_SURFACE_CAPS=0's, the old behaviour; the gate's default tells the guest 2)
+        self.assertIn('enum { GUEST_MIN_IMAGES = 2, GUEST_MIN_IMAGES_OLD = 3 };', src)
+        self.assertIn('out->minImageCount > GUEST_MIN_IMAGES_OLD', caps)
+        self.assertIn('out->minImageCount = GUEST_MIN_IMAGES_OLD;', caps)
+        self.assertIn('if (out->minImageCount > GUEST_MIN_IMAGES) out->minImageCount = GUEST_MIN_IMAGES;', caps)
         acquire = body('static VkResult guest_vkAcquireNextImageKHR(')
         self.assertIn('s->turn++ % s->n', acquire)
         self.assertIn('s->real_of[i] = j;', acquire)
@@ -197,7 +200,9 @@ int main(void) {
         for f in ('vka_guest_fix.h', 'vka_guest_vin.c'):
             self.assertEqual((vka / f).read_bytes(), (mali / f).read_bytes(), f)
         src = (vka / 'vka_guest.c').read_text(encoding='utf-8')
-        self.assertEqual(src.splitlines()[2:], (mali / 'vka_guest.c').read_text(encoding='utf-8').splitlines()[5:])   # (the Mali copy's 3-line header)
+        # (the Mali copy's 3-line header; headers kept only in vk_android are included from there: 792600ba5, 99ecf2345)
+        shared = lambda l: l.replace('#include "../vk_android/', '#include "') if l.startswith('#include "../vk_android/') and not (mali / l.split('/')[-1].rstrip('"')).exists() else l
+        self.assertEqual(src.splitlines()[2:], [shared(l) for l in (mali / 'vka_guest.c').read_text(encoding='utf-8').splitlines()[5:]])
         fix = (vka / 'vka_guest_fix.h').read_text(encoding='utf-8')
         wrapped = src[src.index('static void *wrapped(const char *name) {'):]
         self.assertLess(wrapped.index('gx_wrapped(name)'), wrapped.index('NA_W'))   # before the allocator-only wrappers

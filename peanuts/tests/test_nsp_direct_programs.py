@@ -84,7 +84,7 @@ class Wiring(unittest.TestCase):
         self.assertLess(first, choice, 'other programs are asked first: even a choice direct gives goes to a .nup')
         self.assertIn('nupForPrograms = others;\n            return false;', takes[first:choice])
         imp = svc[svc.index('private File importNup('):]
-        self.assertIn('"One .nup for all of its games, about " + Reimport.size(nupBytes) + ". "', imp, 'the import card says why and how big')
+        self.assertIn('Lang.format(this, "One .nup for all of its games, about {}. ", Reimport.size(nupBytes))', imp, 'the import card says why and how big')   # (translated since 60923c972)
         self.assertIn('forAll + Compressed.stepText(step, done, total)', imp)
         space = imp[imp.index('if (!again) {'):imp.index('long importStart')]
         self.assertIn('". Nothing was written."', space, 'the first import stops before anything is written when it does not fit')

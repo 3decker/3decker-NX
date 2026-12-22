@@ -3,9 +3,11 @@ import pathlib
 import re
 import subprocess
 import tempfile
+import shutil
 import unittest
 ROOT=pathlib.Path(__file__).resolve().parents[3]
 class AspectPlans(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler (cc)')
     def test_kinds_and_transaction(self):
         c=r'''
 #include <assert.h>
@@ -97,6 +99,7 @@ int main(void) {
                 self.assertRegex(r[3],r'^m0x[0-9a-f]+$');self.assertRegex(r[4],r'^[0-9a-f]{8}$')
                 self.assertIn(f'main={r[1]}',text,f'{tsv}: {r[1]} is not one of the profile\'s main builds')
         self.assertGreater(seen,0)
+    @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler (cc)')
     def test_every_profile_plan_passes_the_loader_parser(self):
         """Each profile's rows as the launcher passes them (DM_ASPECT_PLAN): the loader's parser takes every row, and every row has a word for a wide and a narrow shape."""
         c=r'''

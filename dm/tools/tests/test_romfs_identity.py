@@ -4,6 +4,7 @@ import importlib.util
 from pathlib import Path
 import subprocess
 import tempfile
+import shutil
 import unittest
 
 REPO = Path(__file__).resolve().parents[3]
@@ -26,6 +27,7 @@ int main(int argc, char **argv) {
 '''
 
 
+@unittest.skipUnless(shutil.which('cc'), 'needs a C compiler (cc)')
 class Identity(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

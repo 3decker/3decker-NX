@@ -35,6 +35,18 @@ BAD = [
 ]
 
 
+METHOD = re.compile(r'^    \S.*\)\s*(throws [\w.,\s]+)?\{\s*$')   # a method's first line (4-space indent: a member of a top-level class)
+EARLY_OUT = re.compile(r'SDK_INT\s*<\s*(33|(android\.os\.)?Build\.VERSION_CODES\.TIRAMISU)\s*\)\s*return\b')
+
+
+def method_guarded(lines, n):
+    """The method holding line n (1-based) returns early below API 33 (`if (... SDK_INT < 33) return ...;`) before that line"""
+    for k in range(n - 2, -1, -1):
+        if EARLY_OUT.search(lines[k].split('//')[0]): return True
+        if METHOD.match(lines[k]): return False
+    return False
+
+
 def sdk_dir():
     d = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
     return d if d and os.path.isdir(d) else None
@@ -57,10 +69,18 @@ class Api31(unittest.TestCase):
                 code = line.split('//')[0]
                 if code.lstrip().startswith(('*', '/*', 'import ')) or any('SDK_INT' in l for l in lines[max(0, n - 4):n]):
                     continue   # a comment, an import, or a version check on this line or the three before
+                if any(rx.search(code) for rx, _ in BAD) and method_guarded(lines, n):
+                    continue   # the method returns early below API 33 (Lang.syncLocale)
                 for rx, use in BAD:
                     if rx.search(code):
                         bad.append(f'{f.relative_to(SRC)}:{n}: use {use}')
         self.assertEqual(bad, [], '\n'.join(bad))
+
+    def test_method_guard_is_seen(self):
+        body = ['    private static void a(Context c) {', '        if (android.os.Build.VERSION.SDK_INT < 33) return;', '        int x = 1;', '        int y = 2;',
+                '        int z = 3;', '        LocaleManager lm = null;', '    }', '    private static void b(Context c) {', '        int x = 1;', '        LocaleManager lm = null;', '    }']
+        self.assertTrue(method_guarded(body, 6))
+        self.assertFalse(method_guarded(body, 10), 'the guard of another method does not count')
 
     def test_min_sdk_31_target_unchanged(self):
         s = (APP / 'build.gradle').read_text(encoding='utf-8')
@@ -165,7 +185,7 @@ public final class StreamsApi31JvmTest {
         report = APP / 'build/reports/lint-results-debug.xml'
         if report.exists():
             report.unlink()
-        r = subprocess.run(['./gradlew', 'lintDebug', '-PnxApp=peanuts', '-PnxGenericHost=true', '-PnxPackEngine=fake', '--no-daemon', '-q'],
+        r = subprocess.run([str(APP / 'gradlew.bat') if os.name == 'nt' else './gradlew', 'lintDebug', '-PnxApp=peanuts', '-PnxGenericHost=true', '-PnxPackEngine=fake', '--no-daemon', '-q'],
                            cwd=APP, capture_output=True, text=True, timeout=1800)
         self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
         self.assertTrue(report.exists(), 'lint wrote no report')

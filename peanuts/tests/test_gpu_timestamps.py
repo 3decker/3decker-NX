@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import shutil
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,6 +59,7 @@ class HostDefault(unittest.TestCase):
             self.assertIn('nvn_gpu_ts_segment(getenv("DM_NVN_GPU_TS"), DM_GAME_GPU_TS_SEGMENT', src, f)
             self.assertNotIn('!strcmp(e, "segment") : DM_GAME_GPU_TS_SEGMENT', src, f)
 
+    @unittest.skipUnless(shutil.which(os.environ.get('CC', 'cc')), 'needs a C compiler (cc or $CC)')
     def test_rule(self):   # the pure header compiled and run: no row, no switch = segment
         h = ROOT / 'dm/gfx/nvn/nvn_gpu_ts.h'
         with tempfile.TemporaryDirectory() as d:

@@ -108,7 +108,7 @@ class Hooks(unittest.TestCase):
         UP / 'SidePanel.java': ['fpsNow.setText(dev.peanuts.smooth.DevView.panel(act, s));',
                                 'lsfgNow.setText(dev.peanuts.smooth.DevView.frameGen(act, st, '],
         UP / 'Lsfg.java': ['t.setText(dev.peanuts.smooth.DevView.panel(c, "Not in this build (built with -PnxLsfg=false)."));',
-                           'mode.setText(dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set Eden\'s LSFG uses)"));'],
+                           'mode.setText(dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set this frame generation uses)"));'],   # (089811117)
     }
 
     def test_every_hook_is_marked(self):

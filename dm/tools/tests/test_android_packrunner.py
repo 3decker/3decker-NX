@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import oscaps
 import unittest
 from pathlib import Path
 
@@ -46,6 +47,7 @@ def runner_source():
     return ''.join(codecs.decode(s, 'unicode_escape') for s in re.findall(r'"((?:[^"\\\n]|\\.)*)"', body))
 
 
+@unittest.skipUnless(oscaps.HAVE_FORK, 'needs os.fork')
 class Runner(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

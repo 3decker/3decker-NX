@@ -128,7 +128,7 @@ public final class ModdedBuildTest {
     }
 }
 ''', encoding='utf-8', newline='')
-        javarun.run(['javac', '-d', str(cls.classes), str(MOD_STORE), str(MOD_BUILD), str(MODDED_BUILD), str(runner)],
+        javarun.run(['javac', '-d', str(cls.classes), str(MOD_STORE), str(MOD_BUILD), str(MODDED_BUILD), str(runner), str(javarun.lang_stub(cls.classes.parent))],
                         check=True, capture_output=True, text=True)
 
     @classmethod

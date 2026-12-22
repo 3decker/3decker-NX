@@ -9,6 +9,7 @@ collapsed the overworld to 4-9 fps (GitHub issue #153; dm/games/01004D300C5AE000
 import pathlib
 import subprocess
 import tempfile
+import shutil
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -28,6 +29,7 @@ def rows_of(tsv):
 
 
 class EveryProfile(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler (cc)')
     def test_rows_parse_in_full(self):
         cases = []
         for tsv in sorted(GAMES.glob('*/game.tsv')):

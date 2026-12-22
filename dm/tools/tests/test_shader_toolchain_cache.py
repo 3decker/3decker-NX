@@ -24,7 +24,10 @@ REPO = Path(__file__).resolve().parents[3]
 TOOLS = REPO / 'dm/gfx/tools'
 sys.path.insert(0, str(TOOLS))
 import dmsh_chain  # noqa: E402
-import dmsh_mtlcache  # noqa: E402
+try:
+    import dmsh_mtlcache  # noqa: E402
+except (OSError, TypeError) as e:   # its ctypes.CDLL(None) (the process's C library) has no Windows form
+    raise unittest.SkipTest(f'dmsh_mtlcache needs a POSIX C library: {e}')
 
 spec = importlib.util.spec_from_file_location('nsp_toolchain_cache', REPO / 'scripts/build_ipa_from_nsp.py')
 assert spec and spec.loader

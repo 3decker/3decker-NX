@@ -4,6 +4,7 @@ test_patch_ips.py covers that layer); this is the pure Java planning logic only.
 import shutil
 import subprocess
 import tempfile
+import os
 import unittest
 from pathlib import Path
 import sys as _sys
@@ -124,13 +125,13 @@ public final class ModBuildTest {
     def test_an_exefs_folder_with_ips_files_is_a_patch_set(self):
         # the emulators' layout: exefs/<build id>.ips beside the module the mod adds (Luminescent Platinum); exefs_patches/<set>/ comes first
         out = self.run_cmd('patch_sets', 'Lumi:subsdk1,94CEAE325C205C4B9D6F7235552F28FD.ips')
-        self.assertEqual(out, 'Lumi/exefs')
+        self.assertEqual(out.replace(os.sep, '/'), 'Lumi/exefs')   # (the OS's separator)
         out = self.run_cmd('patch_sets', 'Plain:subsdk1,main.npdm', 'Other:a.IPS32')
-        self.assertEqual(out, 'Other/exefs')
+        self.assertEqual(out.replace(os.sep, '/'), 'Other/exefs')
         out = self.run_cmd('patch_sets', 'Plain2:subsdk1')
         self.assertEqual(out, '')
         out = self.run_cmd('patch_sets', 'Sixty:1.0.0.pchtxt,main.npdm')   # an emulator text patch alone: a patch set, not "nothing to build"
-        self.assertEqual(out, 'Sixty/exefs')
+        self.assertEqual(out.replace(os.sep, '/'), 'Sixty/exefs')
 
     def test_adding_a_module_on_a_non_generic_host_is_refused(self):
         out = self.run_cmd('compose_add', 'false', 'Lumi:main,subsdk9')

@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+import oscaps
 import unittest
 from unittest import mock
 
@@ -108,6 +109,7 @@ class DeriveProfile(Base):
         self.derive(); (self.pdir / 'pso_manifest.tsv').write_text('S\tk2\tpixel\n', encoding='utf-8', newline=''); self.derive()
         self.assertEqual((self.pdir / 'pso_manifest.tsv').read_text(encoding='utf-8'), 'S\tk2\tpixel\n')
 
+    @unittest.skipUnless(oscaps.CAN_SYMLINK, 'makes symlinks (Windows: admin or Developer Mode)')
     def test_shader_only_derivation_preserves_builds_and_registered_patch_file(self):
         source = self.src / 'game.tsv'
         source.write_text(source.read_text(encoding='utf-8') + f'build\tv65536\t1.1.0\tmain={BID2}\nshader_versions\tv0 v65536\n', encoding='utf-8', newline='')
@@ -123,6 +125,7 @@ class DeriveProfile(Base):
         nsp.derive_profile(g, self.pdir, 'v65536', self.ex, ['main'], shader_only=True)
         self.assertEqual(derived.table('shader_map.tsv').read_text(encoding='utf-8'), 'generated DLC shader rows\n')
 
+    @unittest.skipUnless(oscaps.CAN_SYMLINK, 'makes symlinks (Windows: admin or Developer Mode)')
     def test_derived_main_without_frame_step_stubs_keeps_the_games_step(self):
         source = self.src / 'game.tsv'; source.write_text(source.read_text(encoding='utf-8') + 'fps_target\t60\n', encoding='utf-8', newline='')
         (self.src / 'patches.py').write_text(f'def frame_step(ctx): pass\nFRAME_STEP = {{"{BID}": frame_step}}\n', encoding='utf-8', newline='')   # stubs for the registered main only, never run
@@ -466,6 +469,7 @@ class SplitShaders(Base):
         self.log = 'unity compute source: ' + json.dumps(['added', '/assets#Compute#run.0']) + '\nshaders: 2 (1 vertex, 1 compute)\n'
         return old
 
+    @unittest.skipUnless(oscaps.CAN_SYMLINK, 'makes symlinks (Windows: admin or Developer Mode)')
     def test_compute_reader_derivation_preserves_profile_and_reuses_only_verified_inputs(self):
         old = self.compute_addition(); g = game.Game(self.src)
         patch = self.src / 'patches.py'; patch.write_text(f'CUTS = {{"{BID}": []}}\n', encoding='utf-8', newline='')

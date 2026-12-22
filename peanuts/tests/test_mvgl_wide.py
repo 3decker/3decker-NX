@@ -56,11 +56,13 @@ class WideMvgl(unittest.TestCase):
     def test_reader(self):
         with tempfile.TemporaryDirectory() as t:
             a = mvgl.Archive(self.write(t, self.arc))
-            self.assertTrue(a.wide)
-            self.assertEqual(sorted(a.files), ['images\\b.img', 'shaders\\a_fp.shad', 'shaders\\a_vp.shad'])
-            self.assertEqual(a.read('shaders\\a_vp.shad'), self.vs)   # an LZ4 entry
-            self.assertEqual(a.read('shaders\\a_fp.shad'), self.ps)   # a stored entry
-            self.assertEqual(a.read('images\\b.img'), b'not a shader' * 40)
+            try:   # (closed before the folder goes: Windows keeps an open file)
+                self.assertTrue(a.wide)
+                self.assertEqual(sorted(a.files), ['images\\b.img', 'shaders\\a_fp.shad', 'shaders\\a_vp.shad'])
+                self.assertEqual(a.read('shaders\\a_vp.shad'), self.vs)   # an LZ4 entry
+                self.assertEqual(a.read('shaders\\a_fp.shad'), self.ps)   # a stored entry
+                self.assertEqual(a.read('images\\b.img'), b'not a shader' * 40)
+            finally: a.f.close()
 
     # PEANUTS begin: The Hundred Line's 24-byte data entries (mvgl.data_entry)
     def test_reader_24(self):

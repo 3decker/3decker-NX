@@ -28,7 +28,14 @@ def callers():
 
 class GuestFrameCount(unittest.TestCase):
     def test_one_tick_per_present_path(self):
-        self.assertEqual(callers(), {'dm/gfx/nvn/hle_nvn.c': 1, 'dm/gfx/vk_android/vka_guest.c': 1})
+        # vka_guest.c has two present paths that exclude each other: frame generation's (87e1de67b), which returns, and the direct one. The Mali
+        # engine's copy of the file is the same file (test_android_guest_vk) and only one of the two is built.
+        self.assertEqual(callers(), {'dm/gfx/nvn/hle_nvn.c': 1, 'dm/gfx/vk_android/vka_guest.c': 2, 'dm/gfx/vk_android_mali/vka_guest.c': 2})
+        for f in ('dm/gfx/vk_android/vka_guest.c', 'dm/gfx/vk_android_mali/vka_guest.c'):
+            body = strip_comments((ROOT / f).read_text(encoding='utf-8'))
+            first, second = [m.start() for m in CALL.finditer(body)]
+            self.assertIn('if (gfg.ok) {', body[:first][-2000:], f)
+            self.assertIn('return r;', body[first:second], f + ': the frame generation path returns before the direct present counts')
 
     def test_nvn_tick_beside_the_nvn_frame_count(self):   # the count DM_KEYS reads and the `[nvn] frame` lines move together
         body = strip_comments((ROOT / 'dm/gfx/nvn/hle_nvn.c').read_text(encoding='utf-8'))

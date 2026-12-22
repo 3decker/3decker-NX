@@ -176,7 +176,7 @@ class Build(unittest.TestCase):
     def test_cluster_warning(self):
         """A shader cache on a drive with large allocation units (exFAT's 1 MiB) is warned about, at the nearest folder that exists; a local disk's 4 KiB,
         and a drive statvfs cannot read, are not"""
-        real = os.statvfs
+        real = getattr(os, 'statvfs', None)   # (none on Windows: the fakes stand in for it)
         seen = []
         def fake(unit):
             def f(p): seen.append(str(p)); return type('S', (), {'f_frsize': unit})()
@@ -187,7 +187,7 @@ class Build(unittest.TestCase):
                 os.statvfs = fake(1 << 20)
                 w = pb.cluster_warning(missing)
                 self.assertTrue(w.startswith('[RED] ')); self.assertIn('1024 KiB', w); self.assertIn('--shader-cache', w)
-                self.assertEqual(seen[-1], d)   # the folder that exists
+                self.assertEqual(os.path.normcase(seen[-1]), os.path.normcase(d))   # the folder that exists
                 os.statvfs = fake(4096)
                 self.assertIsNone(pb.cluster_warning(missing))
                 os.statvfs = fake(pb.BIG_CLUSTER)
@@ -196,15 +196,16 @@ class Build(unittest.TestCase):
                 os.statvfs = broken
                 self.assertIsNone(pb.cluster_warning(missing))
         finally:
-            os.statvfs = real
+            if real is None: del os.statvfs
+            else: os.statvfs = real
 
     def test_shader_cache(self):
         """The cache folder the cluster warning looks at: both spellings of --shader-cache, else the default beside the game"""
         game = Path('/g/Game.nsp')
         self.assertEqual(pb.shader_cache(game, 'app', ['--shader-cache', '/c/one', '--x']), Path('/c/one'))
         self.assertEqual(pb.shader_cache(game, 'app', ['--x', '--shader-cache=/c/two']), Path('/c/two'))
-        self.assertEqual(pb.shader_cache(game, 'app', ['--shader-cache']), Path('/g/app-work/android-shaders/lib'))
-        self.assertEqual(pb.shader_cache(game, None, []), Path('/g/Game-work/android-shaders/lib'))
+        self.assertEqual(pb.shader_cache(game, 'app', ['--shader-cache']), Path('/g/app-work/android-shaders/lib').resolve())   # (resolve: a drive letter on Windows)
+        self.assertEqual(pb.shader_cache(game, None, []), Path('/g/Game-work/android-shaders/lib').resolve())
 
     def test_real_worker_build(self):
         """build_unoodle on this machine: the worker, or a reason; never an exception. (peanuts/tests/test_unoodle.py tests the worker itself)"""

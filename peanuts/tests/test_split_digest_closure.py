@@ -44,7 +44,7 @@ class SplitDigest(unittest.TestCase):
     START = REPO / 'dm/gfx/tools/shader_split.py'
 
     def test_closure_inside_folders(self):
-        outside = sorted(str(f.relative_to(REPO)) for f in closure(self.START) if f.parent not in FOLDERS and str(f.relative_to(REPO)) not in EXEMPT)
+        outside = sorted(f.relative_to(REPO).as_posix() for f in closure(self.START) if f.parent not in FOLDERS and f.relative_to(REPO).as_posix() not in EXEMPT)
         self.assertEqual(outside, [], 'imported by the split but outside the digest\'s folders: add the folder to digest_sources() or move the module')
 
     def test_digest_sources_is_the_closure(self):
@@ -55,10 +55,10 @@ class SplitDigest(unittest.TestCase):
         r = subprocess.run([sys.executable, '-c', code], cwd=REPO, capture_output=True, text=True, env=dict(os.environ, DM_GAME='0100000000010000'))
         if r.returncode: self.skipTest(f'shader_split.py does not import here: {r.stderr.strip()[-200:]}')
         import json
-        got = {str(Path(p).relative_to(REPO)) for p in json.loads(r.stdout.strip().splitlines()[-1])}
-        want = {str(f.relative_to(REPO)) for f in closure(self.START) if f.parent in FOLDERS}
+        got = {Path(p).relative_to(REPO).as_posix() for p in json.loads(r.stdout.strip().splitlines()[-1])}
+        want = {f.relative_to(REPO).as_posix() for f in closure(self.START) if f.parent in FOLDERS}
         prof = REPO / 'dm/games/0100000000010000'
-        want |= {str(f.relative_to(REPO)) for f in prof.iterdir() if f.name == 'game.tsv' or f.suffix == '.py'}
+        want |= {f.relative_to(REPO).as_posix() for f in prof.iterdir() if f.name == 'game.tsv' or f.suffix == '.py'}
         self.assertEqual(got, want)
         names = {Path(x).name for x in got}
         for must in ('shader_split.py', 'romfs.py', 'unityfs.py', 'uepak.py', 'nso.py', 'game.py', 'nsp_romfs.py', 'game.tsv'):
@@ -68,7 +68,7 @@ class SplitDigest(unittest.TestCase):
     def test_no_dynamic_import_in_the_closure(self):
         found = []
         for f in closure(self.START):
-            rel = str(f.relative_to(REPO))
+            rel = f.relative_to(REPO).as_posix()
             if rel in EXEMPT: continue
             text = f.read_text(encoding='utf-8', errors='replace')
             for w in DYNAMIC:

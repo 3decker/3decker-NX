@@ -55,6 +55,7 @@ class Worker(Env):
         os.environ['DM_SPLIT_DECODER_OFF'] = '1'
         self.assertIsNone(ooz_split.argv(), 'the rerun takes the game\'s own decoder')
 
+    @unittest.skipIf(os.name == 'nt', 'runs a script with a #! line as a program')
     def test_ooz_never_waits_for_the_rewrite(self):
         """shader_split.oodle_ask with the ooz worker starts it without rewrite_wait.wait(); without it, the game's own decoder waits first"""
         import rewrite_wait, shader_split

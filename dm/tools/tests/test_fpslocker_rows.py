@@ -2,10 +2,12 @@
 import pathlib
 import subprocess
 import tempfile
+import shutil
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
+@unittest.skipUnless(shutil.which('cc'), 'needs a C compiler (cc)')
 class WarehouseRows(unittest.TestCase):
     def test_runtime_writes(self):
         source = r'''

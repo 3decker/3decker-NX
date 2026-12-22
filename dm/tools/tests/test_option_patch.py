@@ -2,11 +2,13 @@
 import pathlib
 import subprocess
 import tempfile
+import shutil
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 
+@unittest.skipUnless(shutil.which('cc'), 'needs a C compiler (cc)')
 class OptionPatches(unittest.TestCase):
     def test_independent_literal_transaction(self):
         source = r'''

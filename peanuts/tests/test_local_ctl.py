@@ -15,7 +15,8 @@ def read(p): return p.read_text(encoding='utf-8')
 class Wiring(unittest.TestCase):
     def test_request_checks(self):
         r = read(CTL / 'Request.java')
-        self.assertIn('"rooms");', r[r.index('COMMANDS = Arrays.asList('):])
+        commands = r[r.index('COMMANDS = Arrays.asList('):]; commands = commands[:commands.index(';')]
+        self.assertIn('"rooms"', commands)   # (no longer the last one: "followup" came after it, 582b2e1e6)
         play = r[r.index('case "play": {'):r.index('case "rooms": {')]
         self.assertIn('word("local", Arrays.asList("host", "join"))', play)
         self.assertIn('if ("join".equals(local)) need("room");', play)

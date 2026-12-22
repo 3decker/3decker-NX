@@ -16,6 +16,7 @@ assert spec is not None and spec.loader is not None
 image = importlib.util.module_from_spec(spec); spec.loader.exec_module(image)
 
 
+@unittest.skipUnless(shutil.which('cc'), 'needs a C compiler (cc)')
 class Images(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

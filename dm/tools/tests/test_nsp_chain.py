@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import types
+import oscaps
 import unittest
 from unittest import mock
 
@@ -29,6 +30,7 @@ class Base(unittest.TestCase):
             cm.__enter__(); self.addCleanup(cm.__exit__, None, None, None)
 
 
+@unittest.skipUnless(oscaps.CAN_SYMLINK, 'makes symlinks (Windows: admin or Developer Mode)')
 class Header(Base):
     def setUp(self):   # a repository whose chain tools are the real ones (linked) and whose header is its own
         super().setUp()

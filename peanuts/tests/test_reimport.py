@@ -5,6 +5,7 @@ for, the free space for the new file beside the old one, and the words of its qu
 import shutil
 import subprocess
 import tempfile
+import os
 import unittest
 from pathlib import Path
 import sys as _sys
@@ -53,7 +54,7 @@ public final class ReimportTest {
                 List<Reimport.Part> inside = new ArrayList<>(), found = new ArrayList<>();
                 for (int i = 5; i < a.length; i++) { Reimport.Part p = part(a[i]); (p.file == null ? inside : found).add(p); }
                 List<File> roots = new ArrayList<>();
-                for (String r : a[4].split(":")) if (!r.isEmpty()) roots.add(new File(r));
+                for (String r : a[4].split(java.io.File.pathSeparator)) if (!r.isEmpty()) roots.add(new File(r));
                 String[] c = a[3].split(";");
                 Reimport.Plan p = Reimport.plan(new File(a[1]), inside, found, c[0].equals("-") ? null : new File(c[0]), c.length > 1 ? FileChoice.parse(c[1]) : FileChoice.ALL, roots, Long.parseLong(a[2]));
                 System.out.println("missing=" + p.missing);
@@ -195,7 +196,7 @@ class Logic(unittest.TestCase):
         return d, out
 
     def plan(self, nup, free, chosen, roots, *parts):
-        out = self.java('plan', nup, free, chosen or '-', ':'.join(map(str, roots)), *parts)
+        out = self.java('plan', nup, free, chosen or '-', os.pathsep.join(map(str, roots)), *parts)   # (';' on Windows, where a path has ':')
         return dict(l.split('=', 1) for l in out.split('\n'))
 
     def test_all_found(self):

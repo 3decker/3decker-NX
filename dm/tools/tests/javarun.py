@@ -73,3 +73,34 @@ def call(argv, **kw):
 def Popen(argv, **kw):
     """No timeout here: the caller owns the process (use communicate(timeout=...) or wait(timeout=...))."""
     return subprocess.Popen(cmd(argv), **_text(kw))
+
+
+LANG_STUB = '''package dev.peanuts.ui;
+
+/** The tests' stand-in for the app's Lang off Android (no Context, no tables): English, each {} filled in order as Lang.fill does */
+public final class Lang {
+    private Lang() {}
+
+    public static String format(String en, Object... values) {
+        if (en == null || values.length == 0) return en;
+        StringBuilder b = new StringBuilder();
+        int from = 0;
+        for (Object v : values) {
+            int i = en.indexOf("{}", from);
+            if (i < 0) break;
+            b.append(en, from, i).append(v);
+            from = i + 2;
+        }
+        return b.append(en, from, en.length()).toString();
+    }
+}
+'''
+
+
+def lang_stub(folder):
+    """dev.peanuts.ui.Lang for javac off Android (code that words its texts through Lang.format(String, ...)); returns the file's path"""
+    from pathlib import Path
+    p = Path(folder) / 'LangStub' / 'Lang.java'
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(LANG_STUB, encoding='utf-8', newline='')
+    return p

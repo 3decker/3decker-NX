@@ -118,7 +118,7 @@ class ModHardeningTest(unittest.TestCase):
         cls.classes.mkdir()
         runner = cls.root / 'ModHardeningTest.java'
         runner.write_text(RUNNER, encoding='utf-8', newline='')
-        javarun.run(['javac', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner), str(javarun.lang_stub(cls.classes.parent))], check=True, capture_output=True, text=True)
 
     @classmethod
     def tearDownClass(cls):

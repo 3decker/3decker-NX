@@ -164,7 +164,7 @@ class PakV9(unittest.TestCase):
                     self.assertEqual((enc, methods, ver), (0, METHODS, 9))
                     self.assertEqual(uepak.frozen(f), kind == 'frozen')
                 self.assertIs(uepak.inline_shaders(p), False)
-                self.assertEqual(uepak.unreal_paks(romfs, inline=False), [p])
+                self.assertEqual([os.path.normpath(x) for x in uepak.unreal_paks(romfs, inline=False)], [os.path.normpath(p)])   # (the OS's separators)
                 pk = uepak.Pak(p)
                 self.assertEqual(pk.mount, '../../../')
                 self.assertEqual(sorted(pk.files), sorted(self.files))
@@ -174,6 +174,7 @@ class PakV9(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'LZ5-compressed'):
                     pk.read('Kizok/Content/Maps/Title.uasset')
 
+    @unittest.skipIf(os.name == 'nt', 'runs a script with a #! line as a program')
     def test_job_and_ondevice_decode(self):
         import ue_ondevice
         worker = os.path.join(self.tmp, 'stub-lz5-worker')
