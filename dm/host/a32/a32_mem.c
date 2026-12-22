@@ -48,28 +48,63 @@ int a32_mem_drop_sentinel(void) {
     return is && !munmap((void *)(uintptr_t)lo, (size_t)(hi - lo));
 }
 
-/* 1 when no page of the range is in memory or swapped out (/proc/self/pagemap: bits 63 and 62) */
-static int untouched(uint64_t lo, uint64_t hi) {
-    long pg = sysconf(_SC_PAGESIZE); int fd = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC), clean = fd >= 0;
-    uint64_t e[512];
-    while (clean && lo < hi) {
-        size_t n = (size_t)((hi - lo) / (uint64_t)pg); if (n > 512) n = 512;
-        clean = pread(fd, e, n * 8, (off_t)(lo / (uint64_t)pg * 8)) == (ssize_t)(n * 8);
-        for (size_t i = 0; clean && i < n; i++) clean = !(e[i] >> 62);
-        lo += n * (uint64_t)pg;
+/* The lowest address from which [that, hi) has no page in memory or swapped out, lo at the least (/proc/self/pagemap: bits 63 and 62), read from the top down.
+   Without pagemap (*how 0): mincore, which sees only the pages in memory */
+static uint64_t untouched_from(uint64_t lo, uint64_t hi, int *how) {
+    uint64_t pg = (uint64_t)sysconf(_SC_PAGESIZE), e[512];
+    int fd = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC);
+    *how = fd >= 0;
+    while (hi > lo) {
+        size_t n = (size_t)((hi - lo) / pg); if (n > 512) n = 512;
+        uint64_t at = hi - n * pg; int touched = -1;
+        if (fd >= 0) {
+            if (pread(fd, e, n * 8, (off_t)(at / pg * 8)) != (ssize_t)(n * 8)) break;
+            for (size_t i = n; i-- > 0 && touched < 0;) if (e[i] >> 62) touched = (int)i;
+        } else {
+            unsigned char v[512];
+            if (mincore((void *)(uintptr_t)at, n * pg, v)) break;
+            for (size_t i = n; i-- > 0 && touched < 0;) if (v[i] & 1) touched = (int)i;
+        }
+        if (touched >= 0) { hi = at + (uint64_t)(touched + 1) * pg; break; }
+        hi = at;
     }
     if (fd >= 0) close(fd);
-    return clean;
+    return hi;
 }
 
-int a32_mem_take_los(uint32_t size) {
-    a32_gap g[256]; FILE *f;
-    if (!a32_mem_gaps(g, 256) || !(f = fopen("/proc/self/maps", "r"))) return 0;
-    char line[512]; unsigned long long lo, hi; int is = 0;
-    while (!is && fgets(line, sizeof line, f))
-        is = sscanf(line, "%llx-%llx", &lo, &hi) == 2 && hi == g[0].lo && strstr(line, "[anon:dalvik-free list large object space]") && hi - lo >= 2ull * size;
+#define LOS_NAME "[anon:dalvik-free list large object space]"
+#define LOS_STEP 0x200000u
+
+uint32_t a32_mem_take_los(uint32_t want, uint32_t min, char *why, size_t why_size) {
+    a32_gap g[256]; FILE *f; char tmp[8];
+    if (!why || !why_size) { why = tmp; why_size = sizeof tmp; }
+    *why = 0;
+    if (!a32_mem_gaps(g, 256) || !(f = fopen("/proc/self/maps", "r"))) { snprintf(why, why_size, "/proc/self/maps unreadable"); return 0; }
+    char line[512], below[512] = "", los[512] = ""; unsigned long long lo, hi, llo = 0, lhi = 0; int adjacent = 0;
+    while (fgets(line, sizeof line, f)) {
+        if (sscanf(line, "%llx-%llx", &lo, &hi) != 2) continue;
+        line[strcspn(line, "\n")] = 0;
+        int is = strstr(line, LOS_NAME) != NULL;
+        if (hi == g[0].lo) { snprintf(below, sizeof below, "%s", line); adjacent = is; }
+        if (is && (!*los || hi == g[0].lo)) { snprintf(los, sizeof los, "%s", line); llo = lo; lhi = hi; }
+    }
     fclose(f);
-    return is && untouched(hi - size, hi) && !munmap((void *)(uintptr_t)(hi - size), size);
+    if (!adjacent) {
+        snprintf(why, why_size, "below the largest free range (%#x) lies %s; the large object space: %s", g[0].lo, *below ? below : "nothing", *los ? los : "none below 4 GB");
+        return 0;
+    }
+    uint64_t cap = want, half = (lhi - llo) / 2;
+    if (cap > half) cap = half;
+    cap &= ~(uint64_t)(LOS_STEP - 1);
+    int how; uint64_t from = untouched_from(lhi - cap, lhi, &how), take = (lhi - from) & ~(uint64_t)(LOS_STEP - 1);
+    if (!cap || take < min) {
+        snprintf(why, why_size, "%s: %llu MB of it, its upper %llu MB at most (half), %llu MB of its top untouched (%s), %u MB the least taken", los,
+                 (lhi - llo) >> 20, (unsigned long long)(cap >> 20), (unsigned long long)((lhi - from) >> 20), how ? "pagemap" : "mincore, no pagemap", min >> 20);
+        return 0;
+    }
+    if (munmap((void *)(uintptr_t)(lhi - take), (size_t)take)) { snprintf(why, why_size, "%s: munmap of its upper %llu MB failed", los, (unsigned long long)(take >> 20)); return 0; }
+    if (take < want) snprintf(why, why_size, "%s: %llu MB of it, %llu MB of its top taken (%s)", los, (lhi - llo) >> 20, (unsigned long long)(take >> 20), how ? "pagemap" : "mincore, no pagemap");
+    return (uint32_t)take;
 }
 
 uint32_t a32_mem_reserve(uint32_t size, uint32_t align) {

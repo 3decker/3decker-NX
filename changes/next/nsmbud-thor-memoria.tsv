@@ -1,0 +1,9 @@
+games	0100EA80032EA000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	213 211
+es	En algunos teléfonos (como el AYN Thor con Android 13) se cerraba al abrir: Android deja poca memoria libre para un juego de 32 bits. La app ahora intenta tomar más y, si no alcanza, el registro dice cuánta encontró.
+pt	Em alguns celulares (como o AYN Thor com Android 13) fechava ao abrir: o Android deixa pouca memória livre para um jogo de 32 bits. O app agora tenta pegar mais e, se não for suficiente, o registro diz quanta encontrou.
+en	On some phones (such as the AYN Thor on Android 13) it closed on opening: Android leaves little free memory for a 32-bit game. The app now tries to take more and, if that is not enough, the log says how much it found.
+source	reports 213/211: main+0x8f5b60 is sead IDisposer ctor on a null new(0x208) of obj_hana (heap 1568 MB < 1604 MB needed); a32_mem_take_los partial take + reason line

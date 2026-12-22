@@ -446,12 +446,16 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     uint32_t proxies = a32_mem_reserve(0x1000000, 0x10000);   /* stand-ins for host objects above 4 GB (a32_bridge.h), never accessible */
     if (!proxies || a32_proxy_init(proxies, 0x1000000)) die("a32: no room below 4 GB for the host objects' stand-ins");
     int joined = a32_mem_drop_sentinel();   // first: the heap takes the range on both sides of it (1,249 MB of it lay before the page on an AYN Thor, 325 MB behind it)
-    static a32_gap gap[256]; int ng = a32_mem_gaps(gap, 256), los = 0;
-    /* Less than the heap New Super Mario Bros. U Deluxe needs (more than 1,604 MB; Luigi's Mansion 2 HD more than 1,664 MB): the unused end of ART's large object space below it */
-    if (ng && gap[0].hi - gap[0].lo < 0x74000000u && (los = a32_mem_take_los(0x10000000u))) ng = a32_mem_gaps(gap, 256);
-    LOG("a32: a 32-bit game; free ranges below 4 GB of 16 MB or more%s%s:", joined ? " (Android's sentinel page at 0xebad6000 given back)" : "",
-        los ? " (256 MB taken from the unused end of Android's large object space)" : "");
+    static a32_gap gap[256]; int ng = a32_mem_gaps(gap, 256); uint32_t los = 0; char los_why[1024] = "";
+    /* Less than the heap New Super Mario Bros. U Deluxe needs (more than 1,604 MB; Luigi's Mansion 2 HD more than 1,664 MB): the unused end of ART's large object space below it.
+       3DECKER-NX: as much of 256 MB as it can give (32 MB at the least), and the reason in the log when it gives less or none (an AYN Thor on Android 13 had 1,576 MB and none) */
+    int small = ng && gap[0].hi - gap[0].lo < 0x74000000u;
+    if (small && (los = a32_mem_take_los(0x10000000u, 0x2000000u, los_why, sizeof los_why))) ng = a32_mem_gaps(gap, 256);
+    char los_note[96] = "";
+    if (los) snprintf(los_note, sizeof los_note, " (%u MB taken from the unused end of Android's large object space)", los >> 20);
+    LOG("a32: a 32-bit game; free ranges below 4 GB of 16 MB or more%s%s:", joined ? " (Android's sentinel page at 0xebad6000 given back)" : "", los_note);
     for (int i = 0; i < ng; i++) if (gap[i].hi - gap[i].lo >= 0x1000000) LOG("a32:   %#x-%#x (%u MB)", gap[i].lo, gap[i].hi, (gap[i].hi - gap[i].lo) >> 20);
+    if (small && *los_why) LOG("%sa32: Android's large object space %s: %s", los ? "" : "[RED] ", los ? "gave less than 256 MB" : "gave nothing", los_why);
     int unresolved = a32_load(&g_rt, dir, names, n, bind, NULL);
     if (unresolved < 0) die("a32: the modules could not be loaded (above)");
     LOG("a32: %d modules loaded, %d host-replaced or missing names on the bridge page, %d unresolved", g_rt.n_mods, g_slots, unresolved);
@@ -476,7 +480,13 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     /* The largest that fits, up to the 2 GB a 32-bit game's heap region has on a console: a game sizes its heaps by what GetInfo says it has (Pikmin 3 Deluxe asks 0x60900000
        + 0x3400000; Luigi's Mansion 2 HD all of it, and needs more than 1,664 MB for the clips of its guide) */
     for (uint32_t heap = 0x80000000u; heap >= 0x18000000u; heap -= 0x2000000u)
-        if (!a32_os_init(&g_os, &g_rt, heap, 0x8000000u, 0x4000000u)) return;
+        if (!a32_os_init(&g_os, &g_rt, heap, 0x8000000u, 0x4000000u)) {
+            /* 3DECKER-NX: a heap this small makes the games above stop at their start on a null pointer (the game's own allocation fails), which a crash report alone does not name */
+            if (heap < 0x6A000000u)
+                LOG("[RED] a32: the heap region is %u MB, less than a console's 2,048 MB: this phone's Android leaves no larger free range below 4 GB. A game that sizes its heaps by it "
+                    "can run out at its start (New Super Mario Bros. U Deluxe needs more than 1,604 MB, Luigi's Mansion 2 HD more than 1,664 MB)", heap >> 20);
+            return;
+        }
     die("a32: no room below 4 GB for the heap");
 }
 

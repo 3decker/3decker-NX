@@ -1,6 +1,7 @@
 /* Guest regions of a 32-bit game: free ranges below 4 GB of the running process (from /proc/self/maps), reserved
    with MAP_FIXED_NOREPLACE so nothing already there is touched. Guest address == host address. */
 #pragma once
+#include <stddef.h>
 #include <stdint.h>
 
 #define A32_MEM_FLOOR 0x01000000u   /* never below 16 MB */
@@ -14,8 +15,9 @@ uint32_t a32_mem_reserve(uint32_t size, uint32_t align);
    It cuts the largest free range below 4 GB in two. Given back if it is that page: 1, else 0 */
 #define A32_ART_SENTINEL 0xEBAD6000u
 int a32_mem_drop_sentinel(void);
-/* Android's runtime reserves its "free list large object space" (512 MB on phones whose dalvik.vm.heapsize is 512m) and fills it from the bottom. Takes its upper size bytes when
-   the largest free range below 4 GB starts where it ends, nothing in that part was ever touched and at least as much stays for the runtime: 1, else 0 */
-int a32_mem_take_los(uint32_t size);
+/* Android's runtime reserves its "free list large object space" (512 MB on phones whose dalvik.vm.heapsize is 512m) and fills it from the bottom. Takes the upper part of it
+   when the largest free range below 4 GB starts where it ends: up to want bytes, at most half of the space (the rest stays for the runtime), only pages never touched,
+   in steps of 2 MB. Returns the bytes taken, 0 when fewer than min would be. why (may be NULL) gets the reason when nothing or less than want was taken, "" otherwise */
+uint32_t a32_mem_take_los(uint32_t want, uint32_t min, char *why, size_t why_size);
 /* gives a reserved range the access prot (PROT_*); 0 on success */
 int a32_mem_commit(uint32_t addr, uint32_t size, int prot);

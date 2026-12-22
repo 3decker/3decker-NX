@@ -777,3 +777,25 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Cause:** SDK 0.12.17 sets fixed stack bounds before the stack-region GetInfo types existed.
 - **Fix:** After Horizon startup, use the host stack reservation only if the exported resource manager lies in writable SDK data and the initialized page bounds and guard match the legacy layout.
 - **Found on:** Minecraft: Story Mode - The Complete Adventure 1.0.0.
+
+### A 32-bit game crashes at the start on a phone with little free space below 4 GB
+
+- **Platforms:** Android.
+- **Symptom:** a 32-bit game that runs on one phone stops on another within seconds, on a null pointer in the game's own code. New Super Mario Bros. U Deluxe 1.0.2 on an AYN
+  Thor (Android 13, reports 213 and 211): `a32: the fault (write 0x0) is in the translation of main+0x8f5b60`, guest `r4 0`, `lr main+0x439bd4`, about 5 s in, right after
+  `PlayReport::Save`, before the title's L/R screen. The log's `free ranges below 4 GB` has 1,576 MB as its largest (`0x9d7a8000-0xfffff000`) and does not say
+  `taken from the unused end of Android's large object space`.
+- **Cause:** the game's heap is one range below 4 GB, and the game sizes its own heaps by what `GetInfo` says it has. New Super Mario Bros. U Deluxe needs more than
+  1,604 MB (it starts with 1,640 MB), Luigi's Mansion 2 HD more than 1,664 MB. Android's runtime has its own ranges there: the Thor's largest free one was 1,249 MB, cut off at
+  `0xebad6000` by the runtime's one-page "Sentinel fault page" with 325 MB free behind it. With the page given back, 1,576 MB give a 1,568 MB heap. At `main+0x43b3b4` the
+  title's resource loader (`Model/obj_hana.Nin_NX_NVN.szs`) asks sead's `operator new(0x208, nullptr, 4)` (the current heap), gets null, and the object's constructor
+  (`main+0x439bc8` → sead's `IDisposer` constructor at `main+0x8f5b48`) writes its vtable through it.
+- **Fix:** general, every 32-bit game (`a32_app_preload`, `a32_mem.c`). `a32_mem_drop_sentinel` gives the sentinel page back. If the largest range is then still below
+  1,856 MB, `a32_mem_take_los` takes the upper part of the runtime's "free list large object space", which it fills from the bottom: only when that space ends where the free
+  range starts, up to 256 MB, at most half of the space, only the pages never touched (pagemap; mincore when pagemap cannot be read), 32 MB at the least. When it gives less
+  than 256 MB or nothing, a line `a32: Android's large object space gave …` says why: the mapping below the free range, where the space is, its size and how much of its top
+  was untouched. A heap region below 1,696 MB gets a `[RED] a32: the heap region is … MB` line, which the report's `[RED] lines before the crash` keep.
+- **Checked:** `a32_mem_test` (`dm/host/a32/test`) on a Galaxy Z Fold6: a part of the space in use near its top, a 384 MB space (half taken), a space not next to the free
+  range. On a Retroid Pocket Duo with the heap limited (upstream): 1,248, 1,570 and 1,604 MB crash at the start, 1,640 MB starts. Not confirmed on the Thor: what lies
+  directly below its free range. The 1.6.0 Thor log shows no large object space taken, so either that space is not there, it is smaller than 512 MB, or its top was touched;
+  the new line names which.

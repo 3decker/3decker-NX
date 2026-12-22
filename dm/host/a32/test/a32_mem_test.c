@@ -34,7 +34,7 @@ static void test_sentinel(void) {
     CHECK(cut == 1, "the ranges on both sides are one");
 }
 
-// The unused upper part of ART's large object space is taken only next to the largest free range, only under that name, only when nothing in it was ever touched
+// The unused upper part of ART's large object space is taken only next to the largest free range, only under that name, only what was never touched, at most half of it
 #define MB (1u << 20)
 static char *los_map(uint32_t at, uint32_t size, const char *name) {
     char *p = mmap((void *)(uintptr_t)at, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE, -1, 0);
@@ -43,25 +43,36 @@ static char *los_map(uint32_t at, uint32_t size, const char *name) {
     return p;
 }
 static void test_los(void) {
-    const char *name = "dalvik-free list large object space"; a32_gap g[64];
+    const char *name = "dalvik-free list large object space"; a32_gap g[64]; char why[1024]; uint32_t got;
     a32_mem_gaps(g, 64);
     uint32_t lo = (g[0].lo + 0x1FFFFF) & ~0x1FFFFFu, hi = lo + 512 * MB;
-    if (lo > g[0].lo) CHECK(mmap((void *)(uintptr_t)g[0].lo, lo - g[0].lo, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != MAP_FAILED, "fill up to it");
-    CHECK(a32_mem_take_los(256 * MB) == 0, "no such space: nothing taken");
+    void *fill = NULL; uint32_t fill_size = lo - g[0].lo;
+    if (fill_size) CHECK((fill = mmap((void *)(uintptr_t)g[0].lo, fill_size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)) != MAP_FAILED, "fill up to it");
+    CHECK(a32_mem_take_los(256 * MB, 32 * MB, why, sizeof why) == 0 && strstr(why, "none below 4 GB"), "no such space: nothing taken (%s)", why);
     char *p = los_map(lo, 512 * MB, NULL);
-    CHECK(a32_mem_take_los(256 * MB) == 0, "a mapping without the name stays");
+    CHECK(a32_mem_take_los(256 * MB, 32 * MB, why, sizeof why) == 0 && strstr(why, "below the largest free range"), "a mapping without the name stays (%s)", why);
     munmap(p, 512 * MB); p = los_map(lo, 512 * MB, name);
-    strcpy(p, "low"); p[300 * MB] = 1;
-    CHECK(a32_mem_take_los(256 * MB) == 0 && p[300 * MB] == 1, "a page in use in that part: all of it stays");
-    munmap(p, 512 * MB); p = los_map(lo, 512 * MB, name); strcpy(p, "low");
-    CHECK(a32_mem_take_los(300 * MB) == 0, "ART keeps at least half");
+    strcpy(p, "low"); p[500 * MB] = 1;
+    CHECK(a32_mem_take_los(256 * MB, 32 * MB, why, sizeof why) == 0 && p[500 * MB] == 1 && strstr(why, "untouched"), "a page in use near its top: all of it stays (%s)", why);
+    munmap(p, 512 * MB); p = los_map(lo, 512 * MB, name);
+    strcpy(p, "low"); p[400 * MB] = 1;
     void *wall = mmap((void *)(uintptr_t)hi, 0x1000, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
-    CHECK(a32_mem_take_los(256 * MB) == 0, "not next to the largest free range: stays");
+    CHECK(a32_mem_take_los(256 * MB, 32 * MB, why, sizeof why) == 0 && strstr(why, "below the largest free range"), "not next to the largest free range: stays (%s)", why);
     munmap(wall, 0x1000);
-    CHECK(a32_mem_take_los(256 * MB) == 1 && !strcmp(p, "low"), "the unused upper part is taken, the rest stays");
+    got = a32_mem_take_los(256 * MB, 32 * MB, why, sizeof why);
+    CHECK(got == 110 * MB && p[400 * MB] == 1 && !strcmp(p, "low") && strstr(why, "110 MB of its top taken"), "a page in use at 400 MB: the 110 MB above it (2 MB steps) taken: %u MB (%s)", got >> 20, why);
+    a32_mem_gaps(g, 64);
+    CHECK(g[0].lo == hi - 110 * MB, "the largest free range starts 110 MB lower: %#x", g[0].lo);
+    munmap(p, 402 * MB); p = los_map(lo, 384 * MB, name); strcpy(p, "low");
+    got = a32_mem_take_los(256 * MB, 32 * MB, why, sizeof why);
+    CHECK(got == 192 * MB && !strcmp(p, "low"), "a 384 MB space: half of it taken, %u MB (%s)", got >> 20, why);
+    munmap(p, 192 * MB); p = los_map(lo, 512 * MB, name); strcpy(p, "low");
+    got = a32_mem_take_los(256 * MB, 32 * MB, NULL, 0);
+    CHECK(got == 256 * MB && !strcmp(p, "low"), "the unused upper 256 MB taken, the rest stays: %u MB", got >> 20);
     a32_mem_gaps(g, 64);
     CHECK(g[0].lo == hi - 256 * MB, "the largest free range starts 256 MB lower: %#x", g[0].lo);
     munmap(p, 256 * MB);
+    if (fill) munmap(fill, fill_size);
 }
 
 int main(void) {
