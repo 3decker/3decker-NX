@@ -27,6 +27,8 @@ public final class PlayTime {
     private static final long FLUSH_MS = 15_000, MAX_STEP_MS = 5_000;
     private static final Object LOCK = new Object();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> new Thread(r, "peanuts-playtime"));
+    /** The file as last parsed, read again only when it changed (FileMemo): Home's grid asks at every render. Shared and read-only */
+    private static final FileMemo<Map<String, PlayLedger.Entry>> MEMO = new FileMemo<>(t -> java.util.Collections.unmodifiableMap(PlayLedger.parse(t)), 1 << 20);
 
     // main thread only (GameActivity's ui handler)
     private static long prevTick, sinceFlush;
@@ -106,7 +108,7 @@ public final class PlayTime {
         try {
             long ms = Long.parseLong(p[1]), end = Long.parseLong(p[2]);
             if (ms < 60_000 || Math.abs(System.currentTimeMillis() - end) > 120_000) return null;
-            PlayLedger.Entry all = PlayLedger.parse(read(file(c))).get(p[0].toUpperCase(java.util.Locale.ROOT));
+            PlayLedger.Entry all = all(c).get(p[0].toUpperCase(java.util.Locale.ROOT));
             String name = p.length > 3 && !p[3].trim().isEmpty() ? p[3].trim() : "Played";
             return name + ": " + PlayLedger.text(ms) + " this time" + (all != null && all.ms > ms ? ", " + PlayLedger.text(all.ms) + " in all" : "");
         } catch (RuntimeException e) { return null; }
@@ -145,18 +147,22 @@ public final class PlayTime {
                 Files.write(tmp.toPath(), PlayLedger.format(m).getBytes(StandardCharsets.UTF_8));
                 Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (Exception e) { Log.w("peanuts", "PlayTime: write " + f + ": " + e); }
+            finally { MEMO.invalidate(); }
         }
     }
 
     /** The title's total and last-played time, or null when it was never played with this app */
     public static PlayLedger.Entry of(Context c, String titleId) {
         if (titleId == null) return null;
-        PlayLedger.Entry e = PlayLedger.parse(read(file(c))).get(titleId.toUpperCase(java.util.Locale.ROOT));
+        PlayLedger.Entry e = all(c).get(titleId.toUpperCase(java.util.Locale.ROOT));
         return e == null || e.ms <= 0 ? null : e;
     }
 
-    /** Every title's entry, keyed by its title ID in upper case (Home's covers); empty when nothing was played */
-    public static Map<String, PlayLedger.Entry> all(Context c) { return PlayLedger.parse(read(file(c))); }
+    /**
+     * Every title's entry, keyed by its title ID in upper case (Home's covers); empty when nothing was played. Read-only, and the same map until the file
+     * changes: the file is read and parsed again only then (FileMemo), not at each of Home's renders
+     */
+    public static Map<String, PlayLedger.Entry> all(Context c) { return MEMO.get(file(c)); }
 
     /** The game page's Played line ("3 h 5 min · last 20 Nov 2026"), or null when the game was never played with this app */
     public static CharSequence line(Context c, String titleId) {

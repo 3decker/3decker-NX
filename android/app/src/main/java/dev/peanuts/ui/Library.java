@@ -621,6 +621,7 @@ public final class Library {
             List<LibraryScanner.Title> t = new LibraryScanner(a).scan();
             // a scanned game that is ready and not in upstream's list goes into it: its card is then Banana's own
             List<Upstream.Entry> list = Upstream.games(a);
+            canonicalAhead(t, list);
             staleGames(list, a);
             for (LibraryScanner.Title x : t) {
                 if (x.status != LibraryScanner.Status.READY || x.launch == null || x.packDir == null || listedIn(list, x)) continue;
@@ -891,6 +892,12 @@ public final class Library {
 
     private static boolean samePath(String x, String y) { return x.equals(y) || canonical(x).equals(canonical(y)); }
 
+    /** 3DECKER-NX: on the scan's thread, the canonical paths a render compares (each a file system call on a miss), so Home's renders find them kept */
+    private static void canonicalAhead(List<LibraryScanner.Title> t, List<Upstream.Entry> list) {
+        for (LibraryScanner.Title x : t) if (x.launch != null) canonical(x.launch.getPath());
+        if (list != null) for (Upstream.Entry e : list) if (e != null && e.gameDir != null) canonical(e.gameDir);
+    }
+
     /** The scanned title of an ID, else one made from upstream's list entry (a game added with Add game, outside the game folder) */
     private LibraryScanner.Title titleFor(String titleId) {
         for (LibraryScanner.Title t : titles) if (t.titleId.equalsIgnoreCase(titleId)) return t;
@@ -1050,14 +1057,20 @@ public final class Library {
     private List<Row> rows() {
         List<Row> out = new ArrayList<>();
         Set<LibraryScanner.Title> taken = new HashSet<>();
+        // 3DECKER-NX: the scanned titles by their launch file's canonical path, in scan order: a listed game finds its title in one lookup instead of a walk of
+        // every title (samePath is "the same canonical path", so the match is the one the walk found)
+        Map<String, List<LibraryScanner.Title>> byPath = new HashMap<>();
+        for (LibraryScanner.Title t : titles)
+            if (t.launch != null) byPath.computeIfAbsent(canonical(t.launch.getPath()), k -> new ArrayList<>(1)).add(t);
         for (Object g : games) {
             Upstream.Entry e = Upstream.entryOf(g);
             if (e == null) continue;
             if (!showHidden && hiddenUnmounted.contains(e.gameDir)) continue;   // hidden (never removed): either its volume is not mounted right now, or
             // it is confirmed missing but kept for the player to see and Remove themselves (found in review); the "Hidden: N · Show" toggle reveals it
             LibraryScanner.Title hit = null;
-            for (LibraryScanner.Title t : titles)
-                if (t.launch != null && samePath(e.gameDir, t.launch.getPath()) && !Upstream.otherProgram(e.titleId, t.titleId, e.gameDir)) { hit = t; break; }
+            List<LibraryScanner.Title> same = byPath.get(canonical(e.gameDir));
+            if (same != null) for (LibraryScanner.Title t : same)
+                if (!Upstream.otherProgram(e.titleId, t.titleId, e.gameDir)) { hit = t; break; }
             if (hit != null) taken.add(hit);
             out.add(new Row(g, e, hit));
         }
