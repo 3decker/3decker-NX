@@ -461,13 +461,23 @@ final class ConsolesSheet {
                     if (wiiu != null) wiiuCount = ext != null && new java.io.File(ext, "cemu/title_list_cache.xml").isFile() ? w0 : UNKNOWN;
                     if (n3ds != null) n3dsCount = t0 > 0 ? t0 : UNKNOWN;
                     Map<String, AllGamesPlay.Entry> played = AllGamesPlay.all(app);
+                    // A game screen of ours still running (its own process: Game Boy :retro, Nintendo 64 :n64) holds the game started last on it:
+                    // that game is the one to continue, whatever was stamped later (the card used to point at a GameCube game while N64 ran)
+                    java.util.Set<String> running = runningProcesses(app);
+                    Last runningBest = null;
                     for (OtherGames.Game g : games) {
-                        if (OtherGames.N64K.equals(g.console)) continue;   // the Nintendo 64 prototype is not on Home
                         AllGamesPlay.Entry p = played.get(g.console + ":" + g.path);
-                        if (p == null || p.last <= 0 || best != null && p.last <= best.at) continue;
-                        String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy" : "3DS";
+                        if (p == null || p.last <= 0) continue;
+                        String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy"
+                                : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : "3DS";
+                        String proc = OtherGames.GBA.equals(g.console) ? ":retro" : OtherGames.N64K.equals(g.console) ? ":n64" : null;
+                        if (proc != null && running.contains(app.getPackageName() + proc) && (runningBest == null || p.last > runningBest.at)) {
+                            runningBest = new Last(word, g.name, p.last, () -> OtherGames.start(a, g));
+                        }
+                        if (best != null && p.last <= best.at) continue;
                         best = new Last(word, g.name, p.last, () -> OtherGames.start(a, g));
                     }
+                    if (runningBest != null) best = runningBest;
                 }
                 final int s2n = s2Count, gcn = gcCount, wun = wiiuCount, tdn = n3dsCount, gbn = gbaCount;
                 final Last found = best;
@@ -487,6 +497,15 @@ final class ConsolesSheet {
                     if (found != last) showLast(found);
                 });
             }, "consoles-sheet").start();
+        }
+
+        /** This app's processes running now (an app sees its own in getRunningAppProcesses) */
+        private static java.util.Set<String> runningProcesses(Context c) {
+            java.util.Set<String> out = new java.util.HashSet<>();
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            List<android.app.ActivityManager.RunningAppProcessInfo> list = am == null ? null : am.getRunningAppProcesses();
+            if (list != null) for (android.app.ActivityManager.RunningAppProcessInfo i : list) out.add(i.processName);
+            return out;
         }
 
         private void set(Console k, int count) {
