@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Algunos juegos con Unreal Engine se cerraban al cargar ciertas zonas porque leían el resultado de la GPU antes de que estuviera listo. Ahora se les responde «todavía no» hasta que ese trabajo se envía de verdad.
+pt	Alguns jogos com Unreal Engine fechavam ao carregar certas áreas porque liam o resultado da GPU antes de ele estar pronto. Agora eles recebem «ainda não» até que esse trabalho seja enviado de verdade.
+en	Some Unreal Engine games closed while loading certain areas because they read the GPU's result before it was ready. They are now told "not yet" until that work is really sent.
+source	Peanuts PR #3685 (nvnSyncWait on a never-fenced sync with timeout 0 = TIMEOUT_EXPIRED; upstream issue #2503 Little Nightmares II); 3DECKER-NX: 0.5 s grace by sync address so No Man's Sky's frame-0 poll loop still ends (hle_nvn.c sync_poll_unfenced)

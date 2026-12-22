@@ -1353,11 +1353,11 @@ NVN_NOPROTO(nvnSyncCreateGLSync, int32_t, const NVNsync *s, uint64_t *glsync) {
 // PEANUTS end
 NVN(nvnSyncSetDebugLabel, void, NVNsync *s, const char *l) { (void)s; (void)l; }
 // Fence = "all commands previously submitted to the queue have completed": record the fence value of the most recent submit
+static void sync_poll_forget(const void *s);   // (nvnSyncWait's polls on syncs never fenced, below)
 NVN(nvnQueueFenceSync, void, NVNqueue *q, NVNsync *s, NVNsyncCondition c, int f) {
     if (sync_low("nvnQueueFenceSync", s, 0, (uint64_t)__builtin_return_address(0))) return;   // PEANUTS(upstream-candidate): a NULL sync is not written
-    (void)q; (void)c; (void)f; ((sync_t *)s)->fenced = 1; ((sync_t *)s)->fence = mtl_last_fence();
+    (void)q; (void)c; (void)f; ((sync_t *)s)->fenced = 1; ((sync_t *)s)->fence = mtl_last_fence(); sync_poll_forget(s);
 }
-// A sync object that was never fenced waits until timeout, as on a real device; a fenced one is released only after the GPU has actually completed up to that fence value
 // A GPU-side wait on a sync: the host has a single Metal queue that executes submissions in order, so commands before the fence are always done first and nothing needs waiting. A sync not fenced yet (fenced later by another thread) is not waited for here; logged once
 // The Android replay (vka_worker.c) orders the queue's later work after the fence's submission; a sync not fenced yet passes at once, as a snapshot of nothing to wait for (the
 // SDK's semantics: DRAGON BALL Sparking! ZERO waits on its own queue before that queue's first fence of the sync, upstream 9b69d27d)
@@ -1385,12 +1385,35 @@ NVN(nvnCommandBufferResolveDepthBuffer, void, NVNcommandBuffer *c) { (void)c; st
 NVN_NOPROTO(nvnCommandBufferSetStencilCullCriteria, void, NVNcommandBuffer *c, int func, int ref) { (void)c; (void)func; (void)ref; }
 static _Atomic uint64_t g_sync_ns;
 // SyncWait's answers by kind, and QueueFinish calls, for diagnostics (vka_draw.c, DM_VK_DISP_OBJ): [0] already signaled, [1] satisfied after a wait, [2] timed out on a fenced
-// sync, [3] a sync never fenced (already signaled at once), [4] QueueFinish   // PEANUTS(upstream-candidate)
+// sync, [3] a sync never fenced (answered at once), [4] QueueFinish   // PEANUTS(upstream-candidate)
 _Atomic uint64_t nvn_sync_wait_n[5];
+// A fenced sync is released only once the GPU has completed up to its fence value. One never fenced has no value to wait for, and the timeout tells the two callers apart
+// (Peanuts PR #3685):
+// - a poll (timeout 0) asks whether the work behind the sync is done, and another thread may be about to submit and fence it: not yet. Little Nightmares II's render thread
+//   polls the fence of a GPU readback so, and on "signaled" locked its staging buffer before the RHI thread had given it memory (a null read; upstream issue #2503)
+// - a wait (any other timeout) is answered at once as signaled, not after the timeout: DOOM (2016) 1.4.1 waits on such a sync before its first frame (upstream #1144)
+// 3DECKER-NX: No Man's Sky polls (timeout 0) its new syncs before its first frame until they read as done, and nothing fences them first (its README, "Startup hang"). So a
+// poll answers "not yet" only for SYNC_POLL_GRACE_NS after the first poll of that sync; past it the sync reads as signaled until it is fenced. By address, in a small table
+// (a collision restarts the time); a fence takes its entry out (sync_poll_forget)
+enum { SYNC_POLL_SLOTS = 64 };
+#define SYNC_POLL_GRACE_NS 500000000ull
+static struct { _Atomic uintptr_t s; _Atomic uint64_t t0; } g_sync_poll[SYNC_POLL_SLOTS];
+static unsigned sync_poll_slot(const void *s) { return (unsigned)(((uintptr_t)s >> 3) * 0x9E3779B1u) >> 26; }
+static void sync_poll_forget(const void *s) { unsigned h = sync_poll_slot(s); if (atomic_load_explicit(&g_sync_poll[h].s, memory_order_relaxed) == (uintptr_t)s) atomic_store_explicit(&g_sync_poll[h].s, 0, memory_order_relaxed); }
+static NVNsyncWaitResult sync_poll_unfenced(const void *s) {
+    unsigned h = sync_poll_slot(s); uint64_t now = now_ns();
+    if (atomic_load_explicit(&g_sync_poll[h].s, memory_order_relaxed) != (uintptr_t)s) {
+        atomic_store_explicit(&g_sync_poll[h].t0, now, memory_order_relaxed); atomic_store_explicit(&g_sync_poll[h].s, (uintptr_t)s, memory_order_relaxed);
+        return NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;
+    }
+    if (now - atomic_load_explicit(&g_sync_poll[h].t0, memory_order_relaxed) < SYNC_POLL_GRACE_NS) return NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;
+    static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("[nvn] SyncWait: a sync polled for %llu ms and never fenced now reads as signaled (later cases not logged)", SYNC_POLL_GRACE_NS / 1000000);
+    return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;
+}
 NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     if (sync_low("nvnSyncWait", s, 2, (uint64_t)__builtin_return_address(0))) return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;   // PEANUTS(upstream-candidate): a NULL sync is already signaled
     const sync_t *o = (const sync_t *)s;
-    if (!o->fenced) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED; }   // PEANUTS(upstream-candidate)
+    if (!o->fenced) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); return timeout ? NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED : sync_poll_unfenced(o); }   // PEANUTS(upstream-candidate)
     if (o->fenced == 3) return nvn_gl_sync_wait(o->fence, timeout) ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;   // PEANUTS: a GL fence (GL interop)
     int (*w)(uint64_t, uint64_t) = o->fenced == 2 ? mtl_wait_acq : mtl_wait;
     if (w(o->fence, 0)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[0], 1, memory_order_relaxed); return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED; }

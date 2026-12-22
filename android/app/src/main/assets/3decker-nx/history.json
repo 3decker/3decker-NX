@@ -1960,6 +1960,25 @@
    "area": "app"
   },
   {
+   "id": "1.6.3-espera-sincronizacion-sin-senal",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos con Unreal Engine se cerraban al cargar ciertas zonas porque leían el resultado de la GPU antes de que estuviera listo. Ahora se les responde «todavía no» hasta que ese trabajo se envía de verdad.",
+    "pt": "Alguns jogos com Unreal Engine fechavam ao carregar certas áreas porque liam o resultado da GPU antes de ele estar pronto. Agora eles recebem «ainda não» até que esse trabalho seja enviado de verdade.",
+    "en": "Some Unreal Engine games closed while loading certain areas because they read the GPU's result before it was ready. They are now told \"not yet\" until that work is really sent."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.3-app-r8-apk-mas-chica",
    "version": "1.6.3",
    "date": "-",
