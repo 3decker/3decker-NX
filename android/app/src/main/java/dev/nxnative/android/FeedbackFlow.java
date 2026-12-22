@@ -223,7 +223,7 @@ final class FeedbackFlow {
         if (auto) box.note(t(a, "Don't write personal data (email, phone) in the description."));   // 3DECKER-NX: the description is public
         // 3DECKER-NX: this report continues an earlier one (its number, 311 or #311): the Worker links the two, so the developer reads them together
         android.widget.EditText cont = new android.widget.EditText(a);
-        cont.setHint(t(a, "Continues an earlier report? Its number (optional)"));
+        cont.setHint(t(a, "Continues report # (optional)"));
         cont.setSingleLine(true);
         cont.setInputType(android.text.InputType.TYPE_CLASS_PHONE);   // digits and #
         cont.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789# "));
