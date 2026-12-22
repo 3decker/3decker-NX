@@ -74,6 +74,13 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"Dolphin", "GameCube and Wii games", "GPL-2.0-or-later", A + "dolphin-GPL-2.0.txt"},   // 3DECKER
             {"Cemu (SSimco's Android port)", "Wii U games", "MPL-2.0", A + "cemu-MPL-2.0.txt"},   // 3DECKER
             {"Azahar", "Nintendo 3DS games, by the Azahar and Citra projects", "GPL-3.0-or-later", GPL},   // 3DECKER
+            {"mGBA", "Game Boy, Game Boy Color and Game Boy Advance games, by endrift and the mGBA contributors", "MPL-2.0", A + "mgba-MPL-2.0.txt"},   // 3DECKER-NX
+            {"blip_buf (in mGBA)", "mGBA's sound resampler", "LGPL-2.1-or-later", A + "mgba-blip_buf-LGPL-2.1.txt"},   // 3DECKER-NX
+            {"inih (in mGBA)", "mGBA's settings reader", "BSD-3-Clause", A + "mgba-inih-BSD-3.txt"},   // 3DECKER-NX
+            {"LibretroDroid", "Runs the Game Boy emulator in the app, by Filippo Scognamiglio", "GPL-3.0-or-later", GPL},   // 3DECKER-NX
+            {"RadialGamePad", "The Game Boy's on-screen buttons, by Filippo Scognamiglio", "GPL-3.0-or-later", GPL},   // 3DECKER-NX
+            {"Oboe (in LibretroDroid)", "The Game Boy's sound output", "Apache-2.0", A + "oboe-Apache-2.0.txt"},   // 3DECKER-NX
+            {"libretro-common (in LibretroDroid)", "File helpers", "MIT", A + "libretro-common-MIT.txt"},   // 3DECKER-NX
             {"Turnip (Mesa)", "The bundled GPU drivers", "MIT", A + "mesa-turnip-MIT.txt"},   // 3DECKER-NX
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", T + "dm/third_party/fidelityfx-fsr1/LICENSE.txt"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", T + "dm/third_party/libadrenotools/LICENSE"},

@@ -215,6 +215,7 @@ final class GameArt {
 
     static Facts facts(Context c, OtherGames.Game g) {
         Facts f = new Facts();
+        if (OtherGames.GBA.equals(g.console)) return f;   // 3DECKER-NX: a Game Boy game's box is found by its file's name (gbaPicture), not an ID in it
         try {
             if (OtherGames.WIIU.equals(g.console)) wiiu(c, g, f);
             else {
@@ -496,6 +497,7 @@ final class GameArt {
      * than maxPx on its short side needs (sampled(): All consoles' tile, not the box's full size)
      */
     static Bitmap picture(Context c, OtherGames.Game g, Facts f, int maxPx) {
+        if (OtherGames.GBA.equals(g.console)) return gbaPicture(c, g, maxPx);
         if (f.id != null) {
             String key = g.console + "-" + f.id;
             File have = new File(dir(c), key + ".img"), none = new File(dir(c), key + ".none");
@@ -514,6 +516,47 @@ final class GameArt {
             }
         }
         return f.icon;
+    }
+
+    /**
+     * 3DECKER-NX: a Game Boy, Game Boy Color or Game Boy Advance game's box from the libretro-thumbnails collection (GitHub), found by the game file's own
+     * name (No-Intro names, as those sets are named), kept in files/covers like GameTDB's; a miss is asked again after a week. Only the file's name is sent
+     */
+    static String gbaCoverUrl(String sub, String file) {
+        if (sub == null || file == null) return null;
+        String system = "GBA".equals(sub) ? "Nintendo_-_Game_Boy_Advance" : "GBC".equals(sub) ? "Nintendo_-_Game_Boy_Color" : "Nintendo_-_Game_Boy";
+        String n = file;
+        int dot = n.lastIndexOf('.');
+        if (dot > 0) n = n.substring(0, dot);
+        n = n.replaceAll("[&*/:`<>?\\\\|\"]", "_");   // the collection's own rule for characters a file name cannot hold
+        if (n.trim().isEmpty()) return null;
+        return "https://raw.githubusercontent.com/libretro-thumbnails/" + system + "/master/Named_Boxarts/" + Uri.encode(n) + ".png";
+    }
+
+    private static Bitmap gbaPicture(Context c, OtherGames.Game g, int maxPx) {
+        String url = gbaCoverUrl(g.sub, g.file);
+        if (url == null) return null;
+        String key = "gba-" + Integer.toHexString(url.hashCode());
+        File have = new File(dir(c), key + ".img"), none = new File(dir(c), key + ".none");
+        if (have.isFile()) { Bitmap b = sampled(have, null, maxPx); if (b != null) return b; }
+        if (!downloads(c) || none.isFile() && System.currentTimeMillis() - none.lastModified() < RETRY_MS) return null;
+        HttpURLConnection h = null;
+        try {
+            h = (HttpURLConnection) new URL(url).openConnection();
+            h.setConnectTimeout(8000);
+            h.setReadTimeout(10000);
+            h.setRequestProperty("User-Agent", "3decker-NX");
+            if (h.getResponseCode() != 200) { new FileOutputStream(none).close(); return null; }
+            byte[] img;
+            try (InputStream in = h.getInputStream()) { img = all(in, 4 << 20); }
+            if (img == null || img.length == 0) return null;
+            try (FileOutputStream o = new FileOutputStream(have)) { o.write(img); }
+            return sampled(null, img, maxPx);
+        } catch (IOException | RuntimeException e) {
+            return null;   // offline: tried again next time
+        } finally {
+            if (h != null) h.disconnect();
+        }
     }
 
     /**

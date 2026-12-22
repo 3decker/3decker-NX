@@ -5354,3 +5354,48 @@ which takes a few minutes	leva alguns minutos
 part {} of {}	parte {} de {}
 still working (no news for {} min)	ainda trabalhando (sem novidades há {} min)
 still working (no news for {} h {} min)	ainda trabalhando (sem novidades há {} h {} min)
+# Game Boy, Game Boy Color and Game Boy Advance; All consoles: swipe between consoles, Console order (1.7.0)
+Game Boy games folders	Pastas de jogos de Game Boy
+Remove this folder from the list? Its games stay where they are.	Tirar esta pasta da lista? Os jogos dela ficam onde estão.
+This file could not be read as a Game Boy game.	Não foi possível ler este arquivo como um jogo de Game Boy.
+The Game Boy emulator stopped (error {}).	O emulador de Game Boy parou (erro {}).
+Select	Select
+Start	Start
+Save state	Salvar estado
+Load state	Carregar estado
+Load state (none yet)	Carregar estado (ainda não há)
+Normal speed	Velocidade normal
+Fast forward	Avanço rápido
+Show on-screen buttons	Mostrar botões na tela
+Hide on-screen buttons	Ocultar botões na tela
+Restart game	Reiniciar jogo
+Close game	Fechar jogo
+State saved	Estado salvo
+The state could not be saved	Não foi possível salvar o estado
+State loaded	Estado carregado
+The state could not be loaded	Não foi possível carregar o estado
+Console order	Ordem dos consoles
+The order of the consoles here. Swipe sideways on this page to go from one console to the next.	A ordem dos consoles aqui. Deslize para os lados nesta página para passar de um console para o próximo.
+Game Boy, Game Boy Color and Game Boy Advance games (.gb, .gbc, .gba, or one in a .zip) in these folders show here.	Os jogos de Game Boy, Game Boy Color e Game Boy Advance (.gb, .gbc, .gba, ou um dentro de um .zip) destas pastas aparecem aqui.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.	Do GameTDB, um banco de dados público de capas: só o código de cada jogo é enviado. As caixas de Game Boy vêm da coleção libretro-thumbnails no GitHub: só o nome do arquivo do jogo é enviado. Desligado: o ícone do próprio jogo, ou a inicial dele.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy games once their folder is added below.	Ainda não há jogos. Os de Switch aparecem depois de abrir o Home; os de GameCube, Wii, Wii U e 3DS, depois de adicionar a pasta deles em cada console; os de Game Boy, depois de adicionar a pasta deles aqui embaixo.
+A Game Boy game	Um jogo de Game Boy
+{} is a Game Boy game. Game Boy games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} é um jogo de Game Boy. Os jogos de Game Boy são jogados a partir de uma pasta: escolha a pasta onde ele está e todos os jogos dela aparecem aqui.
+Next console	Próximo console
+Previous console	Console anterior
+Move {} up	Subir {}
+Move {} down	Descer {}
+{} is number {}	{} é o número {}
+Game Boy, Game Boy Color and Game Boy Advance games	Jogos de Game Boy, Game Boy Color e Game Boy Advance
+Game Boy, Game Boy Color and Game Boy Advance games, by endrift and the mGBA contributors	Jogos de Game Boy, Game Boy Color e Game Boy Advance, de endrift e dos colaboradores do mGBA
+Runs the Game Boy emulator in the app, by Filippo Scognamiglio	Roda o emulador de Game Boy no app, de Filippo Scognamiglio
+The Game Boy's on-screen buttons, by Filippo Scognamiglio	Os botões na tela do Game Boy, de Filippo Scognamiglio
+Game Boy, Game Boy Color and Game Boy Advance games play inside the app, with on-screen buttons or a controller.\n\nIt reads .gb, .gbc and .gba games, or one inside a .zip. No BIOS is needed; if you have your own console's, put it in the app's gba/system folder (gba_bios.bin).\n\nGames save by themselves in the app's gba/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Os jogos de Game Boy, Game Boy Color e Game Boy Advance rodam dentro do app, com botões na tela ou com um controle.\n\nLê jogos em .gb, .gbc e .gba, ou um dentro de um .zip. Não precisa de BIOS; se você tem a do seu próprio console, coloque-a na pasta gba/system do app (gba_bios.bin).\n\nOs jogos salvam sozinhos na pasta gba/saves do app; o menu do jogo (o botão ≡ ou Voltar) salva e carrega um estado.\n\nOs jogos têm que ser cópias (dumps) de jogos que você tem. O app não vem com jogos nem baixa jogos.\n\nNa próxima tela, toque em Adicionar pasta de jogos e escolha a pasta com os seus jogos.
+mGBA's sound resampler	O reamostrador de som do mGBA
+mGBA's settings reader	O leitor de configurações do mGBA
+The Game Boy's sound output	A saída de som do Game Boy
+File helpers	Ajudas para arquivos
+blip_buf (in mGBA)	blip_buf (dentro do mGBA)
+inih (in mGBA)	inih (dentro do mGBA)
+Oboe (in LibretroDroid)	Oboe (dentro do LibretroDroid)
+libretro-common (in LibretroDroid)	libretro-common (dentro do LibretroDroid)

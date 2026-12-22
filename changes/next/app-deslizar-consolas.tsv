@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Ahora puedes cambiar de consola deslizando hacia los lados en Todas las consolas. El orden de las consolas se elige en Orden de las consolas, al final de la página; con TalkBack, las acciones Consola siguiente y Consola anterior hacen lo mismo.
+pt	Agora você pode trocar de console deslizando para os lados em Todos os consoles. A ordem dos consoles se escolhe em Ordem dos consoles, no fim da página; com o TalkBack, as ações Próximo console e Console anterior fazem o mesmo.
+en	You can now change console by swiping sideways in All consoles. The order of the consoles is chosen in Console order, at the end of the page; with TalkBack, the Next console and Previous console actions do the same.
+source	AllGamesActivity.dispatchTouchEvent / step / orderSheet / swipeActions (#250)

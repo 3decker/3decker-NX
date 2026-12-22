@@ -1,0 +1,127 @@
+package dev.nxnative.android;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+import dev.peanuts.ui.Lang;
+
+/**
+ * 3DECKER-NX: Game Boy, Game Boy Color and Game Boy Advance, played by the mGBA libretro core through LibretroDroid (android/gbalib: both built from source)
+ * on this app's own game screen, GbaActivity, in its own process :retro. An APK built without android/gbalib's AARs has no such screen: present() is the
+ * build's word. Games are the player's own dumps in the folders picked here (document trees, kept in the launcher's preferences); battery saves, save
+ * states and an optional BIOS live in the app's external files folder, gba/ (saves/, states/, system/).
+ */
+final class Gba {
+    private Gba() {}
+
+    static final String SCREEN = "dev.nxnative.android.GbaActivity";
+    /** The game screen's process: its name in the phone's process list is the package's with this after it */
+    static final String PROCESS = ":retro";
+    static final String[] EXT = {".gba", ".gbc", ".gb", ".zip"};
+    private static final String FOLDERS = "gba_folders";
+
+    static boolean present() {
+        return BuildConfig.NX_GBA;
+    }
+
+    /** The games folders picked (document tree URIs), in the order they were added */
+    static List<String> folders(Context c) {
+        return new ArrayList<>(Prefs.of(c).getStringSet(FOLDERS, new LinkedHashSet<>()));
+    }
+
+    static void addFolder(Context c, Uri tree) {
+        try { c.getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { /* a provider without lasting grants */ }
+        Set<String> s = new LinkedHashSet<>(folders(c));
+        s.add(tree.toString());
+        Prefs.of(c).edit().putStringSet(FOLDERS, s).apply();
+    }
+
+    static void removeFolder(Context c, String tree) {
+        Set<String> s = new LinkedHashSet<>(folders(c));
+        s.remove(tree);
+        Prefs.of(c).edit().putStringSet(FOLDERS, s).apply();
+        try { c.getContentResolver().releasePersistableUriPermission(Uri.parse(tree), Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { }
+    }
+
+    /** The picker for a games folder (ACTION_OPEN_DOCUMENT_TREE); its result goes to addFolder */
+    static void pickFolder(Activity a, int request) {
+        a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), request);
+    }
+
+    /** A folder's name as the player knows it: the last part of its document id ("primary:Games/GBA" → "Games/GBA") (pure) */
+    static String folderName(String tree) {
+        String s = Uri.decode(tree == null ? "" : tree);
+        int t = s.lastIndexOf("/tree/");
+        if (t >= 0) s = s.substring(t + 6);
+        int colon = s.indexOf(':');
+        return colon >= 0 && colon < s.length() - 1 ? s.substring(colon + 1) : s;
+    }
+
+    /** A .zip's kind (its first entry's), or null when it does not hold a Game Boy game first */
+    static String zipKind(Context c, String path) {
+        byte[] b = new byte[1024];
+        try (InputStream in = path.startsWith("content://") ? c.getContentResolver().openInputStream(Uri.parse(path)) : new java.io.FileInputStream(path)) {
+            if (in == null) return null;
+            int n = 0, r;
+            while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+            return GbaFiles.kind(GbaFiles.zipFirstName(b, n));
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    static String kind(String fileName) { return GbaFiles.kind(fileName); }
+    static String saveName(String fileName) { return GbaFiles.saveName(fileName); }
+
+    /** The app's folder for this console: saves/, states/ and system/ (an optional BIOS: gba_bios.bin, gb_bios.bin, gbc_bios.bin) */
+    static File dir(Context c) {
+        File ext = c.getExternalFilesDir(null);
+        File d = new File(ext != null ? ext : c.getFilesDir(), "gba");
+        for (String s : new String[] {"saves", "states", "system"}) //noinspection ResultOfMethodCallIgnored
+            new File(d, s).mkdirs();
+        return d;
+    }
+
+    /** The game screen's intent: the game's path (a file or a content URI), its name, its file's name (for its saves) */
+    static Intent intent(Context c, String path, String name, String fileName) {
+        Intent i = new Intent().setClassName(c, SCREEN).putExtra("path", path).putExtra("tdx_name", name).putExtra("file", fileName);
+        if (path.startsWith("content://")) i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return i;
+    }
+
+    /** Home's Game Boy button: All consoles showing the Game Boy games; with no folder yet, its page offers to add one */
+    static void open(Activity a) {
+        AllGamesActivity.openConsole(a, OtherGames.GBA);
+    }
+
+    /** The console's words for the player (All consoles' chip, Home's button) */
+    static String word() { return "Game Boy"; }
+
+    /** The folders sheet: each folder (tap to remove it) and Add games folder */
+    static void foldersSheet(Activity a, int request, Runnable changed) {
+        List<String> f = folders(a);
+        String[] items = new String[f.size() + 1];
+        for (int i = 0; i < f.size(); i++) items[i] = "📁 " + folderName(f.get(i));
+        items[f.size()] = "+ " + Lang.any(a, "Add games folder");
+        new dev.peanuts.ui.Sheet(a).setTitle(Lang.any(a, "Game Boy games folders"))
+                .setItems(items, (d, w) -> {
+                    if (w == f.size()) { pickFolder(a, request); return; }
+                    String tree = f.get(w);
+                    new dev.peanuts.ui.Sheet(a).setTitle(folderName(tree))
+                            .setMessage(Lang.any(a, "Remove this folder from the list? Its games stay where they are."))
+                            .setPositiveButton(Lang.any(a, "Remove"), (d2, w2) -> { removeFolder(a, tree); if (changed != null) changed.run(); })
+                            .setNegativeButton(Lang.any(a, "Cancel"), null).show();
+                })
+                .setNegativeButton(Lang.any(a, "Close"), null).show();
+    }
+}

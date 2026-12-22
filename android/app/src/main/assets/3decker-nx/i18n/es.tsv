@@ -5243,3 +5243,47 @@ which takes a few minutes	tarda unos minutos
 part {} of {}	parte {} de {}
 still working (no news for {} min)	sigue trabajando (sin novedades hace {} min)
 still working (no news for {} h {} min)	sigue trabajando (sin novedades hace {} h {} min)
+# Game Boy, Game Boy Color and Game Boy Advance; All consoles: swipe between consoles, Console order (1.7.0)
+Game Boy games folders	Carpetas de juegos de Game Boy
+Remove this folder from the list? Its games stay where they are.	¿Quitar esta carpeta de la lista? Sus juegos se quedan donde están.
+This file could not be read as a Game Boy game.	Este archivo no se pudo leer como un juego de Game Boy.
+The Game Boy emulator stopped (error {}).	El emulador de Game Boy se detuvo (error {}).
+Select	Select
+Start	Start
+Save state	Guardar estado
+Load state	Cargar estado
+Load state (none yet)	Cargar estado (todavía no hay)
+Normal speed	Velocidad normal
+Fast forward	Avance rápido
+Show on-screen buttons	Mostrar botones en pantalla
+Hide on-screen buttons	Ocultar botones en pantalla
+Restart game	Reiniciar juego
+Close game	Cerrar juego
+State saved	Estado guardado
+The state could not be saved	No se pudo guardar el estado
+State loaded	Estado cargado
+The state could not be loaded	No se pudo cargar el estado
+Console order	Orden de las consolas
+The order of the consoles here. Swipe sideways on this page to go from one console to the next.	El orden de las consolas aquí. Desliza hacia los lados en esta página para pasar de una consola a la siguiente.
+Game Boy, Game Boy Color and Game Boy Advance games (.gb, .gbc, .gba, or one in a .zip) in these folders show here.	Los juegos de Game Boy, Game Boy Color y Game Boy Advance (.gb, .gbc, .gba, o uno dentro de un .zip) de estas carpetas aparecen aquí.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.	De GameTDB, una base de datos pública de portadas: solo se envía el código de cada juego. Las cajas de Game Boy vienen de la colección libretro-thumbnails en GitHub: solo se envía el nombre del archivo del juego. Apagado: el ícono del propio juego, o su inicial.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy games once their folder is added below.	Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola; los de Game Boy, después de agregar su carpeta aquí abajo.
+A Game Boy game	Un juego de Game Boy
+{} is a Game Boy game. Game Boy games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} es un juego de Game Boy. Los juegos de Game Boy se juegan desde una carpeta: elige la carpeta que lo tiene y todos sus juegos aparecen aquí.
+Next console	Consola siguiente
+Previous console	Consola anterior
+Move {} up	Subir {}
+Move {} down	Bajar {}
+{} is number {}	{} es la número {}
+Game Boy, Game Boy Color and Game Boy Advance games	Juegos de Game Boy, Game Boy Color y Game Boy Advance
+Game Boy, Game Boy Color and Game Boy Advance games, by endrift and the mGBA contributors	Juegos de Game Boy, Game Boy Color y Game Boy Advance, de endrift y los colaboradores de mGBA
+Runs the Game Boy emulator in the app, by Filippo Scognamiglio	Corre el emulador de Game Boy en la app, de Filippo Scognamiglio
+The Game Boy's on-screen buttons, by Filippo Scognamiglio	Los botones en pantalla de Game Boy, de Filippo Scognamiglio
+mGBA's sound resampler	El remuestreador de sonido de mGBA
+mGBA's settings reader	El lector de ajustes de mGBA
+The Game Boy's sound output	La salida de sonido de Game Boy
+File helpers	Ayudas para archivos
+blip_buf (in mGBA)	blip_buf (dentro de mGBA)
+inih (in mGBA)	inih (dentro de mGBA)
+Oboe (in LibretroDroid)	Oboe (dentro de LibretroDroid)
+libretro-common (in LibretroDroid)	libretro-common (dentro de LibretroDroid)
