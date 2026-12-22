@@ -2047,6 +2047,27 @@
    "driver": "Mali"
   },
   {
+   "id": "1.6.4-lm3-luz-textura-3d",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "0100DCA0064A6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos parpadeos de luz al entrar a una habitación nueva: una textura de luz de cada tamaño ya no se lee vacía la primera vez que aparece.",
+    "pt": "Menos piscadas de luz ao entrar num cômodo novo: uma textura de luz de cada tamanho não é mais lida vazia na primeira vez que aparece.",
+    "en": "Fewer light flickers when entering a new room: a light texture of each size is no longer read as empty the first time it shows up."
+   },
+   "reports": [
+    347
+   ]
+  },
+  {
    "id": "1.6.4-app-reporte-continua",
    "version": "1.6.4",
    "date": "-",
