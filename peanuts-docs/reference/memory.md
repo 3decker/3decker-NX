@@ -836,3 +836,10 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   214 MB touched, so 224 MB is the floor; the course caches were not touched but what they hold was not read, so they stay. The profile's option `DM_A32_HEAP_FIT`
   (recommended) cuts `SoundHeap` by what the region lacks of 1,696 MB, down to 224 MB. The heap region now follows the largest free range in 2 MB steps, not 32 MB: the
   reports' ranges (1,549, 1,561, 1,570, 1,580 MB) give 1,546, 1,558, 1,568 and 1,578 MB regions instead of 1,536 / 1,536 / 1,568 / 1,568.
+- **Not enough yet (Galaxy Z Fold6, 2026-12-22, `DM_A32_HEAP_FIT` alone):** 1,536 MB (SoundHeap 224 MB) crashed 75 s into the demo in `h_nvnMemoryPoolMap` with a null
+  pool (`[RED] BufferInitialize: pool has no storage`, guest lr `main+0x72828c`); 1,568 MB (SoundHeap 232 MB) 84 s in, a null write in translated code
+  (`main+0x40e8f0`, lr `main+0x445c30`). Both follow a loading frame and a failed allocation, so the game needs more than 1,696 MB as it were (1,568 + 128 crashed, 1,568
+  + 136 ran 3 min): the cut now aims at 1,760 MB (the floor keeps SoundHeap at 224 MB on every reported phone). With `DM_A32_HEAP_FIT` on a short region, or
+  `DM_A32_HEAP_LOG`, `ExpHeap::tryAlloc` (`main+0x8f682c`, the vtable's +0x18) is hooked too: it runs through the host (its `push` done there, then on from its second
+  word) and a null result is a `[RED] a32: heap <name> could not give <KB>` line, so a field log names the heap that ran out. Such a crash on a short region (`heap32`
+  with `a32: the crash is in a host function the game called`) is `crash-a32-heap-short` now, not `crash-host`. `DM_A32_HEAP_MB` takes 2 MB steps.

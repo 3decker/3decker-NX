@@ -225,7 +225,12 @@ class LauncherDigest(unittest.TestCase):
                             ([heap] + filler + frames(1) + [fault] + crash, 'crash-a32-heap-short'),   # the heap line long before the launcher's tail
                             ([los] + frames(1) + [fault] + crash, 'crash-game-jump'),                   # no short heap said: as before
                             ([heap] + frames(1) + crash, 'crash-game-jump'),                            # not a fault in 32-bit code
-                            ([heap] + frames(1) + [fault.replace('0x0)', '0x5000000000)')] + crash, 'crash-game-jump')):   # its fault not near 0
+                            ([heap] + frames(1) + [fault.replace('0x0)', '0x5000000000)')] + crash, 'crash-game-jump'),   # its fault not near 0
+                            # a null the game passed to a host function (a pool its failed allocation left empty; Fold6 at 1,546 MB, 2026-12-22): after the crash line
+                            ([heap] + frames(1) + ['[dm] [RED] BufferInitialize: pool has no storage (pool 0x0 flags 0 offset 0 size 0x1400)',
+                              '[dm] CRASH sig=11 addr=0x4 pc=0x6ef74b9ae4 (libnxhost.so+0x4b8ae4) lr=0x6ef7628f04 (libnxhost.so+0x627f04) sp=0x5a8111a0',
+                              '[dm] fault: code 1 (SEGV_MAPERR: nothing mapped there), read, 3 fault hooks did not claim it',
+                              '[dm] a32: the crash is in a host function the game called'], 'crash-a32-heap-short')):
             with self.subTest(want=want, n=len(lines)):
                 py, jv, _ = self.both(start() + lines, RUN + 'state=native\n', CRASH_NATIVE, 11, tail=8 << 10)
                 self.assertEqual(jv['-- error'], py['-- error'])
