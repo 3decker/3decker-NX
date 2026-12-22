@@ -491,19 +491,22 @@ final class GameArt {
 
     private static File dir(Context c) { File d = new File(c.getFilesDir(), "covers"); d.mkdirs(); return d; }
 
-    /** The game's picture: GameTDB's box (kept), else its own icon, else null. Network and files: never on the main thread */
-    static Bitmap picture(Context c, OtherGames.Game g, Facts f) {
+    /**
+     * The game's picture: GameTDB's box (kept), else its own icon, else null. Network and files: never on the main thread. 3DECKER-NX: decoded no larger
+     * than maxPx on its short side needs (sampled(): All consoles' tile, not the box's full size)
+     */
+    static Bitmap picture(Context c, OtherGames.Game g, Facts f, int maxPx) {
         if (f.id != null) {
             String key = g.console + "-" + f.id;
             File have = new File(dir(c), key + ".img"), none = new File(dir(c), key + ".none");
-            if (have.isFile()) { Bitmap b = BitmapFactory.decodeFile(have.getPath()); if (b != null) return b; }
+            if (have.isFile()) { Bitmap b = sampled(have, null, maxPx); if (b != null) return b; }
             boolean recent = none.isFile() && System.currentTimeMillis() - none.lastModified() < RETRY_MS;
             if (!recent && downloads(c)) {
                 byte[] img = fetch(g.console, f.id);
                 if (img != null) {
                     try (FileOutputStream o = new FileOutputStream(have)) { o.write(img); } catch (IOException ignored) { }
                     none.delete();
-                    Bitmap b = BitmapFactory.decodeByteArray(img, 0, img.length);
+                    Bitmap b = sampled(null, img, maxPx);
                     if (b != null) return b;
                 } else if (online) {
                     try { new FileOutputStream(none).close(); } catch (IOException ignored) { }
@@ -517,11 +520,21 @@ final class GameArt {
      * A Switch 2 game's icon kept in files/covers by an earlier version (which fetched it from an online icon service); null when there is none. 3DECKER-NX:
      * nothing is downloaded any more (that service is no longer used): a game without one shows its own icon or its first letter
      */
-    static Bitmap switchIcon(Context c, String titleId) {
+    static Bitmap switchIcon(Context c, String titleId, int maxPx) {
         if (titleId == null || !titleId.matches("[0-9A-F]{16}")) return null;
         File have = new File(dir(c), "switch-" + titleId + ".img");
         if (!have.isFile()) return null;
-        return BitmapFactory.decodeFile(have.getPath());
+        return sampled(have, null, maxPx);
+    }
+
+    /** 3DECKER-NX: a picture (a file, else bytes) decoded with the largest inSampleSize that keeps its short side at least maxPx (dev.peanuts.ui.IconSize) */
+    static Bitmap sampled(File f, byte[] b, int maxPx) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        if (f != null) BitmapFactory.decodeFile(f.getPath(), o); else BitmapFactory.decodeByteArray(b, 0, b.length, o);
+        BitmapFactory.Options d = new BitmapFactory.Options();
+        d.inSampleSize = dev.peanuts.ui.IconSize.sample(o.outWidth, o.outHeight, maxPx);
+        return f != null ? BitmapFactory.decodeFile(f.getPath(), d) : BitmapFactory.decodeByteArray(b, 0, b.length, d);
     }
 
     /** Whether the last fetch reached GameTDB: a miss is remembered only then, never for a phone that is offline */

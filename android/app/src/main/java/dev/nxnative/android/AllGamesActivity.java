@@ -94,14 +94,12 @@ public final class AllGamesActivity extends Activity {
         java.io.File s2 = new java.io.File(getFilesDir(), "s2");
         for (java.io.File f : new java.io.File[] {new java.io.File(new java.io.File(s2, "covers"), s2CoverName(g.titleId, g.pack)), new java.io.File(new java.io.File(s2, "net-icons"), g.titleId + ".jpg")}) {
             if (!f.isFile()) continue;
-            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
-            o.inSampleSize = f.length() > 400_000 ? 2 : 1;
-            Bitmap b = android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+            Bitmap b = GameArt.sampled(f, null, tilePx);   // 3DECKER-NX: decoded at the tile's size (was halved only past 400 KB)
             if (b != null) return b;
         }
         Bitmap own = SwitchGamesPort.cover(g.titleId);
         if (own == null && g.titleId.matches("04[0-9A-F]{11}001")) own = SwitchGamesPort.cover("01" + g.titleId.substring(2, 13) + "000");   // an Edition: program 1 of the Switch game
-        if (own == null) own = GameArt.switchIcon(getApplicationContext(), g.titleId);   // its icon is inside the game (read with the keys): one an earlier version kept
+        if (own == null) own = GameArt.switchIcon(getApplicationContext(), g.titleId, tilePx);   // its icon is inside the game (read with the keys): one an earlier version kept
         return own;
     }
 
@@ -123,6 +121,11 @@ public final class AllGamesActivity extends Activity {
         }
     }
 
+    /**
+     * 3DECKER-NX: the most a tile's picture shows, in px: a tile is at most about 225 dp wide (columns of about 150 dp, at least 2); a picture is decoded
+     * no larger (GameArt.sampled), not at its full size. Set in onCreate, read on the picture thread
+     */
+    private volatile int tilePx = 600;
     private final List<Item> items = new ArrayList<>();
     private final Map<String, Tile> tiles = new HashMap<>();
     private String filter = null;   // null: every console; FAVORITES; or one console
@@ -135,6 +138,7 @@ public final class AllGamesActivity extends Activity {
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        tilePx = Ui.dp(this, 225);
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(Ui.col(this, R.color.bn_bg));
         setContentView(frame);
@@ -411,7 +415,7 @@ public final class AllGamesActivity extends Activity {
                     if (f.title != null && (lower.endsWith(".3dsx") || lower.endsWith(".wuhb"))) it.name = f.title;   // a homebrew's own name, not its file's
                     String disc = OtherGames.GC.equals(it.console) ? GameArt.discKind(f.id) : null;
                     if (disc != null) it.kind = disc;
-                    it.picture = GameArt.picture(getApplicationContext(), it.other, f);
+                    it.picture = GameArt.picture(getApplicationContext(), it.other, f, tilePx);
                 }
                 runOnUiThread(() -> { Tile t = tiles.get(it.key); if (t != null) t.show(it); });
             }
@@ -450,23 +454,42 @@ public final class AllGamesActivity extends Activity {
         int widthDp = getResources().getConfiguration().screenWidthDp - 40;
         int cols = Math.max(2, Math.min(8, widthDp / 150));
         int gap = Ui.dp(this, 12);
-        LinearLayout row = null;
-        for (int i = 0; i < shown.size(); i++) {
-            if (i % cols == 0) {
-                row = new LinearLayout(this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i > 0) lp.topMargin = gap;
-                grid.addView(row, lp);
+        // 3DECKER-NX: the rows that fill the screen now, the others a few at a frame after (were all built in this call: hundreds of tiles at once)
+        int gen = ++gridGen;
+        int rows = (shown.size() + cols - 1) / cols;
+        int scrolled = 0;   // the page's ScrollView (Ui.page): a render while scrolled down (a favorite, a chip) builds down to there, so the place stays
+        for (android.view.ViewParent p = grid.getParent(); p != null; p = p.getParent()) if (p instanceof android.widget.ScrollView) { scrolled = ((View) p).getScrollY(); break; }
+        int now = AllGamesGrid.firstRows(rows, getResources().getDisplayMetrics().heightPixels, scrolled, Ui.dp(this, Math.max(60, widthDp / cols)));
+        for (int r = 0; r < now; r++) row(shown, r, cols, gap);
+        if (now < rows) grid.postOnAnimation(new Runnable() {
+            int next = now;
+            @Override public void run() {
+                if (gone || gen != gridGen) return;   // drawn again meanwhile (a key in the search, a chip): that render builds its own rows
+                for (int end = Math.min(rows, next + AllGamesGrid.ROWS_PER_FRAME); next < end; next++) row(shown, next, cols, gap);
+                if (next < rows) grid.postOnAnimation(this);
             }
+        });
+    }
+
+    private int gridGen;   // render's count: a row still to build belongs to the last render only
+
+    /** Row r of the grid: its tiles, and empty cells that keep the last row's tiles as wide as the others */
+    private void row(List<Item> shown, int r, int cols, int gap) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (r > 0) rl.topMargin = gap;
+        grid.addView(row, rl);
+        int from = r * cols, to = Math.min(shown.size(), from + cols);
+        for (int i = from; i < to; i++) {
             Item it = shown.get(i);
             Tile t = new Tile(it);
             tiles.put(it.key, t);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-            if (i % cols > 0) lp.leftMargin = gap;
+            if (i > from) lp.leftMargin = gap;
             row.addView(t.view, lp);
         }
-        if (row != null) for (int k = shown.size() % cols; k > 0 && k < cols; k++) {   // empty cells keep the last row's tiles as wide as the others
+        for (int k = to - from; k < cols; k++) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1);
             lp.leftMargin = gap;
             row.addView(new View(this), lp);
