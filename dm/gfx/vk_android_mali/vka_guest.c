@@ -1199,6 +1199,17 @@ static int fg_load(void) {
     int r = lsfg_dll_load(path, &G.mods);
     if (r) { char b[200]; snprintf(b, sizeof b, "%s: %s", path, lsfg_status_name(r)); G.state = -1; vka_fg_report(-1, b); VRED("guest frame generation unavailable: %s", b); return 0; }
     VLOG("guest frame generation: %d shaders from %s (%.1f ms)", G.mods.n, path, (now_ns() - t0) / 1e6);
+#ifdef NX_VK_LEGACY
+    {   // 3DECKER-NX Legacy: a Vulkan 1.1 / 1.2 device takes SPIR-V up to 1.3 / 1.5 only (fg_prepare checked the features the chain needs)
+        PFN_vkGetPhysicalDeviceProperties props = (PFN_vkGetPhysicalDeviceProperties)dlsym(loader, "vkGetPhysicalDeviceProperties");
+        VkPhysicalDeviceProperties pp = {0}; if (props && last_physical) props(last_physical, &pp);
+        uint32_t ver = 0, caps[64], most = pp.apiVersion >= VK_API_VERSION_1_3 ? 0x10600u : pp.apiVersion >= VK_API_VERSION_1_2 ? 0x10500u : 0x10300u; int nc;
+        if (!lsfg_modules_scan(&G.mods, &ver, caps, 64, &nc) || ver > most) {
+            char b[160]; snprintf(b, sizeof b, "the GPU lacks SPIR-V %u.%u (the device takes up to %u.%u)", ver >> 16 & 0xff, ver >> 8 & 0xff, most >> 16 & 0xff, most >> 8 & 0xff);
+            lsfg_modules_free(&G.mods); G.state = -1; vka_fg_report(-1, b); VRED("guest frame generation unavailable: %s", b); return 0;
+        }
+    }
+#endif
     G.state = 1;
     return 1;
 }
