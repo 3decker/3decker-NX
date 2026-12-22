@@ -114,7 +114,9 @@ class Hooks(unittest.TestCase):
 
     def test_stop_writes_before_the_kill(self):
         # a Stop that kills the :game process runs no onDestroy: without PlayTime.stopped first, Last run is never stamped
-        for name, act in (('InGamePanel', 'a'), ('SidePanel', 'act'), ('ModsPanel', 'a')):
+        side = (JAVA / 'dev/nxnative/android/SidePanel.java').read_text(encoding='utf-8')
+        self.assertIn('InGamePanel.stopGame(act)', side, 'General › Stop the game takes the game menu\'s stop path')   # 3DECKER-NX: one stop path
+        for name, act in (('InGamePanel', 'a'), ('ModsPanel', 'a')):
             src = (JAVA / f'dev/nxnative/android/{name}.java').read_text(encoding='utf-8')
             hook = f'dev.peanuts.launch.PlayTime.stopped({act});'
             self.assertIn(hook, src, name)
