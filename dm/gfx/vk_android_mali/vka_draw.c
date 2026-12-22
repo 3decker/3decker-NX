@@ -671,7 +671,7 @@ static VkImageView bcrt_attach(const p_set_rt *rt, int i, vka_img *im, const vka
     vka_img *sh = bcrt_shadow(rt->cview[i].format, bw, bh, nl);
     if (!sh || !(sh->usage & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)) { VRED_ONCE("block-compressed render target: no shadow image of NVN format %#x: not drawn into", rt->cview[i].format); return VK_NULL_HANDLE; }
     vka_tex_own(im, g_cb); vka_tex_own(sh, g_cb);
-    VkImageView v = vka_view(sh, f->view, nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, nl, NULL);
+    VkImageView v = vka_rt_view(sh, f->view, nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, nl, NULL);
     if (!v) return VK_NULL_HANDLE;
     if (!im->mali_bc_dec) {
         VkImageCopy rc = bcrt_region(im, lv, l0, nl, bw, bh, 0);   // what the texture holds, for a pass that loads it or covers only part of it
@@ -726,7 +726,7 @@ static VkImageView zrt_attach(const p_set_rt *rt, int i, vka_img *im, const vka_
         return VK_NULL_HANDLE;
     }
     vka_tex_own(im, g_cb); vka_tex_own(sh, g_cb);
-    VkImageView v = vka_view(sh, f->view, nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, nl, NULL);
+    VkImageView v = vka_rt_view(sh, f->view, nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, nl, NULL);
     if (!v) return VK_NULL_HANDLE;
     const vka_span *b = &g_zsh[k].buf;   // copy the level in for a pass that loads it or draws only part of it
     VkBufferImageCopy zc = {b->off, 0, 0, {VK_IMAGE_ASPECT_DEPTH_BIT, lv, l0, nl}, {0, 0, 0}, {mw, mh, 1}}, cc = {b->off, 0, 0, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, nl}, {0, 0, 0}, {mw, mh, 1}};
@@ -961,7 +961,7 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
         if (lv >= im->levels || !nl) continue;
         if (samples && im->samples != samples) { VRED_ONCE("colour targets of different sample counts"); continue; }
         vka_tex_own(im, g_cb);   // (a zero-shared image gets memory of its own before it is drawn into: no pass is open here)
-        VkImageView v = vka_view(im, f.view, nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, lv, 1, l0, nl, NULL);
+        VkImageView v = vka_rt_view(im, f.view, nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, lv, 1, l0, nl, NULL);
         if (!v) continue;
         ca[i].imageView = v; R.cf[i] = (im->mali_bc_dec && !rt->has_cview[i]) ? im->f.vk : f.view; R.ckind[i] = (im->mali_bc_dec && !rt->has_cview[i]) ? im->f.kind : f.kind; R.catt[i] = im; samples = im->samples; fb_im[nfb] = im; fb_lv[nfb++] = lv; s_im[i] = im; s_lv[i] = lv; s_nl[i] = nl;
         R.cim[R.nci] = im; R.clv[R.nci] = lv; R.cl0[R.nci] = l0; R.cnl_ci[R.nci++] = nl;   // PEANUTS: cnl_ci
@@ -1029,7 +1029,7 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
         if (im && im->f.kind >= 3 && (im->usage & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) && (!samples || im->samples == samples)) {
             uint32_t lv, l0, nl; rt_range(im, &rt->dview, rt->has_dview, &lv, &l0, &nl);
             if (lv < im->levels && nl) vka_tex_own(im, g_cb);
-            VkImageView v = lv < im->levels && nl ? vka_view(im, im->f.vk, nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, im->aspect, lv, 1, l0, nl, NULL) : VK_NULL_HANDLE;
+            VkImageView v = lv < im->levels && nl ? vka_rt_view(im, im->f.vk, nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, im->aspect, lv, 1, l0, nl, NULL) : VK_NULL_HANDLE;
             if (v) {
                 da = (VkRenderingAttachmentInfo){VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, .imageView = v, .imageLayout = VK_IMAGE_LAYOUT_GENERAL, .loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, .storeOp = VK_ATTACHMENT_STORE_OP_STORE};
                 if (im->aspect & VK_IMAGE_ASPECT_DEPTH_BIT) { dp = &da; R.df = im->f.vk; }

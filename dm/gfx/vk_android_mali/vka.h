@@ -560,6 +560,8 @@ unsigned vka_tex_pfb_flags(void);              // 0: off; else the VKA_PFB_* fla
 void vka_tex_pfb_draw(void);                   // the draw or dispatch being recorded reads the pool (vka_draw.c): this submission copies the bitmap out
 void vka_tex_pfb_commit(VkCommandBuffer cb, uint64_t fence);   // the submission's end (vka_exec.c): the bitmap copied to a host slot and cleared
 VkImageView vka_view(vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags aspect, uint32_t level, uint32_t nlevels, uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz);
+VkImageView vka_rt_view(vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags aspect, uint32_t level, uint32_t nlevels, uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz);   // 3DECKER-NX: an attachment's view (DM_VK_MALI_KEEP_RTVIEW)
+int vka_mali_keep_rtview(void); int vka_mali_no_afbc(void); int vka_thermal_bg(void);   // 3DECKER-NX: the Arm-driver workarounds' modes (vka_tex.c, vka_pso.c), for the device line
 void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence);   // PEANUTS: submission recording starts at this fence, including uploads not bound by a draw
 enum { VKA_BC_SITE_UPLOAD = 0, VKA_BC_SITE_SPARSE = 1, VKA_BC_SITE_COPY_BT = 2, VKA_BC_SITE_ALIAS = 3 };
 void vka_bc_prof_note(int site, uint64_t serial, int nvn_fmt, uint32_t w, uint32_t h, uint64_t in_bytes, uint64_t out_bytes, uint64_t cpu_ns, uint64_t readback_ns);

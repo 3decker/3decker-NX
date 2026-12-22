@@ -1016,11 +1016,32 @@ static int gate_slots(void) {
     }
     return atomic_load(&g_gate_slots);
 }
+// 3DECKER-NX (idea from Valhall Native by NeeKinG, GPL-3.0, which reads the SoC temperature; reimplemented on the platform's thermal status): the thermal guard.
+// While the phone reports a thermal status of DM_VK_THERMAL_BG or above (AThermal, vka_perf.c vka_thermal_status: 1 light, 2 moderate, 3 severe), the speculative
+// compiles (prewarm, the optimizer) run one at a time and each waits 50 ms before it starts, so the CPU they take does not add to the heat that is already throttling
+// the game; the compiles a draw waits for are not held, nor the launcher's Preparing shaders step. DM_VK_THERMAL_BG (live) 0 off, <n> the status from which it holds;
+// default 0: off in this engine (the standard and Legacy APKs; on by default only in the Mali APK's engine, dm/gfx/vk_android_mali, until a phone A/B on Adreno). Without a thermal status (Android 10) it does nothing, and says so once
+int vka_thermal_bg(void) { int v = VKA_ENV("DM_VK_THERMAL_BG", 0); return v < 0 ? 0 : v; }
+int vka_thermal_status(void);
+static int gate_thermal_hot(void) {
+    static _Atomic int was = -1, said_na;
+    int thr = vka_thermal_bg();
+    if (thr <= 0) return 0;
+    int st = vka_thermal_status();
+    if (st < 0) { if (!atomic_exchange(&said_na, 1)) VLOG("thermal guard (DM_VK_THERMAL_BG=%d): this Android has no thermal status (AThermal, Android 11+): background compiles are not held", thr); return 0; }
+    int hot = st >= thr, w = atomic_exchange(&was, hot);
+    if (hot != w && hot) VLOG("thermal guard (DM_VK_THERMAL_BG=%d): thermal status %d: background shader compiles (prewarm, optimizer) one at a time, 50 ms apart; the frame's compiles go on", thr, st);
+    else if (hot != w && w >= 0) VLOG("thermal guard (DM_VK_THERMAL_BG=%d): thermal status %d: background shader compiles as before", thr, st);
+    return hot;
+}
 // frame: a compile a draw waits for (an asynchronous thread's); heavy: its shader is in the .heavy list. Returns the token gate_leave takes (-1: not gated)
 static int gate_enter(int frame, int heavy) {
     uint64_t t0 = now_ns(); int waited = 0;
+    int hot = !frame && !atomic_load(&g_pp_busy) && gate_thermal_hot();   // 3DECKER-NX: the thermal guard (above)
+    if (hot) usleep(50000);
     for (;;) {
         int slots = gate_slots();   // (outside the lock: a refresh reads /proc/self/maps)
+        if (hot && slots > 1) slots = 1;   // 3DECKER-NX: the thermal guard
         pthread_mutex_lock(&g_gate_mu);
         vkpg_state o = g_gate;   // the others: this thread's own wait left out
         if (waited) { if (frame) { if (heavy) o.frame_heavy_wait--; else o.frame_wait--; } else { if (heavy) o.spec_heavy_wait--; else o.spec_wait--; } }

@@ -1966,6 +1966,66 @@
    ]
   },
   {
+   "id": "1.6.4-mali-vistas-objetivo-arm",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la versión Mali, con el driver de Arm: las vistas de los objetivos de dibujo ya no se reciclan, para evitar un fallo conocido del driver que dibujaba con datos viejos (imagen rota o colores raros). Todavía no se ha probado en un teléfono con Mali.",
+    "pt": "Na versão Mali, com o driver da Arm: as vistas dos alvos de desenho não são mais recicladas, para evitar uma falha conhecida do driver que desenhava com dados antigos (imagem quebrada ou cores estranhas). Ainda não foi testado em um celular com Mali.",
+    "en": "In the Mali version, with Arm's driver: render-target views are no longer recycled, to avoid a known driver bug that drew with stale data (broken picture or odd colours). Not tested on a Mali phone yet."
+   },
+   "area": "drivers",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.6.4-mali-sin-afbc-arm",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la versión Mali, con el driver de Arm: las imágenes de 10 bits y las que se leen en otro formato se dibujan sin compresión, porque el driver podía perder su estado y mostrar bloques rotos o colores mal. Todavía no se ha probado en un teléfono con Mali.",
+    "pt": "Na versão Mali, com o driver da Arm: as imagens de 10 bits e as que são lidas em outro formato são desenhadas sem compressão, porque o driver podia perder o estado delas e mostrar blocos quebrados ou cores erradas. Ainda não foi testado em um celular com Mali.",
+    "en": "In the Mali version, with Arm's driver: 10-bit images and images read in another format are drawn uncompressed, since the driver could lose their state and show broken blocks or wrong colours. Not tested on a Mali phone yet."
+   },
+   "area": "drivers",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.6.4-mali-guardia-termica",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la versión Mali: cuando el teléfono avisa que está caliente, los sombreados que se preparan en segundo plano van de uno en uno y más despacio, para no calentarlo más mientras juegas. Necesita Android 11 o más nuevo. Todavía no se ha probado en un teléfono con Mali.",
+    "pt": "Na versão Mali: quando o celular avisa que está quente, os sombreamentos preparados em segundo plano vão um de cada vez e mais devagar, para não esquentá-lo mais enquanto você joga. Precisa do Android 11 ou mais novo. Ainda não foi testado em um celular com Mali.",
+    "en": "In the Mali version: when the phone reports it is hot, the shaders prepared in the background go one at a time and more slowly, so they do not heat it further while you play. Needs Android 11 or newer. Not tested on a Mali phone yet."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
    "id": "1.6.4-app-reporte-continua",
    "version": "1.6.4",
    "date": "-",

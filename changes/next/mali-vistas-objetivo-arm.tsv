@@ -1,0 +1,10 @@
+games	*switch1
+area	drivers
+kind	gráficos
+status	en prueba
+tier	todas
+driver	Mali
+es	En la versión Mali, con el driver de Arm: las vistas de los objetivos de dibujo ya no se reciclan, para evitar un fallo conocido del driver que dibujaba con datos viejos (imagen rota o colores raros). Todavía no se ha probado en un teléfono con Mali.
+pt	Na versão Mali, com o driver da Arm: as vistas dos alvos de desenho não são mais recicladas, para evitar uma falha conhecida do driver que desenhava com dados antigos (imagem quebrada ou cores estranhas). Ainda não foi testado em um celular com Mali.
+en	In the Mali version, with Arm's driver: render-target views are no longer recycled, to avoid a known driver bug that drew with stale data (broken picture or odd colours). Not tested on a Mali phone yet.
+source	Valhall Native v2.0 (NeeKinG, GPL-3) vka_tex.c views_destroy, Arm erratum 3786926; reimplemented as DM_VK_MALI_KEEP_RTVIEW in dm/gfx/vk_android_mali (vka_tex.c views_destroy, vka_rt_view), default 1 on ARM_PROPRIETARY only

@@ -529,6 +529,9 @@ static int init_once(void) {
     V.drv.driver_id = (int)pdr.driverID;
     V.drv.is_arm_prop = (pdr.driverID == VK_DRIVER_ID_ARM_PROPRIETARY);
     V.drv.is_panvk = (pdr.driverID == VK_DRIVER_ID_MESA_PANVK);
+    // 3DECKER-NX: the Arm-driver workarounds from Valhall Native's findings (vka_tex.c views_destroy, mali_no_afbc_wants; vka_pso.c gate_thermal_hot), one line in every log
+    VLOG("Mali workarounds: keep render-target views %d (DM_VK_MALI_KEEP_RTVIEW, Arm erratum 3786926), no AFBC on 10-bit / mixed-layout targets %d (DM_VK_MALI_NO_AFBC%s), thermal guard for background compiles %d (DM_VK_THERMAL_BG, 0 off)",
+         vka_mali_keep_rtview(), vka_mali_no_afbc(), V.comp_ctl ? "" : ", no VK_EXT_image_compression_control", vka_thermal_bg());
     V.drv.is_arm_gpu = (V.props.vendorID == 0x13B5 || V.props.vendorID == 0x13B6 || V.drv.is_arm_prop || V.drv.is_panvk || strstr(V.props.deviceName, "Mali") != NULL);
     snprintf(V.drv.driver_name, sizeof V.drv.driver_name, "%s", pdr.driverName);
     snprintf(V.drv.driver_info, sizeof V.drv.driver_info, "%s", pdr.driverInfo);

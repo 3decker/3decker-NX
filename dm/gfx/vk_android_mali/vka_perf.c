@@ -180,6 +180,14 @@ static void *th_mgr; static int (*th_st)(void *); static float (*th_hr)(void *, 
 static void th_look(void) { void *h = dlopen("libandroid.so", RTLD_NOW); void *(*acq)(void) = h ? (void *(*)(void))dlsym(h, "AThermal_acquireManager") : NULL;
     if (acq) { th_mgr = acq(); th_st = (int (*)(void *))dlsym(h, "AThermal_getCurrentThermalStatus"); th_hr = (float (*)(void *, int))dlsym(h, "AThermal_getThermalHeadroom"); } }
 static int th_status(void) { static pthread_once_t once = PTHREAD_ONCE_INIT; pthread_once(&once, th_look); return th_mgr && th_st ? th_st(th_mgr) : -1; }   // PEANUTS: once, from any thread
+// 3DECKER-NX: the thermal status (AThermal_getCurrentThermalStatus, Android 11+: 0 none, 1 light, 2 moderate, 3 severe, 4 critical; -1 not available) for the
+// background compiles' thermal guard (vka_pso.c DM_VK_THERMAL_BG), read at most once a second (a binder call) by whichever thread asks
+int vka_thermal_status(void) {
+    static _Atomic int cached = -1; static _Atomic uint64_t at;
+    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); uint64_t t = (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec + 1, a = atomic_load_explicit(&at, memory_order_relaxed);
+    if (!a || t - a >= 1000000000ull) { atomic_store_explicit(&at, t, memory_order_relaxed); atomic_store_explicit(&cached, th_status(), memory_order_relaxed); }
+    return atomic_load_explicit(&cached, memory_order_relaxed);
+}
 static int pace_thermal(float *headroom) {   // the thermal status (-1: not available) and the headroom (NaN when the platform has none)
     int s = th_status();
     *headroom = th_mgr && th_hr ? th_hr(th_mgr, 0) : __builtin_nanf("");

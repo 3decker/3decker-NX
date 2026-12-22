@@ -1,0 +1,10 @@
+games	*switch1
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+driver	Mali
+es	En la versión Mali: cuando el teléfono avisa que está caliente, los sombreados que se preparan en segundo plano van de uno en uno y más despacio, para no calentarlo más mientras juegas. Necesita Android 11 o más nuevo. Todavía no se ha probado en un teléfono con Mali.
+pt	Na versão Mali: quando o celular avisa que está quente, os sombreamentos preparados em segundo plano vão um de cada vez e mais devagar, para não esquentá-lo mais enquanto você joga. Precisa do Android 11 ou mais novo. Ainda não foi testado em um celular com Mali.
+en	In the Mali version: when the phone reports it is hot, the shaders prepared in the background go one at a time and more slowly, so they do not heat it further while you play. Needs Android 11 or newer. Not tested on a Mali phone yet.
+source	Valhall Native v2.0 (NeeKinG, GPL-3) vka_pso.c DM_VK_THERMAL_BG_C (SoC temperature); reimplemented on AThermal status as DM_VK_THERMAL_BG in vka_pso.c gate_thermal_hot of both engines (default 2 in vk_android_mali, 0 in vk_android until an Adreno phone A/B)

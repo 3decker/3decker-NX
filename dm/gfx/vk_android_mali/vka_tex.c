@@ -254,7 +254,7 @@ void vka_img_barrier(VkCommandBuffer cb, VkImage img, VkImageAspectFlags aspect,
 }
 
 // ---------- Images by serial ----------
-typedef struct view_ent { struct view_ent *next; VkImageView v; VkFormat f; VkImageViewType t; VkImageAspectFlags asp; uint32_t l0, nl, a0, na; VkComponentMapping swz; } view_ent;
+typedef struct view_ent { struct view_ent *next; VkImageView v; VkFormat f; VkImageViewType t; VkImageAspectFlags asp; uint32_t l0, nl, a0, na; VkComponentMapping swz; uint8_t rt_used; } view_ent;   // 3DECKER-NX: rt_used (views_destroy)
 #define VKA_SMAP_IM vka_img
 #include "vka_smap.h"
 static vksm g_smap;   // (under g_tmu) texture serial -> image; the entry's im NULL = a texture that has no image (format refused)
@@ -336,6 +336,30 @@ static int cpuw_take(uint64_t s, int add) {   // add: insert; else: remove and s
     return vksm_del(&g_cpuw, s);
 }
 
+// 3DECKER-NX (idea and erratum from Valhall Native by NeeKinG, GPL-3.0; reimplemented here): Arm erratum 3786926. Arm's Mali driver caches attachment state by the
+// VkImageView handle in vkCmdBeginRendering; a destroyed render-target view whose handle the driver hands out again for a new view finds the old view's state (Valhall saw
+// a 4-byte B10G11R11 cube map written back as 2 bytes a texel). DM_VK_MALI_KEEP_RTVIEW (restart; default 1 on Arm's proprietary driver, 0 on PanVK and every other
+// driver): 0 every view destroyed with its image, as before; 1 a view that was used as an attachment (vka_rt_view) is kept, never destroyed, so its handle is never reused;
+// 2 every view kept. The kept views cost a little driver memory each (a handle, no image memory): the log counts them
+int vka_mali_keep_rtview(void) {
+    static int v = -1;
+    if (v < 0) { const char *e = getenv("DM_VK_MALI_KEEP_RTVIEW"); v = e && *e ? atoi(e) : V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY ? 1 : 0; if (v < 0) v = 0; }
+    return v;
+}
+static void views_destroy(view_ent *views) {
+    int keep = vka_mali_keep_rtview();
+    static _Atomic uint64_t kept;
+    for (view_ent *v = views, *n; v; v = n) {
+        n = v->next;
+        vka_fb_forget_view(v->v);
+        if (keep >= 2 || (keep == 1 && v->rt_used)) {
+            uint64_t k = atomic_fetch_add_explicit(&kept, 1, memory_order_relaxed) + 1;
+            if (k == 1 || (k >= 64 && !(k & (k - 1))))
+                VLOG("DM_VK_MALI_KEEP_RTVIEW=%d: kept %llu render-target image view(s) instead of destroying them (Arm erratum 3786926: the driver reuses a destroyed view's state)", keep, (unsigned long long)k);
+        } else vk.vkDestroyImageView(V.dev, v->v, NULL);
+        free(v);
+    }
+}
 static void img_destroy(void *arg) {
     vka_img *im = arg;
     if (im->mali_bc_dec && im->bytes) {
@@ -344,10 +368,10 @@ static void img_destroy(void *arg) {
         vka_bc_prof_mem_delta(-(int64_t)im->bytes);
     }
     if (im->par) {   // a level child: its views only (the image and its memory are its parent's)
-        for (view_ent *v = im->views, *n; v; v = n) { n = v->next; vka_fb_forget_view(v->v); vk.vkDestroyImageView(V.dev, v->v, NULL); free(v); }
+        views_destroy(im->views);
         free(im->snap); free(im); return; }
     if (im->zold) { img_destroy(im->zold); im->zold = NULL; }   // (the zero-shared image it left: no holder is left either)
-    for (view_ent *v = im->views, *n; v; v = n) { n = v->next; vka_fb_forget_view(v->v); vk.vkDestroyImageView(V.dev, v->v, NULL); free(v); }
+    views_destroy(im->views);
     if (im->rs) { vks_free(im->rs); vks_va_give(im->va); }   // (its binds dropped or run first)
     if (im->img) vk.vkDestroyImage(V.dev, im->img, NULL);
     vka_imem_free(&im->m);   // after the image: its run or allocation (vka_after: the GPU is done with it)
@@ -687,6 +711,29 @@ static vka_img *img_create(const tex_t *t, const vka_fmt *f, uint32_t base) {
 static VkFormat class_twin(VkFormat v, int cls);
 // PEANUTS: DM_VK_UBWC_RAWVIEW (default 1, every game; found on Xenoblade Chronicles: Definitive Edition): raw uint views of packed 4-byte formats (class_twin) and uncompressed
 // images that hold one (img_create_ rawv). 0: both as before. Read once with the device (restart)
+// 3DECKER-NX (idea from Valhall Native by NeeKinG, GPL-3.0; reimplemented here): Arm's Mali driver (seen on a Mali-G615, driver r44p1) can lose track of AFBC
+// compression state on images it keeps in VK_IMAGE_LAYOUT_GENERAL (every image here) when the target is in a 10-bit packed format (A2B10G10R10 / A2R10G10B10) or is
+// viewed in another texel layout (RGBA8 <-> A2B10G10R10, R8G8 <-> R16F): wrong colours or garbage blocks. DM_VK_MALI_NO_AFBC (restart: an image's compression is part of
+// the zero-shared image key's create info; needs VK_EXT_image_compression_control) 0 off; 1 those images (attachment or storage use) made with
+// VK_IMAGE_COMPRESSION_DISABLED_EXT; 2 every uncompressed-format colour target. Default 1 on Arm's proprietary driver (Valhall measured mode 1 at 2.8 ms a frame less GPU
+// time than mode 2), 0 on PanVK and every other driver
+int vka_mali_no_afbc(void) {
+    static int v = -1;
+    if (v < 0) { const char *e = getenv("DM_VK_MALI_NO_AFBC"); v = !V.comp_ctl ? 0 : e && *e ? atoi(e) : V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY ? 1 : 0; if (v < 0) v = 0; }
+    return v;
+}
+static int is_10bit_pack(VkFormat x) {
+    return x == VK_FORMAT_A2B10G10R10_UNORM_PACK32 || x == VK_FORMAT_A2B10G10R10_SNORM_PACK32 || x == VK_FORMAT_A2B10G10R10_UINT_PACK32 || x == VK_FORMAT_A2B10G10R10_SINT_PACK32
+        || x == VK_FORMAT_A2R10G10B10_UNORM_PACK32 || x == VK_FORMAT_A2R10G10B10_SNORM_PACK32 || x == VK_FORMAT_A2R10G10B10_UINT_PACK32 || x == VK_FORMAT_A2R10G10B10_SINT_PACK32;
+}
+static int mali_no_afbc_wants(const vka_fmt *f, const vka_img *im, VkImageUsageFlags u, const uint32_t *fls, int nfl) {
+    int mode = vka_mali_no_afbc();
+    if (mode <= 0 || f->kind > 2 || compressed(f) || !(u & (VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_STORAGE_BIT))) return 0;
+    if (mode >= 2 || is_10bit_pack(f->vk) || im->fl.any) return 1;
+    for (int k = 0; k < nfl; k++) { VkFormat x = (VkFormat)fls[k];
+        if (x != f->vk && x != srgb_twin(f->vk) && x != raw_unorm_twin(f->vk) && srgb_twin(x) != f->vk) return 1; }
+    return 0;
+}
 static int rawview_on(void) { return VKA_ENV("DM_VK_UBWC_RAWVIEW", 1); }
 static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int res, int *why, uint64_t *need) {
     const nvn_texdesc *d = &t->d;
@@ -855,7 +902,15 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     im->usage = u; im->cflags = fl; im->nvf = (uint32_t)nfl; memcpy(im->vf, fls, sizeof im->vf);   // (fls: 2 + VKFL_MAX entries, as vf)
     VkImageCreateInfo ci = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .pNext = nfl ? &fli : fcand ? (const void *)&ficc : NULL, .flags = fl, .imageType = it, .format = f->vk, .extent = {im->w, im->h, im->depth}, .mipLevels = im->levels,
         .arrayLayers = im->layers, .samples = (VkSampleCountFlagBits)im->samples, .tiling = VK_IMAGE_TILING_OPTIMAL, .usage = u, .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED};
+    // 3DECKER-NX: DM_VK_MALI_NO_AFBC (vka_mali_no_afbc): a target in a 10-bit packed format, or one whose format list holds a view of another texel layout, made without AFBC
+    // on Arm's driver. Not added where the image is uncompressed already (a raw view with DM_VK_UBWC_RAWVIEW, an image family); refused, the image is made as before
+    int no_afbc = !fcand && !(rawv && V.comp_ctl) && mali_no_afbc_wants(f, im, u, fls, nfl);
+    VkImageCompressionControlEXT nicc = {VK_STRUCTURE_TYPE_IMAGE_COMPRESSION_CONTROL_EXT, .pNext = ci.pNext, .flags = VK_IMAGE_COMPRESSION_DISABLED_EXT};
+    if (no_afbc) ci.pNext = &nicc;
     VkResult r = vk.vkCreateImage(V.dev, &ci, NULL, &im->img);
+    if (r && no_afbc) { ci.pNext = nicc.pNext; no_afbc = 0; VRED_ONCE("DM_VK_MALI_NO_AFBC: the driver refused an image without AFBC (VkFormat %d, %d): made with AFBC as before", f->vk, r); r = vk.vkCreateImage(V.dev, &ci, NULL, &im->img); }
+    if (!r && no_afbc) { static _Atomic unsigned n_na; unsigned c = atomic_fetch_add(&n_na, 1) + 1;
+        if (c <= 4 || !(c & (c - 1))) VLOG("DM_VK_MALI_NO_AFBC=%d: a %ux%u target of VkFormat %d made without AFBC (Arm driver; 10-bit packed or another texel layout in its view list); %u so far", vka_mali_no_afbc(), im->w, im->h, (int)f->vk, c); }
     if (r && fcand) { fcand = 0; fli.pNext = rawv && V.comp_ctl ? &icc : NULL; ci.pNext = nfl ? &fli : NULL; r = vk.vkCreateImage(V.dev, &ci, NULL, &im->img); }   // (uncompressed refused: no family, as before)
     if (r && res) { VRED_ONCE("sparse residency image of serial %llu: vkCreateImage %d: dense images instead", (unsigned long long)t->serial, r); *why = 2; free(im); return NULL; }
     if (r) { VRED("texture serial %llu %ux%ux%u format %#x (VkFormat %d) levels %u layers %u samples %u: vkCreateImage %d", (unsigned long long)t->serial, im->w, im->h, im->depth, d->format, f->vk, im->levels, im->layers, im->samples, r); free(im); return NULL; }
@@ -3505,7 +3560,7 @@ void vka_tex_drop_pool(const void *pool) {
 }
 
 // PEANUTS: report the format actually bound after format-list fallback; neither the registration nor the shader's requested class is sufficient to choose a sampler.
-static VkImageView image_view_locked(vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags asp, uint32_t level, uint32_t nlevels, uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz, int strict, VkFormat *actual) {
+static VkImageView image_view_locked(vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags asp, uint32_t level, uint32_t nlevels, uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz, int strict, VkFormat *actual, int rt) {   // 3DECKER-NX: rt, an attachment's view (views_destroy)
     VkComponentMapping id = {0}; if (!swz) swz = &id;
     int listed = img_lists(im, fmt) || fmt == raw_unorm_twin(im->f.vk);
     if (!listed) {   // a format outside the image's format list (img_create): its own format instead; the pair is learned for the images made from now on (Learned view formats)
@@ -3526,6 +3581,7 @@ static VkImageView image_view_locked(vka_img *im, VkFormat fmt, VkImageViewType 
     for (view_ent **pv = &VIEWS(im), *v; (v = *pv); pv = &v->next)
         if (v->f == fmt && v->t == type && v->asp == asp && v->l0 == level && v->nl == nlevels && v->a0 == layer && v->na == nlayers && !memcmp(&v->swz, swz, sizeof *swz)) {
             if (pv != &VIEWS(im)) { *pv = v->next; v->next = VIEWS(im); VIEWS(im) = v; }
+            if (rt) v->rt_used = 1;
             return v->v; }
     // A view in a format without storage use (an sRGB twin, or the image's own format when its storage use comes through a listed format: EXTENDED_USAGE, img_create)
     // leaves storage out; a view in another format that has it (R32_UINT over RGB9E5, R11G11B10 or RGBA8, bound as a shader image) keeps it (vka_fmtlist.h vkfl_view_usage)
@@ -3534,17 +3590,24 @@ static VkImageView image_view_locked(vka_img *im, VkFormat fmt, VkImageViewType 
     VkImageViewCreateInfo ci = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .pNext = vu.usage != im->usage ? &vu : NULL, .image = im->img, .viewType = type, .format = fmt, .components = *swz, .subresourceRange = {asp, level, nlevels, layer, nlayers}};
     VkImageView view = VK_NULL_HANDLE; VkResult r = vk.vkCreateImageView(V.dev, &ci, NULL, &view);
     if (r) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("image view of serial %llu format %d type %d levels %u+%u layers %u+%u: %d", (unsigned long long)im->serial, fmt, type, level, nlevels, layer, nlayers, r); }
-    else { view_ent *v = malloc(sizeof *v); *v = (view_ent){VIEWS(im), view, fmt, type, asp, level, nlevels, layer, nlayers, *swz}; VIEWS(im) = v; }
+    else { view_ent *v = malloc(sizeof *v); *v = (view_ent){VIEWS(im), view, fmt, type, asp, level, nlevels, layer, nlayers, *swz, (uint8_t)(rt != 0)}; VIEWS(im) = v; }
     return view;
 }
 static VkImageView image_view(vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags asp, uint32_t level, uint32_t nlevels, uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz, int strict, VkFormat *actual) {
     pthread_mutex_lock(&g_tmu);
-    VkImageView view = image_view_locked(im, fmt, type, asp, level, nlevels, layer, nlayers, swz, strict, actual);
+    VkImageView view = image_view_locked(im, fmt, type, asp, level, nlevels, layer, nlayers, swz, strict, actual, 0);
     pthread_mutex_unlock(&g_tmu);
     return view;
 }
 VkImageView vka_view(vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags asp, uint32_t level, uint32_t nlevels, uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz) {
     return image_view(im, fmt, type, asp, level, nlevels, layer, nlayers, swz, 0, NULL);   // PEANUTS
+}
+// 3DECKER-NX: a view used as a colour or depth attachment (vkCmdBeginRendering): the same view as vka_view, marked so DM_VK_MALI_KEEP_RTVIEW keeps it (views_destroy)
+VkImageView vka_rt_view(vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags asp, uint32_t level, uint32_t nlevels, uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz) {
+    pthread_mutex_lock(&g_tmu);
+    VkImageView view = image_view_locked(im, fmt, type, asp, level, nlevels, layer, nlayers, swz, 0, NULL, 1);
+    pthread_mutex_unlock(&g_tmu);
+    return view;
 }
 
 // Guest storage → image: every level and layer deswizzled (block-linear) or copied by rows (LINEAR, pitch d.stride) into scratch memory, then one copy per piece
@@ -6837,7 +6900,7 @@ static int vka_tex_demote_astc_locked(vka_img *im, VkCommandBuffer cb) {
             VkDeviceSize need = (VkDeviceSize)mw * mh * 4u;
             for (uint32_t ly = 0; ly < im->layers; ly++) {
                 VkImageView sv = image_view_locked(im, VK_FORMAT_ASTC_4x4_UNORM_BLOCK, VK_IMAGE_VIEW_TYPE_2D,
-                                                   VK_IMAGE_ASPECT_COLOR_BIT, lv, 1, ly, 1, NULL, 0, NULL);
+                                                   VK_IMAGE_ASPECT_COLOR_BIT, lv, 1, ly, 1, NULL, 0, NULL, 0);
                 vka_span s;
                 if (!sv || !vka_scratch(need, align, &s) ||
                     !vka_astc_gpu_decode_2d(cb, sv, s.buf, s.off, need, mw, mh)) {
