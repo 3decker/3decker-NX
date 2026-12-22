@@ -691,6 +691,8 @@ Sound effects fix	Correção de efeitos sonoros
 Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	Evita que os efeitos sonoros e as vozes sejam cortados após um breve travamento do áudio, como a carta da Peach no início. Não testado. Reinicie o jogo para aplicar.
 Audio thread priority	Prioridade das threads de som
 Gives the game's sound threads priority over its other threads, against crackles and music dropouts. Untested. Restart the game to apply.	Dá às threads de som do jogo prioridade sobre as outras threads, contra estalos e cortes na música. Não testado. Reinicie o jogo para aplicar.
+Adreno 830 picture fix	Correção de imagem para Adreno 830
+Draws straight to memory instead of the GPU's tile memory, for missing water, missing text and black floors on Adreno 830 with Turnip. Turnip only; a little slower. Untested. Restart the game to apply.	Desenha direto na memória em vez da memória de blocos da GPU, contra água invisível, textos que não aparecem e pisos pretos na Adreno 830 com Turnip. Só Turnip; um pouco mais lento. Não testado. Reinicie o jogo para aplicar.
 # Every page (translated in bulk from the app's texts)
 Empty or Auto writes nothing.	Vazio ou Automático não escreve nada.
 Every row you set under Advanced goes back to Auto, for every game.	Toda linha que você definiu em Avançado volta para Automático, em todos os jogos.

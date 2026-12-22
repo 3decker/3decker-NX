@@ -28,6 +28,16 @@ public final class TurnipModeJvmTest {
         check(env.equals(List.of("DM_VK_TU_FLUSHALL=1", "DM_B=2", "TU_DEBUG=flushall,noubwc")), "with flushall: " + env);
         TurnipMode.merge(env, "noubwc");
         check(env.get(env.size() - 1).equals("TU_DEBUG=flushall,noubwc"), "no flag twice: " + env);
+        // Super Mario Galaxy's option (DM_VK_TU_SYSMEM, recommended on the Adreno 830) asks for sysmem; a render mode the player picks replaces it
+        env = new ArrayList<>(List.of("DM_VK_TU_SYSMEM=1", "TU_DEBUG=sysmem"));
+        TurnipMode.merge(env, "gmem");
+        check(env.equals(List.of("DM_VK_TU_SYSMEM=1", "TU_DEBUG=gmem")), "gmem replaces the option's sysmem: " + env);
+        env = new ArrayList<>(List.of("TU_DEBUG=flushall,sysmem"));
+        TurnipMode.merge(env, "noubwc");
+        check(env.equals(List.of("TU_DEBUG=flushall,sysmem,noubwc")), "another mode keeps it: " + env);
+        env = new ArrayList<>(List.of("TU_DEBUG=gmem"));
+        TurnipMode.merge(env, "sysmem");
+        check(env.equals(List.of("TU_DEBUG=sysmem")), "sysmem replaces gmem: " + env);
         check(TurnipMode.LABELS.length == TurnipMode.MODES.length + 1, "a label each, and the driver's default");
         System.out.println("ok");
     }

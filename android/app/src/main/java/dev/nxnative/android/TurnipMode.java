@@ -44,7 +44,8 @@ final class TurnipMode {
         return all.contains("turnip") || all.contains("freedreno") || all.contains("purplevk");
     }
 
-    /** The environment with the preset added to TU_DEBUG: the last TU_DEBUG line (flushall from a game option) and the preset become one line, at the end */
+    /** The environment with the preset added to TU_DEBUG: the last TU_DEBUG line (flushall or sysmem from a game option) and the preset become one line, at the end.
+     *  The player's render mode wins over the other one a game option asked for: gmem drops an option's sysmem, sysmem drops gmem (Turnip would take only one) */
     static void merge(List<String> env, String mode) {
         mode = known(mode);
         if (mode == null) return;
@@ -55,6 +56,8 @@ final class TurnipMode {
             if (flags.isEmpty()) for (String f : l.substring("TU_DEBUG=".length()).split(",")) if (!f.trim().isEmpty()) flags.add(f.trim());
             env.remove(k);
         }
+        if (mode.equals("gmem")) flags.remove("sysmem");
+        if (mode.equals("sysmem")) flags.remove("gmem");
         flags.add(mode);
         env.add("TU_DEBUG=" + String.join(",", new ArrayList<>(flags)));
     }

@@ -5,7 +5,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 ACT = REPO / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java'
-LINE = 'envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc");'   # one TU_DEBUG line for both options
+LINE = 'envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc", "DM_VK_TU_SYSMEM=1", "sysmem");'   # one TU_DEBUG line for the three options
 PREAMBLE = 'envFlags(env, "IR3_SHADER_DEBUG", "DM_VK_IR3_NOPREAMBLE=1", "nopreamble", "DM_VK_TU_LATE_PREAMBLE=1", "noearlypreamble");'
 MERGE = 'TurnipMode.merge(env, Prefs.turnipMode(this, id));'
 HELPER = '''    static void envFlags(List<String> env, String var, String... pairs) {

@@ -505,6 +505,9 @@ static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *
     VLOG("guest vkCreateDevice: %d (%u queue families, %u extensions; uniform block arrays marked NonUniform: %s, frame generation: %s, instance API 0x%x)", r, ci ? ci->queueCreateInfoCount : 0,
          ci ? ci->enabledExtensionCount : 0, ubo_nonuniform ? "yes" : "no", gfg.ok ? (gfg.timing ? "ready, display timing" : "ready") : "no", guest_instance_api);
     if (r == VK_SUCCESS) { last_physical = p; last_device = *out; gpc_open(p, *out); }
+    // 3DECKER-NX: what Turnip got from the launcher (a game option such as Super Mario Galaxy's sysmem, Turnip render mode, a line of the player's); the host
+    // device's line (vka_dev.c) never runs for a guest Vulkan game. Only Turnip reads TU_DEBUG
+    if (r == VK_SUCCESS && getenv("TU_DEBUG")) VLOG("guest vkCreateDevice: TU_DEBUG=%s (read by Turnip only)", getenv("TU_DEBUG"));
     return r;
 }
 GUEST_BIGSTACK(fp_vkCreateDevice)

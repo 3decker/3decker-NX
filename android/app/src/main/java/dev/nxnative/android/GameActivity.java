@@ -845,8 +845,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // PEANUTS: DM_VK_TU_FLUSHALL=1 (a game option) is TU_DEBUG=flushall, added here with the option's line: Turnip reads TU_DEBUG once, at the process's first Vulkan
         // device (the readiness check's), so a setenv in the host comes too late; a TU_DEBUG line of env.txt or the game's settings comes later and wins.
         // DM_VK_TU_NO_LRZ_FC=1 (a game option; no profile has it today, the Advanced row only sets the switch the host logs) is TU_DEBUG=nolrzfc the same way: Turnip keeps its low-resolution depth but clears it without the
-        // fast clear. 3DECKER-NX: the options' flags go in one TU_DEBUG line (the last TU_DEBUG line is the one Turnip gets), and Turnip render mode joins it below
-        envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc");
+        // fast clear. 3DECKER-NX: the options' flags go in one TU_DEBUG line (the last TU_DEBUG line is the one Turnip gets), and Turnip render mode joins it below.
+        // DM_VK_TU_SYSMEM=1 (a game option, Super Mario Galaxy's, recommended on the Adreno 830 with Turnip) is TU_DEBUG=sysmem the same way; a render mode the player
+        // picks in Turnip render mode replaces it (TurnipMode.merge)
+        envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc", "DM_VK_TU_SYSMEM=1", "sysmem");
         {   // 3DECKER-NX: Game settings › Turnip render mode (TurnipMode), only with a Turnip build: one TU_DEBUG line with the flags above, if any
             GpuDriver.Info drv = GpuDriver.selected(this, id);
             if (drv != null && drv.turnip()) TurnipMode.merge(env, Prefs.turnipMode(this, id));
