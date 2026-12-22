@@ -1,5 +1,43 @@
 # Changelog de 3decker-NX
 
+## 1.6.1 (2026-12-22)
+
+**Resumen:** la versión se ve en Home; la app queda en tu idioma también en la página de cada juego; los juegos preparados con versiones anteriores ya no piden actualización rápida; arreglos en Mario Kart 8 Deluxe, Persona 5 Strikers, Unravel Two, Kirby's Dream Buffet, Mario Golf y Super Mario Galaxy 2.
+
+### Nuevo
+- **La versión en Home:** debajo del título se ve, por ejemplo, «Switch 1 · v1.6.1», también en las versiones Legacy y Mali.
+- **Cómo empezar** (Ajustes › Ayuda): los cuatro primeros pasos; aparece una vez al estrenar la app.
+- **Un solo lugar para los drivers de GPU:** instalas un driver una vez y lo eliges para cada consola en Ajustes › Driver de GPU › Otras consolas.
+- **Super Mario Sunshine:** puede mostrar su menú de pausa sobre la imagen del juego.
+
+### Mejoras por juego
+- **Mario Kart 8 Deluxe** (Switch 1): nueva opción **Devolución de memoria más segura**, encendida, contra el cierre poco frecuente al cargar una pista. Probado 20 minutos a 60 fps sin cierres.
+- **Super Mario Galaxy 2** (Switch 1): nueva opción **Esperas de CPU más ligeras**, encendida: menos CPU y batería con los mismos 60 fps.
+- **Persona 5 Strikers** (Switch 1): ya no se cierra al iniciar. Prepáralo de nuevo.
+- **Unravel Two** (Switch 1): ya no se queda la pantalla en negro con sonido. Prepáralo de nuevo.
+- **Kirby's Dream Buffet y Unravel Two** (Switch 1): ahora sí se aplican los arreglos contra cierres del perfil.
+- **Mario Golf: Super Rush** (Switch 1, versión 4.0.0): Preparar ya no se detiene en «Buscando los shaders».
+- **New Super Mario Bros. U Deluxe** (Switch 1): en teléfonos como el AYN Thor con Android 13 intenta tomar más memoria al abrir.
+- **Demon Slayer 2** (Switch 1): la app recomienda Turnip, porque con el driver del sistema se podía cerrar en las peleas.
+
+### Arreglos
+- **Actualización rápida de más:** los juegos preparados con las versiones 1.1.8 a 1.5.8 ya no la piden; su código es el mismo que el de ahora. Y tras actualizar la app, las portadas muestran un reloj («Revisando…») mientras se comprueban, en vez de un ✓ que luego cambiaba.
+- **Textos en inglés:** la página de cada juego (recomendados, «Hecho para», valores predeterminados, idiomas del juego), los ajustes y la lectura de TalkBack de las portadas salen en tu idioma.
+- **Ajustes del menú del juego** ya no se pierden al detener el juego.
+- **Cambiar de juego dentro de una colección** (por ejemplo, de 3D All-Stars a Sunshine) ya no se detiene con el aviso de partida en uso.
+- **Elegir la actualización de otro juego:** Preparar te dice de qué juego es.
+- **Cuando Preparar falla,** el reporte lleva el error exacto de ese paso, sin carpetas ni nombres de archivo.
+- **Home y Todas las consolas** van más fluidos con bibliotecas grandes.
+
+### Qué hacer al actualizar
+- Nada para la mayoría. Persona 5 Strikers y Unravel Two: prepáralos de nuevo.
+
+### Por probar
+Ya probado en un Galaxy Z Fold6: Mario Kart 8 Deluxe y Super Mario Galaxy 2 a 60 fps, la página de cada juego en español, la versión en Home y las portadas sin actualización rápida. Lo demás todavía no:
+- Persona 5 Strikers, Unravel Two, Kirby's Dream Buffet, Mario Golf 4.0.0 y Demon Slayer 2.
+- New Super Mario Bros. U Deluxe en el AYN Thor.
+- El menú de pausa de Super Mario Sunshine.
+
 ## 1.6.0 (2026-12-21)
 
 **Resumen:** 18 juegos nuevos de Switch 2 para preparar y probar; el sonido de Super Mario Galaxy 1 y 2 ya no se corta; Luigi's Mansion 2 HD apunta a 60 fps; la generación de fotogramas integrada se ajusta sin Lossless.dll; menos cuelgues de la GPU.

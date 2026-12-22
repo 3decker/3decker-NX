@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.6.1",
-   "date": "-"
+   "date": "2026-12-22"
   },
   {
    "version": "1.6.0",
@@ -1911,7 +1911,7 @@
   {
    "id": "1.6.1-unravel2-pantalla-negra",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100E5D00CC0C000"
    ],
@@ -1932,7 +1932,7 @@
   {
    "id": "1.6.1-sunshine-menu-pausa-pagina",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "010049900F546000"
    ],
@@ -1950,7 +1950,7 @@
   {
    "id": "1.6.1-reporte-registro-del-paso",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -1969,7 +1969,7 @@
   {
    "id": "1.6.1-paquetes-anteriores-sin-actualizacion-rapida",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -1985,7 +1985,7 @@
   {
    "id": "1.6.1-p5s-memoria-inicio",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100801011C3E000"
    ],
@@ -2006,7 +2006,7 @@
   {
    "id": "1.6.1-nsmbud-thor-memoria",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100EA80032EA000"
    ],
@@ -2028,7 +2028,7 @@
   {
    "id": "1.6.1-mk8d-devolucion-memoria",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100152000022000"
    ],
@@ -2049,7 +2049,7 @@
   {
    "id": "1.6.1-kirby-unravel-arreglos-aplicados",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100A8E016236000",
     "0100E5D00CC0C000"
@@ -2069,7 +2069,7 @@
   {
    "id": "1.6.1-golf-preparar-sombreadores",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100C9C00E25C000"
    ],
@@ -2091,7 +2091,7 @@
   {
    "id": "1.6.1-galaxy2-esperas-cpu",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100FD8022DAA000"
    ],
@@ -2109,7 +2109,7 @@
   {
    "id": "1.6.1-demon-slayer-2-turnip",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100AD80208A8000"
    ],
@@ -2130,7 +2130,7 @@
   {
    "id": "1.6.1-app-version-en-home",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2147,7 +2147,7 @@
   {
    "id": "1.6.1-app-un-solo-almacen-de-drivers",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2164,7 +2164,7 @@
   {
    "id": "1.6.1-app-portada-revisando",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2181,7 +2181,7 @@
   {
    "id": "1.6.1-app-palabras-mas-claras",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2198,7 +2198,7 @@
   {
    "id": "1.6.1-app-pagina-juego-idioma",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2215,7 +2215,7 @@
   {
    "id": "1.6.1-app-menus-del-juego-iguales",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2232,7 +2232,7 @@
   {
    "id": "1.6.1-app-home-mas-fluido",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2249,7 +2249,7 @@
   {
    "id": "1.6.1-app-cambio-programa-partida",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2266,7 +2266,7 @@
   {
    "id": "1.6.1-app-arreglos-rapidos",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2283,7 +2283,7 @@
   {
    "id": "1.6.1-app-ajustes-secciones-idioma",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2300,7 +2300,7 @@
   {
    "id": "1.6.1-app-ajustes-entre-procesos",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2317,7 +2317,7 @@
   {
    "id": "1.6.1-actualizacion-otro-juego",
    "version": "1.6.1",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
