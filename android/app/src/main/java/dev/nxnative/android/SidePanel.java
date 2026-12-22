@@ -23,7 +23,7 @@ import android.widget.TextView;
 /**
  * The in-game panel: slides in from the right over the running game, which goes on behind it, in four tabs (TAB_NAMES: Performance, Display, Controls, General;
  * a tab bar at its top with a close button, switched by a tap or a controller's L / R) so that each fits the screen of a phone held in landscape. It holds the frame rate cap (Native.fpsCapSet), frame generation
- * (Lsfg.rows, Native.frameGenSet), the Upscaler and the dynamic resolution (GameUpscaler.rows, DrsSlider), Game resolution (resolutionRow, in Performance since 3DECKER-NX: live for a game with graphics_scale rows), the performance overlay switch and this game's GPU driver (quickRows, driverRow: 3DECKER-NX, the driver at the next start), the picture (Fit / Stretch, its size and position: GameActivity.picture, TouchControls.positionRows),
+ * (Lsfg.rows, Native.frameGenSet), the Upscaler and the dynamic resolution (GameUpscaler.rows, DrsSlider), Game resolution (resolutionRow, in Performance since 3DECKER-NX: live for a game with graphics_scale rows), this game's GPU driver (driverRow: 3DECKER-NX, the driver at the next start), the picture (Fit / Stretch, its size and position: GameActivity.picture, TouchControls.positionRows),
  * the overlay's items (Overlay.rows), which gamepad is Player 1 (PadOrder), the on-screen controls' rows (TouchControls.controlRows), the panel's own size and text size (PanelLook), a shortcut to this
  * game's Button mapping (which applies at the next start) and Stop. Every other change applies at once, without going back to the launcher, and is
  * kept for the next start. Opened by Back (the phone's button or its edge swipe), a long press on the on-screen controls'
@@ -407,7 +407,6 @@ final class SidePanel extends FrameLayout {
         if (tab == TAB_CONTROLS) { controls(); return; }
         if (tab == TAB_GENERAL) { general(); return; }
 
-        quickRows();   // 3DECKER-NX: the quick menu's own switches first (as Eden's): the performance overlay
         resScaleRow();   // 3DECKER-NX: Resolution scale for every game, applied at once
 
         // PEANUTS begin: Console mode (Docked / Handheld) while the game runs, for a game whose Resolution does not set the mode (ScreenMode): the host changes the
@@ -494,6 +493,8 @@ final class SidePanel extends FrameLayout {
             box.addView(hold);
         }
         fpsNow = note("");
+
+        lsfgNow = Lsfg.rows(act, box, "", game(), () -> { Lsfg.push(act, game()); refresh(); });   // on / off: this game's own; right under the frame rate cap (3DECKER-NX: it was below the resolution rows)
         boolean simple = Prefs.simpleRes(act, game());   // a game with Resolution presets, tester rows off: no Upscaler or Dynamic resolution here (Settings › Help › Tester settings)
         if (!simple && (Prefs.dlssGame(game()) || GameUpscaler.shown(act, game()))) {   // right under the frame rate cap: the Upscaler (the game's own upscaler and the window's scaling to the screen), for games whose network it replaces; for a game on the DLSS stand-in (no network to replace), the stand-in's modes with Motion clarity / sharpness
             GameUpscaler.rows(act, game(), box);
@@ -512,9 +513,7 @@ final class SidePanel extends FrameLayout {
 
         resolutionRow();   // 3DECKER-NX: Resolution beside the frame rate cap and the Upscaler (it was in Display)
 
-        optionGroupRows();   // PEANUTS: option groups, above frame generation
-
-        lsfgNow = Lsfg.rows(act, box, "", game(), () -> { Lsfg.push(act, game()); refresh(); });   // on / off: this game's own
+        optionGroupRows();   // PEANUTS: option groups
 
         Profile prof = Profile.of(game());
         if (prof != null) {
@@ -529,16 +528,6 @@ final class SidePanel extends FrameLayout {
             }
         }
         driverRow();   // 3DECKER-NX: this game's GPU driver, for its next start
-    }
-
-    /** 3DECKER-NX: the quick menu's switches over the frame rate cap: the performance overlay (the same setting as Display's Overlay, live at the next tick) */
-    private void quickRows() {
-        head("Quick settings");
-        android.widget.CheckBox ov = new android.widget.CheckBox(act);
-        ov.setText("Performance overlay");
-        ov.setChecked(Prefs.overlay(act));
-        ov.setOnCheckedChangeListener((b, on) -> Prefs.overlay(act, on));   // GameActivity.fpsTick reads it every half second
-        box.addView(ov);
     }
 
     /**
@@ -586,12 +575,14 @@ final class SidePanel extends FrameLayout {
             d.dismiss();
             restyle(ID_RES_SCALE);
         }).setNegativeButton("Cancel", null).show()));
-        note("Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game.");
+        note(act instanceof GameActivity && ((GameActivity) act).live() ? "Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game."
+                : "Above 1x is sharper and heavier, below 1x is lighter. Applies at the next start. Kept for this game.");   // push goes through DM_CTL: without it, the next start
         android.widget.CheckBox heat = new android.widget.CheckBox(act);   // 3DECKER-NX: Heat guard (ThermalGuard), for every game, live at its next reading
         heat.setText("Heat guard: lower it when the phone gets hot");
         heat.setChecked(ThermalGuard.on(act));
         heat.setOnCheckedChangeListener((b, on) -> ThermalGuard.on(act, on));
         box.addView(heat);
+        note("For all games.");   // Heat guard is one setting for every game, unlike the rows around it
         note(ThermalGuard.NOTE);
     }
 
@@ -619,6 +610,7 @@ final class SidePanel extends FrameLayout {
         CrtFilter.rows(act, box, game());
 
         head("Overlay");
+        note("For all games.");   // the overlay and its items are one setting for every game (the in-game Performance tab's copy of the master switch is gone)
         Overlay.rows(act, box, null);
         dev.peanuts.overlay.HudSettings.rows(act, box);   // PEANUTS: overlay style and preset
     }
