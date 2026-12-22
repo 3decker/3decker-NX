@@ -48,6 +48,18 @@ import dev.peanuts.ingame.Rail;
  * {@link #slideOut}, {@link #laid}, {@link #panelBack}.
  */
 public final class InGamePanel {
+
+    /** Stop the game: the one stop path of the game menu and General › Stop the game. The kill skips onDestroy, so what onDestroy would write is written here. */
+    static void stopGame(Activity a) {
+        Native.note("stopped by the user");
+        ExitWatch.stopped();
+        dev.peanuts.online.OnlineBeat.end(a);   // PEANUTS: the online start's end goes to Nextendo here
+        dev.peanuts.launch.PlayTime.stopped(a);   // PEANUTS: the play time and Last run
+        dev.peanuts.ingame.Session.save();   // and the session report (the Peanuts tab)
+        if (a instanceof GameActivity) ((GameActivity) a).backToFrontend();
+        android.os.Process.killProcess(android.os.Process.myPid());
+    }
+
     private InGamePanel() {}
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
@@ -127,15 +139,7 @@ public final class InGamePanel {
                 FeedbackFlow.inGame(a, game(a), newestRun(a, id));
             });
         }));
-        GameMenu.Item stop = new GameMenu.Item("stop", "Stop the game", false, () -> {
-            Native.note("stopped by the user");
-            ExitWatch.stopped();
-            dev.peanuts.online.OnlineBeat.end(a);   // PEANUTS: the kill skips onDestroy, so the online start's end goes to Nextendo here
-            dev.peanuts.launch.PlayTime.stopped(a);   // PEANUTS: the kill skips onDestroy, so the play time and Last run are written here
-            dev.peanuts.ingame.Session.save();   // and the session report (the Peanuts tab)
-            if (a instanceof GameActivity) ((GameActivity) a).backToFrontend();
-            android.os.Process.killProcess(android.os.Process.myPid());
-        });
+        GameMenu.Item stop = new GameMenu.Item("stop", "Stop the game", false, () -> stopGame(a));
         menu.items(rows, stop);
         menuRows = rows;
         menuStop = stop;
