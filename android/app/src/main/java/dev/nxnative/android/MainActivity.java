@@ -734,6 +734,12 @@ public final class MainActivity extends Activity {
         dev.peanuts.ui.SettingsPage.glancesNow();   // PEANUTS: a phone's cards say what they are set to again (a controller paired in Android's settings meanwhile)
     }
 
+    /** 3DECKER-NX: Home's library lets go of this activity (dev.peanuts.ui.Library.current held it, and with it every view, after Back left the app) */
+    @Override protected void onDestroy() {
+        dev.peanuts.ui.Library.destroyed(this);
+        super.onDestroy();
+    }
+
     /** The bananas stop while the screen is covered (a game, the self-test, settings) or off */
     @Override protected void onPause() {
         resumed = false;

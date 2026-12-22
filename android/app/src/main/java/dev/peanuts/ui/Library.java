@@ -141,15 +141,26 @@ public final class Library {
      */
     private static final long STALE_TICK_MS = 30_000L;
     private static boolean staleTimerStarted;
+    private static android.content.Context appContext;   // 3DECKER-NX: the reuse check's context, which outlives Home's activity (current is cleared when it is destroyed)
     private static final Runnable staleTick = new Runnable() {
         @Override public void run() {
             Library l = current;
             if (l != null && l.box != null && !l.scanning && PeanutsPrefs.gameDir(l.a) != null) l.staleCheck();
             if (l != null) BuildPipeline.followPacker(l.a);   // a paused build queue whose game's job was resumed on upstream's Prepare card goes on (issue #348)
-            if (l != null) dev.peanuts.build.ReuseCheck.startAny(l.a);   // a build's kept shaders checked in full while the phone charges (issue #120); it waits while a game runs
+            if (appContext != null) dev.peanuts.build.ReuseCheck.startAny(appContext);   // a build's kept shaders checked in full while the phone charges (issue #120); it waits while a game runs
             UI.postDelayed(this, STALE_TICK_MS);
         }
     };
+
+    /** 3DECKER-NX: Home's activity is gone (MainActivity.onDestroy): the library lets go of it, so the 30 s timer and the statics hold no dead activity and its views */
+    public static void destroyed(Activity a) {
+        if (current != null && current.a == a) current = null;
+        if (headerTools != null && activityOf(headerTools.find.getContext()) == a) headerTools = null;   // the bar's buttons are that activity's views
+    }
+    private static Activity activityOf(android.content.Context c) {
+        while (c instanceof android.content.ContextWrapper && !(c instanceof Activity)) c = ((android.content.ContextWrapper) c).getBaseContext();
+        return c instanceof Activity ? (Activity) c : null;
+    }
 
     /** A build as the card shows it */
     static final class Build {
@@ -503,6 +514,7 @@ public final class Library {
     public static <G> void fill(Activity a, LinearLayout box, List<G> games, View ondeviceCard, Predicate<G> shows, Function<G, View> card, Consumer<G> manage, Runnable refresh) {
         box.post(() -> LayoutChoice.offer(a));   // how the in-game menus look, asked at the app's start until it is picked (twice at most)
         if (current == null || current.a != a) current = new Library(a);
+        appContext = a.getApplicationContext();
         Library l = current;
         l.box = box; l.games = new ArrayList<>(games); l.ondeviceCard = ondeviceCard; gen++;
         if (l.everScannedHere) l.kits();   // the app's own list changed (a game added or built): its games' kits too
@@ -669,8 +681,12 @@ public final class Library {
             try {
                 // where each game is, not whether it starts (Upstream.list, no Game.ready): staleGames reads only gameDir. Game.ready opened and parsed every
                 // built game's .nup every 30 s (a phone with 68 built games: 73 % of a core idle on Home, 67 % of it this thread)
-                List<Upstream.Entry> list = Upstream.list(a);
-                changed = staleGames(list, a);
+                // 3DECKER-NX: none while a game runs (the launcher waits behind it, and the files of the game played do not go away): the tick read the list and
+                // every game's folder every 30 s for the whole session; the gate's count goes on once the game ends
+                if (!dev.peanuts.build.ReuseCheck.gameRunning(a)) {
+                    List<Upstream.Entry> list = Upstream.list(a);
+                    changed = staleGames(list, a);
+                }
             } catch (RuntimeException e) { /* the flag below is reset either way */ }
             boolean redraw = changed;
             UI.post(() -> {
