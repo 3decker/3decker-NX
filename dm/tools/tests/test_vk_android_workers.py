@@ -105,6 +105,7 @@ FIXTURE = textwrap.dedent('''
 ''')
 
 
+@unittest.skipUnless(hasattr(os, 'pread') and hasattr(signal, 'SIGINT') and os.name != 'nt', 'POSIX workers: os.pread in the fake, SIGINT to a child')
 @unittest.skipUnless(HAVE, 'no concurrent.interpreters (Python 3.14)')
 class Workers(unittest.TestCase):
     def setUp(self):

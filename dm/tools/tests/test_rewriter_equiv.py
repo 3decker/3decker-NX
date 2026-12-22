@@ -27,6 +27,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import oscaps
 import unittest
 from pathlib import Path
 
@@ -48,9 +49,9 @@ try:
 except ImportError: HAVE_REWRITER = False
 
 
-def git(*a, inp=None):
-    r = subprocess.run(['git', '-C', str(REPO), *a], input=inp, capture_output=True, text=True)
-    return r.stdout if r.returncode == 0 else None
+def git(*a, inp=None):   # bytes in and out: a text-mode pipe on Windows sends '\r\n', and git reads each name with a '\r'
+    r = subprocess.run(['git', '-C', str(REPO), *a], input=None if inp is None else inp.encode('utf-8'), capture_output=True)
+    return r.stdout.decode('utf-8').replace('\r\n', '\n') if r.returncode == 0 else None
 
 
 def copies():
@@ -238,6 +239,7 @@ class Proof(unittest.TestCase):
             rows = [l for l in got['main.changed.tsv'].splitlines() if l and not l.startswith(b'#')]   # a word changed in place (unity2018's ldar) has no site row
             self.assertTrue(got['main.sites.tsv'].strip() or rows, n)
 
+    @unittest.skipUnless(oscaps.CAN_SYMLINK, 'makes symlinks (Windows: admin or Developer Mode)')
     def test_every_covered_tool_set_rewrites_the_same(self):
         sets = window_sets()
         sets = [] if isinstance(sets, str) else list(sets)

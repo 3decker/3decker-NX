@@ -33,7 +33,8 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (drv != null && drv.turnip())', g[i - 200:i])
 
     def test_reset_and_spanish(self):
-        self.assertIn('"tu_mode"}', read(SRC / 'Prefs.java'))
+        prefs = read(SRC / 'Prefs.java'); game_settings = prefs[prefs.index('static final String[] GAME_SETTINGS = {'):]; game_settings = game_settings[:game_settings.index('};')]
+        self.assertIn('"tu_mode"', game_settings)   # Reset forgets it (no longer the last key: "battery_saver" came after it, 57bb92024)
         es = read(ES)
         mode = read(SRC / 'TurnipMode.java')
         labels = mode[mode.index('LABELS = {'):mode.index('};', mode.index('LABELS = {'))]

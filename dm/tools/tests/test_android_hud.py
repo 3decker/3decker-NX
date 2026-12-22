@@ -33,6 +33,9 @@ def jar():
 
 
 class Wiring(unittest.TestCase):
+    # Hooks added after the fork was detached (AGENTS.md: new changes need no PEANUTS marker), each named here
+    UNMARKED_SINCE_DETACH = {'dev.peanuts.overlay.Hud.frameGenName(fgName);'}   # the engine named in the overlay (95723c0c7)
+
     def test_hooks(self):
         o = (NX / 'Overlay.java').read_text(encoding='utf-8')
         self.assertIn('{"graph", "Frame time graph and 1% low"},', o)
@@ -48,7 +51,7 @@ class Wiring(unittest.TestCase):
         self.assertRegex(g, r'dev\.peanuts\.overlay\.Hud\.driver\(.*\);\s+// PEANUTS')
         for f in ('Overlay.java', 'MainActivity.java', 'SidePanel.java', 'GameActivity.java'):
             for line in (NX / f).read_text(encoding='utf-8').splitlines():
-                if 'dev.peanuts.overlay.Hud' in line:
+                if 'dev.peanuts.overlay.Hud' in line and line.strip() not in self.UNMARKED_SINCE_DETACH:
                     self.assertIn('PEANUTS', line, f)
         b = (PEA / 'Bridge.java').read_text(encoding='utf-8')
         self.assertIn('public static native int frameTimes(float[] out);', b)
@@ -101,7 +104,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if ("pill".equals(style)) return fit(c, pill(', h)
         self.assertIn('return fit(c, pill(c, p, rate, fresh, level, batTemp, batLevel, charging, memTotal, memAvail, memLow), Math.round(scale * PILL_BASE));', h)
         self.assertIn('PILL_MAX_WIDTH = 0.75f;', h)
-        self.assertIn('getCurrentWindowMetrics().getBounds().width()', h)
+        self.assertIn('dev.nxnative.android.Compat.windowBounds(((android.app.Activity) c)).width()', h)   # (API 29 for Legacy: Compat, 13ff996f9)
         self.assertIn('if (pill) fitTo(view, view.getMeasuredWidth());', h)
         self.assertIn('return p.contains("overlay_tag") ? p.getBoolean("overlay_tag", true) : !"pill".equals(style(p));', h)
         g = (NX / 'GameActivity.java').read_text(encoding='utf-8')
@@ -213,6 +216,7 @@ class Compiles(unittest.TestCase):
         srcs.append(PEA / 'ui/Lang.java')   # the power row's "Charging" / "Plugged in" in the app's language
         srcs.append(PEA / 'ui/DeviceStats.java')   # PEANUTS: Hud.gpuText reads kgsl load % and clock via DeviceStats
         srcs.append(PEA / 'local/RoomState.java')   # PEANUTS: Bridge.localRoomSafe parses with dev.peanuts.local.RoomState (Peanuts Local)
+        srcs += [OV / 'CpuUse.java', OV / 'CaseTemp.java', NX / 'Compat.java']   # 3DECKER-NX: the CPU row (a1ce0bbbb), the case temperature, Compat.windowBounds (13ff996f9)
         with tempfile.TemporaryDirectory() as d:
             c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:-deprecation', '-cp', str(jar()), '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)

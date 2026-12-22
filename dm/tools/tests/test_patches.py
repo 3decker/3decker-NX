@@ -11,6 +11,7 @@ import re
 import shutil
 import sys
 import tempfile
+import oscaps
 import unittest
 from unittest import mock
 
@@ -205,6 +206,7 @@ class ExternalRegistry(unittest.TestCase):
         tables, _ = self.registry([self.external, second])
         self.assertNotIn(self.gid, tables['MATCH_CUTS'])
 
+    @unittest.skipUnless(oscaps.CAN_SYMLINK, 'makes symlinks (Windows: admin or Developer Mode)')
     def test_repeated_roots_do_not_load_a_file_twice(self):
         self.patch_file(self.external, "CUTS = {'" + '5e' * 16 + "': []}\n")
         alias = self.tmp / 'alias'; alias.symlink_to(self.external, target_is_directory=True)

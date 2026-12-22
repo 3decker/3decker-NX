@@ -132,13 +132,17 @@ class ReleaseGameCaps(unittest.TestCase):
                 self.assertEqual(got[t], EXPECTED[t][1:])
 
     def test_must_haves_where_the_game_holds_them(self):
-        """30 and 60 on every game whose list has more than Game owned, unless its profile names the rates (fps_modes: Mega Man 11 runs slow under 60)"""
+        """30 and 60 on every game whose list has more than Game owned, unless its profile names the rates (fps_modes: Mega Man 11 runs slow under 60);
+        a profile whose fps_limit_max is under 60 (Life is Strange Remastered, LOLLIPOP CHAINSAW RePOP: 30) offers 30 and nothing above its maximum"""
         got = run_harness(release())
         for t, v in got.items():
             caps = v[3].split(',')
             if caps != ['own'] and not rows(t, 'fps_modes'):
                 with self.subTest(game=t):
-                    self.assertIn('30', caps); self.assertIn('60', caps)
+                    self.assertIn('30', caps)
+                    most = [int(r[1]) for r in rows(t, 'fps_limit_max') if len(r) > 1 and r[1].strip().isdigit()]
+                    if most and most[0] < 60: self.assertTrue(all(int(c) <= most[0] for c in caps if c.isdigit()), (caps, most))
+                    else: self.assertIn('60', caps)
 
     def test_b1_present_pacing_profiles_reach_the_frame_limit_list(self):
         got = run_harness(release())
@@ -400,7 +404,7 @@ EXPECTED = {
     '0100D9F01D474000': ('Rhythm Heaven Groove', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100C1F0051B6000': ('Donkey Kong Country: Tropical Freeze', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100B99019412000': ('Mario vs. Donkey Kong', 'target', '-', 'own', 'own', 'own', '60', '-'),
-    '0100B04011742000': ('Monster Hunter Rise', 'target', '-', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'profile 60', '-'),
+    '0100B04011742000': ('Monster Hunter Rise', 'target', '-', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'own,60,45,40,30,20,15', 'profile 30', '-'),   # 30 by default, 60 when picked (158805554)
     '0100D7C01F254000': ('DRAGON QUEST I & II HD-2D Remake', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
     '0100BDE00862A000': ('Mario Tennis Aces', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100E870163CA000': ('Batman: Arkham Asylum', 'limit', '-', 'own,60,40,30', 'own,60,40,30', 'own,60,40,30', '-', '-'),
@@ -419,6 +423,114 @@ EXPECTED = {
     # PEANUTS: SONIC X SHADOW GENERATIONS on the 0.2.0 release list (2026-12-10)
     '01005EA01C0FC000': ('SONIC X SHADOW GENERATIONS', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '01005EA01C0FC001': ('SONIC X SHADOW GENERATIONS - Sonic Generations', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    # 3DECKER-NX: the games the fork's release list gained up to 1.6.0 (peanuts/release-titles.txt), pinned as the harness computes them (2026-12-21).
+    # Life is Strange Remastered and LOLLIPOP CHAINSAW RePOP hold 30 (their profiles' fps_limit_max 30)
+    '010090C022978002': ('Kingdom Hearts Re:Chain of Memories', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010090C022978004': ('Kingdom Hearts Birth by Sleep Final Mix', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010059D020C26000': ('MARVEL Cosmic Invasion', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0400245021D2C000': ('Yoshi and the Mysterious Book', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010099C022B96000': ('Super Mario Galaxy', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100FD8022DAA000': ('Super Mario Galaxy 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01007B600D5BC000': ('Devil May Cry 3 Special Edition', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
+    '01006560184E6000': ('Mortal Kombat 1', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01007A3009184000': ('Princess Peach Showtime!', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100EA80032EA000': ('New Super Mario Bros. U Deluxe', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010019A01E2F2000': ('Metroid Prime 4: Beyond', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010020D01B890000': ('Apollo Justice: Ace Attorney Trilogy', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01004680124E6000': ('Bloodstained: Curse of the Moon 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010063100B2C2000': ('Cytus α', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010087701B092000': ('Persona 5 Tactica', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01008D300C50C000': ('Super Nintendo Entertainment System – Nintendo Classics', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01008D9022462000': ('The Rogue Prince of Persia', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '01008F701C074000': ('Sonic Superstars', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010092A0172E4000': ('It Takes Two', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '010095300B6A4000': ('South Park: The Stick of Truth', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01009BC00C38A000': ('The Binding of Isaac: Rebirth', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100A8E016236000': ("Kirby's Dream Buffet", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100AA001415E000': ('FINAL FANTASY VI', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100AA201415C000': ('FINAL FANTASY V', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100C9C00E25C000': ('Mario Golf: Super Rush', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100CD701434C000': ('Twelve Minutes', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100ED7012DB2000': ('ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100F28011892000': ('Overcooked! All You Can Eat', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '0100F4C009322000': ('Pikmin 3 Deluxe', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010048701995E000': ("Luigi's Mansion 2 HD", 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '010060700AC50000': ('Marvel Ultimate Alliance 3: The Black Order', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
+    '0100CF5010FEC000': ('Bayonetta Origins: Cereza and the Lost Demon', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100C29017106000': ('LIVE A LIVE', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),
+    '01002C0008E52000': ('Tales of Vesperia: Definitive Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100FD401AB0E000': ('SHIN MEGAMI TENSEI V: Vengeance (Asian release)', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '0100DC301186A000': ('Life is Strange Remastered', 'limit', '-', 'own,30,20', 'own,30,20', 'own,30,20', '-', '-'),
+    '0100D810170D0000': ('Nine Sols', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100AE0003424000': ('Shantae: Half-Genie Hero', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010097000BC10000': ('Resident Evil 0 HD Remaster', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01009E701356A000': ('Destroy All Humans!', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100D39012C1A000': ('Disney Dreamlight Valley', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100B12017F0A000': ('LEGO Bricktales', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010075D00E8BA000': ('Alien: Isolation', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '010080001783A000': ('SD GUNDAM BATTLE ALLIANCE', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100276019E96000': ('The War of Genesis: Remnants of Gray', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010015401F89E000': ('Planet of Lana II', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '0100DD301A686000': ('LOLLIPOP CHAINSAW RePOP', 'limit', '-', 'own,30,20', 'own,30,20', 'own,30,20', '-', '-'),
+    '0100F0C011A68000': ('Tales from the Borderlands', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '0100D250083B4000': ('Salt and Sanctuary', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010001000EB0C000': ('Circuit Superstars', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01005F0017566000': ('Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey-', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '01007F200B0C0000': ('Ys VIII: Lacrimosa of DANA', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01000F1021FB0000': ('DRAGON QUEST MONSTERS: The Withered World', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01001C700873E000': ('GOD EATER 3', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01001C8016B4E000': ('FIFA 23 Legacy Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010023301E41C000': ('Fate/stay night REMASTERED', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010026300BA4A000': ('Slay the Spire', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010027400CDC6000': ('Divinity: Original Sin 2 - Definitive Edition', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '010029D00E740000': ('DOOM 3', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01002D4007AE0000': ('Mega Man Legacy Collection', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010038900DFE0000': ('What Remains of Edith Finch', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010042000A986000': ('DRAGON QUEST BUILDERS 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01004200189F4000': ('Factorio', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010042D00D900000': ('LEGO® Star Wars™: The Skywalker Saga', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '010044500C182000': ("Sid Meier's Civilization VI", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010044500CF8E000': ("Hellblade: Senua's Sacrifice", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01004A600EC0A000': ('Immortals Fenyx Rising', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01004B800AF5A000': ('Bloodstained: Curse of the Moon', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010050F00BC1A000': ('Resident Evil', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010057A01E4D4000': ('TSUKIHIME A piece of blue glass moon', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01005FF002E2A000': ('Rayman Legends: Definitive Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010064800F66A000': ('Borderlands: Game of the Year Edition', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '010066101A55A000': ('Little Nightmares III', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '01006DC010326000': ('BRAVELY DEFAULT Ⅱ', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '010070E022546000': ('Fate/hollow ataraxia REMASTERED', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100726014352000': ('Diablo II: Resurrected', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01007330027EE000': ('ULTRA STREET FIGHTER II: The Final Challengers', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100777022394000': ('Cozy Land', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100801011C3E000': ('Persona 5 Strikers', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100830004FB6000': ('L.A. Noire', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100853015E86000': ("No Man's Sky", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01008B900DC0A000': ('FINAL FANTASY VIII Remastered', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01008CB0156BC000': ('The Legend of Heroes: Trails into Reverie', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01008D4007A1E000': ('Outlast: Bundle of Terror', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01008F2005154000': ('South Park: The Fractured but Whole', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01008F4014A74000': ('UnMetal', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100A0800E9C4000': ('The Witcher 3: Wild Hunt — Complete Edition', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '0100AB401F136000': ('Guilty Gear Strive', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100BAC01E57E000': ('Ys X: Nordics', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '0100BF500207C000': ('Bloodstained: Ritual of the Night', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '0100C3601518C000': ("Sid Meier's Civilization VII", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100CAA026246000': ('Warhammer Survivors', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100CF801776C000': ('Live A Live', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100D440269E8000': ('Farming Simulator 26: Nintendo Switch Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100D4900E82C000': ('Metro 2033 Redux', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100D5501857E000': ("Sam & Max: The Devil's Playhouse", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100D71004694000': ('Minecraft for Nintendo Switch', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100D800117F4000': ('Re:ZERO -Starting Life in Another World- The Prophecy of the Throne', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100DE70085E8000': ('Outlast 2', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '0100E5D00CC0C000': ('Unravel Two', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '0100623017A58000': ('Alan Wake Remastered', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100C9A00ECE6000': ('Nintendo 64 – Nintendo Switch Online', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010049900F546000': ('Super Mario 3D All-Stars', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010049900F546001': ('Super Mario 3D All-Stars: Super Mario 64', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010049900F546002': ('Super Mario 3D All-Stars: Super Mario Sunshine', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010097100EDD6000': ('Little Nightmares II', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

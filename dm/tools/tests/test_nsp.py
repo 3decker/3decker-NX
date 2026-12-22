@@ -7,6 +7,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import os
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -295,7 +296,7 @@ class InPlace(Base):
         self.write('other.nsp', build('game', TID, 196608, GAME0))
         app, vers, dlc = pack_dump.scan(self.g)
         self.assertEqual(sorted(vers), [131072, 196608])
-        self.assertTrue(str(vers[196608]).endswith('other.nsp:update/196608'))
+        self.assertTrue(str(vers[196608]).replace(os.sep, '/').endswith('other.nsp:update/196608'), vers[196608])   # (the OS's separator)
 
     def test_descriptor(self):
         import os

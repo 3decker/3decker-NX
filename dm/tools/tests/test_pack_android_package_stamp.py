@@ -62,6 +62,7 @@ class PackageStamp(unittest.TestCase):
         self.assertFalse(pack_android.package_current(self.lib, self.pkg))
 
     def test_an_unstamped_library_with_a_newer_package_file_is_not(self):
+        lib_time = time.time() - 50; os.utime(self.lib / pack_android.VK_LIB, (lib_time, lib_time))   # (a clock tick apart: Windows' coarse file times)
         write(self.pkg / 'pkg' / 'b.bin', b'shader b')   # written now, after the library
         self.assertFalse(pack_android.package_current(self.lib, self.pkg))
         self.assertFalse(pack_android.package_stamp(self.lib).exists())

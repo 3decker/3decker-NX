@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import importlib.util
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -65,6 +66,7 @@ def child(kind, data):
     return lines.get('RESULT', r.stdout + r.stderr), int(lines.get('GROWTH', 1 << 30)), r.stdout
 
 
+@unittest.skipUnless(importlib.util.find_spec('resource'), 'measures peak RSS with the resource module (POSIX)')
 class Bombs(unittest.TestCase):
     BOMB = 256 * MiB
 
@@ -156,6 +158,7 @@ def timed_scan(path, rel, log):
     return ss.scan_file_in((path, rel))
 
 
+@unittest.skipUnless(importlib.util.find_spec('fcntl'), 'the large-file lock is fcntl (none on Windows: no lock there, test_no_fcntl_no_lock)')
 class PipeWorkersLargeLock(unittest.TestCase):
     def run_pool(self, size):
         with tempfile.TemporaryDirectory() as t:
@@ -191,6 +194,7 @@ class NoFcntl(unittest.TestCase):
         saved = (ss.COMMON, ss.TREES, ss.ZDICTS, ss.DIRECT, ss.LARGE_LOCK)
         self.addCleanup(lambda: ss._pool_init(*saved))
 
+    @unittest.skipUnless(importlib.util.find_spec('fcntl'), 'the large-file lock is fcntl (none on Windows: no lock there, test_no_fcntl_no_lock)')
     def test_file_lock_where_fcntl_is(self):
         with tempfile.TemporaryDirectory() as t:
             ss._pool_init(None, {}, {}, None, os.path.join(t, 'x.lock'))
@@ -199,6 +203,7 @@ class NoFcntl(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(t, 'x.lock')))
             if lock.fd is not None: os.close(lock.fd)
 
+    @unittest.skipUnless(importlib.util.find_spec('fcntl'), 'the large-file lock is fcntl (none on Windows: no lock there, test_no_fcntl_no_lock)')
     def test_lock_file_that_does_not_open(self):
         # the temporary folder emptied under the split: one red line, and the large file is still read
         with tempfile.TemporaryDirectory() as t:

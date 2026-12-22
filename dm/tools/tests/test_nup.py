@@ -307,14 +307,15 @@ class Damaged(Fixture):
         at = 0x80 + n.pool + n.toc[n.pool:n.pool_end].index(b'exefs')
         d[at + 2] = 0xff   # ex\xfffs still sorts before romfs
         m = nup.Nup(self.bad(bytes(self.toc_fixed(d)), 'name.nup'))
-        self.assertIn(os.fsdecode(b'ex\xfffs'), [name for name, _ in m.children(m.node('base'))])
+        self.assertIn(nup.fs_name(b'ex\xfffs'), [name for name, _ in m.children(m.node('base'))])   # (os.fsdecode on POSIX; Windows' refuses the byte)
 
 
 class Tools(Fixture):
     def test_pack_dump_scan(self):
         app, vers, dlc = pack_dump.scan(self.nup)
-        self.assertEqual((app, {v: str(p) for v, p in vers.items()}, {t: str(p) for t, p in dlc.items()}),
-                         (TID, {VER: f'{self.nup}:update/{VER}'}, {DLC: f'{self.nup}:addon/{DLC:016x}/romfs'}))
+        posix = lambda p: str(p).replace(os.sep, '/')   # (the OS's separator after the .nup's path)
+        self.assertEqual((app, {v: posix(p) for v, p in vers.items()}, {t: posix(p) for t, p in dlc.items()}),
+                         (TID, {VER: posix(self.nup) + f':update/{VER}'}, {DLC: posix(self.nup) + f':addon/{DLC:016x}/romfs'}))
         self.assertEqual(str(pack_dump.version_dir(self.nup, vers, 0)), f'{self.nup}:base')
         self.assertEqual(pack_dump.scan(self.dump)[0], app)
 
@@ -375,7 +376,7 @@ class Descriptor(Fixture):
     def setUp(self):
         self.stand = self.root / 'picked' / '0123456789abcdef' / 'Game.nup'
         self.stand.parent.mkdir(parents=True, exist_ok=True)
-        self.fd = os.open(self.nup, os.O_RDONLY)
+        self.fd = os.open(self.nup, os.O_RDONLY | getattr(os, 'O_BINARY', 0))   # (Windows: a text-mode descriptor changes the bytes read)
         self.addCleanup(os.close, self.fd)
         env = mock.patch.dict(os.environ, {'DM_NUP_FD': f'{self.fd}:{self.stand}'})
         env.start(); self.addCleanup(env.stop)
@@ -396,8 +397,9 @@ class Descriptor(Fixture):
 
     def test_tools(self):
         app, vers, dlc = pack_dump.scan(self.stand)
-        self.assertEqual((app, {v: str(p) for v, p in vers.items()}, {t: str(p) for t, p in dlc.items()}),
-                         (TID, {VER: f'{self.stand}:update/{VER}'}, {DLC: f'{self.stand}:addon/{DLC:016x}/romfs'}))
+        posix = lambda p: str(p).replace(os.sep, '/')   # (the OS's separator after the .nup's path)
+        self.assertEqual((app, {v: posix(p) for v, p in vers.items()}, {t: posix(p) for t, p in dlc.items()}),
+                         (TID, {VER: posix(self.stand) + f':update/{VER}'}, {DLC: posix(self.stand) + f':addon/{DLC:016x}/romfs'}))
         self.assertEqual(romfs.Path(f'{self.stand}:update/{VER}/exefs/main').read_bytes(), (self.dump / f'updates/{VER}/exefs/main').read_bytes())
 
     def test_only_the_named_path(self):

@@ -22,7 +22,9 @@ class UpdateCheckJvm(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', cls.tmp.name, str(SRC / 'UpdateCheck.java'), str(SRC / 'Json.java'), str(SRC / 'ReleaseNotes.java'), str(TEST)],
+        stub = Path(cls.tmp.name) / 'stub/BuildConfig.java'   # 3DECKER-NX: UpdateCheck.ownFlavor reads BuildConfig.NX_FLAVOR (13ff996f9)
+        stub.parent.mkdir(); stub.write_text('package dev.nxnative.android;\npublic final class BuildConfig { public static final String NX_FLAVOR = "standard"; }\n', encoding='utf-8', newline='')
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', cls.tmp.name, str(SRC / 'UpdateCheck.java'), str(SRC / 'Json.java'), str(SRC / 'ReleaseNotes.java'), str(TEST), str(stub)],
                        check=True, capture_output=True, text=True)
 
     @classmethod

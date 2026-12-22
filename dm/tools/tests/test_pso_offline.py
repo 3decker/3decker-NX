@@ -202,7 +202,7 @@ class Build(unittest.TestCase):
                 self.assertEqual(len(self.calls), before, 'chain-only move must not invoke metal-tt')
                 self.assertEqual((archive.stat().st_ino, archive.stat().st_mtime_ns, archive.read_bytes()), identity)
                 self.assertEqual((self.out / 'prebuilt.tsv').read_text(encoding='utf-8'), po.stamp(chain, True, (self.prof / 'shader_pairs.tsv').read_bytes()))
-                self.assertIn(str(moved), (self.work / 'bases.mtl4-json').read_text(encoding='utf-8'))
+                self.assertIn(json.dumps(str(moved))[1:-1], (self.work / 'bases.mtl4-json').read_text(encoding='utf-8'))   # (the path as JSON writes it)
 
     def test_metadata_only_changes_reuse_but_refresh_runtime_lists(self):
         self.main()

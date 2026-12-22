@@ -273,10 +273,12 @@ class AnimalCrossing(unittest.TestCase):
 
     def test_credits(self):
         for f, want in ((ACNH / 'README.md', 'tmouh'), (REPO / 'README.md', 'tmouh'), (REPO / 'android/NOTICE.md', 'tmouh'),
-                        (REPO / 'android/app/src/main/java/dev/peanuts/ui/AboutData.java', '{"ACNH 60 FPS + SpeedFix", "tmouh\'s 60 fps for Animal Crossing", "CC BY-NC 4.0", "https://github.com/tmouh/acnh-60fps"}')):
+                        (REPO / 'android/app/src/main/java/dev/peanuts/ui/AboutData.java', '{"ACNH 60 FPS + SpeedFix", "tmouh\'s 60 fps for Animal Crossing", "CC BY-NC 4.0", T + "dm/games/01006F8002326000/speedfix60/NOTICE.md"}')):   # (the notice in the APK, offline: 5f7bb222d)
             with self.subTest(f=f.name):
                 t = f.read_text(encoding='utf-8')
-                self.assertIn(want, t); self.assertIn('acnh-60fps', t)
+                self.assertIn(want, t)
+                if f.name != 'AboutData.java': self.assertIn('acnh-60fps', t)   # (About links the notice, which names the project: below)
+        self.assertIn('acnh-60fps', (ACNH / 'speedfix60' / 'NOTICE.md').read_text(encoding='utf-8'))
 
     def test_profile_rows(self):
         t = (ACNH / 'game.tsv').read_text(encoding='utf-8')
