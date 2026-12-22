@@ -19,6 +19,9 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdatomic.h>
+#ifdef __linux__
+#include <sys/prctl.h>   // PR_SET_TIMERSLACK (DM_TIMER_SLACK_NS)
+#endif
 
 #define R_TIMEOUT     0xEA01u   // Kernel module 1, description 117
 #define R_CANCELLED   0xEC01u   // 118
@@ -83,6 +86,8 @@ typedef struct thr {
     int pins;                  // SetThreadActivity waits on pcv: until it is done neither CloseHandle nor the exit frees the object (under G)
     int closed;                // Handle closed: the object is freed only when this holds together with exited (Horizon: the thread object goes away with the last reference)
     uint64_t nsvc;             // SVC count (for the state dump)
+    _Atomic uint64_t ys_n, ys_moved, ys_plain, ys_bo;   // the 30 s yield line's counts (yield_report): yield SVCs, those that moved on (no host call), plain sched_yield calls of waits, back-off sleeps. Written by the thread itself only (ctr_inc), summed under G
+    uint64_t slack_ns;         // when this thread last set its timer slack (DM_TIMER_SLACK_NS, timer_slack_keep)
     uint64_t nyield, nyield_seen, nbackoff, nbackoff_seen;   // Yields (SleepThread 0/-1/-2) and those the back-off turned into short sleeps, with both counts at the last power report (dm_yield_top)
     uint64_t nspin, nspin_seen, spin_site; const char *spin_mod;   // Spin wait passes (dm_spin_wait; those that yield count in nyield too) and where the last one was
     uint64_t srun_svc, srun_t0, spin_ret;     // Current spin wait: nsvc at its passes, when it began, when the last pass returned
@@ -764,6 +769,7 @@ static void core_lock_give(thr_t *t) {
     pthread_mutex_lock(&g_core_lk[c].m); g_core_lk[c].owner = NULL; g_core_lk[c].serving++; pthread_cond_broadcast(&g_core_lk[c].c); pthread_mutex_unlock(&g_core_lk[c].m);
 }
 static void thr_free(thr_t *t);
+static void timer_slack_keep(thr_t *me);
 static void *thread_main(void *p) {
     thr_t *t = p;
     pthread_setspecific(g_keythr, t);
@@ -775,6 +781,7 @@ static void *thread_main(void *p) {
     pthread_mutex_unlock(&G);
     crash_thread_init();
     guest_thread_init(); guest_thread_set_id(t->id);
+    timer_slack_keep(t);   // DM_TIMER_SLACK_NS (off by default)
     t->clk = -1;   // PEANUTS: core lock, no core lock held yet
     guest_gate_stack(1);   // the guest runs on its own stack from dm_thread_enter on: this pthread's stack below this frame is where its SVCs run
     pthread_mutex_lock(&G); while (!t->started && !t->exited) pthread_cond_wait(&t->cv, &G);
@@ -786,8 +793,11 @@ static void *thread_main(void *p) {
     else dm_thread_enter(t->entry, t->arg, t->stack_top);   // Does not return: the guest must exit through ExitThread
     die("guest thread entry returned");
 }
+static uint64_t g_y_gone[4];   // the yield line's counts (ys_n, ys_moved, ys_plain, ys_bo) of the threads freed so far; under G (yield_counts)
 static void thr_free(thr_t *t) {   // Holding G; unlink from the all-threads chain and free
     for (thr_t **p = &g_all; *p; p = &(*p)->all) if (*p == t) { *p = t->all; break; }
+    g_y_gone[0] += atomic_load_explicit(&t->ys_n, memory_order_relaxed); g_y_gone[1] += atomic_load_explicit(&t->ys_moved, memory_order_relaxed);
+    g_y_gone[2] += atomic_load_explicit(&t->ys_plain, memory_order_relaxed); g_y_gone[3] += atomic_load_explicit(&t->ys_bo, memory_order_relaxed);
     for (thr_t *u = g_all; u; u = u->all)   // no handoff entry may point at the freed object (note_runnable reads the waker's epoch)
     {
         for (int i = 0; i < u->nhand; ) if (u->hand[i].by == t) u->hand[i] = u->hand[--u->nhand]; else i++;
@@ -1114,6 +1124,7 @@ uint32_t svc_thread_main_init(void) {
         const char *w = getenv("DM_CORE_LOCK_SECS"); long secs = w ? atol(w) : core_lock_always() ? 0 : 20; g_core_lock_end = secs > 0 ? now_ns() + (uint64_t)secs * 1000000000ull : 0;
         LOG("DM_CORE_PREEMPT=lock: the guest threads of one core take turns, as on Horizon (a core's lock held in guest code, given up at SVCs; preempted by a higher priority)"); }
     guest_thread_set_id(t->id);   // main.c ran guest_thread_init before this, and no guest code has run yet
+    timer_slack_keep(t);   // DM_TIMER_SLACK_NS (off by default)
     plat_thread_set_name("0x1001 main thread");
     LOG("main guest thread QoS %#x (priority %d)", t->qos, t->prio);
     return t->handle;
@@ -1471,11 +1482,46 @@ static uint64_t yield_backoff_ns(uint64_t run_ns) {
     if (!g_yb_cap || run_ns < (uint64_t)g_yb_start) return 0;
     return yield_sleep_ns(run_ns);
 }
-static _Atomic uint64_t g_y_n, g_y_bo, g_y_early, g_y_paced, g_y_per, g_y_rep;   // yields, back-off sleeps, those taken before the start (no other guest thread busy), paced waits, the last learned period, the last report (yield_report)
+static _Atomic uint64_t g_y_early, g_y_paced, g_y_per, g_y_rep;   // back-off sleeps taken before the start (no other guest thread busy), paced waits, the last learned period, the last report (yield_report)
+// The yield line's counts are each thread's own (thr ys_*): one shared counter that every guest thread added to on every yield was a cache line all cores fought over (about
+// 730,000 yields a second in Super Mario Sunshine at 30 fps on the Fold). Only the thread itself writes its counters, so a load and a store do (no locked add); yield_counts sums them
+static inline void ctr_inc(_Atomic uint64_t *c) { atomic_store_explicit(c, atomic_load_explicit(c, memory_order_relaxed) + 1, memory_order_relaxed); }
+// The yield SVCs, those that moved on, the plain sched_yield calls of waits and the back-off sleeps of every guest thread so far (out[4]); takes G
+static void yield_counts(uint64_t out[4]) {
+    pthread_mutex_lock(&G);
+    for (int i = 0; i < 4; i++) out[i] = g_y_gone[i];
+    for (thr_t *t = g_all; t; t = t->all) {
+        out[0] += atomic_load_explicit(&t->ys_n, memory_order_relaxed); out[1] += atomic_load_explicit(&t->ys_moved, memory_order_relaxed);
+        out[2] += atomic_load_explicit(&t->ys_plain, memory_order_relaxed); out[3] += atomic_load_explicit(&t->ys_bo, memory_order_relaxed);
+    }
+    pthread_mutex_unlock(&G);
+}
+// DM_TIMER_SLACK_NS=<ns> (off by default): each guest thread sets its timer slack (Linux PR_SET_TIMERSLACK) to that. An Android app in the foreground has 50 µs, so the back-off's
+// 10 µs sleeps take about 60 µs and its 250 µs cap about 300 µs. Android sets the slack again when the app changes cgroup (background and back), so a thread that sleeps sets
+// it again at most once a second. 1 to 50,000,000 ns; unset, 0 or out of range: off (the system's slack)
+static long g_slack = -1;
+static void timer_slack_keep(thr_t *me) {
+#ifdef __linux__
+    if (g_slack < 0) {
+        const char *e = getenv("DM_TIMER_SLACK_NS"); long v = e ? atol(e) : 0;
+        long sys = prctl(PR_GET_TIMERSLACK, 0, 0, 0, 0);
+        g_slack = v > 0 && v <= 50000000 ? v : 0;
+        if (g_slack) LOG("DM_TIMER_SLACK_NS=%ld: guest threads sleep with %ld ns timer slack (this thread had %ld ns)", g_slack, g_slack, sys);
+        else if (e && *e) LOG("DM_TIMER_SLACK_NS=%s: not 1 to 50000000, the system's timer slack stays (%ld ns)", e, sys);
+    }
+    if (!g_slack || !me) return;
+    uint64_t now = now_ns();
+    if (me->slack_ns && now - me->slack_ns < 1000000000ull) return;
+    me->slack_ns = now;
+    prctl(PR_SET_TIMERSLACK, (unsigned long)g_slack, 0, 0, 0);
+#else
+    (void)me; g_slack = 0;
+#endif
+}
 // sched_yield, or a short sleep (bo ns)
 static void yield_sleep(thr_t *me, uint64_t bo) {
-    if (bo) { me->nbackoff++; atomic_fetch_add_explicit(&g_y_bo, 1, memory_order_relaxed); me->sleeping = 1; handoff_notify_unlocked(me); struct timespec ts = {0, (long)bo}; nanosleep(&ts, 0); me->sleeping = 0; }
-    else sched_yield();
+    if (bo) { me->nbackoff++; ctr_inc(&me->ys_bo); if (g_slack) timer_slack_keep(me); me->sleeping = 1; handoff_notify_unlocked(me); struct timespec ts = {0, (long)bo}; nanosleep(&ts, 0); me->sleeping = 0; }
+    else { ctr_inc(&me->ys_plain); sched_yield(); }
 }
 // sched_yield, or a short sleep once the wait has lasted run_ns past the back-off's start (spin gates)
 static void yield_for(thr_t *me, uint64_t run_ns) { yield_sleep(me, yield_backoff_ns(run_ns)); }
@@ -1530,19 +1576,30 @@ static void yield_wait(thr_t *me, uint64_t sig, uint64_t now) {
     }
     yield_sleep(me, bo);
 }
-// Every 30 s, from a yielding thread: the yields and how they waited, and the process's CPU time (Android has no power line; this one proves which back-off runs)
+void dm_yield_top(char *out, size_t n);
+void dm_thread_cpu(char *out, size_t n, double secs);
+// Every 30 s, from a yielding thread: the yields and how they waited, and the process's CPU time (Android has no power line; this one proves which back-off runs). The yields split
+// into those that moved on (a work loop: they return with no host call) and waits; a wait's step is a plain sched_yield (a host busy spin) before the back-off starts, else a back-off
+// sleep (both counts include the spin gates' steps). Then, where there is no power line to print them (Android), the threads that yielded most and the guest threads' CPU (dm_yield_top, dm_thread_cpu)
 static void yield_report(uint64_t now) {
     uint64_t last = atomic_load_explicit(&g_y_rep, memory_order_relaxed);
     if (!last) { atomic_compare_exchange_strong(&g_y_rep, &last, now); return; }
     if (now - last < 30000000000ull || !atomic_compare_exchange_strong(&g_y_rep, &last, now)) return;
-    static uint64_t pn, pbo, pe, pp, pcpu; struct timespec ts; uint64_t cpu = 0;
+    static uint64_t pc[4], pe, pp, pcpu; struct timespec ts; uint64_t cpu = 0, c[4];
     if (!clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts)) cpu = (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
-    uint64_t n = atomic_load(&g_y_n), bo = atomic_load(&g_y_bo), e = atomic_load(&g_y_early), p = atomic_load(&g_y_paced), per = atomic_load(&g_y_per);
+    yield_counts(c);
+    uint64_t e = atomic_load(&g_y_early), p = atomic_load(&g_y_paced), per = atomic_load(&g_y_per);
     double s = (now - last) / 1e9;
-    LOG("yields last %.0f s: %llu, back-off sleeps %llu (%llu before 2 ms: no other guest thread busy), waits paced to a learned period %llu (last %.2f ms)%s; process CPU %.0f%% (100 = one core)",
-        s, (unsigned long long)(n - pn), (unsigned long long)(bo - pbo), (unsigned long long)(e - pe), (unsigned long long)(p - pp), per / 1e6, yield_pace_on() ? "" : " [DM_SPIN pace=0]",
+    unsigned long long n = c[0] - pc[0], mv = c[1] - pc[1];
+    LOG("yields last %.0f s: %llu (moved on %llu, waiting %llu); waits' plain sched_yield %llu, back-off sleeps %llu (%llu before 2 ms: no other guest thread busy), waits paced to a learned period %llu (last %.2f ms)%s; process CPU %.0f%% (100 = one core)",
+        s, n, mv, n - mv, (unsigned long long)(c[2] - pc[2]), (unsigned long long)(c[3] - pc[3]), (unsigned long long)(e - pe), (unsigned long long)(p - pp), per / 1e6, yield_pace_on() ? "" : " [DM_SPIN pace=0]",
         pcpu && cpu > pcpu ? (cpu - pcpu) / 1e7 / s : 0);
-    pn = n; pbo = bo; pe = e; pp = p; pcpu = cpu;
+    memcpy(pc, c, sizeof pc); pe = e; pp = p; pcpu = cpu;
+#ifndef __APPLE__   // Apple's power line (hle_nvn.c) reads these two itself, and each call starts a new window
+    char b[512];
+    dm_yield_top(b, sizeof b); LOG("yields last %.0f s by thread: %s", s, b);
+    dm_thread_cpu(b, sizeof b, s); LOG("guest thread CPU last %.0f s: %s", s, b);
+#endif
 }
 // One yield SVC of the calling thread (me may be NULL); regs = the guest registers at the SVC.
 // A run of yields is a wait only while the loop makes no progress: it also starts again when the caller's callee-saved registers x19–x28 differ from the last yield's. The SDK's
@@ -1561,7 +1618,7 @@ static void thr_yield(thr_t *me, const uint64_t *regs) {
     uint64_t y0 = now_ns(), sig = 0xcbf29ce484222325ull;
     for (int i = 19; i <= 28; i++) sig = (sig ^ regs[i]) * 0x100000001b3ull;
     int moved = me->yrun_svc + 1 == me->nsvc && me->yrun_sig != sig && me->yrun_sig2 != sig;   // the loop moved on since its last two yields
-    me->nyield++; atomic_fetch_add_explicit(&g_y_n, 1, memory_order_relaxed);
+    me->nyield++; ctr_inc(&me->ys_n); if (moved) ctr_inc(&me->ys_moved);
     if (me->yrun_svc + 1 != me->nsvc || moved) {   // a new run: the last one ended at the last yield's return (yield pacing learns from waits that a yield began)
         if (me->yrun_t0 == me->yrun_t0_y && me->poll_ret >= me->yrun_t0 + YIELD_LEARN_NS) yield_learn(me, me->yrun_sig, me->poll_ret);
         me->yrun_t0 = me->yrun_t0_y = y0;

@@ -9,6 +9,7 @@
 #include <signal.h>
 #include <stdatomic.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 #include <ucontext.h>
 #include <unistd.h>
@@ -120,6 +121,12 @@ int main(void) {
     atomic_store(&other->ypoll_until, 0);
     puts("PASS: a thread that waits at a yield does not count as busy");
 
+    // The 30 s line's counts (each thread's own, summed by yield_counts): the waits above made plain yields and back-off sleeps, and moved on never
+    uint64_t c0[4]; yield_counts(c0);
+    printf("counts so far: yields %llu, moved on %llu, plain sched_yield %llu, back-off sleeps %llu\n", (unsigned long long)c0[0], (unsigned long long)c0[1], (unsigned long long)c0[2], (unsigned long long)c0[3]);
+    assert(c0[0] > 0 && c0[1] == 0 && c0[2] > 0 && c0[3] > 0 && c0[3] <= n_sleeps && c0[2] + c0[3] == c0[0]);   // same registers at every yield: each one is a wait's step
+    puts("PASS: waits count their plain yields and back-off sleeps, per thread");
+
     // Yields that move on (different callee-saved registers each time) never sleep, idle or not
     other->sleeping = 1;
     clk += 100000; other_svc();
@@ -127,6 +134,23 @@ int main(void) {
     for (int i = 0; i < 5000; i++) { for (int j = 19; j <= 28; j++) regs[j] = (uint64_t)i * 7 + j; svc_thread(0x0B, regs); }
     assert(n_sleeps == s0);
     puts("PASS: yields between steps of work return at once");
+    uint64_t c1[4]; yield_counts(c1);
+    assert(c1[0] - c0[0] == 5000 && c1[1] - c0[1] == 4999 && c1[2] - c0[2] == 1 && c1[3] == c0[3]);   // the first yield after another SVC begins a run (a wait step)
+    puts("PASS: yields that move on are counted apart from waits");
+
+    // A thread record that goes away keeps its counts in the sums
+    thr_t *gone = calloc(1, sizeof *gone); gone->handle = 0x3000;
+    atomic_store(&gone->ys_n, 7); atomic_store(&gone->ys_moved, 3); atomic_store(&gone->ys_plain, 2); atomic_store(&gone->ys_bo, 2);
+    pthread_mutex_lock(&G); gone->all = g_all; g_all = gone; pthread_mutex_unlock(&G);
+    uint64_t c2[4]; yield_counts(c2);
+    pthread_mutex_lock(&G); thr_free(gone); pthread_mutex_unlock(&G);
+    uint64_t c3[4]; yield_counts(c3);
+    assert(!memcmp(c2, c3, sizeof c2) && c2[0] == c1[0] + 7 && c2[1] == c1[1] + 3);
+    puts("PASS: a freed thread's yields stay in the counts");
+
+    // The 30 s report (and its two Android lines: dm_yield_top, dm_thread_cpu) runs from a yield once 30 s have passed
+    { uint64_t r0 = atomic_load(&g_y_rep); clk += 31000000000ull; yield1(); assert(atomic_load(&g_y_rep) != r0); }
+    puts("PASS: the 30 s yield report runs");
 
     // A frame limiter: wait until 16.68 ms after the last wait ended (Three Houses' main+0x5be430), 2 ms of work per frame, the other thread asleep
     const uint64_t T = 16680000;
