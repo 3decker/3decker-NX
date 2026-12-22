@@ -66,7 +66,7 @@ index 941de81..d1f684a 100644
              LOGD("Called RETRO_ENVIRONMENT_SET_HW_RENDER");
              return environment_handle_set_hw_render(static_cast<struct retro_hw_render_callback*>(data));
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..658c9ff 100644
+index 60640c4..6d1f9b5 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -44,6 +44,7 @@
@@ -77,7 +77,42 @@ index 60640c4..658c9ff 100644
  
  namespace libretrodroid {
  
-@@ -218,6 +219,14 @@ void LibretroDroid::onSurfaceCreated() {
+@@ -146,12 +147,16 @@ void LibretroDroid::setControllerType(unsigned int port, unsigned int type) {
+ 
+ bool LibretroDroid::unserializeState(int8_t *data, size_t size) {
+     std::lock_guard<std::mutex> lock(coreLock);
++    // 3DECKER-NX: called after destroy() (the activity's last SRAM save) the core is gone
++    if (!core) return false;
+ 
+     return core->retro_unserialize(data, size);
+ }
+ 
+ JNIEXPORT jboolean JNICALL LibretroDroid::unserializeSRAM(int8_t* data, size_t size) {
+     std::lock_guard<std::mutex> lock(coreLock);
++    // 3DECKER-NX: called after destroy() (the activity's last SRAM save) the core is gone
++    if (!core) return false;
+ 
+     size_t sramSize = core->retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
+     void *sramState = core->retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
+@@ -174,9 +179,16 @@ JNIEXPORT jboolean JNICALL LibretroDroid::unserializeSRAM(int8_t* data, size_t s
+ std::pair<int8_t*, size_t> LibretroDroid::serializeSRAM() {
+     std::lock_guard<std::mutex> lock(coreLock);
+ 
++    // 3DECKER-NX: called after destroy() (the activity's last SRAM save) the core is gone
++    if (!core) {
++        LOGE("Cannot save SRAM: the core is not loaded");
++        return std::pair(new int8_t[0], (size_t) 0);
++    }
+     size_t size = core->retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
++    void *sram = core->retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
++    if (sram == nullptr) size = 0;
+     auto* data = new int8_t[size];
+-    memcpy(data, (int8_t*) core->retro_get_memory_data(RETRO_MEMORY_SAVE_RAM), size);
++    if (size > 0) memcpy(data, (int8_t*) sram, size);
+ 
+     return std::pair(data, size);
+ }
+@@ -218,6 +230,14 @@ void LibretroDroid::onSurfaceCreated() {
  
      video = std::unique_ptr<Video>(newVideo);
  
@@ -92,7 +127,7 @@ index 60640c4..658c9ff 100644
      if (Environment::getInstance().getHwContextReset() != nullptr) {
          Environment::getInstance().getHwContextReset()();
      }
-@@ -409,6 +418,10 @@ void LibretroDroid::destroy() {
+@@ -409,6 +429,10 @@ void LibretroDroid::destroy() {
  
      LOGD("Performing libretrodroid destroy");
  
@@ -103,7 +138,7 @@ index 60640c4..658c9ff 100644
      if (Environment::getInstance().getHwContextDestroy() != nullptr) {
          Environment::getInstance().getHwContextDestroy()();
      }
-@@ -416,6 +429,10 @@ void LibretroDroid::destroy() {
+@@ -416,6 +440,10 @@ void LibretroDroid::destroy() {
      core->retro_unload_game();
      core->retro_deinit();
  
@@ -114,7 +149,7 @@ index 60640c4..658c9ff 100644
      video = nullptr;
      core = nullptr;
      rumble = nullptr;
-@@ -532,6 +549,13 @@ void LibretroDroid::handleVideoRefresh(
+@@ -532,6 +560,13 @@ void LibretroDroid::handleVideoRefresh(
      if (video) {
          video->onNewFrame(data, width, height, pitch);
  
@@ -128,6 +163,15 @@ index 60640c4..658c9ff 100644
          if (video->rendersInVideoCallback()) {
              video->renderFrame();
          }
+@@ -572,6 +607,8 @@ void LibretroDroid::reset() {
+ 
+ std::pair<int8_t*, size_t> LibretroDroid::serializeState() {
+     std::lock_guard<std::mutex> lock(coreLock);
++    // 3DECKER-NX: called after destroy() (the activity's last SRAM save) the core is gone
++    if (!core) return std::pair(new int8_t[0], (size_t) 0);
+ 
+     size_t size = core->retro_serialize_size();
+     auto data = new int8_t[size];
 diff --git a/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.h b/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.h
 index 612a992..f7bacc9 100644
 --- a/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.h

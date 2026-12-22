@@ -261,8 +261,10 @@ public final class N64Activity extends ComponentActivity {
         super.onPause();
     }
 
+    /** No SRAM save here: GLRetroView's own ON_DESTROY observer has already destroyed the core by now (it runs before this method), and
+     *  serializeSRAM then read a null core (SIGSEGV on "Close game"). onPause, which always comes first, saved it while the core was alive. */
     @Override protected void onDestroy() {
-        saveBattery();
+        loaded = false;
         super.onDestroy();
         if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid());
     }
