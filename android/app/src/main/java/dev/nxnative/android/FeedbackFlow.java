@@ -221,6 +221,14 @@ final class FeedbackFlow {
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         if (auto) box.group(what);
         if (auto) box.note(t(a, "Don't write personal data (email, phone) in the description."));   // 3DECKER-NX: the description is public
+        // 3DECKER-NX: this report continues an earlier one (its number, 311 or #311): the Worker links the two, so the developer reads them together
+        android.widget.EditText cont = new android.widget.EditText(a);
+        cont.setHint(t(a, "Continues an earlier report? Its number (optional)"));
+        cont.setSingleLine(true);
+        cont.setInputType(android.text.InputType.TYPE_CLASS_PHONE);   // digits and #
+        cont.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789# "));
+        cont.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(10)});
+        if (auto) box.group(cont);
         // 3DECKER-NX: whether the game works in another emulator (with its version and fps when it does): a lead to a fix; one report line, works_elsewhere
         String[] other = {null};
         android.widget.EditText otherVer = new android.widget.EditText(a), otherFps = new android.widget.EditText(a);
@@ -254,10 +262,22 @@ final class FeedbackFlow {
         sh.setTitle(t(a, "This is what will be sent")).setView(box);
         if (auto) {
             sh.setPositiveButton("Send", (d, w) -> send(a, k, title, withElsewhere(report, other[0], otherVer.getText().toString(), otherFps.getText().toString()),
-                    what.getText().toString(), log != null && attach.isChecked() ? log : null));
+                    what.getText().toString(), log != null && attach.isChecked() ? log : null, Math.max(0, Feedback.continuesNumber(cont.getText().toString()))));
             sh.setNeutralButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report)));
         } else sh.setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report)));
-        sh.setNegativeButton("Cancel", null).show();
+        android.app.AlertDialog dialog = sh.setNegativeButton("Cancel", null).show();
+        if (auto) {   // 3DECKER-NX: Send waits for a valid report number (or none)
+            android.widget.Button sendButton = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
+            cont.addTextChangedListener(new android.text.TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
+                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+                @Override public void afterTextChanged(android.text.Editable e) {
+                    boolean ok = Feedback.continuesNumber(e.toString()) >= 0;
+                    cont.setError(ok ? null : t(a, "Type only the report's number, for example 311 or #311"));
+                    if (sendButton != null) sendButton.setEnabled(ok);
+                }
+            });
+        }
     }
 
     /** 3DECKER-NX: the answers to "Does it work in another emulator?", as the report line says them (the Worker reads them: worker.js, compat.js). No app names */
@@ -288,18 +308,18 @@ final class FeedbackFlow {
 
     static boolean sending() { return SENDING.get() > 0; }
 
-    private static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log) {
+    private static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log, int cont) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
         SENDING.incrementAndGet();
         new Thread(() -> {
             String[] ex = {Feedback.logExcerpt(log)};
             int[] got0 = {-1}; String[] body0 = {""};
-            post(Feedback.sendBody(k, title, report, what, ex[0]), got0, body0);
+            post(Feedback.sendBody(k, title, report, what, ex[0], cont), got0, body0);
             if (ex[0] != null && got0[0] == 413) {   // 3DECKER-NX: too big: a smaller part of the log (the crash header kept) before giving the log up
                 String small = Feedback.logExcerpt(log, 16_000);
-                if (small != null) { post(Feedback.sendBody(k, title, report, what, small), got0, body0); if (got0[0] / 100 == 2) ex[0] = small; }
+                if (small != null) { post(Feedback.sendBody(k, title, report, what, small, cont), got0, body0); if (got0[0] / 100 == 2) ex[0] = small; }
             }
-            if (ex[0] != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what), got0, body0);   // a Worker without logs yet: the report alone
+            if (ex[0] != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what, null, cont), got0, body0);   // a Worker without logs yet: the report alone
             int got = got0[0]; String reply = body0[0]; String excerpt = ex[0];
             a.runOnUiThread(() -> { SENDING.decrementAndGet(); done(a, k, title, report, what, excerpt, got, reply); });
         }, "report-send").start();

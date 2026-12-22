@@ -26,9 +26,24 @@ final class Feedback {
     static String sendBody(Kind k, String title, String report, String what) { return sendBody(k, title, report, what, null); }
 
     /** The same with the game's log excerpt (logExcerpt), when the player left "Attach the log" on; null or empty: none */
-    static String sendBody(Kind k, String title, String report, String what, String log) {
+    static String sendBody(Kind k, String title, String report, String what, String log) { return sendBody(k, title, report, what, log, 0); }
+
+    /** 3DECKER-NX: the same with the number of an earlier report this one continues (continues: 311 or #311 typed, continuesNumber); 0: none. The Worker
+     *  checks it is an issue of the reports repository, says "Continúa #N" in the new issue, labels it continuacion and links it from #N */
+    static String sendBody(Kind k, String title, String report, String what, String log, int continues) {
         return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(scrubWords(what == null ? "" : what.trim(), 3000))
-                + (log == null || log.isEmpty() ? "" : ",\"log\":" + quote(log)) + "}";
+                + (log == null || log.isEmpty() ? "" : ",\"log\":" + quote(log)) + (continues > 0 ? ",\"continues\":" + continues : "") + "}";
+    }
+
+    /** 3DECKER-NX: the earlier report's number as typed ("311", "#311", " # 311 "): 0 when nothing was typed, -1 when it is not a report number (letters, 0,
+     *  more than 7 digits), else the number */
+    static int continuesNumber(String typed) {
+        String s = typed == null ? "" : typed.trim();
+        if (s.isEmpty()) return 0;
+        java.util.regex.Matcher m = Pattern.compile("#?\\s*([0-9]{1,7})").matcher(s);
+        if (!m.matches()) return -1;
+        int n = Integer.parseInt(m.group(1));
+        return n > 0 ? n : -1;
     }
 
     /** At most this many characters of log go with a report (the Worker takes 60,000, and a GitHub comment 65,536) */

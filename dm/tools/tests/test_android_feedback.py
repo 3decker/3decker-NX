@@ -61,6 +61,12 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logpre'], ' '.join(['true'] * 8))   # the lines before a crash and its [RED] lines, past a long thread dump
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 
+    def test_continues_an_earlier_report(self):
+        """A report may continue an earlier one: its number typed as 311 or #311 (0: none typed, -1: not a number), sent as "continues" only when there is one"""
+        out = dict(self.run_java())
+        self.assertEqual(out['contnum'], '0 0 311 311 311 -1 -1 -1 -1 -1 -1 42')
+        self.assertEqual(out['sendcont'], 'true true')
+
     def test_build_log_carries_the_failed_steps_log(self):
         """Report #217: a build report's log carries the end of the failed step's own log (logs/rewrite.log) with its traceback, cleaned; not for a run log,
         another step without its log, or a newest run that did not fail"""
@@ -70,6 +76,12 @@ class Reports(unittest.TestCase):
 
 
 class StaticWiring(unittest.TestCase):
+    def test_send_waits_for_a_valid_report_number(self):
+        src = (REPO / 'android/app/src/main/java/dev/nxnative/android/FeedbackFlow.java').read_text(encoding='utf-8')
+        self.assertIn('Math.max(0, Feedback.continuesNumber(cont.getText().toString()))', src)
+        self.assertIn('sendButton.setEnabled(ok)', src)
+        self.assertEqual(src.count('cont), got0, body0)'), 3, 'every retry of the send keeps the number')
+
     """The places that attach a build's log: a build report (FeedbackFlow) and the answer to a question about one (FollowUp, which remembers the category)"""
     def test_followup_offers_the_build_log(self):
         src = (REPO / 'android/app/src/main/java/dev/nxnative/android/FollowUp.java').read_text(encoding='utf-8')

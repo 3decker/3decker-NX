@@ -91,3 +91,30 @@ The first request of a title ID opens `[Pedido de juego] <name> · <title ID> ·
 (sort the label's issues by title, or read the count there); the same phone again is counted once and posts nothing (`repeat: true`). Answer:
 `{number, url, count, repeat}`. `GET /request/count` answers `{id, count}` (0 when nobody asked), cached ten minutes; the app shows
 "Already requested by N players" only when it answers.
+
+# Reports Worker: a report that continues an earlier one (`/report`'s `continues`, app 1.7.0+)
+
+For the report form's **Continues an earlier report? Its number** field (`FeedbackFlow.java`, `Feedback.continuesNumber`): the player types the number of an
+earlier report (311 or #311) and the app sends it as `continues` with the report.
+
+- `continues.js`: what `/report` does with it. Copy beside `worker.js`.
+- `worker.js.continues.patch`: the lines in `worker.js`'s `/report` (on top of the `/other`, `/ask` and `/request` patches, which the reports repository has).
+- `askdev.js`: `APP_POSTS` also leaves out the link comment, so it is never shown to a player as the developer's question.
+- `continues.test.mjs`: its tests. Beside `worker.js` (patched) all of them run; here the three that need `worker.js` are skipped.
+
+## Deploying (the owner)
+
+1. Copy `continues.js`, `continues.test.mjs` and `askdev.js` into `3decker-NX-reports/worker/`, then from that repository's root
+   `git apply <3decker-NX>/tools/reports/worker/worker.js.continues.patch`. Check: `node --test worker/continues.test.mjs worker/askdev.test.mjs`.
+2. Cloudflare: the Worker `3decker-nx-reports` → *Edit code* → add the file `continues.js` beside `worker.js`, paste the new `worker.js` and `askdev.js` → *Deploy*.
+3. Nothing else: no new secret or binding. Optional: make the label `continuacion` beforehand (GitHub makes it on first use otherwise).
+
+Until it is deployed the Worker ignores the field: the report is opened as before, unlinked.
+
+## What it does
+
+When `continues` is a number (or `#number`) of an issue of the reports repository, open or closed, not a pull request, not locked: the new report gets
+the line `**Continúa #N / Continues #N**` above its data box and the label `continuacion`, and #N gets one comment `Continuación desde la app: #M`.
+Nothing else is written to #N (no label, state or edit). Anything else (not a number, a missing issue, a pull request, GitHub not answering): the report
+is opened as before. The route's checks and counts (`overLimit`, pool `report`) run first; #N gets at most 5 such comments a day (KV `cont:<day>:<N>`),
+after that the new report still says "Continúa #N" but no comment is posted. The answer `{number, url, key}` and its follow-up key are the new issue's, as before.

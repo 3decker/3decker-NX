@@ -25,7 +25,8 @@ export const ASK_LABEL = "necesita-info";
 // The heading of the asker's reply from the app (pickAsk leaves these out: the Worker posts them with the owner's token)
 export const REPLY_HEADING = "### Respuesta de quien preguntó (desde la app) / Asker's reply (from the app)";
 const STAFF = ["OWNER", "MEMBER", "COLLABORATOR"];
-const APP_POSTS = /^(<details>|### Respuesta del jugador|### Respuesta de quien reportó|### Respuesta de quien preguntó)/;
+// 1.7.0+: also the link a continuing report leaves on the earlier one (continues.js LINK_PREFIX), never a question to the player
+const APP_POSTS = /^(<details>|### Respuesta del jugador|### Respuesta de quien reportó|### Respuesta de quien preguntó|Continuación desde la app: #)/;
 
 // A request's fields checked: {kind, app, lang, q, contact, device, topic, log} or {error, status}
 export function askFields(d) {

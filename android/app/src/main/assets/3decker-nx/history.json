@@ -1944,6 +1944,23 @@
    ]
   },
   {
+   "id": "1.6.4-app-reporte-continua",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un reporte puede continuar uno anterior: escribe su número (por ejemplo 311) al enviarlo y quedan enlazados, así la respuesta llega en el mismo reporte sin abrir otro tema aparte.",
+    "pt": "Um relatório pode continuar um anterior: digite o número dele (por exemplo 311) ao enviar e os dois ficam ligados, assim a resposta chega no mesmo relatório sem abrir outro assunto à parte.",
+    "en": "A report can continue an earlier one: type its number (for example 311) when sending it and the two are linked, so the answer comes in the same report without opening a separate one."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.4-app-pedir-juego-version",
    "version": "1.6.4",
    "date": "-",
