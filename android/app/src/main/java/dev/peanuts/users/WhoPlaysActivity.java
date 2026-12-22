@@ -3,8 +3,6 @@ package dev.peanuts.users;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -15,7 +13,6 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -249,8 +246,7 @@ public final class WhoPlaysActivity extends Activity {
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(PUi.dp(c, 12), PUi.dp(c, 12), PUi.dp(c, 12), PUi.dp(c, 12));
         TextView cover = PUi.tile(c, name, 84);
-        Bitmap icon = tid != null ? BitmapFactory.decodeFile(new File(PeanutsPrefs.iconsDir(c), tid + ".png").getPath()) : null;
-        if (icon != null) PUi.tileIcon(cover, icon);
+        if (tid != null) dev.peanuts.ui.IconCache.load(PeanutsPrefs.iconsDir(c), tid, icon -> { if (icon != null) PUi.tileIcon(cover, icon); });   // 3DECKER-NX: Home's, else read off the main thread
         card.addView(cover);
         LinearLayout text = new LinearLayout(c);
         text.setOrientation(LinearLayout.VERTICAL);

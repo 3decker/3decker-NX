@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -110,8 +109,7 @@ public final class Library {
         accessNeeded = need;
         if (current != null && current.a == a && current.box != null) { current.shown = null; current.render(); }
     }
-    // icons, listed and canon are shared by the main thread and the scan threads (two scans can overlap after the activity is made anew)
-    private static final Map<String, Bitmap> icons = Collections.synchronizedMap(new HashMap<>());   // synchronized, not concurrent: a get with a null title ID stays a miss
+    // the covers (IconCache), listed and canon are shared by the main thread and the scan threads (two scans can overlap after the activity is made anew)
     private static final Set<String> listed = java.util.concurrent.ConcurrentHashMap.newKeySet();   // launch paths handed to upstream's list already (Upstream.addToList), so a failing add is not retried every refresh
     /**
      * Owner request round 3, hide-only since round 4: upstream's Game list entries this build leaves out of {@link #rows()} — never
@@ -590,24 +588,31 @@ public final class Library {
         if (iconsPreloaded) return;
         iconsPreloaded = true;
         File dir = PeanutsPrefs.iconsDir(a);
+        IconCache.setUp(dir, Library::landed);   // 3DECKER-NX: a cover the cache let go of is read again from here when a tile asks for it
         new Thread(() -> {
             File[] fs = dir == null ? null : dir.listFiles();
             if (fs == null) return;
             for (File f : fs) {
+                if (IconCache.full()) break;   // 3DECKER-NX: the cache is full: the other covers are read when their tile is built (IconCache.get)
                 String n = f.getName();
                 if (!n.endsWith(".png") || f.length() == 0) continue;
                 String id = n.substring(0, n.length() - 4);
-                Bitmap b = BitmapFactory.decodeFile(f.getPath());
+                Bitmap b = IconCache.decode(f);
                 if (b == null) continue;
                 UI.post(() -> {
-                    if (icons.containsKey(id)) return;
-                    icons.put(id, b);
-                    BottomScreen.icon(id, b);
-                    Library l = current; TextView tile = l == null ? null : l.tiles.get(id);
-                    if (tile != null) Motion.cover(tile, b);   // a tile on screen crossfades to its art; a tile built from now on has it at once
+                    if (IconCache.has(id)) return;
+                    IconCache.put(id, b);
+                    landed(id, b);
                 });
             }
         }, "peanuts-icons").start();
+    }
+
+    /** A cover read from its file landed (main thread): the bottom screen's card, and a tile on screen crossfades to its art; a tile built from now on has it at once */
+    private static void landed(String id, Bitmap b) {
+        BottomScreen.icon(id, b);
+        Library l = current; TextView tile = l == null ? null : l.tiles.get(id);
+        if (tile != null) Motion.cover(tile, b);
     }
 
     // ---- The scan ----
@@ -644,11 +649,11 @@ public final class Library {
                 LibrarySettings.scanned();   // Settings › Library › Rescan says what it found
             });
             for (LibraryScanner.Title x : t) {   // the icons not kept yet (preloadIcons has the others), before anything slow: the catalog and the build ids below
-                if (icons.containsKey(x.titleId)) { LibraryScanner.keep(a, x); continue; }   // a .nup without an icon of its own gets this one beside it (issue #158)
+                if (IconCache.has(x.titleId)) { LibraryScanner.keep(a, x); continue; }   // a .nup without an icon of its own gets this one beside it (issue #158)
                 File f = LibraryScanner.icon(a, x);
-                Bitmap b = f == null ? null : BitmapFactory.decodeFile(f.getPath());
+                Bitmap b = f == null ? null : IconCache.decode(f);
                 if (b == null) continue;
-                UI.post(() -> { icons.put(x.titleId, b); BottomScreen.icon(x.titleId, b); TextView tile = tiles.get(x.titleId); if (tile != null) Motion.cover(tile, b); });
+                UI.post(() -> { IconCache.put(x.titleId, b); BottomScreen.icon(x.titleId, b); TextView tile = tiles.get(x.titleId); if (tile != null) Motion.cover(tile, b); });
             }
             GamePictures.sync(a, t, list);   // the frontend's covers and banners (Settings › Library › Frontend pictures), after the game's own are kept
             if (!catalogFetched) {
@@ -930,7 +935,7 @@ public final class Library {
     /** Game options › Pictures (GamePictures): a game's cover was chosen again; Home's tile and the bottom screen's card take it at once. Any thread */
     static void coverChanged(String titleId, Bitmap b) {
         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-            if (b == null) icons.remove(titleId); else icons.put(titleId, b);
+            if (b == null) IconCache.remove(titleId); else IconCache.put(titleId, b);
             BottomScreen.icon(titleId, b);
             Library l = current;
             TextView tile = l == null ? null : l.tiles.get(titleId);
@@ -1277,7 +1282,7 @@ public final class Library {
     }
 
     /** A game's cover as the library has it (its icon, once read), null before */
-    static Bitmap iconNow(String titleId) { return titleId == null ? null : icons.get(titleId.toUpperCase(Locale.ROOT)); }
+    static Bitmap iconNow(String titleId) { return titleId == null ? null : IconCache.now(titleId.toUpperCase(Locale.ROOT)); }
 
     // Build all's check and then its question (null: neither): a tap meanwhile starts nothing, so one question comes, not two over each other. This
     // Home's own: an activity made anew, whose dialogs went without their dismiss, starts free
@@ -1853,7 +1858,7 @@ public final class Library {
         int pad = PUi.dp(a, 6);
         p.setPadding(pad, pad, PUi.dp(a, 14), pad);
         TextView tile = PUi.tile(a, r.name(), 30);
-        Bitmap bm = icons.get(r.id());
+        Bitmap bm = IconCache.get(r.id());
         if (bm != null) PUi.tileIcon(tile, bm);
         p.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 30), PUi.dp(a, 30)));
         LinearLayout words = new LinearLayout(a);
@@ -1939,7 +1944,7 @@ public final class Library {
         c.setPadding(pad, pad, pad, pad);
         c.setBackground(PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 20), 0, 0));
         TextView tile = PUi.tile(a, r.name(), 64);
-        Bitmap bm = icons.get(r.id());
+        Bitmap bm = IconCache.get(r.id());
         if (bm != null) PUi.tileIcon(tile, bm);
         c.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 64), PUi.dp(a, 64)));
         LinearLayout words = new LinearLayout(a);
@@ -2274,7 +2279,7 @@ public final class Library {
         paneBox.removeAllViews();
         int cover = paneDp();
         TextView tile = PUi.tile(a, k.name, cover);
-        Bitmap bm = icons.get(k.r.id());
+        Bitmap bm = IconCache.get(k.r.id());
         if (bm != null) PUi.tileIcon(tile, bm);
         tile.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(PUi.dp(a, cover), PUi.dp(a, cover));
@@ -2442,7 +2447,7 @@ public final class Library {
         cover.setClipToPadding(false);   // the focused tile grows into the room around it (Motion.focus)
         TextView tile = PUi.tile(a, k.name, coverDp);
         tile.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(a, coverDp)));
-        Bitmap bm = icons.get(r.id());
+        Bitmap bm = IconCache.get(r.id());
         if (bm != null) PUi.tileIcon(tile, bm);
         k.letter = bm == null;
         tiles.put(r.id(), tile);
@@ -2557,7 +2562,7 @@ public final class Library {
 
     /** A game's page, at an area (null: its tiles): the cover flies from Home into the page's own (FlipCovers.toPage) */
     private void toPage(Row r, String area) {
-        Bitmap bm = icons.get(r.id());
+        Bitmap bm = IconCache.get(r.id());
         android.graphics.Rect from = FlipCovers.inWindow(tiles.get(r.id()));
         if (area != null) GamePage.openAt(area);
         manage.accept(r.game);
@@ -3270,7 +3275,7 @@ public final class Library {
         Map<String, android.graphics.Rect> was = FlipCovers.capture(frame(), tiles);
         animateNext = was.isEmpty();   // the glide is the change's motion; without it the rows enter as after a filter change
         render();
-        FlipCovers.run(frame(), was, tiles, icons, PUi.dp(a, 16));
+        FlipCovers.run(frame(), was, tiles, IconCache::get, PUi.dp(a, 16));
     }
 
     /**
@@ -3476,7 +3481,7 @@ public final class Library {
         FontGate.check(a, r.id(), r.name(), () -> {
             played = r.id(); playedAt = android.os.SystemClock.uptimeMillis();   // Home's next resume puts the focus on this cover (watch)
             LaunchLift.arm(a, tiles.get(r.id()), r.id(), r.name());   // the cover lifts into the start screen once the game really starts (Screens.startGame)
-            BottomScreen.launching(r.id(), r.name(), icons.get(r.id()), startsPage(r));
+            BottomScreen.launching(r.id(), r.name(), IconCache.get(r.id()), startsPage(r));
             if (Upstream.launch(a, r.game)) Motion.launched(a);
             else { BottomScreen.launchCancelled(); Haptics.play(anchor(), Haptics.Word.REJECT); manage.accept(r.game); }
         });
@@ -3548,7 +3553,7 @@ public final class Library {
     /** The focused cover's card; A = the cover's tap, Y = its second action */
     private void bottom(Row r, Runnable tap, Runnable hold) {
         BottomScreen.Card k = new BottomScreen.Card();
-        k.titleId = r.id(); k.name = r.name(); k.icon = icons.get(r.id());
+        k.titleId = r.id(); k.name = r.name(); k.icon = IconCache.get(r.id());
         Integer at = gridPos.get(r.id());
         k.pos = at == null ? -1 : at; k.cols = gridCols;
         int st = r.status();
@@ -3608,7 +3613,7 @@ public final class Library {
     /** Build page; upstream's Prepare only points to its card */
     private BottomScreen.BuildInfo buildInfo(String titleId, String name) {
         BottomScreen.BuildInfo i = new BottomScreen.BuildInfo();
-        i.titleId = titleId; i.name = name; i.icon = icons.get(titleId);
+        i.titleId = titleId; i.name = name; i.icon = IconCache.get(titleId);
         i.open = () -> BuildsPage.open(a, titleId);
         i.screensOff = () -> ScreensOff.show(a);
         Build b = build;
@@ -3622,7 +3627,7 @@ public final class Library {
     /** The bottom screen's page of a build the queue stopped (its item, not the build card's own) */
     private BottomScreen.BuildInfo buildInfo(Build b, String name) {
         BottomScreen.BuildInfo i = new BottomScreen.BuildInfo();
-        i.titleId = b.titleId; i.name = name; i.icon = icons.get(b.titleId);
+        i.titleId = b.titleId; i.name = name; i.icon = IconCache.get(b.titleId);
         i.open = () -> BuildsPage.open(a, b.titleId);
         i.screensOff = () -> ScreensOff.show(a);
         return buildInfo(b, i);
@@ -3717,7 +3722,7 @@ public final class Library {
         c.setPadding(p16, p16, p16, p16);
         LinearLayout top = PUi.row(a);
         TextView tile = PUi.tile(a, name, 52);
-        Bitmap bm = icons.get(b.titleId);
+        Bitmap bm = IconCache.get(b.titleId);
         if (bm != null) PUi.tileIcon(tile, bm);
         tiles.put(b.titleId, tile);
         top.addView(tile);

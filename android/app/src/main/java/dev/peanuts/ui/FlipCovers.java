@@ -43,7 +43,7 @@ final class FlipCovers {
     }
 
     /** After the next layout: each cover that was in from flies from there to where it is now */
-    static void run(FrameLayout frame, Map<String, Rect> from, Map<String, ? extends View> tiles, Map<String, Bitmap> icons, float radiusPx) {
+    static void run(FrameLayout frame, Map<String, Rect> from, Map<String, ? extends View> tiles, java.util.function.Function<String, Bitmap> icons, float radiusPx) {
         if (frame == null || from == null || from.isEmpty() || !Motion.on()) return;
         ViewTreeObserver vto = frame.getViewTreeObserver();
         vto.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
@@ -53,7 +53,7 @@ final class FlipCovers {
                 int n = 0;
                 for (Map.Entry<String, ? extends View> e : tiles.entrySet()) {
                     Rect old = from.get(e.getKey()), now = in(frame, e.getValue());
-                    Bitmap bm = icons.get(e.getKey());
+                    Bitmap bm = icons.apply(e.getKey());
                     if (old == null || now == null || bm == null || old.equals(now)) continue;
                     if (!Rect.intersects(old, sight) && !Rect.intersects(now, sight)) continue;
                     if (n++ >= MAX) break;

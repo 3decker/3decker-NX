@@ -346,9 +346,11 @@ public final class UsersPage {
                 View row = new PUi.Setting(c, "", s.name, Feel.row(v -> {
                     if (!dev.nxnative.android.UserSaves.open(a, s.titleId, u.uid)) dev.peanuts.ui.Toasts.makeText(a, s.name + " is not in the library", Toast.LENGTH_SHORT).show();
                 })).chevron(c).view;
-                android.graphics.Bitmap icon = android.graphics.BitmapFactory.decodeFile(new java.io.File(dev.peanuts.PeanutsPrefs.iconsDir(c), s.titleId + ".png").getPath());
-                if (icon != null) PUi.tileIcon((TextView) ((LinearLayout) row).getChildAt(0), icon);   // the game's own icon in the row's tile
-                else UserFace.rowIcon(c, row, "saves");
+                // the game's own icon in the row's tile: 3DECKER-NX: the one Home keeps, else read off the main thread (IconCache), not one decode per row here
+                dev.peanuts.ui.IconCache.load(dev.peanuts.PeanutsPrefs.iconsDir(c), s.titleId, icon -> {
+                    if (icon != null) PUi.tileIcon((TextView) ((LinearLayout) row).getChildAt(0), icon);
+                    else UserFace.rowIcon(c, row, "saves");
+                });
                 card.addView(row);
             }
             PUi.add(right, sv, 8, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
