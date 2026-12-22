@@ -252,8 +252,9 @@ class Wiring(unittest.TestCase):
         self.assertEqual(game.count('PN_AMIIBO'), 1, 'GameActivity sets PN_AMIIBO only through AmiiboSwitch.env')
         self.assertRegex(game, r'dev\.peanuts\.amiibo\.AmiiboSwitch\.env\(this, id, env\);   // PEANUTS: ')
         settings = (ROOT / 'android/app/src/main/java/dev/nxnative/android/GameSettings.java').read_text(encoding='utf-8')
-        self.assertRegex(settings, r'if \(dev\.peanuts\.amiibo\.AmiiboSwitch\.offered\(a, id\)\) options\.add\(.*"amiibo".*// PEANUTS: ')
-        self.assertLess(settings.index('AmiiboSwitch.offered(a, id)) options.add('), settings.index('// ---- Controls ----'), 'the game\'s switch is with its options, not its Controls')
+        self.assertRegex(settings, r'if \(dev\.peanuts\.amiibo\.AmiiboSwitch\.offered\(a, id\) && !dev\.peanuts\.amiibo\.AmiiboStand\.usesAmiibo\(a, id\)\) options\.add\(.*"amiibo".*// PEANUTS: ',
+                         'Game options has the switch only for a game without the amiibo area, whose top has it (one place per row)')
+        self.assertLess(settings.index('AmiiboStand.usesAmiibo(a, id)) options.add('), settings.index('// ---- Controls ----'), 'the game\'s switch is with its options, not its Controls')
         sections = (ROOT / 'android/app/src/main/java/dev/peanuts/ui/SettingsSections.java').read_text(encoding='utf-8')
         users = sections[sections.index('new Section("users"'):sections.index('new Section("app"')]
         controls = sections[sections.index('new Section("controls"'):sections.index('new Section("screens"')]

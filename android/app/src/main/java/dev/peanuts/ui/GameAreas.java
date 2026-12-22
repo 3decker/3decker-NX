@@ -42,6 +42,15 @@ public final class GameAreas {
             new Area(ONLINE, "3decker-NX Online", "peanuts_online", "Everything about playing this game over the internet: online play with Nextendo, who plays, and why it may be off."),   // Peanuts Online, for a game Nextendo knows (dev.peanuts.online.OnlineArea); its tile sits beside Peanuts Local's
             new Area(ADVANCED, "Advanced", "settings", "For testing and troubleshooting. Each switch starts at Auto.")));
 
+    /**
+     * 3DECKER-NX: the line at the top of an area whose rows are this game's own settings (Graphics, Game options, Controls, Advanced), so a player knows a
+     * change here is for this game only and the rest come from Settings
+     */
+    public static final String THIS_GAME_ONLY = "For this game only. What you don't change here follows Settings, which counts for all games.";
+
+    /** Whether an area's rows are this game's own settings (its page starts with THIS_GAME_ONLY) */
+    public static boolean ownSettings(String key) { return GRAPHICS.equals(key) || OPTIONS.equals(key) || CONTROLS.equals(key) || ADVANCED.equals(key); }
+
     public static Area area(String key) {
         for (Area a : ALL) if (a.key.equals(key)) return a;
         return null;

@@ -882,6 +882,7 @@ public final class GamePage {
         LinearLayout body = new LinearLayout(a);
         body.setOrientation(LinearLayout.VERTICAL);
         PUi.add(p, body, 4);
+        if (GameAreas.ownSettings(key)) PUi.add(body, PUi.small(a, GameAreas.THIS_GAME_ONLY), 2);   // 3DECKER-NX: this game's own, the rest is Settings'
         switch (key) {
             case GameAreas.MODS:
                 modsBody = body;   // its rows explain themselves on the second screen (CheatsPage)
