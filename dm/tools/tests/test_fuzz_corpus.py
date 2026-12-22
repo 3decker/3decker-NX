@@ -3,6 +3,7 @@ so a fixed parser stays fixed. Inputs of findings still open (dm/tools/fuzz/know
 and the row comes out of known.tsv. The harnesses' seeds must parse cleanly, so the seeds and the parsers stay in step. No game files needed."""
 import importlib
 from pathlib import Path
+import signal
 import sys
 import unittest
 
@@ -23,6 +24,7 @@ def replay(test, h, data):
     except fuzzlib.Finding as f: test.fail(f'{h}: {f.signature}\n{f.text}')
 
 
+@unittest.skipUnless(hasattr(signal, 'SIGALRM'), "the replay's per-input timeout is SIGALRM (none on Windows)")
 class Corpus(unittest.TestCase):
     def test_seeds_parse_cleanly(self):
         for h in HARNESSES:

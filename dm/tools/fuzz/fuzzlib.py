@@ -196,8 +196,8 @@ def _alarm(signum, frame): raise Timeout(f'one input ran longer than {TIMEOUT} s
 
 def run(check, data, skip=(), alarm=False):
     """check(data) under the allocation limit; → None when it ended cleanly or in a known finding, else raises Finding"""
-    _limit[0] = allowed(len(data))
     if alarm: old = signal.signal(signal.SIGALRM, _alarm); signal.alarm(TIMEOUT)
+    _limit[0] = allowed(len(data))   # after the alarm: where it fails (no SIGALRM on Windows) the limit must not stay set for the rest of the process
     try: check(data)
     except (Exception, SystemExit, Oversized, Timeout) as e:
         if isinstance(e, MemoryError): e = Oversized(f'MemoryError: {e}').with_traceback(e.__traceback__)
