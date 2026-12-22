@@ -429,6 +429,8 @@ public final class GameSheet {
         }
         if (unknown()) {
             PUi.add(box, info(Upstream.profileMissing(title.titleId, title.name)), 4);
+            // 3DECKER-NX: ask for it here, with no account (GameRequestUi: the Worker, else the GitHub form), its version the newest file's
+            PUi.add(box, PUi.button(a, "Request this game", PUi.Kind.TONAL, v -> dev.nxnative.android.GameRequestUi.forLibrary(a, title.titleId, title.name, title.version())), 12);
             return;
         }
         Library lib = Library.now();

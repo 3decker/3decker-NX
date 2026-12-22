@@ -72,7 +72,7 @@ final class GameFinder {
                         : "Not in the list: that game has no profile in 3decker-NX yet. GameCube, Wii, Wii U and 3DS games are not listed here: most of them work."));
                 list.addView(Ui.button(a, es ? "Pedir un juego" : "Request a game", Ui.Kind.TONAL,
                         v -> a.openLink(dev.peanuts.ui.AboutData.requestGame(typed.matches("(?i)0[14]00[0-9a-f]{12}") ? null : typed,
-                                typed.matches("(?i)0[14]00[0-9a-f]{12}") ? typed.toUpperCase(Locale.ROOT) : null, null, null))));
+                                typed.matches("(?i)0[14]00[0-9a-f]{12}") ? typed.toUpperCase(Locale.ROOT) : null, dev.peanuts.ui.GameSearch.fileVersion(typed), null))));
             }
             count.setText(n + dev.peanuts.ui.Lang.pick(a, n == 1 ? " game" : " games", n == 1 ? " juego" : " juegos", n == 1 ? " jogo" : " jogos"));
         };

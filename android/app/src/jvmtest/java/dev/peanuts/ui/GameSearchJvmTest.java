@@ -86,6 +86,14 @@ public final class GameSearchJvmTest {
         eq("[] unknown", find(SMALL, "0100ABCDEF012000"));
         // a file name: its title ID and its version
         eq("[Mario Kart 8 Deluxe (UPDATE v1441792)]", find(SMALL, "Mario Kart 8 Deluxe [0100152000022800][v1441792].nsp"));
+        // a file name's version for a game request (fileVersion): the update's number, the highest tag, a release version, none
+        eq("v1441792", GameSearch.fileVersion("Mario Kart 8 Deluxe [0100152000022800][v1441792].nsp"));
+        eq("v131072", GameSearch.fileVersion("Game [0100ABCD00000000][v0] + [0100ABCD00000800][V131072].xci"));
+        eq("v0", GameSearch.fileVersion("Game [0100ABCD00000000][v0].nsp"));
+        eq("1.2.0", GameSearch.fileVersion("Game v1.2.0 [0400ABCD00000000].xci"));
+        eq("null", GameSearch.fileVersion("Game [0400ABCD00000000].nsp"));
+        eq("null", GameSearch.fileVersion("Overview of a game.nsp"));
+        eq("null", GameSearch.fileVersion(null));
         GameSearch.Hit h = GameSearch.find(SMALL, "[0100152000022800][v1376256].nsp").hits.get(0);
         eq(false, h.game.builds(h.file));
         eq(true, h.game.builds(1441792));

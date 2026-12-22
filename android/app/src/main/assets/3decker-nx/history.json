@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.6.4",
+   "date": "-"
+  },
+  {
    "version": "1.6.3",
    "date": "2026-12-22"
   },
@@ -1916,6 +1920,23 @@
   }
  },
  "entries": [
+  {
+   "id": "1.6.4-app-pedir-juego-version",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Puedes pedir un juego sin perfil desde la misma app, sin cuenta: al agregar un juego de Switch 1 o Switch 2 sin perfil, queda en Todas las consolas como Sin soporte todavía, con Pedir este juego y cuántos jugadores ya lo pidieron. El pedido lleva nombre, código, versión y consola, la versión de la app, tu teléfono y su GPU, nunca tus archivos ni llaves; cuando llegue su perfil, lo agregas desde esa tarjeta.",
+    "pt": "Você pode pedir um jogo sem perfil no próprio app, sem conta: ao adicionar um jogo de Switch 1 ou Switch 2 sem perfil, ele fica em Todos os consoles como Sem suporte ainda, com Pedir este jogo e quantos jogadores já pediram. O pedido leva nome, código, versão e console, a versão do app, seu celular e a GPU, nunca seus arquivos ou chaves; quando o perfil chegar, você adiciona o jogo por esse cartão.",
+    "en": "You can request a game without a profile from the app itself, with no account: a Switch 1 or Switch 2 game added without a profile stays in All consoles as Not supported yet, with Request this game and how many players already asked for it. The request carries the name, title ID, version and console, the app version, your phone and its GPU, never your files or keys; when its profile arrives, you add it from that card."
+   },
+   "area": "app"
+  },
   {
    "id": "1.6.3-stellar-blade-preparar-y-arranque",
    "version": "1.6.3",

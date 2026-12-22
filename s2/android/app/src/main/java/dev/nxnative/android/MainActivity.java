@@ -2760,6 +2760,7 @@ public final class MainActivity extends Activity {
                                 else pickNspKeys(k.game);
                             }).show());
                 } else if (k.plain != null) Ui.explain(this, Tx.s(R.string.home_cannot_use_this_nsp), k.plain, k.error).setPositiveButton(android.R.string.ok, null).show();
+                else if (k.unsupported && S2Hooks.requestGame != null && Profile.otherPrograms(k.id).isEmpty()) requestGame(k.game.getName(), k.id, null, pickedUri != null ? pickedUri.toString() : k.game.getAbsolutePath());   // 3DECKER-NX: the app's No profile yet sheet, a Not supported yet card
                 else error(k.error);
                 return;
             }
@@ -3212,15 +3213,24 @@ public final class MainActivity extends Activity {
                 Logs.i("nxnative", "Add game: " + game.getName() + " looks like " + (id == null ? "an unknown title" : id) + " before its import");
                 if (TitleProbe.switch1Only(id)) { switch1Offer(game, from, id, go); return; }
                 if (TitleProbe.untested(id)) {
-                    new PadFocus.Builder(this).setTitle(Words.s("tdx_untested_title", "Not a tested game"))
+                    AlertDialog.Builder b = new PadFocus.Builder(this).setTitle(Words.s("tdx_untested_title", "Not a tested game"))
                             .setMessage(Words.s("tdx_untested_body", "%1$s (%2$s) is not one of the Switch 2 games this app was made and tested for. It can still try it with its general settings, but it may not start or may look wrong.", game.getName(), id))
                             .setPositiveButton(Words.s("tdx_add_anyway", "Import anyway"), (d, w) -> go.run())
-                            .setNegativeButton(android.R.string.cancel, null).show();
+                            .setNegativeButton(android.R.string.cancel, null);
+                    if (S2Hooks.requestGame != null) b.setNeutralButton(S2Hooks.t(this, "Request this game"), (d, w) -> requestGame(game.getName(), id, null, null));   // 3DECKER-NX: ask for its profile (the app's sheet)
+                    b.show();
                     return;
                 }
                 go.run();
             });
         }, "nx-title-probe").start();
+    }
+
+    /** 3DECKER-NX: the app's Request this game sheet for this game (S2Hooks.requestGame): version null, the app reads it from the file name; file: the picked
+     *  path or document, so the app keeps a Not supported yet card for it (null: the sheet only) */
+    private void requestGame(String name, String id, String version, String file) {
+        java.util.function.BiConsumer<android.app.Activity, String[]> r = S2Hooks.requestGame;
+        if (r != null) r.accept(this, new String[] {name, id, version, file});
     }
 
     private boolean keepSwitch1;   // 3DECKER-NX: the next addAll keeps a Switch 1 game here (Add here anyway)
