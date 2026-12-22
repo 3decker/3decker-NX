@@ -816,6 +816,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Profile p = Profile.of(titleId());
         return p != null ? p.fpsRestart(fpsModeAtStart, onScreen(selected)) : (selected == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart;
     }
+
+    /** 3DECKER-NX: one VAR=flag,flag line for the given switch lines found in env (pairs: the switch line, its flag), none when no switch is on */
+    static void envFlags(List<String> env, String var, String... pairs) {
+        List<String> flags = new ArrayList<>();
+        for (int k = 0; k + 1 < pairs.length; k += 2) if (env.contains(pairs[k])) flags.add(pairs[k + 1]);
+        if (!flags.isEmpty()) env.add(var + "=" + String.join(",", flags));
+    }
+
     private String settingsEnv(String id, Pack pack, List<String> env) {   // PEANUTS: pass the pack build for FPSLocker selection
         // Game resolution: the game's own setting, else the main screen's: the window size the host gives the game (window_fn), or the graphics scale and operation
         // mode that give that size (graphics_scale rows), as its profile says (Profile.resolutionEnv); nothing for a game with neither
@@ -835,20 +843,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (prof != null && prof.vegetationDetail && !Prefs.fullVegetation(this, id)) env.add("DM_VK_VEGETATION=0");
         if (prof != null) env.addAll(prof.optionsEnv(optEnv -> Prefs.gameOption(this, id, optEnv)));
         // PEANUTS: DM_VK_TU_FLUSHALL=1 (a game option) is TU_DEBUG=flushall, added here with the option's line: Turnip reads TU_DEBUG once, at the process's first Vulkan
-        // device (the readiness check's), so a setenv in the host comes too late; a TU_DEBUG line of env.txt or the game's settings comes later and wins
-        if (env.contains("DM_VK_TU_FLUSHALL=1")) env.add("TU_DEBUG=flushall");
-        {   // 3DECKER-NX: Game settings › Turnip render mode (TurnipMode), only with a Turnip build: one TU_DEBUG line with the flushall above, if any
+        // device (the readiness check's), so a setenv in the host comes too late; a TU_DEBUG line of env.txt or the game's settings comes later and wins.
+        // DM_VK_TU_NO_LRZ_FC=1 (a game option or an Advanced row) is TU_DEBUG=nolrzfc the same way: Turnip keeps its low-resolution depth but clears it without the
+        // fast clear. 3DECKER-NX: the options' flags go in one TU_DEBUG line (the last TU_DEBUG line is the one Turnip gets), and Turnip render mode joins it below
+        envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc");
+        {   // 3DECKER-NX: Game settings › Turnip render mode (TurnipMode), only with a Turnip build: one TU_DEBUG line with the flags above, if any
             GpuDriver.Info drv = GpuDriver.selected(this, id);
             if (drv != null && drv.turnip()) TurnipMode.merge(env, Prefs.turnipMode(this, id));
         }
-        // PEANUTS: DM_VK_IR3_NOPREAMBLE=1 (a game option) is IR3_SHADER_DEBUG=nopreamble for the same reason: Turnip's shader compiler reads it once, at its first device
-        if (env.contains("DM_VK_IR3_NOPREAMBLE=1")) env.add("IR3_SHADER_DEBUG=nopreamble");
-        // DM_VK_TU_LATE_PREAMBLE=1 (a game option) is IR3_SHADER_DEBUG=noearlypreamble, for the same reason here: Turnip's shader compiler reads it once. A line of the
-        // player's own wins too
-        if (env.contains("DM_VK_TU_LATE_PREAMBLE=1")) env.add("IR3_SHADER_DEBUG=noearlypreamble");
-        // DM_VK_TU_NO_LRZ_FC=1 (a game option) is TU_DEBUG=nolrzfc the same way: Turnip keeps its low-resolution depth but clears it without the fast clear. With both options
-        // on, one line holds both flags (the last TU_DEBUG line is the one Turnip gets)
-        if (env.contains("DM_VK_TU_NO_LRZ_FC=1")) env.add(env.contains("DM_VK_TU_FLUSHALL=1") ? "TU_DEBUG=flushall,nolrzfc" : "TU_DEBUG=nolrzfc");
+        // PEANUTS: DM_VK_IR3_NOPREAMBLE=1 (a game option) is IR3_SHADER_DEBUG=nopreamble for the same reason: Turnip's shader compiler reads it once, at its first device.
+        // DM_VK_TU_LATE_PREAMBLE=1 (a game option) is IR3_SHADER_DEBUG=noearlypreamble, for the same reason. A line of the player's own wins too. 3DECKER-NX: both
+        // on make one line with both flags (it was two lines, and only the last counted)
+        envFlags(env, "IR3_SHADER_DEBUG", "DM_VK_IR3_NOPREAMBLE=1", "nopreamble", "DM_VK_TU_LATE_PREAMBLE=1", "noearlypreamble");
         // PEANUTS: DM_VK_BAR_SPLIT=1 (a game option; an option can only say 1) is DM_VK_BAR_KEEP=0: the replay ends the draw pass at every game barrier. A DM_VK_BAR_KEEP
         // line of env.txt or the game's settings comes later and wins
         if (env.contains("DM_VK_BAR_SPLIT=1")) env.add("DM_VK_BAR_KEEP=0");

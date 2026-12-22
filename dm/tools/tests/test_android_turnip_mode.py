@@ -22,7 +22,7 @@ class Wiring(unittest.TestCase):
         s = read(SRC / 'GameActivity.java')
         body = s[s.index('private String settingsEnv('):]
         merge = 'TurnipMode.merge(env, Prefs.turnipMode(this, id));'
-        self.assertLess(body.index('env.add("TU_DEBUG=flushall");'), body.index(merge))
+        self.assertLess(body.index('envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall"'), body.index(merge))
         self.assertLess(body.index(merge), body.index('fpsModeAtStart = onScreen('), 'inside settingsEnv')
         self.assertIn('drv != null && drv.turnip()', body[:body.index(merge)][-200:])
 

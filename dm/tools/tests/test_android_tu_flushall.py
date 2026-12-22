@@ -5,9 +5,14 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 ACT = REPO / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java'
-LINE = 'if (env.contains("DM_VK_TU_FLUSHALL=1")) env.add("TU_DEBUG=flushall");'
-PREAMBLE = 'if (env.contains("DM_VK_TU_LATE_PREAMBLE=1")) env.add("IR3_SHADER_DEBUG=noearlypreamble");'
-NO_LRZ_FC = 'if (env.contains("DM_VK_TU_NO_LRZ_FC=1")) env.add(env.contains("DM_VK_TU_FLUSHALL=1") ? "TU_DEBUG=flushall,nolrzfc" : "TU_DEBUG=nolrzfc");'
+LINE = 'envFlags(env, "TU_DEBUG", "DM_VK_TU_FLUSHALL=1", "flushall", "DM_VK_TU_NO_LRZ_FC=1", "nolrzfc");'   # one TU_DEBUG line for both options
+PREAMBLE = 'envFlags(env, "IR3_SHADER_DEBUG", "DM_VK_IR3_NOPREAMBLE=1", "nopreamble", "DM_VK_TU_LATE_PREAMBLE=1", "noearlypreamble");'
+MERGE = 'TurnipMode.merge(env, Prefs.turnipMode(this, id));'
+HELPER = '''    static void envFlags(List<String> env, String var, String... pairs) {
+        List<String> flags = new ArrayList<>();
+        for (int k = 0; k + 1 < pairs.length; k += 2) if (env.contains(pairs[k])) flags.add(pairs[k + 1]);
+        if (!flags.isEmpty()) env.add(var + "=" + String.join(",", flags));
+    }'''
 
 
 class TuFlushall(unittest.TestCase):
@@ -23,11 +28,13 @@ class TuFlushall(unittest.TestCase):
         self.assertLess(body.index('prof.optionsEnv('), body.index(PREAMBLE))
         self.assertLess(body.index(PREAMBLE), body.index('fpsModeAtStart = onScreen('), 'the line is inside settingsEnv')
 
-    def test_lrz_fast_clear_option_comes_after_and_keeps_flushall(self):
+    def test_one_line_per_variable_and_turnip_mode_joins_it(self):
         s = ACT.read_text(encoding='utf-8')
+        self.assertIn(HELPER, s, 'one VAR=flag,flag line, none when no option is on')
         body = s[s.index('private String settingsEnv('):]
-        self.assertLess(body.index(LINE), body.index(NO_LRZ_FC), 'the last TU_DEBUG line wins, so the one that can hold both flags comes second')
-        self.assertLess(body.index(NO_LRZ_FC), body.index('fpsModeAtStart = onScreen('), 'the line is inside settingsEnv')
+        self.assertLess(body.index(LINE), body.index(MERGE), 'Turnip render mode folds the options\' TU_DEBUG line into its own, so it comes after')
+        self.assertNotIn('env.add("TU_DEBUG=', body.split('fpsModeAtStart = onScreen(')[0], 'no second TU_DEBUG line: the last one is the one Turnip gets')
+        self.assertNotIn('env.add("IR3_SHADER_DEBUG=', body.split('fpsModeAtStart = onScreen(')[0], 'no second IR3_SHADER_DEBUG line')
 
     def test_readiness_check_takes_it_before_the_user_lines(self):
         s = ACT.read_text(encoding='utf-8')
