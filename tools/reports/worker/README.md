@@ -61,3 +61,33 @@ Answers: on a `pregunta` issue, open or closed, the owner's newest own comment (
 notification too, like the reports' questions); Close or a reply marks that comment id as seen on the phone, so only a newer comment shows again.
 A reply (`POST /followup`) is posted under "Respuesta de quien preguntó (desde la app)", adds the label `respondido` and opens the issue again
 if it was closed. Reports keep their rules: only open and labeled `necesita-info`, and the label is swapped for `respondido` on an answer.
+
+# Reports Worker: Request this game (`/request` and `/request/count`, app 1.6.4+)
+
+For the app's **Request this game** (`GameRequest.java`, `GameRequestUi.java`): on the No profile yet sheet of Add game (Switch 1 and Switch 2), on a
+**Not supported yet** card in All consoles, on the game page of a Library game with no profile, and on the Switch 2 side's Not a tested game sheet.
+
+- `request.js`: the routes `POST /request` and `GET /request/count?id=<title ID>`. Copy beside `worker.js`.
+- `worker.js.request.patch`: the lines that wire it into `worker.js` (on top of the `/other` and `/ask` patches, which the reports repository has).
+- `request.test.mjs`: its tests, `node --test request.test.mjs` beside `request.js` (no `worker.js` needed).
+
+## Deploying (the owner)
+
+1. Copy `request.js` and `request.test.mjs` into `3decker-NX-reports/worker/`, then from that repository's root
+   `git apply <3decker-NX>/tools/reports/worker/worker.js.request.patch`. Check: `node --test worker/request.test.mjs`.
+2. Cloudflare: the Worker `3decker-nx-reports` → *Edit code* → add the file `request.js` beside `worker.js`, paste the new `worker.js` → *Deploy*.
+3. Nothing else: no new secret or binding (`GITHUB_TOKEN` with Issues: Read and write, `FOLLOWUP_SECRET`, the `LIMITS` KV: pool `request`, 10 a
+   sender a day; `req:id:<title ID>` keeps each game's issue and count, `req:seen:<title ID>:<hash>` counts a phone once, for a year).
+   Optional: make the label `pedido-juego` beforehand (GitHub makes it on first use otherwise).
+
+Until it is deployed the app's send fails (404) and the app offers the prefilled GitHub form instead; the count line stays hidden.
+
+## What it does
+
+The app sends `{kind: "game_request", title_id, name, version, console, app, device, gpu}`: the name is the file's name without its extension and without
+any `[...]` tag (the Worker cleans it again and refuses a path or a document address); no file name, folder, document address or game data is sent.
+The first request of a title ID opens `[Pedido de juego] <name> · <title ID> · 1 jugador` (labels `pedido-juego`, `automatico`) with a data box
+(`category: game_request`). A request from another phone adds a `+1` comment with its own version, phone and GPU and raises the count in the title
+(sort the label's issues by title, or read the count there); the same phone again is counted once and posts nothing (`repeat: true`). Answer:
+`{number, url, count, repeat}`. `GET /request/count` answers `{id, count}` (0 when nobody asked), cached ten minutes; the app shows
+"Already requested by N players" only when it answers.

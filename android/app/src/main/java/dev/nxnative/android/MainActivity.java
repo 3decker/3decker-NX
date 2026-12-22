@@ -2190,11 +2190,10 @@ public final class MainActivity extends Activity {
             return true;
         }
         if (id.startsWith("01") && Profile.of(id) == null && Profile.otherPrograms(id).isEmpty()) {
-            new dev.peanuts.ui.Sheet(this).setTitle("No profile yet")
-                    .setMessage(name + " (" + id + ") does not have a profile in 3decker-NX yet, so it cannot be played for now. You can ask for it in Settings › Help › Request a game."
-                            + (Profile.otherRegionText(id, name) != null ? "\n\n" + Profile.otherRegionText(id, name) : ""))   // 3DECKER-NX: another region's release of a game the app has
-                    .setPositiveButton("Request a game", (d, w) -> openLink(dev.peanuts.ui.AboutData.requestGame(name, id, dev.peanuts.ui.GameSearch.fileVersion(name), "Switch 1")))   // 3DECKER-NX: the version its file name gives (an update's: the update's)
-                    .setNegativeButton("OK", null).show();
+            // 3DECKER-NX: kept as a Not supported yet card (All consoles), with Request this game (GameRequestUi): its version as its file name gives it (an update's:
+            // the update's); the file (path or picked document) stays on the phone for Add it now when a profile ships. Another region's release of a game the app has: said too
+            GameRequestUi.added(this, new GameRequest.Entry(id, GameRequest.SWITCH1, name, dev.peanuts.ui.GameSearch.fileVersion(name),
+                    u != null ? u.toString() : f != null ? f.getAbsolutePath() : "", System.currentTimeMillis(), false), Profile.otherRegionText(id, name));
             return true;
         }
         return false;

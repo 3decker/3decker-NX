@@ -2760,7 +2760,7 @@ public final class MainActivity extends Activity {
                                 else pickNspKeys(k.game);
                             }).show());
                 } else if (k.plain != null) Ui.explain(this, Tx.s(R.string.home_cannot_use_this_nsp), k.plain, k.error).setPositiveButton(android.R.string.ok, null).show();
-                else if (k.unsupported && S2Hooks.requestGame != null && Profile.otherPrograms(k.id).isEmpty()) noProfile(k.game.getName(), k.id);   // 3DECKER-NX: with Request a game
+                else if (k.unsupported && S2Hooks.requestGame != null && Profile.otherPrograms(k.id).isEmpty()) requestGame(k.game.getName(), k.id, null, pickedUri != null ? pickedUri.toString() : k.game.getAbsolutePath());   // 3DECKER-NX: the app's No profile yet sheet, a Not supported yet card
                 else error(k.error);
                 return;
             }
@@ -3217,7 +3217,7 @@ public final class MainActivity extends Activity {
                             .setMessage(Words.s("tdx_untested_body", "%1$s (%2$s) is not one of the Switch 2 games this app was made and tested for. It can still try it with its general settings, but it may not start or may look wrong.", game.getName(), id))
                             .setPositiveButton(Words.s("tdx_add_anyway", "Import anyway"), (d, w) -> go.run())
                             .setNegativeButton(android.R.string.cancel, null);
-                    if (S2Hooks.requestGame != null) b.setNeutralButton(S2Hooks.t(this, "Request a game"), (d, w) -> requestGame(game.getName(), id, null));   // 3DECKER-NX: ask for its profile
+                    if (S2Hooks.requestGame != null) b.setNeutralButton(S2Hooks.t(this, "Request this game"), (d, w) -> requestGame(game.getName(), id, null, null));   // 3DECKER-NX: ask for its profile (the app's sheet)
                     b.show();
                     return;
                 }
@@ -3226,21 +3226,11 @@ public final class MainActivity extends Activity {
         }, "nx-title-probe").start();
     }
 
-    /**
-     * 3DECKER-NX: a game this APK has no profile of (Add game's Profile.missing, not a Switch 1-only dump of an Edition it runs): the Switch 1 side's "No profile yet"
-     * sheet (its MainActivity.wrongConsole), with Request a game. Only with the app's requestGame hook (S2Hooks): Asterwake's own build keeps its message
-     */
-    private void noProfile(String name, String id) {
-        new PadFocus.Builder(this).setTitle(S2Hooks.t(this, "No profile yet"))
-                .setMessage(S2Hooks.t(this, name + " (" + id + ") does not have a profile in 3decker-NX yet, so it cannot be played for now. You can ask for it in Settings › Help › Request a game."))
-                .setPositiveButton(S2Hooks.t(this, "Request a game"), (d, w) -> requestGame(name, id, null))
-                .setNegativeButton(android.R.string.ok, null).show();
-    }
-
-    /** 3DECKER-NX: the app's game request form for this game, console Switch 2 (S2Hooks.requestGame); version null: the app reads it from the file name */
-    private void requestGame(String name, String id, String version) {
+    /** 3DECKER-NX: the app's Request this game sheet for this game (S2Hooks.requestGame): version null, the app reads it from the file name; file: the picked
+     *  path or document, so the app keeps a Not supported yet card for it (null: the sheet only) */
+    private void requestGame(String name, String id, String version, String file) {
         java.util.function.BiConsumer<android.app.Activity, String[]> r = S2Hooks.requestGame;
-        if (r != null) r.accept(this, new String[] {name, id, version});
+        if (r != null) r.accept(this, new String[] {name, id, version, file});
     }
 
     private boolean keepSwitch1;   // 3DECKER-NX: the next addAll keeps a Switch 1 game here (Add here anyway)

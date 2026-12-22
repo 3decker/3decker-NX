@@ -1,0 +1,28 @@
+--- a/worker/worker.js
++++ b/worker/worker.js
+@@ -5,6 +5,7 @@
+ // POST /other (app 1.6.2+): a report about a game run in another emulator, with its logs and pictures (otheremu.js).
+ // POST /ask also takes the app's Ask the developer (1.6.2+: a topic and the newest log, askdev.js) and answers a follow-up key: the owner's comments on a
+ // pregunta issue then reach the player in the app (/followup/check), who can reply (/followup).
++// POST /request (app 1.6.4+): Request this game, one issue per title ID labeled pedido-juego with a count; GET /request/count?id= answers it (request.js).
+ //
+ // Settings the Worker needs (Cloudflare: the Worker > Settings > Variables and Secrets / Bindings):
+ //   GITHUB_TOKEN  secret: a fine-grained GitHub token for 3decker/3decker-NX-reports only, permission "Issues: Read and write"
+@@ -23,6 +24,7 @@
+ import { compatPage } from "./compat.js";
+ import { otherReport } from "./otheremu.js";
+ import { ask, asksFor, pickAsk, REPLY_HEADING } from "./askdev.js";
++import { requestGame, requestCount } from "./request.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+ const KINDS = ["crash", "build", "graphics", "performance", "works"];
+@@ -48,6 +50,9 @@
+     if (url.pathname === "/followup" && req.method === "POST") return followupPost(req, env);
+     // 1.6.2+: Report from another emulator, with logs and up to 3 pictures (otheremu.js; pictures go to the branch adjuntos)
+     if (url.pathname === "/other" && req.method === "POST") return otherReport(req, env, REPO, { json, overLimit, plain, quiet, reportKey });
++    // 1.6.4+: Request this game (request.js): one issue per title ID, a +1 and a count for each other phone; the count for the app's sheet
++    if (url.pathname === "/request" && req.method === "POST") return requestGame(req, env, REPO, { json, overLimit, plain, quiet, github, ghGet, hmacHex, keySecret });
++    if (url.pathname === "/request/count" && req.method === "GET") return requestCount(req, env, ctx, REPO, { json, overLimit, plain, quiet, github, ghGet, hmacHex, keySecret }, url);
+     if (url.pathname !== "/report" || req.method !== "POST") return json({ error: "not found" }, 404);
+     if (req.headers.get("X-3decker-NX") !== "1") return json({ error: "forbidden" }, 403);
+     if (Number(req.headers.get("content-length") || 0) > 90000) return json({ error: "too big" }, 413);

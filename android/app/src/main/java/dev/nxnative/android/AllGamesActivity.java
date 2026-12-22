@@ -110,13 +110,19 @@ public final class AllGamesActivity extends Activity {
         final SwitchGamesPort.Entry sw;
         final S2Game s2;
         final OtherGames.Game other;
+        final GameRequest.Entry wanted;   // 3DECKER-NX: a game added with no profile: a greyed Not supported yet card (GameRequestUi)
+        boolean supportedNow;             // its profile came in an update: Add it now
         Bitmap picture;
         String kind;   // the badge: Switch 1, Switch 2, GameCube / Wii (then GameCube or Wii once the disc is read), Wii U, 3DS
         long ms, last;   // play time and when last played (0: not known)
-        Item(SwitchGamesPort.Entry e) { console = SWITCH; key = "s:" + e.titleId; name = e.name; sw = e; s2 = null; other = null; kind = "Switch 1"; }
-        Item(S2Game g) { console = SWITCH2; key = "s2:" + g.titleId + "|" + g.pack; name = g.name; sw = null; s2 = g; other = null; kind = "Switch 2"; }
+        Item(SwitchGamesPort.Entry e) { console = SWITCH; key = "s:" + e.titleId; name = e.name; sw = e; s2 = null; other = null; wanted = null; kind = "Switch 1"; }
+        Item(S2Game g) { console = SWITCH2; key = "s2:" + g.titleId + "|" + g.pack; name = g.name; sw = null; s2 = g; other = null; wanted = null; kind = "Switch 2"; }
+        Item(GameRequest.Entry w) {
+            console = GameRequest.SWITCH2.equals(w.console) ? SWITCH2 : SWITCH; key = "w:" + w.titleId; name = w.shown(); sw = null; s2 = null; other = null; wanted = w;
+            kind = w.console;
+        }
         Item(OtherGames.Game g) {
-            console = g.console; key = g.console + ":" + g.path; name = g.name; sw = null; s2 = null; other = g;
+            console = g.console; key = g.console + ":" + g.path; name = g.name; sw = null; s2 = null; other = g; wanted = null;
             kind = OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.N3DS.equals(g.console) ? "3DS" : "GameCube / Wii";
         }
     }
@@ -375,6 +381,16 @@ public final class AllGamesActivity extends Activity {
                 it.last = g.used;
                 found.add(it);
             }
+            // 3DECKER-NX: the games added with no profile (GameRequestUi): a card each, until the game itself is on a list (added again once supported)
+            Set<String> listed = new HashSet<>();
+            for (Item it : found) listed.add((it.sw != null ? it.sw.titleId : it.s2.titleId).toUpperCase(Locale.ROOT));
+            for (GameRequest.Entry w : GameRequestUi.cards(c)) {
+                if (listed.contains(w.titleId)) { GameRequestUi.remove(c, w.titleId); continue; }
+                Item it = new Item(w);
+                it.supportedNow = GameRequestUi.supported(w);
+                it.last = w.added;
+                found.add(it);
+            }
             Map<String, AllGamesPlay.Entry> other = AllGamesPlay.all(c);
             for (OtherGames.Game g : OtherGames.scan(c)) {
                 Item it = new Item(g);
@@ -409,6 +425,7 @@ public final class AllGamesActivity extends Activity {
                 if (gone) return;
                 if (it.sw != null) it.picture = SwitchGamesPort.cover(it.sw.titleId);
                 else if (it.s2 != null) it.picture = s2Picture(it.s2);
+                else if (it.wanted != null) it.picture = SwitchGamesPort.cover(it.wanted.titleId);   // a catalog game's cover, when the app has one; else its letter
                 else {
                     GameArt.Facts f = GameArt.facts(getApplicationContext(), it.other);
                     String lower = it.other.path.toLowerCase(Locale.ROOT);
@@ -513,6 +530,7 @@ public final class AllGamesActivity extends Activity {
 
     /** A long press: Favorite, and the game's page or Play (whichever the tap does not) */
     private void menu(Item it) {
+        if (it.wanted != null) { wanted(it); return; }   // 3DECKER-NX: a Not supported yet card has its own sheet (Request this game, Remove)
         boolean fav = favorites.contains(it.key);
         List<String> labels = new ArrayList<>();
         labels.add(fav ? (es() ? "Quitar de favoritos" : "Remove from favorites") : (es() ? "★ Agregar a favoritos" : "★ Add to favorites"));
@@ -587,7 +605,9 @@ public final class AllGamesActivity extends Activity {
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             nl.topMargin = Ui.dp(AllGamesActivity.this, 6);
             view.addView(name, nl);
-            String line = it.sw != null && !it.sw.ready ? (es() ? "Sin compilar" : "Not built")
+            if (it.wanted != null && !it.supportedNow) box.setAlpha(0.45f);   // 3DECKER-NX: greyed: not supported yet
+            String line = it.wanted != null ? Lang.any(AllGamesActivity.this, it.supportedNow ? "Supported now: add it" : "Not supported yet")
+                    : it.sw != null && !it.sw.ready ? (es() ? "Sin compilar" : "Not built")
                     : it.ms > 0 ? Lang.any(AllGamesActivity.this, dev.peanuts.launch.PlayLedger.text(it.ms)) : null;
             if (line != null) view.addView(Ui.small(AllGamesActivity.this, line));
             view.setContentDescription(it.name + ", " + it.kind);
@@ -612,6 +632,7 @@ public final class AllGamesActivity extends Activity {
     /** 3DECKER-NX: a tap opens the game's page (Switch 1: GamePage; Switch 2: its own page; the other consoles: page(it)); with Tap a game to play it on
      *  (PeanutsPrefs.tapPlays) it plays, as before */
     private void tap(Item it) {
+        if (it.wanted != null) { wanted(it); return; }
         if (dev.peanuts.PeanutsPrefs.tapPlays(this)) { open(it); return; }
         if (it.sw != null) { SwitchGamesPort.open(this, it.sw.titleId); return; }
         if (it.s2 != null) {   // Asterwake's Home shows the page of the game with this title ID and pack (its MainActivity.fromIntent, tdx_game_page)
@@ -689,6 +710,16 @@ public final class AllGamesActivity extends Activity {
             return;
         }
         OtherGames.start(this, it.other);
+    }
+
+    /** 3DECKER-NX: a Not supported yet card's sheet (GameRequestUi): Request this game and Remove; once its profile is here, Add it now (its file through Add game) */
+    private void wanted(Item it) {
+        GameRequest.Entry w = it.wanted;
+        Runnable add = w.file.isEmpty() ? null : () -> {
+            boolean doc = w.file.startsWith("content:");
+            switchFile(doc ? null : w.file, doc ? android.net.Uri.parse(w.file) : null, w.name);
+        };
+        GameRequestUi.sheet(this, w, true, add, this::scan, null);
     }
 
     static void open(Activity a) { a.startActivity(new Intent(a, AllGamesActivity.class)); }

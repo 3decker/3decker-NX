@@ -1,7 +1,7 @@
-"""3DECKER-NX: Request a game, filled in (AboutData.requestGame): on the Switch 1 side's No profile yet sheet and Does my game work? with the version the file
-name gives (GameSearch.fileVersion, which GameSearchJvmTest runs on the JVM); on the Switch 2 side's Not a tested game and No profile yet sheets through the
-app's S2Hooks.requestGame hook (S2.requestGame, console Switch 2), only when the app set it (Asterwake's own build has no button). The sheets' English texts
-have their es/pt rows, so S2Hooks.t gives them in the app's language."""
+"""3DECKER-NX: Request a game with the version the file name gives (GameSearch.fileVersion, which GameSearchJvmTest runs on the JVM): Does my game work?'s
+prefilled form, and Add game's No profile yet sheet (GameRequestUi, test_game_request.py). The Switch 2 side reaches the app's sheet through its
+S2Hooks.requestGame hook (S2.requestGame, console Switch 2) from its Not a tested game sheet and Add game's no-profile case, only when the app set it
+(Asterwake's own build has no button). The texts have their es/pt rows, so S2Hooks.t gives them in the app's language."""
 import unittest
 from pathlib import Path
 
@@ -14,7 +14,7 @@ I18N = REPO / 'android/app/src/main/assets/3decker-nx/i18n'
 class RequestGame(unittest.TestCase):
     def test_switch1(self):
         main = (APP / 'MainActivity.java').read_text(encoding='utf-8')
-        self.assertIn('requestGame(name, id, dev.peanuts.ui.GameSearch.fileVersion(name), "Switch 1")', main)
+        self.assertIn('GameRequest.SWITCH1, name, dev.peanuts.ui.GameSearch.fileVersion(name),', main)
         self.assertIn('dev.peanuts.ui.GameSearch.fileVersion(typed), null)', (APP / 'GameFinder.java').read_text(encoding='utf-8'))
 
     def test_switch2_hook(self):
@@ -27,14 +27,13 @@ class RequestGame(unittest.TestCase):
         main = (S2 / 'MainActivity.java').read_text(encoding='utf-8')
         untested = main[main.index('if (TitleProbe.untested(id)) {'):]
         untested = untested[:untested.index('return;')]
-        self.assertIn('if (S2Hooks.requestGame != null) b.setNeutralButton(S2Hooks.t(this, "Request a game"), (d, w) -> requestGame(game.getName(), id, null));', untested)
-        self.assertIn('else if (k.unsupported && S2Hooks.requestGame != null && Profile.otherPrograms(k.id).isEmpty()) noProfile(k.game.getName(), k.id);', main)
+        self.assertIn('if (S2Hooks.requestGame != null) b.setNeutralButton(S2Hooks.t(this, "Request this game"), (d, w) -> requestGame(game.getName(), id, null, null));', untested)
+        self.assertIn('else if (k.unsupported && S2Hooks.requestGame != null && Profile.otherPrograms(k.id).isEmpty()) requestGame(', main)
 
     def test_translated(self):
         for lang in ('es', 'pt'):
             rows = {l.split('\t', 1)[0] for l in (I18N / (lang + '.tsv')).read_text(encoding='utf-8').splitlines() if '\t' in l}
-            for en in ('No profile yet', 'Request a game',
-                       '{} ({}) does not have a profile in 3decker-NX yet, so it cannot be played for now. You can ask for it in Settings › Help › Request a game.'):
+            for en in ('No profile yet', 'Request a game', 'Request this game'):
                 self.assertIn(en, rows, lang)
 
 
