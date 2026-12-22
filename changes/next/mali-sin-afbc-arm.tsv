@@ -1,0 +1,10 @@
+games	*switch1
+area	drivers
+kind	gráficos
+status	en prueba
+tier	todas
+driver	Mali
+es	En la versión Mali, con el driver de Arm: las imágenes de 10 bits y las que se leen en otro formato se dibujan sin compresión, porque el driver podía perder su estado y mostrar bloques rotos o colores mal. Todavía no se ha probado en un teléfono con Mali.
+pt	Na versão Mali, com o driver da Arm: as imagens de 10 bits e as que são lidas em outro formato são desenhadas sem compressão, porque o driver podia perder o estado delas e mostrar blocos quebrados ou cores erradas. Ainda não foi testado em um celular com Mali.
+en	In the Mali version, with Arm's driver: 10-bit images and images read in another format are drawn uncompressed, since the driver could lose their state and show broken blocks or wrong colours. Not tested on a Mali phone yet.
+source	Valhall Native v2.0 (NeeKinG, GPL-3) vka_tex.c DM_VK_MALI_NO_AFBC (Mali-G615 r44p1 AFBC in GENERAL layout); reimplemented in dm/gfx/vk_android_mali vka_tex.c mali_no_afbc_wants, default 1 on ARM_PROPRIETARY only, needs VK_EXT_image_compression_control
