@@ -1,0 +1,9 @@
+games	-
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	217
+es	Cuando Preparar falla en un paso, el reporte (y tu respuesta a una pregunta sobre él) ahora lleva el final del registro de ese paso con el error exacto, sin carpetas ni nombres de archivo. Ya no hace falta adjuntar el .zip del registro.
+pt	Quando Preparar falha em uma etapa, o relatório (e sua resposta a uma pergunta sobre ele) agora leva o final do registro dessa etapa com o erro exato, sem pastas nem nomes de arquivo. Não é mais preciso anexar o .zip do registro.
+en	When Prepare fails at a step, the report (and your answer to a question about it) now carries the end of that step's log with the exact error, without folders or file names. Attaching the build log .zip is no longer needed.
+source	Feedback.stepLog (logs/<step>.log tail and its traceback in a build report and in FollowUp's answer); pack_android.log_tail; test_android_feedback.py

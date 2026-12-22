@@ -104,6 +104,16 @@ def verified_guest_bank(g, out, main_id):
     return True
 
 
+def log_tail(path, n=40, trace=80):
+    """PEANUTS (report #217): a tool's log for the step's error: its last n lines, from the start of its last Python traceback when that is further up (at most
+    trace lines of it), so an AssertionError's whole traceback reaches logs/<step>.log and the app's report (Feedback.stepLog). 20 lines cut it"""
+    lines = Path(path).read_text(errors='replace').splitlines()
+    tb = max((i for i, l in enumerate(lines) if 'Traceback (most recent call last):' in l), default=-1)
+    start = max(0, len(lines) - n)
+    if 0 <= tb < start: return lines[tb:min(start, tb + trace)] + (['...'] if tb + trace < start else []) + lines[start:]
+    return lines[start:]
+
+
 _stage_at = [0.0]
 
 
@@ -436,7 +446,7 @@ def collect_nros(exe, romfs, work, in_process=False, optional=()):
         else:
             with open(log, 'w') as f: rc = subprocess.run([sys.executable, str(REPO / 'dm/tools/nro_collect.py'), *args], env=child_env(), stdout=f, stderr=subprocess.STDOUT).returncode
         if rc:
-            tail = log.read_text(errors='replace').splitlines()[-20:]
+            tail = log_tail(log)
             raise Error(f'nro_collect.py exit code {rc} (full output: {log}):\n' + '\n'.join(tail))
         tmp = work / 'android-nro.key.tmp'; write_lf(tmp, key + '\n'); os.replace(tmp, kf)
     got = {n: coll / f'{n}.nro' for n in pack_nros(coll)}
@@ -931,7 +941,7 @@ def rewrite_a32(srcs, out, in_process=False):
         else:
             with open(log, 'w') as f: rc = subprocess.call([sys.executable, '-m', 'a32', str(file), str(st)], cwd=str(REPO / 'dm/tools'), stdout=f, stderr=subprocess.STDOUT)
         if rc:
-            tail = log.read_text(errors='replace').splitlines()[-20:]
+            tail = log_tail(log)
             raise Error(f'the a32 translator exit code {rc} on {m}:\n' + '\n'.join(tail))
         name = Path(file).name
         for ext in ('a32code', 'a32table', 'a32.log'): os.replace(st / f'{name}.{ext}', st / f'{m}.{ext}') if name != m else None
@@ -987,7 +997,7 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
             rc = pn_rewrite_worker(REPO / 'dm/tools/patch_nso.py', [str(files[m]), staging(out, m), m, '--target', 'android', *xargs(m)], {'DM_GAME': g.id}, out / f'rewrite_{m}.log', (base, width))   # PEANUTS: on the fast cores (issue #120)
             if rc is None: rc = run_in_process(REPO / 'dm/tools/patch_nso.py', [str(files[m]), staging(out, m), m, '--target', 'android', *xargs(m)], {'DM_GAME': g.id, 'DM_REWRITE_J': '1'}, out / f'rewrite_{m}.log', (base, width))   # PEANUTS: xargs; pn_rewrite_worker
             if rc:
-                tail = (out / f'rewrite_{m}.log').read_text(errors='replace').splitlines()[-20:]
+                tail = log_tail(out / f'rewrite_{m}.log')
                 raise Error(f'patch_nso.py exit code {rc} on {m}:\n' + '\n'.join(tail))
             swap_in(out, m, key)
             base += width
@@ -1013,7 +1023,7 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
                 if p.poll() is None: continue
                 log.close(); del procs[m]
                 if p.returncode:
-                    tail = (out / f'rewrite_{m}.log').read_text(errors='replace').splitlines()[-20:]
+                    tail = log_tail(out / f'rewrite_{m}.log')
                     raise Error(f'patch_nso.py exit code {p.returncode} on {m}:\n' + '\n'.join(tail))
                 swap_in(out, m, todo[m][1])
                 print(f'  {m}: done', flush=True)
@@ -1061,7 +1071,7 @@ def rewrite_variants(py, srcs, out, g, in_process=False, modded=(), xmod=None): 
                 print(f'  variant {v}: not made, a mod changes {m} (patch_nso.py exit code {rc}: {" / ".join(log.read_text(errors="replace").splitlines()[-2:])})', flush=True)
                 shutil.rmtree(vout, ignore_errors=True); break
             if rc:
-                tail = log.read_text(errors='replace').splitlines()[-20:]
+                tail = log_tail(log)
                 raise Error(f'patch_nso.py exit code {rc} on {m} (variant {v}):\n' + '\n'.join(tail))
             swap_in(vout, m, key)
             print(f'  {m} ({v}): done ({time.monotonic() - t0:.1f} s)', flush=True)

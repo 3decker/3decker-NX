@@ -61,6 +61,27 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logpre'], ' '.join(['true'] * 8))   # the lines before a crash and its [RED] lines, past a long thread dump
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 
+    def test_build_log_carries_the_failed_steps_log(self):
+        """Report #217: a build report's log carries the end of the failed step's own log (logs/rewrite.log) with its traceback, cleaned; not for a run log,
+        another step without its log, or a newest run that did not fail"""
+        out = dict(self.run_java())
+        self.assertEqual(out['steplog'], ' '.join(['true'] * 14))
+        self.assertEqual(out['stepnone'], 'true true true')
+
+
+class StaticWiring(unittest.TestCase):
+    """The places that attach a build's log: a build report (FeedbackFlow) and the answer to a question about one (FollowUp, which remembers the category)"""
+    def test_followup_offers_the_build_log(self):
+        src = (REPO / 'android/app/src/main/java/dev/nxnative/android/FollowUp.java').read_text(encoding='utf-8')
+        self.assertIn('"(?m)^category: ([a-z]+)$"', src)
+        self.assertIn('FeedbackFlow.buildLog(a, tid)', src)
+        self.assertIn('show(a, n, f[1], f[2], f.length > 3 ? f[3] : null, id, title, text)', src)
+
+    def test_pack_android_keeps_the_traceback(self):
+        src = (REPO / 'scripts/pack_android.py').read_text(encoding='utf-8')
+        self.assertNotIn("splitlines()[-20:]", src)
+        self.assertIn("tail = log_tail(out / f'rewrite_{m}.log')", src)
+
 
 if __name__ == '__main__':
     unittest.main()

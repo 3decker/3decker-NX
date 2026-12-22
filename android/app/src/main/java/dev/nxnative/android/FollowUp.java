@@ -23,12 +23,15 @@ public final class FollowUp {
     @SuppressWarnings("deprecation")
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS); }
 
-    /** After a report was sent: its number, key and game's title id (from the report's "game: Name (id)" line) */
+    /** After a report was sent: its number, key, game's title id (from the report's "game: Name (id)" line) and category (its "category: " line; report #217:
+     *  a build report's question offers the preparation's log, not a game run's) */
     static void remember(Context c, String n, String key, String report) {
         if (n == null || key == null || !key.matches("[0-9a-f]{32}")) return;
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^game: .*\\(([0-9A-Fa-f]{16})\\)").matcher(report == null ? "" : report);
+        String r = report == null ? "" : report;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^game: .*\\(([0-9A-Fa-f]{16})\\)").matcher(r);
         String tid = m.find() ? m.group(1) : "";
-        StringBuilder out = new StringBuilder(n + "|" + key + "|" + tid);
+        java.util.regex.Matcher k = java.util.regex.Pattern.compile("(?m)^category: ([a-z]+)$").matcher(r);
+        StringBuilder out = new StringBuilder(n + "|" + key + "|" + tid + "|" + (k.find() ? k.group(1) : ""));
         int kept = 1;
         for (String l : prefs(c).getString("reports", "").split("\n")) {
             if (l.isEmpty() || l.startsWith(n + "|") || kept >= KEEP) continue;
@@ -133,7 +136,7 @@ public final class FollowUp {
                     String[] f = byN.get(n);
                     if (f == null || seen.contains(n + ":" + id)) continue;
                     String title = o.optString("title"), text = o.optString("text");
-                    a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed()) show(a, n, f[1], f[2], id, title, text); });
+                    a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed()) show(a, n, f[1], f[2], f.length > 3 ? f[3] : null, id, title, text); });
                     shown[0] = true;
                     return;   // one at a time: the next one shows at a later start
                 }
@@ -143,8 +146,9 @@ public final class FollowUp {
         return byN.size();
     }
 
-    /** The question of report n: the owner's words, an answer box and "Attach the game's newest log" */
-    static void show(MainActivity a, String n, String key, String tid, String id, String title, String text) {
+    /** The question of report n: the owner's words, an answer box and "Attach the game's newest log" (a build report: the preparation's log, with the end of
+     *  the failed step's own log, Feedback.stepLog). category: the report's ("build", ...), null for one remembered by an app before 1.6.1 */
+    static void show(MainActivity a, String n, String key, String tid, String category, String id, String title, String text) {
         FollowUpJob.cancel(a, n);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text(t(a, "The developer has a question about your report #{}:").replace("{}", n) + "\n" + title);
@@ -155,9 +159,12 @@ public final class FollowUp {
         answer.setMinLines(2); answer.setMaxLines(6);
         answer.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         box.group(answer);
-        java.io.File log = tid.isEmpty() ? null : FeedbackFlow.lastLog(a, tid);
+        // an older report (no category kept) whose game was never played: its preparation's log
+        boolean build = Feedback.Kind.BUILD.key.equals(category) || category == null && !tid.isEmpty() && FeedbackFlow.lastLog(a, tid) == null;
+        java.io.File log = tid.isEmpty() ? null : build ? FeedbackFlow.buildLog(a, tid) : FeedbackFlow.lastLog(a, tid);
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
-        attach.setText(t(a, "Attach the game's newest log (without file names, folders or keys): play until the problem happens again first, then answer"));
+        attach.setText(t(a, build ? "Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped"
+                : "Attach the game's newest log (without file names, folders or keys): play until the problem happens again first, then answer"));
         attach.setChecked(true);
         if (log != null) box.group(attach);
         box.note(t(a, "Your answer is added to the public report on GitHub."));

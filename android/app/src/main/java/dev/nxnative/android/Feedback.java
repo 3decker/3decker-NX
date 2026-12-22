@@ -52,6 +52,90 @@ final class Feedback {
     /** 3DECKER-NX: as logExcerpt, within max characters (a smaller one when the Worker refused the first as too big; the crash header still kept) */
     static String logExcerpt(java.io.File log, int LOG_MAX) {
         if (log == null || !log.isFile()) return null;
+        // 3DECKER-NX (report #217): a build log whose newest run failed at a step carries the end of that step's own log (its traceback), which the summary
+        // log has not: the summary's excerpt gets the room that is left
+        String step = BUILD_LOG.matcher(log.getName()).matches() ? stepLog(log, Math.min(STEP_MAX, LOG_MAX / 3)) : null;
+        if (step != null) {
+            String sum = summaryExcerpt(log, LOG_MAX - step.length() - 2);
+            return sum == null ? step : sum + "\n\n" + step;
+        }
+        return summaryExcerpt(log, LOG_MAX);
+    }
+
+    /** A game's build log (BuildLog.file: &lt;title ID&gt;.log, the older &lt;title ID&gt;.1.log); a game's run logs are &lt;title ID&gt;-&lt;date&gt;.log */
+    private static final Pattern BUILD_LOG = Pattern.compile("[0-9A-Fa-f]{16}(?:\\.1)?\\.log");
+    /** Prepare's lines: the job's file (job.json; its logs/&lt;step&gt;.log beside it) and the step it failed at */
+    private static final Pattern JOB_LINE = Pattern.compile("prepare: job (.+?) \\((?:new|resumed[^)]*)\\), pack ");
+    private static final Pattern FAILED_AT = Pattern.compile("prepare: the job failed at (\\w+)");
+    private static final Pattern TRACEBACK = Pattern.compile("Traceback \\(most recent call last\\):");
+    /** A traceback's frame: its file's folders go (its name stays: it says which tool), so no folder of the phone is sent */
+    private static final Pattern PY_FRAME = Pattern.compile("File \"[^\"]*[/\\\\]([^\"/\\\\]+)\"");
+    /** The failed step's log: its last STEP_TAIL lines, its last traceback in full (up to STEP_TRACE lines) when it starts before them; at most STEP_MAX characters */
+    static final int STEP_TAIL = 40, STEP_TRACE = 80, STEP_MAX = 12_000;
+
+    /**
+     * 3DECKER-NX (report #217): for a build log (BuildLog) whose newest run failed at a step of the on-device job ("prepare: the job failed at rewrite"), the end
+     * of that step's own log (&lt;job folder&gt;/logs/&lt;step&gt;.log, where the tool's traceback is), cleaned as the rest of a report's log, within max characters.
+     * Null when the newest run did not fail at a step or that log is not there. The player could not attach Share build log's zip to a report
+     */
+    static String stepLog(java.io.File buildLog, int max) {
+        String text = tailText(buildLog, 256 << 10);
+        int s = text.lastIndexOf("[start] ");
+        String run = s < 0 ? text : text.substring(s);
+        java.util.regex.Matcher j = JOB_LINE.matcher(run), f = FAILED_AT.matcher(run);
+        String job = null, step = null;
+        while (j.find()) job = j.group(1);
+        while (f.find()) step = f.group(1);
+        if (job == null || step == null) return null;
+        java.io.File dir = new java.io.File(job).getParentFile();
+        java.io.File sl = dir == null ? null : new java.io.File(new java.io.File(dir, "logs"), step + ".log");
+        if (sl == null || !sl.isFile()) return null;
+        String t = tailText(sl, 512 << 10);
+        if (t.isEmpty()) return null;
+        java.util.List<String> lines = new java.util.ArrayList<>(java.util.Arrays.asList(t.split("\r?\n", -1)));
+        if (sl.length() > (512 << 10) && !lines.isEmpty()) lines.remove(0);   // a line cut by the read
+        while (!lines.isEmpty() && lines.get(lines.size() - 1).trim().isEmpty()) lines.remove(lines.size() - 1);
+        int n = lines.size(), from = Math.max(0, n - STEP_TAIL), tb = -1;
+        for (int i = n - 1; i >= 0; i--) if (TRACEBACK.matcher(lines.get(i)).find()) { tb = i; break; }
+        StringBuilder trace = new StringBuilder(), end = new StringBuilder();
+        if (tb >= 0 && tb < from) {
+            int to = Math.min(from, tb + STEP_TRACE);
+            for (int i = tb; i < to; i++) cleanIndented(lines.get(i), trace);
+            if (to < from) trace.append("… (").append(from - to).append(" lines not sent) …\n");
+        } else if (from > 0) trace.append("… (").append(from).append(" lines not sent) …\n");
+        for (int i = from; i < n; i++) cleanIndented(lines.get(i), end);
+        String head = "… (the end of logs/" + step + ".log, the step that stopped) …\n";
+        int room = max - head.length();
+        if (room <= 0) return null;
+        String tr = trace.toString();
+        if (tr.length() > room / 2) { int cut = tr.lastIndexOf('\n', room / 2 - 1); tr = cut > 0 ? tr.substring(0, cut + 1) : ""; }
+        String out = head + tr + cutTail(end.toString(), room - tr.length());
+        return out.trim();
+    }
+
+    /** A step log's line cleaned as clean does, with its indent kept (a traceback reads by it) and a traceback frame's file without its folders */
+    private static void cleanIndented(String l, StringBuilder out) {
+        StringBuilder c = new StringBuilder();
+        clean(PY_FRAME.matcher(l).replaceAll("File \"$1\""), c);
+        if (c.length() == 0) return;
+        String in = l.substring(0, l.length() - l.replaceFirst("^\\s+", "").length()).replace('\t', ' ');
+        out.append(in.length() > 16 ? in.substring(0, 16) : in).append(c);
+    }
+
+    /** The last bytes of a file as text (as BuildLog.tail), "" when it cannot be read */
+    private static String tailText(java.io.File f, int bytes) {
+        try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(f, "r")) {
+            long len = r.length(), from = Math.max(0, len - bytes);
+            byte[] b = new byte[(int) (len - from)];
+            r.seek(from);
+            r.readFully(b);
+            return new String(b, StandardCharsets.UTF_8);
+        } catch (java.io.IOException | RuntimeException e) { return ""; }
+    }
+
+    /** logExcerpt's head and tail of one log, within LOG_MAX characters */
+    private static String summaryExcerpt(java.io.File log, int LOG_MAX) {
+        if (LOG_MAX <= 0) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0;
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines

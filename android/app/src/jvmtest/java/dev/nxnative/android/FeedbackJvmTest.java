@@ -71,6 +71,37 @@ public final class FeedbackJvmTest {
                     + " " + z.contains("[dm] boot 99") + " " + (npad == 12) + " " + z.contains("[… the 6 lines above repeat 399 more times]")
                     + " " + z.contains("[… the line above repeats 49 more times]") + " " + !z.contains("/storage") + " " + (z.length() <= Feedback.LOG_MAX)
                     + " " + (z.indexOf("useful one") < z.indexOf("useful two") && z.indexOf("useful two") < z.indexOf("useful red") && z.indexOf("useful red") < z.indexOf("useful three")));
+            // report #217: a build log whose run failed at a step carries the end of that step's log (logs/rewrite.log), its traceback in full, without folders
+            java.io.File root = java.nio.file.Files.createTempDirectory("buildlog").toFile();
+            java.io.File work = new java.io.File(root, "My Games/0100BF500207C000-work/ondevice"), logs = new java.io.File(work, "logs"), bl = new java.io.File(root, "build-logs");
+            logs.mkdirs(); bl.mkdirs();
+            String run = "2026-12-21 20:09:34.056 [start] build of Bloodstained (0100BF500207C000), 3decker-nx-1.6.0, engine native\n"
+                    + "2026-12-21 20:09:54.198 prepare: job " + new java.io.File(work, "job.json").getPath() + " (new), pack " + root.getPath() + "/My Games/pack\n"
+                    + "2026-12-21 20:17:27.771 prepare: the job failed at rewrite: Converting the game's code stopped on a bug in the app's tools (AssertionError)\n"
+                    + "2026-12-21 20:17:27.824 [end] failed (tool_stopped): Converting the game's code stopped (after 7 min 53 s)\n";
+            java.io.File summary = new java.io.File(bl, "0100BF500207C000.log");
+            java.nio.file.Files.write(summary.toPath(), ("2026-12-20 10:00:00.000 [start] older run\n2026-12-20 10:00:01.000 prepare: job /nowhere/job.json (new), pack x\n" + run).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder rw = new StringBuilder("rewrite: start\n");
+            for (int i = 0; i < 300; i++) rw.append("  main: block ").append(i).append(" ok\n");
+            rw.append("Traceback (most recent call last):\n  File \"/data/user/0/dev.x/files/kit/dm/tools/patch_nso.py\", line 812, in <module>\n    main()\n"
+                    + "  File \"/data/user/0/dev.x/files/kit/dm/tools/patch_nso.py\", line 640, in main\n    assert got == want, (hex(got), hex(want))\nAssertionError: ('0x1f00', '0x1f04')\n");
+            for (int i = 0; i < 60; i++) rw.append("  cleanup ").append(i).append('\n');
+            rw.append("Error: patch_nso.py exit code 1 on main /storage/emulated/0/My Games/Bloodstained.nsp\n");
+            java.nio.file.Files.write(new java.io.File(logs, "rewrite.log").toPath(), rw.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String b = Feedback.logExcerpt(summary), st = Feedback.stepLog(summary, Feedback.STEP_MAX);
+            System.out.println("steplog\t" + (st != null && b.endsWith(st)) + " " + b.contains("the end of logs/rewrite.log") + " " + b.contains("Traceback (most recent call last):")
+                    + " " + b.contains("File \"patch_nso.py\", line 640, in main") + " " + b.contains("AssertionError: ('0x1f00', '0x1f04')") + " " + b.contains("cleanup 59")
+                    + " " + !b.contains("block 10 ok") + " " + !b.contains("/data/") + " " + !b.contains("/storage") + " " + !b.contains("My Games") + " " + !b.contains("Bloodstained.nsp")
+                    + " " + b.startsWith("2026-12-20 10:00:00.000 [start] older run") + " " + (b.length() <= Feedback.LOG_MAX)
+                    + " " + (Feedback.logExcerpt(summary, 16_000).length() <= 16_000 && Feedback.logExcerpt(summary, 16_000).contains("AssertionError: ('0x1f00'")));
+            java.io.File gameLog = new java.io.File(bl, "0100BF500207C000-20261221-201000.log");   // a run log of the same game: no step's log
+            java.nio.file.Files.write(gameLog.toPath(), run.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            java.nio.file.Files.write(new java.io.File(bl, "0100BF500207C001.log").toPath(), run.replace("failed at rewrite", "failed at split").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            java.nio.file.Files.write(new java.io.File(bl, "0100BF500207C002.log").toPath(), (run + "2026-12-22 08:00:00.000 [start] build again\n2026-12-22 08:00:01.000 prepare: job "
+                    + new java.io.File(work, "job.json").getPath() + " (resumed, it was failed), pack x\n2026-12-22 08:09:00.000 [end] done\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            System.out.println("stepnone\t" + !Feedback.logExcerpt(gameLog).contains("logs/rewrite.log") + " " + (Feedback.stepLog(new java.io.File(bl, "0100BF500207C001.log"), 9000) == null)
+                    + " " + (Feedback.stepLog(new java.io.File(bl, "0100BF500207C002.log"), 9000) == null));
+            for (java.io.File gone : new java.io.File[] {new java.io.File(logs, "rewrite.log"), summary, gameLog, new java.io.File(bl, "0100BF500207C001.log"), new java.io.File(bl, "0100BF500207C002.log")}) gone.delete();
             System.out.println("sendlog\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a\nb").endsWith(",\"log\":\"a\\nb\"}"));
         } catch (java.io.IOException e) { throw new RuntimeException(e); }
     }
