@@ -3167,6 +3167,18 @@ Custom ({} button moved)	Personalizado ({} botão movido)
 Mods & Cheats	Mods e trapaças
 Rumble on, buttons as in Settings	Vibração ativada, botões como nas Configurações
 Rumble off, buttons as in Settings	Vibração desativada, botões como nas Configurações
+{} on	{}: ativado
+{} off	{}: desativado
+{} cap	Limite de {}
+Dynamic resolution {}	Resolução dinâmica {}
+or	ou
+Handheld (default)	Portátil (padrão)
+Docked (default)	Dock (padrão)
+0.5x (default)	0.5x (padrão)
+0.75x (default)	0.75x (padrão)
+1.25x (default)	1.25x (padrão)
+1.5x (default)	1.5x (padrão)
+2x (default)	2x (padrão)
 1x (default)	1x (padrão)
 A .zip or a save folder	Um .zip ou uma pasta de salvamento
 Backed up first; the game starts from the beginning	Faz backup antes; o jogo começa do início

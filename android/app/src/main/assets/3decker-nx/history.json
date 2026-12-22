@@ -2163,6 +2163,23 @@
    "area": "app"
   },
   {
+   "id": "1.6.1-app-pagina-juego-idioma",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La página de cada juego ya no mezcla inglés: la tarjeta de recomendados («Devolución de memoria más segura: activado»), «4.0.0 o 4.0.1» y los valores «(predeterminado)» salen en tu idioma.",
+    "pt": "A página de cada jogo não mistura mais inglês: o cartão de recomendados («…: ativado»), «4.0.0 ou 4.0.1» e os valores «(padrão)» aparecem no seu idioma.",
+    "en": "Each game's page no longer mixes in English: the recommended card, \"4.0.0 or 4.0.1\" and the \"(default)\" values show in your language."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.1-app-menus-del-juego-iguales",
    "version": "1.6.1",
    "date": "-",

@@ -434,10 +434,10 @@ public final class Prefs {
         String n = recName(c, titleId, setting, v);
         if (v.equals("on") || v.equals("off")) {
             String what = setting.equals(Recommend.HOLD60) ? "Hold 60" : setting.startsWith(Recommend.OPTION) ? optionLabel(titleId, setting) : Recommend.label(setting);
-            return what + " " + v;
+            return dev.peanuts.ui.Lang.any(c, v.equals("on") ? "{} on" : "{} off").replace("{}", dev.peanuts.ui.Lang.any(c, what));   // in the app's language: the card shows the line as it is
         }
-        if (setting.equals(Recommend.FPS_CAP)) return n + " cap";
-        if (setting.equals(Recommend.DRS)) return "Dynamic resolution " + n;
+        if (setting.equals(Recommend.FPS_CAP)) return dev.peanuts.ui.Lang.any(c, "{} cap").replace("{}", n);
+        if (setting.equals(Recommend.DRS)) return dev.peanuts.ui.Lang.any(c, "Dynamic resolution {}").replace("{}", dev.peanuts.ui.Lang.any(c, n));
         return n;
     }
     private static String optionLabel(String titleId, String setting) {

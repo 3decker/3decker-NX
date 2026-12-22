@@ -109,7 +109,7 @@ public final class GameAbout {
         card.addView(Ui.text(a, "About this game", 15, R.color.bn_text, 700));
 
         String made = madeFor(id);
-        if (made != null) Ui.add(card, line(a, "Made for: " + made), 8);
+        if (made != null) Ui.add(card, line(a, "Made for: " + made.replace(" or ", " " + dev.peanuts.ui.Lang.any(a, "or") + " ")), 8);   // the "or" between versions in the app's language
         TextView yours = Ui.add(card, line(a, ""), 4);
         TextView wrong = Ui.add(card, Ui.small(a, ""), 2);
         yours.setVisibility(View.GONE);
