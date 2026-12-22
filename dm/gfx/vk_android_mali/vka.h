@@ -160,6 +160,7 @@ typedef struct {
         char driver_name[256], driver_info[256];
     } drv;
     int astc_ldr; uint32_t astc_caps;               // M9C-B: textureCompressionASTC_LDR and VKA_ASTC_{4X4,6X6,8X8} format support bitmask
+    int bc_native;                                  // 3DECKER-NX: textureCompressionBC (a PowerVR may have it, Mali has not): BCn decode only where this is 0 or on Arm (vka_bc_emulate)
     int mali_policy; int mali_policy_auto;          // M10B-3: 0=Compatibility, 1=Balanced, 2=Performance
     int clip_dist;                                  // IC-G19: physical+logical shaderClipDistance enabled && maxClipDistances > 0
     int clip_emu;                                   // IC-G19: immutable per-device ClipDistance emulation policy (1 only when !clip_dist && DM_VK_MALI_CLIP_EMU=1)
@@ -174,6 +175,9 @@ typedef struct {
     int tl_host;                                    // the GPU signals no timeline: submissions get fences and the host signals their values (vka_dev.c "Host-signalled timelines")
 } vka_dev;
 extern vka_dev V;
+// 3DECKER-NX: whether BCn textures are decoded (vka_tex.c fmt_of_slow, img_create_; the ASTC re-encode): on an Arm GPU and in the staging mode as before, and on any
+// other GPU (PowerVR in a Google Pixel 10) whose driver has no textureCompressionBC. A GPU with BC samples it as it is
+static inline int vka_bc_emulate(void) { return V.mali_staging || V.drv.is_arm_gpu || !V.bc_native; }
 // Custom GPU drivers (vka_driver.c): DM_VK_DRIVER=<folder with meta.json, or a .so> loads that driver through libadrenotools (restart only); unset, empty or "system" = the
 // system libvulkan.so. vka_driver_open returns the libvulkan handle (NULL = use the system one); vka_driver_tag is a file-name-safe name of the custom driver in use, NULL for the system's
 void *vka_driver_open(void);
