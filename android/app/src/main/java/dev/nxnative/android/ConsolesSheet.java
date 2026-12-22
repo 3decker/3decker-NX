@@ -92,7 +92,7 @@ final class ConsolesSheet {
         Shown(MainActivity a, Runnable settings) {
             this.a = a;
             d = new Dialog(a);
-            switch1 = new Console("Switch 1", R.drawable.ic_switch2, CORAL, true, () -> {}, a::addGame, settings);
+            switch1 = new Console("Switch 1", R.drawable.ic_switch1, CORAL, true, () -> {}, a::addGame, settings);
             consoles.add(switch1);
             if (S2.present()) consoles.add(switch2 = new Console("Switch 2", R.drawable.ic_switch2, 0xFF7AB4FF, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.SWITCH2, () -> S2.open(a)), () -> ConsoleIntro.open(a, ConsoleIntro.SWITCH2, () -> S2.open(a)), null));
