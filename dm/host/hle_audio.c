@@ -169,20 +169,28 @@ uint64_t dm_audio_render_calls(void) { return atomic_load_explicit(&g_render_cal
 enum { FEED_RING = 8192, FEED_MIN_BURST = 480, FEED_CHUNK = 240, FEED_MAXCH = 8 };
 struct aa_out { AAudioStream *s; aout *a; int rate, ch; nx_rs rs; int16_t *scratch; uint32_t scratch_frames; _Atomic int lost;
                 int16_t *ring; uint32_t target; _Atomic uint32_t rh, rt; pthread_t ft; _Atomic int frun; int fon; };   // the ring, in frames of 48 kHz at the device's channels
+// DM_AUDIO_FEED_LOOK_US=<us> (at a stream's start; default 1500, 500 to 4000): the feeder's look period while the ring is full or the game has nothing queued. Longer wakes
+// the feeder less (power); the ring keeps 5 ms past a burst, so it stays under that. An A/B switch: a longer period may let the callback come up short (underruns)
+static useconds_t feed_look_us(void) {
+    const char *e = getenv("DM_AUDIO_FEED_LOOK_US"); int us = e && *e ? atoi(e) : 1500;
+    return (useconds_t)(us < 500 ? 500 : us > 4000 ? 4000 : us);
+}
 static void *aa_feeder(void *p) {
     struct aa_out *o = p; aout *a = o->a; int16_t tmp[FEED_CHUNK * FEED_MAXCH];
     dm_host_helper_qos(PLAT_QOS_USER_INTERACTIVE);
+    const useconds_t look = feed_look_us();
+    if (look != 1500) LOG("audio #%d feeder: looks every %u us (DM_AUDIO_FEED_LOOK_US)", a->id, (unsigned)look);
     while (atomic_load_explicit(&o->frun, memory_order_acquire)) {
         uint32_t rt = atomic_load_explicit(&o->rt, memory_order_relaxed), rh = atomic_load_explicit(&o->rh, memory_order_acquire), fill = rt - rh;
         if (fill < o->target) {
             uint32_t n = o->target - fill; if (n > FEED_CHUNK) n = FEED_CHUNK;
             n = (uint32_t)(pull_device_x(a, (uint8_t *)tmp, (uint64_t)n * 2 * o->ch, 0) / (2u * o->ch));   // what the game has queued, no silence
-            if (!n) { usleep(1500); continue; }
+            if (!n) { usleep(look); continue; }
             for (uint32_t i = 0; i < n; i++) memcpy(o->ring + (size_t)((rt + i) & (FEED_RING - 1)) * o->ch, tmp + (size_t)i * o->ch, 2u * o->ch);
             atomic_store_explicit(&o->rt, rt + n, memory_order_release);
             if (fill + n < o->target) { usleep(500); continue; }   // the queue gave less than asked: look again soon
         }
-        usleep(1500);
+        usleep(look);
     }
     return NULL;
 }
