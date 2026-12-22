@@ -875,10 +875,15 @@ static void ft_add(const tex_t *t) {
     vksx_insert(&g_ftix, (uint32_t)(g_nft - 1), ft_lo(g_nft - 1), ft_lo(g_nft - 1) + t->L.size);
     pthread_mutex_unlock(&g_ft_mu);
 }
-static void ft_del(uint64_t serial) {
-    if (!serial) return;   // (any mode: an entry registered before a live change of DM_VK_TEX_FOLLOW goes too)
+// t's entry leaves, once its serial has ended (mtl_tex_release: not when t is a copy of a texture object still in use). Found by its address through g_ftix: a game may give up
+// many textures a frame. From Peanuts PR #3689
+static void ft_del(const tex_t *t) {
+    if (t->magic != MAGIC('T', 'E', 'X', 0) || !t->serial || !t->mem) return;   // (any mode: an entry registered before a live change of DM_VK_TEX_FOLLOW goes too)
     pthread_mutex_lock(&g_ft_mu);
-    for (size_t i = 0; i < g_nft; i++) if (g_ft[i].t.serial == serial) { ft_remove(i); break; }
+    if (g_nft) {
+        vksx_query(&g_ftix, (uint64_t)(uintptr_t)t->mem, (uint64_t)(uintptr_t)t->mem + t->L.size, (uint32_t)g_nft, g_ftbits);
+        for (int i = vksx_prev(g_ftbits, (int)g_nft - 1); i >= 0; i = vksx_prev(g_ftbits, i - 1)) if (g_ft[i].t.serial == t->serial) { ft_remove((size_t)i); break; }
+    }
     pthread_mutex_unlock(&g_ft_mu);
 }
 // Profile tex_dirty_upload: Tears of the Kingdom fills some textures from the CPU after creating them and publishes them with no NVN flush at all (os::FlushDataCache runs
@@ -1003,7 +1008,9 @@ NVN(nvnTextureInitialize, NVNboolean, NVNtexture *t, const NVNtextureBuilder *b)
     const tex_builder_t *s = (const tex_builder_t *)b; tex_t *o = TX(t);
     // Re-initializing a texture object that is still live (without a Finalize first): release the host texture of the old serial first. SMBW re-initializes its transient render targets on the same object every frame and never Finalizes them;
     //   previously every init created a new private MTLTexture and the old one stayed in the serial table forever, so GPU memory grew about 13 MB per frame (killed by the memory watchdog at 24 GB)
-    if (o->magic == MAGIC('T', 'E', 'X', 0) && o->serial) { static uint64_t n; if (!n++) LOG("[nvn] TextureInitialize on a texture object that is still live (no Finalize): releasing the old host texture (first case ser=%llu)", (unsigned long long)o->serial); nvn_gl_tex_release(o->serial); mtl_tex_release(o); }   // PEANUTS: nvn_gl_tex_release (GL interop)
+    // Its entry in the list of registered textures (ft_add) goes with it: DRAGON BALL: Sparking! ZERO's list grew from 2,900 to 81,500 dead entries in a session, and every flush
+    //   walked the ones over its range, so the game slowed down match after match (Peanuts PR #3689)
+    if (o->magic == MAGIC('T', 'E', 'X', 0) && o->serial) { static uint64_t n; if (!n++) LOG("[nvn] TextureInitialize on a texture object that is still live (no Finalize): releasing the old host texture (first case ser=%llu)", (unsigned long long)o->serial); nvn_gl_tex_release(o->serial); if (mtl_tex_release(o)) ft_del(o); }   // PEANUTS: nvn_gl_tex_release (GL interop)
     memset(o, 0, sizeof *o);
     o->magic = MAGIC('T', 'E', 'X', 0); o->d = s->d; o->pool = s->pool; o->off = s->off;
     o->has_layout = s->has_layout; memcpy(o->layout, s->layout, 8); o->set_swz = s->set_swz; o->stencil = s->stencil; o->swz = s->swz;
@@ -1043,7 +1050,7 @@ NVN(nvnTextureInitialize, NVNboolean, NVNtexture *t, const NVNtextureBuilder *b)
     ft_add(o);
     return 1;
 }
-NVN(nvnTextureFinalize, void, NVNtexture *t) { ft_del(TX(t)->serial); nvn_gl_tex_release(TX(t)->serial); mtl_tex_release(TX(t)); TX(t)->magic = 0; }   // PEANUTS: nvn_gl_tex_release (GL interop)
+NVN(nvnTextureFinalize, void, NVNtexture *t) { nvn_gl_tex_release(TX(t)->serial); if (mtl_tex_release(TX(t))) ft_del(TX(t)); TX(t)->magic = 0; }   // PEANUTS: nvn_gl_tex_release (GL interop)
 NVN(nvnTextureGetFlags, NVNtextureFlags, const NVNtexture *t) { return (NVNtextureFlags)CTX(t)->d.flags; }
 NVN(nvnTextureGetWidth, int, const NVNtexture *t) { return (int)CTX(t)->d.width; }
 NVN(nvnTextureGetHeight, int, const NVNtexture *t) { return (int)CTX(t)->d.height; }
@@ -1346,11 +1353,11 @@ NVN_NOPROTO(nvnSyncCreateGLSync, int32_t, const NVNsync *s, uint64_t *glsync) {
 // PEANUTS end
 NVN(nvnSyncSetDebugLabel, void, NVNsync *s, const char *l) { (void)s; (void)l; }
 // Fence = "all commands previously submitted to the queue have completed": record the fence value of the most recent submit
+static void sync_poll_forget(const void *s);   // (nvnSyncWait's polls on syncs never fenced, below)
 NVN(nvnQueueFenceSync, void, NVNqueue *q, NVNsync *s, NVNsyncCondition c, int f) {
     if (sync_low("nvnQueueFenceSync", s, 0, (uint64_t)__builtin_return_address(0))) return;   // PEANUTS(upstream-candidate): a NULL sync is not written
-    (void)q; (void)c; (void)f; ((sync_t *)s)->fenced = 1; ((sync_t *)s)->fence = mtl_last_fence();
+    (void)q; (void)c; (void)f; ((sync_t *)s)->fenced = 1; ((sync_t *)s)->fence = mtl_last_fence(); sync_poll_forget(s);
 }
-// A sync object that was never fenced waits until timeout, as on a real device; a fenced one is released only after the GPU has actually completed up to that fence value
 // A GPU-side wait on a sync: the host has a single Metal queue that executes submissions in order, so commands before the fence are always done first and nothing needs waiting. A sync not fenced yet (fenced later by another thread) is not waited for here; logged once
 // The Android replay (vka_worker.c) orders the queue's later work after the fence's submission; a sync not fenced yet passes at once, as a snapshot of nothing to wait for (the
 // SDK's semantics: DRAGON BALL Sparking! ZERO waits on its own queue before that queue's first fence of the sync, upstream 9b69d27d)
@@ -1378,12 +1385,35 @@ NVN(nvnCommandBufferResolveDepthBuffer, void, NVNcommandBuffer *c) { (void)c; st
 NVN_NOPROTO(nvnCommandBufferSetStencilCullCriteria, void, NVNcommandBuffer *c, int func, int ref) { (void)c; (void)func; (void)ref; }
 static _Atomic uint64_t g_sync_ns;
 // SyncWait's answers by kind, and QueueFinish calls, for diagnostics (vka_draw.c, DM_VK_DISP_OBJ): [0] already signaled, [1] satisfied after a wait, [2] timed out on a fenced
-// sync, [3] a sync never fenced (already signaled at once), [4] QueueFinish   // PEANUTS(upstream-candidate)
+// sync, [3] a sync never fenced (answered at once), [4] QueueFinish   // PEANUTS(upstream-candidate)
 _Atomic uint64_t nvn_sync_wait_n[5];
+// A fenced sync is released only once the GPU has completed up to its fence value. One never fenced has no value to wait for, and the timeout tells the two callers apart
+// (Peanuts PR #3685):
+// - a poll (timeout 0) asks whether the work behind the sync is done, and another thread may be about to submit and fence it: not yet. Little Nightmares II's render thread
+//   polls the fence of a GPU readback so, and on "signaled" locked its staging buffer before the RHI thread had given it memory (a null read; upstream issue #2503)
+// - a wait (any other timeout) is answered at once as signaled, not after the timeout: DOOM (2016) 1.4.1 waits on such a sync before its first frame (upstream #1144)
+// 3DECKER-NX: No Man's Sky polls (timeout 0) its new syncs before its first frame until they read as done, and nothing fences them first (its README, "Startup hang"). So a
+// poll answers "not yet" only for SYNC_POLL_GRACE_NS after the first poll of that sync; past it the sync reads as signaled until it is fenced. By address, in a small table
+// (a collision restarts the time); a fence takes its entry out (sync_poll_forget)
+enum { SYNC_POLL_SLOTS = 64 };
+#define SYNC_POLL_GRACE_NS 500000000ull
+static struct { _Atomic uintptr_t s; _Atomic uint64_t t0; } g_sync_poll[SYNC_POLL_SLOTS];
+static unsigned sync_poll_slot(const void *s) { return (unsigned)(((uintptr_t)s >> 3) * 0x9E3779B1u) >> 26; }
+static void sync_poll_forget(const void *s) { unsigned h = sync_poll_slot(s); if (atomic_load_explicit(&g_sync_poll[h].s, memory_order_relaxed) == (uintptr_t)s) atomic_store_explicit(&g_sync_poll[h].s, 0, memory_order_relaxed); }
+static NVNsyncWaitResult sync_poll_unfenced(const void *s) {
+    unsigned h = sync_poll_slot(s); uint64_t now = now_ns();
+    if (atomic_load_explicit(&g_sync_poll[h].s, memory_order_relaxed) != (uintptr_t)s) {
+        atomic_store_explicit(&g_sync_poll[h].t0, now, memory_order_relaxed); atomic_store_explicit(&g_sync_poll[h].s, (uintptr_t)s, memory_order_relaxed);
+        return NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;
+    }
+    if (now - atomic_load_explicit(&g_sync_poll[h].t0, memory_order_relaxed) < SYNC_POLL_GRACE_NS) return NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;
+    static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("[nvn] SyncWait: a sync polled for %llu ms and never fenced now reads as signaled (later cases not logged)", SYNC_POLL_GRACE_NS / 1000000);
+    return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;
+}
 NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     if (sync_low("nvnSyncWait", s, 2, (uint64_t)__builtin_return_address(0))) return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;   // PEANUTS(upstream-candidate): a NULL sync is already signaled
     const sync_t *o = (const sync_t *)s;
-    if (!o->fenced) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED; }   // PEANUTS(upstream-candidate)
+    if (!o->fenced) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); return timeout ? NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED : sync_poll_unfenced(o); }   // PEANUTS(upstream-candidate)
     if (o->fenced == 3) return nvn_gl_sync_wait(o->fence, timeout) ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;   // PEANUTS: a GL fence (GL interop)
     int (*w)(uint64_t, uint64_t) = o->fenced == 2 ? mtl_wait_acq : mtl_wait;
     if (w(o->fence, 0)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[0], 1, memory_order_relaxed); return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED; }

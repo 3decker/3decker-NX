@@ -717,6 +717,7 @@ DM_VK_IND_PEEK_LINES	developer	Diagnostics			text			both
 DM_VK_INSTANCE	advanced	Performance	Instanced draws		toggle			game		Game settings > Instanced draws					
 DM_VK_INSTANCE_FAST	developer	Diagnostics			text			both							
 DM_VK_KGSL_FILTER	developer	Graphics			text			both							
+DM_VK_KGSL_PRIO	developer	Graphics			text		1 on Turnip with an Adreno 8xx, else 0 (the kernel's choice)	both							
 DM_VK_KIRBY_PROBE_SHOT	developer	Diagnostics			text			both							
 DM_VK_KIRBY_TILE_LIGHTS	developer	Diagnostics			text			both							
 DM_VK_LAYER	advanced	Graphics	Shaders while playing		toggle			game		Game settings > Shaders while playing					

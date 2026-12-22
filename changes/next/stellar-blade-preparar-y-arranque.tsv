@@ -1,0 +1,10 @@
+games	0400341027E14000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+reports	285
+es	Preparar ya no se detiene en «Buscando los shaders» por los shaders de trazado de rayos, y el juego ya no se detiene al reservar su memoria al arrancar. Prepáralo de nuevo. Sigue siendo experimental.
+pt	Preparar não para mais em «Procurando os shaders» por causa dos shaders de traçado de raios, e o jogo não para mais ao reservar sua memória ao iniciar. Prepare-o de novo. Continua experimental.
+en	Prepare no longer stops at "Finding the shaders" on the ray-tracing shaders, and the game no longer stops while reserving its memory at start-up. Prepare it again. Still experimental.
+source	crash-1222 56db63551 (LSLG ray records, NVN2 in LSLG, Try anyway), 0f4ae4b77 (ue_region SageVirtualAddressSpaceSize + b thunks)

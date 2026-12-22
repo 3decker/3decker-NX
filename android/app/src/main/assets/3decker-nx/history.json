@@ -1917,6 +1917,113 @@
  },
  "entries": [
   {
+   "id": "1.6.3-stellar-blade-preparar-y-arranque",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [
+    "0400341027E14000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya no se detiene en «Buscando los shaders» por los shaders de trazado de rayos, y el juego ya no se detiene al reservar su memoria al arrancar. Prepáralo de nuevo. Sigue siendo experimental.",
+    "pt": "Preparar não para mais em «Procurando os shaders» por causa dos shaders de traçado de raios, e o jogo não para mais ao reservar sua memória ao iniciar. Prepare-o de novo. Continua experimental.",
+    "en": "Prepare no longer stops at \"Finding the shaders\" on the ray-tracing shaders, and the game no longer stops while reserving its memory at start-up. Prepare it again. Still experimental."
+   },
+   "area": "juego",
+   "reports": [
+    285
+   ]
+  },
+  {
+   "id": "1.6.3-prioridad-gpu-adreno-8xx",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "Con Turnip en una Adreno 8xx, el trabajo del juego en la GPU tiene ahora la prioridad más alta: bajar la barra de notificaciones, hacer una captura o grabar la pantalla ya no lo interrumpe a mitad, lo que podía cerrar el juego con un error de la GPU.",
+    "pt": "Com Turnip em uma Adreno 8xx, o trabalho do jogo na GPU agora tem a prioridade mais alta: abrir a barra de notificações, tirar uma captura ou gravar a tela não o interrompe mais no meio, o que podia fechar o jogo com um erro da GPU.",
+    "en": "With Turnip on an Adreno 8xx, the game's GPU work now has the highest priority: pulling down the notification shade, taking a screenshot or recording the screen no longer interrupts it half way, which could close the game with a GPU error."
+   },
+   "area": "drivers",
+   "driver": "Turnip",
+   "reports": [
+    187,
+    199
+   ]
+  },
+  {
+   "id": "1.6.3-nsmbud-devolucion-memoria",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción «Devolución de memoria más segura», encendida, contra el cierre poco frecuente al terminar un nivel. Es la misma que arregló el cierre de Mario Kart 8 Deluxe.",
+    "pt": "Nova opção «Devolução de memória mais segura», ligada, contra o fechamento raro ao terminar uma fase. É a mesma que corrigiu o fechamento de Mario Kart 8 Deluxe.",
+    "en": "New Safer memory give-back option, on, against the rare close when a level ends. It is the same one that fixed Mario Kart 8 Deluxe's close."
+   },
+   "area": "juego",
+   "reports": [
+    279,
+    147
+   ]
+  },
+  {
+   "id": "1.6.3-lista-texturas-crece",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos que vuelven a crear sus texturas sin liberarlas ya no acumulan una lista cada vez más larga: ya no se vuelven más lentos partida tras partida en sesiones largas.",
+    "pt": "Os jogos que recriam suas texturas sem liberá-las não acumulam mais uma lista cada vez maior: não ficam mais lentos partida após partida em sessões longas.",
+    "en": "Games that create their textures again without releasing them no longer build up an ever longer list: they no longer slow down match after match in long sessions."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.6.3-espera-sincronizacion-sin-senal",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos con Unreal Engine se cerraban al cargar ciertas zonas porque leían el resultado de la GPU antes de que estuviera listo. Ahora se les responde «todavía no» hasta que ese trabajo se envía de verdad.",
+    "pt": "Alguns jogos com Unreal Engine fechavam ao carregar certas áreas porque liam o resultado da GPU antes de ele estar pronto. Agora eles recebem «ainda não» até que esse trabalho seja enviado de verdade.",
+    "en": "Some Unreal Engine games closed while loading certain areas because they read the GPU's result before it was ready. They are now told \"not yet\" until that work is really sent."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.3-app-r8-apk-mas-chica",
    "version": "1.6.3",
    "date": "-",
@@ -1981,6 +2088,23 @@
     "es": "Ahora puedes cambiar de consola deslizando hacia los lados en Todas las consolas. El orden de las consolas se elige en Orden de las consolas, al final de la página; con TalkBack, las acciones Consola siguiente y Consola anterior hacen lo mismo.",
     "pt": "Agora você pode trocar de console deslizando para os lados em Todos os consoles. A ordem dos consoles se escolhe em Ordem dos consoles, no fim da página; com o TalkBack, as ações Próximo console e Console anterior fazem o mesmo.",
     "en": "You can now change console by swiping sideways in All consoles. The order of the consoles is chosen in Console order, at the end of the page; with TalkBack, the Next console and Previous console actions do the same."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.6.3-app-consolas-todas-visible",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En el menú Consolas, una tarjeta sola en la última fila (como Todas las consolas) ya no queda invisible.",
+    "pt": "No menu Consoles, um cartão sozinho na última fileira (como Todos os consoles) não fica mais invisível.",
+    "en": "In the Consoles menu, a card alone on the last row (such as All consoles) is no longer invisible."
    },
    "area": "app"
   },

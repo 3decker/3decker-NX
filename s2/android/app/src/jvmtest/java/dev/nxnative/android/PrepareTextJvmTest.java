@@ -56,6 +56,9 @@ public final class PrepareTextJvmTest {
         f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] cannot publish a complete shader survey: 2 unreadable file(s), first: a.pak: bad", log, false);
         plain(f.text, "unreadable files");
         check(f.fix.equals(PrepareText.FIX_ANYWAY) && f.text.contains("could not be read") && f.text.contains("Try anyway"), "unreadable files: Try anyway: " + f.text);
+        f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] /ue_shaders/ShaderArchive-Global-SF_GLSL_SAGE.ushaderbytecode: shader 1084 is neither an LSLG record nor an NVN2 one", log, false);
+        plain(f.text, "unknown shader record");
+        check(f.fix.equals(PrepareText.FIX_ANYWAY) && f.text.contains("Try anyway") && f.detail.contains("shader 1084"), "unknown shader record: Try anyway: " + f.text);
         f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] archive decoder service exited or sent an incomplete reply on a 256 → 259 byte stream", log, false);
         plain(f.text, "decoder exit");
         check(f.fix.equals(PrepareText.FIX_ANYWAY) && f.text.contains("decoder") && f.text.contains("Try anyway") && f.detail.contains("256 → 259"), "decoder exit: Retry or Try anyway: " + f.text);

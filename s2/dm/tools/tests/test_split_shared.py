@@ -431,6 +431,46 @@ class PrepareShared(unittest.TestCase):
             with self.subTest(fr=fr, size=len(raw)), self.assertRaises(SystemExit):
                 split.ue_record('Global', 3, fr, raw)
 
+    def test_ue4_lslg_ray_shaders_are_left_out(self):
+        # Unreal Engine 4.26's SF_GLSL_SAGE global archive (Stellar Blade): ray shaders keep the LSLG wrapper, tag S3/S2/S1, one or two NVN2 ray modules each
+        def ray_ctl(ncode):
+            ctl = bytearray(0x68 + 8 + 16)
+            ctl[:8] = uepak.CTL_NVN2
+            ctl[0x56] = 8
+            struct.pack_into('<III', ctl, 0x5c, 8, 0x68, ncode)
+            return bytes(ctl)
+        def rt(tag, *codes):
+            ctls = b''.join(ray_ctl(len(c)) for c in codes)
+            return b'LSLG' + tag + b'\0\0' + inline(b''.join(codes)) + inline(ctls) + bytes(12)
+        hit = rt(b'S1', b'\1' * 64, b'\2' * 32)
+        self.assertEqual([len(c) for _, c in uepak.lslg_rt_records(hit)], [64, 32])
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertIsNone(split.ue_record('/ue_shaders/Global', 1084, 8, hit))
+            self.assertIsNone(split.ue_record('/ue_shaders/Global', 1085, 6, rt(b'S3', b'\3' * 16)))
+        self.assertRegex(log.getvalue(), r'shader 1084: unsupported LSLG ray hit group shader \(frequency 8, 2 module\(s\)\), left out')
+        self.assertIn('shader 1085: unsupported LSLG ray generation shader', log.getvalue())
+        # The frequency and the module ranges must hold
+        for fr, raw in [(7, hit), (8, hit[:-40]), (8, hit.replace(uepak.CTL_NVN2, b'\0' * 8, 1))]:
+            with self.subTest(fr=fr, size=len(raw)), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                split.ue_record('/ue_shaders/Global', 1084, fr, raw)
+
+    def test_ue4_tagged_nvn2_records_use_ue4_frequencies(self):
+        hull = b'LSLGSH' + sage(0, struct.pack('<I', 0x861) + bytes(252))
+        self.assertEqual(split.ue_record('Global', 1, 1, hull)[1], 'hs')
+        pixel_rec = b'LSLGSP' + sage(1, struct.pack('<I', 0x1462) + bytes(252))
+        self.assertEqual(split.ue_record('Global', 2, 3, pixel_rec)[1], 'ps')
+        for fr, raw in [(2, hull), (1, b'LSLGSD' + hull[6:]), (0, pixel_rec)]:
+            with self.subTest(fr=fr, tag=raw[4:6]), self.assertRaises(SystemExit):
+                split.ue_record('Global', 3, fr, raw)
+
+    def test_unknown_record_stops_prepare_but_try_anyway_leaves_it_out(self):
+        junk = b'LSLGSP' + bytes(200)
+        with patch.dict(os.environ, DM_SPLIT_INCOMPLETE='0'), self.assertRaisesRegex(SystemExit, 'shader 1084 is neither an LSLG record nor an NVN2 one'):
+            split.ue_record('/ue_shaders/Global', 1084, 3, junk)
+        with patch.dict(os.environ, DM_SPLIT_INCOMPLETE='1'), contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertIsNone(split.ue_record('/ue_shaders/Global', 1084, 3, junk))
+        self.assertIn('shader 1084 (frequency 3, 206 bytes, starts 4c534c475350) is neither an LSLG record nor an NVN2 one, left out (Try anyway)', log.getvalue())
+
     def test_interleaved_groups_reduce_before_reading_next_group(self):
         raw = pixel(1)
         # Group zero owns indices 0 and 2. Group one owns index 1, another copy of the same shader.

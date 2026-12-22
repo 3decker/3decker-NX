@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	arreglado
+tier	todas
+reports	-
+es	En el menú Consolas, una tarjeta sola en la última fila (como Todas las consolas) ya no queda invisible.
+pt	No menu Consoles, um cartão sozinho na última fileira (como Todos os consoles) não fica mais invisível.
+en	In the Consoles menu, a card alone on the last row (such as All consoles) is no longer invisible.
+source	ConsolesSheet grid spacers MATCH_PARENT height

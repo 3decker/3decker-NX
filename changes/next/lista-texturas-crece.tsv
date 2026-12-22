@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Los juegos que vuelven a crear sus texturas sin liberarlas ya no acumulan una lista cada vez más larga: ya no se vuelven más lentos partida tras partida en sesiones largas.
+pt	Os jogos que recriam suas texturas sem liberá-las não acumulam mais uma lista cada vez maior: não ficam mais lentos partida após partida em sessões longas.
+en	Games that create their textures again without releasing them no longer build up an ever longer list: they no longer slow down match after match in long sessions.
+source	Peanuts PR #3689 (texture follow list leak, upstream issue #2585): hle_nvn.c ft_del by address at re-Initialize and Finalize when mtl_tex_release ends the serial; Sparking! ZERO's DM_VK_TEX_FOLLOW_OFF option kept until a 10-minute phone run

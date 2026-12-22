@@ -806,3 +806,11 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   0x6000000` with 0.9 MiB of heap free. The JIT cache cannot be moved (compiled code and return addresses point into it), so the large object space cannot join the free range.
   Since 1.6.2, with a range under 1,856 MB the log lists every mapping below 4 GB of 16 MB or more and the two next to the free range (`a32:   below 4 GB:`), and
   `DM_A32_HEAP_MB=<MB>` caps the heap region (in 32 MB steps) so a phone with room for 2 GB starts as such a phone does (`DM_A32_HEAP_MB=1536`: the Thor's).
+- **Not the Thor alone (1.6.2, report 286):** a MANGMI Pocket Max (Snapdragon 865, Adreno 650, Android 13) crashes the same way (`main+0x8f5b60`, write 0x0, `lr main+0x439bd4`,
+  about 12 s in) with the same layout, now listed in full: ART's region space `0x12c00000-0x52c00000` (1,024 MB), its non-moving space (48 MB), the free list large object space
+  `0x75d3f000-0x95d3f000` (512 MB), then the zygote's JIT cache (`/memfd:jit-zygote-cache`, 32 MB mapped twice) and the app's own (`/memfd:jit-cache`, 32 MB mapped twice) up to
+  `0x9dd3f000`, where the largest free range (1,570 MB) starts. The 128 MB between the large object space and the free range are the two JIT caches, nothing else. The heap region
+  is then 1,568 MB (the heap starts at `0x9de00000`), as on the Thor. Phones on Android 17 (reports 147, 279) have 1,889 to 2,209 MB there and do not crash at the start (their
+  crashes are other ones, later in a level). So it is the runtime's layout of these Android 13 devices, not one device; nothing the app can free in its own process closes the gap:
+  the JIT caches cannot move, and without the app's own cache (as far as ART's source reads, a runtime in safe mode, `android:vmSafeMode`, makes none; not tried) the range would be 1,634 MB, between the 1,604 MB that crash and the 1,640 MB
+  that start on the Retroid. A process that does not come from the zygote (an executable the app starts) has none of these ranges below 4 GB.

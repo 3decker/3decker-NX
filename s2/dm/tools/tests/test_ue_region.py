@@ -137,6 +137,23 @@ class FindTest(unittest.TestCase):
         self.assertIsNone(off)
         self.assertTrue(why.startswith('[RED] ') and 'no store of the size' in why, why)
 
+    def test_switch2_option_and_linker_thunks(self):
+        # Stellar Blade (Unreal Engine 4.26 for the Switch 2): the option is named Sage, nninitStartup's b and the call of the import each go through a b of a linker thunk
+        thunk_engine, thunk_plt = 0x4000, 0x4100
+        img = image(csel(call_at=thunk_plt))
+        for name in (b'SageVirtualAddressSpaceSize', b'Switch2VirtualAddressSpaceSize'):
+            with self.subTest(name=name):
+                img[0x8400:0x8400 + 32] = name + bytes(32 - len(name))
+                put(img, NNINIT, B(NNINIT, thunk_engine))
+                put(img, thunk_engine, B(thunk_engine, thunk_engine + 8), NOP, B(thunk_engine + 8, ENGINE))
+                put(img, thunk_plt, B(thunk_plt, PLT))
+                off, reg, why = find(img)
+                self.assertEqual((off, reg), (ENGINE + 36, 1), why)
+        img[0x8400:0x8400 + 32] = b'OtherVirtualAddressSpaceSize' + bytes(4)
+        off, _, why = find(img)
+        self.assertIsNone(off)
+        self.assertFalse(why.startswith('[RED] '), why)
+
     def test_two_reservations_are_red(self):
         off, _, why = find(image(csel()[:-1] + csel()))
         self.assertIsNone(off)
