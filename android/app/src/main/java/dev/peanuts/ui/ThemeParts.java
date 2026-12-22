@@ -294,12 +294,6 @@ public final class ThemeParts {
         return !l.built && l.of(Part.CARD) != Material.SOLID;
     }
 
-    /** Whether the page surfaces are glass (the material that reads the background) */
-    static boolean glassPages(Context c) {
-        Look l = look(c);
-        return !l.built && l.of(Part.CARD) == Material.GLASS;
-    }
-
     // ---- The spring ----
 
     /** The spring of focus, presses and things that enter (Spring: about 6 % past the end, then home) */

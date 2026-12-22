@@ -291,7 +291,6 @@ public final class SaveStore {
             device = m.layout >= 2 && m.entries.containsKey(DEVICE);
         }
 
-        boolean beforeRestore() { return name.contains(BEFORE_RESTORE); }
     }
 
     /** The backups in a game's backups folder, newest first (their names start with the time; a folder without its manifest, or one still being made, is not one) */

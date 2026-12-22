@@ -834,37 +834,6 @@ public final class MainActivity extends Activity {
         if (!settingsPage && settingsGame == null && !advancedOpen) HomeTour.maybe(this, games.size());   // 3DECKER-NX: the Home tour, once
     }
 
-    /** No game yet: the banana, the three steps, and Add game */
-    private View emptyCard() {
-        LinearLayout c = Ui.card(this);
-        c.setGravity(Gravity.CENTER_HORIZONTAL);
-        c.setPadding(dp(20), dp(28), dp(20), dp(20));
-        ImageView im = new ImageView(this);
-        int tdx = getResources().getIdentifier("tdx_mark", "drawable", getPackageName());   // 3DECKER-NX: the logo, not the happy banana
-        if (tdx != 0) im.setImageDrawable(dev.peanuts.ui.Seasonal.logo(this, tdx)); else im.setImageResource(R.drawable.ic_banana_happy);   // 3DECKER-NX: the season's decoration on it (dev.peanuts.ui.Seasonal)
-        im.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        c.addView(im, new LinearLayout.LayoutParams(dp(80), dp(80)));
-        TextView h = Ui.heading(this, "Add your game");
-        h.setGravity(Gravity.CENTER);
-        Ui.add(c, h, 12, Ui.wrap());
-        TextView t = Ui.small(this, "Pick your dump folder, the one with base/ (and updates/), or your game's .nup or .nsp file.");
-        t.setGravity(Gravity.CENTER);
-        Ui.add(c, t, 6, Ui.wrap());
-        LinearLayout steps = Ui.row(this);
-        steps.setGravity(Gravity.CENTER);
-        String[] s = {"1  Pick dump", "2  Prepare", "3  Play"};
-        for (int k = 0; k < s.length; k++) {
-            LinearLayout.LayoutParams lp = Ui.wrap();
-            if (k > 0) lp.leftMargin = dp(6);
-            TextView chip = Ui.chip(this, s[k]);
-            chip.setSingleLine(true);
-            steps.addView(chip, lp);
-        }
-        Ui.add(c, steps, 16, Ui.wrap());
-        Ui.add(c, Ui.action(this, R.drawable.ic_add, "Add game", Ui.Kind.PRIMARY, v -> addGame()), 20);
-        return c;
-    }
-
     /**
      * A game's tile (TileGrid): its letter or icon, name, a state chip and, where there is one, a warning badge. No button or icon else: a tap (or a long press) opens
      * the game's page (GameSettings: settings, saves, storage, Play in its header). When the state needs an action (Prepare, Pick it again, Fix the save folder) the

@@ -67,12 +67,6 @@ public final class Compat {
         return Insets.max(Insets.of(0, s.top, 0, 0), cutout(in));
     }
 
-    /** 3DECKER-NX: the keyboard, the system bars and the display cutout together (Type.ime() | Type.systemBars() | Type.displayCutout()) */
-    public static Insets imeBarsCutout(WindowInsets in) {
-        if (Build.VERSION.SDK_INT >= 30) return in.getInsets(WindowInsets.Type.ime() | WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-        return Insets.max(barsCutout(in), ime(in));
-    }
-
     /** The keyboard's height (0 when it is hidden) */
     @SuppressWarnings("deprecation")
     public static Insets ime(WindowInsets in) {
@@ -101,15 +95,6 @@ public final class Compat {
         if (Build.VERSION.SDK_INT >= 30) { w.setDecorFitsSystemWindows(false); return; }
         View d = w.getDecorView();
         d.setSystemUiVisibility(d.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-    }
-
-    /** 3DECKER-NX: Window.setDecorFitsSystemWindows(true): the window inside the system bars again */
-    @SuppressWarnings("deprecation")
-    public static void fitBars(Window w) {
-        if (w == null) return;
-        if (Build.VERSION.SDK_INT >= 30) { w.setDecorFitsSystemWindows(true); return; }
-        View d = w.getDecorView();
-        d.setSystemUiVisibility(d.getSystemUiVisibility() & ~(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION));
     }
 
     /** The system bars hidden, shown again for a while by a swipe */

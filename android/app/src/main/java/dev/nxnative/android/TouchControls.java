@@ -858,7 +858,6 @@ final class TouchControls extends View {
     private void relayout() { layout(getWidth(), getHeight()); }
 
     /** Where the picture sits vertically on this screen: 0 top, 0.5 centred, 1 bottom (the panel's Picture row); never scaled or cropped */
-    float picturePosition() { return placeY; }
     void setPicturePosition(float y) {
         if (prof == null) return;   // not laid out yet
         placeY = Math.max(0, Math.min(1, y));
