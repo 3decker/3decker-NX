@@ -1,0 +1,7 @@
+plugins {
+    id 'com.android.library' version '8.13.2' apply false
+    id 'org.jetbrains.kotlin.android' version '2.2.10' apply false
+}
+
+// The upstream checkouts (build_n64.ps1: LibretroDroid with the Vulkan patch applied, RadialGamePad), read by gbalib's :retro and :pad modules
+ext.gbaSrc = file(providers.gradleProperty('n64Src').getOrElse('../src'))

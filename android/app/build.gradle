@@ -70,6 +70,10 @@ def nxGba = nxGbaAars.every { it.isFile() }
 // APK when it is there with the Game Boy's three; then src/nds/java (the DS's on-screen buttons) is compiled, else src/nonds/java (none)
 def nxNdsAar = new File(projectDir, '../ndslib/nds-melonds.aar')
 def nxNds = nxGba && nxNdsAar.isFile()
+// 3DECKER-NX: Nintendo 64, a prototype (android/n64lib/README.md): mupen64plus-next without GLideN64 (paraLLEl-RDP on Vulkan) and LibretroDroid with its Vulkan
+// bridge, built from source by android/n64lib/build_n64.ps1. Only when its two AARs are there besides the Game Boy's; its LibretroDroid then replaces gbalib's
+def nxN64Aars = ['libretrodroid-vulkan.aar', 'n64-mupen64plus.aar'].collect { new File(projectDir, "../n64lib/$it") }
+def nxN64 = nxGba && nxN64Aars.every { it.isFile() }
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
 // 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
 // default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers
@@ -545,6 +549,7 @@ android {
         buildConfigField 'boolean', 'NX_3DS', "$nx3ds"   // 3DECKER: Nintendo 3DS (Azahar) in this APK (N3ds.present)
         buildConfigField 'boolean', 'NX_GBA', "$nxGba"   // 3DECKER-NX: Game Boy / Color / Advance (mGBA on LibretroDroid) in this APK (Gba.present)
         buildConfigField 'boolean', 'NX_NDS', "$nxNds"   // 3DECKER-NX: Nintendo DS (melonDS DS on LibretroDroid) in this APK (Nds.present)
+        buildConfigField 'boolean', 'NX_N64', "$nxN64"   // 3DECKER-NX: Nintendo 64 prototype (android/n64lib) in this APK (N64.present)
         buildConfigField 'boolean', 'NX_TEST', "$nxTest"   // 3DECKER-NX: the test app beside the release (-PnxTest=true)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
         // The shader library the host loads: <pack>/shaders/v-<DMSH_VK_CHAIN>/dmsh_vk.lib (vka_shader.c); the launcher checks a pack has it before starting the game
@@ -735,8 +740,10 @@ if (nxGba) {
     android.sourceSets.main.java.srcDirs += 'src/gba/java'
     android.sourceSets.main.java.srcDirs += nxNds ? 'src/nds/java' : 'src/nonds/java'   // 3DECKER-NX: Nintendo DS (android/ndslib), NdsPads
     tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
+    if (nxN64) android.sourceSets.main.java.srcDirs += 'src/n64/java'
     dependencies {
-        nxGbaAars.each { implementation files(it) }
+        // with Nintendo 64, LibretroDroid is n64lib's build of it (the same pinned commit with the Vulkan bridge patch), in place of gbalib's, for every console on it
+        (nxN64 ? nxGbaAars.findAll { it.name != 'libretrodroid.aar' } + nxN64Aars : nxGbaAars).each { implementation files(it) }
         if (nxNds) implementation files(nxNdsAar)
         implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
         implementation 'androidx.activity:activity:1.9.3'

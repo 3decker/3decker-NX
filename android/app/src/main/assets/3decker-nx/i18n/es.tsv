@@ -5319,3 +5319,9 @@ Screens one above the other	Pantallas una sobre la otra
 Screens side by side	Pantallas una al lado de la otra
 Nintendo DS games	Juegos de Nintendo DS
 Nintendo DS games, by Jesse Talavera-Greenberg, around melonDS by the melonDS team (with the projects listed in its license file)	Juegos de Nintendo DS, de Jesse Talavera-Greenberg, sobre melonDS del equipo de melonDS (con los proyectos que nombra su archivo de licencia)
+Nintendo 64 games folders	Carpetas de juegos de Nintendo 64
+Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1.	Los juegos de Nintendo 64 (.z64, .n64, .v64) de estas carpetas aparecen aquí. Es una versión de prueba: necesita Vulkan 1.1.
+This file could not be read as a Nintendo 64 game.	Este archivo no se pudo leer como un juego de Nintendo 64.
+The Nintendo 64 emulator stopped (error {}).	El emulador de Nintendo 64 se detuvo (error {}).
+Nintendo 64 needs a Turnip GPU driver on this phone: with the phone's own driver the picture stays black. Install one in Settings › GPU driver › Add a driver, then open the game again.	Nintendo 64 necesita un driver de GPU Turnip en este teléfono: con el driver propio del teléfono la imagen se queda en negro. Instala uno en Ajustes › Driver de GPU › Agregar un driver y vuelve a abrir el juego.
+Nintendo 64 is a test version that runs on Vulkan, and it has only been tried on Adreno GPUs with Turnip. On this phone the picture may stay black.	Nintendo 64 es una versión de prueba que funciona con Vulkan y solo se ha probado en GPU Adreno con Turnip. En este teléfono la imagen puede quedarse en negro.

@@ -30,7 +30,7 @@ import dev.peanuts.ui.Lang;
 final class OtherGames {
     private OtherGames() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds";   // 3DECKER-NX: gba is the Game Boy family (GB, GBC, GBA: Game.sub); nds the Nintendo DS
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64K = "n64";   // 3DECKER-NX: gba is the Game Boy family (GB, GBC, GBA: Game.sub); nds the Nintendo DS; n64 the Nintendo 64 prototype (N64, android/n64lib)
 
     static final class Game {
         final String console, name, path;
@@ -114,8 +114,9 @@ final class OtherGames {
         }
         if (Gba.present()) for (String f : Gba.folders(c)) walk(c, f, GBA, Gba.EXT, out);
         if (Nds.present()) for (String f : Nds.folders(c)) walk(c, f, NDS, Nds.EXT, out);   // 3DECKER-NX: the Nintendo DS games folders
+        if (N64.present()) for (String f : N64.folders(c)) walk(c, f, N64K, N64.EXT, out);
         List<Game> sorted = new ArrayList<>();
-        for (String k : new String[] {GC, WIIU, N3DS, GBA, NDS}) {
+        for (String k : new String[] {GC, WIIU, N3DS, GBA, NDS, N64K}) {
             List<Game> one = new ArrayList<>();
             for (Game g : out) if (g.console.equals(k)) one.add(g);
             Collections.sort(one, (a, b) -> a.name.compareToIgnoreCase(b.name));
@@ -202,14 +203,16 @@ final class OtherGames {
             g.sub = "NDS";
             g.file = name;
         }
+        if (N64K.equals(console)) { g.sub = "N64"; g.file = name; }   // its box: libretro-thumbnails by the file's name, as a Game Boy game's
         out.add(g);
     }
 
     /** 3DECKER-NX: the emulator inside the app that plays the console, with the release its AAR is made from (android/gclib, wiiulib, 3dslib), for a report */
     static String core(String k) { return GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : GBA.equals(k) ? "mGBA 0.10.5 (LibretroDroid 0.14.0)"
-            : NDS.equals(k) ? "melonDS DS 1.4.0 (LibretroDroid 0.14.0)" : "Azahar 2127.1.1"; }
+            : NDS.equals(k) ? "melonDS DS 1.4.0 (LibretroDroid 0.14.0)" : N64K.equals(k) ? "mupen64plus-next 8623e490a8 paraLLEl-RDP (LibretroDroid 0.14.0 + Vulkan)" : "Azahar 2127.1.1"; }
 
-    static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : GBA.equals(k) ? "Game Boy / Color / Advance" : NDS.equals(k) ? "Nintendo DS" : "Nintendo 3DS"; }
+    static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : GBA.equals(k) ? "Game Boy / Color / Advance" : NDS.equals(k) ? "Nintendo DS"
+            : N64K.equals(k) ? "Nintendo 64" : "Nintendo 3DS"; }
 
     /** Azahar's Game made from the JSON its list keeps (kotlinx: Json.Default.decodeFromString(Game.serializer(), json)); by reflection, so the app
      *  builds without the 3DS library too; null when it cannot be made */
@@ -250,6 +253,9 @@ final class OtherGames {
                     break;
                 case NDS:   // 3DECKER-NX: the same screen, with the Nintendo DS core
                     i = Nds.intent(a, g.path, g.name, g.file);
+                    break;
+                case N64K:   // 3DECKER-NX: the Nintendo 64 prototype's own screen (N64Activity, its process :n64)
+                    i = N64.intent(a, g.path, g.name, g.file);
                     break;
                 case GC:   // Dolphin's MainActivity starts what an intent names (its StartupHandler), then leaves
                     i.setClassName(a, "org.dolphinemu.dolphinemu.ui.main.MainActivity");

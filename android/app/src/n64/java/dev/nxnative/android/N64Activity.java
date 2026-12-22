@@ -1,0 +1,401 @@
+package dev.nxnative.android;
+
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.net.Uri;
+import android.opengl.GLSurfaceView;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import androidx.activity.ComponentActivity;
+
+import com.swordfish.libretrodroid.GLRetroView;
+import com.swordfish.libretrodroid.GLRetroViewData;
+import com.swordfish.libretrodroid.Variable;
+import com.swordfish.libretrodroid.ViewportAlignment;
+import com.swordfish.radialgamepad.library.RadialGamePad;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+
+import dev.nxnative.n64.N64Bridge;
+import dev.peanuts.ui.Lang;
+
+/**
+ * 3DECKER-NX (prototype, android/n64lib/README.md): the Nintendo 64 game screen. LibretroDroid's GLRetroView running mupen64plus-next built without
+ * GLideN64: paraLLEl-RDP draws on Vulkan (LibretroDroid's Vulkan bridge hands each frame to its GL screen), paraLLEl-RSP runs the RSP. RadialGamePad's two
+ * halves over it, and physical controllers. In its own process, :n64: LibretroDroid keeps one session per process, so the process ends with the game.
+ * Only built into an APK that has android/n64lib's AARs (build.gradle adds src/n64/java then). Not tried on a phone yet.
+ */
+public final class N64Activity extends ComponentActivity {
+    private static final String TAG = "nxn64";
+    private static final String CORE = "libmupen64plus_next_libretro_android.so";
+
+    private GLRetroView view;
+    private RadialGamePad left, right;
+    private String path, name;
+    private File dir, saveFile, stateFile;
+    private volatile boolean loaded;
+    private boolean menuOpen, fast, padsHidden, byController;
+
+    @Override protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        Intent in = getIntent();
+        path = in.getStringExtra("path");
+        name = in.getStringExtra("tdx_name");
+        String file = in.getStringExtra("file");
+        if (path == null) { finish(); return; }
+        if (name == null) name = file != null ? file : "Nintendo 64";
+        String saveName = N64.saveName(file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName());
+        dir = N64.dir(this);
+        saveFile = new File(new File(dir, "saves"), saveName + ".srm");
+        stateFile = new File(new File(dir, "states"), saveName + ".state");
+
+        byte[] rom;
+        try { rom = readGame(); }
+        catch (IOException | RuntimeException e) { Log.w(TAG, "game not read: " + e); rom = null; }
+        if (rom == null || rom.length < 0x1000) {
+            fail(Lang.any(this, "This file could not be read as a Nintendo 64 game."));
+            return;
+        }
+
+        // The Vulkan driver paraLLEl-RDP runs on. Qualcomm's own driver fails to build its compute shaders ("Shader compilation failed for shaderType: 5"
+        // on an Adreno 750, driver 0762.48.1: a black picture), so on an Adreno it runs on an installed Turnip, loaded as the Switch engines load one
+        boolean adreno = new File("/sys/class/kgsl/kgsl-3d0").exists();
+        GpuDriver.Info driver = driver(adreno);
+        setEnv("TDX_VK_DRIVER_DIR", driver != null ? driver.dir.getPath() : "");
+        setEnv("TDX_VK_DRIVER_LIB", driver != null ? driver.library : "");
+        String hooks = driver != null ? GpuDriver.hookDir(this) : null;
+        setEnv("TDX_VK_HOOKDIR", hooks != null ? hooks : "");
+        if (driver == null && adreno) {   // paraLLEl-RDP's switches that avoid subgroup and 8/16-bit arithmetic: the cheaper paths, if Qualcomm's compiler takes them
+            setEnv("PARALLEL_RDP_SUBGROUP", "0");
+            setEnv("PARALLEL_RDP_SMALL_TYPES", "0");
+        }
+        overrides(new File(dir, "rdp_env.txt"));
+        Log.i(TAG, "Vulkan driver: " + (driver != null ? driver.label() + " (" + driver.dir + ")" + (hooks != null ? ", hooks in " + hooks : "") : "system")
+                + (adreno ? ", Adreno" : ", not an Adreno"));
+        final byte[] game = rom;
+        if (driver == null) {   // without Turnip the picture is likely to stay black: say so first, with the way out
+            new dev.peanuts.ui.Sheet(this).setTitle("Nintendo 64")
+                    .setMessage(adreno ? Lang.any(this, "Nintendo 64 needs a Turnip GPU driver on this phone: with the phone's own driver the picture stays black. Install one in Settings › GPU driver › Add a driver, then open the game again.")
+                            : Lang.any(this, "Nintendo 64 is a test version that runs on Vulkan, and it has only been tried on Adreno GPUs with Turnip. On this phone the picture may stay black."))
+                    .setPositiveButton(Lang.any(this, "Try anyway"), (d, w) -> start(game))
+                    .setNegativeButton(Lang.any(this, "Close"), (d, w) -> finish())
+                    .setOnCancelListener(d -> finish()).show();
+            return;
+        }
+        start(game);
+    }
+
+    /** The custom driver for Nintendo 64: the player's own pick for it (GPU driver key "n64"; SYSTEM for the phone's), else the default pick when it is a
+     *  custom driver, else on an Adreno the first installed Turnip; null = the system driver */
+    private GpuDriver.Info driver(boolean adreno) {
+        String pick = GpuDriver.choice(this, OtherGames.N64K);
+        java.util.List<GpuDriver.Info> installed = GpuDriver.installed(this);
+        if (GpuDriver.SYSTEM.equals(pick)) return null;
+        if (pick != null) for (GpuDriver.Info i : installed) if (i.dir.getName().equals(pick)) return i;
+        GpuDriver.Info def = GpuDriver.selected(this);
+        if (def != null) return def;
+        if (!adreno) return null;
+        for (GpuDriver.Info i : installed) {
+            String n = (i.name + " " + i.vendor + " " + i.library).toLowerCase(java.util.Locale.ROOT);
+            if (i.library.startsWith("vulkan.ad") || n.contains("turnip") || n.contains("mesa")) return i;
+        }
+        return null;
+    }
+
+    private static void setEnv(String k, String v) {
+        try { android.system.Os.setenv(k, v, true); } catch (android.system.ErrnoException e) { Log.w(TAG, "setenv " + k + ": " + e); }
+    }
+
+    /** n64/rdp_env.txt in the app's files folder: KEY=VALUE lines for paraLLEl-RDP, Turnip and the driver choice, read at each start (for tests) */
+    private static void overrides(File f) {
+        if (!f.isFile()) return;
+        try {
+            for (String line : Files.readAllLines(f.toPath())) {
+                line = line.trim();
+                int eq = line.indexOf('=');
+                if (line.startsWith("#") || eq <= 0) continue;
+                String k = line.substring(0, eq).trim();
+                if (!k.matches("(PARALLEL_RDP_|GRANITE_|TU_|FD_|MESA_|TDX_VK_)[A-Z0-9_]*")) continue;
+                setEnv(k, line.substring(eq + 1).trim());
+                Log.i(TAG, "rdp_env.txt: " + k);
+            }
+        } catch (IOException e) {
+            Log.w(TAG, "rdp_env.txt: " + e);
+        }
+    }
+
+    private void start(byte[] rom) {
+        GLRetroViewData data = new GLRetroViewData(this);
+        data.setCoreFilePath(CORE);
+        data.setGameFileBytes(rom);
+        data.setSystemDirectory(new File(dir, "system").getAbsolutePath());
+        data.setSavesDirectory(new File(dir, "saves").getAbsolutePath());
+        // paraLLEl-RDP and paraLLEl-RSP: this build has no other renderer (no GLideN64, no Angrylion)
+        data.setVariables(new Variable[] {
+                new Variable("mupen64plus-rdp-plugin", "parallel", null),
+                new Variable("mupen64plus-rsp-plugin", "parallel", null),
+                new Variable("mupen64plus-parallel-rdp-upscaling", "1x", null),
+                new Variable("mupen64plus-cpucore", "dynamic_recompiler", null),
+        });
+        data.setSaveRAMState(readFile(saveFile));
+        data.setPreferLowLatencyAudio(true);
+        data.setRumbleEventsEnabled(false);
+        data.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF000000);
+        view = new GLRetroView(this, data);
+        view.setContentDescription(name);
+        getLifecycle().addObserver(view);
+        root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        left = N64Bridge.left(this, Lang.any(this, "Menu"));
+        right = N64Bridge.right(this, Lang.any(this, "Start"));
+        root.addView(left, padPlace(true));
+        root.addView(right, padPlace(false));
+        setContentView(root);
+        immersive();
+
+        N64Bridge.watch(this, view, new N64Bridge.ViewListener() {
+            @Override public void onFirstFrame() { loaded = true; }
+            @Override public void onError(int code) {
+                Log.w(TAG, "LibretroDroid error " + code);
+                fail(code == GLRetroView.ERROR_LOAD_GAME ? Lang.any(N64Activity.this, "This file could not be read as a Nintendo 64 game.")
+                        : Lang.format(N64Activity.this, "The Nintendo 64 emulator stopped (error {}).", code));
+            }
+        });
+        N64Bridge.PadListener pads = new N64Bridge.PadListener() {
+            @Override public void onButton(int key, boolean pressed) {
+                if (key == N64Bridge.MENU) { if (!pressed) menu(); return; }
+                view.sendKeyEvent(pressed ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, key, 0);
+            }
+            @Override public void onStick(int which, float x, float y) {
+                view.sendMotionEvent(which == N64Bridge.STICK ? GLRetroView.MOTION_SOURCE_ANALOG_LEFT : GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, x, y, 0);
+            }
+        };
+        N64Bridge.listen(this, left, pads);
+        N64Bridge.listen(this, right, pads);
+        Log.i(TAG, "started a Nintendo 64 game, " + rom.length + " bytes");
+    }
+
+    private boolean portrait() {
+        Configuration c = getResources().getConfiguration();
+        return c.screenHeightDp > c.screenWidthDp;
+    }
+
+    private FrameLayout.LayoutParams padPlace(boolean leftSide) {
+        Configuration c = getResources().getConfiguration();
+        int dp = Math.min(240, Math.min(c.screenWidthDp / 2, c.screenHeightDp / 2));
+        int px = (int) (dp * getResources().getDisplayMetrics().density);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px, px, Gravity.BOTTOM | (leftSide ? Gravity.START : Gravity.END));
+        p.bottomMargin = (int) (16 * getResources().getDisplayMetrics().density);
+        return p;
+    }
+
+    @Override public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (view == null) return;
+        view.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);
+        left.setLayoutParams(padPlace(true));
+        right.setLayoutParams(padPlace(false));
+    }
+
+    private void immersive() {
+        WindowInsetsController w = getWindow().getInsetsController();
+        if (w == null) return;
+        w.hide(WindowInsets.Type.systemBars());
+        w.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+
+    @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
+
+    /** The game file's bytes (.z64, .n64 or .v64: the core reads all three byte orders); a cartridge is 64 MB at most */
+    private byte[] readGame() throws IOException {
+        try (InputStream raw = path.startsWith("content://") ? getContentResolver().openInputStream(Uri.parse(path)) : new FileInputStream(path)) {
+            if (raw == null) return null;
+            ByteArrayOutputStream o = new ByteArrayOutputStream(8 << 20);
+            byte[] b = new byte[1 << 16];
+            for (int n; (n = raw.read(b)) > 0; ) {
+                o.write(b, 0, n);
+                if (o.size() > (64 << 20)) throw new IOException("larger than any cartridge");
+            }
+            return o.toByteArray();
+        }
+    }
+
+    private static byte[] readFile(File f) {
+        try { return f.isFile() ? Files.readAllBytes(f.toPath()) : null; } catch (IOException e) { return null; }
+    }
+
+    private static boolean writeFile(File f, byte[] b) {
+        if (b == null || b.length == 0) return false;
+        File tmp = new File(f.getPath() + ".tmp");
+        try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(b); o.getFD().sync(); }
+        catch (IOException e) { return false; }
+        return tmp.renameTo(f);
+    }
+
+    private void saveBattery() {
+        if (!loaded || view == null) return;
+        try { writeFile(saveFile, view.serializeSRAM(false)); } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
+    }
+
+    @Override protected void onPause() {
+        saveBattery();
+        super.onPause();
+    }
+
+    /** No SRAM save here: GLRetroView's own ON_DESTROY observer has already destroyed the core by now (it runs before this method), and
+     *  serializeSRAM then read a null core (SIGSEGV on "Close game"). onPause, which always comes first, saved it while the core was alive. */
+    @Override protected void onDestroy() {
+        loaded = false;
+        super.onDestroy();
+        if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid());
+    }
+
+    /** Another game while one is open: this one saves and closes; the player starts the other again (no relaunch helper in the prototype) */
+    @Override protected void onNewIntent(Intent next) {
+        super.onNewIntent(next);
+        String p = next.getStringExtra("path");
+        if (p == null || p.equals(path)) return;
+        saveBattery();
+        finishAndRemoveTask();
+    }
+
+    private void pauseGame(boolean on) {
+        if (view == null) return;
+        view.setRenderMode(on ? GLSurfaceView.RENDERMODE_WHEN_DIRTY : GLSurfaceView.RENDERMODE_CONTINUOUSLY);
+        view.setAudioEnabled(!on);
+    }
+
+    private void menu() {
+        if (menuOpen || view == null) return;
+        menuOpen = true;
+        pauseGame(true);
+        boolean hasState = stateFile.isFile();
+        String[] items = {
+                Lang.any(this, "Resume"),
+                Lang.any(this, "Save state"),
+                hasState ? Lang.any(this, "Load state") : Lang.any(this, "Load state (none yet)"),
+                fast ? Lang.any(this, "Normal speed") : Lang.any(this, "Fast forward"),
+                padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons"),
+                Lang.any(this, "Restart game"),
+                Lang.any(this, "Close game"),
+        };
+        new dev.peanuts.ui.Sheet(this).setTitle(name).setItems(items, (d, w) -> {
+            switch (w) {
+                case 1: saveState(); break;
+                case 2: if (hasState) loadState(); break;
+                case 3: fast = !fast; view.setFrameSpeed(fast ? 2 : 1); break;
+                case 4: showPads(padsHidden); break;
+                case 5: if (loaded) view.reset(false); break;
+                case 6: finish(); break;
+                default: break;
+            }
+        }).setOnDismissListener(d -> { menuOpen = false; if (!isFinishing()) pauseGame(false); }).show();
+    }
+
+    private void saveState() {
+        if (!loaded) return;
+        boolean ok;
+        try { ok = writeFile(stateFile, view.serializeState(false)); } catch (RuntimeException e) { ok = false; }
+        toast(ok ? Lang.any(this, "State saved") : Lang.any(this, "The state could not be saved"));
+    }
+
+    private void loadState() {
+        if (!loaded) return;
+        byte[] b = readFile(stateFile);
+        boolean ok;
+        try { ok = b != null && view.unserializeState(b, false); } catch (RuntimeException e) { ok = false; }
+        toast(ok ? Lang.any(this, "State loaded") : Lang.any(this, "The state could not be loaded"));
+    }
+
+    private void toast(String s) { dev.peanuts.ui.Toasts.makeText(this, s, Toast.LENGTH_SHORT).show(); }
+
+    private void fail(String why) {
+        if (isFinishing()) return;
+        new dev.peanuts.ui.Sheet(this).setTitle(name).setMessage(why).setPositiveButton(Lang.any(this, "OK"), (d, w) -> finish())
+                .setOnDismissListener(d -> finish()).show();
+    }
+
+    private void showPads(boolean on) {
+        padsHidden = !on;
+        byController = false;
+        if (left != null) left.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (right != null) right.setVisibility(on ? View.VISIBLE : View.GONE);
+    }
+
+    // ---- Physical controllers: buttons as the RetroPad's (positional, as GbaActivity.retroKey), the left stick as the N64 stick, the right one as C ----
+
+    private static boolean gamepadKey(int k) {
+        switch (k) {
+            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_BUTTON_A: case KeyEvent.KEYCODE_BUTTON_B: case KeyEvent.KEYCODE_BUTTON_X: case KeyEvent.KEYCODE_BUTTON_Y:
+            case KeyEvent.KEYCODE_BUTTON_L1: case KeyEvent.KEYCODE_BUTTON_R1: case KeyEvent.KEYCODE_BUTTON_L2: case KeyEvent.KEYCODE_BUTTON_R2:
+            case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_BUTTON_SELECT:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static int retroKey(int k) {
+        switch (k) {
+            case KeyEvent.KEYCODE_BUTTON_A: return KeyEvent.KEYCODE_BUTTON_B;
+            case KeyEvent.KEYCODE_BUTTON_B: return KeyEvent.KEYCODE_BUTTON_A;
+            case KeyEvent.KEYCODE_BUTTON_X: return KeyEvent.KEYCODE_BUTTON_Y;
+            case KeyEvent.KEYCODE_BUTTON_Y: return KeyEvent.KEYCODE_BUTTON_X;
+            default: return k;
+        }
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (view != null && !menuOpen && gamepadKey(k)) {
+            if (e.getRepeatCount() == 0) {
+                if (!padsHidden && e.getAction() == KeyEvent.ACTION_DOWN && (e.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) {
+                    showPads(false);
+                    byController = true;
+                }
+                view.sendKeyEvent(e.getAction(), retroKey(k), 0);
+            }
+            return true;
+        }
+        if ((k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_BUTTON_MODE) && !menuOpen) {
+            if (e.getAction() == KeyEvent.ACTION_UP) menu();
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (view != null && !menuOpen && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK && e.getAction() == MotionEvent.ACTION_MOVE) {
+            view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, e.getAxisValue(MotionEvent.AXIS_X), e.getAxisValue(MotionEvent.AXIS_Y), 0);
+            view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, e.getAxisValue(MotionEvent.AXIS_Z), e.getAxisValue(MotionEvent.AXIS_RZ), 0);
+            view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, e.getAxisValue(MotionEvent.AXIS_HAT_X), e.getAxisValue(MotionEvent.AXIS_HAT_Y), 0);
+            return true;
+        }
+        return super.dispatchGenericMotionEvent(e);
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        if (padsHidden && byController && e.getActionMasked() == MotionEvent.ACTION_DOWN && !menuOpen) { showPads(true); return true; }
+        return super.dispatchTouchEvent(e);
+    }
+}

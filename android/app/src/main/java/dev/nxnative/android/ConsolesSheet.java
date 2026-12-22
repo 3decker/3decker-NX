@@ -454,7 +454,7 @@ final class ConsolesSheet {
                     List<OtherGames.Game> games = OtherGames.scan(app);
                     int g0 = 0, w0 = 0, t0 = 0, b0 = 0, d0 = 0;
                     for (OtherGames.Game g : games) {
-                        if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else if (OtherGames.NDS.equals(g.console)) d0++; else t0++;
+                        if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else if (OtherGames.NDS.equals(g.console)) d0++; else if (OtherGames.N3DS.equals(g.console)) t0++;
                     }
                     if (gba != null) gbaCount = Gba.folders(app).isEmpty() ? UNKNOWN : b0;
                     if (nds != null) ndsCount = Nds.folders(app).isEmpty() ? UNKNOWN : d0;
@@ -464,13 +464,24 @@ final class ConsolesSheet {
                     if (wiiu != null) wiiuCount = ext != null && new java.io.File(ext, "cemu/title_list_cache.xml").isFile() ? w0 : UNKNOWN;
                     if (n3ds != null) n3dsCount = t0 > 0 ? t0 : UNKNOWN;
                     Map<String, AllGamesPlay.Entry> played = AllGamesPlay.all(app);
+                    // A game screen of ours still running (its own process: Game Boy :retro, Nintendo 64 :n64) holds the game started last on it:
+                    // that game is the one to continue, whatever was stamped later (the card used to point at a GameCube game while N64 ran)
+                    java.util.Set<String> running = runningProcesses(app);
+                    Last runningBest = null;
                     for (OtherGames.Game g : games) {
                         AllGamesPlay.Entry p = played.get(g.console + ":" + g.path);
-                        if (p == null || p.last <= 0 || best != null && p.last <= best.at) continue;
+                        if (p == null || p.last <= 0) continue;
                         String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy"
-                                : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : "3DS";
+                                : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : "3DS";
+                        // Game Boy and Nintendo DS games share the :retro screen
+                        String proc = OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console) ? ":retro" : OtherGames.N64K.equals(g.console) ? ":n64" : null;
+                        if (proc != null && running.contains(app.getPackageName() + proc) && (runningBest == null || p.last > runningBest.at)) {
+                            runningBest = new Last(word, g.name, p.last, () -> OtherGames.start(a, g));
+                        }
+                        if (best != null && p.last <= best.at) continue;
                         best = new Last(word, g.name, p.last, () -> OtherGames.start(a, g));
                     }
+                    if (runningBest != null) best = runningBest;
                 }
                 final int s2n = s2Count, gcn = gcCount, wun = wiiuCount, tdn = n3dsCount, gbn = gbaCount, dsn = ndsCount;
                 final Last found = best;
@@ -491,6 +502,15 @@ final class ConsolesSheet {
                     if (found != last) showLast(found);
                 });
             }, "consoles-sheet").start();
+        }
+
+        /** This app's processes running now (an app sees its own in getRunningAppProcesses) */
+        private static java.util.Set<String> runningProcesses(Context c) {
+            java.util.Set<String> out = new java.util.HashSet<>();
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            List<android.app.ActivityManager.RunningAppProcessInfo> list = am == null ? null : am.getRunningAppProcesses();
+            if (list != null) for (android.app.ActivityManager.RunningAppProcessInfo i : list) out.add(i.processName);
+            return out;
         }
 
         private void set(Console k, int count) {

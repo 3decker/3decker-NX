@@ -133,7 +133,7 @@ public final class AllGamesActivity extends Activity {
         Item(OtherGames.Game g) {
             console = g.console; key = g.console + ":" + g.path; name = g.name; sw = null; s2 = null; other = g; wanted = null;
             kind = OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.N3DS.equals(g.console) ? "3DS" : OtherGames.GBA.equals(g.console) ? (g.sub != null ? g.sub : "Game Boy")
-                    : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : "GameCube / Wii";
+                    : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : "GameCube / Wii";
         }
     }
 
@@ -232,6 +232,11 @@ public final class AllGamesActivity extends Activity {
                     .note(Lang.any(this, "Nintendo DS games (.nds, or one in a .zip) in these folders show here."));
             card.addView(ds.chevron(this).view);
         }
+        if (N64.present()) {   // 3DECKER-NX: the Nintendo 64 prototype (android/n64lib)
+            Ui.Setting n64 = new Ui.Setting(this, "🕹️", Lang.any(this, "Nintendo 64 games folders"), v -> N64.foldersSheet(this, PICK_N64, this::scan))
+                    .note(Lang.any(this, "Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1."));
+            card.addView(n64.chevron(this).view);
+        }
         content.addView(new View(this), new LinearLayout.LayoutParams(1, Ui.dp(this, 88)));   // 3DECKER-NX: room under the last row for Add game
         frame.addView(addButton(), addPlace());
         scan();
@@ -242,7 +247,7 @@ public final class AllGamesActivity extends Activity {
 
     // ---- 3DECKER-NX: Add game here: one button for every console; the file says which console it is for ----
 
-    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43;
+    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43, PICK_N64 = 44;
 
     private View addButton() {
         ImageView b = new ImageView(this);
@@ -275,6 +280,10 @@ public final class AllGamesActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == PICK_N64) {   // 3DECKER-NX: a Nintendo 64 games folder (prototype)
+            if (result == RESULT_OK && data != null && data.getData() != null) { N64.addFolder(this, data.getData()); filter = OtherGames.N64K; scan(); }
+            return;
+        }
         if (request == PICK_GBA) {   // 3DECKER-NX: a Game Boy games folder
             if (result == RESULT_OK && data != null && data.getData() != null) { Gba.addFolder(this, data.getData()); filter = OtherGames.GBA; scan(); }
             return;
@@ -503,6 +512,7 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.N3DS: return "3DS";
             case OtherGames.GBA: return "Game Boy";
             case OtherGames.NDS: return "Nintendo DS";
+            case OtherGames.N64K: return "Nintendo 64";
             default: return k;
         }
     }
@@ -516,6 +526,7 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.N3DS: return N3ds.present();
             case OtherGames.GBA: return Gba.present();
             case OtherGames.NDS: return Nds.present();
+            case OtherGames.N64K: return N64.present();
             default: return true;
         }
     }
@@ -776,6 +787,7 @@ public final class AllGamesActivity extends Activity {
     private void emulatorSettings(String console) {
         if (OtherGames.GBA.equals(console)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // 3DECKER-NX: the app's own screen: its folders are its settings
         else if (OtherGames.NDS.equals(console)) Nds.foldersSheet(this, PICK_NDS, this::scan);
+        else if (OtherGames.N64K.equals(console)) N64.foldersSheet(this, PICK_N64, this::scan);
         else if (OtherGames.GC.equals(console)) { if (!Gc.openSettings(this)) Gc.open(this); }
         else if (OtherGames.N3DS.equals(console)) { if (!N3ds.openSettings(this)) N3ds.open(this); }
         else WiiU.open(this);

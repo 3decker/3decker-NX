@@ -1,0 +1,14 @@
+// 3DECKER-NX: Nintendo 64 (android/n64lib/README.md). Builds two AARs: LibretroDroid with the Vulkan bridge (patches/libretrodroid-vulkan.patch applied to the
+// checkout build_n64.ps1 makes), from android/gbalib's own :retro module, and the app's Nintendo 64 library (:n64: the game screen's manifest entry, the
+// on-screen pad and the mupen64plus-next core build_n64.ps1 built without GLideN64). RadialGamePad (:pad) is gbalib's module too.
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'n64lib'
+include ':retro', ':pad', ':n64'
+project(':retro').projectDir = file('../../gbalib/project/retro')
+project(':pad').projectDir = file('../../gbalib/project/pad')
