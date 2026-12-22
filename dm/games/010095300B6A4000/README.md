@@ -15,7 +15,7 @@ Switch update 1.01 (`v65536`), Obsidian's Onyx engine, SDK 4.5.0 and NVN. Tested
 ## Frame rate
 
 - The game requests NVN present interval 1 throughout the tested scenes. Forcing display pacing still gave 30 fps. Its startup configuration first calls the Onyx rate setter with 60, then the game's own caller supplies 30 at `main+0x2e5588`. The setter at `main+0x97b40` stores the rate and its reciprocal. The loop at `main+0x978a8` uses the reciprocal as its minimum interval. It computes the update delta from elapsed system ticks and passes it to the update callbacks.
-- [The game-level patch](patches.py) passes 60 through the same setter. The rewriter checks the full caller and its direct callees and verifies the original instruction bytes. The exact same rule applied through the rewriter to base 1.0.0 and update 1.01. Gameplay verification used 1.01.
+- [The game-level patch](patches.tsv) passes 60 through the same setter. The rewriter checks the full caller and its direct callees and verifies the original instruction bytes. The exact same rule applied through the rewriter to base 1.0.0 and update 1.01. Gameplay verification used 1.01.
 - In the idle bedroom on the same Mac, median frame time fell from 33.4 to 16.7 ms. The engine's time accumulator advanced by 12.05 seconds in both runs over the same wall-clock interval. The startup Bink logos still presented at about 30 fps.
 
 ## Run on a Mac

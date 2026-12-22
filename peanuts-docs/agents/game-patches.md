@@ -315,11 +315,11 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Diablo II: Resurrected
 
-[Diablo II: Resurrected](../../dm/games/0100726014352000/README.md), `0100726014352000`, [patches.py](../../dm/games/0100726014352000/patches.py).
+[Diablo II: Resurrected](../../dm/games/0100726014352000/README.md), `0100726014352000`, [patches.tsv](../../dm/games/0100726014352000/patches.tsv).
 
 - **`game`**, runtime, at goal, checked: MATCH_CUTS enrolled on 1.0.34.0; the base game has no such check (2026-11-12): offline play without a Battle.net login in the last 30 days. The game's own offline policy (a saved last-online time), which an offline host cannot satisfy; function-matched (MATCH_CUTS) over the game's updates
 
-- **1.0.34.0 `main`** `db0507f3…` ([patches.py:9](../../dm/games/0100726014352000/patches.py#L9))
+- **1.0.34.0 `main`** `db0507f3…` ([patches.tsv:15](../../dm/games/0100726014352000/patches.tsv#L15))
   - cut `+0x1979bc`: offline allowed (last online within 30 days): cset w8,lt → mov w8,#1
   - cut `+0x1979c4`: offline allowed (no "User Last Online" setting): mov w8,wzr → mov w8,#1
 - **function-matched** (`main` of builds without CUTS): offline allowed without a recent Battle.net login: 1 function, 2 cuts
@@ -436,11 +436,11 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Guilty Gear Strive
 
-[Guilty Gear Strive](../../dm/games/0100AB401F136000/README.md), `0100AB401F136000`, [patches.py](../../dm/games/0100AB401F136000/patches.py).
+[Guilty Gear Strive](../../dm/games/0100AB401F136000/README.md), `0100AB401F136000`, [patches.tsv](../../dm/games/0100AB401F136000/patches.tsv).
 
 - **`build` → `game`**, runtime, blocked: one build on hand; the constructors lie in a stretch of text with no unwind entries (no FDE covers main+0x7efc48..0x21d0f2c), so no function fingerprint can locate them in another build, checked: v524288 main 2167621035d65f3ef051134f64a9fec5 disassembled 2026-12-12: both constructors, the singleton getter (main+0xc0e960, virtual at +0x58), the pair store (main+0xc0dc24) and the three call sites with their insertions; device runs of 2026-12-11 23:58 and 2026-12-12 00:04 fault at main+0xc337f0, the 00:27 run with the inner guard faults at the next site, main+0xc0df94, the 00:46 run with the three site guards faults at the first registration (main+0x802e38 from main+0xc0e368, container at +0x188), the 05:51 run with the registration guards faults at the tail's lobby fetch (main+0xc0e898, EOS_Platform_GetLobbyInterface on the null platform), and the 05:58 runs with the dummy handle pass the whole constructor chain to the friends blocked-list check (main+0xc37614, cut in the host since by the nn::friends hooks); the 06:02 run reached gameplay (107 s, frame 3740, stopped by the user): offline recv packet construction: skip the online-subsystem calls on a null argument. The recv packet thread constructors call virtuals on the online-subsystem object their getter returned (and the outer constructor on the pair it stores); with EOS refused that object is null (the platform was never created) and each call faults on its first load; the platform create returns a dummy opaque handle so the wrapper builds its objects, and the guards skip the calls that still see null
 
-- **1.08 `main`** `21676210…` ([patches.py:51](../../dm/games/0100AB401F136000/patches.py#L51))
+- **1.08 `main`** `21676210…` ([patches.tsv:51](../../dm/games/0100AB401F136000/patches.tsv#L51))
   - cut `+0xc337c8`: recv packet guard: cmp w9, w8 (the append check) → mov x0, xzr (the null result; the flags keep b.le taken, as the check did)
   - cut `+0xc337e0`: recv packet guard: mov x9, #0x55 → adrp x9, main+0x5d8d000 (the "UE4" string in rodata)
   - cut `+0xc337e4`: recv packet guard: movk x9, #0x45, lsl #16 → ldr x9, [x9, #0x280] (the "UE4" string)
@@ -1276,14 +1276,14 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Outlast 2
 
-[Outlast 2](../../dm/games/0100DE70085E8000/README.md), `0100DE70085E8000`, [patches.py](../../dm/games/0100DE70085E8000/patches.py).
+[Outlast 2](../../dm/games/0100DE70085E8000/README.md), `0100DE70085E8000`, [patches.tsv](../../dm/games/0100DE70085E8000/patches.tsv).
 
 - **`build` → `game`**, address space, gap, judgement: UE3's GMalloc setup cut and the host allocator in (hle_uemalloc.c). Outlast 2 inlines the allocator setup into GCreateMalloc and its UE3 vtable has no Binned3 name for the engine-wide discovery (ue_malloc.py)
 - **`build` → `game`**, frame rate, gap, checked: disassembled UGameEngine::GetMaxTickRate (main+0x6203fc), appUpdateTimeAndHandleMaxTickRate (+0xf683b4, the GetMaxTickRate virtual at vtable +0x278 and its sleep path), FEngineLoop::Tick (+0xf6aa50: the delta comes from real time and the 0.75/0.25 block only maintains GAverageMS/GAverageFPS), FSwitchNVNViewport::PresentBackBuffer (+0xf465a8) and FSwitchNVNRHI::EndDrawingViewport (+0xf46844), and the NVN CPP slot uses (nvn_slots_got.py on nvnLoadCPPProcs: the builder present-interval setter has no use sites, get/set are used only in those two present blocks) in 1.0.0 main f18acda7a11cb2875beda73d69d915a1. On-device check pending: 60 fps: UGameEngine::GetMaxTickRate returns 60 when the frame limit is on, and the present interval computed in PresentBackBuffer and EndDrawingViewport is 1. UE3's own limiter and the Switch RHI's present paths in this build: appUpdateTimeAndHandleMaxTickRate sleeps out 1/GetMaxTickRate, UGameEngine::GetMaxTickRate returns the MaxTickRate config float at +0x814 while GSystemSettings+0x468 enables limiting (else 0), and both present paths ask nvnWindowSetPresentInterval for 2 on the normal path (1 only on the fullscreen-movie branch); the tick delta is real elapsed time, so 60 keeps the game speed, with no fixed 1/30 step to halve. 60 fps is also the profile's present_interval display + fps_limit 60 in game.tsv
 - **`build` → `game`**, rendering, blocked: one build on hand; the divisions could be found by function fingerprint (ULocalPlayer::CalcSceneView's rect aspect fdiv feeding the two tanf projection arms), checked: disassembled in 1.0.0 main f18acda7a11cb2875beda73d69d915a1, read in place from the user .nup (the module's own dynsyms name ULocalPlayer::CalcSceneView at main+0x760b1c and the tanf calls at main+0x76110c/+0x761118/+0x7611ac/+0x7611bc): the view rect fractions (this+0xb0..0xbc times the GetSizeX/GetSizeY virtuals), the default arm (aspect fdiv at main+0x761100, sx/sy divisions at main+0x761110/+0x76111c, the 1.6 literal at 0x2cf42c4) and the constrained arm (PlayerCamera at [[this+0x70]+0x460], flag byte +0x26c bit 1, sx division at main+0x7611b4, custom aspect field +0x274 in s10, sy division at main+0x7611c0); AOLHero::UpdateFOV's own aspect compensation (Utils::GetAspectRatio through its narrower-than-16:9 branch) read and left ungated, as it does nothing wider than 16:9. On-device check pending: view aspect: the view follows a picture wider than 16:9 (Game settings > Aspect ratio / Screen shape). ULocalPlayer::CalcSceneView (main+0x760b1c) builds the projection matrix each frame in two arms: the default arm divides the view rect width/height at main+0x761100 and scales x by (1.6/aspect)/tan (divisions at main+0x761110/+0x76111c), the constrained arm (PlayerCamera flag at camera+0x26c bit 1) scales x by 1.0/tan at main+0x7611b4 and y by the custom aspect at camera+0x274; the gates adjust only the aspect division divisor and the sx dividend on a frame ratio, so fov and the clip planes keep their shipped form (Hor+, the vertical field kept)
 - **`build` → `game`**, rendering, blocked: one build on hand; the divisions could be found by function fingerprint (CalcSceneView's rect aspect fdiv feeding the two tanf projection arms), judgement: Outlast 2 view aspect callback in main 1.0.0. ULocalPlayer::CalcSceneView (main+0x760b1c) builds the projection matrix each frame: the default arm divides the view rect width/height at main+0x761100 (sx = (1.6/aspect)/tan, sy = 1.6/tan), the constrained arm (PlayerCamera flag at camera+0x26c bit 1) scales x by 1.0/tan at main+0x7611b4 and y by the custom aspect at camera+0x274; the gates adjust only the aspect divisor and the sx dividend on a frame ratio, so fov and the clip planes keep their shipped form (Hor+)
 
-- **1.0.0 `main`** `f18acda7…` ([patches.py:15](../../dm/games/0100DE70085E8000/patches.py#L15))
+- **1.0.0 `main`** `f18acda7…` ([patches.tsv:44](../../dm/games/0100DE70085E8000/patches.tsv#L44))
   - cut `+0xf66368`: UE3 allocator: str x8, [x0] (guest vtable into the GMalloc object) → nop; the host installs its own at the gate
   - cut `+0xf3a5bc`: null chunk buffer: ldr x8, [x21, #0x1c0] → mov x8, xzr (workaround, open)
   - cut `+0xf3a5c0`: null chunk buffer: ldr x8, [x8, #8] → mov x8, xzr (workaround, open)
@@ -1303,11 +1303,11 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Outlast: Bundle of Terror
 
-[Outlast: Bundle of Terror](../../dm/games/01008D4007A1E000/README.md), `01008D4007A1E000`, [patches.py](../../dm/games/01008D4007A1E000/patches.py).
+[Outlast: Bundle of Terror](../../dm/games/01008D4007A1E000/README.md), `01008D4007A1E000`, [patches.tsv](../../dm/games/01008D4007A1E000/patches.tsv).
 
 - **`build` → `game`**, address space, gap, judgement: UE3's GMalloc setup cut and the host allocator in (hle_uemalloc.c). Outlast inlines the allocator setup into one function and its UE3 vtable has no Binned3 name for the engine-wide discovery (ue_malloc.py)
 
-- **1.0.1 `main`** `c3d46bb3…` ([patches.py:12](../../dm/games/01008D4007A1E000/patches.py#L12))
+- **1.0.1 `main`** `c3d46bb3…` ([patches.tsv:14](../../dm/games/01008D4007A1E000/patches.tsv#L14))
   - cut `+0xb6f93c`: UE3 allocator: str x8, [x0] (guest vtable into the GMalloc object) → nop; the host installs its own at the gate
   - cut `+0xb498e0`: null render object: ldr x8, [x8, #8] → mov x8, xzr (workaround, open)
   - cut `+0xb498e4`: null render object: ldr x1, [x8, #0x18] → mov x1, xzr (workaround, open)
@@ -1336,7 +1336,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Persona 5 Strikers
 
-[Persona 5 Strikers](../../dm/games/0100801011C3E000/README.md), `0100801011C3E000`, [patches.py](../../dm/games/0100801011C3E000/patches.py).
+[Persona 5 Strikers](../../dm/games/0100801011C3E000/README.md), `0100801011C3E000`, [patches.tsv](../../dm/games/0100801011C3E000/patches.tsv).
 
 - **`game`**, frame rate, at goal, checked: 1.0.0 main: all seven functions, original instructions, and the native 60 Hz mode on Mac: 60 Hz gameplay timing and presentation. Strikers sets its own integer and float update rates, counter step and half-rate mode at startup and on scene changes. Changing the host or KTGL interval alone leaves those writers at 30 Hz.
 
@@ -1398,7 +1398,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### South Park: The Stick of Truth
 
-[South Park: The Stick of Truth](../../dm/games/010095300B6A4000/README.md), `010095300B6A4000`, [patches.py](../../dm/games/010095300B6A4000/patches.py).
+[South Park: The Stick of Truth](../../dm/games/010095300B6A4000/README.md), `010095300B6A4000`, [patches.tsv](../../dm/games/010095300B6A4000/patches.tsv).
 
 - **`game`**, frame rate, at goal, checked: 1.0.0 and 1.01 match the complete caller and setter: South Park 60 fps target. The title passes 30 to its own Onyx frame-rate setter while requesting NVN present interval 1. The matched caller selects 60 through the same setter.
 
@@ -1415,11 +1415,11 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Super Mario 3D All-Stars: Super Mario Sunshine
 
-[Super Mario 3D All-Stars: Super Mario Sunshine](../../dm/games/010049900F546002/README.md), `010049900F546002`, [patches.py](../../dm/games/010049900F546002/patches.py).
+[Super Mario 3D All-Stars: Super Mario Sunshine](../../dm/games/010049900F546002/README.md), `010049900F546002`, [patches.tsv](../../dm/games/010049900F546002/patches.tsv).
 
 - **`build` → `game`**, memory, kept: 1.1.4 is the last update; a match over Hagi would serve no other build of this game, checked: the final build 1.1.4 (the only one the profile packs), 2026-11-04: Hagi coroutine stack region 1 GB → 64 MB. A size inside Hagi's own code: nothing the host sees tells a 1 GB reservation it can shrink from one it cannot
 
-- **1.1.4 `main`** `b21e3733…` ([patches.py:8](../../dm/games/010049900F546002/patches.py#L8))
+- **1.1.4 `main`** `b21e3733…` ([patches.tsv:9](../../dm/games/010049900F546002/patches.tsv#L9))
   - cut `+0x151214`: coroutine stack region size: orr w2,wzr,#0x40000000 → mov w2,#0x4000000 (1 GB → 64 MB)
   - cut `+0x151398`: coroutine stack region size, the other start path: 1 GB → 64 MB
 
@@ -1436,7 +1436,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### The Legend of Heroes: Trails into Reverie
 
-[The Legend of Heroes: Trails into Reverie](../../dm/games/01008CB0156BC000/README.md), `01008CB0156BC000`, [patches.py](../../dm/games/01008CB0156BC000/patches.py).
+[The Legend of Heroes: Trails into Reverie](../../dm/games/01008CB0156BC000/README.md), `01008CB0156BC000`, [patches.tsv](../../dm/games/01008CB0156BC000/patches.tsv).
 
 - **`game`**, frame rate, at goal, checked: complete timing callback verified in v0 and 1.0.4: render and camera scheduler at 60 Hz with elapsed animation deltas. The game's own accumulator and time-scale code; NVN already presents at interval 1, and neither Final Fantasy XII main matches
 
@@ -1504,14 +1504,14 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Unravel Two
 
-[Unravel Two](../../dm/games/0100E5D00CC0C000/README.md), `0100E5D00CC0C000`, [patches.py](../../dm/games/0100E5D00CC0C000/patches.py).
+[Unravel Two](../../dm/games/0100E5D00CC0C000/README.md), `0100E5D00CC0C000`, [patches.tsv](../../dm/games/0100E5D00CC0C000/patches.tsv), [patches.py](../../dm/games/0100E5D00CC0C000/patches.py).
 
 - **`build` → `game`**, rendering, gap, checked: disassembled +0xec40..+0xf000, +0x37468..+0x37764, +0x3f8e0..+0x3f964, +0x419d0..+0x41a90, +0x45ae4..+0x461c0 in 1.0.1 (v65536): guard particle GPU readback count (+0x41a90) and zero uninitialized particle state (+0xec40, +0x37760). Unravel Two's particle compute shaders are missing from the Data.kit.0 shader library, so the GPU->CPU particle count readback buffer (+0x41a8c) holds unwritten pool floats (e.g. 0x3f424000); that overflows BuildSortArgs's k <<= 8 loop (+0x45f44) to 0 and corrupts the heap in 0x58-byte strides. +0xec40 and +0x37760 also fix uninitialized stack/bucket fields
 - **`build` → `game`**, frame rate, gap, checked: disassembled the NVN fetch loader (main+0x178060, nvn_slots_got.py: builder and setter slots with 2 use sites each), window creation at +0x71e160, the operation-mode handler at +0x6ed30 and the recreate path at +0x720ba0 in 1.0.1 (v65536); FPSLocker Warehouse marks build f04d4fe8bf580369 as needing no patch (no internal-lock or speed flag). On device 2026-12-11 (Adreno 650): runs smoothly at 60 and at a 30 cap, no graphical bugs observed: present interval 2 → 1 at window creation (+0x71ed08, +0x71f100) and in the operation-mode handler (+0x6edf4). PhyreEngine's hardcoded present interval: PRendering's window creation asks for 2 through the builder and the setter (main+0x71e160) and its operation-mode handler (main+0x6ed30) repeats 2 for handheld and a cinc value for docked through the setter wrapper (main+0x720b80, sole caller +0x6edf8); the recreate path (main+0x720ba0) preserves the current interval, so these three sites are every place the ask is set. 60 fps is the profile's present_interval display + fps_limit 60 in game.tsv
 - **`build` → `game`**, rendering, blocked: one build on hand; the builder entry and the aspect stores could be found by function fingerprint (the getter call feeding the store/builder), checked: disassembled in 1.0.1 (v65536) main f04d4fe8bf580369c4a44a810645ece7, read in place from the user .nup: the aspect getter (main+0x209c40: window ints at +0xbd94/+0xbd98, snapped to 1.6/16:9 unless -no_letterbox) and all 14 of its callers, the projection builder (main+0x2ac2c0, its five call/tail sites), the persistent camera apply (main+0x2abe20: m_aspect +0x130, doubled tan +0x134, vtable +0x10 updates) and the three stack-camera builders (aspect stores at main+0x2ad168/+0x2e19d8/+0x2d9a74). On-device check pending: camera aspect: the cameras follow a picture wider than 16:9 (Game settings > Aspect ratio / Screen shape). PhyreEngine's projection builder (main+0x2ac2c0, aspect in s0) and the camera aspect stores (the persistent camera apply at main+0x2abe9c, m_aspect at +0x130; three stack cameras storing s8 to struct+0x130 at main+0x2ad168/+0x2e19d8/+0x2d9a74) are this build's code; the aspect getter (main+0x209c40) and the screen-size fitter on it (main+0x391cd0) stay ungated, so the frame remains 16:9 and only the projections widen (Hor+, the vertical field kept). A UI camera built at 16:9 through the same builder widens with the world; the non-projection aspect uses (framing arithmetic, the editor stream writer) keep the frame aspect
 - **`build` → `game`**, rendering, blocked: one build on hand; the builder entry and the aspect stores could be found by function fingerprint (the getter call feeding the store/builder), judgement: Unravel Two camera aspect callback in main 1.0.1. PhyreEngine's projection builder (main+0x2ac2c0, aspect in s0) and the camera aspect stores (the persistent camera apply at main+0x2abe9c, m_aspect at +0x130; three stack cameras storing s8 to struct+0x130 at main+0x2ad168/+0x2e19d8/+0x2d9a74) are this build's addresses; the aspect getter (main+0x209c40) and the screen-size fitter on it (main+0x391cd0) stay ungated, so only the projections widen (Hor+)
 
-- **1.0.1 `main`** `f04d4fe8…` ([patches.py:82](../../dm/games/0100E5D00CC0C000/patches.py#L82))
+- **1.0.1 `main`** `f04d4fe8…` ([patches.tsv:18](../../dm/games/0100E5D00CC0C000/patches.tsv#L18))
   - cut `+0x71ed08`: window builder present interval: mov w1, #2 → mov w1, #1 (nvnWindowBuilderSetPresentInterval at window creation)
   - cut `+0x71f100`: window present interval: mov w1, #2 → mov w1, #1 (nvnWindowSetPresentInterval after window creation)
   - cut `+0x6edf4`: operation-mode present interval: csel w1, w23, w20, eq → mov w1, #1 (PhyreEngine handler asks interval 1 in handheld and docked alike)
@@ -1533,13 +1533,13 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### Ys X: Nordics
 
-[Ys X: Nordics](../../dm/games/0100BAC01E57E000/README.md), `0100BAC01E57E000`, [patches.py](../../dm/games/0100BAC01E57E000/patches.py).
+[Ys X: Nordics](../../dm/games/0100BAC01E57E000/README.md), `0100BAC01E57E000`, [patches.tsv](../../dm/games/0100BAC01E57E000/patches.tsv).
 
 - **`build` → `game`**, frame rate, gap, checked: disassembled all four blocks in 1.0.3 main c55f6b8aefa54324 (store to [[main+0xb402e0]+0x34] and presenter +0xd8 call in each; the per-scene block skips title/logo scenes by name); the menu block and logo arg are the sites of StevensND's hardware-tested 60 fps mod for this build, and FPSLocker Warehouse marks this build's dynamic-resolution, gameplay-speed and UI-speed issues solved. On-device check pending: frame config and presenter target 30 → 60 at the four Falcom frame-config blocks (+0x2227d0/+0x2227d8, +0x22a88c, +0x22b6a8/+0x22b6ac, +0x22bc74/+0x22bc7c). The game's own boilerplate frame-config blocks in its engine-init, logo, menu/gameplay and per-scene setup functions: each stores 30 to the frame config's +0x34 field (minimum delta and dynamic-resolution target) and passes 30 to the presenter; 60 fps is the profile's present_interval display + fps_limit 60 in game.tsv
 - **`build` → `game`**, rendering, blocked: one build on hand; the aspect store could be found by function fingerprint (the width/height fdiv feeding the parameter block in the mode switch), checked: disassembled in 1.0.3 main c55f6b8aefa54324c8e3debe0912c57c, read in place from the user .nup: the camera loader (main+0x8ffdb0: mode/width/height/cam_fov/cam_dist keys to +0x84/+0xa8/+0xac/+0x88/+0x8c), the camera update (main+0x8ff49c: mode switch, perspective arm fdiv at +0x8ff698, aspect store at +0x8ff6bc, frustum scaling at +0x8ff738, matrix stores at +0x8ff7f0..; orthographic arm at +0x8ff54c, child-copy arm at +0x8ff5cc), the window builder sizes (main+0x8a44e4, from the display singleton at [main+0xb41190]+0xb0) and the presenter crop fit (main+0x434624 compare, main+0x8a4d24 nvnWindowSetCrop). On-device check pending: camera aspect: the perspective cameras follow a picture wider than 16:9 (Game settings > Aspect ratio / Screen shape). Falcom's camera update (main+0x8ff49c) perspective arm (mode 1 at +0x84) is this build's code: aspect = (float)width / (float)height (fields +0xa8/+0xac, filled by the camera loader at main+0x8ffdb0 from the scene width/height/cam_fov/cam_dist keys) at main+0x8ff698, stored to the stack parameter block at main+0x8ff6bc and scaled into the frustum corners at main+0x8ff738, the matrix stored to the camera at +0x0. The orthographic arm (mode 0), the child-copy arm (mode 2) and the presenter's window/crop fitting stay ungated, so the frame remains 16:9 and only the perspective projections widen (Hor+, the vertical field kept)
 - **`build` → `game`**, rendering, blocked: one build on hand; the aspect store could be found by function fingerprint (the width/height fdiv feeding the parameter block), judgement: Ys X: Nordics perspective camera aspect callback in main 1.0.3. Falcom's camera update (main+0x8ff49c) perspective arm computes aspect = (float)width/height (fields +0xa8/+0xac, fdiv at main+0x8ff698) and stores it to the stack parameter block at main+0x8ff6bc; the orthographic and child-copy arms and the presenter's window/crop fitting stay ungated, so only the perspective projections widen (Hor+)
 
-- **1.0.3 `main`** `c55f6b8a…` ([patches.py:17](../../dm/games/0100BAC01E57E000/patches.py#L17))
+- **1.0.3 `main`** `c55f6b8a…` ([patches.tsv:32](../../dm/games/0100BAC01E57E000/patches.tsv#L32))
   - cut `+0x2227d0`: engine init frame config: mov w9, #30 → mov w9, #60 (stored to config+0x34, the minimum-delta/dynamic-resolution target)
   - cut `+0x2227d8`: engine init presenter: mov w1, #30 → mov w1, #60 (argued to the presenter +0xd8 call)
   - cut `+0x22a88c`: Falcom logo presenter: mov w1, #30 → mov w1, #60 (argued to the presenter +0xd8 call; its w9 store stays as in StevensND's mod)

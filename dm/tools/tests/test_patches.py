@@ -33,6 +33,10 @@ def load(path, n):
 
 MODS = {p: load(p, n) for n, p in enumerate(FILES)}
 HEX = re.compile(r'[0-9a-f]+$')
+# 3DECKER-NX: a profile's table this fork's patch_nso.py does not read yet, with the reason (peanuts/tests/test_patch_api.py CTX_EXCEPTIONS names the same profile):
+# the table is kept as imported so the profile works unchanged once the rewriter learns it; until then the rewrite does not apply it
+UNREAD_TABLES = {'0100A8E016236000': ({'MATCH_STUBS'}, "Kirby's Dream Buffet's MATCH_STUBS, from Banana Native (03effde7) via Cherry Native 1.2.0; patch_nso.py has no MATCH_STUBS yet"),
+                 '0100E5D00CC0C000': ({'STUBS'}, "Unravel Two's particle readback STUBS (build-keyed ctx code), from Polar; patch_nso.py has no STUBS yet, so the fix is not applied here")}
 
 # Execute the driver's actual file discovery and registry without loading a game image.
 source = REPO / 'dm/tools/patch_nso.py'; tree = ast.parse(source.read_text(encoding='utf-8'))
@@ -71,7 +75,8 @@ class Registry(unittest.TestCase):
                 self.assertRegex(bid, r'^[0-9a-f]{32}$')
                 self.assertEqual(len(names), len(set(names)))
                 for name in names: self.assertRegex(name, r'^[A-Z][A-Z0-9_]*$')
-            self.assertFalse({k for k in vars(m) if k.isupper() and not k.startswith('_') and k not in ('CUTS', 'OBS', 'FRAME_STEP', 'CAPABILITIES', 'MATCH_CUTS', 'BINDING', 'VARIANT_CUTS', 'RULES', 'RULE_COUNTS')} - set(dir(__import__('nso_asm'))),
+            self.assertFalse({k for k in vars(m) if k.isupper() and not k.startswith('_') and k not in ('CUTS', 'OBS', 'FRAME_STEP', 'CAPABILITIES', 'MATCH_CUTS', 'BINDING', 'VARIANT_CUTS', 'RULES', 'RULE_COUNTS')}
+                             - set(dir(__import__('nso_asm'))) - UNREAD_TABLES.get(p.parent.name, (set(), ''))[0],
                              f'{p}: a table patch_nso.py does not read')
             # each patch's binding (docs_patches.py "Binding"), and no goal is tighter than the binding now
             for e in getattr(m, 'BINDING', []): self.assertIsNone(docs_patches.binding_error(e, own=p.name in GAME_FILES), f'{p}')
@@ -79,6 +84,12 @@ class Registry(unittest.TestCase):
         for where in {p.parent if p.name in GAME_FILES else p for p in MODS}:
             self.assertTrue(any(getattr(m, 'BINDING', None) for p, m in MODS.items() if p == where or p.parent == where and p.name in GAME_FILES),
                             f'{where}: no BINDING (peanuts-docs/agents/game-patches.md, "Binding")')
+
+    def test_unread_tables_still_there(self):   # UNREAD_TABLES: drop an entry once its table is gone or patch_nso.py reads it
+        for gid, (names, _) in UNREAD_TABLES.items():
+            m = MODS.get(REPO / 'dm/games' / gid / 'patches.py')
+            self.assertIsNotNone(m, f'{gid}: no patches.py: drop it from UNREAD_TABLES')
+            for k in names: self.assertTrue(hasattr(m, k), f'{gid} no longer defines {k}: drop it from UNREAD_TABLES')
 
     def test_game_code_files_hold_only_code(self):
         # a game's tables are patches.tsv rows (data a build kit could carry, a variant's pinned rows file included); its patches.py keeps code only: FRAME_STEP functions
