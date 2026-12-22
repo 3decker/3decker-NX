@@ -30,7 +30,7 @@ import dev.peanuts.ui.Lang;
 final class OtherGames {
     private OtherGames() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba";   // 3DECKER-NX: gba is the Game Boy family (GB, GBC, GBA: Game.sub)
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", N64K = "n64";   // 3DECKER-NX: gba is the Game Boy family (GB, GBC, GBA: Game.sub); n64 the Nintendo 64 prototype (N64, android/n64lib)
 
     static final class Game {
         final String console, name, path;
@@ -113,8 +113,9 @@ final class OtherGames {
             }
         }
         if (Gba.present()) for (String f : Gba.folders(c)) walk(c, f, GBA, Gba.EXT, out);
+        if (N64.present()) for (String f : N64.folders(c)) walk(c, f, N64K, N64.EXT, out);
         List<Game> sorted = new ArrayList<>();
-        for (String k : new String[] {GC, WIIU, N3DS, GBA}) {
+        for (String k : new String[] {GC, WIIU, N3DS, GBA, N64K}) {
             List<Game> one = new ArrayList<>();
             for (Game g : out) if (g.console.equals(k)) one.add(g);
             Collections.sort(one, (a, b) -> a.name.compareToIgnoreCase(b.name));
@@ -197,13 +198,14 @@ final class OtherGames {
             if (g.sub == null) return;
             g.file = name;
         }
+        if (N64K.equals(console)) g.file = name;
         out.add(g);
     }
 
     /** 3DECKER-NX: the emulator inside the app that plays the console, with the release its AAR is made from (android/gclib, wiiulib, 3dslib), for a report */
-    static String core(String k) { return GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : GBA.equals(k) ? "mGBA 0.10.5 (LibretroDroid 0.14.0)" : "Azahar 2127.1.1"; }
+    static String core(String k) { return GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : GBA.equals(k) ? "mGBA 0.10.5 (LibretroDroid 0.14.0)" : N64K.equals(k) ? "mupen64plus-next 8623e490a8 paraLLEl-RDP (LibretroDroid 0.14.0 + Vulkan)" : "Azahar 2127.1.1"; }
 
-    static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : GBA.equals(k) ? "Game Boy / Color / Advance" : "Nintendo 3DS"; }
+    static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : GBA.equals(k) ? "Game Boy / Color / Advance" : N64K.equals(k) ? "Nintendo 64" : "Nintendo 3DS"; }
 
     /** Azahar's Game made from the JSON its list keeps (kotlinx: Json.Default.decodeFromString(Game.serializer(), json)); by reflection, so the app
      *  builds without the 3DS library too; null when it cannot be made */
@@ -241,6 +243,9 @@ final class OtherGames {
             switch (g.console) {
                 case GBA:   // 3DECKER-NX: the app's own game screen (GbaActivity, its process :retro)
                     i = Gba.intent(a, g.path, g.name, g.file);
+                    break;
+                case N64K:   // 3DECKER-NX: the Nintendo 64 prototype's own screen (N64Activity, its process :n64)
+                    i = N64.intent(a, g.path, g.name, g.file);
                     break;
                 case GC:   // Dolphin's MainActivity starts what an intent names (its StartupHandler), then leaves
                     i.setClassName(a, "org.dolphinemu.dolphinemu.ui.main.MainActivity");

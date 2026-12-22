@@ -5287,3 +5287,7 @@ blip_buf (in mGBA)	blip_buf (dentro de mGBA)
 inih (in mGBA)	inih (dentro de mGBA)
 Oboe (in LibretroDroid)	Oboe (dentro de LibretroDroid)
 libretro-common (in LibretroDroid)	libretro-common (dentro de LibretroDroid)
+Nintendo 64 games folders	Carpetas de juegos de Nintendo 64
+Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1.	Los juegos de Nintendo 64 (.z64, .n64, .v64) de estas carpetas aparecen aquí. Es una versión de prueba: necesita Vulkan 1.1.
+This file could not be read as a Nintendo 64 game.	Este archivo no se pudo leer como un juego de Nintendo 64.
+The Nintendo 64 emulator stopped (error {}).	El emulador de Nintendo 64 se detuvo (error {}).

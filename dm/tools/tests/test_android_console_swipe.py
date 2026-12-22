@@ -27,7 +27,7 @@ class Static(unittest.TestCase):
         other = read(NX / 'OtherGames.java')
         self.assertIn('SWITCH = "switch", SWITCH2 = "switch2", FAVORITES = "favorites"', all_games)
         self.assertIn('GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba"', other)
-        self.assertEqual(re.findall(r'"([^"]+)"', keys), ['switch', 'switch2', 'gc', 'wiiu', '3ds', 'gba'])
+        self.assertEqual(re.findall(r'"([^"]+)"', keys), ['switch', 'switch2', 'gc', 'wiiu', '3ds', 'gba', 'n64'])
         self.assertIn('FAVORITES = "favorites"', swipe)
 
     def test_swipe_leaves_scrolls_and_taps_alone(self):

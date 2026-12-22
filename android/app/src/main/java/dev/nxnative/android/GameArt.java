@@ -216,6 +216,7 @@ final class GameArt {
     static Facts facts(Context c, OtherGames.Game g) {
         Facts f = new Facts();
         if (OtherGames.GBA.equals(g.console)) return f;   // 3DECKER-NX: a Game Boy game's box is found by its file's name (gbaPicture), not an ID in it
+        if (OtherGames.N64K.equals(g.console)) return f;   // 3DECKER-NX: the Nintendo 64 prototype: no box yet (its first letter)
         try {
             if (OtherGames.WIIU.equals(g.console)) wiiu(c, g, f);
             else {

@@ -452,7 +452,7 @@ final class ConsolesSheet {
                     List<OtherGames.Game> games = OtherGames.scan(app);
                     int g0 = 0, w0 = 0, t0 = 0, b0 = 0;
                     for (OtherGames.Game g : games) {
-                        if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else t0++;
+                        if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else if (OtherGames.N3DS.equals(g.console)) t0++;
                     }
                     if (gba != null) gbaCount = Gba.folders(app).isEmpty() ? UNKNOWN : b0;
                     java.io.File ext = app.getExternalFilesDir(null);
@@ -462,6 +462,7 @@ final class ConsolesSheet {
                     if (n3ds != null) n3dsCount = t0 > 0 ? t0 : UNKNOWN;
                     Map<String, AllGamesPlay.Entry> played = AllGamesPlay.all(app);
                     for (OtherGames.Game g : games) {
+                        if (OtherGames.N64K.equals(g.console)) continue;   // the Nintendo 64 prototype is not on Home
                         AllGamesPlay.Entry p = played.get(g.console + ":" + g.path);
                         if (p == null || p.last <= 0 || best != null && p.last <= best.at) continue;
                         String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy" : "3DS";

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Nintendo 64. The game's screen is the app's own (dev.nxnative.android.N64Activity, android/app/src/n64/java), declared here so it is in the
+     APK only with this library. In a process of its own, :n64, apart from the Game Boy's :retro: LibretroDroid is one session per process and a core is never
+     unloaded cleanly, so the process ends with its game. The renderer is paraLLEl-RDP on Vulkan 1.1 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="false" />
+    <application>
+        <activity
+            android:name="dev.nxnative.android.N64Activity"
+            android:exported="false"
+            android:process=":n64"
+            android:launchMode="singleTask"
+            android:taskAffinity="dev.nxnative.n64"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />
+    </application>
+</manifest>
