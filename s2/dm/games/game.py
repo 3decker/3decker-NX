@@ -233,6 +233,8 @@ def header(g, runtime=False):
     if sku not in ('on', 'off'): sys.exit(f'{g.id}: swkbd_utf8 must be on or off: {sku}')
     wso = g.get('warp_shared_order', 'off')   # Android: a subgroup memory barrier before each shared-memory load a shared store reaches with no barrier between (vka_spvpatch.c vka_spv_warp_shared; DM_VK_WARP_SHARED overrides): on / off
     if wso not in ('on', 'off'): sys.exit(f'{g.id}: warp_shared_order must be on or off: {wso}')
+    gfl = g.get('gpu_floor', 'auto')   # 3DECKER-NX: Android, the GPU clock floor's default (vka_dev.c floor_mode; DM_VK_GPU_FLOOR_AUTO overrides): auto = it follows each frame's need, fixed = the fixed floor as before 1.6.3 (a game whose own controller steps its frame rate by measured GPU time)
+    if gfl not in ('auto', 'fixed'): sys.exit(f'{g.id}: gpu_floor must be auto or fixed: {gfl}')
     # Android, devices of 12 GB or less (MemTotal up to 12 GiB; vka_lowram.h): defaults the Vulkan replay takes there only, for a profile that sets them. 0 = not set
     lpp = g.get('low_ram_place_part_mb', '0')   # memory pools of at least this many MiB placed by parts (vka_mem.c part_min; the default elsewhere 1024, DM_VK_PLACE_PART_MB overrides)
     if not lpp.isdigit() or int(lpp) and not 16 <= int(lpp) <= 65536: sys.exit(f'{g.id}: low_ram_place_part_mb must be 0 (not set) or 16 to 65536 MiB: {lpp}')
@@ -518,6 +520,7 @@ def header(g, runtime=False):
          f'#define DM_GAME_VIDEO_STOP_FENCES {int(vsf == "on")}',
          f'#define DM_GAME_SWKBD_UTF8 {int(sku == "on")}',
          f'#define DM_GAME_WARP_SHARED_ORDER {int(wso == "on")}',
+         f'#define DM_GAME_GPU_FLOOR_FIXED {int(gfl == "fixed")}',   # 3DECKER-NX: gpu_floor (vka_dev.c floor_mode)
          f'#define DM_GAME_LOW_RAM_PLACE_PART_MB {int(lpp)}', f'#define DM_GAME_LOW_RAM_IMG_CACHE_MAX_MB {int(lic)}', f'#define DM_GAME_LOW_RAM_APP_POOL_MB {int(lap)}',
          f'#define DM_GAME_ROMFS_SUBST {q(rsub)}',
          f'#define DM_GAME_WINDOW_FN {{{", ".join(wfn) or "{\"\", 0, 0, 0, 0}"}}}', f'#define DM_GAME_NWINDOW_FN {len(wfn)}',
