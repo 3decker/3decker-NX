@@ -728,7 +728,7 @@ public final class InGamePanel {
                 if (!(v instanceof TextView)) continue;
                 String s = String.valueOf(((TextView) v).getText());
                 if (s.equals("Pause the game") || s.equals("Stop the game") || s.equals("Back to the game") || s.startsWith("The game runs on behind this panel")) box.removeViewAt(i);
-                else if (s.equalsIgnoreCase("Panel")) ((TextView) v).setText("Menu");
+                else if (s.equalsIgnoreCase("Panel")) ((TextView) v).setText("Menu \u00b7 All games");   // the menu's size and text size count for every game
                 else if (s.startsWith("Pause when the game comes back") && i > 0) box.addView(head(p, "This game"), i);
             }
             feelSwitches(p, box);

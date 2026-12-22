@@ -385,6 +385,10 @@ final class SidePanel extends FrameLayout {
         return h;
     }
 
+    /** 3DECKER-NX: SCOPE, at the top of Performance, Display and Controls: the rows are this game's own; a heading ending in "· All games" is every game's */
+    static final String SCOPE = "Changes here are kept for this game only. Sections marked All games change every game.";
+    private void scopeNote() { note(SCOPE); }
+
     private TextView note(String t) {
         TextView n = new TextView(act);
         n.setText(t);
@@ -407,6 +411,7 @@ final class SidePanel extends FrameLayout {
         if (tab == TAB_CONTROLS) { controls(); return; }
         if (tab == TAB_GENERAL) { general(); return; }
 
+        scopeNote();   // 3DECKER-NX: which rows are this game's and which every game's
         resScaleRow();   // 3DECKER-NX: Resolution scale for every game, applied at once
 
         // PEANUTS begin: Console mode (Docked / Handheld) while the game runs, for a game whose Resolution does not set the mode (ScreenMode): the host changes the
@@ -577,12 +582,12 @@ final class SidePanel extends FrameLayout {
         }).setNegativeButton("Cancel", null).show()));
         note(act instanceof GameActivity && ((GameActivity) act).live() ? "Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game."
                 : "Above 1x is sharper and heavier, below 1x is lighter. Applies at the next start. Kept for this game.");   // push goes through DM_CTL: without it, the next start
-        android.widget.CheckBox heat = new android.widget.CheckBox(act);   // 3DECKER-NX: Heat guard (ThermalGuard), for every game, live at its next reading
-        heat.setText("Heat guard: lower it when the phone gets hot");
+        head("Heat guard \u00b7 All games");   // 3DECKER-NX: Heat guard (ThermalGuard) is one setting for every game, unlike the rows around it: its own heading says so
+        android.widget.CheckBox heat = new android.widget.CheckBox(act);   // live at its next reading
+        heat.setText("Lower the load when the phone gets hot");
         heat.setChecked(ThermalGuard.on(act));
         heat.setOnCheckedChangeListener((b, on) -> ThermalGuard.on(act, on));
         box.addView(heat);
-        note("For all games.");   // Heat guard is one setting for every game, unlike the rows around it
         note(ThermalGuard.NOTE);
     }
 
@@ -604,19 +609,20 @@ final class SidePanel extends FrameLayout {
 
     /** Display: the picture (Fit / Stretch, size, position) and the overlay's items (Resolution is in Performance: 3DECKER-NX) */
     private void display() {
+        scopeNote();
         picture();
 
         head("CRT filter");   // PEANUTS: CrtFilter, live
         CrtFilter.rows(act, box, game());
 
-        head("Overlay");
-        note("For all games.");   // the overlay and its items are one setting for every game (the in-game Performance tab's copy of the master switch is gone)
+        head("Overlay \u00b7 All games");   // the overlay and its items are one setting for every game (the in-game Performance tab's copy of the master switch is gone)
         Overlay.rows(act, box, null);
         dev.peanuts.overlay.HudSettings.rows(act, box);   // PEANUTS: overlay style and preset
     }
 
     /** Controls: Player 1, the on-screen controls, rumble, the phone's Motion sensitivity and the Button mapping shortcut */
     private void controls() {
+        scopeNote();
         playerOneRow();
 
         head("On-screen controls");
@@ -667,7 +673,7 @@ final class SidePanel extends FrameLayout {
 
     /** General: the panel's own look, Pause, Stop and Back to the game */
     private void general() {
-        note("The game runs on behind this panel; every change applies now and is kept, except those marked for the next start.");
+        note("The game runs on behind this panel. Changes apply now, except those marked for the next start, and are kept for this game, except the sections marked All games.");
         panelRows();
         if (!ModsPanel.shows()) cheatRows();   // PEANUTS: the cheat switches are in the Mods tab when it shows
 

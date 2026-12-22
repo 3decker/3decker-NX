@@ -1062,7 +1062,7 @@ Resolution: this host cannot change the window live; it applies at the next star
 Restart the game to apply Fill.	Reinicia el juego para aplicar Llenar.
 Restart the game to leave Fill.	Reinicia el juego para salir de Llenar.
 Text size	Tamaño del texto
-The game runs on behind this panel; every change applies now and is kept, except those marked for the next start.	El juego sigue corriendo detrás de este panel; cada cambio se aplica ahora y se guarda, excepto los marcados para el próximo inicio.
+The game runs on behind this panel. Changes apply now, except those marked for the next start, and are kept for this game, except the sections marked All games.	El juego sigue corriendo detrás de este panel. Los cambios se aplican al momento, salvo los marcados para el próximo inicio, y se guardan para este juego, salvo las secciones marcadas con «Todos los juegos».
 This game picks its own frame rate.	Este juego elige sus propios FPS.
 None of its pictures can be read.	No se puede leer ninguna de sus imágenes.
 Adding such a game again would need Prepare again.	Agregar un juego así de nuevo necesitaría Preparar de nuevo.
@@ -3658,7 +3658,7 @@ This app has a profile for {}, made for title ID {}. Your game files are title I
 # Heat guard
 Heat guard	Protección térmica
 Lowers the resolution scale while the phone is hot	Baja la escala de resolución mientras el teléfono está caliente
-Heat guard: lower it when the phone gets hot	Protección térmica: bajarla cuando el teléfono se calienta
+Lower the load when the phone gets hot	Bajar la exigencia cuando el teléfono se calienta
 When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.	Cuando el teléfono se calienta, la escala de resolución baja un paso cada vez mientras se juega (nunca por debajo de 0.5x) y vuelve a subir cuando se ha enfriado. Tu ajuste guardado no cambia.
 The phone is hot: resolution scale lowered to {} for now. It goes back up when the phone cools down.	El teléfono está caliente: escala de resolución bajada a {} por ahora. Vuelve a subir cuando el teléfono se enfríe.
 # Report saved without a browser
@@ -5130,3 +5130,5 @@ Draws the corners of cards, buttons and dialogs right. Turnip only. Restart the 
 The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	El archivo de actualización que elegiste es de otro juego ({}), no de {}. Elige la actualización de este juego en su página, o prepáralo sin actualización, y toca Reintentar.
 Lighter CPU waits	Esperas de CPU más ligeras
 Uses a little less CPU and battery while the game waits between frames. Turn it off if the game stutters. Restart the game to apply.	Usa un poco menos de CPU y batería mientras el juego espera entre fotogramas. Apágalo si el juego da tirones. Reinicia el juego para aplicarlo.
+# 3DECKER-NX 1.6.1: this game / all games, Getting started, plainer words
+Changes here are kept for this game only. Sections marked All games change every game.	Lo que cambies aquí se guarda solo para este juego. Las secciones marcadas con «Todos los juegos» cambian todos los juegos.
