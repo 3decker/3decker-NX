@@ -165,7 +165,6 @@ final class ConsolesSheet {
             body.addView(panel(c), gap(c, 14));
 
             d.setContentView(root);
-            d.setTitle(Lang.any(c, "Consoles"));   // the window's name for TalkBack
             d.setCanceledOnTouchOutside(true);
             d.setOnKeyListener((di, k, e) -> {
                 if (k != KeyEvent.KEYCODE_BUTTON_B) return false;
@@ -174,6 +173,8 @@ final class ConsolesSheet {
             });
             Window w = d.getWindow();
             if (w != null) {
+                w.setTitle(Lang.any(c, "Consoles"));   // the window's name for TalkBack (on the window: this panel is a plain Dialog with no title view, not a Sheet)
+                w.getAttributes().setTitle(Lang.any(c, "Consoles"));
                 w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
                 int screen = c.getResources().getDisplayMetrics().widthPixels;
                 w.setLayout(Math.min(screen, dp(c, 720)), ViewGroup.LayoutParams.WRAP_CONTENT);

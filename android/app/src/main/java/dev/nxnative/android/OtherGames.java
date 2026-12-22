@@ -211,7 +211,7 @@ final class OtherGames {
     /** The game started straight in its emulator (each in its own process, as from its own list) */
     static void start(Activity a, Game g) {
         if (GameArt.gbaVirtualConsole(a, g)) {   // the 3DS emulator stops these at once ("a GBA title"): say why instead
-            new android.app.AlertDialog.Builder(a)
+            new dev.peanuts.ui.Sheet(a)
                     .setTitle(g.name)
                     .setMessage(Lang.pick(a,
                             "This is a Game Boy Advance game from the 3DS Virtual Console. The 3DS emulator cannot play those yet.",
