@@ -210,7 +210,8 @@ public final class AllGamesActivity extends Activity {
         LinearLayout card = Ui.add(content, Ui.card(this), 24);
         Ui.Setting dl = new Ui.Setting(this, "🖼️", es() ? "Descargar portadas" : "Download covers", null)
                 .toggle(this, GameArt.downloads(this), (b, on) -> { GameArt.downloads(this, on); if (on) load(); })
-                .note(Nds.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy and Nintendo DS boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.")
+                .note(N64.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.")
+                        : Nds.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy and Nintendo DS boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.")
                         : Gba.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.")
                         : es() ? "De GameTDB, una base de datos pública de portadas. Solo se envía el código de cada juego. Apagado: el ícono del propio juego, o su inicial."
                         : "From GameTDB, a public cover database. Only each game's code is sent. Off: the game's own icon, or its first letter.");
