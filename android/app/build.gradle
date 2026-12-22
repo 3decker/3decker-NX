@@ -62,6 +62,10 @@ def nxWiiu = nxWiiuAar.isFile()
 // 3DECKER: Nintendo 3DS, Azahar 2127.1.1 as a library (android/3dslib/README.md says how azahar-3ds.aar is made), in every flavor's APK when the AAR is there
 def nx3dsAar = new File(projectDir, '../3dslib/azahar-3ds.aar')
 def nx3ds = nx3dsAar.isFile()
+// 3DECKER-NX: Game Boy, Game Boy Color and Game Boy Advance: the mGBA libretro core on LibretroDroid with RadialGamePad, all built from source (android/gbalib/README.md
+// says how its three AARs are made), in every flavor's APK when they are there; the game screen (src/gba/java) is compiled only then
+def nxGbaAars = ['libretrodroid.aar', 'radialgamepad.aar', 'gba-mgba.aar'].collect { new File(projectDir, "../gbalib/$it") }
+def nxGba = nxGbaAars.every { it.isFile() }
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
 // 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
 // default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers
@@ -534,6 +538,7 @@ android {
         buildConfigField 'boolean', 'NX_GC', "$nxGc"   // 3DECKER: GameCube and Wii (Dolphin) in this APK (Gc.present)
         buildConfigField 'boolean', 'NX_WIIU', "$nxWiiu"   // 3DECKER: Wii U (Cemu) in this APK (WiiU.present)
         buildConfigField 'boolean', 'NX_3DS', "$nx3ds"   // 3DECKER: Nintendo 3DS (Azahar) in this APK (N3ds.present)
+        buildConfigField 'boolean', 'NX_GBA', "$nxGba"   // 3DECKER-NX: Game Boy / Color / Advance (mGBA on LibretroDroid) in this APK (Gba.present)
         buildConfigField 'boolean', 'NX_TEST', "$nxTest"   // 3DECKER-NX: the test app beside the release (-PnxTest=true)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
         // The shader library the host loads: <pack>/shaders/v-<DMSH_VK_CHAIN>/dmsh_vk.lib (vka_shader.c); the launcher checks a pack has it before starting the game
@@ -711,6 +716,22 @@ if (nx3ds) {
         implementation 'io.coil-kt:coil:2.7.0'
         implementation 'org.ini4j:ini4j:0.5.4'
         implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.2'
+    }
+}
+
+// 3DECKER-NX: Game Boy, Game Boy Color and Game Boy Advance (android/gbalib): its three AARs, the libraries they were built with (android/gbalib/project), and the game
+// screen's source set
+if (nxGba) {
+    android.sourceSets.main.java.srcDirs += 'src/gba/java'
+    tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
+    dependencies {
+        nxGbaAars.each { implementation files(it) }
+        implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
+        implementation 'androidx.activity:activity:1.9.3'
+        implementation 'androidx.appcompat:appcompat:1.7.1'
+        implementation 'androidx.core:core-ktx:1.16.0'
+        implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.7'
+        implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
     }
 }
 

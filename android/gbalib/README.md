@@ -1,0 +1,49 @@
+# Game Boy, Game Boy Color and Game Boy Advance inside 3decker-NX
+
+3decker-NX plays Game Boy (`.gb`), Game Boy Color (`.gbc`) and Game Boy Advance (`.gba`) games, or one of them inside a `.zip`, on its own game screen
+(`android/app/src/gba/java/dev/nxnative/android/GbaActivity.java`) with the **mGBA** libretro core run by **LibretroDroid** (the frontend library Lemuroid uses) and
+**RadialGamePad**'s on-screen buttons. Everything here is built from source: no prebuilt core or library is downloaded (not the libretro buildbot's, not
+JitPack's). The app's `build.gradle` adds the three AARs, with the libraries they were built with, to every flavor's APK when all three are here (`nxGba`,
+`BuildConfig.NX_GBA`); then it also compiles `src/gba/java`.
+
+## Pinned upstream commits
+
+| Project | Repository | Tag | Commit | License |
+|---|---|---|---|---|
+| mGBA (its libretro core) | github.com/mgba-emu/mgba | `0.10.5` | `26b7884bc25a5933960f3cdcd98bac1ae14d42e2` | MPL-2.0 (blip_buf LGPL-2.1, inih BSD-3 inside) |
+| LibretroDroid | github.com/Swordfish90/LibretroDroid | `0.14.0` | `8835c3098514390a271e36983957f7bb5f40abf1` | GPL-3.0 |
+| └ Oboe (its submodule) | github.com/google/oboe | — | `b15f5e39c01a7ada306d959e5129620b145fb8b4` | Apache-2.0 |
+| └ libretro-common (its submodule) | github.com/libretro/libretro-common | — | `b0c348ea5543c4d7fb0bc479258aa6988b20c0c9` | MIT |
+| RadialGamePad | github.com/Swordfish90/RadialGamePad | `2.0.0` | `aed3bc77661ce400f580013571840332ca5f4a22` | GPL-3.0 |
+
+`build_gba.ps1` checks each checkout against these commits and stops on any other. Their license texts are in the APK (`android/app/src/main/assets/licenses/`,
+`android/NOTICE.md`, Settings › About › Licenses).
+
+## Making the AARs
+
+`libretrodroid.aar`, `radialgamepad.aar` and `gba-mgba.aar` are built, not kept in the repository (`.gitignore`). With JDK 17, the Android SDK (`ANDROID_HOME`)
+with NDK 28.2.13676358 and CMake 3.31.6, and Git:
+
+    powershell -File android\gbalib\build_gba.ps1 -Src <a folder outside the repository>
+
+1. It clones the three projects into `-Src` at the pinned tags (and LibretroDroid's two submodules), and checks the commits.
+2. **mGBA's libretro core** with mGBA's own CMake (`BUILD_LIBRETRO=ON`, `DISABLE_DEPS=ON`, every frontend, OpenGL, debugger and scripting option off),
+   arm64-v8a, Android API 29, 16 KB pages (`ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`). It goes into `project/gba/jniLibs/arm64-v8a/libmgba_libretro_android.so`.
+3. `project/` (a Gradle project run with the app's Gradle) builds three library modules: `:retro`, LibretroDroid's sources and its CMake (liblibretrodroid.so,
+   `c++_static`, 16 KB pages; `-include functional` because NDK 28's libc++ no longer brings it in through other headers, so its sources stay unpatched); `:pad`,
+   RadialGamePad's sources; `:gba`, the app's Kotlin bridge (`GbaBridge`: the views' and buttons' Kotlin flows as plain callbacks for the app's Java), the game
+   screen's manifest entry and the core. The upstream manifests are replaced by copies without their `package` attribute, which this Gradle plugin refuses.
+4. The three AARs are copied here.
+
+Only arm64-v8a: every flavor's APK (standard, Legacy, Mali) is arm64-v8a only.
+
+## How it stays apart
+
+| What | Where |
+|---|---|
+| Game screen | `dev.nxnative.android.GbaActivity`, in the process `:retro` (LibretroDroid is one session per process and a core is never unloaded cleanly: the process ends with the game) |
+| Another game while one is open | the open one saves and closes; `GbaRelaunch` (the app's process) starts the next once `:retro` is gone |
+| Games | the folders the player picks (All consoles › Game Boy games folders; `Gba.folders`, document trees) |
+| Battery saves, save states, BIOS | the app's external files folder: `gba/saves/<file name>.srm`, `gba/states/<file name>.state`, `gba/system/` (optional `gba_bios.bin`, `gb_bios.bin`, `gbc_bios.bin`; mGBA's own BIOS is used without one) |
+| Covers | libretro-thumbnails' Named_Boxarts on GitHub, by the game file's name, only with All consoles' Download covers on (`GameArt.gbaPicture`) |
+| Controls | RadialGamePad (cross, A, B, Start, Select, and L/R on a Game Boy Advance, a menu button); a controller hides them until the screen is touched |

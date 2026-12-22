@@ -13,7 +13,7 @@
     3. The standard, Legacy and Mali APKs (gradlew apk -PnxRelease=true), each checked: its versionName is X.Y.Z, apksigner verifies it and it has one
        signer, the release key (its certificate's full SHA-256 is -CertSha256), it carries the changelog's X.Y.Z entry, every engine's native libraries
        (tools/release/check_apk_libs.py, tools/release/expected_libs.tsv) and no dead bytes (peanuts/scripts/check-apk-holes.py). Before building,
-       each engine's AAR (Dolphin, Cemu, Azahar) and the Switch 2 module must be there: the build leaves a missing one out without an error.
+       each engine's AAR (Dolphin, Cemu, Azahar, the Game Boy's three) and the Switch 2 module must be there: the build leaves a missing one out without an error.
   With -Publish, after all of that:
     4. Tag vX.Y.Z, push the branch and the tag to the private repo (private: main and 3decker-nx) and to the public one (origin: the same), so the code and
        the release go out together (GPL).
@@ -157,7 +157,7 @@ function ApkName($fl) { if ($fl -eq 'standard') { "3decker-nx-$Version.apk" } el
 if (-not $SkipBuild) {
   # 3DECKER-NX: an engine whose AAR or generated module is missing is left out of the APK without an error (android/app/build.gradle, settings.gradle)
   Step 'Engines present'
-  foreach ($aar in 'android\gclib\dolphin-gc.aar', 'android\wiiulib\cemu-wiiu.aar', 'android\3dslib\azahar-3ds.aar') {
+  foreach ($aar in 'android\gclib\dolphin-gc.aar', 'android\wiiulib\cemu-wiiu.aar', 'android\3dslib\azahar-3ds.aar', 'android\gbalib\libretrodroid.aar', 'android\gbalib\radialgamepad.aar', 'android\gbalib\gba-mgba.aar') {   # 3DECKER-NX: Game Boy's three (android/gbalib/build_gba.ps1)
     if (-not (Test-Path (Join-Path $root $aar))) { Fail "$aar is missing: that engine would be left out of every APK (its README says how to make it)" }
     Ok $aar
   }

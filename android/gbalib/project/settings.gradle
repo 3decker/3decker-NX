@@ -1,0 +1,12 @@
+// 3DECKER-NX: Game Boy, Game Boy Color and Game Boy Advance (android/gbalib/README.md). Builds three AARs from source: LibretroDroid (:retro), RadialGamePad (:pad),
+// both from their official repositories at the commits README.md pins (-PgbaSrc=<folder with LibretroDroid/ and RadialGamePad/>), and the app's bridge to them (:gba),
+// which carries the mGBA libretro core build_gba.ps1 made (jniLibs/arm64-v8a/libmgba_libretro_android.so)
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'gbalib'
+include ':retro', ':pad', ':gba'

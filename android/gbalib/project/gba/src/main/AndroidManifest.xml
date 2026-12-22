@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Game Boy, Game Boy Color and Game Boy Advance. The game's screen is the app's own (dev.nxnative.android.GbaActivity, android/app/src/gba/java),
+     declared here so it is in the APK only with this library. In a process of its own, :retro, apart from every other engine's: LibretroDroid is one session
+     per process and a core is never unloaded cleanly, so the process ends with its game -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <application>
+        <activity
+            android:name="dev.nxnative.android.GbaActivity"
+            android:exported="false"
+            android:process=":retro"
+            android:launchMode="singleTask"
+            android:taskAffinity="dev.nxnative.retro"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />
+        <!-- Another game while one is open: the open one saves and its process ends; this, in the app's own process, starts the next once it is gone -->
+        <activity
+            android:name="dev.nxnative.android.GbaRelaunch"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+    </application>
+</manifest>
