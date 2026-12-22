@@ -28,6 +28,7 @@ From the title screen, choose New Game and dismiss the DLC notices. At the openi
 
 ## Found on this game
 
+- **3decker-NX 1.6.0: crash at the start of `nnMain` on Android (report #189, AYN Thor, Adreno 740, Turnip T31v2), fixed in the profile, phone check open.** The log said `[mem] SetHeapSize 0xc9400000 + modules 0x4200000 > app pool 0xcd500000 (used memory reported 0x4000000 + bss 0)`, then `SIGSEGV pc=main+0x4c3d40 lr=main+0x4c7650 addr=0x9fff30` (a write, nothing mapped, `x0=0`) on the main thread. Android's rewritten modules take 65.6 MB, over the default 64 MB of used memory; the game asks for pool − used memory, so the host refused the heap (ResultLimitReached) and the game went on with a null heap, writing near the top of a 10 MB block at base 0. The [heap-sized-from-used-memory case](../../../peanuts-docs/reference/memory.md#heap-sized-from-the-application-pool-less-used-memory), as in Age of Calamity: the profile now reports `mem_used 0x4600000` (`profile_guess.py`'s value for this log; `dm/tools/tests/test_p5s_heap.py`). The Mac runs above did not meet it (their rewritten modules differ).
 - [Play statistics without a user ID](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#play-statistics-without-a-user-id): startup dereferenced a null applet proxy. The host now returns zero play records from the SDK overload the game calls.
 
 ## Open
