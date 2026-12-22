@@ -1453,7 +1453,11 @@ static int svc_thread_impl(int num, uint64_t *regs);
 static struct { int init, gate_off, pace_off; long long poll_us; char backoff[32]; } g_spincfg = { .poll_us = -1 };
 static void spin_env(void) {
     if (g_spincfg.init) return;
-    const char *e = getenv("DM_SPIN"); if (!e) { g_spincfg.init = 1; return; }
+    const char *e = getenv("DM_SPIN");
+    // 3DECKER-NX: DM_SPIN_EARLY=1 (a game option, Super Mario Galaxy 2) is DM_SPIN=backoff=250:500 when DM_SPIN itself is not set: the yield back-off
+    // starts after 0.5 ms of repeated yields instead of 2 ms (Fold6 A/B: 60% fewer yields, CPU 136 → 128 %, 60 fps either way)
+    if (!e) { const char *g = getenv("DM_SPIN_EARLY"); if (g && *g && strcmp(g, "0")) e = "backoff=250:500"; }
+    if (!e) { g_spincfg.init = 1; return; }
     char spec[128]; strlcpy(spec, e, sizeof spec); char *sv = NULL;
     for (char *t = strtok_r(spec, ",", &sv); t; t = strtok_r(NULL, ",", &sv)) {
         if (!strcmp(t, "0")) g_spincfg.gate_off = 1;

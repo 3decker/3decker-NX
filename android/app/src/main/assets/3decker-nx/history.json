@@ -2034,6 +2034,24 @@
    ]
   },
   {
+   "id": "1.6.1-galaxy2-esperas-cpu",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [
+    "0100FD8022DAA000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción \"Esperas de CPU más ligeras\", activada por defecto: el juego usa un poco menos de CPU y batería con los mismos 60 fps.",
+    "pt": "Nova opção \"Esperas de CPU mais leves\", ligada por padrão: o jogo usa um pouco menos de CPU e bateria com os mesmos 60 fps.",
+    "en": "New option \"Lighter CPU waits\", on by default: the game uses a little less CPU and battery at the same 60 fps."
+   }
+  },
+  {
    "id": "1.6.1-demon-slayer-2-turnip",
    "version": "1.6.1",
    "date": "-",

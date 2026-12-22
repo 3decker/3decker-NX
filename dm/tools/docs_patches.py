@@ -328,6 +328,8 @@ OPTION_LEDGER = [   # (title ID, row, entry)
     ('0100FD8022DAA000', 'DM_QOS_MAP', {'class': 'repair', 'what': "DM_QOS_MAP=1 for this game with the profile's qos_edges 18,44 (hle_thread.c qos_map_init)",
      'why': "3DECKER-NX, recommend any, from Polar (hidayat077/Polar 553e04007, whose profile has qos_map on): Hagi's audio and DSP threads ahead of main and subsdk0 against JASDriver and AAudio underruns (SD870). Untested in this app",
      'retire': "a phone A/B shows it helps and costs no frames: then the profile's qos_map on replaces the option"}),
+    ('0100FD8022DAA000', 'DM_SPIN_EARLY', {'class': 'choice', 'what': "DM_SPIN_EARLY=1 for this game: the yield back-off starts after 0.5 ms of repeated yields instead of 2 ms (hle_thread.c spin_env, as DM_SPIN=backoff=250:500)",
+     'why': "3DECKER-NX, recommend any: Galaxy Z Fold6 (Adreno 750) A/B 2026-12-21: 60 % fewer yields, CPU 136 → 128 %, 60 fps unchanged"}),
     ('0100152000022000', 'DM_VK_GIVEBACK_ATOMIC', {'class': 'repair', 'what': "DM_VK_GIVEBACK_ATOMIC=1 for this game (vka_mem.c unplace, vka_gbmove.h): a finalized pool's pages move into place with their bytes (mremap) instead of zero pages mapped over the range and the bytes copied back",
      'why': "3DECKER-NX, recommend any: the suspect of the rare crash while a course loads (reports #133): another thread could read the range as zeros between the zero map and the copy. Fold6 (Adreno 750) 2026-12-21: 20 min, 12,384 give-backs all moved, 60 fps, no crash; the crash itself was never reproduced",
      'retire': "the atomic give-back becomes every game's default (no measurable cost elsewhere); then the switch's default turns on and the option and recommend rows go"}),

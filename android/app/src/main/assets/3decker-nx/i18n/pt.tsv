@@ -5237,3 +5237,5 @@ The save {} is in use: a backup or restore of it is working. Try again when it i
 Interface fix	Correção da interface
 Draws the corners of cards, buttons and dialogs right. Turnip only. Restart the game to apply.	Desenha direito os cantos de cartões, botões e diálogos. Só Turnip. Reinicie o jogo para aplicar.
 The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	O arquivo de atualização que você escolheu é de outro jogo ({}), não de {}. Escolha a atualização deste jogo na página dele, ou prepare sem atualização, e toque em Tentar de novo.
+Lighter CPU waits	Esperas de CPU mais leves
+Uses a little less CPU and battery while the game waits between frames. Turn it off if the game stutters. Restart the game to apply.	Usa um pouco menos de CPU e bateria enquanto o jogo espera entre quadros. Desligue se o jogo engasgar. Reinicie o jogo para aplicar.

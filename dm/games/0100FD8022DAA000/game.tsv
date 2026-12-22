@@ -57,6 +57,11 @@ qos_edges	18,44
 option	DM_QOS_MAP	Audio thread priority	Gives the game's sound threads priority over its other threads, against crackles and music dropouts. Untested. Restart the game to apply.	restart
 # On by default: Polar's profile has qos_map on (README.md, Android, Sound)
 recommend	any	option.DM_QOS_MAP=on
+# ---- CPU (3DECKER-NX) ----
+# The yield back-off starts after 0.5 ms of repeated yields instead of 2 ms (hle_thread.c spin_env, DM_SPIN=backoff=250:500): Galaxy Z Fold6 (Adreno 750) A/B
+# 2026-12-21: 60 % fewer yields, CPU 136 → 128 %, 60 fps either way; on by default, a player can turn it off
+option	DM_SPIN_EARLY	Lighter CPU waits	Uses a little less CPU and battery while the game waits between frames. Turn it off if the game stutters. Restart the game to apply.	restart
+recommend	any	option.DM_SPIN_EARLY=on
 
 # ---- Shader split ----
 # On Android the guest's Vulkan goes straight to the phone's loader and driver (dm/gfx/vk_android/vka_guest.c), as Hades's: the SPIR-V Hagi generates
