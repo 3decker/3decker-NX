@@ -51,9 +51,3 @@
 
 # Azahar's models carry @Parcelize, an annotation its own build applies at compile time (kotlin-parcelize); not in the APK and not needed at run time
 -dontwarn kotlinx.parcelize.Parcelize
-
-# Classes the emulators' native libraries look up by name (JNI FindClass): R8 cannot see those uses.
-# Dolphin's libmain.so JNI_OnLoad caches androidx.core.util.Pair and aborts the :gc process without it.
-# Found by scanning every arm64 .so in the APK for class names outside the packages kept above.
--keep class androidx.core.util.Pair { *; }
--keep class androidx.graphics.path.** { *; }
