@@ -121,7 +121,7 @@ final class PackFind {
         for (File d = f.getAbsoluteFile(); d != null; d = d.getParentFile()) {
             File p = d.getParentFile();
             if (p == null) return null;
-            String pp = p.getPath();
+            String pp = p.getPath().replace(File.separatorChar, '/');   // Android's paths; a desktop JVM's separator read as '/'
             if (pp.equals("/storage/emulated") || pp.equals("/storage") && !d.getName().equals("emulated") && !d.getName().equals("self")) return d;
         }
         return null;

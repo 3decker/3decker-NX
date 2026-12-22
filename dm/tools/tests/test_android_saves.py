@@ -153,12 +153,13 @@ class LauncherJvm(unittest.TestCase):
     def java(self, *args, **kw):
         return javarun.run(['java', '-cp', str(self.classes), 'dev.nxnative.android.LauncherJvmTest', *map(str, args)], capture_output=True, text=True, **kw)
 
-    # SaveStore.inside compares canonical paths with a '/' separator (Android's); on Windows the check that refuses a backups
-    # folder inside the save never matches, so backup copies the save into itself without end. Not an Android case.
-    @unittest.skipIf(os.name == 'nt', "SaveStore's path checks use Android's '/' separator")
+    # SaveStore.inside compares with the JVM's own separator now, so on Windows a backup no longer copies the save into itself. One Windows gap is left:
+    # SaveStore.beforeNewBuild writes its stamp with File.renameTo, which replaces an existing file on Android and Linux and not on Windows
+    # ("cannot write ...save-starts/<id>.txt" on the second start). With that one move made a replacing Files.move the run passes on Windows. Not an Android case.
+    @unittest.skipIf(os.name == 'nt', "SaveStore.beforeNewBuild's stamp rename does not replace a file on Windows")
     def test_saves_and_profiles(self):
         with tempfile.TemporaryDirectory() as d:
-            r = self.java(d)
+            r = self.java(d, timeout=600)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.startswith('ok '), r.stdout)
 

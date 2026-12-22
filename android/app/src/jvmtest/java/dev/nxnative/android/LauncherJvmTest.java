@@ -455,9 +455,14 @@ public final class LauncherJvmTest {
         try { SaveStore.restore(new File(s.getPath() + ".work"), s, bk, "x"); check(false, "import from <save>.work is refused"); } catch (IOException e) { n++; }
         // a path through a link to the save is the save (canonical paths)
         File link = new File(t, "link");
-        Files.createSymbolicLink(link.toPath(), s.getParentFile().toPath());
-        check(SaveStore.inside(new File(link, s.getName() + "/common"), s), "inside() by canonical paths");
-        check(SaveStore.refuseSource(new File(link, s.getName()), s) != null, "the save through a link is refused as a source");
+        boolean linked = true;
+        try { Files.createSymbolicLink(link.toPath(), s.getParentFile().toPath()); }
+        catch (java.nio.file.FileSystemException | UnsupportedOperationException e) { linked = false; }   // Windows: symlinks need an administrator or Developer Mode
+        if (linked) {
+            check(SaveStore.inside(new File(link, s.getName() + "/common"), s), "inside() by canonical paths");
+            check(SaveStore.refuseSource(new File(link, s.getName()), s) != null, "the save through a link is refused as a source");
+        }
+        check(SaveStore.inside(new File(s, "common"), s) && SaveStore.inside(s, s) && !SaveStore.inside(new File(s.getPath() + "x"), s), "inside() on this JVM's separator");
         // stale leftovers: old .partial-* and orphan manifests go, a finished backup (however old) and fresh leftovers stay
         SaveStore.Backup b = SaveStore.backup(s, bk, "20250101-000000");
         File partial = new File(bk, SaveStore.PARTIAL + "20250102-000000"), orphan = new File(bk, "20250103-000000" + SaveStore.MANIFEST), fresh = new File(bk, SaveStore.PARTIAL + "now");
@@ -540,9 +545,10 @@ public final class LauncherJvmTest {
         write(new File(SaveStore.device(old5), "dev.bin"), "device five");
         before = snapshot(old5.getParentFile());
         new File(app5, "stuck").mkdirs();
-        check(app5.setWritable(false), "set up: a folder that cannot be cleared");   // the move of the main save fails after the device save went in
+        boolean ro = app5.setWritable(false);   // the move of the main save fails after the device save went in
+        check(ro || File.separatorChar == '\\', "set up: a folder that cannot be cleared");   // Windows: a folder has no read-only bit the JVM can set
         // PEANUTS: the superuser clears a read-only folder all the same (a container, WSL's default user): the failure cannot be set up, and is checked as any other user
-        if (app5.canWrite()) { app5.setWritable(true); System.err.println("not checked as this user (it may write to a read-only folder): a copy that fails part way"); }
+        if (!ro || app5.canWrite()) { app5.setWritable(true); System.err.println("not checked as this user (it may write to a read-only folder): a copy that fails part way"); }
         else {
             r = SaveMigrate.migrate(old5, app5);
             app5.setWritable(true);
