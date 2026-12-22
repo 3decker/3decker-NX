@@ -1,5 +1,29 @@
 # Changelog de 3decker-NX
 
+## 1.6.3 (2026-12-22)
+
+**Resumen:** la app ocupa unos 53 MB menos; Sparking! ZERO y otros juegos ya no se vuelven más lentos partida tras partida; menos cierres en juegos con Unreal Engine; Ocarina of Time en Adreno 8xx ya no se interrumpe al bajar la barra de notificaciones; arreglos en New Super Mario Bros. U Deluxe y Stellar Blade.
+
+### Nuevo
+- **App más liviana:** unos 53 MB menos en las tres versiones (estándar, Legacy y Mali).
+
+### Mejoras por juego
+- **Juegos que se vuelven lentos con el tiempo** (Switch 1, por ejemplo DRAGON BALL: Sparking! ZERO): ya no acumulan una lista de texturas cada vez más larga en sesiones largas.
+- **Juegos con Unreal Engine** (Switch 1): menos cierres al cargar zonas, porque ya no leen el resultado de la GPU antes de tiempo.
+- **The Legend of Zelda: Ocarina of Time y otros de Switch 2** con Turnip en Adreno 8xx: bajar la barra de notificaciones, hacer una captura o grabar la pantalla ya no interrumpe el juego.
+- **New Super Mario Bros. U Deluxe** (Switch 1): nueva opción **Devolución de memoria más segura**, encendida, contra el cierre poco frecuente al terminar un nivel.
+- **Stellar Blade** (Switch 2, experimental): Preparar ya no se detiene en «Buscando los shaders», y el juego ya no se detiene al reservar su memoria al arrancar. Prepáralo de nuevo.
+
+### Arreglos
+- **Menú Consolas:** una tarjeta sola en la última fila (como Todas las consolas) ya no queda invisible.
+
+### Qué hacer al actualizar
+- Nada para la mayoría. Stellar Blade y otros juegos de Switch 2 con Unreal Engine: prepáralos de nuevo.
+
+### Por probar
+Ya probado en un Galaxy Z Fold6: las portadas sin actualización rápida, Mario Kart 8 Deluxe y New Super Mario Bros. U Deluxe a 60 fps, Mortal Kombat 1 y Wii U (Mario Party 10) con la app más liviana. Lo demás todavía no:
+- Sparking! ZERO en sesiones largas, Ocarina of Time en Adreno 8xx y Stellar Blade.
+
 ## 1.6.2 (2026-12-22)
 
 **Resumen:** dos formas nuevas de hablar con el desarrollador desde la app: reportar juegos probados en otro emulador y hacer preguntas cuya respuesta te llega en la app. Además, Minecraft ya puede pasar la conversión del código y el aviso de preparación sale en tu idioma.

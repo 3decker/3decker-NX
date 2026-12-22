@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.6.3",
-   "date": "-"
+   "date": "2026-12-22"
   },
   {
    "version": "1.6.2",
@@ -1919,7 +1919,7 @@
   {
    "id": "1.6.3-stellar-blade-preparar-y-arranque",
    "version": "1.6.3",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0400341027E14000"
    ],
@@ -1941,7 +1941,7 @@
   {
    "id": "1.6.3-prioridad-gpu-adreno-8xx",
    "version": "1.6.3",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "*switch2"
    ],
@@ -1965,7 +1965,7 @@
   {
    "id": "1.6.3-nsmbud-devolucion-memoria",
    "version": "1.6.3",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100EA80032EA000"
    ],
@@ -1988,7 +1988,7 @@
   {
    "id": "1.6.3-lista-texturas-crece",
    "version": "1.6.3",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "*switch1"
    ],
@@ -2007,7 +2007,7 @@
   {
    "id": "1.6.3-espera-sincronizacion-sin-senal",
    "version": "1.6.3",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "*switch1"
    ],
@@ -2026,7 +2026,7 @@
   {
    "id": "1.6.3-app-r8-apk-mas-chica",
    "version": "1.6.3",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2043,7 +2043,7 @@
   {
    "id": "1.6.3-app-consolas-todas-visible",
    "version": "1.6.3",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "arreglado",
