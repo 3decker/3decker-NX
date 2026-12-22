@@ -248,6 +248,12 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
     }
     // PEANUTS end
 
+    /** 3DECKER-NX: a game with no NVN shaders, no shader tables and no guest Vulkan path (ShaderLibs.noShaderTables, #304): the phone cannot draw it, nothing to retry */
+    static Failure noDrawPath(String name, String detail) {
+        return new Failure(name + " draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not "
+                + "help: a later app version will say when it can.", detail, FIX_NONE);
+    }
+
     /** A job for a game this app version does not include (Profile.missing): nothing to retry */
     static Failure notIncluded(String sentence) { return new Failure(sentence, "", FIX_NONE); }
 

@@ -5261,3 +5261,4 @@ Open on GitHub	Abrir en GitHub
 Supported now: add it	Ya tiene soporte: agrégalo
 A folder (with base/, and updates/ if any)	Una carpeta (con base/, y updates/ si hay)
 A .nup file, or an NSP Box .nsp file	Un archivo .nup, o un .nsp de NSP Box
+{} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} dibuja con sus propios shaders de Vulkan u OpenGL, y esta versión de la app todavía no puede preparar ese tipo de juego para Android. Reintentar no va a ayudar: una versión futura de la app dirá cuándo se pueda.

@@ -1237,6 +1237,8 @@ def no_nvn_shaders(g):
     or it lists the shaders captured from a run instead (vk_capture.tsv, gl_capture.tsv: Well Dweller)"""
     try: note = g.get('shader_note', '')
     except Exception: note = ''
+    try: note += ' ' + ' '.join('\t'.join(v) for v in g.values('shader_note'))   # 3DECKER-NX: every shader_note row, as the phone's ShaderLibs.noNvnShaders reads them (Minecraft says it in its second)
+    except Exception: pass
     return 'no nvn shaders' in note.lower() or any((g.dir / f).is_file() for f in ('vk_capture.tsv', 'gl_capture.tsv'))
 
 
@@ -1252,6 +1254,11 @@ def require_shaders(g):
     """Stops a pack of a profile whose shader_map.tsv has no rows and that does not say the game has no NVN shaders, before a shader package or a library left by
     an earlier run (both empty, and current by every check) is packed"""
     f = g.dir / 'shader_map.tsv'
+    # 3DECKER-NX: no shader_map.tsv at all, and the profile says the game has no NVN shaders (Minecraft, #304): no list to build a library from, and the game is
+    # not a guest Vulkan one (pack_shaders is not called for those), so the phone could not draw it. Before, the library build stopped on the missing table
+    if not f.is_file() and no_nvn_shaders(g):
+        raise Error(f'{g.get("name", g.id)} draws with its own Vulkan or OpenGL shaders (its profile says it has no NVN shaders), and its profile has no shader tables '
+                    f'and no guest_vulkan row: this app version cannot build it for Android yet')
     if f.is_file() and not map_keys(f) and not no_nvn_shaders(g):
         raise Error(f'the profile {g.id} has no shader in its shader_map.tsv, and does not say that the game has none: its shader library would be empty, and the game '
                     f'could not draw. The game keeps its shaders in a form shader_split.py does not read yet (the profile\'s README.md says where, when that is known). '

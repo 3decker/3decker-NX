@@ -396,6 +396,14 @@ final class ShaderLibs {
         return missing > 0 && absent == missing && addons == 0 && listed.size() == 1 && listed.get(0).equals("v" + version);
     }
 
+    // 3DECKER-NX begin: a profile that says its game has no NVN shaders (noNvnShaders) and ships no shader_map.tsv (Minecraft, Re:ZERO; #304). The shaders step
+    // has no list to build a library from or to compare the dump with, so unless the game draws with its own Vulkan shaders (Pack.guestVulkan: no split, no shaders
+    // step) the phone has no way to draw it: PackService stops such a job before the rewrite, with no Retry
+    static boolean noShaderTables(File profile) {
+        return !new File(profile, "shader_map.tsv").isFile() && noNvnShaders(profile);
+    }
+    // 3DECKER-NX end
+
     /** Whether the profile says its game has no NVN shaders for a split to find: game.tsv's shader_note says "no NVN shaders", or the profile lists the shaders
      *  captured from a run instead (vk_capture.tsv, gl_capture.tsv). A split that reads no shader of any other game is a failure (PackService.emptySplit) */
     static boolean noNvnShaders(File profile) {

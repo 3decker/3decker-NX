@@ -1921,6 +1921,29 @@
  },
  "entries": [
   {
+   "id": "1.6.4-minecraft-sin-shaders-nvn-aviso",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "0100D71004694000",
+    "0100D800117F4000",
+    "010023301E41C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no se detiene a los minutos pidiendo Reintentar: estos juegos dibujan con sus propios shaders de Vulkan u OpenGL, que la app todavía no puede preparar para Android, y ahora lo dice al empezar, sin hacerte esperar.",
+    "pt": "A preparação não para mais depois de alguns minutos pedindo Tentar de novo: estes jogos desenham com os próprios shaders de Vulkan ou OpenGL, que o app ainda não consegue preparar para Android, e agora isso é dito logo no começo, sem você esperar.",
+    "en": "Preparing no longer stops after several minutes asking for Retry: these games draw with their own Vulkan or OpenGL shaders, which the app cannot prepare for Android yet, and it now says so at the start, without making you wait."
+   },
+   "reports": [
+    304
+   ]
+  },
+  {
    "id": "1.6.4-app-pedir-juego-version",
    "version": "1.6.4",
    "date": "-",
@@ -1936,6 +1959,27 @@
     "en": "You can request a game without a profile from the app itself, with no account: a Switch 1 or Switch 2 game added without a profile stays in All consoles as Not supported yet, with Request this game and how many players already asked for it. The request carries the name, title ID, version and console, the app version, your phone and its GPU, never your files or keys; when its profile arrives, you add it from that card."
    },
    "area": "app"
+  },
+  {
+   "id": "1.6.4-apollo-justice-memoria-arranque",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "010020D01B890000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no se cierra al arrancar: el juego pedía más memoria de la que su perfil le dejaba, porque el código preparado para Android ocupa más que en la consola.",
+    "pt": "Não fecha mais ao iniciar: o jogo pedia mais memória do que o perfil dele permitia, porque o código preparado para Android ocupa mais que no console.",
+    "en": "No longer closes at start: the game asked for more memory than its profile allowed, because the code prepared for Android takes more room than on the console."
+   },
+   "reports": [
+    305
+   ]
   },
   {
    "id": "1.6.3-stellar-blade-preparar-y-arranque",

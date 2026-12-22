@@ -1,0 +1,9 @@
+games	0100D71004694000 0100D800117F4000 010023301E41C000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	304
+es	La preparación ya no se detiene a los minutos pidiendo Reintentar: estos juegos dibujan con sus propios shaders de Vulkan u OpenGL, que la app todavía no puede preparar para Android, y ahora lo dice al empezar, sin hacerte esperar.
+pt	A preparação não para mais depois de alguns minutos pedindo Tentar de novo: estes jogos desenham com os próprios shaders de Vulkan ou OpenGL, que o app ainda não consegue preparar para Android, e agora isso é dito logo no começo, sem você esperar.
+en	Preparing no longer stops after several minutes asking for Retry: these games draw with their own Vulkan or OpenGL shaders, which the app cannot prepare for Android yet, and it now says so at the start, without making you wait.
+source	PackService.work ShaderLibs.noShaderTables; pack_android.py require_shaders and no_nvn_shaders reads every shader_note row
