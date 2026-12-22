@@ -23,7 +23,7 @@ SDK 10.4.0 is much older than Mario's SDK 16: NVN object sizes, API versions and
 
 ## Shaders
 
-`ShaderDataNVN.bin` (27.8 MB) is a set of Ubisoft **GPUCODEONLY** code-only archives. Each is a 0x10-byte header followed by a code area, a four-byte record and the control section that names the code length at `+0x704`. Graphics code areas begin with `0x12345678`; compute ones are headerless and their stage comes from the control's thread group at `+0x748`. The first blob holds headed code and the later ones headerless code; both pair by the same rule. This needed a new general reader in `shader_split.py` ([shaders.md](../../../peanuts-docs/reference/shaders.md#ubisofts-gpucodeonly-shader-archives)), with `test_gpu_codeonly.py` covering both forms.
+`ShaderDataNVN.bin` (27.8 MB) is a set of Ubisoft **GPUCODEONLY** code-only archives. Each is a 0x10-byte header followed by a code area, a four-byte record and the control section that names the code length at `+0x704`. Graphics code areas begin with `0x12345678`; compute ones are headerless and their stage comes from the control's thread group at `+0x748`. The first blob holds headed code and the later ones headerless code; both pair by the same rule. This needed a new general reader in `shader_split.py` ([shaders.md](../../../peanuts-docs/reference/shaders.md)), with `test_gpu_codeonly.py` covering both forms.
 
 A further 20,311 distinct shaders live inside `scimitar` `.forge` archives (`DataNX_*_nvn.forge`, `DataNX_*_patch_01.forge`, `dlc_*/*.forge`, 56 files total) inside `THFIRE` (`33 aa fb 57 99 fa 04 10`, Oodle codec 10) compressed chunks (`dm/gfx/tools/forge.py` + `shader_split.py`).
 
@@ -35,9 +35,9 @@ The survey did not extract the 17 GB `.nup`: `01004A600EC0A000-work/make_survey_
 
 ## Found on this game
 
-- **Ubisoft's GPUCODEONLY shader archives**: first game with this container; the reader in `shader_split.py` is general ([shaders.md](../../../peanuts-docs/reference/shaders.md#ubisofts-gpucodeonly-shader-archives)).
+- **Ubisoft's GPUCODEONLY shader archives**: first game with this container; the reader in `shader_split.py` is general ([shaders.md](../../../peanuts-docs/reference/shaders.md)).
 - **Ubisoft Anvil `.forge` `THFIRE` Oodle shader extraction** (`dm/gfx/tools/forge.py`, `shader_split.py`, `OodleNeed.java`): recovered the remaining 20,311 shaders (`46/46` of the missing shaders captured by `DM_NVN_SHDUMP=1`).
-- **A bind wider than 32 handles**: the first phone run logged `[RED] bind handle count 49` tens of thousands of times; the host now records such a bind in consecutive chunks ([nvn-objects.md](../../../peanuts-docs/reference/nvn-objects.md#a-bind-wider-than-32-handles)).
+- **A bind wider than 32 handles**: the first phone run logged `[RED] bind handle count 49` tens of thousands of times; the host now records such a bind in consecutive chunks ([nvn-objects.md](../../../peanuts-docs/reference/nvn-objects.md)).
 - **Sparse virtual pool buffer aliasing on Android** (`hle_nvn.c` `mtl_vpool_map`, `vka_mem.c`, `vka_draw.c`, `vka_spvpatch.c`): resolves virtual pool addresses to their placed physical pool segments for GPU buffers, buffer copies, texel buffers, `gmem_map`, host CPU reads, compact device-local index-buffer mirrors (`DM_VK_VPOOL_IB`), and 4 KiB-page BDA software page tables for fragmented virtual-pool SSBOs (`DM_VK_VPOOL_SSBO`, `vka_spv_vpool_ssbo()`).
 - **Sparse `COMPRESSIBLE|IMAGE` texture streaming** (`vka_tex.c` `sparse_sampled`): allowed compressed sparse BC textures with `COMPRESSIBLE|IMAGE` flags to stream finer mips (`levels 2+9 -> 1+10 -> 0+11`, `0.0 MiB` zero texels).
 - **Sparse virtual-pool `timg` CPU-write tracking** (`vka_tbuf.c`, `vka_mem.c` `vka_addr_next_phys` / `vka_vmap_any_dirty`): uses 4 KiB write-protection (`nvn_dirty_protect` / `nvn_dirty_since`) on backing physical runs so CPU streaming writes into already-mapped virtual-pool chunks (e.g. `144 MiB` mesh index buffer `tid 789`, `32 MiB` skinning buffer `tid 774`) incrementally re-copy only dirty runs.

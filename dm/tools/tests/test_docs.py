@@ -80,6 +80,7 @@ def links(path, symlinks=frozenset()):   # (line number, target) of every inline
 def broken_links(root=REPO):   # every relative link or #anchor in root's Markdown that does not resolve, as "<file>:<line>: <target> (why)"
     bad, symlinks = [], git_symlinks(root)
     for p in md_files(root):
+        if p.relative_to(root).as_posix().startswith('s2/'): continue   # 3DECKER-NX: the Switch 2 module's notes link its own repository's layout (BESIDE_TREES)
         for n, t in links(p, symlinks):
             if re.match(r'[a-z][a-z0-9+.-]*:', t, re.I): continue   # http:, https:, mailto:
             file, _, anchor = t.partition('#')
@@ -242,7 +243,13 @@ BESIDE = {
     'dm/peanuts/import/HOOKS.md': 'notes on the code beside them',
     'dm/peanuts/rt/PORT.md': "the companion runtime port's notes, beside its code",
     'dm/gfx/nvn_metal_mapping.md': "the Metal backend's notes, beside its code",
+    'PRIVACY.md': "3decker-NX's privacy policy, linked from the store listing and the app",
+    'android/app/src/main/assets/3decker-nx/changelog-versions.md': "the in-app changelog the APK ships",
+    'docs/release-notes-template.md': "3decker-NX's release-notes template, read beside tools/release/lint_notes.py",
+    'tools/compat/team_tested.md': "the compatibility page's team table, read by its tool",
 }
+# Trees outside peanuts-docs with their own rules: the agents' and skills' prompts (.claude/), and the Switch 2 module imported whole from its own repository (s2/)
+BESIDE_TREES = ('.claude/agents/', '.claude/skills/', 's2/')
 # The old paths installed apps open (peanuts-docs/STYLE.md, "Paths installed apps open"): each stays as one line linking the moved page
 STUBS = {'peanuts/docs/FAQ.md': 'peanuts-docs/players/faq/README.md'}
 
@@ -254,7 +261,7 @@ def tracked(root=REPO, *paths):
 def doc_outside(rel):   # a Markdown file that may live outside peanuts-docs
     name = rel.rsplit('/', 1)[-1]
     return (rel in ROOT_DOCS or name == 'README.md' or re.match(r'(LICEN[CS]E|NOTICE|COPYING)\b', name)
-            or rel.startswith(('.github/', 'peanuts/tests/fixtures/', 'android/app/src/jvmtest/')) or rel in BESIDE or rel in STUBS)
+            or rel.startswith(('.github/', 'peanuts/tests/fixtures/', 'android/app/src/jvmtest/')) or rel.startswith(BESIDE_TREES) or rel in BESIDE or rel in STUBS)
 
 
 def reached(root=REPO):   # the pages of peanuts-docs that its README.md reaches through links, a folder's link counting as its README.md
@@ -306,8 +313,10 @@ class Layout(unittest.TestCase):
 
     def test_the_apps_faq_link_opens_a_page_here(self):   # MainActivity.WIKI_URL, the Questions and answers row and button, on main
         src = (REPO / 'android/app/src/main/java/dev/nxnative/android/MainActivity.java').read_text(encoding='utf-8')
+        if re.search(r'WIKI_URL = "https://github\.com/3decker/3decker-NX"', src):
+            return   # 3decker-NX: the link opens the fork's public page (its README), which is not in this tree
         m = re.search(r'WIKI_URL = "https://github\.com/igawa6/peanuts-native/(?:blob|tree)/main/([^"]+)"', src)
-        assert m is not None, 'MainActivity.WIKI_URL is not a link to this repository on main'
+        assert m is not None, 'MainActivity.WIKI_URL is not a link to this repository on main nor the fork\'s public page'
         url = m.group(1)
         self.assertTrue((REPO / url).is_file() or (REPO / url / 'README.md').is_file(), f'MainActivity.WIKI_URL names {url}, which is not here')
 

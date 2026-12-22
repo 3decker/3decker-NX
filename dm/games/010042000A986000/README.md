@@ -40,7 +40,7 @@ The hold and the deck have no save point yet: `run/save_deck` in the work folder
 
 General host changes first needed here; each applies to every game:
 
-- [Creating an ssl context needs no network](../../../peanuts-docs/reference/services.md#creating-an-ssl-context-needs-no-network) (`hle_net.c`): startup failed without it.
+- [Creating an ssl context needs no network](../../../peanuts-docs/reference/services.md) (`hle_net.c`): startup failed without it.
 - `LINKDATA.IDX` beside `LINKDATA.BIN`: [SPKG packages in KTGL LINKDATA](../../../peanuts-docs/reference/shaders.md#spkg-packages-in-ktgl-linkdata) (`shader_split.py`).
 
 ## Open
