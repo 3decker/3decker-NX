@@ -2872,7 +2872,7 @@ Keys, firmware and the clock	Chaves, firmware e o relógio
 Keys, firmware, language and the clock	Chaves, firmware, idioma e o relógio
 Look, feel and updates	Aparência, sensação e atualizações
 Needs	Precisa
-Readiness check, self-test, log and answers	Verificação de requisitos, autoteste, log e respostas
+Getting started, checks, the log, answers and feedback	Como começar, verificações, log, respostas e sugestões
 Reverse	Invertido
 The app, credits and licenses	O app, créditos e licenças
 The app, its games, credits, licenses and circuits lit	O app, seus jogos, créditos, licenças e circuitos acesos
@@ -5245,3 +5245,19 @@ Uses a little less CPU and battery while the game waits between frames. Turn it 
 Changes here are kept for this game only. Sections marked All games change every game.	O que você mudar aqui fica salvo só para este jogo. As seções marcadas com «Todos os jogos» mudam todos os jogos.
 For this game only. What you don't change here follows Settings, which counts for all games.	Só para este jogo. O que você não mudar aqui segue as Configurações, que valem para todos os jogos.
 A game starts and plays without technical details: the 3decker-NX logo and the game's cover instead of log lines, and no notices about graphics work over the game. The parts show under it while it is on. The logs keep every detail. Testers who want more detail use Developer › Developer view.	O jogo começa e roda sem detalhes técnicos: o logo do 3decker-NX e a capa do jogo no lugar das linhas do log, e sem avisos do trabalho gráfico por cima do jogo. As partes aparecem embaixo enquanto está ligada. O log guarda todos os detalhes. Quem testa o app e quer mais detalhes usa Desenvolvedor › Visão de desenvolvedor.
+Where one game's files, pack and saves are	Onde ficam os arquivos, o pack e os salvamentos de um jogo
+Community & feedback	Comunidade e sugestões
+Getting started	Como começar
+Four steps to your first game. You can open this again in Settings › Help › Getting started.	Quatro passos para o seu primeiro jogo. Você pode rever isto em Configurações › Ajuda › Como começar.
+1. Keys and firmware (Switch games only)	1. Chaves e firmware (só jogos de Switch)
+Switch and Switch 2 games need your console's keys (prod.keys) and its firmware: Settings › Console. GameCube, Wii, Wii U and 3DS games don't need them.	Os jogos de Switch e Switch 2 precisam das chaves do seu console (prod.keys) e do firmware dele: Configurações › Console. Os de GameCube, Wii, Wii U e 3DS não precisam.
+2. Add your games folder	2. Adicione sua pasta de jogos
+Pick the folder where your game files are, with Add games on Home or Settings › Library › Add folder. The app finds the games in it by itself.	Escolha a pasta onde estão seus jogos, com Adicionar jogos no Início ou em Configurações › Biblioteca › Adicionar pasta. O app encontra sozinho os jogos que estão nela.
+3. Prepare each Switch game once	3. Prepare cada jogo de Switch uma vez
+Before its first start, a Switch game is prepared for your phone. It takes a few minutes: leave the app open, ideally while charging. After that it opens fast.	Antes da primeira vez, cada jogo de Switch é preparado para o seu celular. Leva alguns minutos: deixe o app aberto, de preferência com o celular carregando. Depois ele abre rápido.
+4. Play	4. Jogue
+Tap a game, then Play. While you play, tap the left edge of the screen near the top for the game menu, and the right edge for quick settings.	Toque num jogo e depois em Jogar. Enquanto joga, toque na borda esquerda da tela, no alto, para abrir o menu do jogo, e na borda direita para os ajustes rápidos.
+Something not working? Settings › Help › Readiness check says whether your phone is ready, and Share log sends what happened.	Algo não funciona? Em Configurações › Ajuda, Verificação de compatibilidade diz se o seu celular está pronto, e Compartilhar log envia o que aconteceu.
+Open Settings	Abrir Configurações
+What to do first: keys, your games folder, Prepare, Play	O que fazer primeiro: chaves, pasta de jogos, preparar e jogar
+Shows again the four first steps: keys and firmware (only for Switch games), your games folder, preparing each Switch game once, and playing. Each step says Done once it is.	Mostra de novo os quatro primeiros passos: chaves e firmware (só para jogos de Switch), sua pasta de jogos, preparar cada jogo de Switch uma vez e jogar. Cada passo diz Pronto quando já está feito.

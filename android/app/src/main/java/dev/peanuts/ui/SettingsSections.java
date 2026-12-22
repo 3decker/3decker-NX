@@ -97,7 +97,8 @@ public final class SettingsSections {
                             r("Graphics driver notice", "driver"), r("Play with other apps' sound", "audio"))),
             new Section("help", "Help", "info", "Checks for this device, the log, and answers to common questions.",
                     new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test")),
-                    new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Show the Home tour", "info"), r("Files each console reads", "question"), r("Check my game files", "warning"), r("Does my game work?", "search"), r("Request a game", "add"), r("Suggest an improvement", "add"), r("Help chat", "question"), r("Game compatibility", "info")),
+                    new Group("Questions and logs", r("Getting started", "info"), r("Questions and answers", "question"), r("Share log", "share"), r("Show the Home tour", "info"), r("Files each console reads", "question"), r("Check my game files", "warning"), r("Does my game work?", "search")),
+                    new Group("Community & feedback", r("Request a game", "add"), r("Suggest an improvement", "add"), r("Help chat", "question"), r("Game compatibility", "info")),   // 3DECKER-NX: the links out, apart from the help in the app
                     new Group("Extras", r("Achievements (RetroAchievements)", "check"), r("Samsung tips", "info"))),   // 3DECKER-NX (Gc.openAchievements, SamsungTips)
             new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one. To hide notices while you play, use App › Extras › Smooth Experience.",
                     new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("Preview season", "eye"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
@@ -109,7 +110,7 @@ public final class SettingsSections {
             {"graphics", "GPU driver, picture and speed"}, {"controls", "Buttons, touch controls and the controller"},
             {"screens", "Both screens, the companion, a TV, rotation, keeping the screen on"}, {"users", "Users, Miis and amiibo"},
             {"app", "Home view, theme, haptics, motion, sounds, pop-ups, the in-game panel, updates, Smooth Experience and other apps' sound"},
-            {"help", "Readiness check, self-test, log and answers"}, {"developer", "Advanced, tester settings, adb and Developer view"},
+            {"help", "Getting started, checks, the log, answers and feedback"}, {"developer", "Advanced, tester settings, adb and Developer view"},
             {"about", "The app, its games, credits, licenses and circuits lit"}};
 
     /** A section's few words of what it holds; its line when there are none. Screens' on a device without a second screen speaks of one screen */

@@ -534,7 +534,7 @@ public final class MainActivity extends Activity {
         advRow.view.setOnClickListener(v -> AdvancedPage.show(this, null, null, () -> advRow.value(AdvancedSettings.count(this, null) == 0 ? "Search every switch; each starts at Auto" : AdvancedSettings.count(this, null) + " set")));
         advRow.value(AdvancedSettings.count(this, null) == 0 ? "Search every switch; each starts at Auto" : AdvancedSettings.count(this, null) + " set");
         sys.addView(advRow.view);
-        sys.addView(new Ui.Setting(this, "📁", "Folders", v -> Folders.dialog(this)).value("Game, pack and save folders").chevron(this).view);
+        sys.addView(new Ui.Setting(this, "📁", "Folders", v -> Folders.dialog(this)).value("Where one game's files, pack and saves are").chevron(this).view);
         sys.addView(new Ui.Setting(this, "🧹", "Storage", v -> StorageUi.dialog(this)).value("Remove leftovers and old files; never saves").chevron(this).view);   // (StorageUi.java)
         // some phones stop or slow a background job once the screen is off (GitHub discussion 58): Home keeps the screen on while preparing (Ondevice), the service its wake lock
         sys.addView(new Ui.Setting(this, "🛟", "Automatic save backups", null).toggle(this, AutoBackup.on(this), (b, on) -> AutoBackup.on(this, on))   // 3DECKER-NX (AutoBackup)
@@ -549,6 +549,8 @@ public final class MainActivity extends Activity {
                 .value("Can this phone run your games?").chevron(this).view);   // (ReadinessActivity.java)
         help.addView(new Ui.Setting(this, "🧪", "Graphics self-test", v -> startActivity(new Intent(this, SelftestActivity.class))).value("Needs no game").chevron(this).view);
         help.addView(new Ui.Setting(this, "📨", "Share log", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("The newest log").chevron(this).view);   // PEANUTS: the newest build instead, when a build log changed after the newest run (Share build log)
+        help.addView(new Ui.Setting(this, "🚀", "Getting started", v -> GettingStarted.show(this, null))   // 3DECKER-NX: GettingStarted, again
+                .value("What to do first: keys, your games folder, Prepare, Play").chevron(this).view);
         help.addView(new Ui.Setting(this, "🧭", "Show the Home tour", v -> { page(false); HomeTour.again(this); })   // 3DECKER-NX: HomeTour
                 .value("What each part of Home does").chevron(this).view);
         help.addView(new Ui.Setting(this, "🗂️", "Files each console reads", v -> ConsoleIntro.guide(this))   // 3DECKER-NX: ConsoleIntro's pages again
@@ -831,7 +833,8 @@ public final class MainActivity extends Activity {
             }
         }
         dev.peanuts.ui.Library.fill(this, gameBox, games, Ondevice.cardView(), Ondevice::shows, this::gameCard, this::manage, this::refresh);   // PEANUTS: the library is Home's game list (the cover grid, the Building filter with the build card and the progress card)
-        if (!settingsPage && settingsGame == null && !advancedOpen) HomeTour.maybe(this, games.size());   // 3DECKER-NX: the Home tour, once
+        if (!settingsPage && settingsGame == null && !advancedOpen && !GettingStarted.maybe(this, () -> { if (onHome() && !advancedOpen) HomeTour.maybe(this, this.games.size()); }))   // 3DECKER-NX: Getting started once for a new player, then
+            HomeTour.maybe(this, games.size());   // 3DECKER-NX: the Home tour, once
     }
 
     /**
