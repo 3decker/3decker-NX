@@ -17,6 +17,7 @@ names 1.3.1 because upstream had not updated it at that tag. The vendored source
 | Processes | `:game`, `:pack`, … | `:game_s2`, `:pack_s2`, … |
 | Resources, assets, settings | their own | `s2_` names, `assets/s2/`, `s2_` settings files |
 | Folders (packs, saves, keys, temp) | the app's folders | an `s2/` folder in each |
+| GPU drivers | `files/gpu_drivers/`, the app's one store (`ConsoleDrivers`) | the same store (`import_s2.py` points its `GpuDriver.root` there; its unfinished installs are `.s2installing` / `.s2replaced-`); an older `files/s2/gpu_drivers/` is moved in once |
 
 ## Making the module
 
