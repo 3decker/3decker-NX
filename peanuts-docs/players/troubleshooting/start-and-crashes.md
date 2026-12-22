@@ -119,6 +119,7 @@ These say the game did something the app does not handle like the console yet. S
 | `crash-game-unmapped` | "The game used memory the app had not given it." |
 | `game-abort` | "The game stopped itself on one of its own checks." |
 | `hang` | "The game stopped responding and was closed." |
+| `crash-a32-heap-short` | "This phone is short of 32-bit memory for this game: Android leaves less free than it needs." Not your settings: a 32-bit game needs its memory below 4 GB, and on some Android 13 phones (AYN Thor, MANGMI Pocket Max) Android keeps too much of it. Share the log. |
 | `crash-game-jump` | "The game called a function the app does not provide." Starting again does not help: share the log, the game needs a fix in the app. |
 | `crash-stack` | "One of the game's threads ran out of stack space." Share the log, so the app can give the game more. |
 | `crash-cpu` | "The game uses a processor instruction this phone does not have." This game cannot run on this phone yet. |

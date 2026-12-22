@@ -171,6 +171,9 @@ final class LogDigest {
     private static final Pattern MODULE_RX = Pattern.compile("^\\[dm\\] (?:NRO (\\S+) loaded|(\\S+): (?:reloc |gates ))", FLAGS);
     private static final Pattern MOD_MODULE_RX = Pattern.compile("^\\[dm\\] (\\S+) comes from a mod", FLAGS);
     private static final Pattern READY_RX = Pattern.compile("\\[readiness\\] [0-9A-F]{16}: (PASS|WARN|FAIL)", FLAGS);
+    // 3DECKER-NX: a 32-bit game's heap region below what such games need and a fault in its translated code (the tool's A32_HEAP_RX / A32_FAULT_RX)
+    private static final Pattern A32_HEAP_RX = Pattern.compile("^\\[dm\\] \\[RED\\] a32: the heap region is (\\d+) MB, less than", FLAGS);
+    private static final Pattern A32_FAULT_RX = Pattern.compile("^\\[dm\\] a32: the fault \\((?:read|write) (0x[0-9a-f]+|\\(nil\\))\\) is in the translation of ", FLAGS);
     private static final Pattern SYM_RX = Pattern.compile("^([^+\\s]+)\\+0x[0-9a-f]+$", FLAGS);
     private static final Pattern GAME_NAME = Pattern.compile("^(?:main|sdk|subsdk\\d*|rtld)$", FLAGS);
     private static final Pattern HOST_LIB = Pattern.compile("nxhost|nxlaunch|dmhost|^Java_|^JNI_", FLAGS);
@@ -215,6 +218,9 @@ final class LogDigest {
     final Set<String> mods = new HashSet<>(), gameMods = new HashSet<>();
     long guestBase = -1, guestSize;
     String ready = "-";
+    /** 3DECKER-NX: the 32-bit heap region's MB when the log says it is short (0: not said), and whether the last fault in translated 32-bit code was near 0 */
+    int a32Heap;
+    boolean a32Null;
     String name = "";
     long bytes;
     int n;   // the line number of the last line read
@@ -271,6 +277,12 @@ final class LogDigest {
             if (m.lookingAt()) { mods.add(m.group(1)); return; }
             m = MODULE_RX.matcher(line);
             if (m.lookingAt()) { gameMods.add(m.group(1) != null ? m.group(1) : m.group(2)); return; }
+            if (line.contains("a32: ")) {
+                m = A32_HEAP_RX.matcher(line);
+                if (m.lookingAt()) { try { a32Heap = Integer.parseInt(m.group(1)); } catch (NumberFormatException e) { a32Heap = 0; } return; }
+                m = A32_FAULT_RX.matcher(line);
+                if (m.lookingAt()) { String a = m.group(1); a32Null = a.equals("(nil)") || (a.length() <= 18 && Long.parseUnsignedLong(a.substring(2), 16) < 0x10000); return; }
+            }
         }
         if (line.contains("[readiness] ")) {
             Matcher m = READY_RX.matcher(line);
@@ -458,7 +470,7 @@ final class LogDigest {
         String[] s = c.fields.get("sp");
         Long sp = s != null && s[0].matches("0x[0-9a-f]+") ? hex(s[0]) : null;
         return "crash sig=" + (c.sig != null ? c.sig : "-") + " fault=" + c.fault + " access=" + c.access + " pc=" + whereOf(c, "pc", sp) + " lr=" + whereOf(c, "lr", sp)
-                + " addr=" + whereOf(c, "addr", sp) + " ready=" + ready;
+                + " addr=" + whereOf(c, "addr", sp) + (a32Heap > 0 && a32Null ? " heap32=" + a32Heap : "") + " ready=" + ready;
     }
 
     static String reasonName(int reason) { return reason == ExitNotice.NONE ? "none" : reason >= 0 && reason < REASON_NAMES.length ? REASON_NAMES[reason] : String.valueOf(reason); }

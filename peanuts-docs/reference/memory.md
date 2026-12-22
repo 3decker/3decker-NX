@@ -814,3 +814,9 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   crashes are other ones, later in a level). So it is the runtime's layout of these Android 13 devices, not one device; nothing the app can free in its own process closes the gap:
   the JIT caches cannot move, and without the app's own cache (as far as ART's source reads, a runtime in safe mode, `android:vmSafeMode`, makes none; not tried) the range would be 1,634 MB, between the 1,604 MB that crash and the 1,640 MB
   that start on the Retroid. A process that does not come from the zygote (an executable the app starts) has none of these ranges below 4 GB.
+- **Measured with the cap (2026-12-22, Galaxy Z Fold6, New Super Mario Bros. U Deluxe 1.0.2, `DM_A32_HEAP_MB`):** 1536 → the Thor's crash (`main+0x8f5b60`, write
+  0x0); 1632 → a crash too (read 0x0 at `main+0x8227d0`); 1696 → runs. So the game needs more than 1,632 MB, not the 1,604 MB the Retroid suggested, and
+  `android:vmSafeMode` is ruled out: its ~1,634 MB would still crash. The `[RED] a32: the heap region is … MB` line comes for every region below 1,696 MB, so it covers this.
+- **Named for the player (1.7.0):** a crash with that `[RED]` line and a null fault in translated 32-bit code (`a32: the fault (… 0x0) is in the translation of`,
+  `fault_where`) is `crash-a32-heap-short` in `dm/tools/errors.tsv` (fact field `heap32=`): "This phone is short of 32-bit memory for this game", no longer
+  `crash-game-jump`'s "The game called a function the app does not provide". Both lines are needed, so other 32-bit crashes, and any crash on a full 2 GB region, keep their rows.

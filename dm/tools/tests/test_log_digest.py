@@ -437,6 +437,7 @@ class ErrorCatalogue(unittest.TestCase):
             'crash-cpu': 'crash sig=4 fault=- access=- pc=game:main lr=game:main addr=code:main ready=pass',
             'crash-storage': 'crash sig=7 fault=adrerr access=read pc=game:main lr=game:main addr=wild ready=pass',
             'crash-abort': 'crash sig=6 fault=- access=- pc=system:abort lr=system:abort addr=wild ready=pass',
+            'crash-a32-heap-short': 'crash sig=11 fault=maperr access=write pc=wild lr=wild addr=null heap32=1536 ready=pass',
             'crash-game-jump': 'crash sig=11 fault=maperr access=read pc=zero lr=game:main addr=null ready=pass',
             'crash-game-null': 'crash sig=11 fault=maperr access=read pc=game:sdk lr=game:main addr=null ready=pass',
             'crash-game-unmapped': 'crash sig=11 fault=maperr access=write pc=game:main lr=game:main addr=guest-unmapped ready=pass',
@@ -468,6 +469,10 @@ class ErrorCatalogue(unittest.TestCase):
             with self.subTest(want=want):
                 self.assertEqual(L.match_error(self.rows, fact)['id'], want)
         self.assertEqual(L.match_error(self.rows, facts['crash-mod'])['player'], "A mod's code (subsdk9) crashed the game.")
+        # 3DECKER-NX: a 32-bit null fault is the short heap's only with heap32 (both log lines); a non-null fault or none of it stays what it was
+        self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=maperr access=write pc=wild lr=wild addr=null ready=pass')['id'], 'crash-game-jump')
+        self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=maperr access=write pc=wild lr=wild addr=guest-unmapped ready=pass')['id'], 'crash-game-jump')
+        self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=null heap32=1536 ready=pass')['id'], 'crash-host')
 
     def test_where(self):
         ctx = {'mods': {'subsdk9'}, 'game': {'nro59'}, 'guest': (0x4000000000, 0x270000000), 'ready': 'pass'}

@@ -8,10 +8,12 @@
 #   do      one short sentence: what to do (advice only where it helps)
 #   doc     a repository-relative link (file#anchor), or empty
 # Fact lines (log_digest.py crash_fact / end_fact, LogDigest.crashFact / endFact):
-#   crash sig=<n> fault=<maperr|accerr|adraln|adrerr|objerr|-> access=<read|write|-> pc=<where> lr=<where> addr=<what> ready=<pass|fail|->
+#   crash sig=<n> fault=<maperr|accerr|adraln|adrerr|objerr|-> access=<read|write|-> pc=<where> lr=<where> addr=<what> [heap32=<MB>] ready=<pass|fail|->
 #     where: game:<module> (main, sdk, subsdkN, rtld, an NRO) | mod:<module> (a mod's module) | host:<library> (libnxhost, libnxlaunch) | driver:<library or vk symbol>
 #            | system:<library or symbol> | zero (below 0x10000) | wild (in nothing known) | -
 #     what:  null (below 0x10000) | stack (within 64 KiB of sp) | code:<module> | guest-unmapped (in the guest address space, nothing mapped) | guest | lib:<library> | wild | -
+#     heap32: only with a 32-bit game whose heap region the log says is short (a32_host_app.c's [RED] "the heap region is <MB> MB" line) and whose last fault in
+#            its translated code was near address 0 (fault_where's line): the region's MB, between addr= and ready=; absent otherwise
 #     ready: the run's [readiness] line (fail: the player chose Try anyway on a driver that failed the check)
 #   end kind=<verdict kind> rule=<log_rules.tsv id or -> android=<exit reason name or none> status=<n> bg=<0|1>
 id	when	cause	player	do	doc
@@ -24,6 +26,7 @@ crash-host	^crash .* (?:pc=host:|pc=system\S* lr=host:)	The fault is in the host
 crash-stack	^crash .* addr=stack	The fault address is next to the stack pointer: a thread ran out of stack.	One of the game's threads ran out of stack space.	Share log, so the app can give the game more.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
 crash-cpu	^crash sig=4 	SIGILL: an instruction this CPU does not run.	The game uses a processor instruction this phone does not have.	This game cannot run on this phone yet. Share log.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
 crash-abort	^crash sig=6 	SIGABRT without a FATAL line: abort() in the host or a library.	The app stopped itself on an internal check.	Start the game again. Share log helps fix it.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
+crash-a32-heap-short	^crash sig=11 .* addr=null heap32=(\d+) 	A 32-bit game keeps all its memory below 4 GB, and on this phone Android already holds part of that space: the game got less than it needs and stopped.	This phone is short of 32-bit memory for this game: Android leaves less free than it needs. It is not a problem with your settings.	Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	peanuts-docs/reference/memory.md#a-32-bit-game-crashes-at-the-start-on-a-phone-with-little-free-space-below-4-gb
 crash-game-jump	^crash .* pc=(?:zero|wild) 	The game jumped to an address with no code (0 or nothing mapped): a function pointer the host should have set is missing.	The game called a function the app does not provide.	Share log: this game needs a fix in the app.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
 crash-game-null	^crash sig=11 .* pc=game:(\S+) .*addr=null	The game's code ({1}) read or wrote near address 0: something the host returned is missing or different from the console.	The game read data that was never set up: something the app gives it differs from the console.	Start the game again. If it stops at the same spot, share the log.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
 crash-game-unmapped	^crash .* pc=game:(\S+) .*addr=guest-unmapped	The game's code ({1}) touched guest memory that is not mapped: never given, or already taken back.	The game used memory the app had not given it.	Start the game again. If it stops at the same spot, share the log.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report

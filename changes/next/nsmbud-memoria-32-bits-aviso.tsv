@@ -1,0 +1,9 @@
+games	0100EA80032EA000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	260 286
+es	El aviso de cierre ahora dice la causa real en teléfonos con poca memoria de 32 bits: Android deja libre menos de la que el juego necesita (más de 1,6 GB), no es un problema de tu configuración ni una función que falte en la app.
+pt	O aviso de fechamento agora diz a causa real em celulares com pouca memória de 32 bits: o Android deixa livre menos do que o jogo precisa (mais de 1,6 GB), não é um problema da sua configuração nem uma função que falte no app.
+en	The crash notice now names the real cause on phones short of 32-bit memory: Android leaves less free than the game needs (more than 1.6 GB), not a problem with your settings nor a function missing from the app.
+source	errors.tsv crash-a32-heap-short (heap32 fact from the a32 heap [RED] line and fault_where); memory.md reports 260/286

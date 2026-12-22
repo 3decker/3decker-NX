@@ -211,6 +211,29 @@ class LauncherDigest(unittest.TestCase):
         e = self.error(['[dm] CRASH sig=6 addr=0x1 pc=abort+0xa0 lr=0x7a2 (vulkan.adreno.so+0x1000) sp=0x1'])
         self.assertTrue(e[1].startswith('  crash-driver: '), e)
 
+    def test_errors_a32_short_heap(self):
+        """3DECKER-NX: New Super Mario Bros. U Deluxe on an AYN Thor (reports 260/286): a 32-bit null fault in translated code on a heap region the log calls short is
+        the phone's missing room below 4 GB, not "a function the app does not provide"; without the heap line, or with a fault elsewhere, it stays as it was"""
+        heap = ("[dm] [RED] a32: the heap region is 1536 MB, less than a console's 2,048 MB: this phone's Android leaves no larger free range below 4 GB. A game that sizes "
+                "its heaps by it can run out at its start (New Super Mario Bros. U Deluxe needs more than 1,604 MB, Luigi's Mansion 2 HD more than 1,664 MB)")
+        los = "[dm] [RED] a32: Android's large object space gave nothing: the mapping below the free range is /memfd:jit-cache"
+        fault = '[dm] a32: the fault (write 0x0) is in the translation of main+0x8f5b60 (guest 0x8f5b60)'
+        crash = ['[dm] CRASH sig=11 addr=0 pc=0x7a12345678 lr=0x7a12340000 sp=0x70ee3877c0',
+                 '[dm] fault: code 1 (SEGV_MAPERR: nothing mapped there), write, 2 fault hooks did not claim it']
+        filler = [f'[dm] [vk] note {i:05d} ' + 'x' * 90 for i in range(800)]
+        for lines, want in (([heap, los] + frames(1) + [fault] + crash, 'crash-a32-heap-short'),
+                            ([heap] + filler + frames(1) + [fault] + crash, 'crash-a32-heap-short'),   # the heap line long before the launcher's tail
+                            ([los] + frames(1) + [fault] + crash, 'crash-game-jump'),                   # no short heap said: as before
+                            ([heap] + frames(1) + crash, 'crash-game-jump'),                            # not a fault in 32-bit code
+                            ([heap] + frames(1) + [fault.replace('0x0)', '0x5000000000)')] + crash, 'crash-game-jump')):   # its fault not near 0
+            with self.subTest(want=want, n=len(lines)):
+                py, jv, _ = self.both(start() + lines, RUN + 'state=native\n', CRASH_NATIVE, 11, tail=8 << 10)
+                self.assertEqual(jv['-- error'], py['-- error'])
+                self.assertTrue(py['-- error'][1].startswith(f'  {want}: '), py['-- error'])
+        e = self.error([heap] + [fault] + crash)
+        self.assertTrue(e[1].startswith('  crash-a32-heap-short: This phone is short of 32-bit memory for this game'), e)
+        self.assertEqual(e[4], '  fact: crash sig=11 fault=maperr access=write pc=wild lr=wild addr=null heap32=1536 ready=pass')
+
     def test_errors_facts_before_the_tail(self):
         # a mod's module line far before the launcher's tail (past its 64 KiB head): the launcher's digest still names the mod, as the tool's (whole log) does
         filler = [f'[dm] [vk] note {i:05d} ' + 'x' * 90 for i in range(800)]
