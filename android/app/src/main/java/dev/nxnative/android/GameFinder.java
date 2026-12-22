@@ -49,15 +49,15 @@ final class GameFinder {
         android.view.Window win = d.getWindow();
         android.widget.FrameLayout frame = new android.widget.FrameLayout(a);
         frame.setBackgroundColor(Ui.col(a, R.color.bn_bg));
-        frame.setOnApplyWindowInsetsListener((v, in) -> {   // clear of the status bar, the navigation bar, a cutout and the keyboard
+        frame.setOnApplyWindowInsetsListener((v, in) -> {   // clear of the status bar, the navigation bar (Samsung's taskbar too) and a cutout; the keyboard resizes the window (ADJUST_RESIZE)
             if (android.os.Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets i = in.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
+                android.graphics.Insets i = in.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
                 v.setPadding(i.left, i.top, i.right, i.bottom);
             } else v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
             return in;
         });
         HistoryCard.Capped centre = new HistoryCard.Capped(a, 960);
-        LinearLayout page = new LinearLayout(a);
+        LinearLayout page = new Filled(a);   // the list takes the height between the search and the bar, the bar at the bottom
         page.setOrientation(LinearLayout.VERTICAL);
         int gutter = Ui.dp(a, a.getResources().getConfiguration().screenWidthDp < 360 ? 12 : 16);
         page.setPadding(gutter, Ui.dp(a, 4), gutter, Ui.dp(a, 8));
@@ -112,14 +112,18 @@ final class GameFinder {
         sv.addView(list);
         page.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
-        LinearLayout bar = Ui.row(a);   // the page's buttons, always in view below the list
+        // the page's buttons, always in view below the list. Narrow (the Fold closed, ~370 dp): Report from another emulator on a line of its own
+        boolean narrow = a.getResources().getConfiguration().screenWidthDp < 600;
+        LinearLayout bar = Ui.row(a);
         bar.setPadding(0, Ui.dp(a, 8), 0, 0);
-        if (!OtherEmuReport.URL.isEmpty() && a instanceof MainActivity)   // a game tried in another app goes to the developer with its logs, the name typed here filled in
-            bar.addView(Ui.button(a, dev.peanuts.ui.Lang.any(a, "Report from another emulator"), Ui.Kind.TONAL,
-                    v -> { d.dismiss(); OtherEmuReport.open((MainActivity) a, find.getText().toString()); }), Ui.wrap());
+        if (!OtherEmuReport.URL.isEmpty() && a instanceof MainActivity) {   // a game tried in another app goes to the developer with its logs, the name typed here filled in
+            View other = Ui.button(a, dev.peanuts.ui.Lang.any(a, "Report from another emulator"), Ui.Kind.TONAL,
+                    v -> { d.dismiss(); OtherEmuReport.open((MainActivity) a, find.getText().toString()); });
+            if (narrow) Ui.add(page, other, 8); else bar.addView(other, Ui.wrap());
+        }
         if (!SuggestIdea.ASK_URL.isEmpty()) {
             LinearLayout.LayoutParams wl = Ui.wrap();
-            wl.setMarginStart(Ui.dp(a, 8));
+            if (bar.getChildCount() > 0) wl.setMarginStart(Ui.dp(a, 8));
             bar.addView(Ui.button(a, CompatList.pick(lang, "See it on the web", "Ver en la web", "Ver na web"), Ui.Kind.QUIET, v -> open(a, SuggestIdea.compatUrl(a))), wl);
         }
         bar.addView(new View(a), Ui.weight());
@@ -179,6 +183,19 @@ final class GameFinder {
             win.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
         }
         d.show();
+    }
+
+    /**
+     * A column as tall as the space it is given. The dialog's window measures its content AT_MOST, and a LinearLayout measured so is only as tall as
+     * its fixed children: the list's weight then got no height at all and the bar sat mid-screen (phone test, Fold6 open). Measured EXACTLY, the
+     * weight fills the space and the bar lands at the bottom
+     */
+    static final class Filled extends LinearLayout {
+        Filled(Context c) { super(c); }
+        @Override protected void onMeasure(int ws, int hs) {
+            if (MeasureSpec.getMode(hs) == MeasureSpec.AT_MOST) hs = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(hs), MeasureSpec.EXACTLY);
+            super.onMeasure(ws, hs);
+        }
     }
 
     /** After a newer community.tsv came: the list again, as typed */

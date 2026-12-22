@@ -153,6 +153,11 @@ class Source(unittest.TestCase):
         self.assertIn('HistoryCard.badge', finder)   # New in / Improved in, from the history
         self.assertNotIn('HistoryCard.searchable', finder)   # the search matches the name and title ID only ("kart" is not NSMBUD)
         self.assertIn('Theme_DeviceDefault_NoActionBar', finder)   # a full page, not a narrow dialog on a wide screen
+        # the list's column is measured EXACTLY (Filled), so its weight-1 list gets the height between the search and the bar (an AT_MOST column gave it 0)
+        self.assertIn('LinearLayout page = new Filled(a);', finder)
+        self.assertIn('MeasureSpec.AT_MOST) hs = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(hs), MeasureSpec.EXACTLY)', finder)
+        self.assertIn('page.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));', finder)
+        self.assertLess(finder.index('page.addView(sv,'), finder.index('page.addView(bar);'))   # the bar below the list
         self.assertIn('PREF_REFRESH', finder)
         self.assertIn('CompatList.validCommunity', finder)
         self.assertNotIn('Build.MODEL', finder)   # the refresh sends nothing about the phone
