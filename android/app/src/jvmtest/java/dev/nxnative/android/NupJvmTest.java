@@ -216,7 +216,8 @@ public final class NupJvmTest {
             check(threw, "refused: " + bad);
         }
         check(Nup.versionSelector(0).equals("base") && Nup.versionSelector(458752).equals("update/458752"), "versionSelector");
-        check(Nup.spec(new File("/s/G.nup"), "update/1", "romfs").equals("/s/G.nup:update/1/romfs") && Nup.spec(new File("/s/G.nup"), "base", "").equals("/s/G.nup:base"), "spec");
+        String g = new File("/s/G.nup").getAbsolutePath();   // "/s/G.nup" on Android; a Windows JVM puts its drive in front
+        check(Nup.spec(new File("/s/G.nup"), "update/1", "romfs").equals(g + ":update/1/romfs") && Nup.spec(new File("/s/G.nup"), "base", "").equals(g + ":base"), "spec");
         check(Nup.isNup(new File("/nonexistent/G.nup")) && !Nup.isNup(new File("/nonexistent/G.NUP")) && !Nup.isNup(new File("/nonexistent/G")), "isNup by name");
     }
 
@@ -431,15 +432,25 @@ public final class NupJvmTest {
         dir.mkdirs();
         write(new File(dir, "7"), new byte[1]);   // left from an earlier run
         Pack.Linker real = (target, path) -> Files.createSymbolicLink(new File(path).toPath(), new File(target).toPath());
-        List<String> bad = Pack.makeAocLinks(dir, l, x -> x, real);
-        File one = new File(dir, "1");
-        check(bad.isEmpty() && !new File(dir, "7").exists() && Files.isSymbolicLink(one.toPath()) && one.isDirectory(), "aoc link 1 → the DLC folder: " + bad);
-        bad = Pack.makeAocLinks(dir, Map.of("1.nup", "x.nup"), x -> "fd:9/" + x, real);
-        check(bad.isEmpty() && Files.readSymbolicLink(new File(dir, "1.nup").toPath()).toString().equals("fd:9/x.nup") && !one.exists(), "a mapped target (fd:<n>/<name>) and the old link gone");
+        List<String> bad;
+        if (canSymlink(t)) {   // Windows makes symlinks only as an administrator or in Developer Mode: there the real links are not checked
+            bad = Pack.makeAocLinks(dir, l, x -> x, real);
+            File one = new File(dir, "1");
+            check(bad.isEmpty() && !new File(dir, "7").exists() && Files.isSymbolicLink(one.toPath()) && one.isDirectory(), "aoc link 1 → the DLC folder: " + bad);
+            bad = Pack.makeAocLinks(dir, Map.of("1.nup", "x.nup"), x -> "fd:9/" + x, real);
+            check(bad.isEmpty() && Files.readSymbolicLink(new File(dir, "1.nup").toPath()).toString().equals("fd:9/x.nup") && !one.exists(), "a mapped target (fd:<n>/<name>) and the old link gone");
+        }
         bad = Pack.makeAocLinks(dir, Map.of("1", "/x", "2", "/y"), x -> x, (target, path) -> { throw new IOException("EPERM (symlink failed)"); });
         check(bad.size() == 2 && bad.get(0).contains("EPERM") && bad.get(0).contains(" -> /"), "each refused link is a line: " + bad);
         Pack.removeDir(dir);
         check(!dir.exists(), "removeDir");
+    }
+
+    static boolean canSymlink(File t) {
+        File link = new File(t, "symlink-probe");
+        try { Files.createSymbolicLink(link.toPath(), t.toPath()); return true; }
+        catch (IOException | UnsupportedOperationException e) { return false; }
+        finally { link.delete(); }
     }
 
     // ---- A real .nup ----

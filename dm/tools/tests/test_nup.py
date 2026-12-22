@@ -35,6 +35,7 @@ def have_zstd():
 def npdm(tid):
     d = bytearray(0x100)
     d[:4] = b'META'
+    d[0xC] = 1   # flags bit 0: a 64-bit program (without it pack_android.is_32bit sends the modules to the a32 translator)
     struct.pack_into('<II', d, 0x70, 0x80, 0x20)
     d[0x80:0x84] = b'ACI0'
     struct.pack_into('<Q', d, 0x90, tid)

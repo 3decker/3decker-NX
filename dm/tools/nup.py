@@ -60,11 +60,14 @@ else:
     def pread(fd, n, offset, /):   # PEANUTS(upstream-candidate): the same positional-only contract as os.pread.
         out = []
         with _seek_lock:
-            os.lseek(fd, offset, os.SEEK_SET)
-            while n > 0:
-                b = os.read(fd, min(n, 1 << 30))
-                if not b: break
-                out.append(b); n -= len(b)
+            was = os.lseek(fd, 0, os.SEEK_CUR)   # put back after: a duplicate (DM_NUP_FD) shares its position with the original, which a pread never moves
+            try:
+                os.lseek(fd, offset, os.SEEK_SET)
+                while n > 0:
+                    b = os.read(fd, min(n, 1 << 30))
+                    if not b: break
+                    out.append(b); n -= len(b)
+            finally: os.lseek(fd, was, os.SEEK_SET)
         return b''.join(out)
 
 
