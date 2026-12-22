@@ -127,7 +127,7 @@ final class GameFinder {
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a).setTitle(CompatList.pick(lang, "Does my game work?", "¿Funciona mi juego?", "Meu jogo funciona?")).setView(box);
         sh.setPositiveButton(CompatList.pick(lang, "Close", "Cerrar", "Fechar"), null);
         // a game tried in another app goes to the developer with its logs (OtherEmuReport), the name typed here filled in
-        if (!OtherEmuReport.URL.isEmpty()) sh.setNeutralButton(dev.peanuts.ui.Lang.any(a, "Report from another emulator"), (d, w) -> OtherEmuReport.open(a, find.getText().toString()));
+        if (!OtherEmuReport.URL.isEmpty() && a instanceof MainActivity) sh.setNeutralButton(dev.peanuts.ui.Lang.any(a, "Report from another emulator"), (d, w) -> OtherEmuReport.open((MainActivity) a, find.getText().toString()));
         sh.show();
     }
 
