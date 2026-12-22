@@ -65,6 +65,17 @@ final class S2 {
                     (c, name) -> dev.peanuts.ingame.Look.icon(c, name, dev.peanuts.ingame.Look.Ink.MENU);
             Class.forName(HOOKS).getField("menuIcon").set(null, icon);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no menu icon hook: " + e); }
+        try {   // Request a game on its Not a tested game and No profile yet sheets: this app's request form (AboutData.requestGame), console Switch 2; a module made before it has no such field
+            java.util.function.BiConsumer<Activity, String[]> request = S2::requestGame;
+            Class.forName(HOOKS).getField("requestGame").set(null, request);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no request hook: " + e); }
+    }
+
+    /** The game request form for a Switch 2 game in the browser: {the picked file's name, title ID, version or null: the one its file name gives (GameSearch.fileVersion)} */
+    static void requestGame(Activity a, String[] x) {
+        String name = x.length > 0 ? x[0] : null, id = x.length > 1 ? x[1] : null, version = x.length > 2 && x[2] != null ? x[2] : dev.peanuts.ui.GameSearch.fileVersion(name);
+        try { a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(dev.peanuts.ui.AboutData.requestGame(name, id, version, "Switch 2")))); }
+        catch (android.content.ActivityNotFoundException e) { Log.w(dev.peanuts.LogTags.APP, "Request a game: no browser: " + e); }
     }
 
     /** The module's word that its GpuDriver.root is the app's one driver store (S2Dirs.SHARED_GPU_DRIVERS, import_s2.py writes it); false without it or for an older module */

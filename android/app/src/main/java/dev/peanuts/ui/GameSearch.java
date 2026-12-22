@@ -81,6 +81,26 @@ public final class GameSearch {
     private static final Pattern ROMAN = Pattern.compile("(X{0,3})(IX|IV|V?I{0,3})");
     private static final int CLOSE_MAX = 5;
 
+    private static final Pattern DISPLAY = Pattern.compile("(?<![a-z0-9])v(\\d{1,3}(?:\\.\\d{1,4}){1,3})(?![0-9.])");
+
+    /**
+     * 3DECKER-NX: the version a game file's name gives, as the name has it, for a game request (AboutData.requestGame): the highest of its [v&lt;number&gt;]
+     * tags as the search reads them (VERSION: an update's file names the update's version, "v131072"), else a release version ("v1.2.0" gives "1.2.0");
+     * null when the name gives none
+     */
+    public static String fileVersion(String name) {
+        if (name == null) return null;
+        String raw = name.toLowerCase(Locale.ROOT);
+        long best = -1;
+        for (Matcher m = VERSION.matcher(raw); m.find(); ) {
+            if (m.end() < raw.length() && raw.charAt(m.end()) == '.') continue;   // "v1.2.0": a release version, below
+            try { best = Math.max(best, Long.parseLong(m.group(1))); } catch (NumberFormatException ignored) { /* past a long: no version */ }
+        }
+        if (best >= 0) return "v" + best;
+        Matcher d = DISPLAY.matcher(raw);
+        return d.find() ? d.group(1) : null;
+    }
+
     public static Found find(List<Game> games, String query) {
         Found out = new Found();
         String raw = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);

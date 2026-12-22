@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.6.4",
+   "date": "-"
+  },
+  {
    "version": "1.6.3",
    "date": "2026-12-22"
   },
@@ -1916,6 +1920,23 @@
   }
  },
  "entries": [
+  {
+   "id": "1.6.4-app-pedir-juego-version",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Pedir un juego ahora llena también la versión: al añadir un juego de Switch 1 sin perfil, el formulario lleva su nombre, su código y la versión que dice el nombre del archivo (la de la actualización si es una). En Switch 2, un juego que la app no ha probado también tiene el botón Pedir un juego.",
+    "pt": "Pedir um jogo agora também preenche a versão: ao adicionar um jogo de Switch 1 sem perfil, o formulário leva o nome, o código e a versão que o nome do arquivo diz (a da atualização, se for uma). No Switch 2, um jogo que o app não testou também tem o botão Pedir um jogo.",
+    "en": "Request a game now fills in the version too: when you add a Switch 1 game without a profile, the form carries its name, its title ID and the version its file name gives (the update's if it is one). On Switch 2, a game the app has not tested also has the Request a game button."
+   },
+   "area": "app"
+  },
   {
    "id": "1.6.3-stellar-blade-preparar-y-arranque",
    "version": "1.6.3",

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Pedir un juego ahora llena también la versión: al añadir un juego de Switch 1 sin perfil, el formulario lleva su nombre, su código y la versión que dice el nombre del archivo (la de la actualización si es una). En Switch 2, un juego que la app no ha probado también tiene el botón Pedir un juego.
+pt	Pedir um jogo agora também preenche a versão: ao adicionar um jogo de Switch 1 sem perfil, o formulário leva o nome, o código e a versão que o nome do arquivo diz (a da atualização, se for uma). No Switch 2, um jogo que o app não testou também tem o botão Pedir um jogo.
+en	Request a game now fills in the version too: when you add a Switch 1 game without a profile, the form carries its name, its title ID and the version its file name gives (the update's if it is one). On Switch 2, a game the app has not tested also has the Request a game button.
+source	GameSearch.fileVersion; S2Hooks.requestGame on the Not a tested game and No profile yet sheets

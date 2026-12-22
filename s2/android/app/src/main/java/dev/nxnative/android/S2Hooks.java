@@ -37,6 +37,9 @@ public final class S2Hooks {
     /** The in-game drawer's icons by name (MenuSpec.ICON_*): the app's own, so the drawer shows the Switch 1 game menu's icons (its Look.icon); null for none
      *  of that name. Null in Asterwake's own build, which keeps its own icons */
     public static volatile BiFunction<Context, String, android.graphics.drawable.Drawable> menuIcon;
+    /** Request a game (Switch 2): the app's game request form, filled in, in the browser (its AboutData.requestGame, console Switch 2), from {the picked file's
+     *  name, title ID, version or null}; the app reads a version from the file name when none is given. Null in Asterwake's own build: no Request a game button */
+    public static volatile java.util.function.BiConsumer<android.app.Activity, String[]> requestGame;
 
     /** text, or s as it is when the app gave none (Asterwake's own build) */
     static String t(Context c, String s) {

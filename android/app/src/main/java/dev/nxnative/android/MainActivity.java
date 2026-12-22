@@ -2193,7 +2193,7 @@ public final class MainActivity extends Activity {
             new dev.peanuts.ui.Sheet(this).setTitle("No profile yet")
                     .setMessage(name + " (" + id + ") does not have a profile in 3decker-NX yet, so it cannot be played for now. You can ask for it in Settings › Help › Request a game."
                             + (Profile.otherRegionText(id, name) != null ? "\n\n" + Profile.otherRegionText(id, name) : ""))   // 3DECKER-NX: another region's release of a game the app has
-                    .setPositiveButton("Request a game", (d, w) -> openLink(dev.peanuts.ui.AboutData.requestGame(name, id, null, "Switch 1")))
+                    .setPositiveButton("Request a game", (d, w) -> openLink(dev.peanuts.ui.AboutData.requestGame(name, id, dev.peanuts.ui.GameSearch.fileVersion(name), "Switch 1")))   // 3DECKER-NX: the version its file name gives (an update's: the update's)
                     .setNegativeButton("OK", null).show();
             return true;
         }
