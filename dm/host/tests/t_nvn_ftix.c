@@ -1,4 +1,4 @@
-// The registered textures' address index (hle_nvn.c g_ft, g_ftix through vka_spanix.h): random adds, deletes by serial, removals at a position (nvn_ft_written,
+// The registered textures' address index (hle_nvn.c g_ft, g_ftix through vka_spanix.h): random adds, deletes by serial (through the index, by the texture's storage), removals at a position (nvn_ft_written,
 // nvn_ft_poll) and flushes, made on two copies of the list: the linear flush hle_nvn.c made before, and the walk over the index's candidates, highest position
 // first, with ft_remove's swap-remove. Each flush must mark the same textures, and both lists must hold the same textures after it
 #include <stdio.h>
@@ -47,10 +47,13 @@ int main(void) {
             g_ft[g_nft] = (flush_tex){mem, size, serial++};
             vksx_insert(&g_ftix, (uint32_t)g_nft, mem, mem + size); g_nft++;
             break; }
-        case 4: {   // ft_del: one serial, maybe registered
-            uint64_t s = 1 + below(serial);
-            for (size_t i = 0; i < nold; i++) if (old[i].serial == s) { old[i] = old[--nold]; break; }
-            for (size_t i = 0; i < g_nft; i++) if (g_ft[i].serial == s) { ft_remove(i); break; }
+        case 4: {   // ft_del: one texture (serial, storage), maybe registered; the indexed list finds it by its address, as hle_nvn.c ft_del does (Peanuts PR #3689)
+            uint64_t s = 1 + below(serial), mem = below(256u << 20), size = 1 + below(4u << 20);
+            for (size_t i = 0; i < nold; i++) if (old[i].serial == s) { mem = old[i].mem; size = old[i].size; old[i] = old[--nold]; break; }
+            if (g_nft) {
+                vksx_query(&g_ftix, mem, mem + size, (uint32_t)g_nft, g_ftbits);
+                for (int i = vksx_prev(g_ftbits, (int)g_nft - 1); i >= 0; i = vksx_prev(g_ftbits, i - 1)) if (g_ft[i].serial == s) { ft_remove((size_t)i); break; }
+            }
             break; }
         case 5:   // nvn_ft_written / nvn_ft_poll: the entry at a position leaves
             if (g_nft) { size_t i = below(g_nft); uint64_t s = g_ft[i].serial; ft_remove(i); for (size_t j = 0; j < nold; j++) if (old[j].serial == s) { old[j] = old[--nold]; break; } }
