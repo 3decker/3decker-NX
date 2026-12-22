@@ -212,6 +212,13 @@ final class Prepare {
                 if (program == 0) startProgramDue(r, dumpR);   // a collection's game starts no other game's build: each card builds its own (PackService.nextProgram)
                 return Upstream.jobPack(existing);
             }
+            else if (!s.equals("done") && !s.isEmpty() && !s.equals("running") && obsolete(Upstream.jobDump(existing), Upstream.jobVersion(existing), dumpR, version)) {
+                // #343: a stopped build of a game file that is no longer there (the same file name now holds another version, or the file is gone) can never
+                // finish. A new build replaces it. Import again does not mark it (PackNote marks only a folder with a pack, and that build never made one), so
+                // every Retry and Import again stopped here and the player had to find and delete the working files by hand
+                log("prepare: the unfinished build of version " + Upstream.jobVersion(existing) + " (" + s + ") is of a game file that is no longer there: a new build replaces it");
+                existing = null;
+            }
             else if (!s.equals("done") && !s.isEmpty()) throw new BuildListener.Failure("These game files already have an unfinished build of another version. Let that build "
                     + "finish, or delete its working files, then tap Retry.\n" + Upstream.jobPack(existing), BuildListener.OTHER);
         }
@@ -438,6 +445,12 @@ final class Prepare {
     boolean upToDate(File packDir, File dump, String titleId) {
         try { return packDir == null || !packDir.isDirectory() || !PackNote.stale(packDir) && !noOrig(packDir) && current(packDir, dump, titleId); }
         catch (IOException | RuntimeException e) { return true; }
+    }
+
+    /** #343: the job is of a game file that is no longer there: its file is gone, or the same path now holds another version (an import of another version over it) */
+    static boolean obsolete(File oldDump, long oldVersion, File dump, long version) {
+        if (oldDump == null || !oldDump.exists()) return true;
+        return oldDump.getPath().equals(dump.getPath()) && oldVersion != version;
     }
 
     /** Whether the pack fits this APK as it is: startable code of this rewriter (PackCheck.blocking / code) and this APK's shader library (PackCheck.shaders) */

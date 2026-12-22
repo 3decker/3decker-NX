@@ -1943,6 +1943,27 @@
    ]
   },
   {
+   "id": "1.6.4-mk1-memoria-buscar-shaders",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no se queda sin memoria al buscar los shaders: los archivos grandes de la actualización se leen por partes. Y si una preparación de otra versión quedó a medias, la nueva la reemplaza sola.",
+    "pt": "A preparação não fica mais sem memória ao procurar os shaders: os arquivos grandes da atualização são lidos em partes. E se uma preparação de outra versão ficou pela metade, a nova a substitui sozinha.",
+    "en": "Preparing no longer runs out of memory while finding the shaders: the large files of the update are read in parts. And if a build of another version was left half done, the new one replaces it on its own."
+   },
+   "reports": [
+    343
+   ]
+  },
+  {
    "id": "1.6.4-minecraft-sin-shaders-nvn-aviso",
    "version": "1.6.4",
    "date": "-",

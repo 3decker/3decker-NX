@@ -5570,7 +5570,8 @@ def split_once():   # PEANUTS: was main(); its outputs are written by save
             if needs_archives and not names:
                 red(f'the RomFS has Unreal shader archives, but there are no decoded shader code archives in {ued} (the NSP script writes them)')
         for nm in names:
-            if nm not in v1_names: found += ue_shaders(open(os.path.join(ued, nm), 'rb').read(), f'/ue_shaders/{nm}')   # PEANUTS: v1_names were taken above
+            if nm in v1_names: continue   # PEANUTS: v1_names were taken above
+            with uepak.mapped(os.path.join(ued, nm)) as d: found += ue_shaders(d, f'/ue_shaders/{nm}')   # PEANUTS (#343): a map, not the decoded archive read whole (1.5 GB and more)
         ue_archived = ue_archived or bool(names)   # PEANUTS
         results.append(('main', last_entries(found), var_pairs(found), {}))
     for given, romfs in zip(dlc_n, dlc_v):
