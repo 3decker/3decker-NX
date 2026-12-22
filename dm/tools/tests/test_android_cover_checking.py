@@ -25,6 +25,9 @@ class CoverChecking(unittest.TestCase):
     def test_check_starts_after_scan(self):
         self.assertIn('if (!checkingPacks) { List<Row> rs = rows(); if (!rs.isEmpty() && PeanutsPrefs.gameDir(a) != null && PeanutsPrefs.setupDone(a)) tools(rs, true); }', self.lib)
 
+    def test_signature_has_pack_state(self):
+        self.assertIn(".append(appUpdate(r) != null ? 'U' : '-').append(packChecking(r) ? 'C' : '-');", self.lib)
+
     def test_talkback_words_translated_by_part(self):
         self.assertIn('String description() { return name + ", " + spoken(a, state) +', self.lib)
         pui = (UI / 'PUi.java').read_text(encoding='utf-8')

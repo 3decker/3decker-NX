@@ -1749,7 +1749,8 @@ public final class Library {
         for (Row r : show) {
             s.append('\n').append(r.id()).append('\t').append(r.name()).append('\t').append(r.status()).append('\t').append(isBuilding(r) ? 1 : 0)
                     .append(r.game != null && shows.test(r.game) ? 1 : 0).append(companionInstalled(r) ? 1 : 0)
-                    .append(r.title == null ? "-" : String.valueOf(r.title.versionState)).append(isNew(r) ? 'N' : '-');
+                    .append(r.title == null ? "-" : String.valueOf(r.title.versionState)).append(isNew(r) ? 'N' : '-')
+                    .append(appUpdate(r) != null ? 'U' : '-').append(packChecking(r) ? 'C' : '-');   // 3DECKER-NX: the pack check's answer (Quick update) and Checking change the cover's mark: drawn again
         }
         return s.toString();
     }
