@@ -2231,6 +2231,23 @@
    "area": "app"
   },
   {
+   "id": "1.6.1-app-ajustes-entre-procesos",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Lo que cambias en el menú del juego (su diseño, el perfil de energía, la última pestaña, los sonidos y la vibración del menú) ya no se pierde al detener el juego ni vuelve a como estaba cuando cambias algo en la app.",
+    "pt": "O que você muda no menu do jogo (o layout, o perfil de energia, a última aba, os sons e a vibração do menu) não se perde mais ao parar o jogo nem volta ao que era quando você muda algo no app.",
+    "en": "What you change in the game menu (its layout, the power profile, the last tab, the menu sounds and vibration) is no longer lost when you stop the game, and no longer goes back when you change something in the app."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.1-actualizacion-otro-juego",
    "version": "1.6.1",
    "date": "-",

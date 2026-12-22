@@ -20,7 +20,9 @@ import dev.peanuts.ui.StatsConfig;
 public final class PeanutsPrefs {
     private PeanutsPrefs() {}
 
-    static SharedPreferences of(Context c) { return c.getSharedPreferences(PrefsFiles.PEANUTS, Context.MODE_PRIVATE); }
+    /** 3DECKER-NX: through Prefs.open (MODE_MULTI_PROCESS: read again when another process wrote it), as the launcher's own file: the game's process reads this
+     *  file (the quick menu button, the menu layout picked, Mods tab) and writes it (Cracked), and with MODE_PRIVATE each process kept its first copy */
+    static SharedPreferences of(Context c) { return dev.nxnative.android.Prefs.open(c, PrefsFiles.PEANUTS); }
 
     // ---- Setup ----
 
@@ -272,7 +274,7 @@ public final class PeanutsPrefs {
         String p = panel(c).getString("page_" + titleId, null);
         return GAMES_STATS.equals(p) || GAMES_COVER.equals(p) || GAMES_OFF.equals(p) ? p : bottomScreenGamesPage(c);
     }
-    public static void gamePage(Context c, String titleId, String page) { panel(c).edit().putString("page_" + titleId, page).apply(); }
+    public static void gamePage(Context c, String titleId, String page) { panel(c).edit().putString("page_" + titleId, page).commit(); }
     /** The stats page's items (dev.peanuts.ui.StatsConfig.format; null: never set, every item) and its burn-in guards (StatsConfig.GUARDS, all on by default), for every game */
     public static String statsShown(Context c) { statsMigrate(c); return of(c).getString("stats_shown", null); }
     public static void statsShown(Context c, String items) { of(c).edit().putString("stats_shown", items).apply(); }
@@ -498,7 +500,7 @@ public final class PeanutsPrefs {
      *  at once, Place next in cycle (AmiiboStore.next). In the game's prefs file ("peanuts_panel"): only the game's process reads and writes it */
     public static final int AMIIBO_SUGGEST = 0, AMIIBO_LIGHT = 1, AMIIBO_AUTO = 2, AMIIBO_NEXT = 3;
     public static int amiiboWhen(Context c) { int v = panel(c).getInt("amiibo_when", AMIIBO_SUGGEST); return v < 0 || v > AMIIBO_NEXT ? AMIIBO_SUGGEST : v; }
-    public static void amiiboWhen(Context c, int v) { panel(c).edit().putInt("amiibo_when", v).apply(); }
+    public static void amiiboWhen(Context c, int v) { panel(c).edit().putInt("amiibo_when", v).commit(); }
 
     /**
      * The in-game menus' layout: two menus (the game menu at the left, the quick menu at the right), one menu at the right, or one menu on the bottom screen.
@@ -507,8 +509,9 @@ public final class PeanutsPrefs {
      * Two menus until one is picked
      */
     public static final int LAYOUT_TWO = 0, LAYOUT_RIGHT = 1, LAYOUT_BOTTOM = 2;
-    /** The in-game menus' own file (PrefsFiles.PANEL), which the game's process writes */
-    public static SharedPreferences panel(Context c) { return c.getSharedPreferences(PrefsFiles.PANEL, Context.MODE_PRIVATE); }
+    /** The in-game menus' own file (PrefsFiles.PANEL), which the game's process writes and the launcher too (game page, panel tab). 3DECKER-NX: opened through
+     *  Prefs.open (MODE_MULTI_PROCESS) and written with commit(), so neither process puts its older copy back and Stop cannot drop a write */
+    public static SharedPreferences panel(Context c) { return dev.nxnative.android.Prefs.open(c, PrefsFiles.PANEL); }
     public static int menuLayout(Context c) {
         SharedPreferences game = panel(c), launcher = of(c);
         boolean inGame = game.contains("menu_layout") && game.getLong("menu_layout_at", 0) >= launcher.getLong("menu_layout_pick_at", 0);
@@ -516,7 +519,7 @@ public final class PeanutsPrefs {
         return v == LAYOUT_RIGHT || v == LAYOUT_BOTTOM ? v : LAYOUT_TWO;
     }
     /** The menu's own settings (the game's process) */
-    public static void menuLayout(Context c, int layout) { panel(c).edit().putInt("menu_layout", layout).putLong("menu_layout_at", System.currentTimeMillis()).apply(); }
+    public static void menuLayout(Context c, int layout) { panel(c).edit().putInt("menu_layout", layout).putLong("menu_layout_at", System.currentTimeMillis()).commit(); }
     /** The launcher's question */
     public static void menuLayoutPick(Context c, int layout) {
         of(c).edit().putInt("menu_layout_pick", layout).putLong("menu_layout_pick_at", System.currentTimeMillis()).apply();
@@ -532,7 +535,7 @@ public final class PeanutsPrefs {
     public static String panelTab(Context c) { return panel(c).getString("tab", ""); }
     public static void panelTab(Context c, String name) {
         SharedPreferences p = panel(c);
-        if (!name.equals(p.getString("tab", ""))) p.edit().putString("tab", name).apply();
+        if (!name.equals(p.getString("tab", ""))) p.edit().putString("tab", name).commit();
     }
 
     // (Removed: a dead, unread duplicate of the "second screen physical/off" pref - dev.peanuts.settings.CompanionSection.secondScreen() is the one

@@ -49,12 +49,12 @@ public final class ShaderWatch {
     public static boolean on(Context c, String titleId) { return prefs(c).getBoolean("learn_" + titleId, false); }
 
     public static void on(Context c, String titleId, boolean on) {
-        prefs(c).edit().putBoolean("learn_" + titleId, on).apply();
+        prefs(c).edit().putBoolean("learn_" + titleId, on).commit();
         Backend b = backend;
         if (b != null) try { b.learning(c, titleId, on); } catch (RuntimeException ignored) { }
     }
 
-    private static SharedPreferences prefs(Context c) { return dev.peanuts.PeanutsPrefs.panel(c); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.PeanutsPrefs.panel(c); }   // 3DECKER-NX: the game's prefs file, both processes (PeanutsPrefs.panel)
 
     public static Status status(Context c, String titleId) {
         Backend b = backend;

@@ -22,12 +22,12 @@ public final class Cracked {
     private static final List<Runnable> listeners = new ArrayList<>();
     private static SharedPreferences.OnSharedPreferenceChangeListener tapWatch;   // held: SharedPreferences keeps its listeners weakly
 
-    private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c) { return dev.nxnative.android.Prefs.open(c.getApplicationContext(), FILE); }   // 3DECKER-NX: "peanuts", read again when another process wrote it
 
     static synchronized CrackedCount.State state(Context c) { return CrackedCount.load(prefs(c).getString(KEY, null)); }
 
     private static synchronized void save(Context c, CrackedCount.State s) {
-        prefs(c).edit().putString(KEY, CrackedCount.save(s)).apply();
+        prefs(c).edit().putString(KEY, CrackedCount.save(s)).commit();   // 3DECKER-NX: commit: the game's process counts too
         changed();
     }
 
@@ -95,7 +95,7 @@ public final class Cracked {
         boolean first = !p.contains(SEEN);
         long seen = first ? CrackedCount.seenAtFirstLook(p.contains(OLD_RUN) || p.contains(OLD_SETTLED), total) : p.getLong(SEEN, 0);
         if (!first && seen == total) return;
-        p.edit().putLong(SEEN, total).remove(OLD_RUN).remove(OLD_SETTLED).apply();
+        p.edit().putLong(SEEN, total).remove(OLD_RUN).remove(OLD_SETTLED).commit();   // on the worker
         long add = CrackedCount.fromLedger(seen, total);
         if (add > 0) played(c, add);
     }

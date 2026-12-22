@@ -50,7 +50,7 @@ public final class Power {
         if (goal > 0) UI.postDelayed(TICK, EVERY_MS);
     }
 
-    private static SharedPreferences prefs(Context c) { return dev.peanuts.PeanutsPrefs.panel(c); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.PeanutsPrefs.panel(c); }   // 3DECKER-NX: the game's prefs file, both processes (PeanutsPrefs.panel)
 
     /** The profile picked for this game, -1 none */
     public static int profile(Context c) { return prefs(c).getInt("power_" + titleId, -1); }
@@ -59,7 +59,7 @@ public final class Power {
 
     /** A profile picked: its cap at once (the goal then works inside its range). Null when it was set, else the line that says why nothing moved */
     public static String profile(Context c, int p) {
-        prefs(c).edit().putInt("power_" + titleId, p).apply();
+        prefs(c).edit().putInt("power_" + titleId, p).commit();
         if (caps == null) return null;
         int[] live = caps.live();
         if (live.length == 0) return "This game changes its frame rate only at its next start, so there is nothing to move now.";

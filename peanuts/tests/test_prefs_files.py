@@ -60,7 +60,7 @@ class PrefsFiles(unittest.TestCase):
             code = '\n'.join(l for l in f.read_text(encoding='utf-8').splitlines() if not l.lstrip().startswith(('*', '//', '/**')))
             self.assertNotIn('"peanuts_panel"', code, f.name)
         prefs = (SRC / 'main/java/dev/peanuts/PeanutsPrefs.java').read_text(encoding='utf-8')
-        self.assertIn('public static SharedPreferences panel(Context c) { return c.getSharedPreferences(PrefsFiles.PANEL, Context.MODE_PRIVATE); }', prefs)
+        self.assertIn('public static SharedPreferences panel(Context c) { return dev.nxnative.android.Prefs.open(c, PrefsFiles.PANEL); }', prefs)   # 3DECKER-NX: MULTI_PROCESS (test_android_cross_process_prefs)
 
 
 if __name__ == '__main__':

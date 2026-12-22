@@ -17,12 +17,12 @@ public final class MenuFeel {
     private static boolean ready, haptics = true;
     private static long lastMove, lastOther;   // a step's tick waits for neither a held direction nor the firmer word of the same press
 
-    private static android.content.SharedPreferences prefs(Context c) { return dev.peanuts.PeanutsPrefs.panel(c); }
+    private static android.content.SharedPreferences prefs(Context c) { return dev.peanuts.PeanutsPrefs.panel(c); }   // 3DECKER-NX: the game's prefs file, both processes (PeanutsPrefs.panel)
 
     public static boolean haptics(Context c) { return prefs(c).getBoolean("menu_haptics", true); }
     /** The app's Sounds switch (Sounds.on): the in-game menu's Menu sounds row and Settings › App › Feel › Sounds are one setting */
     public static boolean sounds(Context c) { return Sounds.on(c); }
-    public static void haptics(Context c, boolean on) { prefs(c).edit().putBoolean("menu_haptics", on).apply(); haptics = on; }
+    public static void haptics(Context c, boolean on) { prefs(c).edit().putBoolean("menu_haptics", on).commit(); haptics = on; }
     public static void sounds(Context c, boolean on) { Sounds.on(c, on); }
 
     /** A menu opens: the settings read again (the app's haptics row, the system's touch feedback, battery saver, heat, the sounds' setting and Android's) */

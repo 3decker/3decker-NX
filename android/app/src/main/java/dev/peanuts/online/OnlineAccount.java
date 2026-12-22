@@ -187,7 +187,7 @@ public final class OnlineAccount {
 
     /** Nextendo's notice first (once on this device), then the sign-in in the browser; the page after it says how it ended */
     static void connect(Activity a, UsersPort.User u, int index, UsersPage.Sink sink, Runnable changed) {
-        SharedPreferences p = a.getSharedPreferences("peanuts", Context.MODE_PRIVATE);
+        SharedPreferences p = dev.nxnative.android.Prefs.open(a, "peanuts");   // 3DECKER-NX: as PeanutsPrefs opens it
         if (!p.getBoolean(NOTICE_SEEN, false)) {
             Sheet.Body box = new Sheet.Body(a);
             for (String para : NextendoText.NOTICE) box.text(para);

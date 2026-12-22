@@ -38,7 +38,7 @@ public final class Sounds {
     public static boolean on(Context c) { return prefs(c).getBoolean(KEY, false); }
 
     public static void on(Context c, boolean value) {
-        prefs(c).edit().putBoolean(KEY, value).apply();
+        prefs(c).edit().putBoolean(KEY, value).commit();   // 3DECKER-NX: both processes write it (PeanutsPrefs.panel)
         on = value;
         if (value) warm();
     }

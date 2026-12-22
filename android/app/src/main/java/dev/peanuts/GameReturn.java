@@ -37,13 +37,13 @@ public final class GameReturn {
     public static void remember(Context c, String titleId, String name, String game, String pack) {
         if (titleId == null || game == null || pack == null) return;
         dev.peanuts.ui.Cracked.starting(c, titleId);   // Peanuts cracked: a game's first start, and the time the run before it was played
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putString("title_id", titleId).putString("name", name == null ? "" : name).putString("game", game).putString("pack", pack).apply();
+        dev.nxnative.android.Prefs.open(c, PREFS).edit()
+                .putString("title_id", titleId).putString("name", name == null ? "" : name).putString("game", game).putString("pack", pack).commit();
     }
 
     /** The game's screen was started on this display (Screens.startGame: Swap screens), Display.INVALID_DISPLAY: on the launcher's own. Kept for {@link #back} */
     static void startedOn(Context c, int display) {
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("display", display).apply();
+        dev.nxnative.android.Prefs.open(c, PREFS).edit().putInt("display", display).commit();   // 3DECKER-NX: the game's process writes it too (Companion.toTv)
     }
 
     /** True when {@code launch} is the launcher's plain start and a game runs: its screen was started again, and Home has nothing more to do with this intent. */
@@ -59,7 +59,7 @@ public final class GameReturn {
      */
     public static String running(Context c) {
         if (!processAlive(c, GAME_PROCESS, -1)) return null;
-        String t = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("title_id", null);
+        String t = dev.nxnative.android.Prefs.open(c, PREFS).getString("title_id", null);
         int pid = runningPid(record(c), t);
         return pid > 0 && processAlive(c, GAME_PROCESS, pid) ? t : null;
     }
@@ -67,7 +67,7 @@ public final class GameReturn {
     /** Starts the running game's screen again (its "Paused" screen shows); false when no remembered game runs. The launcher's start and Home's Continue */
     public static boolean resume(Activity home) {
         if (!processAlive(home, GAME_PROCESS, -1)) return false;
-        SharedPreferences p = home.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SharedPreferences p = dev.nxnative.android.Prefs.open(home, PREFS);
         // The game that runs must be the remembered one: its own run record names it and its process (last-exit.txt, a few short lines the game writes at
         // its start; the control interface reads it the same way). Another title, or a record whose process is gone, starts nothing
         Map<String, String> rec = record(home);

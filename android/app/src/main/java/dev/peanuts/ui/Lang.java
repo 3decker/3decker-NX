@@ -75,10 +75,10 @@ public final class Lang {
      */
     private static void syncLocale(Context c) {
         if (android.os.Build.VERSION.SDK_INT < 33) return;
-        android.content.SharedPreferences p = c.getSharedPreferences("app_language", Context.MODE_PRIVATE);
+        android.content.SharedPreferences p = prefs(c);
         if (!p.getBoolean("locale_synced", false)) {
             if (!code(c).isEmpty() && appLocaleUnset(c)) appLocale(c, code(c));
-            p.edit().putBoolean("locale_synced", true).apply();
+            p.edit().putBoolean("locale_synced", true).commit();
             return;
         }
         String sys;
@@ -89,13 +89,18 @@ public final class Lang {
             sys = l.isEmpty() ? "" : l.get(0).getLanguage();
         } catch (RuntimeException e) { return; }
         if (!sys.isEmpty() && !java.util.Arrays.asList(CODES).contains(sys)) return;   // a language this app has no table for: its own choice stays
-        if (!sys.equals(code(c))) p.edit().putString(KEY, sys).apply();
+        if (!sys.equals(code(c))) p.edit().putString(KEY, sys).commit();   // 3DECKER-NX: each process runs this at its start (Prefs.open, commit)
     }
 
-    public static String code(Context c) { return c.getSharedPreferences("app_language", Context.MODE_PRIVATE).getString(KEY, ""); }
+    /** 3DECKER-NX: the language choice's file, as Prefs.open opens a file more than one process writes (MODE_MULTI_PROCESS: read again when another process
+     *  wrote it). Every process runs syncLocale at its start; the launcher's picker writes it too. Not through Prefs (this class builds alone for the JVM tests) */
+    @SuppressWarnings("deprecation")
+    private static android.content.SharedPreferences prefs(Context c) { return c.getSharedPreferences("app_language", Context.MODE_MULTI_PROCESS); }
+
+    public static String code(Context c) { return prefs(c).getString(KEY, ""); }
 
     public static void code(Context c, String v) {
-        c.getSharedPreferences("app_language", Context.MODE_PRIVATE).edit().putString(KEY, v).commit();
+        prefs(c).edit().putString(KEY, v).commit();
         on = null; shown = null;
         appLocale(c, v);
         synchronized (memo) { memo.clear(); }

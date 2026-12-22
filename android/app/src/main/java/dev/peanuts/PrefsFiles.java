@@ -32,9 +32,9 @@ public final class PrefsFiles {
     public static final String PEANUTS_HEAT = "peanuts_heat";
 
     // ---- The fork's own settings (dev.peanuts) ----
-    /** PeanutsPrefs.of: the setup and each game's choices (also CompanionSection, Cracked, LocalStart, OnlineAccount, Popups) */
+    /** PeanutsPrefs.of: the setup and each game's choices (also CompanionSection, Cracked, LocalStart, OnlineAccount, Popups). MODE_MULTI_PROCESS: the game's process reads it and Cracked writes it there */
     public static final String PEANUTS = "peanuts";
-    /** PeanutsPrefs.panel: the in-game menus' own file, which the game's process writes (also SaveGuard, Power, ShaderWatch, MenuFeel, Sounds) */
+    /** PeanutsPrefs.panel: the in-game menus' own file, which the game's process writes and the launcher too (also SaveGuard, Power, ShaderWatch, MenuFeel, Sounds). MODE_MULTI_PROCESS, commit() */
     public static final String PANEL = "peanuts_panel";
     /** PeanutsPrefs: the second screen beside the game */
     public static final String BESIDE = "peanuts_beside";
@@ -48,7 +48,7 @@ public final class PrefsFiles {
     public static final String DEVVIEW = "peanuts_devview";
     /** DriverActivity */
     public static final String DRIVERS = "peanuts_drivers";
-    /** GameReturn: the game to go back to */
+    /** GameReturn: the game to go back to. MODE_MULTI_PROCESS: Companion.toTv writes it from the game's process */
     public static final String GAME_RETURN = "peanuts_game_return";
     /** OnlineArea */
     public static final String ONLINE = "peanuts_online";
@@ -72,7 +72,7 @@ public final class PrefsFiles {
     public static final String USERS = "peanuts_users";
     /** PadPrefs: each controller model's setup */
     public static final String CONTROLLERS = "controllers";
-    /** Lang: the app's language */
+    /** Lang: the app's language. MODE_MULTI_PROCESS: every process's start writes it (Lang.syncLocale) */
     public static final String APP_LANGUAGE = "app_language";
 
     // ---- Written by the other consoles' sides, read here ----
