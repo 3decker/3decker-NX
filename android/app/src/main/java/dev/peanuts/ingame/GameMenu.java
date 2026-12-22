@@ -25,8 +25,9 @@ import java.util.List;
 
 /**
  * The game menu: everything about this session, on a sheet that slides in from the left over the
- * running game. A header with the game's cover, name, version and how long this session has run; the rows (Back to the game, Pause the game, Quick menu,
- * Back up the save, Button mapping, Share log); Stop the game set apart right under the rows (3DECKER-NX), which asks once, inline. The header stays while the rows
+ * running game. A header with the game's cover, name, its GPU driver and title ID (3DECKER-NX: as the Switch 2 drawer's, MenuSpec), version and how long this
+ * session has run; the rows (Back to the game, Pause the game, Quick menu, Back up the save, Controllers, Share log, Send a report); Stop the game set apart
+ * right under the rows (3DECKER-NX), which asks once, inline, in MenuSpec's words. Rows, icons and text sizes are MenuSpec's. The header stays while the rows
  * and Stop scroll on a short screen. The controller moves a selection (up and down, A, B); a touch presses a row. The caller (dev.nxnative.android.InGamePanel)
  * gives the rows their work and routes the keys.
  */
@@ -68,7 +69,7 @@ public final class GameMenu extends FrameLayout {
     private final LinearLayout sheet, list;
     private final ScrollView scroll;
     private final ImageView cover;
-    private final TextView name, version, time, note;
+    private final TextView name, details, version, time, note;
     private final FrameLayout bottom;
     private final List<Item> items = new ArrayList<>();
     private int widthPx;
@@ -79,7 +80,7 @@ public final class GameMenu extends FrameLayout {
     private LinearLayout ask;
     private TextView keep, stopNow;
     private int sel;            // the selected row (items, then Stop at items.size())
-    private int askSel;         // inline Stop: 0 Keep playing, 1 Stop
+    private int askSel;         // inline Stop: 0 Keep running, 1 Stop
     private boolean open, asking, pad;
     private java.util.function.LongSupplier startedAt = () -> 0;   // read at each opening: the game's start is known only after the menu is made
     /** After it has closed (gone) */
@@ -121,10 +122,12 @@ public final class GameMenu extends FrameLayout {
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(Look.dp(c, 12), 0, 0, 0);
-        name = label(c, 16, Look.TEXT, Typeface.BOLD);
+        name = label(c, MenuSpec.TITLE_SP, Look.TEXT, Typeface.BOLD);
         name.setMaxLines(2);
         name.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(name);
+        details = detailsView(c, this::label);   // 3DECKER-NX: the GPU driver and the title ID (details)
+        col.addView(details);
         LinearLayout line = new LinearLayout(c);
         line.setOrientation(LinearLayout.HORIZONTAL);
         line.setGravity(Gravity.CENTER_VERTICAL);
@@ -203,6 +206,28 @@ public final class GameMenu extends FrameLayout {
 
     public void cover(Bitmap b) { if (b != null) cover.setImageBitmap(b); }
 
+    /** 3DECKER-NX: the header's second and third lines, as the Switch 2 drawer's: the GPU driver the game started with (MenuSpec.driverLine) and its title ID */
+    public void details(String driverLine, String titleId) { details(details, driverLine, titleId); }
+
+    /** The header's driver and title ID lines (GameMenu, GameRows): quiet text under the name, hidden until details() fills them */
+    interface Label { TextView make(Context c, float sp, int color, int style); }
+
+    static TextView detailsView(Context c, Label l) {
+        TextView t = l.make(c, MenuSpec.DETAIL_SP, Look.QUIET, Typeface.NORMAL);
+        t.setMaxLines(2);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setLineSpacing(Look.dp(c, 2), 1f);
+        t.setPadding(0, Look.dp(c, 4), 0, 0);
+        t.setVisibility(GONE);
+        return t;
+    }
+
+    static void details(TextView t, String driverLine, String titleId) {
+        String s = (driverLine == null ? "" : driverLine) + (titleId == null || titleId.isEmpty() || "null".equals(titleId) ? "" : (driverLine == null ? "" : "\n") + titleId);
+        t.setText(s);
+        t.setVisibility(s.isEmpty() ? GONE : VISIBLE);
+    }
+
     /** The rows, top to bottom, and Stop */
     public void items(List<Item> rows, Item stopItem) {
         items.clear();
@@ -231,14 +256,14 @@ public final class GameMenu extends FrameLayout {
         Drawable d = Look.icon(c, it.icon, Look.Ink.MENU);
         if (d != null) ic.setImageDrawable(d);
         ic.setScaleType(ImageView.ScaleType.CENTER);
-        int is = Look.dp(c, 30);
+        int is = Look.dp(c, MenuSpec.ICON_DP);
         r.addView(ic, new LinearLayout.LayoutParams(is, is));
-        TextView t = label(c, 15, Look.TEXT, Typeface.NORMAL);
+        TextView t = label(c, MenuSpec.ROW_SP, Look.TEXT, Typeface.NORMAL);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         t.setText(it.title);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setPadding(Look.dp(c, 10), 0, Look.dp(c, 8), 0);
+        t.setPadding(Look.dp(c, MenuSpec.ICON_GAP_DP), 0, Look.dp(c, 8), 0);
         r.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView value = label(c, 13, Look.QUIET, Typeface.NORMAL);
         value.setSingleLine(true);
@@ -266,7 +291,7 @@ public final class GameMenu extends FrameLayout {
         if (it.run != null) it.run.run();
     }
 
-    // ---- Stop asks once, inline: Keep playing (the safe choice first) or Stop ----
+    // ---- Stop asks once, inline: Keep running (the safe choice first) or Stop ----
 
     private void askStop() {
         Context c = getContext();
@@ -276,16 +301,16 @@ public final class GameMenu extends FrameLayout {
         ask.setOrientation(LinearLayout.VERTICAL);
         ask.setPadding(Look.dp(c, 8), Look.dp(c, 4), Look.dp(c, 8), Look.dp(c, 2));
         TextView q = label(c, 15, Look.TEXT, Typeface.BOLD);
-        q.setText("Stop the game?");
+        q.setText(MenuSpec.STOP_TITLE);
         ask.addView(q);
         TextView w = label(c, 13, Look.QUIET, Typeface.NORMAL);
-        w.setText("Unsaved progress is lost. The log stays for Share log.");
+        w.setText(MenuSpec.STOP_MESSAGE);
         w.setPadding(0, Look.dp(c, 4), 0, Look.dp(c, 8));
         ask.addView(w);
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(LinearLayout.HORIZONTAL);
-        keep = button(c, "Keep playing", v -> { pad = false; cancelStop(); });
-        stopNow = button(c, "Stop", v -> { pad = false; if (stop.run != null) stop.run.run(); });
+        keep = button(c, MenuSpec.STOP_KEEP, v -> { pad = false; cancelStop(); });
+        stopNow = button(c, MenuSpec.STOP_CONFIRM, v -> { pad = false; if (stop.run != null) stop.run.run(); });
         stopNow.setTextColor(Look.BAD);
         LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(0, rowPx, 1);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, rowPx, 1);

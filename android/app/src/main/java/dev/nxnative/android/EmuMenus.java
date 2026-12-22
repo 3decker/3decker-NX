@@ -15,7 +15,7 @@ import android.widget.TextView;
 import java.util.WeakHashMap;
 
 /**
- * 3DECKER-NX: Report this game in the pause menus of the GameCube and Wii emulator (Dolphin 2609b) and the 3DS emulator (Azahar 2127.1.1), added from the app's
+ * 3DECKER-NX: Send a report (Report this game before 1.6.1) in the pause menus of the GameCube and Wii emulator (Dolphin 2609b) and the 3DS emulator (Azahar 2127.1.1), added from the app's
  * side, so their AARs stay as they are: in their processes (:gc, :n3ds) the app's Application watches for their EmulationActivity and, each time its views are
  * laid out, adds the entry to the menu when the menu is there and lacks it:
  * <ul>
@@ -62,7 +62,8 @@ final class EmuMenus {
 
     private interface Hook { void check(View decor) throws ReflectiveOperationException; }
 
-    static String label(Activity a) { return dev.peanuts.ui.Lang.pick(a, "Report this game", "Reportar este juego", "Reportar este jogo"); }
+    /** The entry's name: Send a report, as every in-game menu of the app (dev.peanuts.ingame.MenuSpec; Cemu's patch says the same) */
+    static String label(Activity a) { return dev.peanuts.ui.Lang.pick(a, "Send a report", "Enviar reporte", "Enviar relatório"); }
 
     private static int id(Activity a, String name, String type) { return a.getResources().getIdentifier(name, type, a.getPackageName()); }
 
@@ -113,7 +114,9 @@ final class EmuMenus {
             Drawable closeIcon = close == null ? null : close.getIcon();
             if (close != null) m.removeItem(exit);   // added again after ours: an item added goes last, and Close game stays the last
             MenuItem r = m.add(Menu.NONE, REPORT_ITEM, Menu.NONE, label(a));
-            if (icon != 0) try { r.setIcon(icon); } catch (Resources.NotFoundException ignored) { }
+            Drawable own = dev.peanuts.ingame.Look.icon(a, dev.peanuts.ingame.MenuSpec.ICON_REPORT, dev.peanuts.ingame.Look.Ink.MENU);   // the app's menus' Send a report icon
+            if (own != null) r.setIcon(own);
+            else if (icon != 0) try { r.setIcon(icon); } catch (Resources.NotFoundException ignored) { }
             r.setOnMenuItemClickListener(x -> { report(a, OtherGames.N3DS, title(a, v, titleId)); return true; });
             if (close != null) m.add(Menu.NONE, exit, Menu.NONE, closeTitle).setIcon(closeIcon);
         }

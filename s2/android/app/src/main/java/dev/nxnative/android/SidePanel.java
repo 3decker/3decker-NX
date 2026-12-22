@@ -281,8 +281,9 @@ final class SidePanel extends FrameLayout {
 
     /**
      * The menu, laid out as Eden's drawer (a Material 3 navigation drawer): the game's name large at the top, the GPU driver and the title ID under it, then one
-     * line per row with its icon: Pause (Resume while the game is paused), the four sections and Stop. Rows 56 dp high (the panel's row height when that is more),
-     * text in the panel's text size
+     * line per row with its icon: Pause (Resume while the game is paused), the four sections, Send a report and Stop. 3DECKER-NX: laid out as every in-game menu
+     * (MenuSpec: the Switch 1 game menu's row height, 48 dp, Large 56, its text sizes and, with the app around it, its icons: S2Hooks.menuIcon), text in the panel's
+     * text size
      */
     private void buildMenu() {
         menu.removeAllViews();
@@ -297,7 +298,7 @@ final class SidePanel extends FrameLayout {
         TextView title = new TextView(act);
         String name = act.getIntent().getStringExtra("name");
         title.setText(name != null ? name : game());
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24 * ts);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, MenuSpec.TITLE_SP * ts);
         title.setTextColor(MENU_TEXT);
         title.setMaxLines(3);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -305,22 +306,22 @@ final class SidePanel extends FrameLayout {
         TextView sub = new TextView(act);
         GpuDriver.Info drv = GpuDriver.selected(act, game());   // what the launcher passed at the start (a DM_VK_DRIVER line in env.txt would win: the log's [vk] driver line says)
         sub.setText(Tx.s(R.string.game_menu_gpu_driver, drv == null ? Tx.s(R.string.game_menu_system_driver) : drv.label()) + "\n" + game());
-        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14 * ts);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, MenuSpec.DETAIL_SP * ts);
         sub.setTextColor(MENU_TEXT2);
         sub.setPadding(0, Math.round(8 * dp), 0, 0);
         header.addView(sub);
         menu.addView(header, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         GameActivity ga = act instanceof GameActivity ? (GameActivity) act : null;
         if (ga != null) {   // the game suspended (clock, graphics, threads, audio) until a tap on the screen, A / Start, or Resume here: GameActivity.pause
-            if (ga.paused()) menuRow(R.drawable.ic_play, Tx.s(R.string.game_resume_the_game), -1, () -> { close(); ga.unpause(); });
-            else menuRow(R.drawable.ic_pause, Tx.s(R.string.game_pause_the_game), -1, () -> { close(); ga.pause(); });
+            if (ga.paused()) menuRow(R.drawable.ic_play, MenuSpec.ICON_RESUME, Tx.s(R.string.game_resume_the_game), -1, () -> { close(); ga.unpause(); });
+            else menuRow(R.drawable.ic_pause, MenuSpec.ICON_PAUSE, Tx.s(R.string.game_pause_the_game), -1, () -> { close(); ga.pause(); });
         }
         String[] names = Tx.arr(R.array.arr_panel_tabs);
-        for (int i = 0; i < TAB_NAMES.length; i++) { int k = i; menuRow(TAB_ICONS[i], names[i], k, () -> showPage(k)); }
+        for (int i = 0; i < TAB_NAMES.length; i++) { int k = i; menuRow(TAB_ICONS[i], MenuSpec.TAB_ICONS[i], names[i], k, () -> showPage(k)); }
         // 3DECKER-NX: Send a report without leaving the game: the game paused (Paused stays over it, a tap or A continues), then the app's report form
         // (S2Hooks.report: what happened, the rating, the preview) with this game's facts and this run's log so far. None in Asterwake's own build (no hook)
         if (ga != null && S2Hooks.report != null)
-            menuRow(R.drawable.ic_edit, S2Hooks.t(act, "Send a report"), -1, () -> {
+            menuRow(R.drawable.ic_edit, MenuSpec.ICON_REPORT, S2Hooks.t(act, "Send a report"), -1, () -> {
                 java.util.function.BiConsumer<android.app.Activity, java.util.Map<String, String>> r = S2Hooks.report;
                 close();
                 if (r == null) return;
@@ -328,12 +329,15 @@ final class SidePanel extends FrameLayout {
                 try { r.accept(act, ExitWatch.gameFacts(act, game(), act.getIntent().getStringExtra("name"), LogProvider.newest(act, game()))); }
                 catch (RuntimeException e) { android.util.Log.e("nxnative", "[RED] report form", e); }
             });
-        menuRow(R.drawable.ic_exit, Tx.s(R.string.game_stop_the_game), -1, this::stopDialog);
+        menuRow(R.drawable.ic_exit, MenuSpec.ICON_STOP, Tx.s(R.string.game_stop_the_game), -1, this::stopDialog);
         paintMenu();
     }
 
-    /** One menu row: its icon and name on one line, a pill behind it (paintMenu), a ripple on a tap. Not focusable: menuStep moves. section: the section it shows, or -1 */
-    private void menuRow(int icon, String label, int section, Runnable click) {
+    /**
+     * One menu row: its icon and name on one line, a pill behind it (paintMenu), a ripple on a tap. Not focusable: menuStep moves. section: the section it shows, or -1.
+     * 3DECKER-NX: the app's icon named appIcon when the app gives one (MenuSpec.icon: the Switch 1 game menu's), else this module's own icon
+     */
+    private void menuRow(int icon, String appIcon, String label, int section, Runnable click) {
         float dp = getResources().getDisplayMetrics().density, ts = PanelLook.textScale(Prefs.panelText(act));
         LinearLayout r = new LinearLayout(act);
         r.setOrientation(LinearLayout.HORIZONTAL);
@@ -348,15 +352,16 @@ final class SidePanel extends FrameLayout {
         r.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), pill, mask));
         r.setTag(pill);
         android.widget.ImageView iv = new android.widget.ImageView(act);
-        iv.setImageResource(icon);
-        iv.setImageTintList(android.content.res.ColorStateList.valueOf(MENU_TEXT2));
-        int is = Math.round(24 * dp);
+        android.graphics.drawable.Drawable own = MenuSpec.icon(act, appIcon);
+        if (own != null) { iv.setImageDrawable(own); iv.setTag(Boolean.TRUE); }   // the app's two-tone icon: its own colours at rest (paintMenu)
+        else { iv.setImageResource(icon); iv.setImageTintList(android.content.res.ColorStateList.valueOf(MENU_TEXT2)); }
+        int is = Math.round(MenuSpec.ICON_DP * dp);
         LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(is, is);
-        il.setMarginEnd(Math.round(12 * dp));
+        il.setMarginEnd(Math.round(MenuSpec.ICON_GAP_DP * dp));
         r.addView(iv, il);
         TextView t = new TextView(act);
         t.setText(label);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15 * ts);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, MenuSpec.ROW_SP * ts);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         t.setTextColor(MENU_TEXT);
         t.setMaxLines(1);
@@ -364,7 +369,7 @@ final class SidePanel extends FrameLayout {
         r.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         r.setContentDescription(label);
         r.setOnClickListener(v -> click.run());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(Math.round(56 * dp), PanelLook.rowPx(Prefs.panelSize(act), dp)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, MenuSpec.rowPx(dp, Prefs.panelSize(act)));   // 3DECKER-NX: was 56 dp, or the panel's row
         lp.setMarginStart(Math.round(12 * dp));
         lp.setMarginEnd(Math.round(12 * dp));
         menu.addView(r, lp);
@@ -393,7 +398,9 @@ final class SidePanel extends FrameLayout {
             boolean sel = k == menuSel, shows = open && menuSection.get(k) == tab;
             ((android.graphics.drawable.GradientDrawable) r.getTag()).setColor(sel ? FOCUS : shows ? MENU_ACTIVE : 0);
             int fg = sel ? 0xFF2A1236 : shows ? FOCUS : 0;
-            ((android.widget.ImageView) r.getChildAt(0)).setImageTintList(android.content.res.ColorStateList.valueOf(fg != 0 ? fg : MENU_TEXT2));
+            android.widget.ImageView iv = (android.widget.ImageView) r.getChildAt(0);
+            boolean appIcon = Boolean.TRUE.equals(iv.getTag());   // the app's two-tone icon keeps its colours at rest, as in the Switch 1 game menu
+            iv.setImageTintList(fg != 0 ? android.content.res.ColorStateList.valueOf(fg) : appIcon ? null : android.content.res.ColorStateList.valueOf(MENU_TEXT2));
             ((TextView) r.getChildAt(1)).setTextColor(fg != 0 ? fg : MENU_TEXT);
             r.setSelected(sel || shows);
             String label = ((TextView) r.getChildAt(1)).getText().toString();

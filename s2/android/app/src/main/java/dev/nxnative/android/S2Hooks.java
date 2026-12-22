@@ -34,6 +34,9 @@ public final class S2Hooks {
     /** A game's card "What has been worked on in this game" (the app's HistoryCard, its history.tsv): the activity and {title ID, name, the game's Report
      *  it (a Runnable, or null)}; a null view for none. Null in Asterwake's own build */
     public static volatile BiFunction<android.app.Activity, Object[], View> history;
+    /** The in-game drawer's icons by name (MenuSpec.ICON_*): the app's own, so the drawer shows the Switch 1 game menu's icons (its Look.icon); null for none
+     *  of that name. Null in Asterwake's own build, which keeps its own icons */
+    public static volatile BiFunction<Context, String, android.graphics.drawable.Drawable> menuIcon;
 
     /** text, or s as it is when the app gave none (Asterwake's own build) */
     static String t(Context c, String s) {

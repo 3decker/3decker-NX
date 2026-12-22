@@ -20,12 +20,13 @@ import java.util.List;
 
 /**
  * The one menu's Game: the game menu's rows inside the one menu (at the right or on the bottom screen), under its
- * header (cover, name, version, this session's time), Stop set apart and asked once inline. Unlike GameMenu's own selection these rows take Android's focus,
+ * header (cover, name, its GPU driver and title ID, version, this session's time), Stop set apart and asked once inline; rows, icons, text sizes and the Stop
+ * question are MenuSpec's, as the game menu's (3DECKER-NX). Unlike GameMenu's own selection these rows take Android's focus,
  * so the quick menu's panel (upstream's SidePanel, which the bottom screen's menu is) moves over them as over its other rows, and a touch presses them.
  */
 public final class GameRows extends LinearLayout {
     private final ImageView cover;
-    private final TextView name, version, time;
+    private final TextView name, details, version, time;
     private final FrameLayout bottom;
     private final LinearLayout footer;   // the hairline and Stop, kept at the sheet's bottom under the rows (Rail), as the game menu's
     private final int rowPx;
@@ -35,7 +36,7 @@ public final class GameRows extends LinearLayout {
 
     public GameRows(Context c, int rowPx) {
         super(c);
-        this.rowPx = Math.max(rowPx, Look.dp(c, 44));
+        this.rowPx = Math.max(rowPx, Look.dp(c, MenuSpec.ROW_MIN_DP));   // 3DECKER-NX: 48 dp as every in-game menu's row (was 44)
         setOrientation(VERTICAL);
         setPadding(Look.dp(c, 4), Look.dp(c, 2), Look.dp(c, 4), Look.dp(c, 4));
         LinearLayout head = new LinearLayout(c);
@@ -54,10 +55,12 @@ public final class GameRows extends LinearLayout {
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(VERTICAL);
         col.setPadding(Look.dp(c, 12), 0, 0, 0);
-        name = text(c, 15, Look.TEXT, true);
+        name = text(c, MenuSpec.TITLE_SP, Look.TEXT, true);
         name.setMaxLines(2);
         name.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(name);
+        details = GameMenu.detailsView(c, (cx, sp, color, style) -> text(cx, sp, color, style == Typeface.BOLD));   // 3DECKER-NX: the GPU driver and the title ID
+        col.addView(details);
         LinearLayout line = new LinearLayout(c);
         line.setOrientation(HORIZONTAL);
         line.setGravity(Gravity.CENTER_VERTICAL);
@@ -95,6 +98,8 @@ public final class GameRows extends LinearLayout {
     public void game(String gameName, String ver, long started) { name.setText(gameName == null ? "" : gameName); version(ver); startedAt = started; time.setText(played()); }
     public void version(String ver) { version.setText(ver == null ? "" : ver); version.setVisibility(ver == null || ver.isEmpty() ? GONE : VISIBLE); }
     public void cover(Bitmap b) { if (b != null) cover.setImageBitmap(b); }
+    /** 3DECKER-NX: the GPU driver line (MenuSpec.driverLine) and the title ID under the name, as the game menu's (GameMenu.details) */
+    public void details(String driverLine, String titleId) { GameMenu.details(details, driverLine, titleId); }
     public void refresh() { time.setText(played()); if (stopRow != null && stopRow.getParent() == null) { bottom.removeAllViews(); bottom.addView(stopRow); } }
 
     /** The rows, top to bottom, and Stop */
@@ -123,14 +128,14 @@ public final class GameRows extends LinearLayout {
         Drawable d = Look.icon(c, it.icon(), Look.Ink.MENU);
         if (d != null) ic.setImageDrawable(d);
         ic.setScaleType(ImageView.ScaleType.CENTER);
-        int is = Look.dp(c, 30);
+        int is = Look.dp(c, MenuSpec.ICON_DP);
         r.addView(ic, new LayoutParams(is, is));
-        TextView t = text(c, 15, Look.TEXT, false);
+        TextView t = text(c, MenuSpec.ROW_SP, Look.TEXT, false);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         t.setText(it.title());
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setPadding(Look.dp(c, 10), 0, Look.dp(c, 8), 0);
+        t.setPadding(Look.dp(c, MenuSpec.ICON_GAP_DP), 0, Look.dp(c, 8), 0);
         r.addView(t, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView value = text(c, 13, Look.QUIET, false);
         value.setSingleLine(true);
@@ -152,23 +157,23 @@ public final class GameRows extends LinearLayout {
         return r;
     }
 
-    /** Stop asks once, inline: Keep playing (the focus) or Stop */
+    /** Stop asks once, inline, in MenuSpec's words: Keep running (the focus) or Stop */
     private void askStop() {
         Context c = getContext();
         LinearLayout ask = new LinearLayout(c);
         ask.setOrientation(VERTICAL);
         ask.setPadding(Look.dp(c, 8), Look.dp(c, 2), Look.dp(c, 8), 0);
         TextView q = text(c, 15, Look.TEXT, true);
-        q.setText("Stop the game?");
+        q.setText(MenuSpec.STOP_TITLE);
         ask.addView(q);
         TextView w = text(c, 13, Look.QUIET, false);
-        w.setText("Unsaved progress is lost. The log stays for Share log.");
+        w.setText(MenuSpec.STOP_MESSAGE);
         w.setPadding(0, Look.dp(c, 4), 0, Look.dp(c, 8));
         ask.addView(w);
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(HORIZONTAL);
-        TextView keep = button(c, "Keep playing", v -> { bottom.removeAllViews(); bottom.addView(stopRow); stopRow.requestFocus(); });
-        TextView now = button(c, "Stop", v -> stop.run());
+        TextView keep = button(c, MenuSpec.STOP_KEEP, v -> { bottom.removeAllViews(); bottom.addView(stopRow); stopRow.requestFocus(); });
+        TextView now = button(c, MenuSpec.STOP_CONFIRM, v -> stop.run());
         now.setTextColor(Look.BAD);
         LayoutParams sl = new LayoutParams(0, rowPx, 1);
         sl.leftMargin = Look.dp(c, 8);

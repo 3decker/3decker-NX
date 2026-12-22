@@ -55,6 +55,11 @@ final class S2 {
                     (act, x) -> HistoryCard.card(act, (String) x[0], (String) x[1], "Switch 2", (Runnable) x[2]);
             Class.forName(HOOKS).getField("history").set(null, history);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w("3decker-NX", "Switch 2 side has no history hook: " + e); }
+        try {   // Its in-game drawer in the Switch 1 game menu's icons (dev.peanuts.ingame.MenuSpec: one layout for the in-game menus); a module made before it has no such field
+            java.util.function.BiFunction<android.content.Context, String, android.graphics.drawable.Drawable> icon =
+                    (c, name) -> dev.peanuts.ingame.Look.icon(c, name, dev.peanuts.ingame.Look.Ink.MENU);
+            Class.forName(HOOKS).getField("menuIcon").set(null, icon);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w("3decker-NX", "Switch 2 side has no menu icon hook: " + e); }
     }
 
     static void open(Activity from) {

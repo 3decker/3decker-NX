@@ -421,7 +421,7 @@ index 2a58ee00..4e77dbb7 100644
  
 +    if (onReport != null) {
 +        TextButtonItem(
-+            label = tr("Report this game"),
++            label = tr("Send a report"),
 +            onClick = onReport,
 +        )
 +    }

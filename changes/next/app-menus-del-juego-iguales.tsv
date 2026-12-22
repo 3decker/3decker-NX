@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Los menús del juego se ven igual en todas las consolas: el menú de Switch 1 y el de Switch 2 muestran arriba el nombre del juego, el driver de GPU con el que empezó y su ID de título, usan las mismas filas de al menos 48 dp, los mismos íconos y el mismo texto de tamaño, y Detener el juego pregunta con las mismas palabras. En los menús de GameCube, Wii y 3DS la opción de la app ahora se llama Enviar reporte, como en los demás.
+pt	Os menus do jogo ficam iguais em todos os consoles: o menu do Switch 1 e o do Switch 2 mostram no topo o nome do jogo, o driver de GPU com que ele começou e o ID do título, usam as mesmas linhas de pelo menos 48 dp, os mesmos ícones e o mesmo tamanho de texto, e Parar o jogo pergunta com as mesmas palavras. Nos menus de GameCube, Wii e 3DS a opção do app agora se chama Enviar relatório, como nos outros.
+en	The in-game menus look the same on every console: the Switch 1 and Switch 2 menus show the game's name, the GPU driver it started with and its title ID at the top, use the same rows of at least 48 dp, the same icons and text size, and Stop the game asks in the same words. In the GameCube, Wii and 3DS menus the app's entry is now called Send a report, as in the others.
+source	menus-1222: dev.peanuts.ingame.MenuSpec (+ its copy s2 MenuSpec, test_android_ingame_menu_layout), GameMenu/GameRows header details + MenuSpec rows and Stop words, InGamePanel driver line, s2 SidePanel.buildMenu (MenuSpec sizes, S2Hooks.menuIcon set by S2.look), EmuMenus label + Azahar icon, cemu patch label + cemu.po rows (Wii U: at the next cemu-wiiu.aar build)

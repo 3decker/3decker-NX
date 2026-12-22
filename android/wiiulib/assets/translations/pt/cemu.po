@@ -395,6 +395,10 @@ msgstr "Europa"
 msgid "Report this game"
 msgstr "Reportar este jogo"
 
+# 3DECKER-NX: the in-game menu's entry since 1.6.1 (every in-game menu says Send a report); the line above stays for AARs made before
+msgid "Send a report"
+msgstr "Enviar relatório"
+
 msgid "Exit"
 msgstr "Sair"
 

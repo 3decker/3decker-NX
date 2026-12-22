@@ -83,7 +83,7 @@ public final class InGamePanel {
         float scale = PanelLook.textScale(Prefs.panelText(a));
         int size = Prefs.panelSize(a);
         int w = menuWidth(a, a.getResources().getDisplayMetrics().widthPixels);
-        menu = new GameMenu(a, w, Math.round(PanelLook.rowPx(size, a.getResources().getDisplayMetrics().density) * 0.92f), scale);   // a little under the panel's rows: all six and Stop fit 411 dp (the Thor)
+        menu = new GameMenu(a, w, dev.peanuts.ingame.MenuSpec.rowPx(a, size), scale);   // 3DECKER-NX: every in-game menu's row height (MenuSpec: 48 dp, Large 56; was the panel's row x 0.92)
         String id = String.valueOf(a.getIntent().getStringExtra("title_id")), name = a.getIntent().getStringExtra("name");
         menu.game(name, null, dev.peanuts.Companion::startedAt);   // read when the menu opens: Companion.start comes after attach
         List<GameMenu.Item> rows = new ArrayList<>();
@@ -174,8 +174,13 @@ public final class InGamePanel {
         // PEANUTS end
         root.addView(menu, root.indexOfChild(panel) + 1, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // The cover (the launcher's copy of the game's icon) and the version, read off the main thread
+        // The cover (the launcher's copy of the game's icon) and the version, read off the main thread; 3DECKER-NX: and the header's GPU driver line, the driver
+        // this run started with (GpuDriver.selected: what GpuDriver.env gave the host; a DM_VK_DRIVER line in env.txt would win, the log's driver line says), as
+        // the Switch 2 drawer's header
         new Thread(() -> {
+            GpuDriver.Info drv = GpuDriver.selected(a, id);
+            String dl = dev.peanuts.ingame.MenuSpec.driverLine(a, drv == null ? null : drv.label());
+            UI.post(() -> { if (menu != null) menu.details(dl, id); details(dl, id); });
             File f = new File(dev.peanuts.PeanutsPrefs.iconsDir(a), id + ".png");
             Bitmap b = f.isFile() ? BitmapFactory.decodeFile(f.getPath()) : null;
             if (b != null) UI.post(() -> { menu.cover(b); cover(b); });
@@ -232,7 +237,7 @@ public final class InGamePanel {
         if (backRun != null) UI.removeCallbacks(backRun);
         release();
         menu = null; panelOf = null; backupRow = null; companionRow = null; arrangeRow = null; quickRow = null; menuRows = null; menuStop = null;   // PEANUTS: companionRow, arrangeRow
-        rightPanel = null; bottomPanel = null; bottomScreen = null; topDim = null; rightRows = null; gameRows = null; cover = null; version = null;
+        rightPanel = null; bottomPanel = null; bottomScreen = null; topDim = null; rightRows = null; gameRows = null; cover = null; version = null; driverLine = null; titleId = null;
         fromGame = false; padOpened = false; homeHeld = false; bottomKeys = false; backDown = false; backHeld = false; shownTab = -1; quickKey = -1; layoutMode = -1;
         stickDir = PadPanel.NONE;
         taken.clear();
@@ -786,6 +791,7 @@ public final class InGamePanel {
     private static GameMenu.Item menuStop;
     private static Bitmap cover;
     private static String version;
+    private static String driverLine, titleId;   // 3DECKER-NX: the header's GPU driver line and title ID, once read (details)
 
     /** The one menu that is open (at the right or on the bottom screen), else null */
     private static SidePanel one() {
@@ -827,8 +833,9 @@ public final class InGamePanel {
 
     /** Game's rows for one menu (host): the game menu's without Quick menu (the rail is there), Back to the game and Pause closing that menu */
     private static GameRows gameRows(Activity a, java.util.function.Supplier<SidePanel> host) {
-        GameRows g = new GameRows(a, PanelLook.rowPx(Prefs.panelSize(a), a.getResources().getDisplayMetrics().density));
+        GameRows g = new GameRows(a, dev.peanuts.ingame.MenuSpec.rowPx(a, Prefs.panelSize(a)));   // 3DECKER-NX: the game menu's row height
         g.game(a.getIntent().getStringExtra("name"), version, dev.peanuts.Companion.startedAt());
+        if (driverLine != null) g.details(driverLine, titleId);
         if (cover != null) g.cover(cover);
         List<GameMenu.Item> some = new ArrayList<>();
         for (GameMenu.Item it : menuRows) {
@@ -844,6 +851,7 @@ public final class InGamePanel {
     /** The cover and the version, once read: the game menu has its own, Game's rows take them too */
     private static void cover(Bitmap b) { cover = b; if (gameRows != null) gameRows.cover(b); if (rightRows != null) rightRows.cover(b); }
     private static void version(String v) { version = v; if (gameRows != null) gameRows.version(v); if (rightRows != null) rightRows.version(v); }
+    private static void details(String line, String id) { driverLine = line; titleId = id; if (gameRows != null) gameRows.details(line, id); if (rightRows != null) rightRows.details(line, id); }
 
     /** A one menu made: its rail with Game (frame takes makingBottom), the controller's buttons, the game's input released when it opens */
     private static SidePanel oneMenu(Activity a, GameRows g) {
