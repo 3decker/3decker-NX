@@ -31,6 +31,7 @@ DM_AUDIO	internal	Audio			text			both						Mac or iOS only
 DM_AUDIO_CLOCK	developer	Audio			text		Per profile: own when the game profile sets audio_clock own, frames otherwise	both						
 DM_AUDIO_DUMP	developer	Diagnostics			text			both						
 DM_AUDIO_FEED	developer	Audio			text			both						
+DM_AUDIO_FEED_LOOK_US	developer	Game			text			both						
 DM_AUDIO_MUTE	internal	Audio			text			both						Mac or iOS only
 DM_AUDIO_STALL_MS	developer	Diagnostics			text			both						
 DM_AUDREN_NOBLOCK	developer	Audio			text			both						
@@ -61,6 +62,7 @@ DM_CORE_LOCK_SECS	developer	Performance			text			both
 DM_CORE_PREEMPT	developer	Game			text			both						
 DM_CRA_LIB	developer	Diagnostics			text			both						
 DM_CTL	internal	Diagnostics			text			both						Mac or iOS only
+DM_CTL_WATCH	developer	Game			text			both						
 DM_DAV1D_FRAME_DELAY	developer	Diagnostics			text			both						
 DM_DAV1D_THREADS	developer	Diagnostics			text			both						
 DM_DBFZ_ASPECT	developer	Diagnostics			text			both						
@@ -294,6 +296,7 @@ DM_SHARED_FONT_EXT	developer	Diagnostics			text			both
 DM_SLOWFRAME	developer	Diagnostics			text			both						
 DM_SPARSE3D_STD	developer	Graphics			text			both						
 DM_SPIN	developer	Performance			text			both						
+DM_SPIN_EARLY	developer	Game			text			both						
 DM_SPIN_LIST	developer	Diagnostics			text			both						
 DM_SPLIT_DECODER	internal	Diagnostics			text			both						set by the shader split for its own workers
 DM_SPLIT_DECODER_OFF	internal	Diagnostics			text			both						set by the shader split for its own rerun
