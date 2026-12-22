@@ -5244,3 +5244,4 @@ part {} of {}	parte {} de {}
 still working (no news for {} min)	sigue trabajando (sin novedades hace {} min)
 still working (no news for {} h {} min)	sigue trabajando (sin novedades hace {} h {} min)
 May prevent the rare crash when a level ends or memory is cleaned up. Turn it off if the game stutters or closes more. Restart the game to apply.	Puede evitar el cierre poco frecuente al terminar un nivel o al liberar memoria. Apágala si el juego tiene tirones o se cierra más. Reinicia el juego para aplicarla.
+{} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} dibuja con sus propios shaders de Vulkan u OpenGL, y esta versión de la app todavía no puede preparar ese tipo de juego para Android. Reintentar no va a ayudar: una versión futura de la app dirá cuándo se pueda.

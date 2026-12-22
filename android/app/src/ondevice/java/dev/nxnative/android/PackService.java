@@ -732,6 +732,17 @@ public final class PackService extends Service {
                     dev.peanuts.build.Kits.fetch(this, j.titleId(), j.name(), (done, total) -> { }, line -> stepLog(j, line));
                 dev.peanuts.build.Kits.place(this, PackNative.repo(), j.titleId());   // PEANUTS: a remote APK's build kit, over the game's folder of the unpacked tools
             }
+            // 3DECKER-NX: a game with no NVN shaders, no shader tables and no guest Vulkan path (ShaderLibs.noShaderTables; Minecraft, #304): its rewrite and split took
+            // minutes, then the shaders step stopped with "Tap Retry" (no list to compare the dump with), and a pack without a library would not play. One sentence
+            // instead, before the rewrite, and no Retry (FIX_NONE). After Kits.place: a build kit may bring the tables
+            if (!engine.simulated() && !Pack.guestVulkan(j.titleId()) && ShaderLibs.noShaderTables(new File(PackNative.repo(), "dm/games/" + j.titleId()))) {
+                String why = "not started: the profile of " + j.name() + " says it has no NVN shaders, and it has no shader_map.tsv and no guest_vulkan row (dm/games/"
+                        + j.titleId() + "): no shader library can be built and the game cannot draw";
+                stepLog(j, why);
+                j.fail(PrepareText.noDrawPath(j.name(), why));
+                save(j, true);
+                return;
+            }
             int i;
             while ((i = nextStep(j)) >= 0) {   // PEANUTS: nextStep (the rewrite beside)
                 if (!waitWhileAuto(j)) break;
