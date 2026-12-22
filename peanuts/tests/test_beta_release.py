@@ -26,7 +26,7 @@ class BetaRelease(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.bin = Path(self.tmp.name) / 'bin'
         self.bin.mkdir()
-        (self.bin / 'gh').write_text(FAKE_GH, newline='\n')
+        (self.bin / 'gh').write_text(FAKE_GH, newline='\n', encoding='utf-8')
         (self.bin / 'gh').chmod(0o755)
         self.gh = Path(self.tmp.name) / 'gh'
         self.gh.mkdir()
@@ -37,12 +37,12 @@ class BetaRelease(unittest.TestCase):
     def release(self, draft=False, pre=True, hours=30.0):
         """What gh release view answers (its --jq '... | @tsv' already applied)"""
         at = '' if draft else (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=hours)).strftime('%Y-%m-%dT%H:%M:%SZ')
-        (self.gh / 'view').write_text(f'{str(draft).lower()}\t{str(pre).lower()}\t{at}\n', newline='\n')
+        (self.gh / 'view').write_text(f'{str(draft).lower()}\t{str(pre).lower()}\t{at}\n', newline='\n', encoding='utf-8')
 
     def run_script(self, *args):
         env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get('PATH', ''), FAKE_GH=self.gh.as_posix(), PN_APP_REPO='owner/app')
         r = subprocess.run(['sh', SCRIPT.as_posix(), *args], env=env, capture_output=True, text=True)
-        log = (self.gh / 'log').read_text() if (self.gh / 'log').is_file() else ''
+        log = (self.gh / 'log').read_text(encoding='utf-8') if (self.gh / 'log').is_file() else ''
         return r, [line for line in log.splitlines() if line.startswith('gh release edit')]
 
     def test_promotes_a_beta_after_a_day(self):

@@ -28,7 +28,7 @@ class BaselineGuard(unittest.TestCase):
         self.baseline.parent.mkdir(parents=True)
         self.reqs = self.root / lint.REQS
         self.reqs.parent.mkdir(parents=True)
-        self.reqs.write_text(REQS)
+        self.reqs.write_text(REQS, encoding='utf-8', newline='')
         patch = mock.patch.multiple(lint, REPO=self.root, BASELINE=self.baseline)
         patch.start(); self.addCleanup(patch.stop)
         self.base: collections.Counter[tuple[str, str, str, str]] = collections.Counter({RUFF: 1, PYRIGHT: 1})
@@ -64,21 +64,21 @@ class BaselineGuard(unittest.TestCase):
         edits = (REQS + '# comment only\n', REQS.replace('ruff==', 'ruff == ') + '\n',
                  REQS.replace('4.4.5', '4.4.6'), REQS + 'capstone==5.0.9\n')
         for reqs in edits:
-            self.reqs.write_text(reqs)
+            self.reqs.write_text(reqs, encoding='utf-8', newline='')
             with self.subTest(reqs=reqs): self.assertEqual(self.compare(self.base)[0], 0)
             for tool in ('ruff', 'pyright'):
                 with self.subTest(reqs=reqs, tool=tool): self.assertEqual(self.compare(self.grown(tool))[0], 1)
 
     def test_downgrades_do_not_allow_growth(self):
         for old, new in (('0.17.2', '0.17.1'), ('1.1.414', '1.1.413')):
-            self.reqs.write_text(REQS.replace(old, new))
+            self.reqs.write_text(REQS.replace(old, new), encoding='utf-8', newline='')
             with self.subTest(version=new): self.assertEqual(self.compare(self.base)[0], 0)
             for tool in ('ruff', 'pyright'):
                 with self.subTest(version=new, tool=tool): self.assertEqual(self.compare(self.grown(tool))[0], 1)
 
     def test_upgrade_allows_only_that_checkers_growth(self):
         for upgraded, old, new, other in (('ruff', '0.17.2', '0.18.0', 'pyright'), ('pyright', '1.1.414', '1.1.415', 'ruff')):
-            self.reqs.write_text(REQS.replace(old, new))
+            self.reqs.write_text(REQS.replace(old, new), encoding='utf-8', newline='')
             with self.subTest(tool=upgraded):
                 self.assertEqual(self.compare(self.grown(upgraded))[0], 0)
                 self.assertEqual(self.compare(self.grown(other))[0], 1)
@@ -86,32 +86,32 @@ class BaselineGuard(unittest.TestCase):
                 self.assertEqual(self.compare(both)[0], 1)
 
     def test_version_comparison_is_numeric(self):
-        self.reqs.write_text(REQS.replace('0.17.2', '0.9.0'))
+        self.reqs.write_text(REQS.replace('0.17.2', '0.9.0'), encoding='utf-8', newline='')
         self.assertEqual(self.compare(self.grown('ruff'))[0], 1)
-        self.reqs.write_text(REQS.replace('0.17.2', '0.100.0'))
+        self.reqs.write_text(REQS.replace('0.17.2', '0.100.0'), encoding='utf-8', newline='')
         self.assertEqual(self.compare(self.grown('ruff'))[0], 0)
 
     def test_both_upgrades_allow_both_checkers_growth(self):
-        self.reqs.write_text(REQS.replace('0.17.2', '0.18.0').replace('1.1.414', '1.1.415'))
+        self.reqs.write_text(REQS.replace('0.17.2', '0.18.0').replace('1.1.414', '1.1.415'), encoding='utf-8', newline='')
         self.assertEqual(self.compare(collections.Counter({RUFF: 2, PYRIGHT: 2}))[0], 0)
 
     def test_missing_or_invalid_pins_fail_closed(self):
         edits = (REQS.replace('ruff==0.17.2\n', ''), REQS.replace('ruff==0.17.2', 'ruff>=0.18.0'),
                  REQS.replace('0.17.2', 'invalid'), REQS + 'ruff==0.18.0\n')
         for reqs in edits:
-            self.reqs.write_text(reqs)
+            self.reqs.write_text(reqs, encoding='utf-8', newline='')
             with self.subTest(reqs=reqs): self.assertEqual(self.compare(self.grown('ruff'))[0], 1)
 
     def test_missing_base_requirements_fail_closed(self):
         self.git('rm', '--cached', '-q', lint.REQS)
         self.rev = self.git('write-tree')
-        self.reqs.write_text(REQS)
+        self.reqs.write_text(REQS, encoding='utf-8', newline='')
         self.assertEqual(self.compare(self.grown('ruff'))[0], 1)
 
     def test_first_baseline_needs_no_previous_requirements(self):
         self.git('rm', '--cached', '-q', lint.rel(self.baseline), lint.REQS)
         self.rev = self.git('write-tree')
-        self.reqs.write_text(REQS)
+        self.reqs.write_text(REQS, encoding='utf-8', newline='')
         self.assertEqual(self.compare(self.base)[0], 0)
 
 

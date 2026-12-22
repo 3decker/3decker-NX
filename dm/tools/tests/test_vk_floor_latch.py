@@ -97,12 +97,12 @@ int main(int argc, char **argv) {
 
 class FloorLatch(unittest.TestCase):
     def _run(self, scenario):
-        src = (ROOT / 'dm/gfx/vk_android/vka_dev.c').read_text()
+        src = (ROOT / 'dm/gfx/vk_android/vka_dev.c').read_text(encoding='utf-8')
         start = src.index('enum { FSPAN = 64 };')
         end = src.index('void vka_floor_stats(', start)
         with tempfile.TemporaryDirectory() as td:
             c, exe = Path(td) / 'latch.c', Path(td) / 'latch'
-            c.write_text(HARNESS.replace('@BLOCK@', src[start:end]))
+            c.write_text(HARNESS.replace('@BLOCK@', src[start:end]), encoding='utf-8', newline='')
             built = subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-address', str(c), '-o', str(exe)], capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             ran = subprocess.run([str(exe), scenario], capture_output=True, text=True)

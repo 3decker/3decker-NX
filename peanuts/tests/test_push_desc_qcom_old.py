@@ -35,11 +35,11 @@ def header(rows=None, title=ID):
         env = dict(os.environ)
         if rows is not None:
             Path(d, title).mkdir()
-            (Path(d, title) / 'game.tsv').write_text(TSV + rows)
+            (Path(d, title) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
             env['DM_GAMES_DIR'] = d
         out = Path(d, 'game.h')
         r = subprocess.run([sys.executable, str(GAME), 'header', title, str(out)], env=env, capture_output=True, text=True)
-        lines = [ln for ln in out.read_text().splitlines() if 'PUSH_DESC_QCOM_OLD' in ln] if out.exists() else []
+        lines = [ln for ln in out.read_text(encoding='utf-8').splitlines() if 'PUSH_DESC_QCOM_OLD' in ln] if out.exists() else []
     return r.returncode, (r.stderr + r.stdout).strip(), lines
 
 
@@ -81,9 +81,9 @@ int main(int argc, char **argv) {   // the field at its offset in the host's own
 class RuntimeProfile(unittest.TestCase):   # the generic host's profile.bin carries the value (gen_runtime_profile.py; all fields: check-runtime-profile.sh)
     def test_value(self):
         with tempfile.TemporaryDirectory() as d:
-            c = Path(d, 'read.c'); c.write_text(READ)
+            c = Path(d, 'read.c'); c.write_text(READ, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-I', str(GEN.parent), '-o', str(Path(d, 'read')), str(c)], check=True)
-            Path(d, 'games', ID).mkdir(parents=True); (Path(d, 'games', ID) / 'game.tsv').write_text(TSV + 'push_desc_qcom_old\toff\n')
+            Path(d, 'games', ID).mkdir(parents=True); (Path(d, 'games', ID) / 'game.tsv').write_text(TSV + 'push_desc_qcom_old\toff\n', encoding='utf-8', newline='')
             env = dict(os.environ, DM_GAMES_DIR=str(Path(d, 'games')))
             for title, want in ((ID, 1), ('01007EF00011E000', 0), ('010013C00E930000', 0)):   # (a synthetic profile that sets the key; Breath of the Wild, Silksong: no row)
                 out = Path(d, title + '.bin')
@@ -120,13 +120,13 @@ int main(void) {   // per state: the replay's push (now / before) and whether vk
 class LayoutPush(unittest.TestCase):   # vka_pso.c layout_slow's L->push line as it is in the production file
     @classmethod
     def setUpClass(cls):
-        m = re.search(r'^\s*L->ndesc = ndesc; (L->push = [^;]*DM_VK_PUSH_DESC[^;]*;)', PSO.read_text(), re.M)
+        m = re.search(r'^\s*L->ndesc = ndesc; (L->push = [^;]*DM_VK_PUSH_DESC[^;]*;)', PSO.read_text(encoding='utf-8'), re.M)
         assert m, 'the L->push line with DM_VK_PUSH_DESC not found in vka_pso.c'
         cls.tmp = tempfile.TemporaryDirectory()
         cls.bins = {}
         for prof in (0, 1):
             c = Path(cls.tmp.name, f'p{prof}.c')
-            c.write_text(f'#define DM_GAME_PUSH_DESC_QCOM_OLD_OFF {prof}\n' + PROG % {'LINE': m[1]})
+            c.write_text(f'#define DM_GAME_PUSH_DESC_QCOM_OLD_OFF {prof}\n' + PROG % {'LINE': m[1]}, encoding='utf-8', newline='')
             b = Path(cls.tmp.name, f'p{prof}')
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-I', str(AUTO.parent), '-o', str(b), str(c)], check=True)
             cls.bins[prof] = b
@@ -165,13 +165,13 @@ DEV = ROOT / 'dm/gfx/vk_android/vka_dev.c'
 
 class DescLock(unittest.TestCase):   # the driver rule that replaces the key: descriptor writes one thread at a time on the same drivers (DM_VK_DESC_LOCK)
     def test_default_is_the_old_driver(self):
-        src = DEV.read_text()
+        src = DEV.read_text(encoding='utf-8')
         self.assertIn('VKA_ENV("DM_VK_DESC_LOCK", V.qcom_old)', src)
         self.assertIn('V.qcom_old = vka_qcom_old(V.driver_id, V.props.driverVersion);', src)
-        self.assertIn('VKA_AUTO_ADD(in->qcom_old, "DM_VK_DESC_LOCK", 1,', AUTO.read_text())
+        self.assertIn('VKA_AUTO_ADD(in->qcom_old, "DM_VK_DESC_LOCK", 1,', AUTO.read_text(encoding='utf-8'))
 
     def test_installed_before_the_encoder(self):   # the encoder copies the vk table's push entry (vka_enc_install): it must copy the locked one
-        src = DEV.read_text()
+        src = DEV.read_text(encoding='utf-8')
         self.assertLess(src.index('desc_lock_install(pdr.driverName);'), src.index('vka_enc_install();'))
         body = src[src.index('static void desc_lock_install('):]
         body = body[:body.index('\n}\n')]

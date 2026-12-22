@@ -49,7 +49,7 @@ class AnyCpu(unittest.TestCase):
         self.assertEqual(macho_archs((BIN / 'dmsh_xlate').read_bytes()), ['arm64', 'x86_64'])
 
     def test_csproj_pins_anycpu(self):   # so a build for a runtime ID does not tie the next rebuild to it
-        self.assertIn('<PlatformTarget>AnyCPU</PlatformTarget>', (REPO / 'dm/gfx/tools/dmsh_xlate/dmsh_xlate.csproj').read_text())
+        self.assertIn('<PlatformTarget>AnyCPU</PlatformTarget>', (REPO / 'dm/gfx/tools/dmsh_xlate/dmsh_xlate.csproj').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

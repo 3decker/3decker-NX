@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src'
@@ -83,8 +84,8 @@ class Jvm(unittest.TestCase):
     def test_webnx(self):
         tmp = Path(tempfile.mkdtemp(prefix='webnx_'))
         try:
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(tmp), str(PKG / 'WebNx.java'), str(TEST)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', str(tmp), 'dev.nxnative.android.WebNxJvmTest'], capture_output=True, text=True)
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(tmp), str(PKG / 'WebNx.java'), str(TEST)], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(tmp), 'dev.nxnative.android.WebNxJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.strip().splitlines()[-1].startswith('ok '), r.stdout)
         finally:

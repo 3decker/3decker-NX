@@ -12,6 +12,10 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 GAMES = ROOT / 'dm/games'
@@ -52,7 +56,7 @@ def parse_c(cases):
     src = '#include <stdio.h>\n#include "ue_malloc_row.h"\nint main(void) {\n    struct uem_row r = {0}; int n;\n' + body + '\n    return 0;\n}\n'
     with tempfile.TemporaryDirectory() as tmp:
         c, exe = pathlib.Path(tmp, 'p.c'), pathlib.Path(tmp, 'p')
-        c.write_text(src)
+        c.write_text(src, encoding='utf-8', newline='')
         subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined', '-fno-sanitize-recover=all',
                         '-I', str(ROOT / 'dm/host'), str(c), '-o', str(exe)], check=True)
         out = subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.split('\n')
@@ -95,8 +99,8 @@ class Environment(unittest.TestCase):
         script = ['class GradleException extends RuntimeException { GradleException(String m) { super(m) } }', 'def repo = new File(args[0])'] + picked
         script.append("args.drop(1).each { g -> println(g + '|' + ueMallocOf(g)) }")
         with tempfile.TemporaryDirectory() as d:
-            (pathlib.Path(d) / 'ue.groovy').write_text('\n'.join(script), encoding='utf-8')
-            r = subprocess.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(pathlib.Path(d) / 'ue.groovy'), str(ROOT)] + games(),
+            (pathlib.Path(d) / 'ue.groovy').write_text('\n'.join(script), encoding='utf-8', newline='')
+            r = javarun.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(pathlib.Path(d) / 'ue.groovy'), str(ROOT)] + games(),
                                capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         lines = dict(l.split('|', 1) for l in r.stdout.splitlines() if '|' in l)

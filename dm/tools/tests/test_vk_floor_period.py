@@ -11,12 +11,12 @@ ROOT = Path(__file__).resolve().parents[3]
 class FloorPeriod(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_floor_period_respects_active_caps(self):
-        dev_src = (ROOT / 'dm/gfx/vk_android/vka_dev.c').read_text()
+        dev_src = (ROOT / 'dm/gfx/vk_android/vka_dev.c').read_text(encoding='utf-8')
         start = dev_src.index('_Atomic int64_t vka_period_min_ns;')
         end = dev_src.index('void vka_floor_span(', start)
         dev_block = dev_src[start:end]
 
-        fps_src = (ROOT / 'dm/host/hle_fpslock.c').read_text()
+        fps_src = (ROOT / 'dm/host/hle_fpslock.c').read_text(encoding='utf-8')
         fstart = fps_src.index('int dm_fps_cap_get(void) {')
         fend = fps_src.index('\n// Whether the game\'s speed', fstart)
         fps_block = fps_src[fstart:fend]
@@ -94,7 +94,7 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as td:
             src, exe = Path(td) / 'floor.c', Path(td) / 'floor'
-            src.write_text(harness)
+            src.write_text(harness, encoding='utf-8', newline='')
             # GCC -Werror=address warns on &weak_fn when defined in the same TU.
             built = subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-address', str(src), '-o', str(exe)], capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)

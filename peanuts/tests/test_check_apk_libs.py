@@ -70,7 +70,7 @@ class CheckApkLibs(unittest.TestCase):
 
     def test_a_malformed_row_is_an_error(self):
         bad = Path(self.tmp.name) / 'bad.tsv'
-        bad.write_text('engine\tflavors\tlibrary\nwiiu\tall\n', encoding='utf-8')
+        bad.write_text('engine\tflavors\tlibrary\nwiiu\tall\n', encoding='utf-8', newline='')
         with self.assertRaises(ValueError):
             cal.expected(bad, 'standard')
         self.assertEqual(cal.main([str(self.apk(libs_for('mali'))), 'mali', '--expected', str(bad)]), 1)

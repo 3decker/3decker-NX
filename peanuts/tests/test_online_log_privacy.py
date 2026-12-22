@@ -48,7 +48,7 @@ class FirstLine(unittest.TestCase):
                    'int main(void) {\n    conn_t c = {7, "h"};\n' + '\n'.join(calls) + '\n    return 0;\n}\n')
         with tempfile.TemporaryDirectory(prefix='first-line-') as td:
             src, exe = Path(td) / 'first_line.c', Path(td) / 'first_line'
-            src.write_text(harness, encoding='utf-8')
+            src.write_text(harness, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', '-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-o', str(exe), str(src)], check=True)
             out = subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout
         got = dict(line.split(':', 1) for line in out.splitlines())

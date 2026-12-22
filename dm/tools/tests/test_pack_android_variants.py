@@ -16,6 +16,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/tools')); sys.path.insert(0, str(REPO / 'scripts'))
@@ -122,10 +123,10 @@ class IpsRows(unittest.TestCase):
             d = Path(d)
             (d / 'main').write_bytes(nso_bytes(bytes(range(256)) * 16))
             (d / 'p.ips').write_bytes(ips.build([(0x100 + 0x40, b'\x08\x10\x2c\x1e')], ips32=True))
-            (d / 'p.pchtxt').write_text('@nsobid-11\n@flag offset_shift 0x100\n// step 1.0 -> 0.5\n@enabled\n00000040 08102C1E\n@stop\n')
+            (d / 'p.pchtxt').write_text('@nsobid-11\n@flag offset_shift 0x100\n// step 1.0 -> 0.5\n@enabled\n00000040 08102C1E\n@stop\n', encoding='utf-8', newline='')
             with redirect_stdout(io.StringIO()): ips_rows.main(['ips_rows.py', str(d / 'p.ips'), str(d / 'main'), str(d / 'rows.tsv'), '--pchtxt', str(d / 'p.pchtxt')])
-            self.assertEqual((d / 'rows.tsv').read_text(), '# step 1.0 -> 0.5\n0x40\t40414243\t08102c1e\n')
-            (d / 'p.pchtxt').write_text('@flag offset_shift 0x100\n@enabled\n00000040 00000000\n')
+            self.assertEqual((d / 'rows.tsv').read_text(encoding='utf-8'), '# step 1.0 -> 0.5\n0x40\t40414243\t08102c1e\n')
+            (d / 'p.pchtxt').write_text('@flag offset_shift 0x100\n@enabled\n00000040 00000000\n', encoding='utf-8', newline='')
             with self.assertRaises(SystemExit), redirect_stdout(io.StringIO()): ips_rows.main(['ips_rows.py', str(d / 'p.ips'), str(d / 'main'), str(d / 'rows.tsv'), '--pchtxt', str(d / 'p.pchtxt')])
 
 
@@ -138,14 +139,14 @@ class Overlays(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d)
         prof = self.d / 'profile'; (prof / 'rows').mkdir(parents=True)
-        (prof / 'patches.py').write_text("VARIANT_CUTS = {'60': {'aa' * 16: [(0, '00', '01', 'x')]}}\n")
+        (prof / 'patches.py').write_text("VARIANT_CUTS = {'60': {'aa' * 16: [(0, '00', '01', 'x')]}}\n", encoding='utf-8', newline='')
         self.romfs = self.d / 'romfs'; (self.romfs / 'Bcsv').mkdir(parents=True); (self.d / 'mod/Bcsv').mkdir(parents=True)
         a, b = made_up(seed=4)
         (self.romfs / 'Bcsv/A.bcsv').write_bytes(a); (self.d / 'mod/Bcsv/A.bcsv').write_bytes(b); self.modded = b
         with redirect_stdout(io.StringIO()): romfs_rows.main(['romfs_rows.py', 'diff', str(prof / 'rows/romfs.tsv'), str(self.romfs), str(self.d / 'mod'), 'Bcsv/A.bcsv'])
         self.g = G(prof, [('variant', '60', 'main', '60fps'), ('variant_romfs', '60', 'rows/romfs.tsv')])
         self.out = self.d / 'pack'; (self.out / '60').mkdir(parents=True)
-        (self.out / '60/main.patched.bin').write_bytes(b'x'); (self.out / '60/main.android.key').write_text('k variant=60\n')
+        (self.out / '60/main.patched.bin').write_bytes(b'x'); (self.out / '60/main.android.key').write_text('k variant=60\n', encoding='utf-8', newline='')
 
     def run_(self, ids):
         buf = io.StringIO()
@@ -188,7 +189,7 @@ class VariantRewrite(unittest.TestCase):
         def fake(kind, rc):
             def run(script, args, env, log, progress=None):
                 self.calls.append((kind, env)); stage = Path(args[1]); stage.mkdir(parents=True, exist_ok=True); (stage / 'main.patched.bin').write_bytes(b'v')
-                Path(log).write_text('')
+                Path(log).write_text('', encoding='utf-8', newline='')
                 return rc
             return run
         self.fake = fake
@@ -206,7 +207,7 @@ class VariantRewrite(unittest.TestCase):
         pack_android.pn_rewrite_worker = self.fake('worker', 0); pack_android.run_in_process = self.fake('in process', 0)
         self.run_()
         self.assertEqual([(k, e.get('DM_PATCH_VARIANT')) for k, e in self.calls], [('worker', '60')])
-        self.assertEqual((self.d / 'pack/60/main.android.key').read_text().strip(), 'k variant=60')
+        self.assertEqual((self.d / 'pack/60/main.android.key').read_text(encoding='utf-8').strip(), 'k variant=60')
 
     def test_in_this_process_without_a_worker(self):
         (self.d / 'pack').mkdir()
@@ -306,9 +307,9 @@ class VariantMergeJvm(unittest.TestCase):   # PEANUTS
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); (d / 'run').mkdir()
             srcs = [REPO / 'android/app/src/main/java/dev/peanuts/mods/VariantMerge.java', REPO / 'android/app/src/jvmtest/java/dev/peanuts/mods/VariantMergeJvmTest.java']
-            r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs)], capture_output=True, text=True)
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.mods.VariantMergeJvmTest', str(d / 'run')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.mods.VariantMergeJvmTest', str(d / 'run')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
@@ -320,13 +321,13 @@ class FpsVariantJvm(unittest.TestCase):
                 '    public static final String NX_DMSH_VK_CHAIN = "c0ffee000001", NX_DMSH_VK_ABI = "abc123abc123", NX_DMSH_VK_ABI_COMPAT = "";\n}\n')
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); (d / 'stub').mkdir(); (d / 'run').mkdir()
-            (d / 'stub/BuildConfig.java').write_text(stub)
-            srcs = [SRC / f'{n}.java' for n in ('Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Nup', 'Nsp', 'Zstd', 'Profile', 'ShaderLibs', 'FrameRateCaps')]
+            (d / 'stub/BuildConfig.java').write_text(stub, encoding='utf-8', newline='')
+            srcs = [SRC / f'{n}.java' for n in ('Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Nup', 'Lz4b', 'Nsp', 'Zstd', 'Profile', 'ShaderLibs', 'FrameRateCaps')]
             test = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/FpsVariantJvmTest.java'
-            r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(test), str(d / 'stub/BuildConfig.java')],
+            r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(test), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.FpsVariantJvmTest', str(d / 'run')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.FpsVariantJvmTest', str(d / 'run')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

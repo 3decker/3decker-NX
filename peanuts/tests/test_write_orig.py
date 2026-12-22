@@ -16,7 +16,7 @@ class WriteOrig(unittest.TestCase):
         self.bid = bytes(range(0x10)).hex()
 
     def table(self, rows, bid=None):
-        (self.out / 'main.changed.tsv').write_text(f'# BUILD_ID\t{bid or self.bid}\n' + ''.join(f'{o:#x}\t{n:#x}\n' for o, n in rows))
+        (self.out / 'main.changed.tsv').write_text(f'# BUILD_ID\t{bid or self.bid}\n' + ''.join(f'{o:#x}\t{n:#x}\n' for o, n in rows), encoding='utf-8', newline='')
 
     def test_runs_in_order(self):
         self.table([(0x10, 4), (0x40, 8), (0x100, 4)])

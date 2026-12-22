@@ -51,7 +51,7 @@ int main(int argc, char **argv) {
     if (available) assert(seen_class == clazz && seen_names == names && seen_length == 1);
     return 0;
 }
-''')
+''', encoding='utf-8', newline='')
             exe = Path(tmp) / 'test'
             subprocess.run(['clang', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-Wno-unused-parameter', '-pthread', str(src), '-o', str(exe)],

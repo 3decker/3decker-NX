@@ -5,6 +5,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 PKG = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -41,10 +45,10 @@ class ModCheats(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='modcheats-'))
         src = cls.tmp / 'src/dev/nxnative/android'; src.mkdir(parents=True)
-        (src / 'ModCheatsTest.java').write_text(RUNNER, encoding='utf-8')
+        (src / 'ModCheatsTest.java').write_text(RUNNER, encoding='utf-8', newline='')
         cls.out = cls.tmp / 'out'
         mistel = sorted((REPO / 'dm/third_party/mistel/java').rglob('*.java'))   # Mistel's library: the check data beside each source (CheatSources)
-        subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", str(cls.out), *map(str, mistel), str(PKG / "Cheats.java"), str(PKG / "Json.java"), str(PKG / "ModCheats.java"),
+        javarun.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", str(cls.out), *map(str, mistel), str(PKG / "Cheats.java"), str(PKG / "Json.java"), str(PKG / "ModCheats.java"),
                         *[str(MODS / f) for f in ("CheatFile.java", "CheatImport.java", "CheatSources.java", "CheatValues.java", "MncfBuild.java", "MncfConvert.java", "MncfMain.java", "MncfWords.java")],
                         str(src / "ModCheatsTest.java")], check=True)
 
@@ -53,7 +57,7 @@ class ModCheats(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def run_install(self, shipped, folder, on, dirs, full=False):
-        r = subprocess.run(['java', '-cp', str(self.out), 'dev.nxnative.android.ModCheatsTest', str(shipped) if shipped else '-', str(folder), BUILD, ','.join(on), *map(str, dirs)],
+        r = javarun.run(['java', '-cp', str(self.out), 'dev.nxnative.android.ModCheatsTest', str(shipped) if shipped else '-', str(folder), BUILD, ','.join(on), *map(str, dirs)],
                            capture_output=True, text=True, check=True)
         lines = r.stdout.split('\n')
         if lines[0] == 'none' or not full: return lines[0]
@@ -65,14 +69,14 @@ class ModCheats(unittest.TestCase):
 
     def mod(self, d, mod, file, text):
         c = d / 'mods' / mod / 'cheats'; c.mkdir(parents=True, exist_ok=True)
-        (c / file).write_text(text, encoding='utf-8')
+        (c / file).write_text(text, encoding='utf-8', newline='')
         return c
 
     def test_mods_join_the_profile_and_the_imported_cheats(self):
         d = self.case('all')
-        shipped = d / f'{BUILD}.txt'; shipped.write_text('[Moon Jump]\n04000000 00000010 00000001\n', encoding='utf-8')
+        shipped = d / f'{BUILD}.txt'; shipped.write_text('[Moon Jump]\n04000000 00000010 00000001\n', encoding='utf-8', newline='')
         folder = d / 'cheats'; (folder / 'imported').mkdir(parents=True)
-        (folder / 'imported' / 'mine.txt').write_text(f'build {BUILD}\n[Coins]\n04000000 00000020 00000063\n', encoding='utf-8')
+        (folder / 'imported' / 'mine.txt').write_text(f'build {BUILD}\n[Coins]\n04000000 00000020 00000063\n', encoding='utf-8', newline='')
         m1 = self.mod(d, 'First Mod', f'{BUILD}.txt', '[Moon Jump]\n04000000 00000010 00000002\n[Speed]\n04000000 00000030 00000002\n')
         self.mod(d, 'First Mod', 'FEDCBA9876543210.txt', '[Other Build]\n04000000 00000040 00000001\n')
         m2 = self.mod(d, 'second', f'{BUILD.lower()}.txt', '[Speed]\n04000000 00000030 00000004\n')
@@ -94,7 +98,7 @@ class ModCheats(unittest.TestCase):
     def test_a_mods_own_toggles_count_once(self):
         d = self.case('own')
         m = self.mod(d, 'm', f'{BUILD}.txt', '{Master}\n04000000 00000000 00000001\n[A]\n04000000 00000010 00000001\n[B]\n04000000 00000020 00000001\n[A]\n04000000 00000030 00000001\n')
-        (m / f'{BUILD}.enabled').write_text('B\r\nNo Such Cheat\n', encoding='utf-8')
+        (m / f'{BUILD}.enabled').write_text('B\r\nNo Such Cheat\n', encoding='utf-8', newline='')
         folder = d / 'cheats'
         keys, on, _ = self.run_install(None, folder, [], [m], full=True)
         self.assertEqual(keys, ['A (m)', 'B (m)', 'A (m) #2'], "a name twice in one file: the host's own #2 key")
@@ -108,7 +112,7 @@ class ModCheats(unittest.TestCase):
 
     def test_a_mod_file_that_cannot_be_read_is_left_out(self):
         d = self.case('bad')
-        shipped = d / f'{BUILD}.txt'; shipped.write_text('[A]\n04000000 00000010 00000001\n', encoding='utf-8')
+        shipped = d / f'{BUILD}.txt'; shipped.write_text('[A]\n04000000 00000010 00000001\n', encoding='utf-8', newline='')
         m = self.mod(d, 'big', f'{BUILD}.txt', '[Huge]\n' + '04000000 00000010 00000001\n' * 12000)   # over Cheats.MAX_FILE
         g = self.mod(d, 'good', f'{BUILD}.txt', '[G]\n04000000 00000010 00000001\n')
         (m / 'unreadable.txt').mkdir()   # a folder named as a cheat file: reading it fails
@@ -131,7 +135,7 @@ class ModCheats(unittest.TestCase):
 
     def test_without_mods_it_is_upstreams_install(self):
         d = self.case('plain')
-        shipped = d / f'{BUILD}.txt'; shipped.write_text('[A]\n04000000 00000010 00000001\n', encoding='utf-8')
+        shipped = d / f'{BUILD}.txt'; shipped.write_text('[A]\n04000000 00000010 00000001\n', encoding='utf-8', newline='')
         self.assertEqual(self.run_install(shipped, d / 'cheats', [], []), 'A|')
         self.assertEqual(self.run_install(None, d / 'none', [], [d / 'no such folder']), 'none')
 

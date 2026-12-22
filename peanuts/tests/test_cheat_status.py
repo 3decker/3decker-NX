@@ -6,6 +6,10 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 ROOT = Path(__file__).resolve().parents[2]
 NXLAUNCH = ROOT / 'android/app/src/main/cpp/nxlaunch.c'
@@ -74,7 +78,7 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory(prefix='cheat-status-c-') as td:
             source = Path(td) / 'bridge.c'
-            source.write_text(harness, encoding='utf-8')
+            source.write_text(harness, encoding='utf-8', newline='')
             for available in (False, True):
                 with self.subTest(available=available):
                     exe = Path(td) / ('available' if available else 'unavailable')
@@ -107,9 +111,9 @@ public class StatusTest {
 '''
         with tempfile.TemporaryDirectory(prefix='cheat-status-java-') as td:
             test = Path(td) / 'StatusTest.java'
-            test.write_text(harness, encoding='utf-8')
-            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', td, str(test)], check=True)
-            subprocess.run(['java', '-cp', td, 'dev.nxnative.android.StatusTest'], check=True)
+            test.write_text(harness, encoding='utf-8', newline='')
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', td, str(test)], check=True)
+            javarun.run(['java', '-cp', td, 'dev.nxnative.android.StatusTest'], check=True)
 
 
 if __name__ == '__main__':

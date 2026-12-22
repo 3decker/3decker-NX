@@ -4,6 +4,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 JAVA = REPO / 'android/app/src/main/java/dev/peanuts'
@@ -32,8 +36,8 @@ class Logic(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.root = Path(cls.tmp.name)
         runner = cls.root / 'DlcInputsTest.java'
-        runner.write_text(RUNNER, encoding='utf-8')
-        subprocess.run([
+        runner.write_text(RUNNER, encoding='utf-8', newline='')
+        javarun.run([
             'javac', '-Xlint:all', '-Werror',
             '-encoding', 'UTF-8',
             '-d', str(cls.root),
@@ -46,7 +50,7 @@ class Logic(unittest.TestCase):
         cls.tmp.cleanup()
 
     def check_inputs(self, *files):
-        return subprocess.check_output([
+        return javarun.check_output([
             'java', '-cp', str(self.root),
             'dev.peanuts.build.DlcInputsTest',
             *map(str, files)
@@ -92,13 +96,13 @@ class Logic(unittest.TestCase):
 class Wiring(unittest.TestCase):
 
     def test_picker_validates_before_saving(self):
-        s = (JAVA / 'ui/GameSheet.java').read_text()
+        s = (JAVA / 'ui/GameSheet.java').read_text(encoding='utf-8')
         start = s.index('} else if (request == REQ_DLC)')
         end = s.index('saveDlc();', start)
         self.assertIn('BuildRequest.isDlcFile(f)', s[start:end])
 
     def test_builder_validates_before_import(self):
-        s = (JAVA / 'build/BuildService.java').read_text()
+        s = (JAVA / 'build/BuildService.java').read_text(encoding='utf-8')
         start = s.index('private File stepImport(')
         end = s.index('List<File> inputs = r.inputs();', start)
         self.assertIn('r.dlcInputError()', s[start:end])

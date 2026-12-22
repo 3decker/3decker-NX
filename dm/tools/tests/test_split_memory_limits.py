@@ -150,7 +150,7 @@ def timed_scan(path, rel, log):
     import shader_split as ss
     def scan_whole(*a):
         t0 = time.monotonic(); time.sleep(0.4)
-        with open(log, 'a') as f: f.write(f'{rel} {t0} {time.monotonic()} {type(ss.LARGE_LOCK).__name__}\n')
+        with open(log, 'a', encoding='utf-8', newline='') as f: f.write(f'{rel} {t0} {time.monotonic()} {type(ss.LARGE_LOCK).__name__}\n')
         return rel, {}, set(), {}
     ss.scan_whole = scan_whole
     return ss.scan_file_in((path, rel))
@@ -169,7 +169,7 @@ class PipeWorkersLargeLock(unittest.TestCase):
                     self.assertEqual([f.result()[0] for f in [ex.submit(timed_scan, str(p), p.name, str(log)) for p in files]], ['f0', 'f1'])
                     made = lock.exists()   # by the first worker that takes the lock
                 self.assertFalse(lock.exists(), 'the lock file outlives the pool')
-            rows = sorted(line.split() for line in log.read_text().splitlines())
+            rows = sorted(line.split() for line in log.read_text(encoding='utf-8').splitlines())
         self.assertEqual(len(rows), 2)
         return [(float(a), float(b)) for _, a, b, _ in rows], {k for *_, k in rows}, made
 

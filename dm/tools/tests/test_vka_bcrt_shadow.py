@@ -71,13 +71,13 @@ class BcRenderTargetShadows(unittest.TestCase):
         cc = shutil.which('cc')
         if not cc:
             self.skipTest('needs a C compiler')
-        source = SOURCE.read_text()
+        source = SOURCE.read_text(encoding='utf-8')
         # Compile the actual shadow table and its lookup, not a test copy.
         start = source.index('\n', source.index('static int bc_fmt(const vka_fmt *f)')) + 1
         functions = source[start:source.index('static VkImageCopy bcrt_region(')]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
-            (path / 'shadow.c').write_text(PRELUDE + functions + MAIN)
+            (path / 'shadow.c').write_text(PRELUDE + functions + MAIN, encoding='utf-8', newline='')
             build = subprocess.run([cc, '-std=c11', '-O1', '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                                     str(path / 'shadow.c'), '-o', str(path / 'shadow')],
                                    capture_output=True, text=True)

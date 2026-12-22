@@ -363,7 +363,7 @@ class WriteRegionCoalesce(unittest.TestCase):
         cc = shutil.which('cc')
         if not cc:
             self.skipTest('needs a C compiler')
-        source = SOURCE.read_text()
+        source = SOURCE.read_text(encoding='utf-8')
         part1_start = source.index('static vka_img **g_redo;')
         part1_end = source.index('// Unreal grows a texture')
         part2_start = source.index('static int reg_write_overlap(')
@@ -373,7 +373,7 @@ class WriteRegionCoalesce(unittest.TestCase):
             path = Path(tmp)
             src_path = path / 'write_region.c'
             bin_path = path / 'write_region'
-            src_path.write_text(PRELUDE + functions + MAIN)
+            src_path.write_text(PRELUDE + functions + MAIN, encoding='utf-8', newline='')
             build = subprocess.run(
                 [cc, '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror',
                  '-Wno-unused-function', '-fsanitize=address,undefined',

@@ -160,7 +160,7 @@ class Same(unittest.TestCase):
         import resource                           # (it raised MemoryError), and the loop names the reference before the start
         s = b'Yaz0\xff\xff\xff\xff' + bytes(8) + b'\x00\x00\x00' + bytes(49_164_000)
         soft, hard = resource.getrlimit(resource.RLIMIT_AS)
-        with open('/proc/self/statm') as f: vm = int(f.read().split()[0]) * resource.getpagesize()
+        with open('/proc/self/statm', encoding='utf-8') as f: vm = int(f.read().split()[0]) * resource.getpagesize()
         resource.setrlimit(resource.RLIMIT_AS, (vm + (1 << 30), hard))
         try:
             self.assertIsNone(self.mod.decode(s))

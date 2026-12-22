@@ -6,6 +6,10 @@ skipped without a JDK, the rewriter's without Capstone 5."""
 import os, shutil, struct, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 import lz4.block
 
@@ -133,10 +137,10 @@ class Core(unittest.TestCase):
                            ('sixteen\tfour\n', 'not an offset and a length')):
             with self.subTest(rows):
                 p = Pack(self.d / word.replace(' ', '_'), self.text, [], self.bid)
-                (p.dir / 'main.changed.tsv').write_text(f'# BUILD_ID\t{self.bid}\n{rows}')
+                (p.dir / 'main.changed.tsv').write_text(f'# BUILD_ID\t{self.bid}\n{rows}', encoding='utf-8', newline='')
                 self.refused(p, self.nso, word)
         p = Pack(self.d / 'nobid', self.text, [], self.bid)
-        (p.dir / 'main.changed.tsv').write_text('0x10\t0x4\n')
+        (p.dir / 'main.changed.tsv').write_text('0x10\t0x4\n', encoding='utf-8', newline='')
         self.refused(p, self.nso, 'no BUILD_ID line')
 
     def test_damaged_module_refused(self):
@@ -185,14 +189,14 @@ class Game(unittest.TestCase):
         for sub, main in (('base', self.other), ('updates/65536', self.nso)):
             e = self.dump / sub / 'exefs'; e.mkdir(parents=True)
             (e / 'main').write_bytes(main); (e / 'sdk').write_bytes(self.nso); (e / 'main.npdm').write_bytes(bytes(npdm))
-            (self.dump / sub / 'romfs').mkdir(); (self.dump / sub / 'romfs/a.txt').write_text(sub)
+            (self.dump / sub / 'romfs').mkdir(); (self.dump / sub / 'romfs/a.txt').write_text(sub, encoding='utf-8', newline='')
 
     def tearDown(self): self.tmp.cleanup()
 
     def pack(self, name, version='65536', modules=('main',)):
         p = Pack(self.d / name, self.text, [(0x40, 8)], self.bid)
         for m in modules[1:]: Pack(p.dir, self.text, [(0x80, 4)], self.bid, name=m)
-        (p.dir / 'pack.tsv').write_text(f'format\t1\nversion\t{version}\nmodules\t{" ".join(modules)}\n')
+        (p.dir / 'pack.tsv').write_text(f'format\t1\nversion\t{version}\nmodules\t{" ".join(modules)}\n', encoding='utf-8', newline='')
         return p
 
     def run_cli(self, *args):
@@ -303,8 +307,8 @@ public final class OrigFillTest {
         }
     }
 }
-''')
-        subprocess.run(['javac', '-nowarn', '-d', str(cls.d / 'classes'), str(JAVA_SRC), str(runner)], check=True)
+''', encoding='utf-8', newline='')
+        javarun.run(['javac', '-nowarn', '-d', str(cls.d / 'classes'), str(JAVA_SRC), str(runner)], check=True)
         cls.nso = bytes(test_nso.make_nso()); cls.text = test_nso.TEXT; cls.bid = bytes(range(0x10)).hex()
         cls.runs = [(0x10, 4), (0x40, 8), (0x100, 0x20), (len(cls.text) - 4, 4)]
 
@@ -313,7 +317,7 @@ public final class OrigFillTest {
 
     def java(self, pack, module, name='main'):
         f = self.d / f'module-{self._testMethodName}-{len(list(self.d.iterdir()))}'; f.write_bytes(module)
-        r = subprocess.run(['java', '-cp', str(self.d / 'classes'), 'dev.peanuts.pack.OrigFillTest', str(pack), name, str(f)], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.d / 'classes'), 'dev.peanuts.pack.OrigFillTest', str(pack), name, str(f)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout.strip()
 
@@ -346,8 +350,8 @@ public final class OrigFillTest {
                  'notable': (self.runs, self.bid, self.nso, lambda p: (p.dir / 'main.changed.tsv').unlink()),
                  'nocode': (self.runs, self.bid, self.nso, lambda p: (p.dir / 'main.patched.bin').unlink()),
                  'shortcode': (self.runs, self.bid, self.nso, lambda p: (p.dir / 'main.patched.bin').write_bytes(self.text[:-8])),
-                 'order': (self.runs, self.bid, self.nso, lambda p: (p.dir / 'main.changed.tsv').write_text(f'# BUILD_ID\t{self.bid}\n0x40\t0x8\n0x10\t0x4\n')),
-                 'nobid': (self.runs, self.bid, self.nso, lambda p: (p.dir / 'main.changed.tsv').write_text('0x40\t0x8\n'))}
+                 'order': (self.runs, self.bid, self.nso, lambda p: (p.dir / 'main.changed.tsv').write_text(f'# BUILD_ID\t{self.bid}\n0x40\t0x8\n0x10\t0x4\n', encoding='utf-8', newline='')),
+                 'nobid': (self.runs, self.bid, self.nso, lambda p: (p.dir / 'main.changed.tsv').write_text('0x40\t0x8\n', encoding='utf-8', newline=''))}
         for name, (runs, bid, module, spoil) in cases.items():
             with self.subTest(name):
                 a, b = self.both(name, self.text + (bytes(8) if name == 'past' else b''), runs, bid, module)

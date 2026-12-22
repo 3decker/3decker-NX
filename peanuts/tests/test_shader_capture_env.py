@@ -4,6 +4,10 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -11,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class ShaderCaptureEnvTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'JDK required')
     def test_capture_isolates_accounts_and_saves_without_changing_play(self):
-        source = (ROOT / 'android/app/src/main/java/dev/peanuts/build/ShaderCapture.java').read_text()
+        source = (ROOT / 'android/app/src/main/java/dev/peanuts/build/ShaderCapture.java').read_text(encoding='utf-8')
         hook = source[source.index('    public static void environment('):source.index('    /** Keep the rendering surface')]
         harness = '''
 import java.util.*;
@@ -43,9 +47,9 @@ public class CaptureEnvTest {
 '''.replace('HOOK', hook)
         with tempfile.TemporaryDirectory(prefix='capture-env-') as td:
             path = Path(td) / 'CaptureEnvTest.java'
-            path.write_text(harness)
-            subprocess.run(['javac', str(path)], check=True)
-            subprocess.run(['java', '-cp', td, 'CaptureEnvTest'], check=True)
+            path.write_text(harness, encoding='utf-8', newline='')
+            javarun.run(['javac', str(path)], check=True)
+            javarun.run(['java', '-cp', td, 'CaptureEnvTest'], check=True)
 
 
 if __name__ == '__main__':

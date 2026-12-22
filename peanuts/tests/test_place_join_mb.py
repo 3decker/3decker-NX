@@ -35,7 +35,7 @@ class JoinCap(unittest.TestCase):   # vka_place.h, as vka_mem.c join_cap uses it
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        c = Path(cls.tmp.name, 'j.c'); c.write_text(f'#include "{PLACE}"\n' + PROG)
+        c = Path(cls.tmp.name, 'j.c'); c.write_text(f'#include "{PLACE}"\n' + PROG, encoding='utf-8', newline='')
         cls.bin = Path(cls.tmp.name, 'j')
         subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-o', str(cls.bin), str(c)], check=True)
 
@@ -70,7 +70,7 @@ class JoinCap(unittest.TestCase):   # vka_place.h, as vka_mem.c join_cap uses it
         self.assertEqual(self.cap('100000'), 2048)   # held to 2048 MiB
 
     def test_mem_uses_it(self):
-        src = MEM.read_text()
+        src = MEM.read_text(encoding='utf-8')
         self.assertIn('vkp_join_mode(set, set ? strtod(e, NULL) : 0)', src)
         self.assertIn('vkp_join_cap_auto(m.avail, m.reserve, m.pressed)', src)
         self.assertIn('vka_tex_join_mem(&m.avail, &m.reserve, &m.pressed)', src)

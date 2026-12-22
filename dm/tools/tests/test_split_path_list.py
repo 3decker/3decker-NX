@@ -45,7 +45,7 @@ class PathList(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp()); self.addCleanup(lambda: shutil.rmtree(self.tmp))
         prof = self.tmp / 'profiles' / GAME; prof.mkdir(parents=True)
-        (prof / 'game.tsv').write_text(f'title_id\t{GAME}\nbuild\tv0\t1.0.0\tmain={BUILD.hex()}\nshader_groups\t/Shader/=shader\nshader_note\tTest shaders\n')
+        (prof / 'game.tsv').write_text(f'title_id\t{GAME}\nbuild\tv0\t1.0.0\tmain={BUILD.hex()}\nshader_groups\t/Shader/=shader\nshader_note\tTest shaders\n', encoding='utf-8', newline='')
 
     def dump(self, name, n):   # <tmp>/<name>/romfs with one BNSH of shader n, and <tmp>/<name>/exefs/main
         d = self.tmp / name

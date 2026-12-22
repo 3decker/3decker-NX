@@ -17,7 +17,7 @@ sys.path.insert(0, str(REPO / 'scripts'))
 
 def vk_functions(*names):
     """Functions of vk_android_build.py (a script: it cannot be imported), with the globals they use"""
-    src = (TOOLS / 'vk_android_build.py').read_text()
+    src = (TOOLS / 'vk_android_build.py').read_text(encoding='utf-8')
     tree = ast.parse(src)
     # PEANUTS(upstream-candidate): retain the statement list type accepted by ast.Module.
     keep: list[ast.stmt] = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
@@ -35,7 +35,7 @@ SKEY = NS['borrow_key']((0, 0))
 
 def split_empty_record():
     """shader_split.py's EMPTY_RECORD: the record DM_SPLIT_SELECTED writes for a shader whose code the package does not keep (no code area, no control section)"""
-    tree = ast.parse((TOOLS / 'shader_split.py').read_text())
+    tree = ast.parse((TOOLS / 'shader_split.py').read_text(encoding='utf-8'))
     node = next(n for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'EMPTY_RECORD' for t in n.targets))
     return eval(compile(ast.Expression(node.value), 'shader_split.py', 'eval'), {'bytes': bytes})
 
@@ -177,11 +177,11 @@ class SplitCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); (d / 'prof').mkdir()
             row = lambda i, k: f'ps_x.bin\t{i}\tpixel\t{k}\t-\n'
-            (d / 'prof/shader_map.tsv').write_text('# map\n' + ''.join(row(i, k) for i, k in enumerate(profile_keys)))
+            (d / 'prof/shader_map.tsv').write_text('# map\n' + ''.join(row(i, k) for i, k in enumerate(profile_keys)), encoding='utf-8', newline='')
             def fake_run(cmd, env=None, **kw):
                 out = Path(cmd[4]); out.mkdir(parents=True)
-                (Path(cmd[5])).write_text('# map\n' + ''.join(row(i, k) for i, k in enumerate(split_keys)))
-                for p in cmd[6:]: Path(p).write_text('')
+                (Path(cmd[5])).write_text('# map\n' + ''.join(row(i, k) for i, k in enumerate(split_keys)), encoding='utf-8', newline='')
+                for p in cmd[6:]: Path(p).write_text('', encoding='utf-8', newline='')
                 return types.SimpleNamespace(returncode=0)
             real_run, real_py = pack_android.subprocess.run, pack_android.shader_python
             pack_android.subprocess.run, pack_android.shader_python = fake_run, (lambda *a, **k: sys.executable)

@@ -285,8 +285,8 @@ class Host(unittest.TestCase):
             t = Path(tmp)
             (t / 'peanuts').mkdir(); (t / 'host').mkdir()
             shutil.copy(SRC, t / 'peanuts' / SRC.name)
-            (t / 'host' / 'hle.h').write_text(STAND_IN, encoding='utf-8')
-            (t / 'harness.c').write_text(HARNESS, encoding='utf-8')
+            (t / 'host' / 'hle.h').write_text(STAND_IN, encoding='utf-8', newline='')
+            (t / 'harness.c').write_text(HARNESS, encoding='utf-8', newline='')
             out = t / 'data'; out.mkdir()
             exe = t / 'amiibo'
             cc = subprocess.run(['cc', '-O1', '-g', '-Wall', '-Werror', '-Wno-unused-function', '-pthread', '-fsanitize=address,undefined',

@@ -9,6 +9,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 JAVA = REPO / 'android/app/src/main/java'
@@ -50,9 +54,9 @@ class WaitTextTest(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(prefix='mod_play_gate_')
         d = Path(cls.tmp.name)
-        (d / 'Driver.java').write_text(DRIVER)
-        subprocess.run(['javac', '-d', str(d), str(MOD_STORE), str(MOD_BUILD), str(MODDED_BUILD), str(d / 'Driver.java')], check=True, capture_output=True, text=True)
-        cls.lines = subprocess.run(['java', '-cp', str(d), 'Driver'], check=True, capture_output=True, text=True).stdout.splitlines()
+        (d / 'Driver.java').write_text(DRIVER, encoding='utf-8', newline='')
+        javarun.run(['javac', '-d', str(d), str(MOD_STORE), str(MOD_BUILD), str(MODDED_BUILD), str(d / 'Driver.java')], check=True, capture_output=True, text=True)
+        cls.lines = javarun.run(['java', '-cp', str(d), 'Driver'], check=True, capture_output=True, text=True).stdout.splitlines()
 
     @classmethod
     def tearDownClass(cls):
@@ -86,7 +90,7 @@ class WaitTextTest(unittest.TestCase):
 
 class WiringTest(unittest.TestCase):
     def test_home_play_does_not_start_the_normal_pack_while_code_mods_wait(self):
-        launch = method(MAIN.read_text(), '    void launch(Game card) {')
+        launch = method(MAIN.read_text(encoding='utf-8'), '    void launch(Game card) {')
         self.assertNotIn('the game starts without them', launch)
         self.assertNotIn('it starts without its code mods', launch)
         gate = launch.index('if (notBuilt[0] || stale) { modsNotReady(asked, gm, stale); return; }')
@@ -95,7 +99,7 @@ class WiringTest(unittest.TestCase):
         self.assertIn('withoutMods.remove(g0.gameDir)', launch)
 
     def test_play_without_mods_warns_first_and_is_one_start(self):
-        src = MAIN.read_text()
+        src = MAIN.read_text(encoding='utf-8')
         ask = method(src, '    private void modsNotReady(Game card, Game g, boolean stale) {')
         self.assertIn('ModsSection.due(', ask)   # the build starts when it is due, as the game's page starts it
         self.assertIn('ModsSection.waitText(', ask)
@@ -103,14 +107,14 @@ class WiringTest(unittest.TestCase):
         self.assertRegex(ask, r'withoutMods\.add\(g\.gameDir\); launch\(card\); withoutMods\.remove\(g\.gameDir\);')
 
     def test_frontend_and_shortcut_hand_over_to_home(self):
-        play = method(FRONTEND.read_text(), '    private void play(Game g) {')
+        play = method(FRONTEND.read_text(encoding='utf-8'), '    private void play(Game g) {')
         self.assertNotIn('starts without', play)
         self.assertIn('if (notBuilt[0]) { home(new java.io.File(g.gameDir)); return; }', play)
         self.assertLess(play.index('if (notBuilt[0])'), play.index('new Intent(this, GameActivity.class)'))
 
     def test_a_running_build_with_mods_is_not_played(self):
         """A variant whose build is still running is not ready: its last module key comes before its shaders, game.tsv and mark (#514, Thor)"""
-        src = (JAVA / 'dev/peanuts/settings/ModsSection.java').read_text()
+        src = (JAVA / 'dev/peanuts/settings/ModsSection.java').read_text(encoding='utf-8')
         body = src[src.index('    public static String packToPlay('):]
         body = body[:body.index('\n    }\n') + 6]
         self.assertIn('boolean running = variantId.equals(buildVariant);', body)
@@ -120,13 +124,13 @@ class WiringTest(unittest.TestCase):
         """The game's screen with a player's pack is started in two places only: MainActivity.startWithDriver (after launch) and FrontendLaunch.play"""
         starts = []
         for f in JAVA.rglob('*.java'):
-            for m in re.finditer(r'new Intent\(this, GameActivity\.class\)|setClassName\([^;\n]*"dev\.nxnative\.android\.GameActivity"', f.read_text()):
+            for m in re.finditer(r'new Intent\(this, GameActivity\.class\)|setClassName\([^;\n]*"dev\.nxnative\.android\.GameActivity"', f.read_text(encoding='utf-8')):
                 starts.append(f.name)
         # ShaderCapture opens the game's screen with its own empty save (ShaderCapture.save), never the player's
         self.assertEqual(sorted(starts), ['FrontendLaunch.java', 'MainActivity.java', 'ShaderCapture.java'])
 
     def test_game_backs_up_before_the_host_has_the_save(self):
-        src = GAME.read_text()
+        src = GAME.read_text(encoding='utf-8')
         start = method(src, '    private void start() {')
         hook = start.index('beforeNewBuild(save, game, id, saveId, packDir)')
         self.assertLess(start.index('save = saveDir(files, game, saveId)'), hook)
@@ -141,7 +145,7 @@ class WiringTest(unittest.TestCase):
         self.assertIn('SaveZip.appBackups(appRoot, saveId) : shared', body)   # where Back up saves puts them: Restore saves lists it
 
     def test_mods_section_says_play_waits(self):
-        src = SECTION.read_text()
+        src = SECTION.read_text(encoding='utf-8')
         self.assertNotIn('Play starts the game without', src)
         self.assertIn('Until then Play waits for it.', src)
 

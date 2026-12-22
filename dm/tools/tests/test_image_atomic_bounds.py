@@ -35,7 +35,7 @@ XC = ['--msl', '--msl-version', '20300', '--msl-argument-buffers', '--msl-textur
 def cross(spv, msl):
     """spirv-cross as dmsh_build runs it: MSL 3.1 for a module with image atomics, which must come out as native texture atomics"""
     subprocess.run([str(SPIRV_CROSS), *atomic.cross_args(XC, str(spv)), str(spv), '--output', str(msl)], check=True)
-    source = atomic.check_msl(msl.read_text())
+    source = atomic.check_msl(msl.read_text(encoding='utf-8'))
     assert '.atomic_fetch_' in source and 'access::read_write' in source, msl
     return source
 
@@ -48,7 +48,7 @@ def offset(coord, extent):
 
 
 def synthetic_shader(x, y, layer=0, *, array=True, mode=0, discard=True, reduction=False, size=0, dim=None, bindless=None, consume_result=False, cas=None):
-    table = (RYU / 'Decoders/InstTable.cs').read_text()
+    table = (RYU / 'Decoders/InstTable.cs').read_text(encoding='utf-8')
     def base(name):
         pattern = re.search(r'Add\("([01x]{64})", InstName\.' + name + r'\s*,', table)[1]
         return int(pattern.replace('x', '0'), 2)
@@ -181,12 +181,12 @@ class Portable(unittest.TestCase):
             with self.assertRaises(ValueError): atomic.check_msl(emulated)
 
     def test_mode_and_result_are_retained(self):
-        src = (RYU / 'Instructions/InstEmitSurface.cs').read_text()
+        src = (RYU / 'Instructions/InstEmitSurface.cs').read_text(encoding='utf-8')
         self.assertEqual(src.count('                op.Clamp,'), 5)
         self.assertEqual(src.count('EmitSured(context, op.Dim, op.Clamp,'), 2)
         self.assertIn('dest == RegisterConsts.RegisterZeroIndex && !compareAndSwap', src)
         self.assertEqual(src.count('(TextureFlags)((int)clamp << 20)'), 2)
-        instructions_source = (RYU / 'CodeGen/Spirv/Instructions.cs').read_text()
+        instructions_source = (RYU / 'CodeGen/Spirv/Instructions.cs').read_text(encoding='utf-8')
         part = instructions_source.split('private static OperationResult GenerateImageAtomic', 1)[1].split('private static OperationResult GenerateImageLoad', 1)[0]
         self.assertLess(part.index('context.BranchConditional(inside'), part.index('context.ImageTexelPointer'))
         self.assertIn('context.ULessThan(compareType, coords, extent)', part)
@@ -199,10 +199,10 @@ class Portable(unittest.TestCase):
         self.assertEqual(src.count('size is not (SuatomSize.U32 or SuatomSize.S32 or SuatomSize.Sd32)'), 2)
 
     def test_helper_participates_in_cache_digest(self):
-        source = (ROOT / 'dm/gfx/tools/dmsh_build.py').read_text()
+        source = (ROOT / 'dm/gfx/tools/dmsh_build.py').read_text(encoding='utf-8')
         assignment = next(n for n in ast.parse(source).body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'CODE_FP' for t in n.targets))
         self.assertIn('dmsh_atomic', {n.id for n in ast.walk(assignment) if isinstance(n, ast.Name)})
-        self.assertIn("'tools/dmsh_atomic.py'", (ROOT / 'dm/gfx/tools/dmsh_chain.py').read_text())
+        self.assertIn("'tools/dmsh_atomic.py'", (ROOT / 'dm/gfx/tools/dmsh_chain.py').read_text(encoding='utf-8'))
 
     def test_synthetic_inputs(self):
         for mode in range(4):
@@ -225,7 +225,7 @@ class Compiler(unittest.TestCase):
                     code.write_bytes(synthetic_shader(x, 0, dim=dim, discard=False, consume_result=True))
                     jobs = work / 'jobs.json'
                     jobs.write_text(json.dumps([dict(key=key, stage='cs', code=str(code),
-                        img={'0': dict(type=image, fmt='R32Uint')}, local=[1, 1, 1], debug=True)]))
+                        img={'0': dict(type=image, fmt='R32Uint')}, local=[1, 1, 1], debug=True)]), encoding='utf-8', newline='')
                     result = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(jobs), str(work)], capture_output=True, text=True)
                     self.assertEqual(result.returncode, 0, result.stderr)
                     spv = work / (key + '.spv')
@@ -270,7 +270,7 @@ class Compiler(unittest.TestCase):
                         code.write_bytes(synthetic_shader(x, 0, dim=dim, discard=False, consume_result=True, cas=(compare, 7)))
                         jobs = work / 'jobs.json'
                         jobs.write_text(json.dumps([dict(key=key, stage='cs', code=str(code),
-                            img={'0': dict(type=image, fmt='R32Uint')}, local=[1, 1, 1], debug=True)]))
+                            img={'0': dict(type=image, fmt='R32Uint')}, local=[1, 1, 1], debug=True)]), encoding='utf-8', newline='')
                         result = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(jobs), str(work)], capture_output=True, text=True)
                         self.assertEqual(result.returncode, 0, result.stderr)
                         spv = work / (key + '.spv')
@@ -293,7 +293,7 @@ class Compiler(unittest.TestCase):
                     code.write_bytes(synthetic_shader(0, 0, reduction=reduction, size=6, bindless=bindless))
                     jobs = work / 'jobs.json'
                     jobs.write_text(json.dumps([dict(key=key, stage='cs', code=str(code),
-                        img={'0': dict(type='2darray', fmt=fmt)}, local=[1, 1, 1], debug=True)]))
+                        img={'0': dict(type='2darray', fmt=fmt)}, local=[1, 1, 1], debug=True)]), encoding='utf-8', newline='')
                     result = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(jobs), str(work)], capture_output=True, text=True)
                     spv = work / (key + '.spv')
                     if fmt in ('R32Uint', 'R32Sint'):
@@ -311,7 +311,7 @@ class Compiler(unittest.TestCase):
             code.write_bytes(synthetic_shader(0, 0, reduction=True, bindless='unresolved'))
             jobs = work / 'jobs.json'
             jobs.write_text(json.dumps([dict(key='unresolved', stage='cs', code=str(code),
-                img={'0': dict(type='2darray', fmt='R32Uint')}, local=[1, 1, 1], debug=True)]))
+                img={'0': dict(type='2darray', fmt='R32Uint')}, local=[1, 1, 1], debug=True)]), encoding='utf-8', newline='')
             result = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(jobs), str(work)], capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('require a statically resolved image handle', result.stderr)
@@ -359,7 +359,7 @@ class Compiler(unittest.TestCase):
                     code.write_bytes(synthetic_shader(1, 2, 3, reduction=reduction, dim=dim))
                     jp = work / 'jobs.json'
                     jp.write_text(json.dumps([dict(key=key, stage='cs', code=str(code),
-                        img={'0': dict(type=shape, fmt='R32Uint')}, local=[1, 1, 1], debug=True)]))
+                        img={'0': dict(type=shape, fmt='R32Uint')}, local=[1, 1, 1], debug=True)]), encoding='utf-8', newline='')
                     result = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(jp), str(work)], capture_output=True, text=True)
                     spv = work / (key + '.spv')
                     self.assertEqual(result.returncode, 0, result.stderr)
@@ -381,7 +381,7 @@ class Compiler(unittest.TestCase):
                     code.write_bytes(synthetic_shader(0, 0, reduction=reduction, size=size))
                     jp = work / 'jobs.json'
                     jp.write_text(json.dumps([dict(key=key, stage='cs', code=str(code),
-                        img={'0': dict(type='2darray', fmt='R32Uint')}, local=[1, 1, 1], debug=True)]))
+                        img={'0': dict(type='2darray', fmt='R32Uint')}, local=[1, 1, 1], debug=True)]), encoding='utf-8', newline='')
                     result = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(jp), str(work)], capture_output=True, text=True)
                     spv = work / (key + '.spv')
                     if size in (0, 1, 6):  # U32, S32, descriptor-sized32.
@@ -411,7 +411,7 @@ class Compiler(unittest.TestCase):
                         code = work / (key + '.bin'); code.write_bytes(synthetic_shader(x, y, z, array=array, reduction=reduction))
                         expected[key] = (x, y, z) if array else (x, y)
                         jobs.append(dict(key=key, stage='cs', code=str(code), img={'0':dict(type='2darray' if array else '2d',fmt='R32Uint')},local=[1,1,1],debug=True))
-                    jp = work / 'jobs.json'; jp.write_text(json.dumps(jobs))
+                    jp = work / 'jobs.json'; jp.write_text(json.dumps(jobs), encoding='utf-8', newline='')
                     subprocess.run([os.environ['DMSH_TEST_XLATE'], str(jp), str(work)], check=True)
                     for job in jobs:
                         spv = work / (job['key'] + '.spv')
@@ -436,7 +436,7 @@ class Compiler(unittest.TestCase):
             for mode, discard in [(1, True), (2, True), (3, True)]:
                 key = 'reject_%d_%d' % (mode, discard)
                 code=work/(key+'.bin'); code.write_bytes(synthetic_shader(0,0,mode=mode,discard=discard))
-                jp.write_text(json.dumps([dict(key=key,stage='cs',code=str(code),img={'0':dict(type='2darray',fmt='R32Uint')},local=[1,1,1],debug=True)]))
+                jp.write_text(json.dumps([dict(key=key,stage='cs',code=str(code),img={'0':dict(type='2darray',fmt='R32Uint')},local=[1,1,1],debug=True)]), encoding='utf-8', newline='')
                 result=subprocess.run([os.environ['DMSH_TEST_XLATE'],str(jp),str(work)],capture_output=True,text=True)
                 self.assertNotEqual(result.returncode,0)
                 self.assertIn('require IGN without a predicate result',result.stderr)

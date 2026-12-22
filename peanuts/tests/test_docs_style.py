@@ -59,7 +59,7 @@ class DocsStyle(unittest.TestCase):
         self.assertEqual(self.faults(), [])
 
     def test_a_page_moved_from_a_path_that_stays_passes(self):   # the old path keeps a one-line page: git pairs the rename only with -B
-        (self.root / 'peanuts-docs/players/page.md').write_text((self.root / 'docs/page.md').read_text(encoding='utf-8'), encoding='utf-8')
+        (self.root / 'peanuts-docs/players/page.md').write_text((self.root / 'docs/page.md').read_text(encoding='utf-8'), encoding='utf-8', newline='')
         self.write('docs/page.md', 'This page moved to [peanuts-docs/players/page.md](../peanuts-docs/players/page.md).\n')
         self.commit('stub')
         self.assertEqual(self.faults(), [])

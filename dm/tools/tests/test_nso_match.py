@@ -172,19 +172,19 @@ class Matching(unittest.TestCase):
         self.assertIn('2 implementations match', messages[0])
 
     def test_registry_scopes_rules_and_preserves_known_builds(self):
-        source = TOOLS / 'patch_nso.py'; tree = ast.parse(source.read_text())
+        source = TOOLS / 'patch_nso.py'; tree = ast.parse(source.read_text(encoding='utf-8'))
         start = next(i for i, n in enumerate(tree.body) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'PATCH_FILES')
         end = next(i for i, n in enumerate(tree.body[start:], start) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'KEYS')
         code = compile(ast.Module(body=tree.body[start:end], type_ignores=[]), str(source), 'exec')
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp); (root / 'tools').mkdir(); (root / 'tools/sdk_patches.py').write_text('')
+            root = Path(tmp); (root / 'tools').mkdir(); (root / 'tools/sdk_patches.py').write_text('', encoding='utf-8', newline='')
             for gid in ('0100000000000001', '0100000000000002'):
                 p = root / 'games' / gid / 'patches.py'; p.parent.mkdir(parents=True)
                 rule = copy.deepcopy(self.rule)
                 replacement = 'e0124091' if gid.endswith('1') else '1f2003d5'  # different game, different fix
                 rule['cuts'][0] = (8, 'e00317aa', replacement, 'heap')
                 p.write_text(f'MATCH_CUTS = {{"main": [{rule!r}]}}\n' +
-                             ("CUTS = {'" + 'ab' * 16 + "': [(0x108, 'e00317aa', '1f2003d5', 'known')]}\n" if gid.endswith('1') else ''))
+                             ("CUTS = {'" + 'ab' * 16 + "': [(0x108, 'e00317aa', '1f2003d5', 'known')]}\n" if gid.endswith('1') else ''), encoding='utf-8', newline='')
             for gid, name, bid, expected in (
                     ('0100000000000001', 'main', '00' * 16, ADD),
                     ('0100000000000002', 'main', '00' * 16, NOP),
@@ -202,26 +202,26 @@ class Matching(unittest.TestCase):
                     # an unregistered build with rules lists their results; a registered build and a module without rules write nothing
                     tsv = out / f'{name}.match.tsv'
                     self.assertEqual(tsv.is_file(), expected != MOV and bid == '00' * 16)
-                    if tsv.is_file(): self.assertEqual([l.split('\t')[:3] for l in tsv.read_text().splitlines()[1:]], [['patch', 'heap', '0x108']])
+                    if tsv.is_file(): self.assertEqual([l.split('\t')[:3] for l in tsv.read_text(encoding='utf-8').splitlines()[1:]], [['patch', 'heap', '0x108']])
 
     def test_registry_reports_what_an_unregistered_build_lost(self):
         # the repository profile's build rows name the registered builds of the module, whose CUTS the unregistered build did not get
-        source = TOOLS / 'patch_nso.py'; tree = ast.parse(source.read_text())
+        source = TOOLS / 'patch_nso.py'; tree = ast.parse(source.read_text(encoding='utf-8'))
         start = next(i for i, n in enumerate(tree.body) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'PATCH_FILES')
         end = next(i for i, n in enumerate(tree.body[start:], start) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'KEYS')
         code = compile(ast.Module(body=tree.body[start:end], type_ignores=[]), str(source), 'exec')
         gid, known = '0100000000000001', 'ab' * 16
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp); (root / 'tools').mkdir(); (root / 'tools/sdk_patches.py').write_text('')
+            root = Path(tmp); (root / 'tools').mkdir(); (root / 'tools/sdk_patches.py').write_text('', encoding='utf-8', newline='')
             g = root / 'games' / gid; g.mkdir(parents=True)
-            (g / 'patches.py').write_text("CUTS = {'" + known + "': [(0x108, 'e00317aa', '1f2003d5', 'a'), (0x10c, '1f2003d5', '1f2003d5', 'b')]}\n")
-            (g / 'game.tsv').write_text(f'build\tv65536\t1.0.1\tmain={known}\tsdk={"cd" * 16}\n')
+            (g / 'patches.py').write_text("CUTS = {'" + known + "': [(0x108, 'e00317aa', '1f2003d5', 'a'), (0x10c, '1f2003d5', '1f2003d5', 'b')]}\n", encoding='utf-8', newline='')
+            (g / 'game.tsv').write_text(f'build\tv65536\t1.0.1\tmain={known}\tsdk={"cd" * 16}\n', encoding='utf-8', newline='')
             img = bytearray(self.original)
             ns = dict(__file__=str(root / 'tools/patch_nso.py'), os=os, glob=glob, importlib=importlib,
                       MOD=SimpleNamespace(build_id=bytes(16)), IMG=img, TEXT_END=0x2000, NAME='main', outdir=str(root / 'out'))
             with patch.dict(os.environ, DM_GAME=gid): exec(code, ns)
             self.assertEqual(bytes(img), bytes(self.original))
-            rows = [l.split('\t') for l in (root / 'out/main.match.tsv').read_text().splitlines()[1:]]
+            rows = [l.split('\t') for l in (root / 'out/main.match.tsv').read_text(encoding='utf-8').splitlines()[1:]]
             self.assertEqual(rows, [['registered', known, '1.0.1', '2']])
             # the game's own build (a build row without CUTS) is no loss: no file
             ns.update(MOD=SimpleNamespace(build_id=bytes.fromhex('cd' * 16)), NAME='sdk', outdir=str(root / 'own'))
@@ -231,16 +231,16 @@ class Matching(unittest.TestCase):
     def test_sdk_wide_rules_apply_to_every_build_without_cuts(self):
         # sdk_patches.py's MATCH_CUTS apply to every game's sdk of a build with no CUTS, the selected profile's own builds too (without a match.tsv: they lost nothing); an empty
         # CUTS list keeps Nintendo's code; a miss is not red
-        source = TOOLS / 'patch_nso.py'; tree = ast.parse(source.read_text())
+        source = TOOLS / 'patch_nso.py'; tree = ast.parse(source.read_text(encoding='utf-8'))
         start = next(i for i, n in enumerate(tree.body) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'PATCH_FILES')
         end = next(i for i, n in enumerate(tree.body[start:], start) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'KEYS')
         code = compile(ast.Module(body=tree.body[start:end], type_ignores=[]), str(source), 'exec')
         gid, own, kept = '0100000000000001', 'cd' * 16, 'ef' * 16
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); (root / 'tools').mkdir()
-            (root / 'tools/sdk_patches.py').write_text(f'CUTS = {{{kept!r}: []}}\nMATCH_CUTS = {{"sdk": [{self.rule!r}]}}\n')
+            (root / 'tools/sdk_patches.py').write_text(f'CUTS = {{{kept!r}: []}}\nMATCH_CUTS = {{"sdk": [{self.rule!r}]}}\n', encoding='utf-8', newline='')
             g = root / 'games' / gid; g.mkdir(parents=True)
-            (g / 'game.tsv').write_text(f'build\tv0\t1.0.0\tmain={"ab" * 16}\tsdk={own}\n')
+            (g / 'game.tsv').write_text(f'build\tv0\t1.0.0\tmain={"ab" * 16}\tsdk={own}\n', encoding='utf-8', newline='')
             for name, bid, gamed, expected in (('sdk', '00' * 16, gid, ADD), ('sdk', own, gid, ADD), ('sdk', own, '0100000000000002', ADD), ('sdk', kept, gid, MOV),
                                                ('main', '00' * 16, gid, MOV)):
                 with self.subTest(module=name, build=bid, game=gamed):
@@ -250,7 +250,7 @@ class Matching(unittest.TestCase):
                     with patch.dict(os.environ, DM_GAME=gamed): exec(code, ns)
                     self.assertEqual(struct.unpack_from('<I', img, 0x108)[0], expected)
                     if expected == ADD and (bid, gamed) != (own, gid):
-                        self.assertEqual([l.split('\t')[:3] for l in (out / 'sdk.match.tsv').read_text().splitlines()[1:]], [['sdk', 'heap', '0x108']])
+                        self.assertEqual([l.split('\t')[:3] for l in (out / 'sdk.match.tsv').read_text(encoding='utf-8').splitlines()[1:]], [['sdk', 'heap', '0x108']])
                     else: self.assertFalse((out / 'sdk.match.tsv').exists())
             printed = io.StringIO()
             with contextlib.redirect_stdout(printed):
@@ -346,9 +346,9 @@ class Patches(unittest.TestCase):
         reg = type('Reg', (), {'dir': Path('/repo/dm/games/0100000000000001')})()
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            (out / 'main.match.tsv').write_text('# main\nregistered\t' + 'ab' * 16 + '\t13.0.5\t11\n')
-            (out / 'sdk.match.tsv').write_text('# sdk\npatch\tnode area\t0x10,0x20\timplementation 1 of 1\npatch\tregion\t-\tfunction 1 of 4: 0 matching functions\n')
-            (out / 'subsdk0.match.tsv').write_text('# sdk\nregistered\t' + 'cd' * 16 + '\t1.0\t2\nsdk\tnode area\t0x10,0x20\timplementation 1 of 1\nsdk\talignment\t-\t0 matching\n')
+            (out / 'main.match.tsv').write_text('# main\nregistered\t' + 'ab' * 16 + '\t13.0.5\t11\n', encoding='utf-8', newline='')
+            (out / 'sdk.match.tsv').write_text('# sdk\npatch\tnode area\t0x10,0x20\timplementation 1 of 1\npatch\tregion\t-\tfunction 1 of 4: 0 matching functions\n', encoding='utf-8', newline='')
+            (out / 'subsdk0.match.tsv').write_text('# sdk\nregistered\t' + 'cd' * 16 + '\t1.0\t2\nsdk\tnode area\t0x10,0x20\timplementation 1 of 1\nsdk\talignment\t-\t0 matching\n', encoding='utf-8', newline='')
             said = []
             with patch.object(nsp, 'say', said.append): nsp.report_fix_coverage(out, ['main', 'sdk', 'subsdk0'], reg)
         # an SDK-wide patch that applied carries the registered fixes: no red line, only what applied and what did not

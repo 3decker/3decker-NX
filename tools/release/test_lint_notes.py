@@ -109,7 +109,7 @@ class Cli(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.file = Path(self.dir.name, 'notes.md')
-        self.file.write_text(SAMPLE, encoding='utf-8')
+        self.file.write_text(SAMPLE, encoding='utf-8', newline='')
 
     def tearDown(self):
         self.dir.cleanup()

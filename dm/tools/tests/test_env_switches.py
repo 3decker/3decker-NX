@@ -26,10 +26,10 @@ class LedgerOptions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
             (d / 'dm/tools').mkdir(parents=True)
-            (d / 'dm/tools/docs_patches.py').write_text("OPTION_LEDGER = [('0100000000010000', 'DM_ONLY_OPT', {}), ('0100000000020000', 'DM_BOTH_OPT', {})]\nX = 'DM_NOT_OPT'\n", encoding='utf-8')
-            (d / 'dm/host.c').write_text('read("DM_BOTH_OPT");\n', encoding='utf-8')
+            (d / 'dm/tools/docs_patches.py').write_text("OPTION_LEDGER = [('0100000000010000', 'DM_ONLY_OPT', {}), ('0100000000020000', 'DM_BOTH_OPT', {})]\nX = 'DM_NOT_OPT'\n", encoding='utf-8', newline='')
+            (d / 'dm/host.c').write_text('read("DM_BOTH_OPT");\n', encoding='utf-8', newline='')
             (d / 'docs').mkdir()
-            (d / 'docs/note.md').write_text('`DM_ONLY_OPT` and `DM_GONE`\n', encoding='utf-8')
+            (d / 'docs/note.md').write_text('`DM_ONLY_OPT` and `DM_GONE`\n', encoding='utf-8', newline='')
             with mock.patch.object(env_switches, 'REPO', d), \
                     mock.patch.object(env_switches, 'tracked', lambda: ['dm/tools/docs_patches.py', 'dm/host.c', 'docs/note.md']):
                 self.assertEqual(env_switches.ledger_options(), {'DM_ONLY_OPT', 'DM_BOTH_OPT'}, 'read from the source, not imported')
@@ -73,13 +73,13 @@ class Gates(unittest.TestCase):
             self.assertEqual(env_switches.window(d), (0, 0), 'no table')
             (d / 'peanuts-docs/reference').mkdir(parents=True)
             table = d / 'peanuts-docs/reference/env_switches.tsv'
-            table.write_text('name\tclass\tmeaning\nDM_VK_A\tswitch\tA.\n', encoding='utf-8')
+            table.write_text('name\tclass\tmeaning\nDM_VK_A\tswitch\tA.\n', encoding='utf-8', newline='')
             self.assertEqual(env_switches.window(d), (0, 0), 'a table without the gate columns')
-            table.write_text(env_switches.HEAD + 'DM_VK_A\tswitch\tA.\t4\t1\t2027-01-04\nDM_VK_B\tswitch\tB.\nDM_VK_C\tswitch\tC.\t9\t\t2027-01-04\n', encoding='utf-8')
+            table.write_text(env_switches.HEAD + 'DM_VK_A\tswitch\tA.\t4\t1\t2027-01-04\nDM_VK_B\tswitch\tB.\nDM_VK_C\tswitch\tC.\t9\t\t2027-01-04\n', encoding='utf-8', newline='')
             self.assertEqual(env_switches.window(d), (0, 4), 'a gate needs its old default')
-            (d / env_switches.RETIRED).write_text('name\tepoch\nDM_VK_OLD\t2\n', encoding='utf-8')
+            (d / env_switches.RETIRED).write_text('name\tepoch\nDM_VK_OLD\t2\n', encoding='utf-8', newline='')
             self.assertEqual(env_switches.window(d), (2, 4))
-            (d / env_switches.RETIRED).write_text('name\tepoch\nDM_VK_OLD\t2\nDM_VK_NEWER\t6\n', encoding='utf-8')
+            (d / env_switches.RETIRED).write_text('name\tepoch\nDM_VK_OLD\t2\nDM_VK_NEWER\t6\n', encoding='utf-8', newline='')
             self.assertEqual(env_switches.window(d), (6, 6), 'the newest epoch never falls when a gate retires')
 
     def test_gate_lag(self):
@@ -87,7 +87,7 @@ class Gates(unittest.TestCase):
             d = Path(t)
             for g, rows in (('A', 'name\tA\n'), ('B', 'name\tB\nbaseline\t2\n'), ('C', 'baseline\t5\nname\tC\n')):
                 (d / g).mkdir()
-                (d / g / 'game.tsv').write_text(rows, encoding='utf-8')
+                (d / g / 'game.tsv').write_text(rows, encoding='utf-8', newline='')
             (d / 'notes').mkdir()   # a folder without a game.tsv is no profile
             self.assertEqual(env_switches.gate_lag(0, d), ([], 3), 'no default gates')
             self.assertEqual(env_switches.gate_lag(2, d), (['A'], 3), 'a game without the row is at 0')

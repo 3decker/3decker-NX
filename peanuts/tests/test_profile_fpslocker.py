@@ -20,7 +20,7 @@ KIRBY_MAIN = 'a6ce40dc3aedb1becacd2f1ff4515307'
 def rows_of(tsv):
     """{build: [spec, ...]} from a game.tsv's fpslocker rows, in the host's spec form (build,kind,path,copies,value)"""
     out = {}
-    for line in tsv.read_text().splitlines():
+    for line in tsv.read_text(encoding='utf-8').splitlines():
         c = line.split('\t')
         if c[0] == 'fpslocker' and len(c) >= 6:
             out.setdefault(c[1], []).append(','.join(c[1:6]))
@@ -41,7 +41,7 @@ class EveryProfile(unittest.TestCase):
                   'int main(void) {\n    struct fpw_rows r; int n, bad = 0;\n' + body + '\n    return bad;\n}\n')
         with tempfile.TemporaryDirectory() as tmp:
             src, exe = pathlib.Path(tmp, 'rows.c'), pathlib.Path(tmp, 'rows')
-            src.write_text(source)
+            src.write_text(source, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined',
                             '-I', str(ROOT / 'dm/host'), str(src), '-lm', '-o', str(exe)], check=True)
             r = subprocess.run([str(exe)], capture_output=True, text=True)

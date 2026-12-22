@@ -179,8 +179,8 @@ class Pchtxt(unittest.TestCase):
     def test_found_by_the_build_id_inside_and_applied_after_the_ips(self):
         mod = nso.load(make_nso(build_id=BUILD_ID))
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / '1.0.0.pchtxt').write_text(PCHTXT, encoding='utf-8')
-            (Path(d) / 'other.pchtxt').write_text('@nsobid-DEADBEEFDEADBEEF\n@enabled\n00000104 00\n', encoding='utf-8')
+            (Path(d) / '1.0.0.pchtxt').write_text(PCHTXT, encoding='utf-8', newline='')
+            (Path(d) / 'other.pchtxt').write_text('@nsobid-DEADBEEFDEADBEEF\n@enabled\n00000104 00\n', encoding='utf-8', newline='')
             (Path(d) / (BUILD_ID16 + '.ips')).write_bytes(ips.build([(0x106, b'\x11\x22')]))
             got = patch_ips.find_patches(d, BUILD_ID)
             self.assertEqual([os.path.basename(p) for p in got], [BUILD_ID16 + '.ips', '1.0.0.pchtxt'])
@@ -193,7 +193,7 @@ class Pchtxt(unittest.TestCase):
     def test_a_bad_pchtxt_names_its_file(self):
         mod = nso.load(make_nso())
         with tempfile.TemporaryDirectory() as d:
-            f = Path(d) / 'a.pchtxt'; f.write_text('@nsobid-00\n@enabled\nnot a row\n', encoding='utf-8')
+            f = Path(d) / 'a.pchtxt'; f.write_text('@nsobid-00\n@enabled\nnot a row\n', encoding='utf-8', newline='')
             with self.assertRaises(ips.Error) as c:
                 patch_ips.apply_patches(mod.image, [str(f)])
             self.assertIn(str(f), str(c.exception))

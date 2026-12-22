@@ -6,6 +6,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / 'android/app/src/main/java/dev/peanuts/build/RuntimeShaderMap.java'
@@ -37,8 +41,8 @@ public final class RuntimeShaderMapTest {
         }
     }
 }
-''')
-        subprocess.run(['javac', '-d', str(cls.root), str(SRC), str(runner)], check=True)
+''', encoding='utf-8', newline='')
+        javarun.run(['javac', '-d', str(cls.root), str(SRC), str(runner)], check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -56,7 +60,7 @@ public final class RuntimeShaderMapTest {
             args.append("static")
         if builds is not None:
             args.append(builds)
-        r = subprocess.run(args,
+        r = javarun.run(args,
                            check=True, capture_output=True, text=True)
         return r.stdout.strip()
 
@@ -65,12 +69,12 @@ public final class RuntimeShaderMapTest {
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
             for name, text in entries.items():
                 z.writestr(name, text)
-        r = subprocess.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(archive), title, 'capture-keys'],
+        r = javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(archive), title, 'capture-keys'],
                            check=True, capture_output=True, text=True)
         return r.stdout.strip()
 
     def still_missing(self, need, before, have, left, runtime_left):   # PEANUTS
-        r = subprocess.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', 'still-missing', *map(str, (need, before, have, left, runtime_left))],
+        r = javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', 'still-missing', *map(str, (need, before, have, left, runtime_left))],
                            check=True, capture_output=True, text=True)
         return int(r.stdout.strip())
 
@@ -87,10 +91,10 @@ public final class RuntimeShaderMapTest {
 
     def test_capture_keys(self):
         t = '0100F9F00C696000'
-        shipped = {f'dm/games/{t}/game.tsv': (REPO / f'dm/games/{t}/game.tsv').read_text()}
+        shipped = {f'dm/games/{t}/game.tsv': (REPO / f'dm/games/{t}/game.tsv').read_text(encoding='utf-8')}
         self.assertEqual(self.capture_keys(shipped, t), '[8:A*45/3]')   # issue #111: the empty save's Language Select screen
         fe3h = '010055D009F78000'
-        self.assertEqual(self.capture_keys({f'dm/games/{fe3h}/game.tsv': (REPO / f'dm/games/{fe3h}/game.tsv').read_text()}, fe3h), '[]')
+        self.assertEqual(self.capture_keys({f'dm/games/{fe3h}/game.tsv': (REPO / f'dm/games/{fe3h}/game.tsv').read_text(encoding='utf-8')}, fe3h), '[]')
         self.assertEqual(self.capture_keys({}, t), '[]')   # an APK without the profile: no input, as before
         self.assertEqual(self.capture_keys({f'dm/games/{t}/game.tsv': 'capture_keys\t8:A\nDM_AUDIO=1\n'}, t), '[8:A]')
         self.assertEqual(self.capture_keys({f'dm/games/{t}/game.tsv': 'capture_keys\t\n'}, t), '[]')   # an empty row: none
@@ -99,7 +103,7 @@ public final class RuntimeShaderMapTest {
 
     def test_capture_time_covers_the_key_script(self):
         def ms(keys):
-            return int(subprocess.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', keys, 'capture-ms'], check=True, capture_output=True, text=True).stdout)
+            return int(javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', keys, 'capture-ms'], check=True, capture_output=True, text=True).stdout)
         self.assertEqual(ms(''), 150_000)
         self.assertEqual(ms('8:A*45/3'), 170_000)                     # the last press at 140 s, and 30 s to compile in
         self.assertEqual(ms('8:A*5/3'), 150_000)
@@ -108,7 +112,7 @@ public final class RuntimeShaderMapTest {
 
     def test_shipped_profiles(self):
         titles = {'010055D009F78000': 'true', '01008CF01BAAC000': 'false', '0100152000022000': 'false'}
-        entries = {f'dm/games/{title}/shader_map.tsv': (REPO / f'dm/games/{title}/shader_map.tsv').read_text()
+        entries = {f'dm/games/{title}/shader_map.tsv': (REPO / f'dm/games/{title}/shader_map.tsv').read_text(encoding='utf-8')
                    for title in titles}
         for title, expected in titles.items():
             with self.subTest(title=title):
@@ -139,7 +143,7 @@ public final class RuntimeShaderMapTest {
 
     def test_adopted_three_houses_library_missing_runtime_shaders(self):
         title = '010055D009F78000'
-        profile = (REPO / f'dm/games/{title}/shader_map.tsv').read_text()
+        profile = (REPO / f'dm/games/{title}/shader_map.tsv').read_text(encoding='utf-8')
         rows = [line.split('\t') for line in profile.splitlines() if not line.startswith('#')]
         runtime = {r[3] for r in rows if len(r) >= 5 and r[4].startswith('/glslc_capture/')}
         self.assertEqual(len(runtime), 9)
@@ -176,7 +180,7 @@ public final class RuntimeShaderMapTest {
 
     def test_kirby_library_without_particle_group_needs_rebuild(self):
         title = '01006B601380E000'
-        profile = (REPO / f'dm/games/{title}/shader_map.tsv').read_text()
+        profile = (REPO / f'dm/games/{title}/shader_map.tsv').read_text(encoding='utf-8')
         rows = [x.split('\t') for x in profile.splitlines() if x and not x.startswith('#')]
         all_keys = {r[3] for r in rows if len(r) >= 5 and r[0].endswith('.bin')}
         particle = {r[3] for r in rows if len(r) >= 5 and '/ptcl/' in r[4]}
@@ -210,13 +214,13 @@ public final class RuntimeShaderMapTest {
 
     def runtime_files(self, profile, found):
         want, have = self.root / 'want.tsv', self.root / 'have.tsv'
-        want.write_text(profile)
-        have.write_text(found)
-        return subprocess.check_output(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(want), 'unused', str(have), 'runtime-files'], text=True).strip()
+        want.write_text(profile, encoding='utf-8', newline='')
+        have.write_text(found, encoding='utf-8', newline='')
+        return javarun.check_output(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(want), 'unused', str(have), 'runtime-files'], text=True).strip()
 
     def test_first_build_accepts_only_runtime_generated_deficit(self):
         title = '010055D009F78000'
-        profile = (REPO / f'dm/games/{title}/shader_map.tsv').read_text()
+        profile = (REPO / f'dm/games/{title}/shader_map.tsv').read_text(encoding='utf-8')
         static = '\n'.join(line for line in profile.splitlines() if '/glslc_capture/' not in line)
         result = self.runtime_files(profile, static)
         self.assertEqual(len(result.strip('[]').split(', ')), 9)
@@ -229,7 +233,7 @@ public final class RuntimeShaderMapTest {
 
     def test_static_repair_map_build_matches_module_ids(self):
         title = '01006B601380E000'
-        profile = (REPO / f'dm/games/{title}/game.tsv').read_text()
+        profile = (REPO / f'dm/games/{title}/game.tsv').read_text(encoding='utf-8')
         entries = {f'dm/games/{title}/game.tsv': profile}
         values = next(line.split('\t')[3:] for line in profile.splitlines() if line.startswith('build\t'))
         lib = self.root / 'unused.lib'
@@ -285,8 +289,8 @@ public final class RuntimeShaderMapTest {
     # PEANUTS begin: a profile whose every shader is a run-time capture (The Binding of Isaac: Afterbirth+): the on-device first pass may split none (PackService)
     def all_runtime(self, text):
         f = self.root / 'all_runtime_map.tsv'
-        f.write_text(text)
-        return subprocess.check_output(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(f), 'all-runtime'], text=True).strip()
+        f.write_text(text, encoding='utf-8', newline='')
+        return javarun.check_output(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(f), 'all-runtime'], text=True).strip()
 
     def test_all_runtime_profiles(self):
         # a map whose every row is a run-time capture, as The Binding of Isaac: Afterbirth+'s (43 GLSLC outputs at boot)
@@ -294,12 +298,12 @@ public final class RuntimeShaderMapTest {
             f'{st}_other.bin\t{i}\t{name}\t{i:016x}\t/glslc_capture/{i:016x}.glslc#GLSLC@0x0\n'
             for i, (st, name) in enumerate([('vs', 'vertex'), ('ps', 'pixel')] * 3))
         self.assertEqual(self.all_runtime(isaac), 'true')
-        fe3h = (REPO / 'dm/games/010055D009F78000/shader_map.tsv').read_text()
+        fe3h = (REPO / 'dm/games/010055D009F78000/shader_map.tsv').read_text(encoding='utf-8')
         self.assertEqual(self.all_runtime(fe3h), 'false')   # 9 run-time shaders beside file-based ones: its path does not change
         self.assertEqual(self.all_runtime('# comment only\n'), 'false')   # an empty map is not all run-time (a no-NVN game, or a failed split)
         self.assertEqual(self.all_runtime(isaac + 'vs_data.bin\t0\tvertex\t123456789abcdef0\t/data/file\n'), 'false')
         # every shipped profile but the all-run-time ones keeps the old checks
-        flagged = sorted(p.parent.name for p in (REPO / 'dm/games').glob('*/shader_map.tsv') if self.all_runtime(p.read_text()) == 'true')
+        flagged = sorted(p.parent.name for p in (REPO / 'dm/games').glob('*/shader_map.tsv') if self.all_runtime(p.read_text(encoding='utf-8')) == 'true')
         self.assertLessEqual(set(flagged), {'010021C000B6A000', '0100CAC01C2E4000', '0100F8D01A06E000',
                                               '01009BC00C38A000', '01004680124E6000',
                                               '01008B900DC0A000', '01004B800AF5A000'})   # The Binding of Isaac: Afterbirth+ once its profile is in, Power Rangers: Rita's Rewind (#1209) and ASTLIBRA Revision (#896): every shader a run-time capture

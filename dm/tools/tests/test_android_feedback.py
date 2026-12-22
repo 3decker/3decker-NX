@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android/Feedback.java'
@@ -16,14 +17,14 @@ class Reports(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='feedback_'))
-        subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def run_java(self, *args):
-        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.FeedbackJvmTest', *args],
+        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.FeedbackJvmTest', *args],
                            capture_output=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return [l.split('\t', 1) for l in r.stdout.splitlines()]

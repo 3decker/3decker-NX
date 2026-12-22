@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android/CacheTidy.java'
@@ -16,9 +17,9 @@ class Tidy(unittest.TestCase):
     def test_what_stays(self):
         with tempfile.TemporaryDirectory() as t:
             t = Path(t)
-            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(t / 'c'), str(SRC), str(TEST)], check=True)
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(t / 'c'), str(SRC), str(TEST)], check=True)
             (t / 'game').mkdir()
-            r = subprocess.run(['java', '-cp', str(t / 'c'), 'dev.nxnative.android.CacheTidyJvmTest', str(t / 'game')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(t / 'c'), 'dev.nxnative.android.CacheTidyJvmTest', str(t / 'game')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             lines = [l.split('\t') for l in r.stdout.splitlines()]
             left = [v for k, v in lines if k == 'left']

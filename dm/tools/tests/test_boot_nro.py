@@ -131,7 +131,7 @@ class Collect(unittest.TestCase):
                  mock.patch.object(boot_nro, 'nros', lambda d, n: [('main boot stub', body), ('main other', other)] if n == 'main' else []), \
                  mock.patch.object(sys, 'argv', ['nro_collect.py', rom, out]):
                 nro_collect.main()
-            with open(os.path.join(out, 'nro.tsv')) as f: rows = [l.split('\t') for l in f if not l.startswith('#')]
+            with open(os.path.join(out, 'nro.tsv'), encoding='utf-8') as f: rows = [l.split('\t') for l in f if not l.startswith('#')]
             self.assertEqual([(r[0], r[1], r[4].strip()) for r in rows], [('nro0', hashlib.sha256(body).hexdigest(), 'boot-stub main boot stub')])
             with open(os.path.join(out, 'nro0.nro'), 'rb') as f: self.assertEqual(f.read(), body)
 

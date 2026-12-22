@@ -45,7 +45,7 @@ class ShaderCache(unittest.TestCase):
         (root / 'out').mkdir()
         names = {'tool_fingerprint', 'shader_key', 'cache_path', 'cache_outputs', 'restore_cache', 'publish_cache', 'atomic_json', 'cache_meta_path',
                  'bf_digest', 'bf_cache_root', 'bf_cache_restore', 'vs_pad'}
-        tree = ast.parse((TOOLS / 'dmsh_build.py').read_text())
+        tree = ast.parse((TOOLS / 'dmsh_build.py').read_text(encoding='utf-8'))
         self.tree = tree
         nodes: list[ast.stmt] = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
         self.assertEqual({n.name for n in nodes if isinstance(n, ast.FunctionDef)}, names)
@@ -68,8 +68,8 @@ class ShaderCache(unittest.TestCase):
                 for target in ('mac', 'ios') if ios else ('mac',):
                     d = Path(self.ns['cache_path'](old)) / target; d.mkdir(parents=True, exist_ok=True)
                     (d / 'key_b.metallib').write_bytes(b'untested compiled library')
-                    (d / 'key_b.json').write_text('{}')
-                    if target == 'mac': (d / 'key_b.metal').write_text('MSL')
+                    (d / 'key_b.json').write_text('{}', encoding='utf-8', newline='')
+                    if target == 'mac': (d / 'key_b.metal').write_text('MSL', encoding='utf-8', newline='')
                 self.assertTrue(self.ns['restore_cache']('key', old))
                 self.ns['METAL_FP'] = 'tested Metal and SDK'
                 self.assertFalse(self.ns['restore_cache']('key', self.digest()))
@@ -78,7 +78,7 @@ class ShaderCache(unittest.TestCase):
         self.ns['METAL_FP'] = 'override Metal and SDK'
         old = self.ns['bf_digest']('same fetch MSL', 'key')
         d = Path(self.ns['bf_cache_root'](old)); d.mkdir(parents=True)
-        (d / 'metal').write_text('same fetch MSL'); (d / 'mac.metallib').write_bytes(b'untested variant')
+        (d / 'metal').write_text('same fetch MSL', encoding='utf-8', newline=''); (d / 'mac.metallib').write_bytes(b'untested variant')
         self.ns['METAL_FP'] = 'tested Metal and SDK'
         current = self.ns['bf_digest']('same fetch MSL', 'key')
         self.assertFalse(self.ns['bf_cache_restore']('key', current, {}, str(Path(self.tmp.name) / 'fetch.metal')))
@@ -95,7 +95,7 @@ class ShaderCache(unittest.TestCase):
             for d, extensions in ((mac, ('.metal', '.json')), (ios, ('.metallib', '.json'))):
                 for ext in extensions:
                     p = d / ('key' + suffix + ext)
-                    p.write_text(json.dumps({'chain': 'test-chain', 'stage': 'gs'}, indent=1) if ext == '.json' else suffix + ext)
+                    p.write_text(json.dumps({'chain': 'test-chain', 'stage': 'gs'}, indent=1) if ext == '.json' else suffix + ext, encoding='utf-8', newline='')
                     expected[p] = p.read_bytes()
         self.ns['publish_cache']('key', 'digest', 'rule', 'source')
         for p in expected: p.unlink()
@@ -111,7 +111,7 @@ class ShaderCache(unittest.TestCase):
         root = Path(self.ns['cache_path']('digest'))
         for label in ('mac', 'ios'):
             (root / label).mkdir(parents=True)
-            (root / label / 'key_b.json').write_text('{}')
+            (root / label / 'key_b.json').write_text('{}', encoding='utf-8', newline='')
         (root / 'ios/key_b.metallib').write_bytes(b'library')
         self.assertFalse(self.ns['restore_cache']('key', 'digest'))
 
@@ -119,13 +119,13 @@ class ShaderCache(unittest.TestCase):
         root = Path(self.ns['cache_path']('digest'))
         for label in ('mac', 'ios'):
             (root / label).mkdir(parents=True)
-            (root / label / 'key_b.json').write_text('{}')
+            (root / label / 'key_b.json').write_text('{}', encoding='utf-8', newline='')
             (root / label / 'key_b.metallib').write_bytes(label.encode())
-        (root / 'mac/key_b.metal').write_text('MSL')
+        (root / 'mac/key_b.metal').write_text('MSL', encoding='utf-8', newline='')
         self.ns.update(TARGETS={'ios'}, IOSOUT=str(Path(self.tmp.name) / 'ios'))
         Path(self.ns['IOSOUT']).mkdir()
         self.assertTrue(self.ns['restore_cache']('key', 'digest'))
-        self.assertEqual((Path(self.ns['out']) / 'key_b.metal').read_text(), 'MSL')
+        self.assertEqual((Path(self.ns['out']) / 'key_b.metal').read_text(encoding='utf-8'), 'MSL')
         self.assertFalse((Path(self.ns['out']) / 'key_b.metallib').exists())
 
     def selected_keys(self, want, locations, pairs):
@@ -158,7 +158,7 @@ class ShaderCache(unittest.TestCase):
         locations, pairs = dict.fromkeys((vertex, pixel, other)), {vertex: {pixel}}
         self.selected_keys({vertex}, locations, pairs)
         out = Path(self.ns['out'])
-        for key in locations: (out / (key + '_b.metal')).write_text('stale source')
+        for key in locations: (out / (key + '_b.metal')).write_text('stale source', encoding='utf-8', newline='')
         (out / (pixel + '_bf.metallib')).write_bytes(b'stale dependency variant')
         # Execute the real selection and cleanup block, stopping before temporary jobs or tools start.
         start = next(i for i, n in enumerate(self.tree.body) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'keys' for t in n.targets))
@@ -169,15 +169,15 @@ class ShaderCache(unittest.TestCase):
         self.assertFalse((out / (vertex + '_b.metal')).exists())
         self.assertFalse((out / (pixel + '_b.metal')).exists())
         self.assertFalse((out / (pixel + '_bf.metallib')).exists())
-        self.assertEqual((out / (other + '_b.metal')).read_text(), 'stale source')
+        self.assertEqual((out / (other + '_b.metal')).read_text(encoding='utf-8'), 'stale source')
 
     def test_missing_paired_pixel_source_cannot_publish_a_vertex_cache_entry(self):
         out = Path(self.ns['out'])
         self.ns['PAIRS'] = {'vertex': {'available-pixel', 'missing-pixel'}}
-        (out / 'available-pixel_b.metal').write_text('one dependency is present')
-        (out / 'vertex_b.metal').write_text('un-padded vertex')
+        (out / 'available-pixel_b.metal').write_text('one dependency is present', encoding='utf-8', newline='')
+        (out / 'vertex_b.metal').write_text('un-padded vertex', encoding='utf-8', newline='')
         (out / 'vertex_b.metallib').write_bytes(b'un-padded library')
-        (out / 'vertex_b.json').write_text(json.dumps({'stage': 'vs', 'vs_pad': []}))
+        (out / 'vertex_b.json').write_text(json.dumps({'stage': 'vs', 'vs_pad': []}), encoding='utf-8', newline='')
         self.ns['publish_cache']('vertex', 'digest', 'rule', 'source')
         self.assertFalse(Path(self.ns['cache_meta_path']('vertex')).exists())
         self.assertFalse(self.ns['restore_cache']('vertex', 'digest'))
@@ -198,10 +198,10 @@ class ShaderCache(unittest.TestCase):
             else:
                 src, padded = self.ns['vs_pad'](key, vertex_source)
                 refl = {'stage': 'vs', 'vs_pad': padded}
-            (out / (key + '_b.metal')).write_text(src)
+            (out / (key + '_b.metal')).write_text(src, encoding='utf-8', newline='')
             # Substitute only the Metal compiler; selection, padding, publication and restoration are the real builder functions.
             (out / (key + '_b.metallib')).write_bytes(b'compiled:' + src.encode())
-            (out / (key + '_b.json')).write_text(json.dumps(refl))
+            (out / (key + '_b.json')).write_text(json.dumps(refl), encoding='utf-8', newline='')
             self.ns['publish_cache'](key, key + '-digest', 'rule', 'source')
             return key, 'ok', '', refl
 
@@ -210,25 +210,25 @@ class ShaderCache(unittest.TestCase):
         self.ns.update(cf=cf, NJ=1, keys=keys, fin=finish_key)
         exec(compile(ast.Module(body=[phase], type_ignores=[]), str(TOOLS / 'dmsh_build.py'), 'exec'), self.ns)
         self.assertEqual(built, [pixel, vertex])
-        self.assertIn('dm_pad7 [[user(locn7)]]', (out / (vertex + '_b.metal')).read_text())
-        expected = {p.name: json.loads(p.read_text()) if p.suffix == '.json' else p.read_bytes() for p in out.iterdir()}
+        self.assertIn('dm_pad7 [[user(locn7)]]', (out / (vertex + '_b.metal')).read_text(encoding='utf-8'))
+        expected = {p.name: json.loads(p.read_text(encoding='utf-8')) if p.suffix == '.json' else p.read_bytes() for p in out.iterdir()}
         for path in out.iterdir(): path.unlink()
         # A later full build restores the vertex before the pixel, as the cache lookup loop does.
         for key in self.selected_keys(set(), locations, pairs):
             self.assertTrue(self.ns['restore_cache'](key, key + '-digest'))
-        self.assertEqual({p.name: json.loads(p.read_text()) if p.suffix == '.json' else p.read_bytes() for p in out.iterdir()}, expected)
-        self.assertEqual(json.loads((out / (vertex + '_b.json')).read_text())['vs_pad'], [7])
+        self.assertEqual({p.name: json.loads(p.read_text(encoding='utf-8')) if p.suffix == '.json' else p.read_bytes() for p in out.iterdir()}, expected)
+        self.assertEqual(json.loads((out / (vertex + '_b.json')).read_text(encoding='utf-8'))['vs_pad'], [7])
 
 
 class TargetSelection(unittest.TestCase):
     def test_mesh_compiles_only_requested_targets(self):
-        tree = ast.parse((TOOLS / 'dmsh_build.py').read_text())
+        tree = ast.parse((TOOLS / 'dmsh_build.py').read_text(encoding='utf-8'))
         function = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'mesh_finish')
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); ios = root / 'ios'; ios.mkdir()
-            (root / 'vertex_b.metal').write_text('vertex source')
-            (root / 'geometry_bl3.metal').write_text('geometry source')
-            (root / 'geometry_bl3.json').write_text(json.dumps({'geometry': {'capture_reads': [36]}}))
+            (root / 'vertex_b.metal').write_text('vertex source', encoding='utf-8', newline='')
+            (root / 'geometry_bl3.metal').write_text('geometry source', encoding='utf-8', newline='')
+            (root / 'geometry_bl3.json').write_text(json.dumps({'geometry': {'capture_reads': [36]}}), encoding='utf-8', newline='')
             for targets in ({'mac'}, {'ios'}, {'mac', 'ios'}):
                 with self.subTest(targets=targets):
                     compile_target = mock.Mock()
@@ -243,7 +243,7 @@ class TargetSelection(unittest.TestCase):
                     self.assertEqual(ns['MESH_STATS']['built'], 1)
 
     def selection(self, env):
-        tree = ast.parse((TOOLS / 'dmsh_build.py').read_text())
+        tree = ast.parse((TOOLS / 'dmsh_build.py').read_text(encoding='utf-8'))
         start = next(i for i, n in enumerate(tree.body) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'IOSOUT' for t in n.targets))
         end = next(i for i, n in enumerate(tree.body) if i > start and isinstance(n, ast.If) and isinstance(n.test, ast.Name) and n.test.id == 'IOSOUT')
         ns = dict(os=os, sys=sys)
@@ -306,7 +306,7 @@ class MetalPrefill(unittest.TestCase):
             if i == 2:
                 if third_identity is None: meta.pop('chain_compiler')
                 else: meta['chain_compiler'] = third_identity
-            (self.old / (stem + '.json')).write_text(json.dumps(meta))
+            (self.old / (stem + '.json')).write_text(json.dumps(meta), encoding='utf-8', newline='')
 
     def test_every_prefilled_library_requires_matching_compiler_identity(self):
         for identity in (None, 'other compiler'):

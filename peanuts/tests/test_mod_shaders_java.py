@@ -8,6 +8,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app/src'
@@ -22,9 +26,9 @@ def read(p): return Path(p).read_text(encoding='utf-8')
 class Jvm(unittest.TestCase):
     def test_rules(self):
         with tempfile.TemporaryDirectory() as d:
-            c = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in SRC] + [str(TEST)], capture_output=True, text=True)
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in SRC] + [str(TEST)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.mods.ModShadersJvmTest'], capture_output=True, text=True, timeout=120)
+            r = javarun.run(['java', '-cp', d, 'dev.peanuts.mods.ModShadersJvmTest'], capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

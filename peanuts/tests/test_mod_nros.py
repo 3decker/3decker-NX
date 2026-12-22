@@ -49,7 +49,7 @@ class ModNros(unittest.TestCase):
     def test_rows_follow_the_games_own(self):
         coll, out = self.t / 'coll', self.t / 'out'
         coll.mkdir(); out.mkdir()
-        (coll / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\n' + TAB.join(['nro0', '0' * 64, '64', 'x.nrr', 'data.arc']) + '\n', encoding='utf-8')
+        (coll / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\n' + TAB.join(['nro0', '0' * 64, '64', 'x.nrr', 'data.arc']) + '\n', encoding='utf-8', newline='')
         pack_android.place_nros(coll, out, [row('mnro0', '1')])
         lines = (out / 'nro.tsv').read_text(encoding='utf-8').splitlines()
         self.assertEqual([line.split(TAB)[0] for line in lines], ['# name', 'nro0', 'mnro0'])
@@ -63,7 +63,7 @@ class ModNros(unittest.TestCase):
     def test_no_nros_at_all_leaves_no_table(self):
         out = self.t / 'out'
         out.mkdir()
-        (out / 'nro.tsv').write_text('old', encoding='utf-8')
+        (out / 'nro.tsv').write_text('old', encoding='utf-8', newline='')
         pack_android.place_nros(None, out)
         self.assertFalse((out / 'nro.tsv').exists())
 

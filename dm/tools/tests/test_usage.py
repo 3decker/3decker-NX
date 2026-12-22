@@ -31,11 +31,11 @@ class Usage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             run = lambda *c: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *c], cwd=d, check=True, capture_output=True)
             (Path(d) / 'dm/gfx/nvn').mkdir(parents=True); run('init', '-q')
-            (Path(d) / 'dm/gfx/nvn/f.h').write_text('static inline int step(int k) {\n    return k;\n}\n')
-            (Path(d) / 'dm/gfx/nvn/hle_nvn.c').write_text('#include "f.h"\nNVN(nvnQueuePresentTexture, void, int k) {\n    step(k);\n}\n')
+            (Path(d) / 'dm/gfx/nvn/f.h').write_text('static inline int step(int k) {\n    return k;\n}\n', encoding='utf-8', newline='')
+            (Path(d) / 'dm/gfx/nvn/hle_nvn.c').write_text('#include "f.h"\nNVN(nvnQueuePresentTexture, void, int k) {\n    step(k);\n}\n', encoding='utf-8', newline='')
             run('add', '.'); run('commit', '-qm', '1')
-            (Path(d) / 'dm/gfx/nvn/f.h').write_text('static inline int step(int k) {\n    return k + 1;\n}\nstatic inline int hold(int k) {\n    return k;\n}\n')
-            (Path(d) / 'dm/gfx/nvn/hle_nvn.c').write_text('#include "f.h"\nNVN(nvnQueuePresentTexture, void, int k) {\n}\n')   # a pure deletion inside the entry point
+            (Path(d) / 'dm/gfx/nvn/f.h').write_text('static inline int step(int k) {\n    return k + 1;\n}\nstatic inline int hold(int k) {\n    return k;\n}\n', encoding='utf-8', newline='')
+            (Path(d) / 'dm/gfx/nvn/hle_nvn.c').write_text('#include "f.h"\nNVN(nvnQueuePresentTexture, void, int k) {\n}\n', encoding='utf-8', newline='')   # a pure deletion inside the entry point
             run('commit', '-qam', '2')
             ch = usage.changed_functions('HEAD^..HEAD', root=Path(d))
             self.assertEqual(ch['dm/gfx/nvn/f.h'], {'step', 'hold'}); self.assertEqual(ch['dm/gfx/nvn/hle_nvn.c'], {'nvnQueuePresentTexture'})

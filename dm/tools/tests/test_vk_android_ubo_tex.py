@@ -14,7 +14,7 @@ import dmsh_abi as abi  # noqa: E402
 
 
 def functions(path, *names):
-    tree = ast.parse(path.read_text())
+    tree = ast.parse(path.read_text(encoding='utf-8'))
     return [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 
 

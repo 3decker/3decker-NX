@@ -31,11 +31,11 @@ def header(rows=None, title=ID):
         env = dict(os.environ)
         if rows is not None:
             Path(d, title).mkdir()
-            (Path(d, title) / 'game.tsv').write_text(TSV + rows)
+            (Path(d, title) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
             env['DM_GAMES_DIR'] = d
         out = Path(d, 'game.h')
         r = subprocess.run([sys.executable, str(GAME), 'header', title, str(out)], env=env, capture_output=True, text=True)
-        lines = [ln for ln in out.read_text().splitlines() if 'DM_GAME_SB_GW' in ln] if out.exists() else []
+        lines = [ln for ln in out.read_text(encoding='utf-8').splitlines() if 'DM_GAME_SB_GW' in ln] if out.exists() else []
     return r.returncode, (r.stderr + r.stdout).strip(), lines
 
 
@@ -76,9 +76,9 @@ int main(int argc, char **argv) {   // the field at its offset in the host's own
 class RuntimeProfile(unittest.TestCase):   # the generic host's profile.bin carries the value (gen_runtime_profile.py; all fields: check-runtime-profile.sh)
     def test_value(self):
         with tempfile.TemporaryDirectory() as d:
-            c = Path(d, 'read.c'); c.write_text(READ)
+            c = Path(d, 'read.c'); c.write_text(READ, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-I', str(GEN.parent), '-o', str(Path(d, 'read')), str(c)], check=True)
-            Path(d, 'games', ID).mkdir(parents=True); (Path(d, 'games', ID) / 'game.tsv').write_text(TSV + 'sb_gw\ton\n')
+            Path(d, 'games', ID).mkdir(parents=True); (Path(d, 'games', ID) / 'game.tsv').write_text(TSV + 'sb_gw\ton\n', encoding='utf-8', newline='')
             env = dict(os.environ, DM_GAMES_DIR=str(Path(d, 'games')))
             for title, want in ((ID, 1), ('01007EF00011E000', 0)):   # (a synthetic profile that sets the key; Breath of the Wild: no row)
                 out = Path(d, title + '.bin')
@@ -114,13 +114,13 @@ int main(void) { now(0); now(16); now(4038272); now(1ull << 30); return 0; }
 class StageWrites(unittest.TestCase):   # vka_draw.c stage_writes' writable storage buffer block as it is in the production file
     @classmethod
     def setUpClass(cls):
-        m = re.search(r'if \(ok && storage && \(r\[i\]\.flags & DMSH_VK_BF_RW\)\) \{(.*?)\n\s*\}', DRAW.read_text(), re.S)
+        m = re.search(r'if \(ok && storage && \(r\[i\]\.flags & DMSH_VK_BF_RW\)\) \{(.*?)\n\s*\}', DRAW.read_text(encoding='utf-8'), re.S)
         assert m, 'writable storage buffer block not found in vka_draw.c'
         cls.tmp = tempfile.TemporaryDirectory()
         cls.bins = {}
         for prof in (0, 1):
             c = Path(cls.tmp.name, f'p{prof}.c')
-            c.write_text(f'#define DM_GAME_SB_GW {prof}\n' + PROG % {'BLOCK': m[1]})
+            c.write_text(f'#define DM_GAME_SB_GW {prof}\n' + PROG % {'BLOCK': m[1]}, encoding='utf-8', newline='')
             b = Path(cls.tmp.name, f'p{prof}')
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-I', str(TBUF.parent), '-o', str(b), str(c)], check=True)
             cls.bins[prof] = b

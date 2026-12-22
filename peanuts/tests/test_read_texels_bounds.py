@@ -116,12 +116,12 @@ CASES = ['2d_x_past_width', '3d_z_past_depth', 'array_layer_past_layers', 'bc_x_
 @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
 class ReadTexelsBounds(unittest.TestCase):
     def test_regions(self):
-        src = VKA_TEX.read_text()
+        src = VKA_TEX.read_text(encoding='utf-8')
         start = src.index('void mtl_read_texels(')
         part = src[start:src.index('\n}\n', start) + 3]
         with tempfile.TemporaryDirectory() as d:
             c, exe = Path(d, 't_read_texels.c'), Path(d, 't_read_texels')
-            c.write_text(PRELUDE + part + MAIN)
+            c.write_text(PRELUDE + part + MAIN, encoding='utf-8', newline='')
             r = subprocess.run(['cc', '-std=gnu11', '-O1', '-g', '-Wall', '-Werror', '-Wno-unused-function',
                                 '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                                 '-I', str(ROOT / 'dm/gfx/nvn/include'), '-I', str(ROOT / 'dm/gfx/nvn'),

@@ -148,7 +148,7 @@ def translate_padded(g, pkg, k, done):
     as this run has it (done)"""
     d = sr.Deps(g, pkg, VERSION, b'')
     if d.stage.get(k) == 'ps':
-        unseen = g.table('unseen.tsv').read_text() if g.table('unseen.tsv').exists() else ''
+        unseen = g.table('unseen.tsv').read_text(encoding='utf-8') if g.table('unseen.tsv').exists() else ''
         return spirv_of('\0'.join([k, d.fact_row(k), unseen]))
     return spirv_of('\0'.join([k, d.fact_row(k)] + [hashlib.sha256(done[p]).hexdigest() for p in d.pairs.get(k, ()) if p in done]))
 
@@ -171,12 +171,12 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp(prefix='pnreuse_'))
         self.prof = self.d / 'games' / GAME; self.prof.mkdir(parents=True)
-        (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\nname\tTest\n')
+        (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\nname\tTest\n', encoding='utf-8', newline='')
         self.pkg = self.d / 'split' / 'pkg'; self.pkg.mkdir(parents=True)
         self.pack = self.d / 'pack' / 'shaders'; self.out = self.d / 'lib'; self.res = self.d / 'xlate'; self.reuse = self.d / 'reuse' / GAME   # as no_backup/reuse/<title ID>
         self.log = self.d / 'fake.log'
         fake = self.d / 'fake_build.py'
-        fake.write_text(FAKE.format(tools=str(REPO / 'dm/gfx/tools'), games=str(REPO / 'dm/games'), reuse=str(REPO / 'dm/peanuts/reuse'), tests=str(Path(__file__).parent)))
+        fake.write_text(FAKE.format(tools=str(REPO / 'dm/gfx/tools'), games=str(REPO / 'dm/games'), reuse=str(REPO / 'dm/peanuts/reuse'), tests=str(Path(__file__).parent)), encoding='utf-8', newline='')
         self.saved_build, self.saved_env = sr.BUILD, dict(os.environ)
         sr.BUILD = fake
         os.environ.update({'DM_GAME': str(self.prof), 'DMSH_VK_DELTA_FROM': str(self.pack), 'DMSH_VK_RESULTS': str(self.res), 'PN_REUSE_DIR': str(self.reuse),
@@ -193,20 +193,20 @@ class Base(unittest.TestCase):
         self.vs = [f'{0x1000 + i:016x}' for i in range(vs)]; self.ps = [f'{0x9000 + i:016x}' for i in range(ps)]
         rows = ['package\tindex\tstage\tdm_ctl_sha16\tsource'] + [f'vs_main.bin\t{i}\tvertex\t{k}\t/a#{i}' for i, k in enumerate(self.vs)] \
             + [f'ps_main.bin\t{i}\tpixel\t{k}\t/b#{i}' for i, k in enumerate(self.ps)]
-        (self.prof / 'shader_map.tsv').write_text('\n'.join(rows) + '\n')
+        (self.prof / 'shader_map.tsv').write_text('\n'.join(rows) + '\n', encoding='utf-8', newline='')
         f = {k: {'tex': [1]} for k in self.vs + self.ps}
         f.update(facts or {})
-        (self.prof / 'shader_facts.tsv').write_text(''.join(f'{k}\t{json.dumps(v, sort_keys=True, separators=(",", ":"))}\n' for k, v in sorted(f.items())))
+        (self.prof / 'shader_facts.tsv').write_text(''.join(f'{k}\t{json.dumps(v, sort_keys=True, separators=(",", ":"))}\n' for k, v in sorted(f.items())), encoding='utf-8', newline='')
         pr = pairs if pairs is not None else [(self.vs[i], self.ps[i]) for i in range(min(vs, ps))]
-        (self.prof / 'shader_pairs.tsv').write_text(''.join(f'{v}\t{p}\n' for v, p in pr))
-        if unseen is not None: (self.prof / 'unseen.tsv').write_text(unseen)
+        (self.prof / 'shader_pairs.tsv').write_text(''.join(f'{v}\t{p}\n' for v, p in pr), encoding='utf-8', newline='')
+        if unseen is not None: (self.prof / 'unseen.tsv').write_text(unseen, encoding='utf-8', newline='')
         elif (self.prof / 'unseen.tsv').exists(): (self.prof / 'unseen.tsv').unlink()
 
     def build(self, *extra):
         """One shaders step through shader_reuse.main → (exit code, the keys translated per tool run, the library {key: SPIR-V})"""
         if self.log.exists(): self.log.unlink()
         code = sr.main(['--target', 'vulkan', str(self.pkg), str(self.out), *extra])
-        runs = [json.loads(l) for l in self.log.read_text().splitlines()] if self.log.exists() else []
+        runs = [json.loads(l) for l in self.log.read_text(encoding='utf-8').splitlines()] if self.log.exists() else []
         return code, runs, self.library(self.out / f'v-{VERSION}' / 'dmsh_vk.lib')
 
     def library(self, p):
@@ -227,7 +227,7 @@ class Base(unittest.TestCase):
 
     def split_pairs(self, pairs):
         """The split's own pso_pairs.tsv (load_pairs takes it when the profile has none)"""
-        (self.pkg.parent / 'pso_pairs.tsv').write_text(''.join(f'{v}\t{p}\n' for v, p in pairs))
+        (self.pkg.parent / 'pso_pairs.tsv').write_text(''.join(f'{v}\t{p}\n' for v, p in pairs), encoding='utf-8', newline='')
 
     def other_title(self, title, mb, age):
         """Another title's kept copy of mb MB, age seconds old (only its size and time count)"""
@@ -341,7 +341,7 @@ class Reuse(Base):
     def test_a_pixel_shader_that_comes_with_an_addon(self):
         # the first build without an add-on: two pixel shaders absent (validated against the split), their vertex shaders padded without them
         self.profile()
-        absent = self.d / 'absent.txt'; absent.write_text(f'{self.ps[3]}\n{self.ps[4]}\n')
+        absent = self.d / 'absent.txt'; absent.write_text(f'{self.ps[3]}\n{self.ps[4]}\n', encoding='utf-8', newline='')
         os.environ['DMSH_VK_ABSENT_FILE'] = str(absent)
         code, runs, lib = self.build()
         self.assertEqual(code, 0)
@@ -360,7 +360,7 @@ class Reuse(Base):
         code, runs, lib = self.build()
         self.assertEqual((code, len(runs[0])), (0, 400))   # the split's pairs could have changed: nothing kept
         self.into_pack()
-        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i + 2]}\n' for i in range(50)))
+        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i + 2]}\n' for i in range(50)), encoding='utf-8', newline='')
         self.build(); self.into_pack()
         code, runs, lib = self.build()
         self.assertEqual(sorted(runs[0]), sorted(self.sample(self.vs + self.ps)))   # the profile's own pairs are in the inputs digest: all but the sample kept
@@ -375,8 +375,8 @@ class Reuse(Base):
         # goes through that check: kept from an older library (a dump with the add-on), it padded the vertex shaders, and every full check after it found the
         # library other than a translation of this dump and replaced it (found in review)
         self.profile(); self.build(); self.into_pack()
-        rows = (self.prof / 'shader_map.tsv').read_text().splitlines()
-        (self.pkg.parent / 'shader_map.tsv').write_text('\n'.join(l for l in rows if self.ps[3] not in l) + '\n')   # this dump's split: no ps[3]
+        rows = (self.prof / 'shader_map.tsv').read_text(encoding='utf-8').splitlines()
+        (self.pkg.parent / 'shader_map.tsv').write_text('\n'.join(l for l in rows if self.ps[3] not in l) + '\n', encoding='utf-8', newline='')   # this dump's split: no ps[3]
         code, runs, lib = self.build()
         self.assertEqual(code, 0)
         self.assertNotIn(self.ps[3], lib)
@@ -393,11 +393,11 @@ class Reuse(Base):
     def test_a_stop_before_the_check_leaves_nothing_unchecked(self):
         self.profile(); self.build(); self.into_pack()
         self.res.mkdir(exist_ok=True)
-        (self.res / (self.vs[3] + '.r')).write_text('kept by a stopped run')
-        (self.res / sr.MARK).write_text(json.dumps([self.vs[3]]))
+        (self.res / (self.vs[3] + '.r')).write_text('kept by a stopped run', encoding='utf-8', newline='')
+        (self.res / sr.MARK).write_text(json.dumps([self.vs[3]]), encoding='utf-8', newline='')
         os.environ['PN_REUSE'] = '0'
         self.build()
-        self.assertTrue((self.res / (self.vs[3] + '.r')).read_text().startswith('made '))   # the stopped run's kept result went; this run translated it
+        self.assertTrue((self.res / (self.vs[3] + '.r')).read_text(encoding='utf-8').startswith('made '))   # the stopped run's kept result went; this run translated it
         self.assertFalse((self.res / sr.MARK).exists())
 
     def test_too_few_to_check_keeps_nothing(self):
@@ -418,7 +418,7 @@ class Padding(Base):
     def setUp(self):
         super().setUp()
         fake = self.d / 'fake_pad.py'
-        fake.write_text(FAKE_PAD.format(tools=str(REPO / 'dm/gfx/tools'), games=str(REPO / 'dm/games'), reuse=str(REPO / 'dm/peanuts/reuse'), tests=str(Path(__file__).parent)))
+        fake.write_text(FAKE_PAD.format(tools=str(REPO / 'dm/gfx/tools'), games=str(REPO / 'dm/games'), reuse=str(REPO / 'dm/peanuts/reuse'), tests=str(Path(__file__).parent)), encoding='utf-8', newline='')
         sr.BUILD = fake
 
     def full(self):
@@ -460,7 +460,7 @@ class Leftover(Base):
     tools, the profile inputs and the key alone"""
     def test_an_addon_after_a_job_that_did_not_finish(self):
         self.profile()
-        absent = self.d / 'absent.txt'; absent.write_text(f'{self.ps[3]}\n{self.ps[4]}\n')
+        absent = self.d / 'absent.txt'; absent.write_text(f'{self.ps[3]}\n{self.ps[4]}\n', encoding='utf-8', newline='')
         os.environ['DMSH_VK_ABSENT_FILE'] = str(absent)
         self.build()   # job A without the add-on: its shaders step done, the job not (no into_pack: its results stay)
         del os.environ['DMSH_VK_ABSENT_FILE']
@@ -499,8 +499,8 @@ class Leftover(Base):
         # B left were A's, so C took B's vertex shaders (found in review)
         self.profile()
         sr.BUILD.write_text(FAKE_PAD.format(tools=str(REPO / 'dm/gfx/tools'), games=str(REPO / 'dm/games'), reuse=str(REPO / 'dm/peanuts/reuse'),
-                                            tests=str(Path(__file__).parent)))
-        absent = self.d / 'absent.txt'; absent.write_text(f'{self.ps[3]}\n{self.ps[4]}\n')
+                                            tests=str(Path(__file__).parent)), encoding='utf-8', newline='')
+        absent = self.d / 'absent.txt'; absent.write_text(f'{self.ps[3]}\n{self.ps[4]}\n', encoding='utf-8', newline='')
         os.environ['DMSH_VK_ABSENT_FILE'] = str(absent)
         self.build()   # A, not finished
         (self.res / f'{self.vs[3]}.r').unlink()   # (stopped before it got to vs[3])
@@ -669,7 +669,7 @@ class FullCheck(Base):
     def check(self):
         if self.log.exists(): self.log.unlink()
         code = sr.main(['--check', '--target', 'vulkan', str(self.pkg), str(self.out)])
-        runs = [json.loads(l) for l in self.log.read_text().splitlines()] if self.log.exists() else []
+        runs = [json.loads(l) for l in self.log.read_text(encoding='utf-8').splitlines()] if self.log.exists() else []
         return code, runs
 
     def todo(self): return sr.read_todo(str(self.reuse))
@@ -690,13 +690,13 @@ class FullCheck(Base):
         self.assertEqual(sorted(runs[0]), sorted(self.vs + self.ps))   # every shader translated again, none kept
         self.assertIsNone(self.todo())
         self.assertFalse((self.reuse / sr.CHECK_DIR).exists())
-        self.assertEqual(len((self.reuse / sr.CHECKED).read_text().splitlines()), 1)
+        self.assertEqual(len((self.reuse / sr.CHECKED).read_text(encoding='utf-8').splitlines()), 1)
         self.assertEqual(os.environ['DMSH_VK_DELTA_FROM'], str(self.pack))
         self.assertEqual(self.check(), (0, []))   # then nothing is due
 
     def test_a_wrong_kept_shader_the_sample_missed(self):
         self.profile()
-        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)))   # the profile's own pairs: "same inputs" keeps every entry
+        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)), encoding='utf-8', newline='')   # the profile's own pairs: "same inputs" keeps every entry
         self.build(); self.into_pack()
         lib_path = self.pack / f'v-{VERSION}' / 'dmsh_vk.lib'
         L = delta.Library(str(lib_path)); inputs = L.inputs; L.close()
@@ -710,7 +710,7 @@ class FullCheck(Base):
         self.into_pack()
         code, runs = self.check()
         self.assertEqual(code, sr.DIFFER)
-        failed = json.loads((self.reuse / sr.FAILED).read_text())
+        failed = json.loads((self.reuse / sr.FAILED).read_text(encoding='utf-8'))
         self.assertEqual(failed['differ'], [wrong])
         self.assertEqual(self.library(lib_path), self.full())   # the full translation took the wrong library's place in the pack
         self.assertEqual(self.library(self.copy()), self.full())   # and is the kept copy
@@ -738,7 +738,7 @@ class FullCheck(Base):
     def test_a_wrong_kept_copy_with_the_pack_changed_since(self):
         # the same start as above, then the pack's library replaced by another one before the check
         self.profile()
-        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)))
+        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)), encoding='utf-8', newline='')
         self.build(); self.into_pack()
         lib_path = self.pack / f'v-{VERSION}' / 'dmsh_vk.lib'
         L = delta.Library(str(lib_path)); inputs = L.inputs; L.close()
@@ -771,7 +771,7 @@ class FullCheck(Base):
     def kept_wrong(self):
         """A build that kept an entry a translation got wrong, which the sample did not take; its library in the pack (and the kept copy) → (its path, the key)"""
         self.profile()
-        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)))
+        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)), encoding='utf-8', newline='')
         self.build(); self.into_pack()
         lib_path = self.pack / f'v-{VERSION}' / 'dmsh_vk.lib'
         L = delta.Library(str(lib_path)); inputs = L.inputs; L.close()
@@ -820,8 +820,8 @@ class FullCheck(Base):
 
     def test_a_library_of_another_version_drops_the_check(self):
         self.profile(); self.build(); self.into_pack(); self.build(); self.into_pack()
-        t = json.loads((self.reuse / sr.TODO).read_text()); t['version'] = 'aaaaaaaaaaaa'   # an app update that moved DMSH_VK_CHAIN
-        (self.reuse / sr.TODO).write_text(json.dumps(t))
+        t = json.loads((self.reuse / sr.TODO).read_text(encoding='utf-8')); t['version'] = 'aaaaaaaaaaaa'   # an app update that moved DMSH_VK_CHAIN
+        (self.reuse / sr.TODO).write_text(json.dumps(t), encoding='utf-8', newline='')
         out = io.StringIO()
         with contextlib.redirect_stdout(out): self.assertEqual(self.check(), (0, []))
         self.assertIn(sr.DROPPED, out.getvalue())
@@ -861,7 +861,7 @@ class FullCheck(Base):
         code, runs = self.check()   # the next check, with room: from the results it kept
         self.assertEqual((code, runs), (sr.DIFFER, [[]]))
         self.assertEqual(self.library(lib_path), self.full())
-        failed = json.loads((self.reuse / sr.FAILED).read_text())
+        failed = json.loads((self.reuse / sr.FAILED).read_text(encoding='utf-8'))
         self.assertEqual((failed['replaced'], failed['differ_count'], failed['differ']), (True, 1, [wrong]))
 
     def test_a_stop_while_the_full_translation_takes_the_librarys_place(self):
@@ -982,7 +982,7 @@ class FullCheck(Base):
         self.profile(); self.build(); self.into_pack(); self.build()
         game, dmsh_chain, _ = sr.load_modules()
         (self.reuse / sr.TODO).write_text(json.dumps({'library': 'ab' * 16, 'version': VERSION, 'game': GAME, 'inputs': dmsh_chain.inputs(game.load()),
-                                                      'tree': sr.translator_tree(), 'kept': 3}))
+                                                      'tree': sr.translator_tree(), 'kept': 3}), encoding='utf-8', newline='')
         out = io.StringIO()
         with contextlib.redirect_stdout(out): self.assertEqual(self.check(), (0, []))
         self.assertIn('the library to check is gone', out.getvalue())
@@ -1019,7 +1019,7 @@ class Parts(Base):
                          (VERSION, GAME, '123456789abc', '0123456789abcdef', {'00000000000000aa': ('cd' * 16, 'ef' * 8)}))
         self.assertIsNone(sr.read_record(self.reuse, 'ef' * 16))
         p = sr.record_path(self.reuse, 'ab' * 16)
-        p.write_text(p.read_text().replace(sr.FORMAT, 'pn-shader-deps 1'))
+        p.write_text(p.read_text(encoding='utf-8').replace(sr.FORMAT, 'pn-shader-deps 1'), encoding='utf-8', newline='')
         self.assertIsNone(sr.read_record(self.reuse, 'ab' * 16))   # a record of the format before: none
 
 
@@ -1028,7 +1028,7 @@ class Records(Base):
     translator library and keep the version) and each entry (library_id hashes the library up to its blob)"""
     def test_another_translator_keeps_nothing(self):
         self.profile()
-        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)))   # "same inputs" too
+        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)), encoding='utf-8', newline='')   # "same inputs" too
         self.build(); self.into_pack()
         saved = sr.translator_tree
         sr.translator_tree = lambda: 'f' * 16   # an app update: the translator library built from other sources, the version the same
@@ -1041,9 +1041,9 @@ class Records(Base):
         # the record and each shader's part cover this file (RULES), as split_reuse.py's key covers its own: a later app whose keep rules differ trusts nothing
         # the earlier rules wrote (igawa6's review of #150)
         self.profile()
-        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)))   # "same inputs" too
+        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)), encoding='utf-8', newline='')   # "same inputs" too
         self.build(); self.into_pack()
-        self.assertIn(f'rules\t{sr.RULES}\n', next((self.reuse / 'shaders').glob('*.tsv')).read_text())
+        self.assertIn(f'rules\t{sr.RULES}\n', next((self.reuse / 'shaders').glob('*.tsv')).read_text(encoding='utf-8'))
         saved = sr.RULES
         sr.RULES = 'f' * 32
         try: code, runs, lib = self.build()
@@ -1055,12 +1055,12 @@ class Records(Base):
         # XLATE_DEBUG / XLATE_REDUCED (dmsh_chain.py options) change every translation: a library made with others keeps nothing, either way. They were in no
         # key here, only in DMSH_CHAIN's version, by which vk_android_build.py refuses options its header was not written with (igawa6's review of #150)
         self.profile()
-        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)))   # "same inputs" too
+        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)), encoding='utf-8', newline='')   # "same inputs" too
         self.build(); self.into_pack()
         os.environ['XLATE_DEBUG'] = '0'
         code, runs, lib = self.build()
         self.assertEqual((code, len(runs[0])), (0, 400))
-        self.assertIn('options\tdebug=False reduced=True\n', next((self.reuse / 'shaders').glob('*.tsv')).read_text())
+        self.assertIn('options\tdebug=False reduced=True\n', next((self.reuse / 'shaders').glob('*.tsv')).read_text(encoding='utf-8'))
         self.into_pack()
         del os.environ['XLATE_DEBUG']
         code, runs, lib = self.build()
@@ -1163,7 +1163,7 @@ class Unchecked(FullCheck):
 
     def test_the_full_translation_that_replaces_a_library(self):
         self.profile()
-        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)))
+        (self.prof / 'pso_pairs.tsv').write_text(''.join(f'{self.vs[i]}\t{self.ps[i]}\n' for i in range(50)), encoding='utf-8', newline='')
         self.build(); self.into_pack()
         lib_path = self.pack_lib()
         L = delta.Library(str(lib_path)); inputs = L.inputs; L.close()
@@ -1192,7 +1192,7 @@ class ReplacedCheck(unittest.TestCase):
         (self.d / sr.RECORDS_DIR).mkdir()
 
     def record(self, lib):
-        p = sr.record_path(self.d, lib); p.write_text('a record\n'); return p
+        p = sr.record_path(self.d, lib); p.write_text('a record\n', encoding='utf-8', newline=''); return p
 
     def test_another_librarys_check_replaced_drops_its_record(self):
         a = self.record('liba'); sr.note_check(self.d, 'liba', 'v1', 'game', ['s1'], 'in', 'tree')

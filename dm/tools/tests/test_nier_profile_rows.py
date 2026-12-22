@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 GRADLE = REPO / 'android/app/build.gradle'
@@ -68,7 +69,7 @@ def groovy_jar():
 class Parsers:
     def __init__(self, tmp):
         self.exe = Path(tmp) / 'rows'
-        (Path(tmp) / 'rows.c').write_text(DUMP)
+        (Path(tmp) / 'rows.c').write_text(DUMP, encoding='utf-8', newline='')
         subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined', '-I', str(REPO / 'dm/host'), str(Path(tmp) / 'rows.c'), '-lm',
                         '-o', str(self.exe)], check=True)
 
@@ -90,8 +91,8 @@ class NierRows(unittest.TestCase):
         script = ['class GradleException extends RuntimeException { GradleException(String m) { super(m) } }', 'def repo = new File("' + str(REPO) + '")'] + picked
         script.append("args.each { g -> println(g + '|' + fpsLockOf(g) + '|' + drsFloorOf(g)) }")
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / 'rows.groovy').write_text('\n'.join(script), encoding='utf-8')
-            r = subprocess.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'rows.groovy')] + sorted({x[0] for x in REMOVED + ADDED}), capture_output=True, text=True)
+            (Path(d) / 'rows.groovy').write_text('\n'.join(script), encoding='utf-8', newline='')
+            r = javarun.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'rows.groovy')] + sorted({x[0] for x in REMOVED + ADDED}), capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-2000:])
             env = {l.split('|')[0]: l.split('|')[1:] for l in r.stdout.splitlines()}
             p = Parsers(d)
@@ -144,7 +145,7 @@ class NierRows(unittest.TestCase):
             gen.mkdir()
             r = subprocess.run(['python3', str(REPO / 'dm/games/game.py'), 'header', game, str(gen / 'game_profile.h')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-1000:])
-            (Path(d) / 'shim.c').write_text(SHIM)
+            (Path(d) / 'shim.c').write_text(SHIM, encoding='utf-8', newline='')
             exe = Path(d) / 't_resolution'
             b = subprocess.run(['clang', '-O1', '-Wall', '-Werror', '-Wno-unused-function', '-D__ANDROID__=1', '-D__aarch64__=1', '-D_ASM_X86_SIGCONTEXT_H', '-I', str(REPO / 'dm/host'),
                                 '-I', str(gen), '-I', str(REPO / 'dm/games' / game), '-o', str(exe), str(REPO / 'dm/host/tests/t_resolution.c'), str(Path(d) / 'shim.c'), '-lm'],

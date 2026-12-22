@@ -13,7 +13,7 @@ import shader_readers as sr
 _PROFILE = Path(tempfile.mkdtemp(prefix='shader-readers-profile-'))
 atexit.register(shutil.rmtree, _PROFILE, ignore_errors=True)
 (_PROFILE / 'testreaders').mkdir()
-(_PROFILE / 'testreaders' / 'game.tsv').write_text('shader_groups\t\nshader_note\t\n')
+(_PROFILE / 'testreaders' / 'game.tsv').write_text('shader_groups\t\nshader_note\t\n', encoding='utf-8', newline='')
 _SAVED = {k: os.environ.pop(k, None) for k in ('DM_GAME', 'DM_GAMES_DIR')}
 os.environ['DM_GAMES_DIR'], os.environ['DM_GAME'] = str(_PROFILE), 'testreaders'
 import shader_split as ss
@@ -136,7 +136,7 @@ class Registry(unittest.TestCase):
 
     def test_names_asked_of_shader_split_exist(self):
         for m in sr.ORDER:
-            src = Path(m.__file__).read_text()
+            src = Path(m.__file__).read_text(encoding='utf-8')
             used = {n.attr for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == 'ss'}
             with self.subTest(m.__name__):
                 self.assertEqual(sorted(u for u in used if not hasattr(ss, u)), [])

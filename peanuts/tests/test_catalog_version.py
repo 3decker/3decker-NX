@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 class CatalogVersion(unittest.TestCase):
     def test_catalogs_name_the_app_version(self):
-        with open(os.path.join(ROOT, 'peanuts', 'VERSION')) as f:
+        with open(os.path.join(ROOT, 'peanuts', 'VERSION'), encoding='utf-8') as f:
             ver = f.read().strip()
         for rel in ('peanuts/games.json', 'android/app/src/peanuts/res/raw/peanuts_games.json'):
             with open(os.path.join(ROOT, rel), encoding='utf-8') as f:

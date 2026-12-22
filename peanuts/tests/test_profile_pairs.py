@@ -17,6 +17,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app'
@@ -54,7 +58,7 @@ def gradle_rule(game):
 
 
 def javac(d, *extra):
-    return subprocess.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), str(TEST), *map(str, extra)], capture_output=True, text=True)
+    return javarun.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), str(TEST), *map(str, extra)], capture_output=True, text=True)
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -63,7 +67,7 @@ class PairsJvm(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             c = javac(d)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.build.ProfilePairsJvmTest'], capture_output=True, text=True, timeout=120)
+            r = javarun.run(['java', '-cp', d, 'dev.peanuts.build.ProfilePairsJvmTest'], capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
@@ -94,7 +98,7 @@ class PairsJvm(unittest.TestCase):
             start = info.header_offset + 30 + struct.unpack('<H', head[26:28])[0] + struct.unpack('<H', head[28:30])[0]
             out = d / 'out'
             out.mkdir()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ProfilePairsJvmTest', str(apk), str(start), str(info.file_size), str(out)]
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ProfilePairsJvmTest', str(apk), str(start), str(info.file_size), str(out)]
                                + [g.name for g in games], capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stderr)
             sys.path.insert(0, str(REPO / 'peanuts' / 'scripts'))

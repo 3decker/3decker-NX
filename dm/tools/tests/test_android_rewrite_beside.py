@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/ondevice/java/dev/nxnative/android/RewriteBesidePlan.java'
@@ -22,8 +23,8 @@ class Plan(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='rewrite_beside_'))
-        subprocess.run(['javac', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
-        r = subprocess.run(['java', '-cp', str(cls.tmp / 'classes'), 'dev.nxnative.android.RewriteBesidePlanJvmTest'], capture_output=True, text=True, check=True)
+        javarun.run(['javac', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
+        r = javarun.run(['java', '-cp', str(cls.tmp / 'classes'), 'dev.nxnative.android.RewriteBesidePlanJvmTest'], capture_output=True, text=True, check=True)
         cls.out = dict(l.split(' ', 1) for l in r.stdout.splitlines())
 
     @classmethod

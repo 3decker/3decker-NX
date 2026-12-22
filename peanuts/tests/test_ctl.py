@@ -8,6 +8,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 CTL = REPO / 'android/app/src/main/java/dev/peanuts/ctl'
@@ -197,15 +201,15 @@ class CtlTest(unittest.TestCase):
         cls.classes = root / 'classes'
         cls.classes.mkdir()
         runner = root / 'CtlTest.java'
-        runner.write_text(RUNNER, encoding='utf-8')
-        subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.classes), *map(str, SRC), str(runner)], check=True)
+        runner.write_text(RUNNER, encoding='utf-8', newline='')
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.classes), *map(str, SRC), str(runner)], check=True)
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def run_cmd(self, *args):
-        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.ctl.CtlTest', *args],
+        r = javarun.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.ctl.CtlTest', *args],
                            check=True, capture_output=True, text=True, encoding='utf-8')
         return r.stdout
 
@@ -595,7 +599,7 @@ class CtlTest(unittest.TestCase):
 
     def pc(self, text, now, title=''):
         f = Path(self.tmp.name) / 'pc.json'
-        f.write_text(text if isinstance(text, str) else json.dumps(text), encoding='utf-8')
+        f.write_text(text if isinstance(text, str) else json.dumps(text), encoding='utf-8', newline='')
         out = self.run_cmd('pc', str(now), str(f), title)
         return out.strip() if out.startswith('broken') else json.loads(out)
 
@@ -640,7 +644,7 @@ class CtlTest(unittest.TestCase):
         f = '-'
         if kept is not None:
             p = Path(self.tmp.name) / 'kept.json'
-            p.write_text(kept, encoding='utf-8')
+            p.write_text(kept, encoding='utf-8', newline='')
             f = str(p)
         return json.loads(self.run_cmd('requests', f, str(now), *ops))
 

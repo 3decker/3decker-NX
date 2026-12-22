@@ -21,7 +21,7 @@ def build_and_run(test: unittest.TestCase, code: str) -> None:
         test.skipTest('needs a C compiler')
     with tempfile.TemporaryDirectory() as tmp:
         src, exe = Path(tmp) / 't.c', Path(tmp) / 't'
-        src.write_text(code)
+        src.write_text(code, encoding='utf-8', newline='')
         build = subprocess.run([cc, *CFLAGS, str(src), '-o', str(exe)], capture_output=True, text=True)
         test.assertEqual(build.returncode, 0, build.stderr)
         run = subprocess.run([str(exe)], capture_output=True, text=True)
@@ -84,7 +84,7 @@ int main(void) {
 
 class FailedSubmission(unittest.TestCase):
     def test_signal_through_the_queue(self) -> None:
-        source = EXEC.read_text()
+        source = EXEC.read_text(encoding='utf-8')
         body = source[source.index('static uint64_t sub_commit('):]
         start = body.index('    if (r) {\n        static _Atomic int nred;')
         end = body.index('    if (signal) vka_fence_post(signal, ops, n, post_run);', start)
@@ -95,7 +95,7 @@ class AnnouncedStores(unittest.TestCase):
     """post_run's event, counter and timestamp stores into guest memory announce themselves (dm_guest_write_prepare) as oq_done's does: unannounced, a store into a
     write-protected page faulted and released the run of protected pages around it as written, and their textures were checked or uploaded again."""
     def test_every_store_is_prepared(self) -> None:
-        source = EXEC.read_text()
+        source = EXEC.read_text(encoding='utf-8')
         body = source[source.index('static void post_run('):]
         body = body[:body.index('\n}\n')]
         stores = [ln for ln in body.splitlines() if 'memcpy((void *)(uintptr_t)ops[i].addr' in ln or '*v += ops[i].v' in ln]
@@ -154,7 +154,7 @@ class PerfSessionJoin(unittest.TestCase):
     """Threads that reach vka_perf_thread together all join the ADPF session: the lookup runs once (pthread_once), and the others wait for it instead of
     returning with nothing while it ran (they were marked as done and never joined)."""
     def test_concurrent_threads_all_join(self) -> None:
-        source = PERF.read_text()
+        source = PERF.read_text(encoding='utf-8')
         start = source.index('typedef struct APerformanceHintManager')
         end = source.index('// Once per frame', start)
         build_and_run(self, PERF_PRELUDE + source[start:end] + PERF_MAIN)

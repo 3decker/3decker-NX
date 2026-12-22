@@ -30,7 +30,7 @@ def grammars():
 
 
 def header():
-    text = HEADER.read_text()
+    text = HEADER.read_text(encoding='utf-8')
     insts = {int(op): k for op, k in re.findall(r'\{(\d+),"([^"]*)"\}', text)}
     pars = {(c, int(v, 16)): k for c, v, k in re.findall(r"\{'(\w)',0x([0-9a-f]+),\"([^\"]*)\"\}", text)}
     return insts, pars

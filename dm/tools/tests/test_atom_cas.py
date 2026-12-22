@@ -19,7 +19,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-TABLE = (ROOT / 'dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Decoders/InstTable.cs').read_text()
+TABLE = (ROOT / 'dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Decoders/InstTable.cs').read_text(encoding='utf-8')
 EXPECTED, NEW = 0x11, 0x22
 RZ = 255
 
@@ -58,7 +58,7 @@ class AtomCas(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='atom_cas_') as d:
             work = Path(d); (work / 'k.bin').write_bytes(code)
             job = dict(key='k', stage='cs', code=str(work / 'k.bin'), local=[8, 8, 1], shared=shared, ssbo_align=16, debug=False)
-            (work / 'jobs.json').write_text(json.dumps([job]))
+            (work / 'jobs.json').write_text(json.dumps([job]), encoding='utf-8', newline='')
             r = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(work / 'jobs.json'), d], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             if shutil.which('spirv-val'):

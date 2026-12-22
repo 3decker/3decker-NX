@@ -9,6 +9,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app'
@@ -46,13 +50,13 @@ class KitsJvm(unittest.TestCase):
             d = Path(d)
             for name, code in STUBS.items():
                 (d / 'src' / name).parent.mkdir(parents=True, exist_ok=True)
-                (d / 'src' / name).write_text(code)
+                (d / 'src' / name).write_text(code, encoding='utf-8', newline='')
             src = [d / 'src' / n for n in STUBS] + [BUILD / n for n in ('Kits.java', 'ModKits.java', 'KitNotes.java', 'BuildListener.java', 'BuildLogBundle.java', 'BuildLog.java', 'ProfilePairs.java')]
             src += [BUILD.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java')]
             src.append(APP / 'src/jvmtest/java/dev/peanuts/build/KitsJvmTest.java')
-            c = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in src], capture_output=True, text=True)
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in src], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.KitsJvmTest'], capture_output=True, text=True, timeout=120, cwd=d)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.KitsJvmTest'], capture_output=True, text=True, timeout=120, cwd=d)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

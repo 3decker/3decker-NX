@@ -29,7 +29,7 @@ class SplitSide(unittest.TestCase):
 
     def test_a_failed_rewrite_leaves_each_package_out_with_its_reason(self):
         done = Path(self.tmp.name) / 'rewrite-beside.done'
-        done.write_text('1\n')
+        done.write_text('1\n', encoding='utf-8', newline='')
         for k in ENV: os.environ.pop(k, None)
         os.environ.update(PN_REWRITE_BESIDE_DONE=str(done), DM_UE_HOST='host', DM_UE_HOST_LIB='lib', DM_UE_MODULES='mods', DM_SPLIT_DECODER_OFF='1', DM_GAME='010035F022078000')   # the phone's game decoder, no ooz
         sys.path.insert(0, str(TOOLS))

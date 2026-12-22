@@ -10,6 +10,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app/src'
@@ -23,7 +27,7 @@ MISTEL = REPO / 'dm/third_party/mistel/java'   # Mistel's MIT library, shipped u
 
 def compile_mistel(out):
     """Mistel's library into out (its own code: its warnings are Mistel's to fix, so not -Werror here)"""
-    subprocess.run(['javac', '-nowarn', '-encoding', 'UTF-8', '-d', str(out), *map(str, sorted(MISTEL.rglob('*.java')))], check=True, capture_output=True, text=True)
+    javarun.run(['javac', '-nowarn', '-encoding', 'UTF-8', '-d', str(out), *map(str, sorted(MISTEL.rglob('*.java')))], check=True, capture_output=True, text=True)
 UI_FILES = [MODS / 'CheatPick.java', LAUNCHER / 'CheatsBridge.java', MODS / 'CheatsPage.java', MODS / 'CheatImportUi.java',
             MODS / 'ModsTab.java', LAUNCHER / 'ModsPanel.java']   # the words the player reads
 
@@ -34,7 +38,7 @@ class Jvm(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
             compile_mistel(d / 'classes')
-            r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-cp', str(d / 'classes'), '-d', str(d / 'classes'), *map(str, CORE), str(TEST)],
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-cp', str(d / 'classes'), '-d', str(d / 'classes'), *map(str, CORE), str(TEST)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             (d / 'work').mkdir()
@@ -42,7 +46,7 @@ class Jvm(unittest.TestCase):
             real = os.environ.get('PEANUTS_CHEATS_REAL')
             if real:
                 args.append(real)
-            r = subprocess.run(args, capture_output=True, text=True, encoding='utf-8')
+            r = javarun.run(args, capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
             if real:

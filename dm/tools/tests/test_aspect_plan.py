@@ -79,7 +79,7 @@ int main(void) {
  return 0;
 }'''
         with tempfile.TemporaryDirectory() as d:
-            src=pathlib.Path(d)/'t.c';src.write_text(c)
+            src=pathlib.Path(d)/'t.c';src.write_text(c, encoding='utf-8', newline='')
             exe=pathlib.Path(d)/'t'
             subprocess.run(['cc','-std=c11','-D_GNU_SOURCE','-Wall','-Werror','-I',str(ROOT/'dm/host'),str(src),'-lm','-o',str(exe)],check=True)
             subprocess.run([str(exe)],check=True)
@@ -110,7 +110,7 @@ int main(int argc,char **argv) {
  return 0;
 }'''
         with tempfile.TemporaryDirectory() as d:
-            src=pathlib.Path(d)/'t.c';src.write_text(c)
+            src=pathlib.Path(d)/'t.c';src.write_text(c, encoding='utf-8', newline='')
             exe=pathlib.Path(d)/'t'
             subprocess.run(['cc','-std=c11','-D_GNU_SOURCE','-Wall','-Werror','-I',str(ROOT/'dm/host'),str(src),'-lm','-o',str(exe)],check=True)
             games=0

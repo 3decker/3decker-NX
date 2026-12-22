@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class FrameRateVote(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_cap_vote_preserves_generated_output(self):
-        source = (ROOT / 'dm/gfx/vk_android/vka_present.c').read_text()
+        source = (ROOT / 'dm/gfx/vk_android/vka_present.c').read_text(encoding='utf-8')
         start = source.index('    // PEANUTS begin (upstream-candidate): the content-rate hint follows')
         block = source[start:source.index('    // PEANUTS end', start)]
         preamble = r'''
@@ -51,7 +51,7 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as td:
             src, exe = Path(td) / 'vote.c', Path(td) / 'vote'
-            src.write_text(preamble + block + cases)
+            src.write_text(preamble + block + cases, encoding='utf-8', newline='')
             built = subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', str(src), '-o', str(exe)], capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             ran = subprocess.run([str(exe)], capture_output=True, text=True)

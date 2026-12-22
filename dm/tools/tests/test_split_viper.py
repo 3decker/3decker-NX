@@ -99,7 +99,7 @@ class ViperZip(unittest.TestCase):
             proc = subprocess.run([sys.executable, REPO / 'dm/gfx/tools/shader_split.py', rom, main, *outputs], capture_output=True, text=True, env=dict(os.environ, DM_GAME='01007EF00011E000', J='2'))   # PEANUTS: a Switch 1 profile (upstream: Star Fox, not carried)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr); self.assertNotIn('[RED]', proc.stdout + proc.stderr)
             self.assertIn('shaders: 2 (', proc.stdout)
-            self.assertIn('/data.zip/8a2c93ccb633872a#VIPER', (dest / 'map.tsv').read_text())
+            self.assertIn('/data.zip/8a2c93ccb633872a#VIPER', (dest / 'map.tsv').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__': unittest.main()

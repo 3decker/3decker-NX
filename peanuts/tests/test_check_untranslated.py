@@ -39,11 +39,11 @@ class Scan(unittest.TestCase):
         base = pathlib.Path(self.tmp.name)
         self.java = base / 'java'
         (self.java / 'x').mkdir(parents=True)
-        (self.java / 'x/Page.java').write_text(JAVA, encoding='utf-8')
+        (self.java / 'x/Page.java').write_text(JAVA, encoding='utf-8', newline='')
         self.i18n = base / 'i18n'
         self.i18n.mkdir()
-        (self.i18n / 'es.tsv').write_text(ES, encoding='utf-8')
-        (self.i18n / 'pt.tsv').write_text(PT, encoding='utf-8')
+        (self.i18n / 'es.tsv').write_text(ES, encoding='utf-8', newline='')
+        (self.i18n / 'pt.tsv').write_text(PT, encoding='utf-8', newline='')
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -92,7 +92,7 @@ class Scan(unittest.TestCase):
             self.assertTrue(base.exists())
             self.assertEqual(cu.main(args), 0)                      # nothing new
             src = (self.java / 'x/Page.java').read_text(encoding='utf-8')
-            (self.java / 'x/Page.java').write_text(src.replace('"Not in any table"', '"A brand new text"'), encoding='utf-8')
+            (self.java / 'x/Page.java').write_text(src.replace('"Not in any table"', '"A brand new text"'), encoding='utf-8', newline='')
             self.assertEqual(cu.main(args), 1)                      # a new untranslated text fails
             self.assertEqual(cu.main(args + ['--update']), 0)
             self.assertEqual(cu.main(args), 0)

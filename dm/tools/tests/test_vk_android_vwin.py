@@ -15,7 +15,7 @@ VKA = REPO / 'dm/gfx/vk_android'
 
 def c_function(path, head):
     """The source of the C function whose definition starts with `head` (up to its closing brace at column 0)"""
-    src = path.read_text()
+    src = path.read_text(encoding='utf-8')
     m = re.search(r'^' + re.escape(head), src, re.M)
     if not m:
         raise AssertionError(f'{head} not found in {path.name}')
@@ -106,7 +106,7 @@ def run_c(source):
     cc = shutil.which('cc') or shutil.which('gcc') or shutil.which('clang')
     with tempfile.TemporaryDirectory() as d:
         c, exe = Path(d) / 't.c', Path(d) / 't'
-        c.write_text(source)
+        c.write_text(source, encoding='utf-8', newline='')
         subprocess.run([cc, '-std=gnu11', '-w', '-o', str(exe), str(c), '-lpthread'], check=True)
         return subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout
 

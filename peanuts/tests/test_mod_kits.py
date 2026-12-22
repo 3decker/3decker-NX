@@ -11,6 +11,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app'
@@ -45,10 +49,10 @@ def read(p):
 def compile_and_run(test, d, srcs, main, *args, lint=('-Xlint:all', '-Werror')):
     for name, code in STUBS.items():
         (d / 'src' / name).parent.mkdir(parents=True, exist_ok=True)
-        (d / 'src' / name).write_text(code)
-    c = subprocess.run(['javac', *lint, '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in srcs], capture_output=True, text=True)
+        (d / 'src' / name).write_text(code, encoding='utf-8', newline='')
+    c = javarun.run(['javac', *lint, '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in srcs], capture_output=True, text=True)
     test.assertEqual(c.returncode, 0, c.stderr)
-    r = subprocess.run(['java', '-cp', str(d / 'classes'), main] + [str(a) for a in args], capture_output=True, text=True, timeout=300, cwd=d)
+    r = javarun.run(['java', '-cp', str(d / 'classes'), main] + [str(a) for a in args], capture_output=True, text=True, timeout=300, cwd=d)
     test.assertEqual(r.returncode, 0, r.stderr)
     test.assertEqual(r.stdout.strip(), 'ok')
 
@@ -172,7 +176,7 @@ class Tools(unittest.TestCase):
             java = d / kits.MOD_PORT_JAVA
             text = java.read_text(encoding='utf-8')
             rows = re.search(r'ROWS = \{([^}]*)\};', text)[1]
-            java.write_text(text.replace(rows, rows + ', "laser"'), encoding='utf-8')
+            java.write_text(text.replace(rows, rows + ', "laser"'), encoding='utf-8', newline='')
             with self.assertRaises(kits.Problem) as e:
                 kits.mod_make(d)
             self.assertIn(f'the recipe\'s rows need {len(kinds) + 1}', str(e.exception))

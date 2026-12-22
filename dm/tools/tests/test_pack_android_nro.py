@@ -62,7 +62,7 @@ class Collect(unittest.TestCase):
         (self.rom / 'title.dtz').write_bytes(zlib.compress(b'prefix' + nro(tag=b'y') + self.body))
         got = self.collect()
         self.assertEqual(list(got), ['nro0']); self.assertEqual(got['nro0'].read_bytes(), self.body)
-        self.assertIn('zlib title.dtz+0x106', (self.work / 'android-nro/nro.tsv').read_text())
+        self.assertIn('zlib title.dtz+0x106', (self.work / 'android-nro/nro.tsv').read_text(encoding='utf-8'))
 
     def test_optional_nro_absent_does_not_fail(self):
         # game.tsv nro_optional: a registered hash no file holds (Nintendo 64's l-classics-app.nrr) is not required; any other missing hash still fails
@@ -109,7 +109,7 @@ class Collect(unittest.TestCase):
         (self.work / 'android-nro.key').unlink()   # stopped after nro_collect.py wrote its files, before the marker
         self.assertIsNone(pack_android.collected_nros(self.work), 'a collection without its key is not used')
         (self.work / 'android-nro' / 'stale.nro').write_bytes(b'old')
-        (self.work / 'android-nro.partial').mkdir(); (self.work / 'android-nro.partial' / 'nro.tsv').write_text('# old\n')   # left by the earlier rename
+        (self.work / 'android-nro.partial').mkdir(); (self.work / 'android-nro.partial' / 'nro.tsv').write_text('# old\n', encoding='utf-8', newline='')   # left by the earlier rename
         self.assertEqual(list(self.collect()), ['nro0'])
         self.assertFalse((self.work / 'android-nro' / 'stale.nro').exists()); self.assertFalse((self.work / 'android-nro.partial').exists())
         self.assertTrue((self.work / 'android-nro.key').is_file())
@@ -124,12 +124,12 @@ class Manifest(unittest.TestCase):
     def test_placed_and_checked(self):
         with tempfile.TemporaryDirectory() as d:
             coll, out = Path(d) / 'coll', Path(d) / 'pack'; coll.mkdir(); out.mkdir()
-            (coll / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\nnro0\t' + 'ab' * 32 + '\t256\tgame.nrr\tloose mod.nro\nrefused\t' + 'cd' * 32 + '\t9\tgame.nrr\tloose eos.nro (EOS)\n')
+            (coll / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\nnro0\t' + 'ab' * 32 + '\t256\tgame.nrr\tloose mod.nro\nrefused\t' + 'cd' * 32 + '\t9\tgame.nrr\tloose eos.nro (EOS)\n', encoding='utf-8', newline='')
             pack_android.place_nros(coll, out)
-            self.assertEqual((out / 'nro.tsv').read_text(), (coll / 'nro.tsv').read_text())
+            self.assertEqual((out / 'nro.tsv').read_text(encoding='utf-8'), (coll / 'nro.tsv').read_text(encoding='utf-8'))
             self.assertEqual(pack_android.pack_nros(out), ['nro0'], 'a refused row has no files')
             self.assertEqual(pack_android.unfinished_nros(out), ['nro0 (nro0.patched.bin and nro0.android.key missing)'])
-            (out / 'nro0.patched.bin').write_bytes(b'x'); (out / 'nro0.android.key').write_text('k\n')
+            (out / 'nro0.patched.bin').write_bytes(b'x'); (out / 'nro0.android.key').write_text('k\n', encoding='utf-8', newline='')
             self.assertEqual(pack_android.unfinished_nros(out), [])
             pack_android.place_nros(None, out)
             self.assertFalse((out / 'nro.tsv').exists(), 'a game without NROs leaves no manifest behind')
@@ -140,25 +140,25 @@ class Manifest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             work, out = Path(d) / 'work', Path(d) / 'pack'; (work / 'android-nro').mkdir(parents=True); out.mkdir()
             row = 'refused\t' + 'cd' * 32 + '\t9\tgame.nrr\tloose eos.nro (EOS)'
-            (work / 'android-nro' / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\n' + row + '\n'); (work / 'android-nro.key').write_text('k\n')
+            (work / 'android-nro' / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\n' + row + '\n', encoding='utf-8', newline=''); (work / 'android-nro.key').write_text('k\n', encoding='utf-8', newline='')
             self.assertEqual(pack_android.pack_nros(work / 'android-nro'), [], 'no NRO files')
             coll = pack_android.nro_manifest(work, {})
             self.assertEqual(coll, work / 'android-nro')
             pack_android.place_nros(coll, out)
-            self.assertIn(row, (out / 'nro.tsv').read_text().splitlines())
+            self.assertIn(row, (out / 'nro.tsv').read_text(encoding='utf-8').splitlines())
             self.assertEqual(pack_android.unfinished_nros(out), [], 'a refused row needs no rewrite')
             pack_android.place_nros(coll, out, ['mnro0\t' + 'ef' * 32 + '\t256\tmod\tplugin.nro'])
-            self.assertEqual((out / 'nro.tsv').read_text().splitlines()[1:], [row, 'mnro0\t' + 'ef' * 32 + '\t256\tmod\tplugin.nro'], 'the mods\' rows after it')
+            self.assertEqual((out / 'nro.tsv').read_text(encoding='utf-8').splitlines()[1:], [row, 'mnro0\t' + 'ef' * 32 + '\t256\tmod\tplugin.nro'], 'the mods\' rows after it')
 
     def test_no_collection_no_manifest(self):
         """A game without NRRs (no collection) gets no nro.tsv, and one left by an earlier pack is removed"""
         with tempfile.TemporaryDirectory() as d:
             work, out = Path(d) / 'work', Path(d) / 'pack'; out.mkdir()
-            (out / 'nro.tsv').write_text('# old\nrefused\t' + 'cd' * 32 + '\t9\tgame.nrr\tx\n')
+            (out / 'nro.tsv').write_text('# old\nrefused\t' + 'cd' * 32 + '\t9\tgame.nrr\tx\n', encoding='utf-8', newline='')
             self.assertIsNone(pack_android.nro_manifest(work, {}))
             pack_android.place_nros(pack_android.nro_manifest(work, {}), out)
             self.assertFalse((out / 'nro.tsv').exists())
-            (work / 'android-nro').mkdir(parents=True); (work / 'android-nro' / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\n\n'); (work / 'android-nro.key').write_text('k\n')
+            (work / 'android-nro').mkdir(parents=True); (work / 'android-nro' / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\n\n', encoding='utf-8', newline=''); (work / 'android-nro.key').write_text('k\n', encoding='utf-8', newline='')
             self.assertIsNone(pack_android.nro_manifest(work, {}), 'a collection that lists nothing is not placed')
 
     def test_nro_text_size(self):
@@ -172,7 +172,7 @@ class Split(unittest.TestCase):
     def split_env(self, with_nros):
         with tempfile.TemporaryDirectory() as d:
             work = Path(d) / 'work'; (work / 'android-nro').mkdir(parents=True)
-            if with_nros: (work / 'android-nro' / 'nro.tsv').write_text('# name\n'); (work / 'android-nro.key').write_text('k\n')
+            if with_nros: (work / 'android-nro' / 'nro.tsv').write_text('# name\n', encoding='utf-8', newline=''); (work / 'android-nro.key').write_text('k\n', encoding='utf-8', newline='')
             seen = {}
             def run(argv, env=None, **kw): seen.update(env or {}); return mock.Mock(returncode=1)
             a = mock.Mock(shader_python=None); g = mock.Mock(id='0400D4201C6EA000', dir=Path(d) / 'profile')

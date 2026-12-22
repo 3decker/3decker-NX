@@ -5,6 +5,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 MOD_STORE = REPO / 'android/app/src/main/java/dev/peanuts/mods/ModStore.java'
@@ -63,8 +67,8 @@ public final class ModStoreVariantTest {
         }
     }
 }
-''')
-        subprocess.run(['javac', '-d', str(cls.classes), str(MOD_STORE), str(runner)], check=True, capture_output=True, text=True)
+''', encoding='utf-8', newline='')
+        javarun.run(['javac', '-d', str(cls.classes), str(MOD_STORE), str(runner)], check=True, capture_output=True, text=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -75,7 +79,7 @@ public final class ModStoreVariantTest {
         self.title = '0100000011D90000'
 
     def run_cmd(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModStoreVariantTest',
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModStoreVariantTest',
                              str(self.mods_root), self.title, *args], check=True, capture_output=True, text=True)
         return r.stdout.strip()
 

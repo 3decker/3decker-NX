@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/tools')); sys.path.insert(0, str(REPO / 'dm/games'))
@@ -22,7 +23,7 @@ SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
 PRESENT = REPO / 'dm/gfx/vk_android/vka_present.c'
 TRAILS = '01007A2027548000'
 OPTION = 'DM_VK_PRESENT_TL_NO_PREWAIT'
-STUB = 'package dev.nxnative.android;\npublic final class BuildConfig {\n    public static final String NX_PROFILES = "";\n}\n'
+STUB = 'package dev.nxnative.android;\npublic final class BuildConfig {\n    public static final String NX_PROFILES = "";\n    public static final String NX_FLAVOR = "standard";   // 3DECKER-NX: Readiness reads the APK flavor\n}\n'
 MAIN = '''package dev.nxnative.android;
 import java.util.*;
 public final class PrewaitProbe {
@@ -83,13 +84,13 @@ class Equivalence(unittest.TestCase):
     def recommended(self, column):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); (d / 'stub').mkdir()
-            (d / 'stub/BuildConfig.java').write_text(STUB); (d / 'PrewaitProbe.java').write_text(MAIN)
+            (d / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline=''); (d / 'PrewaitProbe.java').write_text(MAIN, encoding='utf-8', newline='')
             srcs = [SRC / f'{n}.java' for n in ('Recommend', 'Readiness', 'Profile')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
-            r = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(d / 'PrewaitProbe.java'), str(d / 'stub/BuildConfig.java')],
+            r = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(d / 'PrewaitProbe.java'), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             args = [';'.join(f'{k}={v}' for k, v in f.items()) for _, f in DRIVERS]
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.PrewaitProbe', column, *args], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.PrewaitProbe', column, *args], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             return [v == 'on' for v in r.stdout.split()]
 

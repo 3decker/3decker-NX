@@ -74,9 +74,9 @@ class ModShaders(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix='mod_shaders_')); self.addCleanup(shutil.rmtree, self.tmp, True)
         self.prof = self.tmp / 'profiles' / GAME; self.prof.mkdir(parents=True)
-        (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\nshader_groups\t/Course/=course\nshader_note\tTest shaders\n', encoding='utf-8')
-        for t in ms.TABLES + ('vk_delta.tsv', 'shader_seen.tsv'): (self.prof / t).write_text('# the game\'s own\n', encoding='utf-8')
-        (self.prof / 'bf_want.tsv').write_text('0000000000000001\n', encoding='utf-8')
+        (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\nshader_groups\t/Course/=course\nshader_note\tTest shaders\n', encoding='utf-8', newline='')
+        for t in ms.TABLES + ('vk_delta.tsv', 'shader_seen.tsv'): (self.prof / t).write_text('# the game\'s own\n', encoding='utf-8', newline='')
+        (self.prof / 'bf_want.tsv').write_text('0000000000000001\n', encoding='utf-8', newline='')
         self.rom = self.tmp / 'romfs'
         self.write('Course/A/course_model.szs', sarc([(b'model.bfres', bnsh(vs(1), ps(1)))]))   # a track of the mod's: both new
         self.write('Course/B/course_model.szs', sarc([(b'model.bfres', bnsh(vs(2), ps(2)))]))   # one the game has

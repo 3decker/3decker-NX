@@ -58,7 +58,7 @@ class SpecFreeze(unittest.TestCase):
         cc = shutil.which('cc') or shutil.which('clang')
         if not cc: raise unittest.SkipTest('no C compiler')
         cls.d = tempfile.TemporaryDirectory(); d = Path(cls.d.name)
-        (d / 'm.c').write_text(MAIN)
+        (d / 'm.c').write_text(MAIN, encoding='utf-8', newline='')
         r = subprocess.run([cc, '-std=c11', '-O1', '-I', str(SRC.parent), str(SRC), str(d / 'm.c'), '-o', str(d / 'freeze')], capture_output=True, text=True)
         if r.returncode: raise AssertionError(r.stderr)
         cls.exe = d / 'freeze'

@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -42,16 +43,16 @@ class Wiring(unittest.TestCase):
 class Table(unittest.TestCase):
     def test_table_on_the_jvm(self):
         with tempfile.TemporaryDirectory(prefix='advanced_') as t:
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdvancedTable.java'), str(TEST)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.nxnative.android.AdvancedTableJvmTest', str(REPO / 'peanuts-docs/reference/advanced_settings.tsv'), str(REPO / 'peanuts-docs/reference/env_switches.tsv')],
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdvancedTable.java'), str(TEST)], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', t, 'dev.nxnative.android.AdvancedTableJvmTest', str(REPO / 'peanuts-docs/reference/advanced_settings.tsv'), str(REPO / 'peanuts-docs/reference/env_switches.tsv')],
                                capture_output=True, text=True)
             self.assertEqual(r.stdout.strip(), 'ok', r.stdout + r.stderr)
 
     def test_own_lines_on_the_jvm(self):
         with tempfile.TemporaryDirectory(prefix='ownenv_') as t:
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdvancedTable.java'), str(BUILD / 'OwnEnv.java'),
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdvancedTable.java'), str(BUILD / 'OwnEnv.java'),
                             str(TEST.with_name('OwnEnvJvmTest.java'))], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.nxnative.android.OwnEnvJvmTest'], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', t, 'dev.nxnative.android.OwnEnvJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.stdout.strip(), 'ok', r.stdout + r.stderr)
 
 

@@ -63,8 +63,8 @@ class Credits(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / 'peanuts').mkdir()
-            (root / 'peanuts/games.json').write_text('{"games": []}', encoding='utf-8')
-            (root / 'peanuts/contributors.tsv').write_text('other\tRole\t\tKeeper\t\nother\tApp\tThing\tDoes it.\t#1\nthird\tApp\t\tHelps.\t\n', encoding='utf-8')
+            (root / 'peanuts/games.json').write_text('{"games": []}', encoding='utf-8', newline='')
+            (root / 'peanuts/contributors.tsv').write_text('other\tRole\t\tKeeper\t\nother\tApp\tThing\tDoes it.\t#1\nthird\tApp\t\tHelps.\t\n', encoding='utf-8', newline='')
             open_, folded = credits_mod.contributors(root, fold=False), credits_mod.contributors(root)
             self.assertIn('#### [@other](https://github.com/other) | Keeper', open_)
             self.assertIn('<summary><b>@other</b> | Keeper</summary>', folded)
@@ -76,12 +76,12 @@ class Credits(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / 'peanuts').mkdir()
-            (root / 'peanuts/games.json').write_text('{"games": [{"name": "A", "contributors": ["someone"]}]}', encoding='utf-8')
-            (root / 'peanuts/contributors.tsv').write_text('# x\nother\tApp\tThing\tDoes it.\t#1\n', encoding='utf-8')
+            (root / 'peanuts/games.json').write_text('{"games": [{"name": "A", "contributors": ["someone"]}]}', encoding='utf-8', newline='')
+            (root / 'peanuts/contributors.tsv').write_text('# x\nother\tApp\tThing\tDoes it.\t#1\n', encoding='utf-8', newline='')
             with self.assertRaisesRegex(ValueError, 'someone'):
                 credits_mod.contributors(root)
             self.assertIn('| Thing | Does it. | [other](https://github.com/other) | #1 |', credits_mod.features(root))
-            (root / 'peanuts/contributors.tsv').write_text('other\n', encoding='utf-8')
+            (root / 'peanuts/contributors.tsv').write_text('other\n', encoding='utf-8', newline='')
             with self.assertRaises(ValueError):
                 credits_mod.rows(root)
 

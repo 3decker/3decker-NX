@@ -50,7 +50,7 @@ class Runner(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with tempfile.TemporaryDirectory(prefix='packrunner_') as d:
-            for name, text in TOOLS.items(): Path(d, name).write_text(text)
+            for name, text in TOOLS.items(): Path(d, name).write_text(text, encoding='utf-8', newline='')
             r = subprocess.run([sys.executable, '-c', DRIVER, runner_source(), d], capture_output=True, text=True)
             assert r.returncode == 0, r.stderr
             cls.runs = json.loads(r.stdout)

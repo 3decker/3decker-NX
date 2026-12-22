@@ -63,11 +63,11 @@ int main(void){
 class PlacedMemoryProbeTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_advertised_but_broken_maps(self):
-        source = (ROOT / 'dm/gfx/vk_android/vka_fd_alias.h').read_text()
+        source = (ROOT / 'dm/gfx/vk_android/vka_fd_alias.h').read_text(encoding='utf-8')
         usage = source[source.index('static VkBufferUsageFlags vka_guest_usage'):source.index('typedef struct')]
         with tempfile.TemporaryDirectory(prefix='peanuts-placed-') as td:
             p = Path(td)
-            (p / 'test.c').write_text(HARNESS.replace('USAGE', usage))
+            (p / 'test.c').write_text(HARNESS.replace('USAGE', usage), encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-g', '-fsanitize=address,undefined', '-I'+str(ROOT),
                             '-I'+str(ROOT / 'dm/third_party/vulkan-headers/include'), str(p / 'test.c'), '-o', str(p / 'test')], check=True)
             subprocess.run([str(p / 'test')], check=True)

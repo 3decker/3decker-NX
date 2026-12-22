@@ -23,11 +23,11 @@ def header(rows=None, title=ID):
         env = dict(os.environ)
         if rows is not None:
             Path(d, title).mkdir()
-            (Path(d, title) / 'game.tsv').write_text(TSV + rows)
+            (Path(d, title) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
             env['DM_GAMES_DIR'] = d
         out = Path(d, 'game.h')
         r = subprocess.run([sys.executable, str(GAME), 'header', title, str(out)], env=env, capture_output=True, text=True)
-        lines = [ln.split('#')[1].split('  ')[0].strip() for ln in out.read_text().splitlines() if 'GPU_TS' in ln] if out.exists() else []
+        lines = [ln.split('#')[1].split('  ')[0].strip() for ln in out.read_text(encoding='utf-8').splitlines() if 'GPU_TS' in ln] if out.exists() else []
     return r.returncode, (r.stderr + r.stdout).strip(), lines
 
 
@@ -53,7 +53,7 @@ class GameKey(unittest.TestCase):
 class HostDefault(unittest.TestCase):
     def test_the_replay_uses_the_rule(self):
         for f in ('dm/gfx/vk_android/vka_exec.c',):
-            src = (ROOT / f).read_text()
+            src = (ROOT / f).read_text(encoding='utf-8')
             self.assertIn('#include', src)
             self.assertIn('nvn_gpu_ts_segment(getenv("DM_NVN_GPU_TS"), DM_GAME_GPU_TS_SEGMENT', src, f)
             self.assertNotIn('!strcmp(e, "segment") : DM_GAME_GPU_TS_SEGMENT', src, f)
@@ -63,15 +63,15 @@ class HostDefault(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             c = Path(d, 't.c')
             c.write_text(f'#include "{h}"\n#include <stdio.h>\nint main(void) {{ int f = -1, s = nvn_gpu_ts_segment(0, 0, &f); printf("%d %d %d %d %d\\n", s, f, '
-                         'nvn_gpu_ts_segment(0, 2, 0), nvn_gpu_ts_segment("submission", 1, 0), nvn_gpu_ts_segment("segment", 2, 0)); return 0; }\n')
+                         'nvn_gpu_ts_segment(0, 2, 0), nvn_gpu_ts_segment("submission", 1, 0), nvn_gpu_ts_segment("segment", 2, 0)); return 0; }\n', encoding='utf-8', newline='')
             cc = os.environ.get('CC', 'cc')
             r = subprocess.run([cc, '-std=c11', '-o', str(Path(d, 't')), str(c)], capture_output=True, text=True)
             if r.returncode: self.skipTest(f'no C compiler: {r.stderr[:200]}')
             self.assertEqual(subprocess.run([str(Path(d, 't'))], capture_output=True, text=True).stdout.split(), ['1', '0', '0', '0', '1'])
 
     def test_launcher_default(self):
-        self.assertIn("rs[0].size() < 2 ? 'segment'", (ROOT / 'android/app/build.gradle').read_text())
-        self.assertIn('String gpuTs = "segment";', (ROOT / 'android/app/src/main/java/dev/nxnative/android/Profile.java').read_text())
+        self.assertIn("rs[0].size() < 2 ? 'segment'", (ROOT / 'android/app/build.gradle').read_text(encoding='utf-8'))
+        self.assertIn('String gpuTs = "segment";', (ROOT / 'android/app/src/main/java/dev/nxnative/android/Profile.java').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

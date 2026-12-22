@@ -50,7 +50,7 @@ class Header(Base):
 
     def test_stale_rewritten(self):
         want = nsp.chain_of(REPO)
-        self.h.write_text('#define DMSH_CHAIN "000000000000"\n')
+        self.h.write_text('#define DMSH_CHAIN "000000000000"\n', encoding='utf-8', newline='')
         self.header()
         self.assertEqual(nsp.chain_of(self.repo), want)
         self.assertEqual(len(self.said), 1); self.assertIn('held 000000000000', self.said[0])
@@ -74,14 +74,14 @@ class Tables(Base):
     def setUp(self):
         super().setUp()
         self.sh = self.tmp / 'shader'; self.lib = self.sh / 'cache' / f'b-{self.CHAIN}'; self.lib.mkdir(parents=True)
-        (self.lib / 'inputs.tsv').write_text(f'# stamp\ngame\t010014E00DB56000\ninputs\t{self.INPUTS}\n')
+        (self.lib / 'inputs.tsv').write_text(f'# stamp\ngame\t010014E00DB56000\ninputs\t{self.INPUTS}\n', encoding='utf-8', newline='')
         self.g = types.SimpleNamespace(table=lambda n: self.tmp / n)
         self.ran = []
         cm = mock.patch.object(nsp, 'run', lambda cmd, log, env=None: self.ran.append(Path(cmd[1]).name)); cm.__enter__(); self.addCleanup(cm.__exit__, None, None, None)
 
     def tables(self, c1, cb):   # each a header line's "b-<chain> inputs <digest>" part (or any text), None for a missing table
         for n, head in (('c1_full.tsv', c1), ('cb_extent.tsv', cb)):
-            if head: (self.tmp / n).write_text(f'# chain {head} 2026-10-23T00:00:00+00:00\n')
+            if head: (self.tmp / n).write_text(f'# chain {head} 2026-10-23T00:00:00+00:00\n', encoding='utf-8', newline='')
         return nsp.chain_tables(sys.executable, REPO, self.sh, {}, self.tmp / 'logs', self.g, self.CHAIN)
 
     def current(self): return f'b-{self.CHAIN} inputs {self.INPUTS}'
@@ -117,7 +117,7 @@ class Tables(Base):
         self.assertEqual(self.ran, [])
 
     def test_not_profile_inputs(self):   # the steps' reuse keys leave out what the iOS shader step makes, and the rewriter's patches (the rewrite step's own key)
-        for n in ('game.tsv', 'shader_map.tsv', 'c1_full.tsv', 'cb_extent.tsv', 'patches.py'): (self.tmp / n).write_text('')
+        for n in ('game.tsv', 'shader_map.tsv', 'c1_full.tsv', 'cb_extent.tsv', 'patches.py'): (self.tmp / n).write_text('', encoding='utf-8', newline='')
         self.assertEqual([p.name for p in nsp.profile_files(types.SimpleNamespace(dir=self.tmp))], ['game.tsv', 'shader_map.tsv'])
 
 
@@ -125,14 +125,14 @@ class TableTools(unittest.TestCase):
     def test_appledouble_files_are_not_shaders(self):   # macOS writes a binary ._<name> beside each file on an exFAT / FAT drive; c1_guard.py read ._<key>_b.metal as UTF-8 and stopped
         lib = Path(tempfile.mkdtemp()) / 'b-0123456789ab'; lib.mkdir(); self.addCleanup(shutil.rmtree, lib.parent)
         key = '00112233aabbccdd'
-        (lib / f'{key}_b.metal').write_text('fragment float4 main0(constant cb& fp_c1) { int _5 = in.v; return (fp_c1)._m0[_5]; }\n')
-        (lib / f'{key}_b.json').write_text(json.dumps({'bindings': [{'kind': 'cbuf', 'reg': 0, 'msl_name': 'fp_c1'}]}))
+        (lib / f'{key}_b.metal').write_text('fragment float4 main0(constant cb& fp_c1) { int _5 = in.v; return (fp_c1)._m0[_5]; }\n', encoding='utf-8', newline='')
+        (lib / f'{key}_b.json').write_text(json.dumps({'bindings': [{'kind': 'cbuf', 'reg': 0, 'msl_name': 'fp_c1'}]}), encoding='utf-8', newline='')
         for n in (f'{key}_b.metal', f'{key}_b.json', 'inputs.tsv'): (lib / ('._' + n)).write_bytes(b'\0\x05\x16\x07\0\x02\0\0' + b'\xa0' * 4088)   # not UTF-8, not JSON
         for tool, table in (('c1_guard.py', 'c1_full.tsv'), ('cb_extent.py', 'cb_extent.tsv')):
             with self.subTest(tool=tool):
                 r = subprocess.run([sys.executable, REPO / 'dm/gfx/tools' / tool, lib, lib.parent / table], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual((lib.parent / 'c1_full.tsv').read_text().splitlines()[1:], [key])   # the shader itself is still checked
+        self.assertEqual((lib.parent / 'c1_full.tsv').read_text(encoding='utf-8').splitlines()[1:], [key])   # the shader itself is still checked
 
 
 if __name__ == '__main__':

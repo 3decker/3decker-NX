@@ -18,6 +18,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / 'android/app/src'
@@ -141,9 +145,9 @@ class Sources(unittest.TestCase):
 class Jvm(unittest.TestCase):
     def run_test(self, cls, srcs):
         with tempfile.TemporaryDirectory() as d:
-            c = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
+            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', d, cls], capture_output=True, text=True, timeout=300)
+            r = javarun.run(['java', '-cp', d, cls], capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
             self.assertEqual(r.stdout.strip(), 'ok')
 

@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -86,14 +87,16 @@ class ReadinessJvm(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.classes = Path(cls.tmp.name) / 'classes'
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', str(cls.classes), str(SRC / 'Readiness.java'), str(ONLINE_ENV), str(TEST)], check=True, capture_output=True, text=True)   # PEANUTS: OnlineEnv (gameEnv leaves online play's keys out)
+        stub = Path(cls.tmp.name) / 'BuildConfig.java'   # 3DECKER-NX: Readiness reads BuildConfig.NX_FLAVOR (the Legacy / Mali rows), as test_android_known_drivers.py
+        stub.write_text('package dev.nxnative.android;\npublic final class BuildConfig { public static final String NX_FLAVOR = "standard"; }\n', encoding='utf-8', newline='')
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-d', str(cls.classes), str(SRC / 'Readiness.java'), str(ONLINE_ENV), str(TEST), str(stub)], check=True, capture_output=True, text=True)   # PEANUTS: OnlineEnv (gameEnv leaves online play's keys out)
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def java(self, *args):
-        return subprocess.run(['java', '-cp', str(self.classes), 'dev.nxnative.android.ReadinessJvmTest', *map(str, args)], capture_output=True, text=True)
+        return javarun.run(['java', '-cp', str(self.classes), 'dev.nxnative.android.ReadinessJvmTest', *map(str, args)], capture_output=True, text=True)
 
     def test_decisions(self):
         r = self.java()

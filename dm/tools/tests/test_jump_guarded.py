@@ -41,7 +41,7 @@ class Recognizer(unittest.TestCase):
     def setUp(self):
         self.img = bytearray(0x4000)
         self.scope: dict[str, Any] = dict(re=re, struct=struct, IMG=self.img, tabjumps={}, jumps={})
-        tree = ast.parse((TOOLS / 'patch_nso.py').read_text())
+        tree = ast.parse((TOOLS / 'patch_nso.py').read_text(encoding='utf-8'))
         names = {'num', 'copied_base', 'jump_offsets', 'check_before_copy', 'table_base', 'table_cands', 'forward_table_base', 'jump_guarded_tail'}
         exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[]), str(TOOLS / 'patch_nso.py'), 'exec'), self.scope)
 
@@ -203,7 +203,7 @@ class Driver(unittest.TestCase):
             run = subprocess.run([sys.executable, str(TOOLS / 'patch_nso.py'), str(src), tmp, 'nro0'],
                                  env=os.environ | {'DM_GAME': '010015100B514000', 'DM_REWRITE_J': str(jobs)}, capture_output=True, text=True, timeout=300)
             path = Path(tmp) / 'nro0.sites.tsv'
-            rows = [line.split('\t') for line in path.read_text().splitlines()] if path.exists() else []
+            rows = [line.split('\t') for line in path.read_text(encoding='utf-8').splitlines()] if path.exists() else []
         return run, [[int(t, 0) for t in row[2].split()] for row in rows if row[1] == 'T']
 
     def test_exact_target_set_and_older_matches_kept(self):

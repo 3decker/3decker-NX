@@ -37,7 +37,7 @@ class SplitReuse(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix='pnsplit_')); self.addCleanup(lambda: shutil.rmtree(self.tmp, ignore_errors=True))
         self.reuse = self.tmp / 'reuse'
         self.prof = self.tmp / 'profiles' / GAME; self.prof.mkdir(parents=True)
-        (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\nbuild\tv0\t1.0.0\tmain={BUILD.hex()}\nshader_groups\t/Shader/=shader\nshader_note\tTest shaders\n')
+        (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\nbuild\tv0\t1.0.0\tmain={BUILD.hex()}\nshader_groups\t/Shader/=shader\nshader_note\tTest shaders\n', encoding='utf-8', newline='')
         self.files = {'Shader/a.bnsh': bnsh(vs(1), ps(1)), 'Shader/pack.sarc': sarc([(b'b.bnsh', bnsh(vs(2), ps(2)))])}
         self.files.update({f'Model/m{i:02}.bin': b'no shaders here %d' % i for i in range(MODELS)})
         self.n = 0
@@ -186,7 +186,7 @@ class SplitReuse(unittest.TestCase):
                 nup = self.nup(files)
                 after, line, _ = self.split(nup, f'after{n}')
                 ref, _, _ = self.split(nup, f'ref{n}', reuse=False)
-                self.assertIn(f'/{index}#NLG0:', (ref / 'shader_map.tsv').read_text())   # the reader took it
+                self.assertIn(f'/{index}#NLG0:', (ref / 'shader_map.tsv').read_text(encoding='utf-8'))   # the reader took it
                 self.same(after, ref)
                 self.assertEqual(self.kept(line), 0)
 
@@ -244,13 +244,13 @@ class SplitReuse(unittest.TestCase):
         try:
             parts = [split_reuse.Context(None, {}, None, None, [], pickle.Unpickler).part]
             copy = self.tmp / 'mod' / 'split_reuse.py'; copy.parent.mkdir()
-            copy.write_text((REPO / 'dm/peanuts/reuse/split_reuse.py').read_text(encoding='utf-8') + '\n# another rule\n', encoding='utf-8')
+            copy.write_text((REPO / 'dm/peanuts/reuse/split_reuse.py').read_text(encoding='utf-8') + '\n# another rule\n', encoding='utf-8', newline='')
             import importlib.util
             spec = importlib.util.spec_from_file_location('split_reuse_changed', copy)
             changed = importlib.util.module_from_spec(spec); spec.loader.exec_module(changed)
             parts.append(changed.Context(None, {}, None, None, [], pickle.Unpickler).part)
             fake = self.tmp / 'yaz0'; fake.mkdir()
-            (fake / '_nxyaz0.py').write_text('def decode(s): return None\n')
+            (fake / '_nxyaz0.py').write_text('def decode(s): return None\n', encoding='utf-8', newline='')
             sys.path.insert(0, str(fake))
             try: parts.append(split_reuse.Context(None, {}, None, None, [], pickle.Unpickler).part)
             finally: sys.path.remove(str(fake))
@@ -261,14 +261,14 @@ class SplitReuse(unittest.TestCase):
         # a size-prefixed container (HAL's .cmp: shader_split.py unsized) whose LZ4 frame the decoder could not open this once (no memory): the file is
         # unreadable for this split, never a result to keep, and the next split reads its shaders. The stand-in lz4 undoes a XOR, or fails as asked
         fake = self.tmp / 'fake' / 'lz4'; fake.mkdir(parents=True)
-        (fake / '__init__.py').write_text('')
+        (fake / '__init__.py').write_text('', encoding='utf-8', newline='')
         (fake / 'frame.py').write_text("import os\n"
                                        "def decompress(f):\n"
                                        "    if os.environ.get('FAKE_LZ4_FAIL') == '1': raise MemoryError('the decoder could not allocate its output')\n"
                                        "    return bytes(b ^ 0x5A for b in f[7:])\n"
                                        "class LZ4FrameDecompressor:   # unsized decodes with a bound, through this\n"
                                        "    eof = True\n"
-                                       "    def decompress(self, f, max_length=-1): return decompress(f)[:max_length if max_length >= 0 else None]\n")
+                                       "    def decompress(self, f, max_length=-1): return decompress(f)[:max_length if max_length >= 0 else None]\n", encoding='utf-8', newline='')
         payload = bnsh(vs(7), ps(7))
         files = dict(self.files, **{'Shader/z.cmp': struct.pack('<I', len(payload)) + bytes.fromhex('04224d18404000') + bytes(b ^ 0x5A for b in payload)})
         nup = self.nup(files)

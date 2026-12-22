@@ -6,7 +6,7 @@ from a32 import ctx   # noqa: E402
 
 class CtxHeader(unittest.TestCase):
     def test_current(self):
-        with open(os.path.join(os.path.dirname(__file__), '..', '..', 'host', 'a32', 'a32_ctx.h')) as f:
+        with open(os.path.join(os.path.dirname(__file__), '..', '..', 'host', 'a32', 'a32_ctx.h'), encoding='utf-8') as f:
             self.assertEqual(f.read(), ctx.c_header())
 
     def test_every_offset_is_asserted(self):

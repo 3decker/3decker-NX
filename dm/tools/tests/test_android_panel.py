@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -35,12 +36,12 @@ def rows(text):
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class PanelJvm(unittest.TestCase):
     def compiled(self, d):
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, SRC), str(TEST)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, SRC), str(TEST)], check=True, capture_output=True, text=True)
 
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
             self.compiled(d)
-            r = subprocess.run(['java', '-cp', d, 'dev.nxnative.android.PanelJvmTest'], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.PanelJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
@@ -48,9 +49,9 @@ class PanelJvm(unittest.TestCase):
     def test_same_rect_as_present(self):
         with tempfile.TemporaryDirectory() as d:
             self.compiled(d)
-            j = subprocess.run(['java', '-cp', d, 'dev.nxnative.android.PanelJvmTest', 'grid'], capture_output=True, text=True, check=True).stdout
+            j = javarun.run(['java', '-cp', d, 'dev.nxnative.android.PanelJvmTest', 'grid'], capture_output=True, text=True, check=True).stdout
             c_src = Path(d) / 'grid.c'
-            c_src.write_text(C_GRID)
+            c_src.write_text(C_GRID, encoding='utf-8', newline='')
             exe = Path(d) / 'grid'
             assert CC is not None   # PEANUTS(upstream-candidate): the compiler-gated fixture needs its executable.
             subprocess.run([CC, '-std=c11', '-I', str(FIT.parent), '-o', str(exe), str(c_src)], check=True, capture_output=True, text=True)

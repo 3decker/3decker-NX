@@ -4,6 +4,10 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -12,7 +16,7 @@ class RunningDisplay(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'JDK required')
     def test_running_policy_window_changes_and_ui_fg_release(self):
         java = ROOT / 'android/app/src/main/java'
-        lsfg = (java / 'dev/nxnative/android/Lsfg.java').read_text()
+        lsfg = (java / 'dev/nxnative/android/Lsfg.java').read_text(encoding='utf-8')
         push = lsfg[lsfg.index('    static void push(Context c, String titleId) {'):lsfg.rfind('\n}')]
         sources = {
             'android/content/Context.java': 'package android.content; public class Context {public boolean enabled;}',
@@ -264,15 +268,15 @@ public class DisplayTest {
             for name, content in sources.items():
                 path = Path(td) / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(content)
+                path.write_text(content, encoding='utf-8', newline='')
                 paths.append(str(path))
             paths += [str(java / 'dev/peanuts/display' / name) for name in ('RunningDisplayMode.java', 'RunningDisplayPolicy.java')]
-            subprocess.run(['javac', '-d', td, *paths], check=True)
-            subprocess.run(['java', '-cp', td, 'dev.nxnative.android.DisplayTest'], check=True)
+            javarun.run(['javac', '-d', td, *paths], check=True)
+            javarun.run(['java', '-cp', td, 'dev.nxnative.android.DisplayTest'], check=True)
 
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_requested_frame_generation_state_precedes_rendering(self):
-        text = (ROOT / 'dm/gfx/vk_android/vka_framegen.c').read_text()
+        text = (ROOT / 'dm/gfx/vk_android/vka_framegen.c').read_text(encoding='utf-8')
         init = text[text.index('static void settings_init(void) {'):text.index('// PEANUTS: let window display policy')]
         requested = text[text.index('int nxhost_framegen_enabled(void) {'):text.index('void nxhost_framegen_set(')]
         setter = text[text.index('void nxhost_framegen_set('):text.index('int nxhost_framegen_status(')]
@@ -364,7 +368,7 @@ int main(void) {
     def run_c(self, harness):
         with tempfile.TemporaryDirectory(prefix='running-display-fg-') as td:
             source, exe = Path(td) / 'requested.c', Path(td) / 'requested'
-            source.write_text(harness)
+            source.write_text(harness, encoding='utf-8', newline='')
             compiled = subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-I', str(ROOT / 'dm/third_party/vulkan-headers/include'),
                                        str(source), '-o', str(exe)], capture_output=True, text=True)
             self.assertEqual(compiled.returncode, 0, compiled.stderr)

@@ -23,7 +23,9 @@ class FrameGenerationPerGame(unittest.TestCase):
     def test_every_reader_names_the_game(self):
         game = read('GameActivity.java')
         self.assertIn('Lsfg.env(this, id, env);', game)
-        self.assertIn('Lsfg.on(this, id)', game)
+        self.assertIn('Lsfg.launchNote(this, id)', game)   # the launch log line reads the game's value (d730aae77)
+        self.assertIn('boolean on = on(c, titleId);', read('Lsfg.java').split('static String launchNote(Context c, String titleId) {', 1)[1][:200])
+        self.assertIn('!Lsfg.on(this, titleId())', game)   # the experimental notice (b179f8ffe)
         self.assertIn('!Lsfg.on(act, titleId())', game)
         self.assertNotIn('Lsfg.on(this)', game)
         self.assertNotIn('Lsfg.on(act)', game)

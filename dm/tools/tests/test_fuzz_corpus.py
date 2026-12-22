@@ -30,7 +30,7 @@ class Corpus(unittest.TestCase):
                 with self.subTest(harness=h, seed=name): replay(self, h, data)
 
     def test_known_rows_name_corpus_inputs(self):
-        rows = [line.split('\t') for line in fuzzlib.KNOWN.read_text().splitlines() if line.strip() and not line.startswith('#')]
+        rows = [line.split('\t') for line in fuzzlib.KNOWN.read_text(encoding='utf-8').splitlines() if line.strip() and not line.startswith('#')]
         for row in rows:
             with self.subTest(row=row[:3]):
                 self.assertEqual(len(row), 5, 'harness, signature pattern, corpus files, issue, what')

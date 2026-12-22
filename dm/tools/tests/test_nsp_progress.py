@@ -75,7 +75,7 @@ class Json(unittest.TestCase):
             log = Path(tmp) / 'child.log'
             with self.assertRaisesRegex(nsp.BuildError, 'exit code 7'):
                 nsp.run([sys.executable, '-c', 'import sys; print("out"); print("err", file=sys.stderr); sys.exit(7)'], log)
-            self.assertEqual(sorted(log.read_text().split()), ['err', 'out'])
+            self.assertEqual(sorted(log.read_text(encoding='utf-8').split()), ['err', 'out'])
         es = self.events()
         self.assertEqual([e['ev'] for e in es], ['stage', 'progress', 'stage_end', 'say'])
         self.assertFalse(es[2]['ok'])
@@ -92,9 +92,9 @@ class ShadersStale(unittest.TestCase):
             if caches is None: caches = [('cache', chain_dir or 'b-OLD', ('x',), stamp)]
             for target, chain, cached, inputs in caches:
                 d = sh / target / chain; d.mkdir(parents=True)
-                for key in cached: (d / f'{key}_b.metallib').write_text('')
-                if inputs: (d / 'inputs.tsv').write_text(f'game\tg\ninputs\t{inputs}\n')
-            (Path(tmp) / 'shader_map.tsv').write_text(''.join(f'p.bin\t{i}\tvs\t{k}\tsrc\n' for i, k in enumerate(keys)))
+                for key in cached: (d / f'{key}_b.metallib').write_text('', encoding='utf-8', newline='')
+                if inputs: (d / 'inputs.tsv').write_text(f'game\tg\ninputs\t{inputs}\n', encoding='utf-8', newline='')
+            (Path(tmp) / 'shader_map.tsv').write_text(''.join(f'p.bin\t{i}\tvs\t{k}\tsrc\n' for i, k in enumerate(keys)), encoding='utf-8', newline='')
             prog = nsp.Progress(mode)
             g = mock.Mock(); g.dir = Path(tmp); g.table.side_effect = lambda name: Path(tmp) / name
             done = subprocess.CompletedProcess([], 0, stdout=f'{digest}\n', stderr='')

@@ -30,8 +30,8 @@ class Alias(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.tmp)
         prof = self.tmp / 'games' / f'{PROFILE:016X}'; prof.mkdir(parents=True)
         (prof / 'game.tsv').write_text('\n'.join([f'title_id\t{PROFILE:016X}', f'program_id\t{PROFILE:016X}', 'name\tTest Game', 'modules\tmain',
-                                                  f'build\tv0\t1.0.0\tmain={BID}', 'package\tv0', 'shader_versions\tv0', 'pad_layout\tfull']) + '\n')
-        (prof / 'shader_map.tsv').write_text('# made again from the build\n')
+                                                  f'build\tv0\t1.0.0\tmain={BID}', 'package\tv0', 'shader_versions\tv0', 'pad_layout\tfull']) + '\n', encoding='utf-8', newline='')
+        (prof / 'shader_map.tsv').write_text('# made again from the build\n', encoding='utf-8', newline='')
         for cm in (mock.patch.dict(os.environ, {'DM_GAMES_DIR': str(self.tmp / 'games')}), mock.patch.object(nsp, 'PROG', mock.Mock()), mock.patch.object(nsp, 'say', lambda m: None)):
             cm.__enter__(); self.addCleanup(cm.__exit__, None, None, None)
 

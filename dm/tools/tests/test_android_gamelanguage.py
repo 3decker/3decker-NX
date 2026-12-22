@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android/GameLanguage.java'
@@ -21,14 +22,14 @@ class GameLanguage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='gamelang_'))
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', str(cls.tmp), str(SRC), str(NACP), str(TEST)], check=True)   # PEANUTS: #639
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-d', str(cls.tmp), str(SRC), str(NACP), str(TEST)], check=True)   # PEANUTS: #639
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def run_on(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.tmp), 'dev.nxnative.android.GameLanguageJvmTest', *args], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.tmp), 'dev.nxnative.android.GameLanguageJvmTest', *args], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return [l.split('\t') for l in r.stdout.splitlines()]
 

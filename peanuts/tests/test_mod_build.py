@@ -6,6 +6,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 MOD_STORE = REPO / 'android/app/src/main/java/dev/peanuts/mods/ModStore.java'
@@ -88,8 +92,8 @@ public final class ModBuildTest {
         }
     }
 }
-''')
-        subprocess.run(['javac', '-d', str(cls.classes), str(MOD_STORE), str(MOD_BUILD), str(runner)], check=True, capture_output=True, text=True)
+''', encoding='utf-8', newline='')
+        javarun.run(['javac', '-d', str(cls.classes), str(MOD_STORE), str(MOD_BUILD), str(runner)], check=True, capture_output=True, text=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -99,7 +103,7 @@ public final class ModBuildTest {
         self.mods_dir = Path(tempfile.mkdtemp(dir=self.root, prefix='mods_'))
 
     def run_cmd(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModBuildTest', str(self.mods_dir), *args],
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModBuildTest', str(self.mods_dir), *args],
                             capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout.strip()

@@ -76,7 +76,7 @@ int main(void) {{
 '''
         with tempfile.TemporaryDirectory(prefix='ctgp-pages-') as td:
             src, exe = Path(td) / 'pages.c', Path(td) / 'pages'
-            src.write_text(harness, encoding='utf-8')
+            src.write_text(harness, encoding='utf-8', newline='')
             subprocess.run([CC, '-O1', '-Wall', '-Wno-unused-function', '-D_GNU_SOURCE', f'-I{(ROOT / "dm/host").as_posix()}', '-o', str(exe), str(src),
                             '-lpthread'], check=True)
             r = subprocess.run([str(exe)], capture_output=True, text=True)

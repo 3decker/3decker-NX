@@ -64,7 +64,7 @@ class Regress(unittest.TestCase):
             out = root / 'explicit'
             result = regress.sh([*command, 'impact', 'HEAD..HEAD', '--out', out], cwd=root, env=env)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(json.loads((out / 'impact.json').read_text())['schema'], 'nxnative-impact/1')
+            self.assertEqual(json.loads((out / 'impact.json').read_text(encoding='utf-8'))['schema'], 'nxnative-impact/1')
             self.assertTrue((out / 'impact.md').is_file())
             harness = root / 'harness'; harness.mkdir()
             result = regress.sh([*command, '--root', harness, 'impact', 'HEAD..HEAD'], cwd=root, env=env)
@@ -140,12 +140,12 @@ class Regress(unittest.TestCase):
 
     def test_hang_evidence(self):   # a hung host is asked for its state dump and sampled before the watchdog stops it
         with tempfile.TemporaryDirectory() as td:
-            cwd = Path(td); (cwd / 'ctl').write_text('shot x.png\n')
+            cwd = Path(td); (cwd / 'ctl').write_text('shot x.png\n', encoding='utf-8', newline='')
             def fake(cmd, **kw):
-                self.assertEqual(cmd[:2], ['sample', '4242']); Path(cmd[cmd.index('-file') + 1]).write_text('Call graph:\n'); return NS(returncode=0)
+                self.assertEqual(cmd[:2], ['sample', '4242']); Path(cmd[cmd.index('-file') + 1]).write_text('Call graph:\n', encoding='utf-8', newline=''); return NS(returncode=0)
             with patch.object(regress.time, 'sleep'), patch.object(regress.subprocess, 'run', fake):
                 self.assertEqual(regress.hang_evidence(NS(pid=4242), cwd), 'hang_sample.txt')
-            self.assertEqual((cwd / 'ctl').read_text(), 'shot x.png\ndump\n')
+            self.assertEqual((cwd / 'ctl').read_text(encoding='utf-8'), 'shot x.png\ndump\n')
             with patch.object(regress.time, 'sleep'), patch.object(regress.subprocess, 'run', side_effect=OSError):
                 self.assertIsNone(regress.hang_evidence(NS(pid=4242), cwd))
 
@@ -162,7 +162,7 @@ class Regress(unittest.TestCase):
             f = Path(td) / 'smoke.tsv'
             for row, keys in (('', ''), ('keys\t\n', ''), ('keys\t1:A,2:B\n', '1:A,2:B')):
                 with self.subTest(row=row):
-                    f.write_text('save\tnew\nsecs\t40\nquick\t35\nreach\t1200@30\n' + row)
+                    f.write_text('save\tnew\nsecs\t40\nquick\t35\nreach\t1200@30\n' + row, encoding='utf-8', newline='')
                     r = regress.read_route(f)
                     self.assertEqual(r['keys'], keys)
                     self.assertEqual(r['save'], 'new')
@@ -171,10 +171,10 @@ class Regress(unittest.TestCase):
     def test_route_android_rows_are_skipped(self):   # a phone's own values (peanuts/scripts/device_smoke.py) leave the Mac's route as it was
         with tempfile.TemporaryDirectory() as td:
             f = Path(td) / 'smoke.tsv'
-            f.write_text('save\tnew\nkeys\t1:A\nreach\t1200@30\nandroid_keys\tf900:A\nandroid_reach\t1200@60\nandroid_save\tmenu\n')
+            f.write_text('save\tnew\nkeys\t1:A\nreach\t1200@30\nandroid_keys\tf900:A\nandroid_reach\t1200@60\nandroid_save\tmenu\n', encoding='utf-8', newline='')
             r = regress.read_route(f)
             self.assertEqual((r['save'], r['keys'], r['reach']), ('new', '1:A', (1200, 30.0)))
-            f.write_text('# a phone-only route\nandroid_save\tnew\nandroid_keys\tf900:A\nandroid_reach\t1200@60\n')
+            f.write_text('# a phone-only route\nandroid_save\tnew\nandroid_keys\tf900:A\nandroid_reach\t1200@60\n', encoding='utf-8', newline='')
             self.assertIsNone(regress.read_route(f))   # no route on the Mac: the game is skipped as one without the file
 
     def test_chain_diff(self):
@@ -217,9 +217,9 @@ class Regress(unittest.TestCase):
     def test_route_capture_frame(self):
         with tempfile.TemporaryDirectory() as td:
             f = Path(td) / 'smoke.tsv'
-            f.write_text('save\tnew\nsecs\t40\n')
+            f.write_text('save\tnew\nsecs\t40\n', encoding='utf-8', newline='')
             self.assertIsNone(regress.read_route(f)['capture'])
-            f.write_text('save\tnew\nsecs\t40\ncapture\t3000\n')
+            f.write_text('save\tnew\nsecs\t40\ncapture\t3000\n', encoding='utf-8', newline='')
             self.assertEqual(regress.read_route(f)['capture'], 3000)
 
     def test_parse_replays(self):
@@ -288,7 +288,7 @@ class Regress(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); g = NS(id='game', kind='nvn', folder=root)
             out = regress.game_root(g) / 'chain/key'; out.mkdir(parents=True)
-            (out / 'manifest.json').write_text(json.dumps({'kind': 'nvn', 'interface': {'bad': []}}))
+            (out / 'manifest.json').write_text(json.dumps({'kind': 'nvn', 'interface': {'bad': []}}), encoding='utf-8', newline='')
             current = {'bad': [{'vs': 'new-pair'}]}
             with patch.object(regress, 'ROOT', root), patch.object(regress, 'chain_key', return_value=('v', 'i', 'key')), patch.object(regress, 'interface_check', return_value=current) as check:
                 manifest, _ = regress.chain_build(NS(), g, NS(tools_fp='', jobs=1))
@@ -299,10 +299,10 @@ class Regress(unittest.TestCase):
         k = '0123456789abcdef'
         def lib(td, chain='c1', compiler='x1', bindings=(0,), msl='kernel void main0() {}', pull=b'\x01'):
             d = Path(td); stamp = {'chain': chain, 'chain_metal': 'mac', 'chain_compiler': compiler}
-            (d / '_b_build.json').write_text(json.dumps([{'key': k, 'st': 'ok'}]))
-            (d / f'{k}_b.json').write_text(json.dumps({'key': k + '_b', **stamp}))
-            (d / f'{k}_bg0.json').write_text(json.dumps({'key': k + '_bg0', 'bindings': list(bindings), **stamp}))
-            (d / f'{k}_bg0.metal').write_text(msl)
+            (d / '_b_build.json').write_text(json.dumps([{'key': k, 'st': 'ok'}]), encoding='utf-8', newline='')
+            (d / f'{k}_b.json').write_text(json.dumps({'key': k + '_b', **stamp}), encoding='utf-8', newline='')
+            (d / f'{k}_bg0.json').write_text(json.dumps({'key': k + '_bg0', 'bindings': list(bindings), **stamp}), encoding='utf-8', newline='')
+            (d / f'{k}_bg0.metal').write_text(msl, encoding='utf-8', newline='')
             (d / f'{k}_bp.metallib').write_bytes(pull)   # pull variants leave only their metallib here
             return regress.nvn_manifest(d, 1)[k]['var']
         def var(**kw):
@@ -316,14 +316,14 @@ class Regress(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); g = NS(id='game', kind='nvn', folder=root)
             out = regress.game_root(g) / 'chain/key'; (out / 'b-v').mkdir(parents=True)
-            (out / 'b-v/_b_build.json').write_text('[]')
-            (out / 'manifest.json').write_text(json.dumps({'kind': 'nvn', 'shaders': {'old': {}}, 'interface': {'bad': []}}))
+            (out / 'b-v/_b_build.json').write_text('[]', encoding='utf-8', newline='')
+            (out / 'manifest.json').write_text(json.dumps({'kind': 'nvn', 'shaders': {'old': {}}, 'interface': {'bad': []}}), encoding='utf-8', newline='')
             fresh = {'k': {'st': 'ok', 'var': 'new'}}
             with patch.object(regress, 'ROOT', root), patch.object(regress, 'chain_key', return_value=('v', 'i', 'key')), \
                     patch.object(regress, 'interface_check', return_value={'bad': []}), patch.object(regress, 'nvn_manifest', return_value=fresh) as hashed:
                 manifest, _ = regress.chain_build(NS(), g, NS(tools_fp='', jobs=1))
                 self.assertEqual((manifest['shaders'], manifest['hashes']), (fresh, regress.NVN_HASHES))
-                self.assertEqual(json.loads((out / 'manifest.json').read_text())['hashes'], regress.NVN_HASHES)
+                self.assertEqual(json.loads((out / 'manifest.json').read_text(encoding='utf-8'))['hashes'], regress.NVN_HASHES)
                 regress.chain_build(NS(), g, NS(tools_fp='', jobs=1))
             hashed.assert_called_once()   # a manifest of the current hashes is reused as it is
 
@@ -356,7 +356,7 @@ class Regress(unittest.TestCase):
             with self.subTest(zero=zero, text=text), tempfile.TemporaryDirectory() as td:
                 out = Path(td)
                 def watched(cmd, env, cwd, log, *args, text=text, **kw):
-                    log.write_text(text)
+                    log.write_text(text, encoding='utf-8', newline='')
                     return dict(exit=None, hang_at_s=None, hang_sample=None, first_frame_s=1, max_frame=500, peak_mb=100, busy=False, presents=[])
                 with patch.object(regress, 'run_env', return_value=({}, None)), patch.object(regress, 'run_watched', watched):
                     run = regress.smoke_run(NS(kind='nvn', id='game', get_depth_zero=zero), None,
@@ -405,11 +405,11 @@ class Regress(unittest.TestCase):
         # A provisional profile the NSP script left from before the game's profile was added must not shadow dm/games' (it lacked OCTOPATH TRAVELER 0's tex_dyn_slots and fps_target)
         with tempfile.TemporaryDirectory() as td, patch.object(regress, 'REPO', Path(td) / 'repo'):
             root, gid = Path(td), '0123456789ABCDEF'
-            build = root / f'{gid}_build'; (build / 'profile' / gid).mkdir(parents=True); (build / 'profile' / gid / 'game.tsv').write_text('# Provisional game profile\n')
+            build = root / f'{gid}_build'; (build / 'profile' / gid).mkdir(parents=True); (build / 'profile' / gid / 'game.tsv').write_text('# Provisional game profile\n', encoding='utf-8', newline='')
             self.assertTrue(regress.Game(root, build).derived)                       # no profile in dm/games: the provisional one
-            (root / 'repo/dm/games' / gid).mkdir(parents=True); (root / 'repo/dm/games' / gid / 'game.tsv').write_text('title_id\t' + gid + '\n')
+            (root / 'repo/dm/games' / gid).mkdir(parents=True); (root / 'repo/dm/games' / gid / 'game.tsv').write_text('title_id\t' + gid + '\n', encoding='utf-8', newline='')
             self.assertFalse(regress.Game(root, build).derived)                      # a profile in dm/games: it runs, not the leftover guesses
-            (build / 'profile' / f'{gid}.derived.key').write_text('key\n')
+            (build / 'profile' / f'{gid}.derived.key').write_text('key\n', encoding='utf-8', newline='')
             self.assertTrue(regress.Game(root, build).derived)                       # derived from it for another version
 
     def test_chain_key_tracks_shader_package_and_split_pairs(self):
@@ -424,7 +424,7 @@ class Regress(unittest.TestCase):
                 original = regress.chain_key(tree, g, 'tools')[2]
                 shader.write_bytes(b'changed')
                 changed = regress.chain_key(tree, g, 'tools')[2]
-                (root / 'shader/pso_pairs.tsv').write_text('vertex\tfragment\n')
+                (root / 'shader/pso_pairs.tsv').write_text('vertex\tfragment\n', encoding='utf-8', newline='')
                 paired = regress.chain_key(tree, g, 'tools')[2]
             self.assertNotEqual(original, changed)
             self.assertNotEqual(changed, paired)
@@ -446,7 +446,7 @@ class Regress(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); save = root / 'save'; save.mkdir()
             (save / 'data').write_bytes(b'original')
-            prof = root / 'profile'; prof.mkdir(); (prof / 'game.tsv').write_text('depth_mode\tgl\n')
+            prof = root / 'profile'; prof.mkdir(); (prof / 'game.tsv').write_text('depth_mode\tgl\n', encoding='utf-8', newline='')
             art = {'host_key': 'host', 'modules_key': 'modules', 'manifest': {'key': 'chain'}, 'profile': prof}
             a = NS(env=[], tools_fp='tools', no_hud=False, runs=1, prebuild_limit=100, prebuild_hang=10)
             route = {'save': 'run', 'keys': '', 'secs': 90, 'quick': 60, 'shots': [40]}
@@ -490,14 +490,14 @@ class Regress(unittest.TestCase):
             build = folder / ('0' * 16 + '_build'); build.mkdir()
             tree = NS(path=root / 'tree', id='tree')
             source = tree.path / 'dm/games' / ('0' * 16); source.mkdir(parents=True)
-            (source / 'game.tsv').write_text('depth_mode\tgl\n')
+            (source / 'game.tsv').write_text('depth_mode\tgl\n', encoding='utf-8', newline='')
             g = regress.Game(folder, build)
             prof = g.profile_dir(tree)
             self.assertTrue(prof.is_relative_to(folder / f'{g.id}-work'))
             self.assertTrue(regress.baseline_dir(tree, g).is_relative_to(folder / f'{g.id}-work'))
-            (prof / 'c1_full.tsv').write_text('generated\n')
+            (prof / 'c1_full.tsv').write_text('generated\n', encoding='utf-8', newline='')
             self.assertFalse((source / 'c1_full.tsv').exists())
-            (source / 'game.tsv').write_text('depth_mode\tzero\n')
+            (source / 'game.tsv').write_text('depth_mode\tzero\n', encoding='utf-8', newline='')
             self.assertNotEqual(g.profile_dir(tree), prof)
             env = g.env(tree)
             self.assertEqual(env['DM_GAMES_DIR'], str(g.profile_dir(tree).parent))
@@ -534,7 +534,7 @@ class Regress(unittest.TestCase):
     def test_vk_build_records_failure_even_without_generated_shaders(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); tool = root / 'dm/gfx/tools/vk_shaders.py'; tool.parent.mkdir(parents=True)
-            tool.write_text('raise SystemExit(1)\n')
+            tool.write_text('raise SystemExit(1)\n', encoding='utf-8', newline='')
             g = NS(id='game', folder=root, build=root, kind='vk', env=lambda tree: dict(regress.os.environ), shader_roots=list)
             with patch.object(regress, 'chain_key', return_value=('version', 'inputs', 'key')):
                 manifest, _ = regress.chain_build(NS(id='tree', path=root), g, NS(tools_fp='', jobs=1, pause_lock=None))
@@ -564,7 +564,7 @@ class Validated(unittest.TestCase):
     def run_record(self, td, status, record=True, dirty=False, mode='quick', smoke=True, chain='aaaa11112222', runs=None, command='check', derived=False):
         games = Path(td) / 'dm/games'; (games / 'g1').mkdir(parents=True, exist_ok=True)
         head = Path(td) / 'dm/gfx/nvn'; head.mkdir(parents=True, exist_ok=True)
-        (head / 'dmsh_chain.h').write_text(f'#define DMSH_CHAIN "{chain}"\n')
+        (head / 'dmsh_chain.h').write_text(f'#define DMSH_CHAIN "{chain}"\n', encoding='utf-8', newline='')
         route = {'reach': (120, 5), 'shots': [4]}
         green = {'exit': None, 'max_frame': 180, 'reached': True, 'secs': 6, 'shots': {'4': {'dhash': '0123456789abcdef', 'rgb16': '00' * 768}}}
         label = 'candidate' if command == 'check' else 'baseline'
@@ -579,7 +579,7 @@ class Validated(unittest.TestCase):
         for status in ('PASS', 'CHANGED'):
             with self.subTest(status), tempfile.TemporaryDirectory() as td:
                 f = self.run_record(td, status)
-                self.assertTrue(f.read_text().startswith('# '))
+                self.assertTrue(f.read_text(encoding='utf-8').startswith('# '))
                 row = regress.read_validated(f)['quick']
                 self.assertEqual((row['chain'], row['commit'], row['machine'], row['macos']), ('aaaa11112222', '0123456789', 'Mac14,6', '26.1'))
                 self.assertRegex(row['date'], r'^\d{4}-\d\d-\d\d$')
@@ -591,14 +591,14 @@ class Validated(unittest.TestCase):
             self.run_record(td, 'PASS', mode='quick', chain='cccc55556666')
             rows = regress.read_validated(f)
             self.assertEqual((rows['quick']['chain'], rows['full']['chain']), ('cccc55556666', 'bbbb33334444'))
-            self.assertEqual(sum(1 for x in f.read_text().splitlines() if not x.startswith('#')), 2)
+            self.assertEqual(sum(1 for x in f.read_text(encoding='utf-8').splitlines() if not x.startswith('#')), 2)
 
     def test_red_leaves_the_record(self):
         for status in ('NEW-FAIL', 'REGRESSION', 'ERROR'):
             with self.subTest(status), tempfile.TemporaryDirectory() as td:
-                f = self.run_record(td, 'PASS'); before = f.read_text()
+                f = self.run_record(td, 'PASS'); before = f.read_text(encoding='utf-8')
                 self.run_record(td, status, chain='bbbb33334444')
-                self.assertEqual(f.read_text(), before)
+                self.assertEqual(f.read_text(encoding='utf-8'), before)
 
     def test_without_record_no_file(self):
         with tempfile.TemporaryDirectory() as td:
@@ -620,9 +620,9 @@ class Validated(unittest.TestCase):
                 levels, known, _ = regress.smoke_diff([failed], [failed], route)
                 self.assertFalse(any(levels.values()))   # unchanged broken boots are PASS in a regression check
                 self.assertTrue(known)
-                f = self.run_record(td, 'PASS'); before = f.read_text()
+                f = self.run_record(td, 'PASS'); before = f.read_text(encoding='utf-8')
                 self.run_record(td, 'PASS', chain='bbbb33334444', runs=[failed])
-                self.assertEqual(f.read_text(), before)
+                self.assertEqual(f.read_text(encoding='utf-8'), before)
 
     def test_empty_or_partially_failed_runs_do_not_record(self):
         for runs in ([], [{'max_frame': 1}, {'max_frame': -1}]):
@@ -635,9 +635,9 @@ class Validated(unittest.TestCase):
 
     def test_derived_profile_does_not_validate_repository_profile(self):
         with tempfile.TemporaryDirectory() as td:
-            f = self.run_record(td, 'PASS'); before = f.read_text()
+            f = self.run_record(td, 'PASS'); before = f.read_text(encoding='utf-8')
             self.run_record(td, 'PASS', chain='bbbb33334444', derived=True)
-            self.assertEqual(f.read_text(), before)
+            self.assertEqual(f.read_text(encoding='utf-8'), before)
 
     def test_record_error_keeps_completed_report(self):
         with tempfile.TemporaryDirectory() as td, ExitStack() as stack:
@@ -664,17 +664,17 @@ class Validated(unittest.TestCase):
             stack.enter_context(patch.object(Path, 'write_text', fail_record))
             with self.assertRaisesRegex(regress.HarnessError, 'regression report was saved'):
                 regress.cmd_baseline(a)
-            self.assertEqual(json.loads((root / 'report/report.json').read_text())['status'], 'PASS')
-            self.assertIn('game `g1`: PASS', (root / 'report/report.md').read_text())
+            self.assertEqual(json.loads((root / 'report/report.json').read_text(encoding='utf-8'))['status'], 'PASS')
+            self.assertIn('game `g1`: PASS', (root / 'report/report.md').read_text(encoding='utf-8'))
 
     def test_validation_metadata_does_not_change_profile_inputs(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             prof = root / 'dm/games/g1'; prof.mkdir(parents=True)
-            (prof / 'game.tsv').write_text('name\tgame\n')
+            (prof / 'game.tsv').write_text('name\tgame\n', encoding='utf-8', newline='')
             g = NS(id='g1', folder=root / 'nsp', derived=False)
             first = regress.Game.profile_dir(g, NS(path=root))
-            (prof / 'validated.tsv').write_text('quick\tchain=old\n')
+            (prof / 'validated.tsv').write_text('quick\tchain=old\n', encoding='utf-8', newline='')
             self.assertEqual(regress.Game.profile_dir(g, NS(path=root)), first)
             self.assertFalse((first / 'validated.tsv').exists())
 
@@ -688,7 +688,7 @@ class Validated(unittest.TestCase):
             with patch.object(regress, 'REPO', Path(td)):
                 self.assertIn('quick chain aaaa11112222 (current)', regress.validated_text('g1'))
                 self.assertEqual(regress.validated_text('nobody'), 'never recorded')
-                (Path(td) / 'dm/gfx/nvn/dmsh_chain.h').write_text('#define DMSH_CHAIN "dddd77778888"\n')
+                (Path(td) / 'dm/gfx/nvn/dmsh_chain.h').write_text('#define DMSH_CHAIN "dddd77778888"\n', encoding='utf-8', newline='')
                 self.assertIn('(old, now dddd77778888)', regress.validated_text('g1'))
                 g = NS(id='g1', name='n', kind='nvn', ver='1', folder=Path(td), route=lambda: None)
                 with patch.object(regress, 'find_games', return_value=[g]), patch.object(regress, 'say') as say:

@@ -108,8 +108,8 @@ class Links(unittest.TestCase):
             with self.subTest(**{'core.symlinks': mode}), tempfile.TemporaryDirectory() as folder:
                 root = Path(folder) / 'repo'
                 (root / 'docs').mkdir(parents=True)
-                (root / 'README.md').write_text('# Home\n', encoding='utf-8')
-                (root / 'docs/AGENTS.md').write_text('# Agents\n\nSee [the home page](../README.md) and [this page](#agents).\n', encoding='utf-8')
+                (root / 'README.md').write_text('# Home\n', encoding='utf-8', newline='')
+                (root / 'docs/AGENTS.md').write_text('# Agents\n\nSee [the home page](../README.md) and [this page](#agents).\n', encoding='utf-8', newline='')
                 git(root, 'init', '-q')
                 git(root, 'add', 'README.md', 'docs/AGENTS.md')
                 blob = git(root, 'hash-object', '-w', '--stdin', input=b'docs/AGENTS.md').stdout.decode().strip()
@@ -118,7 +118,7 @@ class Links(unittest.TestCase):
                 except subprocess.CalledProcessError: self.skipTest('no symlinks here (Windows without Developer Mode)')
                 if mode == 'true' and not (root / 'CLAUDE.md').is_symlink(): self.skipTest('git made no symlink here')
                 self.assertEqual(broken_links(root), ['CLAUDE.md:3: ../README.md (no such file)'])
-                (root / 'docs/AGENTS.md').write_text('# Agents\n\nSee `../README.md` and [this page](#agents).\n', encoding='utf-8')   # a code path, as the fix in AGENTS.md
+                (root / 'docs/AGENTS.md').write_text('# Agents\n\nSee `../README.md` and [this page](#agents).\n', encoding='utf-8', newline='')   # a code path, as the fix in AGENTS.md
                 ANCHORS.clear()
                 self.assertEqual(broken_links(root), [])
 
@@ -155,7 +155,7 @@ class Gallery(unittest.TestCase):
         image, tid = docs_gallery.rows()[0][::3]
         with tempfile.TemporaryDirectory() as folder:
             table = Path(folder) / 'gallery.tsv'
-            table.write_text(f'{image}\tA & B: "Adventure" <2>\t\t{tid}\n', encoding='utf-8')
+            table.write_text(f'{image}\tA & B: "Adventure" <2>\t\t{tid}\n', encoding='utf-8', newline='')
             with patch.object(docs_gallery, 'TABLE', table):
                 text = docs_gallery.gallery()
                 self.assertIn('alt="A &amp; B: &quot;Adventure&quot; &lt;2&gt;"', text)
@@ -166,7 +166,7 @@ class Gallery(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / 'README.md'
             text = f'{docs_gallery.END}\nKeep this text\n{docs_gallery.BEGIN}\n'
-            out.write_text(text, encoding='utf-8')
+            out.write_text(text, encoding='utf-8', newline='')
             with patch.object(docs_gallery, 'OUT', out), self.assertRaisesRegex(SystemExit, 'end marker must follow'):
                 docs_gallery.readme()
             self.assertEqual(out.read_text(encoding='utf-8'), text)
@@ -185,10 +185,10 @@ class Gallery(unittest.TestCase):
                                       cwd=root, check=check, capture_output=True, text=True, encoding='utf-8')
 
             def write(rows):
-                table.write_text(''.join('\t'.join(row).rstrip('\t') + '\n' for row in rows), encoding='utf-8')
-                out.write_text(f'Before\n{docs_gallery.BEGIN}\n{docs_gallery.END}\nAfter\n', encoding='utf-8')
+                table.write_text(''.join('\t'.join(row).rstrip('\t') + '\n' for row in rows), encoding='utf-8', newline='')
+                out.write_text(f'Before\n{docs_gallery.BEGIN}\n{docs_gallery.END}\nAfter\n', encoding='utf-8', newline='')
                 with patch.object(docs_gallery, 'TABLE', table), patch.object(docs_gallery, 'OUT', out):
-                    out.write_text(docs_gallery.readme(), encoding='utf-8')
+                    out.write_text(docs_gallery.readme(), encoding='utf-8', newline='')
                 git('add', '.')
                 git('commit', '-m', 'Gallery fixture')
 
@@ -220,10 +220,10 @@ class Gallery(unittest.TestCase):
                 for i, value in changes.items(): ours[i] = value
                 theirs[2] = 'controller only'
                 paths = [Path(folder) / f'{side}.tsv' for side in ('ours', 'base', 'theirs')]
-                for path, row in zip(paths, (ours, base, theirs)): path.write_text('\t'.join(row) + '\n', encoding='utf-8')
+                for path, row in zip(paths, (ours, base, theirs)): path.write_text('\t'.join(row) + '\n', encoding='utf-8', newline='')
                 result = subprocess.run(['git', 'merge-file', '--union', '-p', *map(str, paths)], check=True, capture_output=True, text=True, encoding='utf-8')
                 merged = Path(folder) / 'merged.tsv'
-                merged.write_text(result.stdout, encoding='utf-8')
+                merged.write_text(result.stdout, encoding='utf-8', newline='')
                 with patch.object(docs_gallery, 'TABLE', merged), self.assertRaisesRegex(SystemExit, f'duplicate {field}'):
                     docs_gallery.readme()
 

@@ -56,8 +56,8 @@ class PrRisk(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             g = lambda *a: subprocess.run(['git', '-C', t, *a], env=GIT_ENV, check=True, capture_output=True, text=True)  # PEANUTS: GIT_ENV
             g('init', '-q')
-            (pathlib.Path(t) / 'a.c').write_text('int a;\n'); g('add', '.'); g('commit', '-qm', 'base'); g('branch', 'base')
-            (pathlib.Path(t) / 'a.c').write_text('int a;\nint b = popen("x", "r") != 0;\n'); g('commit', '-qam', 'pr')
+            (pathlib.Path(t) / 'a.c').write_text('int a;\n', encoding='utf-8', newline=''); g('add', '.'); g('commit', '-qm', 'base'); g('branch', 'base')
+            (pathlib.Path(t) / 'a.c').write_text('int a;\nint b = popen("x", "r") != 0;\n', encoding='utf-8', newline=''); g('commit', '-qam', 'pr')
             r = subprocess.run([sys.executable, str(REPO / 'dm/tools/pr_risk.py'), 'base', 'HEAD'], cwd=t, env=GIT_ENV, capture_output=True, text=True)
             self.assertEqual(r.returncode, 1, r.stderr)
             self.assertIn('a.c:2', r.stdout)

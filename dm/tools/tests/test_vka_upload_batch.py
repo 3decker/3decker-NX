@@ -100,14 +100,14 @@ class UploadBatch(unittest.TestCase):
         cc = shutil.which("cc")
         if cc is None:
             self.skipTest("needs a C compiler")
-        source = SOURCE.read_text()
+        source = SOURCE.read_text(encoding='utf-8')
         start = source.index("typedef struct { const nvn_texdesc *d; const uint8_t *src;")
         end = source.index("// The block-linear pieces of a texture", start)
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)
             harness = path / "upload.c"
             executable = path / "upload"
-            harness.write_text(PRELUDE + source[start:end] + MAIN)
+            harness.write_text(PRELUDE + source[start:end] + MAIN, encoding='utf-8', newline='')
             subprocess.run(
                 [cc, "-std=gnu11", "-O1", "-pthread", str(harness), "-o", str(executable)],
                 check=True, timeout=20,

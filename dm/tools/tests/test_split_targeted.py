@@ -147,7 +147,7 @@ class Targeted(unittest.TestCase):
         p = self.rom / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(data)
 
     def game_tsv(self, build):
-        (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\nbuild\tv0\t1.0.0\tmain={build}\nshader_groups\t/Shader/=shader\nshader_note\tTest shaders\n')
+        (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\nbuild\tv0\t1.0.0\tmain={build}\nshader_groups\t/Shader/=shader\nshader_note\tTest shaders\n', encoding='utf-8', newline='')
 
     def split(self, name, targeted, resume=None, files=None):
         out = self.tmp / name
@@ -172,7 +172,7 @@ class Targeted(unittest.TestCase):
     def test_targeted_equals_full(self):
         full, said = self.split('full', False)
         self.assertNotIn('targeted split', said)
-        self.assertIn('/Shader/pack.sarc/b.bnsh#BNSH', (full / 'shader_map.tsv').read_text())
+        self.assertIn('/Shader/pack.sarc/b.bnsh#BNSH', (full / 'shader_map.tsv').read_text(encoding='utf-8'))
         self.profile_from(full)
         t, said = self.split('targeted', True)
         self.assertIn('targeted split: 2 of 23 RomFS files hold the shaders', said)
@@ -183,18 +183,18 @@ class Targeted(unittest.TestCase):
     def test_older_comment_lines_still_take_the_targeted_scan(self):   # Orbitals Deluxe Edition: its map's first line named the title ID; the split now writes the game's name
         full, _ = self.split('full', False); self.profile_from(full)
         m = self.prof / 'shader_map.tsv'
-        m.write_text(''.join('# an older split wrote this line\n' if ln.startswith('#') else ln for ln in m.read_text().splitlines(keepends=True)))
+        m.write_text(''.join('# an older split wrote this line\n' if ln.startswith('#') else ln for ln in m.read_text(encoding='utf-8').splitlines(keepends=True)), encoding='utf-8', newline='')
         t, said = self.split('targeted', True)
         self.assertIn("targeted split: its tables are the profile's, byte for byte", said)
         self.same(full, t)
-        m.write_text(m.read_text().replace('\t0\t', '\t9\t', 1))   # a data line that differs still sends the dump to the full scan
+        m.write_text(m.read_text(encoding='utf-8').replace('\t0\t', '\t9\t', 1), encoding='utf-8', newline='')   # a data line that differs still sends the dump to the full scan
         t, said = self.split('targeted2', True)
         self.assertIn("made a shader_map.tsv that differs from the profile's", said)
 
     def test_a_copy_that_pairs_anew_takes_the_full_scan(self):
         self.write('Zdup/cross.bnsh', bnsh(vs(1), ps(2)))   # no shader of its own, but a pair no other file has
         full, _ = self.split('full', False); self.profile_from(full)
-        self.assertIn(f'{self.key(vs(1))}\t{self.key(ps(2))}\n', (full / 'shader_pairs.tsv').read_text())
+        self.assertIn(f'{self.key(vs(1))}\t{self.key(ps(2))}\n', (full / 'shader_pairs.tsv').read_text(encoding='utf-8'))
         scan = self.tmp / 'scan'
         t, said = self.split('targeted', True, scan)
         self.assertIn("not taken, the targeted scan made a shader_pairs.tsv that differs from the profile's: every file is scanned", said)
@@ -210,7 +210,7 @@ class Targeted(unittest.TestCase):
     def test_the_profiles_file_list_takes_such_copies(self):   # shader_files.tsv (DM_SPLIT_FILES of a full split): every file a shader was found in, so the targeted scan reads them
         self.write('Zdup/cross.bnsh', bnsh(vs(1), ps(2)))
         full, _ = self.split('full', False, files=self.prof / 'shader_files.tsv'); self.profile_from(full)
-        listed = [ln for ln in (self.prof / 'shader_files.tsv').read_text().splitlines() if not ln.startswith('#')]
+        listed = [ln for ln in (self.prof / 'shader_files.tsv').read_text(encoding='utf-8').splitlines() if not ln.startswith('#')]
         self.assertEqual(listed, ['Shader/a.bnsh', 'Shader/pack.sarc', 'Zdup/cross.bnsh', 'Zdup/dup.bnsh'])
         t, said = self.split('targeted', True)
         self.assertIn('targeted split: 4 of 24 RomFS files hold the shaders', said)
@@ -240,10 +240,10 @@ class Targeted(unittest.TestCase):
         present, _ = self.split('present', False)
         self.profile_from(present)
         mapping = self.prof / 'shader_map.tsv'
-        mapping.write_text(mapping.read_text().replace('\t/Shader/', '\t/v327680/Shader/').replace('#BNSH@0x0', '#BNSH@0x100'))
+        mapping.write_text(mapping.read_text(encoding='utf-8').replace('\t/Shader/', '\t/v327680/Shader/').replace('#BNSH@0x0', '#BNSH@0x100'), encoding='utf-8', newline='')
         self.write('Old/old.bnsh', bnsh(vs(19), ps(19)))
         full_union, _ = self.split('union', False)
-        old_rows = [ln for ln in (full_union / 'shader_map.tsv').read_text().splitlines() if '\t/Old/' in ln]
+        old_rows = [ln for ln in (full_union / 'shader_map.tsv').read_text(encoding='utf-8').splitlines() if '\t/Old/' in ln]
         self.assertEqual(len(old_rows), 2)
         with mapping.open('a') as f:
             f.write(old_rows[0].replace('\t/Old/', '\t/v65536/Old/') + '\n')
@@ -251,8 +251,8 @@ class Targeted(unittest.TestCase):
         for table in TABLES[1:]:
             shutil.copyfile(full_union / table, self.prof / table)
         (self.rom / 'Old/old.bnsh').unlink()
-        (self.prof / 'game.tsv').write_text((self.prof / 'game.tsv').read_text().replace('build\tv0', 'build\tv327680')
-            + 'build\tv65536\t1.0.0\tmain=' + '12' * 16 + '\nshader_versions\tv65536 v327680\n')
+        (self.prof / 'game.tsv').write_text((self.prof / 'game.tsv').read_text(encoding='utf-8').replace('build\tv0', 'build\tv327680')
+            + 'build\tv65536\t1.0.0\tmain=' + '12' * 16 + '\nshader_versions\tv65536 v327680\n', encoding='utf-8', newline='')
         actual, log = self.split('update-targeted', True)
         self.assertIn("2 shader(s) of the other listed builds", log)
         self.assertIn('targeted split: its tables match the profile for v327680', log)
@@ -263,11 +263,11 @@ class Targeted(unittest.TestCase):
         with pso.open('a') as f:
             f.write(pair)
         optional_pso = self.prof / 'pso_pairs_optional.tsv'
-        optional_pso.write_text('v65536\t' + pair)
+        optional_pso.write_text('v65536\t' + pair, encoding='utf-8', newline='')
         actual, log = self.split('update-with-required-pair', True)
         self.assertIn("made a pso_pairs.tsv that differs from the profile's", log)
         self.same(present, actual)
-        optional_pso.write_text('v327680\t' + pair)
+        optional_pso.write_text('v327680\t' + pair, encoding='utf-8', newline='')
         actual, log = self.split('update-with-optional-pair', True)
         self.assertIn('targeted split: its tables match the profile for v327680', log)
         self.same(present, actual)
@@ -278,19 +278,19 @@ class Targeted(unittest.TestCase):
         actual, log = self.split('update-with-required-variation', True)
         self.assertIn("made a shader_pairs.tsv that differs from the profile's", log)
         self.same(present, actual)
-        (self.prof / 'shader_pairs_optional.tsv').write_text('v327680\t' + pair)
+        (self.prof / 'shader_pairs_optional.tsv').write_text('v327680\t' + pair, encoding='utf-8', newline='')
         actual, log = self.split('update-with-optional-variation', True)
         self.assertIn('targeted split: its tables match the profile for v327680', log)
         self.same(present, actual)
 
-        mapping.write_text(mapping.read_text().replace('/v65536/Old/', '/Old/'))
+        mapping.write_text(mapping.read_text(encoding='utf-8').replace('/v65536/Old/', '/Old/'), encoding='utf-8', newline='')
         optional = self.prof / 'shader_optional.tsv'
-        optional.write_text(''.join(row.split('\t')[3] + '\t1.0.0 (v65536) only\n' for row in old_rows))
+        optional.write_text(''.join(row.split('\t')[3] + '\t1.0.0 (v65536) only\n' for row in old_rows), encoding='utf-8', newline='')
         actual, log = self.split('update-with-optional-base', True)
         self.assertIn('targeted split: its tables match the profile for v327680', log)
         self.same(present, actual)
 
-        optional.write_text(optional.read_text().replace('(v65536)', '(v327680)', 1))
+        optional.write_text(optional.read_text(encoding='utf-8').replace('(v65536)', '(v327680)', 1), encoding='utf-8', newline='')
         actual, log = self.split('update-with-missing-source', True)
         self.assertIn('and the dump has no such file: every file is scanned', log)
         self.same(present, actual)
@@ -307,19 +307,19 @@ class Targeted(unittest.TestCase):
         self.write('Shader/pack.sarc', sarc([(b'a0.bnsh', bnsh(vs(3), ps(3))), (b'b.bnsh', bnsh(vs(2), ps(2)))]))   # the extra shaders come first: later rows renumber
         full, _ = self.split('full', False); self.profile_from(full)
         gone = (self.key(vs(3)), self.key(ps(3)))
-        self.assertIn(f'{gone[0]}\t{gone[1]}\n', (full / 'shader_pairs.tsv').read_text())
+        self.assertIn(f'{gone[0]}\t{gone[1]}\n', (full / 'shader_pairs.tsv').read_text(encoding='utf-8'))
         self.write('Shader/pack.sarc', sarc([(b'b.bnsh', bnsh(vs(2), ps(2)))]))   # the other build's RomFS
         full2, _ = self.split('full2', False)
         t, said = self.split('without', True)
         self.assertIn('not taken, the targeted scan made a shader_map.tsv that differs', said)   # not yet optional: the full scan
         self.same(full2, t)
-        (self.prof / 'shader_optional.tsv').write_text('# key <TAB> which dumps have it\n' + ''.join(f'{k}\tthe first build only\n' for k in gone))
+        (self.prof / 'shader_optional.tsv').write_text('# key <TAB> which dumps have it\n' + ''.join(f'{k}\tthe first build only\n' for k in gone), encoding='utf-8', newline='')
         t, said = self.split('optional', True)
         self.assertIn("compared with the profile's tables less the 2 shader(s) of shader_optional.tsv this dump does not have", said)
         self.assertIn("its tables are the profile's, byte for byte", said)
         self.assertIn('progress: 2/2', said)
         self.same(full2, t)
-        (self.prof / 'shader_optional.tsv').write_text(f'{gone[0]}\tthe first build only\n')   # one of the two missing keys is not optional: the full scan
+        (self.prof / 'shader_optional.tsv').write_text(f'{gone[0]}\tthe first build only\n', encoding='utf-8', newline='')   # one of the two missing keys is not optional: the full scan
         t, said = self.split('half', True)
         self.assertIn('not taken', said)
         self.same(full2, t)
@@ -332,18 +332,18 @@ class Targeted(unittest.TestCase):
 
     def test_a_cpk_source_can_end_with_an_entry_offset(self):   # PEANUTS: Diablo III names a CPK offset before the shader record
         m = self.prof / 'shader_map.tsv'
-        m.write_text('ps_main.bin\t0\tps\t0000000000001234\t/CPKs/ClientCommon.cpk@0x1478f23#D3@0x4f54\n')
+        m.write_text('ps_main.bin\t0\tps\t0000000000001234\t/CPKs/ClientCommon.cpk@0x1478f23#D3@0x4f54\n', encoding='utf-8', newline='')
         with mock.patch.object(ss, 'GAME', ss._game.Game(self.prof)):
             self.assertEqual(ss.profile_files([('archive', 'CPKs/ClientCommon.cpk')], [str(self.main)]), ({'CPKs/ClientCommon.cpk'}, None))
 
     def test_a_map_of_no_romfs_sources_reads_no_file(self):   # PEANUTS: FINAL FANTASY RESONANCE, Hogwarts Legacy: every shader from decoded UE archives (#1379, #1439)
         m = self.prof / 'shader_map.tsv'
-        m.write_text('# kind: evidence\npackage\tindex\tstage\tdm_ctl_sha16\tsource\nps_main.bin\t0\tps\t0000000000001234\t/ue_shaders/ShaderArchive-Game.ushaderbytecode#0\n')
+        m.write_text('# kind: evidence\npackage\tindex\tstage\tdm_ctl_sha16\tsource\nps_main.bin\t0\tps\t0000000000001234\t/ue_shaders/ShaderArchive-Game.ushaderbytecode#0\n', encoding='utf-8', newline='')
         with mock.patch.object(ss, 'GAME', ss._game.Game(self.prof)):
             self.assertEqual(ss.profile_files([('archive', 'Paks/game.pak')], [str(self.main)]), (set(), None))
 
     def test_an_empty_map_takes_the_full_scan(self):   # PEANUTS: a provisional profile's map, header only
-        (self.prof / 'shader_map.tsv').write_text('# kind: evidence\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n')
+        (self.prof / 'shader_map.tsv').write_text('# kind: evidence\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n', encoding='utf-8', newline='')
         with mock.patch.object(ss, 'GAME', ss._game.Game(self.prof)):
             want, why = ss.profile_files([('archive', 'Paks/game.pak')], [str(self.main)])
         self.assertIsNone(want)

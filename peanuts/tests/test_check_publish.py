@@ -29,7 +29,7 @@ class Base(unittest.TestCase):
         return subprocess.run(['git', *a], cwd=self.repo, env=GIT_ENV, check=True, capture_output=True, text=True).stdout.strip()
 
     def commit(self, name, text):
-        with open(os.path.join(self.repo, name), 'w', encoding='utf-8') as f:
+        with open(os.path.join(self.repo, name), 'w', encoding='utf-8', newline='') as f:
             f.write(text + '\n')
         self.git('add', '-A')
         self.git('commit', '-q', '-m', name)

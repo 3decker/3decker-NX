@@ -30,11 +30,11 @@ def header(rows=None, title=ID):
         env = dict(os.environ)
         if rows is not None:
             Path(d, title).mkdir()
-            (Path(d, title) / 'game.tsv').write_text(TSV + rows)
+            (Path(d, title) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
             env['DM_GAMES_DIR'] = d
         out = Path(d, 'game.h')
         r = subprocess.run([sys.executable, str(GAME), 'header', title, str(out)], env=env, capture_output=True, text=True)
-        lines = [ln.split('//')[0].strip() for ln in out.read_text().splitlines() if 'DM_GAME_ADDRESS_SPACE' in ln] if out.exists() else []
+        lines = [ln.split('//')[0].strip() for ln in out.read_text(encoding='utf-8').splitlines() if 'DM_GAME_ADDRESS_SPACE' in ln] if out.exists() else []
     return r.returncode, (r.stderr + r.stdout).strip(), lines
 
 
@@ -76,7 +76,7 @@ int main(int argc, char **argv) {   // the field at its offset in the host's own
 class RuntimeProfile(unittest.TestCase):   # the generic host's profile.bin carries the value (gen_runtime_profile.py; all fields: check-runtime-profile.sh)
     def test_value(self):
         with tempfile.TemporaryDirectory() as d:
-            c = Path(d, 'read.c'); c.write_text(READ)
+            c = Path(d, 'read.c'); c.write_text(READ, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-I', str(GEN.parent), '-o', str(Path(d, 'read')), str(c)], check=True)
             for title in sorted(SET)[:1] + ['01007EF00011E000']:   # (Breath of the Wild: a 36-bit NPDM, no row: the profile's alias region)
                 out = Path(d, title + '.bin')
@@ -97,13 +97,13 @@ class SizeRule(unittest.TestCase):   # guest_layout.h over the profile's sizes, 
 
 class RunRegion(unittest.TestCase):   # the host's partition and the code that needs the alias region's range agree on it
     def test_partition_uses_the_rule(self):
-        src = (HOST / 'hle_svc.c').read_text()
+        src = (HOST / 'hle_svc.c').read_text(encoding='utf-8')
         self.assertRegex(src, r'guest_alias\(RESERVE, DM_GAME_MEM_ALIAS, DM_GAME_ADDRESS_SPACE, PLAT_IOS, as, pg\)')
         self.assertRegex(src, r'void dm_guest_alias_range\(uint64_t \*base, size_t \*cap\)')
 
     def test_no_profile_size_for_the_range(self):   # a run's alias region is its own (address_space 39, DM_ALIAS_SIZE), not the profile's mem_alias
         for f in ('hle_cheats.c',):
-            src = (HOST / f).read_text()
+            src = (HOST / f).read_text(encoding='utf-8')
             self.assertNotIn('DM_GAME_MEM_ALIAS', src, f)
             self.assertIn('dm_guest_alias_range', src, f)
 

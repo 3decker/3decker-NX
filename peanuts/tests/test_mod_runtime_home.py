@@ -4,6 +4,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 JAVA = REPO / 'android/app/src/main/java/dev/peanuts'
@@ -123,18 +127,18 @@ class ModRuntimeHomeJvmTest(unittest.TestCase):
             prefs = stubs / 'dev/peanuts/PeanutsPrefs.java'
             imp = stubs / 'dev/peanuts/build/Importer.java'
             runner = stubs / 'dev/peanuts/mods/ModRuntimeHomeTest.java'
-            ctx.write_text(CTX_STUB, encoding='utf-8')
-            prefs.write_text(PREFS_STUB, encoding='utf-8')
-            imp.write_text(IMPORTER_STUB, encoding='utf-8')
-            runner.write_text(RUNNER, encoding='utf-8')
+            ctx.write_text(CTX_STUB, encoding='utf-8', newline='')
+            prefs.write_text(PREFS_STUB, encoding='utf-8', newline='')
+            imp.write_text(IMPORTER_STUB, encoding='utf-8', newline='')
+            runner.write_text(RUNNER, encoding='utf-8', newline='')
             classes = tmp / 'classes'
             classes.mkdir()
             cmd = ['javac', '-encoding', 'UTF-8', '-d', str(classes), str(ctx), str(prefs), str(imp), str(runner)] + [str(s) for s in SRCS]
-            c = subprocess.run(cmd, capture_output=True, text=True)
+            c = javarun.run(cmd, capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             work = tmp / 'work'
             work.mkdir()
-            r = subprocess.run(['java', '-cp', str(classes), 'dev.peanuts.mods.ModRuntimeHomeTest', str(work)],
+            r = javarun.run(['java', '-cp', str(classes), 'dev.peanuts.mods.ModRuntimeHomeTest', str(work)],
                                capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')

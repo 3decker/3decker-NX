@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / 'dm/tools'), str(REPO / 'scripts')]
@@ -62,15 +63,15 @@ def dump(root):
         d = root / sub
         (d / 'exefs').mkdir(parents=True); (d / 'romfs/Shader/deep/er').mkdir(parents=True); (d / 'romfs/Empty').mkdir()
         (d / 'exefs/main').write_bytes(module(b'main%d' % v)); (d / 'exefs/sdk').write_bytes(module(b'sdk'))
-        (d / 'exefs/main.npdm').write_bytes(npdm(TID)); (d / 'exefs/.listing').write_text('dump tool listing')
-        (d / 'romfs/a.txt').write_text(f'version {v}\n' * 100)
+        (d / 'exefs/main.npdm').write_bytes(npdm(TID)); (d / 'exefs/.listing').write_text('dump tool listing', encoding='utf-8', newline='')
+        (d / 'romfs/a.txt').write_text(f'version {v}\n' * 100, encoding='utf-8', newline='')
         (d / 'romfs/random.bin').write_bytes(rnd)
         (d / 'romfs/zero').touch()
         (d / 'romfs/Shader/big.bin').write_bytes(BIG)
         (d / 'romfs/Shader/deep/er/same1').write_bytes(b'same bytes ' * 50); (d / 'romfs/Shader/deep/er/same2').write_bytes(b'same bytes ' * 50)
-    (root / f'updates/{VER}/romfs/only_in_update').write_text('new')
+    (root / f'updates/{VER}/romfs/only_in_update').write_text('new', encoding='utf-8', newline='')
     (root / 'dlc/010028600ebdb001/0/romfs').mkdir(parents=True)   # PEANUTS: the add-on of TID
-    (root / 'dlc/010028600ebdb001/0/romfs/dlcfile').write_text('dlc ' * 10)
+    (root / 'dlc/010028600ebdb001/0/romfs/dlcfile').write_text('dlc ' * 10, encoding='utf-8', newline='')
 
 
 def write_nup(src, out, *args):
@@ -140,7 +141,7 @@ class Read(Fixture):
         self.assertTrue(romfs.Path(f'{self.nup}:update/{VER}/exefs/main').is_file())
         self.assertFalse(romfs.Path(f'{self.nup}:update/1/romfs').exists())
         self.assertFalse(romfs.Path(f'{self.nup}:base/romfs/only_in_update').exists())
-        self.assertEqual(romfs.Path(f'{self.nup}:addon/{DLC:016x}/romfs/dlcfile').read_text(), 'dlc ' * 10)
+        self.assertEqual(romfs.Path(f'{self.nup}:addon/{DLC:016x}/romfs/dlcfile').read_text(encoding='utf-8'), 'dlc ' * 10)
         self.assertEqual(romfs.os.listdir(f'{self.nup}:addon/{DLC:016x}'), ['romfs'])   # an add-on has no exefs
 
     def test_streams_seek_and_mmap(self):
@@ -350,7 +351,7 @@ class Tools(Fixture):
         import pack_android
         def fake_rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):   # PEANUTS: xmod, as rewrite() takes it   # the rewriter's input as it reads it (nso.py), as its output
             for m, src in srcs.items():
-                (out / f'{m}.patched.bin').write_bytes(bytes(nso.read(str(pack_android.rewriter_src(src, out, m))).image)); (out / f'{m}.android.key').write_text(pack_android.rewrite_key(src, g) + '\n')
+                (out / f'{m}.patched.bin').write_bytes(bytes(nso.read(str(pack_android.rewriter_src(src, out, m))).image)); (out / f'{m}.android.key').write_text(pack_android.rewrite_key(src, g) + '\n', encoding='utf-8', newline='')
         packs = {}
         for tag, src in (('folder', self.dump), ('nup', self.nup)):
             out = self.root / f'pack-{tag}'; self.addCleanup(shutil.rmtree, out, True)
@@ -358,14 +359,14 @@ class Tools(Fixture):
             with mock.patch.object(sys, 'argv', argv), mock.patch.object(pack_android, 'rewrite', fake_rewrite), mock.patch('sys.stdout', io.StringIO()):
                 pack_android.main()
             packs[tag] = out
-        rows = {t: (p / 'pack.tsv').read_text().splitlines() for t, p in packs.items()}
+        rows = {t: (p / 'pack.tsv').read_text(encoding='utf-8').splitlines() for t, p in packs.items()}
         self.assertIn(f'romfs\tupdates/{VER}/romfs', rows['folder']); self.assertIn('aoc\t1\tdlc/010028600ebdb001/0/romfs', rows['folder'])   # PEANUTS: the add-on of TID
         self.assertIn(f'romfs\tGame.nup:update/{VER}/romfs', rows['nup']); self.assertIn(f'aoc\t1\tGame.nup:addon/{DLC:016x}/romfs', rows['nup'])
         strip = lambda rs: [r for r in rs if not r.startswith(('romfs\t', 'aoc\t'))]
         self.assertEqual(strip(rows['nup']), strip(rows['folder']))
         for m in ('main', 'sdk'):
             self.assertEqual((packs['nup'] / f'{m}.patched.bin').read_bytes(), (packs['folder'] / f'{m}.patched.bin').read_bytes())
-            self.assertEqual((packs['nup'] / f'{m}.android.key').read_text(), (packs['folder'] / f'{m}.android.key').read_text())   # the same input bytes
+            self.assertEqual((packs['nup'] / f'{m}.android.key').read_text(encoding='utf-8'), (packs['folder'] / f'{m}.android.key').read_text(encoding='utf-8'))   # the same input bytes
 
 
 class Descriptor(Fixture):
@@ -416,7 +417,7 @@ class Descriptor(Fixture):
         import pack_android
         def fake_rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):   # PEANUTS: xmod, as rewrite() takes it
             for m, src in srcs.items():
-                (out / f'{m}.patched.bin').write_bytes(bytes(nso.read(str(pack_android.rewriter_src(src, out, m))).image)); (out / f'{m}.android.key').write_text(pack_android.rewrite_key(src, g) + '\n')
+                (out / f'{m}.patched.bin').write_bytes(bytes(nso.read(str(pack_android.rewriter_src(src, out, m))).image)); (out / f'{m}.android.key').write_text(pack_android.rewrite_key(src, g) + '\n', encoding='utf-8', newline='')
         packs = {}
         for tag, src in (('file', self.nup), ('fd', self.stand)):
             out = self.root / f'pack-{tag}'; self.addCleanup(shutil.rmtree, out, True)
@@ -424,11 +425,11 @@ class Descriptor(Fixture):
             with mock.patch.object(sys, 'argv', argv), mock.patch.object(pack_android, 'rewrite', fake_rewrite), mock.patch('sys.stdout', io.StringIO()):
                 pack_android.main()
             packs[tag] = out
-        rows = {t: [r for r in (p / 'pack.tsv').read_text().splitlines() if not r.startswith('packer\t')] for t, p in packs.items()}
+        rows = {t: [r for r in (p / 'pack.tsv').read_text(encoding='utf-8').splitlines() if not r.startswith('packer\t')] for t, p in packs.items()}
         self.assertEqual(rows['fd'], rows['file'])
         for m in ('main', 'sdk'):
             self.assertEqual((packs['fd'] / f'{m}.patched.bin').read_bytes(), (packs['file'] / f'{m}.patched.bin').read_bytes())
-            self.assertEqual((packs['fd'] / f'{m}.android.key').read_text(), (packs['file'] / f'{m}.android.key').read_text())
+            self.assertEqual((packs['fd'] / f'{m}.android.key').read_text(encoding='utf-8'), (packs['file'] / f'{m}.android.key').read_text(encoding='utf-8'))
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -448,11 +449,11 @@ public final class BuildConfig {
         src = REPO / 'android/app/src/main/java/dev/nxnative/android'
         t = Path(tempfile.mkdtemp(prefix='nupjvm_'))
         try:
-            (t / 'BuildConfig.java').write_text(self.STUB)
-            subprocess.run(['javac', '-d', str(t / 'classes')] + [str(src / f'{c}.java') for c in ('Nup', 'Nsp', 'Zstd', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'PickedPath', 'CopyPlan')]
+            (t / 'BuildConfig.java').write_text(self.STUB, encoding='utf-8', newline='')
+            javarun.run(['javac', '-d', str(t / 'classes')] + [str(src / f'{c}.java') for c in ('Nup', 'Lz4b', 'Nsp', 'Zstd', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'PickedPath', 'CopyPlan')]
                            + [str(REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/NupJvmTest.java'), str(t / 'BuildConfig.java')], check=True, capture_output=True, text=True)
             (t / 'run').mkdir()
-            r = subprocess.run(['java', '-cp', str(t / 'classes'), 'dev.nxnative.android.NupJvmTest', str(REPO), str(t / 'run')] + ([sys.executable] if have_zstd() else []),
+            r = javarun.run(['java', '-cp', str(t / 'classes'), 'dev.nxnative.android.NupJvmTest', str(REPO), str(t / 'run')] + ([sys.executable] if have_zstd() else []),
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
             self.assertRegex(r.stdout, r'^ok \d+')

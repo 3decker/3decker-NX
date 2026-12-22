@@ -16,7 +16,7 @@ class EncoderWait(unittest.TestCase):
     @unittest.skipUnless(shutil.which("cc"), "C compiler required")
     @unittest.skipUnless(sys.platform.startswith("linux"), "needs Linux (linux/futex.h, the encoder's futex)")
     def test_ring_sleep_flush_and_wrap(self):
-        src = (ROOT / "dm/gfx/vk_android/vka_enc.c").read_text()
+        src = (ROOT / "dm/gfx/vk_android/vka_enc.c").read_text(encoding='utf-8')
         ring = src[src.index("enum { RING ="):src.index("// ---------- The records:")]
         a = ring.index("static inline uint64_t wait_change(")
         b = ring.index("static uint64_t mono_ns(", a)
@@ -118,7 +118,7 @@ class EncoderWait(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "encoder.c"
             binary = Path(tmp) / "encoder"
-            source.write_text(pre + ring + driver + worker + post)
+            source.write_text(pre + ring + driver + worker + post, encoding='utf-8', newline='')
             subprocess.run(["cc", "-O2", "-g", "-std=c11", "-Wall", "-Wextra",
                             "-Wno-unused-function", "-Wno-unused-variable", "-Werror",
                             "-pthread", "-fsanitize=address,undefined", str(source), "-o", str(binary)], check=True)

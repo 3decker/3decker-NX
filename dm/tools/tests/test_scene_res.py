@@ -112,7 +112,7 @@ def romfs(root, scales=SCALES, with_dict=True):
 
 def profile(d, rows):
     p = Path(d) / '0123456789ABCDEF'; p.mkdir()
-    (p / 'game.tsv').write_text('title_id\t0123456789ABCDEF\n' + ''.join('\t'.join(r) + '\n' for r in rows))
+    (p / 'game.tsv').write_text('title_id\t0123456789ABCDEF\n' + ''.join('\t'.join(r) + '\n' for r in rows), encoding='utf-8', newline='')
     return game.Game(p)
 
 
@@ -159,7 +159,7 @@ class SceneRes(unittest.TestCase):
             self.assertEqual([round(v, 5) for v in p.scales()], want, name)
             self.assertLessEqual(set(diff), {p.start + at for at, _ in p.words}, 'only scale words differ')
             self.assertEqual(len(diff), sum(1 for a, b in zip(want, SCALES) if round(a, 5) != round(b, 5)), name)
-        rows = (out / scene_res.MANIFEST).read_text().splitlines()
+        rows = (out / scene_res.MANIFEST).read_text(encoding='utf-8').splitlines()
         self.assertTrue(rows[0].startswith(f'source\t{PACK}\t{MEMBER}\t'))
         self.assertIn('preset\tmin\t0.6\tfloor\t0.75,0.66667,0.6,0.6\tAt least 720p', rows)
 
@@ -223,7 +223,7 @@ class SceneRes(unittest.TestCase):
         for name, want in (('balanced', [0.75, 0.66667, 2 / 3, 2 / 3]), ('fast', [0.5] * 4)):
             got = scene_res.Palette(str(out / 'scene_res' / name), PAL[1:], dict_root=str(self.root)).scales()
             self.assertEqual([round(v, 5) for v in got], [round(v, 5) for v in want], name)
-        man = (out / 'scene_res' / scene_res.MANIFEST).read_text()
+        man = (out / 'scene_res' / scene_res.MANIFEST).read_text(encoding='utf-8')
         self.assertIn('preset\tbalanced\t0.666667\tfloor\t', man)
         self.assertIn('preset\tfast\t0.5\tfixed\t0.5,0.5,0.5,0.5\tMax performance', man)
 

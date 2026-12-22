@@ -21,7 +21,7 @@ def callers():
     out = {}
     for p in sorted((ROOT / 'dm').rglob('*')):
         if p.suffix not in ('.c', '.m', '.mm', '.cpp', '.h', '.inc') or 'tests' in p.relative_to(ROOT).parts: continue
-        n = len(CALL.findall(strip_comments(p.read_text(errors='replace'))))
+        n = len(CALL.findall(strip_comments(p.read_text(errors='replace', encoding='utf-8'))))
         if n: out[p.relative_to(ROOT).as_posix()] = n
     return out
 
@@ -31,7 +31,7 @@ class GuestFrameCount(unittest.TestCase):
         self.assertEqual(callers(), {'dm/gfx/nvn/hle_nvn.c': 1, 'dm/gfx/vk_android/vka_guest.c': 1})
 
     def test_nvn_tick_beside_the_nvn_frame_count(self):   # the count DM_KEYS reads and the `[nvn] frame` lines move together
-        body = strip_comments((ROOT / 'dm/gfx/nvn/hle_nvn.c').read_text())
+        body = strip_comments((ROOT / 'dm/gfx/nvn/hle_nvn.c').read_text(encoding='utf-8'))
         start = body.index('static void dump_frame(void)')
         end = body.index('\n}\n', start)
         fn = body[start:end]
@@ -39,7 +39,7 @@ class GuestFrameCount(unittest.TestCase):
         self.assertRegex(fn, CALL)
 
     def test_android_present_thread_does_not_count(self):
-        body = strip_comments((ROOT / 'dm/gfx/vk_android/vka_present.c').read_text())
+        body = strip_comments((ROOT / 'dm/gfx/vk_android/vka_present.c').read_text(encoding='utf-8'))
         self.assertNotRegex(body, CALL)
 
 

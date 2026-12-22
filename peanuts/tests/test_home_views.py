@@ -7,6 +7,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 UI = REPO / 'android/app/src/main/java/dev/peanuts/ui'
@@ -27,9 +31,9 @@ class Rules(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='homeviews_') as t:
             # 3DECKER-NX: HomeViews dates through Lang.date (Spanish when the app shows it); off Android, Lang is its context-free branch
             stub = Path(t) / 'Lang.java'
-            stub.write_text('package dev.peanuts.ui;\nfinal class Lang {\n    static String date(long ms) { return java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(ms)); }\n}\n', encoding='utf-8')
-            subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'HomeViews.java'), str(LEDGER), str(TEST), str(stub)], check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.HomeViewsJvmTest'], capture_output=True, text=True)
+            stub.write_text('package dev.peanuts.ui;\nfinal class Lang {\n    static String date(long ms) { return java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(ms)); }\n}\n', encoding='utf-8', newline='')
+            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'HomeViews.java'), str(LEDGER), str(TEST), str(stub)], check=True)
+            r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.HomeViewsJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

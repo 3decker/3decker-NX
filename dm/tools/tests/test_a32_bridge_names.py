@@ -7,7 +7,7 @@ from a32 import bridge_names as B   # noqa: E402
 class BridgeNames(unittest.TestCase):
     def test_force_names_from_sources(self):
         with tempfile.TemporaryDirectory() as d:
-            with open(os.path.join(d, 'hle_x.c'), 'w') as f:
+            with open(os.path.join(d, 'hle_x.c'), 'w', encoding='utf-8', newline='') as f:
                 f.write('HLE_FORCE("_Z3fooPvm", "why", void, foo, void *p, size_t n) {}\n'
                         'HLE_FORCE_BIG("_Z3barv", "why", void, bar) {}\nHLE("_Z3bazv", void, baz) {}\n')
             self.assertEqual(B.force_names([d]), ['_Z3barv', '_Z3fooPvm'])

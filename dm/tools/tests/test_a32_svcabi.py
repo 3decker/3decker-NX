@@ -39,7 +39,7 @@ class Wrappers(unittest.TestCase):
 
     def test_header_is_current(self):
         path = os.path.join(os.path.dirname(__file__), '..', '..', 'host', 'a32', 'a32_svcabi.h')
-        with open(path) as f: self.assertEqual(f.read(), svcabi.c_header())
+        with open(path, encoding='utf-8') as f: self.assertEqual(f.read(), svcabi.c_header())
 
 
 if __name__ == '__main__':

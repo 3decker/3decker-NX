@@ -45,7 +45,7 @@ class Iadd3RightShift(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='iadd3_rs_') as d:
             work = Path(d); (work / 'k.bin').write_bytes(code)
             job = dict(key='k', stage='cs', code=str(work / 'k.bin'), tex={}, img={'0': dict(type='2d', fmt='R32Uint')}, local=[1, 1, 1], debug=True)
-            (work / 'jobs.json').write_text(json.dumps([job]))
+            (work / 'jobs.json').write_text(json.dumps([job]), encoding='utf-8', newline='')
             r = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(work / 'jobs.json'), d], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             return atomic_value((work / 'k.spv').read_bytes())

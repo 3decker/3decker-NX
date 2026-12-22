@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java'
@@ -90,8 +91,8 @@ def gradle_columns(ts):
     script = ['class GradleException extends RuntimeException { GradleException(String m) { super(m) } }', 'def repo = new File(args[0])'] + picked
     script.append("args.drop(1).each { g -> println(([g, screenModeFreeOf(g), screenModeHandheldOf(g), screenModeNoteOf(g), firmwareFontsOf(g)]).join('|')) }")
     with tempfile.TemporaryDirectory() as d:
-        (Path(d) / 'cols.groovy').write_text('\n'.join(script), encoding='utf-8')
-        r = subprocess.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'cols.groovy'), str(REPO)] + ts, capture_output=True, text=True)
+        (Path(d) / 'cols.groovy').write_text('\n'.join(script), encoding='utf-8', newline='')
+        r = javarun.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'cols.groovy'), str(REPO)] + ts, capture_output=True, text=True)
     if r.returncode: raise AssertionError(r.stderr[-2000:])
     return {l.split('|')[0]: l.split('|')[1:] for l in r.stdout.splitlines()}
 
@@ -105,12 +106,12 @@ def parse_with_profile(cols):
         row[50:54] = c
         table.append('\t'.join(row))
     with tempfile.TemporaryDirectory() as d:
-        (Path(d) / 'BuildConfig.java').write_text(STUB)
-        (Path(d) / 'ScreenFacts.java').write_text(HARNESS)
-        (Path(d) / 'table.tsv').write_text('\n'.join(table), encoding='utf-8')
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC / 'Profile.java'), str(Path(d) / 'BuildConfig.java'), str(Path(d) / 'ScreenFacts.java')],
+        (Path(d) / 'BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
+        (Path(d) / 'ScreenFacts.java').write_text(HARNESS, encoding='utf-8', newline='')
+        (Path(d) / 'table.tsv').write_text('\n'.join(table), encoding='utf-8', newline='')
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC / 'Profile.java'), str(Path(d) / 'BuildConfig.java'), str(Path(d) / 'ScreenFacts.java')],
                        check=True, capture_output=True, text=True)
-        r = subprocess.run(['java', '-cp', d, 'dev.nxnative.android.ScreenFacts', str(Path(d) / 'table.tsv')], capture_output=True, text=True, check=True)
+        r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.ScreenFacts', str(Path(d) / 'table.tsv')], capture_output=True, text=True, check=True)
     return {l.split('|')[0]: tuple(l.split('|')[1:]) for l in r.stdout.splitlines()}
 
 
@@ -149,7 +150,7 @@ class Wiring(unittest.TestCase):
                     src + 'screen_mode_handheld\tlow_ram\n', src + 'screen_mode_note\tsecond\n', src + 'needs_firmware_fonts\t2\n'):
             with tempfile.TemporaryDirectory() as d:
                 (Path(d) / '010055D009F78000').mkdir()
-                (Path(d) / '010055D009F78000/game.tsv').write_text(bad, encoding='utf-8')
+                (Path(d) / '010055D009F78000/game.tsv').write_text(bad, encoding='utf-8', newline='')
                 with self.assertRaises(SystemExit): game.header(game.Game(Path(d) / '010055D009F78000'))
 
 

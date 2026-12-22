@@ -99,8 +99,8 @@ class Icons(unittest.TestCase):
             m.OUT = out
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(m.main(['icons.py', '--check']), 0)
-            (out / 'pi_key.xml').write_text((out / 'pi_key.xml').read_text(encoding='utf-8').replace('1.75', '2'), encoding='utf-8')
-            (out / 'pi_stray.xml').write_text('<vector/>', encoding='utf-8')
+            (out / 'pi_key.xml').write_text((out / 'pi_key.xml').read_text(encoding='utf-8').replace('1.75', '2'), encoding='utf-8', newline='')
+            (out / 'pi_stray.xml').write_text('<vector/>', encoding='utf-8', newline='')
             said = io.StringIO()
             with contextlib.redirect_stdout(said):
                 self.assertEqual(m.main(['icons.py', '--check']), 1)

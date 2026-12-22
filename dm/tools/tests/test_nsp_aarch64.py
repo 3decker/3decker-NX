@@ -34,7 +34,7 @@ class Aarch64(unittest.TestCase):
     def check(self, flags, log=True, g=None):
         d = self.tmp / f'{flags}'; exefs(d, flags)
         logs = self.tmp / 'logs'; logs.mkdir(exist_ok=True)
-        if log: (logs / 'extract_v0.log').write_text('display version 1.0.0\n12 files\n')
+        if log: (logs / 'extract_v0.log').write_text('display version 1.0.0\n12 files\n', encoding='utf-8', newline='')
         nsp.check_versions_aarch64({'v0': d}, logs, g or Profile(), 'Mario Kart 8 Deluxe')
 
     def test_32bit_names_the_version_and_the_registered_ones(self):

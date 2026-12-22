@@ -171,12 +171,12 @@ class Cap(unittest.TestCase):
         saved, d = EQUIV, Path(tempfile.mkdtemp(prefix='rwequiv_cmp_'))
         try:
             EQUIV = d
-            (d / 'patch_nso.py.aaaaaaaaaaaa').write_text('a\n')
-            (d / 'patch_nso.py.bbbbbbbbbbbb').write_text('b\n')
-            (d / 'sdk_patches.py.cccccccccccc').write_text('c\n')
+            (d / 'patch_nso.py.aaaaaaaaaaaa').write_text('a\n', encoding='utf-8', newline='')
+            (d / 'patch_nso.py.bbbbbbbbbbbb').write_text('b\n', encoding='utf-8', newline='')
+            (d / 'sdk_patches.py.cccccccccccc').write_text('c\n', encoding='utf-8', newline='')
             self.assertIsNone(companion('sdk_patches.py.cccccccccccc'))   # alone: a plain copy of sdk_patches.py
             self.assertEqual(variants(p.name for p in d.iterdir()), 3 * 2)
-            (d / 'sdk_patches.tsv.cccccccccccc').write_text('format\t1\nwith\tpatch_nso.py=1\nwith\tpatch_nso.py=2\n')
+            (d / 'sdk_patches.tsv.cccccccccccc').write_text('format\t1\nwith\tpatch_nso.py=1\nwith\tpatch_nso.py=2\n', encoding='utf-8', newline='')
             self.assertEqual(companion('sdk_patches.py.cccccccccccc'), 'sdk_patches.tsv.cccccccccccc')
             self.assertEqual(code_of('sdk_patches.tsv.cccccccccccc'), 'sdk_patches.py.cccccccccccc')
             self.assertIsNone(companion('patch_nso.py.aaaaaaaaaaaa'))

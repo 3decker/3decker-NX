@@ -12,7 +12,7 @@ from capstone.arm64 import ARM64_OP_IMM, ARM64_OP_MEM, ARM64_OP_REG
 
 TOOLS = Path(__file__).resolve().parents[1]
 # patch_nso.py is a command-line program whose top level loads and rewrites an image: compile only the spin wait search and its constants
-tree = ast.parse((TOOLS / 'patch_nso.py').read_text())
+tree = ast.parse((TOOLS / 'patch_nso.py').read_text(encoding='utf-8'))
 # PEANUTS(upstream-candidate): with the per-word decode (patch_nso.py spin_word, spin_rw_at) and its tables
 FUNCS = {'spin_ins', 'spin_norm', 'spin_rw', 'spin_kind', 'spin_rmw', 'spin_lock', 'spin_store', 'spin_quick', 'spin_region', 'spin_region1',
          'spin_bt', 'spin_cached', 'spin_word_make', 'spin_word', 'spin_rw_at', 'spin_word_lite', 'spin_rn', 'spin_quick_class'}

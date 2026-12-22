@@ -97,16 +97,16 @@ class Resume(unittest.TestCase):
         names = {os.path.basename(p) for p in ss.digest_sources()}
         for want in ('shader_split.py', 'romfs.py', 'unityfs.py', 'uepak.py', 'cpk.py', 'frostbite.py', 'smash_arc.py', 'profile_guess.py', 'game.py', 'nso.py', 'game.tsv'):
             self.assertIn(want, names)
-        mod = self.tmp / 'romfs.py'; mod.write_text('A = 1\n')
+        mod = self.tmp / 'romfs.py'; mod.write_text('A = 1\n', encoding='utf-8', newline='')
         a = ss.scan_digest(['x'], [], [str(mod)])
-        mod.write_text('A = 2\n')
+        mod.write_text('A = 2\n', encoding='utf-8', newline='')
         b = ss.scan_digest(['x'], [], [str(mod)])
         self.assertNotEqual(a, b)
         self.run_pooled(self.cache(a))
         self.assertEqual(self.run_pooled(self.cache(b))[2], 100)   # every file scanned again
 
     def test_a_foreign_class_is_refused(self):   # a planted file (shared storage) must not run code: it is dropped, nothing is called
-        os.makedirs(self.d); Path(self.d, 'digest').write_text('D')
+        os.makedirs(self.d); Path(self.d, 'digest').write_text('D', encoding='utf-8', newline='')
         class Boom:
             tmp: Path   # PEANUTS(upstream-candidate): the fixture supplies this path before serialization.
             def __reduce__(self): return (os.system, ('echo planted > ' + str(self.tmp / 'ran'),))
@@ -147,7 +147,7 @@ class Resume(unittest.TestCase):
         self.assertEqual((t.type, t.name, t.kids[0].name, t.kids[0].size), ('Shader', 'Base', 'x', 4))
 
     def test_a_folder_in_the_cache_is_removed(self):
-        os.makedirs(Path(self.d, 'sub/deeper')); Path(self.d, 'digest').write_text('D'); os.makedirs(Path(self.d, 'other'))
+        os.makedirs(Path(self.d, 'sub/deeper')); Path(self.d, 'digest').write_text('D', encoding='utf-8', newline=''); os.makedirs(Path(self.d, 'other'))
         self.cache('D'); self.assertEqual(sorted(os.listdir(self.d)), ['digest'])
         os.makedirs(Path(self.d, 'sub/deeper'))
         self.cache('E'); self.assertEqual(sorted(os.listdir(self.d)), ['digest'])

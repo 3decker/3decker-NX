@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 GRADLE = REPO / 'android/app/build.gradle'
@@ -64,7 +65,7 @@ def groovy_jar():
 class Parser:
     def __init__(self, tmp):
         self.exe = Path(tmp) / 'fpl'
-        (Path(tmp) / 'fpl.c').write_text(DUMP)
+        (Path(tmp) / 'fpl.c').write_text(DUMP, encoding='utf-8', newline='')
         subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined', '-I', str(REPO / 'dm/host'), str(Path(tmp) / 'fpl.c'), '-lm', '-o',
                         str(self.exe)], check=True)
 
@@ -97,8 +98,8 @@ class ProfileLockRows(unittest.TestCase):
         script = ['class GradleException extends RuntimeException { GradleException(String m) { super(m) } }', 'def repo = new File("' + str(REPO) + '")'] + picked
         script.append("args.each { g -> println(g + '|' + fpsLockOf(g)) }")
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / 'rows.groovy').write_text('\n'.join(script), encoding='utf-8')
-            r = subprocess.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'rows.groovy')] + games, capture_output=True, text=True)
+            (Path(d) / 'rows.groovy').write_text('\n'.join(script), encoding='utf-8', newline='')
+            r = javarun.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'rows.groovy')] + games, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-2000:])
             env = dict(l.split('|', 1) for l in r.stdout.splitlines())
             self.assertEqual(sorted(env), games)

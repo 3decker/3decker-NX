@@ -32,7 +32,7 @@ class Versions(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp()); self.addCleanup(lambda: shutil.rmtree(self.tmp))
         self.prof = self.tmp / 'profiles' / GAME; self.prof.mkdir(parents=True)
         (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\n' + ''.join(f'build\t{v}\t1.{i}.0\tmain={b.hex()}\n' for i, (v, b) in enumerate(BUILDS.items()))
-                                            + f'shader_versions\t{OLD} {NEW}\nshader_groups\t/Shader/=shader /Effect/=effect\nshader_note\tTest shaders\n')
+                                            + f'shader_versions\t{OLD} {NEW}\nshader_groups\t/Shader/=shader /Effect/=effect\nshader_note\tTest shaders\n', encoding='utf-8', newline='')
         for v, b in BUILDS.items():
             m = self.tmp / v / 'exefs' / 'main'; m.parent.mkdir(parents=True); m.write_bytes(b'NSO0' + bytes(0x3c) + b + bytes(0x100 - 0x50))
             for i in range(5): self.write(v, f'Model/m{i}.bin', b'no shaders here %d' % i)
@@ -60,10 +60,10 @@ class Versions(unittest.TestCase):
     def union(self, optional=True, files=False):   # the profile: the union split of both versions, and shader_optional.tsv naming the old version's own shaders
         full, _ = self.split('union', [OLD, NEW], False, files=self.prof / 'shader_files.tsv' if files else None)
         for t in TABLES: shutil.copyfile(full / t, self.prof / t)
-        m = (self.prof / 'shader_map.tsv').read_text()
+        m = (self.prof / 'shader_map.tsv').read_text(encoding='utf-8')
         self.assertIn(f'/{NEW}/Effect/common.ptcl#BNSH@0x', m)   # the new version's own container, tagged
         self.assertIn('/Effect/common.ptcl#BNSH@0x1000#var0', m)
-        if optional: (self.prof / 'shader_optional.tsv').write_text('# key <TAB> which dumps have it\n' + ''.join(f'{self.key(s)}\t{OLD} only\n' for s in (T.vs(5), T.ps(5))))
+        if optional: (self.prof / 'shader_optional.tsv').write_text('# key <TAB> which dumps have it\n' + ''.join(f'{self.key(s)}\t{OLD} only\n' for s in (T.vs(5), T.ps(5))), encoding='utf-8', newline='')
 
     def same(self, a, b):
         self.assertEqual(sorted(os.listdir(a / 'pkg')), sorted(os.listdir(b / 'pkg')))
@@ -73,7 +73,7 @@ class Versions(unittest.TestCase):
     def test_a_dump_of_the_later_version_takes_the_targeted_scan(self):   # Mario Kart 8 Deluxe 4.0.1: every file was scanned
         self.union()
         full, _ = self.split('full', [NEW], False)
-        self.assertNotIn('/Effect/common.ptcl#BNSH@0x1000', (full / 'shader_map.tsv').read_text())   # the shared shaders are at the new place
+        self.assertNotIn('/Effect/common.ptcl#BNSH@0x1000', (full / 'shader_map.tsv').read_text(encoding='utf-8'))   # the shared shaders are at the new place
         for direct in (False, True):   # the direct scan reads the recorded containers: the moved one is not where the map says, so that file is read whole
             t, said = self.split(f'targeted{direct}', [NEW], True, direct)
             self.assertIn('targeted split: 2 of 7 RomFS files hold the shaders', said)
@@ -119,12 +119,12 @@ class Versions(unittest.TestCase):
         self.write(NEW, 'Zdup/cross.bnsh', T.bnsh(T.vs(1), T.ps(2)))   # the update's file of copies only, with a pair no other file has
         self.union()
         full, _ = self.split('full', [NEW], False)
-        self.assertIn(f'{self.key(T.vs(1))}\t{self.key(T.ps(2))}\n', (full / 'shader_pairs.tsv').read_text())
+        self.assertIn(f'{self.key(T.vs(1))}\t{self.key(T.ps(2))}\n', (full / 'shader_pairs.tsv').read_text(encoding='utf-8'))
         t, said = self.split('without', [NEW], True)
         self.assertIn("not taken, the targeted scan made a shader_pairs.tsv that differs from the profile's: every file is scanned", said)
         self.same(full, t)
         self.union(files=True)   # with the union's shader_files.tsv (DM_SPLIT_FILES), whose later version's files carry its tag
-        self.assertIn(f'{NEW}/Zdup/cross.bnsh', (self.prof / 'shader_files.tsv').read_text().splitlines())
+        self.assertIn(f'{NEW}/Zdup/cross.bnsh', (self.prof / 'shader_files.tsv').read_text(encoding='utf-8').splitlines())
         t, said = self.split('with', [NEW], True)
         self.assertIn('targeted split: 3 of 8 RomFS files hold the shaders', said)
         self.assertIn(f'its tables match the profile for {NEW}', said)
@@ -137,7 +137,7 @@ class Versions(unittest.TestCase):
         self.assertNotIn('match the profile for', said)
         self.assertIn("its tables are the profile's, byte for byte", said)
         self.same(full, t)
-        g = self.prof / 'game.tsv'; g.write_text(g.read_text().replace(f'shader_versions\t{OLD} {NEW}', f'shader_versions\t{NEW}'))
+        g = self.prof / 'game.tsv'; g.write_text(g.read_text(encoding='utf-8').replace(f'shader_versions\t{OLD} {NEW}', f'shader_versions\t{NEW}'), encoding='utf-8', newline='')
         t, said = self.split('one', [NEW], True)
         self.assertNotIn('match the profile for', said)
         self.assertIn('and the dump has no such file: every file is scanned', said)   # the tagged rows name no file of an untagged dump, as before

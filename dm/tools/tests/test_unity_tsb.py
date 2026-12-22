@@ -171,8 +171,8 @@ class EveryUnity2018Module(unittest.TestCase):
             def run(game='', rule=None):   # rule: a `rule` row of an external profile (DM_GAMES_DIR) named game
                 if rule:
                     d = t / 'games' / game; d.mkdir(parents=True, exist_ok=True)
-                    (d / 'game.tsv').write_text('name\tMade up\nmodules\tmain\n', encoding='utf-8')
-                    (d / 'patches.tsv').write_text(f'format\t1\n{rule}\n', encoding='utf-8')
+                    (d / 'game.tsv').write_text('name\tMade up\nmodules\tmain\n', encoding='utf-8', newline='')
+                    (d / 'patches.tsv').write_text(f'format\t1\n{rule}\n', encoding='utf-8', newline='')
                 out = t / f'out_{game or "none"}'; shutil.rmtree(out, ignore_errors=True); out.mkdir()
                 r = subprocess.run([sys.executable, str(TOOLS / 'patch_nso.py'), str(src), str(out), 'main', '--target', 'android'],
                                    env=dict(os.environ, DM_GAME=game, DM_GAMES_DIR=str(t / 'games'), DM_REWRITE_J='1'), capture_output=True, text=True, timeout=300)

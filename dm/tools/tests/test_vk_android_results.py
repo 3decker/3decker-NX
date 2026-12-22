@@ -19,7 +19,7 @@ NAMES = ('ResultCut', 'Stored', 'stored_bytes', 'result_path', 'result_file', 'r
 
 
 def vk_functions(res):
-    src = (TOOLS / 'vk_android_build.py').read_text()
+    src = (TOOLS / 'vk_android_build.py').read_text(encoding='utf-8')
     # PEANUTS(upstream-candidate): retain the statement list type accepted by ast.Module.
     keep: list[ast.stmt] = [n for n in ast.parse(src).body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name in NAMES
             or isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'RESULT_MAGIC' for t in n.targets)]
@@ -122,7 +122,7 @@ class Results(unittest.TestCase):
             self.assertTrue(gone('0000000000000001.r.99999999999.tmp'))   # no pid is that large
 
     def test_flushed_before_rename(self):   # the order that keeps a renamed file whole
-        src = (TOOLS / 'vk_android_build.py').read_text()
+        src = (TOOLS / 'vk_android_build.py').read_text(encoding='utf-8')
         body = src[src.index('def write_result('):src.index('def read_result(')]
         self.assertLess(body.index('os.fsync('), body.index('os.replace('))
 

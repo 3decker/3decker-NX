@@ -113,7 +113,7 @@ int main(void) {
 class PipelineCacheSave(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_atomic_save_failures(self):
-        source = (ROOT / 'dm/gfx/vk_android/vka_pso.c').read_text()
+        source = (ROOT / 'dm/gfx/vk_android/vka_pso.c').read_text(encoding='utf-8')
         start = source.index('static int pc_write_atomic(')
         helper = source[start:source.index('// The cache and the prewarm list', start)]
         start = source.index('static int pw_save(void) {')
@@ -121,7 +121,7 @@ class PipelineCacheSave(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='peanuts-cache-save-') as td:
             path = Path(td)
             src, exe = path / 'save.c', path / 'save'
-            src.write_text(HARNESS.replace('PRODUCTION', helper).replace('PREWARM', prewarm))
+            src.write_text(HARNESS.replace('PRODUCTION', helper).replace('PREWARM', prewarm), encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-pthread', '-fsanitize=address,undefined', str(src), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], cwd=td, check=True)

@@ -18,15 +18,15 @@ class Pin(unittest.TestCase):
     def test_tools_run_the_in_repo_build(self):
         self.assertEqual(Path(dmsh_chain.SPIRV_CROSS), BIN / 'spirv-cross')
         for tool in ('dmsh_build.py', 'dmsh_dryrun.py', 'vk_shaders.py', 'gl_shaders.py'):
-            self.assertNotRegex((REPO / 'dm/gfx/tools' / tool).read_text(), r"\[\s*'spirv-cross'", tool)
+            self.assertNotRegex((REPO / 'dm/gfx/tools' / tool).read_text(encoding='utf-8'), r"\[\s*'spirv-cross'", tool)
 
     def test_lock_records_it(self):
-        with open(dmsh_chain.LOCK) as f: lock = dict(l.rstrip('\n').split('\t', 1) for l in f if '\t' in l and not l.startswith('#'))
+        with open(dmsh_chain.LOCK, encoding='utf-8') as f: lock = dict(l.rstrip('\n').split('\t', 1) for l in f if '\t' in l and not l.startswith('#'))
         self.assertEqual(lock['spirv-cross'], tool_lock.sha16(BIN / 'spirv-cross'))
 
     @unittest.skipUnless(sys.platform == 'darwin', 'the in-repo spirv-cross is a Mac program')   # PEANUTS: it does not run elsewhere (Exec format error)
     def test_pinned_release_and_licences(self):
-        m = re.search(r'^TAG=(\S+)', (BIN / 'build.sh').read_text(), re.M)
+        m = re.search(r'^TAG=(\S+)', (BIN / 'build.sh').read_text(encoding='utf-8'), re.M)
         assert m, 'build.sh pins no TAG'
         tag = m[1]
         r = subprocess.run([str(BIN / 'spirv-cross'), '--revision'], capture_output=True, text=True)

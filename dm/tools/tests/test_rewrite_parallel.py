@@ -53,7 +53,7 @@ class RewriteWorkers(unittest.TestCase):
             script.write_text('import multiprocessing, os, signal, sys, time\nfrom pathlib import Path\nWORKERS = 2\n'
                               + pool_code()
                               + f'\ndef task(n):\n    Path({tmp!r}, str(os.getpid())).touch()\n    while True: time.sleep(1)\n'
-                              + '\nin_parallel(task, [(0,), (1,)])\n')
+                              + '\nin_parallel(task, [(0,), (1,)])\n', encoding='utf-8', newline='')
             p = subprocess.Popen([sys.executable, str(script)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
             pids = []
             try:
@@ -75,7 +75,7 @@ class RewriteWorkers(unittest.TestCase):
             script = Path(tmp) / 'pool.py'
             script.write_text('import multiprocessing, os, signal, sys\nWORKERS = 8\n' + pool_code()
                               + '\ndef task(n): return n * n\nfor _ in range(100):\n'
-                              + '    assert in_parallel(task, [(i,) for i in range(32)]) == [i * i for i in range(32)]\nprint("done")\n')
+                              + '    assert in_parallel(task, [(i,) for i in range(32)]) == [i * i for i in range(32)]\nprint("done")\n', encoding='utf-8', newline='')
             p = subprocess.Popen([sys.executable, str(script)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8',
                                  start_new_session=True)
             try: out, err = p.communicate(timeout=60)

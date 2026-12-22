@@ -8,6 +8,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 MAIN = REPO / 'android/app/src/main/java'
@@ -403,9 +407,9 @@ class NspDirectJavaTests(unittest.TestCase):
             classes = root / 'classes'
             classes.mkdir()
             stub = root / 'BuildConfig.java'
-            stub.write_text(BUILD_CONFIG_STUB, encoding='utf-8')
+            stub.write_text(BUILD_CONFIG_STUB, encoding='utf-8', newline='')
             runner = root / 'NspDirectJvmTest.java'
-            runner.write_text(RUNNER, encoding='utf-8')
+            runner.write_text(RUNNER, encoding='utf-8', newline='')
             srcs = [
                 BUILD / 'Compressed.java',
                 BUILD / 'NspDirect.java',
@@ -417,19 +421,19 @@ class NspDirectJavaTests(unittest.TestCase):
             # with those two, lastError through the Native stand-in below
             imp_stub = root / 'Importer.java'
             imp_stub.write_text('package dev.peanuts.build;\nfinal class Importer {\n    static final String CLASS = "dev.peanuts.importer.Native";\n'
-                                '    static String lastError() { String s = dev.peanuts.importer.Native.lastError(); return s == null ? "" : s; }\n}\n', encoding='utf-8')
+                                '    static String lastError() { String s = dev.peanuts.importer.Native.lastError(); return s == null ? "" : s; }\n}\n', encoding='utf-8', newline='')
             srcs.append(imp_stub)
             native_stub = root / 'Native.java'
-            native_stub.write_text(NATIVE_STUB, encoding='utf-8')
+            native_stub.write_text(NATIVE_STUB, encoding='utf-8', newline='')
             srcs.append(native_stub)
 
-            c = subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', str(classes), *map(str, srcs)],
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', str(classes), *map(str, srcs)],
                                capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
 
             run_dir = root / 'work'
             run_dir.mkdir()
-            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(classes), 'dev.nxnative.android.NspDirectJvmTest', str(run_dir)],
+            r = javarun.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(classes), 'dev.nxnative.android.NspDirectJvmTest', str(run_dir)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout.strip(), r'^ok \d+$')

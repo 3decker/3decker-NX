@@ -78,7 +78,7 @@ class Functions(unittest.TestCase):
         src = ('#include <metal_stdlib>\nusing namespace metal;\nconstant bool k [[function_constant(0)]];\nstruct V { float4 p [[position]]; };\n'
                'vertex V vs(uint i [[vertex_id]]) { V o; o.p = float4(i); return o; }\nfragment float4 fs() { return is_function_constant_defined(k) ? 1 : 0; }\n')
         with tempfile.TemporaryDirectory() as t:
-            m, air, lib = Path(t, 'a.metal'), Path(t, 'a.air'), Path(t, 'a.metallib'); m.write_text(src)
+            m, air, lib = Path(t, 'a.metal'), Path(t, 'a.air'), Path(t, 'a.metallib'); m.write_text(src, encoding='utf-8', newline='')
             r = subprocess.run(['xcrun', '-sdk', 'iphoneos', 'metal', '-c', m, '-o', air], capture_output=True)
             if r.returncode: self.skipTest('no iOS Metal compiler')
             subprocess.run(['xcrun', '-sdk', 'iphoneos', 'metallib', air, '-o', lib], check=True, capture_output=True)
@@ -90,7 +90,7 @@ class Plan(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp()) / f'b-{CHAIN}'; self.d.mkdir(); self.addCleanup(shutil.rmtree, self.d.parent)
 
     def shader(self, key, j, libs):   # reflection <key>_b.json and libraries {suffix: funcs or (funcs, layer)}
-        (self.d / f'{key}_b.json').write_text(json.dumps(dict({'chain': CHAIN, 'entry': 'main0'}, **j)))
+        (self.d / f'{key}_b.json').write_text(json.dumps(dict({'chain': CHAIN, 'entry': 'main0'}, **j)), encoding='utf-8', newline='')
         for suf, f in libs.items():
             funcs, layer = f if isinstance(f, tuple) else (f, False)
             (self.d / f'{key}{suf}.metallib').write_bytes(metallib(funcs, layer))
@@ -136,13 +136,13 @@ class Build(unittest.TestCase):
         self.t = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.t)
         self.lib = self.t / f'b-{CHAIN}'; self.lib.mkdir()
         for k, j, funcs in (('v', {'pull': {}, 'entry_z': 'main0_z'}, [('main0', False), ('main0_z', False)]), ('f', {}, [('main0', False)]), ('c', {}, [('main0', True)])):
-            (self.lib / f'{k}_b.json').write_text(json.dumps(dict({'chain': CHAIN, 'entry': 'main0'}, **j)))
+            (self.lib / f'{k}_b.json').write_text(json.dumps(dict({'chain': CHAIN, 'entry': 'main0'}, **j)), encoding='utf-8', newline='')
             (self.lib / f'{k}_b.metallib').write_bytes(metallib(funcs))
         (self.lib / 'v_bp.metallib').write_bytes(metallib([('main0', False), ('main0_z', False)]))
-        (self.lib / 'inputs.tsv').write_text('game\tX\ninputs\tY\n')
+        (self.lib / 'inputs.tsv').write_text('game\tX\ninputs\tY\n', encoding='utf-8', newline='')
         self.prof = self.t / 'games/0100000000001000'; self.prof.mkdir(parents=True)
-        (self.prof / 'game.tsv').write_text('title_id\t0100000000001000\nname\tTest\ndepth_mode\tzero\n')
-        (self.prof / 'shader_pairs.tsv').write_text('# pairs\nv\tf\nv\tc\n')
+        (self.prof / 'game.tsv').write_text('title_id\t0100000000001000\nname\tTest\ndepth_mode\tzero\n', encoding='utf-8', newline='')
+        (self.prof / 'shader_pairs.tsv').write_text('# pairs\nv\tf\nv\tc\n', encoding='utf-8', newline='')
         self.out, self.work, self.calls = self.t / 'out', self.t / 'work', []
         self.compiler = 'AIR-TT 1.0'
 
@@ -164,20 +164,20 @@ class Build(unittest.TestCase):
         c = self.calls[0]
         self.assertEqual(c[:8], ['xcrun', '-sdk', 'iphoneos', 'metal-tt', '-arch', 'applegpu_g18p', '-ios-version-min', '27.0'])
         self.assertTrue(c[8].endswith('.mtl4-json'))   # the extension metal-tt takes the Metal 4 format from
-        script = json.loads(Path(c[8]).read_text())
+        script = json.loads(Path(c[8]).read_text(encoding='utf-8'))
         self.assertEqual(script['pipeline_descriptors']['render_pipeline_descriptors'][0]['vertex_function_descriptor'], 'fnd:v_bp.main0_z')   # the profile's depth_mode zero
         self.assertEqual((self.out / 'applegpu_g18p.mtl4a').read_bytes(), b'archive applegpu_g18p')
         text = (self.prof / 'shader_pairs.tsv').read_bytes()
-        self.assertEqual((self.out / 'prebuilt.tsv').read_text(), po.stamp(CHAIN, True, text))
-        self.assertEqual((self.out / 'rest_pairs.tsv').read_text(), 'v\tc\n')
-        self.assertIn('bases\t1\n', (self.out / 'archive.tsv').read_text())
+        self.assertEqual((self.out / 'prebuilt.tsv').read_text(encoding='utf-8'), po.stamp(CHAIN, True, text))
+        self.assertEqual((self.out / 'rest_pairs.tsv').read_text(encoding='utf-8'), 'v\tc\n')
+        self.assertIn('bases\t1\n', (self.out / 'archive.tsv').read_text(encoding='utf-8'))
         self.assertEqual(self.main('--gpu', 'g18p'), 0); self.assertEqual(len(self.calls), 1)   # unchanged: reused
         self.assertEqual(self.main('--gpu', 'g18p,applegpu_g17p'), 0)   # another architecture: only it is built
         self.assertEqual([x[5] for x in self.calls[1:]], ['applegpu_g17p'])
         self.assertEqual(self.main('--gpu', 'g17p', '--os-min', '26.0'), 0)   # another minimum: built again; g18p no longer asked for: removed
         self.assertEqual(self.calls[-1][7], '26.0')
         self.assertEqual(sorted(p.name for p in self.out.glob('*.mtl4a')), ['applegpu_g17p.mtl4a'])
-        (self.prof / 'shader_pairs.tsv').write_text('v\tf\n')   # only a device-specialized pair removed: offline bases unchanged
+        (self.prof / 'shader_pairs.tsv').write_text('v\tf\n', encoding='utf-8', newline='')   # only a device-specialized pair removed: offline bases unchanged
         self.assertEqual(self.main('--gpu', 'g17p', '--os-min', '26.0'), 0)
         self.assertEqual(len(self.calls), 3)
         self.assertFalse((self.out / 'rest_pairs.tsv').exists())
@@ -195,24 +195,24 @@ class Build(unittest.TestCase):
                 moved = self.t / platform / f'b-{chain}'
                 shutil.copytree(self.lib, moved)
                 for p in moved.glob('*_b.json'):
-                    j = json.loads(p.read_text()); j['chain'] = chain; p.write_text(json.dumps(j))
-                (moved / 'inputs.tsv').write_text('game\tX\ninputs\tupdated-profile\n')
+                    j = json.loads(p.read_text(encoding='utf-8')); j['chain'] = chain; p.write_text(json.dumps(j), encoding='utf-8', newline='')
+                (moved / 'inputs.tsv').write_text('game\tX\ninputs\tupdated-profile\n', encoding='utf-8', newline='')
                 self.lib = moved
                 self.assertEqual(self.main(*args), 0)
                 self.assertEqual(len(self.calls), before, 'chain-only move must not invoke metal-tt')
                 self.assertEqual((archive.stat().st_ino, archive.stat().st_mtime_ns, archive.read_bytes()), identity)
-                self.assertEqual((self.out / 'prebuilt.tsv').read_text(), po.stamp(chain, True, (self.prof / 'shader_pairs.tsv').read_bytes()))
-                self.assertIn(str(moved), (self.work / 'bases.mtl4-json').read_text())
+                self.assertEqual((self.out / 'prebuilt.tsv').read_text(encoding='utf-8'), po.stamp(chain, True, (self.prof / 'shader_pairs.tsv').read_bytes()))
+                self.assertIn(str(moved), (self.work / 'bases.mtl4-json').read_text(encoding='utf-8'))
 
     def test_metadata_only_changes_reuse_but_refresh_runtime_lists(self):
         self.main()
-        (self.lib / 'inputs.tsv').write_text('game\tX\ninputs\tnew-profile\n')
+        (self.lib / 'inputs.tsv').write_text('game\tX\ninputs\tnew-profile\n', encoding='utf-8', newline='')
         pairs = b'# changed comment\nv\tf\nv\tf\n'
         (self.prof / 'shader_pairs.tsv').write_bytes(pairs)
         self.main()
         self.assertEqual(len(self.calls), 1)
         self.assertFalse((self.out / 'rest_pairs.tsv').exists())
-        self.assertEqual((self.out / 'prebuilt.tsv').read_text(), po.stamp(CHAIN, True, pairs))
+        self.assertEqual((self.out / 'prebuilt.tsv').read_text(encoding='utf-8'), po.stamp(CHAIN, True, pairs))
 
     def test_pipeline_entry_and_descriptor_changes_rebuild(self):
         self.main()
@@ -244,14 +244,14 @@ class Build(unittest.TestCase):
         (self.out / 'applegpu_g18p.mtl4a').unlink()
         self.main()
         self.assertEqual(len(self.calls), 2)
-        (self.work / 'key.applegpu_g18p').write_text('legacy-cache-key\n')
+        (self.work / 'key.applegpu_g18p').write_text('legacy-cache-key\n', encoding='utf-8', newline='')
         self.main()
         self.assertEqual(len(self.calls), 3)
 
     def test_stale_reflection_cannot_reuse_archive(self):
         self.main()
         p = self.lib / 'v_b.json'
-        j = json.loads(p.read_text()); j['chain'] = 'stale'; p.write_text(json.dumps(j))
+        j = json.loads(p.read_text(encoding='utf-8')); j['chain'] = 'stale'; p.write_text(json.dumps(j), encoding='utf-8', newline='')
         with self.assertRaises(SystemExit): self.main()
         self.assertEqual(len(self.calls), 1)
 
@@ -266,8 +266,8 @@ class Build(unittest.TestCase):
 
     def test_depth_override_and_bad_key(self):
         self.main('--depth', 'gl', '--script-only')
-        self.assertIn('depth\tnear=-w\n', (self.out / 'prebuilt.tsv').read_text()); self.assertEqual(self.calls, [])
-        (self.prof / 'game.tsv').write_text('title_id\t0100000000001000\nname\tTest\ndepth_mode\tnear0\n')
+        self.assertIn('depth\tnear=-w\n', (self.out / 'prebuilt.tsv').read_text(encoding='utf-8')); self.assertEqual(self.calls, [])
+        (self.prof / 'game.tsv').write_text('title_id\t0100000000001000\nname\tTest\ndepth_mode\tnear0\n', encoding='utf-8', newline='')
         with self.assertRaises(SystemExit): self.main('--script-only')
 
     def test_profile_archives_match_observed_depth(self):
@@ -278,8 +278,8 @@ class Build(unittest.TestCase):
         for gid in profiles:
             with self.subTest(game=gid):
                 self.main('--game', gid, '--pairs', str(self.prof / 'shader_pairs.tsv'), '--script-only')
-                self.assertIn('depth\tnear=0\n', (self.out / 'prebuilt.tsv').read_text())
-                script = json.loads(next(self.work.glob('*.mtl4-json')).read_text())
+                self.assertIn('depth\tnear=0\n', (self.out / 'prebuilt.tsv').read_text(encoding='utf-8'))
+                script = json.loads(next(self.work.glob('*.mtl4-json')).read_text(encoding='utf-8'))
                 self.assertEqual(script['pipeline_descriptors']['render_pipeline_descriptors'][0]['vertex_function_descriptor'], 'fnd:v_bp.main0_z')
 
     def test_library_content_invalidates_archive(self):
@@ -296,27 +296,27 @@ class Build(unittest.TestCase):
 
     def test_constant_only_pairs_are_left_to_device(self):
         self.main()   # remove the previous archive when no pair can be built offline anymore
-        (self.prof / 'shader_pairs.tsv').write_text('v\tc\n')
+        (self.prof / 'shader_pairs.tsv').write_text('v\tc\n', encoding='utf-8', newline='')
         before = len(self.calls)
         self.assertEqual(self.main(), 0)
         self.assertEqual(len(self.calls), before)
         self.assertEqual(list(self.out.glob('*.mtl4a')), [])
-        self.assertEqual((self.out / 'rest_pairs.tsv').read_text(), 'v\tc\n')
-        self.assertEqual((self.out / 'prebuilt.tsv').read_text(), po.stamp(CHAIN, True, b'v\tc\n'))
-        self.assertIn('bases\t0\n', (self.out / 'archive.tsv').read_text())
+        self.assertEqual((self.out / 'rest_pairs.tsv').read_text(encoding='utf-8'), 'v\tc\n')
+        self.assertEqual((self.out / 'prebuilt.tsv').read_text(encoding='utf-8'), po.stamp(CHAIN, True, b'v\tc\n'))
+        self.assertIn('bases\t0\n', (self.out / 'archive.tsv').read_text(encoding='utf-8'))
 
     def test_no_pairs_builds_nothing(self):   # GitHub issue #338: a header-only shader_pairs.tsv is nothing to build, not an error
         self.main()
-        (self.prof / 'shader_pairs.tsv').write_text('# pairs\n')
+        (self.prof / 'shader_pairs.tsv').write_text('# pairs\n', encoding='utf-8', newline='')
         before = len(self.calls)
         self.assertEqual(self.main(), 0)
         self.assertEqual(len(self.calls), before)
         self.assertEqual(list(self.out.glob('*.mtl4a')), [])   # the old archive goes: mac_pso() then packs the app without one
         self.assertFalse((self.out / 'rest_pairs.tsv').exists())
-        self.assertIn('bases\t0\n', (self.out / 'archive.tsv').read_text())
+        self.assertIn('bases\t0\n', (self.out / 'archive.tsv').read_text(encoding='utf-8'))
 
     def test_pairs_all_left_out_is_an_error(self):   # pairs whose libraries the host would not take: still a failure
-        (self.prof / 'shader_pairs.tsv').write_text('x\ty\n')
+        (self.prof / 'shader_pairs.tsv').write_text('x\ty\n', encoding='utf-8', newline='')
         with self.assertRaises(SystemExit): self.main()
 
     def test_metal_tt_failure_leaves_no_archive(self):

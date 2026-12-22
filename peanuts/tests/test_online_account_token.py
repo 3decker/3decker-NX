@@ -52,7 +52,7 @@ class TokenOk(unittest.TestCase):
         harness = '#include <stdio.h>\n#include <string.h>\nstatic char g_nex[2048];\n' + ok + 'int main(void) {\n' + calls + '\n    return 0;\n}\n'
         with tempfile.TemporaryDirectory(prefix='token-ok-') as td:
             src, exe = Path(td) / 'token_ok.c', Path(td) / 'token_ok'
-            src.write_text(harness, encoding='utf-8')
+            src.write_text(harness, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', '-o', str(exe), str(src)], check=True)
             out = subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.split()
         self.assertEqual(out, [str(want) for _, want in cases] + ['0'])

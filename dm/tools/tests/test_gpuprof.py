@@ -91,7 +91,7 @@ class GpuProf(unittest.TestCase):
 
     def test_cli(self):
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / 'log.txt'; p.write_text('\n'.join(LOG) + '\n')
+            p = Path(d) / 'log.txt'; p.write_text('\n'.join(LOG) + '\n', encoding='utf-8', newline='')
             for args, want in ((['--by', 'class'], 'full, 4 colours + depth'), (['--timeline', '600'], 'gap 20.0'), (['--ab'], 'BARRIER - base: GPU p50 +0.15 ms'),
                                (['--frames', '600', '--top', '2'], 'other (3 groups)')):
                 out = io.StringIO()

@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/tools'))
@@ -44,14 +45,14 @@ class LauncherDigest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='logdigest_'))
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), *map(str, SRC)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), *map(str, SRC)], check=True, capture_output=True, text=True)
         cls.n = 0
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.LogDigestJvmTest', *map(str, a)],
+        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.LogDigestJvmTest', *map(str, a)],
                            capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout
@@ -60,14 +61,14 @@ class LauncherDigest(unittest.TestCase):
         if text is None: return '-'
         type(self).n += 1
         p = self.tmp / (name or f'f{self.n}')
-        p.write_text(text, encoding='utf-8')
+        p.write_text(text, encoding='utf-8', newline='')
         return p
 
     def both(self, lines, record=None, reason=NONE, status=0, desc=None, bg=False, tail=1 << 21):
         """(the tool's sections, the launcher's sections, the launcher's verdict line fields) for one log"""
         d = self.tmp / f'run{self.n}'; d.mkdir(); type(self).n += 1
         log = d / f'{TID}-20261109-101010.log'
-        log.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        log.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='')
         rec = L.parse_record(record or '')
         rec.update({'android_reason': str(reason), 'android_status': str(status), 'android_description': desc or '', 'android_importance': '400' if bg else '100'})
         dg = L.Digest(L.load_rules(), L.load_symptoms())
@@ -297,21 +298,21 @@ class LauncherDigest(unittest.TestCase):
 
 class Packaging(unittest.TestCase):
     def test_tables_come_from_dm_tools(self):
-        g = GRADLE.read_text()
+        g = GRADLE.read_text(encoding='utf-8')
         self.assertIn("tasks.register('nxDigestAssets', Sync)", g)
         self.assertIn("from(new File(repo, 'dm/tools')) { include 'log_rules.tsv', 'log_noise.tsv', 'errors.tsv' }", g)
         self.assertIn("into layout.buildDirectory.dir('generated/nxdigest/assets/digest')", g)
         self.assertIn("dependsOn nxDigest", g)
-        src = (JAVA_DIR / 'LogDigest.java').read_text()
+        src = (JAVA_DIR / 'LogDigest.java').read_text(encoding='utf-8')
         self.assertIn('RULES_ASSET = "digest/log_rules.tsv", NOISE_ASSET = "digest/log_noise.tsv"', src)
-        self.assertIn('ASSET = "digest/errors.tsv"', (JAVA_DIR / 'Errors.java').read_text())
+        self.assertIn('ASSET = "digest/errors.tsv"', (JAVA_DIR / 'Errors.java').read_text(encoding='utf-8'))
         copies = [p for p in [*(REPO / 'android').rglob('log_*.tsv'), *(REPO / 'android').rglob('errors.tsv')] if 'build' not in p.relative_to(REPO / 'android').parts]
         self.assertEqual(copies, [], 'a hand copy of a digest table in android/')
 
     def test_docs_base_is_this_projects_repository(self):   # 3DECKER-NX: the notice's links open this project's own repository, where the updater looks too
         u = (JAVA_DIR / 'UpdateCheck.java').read_text(encoding='utf-8')
         self.assertIn('REPO = "3decker/3decker-NX"', u)
-        self.assertIn(f'DOCS_BASE = "{DOCS}"', (JAVA_DIR / 'LogDigest.java').read_text())
+        self.assertIn(f'DOCS_BASE = "{DOCS}"', (JAVA_DIR / 'LogDigest.java').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

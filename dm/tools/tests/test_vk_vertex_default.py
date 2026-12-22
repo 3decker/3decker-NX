@@ -95,14 +95,14 @@ int main(void) {
 class VertexDefault(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_unfed_inputs_read_0001(self):
-        src = DRAW.read_text()
+        src = DRAW.read_text(encoding='utf-8')
         words = src[src.index('static const uint32_t g_vdef_words[4]'):]
         words = words[:words.index('\n') + 1]
         body = src[src.index('static struct { VkVertexInputBindingDescription2EXT b[33];'):]
         body = body[:body.index('    VB.valid = 1;\n}\n') + len('    VB.valid = 1;\n}\n')]
         with tempfile.TemporaryDirectory() as td:
             c = Path(td, 't.c'); exe = Path(td, 't')
-            c.write_text(PRELUDE + words + body + MAIN)
+            c.write_text(PRELUDE + words + body + MAIN, encoding='utf-8', newline='')
             r = subprocess.run(['cc', '-std=c11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-I', str(REPO), str(c), '-o', str(exe)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
@@ -110,7 +110,7 @@ class VertexDefault(unittest.TestCase):
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
     def test_words_are_float_one_in_w(self):
-        src = DRAW.read_text()
+        src = DRAW.read_text(encoding='utf-8')
         line = src[src.index('static const uint32_t g_vdef_words[4]'):]
         vals = [int(v.strip().rstrip('u'), 0) for v in line[line.index('{') + 1:line.index('}')].split(',')]
         self.assertEqual(vals[:3], [0, 0, 0])

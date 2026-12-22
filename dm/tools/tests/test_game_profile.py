@@ -20,7 +20,7 @@ def header(rows):
     """game.py header of a synthetic profile with these extra rows: (exit code, its output)"""
     with tempfile.TemporaryDirectory() as d:
         Path(d, ID).mkdir()
-        (Path(d, ID) / 'game.tsv').write_text(TSV + rows)
+        (Path(d, ID) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
         r = subprocess.run([sys.executable, str(GAME), 'header', ID, str(Path(d, ID) / 'game.h')],
                            env={**os.environ, 'DM_GAMES_DIR': d}, capture_output=True, text=True)
     return r.returncode, (r.stderr + r.stdout).strip()
@@ -87,9 +87,9 @@ class TexAliasFormats(unittest.TestCase):   # textures of two formats over one m
     def define(self, rows):
         with tempfile.TemporaryDirectory() as d:
             Path(d, ID).mkdir(); out = Path(d, ID) / 'game.h'
-            (Path(d, ID) / 'game.tsv').write_text(TSV + rows)
+            (Path(d, ID) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
             subprocess.run([sys.executable, str(GAME), 'header', ID, str(out)], env={**os.environ, 'DM_GAMES_DIR': d}, check=True, capture_output=True)
-            return [l.split()[2] for l in out.read_text().splitlines() if l.startswith('#define DM_GAME_TEX_ALIAS_SEPARATE ')]
+            return [l.split()[2] for l in out.read_text(encoding='utf-8').splitlines() if l.startswith('#define DM_GAME_TEX_ALIAS_SEPARATE ')]
 
     def test_values(self):
         for rows, want in (('', '0'), ('tex_alias_formats\tshare\n', '0'), ('tex_alias_formats\tseparate\n', '1')):
@@ -108,7 +108,7 @@ class Baseline(unittest.TestCase):
     def text(self, rows, window=None):
         with tempfile.TemporaryDirectory() as d:
             Path(d, ID).mkdir()
-            (Path(d, ID) / 'game.tsv').write_text(TSV + rows)
+            (Path(d, ID) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
             out = str(Path(d, ID) / 'game.h')
             if window is None: cmd = [sys.executable, str(GAME), 'header', ID, out]
             else:   # the same header with env_switches.window() giving these epochs, for a gate table that has default gates
@@ -116,7 +116,7 @@ class Baseline(unittest.TestCase):
                        + '; sys.modules["env_switches"] = m; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name="__main__")', str(GAME), 'header', ID, out]
             r = subprocess.run(cmd, env={**os.environ, 'DM_GAMES_DIR': d}, capture_output=True, text=True)
             if r.returncode: return r.returncode, r.stdout + r.stderr
-            return 0, Path(out).read_text().split('\n', 1)[1]   # without the line naming the temporary folder
+            return 0, Path(out).read_text(encoding='utf-8').split('\n', 1)[1]   # without the line naming the temporary folder
 
     def test_rows(self):
         rc, plain = self.text('')
@@ -165,9 +165,9 @@ class DeviceApi(unittest.TestCase):   # the NVN API version is one rule for ever
     def test_no_version_macro(self):   # neither header form carries a version: the per-game header and the generic host's profile layout
         with tempfile.TemporaryDirectory() as d:
             Path(d, ID).mkdir()
-            (Path(d, ID) / 'game.tsv').write_text(TSV)
+            (Path(d, ID) / 'game.tsv').write_text(TSV, encoding='utf-8', newline='')
             subprocess.run([sys.executable, str(GAME), 'header', ID, str(Path(d, ID) / 'game.h')], env={**os.environ, 'DM_GAMES_DIR': d}, check=True)
-            self.assertNotIn('NVN_API', (Path(d, ID) / 'game.h').read_text())
+            self.assertNotIn('NVN_API', (Path(d, ID) / 'game.h').read_text(encoding='utf-8'))
         sys.path.insert(0, str(REPO / 'dm/peanuts/profile')); import gen_runtime_profile as gen
         self.assertFalse([n for n, _ in gen.LAYOUT if 'nvn_api' in n])
         self.assertFalse([m for m in gen.KNOWN if 'NVN_API' in m])
@@ -262,10 +262,10 @@ class QosMap(unittest.TestCase):   # 3DECKER-NX (from Polar 17eb912c6): qos_map 
     def header_text(self, rows):
         with tempfile.TemporaryDirectory() as d:
             Path(d, ID).mkdir()
-            (Path(d, ID) / 'game.tsv').write_text(TSV + rows)
+            (Path(d, ID) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
             r = subprocess.run([sys.executable, str(GAME), 'header', ID, str(Path(d, ID) / 'game.h')], env={**os.environ, 'DM_GAMES_DIR': d}, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            return (Path(d, ID) / 'game.h').read_text()
+            return (Path(d, ID) / 'game.h').read_text(encoding='utf-8')
 
     def test_defaults_and_values(self):
         h = self.header_text('')

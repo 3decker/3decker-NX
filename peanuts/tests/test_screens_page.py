@@ -7,6 +7,10 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 ROOT = Path(__file__).resolve().parents[2]
 UI = ROOT / 'android/app/src/main/java/dev/peanuts/ui'
@@ -26,9 +30,9 @@ class Picture(unittest.TestCase):
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='devicescreens_') as t:
-            subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'DeviceScreens.java'), str(JVMTEST / 'DeviceScreensJvmTest.java')],
+            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'DeviceScreens.java'), str(JVMTEST / 'DeviceScreensJvmTest.java')],
                            check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.DeviceScreensJvmTest'], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.DeviceScreensJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

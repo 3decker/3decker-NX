@@ -15,12 +15,12 @@ spec.loader.exec_module(gen)
 class RuntimeProfileRegions(unittest.TestCase):
     def test_regions_are_current(self):
         for path in gen.C_REGION_FILES:
-            text = (REPO / path).read_text()
+            text = (REPO / path).read_text(encoding='utf-8')
             self.assertEqual(gen.splice(path, text, gen.region_text(path)), text, f'{path}: run python3 dm/peanuts/profile/gen_runtime_profile.py c-regions --write')
 
     def test_markers_once_per_file(self):
         for path, name in gen.C_REGION_FILES.items():
-            lines = (REPO / path).read_text().split('\n')
+            lines = (REPO / path).read_text(encoding='utf-8').split('\n')
             self.assertEqual(lines.count(gen.REGION_BEGIN + name), 1, path)
             self.assertEqual(lines.count(gen.REGION_END + name), 1, path)
 

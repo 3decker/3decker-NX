@@ -20,7 +20,7 @@ class NroPack(unittest.TestCase):
         self.exe.mkdir(parents=True); self.rom.mkdir(); (self.exe / 'main').write_bytes(b'NSO0' + bytes(0x50))
         (self.rom / 'game.nrr').write_bytes(b'registered')
         for f in ('dm/tools/nro_collect.py', 'dm/tools/nso_syms.py', 'dm/tools/patch_nso.py', 'dm/tools/nso_code.py', 'dm/tools/nso_asm.py', 'dm/tools/nso_match.py', 'dm/tools/sdk_patches.py', 'dm/tools/sdk_patches.tsv', 'dm/gfx/tools/smash_arc.py'):
-            p = self.repo / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text('v1')
+            p = self.repo / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text('v1', encoding='utf-8', newline='')
         self.out = self.tmp / 'patched_test'; self.logs = self.tmp / 'logs'; self.logs.mkdir()
         self.g = types.SimpleNamespace(words=lambda k: ['main'])
         self.row = 'refused\t' + 'ab' * 32 + '\t128\tgame.nrr\tloose sdk.nro\n'
@@ -31,7 +31,7 @@ class NroPack(unittest.TestCase):
 
     def collect(self, cmd, log, **kwargs):
         self.collections += 1; dst = Path(cmd[3]); dst.mkdir(parents=True)
-        (dst / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\n' + self.row)
+        (dst / 'nro.tsv').write_text('# name\tsha256\tsize\tnrr\twhere\n' + self.row, encoding='utf-8', newline='')
 
     def rewrite_process(self, cmd, **kwargs):
         self.rewrites += 1; (Path(cmd[3]) / f'{cmd[4]}.patched.bin').write_bytes(b'rewritten')
@@ -41,18 +41,18 @@ class NroPack(unittest.TestCase):
 
     def test_refused_only_manifest_survives_and_invalidates_rewrite(self):
         self.build()
-        self.assertIn(self.row, (self.out / 'nro.tsv').read_text())
+        self.assertIn(self.row, (self.out / 'nro.tsv').read_text(encoding='utf-8'))
         self.build(); self.assertEqual((self.collections, self.rewrites), (1, 1))
         self.row = self.row.replace('ab' * 32, 'cd' * 32)
         (self.rom / 'game.nrr').write_bytes(b'new registration')
         self.build()
-        self.assertIn(self.row, (self.out / 'nro.tsv').read_text())
+        self.assertIn(self.row, (self.out / 'nro.tsv').read_text(encoding='utf-8'))
         self.assertEqual((self.collections, self.rewrites), (2, 2))
 
     def test_parser_changes_recollect(self):
         self.build()
         for i, f in enumerate(('dm/gfx/tools/smash_arc.py', 'dm/tools/nso_syms.py'), 2):
-            (self.repo / f).write_text('v2'); self.build()
+            (self.repo / f).write_text('v2', encoding='utf-8', newline=''); self.build()
             self.assertEqual(self.collections, i)
         self.assertEqual(self.rewrites, 1)   # identical collected bytes do not need another rewrite
 
@@ -65,15 +65,15 @@ class NroPack(unittest.TestCase):
     def test_unknown_build_reuse_counts_selected_rules_and_matcher(self):
         selected = self.repo / 'dm/games/0100000000000001/patches.py'
         foreign = self.repo / 'dm/games/0100000000000002/patches.py'
-        for p in (selected, foreign): p.parent.mkdir(parents=True); p.write_text('MATCH_CUTS = {}')
+        for p in (selected, foreign): p.parent.mkdir(parents=True); p.write_text('MATCH_CUTS = {}', encoding='utf-8', newline='')
         env = {'DM_GAME': selected.parent.name, 'DM_GAMES_DIR': '/derived/profile', 'DM_GAMES_FIRST': '1'}
         def build(): nsp.rewrite(sys.executable, self.repo, self.exe, self.out, env, self.logs, self.g)
         build(); build(); self.assertEqual(self.rewrites, 1)
-        foreign.write_text('MATCH_CUTS = {} # unrelated change')
+        foreign.write_text('MATCH_CUTS = {} # unrelated change', encoding='utf-8', newline='')
         build(); self.assertEqual(self.rewrites, 1)
-        selected.write_text('MATCH_CUTS = {} # selected change')
+        selected.write_text('MATCH_CUTS = {} # selected change', encoding='utf-8', newline='')
         build(); self.assertEqual(self.rewrites, 2)
-        (self.repo / 'dm/tools/nso_match.py').write_text('matcher changed')
+        (self.repo / 'dm/tools/nso_match.py').write_text('matcher changed', encoding='utf-8', newline='')
         build(); self.assertEqual(self.rewrites, 3)
         env['DM_GAME'] = foreign.parent.name
         build(); self.assertEqual(self.rewrites, 4)

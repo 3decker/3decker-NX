@@ -54,7 +54,7 @@ class FrameStepStatePageTest(unittest.TestCase):
             (gdir / 'patches.py').write_text(
                 f"def step(ctx):\n    {setup}\nFRAME_STEP = {{{build_id.hex()!r}: step}}\n",
                 encoding='utf-8',
-            )
+            newline='')
             env['DM_GAMES_DIR'] = str(tmp / 'games')
             env['DM_GAME'] = '0100deadbeef0000'   # the rewrite loads only the selected profile's patch files
         else:
@@ -106,8 +106,8 @@ class StubsWithoutClockTest(unittest.TestCase):
         nso_path.write_bytes(_make_nso(build_id))
         gdir = tmp / 'games' / self.GAME
         gdir.mkdir(parents=True, exist_ok=True)
-        (gdir / 'game.tsv').write_text(f'modules\tmain\nbuild\tv0\t1.0.0\tmain={build_id.hex()}\n', encoding='utf-8')
-        (gdir / 'patches.tsv').write_text('format\t1\n' + ''.join(r + '\n' for r in rows), encoding='utf-8')
+        (gdir / 'game.tsv').write_text(f'modules\tmain\nbuild\tv0\t1.0.0\tmain={build_id.hex()}\n', encoding='utf-8', newline='')
+        (gdir / 'patches.tsv').write_text('format\t1\n' + ''.join(r + '\n' for r in rows), encoding='utf-8', newline='')
         env = dict(os.environ, DM_REWRITE_NATIVE='0', DM_REWRITE_J='1', DM_GAMES_DIR=str(tmp / 'games'), DM_GAME=self.GAME)
         out = tmp / out
         r = subprocess.run([sys.executable, str(REPO / 'dm/tools/patch_nso.py'), str(nso_path), str(out), 'main', '--target', 'android'],

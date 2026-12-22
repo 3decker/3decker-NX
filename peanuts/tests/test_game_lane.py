@@ -85,7 +85,7 @@ class Lane(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / 'files'
             p.write_text(json.dumps({'filename': f'dm/games/{A}/game.tsv', 'patch': '+x'}) + '\n'
-                         + json.dumps({'filename': f'dm/games/{A}/new.tsv', 'previous_filename': 'dm/host/old.tsv'}) + '\n\ndm/games/README.md\n', encoding='utf-8')
+                         + json.dumps({'filename': f'dm/games/{A}/new.tsv', 'previous_filename': 'dm/host/old.tsv'}) + '\n\ndm/games/README.md\n', encoding='utf-8', newline='')
             self.assertEqual(game_lane.read_files(p), [(f'dm/games/{A}/game.tsv', '+x'), (f'dm/games/{A}/new.tsv', None), ('dm/host/old.tsv', None),
                                                        ('dm/games/README.md', None)])
 

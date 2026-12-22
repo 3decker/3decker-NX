@@ -8,6 +8,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app/src'
@@ -22,9 +26,9 @@ class Jvm(unittest.TestCase):
             games = json.loads(CATALOG.read_text(encoding='utf-8'))['games']
             lines = ['\t'.join((g['title_id'], g['name'], ','.join(g.get('aka') or []), ','.join(str(b['number']) for b in g['builds']))) for g in games]
             (Path(t) / 'catalog.tsv').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
-            subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'GameSearch.java'),
+            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'GameSearch.java'),
                             str(APP / 'jvmtest/java/dev/peanuts/ui/GameSearchJvmTest.java')], check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.GameSearchJvmTest', str(Path(t) / 'catalog.tsv')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.GameSearchJvmTest', str(Path(t) / 'catalog.tsv')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

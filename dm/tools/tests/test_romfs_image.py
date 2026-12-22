@@ -28,7 +28,7 @@ class Images(unittest.TestCase):
                           '    if (argc != 2) return 2;\n'
                           '    romfs_img *m = romfs_image_open(argv[1]);\n'
                           '    if (!m) return 1;\n'
-                          '    romfs_image_close(m);\n    return 0;\n}\n')
+                          '    romfs_image_close(m);\n    return 0;\n}\n', encoding='utf-8', newline='')
         cls.validator = root / 'validate'
         subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-I', str(REPO / 'dm/host'),
                         str(source), '-o', str(cls.validator)], check=True)
@@ -102,10 +102,10 @@ class Images(unittest.TestCase):
 
     def test_push_helper_refreshes_cache_and_propagates_copy_failure(self):
         resources = self.root / 'resources.env'
-        resources.write_text('DM_RESOURCE_ROMFS=' + shlex.quote(str(self.src)) + '\n')
+        resources.write_text('DM_RESOURCE_ROMFS=' + shlex.quote(str(self.src)) + '\n', encoding='utf-8', newline='')
         bin_dir = self.root / 'bin'; bin_dir.mkdir()
         xcrun = bin_dir / 'xcrun'
-        xcrun.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$ROMFS_PUSH_ARGS"\nexit "${ROMFS_PUSH_RC:-0}"\n')
+        xcrun.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$ROMFS_PUSH_ARGS"\nexit "${ROMFS_PUSH_RC:-0}"\n', encoding='utf-8', newline='')
         xcrun.chmod(0o755)
         args_file = self.root / 'copy-args'
         env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ['PATH'], ROMFS_PUSH_ARGS=str(args_file))
@@ -120,7 +120,7 @@ class Images(unittest.TestCase):
         identity = image.file_identity(self.dst)
         result = push('--repack'); self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotEqual(image.file_identity(self.dst), identity)
-        self.assertIn('Documents/romfs.img', args_file.read_text())
+        self.assertIn('Documents/romfs.img', args_file.read_text(encoding='utf-8'))
         env['ROMFS_PUSH_RC'] = '7'; result = push()
         self.assertEqual(result.returncode, 7); self.assertNotIn('game files on the phone', result.stdout)
 
@@ -164,7 +164,7 @@ class DlcTransfers(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix='dlc push '); self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        source = self.root / 'RomFS'; source.mkdir(); (source / 'marker').write_text('base game')
+        source = self.root / 'RomFS'; source.mkdir(); (source / 'marker').write_text('base game', encoding='utf-8', newline='')
         self.img = self.root / 'RomFS.img'; image.pack(source, self.img)
         self.aoc = self.root / 'add-on content'; self.aoc.mkdir()
         self.device = self.root / 'device'; self.device.mkdir()
@@ -185,7 +185,7 @@ if src.is_dir():
     if '--remove-existing-content' in args and args[args.index('--remove-existing-content') + 1] == 'true' and dst.exists(): shutil.rmtree(dst)
     shutil.copytree(src, dst, dirs_exist_ok=True)
 else: shutil.copyfile(src, dst)
-''')
+''', encoding='utf-8', newline='')
         xcrun.chmod(0o755)
         self.env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ['PATH'],
                         DLC_PUSH_DEVICE=str(self.device), TMPDIR=str(self.scratch))
@@ -193,26 +193,26 @@ else: shutil.copyfile(src, dst)
     def push(self, aoc=None, *, image_only=False):
         resources = self.root / 'resources.env'
         resources.write_text('DM_RESOURCE_ROMFS=' + shlex.quote(str(self.img)) + '\n' +
-                             ('DM_RESOURCE_AOC=' + shlex.quote(str(aoc)) + '\n' if aoc is not None else ''))
+                             ('DM_RESOURCE_AOC=' + shlex.quote(str(aoc)) + '\n' if aoc is not None else ''), encoding='utf-8', newline='')
         return subprocess.run(['bash', str(REPO / 'scripts/push_romfs.sh'), 'fixture-device', 'fixture.bundle',
                                str(self.img if image_only else resources)], env=self.env, capture_output=True, text=True)
 
     def test_smaller_dlc_set_replaces_images_and_legacy_folders(self):
-        (self.aoc / '1.img').write_text('old')
-        (self.aoc / '2').mkdir(); (self.aoc / '2/marker').write_text('legacy DLC')
+        (self.aoc / '1.img').write_text('old', encoding='utf-8', newline='')
+        (self.aoc / '2').mkdir(); (self.aoc / '2/marker').write_text('legacy DLC', encoding='utf-8', newline='')
         result = self.push(self.aoc); self.assertEqual(result.returncode, 0, result.stderr)
         remote = self.device / 'Documents/aoc'
         self.assertEqual({p.name for p in remote.iterdir()}, {'1.img', '2'})
-        (self.aoc / '1.img').write_text('updated'); shutil.rmtree(self.aoc / '2')
+        (self.aoc / '1.img').write_text('updated', encoding='utf-8', newline=''); shutil.rmtree(self.aoc / '2')
         result = self.push(self.aoc); self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual({p.name for p in remote.iterdir()}, {'1.img'})
-        self.assertEqual((remote / '1.img').read_text(), 'updated')
+        self.assertEqual((remote / '1.img').read_text(encoding='utf-8'), 'updated')
 
     def test_empty_dlc_set_clears_previous_content(self):
         for aoc in ('', None, self.aoc):
             with self.subTest(aoc=aoc):
                 remote = self.device / 'Documents/aoc'; remote.mkdir(parents=True, exist_ok=True)
-                (remote / '1.img').write_text('stale')
+                (remote / '1.img').write_text('stale', encoding='utf-8', newline='')
                 self.env['DM_RESOURCE_AOC'] = str(self.root / 'inherited-stale-path')
                 result = self.push(aoc); self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertTrue(remote.is_dir()); self.assertEqual(list(remote.iterdir()), [])
@@ -220,10 +220,10 @@ else: shutil.copyfile(src, dst)
 
     def test_image_only_push_preserves_dlc(self):
         remote = self.device / 'Documents/aoc'; remote.mkdir(parents=True)
-        (remote / '1.img').write_text('keep')
+        (remote / '1.img').write_text('keep', encoding='utf-8', newline='')
         self.env['DM_RESOURCE_AOC'] = str(self.aoc)
         result = self.push(image_only=True); self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((remote / '1.img').read_text(), 'keep')
+        self.assertEqual((remote / '1.img').read_text(encoding='utf-8'), 'keep')
         self.assertEqual((self.device / 'Documents/romfs.img').read_bytes(), self.img.read_bytes())
 
     def test_missing_dlc_stops_before_any_transfer(self):

@@ -17,6 +17,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 APP = REPO / 'android/app'
@@ -149,11 +150,11 @@ public final class StreamsApi31JvmTest {
 '''
         with tempfile.TemporaryDirectory() as d:
             t = Path(d) / 'StreamsApi31JvmTest.java'
-            t.write_text(test, encoding='utf-8')
-            r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', str(Path(d) / 'classes'), str(SRC / 'main/java/dev/nxnative/android/Streams.java'), str(t)],
+            t.write_text(test, encoding='utf-8', newline='')
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-d', str(Path(d) / 'classes'), str(SRC / 'main/java/dev/nxnative/android/Streams.java'), str(t)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(Path(d) / 'classes'), 'dev.nxnative.android.StreamsApi31JvmTest'], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(Path(d) / 'classes'), 'dev.nxnative.android.StreamsApi31JvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn('OK', r.stdout)
 

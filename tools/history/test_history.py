@@ -15,7 +15,7 @@ def repo_with(tmp, games):
     for g, name in games.items():
         d = tmp / ('dm/games' if g.startswith('01') else 's2/dm/games') / g
         d.mkdir(parents=True)
-        (d / 'game.tsv').write_text(f'title_id\t{g}\nname\t{name}\n', encoding='utf-8')
+        (d / 'game.tsv').write_text(f'title_id\t{g}\nname\t{name}\n', encoding='utf-8', newline='')
     (tmp / 'changes').mkdir()
     return tmp
 
@@ -79,7 +79,7 @@ class Files(unittest.TestCase):
         self.tmp = pathlib.Path(tempfile.mkdtemp())
         self.repo = repo_with(self.tmp, {GAL: 'Super Mario Galaxy', MKW: 'Mario Kart World'})
         self.ch = self.repo / 'changes'
-        (self.ch / 'versions.tsv').write_text('1.5.5\t-\n1.5.3\t2026-12-20\n', encoding='utf-8')
+        (self.ch / 'versions.tsv').write_text('1.5.5\t-\n1.5.3\t2026-12-20\n', encoding='utf-8', newline='')
         H.write_fragment(self.ch / '1.5.3' / 'galaxy-agua.tsv', dict(GOOD, reports='24 #35'))
         H.write_fragment(self.ch / 'next' / 'juegos.tsv', {'games': f'{GAL} {MKW}', 'kind': 'nuevo', 'status': 'en prueba', 'tier': 'gama alta',
                                                           'es': 'Perfil nuevo.', f'es@{MKW}': 'Perfil nuevo de Switch 2.', 'source': 'Peanuts 1234abcd'})

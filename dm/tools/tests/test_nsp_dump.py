@@ -41,8 +41,8 @@ def version(folder, tid=TID, main=b'code', marker='marker'):
     (folder / 'exefs').mkdir(parents=True); (folder / 'romfs/dir').mkdir(parents=True)
     (folder / 'exefs/main').write_bytes(main)
     (folder / 'exefs/main.npdm').write_bytes(npdm(tid))
-    (folder / 'exefs/.listing').write_text('not a module')
-    (folder / f'romfs/dir/{marker}').write_text('data')
+    (folder / 'exefs/.listing').write_text('not a module', encoding='utf-8', newline='')
+    (folder / f'romfs/dir/{marker}').write_text('data', encoding='utf-8', newline='')
 
 
 class Base(unittest.TestCase):
@@ -52,8 +52,8 @@ class Base(unittest.TestCase):
         version(self.dump / 'base', marker='old')
         version(self.dump / f'updates/{VER}', main=b'new code', marker='new')
         (self.dump / 'dlc/040074a01bf13001/0/romfs').mkdir(parents=True)
-        (self.dump / 'dlc/040074a01bf13001/0/romfs/dlcfile').write_text('dlc')
-        (self.dump / 'dlc/.listing').write_text('not a DLC')
+        (self.dump / 'dlc/040074a01bf13001/0/romfs/dlcfile').write_text('dlc', encoding='utf-8', newline='')
+        (self.dump / 'dlc/.listing').write_text('not a DLC', encoding='utf-8', newline='')
 
 
 class Scan(Base):
@@ -176,7 +176,7 @@ class Layout(Base):
         super().setUp()
         version(self.dump / f'updates/{VER}/program1', tid=TID + 1, main=b'switch 2 code')
         (self.dump / f'updates/{VER}/control').mkdir(); (self.dump / f'updates/{VER}/control/control.nacp').write_bytes(b'nacp')
-        (self.dump / '.listing').write_text('ftp listing')
+        (self.dump / '.listing').write_text('ftp listing', encoding='utf-8', newline='')
         self.files = sorted(p.relative_to(self.dump).as_posix() for p in self.dump.rglob('*') if p.is_file())
 
     def run_layout(self, *opts):
@@ -206,8 +206,8 @@ class Layout(Base):
     def test_yoink(self):   # Yoink's: program 1 at switch2/updates/<version>/, a data patch as dlc/<data patch ID>/<version>/, an add-on under addons/
         shutil.rmtree(self.dump / f'updates/{VER}/program1')
         version(self.dump / f'switch2/updates/{VER}', tid=TID + 1, main=b'switch 2 code')
-        (self.dump / 'dlc/040074a01bf13801/131072/romfs').mkdir(parents=True); (self.dump / 'dlc/040074a01bf13801/131072/romfs/patched').write_text('p')
-        (self.dump / 'addons/040074a01bf13002/0/romfs').mkdir(parents=True); (self.dump / 'addons/040074a01bf13002/0/romfs/f').write_text('a')
+        (self.dump / 'dlc/040074a01bf13801/131072/romfs').mkdir(parents=True); (self.dump / 'dlc/040074a01bf13801/131072/romfs/patched').write_text('p', encoding='utf-8', newline='')
+        (self.dump / 'addons/040074a01bf13002/0/romfs').mkdir(parents=True); (self.dump / 'addons/040074a01bf13002/0/romfs/f').write_text('a', encoding='utf-8', newline='')
         before = dump_layout.read(self.dump)
         assert before is not None and before[3] is not None   # PEANUTS(upstream-candidate): the synthetic dump has an update.
         self.assertEqual(before[3][0], VER)   # program 1 found in switch2/
@@ -263,7 +263,7 @@ class Pack(Base):
 
     def test_dlc_images_follow_the_folder(self):
         aoc = self.out() / 'aoc'
-        aoc.mkdir(parents=True); (aoc / '7.img').write_bytes(b'gone'); (aoc / '7.img.inputs.json').write_text('{}')
+        aoc.mkdir(parents=True); (aoc / '7.img').write_bytes(b'gone'); (aoc / '7.img.inputs.json').write_text('{}', encoding='utf-8', newline='')
         _, _, dlc = pack_dump.scan(self.dump)
         pack_dump.pack_dlc(TID, dlc, aoc, say=lambda s: None)
         self.assertEqual(sorted(p.name for p in aoc.iterdir()), ['1.img', '1.img.inputs.json'])
@@ -321,7 +321,7 @@ class Main(Base):
             with self.assertRaises(Stop): nsp.survey(self.dump, TID, fam, REPO, sys.executable, {})
         ex = self.dump / f'{TID:016X}_survey/extract'
         self.assertEqual((ex / 'ExeFS/main').read_bytes(), b'new code')
-        rows = sorted(l.split('\t')[:2] for l in (ex / 'romfs_manifest.tsv').read_text().splitlines() if not l.startswith('#'))
+        rows = sorted(l.split('\t')[:2] for l in (ex / 'romfs_manifest.tsv').read_text(encoding='utf-8').splitlines() if not l.startswith('#'))
         self.assertEqual(rows, [['/dir/new', '4'], ['/nro/m.nro', '3']])
         self.assertEqual((ex / 'romfs_nro/nro/m.nro').read_bytes(), b'nro')
 

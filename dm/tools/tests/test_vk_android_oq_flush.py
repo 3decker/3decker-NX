@@ -150,7 +150,7 @@ class OcclusionFlush(unittest.TestCase):
         cc = shutil.which('cc')
         if not cc:
             self.skipTest('needs a C compiler')
-        source = SOURCE.read_text()
+        source = SOURCE.read_text(encoding='utf-8')
         self.assertTrue('static void oq_flush(void)' in source, 'vka_exec.c has no oq_flush')
         start = source.index('static void oq_rec(')
         end = source.index('static void oq_stats(', start)
@@ -158,7 +158,7 @@ class OcclusionFlush(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / 'oq_flush.c'
             exe = Path(tmp) / 'oq_flush'
-            src.write_text(PRELUDE + source[start:end] + carry + MAIN)
+            src.write_text(PRELUDE + source[start:end] + carry + MAIN, encoding='utf-8', newline='')
             build = subprocess.run([cc, '-I', str(SOURCE.parent), '-std=gnu11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-parameter',
                                     '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread', str(src), '-o', str(exe)],
                                    capture_output=True, text=True)
@@ -167,7 +167,7 @@ class OcclusionFlush(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr)
 
     def test_flush_before_the_post_list_is_taken(self) -> None:   # the segment goes with this submission's fence, after the pass (and its query) ends
-        source = SOURCE.read_text()
+        source = SOURCE.read_text(encoding='utf-8')
         body = source[source.index('static uint64_t sub_commit('):]
         body = body[:body.index('\n}\n')]
         flush = re.search(r'vka_rp_end\(\);\s*oq_flush\(\);', body)

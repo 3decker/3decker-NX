@@ -12,7 +12,7 @@ TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 from nso_asm import STP, STUR, STRX
 
-tree = ast.parse((TOOLS / 'patch_nso.py').read_text())
+tree = ast.parse((TOOLS / 'patch_nso.py').read_text(encoding='utf-8'))
 scope = {'re': re}
 exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef)
     and n.name in ('tail_call', 'tail_call_at_end')], type_ignores=[]), str(TOOLS / 'patch_nso.py'), 'exec'), scope)

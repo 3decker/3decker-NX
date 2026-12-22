@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/ondevice/java/dev/nxnative/android/ShaderResults.java'
@@ -38,14 +39,14 @@ class Retry(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='shres_'))
         cls.classes = cls.tmp / 'classes'
-        subprocess.run(['javac', '-d', str(cls.classes), str(SRC), str(TEST)], check=True)
+        javarun.run(['javac', '-d', str(cls.classes), str(SRC), str(TEST)], check=True)
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def run_on(self, d):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.nxnative.android.ShaderResultsJvmTest', str(d)], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.nxnative.android.ShaderResultsJvmTest', str(d)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return [l.split(' ', 1)[1].split('\t') for l in r.stdout.splitlines()]
 

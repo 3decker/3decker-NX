@@ -56,7 +56,7 @@ class DumpModules(unittest.TestCase):
 class OptionalKeys(unittest.TestCase):
     def test_file(self):
         d = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (d / 'shader_optional.tsv').write_text('# comment\n00aa\t1.0.0\n11bb\t1.8.0\n')
+        (d / 'shader_optional.tsv').write_text('# comment\n00aa\t1.0.0\n11bb\t1.8.0\n', encoding='utf-8', newline='')
         g = Profile('main', {}); g.dir = d
         self.assertEqual(pa.optional_keys(g), {'00aa', '11bb'})
         g.dir = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -70,13 +70,13 @@ class SplitAbsent(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         prof = root / 'profile'; prof.mkdir()
         row = lambda k: f'cs_x.bin\t0\tcompute\t{k}\tsrc\n'
-        (prof / 'shader_map.tsv').write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in ('k1', 'k2', 'k3')))
-        if optional: (prof / 'shader_optional.tsv').write_text(''.join(f'{k}\t1.0.0\n' for k in optional))
+        (prof / 'shader_map.tsv').write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in ('k1', 'k2', 'k3')), encoding='utf-8', newline='')
+        if optional: (prof / 'shader_optional.tsv').write_text(''.join(f'{k}\t1.0.0\n' for k in optional), encoding='utf-8', newline='')
         g = Profile('main', {}); g.dir = prof; g.id = '0000000000000000'
         def fake_run(cmd, env=None):   # shader_split.py: <romfs> <main> <pkg> <map> <facts> <pairs> <pso_pairs>
             Path(cmd[4]).mkdir(parents=True)
-            Path(cmd[5]).write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in dump_keys))
-            for f in cmd[6:]: Path(f).write_text('')
+            Path(cmd[5]).write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in dump_keys), encoding='utf-8', newline='')
+            for f in cmd[6:]: Path(f).write_text('', encoding='utf-8', newline='')
             return type('R', (), {'returncode': 0})()
         args = type('A', (), {'shader_python': None})()
         pkg = root / 'pkg'
@@ -88,7 +88,7 @@ class SplitAbsent(unittest.TestCase):
 
     def test_optional_keys_are_listed(self):
         pkg = self.run_split(['k1', 'k2'], ['k3'])
-        self.assertEqual((pkg / '_absent.tsv').read_text(), 'k3\n')
+        self.assertEqual((pkg / '_absent.tsv').read_text(encoding='utf-8'), 'k3\n')
 
     def test_complete_dump_has_no_list(self):
         pkg = self.run_split(['k1', 'k2', 'k3'], ['k3'])
@@ -104,13 +104,13 @@ class SplitAbsent(unittest.TestCase):
         prof = root / 'profile'; prof.mkdir()
         srcs = {'k1': '/Common/a.ptcl#BNSH@0x1', 'k2': 'main#BNSH@0x2', 'k3': '/v200/Common/a.ptcl#BNSH@0x3', 'k4': 'main@v200#BNSH@0x4'}
         row = lambda k: f'cs_x.bin\t0\tcompute\t{k}\t{srcs[k]}\n'
-        (prof / 'shader_map.tsv').write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in srcs))
+        (prof / 'shader_map.tsv').write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in srcs), encoding='utf-8', newline='')
         g = Profile('main', {}); g.dir = prof; g.id = '0000000000000000'; g.words = lambda key: versions.split() if key == 'shader_versions' else ['main']
         def split(dump_keys, ver):
             def fake_run(cmd, env=None):
                 Path(cmd[4]).mkdir(parents=True)
-                Path(cmd[5]).write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in dump_keys))
-                for f in cmd[6:]: Path(f).write_text('')
+                Path(cmd[5]).write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in dump_keys), encoding='utf-8', newline='')
+                for f in cmd[6:]: Path(f).write_text('', encoding='utf-8', newline='')
                 return type('R', (), {'returncode': 0})()
             args = type('A', (), {'shader_python': None, 'pack_ver': ver, 'dlc_count': 0})()
             pkg = root / f'pkg{len(list(root.iterdir()))}'
@@ -130,7 +130,7 @@ class SplitAbsent(unittest.TestCase):
         self.assertEqual(pa.other_versions(g, 100), ['v200'])
         self.assertEqual(pa.other_version_keys(g, 100), {'k3', 'k4'})
         pkg, said = split(['k1', 'k2'], 100)
-        self.assertEqual((pkg / '_absent.tsv').read_text(), 'k3\nk4\n')
+        self.assertEqual((pkg / '_absent.tsv').read_text(encoding='utf-8'), 'k3\nk4\n')
         self.assertIn('shaders: 2 of 4 shaders in this app\'s table belong to other versions of the game (v200): not needed for v100\n', said)
         self.assertEqual(pa.absent_optional(g, pkg, 100), {'k3', 'k4'}, 'the library is built without them, as for shader_optional.tsv')
         self.assertEqual(pa.absent_optional(g, pkg), set(), 'not without the dump\'s version')
@@ -162,7 +162,7 @@ class SplitAbsent(unittest.TestCase):
         self.assertEqual(len(pa.map_keys(g.dir / 'shader_map.tsv')), 29785)
         self.assertEqual(pa.other_version_keys(g, 1507328), set(), 'what 4.0.1 dropped of 4.0.0 is not in the tags')
         # ... so shader_optional.tsv names it: 134 effect shaders of 4.0.0's common.ptcl that 4.0.1's rebuilt file no longer has (a 4.0.1 dump packs)
-        named = {l.split('\t')[0] for l in (g.dir / 'shader_optional.tsv').read_text().splitlines() if l and not l.startswith('#')}
+        named = {l.split('\t')[0] for l in (g.dir / 'shader_optional.tsv').read_text(encoding='utf-8').splitlines() if l and not l.startswith('#')}
         self.assertEqual(len(named), 134)
         self.assertTrue(named <= pa.map_keys(g.dir / 'shader_map.tsv'))
         self.assertFalse(named & pa.other_version_keys(g, 1441792), 'none of them is one of 4.0.1\'s own')
@@ -170,17 +170,17 @@ class SplitAbsent(unittest.TestCase):
     def test_super_mario_bros_wonder_names_both_sides(self):   # its shader_optional.tsv already names each version's own keys: the tags agree with it
         g = pa.game.load('010015100B514000')
         tagged = pa.other_version_keys(g, 0)
-        named = {l.split('\t')[0] for l in (g.dir / 'shader_optional.tsv').read_text().splitlines() if '(v327680) only' in l}
+        named = {l.split('\t')[0] for l in (g.dir / 'shader_optional.tsv').read_text(encoding='utf-8').splitlines() if '(v327680) only' in l}
         self.assertEqual(tagged, named); self.assertEqual(len(tagged), 3457)
     # PEANUTS end
 
     def test_missing_shaders_name_the_addon_content(self):   # PEANUTS: a dump without its DLC file was told "another version or incomplete" (no game is known that needs it; a profile of one version only)
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         prof, rd = root / 'profile', root / 'romfs'; prof.mkdir(); (rd / 'Common/agl.sarc').parent.mkdir(parents=True)
-        (rd / 'Common/agl.sarc').write_text('x'); (rd / 'Course').mkdir()
+        (rd / 'Common/agl.sarc').write_text('x', encoding='utf-8', newline=''); (rd / 'Course').mkdir()
         rows = [('k1', '/Common/agl.sarc/agl_common.sharcb#BAHS@0x10'), ('k2', '/Course/Dlc/course.ptcl#BNSH@0xab000#var0'), ('k3', '/Course/Dlc/course.ptcl#BNSH@0x1#var1'),
                 ('k4', 'main#BNSH@0x128f000#var0')]
-        (prof / 'shader_map.tsv').write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(f'cs_x.bin\t{i}\tcompute\t{k}\t{s}\n' for i, (k, s) in enumerate(rows)))
+        (prof / 'shader_map.tsv').write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(f'cs_x.bin\t{i}\tcompute\t{k}\t{s}\n' for i, (k, s) in enumerate(rows)), encoding='utf-8', newline='')
         g = Profile('main', {}); g.dir = prof
         said = pa.lacking_shaders(g, rd, ['k2', 'k3'], 4, 0, root / 'tmp')   # their file is not there, and the dump has no add-on content
         self.assertIn('lack 2 of the 4 in the profile\'s shader_map.tsv (e.g. k2, k3): all of them come from files the game files do not have (e.g. /Course/Dlc/course.ptcl)', said)
@@ -205,7 +205,7 @@ class SplitAbsent(unittest.TestCase):
         for versions, ver, dlc in (('v100', 100, True), ('v100', 200, False), ('v100 v200', 100, False), ('', 100, False), ('v100', None, False)):
             g, split = self.union(versions)
             (g.dir / 'shader_map.tsv').write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(
-                f'cs_x.bin\t0\tcompute\t{k}\t{s}\n' for k, s in (('k1', 'main#BNSH@0x2'), ('k2', '/Course/Dlc/course.ptcl#BNSH@0x1'))))
+                f'cs_x.bin\t0\tcompute\t{k}\t{s}\n' for k, s in (('k1', 'main#BNSH@0x2'), ('k2', '/Course/Dlc/course.ptcl#BNSH@0x1'))), encoding='utf-8', newline='')
             with self.assertRaises(pa.Error) as e: split(['k1'], ver)   # k2's file is not in the dump, and the dump has no add-on content
             self.assertIn('lack 1 of the 2', str(e.exception))
             self.assertEqual('DLC' in str(e.exception), dlc, (versions, ver))
@@ -213,9 +213,9 @@ class SplitAbsent(unittest.TestCase):
     # PEANUTS begin: a split that reads no shader is a failure, unless the profile says the game has no NVN shaders 
     def empty(self, note=None, capture=None, map_rows=()):
         g, split = self.union('v100')
-        (g.dir / 'shader_map.tsv').write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(f'cs_x.bin\t0\tcompute\t{k}\tmain#BNSH@0x2\n' for k in map_rows))
+        (g.dir / 'shader_map.tsv').write_text('# map\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(f'cs_x.bin\t0\tcompute\t{k}\tmain#BNSH@0x2\n' for k in map_rows), encoding='utf-8', newline='')
         if note is not None: g.get = lambda key, default=None: note if key == 'shader_note' else default
-        if capture: (g.dir / capture).write_text('')
+        if capture: (g.dir / capture).write_text('', encoding='utf-8', newline='')
         return g, split
 
     def test_a_split_without_shaders_stops(self):
@@ -256,7 +256,7 @@ class SplitAbsent(unittest.TestCase):
         pkg = self.run_split(['k1', 'k2'], ['k3'])
         g = Profile('main', {}); g.dir = pkg.parent / 'profile'
         self.assertEqual(pa.absent_optional(g, pkg), {'k3'})
-        (pkg / '_absent.tsv').write_text('k2\nk3\n')
+        (pkg / '_absent.tsv').write_text('k2\nk3\n', encoding='utf-8', newline='')
         self.assertEqual(pa.absent_optional(g, pkg), set(), 'k2 is not optional')
         (pkg / '_absent.tsv').unlink()
         self.assertEqual(pa.absent_optional(g, pkg), set())

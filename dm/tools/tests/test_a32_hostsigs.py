@@ -26,7 +26,7 @@ HLE_FORCE("_Z1iv", "comment", // PEANUTS: on the big host stack
 
 class Kinds(unittest.TestCase):
     def setUp(self):
-        self.d = tempfile.TemporaryDirectory(); (Path(self.d.name) / 'hle_x.c').write_text(C)
+        self.d = tempfile.TemporaryDirectory(); (Path(self.d.name) / 'hle_x.c').write_text(C, encoding='utf-8', newline='')
         self.s = {n: (r, p) for n, r, p in hostsigs.scan([self.d.name])}
 
     def tearDown(self): self.d.cleanup()
@@ -59,7 +59,7 @@ SK("_Z5Closei", h_close, int s) { return 0; }
 SK("_Z4Sendi", h_send, int s, const void *p, size_t n) { return 0; }
 '''
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / 'hle_y.c').write_text(src)
+            (Path(d) / 'hle_y.c').write_text(src, encoding='utf-8', newline='')
             self.assertEqual(hostsigs.scan([d]), [('_Z3vp9Pmt', 'w', 'Qw'), ('_Z4Sendi', 'w', 'wpz'), ('_Z4vp9bPv', 'v', 'p'), ('_Z5Closei', 'w', 'w'), ('_Z5touchILm16EEvPv', 'v', 'p'), ('_Z5touchILm1EEvPv', 'v', 'p'),
                                                   ('_Z6touchsILm16EEiPvi', 'w', 'pw'), ('_Z6touchsILm1EEiPvi', 'w', 'pw')])
         real = {n for n, _, _ in hostsigs.scan(REPO / x for x in hostsigs.HOST_DIRS)}
@@ -77,7 +77,7 @@ SK("_Z4Sendi", h_send, int s, const void *p, size_t n) { return 0; }
         protos = 'typedef NVNboolean (*NVNT_nvnA)(NVNdev*, NVNfoo, NVNh, float, PFNX, const NVNh*);\n' \
                  'typedef NVNh (*NVNT_nvnB)(const NVNdev*);\ntypedef void (*NVNT_nvnC)(NVNbox);\n'
         self.assertEqual(hostsigs.scan_nvn(protos, header), [('nvnA', 'b', 'pwxfFp'), ('nvnB', 'x', 'p'), ('nvnC', 'v', '?')])
-        real = dict((n, (r, p)) for n, r, p in hostsigs.scan_nvn((REPO / hostsigs.NVN_PROTOS).read_text(), (REPO / hostsigs.NVN_HEADER).read_text()))
+        real = dict((n, (r, p)) for n, r, p in hostsigs.scan_nvn((REPO / hostsigs.NVN_PROTOS).read_text(encoding='utf-8'), (REPO / hostsigs.NVN_HEADER).read_text(encoding='utf-8')))
         self.assertGreater(len(real), 450)
         self.assertEqual(real['nvnDeviceInitialize'], ('b', 'pp'))
         self.assertEqual(real['nvnDeviceGetTextureHandle'], ('x', 'pww'))

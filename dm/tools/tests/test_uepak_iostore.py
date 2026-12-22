@@ -91,7 +91,7 @@ class IoStore(unittest.TestCase):
         self.assertEqual((len(entries), records), (1, 0)); self.assertEqual(self.shaders(entries[0]), [raw])
         out = self.root / 'finished'; self.assertEqual(uepak.finish(str(self.work), str(out)), [entries[0]['name']])
         self.assertEqual((out / entries[0]['name']).read_bytes(), (self.work / 'archives' / entries[0]['name']).read_bytes())
-        self.assertEqual(json.loads((self.work / 'job.json').read_text())['records'], [])
+        self.assertEqual(json.loads((self.work / 'job.json').read_text(encoding='utf-8'))['records'], [])
 
     def test_patch_library_uses_base_and_patch_groups(self):
         base, updated = b'LSLG-unchanged', b'LSLG-updated'

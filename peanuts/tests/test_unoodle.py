@@ -58,7 +58,7 @@ class Unoodle(unittest.TestCase):
     def test_pinned_files(self):
         """The two upstream files are the pinned ones, byte for byte (build.sh checks the same hashes before it compiles)"""
         import hashlib
-        text = (OOZ / 'build.sh').read_text()
+        text = (OOZ / 'build.sh').read_text(encoding='utf-8')
         for f in ('kraken.cpp', 'stdafx.h'):
             self.assertIn(f'check {f} {hashlib.sha256((OOZ / f).read_bytes()).hexdigest()}', text)
 
@@ -99,12 +99,12 @@ class Unoodle(unittest.TestCase):
             f = os.path.join(d, 'stats.txt')
             p = subprocess.run([self.exe], input=struct.pack('<QQ', 12, 10) + stored(b'0123456789'), capture_output=True, env=dict(os.environ, UNOODLE_STATS=f))
             self.assertEqual(p.returncode, 0)
-            self.assertIn('streams=1 | type=6(kraken) ok=1 failed=0 in=12 out=10', Path(f).read_text())
+            self.assertIn('streams=1 | type=6(kraken) ok=1 failed=0 in=12 out=10', Path(f).read_text(encoding='utf-8'))
 
     def test_source_digest(self):
         """The program carries the SHA-256 of its sources in build.sh's order (build.gradle checks the phone's library by it)"""
         import hashlib, re
-        order = re.search(r'^SOURCES="([^"]+)"', (OOZ / 'build.sh').read_text(), re.M).group(1).split()
+        order = re.search(r'^SOURCES="([^"]+)"', (OOZ / 'build.sh').read_text(encoding='utf-8'), re.M).group(1).split()
         sha = hashlib.sha256(b''.join((OOZ / f).read_bytes() for f in order)).hexdigest()
         self.assertIn(b'unoodle_source=' + sha.encode(), Path(self.exe).read_bytes())
 
@@ -133,7 +133,7 @@ class UnoodleLibrary(Unoodle):
             f = os.path.join(d, 'stats.txt')
             rc, _, err = self.send(struct.pack('<QQ', 12, 10) + stored(b'0123456789'), dict(os.environ, UNOODLE_STATS=f))
             self.assertEqual(rc, 0, err)
-            self.assertIn('streams=1 | type=6(kraken) ok=1 failed=0 in=12 out=10', Path(f).read_text())
+            self.assertIn('streams=1 | type=6(kraken) ok=1 failed=0 in=12 out=10', Path(f).read_text(encoding='utf-8'))
 
     def test_the_split_starts_it(self):
         """shader_split.py's oodle_ask with DM_OODLE_OOZ_LIB and DM_UE_HOST, as PackService sets them: Kraken, Mermaid and Leviathan block headers"""
@@ -205,7 +205,7 @@ class NeonIntrinsics(unittest.TestCase):
         if not cxx(): self.skipTest('no C++ compiler')
         with tempfile.TemporaryDirectory() as d:
             src, exe = os.path.join(d, 'neon_check.cpp'), os.path.join(d, 'neon_check')
-            Path(src).write_text(NEON_CHECK)
+            Path(src).write_text(NEON_CHECK, encoding='utf-8', newline='')
             r = subprocess.run([cxx(), '-O2', '-std=c++17', '-I', str(OOZ), '-o', exe, src], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             r = subprocess.run([exe], capture_output=True, text=True)

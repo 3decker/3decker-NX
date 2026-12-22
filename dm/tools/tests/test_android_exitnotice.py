@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android/ExitNotice.java'
@@ -22,14 +23,14 @@ class ExitNotice(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='exitnotice_'))
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True, capture_output=True, text=True)
         cls.n = 0
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.ExitNoticeJvmTest', *map(str, a)],
+        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.ExitNoticeJvmTest', *map(str, a)],
                            capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1]
@@ -55,7 +56,7 @@ class ExitNotice(unittest.TestCase):
         if text is None: return '-'
         type(self).n += 1
         p = self.tmp / f'f{self.n}'
-        p.write_text(text, encoding='utf-8')
+        p.write_text(text, encoding='utf-8', newline='')
         return p
 
     def cause(self, record, reason=NONE, status=0, desc=None, bg=False, log=None):
@@ -137,7 +138,7 @@ class ExitNotice(unittest.TestCase):
 class NativeRecord(unittest.TestCase):
     """nxlaunch.c's signal handler stays async-signal-safe: no stdio, no malloc, no locks between its start and its end"""
     def test_handler_calls(self):
-        src = NXLAUNCH.read_text()
+        src = NXLAUNCH.read_text(encoding='utf-8')
         body = src[src.index('static void on_exit_signal('):]
         body = body[:body.index('\n}\n')]
         for bad in ('printf', 'malloc', 'free(', 'snprintf', 'mutex', 'LOG('):

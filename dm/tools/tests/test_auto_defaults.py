@@ -27,7 +27,7 @@ def env_calls(text):
 
 def rules():
     """{key: driver word} of the rules in vka_auto.h"""
-    src = (VKA / 'vka_auto.h').read_text()
+    src = (VKA / 'vka_auto.h').read_text(encoding='utf-8')
     body = src[src.index('static inline int vka_auto_rules'):src.index('#undef VKA_AUTO_ADD')]
     out = {}
     for m in re.finditer(r'VKA_AUTO_ADD\((.*?),\s*"(DM_VK_[A-Z0-9_]+)"', body):
@@ -44,12 +44,12 @@ class AutoDefaults(unittest.TestCase):
         missing = []
         for p in sorted(VKA.glob('*.[ch]')):
             if p.name in ('vka.h', 'vka_auto.h'): continue
-            for key, dflt in env_calls(p.read_text()):
+            for key, dflt in env_calls(p.read_text(encoding='utf-8')):
                 if DRIVER.search(dflt) and key not in r: missing.append(f'{p.name}: {key}')
         self.assertEqual(missing, [], 'a default by driver without a vka_auto.h rule (no [auto] line in the log)')
 
     def test_rules_name_their_driver_and_read_switches(self):
-        src = '\n'.join(p.read_text() for p in VKA.glob('*.c'))
+        src = '\n'.join(p.read_text(encoding='utf-8') for p in VKA.glob('*.c'))
         rows = {x['name']: x for x in A.load()}
         bad = []
         for key, word in rules().items():

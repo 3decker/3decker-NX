@@ -20,7 +20,7 @@ from nso_asm import ADRP, ADDI, ADDR, B, BEQ, BLR, BR, NOP
 
 # patch_nso.py is a command-line program whose top level loads and rewrites an image.
 # Compile its actual recognition functions without executing that driver.
-tree = ast.parse((TOOLS / 'patch_nso.py').read_text())
+tree = ast.parse((TOOLS / 'patch_nso.py').read_text(encoding='utf-8'))
 IMG = bytearray(0x5000); tabjumps = {}; jumps = {}   # the globals the recognizers read: the module image and the jump tables resolved so far in the function
 # PEANUTS(upstream-candidate): load the scheduled resolver and its instruction groups.
 scope = {'re': re, 'struct': struct, 'ARM64_OP_IMM': ARM64_OP_IMM, 'IMG': IMG, 'tabjumps': tabjumps, 'jumps': jumps,
@@ -336,7 +336,7 @@ class ZeroExtendedIndex(unittest.TestCase):
                 run = subprocess.run([sys.executable, str(TOOLS / 'patch_nso.py'), str(src), tmp, 'nro0'],
                                      env=os.environ | {'DM_GAME': '010015100B514000', 'DM_REWRITE_J': '1'}, capture_output=True, text=True)
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-                rows = [line.split('\t') for line in (Path(tmp) / 'nro0.sites.tsv').read_text().splitlines()]
+                rows = [line.split('\t') for line in (Path(tmp) / 'nro0.sites.tsv').read_text(encoding='utf-8').splitlines()]
                 self.assertEqual([[int(t, 0) for t in row[2].split()] for row in rows if row[1] == 'T'], [targets])
 
 
@@ -607,7 +607,7 @@ class ScheduledOffsetsRewrite(unittest.TestCase):
                 run, tmp = self.rewrite([0xb4000040, NOP, RET], jobs)   # cbz x0, +8: a branch of its own function only
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
                 self.assertIn(f'scheduled offset jump tables: {self.F + 92:x}', run.stdout)
-                rows = [line.split('\t') for line in (tmp / 'nro0.sites.tsv').read_text().splitlines()]
+                rows = [line.split('\t') for line in (tmp / 'nro0.sites.tsv').read_text(encoding='utf-8').splitlines()]
                 self.assertEqual([[int(t, 0) for t in row[2].split()] for row in rows if row[1] == 'T'], [[self.F + 96, self.F + 100, self.F + 104]])
 
     def test_a_branch_of_another_function_into_the_dispatch_stops_the_rewrite(self):

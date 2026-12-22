@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -21,7 +22,7 @@ class Wiring(unittest.TestCase):
     def test_exit_notice_offers_it(self):
         s = (JAVA / 'ExitWatch.java').read_text(encoding='utf-8')
         self.assertIn('FixOffer.find(a, v, rec)', s)
-        self.assertIn('FixOffer.add(a, b, fix, rec)', s)    # the notice
+        self.assertIn('FixOffer.add(a, b, fix, rec, report)', s)    # the notice (with the crash report, fcf259281)
         self.assertIn('FixOffer.add(a, mb, fix, rec)', s)   # What it means
 
     def test_fix_offer_sets_the_game_row(self):
@@ -34,9 +35,9 @@ class Wiring(unittest.TestCase):
 class Finder(unittest.TestCase):
     def test_finder_on_the_jvm(self):
         with tempfile.TemporaryDirectory(prefix='fixfinder_') as t:
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdvancedTable.java'), str(JAVA / 'FixFinder.java'), str(TEST)],
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdvancedTable.java'), str(JAVA / 'FixFinder.java'), str(TEST)],
                            check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.nxnative.android.FixFinderJvmTest', str(REPO / 'peanuts-docs/reference/advanced_settings.tsv'), str(REPO / 'dm/tools/advanced_fix.tsv')],
+            r = javarun.run(['java', '-cp', t, 'dev.nxnative.android.FixFinderJvmTest', str(REPO / 'peanuts-docs/reference/advanced_settings.tsv'), str(REPO / 'dm/tools/advanced_fix.tsv')],
                                capture_output=True, text=True)
             self.assertEqual(r.stdout.strip(), 'ok', r.stdout + r.stderr)
 

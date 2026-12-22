@@ -189,7 +189,7 @@ int main(void) {
 @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
 class VirtualPoolBuffers(unittest.TestCase):
     def test_nvn_sparse_runs_coalesce_and_clip(self):
-        src = HLE_NVN.read_text()
+        src = HLE_NVN.read_text(encoding='utf-8')
         m = re.search(
             r'// PEANUTS begin: lock-free sparse pool check.*?// PEANUTS end',
             src,
@@ -198,7 +198,7 @@ class VirtualPoolBuffers(unittest.TestCase):
         self.assertIsNotNone(m, 'sparse block not found in hle_nvn.c')
         with tempfile.TemporaryDirectory() as d:
             c = Path(d, 't_sparse.c')
-            c.write_text(SPARSE_HARNESS_HEAD + m[0] + '\n' + SPARSE_HARNESS_MAIN)
+            c.write_text(SPARSE_HARNESS_HEAD + m[0] + '\n' + SPARSE_HARNESS_MAIN, encoding='utf-8', newline='')
             exe = Path(d, 't_sparse')
             r = subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-pthread', '-o', str(exe), str(c)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, f'compile failed:\n{r.stderr}')
@@ -208,7 +208,7 @@ class VirtualPoolBuffers(unittest.TestCase):
     def test_vkp_merge_chunks_and_rjoin_refusal_cache(self):
         with tempfile.TemporaryDirectory() as d:
             c = Path(d, 't_place.c')
-            c.write_text(PLACE_HARNESS)
+            c.write_text(PLACE_HARNESS, encoding='utf-8', newline='')
             exe = Path(d, 't_place')
             r = subprocess.run(
                 ['cc', '-std=gnu11', '-Wall', '-Werror', '-I', str(VKA_PLACE.parent), '-o', str(exe), str(c)],

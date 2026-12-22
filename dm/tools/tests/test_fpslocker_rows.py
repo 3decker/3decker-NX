@@ -368,7 +368,7 @@ int main(void) {
         with tempfile.TemporaryDirectory() as tmp:
             src = pathlib.Path(tmp) / 'rows.c'
             exe = pathlib.Path(tmp) / 'rows'
-            src.write_text(source)
+            src.write_text(source, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined',
                             '-I', str(ROOT / 'dm/host'), str(src), '-lm', '-o', str(exe)], check=True)
             subprocess.run([str(exe)], check=True)

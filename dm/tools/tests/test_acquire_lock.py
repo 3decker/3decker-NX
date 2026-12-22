@@ -6,7 +6,7 @@ import struct
 from typing import Any
 import unittest
 
-tree = ast.parse((Path(__file__).resolve().parents[1] / 'patch_nso.py').read_text())   # the program loads and rewrites an image: compile only the search
+tree = ast.parse((Path(__file__).resolve().parents[1] / 'patch_nso.py').read_text(encoding='utf-8'))   # the program loads and rewrites an image: compile only the search
 ns: dict[str, Any] = {'struct': struct, 're': re}   # PEANUTS(upstream-candidate): re and LDXR_B for the byte search
 exec(compile(ast.Module([n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'acquire_lock_sites'
                          or isinstance(n, ast.Assign) and any(getattr(t, 'id', None) == 'LDXR_B' for t in n.targets)], []), 'patch_nso.py', 'exec'), ns)

@@ -29,8 +29,8 @@ class Base(unittest.TestCase):
 
     def build(self, chain, rows, game=None):   # a library folder with dmsh_build.py's report; each later call is newer
         d = self.lib / ('b-' + chain); d.mkdir()
-        (d / sr.REPORT).write_text(json.dumps([{'key': k, 'st': st, 'err': err} for k, st, err in rows]))
-        if game: (d / 'inputs.tsv').write_text(f'game\t{game}\ninputs\t0123456789ab\n')
+        (d / sr.REPORT).write_text(json.dumps([{'key': k, 'st': st, 'err': err} for k, st, err in rows]), encoding='utf-8', newline='')
+        if game: (d / 'inputs.tsv').write_text(f'game\t{game}\ninputs\t0123456789ab\n', encoding='utf-8', newline='')
         self.mtime += 10; os.utime(d / sr.REPORT, (self.mtime, self.mtime))
 
     def tool(self, chain):
@@ -87,7 +87,7 @@ class NspScript(Base):
         with mock.patch.object(nsp, 'ALLOW_SHADER_REGRESSIONS', False), self.assertRaises(nsp.BuildError) as e:
             self.check()
         self.assertIn('1 shaders that translated in b-old fail in b-new', str(e.exception))
-        self.assertIn('[RED] b:', (self.logs / 'shader_regressions.log').read_text())
+        self.assertIn('[RED] b:', (self.logs / 'shader_regressions.log').read_text(encoding='utf-8'))
 
     def test_allowed(self):
         self.build('new', [('a', 'ok', ''), ('b', 'translation failed', FAIL)])

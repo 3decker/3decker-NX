@@ -30,7 +30,7 @@ def setUpModule():
     tmp = Path(tempfile.mkdtemp(prefix='cheat_log_check_'))
     for tid, (build, text) in CHEATS.items():
         (tmp / 'dm/games' / tid / 'cheats').mkdir(parents=True)
-        (tmp / 'dm/games' / tid / 'cheats' / f'{build}.txt').write_text(text, encoding='utf-8')
+        (tmp / 'dm/games' / tid / 'cheats' / f'{build}.txt').write_text(text, encoding='utf-8', newline='')
     global _real_repo, _tmp
     _real_repo, _tmp, clc.REPO = clc.REPO, tmp, tmp
 

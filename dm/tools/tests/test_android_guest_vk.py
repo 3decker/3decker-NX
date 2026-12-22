@@ -69,7 +69,7 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as tmp:
             src, exe = Path(tmp) / 'wsi.c', Path(tmp) / 'wsi'
-            src.write_text(code)
+            src.write_text(code, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', '-I', str(root / 'dm/gfx/vk_android'),
                             '-I', str(root / 'dm/third_party/vulkan-headers/include'), str(src), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], check=True)
@@ -121,8 +121,8 @@ int main(void) {
         self.assertLess(early, body.index('rewrite(sys.executable, srcs | nros, out'))
         # the Hades profile's row names its v589824 main build
         root = Path(__file__).resolve().parents[3]
-        rows = [l.split('\t') for l in (root / 'dm/games/0100535012974000/game.tsv').read_text().splitlines() if l.startswith('guest_vulkan\t')]
-        builds = [l for l in (root / 'dm/games/0100535012974000/game.tsv').read_text().splitlines() if l.startswith('build\t')]
+        rows = [l.split('\t') for l in (root / 'dm/games/0100535012974000/game.tsv').read_text(encoding='utf-8').splitlines() if l.startswith('guest_vulkan\t')]
+        builds = [l for l in (root / 'dm/games/0100535012974000/game.tsv').read_text(encoding='utf-8').splitlines() if l.startswith('build\t')]
         self.assertEqual(len(rows), 1)
         self.assertTrue(any(f'main={rows[0][1]}' in b for b in builds))
         with self.assertRaises(pack_android.Error) as e:   # PEANUTS: the base game's main of #2184's build log, with the real profile
@@ -132,18 +132,18 @@ int main(void) {
     def test_present_frame_limit(self):
         # PEANUTS (Hades): the guest's present waits for the host's frame limit before it holds the window, and a guest Vulkan profile gets the limit rows.
         root = Path(__file__).resolve().parents[3]
-        src = (root / 'dm/gfx/vk_android/vka_guest.c').read_text()
+        src = (root / 'dm/gfx/vk_android/vka_guest.c').read_text(encoding='utf-8')
         body = src[src.index('static VkResult guest_vkQueuePresentKHR('):]
         body = body[:body.index('\n}\n')]
         self.assertIn('dm_fps_lock_tick();', body)
         self.assertLess(body.index('dm_fps_lock_tick();'), body.index('vka_guest_begin_wsi('))
-        rows = dict(l.split('\t', 1) for l in (root / 'dm/games/0100535012974000/game.tsv').read_text().splitlines() if l and not l.startswith('#') and '\t' in l)
+        rows = dict(l.split('\t', 1) for l in (root / 'dm/games/0100535012974000/game.tsv').read_text(encoding='utf-8').splitlines() if l and not l.startswith('#') and '\t' in l)
         self.assertEqual(rows.get('fps_limit'), '60')
 
     def test_swapchain_minimum_for_the_guest(self):
         # The guest is told a minimum of at most 3 images (Android 15 and later surfaces say 4), gets its images in turn, and each present
         # goes to the Android image its acquire took: an Android swapchain with more images never hands the guest an index past its own.
-        src = (Path(__file__).resolve().parents[3] / 'dm/gfx/vk_android/vka_guest.c').read_text()
+        src = (Path(__file__).resolve().parents[3] / 'dm/gfx/vk_android/vka_guest.c').read_text(encoding='utf-8')
         def body(head):
             b = src[src.index(head):]
             return b[:b.index('\n}\n')]
@@ -266,7 +266,7 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as tmp:
             src, exe = Path(tmp) / 'vin.c', Path(tmp) / 'vin'
-            src.write_text(code)
+            src.write_text(code, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', str(src), str(root / 'dm/gfx/vk_android/vka_guest_vin.c'), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], check=True)
 

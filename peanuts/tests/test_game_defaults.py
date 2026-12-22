@@ -12,7 +12,7 @@ import game  # noqa: E402
 
 class GameDefaults(unittest.TestCase):
     def profile(self, d, rows):
-        g = Path(d, '0100ABCD00010000'); g.mkdir(); (g / 'game.tsv').write_text(rows)
+        g = Path(d, '0100ABCD00010000'); g.mkdir(); (g / 'game.tsv').write_text(rows, encoding='utf-8', newline='')
         return game.Game(g)
 
     def test_defaults_and_overrides(self):

@@ -5,7 +5,7 @@ import struct
 from typing import Any
 import unittest
 
-tree = ast.parse((Path(__file__).resolve().parents[1] / 'patch_nso.py').read_text())   # the program loads and rewrites an image: compile only these two
+tree = ast.parse((Path(__file__).resolve().parents[1] / 'patch_nso.py').read_text(encoding='utf-8'))   # the program loads and rewrites an image: compile only these two
 ns: dict[str, Any] = {'struct': struct}
 exec(compile(ast.Module([n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('trinity_completer_sites', 'trinity_completer_barrier')], []), 'patch_nso.py', 'exec'), ns)
 find, barrier = ns['trinity_completer_sites'], ns['trinity_completer_barrier']

@@ -21,7 +21,7 @@ class Memu(unittest.TestCase):
             shutil.copy(out, copy)
             try:
                 subprocess.run([sys.executable, str(script)], check=True, capture_output=True)
-                self.assertEqual(out.read_text(), copy.read_text(), '%s is not what %s makes: run it and commit the header' % (out.name, script.name))
+                self.assertEqual(out.read_text(encoding='utf-8'), copy.read_text(encoding='utf-8'), '%s is not what %s makes: run it and commit the header' % (out.name, script.name))
             finally:
                 shutil.copy(copy, out)
 
@@ -35,7 +35,7 @@ class Memu(unittest.TestCase):
 
     def test_record_words(self):
         # Every record word has its own index below the record size, and the GLSL passes use only names the header defines
-        abi = dict(re.findall(r'^#define (VKA_MEMU_\w+) (\d+)', (VKA / 'vka_memu_abi.h').read_text(), re.M))
+        abi = dict(re.findall(r'^#define (VKA_MEMU_\w+) (\d+)', (VKA / 'vka_memu_abi.h').read_text(encoding='utf-8'), re.M))
         words = {k: int(v) for k, v in abi.items() if k.startswith('VKA_MEMU_R_')}
         size = int(abi['VKA_MEMU_REC_WORDS'])
         spans = {'VKA_MEMU_R_TASK_X': 3, 'VKA_MEMU_R_MESH_X': 3, 'VKA_MEMU_R_DRAW': 5}
@@ -47,12 +47,12 @@ class Memu(unittest.TestCase):
                 taken[w] = k
         for src in (VKA / 'memu').glob('*'):
             if src.suffix in ('.comp', '.glsl'):
-                for name in re.findall(r'VKA_MEMU_\w+', src.read_text()):
+                for name in re.findall(r'VKA_MEMU_\w+', src.read_text(encoding='utf-8')):
                     self.assertIn(name, abi, '%s uses %s' % (src.name, name))
 
     @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
     def test_mesh_skip_formats_keys_only_when_enabled(self):
-        source = (VKA / 'vka_draw.c').read_text()
+        source = (VKA / 'vka_draw.c').read_text(encoding='utf-8')
         start = source.index('{ const char *sk = getenv("DM_VK_DRAW_SKIP_KEY")')
         code = r'''
 #include <assert.h>
@@ -82,7 +82,7 @@ int main(void) {
             subprocess.run([str(exe)], env={}, check=True)
 
     def test_switches_documented(self):
-        env = (REPO / 'peanuts-docs/reference/env_switches.tsv').read_text()
+        env = (REPO / 'peanuts-docs/reference/env_switches.tsv').read_text(encoding='utf-8')
         for name in ('DM_VK_MESH_EMU', 'DM_VK_MESH_EMU_MB'):
             self.assertRegex(env, r'(?m)^%s\t' % name)
 

@@ -19,9 +19,9 @@ class Swap(unittest.TestCase):
     def test_swap_in_replaces_files_and_writes_the_key_last(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
-            (out / 'main.patched.bin').write_bytes(b'old'); (out / 'main.fixups.tsv').write_text('old\n')
+            (out / 'main.patched.bin').write_bytes(b'old'); (out / 'main.fixups.tsv').write_text('old\n', encoding='utf-8', newline='')
             st = pack_android.staging(out, 'main'); st.mkdir()
-            (st / 'main.patched.bin').write_bytes(b'new'); (st / 'main.fixups.tsv').write_text('new\n'); (st / 'build_src.sha256').write_text('x\n')
+            (st / 'main.patched.bin').write_bytes(b'new'); (st / 'main.fixups.tsv').write_text('new\n', encoding='utf-8', newline=''); (st / 'build_src.sha256').write_text('x\n', encoding='utf-8', newline='')
             seen = []
             real = os.replace
             def spy(a, b): seen.append(Path(b).name); real(a, b)
@@ -30,8 +30,8 @@ class Swap(unittest.TestCase):
             finally: pack_android.os.replace = real
             self.assertEqual(seen[-1], 'main.android.key', 'the key must go in last')
             self.assertEqual((out / 'main.patched.bin').read_bytes(), b'new')
-            self.assertEqual((out / 'main.fixups.tsv').read_text(), 'new\n')
-            self.assertEqual((out / 'main.android.key').read_text(), 'k target=android\n')
+            self.assertEqual((out / 'main.fixups.tsv').read_text(encoding='utf-8'), 'new\n')
+            self.assertEqual((out / 'main.android.key').read_text(encoding='utf-8'), 'k target=android\n')
             self.assertFalse(st.exists())
 
 
@@ -50,15 +50,15 @@ class Progress(unittest.TestCase):
         import io
         with tempfile.TemporaryDirectory() as d:
             tool = Path(d) / 'tool.py'
-            tool.write_text("print('working')\nprint('progress 0 1000 load')\nprint('progress 500 1000 x18', flush=True)\nprint('progress 1000 1000 write')\n")
+            tool.write_text("print('working')\nprint('progress 0 1000 load')\nprint('progress 500 1000 x18', flush=True)\nprint('progress 1000 1000 write')\n", encoding='utf-8', newline='')
             out, real = io.StringIO(), sys.stdout
             sys.stdout = out
             try: rc = pack_android.run_in_process(tool, [], {}, Path(d) / 'tool.log', (200, 600))
             finally: sys.stdout = real
             self.assertEqual(rc, 0)
             self.assertEqual(out.getvalue().splitlines(), ['progress 200 1000 code', 'progress 500 1000 code', 'progress 800 1000 code'])
-            self.assertIn('working', (Path(d) / 'tool.log').read_text())
-            self.assertIn('progress 500 1000 x18', (Path(d) / 'tool.log').read_text(), 'the tool\'s own log keeps its lines')
+            self.assertIn('working', (Path(d) / 'tool.log').read_text(encoding='utf-8'))
+            self.assertIn('progress 500 1000 x18', (Path(d) / 'tool.log').read_text(encoding='utf-8'), 'the tool\'s own log keeps its lines')
 
     def test_nso_text_size(self):
         with tempfile.TemporaryDirectory() as d:
@@ -120,13 +120,13 @@ class Rerun(unittest.TestCase):
     def run_tool(self, src):
         with tempfile.TemporaryDirectory() as d:
             tool, log = Path(d) / 'tool.py', Path(d) / 'tool.log'
-            tool.write_text(src)
+            tool.write_text(src, encoding='utf-8', newline='')
             real = os.execve
             def no_exec(*a, **k): raise OSError('no fork or exec in the packer process (android/ONDEVICE.md)')
             os.execve = no_exec
             try: rc = pack_android.run_in_process(tool, [], {}, log)
             finally: os.execve = real
-            return rc, log.read_text()
+            return rc, log.read_text(encoding='utf-8')
 
     def test_rerun_with_the_asked_variable(self):
         rc, text = self.run_tool(self.TOOL)
@@ -141,7 +141,7 @@ class Rerun(unittest.TestCase):
         self.assertEqual(rc, 1)
 
     def test_patch_nso_asks_instead_of_exec_in_process(self):
-        src = (REPO / 'dm/tools/patch_nso.py').read_text()
+        src = (REPO / 'dm/tools/patch_nso.py').read_text(encoding='utf-8')
         at = src.index("rewriting again with {need:#x}")
         block = src[at:at + 800]
         self.assertLess(block.index("os.environ.get('DM_IN_PROCESS')"), block.index('os.execve'), 'in process it must ask for the rerun before any exec')

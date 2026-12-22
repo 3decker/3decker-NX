@@ -177,7 +177,7 @@ class PakV9(unittest.TestCase):
     def test_job_and_ondevice_decode(self):
         import ue_ondevice
         worker = os.path.join(self.tmp, 'stub-lz5-worker')
-        with open(worker, 'w') as f: f.write(f'#!{sys.executable}\n' + WORKER)
+        with open(worker, 'w', encoding='utf-8', newline='') as f: f.write(f'#!{sys.executable}\n' + WORKER)
         os.chmod(worker, os.stat(worker).st_mode | stat.S_IXUSR)
         for kind in ('legacy', 'frozen'):
             with self.subTest(kind=kind):

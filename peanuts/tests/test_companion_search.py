@@ -16,7 +16,7 @@ class CompanionSearch(unittest.TestCase):
     def setUpClass(cls):
         cls.temp = tempfile.TemporaryDirectory(prefix='companion-search-')
         cls.root = Path(cls.temp.name)
-        src = (ROOT / 'dm/peanuts/peanuts.c').read_text()
+        src = (ROOT / 'dm/peanuts/peanuts.c').read_text(encoding='utf-8')
         # Compile the production functions unchanged; no Android or game process is needed for a directory search.
         begin = src.index('static int rt_pkgdir_suffix(')
         end = src.index('// ---- the game\'s threads stopped', begin)
@@ -40,7 +40,7 @@ int main(int argc, char **argv) {
     if (!rt_find_package(dir, sizeof dir, &title)) return 1;
     puts(dir); return 0;
 }
-''')
+''', encoding='utf-8', newline='')
         cls.exe = cls.root / 'search'
         subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', str(harness), '-o', str(cls.exe)], check=True)
 
@@ -56,7 +56,7 @@ int main(int argc, char **argv) {
     def package(self, root, name='Lumi', title=TITLE):
         folder = root / name
         (folder / 'dualscreen').mkdir(parents=True)
-        (folder / 'dualscreen/manifest.json').write_text(json.dumps({'title_id': title}))
+        (folder / 'dualscreen/manifest.json').write_text(json.dumps({'title_id': title}), encoding='utf-8', newline='')
         return folder
 
     def search(self, pack, expected, romfs=None):

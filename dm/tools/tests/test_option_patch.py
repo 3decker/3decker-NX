@@ -36,6 +36,6 @@ int main(void) {
         with tempfile.TemporaryDirectory() as tmp:
             src = pathlib.Path(tmp) / 'option.c'
             exe = pathlib.Path(tmp) / 'option'
-            src.write_text(source)
+            src.write_text(source, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-D_POSIX_C_SOURCE=200809L', '-Wall', '-Wextra', '-Werror', '-I', str(ROOT / 'dm/host'), str(src), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], check=True)

@@ -53,19 +53,19 @@ class Type2Sampler(unittest.TestCase):
         self.assertEqual(t('fp_t_cb720898_2000000A'), 1)     # a combined texture word stays combined
         self.assertIsNone(t('fp_t_cb65538_3041005C'))
         self.assertIsNone(t('fp_t_cb720898_20000059'))       # a word between rows: no slot
-        src = BUILD.read_text()
+        src = BUILD.read_text(encoding='utf-8')
         self.assertIn("if not img and type2_sampler(nm): e['reg'] = type2_texture(nm)", src)
 
     def test_flag(self):
-        flags = {int(v): k for k, v in re.findall(r'#define DMSH_VK_(BF_\w+)\s+(\d+)', HEADER.read_text())}
+        flags = {int(v): k for k, v in re.findall(r'#define DMSH_VK_(BF_\w+)\s+(\d+)', HEADER.read_text(encoding='utf-8'))}
         self.assertIn('BF_SAMP_RAW', flags.values())
         bit = next(b for b, k in flags.items() if k == 'BF_SAMP_RAW')
         self.assertEqual(bit & (bit - 1), 0, 'one bit')
         self.assertEqual(sum(1 for b in flags if b == bit), 1, 'no other BF_ flag shares it')
         self.assertLess(bit, 256, 'dmsh_vk_bind.flags is a uint8_t')
-        src = BUILD.read_text()
+        src = BUILD.read_text(encoding='utf-8')
         self.assertIn("if type2_sampler(nm): e['flags'] |= VK['BF_SAMP_RAW']", src)
-        self.assertIn('DMSH_VK_BF_SAMP_RAW', BIND.read_text())
+        self.assertIn('DMSH_VK_BF_SAMP_RAW', BIND.read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

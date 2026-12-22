@@ -60,7 +60,7 @@ class LegacyFrameGeneration(unittest.TestCase):
     def test_needs_of_the_modules(self):
         with tempfile.TemporaryDirectory() as d:
             src = pathlib.Path(d) / 't.c'
-            src.write_text(C, encoding='utf-8')
+            src.write_text(C, encoding='utf-8', newline='')
             exe = pathlib.Path(d) / 't'
             subprocess.run(['cc', '-std=c11', '-D_GNU_SOURCE', '-Wall', '-Werror', '-I', str(VKA / 'lsfg'), str(src), str(VKA / 'lsfg/lsfg_dll.c'), '-o', str(exe)], check=True)
             self.assertEqual(subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout.strip(), 'ok')

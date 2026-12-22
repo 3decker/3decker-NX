@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
@@ -28,7 +29,7 @@ public class DriverLaunchTest {
 '''
         with tempfile.TemporaryDirectory() as tmp:
             test = pathlib.Path(tmp) / 'DriverLaunchTest.java'
-            test.write_text(source)
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', tmp,
+            test.write_text(source, encoding='utf-8', newline='')
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-d', tmp,
                             str(ROOT / 'android/app/src/main/java/dev/nxnative/android/DriverLaunch.java'), str(test)], check=True)
-            subprocess.run(['java', '-cp', tmp, 'dev.nxnative.android.DriverLaunchTest'], check=True)
+            javarun.run(['java', '-cp', tmp, 'dev.nxnative.android.DriverLaunchTest'], check=True)

@@ -101,11 +101,11 @@ CASES = ['2d_x_past_width', '2d_negative_x', '2d_huge_width', '3d_z_past_depth',
 @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
 class WriteTexelsBounds(unittest.TestCase):
     def test_regions(self):
-        src = HLE_NVN.read_text()
+        src = HLE_NVN.read_text(encoding='utf-8')
         part = src[src.index('static int write_region_bl('):src.index('// work the host finished on the CPU')]
         with tempfile.TemporaryDirectory() as d:
             c, exe = Path(d, 't_write_texels.c'), Path(d, 't_write_texels')
-            c.write_text(PRELUDE + part + MAIN)
+            c.write_text(PRELUDE + part + MAIN, encoding='utf-8', newline='')
             r = subprocess.run(['cc', '-std=gnu11', '-O1', '-g', '-Wall', '-Werror', '-Wno-unused-function',
                                 '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                                 '-I', str(ROOT / 'dm/gfx/nvn/include'), '-I', str(ROOT / 'dm/gfx/nvn'),

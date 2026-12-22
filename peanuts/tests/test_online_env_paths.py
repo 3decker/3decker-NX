@@ -60,7 +60,7 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory(prefix='drop-online-env-') as td:
             src, exe = Path(td) / 'drop.c', Path(td) / 'drop'
-            src.write_text(harness, encoding='utf-8')
+            src.write_text(harness, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', '-o', str(exe), str(src)], check=True)
             r = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
         self.assertEqual(r.stdout.split(), ['PN_ONLINE=-', 'PN_ONLINE_UNVERIFIED=-', 'PN_NEXTENDO_SERVER=-', 'PN_NEXTENDO_TOKEN=-',

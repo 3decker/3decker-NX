@@ -9,6 +9,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app/src'
@@ -240,9 +244,9 @@ class Jvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(UP), str(DUE), str(TEST)], capture_output=True, text=True)
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(UP), str(DUE), str(TEST)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ShaderUpgradeJvmTest', str(d / 'run')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ShaderUpgradeJvmTest', str(d / 'run')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn('ok', r.stdout)
             # a library's id is shader_reuse.py's, which the marker lines hold (Java reads them, Python writes them)
@@ -256,7 +260,7 @@ class Jvm(unittest.TestCase):
             L = delta.Library(str(lib))
             try: want = sr.library_id(L)
             finally: L.close()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ShaderUpgradeJvmTest', '--id', str(lib)], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ShaderUpgradeJvmTest', '--id', str(lib)], capture_output=True, text=True)
             self.assertEqual(r.stdout.strip(), want)
             if TOOL.is_file():
                 sys.path.insert(0, str(REPO / 'dm/gfx/tools'))

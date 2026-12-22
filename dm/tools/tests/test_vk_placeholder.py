@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class Placeholder(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_numeric_classes_without_learned_formats(self):
-        src = (ROOT / 'dm/gfx/vk_android/vka_draw.c').read_text()
+        src = (ROOT / 'dm/gfx/vk_android/vka_draw.c').read_text(encoding='utf-8')
         fn = src[src.index('VkImageView placeholder(uint8_t dim, int storage) {'):src.index('// Where a draw\'s CPU time goes:')]
         pre = r'''
         #include <assert.h>
@@ -82,7 +82,7 @@ class Placeholder(unittest.TestCase):
         '''
         with tempfile.TemporaryDirectory() as tmp:
             c, exe = Path(tmp) / 'placeholder.c', Path(tmp) / 'placeholder'
-            c.write_text(pre + fn + post)
+            c.write_text(pre + fn + post, encoding='utf-8', newline='')
             build = subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', '-I', str(ROOT), str(c), '-o', str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
             result = subprocess.run([str(exe)], capture_output=True, text=True)

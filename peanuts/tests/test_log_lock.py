@@ -81,7 +81,7 @@ class LogLock(unittest.TestCase):
     def run_harness(self, define):
         with tempfile.TemporaryDirectory() as d:
             src, exe = Path(d) / 'h.c', Path(d) / 'h'
-            src.write_text(HARNESS.replace('@LOG@', define), encoding='utf-8')
+            src.write_text(HARNESS.replace('@LOG@', define), encoding='utf-8', newline='')
             build = subprocess.run(['cc', '-O1', '-Wall', '-Werror', '-pthread', '-o', str(exe), str(src)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
             return subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)

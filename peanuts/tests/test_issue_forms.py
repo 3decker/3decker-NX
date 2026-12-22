@@ -134,11 +134,11 @@ class Catalog(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / 'peanuts').mkdir()
-            (root / 'peanuts/release-titles.txt').write_text('0100000000000001\n0100000000000002\n', encoding='utf-8')
-            (root / 'peanuts/games.tsv').write_text('# comment\n0100000000000001\tFirst Game\t\tno\n', encoding='utf-8')
+            (root / 'peanuts/release-titles.txt').write_text('0100000000000001\n0100000000000002\n', encoding='utf-8', newline='')
+            (root / 'peanuts/games.tsv').write_text('# comment\n0100000000000001\tFirst Game\t\tno\n', encoding='utf-8', newline='')
             for t, n in (('0100000000000001', 'FIRST GAME'), ('0100000000000002', 'Second Game')):
                 (root / 'dm/games' / t).mkdir(parents=True)
-                (root / 'dm/games' / t / 'game.tsv').write_text(f'name\t{n}\nbuild\tv65536\t1.0.1\n', encoding='utf-8')
+                (root / 'dm/games' / t / 'game.tsv').write_text(f'name\t{n}\nbuild\tv65536\t1.0.1\n', encoding='utf-8', newline='')
             said = []
             catalog_mod.refresh(root, said.append, fetch=lambda token: {'0100000000000001', '0100000000000002'})
             self.assertEqual((root / 'peanuts/games.tsv').read_text(encoding='utf-8'),
@@ -151,9 +151,9 @@ class Catalog(unittest.TestCase):
             self.assertIn('0100000000000002\tSecond Game\t\tyes', (root / 'peanuts/games.tsv').read_text(encoding='utf-8'))
             self.assertIn('not read', said[-1])
 
-            (root / 'peanuts/release-titles.txt').write_text('0100000000000001\n0100000000000002\n0100000000000003\n', encoding='utf-8')
+            (root / 'peanuts/release-titles.txt').write_text('0100000000000001\n0100000000000002\n0100000000000003\n', encoding='utf-8', newline='')
             (root / 'dm/games/0100000000000003').mkdir(parents=True)
-            (root / 'dm/games/0100000000000003/game.tsv').write_text('name\tThird Game\nbuild\tv65536\t1.0.1\n', encoding='utf-8')
+            (root / 'dm/games/0100000000000003/game.tsv').write_text('name\tThird Game\nbuild\tv65536\t1.0.1\n', encoding='utf-8', newline='')
             catalog_mod.refresh(root, said.append, fetch=offline)   # a new row offline gets no companion value, not a 'no'
             self.assertTrue((root / 'peanuts/games.tsv').read_text(encoding='utf-8').endswith('0100000000000003\tThird Game\n'))
 
@@ -166,10 +166,10 @@ class Catalog(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / 'peanuts').mkdir()
-            (root / 'peanuts/release-titles.txt').write_text('0100000000000001\n', encoding='utf-8')
-            (root / 'peanuts/games.tsv').write_text('0100000000000001\tFirst Game\t\tno\t\t\tFG1, The First\n', encoding='utf-8')
+            (root / 'peanuts/release-titles.txt').write_text('0100000000000001\n', encoding='utf-8', newline='')
+            (root / 'peanuts/games.tsv').write_text('0100000000000001\tFirst Game\t\tno\t\t\tFG1, The First\n', encoding='utf-8', newline='')
             (root / 'dm/games/0100000000000001').mkdir(parents=True)
-            (root / 'dm/games/0100000000000001/game.tsv').write_text('name\tFIRST GAME\nbuild\tv65536\t1.0.1\n', encoding='utf-8')
+            (root / 'dm/games/0100000000000001/game.tsv').write_text('name\tFIRST GAME\nbuild\tv65536\t1.0.1\n', encoding='utf-8', newline='')
             catalog_mod.refresh(root, lambda m: None, fetch=lambda token: {'0100000000000001'})
             self.assertEqual((root / 'peanuts/games.tsv').read_text(encoding='utf-8'), '0100000000000001\tFirst Game\t\tyes\t\t\tFG1, The First\n')
             self.assertEqual(catalog_mod.game_rows(root)['0100000000000001']['aka'], ['FG1', 'The First'])
@@ -299,7 +299,7 @@ class IssueForms(unittest.TestCase):
                 path = Path(d) / forms_mod.CHANGELOG
                 path.parent.mkdir(parents=True)
                 text = '# Changelog\n\n## 9.9.9 (sin publicar)\n\nnot yet\n\n' + ''.join(f'## {h} (2026-12-17)\n\n- x\n\n' for h in heads)
-                path.write_text(text, encoding='utf-8')
+                path.write_text(text, encoding='utf-8', newline='')
                 self.assertEqual(forms_mod.versions(Path(d))[:-1], opts, heads)
 
     def test_the_forms_are_3decker_nxs(self):

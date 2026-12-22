@@ -128,8 +128,8 @@ def write_excerpts():
 class SdOverlay(unittest.TestCase):
     def test_created_entries_are_found(self):
         with tempfile.TemporaryDirectory() as d:
-            Path(d, 'excerpt.c').write_text(excerpt())
-            Path(d, 'h.c').write_text(HARNESS)
+            Path(d, 'excerpt.c').write_text(excerpt(), encoding='utf-8', newline='')
+            Path(d, 'h.c').write_text(HARNESS, encoding='utf-8', newline='')
             for p in ('card/engage/config', 'mod/engage/config'):
                 Path(d, p).mkdir(parents=True)
             exe = Path(d, 'h')
@@ -140,23 +140,23 @@ class SdOverlay(unittest.TestCase):
     def test_writes_leave_the_mod_unchanged(self):
         with tempfile.TemporaryDirectory() as d:
             names, opening, creating = write_excerpts()
-            Path(d, 'excerpt.c').write_text(excerpt())
-            Path(d, 'names.c').write_text(names)
-            Path(d, 'open.c').write_text(opening)
-            Path(d, 'create.c').write_text(creating)
-            Path(d, 'h.c').write_text(WRITES)
+            Path(d, 'excerpt.c').write_text(excerpt(), encoding='utf-8', newline='')
+            Path(d, 'names.c').write_text(names, encoding='utf-8', newline='')
+            Path(d, 'open.c').write_text(opening, encoding='utf-8', newline='')
+            Path(d, 'create.c').write_text(creating, encoding='utf-8', newline='')
+            Path(d, 'h.c').write_text(WRITES, encoding='utf-8', newline='')
             Path(d, 'card/engage/config').mkdir(parents=True)
             Path(d, 'mod/engage/config').mkdir(parents=True)
-            Path(d, 'mod/engage/config/settings.txt').write_text('mods-settings')
-            Path(d, 'mod/engage/config/other.txt').write_text('mod-other')
+            Path(d, 'mod/engage/config/settings.txt').write_text('mods-settings', encoding='utf-8', newline='')
+            Path(d, 'mod/engage/config/other.txt').write_text('mod-other', encoding='utf-8', newline='')
             exe = Path(d, 'h')
             subprocess.run(['cc', '-std=gnu11', '-O1', '-w', '-o', str(exe), str(Path(d, 'h.c'))], check=True)
             out = subprocess.run([str(exe)], cwd=d, capture_output=True, text=True, check=True).stdout
             self.assertEqual(out.split(), ['GAME-settings', '0', 'mod-other', '2', 'mod-other'])
             self.assertEqual(sorted(p.name for p in Path(d, 'card/engage/config').iterdir()), ['settings.txt'])   # no temporary copy left, no empty other.txt
-            self.assertEqual(Path(d, 'mod/engage/config/settings.txt').read_text(), 'mods-settings')
-            self.assertEqual(Path(d, 'card/engage/config/settings.txt').read_text(), 'GAME-settings')
-            self.assertEqual(Path(d, 'mod/engage/config/other.txt').read_text(), 'mod-other')
+            self.assertEqual(Path(d, 'mod/engage/config/settings.txt').read_text(encoding='utf-8'), 'mods-settings')
+            self.assertEqual(Path(d, 'card/engage/config/settings.txt').read_text(encoding='utf-8'), 'GAME-settings')
+            self.assertEqual(Path(d, 'mod/engage/config/other.txt').read_text(encoding='utf-8'), 'mod-other')
 
 
 if __name__ == '__main__':

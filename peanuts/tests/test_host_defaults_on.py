@@ -23,10 +23,10 @@ def header(rows):
     """(exit code, output, {macro: value} of DM_GAME_ENC_THREAD and DM_GAME_VCONV_RANGE) of game.py header for a synthetic profile with these rows"""
     with tempfile.TemporaryDirectory() as d:
         Path(d, ID).mkdir()
-        (Path(d, ID) / 'game.tsv').write_text(TSV + rows)
+        (Path(d, ID) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
         out = Path(d, 'game.h')
         r = subprocess.run([sys.executable, str(GAME), 'header', ID, str(out)], env=dict(os.environ, DM_GAMES_DIR=d), capture_output=True, text=True)
-        vals = dict(re.findall(r'(?m)^#define (DM_GAME_(?:ENC_THREAD|VCONV_RANGE)) (\d+)', out.read_text())) if out.exists() else {}
+        vals = dict(re.findall(r'(?m)^#define (DM_GAME_(?:ENC_THREAD|VCONV_RANGE)) (\d+)', out.read_text(encoding='utf-8'))) if out.exists() else {}
     return r.returncode, (r.stderr + r.stdout).strip(), vals
 
 

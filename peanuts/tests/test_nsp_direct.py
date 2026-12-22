@@ -90,7 +90,7 @@ class ManifestAndPackDumpTests(unittest.TestCase):
             lines.append(f'update\t{upd_nsp}')
         if with_dlc:
             lines.append(f'aoc\t1\t0100AAAA0000C001\t{dlc_nsp}')
-        (d / 'nsp-direct.tsv').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        (d / 'nsp-direct.tsv').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='')
         return d, base_nsp, upd_nsp, dlc_nsp
 
     def test_split_and_parse(self):

@@ -7,6 +7,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 JAVA = REPO / 'android/app/src/main/java/dev/peanuts'
@@ -113,8 +117,8 @@ class ModHardeningTest(unittest.TestCase):
         cls.classes = cls.root / 'classes'
         cls.classes.mkdir()
         runner = cls.root / 'ModHardeningTest.java'
-        runner.write_text(RUNNER)
-        subprocess.run(['javac', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner)], check=True, capture_output=True, text=True)
+        runner.write_text(RUNNER, encoding='utf-8', newline='')
+        javarun.run(['javac', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner)], check=True, capture_output=True, text=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -126,7 +130,7 @@ class ModHardeningTest(unittest.TestCase):
         self.mods.mkdir()
 
     def run_cmd(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModHardeningTest', *map(str, args)], check=True, capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModHardeningTest', *map(str, args)], check=True, capture_output=True, text=True)
         return r.stdout.strip()
 
     def make(self, name, kind, enabled=True, order=0):
@@ -210,7 +214,7 @@ class ModHardeningTest(unittest.TestCase):
         h = vid.split('-mod-')[1]
         made = [packs / vid, build / f'mod-{h}' / 'pack', home / f'{vid}-work']
         for d in made:
-            d.mkdir(parents=True, exist_ok=True); (d / 'pack.tsv').write_text('x')
+            d.mkdir(parents=True, exist_ok=True); (d / 'pack.tsv').write_text('x', encoding='utf-8', newline='')
         return packs, build, home, made
 
     def test_a_deleted_mods_builds_go_and_the_others_stay(self):
@@ -220,7 +224,7 @@ class ModHardeningTest(unittest.TestCase):
         packs, build, home, kept = self.variant_folders(keep_id)
         _, _, _, gone = self.variant_folders(gone_id)
         others = [packs / TITLE, packs / '0100000000010000-mod-0123456789ab', build / 'pack', build / 'mods', home / f'{TITLE}-work', build / 'mod-notes']
-        for d in others: d.mkdir(parents=True, exist_ok=True); (d / 'f').write_text('x')
+        for d in others: d.mkdir(parents=True, exist_ok=True); (d / 'f').write_text('x', encoding='utf-8', newline='')
         self.assertEqual(self.run_cmd('sweepVariants', self.mods, TITLE, packs, build, home), '1')
         for d in kept + others: self.assertTrue(d.is_dir(), d)
         for d in gone: self.assertFalse(d.exists(), d)
@@ -235,9 +239,9 @@ class ModHardeningTest(unittest.TestCase):
     def pack(self, modules='main subsdk1 sdk'):
         p = self.dir / 'pack'
         p.mkdir()
-        (p / 'pack.tsv').write_text(f'format\t1\nmodules\t{modules}\nbuild\tmain={BUILD}\nmod_build\tsubsdk1=00\n')
+        (p / 'pack.tsv').write_text(f'format\t1\nmodules\t{modules}\nbuild\tmain={BUILD}\nmod_build\tsubsdk1=00\n', encoding='utf-8', newline='')
         for m in modules.split():
-            (p / f'{m}.patched.bin').write_bytes(b'x'); (p / f'{m}.android.key').write_text('k\n')
+            (p / f'{m}.patched.bin').write_bytes(b'x'); (p / f'{m}.android.key').write_text('k\n', encoding='utf-8', newline='')
         return p
 
     def test_a_finished_variant_pack_can_be_played(self):
@@ -271,7 +275,7 @@ class ModHardeningTest(unittest.TestCase):
         staging = self.dir / 'staging'
         (staging / 'exefs').mkdir(parents=True); (staging / 'exefs' / 'main').write_bytes(b'x')
         self.assertEqual(self.run_cmd('import', staging, self.mods, TITLE, 'Code Mod'), 'ok: Code Mod code')
-        self.assertIn('"enabled": true', (self.mods / 'Code Mod' / 'mod.json').read_text())
+        self.assertIn('"enabled": true', (self.mods / 'Code Mod' / 'mod.json').read_text(encoding='utf-8'))
         self.assertRegex(self.run_cmd('variant', self.mods, TITLE), TITLE + '-mod-[0-9a-f]{12}')   # on: its variant is the one a start of the game asks for
 
     # ---- a code mod's files and cheats only with its build ----
@@ -319,9 +323,9 @@ class ModHardeningTest(unittest.TestCase):
     def test_a_half_installed_mod_and_a_half_deleted_one_are_swept_and_a_mod_is_not(self):
         self.make('Good', 'files')
         half = self.mods / 'Half'
-        (half / 'romfs').mkdir(parents=True); (half / '.installing').write_text('')
+        (half / 'romfs').mkdir(parents=True); (half / '.installing').write_text('', encoding='utf-8', newline='')
         gone = self.mods / '.deleting-Old-1'
-        (gone / 'romfs').mkdir(parents=True); (gone / 'mod.json').write_text('{"name": "Old", "enabled": true}')
+        (gone / 'romfs').mkdir(parents=True); (gone / 'mod.json').write_text('{"name": "Old", "enabled": true}', encoding='utf-8', newline='')
         self.assertEqual(self.run_cmd('list', self.mods, TITLE), 'Good;')
         self.run_cmd('sweepDeleted', self.mods, TITLE)
         self.assertEqual(sorted(p.name for p in self.mods.iterdir()), ['Good'])
@@ -360,10 +364,10 @@ class ModHardeningTest(unittest.TestCase):
     def test_a_pchtxt_is_checked_by_the_build_id_inside(self):
         staging = self.dir / 'staging'
         f = staging / 'Sixty' / 'exefs' / '1.0.0.pchtxt'   # the emulators' "load" layout, named by the game version
-        f.parent.mkdir(parents=True); f.write_text(f'\ufeff@nsobid-{BUILD}\n\n@flag offset_shift 0x100\n@enabled\n00001234 1F2003D5\n', encoding='utf-8')
+        f.parent.mkdir(parents=True); f.write_text(f'\ufeff@nsobid-{BUILD}\n\n@flag offset_shift 0x100\n@enabled\n00001234 1F2003D5\n', encoding='utf-8', newline='')
         self.assertEqual(self.run_cmd('import', staging, self.mods, TITLE, 'x', BUILD), 'ok: Sixty code')
         self.assertTrue((self.mods / 'Sixty' / 'exefs' / '1.0.0.pchtxt').is_file())
-        f.write_text('@nsobid-' + 'AB' * 20 + '\n@enabled\n00001234 1F2003D5\n')
+        f.write_text('@nsobid-' + 'AB' * 20 + '\n@enabled\n00001234 1F2003D5\n', encoding='utf-8', newline='')
         self.assertTrue(self.run_cmd('import', staging, self.mods, TITLE, 'x', BUILD).startswith('error: This mod is for another game'))
 
     def test_a_patch_named_by_the_first_16_digits_is_this_games(self):

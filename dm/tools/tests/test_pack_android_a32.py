@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'scripts'))
@@ -44,7 +45,7 @@ class A32Pack(unittest.TestCase):
                 self.assertTrue((out / f'main.{ext}').is_file(), ext)
             self.assertEqual((out / 'main.patched.bin').read_bytes()[:4], b'A32I')   # the guest image, as the host maps it
             self.assertEqual((out / 'main.a32code').read_bytes()[:4], b'A32C')
-            self.assertTrue((out / 'main.android.key').read_text().startswith('a32-'))
+            self.assertTrue((out / 'main.android.key').read_text(encoding='utf-8').startswith('a32-'))
             self.assertFalse((out / '.rewrite-main').exists())
 
     def test_rewrite_a32_keeps_an_up_to_date_module(self):
@@ -70,9 +71,9 @@ class A32Pack(unittest.TestCase):
         self.assertIn('shaders = None if guest_vk or a.no_shaders else pack_shaders(', src)
 
     def test_the_phone_packer_has_the_translator(self):
-        gradle = (REPO / 'android/app/build.gradle').read_text()
+        gradle = (REPO / 'android/app/build.gradle').read_text(encoding='utf-8')
         self.assertIn("include 'dm/tools/a32/*.py'", gradle)   # tools.zip: the phone's Prepare runs dm/tools/a32
-        check = (REPO / 'android/app/src/main/java/dev/nxnative/android/PackCheck.java').read_text()
+        check = (REPO / 'android/app/src/main/java/dev/nxnative/android/PackCheck.java').read_text(encoding='utf-8')
         self.assertIn('n.startsWith(RewriteKey.A32)', check)   # PackCheck.tools: the files the a32 key hashes
 
 
@@ -89,14 +90,14 @@ class A32KeyJvm(unittest.TestCase):
             for f in (REPO / 'dm/tools/a32').glob('*.py'): shutil.copyfile(f, tree / 'dm/tools/a32' / f.name)
             shutil.copyfile(REPO / 'dm/tools/nso.py', tree / 'dm/tools/nso.py')
             mod = d / 'main'; mod.write_bytes(synthetic_module())
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', str(d / 'classes'), str(JAVA / 'RewriteKey.java'), str(JAVA / 'KeyCache.java'), str(JTEST)],
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-d', str(d / 'classes'), str(JAVA / 'RewriteKey.java'), str(JAVA / 'KeyCache.java'), str(JTEST)],
                            check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-Da32=1', '-cp', str(d / 'classes'), 'dev.nxnative.android.RewriteKeyJvmTest', str(tree), str(mod), 'x/', 'main'],
+            r = javarun.run(['java', '-Da32=1', '-cp', str(d / 'classes'), 'dev.nxnative.android.RewriteKeyJvmTest', str(tree), str(mod), 'x/', 'main'],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), pack_android.a32_key(mod))
             (tree / 'dm/tools/a32/regmap.py').write_bytes(b'# another translator\n')   # another translator file: another key
-            r = subprocess.run(['java', '-Da32=1', '-cp', str(d / 'classes'), 'dev.nxnative.android.RewriteKeyJvmTest', str(tree), str(mod), 'x/', 'main'],
+            r = javarun.run(['java', '-Da32=1', '-cp', str(d / 'classes'), 'dev.nxnative.android.RewriteKeyJvmTest', str(tree), str(mod), 'x/', 'main'],
                                capture_output=True, text=True)
             self.assertNotEqual(r.stdout.strip(), pack_android.a32_key(mod))
 

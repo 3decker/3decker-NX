@@ -15,6 +15,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app/src'
@@ -146,9 +150,9 @@ class Jvm(unittest.TestCase):
     def run_java(self, srcs, main):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
-            c = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d)] + [str(s) for s in srcs], capture_output=True, text=True)
+            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d)] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', str(d), main], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d), main], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             return r.stdout.split()
 
@@ -162,7 +166,7 @@ class Jvm(unittest.TestCase):
         guard = method(g, '    private List<String> guard(List<String> lines, String from, boolean allowSave) {')
         with tempfile.TemporaryDirectory() as t:
             h = Path(t) / 'GuardHarness.java'
-            h.write_text(HARNESS % {'protected': prot, 'guard': guard.strip()}, encoding='utf-8')
+            h.write_text(HARNESS % {'protected': prot, 'guard': guard.strip()}, encoding='utf-8', newline='')
             out = self.run_java([LOCAL / 'ArmedStart.java', LOCAL / 'RoomCode.java', APP / 'main/java/dev/peanuts/online/OnlineEnv.java', h], 'dev.peanuts.local.GuardHarness')   # guard refuses online play's keys (OnlineEnv)
         self.assertEqual(out[-1], 'ok')
         keys = set(out[:-1])

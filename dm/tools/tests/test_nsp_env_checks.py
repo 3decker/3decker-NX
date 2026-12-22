@@ -42,7 +42,7 @@ class Prereqs(unittest.TestCase):
         calls = []
         with tempfile.TemporaryDirectory() as d, mock.patch.object(nsp, '_importable', lambda m: True), mock.patch.object(nsp.shutil, 'which', which), \
                 mock.patch.object(nsp.subprocess, 'run', fake_run(calls=calls, **kw)), mock.patch.dict(sys.modules, capstone=fake_capstone(capstone)):
-            xlate = Path(d) / 'dmsh_xlate'; xlate.write_text('')
+            xlate = Path(d) / 'dmsh_xlate'; xlate.write_text('', encoding='utf-8', newline='')
             try: nsp.check_prereqs({'PATH': '/usr/bin', 'DOTNET_ROOT': '/stale'}, xlate, mac)
             finally: self.calls = calls
 
@@ -113,7 +113,7 @@ class ChainCheck(unittest.TestCase):   # dmsh_build.py run directly (tool_lock.c
             with self.subTest(exc=exc): self.assertTrue(self.embedded(exc).startswith('does not run ('))
 
     def check(self, xlate_source):
-        with open(dmsh_chain.LOCK) as f: lock = dict(l.rstrip('\n').split('\t', 1) for l in f if '\t' in l and not l.startswith('#'))
+        with open(dmsh_chain.LOCK, encoding='utf-8') as f: lock = dict(l.rstrip('\n').split('\t', 1) for l in f if '\t' in l and not l.startswith('#'))
         with mock.patch.object(tool_lock, 'tools_now', lambda: {**lock, 'xlate_source': xlate_source}): return tool_lock.check_tools()
 
     def test_checks_are_outside_the_chain(self):   # a fix to a check changes neither V nor any shader's cache key (dmsh_build.py CODE_FP takes dmsh_chain.py's code form)

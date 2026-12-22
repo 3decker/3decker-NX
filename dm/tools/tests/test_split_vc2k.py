@@ -92,11 +92,11 @@ class Vc2kArchives(unittest.TestCase):
         (prof / 'game.tsv').write_text(
             f'title_id\t0100F00DF00E0001\nbuild\tv1\t1.0\tmain={b1.hex()}\nbuild\tv2\t2.0\tmain={b2.hex()}\nshader_versions\tv1 v2\n',
             encoding='utf-8',
-        )
+        newline='')
         (prof / 'shader_map.tsv').write_text(
             'package\tindex\tstage\tdm_ctl_sha16\tsource\nvs_other.bin\t0\tvertex\t0000000000000001\t/0C#VC2K@30+10+10+0\n',
             encoding='utf-8',
-        )
+        newline='')
         old_game, old_mains = ss.GAME, os.environ.get('DM_SPLIT_MAINS')
         try:
             ss.GAME = ss._game.Game(prof)

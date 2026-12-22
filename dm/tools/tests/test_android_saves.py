@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -44,7 +45,7 @@ int main(int argc, char **argv) { if (argc == 4 && !strcmp(argv[1], "swap")) { i
 def swap_code():
     """plat_android.c's journal: swap_rm_cb … plat_swap_recover, plat_rename_swap included (it makes no Linux-only call). macOS's nftw refuses a file as its root
     (ENOTDIR), which bionic's and glibc's take, so on the Mac swap_rm_tree removes a file itself"""
-    s = PLAT.read_text()
+    s = PLAT.read_text(encoding='utf-8')
     a = s.index('static int swap_rm_cb'); b = s.index('// Linux keeps an application')
     helper = s.index('static struct dirent *save_next(')
     code = s[helper:s.index('\n}', helper) + 2] + '\n' + s[a:b]   # PEANUTS: plat_rename_swap included (#485)
@@ -70,59 +71,59 @@ def scenarios(root):
     """name → a function making that state under root/<name>; returns the save folder"""
     def base(r, tag='old'):
         s = r / 'saves/040074A01BF12000'; s.mkdir(parents=True)
-        (s / 'slot0.bin').write_text('slot0 ' + tag); (s / 'stale.bin').write_text('stale'); return s
+        (s / 'slot0.bin').write_text('slot0 ' + tag, encoding='utf-8', newline=''); (s / 'stale.bin').write_text('stale', encoding='utf-8', newline=''); return s
 
     def copy(s, suffix, files):
         a = Path(str(s) + suffix)
-        for k, v in files.items(): (a / k).parent.mkdir(parents=True, exist_ok=True); (a / k).write_text(v)
+        for k, v in files.items(): (a / k).parent.mkdir(parents=True, exist_ok=True); (a / k).write_text(v, encoding='utf-8', newline='')
         return a
 
     def pend1(r):
-        s = base(r); a = copy(s, '.restore', {'slot0.bin': 'new', 'd/x.bin': 'x'}); Path(str(s) + '.pend1').write_text(str(a)); return s
+        s = base(r); a = copy(s, '.restore', {'slot0.bin': 'new', 'd/x.bin': 'x'}); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); return s
 
     def pend2_partial(r):
         s = base(r); a = copy(s, '.new', {'slot0.bin': 'newer', 'c.bin': 'c'}); (s / 'stale.bin').unlink()
-        Path(str(s) + '.pend2').write_text(str(a)); (a / 'c.bin').rename(s / 'c.bin'); return s
+        Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); (a / 'c.bin').rename(s / 'c.bin'); return s
 
     def empty_pend2(r):
-        s = base(r); a = copy(s, '.new', {'only.bin': 'only'}); Path(str(s) + '.pend1').write_text(str(a)); Path(str(s) + '.pend2').write_text(''); return s
+        s = base(r); a = copy(s, '.new', {'only.bin': 'only'}); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); Path(str(s) + '.pend2').write_text('', encoding='utf-8', newline=''); return s
 
     def pend1_gone(r):
-        s = base(r); Path(str(s) + '.pend1').write_text(str(s) + '.new'); return s
+        s = base(r); Path(str(s) + '.pend1').write_text(str(s) + '.new', encoding='utf-8', newline=''); return s
 
     def foreign(r):
-        s = base(r); f = r / 'foreign'; f.mkdir(); (f / 'keep.bin').write_text('keep'); Path(str(s) + '.pend1').write_text(str(f)); return s
+        s = base(r); f = r / 'foreign'; f.mkdir(); (f / 'keep.bin').write_text('keep', encoding='utf-8', newline=''); Path(str(s) + '.pend1').write_text(str(f), encoding='utf-8', newline=''); return s
 
     def foreign_dir(r):
-        s = base(r); f = r / 'elsewhere' / (s.name + '.new'); f.mkdir(parents=True); (f / 'keep.bin').write_text('keep')
-        Path(str(s) + '.pend1').write_text(str(f)); return s
+        s = base(r); f = r / 'elsewhere' / (s.name + '.new'); f.mkdir(parents=True); (f / 'keep.bin').write_text('keep', encoding='utf-8', newline='')
+        Path(str(s) + '.pend1').write_text(str(f), encoding='utf-8', newline=''); return s
 
     def both_markers(r):   # a stop after .pend2 was written and before .pend1 went: .pend1 must go before stage 2
         s = base(r); a = copy(s, '.new', {'slot0.bin': 'new'}); (s / 'stale.bin').unlink()
-        Path(str(s) + '.pend1').write_text(str(a)); Path(str(s) + '.pend2').write_text(str(a)); return s
+        Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); return s
 
     def emptied_copy(r):   # what an older recovery left by stopping after its stage 2, before deleting .pend1: stage 1 against the emptied a would delete the save
-        s = base(r, 'new'); a = Path(str(s) + '.new'); (a / 'd/e').mkdir(parents=True); Path(str(s) + '.pend1').write_text(str(a)); return s
+        s = base(r, 'new'); a = Path(str(s) + '.new'); (a / 'd/e').mkdir(parents=True); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); return s
 
     def legacy_old(r):
         s = base(r); o = Path(str(s) + '.old'); shutil.move(str(s), str(o)); return s
 
     # PEANUTS begin: delta copies (#571), with their .dm-keep
     def delta(r):
-        s = base(r); (s / 'keep.bin').write_text('keep'); (s / 'old').mkdir(); (s / 'old/x.bin').write_text('x')
+        s = base(r); (s / 'keep.bin').write_text('keep', encoding='utf-8', newline=''); (s / 'old').mkdir(); (s / 'old/x.bin').write_text('x', encoding='utf-8', newline='')
         a = copy(s, '.new', {'slot0.bin': 'new', 'sub/y.bin': 'y'}); (a / 'empty').mkdir()
         (a / '.dm-keep').write_bytes(b'\0'.join([b'keep.bin', b'slot0.bin', b'sub/', b'sub/y.bin', b'empty/']) + b'\0'); return s, a
 
     def delta_pend1(r):
-        s, a = delta(r); Path(str(s) + '.pend1').write_text(str(a)); return s
+        s, a = delta(r); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); return s
 
     def delta_pend2_partial(r):
         s, a = delta(r); (s / 'stale.bin').unlink(); shutil.rmtree(s / 'old')
-        Path(str(s) + '.pend2').write_text(str(a)); (a / 'slot0.bin').rename(s / 'slot0.bin'); return s
+        Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); (a / 'slot0.bin').rename(s / 'slot0.bin'); return s
 
     def delta_done(r):
         s, a = delta(r); (s / 'stale.bin').unlink(); shutil.rmtree(s / 'old'); (a / 'slot0.bin').rename(s / 'slot0.bin')
-        (s / 'sub').mkdir(); (a / 'sub/y.bin').rename(s / 'sub/y.bin'); (a / 'empty').rename(s / 'empty'); Path(str(s) + '.pend1').write_text(str(a)); return s
+        (s / 'sub').mkdir(); (a / 'sub/y.bin').rename(s / 'sub/y.bin'); (a / 'empty').rename(s / 'empty'); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); return s
     # PEANUTS end
 
     return {'pend1': pend1, 'pend2_partial': pend2_partial, 'empty_pend2': empty_pend2, 'pend1_gone': pend1_gone, 'foreign': foreign, 'foreign_dir': foreign_dir,
@@ -140,9 +141,9 @@ class LauncherJvm(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         d = Path(cls.tmp.name)
         (d / 'stub').mkdir()
-        (d / 'stub/BuildConfig.java').write_text(STUB)
+        (d / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
         cls.classes = d / 'classes'
-        subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(cls.classes), str(SRC / 'SaveStore.java'), str(SRC / 'SaveMigrate.java'), str(SRC / 'Profile.java'), str(TEST), str(d / 'stub/BuildConfig.java')],
+        javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(cls.classes), str(SRC / 'SaveStore.java'), str(SRC / 'SaveMigrate.java'), str(SRC / 'Profile.java'), str(TEST), str(d / 'stub/BuildConfig.java')],
                        check=True, capture_output=True, text=True)
 
     @classmethod
@@ -150,8 +151,11 @@ class LauncherJvm(unittest.TestCase):
         cls.tmp.cleanup()
 
     def java(self, *args, **kw):
-        return subprocess.run(['java', '-cp', str(self.classes), 'dev.nxnative.android.LauncherJvmTest', *map(str, args)], capture_output=True, text=True, **kw)
+        return javarun.run(['java', '-cp', str(self.classes), 'dev.nxnative.android.LauncherJvmTest', *map(str, args)], capture_output=True, text=True, **kw)
 
+    # SaveStore.inside compares canonical paths with a '/' separator (Android's); on Windows the check that refuses a backups
+    # folder inside the save never matches, so backup copies the save into itself without end. Not an Android case.
+    @unittest.skipIf(os.name == 'nt', "SaveStore's path checks use Android's '/' separator")
     def test_saves_and_profiles(self):
         with tempfile.TemporaryDirectory() as d:
             r = self.java(d)
@@ -160,16 +164,16 @@ class LauncherJvm(unittest.TestCase):
 
     def test_lock_held_by_another_process(self):
         with tempfile.TemporaryDirectory() as d:
-            s = Path(d) / 'saves/040074A01BF12000'; s.mkdir(parents=True); (s / 'slot0.bin').write_text('x')
-            (Path(d) / 'src').mkdir(); (Path(d) / 'src/a.bin').write_text('a')
-            h = subprocess.Popen(['java', '-cp', str(self.classes), 'dev.nxnative.android.LauncherJvmTest', 'holdtwice', str(s)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            s = Path(d) / 'saves/040074A01BF12000'; s.mkdir(parents=True); (s / 'slot0.bin').write_text('x', encoding='utf-8', newline='')
+            (Path(d) / 'src').mkdir(); (Path(d) / 'src/a.bin').write_text('a', encoding='utf-8', newline='')
+            h = javarun.Popen(['java', '-cp', str(self.classes), 'dev.nxnative.android.LauncherJvmTest', 'holdtwice', str(s)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
             # PEANUTS(upstream-candidate): PIPE creates both streams for this holder process.
             assert h.stdout is not None and h.stdin is not None
             try:
                 self.assertEqual(h.stdout.readline().strip(), 'held')
                 r = self.java('locked', s)
                 self.assertEqual(r.stdout.strip(), 'refused 3 inUse', r.stdout + r.stderr)
-                self.assertEqual((s / 'slot0.bin').read_text(), 'x')
+                self.assertEqual((s / 'slot0.bin').read_text(encoding='utf-8'), 'x')
             finally:
                 h.stdin.close(); h.wait(10)
                 h.stdout.close()   # PEANUTS: close both PIPE streams after the holder exits
@@ -181,7 +185,7 @@ class LauncherJvm(unittest.TestCase):
         """Each stopped swap, recovered by the host's plat_swap_recover and by SaveStore.recover from the same state: the same files after, the same refusals"""
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            (d / 'recover.c').write_text(HARNESS % swap_code())
+            (d / 'recover.c').write_text(HARNESS % swap_code(), encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 'recover'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
             refused = {'pend1_gone', 'foreign', 'foreign_dir'}
             for name, make in scenarios(d).items():
@@ -198,8 +202,8 @@ class LauncherJvm(unittest.TestCase):
                     else:
                         if name != 'emptied_copy': self.assertNotIn('[RED]', rh.stdout)   # the emptied copy is logged: stage 1 refused, the marker dropped
                         self.assertFalse(ra.stdout.startswith('refused'), ra.stdout)
-                        if name == 'emptied_copy': self.assertEqual((sh / 'slot0.bin').read_text(), 'slot0 new', 'the save survives')
-                        if name == 'both_markers': self.assertEqual((sh / 'slot0.bin').read_text(), 'new')
+                        if name == 'emptied_copy': self.assertEqual((sh / 'slot0.bin').read_text(encoding='utf-8'), 'slot0 new', 'the save survives')
+                        if name == 'both_markers': self.assertEqual((sh / 'slot0.bin').read_text(encoding='utf-8'), 'new')
                         if name.startswith('delta'): self.assertEqual(tree(sh), DELTA_RESULT, name)   # PEANUTS
                         self.assertFalse(any(k.endswith(('.pend1', '.pend2', '.old', '.restore', '.new')) for k in tree(host)), f'{name}: {list(tree(host))}')
 
@@ -211,11 +215,11 @@ class HostSwap(unittest.TestCase):
         watching it with inotify sees the commit (#485); files the new version lacks go, its subfolders come, no marker stays"""
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            (d / 'recover.c').write_text(HARNESS % swap_code())
+            (d / 'recover.c').write_text(HARNESS % swap_code(), encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 'swap'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
             s = d / 'saves/040074A01BF12000'; (s / 'old').mkdir(parents=True)
-            (s / 'slot0.bin').write_text('old'); (s / 'stale.bin').write_text('stale'); (s / 'old/x.bin').write_text('x')
-            a = Path(str(s) + '.new'); (a / 'sub').mkdir(parents=True); (a / 'slot0.bin').write_text('new'); (a / 'sub/y.bin').write_text('y')
+            (s / 'slot0.bin').write_text('old', encoding='utf-8', newline=''); (s / 'stale.bin').write_text('stale', encoding='utf-8', newline=''); (s / 'old/x.bin').write_text('x', encoding='utf-8', newline='')
+            a = Path(str(s) + '.new'); (a / 'sub').mkdir(parents=True); (a / 'slot0.bin').write_text('new', encoding='utf-8', newline=''); (a / 'sub/y.bin').write_text('y', encoding='utf-8', newline='')
             ino = s.stat().st_ino
             r = subprocess.run([str(d / 'swap'), 'swap', str(a), str(s)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -226,15 +230,15 @@ class HostSwap(unittest.TestCase):
 
     # PEANUTS begin
     def build(self, d):
-        (d / 'recover.c').write_text(HARNESS % swap_code())
+        (d / 'recover.c').write_text(HARNESS % swap_code(), encoding='utf-8', newline='')
         subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 'swap'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
         return d / 'swap'
 
     def test_failure_after_the_marker_keeps_the_copy(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); x = self.build(d)
-            s = d / 'saves/040074A01BF12000'; (s / 'ro').mkdir(parents=True); (s / 'ro/gone.bin').write_text('gone'); (s / 'slot0.bin').write_text('old')
-            a = Path(str(s) + '.new'); (a / 'ro').mkdir(parents=True); (a / 'slot0.bin').write_text('new')
+            s = d / 'saves/040074A01BF12000'; (s / 'ro').mkdir(parents=True); (s / 'ro/gone.bin').write_text('gone', encoding='utf-8', newline=''); (s / 'slot0.bin').write_text('old', encoding='utf-8', newline='')
+            a = Path(str(s) + '.new'); (a / 'ro').mkdir(parents=True); (a / 'slot0.bin').write_text('new', encoding='utf-8', newline='')
             (s / 'ro').chmod(0o555)
             try:
                 # PEANUTS: the superuser empties a read-only folder all the same (a container, WSL's default user): no failure to set up, so checked as any other user
@@ -252,7 +256,7 @@ class HostSwap(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); x = self.build(d)
             s = d / 'saves/040074A01BF12000'; (s / 'sub').mkdir(parents=True); (s / 'sub').chmod(0o755)
-            a = Path(str(s) + '.new'); (a / 'sub').mkdir(parents=True); (a / 'sub/y.bin').write_text('y'); (a / 'sub').chmod(0o700)
+            a = Path(str(s) + '.new'); (a / 'sub').mkdir(parents=True); (a / 'sub/y.bin').write_text('y', encoding='utf-8', newline=''); (a / 'sub').chmod(0o700)
             subprocess.run([str(x), 'swap', str(a), str(s)], check=True, capture_output=True, text=True)
             self.assertEqual((s / 'sub').stat().st_mode & 0o777, 0o700)
     # PEANUTS end
@@ -261,7 +265,7 @@ class HostSwap(unittest.TestCase):
     def test_unfinished_journal_blocks_the_clone_of_the_commit_folder(self):
         """hle_fs.c save_journal_pending: the reclone after a poisoned transaction, the cloud sender's clone and the next commit recover the commit folder first and
         refuse while a .pend1 / .pend2 is still there (a clone of the half-updated folder would lose files at the next commit)"""
-        src = (Path(__file__).resolve().parents[2] / 'host/hle_fs.c').read_text()
+        src = (Path(__file__).resolve().parents[2] / 'host/hle_fs.c').read_text(encoding='utf-8')
         a = src.index('static int save_journal_pending'); fn = src[a:src.index('\n}\n', a) + 3]
         self.assertEqual(src.count('save_journal_pending('), 5, 'the helper and its four users: mount, reclone, dm_fs_clone_committed, the commit')
         a = src.index('int dm_fs_clone_committed'); self.assertIn('save_journal_pending(dir)', src[a:src.index('\n}\n', a)])
@@ -269,10 +273,10 @@ class HostSwap(unittest.TestCase):
             d = Path(d)
             (d / 't.c').write_text('#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <string.h>\n'
                 'static int stuck; void plat_swap_recover(const char *dir) { char m[1300]; if (stuck) return; snprintf(m, sizeof m, "%s.pend1", dir); unlink(m); snprintf(m, sizeof m, "%s.pend2", dir); unlink(m); }\n'
-                + fn + 'int main(int c, char **v) { stuck = atoi(v[2]); return save_journal_pending(v[1]); }\n')
+                + fn + 'int main(int c, char **v) { stuck = atoi(v[2]); return save_journal_pending(v[1]); }\n', encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 't'), str(d / 't.c')], check=True, capture_output=True, text=True)
             for k in (1, 2):
-                (d / f'save.pend{k}').write_text('x')
+                (d / f'save.pend{k}').write_text('x', encoding='utf-8', newline='')
                 self.assertEqual(subprocess.run([str(d / 't'), str(d / 'save'), '1']).returncode, 1, f'.pend{k} left after the recovery: refuse')
                 self.assertEqual(subprocess.run([str(d / 't'), str(d / 'save'), '0']).returncode, 0, f'.pend{k} finished by the recovery: go on')
                 self.assertFalse((d / f'save.pend{k}').exists())
@@ -283,7 +287,7 @@ class HostSwap(unittest.TestCase):
     def test_delta_commit_touches_only_changes(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            (d / 'recover.c').write_text(HARNESS % swap_code())
+            (d / 'recover.c').write_text(HARNESS % swap_code(), encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 'swap'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
             s = scenarios(d)['delta_pend1'](d / 'x')
             a = Path(str(s) + '.new'); Path(str(s) + '.pend1').unlink()
@@ -340,7 +344,7 @@ int main(int argc, char **argv) {
 
 
 def delta_code():
-    s = PLAT.read_text()
+    s = PLAT.read_text(encoding='utf-8')
     code = s[s.index('// No copy-on-write clone on ext4'):s.index('// Linux keeps an application')]
     rm = 'static int swap_rm_tree(const char *p) { return nftw(p, swap_rm_cb, 16, FTW_DEPTH | FTW_PHYS); }'
     assert rm in code
@@ -368,7 +372,7 @@ def getx(p):
 class HostDelta(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.d = Path(self.tmp.name)
-        (self.d / 'delta.c').write_text(DELTA_HARNESS % delta_code())
+        (self.d / 'delta.c').write_text(DELTA_HARNESS % delta_code(), encoding='utf-8', newline='')
         r = subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'delta'), str(self.d / 'delta.c')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         try: setx(self.d, 'probe')
@@ -378,7 +382,7 @@ class HostDelta(unittest.TestCase):
         self.tmp.cleanup()
 
     def save_and_work(self):
-        s = self.d / 'saves/040074A01BF12000'; (s / 'sub').mkdir(parents=True); (s / 'sub/x.bin').write_text('x'); (s / 'slot0.bin').write_text('old')
+        s = self.d / 'saves/040074A01BF12000'; (s / 'sub').mkdir(parents=True); (s / 'sub/x.bin').write_text('x', encoding='utf-8', newline=''); (s / 'slot0.bin').write_text('old', encoding='utf-8', newline='')
         setx(s / 'sub', 'Foo'); (s / 'sub').chmod(0o755)
         w = Path(str(s) + '.work'); shutil.copytree(s, w); setx(w / 'sub', 'Foo')
         return s, w
@@ -406,30 +410,30 @@ static ssize_t fault_marker(int fd, void *p, size_t n) {
 #define opendir fault_open
 #define readdir fault_read
 """
-        (self.d / 'fault.c').write_text(DELTA_HARNESS % (fault + delta_code()))
+        (self.d / 'fault.c').write_text(DELTA_HARNESS % (fault + delta_code()), encoding='utf-8', newline='')
         subprocess.run(['cc', '-std=gnu11', '-o', str(self.d / 'fault'), str(self.d / 'fault.c')], check=True)
         s, w = self.save_and_work()
-        (w / 'slot0.bin').write_text('new')
+        (w / 'slot0.bin').write_text('new', encoding='utf-8', newline='')
         staged = Path(str(s) + '.new')
         marker = Path(str(s) + '.pend2')
         for folder, status in ((w, 1), (staged, 2)):
             r = subprocess.run([str(self.d / 'fault'), 'commit', str(w), str(s)],
                                env=dict(os.environ, FAIL_DIR=str(folder)), capture_output=True, text=True)
             self.assertEqual(r.returncode, status, r.stdout + r.stderr)
-            self.assertEqual((s / 'slot0.bin').read_text(), 'old')
+            self.assertEqual((s / 'slot0.bin').read_text(encoding='utf-8'), 'old')
             self.assertFalse(Path(str(s) + '.pend1').exists())
             self.assertEqual(marker.exists(), status == 2)
             if status == 1:
                 if staged.exists(): shutil.rmtree(staged)
             else:
-                self.assertEqual((staged / 'slot0.bin').read_text(), 'new')
+                self.assertEqual((staged / 'slot0.bin').read_text(encoding='utf-8'), 'new')
 
         recover = [str(self.d / 'fault'), 'recover', str(s)]
         subprocess.run(recover, env=dict(os.environ, FAIL_MARKER='1'), check=True)
         self.assertTrue(marker.exists())
-        self.assertEqual((staged / 'slot0.bin').read_text(), 'new')
+        self.assertEqual((staged / 'slot0.bin').read_text(encoding='utf-8'), 'new')
         subprocess.run(recover, check=True)
-        self.assertEqual((s / 'slot0.bin').read_text(), 'new')
+        self.assertEqual((s / 'slot0.bin').read_text(encoding='utf-8'), 'new')
         self.assertFalse(marker.exists() or staged.exists())
 
     def test_folder_guest_name_and_mode_reach_the_save(self):
@@ -443,9 +447,9 @@ static ssize_t fault_marker(int fd, void *p, size_t n) {
 
     def test_changed_file_keeps_its_folder_guest_name(self):
         s, w = self.save_and_work()
-        (w / 'sub/x.bin').write_text('x2')
+        (w / 'sub/x.bin').write_text('x2', encoding='utf-8', newline='')
         r = self.run_delta('commit', w, s); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual((s / 'sub/x.bin').read_text(), 'x2')
+        self.assertEqual((s / 'sub/x.bin').read_text(encoding='utf-8'), 'x2')
         self.assertEqual(getx(s / 'sub'), 'Foo', 'the folder made for a changed file carries its guest name')
 
     def test_mount_update_brings_folder_mode(self):
@@ -465,24 +469,24 @@ static ssize_t fault_marker(int fd, void *p, size_t n) {
     def test_commit_with_changed_unchanged_deleted_and_new_files(self):
         import os
         s, w = self.save_and_work()
-        (s / 'big.bin').write_bytes(os.urandom(3 << 20)); (s / 'same.bin').write_text('AAAA'); (s / 'gone.bin').write_text('gone')
-        (s / 'sub/deep').mkdir(); (s / 'sub/deep/d.bin').write_text('d')
+        (s / 'big.bin').write_bytes(os.urandom(3 << 20)); (s / 'same.bin').write_text('AAAA', encoding='utf-8', newline=''); (s / 'gone.bin').write_text('gone', encoding='utf-8', newline='')
+        (s / 'sub/deep').mkdir(); (s / 'sub/deep/d.bin').write_text('d', encoding='utf-8', newline='')
         shutil.rmtree(w); shutil.copytree(s, w); setx(w / 'sub', 'Foo')
         old = 1_000_000_000
         for f in (s / 'big.bin', s / 'same.bin', s / 'slot0.bin', s / 'sub/x.bin'): os.utime(f, (old, old))
         for f in (w / 'big.bin', w / 'same.bin', w / 'slot0.bin', w / 'sub/x.bin'): os.utime(f, (old, old))
         # changed with the same size and the same mtime: the content decides, so it must still be committed
-        (w / 'same.bin').write_text('BBBB'); os.utime(w / 'same.bin', (old, old))
+        (w / 'same.bin').write_text('BBBB', encoding='utf-8', newline=''); os.utime(w / 'same.bin', (old, old))
         # a large file with one byte changed in the last megabyte
         b = bytearray((w / 'big.bin').read_bytes()); b[-1] ^= 1; (w / 'big.bin').write_bytes(b); os.utime(w / 'big.bin', (old, old))
         (w / 'gone.bin').unlink(); shutil.rmtree(w / 'sub/deep')
-        (w / 'new.bin').write_text('new'); (w / 'newdir').mkdir(); (w / 'newdir/n.bin').write_text('n')
+        (w / 'new.bin').write_text('new', encoding='utf-8', newline=''); (w / 'newdir').mkdir(); (w / 'newdir/n.bin').write_text('n', encoding='utf-8', newline='')
         kept = (s / 'slot0.bin').stat().st_ino, (s / 'sub/x.bin').stat().st_ino
         r = self.run_delta('commit', w, s); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual((s / 'same.bin').read_text(), 'BBBB')
+        self.assertEqual((s / 'same.bin').read_text(encoding='utf-8'), 'BBBB')
         self.assertEqual((s / 'big.bin').read_bytes(), bytes(b))
         self.assertFalse((s / 'gone.bin').exists()); self.assertFalse((s / 'sub/deep').exists())
-        self.assertEqual((s / 'new.bin').read_text(), 'new'); self.assertEqual((s / 'newdir/n.bin').read_text(), 'n')
+        self.assertEqual((s / 'new.bin').read_text(encoding='utf-8'), 'new'); self.assertEqual((s / 'newdir/n.bin').read_text(encoding='utf-8'), 'n')
         self.assertEqual(((s / 'slot0.bin').stat().st_ino, (s / 'sub/x.bin').stat().st_ino), kept, 'unchanged files stay where they are')
         self.assertEqual((s / 'slot0.bin').stat().st_mtime, old, 'an unchanged file keeps its modification time (#571)')
         self.assertEqual((s / 'sub/x.bin').stat().st_mtime, old)
@@ -498,17 +502,17 @@ static ssize_t fault_marker(int fd, void *p, size_t n) {
         import time
         code, probe = delta_code(), 'static int fs_case_insensitive(const char *dir) {'
         self.assertIn(probe, code)
-        (self.d / 'ci.c').write_text(DELTA_HARNESS % code.replace(probe, probe + ' (void)dir; return 1;', 1))
+        (self.d / 'ci.c').write_text(DELTA_HARNESS % code.replace(probe, probe + ' (void)dir; return 1;', 1), encoding='utf-8', newline='')
         r = subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'ci'), str(self.d / 'ci.c')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         s, w = self.save_and_work()
-        (s / 'same.bin').write_text('AAAA'); (w / 'same.bin').write_text('AAAA')
+        (s / 'same.bin').write_text('AAAA', encoding='utf-8', newline=''); (w / 'same.bin').write_text('AAAA', encoding='utf-8', newline='')
         old = 1_000_000_000
         for f in (s / 'same.bin', s / 'slot0.bin', s / 'sub/x.bin', w / 'same.bin', w / 'slot0.bin', w / 'sub/x.bin'): os.utime(f, (old, old))
-        (w / 'same.bin').write_text('BBBB'); os.utime(w / 'same.bin', (old, old))   # changed, with the same size and the same time
+        (w / 'same.bin').write_text('BBBB', encoding='utf-8', newline=''); os.utime(w / 'same.bin', (old, old))   # changed, with the same size and the same time
         start = int(time.time())   # whole seconds: a file system's clock may run a little behind
         r = subprocess.run([str(self.d / 'ci'), 'commit', str(w), str(s)], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual((s / 'same.bin').read_text(), 'BBBB')
+        self.assertEqual((s / 'same.bin').read_text(encoding='utf-8'), 'BBBB')
         self.assertGreaterEqual((s / 'same.bin').stat().st_mtime, start, 'a changed file gets the commit\'s time in a full copy too')
         self.assertIn('save commit: same.bin changed: .work mtime 1000000000.000000000', r.stdout, 'the commit logs each changed file\'s times')
         self.assertIn('.work mtime 1000000000.000000000, its copy ', r.stdout)
@@ -530,11 +534,11 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
 
     def recorded_full_copy(self):
         code, probe = delta_code(), 'static int fs_case_insensitive(const char *dir) {'
-        (self.d / 'rec.c').write_text(DELTA_HARNESS % (self.RECORDER + code.replace(probe, probe + ' (void)dir; return 1;', 1)))
+        (self.d / 'rec.c').write_text(DELTA_HARNESS % (self.RECORDER + code.replace(probe, probe + ' (void)dir; return 1;', 1)), encoding='utf-8', newline='')
         r = subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'rec'), str(self.d / 'rec.c')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         s, w = self.save_and_work()
-        (w / 'slot0.bin').write_text('new')
+        (w / 'slot0.bin').write_text('new', encoding='utf-8', newline='')
         return s, w
 
     def test_the_swap_never_renames_over_a_file(self):
@@ -542,7 +546,7 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
         r = subprocess.run([str(self.d / 'rec'), 'commit', str(w), str(s)], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn('rename OVER A FILE', r.stdout, 'the old file goes aside first, the new one is renamed onto a free name')
         self.assertIn('/.dm-old-slot0.bin', r.stdout)
-        self.assertEqual(((s / 'slot0.bin').read_text(), (s / 'sub/x.bin').read_text()), ('new', 'x'))
+        self.assertEqual(((s / 'slot0.bin').read_text(encoding='utf-8'), (s / 'sub/x.bin').read_text(encoding='utf-8')), ('new', 'x'))
         self.assertEqual(sorted(str(f.relative_to(s)) for f in s.rglob('.dm-old-*')), [], 'the old file aside is removed')
 
     def test_a_stop_between_the_two_renames_keeps_a_save(self):
@@ -556,34 +560,34 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
         aside = list(s.rglob('.dm-old-*')); self.assertEqual(len(aside), 1, aside)
         rel = str(aside[0].parent.relative_to(s) / aside[0].name[len('.dm-old-'):]).replace('\\', '/').removeprefix('./')
         self.assertFalse((s / rel).exists(), 'gone from its name')
-        self.assertEqual(aside[0].read_text(), old[rel], 'the old file is whole, aside')
+        self.assertEqual(aside[0].read_text(encoding='utf-8'), old[rel], 'the old file is whole, aside')
         self.assertTrue((Path(str(s) + '.new') / rel).exists(), 'the new one is still in .new')
         for k in old:
             if k != rel: self.assertTrue((s / k).exists() or (Path(str(s) + '.new') / k).exists(), k)
         self.assertTrue(Path(str(s) + '.pend2').exists(), 'the journal knows')
         r = subprocess.run([str(self.d / 'rec'), 'recover', str(s)], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(((s / 'slot0.bin').read_text(), (s / 'sub/x.bin').read_text()), ('new', 'x'), 'the journal brings the new save in')
+        self.assertEqual(((s / 'slot0.bin').read_text(encoding='utf-8'), (s / 'sub/x.bin').read_text(encoding='utf-8')), ('new', 'x'), 'the journal brings the new save in')
         self.assertEqual(list(s.rglob('.dm-old-*')), [], 'and removes the old one aside')
         self.assertFalse(Path(str(s) + '.pend2').exists())
 
     def test_an_old_file_aside_with_its_name_empty_comes_back(self):
         """No journal left, an old file aside and nothing under its name (a stop the journal did not cover): recovery at mount gives it its name back, never sweeps it"""
         s, _ = self.recorded_full_copy()
-        (s / 'slot0.bin').rename(s / '.dm-old-slot0.bin'); (s / 'sub/.dm-old-x.bin').write_text('older')
+        (s / 'slot0.bin').rename(s / '.dm-old-slot0.bin'); (s / 'sub/.dm-old-x.bin').write_text('older', encoding='utf-8', newline='')
         r = subprocess.run([str(self.d / 'rec'), 'recover', str(s)], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual((s / 'slot0.bin').read_text(), 'old', 'its name empty: it comes back')
-        self.assertEqual((s / 'sub/x.bin').read_text(), 'x', 'its name holding a file: that one stays')
+        self.assertEqual((s / 'slot0.bin').read_text(encoding='utf-8'), 'old', 'its name empty: it comes back')
+        self.assertEqual((s / 'sub/x.bin').read_text(encoding='utf-8'), 'x', 'its name holding a file: that one stays')
         self.assertEqual(list(s.rglob('.dm-old-*')), [], 'and the old one aside goes')
 
     def test_nothing_aside_is_touched_while_a_journal_is_left(self):
         """A journal recovery refuses (a marker naming a foreign folder) is still there: an old file aside stays as it is, with or without its name"""
         s, _ = self.recorded_full_copy()
-        foreign = self.d / 'foreign'; foreign.mkdir(); (foreign / 'keep.bin').write_text('not a save')
-        (s / 'slot0.bin').rename(s / '.dm-old-slot0.bin'); (s / 'sub/.dm-old-x.bin').write_text('older')
-        Path(str(s) + '.pend2').write_text(str(foreign))
+        foreign = self.d / 'foreign'; foreign.mkdir(); (foreign / 'keep.bin').write_text('not a save', encoding='utf-8', newline='')
+        (s / 'slot0.bin').rename(s / '.dm-old-slot0.bin'); (s / 'sub/.dm-old-x.bin').write_text('older', encoding='utf-8', newline='')
+        Path(str(s) + '.pend2').write_text(str(foreign), encoding='utf-8', newline='')
         r = subprocess.run([str(self.d / 'rec'), 'recover', str(s)], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn('[RED]', r.stdout)
-        self.assertEqual(((s / '.dm-old-slot0.bin').read_text(), (s / 'sub/.dm-old-x.bin').read_text()), ('old', 'older'), 'both stay aside')
+        self.assertEqual(((s / '.dm-old-slot0.bin').read_text(encoding='utf-8'), (s / 'sub/.dm-old-x.bin').read_text(encoding='utf-8')), ('old', 'older'), 'both stay aside')
         self.assertFalse((s / 'slot0.bin').exists())
 # PEANUTS end
 
@@ -592,7 +596,7 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
         """plat_android.c fs_case_insensitive says whether the volume folds case: there "SAVE.DAT" matches an old "save.dat" by lstat, so plat_clone_changed checks each
         name against the old copy's listing (a folder that cannot be probed counts as folding). A case-folding volume is simulated by lower-casing the last name of
         every path lstat sees"""
-        src = PLAT.read_text()
+        src = PLAT.read_text(encoding='utf-8')
         a = src.index('static int fs_case_insensitive'); fn = src[a:src.index('\n}\n', a) + 3]
         b = src.index('int plat_clone_changed'); body = src[b:src.index('\n}\n', b)]
         self.assertIn('fs_case_insensitive(to)', body, 'plat_clone_changed asks before it copies a delta')
@@ -604,9 +608,9 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
                 'if (d) closedir(d); errno = ENOENT; return -1; }\n#define lstat(p, s) fold_lstat(p, s)\n')
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            (d / 'cs.c').write_text(head + fn + main)
-            (d / 'ci.c').write_text(head + '#include <dirent.h>\n#include <errno.h>\n#include <strings.h>\n' + fold + fn + main)
-            (d / 'io.c').write_text(head + '#define lstat(p, s) (errno = EIO, -1)\n' + fn + main)
+            (d / 'cs.c').write_text(head + fn + main, encoding='utf-8', newline='')
+            (d / 'ci.c').write_text(head + '#include <dirent.h>\n#include <errno.h>\n#include <strings.h>\n' + fold + fn + main, encoding='utf-8', newline='')
+            (d / 'io.c').write_text(head + '#define lstat(p, s) (errno = EIO, -1)\n' + fn + main, encoding='utf-8', newline='')
             for n in ('cs', 'ci', 'io'): subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / n), str(d / (n + '.c'))], check=True, capture_output=True, text=True)
             (d / 'dir').mkdir()
             self.assertEqual(subprocess.run([str(d / 'cs'), str(d / 'dir')]).returncode, 0, 'a case-sensitive volume keeps the delta copy')
@@ -633,7 +637,7 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
 
     def folding(self):
         code, probe = delta_code(), 'static int fs_case_insensitive(const char *dir) {'
-        (self.d / 'fold.c').write_text(DELTA_HARNESS % (self.FOLD + code.replace(probe, probe + ' (void)dir; return 1;', 1)))
+        (self.d / 'fold.c').write_text(DELTA_HARNESS % (self.FOLD + code.replace(probe, probe + ' (void)dir; return 1;', 1)), encoding='utf-8', newline='')
         r = subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'fold'), str(self.d / 'fold.c')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return lambda *a: subprocess.run([str(self.d / 'fold'), *map(str, a)], capture_output=True, text=True)
@@ -645,12 +649,12 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
         run = self.folding()
         s, w = self.save_and_work()
         (s / 'album').mkdir(); (w / 'album').mkdir()
-        for i in range(40): (s / f'album/{i:03}_Photo.jpg').write_text(f'p{i}'); (w / f'album/{i:03}_Photo.jpg').write_text(f'p{i}')
+        for i in range(40): (s / f'album/{i:03}_Photo.jpg').write_text(f'p{i}', encoding='utf-8', newline=''); (w / f'album/{i:03}_Photo.jpg').write_text(f'p{i}', encoding='utf-8', newline='')
         kept = {f: f.stat().st_ino for f in (s / 'album').iterdir()}
-        (w / 'album/040_Photo.jpg').write_text('new photo'); (w / 'slot0.bin').write_text('new')
+        (w / 'album/040_Photo.jpg').write_text('new photo', encoding='utf-8', newline=''); (w / 'slot0.bin').write_text('new', encoding='utf-8', newline='')
         r = run('commit', w, s); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn('a full copy', r.stdout)
-        self.assertEqual(((s / 'album/040_Photo.jpg').read_text(), (s / 'slot0.bin').read_text()), ('new photo', 'new'))
+        self.assertEqual(((s / 'album/040_Photo.jpg').read_text(encoding='utf-8'), (s / 'slot0.bin').read_text(encoding='utf-8')), ('new photo', 'new'))
         self.assertEqual({f: f.stat().st_ino for f in kept}, kept, 'unchanged files stay where they are')
         self.assertEqual(len(list((s / 'album').iterdir())), 41)
         self.assertEqual(sorted(n for n in os.listdir(s.parent) if n.endswith(('.new', '.pend1', '.pend2'))), [], 'no copy or journal left')
@@ -661,12 +665,12 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
         and such a commit gets the full copy"""
         run = self.folding()
         s, w = self.save_and_work()
-        (s / 'save.dat').write_text('same'); (w / 'SAVE.DAT').write_text('same')
+        (s / 'save.dat').write_text('same', encoding='utf-8', newline=''); (w / 'SAVE.DAT').write_text('same', encoding='utf-8', newline='')
         r = run('commit', w, s); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn('only in case: a full copy', r.stdout)
         self.assertEqual(sorted(f.name for f in s.iterdir()), ['SAVE.DAT', 'slot0.bin', 'sub'], 'the new name is in the save, the old one gone')
-        self.assertEqual((s / 'SAVE.DAT').read_text(), 'same')
-        self.assertEqual((s / 'sub/x.bin').read_text(), 'x')
+        self.assertEqual((s / 'SAVE.DAT').read_text(encoding='utf-8'), 'same')
+        self.assertEqual((s / 'sub/x.bin').read_text(encoding='utf-8'), 'x')
     # PEANUTS end
 
 

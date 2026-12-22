@@ -15,7 +15,7 @@ import drp
 _PROFILE = Path(tempfile.mkdtemp(prefix='drpf-split-profile-'))
 atexit.register(shutil.rmtree, _PROFILE, ignore_errors=True)
 (_PROFILE / 'testdrpf').mkdir()
-(_PROFILE / 'testdrpf' / 'game.tsv').write_text('shader_groups\t\nshader_note\t\n')
+(_PROFILE / 'testdrpf' / 'game.tsv').write_text('shader_groups\t\nshader_note\t\n', encoding='utf-8', newline='')
 _SAVED = {k: os.environ.pop(k, None) for k in ('DM_GAME', 'DM_GAMES_DIR')}
 os.environ['DM_GAMES_DIR'], os.environ['DM_GAME'] = str(_PROFILE), 'testdrpf'
 import shader_split

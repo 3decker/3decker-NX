@@ -106,7 +106,7 @@ class Rules(unittest.TestCase):
     def test_cli(self):
         import io, tempfile, contextlib
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / 'smoke.tsv'; p.write_text(route('f600:A~f4'), encoding='utf-8')
+            p = Path(d) / 'smoke.tsv'; p.write_text(route('f600:A~f4'), encoding='utf-8', newline='')
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
                 self.assertEqual(sh.main(['--write', str(p)]), 0)

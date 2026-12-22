@@ -48,7 +48,7 @@ class Il2CppSymbols(unittest.TestCase):
         self.write_rows(self.rows)
 
     def write_rows(self, rows):
-        self.script.write_text(json.dumps({'ScriptMethod': rows}))
+        self.script.write_text(json.dumps({'ScriptMethod': rows}), encoding='utf-8', newline='')
 
     def run_tool(self, *args):
         return subprocess.run([sys.executable, str(TOOL), str(self.module), str(self.script), *args],
@@ -133,8 +133,8 @@ class Il2CppSymbols(unittest.TestCase):
                       {'ScriptMethod': [{'Address': 0x20, 'Name': ''}]},
                       {'ScriptMethod': [{'Address': 0x20, 'Name': None}]}]:
             with self.subTest(value=value):
-                self.script.write_text(json.dumps(value)); self.assert_error(self.run_tool('20'))
-        self.script.write_text('{'); self.assert_error(self.run_tool('20'))
+                self.script.write_text(json.dumps(value), encoding='utf-8', newline=''); self.assert_error(self.run_tool('20'))
+        self.script.write_text('{', encoding='utf-8', newline=''); self.assert_error(self.run_tool('20'))
 
     def test_nonrelative_or_noncode_script_addresses_are_rejected(self):
         for address in [0x7100000020, 0x1000, -1, 0x21]:

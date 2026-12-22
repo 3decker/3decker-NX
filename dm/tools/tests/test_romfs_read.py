@@ -28,7 +28,7 @@ class ReadImage(unittest.TestCase):
         self.data = b'\x03\x02\x23\x07' + b'ABC\0' * 20000
         (self.src / 'data/archive').write_bytes(self.data)
         (self.src / 'data/zero').touch()
-        (self.src / 'data/test.vert').write_text('#version 320 es\nvoid main() {}')
+        (self.src / 'data/test.vert').write_text('#version 320 es\nvoid main() {}', encoding='utf-8', newline='')
         with zipfile.ZipFile(self.src / 'data/game.zip', 'w') as z: z.writestr('member', b'archive member')
         self.image = self.root / 'RomFS.img'; romfs_image.pack(self.src, self.image)
         self.virtual = romfs.Path(self.image)
@@ -36,7 +36,7 @@ class ReadImage(unittest.TestCase):
     def test_metadata_paths_and_normal_output_paths(self):
         self.assertTrue(self.virtual.is_dir()); self.assertFalse(self.virtual.is_file())
         self.assertEqual((self.virtual / 'data/archive').read_bytes(), self.data)
-        self.assertEqual((self.virtual / 'data/test.vert').read_text(), '#version 320 es\nvoid main() {}')
+        self.assertEqual((self.virtual / 'data/test.vert').read_text(encoding='utf-8'), '#version 320 es\nvoid main() {}')
         actual = sorted((p.relative_to(self.src).as_posix(), p.is_dir(), p.stat().st_size if p.is_file() else 0) for p in self.src.rglob('*'))
         virtual = sorted((p.relative_to(self.virtual).as_posix(), p.is_dir(), p.stat().st_size if p.is_file() else 0) for p in self.virtual.rglob('*'))
         self.assertEqual(virtual, actual)
@@ -74,8 +74,8 @@ class ReadImage(unittest.TestCase):
         self.assertEqual(jobs[0][2][1], ('member',))
         self.assertEqual(shader_split.scan_file(jobs[0])[1], {})
         # Image replacement must invalidate the process's cached index.
-        (self.src / 'new').write_text('new entry'); romfs_image.pack(self.src, self.image)
-        self.assertEqual((self.virtual / 'new').read_text(), 'new entry')
+        (self.src / 'new').write_text('new entry', encoding='utf-8', newline=''); romfs_image.pack(self.src, self.image)
+        self.assertEqual((self.virtual / 'new').read_text(encoding='utf-8'), 'new entry')
 
     @unittest.skipUnless(shutil.which('zstd'), 'zstd command required')
     def test_zstd_file_inside_an_image(self):

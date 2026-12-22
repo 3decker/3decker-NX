@@ -6,6 +6,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app'
@@ -94,9 +98,9 @@ class Jvm(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
             srcs = [JAVA / 'dev/peanuts/mods/ModShare.java', APP / 'src/jvmtest/java/dev/peanuts/mods/ModShareJvmTest.java']
-            c = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d)] + [str(s) for s in srcs], capture_output=True, text=True)
+            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d)] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', str(d), 'dev.peanuts.mods.ModShareJvmTest'], capture_output=True, text=True, timeout=120)
+            r = javarun.run(['java', '-cp', str(d), 'dev.peanuts.mods.ModShareJvmTest'], capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

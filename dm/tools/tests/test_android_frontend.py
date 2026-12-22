@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -18,15 +19,15 @@ MANIFEST = REPO / 'android/app/src/main/AndroidManifest.xml'
 class FrontendJvm(unittest.TestCase):
     def test_frontend_paths(self):
         with tempfile.TemporaryDirectory() as d:
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', d, str(SRC / 'Frontend.java'), str(TEST)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', d, 'dev.nxnative.android.FrontendJvmTest'], capture_output=True, text=True)
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-d', d, str(SRC / 'Frontend.java'), str(TEST)], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.FrontendJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.startswith('ok '), r.stdout)
 
 
 class FrontendManifest(unittest.TestCase):
     def test_aliases(self):
-        m = MANIFEST.read_text()
+        m = MANIFEST.read_text(encoding='utf-8')
         act = re.search(r'<activity\s[^>]*android:name="\.FrontendLaunch"[^>]*>', m)
         assert act is not None   # PEANUTS(upstream-candidate): narrow the required source match.
         self.assertIn('android:exported="false"', act.group(0))
@@ -42,7 +43,7 @@ class FrontendManifest(unittest.TestCase):
         self.assertIn('pathPattern', op.group(1))
 
     def test_category(self):
-        m = MANIFEST.read_text()
+        m = MANIFEST.read_text(encoding='utf-8')
         app = re.search(r'<application\s[^>]*>', m)
         assert app is not None   # PEANUTS(upstream-candidate): narrow the required source match.
         self.assertIn('android:appCategory="game"', app.group(0))

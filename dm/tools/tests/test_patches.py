@@ -34,7 +34,7 @@ MODS = {p: load(p, n) for n, p in enumerate(FILES)}
 HEX = re.compile(r'[0-9a-f]+$')
 
 # Execute the driver's actual file discovery and registry without loading a game image.
-source = REPO / 'dm/tools/patch_nso.py'; tree = ast.parse(source.read_text())
+source = REPO / 'dm/tools/patch_nso.py'; tree = ast.parse(source.read_text(encoding='utf-8'))
 start = next(i for i, n in enumerate(tree.body) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'PATCH_FILES')
 end = next(i for i, n in enumerate(tree.body[start:], start) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'BUILD_ID')
 REGISTRY_CODE = compile(ast.Module(body=tree.body[start:end], type_ignores=[]), str(source), 'exec')
@@ -144,12 +144,12 @@ class ExternalRegistry(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.tmp)
         self.tools = self.tmp / 'repo/tools'; self.tools.mkdir(parents=True)
-        (self.tools / 'sdk_patches.py').write_text('')
+        (self.tools / 'sdk_patches.py').write_text('', encoding='utf-8', newline='')
         self.gid = '0100000000000000'
         self.external = self.tmp / 'profiles'
 
     def patch_file(self, root, text, gid=None):
-        p = root / (gid or self.gid) / 'patches.py'; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
+        p = root / (gid or self.gid) / 'patches.py'; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text, encoding='utf-8', newline='')
         return p
 
     def registry(self, roots=None, game=None):
@@ -220,8 +220,8 @@ class ExternalRegistry(unittest.TestCase):
 
     def table_file(self, root, rows, gid=None, builds=('5e' * 16,)):   # a profile folder with a game.tsv (its build rows) and a patches.tsv
         d = root / (gid or self.gid); d.mkdir(parents=True, exist_ok=True)
-        (d / 'game.tsv').write_text('modules\tmain sdk\n' + ''.join(f'build\tv{i}\t1.0.{i}\tmain={b}\tsdk={"7a" * 16}\n' for i, b in enumerate(builds)))
-        (d / 'patches.tsv').write_text('format\t1\n' + ''.join(r + '\n' for r in rows))
+        (d / 'game.tsv').write_text('modules\tmain sdk\n' + ''.join(f'build\tv{i}\t1.0.{i}\tmain={b}\tsdk={"7a" * 16}\n' for i, b in enumerate(builds)), encoding='utf-8', newline='')
+        (d / 'patches.tsv').write_text('format\t1\n' + ''.join(r + '\n' for r in rows), encoding='utf-8', newline='')
         return d / 'patches.tsv'
 
     def test_table_file_beside_the_code(self):
@@ -274,10 +274,10 @@ class DataFile(unittest.TestCase):
 
     def setUp(self):
         self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d)
-        (self.d / 'game.tsv').write_text(f'# a profile\nmodules\tmain sdk\nbuild\tv0\t1.0.0\tmain={self.BID}\tsdk={self.SDK}\nnro_build\tv0\tnro0={self.NRO}\n')
+        (self.d / 'game.tsv').write_text(f'# a profile\nmodules\tmain sdk\nbuild\tv0\t1.0.0\tmain={self.BID}\tsdk={self.SDK}\nnro_build\tv0\tnro0={self.NRO}\n', encoding='utf-8', newline='')
 
     def read(self, rows, head='format\t1'):
-        (self.d / 'patches.tsv').write_text('\n'.join([head] + rows) + '\n', encoding='utf-8')
+        (self.d / 'patches.tsv').write_text('\n'.join([head] + rows) + '\n', encoding='utf-8', newline='')
         return nso_match.read_patch_table(str(self.d / 'patches.tsv'))
 
     GOOD = [
@@ -304,7 +304,7 @@ MATCH_CUTS = {{'main': [{{'name': 'one function', 'size': 16, 'fingerprints': ['
                        {{'name': 'two functions', 'functions': [{{'size': 8, 'fingerprints': ['{self.FP}'], 'cuts': [(0, 'e0031faa', '1f2003d5', 'a')]}},
                                                               {{'size': 12, 'fingerprints': ['{"cd" * 32}'], 'cuts': [(8, 'e0031faa', '1f2003d5', 'b')]}}]}}]}}
 BINDING = [{{'what': 'a cut', 'now': 'build', 'goal': 'game', 'purpose': 'frame rate', 'why': 'its reason, with = and → kept'}}]
-""", encoding='utf-8')
+""", encoding='utf-8', newline='')
         want = nso_match.load_patch_file(str(py))
         got = self.read(self.GOOD)
         self.assertEqual(list(got), ['CUTS', 'OBS', 'CAPABILITIES', 'VARIANT_CUTS', 'MATCH_CUTS', 'BINDING'])
@@ -400,7 +400,7 @@ FRAME_STEP = {'%s': frame_step}
         return words, sites, puts, ctx.render_scale
 
     def test_step_rows_give_the_frame_step_a_patches_py_defines(self):
-        py = self.d / 'patches.py'; py.write_text(self.STEP_PY % self.BID, encoding='utf-8')
+        py = self.d / 'patches.py'; py.write_text(self.STEP_PY % self.BID, encoding='utf-8', newline='')
         want = nso_match.load_patch_file(str(py))['FRAME_STEP'][self.BID]
         got = self.read([r.format(b=self.BID) for r in self.STEP_ROWS])
         self.assertEqual(list(got), ['FRAME_STEP'])
@@ -457,7 +457,7 @@ FRAME_STEP = {'%s': frame_step}
     def rows_files(self, rows=None, romfs=b'file\tx\n'):
         import hashlib
         (self.d / 'v').mkdir(exist_ok=True)
-        (self.d / 'v/main.tsv').write_text(self.ROWS_FILE if rows is None else rows, encoding='utf-8'); (self.d / 'v/romfs.tsv').write_bytes(romfs)
+        (self.d / 'v/main.tsv').write_text(self.ROWS_FILE if rows is None else rows, encoding='utf-8', newline=''); (self.d / 'v/romfs.tsv').write_bytes(romfs)
         return [hashlib.sha256((self.d / f).read_bytes()).hexdigest() for f in ('v/main.tsv', 'v/romfs.tsv')]
 
     def test_variant_rows_read_the_rows_file_it_pins(self):
@@ -543,7 +543,7 @@ FRAME_STEP = {'%s': frame_step}
         return [r.format(b=self.BID, sha=hashlib.sha256(data).hexdigest()) for r in self.RELOC_ROWS]
 
     def test_reloc_rows_give_the_frame_step_the_code_did(self):
-        py = self.d / 'patches.py'; py.write_text(self.RELOC_PY % self.BID, encoding='utf-8')
+        py = self.d / 'patches.py'; py.write_text(self.RELOC_PY % self.BID, encoding='utf-8', newline='')
         want = nso_match.load_patch_file(str(py))['FRAME_STEP'][self.BID]
         got = self.read(self.reloc_rows())['FRAME_STEP'][self.BID]
         for base, state in ((0x3000000, 0x2ff0000), (0x8000000, 0x9000000), (-0x2000000, 0xccec000), (0x10000, 0x4000)):
@@ -592,7 +592,7 @@ FRAME_STEP = {'%s': frame_step}
         with self.assertRaisesRegex(nso_match.TableError, 'without a step_reloc_block'): self.read([ok[0], ok[1], ok[4], ok[6]])
         with self.assertRaisesRegex(nso_match.TableError, 'two blocks'):
             import hashlib
-            (self.d / 'g.tsv').write_text('0x8010\td65f03c0\tret\n'); s2 = hashlib.sha256((self.d / 'g.tsv').read_bytes()).hexdigest()
+            (self.d / 'g.tsv').write_text('0x8010\td65f03c0\tret\n', encoding='utf-8', newline=''); s2 = hashlib.sha256((self.d / 'g.tsv').read_bytes()).hexdigest()
             self.read(ok + [f'step_reloc_block\t{b}\tg.tsv\t{s2}\tsrc'])
 
     def test_malformed_reloc_files_are_refused(self):
@@ -636,7 +636,7 @@ class RewriteKey(unittest.TestCase):
         (tmp / 'exe').mkdir(); (tmp / 'exe/main').write_bytes(b'NSO0' + bytes(0x3c) + bytes.fromhex(bid))
         mine, other = tmp / 'profiles/0100000000000000/patches.py', tmp / 'profiles/0100000000000001/patches.py'
         for f, text in ((mine, f"CUTS = {{'{bid}': []}}\n"), (other, "CUTS = {'" + '6f' * 16 + "': []}\n")):
-            f.parent.mkdir(parents=True); f.write_text(text)
+            f.parent.mkdir(parents=True); f.write_text(text, encoding='utf-8', newline='')
         sdk_wide = REPO / 'dm/tools/sdk_patches.py'
         with mock.patch.dict(os.environ, {'DM_GAMES_DIR': str(tmp / 'profiles')}):
             self.assertEqual(nsp.patch_files(REPO, tmp / 'exe', ['main']), [sdk_wide, mine])   # of the games' files, only the one that names the module's build
@@ -655,7 +655,7 @@ class FrameStepStatePage(unittest.TestCase):
         bid = 'a' * 32
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / 'patches.tsv'
-            p.write_text('format\t1\n' + body.format(b=bid), encoding='utf-8')
+            p.write_text('format\t1\n' + body.format(b=bid), encoding='utf-8', newline='')
             fn = nso_match.read_patch_table(str(p), builds={bid: 'main'}, modules={'main'})['FRAME_STEP'][bid]
         emitted, puts = [], []
         class Ctx:

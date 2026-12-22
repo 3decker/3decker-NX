@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SOURCE = REPO / 'android/app/src/main/java/dev/nxnative/android/FrameRateCaps.java'
@@ -169,10 +170,10 @@ class FrameRateCaps(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
             main = path / 'FrameRateCapsTest.java'
-            main.write_text(MAIN)
-            (path / 'BuildConfig.java').write_text(STUB)
-            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(path), str(SOURCE), str(PROFILE), str(path / 'BuildConfig.java'), str(main)], check=True, capture_output=True)
-            run = subprocess.run(['java', '-ea', '-cp', str(path), 'dev.nxnative.android.FrameRateCapsTest'], capture_output=True, text=True)
+            main.write_text(MAIN, encoding='utf-8', newline='')
+            (path / 'BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(path), str(SOURCE), str(PROFILE), str(path / 'BuildConfig.java'), str(main)], check=True, capture_output=True)
+            run = javarun.run(['java', '-ea', '-cp', str(path), 'dev.nxnative.android.FrameRateCapsTest'], capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)
 
 

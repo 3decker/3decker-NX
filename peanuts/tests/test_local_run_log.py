@@ -49,7 +49,7 @@ class LogEnv(unittest.TestCase):
             'int main(void) {\n' + calls + '\n    return 0;\n}\n'
         with tempfile.TemporaryDirectory(prefix='run-log-c-') as td:
             src, exe = Path(td) / 'log_env.c', Path(td) / 'log_env'
-            src.write_text(harness, encoding='utf-8')
+            src.write_text(harness, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-D_POSIX_C_SOURCE=200809L', '-Wall', '-Werror', '-o', str(exe), str(src)], check=True)
             err = subprocess.run([str(exe)], capture_output=True, text=True, check=True).stderr
         self.assertEqual(err.splitlines(), [f'[nxlaunch] env {k}={want}' for k, _, want in cases])

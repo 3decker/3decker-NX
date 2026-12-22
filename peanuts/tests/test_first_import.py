@@ -17,6 +17,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app/src'
@@ -326,7 +330,7 @@ def game_nup(root, seed):
     for sub, build in (('base', bytes(32)), (f'updates/{VER}', bytes((seed * 31 + i) & 0xff for i in range(32)))):
         (dump / sub / 'exefs').mkdir(parents=True); (dump / sub / 'romfs').mkdir()
         (dump / sub / 'exefs/main').write_bytes(nso(build)); (dump / sub / 'exefs/main.npdm').write_bytes(npdm(TID))
-        (dump / sub / 'romfs/data.bin').write_text(f'{sub}\n', encoding='utf-8')
+        (dump / sub / 'romfs/data.bin').write_text(f'{sub}\n', encoding='utf-8', newline='')
     out = root / f'game-{seed}.nup'
     r = subprocess.run([sys.executable, str(REPO / 'dm/tools/nup_pack.py'), '--raw', str(dump), str(out)], capture_output=True, text=True)
     if r.returncode: raise AssertionError(r.stdout + r.stderr)
@@ -342,12 +346,12 @@ class FirstImportJvm(unittest.TestCase):
             stub = d / 'stub'
             for rel, src in {**STUBS, 'dev/nxnative/android/BuildConfig.java': BUILD_CONFIG}.items():
                 (stub / rel).parent.mkdir(parents=True, exist_ok=True)
-                (stub / rel).write_text(src, encoding='utf-8')
+                (stub / rel).write_text(src, encoding='utf-8', newline='')
             srcs = [str(p) for p in SRC + REAL + [TEST]] + [str(p) for p in stub.rglob('*.java')]
-            c = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *srcs], capture_output=True, text=True)
+            c = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
             (d / 'run').mkdir()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.pack.FirstImportJvmTest', str(d / 'run'), *nups], capture_output=True, text=True, timeout=300)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.pack.FirstImportJvmTest', str(d / 'run'), *nups], capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.startswith('ok '), r.stdout)
 

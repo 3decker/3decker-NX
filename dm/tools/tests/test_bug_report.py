@@ -26,16 +26,16 @@ class BugReport(unittest.TestCase):
         (self.home / 'Library/Logs/nxnative').mkdir(parents=True)
         (self.home / 'Library/Logs/DiagnosticReports').mkdir(parents=True)
         (self.home / f'Library/Application Support/nxnative/{TID}').mkdir(parents=True)
-        (self.home / f'Library/Application Support/nxnative/{TID}/env.txt').write_text('DM_FPS_TARGET=60\n')
-        (self.home / f'Library/Logs/nxnative/{TID}.log').write_text(f'start {self.home}/Games/x\ntitle_key = {KEY}\nok\n')
+        (self.home / f'Library/Application Support/nxnative/{TID}/env.txt').write_text('DM_FPS_TARGET=60\n', encoding='utf-8', newline='')
+        (self.home / f'Library/Logs/nxnative/{TID}.log').write_text(f'start {self.home}/Games/x\ntitle_key = {KEY}\nok\n', encoding='utf-8', newline='')
         self.app = self.root / 'Game.app'; (self.app / 'Contents').mkdir(parents=True)
         (self.app / 'Contents/Info.plist').write_bytes(plistlib.dumps({'DMTitleID': TID, 'CFBundleDisplayName': 'Fake Game', 'CFBundleShortVersionString': '1.2.3',
                                                                       'CFBundleExecutable': 'FakeGame', 'DMCommit': 'abc1234'}))
         self.nsp = self.root / 'nsp'; b = self.nsp / f'{TID}_build'
         (b / 'logs').mkdir(parents=True); (b / 'extract').mkdir(); (b / 'shader/b-deadbeef0001').mkdir(parents=True); (b / 'run').mkdir()
-        (b / 'logs/dmsh_build.log').write_text('translated 10\n')
+        (b / 'logs/dmsh_build.log').write_text('translated 10\n', encoding='utf-8', newline='')
         (b / 'logs/blob.log').write_bytes(b'\0\1\2')
-        (b / 'logs/sub').mkdir(); (b / 'logs/sub/inner.log').write_text('nested\n')
+        (b / 'logs/sub').mkdir(); (b / 'logs/sub/inner.log').write_text('nested\n', encoding='utf-8', newline='')
         (b / 'extract/main.nso').write_bytes(b'NSO0decoy'); (b / 'run/save.bin').write_bytes(b'save')
         (b / 'shader/b-deadbeef0001/lib.metallib').write_bytes(b'metallib')
         (self.nsp / 'base/romfs').mkdir(parents=True); (self.nsp / 'base/romfs/game.bin').write_bytes(b'game')
@@ -55,7 +55,7 @@ class BugReport(unittest.TestCase):
     def names(self, out): return set(zipfile.ZipFile(out).namelist())
 
     def test_only_allowed_files(self):
-        (self.home / f'Library/Logs/nxnative/{TID}.prev.log').write_text('prev\n')
+        (self.home / f'Library/Logs/nxnative/{TID}.prev.log').write_text('prev\n', encoding='utf-8', newline='')
         code, out = self.run_main(str(self.nsp))
         self.assertEqual(code, 0)
         n = self.names(out)
@@ -102,11 +102,11 @@ class BugReport(unittest.TestCase):
         self.assertIn('~/data', z.read('report.md').decode())
 
     def test_settings_changed_block(self):
-        (self.home / f'Library/Logs/nxnative/{TID}.log').write_text('[nxlaunch] [adv] DM_X=1 (Advanced, global)\nok\n')
+        (self.home / f'Library/Logs/nxnative/{TID}.log').write_text('[nxlaunch] [adv] DM_X=1 (Advanced, global)\nok\n', encoding='utf-8', newline='')
         z = zipfile.ZipFile(self.run_main(str(self.app))[1])
         self.assertIn('## Settings changed from the defaults\n', z.read('report.md').decode())
         self.assertIn('DM_X=1 (Advanced, global)', z.read('report.md').decode())
-        (self.home / f'Library/Logs/nxnative/{TID}.log').write_text('ok\n')
+        (self.home / f'Library/Logs/nxnative/{TID}.log').write_text('ok\n', encoding='utf-8', newline='')
         z = zipfile.ZipFile(self.run_main(str(self.app))[1])
         self.assertNotIn('Settings changed', z.read('report.md').decode())
 
@@ -120,7 +120,7 @@ class BugReport(unittest.TestCase):
             self.assertEqual(br.redact(line + '\n', '/nope')[1], 1 if bad else 0, line)
 
     def test_size_cap(self):
-        (self.home / f'Library/Logs/nxnative/{TID}.log').write_text('HEAD\n' + 'x' * 100 + '\n' * 1 + ('line\n' * 5000) + 'TAIL\n')
+        (self.home / f'Library/Logs/nxnative/{TID}.log').write_text('HEAD\n' + 'x' * 100 + '\n' * 1 + ('line\n' * 5000) + 'TAIL\n', encoding='utf-8', newline='')
         b, _ = br.collect(br.resolve(TID), None, home=str(self.home), file_cap=2000)
         t = b.files[f'logs/mac-app/{TID}.log']
         self.assertLess(len(t), 2500); self.assertIn('HEAD', t); self.assertIn('TAIL', t); self.assertIn('bytes cut here', t)
@@ -128,14 +128,14 @@ class BugReport(unittest.TestCase):
         self.assertLessEqual(b.used, 300); self.assertTrue(any('cap' in n for n in b.notes))
 
     def test_big_file_read_both_ends(self):
-        p = self.root / 'big.log'; p.write_text('HEAD\n' + 'a' * (br.FILE_CAP * 2) + '\nTAIL\n')
+        p = self.root / 'big.log'; p.write_text('HEAD\n' + 'a' * (br.FILE_CAP * 2) + '\nTAIL\n', encoding='utf-8', newline='')
         t = br.read_text(p)
         self.assertLess(len(t), br.FILE_CAP + 200); self.assertIn('HEAD', t); self.assertIn('TAIL', t)
 
     def test_report_and_utf8_text_share_hard_caps(self):
         self.mocks[0].return_value = {'launcher.DM_TEST': '\u00e9' * 20000}
         for name in (f'{TID}.log', f'{TID}.prev.log'):
-            (self.home / 'Library/Logs/nxnative' / name).write_text('log\n' * 600)
+            (self.home / 'Library/Logs/nxnative' / name).write_text('log\n' * 600, encoding='utf-8', newline='')
         code, out = self.run_main(str(self.app))
         self.assertEqual(code, 0)
         b, report = br.collect(br.resolve(str(self.app)), home=str(self.home), total_cap=5000, file_cap=2000)
@@ -146,7 +146,7 @@ class BugReport(unittest.TestCase):
             self.assertTrue(was_cut); self.assertLessEqual(len(text.encode()), cap)
 
     def test_explicit_keys_file_is_not_read(self):
-        path = self.root / 'decoy.keys'; path.write_text('synthetic decoy\n')
+        path = self.root / 'decoy.keys'; path.write_text('synthetic decoy\n', encoding='utf-8', newline='')
         with mock.patch('builtins.open', side_effect=AssertionError('must not read .keys')):
             self.assertIsNone(br.read_text(path))
         code, out = self.run_main(TID, '--ios-log', str(path))
@@ -160,7 +160,7 @@ class BugReport(unittest.TestCase):
         self.assertIn('not found', zipfile.ZipFile(out).read('report.md').decode())
 
     def test_ios_log_and_binary(self):
-        ios = self.root / 'log.txt'; ios.write_text('ios line\n')
+        ios = self.root / 'log.txt'; ios.write_text('ios line\n', encoding='utf-8', newline='')
         code, out = self.run_main(TID, '--ios-log', str(ios))
         self.assertIn('logs/ios/log.txt', self.names(out))
         ios.write_bytes(b'\0\0binary')
@@ -170,10 +170,10 @@ class BugReport(unittest.TestCase):
     def test_crash_reports(self):
         d = self.home / 'Library/Logs/DiagnosticReports'
         for i in range(5):
-            (d / f'dmhost-{i}.ips').write_text(f'crash {i}\n')
+            (d / f'dmhost-{i}.ips').write_text(f'crash {i}\n', encoding='utf-8', newline='')
             os.utime(d / f'dmhost-{i}.ips', (time.time() - i * 60, time.time() - i * 60))
-        (d / 'dmhost-old.ips').write_text('old\n'); os.utime(d / 'dmhost-old.ips', (time.time() - 30 * 86400, time.time() - 30 * 86400))
-        (d / 'Safari-1.ips').write_text('other\n')
+        (d / 'dmhost-old.ips').write_text('old\n', encoding='utf-8', newline=''); os.utime(d / 'dmhost-old.ips', (time.time() - 30 * 86400, time.time() - 30 * 86400))
+        (d / 'Safari-1.ips').write_text('other\n', encoding='utf-8', newline='')
         code, out = self.run_main(TID)
         n = {i for i in self.names(out) if i.startswith('crash/')}
         self.assertEqual(n, {'crash/dmhost-0.ips', 'crash/dmhost-1.ips', 'crash/dmhost-2.ips'})

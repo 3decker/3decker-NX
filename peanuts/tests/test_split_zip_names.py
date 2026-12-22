@@ -33,7 +33,7 @@ class ZipLocalNames(unittest.TestCase):
         cls.split = importlib.util.module_from_spec(spec)
         with TemporaryDirectory() as profile:
             (Path(profile) / 'game.tsv').write_text(
-                'shader_groups\t/archive/=shader\nshader_note\tSynthetic ZIP fixtures\n', encoding='utf-8')
+                'shader_groups\t/archive/=shader\nshader_note\tSynthetic ZIP fixtures\n', encoding='utf-8', newline='')
             with patch.dict(os.environ, {'DM_GAME': profile}), patch.object(sys, 'path', sys.path.copy()):
                 spec.loader.exec_module(cls.split)
 

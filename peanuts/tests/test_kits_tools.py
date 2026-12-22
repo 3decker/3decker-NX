@@ -100,9 +100,9 @@ class Tree:
         (self.root / 'dm/tools').mkdir(parents=True)
         for f in ('env_switches.py', 'nso_match.py'):   # the window verify reads, and the patch table reader whose kinds verify wants in FIRSTS
             shutil.copy(REPO / 'dm/tools' / f, self.root / 'dm/tools' / f)
-        (app / 'gradle.properties').write_text('nxGames=' + ','.join(games) + '\n')
+        (app / 'gradle.properties').write_text('nxGames=' + ','.join(games) + '\n', encoding='utf-8', newline='')
         (self.root / 'peanuts/kits').mkdir(parents=True)
-        (self.root / 'peanuts/VERSION').write_text(version + '\n')
+        (self.root / 'peanuts/VERSION').write_text(version + '\n', encoding='utf-8', newline='')
         # 0.2.0 for all this tree's copy of the reader takes and the form of its stand-in profile.bin files (game_files: RPNP, then four bytes), not the real
         # table: a pull request that adds a kind or schema without its row fails kits.py verify when the line's kits are published, not these tests
         firsts = sorted(kits.reader_knows(self.root)) + [('profile_schema', FORM)]
@@ -299,11 +299,11 @@ class Verify(unittest.TestCase):
     def test_baseline_floor(self):
         self.assertEqual(self.problems(), [], 'no default gates: every kit is at 0, the floor')
         (self.t.root / 'peanuts-docs/reference').mkdir(parents=True)
-        (self.t.root / 'peanuts-docs/reference/env_switches.tsv').write_text(env_switches.HEAD + 'DM_VK_A\tswitch\tA.\t2\t1\t2027-01-04\nDM_VK_B\tswitch\tB.\n', encoding='utf-8')
+        (self.t.root / 'peanuts-docs/reference/env_switches.tsv').write_text(env_switches.HEAD + 'DM_VK_A\tswitch\tA.\t2\t1\t2027-01-04\nDM_VK_B\tswitch\tB.\n', encoding='utf-8', newline='')
         self.with_baseline(A, 2)
         self.assertEqual(self.problems(), [], 'below the newest epoch a game keeps old defaults the app still has')
         # a retired gate: B, at 0 without a baseline row, which game.py lets through, keeps a default the app no longer has
-        (self.t.root / env_switches.RETIRED).write_text('name\tepoch\nDM_VK_OLD\t3\n', encoding='utf-8')
+        (self.t.root / env_switches.RETIRED).write_text('name\tepoch\nDM_VK_OLD\t3\n', encoding='utf-8', newline='')
         self.assertEqual(self.problems(), [f"{A}: baseline 2 is below this release's default-gate floor 3 ({env_switches.RETIRED}): the old defaults it keeps are gone, "
                                            'raise its baseline in a new version',
                                            f"{B}: baseline 0 is below this release's default-gate floor 3 ({env_switches.RETIRED}): the old defaults it keeps are gone, "
@@ -450,11 +450,11 @@ class Verify(unittest.TestCase):
                 self.assertProblem(part)
 
     def test_release_seed(self):
-        (self.t.root / 'peanuts/prewarm-sha256.tsv').write_text(f'{A}\t{"4" * 64}\n')
+        (self.t.root / 'peanuts/prewarm-sha256.tsv').write_text(f'{A}\t{"4" * 64}\n', encoding='utf-8', newline='')
         self.assertProblem("its seed is not the release's")
         kits.stamp(self.t.root, self.t.d, again=True)
         self.assertEqual(self.problems(allow_dev_seeds=True), [])
-        (self.t.root / 'peanuts/prewarm-sha256.tsv').write_text(f'{A}\t{sha(self.t.files[A][f"profiles/{A}.seed"])}\n')
+        (self.t.root / 'peanuts/prewarm-sha256.tsv').write_text(f'{A}\t{sha(self.t.files[A][f"profiles/{A}.seed"])}\n', encoding='utf-8', newline='')
         kits.stamp(self.t.root, self.t.d, again=True)
         self.assertEqual(self.problems(), [])
 
@@ -466,7 +466,7 @@ class Verify(unittest.TestCase):
         self.assertEqual(self.problems(), [])
 
     def test_complete_and_only(self):
-        (self.t.root / 'android/app/gradle.properties').write_text(f'nxGames={A},{B},{C}\n')
+        (self.t.root / 'android/app/gradle.properties').write_text(f'nxGames={A},{B},{C}\n', encoding='utf-8', newline='')
         self.assertProblem(f'{C}: a release game without a kit', complete=True)
         self.assertProblem(f'{C}: no kit', only=[C])
         self.assertEqual(self.problems(only=[A]), [])
@@ -501,7 +501,7 @@ class Verify(unittest.TestCase):
         t.index(rows=[f'{A}\tGame\t2\tunknown\t1 @1.0.0 main=00', f'{B}\tGame\t2\tunknown\t1 @1.0.0 main=00', f'{C}\tGame\t2\tunknown\t1 @1.0.0 main=00'])
         self.assertProblem(f'{C}: its row in kits-index-{V}.tsv does not say its profile is data only (column {kits.INDEX_CODE})')
         t.index(rows=[wide(A), wide(B), wide(C)])
-        (t.root / 'dm/games' / C / 'patches.py').write_text('CUTS = {}\n')
+        (t.root / 'dm/games' / C / 'patches.py').write_text('CUTS = {}\n', encoding='utf-8', newline='')
         self.assertProblem(f'{C}: in kits-index-{V}.tsv: its profile has code (patches.py)')
         self.assertProblem(f'{C}: a kit of a game the release does not have, and its profile has code', complete=True)
         self.assertEqual(kits.added_problems(t.root, [C, '0100000000000E00']),
@@ -531,7 +531,7 @@ class Verify(unittest.TestCase):
 
     def test_the_release_seed_counts_not_the_one_at_hand(self):
         """A kit built without the release's seed has the release kit's digest: it stands for the same version"""
-        (self.t.root / 'peanuts/prewarm-sha256.tsv').write_text(f'{A}\t{sha(b"R" * 16)}\n')
+        (self.t.root / 'peanuts/prewarm-sha256.tsv').write_text(f'{A}\t{sha(b"R" * 16)}\n', encoding='utf-8', newline='')
         kits.stamp(self.t.root, self.t.d, again=True)
         dev = kits.game_notes(self.t.root, A)[0]['digest']
         self.t.profile(A, {**self.t.files[A], f'profiles/{A}.seed': b'R' * 16})
@@ -689,14 +689,14 @@ class Equivalence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             t = Tree(d)
             self.assertEqual(kits.equivalence(t.root, [A, B]), [])
-            (t.root / f'dm/games/{A}/.gitignore').write_text('*.tmp\n')
+            (t.root / f'dm/games/{A}/.gitignore').write_text('*.tmp\n', encoding='utf-8', newline='')
             self.assertEqual(kits.equivalence(t.root, [A, B]), [f'{A}: dm/games/{A}/.gitignore: only in a remote one with the kit placed'])
 
     def test_code_stays_with_the_apk(self):
         """A profile's patches.py is in no kit: the remote tools.zip carries it, and placing the kit keeps it"""
         with tempfile.TemporaryDirectory() as d:
             t = Tree(d)
-            (t.root / f'dm/games/{A}/patches.py').write_text('# cuts\n')
+            (t.root / f'dm/games/{A}/patches.py').write_text('# cuts\n', encoding='utf-8', newline='')
             r = kits.rules(t.root)
             self.assertNotIn(f'{kits.KIT_GAMES}{A}/patches.py', kits.kit_files(t.root, A, r))
             self.assertIn(f'dm/games/{A}/patches.py', kits.tools_files(t.root, A, 'remote', r))
@@ -708,7 +708,7 @@ class Equivalence(unittest.TestCase):
         no code: the game stays one a kit can add"""
         with tempfile.TemporaryDirectory() as d:
             t = Tree(d)
-            (t.root / f'dm/games/{A}/patches.tsv').write_text('format\t1\n')
+            (t.root / f'dm/games/{A}/patches.tsv').write_text('format\t1\n', encoding='utf-8', newline='')
             r = kits.rules(t.root)
             self.assertIn(f'{kits.KIT_GAMES}{A}/patches.tsv', kits.kit_files(t.root, A, r))
             self.assertIn(f'dm/games/{A}/patches.tsv', kits.tools_files(t.root, A, 'bundled', r))
@@ -724,13 +724,13 @@ class Equivalence(unittest.TestCase):
             g = t.root / 'android/app/build.gradle'
             text = g.read_text(encoding='utf-8')
             self.assertIn(bundled, text)
-            g.write_text(text.replace(bundled, bundled + "\n            include 'dm/games/*/patches.tsv'"), encoding='utf-8')
+            g.write_text(text.replace(bundled, bundled + "\n            include 'dm/games/*/patches.tsv'"), encoding='utf-8', newline='')
             with self.assertRaisesRegex(kits.Problem, 'remote tools.zip too'):
                 kits.rules(t.root)
-            g.write_text(text.replace(bundled, "if (nxKits == 'remote') include 'dm/games/*/patches.tsv'"), encoding='utf-8')
+            g.write_text(text.replace(bundled, "if (nxKits == 'remote') include 'dm/games/*/patches.tsv'"), encoding='utf-8', newline='')
             with self.assertRaisesRegex(kits.Problem, 'remote tools.zip too'):
                 kits.rules(t.root)
-            g.write_text(text.replace("include 'dm/games/*/patches.py'", "if (nxKits != 'remote') include 'dm/games/*/patches.py'"), encoding='utf-8')
+            g.write_text(text.replace("include 'dm/games/*/patches.py'", "if (nxKits != 'remote') include 'dm/games/*/patches.py'"), encoding='utf-8', newline='')
             with self.assertRaisesRegex(kits.Problem, "every profile's patches.py"):
                 kits.rules(t.root)
 
@@ -743,10 +743,10 @@ class Equivalence(unittest.TestCase):
             anchor = "            exclude 'dm/games/*/mod_ports/**'"
             for line in ('            nxGames.each { include "dm/games/$it/extra.tsv" }', "            if (nxPackEngine == 'native') include 'dm/games/*/x.tsv'",
                          "            if (nxKits != 'remote') exclude 'dm/games/*/x.tsv'"):
-                g.write_text(text.replace(anchor, anchor + '\n' + line), encoding='utf-8')
+                g.write_text(text.replace(anchor, anchor + '\n' + line), encoding='utf-8', newline='')
                 with self.assertRaises(kits.Problem, msg=line):
                     kits.rules(t.root)
-            g.write_text(text.replace(anchor, anchor + "\n            from(new File(repo, 'dm/games')) { include '*/x.tsv' }"), encoding='utf-8')
+            g.write_text(text.replace(anchor, anchor + "\n            from(new File(repo, 'dm/games')) { include '*/x.tsv' }"), encoding='utf-8', newline='')
             with self.assertRaisesRegex(kits.Problem, 'more than the repository root'):
                 kits.rules(t.root)
 
@@ -756,14 +756,14 @@ class Equivalence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             t = Tree(d)
             for g in (A, B):
-                (t.root / f'dm/games/{g}/patches.tsv').write_text('format\t1\n')
-                (t.root / f'dm/games/{g}/frame_step_helpers.tsv').write_text('# moved code\n')
+                (t.root / f'dm/games/{g}/patches.tsv').write_text('format\t1\n', encoding='utf-8', newline='')
+                (t.root / f'dm/games/{g}/frame_step_helpers.tsv').write_text('# moved code\n', encoding='utf-8', newline='')
             r = kits.rules(t.root)
             self.assertNotIn(f'dm/games/{A}/frame_step_helpers.tsv', kits.tools_files(t.root, A, 'remote', r))
             g = t.root / 'android/app/build.gradle'
             anchor = "            exclude 'dm/games/*/mod_ports/**'"
             g.write_text(g.read_text(encoding='utf-8').replace(anchor, anchor + "\n            if (nxKits == 'remote') include 'dm/games/*/frame_step_helpers.tsv'"),
-                         encoding='utf-8')
+                         encoding='utf-8', newline='')
             r = kits.rules(t.root)
             self.assertIn(f'dm/games/{A}/frame_step_helpers.tsv', kits.tools_files(t.root, A, 'remote', r))
             self.assertIn(f'dm/games/{B}/frame_step_helpers.tsv', kits.tools_files(t.root, B, 'remote', r, apk=False))
@@ -781,10 +781,10 @@ class Equivalence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             t = Tree(d)
             gd = t.root / f'dm/games/{A}'
-            (gd / 'patches.tsv').write_text(tables)
+            (gd / 'patches.tsv').write_text(tables, encoding='utf-8', newline='')
             (gd / 'speedfix60').mkdir()
             for n in ('speedfix60/main.tsv', 'speedfix60/romfs.tsv', 'frame_step_helpers.tsv'):
-                (gd / n).write_text('# rows\n')
+                (gd / n).write_text('# rows\n', encoding='utf-8', newline='')
             r = kits.rules(t.root)
             kit, bundled, remote = kits.kit_files(t.root, A, r), kits.tools_files(t.root, A, 'bundled', r), kits.tools_files(t.root, A, 'remote', r)
             for n in ('patches.tsv', 'speedfix60/main.tsv', 'speedfix60/romfs.tsv', 'frame_step_helpers.tsv'):
@@ -798,10 +798,10 @@ class Equivalence(unittest.TestCase):
             self.assertIn(f'{A}: its patches.tsv names frame_step_helpers.tsv, which the kit lacks', kits.table_problems(A, files))
             (gd / 'speedfix60/romfs.tsv').unlink()
             self.assertEqual(kits.equivalence(t.root, [A]), [f'{A}: its patches.tsv names speedfix60/romfs.tsv, which dm/games/{A}/ lacks'])
-            (gd / 'speedfix60/romfs.tsv').write_text('# rows\n')
-            (gd / 'patches.tsv').write_text(tables.replace('speedfix60/romfs.tsv', 'obj/romfs.tsv'))
+            (gd / 'speedfix60/romfs.tsv').write_text('# rows\n', encoding='utf-8', newline='')
+            (gd / 'patches.tsv').write_text(tables.replace('speedfix60/romfs.tsv', 'obj/romfs.tsv'), encoding='utf-8', newline='')
             (gd / 'obj').mkdir()
-            (gd / 'obj/romfs.tsv').write_text('# rows\n')
+            (gd / 'obj/romfs.tsv').write_text('# rows\n', encoding='utf-8', newline='')
             self.assertEqual(kits.equivalence(t.root, [A]), [f'{A}: its patches.tsv names obj/romfs.tsv, which build.gradle leaves out of a bundled tools.zip'])
 
 
@@ -873,7 +873,7 @@ class AddedGames(unittest.TestCase):
             self.assertIn(f'-PnxGames={A},{B},{C}', ran[0], 'the release games and the added one')
             rc, ran = self.run_build(t.root, ['build', '--only', C, '--version', V])
             self.assertEqual((rc, ran[0][-1]), (0, f'-PnxGames={C}'), '--only takes a data-only game the release does not list')
-            (t.root / 'dm/games' / C / 'patches.py').write_text('CUTS = {}\n')
+            (t.root / 'dm/games' / C / 'patches.py').write_text('CUTS = {}\n', encoding='utf-8', newline='')
             for argv in (['build', '--add', C], ['build', '--only', C]):
                 with self.subTest(argv=argv):
                     rc, ran = self.run_build(t.root, argv + ['--version', V])
@@ -955,7 +955,7 @@ class UnsignedKits(unittest.TestCase):
             self.assertIn(f'index\t{A}\tGame A00\t', tsv, 'the game\'s index row: the app adds a game it does not list from it')
             self.assertEqual(sorted(x.name for x in t.d.glob('kit-*.zip')), sorted(r['file'] for r in t.rows.values()), 'nxkits holds only the signed kits')
             self.assertEqual(kits.verify(t.root, t.d), [], 'verify of the release kits is untouched')
-            (t.root / 'dm/games' / A / 'patches.py').write_text('CUTS = {}\n')
+            (t.root / 'dm/games' / A / 'patches.py').write_text('CUTS = {}\n', encoding='utf-8', newline='')
             rc, ran = self.run_main(t.root, ['build', '--unsigned', '--only', A, '--version', V])
             self.assertEqual((rc, ran), (1, []), 'a profile with code: refused before nxKits runs')
 
@@ -1376,7 +1376,7 @@ class ReleaseDryRun(unittest.TestCase):
         for f in self.SCRIPTS:
             (root / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO / f, root / f)
-        (root / '.gitignore').write_text('android/app/build/\n')
+        (root / '.gitignore').write_text('android/app/build/\n', encoding='utf-8', newline='')
         self.m = self.t.build()
         self.git('init', '-q')
         self.git('add', '-A')
@@ -1384,8 +1384,8 @@ class ReleaseDryRun(unittest.TestCase):
         self.git('tag', f'v{V}-1')
         self.bin = Path(self.tmp.name) / 'bin'
         self.bin.mkdir()
-        (self.bin / 'gh').write_text(FAKE_GH, newline='\n')
-        (self.bin / 'python3').write_text(f'#!/bin/sh\nexec "{Path(sys.executable).as_posix()}" "$@"\n', newline='\n')
+        (self.bin / 'gh').write_text(FAKE_GH, newline='\n', encoding='utf-8')
+        (self.bin / 'python3').write_text(f'#!/bin/sh\nexec "{Path(sys.executable).as_posix()}" "$@"\n', newline='\n', encoding='utf-8')
         for f in self.bin.iterdir():
             f.chmod(0o755)
         self.gh = Path(self.tmp.name) / 'gh'
@@ -1409,7 +1409,7 @@ class ReleaseDryRun(unittest.TestCase):
         if key:
             env['PN_KITS_KEY'] = str(key)
         r = subprocess.run(['sh', 'peanuts/scripts/release-kits.sh', version, *(['--dry-run'] if dry else []), *args], cwd=self.t.root, env=env, capture_output=True, text=True)
-        log = (self.gh / 'log').read_text() if (self.gh / 'log').is_file() else ''
+        log = (self.gh / 'log').read_text(encoding='utf-8') if (self.gh / 'log').is_file() else ''
         self.assertNotRegex(log, r'gh release (upload|create|delete-asset)', 'a dry run writes nothing to the release')
         return r
 
@@ -1431,7 +1431,7 @@ class ReleaseDryRun(unittest.TestCase):
         for f in self.SCRIPTS:
             (root / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO / f, root / f)
-        (root / '.gitignore').write_text('android/app/build/\n')
+        (root / '.gitignore').write_text('android/app/build/\n', encoding='utf-8', newline='')
         self.t.build()
         self.git('init', '-q')
         self.git('add', '-A')
@@ -1442,7 +1442,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertIn('would run: gh release create kits-0.2 --repo owner/kits --prerelease --title Build kits 0.2', r.stdout)
         self.assertRegex(r.stdout, r'would run: gh release upload kits-0\.2 \S+/kits-0\.2\.0\.tsv \S+/kits-0\.2\.0\.tsv\.sig --repo owner/kits --clobber')
         self.assertNotRegex(r.stdout, r'gh release \S+ kits ', 'nothing of 0.2.0 goes to the release of 0.1.x')
-        self.assertIn('gh release view kits-0.2 --repo owner/kits', (self.gh / 'log').read_text())
+        self.assertIn('gh release view kits-0.2 --repo owner/kits', (self.gh / 'log').read_text(encoding='utf-8'))
 
     def test_the_tag_of_a_version(self):
         """kits.py tag and Kits.tag (KitsJvmTest) name the same release for a version"""
@@ -1468,7 +1468,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertNotIn('would run', r.stdout)
 
     def test_profiles_must_be_committed(self):
-        (self.t.root / f'dm/games/{A}/README.md').write_text('notes changed\n')   # in neither tools.zip nor the kit, so verify passes
+        (self.t.root / f'dm/games/{A}/README.md').write_text('notes changed\n', encoding='utf-8', newline='')   # in neither tools.zip nor the kit, so verify passes
         r = self.run_script()
         self.assertNotEqual(r.returncode, 0)
         self.assertIn('is not as committed', r.stderr)
@@ -1479,7 +1479,7 @@ class ReleaseDryRun(unittest.TestCase):
         entry = self.t.root / 'peanuts/catalog/0100152000022000/example.tsv'
         entry.parent.mkdir(parents=True)
         entry.write_text('\n'.join([kits.CATALOG_HEAD, 'name\tExample kart', 'by\tExample author', 'license\tdownload-install',
-                                    'source\tpage\thttps://example.org/files/kart', 'status\t1.0.0\t4.0.1\tuntested\t2026-12-11\t-\t-']) + '\n', newline='\n')
+                                    'source\tpage\thttps://example.org/files/kart', 'status\t1.0.0\t4.0.1\tuntested\t2026-12-11\t-\t-']) + '\n', newline='\n', encoding='utf-8')
         r = self.run_script('--mods', version='')
         self.assertNotEqual(r.returncode, 0)
         self.assertIn('or the catalogue, are not as committed', r.stderr)
@@ -1519,7 +1519,7 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_fix_of_a_version_tagged_again(self):
         """A version tagged again for a re-release (v0.2.0-2 on a later commit): a fix compares with the highest -N, numerically (-10 above -9)"""
-        (self.t.root / 'dm/tools/tool.py').write_text('# a tool the re-release brought\n')
+        (self.t.root / 'dm/tools/tool.py').write_text('# a tool the re-release brought\n', encoding='utf-8', newline='')
         self.git('add', '-A')
         self.git('commit', '-qm', 'the re-release')
         self.git('tag', f'v{V}-10')
@@ -1532,7 +1532,7 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_fix_outside_the_profiles(self):
         self.published()
-        (self.t.root / 'dm/tools/tool.py').write_text('# a tool\n')
+        (self.t.root / 'dm/tools/tool.py').write_text('# a tool\n', encoding='utf-8', newline='')
         self.git('add', '-A')
         self.git('commit', '-qm', 'a tool')
         r = self.run_script()
@@ -1563,7 +1563,7 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_fix_that_changes_code(self):
         self.published()
-        (self.t.root / f'dm/games/{A}/patches.py').write_text('# a new cut\n')
+        (self.t.root / f'dm/games/{A}/patches.py').write_text('# a new cut\n', encoding='utf-8', newline='')
         self.git('add', '-A')
         self.git('commit', '-qm', 'a cut')
         r = self.run_script('--only', A)
@@ -1583,7 +1583,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.online({f'kits-index-{V}.tsv': (self.t.d / f'kits-index-{V}.tsv').read_bytes()})
         r = self.run_script('--only', A)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn(f'--pattern kits-index-{V}.tsv', (self.gh / 'log').read_text(), 'a published index is the base of a fix\'s')
+        self.assertIn(f'--pattern kits-index-{V}.tsv', (self.gh / 'log').read_text(encoding='utf-8'), 'a published index is the base of a fix\'s')
 
     def test_every_published_version_stays(self):
         self.published()
@@ -1642,7 +1642,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.t.version = H = f'{V}.1'
         self.t.manifest()
         self.t.index()
-        (self.t.root / 'peanuts/VERSION').write_text(H + '\n')
+        (self.t.root / 'peanuts/VERSION').write_text(H + '\n', encoding='utf-8', newline='')
         self.git('commit', '-qam', 'hotfix')
         self.git('tag', f'v{H}')
         r = self.run_script(version=H)

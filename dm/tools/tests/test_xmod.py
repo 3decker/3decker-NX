@@ -118,7 +118,7 @@ class Rewriter(unittest.TestCase):
 
     def rewrite(self, d, name, nso_bytes, layout):
         src = d / f'{name}.nso'; src.write_bytes(nso_bytes)
-        lf = d / f'{name}.xmod-layout'; lf.write_text(layout, encoding='utf-8')
+        lf = d / f'{name}.xmod-layout'; lf.write_text(layout, encoding='utf-8', newline='')
         return subprocess.run([sys.executable, str(REPO / 'dm/tools/patch_nso.py'), str(src), str(d / 'out'), name, '--target', 'android', '--xmod', str(lf)],
                               capture_output=True, text=True, env=dict(os.environ, DM_REWRITE_J='1', DM_GAME=''))
 

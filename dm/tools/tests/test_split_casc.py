@@ -67,8 +67,8 @@ def storage(folder, files, key=KEY, ekey_archive=None):
         ekey = bytes(9) + bytes([0, 1 if ekey_archive is None else ekey_archive]) + off.to_bytes(5, 'big')
         lines.append(f'{fid}|0|0|1|{"0" * 32}|{len(data)}|{ekey.hex()}|{len(stored)}|{enc}|{fid}|table')
     (folder / '00-00000001.data').write_bytes(arch)
-    (folder / 'build_manifest.psv').write_text('\n'.join(lines) + '\n')
-    (folder / 'build_key.txt').write_text(KEY)
+    (folder / 'build_manifest.psv').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='')
+    (folder / 'build_key.txt').write_text(KEY, encoding='utf-8', newline='')
 
 
 class Casc(unittest.TestCase):

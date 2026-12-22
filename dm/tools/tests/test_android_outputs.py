@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/ondevice/java/dev/nxnative/android/Outputs.java'
@@ -19,9 +20,9 @@ class SplitOutputs(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp(prefix='outputs_'))
         try:
             classes = tmp / 'classes'
-            subprocess.run(['javac', '-d', str(classes), str(SRC), str(TEST)], check=True)
+            javarun.run(['javac', '-d', str(classes), str(SRC), str(TEST)], check=True)
             work = tmp / 'work'; work.mkdir()
-            r = subprocess.run(['java', '-cp', str(classes), 'dev.nxnative.android.OutputsJvmTest', str(work)], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(classes), 'dev.nxnative.android.OutputsJvmTest', str(work)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn('all ok', r.stdout)
         finally:

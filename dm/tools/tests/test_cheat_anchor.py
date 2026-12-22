@@ -129,7 +129,7 @@ class Anchors(unittest.TestCase):
 
     def txt(self, text, name='cheats.txt'):
         """An Atmosphère file in the temporary folder."""
-        p = self.dir / name; p.write_text(text); return p
+        p = self.dir / name; p.write_text(text, encoding='utf-8', newline=''); return p
 
     def roundtrip(self, old, new, text, name='cheats.txt', **kw):
         """Import text on old, compile on new: (entries by name, report lines, skipped count)."""
@@ -140,7 +140,7 @@ class Anchors(unittest.TestCase):
 
     def source(self, text, name='s.cheats.toml'):
         """A hand-written source in the temporary folder."""
-        p = self.dir / name; p.write_text(text); return p
+        p = self.dir / name; p.write_text(text, encoding='utf-8', newline=''); return p
 
     # ---- data anchors ----
 
@@ -422,7 +422,7 @@ class Anchors(unittest.TestCase):
         self.assertTrue(any('"B"' in r and 'line 4: "2000000"' in r for r in report), report)
         self.assertTrue(any('"by" in "C"' in r and 'ignored' in r for r in report), report)
         ca.write_toml(src, self.dir / 'g.cheats.toml', 'cheats.txt')
-        self.assertIn('x""""y', tomllib.loads((self.dir / 'g.cheats.toml').read_text())['cheats'][3]['code'])
+        self.assertIn('x""""y', tomllib.loads((self.dir / 'g.cheats.toml').read_text(encoding='utf-8'))['cheats'][3]['code'])
         _, entries, report, skipped = ca.compile_source(self.dir / 'g.cheats.toml', old)   # refused even on its own build
         self.assertEqual(skipped, 2); self.assertEqual([e[0] for e in entries if e[2] is not None], ['C', 'Credits'])
 
@@ -610,7 +610,7 @@ data = [{refs}]
         """Names with control characters, quotes and backslashes survive the TOML source."""
         src = {'format': 1, 'authored': '1111111111111111', 'cheats': [{'name': 'a\x01b"c\\d\x7f', 'label': True}], 'anchors': {}}
         ca.write_toml(src, self.dir / 'x.cheats.toml', 'x.txt')
-        self.assertEqual(tomllib.loads((self.dir / 'x.cheats.toml').read_text())['cheats'][0]['name'], 'a\x01b"c\\d\x7f')
+        self.assertEqual(tomllib.loads((self.dir / 'x.cheats.toml').read_text(encoding='utf-8'))['cheats'][0]['name'], 'a\x01b"c\\d\x7f')
 
     def test_an_output_this_tool_did_not_write_is_never_overwritten(self):
         """Hand-made, edited or another source's .txt files are kept; only this source's unchanged output is rewritten."""
@@ -619,21 +619,21 @@ data = [{refs}]
         ca.write_toml(src, self.dir / 'g.cheats.toml', 'cheats.txt')
         out = self.dir / 'cheats'; out.mkdir()
         txt = out / '1111111111111111.txt'
-        txt.write_text('[mine]\n')
+        txt.write_text('[mine]\n', encoding='utf-8', newline='')
         src, entries, _, _ = ca.compile_source(self.dir / 'g.cheats.toml', old)
         compile = lambda path, replace=False: ca.write_compiled(out, path, old, entries, src, replace)
         compile(self.dir / 'g.cheats.toml')
-        self.assertEqual(txt.read_text(), '[mine]\n'); self.assertTrue((out / '1111111111111111.txt.new').read_text().startswith('[x]'))
+        self.assertEqual(txt.read_text(encoding='utf-8'), '[mine]\n'); self.assertTrue((out / '1111111111111111.txt.new').read_text(encoding='utf-8').startswith('[x]'))
         compile(self.dir / 'g.cheats.toml', replace=True)
-        self.assertEqual((out / '1111111111111111.txt.orig').read_text(), '[mine]\n'); self.assertTrue(txt.read_text().startswith('[x]'))
+        self.assertEqual((out / '1111111111111111.txt.orig').read_text(encoding='utf-8'), '[mine]\n'); self.assertTrue(txt.read_text(encoding='utf-8').startswith('[x]'))
         compile(self.dir / 'g.cheats.toml')   # its own unchanged output: rewritten in place
-        self.assertFalse((out / '1111111111111111.txt.new').read_text() != (out / '1111111111111111.txt').read_text())
+        self.assertFalse((out / '1111111111111111.txt.new').read_text(encoding='utf-8') != (out / '1111111111111111.txt').read_text(encoding='utf-8'))
         (out / '1111111111111111.txt.new').unlink()
         compile(self.dir / 'other.cheats.toml')   # another source's output for the same build
         self.assertTrue((out / '1111111111111111.txt.new').exists()); (out / '1111111111111111.txt.new').unlink()
-        txt.write_text(txt.read_text() + '[edited]\n')   # edited since it was compiled
+        txt.write_text(txt.read_text(encoding='utf-8') + '[edited]\n', encoding='utf-8', newline='')   # edited since it was compiled
         lines = compile(self.dir / 'g.cheats.toml')
-        self.assertIn('edited since it was compiled', lines[0]); self.assertTrue(txt.read_text().endswith('[edited]\n'))
+        self.assertIn('edited since it was compiled', lines[0]); self.assertTrue(txt.read_text(encoding='utf-8').endswith('[edited]\n'))
 
 
 if __name__ == '__main__': unittest.main()

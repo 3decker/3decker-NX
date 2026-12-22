@@ -380,8 +380,8 @@ class PrReady(unittest.TestCase):
         self.write('b.txt', 'mine\n'); self.commit('stacked PR')
         body_no = str(self.repo / 'no_dep.md')
         body_yes = str(self.repo / 'with_dep.md')
-        Path(body_no).write_text('## What and why\n\nJust my profile.\n', encoding='utf-8')
-        Path(body_yes).write_text('## What and why\n\nDepends on: #123\n', encoding='utf-8')
+        Path(body_no).write_text('## What and why\n\nJust my profile.\n', encoding='utf-8', newline='')
+        Path(body_yes).write_text('## What and why\n\nDepends on: #123\n', encoding='utf-8', newline='')
         # Against dev: missing Depends on -> must fix; with Depends on -> warning
         code, must, out = self.run_it('dev', body=body_no)
         self.assertEqual(code, 1, out)
@@ -478,9 +478,9 @@ class PrReady(unittest.TestCase):
         self.assertIn('regress: shared runtime change (dm/gfx/tools/vk_android_build.py)', out)
         self.assertIn('chain: shader chain change', out)
         body = self.repo / 'body.md'
-        body.write_text('This has no impact on other games.\n', encoding='utf-8')
+        body.write_text('This has no impact on other games.\n', encoding='utf-8', newline='')
         self.assertIn('chain: shader chain change', self.run_it(body=str(body))[2])   # prose is not a table
-        body.write_text('Per-game impact:\n\n| game | entries changed |\n|---|---|\n| SMO | 0 |\n\nTested on: SMO, HK\n', encoding='utf-8')
+        body.write_text('Per-game impact:\n\n| game | entries changed |\n|---|---|\n| SMO | 0 |\n\nTested on: SMO, HK\n', encoding='utf-8', newline='')
         out = self.run_it(body=str(body))[2]
         self.assertNotIn('chain: shader chain change', out)
         self.assertNotIn('regress:', out)   # the body lists the games it ran on
@@ -540,7 +540,7 @@ class PrReady(unittest.TestCase):
         self.commit('a real change')
         self.assertIn('rewriter: dm/tools/patch_nso.py: a rewriter file changed', self.run_it()[2])   # neither said nor kept
         body = self.repo / 'body.md'
-        body.write_text('Rewrite output: changes (a new cut)\n', encoding='utf-8')
+        body.write_text('Rewrite output: changes (a new cut)\n', encoding='utf-8', newline='')
         self.assertNotIn('rewriter:', self.run_it(body=str(body))[2])
         self.write('dm/tools/rewriter_equiv/patch_nso.py.0123456789ab', 'def f():\n    """doc"""\n    return 1\n')
         self.commit('a real change with a copy')
@@ -557,7 +557,7 @@ class PrReady(unittest.TestCase):
         self.write('dm/tools/patch_nso.py', 'def f():\n    return 2\n')
         self.commit('a real change')
         body = self.repo / 'body.md'
-        body.write_text('Rewrite output: changes (a new rule)\n', encoding='utf-8')
+        body.write_text('Rewrite output: changes (a new rule)\n', encoding='utf-8', newline='')
         out = self.run_it(body=str(body))[2]
         self.assertIn('rewriter: dm/tools/patch_nso.py: the body says the rewrite output changes, yet patch_nso.py.0123456789ab stays in dm/tools/rewriter_equiv', out)
         self.assertNotIn('nso.py.0123456789ab stays', out.replace('patch_nso.py.0123456789ab stays', ''))   # another file's copy is not this file's
@@ -726,7 +726,7 @@ class PrReady(unittest.TestCase):
         code, must, out = run()
         self.assertEqual(code, 1, out)
         self.assertIn('0100ACD0163D0000: a new game, and no run log of it', must)
-        (logs / 'turnip.log').write_text(log('Turnip_27.0.0-R3', self.git('rev-parse', 'HEAD')[:12], 12), encoding='utf-8')
+        (logs / 'turnip.log').write_text(log('Turnip_27.0.0-R3', self.git('rev-parse', 'HEAD')[:12], 12), encoding='utf-8', newline='')
         code, must, out = run()
         self.assertIn('Turnip 27.0.0-R3 (Turnip_27.0.0-R3)', must)
         self.assertNotIn('no run log', must)
@@ -746,11 +746,11 @@ class PrReady(unittest.TestCase):
         self.assertIn('the run was on an older build', out)
         self.assertIn('the game build BBBBBBBBBBBBBBBB is not a build row', out)
         self.assertIn('1 .keys file(s) for runs on 2 driver(s)', out)
-        (logs / 'r2.log').write_text(log('Turnip_27.0.0-R2', self.git('rev-parse', 'HEAD')[:12], 5), encoding='utf-8')
+        (logs / 'r2.log').write_text(log('Turnip_27.0.0-R2', self.git('rev-parse', 'HEAD')[:12], 5), encoding='utf-8', newline='')
         out = run()[2]
         self.assertNotIn('no run on a Turnip build', out)
         self.assertIn('the longest Turnip run is 5.0 min in the frame loop; Tier B, the release list, needs 10 minutes of play', out)
-        (logs / 'r2.log').write_text(log('Turnip_27.0.0-R2', self.git('rev-parse', 'HEAD')[:12], 11), encoding='utf-8')
+        (logs / 'r2.log').write_text(log('Turnip_27.0.0-R2', self.git('rev-parse', 'HEAD')[:12], 11), encoding='utf-8', newline='')
         out = run()[2]
         self.assertNotIn('Tier B, the release list, needs', out)
         self.assertNotIn('no run on a Turnip build', out)
@@ -912,9 +912,9 @@ class PrReady(unittest.TestCase):
         self.assertEqual(code, 0, out)   # no kit: no kit notes
         index = self.repo.parent / f'{self.repo.name}-index.tsv'
         self.addCleanup(index.unlink, missing_ok=True)
-        index.write_text(f'# build kit index\tformat 1\tapp 0.1.11\n{other}\tOther\n{gid}\tGame\n', encoding='utf-8')
+        index.write_text(f'# build kit index\tformat 1\tapp 0.1.11\n{other}\tOther\n{gid}\tGame\n', encoding='utf-8', newline='')
         self.assertIn(f'{gid}/shader_pairs.tsv changes what its build kit carries', self.run_it(extra=['--kit-index', str(index)])[1])   # a signed index adds it
-        index.write_text('not an index\n', encoding='utf-8')
+        index.write_text('not an index\n', encoding='utf-8', newline='')
         self.assertEqual(self.run_it(extra=['--kit-index', str(index)])[0], 0)
         self.write(f'peanuts/kits/games/{gid}.tsv', '# kit notes\tformat 1\nversion\t1.0.0\t2026-11-12\t0.1.0\nnew\tBuilds version 1.0.0.\tigawa6\n')
         self.commit('its kit notes, as a kit-added game has')
@@ -941,7 +941,7 @@ class PrReady(unittest.TestCase):
 
     def test_migration_label_and_identical_output(self):
         gid, body = self.migration_pr()
-        body.write_text('Moves the case.\n\nIdentical output: profile.bin and the pack of every game compared byte for byte.\n', encoding='utf-8')
+        body.write_text('Moves the case.\n\nIdentical output: profile.bin and the pack of every game compared byte for byte.\n', encoding='utf-8', newline='')
         code, must, out = self.run_it(body=str(body))
         self.assertEqual(code, 1, out)   # no label: unchanged
         for want in ('split: new switch DM_NEW', 'split: engine change (dm/host/hle_x.c', f'{gid}.tsv: dm/games/{gid}/game.tsv changes what its build kit carries'):
@@ -958,7 +958,7 @@ class PrReady(unittest.TestCase):
 
     def test_migration_without_its_proof(self):
         gid, body = self.migration_pr()
-        body.write_text('Moves the case. The output is identical.\n', encoding='utf-8')
+        body.write_text('Moves the case. The output is identical.\n', encoding='utf-8', newline='')
         code, must, out = self.run_it(body=str(body), extra=['--labels', 'migration'])
         self.assertEqual(code, 1, out)
         self.assertIn('split: engine change (dm/host/hle_x.c', must)
@@ -968,7 +968,7 @@ class PrReady(unittest.TestCase):
         self.assertEqual(self.run_it(extra=['--labels', 'migration'])[0], 1)   # no body at all
         self.write(f'dm/games/{gid}/game.tsv', 'name\tGame\noption\tx\t1\nfoo\t1\n')
         self.commit('and an unknown key')
-        body.write_text('Identical output: compared.\n', encoding='utf-8')
+        body.write_text('Identical output: compared.\n', encoding='utf-8', newline='')
         code, must, out = self.run_it(body=str(body), extra=['--labels', 'migration'])
         self.assertEqual(code, 1, out)   # every other rule stays must fix
         self.assertIn("unknown game.tsv key 'foo'", must)

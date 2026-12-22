@@ -7,6 +7,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 MODS = REPO / 'android/app/src/main/java/dev/peanuts/mods'
@@ -37,8 +41,8 @@ class ArchiveKind(unittest.TestCase):
         cls.classes = cls.tmp / 'classes'
         cls.classes.mkdir()
         runner = cls.tmp / 'ArchiveKindRun.java'
-        runner.write_text(RUNNER, encoding='utf-8')
-        subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner)], check=True, capture_output=True)
+        runner.write_text(RUNNER, encoding='utf-8', newline='')
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner)], check=True, capture_output=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -48,7 +52,7 @@ class ArchiveKind(unittest.TestCase):
         f = self.tmp / name
         f.write_bytes(data)
         st = self.tmp / ('st_' + name)
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ArchiveKindRun', str(f), str(st)], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ArchiveKindRun', str(f), str(st)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.strip(), st
 

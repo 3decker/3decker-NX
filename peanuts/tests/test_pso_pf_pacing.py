@@ -190,7 +190,7 @@ int main(void) {
 class PsoPfPacingTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_pf_drain_yield_and_pacing(self):
-        source = (ROOT / 'dm/gfx/vk_android/vka_pso.c').read_text()
+        source = (ROOT / 'dm/gfx/vk_android/vka_pso.c').read_text(encoding='utf-8')
         p_prec = source.index('static uint64_t prec_hash(')
         p_pl = source.index('static int pl_add(', p_prec)
         p_slurp = source.index('static void *pl_slurp(', p_pl)
@@ -205,7 +205,7 @@ class PsoPfPacingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='peanuts-pf-pacing-') as td:
             path = Path(td)
             src, exe = path / 'test.c', path / 'test'
-            src.write_text(c_src)
+            src.write_text(c_src, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-Wno-parentheses', '-Wno-unused-function', '-pthread', '-fsanitize=address,undefined',
                             str(src), '-o', str(exe)], check=True)

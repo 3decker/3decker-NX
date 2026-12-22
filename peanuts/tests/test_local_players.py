@@ -10,6 +10,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app/src'
@@ -118,9 +122,9 @@ class Wiring(unittest.TestCase):
 class Jvm(unittest.TestCase):
     def test_players_list(self):
         with tempfile.TemporaryDirectory() as d:
-            c = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(STATE), str(LIST), str(TEST)], capture_output=True, text=True)
+            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(STATE), str(LIST), str(TEST)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.ingame.PlayersListJvmTest'], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'dev.peanuts.ingame.PlayersListJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
@@ -130,7 +134,7 @@ class Compiles(unittest.TestCase):
     def test_android_classes(self):
         srcs = [TAB, LIST, INGAME / 'Look.java', PEA / 'Bridge.java', STATE, PEA / 'local/RoomCode.java', PEA / 'local/LanAddress.java', PEA / 'local/LocalGame.java']
         with tempfile.TemporaryDirectory() as d:
-            c = subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-implicit:none', '-sourcepath', str(APP / 'main/java'), '-cp', str(jar()), '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-implicit:none', '-sourcepath', str(APP / 'main/java'), '-cp', str(jar()), '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
 
 

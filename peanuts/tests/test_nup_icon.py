@@ -16,6 +16,10 @@ import tempfile
 import unittest
 import zlib
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / 'dm/tools'), str(REPO / 'scripts')]
@@ -55,7 +59,7 @@ class Icon(unittest.TestCase):
         (d / 'icon.jpg').write_bytes(ICON)
         (d / 'damaged.nup').write_bytes(b'NUP\x01' + b'\0' * 200)
         (d / 'icon.png').write_bytes(png())
-        (d / 'notpng.png').write_text('not a picture')
+        (d / 'notpng.png').write_text('not a picture', encoding='utf-8', newline='')
         # the importer's own test, which leaves its dumps and .nups here (quest.nup, bare.nup, french.nup, update-only.nup)
         cls.importer = None
         if cc():
@@ -103,11 +107,11 @@ public final class BuildConfig {
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='nupiconjvm_') as t:
-            stub = Path(t) / 'stub/dev/nxnative/android'; stub.mkdir(parents=True); (stub / 'BuildConfig.java').write_text(self.STUB)
+            stub = Path(t) / 'stub/dev/nxnative/android'; stub.mkdir(parents=True); (stub / 'BuildConfig.java').write_text(self.STUB, encoding='utf-8', newline='')
             # upstream's Nup and only what it needs (-sourcepath: the launcher's sources, which javac reads as Nup reaches them); NupIcon reaches it by reflection
-            subprocess.run(['javac', '-encoding', 'UTF-8', '-nowarn', '-sourcepath', os.pathsep.join([str(REPO / 'android/app/src/main/java'), str(Path(t) / 'stub')]), '-d', str(Path(t) / 'classes'),
+            javarun.run(['javac', '-encoding', 'UTF-8', '-nowarn', '-sourcepath', os.pathsep.join([str(REPO / 'android/app/src/main/java'), str(Path(t) / 'stub')]), '-d', str(Path(t) / 'classes'),
                             str(UPSTREAM / 'Nup.java'), str(UI / 'NupIcon.java'), str(JVMTEST)], check=True)
-            r = subprocess.run(['java', '-cp', str(Path(t) / 'classes'), 'dev.peanuts.ui.NupIconJvmTest', str(self.dir)], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(Path(t) / 'classes'), 'dev.peanuts.ui.NupIconJvmTest', str(self.dir)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

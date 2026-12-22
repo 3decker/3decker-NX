@@ -47,7 +47,7 @@ int main(void) {
 }
 '''
         with tempfile.TemporaryDirectory() as td:
-            src=pathlib.Path(td)/'plan.c';exe=pathlib.Path(td)/'plan';src.write_text(c)
+            src=pathlib.Path(td)/'plan.c';exe=pathlib.Path(td)/'plan';src.write_text(c, encoding='utf-8', newline='')
             subprocess.run(['cc','-std=gnu11','-Wall','-Wextra','-Werror','-fsanitize=undefined','-I',str(ROOT/'dm/host'),str(src),'-o',str(exe)],check=True)
             subprocess.run([str(exe)],check=True)
 if __name__=='__main__':unittest.main()

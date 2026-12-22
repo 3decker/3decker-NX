@@ -99,10 +99,10 @@ class PinnedLevel(unittest.TestCase):
         cc = shutil.which('cc')
         if not cc:
             self.skipTest('needs a C compiler')
-        functions = production_functions(SOURCE.read_text())
+        functions = production_functions(SOURCE.read_text(encoding='utf-8'))
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
-            (path / 'pinned.c').write_text(PRELUDE + functions + MAIN)
+            (path / 'pinned.c').write_text(PRELUDE + functions + MAIN, encoding='utf-8', newline='')
             build = subprocess.run([cc, '-std=c11', '-O1', '-Wall', '-Werror', '-fsanitize=undefined', '-fno-sanitize-recover=all',
                                     '-I', str(REPO / 'dm/gfx/nvn'), '-I', str(REPO / 'dm/gfx/nvn/include'),
                                     str(path / 'pinned.c'), '-o', str(path / 'pinned'), '-lm'],
@@ -113,11 +113,11 @@ class PinnedLevel(unittest.TestCase):
 
     def test_the_draw_passes_its_sampler(self):
         # view_of cuts with fb_view_levels and the binding's sampler; a sampled texture binding hands its sampler ID over, a storage image none
-        source = SOURCE.read_text()
+        source = SOURCE.read_text(encoding='utf-8')
         view_of = source[source.index('static VkImageView view_of('):source.index('int tgt = v && v->set_target')]
         self.assertIn('fb_view_levels(&l0, &nl, g_fb_lv[i], pin)', view_of)
         self.assertIn('fb_pin_of(t_view_sid)', view_of)
-        self.assertRegex(DRAW.read_text(), re.compile(r'vka_tex_id_view_samp_rec\(tid, storage \? 0 : r\[i\]\.sid,'))
+        self.assertRegex(DRAW.read_text(encoding='utf-8'), re.compile(r'vka_tex_id_view_samp_rec\(tid, storage \? 0 : r\[i\]\.sid,'))
 
 
 if __name__ == '__main__':

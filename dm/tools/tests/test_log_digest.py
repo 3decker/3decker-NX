@@ -88,7 +88,7 @@ class Base(unittest.TestCase):
         self.root = Path(self.tmp.name)
 
     def write(self, lines, name=f'{TID}-20261109-101010.log'):
-        p = self.root / name; p.write_text('\n'.join(lines) + '\n'); return p
+        p = self.root / name; p.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline=''); return p
 
     def run_main(self, *args):
         out = io.StringIO()
@@ -135,11 +135,11 @@ class Verdicts(Base):
 
     def test_oom_from_last_exit_and_logcat(self):
         rec = self.root / 'last-exit.txt'
-        rec.write_text(f'v=1\ntitle={TID}\nname=Test Game\npid=4242\nstart=1\nstate=running\nlog={TID}-20261109-101010.log\n')
+        rec.write_text(f'v=1\ntitle={TID}\nname=Test Game\npid=4242\nstart=1\nstate=running\nlog={TID}-20261109-101010.log\n', encoding='utf-8', newline='')
         lc = self.root / 'logcat.txt'
         lc.write_text('11-09 10:12:00.000  1172  1172 I lowmemorykiller: Kill \'dev.nxnative.android:game\' (4242), uid 10451, oom_score_adj 0 to free 6000000kB rss\n'
                       '11-09 10:12:00.100   700   720 I ActivityManager: Process dev.nxnative.android:game (pid 4242) has died: fg  TOP\n'
-                      '11-09 10:12:00.200   999   999 I lowmemorykiller: Kill \'com.example.other\' (1), uid 1\n')
+                      '11-09 10:12:00.200   999   999 I lowmemorykiller: Kill \'com.example.other\' (1), uid 1\n', encoding='utf-8', newline='')
         d = self.digest(start() + frames(2), logcat=lc, exit_file=rec)
         self.assertEqual((d['verdict']['kind'], d['verdict']['rule']), ('out_of_memory', 'lmk-kill'))
         self.assertEqual(d['verdict']['sentence'], L.NOTICE['MEMORY'])
@@ -148,11 +148,11 @@ class Verdicts(Base):
         info = self.root / 'exitinfo.txt'
         info.write_text('  package: dev.nxnative.android\n        ApplicationExitInfo #0:\n          timestamp=x pid=4242\n'
                         '          process=dev.nxnative.android:game reason=3 (LOW MEMORY) subreason=0 status=0\n          importance=400 pss=0\n          description=lmk\n'
-                        '        ApplicationExitInfo #1:\n          process=dev.nxnative.android:game reason=10 (USER REQUESTED) status=0\n')
+                        '        ApplicationExitInfo #1:\n          process=dev.nxnative.android:game reason=10 (USER REQUESTED) status=0\n', encoding='utf-8', newline='')
         d = self.digest(start() + frames(1), exit_file=info)
         self.assertEqual(d['verdict']['kind'], 'out_of_memory')
         self.assertEqual(d['verdict']['sentence'], L.NOTICE['MEMORY_BG'])   # importance 400: in the background
-        rec = self.root / 'last-exit.txt'; rec.write_text('v=1\nstate=running\nstate=native\nsig=6\n')
+        rec = self.root / 'last-exit.txt'; rec.write_text('v=1\nstate=running\nstate=native\nsig=6\n', encoding='utf-8', newline='')
         d = self.digest(start() + ['libc++abi: terminating due to uncaught exception of type St9bad_alloc: std::bad_alloc'], exit_file=rec)
         self.assertEqual((d['verdict']['kind'], d['verdict']['rule']), ('out_of_memory', 'bad-alloc'))
 
@@ -214,7 +214,7 @@ class Verdicts(Base):
         self.assertEqual(d['stage']['number'], 5)
 
     def test_stopped_and_watchdog(self):
-        rec = self.root / 'last-exit.txt'; rec.write_text('state=running\nstate=stopped\n')
+        rec = self.root / 'last-exit.txt'; rec.write_text('state=running\nstate=stopped\n', encoding='utf-8', newline='')
         self.assertEqual(self.digest(start() + frames(1), exit_file=rec)['verdict']['kind'], 'stopped')
         d = self.digest(start() + frames(1) + ['[dm] [RED] watchdog: no progress since second 40, stuck at tick 12 / stage present'])
         self.assertEqual((d['verdict']['kind'], d['verdict']['rule']), ('hang', 'watchdog'))
@@ -234,7 +234,7 @@ class Verdicts(Base):
             "11-08 04:13:31.655  4435  4435 F DEBUG   : Abort message: 'Scudo ERROR: internal map failure (error desc=Out of memory)'",
             '11-08 04:13:31.655  4435  4435 F DEBUG   :       #00 pc 0000000000093f04  /apex/com.android.runtime/lib64/bionic/libc.so (raise+136) (BuildId: 7880f6fb2b18023401eaaf250b1957cb)',
             '11-08 04:13:31.655  4435  4435 F DEBUG   :       #01 pc 000000000000a5bc  /data/app/~~abc==/dev.nxnative.android-xyz==/base.apk!libnxhost.so (offset 0x578000)',
-        ]) + '\n')
+        ]) + '\n', encoding='utf-8', newline='')
         d = self.digest(start() + frames(1), logcat=lc)
         self.assertEqual(d['verdict']['kind'], 'out_of_memory')
         t = d['crash']['logcat']
@@ -263,7 +263,7 @@ class Inputs(Base):
     def test_folder_picks_newest_and_its_record(self):
         self.write(start()[:5], f'{TID}-20261101-000000.log')
         self.write(start() + frames(1), f'{TID}-20261109-101010.log')
-        (self.root / 'last-exit.txt').write_text(f'state=running\nlog={TID}-20261109-101010.log\nstate=stopped\n')
+        (self.root / 'last-exit.txt').write_text(f'state=running\nlog={TID}-20261109-101010.log\nstate=stopped\n', encoding='utf-8', newline='')
         rc, out = self.run_main(self.root, '--json')
         d = json.loads(out)
         self.assertEqual((rc, d['file'], d['verdict']['kind']), (0, f'{TID}-20261109-101010.log', 'stopped'))
@@ -402,7 +402,7 @@ class Tables(unittest.TestCase):
                 self.assertEqual(m.search(line), want, line)
 
     def test_notice_sentences_are_the_launchers(self):
-        java = (REPO / 'android/app/src/main/java/dev/nxnative/android/ExitNotice.java').read_text()
+        java = (REPO / 'android/app/src/main/java/dev/nxnative/android/ExitNotice.java').read_text(encoding='utf-8')
         for k, v in L.NOTICE.items():
             m = re.search(rf'\b{k} = "([^"]*)"', java)
             assert m, k

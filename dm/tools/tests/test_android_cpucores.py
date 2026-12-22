@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/ondevice/java/dev/nxnative/android/CpuCores.java'
@@ -17,14 +18,14 @@ class Workers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='cpucores_'))
-        subprocess.run(['javac', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
+        javarun.run(['javac', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.CpuCoresJvmTest', *map(str, args)], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.CpuCoresJvmTest', *map(str, args)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return dict(l.split(' ', 1) for l in r.stdout.splitlines())
 
@@ -47,13 +48,13 @@ class Workers(unittest.TestCase):
         d = self.tmp / 'cpu'
         for i, f in enumerate([1800000, 1800000, 2400000, None, 3000000, 3000000]):   # 0.6 little, 0.8 mid
             (d / f'cpu{i}/cpufreq').mkdir(parents=True)
-            if f: (d / f'cpu{i}/cpufreq/cpuinfo_max_freq').write_text(f'{f}\n')
+            if f: (d / f'cpu{i}/cpufreq/cpuinfo_max_freq').write_text(f'{f}\n', encoding='utf-8', newline='')
         got = self.java(d, 6)
         self.assertEqual(got['clocks'], '1800000,1800000,2400000,0,3000000,3000000')
         self.assertEqual(got['workers'], '3')
 
     def test_service_sets_it(self):
-        text = SERVICE.read_text()   # PEANUTS: the count is CpuCores.shaderWorkers() sized down for the phone's memory (BuildMemory)
+        text = SERVICE.read_text(encoding='utf-8')   # PEANUTS: the count is CpuCores.shaderWorkers() sized down for the phone's memory (BuildMemory)
         self.assertIn("CpuCores.shaderWorkers()", text)
         self.assertIn('PackEngine.setenv("DMSH_VK_PROCS", String.valueOf(shaderWorkers))', text)
 

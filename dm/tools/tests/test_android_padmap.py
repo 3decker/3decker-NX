@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android/PadMap.java'
@@ -20,7 +21,7 @@ def names(text, var):
 
 class Names(unittest.TestCase):
     def test_same_as_host(self):
-        j, c = SRC.read_text(), HOST.read_text()
+        j, c = SRC.read_text(encoding='utf-8'), HOST.read_text(encoding='utf-8')
         self.assertEqual(names(j, 'SOURCES'), names(c, 'nxin_src_names'))
         self.assertEqual(names(j, 'SWITCH'), names(c, 'nxin_switch_names'))
 
@@ -29,8 +30,8 @@ class Names(unittest.TestCase):
 class PadMapJvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), str(TEST)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', d, 'dev.nxnative.android.PadMapJvmTest'], capture_output=True, text=True)
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), str(TEST)], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.PadMapJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

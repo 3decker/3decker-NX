@@ -60,7 +60,7 @@ class CodeForm(unittest.TestCase):
         self.assertNotEqual(other, form(BASE))
 
     def test_real_build_script(self):
-        src = (TOOLS / 'dmsh_build.py').read_text()
+        src = (TOOLS / 'dmsh_build.py').read_text(encoding='utf-8')
         self.assertEqual(form(src + '\n# trailing comment\n'), form(src))
         self.assertNotEqual(form(src + '\nX = 1\n'), form(src))
         self.assertNotEqual(form(src.replace("'--msl-version', '20300'", "'--msl-version', '20400'")), form(src))

@@ -5,6 +5,10 @@ import subprocess
 import tempfile
 import unittest
 import zipfile
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -174,7 +178,7 @@ public class Check {
             for name, code in sources.items():
                 path = work / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(code)
+                path.write_text(code, encoding='utf-8', newline='')
             with zipfile.ZipFile(work / 'tools.zip', 'w', zipfile.ZIP_DEFLATED) as z:
                 z.writestr('dm/games/other/game.tsv', 'name\tAnother game\n')
                 z.writestr('dm/games/title/game.tsv', 'name\tA game\n')
@@ -186,6 +190,6 @@ public class Check {
             (work / 'expected.manifest').write_bytes(bytes.fromhex('00000000000000aa' '00000000000000cc') + bytes(32) + bytes([2, 0, 0, 0, 1, 0, 0, 0]) + bytes(8))
             (work / 'expected.pairs').write_bytes(bytes.fromhex('00000000000000aa00000000000000bb' '00000000000000bb00000000000000aa'))
             build = ROOT / 'android/app/src/main/java/dev/peanuts/build'
-            subprocess.run(['javac', '-d', '.', *sources, *(build / n for n in ('GenericProfile.java', 'ProfilePairs.java', 'ProfileManifest.java', 'Kits.java', 'ModKits.java', 'KitNotes.java', 'BuildListener.java', 'BuildLogBundle.java', 'BuildLog.java')),
+            javarun.run(['javac', '-d', '.', *sources, *(build / n for n in ('GenericProfile.java', 'ProfilePairs.java', 'ProfileManifest.java', 'Kits.java', 'ModKits.java', 'KitNotes.java', 'BuildListener.java', 'BuildLogBundle.java', 'BuildLog.java')),
                             *(build.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java'))], cwd=work, check=True)
-            subprocess.run(['java', '-ea', 'Check'], cwd=work, check=True)
+            javarun.run(['java', '-ea', 'Check'], cwd=work, check=True)

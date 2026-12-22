@@ -32,7 +32,7 @@ class Formats(unittest.TestCase):
         """The record and header as vka_pwlist.h lays them out (pwrec 48 bytes, pwhdr2 24)"""
         self.assertEqual(vk_prewarm.REC.size, 48)
         self.assertEqual(vk_prewarm.HDR2.size, 24)
-        h = (REPO / 'dm/gfx/vk_android/vka_pwlist.h').read_text()
+        h = (REPO / 'dm/gfx/vk_android/vka_pwlist.h').read_text(encoding='utf-8')
         self.assertIn('typedef struct { uint8_t kind, bad, inst[2]; uint32_t klen; uint64_t key[5]; } pwrec;', h)
         self.assertIn('typedef struct { char magic[8]; uint32_t gkey_size, n, layout, pad; } pwhdr2;', h)
         kinds = dict((int(v), k) for k, v in re.findall(r'VKA_PW_(GFX|CS|MESH) = (\d)', h))

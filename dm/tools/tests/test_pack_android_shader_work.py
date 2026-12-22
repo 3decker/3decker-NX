@@ -50,7 +50,7 @@ class ShaderWork(unittest.TestCase):
                                       shader_python=None, in_process=False, J=1)
 
             def run(cmd, env):
-                self.assertEqual(Path(env['DMSH_VK_ABSENT_FILE']).read_text().splitlines(), ['a', 'b'])
+                self.assertEqual(Path(env['DMSH_VK_ABSENT_FILE']).read_text(encoding='utf-8').splitlines(), ['a', 'b'])
                 self.assertEqual(env['DMSH_VK_REQUIRE_ALL'], '1')
                 return argparse.Namespace(returncode=1)
 
@@ -83,9 +83,9 @@ class ShaderWork(unittest.TestCase):
                 if len(files) == 1:
                     build(1)   # a second child finishes while the first still needs its selection
                     self.assertFalse(files[1].exists())
-                    self.assertEqual(kf.read_text(), '0\n')
+                    self.assertEqual(kf.read_text(encoding='utf-8'), '0\n')
                 else:
-                    self.assertEqual(kf.read_text(), '1\n')
+                    self.assertEqual(kf.read_text(encoding='utf-8'), '1\n')
                 return argparse.Namespace(returncode=1)
 
             with patch.multiple(pack_android, WINDOWS=True, require_shaders=lambda g: None,

@@ -32,12 +32,12 @@ class Wait(unittest.TestCase):
 
     def test_waits_for_the_exit_code(self):
         os.environ['PN_REWRITE_BESIDE_DONE'] = str(self.done)
-        threading.Timer(0.8, lambda: self.done.write_text('0\n')).start()
+        threading.Timer(0.8, lambda: self.done.write_text('0\n', encoding='utf-8', newline='')).start()
         t0 = time.monotonic(); rewrite_wait.wait(); self.assertGreater(time.monotonic() - t0, 0.6)
 
     def test_a_failed_rewrite_stops_the_split(self):
         os.environ['PN_REWRITE_BESIDE_DONE'] = str(self.done)
-        self.done.write_text('1\n')
+        self.done.write_text('1\n', encoding='utf-8', newline='')
         with self.assertRaises(SystemExit) as e: rewrite_wait.wait()
         self.assertIn('rewrite beside the split failed', str(e.exception.code))
 

@@ -7,6 +7,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 JAVA = REPO / 'android/app/src'
@@ -85,15 +89,15 @@ class Logic(unittest.TestCase):
         cls.classes = cls.root / 'classes'
         cls.classes.mkdir()
         runner = cls.root / 'ReimportTest.java'
-        runner.write_text(RUNNER, encoding='utf-8')
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.classes), *map(str, SRC), str(runner)], check=True)
+        runner.write_text(RUNNER, encoding='utf-8', newline='')
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.classes), *map(str, SRC), str(runner)], check=True)
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def java(self, *args):
-        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.build.ReimportTest', *map(str, args)],
+        r = javarun.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.build.ReimportTest', *map(str, args)],
                            capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n')
@@ -118,7 +122,7 @@ class Logic(unittest.TestCase):
     def pack(self, name, tsv=True):
         d = self.root / name
         d.mkdir()
-        if tsv: (d / 'pack.tsv').write_text('format\t1\n')
+        if tsv: (d / 'pack.tsv').write_text('format\t1\n', encoding='utf-8', newline='')
         return d
 
     def test_an_older_pack_says_nothing(self):
@@ -131,7 +135,7 @@ class Logic(unittest.TestCase):
         d = self.pack('marked')
         self.assertEqual(self.java('note', d, 'mark'), 'true')
         self.assertEqual(self.java('note', d, 'stale'), 'true')
-        self.assertEqual((d / 'pack.tsv').read_text(), 'format\t1\n', 'pack.tsv is the packer\'s: not touched')
+        self.assertEqual((d / 'pack.tsv').read_text(encoding='utf-8'), 'format\t1\n', 'pack.tsv is the packer\'s: not touched')
         self.java('note', d, 'built', 0, 0)
         self.assertEqual(self.java('note', d, 'stale'), 'false')
         self.assertFalse((d / 'peanuts-pack.tsv').exists(), 'nothing to say: no file')
@@ -148,7 +152,7 @@ class Logic(unittest.TestCase):
         self.java('note', d, 'built', 12, 3400)
         self.assertEqual(self.java('note', d, 'without'), '12 of 3400')
         self.assertEqual(self.java('note', d, 'stale'), 'false')
-        self.assertEqual((d / 'peanuts-pack.tsv').read_text(), 'without\t12\t3400\n')
+        self.assertEqual((d / 'peanuts-pack.tsv').read_text(encoding='utf-8'), 'without\t12\t3400\n')
         self.java('note', d, 'mark')   # imported again with the DLC: stale, and still without until the build has run
         self.assertEqual(self.java('note', d, 'stale'), 'true')
         self.assertEqual(self.java('note', d, 'without'), '12 of 3400')
@@ -164,17 +168,17 @@ class Logic(unittest.TestCase):
         self.java('note', d, 'built', 0, 0)   # a build's own note leaves the row to the shaders step
         self.assertEqual(self.java('note', d, 'failed'), '2 of 65047')
         self.java('note', d, 'mark')
-        self.assertEqual((d / 'peanuts-pack.tsv').read_text(), 'failed\t2\t65047\nstale\tthe game file was imported again\n')
+        self.assertEqual((d / 'peanuts-pack.tsv').read_text(encoding='utf-8'), 'failed\t2\t65047\nstale\tthe game file was imported again\n')
         self.java('note', d, 'built', 0, 0)
         self.java('note', d, 'failed', 0, 65047)   # a shaders step that made every one
         self.assertEqual(self.java('note', d, 'failed'), 'none')
         self.assertFalse((d / 'peanuts-pack.tsv').exists())
-        (d / 'peanuts-pack.tsv').write_text('failed\tsome\n')
+        (d / 'peanuts-pack.tsv').write_text('failed\tsome\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('note', d, 'failed'), 'none')
 
     def test_a_damaged_note_says_nothing(self):
         d = self.pack('damaged')
-        (d / 'peanuts-pack.tsv').write_text('without\tmany\n\nno tab here\n')
+        (d / 'peanuts-pack.tsv').write_text('without\tmany\n\nno tab here\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('note', d, 'without'), 'none')
         self.assertEqual(self.java('note', d, 'stale'), 'false')
 

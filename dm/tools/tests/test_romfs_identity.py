@@ -30,12 +30,12 @@ class Identity(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tools = tempfile.TemporaryDirectory(); cls.addClassCleanup(cls.tools.cleanup)
-        root = Path(cls.tools.name); (root / 'check.c').write_text(CHECK_C); cls.check = root / 'check'
+        root = Path(cls.tools.name); (root / 'check.c').write_text(CHECK_C, encoding='utf-8', newline=''); cls.check = root / 'check'
         subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-I', str(REPO / 'dm/host'), str(root / 'check.c'), '-o', str(cls.check)], check=True)
         cls.data = root / 'data'
         for name, size in (('wanted', 70_000), ('other', 70_001)):   # a first index chunk bigger than nothing, a second not a multiple of 8
             d = root / name; (d / 'sub').mkdir(parents=True)
-            (d / 'marker').write_text(name); (d / 'sub' / 'big').write_bytes(bytes(range(256)) * (size // 256) + b'x' * (size % 256))
+            (d / 'marker').write_text(name, encoding='utf-8', newline=''); (d / 'sub' / 'big').write_bytes(bytes(range(256)) * (size // 256) + b'x' * (size % 256))
             image.pack(d, root / f'{name}.img')
         cls.wanted, cls.other = root / 'wanted.img', root / 'other.img'
 
@@ -62,7 +62,7 @@ class Identity(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             f = Path(t) / 'romfs.id'
             r = subprocess.run(['python3', '-I', str(REPO / 'dm/tools/romfs_image.py'), '--identity', str(self.wanted), 'T', '1.0', 'v0'], capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0, r.stderr); f.write_text(r.stdout)
+            self.assertEqual(r.returncode, 0, r.stderr); f.write_text(r.stdout, encoding='utf-8', newline='')
             self.assertEqual(r.stdout.count('\n'), 1)
             self.assertEqual(subprocess.run([str(self.check), 'check', str(f), str(self.wanted)]).returncode, 0)   # ROMFS_ID_OK
             bad = subprocess.run(['python3', '-I', str(REPO / 'dm/tools/romfs_image.py'), '--identity', str(Path(t) / 'missing.img')], capture_output=True, text=True)
@@ -71,7 +71,7 @@ class Identity(unittest.TestCase):
     def test_verdicts(self):
         OK, NONE, BAD, MISSING, UNREADABLE, DIFFERENT = range(6)
         with tempfile.TemporaryDirectory() as t:
-            t = Path(t); ident = t / 'romfs.id'; ident.write_text(image.identity(self.wanted, 'T', '1.0', 'v0') + '\n')
+            t = Path(t); ident = t / 'romfs.id'; ident.write_text(image.identity(self.wanted, 'T', '1.0', 'v0') + '\n', encoding='utf-8', newline='')
             def check(expected, img):
                 r = subprocess.run([str(self.check), 'check', str(expected), str(img)], capture_output=True, text=True); return r.returncode, r.stdout
             self.assertEqual(check(ident, self.wanted)[0], OK)
@@ -81,8 +81,8 @@ class Identity(unittest.TestCase):
             rc, msg = check(ident, t / 'none.img'); self.assertEqual(rc, MISSING); self.assertIn('no game file image', msg)
             cut = t / 'cut.img'; cut.write_bytes(self.wanted.read_bytes()[:-5000])
             self.assertEqual(check(ident, cut)[0], UNREADABLE)
-            junk = t / 'junk.id'; junk.write_text('DMROMFSID1 title=T\n'); self.assertEqual(check(junk, self.wanted)[0], BAD)
-            junk.write_text('hello'); self.assertEqual(check(junk, self.wanted)[0], BAD)
+            junk = t / 'junk.id'; junk.write_text('DMROMFSID1 title=T\n', encoding='utf-8', newline=''); self.assertEqual(check(junk, self.wanted)[0], BAD)
+            junk.write_text('hello', encoding='utf-8', newline=''); self.assertEqual(check(junk, self.wanted)[0], BAD)
             self.assertEqual(check(t / 'absent.id', self.wanted)[0], NONE)   # a build without an identity takes any image
 
 

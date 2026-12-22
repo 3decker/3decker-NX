@@ -10,6 +10,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 from test_local_players import body, jar
 
@@ -87,10 +91,10 @@ class Jvm(unittest.TestCase):
     def test_local_game(self):
         srcs = [TEST] + [LOCAL / f for f in ('LocalGame.java', 'RoomBrowser.java', 'RoomTxt.java', 'RoomCode.java', 'RoomState.java', 'RoomCompat.java')]
         with tempfile.TemporaryDirectory() as d:
-            c = subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-implicit:none', '-sourcepath', str(APP / 'main/java'), '-cp', str(jar()),
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-implicit:none', '-sourcepath', str(APP / 'main/java'), '-cp', str(jar()),
                                 '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', d + os.pathsep + str(jar()), 'dev.peanuts.local.LocalGameJvmTest'], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d + os.pathsep + str(jar()), 'dev.peanuts.local.LocalGameJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

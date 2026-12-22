@@ -24,10 +24,10 @@ def header(rows):
     """(exit code, the DM_GAME_SPARSE_PLAIN_ALL lines) of game.py header for a synthetic profile with these rows"""
     with tempfile.TemporaryDirectory() as d:
         Path(d, ID).mkdir()
-        (Path(d, ID) / 'game.tsv').write_text(TSV + rows)
+        (Path(d, ID) / 'game.tsv').write_text(TSV + rows, encoding='utf-8', newline='')
         out = Path(d, 'game.h')
         r = subprocess.run([sys.executable, str(GAME), 'header', ID, str(out)], env=dict(os.environ, DM_GAMES_DIR=d), capture_output=True, text=True)
-        lines = [re.sub(r'\s*//.*', '', ln) for ln in out.read_text().splitlines() if 'DM_GAME_SPARSE_PLAIN_ALL' in ln] if out.exists() else []
+        lines = [re.sub(r'\s*//.*', '', ln) for ln in out.read_text(encoding='utf-8').splitlines() if 'DM_GAME_SPARSE_PLAIN_ALL' in ln] if out.exists() else []
     return r.returncode, lines
 
 

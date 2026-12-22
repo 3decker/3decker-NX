@@ -21,7 +21,7 @@ METAL_ONLY = {abi.KIND_GEOMETRY, abi.KIND_BORDER}   # the geometry lowering's he
 
 def vk_values():
     out = {}
-    for m in re.finditer(r'^#define DMSH_VK_(\w+)\s+(0x[0-9A-Fa-f]+|\d+|"[^"]*")', HEADER.read_text(), re.M):
+    for m in re.finditer(r'^#define DMSH_VK_(\w+)\s+(0x[0-9A-Fa-f]+|\d+|"[^"]*")', HEADER.read_text(encoding='utf-8'), re.M):
         out[m.group(1)] = m.group(2)[1:-1] if m.group(2).startswith('"') else int(m.group(2), 0)
     return out
 
@@ -31,7 +31,7 @@ class Abi(unittest.TestCase):
         cc = shutil.which('cc') or shutil.which('clang')
         if not cc: self.skipTest('no C compiler')
         with tempfile.TemporaryDirectory() as d:
-            src = Path(d) / 't.c'; src.write_text(f'#include "{HEADER}"\nint main(void) {{ return 0; }}\n')
+            src = Path(d) / 't.c'; src.write_text(f'#include "{HEADER}"\nint main(void) {{ return 0; }}\n', encoding='utf-8', newline='')
             r = subprocess.run([cc, '-std=c11', '-c', str(src), '-o', str(Path(d) / 't.o')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
 
@@ -42,7 +42,7 @@ class Abi(unittest.TestCase):
         self.assertEqual(struct.calcsize('<BBHBBHhHBBhHHI'), v['BIND_SIZE'])
         self.assertEqual(struct.calcsize('<IIIBBH'), v['MOD_SIZE'])
         # the header, entry and module layouts are vk_android_delta.py's (the build and the delta update read and write them alike), the binding record the build's
-        src = (TOOLS / 'vk_android_build.py').read_text() + (TOOLS / 'vk_android_delta.py').read_text()
+        src = (TOOLS / 'vk_android_build.py').read_text(encoding='utf-8') + (TOOLS / 'vk_android_delta.py').read_text(encoding='utf-8')
         for fmt in ("'<II16s16s16s16sIIIIIIQQHH12s'", "'<QQBBHIIHH3HBBIIII8x'", "'<BBHBBHhHBBhHHI'", "'<IIIBBH'"):
             self.assertIn(fmt, src, 'the build packs another layout than this test checks')
 
@@ -61,13 +61,13 @@ class Abi(unittest.TestCase):
 
     def test_version_header_current(self):
         r = subprocess.run([sys.executable, str(TOOLS / 'vk_android_build.py'), '--version'], capture_output=True, text=True, check=True)
-        self.assertIn(f'"{r.stdout.strip()}"', (REPO / 'dm/gfx/nvn/dmsh_chain_vk.h').read_text(),
+        self.assertIn(f'"{r.stdout.strip()}"', (REPO / 'dm/gfx/nvn/dmsh_chain_vk.h').read_text(encoding='utf-8'),
                       'dm/gfx/nvn/dmsh_chain_vk.h is stale: run dm/gfx/tools/vk_android_build.py --header and commit it')
 
     def test_same_rows(self):
         """vk_android_same.tsv: each row a tools digest, the earlier library version it was shown to reproduce, and the evidence; a version is never itself a
         digest with a row (no chains: the row names the version the libraries carry), and --version is the row's version when the tree's digest has one"""
-        rows = [l.split('\t') for l in (TOOLS / 'vk_android_same.tsv').read_text().splitlines() if l and not l.startswith('#')]
+        rows = [l.split('\t') for l in (TOOLS / 'vk_android_same.tsv').read_text(encoding='utf-8').splitlines() if l and not l.startswith('#')]
         digests = [r[0] for r in rows]
         self.assertEqual(len(digests), len(set(digests)), 'a tools digest has two rows')
         for r in rows:
@@ -326,7 +326,7 @@ OpFunctionEnd
 class Rewrites(unittest.TestCase):
     def module(self, text, env='spv1.3'):   # PEANUTS(upstream-candidate): env for the SPIR-V 1.4 case
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / 'a.spvasm').write_text(text)
+            (Path(d) / 'a.spvasm').write_text(text, encoding='utf-8', newline='')
             subprocess.run(['spirv-as', '--target-env', env, str(Path(d) / 'a.spvasm'), '-o', str(Path(d) / 'a.spv')], check=True)
             return spv.Module((Path(d) / "a.spv").read_bytes())   # SPIR-V 1.3, as the translator writes; env for the others
 

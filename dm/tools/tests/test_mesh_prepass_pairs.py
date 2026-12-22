@@ -127,11 +127,11 @@ class Rows(unittest.TestCase):
         self.assertEqual([l for l in lines if not l.startswith('#')], ['mesh_prepass_cut\tp1\tc1\t6:8', 'mesh_prepass_cut\tp2\tc2'])
         with tempfile.TemporaryDirectory() as t:
             g = Path(t) / 'dm' / 'games' / 'G'; g.mkdir(parents=True)
-            (g / 'game.tsv').write_text('a\t1\n# mesh_prepass_pairs.py rows (old)\n# x: prepass q\nmesh_prepass_cut\tq\tr\t1:2\nb\t2\n')
+            (g / 'game.tsv').write_text('a\t1\n# mesh_prepass_pairs.py rows (old)\n# x: prepass q\nmesh_prepass_cut\tq\tr\t1:2\nb\t2\n', encoding='utf-8', newline='')
             old = P.REPO; P.REPO = t
             try: P.write('G', lines)
             finally: P.REPO = old
-            got = (g / 'game.tsv').read_text().splitlines()
+            got = (g / 'game.tsv').read_text(encoding='utf-8').splitlines()
             self.assertEqual(got[0], 'a\t1'); self.assertEqual(got[-1], 'b\t2')
             self.assertEqual([l for l in got if l.startswith('mesh_prepass_cut')], ['mesh_prepass_cut\tp1\tc1\t6:8', 'mesh_prepass_cut\tp2\tc2'])
             self.assertEqual(sum(l.startswith('# mesh_prepass_pairs.py') for l in got), 1)

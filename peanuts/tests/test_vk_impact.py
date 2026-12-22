@@ -42,7 +42,7 @@ class Compare(unittest.TestCase):
             vk_impact.write_report(p, 'a' * 40, 'b' * 40, ('111111111111', '222222222222'), {G: (1, one)})
             vk_impact.write_report(p, 'a' * 40, 'b' * 40, ('111111111111', '222222222222'), {H: (25, {**one, 'stages': {}})})
             self.assertEqual(vk_impact.read_report(p), ('111111111111', '222222222222', {G: (1, one), H: (25, {**one, 'stages': {}})}))
-            self.assertNotRegex(p.read_text(), '[0-9a-f]{16}\t[0-9a-f]{16}', 'counts only, no hashes')
+            self.assertNotRegex(p.read_text(encoding='utf-8'), '[0-9a-f]{16}\t[0-9a-f]{16}', 'counts only, no hashes')
 
 
 @unittest.skipUnless(shutil.which('git'), 'needs git')
@@ -132,7 +132,7 @@ class ImpactLines(unittest.TestCase):
         self.assertRegex(table, pr_ready.IMPACT_TABLE)
         body = self.repo.parent / f'{self.repo.name}-body.md'
         self.addCleanup(lambda: body.unlink(missing_ok=True))
-        body.write_text('What and why: a translator pass.\n\n' + table, encoding='utf-8')
+        body.write_text('What and why: a translator pass.\n\n' + table, encoding='utf-8', newline='')
         self.assertNotIn('chain: shader chain change', self.pr_ready('--body', str(body)))
 
     def test_split_tools_reach_the_report(self):

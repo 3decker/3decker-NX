@@ -7,6 +7,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 BUILD = REPO / 'android/app/src/main/java/dev/peanuts/build'
@@ -38,8 +42,8 @@ class Words(unittest.TestCase):
         base = Path(cls.tmp.name)
         (base / 'classes').mkdir()
         runner = base / 'VersionFolderTest.java'
-        runner.write_text(RUNNER, encoding='utf-8')
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(base / 'classes'), str(BUILD / 'VersionFolder.java'), str(runner)], check=True)
+        runner.write_text(RUNNER, encoding='utf-8', newline='')
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(base / 'classes'), str(BUILD / 'VersionFolder.java'), str(runner)], check=True)
         paths = []
         for name, files in FOLDERS.items():
             for f in files:
@@ -48,7 +52,7 @@ class Words(unittest.TestCase):
             paths.append(str(base / name))
         (base / 'a file.nsp').write_bytes(b'')
         paths.append(str(base / 'a file.nsp'))
-        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', str(base / 'classes'), 'dev.peanuts.build.VersionFolderTest', *paths],
+        r = javarun.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', str(base / 'classes'), 'dev.peanuts.build.VersionFolderTest', *paths],
                            capture_output=True, text=True, encoding='utf-8', check=True)
         cls.out = {l.split('\t')[0]: l.split('\t')[1:] for l in r.stdout.splitlines()}
 

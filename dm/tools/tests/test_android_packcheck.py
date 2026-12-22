@@ -19,6 +19,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_nup  # noqa: E402
@@ -58,9 +59,9 @@ class Jvm(unittest.TestCase):
     def setUpClass(cls):
         cls.td = tempfile.TemporaryDirectory(prefix='packcheck_')
         cls.t = Path(cls.td.name).resolve()
-        (cls.t / 'BuildConfig.java').write_text(test_nup.Launcher.STUB)
-        mods = ('Nup', 'Nsp', 'Zstd', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'PickedPath', 'CopyPlan', 'Verdict', 'GameList', 'Frontend')
-        subprocess.run(['javac', '-Xlint:all', '-Xlint:-deprecation', '-d', str(cls.t / 'classes')] + [str(SRC / f'{c}.java') for c in mods] + [str(TEST), str(cls.t / 'BuildConfig.java')],
+        (cls.t / 'BuildConfig.java').write_text(test_nup.Launcher.STUB, encoding='utf-8', newline='')
+        mods = ('Nup', 'Lz4b', 'Nsp', 'Zstd', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'PickedPath', 'CopyPlan', 'Verdict', 'GameList', 'Frontend')
+        javarun.run(['javac', '-Xlint:all', '-Xlint:-deprecation', '-d', str(cls.t / 'classes')] + [str(SRC / f'{c}.java') for c in mods] + [str(TEST), str(cls.t / 'BuildConfig.java')],
                        check=True, capture_output=True, text=True)
 
     @classmethod
@@ -68,7 +69,7 @@ class Jvm(unittest.TestCase):
 
     def java(self, *args, xmx=None):
         cmd = ['java'] + ([f'-Xmx{xmx}', '-XX:+UseSerialGC'] if xmx else []) + ['-cp', str(self.t / 'classes'), 'dev.nxnative.android.PackCheckJvmTest', *map(str, args)]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = javarun.run(cmd, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-3000:])
         self.assertRegex(r.stdout, r'ok \d+')
         return r.stdout

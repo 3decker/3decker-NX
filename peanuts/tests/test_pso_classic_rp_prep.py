@@ -238,7 +238,7 @@ int main(void) {
 class ClassicRpPrepTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_classic_rp_skip_and_miss_note(self):
-        source = (ROOT / 'dm/gfx/vk_android/vka_pso.c').read_text()
+        source = (ROOT / 'dm/gfx/vk_android/vka_pso.c').read_text(encoding='utf-8')
         p_prec = source.index('static uint64_t prec_hash(')
         p_pl = source.index('static int pl_add(', p_prec)
         p_slurp = source.index('static void *pl_slurp(', p_pl)
@@ -261,7 +261,7 @@ class ClassicRpPrepTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='peanuts-classic-rp-') as td:
             path = Path(td)
             src, exe = path / 'test.c', path / 'test'
-            src.write_text(c_src)
+            src.write_text(c_src, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-Wno-parentheses', '-Wno-unused-function', '-I' + str(ROOT / 'dm/gfx/vk_android'),
                             '-pthread', '-fsanitize=address,undefined', str(src), '-o', str(exe)], check=True)

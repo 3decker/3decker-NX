@@ -81,16 +81,16 @@ class WorkDir(unittest.TestCase):
 
     def test_profile_migrates_once_and_keeps_the_original(self):
         old = self.nsps / f'{TID:016X}_build' / 'profile' / f'{TID:016X}'; old.mkdir(parents=True)
-        (old / 'game.tsv').write_text('old')
+        (old / 'game.tsv').write_text('old', encoding='utf-8', newline='')
         work = self.tmp / 'w'
         with mock.patch.object(nsp, 'WORK_DIR', ''), mock.patch.object(nsp, 'PROFILE_OUT', ''), mock.patch.object(nsp, 'say'):
             got = nsp.profile_folder(nsp.parse_args([str(self.nsps), '--work-dir', str(work)]), self.nsps, TID)
             self.assertEqual(got, work / 'profile')
-            self.assertEqual((got / f'{TID:016X}' / 'game.tsv').read_text(), 'old')
-            self.assertEqual((old / 'game.tsv').read_text(), 'old')   # the original stays
-            (got / f'{TID:016X}' / 'game.tsv').write_text('edited'); (old / 'game.tsv').write_text('newer old')
+            self.assertEqual((got / f'{TID:016X}' / 'game.tsv').read_text(encoding='utf-8'), 'old')
+            self.assertEqual((old / 'game.tsv').read_text(encoding='utf-8'), 'old')   # the original stays
+            (got / f'{TID:016X}' / 'game.tsv').write_text('edited', encoding='utf-8', newline=''); (old / 'game.tsv').write_text('newer old', encoding='utf-8', newline='')
             nsp.profile_folder(nsp.parse_args([str(self.nsps), '--work-dir', str(work)]), self.nsps, TID)
-            self.assertEqual((got / f'{TID:016X}' / 'game.tsv').read_text(), 'edited')   # a profile there is not overwritten
+            self.assertEqual((got / f'{TID:016X}' / 'game.tsv').read_text(encoding='utf-8'), 'edited')   # a profile there is not overwritten
             other = self.tmp / 'x'; (other / 'profile').mkdir(parents=True)
             nsp.profile_folder(nsp.parse_args([str(self.nsps), '--work-dir', str(other)]), self.nsps, TID)
             self.assertEqual(list((other / 'profile').iterdir()), [])   # a folder that already has a profile is left alone

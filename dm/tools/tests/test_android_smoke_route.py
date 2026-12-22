@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src'
@@ -32,16 +33,16 @@ class Route(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='smokeroute_'))
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True, capture_output=True, text=True)
         cls.files = cls.tmp / 'files'
         (cls.files / 'routes').mkdir(parents=True)
-        (cls.files / 'routes/0100EA80032EA000.route').write_text('20 press A\n', encoding='utf-8')
+        (cls.files / 'routes/0100EA80032EA000.route').write_text('20 press A\n', encoding='utf-8', newline='')
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.SmokeRouteJvmTest', *a], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.SmokeRouteJvmTest', *a], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1]
 

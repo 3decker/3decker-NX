@@ -17,7 +17,7 @@ BUILD = TOOLS / 'vk_android_build.py'
 
 def helpers():
     """tess_mode_read, tess_modes_set and their tables, from the script's source (vk_android_build.py refuses to be imported)"""
-    src = BUILD.read_text()
+    src = BUILD.read_text(encoding='utf-8')
     a = src.index('TESS_MODES = {}'); b = src.index('\n# PEANUTS(upstream-candidate) end', a)
     ns = {'struct': struct, 're': re}; exec(src[a:b], ns)
     return ns

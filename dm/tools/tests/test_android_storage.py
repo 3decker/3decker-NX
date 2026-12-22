@@ -5,8 +5,10 @@ import re
 import shutil
 import subprocess
 import tempfile
+import os
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -15,13 +17,13 @@ TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/StorageScanJvmT
 
 class StorageNames(unittest.TestCase):
     def test_names_match(self):
-        scan = (SRC / 'StorageScan.java').read_text()
+        scan = (SRC / 'StorageScan.java').read_text(encoding='utf-8')
 
         def const(text, name):
             m = re.search(r'\b' + name + r'\s*=\s*"([^"]*)"', text)
             self.assertIsNotNone(m, name)
             return m.group(1)
-        pz, dz, lp = (SRC / 'PackZip.java').read_text(), (SRC / 'DriverZip.java').read_text(), (SRC / 'LogProvider.java').read_text()
+        pz, dz, lp = (SRC / 'PackZip.java').read_text(encoding='utf-8'), (SRC / 'DriverZip.java').read_text(encoding='utf-8'), (SRC / 'LogProvider.java').read_text(encoding='utf-8')
         self.assertEqual(const(scan, 'PACK_PARTIAL'), const(pz, 'PARTIAL'))
         self.assertEqual(const(scan, 'PACK_REPLACED'), const(pz, 'REPLACED'))
         self.assertEqual(const(scan, 'DRIVER_INSTALLING'), const(dz, 'INSTALLING'))
@@ -31,14 +33,15 @@ class StorageNames(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class StorageScanJvm(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', 'StorageScanJvmTest makes symlinks (Windows needs admin or Developer Mode)')
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(SRC / 'StorageScan.java'), str(SRC / 'CopyPlan.java'),
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(SRC / 'StorageScan.java'), str(SRC / 'CopyPlan.java'),
                                 str(TEST)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             (d / 'run').mkdir()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.StorageScanJvmTest', str(d / 'run')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.StorageScanJvmTest', str(d / 'run')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
@@ -49,11 +52,11 @@ class GameFilesJvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(SRC / 'GameFiles.java'), str(SRC / 'StorageScan.java'),
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(SRC / 'GameFiles.java'), str(SRC / 'StorageScan.java'),
                                 str(SRC / 'CopyPlan.java'), str(REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/GameFilesJvmTest.java')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             (d / 'run').mkdir()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.GameFilesJvmTest', str(d / 'run')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.GameFilesJvmTest', str(d / 'run')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

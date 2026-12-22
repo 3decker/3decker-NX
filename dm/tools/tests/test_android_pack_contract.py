@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'scripts'))
@@ -28,7 +29,7 @@ KEY = '9f' * 32 + ' target=android'
 class Rows(unittest.TestCase):
     def setUp(self):
         self.out = Path(tempfile.mkdtemp(prefix='contract_')); self.addCleanup(shutil.rmtree, self.out, True)
-        (self.out / 'main.android.key').write_text(KEY + '\n'); (self.out / 'sdk.android.key').write_text('ab' * 32 + ' target=android\n')
+        (self.out / 'main.android.key').write_text(KEY + '\n', encoding='utf-8', newline=''); (self.out / 'sdk.android.key').write_text('ab' * 32 + ' target=android\n', encoding='utf-8', newline='')
 
     def test_format_stays_1(self):
         self.assertEqual(pack_android.FORMAT, 1)
@@ -52,9 +53,9 @@ class Launcher(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='contract_jvm_'))
-        (cls.tmp / 'BuildConfig.java').write_text(STUB)
-        srcs = [SRC / f'{n}.java' for n in ('Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Nup', 'Nsp', 'Zstd', 'Profile', 'ShaderLibs')]   # as test_android_packfind.py
-        r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(cls.tmp / 'classes'), *map(str, srcs), str(TEST), str(cls.tmp / 'BuildConfig.java')], capture_output=True, text=True)
+        (cls.tmp / 'BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
+        srcs = [SRC / f'{n}.java' for n in ('Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Nup', 'Lz4b', 'Nsp', 'Zstd', 'Profile', 'ShaderLibs')]   # as test_android_packfind.py
+        r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(cls.tmp / 'classes'), *map(str, srcs), str(TEST), str(cls.tmp / 'BuildConfig.java')], capture_output=True, text=True)
         assert r.returncode == 0, r.stdout + r.stderr
 
     @classmethod
@@ -63,8 +64,8 @@ class Launcher(unittest.TestCase):
     def read(self, text):   # a pack folder with this pack.tsv and its modules' code, as Pack.read reads it; the title line is checked here and dropped
         d = self.tmp / 'pack'; d.mkdir(exist_ok=True)
         for m in ('main', 'sdk'): (d / f'{m}.patched.bin').write_bytes(b'code')
-        (d / 'pack.tsv').write_text(text, encoding='utf-8')
-        r = subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.PackContractJvmTest', str(d)], capture_output=True, text=True)
+        (d / 'pack.tsv').write_text(text, encoding='utf-8', newline='')
+        r = javarun.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.PackContractJvmTest', str(d)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         out = r.stdout.splitlines()
         if out and out[0].startswith('refused '): return out
@@ -85,7 +86,7 @@ class Launcher(unittest.TestCase):
                          'a malformed row is skipped, the first of a module counts')
 
     def test_written_rows_read_back(self):   # what contract_rows writes is what the launcher reads
-        out = self.tmp / 'keys'; out.mkdir(exist_ok=True); (out / 'main.android.key').write_text(KEY + '\n')
+        out = self.tmp / 'keys'; out.mkdir(exist_ok=True); (out / 'main.android.key').write_text(KEY + '\n', encoding='utf-8', newline='')
         rows = pack_android.contract_rows(out, ['main'], out / 'shaders')
         self.assertEqual(self.read(OLD + ''.join(f'{k}\t{v}\n' for k, v in rows)), [f'chain {pack_android.vk_chain()}', 'packer 0123456789ab', f'rewrite_key main {KEY}'])
 
@@ -96,7 +97,7 @@ class Readers(unittest.TestCase):
         import importlib.util
         spec = importlib.util.spec_from_file_location('pack_origfill', REPO / 'peanuts/scripts/pack_origfill.py'); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
         d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, True)
-        (d / 'pack.tsv').write_text(OLD + f'rewrite_key\tmain\t{KEY}\nchain\tabc\n')
+        (d / 'pack.tsv').write_text(OLD + f'rewrite_key\tmain\t{KEY}\nchain\tabc\n', encoding='utf-8', newline='')
         self.assertIn(('chain', 'abc'), m.pack_rows(d)); self.assertIn(('title_id', '0100000000010000'), m.pack_rows(d))
         host = (REPO / 'dm/host/pack_modules.h').read_text(encoding='utf-8')
         self.assertIn('if (!strncmp(line, "modules\\t", 8))', host, 'the host takes the modules row by name')

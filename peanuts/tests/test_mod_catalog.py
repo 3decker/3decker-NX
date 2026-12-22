@@ -9,6 +9,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app'
@@ -49,7 +53,7 @@ class Tree(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         ports = Path(self.tmp.name) / f'dm/games/{MK}/mod_ports'
         ports.mkdir(parents=True)
-        (ports / 'ctgpdx.tsv').write_text('name\tCTGP Deluxe\n')
+        (ports / 'ctgpdx.tsv').write_text('name\tCTGP Deluxe\n', encoding='utf-8', newline='')
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -129,12 +133,12 @@ class Wiring(unittest.TestCase):
 
 
 def javac(test, d, srcs):
-    c = subprocess.run(['javac', '-nowarn', '-encoding', 'UTF-8', '-d', str(d)] + [str(s) for s in srcs], capture_output=True, text=True)
+    c = javarun.run(['javac', '-nowarn', '-encoding', 'UTF-8', '-d', str(d)] + [str(s) for s in srcs], capture_output=True, text=True)
     test.assertEqual(c.returncode, 0, c.stderr)
 
 
 def java(test, d, main, *args):
-    r = subprocess.run(['java', '-cp', str(d), main, *[str(a) for a in args]], capture_output=True, text=True, timeout=300)
+    r = javarun.run(['java', '-cp', str(d), main, *[str(a) for a in args]], capture_output=True, text=True, timeout=300)
     test.assertEqual(r.returncode, 0, r.stderr + r.stdout)
     return r.stdout.strip()
 
@@ -183,7 +187,7 @@ class ReleasedApps(unittest.TestCase):
             for path, code in (('android/content/Context.java', STUB_CONTEXT), ('dev/nxnative/android/BuildConfig.java', STUB_CONFIG), ('build/Old.java', OLD)):
                 p = src / path
                 p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text(code)
+                p.write_text(code, encoding='utf-8', newline='')
             javac(self, d / 'c', sorted(src.rglob('*.java')))
             _, text = kits.mod_make(REPO)
             (d / 'with.tsv').write_text(text, encoding='utf-8', newline='\n')

@@ -25,7 +25,7 @@ class Build(unittest.TestCase):
     def test_dotnet(self):
         with tempfile.TemporaryDirectory() as d:
             sub = ('dotnet',) if pb.WINDOWS else ('lib', 'dotnet')
-            f = Path(d, *sub, 'dotnet.exe' if pb.WINDOWS else 'dotnet'); f.parent.mkdir(parents=True); f.write_text('')
+            f = Path(d, *sub, 'dotnet.exe' if pb.WINDOWS else 'dotnet'); f.parent.mkdir(parents=True); f.write_text('', encoding='utf-8', newline='')
             e = pb.with_dotnet({'PATH': 'x'}, d)
             self.assertEqual(e['DOTNET_ROOT'], str(f.parent)); self.assertTrue(e['PATH'].startswith(str(f.parent)))
             self.assertEqual(pb.with_dotnet({'DOTNET_ROOT': 'mine'}, d)['DOTNET_ROOT'], 'mine')
@@ -39,13 +39,13 @@ class Build(unittest.TestCase):
                 pb.REPO = Path(d)
                 rows = {'0100000000000001': 'a\tromfs/x/glslc_capture/1.glslc\n', '0100000000000002': 'a\tromfs/x/ue_shaders/1.ushaderbytecode\n', '0100000000000003': 'a\tromfs/x.bfres\n'}
                 for app, row in rows.items():
-                    g = Path(d, 'dm', 'games', app); g.mkdir(parents=True); (g / 'shader_map.tsv').write_text(row)
+                    g = Path(d, 'dm', 'games', app); g.mkdir(parents=True); (g / 'shader_map.tsv').write_text(row, encoding='utf-8', newline='')
                 for app in ('0100000000000001', '0100000000000002'):
                     with self.assertRaises(SystemExit) as c: pb.check_device_steps(app, 'Game')
                     self.assertIn('Build in the Peanuts app', str(c.exception)); self.assertTrue(str(c.exception).startswith('[RED] '))
                 pb.check_device_steps('0100000000000003')   # no such rows
                 pb.check_device_steps('0100000000000004')   # no profile
-                caps = Path(d, 'caps'); caps.mkdir(); (caps / '1.glslc').write_text('x')
+                caps = Path(d, 'caps'); caps.mkdir(); (caps / '1.glslc').write_text('x', encoding='utf-8', newline='')
                 os.environ['DM_GLSLC_CAPTURE'] = str(caps)
                 pb.check_device_steps('0100000000000001')   # the files are given: not refused
         finally:
@@ -92,10 +92,10 @@ class Build(unittest.TestCase):
         try:
             with tempfile.TemporaryDirectory() as d:
                 pb.REPO = Path(d); g = Path(d, 'dm', 'games', '0100000000000007'); g.mkdir(parents=True)
-                (g / 'pc_build.tsv').write_text('# x\ndecode\toodel\ttypo\n')
+                (g / 'pc_build.tsv').write_text('# x\ndecode\toodel\ttypo\n', encoding='utf-8', newline='')
                 with self.assertRaises(SystemExit) as c: pb.pc_build('0100000000000007')
                 self.assertIn('decode row must be', str(c.exception))
-                (g / 'pc_build.tsv').write_text('# x\ndecode\trefuse\n')
+                (g / 'pc_build.tsv').write_text('# x\ndecode\trefuse\n', encoding='utf-8', newline='')
                 with self.assertRaises(SystemExit): pb.pc_build('0100000000000007')
         finally:
             pb.REPO = real
@@ -120,8 +120,8 @@ class Build(unittest.TestCase):
                 pb.REPO, pb.LINUX, pb.MAC, pb.build_unoodle, pb.build_nxaes = Path(d), linux, mac, lambda: unoodle, lambda: nxaes
                 os.environ.update(env or {})
                 for app, row in rows.items():
-                    g = Path(d, 'dm', 'games', app); g.mkdir(parents=True); (g / 'shader_map.tsv').write_text(row)
-                    if app in decode: (g / 'pc_build.tsv').write_text(f'# facts\ndecode\t{decode[app]}\tnote\n')
+                    g = Path(d, 'dm', 'games', app); g.mkdir(parents=True); (g / 'shader_map.tsv').write_text(row, encoding='utf-8', newline='')
+                    if app in decode: (g / 'pc_build.tsv').write_text(f'# facts\ndecode\t{decode[app]}\tnote\n', encoding='utf-8', newline='')
                     try: out[app] = pb.pc_decode(app, 'Game')
                     except SystemExit as e: out[app] = str(e)
         finally:
@@ -166,7 +166,7 @@ class Build(unittest.TestCase):
     def test_pc_decode_own_worker(self):
         """DM_OODLE_OOZ already set: that worker, for any game and on any system (the setting stays as it is); a path that is no file stops"""
         with tempfile.TemporaryDirectory() as d:
-            w = Path(d, 'unoodle'); w.write_text('')
+            w = Path(d, 'unoodle'); w.write_text('', encoding='utf-8', newline='')
             got = self.decode_case(self.ROWS, env={'DM_OODLE_OOZ': str(w)}, linux=False, unoodle=(None, 'x'))
             self.assertEqual(got['0100000000000001'], {})
             self.assertEqual(got['0100000000000004'], {'PYTHONPATH': '/w/pymod', 'DM_UE_DECODE': ''})
@@ -222,9 +222,9 @@ class Build(unittest.TestCase):
         def check(have, optional=()):
             with tempfile.TemporaryDirectory() as d:
                 prof, tmp = Path(d, 'profile'), Path(d, 'tmp'); prof.mkdir(); tmp.mkdir()
-                (prof / 'shader_map.tsv').write_text('package\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in ('k1', 'k2', 'k3')))
-                (tmp / 'shader_map.tsv').write_text('package\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in have))
-                if optional: (prof / 'shader_optional.tsv').write_text(''.join(f'{k}\t1.0.0\n' for k in optional))
+                (prof / 'shader_map.tsv').write_text('package\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in ('k1', 'k2', 'k3')), encoding='utf-8', newline='')
+                (tmp / 'shader_map.tsv').write_text('package\tindex\tstage\tdm_ctl_sha16\tsource\n' + ''.join(row(k) for k in have), encoding='utf-8', newline='')
+                if optional: (prof / 'shader_optional.tsv').write_text(''.join(f'{k}\t1.0.0\n' for k in optional), encoding='utf-8', newline='')
                 g = type('G', (), {'dir': prof, 'id': '0100000000000001'})()
                 with contextlib.redirect_stdout(io.StringIO()) as out: pa.ooz_split_checked('/w/unoodle', g, tmp)
                 return out.getvalue()
@@ -246,8 +246,8 @@ class Build(unittest.TestCase):
         Plan = namedtuple('Plan', 'name app version base_file update_file dlc_files')
         self.assertEqual(pb.icon_path(Path('/x/Game [0100][v1].nup')), Path('/x/Game [0100][v1].png'))
         with tempfile.TemporaryDirectory() as d:
-            base = Path(d, 'a.nsp'); base.write_text('x')
-            nup = Path(d, 'Game [0100][v1].nup'); nup.write_text('n')
+            base = Path(d, 'a.nsp'); base.write_text('x', encoding='utf-8', newline='')
+            nup = Path(d, 'Game [0100][v1].nup'); nup.write_text('n', encoding='utf-8', newline='')
             plan = Plan('Game', '0100', 1, base, None, [])
             calls = []
             def fail(cmd, dry, what, capture=False): calls.append(cmd); return 1, ''
@@ -270,7 +270,7 @@ class Build(unittest.TestCase):
                     pb.write_icon('imp', 'k', nup, plan, False, True)    # --force-nup: again
                     self.assertEqual(len(calls), n + 1)
                     # base fails, the update serves
-                    png.unlink(); upd = Path(d, 'u.nsp'); upd.write_text('u')
+                    png.unlink(); upd = Path(d, 'u.nsp'); upd.write_text('u', encoding='utf-8', newline='')
                     plan2 = plan._replace(update_file=upd)
                     def second(cmd, dry, what, capture=False):
                         if cmd[4] == str(base): return 1, ''
@@ -293,7 +293,7 @@ class Build(unittest.TestCase):
     def test_compressed_inputs(self):
         """.nsz and .xcz (issue #149): taken like .nsp and .xci; the probe's size line read; an uncompressed copy of the base chosen first; the space said"""
         with tempfile.TemporaryDirectory() as d:
-            for n in ('g.nsz', 'g.nsp', 'c.xcz', 'note.txt'): Path(d, n).write_text('x')
+            for n in ('g.nsz', 'g.nsp', 'c.xcz', 'note.txt'): Path(d, n).write_text('x', encoding='utf-8', newline='')
             mode, _, files = pb.classify([d])
             self.assertEqual((mode, sorted(f.name for f in files)), ('nsp', ['c.xcz', 'g.nsp', 'g.nsz']))
             self.assertEqual(pb.classify([str(Path(d, 'g.nsz'))])[2], [Path(d, 'g.nsz')])
@@ -334,7 +334,7 @@ class Build(unittest.TestCase):
 
 class Push(unittest.TestCase):
     def pack(self, d):
-        p = Path(d, TITLE + '-work', 'android-pack'); p.mkdir(parents=True); (p / 'pack.tsv').write_text(f'title_id\t{TITLE}\n')
+        p = Path(d, TITLE + '-work', 'android-pack'); p.mkdir(parents=True); (p / 'pack.tsv').write_text(f'title_id\t{TITLE}\n', encoding='utf-8', newline='')
         return p
 
     def dry(self, *argv):
@@ -372,7 +372,7 @@ class Push(unittest.TestCase):
     def test_nup_and_icon(self):
         with tempfile.TemporaryDirectory() as d:
             pack = self.pack(d)
-            nup = Path(d, f'Game [{TITLE}][v0].nup'); nup.write_text('n'); nup.with_suffix('.png').write_bytes(b'\x89PNG\r\n\x1a\n')
+            nup = Path(d, f'Game [{TITLE}][v0].nup'); nup.write_text('n', encoding='utf-8', newline=''); nup.with_suffix('.png').write_bytes(b'\x89PNG\r\n\x1a\n')
             cmds = self.dry(str(pack), '--game', str(nup), '--dest', '/sdcard/Peanut Roms/Game')
         self.assertTrue(any(c.startswith('adb -s S push ') and c.endswith(f"'/sdcard/Peanut Roms/Game/Game [{TITLE}][v0].nup.tmp'") for c in cmds), cmds)
         self.assertTrue(any(c.startswith('adb -s S push ') and c.endswith(f"'/sdcard/Peanut Roms/Game/Game [{TITLE}][v0].png'") for c in cmds), cmds)

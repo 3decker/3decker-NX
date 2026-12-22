@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android/BananaGrid.java'
@@ -19,14 +20,14 @@ class Grid(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='bananagrid_'))
-        subprocess.run(['javac', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
+        javarun.run(['javac', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.BananaGridJvmTest', *map(str, args)], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.BananaGridJvmTest', *map(str, args)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.split()
 
@@ -59,7 +60,7 @@ class Grid(unittest.TestCase):
             self.assertEqual(self.hit(x, y, wx, wy), ['3', '-2'])
 
     def test_view_pops_through_the_grid(self):
-        text = VIEW.read_text()
+        text = VIEW.read_text(encoding='utf-8')
         self.assertIn('BananaGrid.hit(', text)
         self.assertIn('RESPAWN_MS = 5000', text)
 

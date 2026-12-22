@@ -206,7 +206,7 @@ def gradle_accepts(data: bytes) -> bool:
 class PsoLearnFormatTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_pntpgrp3_c_logic(self):
-        source = (ROOT / 'dm/gfx/vk_android/vka_pso.c').read_text()
+        source = (ROOT / 'dm/gfx/vk_android/vka_pso.c').read_text(encoding='utf-8')
         p_prec = source.index('static uint64_t prec_hash(')
         p_lrec = source.index('static uint64_t lrec_hash(', p_prec)
         p_parse = source.index('static size_t plearn_parse(', p_lrec)
@@ -226,13 +226,13 @@ class PsoLearnFormatTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='peanuts-learn-fmt-') as td:
             path = Path(td)
             src, exe = path / 'test.c', path / 'test'
-            src.write_text(c_src)
+            src.write_text(c_src, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-pthread', '-fsanitize=address,undefined', str(src), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], cwd=td, check=True)
 
     def test_build_gradle_vk_programs_validation(self):
-        gradle = (ROOT / 'android/app/build.gradle').read_text()
+        gradle = (ROOT / 'android/app/build.gradle').read_text(encoding='utf-8')
         self.assertIn("PNTPGRP3", gradle)
         self.assertIn("144L", gradle)
         self.assertTrue(gradle_accepts(b'\0' * 64))

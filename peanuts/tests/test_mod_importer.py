@@ -7,6 +7,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 SRCS = [
@@ -181,8 +185,8 @@ public final class ModImporterTest {
         System.out.println("ok: " + r.modName + " " + r.kind);
     }
 }
-''');
-        subprocess.run(['javac', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner)], check=True)
+''', encoding='utf-8', newline='');
+        javarun.run(['javac', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner)], check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -197,9 +201,9 @@ public final class ModImporterTest {
         extra = []
         if recipe is not None:
             f = self.root / ('recipe_%s.tsv' % self.staging.name)
-            f.write_text(recipe, encoding='utf-8')
+            f.write_text(recipe, encoding='utf-8', newline='')
             extra = [str(f)] + ([str(game_romfs)] if game_romfs else [])
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest',
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest',
                              str(self.staging), str(self.mods_root), self.title, name] + extra,
                             check=True, capture_output=True, text=True)
         return r.stdout.strip()
@@ -304,8 +308,8 @@ public final class ModImporterTest {
             p = home / name / 'sdcard' / rel
             p.parent.mkdir(parents=True)
             p.write_bytes(b'x')
-            (home / name / 'mod.json').write_text('{"name": "%s"}' % name)
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest', '--misplaced', str(self.mods_root), self.title],
+            (home / name / 'mod.json').write_text('{"name": "%s"}' % name, encoding='utf-8', newline='')
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest', '--misplaced', str(self.mods_root), self.title],
                            check=True, capture_output=True, text=True)
         self.assertEqual(sorted(r.stdout.split('\n')[:-1]), ['Cobalt false', 'Picked true', 'Wrapped true'])
 
@@ -437,10 +441,10 @@ public final class ModImporterTest {
         p = self.mods_root / name / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(b'x')
-        (self.mods_root / name / 'mod.json').write_text('{"name": "%s", "enabled": true, "kind": "%s"}' % (name, kind))
+        (self.mods_root / name / 'mod.json').write_text('{"name": "%s", "enabled": true, "kind": "%s"}' % (name, kind), encoding='utf-8', newline='')
 
     def listed(self, mode):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest', mode, str(self.mods_root), self.title],
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest', mode, str(self.mods_root), self.title],
                            check=True, capture_output=True, text=True)
         return sorted(r.stdout.split('\n')[:-1])
 
@@ -459,7 +463,7 @@ public final class ModImporterTest {
         staging2 = Path(tempfile.mkdtemp(dir=self.root, prefix='staging2_'))
         (staging2 / 'romfs').mkdir()
         (staging2 / 'romfs' / 'b.bin').write_bytes(b'y')
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest',
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest',
                              str(staging2), str(self.mods_root), self.title, 'Dupe'],
                             check=True, capture_output=True, text=True)
         self.assertEqual(r.stdout.strip(), 'ok: Dupe (2) files')
@@ -639,7 +643,7 @@ move	romfs/Audio/pBGM_CT_09_N.bfstm	romfs/Audio/pBGM_SlotZ_N.bfstm
 
     def test_the_shipped_ports_parse(self):
         recipes = sorted(str(p) for p in (REPO / 'dm/games').glob('*/mod_ports/*.tsv'))
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest', '--parse'] + recipes,
+        r = javarun.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModImporterTest', '--parse'] + recipes,
                            check=True, capture_output=True, text=True)
         self.assertEqual(r.stdout.strip(), 'parsed %d' % len(recipes))
 
@@ -652,10 +656,10 @@ class PortFormats(unittest.TestCase):
             d = Path(t)
             srcs = [s for s in SRCS if s.name in ('ModPort.java', 'Sarc.java', 'Msbt.java', 'Bntx.java', 'Bflan.java', 'Bflyt.java')]
             test = REPO / 'android/app/src/jvmtest/java/dev/peanuts/mods/ModPortJvmTest.java'
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in srcs] + [str(test)],
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in srcs] + [str(test)],
                            check=True, capture_output=True, text=True)
             (d / 'work').mkdir()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.mods.ModPortJvmTest', str(d / 'work')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.mods.ModPortJvmTest', str(d / 'work')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

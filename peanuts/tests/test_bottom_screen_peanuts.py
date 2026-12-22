@@ -11,6 +11,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 UI = REPO / 'android/app/src/main/java/dev/peanuts/ui'
@@ -26,8 +30,8 @@ def read(p):
 class Tap(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='bgtap_') as t:
-            subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'BackgroundTap.java'), str(TEST)], check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.BackgroundTapJvmTest'], capture_output=True, text=True)
+            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'BackgroundTap.java'), str(TEST)], check=True)
+            r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.BackgroundTapJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

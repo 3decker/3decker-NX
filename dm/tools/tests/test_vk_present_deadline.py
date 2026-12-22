@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class PresentDeadline(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_post_submit_deadline_and_error_paths(self):
-        source = (ROOT / 'dm/gfx/vk_android/vka_present.c').read_text()
+        source = (ROOT / 'dm/gfx/vk_android/vka_present.c').read_text(encoding='utf-8')
         timing_at = source.index('uint64_t want = 0, period =', source.index('static int present_one('))
         timing_end = source.index('// The frame done on the GPU', timing_at) if timing_at < source.index('// The frame done on the GPU') else 0
         submit_at = source.index('void vka_qhold_add(int k, uint64_t ns); uint64_t th0 = now_ns();')
@@ -107,7 +107,7 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as td:
             src, exe = Path(td) / 'present.c', Path(td) / 'present'
-            src.write_text(preamble + body + cases)
+            src.write_text(preamble + body + cases, encoding='utf-8', newline='')
             compiled = subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-I', str(ROOT), str(src), '-o', str(exe)], capture_output=True, text=True)
             self.assertEqual(compiled.returncode, 0, compiled.stderr)
             ran = subprocess.run([str(exe)], capture_output=True, text=True)

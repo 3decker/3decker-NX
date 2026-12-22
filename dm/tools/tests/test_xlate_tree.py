@@ -63,7 +63,7 @@ class CheckLib(unittest.TestCase):
     def test_lock_is_this_trees(self):   # the phone also compares the lock's xlate_source with Program.cs: a stale lock is caught here too
         with tempfile.TemporaryDirectory(prefix='xlate_tree_') as d:
             lock = os.path.join(d, 'dmsh_chain.lock')
-            Path(lock).write_text(''.join(l if not l.startswith('xlate_source\t') else 'xlate_source\t0000000000000000\n' for l in Path(dmsh_chain.LOCK).read_text().splitlines(True)))
+            Path(lock).write_text(''.join(l if not l.startswith('xlate_source\t') else 'xlate_source\t0000000000000000\n' for l in Path(dmsh_chain.LOCK).read_text(encoding='utf-8').splitlines(True)), encoding='utf-8', newline='')
             p = os.path.join(d, 'libdmsh_xlate.so')
             Path(p).write_bytes(lib(xlate_tree.sha()))
             old = dmsh_chain.LOCK

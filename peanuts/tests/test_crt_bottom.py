@@ -23,8 +23,8 @@ def pad(t, n):
 
 class Looks(unittest.TestCase):
     def test_same_table_as_the_present(self):
-        c = re.search(r'static const float looks\[(\d+)\]\[(\d+)\] = \{(.*?)\};', PRESENT.read_text(), re.S)
-        j = re.search(r'static final float\[\]\[\] LOOKS = \{(.*?)\};', CRT_JAVA.read_text(), re.S)
+        c = re.search(r'static const float looks\[(\d+)\]\[(\d+)\] = \{(.*?)\};', PRESENT.read_text(encoding='utf-8'), re.S)
+        j = re.search(r'static final float\[\]\[\] LOOKS = \{(.*?)\};', CRT_JAVA.read_text(encoding='utf-8'), re.S)
         self.assertIsNotNone(c, 'vka_present.c has no looks table')
         self.assertIsNotNone(j, 'CompanionCrt has no LOOKS table')
         n, w = int(c.group(1)), int(c.group(2))
@@ -32,21 +32,21 @@ class Looks(unittest.TestCase):
         self.assertEqual(len(rows(j.group(1))), n)
 
     def test_one_look_per_choice(self):
-        modes = re.search(r'static final String\[\] MODES = \{(.*?)\};', FILTER.read_text(), re.S).group(1)
-        j = re.search(r'static final float\[\]\[\] LOOKS = \{(.*?)\};', CRT_JAVA.read_text(), re.S).group(1)
+        modes = re.search(r'static final String\[\] MODES = \{(.*?)\};', FILTER.read_text(encoding='utf-8'), re.S).group(1)
+        j = re.search(r'static final float\[\]\[\] LOOKS = \{(.*?)\};', CRT_JAVA.read_text(encoding='utf-8'), re.S).group(1)
         self.assertEqual(len(re.findall(r'"[^"]*"', modes)), len(rows(j)))
 
     def test_shader_constants_match(self):
         # The numbers the looks' math uses (beam widths, dot gamma, LCD3x brightening) appear in both shaders
-        agsl = CRT_JAVA.read_text()
-        frag = FRAG.read_text()
+        agsl = CRT_JAVA.read_text(encoding='utf-8')
+        frag = FRAG.read_text(encoding='utf-8')
         for k in ['0.22, 0.42', 'beam * 1.25', 'mk * 2.0 + 0.25', '0.35', '-2.4', '1.05, 0.95', '1.2 * mid', '0.65', '16.0 + sin(a.y)) / 17.0',
                   '4.0 + sin(a.x', '0.5 - 2.0 / 3.0, 0.5 - 4.0 / 3.0', '6.2831853', '1.0 + k']:
             self.assertIn(k, agsl, k)
             self.assertIn(k.replace('1.0 + k', '1.0 + pc.k'), frag, k)
 
     def test_page_follows_the_setting(self):
-        p = PAGE.read_text()
+        p = PAGE.read_text(encoding='utf-8')
         self.assertIn('CrtBridge.bottomMode', p)
         self.assertIn('crtKey = null', p)   # a layout change sets the look again (the picture's place moved)
         self.assertIn('image == null', p)   # the SurfaceView page beside the game is left alone

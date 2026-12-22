@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -28,10 +29,10 @@ class ReportFormJvm(unittest.TestCase):
     def run_java(self, *args):
         with tempfile.TemporaryDirectory() as t:
             t = pathlib.Path(t)
-            r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(t), str(SRC / 'ReportForm.java'), str(TEST)],
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(t), str(SRC / 'ReportForm.java'), str(TEST)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-cp', str(t), 'dev.nxnative.android.ReportFormJvmTest', *args],
+            r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-cp', str(t), 'dev.nxnative.android.ReportFormJvmTest', *args],
                                capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             return r.stdout

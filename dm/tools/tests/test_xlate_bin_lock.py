@@ -17,7 +17,7 @@ class XlateBinLock(unittest.TestCase):
         # PEANUTS: verify the same tool directory the desktop packer selected.
         directory = prepare_pc_translator.resolve().parent
         lock = ROOT / 'dm/gfx/tools/dmsh_chain.lock'
-        want = dict(line.split('\t', 1) for line in lock.read_text().splitlines() if line and not line.startswith('#'))
+        want = dict(line.split('\t', 1) for line in lock.read_text(encoding='utf-8').splitlines() if line and not line.startswith('#'))
         for name in ('dmsh_xlate.dll', 'Ryujinx.Graphics.Shader.dll', 'Ryujinx.Common.dll'):
             with self.subTest(dll=name):
                 self.assertEqual(hashlib.sha256((directory / name).read_bytes()).hexdigest()[:16], want[name])
@@ -27,7 +27,7 @@ class XlateBinLock(unittest.TestCase):
     def test_bundled_dlls_are_the_locked_ones(self):
         directory = ROOT / 'dm/gfx/tools/dmsh_xlate_bin'
         lock = ROOT / 'dm/gfx/tools/dmsh_chain.lock'
-        want = dict(line.split('\t', 1) for line in lock.read_text().splitlines() if line and not line.startswith('#'))
+        want = dict(line.split('\t', 1) for line in lock.read_text(encoding='utf-8').splitlines() if line and not line.startswith('#'))
         for name in ('dmsh_xlate.dll', 'Ryujinx.Graphics.Shader.dll', 'Ryujinx.Common.dll'):
             with self.subTest(dll=name):
                 self.assertEqual(hashlib.sha256((directory / name).read_bytes()).hexdigest()[:16], want[name])

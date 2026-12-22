@@ -91,7 +91,7 @@ class UeMallocRow(unittest.TestCase):
     def test_parser_and_bounds(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, exe = pathlib.Path(tmp, 'row.c'), pathlib.Path(tmp, 'row')
-            src.write_text(SOURCE)
+            src.write_text(SOURCE, encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined,address', '-fno-sanitize-recover=all',
                             '-I', str(ROOT / 'dm/host'), str(src), '-o', str(exe)], check=True)
             r = subprocess.run([str(exe)], capture_output=True, text=True)

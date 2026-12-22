@@ -7,6 +7,10 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.append(str(_Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 MAIN = REPO / 'android/app/src/main/java'
@@ -52,16 +56,16 @@ class OtherPrograms(unittest.TestCase):
             root = Path(tmp)
             classes = root / 'classes'
             classes.mkdir()
-            (root / 'BuildConfig.java').write_text(BUILD_CONFIG_STUB, encoding='utf-8')
-            (root / 'ProgramsJvmTest.java').write_text(RUNNER, encoding='utf-8')
+            (root / 'BuildConfig.java').write_text(BUILD_CONFIG_STUB, encoding='utf-8', newline='')
+            (root / 'ProgramsJvmTest.java').write_text(RUNNER, encoding='utf-8', newline='')
             (root / 'Importer.java').write_text('package dev.peanuts.build;\nfinal class Importer {\n    static final String CLASS = "dev.peanuts.importer.Native";\n'
-                                                '    static String lastError() { return ""; }\n}\n', encoding='utf-8')
+                                                '    static String lastError() { return ""; }\n}\n', encoding='utf-8', newline='')
             srcs = [BUILD / 'Compressed.java', BUILD / 'NspDirect.java',
                     *(UP / f'{n}.java' for n in ('Nup', 'Lz4b', 'Nsp', 'Zstd', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs')),
                     root / 'BuildConfig.java', root / 'ProgramsJvmTest.java', root / 'Importer.java']
-            c = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(classes), *map(str, srcs)], capture_output=True, text=True)
+            c = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(classes), *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
-            r = subprocess.run(['java', '-cp', str(classes), 'dev.nxnative.android.ProgramsJvmTest'], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(classes), 'dev.nxnative.android.ProgramsJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             out = dict(line.split('=', 1) for line in r.stdout.split())
             self.assertEqual(out['sonic'], '01005EA01C0FC001', 'program 0 of a game with another program: a .nup')

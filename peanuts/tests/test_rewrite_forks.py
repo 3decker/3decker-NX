@@ -164,7 +164,7 @@ class Worker(unittest.TestCase):
 
     def run_tool(self, script, stop_after=None, progress=None):
         """pn_rewrite_worker on script in a thread of its own, stopped after stop_after s as the packer stops it → (how it ended, its seconds after the stop)"""
-        (self.d / 'tool.py').write_text(script)
+        (self.d / 'tool.py').write_text(script, encoding='utf-8', newline='')
         got = {}
 
         def tool():
@@ -189,7 +189,7 @@ class Worker(unittest.TestCase):
     def test_its_output_and_exit_code(self):
         end, _ = self.run_tool('import sys\nprint("progress 1 2 spin", flush=True)\nprint("done")\nsys.exit(3)\n', progress=(100, 200))
         self.assertEqual(end, 3)
-        self.assertEqual((self.d / 'tool.log').read_text().splitlines(), ['progress 1 2 spin', 'done'])
+        self.assertEqual((self.d / 'tool.log').read_text(encoding='utf-8').splitlines(), ['progress 1 2 spin', 'done'])
 
     # patch_nso.py's second pass (#177: DM_PATCH_FRONT when the patch area does not fit before the base) asks for a rerun with sys.exit({'rerun_env': ...})
     # only where DM_IN_PROCESS is set, and exec is refused in the worker as in the app's process: the worker lost it (found in review, DAVE THE DIVER)
@@ -202,7 +202,7 @@ class Worker(unittest.TestCase):
     def test_a_tool_that_asks_for_a_rerun_runs_again_with_its_variables(self):
         end, _ = self.run_tool(self.RERUN)
         self.assertEqual(end, 0)
-        text = (self.d / 'tool.log').read_text()
+        text = (self.d / 'tool.log').read_text(encoding='utf-8')
         self.assertIn('first pass', text, 'the rerun appends to the first run\'s log')
         self.assertIn('second pass 0x1d0000 2', text)
         self.assertNotIn('DM_PATCH_FRONT', os.environ)
@@ -211,7 +211,7 @@ class Worker(unittest.TestCase):
     def test_a_tool_that_asks_again_for_the_same_fails(self):
         end, _ = self.run_tool("import sys\nprint('asks', flush=True)\nsys.exit({'rerun_env': {'X': '1'}})\n")
         self.assertEqual(end, 1)
-        self.assertEqual((self.d / 'tool.log').read_text().count('asks'), 2, 'run once again, then failed')
+        self.assertEqual((self.d / 'tool.log').read_text(encoding='utf-8').count('asks'), 2, 'run once again, then failed')
 
     def test_only_the_boot_asks_for_a_rerun(self):
         # the tool's own exit 75 is its exit code, and a line like the boot's from a tool that ends otherwise is only output

@@ -64,9 +64,9 @@ class GameLevels(unittest.TestCase):
         sys.path.insert(0, str(REPO / 'dm/tools'))
         import docs_patches
         with tempfile.TemporaryDirectory() as d:
-            Path(d, 'patches.py').write_text("BINDING = [{'what': 'a', 'purpose': 'race'}]\nCUTS = {}\n")
-            Path(d, 'patches.tsv').write_text("format\t1\nbinding\twhat=b\tnow=build\tgoal=game\tpurpose=frame rate\twhy=c\n")
-            Path(d, 'game.tsv').write_text("option\tDM_X\tLabel\tText.\trestart\noption\tNOT_DM\tL\tT.\nrecommend\tany\tpso_async=off\tupscaler=fsr1\n")
+            Path(d, 'patches.py').write_text("BINDING = [{'what': 'a', 'purpose': 'race'}]\nCUTS = {}\n", encoding='utf-8', newline='')
+            Path(d, 'patches.tsv').write_text("format\t1\nbinding\twhat=b\tnow=build\tgoal=game\tpurpose=frame rate\twhy=c\n", encoding='utf-8', newline='')
+            Path(d, 'game.tsv').write_text("option\tDM_X\tLabel\tText.\trestart\noption\tNOT_DM\tL\tT.\nrecommend\tany\tpso_async=off\tupscaler=fsr1\n", encoding='utf-8', newline='')
             self.assertEqual(docs_patches.binding_whats(d), ['a', 'b'])
             self.assertEqual(docs_patches.profile_option_rows(d), ['DM_X', 'pso_async=off'])
             g = Path(d, 'dm/games/0100ABCD00010000'); g.mkdir(parents=True)
@@ -85,8 +85,8 @@ class GameLevels(unittest.TestCase):
         tid = '0100ABCD00010000'
         with tempfile.TemporaryDirectory() as d:
             g = Path(d, 'dm/games', tid); g.mkdir(parents=True)
-            Path(g, 'game.tsv').write_text("option\tDM_X\tLabel\tText.\trestart\n")
-            Path(g, 'patches.tsv').write_text("format\t1\nbinding\twhat=a\tnow=build\tgoal=game\tpurpose=race\twhy=c\n")
+            Path(g, 'game.tsv').write_text("option\tDM_X\tLabel\tText.\trestart\n", encoding='utf-8', newline='')
+            Path(g, 'patches.tsv').write_text("format\t1\nbinding\twhat=a\tnow=build\tgoal=game\tpurpose=race\twhy=c\n", encoding='utf-8', newline='')
             def errs(patch, option={'class': 'choice', 'what': 'w', 'why': 'y'}):
                 with mock.patch.object(docs_patches, 'PATCH_LEDGER', [(tid, 'a', patch)]), mock.patch.object(docs_patches, 'OPTION_LEDGER', [(tid, 'DM_X', option)]):
                     return [e for e in docs_patches.ledger_errors(d) if tid in e]

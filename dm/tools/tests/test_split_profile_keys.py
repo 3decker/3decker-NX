@@ -24,7 +24,7 @@ def probe(game, games_dir=None):
 class ShaderGroupsOptional(unittest.TestCase):
     def profile(self, d, tid, extra=''):
         p = Path(d) / tid; p.mkdir()
-        (p / 'game.tsv').write_text(f'title_id\t{tid}\nname\tFixture\nshader_note\tno NVN shaders: a fixture\nshader_versions\tv0\n{extra}', encoding='utf-8')
+        (p / 'game.tsv').write_text(f'title_id\t{tid}\nname\tFixture\nshader_note\tno NVN shaders: a fixture\nshader_versions\tv0\n{extra}', encoding='utf-8', newline='')
 
     def test_without_shader_groups(self):
         with tempfile.TemporaryDirectory() as d:

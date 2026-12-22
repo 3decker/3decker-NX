@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class CompileTrace(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_driver_boundary_and_fpcr(self):
-        source = (ROOT / 'dm/gfx/vk_android/vka_dev.c').read_text()
+        source = (ROOT / 'dm/gfx/vk_android/vka_dev.c').read_text(encoding='utf-8')
         start = source.index('static int g_compile_trace;')
         wrappers = source[start:source.index('// PEANUTS end', start)]
         harness = r'''
@@ -71,7 +71,7 @@ int main(void) {
 '''.replace('WRAPPERS', wrappers)
         with tempfile.TemporaryDirectory(prefix='vk-compile-trace-') as td:
             src, exe = Path(td) / 'trace.c', Path(td) / 'trace'
-            src.write_text(harness)
+            src.write_text(harness, encoding='utf-8', newline='')
             compiled = subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror',
                                        '-I', str(ROOT / 'dm/third_party/vulkan-headers/include'),
                                        str(src), '-o', str(exe)], capture_output=True, text=True)

@@ -34,11 +34,11 @@ class Base(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp()).resolve(); self.addCleanup(shutil.rmtree, self.tmp)
         self.src = self.tmp / 'games' / f'{TID:016X}'; self.src.mkdir(parents=True)
         (self.src / 'game.tsv').write_text('\n'.join([f'title_id\t{TID:016X}', f'program_id\t{TID:016X}', 'name\tTest Game', 'modules\tmain', 'app_category\tpublic.app-category.games',
-                                                      'romfs_marker\ta/b', f'build\tv0\t1.0.0\tmain={BID}', 'package\tv0', 'shader_versions\tv0']) + '\n')
-        (self.src / 'shader_map.tsv').write_text('# registered\npkg.bin\t0\tvertex\tregistered\tx\n')
-        (self.src / 'shader_facts_manual.tsv').write_text('k\t{"manual": 1}\n')
-        (self.src / 'pso_manifest.tsv').write_text('S\tk\tvertex\n')
-        (self.src / 'dmsh_chain.h').write_text('#define DMSH_CHAIN "old"\n')
+                                                      'romfs_marker\ta/b', f'build\tv0\t1.0.0\tmain={BID}', 'package\tv0', 'shader_versions\tv0']) + '\n', encoding='utf-8', newline='')
+        (self.src / 'shader_map.tsv').write_text('# registered\npkg.bin\t0\tvertex\tregistered\tx\n', encoding='utf-8', newline='')
+        (self.src / 'shader_facts_manual.tsv').write_text('k\t{"manual": 1}\n', encoding='utf-8', newline='')
+        (self.src / 'pso_manifest.tsv').write_text('S\tk\tvertex\n', encoding='utf-8', newline='')
+        (self.src / 'dmsh_chain.h').write_text('#define DMSH_CHAIN "old"\n', encoding='utf-8', newline='')
         self.ex = self.tmp / 'extract/v65536'; nso(self.ex / 'ExeFS/main', BID2); control(self.ex / 'control.nacp', '1.1.0')
         (self.ex / 'RomFS').mkdir(); (self.ex / 'RomFS/a.bin').write_bytes(b'romfs')
         self.pdir = self.tmp / 'derived' / f'{TID:016X}'
@@ -56,11 +56,11 @@ class Base(unittest.TestCase):
 class DeriveProfile(Base):
     def later_stages(self):   # what refine_after_rewrite and the shader split write into the derived profile
         nsp.set_keys(game.Game(self.pdir), {'mem_used': ('0x4800000', 'rewritten modules')}, 'After the rewrite')
-        (self.pdir / 'shader_map.tsv').write_text('# split\npkg.bin\t0\tvertex\tderived\tx\n')
+        (self.pdir / 'shader_map.tsv').write_text('# split\npkg.bin\t0\tvertex\tderived\tx\n', encoding='utf-8', newline='')
 
     def assert_kept(self):
         self.assertEqual(game.Game(self.pdir).get('mem_used'), '0x4800000')
-        self.assertIn('derived', (self.pdir / 'shader_map.tsv').read_text())
+        self.assertIn('derived', (self.pdir / 'shader_map.tsv').read_text(encoding='utf-8'))
 
     def assert_fresh(self):
         self.assertNotIn('mem_used', [k for k, _ in game.Game(self.pdir).rows])
@@ -76,10 +76,10 @@ class DeriveProfile(Base):
 
     def test_changed_inputs_derive_again(self):
         changes = {
-            'source game.tsv': lambda: (self.src / 'game.tsv').write_text((self.src / 'game.tsv').read_text() + 'pad_layout\tfull\n'),
-            'source manual table': lambda: (self.src / 'shader_facts_manual.tsv').write_text('k\t{"manual": 2}\n'),
-            'source chain header': lambda: (self.src / 'dmsh_chain.h').write_text('#define DMSH_CHAIN "new"\n'),
-            'new source file': lambda: (self.src / 'bf_want.tsv').write_text('# new\n'),
+            'source game.tsv': lambda: (self.src / 'game.tsv').write_text((self.src / 'game.tsv').read_text(encoding='utf-8') + 'pad_layout\tfull\n', encoding='utf-8', newline=''),
+            'source manual table': lambda: (self.src / 'shader_facts_manual.tsv').write_text('k\t{"manual": 2}\n', encoding='utf-8', newline=''),
+            'source chain header': lambda: (self.src / 'dmsh_chain.h').write_text('#define DMSH_CHAIN "new"\n', encoding='utf-8', newline=''),
+            'new source file': lambda: (self.src / 'bf_want.tsv').write_text('# new\n', encoding='utf-8', newline=''),
             'main build': lambda: nso(self.ex / 'ExeFS/main', 'ef' * 16),
             'display version': lambda: control(self.ex / 'control.nacp', '1.2.0'),
         }
@@ -105,13 +105,13 @@ class DeriveProfile(Base):
         self.assertFalse((self.pdir / 'pso_manifest.tsv').exists()); self.assert_fresh()
 
     def test_edited_copy_is_kept_until_inputs_change(self):   # the stored digest is of the inputs, not of the derived files
-        self.derive(); (self.pdir / 'pso_manifest.tsv').write_text('S\tk2\tpixel\n'); self.derive()
-        self.assertEqual((self.pdir / 'pso_manifest.tsv').read_text(), 'S\tk2\tpixel\n')
+        self.derive(); (self.pdir / 'pso_manifest.tsv').write_text('S\tk2\tpixel\n', encoding='utf-8', newline=''); self.derive()
+        self.assertEqual((self.pdir / 'pso_manifest.tsv').read_text(encoding='utf-8'), 'S\tk2\tpixel\n')
 
     def test_shader_only_derivation_preserves_builds_and_registered_patch_file(self):
         source = self.src / 'game.tsv'
-        source.write_text(source.read_text() + f'build\tv65536\t1.1.0\tmain={BID2}\nshader_versions\tv0 v65536\n')
-        patch = self.src / 'patches.py'; patch.write_text(f'CUTS = {{"{BID}": []}}\n')
+        source.write_text(source.read_text(encoding='utf-8') + f'build\tv65536\t1.1.0\tmain={BID2}\nshader_versions\tv0 v65536\n', encoding='utf-8', newline='')
+        patch = self.src / 'patches.py'; patch.write_text(f'CUTS = {{"{BID}": []}}\n', encoding='utf-8', newline='')
         g = game.Game(self.src)
         nsp.derive_profile(g, self.pdir, 'v65536', self.ex, ['main'], shader_only=True)
         derived = game.Game(self.pdir)
@@ -119,41 +119,41 @@ class DeriveProfile(Base):
         self.assertEqual(derived.builds(), g.builds())
         self.assertTrue((self.pdir / 'patches.py').is_symlink())
         self.assertEqual((self.pdir / 'patches.py').resolve(), patch.resolve())
-        derived.table('shader_map.tsv').write_text('generated DLC shader rows\n')
+        derived.table('shader_map.tsv').write_text('generated DLC shader rows\n', encoding='utf-8', newline='')
         nsp.derive_profile(g, self.pdir, 'v65536', self.ex, ['main'], shader_only=True)
-        self.assertEqual(derived.table('shader_map.tsv').read_text(), 'generated DLC shader rows\n')
+        self.assertEqual(derived.table('shader_map.tsv').read_text(encoding='utf-8'), 'generated DLC shader rows\n')
 
     def test_derived_main_without_frame_step_stubs_keeps_the_games_step(self):
-        source = self.src / 'game.tsv'; source.write_text(source.read_text() + 'fps_target\t60\n')
-        (self.src / 'patches.py').write_text(f'def frame_step(ctx): pass\nFRAME_STEP = {{"{BID}": frame_step}}\n')   # stubs for the registered main only, never run
+        source = self.src / 'game.tsv'; source.write_text(source.read_text(encoding='utf-8') + 'fps_target\t60\n', encoding='utf-8', newline='')
+        (self.src / 'patches.py').write_text(f'def frame_step(ctx): pass\nFRAME_STEP = {{"{BID}": frame_step}}\n', encoding='utf-8', newline='')   # stubs for the registered main only, never run
         self.derive()
         self.assertEqual(game.Game(self.pdir).get('fps_target'), '0')
-        self.assertIn('frame step stubs for other builds only', (self.pdir / 'game.tsv').read_text())
-        (self.src / 'patches.py').write_text(f'FRAME_STEP = {{"{BID}": 1, "{BID2}": 2}}\n')   # the derived main has stubs too
+        self.assertIn('frame step stubs for other builds only', (self.pdir / 'game.tsv').read_text(encoding='utf-8'))
+        (self.src / 'patches.py').write_text(f'FRAME_STEP = {{"{BID}": 1, "{BID2}": 2}}\n', encoding='utf-8', newline='')   # the derived main has stubs too
         self.derive(); self.assertEqual(game.Game(self.pdir).get('fps_target'), '60')
-        (self.src / 'patches.py').write_text('CUTS = {}\n'); self.derive()   # no frame step in the profile
+        (self.src / 'patches.py').write_text('CUTS = {}\n', encoding='utf-8', newline=''); self.derive()   # no frame step in the profile
         self.assertEqual(game.Game(self.pdir).get('fps_target'), '60')
-        (self.src / 'patches.py').write_text(f'FRAME_STEP = {{"{BID}": 1}}\n'); self.derive()
+        (self.src / 'patches.py').write_text(f'FRAME_STEP = {{"{BID}": 1}}\n', encoding='utf-8', newline=''); self.derive()
         nsp.derive_profile(game.Game(self.src), self.pdir, 'v65536', self.ex, ['main'], shader_only=True)   # shader tables only: the settings stay
         self.assertEqual(game.Game(self.pdir).get('fps_target'), '60')
 
     def test_missing_corrupt_and_duplicate_override_rows_derive_again(self):
         for change in ('missing', 'corrupt', 'override', 'indented override', 'truncated'):
             with self.subTest(change):
-                self.derive(); p = self.pdir / 'game.tsv'; original = p.read_text()
+                self.derive(); p = self.pdir / 'game.tsv'; original = p.read_text(encoding='utf-8')
                 if change == 'missing': broken = original.replace('romfs_marker\ta/b\n', '')
                 elif change == 'corrupt': broken = original.replace('romfs_marker\ta/b', 'romfs_marker\tx/y')
                 elif change == 'override': broken = 'romfs_marker\tx/y\n' + original
                 elif change == 'indented override': broken = ' romfs_marker\tx/y\n' + original
                 else: broken = original[:original.index('romfs_marker')]
-                p.write_text(broken)
+                p.write_text(broken, encoding='utf-8', newline='')
                 self.derive()
-                self.assertEqual(p.read_text(), original)
+                self.assertEqual(p.read_text(encoding='utf-8'), original)
 
     def test_repeated_source_rows_and_computed_additions_are_kept(self):
-        p = self.src / 'game.tsv'; p.write_text(p.read_text() + 'extra\tone\nextra\tone\n')
+        p = self.src / 'game.tsv'; p.write_text(p.read_text(encoding='utf-8') + 'extra\tone\nextra\tone\n', encoding='utf-8', newline='')
         self.derive(); self.later_stages(); self.derive(); self.assert_kept()
-        p = self.pdir / 'game.tsv'; p.write_text(p.read_text().replace('extra\tone\n', '', 1))
+        p = self.pdir / 'game.tsv'; p.write_text(p.read_text(encoding='utf-8').replace('extra\tone\n', '', 1), encoding='utf-8', newline='')
         self.derive()
         self.assertEqual(game.Game(self.pdir).values('extra'), [['one'], ['one']])
 
@@ -174,7 +174,7 @@ class DeriveProfile(Base):
                     self.assertEqual(g.table('game.tsv').read_bytes(), before)
 
     def test_explicit_mem_used_without_registered_profile_is_kept(self):
-        self.derive(); p = self.pdir / 'game.tsv'; p.write_text(p.read_text() + 'mem_used\t0x5800000\n')
+        self.derive(); p = self.pdir / 'game.tsv'; p.write_text(p.read_text(encoding='utf-8') + 'mem_used\t0x5800000\n', encoding='utf-8', newline='')
         g = game.Game(self.pdir)
         with mock.patch.object(nsp.pg, 'mem_used', side_effect=AssertionError('explicit value must win')):
             self.assertIs(nsp.refine_after_rewrite(g, self.ex, self.tmp / 'patched'), g)
@@ -206,7 +206,7 @@ class DeriveProfile(Base):
     def test_heap_stamp_replace_failure_preserves_original(self):
         self.derive(); g = game.Game(self.pdir); before = g.table('game.tsv').read_bytes()
         logs = self.tmp / 'logs'; logs.mkdir()
-        def boot(*args): (logs / 'heap_check.log').write_text('>>> nnMain\n'); return 0
+        def boot(*args): (logs / 'heap_check.log').write_text('>>> nnMain\n', encoding='utf-8', newline=''); return 0
         with mock.patch.object(nsp, 'build_mac_host'), mock.patch.object(nsp, 'boot_mac', side_effect=boot), \
              mock.patch.object(nsp.pg, 'heap_signals', return_value={}), mock.patch.object(nsp.os, 'replace', side_effect=OSError('interrupted replace')):
             with self.assertRaisesRegex(OSError, 'interrupted replace'):
@@ -217,27 +217,27 @@ class DeriveProfile(Base):
         with (self.src / 'game.tsv').open('a') as f: f.write('mem_alias\t0x80000000\n')   # every profile has one (the host is built with it)
         self.derive(); patched = self.tmp / 'work/patched_v65536'
         logs = self.tmp / 'logs'; logs.mkdir()
-        def boot(*args): (logs / 'region_check.log').write_text('>>> nnMain\n'); (logs / 'regions.tsv').write_text('# table\n'); return 0
+        def boot(*args): (logs / 'region_check.log').write_text('>>> nnMain\n', encoding='utf-8', newline=''); (logs / 'regions.tsv').write_text('# table\n', encoding='utf-8', newline=''); return 0
         def check(key):
-            patched.with_name(patched.name + '.key').parent.mkdir(parents=True, exist_ok=True); patched.with_name(patched.name + '.key').write_text(key + '\n')
+            patched.with_name(patched.name + '.key').parent.mkdir(parents=True, exist_ok=True); patched.with_name(patched.name + '.key').write_text(key + '\n', encoding='utf-8', newline='')
             with mock.patch.object(nsp, 'build_mac_host'), mock.patch.object(nsp, 'boot_mac', side_effect=boot):
                 return nsp.region_check(REPO, self.ex, patched, self.tmp / 'work', {}, logs, game.Game(self.pdir))
         g = check('a' * 64)
         self.assertTrue(nsp.region_checked(g, patched))
         self.derive(); self.assertTrue(nsp.region_checked(game.Game(self.pdir), patched))   # the derivation's inputs are unchanged: its stamp stays
-        patched.with_name(patched.name + '.key').write_text('b' * 64 + '\n')
+        patched.with_name(patched.name + '.key').write_text('b' * 64 + '\n', encoding='utf-8', newline='')
         self.assertFalse(nsp.region_checked(game.Game(self.pdir), patched))
         g = check('b' * 64)
-        stamps = [l for l in g.table('game.tsv').read_text().splitlines() if l.startswith('# address regions: ')]
+        stamps = [l for l in g.table('game.tsv').read_text(encoding='utf-8').splitlines() if l.startswith('# address regions: ')]
         self.assertEqual(len(stamps), 1); self.assertTrue(stamps[0].endswith(f'(rewrite {"b" * 12})'))
-        self.assertNotIn('\n\n\n', g.table('game.tsv').read_text())
+        self.assertNotIn('\n\n\n', g.table('game.tsv').read_text(encoding='utf-8'))
 
     def test_region_check_sets_stdalloc_cap(self):   # set when the regions need it, worked out again by a later check, never over a value set by hand
         with (self.src / 'game.tsv').open('a') as f: f.write('mem_alias\t0x118000000\n')
         self.derive(); patched = self.tmp / 'work/patched_v65536'; key = patched.with_name(patched.name + '.key')
-        key.parent.mkdir(parents=True); key.write_text('a' * 64 + '\n')
+        key.parent.mkdir(parents=True); key.write_text('a' * 64 + '\n', encoding='utf-8', newline='')
         logs = self.tmp / 'logs'; logs.mkdir()
-        def boot(*args): (logs / 'region_check.log').write_text('>>> nnMain\n'); (logs / 'regions.tsv').write_text('0x4000000\t0xa00000000\tmain+0x10\t0\t-\t-\t0\n'); return 0
+        def boot(*args): (logs / 'region_check.log').write_text('>>> nnMain\n', encoding='utf-8', newline=''); (logs / 'regions.tsv').write_text('0x4000000\t0xa00000000\tmain+0x10\t0\t-\t-\t0\n', encoding='utf-8', newline=''); return 0
         def check(need):
             with mock.patch.object(nsp, 'build_mac_host'), mock.patch.object(nsp, 'boot_mac', side_effect=boot), \
                  mock.patch.object(nsp.pg, 'stdalloc_cap_needed', return_value=need) if not isinstance(need, Exception) else mock.patch.object(nsp.pg, 'stdalloc_cap_needed', side_effect=need):
@@ -246,7 +246,7 @@ class DeriveProfile(Base):
         self.assertEqual(g.get('stdalloc_cap'), '0xa4000000'); self.assertTrue(nsp.checked_cap(g))
         self.derive(); self.assertEqual(game.Game(self.pdir).get('stdalloc_cap'), '0xa4000000')   # a reused derivation keeps it
         g = check(0xa2000000); self.assertEqual(g.get('stdalloc_cap'), '0xa2000000')
-        self.assertEqual(sum(l.startswith('stdalloc_cap\t') for l in g.table('game.tsv').read_text().splitlines()), 1)
+        self.assertEqual(sum(l.startswith('stdalloc_cap\t') for l in g.table('game.tsv').read_text(encoding='utf-8').splitlines()), 1)
         g = check(None); self.assertFalse(g.values('stdalloc_cap'))   # no longer needed: the value it set goes
         g = nsp.set_keys(g, {'stdalloc_cap': ('0xa0000000', 'by hand')}, 'Memory')
         g = check(AssertionError('a value set by hand is checked, not worked out again'))
@@ -330,7 +330,7 @@ class GuessMarkers(Base):   # write_profile marks the memory rows profile_guess.
 
     def heap_check(self, g, log, signals):
         logs = self.tmp / 'logs'; logs.mkdir(exist_ok=True)
-        def boot(*args): (logs / 'heap_check.log').write_text(log); return 0
+        def boot(*args): (logs / 'heap_check.log').write_text(log, encoding='utf-8', newline=''); return 0
         with mock.patch.object(nsp, 'build_mac_host'), mock.patch.object(nsp, 'boot_mac', side_effect=boot), mock.patch.object(nsp.pg, 'heap_signals', return_value=signals):
             return nsp.heap_check(REPO, self.ex, self.tmp / 'patched', self.tmp / 'work', {}, logs, g)
 
@@ -358,8 +358,8 @@ class DlcOnlyShaders(Base):
         base = 'pkg.bin\t8\tcompute\tbase\t/base.shader\n'
         dlc = 'pkg.bin\t0\tvertex\tdlc\t/aoc/5/new.shader\n'
         old_facts = 'base\t{"local":[8,1,1]}\ndlc\t{"other":1}\n'
-        self.src.joinpath('shader_map.tsv').write_text(base + dlc)
-        self.src.joinpath('shader_facts.tsv').write_text(old_facts)
+        self.src.joinpath('shader_map.tsv').write_text(base + dlc, encoding='utf-8', newline='')
+        self.src.joinpath('shader_facts.tsv').write_text(old_facts, encoding='utf-8', newline='')
         g = game.Game(self.src)
         cases = [
             ('removed DLC and reindexed base', base.replace('\t8\t', '\t0\t'), 'base\t{"local":[8,1,1]}\n', True),
@@ -373,8 +373,8 @@ class DlcOnlyShaders(Base):
         ]
         for name, shader_map, facts, want in cases:
             with self.subTest(name=name):
-                tables.joinpath('shader_map.tsv').write_text(shader_map)
-                tables.joinpath('shader_facts.tsv').write_text(facts)
+                tables.joinpath('shader_map.tsv').write_text(shader_map, encoding='utf-8', newline='')
+                tables.joinpath('shader_facts.tsv').write_text(facts, encoding='utf-8', newline='')
                 self.assertEqual(nsp.dlc_only_shader_change(g, tables), want)
 
 
@@ -392,10 +392,10 @@ class ComputeReaderAdditions(Base):
         self.new['shader_map.tsv'] += f'cs_data.bin\t0\tcompute\t{self.C}\t{self.SOURCE}\n'
         self.new['shader_facts.tsv'] += f'{self.C}\t{{"local":[8,1,1],"shared":0}}\n'
         self.log = 'unity compute source: ' + json.dumps([self.C, self.SOURCE]) + '\n'
-        for n, text in self.old.items(): (self.src / n).write_text(text)
+        for n, text in self.old.items(): (self.src / n).write_text(text, encoding='utf-8', newline='')
 
     def check(self, tables=None, log=None):
-        for n, text in (self.new if tables is None else tables).items(): (self.tables / n).write_text(text)
+        for n, text in (self.new if tables is None else tables).items(): (self.tables / n).write_text(text, encoding='utf-8', newline='')
         return nsp.compute_reader_additions(game.Game(self.src), self.tables, self.log if log is None else log)
 
     def test_only_new_reader_proven_compute_kernels_qualify(self):
@@ -431,7 +431,7 @@ class ComputeReaderAdditions(Base):
             ('compute in supplemental pair', 'pso_pairs.tsv', f'{self.V}\t{self.C}\n'),
         ):
             with self.subTest(what=what): self.assertFalse(self.check(dict(self.new, **{name: text})))
-        (self.src / 'pso_pairs.tsv').write_text(f'{self.V}\t{self.P}\n')
+        (self.src / 'pso_pairs.tsv').write_text(f'{self.V}\t{self.P}\n', encoding='utf-8', newline='')
         self.assertFalse(self.check())
         self.assertTrue(self.check(dict(self.new, **{'pso_pairs.tsv': f'{self.V}\t{self.P}\n'})))
 
@@ -443,15 +443,15 @@ class SplitShaders(Base):
         super().setUp()
         self.repo = self.tmp / 'repo'
         for f in ('dm/gfx/tools/shader_split.py', 'dm/gfx/tools/dmsh_chain.lock', 'dm/games/game.py', 'dm/ios/tools/ios_metal.py'):
-            p = self.repo / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text('v1')
+            p = self.repo / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text('v1', encoding='utf-8', newline='')
         self.pkg = self.tmp / 'work/shader/pkg'; self.logs = self.tmp / 'logs'; self.logs.mkdir()
         self.splits, self.rows, self.log = 0, 'derived', 'shaders: 3 (3 vertex)\n'
         cm = mock.patch.object(nsp, 'run', self.split); cm.__enter__(); self.addCleanup(cm.__exit__, None, None, None)
 
     def split(self, cmd, log, env=None, cwd=None, on_line=None):   # shader_split.py: the package and the four tables, deterministic for the same rows
         self.splits += 1; self.last_cmd = cmd; out = Path(cmd[4]); out.mkdir(parents=True); (out / 'main.bin').write_bytes(self.rows.encode())
-        for n, t in zip(self.NAMES, cmd[5:]): Path(t).write_text(self.table(n))
-        Path(log).write_text(self.log)
+        for n, t in zip(self.NAMES, cmd[5:]): Path(t).write_text(self.table(n), encoding='utf-8', newline='')
+        Path(log).write_text(self.log, encoding='utf-8', newline='')
 
     def table(self, n): return self.tables[n] if hasattr(self, 'tables') else f'# split header\n{n}\t{self.rows}\n'
 
@@ -462,13 +462,13 @@ class SplitShaders(Base):
         self.tables = {'shader_map.tsv': 'vs_data.bin\t0\tvertex\tbase\t/original\ncs_data.bin\t0\tcompute\tadded\t/assets#Compute#run.0\n',
                        'shader_facts.tsv': 'added\t{"local":[8,1,1],"shared":0}\n', 'shader_pairs.tsv': '# no pairs\n', 'pso_pairs.tsv': '# none\n'}
         old = dict(self.tables, **{'shader_map.tsv': self.tables['shader_map.tsv'].split('\n', 1)[0] + '\n', 'shader_facts.tsv': '# none\n'})
-        for n, text in old.items(): (self.src / n).write_text(text)
+        for n, text in old.items(): (self.src / n).write_text(text, encoding='utf-8', newline='')
         self.log = 'unity compute source: ' + json.dumps(['added', '/assets#Compute#run.0']) + '\nshaders: 2 (1 vertex, 1 compute)\n'
         return old
 
     def test_compute_reader_derivation_preserves_profile_and_reuses_only_verified_inputs(self):
         old = self.compute_addition(); g = game.Game(self.src)
-        patch = self.src / 'patches.py'; patch.write_text(f'CUTS = {{"{BID}": []}}\n')
+        patch = self.src / 'patches.py'; patch.write_text(f'CUTS = {{"{BID}": []}}\n', encoding='utf-8', newline='')
         def derive():
             nsp.derive_profile(g, self.pdir, 'v65536', self.ex, ['main'], shader_only=True)
             return game.Game(self.pdir)
@@ -481,18 +481,18 @@ class SplitShaders(Base):
         self.assertEqual(derived.rows, g.rows)
         self.assertEqual((self.pdir / 'patches.py').resolve(), patch.resolve())
         for n in self.NAMES:
-            self.assertEqual(g.table(n).read_text(), old[n])
-            self.assertEqual(derived.table(n).read_text(), self.tables[n])
+            self.assertEqual(g.table(n).read_text(encoding='utf-8'), old[n])
+            self.assertEqual(derived.table(n).read_text(encoding='utf-8'), self.tables[n])
         self.assertEqual(self.go(g, own=False, derive_compute=promote), first)
         self.assertEqual((self.splits, promote.call_count), (1, 2))
-        (self.repo / 'dm/gfx/tools/shader_split.py').write_text('reader_version = 2')
+        (self.repo / 'dm/gfx/tools/shader_split.py').write_text('reader_version = 2', encoding='utf-8', newline='')
         self.go(g, own=False, derive_compute=promote)
         self.assertEqual((self.splits, promote.call_count), (2, 3))
-        verifier = self.tmp / 'comparison-v2.py'; verifier.write_text('changed comparison code')
+        verifier = self.tmp / 'comparison-v2.py'; verifier.write_text('changed comparison code', encoding='utf-8', newline='')
         with mock.patch.object(nsp, '__file__', str(verifier)):
             self.go(g, own=False, derive_compute=promote)
         self.assertEqual((self.splits, promote.call_count), (3, 4))
-        g.table('shader_map.tsv').write_text(old['shader_map.tsv'].replace('/original', '/changed'))
+        g.table('shader_map.tsv').write_text(old['shader_map.tsv'].replace('/original', '/changed'), encoding='utf-8', newline='')
         for _ in range(2):
             with self.assertRaisesRegex(nsp.BuildError, 'differ from game profile'):
                 self.go(g, own=False, derive_compute=promote)
@@ -513,7 +513,7 @@ class SplitShaders(Base):
         old = {'shader_map.tsv': 'other.bin\t0\tvertex\tdlc\t/aoc/7/new.shader\n' + base,
                'shader_facts.tsv': 'base\t{"fact":1}\ndlc\t{"fact":2}\n',
                'shader_pairs.tsv': 'base\tdlc\n', 'pso_pairs.tsv': '# none\n'}
-        for n in self.NAMES: (self.src / n).write_text(old[n])
+        for n in self.NAMES: (self.src / n).write_text(old[n], encoding='utf-8', newline='')
         g = game.Game(self.src)
         self.tables = {'shader_map.tsv': base.replace('\t1\t', '\t0\t'), 'shader_facts.tsv': 'base\t{"fact":1}\n',
                        'shader_pairs.tsv': '# none\n', 'pso_pairs.tsv': '# none\n'}
@@ -527,8 +527,8 @@ class SplitShaders(Base):
         self.assertEqual((self.splits, promote.call_count), (1, 2))   # proof of the strict non-DLC comparison is reused
         self.assertEqual(game.Game(self.pdir).rows, g.rows)
         for n in self.NAMES:
-            self.assertEqual(g.table(n).read_text(), old[n])
-            self.assertEqual(game.Game(self.pdir).table(n).read_text(), self.tables[n])
+            self.assertEqual(g.table(n).read_text(encoding='utf-8'), old[n])
+            self.assertEqual(game.Game(self.pdir).table(n).read_text(encoding='utf-8'), self.tables[n])
         # A new DLC extraction, even of the same file sizes, must perform the strict comparison again.
         dlc = self.tmp / 'aoc/7'; dlc.mkdir(parents=True); asset = dlc / 'shader'; asset.write_bytes(b'bytes')
         self.go(g, own=False, dlc_roms=[dlc], derive_dlc=promote); self.assertEqual(self.splits, 2)
@@ -536,14 +536,14 @@ class SplitShaders(Base):
         self.go(g, own=False, dlc_roms=[dlc], derive_dlc=promote); self.assertEqual(self.splits, 3)
         moved = dlc.with_name('8'); dlc.rename(moved)
         self.go(g, own=False, dlc_roms=[moved], derive_dlc=promote); self.assertEqual(self.splits, 4)   # index changes count even if every file statistic is identical
-        verifier = self.tmp / 'comparison-v2.py'; verifier.write_text('changed comparison code')
+        verifier = self.tmp / 'comparison-v2.py'; verifier.write_text('changed comparison code', encoding='utf-8', newline='')
         with mock.patch.object(nsp, '__file__', str(verifier)):
             self.go(g, own=False, dlc_roms=[moved], derive_dlc=promote); self.assertEqual(self.splits, 5)
 
     def test_base_shader_mismatch_never_derives_for_dlc(self):
-        (self.src / 'shader_map.tsv').write_text('p.bin\t0\tvertex\tbase\t/base\np.bin\t1\tvertex\tdlc\t/aoc/7/shader\n')
-        (self.src / 'shader_facts.tsv').write_text('# none\n')
-        (self.src / 'shader_pairs.tsv').write_text('# none\n')
+        (self.src / 'shader_map.tsv').write_text('p.bin\t0\tvertex\tbase\t/base\np.bin\t1\tvertex\tdlc\t/aoc/7/shader\n', encoding='utf-8', newline='')
+        (self.src / 'shader_facts.tsv').write_text('# none\n', encoding='utf-8', newline='')
+        (self.src / 'shader_pairs.tsv').write_text('# none\n', encoding='utf-8', newline='')
         self.tables = {'shader_map.tsv': 'p.bin\t0\tvertex\twrong-base\t/base\n', 'shader_facts.tsv': '# none\n',
                        'shader_pairs.tsv': '# none\n', 'pso_pairs.tsv': '# none\n'}
         promote = mock.Mock()
@@ -571,18 +571,18 @@ class SplitShaders(Base):
         g = self.own()
         k1 = self.go(g)
         self.assertEqual((self.splits, k1), (1, nsp.package_key(self.pkg)))
-        for n in self.NAMES: self.assertEqual(g.table(n).read_text(), self.table(n))
+        for n in self.NAMES: self.assertEqual(g.table(n).read_text(encoding='utf-8'), self.table(n))
         k2 = self.go(g)
         self.assertEqual((self.splits, k2), (1, k1))   # the key stored after the tables were written: the second run sees the same inputs
 
     def test_translation_and_profile_metadata_changes_keep_extraction(self):
         g = self.own(); before = self.go(g)
         for name in ('dmsh_build.py', 'dmsh_chain.py', 'pso_offline.py', 'unrelated_reader.py'):
-            (self.repo / 'dm/gfx/tools' / name).write_text('version = 2\n')
+            (self.repo / 'dm/gfx/tools' / name).write_text('version = 2\n', encoding='utf-8', newline='')
             self.assertEqual(self.go(g), before)
             self.assertEqual(self.splits, 1, name)
         for name in ('README.md', 'bf_want.tsv', 'shader_facts.tsv.notes', 'dmsh_chain.h'):
-            g.table(name).write_text('changed\n')
+            g.table(name).write_text('changed\n', encoding='utf-8', newline='')
             self.assertEqual(self.go(g), before)
             self.assertEqual(self.splits, 1, name)
         g = nsp.set_keys(g, {'mem_used': ('0x4800000', ''), 'nvn_all_pulling': ('1', '')}, 'Runtime settings')
@@ -590,12 +590,12 @@ class SplitShaders(Base):
         self.assertEqual(self.splits, 1)
 
     def test_transitive_reader_dependency_changes_reextract(self):
-        (self.repo / 'dm/gfx/tools/shader_split.py').write_text('import reader\n')
-        (self.repo / 'dm/gfx/tools/reader.py').write_text('from reader_bits import FORMAT\n')
+        (self.repo / 'dm/gfx/tools/shader_split.py').write_text('import reader\n', encoding='utf-8', newline='')
+        (self.repo / 'dm/gfx/tools/reader.py').write_text('from reader_bits import FORMAT\n', encoding='utf-8', newline='')
         helper = self.repo / 'dm/tools/reader_bits.py'; helper.parent.mkdir(parents=True)
-        helper.write_text('FORMAT = 1\n')
+        helper.write_text('FORMAT = 1\n', encoding='utf-8', newline='')
         g = self.own(); self.go(g)
-        helper.write_text('FORMAT = 2\n')
+        helper.write_text('FORMAT = 2\n', encoding='utf-8', newline='')
         self.go(g); self.assertEqual(self.splits, 2)
         helper.unlink()
         self.go(g); self.assertEqual(self.splits, 3)
@@ -640,7 +640,7 @@ class SplitShaders(Base):
         modules = self.tmp / 'patched'; modules.mkdir()
         module = modules / 'main.patched.bin'; module.write_bytes(b'code')
         def provenance():
-            host.with_name(host.name + '.decoder.json').write_text(json.dumps({'format': 1, 'binary': nsp.fingerprint(('files', [host])), 'inputs': 'a' * 64}))
+            host.with_name(host.name + '.decoder.json').write_text(json.dumps({'format': 1, 'binary': nsp.fingerprint(('files', [host])), 'inputs': 'a' * 64}), encoding='utf-8', newline='')
         decoder = lambda: {'DM_OODLE_HOST': str(host), 'DM_OODLE_MODULES': str(modules)}
         provenance(); self.go(g, oodle=decoder)
         host.write_bytes(b'host with new chain'); provenance()
@@ -652,7 +652,7 @@ class SplitShaders(Base):
         self.go(g, oodle=decoder); self.assertEqual(self.splits, 3)
 
     def test_redumped_inputs_invalidate_only_own_split(self):
-        for n in self.NAMES[:3]: (self.src / n).write_text(self.table(n))
+        for n in self.NAMES[:3]: (self.src / n).write_text(self.table(n), encoding='utf-8', newline='')
         captures = [self.ex / 'glslc_capture/a.glslc', self.ex / 'ue_shaders/a.ushaderbytecode']
         for p in captures: p.parent.mkdir(); p.write_bytes(b'shader')
         for own in (False, True):
@@ -678,10 +678,10 @@ class SplitShaders(Base):
         self.assertEqual(decoder.call_count, 6)
 
     def test_own_profile_changes_split_again(self):
-        changes = {'manual table': lambda g: g.table('shader_facts_manual.tsv').write_text('k\t{"manual": 3}\n'),
+        changes = {'manual table': lambda g: g.table('shader_facts_manual.tsv').write_text('k\t{"manual": 3}\n', encoding='utf-8', newline=''),
                    'main': lambda g: nso(self.ex / 'ExeFS/main', 'ef' * 16),
                    'RomFS': lambda g: (self.ex / 'RomFS/b.bin').write_bytes(b'more'),
-                   'tool': lambda g: (self.repo / 'dm/gfx/tools/shader_split.py').write_text('v2')}
+                   'tool': lambda g: (self.repo / 'dm/gfx/tools/shader_split.py').write_text('v2', encoding='utf-8', newline='')}
         g = self.own(); self.go(g)
         for i, (what, change) in enumerate(changes.items(), 2):
             with self.subTest(what):
@@ -692,17 +692,17 @@ class SplitShaders(Base):
         g = self.own(); self.go(g)
         for n in self.NAMES:
             with self.subTest(edited=n):
-                g.table(n).write_text('# edited\nstale\trow\n'); self.go(g)
-                self.assertEqual(g.table(n).read_text(), self.table(n))
+                g.table(n).write_text('# edited\nstale\trow\n', encoding='utf-8', newline=''); self.go(g)
+                self.assertEqual(g.table(n).read_text(encoding='utf-8'), self.table(n))
             with self.subTest(missing=n):
                 g.table(n).unlink(); self.go(g)
-                self.assertEqual(g.table(n).read_text(), self.table(n))
+                self.assertEqual(g.table(n).read_text(encoding='utf-8'), self.table(n))
         runs = self.splits; self.go(g); self.assertEqual(self.splits, runs)
 
     def test_own_new_output_replaces_tables(self):   # a changed input whose split writes other rows: the profile takes them
         g = self.own(); self.go(g)
         self.rows = 'other'; (self.ex / 'RomFS/b.bin').write_bytes(b'more'); self.go(g)
-        self.assertEqual(g.table('shader_map.tsv').read_text(), self.table('shader_map.tsv'))
+        self.assertEqual(g.table('shader_map.tsv').read_text(encoding='utf-8'), self.table('shader_map.tsv'))
         self.go(g); self.assertEqual(self.splits, 2)
 
     def test_unreadable_files_are_reported(self):   # the split leaves out a file no reader reads and goes on: a provisional build says so and packs, a registered profile stops
@@ -712,7 +712,7 @@ class SplitShaders(Base):
         self.assertEqual(len([m for m in said if m.startswith('[RED] 2 file(s) could not be read')]), 1)
         self.go(g); self.assertEqual(self.splits, 1)
         self.assertIn('2 file(s) unreadable', nsp.PROG.end.call_args[0][0])   # the reused split still names them
-        for n in self.NAMES[:3]: (self.src / n).write_text(self.table(n))
+        for n in self.NAMES[:3]: (self.src / n).write_text(self.table(n), encoding='utf-8', newline='')
         with self.assertRaisesRegex(nsp.BuildError, r'^2 file\(s\) could not be read'): self.go(game.Game(self.src), own=False)
 
     def test_mode_is_in_the_key(self):   # the same files split as an own profile, then checked against them as a registered one
@@ -722,30 +722,30 @@ class SplitShaders(Base):
         self.go(g); self.assertEqual(self.splits, 3)
 
     def test_registered_tables_are_compared(self):
-        for n in self.NAMES[:3]: (self.src / n).write_text(f'# older header\n{n}\t{self.rows}\n')
+        for n in self.NAMES[:3]: (self.src / n).write_text(f'# older header\n{n}\t{self.rows}\n', encoding='utf-8', newline='')
         g = game.Game(self.src)
         k = self.go(g, own=False)
         self.assertEqual((self.splits, k), (1, nsp.package_key(self.pkg)))
         self.assertEqual(self.go(g, own=False), k); self.assertEqual(self.splits, 1)
-        self.assertEqual((self.src / 'shader_map.tsv').read_text(), '# older header\nshader_map.tsv\tderived\n')   # a registered profile's tables are not written
+        self.assertEqual((self.src / 'shader_map.tsv').read_text(encoding='utf-8'), '# older header\nshader_map.tsv\tderived\n')   # a registered profile's tables are not written
         self.rows = 'other'; (self.ex / 'RomFS/b.bin').write_bytes(b'more')
         with self.assertRaisesRegex(nsp.BuildError, 'differ from game profile'): self.go(g, own=False)
-        self.assertEqual((self.src / 'shader_map.tsv').read_text(), '# older header\nshader_map.tsv\tderived\n')
+        self.assertEqual((self.src / 'shader_map.tsv').read_text(encoding='utf-8'), '# older header\nshader_map.tsv\tderived\n')
         with self.assertRaisesRegex(nsp.BuildError, 'differ from game profile'): self.go(g, own=False)   # a failed check is not reused
         self.assertEqual(self.splits, 3)
 
     def test_missing_split_pairs_are_generated_again(self):
-        for n in self.NAMES[:3]: (self.src / n).write_text(self.table(n))
+        for n in self.NAMES[:3]: (self.src / n).write_text(self.table(n), encoding='utf-8', newline='')
         g = game.Game(self.src)
         self.go(g, own=False)
         pairs = self.pkg.with_name('pso_pairs.tsv'); pairs.unlink()
         self.go(g, own=False)
         self.assertEqual(self.splits, 2)
-        self.assertEqual(pairs.read_text(), self.table('pso_pairs.tsv'))
-        pairs.write_text('corrupt\tpair\n')
+        self.assertEqual(pairs.read_text(encoding='utf-8'), self.table('pso_pairs.tsv'))
+        pairs.write_text('corrupt\tpair\n', encoding='utf-8', newline='')
         self.go(g, own=False)
         self.assertEqual(self.splits, 3)
-        self.assertEqual(pairs.read_text(), self.table('pso_pairs.tsv'))
+        self.assertEqual(pairs.read_text(encoding='utf-8'), self.table('pso_pairs.tsv'))
 
     def test_derived_rerun_is_incremental(self):   # the whole derived path of a second run: derive, prepare, rewrite keys, split
         g = self.own(); g = nsp.set_keys(g, {'mem_used': ('0x4800000', '')}, 'After the rewrite'); k = self.go(g)
@@ -785,7 +785,7 @@ class LayerShaders(Base):
             api = Path(cmd[1]).stem.split('_')[0]
             lib = Path(cmd[-1]) / api / f'{api}_shaders.metallib'
             lib.parent.mkdir(parents=True); lib.write_bytes(b'library')
-            Path(log).write_text('macosx: 1\n'); runs.append(api)
+            Path(log).write_text('macosx: 1\n', encoding='utf-8', newline=''); runs.append(api)
         with mock.patch.object(nsp, 'run', side_effect=translate), mock.patch.object(nsp, 'toolchain', return_value=()), \
              mock.patch.object(nsp.shutil, 'which', return_value='/glslangValidator'), \
              mock.patch.object(nsp.subprocess, 'run', return_value=mock.Mock(stdout='compiler', stderr='')):

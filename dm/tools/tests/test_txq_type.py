@@ -15,7 +15,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-TABLE = (ROOT / 'dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Decoders/InstTable.cs').read_text()
+TABLE = (ROOT / 'dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Decoders/InstTable.cs').read_text(encoding='utf-8')
 TEXTURE_2D, TEXTURE_3D, TEXTURE_CUBE, ARRAY = 3, 4, 5, 1 << 8   # SamplerType
 DIM_2D, DIM_2D_ARRAY, DIM_3D, DIM_CUBE = 2, 3, 4, 6             # TexDim
 SLOT_128, SLOT_129 = 0x168, 0x170                               # c[2] offsets of separate textures
@@ -70,10 +70,10 @@ class QueryType(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='txq_type_') as d:
             work = Path(d); (work / 'k.bin').write_bytes(code)
             job = dict(key='k', stage='cs', code=str(work / 'k.bin'), tex=tex or {}, img={'0': dict(type='2d', fmt='R32Uint')}, local=[1, 1, 1], debug=True)
-            (work / 'jobs.json').write_text(json.dumps([job]))
+            (work / 'jobs.json').write_text(json.dumps([job]), encoding='utf-8', newline='')
             r = subprocess.run([os.environ['DMSH_TEST_XLATE'], str(work / 'jobs.json'), d], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            res = json.loads((work / 'k.res.json').read_text())
+            res = json.loads((work / 'k.res.json').read_text(encoding='utf-8'))
             return {((t['handle'] & 0x3fff) * 4, ((t['handle'] >> 14) & 0x3fff) * 4): t['type'] & (0xff | ARRAY) for t in res['textures']}, res['notes']
 
     def test_query_takes_the_type_of_the_sample(self):

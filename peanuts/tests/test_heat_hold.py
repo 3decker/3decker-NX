@@ -39,10 +39,10 @@ class Hold(unittest.TestCase):
         self.addCleanup(lambda: (os.environ.clear(), os.environ.update(self.env)))
         self.hold = self.d / 'pack-hold'
         os.environ['PN_HOLD_FILE'] = str(self.hold)
-        (self.d / 'tool.py').write_text(COUNTER)
+        (self.d / 'tool.py').write_text(COUNTER, encoding='utf-8', newline='')
 
     def count(self):
-        try: return int((self.d / 'count.txt').read_text() or 0)
+        try: return int((self.d / 'count.txt').read_text(encoding='utf-8') or 0)
         except (OSError, ValueError): return 0
 
     def start(self, run):
@@ -66,7 +66,7 @@ class Hold(unittest.TestCase):
     def held_then_on(self, run):
         t, got = self.start(run)
         self.wait_for(5)
-        self.hold.write_text('')
+        self.hold.write_text('', encoding='utf-8', newline='')
         time.sleep(1.0)   # the hold is seen within 0.5 s (the worker) or at the next progress line (in process)
         at = self.count()
         time.sleep(1.0)
@@ -77,7 +77,7 @@ class Hold(unittest.TestCase):
         self.assertFalse(t.is_alive(), 'the tool did not end')
         self.assertEqual(got['end'], 0, got)
         self.assertEqual(self.count(), 40)
-        self.assertEqual((self.d / 'start.txt').read_text(), 'start\n', 'the tool began again')
+        self.assertEqual((self.d / 'start.txt').read_text(encoding='utf-8'), 'start\n', 'the tool began again')
         self.assertIn('held where it is', got['out'])
         self.assertIn('going on from where it was held', got['out'])
         return got
@@ -96,7 +96,7 @@ class Hold(unittest.TestCase):
         os.environ.update(DM_SPLIT_WORKER=sys.executable, PN_REWRITE_J='2')
         t, got = self.start(lambda: self.pa.pn_rewrite_worker(self.d / 'tool.py', [], {}, self.d / 'tool.log', (0, 1000)))
         self.wait_for(5)
-        self.hold.write_text('')
+        self.hold.write_text('', encoding='utf-8', newline='')
         time.sleep(1.0)
         asked = time.monotonic()
         ctypes.pythonapi.PyThreadState_SetAsyncExc(ctypes.c_ulong(t.ident), ctypes.py_object(KeyboardInterrupt))
@@ -111,7 +111,7 @@ class Hold(unittest.TestCase):
 
     def test_the_held_line_is_the_apps(self):   # PackService (Tail) takes "held where it is" at the start of a trimmed line as the tool being held (HELD_LINE)
         out = io.StringIO()
-        self.hold.write_text('')
+        self.hold.write_text('', encoding='utf-8', newline='')
         t = threading.Thread(target=lambda: self.pa.wait_while_held(out))
         t.start()
         time.sleep(0.3)

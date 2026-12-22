@@ -31,7 +31,7 @@ class Env(unittest.TestCase):
         for k in ENV: os.environ.pop(k, None)
         os.environ['DM_GAME'] = GAME_ID
         self.tmp = Path(tempfile.mkdtemp(prefix='ooz_split_'))
-        self.fake = self.tmp / 'fake.py'; self.fake.write_text(f'#!{sys.executable}\n' + FAKE); self.fake.chmod(0o755)
+        self.fake = self.tmp / 'fake.py'; self.fake.write_text(f'#!{sys.executable}\n' + FAKE, encoding='utf-8', newline=''); self.fake.chmod(0o755)
 
     def tearDown(self):
         for k, v in self.saved.items():
@@ -128,7 +128,7 @@ class Worker(Env):
         romfs = self.tmp / 'romfs'; romfs.mkdir(); (romfs / 'pakchunk0-Switch.pak').write_bytes(b'pak')
         other = self.tmp / 'other'; other.mkdir()
         for f in ('uepak.py', 'ue_ondevice.py', 'ooz_split.py'): shutil.copy(TOOLS / f, other / f)
-        with open(other / 'uepak.py', 'a') as f: f.write('\n# a reader of another version\n')
+        with open(other / 'uepak.py', 'a', encoding='utf-8', newline='') as f: f.write('\n# a reader of another version\n')
         out = self.tmp / 'ue_shaders'
         def decode():
             with mock.patch.object(uepak, 'io_shader_tocs', return_value=[]), mock.patch.object(uepak, 'job', side_effect=RuntimeError('decoded again')):
@@ -136,11 +136,11 @@ class Worker(Env):
         out.mkdir()
         for name, here in (('older tools', other), ('this version', None)):
             with mock.patch.object(ue_ondevice, 'HERE', str(here or TOOLS)): st = ue_ondevice.stamp(str(romfs)) + ue_ondevice.tools_line()
-            (out / 'stamp').write_text(st)
+            (out / 'stamp').write_text(st, encoding='utf-8', newline='')
             with self.subTest(name):
                 if here: self.assertRaisesRegex(RuntimeError, 'decoded again', decode)
                 else: self.assertEqual(decode(), str(out))
-        (out / 'stamp').write_text(ue_ondevice.stamp(str(romfs)))   # a folder an APK before the tools line decoded
+        (out / 'stamp').write_text(ue_ondevice.stamp(str(romfs)), encoding='utf-8', newline='')   # a folder an APK before the tools line decoded
         self.assertRaisesRegex(RuntimeError, 'decoded again', decode)
 
 

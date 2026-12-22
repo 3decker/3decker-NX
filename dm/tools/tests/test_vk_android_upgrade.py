@@ -81,7 +81,7 @@ OpFunctionEnd
 
 def assemble(text):
     with tempfile.TemporaryDirectory() as d:
-        (Path(d) / 'a.spvasm').write_text(text)
+        (Path(d) / 'a.spvasm').write_text(text, encoding='utf-8', newline='')
         subprocess.run(['spirv-as', '--target-env', 'spv1.3', str(Path(d) / 'a.spvasm'), '-o', str(Path(d) / 'a.spv')], check=True)
         return (Path(d) / 'a.spv').read_bytes()
 
@@ -173,7 +173,7 @@ class Upgrade(unittest.TestCase):
         self.assertEqual(self.cli('--path', p)[0], 3)
 
     def test_unchecked_refused(self):
-        p = self.old_lib(); Path(str(p) + U.UNCHECKED).write_text('')
+        p = self.old_lib(); Path(str(p) + U.UNCHECKED).write_text('', encoding='utf-8', newline='')
         self.assertEqual(self.cli('--path', p)[0], 3)
         out = self.d / 'new/dmsh_vk.lib'
         self.assertEqual(self.cli(p, out)[0], 3); self.assertFalse(out.exists())
@@ -186,11 +186,11 @@ class Upgrade(unittest.TestCase):
         p = self.old_lib(); L = delta.Library(str(p)); lid = sr.library_id(L); L.close()
         self.assertEqual(U.library_id(str(p)), lid)
         m = Path(str(p) + U.UNCHECKED)
-        m.write_text('0' * 32 + '\n')
+        m.write_text('0' * 32 + '\n', encoding='utf-8', newline='')
         self.assertEqual(self.cli('--path', p)[0], 0)   # another library's marker
-        m.write_text('0' * 32 + '\n' + lid + '\n')
+        m.write_text('0' * 32 + '\n' + lid + '\n', encoding='utf-8', newline='')
         self.assertEqual(self.cli('--path', p)[0], 3)
-        m.write_text('kept shaders never checked\n')   # no id: refused whatever it was for
+        m.write_text('kept shaders never checked\n', encoding='utf-8', newline='')   # no id: refused whatever it was for
         self.assertEqual(self.cli('--path', p)[0], 3)
 
     def test_other_inputs_refused(self):
@@ -203,7 +203,7 @@ class Upgrade(unittest.TestCase):
 
     def test_stale_marker_of_the_target_goes(self):
         old = self.old_lib(); new = self.d / 'stale/v/dmsh_vk.lib'
-        new.parent.mkdir(parents=True); Path(str(new) + U.UNCHECKED).write_text('f' * 32 + '\n')
+        new.parent.mkdir(parents=True); Path(str(new) + U.UNCHECKED).write_text('f' * 32 + '\n', encoding='utf-8', newline='')
         self.assertEqual(self.cli(old, new)[0], 0)
         self.assertFalse(Path(str(new) + U.UNCHECKED).exists())
 
@@ -295,7 +295,7 @@ class Table(unittest.TestCase):
             with self.subTest(bad=bad.hex()), self.assertRaises(U.NoPath): U.descriptor_names(bad)
 
     def test_not_a_chain_file(self):
-        self.assertNotIn('tools/vk_android_upgrade.py', (TOOLS / 'vk_android_build.py').read_text().split('VK_FILES = ')[1].split('\n')[0])
+        self.assertNotIn('tools/vk_android_upgrade.py', (TOOLS / 'vk_android_build.py').read_text(encoding='utf-8').split('VK_FILES = ')[1].split('\n')[0])
 
 
 if __name__ == '__main__':
