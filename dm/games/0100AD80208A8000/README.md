@@ -31,6 +31,7 @@ On Thor with Turnip R5, the rooftop tutorial ran at about 20 and 59–60 rendere
 
 - **AYN Thor, Turnip v26.2.0 R5.** Created a fresh save, reached the 1.80 title and played the rooftop combat tutorial. Chase dash, light attack, skill and guard responded. Five-second game-frame samples during the input check were 29.6–29.9 fps.
 - **AYN Thor, Qualcomm 676.53.** Reached the 1.80 title and rendered the rooftop scene. The driver then raised SIGSEGV inside `vulkan.adreno.so+0x1ed124`. The dev app uses Turnip for play.
+- **Galaxy S26 class phone (Adreno 840), Qualcomm system driver, 3decker-NX 1.6.0 (player report #177, 2026-12-21).** The GPU stopped responding (`GPU hang`, an empty fault report) in the battle against the first demon, TV mode, 20 fps cap. The profile now suggests Turnip on Qualcomm's driver (`recommend driver.id=8 driver=18`).
 - The launcher mounted all 12 add-ons, and the game displayed entitlement notices, including the Battle Attire pack. Later chapters, online modes and individual DLC characters were not played.
 - The PC translated all 128,449 shader keys. All 178,561 Vulkan modules passed SPIR-V validation.
 

@@ -42,6 +42,10 @@ fpslocker_plan	dadf52c97d951fbcc95f1a7468a7fd3e	m0x5b641a4	09d16b39	t0x5b64244
 fpslocker_plan	dadf52c97d951fbcc95f1a7468a7fd3e	m0x5fd0138	0409231e	c408231e
 fpslocker_plan	dadf52c97d951fbcc95f1a7468a7fd3e	m0x5fd0178	0409231e	c408231e
 
+# Qualcomm's own driver crashed on Thor (README.md) and the GPU stopped responding in the first boss fight on an
+# Adreno 840 (issue #177 of the reports repo); Turnip plays it: the launcher suggests Turnip there
+recommend	driver.id=8	driver=18
+
 shader_groups	GlobalShaderCache=global #Engine/=engine #APK2/=game
 shader_note	Demon Slayer: The Hinokami Chronicles 2 1.80 shaders
 # PEANUTS begin: picture shapes, untested candidates (aspect_plan, dm/host/aspect_plan.h): Game settings > Display > Fill

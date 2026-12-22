@@ -1,0 +1,9 @@
+games	0100AD80208A8000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	177
+es	Con el driver del sistema de Qualcomm el juego se podía cerrar en las peleas: la app ahora recomienda Turnip para este juego.
+pt	Com o driver do sistema da Qualcomm o jogo podia fechar nas lutas: o app agora recomenda o Turnip para este jogo.
+en	On Qualcomm's system driver the game could close during fights: the app now recommends Turnip for this game.
+source	game.tsv recommend driver.id=8 driver=18; report #177 GPU hang on Adreno 840 system driver, README Thor SIGSEGV on Qualcomm 676.53
