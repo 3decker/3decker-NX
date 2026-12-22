@@ -42,7 +42,7 @@ import dev.peanuts.ui.Sheet;
 public final class ShaderUpgradeUi {
     private ShaderUpgradeUi() {}
 
-    private static final String TAG = "peanuts", PREFS = "peanuts_shader_upgrade", REFUSED = "refused";
+    private static final String TAG = dev.peanuts.LogTags.PEANUTS, PREFS = "peanuts_shader_upgrade", REFUSED = "refused";
     private static final long WAIT_MS = 180_000, POLL_MS = 300;
     /** Libraries the tool failed on (exit 1) in this process: asked again only in the next one */
     private static final Set<String> failed = new HashSet<>();

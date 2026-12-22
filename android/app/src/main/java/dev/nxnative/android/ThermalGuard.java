@@ -52,7 +52,7 @@ final class ThermalGuard {
         Runnable[] self = {null};
         self[0] = () -> {
             if (a.isFinishing() || a.isDestroyed()) return;
-            try { step(a, app, pm, playing.getAsBoolean()); } catch (RuntimeException e) { android.util.Log.w("3decker-NX", "heat guard: " + e); }
+            try { step(a, app, pm, playing.getAsBoolean()); } catch (RuntimeException e) { android.util.Log.w(dev.peanuts.LogTags.APP, "heat guard: " + e); }
             ui.postDelayed(self[0], POLL_MS);
         };
         tick = self[0];

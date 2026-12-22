@@ -53,7 +53,7 @@ import dev.peanuts.local.LdnGames;
  * the button, X copies the title ID, B back.
  */
 public final class GameCatalogPage extends Activity {
-    private static final String TAG = "peanuts", ID = "title_id";
+    private static final String TAG = dev.peanuts.LogTags.PEANUTS, ID = "title_id";
     private static WeakReference<Activity> owner = new WeakReference<>(null);   // Settings' activity: the game page and the folder picker open there
 
     static void open(Activity a, String titleId) {

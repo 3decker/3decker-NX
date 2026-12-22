@@ -35,7 +35,7 @@ public final class ConsoleDrivers {
     static final String S2 = "s2", GC = "gc", WIIU = "wiiu", N3DS = "n3ds";
     public static final String[] OTHERS = {S2, GC, WIIU, N3DS};
     static final String SYSTEM = GpuDriver.SYSTEM;
-    private static final String TAG = "3decker-NX";
+    private static final String TAG = dev.peanuts.LogTags.APP;
     private static final DriverZip.MetaReader META = GpuDriver::metaFields;
     private static final String IMPORTED = ".imported-v1", IMPORTED_S2 = ".imported-s2-v1", LOCK = ".import.lock";
 

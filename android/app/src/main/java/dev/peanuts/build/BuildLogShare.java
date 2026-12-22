@@ -46,7 +46,7 @@ import java.util.regex.Pattern;
 public final class BuildLogShare {
     private static final String TAG = Prepare.TAG, PREFS = "peanuts_buildlog";
     /** The tags whose lines go into logcat.txt: the build's, the packer's, the launcher's, and the platform's crash reports of the app's processes */
-    private static final Set<String> TAGS = new LinkedHashSet<>(Arrays.asList("peanuts.build", "nxpack", "peanuts", "peanuts-ctl", "AndroidRuntime", "DEBUG", "libc", "System.err"));
+    private static final Set<String> TAGS = new LinkedHashSet<>(Arrays.asList("peanuts.build", "nxpack", dev.peanuts.LogTags.PEANUTS, "peanuts-ctl", "AndroidRuntime", "DEBUG", "libc", "System.err"));
     private static final Pattern LOGCAT = Pattern.compile("^\\S+ \\S+\\s+\\d+\\s+\\d+ [VDIWEF] ([^:]*?)\\s*: .*");
     static final int LOGCAT_LINES = 3000, EXITS_PER_PROCESS = 5;
 

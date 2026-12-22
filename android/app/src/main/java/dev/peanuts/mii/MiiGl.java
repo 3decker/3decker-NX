@@ -38,7 +38,7 @@ import dev.peanuts.PeanutsPrefs;
  * left. Shoulders in the favourite colour are the app's own too (the firmware has only heads). One EGL context serves every surface, so a part is uploaded once.
  */
 public final class MiiGl {
-    static final String TAG = "peanuts";
+    static final String TAG = dev.peanuts.LogTags.PEANUTS;
     private static MiiGl instance;
 
     public static synchronized MiiGl get(Context c) {

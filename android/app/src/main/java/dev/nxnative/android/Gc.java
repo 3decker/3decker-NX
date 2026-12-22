@@ -30,7 +30,7 @@ final class Gc {
                     .putExtra("menu_tag", (java.io.Serializable) v).putExtra("is_wii", true));
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            android.util.Log.w("3decker-NX", "Dolphin's achievements page: " + e);
+            android.util.Log.w(dev.peanuts.LogTags.APP, "Dolphin's achievements page: " + e);
             return false;
         }
     }
@@ -62,7 +62,7 @@ final class Gc {
                     .putExtra("menu_tag", (java.io.Serializable) v).putExtra("is_wii", true));
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            android.util.Log.w("3decker-NX", "Dolphin's settings: " + e);
+            android.util.Log.w(dev.peanuts.LogTags.APP, "Dolphin's settings: " + e);
             return false;
         }
     }

@@ -29,7 +29,7 @@ import dev.peanuts.PeanutsPrefs;
  * Shown while MainActivity is started and hidden while a game runs.
  */
 public final class BottomScreen {
-    static final String TAG = "peanuts";
+    static final String TAG = dev.peanuts.LogTags.PEANUTS;
     private static final String MAIN = "dev.nxnative.android.MainActivity";
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final long LAUNCH_STUCK_MS = 5000, LAUNCH_DIALOG_MS = 300, HANDOFF_MAX_MS = 8000, COVERED_MS = 150;

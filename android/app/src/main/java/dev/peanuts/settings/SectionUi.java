@@ -23,7 +23,7 @@ import dev.nxnative.android.Ui;
  */
 public final class SectionUi {
     static final String PRIMARY = "PRIMARY", DANGER = "DANGER", QUIET = "QUIET";
-    private static final String TAG = "peanuts";
+    private static final String TAG = dev.peanuts.LogTags.PEANUTS;
     final Context c;
 
     public SectionUi(Context c) {

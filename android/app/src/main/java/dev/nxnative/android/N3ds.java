@@ -22,7 +22,7 @@ final class N3ds {
             from.startActivity(new Intent().setClassName(from, "org.citra.citra_emu.features.settings.ui.SettingsActivity").putExtra("menu_tag", "config").putExtra("game_id", ""));
             return true;
         } catch (RuntimeException e) {
-            android.util.Log.w("3decker-NX", "Azahar's settings: " + e);
+            android.util.Log.w(dev.peanuts.LogTags.APP, "Azahar's settings: " + e);
             return false;
         }
     }

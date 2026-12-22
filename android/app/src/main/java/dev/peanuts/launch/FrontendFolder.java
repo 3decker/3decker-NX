@@ -54,7 +54,7 @@ import java.util.concurrent.Executors;
  * of its own, so two runs never overlap.
  */
 public final class FrontendFolder {
-    private static final String TAG = "peanuts";
+    private static final String TAG = dev.peanuts.LogTags.PEANUTS;
     private static final long SETTLE_MS = 1500;   // a build saves the list a few times in a row: one run after the last
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final ExecutorService ONE = Executors.newSingleThreadExecutor(r -> new Thread(r, "peanuts-frontend-folder"));

@@ -25,7 +25,7 @@ import java.util.Set;
  * the main thread with its last check and then runs it, and dev.peanuts.ui.Library starts no build of the title from then until the end ({@link #busy}).
  */
 public final class PackImport {
-    private static final String TAG = "peanuts";
+    private static final String TAG = dev.peanuts.LogTags.PEANUTS;
     private static final Set<String> BUSY = new HashSet<>();
 
     private PackImport() {}

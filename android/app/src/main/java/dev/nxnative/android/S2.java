@@ -28,7 +28,7 @@ final class S2 {
         ConsoleDrivers.importS2(a);   // its old driver folder taken into the app's one driver store once, before it reads that store (a module that reads it only)
         try { Class.forName(APP).getMethod("init", Application.class).invoke(null, a); }
         catch (ClassNotFoundException e) { return; /* no Switch 2 side in this APK */ }
-        catch (ReflectiveOperationException e) { Log.e("3decker-NX", "[RED] Switch 2 side's setup failed", e); }
+        catch (ReflectiveOperationException e) { Log.e(dev.peanuts.LogTags.APP, "[RED] Switch 2 side's setup failed", e); }
         look();
     }
 
@@ -54,17 +54,17 @@ final class S2 {
             // Send a report on its crash notice and game page: this app's report form (FeedbackFlow.switch2), console Switch 2, with the run's log excerpt
             java.util.function.BiConsumer<Activity, java.util.Map<String, String>> report = FeedbackFlow::switch2;
             h.getField("report").set(null, report);
-        } catch (ReflectiveOperationException | RuntimeException e) { Log.e("3decker-NX", "[RED] Switch 2 side's look", e); }
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.e(dev.peanuts.LogTags.APP, "[RED] Switch 2 side's look", e); }
         try {   // What has been worked on in this game, on a Switch 2 game's page (HistoryCard, the same history.tsv); a module made before it has no such field
             java.util.function.BiFunction<Activity, Object[], android.view.View> history =
                     (act, x) -> HistoryCard.card(act, (String) x[0], (String) x[1], "Switch 2", (Runnable) x[2]);
             Class.forName(HOOKS).getField("history").set(null, history);
-        } catch (ReflectiveOperationException | RuntimeException e) { Log.w("3decker-NX", "Switch 2 side has no history hook: " + e); }
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no history hook: " + e); }
         try {   // Its in-game drawer in the Switch 1 game menu's icons (dev.peanuts.ingame.MenuSpec: one layout for the in-game menus); a module made before it has no such field
             java.util.function.BiFunction<android.content.Context, String, android.graphics.drawable.Drawable> icon =
                     (c, name) -> dev.peanuts.ingame.Look.icon(c, name, dev.peanuts.ingame.Look.Ink.MENU);
             Class.forName(HOOKS).getField("menuIcon").set(null, icon);
-        } catch (ReflectiveOperationException | RuntimeException e) { Log.w("3decker-NX", "Switch 2 side has no menu icon hook: " + e); }
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no menu icon hook: " + e); }
     }
 
     /** The module's word that its GpuDriver.root is the app's one driver store (S2Dirs.SHARED_GPU_DRIVERS, import_s2.py writes it); false without it or for an older module */

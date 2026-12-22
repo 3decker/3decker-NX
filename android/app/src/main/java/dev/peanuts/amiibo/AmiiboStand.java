@@ -28,7 +28,7 @@ import dev.peanuts.users.UsersPort;
 public final class AmiiboStand {
     private AmiiboStand() {}
 
-    static final String TAG = "peanuts";
+    static final String TAG = dev.peanuts.LogTags.PEANUTS;
     public static final int DEVICE_SEARCH = 1, DEVICE_FOUND = 2, DEVICE_REMOVED = 3, DEVICE_MOUNTED = 4;
 
     private static AmiiboDb shared;

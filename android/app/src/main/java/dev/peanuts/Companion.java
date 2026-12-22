@@ -22,7 +22,7 @@ import dev.peanuts.ui.GameScreen;
  * game's main module has not loaded) is polled until it resolves or the game ends.
  */
 public final class Companion {
-    static final String TAG = "peanuts";
+    static final String TAG = LogTags.PEANUTS;
     private static final int DECIDE_POLL_MS = 200;
     private static CompanionPresentation shown;
     private static DisplayManager.DisplayListener listener;

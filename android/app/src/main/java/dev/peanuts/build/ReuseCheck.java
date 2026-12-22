@@ -31,7 +31,7 @@ import java.util.Locale;
 public final class ReuseCheck {
     private ReuseCheck() {}
 
-    private static final String TAG = "peanuts";
+    private static final String TAG = dev.peanuts.LogTags.PEANUTS;
     /** PackService ACTION_START's extra: run the done job's full check (PackService.checkKept) */
     public static final String EXTRA_CHECK = "pn_check";
     /** The packer's notification while it checks */

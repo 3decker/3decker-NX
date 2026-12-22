@@ -18,7 +18,7 @@ import android.util.Log;
  * ModImportUi's thread; this service only holds, with a quiet notification. hold and release on the main thread, one release for each hold.
  */
 public final class ModImportHold extends Service {
-    private static final String TAG = "peanuts", CHANNEL = "peanuts_mod_import";
+    private static final String TAG = dev.peanuts.LogTags.PEANUTS, CHANNEL = "peanuts_mod_import";
     private static final int NOTE = 7111;
 
     // the main thread only. pending: started, onStartCommand not yet come; a stop before it would make Android end the process

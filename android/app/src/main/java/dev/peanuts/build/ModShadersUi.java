@@ -37,7 +37,7 @@ import dev.peanuts.ui.Sheet;
 public final class ModShadersUi {
     private ModShadersUi() {}
 
-    private static final String TAG = "peanuts";
+    private static final String TAG = dev.peanuts.LogTags.PEANUTS;
     private static final long WAIT_MS = 30 * 60_000, POLL_MS = 300;
     /** Mod folders whose tool failed in this process: asked again only in the next one */
     private static final Set<String> failed = new HashSet<>();

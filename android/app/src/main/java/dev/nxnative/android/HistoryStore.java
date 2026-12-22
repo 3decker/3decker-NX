@@ -103,7 +103,7 @@ final class HistoryStore {
                     if (top == null || compare(e.version, top) > 0) top = e.version;
                 }
             } catch (IOException e) {
-                android.util.Log.w("3decker", "history: " + e);
+                android.util.Log.w(dev.peanuts.LogTags.APP, "history: " + e);
             }
             for (List<Entry> l : m.values()) l.sort(HistoryStore::newestFirst);
             newest = top;

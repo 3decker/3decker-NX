@@ -2,6 +2,8 @@ package dev.nxnative.android;
 
 import android.content.Context;
 
+import dev.peanuts.LogTags;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,7 +72,7 @@ final class AutoBackup {
         File save = UserSaves.save(c, g);
         if (save == null || !save.isDirectory()) return true;   // nothing saved yet
         if (SaveStore.inUse(save)) {   // the game runs again, or has not let go yet
-            android.util.Log.i("3decker-NX", "automatic save backup of " + g.titleId + " waits: the save is in use");
+            android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " waits: the save is in use");
             return false;
         }
         if (SaveUi.exports(c, g)) return true;   // no shared folder the app may write: a zip needs the player to pick where
@@ -83,9 +85,9 @@ final class AutoBackup {
             SaveStore.backup(save, to, SaveUi.stamp() + SUFFIX);
             Prefs.of(c).edit().putLong("auto_backup_at_" + g.titleId, System.currentTimeMillis()).apply();
             prune(to);
-            android.util.Log.i("3decker-NX", "automatic save backup of " + g.titleId + " in " + to);
+            android.util.Log.i(LogTags.APP, "automatic save backup of " + g.titleId + " in " + to);
         } catch (java.io.IOException | RuntimeException e) {
-            android.util.Log.w("3decker-NX", "automatic save backup of " + g.titleId + " failed: " + e);
+            android.util.Log.w(LogTags.APP, "automatic save backup of " + g.titleId + " failed: " + e);
         }
         return true;
     }

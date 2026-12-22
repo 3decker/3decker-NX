@@ -60,7 +60,7 @@ public final class DriverActivity extends Activity {
     private static final long MAX_ZIP = 512L << 20;   // as upstream's DriverFetch: no driver package is larger
     private static final long CACHE_MS = 10 * 60_000;
     private static final int SHOWN = 8;
-    private static final String TAG = "peanuts";
+    private static final String TAG = dev.peanuts.LogTags.PEANUTS;
 
     /** What a source is, in a sentence; a source upstream adds later shows its address only */
     private static final Map<String, String> ABOUT = new HashMap<>();
