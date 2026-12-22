@@ -3864,12 +3864,12 @@ void mtl_tex_init(const tex_t *t) {
     }
     pthread_mutex_unlock(&g_tmu);
 }
-void mtl_tex_release(tex_t *t) {
+int mtl_tex_release(tex_t *t) {
     pthread_mutex_lock(&g_tmu);
     if (!vto_release(&g_tex_own, t->serial, t, tex_obj_holds)) {
         static _Atomic uint64_t n; uint64_t k = atomic_fetch_add(&n, 1) + 1;
         if (k <= 4 || !(k & (k - 1))) VLOG("texture serial %llu: Finalize of a copy of its texture object, the original still holds it: its image stays (%llu so far)", (unsigned long long)t->serial, (unsigned long long)k);
-        pthread_mutex_unlock(&g_tmu); return;
+        pthread_mutex_unlock(&g_tmu); return 0;
     }
     if (g_ifam.n) vkif_del(&g_ifam, t->serial);   // image families: its description goes (its image keeps the allocation until it goes)
     smap_ent *e = map_get(t->serial); vka_img *im = e ? e->im : NULL;
@@ -3877,6 +3877,7 @@ void mtl_tex_release(tex_t *t) {
     cpuw_take(t->serial, 0); vksm_del(&g_tfcpuw, t->serial);
     if (im && !linger_keep(im, t)) unref_locked(im);   // PEANUTS: a GPU-drawn image lingers (linger_keep)
     pthread_mutex_unlock(&g_tmu);
+    return 1;
 }
 // 3DECKER-NX: as the standard tree (abda70601). A texture pool entry still names the image (its serial, its memory pool live): shaders can read it by that ID, whatever became of the texture object it was made from
 static int img_registered_locked(vka_img *im) {

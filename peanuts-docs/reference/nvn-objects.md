@@ -923,5 +923,13 @@ Games read this count as a position in their own command memory and size their h
 <!-- PEANUTS: an entry of this fork. -->
 - **Symptom:** game render thread spins indefinitely on an `NVNsync` wait before its first `nvnWindowAcquireTexture` instead of proceeding with frame submission.
 - **Cause:** `nvnSyncWait()` (`dm/gfx/nvn/hle_nvn.c`) returned `NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED` when called on a sync object that had never been fenced (`!o->fenced`), inconsistent with `nvnQueueWaitSync()` and real NVN semantics where an unfenced/initialized sync is already signaled.
-- **Fix:** return `NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED` when `!o->fenced` in `nvnSyncWait()`. Checked in `dm/gfx/tests/t_nvn.c`.
+- **Fix:** return `NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED` when `!o->fenced` in `nvnSyncWait()`. Checked in `dm/gfx/tests/t_nvn.c`. A poll (timeout 0) is answered as not signaled for a while: [next entry](#a-poll-of-a-sync-never-fenced-reads-as-done).
 - **Found on:** DOOM (2016) (1.4.1, profile pending).
+
+### A poll of a sync never fenced reads as done
+
+<!-- 3DECKER-NX: from Peanuts PR #3685, with a time limit for No Man's Sky. -->
+- **Symptom:** a null read in the game's render thread (`CRASH sig=11`, a low address) when it locks a GPU readback's staging buffer; Little Nightmares II stops as the room with the TV loads (upstream issue #2503).
+- **Cause:** the game polls the readback's fence with `nvnSyncWait(sync, 0)` from one thread while another still has to submit the copy, give the staging buffer its memory and fence the sync. `nvnSyncWait` answered `ALREADY_SIGNALED` for every sync never fenced (the entry above), so a poll that came first read as done.
+- **Fix:** `nvnSyncWait` (`dm/gfx/nvn/hle_nvn.c` `sync_poll_unfenced`) answers `TIMEOUT_EXPIRED` for a sync never fenced when the timeout is 0, and `ALREADY_SIGNALED` for a real wait, as before. No Man's Sky polls its new syncs (timeout 0) before its first frame until they read as done and fences none of them first ([its README](../../dm/games/0100853015E86000/README.md), "Startup hang"), so a sync polled for over 0.5 s since its first poll and still not fenced reads as signaled until a fence takes it out of the table. Checked in `dm/gfx/tests/t_nvn.c`.
+- **Open:** what the console answers in each case is read from what these games need, not from the SDK. Not run on a phone yet; No Man's Sky's start now takes up to 0.5 s more for each sync it polls so.
