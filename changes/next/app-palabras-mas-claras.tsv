@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Nueva ayuda Cómo empezar, con los cuatro primeros pasos: aparece una vez al estrenar la app y se vuelve a abrir en Ajustes › Ayuda. Los ajustes del juego y del menú del juego ahora dicen qué cambia solo este juego y qué cambia todos, el interruptor de amiibo ya no se repite, los enlaces de comunidad tienen su propio grupo y varias opciones técnicas (modo de dibujo de Turnip, tiempos de GPU, generación de fotogramas) se explican con palabras más claras.
+pt	Nova ajuda Como começar, com os quatro primeiros passos: aparece uma vez na primeira vez que você usa o app e pode ser aberta de novo em Configurações › Ajuda. Os ajustes do jogo e do menu do jogo agora dizem o que muda só este jogo e o que muda todos, a chave de amiibo não se repete mais, os links da comunidade ganharam seu próprio grupo e várias opções técnicas (modo de desenho do Turnip, tempos da GPU, geração de quadros) são explicadas com palavras mais claras.
+en	New Getting started help with the four first steps: it shows once on a new install and opens again from Settings › Help. The game's settings and the game menu now say what changes only this game and what changes all games, the amiibo switch no longer shows twice, the community links have their own group, and several technical options (Turnip render mode, GPU timing, frame generation) are explained in plainer words.
+source	ui-wording-1222: GettingStarted, SidePanel scope note and "· All games" headings, GameAreas.THIS_GAME_ONLY, GameSettings amiibo row only without the amiibo area, SettingsSections Community & feedback, SettingsHelp cross-references, TurnipMode labels, review-ui items 5 8 9 10 11 13
