@@ -1941,6 +1941,29 @@
    ]
   },
   {
+   "id": "1.6.3-nsmbud-devolucion-memoria",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción «Devolución de memoria más segura», encendida, contra el cierre poco frecuente al terminar un nivel. Es la misma que arregló el cierre de Mario Kart 8 Deluxe.",
+    "pt": "Nova opção «Devolução de memória mais segura», ligada, contra o fechamento raro ao terminar uma fase. É a mesma que corrigiu o fechamento de Mario Kart 8 Deluxe.",
+    "en": "New Safer memory give-back option, on, against the rare close when a level ends. It is the same one that fixed Mario Kart 8 Deluxe's close."
+   },
+   "area": "juego",
+   "reports": [
+    279,
+    147
+   ]
+  },
+  {
    "id": "1.6.3-lista-texturas-crece",
    "version": "1.6.3",
    "date": "-",
