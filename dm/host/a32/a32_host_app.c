@@ -456,6 +456,17 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     LOG("a32: a 32-bit game; free ranges below 4 GB of 16 MB or more%s%s:", joined ? " (Android's sentinel page at 0xebad6000 given back)" : "", los_note);
     for (int i = 0; i < ng; i++) if (gap[i].hi - gap[i].lo >= 0x1000000) LOG("a32:   %#x-%#x (%u MB)", gap[i].lo, gap[i].hi, (gap[i].hi - gap[i].lo) >> 20);
     if (small && *los_why) LOG("%sa32: Android's large object space %s: %s", los ? "" : "[RED] ", los ? "gave less than 256 MB" : "gave nothing", los_why);
+    /* 3DECKER-NX: what takes the rest below 4 GB (an AYN Thor on 1.6.1, reports 260, 263, 266: the runtime's JIT code cache lies right below the free range, 96 MB of
+       something between it and the large object space): every mapping there of 16 MB or more, or next to the largest free range, once */
+    FILE *mf = small ? fopen("/proc/self/maps", "r") : NULL;
+    for (char ml[512]; mf && fgets(ml, sizeof ml, mf);) {
+        unsigned long long mlo, mhi;
+        if (sscanf(ml, "%llx-%llx", &mlo, &mhi) != 2 || mhi > 0x100000000ull) continue;
+        if (mhi - mlo < 0x1000000ull && mhi != gap[0].lo && mlo != gap[0].hi) continue;
+        ml[strcspn(ml, "\n")] = 0;
+        LOG("a32:   below 4 GB: %s (%llu MB)", ml, (mhi - mlo) >> 20);
+    }
+    if (mf) fclose(mf);
     int unresolved = a32_load(&g_rt, dir, names, n, bind, NULL);
     if (unresolved < 0) die("a32: the modules could not be loaded (above)");
     LOG("a32: %d modules loaded, %d host-replaced or missing names on the bridge page, %d unresolved", g_rt.n_mods, g_slots, unresolved);
@@ -479,7 +490,10 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     dm_guest_low_alloc = guest_malloc; dm_guest_low_map = low_stack; dm_guest_low_free = guest_free; dm_guest_entry_hook = guest_entry;
     /* The largest that fits, up to the 2 GB a 32-bit game's heap region has on a console: a game sizes its heaps by what GetInfo says it has (Pikmin 3 Deluxe asks 0x60900000
        + 0x3400000; Luigi's Mansion 2 HD all of it, and needs more than 1,664 MB for the clips of its guide) */
-    for (uint32_t heap = 0x80000000u; heap >= 0x18000000u; heap -= 0x2000000u)
+    /* 3DECKER-NX: DM_A32_HEAP_MB=<MB> caps it for a test, so a phone with room for 2 GB starts as one with less does (an AYN Thor's 1,548 MB: reports 260, 263, 266) */
+    uint32_t heap_top = 0x80000000u; const char *cap = getenv("DM_A32_HEAP_MB");
+    if (cap && atoi(cap) >= 0x180 && atoi(cap) < 0x800) { heap_top = ((uint32_t)atoi(cap) << 20) & ~0x1FFFFFFu; LOG("a32: heap region at most %u MB (DM_A32_HEAP_MB)", heap_top >> 20); }
+    for (uint32_t heap = heap_top; heap >= 0x18000000u; heap -= 0x2000000u)
         if (!a32_os_init(&g_os, &g_rt, heap, 0x8000000u, 0x4000000u)) {
             /* 3DECKER-NX: a heap this small makes the games above stop at their start on a null pointer (the game's own allocation fails), which a crash report alone does not name */
             if (heap < 0x6A000000u)

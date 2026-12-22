@@ -799,3 +799,10 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   range. On a Retroid Pocket Duo with the heap limited (upstream): 1,248, 1,570 and 1,604 MB crash at the start, 1,640 MB starts. Not confirmed on the Thor: what lies
   directly below its free range. The 1.6.0 Thor log shows no large object space taken, so either that space is not there, it is smaller than 512 MB, or its top was touched;
   the new line names which.
+- **Still open (1.6.1 on the Thor, reports 260, 263, 266, 267):** the line names it: below the largest free range (1,549 MB at `0x9f238000`) lies the runtime's JIT code cache
+  (`/memfd:jit-cache`, 32 MB, `r-xs`), and the large object space (`0x77238000-0x97238000`, 512 MB) ends 96 MB below that, so `a32_mem_take_los` takes nothing and the heap
+  region is 1,536 MB. The crashes are the same as in 1.6.0: New Super Mario Bros. U Deluxe at `main+0x8f5b60` (reports 260, 263, as 213), Luigi's Mansion 2 HD at
+  `sdk+0x5c4678` at its start (266, as 244); 267 (Luigi's Mansion 2 HD after 4 minutes, a 1,309 MB range that run) follows `[RED] StandardAllocator::Allocate: refused:
+  0x6000000` with 0.9 MiB of heap free. The JIT cache cannot be moved (compiled code and return addresses point into it), so the large object space cannot join the free range.
+  Since 1.6.2, with a range under 1,856 MB the log lists every mapping below 4 GB of 16 MB or more and the two next to the free range (`a32:   below 4 GB:`), and
+  `DM_A32_HEAP_MB=<MB>` caps the heap region (in 32 MB steps) so a phone with room for 2 GB starts as such a phone does (`DM_A32_HEAP_MB=1536`: the Thor's).
