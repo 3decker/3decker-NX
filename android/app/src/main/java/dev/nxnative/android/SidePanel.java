@@ -970,6 +970,8 @@ final class SidePanel extends FrameLayout {
         map.setMinimumWidth(0);
         int pv = Math.round(4 * getResources().getDisplayMetrics().density);
         map.setPadding(0, pv, 0, pv);
+        label = dev.peanuts.ui.Lang.any(act, label);   // 3DECKER-NX: the label and value are joined below, so the screen-wide watch cannot match them: translate each part here
+        value = dev.peanuts.ui.Lang.any(act, value);
         android.text.SpannableStringBuilder t = new android.text.SpannableStringBuilder(label + "  ");
         int from = t.length();
         t.append(value).append("  ›");
