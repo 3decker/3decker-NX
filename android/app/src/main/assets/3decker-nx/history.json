@@ -1948,6 +1948,23 @@
    ]
   },
   {
+   "id": "1.6.1-app-arreglos-rapidos",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Varios arreglos de la app y del menú del juego: Detener el juego desde General ahora guarda el resumen de la partida, la generación de fotogramas está justo debajo del límite de FPS, y el menú del juego dice qué ajustes valen para todos los juegos y ya no repite el interruptor de la información en pantalla. Restablecer valores ahora devuelve todos los ajustes propios del juego a los generales (menos las líneas de entorno extra), los botones son más fáciles de tocar, cada consola tiene un solo nombre e ícono correcto, y el botón Agregar juegos ya no se repite donde hace lo mismo que Abrir. La búsqueda de Todas las consolas va más fluida y Home trabaja menos mientras juegas.",
+    "pt": "Vários ajustes no app e no menu do jogo: Parar o jogo pela aba Geral agora salva o resumo da partida, a geração de quadros fica logo abaixo do limite de FPS, e o menu do jogo diz quais ajustes valem para todos os jogos e não repete mais a chave da informação na tela. Restaurar padrões agora volta todos os ajustes próprios do jogo aos gerais (menos as linhas de ambiente extra), os botões são mais fáceis de tocar, cada console tem um só nome e o ícone certo, e o botão Adicionar jogos não se repete onde faz o mesmo que Abrir. A busca de Todos os consoles fica mais fluida e o Início trabalha menos enquanto você joga.",
+    "en": "Several app and game menu fixes: Stop the game from General now saves the session summary, frame generation sits right under the frame rate cap, and the game menu says which settings apply to all games and no longer repeats the overlay switch. Reset to defaults now returns all of the game's own settings to the global ones (except Extra environment lines), buttons are easier to tap, each console has one name and the right icon, and Add games no longer shows where it does the same as Open. The All consoles search is smoother and Home does less work while you play."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.0-lm2hd-60fps",
    "version": "1.6.0",
    "date": "2026-12-21",
