@@ -78,7 +78,6 @@ def nxForkId = 'dev.threedecker.nx'
 // 3DECKER-NX: -PnxTest=true (with -PnxRelease=true) builds the release as a test app beside it: dev.threedecker.nx.test, "3decker-NX Test", its own data, never
 // offered an update (Updater checks the package); 3decker-nx-test[-legacy|-mali]-<version>.apk. A test build so never blocks going back to a published one
 def nxTest = providers.gradleProperty('nxTest').getOrElse('false') == 'true'
-def nxMinify = providers.gradleProperty('nxMinify').getOrElse('true') == 'true'   // 3DECKER-NX: R8 on the release build type (proguard-rules.pro); false: without it
 if (nxTest && !nxRelease) throw new GradleException('nxTest builds the release as a test app: give -PnxRelease=true -PnxApp=peanuts too')
 def nxLabel = providers.gradleProperty('nxLabel').getOrElse(nxTest ? '3decker-NX Test' : nxRelease ? '3decker-NX' :nxApp ? "Peanuts Native ${nxAppId == 'peanuts' ? 'dev' : nxAppId}" : '')
 // The build tag the launcher shows over the game and in its main screen, and writes as the first line of each game log: branch@commit[+dirty] (no build time: the commit and the signer identify a build)
@@ -591,11 +590,7 @@ android {
     buildTypes {
         debug { jniDebuggable true }
         release {
-            // 3DECKER-NX: R8 on the release, its test app (-PnxTest=true) and bring-up release builds: it shrinks the libraries (Kotlin, AndroidX, Compose,
-            // Material); the app's own code and the emulators' AARs are kept whole and nothing is renamed (proguard-rules.pro says why). Resources are not
-            // shrunk: the emulators and EmuMenus look theirs up by name (getIdentifier). -PnxMinify=false builds without R8
-            minifyEnabled nxMinify
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            minifyEnabled false
             debuggable !nxRelease       // bring-up builds: run-as and the app's files stay reachable over adb; the release is not debuggable
             signingConfig nxRelease ? signingConfigs.live : signingConfigs.debug
         }
