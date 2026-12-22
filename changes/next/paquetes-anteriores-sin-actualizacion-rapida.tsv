@@ -1,0 +1,8 @@
+games	-
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los juegos preparados con versiones de la 1.1.8 a la 1.5.8 ya no piden una actualización rápida: el código que tienen es el mismo que el de ahora.
+pt	Os jogos preparados com as versões 1.1.8 a 1.5.8 não pedem mais uma atualização rápida: o código que eles têm é o mesmo de agora.
+en	Games prepared with versions 1.1.8 to 1.5.8 no longer ask for a Quick update: the code they hold is the same as now.
+source	rewriter_equiv: patch_nso.py of v1.1.8-v1.5.8 (397f4cc71ae7) kept as an equivalent; rewrite verified byte-identical on MK8D 4.0.1, SMO 1.4.1, Princess Peach 1.0.0, Mortal Kombat 1 1.0.0, Mario vs. Donkey Kong 1.0.1 (main, sdk, subsdk0)

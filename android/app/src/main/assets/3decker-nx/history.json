@@ -1967,6 +1967,22 @@
    ]
   },
   {
+   "id": "1.6.1-paquetes-anteriores-sin-actualizacion-rapida",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos preparados con versiones de la 1.1.8 a la 1.5.8 ya no piden una actualización rápida: el código que tienen es el mismo que el de ahora.",
+    "pt": "Os jogos preparados com as versões 1.1.8 a 1.5.8 não pedem mais uma atualização rápida: o código que eles têm é o mesmo de agora.",
+    "en": "Games prepared with versions 1.1.8 to 1.5.8 no longer ask for a Quick update: the code they hold is the same as now."
+   }
+  },
+  {
    "id": "1.6.1-p5s-memoria-inicio",
    "version": "1.6.1",
    "date": "-",
