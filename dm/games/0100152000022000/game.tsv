@@ -67,4 +67,5 @@ online_play	nextendo
 # range and the bytes copied back, so no thread reads the range as zeros meanwhile: the suspect of the rare crash while a course loads (reports #133). Tested on a
 # Galaxy Z Fold6 (Adreno 750): 20 min, 12,384 give-backs all moved, 60 fps, no crash; on by default, a player can turn it off
 option	DM_VK_GIVEBACK_ATOMIC	Safer memory give-back	May prevent the rare crash while a course loads. Turn it off if the game stutters or closes more. Restart the game to apply.	restart
+# recommended on: README.md, Found on this game (Safer memory give-back)
 recommend	any	option.DM_VK_GIVEBACK_ATOMIC=on
