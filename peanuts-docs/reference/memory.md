@@ -820,3 +820,31 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Named for the player (1.7.0):** a crash with that `[RED]` line and a null fault in translated 32-bit code (`a32: the fault (… 0x0) is in the translation of`,
   `fault_where`) is `crash-a32-heap-short` in `dm/tools/errors.tsv` (fact field `heap32=`): "This phone is short of 32-bit memory for this game", no longer
   `crash-game-jump`'s "The game called a function the app does not provide". Both lines are needed, so other 32-bit crashes, and any crash on a full 2 GB region, keep their rows.
+- **Where the 1,632 MB go (2026-12-22, static reading of New Super Mario Bros. U Deluxe 1.0.2, main build `aee6dccc…`):** the heap cannot be split and nothing of
+  ours is in its range. `nninitStartup` (`main+0x562650`) sets the heap to `QueryMemoryInfo`'s total minus used (all of the region) and takes 32 MB of it for malloc;
+  `main+0x5627ac` gives sead's `GameFramework::initialize` the rest as one arena (`HeapMgr::initialize`, `main+0x8fa6ac`: one `AllocateMemoryBlock`, one root `ExpHeap`).
+  Guest addresses are host addresses, so the JIT caches cannot sit inside it. The bridge page, the stand-ins (16 MB at `0x01000000`), the modules, the stack region
+  (128 MB) and the alias (64 MB) already go to the smaller ranges (`a32_mem_reserve` takes the smallest that fits): the heap gets the whole 1,570 MB range. The runtime's
+  ranges are the zygote's (inherited at fork; a manifest or `largeHeap` changes none of them), except the app's own JIT cache, and `vmSafeMode` (the whole app, no
+  per-process switch) would give about 1,634 MB, below the 1,696 MB that run. What can change is the game's use: of sead's 69 `ExpHeap::create` calls, 63 go through the
+  forwarder at `main+0x8f5d44`; the fixed sizes are `SoundHeap` 360 MB (`main+0x23698`), `CourseSelectCacheMgr` 180 MB (its `CacheHeapA` 120 MB and `CacheHeapB`
+  52 MB inside it), `CourseCacheMgr` 70 MB; the heaps made with size 0 take the rest. `DM_A32_HEAP_LOG=1` hooks the forwarder (`a32_module_hook`: the translation of its
+  first word branches to a stub that exits to a bridge address, the host calls `ExpHeap::create` itself) and logs every heap and how much of each was touched;
+  `DM_A32_HEAP_CAP=<name>:<MB>` makes a fixed heap smaller while the region is below 1,696 MB.
+- **Measured and made automatic (2026-12-22):** Galaxy Z Fold6, region 1,568 MB, `SoundHeap` capped at 224 MB: no crash, 60 fps for 3 min on the title and demo levels;
+  911 MB of the heap touched at 20 s, 967 MB at 3 min, 231 heaps. `SoundHeapSub` (inside `SoundHeap`, its free size less 10 MB, for `Sound.bfsar`'s 338 MiB) had 211 of its
+  214 MB touched, so 224 MB is the floor; the course caches were not touched but what they hold was not read, so they stay. The profile's option `DM_A32_HEAP_FIT`
+  (recommended) cuts `SoundHeap` by what the region lacks of 1,696 MB, down to 224 MB. The heap region now follows the largest free range in 2 MB steps, not 32 MB: the
+  reports' ranges (1,549, 1,561, 1,570, 1,580 MB) give 1,546, 1,558, 1,568 and 1,578 MB regions instead of 1,536 / 1,536 / 1,568 / 1,568.
+- **Not enough yet (Galaxy Z Fold6, 2026-12-22, `DM_A32_HEAP_FIT` alone):** 1,536 MB (SoundHeap 224 MB) crashed 75 s into the demo in `h_nvnMemoryPoolMap` with a null
+  pool (`[RED] BufferInitialize: pool has no storage`, guest lr `main+0x72828c`); 1,568 MB (SoundHeap 232 MB) 84 s in, a null write in translated code
+  (`main+0x40e8f0`, lr `main+0x445c30`). Both follow a loading frame and a failed allocation, so the game needs more than 1,696 MB as it were (1,568 + 128 crashed, 1,568
+  + 136 ran 3 min): the cut now aims at 1,760 MB (the floor keeps SoundHeap at 224 MB on every reported phone). With `DM_A32_HEAP_FIT` on a short region, or
+  `DM_A32_HEAP_LOG`, `ExpHeap::tryAlloc` (`main+0x8f682c`, the vtable's +0x18) is hooked too: it runs through the host (its `push` done there, then on from its second
+  word) and a null result is a `[RED] a32: heap <name> could not give <KB>` line, so a field log names the heap that ran out. Such a crash on a short region (`heap32`
+  with `a32: the crash is in a host function the game called`) is `crash-a32-heap-short` now, not `crash-host`. `DM_A32_HEAP_MB` takes 2 MB steps.
+- **CourseCacheMgr too (2026-12-22):** at 1,546 MB with SoundHeap at 224 MB the failed-allocation line named the heap: `TaskHeap could not give 3840 KB` 60 s in,
+  then the crash. With `CourseCacheMgr` (70 MB, made again for each course; its `loadThread`, `main+0x81b070`, loads the course file and each layer's actors' resources
+  into it) at 24 MB the demo ran 10 min over several courses at 60 fps with no failed allocation. `DM_A32_HEAP_FIT` now cuts `SoundHeap` to its floor first, then
+  `CourseCacheMgr` down to 24 MB: on every reported region (1,546-1,578 MB) both end at their floors. What the loader does with a full heap was not read, so 24 MB is a
+  measured floor for the demo's courses, not a proof for every course.

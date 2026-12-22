@@ -174,6 +174,8 @@ final class LogDigest {
     // 3DECKER-NX: a 32-bit game's heap region below what such games need and a fault in its translated code (the tool's A32_HEAP_RX / A32_FAULT_RX)
     private static final Pattern A32_HEAP_RX = Pattern.compile("^\\[dm\\] \\[RED\\] a32: the heap region is (\\d+) MB, less than", FLAGS);
     private static final Pattern A32_FAULT_RX = Pattern.compile("^\\[dm\\] a32: the fault \\((?:read|write) (0x[0-9a-f]+|\\(nil\\))\\) is in the translation of ", FLAGS);
+    // a crash in a host function the game called (with the crash's own addr=null): a null the game passed on, as a failed allocation's (the tool's A32_HOSTCALL_RX)
+    private static final Pattern A32_HOSTCALL_RX = Pattern.compile("^\\[dm\\] a32: the crash is in a host function the game called", FLAGS);
     private static final Pattern SYM_RX = Pattern.compile("^([^+\\s]+)\\+0x[0-9a-f]+$", FLAGS);
     private static final Pattern GAME_NAME = Pattern.compile("^(?:main|sdk|subsdk\\d*|rtld)$", FLAGS);
     private static final Pattern HOST_LIB = Pattern.compile("nxhost|nxlaunch|dmhost|^Java_|^JNI_", FLAGS);
@@ -282,6 +284,7 @@ final class LogDigest {
                 if (m.lookingAt()) { try { a32Heap = Integer.parseInt(m.group(1)); } catch (NumberFormatException e) { a32Heap = 0; } return; }
                 m = A32_FAULT_RX.matcher(line);
                 if (m.lookingAt()) { String a = m.group(1); a32Null = a.equals("(nil)") || (a.length() <= 18 && Long.parseUnsignedLong(a.substring(2), 16) < 0x10000); return; }
+                if (A32_HOSTCALL_RX.matcher(line).lookingAt()) { a32Null = true; return; }
             }
         }
         if (line.contains("[readiness] ")) {

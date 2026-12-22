@@ -1,0 +1,9 @@
+games	0100EA80032EA000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	260 286 313 321 322
+es	Nueva opción «Ajustar a la memoria de 32 bits», activada: en teléfonos con Android 13 que dejan poca memoria de 32 bits (AYN Thor, MANGMI Pocket Max) achica la memoria del sonido y la de los niveles que el juego guarda por adelantado, para que pueda arrancar y seguir. En los demás teléfonos no cambia nada. Probado simulando el Thor en un Galaxy Z Fold6: 10 minutos a 60 fps. Si tienes uno de esos teléfonos, juega el mapa y varios niveles y envía un reporte.
+pt	Nova opção «Ajustar à memória de 32 bits», ativada: em celulares com Android 13 que deixam pouca memória de 32 bits (AYN Thor, MANGMI Pocket Max) diminui a memória do som e a das fases que o jogo guarda com antecedência, para que possa abrir e continuar. Nos outros celulares não muda nada. Testado simulando o Thor num Galaxy Z Fold6: 10 minutos a 60 fps. Se você tem um desses celulares, jogue o mapa e várias fases e envie um relatório.
+en	New option "Fit in 32-bit memory", on: on Android 13 phones that leave little 32-bit memory (AYN Thor, MANGMI Pocket Max) it makes the sound memory and the memory for levels the game loads ahead smaller, so it can start and keep going. Nothing changes on other phones. Tested simulating the Thor on a Galaxy Z Fold6: 10 minutes at 60 fps. If you have one of these phones, play the map and several levels and send a report.
+source	a32_host_app.c heap_cap / heap_create_hook (DM_A32_HEAP_FIT, sead::ExpHeap::create forwarder main+0x8f5d44); README.md Memory; memory.md reports 260/286

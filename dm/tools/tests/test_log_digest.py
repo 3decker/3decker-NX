@@ -472,7 +472,10 @@ class ErrorCatalogue(unittest.TestCase):
         # 3DECKER-NX: a 32-bit null fault is the short heap's only with heap32 (both log lines); a non-null fault or none of it stays what it was
         self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=maperr access=write pc=wild lr=wild addr=null ready=pass')['id'], 'crash-game-jump')
         self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=maperr access=write pc=wild lr=wild addr=guest-unmapped ready=pass')['id'], 'crash-game-jump')
-        self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=null heap32=1536 ready=pass')['id'], 'crash-host')
+        # a null in a host function the game called on a short heap (heap32 comes with "the crash is in a host function the game called"): the phone's 32-bit memory, as
+        # New Super Mario Bros. U Deluxe's empty pool after a failed allocation (Fold6 at 1,546 MB, 2026-12-22); without heap32 a host crash stays the app's
+        self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=null heap32=1536 ready=pass')['id'], 'crash-a32-heap-short')
+        self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=null ready=pass')['id'], 'crash-host')
 
     def test_where(self):
         ctx = {'mods': {'subsdk9'}, 'game': {'nro59'}, 'guest': (0x4000000000, 0x270000000), 'ready': 'pass'}

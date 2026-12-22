@@ -5,8 +5,9 @@
 #include <sys/mman.h>
 #include "a32_rt.h"
 
-enum { CODE_HEADER = 32, TABLE_HEADER = 16, FORMAT = 2, VENEER = 32, RET = 8 };
-#define MAP_LEN(size) (((size_t)(size) + RET + 0xFFFF) & ~(size_t)0xFFFF)   /* behind the code: what a32_module_ret branches to */
+enum { CODE_HEADER = 32, TABLE_HEADER = 16, FORMAT = 2, VENEER = 32, RET = 8, HOOK = 12 };
+/* behind the code: what a32_module_ret branches to, then the stubs of a32_module_hook (3DECKER-NX), HOOK bytes each */
+#define MAP_LEN(size) (((size_t)(size) + RET + A32_HOOKS * HOOK + 0xFFFF) & ~(size_t)0xFFFF)
 
 a32_page a32_index[65536];
 
@@ -63,6 +64,23 @@ int a32_module_ret(a32_module *m, uint32_t off) {
     if (m->code_size - at >= 1u << 27 || mprotect(m->code, MAP_LEN(m->code_size), PROT_READ | PROT_WRITE)) return -1;
     memcpy(m->code + at, &b, 4);
     __builtin___clear_cache((char *)m->code + at, (char *)m->code + at + 4);
+    return mprotect(m->code, MAP_LEN(m->code_size), PROT_READ | PROT_EXEC) ? -1 : 0;
+}
+
+/* 3DECKER-NX: the translation of off branches to a stub behind the code that goes on at guest address token (movz/movk w15, then the second veneer, the jump stub,
+   which finds no translation there and exits LOOKUP to a32_run: token is a bridge address, so the host serves it) */
+int a32_module_hook(a32_module *m, uint32_t off, int slot, uint32_t token) {
+    uint32_t k = (off - m->code_lo) / 4;
+    if (off < m->code_lo || (off & 3) || k >= m->table_n || !m->table[k] || slot < 0 || slot >= A32_HOOKS) return -1;
+    uint32_t at = m->table[k], stub = (uint32_t)m->code_size + RET + HOOK * (uint32_t)slot;
+    if (stub - at >= 1u << 27 || mprotect(m->code, MAP_LEN(m->code_size), PROT_READ | PROT_WRITE)) return -1;
+    uint32_t w[3] = {0x5280000Fu | (token & 0xFFFF) << 5 /* movz w15, #lo */, 0x72A0000Fu | (token >> 16) << 5 /* movk w15, #hi, lsl 16 */,
+                     0x14000000u | (((16 - (stub + 8)) >> 2) & 0x3FFFFFF) /* b the second veneer */};
+    memcpy(m->code + stub, w, sizeof w);
+    uint32_t b = 0x14000000u | (((stub - at) >> 2) & 0x3FFFFFF);
+    memcpy(m->code + at, &b, 4);
+    __builtin___clear_cache((char *)m->code + at, (char *)m->code + at + 4);
+    __builtin___clear_cache((char *)m->code + stub, (char *)m->code + stub + sizeof w);
     return mprotect(m->code, MAP_LEN(m->code_size), PROT_READ | PROT_EXEC) ? -1 : 0;
 }
 

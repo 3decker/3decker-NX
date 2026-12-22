@@ -180,7 +180,7 @@ static uint32_t bind(void *user, const char *name, int flags) {
         g_slot = realloc(g_slot, sizeof *g_slot * (size_t)g_slot_cap);
         if (!g_slot) die("a32: out of memory");
     }
-    if (4u * (uint32_t)g_slots >= g_rt.bridge_hi - g_rt.bridge_lo) die("a32: more bridge slots than the bridge page holds");
+    if ((uint32_t)g_slots >= 0x3FC0u) die("a32: more bridge slots than the bridge page holds");   /* 3DECKER-NX: above them the entry hooks' addresses (HOOK_SLOT0) */
     slot_t *s = &g_slot[g_slots]; memset(s, 0, sizeof *s);
     s->name32 = strdup(name); s->name64 = n64 ? n64 : "(defined by no module)";
     if (!n64) s->why = "no module defines it and the host does not replace it";
@@ -412,7 +412,176 @@ static void thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {
         m ? c->next_pc - m->base : c->next_pc, lm ? lm->name : "?", lm ? c->r[14] - lm->base : c->r[14], c->r[0], c->r[1], c->r[2], c->r[3]);
 }
 
+/* ---- 3DECKER-NX: a game's sead heaps (DM_A32_HEAP_LOG, DM_A32_HEAP_CAP). A phone whose Android 13 leaves 1,568 MB below 4 GB (AYN Thor, MANGMI Pocket Max: reports
+   260, 286) cannot give more: the runtime's JIT code caches lie right below the largest free range, and the game's heap is one range (nninitStartup sets the whole heap,
+   sead's root heap is all of it but malloc's 32 MB). New Super Mario Bros. U Deluxe needs more than 1,632 MB of it because of its fixed-size heaps (SoundHeap 360 MB,
+   CourseSelectCacheMgr 180 MB, CourseCacheMgr 70 MB): the heaps made with size 0 get the rest, and the rest runs out at the start. DM_A32_HEAP_LOG=1 logs every heap the game
+   makes and, 20 s, 1, 3 and 10 min in, how much of each it has touched; DM_A32_HEAP_CAP=<name>:<MB>[,...] makes the named heaps smaller, only when the heap region is
+   below 1,696 MB (the [RED] line's phones), so the rest heaps get what they need. Through an entry hook of sead::ExpHeap::create's forwarder (a32_module_hook), for the
+   builds below only ---- */
+/* fit, fit_floor: the heaps DM_A32_HEAP_FIT=1 (the profile's option) makes smaller, in this order, by what the region lacks of 1,760 MB, and the least each may have */
+/* try_alloc, w_try: ExpHeap::tryAlloc(this, size, alignment) (the vtable's +0x18), whose first word is push {r4-r11, lr}: hooked to log the allocations that fail */
+typedef struct { const char *module, *build, *game; uint32_t fwd, body, w_fwd, w_fwd2, w_body; const char *fit[2]; uint32_t fit_floor[2], try_alloc, w_try; } heap_create_site;
+static const heap_create_site k_heap_create[] = {
+    /* New Super Mario Bros. U Deluxe 1.0.2: sead::ExpHeap::create(size, name, parent, alignment, direction, enable_lock) at main+0x8f5d68 and its forwarder at
+       main+0x8f5d44 (push {fp, lr}; sub sp, sp, #8; the two stack arguments copied; bl; ...), which 63 of its 69 calls use (SoundHeap at main+0x23698).
+       SoundHeap (360 MB) holds SoundHeapSub, made with SoundHeap's free size less 10 MB (main+0x8072a0), into which the sound system loads Sound.bfsar's data (the file is
+       338 MiB). Galaxy Z Fold6, 2026-12-22, DM_A32_HEAP_MB=1568 and SoundHeap at 224 MB: SoundHeapSub 214 MB, 211 MB of it touched in 3 min, title and demo levels at 60 fps,
+       no crash. 224 MB is the floor: the least run. CourseCacheMgr (70 MB, made again for each course, main+0x81af40) gets the course and its actors' resources from a
+       "loadThread" (main+0x81b070: the "%d-%d" course file, then each layer's actors through main+0x817728). At 1,546 MB the rest still ran out (TaskHeap, 60 s); with
+       CourseCacheMgr at 24 MB the demo ran 10 min over several courses with no failed allocation. What the loader does when its heap is full was not read: 24 MB is the
+       floor measured, not proven for every course. CourseSelectCacheMgr (180 MB) stays: not read */
+    {"main", "aee6dccc06d9c05b42061e2019123a61", "New Super Mario Bros. U Deluxe 1.0.2", 0x8f5d44, 0x8f5d68, 0xE92D4800u, 0xE24DD008u, 0xE92D4BF0u, {"SoundHeap", "CourseCacheMgr"}, {224u << 20, 24u << 20},
+     0x8f682c, 0xE92D4FF0u},   /* ExpHeap's vtable at main+0xc5c8b8 (the GOT slot main+0xc798fc, ExpHeap::create stores it) */
+};
+enum { HOOK_SLOT0 = 0x3FC0, HEAPS_MAX = 512, CAPS_MAX = 16 };   /* the hooks' bridge addresses: bridge_lo + 0xFF00 on, below stop_pc (bind keeps the slots under them) */
+static uint32_t g_heap_body, g_heap_region; static const heap_create_site *g_heap_site; static int g_heap_fit;
+static uint32_t g_fit_size[2];   /* each fit heap's size as first asked (0 until then): a later heap's cut is what the earlier ones' floors leave */
+static struct { char name[48]; uint32_t at, size, asked; } g_heaps[HEAPS_MAX];
+static _Atomic int g_nheaps; static int g_heap_log;
+static struct { char name[48]; uint32_t bytes; } g_caps[CAPS_MAX]; static int g_ncaps;
+static void guest_cstr(uint32_t a, char *out, size_t n) {
+    snprintf(out, n, "?");
+    if (a < 0x10000u) return;
+    size_t i = 0; const volatile char *p = (const volatile char *)(uintptr_t)a;
+    for (; i + 1 < n && p[i] >= 0x20 && p[i] < 0x7F; i++) out[i] = p[i];
+    out[i] = 0; if (!i) snprintf(out, n, "?");
+}
+enum { HEAP_ENOUGH = 0x6A000000u, HEAP_WANT = 0x6E000000u };   /* 1,696 MB: New Super Mario Bros. U Deluxe ran with it; 1,632 MB crashed (Galaxy Z Fold6, DM_A32_HEAP_MB) */
+static uint32_t heap_cap(const char *name, uint32_t size, const char **why) {
+    *why = "";
+    if (!size) return size;
+    if (g_heap_region >= HEAP_ENOUGH) {
+        if (g_heap_fit && g_heap_site && !strcmp(name, g_heap_site->fit[0]))
+            LOG("a32: heap %s left at %u MB (DM_A32_HEAP_FIT): the heap region is %u MB, enough", name, size >> 20, g_heap_region >> 20);
+        return size;
+    }
+    for (int i = 0; i < g_ncaps; i++) if (!strcmp(g_caps[i].name, name)) { *why = "DM_A32_HEAP_CAP"; return g_caps[i].bytes < size ? g_caps[i].bytes : size; }   /* the manual cap wins */
+    for (int f = 0; g_heap_fit && g_heap_site && f < 2; f++) {
+        if (!g_heap_site->fit[f] || strcmp(name, g_heap_site->fit[f])) continue;
+        /* cut towards 1,760 MB, not the 1,696 MB gate: a 1,568 MB region with SoundHeap at 232 MB (1,696 MB as it were) crashed 80 s into the demo, at 224 MB it ran 3 min */
+        uint32_t cut = (HEAP_WANT - g_heap_region + 0x1FFFFFu) & ~0x1FFFFFu, earlier = 0;
+        if (!g_fit_size[f]) g_fit_size[f] = size;
+        for (int e = 0; e < f; e++) {   /* what the heaps before it gave (their whole cut down to the floor, as asked the first time) */
+            uint32_t sz = g_fit_size[e], fl = g_heap_site->fit_floor[e];
+            earlier += sz > fl ? sz - fl : 0;
+        }
+        uint32_t left = cut > earlier ? cut - earlier : 0, want = size > left ? size - left : 0;
+        if (want < g_heap_site->fit_floor[f]) want = g_heap_site->fit_floor[f];
+        if (want > size) want = size;
+        *why = "DM_A32_HEAP_FIT";
+        int last = f == 1 || !g_heap_site->fit[f + 1];
+        LOG("%sa32: DM_A32_HEAP_FIT: the heap region is %u MB, %u MB short of 1,760 MB (%u MB of it from the heaps before): %s %u MB instead of %u MB (at least %u MB)%s",
+            last && size - want < left ? "[RED] " : "", g_heap_region >> 20, cut >> 20, earlier >> 20, name, want >> 20, size >> 20, g_heap_site->fit_floor[f] >> 20,
+            last && size - want < left ? "; the rest of the shortfall stays, the game may still run out" : "");
+        return want;
+    }
+    return size;
+}
+static int heap_create_hook(a32_ctx *c) {
+    uint32_t size = c->r[0], lr = c->r[14], sp = c->r[13], ns = c->r[1] ? *(volatile uint32_t *)(uintptr_t)(c->r[1] + 4) : 0;
+    char name[48]; guest_cstr(ns, name, sizeof name);
+    const char *why; uint32_t want = heap_cap(name, size, &why);
+    uint32_t a[6] = {want, c->r[1], c->r[2], c->r[3], *(volatile uint32_t *)(uintptr_t)sp, *(volatile uint32_t *)(uintptr_t)(sp + 4)};
+    int stop; uint32_t heap = a32_call(&g_rt, c, g_heap_body, 6, a, &stop);
+    c->r[13] = sp;
+    if (stop != A32_STOP_RETURN) { LOG("a32: sead::ExpHeap::create of %s stopped %s at %#x", name, a32_stop_name(stop), c->next_pc); return 0; }
+    c->r[0] = heap; c->next_pc = lr;
+    a32_module *lm = a32_module_of(&g_rt, lr);
+    if (want != size) LOG("a32: heap %s made %u MB instead of %u MB (%s; the heap region is %u MB)%s", name, want >> 20, size >> 20, why, g_heap_region >> 20, heap ? "" : ": none made");
+    if (g_heap_log && (size >= 0x100000u || !size))
+        LOG("a32: heap %s: %u KB asked%s, at %#x, from %s+%#x", name, size >> 10, size ? "" : " (the rest of its parent)", heap, lm ? lm->name : "?", lm ? lr - lm->base : lr);
+    int k = atomic_load(&g_nheaps);
+    if (heap && k < HEAPS_MAX && atomic_compare_exchange_strong(&g_nheaps, &k, k + 1)) {
+        snprintf(g_heaps[k].name, sizeof g_heaps[k].name, "%s", name); g_heaps[k].at = heap; g_heaps[k].asked = size;
+        g_heaps[k].size = want;   /* sead puts the heap object at the start of its block of want bytes; 0 (the rest of the parent): its size is not known here */
+    }
+    return 1;
+}
+/* the failed allocations of the game's ExpHeaps, which a null pointer in the crash that follows does not name: the hook runs ExpHeap::tryAlloc itself (its push done
+   here, then on from its second word) and logs a null result with the heap's name. On with DM_A32_HEAP_LOG, or DM_A32_HEAP_FIT on a short region */
+static uint32_t g_try_alloc; static _Atomic unsigned g_alloc_fails;
+static int try_alloc_hook(a32_ctx *c) {
+    uint32_t self = c->r[0], size = c->r[1], align = c->r[2], lr = c->r[14], sp = c->r[13] - 36;
+    volatile uint32_t *st = (volatile uint32_t *)(uintptr_t)sp;
+    for (int i = 0; i < 8; i++) st[i] = c->r[4 + i];
+    st[8] = g_rt.stop_pc; c->r[13] = sp;   /* push {r4-r11, lr} with lr = the stop address: its pop {r4-r11, pc} ends the run */
+    int stop = a32_run(&g_rt, c, g_try_alloc + 4);
+    if (stop != A32_STOP_RETURN) { LOG("a32: ExpHeap::tryAlloc stopped %s at %#x", a32_stop_name(stop), c->next_pc); return 0; }
+    c->next_pc = lr;
+    if (!c->r[0]) {
+        unsigned n = atomic_fetch_add(&g_alloc_fails, 1);
+        if (n < 64 || !(n & (n - 1))) {
+            const char *name = "?"; int k = atomic_load(&g_nheaps);
+            for (int i = 0; i < k; i++) if (g_heaps[i].at == self) name = g_heaps[i].name;
+            a32_module *lm = a32_module_of(&g_rt, lr);
+            LOG("[RED] a32: heap %s (%#x) could not give %u KB (alignment %d), failure %u, the heap region %u MB; called from %s+%#x", name, self, size >> 10, (int)align, n + 1,
+                g_heap_region >> 20, lm ? lm->name : "?", lm ? lr - lm->base : lr);
+        }
+    }
+    return 1;
+}
+static void *heap_log_thread(void *p) {
+    (void)p;
+    static const unsigned at[] = {20, 60, 180, 600}; unsigned slept = 0;
+    for (size_t t = 0; t < sizeof at / sizeof *at; t++) {
+        sleep(at[t] - slept); slept = at[t];
+        int how = 0, n = atomic_load(&g_nheaps);
+        uint64_t all = g_os.heap_size ? a32_mem_touched(g_os.heap_lo, g_os.heap_size, &how) : 0;
+        LOG("a32: heaps at %u s: %llu MB of the game's %u MB heap touched (%s), %d heaps made", at[t], (unsigned long long)(all >> 20), g_os.heap_size >> 20,
+            how ? "pagemap: in memory or swapped" : "mincore: in memory only", n);
+        for (int i = 0; i < n; i++) {
+            if (g_heaps[i].size < (8u << 20)) continue;
+            uint64_t u = a32_mem_touched(g_heaps[i].at, g_heaps[i].size, NULL);
+            LOG("a32:   heap %s %u MB at %#x: %llu MB touched", g_heaps[i].name, g_heaps[i].size >> 20, g_heaps[i].at, (unsigned long long)(u >> 20));
+        }
+    }
+    return NULL;
+}
+static void heap_hooks_install(void) {
+    const char *lg = getenv("DM_A32_HEAP_LOG"), *cp = getenv("DM_A32_HEAP_CAP"), *ft = getenv("DM_A32_HEAP_FIT");
+    g_heap_log = lg && *lg && *lg != '0'; g_heap_fit = ft && *ft && *ft != '0';
+    for (const char *q = cp; q && *q && g_ncaps < CAPS_MAX;) {   /* name:MB[,name:MB...] */
+        const char *colon = strchr(q, ':'), *comma = strchr(q, ',');
+        if (!colon || (comma && comma < colon)) { LOG("[RED] a32: DM_A32_HEAP_CAP=%s: expected <heap name>:<MB>[,...]", cp); g_ncaps = 0; break; }
+        size_t nl = (size_t)(colon - q); int mb = atoi(colon + 1);
+        if (nl && nl < sizeof g_caps[0].name && mb > 0 && mb < 2048) {
+            memcpy(g_caps[g_ncaps].name, q, nl); g_caps[g_ncaps].name[nl] = 0; g_caps[g_ncaps].bytes = ((uint32_t)mb << 20); g_ncaps++;
+        }
+        q = comma ? comma + 1 : NULL;
+    }
+    if (!g_heap_log && !g_ncaps && !g_heap_fit) return;
+    for (size_t s = 0; s < sizeof k_heap_create / sizeof *k_heap_create; s++) {
+        const heap_create_site *h = &k_heap_create[s];
+        for (int i = 0; i < g_rt.n_mods; i++) {
+            a32_module *m = &g_rt.mods[i];
+            if (strcmp(m->name, h->module) || strcmp(m->build_id, h->build)) continue;
+            const volatile uint32_t *w = (const volatile uint32_t *)(uintptr_t)m->base;
+            if (w[h->fwd / 4] != h->w_fwd || w[h->fwd / 4 + 1] != h->w_fwd2 || w[h->body / 4] != h->w_body) {
+                LOG("[RED] a32: DM_A32_HEAP_*: %s's code at %s+%#x is not sead::ExpHeap::create's; not hooked", h->game, h->module, h->fwd); return;
+            }
+            if (a32_module_hook(m, h->fwd, 0, g_rt.bridge_lo + 4u * HOOK_SLOT0)) { LOG("[RED] a32: DM_A32_HEAP_*: the hook at %s+%#x failed", h->module, h->fwd); return; }
+            g_heap_body = m->base + h->body; g_heap_site = h;
+            if (g_heap_log || (g_heap_fit && g_heap_region < HEAP_ENOUGH)) {
+                uint32_t k2 = (h->try_alloc - m->code_lo) / 4 + 1;
+                if (w[h->try_alloc / 4] == h->w_try && k2 < m->table_n && m->table[k2] && !a32_module_hook(m, h->try_alloc, 1, g_rt.bridge_lo + 4u * (HOOK_SLOT0 + 1)))
+                    g_try_alloc = m->base + h->try_alloc;
+                else LOG("[RED] a32: DM_A32_HEAP_*: ExpHeap::tryAlloc at %s+%#x not hooked: failed allocations are not logged", h->module, h->try_alloc);
+            }
+            LOG("a32: sead::ExpHeap::create hooked at %s+%#x (%s): heap log %s, %d heap caps (DM_A32_HEAP_CAP=%s), fit %s (DM_A32_HEAP_FIT: %s at least %u MB, then CourseCacheMgr), "
+                "applied only while the heap region (%u MB) is below 1,696 MB; failed allocations %s", h->module, h->fwd, h->game, g_heap_log ? "on" : "off", g_ncaps, cp ? cp : "",
+                g_heap_fit ? "on" : "off", h->fit[0], h->fit_floor[0] >> 20, g_heap_region >> 20, g_try_alloc ? "logged" : "not logged");
+            pthread_t th;
+            if (g_heap_log && !pthread_create(&th, NULL, heap_log_thread, NULL)) pthread_detach(th);
+            return;
+        }
+    }
+    LOG("a32: DM_A32_HEAP_LOG / DM_A32_HEAP_CAP / DM_A32_HEAP_FIT set, but this game's build has no known sead::ExpHeap::create (only New Super Mario Bros. U Deluxe 1.0.2): nothing hooked");
+}
+
 int a32_host_bridge(a32_ctx *c, uint32_t i) {
+    if (i == HOOK_SLOT0 && g_heap_body) return heap_create_hook(c);   /* 3DECKER-NX: the entry hooks above */
+    if (i == HOOK_SLOT0 + 1 && g_try_alloc) return try_alloc_hook(c);
     if (i >= (uint32_t)g_slots) return 0;
     slot_t *s = &g_slot[i];
     if (s->why) { LOG("a32: host call %s [%s] refused: %s", s->name32, s->name64, s->why); return 0; }
@@ -492,9 +661,14 @@ void a32_app_preload(const char *dir, const char **names, int n) {
        + 0x3400000; Luigi's Mansion 2 HD all of it, and needs more than 1,664 MB for the clips of its guide) */
     /* 3DECKER-NX: DM_A32_HEAP_MB=<MB> caps it for a test, so a phone with room for 2 GB starts as one with less does (an AYN Thor's 1,548 MB: reports 260, 263, 266) */
     uint32_t heap_top = 0x80000000u; const char *cap = getenv("DM_A32_HEAP_MB");
-    if (cap && atoi(cap) >= 0x180 && atoi(cap) < 0x800) { heap_top = ((uint32_t)atoi(cap) << 20) & ~0x1FFFFFFu; LOG("a32: heap region at most %u MB (DM_A32_HEAP_MB)", heap_top >> 20); }
-    for (uint32_t heap = heap_top; heap >= 0x18000000u; heap -= 0x2000000u)
+    if (cap && atoi(cap) >= 0x180 && atoi(cap) < 0x800) { heap_top = ((uint32_t)atoi(cap) << 20) & ~0x1FFFFFu; LOG("a32: heap region at most %u MB (DM_A32_HEAP_MB)", heap_top >> 20); }
+    /* 3DECKER-NX: from the largest free range's size down in 2 MB steps (32 MB steps before: an AYN Thor's 1,549 MB range gave a 1,536 MB region, 1,546 MB now) */
+    { a32_gap g1[256]; int n1 = a32_mem_gaps(g1, 256);
+        if (n1) { uint32_t lo = (g1[0].lo + 0x1FFFFFu) & ~0x1FFFFFu, fit = g1[0].hi > lo ? (g1[0].hi - lo) & ~0x1FFFFFu : 0; if (fit && fit < heap_top) heap_top = fit; } }
+    for (uint32_t heap = heap_top; heap >= 0x18000000u; heap -= 0x200000u)
         if (!a32_os_init(&g_os, &g_rt, heap, 0x8000000u, 0x4000000u)) {
+            g_heap_region = heap;
+            heap_hooks_install();   /* 3DECKER-NX: after the region is known (its failed-allocation log is on only for a short one); the game has not run yet */
             /* 3DECKER-NX: a heap this small makes the games above stop at their start on a null pointer (the game's own allocation fails), which a crash report alone does not name */
             if (heap < 0x6A000000u)
                 LOG("[RED] a32: the heap region is %u MB, less than a console's 2,048 MB: this phone's Android leaves no larger free range below 4 GB. A game that sizes its heaps by it "

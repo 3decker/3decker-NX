@@ -39,6 +39,10 @@ int a32_module_map(a32_module *m, const a32_code_file *f, uint32_t base, const c
 
 /* from now on the guest function at module offset off returns at once (its first word is bx lr). 0, or -1: no translation starts there */
 int a32_module_ret(a32_module *m, uint32_t off);
+/* 3DECKER-NX: from now on a call of the guest function at module offset off goes to guest address token instead (a bridge address the host serves: a32_host_app.c's
+   entry hooks); slot (0 .. A32_HOOKS-1) picks the module's stub. 0, or -1: no translation starts there, or the stub is out of a branch's reach */
+#define A32_HOOKS 8
+int a32_module_hook(a32_module *m, uint32_t off, int slot, uint32_t token);
 
 /* runs guest code from pc until stop_pc, a bridge address or an exit the host does not serve; returns an a32_stop.
    c->next_pc is the guest address it stopped at. */

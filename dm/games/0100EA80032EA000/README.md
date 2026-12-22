@@ -52,6 +52,17 @@ The update carries no RomFS of its own, the files are the base game's. The base 
 The shader library is built from the tables here: 4,799 shaders (1 compute, 1,341 vertex, 3,457 pixel), 4,759 from the
 RomFS and 40 from `main`. Two of them are sead's primitive drawer.
 
+## Memory
+
+- Phones whose Android 13 leaves 1,536-1,580 MB below 4 GB (AYN Thor, MANGMI Pocket Max: reports 260, 286, 313, 321, 322) crash at the start: the game sizes its
+  heap from all it is given and keeps fixed-size sead heaps, `SoundHeap` 360 MB (`main+0x23698`), `CourseSelectCacheMgr` 180 MB, `CourseCacheMgr` 70 MB; the heaps made
+  with size 0 get the rest. It needs more than 1,632 MB and runs with 1,696 MB (Galaxy Z Fold6, `DM_A32_HEAP_MB`).
+- The option "Fit in 32-bit memory" (`DM_A32_HEAP_FIT`, recommended) makes `SoundHeap` (224 MB at the least) and then `CourseCacheMgr` (made for each course, 24 MB at the least) smaller by what the region lacks of 1,760 MB, and logs each failed allocation of the game's heaps, only while the
+  region is below 1,696 MB. `SoundHeapSub` is made inside it with its free size less 10 MB (`main+0x8072a0`) and the sound system loads `Sound.bfsar`'s data into it
+  (the file is 338 MiB). Fold6 2026-12-22, region 1,568 MB, `SoundHeap` 224 MB: title and demo levels at 60 fps for 3 min, no crash; 211 MB of `SoundHeapSub`'s 214 MB
+  touched. Not checked: sound in every level, the world map with the course caches in use, a 1,546 MB region (the floor leaves it 14 MB short of 1,696 MB).
+  `DM_A32_HEAP_LOG=1` logs each heap and how much of it was touched; `DM_A32_HEAP_CAP=<name>:<MB>` overrides by hand.
+
 ## Rendering
 
 The game makes 10-bit targets (RGB10A2) over the memory of RGBA8 targets it has finished with, at 1920x1080 and

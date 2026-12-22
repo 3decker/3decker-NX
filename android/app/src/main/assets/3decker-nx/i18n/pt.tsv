@@ -5463,3 +5463,5 @@ PowerVR GPUs (Imagination, as in the Google Pixel 10) have only the phone's own 
 Mali and Immortalis GPUs (Google Tensor in the Pixel 6 to 9 too) run games best on the phone's own driver. Use the Mali APK: it is made for this GPU. Switch 2 games need an Adreno GPU.	As GPUs Mali e Immortalis (também o Google Tensor dos Pixel 6 a 9) rodam melhor os jogos com o driver do próprio celular. Use o APK Mali: ele é feito para esta GPU. Os jogos de Switch 2 precisam de uma GPU Adreno.
 Switch 2 games are not available on this GPU.	Os jogos de Switch 2 não estão disponíveis nesta GPU.
 Mali or PowerVR	Mali ou PowerVR
+Fit in 32-bit memory	Ajustar à memória de 32 bits
+On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	Em celulares cujo Android deixa menos de 1,7 GB de memória de 32 bits (AYN Thor, MANGMI Pocket Max), diminui a memória do som para que o jogo possa abrir. Não faz nada em outros celulares. Reinicie o jogo para aplicar.

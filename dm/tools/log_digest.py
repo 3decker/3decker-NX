@@ -586,6 +586,7 @@ READY_RX = re.compile(r'\[readiness\] [0-9A-F]{16}: (PASS|WARN|FAIL)')
 # (fault_where): with a null address both, the crash is the game's own allocation failing for lack of room below 4 GB (memory.md, reports 260/286)
 A32_HEAP_RX = re.compile(r'\[dm\] \[RED\] a32: the heap region is (\d+) MB, less than')
 A32_FAULT_RX = re.compile(r'^\[dm\] a32: the fault \((?:read|write) (0x[0-9a-f]+|\(nil\))\) is in the translation of ')
+A32_HOSTCALL_RX = re.compile(r'^\[dm\] a32: the crash is in a host function the game called')   # 3DECKER-NX: a null the game passed on (a failed allocation's pool, reports 260/286)
 SYM_RX = re.compile(r'^([^+\s]+)\+0x[0-9a-f]+$')
 GAME_NAME = re.compile(r'^(?:main|sdk|subsdk\d*|rtld)$')
 HOST_LIB = re.compile(r'nxhost|nxlaunch|dmhost|^Java_|^JNI_')
@@ -766,6 +767,7 @@ class Digest:
                 if m: self.ctx['a32heap'] = int(m.group(1)); return
                 m = A32_FAULT_RX.match(line)
                 if m: self.ctx['a32null'] = m.group(1) == '(nil)' or int(m.group(1), 16) < 0x10000; return
+                if A32_HOSTCALL_RX.match(line): self.ctx['a32null'] = True; return   # the crash's own addr=null is still required (errors.tsv)
         if '[readiness] ' in line:
             m = READY_RX.search(line)
             if m: self.ctx['ready'] = m.group(1).lower()
