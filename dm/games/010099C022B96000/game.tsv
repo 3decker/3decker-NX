@@ -73,7 +73,7 @@ guest_vulkan	9d08cadcbcc1cea428381745291f8bc2
 # where it put them; a tiling driver (Turnip) ran them ahead of the pass's draws (missing dialog boxes, report #76; peanuts-docs/reference/rendering.md, Transfers inside
 # a render pass)
 baseline	5
-option	DM_VK_TU_SYSMEM	Adreno 830 picture fix	Draws straight to memory instead of the GPU's tile memory, for missing water, missing text and black floors on Adreno 830 with Turnip. Turnip only. A little slower. Untested. Restart the game to apply.	restart
+option	DM_VK_TU_SYSMEM	Adreno 830 picture fix	Fixes missing water, missing text and black floors on Adreno 830 with the Turnip driver, by drawing straight to memory instead of the GPU's tile memory. Turnip only, and a little slower. Untested. Restart the game to apply.	restart
 # 3DECKER-NX: on the Adreno 830 with Turnip (Gen8 V37, 27.0.0-R4, T31v2) the results of the game's EFB copies are missing: the surfing penguin's water, the dialog
 # text and boxes, the Comet Observatory's black floor (reports #25, #76, #164, #165), with DM_VK_GUEST_PASS_COPY on and no [RED] line; Adreno 650 to 750 with
 # Turnip draw them (#15, #72, #151, #202, #208, #210). Every such copy reads an attachment right after its pass is stored from the GPU's tile memory (GMEM), which

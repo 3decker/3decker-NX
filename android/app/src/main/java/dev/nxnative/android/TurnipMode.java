@@ -20,15 +20,21 @@ final class TurnipMode {
     /** The picker's lines, English; index k + 1 is MODES[k], 0 is the driver's own choice */
     static final String[] LABELS = {
         "Driver default",
-        "sysmem: draw straight to memory (fixes some black or garbled pictures; slower)",
-        "gmem: always draw in the GPU's tile memory (faster in some games; may draw wrong)",
-        "nobin: no binning pass (fixes some flicker; slower in busy scenes)",
-        "noubwc: no image compression (fixes blocky or striped textures; uses more bandwidth)",
-        "nolrz: no early depth test (fixes missing or flickering objects; slower)",
+        "Draw straight to memory (sysmem): fixes some black or garbled pictures, slower",
+        "Always use the GPU's tile memory (gmem): faster in some games, may draw wrong",
+        "Skip the sorting pass (nobin): fixes some flicker, slower in busy scenes",
+        "No image compression (noubwc): fixes blocky or striped textures, uses more memory",
+        "No early depth test (nolrz): fixes missing or flickering objects, slower",
     };
+    /** 3DECKER-NX: the row's short value for each of MODES, in plain words with the flag in brackets (players search for it) */
+    private static final String[] SHORT = {"Straight to memory (sysmem)", "Tile memory (gmem)", "No sorting pass (nobin)", "No compression (noubwc)", "No early depth test (nolrz)"};
 
     /** The row's short value */
-    static String label(String mode) { return mode == null ? "Driver default" : mode; }
+    static String label(String mode) {
+        if (mode == null) return "Driver default";
+        for (int i = 0; i < MODES.length; i++) if (MODES[i].equals(mode)) return SHORT[i];
+        return mode;
+    }
 
     /** A preset the app knows, else null (an old or hand-written value) */
     static String known(String mode) {

@@ -73,8 +73,8 @@ public final class GameSettings {
         LinearLayout card = Ui.add(content, Ui.card(a), 12);
         card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
         card.addView(Ui.text(a, "Shader update available", 15, R.color.bn_text, 700));
-        TextView t = Ui.add(card, Ui.small(a, "Optional: the game plays as it does now. This version of " + a.getString(R.string.app_name) + " makes shaders with an updated translator. "   // PEANUTS: the app's own name (upstream: "Banana Native")
-                + "Updating makes this game's shaders again on the phone, which can take a long time for a big game: keep the phone charging."), 6);
+        TextView t = Ui.add(card, Ui.small(a, "Optional: the game plays as it does now. This version of " + a.getString(R.string.app_name) + " prepares the game's graphics (its shaders) in an improved way. "   // PEANUTS: the app's own name (upstream: "Banana Native")
+                + "Updating prepares this game's graphics again on the phone, which can take a long time for a big game: keep the phone charging."), 6);
         t.setTextSize(13);
         Ui.add(card, Ui.action(a, 0, "Update shaders", Ui.Kind.PRIMARY, v -> a.updateShaders(g)), 10);
     }
@@ -241,7 +241,7 @@ public final class GameSettings {
             GpuDriver.Info drv = GpuDriver.selected(a, id);
             if (drv != null && drv.turnip())
                 speed.add(new Ui.Setting(a, "🧪", "Turnip render mode", v -> turnipMode(a, g, again)).value(TurnipMode.label(Prefs.turnipMode(a, id)))
-                        .note("How Turnip draws this game; from the next start").chevron(a));
+                        .note("How the Turnip driver draws this game. Change it only if the picture looks wrong; from the next start").chevron(a));
         }
 
         // ---- Game options: the profile's own switches ----
@@ -325,7 +325,7 @@ public final class GameSettings {
         // PEANUTS: the Xbox button labels row is removed (owner 2026-11-26; Prefs.dropXboxSwap)
 
         // ---- Advanced: for testers ----
-        advanced.add(new Ui.Setting(a, "⏲️", "GPU timing", v -> gpuTiming(a, g, again)).value(gpuTsLabel(a, id)).note("What the game's GPU timestamps measure: per segment lets its dynamic resolution see the real GPU time").chevron(a));
+        advanced.add(new Ui.Setting(a, "⏲️", "GPU timing", v -> gpuTiming(a, g, again)).value(gpuTsLabel(a, id)).note("How the game measures the GPU's work. Per segment, the usual, lets the game lower its resolution when the GPU is busy").chevron(a));
         // Speed-ups that pay off most on Qualcomm's driver (fewer draws for the GPU, less CPU a render pass); off by default (with either on, a tester lost the GPU on Adreno 830
         // with Turnip in 1-2 of 5 starts: open), each one can be turned on alone
         advanced.add(new Ui.Setting(a, "🧩", "Instanced draws", null).toggle(a, Prefs.instancedDraws(a, id), (b, on) -> Prefs.instancedDraws(a, id, on))
@@ -560,8 +560,8 @@ public final class GameSettings {
         int checked = m == null ? 0 : 1 + Math.max(0, Arrays.asList(GPU_TS).indexOf(m));
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
-        box.text("Per segment: the game's timestamps see the real GPU time, so its dynamic resolution can adapt. Per submission: one time for the whole "
-                + "submission (the older behaviour). A DM_NVN_GPU_TS line in env.txt wins.");
+        box.text("Per segment: the game sees how long the GPU really takes, so it can lower its resolution when the GPU is busy. Per submission: one time for "
+                + "the whole batch, the older way. For testing: a DM_NVN_GPU_TS line in env.txt wins.");
         android.widget.RadioGroup rg = new android.widget.RadioGroup(a);
         for (int k = 0; k < labels.length; k++) {
             android.widget.RadioButton rb = new android.widget.RadioButton(a);
@@ -586,7 +586,7 @@ public final class GameSettings {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
         box.text("Try another mode only when this game draws wrong or flickers with Turnip. It applies from the next start and only to this game. "
-                + "A TU_DEBUG line in env.txt or the game's own lines wins.");
+                + "An advanced line you wrote yourself (TU_DEBUG in env.txt) still wins.");
         android.widget.RadioGroup rg = new android.widget.RadioGroup(a);
         for (int k = 0; k < TurnipMode.LABELS.length; k++) {
             android.widget.RadioButton rb = new android.widget.RadioButton(a);

@@ -255,14 +255,14 @@ Remove leftovers and old files; never saves	Remove sobras e arquivos antigos; nu
 # Game page
 Game settings	Configurações do jogo
 Turnip render mode	Modo de renderização do Turnip
-How Turnip draws this game; from the next start	Como o Turnip desenha este jogo; a partir do próximo início
+How the Turnip driver draws this game. Change it only if the picture looks wrong; from the next start	Como o driver Turnip desenha este jogo. Mude só se a imagem estiver errada; a partir do próximo início
 Driver default	Padrão do driver
-sysmem: draw straight to memory (fixes some black or garbled pictures; slower)	sysmem: desenha direto na memória (corrige algumas imagens pretas ou corrompidas; mais lento)
-gmem: always draw in the GPU's tile memory (faster in some games; may draw wrong)	gmem: sempre desenha na memória de tiles da GPU (mais rápido em alguns jogos; pode desenhar errado)
-nobin: no binning pass (fixes some flicker; slower in busy scenes)	nobin: sem passada de binning (corrige alguns tremores; mais lento em cenas pesadas)
-noubwc: no image compression (fixes blocky or striped textures; uses more bandwidth)	noubwc: sem compressão de imagem (corrige texturas quadriculadas ou listradas; usa mais banda)
-nolrz: no early depth test (fixes missing or flickering objects; slower)	nolrz: sem teste de profundidade antecipado (corrige objetos faltando ou piscando; mais lento)
-Try another mode only when this game draws wrong or flickers with Turnip. It applies from the next start and only to this game. A TU_DEBUG line in env.txt or the game's own lines wins.	Tente outro modo só quando este jogo desenhar errado ou piscar com o Turnip. Vale a partir do próximo início e só para este jogo. Uma linha TU_DEBUG no env.txt ou nas linhas próprias do jogo tem prioridade.
+Draw straight to memory (sysmem): fixes some black or garbled pictures, slower	Desenhar direto na memória (sysmem): corrige algumas imagens pretas ou quebradas, mais lento
+Always use the GPU's tile memory (gmem): faster in some games, may draw wrong	Usar sempre a memória interna da GPU (gmem): mais rápido em alguns jogos, pode desenhar errado
+Skip the sorting pass (nobin): fixes some flicker, slower in busy scenes	Pular a etapa de ordenação (nobin): corrige algumas piscadas, mais lento em cenas pesadas
+No image compression (noubwc): fixes blocky or striped textures, uses more memory	Sem compressão de imagens (noubwc): corrige texturas com blocos ou listras, usa mais memória
+No early depth test (nolrz): fixes missing or flickering objects, slower	Sem teste de profundidade antecipado (nolrz): corrige objetos que somem ou piscam, mais lento
+Try another mode only when this game draws wrong or flickers with Turnip. It applies from the next start and only to this game. An advanced line you wrote yourself (TU_DEBUG in env.txt) still wins.	Tente outro modo só quando este jogo desenhar errado ou piscar com o Turnip. Vale a partir do próximo início e só para este jogo. Uma linha avançada escrita por você (TU_DEBUG no env.txt) continua valendo por cima.
 Turnip render mode · {}	Modo de renderização do Turnip · {}
 For this game only. Default follows Settings.	Só para este jogo. O padrão segue as Configurações.
 Game language	Idioma do jogo
@@ -692,7 +692,7 @@ Keeps sound effects and voices from being cut off after a short audio stall, as 
 Audio thread priority	Prioridade das threads de som
 Gives the game's sound threads priority over its other threads, against crackles and music dropouts. Untested. Restart the game to apply.	Dá às threads de som do jogo prioridade sobre as outras threads, contra estalos e cortes na música. Não testado. Reinicie o jogo para aplicar.
 Adreno 830 picture fix	Correção de imagem para Adreno 830
-Draws straight to memory instead of the GPU's tile memory, for missing water, missing text and black floors on Adreno 830 with Turnip. Turnip only. A little slower. Untested. Restart the game to apply.	Desenha direto na memória em vez da memória de blocos da GPU, contra água invisível, textos que não aparecem e pisos pretos na Adreno 830 com Turnip. Só Turnip; um pouco mais lento. Não testado. Reinicie o jogo para aplicar.
+Fixes missing water, missing text and black floors on Adreno 830 with the Turnip driver, by drawing straight to memory instead of the GPU's tile memory. Turnip only, and a little slower. Untested. Restart the game to apply.	Corrige a água invisível, os textos que não aparecem e os pisos pretos na Adreno 830 com o driver Turnip, desenhando direto na memória em vez da memória interna da GPU. Só com Turnip, e um pouco mais lento. Não testado. Reinicie o jogo para aplicar.
 # Every page (translated in bulk from the app's texts)
 Empty or Auto writes nothing.	Vazio ou Automático não escreve nada.
 Every row you set under Advanced goes back to Auto, for every game.	Toda linha que você definiu em Avançado volta para Automático, em todos os jogos.
@@ -835,7 +835,7 @@ Slower	Mais lento
 Softer	Mais suave
 The in-game panel changes the frame rate cap, Hold 60 fps, Full game speed and frame generation while the game runs.	O painel no jogo muda o limite de FPS, Manter 60 fps, Velocidade total do jogo e a geração de quadros com o jogo rodando.
 The in-game panel changes the upscaler and the window while the game runs; the rest applies at the next start.	O painel no jogo muda o upscaler e a janela com o jogo rodando; o resto vale no próximo início.
-What the game's GPU timestamps measure: per segment lets its dynamic resolution see the real GPU time	O que os timestamps de GPU do jogo medem: por segmento deixa a resolução dinâmica ver o tempo real da GPU
+How the game measures the GPU's work. Per segment, the usual, lets the game lower its resolution when the GPU is busy	Como o jogo mede o trabalho da GPU. Por segmento, o normal, deixa o jogo baixar a resolução quando a GPU está ocupada
 Nearest neighbor (fastest, blocky)	Vizinho mais próximo (o mais rápido, pixelado)
 Soft	Suave
 Pick a zip…	Escolher um zip…
@@ -3669,7 +3669,7 @@ The report could not be saved in Downloads: {}	Não deu para salvar o relatório
 Engine	Motor
 Built-in	Integrado
 Automatic uses Lossless Scaling when your Lossless.dll is found, else the built-in engine (ZeroFG), which needs no file.	Automático usa o Lossless Scaling quando seu Lossless.dll é encontrado, senão o motor integrado (ZeroFG), que não precisa de arquivo.
-Motion estimation resolution (lower is faster; Lossless Scaling only)	Resolução da estimativa de movimento (menor é mais rápido; só Lossless Scaling)
+Motion detail (motion estimation; lower is faster; Lossless Scaling only)	Detalhe do movimento (estimativa de movimento; mais baixo é mais rápido; só Lossless Scaling)
 The built-in engine is ZeroFG by ZeroFGLabs (Apache-2.0 or GPL-2.0-or-later).	O motor integrado é o ZeroFG da ZeroFGLabs (Apache-2.0 ou GPL-2.0-or-later).
 Draws frames between the game's own: smoother motion, a little more input delay. Built in, or your Lossless.dll. Default follows Settings.	Desenha quadros entre os do próprio jogo: movimento mais fluido, um pouco mais de atraso nos comandos. Integrado, ou seu Lossless.dll. Padrão segue as Configurações.
 Draws frames between the game's own, for smoother motion with a little more input delay. Uses your Lossless.dll if you have one, else the built-in engine.	Desenha quadros entre os do próprio jogo, para movimento mais fluido com um pouco mais de atraso nos comandos. Usa seu Lossless.dll se você tiver, senão o motor integrado.
@@ -5030,7 +5030,7 @@ Play as {}	Jogar como {}
 This game keeps a save for each user.	Este jogo guarda um salvamento para cada usuário.
 Menu: swipe in from the right edge, or press Back{}	Menu: deslize a partir da borda direita, ou aperte Voltar{}
 Not copied: {}. Nothing of the copy is kept.	Não copiado: {}. Nada da cópia é mantido.
-Optional: the game plays as it does now. This version of {} makes shaders with an updated translator. Updating makes this game's shaders again on the phone, which can take a long time for a big game: keep the phone charging.	Opcional: o jogo roda como agora. Esta versão de {} faz os shaders com um tradutor atualizado. Atualizar refaz os shaders deste jogo no celular, o que pode levar muito tempo num jogo grande: deixe o celular carregando.
+Optional: the game plays as it does now. This version of {} prepares the game's graphics (its shaders) in an improved way. Updating prepares this game's graphics again on the phone, which can take a long time for a big game: keep the phone charging.	Opcional: o jogo roda como agora. Esta versão de {} prepara os gráficos do jogo (os shaders) de um jeito melhorado. Ao atualizar, eles são preparados de novo no celular, o que pode levar bastante tempo num jogo grande: deixe o celular carregando.
 GPU driver: system	Driver de GPU: do sistema
 Automatic: {} on this phone	Automático: {} neste celular
 Ready · update	Pronto · atualizar
@@ -5261,3 +5261,9 @@ Something not working? Settings › Help › Readiness check says whether your p
 Open Settings	Abrir Configurações
 What to do first: keys, your games folder, Prepare, Play	O que fazer primeiro: chaves, pasta de jogos, preparar e jogar
 Shows again the four first steps: keys and firmware (only for Switch games), your games folder, preparing each Switch game once, and playing. Each step says Done once it is.	Mostra de novo os quatro primeiros passos: chaves e firmware (só para jogos de Switch), sua pasta de jogos, preparar cada jogo de Switch uma vez e jogar. Cada passo diz Pronto quando já está feito.
+Straight to memory (sysmem)	Direto na memória (sysmem)
+Tile memory (gmem)	Memória interna (gmem)
+No sorting pass (nobin)	Sem ordenação (nobin)
+No compression (noubwc)	Sem compressão (noubwc)
+No early depth test (nolrz)	Sem teste de profundidade (nolrz)
+Per segment: the game sees how long the GPU really takes, so it can lower its resolution when the GPU is busy. Per submission: one time for the whole batch, the older way. For testing: a DM_NVN_GPU_TS line in env.txt wins.	Por segmento: o jogo vê quanto a GPU realmente leva, e assim pode baixar a resolução quando ela está ocupada. Por envio: um só tempo para o lote inteiro, o jeito antigo. Para testes: uma linha DM_NVN_GPU_TS no env.txt tem prioridade.

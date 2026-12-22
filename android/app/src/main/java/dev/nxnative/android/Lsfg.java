@@ -190,7 +190,7 @@ final class Lsfg {
         TextView l1 = new TextView(c); l1.setText("Frames per game frame"); fixed.addView(l1);
         fixed.addView(choice(c, MULTS, multiplier(c), new String[]{"2x", "3x", "4x"}, v -> { prefs(c).edit().putInt("lsfg_mult", v).commit(); apply.run(); }));
         opts.addView(fixed);
-        TextView l3 = new TextView(c); l3.setText("Motion estimation resolution (lower is faster; Lossless Scaling only)"); opts.addView(l3);
+        TextView l3 = new TextView(c); l3.setText("Motion detail (motion estimation; lower is faster; Lossless Scaling only)"); opts.addView(l3);
         opts.addView(choice(c, FLOWS, flow(c), new String[]{"25%", "50%", "75%", "100%"}, v -> { prefs(c).edit().putInt("lsfg_flow", v).commit(); apply.run(); }));
         CheckBox af = new CheckBox(c);   // PEANUTS: DM_LSFG_AUTOFLOW
         af.setText("Lower it automatically when the GPU is busy (from the next start)");
