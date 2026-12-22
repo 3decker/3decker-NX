@@ -4,7 +4,9 @@
 # All are linked for 16 KB pages (Android 15+ devices may use them; NDK 28 does this by default, the flag keeps it explicit)
 cmake_minimum_required(VERSION 3.22)
 project(nxlaunch C)
-if(NOT NX_GAMES)
+# 3DECKER-NX: NX_GAMES names only the games that keep a host of their own (build.gradle nxNamedHosts); NX_SHARED_HOST=ON lets it be empty: every other game runs on
+# the generic pair with its profile's data (dm/host/game_rt.h)
+if(NOT NX_GAMES AND NOT NX_SHARED_HOST)
   message(FATAL_ERROR "NX_GAMES is not set: -DNX_GAMES=<title ID>,… (build.gradle passes nxGames)")
 endif()
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384")

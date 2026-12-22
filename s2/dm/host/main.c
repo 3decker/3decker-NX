@@ -114,9 +114,9 @@ static void host_preload(int argc, char **argv) {
     }
     { void dm_term_install(void); dm_term_install(); }   // SIGTERM graceful exit (hle_lifecycle.c)
     { void crash_set_dump_hook(void (*)(void)); void svc_thread_dump(void); crash_set_dump_hook(svc_thread_dump); }   // Dump guest thread state on a crash
-#ifdef DM_GENERIC_HOST
-    if (!dm_generic.nmodules || argc != 2) die("the shared host needs the selected pack's validated runtime profile");
-    const char *names[DM_GENERIC_MAX_MODULES];
+#ifdef DM_GENERIC_HOST   // 3DECKER-NX: a generated profile (an imported dump's) or a named one (its own host's data, game_rt.h) on the shared host
+    if (dm_rt.generated ? !dm_generic.nmodules || argc != 2 : !dm_rt.named) die("the shared host needs the selected pack's validated runtime profile");
+    const char *names[argc + DM_GENERIC_MAX_MODULES];
 #else
     const char *names[argc + DM_GAME_NMOD];
 #endif
@@ -132,7 +132,12 @@ static void host_preload(int argc, char **argv) {
     const char *add = getenv("DM_GAME_ARGS_ADD");   // run-time arguments after those (the Android launcher's engine settings, profile key scene_arg; game_args.h)
     if (add && *add) { g_argc = game_args_add(g_argv, g_argc, 63, strdup(add)); LOGQ(boot, "game arguments added: %s", add); }
 #ifdef DM_GENERIC_HOST
-    for (; n < dm_generic.nmodules; n++) names[n] = dm_generic.modules[n];
+    if (dm_rt.generated) for (; n < dm_generic.nmodules; n++) names[n] = dm_generic.modules[n];
+    else {   // a named profile: as its own host (the #else below), its module list from its profile's data
+        static char pm[512];
+        if (!n) n = pack_modules(argv[1], pm, sizeof pm, names, DM_GAME_NMOD);
+        if (!n) for (int k = 0; k < DM_GAME_NMOD; k++) names[n++] = dm_rt.modules[k];
+    }
 #else
     static char pm[512];   // an Android pack names the modules it was made with (pack.tsv "modules"): a game whose registered builds have different module sets loads those of its dump's build
     if (!n) n = pack_modules(argv[1], pm, sizeof pm, names, DM_GAME_NMOD);

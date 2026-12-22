@@ -162,6 +162,7 @@ METHOD
         static File capture;
         static void load(String t) {}
         static String host() { return "test"; }
+        static boolean generated() { return false; }
         static String configureGeneric(String p, String t, String m, String b) { throw new AssertionError(); }
         static int start(String[] args, String[] env, String log, String cwd) throws IOException {
             boots++;

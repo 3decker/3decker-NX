@@ -104,7 +104,7 @@ static void memu_bind_arena(void) { memu_write(VKA_MEMU_ARENA_BINDING, MB.arena,
 // format allows it, as every depth target of the Adreno 740 does), so no layout changes and nothing to give back to the pass
 enum { OCC_BANK = 3, OCC_ROW_A = 3, OCC_ROW_B = 771 };   // the mesh stage's guest bank c3 (its uniform slot 0, DMSH_VK_KIND_CBUF) and its rows: rows 3-6 (one copy of 4 rows) and row 771
 static int occ_listed(uint64_t key) {
-    static const uint64_t keys[] = DM_GAME_MESH_OCCLUSION;
+    DM_ROWS(uint64_t, keys, mesh_occlusion, DM_GAME_MESH_OCCLUSION);
     for (unsigned i = 0; i < DM_GAME_NMESH_OCCLUSION; i++) if (keys[i] == key) return 1;
     return 0;
 }

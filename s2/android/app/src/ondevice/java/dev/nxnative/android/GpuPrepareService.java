@@ -103,7 +103,7 @@ public final class GpuPrepareService extends Service {
         Native.load(title);
         List<String> args = new ArrayList<>(List.of("nxhost", request.getString("pack")));
         String modules = request.getString("modules");
-        if ("generic".equals(Native.host())) {
+        if (Native.generated()) {   // (3DECKER-NX: a named game also runs on the generic pair, with its own profile)
             String error = Native.configureGeneric(request.getString("profile"), title, modules, request.getString("build"));
             if (error != null) throw new IOException(error);
         } else args.addAll(List.of(modules.split(" ")));

@@ -12,6 +12,11 @@ if (!nxGames) throw new GradleException('nxGames: no game (gradle.properties nam
 nxGames.each { g ->
     if (!(g ==~ /[0-9A-F]{16}/)) throw new GradleException("nxGames: each game must be a title ID (16 upper-case hex digits), not $g")
 }
+// 3DECKER-NX: one host for every game. Each game runs on the shared host libnxhost_generic.so, which reads what a host of its own would have compiled in from the APK's
+// assets/hostprofile/<title ID>/ (dm/games/game.py hostprofile; dm/host/game_rt.h; dm/tools/tests/test_s2_generic_host.py proves the two the same for every game).
+// -PnxNamedHosts=<title ID>,... (default: gradle.properties' nxNamedHosts, empty) keeps a host of its own for those games (a game the shared host cannot run the same)
+def nxNamedHosts = providers.gradleProperty('nxNamedHosts').getOrElse('').split(',').collect { it.trim() }.findAll { it }.unique()
+nxNamedHosts.each { g -> if (!(g in nxGames)) throw new GradleException("nxNamedHosts: $g is not one of nxGames") }
 // -PnxPlay=true builds a second app (dev.nxnative.android.play, "Asterwake play") that installs beside the test app, so test installs leave it alone
 def nxPlay = providers.gradleProperty('nxPlay').getOrElse('false') == 'true'
 // -PnxApp=<suffix> builds another test app, dev.nxnative.android.<suffix> ("Asterwake <suffix>", or -PnxLabel), beside the test app: one game's bring-up (-PnxApp=mkw) installs
@@ -311,6 +316,8 @@ android {
         // the older VK chains whose libraries are kept as this chain's without a sampled check (dm/gfx/vk_android/vka_known_transitions.tsv: rows "<old>\t<new>\t<note>" whose new is this chain)
         buildConfigField 'String', 'NX_KNOWN_FROM', "\"${knownFrom()}\""
         buildConfigField 'String', 'NX_PACK_ENGINE', "\"$nxPackEngine\""
+        // 3DECKER-NX: the games with a host of their own (nxNamedHosts), comma-separated; every other game runs on the shared host (Native.load)
+        buildConfigField 'String', 'NX_NAMED_HOSTS', "\"${nxNamedHosts.join(',')}\""
         // The DM_ switches some part of this build reads (docs/env_switches.tsv, which dm/tools/env_switches.py keeps current), space-separated: a user line naming
         // another DM_ variable gets a [RED] line in the game's log (Readiness.unknownSwitches; GitHub #40 had DM_VK_PS0_ASYNC, a zero for the O)
         buildConfigField 'String', 'NX_ENV_SWITCHES', "\"${new File(repo, 'docs/env_switches.tsv').readLines().drop(1).collect { it.split('\t')[0].trim() }.findAll { it ==~ /DM_[A-Z0-9_]+/ }.join(' ')}\""
@@ -323,9 +330,9 @@ android {
                 arguments "-DNX_FSR4_LITE=${nxFsr4 ? 'ON' : 'OFF'}"
                 arguments "-DNX_MLFG=${nxMlfgArches ? 'ON' : 'OFF'}"
                 arguments "-DNX_HEXAGON_HOST=${nxHexagon ? new File(nxHexagon, 'host').absolutePath : ''}"
-                arguments "-DNX_GAMES=${nxGames.join(',')}", '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DNX_LSFG=${nxLsfg ? 'ON' : 'OFF'}"
-                // a host and its shim per game, then the custom GPU drivers' loader and hooks (DM_VK_DRIVER)
-                targets(*(nxGames.collectMany { ["nxhost_$it".toString(), "nxlaunch_$it".toString()] } + ['nxaccelerator', 'nximport_zstd', 'nxarchive', 'nxconvert_jni', 'rewrite_scan', 'unoodle', 'nxhost_generic', 'nxlaunch_generic', 'nxadreno', 'hook_impl', 'main_hook']))
+                arguments "-DNX_GAMES=${nxNamedHosts.join(',')}", '-DNX_SHARED_HOST=ON', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DNX_LSFG=${nxLsfg ? 'ON' : 'OFF'}"
+                // the shared host and its shim, a host of its own only for nxNamedHosts, then the custom GPU drivers' loader and hooks (DM_VK_DRIVER)
+                targets(*(nxNamedHosts.collectMany { ["nxhost_$it".toString(), "nxlaunch_$it".toString()] } + ['nxaccelerator', 'nximport_zstd', 'nxarchive', 'nxconvert_jni', 'rewrite_scan', 'unoodle', 'nxhost_generic', 'nxlaunch_generic', 'nxadreno', 'hook_impl', 'main_hook']))
             }
         }
     }
@@ -420,6 +427,28 @@ def nxFont = tasks.register('nxExtFont') {
 }
 android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/nxextfont/assets'))
 tasks.named('preBuild') { dependsOn nxFont }
+
+// 3DECKER-NX: each game's host data for the shared host (dm/host/game_rt.h): dm/games/game.py hostprofile <id> writes profile.tsv (every #define of the named host's
+// game_profile.h) and copies the profile's shader_edits*.bin / vk_prewarm.bin / vk_progs.bin into assets/hostprofile/<id>/ (Native.load copies them out for the host).
+// A game game.py refuses fails the build, as its named host's header would have
+def nxHostProfileOut = layout.buildDirectory.dir('generated/nxhostprofile/assets')
+def nxHostProfiles = tasks.register('nxHostProfiles') {
+    def games = nxGames.findAll { !(it in nxNamedHosts) }
+    inputs.files(new File(repo, 'dm/games/game.py'))
+    games.each { g -> inputs.dir(new File(repo, "dm/games/$g")) }
+    outputs.dir(nxHostProfileOut)
+    doLast {
+        def root = nxHostProfileOut.get().dir('hostprofile').asFile
+        if (root.isDirectory()) root.listFiles().each { d -> if (!(d.name in games)) d.deleteDir() }
+        games.each { g ->
+            def p = new ProcessBuilder('python3', new File(repo, 'dm/games/game.py').path, 'hostprofile', g, new File(root, g).path).redirectErrorStream(true).start()
+            def text = p.inputStream.text
+            if (p.waitFor() != 0 || !new File(root, "$g/profile.tsv").isFile()) throw new GradleException("game.py hostprofile $g failed:\n" + text.trim())
+        }
+    }
+}
+android.sourceSets.main.assets.srcDir(nxHostProfileOut)
+tasks.named('preBuild') { dependsOn nxHostProfiles }
 
 // ./gradlew apk → out/nxnative-android.apk (-PnxPlay=true: nxnative-android-play.apk; -PnxApp=<suffix>: nxnative-android-<suffix>.apk)
 tasks.register('apk', Copy) {

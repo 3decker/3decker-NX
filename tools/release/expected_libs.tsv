@@ -39,8 +39,6 @@ wiiu	all	libgsl_alloc_hook_wiiu.so
 3ds	all	libgsl_alloc_hook_3ds.so
 switch2	standard	libnxhost_generic.so
 switch2	standard	libnxlaunch_generic.so
-switch2	standard	libnxhost_04*.so
-switch2	standard	libnxlaunch_04*.so
 switch2	standard	libnxpack_s2.so
 switch2	standard	libdmsh_xlate_s2.so
 switch2	standard	libnxadreno_s2.so

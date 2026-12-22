@@ -16,12 +16,5 @@ extern struct generic_profile dm_generic;
 const char *generic_profile_read(struct generic_profile *out, const char *path,
                                  const char *title, const char *pack_modules, const char *pack_build);
 
-#define DM_GAME_ID           dm_generic.title_id
-#define DM_GAME_PROGRAM_ID   dm_generic.program_id
-#define DM_GAME_MEM_RESERVE  dm_generic.reserve
-#define DM_GAME_MEM_ALIAS    dm_generic.alias
-#define DM_GAME_MEM_STACK    dm_generic.stack
-#define DM_GAME_APP_POOL     dm_generic.pool
-#define DM_GAME_MEM_USED     dm_generic.used
-#define DM_GAME_SYS_RESOURCE dm_generic.sys_resource
-#define DM_GAME_CORE_MASK    UINT64_C(7)  // a generated profile has no core_mask key: cores 0-2
+// 3DECKER-NX: the DM_GAME_* names are dm_rt's fields (dm/host/game_rt.h), which configureGeneric fills from this profile (dm_rt_take_generic)
+void dm_rt_take_generic(const struct generic_profile *p);

@@ -15,6 +15,8 @@ if(NOT ANDROID OR NOT CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
 endif()
 if(NX_GAMES)
   string(REPLACE "," ";" NX_GAME_LIST "${NX_GAMES}")
+elseif(NX_SHARED_HOST)
+  set(NX_GAME_LIST)
 elseif(NOT GAME)
   message(FATAL_ERROR "GAME is not set: -DGAME=<base game title ID> (the profiles are in dm/games), or -DNX_GAMES=<title ID>,… for one host per game")
 endif()
@@ -193,20 +195,15 @@ target_compile_definitions(dav1d PRIVATE _GNU_SOURCE)
 function(nxhost_add tgt game)
   set(GAME_H ${GEN}/${game}/game_profile.h)
   set(sources ${HOST_C})
-  if(game STREQUAL "generic")
-    # Game-specific Android files register observation gates in their constructors.
-    # Only the common platform interface belongs in the shared host.
-    list(REMOVE_ITEM sources ${HOST_ANDROID_C})
-    list(APPEND sources ${HOST}/android/aac_android.c ${HOST}/android/input_android.c
-                        ${HOST}/android/input_map.c ${HOST}/android/jni_android.c)
-  endif()
+  # 3DECKER-NX: the shared host runs the named profiles too (dm/host/game_rt.h), so it links every game's Android file as each named host does: they only register
+  # observation gates in their constructors, which a game's own patches place (an imported dump's generated profile places none)
   add_library(${tgt} SHARED ${sources} ${GFX_C} ${ASM_OUT} ${GAME_H})
   if(game STREQUAL "generic")
     set(defaults ${CMAKE_CURRENT_SOURCE_DIR}/generic)
     add_custom_command(OUTPUT ${GAME_H}
       COMMAND ${Python3_EXECUTABLE} ${ROOT}/dm/games/game.py generic-header ${defaults} ${GAME_H}
       DEPENDS ${defaults}/game.tsv ${ROOT}/dm/games/game.py)
-    target_sources(${tgt} PRIVATE ${defaults}/generic_profile.c)
+    target_sources(${tgt} PRIVATE ${defaults}/generic_profile.c ${HOST}/game_rt.c)
     target_compile_definitions(${tgt} PRIVATE DM_GENERIC_HOST=1)
     target_include_directories(${tgt} PRIVATE ${defaults})
   else()
@@ -263,7 +260,7 @@ function(nxhost_add tgt game)
   target_link_libraries(${tgt} PRIVATE aw_companion vpx dav1d zstddec nxarchive aaudio mediandk android log m dl z)   # libvulkan.so is opened at run time (vka_dev.c)
 endfunction()
 
-if(NX_GAMES)
+if(NX_GAMES OR NX_SHARED_HOST)   # 3DECKER-NX: NX_SHARED_HOST=ON with NX_GAMES empty: the shared host alone (every named profile runs on it, game_rt.h)
   nxhost_add(nxhost_generic generic)
   foreach(g ${NX_GAME_LIST})
     if(NOT g MATCHES "^[0-9A-F]+$" OR NOT EXISTS ${ROOT}/dm/games/${g}/game.tsv)
@@ -302,7 +299,7 @@ target_link_libraries(main_hook PRIVATE hook_impl)
 
 # nxreplay: the frame replayer, an executable for adb shell (pushed beside libnxhost.so, run with LD_LIBRARY_PATH; android/TESTING.md "Frame capture and replay"). Gradle does not
 # build it (the APK does not carry it): cmake --build <build> --target nxreplay
-if(NOT NX_GAMES)
+if(NOT NX_GAMES AND NOT NX_SHARED_HOST)
   add_executable(nxreplay EXCLUDE_FROM_ALL nxreplay.c)
   target_link_libraries(nxreplay PRIVATE nxhost)
   # nxoodle: the game's own Oodle decoder on the phone for a PC packer (DM_OODLE_SERVE tool mode, nxoodle.c); not in the APK either: --target nxoodle

@@ -116,7 +116,7 @@ public final class OodleService extends Service {
             if (r.getString("dmLog") != null) Os.setenv("DM_LOG", r.getString("dmLog"), true);
             Native.load(title);
             ArrayList<String> argv = new ArrayList<>(Arrays.asList("nxhost", dir));
-            if ("generic".equals(Native.host())) {
+            if (Native.generated()) {   // (3DECKER-NX: a named game also runs on the generic pair, with its own profile)
                 String error = Native.configureGeneric(r.getString("profile"), title, modules, r.getString("build"));
                 if (error != null) throw new IOException(error);
             } else {

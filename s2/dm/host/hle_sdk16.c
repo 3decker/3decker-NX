@@ -13,14 +13,15 @@
 HLE_FORCE("_ZN2nn2oe15SetCpuBoostModeENS0_12CpuBoostModeE", "CPU boost mode; the host does not scale clocks", void, h_oe_CpuBoost, int m) { (void)m; }
 // DisplayVersion = char[16] (the application's display version): the value from that version's control data (NACP), chosen by main's build ID (the game profile's build rows); unknown builds get 1.0.0
 HLE_FORCE("_ZN2nn2oe17GetDisplayVersionEPNS0_14DisplayVersionE", "display version (by the main build ID)", void, h_oe_DispVer, char *v) {
-#ifdef DM_GENERIC_HOST
-    const char *ver = dm_generic.display;
+#ifdef DM_GENERIC_HOST   // 3DECKER-NX: a generated profile's one version; a named profile's build rows (game_rt.h)
+    const dm_version_row *k = dm_rt.versions; unsigned nk = dm_rt.generated ? 0 : (unsigned)dm_rt.nversions;
+    const char *ver = dm_rt.generated ? dm_generic.display : "1.0.0";
 #else
-    static const struct { const char *build, *ver; } k[] = {DM_GAME_DISPLAY_VERSIONS};
+    static const dm_version_row k[] = {DM_GAME_DISPLAY_VERSIONS}; const unsigned nk = sizeof k / sizeof *k;
     const char *ver = "1.0.0";
-    for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main"))
-        for (unsigned j = 0; j < sizeof k / sizeof *k; j++) if (!strcmp(g_mod[i].build_id, k[j].build)) ver = k[j].ver;
 #endif
+    for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main"))
+        for (unsigned j = 0; j < nk; j++) if (!strcmp(g_mod[i].build_id, k[j].build)) ver = k[j].ver;
     memset(v, 0, 16); strlcpy(v, ver, 16);
 }
 HLE_FORCE("_ZN2nn2oe24GetExpectedVolumeBalanceEPfS1_", "system / application volume balance; the host always reports 1:1", void, h_oe_GetVolBal, float *sys, float *app) { *sys = 1.0f; *app = 1.0f; }
@@ -289,6 +290,9 @@ HLE_FORCE("_ZN2nn6fontll18ScalableFontEngine22GetPointerToWorkBufferEv", "the ga
 static size_t font_skip(void) {
     static int skip = -1;
     if (skip < 0) {
+#ifdef DM_GENERIC_HOST   // 3DECKER-NX: the shared host, when the running game's profile has shared_font (game_rt.h)
+        if (dm_rt.has_shared_font_ttf) { skip = dm_rt.shared_font_ttf ? 8 : 0; LOGQ(hle, "shared font: %s (game profile shared_font)", skip ? "the TTF itself" : "BFTTF header + TTF"); return (size_t)skip; }
+#endif
 #ifdef DM_GAME_SHARED_FONT_TTF
         skip = DM_GAME_SHARED_FONT_TTF ? 8 : 0; LOGQ(hle, "shared font: %s (game profile shared_font)", skip ? "the TTF itself" : "BFTTF header + TTF");
 #else

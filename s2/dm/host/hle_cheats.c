@@ -1719,8 +1719,10 @@ static void report_build(void) {
 
 // This build's display version from the profile's build rows (by the whole main build ID), as GetDisplayVersion answers it
 static void profile_version(void) {
-#ifdef DM_GENERIC_HOST
-    snprintf(g_version, sizeof g_version, "%s", dm_generic.display);
+#ifdef DM_GENERIC_HOST   // 3DECKER-NX: a generated profile's one version; a named profile's build rows (game_rt.h)
+    if (dm_rt.generated) { snprintf(g_version, sizeof g_version, "%s", dm_generic.display); return; }
+    const char *bid = dm_main_build();
+    for (int j = 0; j < dm_rt.nversions; j++) if (!strcasecmp(bid, dm_rt.versions[j].build)) snprintf(g_version, sizeof g_version, "%s", dm_rt.versions[j].ver);
 #elif defined(DM_GAME_DISPLAY_VERSIONS)
     static const struct { const char *build, *ver; } k[] = {DM_GAME_DISPLAY_VERSIONS};
     const char *bid = dm_main_build();

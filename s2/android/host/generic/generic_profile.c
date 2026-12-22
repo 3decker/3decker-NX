@@ -1,4 +1,5 @@
 #include "generic_profile.h"
+#include "game_rt.h"
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -148,8 +149,37 @@ const char *generic_profile_read(struct generic_profile *out, const char *path,
     return error;
 }
 
+// 3DECKER-NX: the generated profile's identity, memory, operation mode and modules into dm_rt (the DM_GAME_* names the host reads); everything else stays the defaults
+void dm_rt_take_generic(const struct generic_profile *p) {
+    memcpy(dm_rt.id, p->title_id, sizeof dm_rt.id);
+    dm_rt.program_id = p->program_id;
+    dm_rt.mem_reserve = p->reserve; dm_rt.mem_alias = p->alias; dm_rt.mem_stack = p->stack; dm_rt.app_pool = p->pool; dm_rt.mem_used = p->used;
+    dm_rt.sys_resource = p->sys_resource; dm_rt.core_mask = 7;   // a generated profile has no core_mask key: cores 0-2
+    dm_rt.opmode = p->console;
+    dm_rt.nmod = p->nmodules;
+    for (int i = 0; i < p->nmodules && i < DM_RT_MAX_MODULES; i++) dm_rt.modules[i] = p->modules[i];
+    dm_rt.generated = 1;
+}
+
 #ifdef __ANDROID__
 #include <jni.h>
+
+// 3DECKER-NX: a named profile on the shared host (Native.load): its data folder (game.py hostprofile; the APK's assets/hostprofile/<title ID>, copied out by the Java side).
+// Before readiness and the host's start, once a process; the same title again is a no-op
+JNIEXPORT jstring JNICALL Java_dev_nxnative_android_s2_Native_configureNamed(JNIEnv *env, jclass cls, jstring id, jstring dir) {
+    (void)cls;
+    const char *title = (*env)->GetStringUTFChars(env, id, NULL);
+    if (!title) return NULL;
+    const char *folder = (*env)->GetStringUTFChars(env, dir, NULL);
+    const char *error = NULL;
+    if (!folder) error = "out of memory";
+    else if (dm_rt.generated) error = "this process runs a generated profile";
+    else if (dm_rt.named) { if (strcmp(dm_rt.id, title)) error = "this process runs another named profile"; }
+    else error = dm_rt_load_named(title, folder);
+    if (folder) (*env)->ReleaseStringUTFChars(env, dir, folder);
+    (*env)->ReleaseStringUTFChars(env, id, title);
+    return error ? (*env)->NewStringUTF(env, error) : NULL;
+}
 
 // Called on the activity thread before readiness and before starting nxhost_main.
 // Readiness can return to start() a second time. Publish once, and reject a changed pack.
@@ -165,7 +195,8 @@ JNIEXPORT jstring JNICALL Java_dev_nxnative_android_s2_Native_configureGeneric(
         struct generic_profile p;
         error = generic_profile_read(&p, file, title, list, stamp);
         if (!error) {
-            if (!dm_generic.nmodules) memcpy(&dm_generic, &p, sizeof p);
+            if (dm_rt.named) error = "this process runs a named profile";   // 3DECKER-NX: one profile per process
+            else if (!dm_generic.nmodules) { memcpy(&dm_generic, &p, sizeof p); dm_rt_take_generic(&dm_generic); }
             else if (memcmp(&p, &dm_generic, sizeof p)) error = "the pack changed during launch";
         }
         (*env)->ReleaseStringUTFChars(env, build, stamp);

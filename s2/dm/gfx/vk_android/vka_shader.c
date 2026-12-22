@@ -11,6 +11,7 @@
 #include "../nvn/dmsh_chain.h"
 #include "../nvn/dmsh_chain_vk.h"
 #include "game_profile.h"
+#include "game_rows.h"
 #include "vka_spvpatch.h"
 #include "vka_layerreq.h"
 #include "vka_cachefile.h"
@@ -519,7 +520,7 @@ static void one_lane_env(void) {
     else if (g_one_nenv) VLOG("subgroup_one_lane: %d shader key%s from DM_VK_ONE_LANE", g_one_nenv, g_one_nenv == 1 ? "" : "s");
 }
 static int one_lane_forced(uint64_t key) {
-    static const uint64_t prof[] = DM_GAME_SUBGROUP_ONE_LANE; static pthread_once_t once = PTHREAD_ONCE_INIT;
+    DM_ROWS(uint64_t, prof, subgroup_one_lane, DM_GAME_SUBGROUP_ONE_LANE); static pthread_once_t once = PTHREAD_ONCE_INIT;
     pthread_once(&once, one_lane_env);
     for (int i = 0; i < g_one_nenv; i++) if (g_one_env[i] == key) return 1;
     if (g_one_mode > 0 || (!g_one_mode && V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY))
@@ -595,7 +596,7 @@ static void fs_nan_zero_env(void) {
                                                  g_fnz_off ? "off (DM_VK_FS_NAN_ZERO=0)" : "on (DM_VK_FS_NAN_ZERO=0: off)", g_fnz_nenv ? ", plus DM_VK_FS_NAN_ZERO's keys" : "");
 }
 static int fs_nan_zero_key(uint64_t key) {
-    static const uint64_t prof[] = DM_GAME_FS_NAN_ZERO; static pthread_once_t once = PTHREAD_ONCE_INIT;
+    DM_ROWS(uint64_t, prof, fs_nan_zero, DM_GAME_FS_NAN_ZERO); static pthread_once_t once = PTHREAD_ONCE_INIT;
     pthread_once(&once, fs_nan_zero_env);
     for (int i = 0; i < g_fnz_nenv; i++) if (g_fnz_env[i] == key) return 1;
     if (!g_fnz_off) for (int i = 0; i < DM_GAME_NFS_NAN_ZERO; i++) if (prof[i] == key) return 1;

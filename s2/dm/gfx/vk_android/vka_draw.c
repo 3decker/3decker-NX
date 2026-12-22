@@ -17,6 +17,7 @@
 #include "../../host/plat/plat_load.h"
 #include "vka_gml.h"
 #include "game_profile.h"
+#include "game_rows.h"
 #include "vka_memu_abi.h"
 #include "vka_prepass.h"
 #include "vka_deaddraw.h"
@@ -2774,7 +2775,7 @@ static int dead_draw(const vka_dstate *d, vka_shader *const *sh, const p_set_rt 
 // vka_memu_draw.inc asks it with the same shaders, so a draw the cut omits gets no mesh work); vegetation_cut is the draw site's and counts
 static int vegetation_cut_p(const vka_dstate *d, vka_shader *const *sh) {
     if (!DM_GAME_NMESH_VEGETATION_CUT || VKA_ENV("DM_VK_VEGETATION", 1) || d->tf_on) return 0;
-    static const uint64_t keys[] = DM_GAME_MESH_VEGETATION_CUT;
+    DM_ROWS(uint64_t, keys, mesh_vegetation_cut, DM_GAME_MESH_VEGETATION_CUT);
     unsigned i = 0;
     while (i < DM_GAME_NMESH_VEGETATION_CUT && keys[i] != sh[7]->key) i++;
     return i < DM_GAME_NMESH_VEGETATION_CUT && !may_write_memory(sh);
@@ -2855,7 +2856,7 @@ static vkpp_pair g_pp_dep[64];
 static struct { uint64_t key, ind, dep, frame, fs; } g_dom[16]; static int g_dom_next;
 static uint64_t g_unlisted[64][2]; static int g_unlisted_n;
 static int prepass_listed(uint64_t prepass, uint64_t colour) {
-    static const uint64_t cut[][4] = DM_GAME_MESH_PREPASS_CUT;
+    DM_ROWS(dm_prepass_cut_row, cut, mesh_prepass_cut, DM_GAME_MESH_PREPASS_CUT);
     for (int i = 0; i < DM_GAME_NMESH_PREPASS_CUT; i++) if (cut[i][0] == prepass && cut[i][1] == colour) return 1;
     return 0;
 }
@@ -2885,7 +2886,7 @@ static void prepass_unlisted(const vka_dstate *d, const p_set_rt *rt, int has_rt
 }
 // -1: a prepass draw, not drawn; 1: a colour draw to test LEQUAL for EQUAL; 2 + i: a colour draw that prepass_draw gives its depth first (pair i); 0: neither
 static int mesh_cut(const vka_dstate *d, const p_set_rt *rt, int has_rt, uint64_t key, uint64_t ind, vka_shader *fs) {
-    static const uint64_t cut[][4] = DM_GAME_MESH_PREPASS_CUT;
+    DM_ROWS(dm_prepass_cut_row, cut, mesh_prepass_cut, DM_GAME_MESH_PREPASS_CUT);
     if (g_fs_sub || g_pp_side) return 0;
     int m = VKA_ENV("DM_VK_MESH_PREPASS_SKIP", -1);
     if (m < 0 ? V.memu || V.driver_id != VK_DRIVER_ID_QUALCOMM_PROPRIETARY : !m) return 0;   // (through compute the driver's mesh stage, whose fault this is, is not used)
@@ -2910,7 +2911,7 @@ static int mesh_cut(const vka_dstate *d, const p_set_rt *rt, int has_rt, uint64_
 // inputs), pixel bindings and depth / stencil / rasterizer state, no colour channel written. 0 = not drawn (the pixel shader refused the move, or the draw stopped
 // before its draw command): the caller tests LEQUAL
 static int prepass_draw(const vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const p_draw *dw, int i) {
-    static const uint64_t cut[][4] = DM_GAME_MESH_PREPASS_CUT;
+    DM_ROWS(dm_prepass_cut_row, cut, mesh_prepass_cut, DM_GAME_MESH_PREPASS_CUT);
     const prepass_snap *s = prepass_find(i, dw->ind);
     vka_shader *fs = s ? vka_shader_remap(s->fs, cut[i][2]) : NULL;
     if (!fs) return 0;
@@ -3700,8 +3701,8 @@ void vka_set_nvn2(int on) { g_nvn2 = on != 0; }
 int vka_nvn2(void) { if (g_nvn2 < 0) g_nvn2 = dm_sdk_ounce(); return g_nvn2; }   // first called at a dispatch or a capture, after the modules are loaded
 int vka_is_ndve_key(uint64_t k) {
 #ifdef DM_GENERIC_HOST
-    return 0;   // a generated profile has no known neural video-effect shaders
-#else
+    if (dm_rt.generated) return 0;   // a generated profile has no known neural video-effect shaders (3DECKER-NX: a named one on the shared host has, as its own host)
+#endif
     switch (k) {
         case 0xc2fc2ddd604c25e7ull: case 0x4f41ccf24f163e0dull: case 0xba079f68ae288dbaull:
         case 0xa8b4fb48fee0ccf8ull: case 0xe2eebd7ba18fe35full: case 0xe6be82d835fbe4d3ull:
@@ -3715,7 +3716,6 @@ int vka_is_ndve_key(uint64_t k) {
         default:
             return 0;
     }
-#endif
 }
 // A compute shader's float storage images bound to textures viewed in an integer format (Ocarina of Time packs RGB9E5 and R11G11B10 texels into integer bits and stores them
 // through R32_UINT texture views, agl_ndsr_vr_light a335c1db6270c355): on the Switch the shader's registers are written as the bound format's integers, bit for bit. The
@@ -4200,12 +4200,11 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
       // Every variant of Donkey Kong Bananza's network: the exact 2x one (14a8aaf3e0a9edbd) and the others the game picks at other ratios (9e5597e2fcfc3c2f at 1.833: 27 ms of
       // the GPU at 1080p, a hitch at every step of the dynamic resolution, 2026-11-05), known by their shape: 128-wide workgroups in x, 8-12 KB of shared memory, flags 0x84
       // (seen: 14a8aaf3e0a9edbd 2x, 9e5597e2fcfc3c2f, a9fed0568668bf97, 7629d857a0a93833 at 67 %, 3b716012fcd10575 at 60 %: 9.6-10.9 KB of shared memory)
-#ifdef DM_GENERIC_HOST
-      int known = 0;   // only a matching live shader interface can identify the network
-#else
       const dmsh_vk_entry *ce = sh[5]->e;
       int known = sh[5]->key == 0x14a8aaf3e0a9edbdull || sh[5]->key == 0x9e5597e2fcfc3c2full || sh[5]->key == 0x7629d857a0a93833ull || sh[5]->key == 0x3b716012fcd10575ull
                   || (ce->local[0] == 128 && ce->local[1] == 1 && ce->local[2] == 1 && ce->shared >= 8000 && ce->shared <= 12000 && (ce->flags & 0x84) == 0x84);
+#ifdef DM_GENERIC_HOST
+      if (dm_rt.generated) known = 0;   // only a matching live shader interface can identify the network (3DECKER-NX: a named profile on the shared host: as its own host)
 #endif
       // Other games' networks (Ocarina of Time's agl_ndsr_vr_light: fa3033d05c0a41d6, 7c511cc23ff85d14, 5.6 and 5.0 KB of shared memory) by their interface (ndsr_iface), when
       // their input says what it holds: B10G11R11, the colour (agl_ndsr.pck); E5B9G9R9, sqrt(colour) (agl_ndsr_vr_light: its pre-pass a335c1db6270c355 packs sqrt into

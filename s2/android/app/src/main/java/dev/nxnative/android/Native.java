@@ -3,16 +3,23 @@ package dev.nxnative.android;
 import android.view.Surface;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.Arrays;
 
 /**
  * libnxlaunch.so (src/main/cpp/nxlaunch.c), which forwards to the C interface of libnxhost.so (dm/host/android/input_android.h, dm/gfx/vk_android/vk_android.h).
  * {@link #load} selects one pair per process. Named profiles use their title ID as the library suffix.
  * Imported profiles use the generic pair and bind their pack before GPU readiness and game startup.
+ * 3DECKER-NX: named profiles use the generic pair too (one host in the APK instead of one per game), with what their own host would have compiled in: the APK's
+ * assets/hostprofile/&lt;title ID&gt;/ (build.gradle nxHostProfiles), copied to the app's files and loaded by the host as soon as the pair is (configureNamed;
+ * dm/host/game_rt.h). Only the games of BuildConfig.NX_NAMED_HOSTS keep a pair of their own.
  * Each call does nothing (false, -1) in a host without that entry point.
  */
 final class Native {
     private static String loaded, host;
+    private static boolean generated;
 
     private Native() {}
 
@@ -22,21 +29,60 @@ final class Native {
         if (loaded != null) throw new IllegalStateException("this process runs the host of " + loaded + ", not " + titleId);
         Profile profile = Profile.of(titleId);
         if (profile == null) throw new IllegalStateException(Profile.missing(titleId, null));
-        host = profile.generated ? "generic" : titleId;
+        boolean own = !profile.generated && Arrays.asList(BuildConfig.NX_NAMED_HOSTS.split(",")).contains(titleId);
+        host = own ? titleId : "generic";
         try {
             System.loadLibrary("nxhost_" + host);
             System.loadLibrary("nxlaunch_" + host);
         } catch (UnsatisfiedLinkError e) {
             throw new IllegalStateException("The host of " + titleId + " cannot be loaded: " + e.getMessage());
         }
+        if (!own && !profile.generated) {
+            String error;
+            try { error = configureNamed(titleId, hostData(titleId).getPath()); }
+            catch (IOException e) { error = e.getMessage(); }
+            if (error != null) throw new IllegalStateException("The host of " + titleId + " cannot take its profile: " + error);
+        }
+        generated = profile.generated;
         loaded = titleId;
     }
 
     static String host() { return host; }
 
+    /** Whether this process runs a generated profile (an imported dump's, on the generic pair): its pack binds it (configure, configureGeneric) */
+    static boolean generated() { return generated; }
+
+    /** 3DECKER-NX: a named game's host data (assets/hostprofile/&lt;title ID&gt;/) as files the host reads: each file the APK has, written only when it differs
+     *  (every process of the game copies it out; a temporary file and a rename, so a reader never sees half of one) */
+    private static File hostData(String titleId) throws IOException {
+        android.content.Context c = NxApp.app;
+        if (c == null) throw new IOException("no application context");
+        File dir = new File(new File(c.getNoBackupFilesDir(), "hostprofile"), titleId);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        String[] names = c.getAssets().list("hostprofile/" + titleId);
+        if (names == null || !Arrays.asList(names).contains("profile.tsv")) throw new IOException("this APK has no host data for " + titleId);
+        for (String name : new String[] {"profile.tsv", "shader_edits.bin", "shader_edits_optional.bin", "vk_prewarm.bin", "vk_progs.bin"}) {
+            File out = new File(dir, name);
+            if (!Arrays.asList(names).contains(name)) {
+                if (out.exists() && !out.delete()) throw new IOException("cannot remove the old " + out);
+                continue;
+            }
+            byte[] data;
+            try (InputStream in = c.getAssets().open("hostprofile/" + titleId + "/" + name)) { data = in.readAllBytes(); }
+            if (out.length() == data.length && Arrays.equals(java.nio.file.Files.readAllBytes(out.toPath()), data)) continue;
+            File tmp = new File(dir, name + "." + android.os.Process.myPid() + ".tmp");
+            try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(data); o.getFD().sync(); }
+            if (!tmp.renameTo(out)) { tmp.delete(); throw new IOException("cannot write " + out); }
+        }
+        return dir;
+    }
+
+    /** The named profile's data folder (hostData) into the generic host, before anything else of it runs: null, or what is wrong */
+    static native String configureNamed(String titleId, String dir);
+
     /** Validates a shared host's pack against its selected title before GPU readiness or opening a save. */
     static String configure(Pack pack) throws IOException {
-        if (!"generic".equals(host)) return null;
+        if (!generated) return null;
         if (!loaded.equals(pack.titleId)) throw new IOException("the pack title differs from the selected game");
         if (!pack.application.isEmpty() || pack.program != 0) {
             // A secondary program may share only its own application's save. Switch 2 editions can change the platform byte.

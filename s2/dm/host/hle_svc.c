@@ -122,10 +122,12 @@ static void mem_init_once(void) {
     // DM_ALIAS_SIZE=<bytes>: an alias region of that size instead of the profile's, the heap and stacks as they are; the block grows with it. A Switch-sized one (64 GB) holds what
     // a game reserves unchanged, for measuring its address regions on the Mac (the NSP script's heap check); an iPhone has no room for more than the profile's
     size_t alias = DM_GAME_MEM_ALIAS;
-#ifndef DM_GENERIC_HOST
+#ifdef DM_GENERIC_HOST
+    const char *as = dm_rt.generated ? NULL : getenv("DM_ALIAS_SIZE");   // 3DECKER-NX: a named profile on the shared host takes it, as its own host
+#else
     const char *as = getenv("DM_ALIAS_SIZE");
-    if (as && *as) { alias = (size_t)strtoull(as, NULL, 0); if (alias < 0x10000000 || (alias & (pg - 1))) die("DM_ALIAS_SIZE %s: at least 256 MB, in whole host pages", as); }
 #endif
+    if (as && *as) { alias = (size_t)strtoull(as, NULL, 0); if (alias < 0x10000000 || (alias & (pg - 1))) die("DM_ALIAS_SIZE %s: at least 256 MB, in whole host pages", as); }
     g_reserve = RESERVE - DM_GAME_MEM_ALIAS + alias;
     // On Android at a fixed address on a 64 GiB boundary, at least 2 MiB-aligned, so the regions start where placed Vulkan memory can be mapped (plat_android.c, dm/gfx/vk_android)
     g_as = plat_mem_reserve(g_reserve);
@@ -987,9 +989,9 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         case I_SysResTotal: v = DM_GAME_SYS_RESOURCE; break;
         case I_DebuggerAttached: v = 0; break;
         case I_RandomEntropy: { uint64_t dm_entropy64(void); v = dm_entropy64(); break; }   // a deterministic stream when DM_DETCLOCK is on (hle_os.c)
-#ifdef DM_GENERIC_HOST
-        case I_SysResUsed: v = DM_GAME_SYS_RESOURCE < 0x400000 ? DM_GAME_SYS_RESOURCE : 0x400000; break;
-        case I_ProgramId: v = DM_GAME_PROGRAM_ID; break;
+#ifdef DM_GENERIC_HOST   // 3DECKER-NX: a generated profile as Asterwake's shared host answers it; a named one as its own host (the #else below)
+        case I_SysResUsed: v = dm_rt.generated ? (DM_GAME_SYS_RESOURCE < 0x400000 ? DM_GAME_SYS_RESOURCE : 0x400000) : DM_GAME_SYS_RESOURCE ? 0x400000 : 0; break;
+        case I_ProgramId: { static uint64_t pid; if (dm_rt.generated) v = DM_GAME_PROGRAM_ID; else { if (!pid) { const char *e = getenv("DM_PROGRAM_ID"); pid = e ? strtoull(e, NULL, 16) : DM_GAME_PROGRAM_ID; } v = pid; } break; }
 #else
         case I_SysResUsed: v = DM_GAME_SYS_RESOURCE ? 0x400000 : 0; break;
         case I_ProgramId: { static uint64_t pid; if (!pid) { const char *e = getenv("DM_PROGRAM_ID"); pid = e ? strtoull(e, NULL, 16) : DM_GAME_PROGRAM_ID; } v = pid; break; }   // default from the game profile's program_id; DM_PROGRAM_ID=hex overrides

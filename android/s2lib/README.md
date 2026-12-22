@@ -17,7 +17,6 @@ names 1.3.1 because upstream had not updated it at that tag. The vendored source
 | Processes | `:game`, `:pack`, … | `:game_s2`, `:pack_s2`, … |
 | Resources, assets, settings | their own | `s2_` names, `assets/s2/`, `s2_` settings files |
 | Folders (packs, saves, keys, temp) | the app's folders | an `s2/` folder in each |
-| GPU drivers | `files/gpu_drivers/`, the app's one store (`ConsoleDrivers`) | the same store (`import_s2.py` points its `GpuDriver.root` there; its unfinished installs are `.s2installing` / `.s2replaced-`); an older `files/s2/gpu_drivers/` is moved in once |
 
 ## Making the module
 
@@ -32,6 +31,14 @@ names 1.3.1 because upstream had not updated it at that tag. The vendored source
 Then build 3decker-NX as always: `settings.gradle` includes the module when `src/main/AndroidManifest.xml` is there.
 
 ## Changes made to Asterwake's source in `s2/`
+
+- **One host for every game** (1.6.1): Asterwake builds a `libnxhost_<title ID>.so` per game with its profile compiled in (about 5.4 MB each, 35 games). Here every
+  game runs on `libnxhost_generic.so`, which reads what that game's own host would have compiled in from `assets/s2/hostprofile/<title ID>/` at launch:
+  `profile.tsv` (every `#define` of the game's `game_profile.h`, written by `dm/games/game.py hostprofile`) and the profile's `shader_edits*.bin`,
+  `vk_prewarm.bin` and `vk_progs.bin`. `dm/host/game_rt.c` loads them (`Native.load` → `configureNamed`), and the host's code reads the same `DM_GAME_*` names
+  as fields of `dm_rt` (`dm/host/game_rt.h`; tables through `DM_ROWS`, `dm/host/game_rows.h`). `dm/tools/tests/test_s2_generic_host.py` (repository root)
+  checks, for every game, that the loaded values equal the named header's constants. `nxNamedHosts` in `s2/android/app/gradle.properties` keeps a host of its own
+  for a game that needs one (none today); `BuildConfig.NX_NAMED_HOSTS` tells `Native.load`.
 
 - JNI names and `FindClass` paths: `dev/nxnative/android/` → `dev/nxnative/android/s2/`.
 - `libnxadreno`, `libhook_impl`, `libmain_hook` and `libunoodle` are built as `*_s2` (end of `android/app/src/main/cpp/CMakeLists.txt`),
