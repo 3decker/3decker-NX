@@ -16,6 +16,9 @@ import struct
 from nso_code import fde_ranges
 
 
+TRAP_WORD, BRK = 0xe7ffdefe, 0xd4200000  # the word some compilers leave after a call that does not return, which Capstone cannot decode; brk #0
+
+
 class MatchError(ValueError):
     pass
 
@@ -38,9 +41,11 @@ def _pc_relative(w):
 
 
 class Image:
-    def __init__(self, image, text_end):
+    def __init__(self, image, text_end, traps=False):
+        """traps: read a function holding the trap word (TRAP_WORD) as Banana Native does, for MATCH_STUBS (locate_stub) alone. Every other rule keeps the reading it was
+        reviewed with (such a function is undecodable, never a match), so the rewrite of a game without MATCH_STUBS is the one the copy in rewriter_equiv makes"""
         from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
-        self.image, self.text_end = image, text_end
+        self.image, self.text_end, self.traps = image, text_end, traps
         self.md = Cs(CS_ARCH_ARM64, CS_MODE_ARM); self.md.detail = True
         self.bodies, self.fingerprints = {}, {}
         try:
@@ -59,9 +64,12 @@ class Image:
         if start in self.bodies: return self.bodies[start]
         end = self.functions[start]
         code = self.image[start:end]
-        ins = list(self.md.disasm(code, start))
+        if len(code) % 4: raise MatchError(f'undecodable function at {start:#x}')
+        words = list(struct.unpack('<' + 'I' * (len(code) // 4), code))
+        # traps: decoded as brk so that the rest of the function can be read; the digest below still covers the word itself (as Banana Native does, so its fingerprints match here)
+        decode = struct.pack('<' + 'I' * len(words), *(BRK if w == TRAP_WORD else w for w in words)) if self.traps else code
+        ins = list(self.md.disasm(decode, start))
         if len(ins) * 4 != len(code): raise MatchError(f'undecodable function at {start:#x}')
-        words = list(struct.unpack('<' + 'I' * len(ins), code))
         normalized, branches = words.copy(), []
         for i, (w, op) in enumerate(zip(words, ins)):
             branch = _relative(w)
@@ -165,16 +173,20 @@ class Image:
         self.match_patch(rule)
         return rule
 
-    def match(self, rule):
-        validate(rule)
+    def locate(self, size, fingerprints):
+        """The start of the one function of this size with one of these fingerprints; MatchError unless exactly one matches"""
         matches = []
         for start, end in self.functions.items():
-            if end - start != rule['size']: continue
+            if end - start != size: continue
             try: digest = self.fingerprint(start)
             except MatchError: continue
-            if digest in rule['fingerprints']: matches.append(start)
+            if digest in fingerprints: matches.append(start)
         if len(matches) != 1: raise MatchError(f'{len(matches)} matching functions (need exactly one)')
-        start, = matches
+        return matches[0]
+
+    def match(self, rule):
+        validate(rule)
+        start = self.locate(rule['size'], rule['fingerprints'])
         cuts = []
         for delta, old, new, reason in rule['cuts']:
             off = start + delta
@@ -223,6 +235,57 @@ def validate(rule):
         if used & span: raise ValueError('overlapping cuts')
         used |= span
         if any(_pc_relative(w) for w, in struct.iter_unpack('<I', nb)): raise ValueError('replacement must not contain PC-relative instructions')
+
+
+def validate_function(rule):
+    """The function part of a rule: a name, its size and its fingerprints"""
+    if not rule['name'] or not isinstance(rule['size'], int) or rule['size'] <= 0 or rule['size'] % 4: raise ValueError('invalid function size/name')
+    if not isinstance(rule['fingerprints'], (list, tuple)) or not rule['fingerprints']: raise ValueError('missing function fingerprints')
+    for digest in rule['fingerprints']:
+        if len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest): raise ValueError('invalid function fingerprint')
+
+
+def validate_stub(rule):
+    """A matched stub rule (patch_nso.py MATCH_STUBS, as Banana Native has it): {name, size, fingerprints, stub[, others]}, stub(ctx) writing its sites at ctx.base + offsets
+    inside the function; others = {label: {size, fingerprints}} names more functions the stub patches or depends on, each found the same way (ctx.others[label], None when not
+    exactly one matches). Banana's anchored form ({name, calls, find, stub, reviewed}) is not supported here: no profile of this fork uses it"""
+    if not {'name', 'size', 'fingerprints', 'stub'} <= set(rule) <= {'name', 'size', 'fingerprints', 'stub', 'others'}:
+        raise ValueError('a matched stub rule needs name, size, fingerprints and stub (and may name others)')
+    validate_function(rule)
+    if not callable(rule['stub']): raise ValueError("a matched stub rule's stub must be a function of the context")
+    if not isinstance(rule.get('others', {}), dict): raise ValueError("a matched stub rule's others are {label: {size, fingerprints}}")
+    for label, fn in rule.get('others', {}).items():
+        if not isinstance(fn, dict) or set(fn) != {'size', 'fingerprints'}: raise ValueError(f'another function of a matched stub rule ({label}) needs size and fingerprints')
+        validate_function(dict(fn, name=label))
+
+
+def locate_stub(image, text_end, rules, report=print):
+    """(rule, function start, others) of the one matched stub rule that matches, or None with a red line. Rules are one patch's reviewed implementations (one name): exactly one
+    must match. others maps each of the rule's other functions to its start, or to None with a red line when not exactly one matches: the stub leaves that part out"""
+    if not rules: return None
+    for rule in rules: validate_stub(rule)
+    names = {rule['name'] for rule in rules}
+    if len(names) != 1: raise ValueError(f'a module has one matched stub: rules named {sorted(names)}')
+    name, = names
+    try: module = Image(image, text_end, traps=True)
+    except MatchError as e:
+        report(f'[RED] stub {name!r} skipped: {e}'); return None
+    found, misses = [], []
+    for i, rule in enumerate(rules, 1):
+        try: found.append((i, rule, module.locate(rule['size'], rule['fingerprints'])))
+        except MatchError as e: misses.append(str(e))
+    if len(found) != 1:
+        report(f'[RED] stub {name!r} skipped: ' + (f'{len(found)} implementations match (need exactly one)' if found else '; '.join(misses)))
+        return None
+    (i, rule, start), = found
+    report(f'stub {name!r}: matched the function at {start:#x}' + (f' (implementation {i} of {len(rules)})' if len(rules) > 1 else ''))
+    others = {}
+    for label, fn in rule.get('others', {}).items():
+        try:
+            others[label] = module.locate(fn['size'], fn['fingerprints']); report(f'stub {name!r}: {label} at {others[label]:#x}')
+        except MatchError as e:
+            others[label] = None; report(f'[RED] stub {name!r}: {label} left out: {e}')
+    return rule, start, others
 
 
 def resolve(image, text_end, rules, report=print, outcomes=None, red=True):
@@ -667,7 +730,7 @@ def load_patch_file(path):
 
 
 _LOADS = []
-PATCH_KINDS = ('CUTS', 'OBS', 'FRAME_STEP', 'CAPABILITIES', 'VARIANT_CUTS', 'MATCH_CUTS', 'BINDING')   # what a patch file may define
+PATCH_KINDS = ('CUTS', 'OBS', 'FRAME_STEP', 'CAPABILITIES', 'VARIANT_CUTS', 'MATCH_CUTS', 'MATCH_STUBS', 'BINDING')   # what a patch file may define
 
 
 def registered_cuts(build_id):

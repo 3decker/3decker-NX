@@ -148,7 +148,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | 0 | 0 | 0 | 0 | 1 | `build` → `game` |
 | [The Legend of Zelda: Link's Awakening](#the-legend-of-zelda-links-awakening) | 1 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
 | [The Legend of Zelda: Tears of the Kingdom](#the-legend-of-zelda-tears-of-the-kingdom) | 0 | 0 | 9 | 0 | 0 | `build` → `game` |
-| [Unravel Two](#unravel-two) | 3 | 5 | 0 | 0 | 1 | `build` → `game` ×4 |
+| [Unravel Two](#unravel-two) | 3 | 5 | 3 | 0 | 1 | `build` → `game` ×4 |
 | [Xenoblade Chronicles: Definitive Edition](#xenoblade-chronicles-definitive-edition) | 0 | 0 | 1 | 0 | 0 | `build` → `game` |
 | [Ys X: Nordics](#ys-x-nordics) | 7 | 1 | 0 | 0 | 1 | `build` → `game` ×3 |
 
@@ -1520,6 +1520,9 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - gate 10281 at `+0x2ad168`: stack camera: aspect store (str s8,[sp,#0x1f0], struct+0x130); s8 widened before the store
   - gate 10281 at `+0x2e19d8`: stack camera: aspect store (str s8,[sp,#0x200], struct+0x130); s8 widened before the store
   - gate 10281 at `+0x2d9a74`: stack camera: aspect store (str s8,[sp,#0x1f0], struct+0x130); s8 widened before the store
+  - stub `+0xec40`: particle spawn evaluator: zero uninitialized stack slots [sp, #4..#0xc]
+  - stub `+0x37760`: particle system constructor: zero uninitialized mBucketCount[0..4] (+0xc60..+0xc73)
+  - stub `+0x41a90`: particle GPU readback: zero bogus live count >= 65536 when compute dispatch is skipped
   - host [unravel_wide.c:36](../../dm/host/android/unravel_wide.c#L36): build check
 
 ### Xenoblade Chronicles: Definitive Edition

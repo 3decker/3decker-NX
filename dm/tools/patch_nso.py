@@ -126,6 +126,11 @@ else:
 #   sdk_patches.py's MATCH_CUTS are SDK-wide: every game's module of that name whose build has no CUTS, whatever the profile (a build that must keep Nintendo's code registers an
 #     empty CUTS list). They are fixes of Nintendo's code that hold for any game on a platform with a small address space; a build without a reviewed implementation of one keeps
 #     the original code, logged but not red (games without virtual address memory never reach it)
+#   MATCH_STUBS = {module name: [{name, size, fingerprints, stub[, others]}, ...]} (patches.py only: code, as Banana Native and Cherry Native carry it): a fix of the game's own code that
+#     needs the patch area, placed by the function it patches instead of a build ID (nso_match.py locate_stub: one complete unwind function of that size and fingerprint, found
+#     before any cut changes the image, or no stub and a red line). Only the profile selected by DM_GAME participates, as for MATCH_CUTS. stub(ctx) gets the clockless stub ctx
+#     ("Frame step in whole vsyncs" below: here / emit / site / put, no state page) with ctx.base, the function's start, and ctx.others[label], the start of each of the rule's
+#     others = {label: {size, fingerprints}} or None (a red line) when it does not match exactly once. Rules are one patch's implementations (one name)
 #   CAPABILITIES = {build ID: (name,...)}: verified main-build features exposed by fixups metadata to the launcher
 #   VARIANT_CUTS = {variant: {build ID: [cuts as in CUTS]}}: an optional variant of the game (a native 4:3 mod: variant '43'), added to the build's CUTS only when
 #     DM_PATCH_VARIANT names it. pack_android.py rewrites each module of a game.tsv `variant` row a second time with it into <pack>/<variant>/; the host loads
@@ -145,7 +150,7 @@ patch_paths = {}
 for path in PATCH_FILES: patch_paths.setdefault(os.path.realpath(path), path)   # repeated roots and symlinks name the same file, not competing build claims
 PATCH_FILES = list(patch_paths.values())
 def load_patches():
-    tables, where = {'CUTS': {}, 'OBS': {}, 'FRAME_STEP': {}, 'MATCH_CUTS': {}, 'SDK_MATCH_CUTS': {}, 'CAPABILITIES': {}, 'VARIANT_CUTS': {}, 'RULES': {}, 'RULE_COUNTS': {}}, {}
+    tables, where = {'CUTS': {}, 'OBS': {}, 'FRAME_STEP': {}, 'MATCH_CUTS': {}, 'MATCH_STUBS': {}, 'SDK_MATCH_CUTS': {}, 'CAPABILITIES': {}, 'VARIANT_CUTS': {}, 'RULES': {}, 'RULE_COUNTS': {}}, {}
     for n, path in enumerate(PATCH_FILES):
         if os.path.basename(path) == 'patches.tsv':   # data rows (nso_match.py read_patch_table: validated against the profile's game.tsv beside it)
             from nso_match import read_patch_table
@@ -157,14 +162,15 @@ def load_patches():
             if kind == 'MATCH_CUTS' and os.path.basename(path) == 'sdk_patches.py':   # SDK-wide
                 tables['SDK_MATCH_CUTS'] = getattr(m, kind, {})
                 continue
-            if kind == 'MATCH_CUTS':
+            if kind == 'MATCH_STUBS' and os.path.basename(path) == 'sdk_patches.py': continue   # a game's own code: profiles only
+            if kind in ('MATCH_CUTS', 'MATCH_STUBS'):
                 profile = os.path.basename(os.path.dirname(path))
                 roots = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '../games')] + [d for d in os.environ.get('DM_GAMES_DIR', '').split(os.pathsep) if d]
                 profile_dir = next((os.path.join(root, profile) for root in roots if os.path.isdir(os.path.join(root, profile))), None)
                 if profile_dir and os.path.realpath(os.path.dirname(path)) != os.path.realpath(profile_dir): continue
                 if getattr(m, kind, {}):   # repository rules win for derived profiles; otherwise use the first external root
                     assert profile not in table, f'{kind} of profile {profile} in both {where[kind, profile]} and {path}'
-                    table[profile], where[kind, profile] = m.MATCH_CUTS, path
+                    table[profile], where[kind, profile] = getattr(m, kind), path
                 continue
             if kind in ('RULES', 'RULE_COUNTS'):   # {rule name: reason} / {rule name: count} of the profile's `rule` rows (rewriter rules it names, not keyed by build: unity_tsb); named in two files, still one rule
                 table.update(getattr(m, kind, {}))
@@ -220,6 +226,12 @@ if BUILD_ID not in PATCHES['CUTS']:
             for bid, disp, n in known: f.write(f'registered\t{bid}\t{disp}\t{n}\n')
             for kind, got in (('patch', outcomes), ('sdk', sdk_outcomes)):
                 for name, offs, why in got: f.write(f'{kind}\t{name}\t{",".join(f"{o:#x}" for o in offs) if offs else "-"}\t{why}\n')
+# the selected profile's MATCH_STUBS of this module, placed by the function they patch, found before any cut changes the image (their code goes in below, with the clockless stubs)
+STUB_RULES = PATCHES['MATCH_STUBS'].get(os.path.basename(os.environ.get('DM_GAME', '').rstrip('/')), {}).get(NAME, [])
+STUB_MATCH = None
+if STUB_RULES:
+    from nso_match import locate_stub
+    STUB_MATCH = locate_stub(IMG, TEXT_END, STUB_RULES)
 for off, ob, nb, why in cuts:
     ob, nb = bytes.fromhex(ob), bytes.fromhex(nb)
     assert len(ob) == len(nb) and IMG[off:off + len(ob)] == ob, f'cut original bytes mismatch {off:#x}: {bytes(IMG[off:off + len(ob)]).hex()}'
@@ -2488,6 +2500,9 @@ if FS_STATE_OFF:   # the build's stubs (FRAME_STEP of its patch file)
 elif NAME == 'main' and BUILD_ID in FRAME_STEP:   # stubs without a clock: the same sites and patch area, no state page, nothing for the host's frame step (ctx.state is None)
     use_area(0); FRAME_STEP[BUILD_ID](types.SimpleNamespace(here=here, emit=emit, site=fs_site, put=lambda off, words, why: fs_put(off, words, why, 'stub'), state=None,
                                                             render_scale=0, build_id=MOD.build_id.hex()))
+if STUB_MATCH:   # a MATCH_STUBS rule's stub (above): the clockless stub ctx, with the matched function's start and its others
+    use_area(0); STUB_MATCH[0]['stub'](types.SimpleNamespace(here=here, emit=emit, site=fs_site, put=lambda off, words, why: fs_put(off, words, why + ' [function match]', 'stub'),
+                                                             state=None, render_scale=0, build_id=MOD.build_id.hex(), base=STUB_MATCH[1], others=STUB_MATCH[2]))
 
 # ---- Spin waits (every module) ----
 # A guest loop that polls memory until another thread changes it fills only its own core on the Switch, where any higher-priority thread pinned there preempts it, so the

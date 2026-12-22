@@ -1,0 +1,9 @@
+games	0100A8E016236000 0100E5D00CC0C000
+kind	estabilidad
+status	en prueba
+tier	todas
+rebuild	sí
+es	Ahora sí se aplican los arreglos contra cierres que ya traía el perfil: Kirby's Dream Buffet ya no debería cerrarse al terminar o saltar la intro, y Unravel Two ya no debería cerrarse al entrar a la primera zona por un error con las partículas. Prepara el juego otra vez para que el arreglo entre.
+pt	Agora os ajustes contra fechamento que já vinham no perfil são aplicados de verdade: Kirby's Dream Buffet não deve mais fechar ao terminar ou pular a introdução, e Unravel Two não deve mais fechar ao entrar na primeira área por um erro com as partículas. Prepare o jogo de novo para o ajuste entrar.
+en	The crash fixes the profile already had are now actually applied: Kirby's Dream Buffet should no longer close when the intro ends or is skipped, and Unravel Two should no longer close on entering the first area because of a particle bug. Prepare the game again for the fix to take effect.
+source	unread-stubs: Unravel STUBS -> clockless FRAME_STEP (reads_state False); patch_nso.py MATCH_STUBS via nso_match.locate_stub for Kirby's BaseSystem ordering; both were never read since import

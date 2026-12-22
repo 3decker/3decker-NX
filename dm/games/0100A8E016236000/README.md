@@ -2,6 +2,8 @@
 
 > **Cherry Native:** profile imported from Banana Native (`03effde7`) on 2026-12-19, not yet run in Cherry. It has never been run on Android: the status below comes from the Mac port.
 
+> **3decker-NX:** until 2026-12-21 this fork's rewriter did not read `MATCH_STUBS`, so the intro crash fix below was not applied here (the game would crash at `main+0x7f23ec` as described). `dm/tools/patch_nso.py` now places it by its function fingerprints, as Banana Native does; untested on a phone.
+
 Base game 1.0.0 (v0), SDK 13.3.0, HAL Laboratory's engine and Basil scripts on NintendoWare, NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the Mac through the intro, title and the standing-still hub scene. Races and iOS are untested.
 
 **Android (current): ported from upstream nxnative `1af88aad6`; not run on Android.** The profile and the notes below are upstream's (seedds/nxnative, commits `1af88aad6`, `2925d7afe`): their status, measurements and open items are from the Mac, and from the iPhone where they say so. No readiness rows, so the launcher does not list the game as supported on Android. Links to reference entries and notes this tree does not have go to upstream.

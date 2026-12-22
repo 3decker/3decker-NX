@@ -65,8 +65,12 @@ def fix_particle_readback(ctx):
     ctx.put(s2, [B(s2, st2)], 'particle GPU readback: zero bogus live count >= 65536 when compute dispatch is skipped')
 
 
+fix_particle_readback.reads_state = False   # no frame clock: patch_nso.py runs it as a stub without a clock (no state page, no FPS_STATE_OFF)
 
-STUBS = {
+# Polar's rewriter (Banana Native) reads this as STUBS; this fork's patch_nso.py has no STUBS table, and a FRAME_STEP that never reads the
+# state page is the same thing here ("stubs without a clock": the same sites, puts and patch area). Until 2026-12-21 it was named STUBS
+# and not applied.
+FRAME_STEP = {
     'f04d4fe8bf580369c4a44a810645ece7': fix_particle_readback,  # 1.0.1 (v65536) main
 }
 

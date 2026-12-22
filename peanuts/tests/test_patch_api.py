@@ -7,12 +7,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 IMPORTS = {'nso_asm', 'struct'}
-CTX = {'here', 'emit', 'state', 'site', 'put', 'render_scale', 'limit_only'}
+CTX = {'here', 'emit', 'state', 'site', 'put', 'render_scale', 'limit_only', 'base', 'others'}   # base, others: a MATCH_STUBS rule's matched function and its other functions
 # a profile that may import more, with the reason (none: Animal Crossing's pinned rows files are patches.tsv variant_rows now)
 EXCEPTIONS = {}
-# 3DECKER-NX: a profile imported from Banana Native written against its newer rewriter's ctx (MATCH_STUBS: ctx.base is the matched function, ctx.others the other
-# functions its rule names), with the reason. This fork's dm/tools/patch_nso.py has no MATCH_STUBS yet, so that profile's stubs are not applied here
-CTX_EXCEPTIONS = {'0100A8E016236000': ({'base', 'others'}, "Kirby's Dream Buffet's MATCH_STUBS, from Banana Native (03effde7) via Cherry Native 1.2.0")}
+# a profile that uses more of the ctx, with the reason (none: Kirby's Dream Buffet's ctx.base / ctx.others are the MATCH_STUBS ctx patch_nso.py gives since 2026-12-21)
+CTX_EXCEPTIONS = {}
 
 
 def nso_asm_names():

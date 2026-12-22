@@ -35,8 +35,7 @@ MODS = {p: load(p, n) for n, p in enumerate(FILES)}
 HEX = re.compile(r'[0-9a-f]+$')
 # 3DECKER-NX: a profile's table this fork's patch_nso.py does not read yet, with the reason (peanuts/tests/test_patch_api.py CTX_EXCEPTIONS names the same profile):
 # the table is kept as imported so the profile works unchanged once the rewriter learns it; until then the rewrite does not apply it
-UNREAD_TABLES = {'0100A8E016236000': ({'MATCH_STUBS'}, "Kirby's Dream Buffet's MATCH_STUBS, from Banana Native (03effde7) via Cherry Native 1.2.0; patch_nso.py has no MATCH_STUBS yet"),
-                 '0100E5D00CC0C000': ({'STUBS'}, "Unravel Two's particle readback STUBS (build-keyed ctx code), from Polar; patch_nso.py has no STUBS yet, so the fix is not applied here")}
+UNREAD_TABLES = {}
 
 # Execute the driver's actual file discovery and registry without loading a game image.
 source = REPO / 'dm/tools/patch_nso.py'; tree = ast.parse(source.read_text(encoding='utf-8'))
@@ -75,7 +74,7 @@ class Registry(unittest.TestCase):
                 self.assertRegex(bid, r'^[0-9a-f]{32}$')
                 self.assertEqual(len(names), len(set(names)))
                 for name in names: self.assertRegex(name, r'^[A-Z][A-Z0-9_]*$')
-            self.assertFalse({k for k in vars(m) if k.isupper() and not k.startswith('_') and k not in ('CUTS', 'OBS', 'FRAME_STEP', 'CAPABILITIES', 'MATCH_CUTS', 'BINDING', 'VARIANT_CUTS', 'RULES', 'RULE_COUNTS')}
+            self.assertFalse({k for k in vars(m) if k.isupper() and not k.startswith('_') and k not in ('CUTS', 'OBS', 'FRAME_STEP', 'CAPABILITIES', 'MATCH_CUTS', 'MATCH_STUBS', 'BINDING', 'VARIANT_CUTS', 'RULES', 'RULE_COUNTS')}
                              - set(dir(__import__('nso_asm'))) - UNREAD_TABLES.get(p.parent.name, (set(), ''))[0],
                              f'{p}: a table patch_nso.py does not read')
             # each patch's binding (docs_patches.py "Binding"), and no goal is tighter than the binding now
@@ -123,6 +122,13 @@ class Registry(unittest.TestCase):
                     self.assertNotEqual(module, 'sdk', 'SDK fixes belong in sdk_patches.py, for every game')
                 self.assertTrue(rules)
                 for rule in rules: validate(rule)
+        from nso_match import validate_stub   # a profile's MATCH_STUBS (patches.py only): one patch's rules per module of the game
+        for p, m in MODS.items():
+            for module, rules in getattr(m, 'MATCH_STUBS', {}).items():
+                self.assertIn(p.name, GAME_FILES)
+                self.assertIn(module, game.load(p.parent.name).words('modules'))
+                self.assertEqual(len({r['name'] for r in rules}), 1, f'{p}: {module}')
+                for rule in rules: validate_stub(rule)
 
     def test_sdk_wide_rules_change_what_their_names_say(self):
         # the rules were taken from registered SDK cuts, and the builds they reproduce exactly have no row any more: each cut replaces the constant its rule names (0x3fe00000, the node

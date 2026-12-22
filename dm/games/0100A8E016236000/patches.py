@@ -11,6 +11,11 @@ from nso_asm import ADDI, ADRP, B, BEQ, BL, BLR, CBNZW, LDP_POST, LDRX, LDUR, ST
 # bindings and task runner are matched as complete functions; the runner proves
 # the instance/type-name layout. The extra wait also requires the
 # exact class and method names, since this queue serves unrelated frame work.
+#
+# 3DECKER-NX: patch_nso.py applies MATCH_STUBS since 2026-12-21 (before, this table was not read and the crash
+# above was not fixed). This note is also what moves this game's rewrite key: the rewriter files of before count
+# as equivalent (dm/tools/rewriter_equiv) for every game without MATCH_STUBS, and only this file tells a pack made
+# without the stub from one made with it (dm/tools/tests/test_match_stubs_key.py).
 
 
 def initialize_base_system(ctx):

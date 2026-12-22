@@ -5,7 +5,7 @@
 # game.tsv. An app whose profile gains a game version adds a build row (and often cuts for the new main), so the key of every module moves and the phone rewrote sdk
 # and subsdk* again although their build IDs, and so their rewrites, had not changed. patch_nso.py reads of the profile only what is keyed by the module's build ID:
 #   - the patch tables at that build ID (CUTS, OBS, FRAME_STEP, CAPABILITIES, VARIANT_CUTS), which patch_nso.py merges from the patch files it loads (sdk_patches.py
-#     and the selected profile's patches.tsv and patches.py, in dm/games and DM_GAMES_DIR), and for a build no patch file registers the selected profile's MATCH_CUTS of the module's name:
+#     and the selected profile's patches.tsv and patches.py, in dm/games and DM_GAMES_DIR), and for a build no patch file registers the selected profile's MATCH_CUTS of the module's name (its MATCH_STUBS of that name for any build):
 #     each file that has any of these counts whole (the key takes only the profile's own two files; this is stricter); a module none of them names counts none of them;
 #   - for a build no patch file registers, the build rows' build IDs of the module's name (which builds the game was brought up on: patch_nso.py own / known);
 #   - for main, the fps_decouple rows.
@@ -118,7 +118,7 @@ def tables(path):
         if str(REPO / 'dm/tools') not in sys.path: sys.path.insert(0, str(REPO / 'dm/tools'))   # patch files import the rewriter's helpers (nso_asm), as patch_nso.py runs from there
         import nso_match
         t = nso_match.load_patch_file(str(path))
-        _LOADED[key] = {k: t.get(k) or {} for k in TABLES + ('MATCH_CUTS', 'VARIANT_CUTS')}
+        _LOADED[key] = {k: t.get(k) or {} for k in TABLES + ('MATCH_CUTS', 'MATCH_STUBS', 'VARIANT_CUTS')}
     return _LOADED[key]
 
 
@@ -141,6 +141,7 @@ def part(name, src_bytes, g, rewriter_files):
             touching[os.path.realpath(p)] = p
     for p in own:
         if not registered and tables(p)['MATCH_CUTS'].get(name): touching[os.path.realpath(p)] = p   # the selected profile's own MATCH_CUTS
+        if tables(p)['MATCH_STUBS'].get(name): touching[os.path.realpath(p)] = p   # and its MATCH_STUBS, which patch_nso.py places by function whatever the build
     h = hashlib.sha256(FORMAT.encode() + b'\0' + RULES.encode() + b'\0')
     for f in rewriter_files: h.update(f'{f}\0'.encode() + (REPO / 'dm/tools' / f).read_bytes() + b'\0')
     h.update(b'module\0' + name.encode() + b'\0' + hashlib.sha256(src_bytes).digest())
