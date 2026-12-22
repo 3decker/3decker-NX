@@ -106,6 +106,19 @@ public final class PUi {
         return t;
     }
 
+    /** 3DECKER-NX: the parts joined() put together (split at its bars); a text without bars is one part */
+    public static java.util.List<String> parts(CharSequence s) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (!(s instanceof android.text.Spanned)) { out.add(String.valueOf(s)); return out; }
+        android.text.Spanned sp = (android.text.Spanned) s;
+        Bar[] bars = sp.getSpans(0, sp.length(), Bar.class);
+        java.util.Arrays.sort(bars, (x, y) -> Integer.compare(sp.getSpanStart(x), sp.getSpanStart(y)));
+        int from = 0;
+        for (Bar bar : bars) { int at = sp.getSpanStart(bar); out.add(sp.subSequence(from, at).toString()); from = sp.getSpanEnd(bar); }
+        out.add(sp.subSequence(from, sp.length()).toString());
+        return out;
+    }
+
     /** Text parts with a faint thin bar between them, instead of a "·" */
     public static CharSequence joined(CharSequence... parts) {
         android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder();

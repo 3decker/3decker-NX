@@ -1190,6 +1190,8 @@ public final class Library {
     private static final Set<String> packsBuilt = new HashSet<>();   // queued or built while a check read them: that answer is of the old pack
     private static final Set<String> fitsForgotten = new HashSet<>();   // packs whose kept answer this process forgot when their build was queued
     private static boolean checkingPacks;
+    private static boolean slowCheck;   // 3DECKER-NX: the pack check has run for more than SLOW_CHECK_MS: covers it has not answered for say "Checking…" (packChecking)
+    private static final long SLOW_CHECK_MS = 1500;   // a check of kept answers (PackFits) ends sooner: no flash of the mark at every start
     // 3DECKER-NX: a built game whose pack an app update left behind: its cover says Quick update (or Update needed) with how long that Build takes here
     // (BuildEstimate.update, read with packFits, off the main thread): pack folder → {label, words}. Play now on its question puts it off for this process
     private static final Map<String, String[]> packUpdate = new HashMap<>();   // the main thread's only
@@ -1231,6 +1233,12 @@ public final class Library {
         if (checkingPacks) return;
         checkingPacks = true;
         packsBuilt.clear();
+        UI.postDelayed(() -> {   // 3DECKER-NX: still reading packs (after an app update it may take many minutes): the covers say so instead of a plain Ready
+            if (!checkingPacks || slowCheck) return;
+            slowCheck = true;
+            Library l = current;
+            if (l != null && !l.a.isFinishing()) l.render();
+        }, SLOW_CHECK_MS);
         Context app = a.getApplicationContext();
         new Thread(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);   // after an app update every pack is read once: not against Home's own work
@@ -1248,13 +1256,15 @@ public final class Library {
             finally {
                 UI.post(() -> {
                     checkingPacks = false;
+                    boolean wasSlow = slowCheck;   // 3DECKER-NX: covers showed Checking: they show the answer now
+                    slowCheck = false;
                     for (Map.Entry<String, Boolean> e : read.entrySet()) if (!packsBuilt.contains(e.getKey())) packFits.put(e.getKey(), e.getValue());
                     boolean stale = false;   // 3DECKER-NX: a pack an app update left behind (its cover says so)
                     for (Map.Entry<String, Boolean> e : read.entrySet()) stale |= !packsBuilt.contains(e.getKey()) && !e.getValue();
                     packUpdate.putAll(updates);
                     Library l = current;   // Home may have been made anew meanwhile
                     if (l != null && !l.a.isFinishing()) {
-                        if (stale) l.render();   // 3DECKER-NX: the covers say Quick update (cover)
+                        if (stale || wasSlow) l.render();   // 3DECKER-NX: the covers say Quick update (cover), or Ready after Checking
                         else { List<Row> rows = l.rows(); l.tools(rows, PeanutsPrefs.gameDir(l.a) != null && PeanutsPrefs.setupDone(l.a) && !rows.isEmpty()); }
                     }
                 });
@@ -2357,6 +2367,7 @@ public final class Library {
         CharSequence state;   // the state in words: the description, Compact, the large cover's line, the name bar
         int stateColor;
         boolean plays, building, ownBuild, stopped, queued, queueStopped, companion, askFound, kitFix;
+        boolean checking;   // 3DECKER-NX: a built game whose pack the slow pack check has not answered for yet (packChecking)
         String[] update;   // 3DECKER-NX: an app update left its pack behind (appUpdate): {label, how long}
         boolean letter;   // no picture: the letter tile, banana yellow like the yellow marks
         boolean fresh;    // New (HomeOrder.isNew): never started, seen less than two weeks ago
@@ -2365,7 +2376,7 @@ public final class Library {
         Runnable tap, hold;
         boolean pageFirst;   // 3DECKER-NX: the tap opens the page and the hold plays (PeanutsPrefs.tapPlays off)
 
-        String description() { return name + ", " + Lang.any(a, String.valueOf(state)) + (fresh ? ", " + Lang.any(a, "new") : "") + (companion ? ", " + Lang.any(a, "companion installed") : ""); }   // 3DECKER-NX: in the app's language (the walker leaves a list with an English word in it)
+        String description() { return name + ", " + spoken(a, state) + (fresh ? ", " + Lang.any(a, "new") : "") + (companion ? ", " + Lang.any(a, "companion installed") : ""); }   // 3DECKER-NX: in the app's language (the walker leaves a list with an English word in it)
 
         /** Y: Stop on a running build, Remove from queue on a waiting one, while the bottom screen offers them; else the long press */
         Runnable second() {
@@ -2437,6 +2448,8 @@ public final class Library {
         // 3DECKER-NX: a pack an app update left behind (packFits): the cover says how long its Build takes, which keeps what did not change, and a tap asks
         k.update = !k.building && st == READY && !k.askFound && !k.kitFix ? appUpdate(r) : null;
         if (k.update != null) k.state = PUi.joined(k.state, k.update[0], k.update[1]);
+        k.checking = !k.building && st == READY && k.found == null && !k.kitFix && k.update == null && packChecking(r);
+        if (k.checking) k.state = PUi.joined(k.state, "Checking…");
         // an unsigned build kit (Settings › App › Build kits): the cover says so, or that its pack needs a signed kit now that they are off
         String unsignedMark = k.building ? null : dev.peanuts.build.Kits.mark(a, r.id(), markPack(r));
         if (unsignedMark != null) k.state = PUi.joined(k.state, unsignedMark);
@@ -2512,6 +2525,7 @@ public final class Library {
         } else if (st == READY && k.found != null) m = k.askFound ? round(markDp, R.color.bn_banana, edge, "update", R.color.bn_on_banana) : round(markDp, R.color.bn_tint, 0, "update", R.color.bn_accent);
         else if (st == READY && k.kitFix) m = round(markDp, R.color.bn_banana, edge, "update", R.color.bn_on_banana);   // a newer build kit: a tap asks, as an update's (askKitFix)
         else if (st == READY && k.update != null) m = round(markDp, R.color.bn_banana, edge, "update", R.color.bn_on_banana);   // 3DECKER-NX: an app update left the pack behind (askAppUpdate)
+        else if (st == READY && k.checking) m = round(markDp, R.color.bn_tint, 0, "clock", R.color.bn_text_2);   // 3DECKER-NX: not known yet whether its pack fits this app
         else if (st == READY) {
             m = round(markDp, R.color.bn_leaf, 0, "check", R.color.bn_on_leaf);
             if (popReady != null && popReady.equalsIgnoreCase(k.r.id())) {   // its build ended a moment ago, in front of the user: the check is new
@@ -3427,6 +3441,24 @@ public final class Library {
     private static File markPack(Row r) {
         if (r.entry != null && r.entry.packDir != null && !r.entry.packDir.isEmpty()) return new File(r.entry.packDir);
         return r.title != null ? r.title.packDir : null;
+    }
+
+    /**
+     * 3DECKER-NX: a cover's state for TalkBack in the app's language: PUi.joined's parts (a thin bar between them, read as one space) each through the table,
+     * then joined by ", " ("Ready, Quick update, about 1 to 2 min" → "Listo, Actualización rápida, unos 1 a 2 min")
+     */
+    static String spoken(Context c, CharSequence state) {
+        if (state == null) return "";
+        java.util.List<String> parts = PUi.parts(state);
+        StringBuilder b = new StringBuilder();
+        for (String p : parts) { if (b.length() > 0) b.append(", "); b.append(Lang.any(c, p)); }
+        return b.toString();
+    }
+
+    /** 3DECKER-NX: whether the slow pack check has not answered yet for this built game (only games offersBuildAll hands it: a launch file and a pack) */
+    private boolean packChecking(Row r) {
+        if (!slowCheck || r.title == null || r.title.launch == null || r.title.packDir == null || isQueuedOrRunning(r)) return false;
+        return !packFits.containsKey(r.title.packDir.getPath());
     }
 
     private boolean kitFix(Row r) { return r.status() == READY && kitFixes.containsKey(r.id()) && PeanutsPrefs.kitFixSeen(a, r.id()) != today(); }

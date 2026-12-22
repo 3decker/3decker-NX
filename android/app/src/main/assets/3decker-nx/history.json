@@ -2146,6 +2146,23 @@
    "area": "app"
   },
   {
+   "id": "1.6.1-app-portada-revisando",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Tras actualizar la app, las portadas muestran un reloj («Revisando…») mientras se comprueban los paquetes, en vez de un ✓ que luego cambiaba a «Actualización rápida». TalkBack lee el estado de cada portada en tu idioma.",
+    "pt": "Depois de atualizar o app, as capas mostram um relógio («Verificando…») enquanto os pacotes são conferidos, em vez de um ✓ que depois virava «Atualização rápida». O TalkBack lê o estado de cada capa no seu idioma.",
+    "en": "After an app update, covers show a clock (\"Checking…\") while packs are checked, instead of a check mark that later turned into \"Quick update\". TalkBack reads each cover's state in your language."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.1-app-palabras-mas-claras",
    "version": "1.6.1",
    "date": "-",
