@@ -947,6 +947,18 @@ static VkFormat present_fmt(const pq_item *it, const vka_img *im) {
                                       (unsigned long long)it->t.serial, it->t.d.format, wf.vk, im->f.vk);
     return w;
 }
+// DM_VK_PICTURE_ASPECT's <w>:<h> (0:0 when unset or not one), parsed again only when a switch changed (vka_env_gen: a live "env" line, the launcher's environment),
+// not read with getenv at every present: that walk of the environment can meet live control's setenv on another thread
+static void picture_aspect(int *aw, int *ah) {
+    static _Atomic uint32_t gen; static _Atomic uint64_t wh;   // gen 0: vka_env_gen starts at 1, so the first present parses it
+    uint32_t g = atomic_load_explicit(&vka_env_gen, memory_order_relaxed);
+    if (g != atomic_load_explicit(&gen, memory_order_acquire)) {
+        const char *pa = getenv("DM_VK_PICTURE_ASPECT"); int w = 0, h = 0;
+        if (!(pa && sscanf(pa, "%d:%d", &w, &h) == 2 && w > 0 && h > 0)) w = h = 0;
+        atomic_store_explicit(&wh, (uint64_t)(uint32_t)w << 32 | (uint32_t)h, memory_order_relaxed); atomic_store_explicit(&gen, g, memory_order_release);
+    }
+    uint64_t v = atomic_load_explicit(&wh, memory_order_relaxed); *aw = (int)(uint32_t)(v >> 32); *ah = (int)(uint32_t)v;
+}
 static int present_one(const pq_item *it) {
     if (g_detached || !g_surf || vka_hung()) return 0;
     { static int rw = -1; int w = rot_wanted(); if (rw >= 0 && w != rw) { VLOG("DM_VK_PRETRANSFORM=%d: new swapchain", w); g_recreate = 1; } rw = w; }
@@ -1015,7 +1027,7 @@ static int present_one(const pq_item *it) {
     // sends the switches through DM_CTL and gives the launcher's touch mapping the same rectangle, PictureFit.rect)
     // DM_VK_PICTURE_ASPECT=<w>:<h> (live; the launcher's Aspect ratio 4:3 sets 4:3): the picture's shape on screen when it is fitted, in place of the crop's own (a native 4:3
     // mod lays its 4:3 picture out in the game's 16:9 frame: shown at 4:3 it fills a 4:3 screen and gets side bars on a 16:9 one). Stretch still fills the screen
-    int fw = cw; { const char *pa = getenv("DM_VK_PICTURE_ASPECT"); int aw = 0, ah = 0; if (pa && sscanf(pa, "%d:%d", &aw, &ah) == 2 && aw > 0 && ah > 0) fw = (int)((long)ch * aw / ah); }
+    int fw = cw; { int aw, ah; picture_aspect(&aw, &ah); if (aw > 0 && ah > 0) fw = (int)((long)ch * aw / ah); }
     int fr[4]; vka_fit_rect(ew, eh, fw, ch, stretch_wanted(), picture_size(), g_place_x, g_place_y, fr);
     int dx = fr[0], dy = fr[1], dw = fr[2], dh = fr[3];
     // PEANUTS: DM_VK_ZOOM=<pct> (Game settings › Display › Zoom to fill, the in-game panel's Zoom slider; Stretch wins): the picture keeps its own shape, centred,
