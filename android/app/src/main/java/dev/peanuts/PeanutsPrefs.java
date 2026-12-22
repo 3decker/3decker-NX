@@ -20,7 +20,7 @@ import dev.peanuts.ui.StatsConfig;
 public final class PeanutsPrefs {
     private PeanutsPrefs() {}
 
-    static SharedPreferences of(Context c) { return c.getSharedPreferences("peanuts", Context.MODE_PRIVATE); }
+    static SharedPreferences of(Context c) { return c.getSharedPreferences(PrefsFiles.PEANUTS, Context.MODE_PRIVATE); }
 
     // ---- Setup ----
 
@@ -269,10 +269,10 @@ public final class PeanutsPrefs {
     public static final String GAMES_OFF = "off";
     /** The page the running game shows there: its own (the quick menu's Peanuts tab, in the game's prefs file, which its process writes), else the default above */
     public static String gamePage(Context c, String titleId) {
-        String p = c.getSharedPreferences("peanuts_panel", Context.MODE_PRIVATE).getString("page_" + titleId, null);
+        String p = panel(c).getString("page_" + titleId, null);
         return GAMES_STATS.equals(p) || GAMES_COVER.equals(p) || GAMES_OFF.equals(p) ? p : bottomScreenGamesPage(c);
     }
-    public static void gamePage(Context c, String titleId, String page) { c.getSharedPreferences("peanuts_panel", Context.MODE_PRIVATE).edit().putString("page_" + titleId, page).apply(); }
+    public static void gamePage(Context c, String titleId, String page) { panel(c).edit().putString("page_" + titleId, page).apply(); }
     /** The stats page's items (dev.peanuts.ui.StatsConfig.format; null: never set, every item) and its burn-in guards (StatsConfig.GUARDS, all on by default), for every game */
     public static String statsShown(Context c) { statsMigrate(c); return of(c).getString("stats_shown", null); }
     public static void statsShown(Context c, String items) { of(c).edit().putString("stats_shown", items).apply(); }
@@ -507,7 +507,8 @@ public final class PeanutsPrefs {
      * Two menus until one is picked
      */
     public static final int LAYOUT_TWO = 0, LAYOUT_RIGHT = 1, LAYOUT_BOTTOM = 2;
-    private static SharedPreferences panel(Context c) { return c.getSharedPreferences("peanuts_panel", Context.MODE_PRIVATE); }
+    /** The in-game menus' own file (PrefsFiles.PANEL), which the game's process writes */
+    public static SharedPreferences panel(Context c) { return c.getSharedPreferences(PrefsFiles.PANEL, Context.MODE_PRIVATE); }
     public static int menuLayout(Context c) {
         SharedPreferences game = panel(c), launcher = of(c);
         boolean inGame = game.contains("menu_layout") && game.getLong("menu_layout_at", 0) >= launcher.getLong("menu_layout_pick_at", 0);
@@ -528,9 +529,9 @@ public final class PeanutsPrefs {
 
     /** The in-game panel's tab shown last (its name), so it opens there again; "" none yet. In a file of its own: the game's process writes it, and the launcher's
      *  process, which keeps "peanuts" in memory, would write its older copy back over it */
-    public static String panelTab(Context c) { return c.getSharedPreferences("peanuts_panel", Context.MODE_PRIVATE).getString("tab", ""); }
+    public static String panelTab(Context c) { return panel(c).getString("tab", ""); }
     public static void panelTab(Context c, String name) {
-        SharedPreferences p = c.getSharedPreferences("peanuts_panel", Context.MODE_PRIVATE);
+        SharedPreferences p = panel(c);
         if (!name.equals(p.getString("tab", ""))) p.edit().putString("tab", name).apply();
     }
 

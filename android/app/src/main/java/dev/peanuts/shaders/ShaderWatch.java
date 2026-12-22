@@ -54,7 +54,7 @@ public final class ShaderWatch {
         if (b != null) try { b.learning(c, titleId, on); } catch (RuntimeException ignored) { }
     }
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("peanuts_panel", Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.PeanutsPrefs.panel(c); }
 
     public static Status status(Context c, String titleId) {
         Backend b = backend;

@@ -50,7 +50,7 @@ public final class Power {
         if (goal > 0) UI.postDelayed(TICK, EVERY_MS);
     }
 
-    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("peanuts_panel", Context.MODE_PRIVATE); }
+    private static SharedPreferences prefs(Context c) { return dev.peanuts.PeanutsPrefs.panel(c); }
 
     /** The profile picked for this game, -1 none */
     public static int profile(Context c) { return prefs(c).getInt("power_" + titleId, -1); }

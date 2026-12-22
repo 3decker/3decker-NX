@@ -1,0 +1,87 @@
+package dev.peanuts;
+
+/**
+ * Every SharedPreferences file the app keeps or reads (shared_prefs/&lt;name&gt;.xml), in one list, with the classes that open it. These names are on the
+ * players' phones: never rename one (a renamed file loses what it held). A new file gets its line here; peanuts/tests/test_prefs_files.py checks that the
+ * code opens no file this list lacks and that the list names no file the code no longer opens. The modes stay with their classes: a file the game's or the
+ * Prepare process writes too is opened with MODE_MULTI_PROCESS (Prefs.open), so it is read again from the disk
+ */
+public final class PrefsFiles {
+    private PrefsFiles() {}
+
+    // ---- Upstream's launcher (dev.nxnative.android) ----
+    /** Prefs.of: the launcher's settings, per game and global (also Hud, HudSettings, ControllersBridge, ctl.Up; GameActivity reads the XML itself) */
+    public static final String LAUNCHER = "launcher";
+    /** Game: the library's list of games (also FrontendFolder, SetupPage) */
+    public static final String GAMES = "games";
+    /** GameArt, AllGamesActivity: All consoles' sort, favourites and cover downloads */
+    public static final String ALL_GAMES = "all_games";
+    /** BundledDrivers: which bundled drivers were installed */
+    public static final String BUNDLED_DRIVERS = "bundled_drivers";
+    /** FollowUp: report follow-ups already shown */
+    public static final String FOLLOWUP = "followup";
+    /** PackCheck: the pack check's stored verdicts */
+    public static final String PACKCHECK = "packcheck";
+    /** PickedNup: the picked .nup documents */
+    public static final String PICKED = "picked";
+    /** TouchControls, TouchPage, TouchColors, TouchSkins, EditorBackdrop: the touch controls' layouts and choices */
+    public static final String TOUCH_CONTROLS = "touch_controls";
+    /** Ondevice, Job (the Prepare process), build.Upstream, BuildLogShare: the build job; left out of Android's backups (res/xml/backup_rules.xml) */
+    public static final String ONDEVICE = "ondevice";
+    /** PackService (the Prepare process), BuildService: the heat warning's "go on anyway" */
+    public static final String PEANUTS_HEAT = "peanuts_heat";
+
+    // ---- The fork's own settings (dev.peanuts) ----
+    /** PeanutsPrefs.of: the setup and each game's choices (also CompanionSection, Cracked, LocalStart, OnlineAccount, Popups) */
+    public static final String PEANUTS = "peanuts";
+    /** PeanutsPrefs.panel: the in-game menus' own file, which the game's process writes (also SaveGuard, Power, ShaderWatch, MenuFeel, Sounds) */
+    public static final String PANEL = "peanuts_panel";
+    /** PeanutsPrefs: the second screen beside the game */
+    public static final String BESIDE = "peanuts_beside";
+    /** AmiiboSwitch */
+    public static final String AMIIBO = "peanuts_amiibo";
+    /** BuildLogShare, BuildLogUi: the build logs to share */
+    public static final String BUILDLOG = "peanuts_buildlog";
+    /** CustomTheme */
+    public static final String CUSTOM = "peanuts_custom";
+    /** DevView */
+    public static final String DEVVIEW = "peanuts_devview";
+    /** DriverActivity */
+    public static final String DRIVERS = "peanuts_drivers";
+    /** GameReturn: the game to go back to */
+    public static final String GAME_RETURN = "peanuts_game_return";
+    /** OnlineArea */
+    public static final String ONLINE = "peanuts_online";
+    /** Nextendo: the online choices */
+    public static final String ONLINE_CHOICES = "peanuts_online_choices";
+    /** NextendoStore: the online files' versions */
+    public static final String ONLINE_VERSIONS = "peanuts_online_versions";
+    /** PackUpgrade */
+    public static final String PACK = "peanuts_pack";
+    /** PcWatch: the PC link */
+    public static final String PC = "peanuts_pc";
+    /** ShaderUpgradeUi */
+    public static final String SHADER_UPGRADE = "peanuts_shader_upgrade";
+    /** SmallerApp */
+    public static final String SMALLER_APP = "peanuts_smaller_app";
+    /** Themes: the themes unlocked */
+    public static final String UNLOCKS = "peanuts_unlocks";
+    /** Updates */
+    public static final String UPDATE = "peanuts_update";
+    /** UsersPrefs */
+    public static final String USERS = "peanuts_users";
+    /** PadPrefs: each controller model's setup */
+    public static final String CONTROLLERS = "controllers";
+    /** Lang: the app's language */
+    public static final String APP_LANGUAGE = "app_language";
+
+    // ---- Written by the other consoles' sides, read here ----
+    /** The Switch 2 side's launcher settings (its import renames "launcher"; ConsoleDrivers, PeanutsPrefs write a few keys) */
+    public static final String S2_LAUNCHER = "s2_launcher";
+    /** The Switch 2 side's games (AllGamesActivity reads them) */
+    public static final String S2_GAMES = "s2_games";
+    /** The Switch 2 side's play time (AllGamesActivity reads it) */
+    public static final String S2_PLAY_TIME = "s2_play_time";
+    /** Azahar's own settings (OtherGames reads them) */
+    public static final String AZAHAR = "azahar_preferences";
+}

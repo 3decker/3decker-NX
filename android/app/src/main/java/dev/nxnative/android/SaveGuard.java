@@ -43,10 +43,10 @@ final class SaveGuard {
     private static Activity act;
     private static Runnable changed;
 
-    static boolean on(Context c, String titleId) { return c.getSharedPreferences("peanuts_panel", Context.MODE_PRIVATE).getBoolean("guard_" + titleId, false); }
+    static boolean on(Context c, String titleId) { return dev.peanuts.PeanutsPrefs.panel(c).getBoolean("guard_" + titleId, false); }
 
     static void on(Activity a, String titleId, boolean on) {
-        a.getSharedPreferences("peanuts_panel", Context.MODE_PRIVATE).edit().putBoolean("guard_" + titleId, on).apply();
+        dev.peanuts.PeanutsPrefs.panel(a).edit().putBoolean("guard_" + titleId, on).apply();
         if (on) start(a); else stop(a);
     }
 

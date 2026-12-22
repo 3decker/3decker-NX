@@ -25,7 +25,7 @@ import java.util.EnumMap;
 public final class Sounds {
     private Sounds() {}
 
-    private static final String FILE = "peanuts_panel", KEY = "menu_sounds";
+    private static final String FILE = dev.peanuts.PrefsFiles.PANEL, KEY = "menu_sounds";
     private static boolean ready, on, systemOff, silent, reader;
     private static final EnumMap<UiTones, AudioTrack> tracks = new EnumMap<>(UiTones.class);
 
