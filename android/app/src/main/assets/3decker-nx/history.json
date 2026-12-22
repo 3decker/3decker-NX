@@ -2034,6 +2034,23 @@
    "area": "app"
   },
   {
+   "id": "1.6.4-app-lista-juegos-compatibles",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "¿Funciona mi juego? (Ajustes › Ayuda) ahora es la lista de todos los juegos compatibles, de Switch 1 y Switch 2: para cada uno, las versiones para las que está hecho, qué tanto lo probamos, si es nuevo o mejoró en esta versión y, aparte, lo que reportan los jugadores (cuántos dicen que funciona, en qué versión de la app y en qué GPU). La lista se arma sola en cada versión con los perfiles que trae la app, y desde Agregar juego, si un juego no tiene perfil, puedes abrirla con Ver juegos compatibles.",
+    "pt": "Meu jogo funciona? (Ajustes › Ajuda) agora é a lista de todos os jogos compatíveis, de Switch 1 e Switch 2: para cada um, as versões para as quais foi feito, o quanto testamos, se é novo ou melhorou nesta versão e, à parte, o que os jogadores relatam (quantos dizem que funciona, em qual versão do app e em qual GPU). A lista se monta sozinha a cada versão com os perfis que o app traz, e em Adicionar jogo, se um jogo não tiver perfil, você pode abri-la com Ver jogos compatíveis.",
+    "en": "Does my game work? (Settings › Help) is now the list of every compatible game, Switch 1 and Switch 2: for each one, the versions it is made for, how well we tested it, whether it is new or improved in this version and, apart from that, what players report (how many say it works, on which app version and GPU). The list builds itself each version from the profiles the app carries, and from Add game, when a game has no profile, See compatible games opens it."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.4-app-game-boy",
    "version": "1.6.4",
    "date": "-",

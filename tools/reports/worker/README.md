@@ -118,3 +118,16 @@ the line `**Continúa #N / Continues #N**` above its data box and the label `con
 Nothing else is written to #N (no label, state or edit). Anything else (not a number, a missing issue, a pull request, GitHub not answering): the report
 is opened as before. The route's checks and counts (`overLimit`, pool `report`) run first; #N gets at most 5 such comments a day (KV `cont:<day>:<N>`),
 after that the new report still says "Continúa #N" but no comment is posted. The answer `{number, url, key}` and its follow-up key are the new issue's, as before.
+
+# Reports Worker: players' reports per game (`GET /community.tsv`, app 1.7.0+) — not deployed
+
+For **Settings › Help › Does my game work?** (`GameFinder.java`, `CompatList.java`). The APK carries a snapshot (`assets/3decker-nx/community.tsv`,
+written at release by `tools/compat/community.py fetch`); with this route the app takes a newer one at most once a day, while the list's
+**Update players' reports** switch is on. Until it is deployed the app gets a 404, ignores it and keeps the snapshot.
+
+- `community.js`: the route (copy beside `worker.js`). Same columns and rules as `community.py`; a report without a title ID is kept by console and
+  name, and the old `compatibility` issues of 3decker-NX are not read.
+- `worker.js.community.patch`: the import and the route (`git apply` from the reports repository's root; it applies on top of `/request`).
+
+Deploy: copy `community.js`, apply the patch, then in Cloudflare add `community.js` and paste the new `worker.js` → *Deploy*. It needs nothing new (the
+same `GITHUB_TOKEN`, read only; one GitHub listing an hour thanks to the cache). Not tested with node on the dev PC (no node there).
