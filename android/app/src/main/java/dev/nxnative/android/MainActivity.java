@@ -744,7 +744,7 @@ public final class MainActivity extends Activity {
         // start would meet the backup). The session stays to be looked at the next time Home shows
         if (switchedStart) switchedStart = false;
         else AutoBackup.afterSession(this, games);
-        if (!AfterPlay.ask(this, games)) SamsungTips.offer(this);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Samsung, its game tools once
+        if (!AfterPlay.ask(this, games) && !MaliApkTip.offer(this)) SamsungTips.offer(this);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
     }
 
     public void onResumeViews() {

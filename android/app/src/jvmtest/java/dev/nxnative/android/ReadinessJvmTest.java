@@ -43,6 +43,10 @@ public final class ReadinessJvmTest {
         // Custom drivers (libadrenotools) only on a GPU whose reported vendor ID is Qualcomm's
         check(Readiness.customDriversFit(Map.of("gpu.vendor", "0x5143")) && !Readiness.customDriversFit(Map.of("gpu.vendor", "0x13b5"))
                 && Readiness.customDriversFit(Map.of()) && Readiness.customDriversFit(null) && Readiness.customDriversFit(Map.of("gpu.vendor", "?")), "customDriversFit");
+        // 3DECKER-NX: the Mali APK fits Arm and Imagination (PowerVR, Google Pixel 10) GPUs, by vendor ID, else by name
+        check(Readiness.maliApkFits(Map.of("gpu.vendor", "0x13b5")) && Readiness.maliApkFits(Map.of("gpu.vendor", "0x1010")) && !Readiness.maliApkFits(Map.of("gpu.vendor", "0x5143"))
+                && !Readiness.customDriversFit(Map.of("gpu.vendor", "0x1010")) && Readiness.maliApkFits(Map.of("gpu.name", "PowerVR D-Series DXT-48-1536"))
+                && Readiness.maliApkFits(Map.of("gpu.vendor", "?", "gpu.name", "Mali-G715")) && !Readiness.maliApkFits(Map.of()) && !Readiness.maliApkFits(null), "maliApkFits");
 
         // Rows: malformed ones skipped, title and why split at ": "
         List<Readiness.Req> rows = Readiness.parseReqs("required|ram_gib|14|Memory: needs a lot;bogus|x|1|y;degraded|sparse.format.bc6h|1|Sparse BC6H;required||1|no fact");

@@ -7,7 +7,8 @@ import java.util.regex.Pattern;
 /**
  * 3DECKER-NX: Settings › GPU driver's "Recommended for this phone": one driver for the phone's GPU, its reason, how sure we are, and a second choice. From the
  * driver research of 2026-12 (Eden's own driver fetcher picks by Adreno model; community tests; this app's runs on an Adreno 750): Turnip on Adreno 6xx and 7xx,
- * the phone's own driver first on Adreno 8xx with Turnip Gen8 second, the phone's own driver on Mali, Immortalis, Xclipse and PowerVR. A game's own pick and the
+ * the phone's own driver first on Adreno 8xx with Turnip Gen8 second, the phone's own driver on Mali, Immortalis, Xclipse and PowerVR. On Mali, Immortalis and PowerVR
+ * (Google Pixel: Tensor's Mali in the Pixel 6 to 9, Imagination's PowerVR in the Pixel 10 and 11) the APKs other than Mali also say the Mali APK is the one for the phone. A game's own pick and the
  * per-game recommendations (Recommend) still win: this is the app default. No Android classes: the JVM test runs it.
  */
 public final class DriverAdvice {
@@ -35,6 +36,17 @@ public final class DriverAdvice {
     static final String PURPLE = "MrPurple666/purple-turnip", STEVEN = "StevenMXZ/Adreno-Tools-Drivers", KIMCHI = "K11MCH1/AdrenoToolsDrivers";
 
     private static final Pattern ADRENO = Pattern.compile("(?i)adreno\\D{0,8}?a?(\\d{2,3})\\b");
+    /** Imagination's GPUs: "PowerVR D-Series DXT-48-1536" (Google Pixel 10), "PowerVR Rogue GE8320"; Vulkan vendor ID 0x1010 */
+    private static final Pattern POWERVR = Pattern.compile("(?i)powervr|imagination");
+
+    /** Whether a GPU name is Imagination's PowerVR */
+    public static boolean powervr(String gpu) { return gpu != null && POWERVR.matcher(gpu).find(); }
+
+    /** Whether a GPU name is Arm's (Mali, Immortalis) */
+    public static boolean arm(String gpu) { return gpu != null && Pattern.compile("(?i)mali|immortalis").matcher(gpu).find(); }
+
+    /** Whether the Mali APK is the one made for this GPU (Mali, Immortalis, PowerVR: no Adreno driver runs there); false while the GPU is not known */
+    public static boolean maliApkFits(String gpu) { return arm(gpu) || powervr(gpu); }
 
     /** The Adreno model number in a GPU name ("Adreno (TM) 750" → 750, "Adreno A32" → 32), else -1 */
     static int adreno(String gpu) {
@@ -98,11 +110,23 @@ public final class DriverAdvice {
                     legacy ? "También: Mr. Purple T31." : "La APK Legacy trae Turnip 27.0 y ajustes de memoria más ligeros.", MEDIUM, PURPLE);
             return systemOnly("Adreno " + n);
         }
+        boolean maliApk = "mali".equals(flavor);
+        if (powervr(gpu)) return maliApk   // 3DECKER-NX: Google Pixel 10 and 11 (PowerVR DXT); not yet run on one
+                ? new Advice(true, "System driver", "Driver del sistema",
+                    "PowerVR GPUs (Imagination, as in the Google Pixel 10) have only the phone's own driver: no custom driver is made for them. This APK runs games there without placed memory maps, in its copy mode. It has not been tested on a PowerVR phone yet: a report with its log helps.",
+                    "Las GPU PowerVR (Imagination, como en el Google Pixel 10) solo tienen el driver del propio teléfono: no hay drivers personalizados para ellas. Esta APK corre los juegos ahí sin mapas de memoria fijos, en su modo de copia. Todavía no se ha probado en un teléfono con PowerVR: un reporte con su registro ayuda.",
+                    "Switch 2 games are not available on this GPU.", "Los juegos de Switch 2 no están disponibles en esta GPU.", LOW, null)
+                : new Advice(true, "System driver", "Driver del sistema",
+                    "PowerVR GPUs (Imagination, as in the Google Pixel 10) have only the phone's own driver: no custom driver is made for them. Use the Mali APK: it is made for GPUs other than Adreno and runs games without placed memory maps.",
+                    "Las GPU PowerVR (Imagination, como en el Google Pixel 10) solo tienen el driver del propio teléfono: no hay drivers personalizados para ellas. Usa la APK Mali: está hecha para GPU que no son Adreno y corre los juegos sin mapas de memoria fijos.",
+                    "Switch 2 games are not available on this GPU.", "Los juegos de Switch 2 no están disponibles en esta GPU.", LOW, null);
         if (g.contains("mali") || g.contains("immortalis")) {
             boolean newer = Pattern.compile("(?i)g(6[1-9]\\d|7[1-9]\\d)\\b").matcher(g).find();   // G610 to G720: Valhall 4th generation and later
             return new Advice(true, "System driver", "Driver del sistema",
-                    "Mali and Immortalis GPUs run games best on the phone's own driver; keep the phone's system updates current. Switch 2 games need an Adreno GPU.",
-                    "Las GPU Mali e Immortalis corren mejor con el driver del propio teléfono; mantén al día las actualizaciones del sistema. Los juegos de Switch 2 necesitan una GPU Adreno.",
+                    maliApk ? "Mali and Immortalis GPUs run games best on the phone's own driver; keep the phone's system updates current. Switch 2 games need an Adreno GPU."
+                            : "Mali and Immortalis GPUs (Google Tensor in the Pixel 6 to 9 too) run games best on the phone's own driver. Use the Mali APK: it is made for this GPU. Switch 2 games need an Adreno GPU.",
+                    maliApk ? "Las GPU Mali e Immortalis corren mejor con el driver del propio teléfono; mantén al día las actualizaciones del sistema. Los juegos de Switch 2 necesitan una GPU Adreno."
+                            : "Las GPU Mali e Immortalis (también Google Tensor en los Pixel 6 a 9) corren mejor con el driver del propio teléfono. Usa la APK Mali: está hecha para esta GPU. Los juegos de Switch 2 necesitan una GPU Adreno.",
                     newer ? "To try, at your own risk: a PanVK build with placed memory maps." : "Custom drivers do not help this GPU yet.",
                     newer ? "Para probar, bajo tu riesgo: un build de PanVK con mapas de memoria fijos." : "Los drivers personalizados todavía no ayudan a esta GPU.", MEDIUM, null);
         }

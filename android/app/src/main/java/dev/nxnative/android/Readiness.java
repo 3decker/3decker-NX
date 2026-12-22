@@ -283,6 +283,21 @@ final class Readiness {
         } catch (NumberFormatException e) { return true; }
     }
     static final long VENDOR_ARM = 0x13b5;   // 3DECKER-NX: Arm Mali (VkPhysicalDeviceProperties.vendorID)
+    static final long VENDOR_IMG = 0x1010;   // 3DECKER-NX: Imagination PowerVR (Google Pixel 10 and 11: PowerVR DXT)
+
+    /**
+     * 3DECKER-NX: whether the Mali APK is the one made for this GPU: Arm's (Mali, Immortalis) or Imagination's (PowerVR), by the reported vendor ID, else by the
+     * GPU's name. Only the system driver runs there, and the Mali engine runs games without placed memory maps (its copy mode). Unknown: false
+     */
+    static boolean maliApkFits(Map<String, String> f) {
+        if (f == null) return false;
+        String v = f.get("gpu.vendor");
+        if (v != null && !v.trim().isEmpty()) {
+            try { long id = Long.decode(v.trim()); return id == VENDOR_ARM || id == VENDOR_IMG; } catch (NumberFormatException e) { /* the name decides */ }
+        }
+        String n = f.getOrDefault("gpu.name", "").toLowerCase(Locale.ROOT);
+        return n.contains("mali") || n.contains("immortalis") || n.contains("powervr");
+    }
 
     /**
      * The system driver in a few words for a page's state chip (Game settings), from the facts the launcher keeps (driver.id, driver.version): Qualcomm's own driver with
