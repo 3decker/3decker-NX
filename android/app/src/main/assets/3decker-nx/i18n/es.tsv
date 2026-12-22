@@ -5259,3 +5259,5 @@ Your request was sent to the developer.	Tu pedido se envió al desarrollador.
 You can also ask for it on GitHub, with a GitHub account: the form opens filled in.	También puedes pedirlo en GitHub, con una cuenta de GitHub: el formulario se abre ya lleno.
 Open on GitHub	Abrir en GitHub
 Supported now: add it	Ya tiene soporte: agrégalo
+A folder (with base/, and updates/ if any)	Una carpeta (con base/, y updates/ si hay)
+A .nup file, or an NSP Box .nsp file	Un archivo .nup, o un .nsp de NSP Box

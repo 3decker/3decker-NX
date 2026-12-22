@@ -1211,7 +1211,7 @@ public final class MainActivity extends Activity {
     private void addGameNow() {
         if (!dev.nxnative.android.Compat.allFiles()) { addWithoutAccess(); return; }
         new dev.peanuts.ui.Sheet(this).setTitle("Add game: your dump is…")
-                .setItems(new String[] {"A folder (with base/, and updates/ if any)", "A .nup file, or an NSP Box .nsp file"}, (d, w) -> {
+                .setItems(new String[] {dev.peanuts.ui.Lang.any(this, "A folder (with base/, and updates/ if any)"), dev.peanuts.ui.Lang.any(this, "A .nup file, or an NSP Box .nsp file")}, (d, w) -> {
                     if (w == 0) pickFolder(PICK_GAME, "Pick your dump folder (with base/, and updates/ if any)");
                     else pickNup();
                 })
