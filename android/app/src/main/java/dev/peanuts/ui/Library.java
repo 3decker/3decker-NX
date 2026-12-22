@@ -645,6 +645,7 @@ public final class Library {
                 everScannedHere = true;
                 kits();
                 if (box != null && box.isAttachedToWindow()) refresh.run(); else render();   // upstream's list again too (Prepare and the add above put games into it)
+                if (!checkingPacks) { List<Row> rs = rows(); if (!rs.isEmpty() && PeanutsPrefs.gameDir(a) != null && PeanutsPrefs.setupDone(a)) tools(rs, true); }   // 3DECKER-NX: the built games' packs are checked now (the refresh above may not rebuild Home when the list kept its size)
                 PackImportUi.scanned(a);   // a pack picked while Android made the process anew (GitHub issue #44) goes on now that the game is known
                 LibrarySettings.scanned();   // Settings › Library › Rescan says what it found
             });
@@ -1233,6 +1234,7 @@ public final class Library {
         if (checkingPacks) return;
         checkingPacks = true;
         packsBuilt.clear();
+        android.util.Log.i("PeanutsPacks", "pack check: " + ts.size() + " built games");
         UI.postDelayed(() -> {   // 3DECKER-NX: still reading packs (after an app update it may take many minutes): the covers say so instead of a plain Ready
             if (!checkingPacks || slowCheck) return;
             slowCheck = true;
