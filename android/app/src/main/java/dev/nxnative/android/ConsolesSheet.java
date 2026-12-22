@@ -264,7 +264,7 @@ final class ConsolesSheet {
                 row.addView(card(c, consoles.get(i), i), cl);
             }
             if (row != null) for (int k = consoles.size() % cols; k > 0 && k < cols; k++) {   // the last row's cards as wide as the others
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);   // not 1 px: a row whose only sized child is 1 px tall made its cards 1 px tall too (All consoles vanished alone on a third row)
                 lp.setMarginStart(gap);
                 row.addView(new View(c), lp);
             }
