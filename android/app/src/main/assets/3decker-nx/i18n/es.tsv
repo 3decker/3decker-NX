@@ -5180,3 +5180,40 @@ No sorting pass (nobin)	Sin ordenado (nobin)
 No compression (noubwc)	Sin compresión (noubwc)
 No early depth test (nolrz)	Sin prueba de profundidad (nolrz)
 Per segment: the game sees how long the GPU really takes, so it can lower its resolution when the GPU is busy. Per submission: one time for the whole batch, the older way. For testing: a DM_NVN_GPU_TS line in env.txt wins.	Por segmento: el juego ve cuánto tarda de verdad la GPU, así puede bajar su resolución cuando va cargada. Por envío: un solo tiempo para todo el lote, la forma antigua. Para pruebas: una línea DM_NVN_GPU_TS en env.txt manda.
+Report from another emulator	Reportar desde otro emulador
+A game you ran in another app, with its logs and pictures	Un juego que probaste en otra app, con sus registros y capturas
+Tell how a game ran in another emulator, with its logs and pictures. It helps bring the game to 3decker-NX. It goes straight to the developer, with no account.	Cuenta cómo corrió un juego en otro emulador, con sus registros y capturas. Ayuda a traer el juego a 3decker-NX. Le llega directo al desarrollador, sin cuenta.
+Which emulator?	¿Qué emulador?
+Its name	Su nombre
+Other	Otro
+Other console	Otra consola
+Game name	Nombre del juego
+Game version (optional)	Versión del juego (opcional)
+How did it go?	¿Cómo le fue?
+Works	Funciona
+Crashes	Se cierra
+Graphics problem	Problema de gráficos
+Slow	Lento
+Won't start	No arranca
+GPU driver used there (optional, for example Turnip V39)	Driver de GPU que usaste allí (opcional, por ejemplo Turnip V39)
+Attach files	Adjuntar archivos
+Logs (.txt, .log or a Word file) and up to 3 pictures. Logs are read on this phone and sent without folders, file names or keys; pictures are made smaller and sent without their location data.	Registros (.txt, .log o un archivo de Word) y hasta 3 capturas. Los registros se leen en este teléfono y se envían sin carpetas, nombres de archivo ni claves; las capturas se achican y se envían sin sus datos de ubicación.
+Your phone's model, GPU and Android version go with it. Reports are public on GitHub.	Se envían también el modelo de tu teléfono, la GPU y la versión de Android. Los reportes son públicos en GitHub.
+Review	Revisar
+No app can pick files on this phone	Ninguna app puede elegir archivos en este teléfono
+Reading the files…	Leyendo los archivos…
+Some files were not added	Algunos archivos no se agregaron
+Only text logs, Word files and pictures can be added: at most 5 logs and 3 pictures.	Solo se pueden agregar registros de texto, archivos de Word y capturas: como máximo 5 registros y 3 capturas.
+tap to remove	toca para quitar
+Pick the emulator first	Primero elige el emulador
+Write the game's name first	Primero escribe el nombre del juego
+Pick how it went first	Primero elige cómo le fue
+Cleaning the logs…	Limpiando los registros…
+Reports are public: they help others with your phone and help improve the settings.	Los reportes son públicos: ayudan a otros con tu teléfono y a mejorar los ajustes.
+Logs: {} KB of text, without folders, file names or keys	Registros: {} KB de texto, sin carpetas, nombres de archivo ni claves
+See the logs	Ver los registros
+The logs as they will be sent	Los registros tal como se enviarán
+Edit	Editar
+Report #{} was sent to the developer.	El reporte #{} se envió al desarrollador.
+Too many reports today. Try again tomorrow.	Demasiados reportes hoy. Inténtalo mañana.
+The reports server cannot take these reports yet. Try again in a few days.	El servidor de reportes aún no recibe estos reportes. Inténtalo en unos días.

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Nuevo en Ajustes › Ayuda: Reportar desde otro emulador. Si probaste un juego en otro emulador, cuéntanos cómo le fue y adjunta sus registros (.txt, .log o Word) y hasta 3 capturas desde tu teléfono. Los registros se limpian en el teléfono (sin carpetas, nombres de archivo ni claves) y las capturas se envían más pequeñas y sin datos de ubicación. También está en ¿Funciona mi juego?.
+pt	Novo em Ajustes › Ajuda: Reportar de outro emulador. Se você testou um jogo em outro emulador, conte como foi e anexe os registros (.txt, .log ou Word) e até 3 capturas do seu celular. Os registros são limpos no celular (sem pastas, nomes de arquivo nem chaves) e as capturas vão menores e sem dados de localização. Também está em Meu jogo funciona?.
+en	New in Settings › Help: Report from another emulator. If you tried a game in another emulator, tell us how it went and attach its logs (.txt, .log or Word) and up to 3 pictures from your phone. Logs are cleaned on the phone (no folders, file names or keys) and pictures are sent smaller and without location data. Also in Does my game work?.
+source	other-emu-report: OtherEmu, OtherEmuReport, MainActivity Help row + picker result, GameFinder button, Feedback.textExcerpt; Worker /other in tools/reports/worker (otheremu.js, to deploy)

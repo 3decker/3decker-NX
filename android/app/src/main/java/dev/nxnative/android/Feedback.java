@@ -259,6 +259,39 @@ final class Feedback {
         }
     }
 
+    /**
+     * 3DECKER-NX: a log the player picked (Report from another emulator, OtherEmu: another app's log, a .txt or a Word file's text): each line cleaned as a game
+     * log's (clean: no paths, file names, e-mail, addresses or keys; a key's line left out), runs of a repeated line or block as one (Repeats), and when it is
+     * longer than max characters its first quarter and its end, with how many lines were not sent between them
+     */
+    static String textExcerpt(String text, int max) {
+        if (text == null || max <= 0) return "";
+        Repeats rep = new Repeats();
+        java.util.List<String> got = new java.util.ArrayList<>();
+        StringBuilder all = new StringBuilder();
+        for (String raw : text.split("\r\n|\r|\n", -1)) {
+            rep.add(raw, got);
+            for (String l : got) clean(l, all);
+            got.clear();
+        }
+        rep.finish(got);
+        for (String l : got) clean(l, all);
+        String s = all.toString();
+        if (s.length() <= max) return s.trim();
+        int cut = s.lastIndexOf('\n', Math.max(0, max / 4 - 1));
+        String head = cut > 0 ? s.substring(0, cut + 1) : "";
+        String rest = s.substring(head.length());
+        String tail = cutTail(rest, max - head.length() - 48);
+        int skipped = lines(rest) - lines(tail);
+        return (head + "… (" + skipped + " lines not sent) …\n" + tail).trim();
+    }
+
+    private static int lines(String s) {
+        int n = 0;
+        for (int i = 0; i < s.length(); i++) if (s.charAt(i) == '\n') n++;
+        return n;
+    }
+
     private static String cutTail(String ts, int room) {
         if (ts.length() > room) { ts = ts.substring(ts.length() - Math.max(0, room)); int nl = ts.indexOf('\n'); if (nl >= 0) ts = ts.substring(nl + 1); }
         return ts;

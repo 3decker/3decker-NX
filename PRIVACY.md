@@ -8,6 +8,8 @@
 
 **Reportes.** Cuando envías un reporte de un juego, la app manda: el modelo del equipo, la GPU, la memoria RAM, la versión de Android, el driver y los ajustes que usas, el juego y su versión, lo que escribas en la descripción y, si dejas marcada la casilla, una parte del registro (log) del juego, limpia de nombres de archivo, carpetas, correos, direcciones IP y claves. Antes de enviarlo puedes ver todo lo que se mandará. **Los reportes son públicos:** se publican como issues en GitHub, en el repositorio 3decker/3decker-NX-reports. No escribas datos personales (correo, teléfono) en la descripción.
 
+**Reportes desde otro emulador.** Si usas *Reportar desde otro emulador*, además se envían los archivos que tú elijas: el texto de los registros (limpio en el teléfono de carpetas, nombres de archivo, correos, direcciones IP y claves) y hasta 3 capturas, achicadas y sin sus datos de ubicación ni de la cámara. Los nombres de los archivos no se envían. Las capturas se guardan en la rama `adjuntos` del repositorio de reportes y son públicas, como el reporte.
+
 **El servidor de reportes** guarda una huella (hash) de tu dirección IP, no la dirección en sí, solo para limitar envíos abusivos. Si das un contacto de forma voluntaria (para que te avisemos), se guarda en privado hasta 1 año y no se publica.
 
 **Portadas e iconos.** Para mostrar portadas, la app las pide a sitios de arte de juegos (por ejemplo GameTDB) y a GitHub usando el identificador del juego (title ID o ID del disco). Esos sitios ven tu dirección IP, como en cualquier descarga. Puedes desactivarlo en la página Todas las consolas (Descargar portadas).
@@ -23,6 +25,8 @@
 3decker-NX has no accounts of its own, shows no ads, and does not sell or share data with anyone for advertising. The app only uses the internet for what is described here.
 
 **Reports.** When you send a game report, the app sends: the device model, GPU, RAM, Android version, the driver and settings you use, the game and its version, what you write in the description and, if you leave the box ticked, part of the game's log, cleaned of file names, folders, e-mail addresses, IP addresses and keys. You can see everything that will be sent before sending it. **Reports are public:** they are published as GitHub issues in the 3decker/3decker-NX-reports repository. Don't write personal data (email, phone) in the description.
+
+**Reports from another emulator.** If you use *Report from another emulator*, the files you pick are sent too: the logs' text (cleaned on the phone of folders, file names, e-mail addresses, IP addresses and keys) and up to 3 pictures, made smaller and without their location or camera data. The files' names are not sent. The pictures are kept in the reports repository's `adjuntos` branch and are public, like the report.
 
 **The report server** keeps a hash of your IP address, not the address itself, only to limit abusive sending. If you choose to give a contact (so we can reply), it is kept privately for up to 1 year and is never published.
 

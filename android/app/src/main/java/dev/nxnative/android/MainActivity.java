@@ -562,6 +562,8 @@ public final class MainActivity extends Activity {
         help.addView(new Ui.Setting(this, "🙋", "Request a game", v -> openLink(dev.peanuts.ui.AboutData.REQUEST_GAME))   // 3DECKER: Discussions › Ideas
                 .value("Ask for a game to be added (opens GitHub Discussions)").chevron(this).view);
         if (!SuggestIdea.ASK_URL.isEmpty()) {   // 3DECKER-NX: an idea for the app, sent with no account (SuggestIdea), and the web help chat
+            help.addView(new Ui.Setting(this, "🧾", "Report from another emulator", v -> OtherEmuReport.open(this, null))   // 3DECKER-NX: OtherEmuReport
+                    .value("A game you ran in another app, with its logs and pictures").chevron(this).view);
             help.addView(new Ui.Setting(this, "💡", "Suggest an improvement", v -> SuggestIdea.open(this))
                     .value("A new option, a change or a fix: sent to the developer").chevron(this).view);
             help.addView(new Ui.Setting(this, "💬", "Help chat", v -> openLink(SuggestIdea.helpUrl(this)))
@@ -1324,6 +1326,7 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request, result, data);
         if (dev.peanuts.ui.LibrarySettings.result(this, request, result, data)) return;   // PEANUTS: the library's pickers (keys, folders, the sheet's files)
         if (Ondevice.activityResult(this, request, result, data)) return;
+        if (OtherEmuReport.activityResult(this, request, result, data)) return;   // 3DECKER-NX: before the getData check: several files come as ClipData
         if (request == ReadinessActivity.REQUEST) { if (result == ReadinessActivity.FIX_DRIVER) dev.peanuts.ui.DriverActivity.open(this); return; }   // its "Pick a GPU driver"; PEANUTS: the GPU driver page
         if (request == dev.peanuts.ui.DriverActivity.REQUEST_GAME) {   // PEANUTS: refresh the driver label after returning from the game's driver page
             if (settingsGame != null) gameSettingsAgain();

@@ -82,8 +82,11 @@ final class GameFinder {
             @Override public void afterTextChanged(Editable s) { show[0].run(); }
         });
         show[0].run();
-        new dev.peanuts.ui.Sheet(a).setTitle(es ? "¿Funciona mi juego?" : "Does my game work?").setView(box)
-                .setPositiveButton(es ? "Cerrar" : "Close", null).show();
+        dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a).setTitle(es ? "¿Funciona mi juego?" : "Does my game work?").setView(box);
+        sh.setPositiveButton(es ? "Cerrar" : "Close", null);
+        // 3DECKER-NX: a game tried in another app goes to the developer with its logs (OtherEmuReport), the name typed here filled in
+        if (!OtherEmuReport.URL.isEmpty()) sh.setNeutralButton(dev.peanuts.ui.Lang.any(a, "Report from another emulator"), (d, w) -> OtherEmuReport.open(a, find.getText().toString()));
+        sh.show();
     }
 
     private static View row(Activity a, Entry e, boolean es) {
@@ -115,7 +118,7 @@ final class GameFinder {
     }
 
     /** The Switch 2 side's games {title ID, name}: its BuildConfig.NX_PROFILES (tab separated, ID then name), empty without that side */
-    private static List<String[]> switch2() {
+    static List<String[]> switch2() {
         List<String[]> out = new ArrayList<>();
         for (String line : S2.profiles().split("\n")) {   // "" without a Switch 2 side
             String[] c = line.split("\t");

@@ -5291,3 +5291,40 @@ No sorting pass (nobin)	Sem ordenação (nobin)
 No compression (noubwc)	Sem compressão (noubwc)
 No early depth test (nolrz)	Sem teste de profundidade (nolrz)
 Per segment: the game sees how long the GPU really takes, so it can lower its resolution when the GPU is busy. Per submission: one time for the whole batch, the older way. For testing: a DM_NVN_GPU_TS line in env.txt wins.	Por segmento: o jogo vê quanto a GPU realmente leva, e assim pode baixar a resolução quando ela está ocupada. Por envio: um só tempo para o lote inteiro, o jeito antigo. Para testes: uma linha DM_NVN_GPU_TS no env.txt tem prioridade.
+Report from another emulator	Reportar de outro emulador
+A game you ran in another app, with its logs and pictures	Um jogo que você testou em outro app, com os registros e capturas
+Tell how a game ran in another emulator, with its logs and pictures. It helps bring the game to 3decker-NX. It goes straight to the developer, with no account.	Conte como um jogo rodou em outro emulador, com os registros e capturas. Ajuda a trazer o jogo para o 3decker-NX. Chega direto ao desenvolvedor, sem conta.
+Which emulator?	Qual emulador?
+Its name	O nome dele
+Other	Outro
+Other console	Outro console
+Game name	Nome do jogo
+Game version (optional)	Versão do jogo (opcional)
+How did it go?	Como foi?
+Works	Funciona
+Crashes	Fecha
+Graphics problem	Problema de gráficos
+Slow	Lento
+Won't start	Não inicia
+GPU driver used there (optional, for example Turnip V39)	Driver de GPU usado lá (opcional, por exemplo Turnip V39)
+Attach files	Anexar arquivos
+Logs (.txt, .log or a Word file) and up to 3 pictures. Logs are read on this phone and sent without folders, file names or keys; pictures are made smaller and sent without their location data.	Registros (.txt, .log ou um arquivo do Word) e até 3 capturas. Os registros são lidos neste celular e enviados sem pastas, nomes de arquivo nem chaves; as capturas são reduzidas e enviadas sem os dados de localização.
+Your phone's model, GPU and Android version go with it. Reports are public on GitHub.	Também vão o modelo do celular, a GPU e a versão do Android. Os relatórios são públicos no GitHub.
+Review	Revisar
+No app can pick files on this phone	Nenhum app pode escolher arquivos neste celular
+Reading the files…	Lendo os arquivos…
+Some files were not added	Alguns arquivos não foram adicionados
+Only text logs, Word files and pictures can be added: at most 5 logs and 3 pictures.	Só dá para adicionar registros de texto, arquivos do Word e capturas: no máximo 5 registros e 3 capturas.
+tap to remove	toque para remover
+Pick the emulator first	Primeiro escolha o emulador
+Write the game's name first	Primeiro escreva o nome do jogo
+Pick how it went first	Primeiro escolha como foi
+Cleaning the logs…	Limpando os registros…
+Reports are public: they help others with your phone and help improve the settings.	Os relatórios são públicos: ajudam outras pessoas com o seu celular e a melhorar os ajustes.
+Logs: {} KB of text, without folders, file names or keys	Registros: {} KB de texto, sem pastas, nomes de arquivo nem chaves
+See the logs	Ver os registros
+The logs as they will be sent	Os registros como serão enviados
+Edit	Editar
+Report #{} was sent to the developer.	O relatório #{} foi enviado ao desenvolvedor.
+Too many reports today. Try again tomorrow.	Relatórios demais hoje. Tente amanhã.
+The reports server cannot take these reports yet. Try again in a few days.	O servidor de relatórios ainda não recebe estes relatórios. Tente em alguns dias.

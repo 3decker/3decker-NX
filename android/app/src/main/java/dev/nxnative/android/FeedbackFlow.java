@@ -354,7 +354,7 @@ final class FeedbackFlow {
      * 3DECKER-NX: the report that could not be sent, as a text file in Downloads (MediaStore, no permission needed): the report, what the player wrote and the
      * log excerpt it would have carried (Feedback.logExcerpt: already without file names, folders or keys), to attach on GitHub or send another way later
      */
-    private static void saveToDownloads(Activity a, String title, String report, String what, String excerpt) {
+    static void saveToDownloads(Activity a, String title, String report, String what, String excerpt) {
         StringBuilder text = new StringBuilder(title).append("\n\n").append(report);
         if (what != null && !what.trim().isEmpty()) text.append("\n\nWhat happened:\n").append(what.trim());
         if (excerpt != null && !excerpt.isEmpty()) text.append("\n\nLog:\n").append(excerpt);
