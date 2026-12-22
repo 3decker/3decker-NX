@@ -286,16 +286,22 @@ final class Prefs {
         return r;
     }
     /** Game settings › Reset to defaults: every choice of the game's own back to the main screen's default (Extra environment's lines stay) */
-    static final String[] GAME_SETTINGS = {"window", "render_pct", "gfx_quality", "fps_cap", "gpu_driver", "gpu_ts", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "decouple", "hold60", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "console_mode", "res_scale", "lsfg", "tu_mode", "battery_saver"};   // PEANUTS: console_mode (ScreenMode), res_scale (ResScale); lsfg: frame generation on / off (Lsfg.on)
+    static final String[] GAME_SETTINGS = {"window", "fps_cap", "gpu_driver", "gpu_ts", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "decouple", "hold60", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "console_mode", "res_scale", "lsfg", "tu_mode", "battery_saver"};   // PEANUTS: console_mode (ScreenMode), res_scale (ResScale); lsfg: frame generation on / off (Lsfg.on)
+    /** 3DECKER-NX: the game's other own choices that have a global default, which Reset to defaults promises too ("The game will follow global settings"): kept
+     *  apart from GAME_SETTINGS, which the report's settings list (ReportIssue) also reads. zoom is the old Fill switch zoompct replaced; own_rate is Game owned */
+    static final String[] RESET_ALSO = {"own_rate", "pin_threads", "rumble", "stretch", "zoompct", "zoom", "picture_size", "crt_mode", "vk_skip_layers", "vk_pso_async",
+            "vk_guest_pcache", "vk_instance", "vk_classic_rp", "motion_pct", "motion_invert", "pad_map", "lang"};
     static void resetGame(Context c, String titleId) {
         SharedPreferences.Editor e = of(c).edit();
         for (String k : GAME_SETTINGS) e.remove(gameKey(k, titleId));
+        for (String k : RESET_ALSO) e.remove(gameKey(k, titleId));
         e.remove(gameKey("lp_mode", titleId));   // Turn Link Play off, retaining the saved host and room for next time.
         Profile p = Profile.of(titleId);
         if (p != null) {
             for (Profile.Option opt : p.options) e.remove(gameKey("opt_" + opt.env, titleId));
         }
         e.commit();
+        AdvancedSettings.resetAll(c, titleId);   // 3DECKER-NX: the Advanced pages' rows of this game too (adv:<NAME>@<title ID>)
     }
 
     // ---- Recommended settings per phone (game.tsv recommend rows: Recommend). Computed at each read, never stored: a release that changes a recommendation reaches every
