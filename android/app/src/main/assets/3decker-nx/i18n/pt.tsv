@@ -5233,3 +5233,4 @@ The drivers here are the same for every console: install one once and pick it fo
 The drivers here are the same for every console: install one once and pick it for each. Your choice applies to Switch 2 games without a driver of their own, on their next start.	Os drivers daqui são os mesmos para todos os consoles: instale um uma vez e escolha-o para cada um. Sua escolha vale para os jogos de Switch 2 sem driver próprio, no próximo início.
 Bundled for Switch 2: the app installs it for Switch 2 games.	Incluído para o Switch 2: o app o instala para os jogos de Switch 2.
 GPU driver: {}	Driver de GPU: {}
+The save {} is in use: a backup or restore of it is working. Try again when it is done.	O save {} está em uso: um backup ou restauração dele está em andamento. Tente de novo quando terminar.
