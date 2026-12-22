@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	mejora
+status	en prueba
+tier	todas
+reports	-
+es	La app ocupa unos 53 MB menos: el código Java se compacta al compilar (las tres versiones).
+pt	O app ocupa uns 53 MB a menos: o código Java é compactado na compilação (as três versões).
+en	The app is about 53 MB smaller: its Java code is shrunk at build time (all three versions).
+source	R8 on the release build (r8-retry 55c3e5e81, 1b45deedf); pack key unaffected, phone-tested covers Listo, MK8D, MKW

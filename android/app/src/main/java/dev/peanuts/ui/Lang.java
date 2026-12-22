@@ -286,6 +286,7 @@ public final class Lang {
             if (e == null) e = parts(l, DOT_SEP, m);   // 3DECKER-NX: a line of parts joined by a middle dot, as texts made elsewhere still are
             if (e == null) e = list(l, m);
             if (e == null) e = percent(l, m);
+            if (e == null) e = count(l, m);
             if (e != null) { any = true; b.append(e); } else b.append(l);
         }
         return any ? b.toString() : null;
@@ -300,6 +301,18 @@ public final class Lang {
         if (e == null) e = parts(head, ": ", m);
         return e == null ? null : e + x.group(2);
     }
+
+    /** 3DECKER-NX: a step with a count after it, "Finishing the graphics setup: 0 of 2": the step in the table's words, "of" from the table, the numbers kept */
+    private static String count(String l, Map<String, String> m) {
+        java.util.regex.Matcher x = COUNT.matcher(l);
+        String of = m.get("of");
+        if (!x.matches() || of == null) return null;
+        String head = x.group(1), e = m.get(head);
+        if (e == null) e = pattern(head, m);
+        return e == null ? null : e + ": " + x.group(2) + " " + of + " " + x.group(3);
+    }
+
+    private static final java.util.regex.Pattern COUNT = java.util.regex.Pattern.compile("(.+?): (\\d[\\d.,]*) of (\\d[\\d.,]*)");
 
     private static final java.util.regex.Pattern PERCENT = java.util.regex.Pattern.compile("(.+?)( \\(\\d{1,3} ?%\\))");
 

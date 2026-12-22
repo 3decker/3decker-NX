@@ -5239,7 +5239,6 @@ Answer from the developer	Respuesta del desarrollador
 Thank you! Your reply was added to your question #{}.	¡Gracias! Tu respuesta se añadió a tu pregunta #{}.
 Could not send it. The answer shows again at the next start.	No se pudo enviar. La respuesta aparece de nuevo la próxima vez que abras la app.
 Send the developer a question about the app, with no account: pick its topic and, if you want, attach the newest log. When the developer answers, the answer shows in a pop-up when you open the app, and you can reply there. Your phone's model and GPU go with it, and questions are public on GitHub.	Envíale al desarrollador una pregunta sobre la app, sin cuenta: elige el tema y, si quieres, adjunta el registro más reciente. Cuando el desarrollador responda, la respuesta aparece en un aviso al abrir la app, y ahí puedes contestar. Se envían el modelo de tu teléfono y la GPU, y las preguntas son públicas en GitHub.
-{} of {}	{} de {}
 which takes a few minutes	tarda unos minutos
 part {} of {}	parte {} de {}
 still working (no news for {} min)	sigue trabajando (sin novedades hace {} min)
