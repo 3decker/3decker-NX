@@ -28,6 +28,10 @@ mem_stack	0x10000000
 app_pool	0xCD500000
 # The NPDM declares zero system resource memory.
 sys_resource	0x0
+# The game sizes its heap as pool - used memory - bss in nninitStartup and does not retry. The Android rewrite's modules take 0xb980000 (185.5 MB) beside a
+# 2.5 MB bss, more than the default 64 MB of used memory, so SetHeapSize(0xc9200000) got ResultLimitReached and the game aborted (AYN Thor, 1.6.2, report #305).
+# profile_guess.mem_used's rule: the image rounded to 2 MB, without the bss, plus 4 MB. The heap is then 0xc1500000 (3.02 GiB)
+mem_used	0xbd80000
 
 # ---- NVN ----
 # Match the depth mode observed at device initialization for offline pipelines.

@@ -1944,6 +1944,27 @@
    ]
   },
   {
+   "id": "1.6.4-apollo-justice-memoria-arranque",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "010020D01B890000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no se cierra al arrancar: el juego pedía más memoria de la que su perfil le dejaba, porque el código preparado para Android ocupa más que en la consola.",
+    "pt": "Não fecha mais ao iniciar: o jogo pedia mais memória do que o perfil dele permitia, porque o código preparado para Android ocupa mais que no console.",
+    "en": "No longer closes at start: the game asked for more memory than its profile allowed, because the code prepared for Android takes more room than on the console."
+   },
+   "reports": [
+    305
+   ]
+  },
+  {
    "id": "1.6.3-stellar-blade-preparar-y-arranque",
    "version": "1.6.3",
    "date": "2026-12-22",

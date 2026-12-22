@@ -11,6 +11,7 @@ On an Apple M6 (macOS 27.2.1, Xcode 27.2), the collection created a save, accept
 ## What it needs
 
 - The [profile](game.tsv) leaves 3.25 GiB for the heap, which covers the 3.14 GiB request seen at boot. The NPDM declares zero system resource memory.
+- **Android:** the game sizes its heap as pool − used memory − bss and does not retry. The Android rewrite's three modules take 185.5 MB (0xb980000) beside a 2.5 MB bss, so with the default 64 MB of used memory `SetHeapSize(0xc9200000)` was refused (`[mem] SetHeapSize 0xc9200000 + modules 0xb980000 > app pool 0xcd500000`) and the game aborted in `nninitStartup` (AYN Thor, app 1.6.2, report #305). `mem_used 0xbd80000` (the image rounded to 2 MB, without its bss, plus 4 MB: `profile_guess.mem_used`) gives a 3.02 GiB heap (0xc1500000). Not run on a phone yet: whether RE Engine's own heaps fit in 3.02 GiB is open.
 - The game sets near depth to zero at NVN device initialization. The profile carries that mode for offline pipeline building.
 - RomFS contains `natives/NSW/runtime.args`, `re_chunk_000.pak` and `re_chunk_000.pak.patch_001.pak`. The existing [RE Engine SDF reader](../../../peanuts-docs/reference/shaders.md#sdf-definitions-in-re-engine-paks) found 9,717 shader keys and 11,173 vertex and pixel pairs. All 9,717 shaders compiled for Mac with Metal 32023.922 on chain `d1d792adc17b`.
 

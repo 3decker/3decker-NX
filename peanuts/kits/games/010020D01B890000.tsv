@@ -1,3 +1,5 @@
 # kit notes	format 1
+version	1.0.1	2026-12-22	0.2.2.1
+fixed	No longer closes at start on Android: the game gets the memory its heap needs beside the converted code.	3decker
 version	1.0.0	2026-12-19	0.2.2.1
 new	Builds version 1.0.1.
