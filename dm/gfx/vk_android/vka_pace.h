@@ -70,6 +70,13 @@ static inline vkpace_thr vkpace_thr_delta(const vkpace_thr *a, const vkpace_thr 
     d.vol = b->vol >= a->vol ? b->vol - a->vol : 0; d.invol = b->invol >= a->invol ? b->invol - a->invol : 0;
     return d;
 }
+// 3DECKER-NX: the share of the game's shortest period the ADPF reports aim at (vka_perf.c span_pct; 0 = the old reports, the present period against itself with the GPU
+// time): set, the DM_VK_ADPF_SPAN value (-1 unset) wins, clamped to 0..100; unset, 100 whenever a GPU clock floor is on (floor_on: the queue hint, KGSL or the ADPF floor;
+// before 1.6.3 only with the ADPF floor), 0 with none
+static inline int vkpace_span_pct(int set, int floor_on) {
+    int p = set >= 0 ? set : floor_on ? 100 : 0;
+    return p <= 0 ? 0 : p > 100 ? 100 : p;
+}
 // Start the next window: the counters at its start, and nothing counted yet
 static inline void vkpace_reset(vkpace *p, uint64_t now, uint64_t f, uint64_t draws, uint64_t rec, uint64_t cpu) {
     memset(p->itv, 0, sizeof p->itv); p->ng = p->ns = 0;

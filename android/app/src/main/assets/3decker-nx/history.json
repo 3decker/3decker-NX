@@ -2069,7 +2069,7 @@
    ],
    "text": {
     "es": "Menos calor y batería con Reloj de la GPU en Auto: ahora el reloj sigue lo que pide cada cuadro con todos los drivers, también el del sistema, en vez de quedarse siempre al máximo. Donkey Kong Bananza mantiene el reloj fijo porque elige sus fps por el tiempo de la GPU.",
-    "pt": "Menos calor e bateria com Relógio da GPU em Auto: agora o relógio segue o que cada quadro pede com todos os drivers, também o do sistema, em vez de ficar sempre no máximo. Donkey Kong Bananza mantém o relógio fixo porque escolhe seus fps pelo tempo da GPU.",
+    "pt": "Menos calor e bateria com Clock da GPU em Auto: agora o relógio segue o que cada quadro pede com todos os drivers, também o do sistema, em vez de ficar sempre no máximo. Donkey Kong Bananza mantém o relógio fixo porque escolhe seus fps pelo tempo da GPU.",
     "en": "Less heat and battery with GPU clock on Auto: the clock now follows what each frame needs with every driver, the system one included, instead of staying at the highest. Donkey Kong Bananza keeps the fixed clock because it picks its frame rate by GPU time."
    },
    "area": "app"
@@ -2122,6 +2122,23 @@
     "es": "En el menú Consolas, una tarjeta sola en la última fila (como Todas las consolas) ya no queda invisible.",
     "pt": "No menu Consoles, um cartão sozinho na última fileira (como Todos os consoles) não fica mais invisível.",
     "en": "In the Consoles menu, a card alone on the last row (such as All consoles) is no longer invisible."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.6.3-app-adpf-trabajo-real",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El procesador puede bajar su velocidad en los cuadros ligeros: la app le dice al sistema cuánto trabajo tuvo de verdad cada cuadro. Con Ahorro activado además le pide preferir el ahorro de energía (Android 15 o más nuevo).",
+    "pt": "O processador pode baixar a velocidade nos quadros leves: o app diz ao sistema quanto trabalho cada quadro teve de verdade. Com Economia ativada também pede para preferir a economia de energia (Android 15 ou mais novo).",
+    "en": "The processor can slow down on light frames: the app tells the system how much work each frame really took. With Battery saver it also asks it to prefer saving power (Android 15 or newer)."
    },
    "area": "app"
   },

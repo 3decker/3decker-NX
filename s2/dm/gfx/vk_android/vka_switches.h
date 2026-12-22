@@ -63,6 +63,7 @@
     X(DM_STEADY_LEGACY,          0, restart, host, "", 0, "1 uses awake seconds since boot for standard steady points and snapshots") \
     X(DM_TEMP,                   VKS_AT_USE, env, host, "", 0, "Temporary storage folder (default $DM_ROOT/run/platform/temp); stand-in system data goes in...") \
     X(DM_VK_ADPF,                VKS_AT_USE, restart, perf, "", 0, "0: no ADPF performance hint session (APerformanceHint, vka_perf.c): the replay reports no work durations to...") \
+    X(DM_VK_ADPF_EFFICIENT,      0, restart, perf, "", 0, "1: the ADPF session prefers power efficiency (APerformanceHint_setPreferPowerEfficiency, API 35); the launcher passes it under...") \
     X(DM_VK_ADPF_GPU,            1, live, perf, "", 0, "0: ADPF work duration reports leave out the frame's GPU time (with 1 they carry it when the platform has...") \
     X(DM_VK_ADPF_PIPELINE,       1, restart, perf, "", 0, "0: the ADPF session is made plainly instead of as part of the graphics pipeline...") \
     X(DM_VK_ADPF_SPAN,           -1, live, perf, "", 0, "=<p>: ADPF reports each frame's span (recording start to the GPU end of its last submission) against p % of...") \
