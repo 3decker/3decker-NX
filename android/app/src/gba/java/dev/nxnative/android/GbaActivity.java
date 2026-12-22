@@ -24,7 +24,6 @@ import androidx.activity.ComponentActivity;
 import com.swordfish.libretrodroid.GLRetroView;
 import com.swordfish.libretrodroid.GLRetroViewData;
 import com.swordfish.libretrodroid.Variable;
-import com.swordfish.libretrodroid.VirtualFile;
 import com.swordfish.libretrodroid.ViewportAlignment;
 import com.swordfish.radialgamepad.library.RadialGamePad;
 
@@ -36,7 +35,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.zip.ZipEntry;
@@ -84,8 +82,10 @@ public final class GbaActivity extends ComponentActivity {
         GLRetroViewData data = new GLRetroViewData(this);
         boolean advance = false;
         if (nds) {
-            // the core reads the game from its file descriptor (a DS game is up to 512 MB: never through this process's Java heap)
-            VirtualFile game;
+            // the game is read by LibretroDroid from a path (a DS game is up to 512 MB: never through this process's Java heap). Not from a descriptor
+            // (setGameVirtualFiles): LibretroDroid 0.14.0's Utils::readFileAsBytes(int) fdopen()s it and then close()s the descriptor its FILE still owns,
+            // which Android's fdsan aborts on (phone test 2026-12-22: "fdsan: attempted to close file descriptor ... owned by FILE*" in :retro)
+            String game;
             try { game = ndsGame(file); }
             catch (IOException | RuntimeException e) {
                 Log.w(TAG, "DS game not opened: " + e);
@@ -99,7 +99,7 @@ public final class GbaActivity extends ComponentActivity {
             swap = sp.getBoolean("swap", false);
             side = sp.getBoolean("side", false);
             data.setCoreFilePath(NDS_CORE);
-            data.setGameVirtualFiles(Collections.singletonList(game));
+            data.setGameFilePath(game);
             data.setVariables(ndsVariables());
         } else {
             byte[] rom;
@@ -200,11 +200,15 @@ public final class GbaActivity extends ComponentActivity {
     /** Where a .zip's DS game is unpacked: the app's cache, one game at a time (the core has read it whole once the game starts) */
     private File ndsUnpacked() { return new File(getCacheDir(), "nds-game"); }
 
+    /** A document's descriptor, open while the game starts: its /proc/self/fd path is the game's path for LibretroDroid (ndsGame) */
+    private ParcelFileDescriptor ndsDoc;
+
     /**
-     * The DS game as LibretroDroid's virtual file: its name (the core starts it by that name) and a file descriptor it reads the game from. A .zip's first
-     * .nds entry, or a document that is no plain file (its descriptor has no size), is copied to the app's cache first. Null when there is no DS game
+     * The DS game's path for LibretroDroid, which reads it whole into native memory when the game starts: a plain file's own path; a document's
+     * /proc/self/fd/N path while its descriptor stays open (when this process can open it again by that path: the app's All files access); else, as for a
+     * .zip's first .nds entry, a copy in the app's cache. Null when there is no DS game
      */
-    private VirtualFile ndsGame(String file) throws IOException {
+    private String ndsGame(String file) throws IOException {
         File cache = ndsUnpacked();
         File[] old = cache.listFiles();
         if (old != null) for (File f : old) //noinspection ResultOfMethodCallIgnored
@@ -216,23 +220,33 @@ public final class GbaActivity extends ComponentActivity {
                 try (ZipInputStream z = new ZipInputStream(raw)) {
                     for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                         if (e.isDirectory() || !GbaFiles.ndsGame(e.getName())) continue;
-                        File out = copyToCache(z, new File(e.getName()).getName());
-                        return new VirtualFile(out.getName(), ParcelFileDescriptor.open(out, ParcelFileDescriptor.MODE_READ_ONLY));
+                        return copyToCache(z, new File(e.getName()).getName()).getAbsolutePath();
                     }
                 }
             }
             return null;
         }
+        if (!content) {
+            File f = new File(path);
+            return f.isFile() && f.length() > 0x200 ? f.getAbsolutePath() : null;   // a DS game's header alone is 0x200 bytes
+        }
         String n = file != null && GbaFiles.ndsGame(file) ? file : "game.nds";
-        ParcelFileDescriptor fd = content ? getContentResolver().openFileDescriptor(Uri.parse(path), "r") : ParcelFileDescriptor.open(new File(path), ParcelFileDescriptor.MODE_READ_ONLY);
+        ParcelFileDescriptor fd = getContentResolver().openFileDescriptor(Uri.parse(path), "r");
         if (fd == null) return null;
-        if (fd.getStatSize() > 0x200) return new VirtualFile(n, fd);   // a DS game's header alone is 0x200 bytes
-        if (fd.getStatSize() >= 0) { fd.close(); return null; }
-        fd.close();   // no size: a stream, not a file; read it into the cache
+        long size = fd.getStatSize();
+        if (size >= 0 && size <= 0x200) { fd.close(); return null; }
+        if (size > 0x200) {
+            String proc = "/proc/self/fd/" + fd.getFd();
+            boolean opens;
+            try (InputStream probe = new FileInputStream(proc)) { opens = probe.read() >= 0; }
+            catch (IOException | RuntimeException e) { opens = false; }
+            if (opens) { ndsDoc = fd; return proc; }
+            Log.i(TAG, "DS game: its document cannot be opened by path, copying it to the cache");
+        }
+        fd.close();   // no size (a stream, not a file) or not openable by path: read it into the cache
         try (InputStream raw = getContentResolver().openInputStream(Uri.parse(path))) {
             if (raw == null) return null;
-            File out = copyToCache(raw, n);
-            return new VirtualFile(out.getName(), ParcelFileDescriptor.open(out, ParcelFileDescriptor.MODE_READ_ONLY));
+            return copyToCache(raw, n).getAbsolutePath();
         }
     }
 
@@ -337,6 +351,7 @@ public final class GbaActivity extends ComponentActivity {
 
     @Override protected void onDestroy() {
         saveBattery();
+        if (ndsDoc != null) { try { ndsDoc.close(); } catch (IOException ignored) { } ndsDoc = null; }
         if (nds && isFinishing()) {   // a .zip's DS game unpacked for this game: the core read it whole at the start
             File[] l = ndsUnpacked().listFiles();
             if (l != null) for (File f : l) //noinspection ResultOfMethodCallIgnored

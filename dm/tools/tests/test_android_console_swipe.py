@@ -73,7 +73,8 @@ class Static(unittest.TestCase):
         self.assertIn('NDS_CORE = "libmelondsds_libretro_android.so"', screen)
         self.assertIn('new Variable("melonds_touch_mode", "touch", null)', screen)   # a finger on the bottom screen is the stylus
         self.assertIn('new Variable("melonds_network_mode", "disabled", null)', screen)
-        self.assertIn('data.setGameVirtualFiles(', screen)   # read from its descriptor, not the Java heap
+        self.assertIn('data.setGameFilePath(game);', screen)   # read by path in native code, not through the Java heap
+        self.assertNotIn('data.setGameVirtualFiles(', screen)   # LibretroDroid 0.14.0's descriptor path double-closes it: fdsan aborts :retro
         self.assertIn('.putExtra("console", nds ? OtherGames.NDS : OtherGames.GBA)', screen)
         self.assertIn('nintendo-ds\tall\tlibmelondsds_libretro_android.so', read(REPO / 'tools/release/expected_libs.tsv'))
         self.assertIn("android\\ndslib\\nds-melonds.aar", read(REPO / 'tools/release/release.ps1'))

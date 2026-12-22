@@ -52,7 +52,7 @@ Only arm64-v8a, as every flavor's APK.
 | What | Where |
 |---|---|
 | Game screen | `dev.nxnative.android.GbaActivity` with `console=nds` in its intent, in the process `:retro` (one core per process: another game, of either console, closes the open one first through `GbaRelaunch`) |
-| Games | the folders the player picks (All consoles › Nintendo DS games folders; `Nds.folders`, document trees); a game is read by the core from its file descriptor, a `.zip`'s game is unpacked to the app's cache first |
+| Games | the folders the player picks (All consoles › Nintendo DS games folders; `Nds.folders`, document trees); LibretroDroid reads a game by its path (a document's `/proc/self/fd/N` while it is open; not by LibretroDroid's file-descriptor API, which closes the descriptor its `FILE` still owns and fdsan aborts), a `.zip`'s game, or a document that cannot be opened by path, is copied to the app's cache first |
 | Battery saves, save states, BIOS | the app's external files folder: `nds/saves/<file name>.srm`, `nds/states/<file name>.state`, `nds/system/` (optional `bios7.bin`, `bios9.bin`, `firmware.bin`; melonDS's own FreeBIOS is used without them) |
 | Screens | both screens stacked (top above bottom); at the top of a portrait screen, in the middle of a landscape one, between the buttons. The pause menu swaps them and switches to side by side; the choice is kept |
 | Touch screen | a touch on the DS's bottom screen is the stylus (LibretroDroid's pointer, melonDS DS's touch mode "touch") |
