@@ -1917,6 +1917,28 @@
  },
  "entries": [
   {
+   "id": "1.6.3-stellar-blade-preparar-y-arranque",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [
+    "0400341027E14000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya no se detiene en «Buscando los shaders» por los shaders de trazado de rayos, y el juego ya no se detiene al reservar su memoria al arrancar. Prepáralo de nuevo. Sigue siendo experimental.",
+    "pt": "Preparar não para mais em «Procurando os shaders» por causa dos shaders de traçado de raios, e o jogo não para mais ao reservar sua memória ao iniciar. Prepare-o de novo. Continua experimental.",
+    "en": "Prepare no longer stops at \"Finding the shaders\" on the ray-tracing shaders, and the game no longer stops while reserving its memory at start-up. Prepare it again. Still experimental."
+   },
+   "area": "juego",
+   "reports": [
+    285
+   ]
+  },
+  {
    "id": "1.6.3-prioridad-gpu-adreno-8xx",
    "version": "1.6.3",
    "date": "-",
@@ -2015,6 +2037,23 @@
     "es": "La app ocupa unos 53 MB menos: el código Java se compacta al compilar (las tres versiones).",
     "pt": "O app ocupa uns 53 MB a menos: o código Java é compactado na compilação (as três versões).",
     "en": "The app is about 53 MB smaller: its Java code is shrunk at build time (all three versions)."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.6.3-app-consolas-todas-visible",
+   "version": "1.6.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En el menú Consolas, una tarjeta sola en la última fila (como Todas las consolas) ya no queda invisible.",
+    "pt": "No menu Consoles, um cartão sozinho na última fileira (como Todos os consoles) não fica mais invisível.",
+    "en": "In the Consoles menu, a card alone on the last row (such as All consoles) is no longer invisible."
    },
    "area": "app"
   },
