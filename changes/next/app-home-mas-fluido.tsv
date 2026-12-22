@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	-
+es	Home y Todas las consolas van más fluidos con bibliotecas grandes: las horas jugadas se leen solo cuando cambian, las portadas usan menos memoria (se guardan las que más se usan y se leen de nuevo cuando hacen falta), Todas las consolas dibuja primero las filas que se ven, y las tarjetas de vidrio, la barra de la configuración inicial y la revisión de partidas trabajan menos en segundo plano.
+pt	O Início e Todos os consoles ficam mais fluidos com bibliotecas grandes: as horas jogadas são lidas só quando mudam, as capas usam menos memória (ficam as mais usadas e as outras são lidas de novo quando precisam), Todos os consoles desenha primeiro as linhas que aparecem, e os cartões de vidro, a barra da configuração inicial e a verificação de partidas trabalham menos em segundo plano.
+en	Home and All consoles are smoother with large libraries: play times are read only when they change, covers use less memory (the most used are kept and the others read again when needed), All consoles draws the rows you can see first, and the glass cards, the first-run setup bar and the game-exit check do less work in the background.
+source	launcher-fluidity-1222: PlayTime FileMemo, Library.rows by canonical path, IconCache (LruCache, IconSize.sample), AllGamesGrid incremental rows + GameArt.sampled, Glass sameShot, NxApp StrictMode (debug), LogoSpark.Level onVisibilityAggregated, ExitWatch.BG look, MainActivity onResume Game.load off the UI thread; test_android_launcher_fluidity.py
