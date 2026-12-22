@@ -114,7 +114,7 @@ public final class Rail {
         Drawable bd = Look.icon(c, "back", Look.Ink.MENU);
         if (bd != null) b.setImageDrawable(bd);
         b.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int p = Look.dp(c, 7);
+        int p = Look.dp(c, 13);   // a 22 dp arrow in a 48 dp touch target
         b.setPadding(p, p, p, p);
         b.setBackground(Look.round(Look.ROW, Look.dp(c, 8)));
         b.setFocusable(true);
@@ -122,7 +122,7 @@ public final class Rail {
         b.setDefaultFocusHighlightEnabled(false);   // the panel's yellow frame alone shows the focus (no grey veil over the button)
         b.setContentDescription("Back");
         b.setOnClickListener(v -> back.run());
-        head.addView(b, new LinearLayout.LayoutParams(Look.dp(c, 36), Look.dp(c, 32)));
+        head.addView(b, new LinearLayout.LayoutParams(Look.dp(c, 48), Look.dp(c, 48)));
         title = new TextView(c);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         title.setTextColor(Look.TEXT);
@@ -173,7 +173,7 @@ public final class Rail {
         return null;
     }
 
-    private int itemHeight() { return Look.dp(c, gameItem != null || names.length > 6 ? 46 : 50); }
+    private int itemHeight() { return Look.dp(c, gameItem != null || names.length > 6 ? 48 : 50); }   // at least 48 dp: a touch target
 
     private View item(String icon, String name) {
         FrameLayout item = new FrameLayout(c);

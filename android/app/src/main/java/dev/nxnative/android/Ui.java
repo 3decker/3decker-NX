@@ -500,7 +500,7 @@ final class Ui {
         v.setClickable(true);
         v.setFocusable(true);
         v.setOnClickListener(l);
-        v.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
+        v.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48)));
         return v;
     }
 
@@ -663,7 +663,7 @@ final class Ui {
         Setting sub() {
             Context c = view.getContext();
             view.setPaddingRelative(dp(c, 30), dp(c, 4), dp(c, 10), dp(c, 4));
-            view.setMinimumHeight(dp(c, 46));
+            view.setMinimumHeight(dp(c, 48));
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) tile.getLayoutParams();
             lp.width = lp.height = dp(c, 28);
             tile.setLayoutParams(lp);

@@ -88,7 +88,7 @@ public final class GameMenu extends FrameLayout {
     public GameMenu(Context c, int widthPx, int rowPx, float text) {
         super(c);
         this.widthPx = widthPx;
-        this.rowPx = Math.max(rowPx, Look.dp(c, 40));
+        this.rowPx = Math.max(rowPx, Look.dp(c, 48));   // at least 48 dp: a touch target (the list scrolls when it does not fit)
         this.text = text;
         scrim = new View(c);
         scrim.setBackgroundColor(Look.SCRIM);

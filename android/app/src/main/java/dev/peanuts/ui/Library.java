@@ -340,12 +340,12 @@ public final class Library {
         column.setMinimumWidth(PUi.dp(a, HEADER_CELL));
         column.addView(PUi.iconButton(a, iconRes, description, PUi.Kind.TONAL, action));
 
-        TextView caption = PUi.text(a, label, 10, R.color.bn_accent, 700);
+        TextView caption = PUi.text(a, label, 12, R.color.bn_accent, 700);
         caption.setSingleLine(true);
         caption.setEllipsize(TextUtils.TruncateAt.END);
         caption.setGravity(Gravity.CENTER);
         caption.setPadding(0, PUi.dp(a, 2), 0, 0);
-        caption.setMinHeight(PUi.dp(a, 16));
+        caption.setMinHeight(PUi.dp(a, 18));
         caption.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         if (key != null) {
             caption.setCompoundDrawablesRelativeWithIntrinsicBounds(key, null, null, null);
