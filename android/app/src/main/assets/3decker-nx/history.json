@@ -1978,6 +1978,23 @@
    "area": "app"
   },
   {
+   "id": "1.6.4-app-nintendo-64",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo, en prueba: juegos de Nintendo 64. Agrega tu carpeta de juegos (.z64, .n64 o .v64) en Todas las consolas y juega con botones en pantalla o con un mando. Es una primera versión: necesita Vulkan 1.1 y, en Adreno, usa el driver Turnip instalado; la imagen queda en 4:3 y la partida se guarda al pausar.",
+    "pt": "Novo, em teste: jogos de Nintendo 64. Adicione a sua pasta de jogos (.z64, .n64 ou .v64) em Todos os consoles e jogue com botões na tela ou com um controle. É uma primeira versão: precisa de Vulkan 1.1 e, no Adreno, usa o driver Turnip instalado; a imagem fica em 4:3 e o progresso salva ao pausar.",
+    "en": "New, in testing: Nintendo 64 games. Add your games folder (.z64, .n64 or .v64) in All consoles and play with on-screen buttons or a controller. It is a first version: it needs Vulkan 1.1 and, on Adreno, it uses the installed Turnip driver; the picture stays 4:3 and the game saves when paused."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.4-app-game-boy",
    "version": "1.6.4",
    "date": "-",
