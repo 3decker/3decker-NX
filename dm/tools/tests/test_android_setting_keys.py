@@ -42,7 +42,7 @@ class Lists(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             t = Path(t)
             (t / 'BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
-            srcs = [NX / f'{n}.java' for n in ('SettingKeys', 'FrameCap', 'SettingsCode', 'Recommend', 'Readiness', 'Profile')] + \
+            srcs = [NX / f'{n}.java' for n in ('SettingKeys', 'FrameCap', 'SettingsCode', 'Recommend', 'Upscalers', 'Readiness', 'Profile')] + \
                    [JAVA / 'dev/peanuts/online/OnlineEnv.java'] + [JAVA / 'dev/peanuts/ctl' / f'{n}.java' for n in ('Settings', 'Request', 'GameLive', 'Result', 'Json', 'ExitRecord', 'PcLink')]
             r = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(t / 'c'), *map(str, srcs), str(t / 'BuildConfig.java'), str(TEST)], capture_output=True, text=True)
             assert r.returncode == 0, r.stdout + r.stderr

@@ -47,7 +47,7 @@ class Wiring(unittest.TestCase):
         g = GRADLE.read_text(encoding='utf-8')
         rec = (SRC / 'Recommend.java').read_text(encoding='utf-8')
         for py, jname in ((recommend.UPSCALERS, 'UPSCALERS'), (recommend.DLSS_MODES, 'DLSS_MODES'), (recommend.DRS, 'DRS_VALUES'), (recommend.CAPS, 'CAPS'), (recommend.PACE, 'PACE')):
-            if jname in ('CAPS', 'PACE'): continue   # cut from FrameCap (below)
+            if jname in ('CAPS', 'PACE', 'UPSCALERS'): continue   # cut from FrameCap and Upscalers (below)
             self.assertEqual(java_list(rec, jname), py, jname)
         for py in (recommend.UPSCALERS, recommend.DLSS_MODES, recommend.DRS, recommend.CAPS, recommend.PACE):
             self.assertIn('[' + ', '.join(f"'{v}'" for v in py) + ']', g, f'build.gradle takes {py}')
@@ -60,8 +60,15 @@ class Wiring(unittest.TestCase):
         self.assertIn('[' + ', '.join(f"'{v}'" for v in recommend.FACTS) + ']', g)
         for p in recommend.FACT_PREFIXES: self.assertIn(f'"{p}"', rec); self.assertIn(f"'{p}'", g)
         # the launcher's lists, index for index
-        modes = java_list((SRC / 'GameUpscaler.java').read_text(encoding='utf-8'), 'MODES')
-        self.assertEqual(len(modes), len(recommend.UPSCALERS))
+        # 3DECKER-NX: one table of the Upscaler's choices (Upscalers: word, label, DM_VK_NDSR); Recommend, GameUpscaler and adb's list read it
+        rows = re.findall(r'new Mode\("(\w+)", "([^"]+)", (\d)\)', (SRC / 'Upscalers.java').read_text(encoding='utf-8'))
+        self.assertEqual([w for w, _, _ in rows], recommend.UPSCALERS)
+        self.assertEqual([int(n) for _, _, n in rows], [3, 1, 2, 0, 4], 'DM_VK_NDSR of each stored choice, as before')
+        self.assertIn('UPSCALERS = Upscalers.WORDS;', rec)
+        self.assertIn('MODES = Upscalers.LABELS;', (SRC / 'GameUpscaler.java').read_text(encoding='utf-8'))
+        self.assertIn('NDSR = Upscalers.NDSR;', (SRC / 'GameUpscaler.java').read_text(encoding='utf-8'))
+        self.assertIn('UPSCALERS = Arrays.asList(dev.nxnative.android.Upscalers.WORDS);', (SRC.parents[1] / 'peanuts/ctl/Settings.java').read_text(encoding='utf-8'))
+        modes = [label for _, label, _ in rows]
         for word, label in zip(recommend.UPSCALERS, modes):
             self.assertTrue(label.lower().replace(' ', '').startswith({'nearest': 'nearest', 'bilinear': 'bilinear', 'fsr1': 'fsr1', 'native': 'native', 'sgsr1': 'sgsr1'}[word]), (word, label))
         dl = java_list((SRC / 'DlssTune.java').read_text(encoding='utf-8'), 'MODE_NAMES')
@@ -146,7 +153,7 @@ class RecommendJvm(unittest.TestCase):
             d = Path(d)
             (d / 'stub').mkdir()
             (d / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
-            srcs = [SRC / f'{n}.java' for n in ('Recommend', 'FrameCap', 'Readiness', 'Profile', 'SettingKeys')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
+            srcs = [SRC / f'{n}.java' for n in ('Recommend', 'FrameCap', 'Upscalers', 'Readiness', 'Profile', 'SettingKeys')] + [REPO / 'android/app/src/main/java/dev/peanuts/online/OnlineEnv.java']   # PEANUTS: Readiness reads OnlineEnv
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
