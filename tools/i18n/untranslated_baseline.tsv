@@ -1,7 +1,5 @@
 # 3DECKER-NX: English texts with no row in es.tsv / pt.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).
 # CI fails only on a text not listed here. Add the rows, then shrink this file with --update. path<TAB>lang<TAB>text (\n = line break)
-android/app/src/main/java/dev/nxnative/android/FeedbackFlow.java	es	Set in the emulator
-android/app/src/main/java/dev/nxnative/android/FeedbackFlow.java	pt	Set in the emulator
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman stream not used up
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman tree deeper than 11
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman weights do not complete a tree
