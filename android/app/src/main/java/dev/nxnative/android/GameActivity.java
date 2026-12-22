@@ -1222,7 +1222,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // its temp, logs and host are its own. So every start of it (the card's edition switch, a frontend, a shortcut) plays the same save
             String saveId = pack.application.isEmpty() ? id : pack.application;
             File save = dev.peanuts.build.ShaderCapture.save(this);   // PEANUTS: a preparation boot never opens the player's save
-            if (save == null) { save = saveDir(files, game, saveId); beforeNewBuild(save, game, id, saveId, packDir); }   // PEANUTS: beforeNewBuild (#514)
+            if (save == null) {
+                try { save = saveDir(files, game, saveId); }
+                catch (SaveBusy e) { if (waitForSave(e.save, name)) return; throw e; }   // 3DECKER-NX: held by a backup that is finishing: wait for it (SaveLockWait), then start() again
+                beforeNewBuild(save, game, id, saveId, packDir);   // PEANUTS: beforeNewBuild (#514)
+            }
             SaveGuard.start(this);   // the quick menu's Save guard watches the save from its lock on (the Peanuts tab; none for a preparation boot)
             File temp = mkdirs(new File(files, "temp/" + id)), root = mkdirs(new File(files, "root"));   // PEANUTS: save is chosen above
             new Thread(() -> { long f = CacheTidy.tidy(temp, System.currentTimeMillis()); if (f > 0) Native.note("cache tidy: " + (f >> 20) + " MB of old pipeline caches removed"); }, "cache-tidy").start();   // 3DECKER-NX: another driver's caches unused for 45 days
@@ -1705,12 +1709,50 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     static File runSave() { return saveLocked; }   // PEANUTS: the save this game runs on, for the game menu's Back up the save (InGamePanel)
 
     private static synchronized void holdLock(File save) throws IOException {
-        if (saveLock != null && SaveStore.same(saveLocked, save)) return;   // this process holds it already (the game's screen opened again)
+        if (saveLock != null && SaveStore.same(saveLocked, save)) return;   // this process holds it already (the game's screen opened again, or waitForSave took it)
         SaveStore.Lock l = SaveStore.tryLock(save);
-        if (l == null) throw new IOException("The save " + save + " is in use: a backup or restore of it is working. Try again when it is done.");
+        if (l == null) throw new SaveBusy(save);
+        keepLock(save, l);
+    }
+
+    private static synchronized void keepLock(File save, SaveStore.Lock l) {
         if (saveLock != null) saveLock.close();
         saveLock = l;
         saveLocked = save;
+    }
+
+    /** 3DECKER-NX: holdLock found the save's lock held by another process */
+    static final class SaveBusy extends IOException {
+        final File save;
+        SaveBusy(File save) { super("The save " + save + " is in use: a backup or restore of it is working. Try again when it is done."); this.save = save; }
+    }
+
+    private boolean saveWaited;
+
+    /**
+     * 3DECKER-NX: the save's lock is held (usually the launcher's automatic backup of the session that just ended, met by a program switch or a quick Play): once per
+     * start, a thread waits up to SaveLockWait.WAIT_MS and takes the lock itself the moment it is free, so nothing can slip in before this start; start() then runs
+     * again and finds the lock held by this process. Still held after the wait (a restore of a big save): start() runs again and refuses as before. false: already waited
+     */
+    private boolean waitForSave(File save, String name) {
+        if (saveWaited) return false;
+        saveWaited = true;
+        overlay.setText(dev.peanuts.ui.Lang.format(this, "{}: waiting for the save backup to finish…", name));
+        Native.note("[nxlaunch] the save " + save + " is in use (a backup or restore): waiting up to " + SaveLockWait.WAIT_MS / 1000 + " s for it");
+        new Thread(() -> {
+            long t0 = System.currentTimeMillis();
+            try {
+                SaveStore.Lock l = SaveLockWait.await(save, SaveLockWait.WAIT_MS, SaveLockWait.STEP_MS);
+                if (l != null) { keepLock(save, l); Native.note("[nxlaunch] the save was free after " + (System.currentTimeMillis() - t0) + " ms"); }
+                else Native.note("[RED] [nxlaunch] the save is still in use after " + SaveLockWait.WAIT_MS / 1000 + " s");
+            } catch (IOException e) {
+                android.util.Log.w("nxnative", "waiting for the save's lock: " + e);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            ui.post(() -> { if (!isFinishing() && !isDestroyed()) start(); });
+        }, "nx-save-wait").start();
+        return true;
     }
 
     /** Environment keys only the launcher sets: a line of env.txt, env-<id>.txt or the game's own lines that names one is refused (DM_SAVE: see allowSave) */

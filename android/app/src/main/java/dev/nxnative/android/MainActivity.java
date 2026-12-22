@@ -647,12 +647,15 @@ public final class MainActivity extends Activity {
         dev.peanuts.ctl.Ctl.attach(this);   // PEANUTS: as in onCreate
     }
 
+    /** 3DECKER-NX: this resume follows a program switch's start (fromIntent): no automatic save backup now */
+    private boolean switchedStart;
+
     /** adb: am start -n dev.nxnative.android/.MainActivity --es game <game folder> [--es pack <pack folder>] [--es save <save folder>] [--ez run true] adds the game without
      *  the pickers (peanuts-docs/development/android/TESTING.md); --es add_game <folder or .nup> takes Add game's own path instead (gamePicked: all of a folder's games added, Prepare asked); save is the save folder Folders would pick for it (test runs of a play or release app keep away from the user's saves/<id>) */
     private void fromIntent(Intent i) {
         i = gated(i);
         ProgramSwitchActivity.Handoff switched = ProgramSwitchActivity.take(i);   // oe::ExecuteProgram: the next program, which ProgramSwitchActivity checked, starts as Play starts a game
-        if (switched != null) { startWithDriver(switched.game, switched); return; }
+        if (switched != null) { switchedStart = true; startWithDriver(switched.game, switched); return; }
         if ((settingsPage || settingsGame != null) && (i.hasExtra("game") || i.hasExtra("add_game") || i.hasExtra("ondevice_dump") || i.hasExtra("ondevice_pause"))) page(false);   // these act on Home's cards
         Ondevice.fromIntent(this, i);   // --es ondevice_dump <dump folder> [--ez ondevice_start true] (Ondevice)
         dev.peanuts.ui.BuildsPage.fromIntent(this, i);   // PEANUTS: a build's notification opens the Builds page (dev.peanuts.ui.BuildsPage)
@@ -722,7 +725,10 @@ public final class MainActivity extends Activity {
         dev.peanuts.play.PlayMode.renew(this);   // the Nextendo game token renewed in the background, so the next Play reads a fresh one
         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
         if (ModsPanel.takeRestart(this)) return;   // the in-game panel's Restart: the game again at once, no "How did it run?"
-        AutoBackup.afterSession(this, games);   // 3DECKER-NX: the save of the session that just ended, backed up
+        // 3DECKER-NX: the save of the session that just ended, backed up; never while a program switch's next program starts on that save (its lock: the
+        // start would meet the backup). The session stays to be looked at the next time Home shows
+        if (switchedStart) switchedStart = false;
+        else AutoBackup.afterSession(this, games);
         if (!AfterPlay.ask(this, games)) SamsungTips.offer(this);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Samsung, its game tools once
     }
 

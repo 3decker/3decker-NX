@@ -42,6 +42,10 @@ final class AutoBackup {
         if (ended <= Prefs.of(a).getLong("auto_backup_session_" + id, 0)) return;   // this session was looked at already
         Game g = null;
         for (Game x : games) if (id.equalsIgnoreCase(x.titleId)) { g = x; break; }
+        if (g == null && id.length() == 16) {   // a program of a title (oe::ExecuteProgram: All-Stars' Sunshine, …0002) plays its application's save: that card's
+            String app = id.substring(0, 15) + "0";
+            for (Game x : games) if (app.equalsIgnoreCase(x.titleId)) { g = x; break; }
+        }
         if (g == null) return;
         final Game game = g;
         final String sid = id;

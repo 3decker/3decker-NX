@@ -1948,6 +1948,23 @@
    ]
   },
   {
+   "id": "1.6.1-app-cambio-programa-partida",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambiar de juego dentro de una colección (por ejemplo, de Super Mario 3D All-Stars a Super Mario Sunshine) ya no se detiene con el aviso de que la partida está en uso: si la copia automática de la partida del juego anterior todavía se está haciendo, el siguiente juego espera unos segundos a que termine y luego empieza. Lo mismo al tocar Jugar justo después de salir de un juego. Si la partida sigue ocupada pasados 15 segundos (por ejemplo, mientras se restaura), el aviso sale como antes.",
+    "pt": "Trocar de jogo dentro de uma coleção (por exemplo, de Super Mario 3D All-Stars para Super Mario Sunshine) não para mais com o aviso de que o salvamento está em uso: se o backup automático do salvamento do jogo anterior ainda estiver sendo feito, o próximo jogo espera alguns segundos até ele terminar e então começa. O mesmo vale ao tocar em Jogar logo depois de sair de um jogo. Se o salvamento continuar ocupado depois de 15 segundos (por exemplo, durante uma restauração), o aviso aparece como antes.",
+    "en": "Switching games inside a collection (for example from Super Mario 3D All-Stars to Super Mario Sunshine) no longer stops with the notice that the save is in use: if the automatic backup of the previous game's save is still being made, the next game waits a few seconds for it to finish and then starts. The same when you tap Play right after leaving a game. If the save is still busy after 15 seconds (for example during a restore), the notice shows as before."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.6.1-app-arreglos-rapidos",
    "version": "1.6.1",
    "date": "-",
