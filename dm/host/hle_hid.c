@@ -14,6 +14,10 @@
 #include <pthread.h>
 #include <time.h>
 #include <math.h>
+#if defined(__linux__)
+#include <poll.h>
+#include <sys/inotify.h>
+#endif
 #include "motion_fusion.h"
 #include "pad_join.h"
 #include "pad_route.h"
@@ -266,8 +270,42 @@ static void route_start(void) {
 void dm_gfx_ctl_env(const char *key, const char *val); int dm_gfx_ctl(const char *line);
 #endif
 static void players_script(int p, char *keys);   // PEANUTS(upstream-candidate): DM_CTL p<n> lines
+// PEANUTS: DM_CTL_WATCH=<ms> (Linux/Android; unset or 0: the 100 ms poll, as before): between looks the reader waits for the file to be written (inotify IN_MODIFY on the
+// file; IN_CREATE / IN_MOVED_TO on its folder for a file made or replaced) instead of waking 10 times a second for the whole run, and looks anyway every <ms> (100 to 5000),
+// so a write inotify does not report (the file on a FUSE path written by another process) is still read, only later. Without inotify it keeps the 100 ms poll
+typedef struct { int in, wf, ms; } ctl_watch;
+static void ctl_watch_open(ctl_watch *w, const char *path) {
+    w->in = w->wf = -1; const char *e = getenv("DM_CTL_WATCH"); w->ms = e ? atoi(e) : 0;
+    if (w->ms <= 0) { w->ms = 0; return; }
+    w->ms = w->ms < 100 ? 100 : w->ms > 5000 ? 5000 : w->ms;
+#if defined(__linux__)
+    char dir[1024]; snprintf(dir, sizeof dir, "%s", path); char *sl = strrchr(dir, '/');
+    if (!sl) snprintf(dir, sizeof dir, "."); else if (sl == dir) sl[1] = 0; else *sl = 0;
+    if ((w->in = inotify_init1(IN_CLOEXEC | IN_NONBLOCK)) >= 0 && inotify_add_watch(w->in, dir, IN_CREATE | IN_MOVED_TO) < 0) { close(w->in); w->in = -1; }
+    if (w->in >= 0) w->wf = inotify_add_watch(w->in, path, IN_MODIFY);   // (-1 while the file does not exist: added when the folder reports it)
+#endif
+    if (w->in >= 0) LOG("DM_CTL_WATCH=%d: control lines are read when the file is written (inotify), and every %d ms anyway", w->ms, w->ms);
+    else LOG("[RED] DM_CTL_WATCH=%d: no inotify here: the 100 ms poll", w->ms);
+}
+static void ctl_wait(ctl_watch *w, const char *path) {
+#if defined(__linux__)
+    if (w->in >= 0) {
+        struct pollfd pf = {w->in, POLLIN, 0}; (void)poll(&pf, 1, w->ms);
+        _Alignas(struct inotify_event) char ev[4096]; int made = 0; ssize_t n;
+        while ((n = read(w->in, ev, sizeof ev)) > 0)
+            for (char *q = ev; q < ev + n;) { const struct inotify_event *ie = (const void *)q; made |= (ie->mask & (IN_CREATE | IN_MOVED_TO)) != 0; q += sizeof *ie + ie->len; }
+        if (made || w->wf < 0) w->wf = inotify_add_watch(w->in, path, IN_MODIFY);   // a file made or moved there: watch it (the same file: the same watch)
+        return;
+    }
+#endif
+    (void)path; usleep(100000);
+}
 static void *ctl_main(void *arg) {
     const char *path = arg; long off = 0; char line[1100];
+#if defined(__linux__)
+    pthread_setname_np(pthread_self(), "dm ctl");   // PEANUTS: found by name in top -H / /proc/<pid>/task (DM_CTL_WATCH's wakeups)
+#endif
+    ctl_watch cw; ctl_watch_open(&cw, path);
 #if defined(__ANDROID__)
     { FILE *f = fopen(path, "r"); if (f) { if (!fseek(f, 0, SEEK_END)) off = ftell(f); fclose(f); } }
 #endif
@@ -314,7 +352,7 @@ static void *ctl_main(void *arg) {
             }
         }
         if (f) fclose(f);
-        usleep(100000);
+        ctl_wait(&cw, path);
     }
     return NULL;
 }
