@@ -409,11 +409,17 @@ public final class Glass {
             int w = b.width(), h = b.height(), pw = (int) Math.ceil(w + 2 * pad), ph = (int) Math.ceil(h + 2 * pad);
             try {
                 if (node == null) node = new RenderNode("peanuts-glass");
-                node.setPosition(0, 0, pw, ph);
-                Canvas rc = node.beginRecording(pw, ph);
-                try {
-                    Backdrop.paint(rc, ctx, Themes.current(ctx), (float) f[0] + (b.left - pad) / d, (float) f[1] + (b.top - pad) / d, (float) f[2], (float) f[3], (float) f[4], pw / d, ph / d, d, f[5]);
-                } finally { node.endRecording(); }
+                String theme = Themes.current(ctx);
+                float ox = (float) f[0] + (b.left - pad) / d, oy = (float) f[1] + (b.top - pad) / d;
+                // 3DECKER-NX: the piece of background is recorded again only when it is another piece (the card moved, the background moved on, another
+                // theme or size); a draw for anything else (a press, a line of text in the card) reuses the recording and the effect over it
+                if (!node.hasDisplayList() || !sameShot(theme, ox, oy, (float) f[2], (float) f[3], (float) f[4], pw, ph, f[5])) {
+                    node.setPosition(0, 0, pw, ph);
+                    Canvas rc = node.beginRecording(pw, ph);
+                    try {
+                        Backdrop.paint(rc, ctx, theme, ox, oy, (float) f[2], (float) f[3], (float) f[4], pw / d, ph / d, d, f[5]);
+                    } finally { node.endRecording(); }
+                }
                 if (w != effectW || h != effectH || rad != effectR) {
                     node.setRenderEffect(effect(w, h));
                     effectW = w; effectH = h; effectR = rad;
@@ -425,9 +431,25 @@ public final class Glass {
                 c.restoreToCount(save);
                 return true;
             } catch (RuntimeException e) {
+                shotTheme = null;   // whatever was recorded is not trusted: recorded again next time
                 Log.w(TAG, "glass: " + e);
                 return false;
             }
+        }
+
+        // what the recording in node shows (sameShot)
+        private String shotTheme;
+        private final float[] shot = new float[5];
+        private int shotW = -1, shotH = -1;
+        private double shotT = Double.NaN;
+
+        /** Whether node already holds this piece of background; if not, it is the one recorded next */
+        private boolean sameShot(String theme, float ox, float oy, float fw, float fh, float hz, int pw, int ph, double t) {
+            if (theme.equals(shotTheme) && pw == shotW && ph == shotH && t == shotT
+                    && shot[0] == ox && shot[1] == oy && shot[2] == fw && shot[3] == fh && shot[4] == hz) return true;
+            shotTheme = theme; shotW = pw; shotH = ph; shotT = t;
+            shot[0] = ox; shot[1] = oy; shot[2] = fw; shot[3] = fh; shot[4] = hz;
+            return false;
         }
 
         @android.annotation.TargetApi(31)   // 3DECKER-NX: called only from through(), which needs Android 12
