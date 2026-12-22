@@ -41,7 +41,7 @@ import pack_android  # noqa: E402
 WINDOW = 3          # releases whose packs keep their code keys through an equivalent rewriter edit
 MAX_PER_FILE = 8    # copies of one REWRITER file
 MAX_VARIANTS = 256  # combinations of copies: RewriteKey.keys and rewrite_keys hash each module once per combination
-RELEASE = re.compile(r'v\d+\.\d+\.\d+-\d+')
+RELEASE = re.compile(r'v\d+\.\d+\.\d+')   # 3DECKER-NX: the fork's release tags (v1.6.0); upstream's v<x>.<y>.<z>-<n> and Asterwake's -aw<n> tags are not its releases
 
 try:
     import capstone
