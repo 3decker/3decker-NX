@@ -137,6 +137,15 @@ int main(int argc, char **argv) {
     }
     CHECK(a32_run(&rt, &c, GBASE + off_main + 1) == A32_STOP_THUMB, "thumb");
 
+    {   // 3DECKER-NX: an entry hook (a32_module_hook, last: it changes main for good): a call of main goes to the bridge address instead, with its arguments and lr
+        CHECK(a32_module_hook(&mod, off_main, 0, BRIDGE + 0x80) == 0, "hook main");
+        CHECK(a32_module_hook(&mod, off_main, A32_HOOKS, BRIDGE + 0x84) == -1, "a hook slot past the last");
+        memset(&c, 0, sizeof c); c.r[13] = STACK + 0x10000;
+        int st; uint32_t a[1] = {7};
+        a32_call(&rt, &c, GBASE + off_main, 1, a, &st);
+        CHECK(st == A32_STOP_BRIDGE && c.next_pc == BRIDGE + 0x80 && c.r[0] == 7 && c.r[14] == magic_lr, "hooked main: stop %d at %#x, r0 %u, lr %#x", st, c.next_pc, c.r[0], c.r[14]);
+    }
+
     printf(fails ? "FAIL (%d)\n" : "PASS\n", fails);
     return fails != 0;
 }

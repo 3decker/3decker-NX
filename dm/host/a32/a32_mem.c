@@ -72,6 +72,26 @@ static uint64_t untouched_from(uint64_t lo, uint64_t hi, int *how) {
     return hi;
 }
 
+uint64_t a32_mem_touched(uint32_t lo, uint32_t size, int *how) {
+    uint64_t pg = (uint64_t)sysconf(_SC_PAGESIZE), e[512], got = 0, at = lo, hi = (uint64_t)lo + size;
+    int fd = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC), h = fd >= 0;
+    if (how) *how = h;
+    while (at < hi) {
+        size_t n = (size_t)((hi - at) / pg); if (n > 512) n = 512; if (!n) break;
+        if (fd >= 0) {
+            if (pread(fd, e, n * 8, (off_t)(at / pg * 8)) != (ssize_t)(n * 8)) break;
+            for (size_t i = 0; i < n; i++) if (e[i] >> 62) got += pg;
+        } else {
+            unsigned char v[512];
+            if (mincore((void *)(uintptr_t)at, n * pg, v)) { at += n * pg; continue; }   /* a part not mapped (given back): none of it in memory */
+            for (size_t i = 0; i < n; i++) if (v[i] & 1) got += pg;
+        }
+        at += n * pg;
+    }
+    if (fd >= 0) close(fd);
+    return got;
+}
+
 #define LOS_NAME "[anon:dalvik-free list large object space]"
 #define LOS_STEP 0x200000u
 

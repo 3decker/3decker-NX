@@ -820,3 +820,14 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Named for the player (1.7.0):** a crash with that `[RED]` line and a null fault in translated 32-bit code (`a32: the fault (… 0x0) is in the translation of`,
   `fault_where`) is `crash-a32-heap-short` in `dm/tools/errors.tsv` (fact field `heap32=`): "This phone is short of 32-bit memory for this game", no longer
   `crash-game-jump`'s "The game called a function the app does not provide". Both lines are needed, so other 32-bit crashes, and any crash on a full 2 GB region, keep their rows.
+- **Where the 1,632 MB go (2026-12-22, static reading of New Super Mario Bros. U Deluxe 1.0.2, main build `aee6dccc…`):** the heap cannot be split and nothing of
+  ours is in its range. `nninitStartup` (`main+0x562650`) sets the heap to `QueryMemoryInfo`'s total minus used (all of the region) and takes 32 MB of it for malloc;
+  `main+0x5627ac` gives sead's `GameFramework::initialize` the rest as one arena (`HeapMgr::initialize`, `main+0x8fa6ac`: one `AllocateMemoryBlock`, one root `ExpHeap`).
+  Guest addresses are host addresses, so the JIT caches cannot sit inside it. The bridge page, the stand-ins (16 MB at `0x01000000`), the modules, the stack region
+  (128 MB) and the alias (64 MB) already go to the smaller ranges (`a32_mem_reserve` takes the smallest that fits): the heap gets the whole 1,570 MB range. The runtime's
+  ranges are the zygote's (inherited at fork; a manifest or `largeHeap` changes none of them), except the app's own JIT cache, and `vmSafeMode` (the whole app, no
+  per-process switch) would give about 1,634 MB, below the 1,696 MB that run. What can change is the game's use: of sead's 69 `ExpHeap::create` calls, 63 go through the
+  forwarder at `main+0x8f5d44`; the fixed sizes are `SoundHeap` 360 MB (`main+0x23698`), `CourseSelectCacheMgr` 180 MB (its `CacheHeapA` 120 MB and `CacheHeapB`
+  52 MB inside it), `CourseCacheMgr` 70 MB; the heaps made with size 0 take the rest. `DM_A32_HEAP_LOG=1` hooks the forwarder (`a32_module_hook`: the translation of its
+  first word branches to a stub that exits to a bridge address, the host calls `ExpHeap::create` itself) and logs every heap and how much of each was touched;
+  `DM_A32_HEAP_CAP=<name>:<MB>` makes a fixed heap smaller while the region is below 1,696 MB. Not run on a phone yet.

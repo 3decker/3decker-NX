@@ -1,0 +1,9 @@
+games	0100EA80032EA000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	260 286 313 321 322
+es	Prueba para teléfonos con Android 13 que tienen poca memoria de 32 bits (AYN Thor, MANGMI Pocket Max): una opción de prueba anota cuánta memoria usa de verdad cada parte del juego, y otra achica una parte fija (como la del sonido) para que el resto quepa y el juego pueda arrancar. No cambia nada si no se activa.
+pt	Teste para celulares com Android 13 que têm pouca memória de 32 bits (AYN Thor, MANGMI Pocket Max): uma opção de teste anota quanta memória cada parte do jogo usa de verdade, e outra diminui uma parte fixa (como a do som) para que o resto caiba e o jogo possa abrir. Não muda nada se não for ativado.
+en	Test for Android 13 phones short of 32-bit memory (AYN Thor, MANGMI Pocket Max): a test option logs how much memory each part of the game really uses, and another shrinks a fixed part (such as the sound one) so the rest fits and the game can start. Nothing changes unless it is turned on.
+source	a32_host_app.c heap_create_hook (sead::ExpHeap::create forwarder main+0x8f5d44, build aee6dccc…); memory.md reports 260/286
