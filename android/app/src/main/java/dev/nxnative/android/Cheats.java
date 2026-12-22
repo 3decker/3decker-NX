@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ctl.Json;
+
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -380,7 +382,7 @@ final class Cheats {
                 byte[] b = readMax(z, MAX_FILE);
                 if (n.equals("toggles.json")) {
                     Object o;
-                    try { o = Json.parse(new String(b, StandardCharsets.UTF_8)); } catch (IllegalArgumentException x) { throw new IOException("toggles.json cannot be read: " + x.getMessage()); }
+                    try { o = Json.read(new String(b, StandardCharsets.UTF_8)); } catch (IllegalArgumentException x) { throw new IOException("toggles.json cannot be read: " + x.getMessage()); }
                     if (!(o instanceof Map)) throw new IOException("toggles.json cannot be read");
                     Map<?, ?> m = (Map<?, ?>) o;
                     if (!titleId.equals(Json.str(m, "title_id"))) throw new IOException("It is an export of another game (" + Json.str(m, "title_id") + "), not " + titleId + ".");

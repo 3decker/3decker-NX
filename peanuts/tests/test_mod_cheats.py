@@ -48,7 +48,7 @@ class ModCheats(unittest.TestCase):
         (src / 'ModCheatsTest.java').write_text(RUNNER, encoding='utf-8', newline='')
         cls.out = cls.tmp / 'out'
         mistel = sorted((REPO / 'dm/third_party/mistel/java').rglob('*.java'))   # Mistel's library: the check data beside each source (CheatSources)
-        javarun.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", str(cls.out), *map(str, mistel), str(PKG / "Cheats.java"), str(PKG / "Json.java"), str(PKG / "ModCheats.java"),
+        javarun.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", str(cls.out), *map(str, mistel), str(PKG / "Cheats.java"), str(REPO / "android/app/src/main/java/dev/peanuts/ctl/Json.java"), str(PKG / "ModCheats.java"),
                         *[str(MODS / f) for f in ("CheatFile.java", "CheatImport.java", "CheatSources.java", "CheatValues.java", "MncfBuild.java", "MncfConvert.java", "MncfMain.java", "MncfWords.java")],
                         str(src / "ModCheatsTest.java")], check=True)
 

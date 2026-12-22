@@ -1,5 +1,7 @@
 package dev.nxnative.android;
 
+import dev.peanuts.ctl.Json;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -82,7 +84,7 @@ final class UpdateCheck {
 
     /** A releases API's answer (a JSON array of releases) as Releases of source s; IllegalArgumentException when it is not one */
     static List<Release> parse(String json, Source s) {
-        Object root = Json.parse(json);
+        Object root = Json.read(json);
         if (!(root instanceof List)) throw new IllegalArgumentException("not a list of releases");
         List<Release> out = new ArrayList<>();
         for (Object o : (List<?>) root) {

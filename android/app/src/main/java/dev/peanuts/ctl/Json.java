@@ -3,8 +3,9 @@ package dev.peanuts.ctl;
 import java.util.Map;
 
 /**
- * The status file's writer: maps, lists, strings, numbers, booleans and null as JSON text, two spaces a level. Its own few lines instead of org.json so the
- * status and the results are built from plain maps, which the JVM tests can make and read without Android.
+ * The app's own JSON reader and writer (org.json stays where a class already uses it): maps, lists, strings, numbers, booleans and null, read from text and
+ * written as text, two spaces a level. Plain Java instead of org.json so the status file, the results, the updater's release lists (UpdateCheck) and a cheats
+ * export's toggles (Cheats) are made and read as plain maps, which the JVM tests can do without Android.
  */
 public final class Json {
     private Json() {}
@@ -58,6 +59,7 @@ public final class Json {
      * IllegalArgumentException for text that is not JSON.
      */
     public static Object read(String text) {
+        if (text == null) throw new IllegalArgumentException("no JSON");
         int[] at = {0, 0};   // the position, and how many arrays and objects are open
         Object v = parse(text, at);
         skip(text, at);
@@ -158,6 +160,12 @@ public final class Json {
             }
         }
     }
+
+    // ---- Typed reads with defaults (a field of another type counts as absent) ----
+
+    public static String str(Map<?, ?> m, String k) { Object v = m.get(k); return v instanceof String ? (String) v : null; }
+    public static boolean bool(Map<?, ?> m, String k) { Object v = m.get(k); return v instanceof Boolean && (Boolean) v; }
+    public static long num(Map<?, ?> m, String k) { Object v = m.get(k); return v instanceof Number ? ((Number) v).longValue() : 0; }
 
     private static void line(StringBuilder b, int depth) {
         b.append('\n');

@@ -31,7 +31,7 @@ class Jvm(unittest.TestCase):
     def test_cheats(self):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
-            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(SRC / 'Cheats.java'), str(SRC / 'Json.java'), str(TEST)],
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(SRC / 'Cheats.java'), str(REPO / 'android/app/src/main/java/dev/peanuts/ctl/Json.java'), str(TEST)],
                            check=True, capture_output=True, text=True)
             (d / 'work').mkdir()
             r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.CheatsJvmTest', str(d / 'work'), str(OOT)], capture_output=True, text=True)

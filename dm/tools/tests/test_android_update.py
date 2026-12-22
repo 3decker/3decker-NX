@@ -1,6 +1,6 @@
 """The Android launcher's in-app updater (Updater, android/README.md "Updates"): UpdateCheck.java's decisions on the JVM with android/app/src/jvmtest's
 UpdateCheckJvmTest (version numbers, the release it picks, the asset digest, the release notes' Markdown: ReleaseNotes.java, also on the real v0.1.3
-body; the release sources: GitHub and git.eden-emu.dev, both APIs' JSON with Json.java, also on a recorded Forgejo answer, the newest across sources,
+body; the release sources: GitHub and git.eden-emu.dev, both APIs' JSON with dev.peanuts.ctl.Json, also on a recorded Forgejo answer, the newest across sources,
 a source that fails, the asset host allow-list; the cache-busting of the list's URL), and the manifest's install permission. Skipped without a JDK."""
 import shutil
 import subprocess
@@ -24,7 +24,7 @@ class UpdateCheckJvm(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         stub = Path(cls.tmp.name) / 'stub/BuildConfig.java'   # 3DECKER-NX: UpdateCheck.ownFlavor reads BuildConfig.NX_FLAVOR (13ff996f9)
         stub.parent.mkdir(); stub.write_text('package dev.nxnative.android;\npublic final class BuildConfig { public static final String NX_FLAVOR = "standard"; }\n', encoding='utf-8', newline='')
-        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', cls.tmp.name, str(SRC / 'UpdateCheck.java'), str(SRC / 'Json.java'), str(SRC / 'ReleaseNotes.java'), str(TEST), str(stub)],
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', cls.tmp.name, str(SRC / 'UpdateCheck.java'), str(REPO / 'android/app/src/main/java/dev/peanuts/ctl/Json.java'), str(SRC / 'ReleaseNotes.java'), str(TEST), str(stub)],
                        check=True, capture_output=True, text=True)
 
     @classmethod
