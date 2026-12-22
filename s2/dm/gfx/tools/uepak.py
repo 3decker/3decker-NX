@@ -1309,6 +1309,32 @@ def sage_record(s):
     if c < 4 or struct.unpack_from('<I', s, c - 4)[0] != ncode or k + nctl > len(s): return None
     return bytes(s[:c - 4]).rstrip(b'\0').rsplit(b'\0', 1)[-1].decode('latin1'), s[k:k + nctl], s[c:c + ncode]
 
+# Unreal Engine 4.26's Switch 2 ray shaders keep the LSLG wrapper with these stage tags (ray generation, miss, hit group) and EShaderFrequency 6, 7 and 8
+LSLG_RT_FREQUENCY = {b'S3': 6, b'S2': 7, b'S1': 8}
+
+def lslg_rt_records(s):
+    """The modules of an LSLG ray shader: one or more NVN2 ray control sections back to back (stage byte 8 at +0x56; at +0x5c metadata length, metadata offset and code length,
+    16 bytes after the metadata), their code areas back to back before them behind one u32 total length. A hit group can hold two. → [(control section, code area)], or None"""
+    first = s.find(CTL_NVN2)
+    if first < 8: return None
+    end = first + struct.unpack_from('<I', s, first - 4)[0]
+    if end > len(s): return None
+    controls, pos = [], first
+    while pos < end:
+        if end - pos < 0x68 or s[pos:pos + 8] != CTL_NVN2 or s[pos + 0x56] != 8: return None
+        nmeta, pmeta, ncode = struct.unpack_from('<III', s, pos + 0x5c)
+        limit = pos + pmeta + nmeta + 16
+        if pmeta < 0x68 or not nmeta or not ncode or limit > end: return None
+        controls.append((s[pos:limit], ncode))
+        pos = limit
+    total = sum(n for _, n in controls)
+    pos = first - 4 - total
+    if not controls or pos < 4 or struct.unpack_from('<I', s, pos - 4)[0] != total: return None
+    out = []
+    for ctl, ncode in controls:
+        out.append((ctl, s[pos:pos + ncode])); pos += ncode
+    return out
+
 OODLE_BLOCK = re.compile(b'\x8c[\x06\x0a\x0b\x0c]')   # the first bytes of a stream: Kraken, Mermaid, Selkie, Leviathan
 # Positive little-endian int32 up to 2**20. Search in C, including unaligned
 # counts. Jump over the code bytes once a complete table has been recognized.

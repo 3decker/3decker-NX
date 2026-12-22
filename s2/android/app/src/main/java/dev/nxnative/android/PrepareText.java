@@ -68,7 +68,8 @@ final class PrepareText {
         // the parts of a copy with zeros in it are often ones the game reaches late or never (Pokémon Legends: Z-A's French text)
         if (red.contains("The .nup is damaged"))
             return new Failure(what + Words.s("prepare_your_game_file_is_damaged", " Your game file is damaged: part of it is missing, most likely from a copy that did not finish. Copy it to this device again and tap Retry, or Try anyway to prepare without the damaged parts (the game may crash where it needs them)."), detail, FIX_ANYWAY);
-        if (red.contains("cannot publish a complete shader survey"))   // files no reader could read in an intact dump (shader_split.py split)
+        // a shader record of a layout the split does not know (shader_split.py ue_record): Try anyway leaves it out. It is not the default, as a decoder that returned wrong bytes shows the same way
+        if (red.contains("cannot publish a complete shader survey") || red.contains("is neither an LSLG record nor an NVN2 one"))   // files no reader could read in an intact dump (shader_split.py split)
             return new Failure(what + Words.s("prepare_some_files_of_your_game", " Some files of your game could not be read. Try anyway prepares without their shaders (those parts may not show)."), detail, FIX_ANYWAY);
         // the game's own decoder ended on a stream (Yoshi and the Mysterious Book: its nn::diag abort): Try anyway leaves that stream out and starts the decoder again
         if (red.contains("archive decoder service exited"))

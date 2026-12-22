@@ -4297,14 +4297,31 @@ def ue_entries(label, rows):
         if rec is not None: yield i, rec
 
 def ue_record(label, i, fr, s):
+    # Unreal Engine 4.26 for the Switch 2 (Stellar Blade's SF_GLSL_SAGE global archive) keeps ray shaders as LSLG records tagged S3/S2/S1 with one or two NVN2 ray modules each
+    # (uepak.lslg_rt_records). Ray modules are not supported (ue_ray_module), so a record whose layout and frequency check out is left out with a note
+    rt = uepak.LSLG_RT_FREQUENCY.get(bytes(s[4:6])) if s[:4] == b'LSLG' else None
+    if rt is not None:
+        mods = uepak.lslg_rt_records(s)
+        if fr != rt or mods is None: red(f'{label}: shader {i} has invalid LSLG ray module ranges or frequency {fr}')
+        print(f'[RED] {label}: shader {i}: unsupported LSLG {UE_RAY[fr]} shader (frequency {fr}, {len(mods)} module(s)), left out', flush=True)
+        return None
     rec = uepak.lslg(s)
     if not rec:
         sage = uepak.sage_record(s)
-        if not sage: red(f'{label}: shader {i} is neither an LSLG record nor an NVN2 one')
+        if not sage:
+            # The layout check is what catches a decoder that returned wrong bytes (an Oodle decode gone wrong), so an unknown record stops Prepare,
+            # except in Try anyway (DM_SPLIT_INCOMPLETE), which already publishes without the parts it could not read
+            if os.environ.get('DM_SPLIT_INCOMPLETE') != '1': red(f'{label}: shader {i} is neither an LSLG record nor an NVN2 one')
+            print(f'[RED] {label}: shader {i} (frequency {fr}, {len(s)} bytes, starts {bytes(s[:6]).hex()}) is neither an LSLG record nor an NVN2 one, left out (Try anyway)', flush=True)
+            return None
         _, ctl, code = sage
         if ue_ray_module(f'{label}: shader {i}', fr, ctl, code): return None
         st = nvn2_stage(ctl, code)
-        if st not in {0: ('vs',), 1: ('ms',), 2: ('ts',), 3: ('ps',), 4: ('gs',), 5: ('cs',)}.get(fr, ()): red(f'{label}: shader {i} is a {st} shader but has frequency {fr}')
+        # NVN2 inside an LSLG wrapper is Unreal Engine 4's (hull and domain at frequencies 1 and 2, and the tag names the stage); without one, Unreal Engine 5's numbering (mesh, task)
+        tagged = UE_TAG.get(bytes(s[4:6]).decode('latin1')) if s[:4] == b'LSLG' else None
+        if tagged:
+            if st != tagged or uepak.FREQ.get(fr) != st: red(f'{label}: shader {i} is a {st} shader with tag {tagged} but has frequency {fr}')
+        elif st not in {0: ('vs',), 1: ('ms',), 2: ('ts',), 3: ('ps',), 4: ('gs',), 5: ('cs',)}.get(fr, ()): red(f'{label}: shader {i} is a {st} shader but has frequency {fr}')
         why = check(label, st, ctl, code)
         if why: red(f'{label}: shader {i} ({st}): {why}')
         return f'{label}#UE{i}', st, bytes(ctl), bytes(code)
