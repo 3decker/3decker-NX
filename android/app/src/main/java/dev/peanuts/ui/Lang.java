@@ -285,10 +285,23 @@ public final class Lang {
             if (e == null) e = parts(l, ": ", m);
             if (e == null) e = parts(l, DOT_SEP, m);   // 3DECKER-NX: a line of parts joined by a middle dot, as texts made elsewhere still are
             if (e == null) e = list(l, m);
+            if (e == null) e = percent(l, m);
             if (e != null) { any = true; b.append(e); } else b.append(l);
         }
         return any ? b.toString() : null;
     }
+
+    /** 3DECKER-NX: a step with its progress after it, "Converting the game's code (61 %)" (BuildService's notification): the step in the table's words, the number kept */
+    private static String percent(String l, Map<String, String> m) {
+        java.util.regex.Matcher x = PERCENT.matcher(l);
+        if (!x.matches()) return null;
+        String head = x.group(1), e = m.get(head);
+        if (e == null) e = pattern(head, m);
+        if (e == null) e = parts(head, ": ", m);
+        return e == null ? null : e + x.group(2);
+    }
+
+    private static final java.util.regex.Pattern PERCENT = java.util.regex.Pattern.compile("(.+?)( \\(\\d{1,3} ?%\\))");
 
     private static String parts(String l, String sep, Map<String, String> m) {
         int i = l.indexOf(sep);

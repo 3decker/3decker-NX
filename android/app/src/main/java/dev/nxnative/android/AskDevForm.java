@@ -60,7 +60,7 @@ final class AskDevForm {
         AlertDialog dialog = sh.show();
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {   // stays open when something is missing
             String missing = AskDev.missing(topic[0], question.getText().toString());
-            if (missing != null) { Toast.makeText(a, t(a, missing), Toast.LENGTH_SHORT).show(); return; }
+            if (missing != null) { dev.peanuts.ui.Toasts.makeText(a, t(a, missing), Toast.LENGTH_SHORT).show(); return; }
             Draft d = new Draft();
             d.topic = topic[0];
             d.topicWords = topicButton.getText().toString();
@@ -68,7 +68,7 @@ final class AskDevForm {
             d.device = SuggestIdea.device(a);
             dialog.hide();
             if (log == null || !attach.isChecked()) { preview(a, dialog, d); return; }
-            Toast.makeText(a, t(a, "Cleaning the logs…"), Toast.LENGTH_SHORT).show();
+            dev.peanuts.ui.Toasts.makeText(a, t(a, "Cleaning the logs…"), Toast.LENGTH_SHORT).show();
             new Thread(() -> {
                 String x = Feedback.logExcerpt(log, AskDev.LOG_MAX);
                 d.log = x == null ? "" : x;
@@ -106,7 +106,7 @@ final class AskDevForm {
     }
 
     private static void send(MainActivity a, Draft d) {
-        Toast.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
         String lang = dev.peanuts.ui.Lang.lang(a);
         new Thread(() -> {
             int[] got = {-1}; String[] reply = {""};

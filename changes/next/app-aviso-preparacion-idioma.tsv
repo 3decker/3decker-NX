@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	arreglado
+tier	todas
+reports	-
+es	El aviso de preparación ahora muestra el paso y su avance en tu idioma (por ejemplo "Convirtiendo el código del juego (61 %)" y "0 de 2"), en vez de en inglés.
+pt	O aviso de preparação agora mostra a etapa e o progresso no seu idioma (por exemplo "Convertendo o código do jogo (61 %)" e "0 de 2"), em vez de em inglês.
+en	The build notice now shows the step and its progress in your language (for example "Converting the game's code (61 %)" and "0 of 2") instead of in English.
+source	Lang.percent (a step followed by " (N %)") and the "{} of {}" row in es/pt.tsv

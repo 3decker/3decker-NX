@@ -229,8 +229,8 @@ public final class FollowUp {
 
     /** answer: a reply to the developer's answer to the player's question (Ask the developer) */
     private static void send(MainActivity a, String n, String key, String id, String text, java.io.File log, boolean answer) {
-        if (text.isEmpty() && log == null) { android.widget.Toast.makeText(a, t(a, "Write an answer or attach the log."), android.widget.Toast.LENGTH_LONG).show(); return; }
-        android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
+        if (text.isEmpty() && log == null) { dev.peanuts.ui.Toasts.makeText(a, t(a, "Write an answer or attach the log."), android.widget.Toast.LENGTH_LONG).show(); return; }
+        dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             String excerpt = Feedback.logExcerpt(log);
             int code = post(body(n, key, text, excerpt));
@@ -243,7 +243,7 @@ public final class FollowUp {
                     new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Answer sent"))
                             .setMessage(t(a, answer ? "Thank you! Your reply was added to your question #{}." : "Thank you! Your answer was added to report #{}.").replace("{}", n))
                             .setPositiveButton("OK", null).show();
-                else android.widget.Toast.makeText(a, t(a, answer ? "Could not send it. The answer shows again at the next start." : "Could not send it. It will be asked again at the next start."), android.widget.Toast.LENGTH_LONG).show();
+                else dev.peanuts.ui.Toasts.makeText(a, t(a, answer ? "Could not send it. The answer shows again at the next start." : "Could not send it. It will be asked again at the next start."), android.widget.Toast.LENGTH_LONG).show();
                 if (got / 100 != 2 && got != 409) prefs(a).edit().putLong("asked_at", 0).apply();
             });
         }, "followup-send").start();

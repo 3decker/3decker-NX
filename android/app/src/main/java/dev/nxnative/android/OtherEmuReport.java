@@ -175,7 +175,7 @@ final class OtherEmuReport {
                         "application/octet-stream"})   // a .log often comes as octet-stream
                 .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         try { a.startActivityForResult(i, PICK); }
-        catch (android.content.ActivityNotFoundException e) { Toast.makeText(a, t(a, "No app can pick files on this phone"), Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(a, t(a, "No app can pick files on this phone"), Toast.LENGTH_LONG).show(); }
     }
 
     /** MainActivity.onActivityResult: the picked files, read off the main thread, then listed under Attach files. False: not this request */
@@ -187,7 +187,7 @@ final class OtherEmuReport {
         if (data.getClipData() != null) for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
         else if (data.getData() != null) uris.add(data.getData());
         if (uris.isEmpty()) return true;
-        Toast.makeText(a, t(a, "Reading the files…"), Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(a, t(a, "Reading the files…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             List<Item> got = new ArrayList<>();
             List<String> refused = new ArrayList<>();
@@ -316,7 +316,7 @@ final class OtherEmuReport {
         String emu = OtherEmu.OTHER.equals(f.emulator) ? f.otherName.getText().toString().trim() : f.emulator;
         String game = f.game.getText().toString().trim();
         String missing = emu == null || emu.isEmpty() ? "Pick the emulator first" : game.isEmpty() ? "Write the game's name first" : f.result == null ? "Pick how it went first" : null;
-        if (missing != null) { Toast.makeText(a, t(a, missing), Toast.LENGTH_SHORT).show(); return; }
+        if (missing != null) { dev.peanuts.ui.Toasts.makeText(a, t(a, missing), Toast.LENGTH_SHORT).show(); return; }
         String gpu = GpuGl.name() != null ? GpuGl.name() : Prefs.of(a).getString(LightMode.GPU_KEY, "");
         Map<String, String> facts = new LinkedHashMap<>();
         facts.put("game", game);
@@ -344,7 +344,7 @@ final class OtherEmuReport {
         d.what = f.what.getText().toString();
         f.dialog.hide();
         if (texts.isEmpty()) { d.log = ""; preview(f, d); return; }
-        Toast.makeText(a, t(a, "Cleaning the logs…"), Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(a, t(a, "Cleaning the logs…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             d.log = OtherEmu.logs(texts, kinds, OtherEmu.LOG_TOTAL);   // big logs take a moment
             a.runOnUiThread(() -> preview(f, d));
@@ -395,7 +395,7 @@ final class OtherEmuReport {
     }
 
     private static void send(MainActivity a, Draft d) {
-        Toast.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             int[] got = {-1}; String[] reply = {""};
             String log = d.log;
