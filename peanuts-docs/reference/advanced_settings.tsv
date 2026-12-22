@@ -152,7 +152,7 @@ DM_LSFG_TARGET	developer	Performance			text			both
 DM_MAIN_HANDOFF_NOTIFY	internal	Game			text			both						Handoff notify: on (Android), off for Game owned.
 DM_MARK_DRAWS	developer	Diagnostics			text			both						
 DM_MARK_KEYS_STOP	developer	Input			text			both						
-DM_MEASURE_LOCK	developer	Diagnostics			text			both						
+DM_MEASURE_LOCK	internal	Diagnostics			text			both						iOS / Mac only: nothing on Android reads it [3DECKER-NX]
 DM_MEM_CAP_GB	internal	Memory			text			both						Mac or iOS only
 DM_MEM_FILEBACK	advanced	Memory	RAM saver		toggle			game		Game settings > RAM saver				
 DM_MEM_FILEBACK_KEEP_MB	developer	Memory			text			both						
@@ -251,9 +251,9 @@ DM_PROFILE_SEED	developer	Diagnostics			text			both
 DM_PROGRAM_ID	developer	Memory			text			both						
 DM_PSO_ARCHIVE	internal	Diagnostics			text			both						Mac or iOS only
 DM_PSO_BUNDLE	internal	Diagnostics			text			both						Mac or iOS only
-DM_PSO_PAIRS	developer	Diagnostics			text			both						
+DM_PSO_PAIRS	internal	Diagnostics			text			both						iOS / Mac only: nothing on Android reads it [3DECKER-NX]
 DM_PSO_PREBUILD	internal	Performance			text			both						Mac or iOS only
-DM_PSO_PREBUILD_DEPTH	developer	Performance			text			both						
+DM_PSO_PREBUILD_DEPTH	internal	Performance			text			both						iOS / Mac only: nothing on Android reads it [3DECKER-NX]
 DM_QOS_EDGES	developer	Game			text			both						
 DM_QOS_MAP	developer	Game			text			both						
 DM_REC	developer	Diagnostics			text			both						
@@ -261,7 +261,7 @@ DM_REGIONS	developer	Diagnostics			text			both
 DM_RENDER_COND	developer	Graphics			text			both						
 DM_RENDER_SCALE	developer	Graphics			text			both						
 DM_RESOURCE_AOC	internal	Diagnostics			text			both						Mac or iOS only
-DM_RESOURCE_MARKER	developer	Diagnostics			text			both						
+DM_RESOURCE_MARKER	internal	Diagnostics			text			both						iOS / Mac only: nothing on Android reads it [3DECKER-NX]
 DM_RESOURCE_ROMFS	developer	Diagnostics			text			both						
 DM_RES_SCALE	developer	Game			text			both						
 DM_RES_SCALE_POT	developer	Diagnostics			text			both						
@@ -311,7 +311,7 @@ DM_STALL_DUMP	developer	Diagnostics			text			both
 DM_SVC	developer	Diagnostics			text			both						
 DM_SWKBD_INLINE_DELAY	developer	Game			text			both						
 DM_SYMCHECK	developer	Diagnostics			text			both						
-DM_TEAM_ID	developer	Game			text			both						
+DM_TEAM_ID	internal	Game			text			both						iOS / Mac only: nothing on Android reads it [3DECKER-NX]
 DM_TEMP	internal	Diagnostics			text			both						Mac or iOS only
 DM_TEST_BORDER	internal	Diagnostics			text			both						test harness
 DM_TEST_BUILD	internal	Diagnostics			text			both						test harness
