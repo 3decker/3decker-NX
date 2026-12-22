@@ -1,5 +1,5 @@
 # kit notes	format 1
-version	1.0.1	2026-12-21	0.2.2.1
+version	1.1.0	2026-12-21	0.2.2.1
 fixed	Sound effects and voices no longer cut off (option, on by default; from Polar).	3decker
 new	Audio thread priority option.	3decker
 version	1.0.0	2026-12-18	0.2.2.1
