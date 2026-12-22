@@ -1108,6 +1108,8 @@ public final class BuildService extends Service {
                 if (BuildWatch.full(why)) throw new BuildListener.Failure("The storage filled up while " + name + " was imported, so the import was stopped." + (again ? kept : " What it had written was deleted.")
                         + " Free up some space, then tap Retry.\n" + why, BuildListener.OUT_OF_SPACE);
                 if (damaged != null) throw new BuildListener.Failure(damaged + (deleted ? kept : ""), BuildListener.FILE_DAMAGED);
+                String other = Compressed.otherGame(why, name);   // PEANUTS (report #228): another game's update picked
+                if (other != null) throw new BuildListener.Failure(other + (deleted ? kept : ""), BuildListener.OTHER);
                 String missingKey = Compressed.keys(why, name, !deleted);
                 if (missingKey != null) throw new BuildListener.Failure(missingKey + (deleted ? kept : ""), BuildListener.OTHER);
                 throw new IOException("The import stopped." + (again ? kept : "") + " " + Prepare.RETRY_SHARE);

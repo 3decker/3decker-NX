@@ -1,0 +1,9 @@
+games	-
+kind	arreglo
+status	en prueba
+tier	todas
+reports	228
+es	Si eliges la actualización de otro juego, Preparar ahora te dice de qué juego es en lugar de "La importación se detuvo".
+pt	Se você escolher a atualização de outro jogo, Preparar agora diz de qual jogo ela é em vez de "A importação parou".
+en	If you pick another game's update, Prepare now tells you which game it is for instead of "The import stopped".
+source	nximport.c names the input holding another application's update; Compressed.otherGame; test_android_other_game_update.py

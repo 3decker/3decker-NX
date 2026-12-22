@@ -2123,6 +2123,25 @@
    "area": "app"
   },
   {
+   "id": "1.6.1-actualizacion-otro-juego",
+   "version": "1.6.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si eliges la actualización de otro juego, Preparar ahora te dice de qué juego es en lugar de \"La importación se detuvo\".",
+    "pt": "Se você escolher a atualização de outro jogo, Preparar agora diz de qual jogo ela é em vez de \"A importação parou\".",
+    "en": "If you pick another game's update, Prepare now tells you which game it is for instead of \"The import stopped\"."
+   },
+   "reports": [
+    228
+   ]
+  },
+  {
    "id": "1.6.0-lm2hd-60fps",
    "version": "1.6.0",
    "date": "2026-12-21",

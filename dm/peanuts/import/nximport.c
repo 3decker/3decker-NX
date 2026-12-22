@@ -790,7 +790,13 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
         } }
     }
     { int ups = 0; for (int p = 0; p < j->npk; p++) ups += j->pk[p].kind == 1;
-      if (take && take->update > 0 && !ups) NX_FAIL("the update v%lld that was picked is not in the game's files", take->update);
+      // PEANUTS: an input that holds another game's update (report #228: 3D World's update picked for Wonder) is named, so the card says which file to change
+      if (take && take->update > 0 && !ups) {
+          for (int i = 0; i < n_inputs; i++) for (int k = 0; k < src[i].n; k++) if (src[i].ts[k].kind == 1 && src[i].ts[k].app_id != base_tid)
+              NX_FAIL("the update v%lld that was picked belongs to another game: its file holds the update of %016llx, not of %s. Pick this game's update, or build without one",
+                      take->update, (unsigned long long)src[i].ts[k].app_id, base_title_id);
+          NX_FAIL("the update v%lld that was picked is not in the game's files", take->update);
+      }
       // a sparse base (above) has no data of its own to start from
       if (take && !take->update && base_prog && base_rom >= 0 && base_prog->sec[base_rom].sparse) NX_FAIL("the base game of %s holds only a part of its data: it needs its update", base_title_id); }
     if (!j->npk) NX_FAIL("nothing for %s in the inputs (no base, update or add-on with that application id)", base_title_id);

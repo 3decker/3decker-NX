@@ -5125,3 +5125,4 @@ GPU driver: {}	Driver de GPU: {}
 The save {} is in use: a backup or restore of it is working. Try again when it is done.	La partida {} está en uso: se está haciendo una copia de seguridad o una restauración. Vuelve a intentarlo cuando termine.
 Interface fix	Arreglo de la interfaz
 Draws the corners of cards, buttons and dialogs right. Turnip only. Restart the game to apply.	Dibuja bien las esquinas de tarjetas, botones y diálogos. Solo Turnip. Reinicia el juego para aplicarlo.
+The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	El archivo de actualización que elegiste es de otro juego ({}), no de {}. Elige la actualización de este juego en su página, o prepáralo sin actualización, y toca Reintentar.

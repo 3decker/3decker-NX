@@ -5236,3 +5236,4 @@ GPU driver: {}	Driver de GPU: {}
 The save {} is in use: a backup or restore of it is working. Try again when it is done.	O save {} está em uso: um backup ou restauração dele está em andamento. Tente de novo quando terminar.
 Interface fix	Correção da interface
 Draws the corners of cards, buttons and dialogs right. Turnip only. Restart the game to apply.	Desenha direito os cantos de cartões, botões e diálogos. Só Turnip. Reinicie o jogo para aplicar.
+The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	O arquivo de atualização que você escolheu é de outro jogo ({}), não de {}. Escolha a atualização deste jogo na página dele, ou prepare sem atualização, e toque em Tentar de novo.

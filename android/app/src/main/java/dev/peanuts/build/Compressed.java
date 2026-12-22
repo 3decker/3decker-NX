@@ -105,6 +105,18 @@ public final class Compressed {
      * An importer error about a game file the player's prod.keys cannot open ("&lt;file&gt;: &lt;nca&gt;: prod.keys has no key_area_key_application_0c", issue #1427) in a
      * player's words, or null when it is not one. The same keys stop the same way at every Retry: new keys mend it, then Retry
      */
+    /**
+     * PEANUTS (report #228): the importer's "belongs to another game: its file holds the update of <title ID>" (nximport.c), as the card's message; null
+     * for any other failure
+     */
+    public static String otherGame(String message, String name) {
+        if (message == null) return null;
+        int k = message.indexOf("its file holds the update of ");
+        if (k < 0 || !message.contains("belongs to another game")) return null;
+        String tid = message.substring(k + 29).split("[\\s,.]", 2)[0].toUpperCase(Locale.ROOT), game = name == null || name.isEmpty() ? "this game" : name;
+        return "The update file you picked is for another game (" + tid + "), not " + game + ". Pick this game's update on its page, or build without an update, then tap Retry.";
+    }
+
     public static String keys(String message, String name, boolean unchanged) {
         if (message == null) return null;
         // PEANUTS (#1697, #1745, #1750): no NCA of the file reads with the keys' header key (nx_nca.c meta_not_nca): the keys, or a file that is no dump.
