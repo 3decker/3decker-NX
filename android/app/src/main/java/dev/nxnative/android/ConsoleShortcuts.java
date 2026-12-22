@@ -99,6 +99,8 @@ final class ConsoleShortcuts {
             case ShortcutKeys.WIIU: res = R.drawable.ic_wiiu; bg = 0xFF4CC9F0; break;
             case ShortcutKeys.N3DS: res = R.drawable.ic_3ds; bg = 0xFFF2B54A; break;
             case ShortcutKeys.GBA: res = R.drawable.ic_gameboy; bg = 0xFF9BBC0F; break;
+            case ShortcutKeys.NDS: res = R.drawable.ic_nds; bg = 0xFFE86A8E; break;
+            case ShortcutKeys.N64: res = R.drawable.ic_gameboy; bg = 0xFF5C8DF2; break;   // the prototype has no symbol of its own yet
             default: res = R.drawable.ic_switch1; bg = 0xFFFF7A6E;
         }
         int size = 432;   // 108 dp at 4x

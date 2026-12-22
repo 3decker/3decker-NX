@@ -95,6 +95,8 @@ public final class ShortcutLaunch extends Activity {
             case ShortcutKeys.WIIU: return WiiU.present();
             case ShortcutKeys.N3DS: return N3ds.present();
             case ShortcutKeys.GBA: return Gba.present();
+            case ShortcutKeys.NDS: return Nds.present();
+            case ShortcutKeys.N64: return N64.present();
             default: return false;
         }
     }
@@ -114,12 +116,15 @@ public final class ShortcutLaunch extends Activity {
         return Compat.allFiles() || place.startsWith(getFilesDir().getParent()) ? Boolean.FALSE : null;
     }
 
-    /** The key (console:place) of the console's game started last from the app (AllGamesPlay), else null */
+    /** The key (console:place) of the game started last from the app (AllGamesPlay) on the console's screen (Game Boy and Nintendo DS share one), else null */
     private String lastStarted(String console) {
         String best = null;
         long at = 0;
-        for (Map.Entry<String, AllGamesPlay.Entry> e : AllGamesPlay.all(this).entrySet())
-            if (e.getKey().startsWith(console + ":") && e.getValue().last > at) { at = e.getValue().last; best = e.getKey(); }
+        String screen = ShortcutKeys.screenConsole(console);
+        for (Map.Entry<String, AllGamesPlay.Entry> e : AllGamesPlay.all(this).entrySet()) {
+            String k = e.getKey(), c = k.indexOf(':') > 0 ? k.substring(0, k.indexOf(':')) : k;
+            if (screen.equals(ShortcutKeys.screenConsole(c)) && e.getValue().last > at) { at = e.getValue().last; best = k; }
+        }
         return best;
     }
 

@@ -33,9 +33,9 @@ public final class ShortcutKeysJvmTest {
         eq("gba", ShortcutKeys.console(ShortcutKeys.otherKey("gba", "x")));
         eq(null, ShortcutKeys.otherKey("switch", "x"));
         eq(null, ShortcutKeys.otherKey("gc", ""));
-        eq(null, ShortcutKeys.otherKey("nds", "x"));
+        eq(null, ShortcutKeys.otherKey("snes", "x"));
         // keys of no known shape
-        for (String bad : new String[] {null, "", "gc", "gc-", "gc-1234", "gc-0123456789ABCDEF", "nds-0123456789abcdef", "s1-0100", "s3-0100000000010000", "/storage/x"})
+        for (String bad : new String[] {null, "", "gc", "gc-", "gc-1234", "gc-0123456789ABCDEF", "snes-0123456789abcdef", "s1-0100", "s3-0100000000010000", "/storage/x"})
             eq(null, ShortcutKeys.console(bad));
         // a record survives tabs, line breaks, backslashes and missing fields
         ShortcutKeys.Record r = new ShortcutKeys.Record("3ds", "/a\tb\\c\nd", "Name: \"x\"", null, "GBA", "{\"title\":\"t\\n\"}");
@@ -62,6 +62,11 @@ public final class ShortcutKeysJvmTest {
         eq(":game", ShortcutKeys.processOf("switch"));
         eq(":game_s2", ShortcutKeys.processOf("switch2"));
         eq(":retro", ShortcutKeys.processOf("gba"));
+        eq(":retro", ShortcutKeys.processOf("nds"));   // Nintendo DS games run on the Game Boy's screen
+        eq(":n64", ShortcutKeys.processOf("n64"));
+        eq("n64", ShortcutKeys.consoleOfScreen("dev.nxnative.android.N64Activity"));
+        eq("nds", ShortcutKeys.console(ShortcutKeys.otherKey("nds", "x")));
+        eq("n64", ShortcutKeys.console(ShortcutKeys.otherKey("n64", "x")));
         // one game at a time
         eq(ShortcutKeys.Act.START, ShortcutKeys.decide("gc", null, false));
         eq(ShortcutKeys.Act.START, ShortcutKeys.decide("switch", "switch", false));
@@ -71,6 +76,9 @@ public final class ShortcutKeysJvmTest {
         eq(ShortcutKeys.Act.BACK, ShortcutKeys.decide("gc", "gc", true));
         eq(ShortcutKeys.Act.BUSY, ShortcutKeys.decide("gc", "gc", false));
         eq(ShortcutKeys.Act.BUSY, ShortcutKeys.decide("gba", "gc", true));
+        eq(ShortcutKeys.Act.BACK, ShortcutKeys.decide("nds", "gba", true));   // the DS game that runs on the Game Boy's screen
+        eq(ShortcutKeys.Act.BUSY, ShortcutKeys.decide("nds", "gba", false));
+        eq(ShortcutKeys.Act.BUSY, ShortcutKeys.decide("n64", "gba", true));
         System.out.println("ok");
     }
 }
