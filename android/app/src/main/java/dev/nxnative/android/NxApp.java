@@ -12,6 +12,10 @@ public final class NxApp extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
+        // 3DECKER-NX: a debug build (BuildConfig.DEBUG: never a release or a test APK) logs each disk read or write on the launcher's UI thread (tag
+        // StrictMode), so a slow Home is caught where it starts. Log only: nothing stops, nothing shows
+        if (BuildConfig.DEBUG && getPackageName().equals(Application.getProcessName()))
+            android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().penaltyLog().build());
         Compat.app = this;   // 3DECKER-NX: the context Compat.allFiles() checks the Android 10 storage permission against
         PathUtil.app = this;   // a picked folder on an SD card or USB drive: its mount from StorageManager (PathUtil.listedMount)
         ResScale.keepLegacyOne(this);   // 3DECKER-NX: once, before any GPU probe: a 1x resolution scale from before Light mode stays 1x
