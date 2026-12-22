@@ -314,7 +314,7 @@ public final class MainActivity extends Activity {
         java.util.List<Integer> icons = new java.util.ArrayList<>();
         java.util.List<Runnable> opens = new java.util.ArrayList<>();
         if (S2.present()) { words.add("Switch 2"); descriptions.add("Switch 2 games"); icons.add(R.drawable.ic_switch2); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.SWITCH2, () -> S2.open(this))); }
-        if (Gc.present()) { words.add("GC / Wii"); descriptions.add("GameCube and Wii games"); icons.add(R.drawable.ic_gamecube); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.GC, () -> Gc.open(this))); }
+        if (Gc.present()) { words.add("GameCube / Wii"); descriptions.add("GameCube and Wii games"); icons.add(R.drawable.ic_gamecube); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.GC, () -> Gc.open(this))); }
         if (WiiU.present()) { words.add("Wii U"); descriptions.add("Wii U games"); icons.add(R.drawable.ic_wiiu); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.WIIU, () -> WiiU.open(this))); }
         if (N3ds.present()) { words.add("3DS"); descriptions.add("Nintendo 3DS games"); icons.add(R.drawable.ic_3ds); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.N3DS, () -> N3ds.open(this))); }   // Azahar, android/3dslib, its process :n3ds
         if (Gc.present() || WiiU.present() || N3ds.present()) { words.add("All consoles"); descriptions.add("Games of every console on one page"); icons.add(R.drawable.ic_all_consoles); opens.add(() -> AllGamesActivity.open(this)); }   // 3DECKER-NX: AllGamesActivity, covers of every console; a tap starts the game

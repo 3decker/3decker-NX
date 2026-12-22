@@ -113,13 +113,13 @@ public final class AllGamesActivity extends Activity {
         final S2Game s2;
         final OtherGames.Game other;
         Bitmap picture;
-        String kind;   // the badge: Switch, GameCube, Wii, Wii U, 3DS
+        String kind;   // the badge: Switch 1, Switch 2, GameCube / Wii (then GameCube or Wii once the disc is read), Wii U, 3DS
         long ms, last;   // play time and when last played (0: not known)
-        Item(SwitchGamesPort.Entry e) { console = SWITCH; key = "s:" + e.titleId; name = e.name; sw = e; s2 = null; other = null; kind = "Switch"; }
+        Item(SwitchGamesPort.Entry e) { console = SWITCH; key = "s:" + e.titleId; name = e.name; sw = e; s2 = null; other = null; kind = "Switch 1"; }
         Item(S2Game g) { console = SWITCH2; key = "s2:" + g.titleId + "|" + g.pack; name = g.name; sw = null; s2 = g; other = null; kind = "Switch 2"; }
         Item(OtherGames.Game g) {
             console = g.console; key = g.console + ":" + g.path; name = g.name; sw = null; s2 = null; other = g;
-            kind = OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.N3DS.equals(g.console) ? "3DS" : "GC / Wii";
+            kind = OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.N3DS.equals(g.console) ? "3DS" : "GameCube / Wii";
         }
     }
 
@@ -182,7 +182,7 @@ public final class AllGamesActivity extends Activity {
                 .note(es() ? "De GameTDB, una base de datos pública de portadas. Solo se envía el código de cada juego. Apagado: el ícono del propio juego, o su inicial."
                         : "From GameTDB, a public cover database. Only each game's code is sent. Off: the game's own icon, or its first letter.");
         card.addView(dl.view);
-        Ui.Setting here = new Ui.Setting(this, "🏠", es() ? "Abrir la app aquí" : "Open the app here", null)
+        Ui.Setting here = new Ui.Setting(this, "🏠", es() ? "Abrir en Todas las consolas" : "Open on All consoles", null)
                 .toggle(this, openHere(this), (b, on) -> openHere(this, on))
                 .note(es() ? "El ícono de la app abre esta página en vez de Home. Atrás lleva a Home. También en Ajustes › App."
                         : "The app's icon opens this page instead of Home. Back goes to Home. Also in Settings › App.");
@@ -255,7 +255,7 @@ public final class AllGamesActivity extends Activity {
 
     private void route(android.net.Uri u, String path, String name, String ext) {
         if (ext.matches("nup|nsp|xci|nsz|xcz")) { switchFile(path, u, name); return; }
-        String console = ext.matches("iso|rvz|gcz|wbfs|ciso|wia|gcm|nkit|dol|elf|tgc|wad") ? "GC / Wii" : ext.matches("wua|wud|wux|rpx") ? "Wii U"
+        String console = ext.matches("iso|rvz|gcz|wbfs|ciso|wia|gcm|nkit|dol|elf|tgc|wad") ? "GameCube / Wii" : ext.matches("wua|wud|wux|rpx") ? "Wii U"
                 : ext.matches("3ds|cia|cci|cxi|3dsx|z3dsx|app") ? "3DS" : null;
         if (console == null) {
             new dev.peanuts.ui.Sheet(this).setTitle(es() ? "No es un juego conocido" : "Not a known game file")
@@ -264,7 +264,7 @@ public final class AllGamesActivity extends Activity {
                     .setPositiveButton("OK", null).show();
             return;
         }
-        Runnable open = "GC / Wii".equals(console) && Gc.present() ? () -> ConsoleIntro.open(this, ConsoleIntro.GC, () -> Gc.open(this))
+        Runnable open = "GameCube / Wii".equals(console) && Gc.present() ? () -> ConsoleIntro.open(this, ConsoleIntro.GC, () -> Gc.open(this))
                 : "Wii U".equals(console) && WiiU.present() ? () -> ConsoleIntro.open(this, ConsoleIntro.WIIU, () -> WiiU.open(this))
                 : "3DS".equals(console) && N3ds.present() ? () -> ConsoleIntro.open(this, ConsoleIntro.N3DS, () -> N3ds.open(this)) : null;
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(this).setTitle(es() ? "Un juego de " + console : "A " + console + " game")
@@ -299,7 +299,7 @@ public final class AllGamesActivity extends Activity {
     private volatile boolean switchListed, waiting;
 
     /**
-     * The app opened straight on this page (Open the app here): Home lists the Switch games a moment after. Waits for that list (up to a minute), then scans
+     * The app opened straight on this page (Open on All consoles): Home lists the Switch games a moment after. Waits for that list (up to a minute), then scans
      * again; the covers Home loads after its list are asked for again for a little while
      */
     private void waitForSwitch() {
@@ -412,7 +412,7 @@ public final class AllGamesActivity extends Activity {
         }, "all-games-art").start();
     }
 
-    private static final String[][] CONSOLES = {{SWITCH, "Switch", "Switch"}, {SWITCH2, "Switch 2", "Switch 2"}, {OtherGames.GC, "GC / Wii", "GC / Wii"}, {OtherGames.WIIU, "Wii U", "Wii U"}, {OtherGames.N3DS, "3DS", "3DS"}};
+    private static final String[][] CONSOLES = {{SWITCH, "Switch 1", "Switch 1"}, {SWITCH2, "Switch 2", "Switch 2"}, {OtherGames.GC, "GameCube / Wii", "GameCube / Wii"}, {OtherGames.WIIU, "Wii U", "Wii U"}, {OtherGames.N3DS, "3DS", "3DS"}};
 
     private void render() {
         // the chips: All, then each console that has a game

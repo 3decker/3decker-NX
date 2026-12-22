@@ -18,7 +18,7 @@ final class ConsoleIntro {
         switch (key) {
             case SWITCH: return es ? "Agregar un juego de Switch" : "Adding a Switch game";
             case SWITCH2: return "Switch 2";
-            case GC: return es ? "GameCube y Wii" : "GameCube and Wii";
+            case GC: return "GameCube / Wii";
             case WIIU: return "Wii U";
             default: return "Nintendo 3DS";
         }

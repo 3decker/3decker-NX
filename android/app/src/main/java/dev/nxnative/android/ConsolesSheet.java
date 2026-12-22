@@ -95,13 +95,13 @@ final class ConsolesSheet {
             switch1 = new Console("Switch 1", R.drawable.ic_switch1, CORAL, true, () -> {}, a::addGame, settings);
             consoles.add(switch1);
             if (S2.present()) consoles.add(switch2 = new Console("Switch 2", R.drawable.ic_switch2, 0xFF7AB4FF, false,
-                    () -> ConsoleIntro.open(a, ConsoleIntro.SWITCH2, () -> S2.open(a)), () -> ConsoleIntro.open(a, ConsoleIntro.SWITCH2, () -> S2.open(a)), null));
-            if (Gc.present()) consoles.add(gc = new Console("GameCube and Wii", R.drawable.ic_gamecube, PURPLE, false,
-                    () -> ConsoleIntro.open(a, ConsoleIntro.GC, () -> Gc.open(a)), () -> ConsoleIntro.open(a, ConsoleIntro.GC, () -> Gc.open(a)), () -> Gc.openSettings(a)));
+                    () -> ConsoleIntro.open(a, ConsoleIntro.SWITCH2, () -> S2.open(a)), null, null));
+            if (Gc.present()) consoles.add(gc = new Console("GameCube / Wii", R.drawable.ic_gamecube, PURPLE, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.GC, () -> Gc.open(a)), null, () -> Gc.openSettings(a)));
             if (WiiU.present()) consoles.add(wiiu = new Console("Wii U", R.drawable.ic_wiiu, CYAN, false,
-                    () -> ConsoleIntro.open(a, ConsoleIntro.WIIU, () -> WiiU.open(a)), () -> ConsoleIntro.open(a, ConsoleIntro.WIIU, () -> WiiU.open(a)), null));
+                    () -> ConsoleIntro.open(a, ConsoleIntro.WIIU, () -> WiiU.open(a)), null, null));
             if (N3ds.present()) consoles.add(n3ds = new Console("3DS", R.drawable.ic_3ds, AMBER, false,
-                    () -> ConsoleIntro.open(a, ConsoleIntro.N3DS, () -> N3ds.open(a)), () -> ConsoleIntro.open(a, ConsoleIntro.N3DS, () -> N3ds.open(a)), () -> N3ds.openSettings(a)));
+                    () -> ConsoleIntro.open(a, ConsoleIntro.N3DS, () -> N3ds.open(a)), null, () -> N3ds.openSettings(a)));
             if (gc != null || wiiu != null || n3ds != null)
                 consoles.add(all = new Console("All consoles", R.drawable.ic_all_consoles, GREEN, false, () -> AllGamesActivity.open(a), () -> AllGamesActivity.openAdd(a), null));
             selected = consoles.size() > 1 ? 1 : 0;   // the first console that is not this one
@@ -392,7 +392,7 @@ final class ConsolesSheet {
             panelTitle.setText(k.name);
             buttons.removeAllViews();
             addButton("Open", true, () -> open(k));
-            addButton("Add games", false, () -> { d.dismiss(); k.add.run(); });
+            if (k.add != null) addButton("Add games", false, () -> { d.dismiss(); k.add.run(); });   // none where adding games is the emulator's own list (the same as Open)
             if (k.settings != null) addButton("Settings", false, () -> { d.dismiss(); k.settings.run(); });
             if (fromTap) k.card.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
         }
