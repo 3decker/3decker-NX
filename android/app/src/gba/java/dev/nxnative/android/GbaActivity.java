@@ -2,6 +2,7 @@ package dev.nxnative.android;
 
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.RectF;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.opengl.GLSurfaceView;
@@ -20,6 +21,7 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
+import androidx.lifecycle.Lifecycle;
 
 import com.swordfish.libretrodroid.GLRetroView;
 import com.swordfish.libretrodroid.GLRetroViewData;
@@ -134,6 +136,8 @@ public final class GbaActivity extends ComponentActivity {
         right = nds ? NdsPads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
         root.addView(left, padPlace(true));
         root.addView(right, padPlace(false));
+        if (nds) view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> ndsPlace());   // 3DECKER-NX: the DS's screens clear of the buttons
+        if (nds) view.setOnTouchListener(this::ndsTouch);
         setContentView(root);
         immersive();
 
@@ -195,6 +199,56 @@ public final class GbaActivity extends ComponentActivity {
         side = newSide;
         getSharedPreferences(NDS_SCREENS, MODE_PRIVATE).edit().putBoolean("swap", swap).putBoolean("side", side).apply();
         if (view != null) view.updateVariables(new Variable("melonds_screen_layout1", ndsLayout(), null));
+        ndsPlace();   // the picture's shape changes with side by side
+    }
+
+    private RectF ndsViewport;   // the part of the view the DS's screens were last given (ndsPlace)
+
+    /**
+     * The DS's two screens placed clear of the on-screen buttons (in the bottom corners, padPlace): either between the two halves at the full height, or
+     * above them at the full width, whichever shows the screens larger (phone test, Galaxy Z Fold6 inner screen 2160 x 1856: stacked screens centred on
+     * the whole view had L, R and + over the bottom screen's edges; side by side sat low, under - , L and R). LibretroDroid's viewport is a part of the
+     * view in 0..1 units, from the top left; the picture keeps its shape inside it, and a touch is read where the picture is drawn
+     */
+    private void ndsPlace() {
+        if (view == null) return;
+        float w = view.getWidth(), h = view.getHeight();
+        if (w <= 0 || h <= 0) return;
+        float pad = padPlace(true).width, gap = 16 * getResources().getDisplayMetrics().density;
+        float aspect = side ? 512f / 192f : 256f / 384f;   // melonDS DS's picture: both screens, no gap between them
+        float betweenW = Math.max(0, w - 2 * pad), aboveH = Math.max(0, h - pad - gap);
+        float between = Math.min(betweenW, h * aspect), above = Math.min(w, aboveH * aspect);   // the picture's width either way
+        RectF vp = between >= above ? new RectF(pad / w, 0f, 1f - pad / w, 1f) : new RectF(0f, 0f, 1f, aboveH / h);
+        ViewportAlignment align = between >= above ? ViewportAlignment.CENTER : ViewportAlignment.TOP;
+        if (vp.equals(ndsViewport)) return;
+        ndsViewport = vp;
+        view.setViewportAlignment(align);
+        view.setViewport(vp);
+    }
+
+    private static final long NDS_MIN_TOUCH_MS = 50;   // three of the DS's frames
+    private long ndsDownAt;
+    private int ndsTouches;
+
+    /**
+     * A touch on the DS's screen lasts at least NDS_MIN_TOUCH_MS: GLRetroView lifts the pointer at once on ACTION_UP, and a tap shorter than a frame
+     * (phone test: a 50 ms tap) was never seen by the core. A quick tap's ACTION_UP is handed to the view that much later (unless another touch began).
+     * ACTION_CANCEL lifts it too (GLRetroView ignores it and the stylus stayed down)
+     */
+    private boolean ndsTouch(View v, MotionEvent e) {
+        int a = e.getActionMasked();
+        if (a == MotionEvent.ACTION_DOWN) { ndsDownAt = e.getEventTime(); ndsTouches++; return false; }
+        if (a != MotionEvent.ACTION_UP && a != MotionEvent.ACTION_CANCEL) return false;
+        long held = e.getEventTime() - ndsDownAt;
+        if (held >= NDS_MIN_TOUCH_MS && a == MotionEvent.ACTION_UP) return false;
+        MotionEvent up = MotionEvent.obtain(e);
+        up.setAction(MotionEvent.ACTION_UP);
+        int touch = ndsTouches;
+        v.postDelayed(() -> {
+            if (touch == ndsTouches && view != null) view.onTouchEvent(up);
+            up.recycle();
+        }, Math.max(0, NDS_MIN_TOUCH_MS - held));
+        return true;
     }
 
     /** Where a .zip's DS game is unpacked: the app's cache, one game at a time (the core has read it whole once the game starts) */
@@ -286,7 +340,7 @@ public final class GbaActivity extends ComponentActivity {
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         if (view == null) return;
-        view.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);
+        if (!nds) view.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);   // a DS game: ndsPlace, at the next layout
         left.setLayoutParams(padPlace(true));
         right.setLayoutParams(padPlace(false));
     }
@@ -338,9 +392,13 @@ public final class GbaActivity extends ComponentActivity {
         return tmp.renameTo(f);
     }
 
-    /** The battery save to its file (a game without one has none); called on the main thread: the core is locked while it is read */
+    /**
+     * The battery save to its file (a game without one has none); called on the main thread: the core is locked while it is read. Never once the screen is
+     * destroyed: GLRetroView ends LibretroDroid's session at ON_DESTROY, which reaches it before onDestroy runs, and serializeSRAM on that ended session
+     * read a freed core (phone test 2026-12-22: SIGSEGV at 0x68 in LibretroDroid::serializeSRAM on Close game). onPause, always before, has saved it
+     */
     private void saveBattery() {
-        if (!loaded || view == null) return;
+        if (!loaded || view == null || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.CREATED)) return;
         try { writeFile(saveFile, view.serializeSRAM(false)); } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
     }
 
@@ -350,7 +408,6 @@ public final class GbaActivity extends ComponentActivity {
     }
 
     @Override protected void onDestroy() {
-        saveBattery();
         if (ndsDoc != null) { try { ndsDoc.close(); } catch (IOException ignored) { } ndsDoc = null; }
         if (nds && isFinishing()) {   // a .zip's DS game unpacked for this game: the core read it whole at the start
             File[] l = ndsUnpacked().listFiles();

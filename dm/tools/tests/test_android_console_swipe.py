@@ -74,6 +74,10 @@ class Static(unittest.TestCase):
         self.assertIn('new Variable("melonds_touch_mode", "touch", null)', screen)   # a finger on the bottom screen is the stylus
         self.assertIn('new Variable("melonds_network_mode", "disabled", null)', screen)
         self.assertIn('data.setGameFilePath(game);', screen)   # read by path in native code, not through the Java heap
+        self.assertIn('getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.CREATED)', screen)   # no SRAM read after LibretroDroid's session ended
+        self.assertNotIn('protected void onDestroy() {\n        saveBattery();', screen)
+        self.assertIn('NDS_MIN_TOUCH_MS', screen)   # a quick tap lasts a frame or more
+        self.assertIn('view.setViewport(vp);', screen)   # the screens clear of the buttons
         self.assertNotIn('data.setGameVirtualFiles(', screen)   # LibretroDroid 0.14.0's descriptor path double-closes it: fdsan aborts :retro
         self.assertIn('.putExtra("console", nds ? OtherGames.NDS : OtherGames.GBA)', screen)
         self.assertIn('nintendo-ds\tall\tlibmelondsds_libretro_android.so', read(REPO / 'tools/release/expected_libs.tsv'))
