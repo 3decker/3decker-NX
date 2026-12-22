@@ -55,7 +55,7 @@ remaining headers it compiles against from those folders are `osal_export.h` (tw
 Everything linked is then GPL-2-or-later, MIT, MIT/LGPL-3, LGPL-3/GPL-3 (Lightning), CC0, zlib or BSD — all compatible with GPL-3.
 
 The cost is the frontend: paraLLEl-RDP is Vulkan only, and LibretroDroid 0.14.0 is GLES only (it even answers SET_HW_RENDER for a Vulkan core as if it
-were GL, which ends in "Failed to obtain Vulkan interface"). `patches/libretrodroid-vulkan.patch` adds a Vulkan context to LibretroDroid (707 lines, new
+were GL, which ends in "Failed to obtain Vulkan interface"). `patches/libretrodroid-vulkan.patch` adds a Vulkan context to LibretroDroid (about 850 lines, new
 files `vulkan/vulkanbridge.{h,cpp}`, GPL-3-or-later; changes in `environment.cpp`, `libretrodroid.cpp`, `CMakeLists.txt`):
 
 - `SET_HW_RENDER` with `RETRO_HW_CONTEXT_VULKAN`, `SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE`, `GET_HW_RENDER_INTERFACE` (interface v5).
@@ -65,6 +65,19 @@ files `vulkan/vulkanbridge.{h,cpp}`, GPL-3-or-later; changes in `environment.cpp
   submit is waited for, and the same AHardwareBuffer, as an `EGLImage` texture, is blitted into the GL framebuffer LibretroDroid would give a GL core. The
   rest of LibretroDroid's screen (shaders, layout, rotation) is unchanged. One frame in flight (sync index mask 1).
 - A GL core is untouched: every new path is taken only when the core asked for Vulkan.
+
+**The driver (phone test, 2026-12-22, Galaxy Z Fold6, Adreno 750, Qualcomm driver 0762.48.1):** the core started but the picture stayed black: Qualcomm's
+compiler rejects paraLLEl-RDP's compute shaders (2,201 × "AdrenoVK-0: Shader compilation failed for shaderType: 5", then Granite "Failed to create compute
+pipeline … dispatch will be dropped"). So the bridge no longer links libvulkan: it opens the driver at run time, and N64Activity names a custom driver
+in `TDX_VK_DRIVER_DIR` / `TDX_VK_DRIVER_LIB` / `TDX_VK_HOOKDIR`, loaded through the app's `libnxadreno.so` (libadrenotools) exactly as the Switch engines
+do (`dm/gfx/vk_android/vka_driver.c`); the core's device is made on it (paraLLEl takes the bridge's `vkGetInstanceProcAddr`). Which driver: the player's
+pick for the key `n64` (GpuDriver.choice, no screen for it yet), else the default GPU driver pick when it is a custom one, else on an Adreno the first
+installed Turnip (`vulkan.ad*` library, or Turnip/Mesa in its name). With none, a sheet says Turnip is needed (Adreno) or that only Adreno+Turnip was tried
+(others), with Try anyway; Try anyway on an Adreno also sets `PARALLEL_RDP_SUBGROUP=0` and `PARALLEL_RDP_SMALL_TYPES=0` (paraLLEl's own switches
+for the paths without subgroups and 8/16-bit arithmetic), in case Qualcomm's compiler takes those. For tests, `n64/rdp_env.txt` in the app's files folder
+holds `KEY=VALUE` lines (PARALLEL_RDP_*, GRANITE_*, TU_*, FD_*, MESA_*, TDX_VK_*) applied at each start. The shared frame is now allocated linear
+(`AHARDWAREBUFFER_USAGE_CPU_READ_RARELY`), since a custom Vulkan driver and the system's GL need not agree on a compressed layout. "Unable to open
+libpenguin.so" in that log comes from Qualcomm's own driver and is not ours.
 
 Practical limits: paraLLEl-RDP is LLE (accurate, with the framebuffer effects GLideN64 struggles with) but heavy: on phones it is known to run full speed at 1x on
 recent Adreno (Snapdragon 8 Gen 2/3 class); weaker or Mali GPUs may be slow, and it needs Vulkan 1.1 with 8/16-bit storage. Upscaling (2x+) costs a lot more.
@@ -132,11 +145,11 @@ Then android/gbalib's three AARs must be there too (its `build_gba.ps1`); the ap
 - The core links with `--no-undefined`: `libmupen64plus_next_libretro_android.so`, AArch64, every LOAD segment aligned 0x4000, NEEDED only liblog, libEGL,
   libGLESv2, libdl, libc, libm; its objects hold nothing from `GLideN64/` but `osal_files_unix.o`, nothing from Angrylion or libpng (the `.d` dependency files
   list no other GLideN64 header than `osal_export.h`, `osal_files.h` and M4xw's `GLideN64_libretro.h`).
-- The patched LibretroDroid builds with its own CMake (NDK 28.2, arm64, 16 KB pages; NEEDED adds libvulkan and libnativewindow).
+- The patched LibretroDroid builds with its own CMake (NDK 28.2, arm64, 16 KB pages; NEEDED adds libnativewindow; the Vulkan library is opened at run time).
 
 ### Before it can ship (needs the phone and the owner)
 
-1. Boot a game on the Fold 6 (Adreno): first frame, picture the right way up (the blit assumes row 0 is the top in both images and `bottom_left_origin`
+1. Boot a game on the Fold 6 with Turnip (the system driver gave a black picture, above): first frame, picture the right way up (the blit assumes row 0 is the top in both images and `bottom_left_origin`
    false), colors, frame rate at 1x, no crash on pause/resume (a new GL surface remakes the GL side only) and on close.
 2. A Mali phone (the Mali APK) and the Legacy APK: Vulkan 1.1 and `VK_ANDROID_external_memory_android_hardware_buffer` present? Without them the core
    stops with an error; a check before start with a plain message is still to do.

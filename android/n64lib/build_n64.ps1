@@ -51,11 +51,17 @@ foreach ($k in $subPins.Keys) {
     if ($h -ne $subPins[$k]) { throw "LibretroDroid's $k is at $h, not the pinned $($subPins[$k])" }
 }
 
-# 1. LibretroDroid's Vulkan bridge: the patch, once (a checkout that has it already is left as it is)
+# 1. LibretroDroid's Vulkan bridge: the patch, applied to the pinned files (a checkout with an older copy of it is put back first; .tdx-patch records which)
 $patch = Join-Path $here 'patches\libretrodroid-vulkan.patch'
-if (-not (Test-Path (Join-Path $lrd 'libretrodroid\src\main\cpp\vulkan\vulkanbridge.cpp'))) {
+$stamp = Join-Path $lrd '.tdx-patch'
+$want = (Get-FileHash $patch -Algorithm SHA256).Hash
+if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
+    git -C $lrd checkout -q -- .
+    $vk = Join-Path $lrd 'libretrodroid\src\main\cpp\vulkan'
+    if (Test-Path $vk) { Remove-Item -Recurse -Force $vk }
     git -C $lrd apply --whitespace=nowarn $patch
     if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid Vulkan patch does not apply' }
+    Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 
 # 2. The core: ndk-build with jni/Android.mk (the upstream source list without GLideN64 and Angrylion), arm64-v8a, 16 KB pages

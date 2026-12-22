@@ -49,7 +49,7 @@ public final class N64Activity extends ComponentActivity {
     private GLRetroView view;
     private RadialGamePad left, right;
     private String path, name;
-    private File saveFile, stateFile;
+    private File dir, saveFile, stateFile;
     private volatile boolean loaded;
     private boolean menuOpen, fast, padsHidden, byController;
 
@@ -62,7 +62,7 @@ public final class N64Activity extends ComponentActivity {
         if (path == null) { finish(); return; }
         if (name == null) name = file != null ? file : "Nintendo 64";
         String saveName = N64.saveName(file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName());
-        File dir = N64.dir(this);
+        dir = N64.dir(this);
         saveFile = new File(new File(dir, "saves"), saveName + ".srm");
         stateFile = new File(new File(dir, "states"), saveName + ".state");
 
@@ -74,6 +74,74 @@ public final class N64Activity extends ComponentActivity {
             return;
         }
 
+        // The Vulkan driver paraLLEl-RDP runs on. Qualcomm's own driver fails to build its compute shaders ("Shader compilation failed for shaderType: 5"
+        // on an Adreno 750, driver 0762.48.1: a black picture), so on an Adreno it runs on an installed Turnip, loaded as the Switch engines load one
+        boolean adreno = new File("/sys/class/kgsl/kgsl-3d0").exists();
+        GpuDriver.Info driver = driver(adreno);
+        setEnv("TDX_VK_DRIVER_DIR", driver != null ? driver.dir.getPath() : "");
+        setEnv("TDX_VK_DRIVER_LIB", driver != null ? driver.library : "");
+        String hooks = driver != null ? GpuDriver.hookDir(this) : null;
+        setEnv("TDX_VK_HOOKDIR", hooks != null ? hooks : "");
+        if (driver == null && adreno) {   // paraLLEl-RDP's switches that avoid subgroup and 8/16-bit arithmetic: the cheaper paths, if Qualcomm's compiler takes them
+            setEnv("PARALLEL_RDP_SUBGROUP", "0");
+            setEnv("PARALLEL_RDP_SMALL_TYPES", "0");
+        }
+        overrides(new File(dir, "rdp_env.txt"));
+        Log.i(TAG, "Vulkan driver: " + (driver != null ? driver.label() + " (" + driver.dir + ")" + (hooks != null ? ", hooks in " + hooks : "") : "system")
+                + (adreno ? ", Adreno" : ", not an Adreno"));
+        final byte[] game = rom;
+        if (driver == null) {   // without Turnip the picture is likely to stay black: say so first, with the way out
+            new dev.peanuts.ui.Sheet(this).setTitle("Nintendo 64")
+                    .setMessage(adreno ? Lang.any(this, "Nintendo 64 needs a Turnip GPU driver on this phone: with the phone's own driver the picture stays black. Install one in Settings › GPU driver › Add a driver, then open the game again.")
+                            : Lang.any(this, "Nintendo 64 is a test version that runs on Vulkan, and it has only been tried on Adreno GPUs with Turnip. On this phone the picture may stay black."))
+                    .setPositiveButton(Lang.any(this, "Try anyway"), (d, w) -> start(game))
+                    .setNegativeButton(Lang.any(this, "Close"), (d, w) -> finish())
+                    .setOnCancelListener(d -> finish()).show();
+            return;
+        }
+        start(game);
+    }
+
+    /** The custom driver for Nintendo 64: the player's own pick for it (GPU driver key "n64"; SYSTEM for the phone's), else the default pick when it is a
+     *  custom driver, else on an Adreno the first installed Turnip; null = the system driver */
+    private GpuDriver.Info driver(boolean adreno) {
+        String pick = GpuDriver.choice(this, OtherGames.N64K);
+        java.util.List<GpuDriver.Info> installed = GpuDriver.installed(this);
+        if (GpuDriver.SYSTEM.equals(pick)) return null;
+        if (pick != null) for (GpuDriver.Info i : installed) if (i.dir.getName().equals(pick)) return i;
+        GpuDriver.Info def = GpuDriver.selected(this);
+        if (def != null) return def;
+        if (!adreno) return null;
+        for (GpuDriver.Info i : installed) {
+            String n = (i.name + " " + i.vendor + " " + i.library).toLowerCase(java.util.Locale.ROOT);
+            if (i.library.startsWith("vulkan.ad") || n.contains("turnip") || n.contains("mesa")) return i;
+        }
+        return null;
+    }
+
+    private static void setEnv(String k, String v) {
+        try { android.system.Os.setenv(k, v, true); } catch (android.system.ErrnoException e) { Log.w(TAG, "setenv " + k + ": " + e); }
+    }
+
+    /** n64/rdp_env.txt in the app's files folder: KEY=VALUE lines for paraLLEl-RDP, Turnip and the driver choice, read at each start (for tests) */
+    private static void overrides(File f) {
+        if (!f.isFile()) return;
+        try {
+            for (String line : Files.readAllLines(f.toPath())) {
+                line = line.trim();
+                int eq = line.indexOf('=');
+                if (line.startsWith("#") || eq <= 0) continue;
+                String k = line.substring(0, eq).trim();
+                if (!k.matches("(PARALLEL_RDP_|GRANITE_|TU_|FD_|MESA_|TDX_VK_)[A-Z0-9_]*")) continue;
+                setEnv(k, line.substring(eq + 1).trim());
+                Log.i(TAG, "rdp_env.txt: " + k);
+            }
+        } catch (IOException e) {
+            Log.w(TAG, "rdp_env.txt: " + e);
+        }
+    }
+
+    private void start(byte[] rom) {
         GLRetroViewData data = new GLRetroViewData(this);
         data.setCoreFilePath(CORE);
         data.setGameFileBytes(rom);

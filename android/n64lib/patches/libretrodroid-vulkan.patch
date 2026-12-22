@@ -1,5 +1,5 @@
 diff --git a/libretrodroid/src/main/cpp/CMakeLists.txt b/libretrodroid/src/main/cpp/CMakeLists.txt
-index 5a845df..f55ee33 100644
+index 5a845df..1bfe10a 100644
 --- a/libretrodroid/src/main/cpp/CMakeLists.txt
 +++ b/libretrodroid/src/main/cpp/CMakeLists.txt
 @@ -86,6 +86,8 @@ add_library(libretrodroid SHARED
@@ -11,11 +11,10 @@ index 5a845df..f55ee33 100644
          ${LIBRETRO_COMMON}
  )
  
-@@ -99,4 +101,6 @@ target_link_libraries(libretrodroid
+@@ -99,4 +101,5 @@ target_link_libraries(libretrodroid
                        EGL
                        oboe
                        GLESv3
-+                      vulkan
 +                      nativewindow
  )
 diff --git a/libretrodroid/src/main/cpp/environment.cpp b/libretrodroid/src/main/cpp/environment.cpp
@@ -129,10 +128,10 @@ index 60640c4..25e5e83 100644
          }
 diff --git a/libretrodroid/src/main/cpp/vulkan/vulkanbridge.cpp b/libretrodroid/src/main/cpp/vulkan/vulkanbridge.cpp
 new file mode 100644
-index 0000000..27860b0
+index 0000000..d78c9fa
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/vulkan/vulkanbridge.cpp
-@@ -0,0 +1,526 @@
+@@ -0,0 +1,658 @@
 +/*
 + *     3DECKER-NX: a libretro Vulkan context for LibretroDroid's OpenGL ES screen.
 + *     Copyright (C) 2026 3decker-NX contributors
@@ -154,11 +153,139 @@ index 0000000..27860b0
 +#include "vulkanbridge.h"
 +
 +#include <cstring>
++#include <string>
++#include <dlfcn.h>
 +#include <GLES2/gl2ext.h>
 +
 +#include "../log.h"
 +
 +namespace libretrodroid {
++
++// The Vulkan entry points, from the driver loadDriver() opened. Instance-level ones are looked up again once the instance exists; device-level ones go
++// through the instance's vkGetDeviceProcAddr, which dispatches by the device's own table
++static PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr = nullptr;
++static PFN_vkAllocateCommandBuffers vkAllocateCommandBuffers = nullptr;
++static PFN_vkAllocateMemory vkAllocateMemory = nullptr;
++static PFN_vkBeginCommandBuffer vkBeginCommandBuffer = nullptr;
++static PFN_vkBindImageMemory vkBindImageMemory = nullptr;
++static PFN_vkCmdBlitImage vkCmdBlitImage = nullptr;
++static PFN_vkCmdPipelineBarrier vkCmdPipelineBarrier = nullptr;
++static PFN_vkCreateCommandPool vkCreateCommandPool = nullptr;
++static PFN_vkCreateDevice vkCreateDevice = nullptr;
++static PFN_vkCreateFence vkCreateFence = nullptr;
++static PFN_vkCreateImage vkCreateImage = nullptr;
++static PFN_vkCreateInstance vkCreateInstance = nullptr;
++static PFN_vkDestroyCommandPool vkDestroyCommandPool = nullptr;
++static PFN_vkDestroyDevice vkDestroyDevice = nullptr;
++static PFN_vkDestroyFence vkDestroyFence = nullptr;
++static PFN_vkDestroyImage vkDestroyImage = nullptr;
++static PFN_vkDestroyInstance vkDestroyInstance = nullptr;
++static PFN_vkDeviceWaitIdle vkDeviceWaitIdle = nullptr;
++static PFN_vkEndCommandBuffer vkEndCommandBuffer = nullptr;
++static PFN_vkEnumerateDeviceExtensionProperties vkEnumerateDeviceExtensionProperties = nullptr;
++static PFN_vkEnumeratePhysicalDevices vkEnumeratePhysicalDevices = nullptr;
++static PFN_vkFreeMemory vkFreeMemory = nullptr;
++static PFN_vkGetDeviceProcAddr vkGetDeviceProcAddr = nullptr;
++static PFN_vkGetDeviceQueue vkGetDeviceQueue = nullptr;
++static PFN_vkGetPhysicalDeviceMemoryProperties vkGetPhysicalDeviceMemoryProperties = nullptr;
++static PFN_vkGetPhysicalDeviceProperties vkGetPhysicalDeviceProperties = nullptr;
++static PFN_vkGetPhysicalDeviceQueueFamilyProperties vkGetPhysicalDeviceQueueFamilyProperties = nullptr;
++static PFN_vkQueueSubmit vkQueueSubmit = nullptr;
++static PFN_vkResetCommandBuffer vkResetCommandBuffer = nullptr;
++static PFN_vkResetFences vkResetFences = nullptr;
++static PFN_vkWaitForFences vkWaitForFences = nullptr;
++
++static void loadInstanceFunctions(VkInstance instance) {
++#define TDX_VK_LOAD(n) n = reinterpret_cast<PFN_##n>(vkGetInstanceProcAddr(instance, #n))
++    TDX_VK_LOAD(vkAllocateCommandBuffers);
++    TDX_VK_LOAD(vkAllocateMemory);
++    TDX_VK_LOAD(vkBeginCommandBuffer);
++    TDX_VK_LOAD(vkBindImageMemory);
++    TDX_VK_LOAD(vkCmdBlitImage);
++    TDX_VK_LOAD(vkCmdPipelineBarrier);
++    TDX_VK_LOAD(vkCreateCommandPool);
++    TDX_VK_LOAD(vkCreateDevice);
++    TDX_VK_LOAD(vkCreateFence);
++    TDX_VK_LOAD(vkCreateImage);
++    TDX_VK_LOAD(vkDestroyCommandPool);
++    TDX_VK_LOAD(vkDestroyDevice);
++    TDX_VK_LOAD(vkDestroyFence);
++    TDX_VK_LOAD(vkDestroyImage);
++    TDX_VK_LOAD(vkDestroyInstance);
++    TDX_VK_LOAD(vkDeviceWaitIdle);
++    TDX_VK_LOAD(vkEndCommandBuffer);
++    TDX_VK_LOAD(vkEnumerateDeviceExtensionProperties);
++    TDX_VK_LOAD(vkEnumeratePhysicalDevices);
++    TDX_VK_LOAD(vkFreeMemory);
++    TDX_VK_LOAD(vkGetDeviceProcAddr);
++    TDX_VK_LOAD(vkGetDeviceQueue);
++    TDX_VK_LOAD(vkGetPhysicalDeviceMemoryProperties);
++    TDX_VK_LOAD(vkGetPhysicalDeviceProperties);
++    TDX_VK_LOAD(vkGetPhysicalDeviceQueueFamilyProperties);
++    TDX_VK_LOAD(vkQueueSubmit);
++    TDX_VK_LOAD(vkResetCommandBuffer);
++    TDX_VK_LOAD(vkResetFences);
++    TDX_VK_LOAD(vkWaitForFences);
++#undef TDX_VK_LOAD
++}
++
++// libadrenotools' entry (the app's libnxadreno.so, dm/third_party/libadrenotools; ADRENOTOOLS_DRIVER_CUSTOM = 1)
++typedef void *(*AdrenotoolsOpen)(int dlopen_mode, int feature_flags, const char *tmp_lib_dir, const char *hook_lib_dir, const char *custom_driver_dir,
++                                 const char *custom_driver_name, const char *file_redirect_dir, void **user_mapping_handle);
++
++/*
++ * 3DECKER-NX: the driver. TDX_VK_DRIVER_DIR (a folder) and TDX_VK_DRIVER_LIB (the .so in it, its meta.json's libraryName) name a custom driver the app
++ * installed (Settings › GPU driver, such as Mesa Turnip); it is loaded as the app's Switch engines load one (dm/gfx/vk_android/vka_driver.c): libnxadreno.so's
++ * adrenotools_open_libvulkan with the hook libraries in TDX_VK_HOOKDIR, else in this library's own folder inside the APK. Without them, or when that fails,
++ * the system's libvulkan.so.
++ */
++bool VulkanBridge::loadDriver() {
++    if (driverLibrary != nullptr) return true;
++    const char *dir = getenv("TDX_VK_DRIVER_DIR");
++    const char *lib = getenv("TDX_VK_DRIVER_LIB");
++    if (dir != nullptr && *dir && lib != nullptr && *lib) {
++        std::string driverDir = dir;
++        if (driverDir.back() != '/') driverDir += '/';
++        std::string hooks;
++        const char *hd = getenv("TDX_VK_HOOKDIR");
++        if (hd != nullptr && *hd) {
++            hooks = hd;
++        } else {
++            Dl_info info {};
++            if (dladdr(reinterpret_cast<void*>(&VulkanBridge::getInstance), &info) && info.dli_fname != nullptr) {
++                hooks = info.dli_fname;
++                hooks = hooks.substr(0, hooks.rfind('/'));
++            }
++        }
++        if (!hooks.empty() && hooks.back() != '/') hooks += '/';
++        void *tools = dlopen("libnxadreno.so", RTLD_NOW | RTLD_LOCAL);
++        auto open = tools != nullptr ? reinterpret_cast<AdrenotoolsOpen>(dlsym(tools, "adrenotools_open_libvulkan")) : nullptr;
++        if (open != nullptr) {
++            driverLibrary = open(RTLD_NOW, 1, nullptr, hooks.c_str(), driverDir.c_str(), lib, nullptr, nullptr);
++        }
++        if (driverLibrary != nullptr) {
++            LOGI("Vulkan driver: %s%s (hooks in %s)", driverDir.c_str(), lib, hooks.c_str());
++        } else {
++            LOGE("Vulkan driver %s%s not loaded (%s): the system driver is used", driverDir.c_str(), lib,
++                 tools == nullptr ? "no libnxadreno.so" : open == nullptr ? "no adrenotools_open_libvulkan" : "adrenotools failed; see its log");
++        }
++    }
++    if (driverLibrary == nullptr) {
++        driverLibrary = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
++        if (driverLibrary != nullptr) LOGI("Vulkan driver: the system's");
++    }
++    if (driverLibrary == nullptr) {
++        LOGE("No Vulkan library");
++        return false;
++    }
++    vkGetInstanceProcAddr = reinterpret_cast<PFN_vkGetInstanceProcAddr>(dlsym(driverLibrary, "vkGetInstanceProcAddr"));
++    if (vkGetInstanceProcAddr == nullptr) {
++        LOGE("The Vulkan library has no vkGetInstanceProcAddr");
++        return false;
++    }
++    vkCreateInstance = reinterpret_cast<PFN_vkCreateInstance>(vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkCreateInstance"));
++    return vkCreateInstance != nullptr;
++}
 +
 +VulkanBridge& VulkanBridge::getInstance() {
 +    static VulkanBridge instance;
@@ -203,6 +330,7 @@ index 0000000..27860b0
 +        LOGE("vkCreateInstance failed: %d", result);
 +        return false;
 +    }
++    loadInstanceFunctions(instance);
 +
 +    uint32_t count = 0;
 +    vkEnumeratePhysicalDevices(instance, &count, nullptr);
@@ -302,6 +430,7 @@ index 0000000..27860b0
 +
 +bool VulkanBridge::init() {
 +    if (ready) return true;
++    if (!loadDriver()) return false;
 +    if (instance == VK_NULL_HANDLE && !createInstance()) {
 +        releaseInstance();
 +        return false;
@@ -425,7 +554,9 @@ index 0000000..27860b0
 +    desc.height = height;
 +    desc.layers = 1;
 +    desc.format = AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM;
-+    desc.usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE | AHARDWAREBUFFER_USAGE_GPU_COLOR_OUTPUT;
++    // CPU_READ_RARELY keeps the buffer linear (no UBWC compression) on Qualcomm's gralloc: the frame is shared between two drivers (a custom Vulkan one
++    // such as Turnip, and the system's GL), which need not agree on a compressed layout. A small frame (640x480 at 1x), so linear costs little
++    desc.usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE | AHARDWAREBUFFER_USAGE_GPU_COLOR_OUTPUT | AHARDWAREBUFFER_USAGE_CPU_READ_RARELY;
 +    if (AHardwareBuffer_allocate(&desc, &hardwareBuffer) != 0) {
 +        LOGE("AHardwareBuffer_allocate %ux%u failed", width, height);
 +        hardwareBuffer = nullptr;
@@ -661,10 +792,10 @@ index 0000000..27860b0
 +}
 diff --git a/libretrodroid/src/main/cpp/vulkan/vulkanbridge.h b/libretrodroid/src/main/cpp/vulkan/vulkanbridge.h
 new file mode 100644
-index 0000000..03f4f8c
+index 0000000..efcdc4b
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/vulkan/vulkanbridge.h
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,142 @@
 +/*
 + *     3DECKER-NX: a libretro Vulkan context for LibretroDroid's OpenGL ES screen.
 + *     Copyright (C) 2026 3decker-NX contributors
@@ -687,6 +818,8 @@ index 0000000..03f4f8c
 +#define LIBRETRODROID_VULKANBRIDGE_H
 +
 +#define VK_USE_PLATFORM_ANDROID_KHR
++// Every Vulkan call goes through pointers from the driver opened at run time (the system's libvulkan.so, or a custom driver such as Turnip through libadrenotools)
++#define VK_NO_PROTOTYPES
 +#ifndef EGL_EGLEXT_PROTOTYPES
 +#define EGL_EGLEXT_PROTOTYPES
 +#endif
@@ -751,6 +884,7 @@ index 0000000..03f4f8c
 +    static void cbUnlockQueue(void *handle);
 +    static void cbSetSignalSemaphore(void *handle, VkSemaphore semaphore);
 +
++    bool loadDriver();
 +    bool createInstance();
 +    bool createDevice();
 +    bool ensureTarget(unsigned width, unsigned height);
@@ -758,6 +892,7 @@ index 0000000..03f4f8c
 +    bool hasDeviceExtension(const char *name) const;
 +
 +    bool requested = false;
++    void *driverLibrary = nullptr;
 +    bool ready = false;
 +    const struct retro_hw_render_context_negotiation_interface_vulkan *negotiation = nullptr;
 +

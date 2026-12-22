@@ -198,7 +198,7 @@ final class OtherGames {
             if (g.sub == null) return;
             g.file = name;
         }
-        if (N64K.equals(console)) g.file = name;
+        if (N64K.equals(console)) { g.sub = "N64"; g.file = name; }   // its box: libretro-thumbnails by the file's name, as a Game Boy game's
         out.add(g);
     }
 

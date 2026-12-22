@@ -216,7 +216,7 @@ final class GameArt {
     static Facts facts(Context c, OtherGames.Game g) {
         Facts f = new Facts();
         if (OtherGames.GBA.equals(g.console)) return f;   // 3DECKER-NX: a Game Boy game's box is found by its file's name (gbaPicture), not an ID in it
-        if (OtherGames.N64K.equals(g.console)) return f;   // 3DECKER-NX: the Nintendo 64 prototype: no box yet (its first letter)
+        if (OtherGames.N64K.equals(g.console)) return f;   // 3DECKER-NX: the Nintendo 64 prototype: its box is found by its file's name too
         try {
             if (OtherGames.WIIU.equals(g.console)) wiiu(c, g, f);
             else {
@@ -498,7 +498,7 @@ final class GameArt {
      * than maxPx on its short side needs (sampled(): All consoles' tile, not the box's full size)
      */
     static Bitmap picture(Context c, OtherGames.Game g, Facts f, int maxPx) {
-        if (OtherGames.GBA.equals(g.console)) return gbaPicture(c, g, maxPx);
+        if (OtherGames.GBA.equals(g.console) || OtherGames.N64K.equals(g.console)) return gbaPicture(c, g, maxPx);
         if (f.id != null) {
             String key = g.console + "-" + f.id;
             File have = new File(dir(c), key + ".img"), none = new File(dir(c), key + ".none");
@@ -525,7 +525,7 @@ final class GameArt {
      */
     static String gbaCoverUrl(String sub, String file) {
         if (sub == null || file == null) return null;
-        String system = "GBA".equals(sub) ? "Nintendo_-_Game_Boy_Advance" : "GBC".equals(sub) ? "Nintendo_-_Game_Boy_Color" : "Nintendo_-_Game_Boy";
+        String system = "GBA".equals(sub) ? "Nintendo_-_Game_Boy_Advance" : "GBC".equals(sub) ? "Nintendo_-_Game_Boy_Color" : "N64".equals(sub) ? "Nintendo_-_Nintendo_64" : "Nintendo_-_Game_Boy";
         String n = file;
         int dot = n.lastIndexOf('.');
         if (dot > 0) n = n.substring(0, dot);

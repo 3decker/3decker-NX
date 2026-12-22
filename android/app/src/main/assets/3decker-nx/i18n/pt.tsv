@@ -5403,3 +5403,5 @@ Nintendo 64 games folders	Pastas de jogos de Nintendo 64
 Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1.	Os jogos de Nintendo 64 (.z64, .n64, .v64) destas pastas aparecem aqui. É uma versão de teste: precisa de Vulkan 1.1.
 This file could not be read as a Nintendo 64 game.	Não foi possível ler este arquivo como um jogo de Nintendo 64.
 The Nintendo 64 emulator stopped (error {}).	O emulador de Nintendo 64 parou (erro {}).
+Nintendo 64 needs a Turnip GPU driver on this phone: with the phone's own driver the picture stays black. Install one in Settings › GPU driver › Add a driver, then open the game again.	O Nintendo 64 precisa de um driver de GPU Turnip neste celular: com o driver do próprio celular a imagem fica preta. Instale um em Configurações › Driver de GPU › Adicionar um driver e abra o jogo de novo.
+Nintendo 64 is a test version that runs on Vulkan, and it has only been tried on Adreno GPUs with Turnip. On this phone the picture may stay black.	O Nintendo 64 é uma versão de teste que roda em Vulkan e só foi testada em GPUs Adreno com Turnip. Neste celular a imagem pode ficar preta.
