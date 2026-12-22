@@ -505,6 +505,7 @@
 - **Fix:** general, in the split. `shader_split.py` `runtime_nros` takes `DM_NRO_DIR`'s NROs when it is set, else the NROs a boot stub packs into the version's `main` that the RomFS's NRRs register (`nro_collect.boot_stub_nros`), named as `nro_collect.py` names them (`nro<i>.nro` in hash order, so the map's source column is the desktop split's). They reach `cra_jobs` and are scanned like RomFS files. Decoding takes about 3 s; nothing is written.
 - **Check:** `dm/tools/tests/test_split_boot_nro.py` (registered NROs only, the names, `DM_NRO_DIR` first, the archive's table from the given NROs). On 1.1.1 a split as the phone runs it (one process, targeted, no `DM_NRO_DIR`) makes the profile's four tables byte for byte; on an Odin 3 the phone's Prepare passes the split and its check against the profile.
 - **Found on:** [Mario Tennis Fever](../../dm/games/0400D4201C6EA000/README.md#found-on-this-game) 1.1.1. Applies to every game whose `main` is a boot stub `boot_nro.py` knows.
+- **Also (2026-12-22):** [Mario Golf: Super Rush](../../dm/games/0100C9C00E25C000/README.md) 4.0.0 stopped the same way with its NRO found (`none of the game's 1 NROs ... holds its file table`, reports #200 and #201 on an Odin 2 Portal): its table is in the archive's 2021 layout, and `cra_jobs` asked only for today's (`cra.Index`). It asks `cra.index` now, which falls back to `Index2021`. Check: `dm/tools/tests/test_split_cra2021.py`.
 
 ### The phone's split of Camelot's archive takes about an hour on one core
 

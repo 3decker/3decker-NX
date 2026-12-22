@@ -1,0 +1,9 @@
+games	0100C9C00E25C000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	200 201
+es	Preparar ya no se detiene en "Buscando los shaders": la app no sabía leer la lista de archivos del juego en el formato que usa la actualización 4.0.0. Vuelve a tocar Preparar con los mismos archivos.
+pt	Preparar não para mais em "Encontrando os shaders": o app não sabia ler a lista de arquivos do jogo no formato que a atualização 4.0.0 usa. Toque em Preparar de novo com os mesmos arquivos.
+en	Prepare no longer stops at "Finding the shaders": the app could not read the game's file list in the format the 4.0.0 update uses. Tap Prepare again with the same files.
+source	shader_split.py cra_jobs asked the boot stub's NRO only for today's CRA table (cra.Index), never the 2021 layout (cra.index falls back to Index2021); test_split_cra2021.py
