@@ -129,7 +129,7 @@ class Wiring(unittest.TestCase):
         order = [body.index(s) for s in ('NupIcon.copyPng(NupIcon.beside(f), out)', 'fromInside(f, out)', 'all.addAll(t.originals);', 'imp.icon(')]
         self.assertEqual(order, sorted(order), 'the PNG beside, then the icon inside, then the importer, the originals of a .nup base among its sources')
         self.assertIn('{ keep(c, t); return out; }', body)
-        self.assertIn('if (icons.containsKey(x.titleId)) { LibraryScanner.keep(a, x); continue; }', (UI / 'Library.java').read_text(encoding='utf-8'))
+        self.assertIn('if (IconCache.has(x.titleId)) { LibraryScanner.keep(a, x); continue; }', (UI / 'Library.java').read_text(encoding='utf-8'))
         free = (UI / 'LibrarySettings.java').read_text(encoding='utf-8')
         self.assertLess(free.index('LibraryScanner.icon(a, t);'), free.index('boolean ok = f.isFile() && t.base.file.isFile()'), 'Free up space keeps the icon before the original goes')
 

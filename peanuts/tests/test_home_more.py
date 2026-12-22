@@ -77,7 +77,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('&& (filter != ALL || !PeanutsPrefs.librarySortGrouped(a));', self.render, 'the rail only for a list that reads A to Z')
 
     def test_motion(self):
-        self.assertIn('FlipCovers.run(frame(), was, tiles, icons, PUi.dp(a, 16));', method(self.lib, 'private void glide() {'))
+        self.assertIn('FlipCovers.run(frame(), was, tiles, IconCache::get, PUi.dp(a, 16));', method(self.lib, 'private void glide() {'))
         self.assertIn('glide();', method(self.lib, 'private void nextView(View anchor) {'))
         self.assertIn('decor.post(() -> FlipCovers.toPage(decor, from, bm, PUi.dp(a, 16)));', method(self.lib, 'private void toPage(Row r, String area) {'))
         self.assertIn('cover.setTag(COVER_TAG);', (UI / 'GamePage.java').read_text(encoding='utf-8'))

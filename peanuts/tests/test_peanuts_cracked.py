@@ -70,7 +70,8 @@ class Counting(unittest.TestCase):
         for gone in ('last-exit.txt', 'getHistoricalProcessExitReasons', 'getRunningAppProcesses', 'ActivityManager', 'toCount', 'putString(RUN'):
             self.assertNotIn(gone, cracked)
         play = (PEANUTS / 'launch/PlayTime.java').read_text(encoding='utf-8')
-        self.assertIn('public static Map<String, PlayLedger.Entry> all(Context c) { return PlayLedger.parse(read(file(c))); }', play)
+        self.assertIn('public static Map<String, PlayLedger.Entry> all(Context c) { return MEMO.get(file(c)); }', play)
+        self.assertIn('PlayLedger.parse(t)', play)   # the ledger, parsed once per change of the file (FileMemo)
         self.assertIn('return new File(c.getFilesDir(), "peanuts-playtime.tsv");', play)
         self.assertIn('public static long total(Map<String, Entry> m) {', (PEANUTS / 'launch/PlayLedger.java').read_text(encoding='utf-8'))
 
