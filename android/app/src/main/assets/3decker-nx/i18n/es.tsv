@@ -5287,3 +5287,4 @@ blip_buf (in mGBA)	blip_buf (dentro de mGBA)
 inih (in mGBA)	inih (dentro de mGBA)
 Oboe (in LibretroDroid)	Oboe (dentro de LibretroDroid)
 libretro-common (in LibretroDroid)	libretro-common (dentro de LibretroDroid)
+May prevent the rare crash when a level ends or memory is cleaned up. Turn it off if the game stutters or closes more. Restart the game to apply.	Puede evitar el cierre poco frecuente al terminar un nivel o al liberar memoria. Apágala si el juego tiene tirones o se cierra más. Reinicia el juego para aplicarla.

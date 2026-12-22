@@ -23,3 +23,5 @@ option	DM_VK_TU_LATE_PREAMBLE	Interface fix	Draws the corners of cards, buttons 
 # Turnip's early preambles tear the interface's boxes and the coins at their corners (README.md, "What it needs"; Retroid Pocket Duo, Adreno 722, Turnip Duo v5.1, 2026-12-17)
 # Qualcomm's driver does not read the line
 recommend	driver.id=18	option.DM_VK_TU_LATE_PREAMBLE=on
+option	DM_VK_GIVEBACK_ATOMIC	Safer memory give-back	May prevent the rare crash when a level ends or memory is cleaned up. Turn it off if the game stutters or closes more. Restart the game to apply.	restart
+recommend	any	option.DM_VK_GIVEBACK_ATOMIC=on
