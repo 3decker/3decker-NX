@@ -36,7 +36,7 @@ def between(text, start, end):
 class SaveCompareJvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
-            srcs = [SRC / 'SaveStore.java', SRC / 'SaveCompare.java', TEST]
+            srcs = [SRC / 'SaveStore.java', SRC / 'CopyTree.java', SRC / 'SaveCompare.java', TEST]
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.SaveCompareJvmTest'], capture_output=True, text=True)
@@ -51,7 +51,7 @@ class SavesFolderJvm(unittest.TestCase):
 
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
-            srcs = [SRC / 'SaveStore.java', SRC / 'SaveMigrate.java', SRC / 'UserSaveDirs.java', SRC / 'SavesFolder.java', RULES_TEST]
+            srcs = [SRC / 'SaveStore.java', SRC / 'CopyTree.java', SRC / 'SaveMigrate.java', SRC / 'UserSaveDirs.java', SRC / 'SavesFolder.java', RULES_TEST]
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.SavesFolderJvmTest'], capture_output=True, text=True)
@@ -215,7 +215,7 @@ class Copies(unittest.TestCase):
         s = read('SavesFolder.java')
         part = between(s, 'static void copyPart', 'private static void copyTree')
         self.assertIn('SaveStore.scan(from).diff(SaveStore.scan(stage))', part)
-        self.assertIn('to.setLastModified(from.lastModified())', s)
+        self.assertIn('.keepTime()', between(s, 'private static void copyTree', '\n    }\n'))   # CopyTree: each file keeps its time
 
 
 class Words(unittest.TestCase):

@@ -83,7 +83,7 @@ class BackupBesideACommit(unittest.TestCase):
     def test_jvm(self):
         """InGameBackupJvmTest: each state of the host's Commit as the copy starts, then a host committing beside backups (not on Windows)"""
         with tempfile.TemporaryDirectory() as d:
-            srcs = [LAUNCHER / 'SaveStore.java', APP / 'jvmtest/java/dev/nxnative/android/InGameBackupJvmTest.java']
+            srcs = [LAUNCHER / 'SaveStore.java', LAUNCHER / 'CopyTree.java', APP / 'jvmtest/java/dev/nxnative/android/InGameBackupJvmTest.java']
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.InGameBackupJvmTest'], capture_output=True, text=True, timeout=120)

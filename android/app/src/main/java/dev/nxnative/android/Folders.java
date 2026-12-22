@@ -8,7 +8,6 @@ import android.widget.TextView;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.List;
 
 /**
@@ -316,12 +315,6 @@ public final class Folders {
 
     private static boolean isEmpty(File d) { String[] l = d.list(); return l == null || l.length == 0; }
 
-    /** Copies, never overwrites: a file already in the target stays */
-    private static void copyTree(File from, File to) throws IOException {
-        if (from.isDirectory()) {
-            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
-            File[] l = from.listFiles();
-            if (l != null) for (File f : l) copyTree(f, new File(to, f.getName()));
-        } else if (!to.exists()) Files.copy(from.toPath(), to.toPath());   // no attributes: FUSE /sdcard has no xattrs
-    }
+    /** Copies, never overwrites: a file already in the target stays (CopyTree: no attributes, FUSE /sdcard has no xattrs) */
+    private static void copyTree(File from, File to) throws IOException { new CopyTree().keepExisting().copy(from, to); }
 }

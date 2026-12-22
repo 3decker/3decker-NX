@@ -18,7 +18,7 @@ class Wait(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.classes = Path(cls.tmp.name) / 'c'
-        javarun.run(['javac', '-d', str(cls.classes), str(SRC / 'SaveStore.java'), str(SRC / 'SaveLockWait.java'), str(TEST)], check=True)
+        javarun.run(['javac', '-d', str(cls.classes), str(SRC / 'SaveStore.java'), str(SRC / 'CopyTree.java'), str(SRC / 'SaveLockWait.java'), str(TEST)], check=True)
 
     @classmethod
     def tearDownClass(cls):

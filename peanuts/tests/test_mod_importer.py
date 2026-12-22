@@ -16,6 +16,7 @@ REPO = Path(__file__).resolve().parents[2]
 SRCS = [
     REPO / 'android/app/src/main/java/dev/peanuts/mods/ModStore.java',
     REPO / 'android/app/src/main/java/dev/peanuts/mods/ModImporter.java',
+    REPO / 'android/app/src/main/java/dev/nxnative/android/CopyTree.java',
     REPO / 'android/app/src/main/java/dev/peanuts/mods/ModPort.java',
     REPO / 'android/app/src/main/java/dev/peanuts/mods/PortInstall.java',
     REPO / 'android/app/src/main/java/dev/peanuts/mods/Sarc.java',

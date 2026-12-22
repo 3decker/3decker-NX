@@ -2,12 +2,8 @@ package dev.peanuts.mods;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -483,25 +479,16 @@ public final class ModImporter {
     }
 
     /** A plain recursive copy (the source is the player's own staging copy, already off any content-provider weirdness) with byte-count progress;
-     *  symbolic links are followed as files (a zip import never has any; a picked folder's own device-side links are rare and copying their target's
-     *  bytes is the safe default for a RomFS mod) */
+     *  symbolic links are followed (a zip import never has any; a picked folder's own device-side links are rare and copying their target's
+     *  bytes is the safe default for a RomFS mod). Each file keeps its time; no other attributes (dev.nxnative.android.CopyTree: the game's
+     *  folder may be on FUSE /sdcard, which keeps no xattrs or owners) */
     private static void copyTree(File src, File dst, Progress progress) throws IOException {
         long total = estimateSize(src);
         long[] done = {0};
-        Path srcPath = src.toPath(), dstPath = dst.toPath();
-        Files.walkFileTree(srcPath, new SimpleFileVisitor<Path>() {
-            @Override public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
-                Files.createDirectories(dstPath.resolve(srcPath.relativize(dir)));
-                return FileVisitResult.CONTINUE;
-            }
-            @Override public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                Path target = dstPath.resolve(srcPath.relativize(file));
-                Files.copy(file, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
-                done[0] += attrs.size();
-                progress.onProgress(done[0], total, file.getFileName().toString());
-                return FileVisitResult.CONTINUE;
-            }
-        });
+        new dev.nxnative.android.CopyTree().keepTime().each((f, t, bytes) -> {
+            done[0] += bytes;
+            progress.onProgress(done[0], total, f.getName());
+        }).copy(src, dst);
     }
 
     /** {@link #copyTree} for a port's plan: each of its files to its own path under dst */
@@ -511,7 +498,8 @@ public final class ModImporter {
         for (Map.Entry<String, File> e : plan.entrySet()) {
             File target = new File(dst, e.getKey());
             Files.createDirectories(target.getParentFile().toPath());
-            Files.copy(e.getValue().toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+            Files.copy(e.getValue().toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);   // the time only, as copyTree: FUSE /sdcard keeps no xattrs
+            target.setLastModified(e.getValue().lastModified());
             done += e.getValue().length();
             progress.onProgress(done, total, target.getName());
         }

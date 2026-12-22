@@ -14,7 +14,7 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 MODS = REPO / 'android/app/src/main/java/dev/peanuts/mods'
-SRCS = [MODS / n for n in ('ModStore.java', 'ModImporter.java', 'ModPort.java', 'PortInstall.java', 'Sarc.java', 'Msbt.java', 'Bntx.java', 'Bflan.java', 'Bflyt.java')]
+SRCS = [MODS / n for n in ('ModStore.java', 'ModImporter.java', 'ModPort.java', 'PortInstall.java', 'Sarc.java', 'Msbt.java', 'Bntx.java', 'Bflan.java', 'Bflyt.java')] + [MODS.parent.parent / 'nxnative/android/CopyTree.java']
 
 RUNNER = r'''
 package dev.peanuts.mods;

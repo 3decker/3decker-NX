@@ -31,7 +31,7 @@ def read(name):
 class UserSavesJvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
-            srcs = [SRC / 'SaveStore.java', SRC / 'UserSaveDirs.java', TEST]
+            srcs = [SRC / 'SaveStore.java', SRC / 'CopyTree.java', SRC / 'UserSaveDirs.java', TEST]
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.UserSavesJvmTest'], capture_output=True, text=True)

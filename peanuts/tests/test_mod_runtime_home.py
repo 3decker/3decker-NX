@@ -18,6 +18,7 @@ SRCS = [
     JAVA / 'mods/ModRuntime.java',
     JAVA / 'mods/ModStore.java',
     JAVA / 'mods/ModImporter.java',
+    JAVA.parent / 'nxnative/android/CopyTree.java',
     JAVA / 'mods/ModShaders.java',
     JAVA / 'mods/ModPort.java',
     JAVA / 'mods/PortInstall.java',

@@ -4,7 +4,6 @@ package dev.nxnative.android;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.Locale;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -89,16 +88,7 @@ final class SavesFolder {
 
     /** Copies a tree, counting files and bytes; no attributes (FUSE /sdcard has no xattrs), but each file keeps its time (shown in the question: DefaultSaves.ask) */
     private static void copyTree(File from, File to, long[] n) throws IOException {
-        if (Files.isSymbolicLink(from.toPath())) return;
-        if (from.isDirectory()) {
-            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
-            File[] l = from.listFiles();
-            if (l != null) for (File f : l) copyTree(f, new File(to, f.getName()), n);
-        } else {
-            Files.copy(from.toPath(), to.toPath());
-            to.setLastModified(from.lastModified());   // a filesystem that refuses keeps the copy's time
-            n[0]++; n[1] += from.length();
-        }
+        new CopyTree().skipLinks().failExisting().keepTime().each((f, t, bytes) -> { n[0]++; n[1] += bytes; }).copy(from, to);
     }
 
     private static void count(File d, long[] n) {

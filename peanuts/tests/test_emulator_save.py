@@ -23,7 +23,7 @@ TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/EmulatorSaveJvm
 class EmulatorSaveJvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as work:
-            srcs = [SRC / 'EmulatorSave.java', SRC / 'SaveStore.java', TEST]
+            srcs = [SRC / 'EmulatorSave.java', SRC / 'SaveStore.java', SRC / 'CopyTree.java', TEST]
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.EmulatorSaveJvmTest', work], capture_output=True, text=True)

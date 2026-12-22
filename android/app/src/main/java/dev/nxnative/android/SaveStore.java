@@ -733,22 +733,7 @@ public final class SaveStore {
     // ---- Files ----
 
     /** Copies a folder (files and folders only; no attributes: shared storage keeps none), each file synced */
-    static void copyTree(File from, File to) throws IOException {
-        if (Files.isSymbolicLink(from.toPath())) throw new IOException(from + " is a link");
-        if (from.isDirectory()) {
-            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
-            String[] l = from.list();
-            if (l == null) throw new IOException("cannot list " + from);
-            for (String n : l) copyTree(new File(from, n), new File(to, n));
-            return;
-        }
-        try (InputStream in = new FileInputStream(from); FileOutputStream out = new FileOutputStream(to)) {
-            byte[] b = new byte[1 << 16];
-            int n;
-            while ((n = in.read(b)) > 0) out.write(b, 0, n);
-            out.getFD().sync();
-        }
-    }
+    static void copyTree(File from, File to) throws IOException { new CopyTree().refuseLinks().strictList().sync().copy(from, to); }   // a link is refused
 
     private static void writeSynced(File f, byte[] data) throws IOException {
         try (FileOutputStream out = new FileOutputStream(f)) {
