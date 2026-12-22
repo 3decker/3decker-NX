@@ -16,7 +16,7 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 REPO = Path(__file__).resolve().parents[2]
 CTL = REPO / 'android/app/src/main/java/dev/peanuts/ctl'
 SRC = [CTL / n for n in ('Request.java', 'Settings.java', 'Result.java', 'Json.java', 'ExitRecord.java', 'GameLive.java', 'PcLink.java')] + \
-      [REPO / 'android/app/src/main/java/dev/nxnative/android' / n for n in ('SettingKeys.java', 'FrameCap.java', 'Upscalers.java')]   # the registry, the cap model and the Upscaler table ctl's lists come from
+      [REPO / 'android/app/src/main/java/dev/nxnative/android' / n for n in ('SettingKeys.java', 'FrameCap.java', 'Upscalers.java', 'DisplayMode.java')]   # the registry, the cap model and the Upscaler table ctl's lists come from
 TITLE = '0100F2C0115B6000'
 
 RUNNER = r'''package dev.peanuts.ctl;
@@ -414,10 +414,10 @@ class CtlTest(unittest.TestCase):
                          ['ok menu_layout false %d next_start' % i for i in (0, 1, 2)])   # PeanutsPrefs.LAYOUT_TWO, LAYOUT_RIGHT, LAYOUT_BOTTOM
         self.assertEqual(self.set('menu_layout', 'right', own=True), 'bad bad_args')   # every game's only
         self.assertEqual(self.set('menu_layout', 'default'), 'bad bad_value')
-        self.assertEqual([self.set('display', v, own=True) for v in ('fit', 'stretch', 'fill', 'default')],
-                         ['ok display true %d next_start' % i for i in (0, 1, 2, 0)])   # default is Fit (GameSettings.setDisplay's 0)
+        self.assertEqual([self.set('display', v, own=True) for v in ('fit', 'stretch', 'fill', 'zoom', 'default')],
+                         ['ok display true %d next_start' % i for i in (0, 1, 2, 3, 0)])   # default is Fit (GameSettings.setDisplay's 0); 3DECKER-NX: zoom is DisplayMode.ZOOM
         self.assertEqual(self.set('display', 'fit'), 'bad bad_args')   # one game's only
-        self.assertEqual(self.set('display', 'zoom', own=True), 'bad bad_value')
+        self.assertEqual(self.set('display', 'zoomed', own=True), 'bad bad_value')
 
     def test_set_wiring(self):
         """What Ctl.set and Up do with the new keys, read from the source: the setters the launcher's rows use, Fill only for a game that has it, hold60 only where
@@ -441,7 +441,7 @@ class CtlTest(unittest.TestCase):
         self.assertIn('static void setDisplay(android.content.Context a, String id, int w) { storeDisplay(a, id, w, filling(a, id)); }', gs)
         self.assertIn('static void setDisplay(android.content.Context a, Game g, int w) { storeDisplay(a, g.titleId, w, filling(a, g)); }', gs)
         helper = gs[gs.index('private static void storeDisplay('):]; helper = helper[:helper.index('\n    }')]
-        for part in ('Prefs.stretch(a, id, w == 1)', 'Prefs.aspect(a, id, ScreenShape.CHOICE)', 'wasFilling', 'Prefs.aspect(a, id, null)'):
+        for part in ('Prefs.stretch(a, id, DisplayMode.stretchFor(w))', 'DisplayMode.zoomPctFor(w, ', 'Prefs.aspect(a, id, ScreenShape.CHOICE)', 'wasFilling', 'Prefs.aspect(a, id, null)'):
             self.assertIn(part, helper)
 
     # ---- game, the running game's live controls (GameLive) ----

@@ -295,10 +295,7 @@ final class Up {
             case "bottom_screen_games":
                 return !dev.peanuts.PeanutsPrefs.bottomScreenInGames(c) ? "android" : dev.peanuts.PeanutsPrefs.bottomScreenGamesPage(c);
             case "menu_layout": return Settings.MENU_LAYOUTS.get(dev.peanuts.PeanutsPrefs.menuLayout(c));   // the newer of the launcher's pick and the menu's own Layout
-            case "display": {
-                String l = str(GameSettings.displayLabel(c, titleId));
-                return l.startsWith("Fill") ? "fill" : l.startsWith("Stretch") ? "stretch" : "fit";
-            }
+            case "display": return Settings.DISPLAYS.get(GameSettings.display(c, titleId));   // 3DECKER-NX: the choice, not its label's English start (Zoom to fill read as fit)
             default: return null;
         }
     }

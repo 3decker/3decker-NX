@@ -784,19 +784,25 @@ public final class GameSettings {
             return null;   // no pack yet, or not readable: Fill is offered as the profile has it
         }
     }
-    public static String displayLabel(android.content.Context a, String id) { return filling(a, id) ? "Fill the screen" : zoomed(a, id) ? zoomLabel(a, id) : Prefs.DISPLAY_NAMES[Prefs.stretch(a, id) ? 1 : 0]; }
-    static String displayLabel(android.content.Context a, Game g) { return filling(a, g) ? "Fill the screen" : zoomed(a, g.titleId) ? zoomLabel(a, g.titleId) : Prefs.DISPLAY_NAMES[Prefs.stretch(a, g.titleId) ? 1 : 0]; }
+    public static String displayLabel(android.content.Context a, String id) { return displayLabel(a, id, display(a, id)); }
+    static String displayLabel(android.content.Context a, Game g) { return displayLabel(a, g.titleId, display(a, g)); }
+    // 3DECKER-NX: the choice from the stored keys in one place (DisplayMode), the label from the choice
+    private static String displayLabel(android.content.Context a, String id, int choice) {
+        return choice == DisplayMode.FILL ? "Fill the screen" : choice == DisplayMode.ZOOM ? zoomLabel(a, id) : Prefs.DISPLAY_NAMES[choice == DisplayMode.STRETCH ? 1 : 0];
+    }
+    /** 3DECKER-NX: the game's Display choice (DisplayMode): the list's checked item, the row's value and adb's get display */
+    public static int display(android.content.Context a, String id) { return Prefs.display(a, id, filling(a, id)); }
+    static int display(android.content.Context a, Game g) { return Prefs.display(a, g.titleId, filling(a, g)); }   // Fill as the opened card has it (#701 review)
     // PEANUTS: Display › Zoom to fill (DM_VK_ZOOM), any game: as Stretch and Fill leave it, it shows only while neither is chosen
     static String zoomLabel(android.content.Context a, String id) { int p = Prefs.zoomPct(a, id); return "Zoom to fill" + (p < 100 ? " (" + p + " %)" : ""); }   // PEANUTS: the in-game panel's strength
-    static boolean zoomed(android.content.Context a, String id) { return Prefs.zoom(a, id) && !Prefs.stretch(a, id); }
-    static final int DISPLAY_ZOOM = 3;
+    static boolean zoomed(android.content.Context a, String id) { return Prefs.display(a, id, false) == DisplayMode.ZOOM; }
     /** Display's choice w: 0 Fit, 1 Stretch, 2 Fill (a fillable game only). The dialog below and the adb control's set display (dev.peanuts.ctl.Up) both store it here */
     public static void setDisplay(android.content.Context a, String id, int w) { storeDisplay(a, id, w, filling(a, id)); }
     static void setDisplay(android.content.Context a, Game g, int w) { storeDisplay(a, g.titleId, w, filling(a, g)); }   // the dialog's: Fill as the opened card has it (#701 review)
     private static void storeDisplay(android.content.Context a, String id, int w, boolean wasFilling) {
-        Prefs.stretch(a, id, w == 1);
-        Prefs.zoom(a, id, w == DISPLAY_ZOOM);   // PEANUTS: Zoom to fill
-        if (w == 2) Prefs.aspect(a, id, ScreenShape.CHOICE);   // Fill
+        Prefs.stretch(a, id, DisplayMode.stretchFor(w));
+        Prefs.zoomPct(a, id, DisplayMode.zoomPctFor(w, Prefs.zoomPct(a, id)));   // PEANUTS: Zoom to fill (3DECKER-NX: DisplayMode keeps a strength chosen before)
+        if (w == DisplayMode.FILL) Prefs.aspect(a, id, ScreenShape.CHOICE);   // Fill
         else if (wasFilling) Prefs.aspect(a, id, null);   // Fit or Stretch after Fill: the game as shipped again
     }
     // PEANUTS end
@@ -807,7 +813,7 @@ public final class GameSettings {
         String[] labels = {Prefs.DISPLAY_NAMES[0], Prefs.DISPLAY_NAMES[1], fill ? FILL_NAME + (guess ? ". Untested on this game: it may look wrong or not start; pick Fit to go back" : "") : why, Prefs.ZOOM_NAME};   // PEANUTS: Zoom to fill
         // where Fill is not offered, its line is greyed and can be neither picked nor focused (capItems, as Frame rate cap's)
         android.widget.ListAdapter names = capItems(a, labels, new boolean[] {true, true, fill, true});
-        new dev.peanuts.ui.Sheet(a).setTitle("Display: " + g.name).setSingleChoiceItems(names, filling(a, g) ? 2 : zoomed(a, g.titleId) ? DISPLAY_ZOOM : Prefs.stretch(a, g.titleId) ? 1 : 0, (x, w) -> {   // PEANUTS: names, Fill (the opened card's, #701 review), Zoom
+        new dev.peanuts.ui.Sheet(a).setTitle("Display: " + g.name).setSingleChoiceItems(names, display(a, g), (x, w) -> {   // PEANUTS: names, Fill (the opened card's, #701 review), Zoom
             setDisplay(a, g, w);   // PEANUTS: setDisplay (Fill)
             x.dismiss();
             done.run();

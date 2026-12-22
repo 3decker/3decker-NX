@@ -90,7 +90,8 @@ class FillOpenedCard(unittest.TestCase):   # PEANUTS: #701 review: the Display d
         s = SETTINGS.read_text(encoding='utf-8')
         dialog = s[s.index('private static void display(MainActivity a, Game g, Runnable done) {'):]
         dialog = dialog[:dialog.index('\n    }\n')]
-        self.assertIn('filling(a, g) ? 2', dialog, "the checked item: the opened card's Fill")
+        self.assertIn('setSingleChoiceItems(names, display(a, g),', dialog, "the checked item: the opened card's Fill")
+        self.assertIn('static int display(android.content.Context a, Game g) { return Prefs.display(a, g.titleId, filling(a, g)); }', s, "3DECKER-NX: display(a, g) reads the opened card's Fill (DisplayMode)")
         self.assertIn('setDisplay(a, g, w)', dialog, "the choice stored and a stored Fill cleared as the opened card has it")
         self.assertNotIn('g.titleId) ? 2', dialog)
         self.assertIn('.value(displayLabel(a, g))', s, "the Display row's value: the opened card's")

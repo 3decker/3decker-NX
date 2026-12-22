@@ -937,8 +937,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         env.add("DM_MOTION_SENS=" + Prefs.motionFactor(this, id));
         String motionInvert = Prefs.motionInvertSpec(this, id);   // 3DECKER-NX: Game settings › Controls › Invert motion (hle_hid.c)
         if (!motionInvert.isEmpty()) env.add("DM_MOTION_INVERT=" + motionInvert);   // Game settings › Controls › Motion sensitivity (the phone's gyro, 50 % unless the player chose; env.txt lines come later and win)
-        if (Prefs.stretch(this, id)) env.add("DM_VK_STRETCH=1");   // Game settings › Display › Stretch to screen (or the in-game panel's Picture rows)
-        else if (Prefs.zoom(this, id)) env.add("DM_VK_ZOOM=" + Prefs.zoomPct(this, id));   // PEANUTS: Game settings › Display › Zoom to fill, at its strength (the in-game panel's Zoom slider)
+        int shown = DisplayMode.atStart(Prefs.stretch(this, id), Prefs.zoomPct(this, id));   // 3DECKER-NX: one mapping of the stored keys (DisplayMode)
+        if (shown == DisplayMode.STRETCH) env.add("DM_VK_STRETCH=1");   // Game settings › Display › Stretch to screen (or the in-game panel's Picture rows)
+        else if (shown == DisplayMode.ZOOM) env.add("DM_VK_ZOOM=" + Prefs.zoomPct(this, id));   // PEANUTS: Game settings › Display › Zoom to fill, at its strength (the in-game panel's Zoom slider)
         String aspect = Prefs.aspect(this, id), variant = aspect == null || Profile.of(id) == null ? null : Profile.of(id).aspectVariant(aspect);
         // PEANUTS: aspect_plan rows (aspect_plan.h) are exact-build: pass them, and a shape, only for a main build they name
         boolean aspectPlanOk = prof == null || prof.aspectPlanMatches(BuildCheck.builds(pack).get("main"));

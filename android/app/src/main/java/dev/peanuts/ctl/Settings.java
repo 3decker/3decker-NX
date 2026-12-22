@@ -17,7 +17,7 @@ public final class Settings {
     public static final List<String> KEYS = dev.nxnative.android.SettingKeys.ctlKeys();   // 3DECKER-NX: the registry's ctl column, in its order
     static final List<String> GAMES_PAGES = Arrays.asList("android", "stats", "cover");   // Settings > Library > Games without a companion, in its order
     static final List<String> MENU_LAYOUTS = Arrays.asList("two", "right", "bottom");   // PeanutsPrefs.LAYOUT_TWO, LAYOUT_RIGHT, LAYOUT_BOTTOM, in that order
-    static final List<String> DISPLAYS = Arrays.asList("fit", "stretch", "fill");   // Game settings > Display, in its order (GameSettings.setDisplay)
+    static final List<String> DISPLAYS = dev.nxnative.android.DisplayMode.NAMES;   // 3DECKER-NX: Game settings > Display, in its order: fit, stretch, fill, zoom (DisplayMode)
     static final List<String> UPSCALERS = Arrays.asList(dev.nxnative.android.Upscalers.WORDS);   // 3DECKER-NX: the launcher's Upscaler list, from its one table
     static final String[] SCALES = {"0.5", "0.75", "1", "1.25", "1.5", "2"};
     static final int[] QUARTERS = {2, 3, 4, 5, 6, 8};
@@ -115,7 +115,7 @@ public final class Settings {
                 if (i < 0) throw bad(k, String.join(", ", MENU_LAYOUTS), v);
                 return new Change(k, false, i, "next_start");
             }
-            case "display": {   // one game's only (GameSettings.setDisplay): 0 Fit, 1 Stretch, 2 Fill; default is Fit
+            case "display": {   // one game's only (GameSettings.setDisplay): 0 Fit, 1 Stretch, 2 Fill, 3 Zoom to fill; default is Fit
                 if (!perGame) throw new Request.Bad("bad_args", k + " is one game's setting: give a title_id");
                 int i = dflt ? 0 : DISPLAYS.indexOf(v);
                 if (i < 0) throw bad(k, String.join(", ", DISPLAYS) + " or default", v);
