@@ -1,12 +1,12 @@
 # 3decker-NX: estado y roadmap
 
-Escrito el 2026-12-20, después de publicar la 1.5.5.
+Escrito el 2026-12-20, después de publicar la 1.5.5; versión pública al día el 2026-12-21 (1.6.0).
 
 Meta del dueño: **no gastar dinero y mantener buena calidad**. Si algo de pago fuera mucho mejor, se usa primero su alternativa gratis.
 
 ## 1. Dónde estamos
 
-- **Versión pública:** 1.5.5 (2026-12-20), en 3 APK: normal, Legacy y Mali.
+- **Versión pública:** 1.6.0 (2026-12-21), en 3 APK: normal, Legacy y Mali.
   - Consolas: Switch 1, Switch 2, GameCube/Wii, Wii U, 3DS, y N64/SNES vía NSO.
   - La 1.5.4 tuvo 181 descargas. El repositorio público tiene 10 estrellas.
 - **Comunidad:**

@@ -24,3 +24,4 @@ Building, testing and changing the app, its games and its kits. How a change get
 | [android/NUP.md](android/NUP.md) | Playing and building straight from one `.nup` file |
 | [android/PORTING.md](android/PORTING.md) | The host's Android port: what is Apple-bound and what replaces it |
 | [android/FRONTENDS.md](android/FRONTENDS.md) | Starting a game from an emulator frontend |
+| [android/TEST-LAB.md](android/TEST-LAB.md) | Firebase Test Lab: the graphics self-test on other phones, free |

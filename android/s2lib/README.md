@@ -3,6 +3,9 @@
 3decker-NX runs Switch 1 games with its own engine and Switch 2 games with Asterwake's (GPL-3.0, github.com/Link-248/asterwake,
 version 1.3.4, its source in `s2/`). Home's **Switch 2** button opens Asterwake's launcher, which runs inside the same app.
 
+`s2/README.md` is Asterwake's own README as tagged v1.3.4 (byte-identical to `asterwake-v1.3.4:README.md`); its download link still
+names 1.3.1 because upstream had not updated it at that tag. The vendored source is 1.3.4 (import commit 13585b3a0).
+
 ## How the two stay apart
 
 | What | Switch 1 (3decker-NX) | Switch 2 (Asterwake) |
