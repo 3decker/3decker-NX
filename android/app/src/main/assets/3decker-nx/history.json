@@ -2111,6 +2111,26 @@
    "area": "app"
   },
   {
+   "id": "1.6.4-app-mali-google-pixel",
+   "version": "1.6.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La versión Mali ahora también es para teléfonos Google Pixel: en los Pixel 6 a 9 (GPU Mali de Tensor) y en los Pixel 10 y 11 (GPU PowerVR) usa el driver del teléfono, sin mapas de memoria fijos, y las texturas que esa GPU no lee se convierten. La versión estándar avisa una vez que la Mali es la indicada para esos teléfonos. Todavía no se ha probado en un Pixel.",
+    "pt": "A versão Mali agora também é para celulares Google Pixel: nos Pixel 6 a 9 (GPU Mali do Tensor) e nos Pixel 10 e 11 (GPU PowerVR) ela usa o driver do celular, sem mapas de memória fixos, e as texturas que essa GPU não lê são convertidas. A versão padrão avisa uma vez que a Mali é a indicada para esses celulares. Ainda não foi testado em um Pixel.",
+    "en": "The Mali version is now also for Google Pixel phones: on the Pixel 6 to 9 (Tensor's Mali GPU) and the Pixel 10 and 11 (PowerVR GPU) it uses the phone's driver, without placed memory maps, and textures that GPU cannot read are converted. The standard version says once that the Mali one is meant for those phones. Not tested on a Pixel yet."
+   },
+   "area": "drivers",
+   "driver": "sistema"
+  },
+  {
    "id": "1.6.4-app-lista-juegos-compatibles",
    "version": "1.6.4",
    "date": "-",

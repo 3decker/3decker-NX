@@ -47,7 +47,7 @@ Every release has three APKs. They are the same app (`dev.threedecker.nx`); what
 |---|---|---|---|---|---|---|
 | `3decker-nx-<version>.apk` (standard) | a **Snapdragon** (Adreno GPU) with **Android 12 or later**; Switch games need Android 13 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `3decker-nx-legacy-<version>.apk` | a **Snapdragon** with **Android 10, 11 or 12**, or an older Snapdragon whose GPU has only Vulkan 1.1 or 1.2 | ✅ | ❌ | ✅ | ✅ on Android 11+ | ✅ |
-| `3decker-nx-mali-<version>.apk` | a **Mali or Immortalis GPU**: MediaTek Dimensity and Helio, Google Tensor, older Samsung Exynos | ✅ | ❌ | ✅ | ✅ on Android 11+ (slow on Mali) | ✅ (not yet tried on Mali) |
+| `3decker-nx-mali-<version>.apk` | a **Mali, Immortalis or PowerVR GPU**: MediaTek Dimensity and Helio, Google Pixel (Tensor's Mali in the Pixel 6 to 9, PowerVR in the Pixel 10 and 11; not yet tried on a Pixel), older Samsung Exynos | ✅ | ❌ | ✅ | ✅ on Android 11+ (slow on Mali) | ✅ (not yet tried on Mali) |
 
 **Not sure?** Look up your phone's chip ("Snapdragon", "Dimensity", "Tensor"…) in *Settings › About phone*, or in a free app like CPU-Z (its *SoC* tab shows the GPU). Snapdragon with a recent Android: the standard APK.
 

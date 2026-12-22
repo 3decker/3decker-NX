@@ -347,7 +347,7 @@ __attribute__((visibility("default"))) int nxhost_vk_readiness(char *buf, int n)
     for (uint32_t i = 0; i < mp.memoryTypeCount; i++)
         put(&o, "memory.type.%u=flags=%#x,heap=%u\n", i, mp.memoryTypes[i].propertyFlags, mp.memoryTypes[i].heapIndex);
     { const char *me = getenv("DM_VK_MALI_STAGING");
-      int ms = (me && *me) ? (atoi(me) > 0 || !strcmp(me, "true")) : (!placed_ok && !fd_alias && (drv_id == VK_DRIVER_ID_ARM_PROPRIETARY || drv_id == VK_DRIVER_ID_MESA_PANVK));
+      int ms = (me && *me) ? (atoi(me) > 0 || !strcmp(me, "true")) : (!placed_ok && !fd_alias);   // 3DECKER-NX: any driver, as vka_dev.c
       put(&o, "memory.maliStaging=%d\n", ms ? 1 : 0); }
     { int has_tl = v12 ? (f12.timelineSemaphore != 0) : (tl12_ext && ftl12.timelineSemaphore);
       int has_eds = v13 || (eds1_ext && feds1.extendedDynamicState && eds2_ext && feds2.extendedDynamicState2);

@@ -471,10 +471,14 @@ static int init_once(void) {
     }
     { const char *mali_env = getenv("DM_VK_MALI_STAGING");
       if (mali_env && *mali_env) V.mali_staging = atoi(mali_env) > 0 || !strcmp(mali_env, "true");
-      else V.mali_staging = (!V.placed && !V.fd_alias && (pdr0.driverID == VK_DRIVER_ID_ARM_PROPRIETARY || pdr0.driverID == VK_DRIVER_ID_MESA_PANVK));
-      if (V.mali_staging) VLOG("Mali shadow/staging buffer mode enabled (%s)", (mali_env && *mali_env) ? "DM_VK_MALI_STAGING=1" : pdr0.driverID == VK_DRIVER_ID_MESA_PANVK ? "fallback for PanVK without placed/fd_alias" : "default for ARM Mali");
+      // 3DECKER-NX: on any driver without placed maps or the exported alias, not only Arm's and PanVK (a PowerVR, as in the Google Pixel 10, has no placed maps):
+      // without one of the three the GPU sees no guest memory and nothing is drawn, so the copy mode is the only way to a picture there
+      else V.mali_staging = (!V.placed && !V.fd_alias);
+      if (V.mali_staging) VLOG("Mali shadow/staging buffer mode enabled (%s)", (mali_env && *mali_env) ? "DM_VK_MALI_STAGING=1" : pdr0.driverID == VK_DRIVER_ID_MESA_PANVK ? "fallback for PanVK without placed/fd_alias"
+                               : pdr0.driverID == VK_DRIVER_ID_ARM_PROPRIETARY ? "default for ARM Mali" : "fallback for a non-Arm driver without placed/fd_alias");
       if (f2.features.robustBufferAccess) VLOG("Mali robustBufferAccess enabled (DM_VK_MALI_ROBUST_ACCESS=1)"); }
     V.astc_ldr = f2.features.textureCompressionASTC_LDR ? 1 : 0;
+    V.bc_native = f2.features.textureCompressionBC ? 1 : 0;   // 3DECKER-NX: vka_bc_emulate
     V.astc_caps = 0;
     if (V.astc_ldr && vk.vkGetPhysicalDeviceFormatProperties && vk.vkGetPhysicalDeviceImageFormatProperties) {
         static const struct { uint32_t bit; VkFormat u, s; } k_astc[3] = {
@@ -773,8 +777,8 @@ static int init_once(void) {
         extern int vka_astc_gpu_supported(void);
         extern int vka_classic_rp(void);
         int astc_avail = vka_astc_gpu_supported();
-        int astc_active = (eff_tex == 1 && astc_avail && (V.mali_staging || V.drv.is_arm_gpu));
-        const char *astc_fb = (eff_tex <= 0) ? "off" : (!V.mali_staging && !V.drv.is_arm_gpu) ? "not_mali" : !V.astc_ldr ? "no_astc_ldr" : !(V.astc_caps & VKA_ASTC_4X4) ? "no_astc_4x4" : !V.push_desc ? "no_push_desc" : (eff_tex > 1) ? "unsupported_block_size" : "none";
+        int astc_active = (eff_tex == 1 && astc_avail && vka_bc_emulate());
+        const char *astc_fb = (eff_tex <= 0) ? "off" : !vka_bc_emulate() ? "not_mali" : !V.astc_ldr ? "no_astc_ldr" : !(V.astc_caps & VKA_ASTC_4X4) ? "no_astc_4x4" : !V.push_desc ? "no_push_desc" : (eff_tex > 1) ? "unsupported_block_size" : "none";
         int crp = vka_classic_rp();
         int conv_fb = crp && (!V.imageless || VKA_ENV("DM_VK_CONV_FB", 0));
         VLOG("[mali-diag] policy=%s (%s) req_pol=%d ovr_src=%s", k_pol_names[V.mali_policy], V.mali_policy_auto ? "auto" : "override", req_pol, ovr_src);
@@ -791,6 +795,13 @@ static int init_once(void) {
              V.astc_ldr, !!(V.astc_caps & VKA_ASTC_4X4), !!(V.astc_caps & VKA_ASTC_6X6), !!(V.astc_caps & VKA_ASTC_8X8),
              f12.shaderFloat16 ? 1 : 0, V.subgroup_size, V.subgroup_stages);
     }
+    // 3DECKER-NX: a GPU that is not Arm's in this engine (PowerVR in a Google Pixel 10 or 11, vendor 0x1010; an Adreno): the Arm-driver workarounds stay off (they key on
+    // Arm's driver ID), the memory and texture paths follow the features. One line says which paths it got, for a tester's log
+    if (!V.drv.is_arm_gpu)
+        VLOG("non-Arm GPU in the Mali engine: vendor %#x (%s), driver ID %d; paths: memory %s, BC textures %s, classic render passes %s, Arm workarounds off (robust access, kept RT views, no-AFBC, narrow RT)",
+             V.drv.vendor_id, V.drv.vendor_id == 0x1010 ? "Imagination PowerVR" : V.drv.vendor_id == 0x5143 ? "Qualcomm Adreno" : "other", V.drv.driver_id,
+             V.placed ? "placed maps" : V.fd_alias ? "exported alias (fd)" : V.mali_staging ? "copy mode (staging)" : "NONE (nothing drawn)",
+             vka_bc_emulate() ? "decoded (no textureCompressionBC)" : "native", vka_classic_rp() ? "on" : "off (dynamic rendering)");
     if (VKA_ENV("DM_VK_BC_GPU_TEST", 0)) {
         extern int vka_bc_gpu_selftest(void);
         vka_bc_gpu_selftest();

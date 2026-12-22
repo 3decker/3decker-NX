@@ -1151,7 +1151,7 @@ struct vka_narrowmod { struct vka_narrowmod *next; int variant; uint32_t u, s, n
 int vka_rt_narrow_on(void) {
     static int on = -1;
     if (on < 0 && V.dev) {
-        int def = (V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY || (V.mali_staging && !V.drv.is_panvk)) ? 1 : 0;
+        int def = (V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY || (V.mali_staging && V.drv.is_arm_gpu && !V.drv.is_panvk)) ? 1 : 0;   // 3DECKER-NX: Arm's saturation, not another GPU's copy mode
         on = VKA_ENV("DM_VK_RT_NARROW", def) != 0;
         if (on) VLOG("Mali: narrow 8/16-bit integer RT output wrapping enabled (DM_VK_RT_NARROW=1)");
     }

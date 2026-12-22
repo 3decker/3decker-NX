@@ -1077,7 +1077,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // PEANUTS: Android 12 (API 31/32): the app runs there, games need Android 13 (Readiness's android.sdk row fails only below 33): said plainly, in place of the rest
             boolean android12 = Build.VERSION.SDK_INT < 33 && Readiness.failed(fails, "android.sdk");
             if (android12) m.append(android12Note(custom));   // PEANUTS
-            else if (placed && dev.peanuts.ui.MaliDriver.arm(f)) m.append(dev.peanuts.ui.MaliDriver.advice(drv == null ? null : drv.label(), f));   // PEANUTS: on Mali a PanVK build with placed maps, never System (#262)
+            else if (placed && dev.peanuts.ui.MaliDriver.arm(f)) {
+                m.append(dev.peanuts.ui.MaliDriver.advice(drv == null ? null : drv.label(), f));   // PEANUTS: on Mali a PanVK build with placed maps, never System (#262)
+                if (!"mali".equals(BuildConfig.NX_FLAVOR)) m.append("\n\n").append(MALI_APK_NOTE);   // 3DECKER-NX: or the APK made for this GPU
+            }
+            else if (placed && drv == null && !custom && !"mali".equals(BuildConfig.NX_FLAVOR) && Readiness.maliApkFits(f))   // 3DECKER-NX: PowerVR (Google Pixel 10)
+                m.append(".\n\nThis GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. "
+                        + "The custom drivers the app can install are for Adreno GPUs only.\n\n").append(MALI_APK_NOTE);
             else if (placed && drv == null && !custom) m.append(".\n\nThis GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. "
                     + "The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.");
             else if (placed) m.append(".\n\nWith this GPU driver (").append(drv == null ? "System" : drv.label()).append(") nothing is drawn: the screen stays black while the game runs. ")
@@ -1089,6 +1095,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             start();
         }
     }
+
+    /** 3DECKER-NX: the start-up notice's line on a Mali or PowerVR GPU in an APK other than Mali (Readiness.maliApkFits) */
+    static final String MALI_APK_NOTE = "The Mali APK (3decker-nx-mali on the release page) is made for Mali and PowerVR GPUs and runs games without placed memory maps. "
+            + "Install it over this app: your games and saves stay.";
 
     // PEANUTS begin: Android 12's start-up notice (readinessDecide), after the "Missing: ..." list
     static String android12Note(boolean adreno) {

@@ -41,7 +41,7 @@ Además:
 |---|---|
 | `3decker-nx-<versión>.apk` | La normal: Snapdragon, Android 13+. Switch 1 **y** Switch 2. |
 | `3decker-nx-legacy-<versión>.apk` | Teléfonos Snapdragon con Android 10, 11 o 12. Solo Switch 1. |
-| `3decker-nx-mali-<versión>.apk` | Teléfonos con GPU Mali (MediaTek Dimensity, Exynos, Tensor). Solo Switch 1. |
+| `3decker-nx-mali-<versión>.apk` | Teléfonos con GPU Mali o PowerVR (MediaTek Dimensity, Exynos, Google Pixel: Tensor y Pixel 10). Solo Switch 1. |
 
 Si no sabes cuál, baja la normal. Si tu teléfono no la puede usar, la app te lo dice al abrir un juego.
 
