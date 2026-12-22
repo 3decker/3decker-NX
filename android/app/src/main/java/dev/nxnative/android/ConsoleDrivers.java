@@ -129,6 +129,7 @@ final class ConsoleDrivers {
     static void apply(Context c, String console) throws IOException {
         String pick = pick(c, console), applied = Prefs.of(c).getString(appliedKey(console), null);
         String todo = DriverStore.pending(pick, applied);
+        if (todo == null && WIIU.equals(console) && pick != null && restoreCemu(c, pick)) return;
         if (todo == null) {
             Log.i(TAG, "GPU driver for " + label(console) + ": " + (pick == null ? "set in " + emulator(console) : describe(c, pick) + " (applied earlier)"));
             return;
@@ -159,7 +160,9 @@ final class ConsoleDrivers {
                 if (xml == null || !xml.isFile()) { Log.i(TAG, "GPU driver for Wii U: Cemu has no settings.xml yet, the pick is applied at its next start"); return; }
                 String t = DriverStore.xmlSet(read(xml), "content", "custom_driver_path", driver == null ? "" : driver.getPath());
                 if (t == null) throw new IOException("Cemu's settings.xml has no <content>");
+                String prev = DriverStore.xmlGet(read(xml), "custom_driver_path");
                 write(xml, t);
+                Prefs.of(c).edit().putString(prevKey(), prev == null ? "" : prev).commit();
                 if (driver != null) how = ", Cemu reads it from the store";
                 break;
             }
@@ -167,6 +170,29 @@ final class ConsoleDrivers {
         }
         Prefs.of(c).edit().putString(appliedKey(console), todo).commit();
         Log.i(TAG, "GPU driver for " + label(console) + ": " + describe(c, driver == null ? SYSTEM : todo) + ", from the app's driver store" + how);
+    }
+
+    private static String prevKey() { return key(WIIU) + "_prev"; }
+
+    /**
+     * Cemu's menu process (:wiiu) keeps its settings in memory and writes the whole settings.xml when the player changes any of them there: one that was running
+     * when the pick was applied writes the value from before it back. At each Cemu start (the game's process :wiiu_emu included, before Cemu reads the file),
+     * a custom_driver_path equal to that earlier value (what the pick replaced) is taken as such a write and the pick is put back; any other value is a driver
+     * picked in Cemu's own screen and stays. True when it put the pick back
+     */
+    private static boolean restoreCemu(Context c, String pick) throws IOException {
+        String prev = Prefs.of(c).getString(prevKey(), null);
+        File xml = cemuSettings(c);
+        if (prev == null || xml == null || !xml.isFile()) return false;
+        String want = SYSTEM.equals(pick) || !DriverStore.isDriver(new File(GpuDriver.root(c), pick), META) ? "" : new File(GpuDriver.root(c), pick).getPath();
+        String text = read(xml), now = DriverStore.xmlGet(text, "custom_driver_path");
+        if (now == null) now = "";
+        if (now.equals(want) || !now.equals(prev)) return false;
+        String t = DriverStore.xmlSet(text, "content", "custom_driver_path", want);
+        if (t == null) return false;
+        write(xml, t);
+        Log.i(TAG, "GPU driver for Wii U: " + describe(c, pick) + " put back (Cemu's menu had written its earlier driver over it)");
+        return true;
     }
 
     private static String linked(int copied, File into) { return copied == 0 ? ", hard-linked into " + into : ", " + copied + " files copied into " + into + " (no hard link)"; }

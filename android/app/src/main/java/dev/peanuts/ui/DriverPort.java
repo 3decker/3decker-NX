@@ -29,6 +29,8 @@ final class DriverPort {
     /** An installed driver: its folder and its meta.json's facts; info is upstream's GpuDriver.Info for it */
     static final class Driver {
         final File dir; final String name, version, vendor, author, description; final boolean recommended; final Object info;
+        /** 3DECKER-NX: a build the Switch 2 side carries and installed in the shared store (its ThorProfile's .bundled stamp) */
+        final boolean bundledS2;
         Driver(Object info) throws ReflectiveOperationException {
             this.info = info;
             dir = (File) get(info, "dir");
@@ -37,6 +39,7 @@ final class DriverPort {
             JSONObject m = meta(dir);
             author = m == null ? "" : m.optString("author", "").trim();
             description = m == null ? "" : m.optString("description", "").trim();
+            bundledS2 = new File(dir, ".bundled").isFile();
         }
     }
 

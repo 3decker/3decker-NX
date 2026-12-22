@@ -127,6 +127,10 @@ def convert_java(t, names, fname):
         old = 'static File root(Context c) { return new File(S2Dirs.getFilesDir(c), "gpu_drivers"); }'
         if old not in t: fail('GpuDriver.java: no root(Context) line')
         t = t.replace(old, 'static File root(Context c) { return S2Dirs.gpuDrivers(c); }', 1)
+    if fname == 'ThorProfile.java':   # the shared store: a retired bundled build stays while any console picks it (3decker-NX's own picks too, S2DriverKeep)
+        old = 'java.util.Set<Object> keep = new java.util.HashSet<>(Prefs.of(c).getAll().values());'
+        if old not in t: fail('ThorProfile.java: no dropRetired keep line')
+        t = t.replace(old, old + '\n        keep.addAll(S2DriverKeep.picks(Prefs.of(c).getAll(), c.getSharedPreferences("launcher", android.content.Context.MODE_MULTI_PROCESS).getAll()));', 1)
     if fname == 'DriverZip.java':   # in the shared store its unfinished installs have names of their own: neither side's clean-up (recover) takes the other's
         old = 'static final String INSTALLING = ".installing", REPLACED = ".replaced-";'
         if old not in t: fail('DriverZip.java: no INSTALLING / REPLACED line')
@@ -184,6 +188,30 @@ public final class NxApp {
 
     /** Asterwake's own day / night choice is not applied: 3decker-NX's theme decides for the whole app */
     static void applyTheme(android.content.Context c) {}
+}
+'''
+
+S2DRIVERKEEP = '''package dev.nxnative.android.s2;
+
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/** 3DECKER-NX: the driver folders any console picks, from the settings files given (its own s2_launcher, 3decker-NX's launcher: Switch 1's app-wide and per-game
+ *  picks and ConsoleDrivers' GameCube / Wii, Wii U and 3DS picks): every text value, as ThorProfile.dropRetired already keeps its own. No Android classes
+ *  (dm/tools/tests/test_android_s2_driver_keep.py runs it on the JVM) */
+public final class S2DriverKeep {
+    private S2DriverKeep() {}
+
+    @SafeVarargs
+    public static Set<Object> picks(Map<String, ?>... files) {
+        Set<Object> out = new HashSet<>();
+        for (Map<String, ?> f : files) {
+            if (f == null) continue;
+            for (Object v : f.values()) if (v instanceof String && !((String) v).isEmpty()) out.add(v);
+        }
+        return out;
+    }
 }
 '''
 
@@ -257,6 +285,7 @@ def main():
             dst.write_text(convert_java(f.read_text(encoding='utf-8'), names, f.name), encoding='utf-8'); n += 1
     (jout / 'NxApp.java').write_text(NXAPP, encoding='utf-8')
     (jout / 'S2Dirs.java').write_text(S2DIRS, encoding='utf-8')
+    (jout / 'S2DriverKeep.java').write_text(S2DRIVERKEEP, encoding='utf-8')
     b = bc.read_text(encoding='utf-8')
     b = re.sub(r'^package dev\.nxnative\.android;', 'package dev.nxnative.android.s2;', b, flags=re.M)
     # the package is 3decker-NX's, whichever build: read from this process's name ("<package>" or "<package>:<process>"), never Asterwake's own

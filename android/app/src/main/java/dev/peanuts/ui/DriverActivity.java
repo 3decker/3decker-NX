@@ -397,6 +397,7 @@ public final class DriverActivity extends Activity {
         if (!d.author.isEmpty()) s.append(s.length() > 0 ? ", by " : "By ").append(d.author);
         if (s.length() > 0) s.append('.');
         if (d.recommended) s.append(s.length() > 0 ? " " : "").append("Recommended for this phone.");
+        if (d.bundledS2) s.append(s.length() > 0 ? "\n" : "").append("Bundled for Switch 2: the app installs it for Switch 2 games.");   // 3DECKER-NX: the shared store
         return s.toString();
     }
 
