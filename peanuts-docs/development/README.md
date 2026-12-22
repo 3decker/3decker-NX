@@ -5,6 +5,7 @@ Building, testing and changing the app, its games and its kits. How a change get
 | Page | Covers |
 |---|---|
 | [NEW-GAME.md](NEW-GAME.md) | A Switch 1 game with no profile yet: from the survey to a profile that builds and plays |
+| [PROFILES-NOT-PORTED.md](PROFILES-NOT-PORTED.md) | The profiles other forks have and this app does not, and what each needs |
 | [FPS-METHODS.md](FPS-METHODS.md) | The methods games with FPS support use, and which profile rows each takes |
 | [BUILD-KITS.md](BUILD-KITS.md) | Build kits and mod kits: what a kit holds, its versions, signing, and making and checking kits |
 | [BUILDER.md](BUILDER.md) | Building a game on a computer: Peanuts Native Builder on Windows, the script on macOS and Linux |
