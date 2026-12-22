@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Debajo del título de Home se ve la versión de forma corta, por ejemplo «Switch 1 · v1.6.1», también en las versiones Legacy y Mali.
+pt	Abaixo do título do Início aparece a versão de forma curta, por exemplo «Switch 1 · v1.6.1», também nas versões Legacy e Mali.
+en	Under Home's title the version shows in short, for example "Switch 1 · v1.6.1", in the Legacy and Mali versions too.
+source	MainActivity header: Prefs.homeVersion

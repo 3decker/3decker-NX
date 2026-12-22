@@ -811,6 +811,13 @@ public final class Prefs {
         return Signer.buildId(false, BuildConfig.VERSION_NAME, BuildConfig.NX_COMMIT, BuildConfig.NX_DIRTY, BuildConfig.NX_BRANCH);
     }
 
+    /** Home's line under its title: "v1.6.0" in a release, "v1.6.1 test" in the test app (the player sees which version they have at a glance);
+     *  other builds keep the build identifier ({@link #buildId}). Every flavor shows it after "Switch 1 · " (MainActivity) */
+    public static String homeVersion() {
+        if (BuildConfig.NX_PEANUTS_ID.isEmpty()) return buildId();
+        return "v" + BuildConfig.VERSION_NAME + (BuildConfig.NX_TEST ? " test" : "");
+    }
+
     private static String buildTag() {
         if (!BuildConfig.NX_PEANUTS_ID.isEmpty()) return BuildConfig.NX_PEANUTS_ID;   // PEANUTS: the identifier is the whole tag (it names the app)
         return Signer.buildTag(false, buildId());
