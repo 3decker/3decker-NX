@@ -12,7 +12,7 @@ import dev.peanuts.ui.Lang;
 final class ConsoleIntro {
     private ConsoleIntro() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2";
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba";
 
     static String title(String key, boolean es) {
         switch (key) {
@@ -20,6 +20,7 @@ final class ConsoleIntro {
             case SWITCH2: return "Switch 2";
             case GC: return "GameCube / Wii";
             case WIIU: return "Wii U";
+            case GBA: return "Game Boy";
             default: return "Nintendo 3DS";
         }
     }
@@ -44,9 +45,24 @@ final class ConsoleIntro {
         return head + "\n\n" + files + "\n\n" + update + "\n\n" + own;
     }
 
+    /** 3DECKER-NX: Game Boy, Game Boy Color and Game Boy Advance: the app's own screen, so the page says where its folder and saves are */
+    static String gbaText(boolean es) {
+        return es ? "Los juegos de Game Boy, Game Boy Color y Game Boy Advance se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en .gb, .gbc y .gba, o uno dentro de un .zip. No hace falta BIOS; si tienes la de tu propia consola, ponla en la carpeta gba/system de la app (gba_bios.bin)."
+                + "\n\nLas partidas se guardan solas en la carpeta gba/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : "Game Boy, Game Boy Color and Game Boy Advance games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads .gb, .gbc and .gba games, or one inside a .zip. No BIOS is needed; if you have your own console's, put it in the app's gba/system folder (gba_bios.bin)."
+                + "\n\nGames save by themselves in the app's gba/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
+    }
+
     /** The page's words (pure, for the JVM test) */
     static String text(String key, boolean es) {
         if (SWITCH.equals(key) || SWITCH2.equals(key)) return switchText(SWITCH2.equals(key), es);
+        if (GBA.equals(key)) return gbaText(es);
         String files, add, extra = "";
         switch (key) {
             case GC:
@@ -80,6 +96,7 @@ final class ConsoleIntro {
         if (Gc.present()) keys.add(GC);
         if (WiiU.present()) keys.add(WIIU);
         if (N3ds.present()) keys.add(N3DS);
+        if (Gba.present()) keys.add(GBA);
         String[] names = new String[keys.size()];
         for (int i = 0; i < names.length; i++) names[i] = SWITCH.equals(keys.get(i)) ? "Switch 1" : title(keys.get(i), es);
         new dev.peanuts.ui.Sheet(a).setTitle(es ? "Archivos de cada consola" : "Files each console reads")

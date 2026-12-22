@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 3DECKER-NX: All consoles' accessibility actions, Next console and Previous console (AllGamesActivity.swipeActions) -->
+    <item name="all_games_next_console" type="id" />
+    <item name="all_games_previous_console" type="id" />
+</resources>

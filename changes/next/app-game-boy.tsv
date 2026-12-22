@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Nuevo: juegos de Game Boy, Game Boy Color y Game Boy Advance. Agrega tu carpeta de juegos (.gb, .gbc, .gba o uno dentro de un .zip) en Todas las consolas y juega con botones en pantalla o con un mando; la partida se guarda sola y el menú del juego guarda y carga un estado.
+pt	Novo: jogos de Game Boy, Game Boy Color e Game Boy Advance. Adicione a sua pasta de jogos (.gb, .gbc, .gba ou um dentro de um .zip) em Todos os consoles e jogue com botões na tela ou com um controle; o progresso salva sozinho e o menu do jogo salva e carrega um estado.
+en	New: Game Boy, Game Boy Color and Game Boy Advance games. Add your games folder (.gb, .gbc, .gba or one inside a .zip) in All consoles and play with on-screen buttons or a controller; the game saves by itself and the game's menu saves and loads a state.
+source	android/gbalib (mGBA 0.10.5 libretro core, LibretroDroid 0.14.0, RadialGamePad 2.0.0, built from source by build_gba.ps1); Gba, GbaActivity (:retro), OtherGames.GBA, GameArt.gbaPicture
