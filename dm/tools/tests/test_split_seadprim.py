@@ -2,7 +2,10 @@
 System/PrimitiveRenderer/primitive_drawer_nvn_shader.bin). Without it the game's filled rectangles are missing: coins keep every frame drawn before, window panels lose their shape."""
 import os, struct, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../gfx/tools'))
+_had = os.environ.get('DM_GAME'); os.environ['DM_GAME'] = '0100EA80032EA000'   # shader_split loads a profile at import (New Super Mario Bros. U Deluxe's); other tests expect no default game
 import shader_split as ss
+if _had is None: del os.environ['DM_GAME']
+else: os.environ['DM_GAME'] = _had
 
 
 def ctl(n, code):
