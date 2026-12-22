@@ -53,6 +53,13 @@ class Static(unittest.TestCase):
         self.assertIn('PROCESS = ":retro"', read(NX / 'Gba.java'))
         self.assertIn('gameboy\tall\tlibmgba_libretro_android.so', read(REPO / 'tools/release/expected_libs.tsv'))
         self.assertIn('gameboy\tall\tliblibretrodroid.so', read(REPO / 'tools/release/expected_libs.tsv'))
+        # the LibretroDroid GB and DS games run on is guarded like n64lib's: no SRAM or state read once the core is gone
+        self.assertIn("'patches\\libretrodroid-sram-guard.patch'", read(REPO / 'android/gbalib/build_gba.ps1'))
+        guard = read(REPO / 'android/gbalib/patches/libretrodroid-sram-guard.patch')
+        self.assertEqual(guard.count('if (!core)'), 4)
+        n64 = read(REPO / 'android/n64lib/patches/libretrodroid-vulkan.patch')
+        for line in [l for l in guard.split('\n') if l.startswith('+') and not l.startswith('+++')]:
+            self.assertIn(line, n64)
         self.assertIn("android\\gbalib\\gba-mgba.aar", read(REPO / 'tools/release/release.ps1'))
         self.assertIn('Gba.SCREEN', read(NX / 'AllGamesPlay.java'))
         about = read(SRC / 'main/java/dev/peanuts/ui/AboutData.java')

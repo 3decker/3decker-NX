@@ -1,0 +1,48 @@
+diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
+index 60640c4..a54577d 100644
+--- a/libretrodroid/src/main/cpp/libretrodroid.cpp
++++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
+@@ -146,12 +146,16 @@ void LibretroDroid::setControllerType(unsigned int port, unsigned int type) {
+ 
+ bool LibretroDroid::unserializeState(int8_t *data, size_t size) {
+     std::lock_guard<std::mutex> lock(coreLock);
++    // 3DECKER-NX: called after destroy() (the activity's last SRAM save) the core is gone
++    if (!core) return false;
+ 
+     return core->retro_unserialize(data, size);
+ }
+ 
+ JNIEXPORT jboolean JNICALL LibretroDroid::unserializeSRAM(int8_t* data, size_t size) {
+     std::lock_guard<std::mutex> lock(coreLock);
++    // 3DECKER-NX: called after destroy() (the activity's last SRAM save) the core is gone
++    if (!core) return false;
+ 
+     size_t sramSize = core->retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
+     void *sramState = core->retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
+@@ -174,9 +178,16 @@ JNIEXPORT jboolean JNICALL LibretroDroid::unserializeSRAM(int8_t* data, size_t s
+ std::pair<int8_t*, size_t> LibretroDroid::serializeSRAM() {
+     std::lock_guard<std::mutex> lock(coreLock);
+ 
++    // 3DECKER-NX: called after destroy() (the activity's last SRAM save) the core is gone
++    if (!core) {
++        LOGE("Cannot save SRAM: the core is not loaded");
++        return std::pair(new int8_t[0], (size_t) 0);
++    }
+     size_t size = core->retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
++    void *sram = core->retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
++    if (sram == nullptr) size = 0;
+     auto* data = new int8_t[size];
+-    memcpy(data, (int8_t*) core->retro_get_memory_data(RETRO_MEMORY_SAVE_RAM), size);
++    if (size > 0) memcpy(data, (int8_t*) sram, size);
+ 
+     return std::pair(data, size);
+ }
+@@ -572,6 +583,8 @@ void LibretroDroid::reset() {
+ 
+ std::pair<int8_t*, size_t> LibretroDroid::serializeState() {
+     std::lock_guard<std::mutex> lock(coreLock);
++    // 3DECKER-NX: called after destroy() (the activity's last SRAM save) the core is gone
++    if (!core) return std::pair(new int8_t[0], (size_t) 0);
+ 
+     size_t size = core->retro_serialize_size();
+     auto data = new int8_t[size];

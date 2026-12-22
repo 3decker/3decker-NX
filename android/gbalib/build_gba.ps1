@@ -29,8 +29,10 @@ New-Item -ItemType Directory -Force $Src | Out-Null
 foreach ($p in $pins) {
     $d = Join-Path $Src $p.Dir
     if (-not (Test-Path $d)) {
-        git -c advice.detachedHead=false clone --depth 1 --branch $p.Tag $p.Url $d
+        # LF checkouts: the LibretroDroid patch is made against LF files
+        git -c core.autocrlf=false -c advice.detachedHead=false clone --depth 1 --branch $p.Tag $p.Url $d
         if ($LASTEXITCODE -ne 0) { throw "clone of $($p.Url) failed" }
+        git -C $d config core.autocrlf false
     }
     $head = (git -C $d rev-parse HEAD).Trim()
     if ($head -ne $p.Commit) { throw "$d is at $head, not the pinned $($p.Commit) ($($p.Tag))" }
@@ -41,6 +43,19 @@ if ($LASTEXITCODE -ne 0) { throw 'LibretroDroid submodules failed' }
 foreach ($k in $subPins.Keys) {
     $h = (git -C (Join-Path $lrd $k) rev-parse HEAD).Trim()
     if ($h -ne $subPins[$k]) { throw "LibretroDroid's $k is at $h, not the pinned $($subPins[$k])" }
+}
+
+# LibretroDroid's SRAM and state calls do nothing once the core is gone (patches/libretrodroid-sram-guard.patch, the same guard android/n64lib's Vulkan patch
+# carries): a save asked for after GLRetroView ended the session returned a freed core's memory (SIGSEGV in serializeSRAM). A checkout with an older copy of
+# the patch is put back first; .tdx-patch records which
+$patch = Join-Path $here 'patches\libretrodroid-sram-guard.patch'
+$stamp = Join-Path $lrd '.tdx-patch'
+$want = (Get-FileHash $patch -Algorithm SHA256).Hash
+if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
+    git -C $lrd checkout -q -- .
+    git -C $lrd apply --whitespace=nowarn $patch
+    if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid guard patch does not apply' }
+    Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 
 # 1. The mGBA libretro core, mGBA's own CMake (BUILD_LIBRETRO), arm64-v8a, 16 KB pages, no external dependencies
