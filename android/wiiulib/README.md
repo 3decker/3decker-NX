@@ -52,6 +52,12 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - Resources: `ic_add`, `ic_build`, `ic_close`, `ic_delete`, `ic_refresh`, `ic_save`, `ic_search`, `ic_settings`, `ic_launcher`, `ic_launcher_round`,
   `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`.
 
+## GPU drivers
+
+The app's one driver store (`files/gpu_drivers/`, `ConsoleDrivers`) serves Cemu too. Cemu takes a folder path (`settings.xml`'s `custom_driver_path`)
+and copies the library itself, so a driver picked for Wii U in the app's GPU driver page is given as the store's folder, at the start of `:wiiu` and
+`:wiiu_emu`. Its `customDrivers/` folder is taken into the store once and left in place (its own screen and game profiles may name it).
+
 ## Spanish and Portuguese
 
 Cemu's Android screens translate their texts with gettext (`tr("…")`, `common/ui/localization/Translation.kt`): a language is offered in Cemu's

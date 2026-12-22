@@ -4,6 +4,12 @@ import android.app.Application;
 
 /** Runs first in every process of the app (the launcher, :game, :pack, :readiness, :selftest): a .nup picked in place opens there as any .nup (PickedNup) */
 public final class NxApp extends Application {
+    /** 3DECKER-NX: in Dolphin's, Cemu's or Azahar's process, the console's GPU driver pick (ConsoleDrivers) put in place before their start-up providers read their settings */
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(base);
+        ConsoleDrivers.atStart(this);
+    }
+
     @Override public void onCreate() {
         super.onCreate();
         Compat.app = this;   // 3DECKER-NX: the context Compat.allFiles() checks the Android 10 storage permission against
@@ -20,5 +26,6 @@ public final class NxApp extends Application {
         if (getPackageName().equals(Application.getProcessName())) dev.peanuts.ui.Seasonal.install(this);   // 3DECKER-NX: the phone's icon follows the season, changed while the app is in the background
         if (getPackageName().equals(Application.getProcessName()) && S2.present()) dev.peanuts.PeanutsPrefs.mirrorTapPlays(this);   // 3DECKER-NX: Tap a game to play it, the Switch 2 side's copy too
         if (getPackageName().equals(Application.getProcessName())) BundledDrivers.installInBackground(this);   // 3DECKER-NX: the GPU drivers the APK carries (Legacy: Turnip), installed once in the launcher's process
+        if (getPackageName().equals(Application.getProcessName())) ConsoleDrivers.importInBackground(this);   // 3DECKER-NX: the GameCube/Wii, Wii U and 3DS emulators' own drivers taken into the one driver store, once
     }
 }

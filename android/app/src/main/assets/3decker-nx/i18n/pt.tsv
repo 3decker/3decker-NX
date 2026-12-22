@@ -5224,3 +5224,10 @@ On: the shaders this game uses are made before its next start, so it stutters le
 {} shaders learned	{} shaders aprendidos
 {} are ready for the next start.	{} estão prontos para o próximo início.
 {}: waiting for the save backup to finish…	{}: aguardando o backup do salvamento terminar…
+# One GPU driver store for every console (DriverActivity, ConsoleDrivers)
+Set in {}	Escolhido em {}
+Default (the Turnip build the app carries)	Padrão (o Turnip que vem com o app)
+Leave the driver to {}'s own settings.	Deixa o driver nas configurações do {}.
+On Adreno phones, the Turnip build the app carries; on others, the phone's own driver.	Em celulares Adreno, o Turnip que vem com o app; nos outros, o driver do próprio celular.
+The drivers here are the same for every console: install one once and pick it for each. Your choice applies the next time {} starts. A driver picked in {}'s own settings stays until you pick here again.	Os drivers daqui são os mesmos para todos os consoles: instale um uma vez e escolha-o para cada um. Sua escolha vale na próxima vez que o {} abrir. Um driver escolhido nas configurações do {} continua até você escolher aqui de novo.
+The drivers here are the same for every console: install one once and pick it for each. Your choice applies to Switch 2 games without a driver of their own, on their next start.	Os drivers daqui são os mesmos para todos os consoles: instale um uma vez e escolha-o para cada um. Sua escolha vale para os jogos de Switch 2 sem driver próprio, no próximo início.

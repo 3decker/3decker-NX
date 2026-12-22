@@ -185,8 +185,8 @@ final class GpuDriver {
         try { return new JSONObject(new String(b, StandardCharsets.UTF_8)); } catch (JSONException e) { return null; }
     }
 
-    /** meta.json's { name, libraryName } for DriverZip, null when it is not a JSON object */
-    private static String[] metaFields(byte[] json) {
+    /** meta.json's { name, libraryName } for DriverZip (and ConsoleDrivers), null when it is not a JSON object */
+    static String[] metaFields(byte[] json) {
         try { JSONObject m = new JSONObject(new String(json, StandardCharsets.UTF_8)); return new String[] {m.optString("name", ""), m.optString("libraryName", "")}; }
         catch (JSONException e) { return null; }
     }

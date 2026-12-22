@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Un solo lugar para los drivers de GPU: instalas un driver una vez y lo eliges para cada consola en Ajustes › Driver de GPU › Otras consolas (Switch 2, GameCube / Wii, Wii U y 3DS). Los drivers que ya tenías en cada consola pasan a ese lugar sin copias repetidas y cada consola sigue con el driver que usaba.
+pt	Um só lugar para os drivers de GPU: você instala um driver uma vez e o escolhe para cada console em Configurações › Driver de GPU › Outros consoles (Switch 2, GameCube / Wii, Wii U e 3DS). Os drivers que você já tinha em cada console passam para esse lugar sem cópias repetidas e cada console continua com o driver que usava.
+en	One place for GPU drivers: you install a driver once and pick it for each console in Settings › GPU driver › Other consoles (Switch 2, GameCube / Wii, Wii U and 3DS). The drivers each console already had move there without duplicate copies, and each console keeps the driver it used.
+source	ConsoleDrivers + DriverStore: files/gpu_drivers shared; s2 root via import_s2.py (S2Dirs.gpuDrivers); gc/n3ds hard-linked into their own folder at process start, wiiu custom_driver_path; one-time import deduplicated by content hash

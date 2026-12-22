@@ -102,6 +102,7 @@ public final class DriverActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private LinearLayout content;
     private String gameTitleId, gameName;   // null title ID means the app-wide driver
+    private String console;   // 3DECKER-NX: another console's pick from the same drivers (ConsoleDrivers: "s2", "gc", "wiiu", "n3ds"); null for Switch 1
     private String[] source;   // { owner/name, label } while a source's page shows
     private int shown = SHOWN;
     private Job job;   // one install at a time
@@ -119,8 +120,12 @@ public final class DriverActivity extends Activity {
         a.startActivityForResult(intent, REQUEST_GAME);
     }
 
+    /** 3DECKER-NX: the same page for another console's driver (Switch 2, GameCube / Wii, Wii U, 3DS), from the one set of drivers */
+    public static void openForConsole(Activity a, String console) { a.startActivity(new Intent(a, DriverActivity.class).putExtra("console", console)); }
+
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        console = getIntent().getStringExtra("console");
         gameTitleId = getIntent().getStringExtra("title_id");
         gameName = getIntent().getStringExtra("game_name");
         FrameLayout frame = new FrameLayout(this);
@@ -171,6 +176,7 @@ public final class DriverActivity extends Activity {
     // ---- The main page ----
 
     private void main() {
+        if (console != null) { consoleMain(); return; }
         content.addView(PUi.header(this, PUi.back(this, v -> finish()), "GPU driver", gameName, null));
         PUi.add(content, PUi.body(this, "System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. "
                 + (gameTitleId != null ? "Your choice applies to this game on its next start." : "Your choice applies to games using the app default.")), 4);
@@ -205,6 +211,73 @@ public final class DriverActivity extends Activity {
         list.addView(choice("System", gpu != null ? "The phone's own driver for its " + gpu + "." : "The phone's own driver.", useSystem, null, false));
         for (DriverPort.Driver d : drivers) list.addView(choice(d.name, withProblem(about(d), problem(d)), d.dir.getName().equals(chosen), d, false));
 
+        if (gameTitleId == null) otherConsoles(drivers);
+        addDriver(gpu);
+    }
+
+    /**
+     * 3DECKER-NX: Switch 2, GameCube / Wii, Wii U and 3DS pick from the same drivers (ConsoleDrivers), each its own: a row each under Switch's list, with
+     * what it uses, opening its own page
+     */
+    private void otherConsoles(List<DriverPort.Driver> drivers) {
+        List<String> all = DriverPort.consoles();
+        if (all.isEmpty()) return;
+        PUi.add(content, PUi.section(this, "Other consoles"), PUi.SECTION_GAP);
+        LinearLayout list = PUi.add(content, PUi.listCard(this), 8);
+        for (String k : all) {
+            String label = k, now;
+            try {
+                label = DriverPort.consoleLabel(k);
+                now = consoleChoiceText(k, DriverPort.consolePick(this, k), drivers);
+            } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "console driver: " + e); now = ""; }
+            LinearLayout r = row(label, now, v -> openForConsole(this, k));
+            r.addView(chevron());
+            list.addView(r);
+        }
+    }
+
+    /** What a console's pick reads as: its default's name, System or the driver's */
+    private String consoleChoiceText(String k, String pick, List<DriverPort.Driver> drivers) throws ReflectiveOperationException {
+        if (pick == null) return consoleDefault(k);
+        DriverPort.Driver d = pickedDriver(drivers, pick);
+        return d == null ? "System" : d.name;
+    }
+
+    private String consoleDefault(String k) throws ReflectiveOperationException {
+        String emu = DriverPort.consoleEmulator(k);
+        return emu == null ? "Default (the Turnip build the app carries)" : "Set in " + emu;
+    }
+
+    /** 3DECKER-NX: a console's own page: its default, System and every installed driver; the ways to add one as on Switch's */
+    private void consoleMain() {
+        String label = console, emu = null;
+        try { label = DriverPort.consoleLabel(console); emu = DriverPort.consoleEmulator(console); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "console driver: " + e); }
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "GPU driver", label, null));
+        PUi.add(content, PUi.body(this, emu == null
+                ? "The drivers here are the same for every console: install one once and pick it for each. Your choice applies to Switch 2 games without a driver of their own, on their next start."
+                : "The drivers here are the same for every console: install one once and pick it for each. Your choice applies the next time " + emu + " starts. A driver picked in " + emu + "'s own settings stays until you pick here again."), 4);
+        List<DriverPort.Driver> drivers = new ArrayList<>();
+        String chosen = null;
+        try { drivers = DriverPort.installed(this); chosen = DriverPort.consolePick(this, console); }
+        catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
+        String system = null;
+        try { system = DriverPort.systemChoice(); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "gpu drivers: " + e); }
+        String gpu = DriverPort.gpu();
+        PUi.add(content, PUi.section(this, "On this phone"), PUi.SECTION_GAP);
+        LinearLayout list = PUi.add(content, PUi.listCard(this), 8);
+        boolean useDefault = chosen == null;
+        String def = label;
+        try { def = consoleDefault(console); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "console driver: " + e); }
+        list.addView(choice(def, emu == null ? "On Adreno phones, the Turnip build the app carries; on others, the phone's own driver."
+                : "Leave the driver to " + emu + "'s own settings.", useDefault, null, true));
+        boolean useSystem = !useDefault && (chosen.equals(system) || pickedDriver(drivers, chosen) == null);
+        list.addView(choice("System", gpu != null ? "The phone's own driver for its " + gpu + "." : "The phone's own driver.", useSystem, null, false));
+        for (DriverPort.Driver d : drivers) list.addView(choice(d.name, withProblem(about(d), problem(d)), d.dir.getName().equals(chosen), d, false));
+        addDriver(gpu);
+    }
+
+    /** The ways to add a driver: the download sources, the app's folder, a zip from anywhere (an install is picked for the page's console or game) */
+    private void addDriver(String gpu) {
         PUi.add(content, PUi.section(this, "Add a driver"), PUi.SECTION_GAP);
         String family = DriverMatch.family(gpu);
         if (gpu != null) PUi.add(content, PUi.small(this, "This phone's GPU is " + gpu + ". "
@@ -342,7 +415,9 @@ public final class DriverActivity extends Activity {
     }
 
     private void select(Context c, DriverPort.Driver d, boolean useDefault) throws ReflectiveOperationException {
-        if (gameTitleId == null) {
+        if (console != null) {
+            DriverPort.consolePick(c, console, useDefault ? null : d == null ? DriverPort.systemChoice() : d.dir.getName());
+        } else if (gameTitleId == null) {
             DriverPort.select(c, d);
         } else {
             String value = useDefault ? null : d == null ? DriverPort.systemChoice() : d.dir.getName();

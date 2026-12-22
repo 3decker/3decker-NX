@@ -39,6 +39,13 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `libadrenotools`: `hook_impl` and `main_hook` are built and loaded as `*_gc`.
 - Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`.
 
+## GPU drivers
+
+The app's one driver store (`files/gpu_drivers/`, `ConsoleDrivers`) serves Dolphin too. Dolphin loads only from its own `GPUDrivers/Extracted` folder with
+`GFX.ini`'s `DriverLibName`, so a driver picked for GameCube / Wii in the app's GPU driver page is hard-linked there (a copy when a link cannot be made)
+and `DriverLibName` set, at the `:gc` process's start (`NxApp.attachBaseContext`, before `ThreeDeckerInit`). A driver installed in Dolphin's own screen
+keeps working and stays until the player picks again in the app.
+
 ## Spanish and Portuguese
 
 Dolphin's Android texts (`Source/Android/app/src/main/res/values/strings.xml` at 2609b, 903 of them) are English only upstream. `res/values-es` and

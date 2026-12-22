@@ -26,7 +26,7 @@ import java.util.zip.ZipInputStream;
 final class DriverZip {
     static final int MAX_FILES = 256, MAX_META = 64 * 1024;
     static final long MAX_BYTES = 512L << 20;
-    static final String INSTALLING = ".installing", REPLACED = ".replaced-";
+    static final String INSTALLING = ".installing", REPLACED = ".replaced-", IMPORTING = ".importing";
     private static final Object LOCK = new Object();
 
     private DriverZip() {}
@@ -80,6 +80,45 @@ final class DriverZip {
                 throw new IOException("the zip cannot be read (damaged or cut short: " + e.getClass().getSimpleName() + ")", e);   // EOFException has no message
             } catch (RuntimeException e) {   // the zip reader's IllegalArgumentException ("MALFORMED" names), a damaged zip's other surprises
                 throw new IOException("the zip cannot be read (damaged, or a file name in it is not UTF-8): " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()), e);
+            } finally { deleteTree(tmp); }
+        }
+    }
+
+    /**
+     * 3DECKER-NX: an unpacked driver folder (another console's copy, DriverStore's one-time import) taken into root under the same checks as a zip (flat, at most
+     * MAX_FILES files and MAX_BYTES, meta.json naming a library that is there), copied to root/.importing first, then renamed to root/&lt;name&gt; where name is
+     * preferredName (else meta.json's name) made safe, with -2, -3, … when taken: an import never replaces an installed driver. Dot files (a stamp) come along.
+     */
+    static File importFolder(File root, File src, String preferredName, MetaReader meta) throws IOException {
+        synchronized (LOCK) {
+            if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
+            File tmp = new File(root, IMPORTING);   // its own name: an install's recover (any process) never takes it; callers hold ConsoleDrivers' file lock
+            deleteTree(tmp);
+            if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
+            try {
+                File[] l = src.listFiles();
+                if (l == null) throw new IOException("cannot read " + src);
+                int files = 0; long total = 0;
+                for (File f : l) {
+                    if (!f.isFile()) continue;
+                    if (++files > MAX_FILES) throw new IOException("more than " + MAX_FILES + " files: not a driver folder");
+                    if ((total += f.length()) > MAX_BYTES) throw new IOException("more than 512 MB: not a driver folder");
+                    java.nio.file.Files.copy(f.toPath(), new File(tmp, f.getName()).toPath());
+                }
+                byte[] mj = readMeta(new File(tmp, "meta.json"));
+                String[] m = mj == null ? null : meta.read(mj);
+                if (m == null) throw new IOException("no meta.json in " + src);
+                String lib = m[1] == null ? "" : m[1];
+                if (lib.isEmpty() || lib.contains("/") || lib.contains("\\") || !new File(tmp, lib).isFile())
+                    throw new IOException("meta.json names " + (lib.isEmpty() ? "no library" : lib + ", which is not in " + src));
+                String name = safe(preferredName == null ? "" : preferredName);
+                if (name.isEmpty()) name = safe(m[0] == null ? "" : m[0]);
+                if (name.isEmpty()) name = "driver";
+                String base = name;
+                for (int k = 2; new File(root, name).exists() || new File(root, REPLACED + name).exists(); k++) name = base + "-" + k;
+                File dir = new File(root, name);
+                if (!tmp.renameTo(dir)) throw new IOException("cannot move the driver to " + dir);
+                return dir;
             } finally { deleteTree(tmp); }
         }
     }

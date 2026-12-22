@@ -20,6 +20,7 @@ final class S2 {
 
     /** Asterwake's Application setup, in every process (its components run in this app's processes and in its own :*_s2 ones) */
     static void init(Application a) {
+        ConsoleDrivers.importS2(a);   // its old driver folder taken into the app's one driver store once, before it reads that store (a module that reads it only)
         try { Class.forName(APP).getMethod("init", Application.class).invoke(null, a); }
         catch (ClassNotFoundException e) { return; /* no Switch 2 side in this APK */ }
         catch (ReflectiveOperationException e) { Log.e("3decker-NX", "[RED] Switch 2 side's setup failed", e); }

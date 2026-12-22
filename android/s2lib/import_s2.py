@@ -123,6 +123,14 @@ def convert_java(t, names, fname):
         if anchor not in t: fail('PackService.java: no DM_OODLE_OOZ_LIB line')
         t = t.replace(anchor, anchor + '\n        // 3DECKER-NX: the stage libraries renamed beside 3decker-NX\'s own (import_s2.py)\n'
                       '        PackEngine.setenv("DM_CRA_LIB", "libcra_s2.so");\n        PackEngine.setenv("DM_ZBIC_LIB", "libzbicdec_s2.so");')
+    if fname == 'GpuDriver.java':   # one GPU driver store for the whole app (the app's ConsoleDrivers): the app's files/gpu_drivers/, not an s2/ one of its own
+        old = 'static File root(Context c) { return new File(S2Dirs.getFilesDir(c), "gpu_drivers"); }'
+        if old not in t: fail('GpuDriver.java: no root(Context) line')
+        t = t.replace(old, 'static File root(Context c) { return S2Dirs.gpuDrivers(c); }', 1)
+    if fname == 'DriverZip.java':   # in the shared store its unfinished installs have names of their own: neither side's clean-up (recover) takes the other's
+        old = 'static final String INSTALLING = ".installing", REPLACED = ".replaced-";'
+        if old not in t: fail('DriverZip.java: no INSTALLING / REPLACED line')
+        t = t.replace(old, 'static final String INSTALLING = ".s2installing", REPLACED = ".s2replaced-";', 1)
     if fname == 'Prefs.java':   # the build label a game and Home show: 3decker-NX's version, not Asterwake's own (0.1, its commit, "unofficial build")
         anchor = '    static String buildTag(Context ctx) {'
         if anchor not in t: fail('Prefs.java: no buildTag(Context)')
@@ -193,6 +201,9 @@ public final class S2Dirs {
     public static File getNoBackupFilesDir(Context c) { return in(c.getNoBackupFilesDir()); }
     public static File getCacheDir(Context c) { return in(c.getCacheDir()); }
     public static File getExternalCacheDir(Context c) { return in(c.getExternalCacheDir()); }
+    /** The app's one GPU driver store, beside 3decker-NX's own drivers (its ConsoleDrivers moves an older files/s2/gpu_drivers/ in once, when this is true) */
+    public static final boolean SHARED_GPU_DRIVERS = true;
+    public static File gpuDrivers(Context c) { return new File(c.getFilesDir(), "gpu_drivers"); }
 }
 '''
 

@@ -93,11 +93,37 @@ final class DriverPort {
         return installed(() -> method("GpuDriver", "install", Context.class, File.class).invoke(null, c, zip));
     }
 
-    /** Deletes the driver's copy in the app; the phone's own driver when it was the pick (as upstream's Remove does) */
+    /** Deletes the driver's copy in the app; the phone's own driver when it was the pick (as upstream's Remove does), for every console */
     static void remove(Context c, Driver d) throws ReflectiveOperationException {
         boolean picked = d.dir.equals(selected(c));
         method("DriverZip", "deleteTree", File.class).invoke(null, d.dir);
         if (picked) select(c, null);
+        method("ConsoleDrivers", "forget", Context.class, String.class).invoke(null, c, d.dir.getName());   // 3DECKER-NX: the other consoles that picked it go to System
+    }
+
+    // ---- 3DECKER-NX: the other consoles' picks from the same store (ConsoleDrivers) ----
+
+    /** The consoles besides Switch 1 that this APK has, in the picker's order: ConsoleDrivers' ids ("s2", "gc", "wiiu", "n3ds") */
+    static List<String> consoles() {
+        List<String> out = new ArrayList<>();
+        try {
+            for (String k : (String[]) field("ConsoleDrivers", "OTHERS")) if ((Boolean) method("ConsoleDrivers", "present", String.class).invoke(null, k)) out.add(k);
+        } catch (ReflectiveOperationException | RuntimeException e) { android.util.Log.w("peanuts", "consoles' drivers: " + e); }
+        return out;
+    }
+
+    static String consoleLabel(String console) throws ReflectiveOperationException { return (String) method("ConsoleDrivers", "label", String.class).invoke(null, console); }
+
+    /** The emulator whose own driver screen decides when nothing is picked here; null for Switch 2 (its own default) */
+    static String consoleEmulator(String console) throws ReflectiveOperationException { return (String) method("ConsoleDrivers", "emulator", String.class).invoke(null, console); }
+
+    /** A console's pick: null = its default, systemChoice() or a driver's folder name */
+    static String consolePick(Context c, String console) throws ReflectiveOperationException {
+        return (String) method("ConsoleDrivers", "pick", Context.class, String.class).invoke(null, c, console);
+    }
+
+    static void consolePick(Context c, String console, String value) throws ReflectiveOperationException {
+        method("ConsoleDrivers", "pick", Context.class, String.class, String.class).invoke(null, c, console, value);
     }
 
     /** The download sources: { GitHub owner/name, label } */
@@ -136,6 +162,12 @@ final class DriverPort {
         Method m = Class.forName(P + cls).getDeclaredMethod(name, types);
         m.setAccessible(true);
         return m;
+    }
+
+    private static Object field(String cls, String name) throws ReflectiveOperationException {
+        Field f = Class.forName(P + cls).getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(null);
     }
 
     private static Object get(Object o, String field) throws ReflectiveOperationException {
