@@ -11,7 +11,7 @@ Never a driver's maker handle, settings, the player's text, a log or the issue's
 
 Columns: id (title ID or -), console, name, works, problems (performance + graphics), fails (crash + build), stars (the works reports' average, one
 decimal, or -), fps (their average fps, or -), last (the newest app version of a works report, else of any report), gpus and devices (of the works
-reports, most reported first, at most 4 / 3, ', ' between them), elsewhere_yes / elsewhere_no (players who said it does / does not run in another
+reports, most reported first, at most 12 / 3, ', ' between them; a GPU by its short name, gpu_name), elsewhere_yes / elsewhere_no (players who said it does / does not run in another
 emulator), other_works / other_fails (reports from another emulator: it ran there / it did not).
 
   python -I tools/compat/community.py fetch           gh api the two repositories, then write (release.ps1 runs it before the APKs)
@@ -51,6 +51,15 @@ def elsewhere(v):
     if not s or s.startswith('i did not try'):
         return ''
     return 'no' if re.match(r'no\b', s) else 'yes'
+
+
+def gpu_name(s):
+    """A GPU as players know it: "ANGLE ((Samsung Xclipse 960) on Vulkan 1.4.304)" -> "Xclipse 960", "Adreno (TM) 750" -> "Adreno 750" """
+    t = ' '.join(re.sub(r'\((TM|R)\)|™|®', '', str(s or '')).split())
+    m = re.search(r'(Adreno|Mali|Xclipse|Immortalis|PowerVR|Maleoon|Mali-G\d+)[^,()]*', t)
+    if m:
+        return ' '.join(m.group(0).split())[:40]
+    return re.sub(r'^(ANGLE|Samsung|Qualcomm|ARM|Google)\s+', '', t).strip(' ()')[:40]
 
 
 def cell(s, limit=60):
@@ -139,7 +148,7 @@ def table(reps, names=None):
             if r['fps'] > 0:
                 g['fps'].append(r['fps'])
             if r['gpu']:
-                g['gpus'][cell(r['gpu'])] += 1
+                g['gpus'][gpu_name(r['gpu'])] += 1
             if r['device']:
                 g['devices'][cell(r['device'])] += 1
             if r['app'] and vkey(r['app']) > vkey(g['last']):
@@ -159,7 +168,7 @@ def table(reps, names=None):
         out.append({**g, 'stars': f'{sum(g["stars"]) / len(g["stars"]):.1f}' if g['stars'] else '-',
                     'fps': str(round(sum(g['fps']) / len(g['fps']))) if g['fps'] else '-',
                     'last': g['last'] or g['any'] or '-',
-                    'gpus': ', '.join(k for k, _ in g['gpus'].most_common(4)) or '-',
+                    'gpus': ', '.join(k for k, _ in g['gpus'].most_common(12) if k) or '-',
                     'devices': ', '.join(k for k, _ in g['devices'].most_common(3)) or '-'})
     out.sort(key=lambda g: (g['works'] == 0, g['name'].lower(), g['id']))
     return out

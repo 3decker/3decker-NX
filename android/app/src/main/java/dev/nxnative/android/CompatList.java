@@ -22,7 +22,7 @@ final class CompatList {
     static final String GAMES_ASSET = "3decker-nx/games.tsv", COMMUNITY_ASSET = "3decker-nx/community.tsv";
     /** The first words of a community.tsv: a fetched file that does not start so is not taken */
     static final String COMMUNITY_MARK = "# 3decker-NX: what players report";
-    static final String TESTED = "tested", TESTING = "testing", EXPERIMENTAL = "experimental", UNTESTED = "untested", PROFILE = "profile";
+    static final String TESTED = "tested", EXPERIMENTAL = "experimental", UNTESTED = "untested", PROFILE = "profile";
 
     /** What players report of one game (community.tsv's row) */
     static final class Community {
@@ -36,7 +36,7 @@ final class CompatList {
     static final class Game {
         final String id, console, name, versions, status;
         Community community;
-        String key;   // folded name, ID and (GameFinder) history words, for the search
+        final String key;   // folded name and title ID: the search matches only these
 
         Game(String id, String console, String name, String versions, String status) {
             this.id = id; this.console = console; this.name = name; this.versions = versions; this.status = status;
@@ -131,7 +131,6 @@ final class CompatList {
     static String statusLabel(String status, String lang) {
         switch (status) {
             case TESTED: return pick(lang, "Works (tested by us)", "Funciona (probado por nosotros)", "Funciona (testado por nós)");
-            case TESTING: return pick(lang, "Being tested: changed, not run on a phone yet", "En prueba: cambió, aún sin probar en un teléfono", "Em teste: mudou, ainda não testado num celular");
             case EXPERIMENTAL: return pick(lang, "Experimental: it may close or draw wrongly", "Experimental: puede cerrarse o verse mal", "Experimental: pode fechar ou aparecer errado");
             case UNTESTED: return pick(lang, "Not tested on Android yet", "Aún no probado en Android", "Ainda não testado no Android");
             default: return pick(lang, "Has a profile, not tested by us yet", "Tiene perfil, aún sin probar por nosotros", "Tem perfil, ainda não testado por nós");
@@ -148,12 +147,57 @@ final class CompatList {
         if (bad > 0) parts.add(bad == 1 ? pick(lang, "1 report of a problem", "1 reporte de un problema", "1 relatório de problema")
                 : pick(lang, bad + " reports of problems", bad + " reportes de problemas", bad + " relatórios de problemas"));
         if (c.otherWorks > 0) parts.add(pick(lang, "runs in another emulator for " + c.otherWorks, "corre en otro emulador según " + c.otherWorks, "roda em outro emulador segundo " + c.otherWorks));
-        else if (c.elsewhereYes > 0) parts.add(pick(lang, c.elsewhereYes + " say it runs in another emulator", c.elsewhereYes + " dicen que corre en otro emulador", c.elsewhereYes + " dizem que roda em outro emulador"));
+        else if (c.elsewhereYes == 1) parts.add(pick(lang, "1 says it runs in another emulator", "1 dice que corre en otro emulador", "1 diz que roda em outro emulador"));
+        else if (c.elsewhereYes > 1) parts.add(pick(lang, c.elsewhereYes + " say it runs in another emulator", c.elsewhereYes + " dicen que corre en otro emulador", c.elsewhereYes + " dizem que roda em outro emulador"));
         if (parts.isEmpty()) return null;
         if (!"-".equals(c.last) && !c.last.isEmpty()) parts.add(pick(lang, "tested in " + c.last, "probado en " + c.last, "testado na " + c.last));
-        if (c.works > 0 && !"-".equals(c.gpus) && !c.gpus.isEmpty()) parts.add(c.gpus);
+        String gpus = c.works > 0 ? gpus(c.gpus, 4) : "";
+        if (!gpus.isEmpty()) parts.add(gpus);
         if (c.works > 0 && !"-".equals(c.fps) && !c.fps.isEmpty()) parts.add("~" + c.fps + " fps");
         return String.join(" \u00B7 ", parts);
+    }
+
+    private static final java.util.regex.Pattern GPU = java.util.regex.Pattern.compile("(Adreno|Mali|Xclipse|Immortalis|PowerVR|Maleoon)[^,()]*");
+
+    /** A GPU as players know it: "ANGLE ((Samsung Xclipse 960) on Vulkan 1.4.304)" is "Xclipse 960", "Adreno (TM) 750" is "Adreno 750" (community.py gpu_name) */
+    static String gpuName(String s) {
+        String t = (s == null ? "" : s).replaceAll("\\((TM|R)\\)|\u2122|\u00AE", "").replaceAll("\\s+", " ").trim();
+        java.util.regex.Matcher m = GPU.matcher(t);
+        String out = m.find() ? m.group() : t.replaceAll("^(ANGLE|Samsung|Qualcomm|ARM|Google)\\s+", "").replaceAll("^[\\s()]+|[\\s()]+$", "");
+        out = out.replaceAll("\\s+", " ").trim();
+        return out.length() > 40 ? out.substring(0, 40) : out;
+    }
+
+    /** The GPUs of a row ("A, B, ..."), cleaned, each once, the first max of them and "+N" for the rest; "" for none */
+    static String gpus(String list, int max) {
+        java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
+        if (list != null && !"-".equals(list.trim())) for (String g : list.split(",")) { String n = gpuName(g); if (!n.isEmpty() && !"-".equals(n)) seen.add(n); }
+        List<String> out = new ArrayList<>();
+        for (String g : seen) { if (out.size() == max) break; out.add(g); }
+        String s = String.join(", ", out);
+        return seen.size() > max ? s + " +" + (seen.size() - max) : s;
+    }
+
+    /**
+     * Our status for a row: the profile's own (games.tsv), except that a game we have not tested ourselves that at least 3 players say works on a
+     * current app (its newest works report in this version's series or the one before: 1.6.x or 1.7.x for 1.7.0) is never called "not tested"
+     */
+    static String ourLabel(Game g, String lang, String appVersion) {
+        boolean ourOwnRun = TESTED.equals(g.status) || EXPERIMENTAL.equals(g.status);
+        if (!ourOwnRun && g.community != null && g.community.works >= 3 && current(g.community.last, appVersion))
+            return pick(lang, "Has a profile; players confirm it works", "Tiene perfil; los jugadores confirman que funciona", "Tem perfil; os jogadores confirmam que funciona");
+        return statusLabel(g.status, lang);
+    }
+
+    /** Whether a report's app version is this app's series or the one before (major equal, minor at most one behind) */
+    static boolean current(String reported, String app) {
+        int[] r = series(reported), a = series(app);
+        return r != null && a != null && r[0] == a[0] && r[1] >= a[1] - 1;
+    }
+
+    private static int[] series(String v) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+)\\.(\\d+)").matcher(v == null ? "" : v.trim());
+        return m.find() ? new int[] {Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))} : null;
     }
 
     /** The search's form of a text: no accents, lower case */

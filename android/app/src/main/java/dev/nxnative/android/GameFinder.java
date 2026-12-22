@@ -22,13 +22,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 3DECKER-NX: Does my game work? (Settings › Help, and the No profile yet sheet of Add game): the list of compatible games, searched by name, title ID or a
- * word of a game's history, before the player gets anything. Grouped by console: Switch 1 and Switch 2 (every game with a profile: games.tsv, made from the
+ * 3DECKER-NX: Does my game work? (Settings › Help, and the No profile yet sheet of Add game): the list of compatible games on a page of its own, searched by name or
+ * title ID only, before the player gets anything. Grouped by console: Switch 1 and Switch 2 (every game with a profile: games.tsv, made from the
  * shipped profiles at release, CompatList), then "Players say it works" (games players reported running that have no profile), and a line on the other
- * consoles, which have no per-game list. Each row: the name, the history's "New in" / "Improved in" pill (HistoryCard.badge, from history.tsv), our status and
+ * consoles, which have no per-game list. Each row: the name, the history's "New in" / "Improved in" pill (HistoryCard.badge, from history.tsv), a line when its newest change is still being tested, our status and
  * the versions the profile is made for, and apart from it what players report (community.tsv). A game it does not find offers Request a game.
  *
- * The players' part is the snapshot the APK carries; once a day at most, while "Update players' reports" is on, it asks the reports Worker for a newer one
+ * The players' part is the snapshot the APK carries; once a day at most, while "Update players' reports" (under the search box) is on, it asks the reports Worker for a newer one
  * (GET /community.tsv: tools/reports/worker/community.js) and keeps it in the app's files. The request carries nothing about the player or the phone (the
  * app's version in User-Agent only). Offline, or when the Worker has no such page, the snapshot stays.
  */
@@ -43,26 +43,89 @@ final class GameFinder {
         String lang = dev.peanuts.ui.Lang.lang(a);
         boolean hasS2 = !S2.profiles().isEmpty();
         List<CompatList.Game> all = load(a);
-        for (CompatList.Game g : all) if (!g.id.isEmpty()) g.key += HistoryCard.searchable(a, g.id);   // the history's words find a game too ("agua": Super Mario Galaxy)
 
-        LinearLayout box = new LinearLayout(a);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int pad = Ui.dp(a, 4);
-        box.setPadding(pad * 5, pad, pad * 5, 0);
+        // a page of its own over the app (as the history's full list): the whole screen on a phone, unfolded or a tablet
+        android.app.Dialog d = new android.app.Dialog(a, android.R.style.Theme_DeviceDefault_NoActionBar);
+        android.view.Window win = d.getWindow();
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(a);
+        frame.setBackgroundColor(Ui.col(a, R.color.bn_bg));
+        frame.setOnApplyWindowInsetsListener((v, in) -> {   // clear of the status bar, the navigation bar, a cutout and the keyboard
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = in.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+            } else v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
+            return in;
+        });
+        HistoryCard.Capped centre = new HistoryCard.Capped(a, 960);
+        LinearLayout page = new LinearLayout(a);
+        page.setOrientation(LinearLayout.VERTICAL);
+        int gutter = Ui.dp(a, a.getResources().getConfiguration().screenWidthDp < 360 ? 12 : 16);
+        page.setPadding(gutter, Ui.dp(a, 4), gutter, Ui.dp(a, 8));
+        centre.addView(page, new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        frame.addView(centre, new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout top = Ui.row(a);
+        top.setMinimumHeight(Ui.dp(a, 56));
+        top.addView(Ui.back(a, v -> d.dismiss()));
+        LinearLayout heads = new LinearLayout(a);
+        heads.setOrientation(LinearLayout.VERTICAL);
+        TextView title = Ui.text(a, CompatList.pick(lang, "Does my game work?", "¿Funciona mi juego?", "Meu jogo funciona?"), 20, R.color.bn_text, 700);
+        title.setAccessibilityHeading(true);
+        heads.addView(title);
+        TextView count = Ui.text(a, "", 13, R.color.bn_text_2, 400);
+        heads.addView(count);
+        LinearLayout.LayoutParams hl = Ui.weight();
+        hl.setMarginStart(Ui.dp(a, 12));
+        top.addView(heads, hl);
+        page.addView(top);
+
         EditText find = new EditText(a);
         find.setHint(CompatList.pick(lang, "Game name or title ID (0100…)", "Nombre del juego o código (0100…)", "Nome do jogo ou código (0100…)"));
         find.setSingleLine(true);
+        find.setTextSize(15);
         find.setTextColor(Ui.col(a, R.color.bn_text));
         find.setHintTextColor(Ui.col(a, R.color.bn_text_2));
-        box.addView(find);
-        TextView count = Ui.small(a, "");
-        box.addView(count);
+        find.setMinHeight(Ui.dp(a, 48));
+        find.setBackground(Ui.round(Ui.col(a, R.color.bn_card), Ui.dp(a, 14), Ui.col(a, R.color.bn_card_stroke), Ui.dp(a, 1)));
+        find.setPadding(Ui.dp(a, 14), 0, Ui.dp(a, 14), 0);
+        Ui.add(page, find, 4);
+
+        Runnable[] show = new Runnable[1];
+        if (!COMMUNITY_URL.isEmpty()) {   // the players' reports, newer than the APK's snapshot: once a day at most, nothing about the player sent
+            android.widget.CheckBox up = new android.widget.CheckBox(a);
+            up.setText(CompatList.pick(lang, "Update players' reports once a day (nothing about you is sent)",
+                    "Actualizar reportes de jugadores una vez al día (no se envía nada tuyo)", "Atualizar relatórios dos jogadores uma vez por dia (nada seu é enviado)"));
+            up.setTextSize(13);
+            up.setTextColor(Ui.col(a, R.color.bn_text_2));
+            up.setChecked(refreshOn(a));
+            up.setMinHeight(Ui.dp(a, 48));
+            up.setOnCheckedChangeListener((b, on) -> {
+                Prefs.of(a).edit().putBoolean(PREF_REFRESH, on).apply();
+                if (on) refresh(a, () -> reload(a, all, show));
+            });
+            Ui.add(page, up, 2);
+        }
+
         ScrollView sv = new ScrollView(a);
         LinearLayout list = new LinearLayout(a);
         list.setOrientation(LinearLayout.VERTICAL);
         sv.addView(list);
-        box.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(a, 380)));
-        Runnable[] show = new Runnable[1];
+        page.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+
+        LinearLayout bar = Ui.row(a);   // the page's buttons, always in view below the list
+        bar.setPadding(0, Ui.dp(a, 8), 0, 0);
+        if (!OtherEmuReport.URL.isEmpty() && a instanceof MainActivity)   // a game tried in another app goes to the developer with its logs, the name typed here filled in
+            bar.addView(Ui.button(a, dev.peanuts.ui.Lang.any(a, "Report from another emulator"), Ui.Kind.TONAL,
+                    v -> { d.dismiss(); OtherEmuReport.open((MainActivity) a, find.getText().toString()); }), Ui.wrap());
+        if (!SuggestIdea.ASK_URL.isEmpty()) {
+            LinearLayout.LayoutParams wl = Ui.wrap();
+            wl.setMarginStart(Ui.dp(a, 8));
+            bar.addView(Ui.button(a, CompatList.pick(lang, "See it on the web", "Ver en la web", "Ver na web"), Ui.Kind.QUIET, v -> open(a, SuggestIdea.compatUrl(a))), wl);
+        }
+        bar.addView(new View(a), Ui.weight());
+        bar.addView(Ui.button(a, CompatList.pick(lang, "Close", "Cerrar", "Fechar"), Ui.Kind.PRIMARY, v -> d.dismiss()), Ui.wrap());
+        page.addView(bar);
+
         show[0] = () -> {
             String typed = find.getText().toString().trim();
             String q = CompatList.fold(typed);
@@ -74,7 +137,7 @@ final class GameFinder {
                 List<CompatList.Game> part = new ArrayList<>();
                 for (CompatList.Game g : all) {
                     if (g.ours() != ours || (ours && !grp[0].equals(g.console))) continue;
-                    if (!q.isEmpty() && !g.key.contains(q)) continue;
+                    if (!q.isEmpty() && !g.key.contains(q)) continue;   // the name and the title ID only
                     part.add(g);
                 }
                 if (part.isEmpty()) continue;
@@ -89,9 +152,9 @@ final class GameFinder {
                 list.addView(Ui.small(a, CompatList.pick(lang, "Not in the list: that game has no profile in 3decker-NX yet, and no player has reported it working.",
                         "No está en la lista: ese juego todavía no tiene perfil en 3decker-NX y ningún jugador lo reportó funcionando.",
                         "Não está na lista: esse jogo ainda não tem perfil no 3decker-NX e nenhum jogador relatou que funciona.")));
-                list.addView(Ui.button(a, CompatList.pick(lang, "Request this game", "Pedir este juego", "Pedir este jogo"), Ui.Kind.TONAL,
+                Ui.add(list, Ui.button(a, CompatList.pick(lang, "Request this game", "Pedir este juego", "Pedir este jogo"), Ui.Kind.TONAL,
                         v -> open(a, dev.peanuts.ui.AboutData.requestGame(typed.matches("(?i)0[14]00[0-9a-f]{12}") ? null : typed,
-                                typed.matches("(?i)0[14]00[0-9a-f]{12}") ? typed.toUpperCase(Locale.ROOT) : null, dev.peanuts.ui.GameSearch.fileVersion(typed), null))));
+                                typed.matches("(?i)0[14]00[0-9a-f]{12}") ? typed.toUpperCase(Locale.ROOT) : null, dev.peanuts.ui.GameSearch.fileVersion(typed), null))), 8, Ui.wrap());
             }
             Ui.add(list, Ui.small(a, CompatList.pick(lang,
                     "GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS and Nintendo 64 have no list by game: most of their games work. Each console's emulator lists what it runs.",
@@ -105,30 +168,25 @@ final class GameFinder {
             @Override public void afterTextChanged(Editable s) { show[0].run(); }
         });
         show[0].run();
+        refresh(a, () -> reload(a, all, show));
 
-        if (!COMMUNITY_URL.isEmpty()) {   // the players' reports, newer than the APK's snapshot: once a day at most, nothing about the player sent
-            Ui.Setting up = new Ui.Setting(a, "🔄", CompatList.pick(lang, "Update players' reports", "Actualizar reportes de jugadores", "Atualizar relatórios dos jogadores"), null)
-                    .toggle(a, refreshOn(a), (b, on) -> Prefs.of(a).edit().putBoolean(PREF_REFRESH, on).apply())
-                    .note(CompatList.pick(lang, "Once a day, from the app's report server. Nothing about you or your phone is sent. Off: the list that came with this version.",
-                            "Una vez al día, del servidor de reportes de la app. No se envía nada tuyo ni de tu teléfono. Apagado: la lista que trajo esta versión.",
-                            "Uma vez por dia, do servidor de relatórios do app. Nada seu nem do seu celular é enviado. Desligado: a lista que veio com esta versão."));
-            Ui.add(box, up.view, 8);
-            refresh(a, () -> {
-                List<CompatList.Game> fresh = load(a);
-                for (CompatList.Game g : fresh) if (!g.id.isEmpty()) g.key += HistoryCard.searchable(a, g.id);
-                all.clear();
-                all.addAll(fresh);
-                show[0].run();
-            });
+        d.setContentView(frame);
+        if (win != null) {
+            win.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT);
+            win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Ui.col(a, R.color.bn_bg)));
+            win.setStatusBarColor(Ui.col(a, R.color.bn_bg));
+            win.setNavigationBarColor(Ui.col(a, R.color.bn_bg));
+            win.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
         }
-        if (!SuggestIdea.ASK_URL.isEmpty())
-            Ui.add(box, Ui.button(a, CompatList.pick(lang, "See it on the web", "Ver en la web", "Ver na web"), Ui.Kind.TONAL, v -> open(a, SuggestIdea.compatUrl(a))), 4, Ui.wrap());
+        d.show();
+    }
 
-        dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a).setTitle(CompatList.pick(lang, "Does my game work?", "¿Funciona mi juego?", "Meu jogo funciona?")).setView(box);
-        sh.setPositiveButton(CompatList.pick(lang, "Close", "Cerrar", "Fechar"), null);
-        // a game tried in another app goes to the developer with its logs (OtherEmuReport), the name typed here filled in
-        if (!OtherEmuReport.URL.isEmpty() && a instanceof MainActivity) sh.setNeutralButton(dev.peanuts.ui.Lang.any(a, "Report from another emulator"), (d, w) -> OtherEmuReport.open((MainActivity) a, find.getText().toString()));
-        sh.show();
+    /** After a newer community.tsv came: the list again, as typed */
+    private static void reload(Activity a, List<CompatList.Game> all, Runnable[] show) {
+        List<CompatList.Game> fresh = load(a);
+        all.clear();
+        all.addAll(fresh);
+        if (show[0] != null) show[0].run();
     }
 
     private static void open(Activity a, String url) {
@@ -144,8 +202,13 @@ final class GameFinder {
         if (g.ours()) {
             View pill = HistoryCard.badge(a, g.id, g.name, g.console, null);   // "New in 1.7.0" / "Improved in 1.7.0", from the history
             if (pill != null) r.addView(pill);
+            List<HistoryStore.Entry> h = HistoryStore.of(a, g.id);   // the newest change not run on a phone yet: a line of its own, not the game's status
+            if (!h.isEmpty() && HistoryStore.TESTING.equals(h.get(0).status)) {
+                String ver = h.get(0).version;
+                r.addView(Ui.text(a, CompatList.pick(lang, "Change being tested in " + ver, "Cambio en prueba en " + ver, "Mudança em teste na " + ver), 12, R.color.bn_text_2, 600));
+            }
             String v = CompatList.versions(g.versions, lang);
-            r.addView(Ui.small(a, CompatList.pick(lang, "Ours: ", "Nuestro: ", "Nosso: ") + CompatList.statusLabel(g.status, lang)
+            r.addView(Ui.small(a, CompatList.pick(lang, "Ours: ", "Nuestro: ", "Nosso: ") + CompatList.ourLabel(g, lang, BuildConfig.VERSION_NAME)
                     + (v.isEmpty() ? "" : CompatList.pick(lang, " · version ", " · versión ", " · versão ") + v)));
         } else if (!g.console.isEmpty()) {
             r.addView(Ui.small(a, g.console + CompatList.pick(lang, " · no profile in 3decker-NX yet", " · aún sin perfil en 3decker-NX", " · ainda sem perfil no 3decker-NX")));

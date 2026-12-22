@@ -28,6 +28,16 @@ public final class CompatListJvmTest {
         System.out.println("status\t" + CompatList.statusLabel("tested", "es") + "|" + CompatList.statusLabel("weird", ""));
         System.out.println("valid\t" + CompatList.validCommunity(community) + " " + CompatList.validCommunity("<html>404</html>") + " " + CompatList.validCommunity(null)
                 + " " + CompatList.validCommunity(CompatList.COMMUNITY_MARK + "\nid\tother\n"));
+        System.out.println("gpus\t" + CompatList.gpus("ANGLE ((Samsung Xclipse 960) on Vulkan 1.4.304), Adreno (TM) 750, Adreno 750, Mali-G720 MC8, Adreno 740, Adreno 830", 4)
+                + "|" + CompatList.gpus("-", 4));
+        CompatList.Community one = new CompatList.Community();
+        one.elsewhereYes = 1;
+        System.out.println("one\t" + CompatList.communityLine(one, "es"));
+        CompatList.Game plain = new CompatList.Game("0100DDDD00040000", "Switch 1", "Plain", "", "untested");
+        System.out.println("ours\t" + CompatList.ourLabel(plain, "es", "1.7.0"));
+        plain.community = new CompatList.Community();
+        plain.community.works = 3; plain.community.last = "1.6.3";
+        System.out.println("ours3\t" + CompatList.ourLabel(plain, "es", "1.7.0") + "|" + CompatList.ourLabel(plain, "es", "1.9.0"));
         System.out.println("fold\t" + CompatList.fold("Pokémon Évolution"));
     }
 }

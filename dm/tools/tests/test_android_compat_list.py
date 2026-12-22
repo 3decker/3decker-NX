@@ -49,7 +49,7 @@ class GamesList(unittest.TestCase):
             self.assertIn(r['status'], games_list.STATUSES, r)
             self.assertNotIn('\t', r['name'])
 
-    def test_status_order(self):   # tested beats everything; en prueba (newest history entry) before bring-up; the README mark before a bare profile
+    def test_status_order(self):   # tested beats everything; the README mark before a bare profile
         with tempfile.TemporaryDirectory() as t:
             d = pathlib.Path(t, '0100AAAA00010000')
             d.mkdir()
@@ -59,7 +59,9 @@ class GamesList(unittest.TestCase):
             (d / 'readiness.tsv').write_text('status\tbring-up\n', encoding='utf-8')
             self.assertEqual(games_list.status(d, set(), {}), ('experimental', 'bring-up'))
             hist = {'0100AAAA00010000': [('1.7.0', 'arreglo', 'en prueba', '-')]}
-            self.assertEqual(games_list.status(d, set(), hist), ('testing', 'history'))
+            self.assertEqual(games_list.status(d, set(), hist), ('experimental', 'bring-up'))   # a change not run yet does not set the game's status
+            hist['0100AAAA00010000'].append(('1.4.3', 'nuevo', 'mejorado', '-'))
+            self.assertEqual(games_list.status(d, set(), hist), ('tested', 'history'))   # nor lower an earlier run on a phone
             self.assertEqual(games_list.status(d, {'some game'}, hist), ('tested', 'team'))
             self.assertEqual(games_list.versions(d / 'game.tsv'), ['1.0.0'])
 
@@ -133,12 +135,24 @@ class OnTheJvm(unittest.TestCase):
         self.assertEqual(self.out['valid'], 'true false false false')
         self.assertEqual(self.out['fold'], 'pokemon evolution')
 
+    def test_gpus(self):   # short names, each once, 4 and "+N"
+        self.assertEqual(self.out['gpus'], 'Xclipse 960, Adreno 750, Mali-G720 MC8, Adreno 740 +1|')
+
+    def test_singular(self):
+        self.assertEqual(self.out['one'], '1 dice que corre en otro emulador')
+
+    def test_our_label(self):   # 3 players on a current app: never "not tested"; an older series does not count
+        self.assertEqual(self.out['ours'], 'Aún no probado en Android')
+        self.assertEqual(self.out['ours3'], 'Tiene perfil; los jugadores confirman que funciona|Aún no probado en Android')
+
 
 class Source(unittest.TestCase):
     def test_wiring(self):
         finder = (J / 'GameFinder.java').read_text(encoding='utf-8')
         self.assertIn('CompatList.merge', finder)
         self.assertIn('HistoryCard.badge', finder)   # New in / Improved in, from the history
+        self.assertNotIn('HistoryCard.searchable', finder)   # the search matches the name and title ID only ("kart" is not NSMBUD)
+        self.assertIn('Theme_DeviceDefault_NoActionBar', finder)   # a full page, not a narrow dialog on a wide screen
         self.assertIn('PREF_REFRESH', finder)
         self.assertIn('CompatList.validCommunity', finder)
         self.assertNotIn('Build.MODEL', finder)   # the refresh sends nothing about the phone

@@ -10,8 +10,8 @@ Columns: id, console, name, versions (the game versions the profile is made for,
 "v<number>" when it has none; android_builds keeps only the ones the app builds), status, why. Our own status, from the most sure to the least:
 
   tested        checked on a phone by the team: readiness.tsv "status playable", a game of tools/compat/team_tested.md, or a history entry
-                (changes/, history.tsv) "arreglado" or one a player confirmed
-  testing       the game's newest history entry is "en prueba": changed, not run on a phone yet
+                (changes/, history.tsv) "arreglado" or "mejorado" or one a player confirmed (not the bulk "general no" rows). A newer change "en prueba" does not lower it:
+                the app shows that change on its own line ("Change being tested in 1.6.4")
   experimental  readiness.tsv "status bring-up": it may stop or draw wrongly on any phone
   untested      the profile's README says it was never run on Android (the same words build.gradle's androidUntestedOf reads)
   profile       it has a profile and nothing more is known
@@ -33,7 +33,7 @@ HISTORY = ASSETS / 'history.tsv'
 TEAM = REPO / 'tools/compat/team_tested.md'
 CONSOLES = (('Switch 1', 'android/app/gradle.properties', 'dm/games'), ('Switch 2', 's2/android/app/gradle.properties', 's2/dm/games'))
 UNTESTED = re.compile(r'(?i)never been run on Android|Current: not run on Android|Android: not run on a phone yet|not yet tested in 3decker-NX|untested here, so players')
-STATUSES = ['tested', 'testing', 'experimental', 'untested', 'profile']
+STATUSES = ['tested', 'experimental', 'untested', 'profile']
 HEADER = ('# 3decker-NX: the compatible games list (GameFinder), written by tools/compat/games_list.py build from the shipped profiles. '
           'Change the profiles and build, not this file.')
 COLUMNS = ['id', 'console', 'name', 'versions', 'status', 'why']
@@ -94,9 +94,24 @@ def team_names(path=TEAM):
     return out
 
 
-def history(path=HISTORY):
-    """{title ID: [(version, kind, status, confirmed)], file order (newest first)}"""
+def bulk(changes=REPO / 'changes'):
+    """The history ids ("<version>-<slug>") of the fragments with "general no": the bulk rows ("included since"), which say nothing of a phone run"""
+    out = set()
+    for f in sorted(changes.glob('*/*.tsv')):
+        if f.parent.name == 'next' or not re.fullmatch(r'\d+(\.\d+)+', f.parent.name):
+            continue
+        if any(l.strip() == 'general\tno' for l in f.read_text(encoding='utf-8').splitlines()):
+            out.add(f'{f.parent.name}-{f.stem}')
+    for f in sorted((changes / 'next').glob('*.tsv')) if (changes / 'next').is_dir() else []:
+        if any(l.strip() == 'general\tno' for l in f.read_text(encoding='utf-8').splitlines()):
+            out.add(f.stem)   # matched by its end below
+    return out
+
+
+def history(path=HISTORY, skip=None):
+    """{title ID: [(version, kind, status, confirmed)], file order (newest first)}, the bulk rows (skip) left out"""
     out = {}
+    skip = bulk() if skip is None else skip
     if not path.is_file():
         return out
     cols = None
@@ -108,6 +123,9 @@ def history(path=HISTORY):
             cols = c
             continue
         r = dict(zip(cols, c))
+        rid = r.get('id', '')
+        if rid in skip or any(rid.endswith('-' + k) for k in skip if '.' not in k.split('-', 1)[0]):
+            continue
         out.setdefault(r.get('game', '').upper(), []).append((r.get('version', ''), r.get('kind', ''), r.get('status', ''), r.get('confirmed', '-')))
     return out
 
@@ -124,10 +142,8 @@ def status(d, team, hist):
         return 'tested', 'playable'
     if fold(name) in team:
         return 'tested', 'team'
-    if any(s == 'arreglado' or (conf and conf != '-') for _, _, s, conf in h):
-        return 'tested', 'history'
-    if h and h[0][2] == 'en prueba':
-        return 'testing', 'history'
+    if any(s in ('arreglado', 'mejorado') or (conf and conf != '-') for _, _, s, conf in h):
+        return 'tested', 'history'   # a change run on a phone; a newer "en prueba" change shows as its own line in the app, not as the game's status
     if rs == 'bring-up':
         return 'experimental', 'bring-up'
     readme = d / 'README.md'

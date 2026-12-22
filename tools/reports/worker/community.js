@@ -20,6 +20,11 @@ function box(body) {
   return f;
 }
 
+export function gpuName(s) {
+  const t = String(s || "").replace(/\((TM|R)\)|™|®/g, "").replace(/\s+/g, " ").trim();
+  const m = /(Adreno|Mali|Xclipse|Immortalis|PowerVR|Maleoon)[^,()]*/.exec(t);
+  return (m ? m[0] : t.replace(/^(ANGLE|Samsung|Qualcomm|ARM|Google)\s+/, "").replace(/^[\s()]+|[\s()]+$/g, "")).replace(/\s+/g, " ").trim().slice(0, 40);
+}
 function cell(s, n = 60) { return String(s || "").replace(/\s+/g, " ").trim().slice(0, n); }
 function vkey(v) { return v ? v.split(".").map(Number) : []; }
 function newer(a, b) { const x = vkey(a), y = vkey(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; }
@@ -42,7 +47,7 @@ export function report(issue) {
   if (!name || (!id && !console_)) return null;
   const app = /(\d+(?:\.\d+)+)/.exec(b.app || "");
   return { id, console: console_, name, cat: b.category, rating: Number(b.rating) || 0, fps: Number(b.fps_avg) || 0, app: app ? app[1] : "",
-    gpu: cell(b.gpu), device: cell(b.device), elsewhere: elsewhere(b.works_elsewhere), result: b.result || "" };
+    gpu: gpuName(b.gpu), device: cell(b.device), elsewhere: elsewhere(b.works_elsewhere), result: b.result || "" };
 }
 
 export function communityTsv(reports, when) {
@@ -68,7 +73,7 @@ export function communityTsv(reports, when) {
   const rows = [...games.values()].map(g => ({ ...g,
     stars: g.stars.length ? (g.stars.reduce((a, b) => a + b, 0) / g.stars.length).toFixed(1) : "-",
     fps: g.fps.length ? String(Math.round(g.fps.reduce((a, b) => a + b, 0) / g.fps.length)) : "-",
-    last: g.last || g.any || "-", gpus: top(g.gpus, 4), devices: top(g.devices, 3) }));
+    last: g.last || g.any || "-", gpus: top(g.gpus, 12), devices: top(g.devices, 3) }));
   rows.sort((a, b) => (a.works === 0) - (b.works === 0) || a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.id.localeCompare(b.id));
   return [`${MARK}, per game (GameFinder), written by the reports Worker from the reports. Snapshot ${when}.`, COLUMNS.join("\t"),
     ...rows.map(r => COLUMNS.map(c => String(r[c]).replace(/\t/g, " ")).join("\t"))].join("\n") + "\n";

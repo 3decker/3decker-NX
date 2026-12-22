@@ -10,6 +10,7 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 | Pikmin 3 Deluxe | Switch | Balemuni Apex v2 (Turnip) | Creates the save and reaches the Story at 30 fps | 1.5.8 |
 | FIFA 23 Legacy Edition | Switch | Balemuni Apex v2 (Turnip) | Prepared on the phone (Try anyway); menus and matches play | 1.5.8 |
 | Kingdom Hearts (three of the four games) | Switch | Balemuni Apex v2 ULTIMATE (Turnip) and Qualcomm 886.6 | Plays | 1.5.8 |
+| Mario Kart 8 Deluxe | Switch | Turnip | Races play after the 32-bit work (regression run) | 1.4.3 |
 | Super Mario Odyssey | Switch | Turnip T31v2 | Legacy APK with frame generation: 60 → 120 fps | 1.5.8 |
 | Mario Kart World | Switch 2 | as the app picks | Reaches the title screen | 1.5.8 |
 | Mario Kart Wii | Wii | Dolphin | Boots; Report this game from the pause menu | 1.5.8 |
