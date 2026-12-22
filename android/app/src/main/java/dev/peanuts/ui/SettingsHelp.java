@@ -119,7 +119,7 @@ public final class SettingsHelp {
         put(m, "Changelog", "What the version of the app you have brought. It comes from the app's releases on GitHub once and is kept, so it shows without internet after that.", null);
         put(m, "Build kits", "A game's build kit holds its shader list and fixes. The app downloads it from its releases on GitHub to build the game, and keeps it. Ready ahead, a build starts at once and works without internet. Allow unsigned build kits, off unless you turn it on, also takes kit files no release names, each only after you say yes to it; the project has not checked them.", "For my games");
         put(m, "Mod kits", "A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. With downloads on, it looks for newer ones in its releases on GitHub, and an installed mod changes only when you update it in the game's Mods & Cheats.", "Off");
-        put(m, "Smooth Experience", "A game starts and plays without technical details: the 3decker-NX logo and the game's cover instead of log lines, and no notices about graphics work over the game. The parts show under it while it is on. The logs keep every detail.", "On");
+        put(m, "Smooth Experience", "A game starts and plays without technical details: the 3decker-NX logo and the game's cover instead of log lines, and no notices about graphics work over the game. The parts show under it while it is on. The logs keep every detail. Testers who want more detail use Developer › Developer view.", "On");
         put(m, "App language", "The language of the app's own pages: Automatic follows the phone, Español shows them in Spanish. Games keep their Console language.", "Automatic");   // 3DECKER-NX
         put(m, "Open on All consoles", "On, the app's icon opens Consoles › All consoles, the games of every console on one page, instead of Home. Back goes to Home. The page has the same switch.", "Off");
         put(m, "Start screen", "Part of Smooth Experience: the game's cover and the 3decker-NX logo instead of log lines, until the game shows.", "On");
@@ -134,9 +134,9 @@ public final class SettingsHelp {
         // Developer
         put(m, "Advanced", "Every switch the app's host offers, by area, with a search. Each starts at Auto, which writes nothing.", "Auto");
         put(m, "Preview season", "Shows Christmas's or New Year's decoration on any day, to try it. Auto follows the phone's date.", "Auto");   // 3DECKER-NX (Seasonal)
-        put(m, "Tester settings", "Shows the rows made for testing in a game's settings: advanced resolution, Upscaler and Dynamic resolution.", "Off");
+        put(m, "Tester settings", "Shows the rows made for testing in a game's settings: advanced resolution, Upscaler and Dynamic resolution. Developer view is a different switch: it shows technical messages.", "Off");
         put(m, "ADB control (debug)", "Lets adb commands add games, start Prepare and install GPU drivers. Turn it on only while you use adb.", "Off");
-        put(m, "Developer view", "Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu's tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one.", null);
+        put(m, "Developer view", "Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu's tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one. The start screen and the notices over a game are Smooth Experience's, in App › Extras.", null);
         ALL = Collections.unmodifiableMap(m);
     }
 

@@ -99,7 +99,7 @@ public final class SettingsSections {
                     new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test")),
                     new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Show the Home tour", "info"), r("Files each console reads", "question"), r("Check my game files", "warning"), r("Does my game work?", "search"), r("Request a game", "add"), r("Suggest an improvement", "add"), r("Help chat", "question"), r("Game compatibility", "info")),
                     new Group("Extras", r("Achievements (RetroAchievements)", "check"), r("Samsung tips", "info"))),   // 3DECKER-NX (Gc.openAchievements, SamsungTips)
-            new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one.",
+            new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one. To hide notices while you play, use App › Extras › Smooth Experience.",
                     new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("Preview season", "eye"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
             new Section("about", "About", "peanut", "The app, the games in it and the people who made it.")));
 
