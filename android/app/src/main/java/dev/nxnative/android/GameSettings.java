@@ -351,7 +351,7 @@ public final class GameSettings {
         String env = Prefs.gameEnv(a, id);
         int envLines = env.isEmpty() ? 0 : env.split("\n").length;
         advanced.add(new Ui.Setting(a, "📝", "Extra environment", v -> env(a, g, again))
-                .value(envLines == 0 ? "None" : envLines + (envLines == 1 ? " line: " : " lines: ") + env.replace('\n', ' ')).chevron(a));
+                .value(envLines == 0 ? "None" : dev.peanuts.ui.Lang.any(a, envLines == 1 ? "1 line: {}" : "{} lines: {}").replaceFirst("\\{\\}", envLines == 1 ? java.util.regex.Matcher.quoteReplacement(env.replace('\n', ' ')) : String.valueOf(envLines)).replace("{}", env.replace('\n', ' '))).chevron(a));
 
         options.rows.addView(dev.peanuts.mods.CheatsPage.entry(a, id, g.name, g.gameDir, g.packDir, again));   // PEANUTS: Mods & Cheats, above Companion: its page has the cheats and the Mods section (install, on/off, delete; a code mod's build with mods)
         options.rows.addView(dev.peanuts.settings.CompanionSection.view(a, id, dev.peanuts.settings.CompanionSection.root(g.packDir)));   // PEANUTS: the Companion section (install/update/remove, second screen)
