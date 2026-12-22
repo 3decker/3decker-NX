@@ -1,0 +1,11 @@
+games	*switch2
+area	drivers
+kind	estabilidad
+status	en prueba
+tier	gama alta
+driver	Turnip
+reports	187 199
+es	Con Turnip en una Adreno 8xx, el trabajo del juego en la GPU tiene ahora la prioridad más alta: bajar la barra de notificaciones, hacer una captura o grabar la pantalla ya no lo interrumpe a mitad, lo que podía cerrar el juego con un error de la GPU.
+pt	Com Turnip em uma Adreno 8xx, o trabalho do jogo na GPU agora tem a prioridade mais alta: abrir a barra de notificações, tirar uma captura ou gravar a tela não o interrompe mais no meio, o que podia fechar o jogo com um erro da GPU.
+en	With Turnip on an Adreno 8xx, the game's GPU work now has the highest priority: pulling down the notification shade, taking a screenshot or recording the screen no longer interrupts it half way, which could close the game with a GPU error.
+source	Cherry Native PR #50 (KGSL context priority 1 through the existing ioctl filter, s2/dm/gfx/vk_android/vka_dev.c kg_ioctl; DM_VK_KGSL_PRIO=0 turns it off); reports 187 (A825), 199 (A830) Ocarina of Time device lost
