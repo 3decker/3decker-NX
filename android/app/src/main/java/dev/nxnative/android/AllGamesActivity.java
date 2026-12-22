@@ -158,7 +158,13 @@ public final class AllGamesActivity extends Activity {
         find.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence t, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence t, int a, int b, int c) { }
-            @Override public void afterTextChanged(Editable e) { String q = fold(e.toString().trim()); if (!q.equals(query)) { query = q; render(); } }
+            @Override public void afterTextChanged(Editable e) {   // 3DECKER-NX: drawn 150 ms after the last key, not at every key (render builds every tile again)
+                String q = fold(e.toString().trim());
+                if (q.equals(query)) return;
+                query = q;
+                find.removeCallbacks(searchRender);
+                find.postDelayed(searchRender, 150);
+            }
         });
         bar.addView(find, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         sortButton = Ui.text(this, "", 14, R.color.bn_text, 600);
@@ -414,6 +420,7 @@ public final class AllGamesActivity extends Activity {
 
     private static final String[][] CONSOLES = {{SWITCH, "Switch 1", "Switch 1"}, {SWITCH2, "Switch 2", "Switch 2"}, {OtherGames.GC, "GameCube / Wii", "GameCube / Wii"}, {OtherGames.WIIU, "Wii U", "Wii U"}, {OtherGames.N3DS, "3DS", "3DS"}};
 
+    private final Runnable searchRender = () -> render();   // the search box's render, 150 ms after its last change
     private void render() {
         // the chips: All, then each console that has a game
         chips.removeAllViews();
