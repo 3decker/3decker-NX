@@ -49,6 +49,7 @@ Using Peanuts Native: setting it up, playing, the settings, and what to do when 
 | [Settings-Game.md](Settings-Game.md) | A game's own options: game language, time of day |
 | [Settings-Controls.md](Settings-Controls.md) | The on-screen controls, a controller, rumble, button mapping and motion aim |
 | [Settings-Advanced.md](Settings-Advanced.md) | The Advanced switches, each with when to try it |
+| [Settings-App.md](Settings-App.md) | The app's own rows: language, light mode, heat guard, GPU clock, save backups, help rows, and Report this game |
 | [AMIIBO.md](AMIIBO.md) | amiibo on Peanuts' virtual stand |
 | [THEMES.md](THEMES.md) | The app's themes |
 | [LAUNCHERS.md](LAUNCHERS.md) | Starting a game from a home screen shortcut or an emulator frontend |

@@ -1,0 +1,38 @@
+# Settings: the app
+
+The rows of **Settings** that are about the app itself, your saves and getting help, and a few rows of a game's page that the other settings pages do not cover. The names are the app's English ones.
+
+## Performance and picture
+
+- **Light mode for entry-level phones**: Automatic (by this phone), On or Off. With it on, games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.
+- **Heat guard**: when the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.
+- **GPU clock**: how the app holds the GPU's clock while a game plays. Auto (as fast as each frame needs) suits most games; Always max can help a game that stutters, but the phone gets warmer; Off lets the phone decide and is the coolest. Battery saver makes it Off. Switch 2 games follow it too. From the next start.
+
+## System
+
+- **App language**: the language of the app's own text. The page opens again in the language you pick.
+- **Open on All consoles**: the app's icon opens the All consoles page instead of Home.
+- **Automatic save backups**: after each session the game's save is copied to the `save-backups` folder, if it changed. The last 5 stay; a sync app can copy that folder off the phone. Off: only the backups you make.
+- **Saves of every game**: where the saves are, and three rows:
+  - **Export all saves**: one `.zip` with every game's save, in a place you pick.
+  - **Import from another emulator**: pick another Switch 1 emulator's save folder (`nand › user › save`), and the app finds your games' saves.
+  - **Backups before updates**: your saves are copied before each in-app update; this row lists those copies.
+
+## Help
+
+- **Show the Home tour**: what each part of Home does, shown again.
+- **Files each console reads**: the files the app takes for Switch, GameCube, Wii, Wii U and 3DS games, shown again.
+- **Check my game files**: reads a piece of each game file in your folders and lists the ones damaged while copying. It needs all files access.
+- **Does my game work?**: search the games this app runs.
+- **Request a game**: ask for a game to be added (opens GitHub Discussions).
+- **Suggest an improvement**: a new option, a change or a fix, sent to the developer.
+- **Help chat**: answers to common questions, and a way to ask the developer.
+- **Achievements (RetroAchievements)**: for GameCube and Wii games, turn it on and log in with your RetroAchievements account.
+- **Samsung tips**: on a Samsung phone, how Game Launcher, Game Booster and charging while you play affect games.
+
+## On a game's page
+
+- **Report this game**: what works, or a problem, as a report on GitHub, with your phone, driver and settings filled in.
+- **Invert motion** (Controls): turns gyro or accelerometer axes over, for the phone and controllers; from the next start.
+- **Turnip render mode** (Performance, only with a Turnip driver): how Turnip draws this game, from the next start. Driver default, or one of: `sysmem` (draws straight to memory: fixes some black or garbled pictures; slower), `gmem` (always draws in the GPU's tile memory: faster in some games; may draw wrong), `nobin` (no binning pass: fixes some flicker; slower in busy scenes), `noubwc` (no image compression: fixes blocky or striped textures; uses more bandwidth), `nolrz` (no early depth test: fixes missing or flickering objects; slower).
+- **Shader cache** (Advanced): keeps the compiled shaders, so later runs stutter less. Off: they are compiled again every run.
