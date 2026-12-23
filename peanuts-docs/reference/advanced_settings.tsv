@@ -236,6 +236,7 @@ DM_PAD_ROUTE	developer	Diagnostics			text			both
 DM_PATCH_FRONT	developer	Game			text			both						
 DM_PATCH_VARIANT	developer	Game			text			both						
 DM_PHONE_MOTION	internal	Input			text			both						Mac or iOS only
+DM_POP_OPEN_USERS	developer	Game			text			both						
 DM_PRELOAD	internal	Diagnostics			text			both						Mac or iOS only
 DM_PRESENT_HZ	developer	Performance			text			both						
 DM_PRESENT_INTERVAL	developer	Performance			text			both						

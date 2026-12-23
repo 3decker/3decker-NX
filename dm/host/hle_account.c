@@ -122,14 +122,16 @@ HLE_FORCE_BIG("_ZN2nn7account16ShowUserSelectorEPNS0_3UidERKNS0_21UserSelectionS
 }
 // Take the users that were opened before this program started. From HOME there are none (Mario 1.2.1 asks this first and falls back to TryOpenPreselectedUser on 0; it only reads the
 // count, not the return value). Program N (1-15) of a multi-program application starts from another program's oe::ExecuteProgram, which hands its open users over (PushOpenUsers); here
-// its card starts it without that program, so it gets the preselected user, as the launcher would have handed over. XCOM 2 Collection: War of the Chosen (program 2) takes 0 users for a start
+// its card starts it without that program and it gets none either, unless DM_POP_OPEN_USERS=1: then the preselected user, as that program would have handed over. Off by default:
+// the collections that work without it (Super Mario 3D All-Stars, Kingdom Hearts, Sonic Generations) take the user another way. XCOM 2 Collection: War of the Chosen (program 2) takes 0 users for a start
 // without the launcher and then never mounts XCOM 2's RomFS, which holds its sound. The program ID as for ExitProcess (hle_svc.c); taken once, as a pop
 static int started_by_program(void) {
+    const char *on = getenv("DM_POP_OPEN_USERS"); if (!on || !atoi(on)) return 0;
     const char *e = getenv("DM_PROGRAM_ID"); uint64_t pid = e ? strtoull(e, NULL, 16) : DM_GAME_PROGRAM_ID;
     return (pid & 0xF) && !(pid & 0xFF0);
 }
 static _Atomic int g_popped;
-HLE_FORCE("_ZN2nn7account12PopOpenUsersEPiPNS0_10UserHandleEi", "users opened before the start: the preselected user in program N > 0 of an application, else none (the game falls back to the preselected user)", void, h_acc_PopOpen, int *n, UserHandle *out, int max) {
+HLE_FORCE("_ZN2nn7account12PopOpenUsersEPiPNS0_10UserHandleEi", "users opened before the start: none; DM_POP_OPEN_USERS=1: the preselected user in program N > 0 of an application (the game falls back to the preselected user)", void, h_acc_PopOpen, int *n, UserHandle *out, int max) {
     *n = 0;
     if (!out || max < 1 || !started_by_program() || g_popped++) return;
     users(); out[0] = (UserHandle){{g_users[g_def].uid.v[0], g_users[g_def].uid.v[1], HANDLE_MAGIC}}; *n = 1;
