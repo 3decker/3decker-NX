@@ -2,7 +2,9 @@
 // four 4-byte pointers, and every pointer the game's functions get is below 4 GB: the key strings and the input buffers too. No game data; arm64 Android, run on a device.
 #include "../hle.h"
 #undef HLE_FORCE
+#undef HLE_FORCE_BIG
 #define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
+#define HLE_FORCE_BIG(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)   // hle_movie.c's take-overs, called directly
 #include "../hle_movie.c"
 #include <assert.h>
 #include <sys/mman.h>

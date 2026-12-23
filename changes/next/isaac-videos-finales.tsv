@@ -1,0 +1,8 @@
+games	010021C000B6A000 01009BC00C38A000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Los videos ya no deberían cerrar el juego: el reproductor se quedaba sin espacio al empezar algunos, como los finales.
+pt	Os vídeos não devem mais fechar o jogo: o reprodutor ficava sem espaço ao iniciar alguns, como os finais.
+en	Movies should no longer close the game: the player ran out of room when some of them started, such as the endings.
+source	upstream PR #3690 (thehobbit85); hle_movie.c on the big host stack
