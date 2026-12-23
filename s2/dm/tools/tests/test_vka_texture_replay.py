@@ -141,12 +141,14 @@ typedef struct {
     int holds, nkids, is_video, gpu_owned, refs, saver_recurs;
 } vka_img;
 static vka_img images[10], *g_live[10];
-static int g_nlive = 10, scans;
+static int g_nlive = 10, scans, trim;   // trim: an Android memory warning's level (vka_mem_trim_active)
 static uint64_t g_room, g_prune_dry, g_img_bytes, g_img_keep, g_img_base_lim, g_img_ws;
 static struct { uint64_t keep, cap, dry_bytes, dry_frame, keep_frames; } g_img_saver;
 #define VKA_ENV(key, def) (def)
 #define vka_imem_slack() 0
 #define vka_imem_spare_bytes() 0
+#define vka_imem_zbytes() 0
+#define VLOG(...) ((void)0)
 #define now_ns() 0
 #define img_pool_dead(im) 0
 #define park_once_stale(im, f, pf) 0
@@ -183,7 +185,7 @@ static void prune(uint64_t cur_frame, uint64_t request) {
 }
 #define MB VKTL_MIB
 int main(int argc, char **argv) {
-    int dry_first = argc > 1;
+    int dry_first = argc > 1, warned = argc > 2;
     g_img_bytes = 1024 * MB;
     g_img_ws = 600 * MB;
     g_img_keep = g_img_base_lim = (dry_first ? 990 : 800) * MB;
@@ -199,6 +201,20 @@ int main(int argc, char **argv) {
     images[5].pool_frame = 100;
     images[6].is_video = 1;
     images[7].last_frame = 100 - VKTL_WS_FRAMES;
+    if (warned) {   // under no limit of its own; a warning takes what was unused for 90 frames and may be uploaded again, nothing else
+        g_img_keep = g_img_base_lim = 4000 * MB;
+        images[5].pool_frame = 165;
+        images[7].last_frame = 75;
+        prune(165, 0);
+        assert(!scans && g_img_bytes == 1024 * MB);
+        trim = 10;
+        prune(165, 0);
+        assert(scans == 1 && g_img_bytes == 896 * MB && !images[8].bytes && !images[9].bytes);
+        for (int i = 0; i < 8; i++) assert(images[i].bytes);
+        prune(165, 0);
+        assert(scans == 1);
+        return 0;
+    }
     if (dry_first) {
         prune(100, 0);
         assert(g_prune_dry == 100 && g_img_bytes == 1024 * MB);
@@ -220,7 +236,7 @@ int main(int argc, char **argv) {
     return 0;
 }
 """
-        run_fixture(code, args=((), ("dry",)))
+        run_fixture(code, args=((), ("dry",), ("trim", "1")))
 
     def test_pending_texture_update_keeps_placed_storage(self):
         code = r"""
