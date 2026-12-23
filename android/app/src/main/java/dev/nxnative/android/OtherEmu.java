@@ -170,7 +170,7 @@ final class OtherEmu {
         t = TAB.matcher(t).replaceAll("\t");
         t = TAG.matcher(t).replaceAll("");
         Matcher m = ENTITY.matcher(t);
-        StringBuilder s = new StringBuilder();
+        StringBuffer s = new StringBuffer();   // the matcher takes a StringBuilder only from Android 14: before it, a picked Word log ended the app (NoSuchMethodError)
         while (m.find()) {
             String g = m.group(1), r;
             switch (g) {
