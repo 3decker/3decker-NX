@@ -28,6 +28,19 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('"[nxlaunch] env %s=%s', start)
 
 
+class PlayerNames(unittest.TestCase):
+    def test_no_name_in_the_engines_log_lines(self):
+        """3DECKER-NX: a public report carries this log: users by number, typed text by length, in both engines"""
+        for r in ('dm', 's2/dm'):
+            acc, kbd = ((ROOT / r / 'host' / f).read_text(encoding='utf-8') for f in ('hle_account.c', 'hle_swkbd.c'))
+            for l in acc.splitlines():
+                if 'LOG' in l: self.assertNotIn('.name', l[l.index('LOG'):])
+            for l in kbd.splitlines():
+                if 'swkbd: ' in l and 'LOG' in l: self.assertNotRegex(l[l.index('LOG'):].replace('strlen(text)', '').replace('strlen(init)', ''), r'\b(text|init)[,)]')
+        s2 = (ROOT / 's2/android/app/src/main/cpp/nxlaunch.c').read_text(encoding='utf-8')
+        self.assertIn('if (launch_log_on()) log_env(kv, eq + 1);', s2)
+
+
 class LogEnv(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_addresses_masked(self):
@@ -43,7 +56,10 @@ class LogEnv(unittest.TestCase):
                  ('PN_NEXTENDO_PID', '0123456789abcdef', '(hidden)'),          # the Nextendo account, never in a run log
                  ('PN_NEXTENDO_TOKEN', 'eyJhbGciOi.test.token', '(hidden)'),
                  ('PN_NEXTENDO_COUNTRY', 'DE', '(hidden)'),                    # every PN_NEXTENDO_* value: the account's country too
-                 ('PN_NEXTENDO_SERVER', '192.0.2.1', '(hidden)')]
+                 ('PN_NEXTENDO_SERVER', '192.0.2.1', '(hidden)'),
+                 ('DM_USERS', '0' * 32 + ':Ana Mar%C3%ADa', '<name>'),            # 3DECKER-NX: no name a player typed, only how many users
+                 ('DM_USERS', '0' * 32 + ":A%2CB 'c'," + '1' * 32 + ':D', '<name>,<name>'),
+                 ('DM_USERS', '', ''), ('DM_USER', '1' * 32, '1' * 32), ('DM_NICK', 'Ana', '<name>'), ('DM_KBD', 'Ana', '<name>')]
         calls = '\n'.join(f'    log_env("{k}", "{v}");' for k, v, _ in cases)
         harness = f'#include <stdio.h>\n#include <string.h>\n#include "{HEADER.as_posix()}"\n' + block(NXLAUNCH.read_text(encoding='utf-8')) + \
             'int main(void) {\n' + calls + '\n    return 0;\n}\n'

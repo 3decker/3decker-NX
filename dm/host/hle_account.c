@@ -46,7 +46,7 @@ static void users_load(void) {
             }
             int dup = 0; for (int k = 0; k < g_nusers; k++) dup |= uid_eq(&g_users[k].uid, &u.uid);
             if (!dup) g_users[g_nusers++] = u; else LOG("[RED] account: DM_USERS names user %.32s twice: the second is left out", p);
-        } else LOG("[RED] account: DM_USERS entry \"%.*s\" is not <32 hex digits>:<name>: left out", (int)(len > 60 ? 60 : len), p);
+        } else LOG("[RED] account: a DM_USERS entry of %zu bytes is not <32 hex digits>:<name>: left out", len);   // 3DECKER-NX: users by number, never by name: players attach this log to public reports
         p = end ? end + 1 : p + len;
     }
     if (!g_nusers) {   // one local user, as before
@@ -60,7 +60,7 @@ static void users_load(void) {
     }
     if (g_nusers > 1 || e) {
         char h[33]; uid_hex(&g_users[g_def].uid, h);
-        LOG("account: %d user(s), the game starts with %s (%s)", g_nusers, g_users[g_def].name, h);
+        LOG("account: %d user(s), the game starts with user %d (%s)", g_nusers, g_def + 1, h);
     }
 }
 static void users(void) { pthread_once(&g_users_once, users_load); }
@@ -117,7 +117,7 @@ HLE_FORCE_BIG("_ZN2nn7account16ShowUserSelectorEPNS0_3UidERKNS0_21UserSelectionS
         if (pick == -2) pick = offered[g_def] ? g_def : last;   // no picker: the preselected user, else one the game offers
         if (pick < 0 || pick >= g_nusers || !offered[pick]) { LOG("account: user selector cancelled"); return RES_ACC_CANCELLED; }
     }
-    LOG("account: user selector: %s (%d of %d offered)", g_users[pick].name, nof, g_nusers);
+    LOG("account: user selector: user %d (%d of %d offered)", pick + 1, nof, g_nusers);
     *out = g_users[pick].uid; return RES_OK;
 }
 // Take the users that were opened before this program started. From HOME there are none (Mario 1.2.1 asks this first and falls back to TryOpenPreselectedUser on 0; it only reads the

@@ -427,11 +427,19 @@ static pthread_mutex_t g_win_mu = PTHREAD_MUTEX_INITIALIZER;
 static int g_win_ready;
 // PEANUTS begin: a start line into the run log with every device address as <lan> (a Peanuts Local join starts with DM_COOP=join:<address>:<port>; run logs
 // are what players attach to issues). The same rule as the host's own log lines (pn_local_ipv4_at)
+// 3DECKER-NX: a start line's value for the run log, which players attach to public reports: no name a player typed. DM_USERS (<uid>:<name>,...) says how many users only
+static int log_names(const char *k, const char *v) {   // 1: written here
+    int users = !strcmp(k, "DM_USERS");
+    if (!users && strcmp(k, "DM_NICK") && strcmp(k, "DM_KBD")) return 0;
+    if (*v) fputs("<name>", stderr);
+    for (; users && *v; v++) if (*v == ',') fputs(",<name>", stderr);   // a comma inside a name is percent-encoded (Users.pct)
+    return 1;
+}
 static void log_env(const char *k, const char *v) {
     if (!strncmp(k, "PN_NEXTENDO_", 12)) v = "(hidden)";   // nothing of the Nextendo account reaches a run log: its ID, game token and country (dm/peanuts/net)
     flockfile(stderr);
     fprintf(stderr, "[nxlaunch] env %s=", k);
-    for (const char *p = v; *p;) {
+    for (const char *p = log_names(k, v) ? "" : v; *p;) {
         size_t n = pn_local_ipv4_at(v, p);
         if (n) { fputs("<lan>", stderr); p += n; } else fputc(*p++, stderr);
     }

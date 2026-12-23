@@ -788,7 +788,7 @@ Most service calls can be found before they crash, before the first boot or the 
 <!-- PEANUTS: word list version 1 (issue 292) -->
 ### `ngc::ProfanityFilter::GetContentVersion` reports a word list
 
-- **Symptom:** every name the player types is refused ("That name cannot be used"), whatever it is; the log shows `swkbd: … → OK '<name>'`, then `ngc: ProfanityFilter host vtable …`, and the game's refusal (STORY OF SEASONS: Grand Bazaar, issue 292).
+- **Symptom:** every name the player types is refused ("That name cannot be used"), whatever it is; the log shows `swkbd: … → OK, <n> bytes`, then `ngc: ProfanityFilter host vtable …`, and the game's refusal (STORY OF SEASONS: Grand Bazaar, issue 292).
 - **Cause:** the host answered `GetContentVersion` with 0. The SDK asks the ngc service for the version of the word list, which a Switch always has (SDK 18.3.5 `sdk+0x39c3b8`). The game's name check (`main+0x2bd12d0`, through the Unity plugin's wrapper `main+0x10b750`, the filter's vtable slot 2) reads version 0 as "no filter" and reports a failure without checking the name (`main+0x2bd13bc` → `w22 = 1`, returned as `w22 | w21`).
 - **Fix:** `hle_misc.c` answers version 1 for the host's empty word list; the checks still find nothing.
 - **Found on:** [STORY OF SEASONS: Grand Bazaar](../../dm/games/0100DAE01E4C8000/README.md) (SDK 18.3.5).
