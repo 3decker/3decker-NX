@@ -360,6 +360,14 @@
 - **Check:** `dm/tools/tests/test_android_shader_delta.py` (`KeyList`: reuse, newest library first, a damaged entry passed over, another selection, the check, `phone_keys`); a 26-shader DKB key list on the Mac: kept 26 of 26 from a relabelled older library, byte-identical library; with one key dropped and one added, 23 kept, 1 translated and not checked.
 - **Found on:** [Pokémon Pokopia](../../dm/games/0400A3A01EE4C000/README.md#found-on-this-game); applies to every profile with a selected set.
 
+### A mod's patch of the game's zeroed memory stops the build (Android)
+
+- **Symptom:** a build with a code mod stops within seconds in the rewrite step, on every Retry: `[…]/exefs/2.0.2.pchtxt: record at offset 0x617a8b0 (len 4) reaches 0x617a7b4, past the 0x3f7e430-byte limit`.
+- **Cause:** the row lies after the module's data, where its zeroed memory (bss) is. The console's loader (Atmosphère's `ldr_process_creation.cpp`) maps the module with that memory and patches all of it. `patch_ips.py` patched only the part the file stores, and refused the whole mod for such a row.
+- **Fix:** a row may lie in bss. The image grows up to the last such row, and `write_nso` stores that part with data and takes it off the bss size, so the module's size and every address stay the same. A row past the module's end is still refused, as on the console, and so is one more than 128 MB into bss (`BSS_MAX`): those bytes would go into the module's file.
+- **Found on:** [Pokémon Legends: Z-A](../../games/0100F43008C44000/README.md) 2.0.2 with an ultrawide mod, from a player's build log (#2138). Whether that mod's rows are inside this game's bss needs its size, which the log does not have.
+- **Check:** `packer/tests/test_patch_ips.py` (`PatchInBss`): the patched module, and the rewritten one, which differs from the plain one in the patched bytes only. Not run on a device.
+
 ### Prepare reads every RomFS file to find the shaders
 
 - **Symptom:** Prepare's "Finding the shaders" step takes long on the phone, and its count reads like shaders but is files: The Legend of Zelda: Ocarina of Time showed "Finding the shaders 186,583" for a game with 42,898 shaders.
@@ -655,6 +663,14 @@
 - **Check:** `dm/peanuts/import/tests/direct_test.c` runs the move in its three ways. With `rename` of a directory made to answer EPERM on Linux (an `LD_PRELOAD` shim), `direct_test` fails with the report's message before and passes after. Not run on a device.
 - **Found on:** a Galaxy Tab S9+ (Android 16, One UI 8.5), DRAGON QUEST III HD-2D Remake 1.1.2, app 0.1.11, as reported in GitHub issue #2524. Applies to every game built directly.
 
+### A direct NSP/XCI build stops at "patches the base game's RomFS, which the base dump lacks" (Android)
+
+- **Symptom:** with **Load NSP / XCI directly** on, the build stops at the import with "Direct NSP/XCI setup failed: the update v327680 patches the base game's RomFS, which the base dump lacks", though the base and the update are both there and complete. Through a .nup the same files import.
+- **Cause:** the base of such a game is a stub: its program NCA has an ExeFS and a logo, no RomFS, and the update's patch carries every byte. The .nup importer has taken such a pair since 0.1.10; the direct extract, the direct reader and the host's own reader (`peanuts_nsp.c`) each had the older check that the base has a RomFS.
+- **Fix:** one rule for all four (`nx_nca_set_update_base`, `nx_nca.c`): such a base gives the patch no base, and an update with a relocation that points into the base is refused with "the update v<n> reads parts of the base game's RomFS, and the base has no RomFS". An update without its base still asks for the base.
+- **Check:** `dm/peanuts/import/tests/direct_test.c` (the fixture's stub base and its update extract and read whole; an update made for another base is refused), and `nsp_test.c` for the host's reader (Linux). Not run on a device.
+- **Found on:** Batman: Arkham Knight (`0100ACD0163D0000`) 1.0.5, GitHub issue igawa6/peanuts-native #979. Applies to every game built directly.
+
 ### A prepared `.nup` of one program alone is refused at launch: "has no program/1 package" (Android)
 
 - **Symptom:** a game whose `.nup` holds one program of a multi-program application (`nximport_cli nup --program 1`) prepares without an error, then its launch is refused with "`<file>` has no program/1 package: import the game again (every program goes into its .nup)". Preparing it again does not help.
@@ -662,6 +678,14 @@
 - **Fix:** when the file has no package of program n and n is the file's own program, `BuildCheck.mod` takes the file's newest package. Another program is still refused.
 - **Check:** `dm/tools/tests/test_android_packcheck.py` `test_a_program_pack_of_a_nup_of_that_program_alone` (fails without the fix). On an AYN Odin 2, Hotline Miami was refused before and starts with the fix; so does Hotline Miami 2, which was not tried without it.
 - **Found on:** Hotline Miami and Hotline Miami 2: Wrong Number, programs 1 and 2 of Hotline Miami Collection (#2531). Applies to every `.nup` of one program other than program 0.
+
+### A program that comes only with the update is missing from the .nup
+
+- **Symptom:** a collection's game is not in its `.nup`, though `nximport_cli probe` lists its program for the update. The import succeeds, with the line "nximport: the update v131072 patches program 2's RomFS, and the base 0100d0b00fb74000 has no program 2 among the inputs: program 2's update is left out" on its standard error (an importer without #2632's fix stops there instead).
+- **Cause:** the game was added by the update, so the base has no such program, yet its RomFS is stored as a patch. The importer left out every patch with no base, without looking at whether it reads one. This patch's relocations all point into its own data.
+- **Fix:** as for a base with no RomFS, the relocations decide (`nximport_write_nup_take`, `dm/peanuts/import/nximport.c`): a patch that carries every byte is imported, and checked against its own hash levels; one that reads the base is still left out, with the same line.
+- **Check:** `dm/peanuts/import/tests/program_test.c` (`update_program_carried_whole`; `update_program_without_base` still holds for a patch that reads the base). `nximport_cli nup` on XCOM 2 Collection's base and update v131072 writes `program/2/update/131072`.
+- **Found on:** XCOM 2 Collection (0100D0B00FB74000) update v131072: War of the Chosen is program 2, 10.6 GB, and the base holds programs 0 and 1. Applies to every title whose update adds a program.
 
 ### An import stopped at "the update v131072 patches program 1's RomFS" although the base was among the inputs
 
