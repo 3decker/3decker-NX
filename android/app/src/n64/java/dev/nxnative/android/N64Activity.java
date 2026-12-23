@@ -28,7 +28,6 @@ import com.swordfish.radialgamepad.library.RadialGamePad;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -49,7 +48,8 @@ public final class N64Activity extends ComponentActivity {
     private GLRetroView view;
     private RadialGamePad left, right;
     private String path, name;
-    private File dir, saveFile, stateFile;
+    private File dir, stateFile;
+    private RetroSave battery;   // the battery save on disk
     private volatile boolean loaded;
     private boolean menuOpen, fast, padsHidden, byController;
 
@@ -63,8 +63,13 @@ public final class N64Activity extends ComponentActivity {
         if (name == null) name = file != null ? file : "Nintendo 64";
         String saveName = N64.saveName(file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName());
         dir = N64.dir(this);
-        saveFile = new File(new File(dir, "saves"), saveName + ".srm");
         stateFile = new File(new File(dir, "states"), saveName + ".state");
+        try { battery = RetroSave.open(new File(new File(dir, "saves"), saveName + ".srm")); }
+        catch (IOException | RuntimeException e) {   // never start a game over a save that is there but cannot be read
+            Log.w(TAG, "battery save not read: " + e);
+            fail(Lang.any(this, "The game was not started because its save could not be read: playing on would write a new one over it. Restart the phone and try again."));
+            return;
+        }
 
         byte[] rom;
         try { rom = readGame(); }
@@ -154,7 +159,7 @@ public final class N64Activity extends ComponentActivity {
                 new Variable("mupen64plus-parallel-rdp-upscaling", "1x", null),
                 new Variable("mupen64plus-cpucore", "dynamic_recompiler", null),
         });
-        data.setSaveRAMState(readFile(saveFile));
+        data.setSaveRAMState(battery.bytes());
         data.setPreferLowLatencyAudio(true);
         data.setRumbleEventsEnabled(false);
         data.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);
@@ -243,17 +248,9 @@ public final class N64Activity extends ComponentActivity {
         try { return f.isFile() ? Files.readAllBytes(f.toPath()) : null; } catch (IOException e) { return null; }
     }
 
-    private static boolean writeFile(File f, byte[] b) {
-        if (b == null || b.length == 0) return false;
-        File tmp = new File(f.getPath() + ".tmp");
-        try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(b); o.getFD().sync(); }
-        catch (IOException e) { return false; }
-        return tmp.renameTo(f);
-    }
-
     private void saveBattery() {
         if (!loaded || view == null) return;
-        try { writeFile(saveFile, view.serializeSRAM(false)); } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
+        try { battery.write(view.serializeSRAM(false)); } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
     }
 
     @Override protected void onPause() {
@@ -314,7 +311,7 @@ public final class N64Activity extends ComponentActivity {
     private void saveState() {
         if (!loaded) return;
         boolean ok;
-        try { ok = writeFile(stateFile, view.serializeState(false)); } catch (RuntimeException e) { ok = false; }
+        try { ok = RetroSave.writeAtomic(stateFile, view.serializeState(false)); } catch (RuntimeException e) { ok = false; }
         toast(ok ? Lang.any(this, "State saved") : Lang.any(this, "The state could not be saved"));
     }
 
@@ -377,7 +374,7 @@ public final class N64Activity extends ComponentActivity {
             }
             return true;
         }
-        if ((k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_BUTTON_MODE) && !menuOpen) {
+        if ((k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_BUTTON_MODE) && !menuOpen && view != null) {
             if (e.getAction() == KeyEvent.ACTION_UP) menu();
             return true;
         }

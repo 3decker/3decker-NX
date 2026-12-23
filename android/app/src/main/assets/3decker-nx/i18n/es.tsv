@@ -3937,7 +3937,6 @@ Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Sav
 Saves not backed up	Partidas no respaldadas
 The copy of your saves could not be written. Your saves were only read, never changed.	No se pudo escribir la copia de tus partidas. Tus partidas solo se leyeron, nunca se cambiaron.
 Install anyway	Instalar de todos modos
-Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U) se copian a un .zip en {}
 The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.	Se guardan las 3 más recientes. Desinstalar la app borra esta carpeta: guarda antes una copia en otro lugar. Las partidas de 3DS quedan en la carpeta que elegiste en Azahar.
 No backup yet. The next update makes one.	Todavía no hay copias. La próxima actualización hará una.
 Tap to save a copy	Toca para guardar una copia
@@ -5348,3 +5347,10 @@ The Mali APK (3decker-nx-mali on the release page) is made for Mali and PowerVR 
 Mali or PowerVR	Mali o PowerVR
 Fit in 32-bit memory	Ajustar a la memoria de 32 bits
 On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	En teléfonos cuyo Android deja menos de 1,7 GB de memoria de 32 bits (AYN Thor, MANGMI Pocket Max), achica la memoria del sonido para que el juego pueda arrancar. No hace nada en otros teléfonos. Reinicia el juego para aplicarlo.
+The game was not started because its save could not be read: playing on would write a new one over it. Restart the phone and try again.	El juego no se inició porque no se pudo leer su partida guardada: si jugaras así, una nueva la reemplazaría. Reinicia el teléfono e inténtalo de nuevo.
+Android closed the app while you were picking the place, so nothing was done. Try again.	Android cerró la app mientras elegías el lugar, así que no se hizo nada. Inténtalo de nuevo.
+The save was not imported because the screen changed. Import it again.	La partida no se importó porque la pantalla cambió. Impórtala otra vez.
+Save restored	Partida restaurada
+Save copied	Partida copiada
+Save not copied	Partida no copiada
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS y Nintendo 64) se copian a un .zip en {}
