@@ -488,7 +488,6 @@ One row per profile; the notes are each profile's `README.md`.
 | [DRAGON QUEST VII Reimagined (Asian version)](0100505021440000/README.md) | `0100505021440000` | 1.1.0, 1.2.0 | 19.3.1 | Unreal Engine 4.27; profile from nx2android, untested here | NVN |
 | [HARVESTELLA](0100521017B2A000/README.md) | `0100521017B2A000` | 1.0.2 | 13 | Unreal Engine; profile from nx2android, untested here | NVN |
 | [Nonogram Minimal](0100530012364000/README.md) | `0100530012364000` | 1.0.1 | 13 | Unity 2020.3.1f1; profile from nx2android, untested here | NVN |
-| [Atelier Yumia: The Alchemist of Memories & the Envisioned Land](0100544020572000/README.md) | `0100544020572000` | 1.7.0 | 18.3.2 | Koei Tecmo's KTGL (Gust); profile from nx2android, untested here | NVN |
 | [Atelier Yumia: The Alchemist of Memories & the Envisioned Land (Japanese version)](010054A020574000/README.md) | `010054A020574000` | 1.0.1 | 18.3.2 | Koei Tecmo's KTGL (Gust); profile from nx2android, untested here | NVN |
 | [Kingdom Two Crowns](01005EF003FF2000/README.md) | `01005EF003FF2000` | 2.4.3 | 21.4.11 | Unity 6000.0.66f2 IL2CPP; profile from nx2android, untested here | NVN |
 | [Pic-a-Pix Deluxe](01005F900416E000/README.md) | `01005F900416E000` | 1.20 | 4 | Jupiter's own engine; profile from nx2android, untested here | NVN |

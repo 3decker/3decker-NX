@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 365 Switch 1 games (32-bit ones too, from 1.4.3; [89 new in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 364 Switch 1 games (32-bit ones too, from 1.4.3; [88 new in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish and Portuguese** | From 1.3.8, Settings › App › App language: Automatic, English, Español or (from 1.5.3) Português (Brasil). From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
@@ -68,7 +68,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **365 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **364 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -183,13 +183,12 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Kingdom Hearts Final Mix, Kingdom Hearts II Final Mix, Re:Chain of Memories, MARVEL Cosmic Invasion | Runs, 60 fps with Qualcomm's 886.6 driver package (they close at start with the Turnip A6xx/A7xx P1 build) |
 | Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
 
-**New in 1.7.1.** 89 more Switch 1 games. These profiles come from [nx2android](https://github.com/shirai91/nx2android) by shirai91 and its contributors (its `nxnative/` folder, a port of [seedds' nxnative](https://github.com/seedds/nxnative), MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
+**New in 1.7.1.** 88 more Switch 1 games. These profiles come from [nx2android](https://github.com/shirai91/nx2android) by shirai91 and its contributors (its `nxnative/` folder, a port of [seedds' nxnative](https://github.com/seedds/nxnative), MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
 
 | Game | Title ID | Status |
 |---|---|---|
 | ASTRONEER | `0100E63013E60000` | Profile from nx2android |
 | Atelier Ryza 2: Lost Legends & the Secret Fairy DX | `01004D5023B32000` | Profile from nx2android |
-| Atelier Yumia: The Alchemist of Memories & the Envisioned Land | `0100544020572000` | Profile from nx2android |
 | Atelier Yumia: The Alchemist of Memories & the Envisioned Land (Japanese version) | `010054A020574000` | Profile from nx2android |
 | BLAZBLUE CENTRALFICTION Special Edition | `0100EE800C93E000` | Profile from nx2android |
 | Depixtion | `0100C9100FAE2000` | Profile from nx2android |
