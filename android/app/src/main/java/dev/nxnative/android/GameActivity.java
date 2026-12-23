@@ -1713,7 +1713,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         final java.util.concurrent.atomic.AtomicInteger step = new java.util.concurrent.atomic.AtomicInteger();   // 0 waiting, 1 running, 2 too late (refused), 3 taken
         a.ui.post(() -> {
             try {
-                if (!step.compareAndSet(0, 1) || activeInstance != a || a.isFinishing()) return;
+                if (!step.compareAndSet(0, 1) || activeInstance != a || a.isFinishing() || ExitRequest.busy()) return;   // busy: a stop is waiting for this game, which must not start its next program
                 ExitWatch.stopped(); DriverGuard.end(a);
                 dev.peanuts.launch.PlayTime.flush(a);
                 SessionStats.flush(a);   // 3DECKER-NX
