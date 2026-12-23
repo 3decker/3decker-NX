@@ -131,3 +131,11 @@ written at release by `tools/compat/community.py fetch`); with this route the ap
 
 Deploy: copy `community.js`, apply the patch, then in Cloudflare add `community.js` and paste the new `worker.js` → *Deploy*. It needs nothing new (the
 same `GITHUB_TOKEN`, read only; one GitHub listing an hour thanks to the cache). Not tested with node on the dev PC (no node there).
+
+## Players' names and the same report twice (after 1.7.0)
+
+- `otheremu.js` `scrubNames`: the names a player typed (`DM_USERS`, the engines' account and keyboard lines, a co-op partner, another emulator's user or nickname) as
+  `<name>`, on every route's log, title and texts. The app has the same rules (`Feedback.names`): change both.
+- `twice.js`: the same post again from the same phone within 10 minutes gets the first one's number, url and key, and opens nothing. No KV write. Whatever fails there lets the post go.
+- `worker.js.twice.patch`: the lines that wire both into `worker.js`. Deploying takes `twice.js` as a module too.
+- `names.test.mjs`, `twice.test.mjs`: their tests (`twice.test.mjs` needs the patched `worker.js` beside it).
