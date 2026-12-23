@@ -1,0 +1,8 @@
+games	0400486024DEC000
+kind	estabilidad
+status	en prueba
+tier	todas
+source	alpine 2.0.744 (GPL): vka_mem_trim, parts_grow
+es	Dos opciones nuevas para teléfonos con poca memoria, en los ajustes del juego: «Liberar memoria cuando Android avise» y «Cargar el terreno de una sola vez». Buscan que el sistema cierre menos el juego. Vienen apagadas y todavía no las hemos probado en un teléfono.
+pt	Duas opções novas para celulares com pouca memória, nos ajustes do jogo: «Liberar memória quando o Android avisar» e «Carregar o terreno de uma só vez». Procuram fazer com que o sistema feche menos o jogo. Vêm desligadas e ainda não as testamos em um celular.
+en	Two new options for phones with little memory, in the game's settings: «Free memory when Android warns» and «Load terrain in one piece». They aim to have the system close the game less often. They are off by default and we have not tested them on a phone yet.

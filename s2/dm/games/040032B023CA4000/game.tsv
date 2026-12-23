@@ -48,3 +48,7 @@ sys_resource	0x1400000
 # Two IoStore shader libraries in Orbitals-Switch2.utoc (global 4,515 and game 36,480 shaders) of NVN2 records (uepak.sage_record), written out as decoded archives by the NSP script's UE decode
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	Orbitals shaders
+
+# Turnip puts the depth prepass (1,200 draws, 6.8 M vertices a frame) in tile memory, where binning runs its vertex shader twice: Alpine 2.0.744 measured 83 -> 72.5-75 ms
+# of GPU time a frame, 11.8 -> 13.1-13.7 fps in system memory, and has it always on. Not measured here, so an option, off
+option	DM_VK_TU_SYSMEM	Draw straight to memory	Skips the GPU's tile memory, which can be faster in this game. Turnip driver only. Untested. Restart the game to apply	restart
