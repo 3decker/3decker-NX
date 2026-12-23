@@ -56,7 +56,10 @@ class Registry(unittest.TestCase):
         for kind in ('CUTS', 'OBS', 'FRAME_STEP', 'CAPABILITIES'):
             seen = {}
             for p, m in MODS.items():
-                for bid in getattr(m, kind, {}):
+                for bid, table in getattr(m, kind, {}).items():
+                    # 3DECKER-NX: two regions' title IDs can ship the very same main (Tales of Berseria Remastered): the rewriter loads the selected profile's file only, so both may
+                    # name the build, with the same rows
+                    if bid in seen and seen[bid].name == p.name == 'patches.tsv' and kind != 'FRAME_STEP' and table == getattr(MODS[seen[bid]], kind)[bid]: continue
                     self.assertNotIn(bid, seen, f'{kind} of {bid} in {seen.get(bid)} and {p}'); seen[bid] = p
 
     def test_entry_forms(self):
