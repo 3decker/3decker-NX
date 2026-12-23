@@ -48,22 +48,54 @@ final class RetroSave {
     synchronized boolean write(byte[] now) {
         if (now == null || now.length == 0) return false;
         if (onDisk != null && Arrays.equals(onDisk, now)) return true;
-        if (!kept) kept = backUp();
+        if (!kept) kept = backUp(file, onDisk);
         if (!writeAtomic(file, now)) return false;
         onDisk = now.clone();
         return true;
     }
 
-    private String stem() {
+    /**
+     * The save as one of its backups holds it (RetroRestore), with no game screen open on it. The save there is now is backed up first, and when that or
+     * anything else fails it stays as it is: false
+     */
+    static boolean restore(File file, File backup) {
+        try {
+            byte[] old = Files.readAllBytes(backup.toPath());   // first: the backup made below may take this one's place among the newest KEEP
+            if (old.length == 0) return false;
+            byte[] now = file.exists() ? Files.readAllBytes(file.toPath()) : null;
+            if (now != null && Arrays.equals(now, old)) return true;
+            if (now != null && now.length > 0 && !backUp(file, now)) return false;
+            return writeAtomic(file, old);
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** When a backup was made, from its name; 0 when it says none */
+    static long time(File backup) {
+        String n = backup.getName();
+        try { return new SimpleDateFormat(STAMP, Locale.ROOT).parse(n.substring(n.length() - 4 - STAMP.length(), n.length() - 4)).getTime(); }
+        catch (java.text.ParseException | RuntimeException e) { return 0; }
+    }
+
+    private static final String STAMP = "yyyyMMdd-HHmmss";
+
+    private static String stem(File file) {
         String n = file.getName();
         return n.endsWith(".srm") ? n.substring(0, n.length() - 4) : n;
     }
 
-    private boolean backUp() {
+    /** These bytes of a save as its newest backup; the oldest past KEEP go */
+    private static boolean backUp(File file, byte[] bytes) {
         File dir = new File(file.getParentFile(), BACKUP);
         if (!dir.isDirectory() && !dir.mkdirs()) return false;
-        String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date());
-        if (!writeAtomic(new File(dir, stem() + "-" + stamp + ".srm"), onDisk)) return false;
+        File to;
+        long at = System.currentTimeMillis();
+        do {   // never over another backup made in the same second
+            to = new File(dir, stem(file) + "-" + new SimpleDateFormat(STAMP, Locale.ROOT).format(new Date(at)) + ".srm");
+            at += 1000;
+        } while (to.exists());
+        if (!writeAtomic(to, bytes)) return false;
         File[] l = backups(file);
         for (int i = KEEP; i < l.length; i++) //noinspection ResultOfMethodCallIgnored
             l[i].delete();
@@ -72,7 +104,7 @@ final class RetroSave {
 
     /** A save's backups, newest first (only this game's: "Name" does not take "Name 2"'s) */
     static File[] backups(File save) {
-        String n = save.getName(), stem = (n.endsWith(".srm") ? n.substring(0, n.length() - 4) : n) + "-";
+        String stem = stem(save) + "-";
         File[] l = new File(save.getParentFile(), BACKUP).listFiles((d, f) -> f.startsWith(stem) && f.substring(stem.length()).matches("\\d{8}-\\d{6}\\.srm"));
         if (l == null) return new File[0];
         Arrays.sort(l, (a, b) -> b.getName().compareTo(a.getName()));

@@ -38,6 +38,27 @@ public final class RetroSaveJvmTest {
         b = RetroSave.backups(f);
         check(b.length == RetroSave.KEEP && !b[0].getName().contains("-2020") && other.isFile(), "the newest " + RetroSave.KEEP + " stay");
 
+        // Restore an earlier save: the backup's bytes in the save, the save it had among the backups, and back again
+        byte[] oldest = Files.readAllBytes(b[RetroSave.KEEP - 1].toPath());
+        check(RetroSave.time(b[RetroSave.KEEP - 1]) > 0 && RetroSave.time(new File("x.srm")) == 0, "a backup's time is in its name");
+        check(RetroSave.restore(f, b[RetroSave.KEEP - 1]) && Arrays.equals(Files.readAllBytes(f.toPath()), oldest), "the oldest backup restored, though the new one took its place");
+        b = RetroSave.backups(f);
+        check(b.length == RetroSave.KEEP && Arrays.equals(Files.readAllBytes(b[0].toPath()), new byte[] {5}), "the save it replaced is the newest backup");
+        check(RetroSave.restore(f, b[0]) && Arrays.equals(Files.readAllBytes(f.toPath()), new byte[] {5}), "and comes back");
+        b = RetroSave.backups(f);
+        check(Arrays.equals(Files.readAllBytes(b[0].toPath()), oldest), "two in the same second are two backups");
+        int n = b.length;
+        check(RetroSave.restore(f, new File(dir, "gone.srm")) == false && Arrays.equals(Files.readAllBytes(f.toPath()), new byte[] {5}), "a missing backup changes nothing");
+        Files.write(new File(dir, "Tetris-20300101-000000.srm").toPath(), new byte[] {5});
+        check(RetroSave.restore(f, new File(dir, "Tetris-20300101-000000.srm")) && RetroSave.backups(f).length == n + 1, "the same bytes: nothing copied or written");
+        File lost = new File(saves, "Lost.srm");
+        check(RetroSave.restore(lost, b[0]) && Arrays.equals(Files.readAllBytes(lost.toPath()), oldest) && RetroSave.backups(lost).length == 0, "a save that is gone comes back");
+        File blocked = new File(new File(a[0], "blocked"), "Tetris.srm");   // a file where the backup folder goes: the backup cannot be made
+        check(blocked.getParentFile().mkdir(), "folder");
+        Files.write(blocked.toPath(), new byte[] {7});
+        Files.write(new File(blocked.getParentFile(), RetroSave.BACKUP).toPath(), new byte[] {1});
+        check(!RetroSave.restore(blocked, b[0]) && Arrays.equals(Files.readAllBytes(blocked.toPath()), new byte[] {7}), "no copy of the save it has: not replaced");
+
         File bad = new File(saves, "Bad.srm");   // there, but not readable as a file
         check(bad.mkdir(), "a folder in the save's place");
         boolean threw = false;
