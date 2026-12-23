@@ -1,0 +1,8 @@
+games	01007EF00011E000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Los videos de los recuerdos ya no deberían quedarse en negro con solo los subtítulos.
+pt	Os vídeos das memórias não devem mais ficar pretos só com as legendas.
+en	Memory movies should no longer stay black with only the subtitles.
+source	upstream PR #3660 (Filip722); nvn_pool_registration_live
