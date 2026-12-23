@@ -1,0 +1,9 @@
+games	0100F28011892000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	423 424
+es	La preparación ya no se cierra al empezar a hacer los shaders: la lista de shaders de este juego es enorme y la app se quedaba sin memoria al compararla.
+pt	A preparação não fecha mais ao começar a criar os shaders: a lista de shaders deste jogo é enorme e o app ficava sem memória ao compará-la.
+en	Preparing it no longer crashes when it starts making the shaders: this game's shader list is huge and the app ran out of memory comparing it.
+source	ShaderLibs.sameRows: a 104 MB shader_map.tsv read a row at a time
