@@ -38,6 +38,10 @@ public final class CompatListJvmTest {
         plain.community = new CompatList.Community();
         plain.community.works = 3; plain.community.last = "1.6.3";
         System.out.println("ours3\t" + CompatList.ourLabel(plain, "es", "1.7.0") + "|" + CompatList.ourLabel(plain, "es", "1.9.0"));
+        plain.community.last = "1.7.0";
+        System.out.println("unconfirmed\t" + (CompatList.unconfirmed("1.6.1", null, "es") != null) + " " + (CompatList.unconfirmed("1.7.1", plain.community, "es") != null)
+                + " " + CompatList.unconfirmed("1.6.1", plain.community, "es") + " " + (CompatList.unconfirmed("1.6.1", one, "es") != null)
+                + " " + CompatList.since("1.6.10", "1.6.9") + " " + CompatList.since("1.7", "1.7.0") + " " + CompatList.since("-", "1.6.1"));
         System.out.println("fold\t" + CompatList.fold("Pokémon Évolution"));
     }
 }
