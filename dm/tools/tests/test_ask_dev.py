@@ -60,7 +60,7 @@ class Source(unittest.TestCase):
         self.assertIn('put(m, "Ask the developer", ', (UI / 'SettingsHelp.java').read_text(encoding='utf-8'))
 
     def test_key_kept_and_answer_shown(self):
-        self.assertIn('FollowUp.remember(a, n, key, "category: " + AskDev.CATEGORY)', self.form)
+        self.assertIn('FollowUp.remember(a.getApplicationContext(), n, key, "category: " + AskDev.CATEGORY)', self.form)
         self.assertIn('static final String CATEGORY = "question";', self.pure)
         self.assertIn('if (answer) answer(a, n, f[1], id, title, text); else show(', self.follow)
         # answered, closed or opened on GitHub: that comment is not shown again
@@ -70,6 +70,13 @@ class Source(unittest.TestCase):
         self.assertIn('send(a, n, key, id, Feedback.scrubWords(', body)
         self.assertIn('if (got / 100 == 2 || got == 409) seen(a, n, id);', self.follow)
         self.assertIn('q.answer ? "The developer answered your question #{}"', (J / 'FollowUpJob.java').read_text(encoding='utf-8'))
+
+    def test_a_question_is_told_only_when_its_notification_can_show(self):
+        job = (J / 'FollowUpJob.java').read_text(encoding='utf-8')
+        self.assertLess(job.index('if (!canTell(app)) return;'), job.index('FollowUp.newQuestion(app)'))
+        self.assertIn('notify(app, q); FollowUp.told(app, q);', job)
+        new = self.follow[self.follow.index('static Ask newQuestion('):self.follow.index('static void told(')]
+        self.assertNotIn('.edit()', new)
 
     def test_log_and_privacy(self):
         self.assertIn('Feedback.logExcerpt(log, AskDev.LOG_MAX)', self.form)

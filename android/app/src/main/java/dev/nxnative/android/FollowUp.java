@@ -50,8 +50,8 @@ public final class FollowUp {
     /** A question for the notification: report number, title and the developer's words; answer: the developer's answer to a question the player asked
      *  (Ask the developer, AskDevForm), not a question about a report */
     static final class Ask {
-        final String n, title, text; final boolean answer;
-        Ask(String n, String title, String text, boolean answer) { this.n = n; this.title = title; this.text = text; this.answer = answer; }
+        final String n, id, title, text; final boolean answer;   // id: the developer's comment
+        Ask(String n, String id, String title, String text, boolean answer) { this.n = n; this.id = id; this.title = title; this.text = text; this.answer = answer; }
     }
 
     /** 3DECKER-NX (Ask the developer): the Worker's ask is the answer to the player's own question (its kind, or the category kept with it) */
@@ -59,7 +59,7 @@ public final class FollowUp {
         return AskDev.CATEGORY.equals(o.optString("kind")) || kept != null && kept.length > 3 && AskDev.CATEGORY.equals(kept[3]);
     }
 
-    /** FollowUpJob: the first question not answered, put aside or notified already; null when there is none (it is then marked notified, once) */
+    /** FollowUpJob: the first question not answered, put aside or notified already; null when there is none. told() marks it once its notification is up */
     static Ask newQuestion(Context c) {
         if (URL.isEmpty()) return null;
         SharedPreferences p = prefs(c);
@@ -83,12 +83,17 @@ public final class FollowUp {
                 org.json.JSONObject o = asks.getJSONObject(i);
                 String n = String.valueOf(o.optInt("n")), id = String.valueOf(o.optLong("id"));
                 if (!mine.containsKey(n) || seen.contains(n + ":" + id) || told.contains(n + ":" + id)) continue;
-                java.util.Set<String> t2 = new java.util.HashSet<>(told); t2.add(n + ":" + id);
-                p.edit().putStringSet("notified", t2).apply();
-                return new Ask(n, o.optString("title"), o.optString("text"), isAnswer(o, mine.get(n)));
+                return new Ask(n, id, o.optString("title"), o.optString("text"), isAnswer(o, mine.get(n)));
             }
         } catch (org.json.JSONException e) { /* nothing to tell */ }
         return null;
+    }
+
+    /** The question's notification was posted: not posted again */
+    static void told(Context c, Ask q) {
+        java.util.Set<String> t = new java.util.HashSet<>(prefs(c).getStringSet("notified", java.util.Collections.emptySet()));
+        t.add(q.n + ":" + q.id);
+        prefs(c).edit().putStringSet("notified", t).apply();
     }
 
     /** After the thank-you of a sent report: Android 13+ asks once for notifications, so a question about the report can reach the player */
