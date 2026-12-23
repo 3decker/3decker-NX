@@ -47,6 +47,25 @@ def package(body, block=0x40, compress=None):
     return summary + chunk + b''.join(stored), summary
 
 
+def wide_package(regions, block=0x40, compress=None):
+    """A package with 64-bit chunk tables (Mortal Kombat 11): the summary, flags 0x10 and the region count at 0x64, the region directory, then each region's one chunk"""
+    summary = bytearray(0x64); summary[:4] = shader_split.UE3_TAG; struct.pack_into('<HH', summary, 4, 769, 0)
+    dirsize = sum(4 + 6 + 36 + 32 for _ in regions); at = 0x6c + dirsize; raw = at; table = data = b''
+    for i, body in enumerate(regions):
+        blocks = [body[k:k + block] for k in range(0, len(body), block)]; stored = [compress(b) if compress else b for b in blocks]
+        chunk = struct.pack('<4Q', 0x9e2a83c1, block, sum(map(len, stored)), len(body)) + b''.join(struct.pack('<2Q', len(c), len(b)) for c, b in zip(stored, blocks)) + b''.join(stored)
+        table += struct.pack('<I', 6) + f'reg{i}_'.encode() + b'\0' + struct.pack('<4QI', raw, len(body), at, len(chunk), 1) + struct.pack('<4Q', raw, len(body), at, len(chunk))
+        data += chunk; raw += len(body); at += len(chunk)
+    head = bytes(summary) + struct.pack('<II', 0x10, len(regions)) + table
+    return head + data, head
+
+
+def wide_record(code, ctl, pad=0x20):
+    """Its shader record: u32 control length (padding included), code length, 0, control length again, then the control section and the code area"""
+    ctl = bytearray(ctl) + bytes(pad); struct.pack_into('<I', ctl, 0x20, len(ctl) - pad)
+    return struct.pack('<4I', len(ctl), len(code), 0, len(ctl)) + bytes(ctl) + code
+
+
 class Ue3CacheTests(unittest.TestCase):
     def setUp(self):
         self.real_oodle, self.real_skip = shader_split.oodle, shader_split.KEY_SKIP
@@ -72,6 +91,19 @@ class Ue3CacheTests(unittest.TestCase):
             self.assertEqual(shader_split.ue3_body(d, 'p.xxx'), summary + body)
             if oodle_calls is not None: self.assertEqual(len(self.calls), oodle_calls)
             else: self.assertTrue(self.calls)
+
+    def test_wide_package(self):   # 3DECKER-NX: Mortal Kombat 11
+        import ssr_ue3
+        bodies = [b'names', b''.join(wide_record(*shader(i)) for i in range(3)) + b'tail']
+        for compress in (None, lambda b: b'\x8c\x0a' + b):
+            d, head = wide_package(bodies, compress=compress)
+            whole = ssr_ue3.wide_body(shader_split, d, 'p.xxx'); self.assertEqual(whole, head + b''.join(bodies))
+            got = ssr_ue3.wide_shaders(shader_split, whole, 'p.xxx')
+            self.assertEqual([(st, code) for _, st, _, code in got], [('ps', shader(i)[0]) for i in range(3)])
+            self.assertTrue(all(w.startswith('p.xxx#UE3@') for w, *_ in got))
+        with self.assertRaisesRegex(SystemExit, 'after the last region'): ssr_ue3.wide_body(shader_split, d + b'x', 'p.xxx')
+        self.assertIsNone(ssr_ue3.wide_body(shader_split, package(bodies[1])[0], 'p.xxx'))   # the narrow framing goes on to ue3_body
+        chance = bytearray(d); struct.pack_into('<I', chance, 0x6c, 0); self.assertIsNone(ssr_ue3.wide_body(shader_split, bytes(chance), 'p.xxx'))
 
     def test_chunks_must_run_to_the_end(self):
         d, _ = package(record(*shader(1)))
