@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.7.0",
-   "date": "-"
+   "date": "2026-12-22"
   },
   {
    "version": "1.6.3",
@@ -1923,7 +1923,7 @@
   {
    "id": "1.7.0-nsmbud-memoria-heaps-prueba",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100EA80032EA000"
    ],
@@ -1948,7 +1948,7 @@
   {
    "id": "1.7.0-nsmbud-memoria-32-bits-aviso",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100EA80032EA000"
    ],
@@ -1970,7 +1970,7 @@
   {
    "id": "1.7.0-mk1-memoria-buscar-shaders",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "01006560184E6000"
    ],
@@ -1991,7 +1991,7 @@
   {
    "id": "1.7.0-minecraft-sin-shaders-nvn-aviso",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100D71004694000",
     "0100D800117F4000",
@@ -2014,7 +2014,7 @@
   {
    "id": "1.7.0-mali-vistas-objetivo-arm",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "*switch1"
    ],
@@ -2034,7 +2034,7 @@
   {
    "id": "1.7.0-mali-sin-afbc-arm",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "*switch1"
    ],
@@ -2054,7 +2054,7 @@
   {
    "id": "1.7.0-mali-guardia-termica",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "*switch1"
    ],
@@ -2074,7 +2074,7 @@
   {
    "id": "1.7.0-lm3-luz-textura-3d",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "0100DCA0064A6000"
    ],
@@ -2095,7 +2095,7 @@
   {
    "id": "1.7.0-app-reporte-continua",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2112,7 +2112,7 @@
   {
    "id": "1.7.0-app-portadas-retro",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2129,7 +2129,7 @@
   {
    "id": "1.7.0-app-pedir-juego-version",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2146,7 +2146,7 @@
   {
    "id": "1.7.0-app-nintendo-ds",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2163,7 +2163,7 @@
   {
    "id": "1.7.0-app-nintendo-64",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2180,7 +2180,7 @@
   {
    "id": "1.7.0-app-mali-google-pixel",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "*switch1"
    ],
@@ -2200,7 +2200,7 @@
   {
    "id": "1.7.0-app-lista-juegos-compatibles",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2217,7 +2217,7 @@
   {
    "id": "1.7.0-app-game-boy",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2234,7 +2234,7 @@
   {
    "id": "1.7.0-app-deslizar-consolas",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2251,7 +2251,7 @@
   {
    "id": "1.7.0-app-accesos-directos-consolas",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2271,7 +2271,7 @@
   {
    "id": "1.7.0-apollo-justice-memoria-arranque",
    "version": "1.7.0",
-   "date": "-",
+   "date": "2026-12-22",
    "games": [
     "010020D01B890000"
    ],
