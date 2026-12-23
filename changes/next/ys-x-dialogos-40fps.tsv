@@ -1,0 +1,9 @@
+games	0100BAC01E57E000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	479
+es	El juego empieza a 40 fps: a 60, los diálogos de las cinemáticas pasaban demasiado rápido. Puedes volver a 60 en los ajustes del juego.
+pt	O jogo começa em 40 fps: em 60, os diálogos das cenas passavam rápido demais. Você pode voltar para 60 nas configurações do jogo.
+en	The game starts at 40 fps: at 60, dialogue in cutscenes went by too fast. You can go back to 60 in the game's settings.
+source	dm/games/0100BAC01E57E000/game.tsv fps_limit
