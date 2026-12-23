@@ -1,0 +1,8 @@
+games	010031F019294000 010008C00B2F2000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Las partidas largas ya no deberían cerrarse solas: la app reservaba menos espacio para las tareas del juego que la consola. El cambio vale para todos los juegos de Switch 1.
+pt	As partidas longas não devem mais fechar sozinhas: o app reservava menos espaço para as tarefas do jogo que o console. A mudança vale para todos os jogos de Switch 1.
+en	Long sessions should no longer close on their own: the app reserved less room for the game's threads than the console does. The change covers every Switch 1 game.
+source	upstream PR #3703 (thehobbit85); 2 GB stack region
