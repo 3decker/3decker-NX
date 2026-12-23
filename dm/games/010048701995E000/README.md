@@ -67,6 +67,14 @@ compiled at run time, so after Prepare the build starts the game once to catch t
 cannot be skipped, so this start takes about five minutes; the game finds its own way to the Guide
 (`capture_keys`). Without the two shaders the clips stay grey and everything else is drawn.
 
+## Memory
+
+- GPU memory pools of fixed sizes, made at the start by `main+0x6c5558` in this order: TransientMemoryPool 342 MB (three frames of 114 MB, set at `main+0x6d3678`),
+  TextureMemoryPool 450 MB (a free list over it, `main+0x6c3a94`), ModelMemoryPool 128 MB. On phones whose Android 13 leaves 1,546-1,578 MB below 4 GB (AYN Thor, Retroid
+  Pocket 6: reports 244, 266, 422, 446, 462, 467) the last one gets no memory and the game crashes.
+- `a32_host_app.c` (`lm2_pool_hook`, `lm2_list_hook`) can make the first two smaller. **Nothing is cut yet**: how much the game uses is not measured, so the floors are the full
+  sizes and the profile has no option. To measure: `DM_A32_HEAP_LOG=1` logs both peaks; `DM_A32_POOL_CAP=<MB of a transient frame>,<MB of textures>` tries sizes.
+
 ## Found on this game
 
 - [A capture start that ended before the game compiled its shaders](../../../peanuts-docs/reference/packing.md#a-capture-start-that-ended-before-the-game-compiled-its-shaders-android)
