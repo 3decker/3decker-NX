@@ -1,7 +1,7 @@
 {
  "versions": [
   {
-   "version": "1.6.4",
+   "version": "1.7.0",
    "date": "-"
   },
   {
@@ -1921,8 +1921,8 @@
  },
  "entries": [
   {
-   "id": "1.6.4-nsmbud-memoria-heaps-prueba",
-   "version": "1.6.4",
+   "id": "1.7.0-nsmbud-memoria-heaps-prueba",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "0100EA80032EA000"
@@ -1946,8 +1946,8 @@
    ]
   },
   {
-   "id": "1.6.4-nsmbud-memoria-32-bits-aviso",
-   "version": "1.6.4",
+   "id": "1.7.0-nsmbud-memoria-32-bits-aviso",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "0100EA80032EA000"
@@ -1968,8 +1968,8 @@
    ]
   },
   {
-   "id": "1.6.4-mk1-memoria-buscar-shaders",
-   "version": "1.6.4",
+   "id": "1.7.0-mk1-memoria-buscar-shaders",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "01006560184E6000"
@@ -1989,8 +1989,8 @@
    ]
   },
   {
-   "id": "1.6.4-minecraft-sin-shaders-nvn-aviso",
-   "version": "1.6.4",
+   "id": "1.7.0-minecraft-sin-shaders-nvn-aviso",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "0100D71004694000",
@@ -2012,8 +2012,8 @@
    ]
   },
   {
-   "id": "1.6.4-mali-vistas-objetivo-arm",
-   "version": "1.6.4",
+   "id": "1.7.0-mali-vistas-objetivo-arm",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "*switch1"
@@ -2032,8 +2032,8 @@
    "driver": "Mali"
   },
   {
-   "id": "1.6.4-mali-sin-afbc-arm",
-   "version": "1.6.4",
+   "id": "1.7.0-mali-sin-afbc-arm",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "*switch1"
@@ -2052,8 +2052,8 @@
    "driver": "Mali"
   },
   {
-   "id": "1.6.4-mali-guardia-termica",
-   "version": "1.6.4",
+   "id": "1.7.0-mali-guardia-termica",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "*switch1"
@@ -2072,8 +2072,8 @@
    "driver": "Mali"
   },
   {
-   "id": "1.6.4-lm3-luz-textura-3d",
-   "version": "1.6.4",
+   "id": "1.7.0-lm3-luz-textura-3d",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "0100DCA0064A6000"
@@ -2093,8 +2093,8 @@
    ]
   },
   {
-   "id": "1.6.4-app-reporte-continua",
-   "version": "1.6.4",
+   "id": "1.7.0-app-reporte-continua",
+   "version": "1.7.0",
    "date": "-",
    "games": [],
    "kind": "nuevo",
@@ -2110,8 +2110,8 @@
    "area": "app"
   },
   {
-   "id": "1.6.4-app-portadas-retro",
-   "version": "1.6.4",
+   "id": "1.7.0-app-portadas-retro",
+   "version": "1.7.0",
    "date": "-",
    "games": [],
    "kind": "arreglo",
@@ -2127,8 +2127,8 @@
    "area": "app"
   },
   {
-   "id": "1.6.4-app-pedir-juego-version",
-   "version": "1.6.4",
+   "id": "1.7.0-app-pedir-juego-version",
+   "version": "1.7.0",
    "date": "-",
    "games": [],
    "kind": "nuevo",
@@ -2144,8 +2144,8 @@
    "area": "app"
   },
   {
-   "id": "1.6.4-app-nintendo-ds",
-   "version": "1.6.4",
+   "id": "1.7.0-app-nintendo-ds",
+   "version": "1.7.0",
    "date": "-",
    "games": [],
    "kind": "nuevo",
@@ -2161,8 +2161,8 @@
    "area": "app"
   },
   {
-   "id": "1.6.4-app-nintendo-64",
-   "version": "1.6.4",
+   "id": "1.7.0-app-nintendo-64",
+   "version": "1.7.0",
    "date": "-",
    "games": [],
    "kind": "nuevo",
@@ -2178,8 +2178,8 @@
    "area": "app"
   },
   {
-   "id": "1.6.4-app-mali-google-pixel",
-   "version": "1.6.4",
+   "id": "1.7.0-app-mali-google-pixel",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "*switch1"
@@ -2198,8 +2198,8 @@
    "driver": "sistema"
   },
   {
-   "id": "1.6.4-app-lista-juegos-compatibles",
-   "version": "1.6.4",
+   "id": "1.7.0-app-lista-juegos-compatibles",
+   "version": "1.7.0",
    "date": "-",
    "games": [],
    "kind": "nuevo",
@@ -2215,8 +2215,8 @@
    "area": "app"
   },
   {
-   "id": "1.6.4-app-game-boy",
-   "version": "1.6.4",
+   "id": "1.7.0-app-game-boy",
+   "version": "1.7.0",
    "date": "-",
    "games": [],
    "kind": "nuevo",
@@ -2232,8 +2232,8 @@
    "area": "app"
   },
   {
-   "id": "1.6.4-app-deslizar-consolas",
-   "version": "1.6.4",
+   "id": "1.7.0-app-deslizar-consolas",
+   "version": "1.7.0",
    "date": "-",
    "games": [],
    "kind": "nuevo",
@@ -2249,8 +2249,8 @@
    "area": "app"
   },
   {
-   "id": "1.6.4-app-accesos-directos-consolas",
-   "version": "1.6.4",
+   "id": "1.7.0-app-accesos-directos-consolas",
+   "version": "1.7.0",
    "date": "-",
    "games": [],
    "kind": "nuevo",
@@ -2269,8 +2269,8 @@
    ]
   },
   {
-   "id": "1.6.4-apollo-justice-memoria-arranque",
-   "version": "1.6.4",
+   "id": "1.7.0-apollo-justice-memoria-arranque",
+   "version": "1.7.0",
    "date": "-",
    "games": [
     "010020D01B890000"
