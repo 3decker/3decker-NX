@@ -1610,7 +1610,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * The game itself is left as it is: onStop has suspended it
      */
     @Override protected void onDestroy() {
-        // #3023: the screen finishing with no stop asked (the game's task removed from Recents: GameHold, a foreground service, keeps the process
+        // #3023: the screen finishing with no stop asked (the game's own task removed from Recents: GameHold, a foreground service, keeps the process
         // alive, and the game would stay suspended in it). The game gets message 4 when it holds the exit lock, then the process ends as Stop ends it.
         // Before Companion.stop below, which leaves GameHold up while ExitRequest.busy()
         if (isFinishing() && !ExitRequest.asked() && activeInstance == this && started) {
