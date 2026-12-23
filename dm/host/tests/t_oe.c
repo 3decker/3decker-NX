@@ -17,6 +17,7 @@ static int ev_bound, ev_sig, defres_sig, defres_auto;   // defres_sig: signals o
 void hle_bind_system_event(void *g, int autoclear) { if (g == g_mq_ev) ev_bound = 1; else defres_auto = autoclear; }
 void hle_signal_system_event(void *g) { if (g == g_mq_ev) ev_sig = 1; else defres_sig++; }
 void hle_clear_system_event(void *g) { (void)g; ev_sig = 0; }
+void dm_bigstack_enter(void) {}   // the exit section entries are HLE_FORCE_BIG; the stack switch itself is t_bigstack's
 static int checks, fails;
 #define CHECK(c, s) do { checks++; int ok = !!(c); fails += !ok; printf("%s %s\n", ok ? "✓" : "✗", s); } while (0)
 static void reset(void) {

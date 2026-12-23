@@ -99,8 +99,9 @@ static void oe_exit_section(int delta) {
         done();
     }
 }
-HLE_FORCE("_ZN2nn2oe31EnterExitRequestHandlingSectionEv", "exit request handling section (LockExit): a quit sends message 4 and waits for the game to leave it", void, h_oe_EnterExit, void) { oe_exit_section(+1); }
-HLE_FORCE("_ZN2nn2oe31LeaveExitRequestHandlingSectionEv", "exit request handling section (UnlockExit): after a quit's message 4, leaving it ends the program", void, h_oe_LeaveExit, void) { oe_exit_section(-1); }
+// On the big host stack: both log, and a game may call them from a thread whose own stack is a few KB
+HLE_FORCE_BIG("_ZN2nn2oe31EnterExitRequestHandlingSectionEv", "exit request handling section (LockExit): a quit sends message 4 and waits for the game to leave it", void, h_oe_EnterExit, void) { oe_exit_section(+1); }
+HLE_FORCE_BIG("_ZN2nn2oe31LeaveExitRequestHandlingSectionEv", "exit request handling section (UnlockExit): after a quit's message 4, leaving it ends the program", void, h_oe_LeaveExit, void) { oe_exit_section(-1); }
 int pn_oe_request_exit(void (*done)(void)) {
     int push = 0;
     pthread_mutex_lock(&g_exit_lock);
