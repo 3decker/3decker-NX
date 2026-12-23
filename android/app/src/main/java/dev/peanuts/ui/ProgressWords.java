@@ -14,7 +14,7 @@ final class ProgressWords {
     private ProgressWords() {}
 
     private static final String N = "\\d[\\d.,\\u00A0\\u202F]*";
-    private static final Pattern TAIL = Pattern.compile("(.+), (still working \\(no news for .+\\)|step " + N + " of " + N + "|\\d{1,3} %( of a large file)?"
+    private static final Pattern TAIL = Pattern.compile("(.+), (still working \\(no news for .+\\)|still reading slow files \\(\\d+ min\\)|step " + N + " of " + N + "|\\d{1,3} %( of a large file)?"
             + "|" + N + " left|under a minute left|about \\d+ (?:h \\d+ )?min left|" + N + " shaders left|" + N + " shaders to make|" + N + " of " + N + " shaders|shaders are up to date|" + N + " kept from before)", Pattern.DOTALL);
     private static final Pattern COUNT = Pattern.compile("(.+): (?:(" + N + ") of (" + N + ")( files?)?|(" + N + "|\\d{1,3} % of a large file))");
     private static final Pattern OF = Pattern.compile("(step )?(" + N + ") of (" + N + ")");

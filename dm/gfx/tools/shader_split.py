@@ -128,7 +128,11 @@ def red(msg) -> NoReturn: sys.exit('[RED] ' + msg)
 
 def stage(text):
     """'stage: <text>': the phase the split is in, which Prepare's card shows after "Finding the shaders" (PackService, Job.stepNote); its progress lines then count it"""
+    global STAGE
+    STAGE = text
     print(f'stage: {text}', flush=True)
+
+STAGE = ''   # the last phase said (Slow puts it back)
 
 def field(d, fmt, at, where):
     """struct.unpack_from(fmt, d, at) of a field a header or table points at: red() naming where and the offset when it is not inside d (a damaged or cut file)"""
@@ -5370,6 +5374,26 @@ def batch_cuts(batches):
         out.append((first + i, b[i:]) if i else (first, b))
     return out
 
+class Slow:
+    """3DECKER-NX (reports #526, #527): with worker processes the count stands still while the last batches hold one slow file each, and it looked hung for 7 minutes near
+    its end. After a minute with no new file: a 'stage:' line that says so and for how long, once a minute (dev.peanuts.build.Prepare puts it after the count), and in
+    this log the files being read, at 1 minute and every 5. The next file that ends puts the phase's own text back. Only lines: nothing waits less or is skipped"""
+    EVERY, NAMES = 60, 6
+    def __init__(self, batches): self.of, self.done, self.t, self.said = dict(batches), None, time.monotonic(), 0
+    def at(self, done, firsts):
+        now = time.monotonic()
+        if done != self.done:
+            if self.said: print(f'stage: {STAGE or "reading the game" + chr(39) + "s files"}', flush=True)
+            self.done, self.t, self.said = done, now, 0
+            return
+        m = int((now - self.t) // self.EVERY)
+        if m <= self.said: return
+        self.said = m
+        print(f'stage: still reading slow files ({m} min)', flush=True)
+        if m == 1 or m % 5 == 0:
+            jobs = sorted((j for f in firsts for j in self.of.get(f, ())), key=job_bytes, reverse=True)
+            print(f'no file finished for {m} min; {len(jobs)} in work, the largest: ' + ', '.join(f'{j[1]} ({job_bytes(j) / 1048576:.0f} MB)' for j in jobs[:self.NAMES]), flush=True)
+
 def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, workers=None):   # PEANUTS: pn (split_reuse.Context)
     """scan_file over jobs in the pool, the results in job order, with a 'progress: <done>/<total>' line at most twice a second (the NSP script shows it as
     the stage's count). The count is of the jobs finished in any order: counted in order it would stall behind one slow archive range while the others finish.
@@ -5443,7 +5467,7 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
                         else: ready[first] = r
                         if done == start + len(jobs) or time.monotonic() - shown >= 0.5: print(f'progress: {done}/{total}', flush=True); shown = time.monotonic()
                 else:
-                    c_futures = {}
+                    c_futures, slow = {}, Slow(batches)   # 3DECKER-NX: Slow
                     while c_futures or check_todo:
                         while check_todo and len(c_futures) < limit:
                             first, b = check_todo.popleft()
@@ -5457,6 +5481,7 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
                             if cache.d and cache.has_batch(first, len(r)): is_cached.add(first)
                             else: ready[first] = r
                         if not (c_futures or check_todo) or time.monotonic() - shown >= 0.5: print(f'progress: {done}/{total}', flush=True); shown = time.monotonic()
+                        slow.at(done, c_futures.values())
                 pn.check_verified()
             drain()
             if isinstance(ex, InProcess):
@@ -5467,7 +5492,7 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
                     ready[first] = r; r = None; drain()   # 3DECKER-NX: r not held while the next batch is scanned
                     if done == start + len(jobs) or time.monotonic() - shown >= 0.5: print(f'progress: {done}/{total}', flush=True); shown = time.monotonic()
             else:
-                futures = {}
+                futures, slow = {}, Slow(batches)   # 3DECKER-NX: Slow
                 def refill():
                     while todo:
                         if len(futures) + len(ready) + len(parked) >= limit:
@@ -5489,6 +5514,7 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
                         drain()
                     drain(); refill()
                     if not (futures or todo) or time.monotonic() - shown >= 0.5: print(f'progress: {done}/{total}', flush=True); shown = time.monotonic()
+                    slow.at(done, futures.values())
             drain()
         finally:
             AT = None
@@ -5508,12 +5534,13 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
                 if done == start + len(jobs) or time.monotonic() - shown >= 0.5: print(f'progress: {done}/{total}', flush=True); shown = time.monotonic()
         else:
             futures = {ex.submit(scan_batch_spilled, b): first for first, b in todo}
-            pending = set(futures)
+            pending, slow = set(futures), Slow(batches)   # 3DECKER-NX: Slow
             while pending:   # a timed wait, not as_completed: the count is shown every half second even while one slow range is all that is left
                 finished, pending = cf.wait(pending, timeout=0.5, return_when=cf.FIRST_COMPLETED)
                 for f in finished:   # each result into the cache as it comes
                     kept[futures[f]] = r = unspill(f.result()); cache.add(futures[f], r); done += len(r)
                 if not pending or time.monotonic() - shown >= 0.5: print(f'progress: {done}/{total}', flush=True); shown = time.monotonic()
+                slow.at(done, [futures[f] for f in pending if f.running()])
     finally:
         AT = None
         cache.flush()   # also on an interrupt (KeyboardInterrupt): what finished is kept

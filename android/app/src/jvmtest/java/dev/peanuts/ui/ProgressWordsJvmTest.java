@@ -9,7 +9,7 @@ import java.util.Map;
 /** 3DECKER-NX: ProgressWords with the app's own tables (args: es.tsv, pt.tsv), run by dm/tools/tests/test_android_usability.py: no English word may be left */
 public final class ProgressWordsJvmTest {
     private static final String[] STEPS = {"Checking the game files", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up"};
-    private static final String[] TAILS = {": 1,203 of 1,890 files", ": 12,345 of 22,852", ": 7", ": 1,203 of 1,890 files, 45 % of a large file", ": 45 % of a large file", ", 40 %",
+    private static final String[] TAILS = {": 1,203 of 1,890 files", ": 12,345 of 22,852", ": 7", ": 1,203 of 1,890 files, 45 % of a large file", ": 178,174 of 178,359 files, still reading slow files (7 min)", ": 45 % of a large file", ", 40 %",
             ", step 3 of 5", ": 5 of 9, step 4 of 5, still working (no news for 4 min).", ", step 4 of 5, still working (no news for 1 h 05 min).",
             ": 1,234 of 22,782, 21,548 left, about 35 min left, step 4 of 5.", ": 5 of 9, 4 left, under a minute left", ": 5 of 9, 4 left, about 2 h 05 min left"};
 
@@ -31,7 +31,7 @@ public final class ProgressWordsJvmTest {
             for (String s : STEPS) for (String t : TAILS) {
                 String e = ProgressWords.text(s + t, known);
                 if (e == null) throw new AssertionError("not translated: " + s + t);
-                if (e.matches("(?s).*\\b(of|step|files?|large|still|working|news|for|the|left|about|under)\\b.*") || !e.startsWith(m.get(s))) throw new AssertionError("English left: " + e);
+                if (e.matches("(?s).*\\b(of|step|files?|large|still|reading|slow|working|news|for|the|left|about|under)\\b.*") || !e.startsWith(m.get(s))) throw new AssertionError("English left: " + e);
                 for (String num : t.replace(",", "").split("[^0-9]+")) if (!e.replace(",", "").contains(num)) throw new AssertionError("a number lost: " + e);
             }
             for (String s : new String[] {"37 %, 21,548 shaders left, about 35 min left, 70 kept from before", "37 %, 21,548 shaders to make", "37 %, 1,000 of 21,548 shaders", "37 %, shaders are up to date"}) {

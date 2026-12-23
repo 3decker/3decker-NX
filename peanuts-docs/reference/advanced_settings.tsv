@@ -277,6 +277,7 @@ DM_RESOURCE_AOC	internal	Diagnostics			text			both						Mac or iOS only
 DM_RESOURCE_MARKER	internal	Diagnostics			text			both						iOS / Mac only: nothing on Android reads it [3DECKER-NX]
 DM_RESOURCE_ROMFS	developer	Diagnostics			text			both						
 DM_RES_SCALE	developer	Game			text			both						
+DM_RES_SCALE_IMAGE	developer	Diagnostics			text			both						
 DM_RES_SCALE_POT	developer	Diagnostics			text			both						
 DM_REWRITE_J	developer	Game			text			both						
 DM_REWRITE_NATIVE	developer	Game			text			both						

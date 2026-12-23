@@ -174,6 +174,14 @@ static int nca_checks(NxNca *n, const NxTitle *t, const NxEntry *e) {
     return 0;
 }
 
+// 3DECKER-NX (reports #470, #526): the last error with the container's file name in front, unless it starts with it: an error met inside an NCA names only the NCA, and the
+// app's card names the file a player can change (dev.peanuts.build.Compressed.fileIn)
+static void name_file(const NxContainer *c) {
+    char why[480]; snprintf(why, sizeof why, "%s", nximport_last_error());
+    const char *f = leaf_of(c->path); size_t n = strlen(f);
+    if (strncmp(why, f, n)) nx_err("%s: %s", f, why);
+}
+
 // A content NCA of title t (its id, and the SHA-256 and size its CNMT records): <id>.nca, checked against its own hash layers as the writer reads it
 // (nca_checks), or <id>.ncz rebuilt from its compressed bytes and checked against both
 static NxNca *job_nca(Job *j, const NxTitle *t, const char *id, const uint8_t sha[32], uint64_t size) {
@@ -182,25 +190,27 @@ static NxNca *job_nca(Job *j, const NxTitle *t, const char *id, const uint8_t sh
     char nm[48]; snprintf(nm, sizeof nm, "%s.nca", id);
     const NxEntry *e = nx_container_find(c, nm); NxNcz *z = NULL;
     if (!e) { snprintf(nm, sizeof nm, "%s.ncz", id); e = nx_container_find(c, nm); }
-    if (!e) { snprintf(nm, sizeof nm, "%s.nca", id); nx_err("%s is not in %s", nm, c->path); return NULL; }
+    if (!e) { snprintf(nm, sizeof nm, "%s.nca", id); nx_err("%s: %s is not in the file, which lists it as one of its parts", leaf_of(c->path), nm); return NULL; }
     NxNca *n = &j->ncas[j->nncas];
     if (strlen(e->name) > 4 && !strcasecmp(e->name + strlen(e->name) - 4, ".ncz")) {
         if (nx_ncz_open(&z, c, e)) return NULL;
-        if (nx_nca_open_store(n, c, e, nx_ncz_store(z))) { nx_ncz_close(z); return NULL; }
+        if (nx_nca_open_store(n, c, e, nx_ncz_store(z))) { name_file(c); nx_ncz_close(z); return NULL; }
     } else {
         if (size && e->size != size) {   // the container's entry is not the NCA the title's CNMT records (a damaged container header): nothing of it is read
             char what[320]; title_what(t, what, sizeof what);
             nx_err("%s is damaged: %s is %llu bytes, its title's metadata says %llu", what, e->name, (unsigned long long)e->size, (unsigned long long)size);
             return NULL;
         }
-        if (nx_nca_open(n, c, e)) return NULL;
+        if (nx_nca_open(n, c, e)) { name_file(c); return NULL; }
     }
     // PEANUTS fix (AUDIT #1): nx_nca_open can succeed with key_ok 0 (no titlekey/area key: key_why says why); it still opened the NCA's sections, so they must be closed here too
     // The message starts with the container's name, which the app's card names to the player (dev.peanuts.build.Compressed), and a personalized ticket is said as
     // one: "no ticket" sent the player looking for a ticket the file has
     if (!n->key_ok) {
-        nx_err("%s: %s: %s", leaf_of(c->path), nm, n->has_rights && c->personal && !strncmp(n->key_why, "no ticket", 9)
-               ? "its ticket is personalized (its title key is wrapped for one console), which cannot be read" : n->key_why);
+        int none = n->has_rights && !strncmp(n->key_why, "no ticket", 9); char more[64] = "";
+        if (none && !c->personal) snprintf(more, sizeof more, "; tickets in the file: %d", c->ntik);   // 3DECKER-NX: not 0: tickets of other titles
+        nx_err("%s: %s: %s%s", leaf_of(c->path), nm, none && c->personal
+               ? "its ticket is personalized (its title key is wrapped for one console), which cannot be read" : n->key_why, more);
         nx_nca_close(n); nx_ncz_close(z); return NULL;
     }
     if (!z && nca_checks(n, t, e)) goto fail;
@@ -735,14 +745,14 @@ int nximport_write_nup_take(const char *out_nup, const char **inputs, int n_inpu
             int ex = nx_nca_find_section(pn, NX_FS_PFS0), ro = nx_nca_find_section(pn, NX_FS_ROMFS);
             if (ro >= 0 && pn->sec[ro].crypt_type == 4) {
                 if (!base_prog) NX_FAIL("the update v%u patches the base game's RomFS: the base %s must be among the inputs", t->version, base_title_id);
-                if (nx_nca_set_update_base(pn, ro, base_prog, base_rom, t->version)) goto out;   // (a base with no RomFS section: the update must carry every byte itself)
+                if (nx_nca_set_update_base(pn, ro, base_prog, base_rom, t->version)) { name_file(t->c); goto out; }   // (a base with no RomFS section: the update must carry every byte itself)
                 // the patched image against the update's own hash levels (an NCZ was checked whole already): what the update carries and what it maps from the
                 // base, as the writer reads it. The base's bytes are checked against the base's levels on the way (bktr_read), so each file is named for its own
                 // PEANUTS: over a base with no RomFS every byte it checks is the update's own
                 if (!j->ncz[j->nncas - 1]) { char what[320]; title_what(t, what, sizeof what); if (nx_sec_verify(pn, ro, what)) goto out; }
             }
-            NxNode *exefs = ex >= 0 ? nx_pfs0_tree(pn, ex) : NULL; if (ex >= 0 && !exefs) goto out;
-            NxNode *romfs = ro >= 0 ? nx_romfs_tree(pn, ro) : NULL; if (ro >= 0 && !romfs) { nx_node_free(exefs); goto out; }
+            NxNode *exefs = ex >= 0 ? nx_pfs0_tree(pn, ex) : NULL; if (ex >= 0 && !exefs) { name_file(t->c); goto out; }
+            NxNode *romfs = ro >= 0 ? nx_romfs_tree(pn, ro) : NULL; if (ro >= 0 && !romfs) { name_file(t->c); nx_node_free(exefs); goto out; }
             if (add_pkg(j, t, 1, t->title_id + (uint64_t)nx_program, t->version, exefs, romfs)) goto out;   // PEANUTS: program N
             add_html(j, t, j->npk - 1, base_html, NULL);   // PEANUTS
             j->pk[j->npk - 1].flags = base ? 0 : 1;

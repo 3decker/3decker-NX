@@ -240,6 +240,21 @@ int main(void) {
       char want[300]; snprintf(want, sizeof want, "dlcbad.nsp: the DLC %016llx is damaged: ", (unsigned long long)(TID + 0x1000 + 1));
       const char *din[] = { g.base, g.upd, p }; const char *e[] = { want, NULL }; refused("a byte of the add-on's RomFS", din, 3, TID, e); }
 
+    // 3DECKER-NX (reports #470, #526, #527): what stops an import that is no damaged byte names the file it is in, for the app's card: a title key with no ticket
+    // in the file (and none in title.keys), an NCA its title lists that the file lacks, and one whose header does not read
+    { FxAddon t; fx_addon(&k, dir, "tikdlc", TID, 2, FX_TIK_COMMON, 3, &t); const char *in[] = { g.base, g.upd, p };
+      { const char *okin[] = { g.base, g.upd, t.path }; good("an add-on with its ticket", okin, 3, TID); }
+      size_t n; uint8_t *b = slurp(t.path, &n); uint64_t at; if (!b) abort();
+      size_t row = pfs0_row(b, n, ".tik", &at), names = 0x10 + 0x18 * (size_t)*(uint32_t *)(b + 4); uint32_t no; memcpy(&no, b + row + 0x10, 4);
+      b[names + no + strlen((char *)b + names + no) - 1] = 'x'; snprintf(p, sizeof p, "%s/notik.nsp", dir); fx_write(p, b, n); free(b);
+      const char *e1[] = { "notik.nsp: ", "no ticket for its rights id (", "; tickets in the file: 0", NULL }; refused("an add-on whose ticket is not in the file", in, 3, TID, e1);
+      Loc l; locate(a.path, &l); uint64_t hd = l.e->off; char nca[64]; snprintf(nca, sizeof nca, "%s", l.e->name); unlocate(&l);
+      snprintf(p, sizeof p, "%s/nohead.nsp", dir); copy_file(a.path, p); flip(p, hd + 0x200);
+      const char *e2[] = { "nohead.nsp: ", "not an NCA (wrong header key?)", NULL }; refused("an NCA whose header does not read", in, 3, TID, e2);
+      b = slurp(a.path, &n); if (!b) abort(); row = pfs0_row(b, n, nca, &at); names = 0x10 + 0x18 * (size_t)*(uint32_t *)(b + 4); memcpy(&no, b + row + 0x10, 4);
+      b[names + no] ^= 1; snprintf(p, sizeof p, "%s/nopart.nsp", dir); fx_write(p, b, n); free(b);   // the entry has another name now
+      const char *e3[] = { "nopart.nsp: ", "is not in the file, which lists it", NULL }; refused("an NCA the file does not have", in, 3, TID, e3); }
+
     if (getenv("VERIFY_TEST_KEEP")) printf("kept: %s\n", dir); else rm_tree(dir);
     printf("%s: %d checks, %d failed\n", fails ? "FAIL" : "PASS", checks, fails);
     return fails != 0;

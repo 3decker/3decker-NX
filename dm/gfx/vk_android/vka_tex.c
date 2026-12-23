@@ -723,7 +723,8 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
                                                                     vkz_max(f->kind >= 3, V.driver_id == VK_DRIVER_ID_MESA_TURNIP, (int64_t)VKA_ENVF("DM_VK_ZSHARE_MAX_MB", -1.0)), res, im->samples, is3d, compressed(f),
                                                                     (d->flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_DISPLAY)) != 0);
     if (zs) fl |= VK_IMAGE_CREATE_ALIAS_BIT;
-    if (g_rswant) { im->w = vkrs_dim(im->w, (uint32_t)g_rswant); im->h = vkrs_dim(im->h, (uint32_t)g_rswant); im->rsc = 1; im->rsq = (uint8_t)g_rswant; zs = 0; fl &= ~(VkImageCreateFlags)VK_IMAGE_CREATE_ALIAS_BIT; }   // PEANUTS: a scaled render target (vka_resscale.inc): its format list above is the texture's own size's, so it shares as before
+    if (g_rswant) { im->w = vkrs_dim(im->w, (uint32_t)g_rswant); im->h = vkrs_dim(im->h, (uint32_t)g_rswant); im->rsc = 1; im->rsq = (uint8_t)g_rswant; zs = 0; fl &= ~(VkImageCreateFlags)VK_IMAGE_CREATE_ALIAS_BIT;
+        if (u & VK_IMAGE_USAGE_STORAGE_BIT) { u &= ~(VkImageUsageFlags)VK_IMAGE_USAGE_STORAGE_BIT; fl &= ~(VkImageCreateFlags)VK_IMAGE_CREATE_EXTENDED_USAGE_BIT; } }   // 3DECKER-NX: DM_RES_SCALE_IMAGE: never storage use while scaled, so a shader image binding makes it 1x first (img_storage_upgrade)   // PEANUTS: a scaled render target (vka_resscale.inc): its format list above is the texture's own size's, so it shares as before
     VkImageType it = is3d ? VK_IMAGE_TYPE_3D : VK_IMAGE_TYPE_2D;
     // Image families (vka_imgfam.h, DM_VK_IMG_FAMILY): an image of the shape whose (pool, offset, format) holds live descriptions of other sizes may be bound to the family's
     // allocation (below). Colour formats only, and only where VK_EXT_image_compression_control is on: such an image is made uncompressed, so its aliases of other sizes read

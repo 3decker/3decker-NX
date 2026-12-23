@@ -86,7 +86,7 @@ final class Feedback {
     private static final Pattern BUILD_LOG = Pattern.compile("[0-9A-Fa-f]{16}(?:\\.1)?\\.log");
     /** Prepare's lines: the job's file (job.json; its logs/&lt;step&gt;.log beside it) and the step it failed at */
     private static final Pattern JOB_LINE = Pattern.compile("prepare: job (.+?) \\((?:new|resumed[^)]*)\\), pack ");
-    private static final Pattern FAILED_AT = Pattern.compile("prepare: the (?:job failed|packer's process ended) at (\\w+)");
+    private static final Pattern FAILED_AT = Pattern.compile("prepare: the (?:job failed|job paused|packer's process ended) at (\\w+)");
     /** The log of one step of a job (&lt;job folder&gt;/logs/&lt;step&gt;.log) */
     private static final Pattern STEP_LOG = Pattern.compile("(identify|rewrite|split|shaders|pack)\\.log");
     private static final Pattern TRACEBACK = Pattern.compile("Traceback \\(most recent call last\\):");

@@ -37,9 +37,11 @@ sys_resource	0x1000000
 # ---- Frame rate ----
 # Falcom's frame-config blocks ask for 30 fps (config field + presenter arg); patches.py asks for 60 at those sites.
 # The game steps by elapsed time with a minimum delta from that field, so follow the display ticks and leave the
-# rate to the host's frame limit, 60 by default (lower caps keep the speed).
+# rate to the host's frame limit (lower caps keep the speed). 40 by default: at 60 a player's cutscene dialogue
+# advanced too fast to read and at 40 it was right (3DECKER-NX report #479, one phone), so something there counts
+# frames. 60 stays a choice in Game settings; the console's own rate is 30.
 present_interval	display
-fps_limit	60
+fps_limit	40
 
 # ---- Aspect ratio ----
 # Game settings > Aspect ratio (dm/games/README.md "Aspect ratio without a variant"): a picture shape wider

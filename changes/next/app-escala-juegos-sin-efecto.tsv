@@ -1,0 +1,9 @@
+games	010003F003A34000 0100187003A36000 0100DCA0064A6000 01001C8016B4E000
+kind	gráficos
+status	en prueba
+tier	todas
+reports	136 157 409 505
+es	La escala de resolución no cambia nada en Pokémon Let's Go, Luigi's Mansion 3 y FIFA 23: ahora la app lo dice en esos juegos, y puedes activar «Probar la escala en este juego» para intentarlo.
+pt	A escala de resolução não muda nada em Pokémon Let's Go, Luigi's Mansion 3 e FIFA 23: agora o app avisa nesses jogos, e você pode ativar «Testar a escala neste jogo» para experimentar.
+en	The resolution scale changes nothing in Pokémon Let's Go, Luigi's Mansion 3 and FIFA 23: the app now says so in those games, and you can turn on Try the scale in this game to give it a go.
+source	ResScale.UNSCALED, vka_resscale.inc rs_can_locked

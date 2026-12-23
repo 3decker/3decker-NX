@@ -19,6 +19,33 @@ public final class ResScale {
     private static final String[] VALUE = {"0.5", "0.75", "1", "1.25", "1.5", "2"};   // DM_RES_SCALE's values
     static final String NOTE = "The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start.";
 
+    // 3DECKER-NX begin: games whose reports show no target scaled at all ("0 images scaled": #136, #157, #409, #505): the engine for Adreno leaves targets a shader may
+    // write as images at the game's size. The setting says so there instead of promising a change, and a switch of the game's own tries them too (off by default)
+    static final String KEY_TRY = "res_scale_image";   // boolean, per game: DM_RES_SCALE_IMAGE
+    private static final java.util.Set<String> UNSCALED = new java.util.HashSet<>(java.util.Arrays.asList(
+            "010003F003A34000", "0100187003A36000",   // Pokemon: Let's Go, Pikachu! / Eevee!
+            "0100DCA0064A6000",                       // Luigi's Mansion 3
+            "01001C8016B4E000"));                     // EA SPORTS FIFA 23
+    static final String UNSCALED_NOTE = "This game stays at its own size: the scale does nothing in it yet.";
+    static final String TRYING_NOTE = "Being tried in this game: it can look wrong or change nothing.";
+    static final String TRY_NOTE = "A test. Scales pictures this game keeps at its own size. Turn it off if something looks wrong. From the next start.";
+
+    static boolean unscaled(String id, String flavor) { return id != null && !"mali".equals(flavor) && UNSCALED.contains(id.toUpperCase(java.util.Locale.ROOT)); }
+    static boolean trying(Context c, String id) { return unscaled(id, BuildConfig.NX_FLAVOR) && Prefs.of(c).getBoolean(Prefs.gameKey(KEY_TRY, id), false); }
+    /** What the game's row and the panel say about it: null for a game the scale works in */
+    static String own(Context c, String id, String works) { return !unscaled(id, BuildConfig.NX_FLAVOR) ? works : trying(c, id) ? TRYING_NOTE : UNSCALED_NOTE; }
+
+    /** The switch under the game's row, null for a game that does not need it */
+    static Ui.Setting tryRow(MainActivity a, Game g, Runnable done) {
+        String id = g.titleId;
+        if (!unscaled(id, BuildConfig.NX_FLAVOR)) return null;
+        return new Ui.Setting(a, "🧪", "Try the scale in this game", null).toggle(a, trying(a, id), (b, on) -> {
+            if (on) Prefs.of(a).edit().putBoolean(Prefs.gameKey(KEY_TRY, id), true).commit(); else Prefs.of(a).edit().remove(Prefs.gameKey(KEY_TRY, id)).commit();
+            done.run();
+        }).note(TRY_NOTE).sub();
+    }
+    // 3DECKER-NX end
+
     private static int index(int quarters) {
         for (int i = 0; i < QUARTERS.length; i++) if (QUARTERS[i] == quarters) return i;
         return 2;   // anything else stored: 1x
@@ -85,6 +112,7 @@ public final class ResScale {
         runStart = q;
         ThermalGuard.newRun();   // 3DECKER-NX: Heat guard starts each run with nothing held
         if (q != ONE) env.add("DM_RES_SCALE=" + VALUE[index(q)]);
+        if (trying(c, id)) env.add("DM_RES_SCALE_IMAGE=1");   // 3DECKER-NX: at 1x too: the scale can be changed while the game runs
     }
 
     // 3DECKER-NX begin: the in-game panel's row (SidePanel.resScaleRow), the same per-game setting as Game settings' row
@@ -141,7 +169,7 @@ public final class ResScale {
                 done.run();
             }).setNegativeButton("Cancel", null).show();
         }).value(value(a, id)).chevron(a);
-        return s.note(NOTE);
+        return s.note(own(a, id, NOTE));
     }
 
     /** Settings › Performance and picture */

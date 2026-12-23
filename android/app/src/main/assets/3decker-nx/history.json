@@ -2299,6 +2299,27 @@
    }
   },
   {
+   "id": "1.7.1-ys-x-dialogos-40fps",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0100BAC01E57E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego empieza a 40 fps: a 60, los diálogos de las cinemáticas pasaban demasiado rápido. Puedes volver a 60 en los ajustes del juego.",
+    "pt": "O jogo começa em 40 fps: em 60, os diálogos das cenas passavam rápido demais. Você pode voltar para 60 nas configurações do jogo.",
+    "en": "The game starts at 40 fps: at 60, dialogue in cutscenes went by too fast. You can go back to 60 in the game's settings."
+   },
+   "reports": [
+    479
+   ]
+  },
+  {
    "id": "1.7.1-turnip-memoria-envios",
    "version": "1.7.1",
    "date": "-",
@@ -3230,6 +3251,27 @@
    ]
   },
   {
+   "id": "1.7.1-app-shaders-sigue-trabajando",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Buscando los shaders» ya no parece trabado cerca del final: si un archivo tarda, la app dice que todavía lo está leyendo y cuántos minutos lleva.",
+    "pt": "«Encontrando os shaders» não parece mais travado perto do final: se um arquivo demora, o app diz que ainda está lendo e há quantos minutos.",
+    "en": "Finding the shaders no longer looks stuck near its end: when a file takes long, the app says it is still reading it and for how many minutes."
+   },
+   "area": "app",
+   "reports": [
+    526,
+    527
+   ]
+  },
+  {
    "id": "1.7.1-app-retro-abrir-juegos",
    "version": "1.7.1",
    "date": "-",
@@ -3460,15 +3502,17 @@
     "todas"
    ],
    "text": {
-    "es": "Importar y preparar explican mejor por qué se detienen: la app nombra el archivo al que le falta el ticket, avisa en cerca de un minuto si la preparación se cierra y te dice cuándo no sirve reintentar.",
-    "pt": "Importar e preparar explicam melhor por que param: o app indica o arquivo que está sem o ticket, avisa em cerca de um minuto se a preparação fechar e diz quando não adianta tentar de novo.",
-    "en": "Importing and preparing explain better why they stop: the app names the file that lacks its ticket, tells you in about a minute if preparing crashed, and says when trying again will not help."
+    "es": "Importar y preparar explican mejor por qué se detienen: la app nombra el archivo y dice qué le pasa (sin ticket, dañado, incompleto o de otra región), avisa en cerca de un minuto si la preparación se cierra y te dice cuándo no sirve reintentar.",
+    "pt": "Importar e preparar explicam melhor por que param: o app indica o arquivo e diz o que há de errado (sem ticket, danificado, incompleto ou de outra região), avisa em cerca de um minuto se a preparação fechar e diz quando não adianta tentar de novo.",
+    "en": "Importing and preparing explain better why they stop: the app names the file and says what is wrong with it (no ticket, damaged, incomplete or of another region), tells you in about a minute if preparing crashed, and says when trying again will not help."
    },
    "area": "app",
    "reports": [
     470,
     423,
-    424
+    424,
+    526,
+    527
    ]
   },
   {
@@ -3645,6 +3689,33 @@
     "en": "With Smart performance on and GPU clock on Auto, the clock follows what each frame needs with every driver, the system one included, instead of staying at the highest: it should mean less heat and battery use. Donkey Kong Bananza keeps the fixed clock because it picks its frame rate by GPU time."
    },
    "area": "app"
+  },
+  {
+   "id": "1.7.1-app-escala-juegos-sin-efecto",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "010003F003A34000",
+    "0100187003A36000",
+    "0100DCA0064A6000",
+    "01001C8016B4E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La escala de resolución no cambia nada en Pokémon Let's Go, Luigi's Mansion 3 y FIFA 23: ahora la app lo dice en esos juegos, y puedes activar «Probar la escala en este juego» para intentarlo.",
+    "pt": "A escala de resolução não muda nada em Pokémon Let's Go, Luigi's Mansion 3 e FIFA 23: agora o app avisa nesses jogos, e você pode ativar «Testar a escala neste jogo» para experimentar.",
+    "en": "The resolution scale changes nothing in Pokémon Let's Go, Luigi's Mansion 3 and FIFA 23: the app now says so in those games, and you can turn on Try the scale in this game to give it a go."
+   },
+   "reports": [
+    136,
+    157,
+    409,
+    505
+   ]
   },
   {
    "id": "1.7.1-app-ds-zip-sin-congelar",

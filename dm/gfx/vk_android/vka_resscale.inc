@@ -77,22 +77,36 @@ void vka_rs_live(void) {
     g_rs_follow_n = 0;
     pthread_mutex_unlock(&g_tmu);
 }
+// 3DECKER-NX: why a target stays at 1x, counted and the first of each kind logged, as the Mali engine does (reports #136, #157, #409, #505: games with 0 images scaled and
+// no reason in the log)
+static const char *const g_rs_no_why[] = {"", "not GPU content alone (CPU-tracked, from memory, video, pool, soft, GL's or a view of another)", "not a plain 2D single-level image (or compressed)",
+    "linear, sparse or video flags", "shader image flag or storage use (DM_RES_SCALE_IMAGE=1 takes these)", "a power-of-two square", "too large at this scale", "a colour format without blits", "a shape denied earlier"};
+static uint32_t g_rs_no_n[9];   // (under g_tmu)
+static void rs_no_note(const vka_img *im, int why) {
+    uint32_t n = ++g_rs_no_n[why];
+    if (n <= 4 || n == 100 || n == 1000) VLOG("res scale: texture serial %llu %ux%u NVN format %#x flags %#x stays at 1x: %s (%u of this kind so far)", (unsigned long long)im->serial, im->d.width, im->d.height,
+                                              im->d.format, im->d.flags, g_rs_no_why[why], n);
+}
 // im may be scaled: what it is and how it is filled, and its shape is not denied. Caller holds g_tmu
 static int rs_can_locked(vka_img *im) {
     if (im->rs_no || !im->inited) return 0;
     const nvn_texdesc *d = &im->d; int no = 0;
     static int pot = -1; if (pot < 0) { const char *e = getenv("DM_RES_SCALE_POT"); pot = e && atoi(e) != 0; }
+    // 3DECKER-NX: off by default (untested on the games it is for): the image flag and storage use alone do not refuse; a shader's real write to it as an image makes it 1x
+    // first and denies its shape (img_storage_upgrade, RS_WHY_STORAGE), since a scaled image is made without storage use (img_create g_rswant)
+    static int img = -1; if (img < 0) { const char *e = getenv("DM_RES_SCALE_IMAGE"); img = e && atoi(e) != 0; if (img) VLOG("res scale: DM_RES_SCALE_IMAGE=1: targets with the shader image flag are scaled too"); }
     uint32_t lim = V.props.limits.maxImageDimension2D;
     if (im->mode != ST_ZERO || im->from_mem || im->track || im->vtrack || im->wt || im->is_video || im->rs || im->vpool || im->soft || im->base) no = 1;   // not GPU content alone
     else if (im->gl_ahb) no = 1;   // a GL texture's image (img_create_gl): its memory is GL's AHardwareBuffer, which GL keeps drawing into; a scaled image made again by img_create would hold one copy of it and never see GL's later frames (NARUTO X BORUTO's menus and text gone at any scale but 1x, #1596 #3364)
-    else if (d->target != NVN_TEXTURE_TARGET_2D || im->layers != 1 || im->levels != 1 || im->samples != 1 || im->depth != 1 || compressed(&im->f)) no = 1;   // PEANUTS: #734
-    else if (d->flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_SPARSE | NVN_TEXTURE_FLAGS_VIDEO_DECODE)) no = 1;
-    else if (!pot && d->width == d->height && !(d->width & (d->width - 1))) no = 1;                      // a power-of-two square
-    else if (vkrs_dim((uint32_t)d->width, vka_rs_q) > lim || vkrs_dim((uint32_t)d->height, vka_rs_q) > lim) no = 1;
-    else if (im->f.kind <= 2 && !rs_blit_ok(im->f.vk)) no = 1;                                           // a colour format without blits: no scaled copy into or out of it (an integer one blits nearest, #703)   // PEANUTS: #734
-    else if (vkrs_deny_find(&g_rs_deny, (uint32_t)d->width, (uint32_t)d->height, (uint32_t)im->f.vk, (uint32_t)d->flags) >= 0) no = 1;
-    if (!no && (im->usage & VK_IMAGE_USAGE_STORAGE_BIT)) no = 1;   // (remade with storage use since: a shader writes it in the texture's pixels; every swap keeps the use, so it is not asked again either)
-    if (no) { im->rs_no = 1; return 0; }   // (none of these changes for an image; a shape denied later is found at the next question)
+    else if (d->target != NVN_TEXTURE_TARGET_2D || im->layers != 1 || im->levels != 1 || im->samples != 1 || im->depth != 1 || compressed(&im->f)) no = 2;   // PEANUTS: #734
+    else if (d->flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_SPARSE | NVN_TEXTURE_FLAGS_VIDEO_DECODE)) no = 3;
+    else if (!img && (d->flags & NVN_TEXTURE_FLAGS_IMAGE)) no = 4;
+    else if (!pot && d->width == d->height && !(d->width & (d->width - 1))) no = 5;                      // a power-of-two square
+    else if (vkrs_dim((uint32_t)d->width, vka_rs_q) > lim || vkrs_dim((uint32_t)d->height, vka_rs_q) > lim) no = 6;
+    else if (im->f.kind <= 2 && !rs_blit_ok(im->f.vk)) no = 7;                                           // a colour format without blits: no scaled copy into or out of it (an integer one blits nearest, #703)   // PEANUTS: #734
+    else if (vkrs_deny_find(&g_rs_deny, (uint32_t)d->width, (uint32_t)d->height, (uint32_t)im->f.vk, (uint32_t)d->flags) >= 0) no = 8;
+    if (!no && !img && (im->usage & VK_IMAGE_USAGE_STORAGE_BIT)) no = 4;   // (remade with storage use since: a shader writes it in the texture's pixels; every swap keeps the use, so it is not asked again either)
+    if (no) { rs_no_note(im, no); im->rs_no = 1; return 0; }   // (none of these changes for an image; a shape denied later is found at the next question)
     return 1;
 }
 static void rs_event(const vka_img *im, int up, int why, uint32_t ow, uint32_t oh, const char *content) {

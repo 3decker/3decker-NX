@@ -185,6 +185,9 @@ the game asks for: **1.25x**, **1.5x** or **2x** is sharper and asks more of the
 fills the screen. **1x (the game's own)** is the game's own size. A game in Handheld mode draws at 720p, so 1.5x gives it a 1080p picture. The
 choice applies from the next start.
 
+In a few games (Pokémon: Let's Go, Luigi's Mansion 3, FIFA 23) the scale does nothing yet, and the row says so. **Try the scale in this game**,
+under it, is a test that is off until you turn it on.
+
 It works on the app's side, so every game has it, but not every part of a picture follows it: shadow maps and similar textures stay at their
 size, and an image the scale cannot handle is drawn at 1x. Some effects (a blur, an outline, anti-aliasing) are made for the game's own size and
 can look a little different. If a game looks wrong with it, set it back to 1x for that game and tell us which game and which scale. Games with
