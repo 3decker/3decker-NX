@@ -1972,9 +1972,9 @@
     "todas"
    ],
    "text": {
-    "es": "Con Rendimiento inteligente o Ahorro activado, la pantalla baja a 60 Hz cuando el juego va estable a 60 o 30 fps, para gastar menos batería, y vuelve a 120 Hz si el juego no mantiene sus fps. Con generación de fotogramas o un límite de 120 fps se queda en 120 Hz.",
-    "pt": "Com Desempenho inteligente ou Economia ativados, a tela desce para 60 Hz quando o jogo roda estável a 60 ou 30 fps, para gastar menos bateria, e volta para 120 Hz se o jogo não mantém seus fps. Com geração de quadros ou um limite de 120 fps fica em 120 Hz.",
-    "en": "With Smart performance or Battery saver on, the screen drops to 60 Hz while the game holds a steady 60 or 30 fps, to use less battery, and goes back to 120 Hz if the game does not hold its frame rate. With frame generation or a 120 fps limit it stays at 120 Hz."
+    "es": "Con Rendimiento inteligente activado, la pantalla baja a 60 Hz cuando el juego va estable a 60 o 30 fps, para gastar menos batería, y vuelve a 120 Hz si el juego no mantiene sus fps. Con generación de fotogramas o un límite de 120 fps se queda en 120 Hz.",
+    "pt": "Com Desempenho inteligente ativado, a tela desce para 60 Hz quando o jogo roda estável a 60 ou 30 fps, para gastar menos bateria, e volta para 120 Hz se o jogo não mantém seus fps. Com geração de quadros ou um limite de 120 fps fica em 120 Hz.",
+    "en": "With Smart performance on, the screen drops to 60 Hz while the game holds a steady 60 or 30 fps, to use less battery, and goes back to 120 Hz if the game does not hold its frame rate. With frame generation or a 120 fps limit it stays at 120 Hz."
    },
    "area": "app"
   },
@@ -2006,9 +2006,9 @@
     "todas"
    ],
    "text": {
-    "es": "Con Rendimiento inteligente o Ahorro activado, el procesador puede bajar su velocidad en los cuadros ligeros: la app le dice al sistema cuánto trabajo tuvo de verdad cada cuadro. Con Ahorro además le pide preferir el ahorro de energía (Android 15 o más nuevo).",
-    "pt": "Com Desempenho inteligente ou Economia ativados, o processador pode baixar a velocidade nos quadros leves: o app diz ao sistema quanto trabalho cada quadro teve de verdade. Com Economia também pede para preferir a economia de energia (Android 15 ou mais novo).",
-    "en": "With Smart performance or Battery saver on, the processor can slow down on light frames: the app tells the system how much work each frame really took. With Battery saver it also asks it to prefer saving power (Android 15 or newer)."
+    "es": "Con Rendimiento inteligente activado, el procesador puede bajar su velocidad en los cuadros ligeros: la app le dice al sistema cuánto trabajo tuvo de verdad cada cuadro. Con Ahorro también activado, además le pide preferir el ahorro de energía (Android 15 o más nuevo).",
+    "pt": "Com Desempenho inteligente ativado, o processador pode baixar a velocidade nos quadros leves: o app diz ao sistema quanto trabalho cada quadro teve de verdade. Com Economia também ativada, pede ainda para preferir a economia de energia (Android 15 ou mais novo).",
+    "en": "With Smart performance on, the processor can slow down on light frames: the app tells the system how much work each frame really took. With Battery saver on too, it also asks it to prefer saving power (Android 15 or newer)."
    },
    "area": "app"
   },

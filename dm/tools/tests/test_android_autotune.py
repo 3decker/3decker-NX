@@ -42,7 +42,10 @@ class Wiring(unittest.TestCase):
         self.assertIn('"DM_VK_GPU_FLOOR", down ? "0"', at)
         self.assertIn('"DM_LSFG_AUTO_BELOW", want ? "50" : "0"', at)
         self.assertIn('getBoolean(KEY, false)', at)   # off until a phone A/B on battery
-        self.assertIn('env.add("DM_VK_POWER_SAVE=1")', self.read(JAVA / 'BatterySaver.java'))
+        saver = self.read(JAVA / 'BatterySaver.java')
+        self.assertIn('if (smart) env.add("DM_VK_POWER_SAVE=1")', saver)   # Battery saver alone keeps what it had, plus frame generation's pause
+        self.assertIn('if (on && smart) env.add("DM_VK_ADPF_EFFICIENT=1")', saver)
+        self.assertIn('if (on) env.add("DM_LSFG_AUTO_BELOW=50")', saver)
         self.assertIn('env.add("DM_LSFG_AUTO_BELOW=50")', self.read(JAVA / 'BatterySaver.java'))
         ss = self.read(JAVA / 'SessionStats.java')
         for k in ('"watts"', '"wh10"', '"batt_c"'):

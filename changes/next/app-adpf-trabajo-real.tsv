@@ -4,7 +4,7 @@ kind	rendimiento
 status	en prueba
 tier	todas
 reports	-
-es	Con Rendimiento inteligente o Ahorro activado, el procesador puede bajar su velocidad en los cuadros ligeros: la app le dice al sistema cuánto trabajo tuvo de verdad cada cuadro. Con Ahorro además le pide preferir el ahorro de energía (Android 15 o más nuevo).
-pt	Com Desempenho inteligente ou Economia ativados, o processador pode baixar a velocidade nos quadros leves: o app diz ao sistema quanto trabalho cada quadro teve de verdade. Com Economia também pede para preferir a economia de energia (Android 15 ou mais novo).
-en	With Smart performance or Battery saver on, the processor can slow down on light frames: the app tells the system how much work each frame really took. With Battery saver it also asks it to prefer saving power (Android 15 or newer).
-source	vka_perf.c: DM_VK_ADPF_SPAN 100 with any GPU floor under DM_VK_POWER_SAVE=1, DM_VK_ADPF_EFFICIENT=1 under Battery saver; perf research 2026-12-22
+es	Con Rendimiento inteligente activado, el procesador puede bajar su velocidad en los cuadros ligeros: la app le dice al sistema cuánto trabajo tuvo de verdad cada cuadro. Con Ahorro también activado, además le pide preferir el ahorro de energía (Android 15 o más nuevo).
+pt	Com Desempenho inteligente ativado, o processador pode baixar a velocidade nos quadros leves: o app diz ao sistema quanto trabalho cada quadro teve de verdade. Com Economia também ativada, pede ainda para preferir a economia de energia (Android 15 ou mais novo).
+en	With Smart performance on, the processor can slow down on light frames: the app tells the system how much work each frame really took. With Battery saver on too, it also asks it to prefer saving power (Android 15 or newer).
+source	vka_perf.c: DM_VK_ADPF_SPAN 100 with any GPU floor under DM_VK_POWER_SAVE=1, DM_VK_ADPF_EFFICIENT=1 with both on; perf research 2026-12-22

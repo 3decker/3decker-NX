@@ -1748,7 +1748,7 @@ static void floor_set_(int s, int tail, int again) {   // again: send it even if
 // end failed, and the floor could drop with a counted submission still on the GPU
 // 3DECKER-NX: DM_VK_GPU_FLOOR_AUTO's default is 1 on "highest only" kernels (8 Gen 2 / 8 Gen 3 with Turnip, g_kg_host), where the fixed floor is the highest clock in
 // every scene, as in the Switch 1 engine (Peanuts Native #606; on a Galaxy Z Fold6 with Turnip NSMBU Deluxe ran at 231 MHz instead of 1000 at 60 fps, about 5 °C cooler)
-// 3DECKER-NX: under DM_VK_POWER_SAVE=1 (the launcher: Smart performance or Battery saver on; off by default) the default is 1 with every floor: the system driver's
+// 3DECKER-NX: under DM_VK_POWER_SAVE=1 (the launcher: Smart performance on; off by default) the default is 1 with every floor: the system driver's
 // VK_QCOM_queue_perf_hint and KGSL on gen8 (GMU DCVS) as well, where the fixed floor holds the highest clock whenever a frame's work runs, light frames included (player logs:
 // 1.3-2.2 ms of GPU work a frame with the floor at 100 % in 2D games on an Adreno 840). Not the default without it: the only measurement is Turnip's on the Galaxy Z Fold6
 // (NSMBU Deluxe, 2026-12-20: 231 MHz, +1.3 W, 49 °C against 1000 MHz, +2.0 W, 54 °C, 60 fps both); the system driver and gen8 are not measured. Settings › GPU clock
