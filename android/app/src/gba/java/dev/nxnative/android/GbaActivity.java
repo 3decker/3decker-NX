@@ -134,8 +134,9 @@ public final class GbaActivity extends ComponentActivity {
         root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         left = nds ? NdsPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
         right = nds ? NdsPads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
-        root.addView(left, padPlace(true));
-        root.addView(right, padPlace(false));
+        root.addView(left);
+        root.addView(right);
+        RetroPads.apply(this, padKey(), left, right);   // 3DECKER-NX: the player's size, opacity and place (the pause menu)
         if (nds) view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> ndsPlace());   // 3DECKER-NX: the DS's screens clear of the buttons
         if (nds) view.setOnTouchListener(this::ndsTouch);
         setContentView(root);
@@ -214,12 +215,11 @@ public final class GbaActivity extends ComponentActivity {
         if (view == null) return;
         float w = view.getWidth(), h = view.getHeight();
         if (w <= 0 || h <= 0) return;
-        float pad = padPlace(true).width, gap = 16 * getResources().getDisplayMetrics().density;
+        FrameLayout.LayoutParams p = RetroPads.place(this, RetroPads.look(this, padKey()), true);
         float aspect = side ? 512f / 192f : 256f / 384f;   // melonDS DS's picture: both screens, no gap between them
-        float betweenW = Math.max(0, w - 2 * pad), aboveH = Math.max(0, h - pad - gap);
-        float between = Math.min(betweenW, h * aspect), above = Math.min(w, aboveH * aspect);   // the picture's width either way
-        RectF vp = between >= above ? new RectF(pad / w, 0f, 1f - pad / w, 1f) : new RectF(0f, 0f, 1f, aboveH / h);
-        ViewportAlignment align = between >= above ? ViewportAlignment.CENTER : ViewportAlignment.TOP;
+        float[] at = RetroPadLook.screens(w, h, p.width, p.bottomMargin, p.getMarginStart(), aspect);
+        RectF vp = new RectF(at[0], at[1], at[2], at[3]);
+        ViewportAlignment align = at[4] == 1 ? ViewportAlignment.CENTER : ViewportAlignment.TOP;
         if (vp.equals(ndsViewport)) return;
         ndsViewport = vp;
         view.setViewportAlignment(align);
@@ -327,22 +327,14 @@ public final class GbaActivity extends ComponentActivity {
         return c.screenHeightDp > c.screenWidthDp;
     }
 
-    /** A half of the gamepad: in the bottom corners, as wide as half the narrow side at most */
-    private FrameLayout.LayoutParams padPlace(boolean leftSide) {
-        Configuration c = getResources().getConfiguration();
-        int dp = Math.min(240, Math.min(c.screenWidthDp / 2, c.screenHeightDp / 2));
-        int px = (int) (dp * getResources().getDisplayMetrics().density);
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px, px, Gravity.BOTTOM | (leftSide ? Gravity.START : Gravity.END));
-        p.bottomMargin = (int) (16 * getResources().getDisplayMetrics().density);
-        return p;
-    }
+    /** Whose button settings these are (RetroPads): the Game Boy's and the DS's differ */
+    private String padKey() { return nds ? OtherGames.NDS : OtherGames.GBA; }
 
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         if (view == null) return;
         if (!nds) view.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);   // a DS game: ndsPlace, at the next layout
-        left.setLayoutParams(padPlace(true));
-        right.setLayoutParams(padPlace(false));
+        RetroPads.apply(this, padKey(), left, right);
     }
 
     private void immersive() {
@@ -453,6 +445,8 @@ public final class GbaActivity extends ComponentActivity {
             items.add(side ? Lang.any(this, "Screens one above the other") : Lang.any(this, "Screens side by side")); acts.add(() -> ndsScreens(swap, !side));
         }
         items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
+        items.add(Lang.any(this, "Button size and place")); acts.add(() -> { padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, padKey(), () -> { RetroPads.apply(this, padKey(), left, right); if (nds) ndsPlace(); },
+                () -> { padSheet = false; resumeAfterMenu(); }); });
         items.add(Lang.any(this, "Restart game")); acts.add(() -> { if (loaded) view.reset(false); });
         items.add(Lang.any(this, "Report this game")); acts.add(() -> startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity")
                 .putExtra("console", nds ? OtherGames.NDS : OtherGames.GBA).putExtra("name", name)));
@@ -460,8 +454,12 @@ public final class GbaActivity extends ComponentActivity {
         new dev.peanuts.ui.Sheet(this).setTitle(name).setItems(items.toArray(new String[0]), (d, w) -> {
             Runnable r = w >= 0 && w < acts.size() ? acts.get(w) : null;
             if (r != null) r.run();
-        }).setOnDismissListener(d -> { menuOpen = false; if (!isFinishing()) pauseGame(false); }).show();
+        }).setOnDismissListener(d -> { if (!padSheet) resumeAfterMenu(); }).show();
     }
+
+    private boolean padSheet;   // Button size and place is open over the paused game: the menu's end does not start it again
+
+    private void resumeAfterMenu() { menuOpen = false; if (!isFinishing()) pauseGame(false); }
 
     private void saveState() {
         if (!loaded) return;

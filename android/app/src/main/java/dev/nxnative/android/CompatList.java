@@ -195,6 +195,27 @@ final class CompatList {
         return r != null && a != null && r[0] == a[0] && r[1] >= a[1] - 1;
     }
 
+    /**
+     * The line under a game whose newest change was never run by us on a phone (history status "en prueba"): the version is out, so it is not "being tested in 1.6.1"
+     * for ever. null once players with that version or a later one say, on the whole, that the game works
+     */
+    static String unconfirmed(String changed, Community c, String lang) {
+        if (c != null && c.works > c.problems + c.fails && since(c.last, changed)) return null;
+        return pick(lang, "Changed in " + changed + ", not confirmed yet: tell us how it runs", "Cambió en la " + changed + ", aún sin confirmar: cuéntanos cómo va",
+                "Mudou na " + changed + ", ainda sem confirmação: conte como está");
+    }
+
+    /** Version a is b or later ("1.7.0" and "1.6.10"); false when either is no version */
+    static boolean since(String a, String b) {
+        if (series(a) == null || series(b) == null) return false;
+        String[] x = a.trim().split("[^0-9]+"), y = b.trim().split("[^0-9]+");
+        for (int i = 0; i < Math.max(x.length, y.length); i++) {
+            int p = i < x.length ? num(x[i]) : 0, q = i < y.length ? num(y[i]) : 0;
+            if (p != q) return p > q;
+        }
+        return true;
+    }
+
     private static int[] series(String v) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+)\\.(\\d+)").matcher(v == null ? "" : v.trim());
         return m.find() ? new int[] {Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))} : null;

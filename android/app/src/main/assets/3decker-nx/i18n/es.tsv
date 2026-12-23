@@ -5361,3 +5361,102 @@ The build stopped because its process ended and Android did not start it again. 
 {} has a ticket made for one console only, so {} was not imported. Nothing was changed. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{} tiene un ticket hecho para una sola consola, así que {} no se importó. No se cambió nada. La app no puede leer ese tipo de ticket. Vuelve a volcar este archivo con un ticket común (muchas herramientas lo llaman «standard crypto») y prepara el juego de nuevo.
 {} has no ticket, so {} was not imported. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	{} no tiene ticket, así que {} no se importó. El ticket guarda la clave que abre el código del juego, y tus claves tampoco la tienen. Vuelve a volcar este archivo desde tu consola con su ticket y prepara el juego de nuevo.
 {} has a ticket made for one console only, so {} was not imported. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{} tiene un ticket hecho para una sola consola, así que {} no se importó. La app no puede leer ese tipo de ticket. Vuelve a volcar este archivo con un ticket común (muchas herramientas lo llaman «standard crypto») y prepara el juego de nuevo.
+Made for {} GPUs, this phone has {}: games do not start with it.	Hecho para GPU {}, este teléfono tiene {}: los juegos no arrancan con él.
+This driver is not for your GPU	Este driver no es para tu GPU
+{} is made for {} GPUs and this phone has {}. Games do not start with it. The phone's own driver is the safe choice.	{} está hecho para GPU {} y este teléfono tiene {}. Los juegos no arrancan con él. El driver del propio teléfono es la opción segura.
+Installed {}, but not picked: it is made for {} GPUs.	{} se instaló, pero no se eligió: está hecho para GPU {}.
+Pick it anyway	Elegirlo de todos modos
+When does it happen?	¿Cuándo pasa?
+Opening the game, before any picture	Al abrir el juego, antes de ver algo
+On the title screen or the menus	En la pantalla de título o los menús
+On a loading screen	En una pantalla de carga
+While playing	Mientras juego
+In a cutscene or video	En una cinemática o video
+What do you see?	¿Qué se ve?
+Black screen	Pantalla negra
+Flickering or flashing	Parpadeos o destellos
+Characters or objects are missing	Faltan personajes u objetos
+Wrong colors or textures	Colores o texturas incorrectos
+Lines, blocks or stripes	Líneas, bloques o rayas
+The picture is cut or the wrong size	La imagen está cortada o de otro tamaño
+When does it run slowly?	¿Cuándo va lento?
+All the time	Todo el tiempo
+Only in some places	Solo en algunos lugares
+Short stutters now and then	Tirones cortos de vez en cuando
+After playing for a while, when the phone is hot	Después de un rato, con el teléfono caliente
+After changing a setting	Después de cambiar un ajuste
+Recommended for this phone, but off: {}. That may be the cause. Turn it on and play again before you report it.	Recomendado para este teléfono, pero apagado: {}. Puede ser la causa. Actívalo y juega otra vez antes de reportarlo.
+Turn it on	Activarlo
+On from the next start	Activo desde el próximo inicio
+This game has cheats and mods on. Either can make it close: try one start without them (they stay installed).	Este juego tiene trucos y mods activos. Cualquiera de los dos puede cerrarlo: prueba un inicio sin ellos (siguen instalados).
+This game has cheats on. A cheat made for another version of the game, or several at once, can make it close: try one start without them (they stay installed).	Este juego tiene trucos activos. Un truco hecho para otra versión del juego, o varios a la vez, puede cerrarlo: prueba un inicio sin ellos (siguen instalados).
+Play without cheats	Jugar sin trucos
+Play without cheats or mods	Jugar sin trucos ni mods
+Tap a folder to remove it from the list.	Toca una carpeta para quitarla de la lista.
+Take this console's games off the list	Quitar de la lista los juegos de esta consola
+Remove every folder of this console from the list? Your game files, saves and states stay where they are. Add a folder again to bring its games back.	¿Quitar de la lista todas las carpetas de esta consola? Tus juegos, partidas y estados guardados se quedan donde están. Agrega una carpeta otra vez para que sus juegos vuelvan.
+Games folders	Carpetas de juegos
+Button size and place	Tamaño y lugar de los botones
+Height {} %	Altura {} %
+Toward the middle {} %	Hacia el centro {} %
+For every game of this console.	Para todos los juegos de esta consola.
+The standard APK is made for this phone	La APK estándar está hecha para este teléfono
+You have the {} APK, but this phone ({}, Android {}) can run the standard one, which also has Switch 2 games. On the release page, get the APK without "legacy" or "mali" in its name and install it over this app: your games and saves stay. Updates keep the kind of APK you have.	Tienes la APK {}, pero este teléfono ({}, Android {}) puede usar la estándar, que también tiene juegos de Switch 2. En la página de versiones, baja la APK sin "legacy" ni "mali" en el nombre e instálala encima de esta app: tus juegos y partidas se quedan. Las actualizaciones mantienen el tipo de APK que tienes.
+Progress while the app builds a game from your game files	Progreso mientras la app prepara un juego con tus archivos
+{}: shaders made again from the start	{}: shaders hechos de nuevo desde cero
+{} and {} more games wait.	{} y {} juegos más esperan.
+{} and 1 more game wait.	{} y 1 juego más esperan.
+{} waits.	{} espera.
+Open the app and tap Resume to go on.	Abre la app y toca Reanudar para seguir.
+Hosting {}	Alojando {}
+{} of {} players.	{} de {} jugadores.
+{} of {} players. Room code {}	{} de {} jugadores. Código de la sala: {}
+of a large file	de un archivo grande
+file	archivo
+step	paso
+Stopped at {}. Tap Resume to go on from there.	Se detuvo en: {}. Toca Reanudar para seguir desde ahí.
+If the phone does not feel hot, tap Go on anyway.	Si el teléfono no se siente caliente, toca Seguir de todos modos.
+By you.	Por ti.
+Paused: by you.	En pausa: por ti.
+Paused: by you. {}	En pausa: por ti. {}
+The battery is below 20 %. Plug in the charger to go on.	La batería está por debajo del 20 %. Conecta el cargador para seguir.
+Paused: the battery is below 20 %. Plug in the charger to go on.	En pausa: la batería está por debajo del 20 %. Conecta el cargador para seguir.
+Paused: the battery is below 20 %. Plug in the charger to go on. {}	En pausa: la batería está por debajo del 20 %. Conecta el cargador para seguir. {}
+The phone is too hot. It goes on from where it stopped when it has cooled down.	El teléfono está muy caliente. Sigue desde donde quedó cuando se enfríe.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down.	En pausa: el teléfono está muy caliente. Sigue desde donde quedó cuando se enfríe.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down. {}	En pausa: el teléfono está muy caliente. Sigue desde donde quedó cuando se enfríe. {}
+Android allows only so much background work a day. Open the app and tap Resume.	Android permite solo cierto trabajo en segundo plano al día. Abre la app y toca Reanudar.
+Paused: Android allows only so much background work a day. Open the app and tap Resume.	En pausa: Android permite solo cierto trabajo en segundo plano al día. Abre la app y toca Reanudar.
+Paused: Android allows only so much background work a day. Open the app and tap Resume. {}	En pausa: Android permite solo cierto trabajo en segundo plano al día. Abre la app y toca Reanudar. {}
+Android did not let it start in the background. Open the app and tap Resume.	Android no lo dejó empezar en segundo plano. Abre la app y toca Reanudar.
+Paused: Android did not let it start in the background. Open the app and tap Resume.	En pausa: Android no lo dejó empezar en segundo plano. Abre la app y toca Reanudar.
+Paused: Android did not let it start in the background. Open the app and tap Resume. {}	En pausa: Android no lo dejó empezar en segundo plano. Abre la app y toca Reanudar. {}
+The app was updated, so the shaders are made again.	La app se actualizó, así que los shaders se hacen de nuevo.
+Paused: the app was updated, so the shaders are made again.	En pausa: la app se actualizó, así que los shaders se hacen de nuevo.
+Paused: the app was updated, so the shaders are made again. {}	En pausa: la app se actualizó, así que los shaders se hacen de nuevo. {}
+It made no progress, so it was stopped. Tap Resume to go on.	No avanzaba, así que se detuvo. Toca Reanudar para seguir.
+Paused: it made no progress, so it was stopped. Tap Resume to go on.	En pausa: no avanzaba, así que se detuvo. Toca Reanudar para seguir.
+Paused: it made no progress, so it was stopped. Tap Resume to go on. {}	En pausa: no avanzaba, así que se detuvo. Toca Reanudar para seguir. {}
+Its process ended and was not started again. Tap Resume to go on.	Su proceso terminó y no volvió a empezar. Toca Reanudar para seguir.
+Paused: its process ended and was not started again. Tap Resume to go on.	En pausa: su proceso terminó y no volvió a empezar. Toca Reanudar para seguir.
+Paused: its process ended and was not started again. Tap Resume to go on. {}	En pausa: su proceso terminó y no volvió a empezar. Toca Reanudar para seguir. {}
+Stopped.	Se detuvo.
+Paused: stopped.	En pausa: se detuvo.
+Paused: stopped. {}	En pausa: se detuvo. {}
+Phone temperature: very hot, battery {} %.	Temperatura del teléfono: muy caliente, batería {} %.
+Phone temperature: very hot, battery {} %, charging.	Temperatura del teléfono: muy caliente, batería {} %, cargando.
+Phone temperature: hot, battery {} %.	Temperatura del teléfono: caliente, batería {} %.
+Phone temperature: hot, battery {} %, charging.	Temperatura del teléfono: caliente, batería {} %, cargando.
+Phone temperature: warm, battery {} %.	Temperatura del teléfono: tibio, batería {} %.
+Phone temperature: warm, battery {} %, charging.	Temperatura del teléfono: tibio, batería {} %, cargando.
+Phone temperature: normal, battery {} %.	Temperatura del teléfono: normal, batería {} %.
+Phone temperature: normal, battery {} %, charging.	Temperatura del teléfono: normal, batería {} %, cargando.
+under a minute left	falta menos de un minuto
+about {} h {} min left	faltan unas {} h {} min
+{} shaders left	faltan {} shaders
+{} shaders to make	{} shaders por hacer
+{} of {} shaders	{} de {} shaders
+{} kept from before	{} guardados de antes
+shaders are up to date	los shaders están al día
+Making {} new shaders ({} kept from before)	Haciendo {} shaders nuevos ({} guardados de antes)
+Shaders are up to date: nothing to make	Los shaders están al día: nada por hacer

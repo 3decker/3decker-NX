@@ -21,6 +21,7 @@ import android.widget.RadioButton;
 import android.widget.TextView;
 
 import dev.nxnative.android.BananaBackgroundView;
+import dev.nxnative.android.GpuDriver;
 import dev.nxnative.android.R;
 
 import org.json.JSONArray;
@@ -426,6 +427,17 @@ public final class DriverActivity extends Activity {
 
     private void pick(DriverPort.Driver d, boolean useDefault) {
         if (installing) return;
+        if (!useDefault && DriverPort.otherGpu(this, d)) {   // 3DECKER-NX: a Turnip on a Mali phone (report #352): no game starts with it
+            new Sheet(this).setTitle(GpuDriver.otherGpuTitle()).setMessage(GpuDriver.otherGpuNotice(this, d.info))
+                    .setPositiveButton("Use the system driver", (x, w) -> pickNow(null, false))
+                    .setNeutralButton("Pick it anyway", (x, w) -> pickNow(d, false))
+                    .setNegativeButton("Cancel", null).show();
+            return;
+        }
+        pickNow(d, useDefault);
+    }
+
+    private void pickNow(DriverPort.Driver d, boolean useDefault) {
         try { select(this, d, useDefault); } catch (RuntimeException e) { Log.w(TAG, "pick driver: " + e); }
         Haptics.quiet(150);
         render();
@@ -465,7 +477,7 @@ public final class DriverActivity extends Activity {
         render();
         new Thread(() -> {
             String msg; boolean failed = false;
-            try { DriverPort.Driver d = install.run(); select(this, d, false); msg = installedMessage(d); }
+            try { DriverPort.Driver d = install.run(); msg = pickInstalled(this, d); }
             catch (Throwable e) { failed = true; msg = "Not installed: " + reason(e) + ". The drivers and your choice are as they were."; Log.w(TAG, "driver " + name + ": " + e); }
             String m = msg; boolean f = failed;
             ui.post(() -> { fileResult = m; fileFailed = f; installFinished(); });
@@ -628,9 +640,9 @@ public final class DriverActivity extends Activity {
                 if (a.sha256 != null && !dev.peanuts.update.ApkDownload.hex(md).equals(a.sha256)) throw new IOException("the download does not match GitHub's checksum, try again");
                 DriverPort.Driver d;
                 try (InputStream in = new FileInputStream(tmp)) { d = DriverPort.install(app, in, a.name.replaceAll("(?i)(\\.adpkg)?\\.zip$", "")); }
-                select(app, d, false);
+                String said = pickInstalled(app, d);
                 prefs().edit().putString(a.url, d.dir.getName()).apply();
-                msg = installedMessage(d);
+                msg = said;
             } catch (Throwable e) {
                 failed = true;
                 msg = "Not installed: " + reason(e) + ". The drivers and your choice are as they were.";
@@ -639,6 +651,13 @@ public final class DriverActivity extends Activity {
             String m = msg; boolean f = failed;
             ui.post(() -> { j.finished = true; j.result = m; j.failed = f; installFinished(); });
         }, "peanuts-driver-download").start();
+    }
+
+    /** Picks a driver just installed (not one for another GPU: it stays in the list) and says so */
+    private String pickInstalled(Context c, DriverPort.Driver d) {
+        if (DriverPort.otherGpu(c, d)) return GpuDriver.notPicked(c, d.info);
+        select(c, d, false);
+        return installedMessage(d);
     }
 
     private String installedMessage(DriverPort.Driver d) {

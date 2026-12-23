@@ -145,6 +145,9 @@ class OnTheJvm(unittest.TestCase):
         self.assertEqual(self.out['ours'], 'Aún no probado en Android')
         self.assertEqual(self.out['ours3'], 'Tiene perfil; los jugadores confirman que funciona|Aún no probado en Android')
 
+    def test_unconfirmed_change(self):   # "being tested in 1.6.1" stayed for ever: gone once players on that version say it works
+        self.assertEqual(self.out['unconfirmed'], 'true true null true true true false')
+
 
 class Source(unittest.TestCase):
     def test_wiring(self):

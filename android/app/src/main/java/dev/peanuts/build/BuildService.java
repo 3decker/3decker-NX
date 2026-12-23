@@ -1395,8 +1395,10 @@ public final class BuildService extends Service {
     private Notification pausedNote(BuildQueue q) {
         BuildQueue.Item next = q.next();
         int n = q.waiting().size();
-        String text = (next == null ? "" : next.name() + (n > 1 ? " and " + (n - 1) + " more " + (n == 2 ? "game wait." : "games wait.") : " waits.")) + " Open the app and tap Resume to go on.";
-        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("The build queue is paused")
+        String who = next == null ? "" : n > 2 ? dev.peanuts.ui.Lang.format(this, "{} and {} more games wait.", next.name(), n - 1)
+                : dev.peanuts.ui.Lang.format(this, n == 2 ? "{} and 1 more game wait." : "{} waits.", next.name());
+        String text = (who + " " + tx("Open the app and tap Resume to go on.")).trim();
+        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(tx("The build queue is paused"))
                 .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true);
         b.setContentIntent(openBuilds("now"));
         return b.build();

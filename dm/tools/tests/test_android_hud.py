@@ -213,7 +213,7 @@ class Compiles(unittest.TestCase):
     def test_android_classes(self):
         srcs = [OV / n for n in ('Hud.java', 'HudSettings.java', 'HistogramSpan.java', 'IconSpan.java', 'RowSpan.java', 'ChipSpan.java', 'PillBg.java', 'SocTemp.java', 'SocZones.java', 'FrameStats.java')] + [PEA / 'Bridge.java', PEA / 'ui/PanelPolish.java', PEA / 'ingame/Look.java']   # PEANUTS: the pill in the in-game menu's look (#1201)
         srcs.append(PEA / 'ui/GameStats.java')   # PEANUTS: the table's power row reads watts as the bottom stats page does
-        srcs.append(PEA / 'ui/Lang.java')   # the power row's "Charging" / "Plugged in" in the app's language
+        srcs += [PEA / 'ui/Lang.java', PEA / 'ui/ProgressWords.java']   # the power row's "Charging" / "Plugged in" in the app's language
         srcs.append(PEA / 'ui/DeviceStats.java')   # PEANUTS: Hud.gpuText reads kgsl load % and clock via DeviceStats
         srcs.append(PEA / 'local/RoomState.java')   # PEANUTS: Bridge.localRoomSafe parses with dev.peanuts.local.RoomState (Peanuts Local)
         srcs += [OV / 'CpuUse.java', OV / 'CaseTemp.java', NX / 'Compat.java']   # 3DECKER-NX: the CPU row (a1ce0bbbb), the case temperature, Compat.windowBounds (13ff996f9)

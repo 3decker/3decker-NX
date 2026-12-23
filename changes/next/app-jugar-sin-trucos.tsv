@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	405 407 408
+es	Si un juego con trucos activos se cierra, el aviso lo dice y te ofrece abrirlo una vez sin trucos ni mods. Tus trucos y mods siguen instalados.
+pt	Se um jogo com trapaças ativas fechar, o aviso diz isso e oferece abri-lo uma vez sem trapaças nem mods. Suas trapaças e mods continuam instalados.
+en	If a game with cheats on closes, the notice says so and offers one start without cheats or mods. Your cheats and mods stay installed.

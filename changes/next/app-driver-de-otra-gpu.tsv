@@ -1,0 +1,9 @@
+games	-
+area	drivers
+kind	arreglo
+status	en prueba
+tier	todas
+reports	352
+es	La app ya avisa cuando un driver no es para la GPU de tu teléfono (un Turnip en una GPU Mali, por ejemplo), no lo elige al instalarlo y te deja volver al driver del sistema con un toque.
+pt	O app agora avisa quando um driver não é para a GPU do seu telefone (um Turnip em uma GPU Mali, por exemplo), não o escolhe ao instalar e deixa você voltar ao driver do sistema com um toque.
+en	The app now warns when a driver is not for your phone's GPU (a Turnip on a Mali GPU, for example), does not pick it when you install it, and takes you back to the system driver with one tap.

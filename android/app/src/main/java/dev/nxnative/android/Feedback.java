@@ -458,5 +458,8 @@ final class Feedback {
         return String.valueOf(Math.round(gb));
     }
 
-    static String enc(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8).replace("+", "%20"); }
+    /** The charset by name: the overload that takes a Charset is Android 13's, and this runs from Android 10 (Open GitHub) */
+    static String enc(String s) {
+        try { return URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (java.io.UnsupportedEncodingException e) { throw new IllegalStateException(e); }
+    }
 }
