@@ -1,0 +1,9 @@
+games	*switch1
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al detener un juego, la app ahora le avisa para que termine de guardar, y espera hasta 15 segundos si lo necesita. Antes, juegos como Kingdom Hearts II podían perder lo último guardado.
+pt	Ao parar um jogo, o app agora avisa para ele terminar de salvar e espera até 15 segundos se precisar. Antes, jogos como Kingdom Hearts II podiam perder o último progresso salvo.
+en	When you stop a game, the app now tells it to finish saving and waits up to 15 seconds if needed. Before, games such as Kingdom Hearts II could lose the last save.
+source	upstream PR #3668 (marcojimenezu); ExitRequest, pn_oe_request_exit

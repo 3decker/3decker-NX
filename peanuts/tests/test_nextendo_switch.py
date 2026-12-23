@@ -70,14 +70,14 @@ class Switch(unittest.TestCase):
 
     def test_no_other_way_in(self):
         known = {'dev/nxnative/android/GameActivity.java', 'dev/nxnative/android/InGamePanel.java', 'dev/nxnative/android/ModsPanel.java', 'dev/nxnative/android/OnlineBridge.java',
-                 'dev/nxnative/android/Profile.java', 'dev/nxnative/android/Readiness.java', 'dev/nxnative/android/SidePanel.java',
+                 'dev/nxnative/android/Profile.java', 'dev/nxnative/android/Readiness.java',
                  'dev/peanuts/ingame/OnlineCard.java', 'dev/peanuts/play/OnlineRun.java', 'dev/peanuts/play/PlayMode.java', 'dev/peanuts/ui/GameAreas.java',
                  'dev/peanuts/ui/GamePage.java', 'dev/peanuts/users/UsersPage.java'}
         found = {f.relative_to(JAVA).as_posix() for f in JAVA.rglob('*.java')
                  if ONLINE not in f.parents and 'dev.peanuts.online' in src(f)}
         self.assertEqual(found, known, 'a new way into dev.peanuts.online asks Nextendo.on() and joins this list')
         for f in ('dev/nxnative/android/GameActivity.java', 'dev/nxnative/android/InGamePanel.java', 'dev/nxnative/android/ModsPanel.java',
-                  'dev/nxnative/android/SidePanel.java', 'dev/nxnative/android/Readiness.java'):
+                  'dev/nxnative/android/Readiness.java'):
             calls = set(re.findall(r'dev\.peanuts\.online\.(\w+\.\w+)\(', src(JAVA / f)))
             self.assertLessEqual(calls, {'OnlineBeat.tick', 'OnlineBeat.end', 'OnlineEnv.launcherOnly'}, f + ': only the beat (needs an online start) and the key guard')
 

@@ -180,18 +180,20 @@ final class ModsPanel {
      * starts once per process, so a mod's files or code take effect only in a new one
      */
     static void restart(Activity a) {
-        // Android 14 and later block an activity start from an alarm while the app is in the background, so the start is left in a file instead: Home comes back to
-        // the front when this process ends and starts it at once (takeRestart). A file, not the preferences: the main process keeps its own copy of those
-        Intent again = new Intent(a.getIntent()).setClass(a, a.getClass());
-        try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(a.getFilesDir(), RESTART_FILE))) {
-            o.write((System.currentTimeMillis() + "\n" + again.toUri(Intent.URI_INTENT_SCHEME)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        } catch (java.io.IOException e) {
-            Native.note("restart: could not leave the start for Home: " + e);
-        }
         Native.note("restarted by the user (the in-game panel)");
         ExitWatch.stopped();
         dev.peanuts.online.OnlineBeat.end(a);   // PEANUTS: the kill skips onDestroy, so the online start's end goes to Nextendo here
         dev.peanuts.launch.PlayTime.stopped(a);   // PEANUTS: the kill skips onDestroy, so the play time and Last run are written here
-        android.os.Process.killProcess(android.os.Process.myPid());
+        ExitRequest.then(a, () -> {   // a game holding the exit lock gets message 4 and writes its save first; the start is left only then, so Home never opens a second one
+            // Android 14 and later block an activity start from an alarm while the app is in the background, so the start is left in a file instead: Home comes back to
+            // the front when this process ends and starts it at once (takeRestart). A file, not the preferences: the main process keeps its own copy of those
+            Intent again = new Intent(a.getIntent()).setClass(a, a.getClass());
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(a.getFilesDir(), RESTART_FILE))) {
+                o.write((System.currentTimeMillis() + "\n" + again.toUri(Intent.URI_INTENT_SCHEME)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            } catch (java.io.IOException e) {
+                Native.note("restart: could not leave the start for Home: " + e);
+            }
+            ExitRequest.kill();
+        });
     }
 }

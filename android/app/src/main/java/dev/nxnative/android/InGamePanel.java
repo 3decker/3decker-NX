@@ -56,8 +56,10 @@ public final class InGamePanel {
         dev.peanuts.online.OnlineBeat.end(a);   // PEANUTS: the online start's end goes to Nextendo here
         dev.peanuts.launch.PlayTime.stopped(a);   // PEANUTS: the play time and Last run
         dev.peanuts.ingame.Session.save();   // and the session report (the Peanuts tab)
-        if (a instanceof GameActivity) ((GameActivity) a).backToFrontend();
-        android.os.Process.killProcess(android.os.Process.myPid());
+        ExitRequest.then(a, () -> {   // a game holding the exit lock gets message 4 and writes its save first
+            if (a instanceof GameActivity) ((GameActivity) a).backToFrontend();
+            ExitRequest.kill();
+        });
     }
 
     private InGamePanel() {}

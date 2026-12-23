@@ -35,11 +35,11 @@ class Sources(unittest.TestCase):
         self.assertIn('dev.peanuts.online.OnlineBeat.tick(this, titleId(), ' + running + ');', g, 'beats only while the game runs in front: paused or stopped, none')
         self.assertIn('if (isFinishing()) dev.peanuts.online.OnlineBeat.end(this);', g)
         # Stop's kill skips onDestroy: the end goes right before it, beside the play time (test_play_time)
-        for name, act in (('InGamePanel.java', 'a'), ('SidePanel.java', 'act'), ('ModsPanel.java', 'a')):
+        for name, act in (('InGamePanel.java', 'a'), ('ModsPanel.java', 'a')):
             s = src(APP / 'main/java/dev/nxnative/android' / name)
             at = s.index(f'dev.peanuts.online.OnlineBeat.end({act});')
-            self.assertNotIn('killProcess', s[at - 300:at], name + ': not after the kill')
-            self.assertIn('killProcess(android.os.Process.myPid())', s[at:at + 700], name + ': but right before it')
+            self.assertNotRegex(s[at - 300:at], r'killProcess|ExitRequest\.', name + ': not after the kill')
+            self.assertRegex(s[at:at + 1700], r'ExitRequest\.then\([\s\S]*ExitRequest\.kill\(\)', name + ': but right before it, behind the exit request (#3023)')
 
     def test_the_end_before_the_process_ends(self):
         b = src(ONLINE / 'OnlineBeat.java')

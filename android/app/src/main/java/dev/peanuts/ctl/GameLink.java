@@ -58,10 +58,12 @@ public final class GameLink {
     private static void stop(Activity game) {
         try { Up.stopped(game); } catch (LinkageError e) { Log.w(Ctl.TAG, "the stop note was not written: " + e); }   // the host library not loaded
         dev.peanuts.launch.PlayTime.stopped(game);   // the kill skips onDestroy, so the play time and Last run are written here, as the panel's Stop does
-        Up.backToFrontend(game);
-        game.finish();
-        // On its own handler, as GameActivity.end() does: onDestroy clears the activity's callbacks
-        new Handler(Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+        dev.nxnative.android.ExitRequest.then(game, () -> {   // a game holding the exit lock gets message 4 and writes its save first
+            Up.backToFrontend(game);
+            game.finish();
+            // On its own handler, as GameActivity.end() does: onDestroy clears the activity's callbacks
+            new Handler(Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+        });
     }
 
     public static void unregister(Activity game, BroadcastReceiver r) {

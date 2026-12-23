@@ -494,7 +494,7 @@ public final class Companion {
         GameScreen.close();
         decidingGame = null;
         ui.removeCallbacksAndMessages(null);
-        if (held != null) { GameHold.stop(held); held = null; }
+        if (held != null) { if (!dev.nxnative.android.ExitRequest.busy()) GameHold.stop(held); held = null; }   // #3023: kept while the game writes its save after message 4 (the process ends right after)
         if (shown != null) { try { shown.dismiss(); } catch (RuntimeException ignored) {} shown = null; }
         screenUp = false; screenPage = false; tvRun = false; CompanionScreen.close();
         if (listenerDm != null && listener != null) { try { listenerDm.unregisterDisplayListener(listener); } catch (RuntimeException ignored) {} }
