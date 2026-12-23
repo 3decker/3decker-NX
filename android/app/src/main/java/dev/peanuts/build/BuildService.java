@@ -152,6 +152,8 @@ public final class BuildService extends Service {
                 wakeWait();
             }
             if (id != 0) {   // a game runs: it stops between steps
+                String from = intent.getStringExtra("from");   // 3DECKER-NX (report #353): two builds ended as cancelled within 3 s, and the log did not say who asked
+                log("stop asked: " + action.substring(action.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) + " (from " + (from == null ? "the notification" : from) + ")");
                 cancelled = true;
                 Importer.cancel(true);   // an import stops within a second (issue #149; it used to run to its end first)
                 Prepare p = prepare;
