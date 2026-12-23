@@ -351,6 +351,7 @@
     X(DM_VK_PLACED,              VKS_AT_USE, restart, mem, "", 0, "0: memory pools stay anonymous memory instead of placed Vulkan memory, so the GPU sees none (draws then...") \
     X(DM_VK_PLACED_PROBE,        1, restart, mem, "", 0, "0: on a driver that lists neither VK_EXT_map_memory_placed nor VK_KHR_map_memory2, the readiness check and...") \
     X(DM_VK_PLACE_GRANULE_MB,    16, restart, mem, "", 0, "=<MB>: the part size of a memory pool placed by parts (DM_VK_PLACE_PART_MB): only the parts the GPU is given...") \
+    X(DM_VK_PLACE_GROW,          0, live, mem, "", 0, "1: an ask across parts of a memory pool placed since the last submission makes one part over all of them instead of a join later") \
     X(DM_VK_PLACE_JOIN_MB,       256, restart, mem, "", 0, "=<MB>: the largest run of parts of a memory pool placed by parts that a range given to the GPU lies across,...") \
     X(DM_VK_PLACE_LAZY,          1, restart, mem, "", 0, "0: every memory pool is placed when it is made, instead of when the GPU is first given an address in it...") \
     X(DM_VK_PLACE_PART_MB,       VKS_AT_USE, restart, mem, "", 0, "=<MB>: memory pools of at least this size are placed by parts of DM_VK_PLACE_GRANULE_MB instead of whole...") \

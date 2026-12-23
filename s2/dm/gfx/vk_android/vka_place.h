@@ -42,4 +42,16 @@ static inline int vkp_join(const void *segs, size_t stride, int n, uint64_t a, u
 #undef VKP_LO
 #undef VKP_HI
 }
+// Growing parts (vka_mem.c parts_grow, DM_VK_PLACE_GROW): whether the parts an ask [lo, hi) lies across may go, so that one part takes their place. first: the last
+// fence reserved when the pool's first part was placed; last: the last one reserved now. Equal: the game has submitted nothing since, so no submission names the parts
+static inline int vkp_grow_ok(int on, int worker, uint32_t nparts, uint64_t first, uint64_t last) { return on && worker && nparts && first == last; }
+// One part [plo, phi) of the pool taken into the ask's range [*lo, *hi): grown over it and clipped to the pool. 0 = the part does not touch the ask (left as it is)
+static inline int vkp_grow(uint64_t mem, uint64_t size, uint64_t plo, uint64_t phi, uint64_t ask_lo, uint64_t ask_hi, uint64_t *lo, uint64_t *hi) {
+    if (phi <= ask_lo || plo >= ask_hi) return 0;
+    if (plo < mem) plo = mem;
+    if (phi > mem + size) phi = mem + size;
+    if (plo < *lo) *lo = plo;
+    if (phi > *hi) *hi = phi;
+    return 1;
+}
 #endif
