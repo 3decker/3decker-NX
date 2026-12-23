@@ -25,7 +25,7 @@ class OtherGameUpdate(unittest.TestCase):
         self.assertIn('k + %d' % len('its file holds the update of '), body)
         self.assertIn('"belongs to another game"', body)
         b = (JAVA / 'BuildService.java').read_text(encoding='utf-8')
-        self.assertLess(b.index('Compressed.otherGame(why, name)'), b.index('throw new IOException("The import stopped."'))
+        self.assertLess(b.index('Compressed.otherGame(why, name)'), b.index('new BuildListener.Failure("The import stopped."'))
 
     def test_translated(self):
         j = (JAVA / 'Compressed.java').read_text(encoding='utf-8')

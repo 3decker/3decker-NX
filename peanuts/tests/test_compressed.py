@@ -58,6 +58,20 @@ class Logic(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n')
 
+    def test_a_title_key_that_is_not_there(self):
+        """Report #470: 14 tries of a game whose file has no ticket, or one made for one console, with "The import stopped. Tap Retry." each time"""
+        nca = '0123456789abcdef0123456789abcdef.nca'
+        f = self.java('fail', f'Game [v0].nsp: {nca}: no ticket for its rights id (not in the file, nor in title.keys)', 'Some Game', 1)
+        self.assertTrue(f.startswith('Game [v0].nsp has no ticket, so Some Game was not imported. Nothing was changed.'), f)
+        self.assertNotIn('Retry', f)
+        f = self.java('fail', f'Game.nsp: {nca}: its ticket is personalized (its title key is wrapped for one console), which cannot be read', 'Some Game', 0)
+        self.assertTrue(f.startswith('Game.nsp has a ticket made for one console only, so Some Game was not imported. The app'), f)
+        self.assertNotIn('Retry', f)
+        c = (REPO / 'dm/peanuts/import/nximport.c').read_text(encoding='utf-8')
+        self.assertIn('nx_err("%s: %s: %s", leaf_of(c->path), nm,', c, "the message starts with the file's name (Compressed.fileIn)")
+        n = (REPO / 'dm/peanuts/import/nx_nca.c').read_text(encoding='utf-8')
+        self.assertIn('"no ticket for its rights id (', n)
+
     def test_kinds(self):
         self.assertEqual(self.java('is', '/g/Game [0100].NSZ'), 'true NSZ')
         self.assertEqual(self.java('is', '/g/Game.xcz'), 'true XCZ')
@@ -187,7 +201,10 @@ class Wiring(unittest.TestCase):
         self.assertIn('Importer.sizes(inputs, importId(r), r.take)', svc)
         self.assertIn('Compressed.percent(step, done, total, unpackBytes + checkBytes, nupBytes, 1001)', svc)
         self.assertIn('BuildListener.FILE_DAMAGED', svc)
-        self.assertIn('String missingKey = Compressed.keys(why, name, !deleted);', svc)
+        self.assertIn('throw importFailure(rc, why, !deleted, deleted ? kept : "", again ? kept : "");', svc)
+        self.assertIn('throw importFailure(rc, why, true, "", "");', svc, 'playing the NSP directly says the same as making a .nup')
+        self.assertIn('String missingKey = Compressed.keys(why, name, unchanged);', svc)
+        self.assertRegex(svc, r'Prepare\.RETRY_SHARE \+ "\\n" \+ \(why\.isEmpty\(\)', "an unknown cause has the importer's words as the card's Details")
         self.assertIn('deleteUnpacked(tmp);', svc)
         lib = self.read('ui/Library.java')
         self.assertIn('case BuildListener.FILE_DAMAGED:', lib)
