@@ -4463,13 +4463,16 @@ def mesh_facts(key, st, ctl, code, keys, mesh_pairs):
     if st == 'ts': return {'local': [threads, 1, 1], 'shared': 0, 'mesh': [0, 0, payload], 'pair': pairs}
     # the planes follow the output map in attribute order, one plane per output component: the point size (byte 0x35 bit 3, attribute 0x6c: Ocarina of Time's
     # point meshes store it in plane 0, before position), position and the generic vectors. Any other output-map bit (the other system values before position at
-    # 0x30..0x35 bits 0..2, colours / clip distances after the generics) would be a plane whose meaning is not known and shift every one after it: none in Mario
+    # 0x30..0x35 bits 0..2, colours after the generics) would be a plane whose meaning is not known and shift every one after it: none in Mario
     # Kart World 1.8.0's 19 mesh programs or Ocarina of Time's 500
-    if any(code[0x30:0x35]) or code[0x35] & 0x7 or any(code[0x46:0x50]): return warn('its SPH output map has outputs besides the point size, position and the generic vectors, whose planes are not known')
+    # Clip distances (attributes 0x2c0 on, byte 0x48) are planes after the generics: all of Yoshi and the Mysterious Book's 5,041 programs have the first one, and store
+    # to exactly that one plane more than position and their generics. The translator has no such output: below they take a free generic location no pixel shader reads
+    if any(code[0x30:0x35]) or code[0x35] & 0x7 or any(code[0x46:0x48]) or any(code[0x49:0x50]):
+        return warn('its SPH output map has outputs besides the point size, position, the generic vectors and clip distances, whose planes are not known: '
+                    f'output map bytes 0x30..0x35 {code[0x30:0x36].hex()}, 0x46..0x4f {code[0x46:0x50].hex()}')
     topology = ctl[0x5f]
     if topology not in (1, 3): return warn(f'control +0x5f output topology {topology} (vertices per primitive) is neither points (1) nor triangles (3)')
     planes = [132] * (code[0x35] >> 3 & 1) + [c for c in range(4) if code[0x35] >> (4 + c) & 1] + [4 + i for i in range(128) if code[0x36 + i // 8] >> (i % 8) & 1]
-    layout = [maxv, maxp, payload, *planes]
     flats, reads = set(), set()
     for ps in pairs:
         pcode = keys[ps][3] if ps in keys else b''
@@ -4494,6 +4497,12 @@ def mesh_facts(key, st, ctl, code, keys, mesh_pairs):
               + (f'; its pixel shaders read the {", ".join(lost)}' if lost else '' if pairs else '; its pixel shaders are not known'), flush=True)
     prim = tuple(c for c in range(4) if h[0x35] >> (4 + c) & 1) + tuple(4 + i for i in range(128) if h[0x36 + i // 8] >> (i % 8) & 1)
     if flats and next(iter(flats)) != prim: print(f'[RED] mesh program {key}: per-primitive values {list(prim)} (second header) are not the flat inputs {list(next(iter(flats)))} of its pixel shaders {pairs}', flush=True)
+    clip = [i for i in range(8) if code[0x48] >> i & 1]
+    spare = max({(c - 4) // 4 for c in planes + list(prim) if 4 <= c < 132} | reads, default=-1) + 1
+    if clip:
+        if spare + (len(clip) + 3) // 4 > 32: return warn(f'its {len(clip)} clip distances find no free generic location')
+        print(f'mesh program {key}: its clip distance{"s" * (len(clip) > 1)} {", ".join(map(str, clip))} {"are" if len(clip) > 1 else "is"} not applied', flush=True)
+    layout = [maxv, maxp, payload, *planes, *(4 + 4 * spare + i for i in range(len(clip)))]
     if system or prim: layout += [-1, *[-3] * len(system), *prim]
     # -2: generic vectors the pixel shaders read that the mesh writes neither per vertex nor per primitive, given as (0, 0, 0, 1) like a vertex shader's padded outputs
     have = {(c - 4) // 4 for c in planes + list(prim) if 4 <= c < 132}
