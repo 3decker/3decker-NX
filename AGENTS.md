@@ -65,7 +65,7 @@ upstream edit rows are needed for new changes. Leave the `PEANUTS` comments alre
 - [ ] **A native crash is symbolicated**, not guessed at: `llvm-addr2line -f -C -e <unstripped libnxhost_<id>.so>
       <pc offset>` — `libnxhost_<id>.so`, not `libnxlaunch.so`, for a companion-side crash too (`dm/peanuts/` and the
       runtime are linked into the host; games for Switch 2 use `libnxhost_generic.so`). Match the symbol file to the
-      exact build of the log.
+      log's exact build.
 
 ## Hard rules — never do these
 

@@ -3,6 +3,7 @@
 Runs on small zips made here: a complete APK per flavor passes; one missing an engine's library, one with an empty library, and a Switch 1-only APK
 checked as standard fail; and the expected list itself stays well formed and names every engine the build can leave out."""
 import importlib.util
+import re
 import sys
 import tempfile
 import unittest
@@ -64,9 +65,17 @@ class CheckApkLibs(unittest.TestCase):
 
     def test_the_list_names_every_engine_the_build_can_leave_out(self):
         engines = {e for e, _ in cal.expected(TSV, 'standard')}
-        self.assertEqual(engines, {'switch1', 'gamecube-wii', 'wiiu', '3ds', 'gameboy', 'nintendo-ds', 'switch2'})
+        self.assertEqual(engines, {'switch1', 'gamecube-wii', 'wiiu', '3ds', 'gameboy', 'nintendo-ds', 'nintendo-64', 'switch2'})
         self.assertEqual({e for e, _ in cal.expected(TSV, 'legacy')}, engines - {'switch2'})
         self.assertEqual({e for e, _ in cal.expected(TSV, 'mali')}, engines - {'switch2'})
+
+    def test_the_release_looks_for_every_engine_the_build_leaves_out(self):
+        """build.gradle builds without an engine whose AAR is missing: release.ps1 has to stop first"""
+        gradle = (REPO / 'android/app/build.gradle').read_text(encoding='utf-8')
+        ps1 = (REPO / 'tools/release/release.ps1').read_text(encoding='utf-8')
+        aars = set(re.findall(r"[\w-]+\.aar\b", gradle))
+        self.assertIn('n64-mupen64plus.aar', aars)
+        self.assertEqual({a for a in aars if a not in ps1}, set())
 
     def test_a_malformed_row_is_an_error(self):
         bad = Path(self.tmp.name) / 'bad.tsv'
