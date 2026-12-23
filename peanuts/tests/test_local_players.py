@@ -103,7 +103,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('PlayersList.hosting(r, r.host && r.inRoom() ? PlayersTab.roomCode(this, r) : null)', room)
         self.assertIn('if (!Objects.equals(line, hosting))', room, 'the notification is posted again only when its text changed')
         self.assertIn('ui.removeCallbacks(room);', body(g, 'public void onDestroy()'), 'no reads after the hold ends')
-        self.assertIn('"Hosting " + name', g)
+        self.assertIn('"Hosting {}", name', g)
         self.assertIn('"Keep this screen on, or everyone leaves the room."', LIST.read_text(encoding='utf-8'), 'P8')
 
     def test_texts(self):

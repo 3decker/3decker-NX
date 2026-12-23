@@ -5506,3 +5506,61 @@ Toward the middle {} %	Para o centro {} %
 For every game of this console.	Para todos os jogos deste console.
 The standard APK is made for this phone	O APK padrão foi feito para este telefone
 You have the {} APK, but this phone ({}, Android {}) can run the standard one, which also has Switch 2 games. On the release page, get the APK without "legacy" or "mali" in its name and install it over this app: your games and saves stay. Updates keep the kind of APK you have.	Você tem o APK {}, mas este telefone ({}, Android {}) pode usar o padrão, que também tem jogos de Switch 2. Na página de versões, baixe o APK sem "legacy" nem "mali" no nome e instale por cima deste app: seus jogos e saves ficam. As atualizações mantêm o tipo de APK que você tem.
+Progress while the app builds a game from your game files	Progresso enquanto o app prepara um jogo com os seus arquivos
+{}: shaders made again from the start	{}: shaders refeitos do zero
+{} and {} more games wait.	{} e mais {} jogos esperam.
+{} and 1 more game wait.	{} e mais 1 jogo esperam.
+{} waits.	{} espera.
+Open the app and tap Resume to go on.	Abra o app e toque em Retomar para continuar.
+Hosting {}	Hospedando {}
+{} of {} players.	{} de {} jogadores.
+{} of {} players. Room code {}	{} de {} jogadores. Código da sala: {}
+of a large file	de um arquivo grande
+file	arquivo
+step	etapa
+Stopped at {}. Tap Resume to go on from there.	Parou em: {}. Toque em Retomar para continuar dali.
+If the phone does not feel hot, tap Go on anyway.	Se o telefone não parecer quente, toque em Seguir mesmo assim.
+By you.	Por você.
+Paused: by you.	Em pausa: por você.
+Paused: by you. {}	Em pausa: por você. {}
+The battery is below 20 %. Plug in the charger to go on.	A bateria está abaixo de 20 %. Conecte o carregador para continuar.
+Paused: the battery is below 20 %. Plug in the charger to go on.	Em pausa: a bateria está abaixo de 20 %. Conecte o carregador para continuar.
+Paused: the battery is below 20 %. Plug in the charger to go on. {}	Em pausa: a bateria está abaixo de 20 %. Conecte o carregador para continuar. {}
+The phone is too hot. It goes on from where it stopped when it has cooled down.	O telefone está quente demais. Continua de onde parou quando esfriar.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down.	Em pausa: o telefone está quente demais. Continua de onde parou quando esfriar.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down. {}	Em pausa: o telefone está quente demais. Continua de onde parou quando esfriar. {}
+Android allows only so much background work a day. Open the app and tap Resume.	O Android permite só uma parte de trabalho em segundo plano por dia. Abra o app e toque em Retomar.
+Paused: Android allows only so much background work a day. Open the app and tap Resume.	Em pausa: O Android permite só uma parte de trabalho em segundo plano por dia. Abra o app e toque em Retomar.
+Paused: Android allows only so much background work a day. Open the app and tap Resume. {}	Em pausa: O Android permite só uma parte de trabalho em segundo plano por dia. Abra o app e toque em Retomar. {}
+Android did not let it start in the background. Open the app and tap Resume.	O Android não deixou começar em segundo plano. Abra o app e toque em Retomar.
+Paused: Android did not let it start in the background. Open the app and tap Resume.	Em pausa: O Android não deixou começar em segundo plano. Abra o app e toque em Retomar.
+Paused: Android did not let it start in the background. Open the app and tap Resume. {}	Em pausa: O Android não deixou começar em segundo plano. Abra o app e toque em Retomar. {}
+The app was updated, so the shaders are made again.	O app foi atualizado, então os shaders são refeitos.
+Paused: the app was updated, so the shaders are made again.	Em pausa: o app foi atualizado, então os shaders são refeitos.
+Paused: the app was updated, so the shaders are made again. {}	Em pausa: o app foi atualizado, então os shaders são refeitos. {}
+It made no progress, so it was stopped. Tap Resume to go on.	Não avançava, então foi parado. Toque em Retomar para continuar.
+Paused: it made no progress, so it was stopped. Tap Resume to go on.	Em pausa: não avançava, então foi parado. Toque em Retomar para continuar.
+Paused: it made no progress, so it was stopped. Tap Resume to go on. {}	Em pausa: não avançava, então foi parado. Toque em Retomar para continuar. {}
+Its process ended and was not started again. Tap Resume to go on.	O processo terminou e não começou de novo. Toque em Retomar para continuar.
+Paused: its process ended and was not started again. Tap Resume to go on.	Em pausa: o processo terminou e não começou de novo. Toque em Retomar para continuar.
+Paused: its process ended and was not started again. Tap Resume to go on. {}	Em pausa: o processo terminou e não começou de novo. Toque em Retomar para continuar. {}
+Stopped.	Parou.
+Paused: stopped.	Em pausa: parou.
+Paused: stopped. {}	Em pausa: parou. {}
+Phone temperature: very hot, battery {} %.	Temperatura do telefone: muito quente, bateria {} %.
+Phone temperature: very hot, battery {} %, charging.	Temperatura do telefone: muito quente, bateria {} %, carregando.
+Phone temperature: hot, battery {} %.	Temperatura do telefone: quente, bateria {} %.
+Phone temperature: hot, battery {} %, charging.	Temperatura do telefone: quente, bateria {} %, carregando.
+Phone temperature: warm, battery {} %.	Temperatura do telefone: morno, bateria {} %.
+Phone temperature: warm, battery {} %, charging.	Temperatura do telefone: morno, bateria {} %, carregando.
+Phone temperature: normal, battery {} %.	Temperatura do telefone: normal, bateria {} %.
+Phone temperature: normal, battery {} %, charging.	Temperatura do telefone: normal, bateria {} %, carregando.
+under a minute left	falta menos de um minuto
+about {} h {} min left	faltam umas {} h {} min
+{} shaders left	faltam {} shaders
+{} shaders to make	{} shaders a fazer
+{} of {} shaders	{} de {} shaders
+{} kept from before	{} mantidos de antes
+shaders are up to date	os shaders estão em dia
+Making {} new shaders ({} kept from before)	Criando {} shaders novos ({} mantidos de antes)
+Shaders are up to date: nothing to make	Os shaders estão em dia: nada a fazer

@@ -558,7 +558,7 @@ public final class BuildPipeline {
      */
     static String endChannel(android.app.NotificationManager nm, String progressChannel, boolean stoppedByUser) {
         if (front || stoppedByUser) return progressChannel;
-        android.app.NotificationChannel c = new android.app.NotificationChannel(CHANNEL_DONE, "Build finished", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+        android.app.NotificationChannel c = new android.app.NotificationChannel(CHANNEL_DONE, dev.peanuts.ui.Lang.format("Build finished"), android.app.NotificationManager.IMPORTANCE_DEFAULT);
         c.enableVibration(true);
         c.setSound(null, null);
         nm.createNotificationChannel(c);   // no change when it exists already (the user's own settings for it are kept)

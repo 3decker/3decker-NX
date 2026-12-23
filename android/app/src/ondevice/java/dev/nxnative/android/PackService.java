@@ -134,8 +134,8 @@ public final class PackService extends Service {
         super.onCreate();
         nm = getSystemService(NotificationManager.class);
         pm = getSystemService(PowerManager.class);
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Building a game", NotificationManager.IMPORTANCE_LOW);   // PEANUTS: build text in the player's words (0.1.8)
-        ch.setDescription("Progress while the app builds a game from your game files");
+        NotificationChannel ch = new NotificationChannel(CHANNEL, dev.peanuts.ui.Lang.any(this, "Building a game"), NotificationManager.IMPORTANCE_LOW);   // PEANUTS: build text in the player's words (0.1.8)
+        ch.setDescription(dev.peanuts.ui.Lang.any(this, "Progress while the app builds a game from your game files"));
         nm.createNotificationChannel(ch);
         wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nxnative:pack");
         wake.setReferenceCounted(false);
@@ -942,8 +942,8 @@ public final class PackService extends Service {
                 if (next != null) {   // the job that started during the check: started again now, while this service is still in the foreground
                     try { startForegroundService(next); } catch (RuntimeException e) { Log.w(TAG, "check: the job that waited could not start: " + e); }
                 } else stopForeground(STOP_FOREGROUND_REMOVE);
-                if (note != null) nm.notify(NOTE + 7, new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_banana_mono).setContentTitle(j.name() + ": shaders made again from the start")
-                        .setContentText(note).setStyle(new Notification.BigTextStyle().bigText(note)).setAutoCancel(true).build());
+                if (note != null) nm.notify(NOTE + 7, new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_banana_mono).setContentTitle(dev.peanuts.ui.Lang.format(this, "{}: shaders made again from the start", j.name()))
+                        .setContentText(dev.peanuts.ui.Lang.any(this, note)).setStyle(new Notification.BigTextStyle().bigText(dev.peanuts.ui.Lang.any(this, note))).setAutoCancel(true).build());
                 if (next == null) stopSelf();
             });
         }

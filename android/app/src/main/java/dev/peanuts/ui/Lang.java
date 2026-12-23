@@ -281,6 +281,7 @@ public final class Lang {
         for (int i = 0; i < lines.length; i++) {
             if (i > 0) b.append('\n');
             String l = lines[i], e = m.get(l);
+            if (e == null) e = ProgressWords.text(l, x -> known(x, m));   // 3DECKER-NX: a step with its counts, before the loose rows ("{}: {}")
             if (e == null) e = pattern(l, m);
             if (e == null) e = parts(l, ": ", m);
             if (e == null) e = parts(l, DOT_SEP, m);   // 3DECKER-NX: a line of parts joined by a middle dot, as texts made elsewhere still are
@@ -291,6 +292,8 @@ public final class Lang {
         }
         return any ? b.toString() : null;
     }
+
+    private static String known(String s, Map<String, String> m) { String e = m.get(s); return e != null ? e : pattern(s, m); }
 
     /** 3DECKER-NX: a step with its progress after it, "Converting the game's code (61 %)" (BuildService's notification): the step in the table's words, the number kept */
     private static String percent(String l, Map<String, String> m) {
@@ -360,6 +363,7 @@ public final class Lang {
             for (int i = 1; i < to.length; i++) {
                 String g = i <= x.groupCount() ? x.group(i) : "";
                 String e = m.get(g);
+                if (e == null && !g.equals(l)) e = ProgressWords.text(g, k -> { String v = m.get(k); return v != null ? v : k.matches("still working.*|.*\\d.*") ? pattern(k, m) : null; });   // 3DECKER-NX: "Stopped at {}. Tap Resume…"
                 b.append(e != null ? e : g).append(to[i]);
             }
             return b.toString();
