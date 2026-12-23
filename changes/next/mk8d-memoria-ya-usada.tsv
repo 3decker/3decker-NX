@@ -1,0 +1,9 @@
+games	0100152000022000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	344
+es	Se corrige un cierre en plena partida: la app escribía un número suyo en memoria que el juego ya usaba para otra cosa.
+pt	Corrigido um fechamento no meio do jogo: o app escrevia um número seu em memória que o jogo já usava para outra coisa.
+en	Fixes a crash while playing: the app wrote a number of its own into memory the game was already using for something else.
+source	nvn_bufreg.h, as botw-cierre-santuarios

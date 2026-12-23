@@ -1,0 +1,9 @@
+games	01007EF00011E000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	314 315 340 342 398 401 402 419 434 454
+es	Se corrige el cierre al terminar un santuario o salir de él: la app escribía un número suyo en memoria que el juego ya usaba para otra cosa.
+pt	Corrigido o fechamento ao terminar um santuário ou sair dele: o app escrevia um número seu em memória que o jogo já usava para outra coisa.
+en	Fixes the crash when finishing or leaving a shrine: the app wrote a number of its own into memory the game was already using for something else.
+source	nvn_bufreg.h: the buffer registry wrote its slot into dropped NVNbuffer objects (+0x10) since 1.5.2
