@@ -119,6 +119,15 @@ class Mesh(unittest.TestCase):
         # SPIR-V 1.4: the entry point lists every global variable
         self.assertEqual(set(ep[2 + (len(b'main') + 4) // 4:]), {v[1] for v in ops[OP_VARIABLE] if v[2] != 7})
 
+    def test_mesh_system_value_plane(self):   # shader_split.py mesh_facts: a per-primitive primitive id (PRAGMATA) is plane 0 of the block, with no output (-3)
+        (_, ops), res = self.translate(self.MESH, stage='ms', local=[32, 1, 1], mesh=[64, 32, 64, 0, 1, 2, 3, 4, 5, -1, -3, 8, 9])
+        self.assertEqual(res['mesh']['primitive_locations'], [1])
+        self.assertNotIn([7], [dc[2:] for dc in ops[OP_DECORATE] if dc[1] == DEC_BUILTIN])   # BuiltIn PrimitiveId is not written
+        self.translate(self.MESH, stage='ms', local=[32, 1, 1], mesh=[64, 32, 64, 0, 1, 2, 3, 4, 5, -1, -3])   # nothing but the primitive id
+
+    def test_refused_without_layout(self):   # what a mesh program mesh_facts gives no layout ends with
+        self.refused(self.MESH, 'mesh program without a mesh layout', stage='ms', local=[32, 1, 1])
+
     def test_mesh_without_payload(self):   # a mesh program run without a task reads only its index: no task payload declared
         (_, ops), _ = self.translate(program(stage(STAGE_LOAD, HEADER, rd=1), stage(STAGE_STORE, PLANES, rb=1), stage(STAGE_STORE, COUNTS, rb=RZ, imm=3)),
                                      stage='ms', local=[32, 1, 1], mesh=[32, 16, 128, 0, 1, 2, 3])

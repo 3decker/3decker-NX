@@ -2358,6 +2358,27 @@
    }
   },
   {
+   "id": "1.7.1-pragmata-mallas-preparar",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0400C76024710000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya reconoce la mayoría de los sombreadores de mallas que antes rechazaba. Todavía no alcanza para terminar de preparar el juego: quedan otros sombreadores sin traducir y seguimos en ello.",
+    "pt": "Preparar já reconhece a maioria dos shaders de malhas que antes recusava. Ainda não basta para terminar de preparar o jogo: restam outros shaders sem traduzir e continuamos nisso.",
+    "en": "Prepare now recognises most of the mesh shaders it used to refuse. It is not enough yet to finish preparing the game: other shaders still do not translate and we are still on it."
+   },
+   "reports": [
+    476
+   ]
+  },
+  {
    "id": "1.7.1-pikmin3-memoria-32-bits",
    "version": "1.7.1",
    "date": "-",
