@@ -24,6 +24,7 @@
 #include "nvn_gpu_ts.h"   // PEANUTS: nvn_report_value_ts (DM_NVN_REPORT_VALUE_TS)
 #include "../../host/front.h"
 #include "nvn_dirty.h"
+#include "nvn_bufreg.h"   // the live buffer objects (nvn_buf_span)
 #include "nvn_progkeys.h"   // PEANUTS(upstream-candidate): program keys by serial
 #include "../vk_android/vka_spanix.h"   // the registered textures by address (ft_flush; dm/host/tests/t_android_spanix.c)
 #include <unistd.h>
@@ -3061,7 +3062,7 @@ NVN(nvnQueuePresentTexture, void, NVNqueue *q, NVNwindow *w, int idx) {
 typedef struct { NVNdevice *dev; const pool_t *pool; int64_t off; uint64_t size; } buf_builder_t;   FITS(buf_builder_t, NVNbufferBuilder);
 // Guest ring allocators write offset/size directly at +0x18/+0x20 (issue #723).
 // The intervening driver bytes have no host meaning; keep them reserved.
-typedef struct { uint32_t magic; const pool_t *pool; int32_t idx; uint8_t reserved[4]; int64_t off; uint64_t size; } buf_t; FITS(buf_t, NVNbuffer);   // idx: this buffer's slot in g_bufreg (bufreg_put's O(1) fast path), -1 before registered
+typedef struct { uint32_t magic; const pool_t *pool; uint8_t reserved[8]; int64_t off; uint64_t size; } buf_t; FITS(buf_t, NVNbuffer);
 
 _Static_assert(offsetof(buf_t, off) == 0x18, "NVNbuffer guest offset");
 _Static_assert(offsetof(buf_t, size) == 0x20, "NVNbuffer guest size");
@@ -3072,50 +3073,21 @@ _Static_assert(offsetof(buf_t, size) == 0x20, "NVNbuffer guest size");
 // only, vka_bind.c r.size = 0). Without it the Vulkan replay tracked the whole rest of the placed memory chunk as written into by every store of such a shader
 // (stage_writes, vka_draw.c), and re-uploaded every CPU-backed texture later in that chunk after each submission: Wolfenstein II: The New Colossus re-uploaded 219 MB
 // of textures 25 times a frame (262,144+ re-uploads, texture prepare 24-30 ms, 22-27 fps, GPU mostly idle). A buffer object made by nvnBufferInitialize has the size.
-typedef struct { const void *obj; uint64_t addr, size; } bufreg_t;
-static bufreg_t *g_bufreg; static int g_nbufreg, g_bufreg_cap; static pthread_mutex_t g_bufreg_mu = PTHREAD_MUTEX_INITIALIZER;
+// The registry is all on the host's side (nvn_bufreg.h): a game may drop a buffer object without finalizing it, so nothing is written into an object after its own calls.
+static nvn_bufreg g_bufreg; static pthread_mutex_t g_bufreg_mu = PTHREAD_MUTEX_INITIALIZER;
 static _Atomic uint32_t g_bufreg_gen;
 static void bufreg_put(const void *obj, uint64_t addr, uint64_t size) {
     if (!obj || !size || !addr) return;
     pthread_mutex_lock(&g_bufreg_mu);
-    int i = ((const buf_t *)obj)->idx;   // O(1) fast path: the buffer remembers its slot; realloc keeps slot indices, bufreg_del repoints a swapped-in entry
-    if (i >= 0 && i < g_nbufreg && g_bufreg[i].obj == obj) {
-        // Already registered. The render thread calls this every GetAddress; an unchanged entry must not touch the array again, and above all must not bump g_bufreg_gen:
-        // a bump per call invalidated nvn_buf_span's cache on the replay thread and turned a 300-frame window into a ~24 ms/frame mutex + linear scan + cache-line ping-pong.
-        if (g_bufreg[i].addr != addr || g_bufreg[i].size != size) {
-            g_bufreg[i].addr = addr; g_bufreg[i].size = size;
-            atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release);
-        }
-        pthread_mutex_unlock(&g_bufreg_mu);
-        return;
-    }
-    for (i = 0; i < g_nbufreg; i++) if (g_bufreg[i].obj == obj) break;   // stale index (the array was reorganized): find it, then cache the slot again
-    if (i == g_nbufreg) {
-        if (g_nbufreg == g_bufreg_cap) {
-            int nc = g_bufreg_cap ? g_bufreg_cap * 2 : 256; bufreg_t *np = realloc(g_bufreg, (size_t)nc * sizeof *np);
-            if (!np) { pthread_mutex_unlock(&g_bufreg_mu); return; }
-            g_bufreg = np; g_bufreg_cap = nc;
-        }
-        i = g_nbufreg++;
-    }
-    g_bufreg[i] = (bufreg_t){obj, addr, size};
-    ((buf_t *)obj)->idx = i;
-    atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release);
+    // The render thread calls this every GetAddress; an unchanged entry must not bump g_bufreg_gen: a bump per call invalidated nvn_buf_span's cache on the replay
+    // thread and turned a 300-frame window into a ~24 ms/frame mutex + linear scan + cache-line ping-pong.
+    if (nvn_bufreg_put(&g_bufreg, obj, addr, size)) atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release);
     pthread_mutex_unlock(&g_bufreg_mu);
 }
 static void bufreg_del(const void *obj) {
     if (!obj) return;
     pthread_mutex_lock(&g_bufreg_mu);
-    for (int i = 0; i < g_nbufreg; i++) if (g_bufreg[i].obj == obj) {
-        int last = --g_nbufreg;
-        if (i != last) {
-            g_bufreg[i] = g_bufreg[last];
-            ((buf_t *)g_bufreg[i].obj)->idx = i;   // the entry swapped into slot i keeps a correct cached index
-        }
-        ((buf_t *)obj)->idx = -1;
-        atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release);
-        break;
-    }
+    if (nvn_bufreg_del(&g_bufreg, obj)) atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release);
     pthread_mutex_unlock(&g_bufreg_mu);
 }
 // The bytes from addr to the end of the smallest live buffer object that holds it (0: no buffer object holds it). A storage buffer's binding base is rounded down by up to
@@ -3129,8 +3101,8 @@ uint64_t nvn_buf_span(uint64_t addr) {
     if (bc[h].gen == gen && bc[h].addr == addr) return bc[h].span;
     uint64_t best = 0;
     pthread_mutex_lock(&g_bufreg_mu);
-    for (int i = 0; i < g_nbufreg; i++) {
-        const bufreg_t *b = &g_bufreg[i];
+    for (int i = 0; i < g_bufreg.n; i++) {
+        const nvn_bufreg_ent *b = &g_bufreg.e[i];
         uint64_t lo = b->addr, hi = b->addr + b->size;
         if (addr > hi || (addr < lo ? lo - addr > 64 : addr >= hi)) continue;
         uint64_t rem = hi - addr;
@@ -3150,7 +3122,7 @@ NVN(nvnBufferInitialize, NVNboolean, NVNbuffer *buf, const NVNbufferBuilder *b) 
     // in the pool's memory and reports a range that leaves the pool as its own red line). Breath of the Wild creates a 256 KB buffer over a 144 KB pool for a screen readback that feeds a
     // compressing encoder (when the pause menu opens, and near a save commit): the buffer's one use is a texture-to-buffer copy of the picture's own extent, which lies inside the pool. Not an error by itself: one line.
     if ((uint64_t)bb->off + bb->size > bb->pool->size) ONCE_LOG("BufferInitialize: a buffer reaches past the end of its pool (offset %#llx size %#llx pool %#llx); only an access that leaves the pool is an error, and it is reported where it happens", (unsigned long long)bb->off, (unsigned long long)bb->size, (unsigned long long)bb->pool->size);
-    *(buf_t *)buf = (buf_t){.magic = MAGIC('B', 'U', 'F', 0), .pool = bb->pool, .idx = -1, .off = bb->off, .size = bb->size};
+    *(buf_t *)buf = (buf_t){.magic = MAGIC('B', 'U', 'F', 0), .pool = bb->pool, .off = bb->off, .size = bb->size};
     bufreg_put(buf, (uint64_t)(uintptr_t)(bb->pool->mem + bb->off), bb->size);   // PEANUTS: nvn_buf_span
     pc_use(bb->pool, 'b', bb->off, bb->size); if (!shp_skip(SHK_BUFOBJ, (uint64_t)(uintptr_t)(bb->pool->mem + bb->off), bb->size)) mtl_pool_need(bb->pool->mem + bb->off, bb->size, "a buffer");   // the GPU reaches a buffer by its address (Shader-code pools: by a command naming it)
     OLOG("BufferInitialize %p pool=%p off=%#llx size=%#llx", (void *)buf, (const void *)bb->pool, (unsigned long long)bb->off, (unsigned long long)bb->size);
