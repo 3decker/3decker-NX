@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.7.1",
+   "date": "-"
+  },
+  {
    "version": "1.7.0",
    "date": "2026-12-22"
   },
@@ -1920,6 +1924,463 @@
   }
  },
  "entries": [
+  {
+   "id": "1.7.1-pikmin3-memoria-32-bits",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0100F4C009322000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción «Ajustar a la memoria de 32 bits», activada: en teléfonos con Android 13 que dejan poca memoria de 32 bits (AYN Thor, Retroid Pocket 6) el juego usa un poco menos de memoria para poder arrancar. En los demás teléfonos no cambia nada. Todavía no se probó en un teléfono: si tienes uno de esos, juega un rato y envía un reporte.",
+    "pt": "Nova opção «Ajustar à memória de 32 bits», ativada: em celulares com Android 13 que deixam pouca memória de 32 bits (AYN Thor, Retroid Pocket 6) o jogo usa um pouco menos de memória para poder abrir. Nos outros celulares não muda nada. Ainda não foi testado em um celular: se você tem um desses, jogue um pouco e envie um relatório.",
+    "en": "New option \"Fit in 32-bit memory\", on: on Android 13 phones that leave little 32-bit memory (AYN Thor, Retroid Pocket 6) the game uses a little less memory so it can start. Nothing changes on other phones. Not tried on a phone yet: if you have one of these, play for a while and send a report."
+   },
+   "reports": [
+    320,
+    358
+   ]
+  },
+  {
+   "id": "1.7.1-overcooked-preparar-memoria",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0100F28011892000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no se cierra al empezar a hacer los shaders: la lista de shaders de este juego es enorme y la app se quedaba sin memoria al compararla.",
+    "pt": "A preparação não fecha mais ao começar a criar os shaders: a lista de shaders deste jogo é enorme e o app ficava sem memória ao compará-la.",
+    "en": "Preparing it no longer crashes when it starts making the shaders: this game's shader list is huge and the app ran out of memory comparing it."
+   },
+   "reports": [
+    423,
+    424
+   ]
+  },
+  {
+   "id": "1.7.1-nsmbud-cierre-niveles",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Puede dejar de cerrarse al entrar en una zona o un nivel: se corrige un error de la app con la memoria que encaja con esos cierres.",
+    "pt": "Pode parar de fechar ao entrar em uma área ou fase: foi corrigido um erro de memória do app que combina com esses fechamentos.",
+    "en": "May stop crashing when entering an area or a level: a memory error in the app that matches those crashes is fixed."
+   },
+   "reports": [
+    279,
+    415
+   ]
+  },
+  {
+   "id": "1.7.1-mk8d-memoria-ya-usada",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0100152000022000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se corrige un cierre en plena partida: la app escribía un número suyo en memoria que el juego ya usaba para otra cosa.",
+    "pt": "Corrigido um fechamento no meio do jogo: o app escrevia um número seu em memória que o jogo já usava para outra coisa.",
+    "en": "Fixes a crash while playing: the app wrote a number of its own into memory the game was already using for something else."
+   },
+   "reports": [
+    344
+   ]
+  },
+  {
+   "id": "1.7.1-elliot-preparar-sombreadores",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0400B6302227E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Preparar shaders» ya no se detiene siempre en el mismo punto cuando tienes otra versión del juego. Si aun así falla, la tarjeta permite enviar un reporte con lo que lo detuvo.",
+    "pt": "«Preparar shaders» não para mais sempre no mesmo ponto quando você tem outra versão do jogo. Se ainda assim falhar, o cartão permite enviar um relatório com o que o parou.",
+    "en": "\"Prepare shaders\" no longer always stops at the same point when you have another version of the game. If it still fails, the card can send a report with what stopped it."
+   },
+   "reports": [
+    316,
+    339,
+    389
+   ]
+  },
+  {
+   "id": "1.7.1-botw-cierre-santuarios",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "01007EF00011E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se corrige el cierre al terminar un santuario o salir de él: la app escribía un número suyo en memoria que el juego ya usaba para otra cosa.",
+    "pt": "Corrigido o fechamento ao terminar um santuário ou sair dele: o app escrevia um número seu em memória que o jogo já usava para outra coisa.",
+    "en": "Fixes the crash when finishing or leaving a shrine: the app wrote a number of its own into memory the game was already using for something else."
+   },
+   "reports": [
+    314,
+    315,
+    340,
+    342,
+    398,
+    401,
+    402,
+    419,
+    434,
+    454
+   ]
+  },
+  {
+   "id": "1.7.1-app-respaldos-por-usuario",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los respaldos automáticos se cuentan por usuario. Si varias personas juegan el mismo juego, los de una ya no borran los de otra: quedan los 5 más nuevos de cada una.",
+    "pt": "Os backups automáticos são contados por usuário. Se várias pessoas jogam o mesmo jogo, os de uma não apagam mais os de outra: ficam os 5 mais novos de cada uma.",
+    "en": "Automatic backups are counted per user. When several people play the same game, one's no longer delete another's: the newest 5 of each stay."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-reportes-privacidad-respuesta",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes ocultan mejor tus datos y la respuesta del desarrollador ya no se pierde. Se quitan también los nombres de archivos de todas las consolas y las direcciones de red nuevas (IPv6), y la respuesta te llega aunque dobles el teléfono mientras se envía.",
+    "pt": "Os relatórios escondem melhor os seus dados e a resposta do desenvolvedor não se perde mais. Também são removidos os nomes de arquivos de todos os consoles e os endereços de rede novos (IPv6), e a resposta chega mesmo que você dobre o celular durante o envio.",
+    "en": "Reports hide your data better and the developer's answer is no longer lost. File names of every console and the newer network addresses (IPv6) are removed too, and the answer reaches you even if you fold the phone while it is being sent."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-reporte-pregunta-rapida",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al enviar un reporte, la app te hace una pregunta corta con respuestas para tocar (cuándo pasa o qué se ve), sin escribir nada. También avisa si apagaste un arreglo recomendado para tu teléfono y lo activa con un toque.",
+    "pt": "Ao enviar um relatório, o app faz uma pergunta curta com respostas para tocar (quando acontece ou o que aparece), sem escrever nada. Também avisa se você desligou uma correção recomendada para o seu telefone e a liga com um toque.",
+    "en": "When you send a report, the app asks one short question with answers to tap (when it happens or what you see), with no typing. It also tells you when a fix recommended for your phone is off, and turns it on with one tap."
+   },
+   "area": "reportes",
+   "reports": [
+    362,
+    448,
+    465
+   ]
+  },
+  {
+   "id": "1.7.1-app-reporte-android-anterior",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con Android 12 o anterior, el botón Abrir GitHub de un reporte ya no puede cerrar la app; con Android 13 o anterior, tampoco leer un documento de Word con los ajustes de otro emulador.",
+    "pt": "No Android 12 ou anterior, o botão Abrir GitHub de um relatório não pode mais fechar o app; no Android 13 ou anterior, ler um documento do Word com os ajustes de outro emulador também não.",
+    "en": "On Android 12 or older, a report's Open GitHub button can no longer close the app; on Android 13 or older, neither can reading a Word document with another emulator's settings."
+   },
+   "area": "reportes"
+  },
+  {
+   "id": "1.7.1-app-quitar-consola-de-la-lista",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Quitar los juegos de una consola de la lista ya es fácil: en Todas las consolas, elige Game Boy, Nintendo DS o Nintendo 64 y toca Carpetas (o mantén presionado su nombre). Tus archivos y partidas se quedan.",
+    "pt": "Tirar os jogos de um console da lista ficou fácil: em Todos os consoles, escolha Game Boy, Nintendo DS ou Nintendo 64 e toque em Pastas (ou segure o nome dele). Seus arquivos e saves ficam.",
+    "en": "Taking one console's games off the list is easy now: on All consoles, choose Game Boy, Nintendo DS or Nintendo 64 and tap Folders (or hold its name). Your files and saves stay."
+   },
+   "area": "consolas",
+   "reports": [
+    468
+   ]
+  },
+  {
+   "id": "1.7.1-app-preparar-explica-fallos",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Importar y preparar explican mejor por qué se detienen: la app nombra el archivo al que le falta el ticket, avisa en cerca de un minuto si la preparación se cierra y te dice cuándo no sirve reintentar.",
+    "pt": "Importar e preparar explicam melhor por que param: o app indica o arquivo que está sem o ticket, avisa em cerca de um minuto se a preparação fechar e diz quando não adianta tentar de novo.",
+    "en": "Importing and preparing explain better why they stop: the app names the file that lacks its ticket, tells you in about a minute if preparing crashed, and says when trying again will not help."
+   },
+   "area": "app",
+   "reports": [
+    470,
+    423,
+    424
+   ]
+  },
+  {
+   "id": "1.7.1-app-partidas-retro-seguras",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Tus partidas de Game Boy, Nintendo DS y Nintendo 64 quedan más protegidas. Antes de cambiar una partida, la app guarda una copia de cómo estaba (las 5 más nuevas de cada juego), y si no puede leerla no inicia el juego, para no reemplazarla con una vacía. También entran en la copia que se hace antes de cada actualización.",
+    "pt": "Seus salvamentos de Game Boy, Nintendo DS e Nintendo 64 ficam mais protegidos. Antes de mudar um salvamento, o app guarda uma cópia de como ele estava (as 5 mais novas de cada jogo), e se não consegue lê-lo não inicia o jogo, para não trocá-lo por um vazio. Eles também entram na cópia feita antes de cada atualização.",
+    "en": "Your Game Boy, Nintendo DS and Nintendo 64 saves are better protected. Before a save changes, the app keeps a copy of how it was (the newest 5 of each game), and if it cannot read a save it does not start the game, so an empty one never replaces it. They are also in the copy made before each update."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-partidas-doblar-pantalla",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ya no se cierra si doblas el teléfono mientras respalda o restaura una partida. Y si Android la cierra mientras eliges dónde guardar, te avisa y no deja un archivo vacío que parece un respaldo.",
+    "pt": "O app não fecha mais se você dobrar o celular enquanto ele faz backup ou restaura um salvamento. E se o Android fechá-lo enquanto você escolhe onde salvar, ele avisa e não deixa um arquivo vazio que parece um backup.",
+    "en": "The app no longer closes if you fold the phone while it backs up or restores a save. And if Android closes it while you pick where to save, it tells you and leaves no empty file that looks like a backup."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-notificaciones-en-tu-idioma",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación de un juego ya se muestra completa en tu idioma, en la tarjeta y en la notificación: el conteo, el paso, el tiempo que falta y el motivo de una pausa. También las notificaciones de la cola en pausa, los mods y la sala alojada.",
+    "pt": "A preparação de um jogo agora aparece inteira no seu idioma, no cartão e na notificação: a contagem, a etapa, o tempo que falta e o motivo de uma pausa. Também as notificações da fila em pausa, dos mods e da sala hospedada.",
+    "en": "Preparing a game now shows fully in your language, on its card and in the notification: the count, the step, the time left and why it paused. The notifications of a paused queue, mods and a hosted room too."
+   },
+   "area": "idioma"
+  },
+  {
+   "id": "1.7.1-app-nintendo-64-tiempo-reporte",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nintendo 64 ya cuenta el tiempo que juegas y su menú de pausa tiene «Reportar este juego».",
+    "pt": "O Nintendo 64 agora conta o tempo que você joga e o menu de pausa dele tem «Reportar este jogo».",
+    "en": "Nintendo 64 now counts the time you play, and its pause menu has “Report this game”."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-lista-cambio-sin-confirmar",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La lista de compatibilidad ya no deja «cambio en prueba» para versiones que salieron hace tiempo: dice en qué versión cambió el juego, y la nota se va cuando los jugadores confirman que funciona.",
+    "pt": "A lista de compatibilidade não deixa mais \"mudança em teste\" para versões que já saíram há tempo: ela diz em qual versão o jogo mudou, e a nota some quando os jogadores confirmam que funciona.",
+    "en": "The compatibility list no longer keeps \"change being tested\" for versions that came out long ago: it says which version changed the game, and the note goes away once players confirm it works."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-jugar-sin-trucos",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego con trucos activos se cierra, el aviso lo dice y te ofrece abrirlo una vez sin trucos ni mods. Tus trucos y mods siguen instalados.",
+    "pt": "Se um jogo com trapaças ativas fechar, o aviso diz isso e oferece abri-lo uma vez sem trapaças nem mods. Suas trapaças e mods continuam instalados.",
+    "en": "If a game with cheats on closes, the notice says so and offers one start without cheats or mods. Your cheats and mods stay installed."
+   },
+   "area": "app",
+   "reports": [
+    405,
+    407,
+    408
+   ]
+  },
+  {
+   "id": "1.7.1-app-ds-zip-sin-congelar",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Nintendo DS en .zip ya no congelan la pantalla al abrir. La app los descomprime aparte y te avisa mientras lo hace.",
+    "pt": "Os jogos de Nintendo DS em .zip não travam mais a tela ao abrir. O app os descompacta à parte e avisa enquanto faz isso.",
+    "en": "Nintendo DS games in a .zip no longer freeze the screen when they open. The app unpacks them on the side and tells you while it does."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-driver-de-otra-gpu",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ya avisa cuando un driver no es para la GPU de tu teléfono (un Turnip en una GPU Mali, por ejemplo), no lo elige al instalarlo y te deja volver al driver del sistema con un toque.",
+    "pt": "O app agora avisa quando um driver não é para a GPU do seu telefone (um Turnip em uma GPU Mali, por exemplo), não o escolhe ao instalar e deixa você voltar ao driver do sistema com um toque.",
+    "en": "The app now warns when a driver is not for your phone's GPU (a Turnip on a Mali GPU, for example), does not pick it when you install it, and takes you back to the system driver with one tap."
+   },
+   "area": "drivers",
+   "reports": [
+    352
+   ]
+  },
+  {
+   "id": "1.7.1-app-carpetas-compartidas",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Quitar una carpeta de juegos de una consola ya no deja sin juegos a las demás. Si varias consolas usan la misma carpeta, las otras la conservan. Y una carpeta con miles de juegos ya no esconde los de otras consolas.",
+    "pt": "Remover uma pasta de jogos de um console não deixa mais os outros sem jogos. Se vários consoles usam a mesma pasta, os outros continuam com ela. E uma pasta com milhares de jogos não esconde mais os de outros consoles.",
+    "en": "Removing a games folder from one console no longer leaves the others without games. If several consoles use the same folder, the others keep it. And a folder with thousands of games no longer hides other consoles' games."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-botones-consolas-clasicas",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Game Boy, Nintendo DS y Nintendo 64 puedes cambiar el tamaño, la opacidad y el lugar de los botones en pantalla: menú del juego › Tamaño y lugar de los botones. Cada consola guarda los suyos.",
+    "pt": "No Game Boy, Nintendo DS e Nintendo 64 você pode mudar o tamanho, a opacidade e o lugar dos botões na tela: menu do jogo › Tamanho e lugar dos botões. Cada console guarda os seus.",
+    "en": "On Game Boy, Nintendo DS and Nintendo 64 you can change the size, opacity and place of the on-screen buttons: game menu › Button size and place. Each console keeps its own."
+   },
+   "area": "controles",
+   "reports": [
+    468
+   ]
+  },
+  {
+   "id": "1.7.1-app-apk-correcta",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si usas la APK Legacy o Mali en un teléfono que puede con la estándar, la app te lo dice una sola vez y abre la página de versiones. Se instala encima: tus juegos y partidas se quedan.",
+    "pt": "Se você usa o APK Legacy ou Mali em um telefone que aguenta o padrão, o app avisa uma única vez e abre a página de versões. Ele é instalado por cima: seus jogos e saves ficam.",
+    "en": "If you use the Legacy or Mali APK on a phone that can run the standard one, the app says so once and opens the release page. It installs over this one: your games and saves stay."
+   },
+   "area": "app",
+   "reports": [
+    377,
+    398
+   ]
+  },
   {
    "id": "1.7.0-nsmbud-memoria-heaps-prueba",
    "version": "1.7.0",
