@@ -546,7 +546,8 @@ static void *heap_log_thread(void *p) {
    Pikmin 3 Deluxe 1.2.0 (main d467f5ad...): a block of 52 MB, then sead's GameFramework::initialize (main+0x10bb4fc) with a root heap of 1,545 MB (main+0x584): 1,597 MB */
 enum { LM2_POOL = 0x6c5558, LM2_LIST = 0x6c3a94, LM2_TRANSIENT = 0x3818ac8, LM2_TRANSIENT_LR = 0x6d29f4, LM2_TEXTURE_LR = 0x6c8980, LM2_LIST_LR = 0x6c8aa8,
        LM2_TRANSIENT_FRAME = 0x7200000, LM2_TEXTURE = 0x1C200000, P3_INIT = 0x10bb4fc, P3_ROOT = 0x60900000, P3_BLOCK = 0x3400000 };
-static const uint32_t k_lm2_frame_floor = 114u << 20, k_lm2_texture_floor = 450u << 20;   /* the least each may have: not measured yet, so nothing is cut without DM_A32_POOL_CAP */
+static const uint32_t k_lm2_frame_floor = 114u << 20, k_lm2_texture_floor = 386u << 20;   /* the least each may have. Galaxy Z Fold6, 2026-12-23: 14 min of a mission used at most
+   112.6 MB of a frame (so nothing is cut there) and 384 MB of textures from the title on, never more; with 386 the game ran on a region of 1,546 and of 1,566 MB (reports 422, 446, 462) */
 static a32_module *g_fix_main; static int g_fix_lm2, g_fix_p3;
 static uint32_t g_lm2_frame = LM2_TRANSIENT_FRAME, g_lm2_texture = LM2_TEXTURE, g_lm2_list, g_lm2_list_peak, g_lm2_frame_peak;
 static void push_and_go_on(a32_ctx *c, uint32_t off, uint32_t regs) {   /* push {regs} (fp and lr among them), then the function from its second word */
@@ -621,7 +622,7 @@ static int fixed_pools_install(void) {
         g_fix_p3 = 1; return 1;
     }
     if (!g_heap_log && !(g_heap_fit && short_region)) return 1;
-    if (g_heap_fit && short_region) {   /* transient first, then the textures by what is left */
+    if (g_heap_fit && short_region) {   /* transient first (its floor: nothing), then the textures by what is left */
         uint32_t lack = (HEAP_WANT - g_heap_region + 0xFFFFFu) & ~0xFFFFFu, cut = (lack + 2) / 3;
         cut = (cut + 0xFFFFFu) & ~0xFFFFFu;
         if (cut > LM2_TRANSIENT_FRAME - k_lm2_frame_floor) cut = LM2_TRANSIENT_FRAME - k_lm2_frame_floor;

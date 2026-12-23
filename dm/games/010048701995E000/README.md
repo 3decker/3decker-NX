@@ -72,8 +72,11 @@ cannot be skipped, so this start takes about five minutes; the game finds its ow
 - GPU memory pools of fixed sizes, made at the start by `main+0x6c5558` in this order: TransientMemoryPool 342 MB (three frames of 114 MB, set at `main+0x6d3678`),
   TextureMemoryPool 450 MB (a free list over it, `main+0x6c3a94`), ModelMemoryPool 128 MB. On phones whose Android 13 leaves 1,546-1,578 MB below 4 GB (AYN Thor, Retroid
   Pocket 6: reports 244, 266, 422, 446, 462, 467) the last one gets no memory and the game crashes.
-- `a32_host_app.c` (`lm2_pool_hook`, `lm2_list_hook`) can make the first two smaller. **Nothing is cut yet**: how much the game uses is not measured, so the floors are the full
-  sizes and the profile has no option. To measure: `DM_A32_HEAP_LOG=1` logs both peaks; `DM_A32_POOL_CAP=<MB of a transient frame>,<MB of textures>` tries sizes.
+- The option "Fit in 32-bit memory" (`DM_A32_HEAP_FIT`, recommended; `a32_host_app.c`, `lm2_pool_hook`, `lm2_list_hook`) makes the texture pool 386 MB when the heap region is
+  that short, and changes nothing on other phones. Measured on a Galaxy Z Fold6, 2026-12-23: 14 minutes of a mission used at most 384 MB of textures (from the title on, never more)
+  and 112.6 of a frame's 114 MB of transient memory, so the transient pool is not cut. With the region held to 1,546 MB (`DM_A32_HEAP_MB`) the game crashed as in the reports; with
+  386 MB of textures the title ran at 60 fps on 1,546 and on 1,566 MB. Not measured: later mansions, and a real AYN Thor or Retroid Pocket 6.
+- To measure more: `DM_A32_HEAP_LOG=1` logs both peaks; `DM_A32_POOL_CAP=<MB of a transient frame>,<MB of textures>` tries sizes.
 
 ## Found on this game
 

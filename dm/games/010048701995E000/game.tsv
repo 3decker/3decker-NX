@@ -26,3 +26,7 @@ shader_groups	/glslc_capture/=runtime
 # the two shaders of the clip player (the Guide's tip clips) are compiled at the first clip. On an empty save the opening cannot be skipped and takes about 195 s; from there
 # Plus twice skips a scene, A starts the first mission, Plus twice skips to the Front Yard, and Plus, Down four times, A, A open the Guide's first page. The last steps come twice
 capture_keys	12:A*59/3,199:Plus,201:Plus,205:Plus,207:Plus,212:A,218:Plus,220:Plus,266:Plus,269:Down*4/1,274:A,277:A,290:Plus,293:Down*4/1,298:A,301:A
+option	DM_A32_HEAP_FIT	Fit in 32-bit memory	On phones whose Android leaves less than 1.6 GB of 32-bit memory (AYN Thor, Retroid Pocket 6), makes the game's own memory a little smaller so it can start. Does nothing on other phones. Restart the game to apply.	restart
+# Android 13 on these phones leaves a 1,546-1,568 MB heap region; the game's fixed GPU pools (342 + 450 + 128 MB) do not all fit. The texture pool goes to 386 MB there (it uses 384):
+# a32_host_app.c fixed_pools_install; measured on a Galaxy Z Fold6 with DM_A32_HEAP_MB, 2026-12-23
+recommend	any	option.DM_A32_HEAP_FIT=on

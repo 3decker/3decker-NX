@@ -2391,9 +2391,9 @@
     "todas"
    ],
    "text": {
-    "es": "Nueva opción «Ajustar a la memoria de 32 bits», activada: en teléfonos con Android 13 que dejan poca memoria de 32 bits (AYN Thor, Retroid Pocket 6) el juego usa un poco menos de memoria para poder arrancar. En los demás teléfonos no cambia nada. Todavía no se probó en un teléfono: si tienes uno de esos, juega un rato y envía un reporte.",
-    "pt": "Nova opção «Ajustar à memória de 32 bits», ativada: em celulares com Android 13 que deixam pouca memória de 32 bits (AYN Thor, Retroid Pocket 6) o jogo usa um pouco menos de memória para poder abrir. Nos outros celulares não muda nada. Ainda não foi testado em um celular: se você tem um desses, jogue um pouco e envie um relatório.",
-    "en": "New option \"Fit in 32-bit memory\", on: on Android 13 phones that leave little 32-bit memory (AYN Thor, Retroid Pocket 6) the game uses a little less memory so it can start. Nothing changes on other phones. Not tried on a phone yet: if you have one of these, play for a while and send a report."
+    "es": "Nueva opción «Ajustar a la memoria de 32 bits», activada: en teléfonos con Android 13 que dejan poca memoria de 32 bits (AYN Thor, Retroid Pocket 6) el juego usa un poco menos de memoria para poder arrancar. En los demás teléfonos no cambia nada. Probado en un Galaxy Z Fold6 limitando la memoria; falta probarlo en esos teléfonos: si tienes uno, juega un rato y envía un reporte.",
+    "pt": "Nova opção «Ajustar à memória de 32 bits», ativada: em celulares com Android 13 que deixam pouca memória de 32 bits (AYN Thor, Retroid Pocket 6) o jogo usa um pouco menos de memória para poder abrir. Nos outros celulares não muda nada. Testado em um Galaxy Z Fold6 com a memória limitada; falta testar nesses celulares: se você tem um, jogue um pouco e envie um relatório.",
+    "en": "New option \"Fit in 32-bit memory\", on: on Android 13 phones that leave little 32-bit memory (AYN Thor, Retroid Pocket 6) the game uses a little less memory so it can start. Nothing changes on other phones. Tried on a Galaxy Z Fold6 with its memory limited; still to be tried on those phones: if you have one, play for a while and send a report."
    },
    "reports": [
     320,
@@ -2769,6 +2769,32 @@
     "pt": "As partidas longas não devem mais fechar sozinhas: o app reservava menos espaço para as tarefas do jogo que o console. A mudança vale para todos os jogos de Switch 1.",
     "en": "Long sessions should no longer close on their own: the app reserved less room for the game's threads than the console does. The change covers every Switch 1 game."
    }
+  },
+  {
+   "id": "1.7.1-luigi2-memoria-32-bits",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "010048701995E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción «Ajustar a la memoria de 32 bits», activada: en teléfonos con Android 13 que dejan poca memoria de 32 bits (AYN Thor, Retroid Pocket 6) el juego usa un poco menos de memoria para poder arrancar. En los demás teléfonos no cambia nada. Probado en un Galaxy Z Fold6 limitando la memoria; falta probarlo en esos teléfonos: si tienes uno, juega un rato y envía un reporte.",
+    "pt": "Nova opção «Ajustar à memória de 32 bits», ativada: em celulares com Android 13 que deixam pouca memória de 32 bits (AYN Thor, Retroid Pocket 6) o jogo usa um pouco menos de memória para poder abrir. Nos outros celulares não muda nada. Testado em um Galaxy Z Fold6 com a memória limitada; falta testar nesses celulares: se você tem um, jogue um pouco e envie um relatório.",
+    "en": "New option \"Fit in 32-bit memory\", on: on Android 13 phones that leave little 32-bit memory (AYN Thor, Retroid Pocket 6) the game uses a little less memory so it can start. Nothing changes on other phones. Tried on a Galaxy Z Fold6 with its memory limited; still to be tried on those phones: if you have one, play for a while and send a report."
+   },
+   "reports": [
+    244,
+    266,
+    422,
+    446,
+    462,
+    467
+   ]
   },
   {
    "id": "1.7.1-juegos-ya-con-perfil",
