@@ -111,6 +111,16 @@ public final class BuildWatchJvmTest {
         same(BuildWatch.NONE, w.verdict(200_000, false, 100_000), "the job changed after it went: Android started it again and it went on");
         check(w.verdict(1_000_000, true, 0) != BuildWatch.GONE, "never gone without a time it went");
 
+        // 3DECKER-NX (reports #423, #424): a crash is not waited for as long as an end Android may mend
+        same((int) BuildWatch.CRASH_BACK_MS, (int) BuildWatch.backMs(BuildWatch.CRASH, 1), "a Java crash");
+        same((int) BuildWatch.CRASHED_TWICE_BACK_MS, (int) BuildWatch.backMs(BuildWatch.CRASH_NATIVE, 2), "Android starts it no more after two");
+        same((int) BuildWatch.PACKER_BACK_MS, (int) BuildWatch.backMs(3, 0), "a kill for memory");
+        same((int) BuildWatch.PACKER_BACK_MS, (int) BuildWatch.backMs(0, 0), "no record");
+        check(BuildWatch.CRASHED_TWICE_BACK_MS > BuildWatch.GONE_GRACE_MS, "the last save's time has passed");
+        w = new BuildWatch.Watch(0, HANG, BUSY, BuildWatch.PACKER_BACK_MS, 1_000_000);
+        same(BuildWatch.NONE, w.verdict(100_000 + BuildWatch.CRASH_BACK_MS, false, 100_000, BuildWatch.CRASH_BACK_MS), "not yet");
+        same(BuildWatch.GONE, w.verdict(100_001 + BuildWatch.CRASH_BACK_MS, false, 100_000, BuildWatch.CRASH_BACK_MS), "gone after a minute");
+
         // PEANUTS: a heat or battery pause (paused): no hang or stall while the packer holds the job; once its process went, or nothing runs it, the pause is no change,
         // so it ends as a packer that ended or stalled (found in review: the heat hold with its process gone waited for good)
         w = new BuildWatch.Watch(0, HANG, BUSY, BACK, STALL);

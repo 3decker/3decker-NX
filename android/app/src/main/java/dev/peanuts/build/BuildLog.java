@@ -88,6 +88,32 @@ public final class BuildLog {
         return n;
     }
 
+    private static final java.util.regex.Pattern CRASHED = java.util.regex.Pattern.compile("the packer's process ended at (\\w+).* since \\((?:crash|crash_native)\\b"),
+            BUILT_BY = java.util.regex.Pattern.compile("\\), ([^,]+), engine ");
+
+    /**
+     * How many runs in a row the packer crashed at this step (Prepare.watch's line), up to the log's end: a build that came out ready, a crash at another step or
+     * another version of the app starts the count again
+     */
+    public static int crashesInARow(String text, String step) {
+        if (text == null || step == null) return 0;
+        int n = 0;
+        String by = null;
+        for (String l : text.split("\n")) {
+            int s = l.indexOf(START);
+            if (s >= 0) {
+                java.util.regex.Matcher b = BUILT_BY.matcher(l);
+                if (b.find() && !b.group(1).equals(by)) { by = b.group(1); n = 0; }
+                continue;
+            }
+            int e = l.indexOf(END);
+            if (e >= 0) { if (l.startsWith("ready", e + END.length())) n = 0; continue; }
+            java.util.regex.Matcher c = CRASHED.matcher(l);
+            if (c.find()) n = c.group(1).equals(step) ? n + 1 : 0;
+        }
+        return n;
+    }
+
     /** Whether the log has a run at all, and the newest run's start line (null when none) */
     public static String lastStart(String text) {
         if (text == null) return null;

@@ -59,6 +59,9 @@ final class Prepare {
     private static final String MODS_AGAIN = "Try again from the game's Mods section: hold the cover, then open the Game tab.";
     /** A game version none of the app's list for the game names: the card's first line (the checker's own words go to Details) */
     private static final String UNTESTED = "This game version is untested. To try it anyway, open the game page and tap Build anyway.";
+    /** The packer crashed at the same step in run after run ({@link BuildLog#crashesInARow}) */
+    static final String CRASHES_AGAIN = "The build crashed %d times in a row at the same step (%s), so it will most likely crash there again. What it made so far is kept. Check for an app"
+            + " update in Settings, or share the build log with a bug report so it can be fixed. Resume tries once more.";
     /** The pause reasons the watchdog keeps a job with (BuildWatch): it hung and its processes were ended; its process ended, or it stalled, and nothing runs it */
     static final String HUNG = "hung", ENDED = "ended";
     /** Where the packer's processes are looked up (BuildWatch.pids, cpuTicks), and the clock ticks of their CPU times */
@@ -752,19 +755,58 @@ final class Prepare {
         }
     }
 
-    /** Android's record of the packer's process ending after `from` (wall clock, ms): its reason (ApplicationExitInfo.REASON_*), 0 when there is none */
-    private int packerEnd(long from) {
-        if (android.os.Build.VERSION.SDK_INT < 30) return 0;   // 3DECKER-NX: Android 10 keeps no exit info
+    /** How the packer's process ended in this run: Android's newest record of it (reason 0 when there is none), and how many of its ends were crashes */
+    private static final class PackerEnd {
+        int reason, crashes, status;
+        String desc = "";
+        android.app.ApplicationExitInfo info;
+
+        /** For the build log: the reason, Android's own words, and for a native crash where it was and what it said (its tombstone, kept from Android 12 on) */
+        String text(String abort) {
+            if (reason == 0) return "Android has no record of why";
+            StringBuilder b = new StringBuilder(BuildLogBundle.reason(reason)).append(", status ").append(status);
+            if (!desc.isEmpty()) b.append(", ").append(desc);
+            if (crashes > 1) b.append(", ").append(crashes).append(" crashes in this run");
+            if (reason != BuildWatch.CRASH_NATIVE) return b.toString();
+            String where = null;
+            try { where = BuildWatch.crashWhere(trace(), 32 << 20); } catch (IOException | RuntimeException e) { /* no tombstone */ }
+            if (where != null) b.append("; ").append(where);
+            if (abort != null) b.append("; abort message: ").append(abort);
+            return b.toString().replace('\n', ' ');
+        }
+
+        private java.io.InputStream trace() throws IOException { return android.os.Build.VERSION.SDK_INT < 30 || info == null ? null : info.getTraceInputStream(); }
+
+        String abort() {
+            if (reason != BuildWatch.CRASH_NATIVE) return null;
+            try { return BuildWatch.abortMessage(trace(), 32 << 20); } catch (IOException | RuntimeException e) { return null; }
+        }
+    }
+
+    private PackerEnd lastEnd;   // the record read last, for the build's thread (watch): again every 5 s while the packer is gone
+    private long lastEndAt;
+
+    /** Android's record of the packer's process ending after `from` (wall clock, ms) */
+    private PackerEnd packerEnd(long from) {
+        PackerEnd end = new PackerEnd();
+        if (android.os.Build.VERSION.SDK_INT < 30) return end;   // 3DECKER-NX: Android 10 keeps no exit info
         try {
 
             ActivityManager am = c.getSystemService(ActivityManager.class);
             String want = c.getPackageName() + ":pack";
             if (am != null) for (android.app.ApplicationExitInfo e : am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 16)) {
                 if (e.getTimestamp() < from) break;   // Android returns the newest end first
-                if (want.equals(e.getProcessName())) return e.getReason();
+                if (!want.equals(e.getProcessName())) continue;
+                int r = e.getReason();
+                if (r == BuildWatch.CRASH || r == BuildWatch.CRASH_NATIVE) end.crashes++;
+                if (end.reason != 0) continue;
+                end.reason = r;
+                end.status = e.getStatus();
+                end.desc = e.getDescription() == null ? "" : e.getDescription();
+                end.info = e;
             }
         } catch (RuntimeException e) { Log.w(TAG, "prepare: Android's record of the packer's end: " + e); }
-        return 0;
+        return end;
     }
 
     /**
@@ -777,16 +819,27 @@ final class Prepare {
         long now = SystemClock.uptimeMillis();
         Link l = link;
         if (w.cpuDue(now)) w.cpu(now, BuildWatch.cpuTicks(PROC, packName()), TICKS);
-        int v = w.verdict(now, l != null && l.alive, l == null ? 0 : l.gone);
+        boolean alive = l != null && l.alive;
+        long gone = l == null ? 0 : l.gone, back = w.backMs;
+        if (gone > 0 && !alive) {   // a crash is not waited for as long as an end Android may still mend (reports #423, #424: 5 minutes at every try)
+            if (lastEnd == null || now - lastEndAt > 5000) { lastEnd = packerEnd(startedAt); lastEndAt = now; }
+            back = Math.min(back, BuildWatch.backMs(lastEnd.reason, lastEnd.crashes));
+        }
+        int v = w.verdict(now, alive, gone, back);
         if (v == BuildWatch.NONE) return;
         String what = mods ? "The build with mods" : "The build", goOn = mods ? MODS_AGAIN : "Tap Resume on the game's card to go on.";
         String at = step + (stage.isEmpty() ? "" : " (" + stage + ")");
         if (v == BuildWatch.GONE) {
-            int endReason = packerEnd(startedAt);
-            log("prepare: the packer's process ended at " + at + " and the job has not changed for " + BuildService.minutes(w.backMs) + " since ("
-                    + (endReason == 0 ? "Android has no record of why" : BuildLogBundle.reason(endReason)) + "): the job is kept as paused");
+            PackerEnd end = packerEnd(startedAt);
+            String abort = end.abort();
+            log("prepare: the packer's process ended at " + at + " and the job has not changed for " + BuildService.minutes(back) + " since (" + end.text(abort) + "): the job is kept as paused");
             endPacker(file, ENDED, null, false);
-            String words = BuildWatch.endWords(endReason);
+            // Resume starts from a paused job, which PackService does not look an end up for (only a running one): without this it ran out of memory the same way
+            if (dev.nxnative.android.ExitWatch.packMemoryEnd(end.reason, end.status, abort)) fewerWorkers(file);
+            int same = end.crashes == 0 || mods ? 0 : BuildLog.crashesInARow(BuildLog.tail(BuildLog.file(BuildLogShare.dir(c), logId), 512 << 10), step);
+            if (same > 1)   // Resume alone went round for good: the player is told that it will not help, and what does
+                throw new BuildListener.Failure(String.format(Locale.ROOT, CRASHES_AGAIN, same, STEP_TEXT[Math.max(0, java.util.Arrays.asList(STEPS).indexOf(step))]), BuildListener.STALLED);
+            String words = BuildWatch.endWords(end.reason);
             throw new BuildListener.Failure(what + " stopped because its process ended" + (words.isEmpty() ? "" : " (" + words + ")") + " and Android did not start it again. "
                     + "What it made so far is kept. " + goOn, BuildListener.STALLED);
         }
@@ -840,6 +893,18 @@ final class Prepare {
             Upstream.jobSave(j);
         } catch (ReflectiveOperationException | RuntimeException e) {
             log("prepare: the job could not be kept as paused: " + e);
+        }
+    }
+
+    /** The job goes on with fewer workers the next time (Job.memLevel), as after an end for memory that Android's restart finds itself */
+    private void fewerWorkers(File jobFile) {
+        try {
+            Object j = Upstream.jobRead(jobFile);
+            Upstream.jobMemLevelUp(j);
+            Upstream.jobSave(j);
+            log("prepare: it ended for memory: Resume uses fewer workers");
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            log("prepare: fewer workers could not be kept in the job: " + e);
         }
     }
 
