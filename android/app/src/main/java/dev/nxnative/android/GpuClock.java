@@ -1,7 +1,8 @@
 package dev.nxnative.android;
 // 3DECKER-NX: new file. GPU clock (Settings › Performance and picture): the Switch 1 engine's GPU clock floor (vka_dev.c, dm/peanuts/peanuts_gpufloor.c), for every game.
-// Auto passes nothing: the engine's own default, since 1.6.3 DM_VK_GPU_FLOOR_AUTO=1 with every driver (the floor follows what each frame needs; before, a fixed floor at the
-// highest clock with VK_QCOM_queue_perf_hint, the system driver, and with KGSL on gen8); a profile with gpu_floor fixed (Donkey Kong Bananza) keeps the fixed floor. Always max: DM_VK_GPU_FLOOR=100 and DM_VK_GPU_FLOOR_AUTO=0, the
+// Auto passes nothing: the engine's own default: a fixed floor at the highest clock with VK_QCOM_queue_perf_hint (the system driver) and with KGSL on gen8; on the "highest only" kernels
+// of the 8 Gen 2 and 8 Gen 3 with Turnip DM_VK_GPU_FLOOR_AUTO=1, the floor follows what each frame needs. With Smart performance (DM_VK_POWER_SAVE=1) it follows with every
+// driver; a profile with gpu_floor fixed (Donkey Kong Bananza) keeps the fixed floor. Always max: DM_VK_GPU_FLOOR=100 and DM_VK_GPU_FLOOR_AUTO=0, the
 // highest clock while the game plays. Off: DM_VK_GPU_FLOOR=0, the driver's own governor (also no ADPF floor). Battery saver (BatterySaver) makes it Off for its games.
 // Measured on a Galaxy Z Fold6 (Turnip) in NSMBU Deluxe, 2026-12-20: Auto 231 MHz, +1.3 W, 49 °C; the floor at 100 % 1000 MHz, +2.0 W, 54 °C; 60 fps both.
 // Switch 2 games take it too, with Battery saver's Settings value (S2.look sets S2Hooks.runEnv; the Switch 2 GameActivity.settingsEnv adds these lines; s2 vka_dev.c reads the same

@@ -35,12 +35,14 @@ class Wiring(unittest.TestCase):
         self.assertIn('AutoTune.newRun(id, genv);', act)
         self.assertIn('AutoTune.start(this, ui, autoHost,', act)
         tg = self.read(JAVA / 'ThermalGuard.java')
-        self.assertIn('if (AutoTune.active(c)) {', tg)   # the Heat guard leaves its steps to AutoTune
+        self.assertIn('if (AutoTune.active(c) && (from == 0 || AutoTune.holdsRes())) {', tg)   # the Heat guard leaves its steps to AutoTune
         at = self.read(JAVA / 'AutoTune.java')
         self.assertIn('Compat.headroom(pm, 30)', at)   # the 30 s forecast
         self.assertIn('ThermalGuard.lowerOne(c,', at)
         self.assertIn('"DM_VK_GPU_FLOOR", down ? "0"', at)
-        self.assertIn('"DM_LSFG_AUTO_BELOW", "50"', at)
+        self.assertIn('"DM_LSFG_AUTO_BELOW", want ? "50" : "0"', at)
+        self.assertIn('getBoolean(KEY, false)', at)   # off until a phone A/B on battery
+        self.assertIn('env.add("DM_VK_POWER_SAVE=1")', self.read(JAVA / 'BatterySaver.java'))
         self.assertIn('env.add("DM_LSFG_AUTO_BELOW=50")', self.read(JAVA / 'BatterySaver.java'))
         ss = self.read(JAVA / 'SessionStats.java')
         for k in ('"watts"', '"wh10"', '"batt_c"'):
@@ -51,8 +53,8 @@ class Wiring(unittest.TestCase):
     def test_engine(self):
         perf = self.read(VK / 'vka_perf.c')
         self.assertIn('int nxhost_perf_status(char *buf, int n)', perf)
-        self.assertIn('VKA_ENV("DM_VK_PACE_POWER", 1)', perf)
-        self.assertIn('VKA_ENV("DM_VK_ADPF_BG", api >= 35)', perf)
+        self.assertIn('VKA_ENV("DM_VK_PACE_POWER", 0)', perf)
+        self.assertIn('VKA_ENV("DM_VK_ADPF_BG", api >= 35 && VKA_ENV("DM_VK_POWER_SAVE", 0) > 0)', perf)
         fg = self.read(VK / 'vka_framegen.c')
         self.assertIn('VKA_ENV("DM_LSFG_AUTO_BELOW", 0)', fg)
         self.assertIn('return atomic_load(&g_on) > 0 && !atomic_load(&g_auto_paused);', fg)

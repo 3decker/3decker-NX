@@ -78,7 +78,7 @@ final class SessionStats {
             samples++;
             sum += RATE[0];
         }
-        if (now - batteryAt >= 5_000) { batteryAt = now; battery(a); }   // 3DECKER-NX: the battery's draw and temperature, every 5 s
+        if (now - batteryAt >= 10_000) { batteryAt = now; battery(a); }   // 3DECKER-NX: the battery's draw and temperature, every 10 s (a call to the battery service each)
         int t = thermal(a);
         if (t > maxThermal) maxThermal = t;
         int w = Math.max(t, forecast(a, now));   // 3DECKER-NX: the heat notice also from the forecast: some phones say NONE while they already slow down

@@ -45,11 +45,22 @@ public final class AutoTuneJvmTest {
         int[] out = new int[8];
         check(q.popAll(out) == 2 && out[0] == AutoTunePolicy.RES && q.depth() == 0, "everything back when AutoTune is turned off");
 
+        // a pause starts the counts again: one hot reading after it is not 20 s hot
+        AutoTunePolicy u = new AutoTunePolicy();
+        check(u.tick(0, hot) == 0, "hot once"); u.pause();
+        check(u.tick(300_000, hot) == 0 && u.tick(310_000, hot) == 0 && u.tick(320_000, hot) == AutoTunePolicy.FG + 1, "20 s hot after the pause");
+        // a step that could not be done is not held, one that could not be given back still is; both wait the minute
+        u.failed(AutoTunePolicy.FG + 1);
+        check(u.depth() == 0 && u.tick(340_000, hot) == 0 && u.tick(380_000, hot) == AutoTunePolicy.FG + 1 && u.holds(AutoTunePolicy.FG), "tried again a minute later");
+        check(u.tick(390_000, cool) == 0 && u.tick(450_000, cool) == -(AutoTunePolicy.FG + 1), "given back");
+        u.failed(-(AutoTunePolicy.FG + 1));
+        check(u.depth() == 1 && u.holds(AutoTunePolicy.FG) && !u.holds(AutoTunePolicy.RES), "still held");
+
         // BatteryPower: Samsung's mA and the documented uA, voltage in mV (or uV)
         check(Math.abs(BatteryPower.watts(-1085, 3860) - 4.188) < 0.01, "Samsung mA: " + BatteryPower.watts(-1085, 3860));
         check(Math.abs(BatteryPower.watts(-1085000, 3860) - 4.188) < 0.01, "uA: " + BatteryPower.watts(-1085000, 3860));
         check(Math.abs(BatteryPower.watts(1085000, 3860000) - 4.188) < 0.01, "uV");
-        check(Double.isNaN(BatteryPower.watts(Integer.MIN_VALUE, 3860)) && Double.isNaN(BatteryPower.watts(-1085, -1)) && Double.isNaN(BatteryPower.watts(-1085, 50)), "missing readings: NaN");
+        check(Double.isNaN(BatteryPower.watts(Integer.MIN_VALUE, 3860)) && Double.isNaN(BatteryPower.watts(-1085, -1)) && Double.isNaN(BatteryPower.watts(-1085, 50)) && Double.isNaN(BatteryPower.watts(0, 3860)), "missing readings: NaN");
         check(Double.isNaN(BatteryPower.watts(-15000, 3860)), "15000 read as mA is 58 W: not plausible, NaN");
         BatteryPower.Sums s = new BatteryPower.Sums();
         check(Double.isNaN(s.meanW()) && Double.isNaN(s.whPer10Min()) && Double.isNaN(s.maxC), "no samples");

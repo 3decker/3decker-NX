@@ -5,9 +5,9 @@ package dev.nxnative.android;
 final class BatteryPower {
     private BatteryPower() {}
 
-    /** The current in mA: a size above 20000 is in uA, else in mA (Samsung); NaN for Integer.MIN_VALUE (BatteryManager: not supported) */
+    /** The current in mA: a size above 20000 is in uA, else in mA (Samsung); NaN for 0 and Integer.MIN_VALUE (BatteryManager: not supported) */
     static double milliamps(long raw) {
-        if (raw == Integer.MIN_VALUE || raw == Long.MIN_VALUE) return Double.NaN;
+        if (raw == 0 || raw == Integer.MIN_VALUE || raw == Long.MIN_VALUE) return Double.NaN;   // (0: a gauge that gives nothing; a phone that plays always draws)
         return Math.abs(raw) > 20000 ? raw / 1000.0 : (double) raw;
     }
 

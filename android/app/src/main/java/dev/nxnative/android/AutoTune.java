@@ -1,5 +1,5 @@
 package dev.nxnative.android;
-// 3DECKER-NX: new file. AutoTune (Settings › Performance and picture "Smart performance", the in-game panel's Performance tab; pref auto_tune, default on; the run's
+// 3DECKER-NX: new file. AutoTune (Settings › Performance and picture "Smart performance", the in-game panel's Performance tab; pref auto_tune, default off until a phone A/B on battery shows its gain; the run's
 // DM_AUTO_TUNE=0/1 line wins, read at the start). While a game plays it reads, every 10 s (never more often), the phone's thermal forecast for 30 s
 // (PowerManager.getThermalHeadroom(30), the same as AThermal_getThermalHeadroom) and the engine's last pace window (Native.perfStatus: GPU busy p90 against the frame
 // period, the span, the fastest cluster's clock cap). A forecast of 0.85 or more for 20 s takes one step down a ladder; under 0.70 for 60 s gives the last one back; at
@@ -9,7 +9,8 @@ package dev.nxnative.android;
 // (fps_decouple, fps_steps, a frame step) on a 120 Hz panel. Nothing is saved: the player's settings stay as they are.
 // Only where the forecast is a number: a phone that gives NaN (AYN Thor) for the first 3 readings leaves AutoTune off for the run, and the Heat guard works as before.
 // While AutoTune runs the Heat guard leaves the resolution to it (ThermalGuard.step). It also asks frame generation to pause while the game holds 50 fps by itself
-// (DM_LSFG_AUTO_BELOW=50, live) unless the run sets DM_LSFG_AUTO_BELOW itself. Log lines start "[3decker-NX] auto:". Not measured on a phone yet
+// (DM_LSFG_AUTO_BELOW=50, live) unless the run sets DM_LSFG_AUTO_BELOW itself. Log lines start "[3decker-NX] auto:". Not measured on a phone yet.
+// On at the start of a run it also passes DM_VK_POWER_SAVE=1 (BatterySaver.power): the engine's own savings that are not measured yet either
 
 import android.app.Activity;
 import android.content.Context;
@@ -25,9 +26,9 @@ final class AutoTune {
     private AutoTune() {}
 
     static final String KEY = "auto_tune";
-    static final String NOTE = "Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. Only on phones that report their temperature forecast.";
+    static final String NOTE = "Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. The easing works only on phones that report their temperature forecast. From the next start the screen also drops to 60 Hz while a game holds a steady 60 or 30 fps, and with GPU clock on Auto the clock follows each frame.";
 
-    static boolean pref(Context c) { return Prefs.of(c).getBoolean(KEY, true); }
+    static boolean pref(Context c) { return Prefs.of(c).getBoolean(KEY, false); }
     static void pref(Context c, boolean on) { Prefs.of(c).edit().putBoolean(KEY, on).apply(); }
 
     /** What GameActivity does for the 40 fps step */
@@ -62,6 +63,16 @@ final class AutoTune {
     static boolean on(Context c) { return envOn != null ? envOn == 1 : pref(c); }
     /** AutoTune runs in this run now (on, and the phone gives a forecast): the Heat guard leaves the resolution to it */
     static boolean active(Context c) { return support > 0 && on(c); }
+    /** The resolution is lowered by AutoTune's own steps now, not by the Heat guard's */
+    static boolean holdsRes() { return policy.holds(AutoTunePolicy.RES); }
+
+    /** Frame generation's pause at 50 fps, while AutoTune runs and the player has frame generation on: sent once, and taken back when either ends */
+    private static void fgAuto(Context c) {
+        boolean want = active(c) && !envFgAuto && Lsfg.on(c, id);
+        if (want == fgAutoSent || !ctlEnv(c, "DM_LSFG_AUTO_BELOW", want ? "50" : "0")) return;
+        fgAutoSent = want;
+        Native.note(want ? "[3decker-NX] auto: frame generation pauses while the game holds 50 fps by itself (DM_LSFG_AUTO_BELOW=50)" : "[3decker-NX] auto: frame generation no longer pauses by itself");
+    }
 
     /** From GameActivity's start and resume, as ThermalGuard.start */
     static void start(Activity a, Handler ui, Host h, BooleanSupplier playing) {
@@ -88,16 +99,16 @@ final class AutoTune {
 
     private static void step(Activity a, Context c, PowerManager pm, boolean playing) {
         if (id == null || ResScale.live() == 0) return;   // no run yet
-        if (!on(c)) { if (policy.depth() > 0) undoAll(c, "AutoTune off"); return; }
-        if (!playing) return;
+        if (!on(c)) { if (policy.depth() > 0) undoAll(c, "AutoTune off"); if (fgAutoSent) fgAuto(c); return; }
+        if (!playing) { policy.pause(); return; }
         if (support < 0) return;
         float h30 = Compat.headroom(pm, 30);
         if (support == 0) {
             if (Float.isNaN(h30)) { if (++nanReads >= 3) { support = -1; Native.note("[3decker-NX] auto: off for this run: this phone gives no thermal forecast (headroom NaN); the Heat guard works as before"); } return; }
             support = 1;
             Native.note(String.format(Locale.ROOT, "[3decker-NX] auto: on (30 s forecast %.2f; a step down at %.2f for 20 s, back at under %.2f for 60 s)", h30, AutoTunePolicy.HOT, AutoTunePolicy.COOL));
-            if (!envFgAuto && !fgAutoSent && Lsfg.on(c, id)) { fgAutoSent = ctlEnv(c, "DM_LSFG_AUTO_BELOW", "50"); if (fgAutoSent) Native.note("[3decker-NX] auto: frame generation pauses while the game holds 50 fps by itself (DM_LSFG_AUTO_BELOW=50)"); }
         }
+        fgAuto(c);
         String st = Native.perfStatus();
         double age = num(st, "age"), gpu90 = num(st, "gpu90"), period = num(st, "period"), head = num(st, "head"), cmax = num(st, "cpu_max"), chw = num(st, "cpu_hw");
         boolean fresh = age >= 0 && age < 15_000 && period > 0;
@@ -106,7 +117,7 @@ final class AutoTune {
         in.fgOn = Native.frameGenEnabled() > 0;
         in.floorOn = floorAtStart;
         int now = ResScale.live();
-        in.resCanLower = ResScale.lower(now) != 0;
+        in.resCanLower = ResScale.lower(now) != 0 && (!ThermalGuard.holds() || holdsRes());   // (a step the Heat guard took before this one ran is the guard's to give back)
         in.gpuBound = fresh && gpu90 > 0.8 * period;
         in.resAllowed = ThermalGuard.on(c);
         in.cap40Can = host != null && host.cap40Possible();
@@ -115,6 +126,7 @@ final class AutoTune {
         int k = Math.abs(r) - 1;
         boolean down = r > 0;
         boolean done = apply(c, k, down);
+        if (!done) policy.failed(r);
         String cap = chw > 0 && cmax > 0 ? Math.round(cmax * 100 / chw) + " %" : "not readable";
         Native.note(String.format(Locale.ROOT, "[3decker-NX] auto: headroom %s (30 s: %.2f), GPU p90 %s, CPU cap %s: step %d -> %s%s",
                 Double.isNaN(head) || !fresh ? "?" : String.format(Locale.ROOT, "%.2f", head), h30,
@@ -131,7 +143,7 @@ final class AutoTune {
             case AutoTunePolicy.FLOOR:
                 return ctlEnv(c, "DM_VK_GPU_FLOOR", down ? "0" : floorBack);
             case AutoTunePolicy.RES:
-                return down ? ThermalGuard.lowerOne(c, "AutoTune") : ThermalGuard.raiseOne(c, "AutoTune");
+                return down ? ThermalGuard.lowerOne(c, "AutoTune") : !ThermalGuard.holds() || ThermalGuard.raiseOne(c, "AutoTune");   // (nothing held: the player picked a scale meanwhile)
             case AutoTunePolicy.CAP40:
                 if (host == null) return false;
                 host.cap40(down);

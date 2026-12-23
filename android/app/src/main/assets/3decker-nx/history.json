@@ -1935,11 +1935,31 @@
     "todas"
    ],
    "text": {
-    "es": "Nuevo Rendimiento inteligente (activado, en teléfonos que informan su previsión de temperatura): antes de que el teléfono se caliente baja la exigencia paso a paso (generación de fotogramas, reloj de la GPU, resolución y luego 40 fps donde el juego lo permite) y la devuelve cuando se enfría. La generación de fotogramas se pausa sola mientras el juego ya va a 50 fps o más (con Ahorro o Rendimiento inteligente), los sombreadores que se preparan en segundo plano usan menos energía, y la última sesión muestra cuánta batería gastó.",
-    "pt": "Novo Desempenho inteligente (ativado, em celulares que informam a previsão de temperatura): antes de o celular esquentar ele reduz a exigência passo a passo (geração de quadros, clock da GPU, resolução e depois 40 fps onde o jogo permite) e devolve quando esfria. A geração de quadros pausa sozinha enquanto o jogo já roda a 50 fps ou mais (com Economia ou Desempenho inteligente), os shaders preparados em segundo plano gastam menos energia, e a última sessão mostra quanta bateria gastou.",
-    "en": "New Smart performance (on, on phones that report their temperature forecast): before the phone gets hot it eases the load step by step (frame generation, the GPU clock, the resolution, then 40 fps where the game allows it) and gives it back once it cools. Frame generation pauses by itself while the game already runs at 50 fps or more (with Battery saver or Smart performance), shaders prepared in the background use less power, and the last session shows how much battery it used."
+    "es": "Nuevo Rendimiento inteligente (apagado; actívalo en Ajustes › Rendimiento e imagen para probarlo): antes de que el teléfono se caliente baja la exigencia paso a paso (generación de fotogramas, reloj de la GPU, resolución y luego 40 fps donde el juego lo permite) y la devuelve cuando se enfría. Con Ahorro o Rendimiento inteligente, la generación de fotogramas se pausa sola mientras el juego ya va a 50 fps o más. La última sesión muestra cuánta batería gastó.",
+    "pt": "Novo Desempenho inteligente (desativado; ative em Ajustes › Desempenho e imagem para testar): antes de o celular esquentar ele reduz a exigência passo a passo (geração de quadros, clock da GPU, resolução e depois 40 fps onde o jogo permite) e devolve quando esfria. Com Economia ou Desempenho inteligente, a geração de quadros pausa sozinha enquanto o jogo já roda a 50 fps ou mais. A última sessão mostra quanta bateria gastou.",
+    "en": "New Smart performance (off; turn it on in Settings › Performance and picture to try it): before the phone gets hot it eases the load step by step (frame generation, the GPU clock, the resolution, then 40 fps where the game allows it) and gives it back once it cools. With Battery saver or Smart performance, frame generation pauses by itself while the game already runs at 50 fps or more. The last session shows how much battery it used."
    },
    "area": "app"
+  },
+  {
+   "id": "1.7.1-app-preparar-sombreadores",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparando shaders gasta menos: se detiene mientras usas otra app y sigue al volver, su pantalla deja más procesador para el trabajo y se escribe menos en el almacenamiento. Si falta mucho, dice cuánto tiempo queda y que puedes empezar a jugar.",
+    "pt": "Preparando shaders gasta menos: para enquanto você usa outro app e continua quando você volta, sua tela deixa mais processador para o trabalho e grava menos no armazenamento. Se falta muito, diz quanto tempo resta e que você já pode jogar.",
+    "en": "Preparing shaders uses less: it stops while you use another app and goes on when you come back, its screen leaves more of the processor to the work, and it writes less to storage. When much is left, it says how long and that you can start playing."
+   },
+   "area": "app",
+   "reports": [
+    351
+   ]
   },
   {
    "id": "1.7.1-app-pantalla-60hz-estable",
@@ -1952,9 +1972,9 @@
     "todas"
    ],
    "text": {
-    "es": "La pantalla baja a 60 Hz cuando el juego va estable a 60 o 30 fps: gasta menos batería y se calienta menos, y vuelve a 120 Hz si el juego no mantiene sus fps. Con generación de cuadros o un límite de 120 fps se queda en 120 Hz.",
-    "pt": "A tela desce para 60 Hz quando o jogo roda estável a 60 ou 30 fps: gasta menos bateria e esquenta menos, e volta para 120 Hz se o jogo não mantém seus fps. Com geração de quadros ou um limite de 120 fps fica em 120 Hz.",
-    "en": "The screen drops to 60 Hz while the game holds a steady 60 or 30 fps: less battery and heat, and it goes back to 120 Hz if the game does not hold its frame rate. With frame generation or a 120 fps limit it stays at 120 Hz."
+    "es": "Con Rendimiento inteligente o Ahorro activado, la pantalla baja a 60 Hz cuando el juego va estable a 60 o 30 fps, para gastar menos batería, y vuelve a 120 Hz si el juego no mantiene sus fps. Con generación de fotogramas o un límite de 120 fps se queda en 120 Hz.",
+    "pt": "Com Desempenho inteligente ou Economia ativados, a tela desce para 60 Hz quando o jogo roda estável a 60 ou 30 fps, para gastar menos bateria, e volta para 120 Hz se o jogo não mantém seus fps. Com geração de quadros ou um limite de 120 fps fica em 120 Hz.",
+    "en": "With Smart performance or Battery saver on, the screen drops to 60 Hz while the game holds a steady 60 or 30 fps, to use less battery, and goes back to 120 Hz if the game does not hold its frame rate. With frame generation or a 120 fps limit it stays at 120 Hz."
    },
    "area": "app"
   },
@@ -1969,9 +1989,9 @@
     "todas"
    ],
    "text": {
-    "es": "Menos calor y batería con Reloj de la GPU en Auto: ahora el reloj sigue lo que pide cada cuadro con todos los drivers, también el del sistema, en vez de quedarse siempre al máximo. Donkey Kong Bananza mantiene el reloj fijo porque elige sus fps por el tiempo de la GPU.",
-    "pt": "Menos calor e bateria com Clock da GPU em Auto: agora o relógio segue o que cada quadro pede com todos os drivers, também o do sistema, em vez de ficar sempre no máximo. Donkey Kong Bananza mantém o relógio fixo porque escolhe seus fps pelo tempo da GPU.",
-    "en": "Less heat and battery with GPU clock on Auto: the clock now follows what each frame needs with every driver, the system one included, instead of staying at the highest. Donkey Kong Bananza keeps the fixed clock because it picks its frame rate by GPU time."
+    "es": "Con Rendimiento inteligente activado y Reloj de la GPU en Auto, el reloj sigue lo que pide cada cuadro con todos los drivers, también el del sistema, en vez de quedarse al máximo: debería dar menos calor y gasto. Donkey Kong Bananza mantiene el reloj fijo porque elige sus fps por el tiempo de la GPU.",
+    "pt": "Com Desempenho inteligente ativado e Clock da GPU em Auto, o clock segue o que cada quadro pede com todos os drivers, também o do sistema, em vez de ficar no máximo: deve dar menos calor e gasto. Donkey Kong Bananza mantém o clock fixo porque escolhe seus fps pelo tempo da GPU.",
+    "en": "With Smart performance on and GPU clock on Auto, the clock follows what each frame needs with every driver, the system one included, instead of staying at the highest: it should mean less heat and battery use. Donkey Kong Bananza keeps the fixed clock because it picks its frame rate by GPU time."
    },
    "area": "app"
   },
@@ -1986,9 +2006,9 @@
     "todas"
    ],
    "text": {
-    "es": "El procesador puede bajar su velocidad en los cuadros ligeros: la app le dice al sistema cuánto trabajo tuvo de verdad cada cuadro. Con Ahorro activado además le pide preferir el ahorro de energía (Android 15 o más nuevo).",
-    "pt": "O processador pode baixar a velocidade nos quadros leves: o app diz ao sistema quanto trabalho cada quadro teve de verdade. Com Economia ativada também pede para preferir a economia de energia (Android 15 ou mais novo).",
-    "en": "The processor can slow down on light frames: the app tells the system how much work each frame really took. With Battery saver it also asks it to prefer saving power (Android 15 or newer)."
+    "es": "Con Rendimiento inteligente o Ahorro activado, el procesador puede bajar su velocidad en los cuadros ligeros: la app le dice al sistema cuánto trabajo tuvo de verdad cada cuadro. Con Ahorro además le pide preferir el ahorro de energía (Android 15 o más nuevo).",
+    "pt": "Com Desempenho inteligente ou Economia ativados, o processador pode baixar a velocidade nos quadros leves: o app diz ao sistema quanto trabalho cada quadro teve de verdade. Com Economia também pede para preferir a economia de energia (Android 15 ou mais novo).",
+    "en": "With Smart performance or Battery saver on, the processor can slow down on light frames: the app tells the system how much work each frame really took. With Battery saver it also asks it to prefer saving power (Android 15 or newer)."
    },
    "area": "app"
   },

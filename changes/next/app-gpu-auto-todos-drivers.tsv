@@ -4,7 +4,7 @@ kind	rendimiento
 status	en prueba
 tier	todas
 reports	-
-es	Menos calor y batería con Reloj de la GPU en Auto: ahora el reloj sigue lo que pide cada cuadro con todos los drivers, también el del sistema, en vez de quedarse siempre al máximo. Donkey Kong Bananza mantiene el reloj fijo porque elige sus fps por el tiempo de la GPU.
-pt	Menos calor e bateria com Clock da GPU em Auto: agora o relógio segue o que cada quadro pede com todos os drivers, também o do sistema, em vez de ficar sempre no máximo. Donkey Kong Bananza mantém o relógio fixo porque escolhe seus fps pelo tempo da GPU.
-en	Less heat and battery with GPU clock on Auto: the clock now follows what each frame needs with every driver, the system one included, instead of staying at the highest. Donkey Kong Bananza keeps the fixed clock because it picks its frame rate by GPU time.
-source	vka_dev.c floor_mode: DM_VK_GPU_FLOOR_AUTO default 1 on the queue hint and gen8 KGSL; profile key gpu_floor fixed (DKB 040074A01BF12000); perf research 2026-12-22
+es	Con Rendimiento inteligente activado y Reloj de la GPU en Auto, el reloj sigue lo que pide cada cuadro con todos los drivers, también el del sistema, en vez de quedarse al máximo: debería dar menos calor y gasto. Donkey Kong Bananza mantiene el reloj fijo porque elige sus fps por el tiempo de la GPU.
+pt	Com Desempenho inteligente ativado e Clock da GPU em Auto, o clock segue o que cada quadro pede com todos os drivers, também o do sistema, em vez de ficar no máximo: deve dar menos calor e gasto. Donkey Kong Bananza mantém o clock fixo porque escolhe seus fps pelo tempo da GPU.
+en	With Smart performance on and GPU clock on Auto, the clock follows what each frame needs with every driver, the system one included, instead of staying at the highest: it should mean less heat and battery use. Donkey Kong Bananza keeps the fixed clock because it picks its frame rate by GPU time.
+source	vka_dev.c floor_mode: DM_VK_GPU_FLOOR_AUTO 1 on the queue hint and gen8 KGSL under DM_VK_POWER_SAVE=1; profile key gpu_floor fixed (DKB 040074A01BF12000); perf research 2026-12-22

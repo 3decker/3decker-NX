@@ -43,6 +43,9 @@ final class ThermalGuard {
     /** The player picked a scale while the game runs (ResScale.push): that is the scale now, the guard's steps end */
     static void userSet() { from = 0; hotSince = coolSince = -1; }
 
+    /** The resolution is held below the run's own by this guard or by AutoTune */
+    static boolean holds() { return from != 0; }
+
     private static Runnable tick;
 
     /** From GameActivity's start and resume: the reading every POLL_MS while playing says */
@@ -87,7 +90,7 @@ final class ThermalGuard {
     private static void step(Activity a, Context c, PowerManager pm, boolean playing) {
         int now = ResScale.live();
         if (now == 0) return;   // no run yet
-        if (AutoTune.active(c)) { hotSince = coolSince = -1; return; }   // 3DECKER-NX: AutoTune runs: it takes the resolution steps (lowerOne), this guard's setting allowing them without the GPU reading
+        if (AutoTune.active(c) && (from == 0 || AutoTune.holdsRes())) { hotSince = coolSince = -1; return; }   // 3DECKER-NX: AutoTune runs: it takes the resolution steps (lowerOne), this guard's setting allowing them without the GPU reading. A step this guard took before AutoTune ran (turned on in the panel, or before its first forecast) stays this guard's to give back
         if (!on(c)) {   // turned off while it held a step: back to where it was
             if (from != 0) { int to = from; from = 0; ResScale.sendLive(c, to); Native.note("[3decker-NX] heat guard off: resolution scale back to " + ResScale.name(to)); }
             hotSince = coolSince = -1;

@@ -30,7 +30,14 @@ final class AutoTunePolicy {
 
     int depth() { return depth; }
     int top() { return depth > 0 ? stack[depth - 1] : -1; }
+    boolean holds(int k) { return count(k) > 0; }
     private int count(int k) { int n = 0; for (int i = 0; i < depth; i++) if (stack[i] == k) n++; return n; }
+
+    /** The game is paused: the counts start again when it plays (the clock goes on meanwhile, so one reading after a pause would else count as minutes) */
+    void pause() { hotSince = coolSince = -1; }
+
+    /** tick's answer r could not be done: the ladder is as before it, tried again after HOLD_MS */
+    void failed(int r) { if (r > 0) { if (depth > 0) depth--; } else if (r < 0 && depth < stack.length) stack[depth++] = -r - 1; }
 
     /** Nothing held: a new run */
     void reset() { depth = 0; hotSince = coolSince = -1; lastChange = Long.MIN_VALUE / 2; }

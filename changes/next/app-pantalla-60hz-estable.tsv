@@ -4,7 +4,7 @@ kind	rendimiento
 status	en prueba
 tier	todas
 reports	-
-es	La pantalla baja a 60 Hz cuando el juego va estable a 60 o 30 fps: gasta menos batería y se calienta menos, y vuelve a 120 Hz si el juego no mantiene sus fps. Con generación de cuadros o un límite de 120 fps se queda en 120 Hz.
-pt	A tela desce para 60 Hz quando o jogo roda estável a 60 ou 30 fps: gasta menos bateria e esquenta menos, e volta para 120 Hz se o jogo não mantém seus fps. Com geração de quadros ou um limite de 120 fps fica em 120 Hz.
-en	The screen drops to 60 Hz while the game holds a steady 60 or 30 fps: less battery and heat, and it goes back to 120 Hz if the game does not hold its frame rate. With frame generation or a 120 fps limit it stays at 120 Hz.
-source	RunningDisplayMode slow rule, RunningDisplayPolicy.slowMode/steady/slowAllowed; DM_DISPLAY_SLOW via nxhost_fps_cap_status 6th field; perf research 2026-12-22
+es	Con Rendimiento inteligente o Ahorro activado, la pantalla baja a 60 Hz cuando el juego va estable a 60 o 30 fps, para gastar menos batería, y vuelve a 120 Hz si el juego no mantiene sus fps. Con generación de fotogramas o un límite de 120 fps se queda en 120 Hz.
+pt	Com Desempenho inteligente ou Economia ativados, a tela desce para 60 Hz quando o jogo roda estável a 60 ou 30 fps, para gastar menos bateria, e volta para 120 Hz se o jogo não mantém seus fps. Com geração de quadros ou um limite de 120 fps fica em 120 Hz.
+en	With Smart performance or Battery saver on, the screen drops to 60 Hz while the game holds a steady 60 or 30 fps, to use less battery, and goes back to 120 Hz if the game does not hold its frame rate. With frame generation or a 120 fps limit it stays at 120 Hz.
+source	RunningDisplayMode slow rule, RunningDisplayPolicy.slowMode/steady/slowAllowed; DM_DISPLAY_SLOW (default DM_VK_POWER_SAVE) via nxhost_fps_cap_status 6th field; perf research 2026-12-22

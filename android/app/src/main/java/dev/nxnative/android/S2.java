@@ -44,7 +44,7 @@ final class S2 {
             h.getField("subtitle").set(null, "Switch 2");
             // A Switch 2 game's start (its GameActivity.settingsEnv): Settings › GPU clock and Battery saver, as for a Switch 1 game (GpuClock.env; Battery saver's
             // Settings value, a Switch 2 game has no own choice). The game's process is the app's too (:game_s2), so NxApp ran S2.init there and this is set.
-            java.util.function.BiConsumer<android.content.Context, java.util.List<String>> run = (c, env) -> { GpuClock.env(c, null, env); BatterySaver.adpf(BatterySaver.global(c), env); };   // 3DECKER-NX: adpf
+            java.util.function.BiConsumer<android.content.Context, java.util.List<String>> run = (c, env) -> { GpuClock.env(c, null, env); BatterySaver.power(BatterySaver.global(c), AutoTune.pref(c), env); };
             h.getField("runEnv").set(null, run);
             // Its texts made in English in code (the crash notice's likely cause and What it means, dialogs' hard-coded words): this app's i18n tables
             java.util.function.BiFunction<android.content.Context, String, String> text = dev.peanuts.ui.Lang::any;
