@@ -1,0 +1,10 @@
+games	*switch1
+area	drivers
+kind	estabilidad
+status	en prueba
+tier	todas
+driver	Turnip
+es	Las partidas largas gastan menos memoria con un controlador Turnip que perdía un poco en cada cuadro.
+pt	As partidas longas gastam menos memória com um driver Turnip que perdia um pouco a cada quadro.
+en	Long sessions use less memory with a Turnip driver that lost a little on every frame.
+source	upstream PR #3091 (ZahakJ); vka_devalloc.h
