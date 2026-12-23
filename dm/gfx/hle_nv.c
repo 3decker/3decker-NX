@@ -14,8 +14,8 @@ static struct { void *mem; unsigned long size; int inited; } g_nv_pool;
 // An old SDK's movie library runs natively and takes its memory from the driver: android::HeapObject's operator new is NvOsAlloc (Nights of Azure 2, SDK 1.6.0, subsdk4+0x73cc4). The driver
 // serves that from the allocator given here, else from a heap in nv::InitializeGraphics' pool, which the host never makes: every request came back null and the first movie crashed
 // (subsdk4+0x73b80). So the SDK's own function, which only keeps the callbacks, runs too where the module has that class
-#define NV_SETALLOC "_ZN2nv20SetGraphicsAllocatorEPFPvmmS0_EPFvS0_S0_EPFS0_S0_mS0_ES0_"
-HLE_FORCE(NV_SETALLOC, WHY "; allocator recorded in g_nv_alloc, and given to the SDK's movie library",
+#define NV_SETALLOC "_ZN2nv20SetGraphicsAllocatorEPFPvmmS0_EPFvS0_S0_EPFS0_S0_mS0_ES0_"   // (written out in the HLE_FORCE too: a32/hostsigs.py reads the names from this source)
+HLE_FORCE("_ZN2nv20SetGraphicsAllocatorEPFPvmmS0_EPFvS0_S0_EPFS0_S0_mS0_ES0_", WHY "; allocator recorded in g_nv_alloc, and given to the SDK's movie library",
           void, h_nv_SetAlloc, nv_alloc_fn a, nv_free_fn f, nv_realloc_fn r, void *u) {
     g_nv_alloc = (struct nv_allocator){a, f, r, u};
     void (*own)(nv_alloc_fn, nv_free_fn, nv_realloc_fn, void *) = guest_sym("_ZN7android10HeapObjectnwEm") ? guest_sym(NV_SETALLOC) : NULL;
