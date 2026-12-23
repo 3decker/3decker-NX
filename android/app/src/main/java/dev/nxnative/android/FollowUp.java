@@ -236,11 +236,14 @@ public final class FollowUp {
     private static void send(MainActivity a, String n, String key, String id, String text, java.io.File log, boolean answer) {
         if (text.isEmpty() && log == null) { dev.peanuts.ui.Toasts.makeText(a, t(a, "Write an answer or attach the log."), android.widget.Toast.LENGTH_LONG).show(); return; }
         dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
+        String once = SendOnce.key("followup", n, id, text, String.valueOf(log));
+        if (!SendOnce.begin(once)) return;   // 3DECKER-NX: on its way already
         new Thread(() -> {
             String excerpt = Feedback.logExcerpt(log);
             int code = post(body(n, key, text, excerpt));
             if (code == 413 && excerpt != null) code = post(body(n, key, text, Feedback.logExcerpt(log, 16_000)));
             int got = code;
+            SendOnce.end(once);
             a.runOnUiThread(() -> {
                 if (got / 100 == 2 || got == 409) seen(a, n, id);   // 409: the question was closed meanwhile
                 if (a.isFinishing() || a.isDestroyed()) return;
@@ -303,7 +306,9 @@ public final class FollowUp {
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             c.setRequestProperty("X-3decker-NX", "1");
             c.setRequestProperty("User-Agent", "3decker-NX/" + BuildConfig.VERSION_NAME);
-            try (java.io.OutputStream o = c.getOutputStream()) { o.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+            byte[] bytes = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            c.setFixedLengthStreamingMode(bytes.length);   // 3DECKER-NX: never sent again on its own (FeedbackFlow.post)
+            try (java.io.OutputStream o = c.getOutputStream()) { o.write(bytes); }
             int code = c.getResponseCode();
             c.disconnect();
             return code;

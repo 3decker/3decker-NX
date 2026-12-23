@@ -342,6 +342,22 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_startDecoder(JNIEnv *
     return start_host_thread();
 }
 
+// 3DECKER-NX: a start line's value for the run log, which players attach to public reports: no name a player typed. DM_USERS (<uid>:<name>,...) says how many users only
+static int log_names(const char *k, const char *v) {   // 1: written here
+    int users = !strcmp(k, "DM_USERS");
+    if (!users && strcmp(k, "DM_NICK") && strcmp(k, "DM_KBD")) return 0;
+    if (*v) fputs("<name>", stderr);
+    for (; users && *v; v++) if (*v == ',') fputs(",<name>", stderr);   // a comma inside a name is percent-encoded (Users.pct)
+    return 1;
+}
+static void log_env(const char *k, const char *v) {
+    flockfile(stderr);
+    fprintf(stderr, "[nxlaunch] env %s=", k);
+    if (!log_names(k, v)) fputs(v, stderr);
+    fputc('\n', stderr);
+    funlockfile(stderr);
+}
+
 // start(args, env, log path, cwd): args[0] is the program name (main.c reads args[1] as the pack folder), env is KEY=VALUE strings. 0 = started; the host runs on
 JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_start(JNIEnv *env, jclass cls, jobjectArray args, jobjectArray envs, jstring log, jstring cwd) {
     (void)cls;
@@ -356,7 +372,7 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_start(JNIEnv *env, jc
     }
     for (jsize i = 0, n = (*env)->GetArrayLength(env, envs); i < n; i++) {
         char *kv = jstr(env, (jstring)(*env)->GetObjectArrayElement(env, envs, i)); char *eq = strchr(kv, '=');
-        if (eq) { *eq = 0; setenv(kv, eq + 1, 1); if (launch_log_on()) fprintf(stderr, "[nxlaunch] env %s=%s\n", kv, eq + 1); }
+        if (eq) { *eq = 0; setenv(kv, eq + 1, 1); if (launch_log_on()) log_env(kv, eq + 1); }
         free(kv);
     }
     pthread_mutex_lock(&g_win_mu);

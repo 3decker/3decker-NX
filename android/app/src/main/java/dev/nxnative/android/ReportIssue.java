@@ -38,7 +38,7 @@ final class ReportIssue {
         d.put("RAM", f.get("ram"));
         d.put("Android", "Android " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         d.put("Driver", drv == null ? "System driver" : drv.label());
-        java.util.Map<String, String> last = SessionStats.read(a, id);   // 3DECKER-NX: how the last session ran (SessionStats), measured on the phone
+        java.util.Map<String, String> last = SessionStats.readNewest(a, id);   // 3DECKER-NX: how the last session ran (SessionStats), measured on the phone
         if (last != null) d.put("Last session", SessionStats.num(last, "seconds") / 60 + " min, " + last.get("avg") + " fps average, " + last.get("low1") + " fps 1 % low, "
                 + last.get("drops") + " drops, thermal status " + last.get("thermal") + ", driver " + last.get("driver")
                 + (last.get("watts") != null ? ", battery " + last.get("watts") + " W mean, " + last.get("wh10") + " Wh per 10 min" : "")

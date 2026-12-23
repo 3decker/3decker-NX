@@ -323,7 +323,36 @@ final class Feedback {
         return ts;
     }
 
+    /** 3DECKER-NX: the names a player typed, in a log line of an engine of before 1.7.1 or of another emulator (the Worker's scrubNames has the same rules: change both) */
+    private static final Pattern USERS = Pattern.compile("\\bDM_USERS=(.*)");
+    private static final String NAME = "<name>";
+    private static final Object[][] NAMES = {
+        {Pattern.compile("\\b(DM_NICK|DM_KBD)=.+"), "$1=" + NAME},
+        {Pattern.compile("(?i)(\\baccount: \\d+ user\\(s\\), the game starts with )(?!user \\d+ \\().*?( \\((?:<hex>|[0-9a-f]{32})\\)|)\\s*$"), "$1" + NAME + "$2"},
+        {Pattern.compile("(\\baccount: user selector: )(?!user \\d+ \\().*( \\(\\d+ of \\d+ offered\\))"), "$1" + NAME + "$2"},
+        {Pattern.compile("(\\baccount: DM_USERS entry )\".*"), "$1" + NAME},
+        {Pattern.compile("(\\bswkbd: title '.{0,600}?' initial )'.{0,600}'( limit -?\\d+ min -?\\d+)"), "$1" + NAME + "$2"},
+        {Pattern.compile("(\\bswkbd: .{0,900}?\\bOK )'.*"), "$1" + NAME},
+        {Pattern.compile("(\\bswkbd: the game's text check asks to confirm )'.{0,600}'( \\(\")"), "$1" + NAME + "$2"},
+        {Pattern.compile("(\\bswkbd: the game's text check refused )'.{0,600}'( \\(result )"), "$1" + NAME + "$2"},
+        {Pattern.compile("(\\bmp: (?:node|join from link) \\d+ (?:joins )?\\()\".{0,600}\"(, LocalCommunicationVersion)"), "$1" + NAME + "$2"},
+        {Pattern.compile("(?i)((?:user|nick|player|profile|account)[ _-]?name[\"']?[ \\t]*(?:=|:(?!:))[ \\t]*)(?:\"[^\"]*\"(?=[ \\t]*(?:[,;)}\\]]|$))|'[^']*'(?=[ \\t]*(?:[,;)}\\]]|$))|(?!<name>)\\S.*)"), "$1" + NAME},
+    };
+
+    /** A line without the names a player typed (the app's users, a game's keyboard, a co-op partner, another emulator's user or nickname); how many users stays */
+    static String names(String l) {
+        java.util.regex.Matcher u = USERS.matcher(l);
+        if (u.find()) {   // one <name> each: a comma inside a name comes percent-encoded (Users.pct)
+            StringBuilder b = new StringBuilder(l.substring(0, u.start(1))).append(NAME);
+            for (int i = u.start(1); i < l.length(); i++) if (l.charAt(i) == ',') b.append(',').append(NAME);
+            return b.toString();
+        }
+        for (Object[] r : NAMES) l = ((Pattern) r[0]).matcher(l).replaceAll((String) r[1]);
+        return l;
+    }
+
     private static void clean(String l, StringBuilder out) {
+        l = names(l);   // first: a name may hold anything the patterns below look for
         // 3DECKER-NX (report #470): the line that says why an import stopped names an NCA and a key by its name, and was left out whole as a key's line: 14 tries in
         // the report and not one reason. The NCA's name goes first; a line with a key's value still goes
         l = NCA_NAME.matcher(l).replaceAll("<nca>");
@@ -400,7 +429,9 @@ final class Feedback {
 
     private static String scrub(String s, int max, Pattern file) {
         if (s == null) return "";
-        String t = PATH.matcher(s).replaceAll("<path>");
+        StringBuilder n = new StringBuilder();   // 3DECKER-NX: line by line: a report's crash_line is a log's line, and a player may paste one
+        for (String l : s.split("\n", -1)) n.append(n.length() > 0 ? "\n" : "").append(names(l));
+        String t = PATH.matcher(n).replaceAll("<path>");
         t = file.matcher(t).replaceAll("<file>");
         t = MAIL.matcher(t).replaceAll("<mail>");
         t = IP.matcher(t).replaceAll("<address>");
@@ -454,6 +485,16 @@ final class Feedback {
             if (i > 0 && l.substring(0, i).matches("[a-z_0-9]+")) m.put(l.substring(0, i), l.substring(i + 2).trim());
         }
         return m;
+    }
+
+    /** 3DECKER-NX: whether a session's figures (SessionStats) are of the run with this log (&lt;title ID&gt;-&lt;yyyyMMdd-HHmmss&gt;.log): by the log's name, or for a file of before 1.7.1 by when it ended */
+    static boolean ofRun(Map<String, String> m, String newestLog) {
+        if (newestLog == null) return true;   // no log left to tell by
+        if (m.get("log") != null) return m.get("log").equals(newestLog);
+        java.util.regex.Matcher t = java.util.regex.Pattern.compile("-(\\d{8}-\\d{6})\\.log$").matcher(newestLog);
+        if (!t.find()) return true;
+        try { return Long.parseLong(m.getOrDefault("ended", "0")) >= new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).parse(t.group(1)).getTime(); }
+        catch (java.text.ParseException | NumberFormatException e) { return true; }
     }
 
     /** RAM in whole GB, as a phone's box says it (7.4 → 8) */

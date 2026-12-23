@@ -178,16 +178,17 @@ Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
     for (;;) {
         int r = script ? (snprintf(text, sizeof text, "%s", script), 1) : (g_swkbd_min_chars = minlen > 0 ? minlen : -1, input(title, shown_sub, guide, init, maxlen > 0 ? maxlen : 0, text, sizeof text));
         g_swkbd_min_chars = -1;     // the minimum length applies to this one time only
-        LOG("swkbd: title '%s' initial '%s' limit %d min %d → %s%s%s", title, init, maxlen, minlen,
-            r > 0 ? "OK '" : r == 0 ? "cancel" : "no window, treated as cancel", r > 0 ? text : "", r > 0 ? "'" : "");
+        // 3DECKER-NX: the length of what was typed, never the text (often the player's name): players attach this log to public reports
+        LOG("swkbd: title '%s' initial %zu bytes limit %d min %d → %s, %zu bytes", title, strlen(init), maxlen, minlen,
+            r > 0 ? "OK" : r == 0 ? "cancel" : "no window, treated as cancel", r > 0 ? strlen(text) : (size_t)0);
         // 3DECKER-NX: a cancelled keyboard gives an empty text: the SDK copies the applet's text area whatever the close result. Dokyusei: Bangin' Summer uses the text after a cancel
         // as well and read what its fresh allocation held (nx2android nxnative/ 41dd19d73, MIT)
         if (r <= 0) { g_swkbd_numeric_max = -1; swkbd_put(out, arg, maxlen, ""); return SWKBD_RESULT_CANCELED; }
         swkbd_put(out, arg, maxlen, text);
         uint32_t tc = swkbd_text_check(out, arg, msg, sizeof msg);
         if (tc == 0) break;
-        if (tc == 2) { LOG("swkbd: the game's text check asks to confirm '%s' (\"%s\"): taken as confirmed", text, msg); break; }
-        LOG("swkbd: the game's text check refused '%s' (result %u): \"%s\"%s", text, tc, msg, script ? "; DM_KBD cannot type another, treated as cancel" : ", asking again");
+        if (tc == 2) { LOG("swkbd: the game's text check asks to confirm %zu bytes (\"%s\"): taken as confirmed", strlen(text), msg); break; }
+        LOG("swkbd: the game's text check refused %zu bytes (result %u): \"%s\"%s", strlen(text), tc, msg, script ? "; DM_KBD cannot type another, treated as cancel" : ", asking again");
         if (script) { g_swkbd_numeric_max = -1; return SWKBD_RESULT_CANCELED; }
         snprintf(init, sizeof init, "%s", text);   // as on hardware: the keyboard stays up with the text, the game's message over it
         shown_sub = msg[0] ? msg : sub;
@@ -323,7 +324,7 @@ HLE_FORCE("_ZN2nn5swkbd14InlineKeyboard4CalcEv", "inline keyboard per-frame upda
         if (script) { snprintf(text, sizeof text, "%s", script); r = 1; }
         else { guest_clock_freeze_for(2, 1); r = front_text_input("", "", "", "", max, text, sizeof text); guest_clock_freeze_for(2, 0); }
     }
-    LOG("swkbd: inline keyboard %p → %s%s%s", kb, r > 0 ? "OK '" : (enter || enter_u8) ? "cancel" : "no enter callback, cancel", r > 0 ? text : "", r > 0 ? "'" : "");
+    LOG("swkbd: inline keyboard %p → %s, %zu bytes", kb, r > 0 ? "OK" : (enter || enter_u8) ? "cancel" : "no enter callback, cancel", r > 0 ? strlen(text) : (size_t)0);
     pthread_mutex_lock(&g_ikb_mu); if (g_ikb[i].kb == kb) g_ikb[i].state = 1; pthread_mutex_unlock(&g_ikb_mu);   // the keyboard closes once the text is decided or cancelled
     if (r <= 0) { if (fn) fn(); return 1; }
     static ikb_str_arg a; memset(&a, 0, sizeof a);   // one keyboard request at a time; static keeps 1 KB off the guest stack

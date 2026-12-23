@@ -15,6 +15,8 @@
 // The GitHub token needs "Contents: Read and write" on 3decker-NX-reports for the pictures (besides "Issues: Read and write"). Without it the
 // issue is still opened, with a line saying the pictures could not be saved.
 
+import { sendMark, sentBefore, twinIssue, markLine, sent, forget } from "./twice.js";
+
 export const LOG_MAX = 530000;          // characters of log (the app sends at most 512 KB)
 export const IMAGE_MAX = 700 * 1024;    // bytes of one picture
 export const IMAGES_MAX = 3;
@@ -44,7 +46,7 @@ export function validate(d) {
     if (!im.startsWith("/9j/")) return { error: "not a jpeg", status: 400 };   // base64 of FF D8 FF
     if (Math.floor(im.length * 3 / 4) > IMAGE_MAX) return { error: "image too big", status: 413 };
   }
-  return { title, report, what, log: scrubLog(log), images, result: m[1] };
+  return { title: scrubNames(title), report: scrubNames(report), what: scrubNames(what), log: scrubLog(log), images, result: m[1] };
 }
 
 // A request's JSON body of at most max bytes: {d} or {error, status}. The bytes are counted as they arrive, so a body with no content-length (chunked) or a
@@ -105,9 +107,30 @@ export function cleanJpeg(b64) {
   return null;
 }
 
-// The app cleans the log; this is a second net for a path, a file name, an e-mail or an address it missed (the same rules as the app's Feedback.scrub)
+// The names a player typed: the app's users (Settings > Users), what was typed in a game's keyboard, a co-op partner's console name, and the user or nickname lines of
+// other emulators' logs. Apps up to 1.7.0 send them (DM_USERS=<uid>:<name>,... and the engines' account lines). Same rules as the app's Feedback.names. Each line keeps
+// what helps: how many users, which one started, the game's own texts
+export function scrubNames(s) {
+  return String(s)
+    .replace(/\bDM_USERS=(.*)/g, (m, v) => "DM_USERS=" + v.split(",").map(() => "<name>").join(","))   // a comma inside a name comes percent-encoded
+    .replace(/\bDM_USER=[0-9a-f]{32}\b/gi, "DM_USER=<hex>")
+    .replace(/\b(DM_NICK|DM_KBD)=.+/g, "$1=<name>")
+    .replace(/(\baccount: \d+ user\(s\), the game starts with )(?!user \d+ \()(.*)/g, (m, a, v) => a + "<name>" + (/ \((?:<hex>|[0-9a-f]{32})\)\s*$/i.exec(v) || [""])[0])
+    .replace(/(\baccount: user selector: )(?!user \d+ \().{0,600}( \(\d+ of \d+ offered\))/g, "$1<name>$2")
+    .replace(/(\baccount: DM_USERS entry )".*/g, "$1<name>")
+    .replace(/(\bswkbd: title '.{0,600}?' initial )'.{0,600}'( limit -?\d+ min -?\d+)/g, "$1<name>$2")
+    // typed text: to the quote that ends its line, over a few lines when the player typed several (a log line starts with [)
+    .replace(/(\bswkbd: .{0,900}?\bOK )'(?:.*(?:\n(?!\[)(?!```).*){0,20}'(?=[ \t\r]*(?:\n|$))|.*)/g, "$1<name>")
+    .replace(/(\bswkbd: the game's text check asks to confirm )'.{0,600}'( \(")/g, "$1<name>$2")
+    .replace(/(\bswkbd: the game's text check refused )'.{0,600}'( \(result )/g, "$1<name>$2")
+    .replace(/(\bmp: (?:node|join from link) \d+ (?:joins )?\()".{0,600}"(, LocalCommunicationVersion)/g, "$1<name>$2")
+    // "WebService.x_username: Ana", "called, username='Ana', timestamp=...", nickname = "Ana": a quoted value alone, else the rest of the line
+    .replace(/((?:user|nick|player|profile|account)[ _-]?name["']?[ \t]*(?:=|:(?!:))[ \t]*)(?:"[^"\n]*"(?=[ \t]*(?:[,;)}\]]|$))|'[^'\n]*'(?=[ \t]*(?:[,;)}\]]|$))|(?!<name>)\S.*)/gim, "$1<name>");
+}
+
+// The app cleans the log; this is a second net for a path, a file name, an e-mail or an address it missed (the same rules as the app's Feedback.scrub), and for the players' names
 export function scrubLog(s) {
-  return noFileNames(String(s)
+  return noFileNames(scrubNames(s)
     .replace(/(?:content|file):\/\/\S*/gi, "<path>")
     .replace(/(?<![\w.])\/(?:storage|sdcard|data|mnt)(?:\/\S*)?/g, "<path>")
     .replace(/\b[a-z]:[\\/]\S*/gi, "<path>")
@@ -188,17 +211,22 @@ async function putFile(gh, repo, path, b64, message) {
   return r.ok;
 }
 
-// The route. h: worker.js's helpers {json, overLimit, plain, quiet, reportKey}
+// The route. h: worker.js's helpers {json, overLimit, plain, quiet, reportKey, ghGet, hmacHex, keySecret}
 export async function otherReport(req, env, repo, h) {
   if (req.headers.get("X-3decker-NX") !== "1") return h.json({ error: "forbidden" }, 403);
   const got = await readJson(req, BODY_MAX);
   if (got.error) return h.json({ error: got.error }, got.status);
   const v = validate(got.d);
   if (v.error) return h.json({ error: v.error }, v.status);
+  const mark = await sendMark(req, env, "other", [v.title, v.report, v.what, v.log, ...v.images], h);
+  const was = await sentBefore(mark);
+  if (was) return h.json(was);
   const limited = await h.overLimit(req, env, "other");
-  if (limited) return h.json({ error: "limit", message: limited }, 429);
-  if (!env.GITHUB_TOKEN) return h.json({ error: "not set up" }, 503);
+  if (limited) { forget(mark); return h.json({ error: "limit", message: limited }, 429); }
+  if (!env.GITHUB_TOKEN) { forget(mark); return h.json({ error: "not set up" }, 503); }
 
+  const twin = await twinIssue(env, repo, mark, h);
+  if (twin) return h.json(twin);
   const gh = (method, url, payload) => fetch(url, {
     method,
     headers: { "Authorization": `Bearer ${env.GITHUB_TOKEN}`, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
@@ -225,9 +253,9 @@ export async function otherReport(req, env, repo, h) {
   const note = lost ? `_${lost} captura(s) no se pudieron guardar / ${lost} picture(s) could not be saved._` : "";
   const body = issueBody(v, pics, logUrl, note, h.plain, h.quiet);
   const labels = v.log ? [RESULTS[v.result], "automatico", "log"] : [RESULTS[v.result], "automatico"];
-  const made = await gh("POST", `https://api.github.com/repos/${repo}/issues`, { title: h.quiet(v.title), body, labels });
-  if (!made.ok) return h.json({ error: "github", status: made.status }, 502);
+  const made = await gh("POST", `https://api.github.com/repos/${repo}/issues`, { title: h.quiet(v.title), body: body + markLine(mark), labels }).catch(e => { forget(mark); throw e; });
+  if (!made.ok) { forget(mark); return h.json({ error: "github", status: made.status }, 502); }
   const issue = await made.json();
   await gh("POST", issue.url + "/labels", { labels: ["otro-emulador"] }).catch(() => null);
-  return h.json({ number: issue.number, url: issue.html_url, key: await h.reportKey(env, issue.number) });
+  return h.json(sent(mark, { number: issue.number, url: issue.html_url, key: await h.reportKey(env, issue.number) }));
 }

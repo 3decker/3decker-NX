@@ -108,6 +108,8 @@ final class AskDevForm {
     private static void send(MainActivity a, Draft d) {
         dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
         String lang = dev.peanuts.ui.Lang.lang(a);
+        String once = SendOnce.key("ask", d.topic, d.question, d.log);
+        if (!SendOnce.begin(once)) return;   // 3DECKER-NX: on its way already
         new Thread(() -> {
             int[] got = {-1}; String[] reply = {""};
             post(AskDev.sendBody(d.topic, lang, d.question, d.device, d.log), got, reply);
@@ -115,6 +117,7 @@ final class AskDevForm {
                 post(AskDev.sendBody(d.topic, lang, d.question, d.device, Feedback.textExcerpt(d.log, AskDev.LOG_SMALL)), got, reply);
                 if (got[0] == 413) post(AskDev.sendBody(d.topic, lang, d.question, d.device, ""), got, reply);
             }
+            SendOnce.end(once);
             a.runOnUiThread(() -> done(a, got[0], reply[0]));
         }, "ask-dev-send").start();
     }

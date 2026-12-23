@@ -1,0 +1,94 @@
+diff --git a/worker/worker.js b/worker/worker.js
+index 27f8d35..facca65 100644
+--- a/worker/worker.js
++++ b/worker/worker.js
+@@ -25,7 +25,8 @@
+ 
+ import { helpPage, pickLang } from "./help.js";
+ import { compatPage } from "./compat.js";
+-import { otherReport, scrubLog, readJson } from "./otheremu.js";
++import { otherReport, scrubLog, scrubNames, readJson } from "./otheremu.js";
++import { sendMark, sentBefore, twinIssue, markLine, sent, forget } from "./twice.js";
+ import { ask, asksFor, pickAsk, REPLY_HEADING } from "./askdev.js";
+ import { requestGame, requestCount } from "./request.js";
+ import { communityPage } from "./community.js";
+@@ -54,7 +55,7 @@ async function route(req, env, ctx) {
+         { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+     if ((url.pathname === "/compat" || url.pathname === "/compatibilidad" || url.pathname === "/compatibilidade") && req.method === "GET")
+       return compatPage(req, env, ctx, url.pathname === "/compatibilidad" && !url.searchParams.get("lang") ? "es" : url.pathname === "/compatibilidade" && !url.searchParams.get("lang") ? "pt" : pickLang(req, url));
+-    if (url.pathname === "/ask" && req.method === "POST") return ask(req, env, REPO, { json, overLimit, plain, quiet, reportKey, github, keepContact, contactNote: CONTACT_NOTE });
++    if (url.pathname === "/ask" && req.method === "POST") return ask(req, env, REPO, { json, overLimit, plain, quiet, reportKey, github, ghGet, hmacHex, keySecret, keepContact, contactNote: CONTACT_NOTE });
+     if (url.pathname === "/followup" && req.method === "GET") return followupGet(req, env, ctx, url.searchParams.get("r"));   // 1.5.4's apps
+     if (url.pathname === "/followup/check" && req.method === "POST") {   // 1.5.5+: the keys in the body, not in a URL that logs keep
+       const { d, error, status } = await readJson(req, 4000);
+@@ -63,7 +64,7 @@ async function route(req, env, ctx) {
+     }
+     if (url.pathname === "/followup" && req.method === "POST") return followupPost(req, env);
+     // 1.6.2+: Report from another emulator, with logs and up to 3 pictures (otheremu.js; pictures go to the branch adjuntos)
+-    if (url.pathname === "/other" && req.method === "POST") return otherReport(req, env, REPO, { json, overLimit, plain, quiet, reportKey });
++    if (url.pathname === "/other" && req.method === "POST") return otherReport(req, env, REPO, { json, overLimit, plain, quiet, reportKey, ghGet, hmacHex, keySecret });
+     // 1.6.4+: Request this game (request.js): one issue per title ID, a +1 and a count for each other phone; the count for the app's sheet
+     if (url.pathname === "/request" && req.method === "POST") return requestGame(req, env, REPO, { json, overLimit, plain, quiet, github, ghGet, hmacHex, keySecret });
+     if (url.pathname === "/request/count" && req.method === "GET") return requestCount(req, env, ctx, REPO, { json, overLimit, plain, quiet, github, ghGet, hmacHex, keySecret }, url);
+@@ -74,9 +75,9 @@ async function route(req, env, ctx) {
+     const got = await readJson(req, 90000), d = got.d;
+     if (got.error || !d) return json({ error: got.error || "bad json" }, got.status || 400);
+     const kind = String(d.kind || "").toLowerCase();
+-    const title = String(d.title || "").replace(/[\r\n]+/g, " ").trim();
+-    const report = String(d.report || "");
+-    const what = String(d.what || "").trim();
++    const title = scrubNames(String(d.title || "").replace(/[\r\n]+/g, " ").trim());
++    const report = scrubNames(String(d.report || ""));   // its crash_line is a line of the log
++    const what = scrubNames(String(d.what || "").trim());
+     const log = scrubLog(String(d.log || "").trim());
+     if (!KINDS.includes(kind)) return json({ error: "bad kind" }, 400);
+     if (!title.startsWith("[") || title.length > 200) return json({ error: "bad title" }, 400);
+@@ -84,9 +85,17 @@ async function route(req, env, ctx) {
+     if (what.length > 3000) return json({ error: "too long" }, 400);
+     if (log.length > 60000) return json({ error: "log too long" }, 413);
+ 
++    // the same report from the same phone again (a second tap, a repeated request): the first one's answer, nothing posted (twice.js)
++    const h = { ghGet, reportKey, hmacHex, keySecret };
++    const mark = await sendMark(req, env, "report", [kind, title, report, what, log, continuesOf(d)], h);
++    const was = await sentBefore(mark);
++    if (was) return json(was);
+     const limited = await overLimit(req, env, "report", 2 + (/^contact: *\S/m.test(report) ? 1 : 0) + (continuesOf(d) ? 1 : 0));   // the writes it may take
+-    if (limited) return json({ error: "limit", message: limited }, 429);
+-    if (!env.GITHUB_TOKEN) return json({ error: "not set up" }, 503);
++    if (limited) { forget(mark); return json({ error: "limit", message: limited }, 429); }
++    if (!env.GITHUB_TOKEN) { forget(mark); return json({ error: "not set up" }, 503); }
++
++    const twin = await twinIssue(env, REPO, mark, h);
++    if (twin) return json(twin);
+ 
+     // 1.7.0+: the earlier report this one continues, only when it is an issue of this repository (not a pull request); else none
+     const earlier = await findEarlier(env, REPO, continuesOf(d), { ghGet }).catch(() => null);
+@@ -98,8 +107,8 @@ async function route(req, env, ctx) {
+       + "---\n_Enviado desde la app, sin cuenta de GitHub. / Sent from the app, without a GitHub account._\n";
+ 
+     const labels = log ? [kind, "automatico", "log"] : [kind, "automatico"];
+-    const gh = await github(env, `https://api.github.com/repos/${REPO}/issues`, { title: quiet(title), body, labels });
+-    if (!gh.ok) return json({ error: "github", status: gh.status }, 502);
++    const gh = await github(env, `https://api.github.com/repos/${REPO}/issues`, { title: quiet(title), body: body + markLine(mark), labels }).catch(e => { forget(mark); throw e; });
++    if (!gh.ok) { forget(mark); return json({ error: "github", status: gh.status }, 502); }
+     const issue = await gh.json();
+     const elsewhere = elsewhereLabel(reportText);   // a label of its own, apart: if GitHub refuses it, the report is still there
+     if (elsewhere) await github(env, issue.url + "/labels", { labels: [elsewhere] }).catch(() => null);
+@@ -110,7 +119,7 @@ async function route(req, env, ctx) {
+       await github(env, issue.url + "/comments", { body: c }).catch(() => null);
+     }
+     await keepContact(env, issue.number, contact);
+-    return json({ number: issue.number, url: issue.html_url, key: await reportKey(env, issue.number) });
++    return json(sent(mark, { number: issue.number, url: issue.html_url, key: await reportKey(env, issue.number) }));
+ }
+ 
+ // The follow-up key of a report: an HMAC of its number with FOLLOWUP_SECRET (a Worker secret of its own, so a new GitHub token keeps the keys);
+@@ -178,7 +187,7 @@ async function followupPost(req, env) {
+   if (req.headers.get("X-3decker-NX") !== "1") return json({ error: "forbidden" }, 403);
+   const got = await readJson(req, 90000), d = got.d;
+   if (got.error || !d) return json({ error: got.error || "bad json" }, got.status || 400);
+-  const n = Number(d.n), text = String(d.text || "").trim(), log = scrubLog(String(d.log || "").trim());
++  const n = Number(d.n), text = scrubNames(String(d.text || "").trim()), log = scrubLog(String(d.log || "").trim());
+   if (!Number.isInteger(n) || n < 1) return json({ error: "bad number" }, 400);
+   if (!(await keyOk(env, n, d.key))) return json({ error: "forbidden" }, 403);
+   if (text.length > 3000) return json({ error: "too long" }, 400);

@@ -8,7 +8,8 @@
 // posted with POST /followup under REPLY_HEADING. A contact (the web chat's) stays private (KV contact/<number>), as before.
 // Goes beside worker.js in 3decker-NX-reports/worker (written in 3decker-NX's tools/reports/worker; see README.md there).
 
-import { scrubLog, fitLog, readJson, ISSUE_MAX } from "./otheremu.js";
+import { scrubLog, scrubNames, fitLog, readJson, ISSUE_MAX } from "./otheremu.js";
+import { sendMark, sentBefore, twinIssue, markLine, sent, forget } from "./twice.js";
 
 export const TOPICS = {
   start: "Primeros pasos / Getting started",
@@ -34,7 +35,7 @@ export function askFields(d) {
   const kind = d.kind === "idea" ? "idea" : "question";
   const app = kind === "question" && d.source === "app";
   const lang = ["es", "en", "pt"].includes(d.lang) ? d.lang : "es";
-  const q = String(d.question || "").trim();
+  const q = scrubNames(String(d.question || "").trim());
   const contact = app ? "" : String(d.contact || "").replace(/[\r\n]+/g, " ").trim();   // the app asks for none: the answer comes back in it
   const device = String(d.device || "").replace(/[\r\n]+/g, " ").trim();
   if (q.length < 3 || q.length > 2000 || contact.length > 120 || device.length > 160) return { error: "bad length", status: 400 };
@@ -98,20 +99,25 @@ export function pickAsk(issue, comments) {
   return { id: c.id, title: String(issue.title || "").slice(0, 200), text: String(c.body || "").slice(0, kind === "question" ? 4000 : 2000), at: c.created_at, kind };
 }
 
-// The route. h: worker.js's helpers {json, overLimit, plain, quiet, reportKey, github, keepContact, contactNote}
+// The route. h: worker.js's helpers {json, overLimit, plain, quiet, reportKey, github, ghGet, hmacHex, keySecret, keepContact, contactNote}
 export async function ask(req, env, repo, h) {
   if (req.headers.get("X-3decker-NX") !== "1") return h.json({ error: "forbidden" }, 403);
   const got = await readJson(req, BODY_MAX);
   if (got.error) return h.json({ error: got.error }, got.status);
   const v = askFields(got.d);
   if (v.error) return h.json({ error: v.error }, v.status);
+  const mark = await sendMark(req, env, "ask", [v.kind, v.app, v.lang, v.topic, v.q, v.contact, v.device, v.log], h);
+  const was = await sentBefore(mark);
+  if (was) return h.json(was);
   const limited = await h.overLimit(req, env, "ask", v.contact ? 3 : 2);
-  if (limited) return h.json({ error: "limit", message: limited }, 429);
-  if (!env.GITHUB_TOKEN) return h.json({ error: "not set up" }, 503);
+  if (limited) { forget(mark); return h.json({ error: "limit", message: limited }, 429); }
+  if (!env.GITHUB_TOKEN) { forget(mark); return h.json({ error: "not set up" }, 503); }
+  const twin = await twinIssue(env, repo, mark, h);
+  if (twin) return h.json(twin);
   const note = v.contact ? (env.LIMITS ? h.contactNote : "_no guardado / not kept_") : "_ninguno / none_";
-  const gh = await h.github(env, `https://api.github.com/repos/${repo}/issues`, { title: h.quiet(askTitle(v)), body: askBody(v, h, note), labels: askLabels(v) });
-  if (!gh.ok) return h.json({ error: "github", status: gh.status }, 502);
+  const gh = await h.github(env, `https://api.github.com/repos/${repo}/issues`, { title: h.quiet(askTitle(v)), body: askBody(v, h, note) + markLine(mark), labels: askLabels(v) }).catch(e => { forget(mark); throw e; });
+  if (!gh.ok) { forget(mark); return h.json({ error: "github", status: gh.status }, 502); }
   const issue = await gh.json();
   await h.keepContact(env, issue.number, v.contact);
-  return h.json({ number: issue.number, url: issue.html_url, key: await h.reportKey(env, issue.number) });
+  return h.json(sent(mark, { number: issue.number, url: issue.html_url, key: await h.reportKey(env, issue.number) }));
 }

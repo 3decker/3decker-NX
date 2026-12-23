@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Los reportes ya no muestran tu nombre de usuario. El nombre que escribes en la app, lo que escribes en el teclado de un juego y el nombre de otros jugadores ya no se guardan en el registro, y se quitan también de registros anteriores y de otros emuladores antes de enviarlos.
+pt	Os relatórios não mostram mais o seu nome de usuário. O nome que você escreve no app, o que você digita no teclado de um jogo e o nome de outros jogadores não são mais guardados no registro, e também são removidos de registros anteriores e de outros emuladores antes do envio.
+en	Reports no longer show your user name. The name you type in the app, what you type on a game's keyboard and other players' names are no longer kept in the log, and they are also removed from earlier logs and other emulators' logs before sending.
+source	Feedback.names, nxlaunch.c log_env, hle_account.c, hle_swkbd.c, coop_mpnet.c

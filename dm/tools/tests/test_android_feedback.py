@@ -19,7 +19,7 @@ class Reports(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='feedback_'))
-        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(SRC.with_name('SendOnce.java')), str(TEST)], check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -83,6 +83,27 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['stepnone'], 'true true true')
         self.assertEqual(out['stepcrash'], ' '.join(['true'] * 5))
 
+    def test_no_player_name_in_a_report(self):
+        """Public reports showed the user name typed in the app (DM_USERS and the account lines), and what was typed in a game's keyboard"""
+        out = dict(self.run_java())
+        self.assertEqual(out['names'].split('|'), [
+            '[nxlaunch] env DM_USERS=<name>,<name>', '[nxlaunch] env DM_USER=<hex>', '[nxlaunch] env DM_NICK=<name>',
+            '[dm] account: 2 user(s), the game starts with <name> (<hex>)', '[dm] account: user selector: <name> (1 of 2 offered)', '[dm] [RED] account: DM_USERS entry <name>',
+            "[dm] swkbd: title 'Name?' initial <name> limit 10 min 1 \u2192 OK <name>", '[dm] swkbd: inline keyboard 0x7f \u2192 OK <name>',
+            '[dm] swkbd: the game\'s text check refused <name> (result 1): "no"', '[dm] mp: node 2 joins (<name>, LocalCommunicationVersion 3) as x',
+            '[ 1.0] Config <Info> WebService.x_username: <name>', 'called, username=<name>, uuid=1', '[dm] account: 2 user(s), the game starts with user 2 (<hex>)', '[dm] the end'])
+        self.assertEqual(out['namesame'], 'true')
+
+    def test_figures_of_an_earlier_session(self):
+        """Report #518: its own run, a later run, a file of before the log's name was kept (its own run, a later one), no log left"""
+        self.assertEqual(dict(self.run_java())['ofrun'], 'true false true false true')
+
+    def test_one_send_at_a_time(self):
+        """Reports #512 and #513: the same report twice, 5 seconds apart"""
+        out = dict(self.run_java())
+        self.assertEqual(out['once'], 'true false true false')
+        self.assertEqual(out['again'], 'true')
+
     def test_the_importers_reason_stays(self):
         """Report #470: the line that says why an import stopped was taken for a key's, as it names an NCA (32 hex digits) and title.keys"""
         self.assertEqual(dict(self.run_java())['ncaline'], ' '.join(['true'] * 5))
@@ -94,6 +115,19 @@ class StaticWiring(unittest.TestCase):
         self.assertIn('Math.max(0, Feedback.continuesNumber(cont.getText().toString()))', src)
         self.assertIn('sendButton.setEnabled(ok)', src)
         self.assertEqual(src.count('cont), got0, body0)'), 3, 'every retry of the send keeps the number')
+
+    def test_every_form_sends_once(self):
+        d = REPO / 'android/app/src/main/java/dev/nxnative/android'
+        for f in ('FeedbackFlow', 'OtherEmuReport', 'AskDevForm', 'FollowUp'):
+            src = (d / f'{f}.java').read_text(encoding='utf-8')
+            self.assertIn('if (!SendOnce.begin(once)) return;', src, f)
+            self.assertIn('SendOnce.end(once);', src, f)
+            self.assertIn('setFixedLengthStreamingMode(bytes.length)', src, f)
+
+    def test_the_figures_are_of_the_run_whose_log_goes(self):
+        """Report #518: 20 minutes and 27 fps of an earlier session beside a log of 40 s"""
+        d = REPO / 'android/app/src/main/java/dev/nxnative/android'
+        for f in ('FeedbackFlow', 'ReportIssue'): self.assertIn('last = SessionStats.readNewest(', (d / f'{f}.java').read_text(encoding='utf-8'), f)
 
     """The places that attach a build's log: a build report (FeedbackFlow) and the answer to a question about one (FollowUp, which remembers the category)"""
     def test_followup_offers_the_build_log(self):

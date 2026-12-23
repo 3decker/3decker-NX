@@ -145,6 +145,8 @@ final class SessionStats {
         m.put("drops", String.valueOf(drops));
         m.put("thermal", String.valueOf(maxThermal));
         m.put("driver", driver);
+        String log = ExitWatch.logName();   // 3DECKER-NX: the run these figures are of (Feedback.ofRun)
+        if (log != null) m.put("log", log);
         double mw = power.meanW();   // 3DECKER-NX: the battery (no keys without a discharging sample)
         if (!Double.isNaN(mw)) { m.put("watts", String.format(java.util.Locale.ROOT, "%.2f", mw)); m.put("wh10", String.format(java.util.Locale.ROOT, "%.2f", power.whPer10Min())); }
         if (!Double.isNaN(power.maxC)) m.put("batt_c", String.format(java.util.Locale.ROOT, "%.1f", power.maxC));
@@ -182,6 +184,16 @@ final class SessionStats {
         if (!f.isFile()) return null;
         try { Map<String, String> m = parse(new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)); return m.containsKey("avg") ? m : null; }
         catch (java.io.IOException e) { return null; }
+    }
+
+    /**
+     * 3DECKER-NX (report #518): the last session for a report, null when it is an earlier run's. A run writes its figures only after about 70 s of play, so one that ended
+     * before (the phone restarted after 40 s) left the earlier session's 20 minutes in the file, and the report gave them beside the new run's log
+     */
+    static Map<String, String> readNewest(Context c, String id) {
+        Map<String, String> m = read(c, id);
+        File log = m == null ? null : FeedbackFlow.lastLog(c, id);
+        return m != null && Feedback.ofRun(m, log == null ? null : log.getName()) ? m : null;
     }
 
     static void delete(Context c, String name) { new File(new File(c.getFilesDir(), "perf"), name + ".tsv").delete(); }

@@ -362,6 +362,8 @@ final class FeedbackFlow {
 
     private static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log, int cont) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
+        String once = SendOnce.key("report", title, report, what, String.valueOf(log), String.valueOf(cont));
+        if (!SendOnce.begin(once)) return;   // 3DECKER-NX: this very report is on its way (a second tap: reports #512 and #513)
         SENDING.incrementAndGet();
         new Thread(() -> {
             String[] ex = {Feedback.logExcerpt(log)};
@@ -373,6 +375,7 @@ final class FeedbackFlow {
             }
             if (ex[0] != null && (got0[0] == 400 || got0[0] == 413)) post(Feedback.sendBody(k, title, report, what, null, cont), got0, body0);   // a Worker without logs yet: the report alone
             int got = got0[0]; String reply = body0[0]; String excerpt = ex[0];
+            SendOnce.end(once);
             a.runOnUiThread(() -> { SENDING.decrementAndGet(); done(a, k, title, report, what, excerpt, got, reply); });
         }, "report-send").start();
     }
@@ -387,7 +390,9 @@ final class FeedbackFlow {
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             c.setRequestProperty("X-3decker-NX", "1");
             c.setRequestProperty("User-Agent", "3decker-NX/" + BuildConfig.VERSION_NAME);
-            try (java.io.OutputStream o = c.getOutputStream()) { o.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+            byte[] bytes = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            c.setFixedLengthStreamingMode(bytes.length);   // 3DECKER-NX: as the other forms: a body kept whole is sent again without a word when the connection drops
+            try (java.io.OutputStream o = c.getOutputStream()) { o.write(bytes); }
             code = c.getResponseCode();
             java.io.InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
             if (in != null) try (java.io.InputStream i = in) {   // readAllBytes is Android 13+
@@ -478,14 +483,14 @@ final class FeedbackFlow {
         int cheats = ExitWatch.cheatsOn(c, id);
         if (cheats > 0) f.put("cheats_on", String.valueOf(cheats));
         if (g.gameDir != null && dev.peanuts.mods.ModRuntime.anyEnabled(dev.peanuts.build.NspDirect.gameHome(new java.io.File(g.gameDir)), id)) f.put("mods_on", "yes");
-        Map<String, String> last = SessionStats.read(c, id);
+        Map<String, String> last = SessionStats.readNewest(c, id);   // none of an earlier run (report #518)
         if (last != null) {
             f.put("session_min", String.valueOf(SessionStats.num(last, "seconds") / 60));
             f.put("fps_avg", last.get("avg"));
             f.put("fps_low1", last.get("low1"));
             f.put("drops", last.get("drops"));
             f.put("thermal", thermal(last.get("thermal")));
-        }
+        } else if (SessionStats.read(c, id) != null) f.put("session", "too short for figures (about a minute of play)");
         return f;
     }
 
