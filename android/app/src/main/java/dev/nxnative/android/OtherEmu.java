@@ -170,7 +170,7 @@ final class OtherEmu {
         t = TAB.matcher(t).replaceAll("\t");
         t = TAG.matcher(t).replaceAll("");
         Matcher m = ENTITY.matcher(t);
-        StringBuilder s = new StringBuilder();
+        StringBuffer s = new StringBuffer();   // appendReplacement's StringBuilder overload is Android 14's
         while (m.find()) {
             String g = m.group(1), r;
             switch (g) {

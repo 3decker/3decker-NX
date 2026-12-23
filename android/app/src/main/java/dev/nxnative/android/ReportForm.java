@@ -1,7 +1,6 @@
 package dev.nxnative.android;
 
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -134,5 +133,8 @@ final class ReportForm {
         return u.toString();
     }
 
-    static String enc(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8).replace("+", "%20"); }
+    /** The charset by name: the overload that takes a Charset is Android 13's, and this runs from Android 10 (Open GitHub) */
+    static String enc(String s) {
+        try { return URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (java.io.UnsupportedEncodingException e) { throw new IllegalStateException(e); }
+    }
 }
