@@ -100,6 +100,7 @@ final class Gba {
         String s = Uri.decode(tree == null ? "" : tree);
         int t = s.lastIndexOf("/tree/");
         if (t >= 0) s = s.substring(t + 6);
+        else if (s.startsWith("/storage/emulated/0/")) return s.substring("/storage/emulated/0/".length());   // a plain path (OwnConsoles)
         int colon = s.indexOf(':');
         return colon >= 0 && colon < s.length() - 1 ? s.substring(colon + 1) : s;
     }

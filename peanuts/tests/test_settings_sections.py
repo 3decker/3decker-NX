@@ -43,6 +43,7 @@ def built_rows():
     # the folder rows (LibraryFolders.rows, called from add): Add folder, and one row of each folder titled by its kind (FolderKinds, issue #546)
     folders = (UI / 'LibraryFolders.java').read_text(encoding='utf-8')
     rows += ROW.findall(between(folders, 'static void rows(Activity a, LinearLayout card) {', '\n    }\n'))
+    rows += re.findall(r'CREATE_OWN = "([^"]+)"', folders)   # the app's own games folder, until it is in the list
     kinds = (APP / 'main/java/dev/peanuts/folders/FolderKinds.java').read_text(encoding='utf-8')
     rows += re.findall(r'new FolderKind\("\w+", "([^"]+)"', kinds)
     # the pop-ups' rows (Popups.rows, called from add): each a switch or a choice

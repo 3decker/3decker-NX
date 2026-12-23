@@ -2914,7 +2914,6 @@ Go to keys	Ir a las claves
 Keys later: needed before your first build	Claves después: se necesitan antes de tu primera preparación
 Keys, firmware and folders stay on this device.	Las claves, el firmware y las carpetas se quedan en este equipo.
 Looking for your games	Buscando tus juegos
-Make a Games folder	Crear una carpeta Games
 Needed for	Se necesita para
 Not a prod.keys. Nothing was changed.	No es un prod.keys. No se cambió nada.
 Not added yet	Todavía no agregado
@@ -2924,7 +2923,6 @@ Pick your firmware folder	Elige la carpeta de tu firmware
 Reading	Leyendo
 Reading your games	Leyendo tus juegos
 Setting up 3decker-NX	Configurando 3decker-NX
-The Games folder could not be made. Add a folder instead.	No se pudo crear la carpeta Games. Agrega una carpeta en su lugar.
 The app reads your games and your firmware where you keep them, on this device or an SD card. Android asks for this once.	La app lee tus juegos y tu firmware donde los guardas, en este equipo o en una tarjeta SD. Android lo pide una vez.
 The prod.keys of your own console. The app opens NSP and XCI files with them; they never leave this device.	Las prod.keys de tu propia consola. La app abre los archivos NSP y XCI con ellas; nunca salen de este equipo.
 Update and DLC folders	Carpetas de actualizaciones y DLC
@@ -5494,3 +5492,15 @@ Load terrain in one piece	Cargar el terreno de una sola vez
 New areas need less memory while they load. Only has an effect with RAM saver on Strong. Untested	Las zonas nuevas necesitan menos memoria mientras cargan. Solo tiene efecto con el ahorro de RAM en Fuerte. Sin probar
 Draw straight to memory	Dibujar directo en la memoria
 Skips the GPU's tile memory, which can be faster in this game. Turnip driver only. Untested. Restart the game to apply	No usa la memoria de mosaicos de la GPU, lo que puede ser más rápido en este juego. Solo con el driver Turnip. Sin probar. Reinicia el juego para aplicarlo
+Create the app's games folder	Crear la carpeta de juegos de la app
+3decker-NX/Games, in your phone's internal storage	3decker-NX/Games, en el almacenamiento interno de tu teléfono
+Makes the folder 3decker-NX/Games in your phone's internal storage and adds it to your game folders. If it is there already, it is used as it is. Your other folders and files do not change.	Crea la carpeta 3decker-NX/Games en el almacenamiento interno de tu teléfono y la agrega a tus carpetas de juegos. Si ya existe, se usa tal como está. Tus otras carpetas y archivos no cambian.
+The app needs All files access to create its games folder. Allow it, then come back and tap the button again.	La app necesita acceso a todos los archivos para crear su carpeta de juegos. Permítelo, vuelve y toca el botón otra vez.
+A file is using the name of the app's games folder, 3decker-NX/Games. Rename that file, or add another folder instead.	Un archivo usa el nombre de la carpeta de juegos de la app, 3decker-NX/Games. Cámbiale el nombre a ese archivo o agrega otra carpeta.
+The app's games folder could not be created. Check that your phone has free space, or add another folder instead.	No se pudo crear la carpeta de juegos de la app. Revisa que tu teléfono tenga espacio libre o agrega otra carpeta.
+Your games folder is ready	Tu carpeta de juegos está lista
+The folder is 3decker-NX/Games, in your phone's internal storage.	La carpeta es 3decker-NX/Games, en el almacenamiento interno de tu teléfono.
+From a PC: connect the phone with a USB cable, choose File transfer on the phone and copy your games into the folder. On the phone: move them there with a file manager app.	Desde una PC: conecta el teléfono con un cable USB, elige Transferencia de archivos en el teléfono y copia tus juegos a la carpeta. En el teléfono: muévelos ahí con una app de archivos.
+Put each game in its console's folder: {}. The other consoles have their own button to add games.	Pon cada juego en la carpeta de su consola: {}. Las demás consolas tienen su propio botón para agregar juegos.
+When you finish, tap Rescan in Settings › Library.	Cuando termines, toca Volver a buscar en Ajustes › Biblioteca.
+No folder yet? The app can create one for you: 3decker-NX/Games, in your phone's internal storage.	¿Aún no tienes una carpeta? La app puede crearla por ti: 3decker-NX/Games, en el almacenamiento interno de tu teléfono.

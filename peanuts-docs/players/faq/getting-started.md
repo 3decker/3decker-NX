@@ -44,7 +44,7 @@ with a second screen, that screen explains the step you are on.
 | **Allow file access** | Android's All files access for the app | No: **Continue** goes on only once access is allowed. |
 | **Add your keys** | your `prod.keys` | Yes, with **Later**. |
 | **Add your firmware** | your firmware dump, as a folder or a `.zip` | Yes, with **Later**. |
-| **Where are your games?** | at least one game folder | No: **Continue** stays dimmed until you add a folder. |
+| **Where are your games?** | at least one game folder | No: add a folder, or tap **Create the app's games folder**. |
 
 Keys and firmware are needed before your first build, not before the setup ends. When you leave either for later,
 the end of the setup reminds you with **Keys later: needed before your first build** or
@@ -67,8 +67,14 @@ Android's folder picker does not let an app pick them. The games step offers the
 allowed:
 
 - **Use Download** adds the Download folder.
-- **Use the Games folder** adds a folder named `Games` at the top of the storage. When there is none,
-  **Make a Games folder** makes it first.
+- **Use the Games folder** adds the folder named `Games` at the top of the storage, when there is one.
+
+### What if I have no games folder yet?
+
+Tap **Create the app's games folder** on the games step, or later in Settings › Library. The app makes `3decker-NX/Games` in the
+phone's internal storage, with a folder inside for Switch, Game Boy, Nintendo DS and Nintendo 64, and adds them to its lists. A
+folder that is there already is used as it is. Copy your games there from a PC with a USB cable, or with a file manager app, then
+tap Settings › Library › **Rescan**. If you take the folder off the list, the app does not add it again by itself.
 
 ### How do I remove a folder I added by mistake?
 

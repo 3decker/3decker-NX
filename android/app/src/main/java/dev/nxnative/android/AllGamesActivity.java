@@ -243,8 +243,8 @@ public final class AllGamesActivity extends Activity {
         frame.addView(addButton(), addPlace());
         scan();
         if (saved == null && getIntent().getBooleanExtra(ADD, false)) pickAny();   // Home's Consoles sheet: All consoles › Add games
-        if (saved == null && OtherGames.GBA.equals(start) && Gba.folders(this).isEmpty() && !getIntent().hasExtra(ShortcutLaunch.GONE)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // no folder yet: where the games are
-        if (saved == null && OtherGames.NDS.equals(start) && Nds.folders(this).isEmpty() && !getIntent().hasExtra(ShortcutLaunch.GONE)) Nds.foldersSheet(this, PICK_NDS, this::scan);
+        if (saved == null && OtherGames.GBA.equals(start) && OwnConsoles.none(this, Gba.FOLDERS) && !getIntent().hasExtra(ShortcutLaunch.GONE)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // no folder yet: where the games are
+        if (saved == null && OtherGames.NDS.equals(start) && OwnConsoles.none(this, Nds.FOLDERS) && !getIntent().hasExtra(ShortcutLaunch.GONE)) Nds.foldersSheet(this, PICK_NDS, this::scan);
         if (saved == null && getIntent().getBooleanExtra(OPEN_FOLDERS, false) && folders(start) && !emptyConsole(start)) emulatorSettings(start);   // 3DECKER-NX: Home's Consoles sheet, Games folders
         if (saved == null && getIntent().hasExtra(ShortcutLaunch.GONE)) shortcutGone(getIntent().getStringExtra(ShortcutLaunch.GONE), getIntent().getStringExtra(ShortcutLaunch.GONE_WHY));
     }
@@ -885,7 +885,7 @@ public final class AllGamesActivity extends Activity {
     static void openFolders(Activity a, String console) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console).putExtra(OPEN_FOLDERS, true)); }
 
     /** The two consoles whose folders sheet opens by itself while they have no folder (onCreate) */
-    private boolean emptyConsole(String k) { return OtherGames.GBA.equals(k) && Gba.folders(this).isEmpty() || OtherGames.NDS.equals(k) && Nds.folders(this).isEmpty(); }
+    private boolean emptyConsole(String k) { return OtherGames.GBA.equals(k) && OwnConsoles.none(this, Gba.FOLDERS) || OtherGames.NDS.equals(k) && OwnConsoles.none(this, Nds.FOLDERS); }
 
     static void openConsole(Activity a, String console) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console)); }
 
