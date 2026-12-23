@@ -69,6 +69,9 @@ def payoff(gap):   # the Gaps order: open gaps, then blocked, kept and unreviewe
 
 # The host's build-keyed rows: (table, the start of the row's label ('' = any), main build ('' = any), entry); the first that fits classifies a row
 HOST_BINDING = [
+    ('k_heap_create', '', 'aee6dccc06d9c05b42061e2019123a61', {'what': 'New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT)', 'now': 'build', 'goal': 'engine', 'purpose': 'memory',
+     'why': "sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr)",
+     'blocked': 'one build on hand; ExpHeap::create could be found by function fingerprint in every sead game'}),
     # 3DECKER-NX: the widescreen callbacks ported from Polar (dm/host/android/unravel_wide.c, ysx_wide.c, ol2_wide.c), its entries
     ('', '', 'f04d4fe8bf580369c4a44a810645ece7', {'what': 'Unravel Two camera aspect callback in main 1.0.1', 'now': 'build', 'goal': 'game', 'purpose': 'rendering',
      'why': "PhyreEngine's projection builder (main+0x2ac2c0, aspect in s0) and the camera aspect stores (the persistent camera apply at main+0x2abe9c, m_aspect at +0x130; three stack cameras storing s8 to struct+0x130 at main+0x2ad168/+0x2e19d8/+0x2d9a74) are this build's addresses; the aspect getter (main+0x209c40) and the screen-size fitter on it (main+0x391cd0) stay ungated, so only the projections widen (Hor+)",
@@ -336,6 +339,9 @@ OPTION_LEDGER = [   # (title ID, row, entry)
     ('0100EA80032EA000', 'DM_A32_HEAP_FIT', {'class': 'repair', 'what': "DM_A32_HEAP_FIT=1 for this game (a32_host_app.c heap_cap): while the 32-bit heap region is below 1,696 MB, sead's SoundHeap (224 MB at the least) and then CourseCacheMgr (24 MB at the least) are made smaller by what it lacks of 1,760 MB, and failed allocations are logged",
      'why': "3DECKER-NX, recommend any (reports 260, 286, 313, 321, 322): Android 13 on the AYN Thor and the MANGMI Pocket Max leaves 1,536-1,580 MB below 4 GB (the runtime's JIT caches right below the free range) and the game needs more than 1,632 MB; Galaxy Z Fold6 2026-12-22 with a 1,568 MB region and SoundHeap at 224 MB: no crash, 60 fps, 3 min",
      'retire': "a game process with 2 GB free below 4 GB (one not forked from the zygote), or the game's fixed heaps sized from what it is given"}),
+    ('0100EA80032EA000', 'DM_VK_GIVEBACK_ATOMIC', {'class': 'repair', 'what': "DM_VK_GIVEBACK_ATOMIC=1 for this game (vka_mem.c unplace, vka_gbmove.h): a finalized pool's pages move into place with their bytes (mremap) instead of zero pages mapped over the range and the bytes copied back",
+     'why': "3DECKER-NX, recommend any: the suspect of rare crashes when a level ends, as in Mario Kart 8 Deluxe: another thread could read the range as zeros between the zero map and the copy. The crash itself was not reproduced here",
+     'retire': "the atomic give-back becomes every game's default (no measurable cost elsewhere); then the switch's default turns on and the option and recommend rows go"}),
     ('0100152000022000', 'DM_VK_GIVEBACK_ATOMIC', {'class': 'repair', 'what': "DM_VK_GIVEBACK_ATOMIC=1 for this game (vka_mem.c unplace, vka_gbmove.h): a finalized pool's pages move into place with their bytes (mremap) instead of zero pages mapped over the range and the bytes copied back",
      'why': "3DECKER-NX, recommend any: the suspect of the rare crash while a course loads (reports #133): another thread could read the range as zeros between the zero map and the copy. Fold6 (Adreno 750) 2026-12-21: 20 min, 12,384 give-backs all moved, 60 fps, no crash; the crash itself was never reproduced",
      'retire': "the atomic give-back becomes every game's default (no measurable cost elsewhere); then the switch's default turns on and the option and recommend rows go"}),

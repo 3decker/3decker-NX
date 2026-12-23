@@ -67,7 +67,7 @@ class Source(unittest.TestCase):
 
     def test_game_finder_button(self):
         g = (J / 'GameFinder.java').read_text(encoding='utf-8')
-        self.assertIn('OtherEmuReport.open(a, find.getText().toString())', g)
+        self.assertIn('OtherEmuReport.open((MainActivity) a, find.getText().toString())', g)
 
     def test_picker_and_pictures(self):
         self.assertIn('Intent.EXTRA_ALLOW_MULTIPLE, true', self.ui)
