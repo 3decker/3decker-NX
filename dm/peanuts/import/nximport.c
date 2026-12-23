@@ -196,7 +196,13 @@ static NxNca *job_nca(Job *j, const NxTitle *t, const char *id, const uint8_t sh
         if (nx_nca_open(n, c, e)) return NULL;
     }
     // PEANUTS fix (AUDIT #1): nx_nca_open can succeed with key_ok 0 (no titlekey/area key: key_why says why); it still opened the NCA's sections, so they must be closed here too
-    if (!n->key_ok) { nx_err("%s in %s: %s", nm, c->path, n->key_why); nx_nca_close(n); nx_ncz_close(z); return NULL; }
+    // The message starts with the container's name, which the app's card names to the player (dev.peanuts.build.Compressed), and a personalized ticket is said as
+    // one: "no ticket" sent the player looking for a ticket the file has
+    if (!n->key_ok) {
+        nx_err("%s: %s: %s", leaf_of(c->path), nm, n->has_rights && c->personal && !strncmp(n->key_why, "no ticket", 9)
+               ? "its ticket is personalized (its title key is wrapped for one console), which cannot be read" : n->key_why);
+        nx_nca_close(n); nx_ncz_close(z); return NULL;
+    }
     if (!z && nca_checks(n, t, e)) goto fail;
     if (z) {
         uint8_t got[32];

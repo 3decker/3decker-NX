@@ -443,7 +443,7 @@ public final class Job {
      *  across the user's Retry, unlike a step's "starts": BuildMemory halves the build's workers for each */
     synchronized int memLevel() { return o.optInt("mem_level", 0); }
 
-    synchronized void memLevelUp() { try { o.put("mem_level", memLevel() + 1); } catch (JSONException e) { throw new IllegalStateException(e); } }
+    public synchronized void memLevelUp() { try { o.put("mem_level", memLevel() + 1); } catch (JSONException e) { throw new IllegalStateException(e); } }
 
     synchronized void endedAll() { for (String s : STEPS) ended(s); }
 

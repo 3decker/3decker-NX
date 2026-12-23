@@ -79,6 +79,14 @@ public final class ShaderLibsJvmTest {
                 System.out.println("selection " + (k == null ? "none" : String.join(",", k)));
                 break;
             }
+            case "same": {   // 3DECKER-NX: two tables a row at a time (report #423)
+                try {
+                    System.out.println("same " + ShaderLibs.sameRows(new File(a[1]), new File(a[2])));
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException(e);
+                }
+                break;
+            }
             case "absent": {
                 List<String> k;
                 try {

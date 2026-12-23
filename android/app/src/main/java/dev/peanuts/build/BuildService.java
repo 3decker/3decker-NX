@@ -152,6 +152,8 @@ public final class BuildService extends Service {
                 wakeWait();
             }
             if (id != 0) {   // a game runs: it stops between steps
+                String from = intent.getStringExtra("from");   // 3DECKER-NX (report #353): two builds ended as cancelled within 3 s, and the log did not say who asked
+                log("stop asked: " + action.substring(action.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) + " (from " + (from == null ? "the notification" : from) + ")");
                 cancelled = true;
                 Importer.cancel(true);   // an import stops within a second (issue #149; it used to run to its end first)
                 Prepare p = prepare;
@@ -975,7 +977,7 @@ public final class BuildService extends Service {
                     throw new CompressedDumpFallback(why);
                 }
                 if (BuildWatch.full(why)) throw new BuildListener.Failure("Not enough free space to extract " + name + "'s code. Free up some space, then tap Retry.\n" + why, BuildListener.OUT_OF_SPACE);
-                throw new IOException("Direct NSP/XCI setup failed: " + why);
+                throw importFailure(rc, why, true, "", "");
             }
             if (r.update != null) {
                 try {
@@ -995,6 +997,22 @@ public final class BuildService extends Service {
             iw.done();
             watch.interrupt();
         }
+    }
+
+    /**
+     * What the importer's error (why, its code rc) means for the player, the same for a .nup and for playing the NSP/XCI directly: a damaged or unreadable file,
+     * another game's update, a key that is not there; else that it stopped, with the importer's own words as the card's Details. kept: what became of the old
+     * game file, added to a known cause; keptElse: to the unknown one
+     */
+    private BuildListener.Failure importFailure(int rc, String why, boolean unchanged, String kept, String keptElse) {
+        String damaged = Compressed.failure(why, name, unchanged);
+        if (damaged != null) return new BuildListener.Failure(damaged + kept, BuildListener.FILE_DAMAGED);
+        String other = Compressed.otherGame(why, name);   // PEANUTS (report #228): another game's update picked
+        if (other != null) return new BuildListener.Failure(other + kept, BuildListener.OTHER);
+        String missingKey = Compressed.keys(why, name, unchanged);
+        if (missingKey != null) return new BuildListener.Failure(missingKey + kept, BuildListener.OTHER);
+        return new BuildListener.Failure("The import stopped." + keptElse + " " + Prepare.RETRY_SHARE + "\n" + (why.isEmpty() ? "The importer gave no reason (code " + rc + ")." : why),
+                BuildListener.OTHER);
     }
 
     /**
@@ -1103,16 +1121,11 @@ public final class BuildService extends Service {
             }
             if (rc != 0) { tmp.delete();
                 deleteUnpacked(tmp);
-                String why = Importer.lastError(), damaged = Compressed.failure(why, name, !deleted);
+                String why = Importer.lastError();
                 log("import: the importer returned " + rc + ": " + why + " (after " + (System.currentTimeMillis() - importStart) / 1000 + " s)");
                 if (BuildWatch.full(why)) throw new BuildListener.Failure("The storage filled up while " + name + " was imported, so the import was stopped." + (again ? kept : " What it had written was deleted.")
                         + " Free up some space, then tap Retry.\n" + why, BuildListener.OUT_OF_SPACE);
-                if (damaged != null) throw new BuildListener.Failure(damaged + (deleted ? kept : ""), BuildListener.FILE_DAMAGED);
-                String other = Compressed.otherGame(why, name);   // PEANUTS (report #228): another game's update picked
-                if (other != null) throw new BuildListener.Failure(other + (deleted ? kept : ""), BuildListener.OTHER);
-                String missingKey = Compressed.keys(why, name, !deleted);
-                if (missingKey != null) throw new BuildListener.Failure(missingKey + (deleted ? kept : ""), BuildListener.OTHER);
-                throw new IOException("The import stopped." + (again ? kept : "") + " " + Prepare.RETRY_SHARE);
+                throw importFailure(rc, why, !deleted, deleted ? kept : "", again ? kept : "");
             }
             // A pack made from the file this import replaces (Import again, or inputs newer than the .nup) was made from other game files: marked before the
             // new file takes the old one's place, so no moment has the new file with a pack that counts as up to date (PackNote, Prepare.run0)

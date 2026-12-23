@@ -130,8 +130,28 @@ public final class PackService extends Service {
         @Override public void onReceive(Context c, Intent i) { battery(i); policy(); }
     };
 
+    private static volatile PackService current;   // the service of this process, for logCrashes
+    private static boolean logsCrashes;   // main thread only
+
+    /** 3DECKER-NX: an exception on another thread than the job's (work catches that one's) ends this process: its trace goes to the step's log first, once per process */
+    private static void logCrashes() {
+        if (logsCrashes) return;
+        logsCrashes = true;
+        final Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try {
+                PackService p = current;
+                if (p != null) p.stepLog(p.job, "the build's process crashed in the thread " + t.getName() + ": " + trace(e));
+            } catch (Throwable x) { /* nothing more can be written */ }
+            if (before != null) before.uncaughtException(t, e);
+            else Process.killProcess(Process.myPid());
+        });
+    }
+
     @Override public void onCreate() {
         super.onCreate();
+        current = this;
+        logCrashes();
         nm = getSystemService(NotificationManager.class);
         pm = getSystemService(PowerManager.class);
         NotificationChannel ch = new NotificationChannel(CHANNEL, "Building a game", NotificationManager.IMPORTANCE_LOW);   // PEANUTS: build text in the player's words (0.1.8)
@@ -813,6 +833,14 @@ public final class PackService extends Service {
             Log.e(TAG, "job", e);
             j.fail(PrepareText.crashed(Job.STEP_TEXT[j.current()], String.valueOf(e)));
             save(j, true);
+        } catch (Error e) {
+            // uncaught, an OutOfMemoryError or a missing native method ended this process: the build waited for it for minutes, said "it crashed", and every
+            // Resume ended the same way with nothing in any log (reports #423, #424). Its trace goes to the step's log, which a report carries
+            boolean oom = e instanceof OutOfMemoryError;
+            Log.e(TAG, "job", oom ? null : e);
+            stepLog(j, "stopped by an error in the app: " + trace(e));
+            j.fail(oom ? PrepareText.appMemory(stepText(j), String.valueOf(e)) : PrepareText.crashed(stepText(j), String.valueOf(e)));
+            save(j, true);
         } finally {
             stopBeside(j);   // PEANUTS: a job that stopped, paused or failed before the pack does not leave the rewrite running
             if (caches != null) caches.close();   // PEANUTS
@@ -820,6 +848,16 @@ public final class PackService extends Service {
             Thread self = Thread.currentThread();   // PEANUTS: the post names the worker that ended (finished)
             main.post(() -> finished(self));
         }
+    }
+
+    private static String stepText(Job j) { return Job.STEP_TEXT[Math.max(0, j.current())]; }
+
+    /** An error and its first frames, a line each */
+    static String trace(Throwable e) {
+        StringBuilder b = new StringBuilder(String.valueOf(e));
+        StackTraceElement[] st = e.getStackTrace();
+        for (int i = 0; i < st.length && i < 12; i++) b.append("\n  at ").append(st[i]);
+        return b.toString();
     }
 
     private void finished(Thread w) {   // PEANUTS: w, the worker whose end this is
@@ -1581,18 +1619,12 @@ public final class PackService extends Service {
      * null when the split found the shaders the app's profile lists (its shader_map.tsv byte for byte, as a Mac split of the same dump does), else what to do.
      * vk_android_build.py builds the keys of the profile's map from the split's package: another map means a dump with other shaders (modified, or incomplete).
      */
-    private static java.util.List<String> tableRows(byte[] b) {   // PEANUTS: a table's rows without its comment lines
-        java.util.List<String> out = new java.util.ArrayList<>();
-        for (String l : new String(b, StandardCharsets.UTF_8).split("\n")) if (!l.startsWith("#")) out.add(l);
-        return out;
-    }
-
     private String splitMatchesProfile(Job j, File split) {
         if (engine.simulated()) return null;
         File have = new File(split, "shader_map.tsv");
         try {
             File want = new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv");
-            if (tableRows(Files.readAllBytes(want.toPath())).equals(tableRows(Files.readAllBytes(have.toPath())))) return null;   // PEANUTS: without the comment lines (shader_split.py tables_data, upstream's since Banana Native v0.3.22; table_rows before: the header prose changed with the tool's wording on 2026-10-28, and 86 profiles carry the older prose)
+            if (ShaderLibs.sameRows(want, have)) return null;   // PEANUTS: without the comment lines (shader_split.py tables_data, upstream's since Banana Native v0.3.22; table_rows before: the header prose changed with the tool's wording on 2026-10-28, and 86 profiles carry the older prose)
             if (ShaderLibs.absentOptional(want.getParentFile(), have, j.version()) != null) return null;   // a registered build that lacks only the profile's optional shaders (the shaders step leaves them out); PEANUTS: j.version(): or only what another listed version of the game has, checked before any message below
             if (dev.peanuts.build.RuntimeShaderMap.missingRuntime(want, have) != null) return null;   // PEANUTS: boot-generated shaders are completed by Build, not missing DLC
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {

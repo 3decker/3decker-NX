@@ -44,6 +44,10 @@ public final class BuildWatch {
     static final long BUSY_HANG_MS = 3 * 60 * 60 * 1000L;
     /** The packer's process ended and the job has not changed for this long: it is not coming back for this run */
     static final long PACKER_BACK_MS = 5 * 60 * 1000L;
+    /** The same when Android's record says the process crashed: its restart comes within seconds. A start later than that finds the job paused and runs nothing */
+    static final long CRASH_BACK_MS = 60_000;
+    /** The same when it crashed twice in this run: after a second crash within a minute Android starts it no more (over GONE_GRACE_MS, for its last save) */
+    static final long CRASHED_TWICE_BACK_MS = 20_000;
     /** A change seen this soon after the packer's process went is still its own: its last message and its last save are read in the poll after it went */
     static final long GONE_GRACE_MS = 15_000;
     /** The packer is not running the job and it has not changed for this long: stalled */
@@ -131,7 +135,10 @@ public final class BuildWatch {
          * that went is kept when Android binds a new one: a new one runs no job, and a job that goes on changes. A change within GONE_GRACE_MS of it is the
          * old process's last word, read a poll later (found on a Thor: two crashes within a minute fell to the stall rule after 10 minutes)
          */
-        int verdict(long now, boolean running, long goneAt) {
+        int verdict(long now, boolean running, long goneAt) { return verdict(now, running, goneAt, backMs); }
+
+        /** The same with the time a process that went has to come back ({@link BuildWatch#backMs}) */
+        int verdict(long now, boolean running, long goneAt, long backMs) {
             if (goneAt > 0 && !running && changedAt <= goneAt + GONE_GRACE_MS && now - goneAt > backMs) return GONE;
             if (running && now - changedAt > hangMs && (now - cpuAt > hangMs || now - changedAt > busyMs)) return HANG;
             if (!running && now - changedAt > stallMs) return STALL;
@@ -339,6 +346,12 @@ public final class BuildWatch {
                 }
             }
         }
+    }
+
+    /** How long to wait for a packer that went, by Android's record of its ends in this run: the newest one's reason (0: no record), and how many were crashes */
+    static long backMs(int reason, int crashes) {
+        if (reason != CRASH && reason != CRASH_NATIVE) return PACKER_BACK_MS;
+        return crashes > 1 ? CRASHED_TWICE_BACK_MS : CRASH_BACK_MS;
     }
 
     /** A process's end in the player's words ("it crashed"), "" when Android's record says nothing a player can use */

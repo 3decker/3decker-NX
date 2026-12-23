@@ -84,6 +84,11 @@ public final class ExitWatch {
         if (owned) append(recordFile, "log=" + log.getName() + "\n");
     }
 
+    /** 3DECKER-NX: whether the packer's process ended for memory (ExitNotice.reducePackWorkers): the build then goes on with fewer workers. abort: its tombstone's abort message */
+    public static boolean packMemoryEnd(int reason, int status, String abort) {
+        return android.os.Build.VERSION.SDK_INT >= 30 && ExitNotice.reducePackWorkers(reason, status, ActivityManager.isLowMemoryKillReportSupported(), abort);
+    }
+
     /** The player stopped the game (Stop, Back at a start that cannot go on): no notice */
     public static void stopped() { if (owned && recordFile != null) append(recordFile, "state=stopped\n"); }
 

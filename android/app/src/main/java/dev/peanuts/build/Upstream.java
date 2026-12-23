@@ -274,6 +274,8 @@ final class Upstream {
     }
     static String jobState(Object job) { return str(((Job) job).state()); }
     /** Job.state(state, reason, error): a new state of the job (saved by jobSave) */
+    static void jobMemLevelUp(Object job) { ((Job) job).memLevelUp(); }
+
     static void jobState(Object job, String state, String reason, String error) { ((Job) job).state(state, reason, error); }
     static String jobReason(Object job) { return str(((Job) job).reason()); }
     static String jobName(Object job) { return str(((Job) job).name()); }

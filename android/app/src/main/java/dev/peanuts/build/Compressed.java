@@ -75,6 +75,14 @@ public final class Compressed {
                     + " It does not begin as an NSP, XCI or NCA file does: it may be another kind of file with a game's name, or a download that has not finished."
                     + " Copy the file from your own dump again, then build the game again.";
         }
+        // 3DECKER-NX (report #470): the game's code in this file is encrypted with a title key the file does not bring (nx_nca.c key_why; its meta NCA, which has none,
+        // reads fine, so the library shows the file as good). The card said "The import stopped. Tap Retry", and Retry stops the same way
+        if (m.contains("no ticket for its rights id"))
+            return fileIn(message, "A game file") + " has no ticket, so " + game + " was not imported." + same + " The ticket holds the key that opens the game's code, and"
+                    + " your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.";
+        if (m.contains("ticket is personalized"))
+            return fileIn(message, "A game file") + " has a ticket made for one console only, so " + game + " was not imported." + same + " The app cannot read that kind of"
+                    + " ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.";
         boolean compressed = m.contains(".ncz") || m.contains(".nsz") || m.contains(".xcz") || m.contains("compressed");
         // an uncompressed game file whose bytes do not match the checksums its own hash layers hold ("<file>: the update v<n> is damaged: <why>", issue #561):
         // the same file stops the same way at every Retry

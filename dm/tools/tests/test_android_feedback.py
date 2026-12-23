@@ -73,6 +73,11 @@ class Reports(unittest.TestCase):
         out = dict(self.run_java())
         self.assertEqual(out['steplog'], ' '.join(['true'] * 14))
         self.assertEqual(out['stepnone'], 'true true true')
+        self.assertEqual(out['stepcrash'], ' '.join(['true'] * 5))
+
+    def test_the_importers_reason_stays(self):
+        """Report #470: the line that says why an import stopped was taken for a key's, as it names an NCA (32 hex digits) and title.keys"""
+        self.assertEqual(dict(self.run_java())['ncaline'], ' '.join(['true'] * 5))
 
 
 class StaticWiring(unittest.TestCase):

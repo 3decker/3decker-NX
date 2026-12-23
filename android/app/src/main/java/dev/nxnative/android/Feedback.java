@@ -57,6 +57,8 @@ final class Feedback {
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
 
     private static final Pattern HEX32 = Pattern.compile("[0-9a-fA-F]{32,}");
+    /** 3DECKER-NX: an NCA's file name: 32 hex digits that are its content's hash, no secret, beside words as "ticket" and "title.keys" in the importer's errors */
+    private static final Pattern NCA_NAME = Pattern.compile("(?i)(?<![0-9a-f])[0-9a-f]{32}(?:\\.cnmt)?\\.nc[az]\\b");
     private static final Pattern KEYWORD = Pattern.compile("(?i)key|title|master|prod|common|aes|kek|rights");
 
     /** The part of a game's log a report carries: its first LOG_HEAD lines and its last LOG_TAIL, each line cleaned as Share log's digest is (no keys,
@@ -67,6 +69,9 @@ final class Feedback {
     /** 3DECKER-NX: as logExcerpt, within max characters (a smaller one when the Worker refused the first as too big; the crash header still kept) */
     static String logExcerpt(java.io.File log, int LOG_MAX) {
         if (log == null || !log.isFile()) return null;
+        // 3DECKER-NX (reports #316, #339): a Switch 2 game's preparation has no build log: its step's own log is what the report gets
+        java.util.regex.Matcher own = STEP_LOG.matcher(log.getName());
+        if (own.matches() && log.getParentFile() != null && log.getParentFile().getName().equals("logs")) return stepEnd(log, own.group(1), LOG_MAX);
         // 3DECKER-NX (report #217): a build log whose newest run failed at a step carries the end of that step's own log (its traceback), which the summary
         // log has not: the summary's excerpt gets the room that is left
         String step = BUILD_LOG.matcher(log.getName()).matches() ? stepLog(log, Math.min(STEP_MAX, LOG_MAX / 3)) : null;
@@ -81,7 +86,9 @@ final class Feedback {
     private static final Pattern BUILD_LOG = Pattern.compile("[0-9A-Fa-f]{16}(?:\\.1)?\\.log");
     /** Prepare's lines: the job's file (job.json; its logs/&lt;step&gt;.log beside it) and the step it failed at */
     private static final Pattern JOB_LINE = Pattern.compile("prepare: job (.+?) \\((?:new|resumed[^)]*)\\), pack ");
-    private static final Pattern FAILED_AT = Pattern.compile("prepare: the job failed at (\\w+)");
+    private static final Pattern FAILED_AT = Pattern.compile("prepare: the (?:job failed|packer's process ended) at (\\w+)");
+    /** The log of one step of a job (&lt;job folder&gt;/logs/&lt;step&gt;.log) */
+    private static final Pattern STEP_LOG = Pattern.compile("(identify|rewrite|split|shaders|pack)\\.log");
     private static final Pattern TRACEBACK = Pattern.compile("Traceback \\(most recent call last\\):");
     /** A traceback's frame: its file's folders go (its name stays: it says which tool), so no folder of the phone is sent */
     private static final Pattern PY_FRAME = Pattern.compile("File \"[^\"]*[/\\\\]([^\"/\\\\]+)\"");
@@ -104,7 +111,11 @@ final class Feedback {
         if (job == null || step == null) return null;
         java.io.File dir = new java.io.File(job).getParentFile();
         java.io.File sl = dir == null ? null : new java.io.File(new java.io.File(dir, "logs"), step + ".log");
-        if (sl == null || !sl.isFile()) return null;
+        return sl == null || !sl.isFile() ? null : stepEnd(sl, step, max);
+    }
+
+    /** The end of a step's log, with its last traceback, within max characters; null when there is nothing in it */
+    private static String stepEnd(java.io.File sl, String step, int max) {
         String t = tailText(sl, 512 << 10);
         if (t.isEmpty()) return null;
         java.util.List<String> lines = new java.util.ArrayList<>(java.util.Arrays.asList(t.split("\r?\n", -1)));
@@ -313,6 +324,9 @@ final class Feedback {
     }
 
     private static void clean(String l, StringBuilder out) {
+        // 3DECKER-NX (report #470): the line that says why an import stopped names an NCA and a key by its name, and was left out whole as a key's line: 14 tries in
+        // the report and not one reason. The NCA's name goes first; a line with a key's value still goes
+        l = NCA_NAME.matcher(l).replaceAll("<nca>");
         if (LOG_DROP.matcher(l).find() || (HEX32.matcher(l).find() && KEYWORD.matcher(l).find())) return;   // a key's line (as LogDigest.keyLike) is never sent
         String c = HEX32.matcher(scrub(l, 500)).replaceAll("<hex>");   // whole paths first (spaces and all), then long hex
         // An environment line's value that held a path is sent as <path> alone: a path with spaces (a folder named by the player) ends the PATH match at its first space
