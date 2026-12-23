@@ -5465,3 +5465,5 @@ Switch 2 games are not available on this GPU.	Os jogos de Switch 2 não estão d
 Mali or PowerVR	Mali ou PowerVR
 Fit in 32-bit memory	Ajustar à memória de 32 bits
 On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	Em celulares cujo Android deixa menos de 1,7 GB de memória de 32 bits (AYN Thor, MANGMI Pocket Max), diminui a memória do som para que o jogo possa abrir. Não faz nada em outros celulares. Reinicie o jogo para aplicar.
+Fewer memory maps	Menos mapas de memória
+Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	Mantém a memória do jogo em uma só peça para que as partidas longas não batam no limite de mapas de memória do sistema. Não testado. Reinicie o jogo para aplicar.

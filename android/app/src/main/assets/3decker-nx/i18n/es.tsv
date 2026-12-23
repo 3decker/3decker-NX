@@ -5348,3 +5348,5 @@ The Mali APK (3decker-nx-mali on the release page) is made for Mali and PowerVR 
 Mali or PowerVR	Mali o PowerVR
 Fit in 32-bit memory	Ajustar a la memoria de 32 bits
 On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	En teléfonos cuyo Android deja menos de 1,7 GB de memoria de 32 bits (AYN Thor, MANGMI Pocket Max), achica la memoria del sonido para que el juego pueda arrancar. No hace nada en otros teléfonos. Reinicia el juego para aplicarlo.
+Fewer memory maps	Menos mapas de memoria
+Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	Mantiene la memoria del juego de una pieza para que las partidas largas no choquen con el límite de mapas de memoria del sistema. Sin probar. Reinicia el juego para aplicarlo.

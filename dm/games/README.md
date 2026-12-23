@@ -451,10 +451,95 @@ One row per profile; the notes are each profile's `README.md`.
 | [Re:ZERO -Starting Life in Another World- The Prophecy of the Throne](0100D800117F4000/README.md) | `0100D800117F4000` | 1.0.2 | 9.5.0 | The Forge renderer; profile from Polar (a Banana Native fork), untested here | Vulkan |
 | [Outlast 2](0100DE70085E8000/README.md) | `0100DE70085E8000` | 1.0.0 (base) | 4.4.1 | Unreal Engine 3 (Red Barrels), Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Unravel Two](0100E5D00CC0C000/README.md) | `0100E5D00CC0C000` | 1.0.1 (base) | 6.4.0 | PhyreEngine, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Graveyard Keeper 2](0100005027A18000/README.md) | `0100005027A18000` | 1.0.4 | 21.4.4 | Unity 6000.3.9f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Pixel Puzzle Makeout League](010000E00E612000/README.md) | `010000E00E612000` | 1.0.3 | 10 | Unity 2018.4.27f1; profile from nx2android, untested here | NVN |
+| [Voxelgram](0100082010A4E000/README.md) | `0100082010A4E000` | 2.1.11 | 18 | Unity 2022.3; profile from nx2android, untested here | NVN |
+| [Piczle Cross Adventure](01000EE010B40000/README.md) | `01000EE010B40000` | 1.0.1 | 8 | Unreal Engine 4; profile from nx2android, untested here | NVN |
+| [PICROSS LORD OF THE NAZARICK](010012100E8DC000/README.md) | `010012100E8DC000` | 1.0.0 | 6 | Jupiter's own engine; profile from nx2android, untested here | NVN |
+| [PICROSS S SNK CLASSICS & NEOGEO edition](0100122023706000/README.md) | `0100122023706000` | 1.0.1 | 20 | Jupiter's own engine; profile from nx2android, untested here | NVN |
+| [OCTOPATH TRAVELER 0 (Asian version)](01001300232F4000/README.md) | `01001300232F4000` | 1.0.4, 1.0.5 | 19.0.0 | Unreal Engine 5; profile from nx2android, untested here | NVN |
+| [Piczle Cross: Rune Factory](0100147020984000/README.md) | `0100147020984000` | 1.04 | 16 | Unreal Engine; profile from nx2android, untested here | NVN |
+| [PICROSS S NAMCO LEGENDARY edition](010015101DEF8000/README.md) | `010015101DEF8000` | 1.0.2 | 16 | Unity; profile from nx2android, untested here | NVN |
+| [Five Nights at Freddy's: Into the Pit](010015F01C8EC000/README.md) | `010015F01C8EC000` | 1.0.15 | 18 | Unity; profile from nx2android, untested here | NVN |
+| [Grand Theft Auto: Vice City – The Definitive Edition](0100182014022000/README.md) | `0100182014022000` | 1.0.8 | 10.4.1 | Unreal Engine 4; profile from nx2android, untested here | NVN |
+| [My Nonogram Waifu: Forbidden Love](010019801C616000/README.md) | `010019801C616000` | 1.0 | 15 | Unity; profile from nx2android, untested here | NVN |
+| [Piczle Puzzle & Watch Collection](01001A30155B6000/README.md) | `01001A30155B6000` | 1.01 | 10 | Unreal Engine; profile from nx2android, untested here | NVN |
+| [Toy Story 3 Complete Edition](01001DC025BC4000/README.md) | `01001DC025BC4000` | 1.0.3 | 21.4.4 | Digital Eclipse's Octane; profile from nx2android, untested here | NVN |
+| [Piczle Colors](010029600CD44000/README.md) | `010029600CD44000` | 1.1.0 | 5 | Unreal Engine 4; profile from nx2android, untested here | NVN |
+| [PICROSS S Doraemon & F Characters edition](01002B901FA74000/README.md) | `01002B901FA74000` | 1.0.0 | 18 | Jupiter's own engine; profile from nx2android, untested here | NVN |
+| [Rune Factory 5](01002F7013224000/README.md) | `01002F7013224000` | 1.0.2 | 10.4.1 | Unity 2019.4.17f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Urban Jungle](0100304027592000/README.md) | `0100304027592000` | 1.0.1 | 20.5.19 | Unity 6000.0.59f2 IL2CPP; profile from nx2android, untested here | NVN |
+| [Five Nights at Freddy's: Help Wanted 2](010032F01F7CC000/README.md) | `010032F01F7CC000` | 0.3 | 17 | Unreal Engine; profile from nx2android, untested here | NVN |
+| [UNDER NIGHT IN-BIRTH Exe:Late(cl-r)](010038C00EC34000/README.md) | `010038C00EC34000` | 1.0.3 | 6.4.2 | engine not recorded; profile from nx2android, untested here | NVN |
+| [MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.1](010038E016264000/README.md) | `010038E016264000` | 1.0.2 | 13.3.5 | engine not recorded; profile from nx2android, untested here | NVN |
+| [MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.2](0100734016266000/README.md) | `0100734016266000` | 1.0.3 | 13.3.5 | engine not recorded; profile from nx2android, untested here | NVN |
 | [Fate/Samurai Remnant](01003AE01AA76000/README.md) | `01003AE01AA76000` | 1.3.2 | 15 | Koei Tecmo's KTGL; profile from nx2android, untested here | NVN |
+| [Rune Factory: Guardians of Azuma](01003AF0200B0000/README.md) | `01003AF0200B0000` | 1.1.4 | 18 | Unreal Engine; profile from nx2android, untested here | NVN |
+| [Picross™ : Juufuutei Raden™'s Guide for Pixel Museum](01003D2020ABA000/README.md) | `01003D2020ABA000` | 1.0.3 | 18 | Jupiter's own engine; profile from nx2android, untested here | NVN |
+| [Piczle Cross: Story of Seasons](01003F201C5BA000/README.md) | `01003F201C5BA000` | 1.021 | 15 | Unreal Engine; profile from nx2android, untested here | NVN |
+| [Tales of Berseria Remastered (Asian version)](01003FD01F22E000/README.md) | `01003FD01F22E000` | 1.0.5 | 19.3.11 | Unity 2022.3.62f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Tales of Berseria Remastered](0100C2801F22C000/README.md) | `0100C2801F22C000` | 1.0.5 | 19.3.11 | Unity 2022.3.62f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [South Park™: The Stick Of Truth™](010043600B6A6000/README.md) | `010043600B6A6000` | 1.0.0 | 4.5.0 | Obsidian's Onyx; profile from nx2android, untested here | NVN |
+| [PictoQuest](010043B00E1CE000/README.md) | `010043B00E1CE000` | 1.0.7c | 7 | Unity; profile from nx2android, untested here | NVN |
+| [Romancing SaGa 2: Revenge of the Seven](010045301B86C000/README.md) | `010045301B86C000` | 1.1.0 | 16 | Unreal Engine 4; profile from nx2android, untested here | NVN |
+| [KEMONO FRIENDS PICROSS](01004B100BDA2000/README.md) | `01004B100BDA2000` | 1.0.0 | 4 | Unity 2017.3; profile from nx2android, untested here | NVN |
+| [PICROSS Records of The Shield Hero](01004C602018A000/README.md) | `01004C602018A000` | 1.0.2 | 17 | Unity; profile from nx2android, untested here | NVN |
+| [Atelier Ryza 2: Lost Legends & the Secret Fairy DX](01004D5023B32000/README.md) | `01004D5023B32000` | 1.1.0 | 18 | Koei Tecmo's KTGL (Gust); profile from nx2android, untested here | NVN |
+| [DRAGON QUEST VII Reimagined (Asian version)](0100505021440000/README.md) | `0100505021440000` | 1.1.0, 1.2.0 | 19.3.1 | Unreal Engine 4.27; profile from nx2android, untested here | NVN |
+| [HARVESTELLA](0100521017B2A000/README.md) | `0100521017B2A000` | 1.0.2 | 13 | Unreal Engine; profile from nx2android, untested here | NVN |
+| [Nonogram Minimal](0100530012364000/README.md) | `0100530012364000` | 1.0.1 | 13 | Unity 2020.3.1f1; profile from nx2android, untested here | NVN |
 | [Atelier Yumia: The Alchemist of Memories & the Envisioned Land](0100544020572000/README.md) | `0100544020572000` | 1.7.0 | 18.3.2 | Koei Tecmo's KTGL (Gust); profile from nx2android, untested here | NVN |
 | [Atelier Yumia: The Alchemist of Memories & the Envisioned Land (Japanese version)](010054A020574000/README.md) | `010054A020574000` | 1.0.1 | 18.3.2 | Koei Tecmo's KTGL (Gust); profile from nx2android, untested here | NVN |
+| [Kingdom Two Crowns](01005EF003FF2000/README.md) | `01005EF003FF2000` | 2.4.3 | 21.4.11 | Unity 6000.0.66f2 IL2CPP; profile from nx2android, untested here | NVN |
+| [Pic-a-Pix Deluxe](01005F900416E000/README.md) | `01005F900416E000` | 1.20 | 4 | Jupiter's own engine; profile from nx2android, untested here | NVN |
+| [Pic-a-Pix Pieces](010065500C980000/README.md) | `010065500C980000` | 1.01 | 6 | Jupiter's own engine; profile from nx2android, untested here | NVN |
+| [Picross -LogiartGrimoire-](010061501E5C4000/README.md) | `010061501E5C4000` | 1.1.0 | 16 | Unity; profile from nx2android, untested here | NVN |
+| [Moving Out 2](010065D018172000/README.md) | `010065D018172000` | 1.3.315 | 14.3.1 | Unity 2021.3.16f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Piczle Lines DX](01006960121A8001/README.md) | `01006960121A8001` | 1.0.0 | 9 | Unreal Engine 4.16; profile from nx2android, untested here | NVN |
+| [Piczle Lines DX 500 More Puzzles!](01006960121A8002/README.md) | `01006960121A8002` | 1.0 | 9 | Unreal Engine 4.16; profile from nx2android, untested here | NVN |
+| [Magical Girl Witch Trials](01006C5027060000/README.md) | `01006C5027060000` | 2.0.1b | 21.4.7 | Unity 6000.0.72f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Unpacking](0100701015846000/README.md) | `0100701015846000` | 2.01 | 13.3.2 | Unity 2019.4.34f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Refunct](01007A800D520000/README.md) | `01007A800D520000` | 11.1 | 6.4.0 | Unreal Engine 4.20; profile from nx2android, untested here | NVN |
+| [NOBUNAGA'S AMBITION: Awakening (Asian version)](01007AB012872000/README.md) | `01007AB012872000` | 1.0.1 | 13.3.2 | Koei Tecmo's KTGL; profile from nx2android, untested here | NVN |
+| [Wife Quest](010082D014B98000/README.md) | `010082D014B98000` | 1.0.2 | 13.3.2 | Unity 2019.4.33f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Piczle Lines 2: Into The Puzzleverse](01008B1019442000/README.md) | `01008B1019442000` | 1.03 | 14 | Unreal Engine; profile from nx2android, untested here | NVN |
+| [Stacklands](01008B701BEE8000/README.md) | `01008B701BEE8000` | 1.4.2.0 | 16.2.4 | Unity 2022.3.4f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Ultra Kaiju Monster Rancher](01008E0019388000/README.md) | `01008E0019388000` | 1.0.1 | 13.3.5 | engine not recorded; profile from nx2android, untested here | NVN |
+| [Five Nights at Freddy's: Security Breach](01009060193C4000/README.md) | `01009060193C4000` | 0.5 | 17 | Unreal Engine 4; profile from nx2android, untested here | NVN |
+| [PICROSS S CAPCOM CLASSICS edition](01009AD023F90000/README.md) | `01009AD023F90000` | 1.0.1 | 20 | Jupiter's own engine; profile from nx2android, untested here | NVN |
+| [Lonely Mountains: Downhill](0100A0C00E0DE000/README.md) | `0100A0C00E0DE000` | 1.0.5 | 9.3.1 | Unity 2018.4.14f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Picture Painting Puzzle 1000!](0100A1A00C5D8000/README.md) | `0100A1A00C5D8000` | 1.0.2 | 4 | Unity 2017.4.0f1; profile from nx2android, untested here | NVN |
+| [Puppy Cross](0100A2B013C4E000/README.md) | `0100A2B013C4E000` | 1.0.2 | 14 | engine not recorded; profile from nx2android, untested here | NVN |
+| [Logic Pic](0100ADE018E72000/README.md) | `0100ADE018E72000` | 1.1 | 13 | Unity; profile from nx2android, untested here | NVN |
+| [Sakuna: Of Rice and Ruin](0100B1400E8FE000/README.md) | `0100B1400E8FE000` | 1.0.9 | 10 | Edelweiss' own engine; profile from nx2android, untested here | NVN |
+| [Hatsune Miku Logic Paint S](0100B4101459A000/README.md) | `0100B4101459A000` | 1.2.3 | 18 | Unity; profile from nx2android, untested here | NVN |
+| [Terminator 2D: NO FATE](0100B51020B68000/README.md) | `0100B51020B68000` | 1.0.4 | 20.5.19 | Unity 6000.0.60f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Graveyard Keeper](0100B6800B5C8000/README.md) | `0100B6800B5C8000` | 1.0.0.4633 | 7.3.2 | Unity 2018.3.6f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [UNDER NIGHT IN-BIRTH II Sys:Celes](0100BD401D18A000/README.md) | `0100BD401D18A000` | 1.42 | 15.3.2 | engine not recorded; profile from nx2android, untested here | NVN |
+| [Kingdom: New Lands](0100BD9004AB6000/README.md) | `0100BD9004AB6000` | 1.3.1b | 3.5.2 | Unity 2017.1.2p1 IL2CPP; profile from nx2android, untested here | NVN |
+| [The World Ends with You -Final Remix-](0100C1500B82E000/README.md) | `0100C1500B82E000` | 1.0.0 | 4.4.1 | Unity 2017.2 IL2CPP; profile from nx2android, untested here | NVN |
+| [Moving Out](0100C4C00E73E000/README.md) | `0100C4C00E73E000` | 1.0.6 | 9.4.1 | Unity 2018.4.21f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Pictooi](0100C8B0153CE000/README.md) | `0100C8B0153CE000` | 1.0 | 10 | Unity 2019.3.15f1; profile from nx2android, untested here | NVN |
+| [Depixtion](0100C9100FAE2000/README.md) | `0100C9100FAE2000` | 1.5 | 10 | Unity 2019.1.5f1; profile from nx2android, untested here | NVN |
+| [Phoenix Wright: Ace Attorney Trilogy](0100CB000A142000/README.md) | `0100CB000A142000` | 1.1.0 | 5.5.0 | Unity 2017.4.8f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [ENDER LILIES: Quietus of the Knights](0100CCF012E9A000/README.md) | `0100CCF012E9A000` | 1.1.5c | 10 | Unreal Engine; profile from nx2android, untested here | NVN |
+| [ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack Bundle (Asian version)](0100CD4012DCA000/README.md) | `0100CD4012DCA000` | 1.1.1 | 10.4.1 | Koei Tecmo's KTGL; profile from nx2android, untested here | NVN |
+| [Football Manager 26 Touch](0100D4A023450000/README.md) | `0100D4A023450000` | 1.0.2 | 20.5.14 | engine not recorded; profile from nx2android, untested here | NVN |
+| [Kubits Gallery](0100D5701E874000/README.md) | `0100D5701E874000` | 1.1.0 | 17 | Unity; profile from nx2android, untested here | NVN |
+| [Picross S+](0100D7B01AE58000/README.md) | `0100D7B01AE58000` | 1.0.1 | 16 | engine not recorded; profile from nx2android, untested here | NVN |
+| [NONO ADVENTURE](0100DC201AB0C000/README.md) | `0100DC201AB0C000` | 1.0 | 14 | Unity 2021.3.3f1; profile from nx2android, untested here | NVN |
+| [Rune Factory 3 Special](0100E000191B4000/README.md) | `0100E000191B4000` | 1.0.4 | 14.3 | Unity 2020.3 IL2CPP; profile from nx2android, untested here | NVN |
+| [Squeakross: Home Squeak Home](0100E1D01EB2E000/README.md) | `0100E1D01EB2E000` | 1.2 | 18 | Unity; profile from nx2android, untested here | NVN |
+| [TRIALS of MANA (Korean version)](0100E2D00FE90000/README.md) | `0100E2D00FE90000` | 1.1.1 | 8.2.0 | Unreal Engine 4; profile from nx2android, untested here | NVN |
+| [ASTRONEER](0100E63013E60000/README.md) | `0100E63013E60000` | 1.45.1.0 | 11.4.3 | Unreal Engine 4; profile from nx2android, untested here | NVN |
+| [Library Of Ruina](0100E7A019246000/README.md) | `0100E7A019246000` | 1.03 | 15.3.2 | Unity 2021.3.19f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [STAR OCEAN First Departure R](0100EBF00E702000/README.md) | `0100EBF00E702000` | 1.0.0 | 8.2.1 | engine not recorded; profile from nx2android, untested here | NVN |
+| [SUPER ROBOT WARS 30 (Korean version)](0100ECB0129BE000/README.md) | `0100ECB0129BE000` | 1.2.3 | 11.4.3 | engine not recorded; profile from nx2android, untested here | NVN |
+| [BLAZBLUE CENTRALFICTION Special Edition](0100EE800C93E000/README.md) | `0100EE800C93E000` | 1.0.1 | 5.5.0 | engine not recorded; profile from nx2android, untested here | NVN |
+| [PICROSS X : PICBITS VS UZBOROSS](0100F08018840000/README.md) | `0100F08018840000` | 1.1.0 | 13 | Unity; profile from nx2android, untested here | NVN |
 | [Mortal Kombat 11](0100F2200C984000/README.md) | `0100F2200C984000` | 1.0.26 | 9.3.1 | Unreal Engine 3 (NetherRealm); profile from nx2android, untested here | NVN |
+| [Viractal](0100FD501F95A000/README.md) | `0100FD501F95A000` | 1.4.5 | 21.4.4 | Unity 6.3; profile from nx2android, untested here | NVN |
+| [Nonograms Prophecy](0100FF500E738000/README.md) | `0100FF500E738000` | 1.0.1 | 9 | Unity 2019.2.10f1; profile from nx2android, untested here | NVN |
 
 ## Keys
 
