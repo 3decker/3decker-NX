@@ -82,6 +82,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['steplog'], ' '.join(['true'] * 14))
         self.assertEqual(out['stepnone'], 'true true true')
         self.assertEqual(out['stepcrash'], ' '.join(['true'] * 5))
+        self.assertEqual(out['steppaused'], 'true')
 
     def test_no_player_name_in_a_report(self):
         """Public reports showed the user name typed in the app (DM_USERS and the account lines), and what was typed in a game's keyboard"""

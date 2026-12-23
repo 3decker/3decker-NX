@@ -394,7 +394,7 @@ final class Prepare {
                     log("prepare: the job paused at " + step + " (" + reason + ")");
                     throw new BuildListener.Failure(pausedText(reason) + " Tap Resume on the game's card to go on.", BuildListener.CANCELLED);
                 }
-                p.on(pct, pausedLine(reason, o) + " " + stepText(si, done, total, stage));   // a heat pause's words by how often it paused (#803)
+                p.on(pct, pausedLine(reason, o) + " " + stepText(si, done, total, stage, st == null ? "" : st.optString("note")));   // a heat pause's words by how often it paused (#803)
                 // a heat or battery pause is not a stall while the packer holds the job; one whose packer went, or runs nothing, ends as a packer that ended
                 // (BuildWatch.Watch.paused): the card says to start again instead of "goes on when it has cooled down" for good
                 if (packerHolds()) lastChange = SystemClock.elapsedRealtime();
@@ -402,7 +402,7 @@ final class Prepare {
                 watch(w, file, step, stage, startedAt, false);
                 continue;
             }
-            p.on(pct, stepText(si, done, total, stage));
+            p.on(pct, stepText(si, done, total, stage, st == null ? "" : st.optString("note")));
             watch(w, file, step, stage, startedAt, false);
         }
         throw new BuildListener.Failure("Build cancelled. What it made so far is kept. Tap Resume on the game's card to go on.", BuildListener.CANCELLED);
@@ -617,13 +617,13 @@ final class Prepare {
             BuildPipeline.heatPaused(goOn(state, reason, o) ? logId : null);   // the card's Go on anyway (#803)
             if (state.equals("paused")) {
                 if (stops(reason)) throw new BuildListener.Failure(pausedText(reason) + " " + MODS_AGAIN, BuildListener.CANCELLED);
-                p.on(pct, pausedLine(reason, o) + " " + stepText(si, done, total, stage));   // #803
+                p.on(pct, pausedLine(reason, o) + " " + stepText(si, done, total, stage, st == null ? "" : st.optString("note")));   // #803
                 if (packerHolds()) lastChange = SystemClock.elapsedRealtime();
                 w.paused(SystemClock.uptimeMillis(), packerHolds());   // as a build's: a pause with no packer holding it ends the build
                 watch(w, file, step, stage, startedAt, true);
                 continue;
             }
-            p.on(pct, stepText(si, done, total, stage));
+            p.on(pct, stepText(si, done, total, stage, st == null ? "" : st.optString("note")));
             watch(w, file, step, stage, startedAt, true);
         }
         throw new BuildListener.Failure("Build cancelled.", BuildListener.CANCELLED);
@@ -660,13 +660,16 @@ final class Prepare {
         return st;
     }
 
-    private static String stepText(int si, long done, long total, String stage) {
+    /** The split's note while no file has ended for a minute or more (shader_split.py Slow), shown after the count: "still reading slow files (5 min)" */
+    static final String SLOW = "still reading slow files (";
+
+    private static String stepText(int si, long done, long total, String stage, String note) {
         if (si == 3) {
             if (stage.equals("library") || stage.equals("done")) return "Saving the shaders";
             if (stage.equals("check")) return "Checking the saved shaders";
         }
         if (stage.equals("code") && total > 0) return String.format(Locale.getDefault(), "%s (%d %%)", STEP_TEXT[si], Math.min(100, done * 100 / total));
-        if (total > 0) return String.format(Locale.getDefault(), "%s: %,d of %,d%s", STEP_TEXT[si], done, total, si == 2 ? " files" : "");
+        if (total > 0) return String.format(Locale.getDefault(), "%s: %,d of %,d%s", STEP_TEXT[si], done, total, si == 2 ? " files" + (note.startsWith(SLOW) ? ", " + note : "") : "");
         return STEP_TEXT[si];
     }
 

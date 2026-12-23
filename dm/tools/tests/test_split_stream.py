@@ -151,5 +151,38 @@ class Signature(unittest.TestCase):
         self.assertLess(defer_events.index(('consume', 'a.assets')), defer_events.index(('scan', 'b.assets')))
 
 
+class SlowFiles(unittest.TestCase):
+    """Reports #526, #527: the count stood still for minutes near the end with nothing said, and looked hung"""
+    def test_says_what_it_waits_for(self):
+        now, out = [100.0], io.StringIO()
+        with mock.patch.object(ss.time, 'monotonic', lambda: now[0]), contextlib.redirect_stdout(out), mock.patch.object(ss, 'STAGE', 'the phase'):
+            s = ss.Slow([(0, [('/g/a', 'a')]), (1, [('/g/b.pack', 'b.pack')])])
+            s.at(5, [0, 1]); now[0] += 59; s.at(5, [0, 1])
+            self.assertEqual(out.getvalue(), '')
+            now[0] += 1; s.at(5, [1]); s.at(5, [1])
+            self.assertEqual(out.getvalue().splitlines(), ['stage: still reading slow files (1 min)', 'no file finished for 1 min; 1 in work, the largest: b.pack (0 MB)'])
+            now[0] += 60; s.at(5, [1]); s.at(6, [])
+            self.assertEqual(out.getvalue().splitlines()[2:], ['stage: still reading slow files (2 min)', 'stage: the phase'])
+            now[0] += 59; s.at(6, []); self.assertEqual(len(out.getvalue().splitlines()), 4, 'a new file starts the minute again')
+
+    def test_the_pool_reports_it(self):
+        import concurrent.futures as cf
+        import threading
+        go = threading.Event()
+        def scan(b): return go.wait(10) and b
+        out = io.StringIO()
+        with mock.patch.object(ss.Slow, 'EVERY', 0.6), mock.patch.object(ss, 'scan_batch_spilled', scan), mock.patch.object(ss, 'unspill', lambda r: r), \
+             contextlib.redirect_stdout(out), cf.ThreadPoolExecutor(2) as ex:
+            threading.Timer(2.0, go.set).start(); got = []
+            ss.pooled(ex, [('/g/a', 'a'), ('/g/b', 'b')], 2, sink=got.append, workers=2)
+        self.assertEqual(got, [('/g/a', 'a'), ('/g/b', 'b')])
+        self.assertIn('stage: still reading slow files (1 min)', out.getvalue())
+        self.assertIn('progress: 2/2', out.getvalue())
+
+    def test_the_card_knows_the_words(self):
+        prep = (REPO / 'android/app/src/main/java/dev/peanuts/build/Prepare.java').read_text(encoding='utf-8')
+        self.assertIn('SLOW = "still reading slow files (";', prep)
+
+
 if __name__ == '__main__':
     unittest.main()

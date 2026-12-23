@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	526 527
+es	«Buscando los shaders» ya no parece trabado cerca del final: si un archivo tarda, la app dice que todavía lo está leyendo y cuántos minutos lleva.
+pt	«Encontrando os shaders» não parece mais travado perto do final: se um arquivo demora, o app diz que ainda está lendo e há quantos minutos.
+en	Finding the shaders no longer looks stuck near its end: when a file takes long, the app says it is still reading it and for how many minutes.
+source	shader_split.Slow, Prepare.stepText

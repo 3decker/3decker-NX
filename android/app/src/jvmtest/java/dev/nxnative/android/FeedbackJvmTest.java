@@ -107,6 +107,9 @@ public final class FeedbackJvmTest {
             String cr = Feedback.logExcerpt(crashed), al = Feedback.logExcerpt(own, 9000);
             System.out.println("stepcrash\t" + cr.contains("AssertionError: ('0x1f00', '0x1f04')") + " " + al.startsWith("… (the end of logs/rewrite.log") + " "
                     + al.contains("AssertionError: ('0x1f00', '0x1f04')") + " " + !al.contains("/data/") + " " + (al.length() <= 9000));
+            // report #526: a build the player paused at a step that looked hung
+            java.nio.file.Files.write(crashed.toPath(), run.replace("the job failed at rewrite", "the job paused at rewrite (user)").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            System.out.println("steppaused\t" + Feedback.logExcerpt(crashed).contains("AssertionError: ('0x1f00', '0x1f04')"));
             crashed.delete();
             // report #470: the importer's reason names an NCA beside words as ticket and title.keys; a line with a key's value still goes
             java.io.File nca = new java.io.File(bl, "0100BF500207C004.log");

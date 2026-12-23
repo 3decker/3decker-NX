@@ -3230,6 +3230,27 @@
    ]
   },
   {
+   "id": "1.7.1-app-shaders-sigue-trabajando",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Buscando los shaders» ya no parece trabado cerca del final: si un archivo tarda, la app dice que todavía lo está leyendo y cuántos minutos lleva.",
+    "pt": "«Encontrando os shaders» não parece mais travado perto do final: se um arquivo demora, o app diz que ainda está lendo e há quantos minutos.",
+    "en": "Finding the shaders no longer looks stuck near its end: when a file takes long, the app says it is still reading it and for how many minutes."
+   },
+   "area": "app",
+   "reports": [
+    526,
+    527
+   ]
+  },
+  {
    "id": "1.7.1-app-retro-abrir-juegos",
    "version": "1.7.1",
    "date": "-",
