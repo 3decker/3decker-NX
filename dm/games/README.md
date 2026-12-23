@@ -451,6 +451,10 @@ One row per profile; the notes are each profile's `README.md`.
 | [Re:ZERO -Starting Life in Another World- The Prophecy of the Throne](0100D800117F4000/README.md) | `0100D800117F4000` | 1.0.2 | 9.5.0 | The Forge renderer; profile from Polar (a Banana Native fork), untested here | Vulkan |
 | [Outlast 2](0100DE70085E8000/README.md) | `0100DE70085E8000` | 1.0.0 (base) | 4.4.1 | Unreal Engine 3 (Red Barrels), Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Unravel Two](0100E5D00CC0C000/README.md) | `0100E5D00CC0C000` | 1.0.1 (base) | 6.4.0 | PhyreEngine, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Fate/Samurai Remnant](01003AE01AA76000/README.md) | `01003AE01AA76000` | 1.3.2 | 15 | Koei Tecmo's KTGL; profile from nx2android, untested here | NVN |
+| [Atelier Yumia: The Alchemist of Memories & the Envisioned Land](0100544020572000/README.md) | `0100544020572000` | 1.7.0 | 18.3.2 | Koei Tecmo's KTGL (Gust); profile from nx2android, untested here | NVN |
+| [Atelier Yumia: The Alchemist of Memories & the Envisioned Land (Japanese version)](010054A020574000/README.md) | `010054A020574000` | 1.0.1 | 18.3.2 | Koei Tecmo's KTGL (Gust); profile from nx2android, untested here | NVN |
+| [Mortal Kombat 11](0100F2200C984000/README.md) | `0100F2200C984000` | 1.0.26 | 9.3.1 | Unreal Engine 3 (NetherRealm); profile from nx2android, untested here | NVN |
 
 ## Keys
 
