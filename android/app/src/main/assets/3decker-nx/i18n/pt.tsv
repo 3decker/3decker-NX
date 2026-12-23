@@ -5470,3 +5470,29 @@ This driver is not for your GPU	Este driver não é para a sua GPU
 {} is made for {} GPUs and this phone has {}. Games do not start with it. The phone's own driver is the safe choice.	{} foi feito para GPU {} e este telefone tem {}. Os jogos não abrem com ele. O driver do próprio telefone é a opção segura.
 Installed {}, but not picked: it is made for {} GPUs.	{} foi instalado, mas não escolhido: ele é feito para GPU {}.
 Pick it anyway	Escolher mesmo assim
+When does it happen?	Quando acontece?
+Opening the game, before any picture	Ao abrir o jogo, antes de aparecer algo
+On the title screen or the menus	Na tela de título ou nos menus
+On a loading screen	Em uma tela de carregamento
+While playing	Durante o jogo
+In a cutscene or video	Em uma cena ou vídeo
+What do you see?	O que você vê?
+Black screen	Tela preta
+Flickering or flashing	Piscadas ou clarões
+Characters or objects are missing	Faltam personagens ou objetos
+Wrong colors or textures	Cores ou texturas erradas
+Lines, blocks or stripes	Linhas, blocos ou listras
+The picture is cut or the wrong size	A imagem está cortada ou no tamanho errado
+When does it run slowly?	Quando fica lento?
+All the time	O tempo todo
+Only in some places	Só em alguns lugares
+Short stutters now and then	Travadinhas de vez em quando
+After playing for a while, when the phone is hot	Depois de um tempo, com o telefone quente
+After changing a setting	Depois de mudar um ajuste
+Recommended for this phone, but off: {}. That may be the cause. Turn it on and play again before you report it.	Recomendado para este telefone, mas desligado: {}. Pode ser a causa. Ligue e jogue de novo antes de relatar.
+Turn it on	Ligar
+On from the next start	Ligado a partir do próximo início
+This game has cheats and mods on. Either can make it close: try one start without them (they stay installed).	Este jogo tem trapaças e mods ativos. Qualquer um pode fechá-lo: tente um início sem eles (continuam instalados).
+This game has cheats on. A cheat made for another version of the game, or several at once, can make it close: try one start without them (they stay installed).	Este jogo tem trapaças ativas. Uma trapaça feita para outra versão do jogo, ou várias de uma vez, pode fechá-lo: tente um início sem elas (continuam instaladas).
+Play without cheats	Jogar sem trapaças
+Play without cheats or mods	Jogar sem trapaças nem mods

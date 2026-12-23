@@ -409,6 +409,13 @@ public final class Prefs {
         e.commit();
     }
 
+    /** 3DECKER-NX: these settings follow the recommendation again; the others stay (FeedbackFlow.fixesOff) */
+    static void followAgain(Context c, String titleId, java.util.List<Recommend.State> l) {
+        SharedPreferences.Editor e = of(c).edit();
+        for (Recommend.State s : l) for (String k : Recommend.prefKeys(s.setting, dlssGame(titleId))) e.remove(gameKey(k, titleId));
+        e.commit();
+    }
+
     /** A recommended value's short name, as the player reads it (a changed row's "Recommended: …" line, a list's "Recommended (…)"): the preset's label, the driver's name
      *  without its version, the Upscaler's or Dynamic resolution's name as its list shows it, a cap in fps, On / Off */
     static String recName(Context c, String titleId, String setting, String v) {

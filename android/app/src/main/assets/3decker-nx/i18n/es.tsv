@@ -5353,3 +5353,29 @@ This driver is not for your GPU	Este driver no es para tu GPU
 {} is made for {} GPUs and this phone has {}. Games do not start with it. The phone's own driver is the safe choice.	{} está hecho para GPU {} y este teléfono tiene {}. Los juegos no arrancan con él. El driver del propio teléfono es la opción segura.
 Installed {}, but not picked: it is made for {} GPUs.	{} se instaló, pero no se eligió: está hecho para GPU {}.
 Pick it anyway	Elegirlo de todos modos
+When does it happen?	¿Cuándo pasa?
+Opening the game, before any picture	Al abrir el juego, antes de ver algo
+On the title screen or the menus	En la pantalla de título o los menús
+On a loading screen	En una pantalla de carga
+While playing	Mientras juego
+In a cutscene or video	En una cinemática o video
+What do you see?	¿Qué se ve?
+Black screen	Pantalla negra
+Flickering or flashing	Parpadeos o destellos
+Characters or objects are missing	Faltan personajes u objetos
+Wrong colors or textures	Colores o texturas incorrectos
+Lines, blocks or stripes	Líneas, bloques o rayas
+The picture is cut or the wrong size	La imagen está cortada o de otro tamaño
+When does it run slowly?	¿Cuándo va lento?
+All the time	Todo el tiempo
+Only in some places	Solo en algunos lugares
+Short stutters now and then	Tirones cortos de vez en cuando
+After playing for a while, when the phone is hot	Después de un rato, con el teléfono caliente
+After changing a setting	Después de cambiar un ajuste
+Recommended for this phone, but off: {}. That may be the cause. Turn it on and play again before you report it.	Recomendado para este teléfono, pero apagado: {}. Puede ser la causa. Actívalo y juega otra vez antes de reportarlo.
+Turn it on	Activarlo
+On from the next start	Activo desde el próximo inicio
+This game has cheats and mods on. Either can make it close: try one start without them (they stay installed).	Este juego tiene trucos y mods activos. Cualquiera de los dos puede cerrarlo: prueba un inicio sin ellos (siguen instalados).
+This game has cheats on. A cheat made for another version of the game, or several at once, can make it close: try one start without them (they stay installed).	Este juego tiene trucos activos. Un truco hecho para otra versión del juego, o varios a la vez, puede cerrarlo: prueba un inicio sin ellos (siguen instalados).
+Play without cheats	Jugar sin trucos
+Play without cheats or mods	Jugar sin trucos ni mods

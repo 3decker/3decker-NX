@@ -329,6 +329,7 @@ public final class ExitWatch {
         new Thread(() -> {
             LogDigest.Verdict v = digest(a, log, rec, end);
             boolean modded = moddedGame(a, rec.get("title"));   // 3DECKER-NX: Play without mods is offered when the game has mods on
+            int cheats = cheatsOn(a, rec.get("title"));   // 3DECKER-NX: or cheats (reports #405, #407, #408: five on)
             UI.post(() -> {
                 digesting = false;
                 if (a.isFinishing() || a.isDestroyed()) return;
@@ -347,12 +348,12 @@ public final class ExitWatch {
                         .setPositiveButton("OK", null);
                 AlertDialog[] self = new AlertDialog[1];
                 android.view.View report = FeedbackFlow.crashButton(a, rec, end, v, () -> { if (self[0] != null) self[0].dismiss(); });   // 3DECKER-NX: the reports repository (FeedbackFlow)
-                if (modded) {   // 3DECKER-NX: a mod is a common cause (report #9: a romfs mod on another version of the game): one start without any, above Send a report
+                if (modded || cheats > 0) {   // 3DECKER-NX: a mod is a common cause (report #9: a romfs mod on another version of the game): one start without any, above Send a report
                     android.widget.LinearLayout both = new android.widget.LinearLayout(a);
                     both.setOrientation(android.widget.LinearLayout.VERTICAL);
-                    android.widget.TextView why = Ui.small(a, "This game has mods on. A mod made for another version of the game often makes it close: try one start without them (your mods stay installed).");
+                    android.widget.TextView why = Ui.small(a, ReportHints.extras(cheats, modded));
                     both.addView(why);
-                    both.addView(Ui.button(a, "Play without mods", Ui.Kind.TONAL, x -> { if (self[0] != null) self[0].dismiss(); a.playWithoutMods(rec.get("title"), null); }));
+                    both.addView(Ui.button(a, ReportHints.extrasButton(cheats, modded), Ui.Kind.TONAL, x -> { if (self[0] != null) self[0].dismiss(); a.playWithoutMods(rec.get("title"), null); }));
                     if (report != null) both.addView(report);
                     report = both;
                 }
@@ -410,6 +411,12 @@ public final class ExitWatch {
                 if (titleId.equals(g.titleId) && dev.peanuts.mods.ModRuntime.anyEnabled(dev.peanuts.build.NspDirect.gameHome(new File(g.gameDir)), titleId)) return true;
         } catch (RuntimeException e) { /* no answer: not offered */ }
         return false;
+    }
+
+    /** 3DECKER-NX: how many cheats the game starts with (0 while its Cheats switch is off) */
+    static int cheatsOn(Context c, String titleId) {
+        try { return titleId != null && Prefs.cheatsGame(titleId) && Prefs.cheats(c, titleId) ? Prefs.cheatsOn(c, titleId).size() : 0; }
+        catch (RuntimeException e) { return 0; }
     }
 
     static String turnipTip(Context c, Map<String, String> rec, End end) {
