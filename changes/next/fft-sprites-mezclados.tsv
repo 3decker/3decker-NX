@@ -1,0 +1,8 @@
+games	010038B015560000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Los personajes ya no deberían verse por un momento con la imagen de otro.
+pt	Os personagens não devem mais aparecer por um momento com a imagem de outro.
+en	Characters should no longer show another one's picture for a moment.
+source	upstream PR #3713 (thehobbit85); vka_img_replaced
