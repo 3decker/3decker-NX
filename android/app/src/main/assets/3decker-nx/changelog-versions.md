@@ -1,5 +1,38 @@
 # Changelog de 3decker-NX
 
+## 1.7.0 (2026-12-22)
+
+**Resumen:** nuevas consolas: Game Boy (también Color y Advance), Nintendo DS y Nintendo 64 en prueba; ¿Funciona mi juego? ahora es la lista de todos los juegos compatibles; accesos directos para juegos de cualquier consola; New Super Mario Bros. U Deluxe arranca en teléfonos con poca memoria de 32 bits; arreglos en Mortal Kombat 1 y Luigi's Mansion 3.
+
+### Nuevo
+- **Game Boy, Game Boy Color y Game Boy Advance** (Todas las consolas): agrega tu carpeta de juegos (.gb, .gbc, .gba o uno dentro de un .zip) y juega con botones en pantalla o con un mando. La partida se guarda sola y el menú del juego guarda y carga un estado.
+- **Nintendo DS** (Todas las consolas): agrega tu carpeta (.nds o uno dentro de un .zip). La pantalla de abajo se toca con el dedo; el menú del juego intercambia las pantallas o las pone una al lado de la otra. No hace falta BIOS.
+- **Nintendo 64, en prueba** (Todas las consolas): agrega tu carpeta (.z64, .n64 o .v64). Es una primera versión: necesita Vulkan 1.1 y, en Adreno, el driver Turnip instalado. La imagen queda en 4:3.
+- **Cambiar de consola deslizando** en Todas las consolas; el orden se elige en Orden de las consolas, al final de la página.
+- **Portadas** para Game Boy, Nintendo DS y Nintendo 64, aunque el archivo no tenga el nombre exacto de la colección.
+- **¿Funciona mi juego?** (Ajustes › Ayuda): la lista de todos los juegos compatibles de Switch 1 y Switch 2, con buscador. Para cada uno: las versiones para las que está hecho, qué tanto lo probamos, si es nuevo o mejoró en esta versión y, aparte, lo que reporta la comunidad. Reporte #15.
+- **Accesos directos para cualquier consola** (Todas las consolas, mantén presionado el juego › Agregar a la pantalla de inicio). Reporte #284.
+- **Pedir un juego desde la app:** un juego de Switch 1 o Switch 2 sin perfil queda en Todas las consolas como Sin soporte todavía, con Pedir este juego y cuántas personas ya lo pidieron. El pedido nunca lleva tus archivos ni llaves.
+- **Reporte que continúa otro:** al enviar un reporte puedes escribir el número de uno anterior para que queden enlazados.
+- **Google Pixel:** la versión Mali ahora también es para los Pixel 6 a 11; la versión estándar avisa una vez que la Mali es la indicada.
+
+### Mejoras por juego
+- **New Super Mario Bros. U Deluxe** (Switch 1): nueva opción Ajustar a la memoria de 32 bits, activada. En teléfonos con Android 13 que dejan poca memoria de 32 bits (AYN Thor, MANGMI Pocket Max) el juego achica la memoria del sonido y la de los niveles para poder arrancar y seguir. En los demás teléfonos no cambia nada. Reportes #260 y #345.
+- **Mortal Kombat 1** (Switch 1): la preparación ya no se queda sin memoria al buscar los shaders con la actualización 1.29.0, y una preparación a medias de otra versión se reemplaza sola. Reportes #343 y #348.
+- **Luigi's Mansion 3** (Switch 1): menos parpadeos de luz al entrar a una habitación nueva. Reporte #347.
+- **Apollo Justice: Ace Attorney Trilogy** (Switch 1): ya no se cierra al arrancar. Reporte #305.
+- **Minecraft y otros juegos que dibujan con sus propios shaders** (Switch 1): la preparación lo avisa al empezar en vez de detenerse a los minutos. Reporte #304.
+
+### Teléfonos
+- **Versión Mali:** menos imagen rota o colores raros con el driver de Arm, y los sombreados en segundo plano van más despacio cuando el teléfono está caliente.
+
+### Qué hacer al actualizar
+- Nada: tus juegos y partidas se mantienen. Para Mortal Kombat 1 con la actualización, prepáralo de nuevo.
+
+### Por probar
+Ya probado en un Galaxy Z Fold6: Game Boy, Nintendo DS y Nintendo 64 (abrir, jugar, guardar y cerrar), la lista ¿Funciona mi juego?, las portadas, los accesos directos y New Super Mario Bros. U Deluxe simulando poca memoria de 32 bits. Lo demás todavía no:
+- Mortal Kombat 1 con la actualización, Luigi's Mansion 3, Apollo Justice, la versión Mali en un Pixel o con el driver de Arm.
+
 ## 1.6.3 (2026-12-22)
 
 **Resumen:** la app ocupa unos 53 MB menos; Sparking! ZERO y otros juegos ya no se vuelven más lentos partida tras partida; menos cierres en juegos con Unreal Engine; Ocarina of Time en Adreno 8xx ya no se interrumpe al bajar la barra de notificaciones; arreglos en New Super Mario Bros. U Deluxe y Stellar Blade.
