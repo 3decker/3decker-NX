@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	La app ahora encuentra el DLC dentro de más archivos combinados NSP y XCI (juego, actualización y DLC juntos).
+pt	O app agora encontra o DLC dentro de mais arquivos combinados NSP e XCI (jogo, atualização e DLC juntos).
+en	The app now finds the DLC inside more combined NSP and XCI files (game, update and DLC together).
+source	upstream PR #3661 (delusional-png); nx_container_titles is_meta_nca
