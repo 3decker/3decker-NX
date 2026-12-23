@@ -29,6 +29,9 @@ class Usability(unittest.TestCase):
     def test_driver_for_another_gpu(self):
         self.run_jvm('DriverGpuJvmTest', 'DriverGpu')
 
+    def test_which_apk(self):
+        self.run_jvm('ApkFitJvmTest', 'ApkFit')
+
     def test_retro_buttons_look(self):
         self.run_jvm('RetroPadLookJvmTest', 'RetroPadLook')
 

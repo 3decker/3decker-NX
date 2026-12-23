@@ -5387,3 +5387,5 @@ Button size and place	Tamaño y lugar de los botones
 Height {} %	Altura {} %
 Toward the middle {} %	Hacia el centro {} %
 For every game of this console.	Para todos los juegos de esta consola.
+The standard APK is made for this phone	La APK estándar está hecha para este teléfono
+You have the {} APK, but this phone ({}, Android {}) can run the standard one, which also has Switch 2 games. On the release page, get the APK without "legacy" or "mali" in its name and install it over this app: your games and saves stay. Updates keep the kind of APK you have.	Tienes la APK {}, pero este teléfono ({}, Android {}) puede usar la estándar, que también tiene juegos de Switch 2. En la página de versiones, baja la APK sin "legacy" ni "mali" en el nombre e instálala encima de esta app: tus juegos y partidas se quedan. Las actualizaciones mantienen el tipo de APK que tienes.
