@@ -184,7 +184,7 @@ static int load_tickets(NxContainer *c) {
         if (l < 4 || strcmp(e->name + l - 4, ".tik") || e->size < 0x2C0 || e->size > 0x4000) continue;
         uint8_t *t = malloc((size_t)e->size); if (!t) continue;
         if (!nx_pread_all(c->fd, t, (size_t)e->size, e->off)) {
-            uint32_t sig = u32(t); size_t body = sig == 0x10000 ? 0x240 : sig == 0x10004 ? 0x140 : sig == 0x10005 ? 0x80 : sig == 0x10001 ? 0x140 : sig == 0x10002 ? 0x80 : sig == 0x10003 ? 0x60 : 0x140;
+            uint32_t sig = u32(t); size_t body = sig == 0x10000 ? 0x240 : sig == 0x10004 ? 0x140 : sig == 0x10005 ? 0x80 : sig == 0x10001 ? 0x140 : sig == 0x10002 ? 0x80 : sig == 0x10003 ? 0x240 : 0x140;   // 0x10003: RSA-4096 with SHA-256, as long as 0x10000
             if (body + 0x170 <= e->size && t[body + 0x141] == 0) {   // a common ticket: the title key block holds the key in the clear
                 NxTitleKey tk; memcpy(tk.key, t + body + 0x40, 16); memcpy(tk.rights, t + body + 0x160, 16);
                 NxTitleKey *nt = realloc(c->tik, sizeof *nt * (size_t)(c->ntik + 1)); if (nt) { c->tik = nt; c->tik[c->ntik++] = tk; }

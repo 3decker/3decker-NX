@@ -83,6 +83,19 @@ public final class Compressed {
         if (m.contains("ticket is personalized"))
             return fileIn(message, "A game file") + " has a ticket made for one console only, so " + game + " was not imported." + same + " The app cannot read that kind of"
                     + " ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.";
+        // 3DECKER-NX (reports #470, #526, #527): the other ends an import of a base and its update has, each said as what it is and what to do
+        if (m.contains("the base is not the one this update was made for") || m.contains("must be among the inputs"))
+            return fileIn(message, "The update") + " does not fit the base game you picked, so " + game + " was not imported." + same
+                    + " It changes parts that base game does not have. Pick the base game and the update of the same region, then build the game again.";
+        if (m.contains("is not in the file, which lists it"))
+            return fileIn(message, "A game file") + " is missing one of its parts, so " + game + " was not imported." + same
+                    + " Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then build the game again.";
+        if (m.contains("key generation ") && m.contains(" out of range"))
+            return fileIn(message, "A game file") + " uses keys newer than this app knows, so " + game + " was not imported." + same
+                    + " Look for an app update in Settings, then build the game again.";
+        if (m.contains("read failed at ") || m.contains("read beyond the end of the file"))
+            return fileIn(message, "A game file") + " could not be read to its end, so " + game + " was not imported." + same
+                    + " This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then build the game again.";
         boolean compressed = m.contains(".ncz") || m.contains(".nsz") || m.contains(".xcz") || m.contains("compressed");
         // an uncompressed game file whose bytes do not match the checksums its own hash layers hold ("<file>: the update v<n> is damaged: <why>", issue #561):
         // the same file stops the same way at every Retry
@@ -92,13 +105,20 @@ public final class Compressed {
                     + " your console, then build the game again.";
         // PEANUTS (#1697, #1745, #1750): a title's meta NCA that does not read as an NCA, which the importer tells apart by the file's other NCAs (nx_nca.c
         // meta_not_nca). The card said "Tap Retry", which never helps; one whose keys read none of the file's NCAs is Compressed.keys'
-        if (m.contains("does not read as an nca") && m.contains("other ncas read with the same keys"))
+        // 3DECKER-NX: a content NCA the same way: the title's meta NCA has read with these keys by then
+        if (m.contains("does not read as an nca") && m.contains("other ncas read with the same keys") || !compressed && !m.contains(".cnmt.nca") && m.contains(": not an nca (wrong header key"))
             return fileIn(message, "A game file") + " is damaged, so " + game + " was not imported." + same + " One part of it does not read as game data, while its"
                     + " other parts read with your keys, so your keys are fine. It likely changed when it was copied or downloaded. Copy the file again, or dump it again"
                     + " from your console, then build the game again.";
         if (m.contains("does not read as an nca") && m.contains("header is not encrypted"))
             return fileIn(message, "A game file") + " was changed by a tool after it was dumped, so " + game + " was not imported." + same + " Its parts are stored"
                     + " decrypted, and the app reads game files only as the console dumps them. Dump the game again from your console, then build the game again.";
+        // a table inside the file that does not add up, or a kind of section the importer has no reader for
+        if (!compressed && (m.contains(" bktr ") || m.contains("relocation") || m.contains("subsection") || m.contains("encryption type") || m.contains("compression table")
+                || m.contains("lies outside the nca") || m.contains("romfs directory") || m.contains("romfs file") || m.contains("too small for an nca")))
+            return fileIn(message, "A game file") + " holds data the app cannot read, so " + game + " was not imported." + same
+                    + " It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then build the game again. If it stops again, share the"
+                    + " build log with a bug report: it says which part.";
         if (!compressed) return null;
         if (m.contains("keys inside"))
             return file + " does not match your keys, so " + game + " was not imported." + same + " Compress the game again from your own dump, or build from the uncompressed file.";
