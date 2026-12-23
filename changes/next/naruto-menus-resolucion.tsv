@@ -1,0 +1,8 @@
+games	01005A20190A6000 0100D2D0190A4000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Los menús, los textos y las barras de vida ya no deberían desaparecer al cambiar la escala de resolución.
+pt	Os menus, os textos e as barras de vida não devem mais sumir ao mudar a escala de resolução.
+en	Menus, text and health bars should no longer vanish when the resolution scale is changed.
+source	upstream PR #3628 (aaron4567891-prog); rs_can_locked gl_ahb
