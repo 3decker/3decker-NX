@@ -59,7 +59,7 @@ public final class ModBuildService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Building games with mods", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, dev.peanuts.ui.Lang.any(this, "Building games with mods"), NotificationManager.IMPORTANCE_LOW));
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
@@ -156,7 +156,7 @@ public final class ModBuildService extends Service {
     private Notification note(int percent, String detail) {
         Intent cancel = new Intent(this, ModBuildService.class).setAction(ACTION_CANCEL);
         Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(dev.peanuts.ui.Lang.any(this, "Building " + name + " with mods"))
-                .setContentText(detail).setOnlyAlertOnce(true).setOngoing(true).setProgress(100, Math.max(0, Math.min(100, percent)), false)
+                .setContentText(detail == null ? null : dev.peanuts.ui.Lang.any(this, detail)).setOnlyAlertOnce(true).setOngoing(true).setProgress(100, Math.max(0, Math.min(100, percent)), false)
                 .addAction(new Notification.Action.Builder(null, dev.peanuts.ui.Lang.any(this, "Cancel"), PendingIntent.getService(this, 1, cancel, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (open != null) b.setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
@@ -166,7 +166,7 @@ public final class ModBuildService extends Service {
     private Notification done(boolean ok, String message) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, !ok && cancelled)).setSmallIcon(ok ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
                 .setContentTitle(dev.peanuts.ui.Lang.any(this, ok ? name + " is ready to play with mods" : "Building " + name + " with mods stopped")).setContentText(dev.peanuts.ui.Lang.any(this, message.split("\n")[0]))
-                .setStyle(new Notification.BigTextStyle().bigText(message.split("\n")[0])).setAutoCancel(true);
+                .setStyle(new Notification.BigTextStyle().bigText(dev.peanuts.ui.Lang.any(this, message.split("\n")[0]))).setAutoCancel(true);
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (open != null) b.setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         return b.build();

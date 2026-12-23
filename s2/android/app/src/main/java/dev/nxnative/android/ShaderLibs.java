@@ -749,23 +749,36 @@ final class ShaderLibs {
     /** The keys of a shader_map.tsv (column 4 of its package rows, as pack_android.py map_keys reads them) */
     static Set<String> mapKeys(File map) throws IOException {
         Set<String> keys = new HashSet<>();
-        for (String l : Files.readAllLines(map.toPath(), StandardCharsets.UTF_8)) {
-            String[] c = l.split("\t", 6);
-            if (c.length > 4 && c[0].endsWith(".bin")) keys.add(c[3]);
+        try (java.io.BufferedReader r = Files.newBufferedReader(map.toPath(), StandardCharsets.UTF_8)) {
+            for (String l; (l = r.readLine()) != null; ) {
+                String[] c = l.split("\t", 6);
+                if (c.length > 4 && c[0].endsWith(".bin")) keys.add(c[3]);
+            }
         }
         return keys;
     }
 
-    /** A table's rows without its comment lines ("#"): the header prose is the tool's wording at the time, not the dump's (shader_split.py's changed to "no PC shader
-     *  pairing supplied", and the profiles split before still carry the older line), so two maps of the same shaders differ only there */
-    static List<String> tableRows(File f) throws IOException {
-        List<String> out = new ArrayList<>();
-        for (String l : Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)) if (!l.startsWith("#")) out.add(l);
-        return out;
+    /**
+     * Whether a split's shader_map.tsv lists the shaders of the profile's: the same rows in the same order, without comment lines ("#"): the header prose is the
+     * tool's wording at the time, not the dump's (shader_split.py's changed to "no PC shader pairing supplied", and the profiles split before still carry the older
+     * line). 3DECKER-NX: read side by side, a row at a time: a game's map can be 100 MB, and two of them in memory ended the packer on the Switch 1 side (#423)
+     */
+    static boolean sameMap(File profileMap, File splitMap) throws IOException {
+        try (java.io.BufferedReader a = Files.newBufferedReader(profileMap.toPath(), StandardCharsets.UTF_8);
+                java.io.BufferedReader b = Files.newBufferedReader(splitMap.toPath(), StandardCharsets.UTF_8)) {
+            while (true) {
+                String x = row(a), y = row(b);
+                if (x == null || y == null) return x == y;
+                if (!x.equals(y)) return false;
+            }
+        }
     }
 
-    /** Whether a split's shader_map.tsv lists the shaders of the profile's: the same rows in the same order, comment lines left out ({@link #tableRows}) */
-    static boolean sameMap(File profileMap, File splitMap) throws IOException { return tableRows(profileMap).equals(tableRows(splitMap)); }
+    private static String row(java.io.BufferedReader r) throws IOException {
+        String l = r.readLine();
+        while (l != null && l.startsWith("#")) l = r.readLine();
+        return l;
+    }
 
     /**
      * The keys of the profile's shader_map.tsv that a split's map (splitMap) lacks, sorted, when the split is the profile's but for keys its {@link #OPTIONAL} names

@@ -47,14 +47,91 @@ export function validate(d) {
   return { title, report, what, log: scrubLog(log), images, result: m[1] };
 }
 
-// The app cleans the log; this is a second net for a path, an e-mail or an address it missed
+// A request's JSON body of at most max bytes: {d} or {error, status}. The bytes are counted as they arrive, so a body with no content-length (chunked) or a
+// false one is stopped at max too, before it fills the Worker's memory
+export async function readJson(req, max) {
+  const big = { error: "too big", status: 413 }, bad = { error: "bad json", status: 400 };
+  if (Number(req.headers.get("content-length") || 0) > max) return big;
+  try {
+    if (!req.body) return { d: await req.json() };
+    const parts = [], from = req.body.getReader();
+    let n = 0;
+    for (;;) {
+      const { done, value } = await from.read();
+      if (done) break;
+      if ((n += value.byteLength) > max) { await from.cancel().catch(() => null); return big; }
+      parts.push(value);
+    }
+    const all = new Uint8Array(n);
+    let at = 0;
+    for (const p of parts) { all.set(p, at); at += p.byteLength; }
+    return { d: JSON.parse(new TextDecoder().decode(all)) };
+  } catch { return bad; }
+}
+
+// A JPEG (base64) without what a camera or an editor wrote in it: every APP1 to APP13 and APP15 block (EXIF with the place, XMP, IPTC, a thumbnail) but the
+// colour profile (APP2 ICC_PROFILE), the comments, and anything after the end of the picture. The app sends none of these (it draws the picture anew); this is
+// for a sender that is not the app. null when it is not a whole JPEG. Works on the binary string (atob, indexOf), so a 700 KB picture costs little CPU
+export function cleanJpeg(b64) {
+  let s;
+  try { s = atob(b64); } catch { return null; }
+  if (!s.startsWith("\xff\xd8\xff")) return null;
+  const out = ["\xff\xd8"];
+  let i = 2, scans = 0;
+  while (i + 1 < s.length) {
+    if (s.charCodeAt(i) !== 0xff) return null;
+    const m = s.charCodeAt(i + 1);
+    if (m === 0xff) { i++; continue; }   // a fill byte
+    if (m === 0xd9) { if (!scans) return null; out.push("\xff\xd9"); return btoa(out.join("")); }
+    if (i + 4 > s.length) return null;
+    const len = s.charCodeAt(i + 2) << 8 | s.charCodeAt(i + 3);
+    let end = i + 2 + len;
+    if (len < 2 || end > s.length) return null;
+    const app = m >= 0xe1 && m <= 0xef && m !== 0xee, profile = m === 0xe2 && s.startsWith("ICC_PROFILE\0", i + 4);
+    if (m === 0xda) {   // the picture's data: to the next marker that is not a stuffed 0 or a restart
+      scans++;
+      for (;;) {
+        end = s.indexOf("\xff", end);
+        if (end < 0 || end + 1 >= s.length) return null;
+        const x = s.charCodeAt(end + 1);
+        if (x === 0 || x >= 0xd0 && x <= 0xd7) { end += 2; continue; }
+        if (x === 0xff) { end++; continue; }
+        break;
+      }
+    }
+    if (!(app && !profile) && m !== 0xfe) out.push(s.slice(i, end));
+    i = end;
+  }
+  return null;
+}
+
+// The app cleans the log; this is a second net for a path, a file name, an e-mail or an address it missed (the same rules as the app's Feedback.scrub)
 export function scrubLog(s) {
-  return String(s)
+  return noFileNames(String(s)
     .replace(/(?:content|file):\/\/\S*/gi, "<path>")
     .replace(/(?<![\w.])\/(?:storage|sdcard|data|mnt)(?:\/\S*)?/g, "<path>")
     .replace(/\b[a-z]:[\\/]\S*/gi, "<path>")
     .replace(/[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+/g, "<mail>")   // bounded: an unbounded run before @ took seconds on a long token
-    .replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, "<address>");
+    .replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, "<address>")
+    .replace(/(?<![\w:])(?:fe80:(?:[0-9a-f]{0,4}:){1,6}|(?:2[0-9a-f]{3}|f[cd][0-9a-f]{2}):(?:[0-9a-f]{0,4}:){2,6})[0-9a-f]{1,4}(?![\w:])/gi, "<address>")
+    .replace(/\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b/gi, "<address>"));
+}
+
+// The files a player has (games of every console, saves, keys); not .nso, .npdm, .log or .tsv: the names the engine's own lines use
+const FILE_EXT = /\.(?:nsp|nsz|xci|xcz|nup|nca|ncz|nro|rar|zip|7z|iso|wbfs|rvz|gcz|gcm|ciso|wia|wad|tgc|nfs|dol|wua|wud|wux|wuhb|rpx|cia|zcia|3ds|3dsx|z3dsx|cci|zcci|cxi|zcxi|gb|gbc|gba|nds|dsi|z64|n64|v64|srm|keys|sav)\b/gi;
+const NAME_END = /[\s<>\/\\:;=,"']/;
+// Each word that ends in one of them as <file>. The extension is looked for first and the word walked back from it: a pattern that begins with the word took
+// seconds on a long one
+function noFileNames(s) {
+  let out = "", from = 0;
+  for (const m of s.matchAll(FILE_EXT)) {
+    if (m.index < from) continue;
+    let a = m.index;
+    while (a > from && !NAME_END.test(s[a - 1])) a--;
+    out += s.slice(from, a) + "<file>";
+    from = m.index + m[0].length;
+  }
+  return out + s.slice(from);
 }
 
 // The log for the issue: all of it when it fits in room, else its start and end with a line between; [text, whether it was cut]
@@ -114,10 +191,9 @@ async function putFile(gh, repo, path, b64, message) {
 // The route. h: worker.js's helpers {json, overLimit, plain, quiet, reportKey}
 export async function otherReport(req, env, repo, h) {
   if (req.headers.get("X-3decker-NX") !== "1") return h.json({ error: "forbidden" }, 403);
-  if (Number(req.headers.get("content-length") || 0) > BODY_MAX) return h.json({ error: "too big" }, 413);
-  let d;
-  try { d = await req.json(); } catch { return h.json({ error: "bad json" }, 400); }
-  const v = validate(d);
+  const got = await readJson(req, BODY_MAX);
+  if (got.error) return h.json({ error: got.error }, got.status);
+  const v = validate(got.d);
   if (v.error) return h.json({ error: v.error }, v.status);
   const limited = await h.overLimit(req, env, "other");
   if (limited) return h.json({ error: "limit", message: limited }, 429);
@@ -139,7 +215,8 @@ export async function otherReport(req, env, repo, h) {
     const ok = await ensureBranch(gh, repo).catch(() => false);
     for (let i = 0; i < v.images.length; i++) {
       const p = `${folder}/${i + 1}.jpg`;
-      if (ok && await putFile(gh, repo, p, v.images[i], `Report picture ${i + 1}`).catch(() => false)) pics.push(raw(p));
+      const clean = ok ? cleanJpeg(v.images[i]) : null;   // no camera data, whoever sent it; not a whole JPEG: not saved
+      if (clean && await putFile(gh, repo, p, clean, `Report picture ${i + 1}`).catch(() => false)) pics.push(raw(p));
       else lost++;
     }
     if (logTooBig && ok && await putFile(gh, repo, `${folder}/log.txt`, b64utf8(h.quiet(v.log)), "Report log").catch(() => false))

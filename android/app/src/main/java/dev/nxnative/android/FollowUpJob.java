@@ -36,8 +36,9 @@ public final class FollowUpJob extends JobService {
         Context app = getApplicationContext();
         new Thread(() -> {
             try {
+                if (!canTell(app)) return;   // notifications are off: the question waits, not marked as told (the app's start shows it, or this once they are on)
                 FollowUp.Ask q = FollowUp.newQuestion(app);
-                if (q != null) notify(app, q);
+                if (q != null) { notify(app, q); FollowUp.told(app, q); }
             } finally { jobFinished(p, false); }
         }, "followup-job").start();
         return true;
@@ -45,11 +46,18 @@ public final class FollowUpJob extends JobService {
 
     @Override public boolean onStopJob(JobParameters p) { return true; }
 
+    /** Whether a notification would show: Android 13's permission, the app's notifications and this channel's, which the player can turn off */
+    private static boolean canTell(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null || !nm.areNotificationsEnabled()) return false;
+        NotificationChannel ch = nm.getNotificationChannel(CHANNEL);
+        return ch == null || ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
+    }
+
     /** One notification for the question (its id the report's number, so a later question on the same report replaces it) */
     static void notify(Context c, FollowUp.Ask q) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        if (android.os.Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
         NotificationChannel ch = new NotificationChannel(CHANNEL, dev.peanuts.ui.Lang.any(c, "Questions about your reports"), NotificationManager.IMPORTANCE_DEFAULT);
         ch.setDescription(dev.peanuts.ui.Lang.any(c, "When the developer asks something about a report you sent"));
         nm.createNotificationChannel(ch);   // no change when it exists (the player's own settings for it are kept)

@@ -33,6 +33,8 @@ t_tex_layout: t_tex_layout.c ../nvn/nvn_tex.c ../nvn/nvn_tex.h
 	$(CC) -O1 -Wall -o $@ t_tex_layout.c ../nvn/nvn_tex.c
 t_hmap: t_hmap.c ../nvn/nvn_hmap.h
 	$(CC) -O1 -Wall -o $@ t_hmap.c
+t_bufreg: t_bufreg.c ../nvn/nvn_bufreg.h ../nvn/nvn_hmap.h
+	$(CC) -std=c11 -O2 -g -Wall -Wextra -Werror -o $@ $<
 t_pace: t_pace.c ../nvn/nvn_pace.h
 	$(CC) -O1 -Wall -o $@ t_pace.c
 t_timestamp: t_timestamp.c ../nvn/nvn_timestamp.h

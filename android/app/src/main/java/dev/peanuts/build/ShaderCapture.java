@@ -78,7 +78,7 @@ public final class ShaderCapture {
     }
 
     public static void cancel(Activity a) {
-        a.startService(new Intent(a, BuildService.class).setAction(BuildService.ACTION_CANCEL));
+        a.startService(new Intent(a, BuildService.class).setAction(BuildService.ACTION_CANCEL).putExtra("from", "the graphics setup screen"));
     }
 
     public static void failure(Activity a, String why) {

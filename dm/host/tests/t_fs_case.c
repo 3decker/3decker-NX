@@ -19,6 +19,7 @@ void dm_guest_write_prepare(void *a, size_t n) { (void)a; (void)n; }
 const char *dm_mod_rom_redirect(const char *rest) { (void)rest; return NULL; }   // no mod library (hle_mod.c)
 void dm_mod_save_commit_extra(const char *name, const char *work_dir) { (void)name; (void)work_dir; }
 int dm_mod_save_hidden(const char *file) { (void)file; return 0; }
+void dm_backtrace(uint64_t fp) { (void)fp; }   // (crash.c)
 static int checks, fails;
 #define CHECK(c, text) do { checks++; int ok = !!(c); fails += !ok; printf("%s %s\n", ok ? "✓" : "✗", text); } while (0)
 static int content(const char *path, const char *want) {

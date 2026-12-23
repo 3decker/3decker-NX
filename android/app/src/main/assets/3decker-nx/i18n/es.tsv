@@ -2768,12 +2768,14 @@ Top right	Arriba a la derecha
 Up to four	Hasta cuatro
 Up to two	Hasta dos
 Weak connection	Conexión débil
-Close: leave the game. Shaders prepared up to the last half minute are kept	Cerrar: salir del juego. Se conservan los shaders preparados hasta el último medio minuto
+Close: leave the game. Shaders prepared up to the last two minutes are kept	Cerrar: salir del juego. Se conservan los shaders preparados hasta los últimos dos minutos
 Finishing the shader in progress, then the game starts	Terminando el shader en curso, luego inicia el juego
 For the system's graphics driver	Para el driver gráfico del sistema
 Play anyway: start the game now and prepare the rest next time	Jugar de todos modos: iniciar el juego ahora y preparar el resto la próxima vez
 Preparing shaders	Preparando shaders
 This happens once for each graphics driver. After that the game starts right away.	Esto pasa una vez por cada driver gráfico. Después el juego inicia de inmediato.
+About {} minutes left at this pace. Play anyway starts the game now and prepares the rest next time.	Quedan unos {} minutos a este ritmo. Jugar de todos modos inicia el juego ahora y prepara el resto la próxima vez.
+About {} hours left at this pace. Play anyway starts the game now and prepares the rest next time.	Quedan unas {} horas a este ritmo. Jugar de todos modos inicia el juego ahora y prepara el resto la próxima vez.
 Android keeps that button for itself.	Android se reserva ese botón.
 Change the button	Cambiar el botón
 Home opens the game menu already, and held the quick menu.	Home ya abre el menú del juego, y mantenido, el menú rápido.
@@ -3937,7 +3939,6 @@ Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Sav
 Saves not backed up	Partidas no respaldadas
 The copy of your saves could not be written. Your saves were only read, never changed.	No se pudo escribir la copia de tus partidas. Tus partidas solo se leyeron, nunca se cambiaron.
 Install anyway	Instalar de todos modos
-Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U) se copian a un .zip en {}
 The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.	Se guardan las 3 más recientes. Desinstalar la app borra esta carpeta: guarda antes una copia en otro lugar. Las partidas de 3DS quedan en la carpeta que elegiste en Azahar.
 No backup yet. The next update makes one.	Todavía no hay copias. La próxima actualización hará una.
 Tap to save a copy	Toca para guardar una copia
@@ -5184,6 +5185,7 @@ No compression (noubwc)	Sin compresión (noubwc)
 No early depth test (nolrz)	Sin prueba de profundidad (nolrz)
 Per segment: the game sees how long the GPU really takes, so it can lower its resolution when the GPU is busy. Per submission: one time for the whole batch, the older way. For testing: a DM_NVN_GPU_TS line in env.txt wins.	Por segmento: el juego ve cuánto tarda de verdad la GPU, así puede bajar su resolución cuando va cargada. Por envío: un solo tiempo para todo el lote, la forma antigua. Para pruebas: una línea DM_NVN_GPU_TS en env.txt manda.
 Report from another emulator	Reportar desde otro emulador
+Tell the developer how a game went in another emulator, with its logs and pictures, to help get it working here. It needs no account. You see what is sent first, and it is public on GitHub.	Cuéntale al desarrollador cómo te fue con un juego en otro emulador, con sus registros e imágenes, para ayudar a que funcione aquí. No necesitas cuenta. Antes ves lo que se envía, y es público en GitHub.
 A game you ran in another app, with its logs and pictures	Un juego que probaste en otra app, con sus registros y capturas
 Tell how a game ran in another emulator, with its logs and pictures. It helps bring the game to 3decker-NX. It goes straight to the developer, with no account.	Cuenta cómo corrió un juego en otro emulador, con sus registros y capturas. Ayuda a traer el juego a 3decker-NX. Le llega directo al desarrollador, sin cuenta.
 Which emulator?	¿Qué emulador?
@@ -5349,3 +5351,133 @@ Mali or PowerVR	Mali o PowerVR
 Fit in 32-bit memory	Ajustar a la memoria de 32 bits
 On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	En teléfonos cuyo Android deja menos de 1,7 GB de memoria de 32 bits (AYN Thor, MANGMI Pocket Max), achica la memoria del sonido para que el juego pueda arrancar. No hace nada en otros teléfonos. Reinicia el juego para aplicarlo.
 Saving before the game stops… Stop again closes it now.	Guardando antes de cerrar el juego… Si vuelves a detenerlo, se cierra ya.
+On phones whose Android leaves less than 1.6 GB of 32-bit memory (AYN Thor, Retroid Pocket 6), makes the game's own memory a little smaller so it can start. Does nothing on other phones. Restart the game to apply.	En teléfonos donde Android deja menos de 1,6 GB de memoria de 32 bits (AYN Thor, Retroid Pocket 6), achica un poco la memoria propia del juego para que pueda arrancar. En los demás teléfonos no hace nada. Reinicia el juego para aplicarlo.
+The import stopped. Tap Retry. If it stops again, share the build log with a bug report.	La importación se detuvo. Toca Reintentar. Si se detiene otra vez, comparte el registro de preparación con un reporte de error.
+{} stopped because the app ran out of memory. Tap Retry. If it stops again, share the build log with a bug report.	{}: el paso se detuvo porque la app se quedó sin memoria. Toca Reintentar. Si se detiene otra vez, comparte el registro de preparación con un reporte de error.
+The build crashed {} times in a row at the same step ({}), so it will most likely crash there again. What it made so far is kept. Check for an app update in Settings, or share the build log with a bug report so it can be fixed. Resume tries once more.	La preparación se cerró {} veces seguidas en el mismo paso ({}), así que lo más probable es que vuelva a cerrarse ahí. Lo hecho hasta ahora se conserva. Busca una actualización de la app en Ajustes, o comparte el registro de preparación con un reporte de error para poder corregirlo. Reanudar lo intenta una vez más.
+The build stopped because its process ended (it crashed) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	La preparación se detuvo porque su proceso terminó (falló) y Android no lo volvió a iniciar. Lo hecho hasta ahora se conserva. Toca Reanudar en la tarjeta del juego para seguir.
+The build stopped because its process ended (the phone ran out of memory) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	La preparación se detuvo porque su proceso terminó (el teléfono se quedó sin memoria) y Android no lo volvió a iniciar. Lo hecho hasta ahora se conserva. Toca Reanudar en la tarjeta del juego para seguir.
+The build stopped because its process ended (it stopped responding) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	La preparación se detuvo porque su proceso terminó (dejó de responder) y Android no lo volvió a iniciar. Lo hecho hasta ahora se conserva. Toca Reanudar en la tarjeta del juego para seguir.
+The build stopped because its process ended (it was ended) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	La preparación se detuvo porque su proceso terminó (Android lo cerró) y Android no lo volvió a iniciar. Lo hecho hasta ahora se conserva. Toca Reanudar en la tarjeta del juego para seguir.
+The build stopped because its process ended and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	La preparación se detuvo porque su proceso terminó y Android no lo volvió a iniciar. Lo hecho hasta ahora se conserva. Toca Reanudar en la tarjeta del juego para seguir.
+{} has no ticket, so {} was not imported. Nothing was changed. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	{} no tiene ticket, así que {} no se importó. No se cambió nada. El ticket guarda la clave que abre el código del juego, y tus claves tampoco la tienen. Vuelve a volcar este archivo desde tu consola con su ticket y prepara el juego de nuevo.
+{} has a ticket made for one console only, so {} was not imported. Nothing was changed. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{} tiene un ticket hecho para una sola consola, así que {} no se importó. No se cambió nada. La app no puede leer ese tipo de ticket. Vuelve a volcar este archivo con un ticket común (muchas herramientas lo llaman «standard crypto») y prepara el juego de nuevo.
+{} has no ticket, so {} was not imported. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	{} no tiene ticket, así que {} no se importó. El ticket guarda la clave que abre el código del juego, y tus claves tampoco la tienen. Vuelve a volcar este archivo desde tu consola con su ticket y prepara el juego de nuevo.
+{} has a ticket made for one console only, so {} was not imported. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{} tiene un ticket hecho para una sola consola, así que {} no se importó. La app no puede leer ese tipo de ticket. Vuelve a volcar este archivo con un ticket común (muchas herramientas lo llaman «standard crypto») y prepara el juego de nuevo.
+Made for {} GPUs, this phone has {}: games do not start with it.	Hecho para GPU {}, este teléfono tiene {}: los juegos no arrancan con él.
+This driver is not for your GPU	Este driver no es para tu GPU
+{} is made for {} GPUs and this phone has {}. Games do not start with it. The phone's own driver is the safe choice.	{} está hecho para GPU {} y este teléfono tiene {}. Los juegos no arrancan con él. El driver del propio teléfono es la opción segura.
+Installed {}, but not picked: it is made for {} GPUs.	{} se instaló, pero no se eligió: está hecho para GPU {}.
+Pick it anyway	Elegirlo de todos modos
+When does it happen?	¿Cuándo pasa?
+Opening the game, before any picture	Al abrir el juego, antes de ver algo
+On the title screen or the menus	En la pantalla de título o los menús
+On a loading screen	En una pantalla de carga
+While playing	Mientras juego
+In a cutscene or video	En una cinemática o video
+What do you see?	¿Qué se ve?
+Black screen	Pantalla negra
+Flickering or flashing	Parpadeos o destellos
+Characters or objects are missing	Faltan personajes u objetos
+Wrong colors or textures	Colores o texturas incorrectos
+Lines, blocks or stripes	Líneas, bloques o rayas
+The picture is cut or the wrong size	La imagen está cortada o de otro tamaño
+When does it run slowly?	¿Cuándo va lento?
+All the time	Todo el tiempo
+Only in some places	Solo en algunos lugares
+Short stutters now and then	Tirones cortos de vez en cuando
+After playing for a while, when the phone is hot	Después de un rato, con el teléfono caliente
+After changing a setting	Después de cambiar un ajuste
+Recommended for this phone, but off: {}. That may be the cause. Turn it on and play again before you report it.	Recomendado para este teléfono, pero apagado: {}. Puede ser la causa. Actívalo y juega otra vez antes de reportarlo.
+Turn it on	Activarlo
+On from the next start	Activo desde el próximo inicio
+This game has cheats and mods on. Either can make it close: try one start without them (they stay installed).	Este juego tiene trucos y mods activos. Cualquiera de los dos puede cerrarlo: prueba un inicio sin ellos (siguen instalados).
+This game has cheats on. A cheat made for another version of the game, or several at once, can make it close: try one start without them (they stay installed).	Este juego tiene trucos activos. Un truco hecho para otra versión del juego, o varios a la vez, puede cerrarlo: prueba un inicio sin ellos (siguen instalados).
+Play without cheats	Jugar sin trucos
+Play without cheats or mods	Jugar sin trucos ni mods
+Tap a folder to remove it from the list.	Toca una carpeta para quitarla de la lista.
+Take this console's games off the list	Quitar de la lista los juegos de esta consola
+Remove every folder of this console from the list? Your game files, saves and states stay where they are. Add a folder again to bring its games back.	¿Quitar de la lista todas las carpetas de esta consola? Tus juegos, partidas y estados guardados se quedan donde están. Agrega una carpeta otra vez para que sus juegos vuelvan.
+Games folders	Carpetas de juegos
+Button size and place	Tamaño y lugar de los botones
+Height {} %	Altura {} %
+Toward the middle {} %	Hacia el centro {} %
+For every game of this console.	Para todos los juegos de esta consola.
+The standard APK is made for this phone	La APK estándar está hecha para este teléfono
+You have the {} APK, but this phone ({}, Android {}) can run the standard one, which also has Switch 2 games. On the release page, get the APK without "legacy" or "mali" in its name and install it over this app: your games and saves stay. Updates keep the kind of APK you have.	Tienes la APK {}, pero este teléfono ({}, Android {}) puede usar la estándar, que también tiene juegos de Switch 2. En la página de versiones, baja la APK sin "legacy" ni "mali" en el nombre e instálala encima de esta app: tus juegos y partidas se quedan. Las actualizaciones mantienen el tipo de APK que tienes.
+Progress while the app builds a game from your game files	Progreso mientras la app prepara un juego con tus archivos
+{}: shaders made again from the start	{}: shaders hechos de nuevo desde cero
+{} and {} more games wait.	{} y {} juegos más esperan.
+{} and 1 more game wait.	{} y 1 juego más esperan.
+{} waits.	{} espera.
+Open the app and tap Resume to go on.	Abre la app y toca Reanudar para seguir.
+Hosting {}	Alojando {}
+{} of {} players.	{} de {} jugadores.
+{} of {} players. Room code {}	{} de {} jugadores. Código de la sala: {}
+of a large file	de un archivo grande
+file	archivo
+step	paso
+Stopped at {}. Tap Resume to go on from there.	Se detuvo en: {}. Toca Reanudar para seguir desde ahí.
+If the phone does not feel hot, tap Go on anyway.	Si el teléfono no se siente caliente, toca Seguir de todos modos.
+By you.	Por ti.
+Paused: by you.	En pausa: por ti.
+Paused: by you. {}	En pausa: por ti. {}
+The battery is below 20 %. Plug in the charger to go on.	La batería está por debajo del 20 %. Conecta el cargador para seguir.
+Paused: the battery is below 20 %. Plug in the charger to go on.	En pausa: la batería está por debajo del 20 %. Conecta el cargador para seguir.
+Paused: the battery is below 20 %. Plug in the charger to go on. {}	En pausa: la batería está por debajo del 20 %. Conecta el cargador para seguir. {}
+The phone is too hot. It goes on from where it stopped when it has cooled down.	El teléfono está muy caliente. Sigue desde donde quedó cuando se enfríe.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down.	En pausa: el teléfono está muy caliente. Sigue desde donde quedó cuando se enfríe.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down. {}	En pausa: el teléfono está muy caliente. Sigue desde donde quedó cuando se enfríe. {}
+Android allows only so much background work a day. Open the app and tap Resume.	Android permite solo cierto trabajo en segundo plano al día. Abre la app y toca Reanudar.
+Paused: Android allows only so much background work a day. Open the app and tap Resume.	En pausa: Android permite solo cierto trabajo en segundo plano al día. Abre la app y toca Reanudar.
+Paused: Android allows only so much background work a day. Open the app and tap Resume. {}	En pausa: Android permite solo cierto trabajo en segundo plano al día. Abre la app y toca Reanudar. {}
+Android did not let it start in the background. Open the app and tap Resume.	Android no lo dejó empezar en segundo plano. Abre la app y toca Reanudar.
+Paused: Android did not let it start in the background. Open the app and tap Resume.	En pausa: Android no lo dejó empezar en segundo plano. Abre la app y toca Reanudar.
+Paused: Android did not let it start in the background. Open the app and tap Resume. {}	En pausa: Android no lo dejó empezar en segundo plano. Abre la app y toca Reanudar. {}
+The app was updated, so the shaders are made again.	La app se actualizó, así que los shaders se hacen de nuevo.
+Paused: the app was updated, so the shaders are made again.	En pausa: la app se actualizó, así que los shaders se hacen de nuevo.
+Paused: the app was updated, so the shaders are made again. {}	En pausa: la app se actualizó, así que los shaders se hacen de nuevo. {}
+It made no progress, so it was stopped. Tap Resume to go on.	No avanzaba, así que se detuvo. Toca Reanudar para seguir.
+Paused: it made no progress, so it was stopped. Tap Resume to go on.	En pausa: no avanzaba, así que se detuvo. Toca Reanudar para seguir.
+Paused: it made no progress, so it was stopped. Tap Resume to go on. {}	En pausa: no avanzaba, así que se detuvo. Toca Reanudar para seguir. {}
+Its process ended and was not started again. Tap Resume to go on.	Su proceso terminó y no volvió a empezar. Toca Reanudar para seguir.
+Paused: its process ended and was not started again. Tap Resume to go on.	En pausa: su proceso terminó y no volvió a empezar. Toca Reanudar para seguir.
+Paused: its process ended and was not started again. Tap Resume to go on. {}	En pausa: su proceso terminó y no volvió a empezar. Toca Reanudar para seguir. {}
+Stopped.	Se detuvo.
+Paused: stopped.	En pausa: se detuvo.
+Paused: stopped. {}	En pausa: se detuvo. {}
+Phone temperature: very hot, battery {} %.	Temperatura del teléfono: muy caliente, batería {} %.
+Phone temperature: very hot, battery {} %, charging.	Temperatura del teléfono: muy caliente, batería {} %, cargando.
+Phone temperature: hot, battery {} %.	Temperatura del teléfono: caliente, batería {} %.
+Phone temperature: hot, battery {} %, charging.	Temperatura del teléfono: caliente, batería {} %, cargando.
+Phone temperature: warm, battery {} %.	Temperatura del teléfono: tibio, batería {} %.
+Phone temperature: warm, battery {} %, charging.	Temperatura del teléfono: tibio, batería {} %, cargando.
+Phone temperature: normal, battery {} %.	Temperatura del teléfono: normal, batería {} %.
+Phone temperature: normal, battery {} %, charging.	Temperatura del teléfono: normal, batería {} %, cargando.
+under a minute left	falta menos de un minuto
+about {} h {} min left	faltan unas {} h {} min
+{} shaders left	faltan {} shaders
+{} shaders to make	{} shaders por hacer
+{} of {} shaders	{} de {} shaders
+{} kept from before	{} guardados de antes
+shaders are up to date	los shaders están al día
+Making {} new shaders ({} kept from before)	Haciendo {} shaders nuevos ({} guardados de antes)
+Shaders are up to date: nothing to make	Los shaders están al día: nada por hacer
+The game was not started because its save could not be read: playing on would write a new one over it. Restart the phone and try again.	El juego no se inició porque no se pudo leer su partida guardada: si jugaras así, una nueva la reemplazaría. Reinicia el teléfono e inténtalo de nuevo.
+Android closed the app while you were picking the place, so nothing was done. Try again.	Android cerró la app mientras elegías el lugar, así que no se hizo nada. Inténtalo de nuevo.
+The save was not imported because the screen changed. Import it again.	La partida no se importó porque la pantalla cambió. Impórtala otra vez.
+Save restored	Partida restaurada
+Save copied	Partida copiada
+Save not copied	Partida no copiada
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS y Nintendo 64) se copian a un .zip en {}
+Tell the developer how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here. The logs are cleaned of folders, file names and keys first, and reports are public on GitHub.	Cuéntale al desarrollador cómo te fue con un juego en otro emulador, con su registro y hasta 3 capturas. Sirve para agregar o arreglar el juego aquí. Antes se quitan de los registros las carpetas, los nombres de archivo y las claves, y los reportes son públicos en GitHub.
+Restore an earlier save	Volver a una partida anterior
+Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	¿Volver a la partida copiada el {}? La partida que el juego tiene ahora se copia antes a esta lista, para que puedas volver a ella.
+The save could not be restored. The one the game had is unchanged.	No se pudo restaurar la partida. La que tenía el juego no cambió.
+Close the game that is open first: Menu › Close game.	Primero cierra el juego que está abierto: Menú › Cerrar juego.
+# Smart performance (AutoTune) and the battery in the last session
+Smart performance	Rendimiento inteligente
+Eases the load step by step before the phone gets hot	Baja la exigencia paso a paso antes de que el teléfono se caliente
+Smart performance: ease the load before the phone gets hot	Rendimiento inteligente: bajar la exigencia antes de que el teléfono se caliente
+Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. The easing works only on phones that report their temperature forecast. From the next start the screen also drops to 60 Hz while a game holds a steady 60 or 30 fps, and with GPU clock on Auto the clock follows each frame.	Antes de que el teléfono se caliente, la exigencia baja un paso cada vez mientras juegas (generación de fotogramas, el reloj de la GPU, la resolución y luego un límite de 40 fps donde el juego lo permite), y vuelve cuando se ha enfriado. Tus ajustes no cambian. Esto solo funciona en teléfonos que informan su previsión de temperatura. Desde el próximo inicio, además, la pantalla baja a 60 Hz mientras un juego va estable a 60 o 30 fps, y con el reloj de la GPU en Auto el reloj sigue a cada cuadro.
+Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	Batería: {} W de media ({} Wh cada 10 minutos), hasta {} °C.

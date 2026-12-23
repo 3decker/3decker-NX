@@ -734,6 +734,12 @@ public final class PackService extends Service {
             save(j, true);
         } catch (Exception e) {
             Log.e(TAG, "job", e);
+            stepLog(j, "failed: " + trace(e));   // 3DECKER-NX: only logcat had it
+            j.fail(PrepareText.crashed(Job.stepText(j.current()), String.valueOf(e)));
+            save(j, true);
+        } catch (Error e) {   // 3DECKER-NX (reports #423, #424 on the Switch 1 side): out of memory ended this process, and the card only said the job had stopped
+            Log.e(TAG, "job", e);
+            stepLog(j, "failed: " + trace(e));
             j.fail(PrepareText.crashed(Job.stepText(j.current()), String.valueOf(e)));
             save(j, true);
         } finally {
@@ -741,6 +747,15 @@ public final class PackService extends Service {
             if (wake.isHeld()) wake.release();
             main.post(() -> finished(self));
         }
+    }
+
+    /** An exception with its first frames, for the step's log */
+    private static String trace(Throwable e) {
+        StringBuilder b = new StringBuilder(String.valueOf(e));
+        StackTraceElement[] at = e.getStackTrace();
+        for (int i = 0; i < Math.min(12, at.length); i++) b.append("\n  at ").append(at[i]);
+        if (e.getCause() != null) b.append("\n  caused by ").append(e.getCause());
+        return b.toString();
     }
 
     private void runGpuRecheck(Job j) throws InterruptedException {
@@ -944,6 +959,10 @@ public final class PackService extends Service {
                 }
                 // Try anyway: the split need not be the profile's list byte for byte; vk_android_build.py still finds each shader by its key, and with DMSH_VK_REQUIRE_ALL=0 (below)
                 // writes the library without the shaders this build of the game lacks, counted in one [RED] line of shaders.log
+                // 3DECKER-NX (reports #316, #339, #389): with Try anyway (a base game of a profile made from an update) the comparison below is left out, and the tables
+                // were taken only there: vk_android_build.py then had no shader_map.tsv, and stopped at the same point at every Retry
+                if (j.buildKey() == null && !engine.simulated() && ShaderLibs.adoptSplitTables(new File(PackNative.repo(), "dm/games/" + j.titleId()), split))
+                    Log.i(TAG, "shaders: the profile " + j.titleId() + " has no shader tables of its own; this dump's split tables are taken as its own");
                 String bad = j.relaxed() ? null : splitMatchesProfile(j, split);
                 if (bad != null) return bad;
                 tool = "dm/gfx/tools/vk_android_build.py";
@@ -1413,9 +1432,7 @@ public final class PackService extends Service {
         try {
             File want = j.buildKey() == null ? new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv")
                     : new File(new File(j.profile().gamesDir, j.titleId()), "shader_map.tsv");
-            if (j.buildKey() == null && ShaderLibs.adoptSplitTables(want.getParentFile(), split))   // 3DECKER-NX: a profile shipped without shader tables takes this dump's
-                Log.i(TAG, "shaders: the profile " + j.titleId() + " has no shader tables of its own; this dump's split tables are taken as its own");
-            if (ShaderLibs.sameMap(want, have)) return null;   // row by row: the comment lines are the split tool's wording, which changed (ShaderLibs.tableRows)
+            if (ShaderLibs.sameMap(want, have)) return null;   // row by row: the comment lines are the split tool's wording, which changed (ShaderLibs.sameMap)
             if (ShaderLibs.absentOptional(want.getParentFile(), have, j.version()) != null) return null;   // a registered build that lacks only the profile's optional shaders, or only what another listed version of the game has (the shaders step leaves them out)
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
             // the app's own list is missing (work() refuses a game this APK does not include, so this is an app built without the profile's tables) or the split's

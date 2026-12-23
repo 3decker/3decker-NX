@@ -203,8 +203,10 @@ static void pw_path(char *out, size_t n) {
     else if ((t && *t) || (home && *home)) snprintf(out, n, "%s/vk_pipelines.keys", t && *t ? t : home);
 }
 static void *saver_main(void *a);
+void vka_perf_bg_thread(void);   // 3DECKER-NX: vka_perf.c DM_VK_ADPF_BG
 static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER;   // one save at a time (the saver thread, a forced save)
 static pthread_mutex_t g_sv_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_sv_cv = PTHREAD_COND_INITIALIZER; static int g_sv_want, g_sv_up;
+static _Atomic unsigned g_sv_req, g_sv_done;   // 3DECKER-NX: saves asked of the saver thread, and the last of them it has finished (vka_pso_save_wait)
 static void pc_open_once(void) {
     const char *e = getenv("DM_VK_PCACHE"), *t = getenv("DM_TEMP"), *home = getenv("HOME");
     if ((e && !strcmp(e, "0")) || vka_fp_guest()) g_pc_path[0] = 0;
@@ -332,11 +334,21 @@ static void save_now(void) {
                             (unsigned long long)made, keys, dt / 1e6);
     free(d);
 }
+// 3DECKER-NX: a save for the saver thread. One asked for while another is being written is made after it, with what was added meanwhile (nothing new: nothing is written)
+static void sv_ask(void) { pthread_mutex_lock(&g_sv_mu); g_sv_want = 1; atomic_fetch_add(&g_sv_req, 1); pthread_cond_signal(&g_sv_cv); pthread_mutex_unlock(&g_sv_mu); }
+// Before the process ends (dm_host_shutdown, a program switch, the launcher's Stop: nxhost_lifecycle 6): waits until the saves asked for so far are on disk, at most ms.
+// 1 when they are. It takes no lock, so a slow save costs its caller ms and no more
+int vka_pso_save_wait(int ms) {
+    unsigned want = atomic_load(&g_sv_req); uint64_t t0 = now_ns();
+    while ((int)(want - atomic_load(&g_sv_done)) > 0) { if (now_ns() - t0 >= (uint64_t)ms * 1000000ull) return 0; usleep(2000); }
+    return 1;
+}
 static void *saver_main(void *a) {
     (void)a; pthread_setname_np(pthread_self(), "vk-pcache"); vka_fp_host("vk-pcache");
     for (;;) {
-        pthread_mutex_lock(&g_sv_mu); while (!g_sv_want) pthread_cond_wait(&g_sv_cv, &g_sv_mu); g_sv_want = 0; pthread_mutex_unlock(&g_sv_mu);
+        pthread_mutex_lock(&g_sv_mu); while (!g_sv_want) pthread_cond_wait(&g_sv_cv, &g_sv_mu); g_sv_want = 0; unsigned rq = atomic_load(&g_sv_req); pthread_mutex_unlock(&g_sv_mu);
         pthread_mutex_lock(&g_save_mu); save_now(); pthread_mutex_unlock(&g_save_mu);
+        atomic_store(&g_sv_done, rq);   // 3DECKER-NX
     }
     return NULL;
 }
@@ -346,10 +358,14 @@ static void *saver_main(void *a) {
 // force 2 (a pipeline that took over 1 s): due 3 s after the last save, on the saver thread. With the 20 s rule a slow one made in the last
 // 20 s of a run was lost when the process was stopped or killed, and the next run made it again on the frame path: Ocarina of Time's compute pipeline 3d0d6d61bb9076e7,
 // 3.1 s in run p-sys1 five seconds after its last save, 2.3 s again in the warm run after it (2026-11-08)
+// 3DECKER-NX: force 3 (the suspend: Home, another app, the in-game pause): now, on the saver thread. It was force 1 on the app's main thread, which then stood still for the
+// whole save (0.5-4.5 s for the 100-280 MB caches of a player's log): Android may close an app for that. The files are written beside the old ones and renamed, so a
+// process closed or frozen meanwhile keeps the last whole save; the resume takes none of the saver's locks (vka_pso_pause is one atomic, vka_pso_save(0) only signals)
 void vka_pso_save(int force) {
     if (!g_pc) return;
     uint64_t t = now_ns();
-    if (force != 1) {
+    if (force == 3 && g_sv_up) { g_save_ns = t; atomic_store(&g_pcl_due, 1); sv_ask(); return; }   // 3DECKER-NX
+    if (force != 1 && force != 3) {
         uint64_t made = __atomic_load_n(&g_made, __ATOMIC_RELAXED);   // PEANUTS: below
         if (made == g_saved_at && !atomic_load(&g_pcl_due) && !atomic_load(&g_sw_dirty)) return;   // PEANUTS: g_pcl_due (the shader parts' cache has something to save), g_sw_dirty (Smoother next start)
         // PEANUTS: a large cache (over PC_BIG_MB at its last read or save) with fewer than PC_FEW new pipelines since the last save waits DM_VK_PCACHE_SAVE_BIG_S (150 s; 0
@@ -364,10 +380,10 @@ void vka_pso_save(int force) {
         }
         if (t - g_save_ns < (uint64_t)s * 1000000000ull) return;
         g_save_ns = t;
-        if (g_sv_up) { pthread_mutex_lock(&g_sv_mu); g_sv_want = 1; pthread_cond_signal(&g_sv_cv); pthread_mutex_unlock(&g_sv_mu); return; }
+        if (g_sv_up) { sv_ask(); return; }
     }
     g_save_ns = t;
-    if (force == 1) atomic_store(&g_pcl_due, 1);   // PEANUTS: the shader parts' cache too
+    if (force) atomic_store(&g_pcl_due, 1);   // PEANUTS: the shader parts' cache too
     pthread_mutex_lock(&g_save_mu); save_now(); pthread_mutex_unlock(&g_save_mu);
 }
 // PEANUTS: the Android front end calls this after the profile and pack are loaded, before entering guest code.
@@ -597,8 +613,16 @@ static void vka_pso_wait_dump(void) {
                 (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs)); }
     if (!n) fprintf(stderr, "[dm] [vk] no pipeline being made\n");
 }
+// The crash report of a fault inside the driver's compiler: which pipeline this thread was making (the driver is stripped, and its frames carry no frame pointers)
+static void build_explain(void *addr) {
+    (void)addr; pid_t me = gettid();
+    for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me)
+        fprintf(stderr, "[dm] fault vk: this thread was making a %s: shaders %016llx %016llx\n", atomic_load(&g_build[i].what),
+                (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs));
+}
 void crash_set_wait_dump(void (*fn)(void));
-static void build_reg(void) { crash_set_wait_dump(vka_pso_wait_dump); }
+void dm_fault_explain_register(void (*fn)(void *addr));
+static void build_reg(void) { crash_set_wait_dump(vka_pso_wait_dump); dm_fault_explain_register(build_explain); }
 static int build_begin(const char *what, uint64_t vs, uint64_t fs) {
     static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, build_reg);
     for (int i = 0; i < NBUILD; i++) { pid_t z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, -1)) {
@@ -1093,7 +1117,7 @@ static opt_job *g_opt_head, **g_opt_tail = &g_opt_head; static pthread_mutex_t g
 static _Atomic uint64_t g_opt_waiting;   // PEANUTS: _Atomic so pf_main yields to opt_main
 static _Atomic int g_as_depth;   // PEANUTS: the asynchronous queue's depth (defined with the queue, below), for opt_main
 static void *opt_main(void *a) {
-    (void)a; pthread_setname_np(pthread_self(), "vk-psopt"); vka_fp_host("vk-psopt");
+    (void)a; pthread_setname_np(pthread_self(), "vk-psopt"); vka_fp_host("vk-psopt"); vka_perf_bg_thread();   // 3DECKER-NX: the background ADPF session (DM_VK_ADPF_BG)
     // Under the game's threads, as the prewarm and asynchronous threads: nothing waits for an optimized pipeline (its linked one draws meanwhile). Before 2026-11-10 it kept
     // the priority of the thread that queued its first job: nice 10 when that was an asynchronous thread, but the replay thread's -8 without DM_VK_PSO_ASYNC (the default),
     // so every optimized compile (60-130 ms each on Turnip) competed with the recording and the game's threads for a core
@@ -1556,7 +1580,7 @@ static void sw_tf_make(uint32_t t) {
 }
 // PEANUTS end
 static void *pw_main(void *a) {
-    (void)a; pthread_setname_np(pthread_self(), "vk-prewarm"); vka_fp_host("vk-prewarm");
+    (void)a; pthread_setname_np(pthread_self(), "vk-prewarm"); vka_fp_host("vk-prewarm"); vka_perf_bg_thread();   // 3DECKER-NX: the background ADPF session (DM_VK_ADPF_BG)
     setpriority(PRIO_PROCESS, 0, 10);   // this thread (Linux: per-thread nice), under the game's threads
     // PEANUTS: wait for the starter to publish how many threads it created.
     pthread_mutex_lock(&g_pw_start_mu); pthread_mutex_unlock(&g_pw_start_mu);
@@ -1788,7 +1812,7 @@ static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, VkShaderMod
 typedef struct { vka_shader *sh; uint64_t cost; } cw_item;
 static int cw_cmp(const void *a, const void *b) { uint64_t x = ((const cw_item *)a)->cost, y = ((const cw_item *)b)->cost; return x < y ? -1 : x > y; }
 static void *cw_main(void *a) {
-    (void)a; pthread_setname_np(pthread_self(), "vk-cswarm"); vka_fp_host("vk-cswarm");
+    (void)a; pthread_setname_np(pthread_self(), "vk-cswarm"); vka_fp_host("vk-cswarm"); vka_perf_bg_thread();   // 3DECKER-NX: the background ADPF session (DM_VK_ADPF_BG)
     setpriority(PRIO_PROCESS, 0, 10);
     while (atomic_load(&g_pw_running) > 0 || atomic_load(&g_pp_busy)) usleep(200000);   // PEANUTS: the prewarm list and pp_prepare first (its compute records are what the game met; the startup wait is theirs)
     int cap = (int)VKA_ENV_OPT("DM_VK_CS_WARM", "max", 256); if (cap < 1) return NULL;
@@ -1834,7 +1858,7 @@ static void cw_start(void) {
 }
 // PEANUTS end
 static void *as_main(void *a) {
-    (void)a; pthread_setname_np(pthread_self(), "vk-psoasync"); vka_fp_host("vk-psoasync");
+    (void)a; pthread_setname_np(pthread_self(), "vk-psoasync"); vka_fp_host("vk-psoasync"); vka_perf_bg_thread();   // 3DECKER-NX: the background ADPF session (DM_VK_ADPF_BG)
     setpriority(PRIO_PROCESS, 0, 10);   // under the game's threads, as the prewarm threads: no frame waits for these builds (their draws are skipped instead)
     for (;;) {
         pause_point();
@@ -2240,7 +2264,7 @@ static int prog_parts(const lrec *lr) {
     return ok;
 }
 // The preparing step (vka_pso_prepare_launch, before the game's code runs): the programs of the lists this cache file lacks, on DM_VK_PSO_PREP_THREADS threads. The
-// launcher shows nxhost_prewarm_progress. Every 30 s what is finished so far is saved (a step that is stopped goes on from there)
+// launcher shows nxhost_prewarm_progress. Every 30 s (a large cache: up to 2 minutes) what is finished so far is saved (a step that is stopped goes on from there)
 #define PP_MAXT 8
 static _Atomic uint32_t g_pp_next; static uint32_t g_pp_total, g_pp_base_pairs, g_pp_base_learn; static _Atomic uint32_t g_pp_cur[PP_MAXT];
 static _Atomic uint32_t g_pp_left = UINT32_MAX;   // the first program a thread left unmade when the step was skipped (those before it are all made)
@@ -2272,9 +2296,27 @@ static void pg_open(void) {
     memset(&f, 0, sizeof f); f.magic = VKPG_MAGIC;
     (void)!pwrite(g_pg_fd, &f, sizeof f, 0);
 }
+// 3DECKER-NX: where a preparing thread waits between two programs. In the background (g_pso_paused) all of them, as every other pipeline thread does (pause_point): they went
+// on there with four cores for as long as Android let them (a player's log, 97480 programs: 881 s of CPU in 330 s behind another app, and the process then closed for memory);
+// what is made is kept and the step goes on when the game is back. DM_VK_PSO_PREP_BG=1 (live) keeps preparing in the background. DM_VK_PSO_PREP_COOL=1 (live; default
+// DM_VK_POWER_SAVE, so 0): while the phone's thermal status is moderate or worse only the first two threads work, so the game does not start on a phone that is
+// already throttled; not measured. A waiting thread is PP_HELD in g_pp_cur: it holds no program, so it does not keep pp_mark back
+#define PP_HELD (UINT32_MAX - 1)
+static void pp_hold(int me) {
+    int held = 0;
+    while (!atomic_load(&g_pp_skip)) {
+        int bg = atomic_load_explicit(&g_pso_paused, memory_order_relaxed) && !VKA_ENV("DM_VK_PSO_PREP_BG", 0);
+        int hot = !bg && me >= 2 && VKA_ENV("DM_VK_PSO_PREP_COOL", VKA_ENV("DM_VK_POWER_SAVE", 0)) > 0 && vka_thermal_status() >= 2;
+        if (!bg && !hot) break;
+        if (!held) { held = 1; atomic_store(&g_pp_cur[me], PP_HELD); }
+        usleep(bg ? 100000 : 500000);
+    }
+    if (held) atomic_store(&g_pp_cur[me], atomic_load(&g_pp_next));   // (before it takes a program: never past the one it takes)
+}
 static void *pp_main(void *a) {
     int me = (int)(intptr_t)a; char nm[16]; snprintf(nm, sizeof nm, "vk-psoprep%d", me); pthread_setname_np(pthread_self(), nm); vka_fp_host("vk-psoprep");
     for (;;) {
+        pp_hold(me);   // 3DECKER-NX
         uint32_t i = atomic_fetch_add(&g_pp_next, 1);
         if (i < g_pp_total && !atomic_load(&g_pp_skip) && !atomic_load(&g_pg_lowmem) && vkpg_low_mem(mem_avail_mb(), g_pg_floor)) {
             if (!atomic_exchange(&g_pg_lowmem, 1)) VLOG("preparing shaders: MemAvailable %llu MiB, under %llu MiB (DM_VK_PSO_PREP_MIN_AVAIL_MB): stopped before program %u; the rest is prepared at the next start", (unsigned long long)mem_avail_mb(), (unsigned long long)g_pg_floor, i);
@@ -2310,7 +2352,7 @@ static void pp_prepare(void) {
     if (!g_pp_total) return;
     pg_open();
     int nt = VKA_ENV("DM_VK_PSO_PREP_THREADS", 4); nt = nt < 1 ? 1 : nt > PP_MAXT ? PP_MAXT : nt;
-    uint64_t t0 = now_ns(), last = t0;
+    uint64_t t0 = now_ns(), last = t0, every = 30000000000ull;
     VLOG("preparing shaders: the shader parts of %u programs (%u of the profile, %u set by the game in earlier runs) on %d threads, before the game starts", g_pp_total,
          (unsigned)(g_npairs - g_pp_base_pairs), (unsigned)(g_nlearn - g_pp_base_learn), nt);
     atomic_store(&g_pw_processed, 0); atomic_store(&g_pp_next, 0); atomic_store(&g_pw_start_total, (int)g_pp_total);
@@ -2324,12 +2366,16 @@ static void pp_prepare(void) {
         usleep(200000);
         uint32_t low = atomic_load(&g_pp_next); int live = 0;
         if (low > g_pp_total) low = g_pp_total;
-        for (int i = 0; i < nt; i++) { uint32_t c = atomic_load(&g_pp_cur[i]); if (c != UINT32_MAX) { live = 1; if (c < low) low = c; } }
+        for (int i = 0; i < nt; i++) { uint32_t c = atomic_load(&g_pp_cur[i]); if (c != UINT32_MAX) { live = 1; if (c < low) low = c; } }   // (PP_HELD: alive, above every low)
         if (!live) break;
         if (atomic_load(&g_pp_skip)) continue;   // (no more saves: the threads are ending)
-        if (now_ns() - last > 30000000000ull) {
+        if (atomic_load_explicit(&g_pso_paused, memory_order_relaxed) && !VKA_ENV("DM_VK_PSO_PREP_BG", 0)) continue;   // 3DECKER-NX: nothing is made meanwhile (pp_hold); the suspend saved
+        if (now_ns() - last > every) {
             last = now_ns(); pp_mark(low);
             pthread_mutex_lock(&g_save_mu); pcl_save(1); pthread_mutex_unlock(&g_save_mu);
+            // 3DECKER-NX: a save writes the whole cache again: at 100-280 MB each took 0.5-4.5 s, every 30 s, for hours in a game of 97480 programs. The next waits 20 times
+            // what this one took (at most 2 minutes), so saving stays under a twentieth of the step; a step that is stopped loses at most that much, and Home saves at once
+            every = (now_ns() - last) * 20; every = every < 30000000000ull ? 30000000000ull : every > 120000000000ull ? 120000000000ull : every;
             VLOG("preparing shaders: %u of %u programs, %.0f s", low, g_pp_total, (last - t0) / 1e9);
         }
     }
@@ -2396,7 +2442,7 @@ static void pf_pace_sleep(uint64_t sl_us) {
     }
 }
 static void *pf_main(void *a) {
-    (void)a; pthread_setname_np(pthread_self(), "vk-psopre"); vka_fp_host("vk-psopre");
+    (void)a; pthread_setname_np(pthread_self(), "vk-psopre"); vka_fp_host("vk-psopre"); vka_perf_bg_thread();   // 3DECKER-NX: the background ADPF session (DM_VK_ADPF_BG)
     setpriority(PRIO_PROCESS, 0, 10);
     for (;;) {
         pause_point();
@@ -2732,7 +2778,7 @@ static kmap g_cs = {.klen = sizeof(ckey)};
 // and one waiting 16.6 s in its first battle without a seed (2026-11-21). The lane waits while the phone has less than DM_VK_CS_LANE mem=<MiB> (default 1024) available
 static as_job *g_cq_head; static pthread_mutex_t g_cq_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_cq_cv = PTHREAD_COND_INITIALIZER;
 static void *cq_main(void *a) {
-    (void)a; pthread_setname_np(pthread_self(), "vk-cslane"); vka_fp_host("vk-cslane");
+    (void)a; pthread_setname_np(pthread_self(), "vk-cslane"); vka_fp_host("vk-cslane"); vka_perf_bg_thread();   // 3DECKER-NX: the background ADPF session (DM_VK_ADPF_BG)
     setpriority(PRIO_PROCESS, 0, 10);
     uint32_t mem_mb = (uint32_t)VKA_ENV_OPT("DM_VK_CS_LANE", "mem", 1024);
     for (;;) {

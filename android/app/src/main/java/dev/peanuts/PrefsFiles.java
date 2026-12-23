@@ -22,6 +22,8 @@ public final class PrefsFiles {
     public static final String BUNDLED_DRIVERS = "bundled_drivers";
     /** FollowUp: report follow-ups already shown */
     public static final String FOLLOWUP = "followup";
+    /** GameRequestUi: the games asked for with Request this game, so a game is asked for once */
+    public static final String GAME_REQUESTS = "tdx_game_requests";
     /** PackCheck: the pack check's stored verdicts */
     public static final String PACKCHECK = "packcheck";
     /** PickedNup: the picked .nup documents */

@@ -1,0 +1,8 @@
+games	-
+area	reportes
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con Android 12 o anterior, el botón Abrir GitHub de un reporte ya no puede cerrar la app; con Android 13 o anterior, tampoco leer un documento de Word con los ajustes de otro emulador.
+pt	No Android 12 ou anterior, o botão Abrir GitHub de um relatório não pode mais fechar o app; no Android 13 ou anterior, ler um documento do Word com os ajustes de outro emulador também não.
+en	On Android 12 or older, a report's Open GitHub button can no longer close the app; on Android 13 or older, neither can reading a Word document with another emulator's settings.

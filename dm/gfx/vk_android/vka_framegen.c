@@ -19,6 +19,7 @@
 #include <math.h>
 #ifdef NX_LSFG
 #include "lsfg/lsfg.h"
+#include "vka_pace.h"   // 3DECKER-NX: vkpace_fgauto (DM_LSFG_AUTO_BELOW)
 #include "vka_fg_pace.h"   // PEANUTS(upstream-candidate): closed-loop pacing math
 #endif
 #ifdef NX_ZEROFG
@@ -47,7 +48,10 @@ static void settings_init(void) {
 }
 
 // PEANUTS: let window display policy observe initialized requested FG state independently of rendering warm-up.
-int nxhost_framegen_enabled(void) { settings_init(); return atomic_load(&g_on) > 0; }
+// 3DECKER-NX: not while DM_LSFG_AUTO_BELOW pauses it (the window then takes the game's own rate's mode: RunningDisplayMode's 60 Hz for a steady 60)
+static _Atomic int g_auto_paused;
+int vka_fg_auto_paused(void) { return atomic_load(&g_auto_paused); }
+int nxhost_framegen_enabled(void) { settings_init(); return atomic_load(&g_on) > 0 && !atomic_load(&g_auto_paused); }
 
 void nxhost_framegen_set(int on, int multiplier, int target_rate, int flow_pct) {
     atomic_store(&g_mult, multiplier < 2 ? 2 : multiplier > 4 ? 4 : multiplier);
@@ -615,6 +619,29 @@ static int engine_now(void) {
 #endif
 }
 
+// 3DECKER-NX: DM_LSFG_AUTO_BELOW=<fps> (live; default 0 = off; the launcher passes 50 under Battery saver and while AutoTune runs): while the game itself holds at least
+// that many fps (its frames a second, counted here a second at a time: 3 seconds in a row at or above it), frame generation pauses: no generated frames, the chain
+// released, nxhost_framegen_enabled 0 so the launcher's window takes the game's own rate (RunningDisplayMode: 60 Hz for a steady 60, DM_DISPLAY_SLOW); it resumes after
+// 2 seconds in a row under 90 % of it (vka_pace.h vkpace_fgauto_step). A 30 fps game with a 50 never pauses. Lines "frame generation: paused, the game holds 60 ≥ 50
+// (auto)" and "frame generation: resumed, the game at 41 < 45 (auto)". Not measured on a phone
+static vkpace_fgauto g_fga; static double g_fga_t0; static int g_fga_n;
+static void fg_auto_reset(void) { g_fga.paused = g_fga.run = g_fga.need = 0; g_fga_t0 = 0; g_fga_n = 0; atomic_store(&g_auto_paused, 0); }
+static int fg_auto_pause(void) {
+    int below = VKA_ENV("DM_LSFG_AUTO_BELOW", 0);
+    if (below <= 0) { if (g_fga.paused) VLOG("frame generation: resumed (DM_LSFG_AUTO_BELOW=0)"); fg_auto_reset(); return 0; }
+    double t = mono_s(); g_fga_n++;
+    if (!g_fga_t0) { g_fga_t0 = t; return g_fga.paused; }
+    if (t - g_fga_t0 >= 1.0) {
+        double fps = g_fga_n / (t - g_fga_t0); int was = g_fga.paused;
+        vkpace_fgauto_step(&g_fga, below, fps);
+        g_fga_t0 = t; g_fga_n = 0;
+        if (g_fga.paused && !was) VLOG("frame generation: paused, the game holds %.0f ≥ %d (auto)", fps, below);
+        else if (!g_fga.paused && was) VLOG("frame generation: resumed, the game at %.0f < %.0f (auto)", fps, 0.9 * below);
+        atomic_store(&g_auto_paused, g_fga.paused);
+    }
+    return g_fga.paused;
+}
+
 int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence, int format,
                  double acq_s, double game_wait_s, vka_img **gen, double *hold, double *out_period, uint64_t *wait_ns) {   // PEANUTS(upstream-candidate)   // 3DECKER-NX: wait_ns (upstream #3581)
     settings_init();
@@ -631,6 +658,17 @@ int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence
         // picked again, the engine says its failure again (fg_unavailable_again)
         if (atomic_exchange(&g_state, 0) != 0) reason("%s", "off");
         vka_fps_fg(0, 1);
+        fg_auto_reset();
+        return 0;
+    }
+    if (fg_auto_pause()) {   // 3DECKER-NX: DM_LSFG_AUTO_BELOW: the game holds the rate by itself, nothing generated (and no chain kept) until it falls under it
+        atomic_store(&g_running, 0);
+        if (F.chain) teardown();
+#ifdef NX_ZEROFG
+        if (Z.in[0] || Z.state > 0) zfg_teardown();
+#endif
+        if (atomic_exchange(&g_state, 2) != 2) reason("%s", "paused: the game holds the rate by itself (DM_LSFG_AUTO_BELOW)");
+        vka_fps_fg(2, 1);
         return 0;
     }
 #ifdef NX_ZEROFG

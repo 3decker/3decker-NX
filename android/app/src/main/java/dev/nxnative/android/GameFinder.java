@@ -221,8 +221,8 @@ final class GameFinder {
             if (pill != null) r.addView(pill);
             List<HistoryStore.Entry> h = HistoryStore.of(a, g.id);   // the newest change not run on a phone yet: a line of its own, not the game's status
             if (!h.isEmpty() && HistoryStore.TESTING.equals(h.get(0).status)) {
-                String ver = h.get(0).version;
-                r.addView(Ui.text(a, CompatList.pick(lang, "Change being tested in " + ver, "Cambio en prueba en " + ver, "Mudança em teste na " + ver), 12, R.color.bn_text_2, 600));
+                String line = CompatList.unconfirmed(h.get(0).version, g.community, lang);
+                if (line != null) r.addView(Ui.text(a, line, 12, R.color.bn_text_2, 600));
             }
             String v = CompatList.versions(g.versions, lang);
             r.addView(Ui.small(a, CompatList.pick(lang, "Ours: ", "Nuestro: ", "Nosso: ") + CompatList.ourLabel(g, lang, BuildConfig.VERSION_NAME)

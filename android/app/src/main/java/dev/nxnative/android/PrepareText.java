@@ -186,6 +186,14 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
         return f;
     }
 
+    /** The app itself, not a tool, ran out of memory in a step (an OutOfMemoryError: the heap Android gives one app). Another try starts with an empty heap, but the same
+     *  work on the same phone may need as much again, so the build log is asked for */
+    static Failure appMemory(String step, String exception) {
+        Failure f = new Failure(step + " stopped because the app ran out of memory. " + RETRY_SHARE, ID_APP + ": " + step + ", " + exception, FIX_RETRY);
+        f.id = ID_APP;
+        return f;
+    }
+
     /** PEANUTS: repeated service restarts can follow a crash, memory pressure, or an unreported exit. */
     static Failure killed(String step, int times) {
         Failure f = new Failure("Android closed the build " + times + " times while " + lower(step) + ". Close other apps, then tap Retry.",

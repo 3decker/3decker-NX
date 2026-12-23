@@ -188,7 +188,7 @@ class Wiring(unittest.TestCase):
 
     def test_the_import_and_the_split_end_as_file_damaged(self):
         bs = self.src('android/app/src/main/java/dev/peanuts/build/BuildService.java')
-        self.assertRegex(bs, r'damaged = Compressed\.failure\(why, name, !deleted\);(?:[^\n]*\n){1,6}?\s*if \(damaged != null\) throw new BuildListener\.Failure\([^;]*BuildListener\.FILE_DAMAGED\);')
+        self.assertRegex(bs, r'damaged = Compressed\.failure\(why, name, unchanged\);(?:[^\n]*\n){1,6}?\s*if \(damaged != null\) return new BuildListener\.Failure\([^;]*BuildListener\.FILE_DAMAGED\);')
         self.assertRegex(self.src('android/app/src/main/java/dev/peanuts/build/Prepare.java'),
                          r'if \(dev\.nxnative\.android\.PrepareText\.CAUSE_DAMAGED\.equals\(cause\)\) throw new BuildListener\.Failure\(err, BuildListener\.FILE_DAMAGED\);')
         pt = self.src('android/app/src/main/java/dev/nxnative/android/PrepareText.java')

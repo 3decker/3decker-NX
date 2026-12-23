@@ -420,7 +420,7 @@ public final class BuildPipeline {
 
     /** Pause (the control interface's job pause): the game that builds stops between steps and goes on first at Resume; the queue keeps its games */
     public static void pause(Context ctx) {
-        try { ctx.startService(new android.content.Intent(ctx, BuildService.class).setAction(BuildService.ACTION_PAUSE)); }
+        try { ctx.startService(new android.content.Intent(ctx, BuildService.class).setAction(BuildService.ACTION_PAUSE).putExtra("from", "the app")); }
         catch (RuntimeException e) { Log.w(TAG, "pause: " + e); }
     }
 
@@ -537,7 +537,7 @@ public final class BuildPipeline {
 
     /** Cancel all: the game that builds stops and the waiting ones leave the queue */
     public static void cancelAll(Context ctx) {
-        try { ctx.startService(new android.content.Intent(ctx, BuildService.class).setAction(BuildService.ACTION_CANCEL_ALL)); }
+        try { ctx.startService(new android.content.Intent(ctx, BuildService.class).setAction(BuildService.ACTION_CANCEL_ALL).putExtra("from", "the app")); }
         catch (RuntimeException e) {
             Log.w(TAG, "cancel all: " + e);
             if (queue(ctx).removeWaiting() > 0) changed();
@@ -558,7 +558,7 @@ public final class BuildPipeline {
      */
     static String endChannel(android.app.NotificationManager nm, String progressChannel, boolean stoppedByUser) {
         if (front || stoppedByUser) return progressChannel;
-        android.app.NotificationChannel c = new android.app.NotificationChannel(CHANNEL_DONE, "Build finished", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+        android.app.NotificationChannel c = new android.app.NotificationChannel(CHANNEL_DONE, dev.peanuts.ui.Lang.format("Build finished"), android.app.NotificationManager.IMPORTANCE_DEFAULT);
         c.enableVibration(true);
         c.setSound(null, null);
         nm.createNotificationChannel(c);   // no change when it exists already (the user's own settings for it are kept)
@@ -668,7 +668,7 @@ public final class BuildPipeline {
     public static void detach(int id) { LISTENERS.remove(id); }
 
     public static void cancel(Context ctx) {
-        try { ctx.startService(new android.content.Intent(ctx, BuildService.class).setAction(BuildService.ACTION_CANCEL)); } catch (RuntimeException e) { Log.w(TAG, "cancel: " + e); }
+        try { ctx.startService(new android.content.Intent(ctx, BuildService.class).setAction(BuildService.ACTION_CANCEL).putExtra("from", "the app")); } catch (RuntimeException e) { Log.w(TAG, "cancel: " + e); }
     }
 
     private static String check(Context ctx, BuildRequest r) {

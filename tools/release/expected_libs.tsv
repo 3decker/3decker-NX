@@ -2,7 +2,8 @@
 # An engine is left out of the APK, with no error, when its AAR or generated module is missing (android/app/build.gradle, android/app/settings.gradle):
 # this list is what stops such an APK from being published.
 # Columns: engine, flavors (all, or a comma list), library under lib/arm64-v8a/ (* matches any characters).
-# Taken from the 1.5.2 release APKs (standard 82 libraries, legacy and mali 37 each); add a row when an engine gains a library it cannot run without.
+# Taken from the 1.5.2 release APKs (standard 82 libraries, legacy and mali 37 each); 1.7.0 added Game Boy, Nintendo DS and Nintendo 64 (on liblibretrodroid.so, which
+# n64lib's build replaces under the same name); add a row when an engine gains a library it cannot run without.
 engine	flavors	library
 switch1	all	libnxhost.so
 switch1	all	libnxlaunch.so
@@ -40,6 +41,7 @@ wiiu	all	libgsl_alloc_hook_wiiu.so
 gameboy	all	liblibretrodroid.so
 gameboy	all	libmgba_libretro_android.so
 nintendo-ds	all	libmelondsds_libretro_android.so
+nintendo-64	all	libmupen64plus_next_libretro_android.so
 switch2	standard	libnxhost_generic.so
 switch2	standard	libnxlaunch_generic.so
 switch2	standard	libnxpack_s2.so

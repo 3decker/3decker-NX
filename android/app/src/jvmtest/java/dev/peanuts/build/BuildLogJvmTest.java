@@ -111,6 +111,16 @@ public final class BuildLogJvmTest {
                 + "x [start] build of Hades (0100535012974000)\nx [end] failed (no_kit): Another end. (after 0 min 1 s)\n"
                 + "x [start] build of Hades (0100535012974000)\nx [end] failed (tool_stopped): Finding the shaders stopped. (after 0 min 7 s)\n";
         check(BuildLog.sameEnds(again, BuildLog.lastEnd(again)) == 3, "the same end three times: " + BuildLog.sameEnds(again, BuildLog.lastEnd(again)));
+        // 3DECKER-NX (reports #423, #424): the packer crashing at one step in run after run
+        String st = "x [start] build of Overcooked (0100F28018CA4000), 3decker-nx-1.7.0, engine native\n", went = "x prepare: the packer's process ended at shaders and the job has not changed"
+                + " for 5 min since (crash, status 0): the job is kept as paused\nx [end] failed (stalled): The build crashed. Tap Resume. (after 5 min 9 s)\n";
+        check(BuildLog.crashesInARow(st + went + st + went, "shaders") == 2, "two runs: " + BuildLog.crashesInARow(st + went + st + went, "shaders"));
+        check(BuildLog.crashesInARow(st + went + st + went, "rewrite") == 0, "another step's crashes");
+        check(BuildLog.crashesInARow(st + went + st + went.replace("at shaders", "at pack"), "shaders") == 0, "it got further");
+        check(BuildLog.crashesInARow(st + went + st + "x [end] ready (after 9 min 1 s)\n" + st + went, "shaders") == 1, "a build that came out ready");
+        check(BuildLog.crashesInARow(st + went + st.replace("1.7.0", "1.7.1") + went, "shaders") == 1, "another version of the app");
+        check(BuildLog.crashesInARow(st + went.replace("(crash,", "(low_memory,"), "shaders") == 0, "a kill for memory is no crash");
+        check(BuildLog.crashesInARow(null, "shaders") == 0, "no log");
         String job = "{\"state\":\"failed\",\"step\":\"split\",\"error\":\"Finding the shaders stopped.\",\"error_id\":\"build-profile-key\","
                 + "\"error_detail\":\"build-profile-key: Finding the shaders, code 1, KeyError: 'dm/games/0100535012974000/game.tsv has no key shader_groups' (game.py:30)\\nFinding the shaders ended with code 1.\"}";
         BuildLogBundle.Text eb = new BuildLogBundle.Text();

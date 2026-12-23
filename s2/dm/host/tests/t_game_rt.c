@@ -53,7 +53,7 @@ int main(int argc, char **argv) {
     ref.tex_mip_writeback = DM_GAME_TEX_MIP_WRITEBACK; ref.tex_soft = DM_GAME_TEX_SOFT; ref.occlusion_split_pass = DM_GAME_OCCLUSION_SPLIT_PASS;
     ref.event_wait = DM_GAME_EVENT_WAIT; ref.gpu_ts_segment = DM_GAME_GPU_TS_SEGMENT; ref.draw_barriers_game = DM_GAME_DRAW_BARRIERS_GAME;
     ref.vconv_range = DM_GAME_VCONV_RANGE; ref.av1_dav1d = DM_GAME_AV1_DAV1D; ref.video_stop_fences = DM_GAME_VIDEO_STOP_FENCES;
-    ref.swkbd_utf8 = DM_GAME_SWKBD_UTF8; ref.warp_shared_order = DM_GAME_WARP_SHARED_ORDER;
+    ref.swkbd_utf8 = DM_GAME_SWKBD_UTF8; ref.warp_shared_order = DM_GAME_WARP_SHARED_ORDER; ref.gpu_floor_fixed = DM_GAME_GPU_FLOOR_FIXED;
     ref.low_ram_place_part_mb = DM_GAME_LOW_RAM_PLACE_PART_MB; ref.low_ram_img_cache_max_mb = DM_GAME_LOW_RAM_IMG_CACHE_MAX_MB; ref.low_ram_app_pool_mb = DM_GAME_LOW_RAM_APP_POOL_MB;
     ref.romfs_subst = DM_GAME_ROMFS_SUBST;
     // The tables, declared as the host's code declares them (loader.c, probe.c, hle_fpslock.c, hle_render.c, vka_draw.c, vka_shader.c, vka_memu_draw.inc)

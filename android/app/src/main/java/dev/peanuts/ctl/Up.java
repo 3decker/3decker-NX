@@ -36,6 +36,9 @@ final class Up {
 
     static String str(Object o) { return o == null ? "" : o.toString(); }
 
+    /** 3DECKER-NX: before the process ends (Native.saved) */
+    static void saved() { Native.saved(); }
+
     // ---- The launcher's screen ----
 
     static boolean isMain(Activity a) { return a instanceof MainActivity; }

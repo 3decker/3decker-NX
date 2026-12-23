@@ -174,10 +174,38 @@ public final class GpuDriver {
 
     /** The driver pickers' line for a known bad build, null for none (DriverPort reads it for Settings › GPU driver and a game's GPU driver page) */
     public static String problemText(Context c, Info i) {
+        String other = otherGpu(c, i);
+        if (other != null) return DriverGpu.line(other, gpu(c));   // 3DECKER-NX: a Turnip on a Mali phone, a PanVK on an Adreno one
         KnownDrivers.Bad b = problem(c, i);
         return b == null ? null : KnownDrivers.pickerText(b);
     }
     // PEANUTS end
+
+    // 3DECKER-NX begin: a driver for another maker's GPU (DriverGpu) is never picked by an install, and asked about when picked by hand or at a game's start
+    /** This phone's GPU name, null while unknown (GLES's in the launcher, the last one it read in another process) */
+    public static String gpu(Context c) {
+        String g = GpuGl.name();
+        if (g == null) g = Prefs.of(c).getString(LightMode.GPU_KEY, null);
+        return g == null || g.isEmpty() ? null : g;
+    }
+
+    /** The GPU maker an installed driver is for when it is not this phone's; null = it fits, or unknown */
+    public static String otherGpu(Context c, Info i) {
+        return i == null ? null : DriverGpu.wrong(DriverGpu.madeFor(i.name, i.description, i.vendor, i.library), gpu(c));
+    }
+
+    public static String otherGpuTitle() { return DriverGpu.NOTICE_TITLE; }
+    public static String otherGpuNotice(Context c, Info i) { return DriverGpu.notice(i.label(), otherGpu(c, i), gpu(c)); }
+
+    /** Picks a driver just installed, unless it is for another GPU; the message for the player */
+    static String pickInstalled(Context c, Info i) {
+        String other = otherGpu(c, i);
+        if (other != null) return DriverGpu.notPicked(i.label(), other);
+        select(c, i);
+        return "GPU driver installed and picked: " + i.label();
+    }
+    public static String notPicked(Context c, Info i) { return DriverGpu.notPicked(i.label(), otherGpu(c, i)); }
+    // 3DECKER-NX end
 
     private static JSONObject meta(File f) {
         byte[] b = DriverZip.readMeta(f);
@@ -247,13 +275,13 @@ public final class GpuDriver {
         AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Installing " + what + "…").setCancelable(false).create();
         wait.show();
         new Thread(() -> {
-            Info got = null; String fail = null;
-            try { got = job.run(); select(app, got); }
+            String done = null, fail = null;
+            try { done = pickInstalled(app, job.run()); }
             catch (Throwable e) { fail = why(e); }   // never let an install end the app (malformed zips throw unchecked exceptions; a huge one may run out of memory)
-            final Info i = got; final String f = fail;
+            final String ok = done, f = fail;
             UI.post(() -> {
                 if (!a.isFinishing() && !a.isDestroyed()) { try { wait.dismiss(); } catch (RuntimeException ignored) { /* its window is gone */ } }
-                dev.peanuts.ui.Toasts.makeText(app, f != null ? "GPU driver not installed: " + f : "GPU driver installed and picked: " + i.label(), Toast.LENGTH_LONG).show();
+                dev.peanuts.ui.Toasts.makeText(app, f != null ? "GPU driver not installed: " + f : ok, Toast.LENGTH_LONG).show();
                 if (after != null) after.run();
             });
         }, "driver-install").start();

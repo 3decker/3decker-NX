@@ -40,7 +40,9 @@ final class ReportIssue {
         d.put("Driver", drv == null ? "System driver" : drv.label());
         java.util.Map<String, String> last = SessionStats.read(a, id);   // 3DECKER-NX: how the last session ran (SessionStats), measured on the phone
         if (last != null) d.put("Last session", SessionStats.num(last, "seconds") / 60 + " min, " + last.get("avg") + " fps average, " + last.get("low1") + " fps 1 % low, "
-                + last.get("drops") + " drops, thermal status " + last.get("thermal") + ", driver " + last.get("driver"));
+                + last.get("drops") + " drops, thermal status " + last.get("thermal") + ", driver " + last.get("driver")
+                + (last.get("watts") != null ? ", battery " + last.get("watts") + " W mean, " + last.get("wh10") + " Wh per 10 min" : "")
+                + (last.get("batt_c") != null ? ", battery up to " + last.get("batt_c") + " C" : ""));   // 3DECKER-NX: the battery (SessionStats)
         f.put("app_details", ReportForm.details(d, settings(a, id)));
         String title = works ? g.name + " works on " + Build.MODEL : g.name + ": ";
         a.openLink(ReportForm.url(works ? ReportForm.WORKS : ReportForm.PROBLEM, title, f, "app_details"));

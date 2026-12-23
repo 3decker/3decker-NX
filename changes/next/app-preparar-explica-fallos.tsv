@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	470 423 424
+es	Importar y preparar explican mejor por qué se detienen: la app nombra el archivo al que le falta el ticket, avisa en cerca de un minuto si la preparación se cierra y te dice cuándo no sirve reintentar.
+pt	Importar e preparar explicam melhor por que param: o app indica o arquivo que está sem o ticket, avisa em cerca de um minuto se a preparação fechar e diz quando não adianta tentar de novo.
+en	Importing and preparing explain better why they stop: the app names the file that lacks its ticket, tells you in about a minute if preparing crashed, and says when trying again will not help.
+source	Compressed.failure, BuildWatch.backMs, BuildLog.crashesInARow, Feedback.clean

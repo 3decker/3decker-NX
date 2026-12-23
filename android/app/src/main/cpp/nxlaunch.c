@@ -889,6 +889,14 @@ JNIEXPORT jstring JNICALL Java_dev_nxnative_android_Native_skipStatus(JNIEnv *en
     if (nxhost_skip_status) nxhost_skip_status(buf, sizeof buf);
     return (*env)->NewStringUTF(env, buf);
 }
+// 3DECKER-NX: the last pace window's numbers for AutoTune (vka_perf.c nxhost_perf_status: "age=… fps=… gpu90=… …"), "" when this host has none (the Mali engine)
+#pragma weak nxhost_perf_status
+int nxhost_perf_status(char *buf, int n);   // vka_perf.c
+JNIEXPORT jstring JNICALL Java_dev_nxnative_android_Native_perfStatus(JNIEnv *env, jclass cls) {
+    (void)cls; char buf[320] = "";
+    if (nxhost_perf_status) nxhost_perf_status(buf, (int)sizeof buf);
+    return (*env)->NewStringUTF(env, buf);
+}
 // PEANUTS: a game movie is playing now (hle_movie.c nxhost_movie_playing, the state DM_LSFG_MOVIE pauses frame generation by): 1 or 0, -1 when this host cannot say
 #pragma weak nxhost_movie_playing
 int nxhost_movie_playing(void);   // hle_movie.c

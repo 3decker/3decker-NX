@@ -113,6 +113,7 @@ typedef struct {
     uint32_t qos_map;   // 3DECKER-NX: game.tsv qos_map on (hle_thread.c qos_map_init: guest priority to host QoS / nice; DM_QOS_MAP overrides)
     uint32_t qos_e1;   // 3DECKER-NX: game.tsv qos_edges, first edge (<= e1 user-interactive; DM_QOS_EDGES overrides)
     uint32_t qos_e2;   // 3DECKER-NX: game.tsv qos_edges, second edge (<= e2 user-initiated, the rest utility)
+    uint32_t gpu_floor_fixed;   // 3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)
 // END GENERATED: struct-fields
 } dm_game_profile_t;
 

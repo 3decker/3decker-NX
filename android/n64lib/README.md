@@ -1,8 +1,7 @@
-# Nintendo 64 inside 3decker-NX (prototype) and the license decision
+# Nintendo 64 inside 3decker-NX (test version) and the license decision
 
-Status, 2026-12-22: **a prototype, not in any released APK; on the Fold 6 with Turnip Paper Mario runs (below).** An APK has Nintendo 64 only when `build_n64.ps1` was run and its two
-AARs are here besides android/gbalib's (`nxN64`, `BuildConfig.NX_N64`); every other build is the same as before. The owner decides which path ships (the end
-of this page).
+Status, 2026-12-23: **in the three 1.7.0 APKs as a first test version (path 2 below, without GLideN64); on the Fold 6 with Turnip Paper Mario runs.** An APK has Nintendo 64 only when `build_n64.ps1` was run and its two
+AARs are here besides android/gbalib's (`nxN64`, `BuildConfig.NX_N64`); every other build is the same as before. Path 2 is what ships.
 
 ## The problem
 

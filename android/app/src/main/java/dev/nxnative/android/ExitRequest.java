@@ -14,13 +14,13 @@ import android.widget.Toast;
  * Every way the game's process ends on purpose (Stop in the in-game menu, the control door's stop, Back without a panel, a Mods restart, the game's task removed from
  * Recents: GameActivity.onDestroy) goes through {@link #then}: the host (input_android.c nxhost_request_exit) answers at once for a game outside the section, which is every game but the
  * few that use it, and otherwise waits on this class's own thread until the game has left it (or 15 s), with the game running again if it was suspended.
- * Only then does the caller's end run, on the main thread. The program switch (oe::ExecuteProgram) is no stop: the host ends that process itself ({@link #skip}).
+ * Then the shader cache's save is waited for ({@link Native#saved}, 3 s at most), and only then does the caller's end run, on the main thread. The program switch (oe::ExecuteProgram) is no stop: the host ends that process itself ({@link #skip}).
  */
 public final class ExitRequest {
     /** Horizon's wait before it ends a game that does not leave the section */
     static final int TIMEOUT_MS = 15000;
     private static final Handler UI = new Handler(Looper.getMainLooper());
-    private static final ExitSteps STEPS = new ExitSteps(UI::post, ExitRequest::ask, () -> {}, ExitRequest::kill, TIMEOUT_MS + 2000, 0, 5000, 1000);
+    private static final ExitSteps STEPS = new ExitSteps(UI::post, ExitRequest::ask, Native::saved, ExitRequest::kill, TIMEOUT_MS + 2000, 3500, 5000, 1000);   // Native.saved: the shader cache's save, 3 s at most
     private static volatile Runnable notice;
 
     private ExitRequest() {}

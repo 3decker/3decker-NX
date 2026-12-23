@@ -538,6 +538,108 @@ static void *heap_log_thread(void *p) {
     }
     return NULL;
 }
+/* ---- 3DECKER-NX: games without that sead site whose start asks for fixed sizes a short region cannot give (DM_A32_HEAP_FIT=1, their profile's option; reports 244, 266,
+   422, 446, 462 and 358). Entry hooks as above, the function's first word (a push) done here, then on from its second word ----
+   Luigi's Mansion 2 HD 1.0.0 (main a71ec0b9...): its GPU memory pools have fixed sizes (main+0x6c5558: pool, size, alignment, flags, name), made in this order:
+   TransientMemoryPool 342 MB (three frames of the 114 MB main+0x6d3678 sets; a counter per frame, main+0x6d2c18), TextureMemoryPool 450 MB (a free list over it made with
+   the same size, main+0x6c3a94: capacity at +0, used at +4), ModelMemoryPool 128 MB. On 1,566-1,568 MB the last gets no memory and the game writes through its null address.
+   Pikmin 3 Deluxe 1.2.0 (main d467f5ad...): a block of 52 MB, then sead's GameFramework::initialize (main+0x10bb4fc) with a root heap of 1,545 MB (main+0x584): 1,597 MB */
+enum { LM2_POOL = 0x6c5558, LM2_LIST = 0x6c3a94, LM2_TRANSIENT = 0x3818ac8, LM2_TRANSIENT_LR = 0x6d29f4, LM2_TEXTURE_LR = 0x6c8980, LM2_LIST_LR = 0x6c8aa8,
+       LM2_TRANSIENT_FRAME = 0x7200000, LM2_TEXTURE = 0x1C200000, P3_INIT = 0x10bb4fc, P3_ROOT = 0x60900000, P3_BLOCK = 0x3400000 };
+static const uint32_t k_lm2_frame_floor = 114u << 20, k_lm2_texture_floor = 450u << 20;   /* the least each may have: not measured yet, so nothing is cut without DM_A32_POOL_CAP */
+static a32_module *g_fix_main; static int g_fix_lm2, g_fix_p3;
+static uint32_t g_lm2_frame = LM2_TRANSIENT_FRAME, g_lm2_texture = LM2_TEXTURE, g_lm2_list, g_lm2_list_peak, g_lm2_frame_peak;
+static void push_and_go_on(a32_ctx *c, uint32_t off, uint32_t regs) {   /* push {regs} (fp and lr among them), then the function from its second word */
+    uint32_t sp = c->r[13], n = (uint32_t)__builtin_popcount(regs);
+    volatile uint32_t *st = (volatile uint32_t *)(uintptr_t)(sp - 4 * n);
+    for (int i = 0; i < 16; i++) if (regs >> i & 1) *st++ = c->r[i];
+    c->r[13] = sp - 4 * n; c->next_pc = g_fix_main->base + off + 4;
+}
+static int lm2_pool_hook(a32_ctx *c) {
+    uint32_t from = c->r[14] - g_fix_main->base;
+    if (from == LM2_TRANSIENT_LR && c->r[1] == 3u * LM2_TRANSIENT_FRAME && g_lm2_frame != LM2_TRANSIENT_FRAME) {
+        volatile uint32_t *per = (volatile uint32_t *)(uintptr_t)(g_fix_main->base + LM2_TRANSIENT + 0x10);
+        if (*per == LM2_TRANSIENT_FRAME) { *per = g_lm2_frame; c->r[1] = 3u * g_lm2_frame; }
+        else LOG("[RED] a32: Luigi's Mansion 2 HD: the transient memory of a frame is %#x, not %#x: left alone", *per, LM2_TRANSIENT_FRAME);
+    } else if (from == LM2_TEXTURE_LR && c->r[1] == LM2_TEXTURE) c->r[1] = g_lm2_texture;
+    char name[48]; guest_cstr(*(volatile uint32_t *)(uintptr_t)c->r[13], name, sizeof name);
+    LOG("a32: GPU memory pool %s: %u MB", name, c->r[1] >> 20);
+    push_and_go_on(c, LM2_POOL, 0x48F0u);
+    return 1;
+}
+static int lm2_list_hook(a32_ctx *c) {
+    if (c->r[14] - g_fix_main->base == LM2_LIST_LR && c->r[1] == LM2_TEXTURE) { c->r[1] = g_lm2_texture; __atomic_store_n(&g_lm2_list, c->r[0], __ATOMIC_RELEASE); }
+    push_and_go_on(c, LM2_LIST, 0x48F0u);
+    return 1;
+}
+static int p3_init_hook(a32_ctx *c) {
+    volatile uint32_t *root = (volatile uint32_t *)(uintptr_t)c->r[0];
+    uint32_t room = g_heap_region - P3_BLOCK - 0x200000u;
+    if (*root == P3_ROOT && room < P3_ROOT) {
+        LOG("a32: DM_A32_HEAP_FIT: Pikmin 3 Deluxe's root heap %u MB instead of %u MB (the heap region is %u MB)", room >> 20, P3_ROOT >> 20, g_heap_region >> 20);
+        *root = room;
+    }
+    push_and_go_on(c, P3_INIT, 0x4800u);
+    return 1;
+}
+/* how much of the two pools the game uses: read every 4 ms (a frame's counter goes back to 0 at its end, so a short peak can be missed: the pages touched tell the rest) */
+static void *lm2_use_thread(void *p) {
+    (void)p; unsigned next = 20;
+    for (unsigned ms = 0;; ms += 4) {
+        usleep(4000);
+        uint32_t list = __atomic_load_n(&g_lm2_list, __ATOMIC_ACQUIRE);
+        if (list) {
+            uint32_t used = *(volatile uint32_t *)(uintptr_t)(list + 4), at = *(volatile uint32_t *)(uintptr_t)(g_fix_main->base + LM2_TRANSIENT + 0x30);
+            if (used > g_lm2_list_peak) g_lm2_list_peak = used;
+            if (at > g_lm2_frame_peak) g_lm2_frame_peak = at;
+        }
+        if (ms / 1000 < next) continue;
+        uint32_t base = *(volatile uint32_t *)(uintptr_t)(g_fix_main->base + LM2_TRANSIENT + 0x28);
+        uint64_t touched = base ? a32_mem_touched(base, 3u * g_lm2_frame, NULL) : 0;
+        LOG("a32: pools at %u s: textures at most %u of %u MB, transient at most %u KB of a frame's %u MB (%llu MB of the three frames touched)", next, g_lm2_list_peak >> 20,
+            g_lm2_texture >> 20, g_lm2_frame_peak >> 10, g_lm2_frame >> 20, (unsigned long long)(touched >> 20));
+        next += next < 60 ? 20 : 60;
+    }
+    return NULL;
+}
+static int fix_hook(a32_module *m, uint32_t off, uint32_t word, int slot) {
+    uint32_t k = (off - m->code_lo) / 4;
+    if (*(const volatile uint32_t *)(uintptr_t)(m->base + off) != word || k + 1 >= m->table_n || !m->table[k + 1]) return -1;
+    return a32_module_hook(m, off, slot, g_rt.bridge_lo + 4u * (HOOK_SLOT0 + (uint32_t)slot));
+}
+/* 1 when the game is one of the two */
+static int fixed_pools_install(void) {
+    a32_module *m = NULL;
+    for (int i = 0; i < g_rt.n_mods; i++) if (!strcmp(g_rt.mods[i].name, "main")) m = &g_rt.mods[i];
+    int lm2 = m && !strcmp(m->build_id, "a71ec0b9ff4f54cb41a5de4cf7472d89"), p3 = m && !strcmp(m->build_id, "d467f5ad367bbee88c51f8c468143cf2");
+    if (!lm2 && !p3) return 0;
+    int short_region = g_heap_region < (lm2 ? HEAP_WANT : P3_ROOT + P3_BLOCK + 0x200000u);
+    g_fix_main = m;
+    if (p3) {
+        if (!g_heap_fit || !short_region) return 1;
+        if (fix_hook(m, P3_INIT, 0xE92D4800u, 2)) { LOG("[RED] a32: DM_A32_HEAP_FIT: main+%#x is not Pikmin 3 Deluxe's init; not hooked", P3_INIT); return 1; }
+        g_fix_p3 = 1; return 1;
+    }
+    if (!g_heap_log && !(g_heap_fit && short_region)) return 1;
+    if (g_heap_fit && short_region) {   /* transient first, then the textures by what is left */
+        uint32_t lack = (HEAP_WANT - g_heap_region + 0xFFFFFu) & ~0xFFFFFu, cut = (lack + 2) / 3;
+        cut = (cut + 0xFFFFFu) & ~0xFFFFFu;
+        if (cut > LM2_TRANSIENT_FRAME - k_lm2_frame_floor) cut = LM2_TRANSIENT_FRAME - k_lm2_frame_floor;
+        g_lm2_frame = LM2_TRANSIENT_FRAME - cut; lack = lack > 3 * cut ? lack - 3 * cut : 0;
+        if (lack > LM2_TEXTURE - k_lm2_texture_floor) lack = LM2_TEXTURE - k_lm2_texture_floor;
+        g_lm2_texture = LM2_TEXTURE - lack;
+    }
+    const char *cp = getenv("DM_A32_POOL_CAP"); unsigned f = 0, x = 0;   /* a test: <MB of transient memory a frame>,<MB of textures> */
+    if (cp && sscanf(cp, "%u,%u", &f, &x) == 2 && f >= 8 && f <= 114 && x >= 64 && x <= 450) { g_lm2_frame = f << 20; g_lm2_texture = x << 20; }
+    if (fix_hook(m, LM2_POOL, 0xE92D48F0u, 2) || fix_hook(m, LM2_LIST, 0xE92D48F0u, 3)) {
+        LOG("[RED] a32: DM_A32_HEAP_FIT: Luigi's Mansion 2 HD's pool code is not where it was; nothing changed"); return 1; }
+    g_fix_lm2 = 1;
+    LOG("a32: Luigi's Mansion 2 HD's pools: transient 3 x %u MB instead of 3 x 114 MB, textures %u MB instead of 450 MB (the heap region is %u MB)", g_lm2_frame >> 20,
+        g_lm2_texture >> 20, g_heap_region >> 20);
+    pthread_t th;
+    if (g_heap_log && !pthread_create(&th, NULL, lm2_use_thread, NULL)) pthread_detach(th);
+    return 1;
+}
 static void heap_hooks_install(void) {
     const char *lg = getenv("DM_A32_HEAP_LOG"), *cp = getenv("DM_A32_HEAP_CAP"), *ft = getenv("DM_A32_HEAP_FIT");
     g_heap_log = lg && *lg && *lg != '0'; g_heap_fit = ft && *ft && *ft != '0';
@@ -551,6 +653,7 @@ static void heap_hooks_install(void) {
         q = comma ? comma + 1 : NULL;
     }
     if (!g_heap_log && !g_ncaps && !g_heap_fit) return;
+    if (fixed_pools_install()) return;
     for (size_t s = 0; s < sizeof k_heap_create / sizeof *k_heap_create; s++) {
         const heap_create_site *h = &k_heap_create[s];
         for (int i = 0; i < g_rt.n_mods; i++) {
@@ -582,6 +685,9 @@ static void heap_hooks_install(void) {
 int a32_host_bridge(a32_ctx *c, uint32_t i) {
     if (i == HOOK_SLOT0 && g_heap_body) return heap_create_hook(c);   /* 3DECKER-NX: the entry hooks above */
     if (i == HOOK_SLOT0 + 1 && g_try_alloc) return try_alloc_hook(c);
+    if (i == HOOK_SLOT0 + 2 && g_fix_lm2) return lm2_pool_hook(c);
+    if (i == HOOK_SLOT0 + 3 && g_fix_lm2) return lm2_list_hook(c);
+    if (i == HOOK_SLOT0 + 2 && g_fix_p3) return p3_init_hook(c);
     if (i >= (uint32_t)g_slots) return 0;
     slot_t *s = &g_slot[i];
     if (s->why) { LOG("a32: host call %s [%s] refused: %s", s->name32, s->name64, s->why); return 0; }

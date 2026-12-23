@@ -15,7 +15,8 @@ import java.util.function.BooleanSupplier;
  * again after each further 10 s that stay as hot. Under 0.8 for 60 s it goes back up one step, up to where it was before the guard lowered it. The player is told
  * once per run, with a small pop-up. The game's saved Resolution scale is never changed; a choice made in the in-game panel while the guard holds ends the guard's
  * steps (ResScale.push). Without a headroom (Android 10 and some phones) the thermal status stands in: SEVERE or worse is hot, LIGHT or cooler is cool.
- * Off by default (Settings › Graphics › Speed, and the in-game panel's Performance tab)
+ * Off by default (Settings › Graphics › Speed, and the in-game panel's Performance tab). While AutoTune runs (a phone with a thermal forecast) this guard takes no steps of
+ * its own: AutoTune's ladder does, and with this guard on it may lower the resolution even when the GPU is not the limit (AutoTune, ThermalGuard.lowerOne)
  */
 final class ThermalGuard {
     private ThermalGuard() {}
@@ -42,6 +43,9 @@ final class ThermalGuard {
     /** The player picked a scale while the game runs (ResScale.push): that is the scale now, the guard's steps end */
     static void userSet() { from = 0; hotSince = coolSince = -1; }
 
+    /** The resolution is held below the run's own by this guard or by AutoTune */
+    static boolean holds() { return from != 0; }
+
     private static Runnable tick;
 
     /** From GameActivity's start and resume: the reading every POLL_MS while playing says */
@@ -59,9 +63,34 @@ final class ThermalGuard {
         ui.postDelayed(tick, POLL_MS);
     }
 
+    /**
+     * 3DECKER-NX: AutoTune's resolution step: one step down through this guard's mechanism (the scale before the first step kept in from, so turning either off goes back
+     * to it). False at 0.5x or when it could not be sent
+     */
+    static boolean lowerOne(Context c, String who) {
+        int now = ResScale.live(), lower = now == 0 ? 0 : ResScale.lower(now);
+        if (lower == 0) return false;
+        if (from == 0) from = now;
+        if (!ResScale.sendLive(c, lower)) return false;
+        Native.note("[3decker-NX] " + who + ": resolution scale " + ResScale.name(now) + " -> " + ResScale.name(lower));
+        return true;
+    }
+    /** AutoTune's step back: one step up, never above the scale before the first step; false when nothing is held (the player picked a scale meanwhile) */
+    static boolean raiseOne(Context c, String who) {
+        int now = ResScale.live();
+        if (now == 0 || from == 0) return false;
+        int up = ResScale.higher(now);
+        if (up == 0 || up > from) up = from;
+        if (!ResScale.sendLive(c, up)) return false;
+        if (up == from) from = 0;
+        Native.note("[3decker-NX] " + who + ": resolution scale " + ResScale.name(now) + " -> " + ResScale.name(up));
+        return true;
+    }
+
     private static void step(Activity a, Context c, PowerManager pm, boolean playing) {
         int now = ResScale.live();
         if (now == 0) return;   // no run yet
+        if (AutoTune.active(c) && (from == 0 || AutoTune.holdsRes())) { hotSince = coolSince = -1; return; }   // 3DECKER-NX: AutoTune runs: it takes the resolution steps (lowerOne), this guard's setting allowing them without the GPU reading. A step this guard took before AutoTune ran (turned on in the panel, or before its first forecast) stays this guard's to give back
         if (!on(c)) {   // turned off while it held a step: back to where it was
             if (from != 0) { int to = from; from = 0; ResScale.sendLive(c, to); Native.note("[3decker-NX] heat guard off: resolution scale back to " + ResScale.name(to)); }
             hotSince = coolSince = -1;

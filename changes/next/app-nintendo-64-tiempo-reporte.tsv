@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Nintendo 64 ya cuenta el tiempo que juegas y su menú de pausa tiene «Reportar este juego».
+pt	O Nintendo 64 agora conta o tempo que você joga e o menu de pausa dele tem «Reportar este jogo».
+en	Nintendo 64 now counts the time you play, and its pause menu has “Report this game”.
+source	AllGamesPlay.SCREENS, EmuReportActivity, N64Activity

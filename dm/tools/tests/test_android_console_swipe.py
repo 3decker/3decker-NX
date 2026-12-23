@@ -94,7 +94,25 @@ class Static(unittest.TestCase):
         self.assertIn('Nintendo_-_Nintendo_DS', read(NX / 'GameArt.java'))
         self.assertIn('OtherGames.NDS.equals(k)', read(NX / 'EmuReportActivity.java'))
         sheet = read(NX / 'ConsolesSheet.java')
-        self.assertIn('else if (OtherGames.NDS.equals(g.console)) d0++; else if (OtherGames.N3DS.equals(g.console)) t0++;', sheet)   # a DS (or N64) game is not counted as a 3DS one
+        self.assertIn('else if (OtherGames.NDS.equals(g.console)) d0++; else if (OtherGames.N64K.equals(g.console)) s0++; else if (OtherGames.N3DS.equals(g.console)) t0++;', sheet)   # a DS (or N64) game is not counted as a 3DS one
+
+    def test_shared_folders_time_and_reports(self):
+        gba, n64, other = read(NX / 'Gba.java'), read(NX / 'N64.java'), read(NX / 'OtherGames.java')
+        self.assertEqual((gba + n64).count('releasePersistableUriPermission('), 1)   # one place, which looks at who else uses the folder first
+        release = gba[gba.index('static void release('):gba.index('releasePersistableUriPermission(')]
+        for w in ('Prefs.of(c).getAll()', 'azahar_preferences', 'dolphin/Config/Dolphin.ini', 'cemu/settings.xml'):
+            self.assertIn(w, release)
+        self.assertIn('release(c, tree);', gba[gba.index('static void removeFolder('):])   # every console's folders go through it
+        self.assertIn('Gba.SCREEN, N64.SCREEN}', read(NX / 'AllGamesPlay.java'))   # the time played counts
+        self.assertIn('OtherGames.N64K.equals(k)', read(NX / 'EmuReportActivity.java'))
+        self.assertIn('List<Game> out = new ArrayList<>();   // each folder has its own MAX', other)
+
+    def test_a_sent_report_is_remembered_when_the_screen_is_gone(self):
+        """Folding the phone while a report is sent rebuilds the screen: the key that brings the developer's answer back is kept before that is looked at"""
+        for f in ('FeedbackFlow.java', 'AskDevForm.java', 'OtherEmuReport.java'):
+            s = read(NX / f)
+            done = s[s.index('private static void done('):]
+            self.assertLess(done.index('FollowUp.remember(a.getApplicationContext()'), done.index('a.isDestroyed()'), f)
 
     def test_nintendo_ds_pins_match(self):
         readme = read(REPO / 'android/ndslib/README.md')

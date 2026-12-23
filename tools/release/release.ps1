@@ -9,11 +9,11 @@
        changelog's date) and build, then stops for you to commit them. Then: the work tree is clean, the tag vX.Y.Z does not exist here or on GitHub, the in-app changelog has "## X.Y.Z (<date>)" (not "sin publicar"),
        the issue forms list X.Y.Z as the newest (peanuts/scripts/issue_forms.py --check), and the changelog's X.Y.Z entry passes
        tools/release/lint_notes.py (with -Publish, the -Notes file too: docs/release-notes-template.md).
-    2. The tests: issue forms, Settings sections, the exit notice, the notes lint.
+    2. The tests (those in the list below): issue forms, Settings sections, notes, texts, history, compatible games, engines, saves, reports, the updater.
     3. The standard, Legacy and Mali APKs (gradlew apk -PnxRelease=true), each checked: its versionName is X.Y.Z, apksigner verifies it and it has one
        signer, the release key (its certificate's full SHA-256 is -CertSha256), it carries the changelog's X.Y.Z entry, every engine's native libraries
        (tools/release/check_apk_libs.py, tools/release/expected_libs.tsv) and no dead bytes (peanuts/scripts/check-apk-holes.py). Before building,
-       each engine's AAR (Dolphin, Cemu, Azahar, the Game Boy's three) and the Switch 2 module must be there: the build leaves a missing one out without an error.
+       each engine's AAR (Dolphin, Cemu, Azahar, the Game Boy's three, Nintendo DS, Nintendo 64) and the Switch 2 module must be there: the build leaves a missing one out without an error.
   With -Publish, after all of that:
     4. Tag vX.Y.Z, push the branch and the tag to the private repo (private: main and 3decker-nx) and to the public one (origin: the same), so the code and
        the release go out together (GPL).
@@ -163,7 +163,8 @@ Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
 foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py',
                'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py',
-               'dm/tools/tests/test_android_compat_list.py') {
+               'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_auto_backup.py',
+               'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls
   $res = cmd /c "`"$py`" -I $t 2>&1"
   if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$t failed" }
   Ok $t
@@ -179,7 +180,8 @@ function ApkName($fl) { if ($fl -eq 'standard') { "3decker-nx-$Version.apk" } el
 if (-not $SkipBuild) {
   # 3DECKER-NX: an engine whose AAR or generated module is missing is left out of the APK without an error (android/app/build.gradle, settings.gradle)
   Step 'Engines present'
-  foreach ($aar in 'android\gclib\dolphin-gc.aar', 'android\wiiulib\cemu-wiiu.aar', 'android\3dslib\azahar-3ds.aar', 'android\gbalib\libretrodroid.aar', 'android\gbalib\radialgamepad.aar', 'android\gbalib\gba-mgba.aar', 'android\ndslib\nds-melonds.aar') {   # 3DECKER-NX: Game Boy's three (android/gbalib/build_gba.ps1), Nintendo DS's (android/ndslib/build_nds.ps1)
+  foreach ($aar in 'android\gclib\dolphin-gc.aar', 'android\wiiulib\cemu-wiiu.aar', 'android\3dslib\azahar-3ds.aar', 'android\gbalib\libretrodroid.aar', 'android\gbalib\radialgamepad.aar', 'android\gbalib\gba-mgba.aar', 'android\ndslib\nds-melonds.aar',
+                    'android\n64lib\libretrodroid-vulkan.aar', 'android\n64lib\n64-mupen64plus.aar') {   # 3DECKER-NX: Game Boy's three (android/gbalib/build_gba.ps1), Nintendo DS's (android/ndslib/build_nds.ps1), Nintendo 64's two (android/n64lib/build_n64.ps1)
     if (-not (Test-Path (Join-Path $root $aar))) { Fail "$aar is missing: that engine would be left out of every APK (its README says how to make it)" }
     Ok $aar
   }

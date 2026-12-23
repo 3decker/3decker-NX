@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Si abres otro juego de Nintendo 64 mientras hay uno abierto, el primero se guarda y se cierra, y el nuevo se abre solo (antes solo se cerraba). Los juegos de Game Boy y Nintendo 64 ya no congelan la pantalla mientras se leen.
+pt	Se você abre outro jogo de Nintendo 64 enquanto há um aberto, o primeiro é salvo e fechado, e o novo abre sozinho (antes só fechava). Os jogos de Game Boy e Nintendo 64 não congelam mais a tela enquanto são lidos.
+en	If you open another Nintendo 64 game while one is open, the first one is saved and closed and the new one opens by itself (before, it only closed). Game Boy and Nintendo 64 games no longer freeze the screen while they are read.
+source	N64Activity, GbaRelaunch, GbaActivity

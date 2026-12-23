@@ -245,6 +245,7 @@ public final class AllGamesActivity extends Activity {
         if (saved == null && getIntent().getBooleanExtra(ADD, false)) pickAny();   // Home's Consoles sheet: All consoles › Add games
         if (saved == null && OtherGames.GBA.equals(start) && Gba.folders(this).isEmpty() && !getIntent().hasExtra(ShortcutLaunch.GONE)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // no folder yet: where the games are
         if (saved == null && OtherGames.NDS.equals(start) && Nds.folders(this).isEmpty() && !getIntent().hasExtra(ShortcutLaunch.GONE)) Nds.foldersSheet(this, PICK_NDS, this::scan);
+        if (saved == null && getIntent().getBooleanExtra(OPEN_FOLDERS, false) && folders(start) && !emptyConsole(start)) emulatorSettings(start);   // 3DECKER-NX: Home's Consoles sheet, Games folders
         if (saved == null && getIntent().hasExtra(ShortcutLaunch.GONE)) shortcutGone(getIntent().getStringExtra(ShortcutLaunch.GONE), getIntent().getStringExtra(ShortcutLaunch.GONE_WHY));
     }
 
@@ -577,6 +578,10 @@ public final class AllGamesActivity extends Activity {
             if (n > 0) chip(consoleLabel(k), k, n);
         }
         if (filter != null) { boolean any = false; for (Item it : items) if (in(it)) any = true; if (!any) filter = null; }
+        if (folders(filter)) {   // 3DECKER-NX: the console shown: its folders, where its games are added and taken off (report #468)
+            String k = filter;
+            chip("⚙ " + Lang.any(this, "Folders"), null, -1).setOnClickListener(v -> emulatorSettings(k));
+        }
         List<Item> shown = new ArrayList<>();
         for (Item it : items) if (in(it) && (query.isEmpty() || fold(it.name).contains(query))) shown.add(it);
         sortButton.setText(recent() ? (es() ? "↓ Recientes" : "↓ Recent") : "A–Z");
@@ -672,15 +677,21 @@ public final class AllGamesActivity extends Activity {
         }).setNegativeButton(es() ? "Cerrar" : "Close", null).show();
     }
 
-    private void chip(String label, String key, int count) {
-        boolean on = filter == null ? key == null : filter.equals(key);
-        TextView c = Ui.text(this, label + "  " + count, 14, on ? R.color.bn_on_banana : R.color.bn_text, on ? 700 : 500);
+    /** Whether the app itself keeps this console's folders (the others' are in their emulators' settings) */
+    private static boolean folders(String console) { return OtherGames.GBA.equals(console) || OtherGames.NDS.equals(console) || OtherGames.N64K.equals(console); }
+
+    /** count: its games; -1: a button beside the consoles, not one of them */
+    private TextView chip(String label, String key, int count) {
+        boolean on = count >= 0 && (filter == null ? key == null : filter.equals(key));
+        TextView c = Ui.text(this, count < 0 ? label : label + "  " + count, 14, on ? R.color.bn_on_banana : R.color.bn_text, on ? 700 : 500);
         c.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
         c.setBackground(Ui.round(Ui.col(this, on ? R.color.bn_banana : R.color.bn_tint), Ui.dp(this, 999), 0, 0));
         c.setOnClickListener(v -> { filter = key; render(); });
+        if (count >= 0 && folders(key)) c.setOnLongClickListener(v -> { emulatorSettings(key); return true; });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         if (chips.getChildCount() > 0) lp.leftMargin = Ui.dp(this, 8);
         chips.addView(c, lp);
+        return c;
     }
 
     /** A cover (the box over a dim fill of itself), a badge with the console, the name under it */
@@ -809,6 +820,12 @@ public final class AllGamesActivity extends Activity {
             hl.topMargin = Ui.dp(this, 8);
             box.addView(home, hl);
         }
+        if (RetroRestore.has(this, it.other)) {   // 3DECKER-NX: Game Boy, Nintendo DS and Nintendo 64: the copies their screens keep (RetroSave)
+            Button back = Ui.button(this, Lang.any(this, "Restore an earlier save"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); RetroRestore.open(this, it.other); });
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            bl.topMargin = Ui.dp(this, 8);
+            box.addView(back, bl);
+        }
         Button set = Ui.button(this, Lang.any(this, "Emulator settings"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); emulatorSettings(it.console); });
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         el.topMargin = Ui.dp(this, 8);
@@ -862,6 +879,14 @@ public final class AllGamesActivity extends Activity {
     static void open(Activity a) { a.startActivity(new Intent(a, AllGamesActivity.class)); }
 
     /** 3DECKER-NX: the page showing one console's games (Home's Game Boy button) */
+    private static final String OPEN_FOLDERS = "tdx_folders";
+
+    /** 3DECKER-NX: the console's games with its folders sheet open (Home's Consoles sheet, Games folders) */
+    static void openFolders(Activity a, String console) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console).putExtra(OPEN_FOLDERS, true)); }
+
+    /** The two consoles whose folders sheet opens by itself while they have no folder (onCreate) */
+    private boolean emptyConsole(String k) { return OtherGames.GBA.equals(k) && Gba.folders(this).isEmpty() || OtherGames.NDS.equals(k) && Nds.folders(this).isEmpty(); }
+
     static void openConsole(Activity a, String console) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console)); }
 
     // ---- 3DECKER-NX: swipe between consoles ----

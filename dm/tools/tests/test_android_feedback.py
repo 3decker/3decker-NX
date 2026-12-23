@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I (release.ps1) leaves the script folder out
 import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
@@ -37,6 +39,12 @@ class Reports(unittest.TestCase):
         self.assertEqual(self.scrub('Some Game & More [01006D0017F7A000][USA][v0][Base](eShop).nsp'), '<file>')
         self.assertEqual(self.scrub('content://com.android.externalstorage/tree/primary%3AGames'), '<path>')
         self.assertEqual(self.scrub('mail me someone@example.com'), 'mail me <mail>')
+        for x in ('nup', 'gba', 'gbc', 'gb', 'nds', 'z64', 'n64', 'v64', 'gcz', 'wia', 'wad', 'wud', 'wuhb', '3dsx', 'z3dsx', 'srm'):   # every console's files, spaces and all
+            self.assertEqual(self.scrub(f'open /storage/emulated/0/My Own Game.{x} failed'), 'open <path><file> failed', x)
+        for ip in ('fe80::1c2d:3eff:fe4f:5a6b', '2001:db8:85a3::8a2e:370:7334', 'fd12:3456:789a:1::1'):
+            self.assertEqual(self.scrub(f'peer {ip} left'), 'peer <address> left')
+        for t in ('at 12:34:56', 'on 2026:12:23', 'frame 2048: 16.6 ms', 'main+0x2f00:0x10', 'std::abs', '12 GB free, 1.5 gba'):   # not addresses, not files
+            self.assertEqual(self.scrub(t), t)
 
     def test_facts_stay(self):
         self.assertEqual(self.scrub('SIGSEGV in libnxhost.so at pc 1234'), 'SIGSEGV in libnxhost.so at pc 1234')
@@ -73,6 +81,11 @@ class Reports(unittest.TestCase):
         out = dict(self.run_java())
         self.assertEqual(out['steplog'], ' '.join(['true'] * 14))
         self.assertEqual(out['stepnone'], 'true true true')
+        self.assertEqual(out['stepcrash'], ' '.join(['true'] * 5))
+
+    def test_the_importers_reason_stays(self):
+        """Report #470: the line that says why an import stopped was taken for a key's, as it names an NCA (32 hex digits) and title.keys"""
+        self.assertEqual(dict(self.run_java())['ncaline'], ' '.join(['true'] * 5))
 
 
 class StaticWiring(unittest.TestCase):

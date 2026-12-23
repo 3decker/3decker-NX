@@ -194,12 +194,12 @@ public final class DriverFetch {
             GpuDriver.Info i = null; String err = null;
             try { i = fetch(a, as); } catch (Throwable e) { err = why(e); }   // a damaged zip throws unchecked exceptions too (DriverZip turns them into reasons)
             final GpuDriver.Info got = i; final String fail = err;
-            if (got != null) GpuDriver.select(a, got);
+            final String done = got == null ? null : GpuDriver.pickInstalled(a, got);   // 3DECKER-NX: not one for another GPU
             UI.post(() -> {
                 if (gone(a)) return;
                 wait.dismiss();
                 if (fail != null) { dev.peanuts.ui.Toasts.makeText(a, "Not installed: " + fail, Toast.LENGTH_LONG).show(); return; }
-                dev.peanuts.ui.Toasts.makeText(a, "Installed and picked " + got.label(), Toast.LENGTH_LONG).show();
+                dev.peanuts.ui.Toasts.makeText(a, done, Toast.LENGTH_LONG).show();
                 GpuDriver.dialog(a, request);
             });
         }, "driver-download").start();

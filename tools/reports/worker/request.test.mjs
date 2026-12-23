@@ -62,7 +62,7 @@ function world({ kv = true, issues = [] } = {}) {
     overLimit: async () => null, plain, quiet,
     hmacHex: async (k, m) => (k + m).length.toString(16).padStart(24, "0") + m.replace(/\W/g, "").slice(-8),
     keySecret: e => "k" + e.FOLLOWUP_SECRET,
-    ghGet: async (_env, url) => { calls.push(["GET", url]); return res({ items: issues }); },
+    ghGet: async (_env, url) => { calls.push(["GET", url]); return issues === null ? res({}, 503) : res(issues); },
     github: async (_env, url, payload, method = "POST") => {   // worker.js's github(env, url, payload, method)
       calls.push([method, url, payload]);
       if (method === "POST" && url.endsWith("/issues")) return res({ number: next++ });
@@ -96,11 +96,20 @@ test("the first request opens one issue, labeled; a second phone adds a +1 and r
   assert.equal(w.calls.length, before, "nothing posted for a repeat");
 });
 
-test("without KV the issue is found by search and its count read from its title", async () => {
+test("without KV the issue is found in the list and its count read from its title", async () => {
   const w = world({ kv: false, issues: [{ number: 12, title: "[Pedido de juego] Some Game · 0100ABCD00010000 · 4 jugadores" }] });
   const r = await requestGame(request(ok()), w.env, "o/r", w.h);
   assert.deepEqual([r.body.number, r.body.count], [12, 5]);
-  assert.ok(w.calls[0][1].includes("label%3Apedido-juego"));
+  assert.ok(w.calls[0][1].includes("labels=pedido-juego"));
+});
+
+test("GitHub not answering: no second issue is opened for a game that may have one, and the count is 0", async () => {
+  const w = world({ kv: false, issues: null });
+  const r = await requestGame(request(ok()), w.env, "o/r", w.h);
+  assert.equal(r.status, 502);
+  assert.ok(w.calls.every(c => c[0] === "GET"));
+  const u = new URL("https://w.example/request/count?id=0100ABCD00010000");
+  assert.equal((await requestCount(request(null), w.env, { waitUntil: () => null }, "o/r", w.h, u)).body.count, 0);
 });
 
 test("refused without the app's header, and a bad body", async () => {

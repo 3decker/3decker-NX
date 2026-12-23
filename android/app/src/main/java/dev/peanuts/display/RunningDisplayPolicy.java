@@ -72,6 +72,33 @@ public final class RunningDisplayPolicy {
     }
 
     /**
+     * 3DECKER-NX: the slow mode for a steady rate (RunningDisplayMode.slow, DM_DISPLAY_SLOW): a 60, 30, 20 or 15 fps game with frame generation off shows each frame
+     * for whole refreshes at 60 Hz as it does at 120, with half the panel's and the compositor's refreshes, so the mode at this resolution nearest 60 Hz (within 0.5 Hz).
+     * Rates above 60 or that 60 Hz does not divide (40, 45) keep the even rule's faster mode; a panel with no 60 Hz mode at this resolution: none. Zero: no request
+     */
+    public static int slowMode(int rate, int frameGenerationEnabled, int width, int height, Mode[] modes) {
+        if (frameGenerationEnabled != 0 || rate <= 0 || rate > 60 || 60 % rate != 0) return 0;
+        int id = 0; float distance = 0.5f;
+        for (Mode mode : modes) {
+            float delta = Math.abs(mode.hz - 60f);
+            if (mode.width == width && mode.height == height && delta < distance) { id = mode.id; distance = delta; }
+        }
+        return id;
+    }
+
+    /** 3DECKER-NX: the sixth native status field (input_android.c nxhost_fps_cap_status: DM_DISPLAY_SLOW, live, on under DM_VK_POWER_SAVE): only 1 allows the slow rule */
+    public static boolean slowAllowed(String status) {
+        if (status == null) return false;
+        String[] fields = status.trim().split("\\s+");
+        return fields.length > 5 && fields[5].equals("1");
+    }
+
+    /** 3DECKER-NX: the game's measured frames a second (Native.fps' first) hold its rate: within 5 % of it. NaN (no reading): not steady */
+    public static boolean steady(float measured, int rate) {
+        return rate > 0 && measured >= 0.95f * rate && measured <= 1.05f * rate;
+    }
+
+    /**
      * On a TV or monitor (Play on the TV, #358): a mode near 60 Hz when the display runs at a rate that is not a whole multiple of 60 (30 or 50 Hz, or 144),
      * at its own resolution when it has one, else the largest below it (a 4K TV behind an HDMI 1.4 adapter runs 4K at 30 Hz and 1080p at 60). A game's
      * 30 and 60 fps fall evenly on 60 and 120 Hz; on 30 or 50 Hz they judder. Zero: no request.

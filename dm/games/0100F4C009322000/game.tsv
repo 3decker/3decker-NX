@@ -23,3 +23,6 @@ recommend	driver.id=18	option.DM_VK_TU_LATE_PREAMBLE=on
 # agl's depth of field (agl::pfx::DepthOfField): its draw returns at once, as with the effect's own switch off
 option	DM_P3_NO_DOF	No depth of field	Keeps the picture sharp near and far: the blur before and behind the captain is not drawn. Restart the game to apply.	restart
 option_patch	DM_P3_NO_DOF	d467f5ad367bbee88c51f8c468143cf2	0x103f678	f04f2de9	1eff2fe1
+option	DM_A32_HEAP_FIT	Fit in 32-bit memory	On phones whose Android leaves less than 1.6 GB of 32-bit memory (AYN Thor, Retroid Pocket 6), makes the game's own memory a little smaller so it can start. Does nothing on other phones. Restart the game to apply.	restart
+# Android 13 on these phones leaves a 1,546-1,578 MB heap region; the game asks for 52 MB and a root heap of 1,545 MB: a32_host_app.c p3_init_hook, README.md (Memory)
+recommend	any	option.DM_A32_HEAP_FIT=on

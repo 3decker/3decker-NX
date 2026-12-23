@@ -1,0 +1,9 @@
+games	0100F4C009322000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	320 358
+es	Nueva opción «Ajustar a la memoria de 32 bits», activada: en teléfonos con Android 13 que dejan poca memoria de 32 bits (AYN Thor, Retroid Pocket 6) el juego usa un poco menos de memoria para poder arrancar. En los demás teléfonos no cambia nada. Todavía no se probó en un teléfono: si tienes uno de esos, juega un rato y envía un reporte.
+pt	Nova opção «Ajustar à memória de 32 bits», ativada: em celulares com Android 13 que deixam pouca memória de 32 bits (AYN Thor, Retroid Pocket 6) o jogo usa um pouco menos de memória para poder abrir. Nos outros celulares não muda nada. Ainda não foi testado em um celular: se você tem um desses, jogue um pouco e envie um relatório.
+en	New option "Fit in 32-bit memory", on: on Android 13 phones that leave little 32-bit memory (AYN Thor, Retroid Pocket 6) the game uses a little less memory so it can start. Nothing changes on other phones. Not tried on a phone yet: if you have one of these, play for a while and send a report.
+source	a32_host_app.c p3_init_hook (DM_A32_HEAP_FIT); README.md Memory; reports 320/358

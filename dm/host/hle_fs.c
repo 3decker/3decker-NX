@@ -1488,6 +1488,11 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
                 int e = errno; uint64_t ra = (uint64_t)(uintptr_t)((uint8_t *)buf + got), rs = 0; int prot = -1;
                 int kr = plat_mem_region((uint64_t)(uintptr_t)((uint8_t *)buf + got), &ra, &rs, &prot);
                 LOG("[RED] fs ReadFile into %p+%#zx failed at +%#zx (EFAULT): VM region %#lx+%#lx protection %d%s", buf, sz, got, (unsigned long)ra, (unsigned long)rs, !kr ? prot : -1, !kr ? "" : " (none)");
+                // who passed such an address: the read's place in its file and the game's call (the first two; LEGO MARVEL Super Heroes' save thread read 0x14 bytes into 0x1000000033)
+                static _Atomic int who; if (atomic_fetch_add(&who, 1) < 2) { struct stat st;
+                    LOG("[fs] that read: offset %#llx of %s, %lld bytes long", (unsigned long long)off, IMG_H(h) ? "a file of the game" : atomic_load(&g_ftxn[(int)h & 0xffff]) ? "a save file" : "another file",
+                        IMG_H(h) ? -1ll : fstat(fd, &st) ? -1ll : (long long)st.st_size);
+                    dm_backtrace((uint64_t)__builtin_frame_address(0)); }
                 errno = e; }
             return err_res("pread", "fd"); }
         if (r == 0) break;

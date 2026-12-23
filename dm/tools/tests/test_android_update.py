@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I (release.ps1) leaves the script folder out
 import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
@@ -89,6 +91,13 @@ class UpdaterSource(unittest.TestCase):
                 continue
             self.assertNotIn('StringBuilder b = new StringBuilder()', t.split('htmlImages(String s)')[-1].split('}')[0] if f.name == 'ReleaseNotes.java' else '', f.name)
             self.assertIn('StringBuffer', t, f.name)
+
+    def test_url_encoder_api31(self):
+        """URLEncoder.encode / URLDecoder.decode take a Charset only from API 33: on Android 12 it ends the app (Open on GitHub), and the JVM tests cannot see it"""
+        import re
+        bad = [f'{f.name}: {l.strip()}' for f in (REPO / 'android/app/src').rglob('*.java') if 'jvmtest' not in f.parts for l in f.read_text(encoding='utf-8').split('\n')
+               if re.search(r'URL(En|De)coder\.(en|de)code\(.*StandardCharsets', l)]
+        self.assertEqual(bad, [])
 
 
 if __name__ == '__main__':

@@ -371,7 +371,7 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
                 + "\n\nFrom: " + from + "\nTo: " + target + (has ? "\nBackup of it: " + new File(bk, st + SaveStore.BEFORE_RESTORE) : "");
         Ui.confirmDanger(a, "Copy to " + dst.name + "?", body, "Copy", () -> {
             if (!SaveUi.ready(a, g, "copy the save")) return;
-            SaveUi.run(a, g, "Copying " + src.said + "'s save to " + dst.name + "…", () -> locked(a, g, target, () -> SaveStore.restore(from, target, bk, st)), (r, err) -> {
+            SaveUi.run(a, g, "Copying " + src.said + "'s save to " + dst.name + "…", "Save copied", "Save not copied", () -> locked(a, g, target, () -> SaveStore.restore(from, target, bk, st)), (r, err) -> {
                 if (err != null) {
                     Ui.explain(a, "Not copied", dst.name + "'s save is as it was" + (SaveStore.pending(target) ? ", but for a copy that finishes at the next backup, restore or game start" : "")
                             + ". " + (src.removed ? "The save copied" : src.name + "'s save") + " was only read.", err + "\nFrom: " + from + "\nTo: " + target).setPositiveButton("OK", null).show();

@@ -22,8 +22,9 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 276 Switch 1 games (32-bit ones too, from 1.4.3; [49 new in 1.5.3](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 304 Switch 1 games (32-bit ones too, from 1.4.3; [49 new in 1.5.3](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
+| 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish and Portuguese** | From 1.3.8, Settings › App › App language: Automatic, English, Español or (from 1.5.3) Português (Brasil). From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
 | ⚡ **Each game tuned for your phone** | From 1.3.9, every game's page has a *Recommended for your GPU* card (driver and settings), and from 1.4.0 a *Performance* card: Battery / Balanced / Performance in one tap, how your last session ran, and a side-by-side test of two drivers. Heat and memory warnings come before the phone slows down. |
@@ -48,6 +49,8 @@ Every release has three APKs. They are the same app (`dev.threedecker.nx`); what
 | `3decker-nx-<version>.apk` (standard) | a **Snapdragon** (Adreno GPU) with **Android 12 or later**; Switch games need Android 13 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `3decker-nx-legacy-<version>.apk` | a **Snapdragon** with **Android 10, 11 or 12**, or an older Snapdragon whose GPU has only Vulkan 1.1 or 1.2 | ✅ | ❌ | ✅ | ✅ on Android 11+ | ✅ |
 | `3decker-nx-mali-<version>.apk` | a **Mali, Immortalis or PowerVR GPU**: MediaTek Dimensity and Helio, Google Pixel (Tensor's Mali in the Pixel 6 to 9, PowerVR in the Pixel 10 and 11; not yet tried on a Pixel), older Samsung Exynos | ✅ | ❌ | ✅ | ✅ on Android 11+ (slow on Mali) | ✅ (not yet tried on Mali) |
+
+Game Boy, Nintendo DS and Nintendo 64 (test version) are in all three.
 
 **Not sure?** Look up your phone's chip ("Snapdragon", "Dimensity", "Tensor"…) in *Settings › About phone*, or in a free app like CPU-Z (its *SoC* tab shows the GPU). Snapdragon with a recent Android: the standard APK.
 
@@ -146,6 +149,8 @@ What it adds over Peanuts Native:
 | Luigi's Mansion 2 HD | `010048701995E000` | Profile from upstream PR [#3288](https://github.com/igawa6/peanuts-native/pull/3288); after 1.5.8 it aims at 60 fps (the game steps by elapsed time), as [Polar](https://github.com/hidayat077/Polar) measured on a Snapdragon 870 (59.5–60.7 fps); untested here |
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
+
+**New in 1.7.0 (December 22, 2026).** **Game Boy, Nintendo DS and Nintendo 64** (the last one a first test version) in All consoles, with covers; swipe between consoles; home-screen shortcuts for any console's game; *Does my game work?* is now the list of every compatible game; *Request this game* for one without a profile; **New Super Mario Bros. U Deluxe** makes its sound memory smaller to start on phones with little 32-bit memory (AYN Thor, MANGMI Pocket Max); fixes in **Mortal Kombat 1** and **Luigi's Mansion 3**.
 
 **New in 1.6.0 (December 21, 2026).** **18 more Switch 2 games** to prepare and try in the standard APK (Zelda: Breath of the Wild and Tears of the Kingdom, Pokémon Scarlet and Legends Z-A, Pikmin 4, Cyberpunk 2077, The Witcher 3, Skyrim and more; not yet played on a phone, like the new **Little Nightmares II** profile), **Super Mario Galaxy 1 and 2** sound effects and voices no longer cut out (tested at 60 fps), **Luigi's Mansion 2 HD** aims at 60 fps, **built-in frame generation** (ZeroFG) works and can be adjusted without a Lossless.dll (tested in Mario Kart 8 Deluxe: 60 game fps, 120 on screen), and fewer GPU freezes when the driver rejects a submission.
 

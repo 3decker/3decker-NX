@@ -62,7 +62,7 @@ public final class GameLink {
             Up.backToFrontend(game);
             game.finish();
             // On its own handler, as GameActivity.end() does: onDestroy clears the activity's callbacks
-            new Handler(Looper.getMainLooper()).postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+            new Handler(Looper.getMainLooper()).postDelayed(() -> { Up.saved(); android.os.Process.killProcess(android.os.Process.myPid()); }, 300);
         });
     }
 

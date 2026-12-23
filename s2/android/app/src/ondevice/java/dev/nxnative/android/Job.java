@@ -396,6 +396,14 @@ final class Job {
     /** What a failed job's card offers (PrepareText.FIX_*): an older job, which had no "fix", gets Retry */
     synchronized String fix() { return o.optString("fix", PrepareText.FIX_RETRY); }
 
+    /** 3DECKER-NX: why a failed job failed, on one line for a report: the card's words and the first line of the technical part */
+    synchronized String failReason() {
+        String d = o.optString("error_detail").trim();
+        int nl = d.indexOf('\n');
+        if (nl >= 0) d = d.substring(0, nl);
+        return (error() + (d.isEmpty() ? "" : " / " + d)).replace('\n', ' ');
+    }
+
     /** Details of a failed job: the technical part of why (an older job's whole message), and the game, version and folders */
     synchronized String errorDetail() {
         String d = "failed".equals(state()) ? PrepareText.failedDetail(error(), o.optString("error_detail"), o.has("fix")) : "";

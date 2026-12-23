@@ -10,11 +10,19 @@ import android.os.Looper;
 /**
  * 3DECKER-NX: another Game Boy game asked for while one was open (GbaActivity.onNewIntent): the open one saved, closed and is ending its process (:retro);
  * this, in the app's own process, waits until that process is gone (3 s at most) and starts the game screen again with the new game, in a fresh process.
+ * Nintendo 64's screen (N64Activity, :n64) does the same, saying so with the extra SCREEN.
  */
 public final class GbaRelaunch extends Activity {
+    /** The extra that names the game screen to start: N64.SCREEN; none is the Game Boy's */
+    static final String SCREEN = "tdx_relaunch";
+    private String process = Gba.PROCESS;
+
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        Intent next = new Intent(getIntent()).setClassName(this, Gba.SCREEN);
+        boolean n64 = N64.SCREEN.equals(getIntent().getStringExtra(SCREEN));
+        if (n64) process = N64.PROCESS;
+        Intent next = new Intent(getIntent()).setClassName(this, n64 ? N64.SCREEN : Gba.SCREEN);
+        next.removeExtra(SCREEN);
         Handler h = new Handler(Looper.getMainLooper());
         long until = System.currentTimeMillis() + 3000;
         h.post(new Runnable() {
@@ -29,7 +37,7 @@ public final class GbaRelaunch extends Activity {
     private boolean running() {
         ActivityManager am = getSystemService(ActivityManager.class);
         if (am == null || am.getRunningAppProcesses() == null) return false;
-        for (ActivityManager.RunningAppProcessInfo p : am.getRunningAppProcesses()) if ((getPackageName() + Gba.PROCESS).equals(p.processName)) return true;
+        for (ActivityManager.RunningAppProcessInfo p : am.getRunningAppProcesses()) if ((getPackageName() + process).equals(p.processName)) return true;
         return false;
     }
 }
