@@ -1,5 +1,7 @@
 # Taiko Risshiden V DX (`0100346017304000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+
 Update 1.1.1 (v131072) over the base game, SDK 12.3.3 (no other game's `sdk` build). Koei Tecmo's KTGL engine on NVN, mostly 2D. Modules `main` (15 MB), `subsdk0` (the movie library, NintendoSDK_movie: the WebM opening and ending movies) and `sdk`. In Japanese, Simplified and Traditional Chinese only (no English), so the NSP script packs Japanese (`DM_LANG` in `Documents/env.txt` switches). Plays on the iPhone (IPA 3.3 GB) by touch in handheld mode; 60 fps.
 
 ## What it needs

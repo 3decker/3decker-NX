@@ -1,5 +1,7 @@
 # Baba Is You (`01002CD00A51C000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+
 Update 1.0.12 (v786432), SDK 19.3.3, on NVN (131 shaders, GLSLC programs). Modules `main` and `sdk`. A Multimedia Fusion 2 game (its splash: "made using Multimedia Fusion 2 by Clickteam") on MP2 Games' Switch runtime, with its level and editor logic in Lua files in RomFS. The standard host and rewriter run this build with no game-specific fix: no shader overrides, rewriter cuts or host changes. The profile is the NSP script's provisional one with only the shader group corrected ([What it needs](#what-it-needs)). Only this update is registered in the profile.
 
 On the Mac (2026-10-29, a short gameplay check): splash, title menu, the opening sequence and level 00 played through to its win (input moves Baba and pushes the rocks), then the world map, all at 60 fps (frame time p50 16.67 / p95 16.70 ms) with audio and no `[RED]` line. Continue Playing in a second run brought back the map with level 00 solved, so the save and its reload work. The unsigned IPA has not been built from this profile or tested on an iPhone.

@@ -1,5 +1,7 @@
 # Blasphemous 2 (`010040801A4C8000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+
 Update 1.0.8 (v524288) over the base game, SDK 15.3.2, Unity 2021.3.20f1 IL2CPP with FMOD on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the Mac: title, Pilgrimage menu, a new game, opening H.264 cinematic with subtitles, awakening, movement into the weapon room, healing, Veredicto pickup, jumping and a weapon swing. Control testing deliberately stops there. The unsigned IPA is about 1.5 GB; iPhone/iPad validation remains open.
 
 ## What it needs

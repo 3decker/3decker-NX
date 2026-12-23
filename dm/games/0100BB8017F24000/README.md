@@ -1,5 +1,7 @@
 # Teenage Mutant Ninja Turtles: Shredder's Revenge (`0100BB8017F24000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the one phone run in another app had a black picture; the shaders it lacked were added since, and no run has confirmed it.
+
 Switch base cart v0, SDK 13.3.2, NVN. Modules `main`, `subsdk0` (NintendoSDK_movie), `subsdk1`, `sdk`. MonoGame for the Switch: the
 game's C# compiled to C++ by Sickhead's BRUTE (`F:/TMNTV/Extern/MonoGame/Switch/Brute/...`) inside a `ParisEngine` C++ layer. RomFS
 3499 files, 0.96 GB.

@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 304 Switch 1 games (32-bit ones too, from 1.4.3; [49 new in 1.5.3](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 441 Switch 1 games (32-bit ones too, from 1.4.3; [165 new in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
@@ -71,7 +71,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **276 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **441 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -187,6 +187,180 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Mario & Luigi: Brothership, Mortal Kombat 1 | Runs |
 | Kingdom Hearts Final Mix, Kingdom Hearts II Final Mix, Re:Chain of Memories, MARVEL Cosmic Invasion | Runs, 60 fps with Qualcomm's 886.6 driver package (they close at start with the Turnip A6xx/A7xx P1 build) |
 | Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
+
+**New in 1.7.1.** 88 more Switch 1 games. These profiles come from [nx2android](https://github.com/shirai91/nx2android) by shirai91 and its contributors (its `nxnative/` folder, a port of [seedds' nxnative](https://github.com/seedds/nxnative), MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
+
+| Game | Title ID | Status |
+|---|---|---|
+| ASTRONEER | `0100E63013E60000` | Profile from nx2android |
+| Atelier Ryza 2: Lost Legends & the Secret Fairy DX | `01004D5023B32000` | Profile from nx2android |
+| Atelier Yumia: The Alchemist of Memories & the Envisioned Land (Japanese version) | `010054A020574000` | Profile from nx2android |
+| BLAZBLUE CENTRALFICTION Special Edition | `0100EE800C93E000` | Profile from nx2android |
+| Depixtion | `0100C9100FAE2000` | Profile from nx2android |
+| DRAGON QUEST VII Reimagined (Asian version) | `0100505021440000` | Profile from nx2android |
+| ENDER LILIES: Quietus of the Knights | `0100CCF012E9A000` | Profile from nx2android |
+| Fate/Samurai Remnant | `01003AE01AA76000` | Profile from nx2android |
+| Five Nights at Freddy's: Help Wanted 2 | `010032F01F7CC000` | Profile from nx2android |
+| Five Nights at Freddy's: Into the Pit | `010015F01C8EC000` | Profile from nx2android |
+| Five Nights at Freddy's: Security Breach | `01009060193C4000` | Profile from nx2android |
+| Football Manager 26 Touch | `0100D4A023450000` | Profile from nx2android |
+| Grand Theft Auto: Vice City – The Definitive Edition | `0100182014022000` | Profile from nx2android |
+| Graveyard Keeper | `0100B6800B5C8000` | Profile from nx2android |
+| Graveyard Keeper 2 | `0100005027A18000` | Profile from nx2android |
+| HARVESTELLA | `0100521017B2A000` | Profile from nx2android |
+| Hatsune Miku Logic Paint S | `0100B4101459A000` | Profile from nx2android |
+| KEMONO FRIENDS PICROSS | `01004B100BDA2000` | Profile from nx2android |
+| Kingdom Two Crowns | `01005EF003FF2000` | Profile from nx2android |
+| Kingdom: New Lands | `0100BD9004AB6000` | Profile from nx2android |
+| Kubits Gallery | `0100D5701E874000` | Profile from nx2android |
+| Library Of Ruina | `0100E7A019246000` | Profile from nx2android |
+| Logic Pic | `0100ADE018E72000` | Profile from nx2android |
+| Lonely Mountains: Downhill | `0100A0C00E0DE000` | Profile from nx2android |
+| Magical Girl Witch Trials | `01006C5027060000` | Profile from nx2android |
+| MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.1 | `010038E016264000` | Profile from nx2android |
+| MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.2 | `0100734016266000` | Profile from nx2android |
+| Mortal Kombat 11 | `0100F2200C984000` | Profile from nx2android |
+| Moving Out | `0100C4C00E73E000` | Profile from nx2android |
+| Moving Out 2 | `010065D018172000` | Profile from nx2android |
+| My Nonogram Waifu: Forbidden Love | `010019801C616000` | Profile from nx2android |
+| NOBUNAGA'S AMBITION: Awakening (Asian version) | `01007AB012872000` | Profile from nx2android |
+| NONO ADVENTURE | `0100DC201AB0C000` | Profile from nx2android |
+| Nonogram Minimal | `0100530012364000` | Profile from nx2android |
+| Nonograms Prophecy | `0100FF500E738000` | Profile from nx2android |
+| OCTOPATH TRAVELER 0 (Asian version) | `01001300232F4000` | Profile from nx2android |
+| Phoenix Wright: Ace Attorney Trilogy | `0100CB000A142000` | Profile from nx2android |
+| Pic-a-Pix Deluxe | `01005F900416E000` | Profile from nx2android |
+| Pic-a-Pix Pieces | `010065500C980000` | Profile from nx2android |
+| Picross -LogiartGrimoire- | `010061501E5C4000` | Profile from nx2android |
+| PICROSS LORD OF THE NAZARICK | `010012100E8DC000` | Profile from nx2android |
+| PICROSS Records of The Shield Hero | `01004C602018A000` | Profile from nx2android |
+| PICROSS S CAPCOM CLASSICS edition | `01009AD023F90000` | Profile from nx2android |
+| PICROSS S Doraemon & F Characters edition | `01002B901FA74000` | Profile from nx2android |
+| PICROSS S NAMCO LEGENDARY edition | `010015101DEF8000` | Profile from nx2android |
+| PICROSS S SNK CLASSICS & NEOGEO edition | `0100122023706000` | Profile from nx2android |
+| Picross S+ | `0100D7B01AE58000` | Profile from nx2android |
+| PICROSS X : PICBITS VS UZBOROSS | `0100F08018840000` | Profile from nx2android |
+| Picross™ : Juufuutei Raden™'s Guide for Pixel Museum | `01003D2020ABA000` | Profile from nx2android |
+| Pictooi | `0100C8B0153CE000` | Profile from nx2android |
+| PictoQuest | `010043B00E1CE000` | Profile from nx2android |
+| Picture Painting Puzzle 1000! | `0100A1A00C5D8000` | Profile from nx2android |
+| Piczle Colors | `010029600CD44000` | Profile from nx2android |
+| Piczle Cross Adventure | `01000EE010B40000` | Profile from nx2android |
+| Piczle Cross: Rune Factory | `0100147020984000` | Profile from nx2android |
+| Piczle Cross: Story of Seasons | `01003F201C5BA000` | Profile from nx2android |
+| Piczle Lines 2: Into The Puzzleverse | `01008B1019442000` | Profile from nx2android |
+| Piczle Lines DX | `01006960121A8001` | Profile from nx2android |
+| Piczle Lines DX 500 More Puzzles! | `01006960121A8002` | Profile from nx2android |
+| Piczle Puzzle & Watch Collection | `01001A30155B6000` | Profile from nx2android |
+| Pixel Puzzle Makeout League | `010000E00E612000` | Profile from nx2android |
+| Puppy Cross | `0100A2B013C4E000` | Profile from nx2android |
+| Refunct | `01007A800D520000` | Profile from nx2android |
+| ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack Bundle (Asian version) | `0100CD4012DCA000` | Profile from nx2android |
+| Romancing SaGa 2: Revenge of the Seven | `010045301B86C000` | Profile from nx2android |
+| Rune Factory 3 Special | `0100E000191B4000` | Profile from nx2android |
+| Rune Factory 5 | `01002F7013224000` | Profile from nx2android |
+| Rune Factory: Guardians of Azuma | `01003AF0200B0000` | Profile from nx2android |
+| Sakuna: Of Rice and Ruin | `0100B1400E8FE000` | Profile from nx2android |
+| South Park™: The Stick Of Truth™ | `010043600B6A6000` | Profile from nx2android |
+| Squeakross: Home Squeak Home | `0100E1D01EB2E000` | Profile from nx2android |
+| Stacklands | `01008B701BEE8000` | Profile from nx2android |
+| STAR OCEAN First Departure R | `0100EBF00E702000` | Profile from nx2android |
+| SUPER ROBOT WARS 30 (Korean version) | `0100ECB0129BE000` | Profile from nx2android |
+| Tales of Berseria Remastered | `0100C2801F22C000` | Profile from nx2android, with a fix for a stop in the opening |
+| Tales of Berseria Remastered (Asian version) | `01003FD01F22E000` | Profile from nx2android, with a fix for a stop in the opening |
+| Terminator 2D: NO FATE | `0100B51020B68000` | Profile from nx2android |
+| The World Ends with You -Final Remix- | `0100C1500B82E000` | Profile from nx2android |
+| Toy Story 3 Complete Edition | `01001DC025BC4000` | Profile from nx2android |
+| TRIALS of MANA (Korean version) | `0100E2D00FE90000` | Profile from nx2android |
+| Ultra Kaiju Monster Rancher | `01008E0019388000` | Profile from nx2android |
+| UNDER NIGHT IN-BIRTH Exe:Late(cl-r) | `010038C00EC34000` | Profile from nx2android |
+| UNDER NIGHT IN-BIRTH II Sys:Celes | `0100BD401D18A000` | Profile from nx2android |
+| Unpacking | `0100701015846000` | Profile from nx2android |
+| Urban Jungle | `0100304027592000` | Profile from nx2android |
+| Viractal | `0100FD501F95A000` | Profile from nx2android |
+| Voxelgram | `0100082010A4E000` | Profile from nx2android |
+| Wife Quest | `010082D014B98000` | Profile from nx2android |
+
+**Also new in 1.7.1.** 76 Switch 1 games whose profile was already in this repository but which the app did not offer. Those marked "Not tested yet" have only run on a Mac or in part; the others have runs on Android reported in another app. None has been run by our team: tell us how they go with **Report this game**.
+
+| Game | Title ID | Status |
+|---|---|---|
+| 13 Sentinels: Aegis Rim (Asia) | `01008D7016438000` | Reported to run on Android |
+| 13 Sentinels: Aegis Rim (Japan) | `010045C014650000` | Not tested yet in this app |
+| 80's OVERDRIVE | `01006B1011B9E000` | Reported to run on Android |
+| Absolum | `0100A83022A22000` | Not tested yet in this app |
+| Ace Attorney Investigations Collection | `010005501E68C000` | Not tested yet in this app |
+| AI: THE SOMNIUM FILES | `010089B00D09C000` | Not tested yet in this app |
+| Atelier Ryza 2: Lost Legends & the Secret Fairy DX (Asia) | `01005E9023A14000` | Reported to run on Android |
+| Atelier Ryza: Ever Darkness & the Secret Hideout DX | `0100199023B2E000` | Not tested yet in this app |
+| Atelier Ryza: Ever Darkness & the Secret Hideout DX (Asia) | `01003B7023A12000` | Reported to run on Android |
+| Baba Is You | `01002CD00A51C000` | Not tested yet in this app |
+| Bastion | `010038600B27E000` | Not tested yet in this app |
+| Batman: Arkham City | `01003F00163CE000` | Reported to run on Android |
+| Big Brain Academy: Brain vs. Brain | `0100620012D6E000` | Not tested yet in this app |
+| Blasphemous | `0100698009C6E000` | Not tested yet in this app |
+| Blasphemous 2 | `010040801A4C8000` | Not tested yet in this app |
+| Brain Memory Training Academy | `0100F5D01DA3A000` | Not tested yet in this app |
+| Catherine: Full Body | `0100BF00112C0000` | Not tested yet in this app |
+| Celeste | `01002B30028F6000` | Reported to run on Android |
+| Contra: Operation Galuga | `0100CF401A98E000` | Reported to run on Android |
+| Cuphead | `0100A5C00D162000` | Not tested yet in this app |
+| DARK SOULS: REMASTERED | `01004AB00A260000` | Not tested yet in this app |
+| Disco Elysium - The Final Cut | `01006C5015E84000` | Reported to run on Android |
+| DOOM Eternal | `0100B1A00D8CE000` | Reported to run on Android, with Turnip only |
+| Dying Light Platinum Edition | `01008C8012920000` | Reported to run on Android |
+| FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition | `0100CE4010AAC000` | Not tested yet in this app |
+| FINAL FANTASY X/X-2 HD Remaster | `0100BC300CB48000` | Reported to run on Android |
+| Ghost Trick: Phantom Detective | `010029B018432000` | Not tested yet in this app |
+| Good Job! | `0100B0500FE4E000` | Reported to run on Android |
+| Hotline Miami | `0100D0E00E51E001` | Reported to run on Android |
+| Hotline Miami 2: Wrong Number | `0100D0E00E51E002` | Reported to run on Android |
+| Hyrule Warriors: Definitive Edition | `0100AE00096EA000` | Reported to run on Android |
+| Japanese Rural Life Adventure | `0100ECB027316000` | Reported to run on Android |
+| Mario + Rabbids® Sparks of Hope | `0100317013770000` | Not tested yet in this app |
+| Mario Party Superstars | `01006FE013472000` | Not tested yet in this app |
+| Monster Train 2 | `010051701FB46000` | Not tested yet in this app |
+| Need For Speed™ Hot Pursuit Remastered | `010029B0118E8000` | Reported to run on Android |
+| NEO: The World Ends with You | `010043B013C5C000` | Reported to run on Android |
+| NieR:Automata The End of YoRHa Edition | `010056B015FE8000` | Not tested yet in this app |
+| Paper Mario: The Origami King | `0100A3900C3E2000` | Reported to run on Android |
+| Patrick's Parabox | `0100E44016C22000` | Not tested yet in this app |
+| Persona 5 Royal (Asia) | `01004B10157F2000` | Reported to run on Android |
+| Pikmin 4 | `0100B7C00933A000` | Reported to run on Android |
+| Portal | `01007BB017812000` | Not tested yet in this app |
+| Portal 2 | `0100ABD01785C000` | Not tested yet in this app |
+| Prince of Persia: The Lost Crown | `0100210019428000` | Reported to run on Android |
+| Raging Loop | `010020400E1C2000` | Not tested yet in this app |
+| Return of the Obra Dinn | `010032E00E6E2000` | Not tested yet in this app |
+| ROMANCE OF THE THREE KINGDOMS 8 REMAKE | `0100C2A01A730000` | Not tested yet in this app |
+| Romance of the Three Kingdoms XIV with Power Up Kit (KR) | `01006C5012DCE000` | Reported to run on Android |
+| Silver Pines | `0100D5B026844000` | Not tested yet in this app |
+| Spiritfarer | `0100BD400DC52000` | Reported to run on Android |
+| SpongeBob SquarePants: Titans of the Tide | `0100A0902789A000` | Reported to run on Android |
+| Stardew Valley | `0100E65002BB8000` | Not tested yet in this app |
+| SteamWorld Dig | `01009320084A4000` | Not tested yet in this app |
+| SteamWorld Dig 2 | `0100CA9002322000` | Not tested yet in this app |
+| SteamWorld Heist II | `010089C01E9CA000` | Not tested yet in this app |
+| SteamWorld Heist: Ultimate Edition | `010016100A186000` | Not tested yet in this app |
+| Streets of Rage 4 | `0100EC9010258000` | Not tested yet in this app |
+| Subnautica | `0100429011144000` | Not tested yet in this app |
+| Subnautica: Below Zero | `010014C011146000` | Not tested yet in this app |
+| Suikoden I&II HD Remaster | `01004BD017080000` | Reported to run on Android |
+| Super Mario Party Jamboree | `0100965017338000` | Reported to run on Android |
+| Super Monkey Ball Banana Rumble | `010031F019294000` | Not tested yet in this app |
+| SUPER ROBOT WARS Y | `010063301BD50000` | Not tested yet in this app |
+| Taiko Risshiden V DX | `0100346017304000` | Not tested yet in this app |
+| Team Sonic Racing | `010092B0091D0000` | Not tested yet in this app |
+| Teenage Mutant Ninja Turtles: Shredder's Revenge | `0100BB8017F24000` | Not tested yet in this app |
+| The Great Ace Attorney Chronicles | `010036E00FB20000` | Not tested yet in this app |
+| The Stretchers | `0100AA400A238000` | Reported to run on Android |
+| The Walking Dead: The Complete First Season | `010029200B6AA000` | Reported to run on Android |
+| Tools Up! Ultimate Edition | `010075001CDAA000` | Reported to run on Android |
+| Trails in the Sky 1st Chapter (Asia) | `01001E9023920000` | Reported to run on Android |
+| Trails in the Sky 2nd Chapter (Asia) | `0100E8B028B54000` | Reported to run on Android |
+| Unicorn Overlord (Asia) | `010054B01AD92000` | Reported to run on Android |
+| Village in the Shade | `0100254027E50000` | Reported to run on Android |
+| Xenoblade Chronicles 2 (Japan) | `0100F3400332C000` | Reported to run on Android |
 
 **New in 1.5.3.** 49 more Switch 1 games. These profiles come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (a Banana Native fork, MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
 
@@ -787,7 +961,7 @@ Peanuts Native is based on [Banana Native](https://git.eden-emu.dev/moceure/Bana
 [nxnative](https://github.com/seedds/nxnative) by seedds (MIT). The companion runtime and package format come from
 [Eden Duo](https://github.com/igawa6/eden-duo).
 
-Some fixes are adapted from [nx2android](https://github.com/shirai91/nx2android) (MIT). Cheat files use the `.mncf` format
+Some game profiles and fixes are adapted from [nx2android](https://github.com/shirai91/nx2android) by Tung Pham and its contributors (MIT, its `nxnative/` folder). Cheat files use the `.mncf` format
 library of [Mistel](https://github.com/davdxpx/mistel) by davdxpx and the Mistel contributors (MIT). Miis are drawn with
 [vee](https://github.com/j0lol/vee) and [bcdec](https://github.com/iOrange/bcdec) (both MIT). Animal Crossing: New
 Horizons' 60 fps choice uses [ACNH 60 FPS + SpeedFix](https://github.com/tmouh/acnh-60fps) v1.4.5 by tmouh

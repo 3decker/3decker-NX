@@ -43,6 +43,7 @@ void dm_guest_alias_range(uint64_t *base, size_t *cap) {
     if (cap) *cap = g_alias ? g_alias_cap : 0;
 }
 static _Atomic uint64_t *g_alias_bits;   // alias region page bitmap (alias_pages)
+static int g_alias_rw;   // 3DECKER-NX: DM_ALIAS_WRITABLE, set once in mem_init_once
 static uint64_t *g_alias_exposed;   // one bit per host page ever opened; protected by g_map_lock
 static uint8_t *g_stack; static size_t g_stack_cap;
 // The address lies in the guest address block (every guest thread stack is here: the game's own heap or the stack region); the big-stack entry (hle_bigstack.c) uses it to decide whether to switch stacks
@@ -93,6 +94,15 @@ static void mem_init_once(void) {
         LOG("[mem] alias region %.2f GB (%s), the profile's %.2f GB; heap region %.2f GB as the profile has it, stack region %.2f GB", g_alias_cap / 1073741824.0,
             ga.from == GL_ENV ? "DM_ALIAS_SIZE" : "the Switch's for a 39-bit address space, the profile's address_space", DM_GAME_MEM_ALIAS / 1073741824.0,
             g_heap_cap / 1073741824.0, g_stack_cap / 1073741824.0);
+    // 3DECKER-NX: DM_ALIAS_WRITABLE=1 (restart; off by default): the alias region stays writable whole and pages given back are replaced by fresh zero pages that are writable
+    // too, so the kernel sees one mapping instead of one per protection boundary. Unreal Engine 4 (Trials of Mana, HARVESTELLA) maps and gives back its large virtual ranges in
+    // 64 KB steps until the process reaches vm.max_map_count (65,530) and MapPhysicalMemory fails with ENOMEM. The mapped state is read from the page bitmap, not from the
+    // protection; the cost is that a wild access to a page given back no longer faults. Idea and measurement: nx2android nxnative/ 52607c811 (MIT)
+    const char *awr = getenv("DM_ALIAS_WRITABLE");
+    if (awr && *awr == '1') {
+        if (mprotect(g_alias, g_alias_cap, PROT_READ | PROT_WRITE)) LOG("[RED] DM_ALIAS_WRITABLE: the alias region could not be made writable whole (errno %d): off", errno);
+        else { g_alias_rw = 1; LOG("[mem] alias region kept writable whole (DM_ALIAS_WRITABLE)"); }
+    }
     dm_gfx_guest_region(g_heap, g_heap_cap, "heap"); dm_gfx_guest_region(g_alias, g_alias_cap, "alias");
     int mlf; g_ml = map_limit_mode(DM_GAME_MEM_MAP_LIMIT, getenv("DM_MEM_MAP_LIMIT"), PLAT_IOS, &mlf); g_ml_pool = map_limit_pool(g_ml, DM_GAME_APP_POOL);
     if (g_ml_pool != DM_GAME_APP_POOL || mlf != ML_FROM_HOST)
@@ -322,7 +332,8 @@ static void maps_red(const char *what, uintptr_t a, size_t n, int err) {
 static int guest_release(uintptr_t lo, uintptr_t hi) {
     if (dm_gfx_guest_release(lo, hi)) return 1;
     // The block's flags and name (plat_guestmap.h): it merges with its neighbours again (without MAP_NORESERVE it stayed a mapping of its own for the process's life)
-    if (mmap((void *)lo, hi - lo, PROT_NONE, PLAT_GUEST_MAP | MAP_FIXED, -1, 0) != MAP_FAILED) { plat_mem_name_guest((void *)lo, hi - lo); return 1; }
+    int prot = g_alias_rw && lo >= (uintptr_t)g_alias && hi <= (uintptr_t)g_alias + g_alias_cap ? PROT_READ | PROT_WRITE : PROT_NONE;   // 3DECKER-NX: DM_ALIAS_WRITABLE
+    if (mmap((void *)lo, hi - lo, prot, PLAT_GUEST_MAP | MAP_FIXED, -1, 0) != MAP_FAILED) { plat_mem_name_guest((void *)lo, hi - lo); return 1; }
     int err = errno;
     static _Atomic int nred; if (atomic_fetch_add(&nred, 1) < 8) LOG("[RED] guest memory %#lx+%#lx not given back (errno %d): it stays resident", (unsigned long)lo, (unsigned long)(hi - lo), err);
     maps_red("guest_release mmap", lo, hi - lo, err);

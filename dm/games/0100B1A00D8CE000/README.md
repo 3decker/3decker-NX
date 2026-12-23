@@ -1,5 +1,7 @@
 # DOOM Eternal (0100B1A00D8CE000)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet. Use Turnip: Qualcomm's own driver does not play it.
+
 id Tech 7, SDK 12.3.1, NVN, Havok, Wwise. Shaders are NVN GLSLC outputs stored in Oodle Kraken-compressed `renderProgResource` entries inside `IDCL` v12 `.resources` archives (`base/gameresources.resources`, `base/gameresources_patch1.resources`, `base/gameresources_patch2.resources`; read by `dm/gfx/tools/shader_split.py`).
 
 ## Status

@@ -47,6 +47,12 @@ class Default(unittest.TestCase):
 # (vka_texfollow.h vka_tf_wb_tracked), and these games read that back with the CPU
 KEPT = {
     '0100F2C0115B6000': "Tears of the Kingdom: the terrain tiles' rendered mips, moved by the game's memcpy (0.2.0 without the rows: dark ground, black tiles, #2595 #2556)",
+    # 3DECKER-NX: imported from nx2android, seen right there with the keys; the host's own rule has not been run on them, so the keys stay until a phone run without them
+    '01000EE010B40000': 'Piczle Cross Adventure: story pictures the CPU fills',
+    '010029600CD44000': 'Piczle Colors: pictures the CPU fills, magenta without the keys there',
+    '01003AE01AA76000': 'Fate/Samurai Remnant: the 3D colour grading table the CPU fills with no flush',
+    '010054A020574000': 'Atelier Yumia (Japanese): an atlas made over empty memory and filled later',
+    '0100E2D00FE90000': 'TRIALS of MANA (Korean version): interface images the CPU writes with no flush',
 }
 
 

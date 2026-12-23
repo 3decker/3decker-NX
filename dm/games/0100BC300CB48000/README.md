@@ -1,5 +1,7 @@
 # FINAL FANTASY X/X-2 HD Remaster (`0100BC300CB48000`)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 Base game 1.0.0 (`v0`), SDK 5.4.0, with the supplied DLC indices 1 and 2. Square Enix / Virtuos PhyreEngine, FMOD, NVN. Initial modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`; the collection launcher, FFX, X-2, Last Mission and effect code live in 1,432 NROs registered by separate NRR files.
 
 **Current:** Mac validation passes the collection launcher, FFX's opening 3D scene with sound, and X-2's first battle: target selection, attacks, defeated enemies, damage and spell effects. All 5,752 shaders translate for Mac and iOS. The unsigned IPA is built (26.5 GiB, base plus both supplied DLC packs). Testing is deliberately short; FFX combat, later maps and a device run are not yet validated.

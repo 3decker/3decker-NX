@@ -67,7 +67,10 @@ def files(path):
         f.seek(toc); t = f.read(0x10)
         if t[:4] != b'TOC ': raise ValueError(f'{path}: no TOC at {toc:#x}')
         n = struct.unpack_from('<I', t, 8)[0]; f.seek(toc + 0x10); t = utf_at(f.read(n), 0, n)
-    base = min(toc, ctt) if ctt else toc
+    # 3DECKER-NX (from nx2android's nxnative/, ElHereward, bc96c11cd, MIT, see NOTICE; CRI's rule as CriPakTools reads it): FileOffset counts from the smaller of ContentOffset and TocOffset,
+    # with TocOffset counted as at most 0x800. The cap changes nothing when the TOC follows the header; with the TOC at the end of the file (LUNAR Remastered Collection's data.cpk:
+    # ContentOffset 0x16000, TocOffset 0x42b06800) min(toc, ctt) read every file 0x15800 bytes too far in, and the split found no shaders
+    base = min(ctt or 0x800, toc, 0x800)
     out = []
     for r in utf(t)[1]:
         nm = (r['DirName'] + '/' if r.get('DirName') else '') + r['FileName']

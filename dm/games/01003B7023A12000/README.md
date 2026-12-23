@@ -1,5 +1,7 @@
 # Atelier Ryza: Ever Darkness & the Secret Hideout DX (Asia) (01003B7023A12000)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 ## Status
 
 The tested Android pack reached the Simplified Chinese opening story in both automated runs. The game owns its 30 FPS pacing. The smoke test measured 30 FPS in both runs, p95 35.07 to 34.86 ms, and zero missing shaders.

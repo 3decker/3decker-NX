@@ -1,5 +1,7 @@
 # Atelier Ryza 2: Lost Legends & the Secret Fairy DX (Asia) (01005E9023A14000)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 ## Status
 
 The tested Android pack reached the Simplified Chinese opening story in both automated runs. The smoke window measured 59.3 to 59.2 FPS and p95 frame time 17.89 to 18.18 ms, with zero missing shaders. One manual run logged a primitive-restart fallback without a matching visual glitch.

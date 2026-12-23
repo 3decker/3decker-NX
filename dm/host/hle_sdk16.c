@@ -26,8 +26,10 @@ HLE_FORCE("_ZN2nn2oe17GetDisplayVersionEPNS0_14DisplayVersionE", "display versio
 }
 HLE_FORCE("_ZN2nn2oe24GetExpectedVolumeBalanceEPfS1_", "system / application volume balance; the host always reports 1:1", void, h_oe_GetVolBal, float *sys, float *app) { *sys = 1.0f; *app = 1.0f; }
 HLE_FORCE("_ZN2nn2oe24SetExpectedVolumeBalanceEff", "volume balance; the host ignores it", void, h_oe_SetVolBal, float sys, float app) { (void)sys; (void)app; }
-// Program total active time (nn::TimeSpan, nanoseconds): the host's monotonic time since startup
-HLE_FORCE("_ZN2nn2oe25GetProgramTotalActiveTimeEv", "total active time → time since the host started", int64_t, h_oe_ActiveTime, void) { return (int64_t)(now_ns() - g_t0_ns); }
+// Program total active time (nn::TimeSpan, nanoseconds): the guest clock since startup, so the time the app is held in the background does not count, and a read while it is held
+// waits as a system tick read does. 3DECKER-NX: Echoes of Wisdom's movie player times its frames with it; with the host's wall time, a few seconds in the background over the title
+// movie dropped every later frame as late, blocked the player's threads, and loading a save then waited for good (black screen with sound). From nx2android nxnative/ 650b599f3 (MIT)
+HLE_FORCE("_ZN2nn2oe25GetProgramTotalActiveTimeEv", "total active time → the guest clock since the host started", int64_t, h_oe_ActiveTime, void) { guest_clock_read_wait(); return (int64_t)(guest_ns() - g_t0_ns); }
 // Enter/LeaveExitRequestHandlingSection live in hle_oe.c beside the notification queue (message 4 on a stop)
 
 // ---------- time ----------
@@ -332,6 +334,22 @@ HLE_FORCE("_ZN2nn3nfc10InitializeEv", "NFC library init; the host has no physica
 HLE_FORCE("_ZN2nn3nfc8FinalizeEv", "NFC library finalize; no service session to close", void, h_nfc_Fini, void) { atomic_store(&g_nfc_state, 0); }
 HLE_FORCE("_ZN2nn3nfc8GetStateEv", "NFC library state: uninitialized (0) / initialized (1)", int, h_nfc_State, void) { return atomic_load(&g_nfc_state); }
 HLE_FORCE("_ZN2nn3nfc12IsNfcEnabledEv", "NFC switched on or off (returns bool): off, see the open note above", unsigned, h_nfc_Enabled, void) { return 0; }
+// 3DECKER-NX: the rest of the library, for a game that goes on after "NFC is off" (Ultra Kaiju Monster Rancher): no device, and events that are never signalled. From nx2android
+// nxnative/dm/host/hle_sdk16.c (MIT)
+HLE_FORCE("_ZN2nn3nfc11ListDevicesEPNS0_12DeviceHandleEPii", "NFC device list: none", Result, h_nfc_List, void *out, int *n, int max) { (void)out; (void)max; *n = 0; return RES_OK; }
+HLE_FORCE("_ZN2nn3nfc29AttachAvailabilityChangeEventEPNS_2os15SystemEventTypeE", "NFC availability change event; bound to a kernel event, never signalled", void, h_nfc_AttachAvail, void *ev) { hle_bind_system_event(ev, 0); }
+HLE_FORCE("_ZN2nn3nfc19AttachActivateEventEPNS_2os15SystemEventTypeERKNS0_12DeviceHandleE", "tag placed event; never signalled", Result, h_nfc_AttachAct, void *ev, const void *h) { (void)h; hle_bind_system_event(ev, 0); return RES_OK; }
+HLE_FORCE("_ZN2nn3nfc21AttachDeactivateEventEPNS_2os15SystemEventTypeERKNS0_12DeviceHandleE", "tag removed event; never signalled", Result, h_nfc_AttachDeact, void *ev, const void *h) { (void)h; hle_bind_system_event(ev, 0); return RES_OK; }
+uint32_t hle_hid_connected_npad(void);   // hle_hid.c
+HLE_FORCE("_ZN2nn3nfc9GetNpadIdEPjRKNS0_12DeviceHandleE", "controller of the NFC device: the one connected now", Result, h_nfc_NpadId, uint32_t *out, const void *h) { (void)h; *out = hle_hid_connected_npad(); return RES_OK; }
+HLE_FORCE("_ZN2nn3nfc14GetDeviceStateERKNS0_12DeviceHandleE", "device state: none (0)", int, h_nfc_DevState, const void *h) { (void)h; return 0; }
+HLE_FORCE("_ZN2nn3nfc14StartDetectionERKNS0_12DeviceHandleENS0_11NfcProtocolE", "start tag detection: no device", Result, h_nfc_Start, const void *h, int proto) { (void)h; (void)proto; return RES_FAIL; }
+HLE_FORCE("_ZN2nn3nfc13StopDetectionERKNS0_12DeviceHandleE", "stop tag detection: no device", Result, h_nfc_Stop, const void *h) { (void)h; return RES_FAIL; }
+HLE_FORCE("_ZN2nn3nfc10GetTagInfoEPNS0_7TagInfoERKNS0_12DeviceHandleE", "tag info: no tag", Result, h_nfc_TagInfo, void *out, const void *h) { (void)out; (void)h; return RES_FAIL; }
+HLE_FORCE("_ZN2nn3nfc22KeepPassThroughSessionERKNS0_12DeviceHandleE", "pass-through session: no device", Result, h_nfc_Keep, const void *h) { (void)h; return RES_FAIL; }
+HLE_FORCE("_ZN2nn3nfc25ReleasePassThroughSessionERKNS0_12DeviceHandleE", "pass-through session: no device", Result, h_nfc_Release, const void *h) { (void)h; return RES_FAIL; }
+HLE_FORCE("_ZN2nn3nfc24SendCommandByPassThroughEPvPmRKNS0_12DeviceHandleEPKvmmNS_8TimeSpanE", "pass-through command: no device", Result, h_nfc_Send, void *rsp, uint64_t *rsz, const void *h, const void *cmd, uint64_t csz, uint64_t rmax, int64_t t) {
+    (void)rsp; (void)h; (void)cmd; (void)csz; (void)rmax; (void)t; if (rsz) *rsz = 0; return RES_FAIL; }
 
 // ---------- nfp: amiibo ----------
 // From Mario 1.2.1 the game initializes nfp at boot (v0 did not use it). The real SDK would connect to the sm: service, which the host lacks → abort, so the whole family is taken over.
@@ -346,7 +364,6 @@ static _Atomic int g_nfp_state;
 // The library state GetState reports: 0 (None) before Initialize and after Finalize, 1 in between, as the SDK's own (no client interface → 0). A fixed 1 made Monster Hunter Rise,
 // which never initializes nfp, take down its amiibo events on leaving the merchant: DestroySystemEvent of events it never made aborted (sdk+0x346ed8, GitHub issue #2604)
 static _Atomic int g_nfp_lib;
-uint32_t hle_hid_connected_npad(void);
 static Result nfp_no_tag(const char *what) {
     static _Atomic int logged; if (!atomic_exchange(&logged, 1)) LOG("nfp: %s and other operations that need an amiibo tag → no tag found (the host has no NFC)", what);
     return NFP_RES_TAG_NOT_FOUND;

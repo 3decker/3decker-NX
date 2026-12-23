@@ -1,5 +1,7 @@
 # Tools Up! Ultimate Edition
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 ## Status
 
 Party Mode loads timed House and Garden Party stages on Turnip. In one process the observed timed-stage windows totalled 30:21 across House 1, 5 and 10 and Garden Spring 1-3, excluding startup, menus, unobserved endings and time after input stopped. The windows include normal gaps between scripted inputs. The tested route reached 58% laying carpet in House 1 and 25% painting in House 5, and exercised gates, supply handling and the shovel in Spring. No level clear was recorded. The game's own 60 fps pacing needs no patch.

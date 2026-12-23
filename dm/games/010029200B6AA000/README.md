@@ -1,5 +1,7 @@
 # The Walking Dead: The Complete First Season (`010029200B6AA000`)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 Update `1.0.1` (`v65536`), SDK `4.5.0` (`nnSdk-4_5_0-Release`). Telltale Tool on NVN.
 
 ## Shaders

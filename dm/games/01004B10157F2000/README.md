@@ -1,5 +1,7 @@
 # Persona 5 Royal (Asia) (01004B10157F2000)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 ## Status
 
 Both Pocket S2 automated runs selected New Game and reached the opening casino sequence in Simplified Chinese. The smoke window measured 60.00 to 59.95 FPS, p95 16.70 ms in both runs, and zero missing shaders. The run retained the known conditional-render fallback without a matching visual failure. Independent testing also reached the opening casino in Traditional Chinese.

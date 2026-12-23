@@ -39,7 +39,7 @@ def subprogram(code):
     return struct.pack('<ii', 202012090, 26) + bytes(16) + struct.pack('<i', 0) + struct.pack('<i', len(code)) + code
 
 
-def shader_file(entries):
+def shader_file(entries, platform=19):
     """A serialized file with one Shader whose blob holds the entries (bytes each) in one LZ4 segment; the vertex program's player subprograms are the even
     entries, the fragment program's the odd ones"""
     table, data, pos = b'', b'', 4 + 12 * len(entries)
@@ -51,7 +51,7 @@ def shader_file(entries):
     p = o['m_ParsedForm']['m_SubShaders'][0]['m_Passes'][0]
     p['progVertex'] = {'m_PlayerSubPrograms': [[player(i) for i in range(0, len(entries), 2)]], 'm_ParameterBlobIndices': [[]]}
     p['progFragment'] = {'m_PlayerSubPrograms': [[player(i) for i in range(1, len(entries), 2)]], 'm_ParameterBlobIndices': [[]]}
-    o.update(platforms=[19], offsets=[[0]], compressedLengths=[[len(comp)]], decompressedLengths=[[len(seg)]], compressedBlob=list(comp), stageCounts=[2])
+    o.update(platforms=[platform], offsets=[[0]], compressedLengths=[[len(comp)]], decompressedLengths=[[len(seg)]], compressedBlob=list(comp), stageCounts=[2])
     out = bytearray(); write(unityfs.known_tree(unityfs.CLASS_SHADER, HASH), o, out)
     return serialized_file([bytes(out)])
 
@@ -83,6 +83,13 @@ class EmptySubprogram(unittest.TestCase):
 
     def test_code_that_is_there_and_wrong_still_stops(self):
         with self.assertRaises((SystemExit, struct.error)): run(shader_file([VS, subprogram(program('ps', 0x80)[:-8])]))
+
+    def test_another_platforms_programs_are_left_out(self):   # 3DECKER-NX: Windows bundles beside the Switch ones (Picture Painting Puzzle 1000!)
+        got, lines = run(shader_file([subprogram(b'DXBC' + bytes(60)), subprogram(b'DXBC' + bytes(60))], platform=4))
+        self.assertEqual(got, [])
+        self.assertEqual(lines, ["/Data/shader#Test/Shader: programs of Unity shader platform(s) [4] left out (not the Switch's)"])
+        got, _ = run(shader_file([VS, PS], platform=19))
+        self.assertEqual([st for _, st, _ in got], ['vs', 'ps'])
 
 
 if __name__ == '__main__':

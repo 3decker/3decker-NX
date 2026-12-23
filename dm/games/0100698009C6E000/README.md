@@ -1,5 +1,7 @@
 # Blasphemous (`0100698009C6E000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+
 Update 1.0.8 (v524288) over the base game, SDK 8.3.1, Unity 2017.4.28f1 IL2CPP with FMOD on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the Mac: title, patch notes, new game, opening H.264 cinematic, awakening, healing, movement, jumping and a sword swing in the first room. Gameplay testing deliberately stops there. iPhone/iPad validation remains open.
 
 ## What it needs

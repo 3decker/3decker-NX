@@ -52,6 +52,8 @@ module_t *g_mod;
 int g_nmod;
 uint64_t g_t0_ns;
 uint64_t now_ns(void) { return 0; }
+uint64_t guest_ns(void) { return 0; }
+void guest_clock_read_wait(void) {}
 int dm_sdk_major(void) { return 20; }
 int dm_sdk_ounce(void) { return 0; }
 int dm_game_imports(const char *prefix) { (void)prefix; return 1; }

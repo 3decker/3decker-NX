@@ -1,5 +1,7 @@
 # Village in the Shade (`0100254027E50000`)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 Update 1.3.1 (v131072; base 1.0.0). SDK 20.5.15. Published by NIS America, on its studio's own engine ("Nmpl"): `main` is a small launcher, and the engine and its NVN renderer are in `NmplDLL.nro`, which `main` loads through `nn::ro` along with `lz4.nro` (both listed in `.nrr/village.nrr`). Modules `main`, `sdk`, plus those two NROs.

@@ -180,7 +180,9 @@ Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
         g_swkbd_min_chars = -1;     // the minimum length applies to this one time only
         LOG("swkbd: title '%s' initial '%s' limit %d min %d → %s%s%s", title, init, maxlen, minlen,
             r > 0 ? "OK '" : r == 0 ? "cancel" : "no window, treated as cancel", r > 0 ? text : "", r > 0 ? "'" : "");
-        if (r <= 0) { g_swkbd_numeric_max = -1; return SWKBD_RESULT_CANCELED; }
+        // 3DECKER-NX: a cancelled keyboard gives an empty text: the SDK copies the applet's text area whatever the close result. Dokyusei: Bangin' Summer uses the text after a cancel
+        // as well and read what its fresh allocation held (nx2android nxnative/ 41dd19d73, MIT)
+        if (r <= 0) { g_swkbd_numeric_max = -1; swkbd_put(out, arg, maxlen, ""); return SWKBD_RESULT_CANCELED; }
         swkbd_put(out, arg, maxlen, text);
         uint32_t tc = swkbd_text_check(out, arg, msg, sizeof msg);
         if (tc == 0) break;

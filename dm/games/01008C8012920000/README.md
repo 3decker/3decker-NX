@@ -1,5 +1,7 @@
 # Dying Light Platinum Edition (01008C8012920000)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 Chrome Engine 6 (Techland), NintendoSDK 12.3, NVN. Update v327680 (1.0.5). The main build is 8c93b930348c9787.
 
 Not run on our own devices yet: the runs below are reported runs on an AYN Odin 3, with no log in our hands.

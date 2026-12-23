@@ -1,5 +1,7 @@
 # Trails in the Sky 2nd Chapter (Asia) (0100E8B028B54000)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 ## Status
 
 Both automated Android runs reached the opening recap at 60 FPS, p95 16.69 ms in both, with zero missing shaders. A separate run reached the controllable castle courtyard. A declared-format fallback logged earlier had no matching visual failure.

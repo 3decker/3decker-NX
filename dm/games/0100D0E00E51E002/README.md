@@ -1,5 +1,7 @@
 # Hotline Miami 2: Wrong Number (`0100D0E00E51E002`)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 Hotline Miami 2: Wrong Number as it ships in Hotline Miami Collection (`0100D0E00E51E000`), update 2.03 (v458752), SDK 12.3.3, NVN; modules `main` and `sdk`. The survey's only engine marker is an Unreal 4 string in `main`; the RomFS has no Unreal package, so the engine is not identified. A new profile: no profile for this game existed in Peanuts, Banana Native or nxnative. It was made from the survey with `dm/games/profile_guess.py`, with no Mac build. Only this update is registered.
 
 **One program of a multi-program application.** The collection's base and update each hold three programs: program 0 (`…E000`) is the collection's picker, which starts the games with `nn::oe::ExecuteProgram`, and programs 1 and 2 are Hotline Miami (`0100D0E00E51E001`) and Hotline Miami 2. The host runs one program, so each game is its own `.nup`, profile and library card, under its program ID: `nximport_cli nup --program 2` on the collection's base and update ([NEW-GAME.md §1](../../../peanuts-docs/development/NEW-GAME.md)). The picker itself has no profile.

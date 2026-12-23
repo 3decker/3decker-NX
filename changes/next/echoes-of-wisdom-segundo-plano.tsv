@@ -1,0 +1,8 @@
+games	01008CF01BAAC000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Ya no debería quedarse en negro al cargar la partida tras volver del segundo plano: el video del título seguía contando el tiempo con la app en pausa.
+pt	Não deve mais ficar em preto ao carregar o jogo depois de voltar do segundo plano: o vídeo do título continuava contando o tempo com o app em pausa.
+en	Should no longer stay black when loading a save after coming back from the background: the title movie kept counting time while the app was paused.
+source	nx2android nxnative/ 650b599f3 (novasound, MIT)

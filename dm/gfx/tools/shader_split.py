@@ -4081,6 +4081,11 @@ def unity_pass_pairs(o, programs):
                 pairs.update((v, f) for v in stages['vs'] for f in cover)
     return pairs
 
+# 3DECKER-NX (from nx2android's nxnative/, Tung Pham, 22778b2cc, MIT, see NOTICE): Unity's shader compiler platform of the Switch is 19 (27 the Switch 2's; the map rows of the Unity
+# games say #var19 or #var27). Picture Painting Puzzle 1000! (Unity 2017.4) ships its Windows bundles beside the Switch ones, whose Shaders hold only Direct3D 11 programs (4): the reader stopped
+# on them and the whole file went as unreadable. Only the platforms that are never a Switch's are left out: Direct3D 11, OpenGL ES 2 / 3, Metal, OpenGL core, Vulkan
+UNITY_NOT_SWITCH = frozenset((4, 5, 9, 14, 15, 18))
+
 def _unity_shaders_iter(sers, label, out, trees):
     import unityfs
     if COMMON is None: red(f'{label}: a Unity asset, but main has no Unity common string table')
@@ -4090,8 +4095,9 @@ def _unity_shaders_iter(sers, label, out, trees):
         for cid, pid, o in unityfs.serialized_objects(x, COMMON, {unityfs.CLASS_SHADER}, trees):
             name = o['m_ParsedForm']['m_Name'] if 'm_ParsedForm' in o else o.get('m_Name', '?')
             stages = unity_stages(o)
-            legacy = {}
+            legacy = {}; other = set()
             for plat, k, sp in unityfs.shader_programs(o, unity_code_blobs(o)):
+                if plat in UNITY_NOT_SWITCH: other.add(plat); continue   # 3DECKER-NX (UNITY_NOT_SWITCH)
                 where = f'{label}{":" + node if node else ""}#{name}#var{plat}.{k}'
                 # PEANUTS(upstream-candidate): a blob entry of 0 bytes, or one whose program code is 0 bytes, is no program: left out and counted, as unity_compute
                 # does for a kernel without code. Reading it raised, and the whole file went as unreadable. None was met in a game's files yet
@@ -4101,6 +4107,7 @@ def _unity_shaders_iter(sers, label, out, trees):
                 out.extend((where, st, ctl, cd) for st, ctl, cd in programs)
                 if len(code) >= 0x14 and code[0x10:0x14] == CTL_MAGIC: legacy[plat, k] = programs[0]
             pairs |= unity_pass_pairs(o, legacy)
+            if other: print(f'{label}{":" + node if node else ""}#{name}: programs of Unity shader platform(s) {sorted(other)} left out (not the Switch\'s)', flush=True)
         out.extend(unity_compute(x, f'{label}{":" + node if node else ""}', trees))
         out.extend(unity_text_glslc(x, f'{label}{":" + node if node else ""}'))
     if empty: print(f'unity shaders: {len(empty)} subprogram(s) without code left out (first: {empty[0]})', flush=True)   # PEANUTS(upstream-candidate): counted, not silent
@@ -4911,7 +4918,7 @@ def direct_file(args, targets, keys):
             found += [r for r in ue3_dnbc_direct(d, '/' + rel, sorted({o for _, _, o in targets})) if skey(r[2], r[3]) in want]
         else:
             if any(k in ('IDRK', 'UE3') for _, k, _ in targets): return None
-            if head[:8] == b'UnityFS\0' or head[:4] in (BND2, SPKG, RFRM, b'BERG', MTARC, SCNE, b'BMSG', b'SRYK') or head[:3] == b'PAK' or head[:8] == GFPAK or ue3_package(head) or head[:4] == b'\0\0\1\0' and path.endswith('.gz'): return None
+            if head[:8] == b'UnityFS\0' or head[:4] in (BND2, SPKG, RFRM, b'BERG', MTARC, SCNE, b'BMSG', b'SRYK') or head[:3] == b'PAK' or head[:8] == GFPAK or ue3_package(head) or head[:4] in (b'\0\0\1\0', b'\0\0\2\0') and path.endswith('.gz'): return None
             large = head[:4] != ZSTD_MAGIC and LARGE_LOCK is not None and os.path.getsize(path) >= LARGE_FILE   # PEANUTS (see large above)
             if large and LARGE_LOCK is not None: LARGE_LOCK.acquire()   # PEANUTS(upstream-candidate): large already implies the lock exists
             d, kind = plain_blob(path, rel, head)

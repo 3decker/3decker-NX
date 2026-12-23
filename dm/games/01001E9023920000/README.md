@@ -1,5 +1,7 @@
 # Trails in the Sky 1st Chapter (Asia) (01001E9023920000)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 ## Status
 
 Two fresh-save Android runs reached the opening dialogue using the current default-gate epoch and the international profile's memory layout. The opening windows measured 59.25 and 58.17 FPS, with p95 frame times of 30.76 and 30.54 ms and zero missing shaders.

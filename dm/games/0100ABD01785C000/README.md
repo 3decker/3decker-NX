@@ -1,5 +1,7 @@
 # Portal 2 (`0100ABD01785C000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+
 Update 1.0.3 (`v196608`) over the base game, SDK 13.3.0. Valve's Source engine as NVIDIA Lightspeed Studios ported it to the Switch, the same port as [Portal](../01007BB017812000/README.md): `main` is a 1.7 MB launcher with SDL, and the engine is 21 NRO modules (`nro/*.nro` in the RomFS, registered by `.nrr/launcher_main.nrr`) loaded with `nn::ro`. It renders with NVN, its D3D9 layer linked into `materialsystem.nro`. Modules `main`, `subsdk0` (GLSLC) and `sdk`, the same `sdk` and `subsdk0` builds as Portal's; `subsdk1` is NVIDIA's OpenGL driver and is never loaded. No movie module: the title menu's background is a still scene.
 
 **Current:** plays on the Mac at 60 fps: the title menu, New Game, Chapter 1 from the relaxation vault through the look and sleep prompts, Wheatley's arrival and the talk prompts, the whole container ride and the way out of it (the "Wake Up Call" achievement), with sound; one red line ([Rendering](#rendering)). GPU p50 about 2.4 ms on an Apple M6, NVN submit and present under 0.5 ms; footprint 2.25 GB in the ride, flat over its last 24,000 frames. Not yet built for or tested on an iPhone.

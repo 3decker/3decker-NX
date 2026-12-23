@@ -1,5 +1,7 @@
 # The Stretchers (0100AA400A238000)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 ## Status
 
 Switch 1 base 1.0.0 prepares and plays on Android with Unreal PAK v5

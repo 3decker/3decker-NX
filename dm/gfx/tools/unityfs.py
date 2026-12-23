@@ -475,6 +475,17 @@ COMPUTE_2017_4 = COMPUTE_2019_4.replace('int samplerBindPoint; int texDimension'
 COMPUTE_6000_3 = COMPUTE_2022_3.replace('int texDimension', 'int texDimension; int resType').replace(
     'vector<data:unsigned int>~ threadGroupSize', 'staticvector<data:unsigned int>~ threadGroupSize')
 CLASS_COMPUTE_SHADER = 72
+# 3DECKER-NX: two layouts from nx2android's nxnative/ (Tung Pham, 99ac468b1 and 5c8354d0a, MIT, see NOTICE).
+# The Unity 2017.1 Shader (Kingdom: New Lands, Unity 2017.1.2p1, no type trees), from 2017.1.2p1's type tree as AssetRipper's TypeTreeDumps records it: 2018.3's without the zClip state,
+# the multisampled texture flag, struct parameters in constant buffers, the shader requirements per subprogram, the procedural instancing flag and the non-modifiable textures
+SHADER_2017_1 = (SHADER_2018_3.replace(' SerializedShaderFloatValue zClip;', '').replace(' bool m_MultiSampled;', '').replace(' vector<data:StructParameter> m_StructParams;', '')
+                 .replace('; int m_ShaderRequirements', '').replace('bool m_HasInstancingVariant; bool! m_HasProceduralInstancingVariant;', 'bool! m_HasInstancingVariant;')
+                 .replace(' map<data:pair(string,PPtr<Texture>)>~ m_NonModifiableTextures;', ''))
+assert not any(f in SHADER_2017_1 for f in ('zClip', 'm_MultiSampled', 'm_StructParams', 'm_ShaderRequirements', 'm_HasProceduralInstancingVariant', 'm_NonModifiableTextures'))
+# The Unity 2020.3 Shader before 2020.3.2 (Nonogram Minimal, Unity 2020.3.1f1, no type trees): the 2020.3 layout without each program's common parameters and each constant buffer's
+# partial flag, which 2020.3.2 added
+SHADER_2020_3_1 = SHADER_2020_3.replace('m_SubPrograms; SerializedProgramParameters m_CommonParameters', 'm_SubPrograms').replace('; bool! m_IsPartialCB', '')
+assert 'm_CommonParameters' not in SHADER_2020_3_1 and 'm_IsPartialCB' not in SHADER_2020_3_1
 KNOWN_TREES = {(CLASS_SHADER, bytes.fromhex('a70f7abc6586fb35b3a0641aa81e9375')): ('Shader', SHADER_5_6),
                (CLASS_SHADER, bytes.fromhex('4496e93f2179252104401c8dda0a1751')): ('Shader', SHADER_5_6),   # PEANUTS(upstream-candidate): Unity 5.5.0p1 (Ben 10): the 5.6 layout reads its 112 Shader objects to their last byte
                (CLASS_SHADER, bytes.fromhex('ea424a5fc1e48db62144df956f9e1005')): ('Shader', SHADER_2022_3),
@@ -487,6 +498,8 @@ KNOWN_TREES = {(CLASS_SHADER, bytes.fromhex('a70f7abc6586fb35b3a0641aa81e9375'))
                (CLASS_SHADER, bytes.fromhex('ba38e7fa8c2561e09fad219bd4b98f3b')): ('Shader', SHADER_2019_2),
                (CLASS_SHADER, bytes.fromhex('8db760073e1392061e4a36995f0735af')): ('Shader', SHADER_2018_3),
                (CLASS_SHADER, bytes.fromhex('266d53113fa30d2b858f2768f92eaa14')): ('Shader', SHADER_2017_4),
+               (CLASS_SHADER, bytes.fromhex('5d6434c04f879e08410f59355c6dfe0a')): ('Shader', SHADER_2017_1),
+               (CLASS_SHADER, bytes.fromhex('472bfa4c1a5c40f3919aaa36ff509188')): ('Shader', SHADER_2020_3_1),
                (CLASS_COMPUTE_SHADER, bytes.fromhex('43a0948a3f403068c0b31bff90ba0c9a')): ('ComputeShader', COMPUTE_6000_3),
                (CLASS_COMPUTE_SHADER, bytes.fromhex('bfdf63ab0ce84d5a2c765ee560d90fe7')): ('ComputeShader', COMPUTE_2022_3),
                (CLASS_COMPUTE_SHADER, bytes.fromhex('abd9135b8ce83d043fef4e9ec7f53366')): ('ComputeShader', COMPUTE_2021_3),
