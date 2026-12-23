@@ -2395,7 +2395,8 @@ static void pp_hold(int me) {
     int held = 0;
     while (!atomic_load(&g_pp_skip)) {
         int bg = atomic_load_explicit(&g_pso_paused, memory_order_relaxed) && !VKA_ENV("DM_VK_PSO_PREP_BG", 0);
-        int hot = !bg && me >= 2 && VKA_ENV("DM_VK_PSO_PREP_COOL", VKA_ENV("DM_VK_POWER_SAVE", 0)) > 0 && vka_thermal_status() >= 2;
+        int more = atomic_load(&g_pp_next) < g_pp_total && !atomic_load(&g_pg_lowmem);   // nothing left to take: a held thread must end too, or the step never does on a phone that stays hot
+        int hot = !bg && more && me >= 2 && VKA_ENV("DM_VK_PSO_PREP_COOL", VKA_ENV("DM_VK_POWER_SAVE", 0)) > 0 && vka_thermal_status() >= 2;
         if (!bg && !hot) break;
         if (!held) { held = 1; atomic_store(&g_pp_cur[me], PP_HELD); }
         usleep(bg ? 100000 : 500000);

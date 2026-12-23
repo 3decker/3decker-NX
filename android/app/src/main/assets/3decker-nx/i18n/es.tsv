@@ -5185,7 +5185,6 @@ No compression (noubwc)	Sin compresión (noubwc)
 No early depth test (nolrz)	Sin prueba de profundidad (nolrz)
 Per segment: the game sees how long the GPU really takes, so it can lower its resolution when the GPU is busy. Per submission: one time for the whole batch, the older way. For testing: a DM_NVN_GPU_TS line in env.txt wins.	Por segmento: el juego ve cuánto tarda de verdad la GPU, así puede bajar su resolución cuando va cargada. Por envío: un solo tiempo para todo el lote, la forma antigua. Para pruebas: una línea DM_NVN_GPU_TS en env.txt manda.
 Report from another emulator	Reportar desde otro emulador
-Tell the developer how a game went in another emulator, with its logs and pictures, to help get it working here. It needs no account. You see what is sent first, and it is public on GitHub.	Cuéntale al desarrollador cómo te fue con un juego en otro emulador, con sus registros e imágenes, para ayudar a que funcione aquí. No necesitas cuenta. Antes ves lo que se envía, y es público en GitHub.
 A game you ran in another app, with its logs and pictures	Un juego que probaste en otra app, con sus registros y capturas
 Tell how a game ran in another emulator, with its logs and pictures. It helps bring the game to 3decker-NX. It goes straight to the developer, with no account.	Cuenta cómo corrió un juego en otro emulador, con sus registros y capturas. Ayuda a traer el juego a 3decker-NX. Le llega directo al desarrollador, sin cuenta.
 Which emulator?	¿Qué emulador?

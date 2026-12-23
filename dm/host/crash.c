@@ -159,7 +159,13 @@ static void crash_gate(int sig) {
 }
 // The text a register points at, as one line: a game that stops itself (an assertion, its heap check) ends in a BRK / UDF, and the message it had just written is often still in a
 // register, while the words below show only its first 48 bytes in hex (LEGO Star Wars: The Skywalker Saga: "Memory corruption detected in BlockFree[..."). For the signals of such
-// a stop only; at most 3 texts of 200 characters, printable ASCII
+// a stop only; at most 3 texts of 200 characters, printable ASCII, and only one that reads like such a message: a register may as well point at a player's name or at what they
+// typed, and these logs are attached to public reports
+static int crash_text_says(const char *t) {
+    static const char *const k[] = {"assert", "abort", "corrupt", "detected", "fail", "error", "invalid", "fatal", "panic", "exception", "overflow", "out of memory", ".cpp", ".hpp", ".c:", ".h:"};
+    for (size_t i = 0; i < sizeof k / sizeof *k; i++) if (strcasestr(t, k[i])) return 1;
+    return 0;
+}
 static void crash_texts(const ucontext_t *uc) {
     uint64_t seen[3]; int n = 0;
     for (int i = 0; i < 29 && n < 3; i++) {
@@ -173,8 +179,9 @@ static void crash_texts(const ucontext_t *uc) {
             while (k < 8 && w[k] >= 0x20 && w[k] < 0x7f) t[len++] = w[k++];
             if (k < 8) break;
         }
-        if (len < 16) continue;
-        t[len] = 0; seen[n++] = a;
+        t[len] = 0;
+        if (len < 16 || !crash_text_says(t)) continue;
+        seen[n++] = a;
         fprintf(stderr, "[dm] x%d text: \"%s\"\n", i, t);
     }
 }

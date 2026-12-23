@@ -51,8 +51,8 @@ final class BatterySaver {
     static void power(boolean on, boolean smart, List<String> env) {
         if (smart) env.add("DM_VK_POWER_SAVE=1");   // Smart performance only (off by default), not Battery saver: the engine's savings not measured on a phone yet: the 60 Hz mode for a steady 60 / 30 fps, the GPU clock floor that follows each frame, the frame's span in the ADPF reports, the background shader threads on efficient cores
         if (on && smart) env.add("DM_VK_ADPF_EFFICIENT=1");   // not measured either: who has only Battery saver keeps the processor as before
-        if (on) env.add("DM_LSFG_AUTO_BELOW=50");
-    }   // 3DECKER-NX: and frame generation (when the player turned it on for this game) pauses while the game holds 50 fps by itself (vka_framegen.c)
+        if (on && smart) env.add("DM_LSFG_AUTO_BELOW=50");   // frame generation (when the player turned it on for this game) pauses while the game holds 50 fps by itself (vka_framegen.c)
+    }   // 3DECKER-NX: Battery saver alone changes nothing for who already used it until each is measured
 
     static String label(boolean on) { return on ? "On" : "Off"; }
 
