@@ -89,6 +89,63 @@ class Formats(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
 
 
+class KnownList(unittest.TestCase):
+    MAP = 'x\t0\tvertex\t00000000000000aa\tf\nx\t0\tpixel\t00000000000000bb\tf\nx\t0\tcompute\t00000000000000cc\tf\n'
+    HEAD = '# note\nbuild\tv1\tmain=' + '0' * 32 + '\n'
+
+    def test_records(self):
+        text = self.HEAD + 'state\t1\tcfmt0=37\tncolor=1\tatt0.mask=15\ndraw\t1\t00000000000000aa\t00000000000000bb\ncompute\t00000000000000cc\ncompute\t00000000000000cc\n'
+        gsz, layout, recs = vk_prewarm.parse(vk_prewarm.known(text, self.MAP))
+        self.assertEqual((gsz, layout, [k for _, k in recs]), (vk_prewarm.GKEY_SIZE, vk_prewarm.GKEY_LAYOUT, [0, 1]))
+        body = recs[0][0][vk_prewarm.REC.size:]
+        self.assertEqual((body[0], body[40], body[151]), (37, 1, 15))
+
+    def test_refusals(self):
+        for bad in ('draw\t1\t00000000000000aa\t00000000000000bb', 'compute\t00000000000000dd', 'compute\t00000000000000aa', 'state\t1\tnosuch=1', 'other\t1'):
+            with self.assertRaises(vk_prewarm.Error, msg=bad): vk_prewarm.known(self.HEAD + bad + '\n', self.MAP)
+        with self.assertRaises(vk_prewarm.Error): vk_prewarm.known('compute\t00000000000000cc\n', self.MAP)   # no build row
+
+    def test_profiles_and_key_layout(self):
+        """every profile's list is read whole by the host's own reader (vka_pwlist.h), whose key layout is the tool's; the field names are at the C struct's offsets"""
+        import game
+        src = r'''
+#include "vka_pwlist.h"
+#include <stdio.h>
+#include <stdlib.h>
+int main(int argc, char **argv) {
+    printf("%zu %zu %u", sizeof(vka_gkey), offsetof(vka_gkey, va), vka_pw_layout());
+    vka_gkey k; memset(&k, 0, sizeof k); (void)k;
+#define F(f) printf(" %zu", offsetof(vka_gkey, f));
+    F(cfmt) F(dfmt) F(sfmt) F(ncolor) F(samples) F(topo) F(poly_mode) F(depth_clamp) F(a2c) F(logic_en) F(logic_op) F(gl_depth) F(fs_variant) F(alpha_func) F(gs_fx)
+    F(vin_u) F(vin_s) F(tex_u) F(tex_s) F(att) F(att[0].src) F(att[0].dst) F(att[0].op) F(att[0].srca) F(att[0].dsta) F(att[0].opa) F(att[0].mask) F(att[1])
+    printf("\n");
+    for (int a = 1; a < argc; a++) {
+        FILE *f = fopen(argv[a], "rb"); static uint8_t b[4 << 20]; size_t n = fread(b, 1, sizeof b, f), o; fclose(f);
+        uint32_t want, got = 0; pwrec r; const uint8_t *kb; int ok, e = vka_pw_header(b, n, &o, &want);
+        while (!e && got < want && vka_pw_next(b, n, &o, &r, &kb, &ok) && ok) got++;
+        printf("%d %u %u %d\n", e, want, got, o == n);
+    }
+    return 0;
+}
+'''
+        fields = ['cfmt0', 'dfmt', 'sfmt', 'ncolor', 'samples', 'topo', 'poly_mode', 'depth_clamp', 'a2c', 'logic_en', 'logic_op', 'gl_depth', 'fs_variant', 'alpha_func', 'gs_fx',
+                  'vin_u', 'vin_s', 'tex_u0', 'tex_s0', 'att0.en', 'att0.src', 'att0.dst', 'att0.op', 'att0.srca', 'att0.dsta', 'att0.opa', 'att0.mask', 'att1.en']
+        with tempfile.TemporaryDirectory() as d:
+            files = []
+            for g in game.all_games():
+                b = game.known_list(g)
+                self.assertEqual(bool(b), 'DM_VK_PREWARM_KNOWN' in (g.dir / 'game.tsv').read_text(encoding='utf-8'), g.id)   # the option and its list come together
+                if b: files.append(str(Path(d, g.id))); Path(d, g.id).write_bytes(b)
+            self.assertTrue(files)
+            exe = str(Path(d) / 'r.exe')
+            subprocess.run(['cc', '-std=gnu11', '-I', str(REPO / 'dm/gfx/vk_android'), '-x', 'c', '-', '-o', exe], input=src, text=True, check=True)
+            out = subprocess.run([exe, *files], capture_output=True, text=True, check=True).stdout.splitlines()
+        self.assertEqual([int(x) for x in out[0].split()], [vk_prewarm.GKEY_SIZE, vk_prewarm.GKEY_DYNAMIC, vk_prewarm.GKEY_LAYOUT, *(vk_prewarm.STATE_FIELDS[f][0] for f in fields)])
+        for name, line in zip(files, out[1:], strict=True):
+            e, want, got, whole = map(int, line.split())
+            self.assertEqual((e, got, whole), (0, want, 1), name)
+
+
 class SeedHeader(unittest.TestCase):
     def test_header_bytes(self):
         """game.py seed: the profile's vk_prewarm.bin byte for byte, or an empty seed for a profile without one"""

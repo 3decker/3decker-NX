@@ -5482,3 +5482,5 @@ Before the phone gets hot, the load goes down one step at a time while the game 
 Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	Batería: {} W de media ({} Wh cada 10 minutos), hasta {} °C.
 Fewer memory maps	Menos mapas de memoria
 Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	Mantiene la memoria del juego de una pieza para que las partidas largas no choquen con el límite de mapas de memoria del sistema. Sin probar. Reinicia el juego para aplicarlo.
+Build known shaders first	Preparar antes los sombreadores conocidos
+Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	Antes del primer inicio, prepara los sombreadores que otro teléfono ya necesitó en este juego, para que haya menos tirones en lugares nuevos. Ese inicio tarda varios minutos más, una sola vez, y puedes saltarlo. Mejor con 12 GB de memoria o más. Sin probar

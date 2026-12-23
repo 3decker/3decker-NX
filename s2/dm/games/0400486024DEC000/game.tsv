@@ -256,3 +256,6 @@ option	DM_MEM_KEEP_MB	Limit background read-ahead	Limits file-backed pool read-a
 option	DM_VK_UNPLACE_ASYNC	Release memory pools in background	Returns freed graphics memory on a worker to reduce hitches (Turnip)	restart
 # Any driver on this GPU. Measurements in the game notes (AYN Thor; README.md "Asterwake on Adreno 740")
 recommend	gpu.vendor=0x5143,gpu.device=0x43050a01	option.DM_VK_PROFILE_EDITS=on	option.DM_VK_MESH_PAYLOAD_DIRECT=on	option.DM_QOS_MAP=on	option.DM_VK_IMG_PARK=on
+
+# Known pipelines made before a first start (vk_known.tsv, from Alpine 2.0.744, GPL; DM_VK_PREWARM_KNOWN). Off by default: that start takes minutes longer. Not yet run on a phone here
+option	DM_VK_PREWARM_KNOWN	Build known shaders first	Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	restart
