@@ -48,7 +48,7 @@ final class BatterySaver {
     }
 
     /** 3DECKER-NX: under Battery saver the frame's threads prefer power efficiency (DM_VK_ADPF_EFFICIENT=1: the ADPF session's setPreferPowerEfficiency, Android 15); Switch 2 games too (S2) */
-    static void adpf(boolean on, List<String> env) { if (on) env.add("DM_VK_ADPF_EFFICIENT=1"); }
+    static void adpf(boolean on, List<String> env) { if (on) { env.add("DM_VK_ADPF_EFFICIENT=1"); env.add("DM_LSFG_AUTO_BELOW=50"); } }   // 3DECKER-NX: and frame generation (when the player turned it on for this game) pauses while the game holds 50 fps by itself (vka_framegen.c)
 
     static String label(boolean on) { return on ? "On" : "Off"; }
 

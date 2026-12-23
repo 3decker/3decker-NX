@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	-
+es	Nuevo Rendimiento inteligente (activado, en teléfonos que informan su previsión de temperatura): antes de que el teléfono se caliente baja la exigencia paso a paso (generación de fotogramas, reloj de la GPU, resolución y luego 40 fps donde el juego lo permite) y la devuelve cuando se enfría. La generación de fotogramas se pausa sola mientras el juego ya va a 50 fps o más (con Ahorro o Rendimiento inteligente), los sombreadores que se preparan en segundo plano usan menos energía, y la última sesión muestra cuánta batería gastó.
+pt	Novo Desempenho inteligente (ativado, em celulares que informam a previsão de temperatura): antes de o celular esquentar ele reduz a exigência passo a passo (geração de quadros, clock da GPU, resolução e depois 40 fps onde o jogo permite) e devolve quando esfria. A geração de quadros pausa sozinha enquanto o jogo já roda a 50 fps ou mais (com Economia ou Desempenho inteligente), os shaders preparados em segundo plano gastam menos energia, e a última sessão mostra quanta bateria gastou.
+en	New Smart performance (on, on phones that report their temperature forecast): before the phone gets hot it eases the load step by step (frame generation, the GPU clock, the resolution, then 40 fps where the game allows it) and gives it back once it cools. Frame generation pauses by itself while the game already runs at 50 fps or more (with Battery saver or Smart performance), shaders prepared in the background use less power, and the last session shows how much battery it used.
+source	AutoTune.java/AutoTunePolicy.java (DM_AUTO_TUNE), vka_framegen.c DM_LSFG_AUTO_BELOW, vka_perf.c DM_VK_ADPF_BG and DM_VK_PACE_POWER, SessionStats battery; perf research 2026-12-22 proposals 1, 3, 4, 5

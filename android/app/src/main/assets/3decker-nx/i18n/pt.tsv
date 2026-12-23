@@ -5465,3 +5465,9 @@ Switch 2 games are not available on this GPU.	Os jogos de Switch 2 não estão d
 Mali or PowerVR	Mali ou PowerVR
 Fit in 32-bit memory	Ajustar à memória de 32 bits
 On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	Em celulares cujo Android deixa menos de 1,7 GB de memória de 32 bits (AYN Thor, MANGMI Pocket Max), diminui a memória do som para que o jogo possa abrir. Não faz nada em outros celulares. Reinicie o jogo para aplicar.
+# Smart performance (AutoTune) and the battery in the last session
+Smart performance	Desempenho inteligente
+Eases the load step by step before the phone gets hot	Reduz a exigência passo a passo antes de o celular esquentar
+Smart performance: ease the load before the phone gets hot	Desempenho inteligente: reduzir a exigência antes de o celular esquentar
+Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. Only on phones that report their temperature forecast.	Antes de o celular esquentar, a exigência diminui um passo de cada vez enquanto você joga (geração de quadros, o clock da GPU, a resolução e depois um limite de 40 fps onde o jogo permite), e volta quando ele esfria. Suas configurações não mudam. Só em celulares que informam a previsão de temperatura.
+Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	Bateria: {} W em média ({} Wh a cada 10 minutos), até {} °C.
