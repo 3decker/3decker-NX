@@ -133,8 +133,7 @@ final class ReportForm {
         return u.toString();
     }
 
-    /** The charset by name: the overload that takes a Charset is Android 13's, and this runs from Android 10 (Open GitHub) */
-    static String enc(String s) {
+    static String enc(String s) {   // the Charset overload is Android 13's: on 12 it ended the app (NoSuchMethodError)
         try { return URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (java.io.UnsupportedEncodingException e) { throw new IllegalStateException(e); }
     }
 }

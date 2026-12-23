@@ -162,10 +162,10 @@ int main(void) {
         uint32_t picture[] = {1, 2, 3, 4};
         NVNcopyRegion r = {0, 0, 0, 2, 2, 1};
         im->levels = 2;
-        gpb_tex_write_region(&t, 0, 0, &r, (const uint8_t *)picture, 0, 0);
+        mtl_tex_write_region(&t, 0, 0, &r, (const uint8_t *)picture, 0, 0);
         assert(im->gpu_owned && !im->rw_pend);   // other mip levels still belong to the GPU
         im->levels = 1;
-        gpb_tex_write_region(&t, 0, 0, &r, (const uint8_t *)picture, 0, 0);
+        mtl_tex_write_region(&t, 0, 0, &r, (const uint8_t *)picture, 0, 0);
         drain_prepare();
         assert(!memcmp(im->gpu_px, picture, sizeof picture));
         map_del(9);

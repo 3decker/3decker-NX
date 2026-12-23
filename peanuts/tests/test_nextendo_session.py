@@ -35,7 +35,8 @@ class Sources(unittest.TestCase):
         self.assertIn('dev.peanuts.online.OnlineBeat.tick(this, titleId(), ' + running + ');', g, 'beats only while the game runs in front: paused or stopped, none')
         self.assertIn('if (isFinishing()) dev.peanuts.online.OnlineBeat.end(this);', g)
         # Stop's kill skips onDestroy: the end goes right before it, beside the play time (test_play_time)
-        for name, act in (('InGamePanel.java', 'a'), ('SidePanel.java', 'act'), ('ModsPanel.java', 'a')):
+        self.assertIn('InGamePanel.stopGame(', src(APP / 'main/java/dev/nxnative/android/SidePanel.java'))   # its Stop is InGamePanel's
+        for name, act in (('InGamePanel.java', 'a'), ('ModsPanel.java', 'a')):
             s = src(APP / 'main/java/dev/nxnative/android' / name)
             at = s.index(f'dev.peanuts.online.OnlineBeat.end({act});')
             self.assertNotIn('killProcess', s[at - 300:at], name + ': not after the kill')

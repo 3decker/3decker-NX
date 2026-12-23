@@ -1,26 +1,26 @@
 # 3decker-NX: estado y roadmap
 
-Escrito el 2026-12-20, después de publicar la 1.5.5; versión pública al día el 2026-12-21 (1.6.0).
+Escrito el 2026-12-20, después de publicar la 1.5.5; puesto al día el 2026-12-23 (1.7.0 pública, 1.7.1 en trabajo).
 
 Meta del dueño: **no gastar dinero y mantener buena calidad**. Si algo de pago fuera mucho mejor, se usa primero su alternativa gratis.
 
 ## 1. Dónde estamos
 
-- **Versión pública:** 1.6.0 (2026-12-21), en 3 APK: normal, Legacy y Mali.
-  - Consolas: Switch 1, Switch 2, GameCube/Wii, Wii U, 3DS, y N64/SNES vía NSO.
-  - La 1.5.4 tuvo 181 descargas. El repositorio público tiene 10 estrellas.
+- **Versión pública:** 1.7.0 (2026-12-22), en 3 APK: normal, Legacy y Mali. En trabajo: 1.7.1.
+  - Consolas: Switch 1 (304 juegos con perfil), Switch 2 (35, solo en la APK normal), GameCube/Wii, Wii U, 3DS y, desde la 1.7.0, Game Boy (también Color y Advance), Nintendo DS y Nintendo 64 (primera versión de prueba). N64 y SNES también vía NSO.
+  - Descargas al 2026-12-23: 560 de la 1.7.0 en su primer día; 706 de la 1.6.0, la que más tuvo. El repositorio público tiene 32 estrellas.
 - **Comunidad:**
-  - 84 reportes en 3decker-NX-reports: 31 «funciona», 26 cierres, 9 de rendimiento y 4 de gráficos.
-  - Los cierres se concentran en Zelda BotW (9), Skyward Sword HD (4, en Mali) y Super Mario Galaxy (4).
-  - Hay un issue abierto en el repositorio de la app: #1, Legacy en Android 11.
+  - 473 issues en 3decker-NX-reports (reportes, preguntas, ideas y pedidos): 217 «funciona», 132 cierres, 33 de rendimiento, 25 de gráficos y 23 de preparación. 423 siguen abiertos.
+  - Ningún issue abierto en el repositorio de la app.
 - **Calidad:**
-  - Las pruebas de Python y Java pasan en esta PC.
+  - Las pruebas de Python y Java corren en esta PC. Unas 25 no pasan en Windows porque compilan código C que necesita Linux o Android; no dicen nada de la app.
   - `release.ps1` comprueba antes de publicar:
     - los textos y sus traducciones;
     - las notas;
-    - el historial de cada juego;
+    - el historial de cada juego y la lista de juegos compatibles;
     - la firma;
-    - que estén todos los motores.
+    - que estén todos los motores, también los de Game Boy, DS y N64;
+    - las partidas, lo que manda un reporte y el actualizador (desde la 1.7.1).
   - Lo que falta es probar en teléfonos que no sean el Fold: Mali, gama baja, Android 10–12.
 - **Costos actuales: $0.**
   - GitHub: repositorios y releases gratis. Actions apagado para este fork desde el 2026-12-20; las pruebas corren en esta PC.
@@ -34,6 +34,8 @@ Meta del dueño: **no gastar dinero y mantener buena calidad**. Si algo de pago 
    - El repositorio público solo mantiene los workflows heredados de Peanuts, que son gratis por ser público.
    - El presupuesto de Actions está en $0.
 2. **Cloudflare:** quedarse en el plan gratis. Si KV llegara al límite diario de escrituras (1,000), bajar los límites por IP antes de pagar.
+   - Cada reporte o pregunta gasta 2 escrituras y cada pedido de juego hasta 4. Con unos 100 envíos al día son 200–400.
+   - Los topes de hoy (300 al día por cada tipo de envío) permiten pasar de 1,000: conviene un tope común.
 3. **Agentes:**
    - 1–3 agentes a la vez, solo para trabajo independiente.
    - Juntar sus cambios y subir **una vez** al terminar.
@@ -81,34 +83,28 @@ Hay 8 agentes y 7 skills en `.claude/`, creados con `CLAUDE_AGENT_UPGRADE.md` el
 - [x] Agrupar los reportes: `tools/reports/group_crashes.py` lee los dos lugares (3decker-NX-reports y los issues de 3decker-NX).
 - [x] Prueba de humo en el teléfono: `tools/smoke/smoke.py` (juega cada juego listo, fps, captura, compara con la prueba anterior).
 
-### Paso 1: calidad de lo publicado (1.5.6)
+### Paso 1: calidad de lo publicado (1.7.1)
 
-1. Lo que quedó en «Por probar» de la 1.5.5, probado en el Fold:
-   - el Fold abierto;
-   - el historial de Switch 2;
-   - un reporte de Switch 2;
-   - Ahorro y la copia de partidas.
-2. Los cierres más reportados:
-   - **Zelda BotW (9):** pedir registros completos con «necesita-info».
-   - **Skyward Sword HD en Mali (4):** confirmar el arreglo de la 1.5.3 con quien reportó.
-   - **Galaxy en Adreno 830 (4).**
-3. **Issue #1 (Legacy, Android 11):** el arreglo ya salió; pedir confirmación a quien lo abrió.
-4. Los 92 textos que siguen en inglés, sobre todo los que ve quien juega.
-
-5. **Reloj del CPU al 100 % en todos los juegos** — revisado 2026-12-20: el 100 % era el *límite* del reloj (scaling_max / cpuinfo_max), no el uso. Medido en el Fold6 (10 s cada uno, en el menú o la intro): Odyssey 0.6 núcleos, MK8D 1.7, Rayman 0.7, KH BbS 0.4 de 8; el reloj real ya baja solo (0.8–1 GHz de 3.1–3.4 GHz) y la app no fija el reloj (sin modo de rendimiento sostenido ni pistas ADPF). Hecho en 1.5.7: la fila se llama «Límite de CPU» y hay una fila nueva «Uso de CPU» (todo el proceso y el hilo más ocupado). Idea para más adelante: sesiones de pistas de rendimiento (ADPF) con la duración real de cada fotograma, solo si una medición en juego (no en menús) muestra tirones o calor de sobra.
-6. Las notificaciones de la preparación («Building…», «is ready») siguen en inglés y dicen «Building»: traducirlas y usar «Preparando».
+1. **Cierres de la 1.7.0.** Primero los más reportados: Zelda BotW (puntero malo) y los juegos de 32 bits que se quedan sin memoria (Luigi's Mansion 2 HD, Pikmin 3 Deluxe).
+2. **Partidas a salvo** (hecho, falta probarlo en el teléfono): copia automática de las partidas de Game Boy, DS y N64, y ningún cierre al doblar el teléfono durante un respaldo.
+3. **Preparar e importar:** los fallos de preparación que llegan en los reportes.
+4. **Responder** los reportes y preguntas abiertos; pedir registros con «necesita-info».
+5. **Probar en el Fold** lo que salió «en prueba» en la 1.7.0 y la 1.7.1, y pasar cada entrada del historial a «arreglado» cuando se compruebe.
+6. Los textos que siguen en inglés (50 según `check_untranslated.py`), sobre todo los que ve quien juega.
+7. Idea para más adelante: sesiones de pistas de rendimiento (ADPF) con la duración real de cada fotograma, solo si una medición en juego muestra tirones o calor de sobra (en el Fold6 el reloj ya baja solo).
 
 ### Paso 2: menos trabajo por versión
 
 1. [x] `release.ps1` llama a `history.py release X.Y.Z` (con la fecha del changelog) y a `build`, y se detiene para el commit: ya no se hace a mano.
 2. Las notas cortas (`<es-419>`, `<pt-BR>`, `<en-US>`) se generan desde el changelog.
-3. La página de compatibilidad muestra también el historial de cada juego (`history.json`), gratis en el mismo Worker.
+3. [x] La página de compatibilidad muestra también el historial de cada juego (`history.json`), gratis en el mismo Worker.
 4. Historial por juego para GameCube/Wii, Wii U y 3DS.
 
 ### Paso 3: crecer sin pagar
 
-1. Más juegos, priorizados por los reportes y las peticiones en Discussions › Ideas, no por suposición.
-2. Más reportes útiles: «Reportar» desde la pausa en GameCube, Wii, Wii U y 3DS.
+1. Más juegos, priorizados por los reportes y por «Pedir este juego» (cuenta cuántas personas piden cada uno), no por suposición.
+2. [x] «Reportar» desde la pausa en GameCube, Wii, Wii U y 3DS (1.5.8), Game Boy y DS (1.7.0) y Nintendo 64 (1.7.1).
+   - Falta: una pantalla para volver a una copia anterior de una partida de Game Boy, DS o N64.
 3. Pruebas en otros teléfonos: una lista de voluntarios por gama (baja, media, alta) y Mali, avisada en las notas.
 4. Ayuda en español, portugués e inglés con el chat de ayuda que ya existe; no hace falta un servicio de pago.
 5. **Difusión (a cargo de Claude, gratis):** un foro en GitHub Discussions; publicaciones de cada versión y mejora en Reddit, Discord, grupos de Facebook, clips cortos y Bluesky/X; un reporte semanal (descargas, estrellas, reportes). Tú creas las cuentas e inicias sesión en Chrome; cada texto se publica con tu «sí». Nunca se mencionan ROMs, keys ni de dónde sacar juegos.

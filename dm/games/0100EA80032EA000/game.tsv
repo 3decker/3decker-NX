@@ -24,6 +24,7 @@ option	DM_VK_TU_LATE_PREAMBLE	Interface fix	Draws the corners of cards, buttons 
 # Qualcomm's driver does not read the line
 recommend	driver.id=18	option.DM_VK_TU_LATE_PREAMBLE=on
 option	DM_VK_GIVEBACK_ATOMIC	Safer memory give-back	May prevent the rare crash when a level ends or memory is cleaned up. Turn it off if the game stutters or closes more. Restart the game to apply.	restart
+# As Mario Kart 8 Deluxe's (peanuts-docs/reference/env_switches.tsv; dm/tools/docs_patches.py says why): the crash was not reproduced in this game
 recommend	any	option.DM_VK_GIVEBACK_ATOMIC=on
 option	DM_A32_HEAP_FIT	Fit in 32-bit memory	On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	restart
 # Android 13 on these phones leaves a 1,536-1,568 MB heap region; the game needs about 1,696 MB because of its fixed SoundHeap (360 MB): a32_host_app.c heap_cap, README.md (Memory)

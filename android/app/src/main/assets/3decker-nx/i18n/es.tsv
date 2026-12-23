@@ -5466,3 +5466,8 @@ Save restored	Partida restaurada
 Save copied	Partida copiada
 Save not copied	Partida no copiada
 Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS y Nintendo 64) se copian a un .zip en {}
+Tell the developer how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here. The logs are cleaned of folders, file names and keys first, and reports are public on GitHub.	Cuéntale al desarrollador cómo te fue con un juego en otro emulador, con su registro y hasta 3 capturas. Sirve para agregar o arreglar el juego aquí. Antes se quitan de los registros las carpetas, los nombres de archivo y las claves, y los reportes son públicos en GitHub.
+Restore an earlier save	Volver a una partida anterior
+Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	¿Volver a la partida copiada el {}? La partida que el juego tiene ahora se copia antes a esta lista, para que puedas volver a ella.
+The save could not be restored. The one the game had is unchanged.	No se pudo restaurar la partida. La que tenía el juego no cambió.
+Close the game that is open first: Menu › Close game.	Primero cierra el juego que está abierto: Menú › Cerrar juego.

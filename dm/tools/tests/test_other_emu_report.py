@@ -60,6 +60,12 @@ class Source(unittest.TestCase):
     ui = (J / 'OtherEmuReport.java').read_text(encoding='utf-8')
     main = (J / 'MainActivity.java').read_text(encoding='utf-8')
 
+    def test_the_form_comes_back_after_a_fold(self):
+        self.assertIn('OtherEmuReport.resume(this);', self.main[self.main.index('protected void onResume()'):][:1500])
+        self.assertIn('if (f.a.isChangingConfigurations()) show(a, null, f);', self.ui)
+        self.assertIn('if (f.a != a) { form = null; show(a, null, f); f = form; }', self.ui)   # the picker's result, before the resume
+        self.assertIn('if (f == null || f.id != id) return;', self.ui)
+
     def test_help_row_and_picker_result(self):
         self.assertIn('"Report from another emulator", v -> OtherEmuReport.open(this, null)', self.main)
         a = self.main.index('if (OtherEmuReport.activityResult(this, request, result, data)) return;')
@@ -67,7 +73,7 @@ class Source(unittest.TestCase):
 
     def test_game_finder_button(self):
         g = (J / 'GameFinder.java').read_text(encoding='utf-8')
-        self.assertIn('OtherEmuReport.open(a, find.getText().toString())', g)
+        self.assertIn('OtherEmuReport.open((MainActivity) a, find.getText().toString())', g)
 
     def test_picker_and_pictures(self):
         self.assertIn('Intent.EXTRA_ALLOW_MULTIPLE, true', self.ui)

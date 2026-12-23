@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Ahora puedes volver a una partida anterior de un juego de Game Boy, Nintendo DS o Nintendo 64: en Todas las consolas, abre la página del juego y toca Volver a una partida anterior. Eliges la copia por su fecha. La partida que tienes en ese momento también se guarda en la lista, por si quieres regresar a ella.
+pt	Agora você pode voltar a um salvamento anterior de um jogo de Game Boy, Nintendo DS ou Nintendo 64: em Todos os consoles, abra a página do jogo e toque em Voltar a um salvamento anterior. Você escolhe a cópia pela data. O salvamento que você tem nesse momento também fica na lista, caso queira voltar a ele.
+en	You can now go back to an earlier save of a Game Boy, Nintendo DS or Nintendo 64 game: in All consoles, open the game's page and tap Restore an earlier save. You pick the copy by its date. The save you have at that moment is kept in the list too, in case you want it back.
+source	RetroRestore, RetroSave.restore

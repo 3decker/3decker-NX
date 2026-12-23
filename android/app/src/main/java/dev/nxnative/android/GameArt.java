@@ -89,11 +89,16 @@ final class GameArt {
         return pc.isEmpty() ? null : pc;
     }
 
+    /** What facts() found, by path: the page's tiles and a shortcut read it off the main thread, so the start (on it) does not open the file */
+    private static final Map<String, Boolean> GBA_VC = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** A 3DS GBA Virtual Console title (its product code starts "GBA-"): the 3DS emulator refuses those ("a GBA title"), so the page says so instead of starting it */
     static boolean gbaVirtualConsole(Context c, OtherGames.Game g) {
         if (!OtherGames.N3DS.equals(g.console)) return false;
-        String pc = facts(c, g).product;
-        return pc != null && pc.startsWith("GBA-");
+        Boolean known = GBA_VC.get(g.path);
+        if (known != null) return known;
+        facts(c, g);   // not looked at yet: its header read now
+        return Boolean.TRUE.equals(GBA_VC.get(g.path));
     }
 
     /** A Wii U meta.xml's ID as GameTDB names it: product code's last four characters and the company code's last two ("ARPE" + "01") */
@@ -234,6 +239,7 @@ final class GameArt {
         } catch (IOException | RuntimeException e) {
             // unreadable or of another layout: the page falls back to the name's letter
         }
+        if (OtherGames.N3DS.equals(g.console)) GBA_VC.put(g.path, f.product != null && f.product.startsWith("GBA-"));
         if (f.id == null) android.util.Log.i("GameArt", g.console + " " + g.name + ": no ID in its file (" + extOf(g) + ")");
         if (f.id == null) f.id = idInName(g.name);
         if (f.id == null) f.id = idInName(Uri.decode(g.path));   // a folder named for its ID ("MarioParty10-ABAE01")
@@ -495,6 +501,20 @@ final class GameArt {
 
     static void downloads(Context c, boolean on) { c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putBoolean(DOWNLOAD, on).apply(); }
 
+    /** A downloaded file kept whole or not at all: written beside it, then renamed over it (the app closed half way left half a picture, shown cut short from
+     *  then on). Two threads may keep the same cover, so each writes its own file */
+    static boolean keep(File f, byte[] b) {
+        File part = new File(f.getPath() + "." + Thread.currentThread().getId() + ".part");
+        try {
+            try (FileOutputStream o = new FileOutputStream(part)) { o.write(b); }
+            java.nio.file.Files.move(part.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            part.delete();
+            return false;
+        }
+    }
+
     private static File dir(Context c) { File d = new File(c.getFilesDir(), "covers"); d.mkdirs(); return d; }
 
     /**
@@ -511,7 +531,7 @@ final class GameArt {
             if (!recent && downloads(c)) {
                 byte[] img = fetch(g.console, f.id);
                 if (img != null) {
-                    try (FileOutputStream o = new FileOutputStream(have)) { o.write(img); } catch (IOException ignored) { }
+                    keep(have, img);
                     none.delete();
                     Bitmap b = sampled(null, img, maxPx);
                     if (b != null) return b;
@@ -598,7 +618,7 @@ final class GameArt {
             if (img == null || img.length == 0) return null;
             Bitmap b = sampled(null, img, maxPx);
             if (b == null) { new FileOutputStream(none).close(); return null; }   // a link's text, not a picture
-            try (FileOutputStream o = new FileOutputStream(have)) { o.write(img); }
+            keep(have, img);
             return b;
         } catch (IOException | RuntimeException e) {
             return null;   // offline: tried again next time
@@ -649,10 +669,7 @@ final class GameArt {
                 got = null;   // offline: asked again when the app starts next
             }
             if (got != null) {
-                File tmp = new File(dir(c), "names-" + system + ".tmp");
-                try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(String.join("\n", got).getBytes(StandardCharsets.UTF_8)); }
-                catch (IOException e) { tmp.delete(); }
-                if (tmp.isFile() && (!f.exists() || f.delete()) && tmp.renameTo(f)) fail.delete();
+                if (keep(f, String.join("\n", got).getBytes(StandardCharsets.UTF_8))) fail.delete();
                 ix = new CoverMatch.Index(got);
                 NAMES.put(system, ix);
                 android.util.Log.i("GameArt", system + ": " + got.size() + " box names");

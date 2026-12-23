@@ -820,6 +820,12 @@ public final class AllGamesActivity extends Activity {
             hl.topMargin = Ui.dp(this, 8);
             box.addView(home, hl);
         }
+        if (RetroRestore.has(this, it.other)) {   // 3DECKER-NX: Game Boy, Nintendo DS and Nintendo 64: the copies their screens keep (RetroSave)
+            Button back = Ui.button(this, Lang.any(this, "Restore an earlier save"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); RetroRestore.open(this, it.other); });
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            bl.topMargin = Ui.dp(this, 8);
+            box.addView(back, bl);
+        }
         Button set = Ui.button(this, Lang.any(this, "Emulator settings"), Ui.Kind.TONAL, v -> { if (shown[0] != null) shown[0].dismiss(); emulatorSettings(it.console); });
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         el.topMargin = Ui.dp(this, 8);

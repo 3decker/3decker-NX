@@ -6,8 +6,11 @@
 //
 // Body: JSON {kind: "game_request", title_id, name, version, console, app, device, gpu}, header X-3decker-NX: 1. Nothing else is taken: no path, file name
 // tag or game data (the app cleans the name; this checks it again). A phone is counted once per game: its address is kept only as an HMAC (KV, a year).
-// KV (LIMITS, optional): req:id:<title ID> = {n: issue number, count}; req:seen:<title ID>:<hash> = 1. Without KV the issue is found by GitHub's search and
-// its count read from its title.
+// KV (LIMITS, optional): req:id:<title ID> = {n: issue number, count}; req:seen:<title ID>:<hash> = 1. Without it there, the issue is found in the list of
+// the issues labeled pedido-juego (one read of GitHub's list for every title ID, kept 5 minutes; not its search, whose 30 a minute a few made-up IDs used up)
+// and its count read from its title.
+
+import { readJson } from "./otheremu.js";
 
 export const LABEL = "pedido-juego";
 export const CONSOLES = ["Switch 1", "Switch 2"];
@@ -68,42 +71,65 @@ export async function senderMark(req, env, id, h) {
   return h.hmacHex(h.keySecret(env) + "|request", id + "|" + ip, 24);
 }
 
-// The issue of a title ID: {n, count, state} or null. KV first, else GitHub's search (open or closed)
-export async function findIssue(env, repo, id, h) {
+const LIST = "https://request.cache/list";
+// Every requested game: {<title ID>: {n, count}} from the issues labeled pedido-juego, open or closed, the oldest issue of each. fresh: not the kept copy.
+// null when GitHub does not answer
+export async function requested(env, repo, h, fresh = false) {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const hit = cache && !fresh ? await cache.match(new Request(LIST)).catch(() => null) : null;
+  if (hit) return (await hit.json()).games;
+  const games = {};
+  let whole = false;
+  for (let page = 1; page <= 10 && !whole; page++) {
+    const r = await h.ghGet(env, `https://api.github.com/repos/${repo}/issues?labels=${LABEL}&state=all&sort=created&direction=asc&per_page=100&page=${page}`).catch(() => null);
+    const list = r && r.ok ? await r.json().catch(() => null) : null;
+    if (!Array.isArray(list)) {   // not asked again for a minute (a fresh look keeps the copy there is)
+      if (cache && !fresh) await cache.put(new Request(LIST), kept({ games: null }, 60)).catch(() => null);
+      return null;
+    }
+    for (const i of list) {
+      const m = i.pull_request ? null : /0[14]00[0-9A-F]{12}/.exec(String(i.title || ""));
+      if (m && !games[m[0]]) games[m[0]] = { n: i.number, count: countOf(i.title) || 1 };
+    }
+    whole = list.length < 100;
+  }
+  if (cache) await cache.put(new Request(LIST), kept({ games }, 300)).catch(() => null);
+  return games;
+}
+function kept(o, seconds) { return new Response(JSON.stringify(o), { headers: { "Cache-Control": `public, max-age=${seconds}` } }); }
+
+// The issue of a title ID: {n, count}, null when nobody asked for it, or undefined when GitHub could not say. KV first, else the list
+export async function findIssue(env, repo, id, h, fresh = false) {
   if (env.LIMITS) {
     const kept = await env.LIMITS.get("req:id:" + id).catch(() => null);
     if (kept) { try { const k = JSON.parse(kept); if (k && k.n) return { n: k.n, count: Number(k.count || 0) }; } catch { /* rebuilt below */ } }
   }
-  const q = encodeURIComponent(`repo:${repo} is:issue label:${LABEL} in:title ${id}`);
-  const r = await h.ghGet(env, `https://api.github.com/search/issues?q=${q}&per_page=5`).catch(() => null);
-  if (!r || !r.ok) return null;
-  const items = ((await r.json()).items || []).filter(i => String(i.title || "").includes(id));
-  if (!items.length) return null;
-  items.sort((a, b) => a.number - b.number);
-  return { n: items[0].number, count: countOf(items[0].title) || 1 };
+  const games = await requested(env, repo, h, fresh);
+  return games ? games[id] || null : undefined;
 }
 
 async function remember(env, id, n, count) {
   if (env.LIMITS) await env.LIMITS.put("req:id:" + id, JSON.stringify({ n, count }), { expirationTtl: YEAR * 3 }).catch(() => null);
-  if (typeof caches !== "undefined") await caches.default.delete(new Request(`https://request.cache/${id}`)).catch(() => null);
+  if (typeof caches !== "undefined") for (const k of [`https://request.cache/${id}`, LIST]) await caches.default.delete(new Request(k)).catch(() => null);
 }
 
 // POST /request. h: worker.js's helpers {json, overLimit, plain, quiet, github, ghGet, hmacHex, keySecret}
 export async function requestGame(req, env, repo, h) {
   if (req.headers.get("X-3decker-NX") !== "1") return h.json({ error: "forbidden" }, 403);
-  if (Number(req.headers.get("content-length") || 0) > 4000) return h.json({ error: "too big" }, 413);
-  let d;
-  try { d = await req.json(); } catch { return h.json({ error: "bad json" }, 400); }
-  const v = validate(d);
+  const got = await readJson(req, 4000);
+  if (got.error) return h.json({ error: got.error }, got.status);
+  const v = validate(got.d);
   if (v.error) return h.json({ error: v.error }, v.status);
   if (!env.GITHUB_TOKEN) return h.json({ error: "not set up" }, 503);
-  const found = await findIssue(env, repo, v.id, h);
+  let found = await findIssue(env, repo, v.id, h);
   // the same phone asking again: counted once, nothing posted
   const seenKey = env.LIMITS ? "req:seen:" + v.id + ":" + await senderMark(req, env, v.id, h) : null;
   if (seenKey && found && await env.LIMITS.get(seenKey).catch(() => null))
     return h.json({ number: found.n, url: `https://github.com/${repo}/issues/${found.n}`, count: found.count, repeat: true });
-  const limited = await h.overLimit(req, env, "request");
+  const limited = await h.overLimit(req, env, "request", 4);
   if (limited) return h.json({ error: "limit", message: limited }, 429);
+  if (!found) found = await findIssue(env, repo, v.id, h, true);   // asked for a moment ago, perhaps: a second issue for the same game is never opened
+  if (found === undefined) return h.json({ error: "github", status: 503 }, 502);   // not known whether it has one: try again
   let n, count;
   if (found) {
     count = found.count + 1;
@@ -133,6 +159,6 @@ export async function requestCount(req, env, ctx, repo, h, url) {
   if (!env.GITHUB_TOKEN && !env.LIMITS) return h.json({ error: "not set up" }, 503);
   const found = await findIssue(env, repo, id, h);
   const out = { id, count: found ? found.count : 0 };
-  if (cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { "Cache-Control": "public, max-age=600" } })));
+  if (cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { "Cache-Control": found === undefined ? "public, max-age=60" : "public, max-age=600" } })));
   return h.json(out);
 }

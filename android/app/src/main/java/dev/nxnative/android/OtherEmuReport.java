@@ -63,7 +63,7 @@ final class OtherEmuReport {
         Item(String shown, String kind, String type) { this.shown = shown; this.kind = kind; this.type = type; }
     }
 
-    /** The open form: one at a time, kept here while the file picker is over it */
+    /** The open form: one at a time, kept here while the file picker is over it and when a fold makes the screen anew (moved: shown again on the new one) */
     private static final class Form {
         MainActivity a;
         AlertDialog dialog;
@@ -74,11 +74,22 @@ final class OtherEmuReport {
         Button emuButton, resultButton;
         LinearLayout files;
         final List<Item> items = new ArrayList<>();
+        Object id = new Object();   // the same for the form shown again after a fold: files still being read go to it
     }
 
     private static Form form;
 
-    static void open(MainActivity a, String game) {
+    static void open(MainActivity a, String game) { show(a, game, null); }
+
+    /** Home shows (again): a form whose screen a fold closed comes back on this one with what was written and attached; any other one left is let go */
+    static void resume(MainActivity a) {
+        Form f = form;
+        if (f == null || f.a == a) return;
+        form = null;
+        if (f.a.isChangingConfigurations()) show(a, null, f);
+    }
+
+    private static void show(MainActivity a, String game, Form old) {
         if (URL.isEmpty()) { a.openLink(dev.peanuts.ui.AboutData.REQUEST_GAME); return; }
         Form f = new Form();
         f.a = a;
@@ -106,7 +117,8 @@ final class OtherEmuReport {
 
         String[] consoles = new String[OtherEmu.CONSOLES.length];
         for (int i = 0; i < consoles.length; i++) consoles[i] = t(a, OtherEmu.CONSOLES[i]);
-        box.group(dev.peanuts.ui.Sheet.tabs(a, consoles, 0, i -> f.console = OtherEmu.CONSOLES[i]));
+        if (old != null) f.console = old.console;
+        box.group(dev.peanuts.ui.Sheet.tabs(a, consoles, Math.max(0, java.util.Arrays.asList(OtherEmu.CONSOLES).indexOf(f.console)), i -> f.console = OtherEmu.CONSOLES[i]));
 
         f.game = new AutoCompleteTextView(a);
         f.game.setHint(t(a, "Game name"));
@@ -138,11 +150,24 @@ final class OtherEmuReport {
         f.files.setOrientation(LinearLayout.VERTICAL);
         box.note(t(a, "Your phone's model, GPU and Android version go with it. Reports are public on GitHub."));
 
+        if (old != null) {
+            f.id = old.id;
+            f.emulator = old.emulator;
+            if (f.emulator != null) f.emuButton.setText(OtherEmu.OTHER.equals(f.emulator) ? t(a, OtherEmu.OTHER) : f.emulator);
+            f.otherName.setVisibility(OtherEmu.OTHER.equals(f.emulator) ? View.VISIBLE : View.GONE);
+            f.result = old.result;
+            if (f.result != null) f.resultButton.setText(t(a, f.result.words));
+            EditText[] to = {f.otherName, f.version, f.game, f.gameVersion, f.driver, f.what}, from = {old.otherName, old.version, old.game, old.gameVersion, old.driver, old.what};
+            for (int i = 0; i < to.length; i++) to[i].setText(from[i].getText().toString());
+            f.items.addAll(old.items);
+            list(f);
+        }
+
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
         sh.setTitle(t(a, "Report from another emulator")).setView(box);
         sh.setPositiveButton(t(a, "Review"), null);
         sh.setNegativeButton(t(a, "Cancel"), null);
-        sh.setOnDismissListener(d -> { if (form == f) form = null; });   // hidden while Review shows: not dismissed
+        sh.setOnDismissListener(d -> { if (form == f && !a.isChangingConfigurations()) form = null; });   // hidden while Review shows: not dismissed
         f.dialog = sh.show();
         form = f;
         f.dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> review(f));   // stays open when something is missing
@@ -183,6 +208,8 @@ final class OtherEmuReport {
         if (request != PICK) return false;
         Form f = form;
         if (result != android.app.Activity.RESULT_OK || data == null || f == null) return true;
+        if (f.a != a) { form = null; show(a, null, f); f = form; }   // Home was made anew behind the picker: the form on it, before its files
+        Object id = f.id;
         List<Uri> uris = new ArrayList<>();
         if (data.getClipData() != null) for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
         else if (data.getData() != null) uris.add(data.getData());
@@ -195,13 +222,14 @@ final class OtherEmuReport {
                 try { got.add(read(a, u)); }
                 catch (IOException | RuntimeException | OutOfMemoryError e) { refused.add(displayName(a, u)); }
             }
-            a.runOnUiThread(() -> add(f, got, refused));
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> add(id, got, refused));
         }, "other-emu-read").start();
         return true;
     }
 
-    private static void add(Form f, List<Item> got, List<String> refused) {
-        if (form != f) return;
+    private static void add(Object id, List<Item> got, List<String> refused) {
+        Form f = form;
+        if (f == null || f.id != id) return;   // closed meanwhile
         int images = 0, logs = 0;
         for (Item i : f.items) if ("image".equals(i.kind)) images++; else logs++;
         List<String> left = new ArrayList<>(refused);
@@ -211,6 +239,7 @@ final class OtherEmuReport {
             if (image) images++; else logs++;
             f.items.add(i);
         }
+        if (f.a.isDestroyed()) return;   // a fold just now: resume() shows the form with these files
         list(f);
         if (!left.isEmpty()) new dev.peanuts.ui.Sheet(f.a).setTitle(t(f.a, "Some files were not added"))
                 .setMessage(t(f.a, "Only text logs, Word files and pictures can be added: at most 5 logs and 3 pictures.") + "\n\n" + String.join("\n", left))

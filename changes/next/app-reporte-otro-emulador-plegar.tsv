@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Reportar desde otro emulador: si doblas o abres el teléfono mientras llenas el formulario, vuelve a aparecer con lo que escribiste y los archivos que agregaste. Antes se perdía, y la app podía cerrarse al agregar archivos.
+pt	Reportar de outro emulador: se você dobra ou abre o telefone enquanto preenche o formulário, ele volta a aparecer com o que você escreveu e os arquivos que adicionou. Antes se perdia, e o app podia fechar ao adicionar arquivos.
+en	Report from another emulator: if you fold or unfold the phone while you fill in the form, it comes back with what you wrote and the files you added. Before, it was lost, and the app could close when files were added.
+source	OtherEmuReport

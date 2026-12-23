@@ -64,7 +64,10 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `engine` | Criterion's 60 fps mode, frame ticks and game step at fixed addresses | frame rate | blocked: one game on that engine here | judgement | 1 | [Need For Speed™ Hot Pursuit Remastered](../../dm/games/010029B0118E8000/README.md) | the studio's engine, which its other games ship |
 | `build` → `engine` | DRAGON BALL FighterZ window, camera and UI picture-shape callback in main 1.33 | rendering | blocked: one build on hand; the sink and CalculateProjectionMatrixGivenView are plain Unreal Engine 4 code a function fingerprint could find in other Unreal Engine 4 games | judgement | 1 | [DRAGON BALL FighterZ](../../dm/games/0100A250097F0000/README.md) | the callback writes the width r.SetRes's sink just parsed and the view info's aspect fields at fixed offsets, and its two gates sit at fixed addresses of this build; the UI part keys on Slate's vertex shaders, not on the build |
 | `build` → `engine` | Frostbite's frame regulator at a fixed pointer | frame rate | blocked: one Frostbite game here | judgement | 1 | [EA SPORTS FC 27](../../dm/games/0100C49025D3E000/README.md) | engine code other Frostbite games ship (the simulation's own rate is already set by name) |
+| `build` → `engine` | Luigi's Mansion 2 HD GPU memory pools' sizes in main 1.0.0 (DM_A32_POOL_CAP, DM_A32_HEAP_LOG) | memory | blocked: one build on hand; the functions could be found by function fingerprint | judgement | 1 | [Luigi's Mansion 2 HD](../../dm/games/010048701995E000/README.md) | the hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install) |
+| `build` → `engine` | New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT) | memory | blocked: one build on hand; ExpHeap::create could be found by function fingerprint in every sead game | judgement | 1 | [New Super Mario Bros. U Deluxe](../../dm/games/0100EA80032EA000/README.md) | sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr) |
 | `build` → `engine` | Next Level Games' frame limiter target at a fixed address | frame rate | blocked: one game on that engine here | judgement | 1 | [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md) | the studio's engine, which its other games ship |
+| `build` → `engine` | Pikmin 3 Deluxe root heap size in main 1.2.0 (DM_A32_HEAP_FIT) | memory | blocked: one build on hand; the functions could be found by function fingerprint | judgement | 1 | [Pikmin 3 Deluxe](../../dm/games/0100F4C009322000/README.md) | the hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install) |
 | `build` → `engine` | RE Engine's frame limit at a fixed pointer | frame rate | blocked: one RE Engine game here | judgement | 1 | [Monster Hunter Rise](../../dm/games/0100B04011742000/README.md) | engine code other RE Engine games ship |
 | `build` → `engine` | Visual Concepts' g_FrameLockStruct channels and resolved frame lock at fixed addresses (NBA 2K26) | frame rate | blocked: one Visual Concepts title and build on hand | checked: main e7d2cd194bd65809 (1.03), where the rows were found by disassembly of VCScreen_SetFrameLock | 1 | [NBA 2K26](../../dm/games/0100CBF022E18000/README.md) | Visual Concepts engine frame-lock globals shared across 2K titles, referenced from VCScreen_SetFrameLock and findable by function fingerprint |
 | `build` → `engine` | Visual Concepts' VCScreen present interval behind a fixed global pointer chain (NBA 2K26) | frame rate | blocked: one Visual Concepts title and build on hand | checked: main e7d2cd194bd65809 (1.03), verified at 30 fps and 60 fps on AYN Odin 2 | 1 | [NBA 2K26](../../dm/games/0100CBF022E18000/README.md) | Visual Concepts engine display object present-interval field set by VCScreen_SetFrameLock |
@@ -118,12 +121,14 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Hyrule Warriors: Definitive Edition](#hyrule-warriors-definitive-edition) | 0 | 0 | 8 | 0 | 0 | `build` |
 | [Katamari Damacy REROLL](#katamari-damacy-reroll) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [Kirby's Dream Buffet](#kirbys-dream-buffet) | 0 | 0 | 0 | 0 | 0 | `game` |
+| [Luigi's Mansion 2 HD](#luigis-mansion-2-hd) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Mario Kart 8 Deluxe](#mario-kart-8-deluxe) | 318 | 231 | 0 | 0 | 0 | `build` → `game` |
 | [Metroid Dread](#metroid-dread) | 0 | 0 | 1 | 0 | 0 | `build` → unreviewed |
 | [Monster Hunter Rise](#monster-hunter-rise) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [NBA 2K26](#nba-2k26) | 0 | 0 | 0 | 0 | 22 | `build` → `engine` ×2 |
 | [Need For Speed™ Hot Pursuit Remastered](#need-for-speed-hot-pursuit-remastered) | 1 | 0 | 0 | 0 | 5 | `build` → `game`, `build` → `engine` |
+| [New Super Mario Bros. U Deluxe](#new-super-mario-bros-u-deluxe) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [NieR:Automata The End of YoRHa Edition (010056B015FE8000)](#nierautomata-the-end-of-yorha-edition-010056b015fe8000) | 16 | 0 | 0 | 0 | 6 | `build` → `game` ×2 |
 | [NieR:Automata The End of YoRHa Edition (0100B8E016F76000)](#nierautomata-the-end-of-yorha-edition-0100b8e016f76000) | 8 | 0 | 0 | 0 | 3 | `build` → `game` ×2 |
 | [OCTOPATH TRAVELER](#octopath-traveler) | 2 | 0 | 4 | 0 | 0 | `build` → `game` |
@@ -134,6 +139,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Paper Mario: The Origami King](#paper-mario-the-origami-king) | 0 | 0 | 1 | 0 | 0 | `build` → `game` |
 | [Paper Mario: The Thousand-Year Door](#paper-mario-the-thousand-year-door) | 1 | 0 | 1 | 0 | 0 | `build` → `game` |
 | [Persona 5 Strikers](#persona-5-strikers) | 0 | 0 | 0 | 1 | 0 | `game` |
+| [Pikmin 3 Deluxe](#pikmin-3-deluxe) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Pokémon Brilliant Diamond](#pokémon-brilliant-diamond) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Pokémon Mystery Dungeon: Rescue Team DX](#pokémon-mystery-dungeon-rescue-team-dx) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [Pokémon Shield](#pokémon-shield) | 4 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
@@ -544,6 +550,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 - **`game`**, race, at goal, checked: Dream Buffet 1.0.0: complete Add/ExecuteAndWait/task-runner functions, Basil initialization call graph, and null-cache-before-source-write runtime trace: BaseSystem initialization before dependent Info setup. Scn.Step.Modules queues BaseSystem and Info setup together, but RewardGet.OnSetup caches the GamePauseManager that BaseSystem creates
 
+
+### Luigi's Mansion 2 HD
+
+[Luigi's Mansion 2 HD](../../dm/games/010048701995E000/README.md), `010048701995E000`.
+
+- **`build` → `engine`**, memory, blocked: one build on hand; the functions could be found by function fingerprint, judgement: Luigi's Mansion 2 HD GPU memory pools' sizes in main 1.0.0 (DM_A32_POOL_CAP, DM_A32_HEAP_LOG). The hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install)
+
+- **1.0.0 `main`** `a71ec0b9…`
+  - host [a32_host_app.c:614](../../dm/host/a32/a32_host_app.c#L614): build check
 
 ### Luigi's Mansion 3
 
@@ -1176,6 +1191,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - profile [game.tsv:42](../../dm/games/010029B0118E8000/game.tsv#L42): engine frame limit set to fps_target (profile fps_lock row): Criterion 2D game step
   - profile [game.tsv:43](../../dm/games/010029B0118E8000/game.tsv#L43): engine frame limit set to fps_target (profile fps_lock row): Criterion 3D game step
 
+### New Super Mario Bros. U Deluxe
+
+[New Super Mario Bros. U Deluxe](../../dm/games/0100EA80032EA000/README.md), `0100EA80032EA000`.
+
+- **`build` → `engine`**, memory, blocked: one build on hand; ExpHeap::create could be found by function fingerprint in every sead game, judgement: New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT). Sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr)
+
+- **1.0.2 `main`** `aee6dccc…`
+  - host [a32_host_app.c:434](../../dm/host/a32/a32_host_app.c#L434): k_heap_create
+
 ### NieR:Automata The End of YoRHa Edition (010056B015FE8000)
 
 [NieR:Automata The End of YoRHa Edition (010056B015FE8000)](../../dm/games/010056B015FE8000/README.md), `010056B015FE8000`, [patches.tsv](../../dm/games/010056B015FE8000/patches.tsv).
@@ -1341,6 +1365,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`game`**, frame rate, at goal, checked: 1.0.0 main: all seven functions, original instructions, and the native 60 Hz mode on Mac: 60 Hz gameplay timing and presentation. Strikers sets its own integer and float update rates, counter step and half-rate mode at startup and on scene changes. Changing the host or KTGL interval alone leaves those writers at 30 Hz.
 
 - **function-matched** (`main` of builds without CUTS): 60 Hz gameplay timing and presentation: 7 functions, 24 cuts
+
+### Pikmin 3 Deluxe
+
+[Pikmin 3 Deluxe](../../dm/games/0100F4C009322000/README.md), `0100F4C009322000`.
+
+- **`build` → `engine`**, memory, blocked: one build on hand; the functions could be found by function fingerprint, judgement: Pikmin 3 Deluxe root heap size in main 1.2.0 (DM_A32_HEAP_FIT). The hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install)
+
+- **1.2.0 `main`** `d467f5ad…`
+  - host [a32_host_app.c:614](../../dm/host/a32/a32_host_app.c#L614): build check
 
 ### Pokémon Brilliant Diamond
 
@@ -1672,7 +1705,7 @@ Profile keys (`game.tsv`) whose value changes what the host does, set away from 
 
 Each profile row that sets a host switch for its game, and each patch of a profile's code, is the player's choice or an enhancement, or a **repair**: it works around a problem of the host, the graphics replay, the translator or the rewriter, and is debt until the core work in its last column lands (peanuts-docs/project/ARCHITECTURE.md, P2 and P3). A patch may also be **compat**: it works around the game's own defect, which no host work retires; its evidence does not depend on the host, and it is listed apart. From `OPTION_LEDGER` and `PATCH_LEDGER` in `docs_patches.py`; `peanuts/scripts/game_levels.py` counts them.
 
-### Option rows: 17 choice, 18 repair
+### Option rows: 17 choice, 21 repair
 
 `option` rows of a `DM_` switch, and `recommend` rows of a setting that is one (`pso_async`).
 
@@ -1707,8 +1740,11 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [TRIANGLE STRATEGY](../../dm/games/0100CC80140F8000/README.md) | `pso_async=off` | choice | Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame | Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm: the opening map drawn white; the player may still turn them on | — |
 | [Luigi's Mansion 3](../../dm/games/0100DCA0064A6000/README.md) | `DM_LM3_FIXED_RES` | repair | option_patch words that pin the game's render scale and its docked cap to 1.0 (theboy181's Disable Dynamic Resolution, and the live scale pinned, #398) | the option itself is a real trade-off (more GPU time, a steady size), but the profile turns it on for every player (recommend any): without it the Vulkan replay keeps a GPU-written image for each live render size. A player choice from 2026-12-08 (#2177) to 0.2.0, when players' images grew from 436 to 4,710 MiB in about two minutes and Android closed the game (#2573, Adreno 660, no image family made) | the old sizes' images freed: image families (DM_VK_IMG_FAMILY) for every image of a render size, depth targets too, on every phone, or the superseded-image sweep (DM_VK_IMG_DEAD, #1992) taken by this game's baseline; the recommend row goes once a phone run at the game's own changing resolution keeps its images under 1,000 MiB for 20 minutes |
 | [New Super Mario Bros. U Deluxe](../../dm/games/0100EA80032EA000/README.md) | `DM_VK_TU_LATE_PREAMBLE` | repair | IR3_SHADER_DEBUG=noearlypreamble for Turnip: no early shader preambles (GameActivity.settingsEnv; vka_dev.c logs it) | on the Adreno 722 with Turnip Duo v5.1 the corners of cards, buttons and dialogs and the coins are cut off or mangled with early preambles, and whole without; Qualcomm's driver draws them whole either way. The cause in the driver is not found | a Turnip build that draws the main menu's cards whole with the option off |
+| [New Super Mario Bros. U Deluxe](../../dm/games/0100EA80032EA000/README.md) | `DM_VK_GIVEBACK_ATOMIC` | repair | DM_VK_GIVEBACK_ATOMIC=1 for this game (vka_mem.c unplace, vka_gbmove.h): a finalized pool's pages move into place with their bytes (mremap) instead of zero pages mapped over the range and the bytes copied back | 3DECKER-NX, recommend any: the suspect of rare crashes when a level ends, as in Mario Kart 8 Deluxe: another thread could read the range as zeros between the zero map and the copy. The crash itself was not reproduced here | the atomic give-back becomes every game's default (no measurable cost elsewhere); then the switch's default turns on and the option and recommend rows go |
+| [New Super Mario Bros. U Deluxe](../../dm/games/0100EA80032EA000/README.md) | `DM_A32_HEAP_FIT` | repair | DM_A32_HEAP_FIT=1 for this game (a32_host_app.c heap_cap): while the 32-bit heap region is below 1,696 MB, sead's SoundHeap (224 MB at the least) and then CourseCacheMgr (24 MB at the least) are made smaller by what it lacks of 1,760 MB, and failed allocations are logged | 3DECKER-NX, recommend any (reports 260, 286, 313, 321, 322): Android 13 on the AYN Thor and the MANGMI Pocket Max leaves 1,536-1,580 MB below 4 GB (the runtime's JIT caches right below the free range) and the game needs more than 1,632 MB; Galaxy Z Fold6 2026-12-22 with a 1,568 MB region and SoundHeap at 224 MB: no crash, 60 fps, 3 min | a game process with 2 GB free below 4 GB (one not forked from the zygote), or the game's fixed heaps sized from what it is given |
 | [Pikmin 3 Deluxe](../../dm/games/0100F4C009322000/README.md) | `DM_VK_TU_LATE_PREAMBLE` | repair | IR3_SHADER_DEBUG=noearlypreamble for Turnip: no early shader preambles (GameActivity.settingsEnv; vka_dev.c logs it) | on the Adreno 722 with Turnip Duo v5.1 the interface's four-part boxes are torn at their corners, another way each frame, with early preambles, and whole without; the constant buffers are right and steady. The cause in the driver is not found | a Turnip build that draws the title menu's boxes whole with the option off |
 | [Pikmin 3 Deluxe](../../dm/games/0100F4C009322000/README.md) | `DM_P3_NO_DOF` | choice | an option_patch word that lets agl's depth of field draw return at once (main+0x103f678): no blur before or behind the captain | a look some players want; the game draws its blur without it | — |
+| [Pikmin 3 Deluxe](../../dm/games/0100F4C009322000/README.md) | `DM_A32_HEAP_FIT` | repair | DM_A32_HEAP_FIT=1 for this game (a32_host_app.c p3_init_hook): while the 32-bit heap region cannot hold the 52 MB block and the 1,545 MB root heap of the game's start, the root heap is what the region leaves | 3DECKER-NX, recommend any (reports 320, 358): Android 13 on the AYN Thor and the Retroid Pocket 6 leaves 1,546-1,578 MB below 4 GB and the game's start asks for 1,597 MB; read from the code of 1.2.0, not run on a phone yet | a game process with 2 GB free below 4 GB (one not forked from the zygote) |
 | [Super Mario Galaxy 2](../../dm/games/0100FD8022DAA000/README.md) | `DM_HAGI_DSP_WATCHDOG_OFF` | repair | option_patch: JASDriver::updateDSP()'s b.pl at main+0x53d734 (1.4.0) made an unconditional b past the report and the bl JASDsp::killChannel() | 3DECKER-NX, recommend any, from Polar (hidayat077/Polar 553e04007, MIT): the same false kill as Super Mario Galaxy's, with the branch's sense inverted. Untested in this app | as Super Mario Galaxy's row |
 | [Super Mario Galaxy 2](../../dm/games/0100FD8022DAA000/README.md) | `DM_QOS_MAP` | repair | DM_QOS_MAP=1 for this game with the profile's qos_edges 18,44 (hle_thread.c qos_map_init) | 3DECKER-NX, recommend any, from Polar (hidayat077/Polar 553e04007, whose profile has qos_map on): Hagi's audio and DSP threads ahead of main and subsdk0 against JASDriver and AAudio underruns (SD870). Untested in this app | a phone A/B shows it helps and costs no frames: then the profile's qos_map on replaces the option |
 | [Super Mario Galaxy 2](../../dm/games/0100FD8022DAA000/README.md) | `DM_SPIN_EARLY` | choice | DM_SPIN_EARLY=1 for this game: the yield back-off starts after 0.5 ms of repeated yields instead of 2 ms (hle_thread.c spin_env, as DM_SPIN=backoff=250:500) | 3DECKER-NX, recommend any: Galaxy Z Fold6 (Adreno 750) A/B 2026-12-21: 60 % fewer yields, CPU 136 → 128 %, 60 fps unchanged | — |

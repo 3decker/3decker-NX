@@ -38,6 +38,30 @@ class Screens(unittest.TestCase):
         self.assertEqual(s.count('ndsGame(file, true)'), 1)
         self.assertIn('ndsGame(file, true)', s[s.index('private void ndsCopyThenStart'):s.index('"nds-copy"')])
 
+    def test_games_are_read_off_the_main_thread(self):
+        for f, read, thread in (('gba', 'readGame()', '"gb-read"'), ('n64', 'readGame()', '"n64-read"')):
+            s = (SRC / f / PKG / ('GbaActivity.java' if f == 'gba' else 'N64Activity.java')).read_text(encoding='utf-8')
+            self.assertEqual(s.count('rom = ' + read), 1)
+            at = s.index('rom = ' + read)
+            self.assertIn('new Thread(', s[at - 300:at], f)
+            self.assertIn(thread, s[at:at + 600], f)
+
+    def test_another_n64_game_opens_after_the_open_one(self):
+        s = (SRC / 'n64' / PKG / 'N64Activity.java').read_text(encoding='utf-8')
+        body = s[s.index('void onNewIntent'):]
+        self.assertLess(body.index('saveBattery();'), body.index('GbaRelaunch.SCREEN, N64.SCREEN'))
+        self.assertLess(body.index('GbaRelaunch.SCREEN, N64.SCREEN'), body.index('finishAndRemoveTask();'))
+        r = (SRC / 'gba' / PKG / 'GbaRelaunch.java').read_text(encoding='utf-8')
+        self.assertIn('n64 ? N64.SCREEN : Gba.SCREEN', r)
+        self.assertIn('if (n64) process = N64.PROCESS;', r)
+
+    def test_restore_asks_and_never_while_the_game_is_open(self):
+        s = (SRC / 'main' / PKG / 'RetroRestore.java').read_text(encoding='utf-8')
+        self.assertEqual(s.count('if (playing(a, g)) { closeFirst(a, g); return; }'), 2)   # at the list, and again at Restore
+        self.assertLess(s.index('private static void confirm('), s.index('RetroSave.restore(save, backup)'))
+        page = (SRC / 'main' / PKG / 'AllGamesActivity.java').read_text(encoding='utf-8')
+        self.assertIn('if (RetroRestore.has(this, it.other))', page)
+
 
 if __name__ == '__main__':
     unittest.main()

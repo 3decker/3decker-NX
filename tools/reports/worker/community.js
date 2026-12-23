@@ -79,11 +79,19 @@ export function communityTsv(reports, when) {
     ...rows.map(r => COLUMNS.map(c => String(r[c]).replace(/\t/g, " ")).join("\t"))].join("\n") + "\n";
 }
 
+async function unread(cache, lastKey) {
+  const last = await cache.match(lastKey);
+  if (last) return new Response(last.body, { headers: { "Content-Type": "text/tab-separated-values; charset=utf-8", "Cache-Control": "public, max-age=60" } });
+  return new Response("unavailable\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
 export async function communityPage(req, env, ctx, repo) {
   const cache = caches.default;
   const key = new Request("https://community.cache/v1");
   const hit = await cache.match(key);
   if (hit) return hit;
+  const failKey = new Request("https://community.cache/failed"), lastKey = new Request("https://community.cache/last");
+  if (await cache.match(failKey)) return unread(cache, lastKey);
   const reports = [];
   try {
     for (let page = 1; page <= 10; page++) {
@@ -96,11 +104,14 @@ export async function communityPage(req, env, ctx, repo) {
       if (list.length < 100) break;
     }
   } catch (e) {
-    return new Response("unavailable\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+    // GitHub does not answer: not asked again for a minute, and the last good copy (a day at most) is served meanwhile
+    ctx.waitUntil(cache.put(failKey, new Response("failed", { headers: { "Cache-Control": "public, max-age=60" } })));
+    return unread(cache, lastKey);
   }
   const res = new Response(communityTsv(reports, new Date().toISOString().slice(0, 10)), {
     headers: { "Content-Type": "text/tab-separated-values; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
   ctx.waitUntil(cache.put(key, res.clone()));
+  ctx.waitUntil(cache.put(lastKey, new Response(res.clone().body, { headers: { "Content-Type": "text/tab-separated-values; charset=utf-8", "Cache-Control": "public, max-age=86400" } })));
   return res;
 }

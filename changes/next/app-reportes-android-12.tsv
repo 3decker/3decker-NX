@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	-
+es	La app ya no se cierra al reportar en teléfonos con Android 12 o anterior. Pasaba al tocar «Abrir en GitHub» y, hasta Android 13, al adjuntar un registro en formato Word.
+pt	O app não fecha mais ao reportar em celulares com Android 12 ou anterior. Acontecia ao tocar em «Abrir no GitHub» e, até o Android 13, ao anexar um registro em formato Word.
+en	The app no longer closes when you report on phones with Android 12 or older. It happened when you tapped “Open on GitHub” and, up to Android 13, when you attached a log in Word format.
+source	Feedback.enc, ReportForm.enc (URLEncoder with a Charset is API 33), OtherEmu.xmlText (Matcher.appendReplacement(StringBuilder) is API 34)

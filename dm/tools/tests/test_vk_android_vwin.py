@@ -28,6 +28,7 @@ PRELUDE = r'''
 #include <stdio.h>
 #include <string.h>
 #include <pthread.h>
+#include <stdatomic.h>
 typedef struct VkBuffer_T *VkBuffer; typedef uint64_t VkDeviceSize;
 typedef struct { VkBuffer buffer; VkDeviceSize offset, range; } VkDescriptorBufferInfo;
 #define VK_NULL_HANDLE 0
@@ -38,6 +39,8 @@ static uint64_t g_run, g_sparse; static int g_unplaced, g_vwin_calls, g_np;
 enum { UNP_STORAGE };
 #define UNPLACED(kind, addr) (g_unplaced++)
 #define VRED_ONCE(...) ((void)0)
+#define VLOG(...) ((void)0)
+void mtl_pool_need(const void *addr, uint64_t len, const char *why) { (void)addr; (void)len; (void)why; }   // no pool to place
 uint64_t vka_gpu_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) { if (!g_run) return 0; *buf = SEG; *off = 0x100; return g_run < len ? g_run : len; }
 uint64_t nvn_sparse_run(uint64_t addr, uint64_t len, uint64_t *physical) { if (!g_sparse) return 0; *physical = 0x40000000; return len < g_sparse ? len : g_sparse; }
 '''

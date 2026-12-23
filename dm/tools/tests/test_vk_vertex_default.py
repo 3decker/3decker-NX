@@ -100,10 +100,13 @@ class VertexDefault(unittest.TestCase):
         words = words[:words.index('\n') + 1]
         body = src[src.index('static struct { VkVertexInputBindingDescription2EXT b[33];'):]
         body = body[:body.index('    VB.valid = 1;\n}\n') + len('    VB.valid = 1;\n}\n')]
+        vka = (REPO / 'dm/gfx/vk_android/vka.h').read_text(encoding='utf-8')   # the pair generation, as it is there
+        at = vka.index('typedef struct { uint64_t seg, sparse; } vka_gmem_gen_t;')
+        gen = vka[at:vka.index('vka_gmem_gen_t vka_gmem_gen(void);', at)] + 'static vka_gmem_gen_t vka_gmem_gen(void) { return (vka_gmem_gen_t){1, 0}; }\n'
         with tempfile.TemporaryDirectory() as td:
             c = Path(td, 't.c'); exe = Path(td, 't')
-            c.write_text(PRELUDE + words + body + MAIN, encoding='utf-8', newline='')
-            r = subprocess.run(['cc', '-std=c11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-I', str(REPO), str(c), '-o', str(exe)],
+            c.write_text(PRELUDE + gen + words + body + MAIN, encoding='utf-8', newline='')
+            r = subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-I', str(REPO), str(c), '-o', str(exe)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             r = subprocess.run([str(exe)], capture_output=True, text=True)
