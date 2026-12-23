@@ -30,8 +30,7 @@ HLE_FORCE("_ZN2nn2oe24SetExpectedVolumeBalanceEff", "volume balance; the host ig
 // waits as a system tick read does. 3DECKER-NX: Echoes of Wisdom's movie player times its frames with it; with the host's wall time, a few seconds in the background over the title
 // movie dropped every later frame as late, blocked the player's threads, and loading a save then waited for good (black screen with sound). From nx2android nxnative/ 650b599f3 (MIT)
 HLE_FORCE("_ZN2nn2oe25GetProgramTotalActiveTimeEv", "total active time → the guest clock since the host started", int64_t, h_oe_ActiveTime, void) { guest_clock_read_wait(); return (int64_t)(guest_ns() - g_t0_ns); }
-HLE_FORCE("_ZN2nn2oe31EnterExitRequestHandlingSectionEv", "exit request critical section; the host exits through SIGTERM / the lifecycle", void, h_oe_EnterExit, void) {}
-HLE_FORCE("_ZN2nn2oe31LeaveExitRequestHandlingSectionEv", "exit request critical section; the host ignores it", void, h_oe_LeaveExit, void) {}
+// Enter/LeaveExitRequestHandlingSection live in hle_oe.c beside the notification queue (message 4 on a stop)
 
 // ---------- time ----------
 // CalendarTime = { int16 year; int8 month, day, hour, minute, second }, returned by value (within 8 bytes, in x0)
