@@ -33,6 +33,8 @@ mem_reserve	0x100000000
 mem_alias	0x10000000
 mem_stack	0x10000000
 app_pool	0xCD500000
+# The ring heaps are cut from a pool at 64 KB: large blocks aligned in every heap, also one never seen with 8 MB free (dm/host/sa_align.h)
+alloc_big_align	on
 
 # ---- Shader split (shader_split.py: GLSLC outputs in main, each a single-stage program, 838 ProgramSetShaders at startup; BindProgram's stage bits combine vertex and pixel per draw) ----
 shader_groups	ROBO=cpk

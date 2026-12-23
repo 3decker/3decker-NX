@@ -36,6 +36,8 @@ mem_stack	0x10000000
 app_pool	0xCD500000
 # the rewritten modules are larger than the default 64 MB of used memory
 mem_used	0x5c00000
+# The ring heaps are cut from a pool at 64 KB: large blocks aligned in every heap, also one never seen with 8 MB free (dm/host/sa_align.h)
+alloc_big_align	on
 
 # PEANUTS: Opt-in display pacing for Android bring-up. Default to Game owned.
 fps_limit_max	120

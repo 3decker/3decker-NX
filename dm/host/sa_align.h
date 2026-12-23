@@ -30,8 +30,8 @@
 #define SA_HEAPS 32                    // large heaps remembered; past them a heap is asked for its free space each time
 #define SA_PAD_MAX (SA_BIG_ALIGN - SA_PAGE)   // the most an aligned block can leave unused before it (whole pages, see above)
 
-// Whether large blocks are aligned: DM_ALLOC_BIG_ALIGN (0 / 1, one run) wins, else on for every game. The profile key alloc_big_align on forces it as before and is now the
-// default; it stays readable so the five profiles that set it keep working while the rows wait for the phone runs. *why names the source for the log line
+// Whether large blocks are aligned: DM_ALLOC_BIG_ALIGN (0 / 1, one run) wins, else on for every game. The profile key alloc_big_align on (Vanillaware's
+// five profiles) keeps it in small heaps too (sa_align_forced). *why names the source for the log line
 static inline int sa_align_mode(const char *env, int profile_on, const char **why) {
     if (env && *env) { *why = "DM_ALLOC_BIG_ALIGN"; return atoi(env) != 0; }
     *why = profile_on ? "game profile alloc_big_align on, also the default" : "the default for every game";
