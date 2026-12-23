@@ -31,10 +31,15 @@ import java.util.Locale;
 public final class PrepareCover extends FrameLayout {
     private final Peanut peanut;
     private final ProgressBar bar;
-    private final TextView count;
+    private final TextView count, once;
+    private final PrepEta eta = new PrepEta();   // 3DECKER-NX
+    private int etaShown = -1;
     private final BananaBackgroundView back;
 
     private boolean skipped, closed;
+    /** 3DECKER-NX: this screen draws about 15 times a second: at the panel's 120 Hz its drawing took over a core from the threads that prepare (a player's log: 34.6 s of the
+     *  app's main thread and 18.5 s of the render thread in 48.9 s) */
+    private static final long FRAME_MS = 66;
 
     /** driver: the GPU driver's name as the settings show it, null for the system's; playAnyway: the step stops and the game starts; close: the game is left */
     public PrepareCover(Activity a, String titleId, String name, String driver, Runnable playAnyway, Runnable close) {
@@ -43,6 +48,7 @@ public final class PrepareCover extends FrameLayout {
         setBackgroundColor(PUi.col(a, R.color.bn_bg));
         back = new BananaBackgroundView(a);
         addView(back, new LayoutParams(-1, -1));
+        back.frameNs(FRAME_MS * 1_000_000L);   // 3DECKER-NX
         back.setRunning(true);
 
         LinearLayout col = new LinearLayout(a);
@@ -96,7 +102,7 @@ public final class PrepareCover extends FrameLayout {
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-2, -2);
         dp.topMargin = PUi.dp(a, 6);
         col.addView(drv, dp);
-        TextView once = PUi.small(a, "This happens once for each graphics driver. After that the game starts right away.");
+        once = PUi.small(a, "This happens once for each graphics driver. After that the game starts right away.");
         once.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(-2, -2);
         op.topMargin = PUi.dp(a, 14);
@@ -116,7 +122,7 @@ public final class PrepareCover extends FrameLayout {
             playAnyway.run();
         });
         actions.addView(play[0], PUi.wrap());
-        View shut = Library.headerAction(a, R.drawable.ic_close, "Close", "Close: leave the game. Shaders prepared up to the last half minute are kept", null, v -> { if (closed) return; closed = true; close.run(); });
+        View shut = Library.headerAction(a, R.drawable.ic_close, "Close", "Close: leave the game. Shaders prepared up to the last two minutes are kept", null, v -> { if (closed) return; closed = true; close.run(); });
         LinearLayout.LayoutParams sp = PUi.wrap();
         sp.leftMargin = PUi.dp(a, 14);
         actions.addView(shut, sp);
@@ -136,6 +142,14 @@ public final class PrepareCover extends FrameLayout {
         String n = String.format(loc, "%,d", done), of = String.format(loc, "%,d", total);
         count.setText(PUi.joined(Lang.any(c, "Preparing shaders"), Lang.pick(c, n + " of " + of, n + " de " + of, n + " de " + of), (int) (100L * done / total) + "%"));
         peanut.open(done / (float) total);
+        int left = eta.minutes(android.os.SystemClock.uptimeMillis(), done, total);   // 3DECKER-NX: a long list says how long, and that the game can start now
+        int say = left < 5 ? -1 : left < 120 ? left : (left + 30) / 60 * 60;
+        if (say != etaShown) {
+            etaShown = say;
+            once.setText(say < 0 ? Lang.any(c, "This happens once for each graphics driver. After that the game starts right away.")
+                    : say < 120 ? Lang.format(c, "About {} minutes left at this pace. Play anyway starts the game now and prepares the rest next time.", say)
+                    : Lang.format(c, "About {} hours left at this pace. Play anyway starts the game now and prepares the rest next time.", say / 60));
+        }
     }
 
     @Override protected void onDetachedFromWindow() { back.setRunning(false); super.onDetachedFromWindow(); }
@@ -163,6 +177,7 @@ public final class PrepareCover extends FrameLayout {
         private float open, shown;   // the progress asked for, and the one drawn (eased towards it)
         private float rock;
         private ValueAnimator anim;
+        private long drawnAt;
 
         Peanut(Context c) {
             super(c);
@@ -176,7 +191,12 @@ public final class PrepareCover extends FrameLayout {
             if (!ValueAnimator.areAnimatorsEnabled()) return;
             anim = ValueAnimator.ofFloat(0f, (float) (2 * Math.PI));
             anim.setDuration(1600); anim.setRepeatCount(ValueAnimator.INFINITE); anim.setInterpolator(new LinearInterpolator());
-            anim.addUpdateListener(v -> { rock = (float) v.getAnimatedValue(); shown += (open - shown) * 0.12f; invalidate(); });
+            anim.addUpdateListener(v -> {
+                long t = android.os.SystemClock.uptimeMillis();
+                if (t - drawnAt < FRAME_MS) return;   // 3DECKER-NX
+                drawnAt = t;
+                rock = (float) v.getAnimatedValue(); shown += (open - shown) * 0.5f; invalidate();
+            });
             anim.start();
         }
         @Override protected void onDetachedFromWindow() { if (anim != null) { anim.cancel(); anim = null; } super.onDetachedFromWindow(); }

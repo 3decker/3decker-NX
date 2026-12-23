@@ -2768,12 +2768,14 @@ Top right	Arriba a la derecha
 Up to four	Hasta cuatro
 Up to two	Hasta dos
 Weak connection	Conexión débil
-Close: leave the game. Shaders prepared up to the last half minute are kept	Cerrar: salir del juego. Se conservan los shaders preparados hasta el último medio minuto
+Close: leave the game. Shaders prepared up to the last two minutes are kept	Cerrar: salir del juego. Se conservan los shaders preparados hasta los últimos dos minutos
 Finishing the shader in progress, then the game starts	Terminando el shader en curso, luego inicia el juego
 For the system's graphics driver	Para el driver gráfico del sistema
 Play anyway: start the game now and prepare the rest next time	Jugar de todos modos: iniciar el juego ahora y preparar el resto la próxima vez
 Preparing shaders	Preparando shaders
 This happens once for each graphics driver. After that the game starts right away.	Esto pasa una vez por cada driver gráfico. Después el juego inicia de inmediato.
+About {} minutes left at this pace. Play anyway starts the game now and prepares the rest next time.	Quedan unos {} minutos a este ritmo. Jugar de todos modos inicia el juego ahora y prepara el resto la próxima vez.
+About {} hours left at this pace. Play anyway starts the game now and prepares the rest next time.	Quedan unas {} horas a este ritmo. Jugar de todos modos inicia el juego ahora y prepara el resto la próxima vez.
 Android keeps that button for itself.	Android se reserva ese botón.
 Change the button	Cambiar el botón
 Home opens the game menu already, and held the quick menu.	Home ya abre el menú del juego, y mantenido, el menú rápido.
@@ -5183,6 +5185,7 @@ No compression (noubwc)	Sin compresión (noubwc)
 No early depth test (nolrz)	Sin prueba de profundidad (nolrz)
 Per segment: the game sees how long the GPU really takes, so it can lower its resolution when the GPU is busy. Per submission: one time for the whole batch, the older way. For testing: a DM_NVN_GPU_TS line in env.txt wins.	Por segmento: el juego ve cuánto tarda de verdad la GPU, así puede bajar su resolución cuando va cargada. Por envío: un solo tiempo para todo el lote, la forma antigua. Para pruebas: una línea DM_NVN_GPU_TS en env.txt manda.
 Report from another emulator	Reportar desde otro emulador
+Tell the developer how a game went in another emulator, with its logs and pictures, to help get it working here. It needs no account. You see what is sent first, and it is public on GitHub.	Cuéntale al desarrollador cómo te fue con un juego en otro emulador, con sus registros e imágenes, para ayudar a que funcione aquí. No necesitas cuenta. Antes ves lo que se envía, y es público en GitHub.
 A game you ran in another app, with its logs and pictures	Un juego que probaste en otra app, con sus registros y capturas
 Tell how a game ran in another emulator, with its logs and pictures. It helps bring the game to 3decker-NX. It goes straight to the developer, with no account.	Cuenta cómo corrió un juego en otro emulador, con sus registros y capturas. Ayuda a traer el juego a 3decker-NX. Le llega directo al desarrollador, sin cuenta.
 Which emulator?	¿Qué emulador?
@@ -5471,3 +5474,9 @@ Restore an earlier save	Volver a una partida anterior
 Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	¿Volver a la partida copiada el {}? La partida que el juego tiene ahora se copia antes a esta lista, para que puedas volver a ella.
 The save could not be restored. The one the game had is unchanged.	No se pudo restaurar la partida. La que tenía el juego no cambió.
 Close the game that is open first: Menu › Close game.	Primero cierra el juego que está abierto: Menú › Cerrar juego.
+# Smart performance (AutoTune) and the battery in the last session
+Smart performance	Rendimiento inteligente
+Eases the load step by step before the phone gets hot	Baja la exigencia paso a paso antes de que el teléfono se caliente
+Smart performance: ease the load before the phone gets hot	Rendimiento inteligente: bajar la exigencia antes de que el teléfono se caliente
+Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. The easing works only on phones that report their temperature forecast. From the next start the screen also drops to 60 Hz while a game holds a steady 60 or 30 fps, and with GPU clock on Auto the clock follows each frame.	Antes de que el teléfono se caliente, la exigencia baja un paso cada vez mientras juegas (generación de fotogramas, el reloj de la GPU, la resolución y luego un límite de 40 fps donde el juego lo permite), y vuelve cuando se ha enfriado. Tus ajustes no cambian. Esto solo funciona en teléfonos que informan su previsión de temperatura. Desde el próximo inicio, además, la pantalla baja a 60 Hz mientras un juego va estable a 60 o 30 fps, y con el reloj de la GPU en Auto el reloj sigue a cada cuadro.
+Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	Batería: {} W de media ({} Wh cada 10 minutos), hasta {} °C.

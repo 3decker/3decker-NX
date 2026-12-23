@@ -192,6 +192,7 @@ final class ModsPanel {
         ExitWatch.stopped();
         dev.peanuts.online.OnlineBeat.end(a);   // PEANUTS: the kill skips onDestroy, so the online start's end goes to Nextendo here
         dev.peanuts.launch.PlayTime.stopped(a);   // PEANUTS: the kill skips onDestroy, so the play time and Last run are written here
+        Native.saved();   // 3DECKER-NX
         android.os.Process.killProcess(android.os.Process.myPid());
     }
 }

@@ -718,6 +718,7 @@ static void cpu_line(const char *what) {
     memcpy(g_cpu, cur, (size_t)n * sizeof cur[0]); g_ncpu = n; g_cpu_at = now;
 }
 __attribute__((weak)) void peanuts_lifecycle(int suspended);   // PEANUTS: dm/peanuts/peanuts.c; absent in a build without it
+int vka_pso_save_wait(int ms) __attribute__((weak));   // 3DECKER-NX: vka_pso.c
 void vka_pso_pause(int on);   // PEANUTS: resume can precede the first guest frame
 static void suspend_apply(const char *why) {
     int want = g_bg || g_pause;
@@ -748,6 +749,7 @@ static void input_release(void) {   // what is held when the app leaves the scre
     pthread_mutex_unlock(&g_mu);
 }
 void nxhost_lifecycle(int ev) {
+    if (ev == 6) { if (&vka_pso_save_wait && !vka_pso_save_wait(3000)) LOG("[lifecycle] the pipeline cache was still being saved when the game was stopped: the last whole one is kept"); return; }   // 3DECKER-NX: the process is about to be ended (the launcher's Stop); without g_lc_mu
     pthread_mutex_lock(&g_lc_mu);
     switch (ev) {
     case 0: g_resumed = 0; input_release(); if (!g_susp) dm_focus_set(2); dm_haptics_suspend(DM_HAPTICS_INACTIVE, 1); break;   // onPause
@@ -785,6 +787,10 @@ int nxhost_fps_cap_status(char *buf, int n) {
     int cap = loaded ? dm_fps_target() : 0;   // PEANUTS: the cap is read (and kept) only once main is loaded: a status asked before the host starts (the launcher's UI) took the target before DM_FPS_TARGET and the profile were there and kept 0
     // the fourth: the rate the frame limit holds (hle_fpslock.c nxhost_fps_limit_get; a frame-step game holds 60, 30 or 20 only, so 45 and 40 run at 30), 0 = none
     // PEANUTS: the fifth: 1 while the thermal cap holds rates above 30 at 30 (hle_nvn.c dm_thermal_capped; opt-in, a profile's thermal_cap), for the in-game panel and the stats page
-    if (buf && n > 0) snprintf(buf, (size_t)n, "%d %d %d %d %d", cap, rates, loaded ? nvn_game_fps() : 0, loaded ? nxhost_fps_limit_get() : 0, loaded && dm_thermal_capped());   // PEANUTS: the fifth
+    // 3DECKER-NX: the sixth: DM_DISPLAY_SLOW (live; default: DM_VK_POWER_SAVE, so 0): 1 lets the launcher ask the panel's 60 Hz mode for a game that holds a steady 60, 30, 20 or 15 fps
+    // (dev.peanuts.display.RunningDisplayMode slow), 0 keeps the fastest even mode
+    const char *slow = getenv("DM_DISPLAY_SLOW"); if (!slow || !*slow) slow = getenv("DM_VK_POWER_SAVE");
+    if (buf && n > 0) snprintf(buf, (size_t)n, "%d %d %d %d %d %d", cap, rates, loaded ? nvn_game_fps() : 0, loaded ? nxhost_fps_limit_get() : 0, loaded && dm_thermal_capped(),
+                               slow && atoi(slow) > 0);   // PEANUTS: the fifth; 3DECKER-NX: the sixth
     return cap;
 }

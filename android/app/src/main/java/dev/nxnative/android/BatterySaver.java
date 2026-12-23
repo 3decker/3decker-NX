@@ -44,7 +44,15 @@ final class BatterySaver {
         boolean on = on(c, id);
         ThermalGuard.saverRun = on;
         GpuClock.env(c, id, env);   // Off under Battery saver (DM_VK_GPU_FLOOR=0), else Settings' GPU clock
+        power(on, AutoTune.pref(c), env);
     }
+
+    /** 3DECKER-NX: under Battery saver, with Smart performance on too, the frame's threads prefer power efficiency (DM_VK_ADPF_EFFICIENT=1: the ADPF session's setPreferPowerEfficiency, Android 15); Switch 2 games too (S2) */
+    static void power(boolean on, boolean smart, List<String> env) {
+        if (smart) env.add("DM_VK_POWER_SAVE=1");   // Smart performance only (off by default), not Battery saver: the engine's savings not measured on a phone yet: the 60 Hz mode for a steady 60 / 30 fps, the GPU clock floor that follows each frame, the frame's span in the ADPF reports, the background shader threads on efficient cores
+        if (on && smart) env.add("DM_VK_ADPF_EFFICIENT=1");   // not measured either: who has only Battery saver keeps the processor as before
+        if (on) env.add("DM_LSFG_AUTO_BELOW=50");
+    }   // 3DECKER-NX: and frame generation (when the player turned it on for this game) pauses while the game holds 50 fps by itself (vka_framegen.c)
 
     static String label(boolean on) { return on ? "On" : "Off"; }
 

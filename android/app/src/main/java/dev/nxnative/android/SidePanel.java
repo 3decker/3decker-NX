@@ -589,6 +589,12 @@ final class SidePanel extends FrameLayout {
         heat.setOnCheckedChangeListener((b, on) -> ThermalGuard.on(act, on));
         box.addView(heat);
         note(ThermalGuard.NOTE);
+        android.widget.CheckBox auto = new android.widget.CheckBox(act);   // 3DECKER-NX: AutoTune, one setting for every game too; live at its next reading
+        auto.setText("Smart performance: ease the load before the phone gets hot");
+        auto.setChecked(AutoTune.pref(act));
+        auto.setOnCheckedChangeListener((b, on) -> AutoTune.pref(act, on));
+        box.addView(auto);
+        note(AutoTune.NOTE);
     }
 
     /**

@@ -358,6 +358,7 @@ static pthread_mutex_t g_frame_mu = PTHREAD_MUTEX_INITIALIZER;
 enum { RD_MAX = 16384 };
 static range_t g_rd[RD_MAX]; static int g_nrd; static _Atomic int64_t g_rd_at_ms;
 static pthread_mutex_t g_rd_mu = PTHREAD_MUTEX_INITIALIZER;
+static _Atomic unsigned g_rd_gen = 1;   // 3DECKER-NX: one more at each refresh (rt_range_has)
 static int64_t mono_ns(void) { struct timespec m; clock_gettime(CLOCK_MONOTONIC, &m); return (int64_t)m.tv_sec * 1000000000 + m.tv_nsec; }
 static int range_cmp(const void *a, const void *b) { uint64_t x = ((const range_t *)a)->a, y = ((const range_t *)b)->a; return x < y ? -1 : x > y; }
 // Adds [a, b) to r[0..n), joined to the entry before it when it begins where that one ends (the lines of /proc/self/maps come in address order)
@@ -388,7 +389,7 @@ static void rt_ranges_refresh(void) {
     int nm = n; n = nm + rt_scan_readable(r + nm, RD_MAX - nm);
     if (n == RD_MAX && !said) { said = 1; __android_log_print(ANDROID_LOG_INFO, "peanuts", "companion: the guest block is in more readable pieces than the read cache holds (%d): reads above them go through the kernel (logged once)", RD_MAX); }
     qsort(r, n, sizeof r[0], range_cmp);
-    pthread_mutex_lock(&g_rd_mu); memcpy(g_rd, r, n * sizeof r[0]); g_nrd = n; pthread_mutex_unlock(&g_rd_mu);
+    pthread_mutex_lock(&g_rd_mu); memcpy(g_rd, r, n * sizeof r[0]); g_nrd = n; atomic_fetch_add(&g_rd_gen, 1); pthread_mutex_unlock(&g_rd_mu);
     atomic_store(&g_rd_at_ms, mono_ns() / 1000000);
     pthread_mutex_unlock(&one);
 }
@@ -482,10 +483,15 @@ static uint64_t rt_code_block_find(size_t size) {
     }
     return 0;
 }
+// 3DECKER-NX: each thread keeps the range its last read was in. A page makes 2,000 to 10,000 small reads a tick (two players' logs: 16-27 % of a core), nearly all in the same few
+// ranges, and each one took the lock and searched the table. The kept range counts until the next refresh, as the table does; rt_copy guards the copy the same way
 static int rt_range_has(uint64_t addr, size_t len) {   // [addr, addr+len) inside one cached readable range
+    static __thread struct { range_t r; unsigned gen; } kept;   // (gen 0: none; g_rd_gen starts at 1, and a wrapped 0 only costs the search)
+    __typeof__(kept) *k = &kept;
+    if (k->gen && k->gen == atomic_load_explicit(&g_rd_gen, memory_order_acquire) && addr >= k->r.a && addr < k->r.b) return len <= k->r.b - addr;
     pthread_mutex_lock(&g_rd_mu);
     int lo = 0, hi = g_nrd - 1, ok = 0;
-    while (lo <= hi) { int mid = (lo + hi) / 2; if (g_rd[mid].a > addr) hi = mid - 1; else if (g_rd[mid].b <= addr) lo = mid + 1; else { ok = len <= g_rd[mid].b - addr; break; } }
+    while (lo <= hi) { int mid = (lo + hi) / 2; if (g_rd[mid].a > addr) hi = mid - 1; else if (g_rd[mid].b <= addr) lo = mid + 1; else { ok = len <= g_rd[mid].b - addr; k->r = g_rd[mid]; k->gen = atomic_load(&g_rd_gen); break; } }
     pthread_mutex_unlock(&g_rd_mu);
     return ok;
 }

@@ -2065,6 +2065,23 @@
    ]
   },
   {
+   "id": "1.7.1-app-retro-abrir-juegos",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si abres otro juego de Nintendo 64 mientras hay uno abierto, el primero se guarda y se cierra, y el nuevo se abre solo (antes solo se cerraba). Los juegos de Game Boy y Nintendo 64 ya no congelan la pantalla mientras se leen.",
+    "pt": "Se você abre outro jogo de Nintendo 64 enquanto há um aberto, o primeiro é salvo e fechado, e o novo abre sozinho (antes só fechava). Os jogos de Game Boy e Nintendo 64 não congelam mais a tela enquanto são lidos.",
+    "en": "If you open another Nintendo 64 game while one is open, the first one is saved and closed and the new one opens by itself (before, it only closed). Game Boy and Nintendo 64 games no longer freeze the screen while they are read."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.1-app-respaldos-por-usuario",
    "version": "1.7.1",
    "date": "-",
@@ -2099,6 +2116,23 @@
    "area": "app"
   },
   {
+   "id": "1.7.1-app-reportes-android-12",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ya no se cierra al reportar en teléfonos con Android 12 o anterior. Pasaba al tocar «Abrir en GitHub» y, hasta Android 13, al adjuntar un registro en formato Word.",
+    "pt": "O app não fecha mais ao reportar em celulares com Android 12 ou anterior. Acontecia ao tocar em «Abrir no GitHub» e, até o Android 13, ao anexar um registro em formato Word.",
+    "en": "The app no longer closes when you report on phones with Android 12 or older. It happened when you tapped “Open on GitHub” and, up to Android 13, when you attached a log in Word format."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.1-app-reporte-pregunta-rapida",
    "version": "1.7.1",
    "date": "-",
@@ -2121,6 +2155,23 @@
    ]
   },
   {
+   "id": "1.7.1-app-reporte-otro-emulador-plegar",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Reportar desde otro emulador: si doblas o abres el teléfono mientras llenas el formulario, vuelve a aparecer con lo que escribiste y los archivos que agregaste. Antes se perdía, y la app podía cerrarse al agregar archivos.",
+    "pt": "Reportar de outro emulador: se você dobra ou abre o telefone enquanto preenche o formulário, ele volta a aparecer com o que você escreveu e os arquivos que adicionou. Antes se perdia, e o app podia fechar ao adicionar arquivos.",
+    "en": "Report from another emulator: if you fold or unfold the phone while you fill in the form, it comes back with what you wrote and the files you added. Before, it was lost, and the app could close when files were added."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.1-app-reporte-android-anterior",
    "version": "1.7.1",
    "date": "-",
@@ -2136,6 +2187,23 @@
     "en": "On Android 12 or older, a report's Open GitHub button can no longer close the app; on Android 13 or older, neither can reading a Word document with another emulator's settings."
    },
    "area": "reportes"
+  },
+  {
+   "id": "1.7.1-app-rendimiento-inteligente",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo Rendimiento inteligente (apagado; actívalo en Ajustes › Rendimiento e imagen para probarlo): antes de que el teléfono se caliente baja la exigencia paso a paso (generación de fotogramas, reloj de la GPU, resolución y luego 40 fps donde el juego lo permite) y la devuelve cuando se enfría. Con Ahorro o Rendimiento inteligente, la generación de fotogramas se pausa sola mientras el juego ya va a 50 fps o más. La última sesión muestra cuánta batería gastó.",
+    "pt": "Novo Desempenho inteligente (desativado; ative em Ajustes › Desempenho e imagem para testar): antes de o celular esquentar ele reduz a exigência passo a passo (geração de quadros, clock da GPU, resolução e depois 40 fps onde o jogo permite) e devolve quando esfria. Com Economia ou Desempenho inteligente, a geração de quadros pausa sozinha enquanto o jogo já roda a 50 fps ou mais. A última sessão mostra quanta bateria gastou.",
+    "en": "New Smart performance (off; turn it on in Settings › Performance and picture to try it): before the phone gets hot it eases the load step by step (frame generation, the GPU clock, the resolution, then 40 fps where the game allows it) and gives it back once it cools. With Battery saver or Smart performance, frame generation pauses by itself while the game already runs at 50 fps or more. The last session shows how much battery it used."
+   },
+   "area": "app"
   },
   {
    "id": "1.7.1-app-quitar-consola-de-la-lista",
@@ -2155,6 +2223,26 @@
    "area": "consolas",
    "reports": [
     468
+   ]
+  },
+  {
+   "id": "1.7.1-app-preparar-sombreadores",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparando shaders gasta menos: se detiene mientras usas otra app y sigue al volver, su pantalla deja más procesador para el trabajo y se escribe menos en el almacenamiento. Si falta mucho, dice cuánto tiempo queda y que puedes empezar a jugar.",
+    "pt": "Preparando shaders gasta menos: para enquanto você usa outro app e continua quando você volta, sua tela deixa mais processador para o trabalho e grava menos no armazenamento. Se falta muito, diz quanto tempo resta e que você já pode jogar.",
+    "en": "Preparing shaders uses less: it stops while you use another app and goes on when you come back, its screen leaves more of the processor to the work, and it writes less to storage. When much is left, it says how long and that you can start playing."
+   },
+   "area": "app",
+   "reports": [
+    351
    ]
   },
   {
@@ -2197,6 +2285,23 @@
    "area": "app"
   },
   {
+   "id": "1.7.1-app-partidas-retro-restaurar",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ahora puedes volver a una partida anterior de un juego de Game Boy, Nintendo DS o Nintendo 64: en Todas las consolas, abre la página del juego y toca Volver a una partida anterior. Eliges la copia por su fecha. La partida que tienes en ese momento también se guarda en la lista, por si quieres regresar a ella.",
+    "pt": "Agora você pode voltar a um salvamento anterior de um jogo de Game Boy, Nintendo DS ou Nintendo 64: em Todos os consoles, abra a página do jogo e toque em Voltar a um salvamento anterior. Você escolhe a cópia pela data. O salvamento que você tem nesse momento também fica na lista, caso queira voltar a ele.",
+    "en": "You can now go back to an earlier save of a Game Boy, Nintendo DS or Nintendo 64 game: in All consoles, open the game's page and tap Restore an earlier save. You pick the copy by its date. The save you have at that moment is kept in the list too, in case you want it back."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.1-app-partidas-doblar-pantalla",
    "version": "1.7.1",
    "date": "-",
@@ -2210,6 +2315,23 @@
     "es": "La app ya no se cierra si doblas el teléfono mientras respalda o restaura una partida. Y si Android la cierra mientras eliges dónde guardar, te avisa y no deja un archivo vacío que parece un respaldo.",
     "pt": "O app não fecha mais se você dobrar o celular enquanto ele faz backup ou restaura um salvamento. E se o Android fechá-lo enquanto você escolhe onde salvar, ele avisa e não deixa um arquivo vazio que parece um backup.",
     "en": "The app no longer closes if you fold the phone while it backs up or restores a save. And if Android closes it while you pick where to save, it tells you and leaves no empty file that looks like a backup."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-pantalla-60hz-estable",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con Rendimiento inteligente activado, la pantalla baja a 60 Hz cuando el juego va estable a 60 o 30 fps, para gastar menos batería, y vuelve a 120 Hz si el juego no mantiene sus fps. Con generación de fotogramas o un límite de 120 fps se queda en 120 Hz.",
+    "pt": "Com Desempenho inteligente ativado, a tela desce para 60 Hz quando o jogo roda estável a 60 ou 30 fps, para gastar menos bateria, e volta para 120 Hz se o jogo não mantém seus fps. Com geração de quadros ou um limite de 120 fps fica em 120 Hz.",
+    "en": "With Smart performance on, the screen drops to 60 Hz while the game holds a steady 60 or 30 fps, to use less battery, and goes back to 120 Hz if the game does not hold its frame rate. With frame generation or a 120 fps limit it stays at 120 Hz."
    },
    "area": "app"
   },
@@ -2287,6 +2409,40 @@
    ]
   },
   {
+   "id": "1.7.1-app-guardar-sombreadores-aparte",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al pulsar Inicio o pausar, la app ya no se queda detenida mientras guarda los shaders de un juego grande: se guardan aparte, y al salir del juego se espera a que terminen.",
+    "pt": "Ao apertar Início ou pausar, o app não fica mais parado enquanto salva os shaders de um jogo grande: eles são salvos à parte, e ao sair do jogo o app espera terminar.",
+    "en": "When you press Home or pause, the app no longer stands still while it saves a large game's shaders: they are saved on the side, and leaving the game waits for them to finish."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.1-app-gpu-auto-todos-drivers",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con Rendimiento inteligente activado y Reloj de la GPU en Auto, el reloj sigue lo que pide cada cuadro con todos los drivers, también el del sistema, en vez de quedarse al máximo: debería dar menos calor y gasto. Donkey Kong Bananza mantiene el reloj fijo porque elige sus fps por el tiempo de la GPU.",
+    "pt": "Com Desempenho inteligente ativado e Clock da GPU em Auto, o clock segue o que cada quadro pede com todos os drivers, também o do sistema, em vez de ficar no máximo: deve dar menos calor e gasto. Donkey Kong Bananza mantém o clock fixo porque escolhe seus fps pelo tempo da GPU.",
+    "en": "With Smart performance on and GPU clock on Auto, the clock follows what each frame needs with every driver, the system one included, instead of staying at the highest: it should mean less heat and battery use. Donkey Kong Bananza keeps the fixed clock because it picks its frame rate by GPU time."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.1-app-ds-zip-sin-congelar",
    "version": "1.7.1",
    "date": "-",
@@ -2361,6 +2517,23 @@
    ]
   },
   {
+   "id": "1.7.1-app-avisos-del-desarrollador",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si tenías apagadas las notificaciones cuando el desarrollador te respondió, el aviso ya no se da por visto: llega cuando las enciendes. Las portadas que se descargan ya no quedan a medias si la app se cierra en ese momento.",
+    "pt": "Se as notificações estavam desligadas quando o desenvolvedor respondeu, o aviso não é mais dado como visto: ele chega quando você as liga. As capas baixadas não ficam mais pela metade se o app fecha nesse momento.",
+    "en": "If notifications were off when the developer answered you, the notice is no longer taken as seen: it comes when you turn them on. Downloaded covers are no longer left half done if the app closes at that moment."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.1-app-apk-correcta",
    "version": "1.7.1",
    "date": "-",
@@ -2380,6 +2553,23 @@
     377,
     398
    ]
+  },
+  {
+   "id": "1.7.1-app-adpf-trabajo-real",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con Rendimiento inteligente activado, el procesador puede bajar su velocidad en los cuadros ligeros: la app le dice al sistema cuánto trabajo tuvo de verdad cada cuadro. Con Ahorro también activado, además le pide preferir el ahorro de energía (Android 15 o más nuevo).",
+    "pt": "Com Desempenho inteligente ativado, o processador pode baixar a velocidade nos quadros leves: o app diz ao sistema quanto trabalho cada quadro teve de verdade. Com Economia também ativada, pede ainda para preferir a economia de energia (Android 15 ou mais novo).",
+    "en": "With Smart performance on, the processor can slow down on light frames: the app tells the system how much work each frame really took. With Battery saver on too, it also asks it to prefer saving power (Android 15 or newer)."
+   },
+   "area": "app"
   },
   {
    "id": "1.7.0-nsmbud-memoria-heaps-prueba",

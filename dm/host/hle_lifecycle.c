@@ -6,6 +6,7 @@
 #include <signal.h>
 #include <unistd.h>
 void hlecount_flush(void); void dm_rec_finish(void);
+int vka_pso_save_wait(int ms) __attribute__((weak));   // 3DECKER-NX: vka_pso.c: the pipeline cache's save at the suspend goes on, on its own thread; absent without the Vulkan replay
 static void shutdown_late(void *unused) { (void)unused; LOG("[RED] graceful exit not done in 1.5 seconds, exiting at once"); _exit(0); }
 static void on_sigterm(void *unused) { (void)unused; dm_host_shutdown("SIGTERM"); }
 void dm_host_shutdown(const char *why) {
@@ -17,6 +18,7 @@ void dm_host_shutdown(const char *why) {
     dm_cheats_exit();                               // a clean exit: no safe mode for the cheats at the next launch (atexit does not run either)
     dm_audio_suspend(1);
     dm_gfx_suspend(1);
+    if (&vka_pso_save_wait) vka_pso_save_wait(1400);   // (shutdown_late ends it at 1.5 s)
     LOG("graceful exit done (%.3f s)", (now_ns() - t0) / 1e9);
     _exit(0);
 }

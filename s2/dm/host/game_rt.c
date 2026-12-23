@@ -142,7 +142,7 @@ static const struct { const char *key; int kind; size_t off; } k_scalar[] = {
     S("TEX_MIP_WRITEBACK", F_INT, tex_mip_writeback), S("TEX_SOFT", F_INT, tex_soft), S("OCCLUSION_SPLIT_PASS", F_INT, occlusion_split_pass),
     S("EVENT_WAIT", F_INT, event_wait), S("GPU_TS_SEGMENT", F_INT, gpu_ts_segment), S("DRAW_BARRIERS_GAME", F_INT, draw_barriers_game),
     S("VCONV_RANGE", F_INT, vconv_range), S("AV1_DAV1D", F_INT, av1_dav1d), S("VIDEO_STOP_FENCES", F_INT, video_stop_fences),
-    S("SWKBD_UTF8", F_INT, swkbd_utf8), S("WARP_SHARED_ORDER", F_INT, warp_shared_order),
+    S("SWKBD_UTF8", F_INT, swkbd_utf8), S("WARP_SHARED_ORDER", F_INT, warp_shared_order), S("GPU_FLOOR_FIXED", F_INT, gpu_floor_fixed),
     S("LOW_RAM_PLACE_PART_MB", F_INT, low_ram_place_part_mb), S("LOW_RAM_IMG_CACHE_MAX_MB", F_INT, low_ram_img_cache_max_mb),
     S("LOW_RAM_APP_POOL_MB", F_INT, low_ram_app_pool_mb), S("ROMFS_SUBST", F_STR, romfs_subst),
     S("NMOD", F_INT, nmod), S("NWINDOW_FN", F_INT, nwindow_fn), S("NSHAPE_TABLE", F_INT, nshape_table), S("NSUBGROUP_ONE_LANE", F_INT, nsubgroup_one_lane),

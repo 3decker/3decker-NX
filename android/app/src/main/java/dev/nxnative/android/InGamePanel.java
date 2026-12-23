@@ -57,6 +57,7 @@ public final class InGamePanel {
         dev.peanuts.launch.PlayTime.stopped(a);   // PEANUTS: the play time and Last run
         dev.peanuts.ingame.Session.save();   // and the session report (the Peanuts tab)
         if (a instanceof GameActivity) ((GameActivity) a).backToFrontend();
+        Native.saved();   // 3DECKER-NX
         android.os.Process.killProcess(android.os.Process.myPid());
     }
 
