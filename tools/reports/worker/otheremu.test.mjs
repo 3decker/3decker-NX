@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { validate, scrubLog, fitLog, issueBody, b64utf8, otherReport, ISSUE_MAX, IMAGE_MAX } from "./otheremu.js";
 
 const REPORT = "format: 1\ncategory: other_emu\nresult: crash\ngame: Mario Kart World\nconsole: Switch 2\nemulator: Cherry Native\ngpu: Mali-G720";
-const JPEG = "/9j/" + "A".repeat(400);
+const JPEG = btoa("\xff\xd8\xff\xe0\0\x04JF\xff\xda\0\x02" + "A".repeat(300) + "\xff\xd9");   // the smallest shape cleanJpeg takes
 const ok = extra => ({ kind: "other_emu", title: "[Other emulator] Mario Kart World · Cherry Native 1.2 · Mali-G720", report: REPORT, what: "", ...extra });
 const plain = s => s, quiet = s => s.replace(/@(?=\w)/g, "@\u200b");
 

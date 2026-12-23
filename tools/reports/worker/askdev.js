@@ -8,7 +8,7 @@
 // posted with POST /followup under REPLY_HEADING. A contact (the web chat's) stays private (KV contact/<number>), as before.
 // Goes beside worker.js in 3decker-NX-reports/worker (written in 3decker-NX's tools/reports/worker; see README.md there).
 
-import { scrubLog, fitLog, ISSUE_MAX } from "./otheremu.js";
+import { scrubLog, fitLog, readJson, ISSUE_MAX } from "./otheremu.js";
 
 export const TOPICS = {
   start: "Primeros pasos / Getting started",
@@ -101,12 +101,11 @@ export function pickAsk(issue, comments) {
 // The route. h: worker.js's helpers {json, overLimit, plain, quiet, reportKey, github, keepContact, contactNote}
 export async function ask(req, env, repo, h) {
   if (req.headers.get("X-3decker-NX") !== "1") return h.json({ error: "forbidden" }, 403);
-  if (Number(req.headers.get("content-length") || 0) > BODY_MAX) return h.json({ error: "too big" }, 413);
-  let d;
-  try { d = await req.json(); } catch { return h.json({ error: "bad json" }, 400); }
-  const v = askFields(d);
+  const got = await readJson(req, BODY_MAX);
+  if (got.error) return h.json({ error: got.error }, got.status);
+  const v = askFields(got.d);
   if (v.error) return h.json({ error: v.error }, v.status);
-  const limited = await h.overLimit(req, env, "ask");
+  const limited = await h.overLimit(req, env, "ask", v.contact ? 3 : 2);
   if (limited) return h.json({ error: "limit", message: limited }, 429);
   if (!env.GITHUB_TOKEN) return h.json({ error: "not set up" }, 503);
   const note = v.contact ? (env.LIMITS ? h.contactNote : "_no guardado / not kept_") : "_ninguno / none_";
