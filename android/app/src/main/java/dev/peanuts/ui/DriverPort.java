@@ -67,6 +67,9 @@ final class DriverPort {
     /** A known bad build's line (GpuDriver.problemText, KnownDrivers), null for none */
     static String problem(Context c, Driver d) { return GpuDriver.problemText(c, d.info); }
 
+    /** 3DECKER-NX: the driver is for another maker's GPU (GpuDriver.otherGpu) */
+    static boolean otherGpu(Context c, Driver d) { return d != null && GpuDriver.otherGpu(c, d.info) != null; }
+
     static String gameRecommendation(Context c, String titleId) { return Prefs.recommendedDriver(c, titleId); }
 
     static String systemChoice() { return GpuDriver.SYSTEM; }

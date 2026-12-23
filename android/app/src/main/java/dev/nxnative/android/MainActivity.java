@@ -1974,6 +1974,19 @@ public final class MainActivity extends Activity {
                     .setNegativeButton("Cancel", null).show();
             return;
         }
+        // 3DECKER-NX: a driver for another maker's GPU (a Turnip on a Mali phone, report #352): the game does not start with it; one tap goes to the phone's own
+        GpuDriver.Info mine = GpuDriver.launchesSystem(this, g.titleId) ? null : GpuDriver.selected(this, g.titleId);
+        if (GpuDriver.otherGpu(this, mine) != null) {
+            new dev.peanuts.ui.Sheet(this).setTitle(GpuDriver.otherGpuTitle()).setMessage(GpuDriver.otherGpuNotice(this, mine))
+                    .setPositiveButton("Use the system driver", (d, w) -> {
+                        if (GpuDriver.choice(this, g.titleId) == null && mine.dir.equals(dirOf(GpuDriver.selected(this)))) GpuDriver.select(this, null);   // the pick for all games: it fits none
+                        else GpuDriver.choice(this, g.titleId, GpuDriver.SYSTEM);
+                        startWithDriver(g);
+                    })
+                    .setNeutralButton("Play anyway", (d, w) -> startWithDriver(g))
+                    .setNegativeButton("Cancel", null).show();
+            return;
+        }
         // A known bad build (KnownDrivers) on this GPU: asked at each start, the player decides
         KnownDrivers.Bad bad = GpuDriver.launchesSystem(this, g.titleId) ? null : GpuDriver.problem(this, GpuDriver.selected(this, g.titleId));
         if (bad != null) {
@@ -1991,6 +2004,8 @@ public final class MainActivity extends Activity {
         startWithDriver(g);
         // PEANUTS end
     }
+
+    private static java.io.File dirOf(GpuDriver.Info i) { return i == null ? null : i.dir; }
 
     /**
      * 3DECKER-NX: a game set to a driver of the player's (Game settings › Driver) while its profile recommends another installed one on this phone

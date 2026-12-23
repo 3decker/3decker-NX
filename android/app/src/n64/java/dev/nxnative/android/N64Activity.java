@@ -110,7 +110,7 @@ public final class N64Activity extends ComponentActivity {
         if (GpuDriver.SYSTEM.equals(pick)) return null;
         if (pick != null) for (GpuDriver.Info i : installed) if (i.dir.getName().equals(pick)) return i;
         GpuDriver.Info def = GpuDriver.selected(this);
-        if (def != null) return def;
+        if (def != null && GpuDriver.otherGpu(this, def) == null) return def;   // the default pick may be for another GPU (a Turnip on a Mali phone)
         if (!adreno) return null;
         for (GpuDriver.Info i : installed) {
             String n = (i.name + " " + i.vendor + " " + i.library).toLowerCase(java.util.Locale.ROOT);
