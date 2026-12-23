@@ -738,7 +738,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         { java.util.function.BiConsumer<Context, List<String>> app = S2Hooks.runEnv; if (app != null) app.accept(this, env); }   // 3DECKER-NX: the app's Settings › GPU clock and Battery saver (Off: DM_VK_GPU_FLOOR=0; Always max: 100 with DM_VK_GPU_FLOOR_AUTO=0; Auto: nothing)
         if (!Prefs.layerBuild(this, id)) env.add("DM_VK_LAYER=0");   // Game settings › Shaders while playing off: no run-time shader layer (the game then needs a library, as before)
         if (Prefs.skipLayersGame(id) && Prefs.skipLayers(this, id)) env.add("DM_VK_SKIP_FS=" + Prefs.skipLayersKeys(id));   // Game settings › Skip hidden layers
-        if (Prefs.fp16(this, id)) { env.add("TU_DEBUG=fp16"); env.add("FD_MESA_DEBUG=fp16"); }   // Game settings › Fast FP16 shader math
+        // Game settings › Fast FP16 shader math, and DM_VK_TU_SYSMEM=1 (a game option, Orbitals'): one TU_DEBUG line, as Turnip gets the last one only. It reads it at the process's
+        // first Vulkan device (the readiness check's), so a setenv in the host comes too late. A TU_DEBUG line of env.txt or the game's settings comes later and wins
+        boolean fp16 = Prefs.fp16(this, id), sysmem = env.contains("DM_VK_TU_SYSMEM=1");
+        if (fp16 || sysmem) env.add("TU_DEBUG=" + (fp16 && sysmem ? "fp16,sysmem" : fp16 ? "fp16" : "sysmem"));
+        if (fp16) env.add("FD_MESA_DEBUG=fp16");
         env.add("DM_VK_PSO_ASYNC=" + (Prefs.psoAsync(this, id) ? 2 : 0));   // Game settings › Background pipelines (an env.txt line of the player's comes later and wins)
         if (Prefs.predictPipelines(this, id)) env.add("DM_VK_PREDICT=1");   // Game settings › Predict unseen pipelines (an owned row: AdvancedSettings.active leaves it out)
         if (Prefs.ramSaver(this, id)) env.add("DM_VK_RAM_SAVER=" + Prefs.ramSaverLevel(this, id));   // Game settings › RAM saver: 1 On (70% of MemTotal for the process, one background compile in play), 2 Strong (also softest textures, fewer pipelines made ahead); env.txt lines win
@@ -1325,7 +1329,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (sceneNote != null) Native.note(sceneNote);
             input = Native.hasInput();
             started = true;
-            hostSetup();
+            hostSetup(); startMemTrimmer();
             Shortcuts.played(this, getIntent().getStringExtra("title_id"), name, game, packDir);
             overlay.setText(fullLog() ? Tx.s(R.string.game_name_starting_log, name, log) : Tx.s(R.string.game_name_starting, bootName));
             ui.postDelayed(this::tail, 500);
@@ -1440,7 +1444,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         input = Native.hasInput();
         started = true;
         controls.setPicture(runStretch, runPictureSize);
-        hostSetup();
+        hostSetup(); startMemTrimmer();
         // The host is still stopped (the screen that went sent onStop; nothing runs before onStart). It stays paused when it was (the in-game panel's Pause, or a return
         // not yet continued), and is paused when pause-on-return is on, as a return from the background is: the overlay shows whenever the host is paused, a tap continues
         int hostPaused = Native.paused();
@@ -1547,6 +1551,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private Runnable lsfgFollow;   // stops Lsfg.follow (frame generation's choices following the screen while the game runs)
 
     @Override protected void onDestroy() {
+        if (memTrimmer != null) { memTrimmer.interrupt(); memTrimmer = null; }
         trackPlayTime(false);
         if (movedToTop) { super.onDestroy(); return; }   // the static GPU lease and the screens' owners may already be the new instance's
         releaseUnstartedGpu();
@@ -1967,7 +1972,43 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!paused) { Native.motionStart(); if (padMotion != null) padMotion.resume(); }   // paused: the sensors stay off (they would wake the host at their rate for a frozen game); unpause starts them
         updatePlayTime();
     }
-    private boolean resumedNow;
+    private volatile boolean resumedNow;
+    private Thread memTrimmer;
+    private int memWarning;   // the worst warning not handed over yet (under memTrimLock)
+    private final Object memTrimLock = new Object();
+    /**
+     * Android's memory warnings to the host (Native.memTrim, DM_VK_MEM_TRIM), off the UI thread. Android 14 and later no longer send RUNNING_LOW and RUNNING_CRITICAL to
+     * apps, so the thread also asks the system every 2 s while the game shows and the host answers warnings: low memory is CRITICAL, under twice its threshold LOW.
+     */
+    private void startMemTrimmer() {
+        if (memTrimmer != null) return;
+        android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        boolean ask = android.os.Build.VERSION.SDK_INT >= 34 && am != null;
+        memTrimmer = new Thread(() -> {
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            try {
+                for (;;) {
+                    int level;
+                    synchronized (memTrimLock) {
+                        if (memWarning == 0) memTrimLock.wait(ask ? 2000 : 0);
+                        level = memWarning; memWarning = 0;
+                    }
+                    if (level == 0 && ask && resumedNow && Native.memTrim(0) == 1) {
+                        am.getMemoryInfo(mi);
+                        level = mi.lowMemory ? TRIM_MEMORY_RUNNING_CRITICAL : mi.availMem < 2 * mi.threshold ? TRIM_MEMORY_RUNNING_LOW : 0;
+                    }
+                    if (level != 0) Native.memTrim(level);
+                }
+            } catch (InterruptedException | UnsatisfiedLinkError e) { /* the screen went, or a host library without it */ }
+        }, "mem-trim");
+        memTrimmer.setDaemon(true);
+        memTrimmer.start();
+    }
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (!started || level < TRIM_MEMORY_RUNNING_LOW || level > TRIM_MEMORY_RUNNING_CRITICAL) return;
+        synchronized (memTrimLock) { memWarning = Math.max(memWarning, level); memTrimLock.notifyAll(); }
+    }
     @Override protected void onPause() {
         trackPlayTime(false);
         resumedNow = false;

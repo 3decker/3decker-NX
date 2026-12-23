@@ -13,9 +13,13 @@ Usage:
   vk_prewarm.py progs <id> <cache>.progs...         the declared programs of phone runs (DM_VK_PREDICT=1 writes <cache>.progs), each once in first-seen order, into the
                                                     profile's dm/games/<id>/vk_progs.bin (replaced; compiled into the host for the boot predictor, vka_predict.h). A file
                                                     of another title or damaged is refused (exit 1); any game build is taken (stage keys the library lacks predict nothing)
+  vk_prewarm.py known <id>                          check the profile's known list dm/games/<id>/vk_known.tsv (below) and show it
+A profile's known list is text: pipelines met in play on another device, shader library keys and Vulkan state only. game.py makes it into vk_known.bin beside the
+profile's other host data, and the host makes those pipelines before the game goes on with DM_VK_PREWARM_KNOWN=1.
 A list of another key layout than the first is refused (exit 1): every list must come from the same host build. After a change to vka_gkey (vka_gkey.h) the profiles'
 seeds no longer load (the host logs a [RED] line; dm/host/tests t_android_pwlist fails): make them again from runs of the new host.
 """
+import re
 import struct
 import sys
 from pathlib import Path
@@ -107,6 +111,72 @@ def progs(title, files):
     return PROGS.pack(PROGS_MAGIC, title.encode('ascii'), b'', len(out), PROGS_REC, fnv(body)) + body
 
 
+# ---- The known list (vk_known.tsv). Format, field names and checks from Alpine 2.0.744's dm/tools/vk_prewarm.py (GPL-3.0-or-later; AlpineBuilds, after Banana Native)
+GKEY_SIZE, GKEY_DYNAMIC, GKEY_LAYOUT = 992, 212, 0x3710792d   # sizeof(vka_gkey), offsetof(vka_gkey, va), vka_pw_layout(): test_vk_prewarm.py compares them with the C header
+_ATT = ('en', 'src', 'dst', 'op', 'srca', 'dsta', 'opa', 'mask')
+STATE_FIELDS = {f'cfmt{i}': (4 * i, 'I') for i in range(8)}
+STATE_FIELDS.update({'dfmt': (32, 'I'), 'sfmt': (36, 'I'), 'vin_u': (52, 'I'), 'vin_s': (56, 'I')})
+STATE_FIELDS.update({f: (40 + i, 'B') for i, f in enumerate(('ncolor', 'samples', 'topo', 'poly_mode', 'depth_clamp', 'a2c', 'logic_en', 'logic_op', 'gl_depth', 'fs_variant',
+                                                             'alpha_func', 'gs_fx'))})
+STATE_FIELDS.update({f'tex_u{i}': (64 + 8 * i, 'Q') for i in range(5)} | {f'tex_s{i}': (104 + 8 * i, 'Q') for i in range(5)})
+STATE_FIELDS.update({f'att{a}.{f}': (144 + 8 * a + i, 'B') for a in range(8) for i, f in enumerate(_ATT)})
+
+
+def known_state(fields):
+    state = bytearray(GKEY_DYNAMIC)   # vertex input dynamic state only (vin_static 0)
+    for field in fields:
+        name, value = field.split('=')
+        offset, fmt = STATE_FIELDS[name]
+        struct.pack_into('<' + fmt, state, offset, int(value))
+    return bytes(state)
+
+
+def known(text, shader_map, name='vk_known.tsv'):
+    """vk_known.tsv's text as a prewarm list's bytes (NXVKPW2), each record once, in the table's order. shader_map: the profile's shader_map.tsv text; a key it lacks, or
+    has as another stage, is an error. The build row is a note of where the list was met: keys name the shader's own code, so another build's list fits where the keys do"""
+    stage_of = {}
+    for line in shader_map.splitlines():
+        row = line.split('\t', 4)
+        if len(row) >= 4 and row[2] in ('vertex', 'pixel', 'geometry', 'compute'):
+            stage_of[row[3]] = row[2]
+    states, records, build = {}, {}, False
+    for i, line in enumerate(text.splitlines(), 1):
+        if not line or line.startswith('#'):
+            continue
+        kind, *args = line.split('\t')
+        try:
+            if kind == 'build' and not build:
+                if len(args) < 2 or not all(re.fullmatch(r'[a-zA-Z0-9_]+=[0-9a-f]{32}', x) for x in args[1:]):
+                    raise ValueError('a build row is a version and module=build ID pairs')
+                build = True
+                continue
+            if kind == 'state' and args[0] not in states:
+                states[args[0]] = known_state(args[1:])
+                continue
+            if kind == 'compute' and len(args) == 1:
+                stages, body = ['compute'], b''
+            elif kind == 'draw' and len(args) in (3, 4):
+                body = states[args.pop(0)]
+                stages = ['vertex', 'pixel', 'geometry'][:len(args)]
+            else:
+                raise ValueError('unknown or malformed row')
+            if [stage_of.get(k) for k in args] != stages:
+                raise ValueError('a shader the profile lacks, or of another stage')
+            keys = [int(k, 16) for k in args] + [0] * (5 - len(args))
+            records[REC.pack(int(kind == 'compute'), 0, 0, 0, len(body), *keys) + body + bytes(-len(body) % 8)] = None
+        except (ValueError, KeyError, IndexError, struct.error) as e:
+            raise Error(f'{name}:{i}: {e}') from e
+    if not build or not records:
+        raise Error(f'{name}: needs a build row and pipelines')
+    return HDR2.pack(MAGIC2, GKEY_SIZE, len(records), GKEY_LAYOUT, 0) + b''.join(records)
+
+
+def known_of(folder):
+    """The known list's bytes of a profile folder, b'' without one"""
+    p = Path(folder) / 'vk_known.tsv'
+    return known(p.read_text(encoding='utf-8'), (Path(folder) / 'shader_map.tsv').read_text(encoding='utf-8'), str(p)) if p.is_file() else b''
+
+
 def show(name, data):
     gsz, layout, recs = parse(data, name)
     by = {}
@@ -134,6 +204,11 @@ def main(argv):
             g = game.load(a[1]); out = g.dir / game.PROGS; data = progs(g.id, [(p, Path(p).read_bytes()) for p in a[2:]])
             tmp = out.with_name(out.name + '.tmp'); tmp.write_bytes(data); tmp.replace(out)
             print(f'{out}: {(len(data) - PROGS.size) // PROGS_REC} declared programs from {len(a) - 2} file(s), {len(data)} bytes')
+        elif len(a) == 2 and a[0] == 'known':
+            sys.path.insert(0, str(REPO / 'dm/games')); import game
+            p = game.load(a[1]).dir / 'vk_known.tsv'; data = known_of(p.parent)
+            if not data: raise Error(f'{p}: no such list')
+            print(show(str(p), data))
         else:
             print(__doc__, file=sys.stderr); return 1
     except (Error, OSError) as e:

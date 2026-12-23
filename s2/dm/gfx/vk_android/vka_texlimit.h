@@ -118,6 +118,24 @@ static inline int vktl_saver_candidate(uint64_t keep_frames, uint64_t cur_frame,
     uint64_t keep = recurs && keep_frames < VKTL_SHIELD_WINDOW ? VKTL_SHIELD_WINDOW : keep_frames;
     return bytes && !holds && !gpu_owned && !is_video && !vktl_skip_keep(keep, cur_frame, last_frame);
 }
+// Whether a GPU-written image is orphaned (DM_VK_IMG_DEAD; the Switch 1 engine's vktl_dead_kind 1): unused for VKTL_GPU_FRAMES frames, its GPU work done, nothing but its one
+// serial's map entry holds it (refs 1, mapped), the object that texture was initialized in holds another one now, and no live texture pool slot names it (a game may copy the
+// object, register the copy and reuse the first). The other kind there, superseded, is DM_VK_IMG_SUPERSEDE here, which asks for a GPU write over the storage, not only a use
+static inline int vktl_orphan(uint64_t cur, uint64_t last_frame, int gpu_owned, int busy, int fence_pending, int refs, int mapped, int owner_gone, int registered) {
+    if (!gpu_owned || busy || fence_pending || refs != 1 || !mapped || !last_frame || cur <= last_frame || cur - last_frame < (uint64_t)VKTL_GPU_FRAMES) return 0;
+    return owner_gone && !registered;
+}
+// Under an Android memory warning (vka_mem_trim_active, DM_VK_MEM_TRIM) the prune's target comes down to what was used in the last `window` frames (DM_VK_MEM_TRIM_FRAMES,
+// default 90) plus 64 MiB, never under VKTL_FLOOR, and only uploadable images unused for longer go (vktl_saver_candidate): with a window of 8 frames Alpine saw a game that
+// streams its textures evict and make its own scene again for as long as the warning held. Window and rules adapted from Alpine 2.0.744
+enum { VKTL_TRIM_FRAMES = 90 };
+static inline uint64_t vktl_trim_window(int env) { return env <= 0 ? (uint64_t)VKTL_TRIM_FRAMES : env < VKTL_WS_FRAMES ? (uint64_t)VKTL_WS_FRAMES : (uint64_t)env; }
+static inline uint64_t vktl_trim_floor(uint64_t used) { return used + 64 * VKTL_MIB > VKTL_FLOOR ? used + 64 * VKTL_MIB : VKTL_FLOOR; }
+// 1 = the warning is a false one: MemAvailable at least min_avail, swap under 75 % used and memory pressure (some avg10) under 5 % (psi < 0: not known, not held against it)
+static inline int vktl_trim_ignore(uint64_t mem_avail, uint64_t min_avail, uint64_t swap_total, uint64_t swap_free, double psi_some10) {
+    if (!min_avail || !mem_avail || mem_avail < min_avail || psi_some10 >= 5.0) return 0;
+    return !(swap_total && swap_free <= swap_total && swap_total - swap_free > swap_total - swap_total / 4);
+}
 // Images the saver evicted that come back (vka_tex.c saver_recurs, g_saver_gone). With a short keep (DM_VK_RAM_SAVER_KEEP_FRAMES 60-90) the saver evicted textures the scene reads every few
 // seconds, and each came back with fresh memory and a new upload: Ocarina of Time's route (Strong, 2026-12-09) made 6,168 large images again, 70 GB, and frames of 100 ms or more
 // went from 80 to 267. The cost is about 0.3 ms per MB (memory 0.18, upload 0.1) wherever the memory comes from, so the only fix is not evicting what comes back.

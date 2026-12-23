@@ -52,8 +52,8 @@ struct dm_rt {
     int has_nvn_api, nvn_api_major, nvn_api_minor;   // DM_GAME_NVN_API_MAJOR / _MINOR are defined only for a profile with device_api
     // The profile's binary files, a named host's embedded data (android/host/CMakeLists.txt): vk_prewarm.bin, vk_progs.bin (vk_prewarm_seed.h), shader_edits.bin and
     // shader_edits_optional.bin (vka_shlib.c, NX_PROFILE_EDITS). NULL / 0: the profile has none
-    const unsigned char *prewarm_seed, *progs_seed, *edits, *edits_optional;
-    size_t prewarm_seed_len, progs_seed_len, edits_len, edits_optional_len;
+    const unsigned char *prewarm_seed, *progs_seed, *edits, *edits_optional, *known;   // known: vk_known.bin (game.py known_list; DM_VK_PREWARM_KNOWN)
+    size_t prewarm_seed_len, progs_seed_len, edits_len, edits_optional_len, known_len;
 };
 extern struct dm_rt dm_rt;
 

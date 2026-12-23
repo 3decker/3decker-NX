@@ -256,3 +256,10 @@ option	DM_MEM_KEEP_MB	Limit background read-ahead	Limits file-backed pool read-a
 option	DM_VK_UNPLACE_ASYNC	Release memory pools in background	Returns freed graphics memory on a worker to reduce hitches (Turnip)	restart
 # Any driver on this GPU. Measurements in the game notes (AYN Thor; README.md "Asterwake on Adreno 740")
 recommend	gpu.vendor=0x5143,gpu.device=0x43050a01	option.DM_VK_PROFILE_EDITS=on	option.DM_VK_MESH_PAYLOAD_DIRECT=on	option.DM_QOS_MAP=on	option.DM_VK_IMG_PARK=on
+
+# Known pipelines made before a first start (vk_known.tsv, from Alpine 2.0.744, GPL; DM_VK_PREWARM_KNOWN). Off by default: that start takes minutes longer. Not yet run on a phone here
+option	DM_VK_PREWARM_KNOWN	Build known shaders first	Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	restart
+
+# Memory on phones of 8-12 GB (vka_mem_trim, parts_grow; the ideas are Alpine 2.0.744's). Off by default, not yet run on a phone here
+option	DM_VK_MEM_TRIM	Free memory when Android warns	When Android says memory is running out, the game pauses its background shader work and drops textures it has not used lately, so the system is less likely to close it. For phones with 8 to 12 GB. Untested	restart
+option	DM_VK_PLACE_GROW	Load terrain in one piece	New areas need less memory while they load. Only has an effect with RAM saver on Strong. Untested	restart

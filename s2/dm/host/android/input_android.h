@@ -95,6 +95,9 @@ NXHOST_API int nxhost_paused(void);
 NXHOST_API void nxhost_audio_interrupt(bool on);
 // The audio device changed (AudioDeviceCallback: headphones in or out); the streams are opened again on the new route. The host also notices a disconnected stream by itself
 NXHOST_API void nxhost_audio_route_changed(void);
+// Android's memory warning (GameActivity: onTrimMemory's levels, or the system's own state where Android sends none): the replay gives back what it can (vka_mem_trim) and the
+// allocator its free pages. 1 = the host answers warnings (DM_VK_MEM_TRIM), 0 = not. Level 0 only asks. Any thread but the UI's: it reads /proc and may take milliseconds
+NXHOST_API int nxhost_mem_trim(int level);
 // The app's volume (0 muted to 1 full) on every output, live from the in-game panel's slider (hle_audio.c dm_audio_set_volume); DM_AUDIO_VOLUME sets it at start
 NXHOST_API void nxhost_audio_volume(float gain);
 // ---- Frame rate cap (the in-game panel) ----

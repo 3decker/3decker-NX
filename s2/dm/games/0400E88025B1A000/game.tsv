@@ -50,3 +50,6 @@ sys_resource	0x1000000
 # every shader is a member of /data.zip
 shader_groups	/data.zip=shader
 shader_note	Star Fox shaders
+
+# Known pipelines made before a first start (vk_known.tsv, from Alpine 2.0.744, GPL; DM_VK_PREWARM_KNOWN). Off by default: that start takes minutes longer. Not yet run on a phone here
+option	DM_VK_PREWARM_KNOWN	Build known shaders first	Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	restart

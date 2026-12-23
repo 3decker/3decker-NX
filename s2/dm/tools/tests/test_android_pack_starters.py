@@ -20,8 +20,8 @@ class PackStarter(unittest.TestCase):
 #include <stdatomic.h>
 #include <pthread.h>
 #include <dirent.h>
-static int enabled = 1;
-#define VKA_ENV(key, value) (!strcmp(key,"DM_VK_PREWARM_SEED") ? enabled : (value))
+static int enabled = 1, known_on;
+#define VKA_ENV(key, value) (!strcmp(key,"DM_VK_PREWARM_SEED") ? enabled : !strcmp(key,"DM_VK_PREWARM_KNOWN") ? known_on : (value))
 #define VLOG(...) ((void)0)
 #define VLOGQ(g, ...) ((void)0)
 #define LOGQ(g, ...) ((void)0)
@@ -30,6 +30,8 @@ static int enabled = 1;
 static char g_pw_path[] = "./vk_pipelines-local.keys", g_pc_path[] = "driver", g_pw_shared[] = "./vk_pipelines.keys";
 static const size_t dm_vk_prewarm_seed_len;
 static const unsigned char dm_vk_prewarm_seed[1];
+static size_t dm_vk_known_len;
+static unsigned char dm_vk_known[4096];
 static const char *dm_module_dir(void) { return "."; }
 // pw_cost_load also feeds the pipeline libraries made ahead (tested in dm/host/tests/t_android_libsahead.c): off here
 static struct { int qcom_old, vin_dyn; } V;
@@ -66,7 +68,8 @@ static void gfx_list(const char *path, uint64_t key) {   // one vertex pipeline 
 int main(int argc, char **argv) {
     assert(argc == 2);
     int mode = atoi(argv[1]);  // fresh, local overlap, disabled, incorrect layout, another driver's list of the game, its vertex pipeline of the other vertex input
-    // mode (not taken) and of this one (taken, not saved), no DM_TEMP (the folder may hold other games' lists: none taken)
+    // mode (not taken) and of this one (taken, not saved), no DM_TEMP (the folder may hold other games' lists: none taken),
+    // the profile's known list with its switch off (8: not taken) and on (9: its new key made ahead, not saved)
     if (mode != 7) setenv("DM_TEMP", ".", 1); else unsetenv("DM_TEMP");
     V.vin_dyn = mode == 6;
     if (mode == 5 || mode == 6) gfx_list("vk_pipelines-other.keys", 13);
@@ -74,9 +77,15 @@ int main(int argc, char **argv) {
     if (mode != 0) list(g_pw_path, local, 2, 0);
     if (mode == 2) enabled = 0;
     list("vk_prewarm.keys", pack, 3, mode == 3);
+    if (mode >= 8) {
+        static const uint64_t known[] = {4, 21};
+        list("known", known, 2, 0);
+        FILE *f = fopen("known", "rb"); assert(f); dm_vk_known_len = fread(dm_vk_known, 1, sizeof dm_vk_known, f); fclose(f);
+        known_on = mode == 9;
+    }
     pw_load();
     if (mode == 2 || mode == 3) { assert(g_pw_load_n == 2); return 0; }
-    assert(g_pw_load_n == (mode == 0 ? 3 : mode == 4 || mode == 6 ? 5 : 4));
+    assert(g_pw_load_n == (mode == 0 ? 3 : mode == 4 || mode == 6 || mode == 9 ? 5 : 4));
     const pwrec *rr = (pwrec *)g_pw_load;
     assert(rr[0].key[0] == (mode == 0 ? 3 : 7));
     assert(pw_save() == 0);   // speculative records do not replace the user's list
@@ -98,7 +107,7 @@ int main(int argc, char **argv) {
             exe = root / 'pw'
             subprocess.run(['cc', '-std=gnu11', '-I', VK, '-x', 'c', '-', '-pthread', '-o', exe],
                            input=fixture, text=True, check=True)
-            for case in range(8):
+            for case in range(10):
                 folder = root / str(case)
                 folder.mkdir()
                 subprocess.run([exe, str(case)], cwd=folder, check=True)

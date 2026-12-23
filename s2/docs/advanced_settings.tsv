@@ -45,6 +45,7 @@ DM_CHEATS_ON	developer	Packing			text			both
 DM_CHEATS_WINDOW	internal	Packing			text			both						Mac or iOS only	
 DM_CODEC_PICTURE_TRACE	developer	Diagnostics			text			both							
 DM_CODEC_STATS	developer	Diagnostics			text			both							
+DM_CODEC_STOP_FENCES	developer	Game			text			both							
 DM_CODEC_THREAD	developer	Performance			text			both							
 DM_COOP	developer	Game			text			both							
 DM_COOP_INTERNET	developer	Game			text			both							
@@ -476,6 +477,7 @@ DM_SPLIT_TARGETED	developer	Packing			text			both
 DM_STALL_DUMP	developer	Diagnostics			text			both							
 DM_STEADY_LEGACY	developer	Game			text			both							
 DM_SVC	developer	Diagnostics			text			both							
+DM_SWKBD_UTF8	developer	Game			text			both							
 DM_SYMCHECK	developer	Diagnostics			text			both							
 DM_TBUF_ALIGN	internal	Diagnostics			text			both						Mac or iOS only	
 DM_TEAM_ID	developer	Game			text			both							
@@ -634,10 +636,13 @@ DM_VK_GPUPROF_SPLIT	developer	Diagnostics			text			both
 DM_VK_GPU_FLOOR	developer	Graphics			text			both							
 DM_VK_GPU_FLOOR_ADPF	developer	Graphics			text			both							
 DM_VK_GPU_FLOOR_AUTO	developer	Graphics			text			both							
+DM_VK_GPU_FLOOR_BEAT	developer	Graphics			text			both							
+DM_VK_GPU_FLOOR_BEAT_MS	developer	Graphics			text			both							
 DM_VK_GPU_FLOOR_HI	developer	Graphics			text			both							
 DM_VK_GPU_FLOOR_KGSL	developer	Graphics			text			both							
 DM_VK_GPU_FLOOR_LO	developer	Graphics			text			both							
 DM_VK_GPU_FLOOR_LOG	developer	Diagnostics			text			both							
+DM_VK_GPU_FLOOR_OVER	developer	Graphics			text			both							
 DM_VK_GPU_FLOOR_PERIOD	developer	Graphics			text			both							
 DM_VK_GPU_TAKEOVER_RELOAD	developer	Diagnostics			text			both							
 DM_VK_GRID_TRACE	developer	Diagnostics			text			both							
@@ -677,6 +682,7 @@ DM_VK_IMGMEM_FIT	developer	Memory			text			both
 DM_VK_IMGMEM_SPLIT	developer	Memory			text			both							
 DM_VK_IMG_AGE	developer	Memory			text			both							
 DM_VK_IMG_ANON	developer	Memory			text			both							
+DM_VK_IMG_DEAD	developer	Memory			text			both							
 DM_VK_IMG_DEFICIT	developer	Memory			text			both							
 DM_VK_IMG_DIAG	developer	Diagnostics			text			both							
 DM_VK_IMG_DRAIN_MB	developer	Memory			text			both							
@@ -749,6 +755,9 @@ DM_VK_MEMU_PRODUCERS	developer	Performance			text			both
 DM_VK_MEMU_SINK	developer	Performance			text			both							
 DM_VK_MEMU_TASK_GUARD	developer	Performance			text			both							
 DM_VK_MEM_LOCK_WHOLE	developer	Diagnostics			text			both							
+DM_VK_MEM_TRIM	developer	Memory			text			both							
+DM_VK_MEM_TRIM_AVAIL_MB	developer	Memory			text			both							
+DM_VK_MEM_TRIM_FRAMES	developer	Memory			text			both							
 DM_VK_MESH	developer	Graphics			text		On; off with Qualcomm's driver, where mesh draws go through compute	both							
 DM_VK_MESH_EMU	developer	Graphics			text			both							
 DM_VK_MESH_EMU_BAR	developer	Graphics			text			both							
@@ -811,6 +820,7 @@ DM_VK_PICTURE_SIZE	developer	Graphics			text			both
 DM_VK_PLACED	developer	Diagnostics			text			both							
 DM_VK_PLACED_PROBE	developer	Graphics			text			both							
 DM_VK_PLACE_GRANULE_MB	developer	Diagnostics			text			both							
+DM_VK_PLACE_GROW	developer	Diagnostics			text			both							
 DM_VK_PLACE_JOIN_MB	developer	Diagnostics			text			both							
 DM_VK_PLACE_LAZY	developer	Graphics			text			both							
 DM_VK_PLACE_PART_MB	developer	Diagnostics			text			both							
@@ -852,6 +862,7 @@ DM_VK_PREWARM	developer	Graphics			text		4 threads; 0 (off) with Qualcomm's driv
 DM_VK_PREWARM_FILE	developer	Diagnostics			text			both							
 DM_VK_PREWARM_HEAVY_MS	developer	Graphics			text			both							
 DM_VK_PREWARM_KEEP	developer	Graphics			text			both							
+DM_VK_PREWARM_KNOWN	developer	Graphics			text			both							
 DM_VK_PREWARM_MAX	developer	Graphics			text			both							
 DM_VK_PREWARM_MEM_MB	developer	Memory			text			both							
 DM_VK_PREWARM_OVERLAP	developer	Graphics			text			both							
@@ -978,6 +989,7 @@ DM_VK_TL_POLL	developer	Diagnostics			text			both
 DM_VK_TSCAL	developer	Diagnostics			text			both							
 DM_VK_TS_LOG	developer	Diagnostics			text			both							
 DM_VK_TS_TICK	developer	Graphics			text			both							
+DM_VK_TU_SYSMEM	internal	Graphics			text			both						the launcher reads a game option only	
 DM_VK_TU_UBWC_HINT	developer	Graphics			text			both							
 DM_VK_UBWC	developer	Graphics			text			both							
 DM_VK_UBWC_RAWVIEW	developer	Graphics			text			both							
@@ -1001,6 +1013,7 @@ DM_VK_VEGETATION	advanced	Graphics	Full vegetation		toggle			game		Game settings
 DM_VK_VIEW_LEARN	developer	Graphics			text			both							
 DM_VK_VIN_DYN	developer	Graphics			text		On where the device has it; off with Qualcomm's driver before 512.800	both							
 DM_VK_VIN_SKIP	developer	Graphics			text			both							
+DM_VK_WARP_SHARED	developer	Graphics			text			both							
 DM_VK_WB_FOLLOW	developer	Graphics			text			both							
 DM_VK_WORKER	developer	Graphics			text			both							
 DM_VK_WORKER_FRAMES	developer	Memory			text			both							

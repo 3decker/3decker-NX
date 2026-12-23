@@ -23,6 +23,11 @@ them from nxnative (https://github.com/seedds/nxnative, MIT, Copyright seedds an
 of Zelda: Tears of the Kingdom - Nintendo Switch 2 Edition (0400F2C0115B6001) from BananaNative (MIT, notice below);
 each profile's README.md names its source. The Switch 2 launcher's handling of profiles without shader tables
 (ShaderLibs.adoptSplitTables) follows Cherry Native 349/350
+Known pipeline lists of four Switch 2 profiles (s2/dm/games/{0400486024DEC000,040074A01BF12000,0400C3F00006E000,0400E88025B1A000}/vk_known.tsv)
+and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 2.0.744 (https://github.com/AlpineBuilds/alpine-releases),
+GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors
+The Switch 2 engine's growing of just-placed memory pool parts (DM_VK_PLACE_GROW) and its answer to Android's memory warnings
+(DM_VK_MEM_TRIM), in s2/dm/gfx/vk_android: adapted from Alpine 2.0.744 (GPL-3.0-or-later)
 Turnip, Mesa's Vulkan driver for Adreno GPUs (https://gitlab.freedesktop.org/mesa/mesa), MIT, Copyright the Mesa
 authors: 3decker-NX Legacy carries Turnip 27.0.0-R2 (StevenMXZ/Adreno-Tools-Drivers release v39, Turnip_v27.0.0-R2.zip,
 SHA-256 8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781); the Switch 2 engine carries its own builds

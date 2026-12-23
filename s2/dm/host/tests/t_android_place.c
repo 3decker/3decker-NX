@@ -133,6 +133,16 @@ int main(void) {
       CHECK(cov == want, "placed %llu MiB, the granules touched %llu MiB", (unsigned long long)(cov / MIB), (unsigned long long)(want / MIB));
       printf("t_android_place: model: %d asks, %d across parts, all joined; %d segments, %llu MiB placed\n", nask, nstraddle, g_n, (unsigned long long)(cov / MIB)); }
 
+    // Growing parts (DM_VK_PLACE_GROW): Ocarina of Time's terrain pool: 64 bytes, then 40 MiB across the first granule's end, then the rest
+    { const uint64_t g = 16 * MIB, pm = 0x41479fb000ull, ps = 200 * MIB; uint64_t lo, hi, alo, ahi;
+      CHECK(!vkp_grow_ok(0, 1, 1, 7, 7) && !vkp_grow_ok(1, 0, 1, 7, 7) && !vkp_grow_ok(1, 1, 0, 7, 7) && !vkp_grow_ok(1, 1, 1, 7, 8) && vkp_grow_ok(1, 1, 1, 7, 7), "only on, with the worker, with a part, and nothing submitted since");
+      CHECK(vkp_part(pm, ps, pm + 64, pm + 40 * MIB, g, &alo, &ahi) == 1 && alo == pm && ahi == pm + 48 * MIB, "the second ask's granules");
+      lo = alo; hi = ahi; CHECK(vkp_grow(pm, ps, pm, pm + g, alo, ahi, &lo, &hi) == 1 && lo == pm && hi == pm + 48 * MIB, "it holds the first part");
+      CHECK(vkp_part(pm, ps, pm + 40 * MIB, pm + ps, g, &alo, &ahi) == 1 && alo == pm + 32 * MIB, "the third ask starts in the second part");
+      lo = alo; hi = ahi; CHECK(vkp_grow(pm, ps, pm, pm + 48 * MIB, alo, ahi, &lo, &hi) == 1 && lo == pm && hi == pm + ps, "grown over the whole second part");
+      lo = alo; hi = ahi; CHECK(!vkp_grow(pm, ps, pm, pm + 32 * MIB, alo, ahi, &lo, &hi) && lo == alo && hi == ahi, "a part that only touches the ask's start is left");
+      lo = alo; hi = ahi; CHECK(vkp_grow(pm, ps, pm - 0x3000, pm + 48 * MIB, alo, ahi, &lo, &hi) == 1 && lo == pm, "a part aligned outward is clipped to the pool"); }
+
     if (fails) { printf("t_android_place: %d FAILED\n", fails); return 1; }
     printf("t_android_place: ok\n");
     return 0;

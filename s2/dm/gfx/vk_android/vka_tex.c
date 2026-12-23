@@ -3397,6 +3397,34 @@ static void img_overwritten_out(uint64_t cur) {
         img_evict_(im, !rd, RC_OVERWRITE);
     }
 }
+// DM_VK_IMG_DEAD=1 (live, off): every 60 frames the GPU-written images no texture object holds any more go (vktl_orphan): a game that initializes a texture object again without
+// finalizing it left the old one's image live for good, as no prune takes a GPU-written image outside memory pressure. From the Switch 1 engine (Cult of the Lamb's
+// dynamic-resolution targets, issue #1499). Destroyed after its last fence, as any eviction (unref_locked)
+static nvn_hmap g_tex_own; static int tex_obj_holds(uintptr_t obj, uint64_t serial);
+static void img_orphans_out(uint64_t cur) {
+    enum { EVERY = 60, MOST = 64 };
+    static uint64_t last;
+    if (cur - last < EVERY || !VKA_ENV("DM_VK_IMG_DEAD", 0) || VKA_ENV("DM_VK_EAGER_TEX", 0)) return;
+    last = cur;
+    vka_img *c[MOST]; int nc = 0; uint64_t done = vka_done(), bytes = 0;
+    for (int i = 0; i < g_nlive && nc < MOST; i++) {
+        vka_img *im = g_live[i];
+        int busy = im->holds || im->nkids || im->par || im->is_video || im->rs || im->wb_pending || im->mode == ST_SPARSE, pend = im->last_fence && done < im->last_fence;
+        if (!vktl_orphan(cur, im->last_frame, im->gpu_owned, busy, pend, im->refs, 1, 1, 0)) continue;   // (the cheap part first)
+        smap_ent *e = map_get(im->serial); if (!e || e->im != im) continue;
+        const void *own = g_tex_own.klen ? nvn_hm_get(&g_tex_own, &im->serial) : NULL; if (!own || tex_obj_holds((uintptr_t)own, im->serial)) continue;
+        int reg = 0;
+        for (int id = 1; id < g_ntreg && !reg; id++) {
+            const treg_ent *te = &g_treg[id];
+            reg = te->t.serial == im->serial && !(te->t.pool && te->pgen && nvn_pool_live(te->t.pool, NULL, NULL) != te->pgen);
+        }
+        if (vktl_orphan(cur, im->last_frame, im->gpu_owned, busy, pend, im->refs, 1, 1, reg)) { c[nc++] = im; bytes += im->bytes; }
+    }
+    if (!nc) return;
+    for (int k = 0; k < nc; k++) img_evict_(c[k], 1, RC_OVERWRITE);   // (collected first: an eviction changes g_live)
+    static _Atomic int n;
+    if (atomic_fetch_add(&n, 1) < 64) VLOG("GPU-written images no texture object holds any more: %d let go, %.1f MiB; %d live, %.0f MiB of images (DM_VK_IMG_DEAD)", nc, bytes / 1048576.0, g_nlive, g_img_bytes / 1048576.0);
+}
 static VkResult image_create_view(const vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags asp, uint32_t level, uint32_t nlevels,
                                   uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz, VkImageView *out) {
     // A view in a format without storage use (an sRGB twin, or the image's own format when its storage use comes through a listed format: EXTENDED_USAGE, img_create)
@@ -3739,9 +3767,11 @@ static void vka_tex_prune_locked(void) {
     // Spares go at once under pressure, and while Strong is out of RAM: MemAvailable can be under its reserve with PSI under the pressed threshold (e8zb, 2026-12-11: 9 small
     // spares, 87 MiB, held into the last area load, where Strong ran out of RAM at 187 MiB). Each prune frees what came back since the last, so an image evicted for a new one
     // still hands its memory on within the frame
-    vka_imem_spare_tick(g_psi.pressed || g_img_tight);
+    int trim = vka_mem_trim_active();
+    vka_imem_spare_tick(g_psi.pressed || g_img_tight || trim);
     img_age_out(cur_frame);
     img_overwritten_out(cur_frame);
+    img_orphans_out(cur_frame);
     int pressed = g_psi.pressed;
     uint64_t total_bytes = g_img_bytes + vka_imem_zbytes();
     // DM_VK_PRUNE_MS=<ms> (0, the default: all at once): the most replay-thread time a frame gives to evictions. A prune takes the cache from its limit down a sixteenth,
@@ -3759,6 +3789,22 @@ static void vka_tex_prune_locked(void) {
     uint64_t room_target = vklr_room_target(total_bytes, g_room, room_floor);
     int room_due = g_room && g_img_base_lim && room_target < total_bytes && room_dry != cur_frame;
     g_room = 0;
+    // An Android memory warning (vka_mem_trim) reclaims the same way, uploadable images only and those the GPU is done with, down to what the last DM_VK_MEM_TRIM_FRAMES frames used
+    uint64_t room_win = VKTL_WS_FRAMES;
+    if (trim && !room_due && room_dry != cur_frame) {
+        static uint64_t used, used_frame, win;
+        if (used_frame != cur_frame) {
+            used_frame = cur_frame; used = 0; win = vktl_trim_window(VKA_ENV("DM_VK_MEM_TRIM_FRAMES", 90));
+            for (int i = 0; i < g_nlive; i++) if (g_live[i]->gpu_owned || g_live[i]->holds || vktl_skip_keep(win, cur_frame, g_live[i]->last_frame)) used += g_live[i]->bytes;   // (what cannot go counts as used)
+            used += vka_imem_zbytes();
+        }
+        uint64_t fl = vktl_trim_floor(used);
+        if (fl < total_bytes) {
+            static uint64_t logged; uint64_t t = now_ns();
+            if (!logged || t - logged > 5000000000ull) { logged = t; VLOG("image cache: Android memory warning: %.0f MiB of images, down to %.0f MiB (used in the last %llu frames or not to be made again)", total_bytes / 1048576.0, fl / 1048576.0, (unsigned long long)win); }
+            room_target = room_floor = fl; room_win = win; room_due = 1;
+        }
+    }
     uint64_t saver_keep = g_img_saver.keep, saver_limit = 0, saver_target = 0;
     if (g_img_saver.cap) {
         saver_limit = vktl_saver_live_limit(g_img_saver.cap, vka_imem_slack() + vka_imem_spare_bytes(), saver_keep);
@@ -3819,7 +3865,7 @@ static void vka_tex_prune_locked(void) {
         int base = !once && base_due && !vktl_skip_ws(&cfg, pinned, cur_frame, im->last_frame) && !vktl_skip_keep(g_img_keep_fr, cur_frame, im->last_frame);
         // Apart from these keeps only uploadable images can go to meet the process budget. The ordinary prune keeps its own eligibility and target.
         int saver = saver_due && vktl_saver_candidate((uint64_t)g_img_saver.keep_frames, cur_frame, im->last_frame, im->bytes, im->holds, im->gpu_owned && !once, im->is_video, im->saver_recurs);
-        int room = room_due && vktl_saver_candidate(VKTL_WS_FRAMES, cur_frame, im->last_frame, im->bytes, im->holds, im->gpu_owned, im->is_video, im->saver_recurs);
+        int room = room_due && vktl_saver_candidate(room_win, cur_frame, im->last_frame, im->bytes, im->holds, im->gpu_owned, im->is_video, im->saver_recurs);
         if (!base && !saver && !room) {   // (an image past the saver's own window that it still refuses is GPU-written or in use: vktl_saver_candidate)
             uint64_t sk = im->saver_recurs && (uint64_t)g_img_saver.keep_frames < VKTL_SHIELD_WINDOW ? VKTL_SHIELD_WINDOW : (uint64_t)g_img_saver.keep_frames;
             int aged = saver_due && !vktl_skip_keep(sk, cur_frame, im->last_frame);

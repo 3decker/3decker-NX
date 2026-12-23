@@ -227,6 +227,7 @@
     X(DM_VK_IMG_DRAIN_MB,      256, live, tex, "", 0, "=<MiB>: while the image blocks hold more free space than this, the blocks whose every image may be uploaded again are emptied and freed; 0: off") \
     X(DM_VK_IMG_MOVE_MB,        32, live, tex, "", 0, "=<MiB>: the block drain also empties blocks over half free by moving their images in use or GPU-written, with their content, up to that much a pass, when nothing earlier is on the GPU; 0: evictions only") \
     X(DM_VK_IMG_DEFICIT,         -1, live, tex, "", 0, "1: under the reserve, half of what MemAvailable lacks comes off the texture cache's limit at each update (never under the working set); 0 off; default -1: on while file-backed pools are counted out") \
+    X(DM_VK_IMG_DEAD,            0, live, tex, "", 0, "1: every 60 frames GPU-written images unused for 120 frames that no texture object or live pool slot holds any more go") \
     X(DM_VK_IMG_DIAG,            0.0, live, tex, "", 0, "=<s>: the image cache pressure line every s seconds: the cache's limit, its images and working set,...") \
     X(DM_VK_IMG_FB_AVAIL,        1, live, tex, "", 0, "0: the file-backed pools' bytes count as free memory in the texture cache's RAM rule, as before (default 1: counted out of MemAvailable once at least the reserve)") \
     X(DM_VK_IMG_IDLE_PACK,       1, live, tex, "", 0, "0: disable moving one sparse image block into existing space between loads with RAM saver Strong") \
@@ -290,6 +291,9 @@
     X(DM_VK_MEMU_PRODUCERS,     1, live, shader, "", 0, "Skip distribution, mesh work and draws missing a required dispatch. 0 restores the previous recording path.") \
     X(DM_VK_MEMU_TASK_GUARD,     1, restart, shader, "", 0, "0: restore speculative arena reads for comparison. 1: read only allocated task offsets and payload words.") \
     X(DM_VK_MEM_LOCK_WHOLE,      0, restart, mem, "", 0, "1: a memory pool placement holds the segment table's write lock for its whole duration, as before 2026-11-03...") \
+    X(DM_VK_MEM_TRIM,            0, live, mem, "", 0, "1: on Android's memory warnings speculative compiles and cache saves wait 10-20 s and the texture cache gives back what was not used lately") \
+    X(DM_VK_MEM_TRIM_AVAIL_MB,   2048, live, mem, "", 0, "=<MiB>: with DM_VK_MEM_TRIM, a warning is ignored while this much is available, swap is under 75 % used and pressure is calm; 0: none ignored") \
+    X(DM_VK_MEM_TRIM_FRAMES,     90, live, mem, "", 0, "=<n>: with DM_VK_MEM_TRIM, images used in the last n frames stay (at least 8)") \
     X(DM_VK_MESH,                VKS_AT_USE, restart, shader, "", 0, "0 / 1: 0 leaves VK_EXT_mesh_shader off: NVN2 task and mesh shaders run through compute (DM_VK_MESH_EMU) or...") \
     X(DM_VK_MESH_EMU,            VKS_AT_USE, restart, shader, "", 0, "1 / 0: NVN2 task and mesh draws through compute and a generated vertex shader; 1 on a device with mesh...") \
     X(DM_VK_MESH_EMU_BAR,        1, live, shader, "", 0, "0: stops the mesh draws' look-ahead at every game barrier, as before 2026-11-14; with 1 it goes on past one...") \
@@ -351,6 +355,7 @@
     X(DM_VK_PLACED,              VKS_AT_USE, restart, mem, "", 0, "0: memory pools stay anonymous memory instead of placed Vulkan memory, so the GPU sees none (draws then...") \
     X(DM_VK_PLACED_PROBE,        1, restart, mem, "", 0, "0: on a driver that lists neither VK_EXT_map_memory_placed nor VK_KHR_map_memory2, the readiness check and...") \
     X(DM_VK_PLACE_GRANULE_MB,    16, restart, mem, "", 0, "=<MB>: the part size of a memory pool placed by parts (DM_VK_PLACE_PART_MB): only the parts the GPU is given...") \
+    X(DM_VK_PLACE_GROW,          0, live, mem, "", 0, "1: an ask across parts of a memory pool placed since the last submission makes one part over all of them instead of a join later") \
     X(DM_VK_PLACE_JOIN_MB,       256, restart, mem, "", 0, "=<MB>: the largest run of parts of a memory pool placed by parts that a range given to the GPU lies across,...") \
     X(DM_VK_PLACE_LAZY,          1, restart, mem, "", 0, "0: every memory pool is placed when it is made, instead of when the GPU is first given an address in it...") \
     X(DM_VK_PLACE_PART_MB,       VKS_AT_USE, restart, mem, "", 0, "=<MB>: memory pools of at least this size are placed by parts of DM_VK_PLACE_GRANULE_MB instead of whole...") \
@@ -521,6 +526,7 @@
     X(DM_VK_TSCAL,               0, live, sync, "16", 0, "=<n>: for the next n submissions, one gpu clock: line with the host's times beside the GPU's own (vka_exec.c...") \
     X(DM_VK_TS_LOG,              0, restart, sync, "", 0, "=<n>: logs the first n submissions that carry timestamp reports (ts log lines): the completion time, how many...") \
     X(DM_VK_TS_TICK,             1, live, sync, "", 0, "0: keeps the driver's timestampPeriod. By default the five-window estimate in vka_tstick.h replaces the...") \
+    X(DM_VK_TU_SYSMEM,           VKS_AT_USE, driver, host, "", 0, "(read by the launcher) 1: TU_DEBUG=sysmem for Turnip, render passes drawn straight to memory, not in tiles (a game option)") \
     X(DM_VK_TU_UBWC_HINT,        1, restart, dev, "", 0, "0: Turnip on an Adreno 740 does not get FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=<1|0> from the system...") \
     X(DM_VK_UBWC,                1, live, tex, "", 0, "0: every colour image is MUTABLE_FORMAT without a format list, as before (any view format; no UBWC...") \
     X(DM_VK_UBWC_RAWVIEW,        1, restart, tex, "", 0, "0: no VK_EXT_image_compression_control, no R32 twins of packed formats; images whose view list holds another texel layout stay UBWC") \

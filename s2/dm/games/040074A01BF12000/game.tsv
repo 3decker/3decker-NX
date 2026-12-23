@@ -77,3 +77,6 @@ fastboot_env	DM_KEYS=f1:A~0.1*3000/12 DM_MARK_DRAWS=3000 DM_MARK_KEYS_STOP=1
 # Where DK and his pose live in main build e25c90c1, for DM_POSE_SET / DM_POSE_GET (android/tools/dkpose) and DM_TELEPORT: actor = DK's actor class,
 # pose = his pose's class, pose_writer = a probe just inside his per-frame pose writer (x1 = the pose's position), transform = the physics transform hand-off
 devtools	main=e25c90c1c136638885659fd55bf8a03b actor=0x238d1a8 pose=0x2409050 pose_writer=0x2d92a8 transform=0x34e014
+
+# Known pipelines made before a first start (vk_known.tsv, from Alpine 2.0.744, GPL; DM_VK_PREWARM_KNOWN). Off by default: that start takes minutes longer. Not yet run on a phone here
+option	DM_VK_PREWARM_KNOWN	Build known shaders first	Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	restart

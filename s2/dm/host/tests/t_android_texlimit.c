@@ -403,6 +403,22 @@ int main(void) {
     CHECK(vktl_guard_ws(&fix, 0, 600 * MIB, 128 * MIB, 472 * MIB) && !vktl_guard_ws(&fix, 0, 600 * MIB, 32 * MIB, 472 * MIB), "the guard refuses an image that would leave less than the floor (or the working set)");
     CHECK(!vktl_guard_ws(&fix, 1, 600 * MIB, 128 * MIB, 472 * MIB) && !vktl_guard_ws(&off, 0, 600 * MIB, 128 * MIB, 472 * MIB), "not under a pinned limit, and not with the pressure term off");
     CHECK(vktl_guard_ws(&fix, 0, 2000 * MIB, 128 * MIB, 1900 * MIB) && vktl_keep_bytes(1900 * MIB) == 1900 * MIB, "a working set over the floor is what the guard keeps");
+    // ---- a GPU-written image no texture object holds (DM_VK_IMG_DEAD) ----
+    CHECK(vktl_orphan(500, 380, 1, 0, 0, 1, 1, 1, 0) && !vktl_orphan(499, 380, 1, 0, 0, 1, 1, 1, 0) && !vktl_orphan(500, 0, 1, 0, 0, 1, 1, 1, 0), "after 120 unused frames, never one not used yet");
+    CHECK(!vktl_orphan(500, 380, 0, 0, 0, 1, 1, 1, 0) && !vktl_orphan(500, 380, 1, 1, 0, 1, 1, 1, 0) && !vktl_orphan(500, 380, 1, 0, 1, 1, 1, 1, 0), "not an uploadable, a busy or one the GPU may still use");
+    CHECK(!vktl_orphan(500, 380, 1, 0, 0, 2, 1, 1, 0) && !vktl_orphan(500, 380, 1, 0, 0, 0, 1, 1, 0) && !vktl_orphan(500, 380, 1, 0, 0, 1, 0, 1, 0), "not one another texture shares, a parked one, or one its serial no longer maps");
+    CHECK(!vktl_orphan(500, 380, 1, 0, 0, 1, 1, 0, 0) && !vktl_orphan(500, 380, 1, 0, 0, 1, 1, 1, 1), "not while its object or a live pool slot names it");
+
+    // ---- an Android memory warning (DM_VK_MEM_TRIM): the window, the floor and the warnings ignored ----
+    CHECK(vktl_trim_window(0) == VKTL_TRIM_FRAMES && vktl_trim_window(30) == 30 && vktl_trim_window(2) == VKTL_WS_FRAMES, "the window: the switch, else %d frames, at least the working set's", VKTL_TRIM_FRAMES);
+    CHECK(vktl_trim_floor(144 * VKTL_MIB) == VKTL_FLOOR && vktl_trim_floor(800 * VKTL_MIB) == 864 * VKTL_MIB, "what was used plus 64 MiB, never under 512 MiB");
+    CHECK(!vktl_saver_candidate(90, 100, 10, 1, 0, 0, 0, 0) && vktl_saver_candidate(90, 101, 10, 1, 0, 0, 0, 0), "an image used within the window stays, an older one may go");
+    CHECK(!vktl_saver_candidate(90, 500, 10, 1, 0, 1, 0, 0) && !vktl_saver_candidate(90, 500, 10, 1, 1, 0, 0, 0), "never a GPU-written or a held one");
+    CHECK(vktl_trim_ignore(3800 * VKTL_MIB, 2048 * VKTL_MIB, 3300 * VKTL_MIB, 2500 * VKTL_MIB, 0.5) == 1, "plenty free, little swap, calm: a false warning");
+    CHECK(!vktl_trim_ignore(1500 * VKTL_MIB, 2048 * VKTL_MIB, 3300 * VKTL_MIB, 2500 * VKTL_MIB, 0.5), "little free: heeded");
+    CHECK(!vktl_trim_ignore(3800 * VKTL_MIB, 2048 * VKTL_MIB, 4096 * VKTL_MIB, 900 * VKTL_MIB, 0.5), "swap over three quarters used: heeded");
+    CHECK(!vktl_trim_ignore(3800 * VKTL_MIB, 2048 * VKTL_MIB, 3300 * VKTL_MIB, 2500 * VKTL_MIB, 5.5), "memory pressure: heeded");
+    CHECK(!vktl_trim_ignore(3800 * VKTL_MIB, 0, 3300 * VKTL_MIB, 2500 * VKTL_MIB, 0.5) && !vktl_trim_ignore(0, 2048 * VKTL_MIB, 0, 0, -1), "none ignored at 0, nor when MemAvailable is not known");
     CHECK(vktl_sub(600 * MIB, 600 * MIB) < vktl_keep_bytes(0), "a lone 600 MiB image is the whole cache: evicting it would leave 0, so it stays");
     CHECK(vktl_sub(600 * MIB, 32 * MIB) >= vktl_keep_bytes(0) && vktl_sub(600 * MIB, 128 * MIB) < vktl_keep_bytes(0), "of two images, the one that would cross 512 MiB is the one refused");
 

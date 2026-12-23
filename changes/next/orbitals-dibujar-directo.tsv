@@ -1,0 +1,8 @@
+games	040032B023CA4000
+kind	rendimiento
+status	en prueba
+tier	todas
+source	alpine 2.0.744 (GPL): turnip_env TU_DEBUG=sysmem
+es	Nueva opción «Dibujar directo en la memoria», en los ajustes del juego: puede subir un poco los cuadros por segundo con el driver Turnip. Viene apagada y todavía no la hemos probado en un teléfono.
+pt	Nova opção «Desenhar direto na memória», nos ajustes do jogo: pode aumentar um pouco os quadros por segundo com o driver Turnip. Vem desligada e ainda não a testamos em um celular.
+en	New option «Draw straight to memory», in the game's settings: it may raise the frame rate a little with the Turnip driver. It is off by default and we have not tested it on a phone yet.

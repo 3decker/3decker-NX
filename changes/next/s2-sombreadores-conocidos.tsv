@@ -1,0 +1,8 @@
+games	0400486024DEC000 040074A01BF12000 0400C3F00006E000 0400E88025B1A000
+kind	rendimiento
+status	en prueba
+tier	gama alta
+source	alpine 2.0.744 (GPL): vk_prewarm.tsv
+es	Nueva opción para tener menos tirones en lugares nuevos: «Preparar antes los sombreadores conocidos», en los ajustes del juego. Viene apagada. El primer inicio tarda varios minutos más, una sola vez, y puedes saltarlo. Todavía no la hemos probado en un teléfono.
+pt	Nova opção para ter menos engasgos em lugares novos: «Preparar antes os sombreadores conhecidos», nos ajustes do jogo. Vem desligada. O primeiro início demora vários minutos a mais, uma única vez, e você pode pular. Ainda não a testamos em um celular.
+en	New option for less stutter in new places: «Build known shaders first», in the game's settings. It is off by default. The first start takes several minutes longer, once, and you can skip it. We have not tested it on a phone yet.

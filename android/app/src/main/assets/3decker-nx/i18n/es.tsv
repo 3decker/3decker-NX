@@ -5486,3 +5486,11 @@ This app supports version {} of the game. Add that version. To try this one anyw
 The pack runs version {} and the profile's builds are {}: the player went on past the untested version warnings.	El paquete usa la versión {} y el perfil del juego es para {}: se siguió adelante a pesar de los avisos de versión sin probar.
 The game was started in a version this app was not made for.	El juego se inició en una versión para la que esta app no está hecha.
 This app supports version {} of the game. Add that version, then tap ⋯ › Prepare again.	Esta app admite la versión {} del juego. Agrega esa versión y luego toca ⋯ › Preparar de nuevo.
+Build known shaders first	Preparar antes los sombreadores conocidos
+Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	Antes del primer inicio, prepara los sombreadores que otro teléfono ya necesitó en este juego, para que haya menos tirones en lugares nuevos. Ese inicio tarda varios minutos más, una sola vez, y puedes saltarlo. Mejor con 12 GB de memoria o más. Sin probar
+Free memory when Android warns	Liberar memoria cuando Android avise
+When Android says memory is running out, the game pauses its background shader work and drops textures it has not used lately, so the system is less likely to close it. For phones with 8 to 12 GB. Untested	Cuando Android avisa que queda poca memoria, el juego pausa la preparación de sombreadores en segundo plano y suelta las texturas que no ha usado hace poco, para que sea menos probable que el sistema lo cierre. Para teléfonos con 8 a 12 GB. Sin probar
+Load terrain in one piece	Cargar el terreno de una sola vez
+New areas need less memory while they load. Only has an effect with RAM saver on Strong. Untested	Las zonas nuevas necesitan menos memoria mientras cargan. Solo tiene efecto con el ahorro de RAM en Fuerte. Sin probar
+Draw straight to memory	Dibujar directo en la memoria
+Skips the GPU's tile memory, which can be faster in this game. Turnip driver only. Untested. Restart the game to apply	No usa la memoria de mosaicos de la GPU, lo que puede ser más rápido en este juego. Solo con el driver Turnip. Sin probar. Reinicia el juego para aplicarlo

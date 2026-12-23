@@ -77,6 +77,7 @@ int main(int argc, char **argv) {
 #endif
     ref.prewarm_seed = dm_vk_prewarm_seed_len ? dm_vk_prewarm_seed : NULL; ref.prewarm_seed_len = dm_vk_prewarm_seed_len;
     ref.progs_seed = dm_vk_progs_seed_len ? dm_vk_progs_seed : NULL; ref.progs_seed_len = dm_vk_progs_seed_len;
+    ref.known = dm_vk_known_len ? dm_vk_known : NULL; ref.known_len = dm_vk_known_len;
     slurp(argc > 2 ? argv[2] : NULL, &ref.edits, &ref.edits_len);
     slurp(argc > 3 ? argv[3] : NULL, &ref.edits_optional, &ref.edits_optional_len);
 
