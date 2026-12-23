@@ -2337,6 +2337,27 @@
    }
   },
   {
+   "id": "1.7.1-s2-sombreadores-conocidos",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0400486024DEC000",
+    "040074A01BF12000",
+    "0400C3F00006E000",
+    "0400E88025B1A000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "Nueva opción para tener menos tirones en lugares nuevos: «Preparar antes los sombreadores conocidos», en los ajustes del juego. Viene apagada. El primer inicio tarda varios minutos más, una sola vez, y puedes saltarlo. Todavía no la hemos probado en un teléfono.",
+    "pt": "Nova opção para ter menos engasgos em lugares novos: «Preparar antes os sombreadores conhecidos», nos ajustes do jogo. Vem desligada. O primeiro início demora vários minutos a mais, uma única vez, e você pode pular. Ainda não a testamos em um celular.",
+    "en": "New option for less stutter in new places: «Build known shaders first», in the game's settings. It is off by default. The first start takes several minutes longer, once, and you can skip it. We have not tested it on a phone yet."
+   }
+  },
+  {
    "id": "1.7.1-pikmin3-memoria-32-bits",
    "version": "1.7.1",
    "date": "-",
@@ -2547,6 +2568,42 @@
     423,
     424
    ]
+  },
+  {
+   "id": "1.7.1-orbitals-dibujar-directo",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "040032B023CA4000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción «Dibujar directo en la memoria», en los ajustes del juego: puede subir un poco los cuadros por segundo con el driver Turnip. Viene apagada y todavía no la hemos probado en un teléfono.",
+    "pt": "Nova opção «Desenhar direto na memória», nos ajustes do jogo: pode aumentar um pouco os quadros por segundo com o driver Turnip. Vem desligada e ainda não a testamos em um celular.",
+    "en": "New option «Draw straight to memory», in the game's settings: it may raise the frame rate a little with the Turnip driver. It is off by default and we have not tested it on a phone yet."
+   }
+  },
+  {
+   "id": "1.7.1-oot-memoria-8-12-gb",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Dos opciones nuevas para teléfonos con poca memoria, en los ajustes del juego: «Liberar memoria cuando Android avise» y «Cargar el terreno de una sola vez». Buscan que el sistema cierre menos el juego. Vienen apagadas y todavía no las hemos probado en un teléfono.",
+    "pt": "Duas opções novas para celulares com pouca memória, nos ajustes do jogo: «Liberar memória quando o Android avisar» e «Carregar o terreno de uma só vez». Procuram fazer com que o sistema feche menos o jogo. Vêm desligadas e ainda não as testamos em um celular.",
+    "en": "Two new options for phones with little memory, in the game's settings: «Free memory when Android warns» and «Load terrain in one piece». They aim to have the system close the game less often. They are off by default and we have not tested them on a phone yet."
+   }
   },
   {
    "id": "1.7.1-nsmbud-cierre-niveles",
