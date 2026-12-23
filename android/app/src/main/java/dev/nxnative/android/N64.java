@@ -26,7 +26,7 @@ final class N64 {
     static final String SCREEN = "dev.nxnative.android.N64Activity";
     static final String PROCESS = ":n64";
     static final String[] EXT = {".z64", ".n64", ".v64"};
-    private static final String FOLDERS = "n64_folders";
+    static final String FOLDERS = "n64_folders";
 
     static boolean present() {
         return BuildConfig.NX_N64;
@@ -46,23 +46,9 @@ final class N64 {
         return (dot > 0 ? n.substring(0, dot) : n).replaceAll("[\\\\/:*?\"<>|]", "_");
     }
 
-    static List<String> folders(Context c) {
-        return new ArrayList<>(Prefs.of(c).getStringSet(FOLDERS, new LinkedHashSet<>()));
-    }
+    static List<String> folders(Context c) { return Gba.folders(c, FOLDERS); }
 
-    static void addFolder(Context c, Uri tree) {
-        try { c.getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { }
-        Set<String> s = new LinkedHashSet<>(folders(c));
-        s.add(tree.toString());
-        Prefs.of(c).edit().putStringSet(FOLDERS, s).apply();
-    }
-
-    static void removeFolder(Context c, String tree) {
-        Set<String> s = new LinkedHashSet<>(folders(c));
-        s.remove(tree);
-        Prefs.of(c).edit().putStringSet(FOLDERS, s).apply();
-        try { c.getContentResolver().releasePersistableUriPermission(Uri.parse(tree), Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { }
-    }
+    static void addFolder(Context c, Uri tree) { Gba.addFolder(c, tree, FOLDERS); }
 
     /** The app's folder for this console: saves/, states/ and system/ */
     static File dir(Context c) {
@@ -79,21 +65,8 @@ final class N64 {
         return i;
     }
 
-    /** The folders sheet: each folder (tap to remove it) and Add games folder */
+    /** The folders sheet, as the Game Boy's: each folder (tap to remove it), Add games folder and the console's games off the list */
     static void foldersSheet(Activity a, int request, Runnable changed) {
-        List<String> f = folders(a);
-        String[] items = new String[f.size() + 1];
-        for (int i = 0; i < f.size(); i++) items[i] = "📁 " + Gba.folderName(f.get(i));
-        items[f.size()] = "+ " + Lang.any(a, "Add games folder");
-        new dev.peanuts.ui.Sheet(a).setTitle(Lang.any(a, "Nintendo 64 games folders"))
-                .setItems(items, (d, w) -> {
-                    if (w == f.size()) { Gba.pickFolder(a, request); return; }
-                    String tree = f.get(w);
-                    new dev.peanuts.ui.Sheet(a).setTitle(Gba.folderName(tree))
-                            .setMessage(Lang.any(a, "Remove this folder from the list? Its games stay where they are."))
-                            .setPositiveButton(Lang.any(a, "Remove"), (d2, w2) -> { removeFolder(a, tree); if (changed != null) changed.run(); })
-                            .setNegativeButton(Lang.any(a, "Cancel"), null).show();
-                })
-                .setNegativeButton(Lang.any(a, "Close"), null).show();
+        Gba.foldersSheet(a, request, changed, FOLDERS, Lang.any(a, "Nintendo 64 games folders"));
     }
 }

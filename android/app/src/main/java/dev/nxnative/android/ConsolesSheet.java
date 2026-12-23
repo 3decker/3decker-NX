@@ -52,6 +52,8 @@ final class ConsolesSheet {
         final int icon, color;
         final boolean here;
         final Runnable open, add, settings;   // settings null: no settings page this app can open
+        String settingsWord = "Settings";
+        Console folders() { settingsWord = "Games folders"; return this; }   // 3DECKER-NX: the app keeps this console's folders: its games are added and taken off there
         int count = UNKNOWN, ready = UNKNOWN;   // ready: Switch 1 only
         State state = State.UNKNOWN;
         boolean loading;
@@ -103,11 +105,11 @@ final class ConsolesSheet {
             if (N3ds.present()) consoles.add(n3ds = new Console("3DS", R.drawable.ic_3ds, AMBER, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.N3DS, () -> N3ds.open(a)), null, () -> N3ds.openSettings(a)));
             if (Gba.present()) consoles.add(gba = new Console("Game Boy", R.drawable.ic_gameboy, 0xFF9BBC0F, false,
-                    () -> ConsoleIntro.open(a, ConsoleIntro.GBA, () -> Gba.open(a)), null, null));   // 3DECKER-NX: the app's own screen; its folders are on All consoles
+                    () -> ConsoleIntro.open(a, ConsoleIntro.GBA, () -> Gba.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.GBA)).folders());   // 3DECKER-NX: the app's own screen; its folders are on All consoles
             if (Nds.present()) consoles.add(nds = new Console("Nintendo DS", R.drawable.ic_nds, 0xFFE86A8E, false,
-                    () -> ConsoleIntro.open(a, ConsoleIntro.NDS, () -> Nds.open(a)), null, null));   // 3DECKER-NX: the Game Boy's screen with melonDS DS; its folders are on All consoles
+                    () -> ConsoleIntro.open(a, ConsoleIntro.NDS, () -> Nds.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.NDS)).folders());   // 3DECKER-NX: the Game Boy's screen with melonDS DS; its folders are on All consoles
             if (N64.present()) consoles.add(n64 = new Console("Nintendo 64", R.drawable.ic_n64, 0xFF3BA55C, false,
-                    () -> AllGamesActivity.openConsole(a, OtherGames.N64K), null, null));   // 3DECKER-NX: its own screen (:n64); its folders are on All consoles
+                    () -> AllGamesActivity.openConsole(a, OtherGames.N64K), null, () -> AllGamesActivity.openFolders(a, OtherGames.N64K)).folders());   // 3DECKER-NX: its own screen (:n64); its folders are on All consoles
             if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null || n64 != null)
                 consoles.add(all = new Console("All consoles", R.drawable.ic_all_consoles, GREEN, false, () -> AllGamesActivity.open(a), () -> AllGamesActivity.openAdd(a), null));
             selected = consoles.size() > 1 ? 1 : 0;   // the first console that is not this one
@@ -400,7 +402,7 @@ final class ConsolesSheet {
             buttons.removeAllViews();
             addButton("Open", true, () -> open(k));
             if (k.add != null) addButton("Add games", false, () -> { d.dismiss(); k.add.run(); });   // none where adding games is the emulator's own list (the same as Open)
-            if (k.settings != null) addButton("Settings", false, () -> { d.dismiss(); k.settings.run(); });
+            if (k.settings != null) addButton(k.settingsWord, false, () -> { d.dismiss(); k.settings.run(); });
             if (fromTap) k.card.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
         }
 

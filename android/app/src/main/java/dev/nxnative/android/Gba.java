@@ -60,7 +60,7 @@ final class Gba {
         Set<String> s = new LinkedHashSet<>(folders(c, key));
         s.remove(tree);
         Prefs.of(c).edit().putStringSet(key, s).apply();
-        if (folders(c, FOLDERS).contains(tree) || folders(c, Nds.FOLDERS).contains(tree)) return;
+        for (String k : new String[] {FOLDERS, Nds.FOLDERS, N64.FOLDERS}) if (folders(c, k).contains(tree)) return;   // 3DECKER-NX: the Nintendo 64 too: one folder with every console's games
         try { c.getContentResolver().releasePersistableUriPermission(Uri.parse(tree), Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { }
     }
 
@@ -128,21 +128,30 @@ final class Gba {
         foldersSheet(a, request, changed, FOLDERS, Lang.any(a, "Game Boy games folders"));
     }
 
-    /** 3DECKER-NX: a console's folders sheet, by its preferences key and title (the Nintendo DS's too) */
+    /**
+     * 3DECKER-NX: a console's folders sheet, by its preferences key and title (the Nintendo DS's and Nintendo 64's too): each folder (tap to remove it), Add games
+     * folder, and with a folder there, the console's games off the list in one step (report #468)
+     */
     static void foldersSheet(Activity a, int request, Runnable changed, String key, String title) {
         List<String> f = folders(a, key);
-        String[] items = new String[f.size() + 1];
+        String[] items = new String[f.isEmpty() ? 1 : f.size() + 2];
         for (int i = 0; i < f.size(); i++) items[i] = "📁 " + folderName(f.get(i));
         items[f.size()] = "+ " + Lang.any(a, "Add games folder");
-        new dev.peanuts.ui.Sheet(a).setTitle(title)
-                .setItems(items, (d, w) -> {
-                    if (w == f.size()) { pickFolder(a, request); return; }
-                    String tree = f.get(w);
-                    new dev.peanuts.ui.Sheet(a).setTitle(folderName(tree))
-                            .setMessage(Lang.any(a, "Remove this folder from the list? Its games stay where they are."))
-                            .setPositiveButton(Lang.any(a, "Remove"), (d2, w2) -> { removeFolder(a, tree, key); if (changed != null) changed.run(); })
-                            .setNegativeButton(Lang.any(a, "Cancel"), null).show();
-                })
-                .setNegativeButton(Lang.any(a, "Close"), null).show();
+        if (!f.isEmpty()) items[f.size() + 1] = "✕ " + Lang.any(a, "Take this console's games off the list");
+        dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a);
+        s.setTitle(title);
+        if (!f.isEmpty()) s.setMessage(Lang.any(a, "Tap a folder to remove it from the list."));
+        s.setItems(items, (d, w) -> {
+            if (w == f.size()) { pickFolder(a, request); return; }
+            boolean all = w > f.size();
+            new dev.peanuts.ui.Sheet(a).setTitle(all ? title : folderName(f.get(w)))
+                    .setMessage(all ? Lang.any(a, "Remove every folder of this console from the list? Your game files, saves and states stay where they are. Add a folder again to bring its games back.")
+                            : Lang.any(a, "Remove this folder from the list? Its games stay where they are."))
+                    .setPositiveButton(Lang.any(a, "Remove"), (d2, w2) -> {
+                        for (String tree : all ? f : List.of(f.get(w))) removeFolder(a, tree, key);
+                        if (changed != null) changed.run();
+                    })
+                    .setNegativeButton(Lang.any(a, "Cancel"), null).show();
+        }).setNegativeButton(Lang.any(a, "Close"), null).show();
     }
 }
