@@ -1,0 +1,8 @@
+games	01002DA013484000
+kind	sonido
+status	en prueba
+tier	todas
+es	La canción del dúo de la calabaza ya no debería cortarse antes de terminar y dejar la escena sin fin.
+pt	A música do dueto da abóbora não deve mais parar antes do fim e deixar a cena sem terminar.
+en	The Lumpy Pumpkin duet should no longer stop before its end and leave the scene stuck.
+source	upstream PR #3654 (Filip722); hle_audren effect wait
