@@ -3397,6 +3397,34 @@ static void img_overwritten_out(uint64_t cur) {
         img_evict_(im, !rd, RC_OVERWRITE);
     }
 }
+// DM_VK_IMG_DEAD=1 (live, off): every 60 frames the GPU-written images no texture object holds any more go (vktl_orphan): a game that initializes a texture object again without
+// finalizing it left the old one's image live for good, as no prune takes a GPU-written image outside memory pressure. From the Switch 1 engine (Cult of the Lamb's
+// dynamic-resolution targets, issue #1499). Destroyed after its last fence, as any eviction (unref_locked)
+static nvn_hmap g_tex_own; static int tex_obj_holds(uintptr_t obj, uint64_t serial);
+static void img_orphans_out(uint64_t cur) {
+    enum { EVERY = 60, MOST = 64 };
+    static uint64_t last;
+    if (cur - last < EVERY || !VKA_ENV("DM_VK_IMG_DEAD", 0) || VKA_ENV("DM_VK_EAGER_TEX", 0)) return;
+    last = cur;
+    vka_img *c[MOST]; int nc = 0; uint64_t done = vka_done(), bytes = 0;
+    for (int i = 0; i < g_nlive && nc < MOST; i++) {
+        vka_img *im = g_live[i];
+        int busy = im->holds || im->nkids || im->par || im->is_video || im->rs || im->wb_pending || im->mode == ST_SPARSE, pend = im->last_fence && done < im->last_fence;
+        if (!vktl_orphan(cur, im->last_frame, im->gpu_owned, busy, pend, im->refs, 1, 1, 0)) continue;   // (the cheap part first)
+        smap_ent *e = map_get(im->serial); if (!e || e->im != im) continue;
+        const void *own = g_tex_own.klen ? nvn_hm_get(&g_tex_own, &im->serial) : NULL; if (!own || tex_obj_holds((uintptr_t)own, im->serial)) continue;
+        int reg = 0;
+        for (int id = 1; id < g_ntreg && !reg; id++) {
+            const treg_ent *te = &g_treg[id];
+            reg = te->t.serial == im->serial && !(te->t.pool && te->pgen && nvn_pool_live(te->t.pool, NULL, NULL) != te->pgen);
+        }
+        if (vktl_orphan(cur, im->last_frame, im->gpu_owned, busy, pend, im->refs, 1, 1, reg)) { c[nc++] = im; bytes += im->bytes; }
+    }
+    if (!nc) return;
+    for (int k = 0; k < nc; k++) img_evict_(c[k], 1, RC_OVERWRITE);   // (collected first: an eviction changes g_live)
+    static _Atomic int n;
+    if (atomic_fetch_add(&n, 1) < 64) VLOG("GPU-written images no texture object holds any more: %d let go, %.1f MiB; %d live, %.0f MiB of images (DM_VK_IMG_DEAD)", nc, bytes / 1048576.0, g_nlive, g_img_bytes / 1048576.0);
+}
 static VkResult image_create_view(const vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAspectFlags asp, uint32_t level, uint32_t nlevels,
                                   uint32_t layer, uint32_t nlayers, const VkComponentMapping *swz, VkImageView *out) {
     // A view in a format without storage use (an sRGB twin, or the image's own format when its storage use comes through a listed format: EXTENDED_USAGE, img_create)
@@ -3743,6 +3771,7 @@ static void vka_tex_prune_locked(void) {
     vka_imem_spare_tick(g_psi.pressed || g_img_tight || trim);
     img_age_out(cur_frame);
     img_overwritten_out(cur_frame);
+    img_orphans_out(cur_frame);
     int pressed = g_psi.pressed;
     uint64_t total_bytes = g_img_bytes + vka_imem_zbytes();
     // DM_VK_PRUNE_MS=<ms> (0, the default: all at once): the most replay-thread time a frame gives to evictions. A prune takes the cache from its limit down a sixteenth,

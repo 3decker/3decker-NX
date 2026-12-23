@@ -227,6 +227,7 @@
     X(DM_VK_IMG_DRAIN_MB,      256, live, tex, "", 0, "=<MiB>: while the image blocks hold more free space than this, the blocks whose every image may be uploaded again are emptied and freed; 0: off") \
     X(DM_VK_IMG_MOVE_MB,        32, live, tex, "", 0, "=<MiB>: the block drain also empties blocks over half free by moving their images in use or GPU-written, with their content, up to that much a pass, when nothing earlier is on the GPU; 0: evictions only") \
     X(DM_VK_IMG_DEFICIT,         -1, live, tex, "", 0, "1: under the reserve, half of what MemAvailable lacks comes off the texture cache's limit at each update (never under the working set); 0 off; default -1: on while file-backed pools are counted out") \
+    X(DM_VK_IMG_DEAD,            0, live, tex, "", 0, "1: every 60 frames GPU-written images unused for 120 frames that no texture object or live pool slot holds any more go") \
     X(DM_VK_IMG_DIAG,            0.0, live, tex, "", 0, "=<s>: the image cache pressure line every s seconds: the cache's limit, its images and working set,...") \
     X(DM_VK_IMG_FB_AVAIL,        1, live, tex, "", 0, "0: the file-backed pools' bytes count as free memory in the texture cache's RAM rule, as before (default 1: counted out of MemAvailable once at least the reserve)") \
     X(DM_VK_IMG_IDLE_PACK,       1, live, tex, "", 0, "0: disable moving one sparse image block into existing space between loads with RAM saver Strong") \

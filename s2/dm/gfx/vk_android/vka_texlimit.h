@@ -118,6 +118,13 @@ static inline int vktl_saver_candidate(uint64_t keep_frames, uint64_t cur_frame,
     uint64_t keep = recurs && keep_frames < VKTL_SHIELD_WINDOW ? VKTL_SHIELD_WINDOW : keep_frames;
     return bytes && !holds && !gpu_owned && !is_video && !vktl_skip_keep(keep, cur_frame, last_frame);
 }
+// Whether a GPU-written image is orphaned (DM_VK_IMG_DEAD; the Switch 1 engine's vktl_dead_kind 1): unused for VKTL_GPU_FRAMES frames, its GPU work done, nothing but its one
+// serial's map entry holds it (refs 1, mapped), the object that texture was initialized in holds another one now, and no live texture pool slot names it (a game may copy the
+// object, register the copy and reuse the first). The other kind there, superseded, is DM_VK_IMG_SUPERSEDE here, which asks for a GPU write over the storage, not only a use
+static inline int vktl_orphan(uint64_t cur, uint64_t last_frame, int gpu_owned, int busy, int fence_pending, int refs, int mapped, int owner_gone, int registered) {
+    if (!gpu_owned || busy || fence_pending || refs != 1 || !mapped || !last_frame || cur <= last_frame || cur - last_frame < (uint64_t)VKTL_GPU_FRAMES) return 0;
+    return owner_gone && !registered;
+}
 // Under an Android memory warning (vka_mem_trim_active, DM_VK_MEM_TRIM) the prune's target comes down to what was used in the last `window` frames (DM_VK_MEM_TRIM_FRAMES,
 // default 90) plus 64 MiB, never under VKTL_FLOOR, and only uploadable images unused for longer go (vktl_saver_candidate): with a window of 8 frames Alpine saw a game that
 // streams its textures evict and make its own scene again for as long as the warning held. Window and rules adapted from Alpine 2.0.744
