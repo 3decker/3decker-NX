@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Los respaldos automáticos se cuentan por usuario. Si varias personas juegan el mismo juego, los de una ya no borran los de otra: quedan los 5 más nuevos de cada una.
+pt	Os backups automáticos são contados por usuário. Se várias pessoas jogam o mesmo jogo, os de uma não apagam mais os de outra: ficam os 5 mais novos de cada uma.
+en	Automatic backups are counted per user. When several people play the same game, one's no longer delete another's: the newest 5 of each stay.
+source	AutoBackup.prune, SaveStore.beyond
