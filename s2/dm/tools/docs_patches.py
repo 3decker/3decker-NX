@@ -211,6 +211,8 @@ SWITCH_BINDING = [
     ('languages', '', {'what': "the languages the game ships: another language becomes the nearest it has", 'now': 'game', 'goal': 'host', 'purpose': 'runtime',
      'why': "a console gives a game a language of its control data (NACP), which a .nup does not carry: the list comes from the package's own data when the control data can be read (a phone's Thai reached a game that has none)"}),
     ('perf_mode', '', {'what': 'Boost whatever the operation mode', 'now': 'game', 'goal': 'game', 'purpose': 'runtime', 'why': 'a combination a Switch 1 never reports: a choice per game'}),
+    ('gpu_floor', 'fixed', {'what': 'the fixed GPU clock floor by default instead of the automatic one', 'now': 'game', 'goal': 'game', 'purpose': 'power',   # 3DECKER-NX: 1.6.3
+     'why': "a game whose own controller picks its frame rate by the frame's measured GPU end steps down when the clock follows the frame; a choice per game, as long as the automatic floor cannot see that controller"}),
     ('window_fn', '', {'what': "the window size's two getter functions, set at load (DM_WINDOW_SIZE, the Android launcher's Game resolution)", 'now': 'build', 'goal': 'game', 'purpose': 'rendering',
      'why': "the game's own constant window size, at fixed offsets per main build; a function fingerprint (two leaf functions returning the size, found from their callers) could carry it over the game's updates"}),
     ('shape_table', '', {'what': "a native-aspect variant's seven shape-dependent words, written at load for the picture's shape from 1:1 to 16:9 (DM_VK_PICTURE_ASPECT, the Android launcher's Aspect ratio › Screen shape)", 'now': 'build', 'goal': 'game', 'purpose': 'rendering',

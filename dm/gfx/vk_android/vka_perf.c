@@ -18,6 +18,10 @@
 #include <dirent.h>
 #include <string.h>
 #include <pthread.h>
+#include <sched.h>
+#include <stdatomic.h>
+#include <android/api-level.h>
+#include "vka_pace.h"   // 3DECKER-NX: vkpace_span_pct (span_pct below; the pace line's parts further down)
 uint64_t vka_frame(void); double mtl_gpu_ms(uint64_t f);
 
 typedef struct APerformanceHintManager APerformanceHintManager;
@@ -34,12 +38,14 @@ static struct {
     // API 36: a session made from a creation config, marked as part of the graphics pipeline (the frame's work, CPU and GPU, rather than any thread's); the feature query
     void *(*cfg_create)(void); void (*cfg_release)(void *); void (*cfg_tids)(void *, const int32_t *, size_t); void (*cfg_target)(void *, int64_t); void (*cfg_pipeline)(void *, _Bool);
     int (*create_cfg)(APerformanceHintManager *, void *, APerformanceHintSession **); _Bool (*feature)(int);
+    int (*pe)(APerformanceHintSession *, _Bool);   // 3DECKER-NX: APerformanceHint_setPreferPowerEfficiency (API 35), DM_VK_ADPF_EFFICIENT
 } H;
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 static APerformanceHintSession *g_s; static int g_state;   // 0 not tried, 1 usable, -1 not available / off
 enum { MAXT = 16 };
 static int32_t g_tid[MAXT]; static int g_nt, g_dirty;
 static int64_t g_target = 16666667;
+static int rd_long_bg(const char *p, long *v) { FILE *f = fopen(p, "re"); if (!f) return 0; int ok = fscanf(f, "%ld", v) == 1; fclose(f); return ok; }
 
 static void avail_init(void) {
     g_state = -1;
@@ -55,6 +61,7 @@ static void avail_init(void) {
     H.cfg_create = dlsym(h, "ASessionCreationConfig_create"); H.cfg_release = dlsym(h, "ASessionCreationConfig_release"); H.cfg_tids = dlsym(h, "ASessionCreationConfig_setTids");
     H.cfg_target = dlsym(h, "ASessionCreationConfig_setTargetWorkDurationNanos"); H.cfg_pipeline = dlsym(h, "ASessionCreationConfig_setGraphicsPipeline");
     H.create_cfg = dlsym(h, "APerformanceHint_createSessionUsingConfig"); H.feature = dlsym(h, "APerformanceHint_isFeatureSupported");
+    H.pe = dlsym(h, "APerformanceHint_setPreferPowerEfficiency");   // 3DECKER-NX
     if (H.feature) {   // APerformanceHintFeature in the NDK's order: sessions, power efficiency, surface binding, graphics pipeline, auto CPU, auto GPU
         static const char *const nm[] = {"sessions", "power efficiency", "surface binding", "graphics pipeline", "auto CPU", "auto GPU"};
         char b[160]; size_t o = 0; for (int i = 0; i < 6 && o < sizeof b; i++) o += (size_t)snprintf(b + o, sizeof b - o, "%s%s %d", i ? "," : "", nm[i], (int)H.feature(i));
@@ -82,6 +89,10 @@ static void session_update(void) {   // g_mu held
     if (!g_s) g_s = H.create(H.get(), g_tid, (size_t)g_nt, g_target);
     if (!g_s) { static int n; if (n++ < 2) VRED("ADPF session of %d threads not made", g_nt); }
     else VLOG("ADPF session%s: %d threads, target %.2f ms", pipe ? " (graphics pipeline)" : "", g_nt, g_target / 1e6);
+    if (g_s && VKA_ENV("DM_VK_ADPF_EFFICIENT", 0)) {   // 3DECKER-NX: Battery saver (the launcher passes 1): the session's threads prefer power efficiency (API 35)
+        static int said; int r = H.pe ? H.pe(g_s, 1) : -1;
+        if (!said++) { if (H.pe) VLOG("ADPF: the session prefers power efficiency (DM_VK_ADPF_EFFICIENT=1): %d", r); else VLOG("ADPF: DM_VK_ADPF_EFFICIENT=1, but this Android has no APerformanceHint_setPreferPowerEfficiency (API 35)"); }
+    }
 }
 // The calling thread takes part in frames: into the session (once)
 void vka_perf_thread(int nice) {
@@ -98,6 +109,53 @@ void vka_perf_thread(int nice) {
     session_update();
     pthread_mutex_unlock(&g_mu);
 }
+// 3DECKER-NX: DM_VK_ADPF_BG (restart; default 1 on Android 15+ / API 35, else 0): the background shader threads (the optimizer vk-psopt, the prewarm vk-prewarm and
+// vk-cswarm, the asynchronous vk-psoasync, vk-psopre and vk-cslane; not the start-up "Preparing shaders" vk-psoprep the player waits for) join a second ADPF session that
+// prefers power efficiency (APerformanceHint_setPreferPowerEfficiency): the system may run them on efficient cores at lower clocks, so a burst of compiles warms the phone less
+// and leaves the frame's threads their cores. That session reports no work; on API 36 a burst of compiles (vka_perf_bg_spike: the asynchronous queue filling up) is told to the
+// system with APerformanceHint_notifyWorkloadSpike, at most once a second. Where it cannot be made (below API 35, no ADPF, DM_VK_ADPF=0) the threads are pinned to the cores
+// below the fastest cluster instead, as the Mali engine's DM_VK_COMPILER_BG_CORES. DM_VK_ADPF_BG=0: neither (the threads as before: nice 10, any core). One line
+// "ADPF background session: N threads, power efficiency 1" whenever a thread joins (the first 8). Not measured on a phone
+static pthread_mutex_t g_bgmu = PTHREAD_MUTEX_INITIALIZER;
+static APerformanceHintSession *g_bg; static int32_t g_bgtid[MAXT]; static int g_bgn, g_bgstate;   // g_bgstate 0 not tried, 1 session, 2 pinning, -1 off
+static int (*g_spike)(APerformanceHintSession *, _Bool, _Bool, const char *);
+static uint32_t g_bgcores;
+static void bg_cores_init(void) {   // the cores whose top clock is below the fastest one's
+    int top = -1, mf[32];
+    for (int c = 0; c < 32; c++) { char p[96]; long v = -1; snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", c); mf[c] = rd_long_bg(p, &v) ? (int)v : -1; if (mf[c] > top) top = mf[c]; }
+    if (top > 0) for (int c = 0; c < 32; c++) if (mf[c] > 0 && mf[c] < top) g_bgcores |= 1u << c;
+}
+static int bg_alive(int32_t t) { char p[48]; snprintf(p, sizeof p, "/proc/self/task/%d", (int)t); return access(p, F_OK) == 0; }
+void vka_perf_bg_thread(void) {
+    static __thread int in; if (in) return; in = 1;
+    pthread_mutex_lock(&g_bgmu);
+    if (!g_bgstate) {
+        int api = android_get_device_api_level();
+        if (!VKA_ENV("DM_VK_ADPF_BG", api >= 35)) g_bgstate = -1;
+        else if (avail() && H.pe && H.create) { g_bgstate = 1; void *h = dlopen("libandroid.so", RTLD_NOW); if (h && api >= 36) g_spike = dlsym(h, "APerformanceHint_notifyWorkloadSpike"); }
+        else { bg_cores_init(); g_bgstate = g_bgcores ? 2 : -1; VLOG("ADPF background session: not on this phone (API %d%s): background compiles pinned to cpus %#x", api, avail() ? ", no power efficiency" : ", no ADPF", g_bgcores); }
+    }
+    int32_t me = (int32_t)gettid();
+    if (g_bgstate == 2) { cpu_set_t cs; CPU_ZERO(&cs); for (int c = 0; c < 32; c++) if (g_bgcores >> c & 1) CPU_SET(c, &cs); sched_setaffinity(0, sizeof cs, &cs); }
+    else if (g_bgstate == 1) {
+        int k = 0; for (int i = 0; i < g_bgn; i++) if (g_bgtid[i] != me && bg_alive(g_bgtid[i])) g_bgtid[k++] = g_bgtid[i];   // (threads that ended leave)
+        g_bgn = k; if (g_bgn < MAXT) g_bgtid[g_bgn++] = me;
+        int ok = 0;
+        if (g_bg && H.threads) ok = !H.threads(g_bg, g_bgtid, (size_t)g_bgn);
+        if (!ok) { if (g_bg && H.close) H.close(g_bg); g_bg = H.create(H.get(), g_bgtid, (size_t)g_bgn, 33333333); ok = g_bg != NULL; }
+        int pe = ok ? H.pe(g_bg, 1) : -1;
+        static int said; if (said < 8) { said++; if (ok) VLOG("ADPF background session: %d threads, power efficiency %d", g_bgn, pe == 0); else VRED("ADPF background session of %d threads not made", g_bgn); }
+    }
+    pthread_mutex_unlock(&g_bgmu);
+}
+void vka_perf_bg_spike(void) {
+    if (!g_spike || !g_bg) return;
+    static _Atomic uint64_t last; uint64_t t = now_ns(), l = atomic_load_explicit(&last, memory_order_relaxed);
+    if (l && t - l < 1000000000ull) return;
+    atomic_store_explicit(&last, t, memory_order_relaxed);
+    pthread_mutex_lock(&g_bgmu); int r = g_bg ? g_spike(g_bg, 1, 0, "shader compiles") : -1; pthread_mutex_unlock(&g_bgmu);
+    static int said; if (said < 3) { said++; VLOG("ADPF background session: a burst of shader compiles told to the system (notifyWorkloadSpike %d)", r); }
+}
 // Once per frame, on the thread that presents (mtl_present): the present period the game asked for, and this thread's CPU time since its last present as the work done
 // DM_VK_ADPF_SPAN=p (live; default 0 = off): the reports with GPU time say how long the frame's work took, not how long the frame was shown. Without it the total
 // duration of each report is the wall time between two presents, which is the present period itself: every report reads "exactly on target" whatever the work took
@@ -111,9 +169,13 @@ void vka_perf_thread(int nice) {
 // the GPU clock floor (vka_floor_adpf: neither VK_QCOM_queue_perf_hint nor the KGSL constraint) and 0 otherwise. With the queue hint or KGSL as the floor the session still
 // sets the CPU clocks and cores of the replay's threads, and the old reports read a frame recorded in 30 ms at 20 fps as on target against the 50 ms period; whether that
 // holds the frame rate low after the phone cools is open (peanuts-docs/reference/frame-rate.md "A dynamic interval that does not step back up after the phone cools on the Vulkan
-// replay"): DM_VK_ADPF_SPAN=100 is that A/B arm, the default stays until a phone run shows it helps
+// replay"): DM_VK_ADPF_SPAN=100 was that A/B arm (the default with any floor since 3decker-NX 1.6.3, below)
 int64_t vka_cap_period_clamp(int64_t ns);   // PEANUTS: the active frame cap's period as the shortest (vka_dev.c, the GPU floor's rule too)
-static int span_pct(void) { int vka_floor_adpf(void); int p = VKA_ENV("DM_VK_ADPF_SPAN", -1); if (p < 0) p = vka_floor_adpf() ? 100 : 0; return p <= 0 ? 0 : p > 100 ? 100 : p; }
+// 3DECKER-NX: since 1.6.3 the span is the default whenever a GPU clock floor is on (vka_floor_on: the queue hint and KGSL too, not only the ADPF floor; vkpace_span_pct), so
+// a light frame reads as the slack it has and the session can lower the clocks of the frame's CPU threads; 0 with no floor (DM_VK_GPU_FLOOR=0: Settings' Off, Battery saver).
+// Not measured on a phone. The Switch 2 engine made the same choice opt-in again (Keep GPU clock up, DM_VK_ADPF_SPAN_ANY) after it held the GPU clock higher in menus on an
+// Adreno 830 with the system driver (572 -> 986 MHz, s2 vka_perf.c): watch the GPU MHz of the pace line in menus. DM_VK_ADPF_SPAN=0 gives the reports before 1.6.3
+static int span_pct(void) { int vka_floor_on(void); return vkpace_span_pct(VKA_ENV("DM_VK_ADPF_SPAN", -1), vka_floor_on()); }
 static int64_t span_target(double period_s, int pct) { (void)period_s; int64_t vka_floor_period_ns(void); return vka_floor_period_ns() * pct / 100; }
 uint64_t vka_floor_span_of(uint64_t f); uint64_t vka_frame_start_ns(uint64_t f); uint64_t now_ns(void);
 static void pace_tick(double period_s);
@@ -235,6 +297,42 @@ static void pace_gpu(char *b, size_t n) {
     }
     snprintf(b, n, "not readable");
 }
+// 3DECKER-NX: DM_VK_PACE_POWER=0 (live; default 1) leaves the battery out of the pace line. With 1 the line ends with what the battery gives right now, from
+// /sys/class/power_supply/battery (current_now, voltage_now, status, temp; units in vka_pace.h vkpace_battery): "; battery -1085 mA 3.86 V 4.19 W discharging, 36.5 C".
+// A phone whose files the app cannot read (SELinux) or that has no such node prints nothing. While USB charges the phone the current is the charger's balance, not the
+// game's draw: read it unplugged (or with charging held off, dumpsys battery unplug)
+static int rd_long(const char *p, long *v) { FILE *f = fopen(p, "re"); if (!f) return 0; int ok = fscanf(f, "%ld", v) == 1; fclose(f); return ok; }
+static void pace_battery(char *b, size_t n) {
+    long cur = 0, volt = 0, temp = 0; char st[32] = ""; FILE *f;
+    int hc = rd_long("/sys/class/power_supply/battery/current_now", &cur), hv = rd_long("/sys/class/power_supply/battery/voltage_now", &volt);
+    int ht = rd_long("/sys/class/power_supply/battery/temp", &temp);
+    if ((f = fopen("/sys/class/power_supply/battery/status", "re"))) { if (!fgets(st, sizeof st, f)) st[0] = 0; fclose(f); }
+    vkpace_battery(hc, cur, hv, volt, ht, temp, st[0] ? st : NULL, b, n);
+}
+// 3DECKER-NX: the fastest cluster's clock now, its cap and its hardware top (MHz): the policy with the highest cpuinfo_max_freq; 0 where unreadable
+static void pace_cpu_top(int *cur, int *max, int *hw) {
+    long best = 0;
+    for (int k = 0; k < 16; k++) {
+        char p[96]; long hwk = 0, c = 0, m = 0;
+        snprintf(p, sizeof p, "/sys/devices/system/cpu/cpufreq/policy%d/cpuinfo_max_freq", k); if (!rd_long(p, &hwk) || hwk <= best) continue;
+        snprintf(p, sizeof p, "/sys/devices/system/cpu/cpufreq/policy%d/scaling_cur_freq", k); rd_long(p, &c);
+        snprintf(p, sizeof p, "/sys/devices/system/cpu/cpufreq/policy%d/scaling_max_freq", k); rd_long(p, &m);
+        best = hwk; *hw = (int)(hwk / 1000); *cur = (int)(c / 1000); *max = (int)(m / 1000);
+    }
+}
+// 3DECKER-NX: the last pace window's numbers for the launcher's AutoTune (Native.perfStatus, nxhost_perf_status): one line of key=value, "age=-1" before the first window
+// (or with DM_VK_PACE_LOG=0, which computes none). fg_paused: frame generation paused by DM_LSFG_AUTO_BELOW (vka_framegen.c)
+static pthread_mutex_t g_psmu = PTHREAD_MUTEX_INITIALIZER;
+static struct { uint64_t at; double fps, period_ms, gpu50, gpu90, span90; int cpu_cur, cpu_max, cpu_hw, thermal; float head; } g_ps;
+int vka_fg_auto_paused(void) __attribute__((weak));
+__attribute__((visibility("default"))) int nxhost_perf_status(char *buf, int n) {
+    if (!buf || n <= 0) return -1;
+    pthread_mutex_lock(&g_psmu); __typeof__(g_ps) c = g_ps; pthread_mutex_unlock(&g_psmu);
+    long age = c.at ? (long)((now_ns() - c.at) / 1000000ull) : -1;
+    return snprintf(buf, (size_t)n, "age=%ld fps=%.1f period=%.2f gpu50=%.2f gpu90=%.2f span90=%.2f cpu_cur=%d cpu_max=%d cpu_hw=%d thermal=%d head=%.3f fg_paused=%d auto_below=%d auto_tune=%d",
+                    age, c.fps, c.period_ms, c.gpu50, c.gpu90, c.span90, c.cpu_cur, c.cpu_max, c.cpu_hw, c.thermal, (double)c.head,
+                    &vka_fg_auto_paused ? vka_fg_auto_paused() : 0, VKA_ENV("DM_LSFG_AUTO_BELOW", 0), VKA_ENV("DM_AUTO_TUNE", -1));   // (DM_AUTO_TUNE: the launcher's AutoTune reads the run's line itself; -1 unset)
+}
 // The second pace line: where the recording's time goes. Its parts a frame: the draws (the timed sample's mean per draw, vka_draw.c, times the draws), the texture work at each
 // submission's start (vka_tex_prepare), the rest of the start, the commit; the remainder is the walk of the other records (passes, clears, copies, barriers, state). The
 // start is split (vka_exec_begin_parts) into the wait for a command buffer slot's fence (the GPU's work, not the replay thread's), the segment joins with their queue-idle
@@ -292,10 +390,17 @@ static void pace_tick(double period_s) {
     pthread_mutex_lock(&g_mu); int have = g_state > 0 && g_s; int64_t tg = g_target; pthread_mutex_unlock(&g_mu);   // (other threads join the session under g_mu)
     char adpf[64]; if (!have) snprintf(adpf, sizeof adpf, "no session"); else if (pct) snprintf(adpf, sizeof adpf, "span against %.1f ms", tg / 1e6); else snprintf(adpf, sizeof adpf, "present period against %.1f ms", tg / 1e6);
     char flb[48]; if (fl < 0) snprintf(flb, sizeof flb, "%s", fk); else snprintf(flb, sizeof flb, "%s %d %% (%d)", fk, fl, flr);
+    char bat[128]; bat[0] = 0; if (VKA_ENV("DM_VK_PACE_POWER", 1)) pace_battery(bat, sizeof bat);   // 3DECKER-NX: the battery's draw (empty when unreadable)
+    double g50 = vkpace_pct(P.gpu_us, P.ng, 50), g90 = vkpace_pct(P.gpu_us, P.ng, 90), s90 = vkpace_pct(P.span_us, P.ns, 90);
     VLOG("pace up to frame %llu (%.1f s): interval %s; %.1f fps; GPU busy p50/p90 %.1f/%.1f ms, recording start to GPU end p50/p90 %.1f/%.1f ms; replay recording %.1f ms a frame (its CPU %.1f), %.0f draws; "
-         "GPU clock floor %s; ADPF %s; window %d fps, panel %.2f Hz; thermal %d, headroom %.2f; CPU MHz %s; GPU MHz %s",
-         (unsigned long long)f, s, itv, nf / s, vkpace_pct(P.gpu_us, P.ng, 50), vkpace_pct(P.gpu_us, P.ng, 90), vkpace_pct(P.span_us, P.ns, 50), vkpace_pct(P.span_us, P.ns, 90),
-         nf ? (rec - P.rec0) / 1e6 / nf : 0.0, nf ? (cpu - P.cpu0) / 1e6 / nf : 0.0, nf ? (draws - P.draws0) / nf : 0.0, flb, adpf, wfps, hz, th, (double)head, cpus, gpus);
+         "GPU clock floor %s; ADPF %s; window %d fps, panel %.2f Hz; thermal %d, headroom %.2f; CPU MHz %s; GPU MHz %s%s",
+         (unsigned long long)f, s, itv, nf / s, g50, g90, vkpace_pct(P.span_us, P.ns, 50), s90,
+         nf ? (rec - P.rec0) / 1e6 / nf : 0.0, nf ? (cpu - P.cpu0) / 1e6 / nf : 0.0, nf ? (draws - P.draws0) / nf : 0.0, flb, adpf, wfps, hz, th, (double)head, cpus, gpus, bat);
+    { int ccur = 0, cmax = 0, chw = 0; pace_cpu_top(&ccur, &cmax, &chw);   // 3DECKER-NX: what AutoTune reads (nxhost_perf_status)
+      pthread_mutex_lock(&g_psmu);
+      g_ps.at = now; g_ps.fps = nf / s; g_ps.period_ms = period_s > 0.004 && period_s < 0.2 ? period_s * 1e3 : 0; g_ps.gpu50 = g50; g_ps.gpu90 = g90; g_ps.span90 = s90;
+      g_ps.cpu_cur = ccur; g_ps.cpu_max = cmax; g_ps.cpu_hw = chw; g_ps.head = head; g_ps.thermal = th;
+      pthread_mutex_unlock(&g_psmu); }
     pace_cost(f, nf, draws - P.draws0, nf ? (rec - P.rec0) / 1e6 / nf : 0.0);
     vkpace_reset(&P, now, f, draws, rec, cpu);
 }

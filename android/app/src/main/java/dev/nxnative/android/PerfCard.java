@@ -116,6 +116,7 @@ final class PerfCard {
         String s = "Last time: " + SessionStats.num(m, "avg") + " fps on average, " + SessionStats.num(m, "low1") + " at the slowest moments, " + SessionStats.num(m, "drops") + " drops.";
         s = dev.peanuts.ui.Lang.any(c, s);
         if (SessionStats.num(m, "thermal") >= SessionStats.THERMAL_WARN) s += " " + dev.peanuts.ui.Lang.any(c, "The phone got hot.");
+        if (m.get("watts") != null) s += " " + dev.peanuts.ui.Lang.format(c, "Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.", m.get("watts"), m.get("wh10"), m.getOrDefault("batt_c", "?"));   // 3DECKER-NX (SessionStats: unplugged play only)
         return s;
     }
 

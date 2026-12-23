@@ -5348,3 +5348,9 @@ The Mali APK (3decker-nx-mali on the release page) is made for Mali and PowerVR 
 Mali or PowerVR	Mali o PowerVR
 Fit in 32-bit memory	Ajustar a la memoria de 32 bits
 On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	En teléfonos cuyo Android deja menos de 1,7 GB de memoria de 32 bits (AYN Thor, MANGMI Pocket Max), achica la memoria del sonido para que el juego pueda arrancar. No hace nada en otros teléfonos. Reinicia el juego para aplicarlo.
+# Smart performance (AutoTune) and the battery in the last session
+Smart performance	Rendimiento inteligente
+Eases the load step by step before the phone gets hot	Baja la exigencia paso a paso antes de que el teléfono se caliente
+Smart performance: ease the load before the phone gets hot	Rendimiento inteligente: bajar la exigencia antes de que el teléfono se caliente
+Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. Only on phones that report their temperature forecast.	Antes de que el teléfono se caliente, la exigencia baja un paso cada vez mientras juegas (generación de fotogramas, el reloj de la GPU, la resolución y luego un límite de 40 fps donde el juego lo permite), y vuelve cuando se ha enfriado. Tus ajustes no cambian. Solo en teléfonos que informan su previsión de temperatura.
+Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	Batería: {} W de media ({} Wh cada 10 minutos), hasta {} °C.

@@ -8,7 +8,8 @@ import android.view.WindowManager;
 /**
  * The running game's display mode request: frame generation's output rate when it is on (RunningDisplayPolicy.framegenMode), 60 Hz for a held 30 fps cap
  * (RunningDisplayPolicy.mode), else on the device's own screen a mode the game's frame rate falls on evenly (even, RunningDisplayPolicy.evenMode), else on a
- * TV or monitor 60 Hz when it runs 30 or 50 Hz (tv).
+ * TV or monitor 60 Hz when it runs 30 or 50 Hz (tv). 3DECKER-NX: on the device's own screen a game that holds a steady 60, 30, 20 or 15 fps with frame generation off
+ * gets the 60 Hz mode instead of the fastest even one (slow, DM_DISPLAY_SLOW), and the fastest even mode again once it stops holding its rate.
  */
 public final class RunningDisplayMode {
     public void update(Activity activity, String status, int frameGenerationEnabled) {
@@ -17,6 +18,11 @@ public final class RunningDisplayMode {
 
     /** target / mult: frame generation's target rate (0: a fixed multiplier) and multiplier, the rate the window shows then (RunningDisplayPolicy.shownRate) */
     public void update(Activity activity, String status, int frameGenerationEnabled, int target, int mult) {
+        update(activity, status, frameGenerationEnabled, target, mult, Float.NaN);
+    }
+
+    /** measured: the game's frames a second now (Native.fps' first; NaN: no reading), for the slow rule (slow) */
+    public void update(Activity activity, String status, int frameGenerationEnabled, int target, int mult, float measured) {
         Display display = dev.nxnative.android.Compat.display(activity);
         int selected = 0;
         if (display != null) {
@@ -30,12 +36,19 @@ public final class RunningDisplayMode {
             int cap = RunningDisplayPolicy.effectiveCap(status);
             selected = RunningDisplayPolicy.mode(cap, frameGenerationEnabled, current.getPhysicalWidth(), current.getPhysicalHeight(), modes);
             if (selected == 0 && !dev.peanuts.Screens.onTv(activity)) {   // a TV keeps its own rule: its mode switches are slow and each is a moment of black
-                if (frameGenerationEnabled != 0)
+                if (frameGenerationEnabled != 0) {
+                    slow(0, Float.NaN, null, null);
                     selected = RunningDisplayPolicy.framegenMode(RunningDisplayPolicy.shownRate(RunningDisplayPolicy.contentRate(status), frameGenerationEnabled, mult, target),
                             activity.getWindow().getAttributes().preferredDisplayModeId, current.getPhysicalWidth(), current.getPhysicalHeight(), current.getRefreshRate(), modes);
-                else
-                    selected = even(RunningDisplayPolicy.contentRate(status), frameGenerationEnabled, current, activity.getWindow().getAttributes().preferredDisplayModeId, modes);
-            }
+                } else {
+                    int rate = RunningDisplayPolicy.contentRate(status), was = slowId;
+                    selected = slow(RunningDisplayPolicy.slowAllowed(status) ? rate : 0, measured, current, modes);
+                    if (selected == 0 && was != 0)   // the game stopped holding its rate: the fastest even mode at once (a released request can leave the panel at 60 Hz)
+                        selected = RunningDisplayPolicy.evenMode(rate, frameGenerationEnabled, current.getPhysicalWidth(), current.getPhysicalHeight(), 0, 0, 0, modes);
+                    else if (selected == 0)
+                        selected = even(rate, frameGenerationEnabled, current, activity.getWindow().getAttributes().preferredDisplayModeId, modes);
+                }
+            } else slow(0, Float.NaN, null, null);
             if (selected == 0 && frameGenerationEnabled == 0) selected = tv(activity, display, modes);
         }
         apply(activity, selected);
@@ -68,9 +81,46 @@ public final class RunningDisplayMode {
         return lower;
     }
 
+    /** 3DECKER-NX: false turns the slow rule off for this window (the tests; a run turns it off with DM_DISPLAY_SLOW=0, the status' sixth field, RunningDisplayPolicy.slowAllowed) */
+    private boolean slowOn = true;
+    public void slowOn(boolean on) { slowOn = on; }
+    /** 3DECKER-NX: a line for the run's log when the slow mode is asked or given up (GameActivity: Native.note); null: none */
+    public java.util.function.Consumer<String> log;
+    private int slowId, slowRate, steadyN, missN, steadyNeed = STEADY;
+    private static final int STEADY = 20, STEADY_MAX = 240;   // updates (500 ms each): 10 s of a steady rate before the slow mode, twice as long after each give-up, at most 2 min
+    private static final int MISS = 4;                         // updates below the rate (2 s) give it up
+
+    /**
+     * The slow mode (RunningDisplayPolicy.slowMode) once the game's measured rate has held its rate (RunningDisplayPolicy.steady) for steadyNeed updates; given up after MISS
+     * updates in a row below it, so a game that misses frames gets the faster even mode back (at 60 Hz a late frame waits a whole 16.7 ms refresh, at 120 Hz 8.3 ms). 0: none.
+     * A new rate, frame generation, a TV, a missing 60 Hz mode or DM_DISPLAY_SLOW=0 start the count again
+     */
+    private int slow(int rate, float measured, Display.Mode current, RunningDisplayPolicy.Mode[] modes) {
+        int id = slowOn && current != null ? RunningDisplayPolicy.slowMode(rate, 0, current.getPhysicalWidth(), current.getPhysicalHeight(), modes) : 0;
+        if (id == 0 || rate != slowRate) {
+            if (slowId != 0 && log != null) log.accept("display: the " + slowRate + " fps rate's 60 Hz request released (rate now " + rate + " fps)");
+            slowRate = rate; steadyN = 0; missN = 0; slowId = 0; steadyNeed = STEADY;
+            if (id == 0) return 0;
+        }
+        boolean ok = RunningDisplayPolicy.steady(measured, rate);
+        if (slowId != 0) {
+            missN = ok ? 0 : missN + 1;
+            if (missN < MISS) return slowId;
+            slowId = 0; missN = 0; steadyN = 0; steadyNeed = Math.min(steadyNeed * 2, STEADY_MAX);
+            if (log != null) log.accept("display: " + rate + " fps not held (" + measured + " fps for 2 s): back to the fastest even mode, the 60 Hz request again after " + steadyNeed / 2 + " s steady");
+            return 0;
+        }
+        steadyN = ok ? steadyN + 1 : 0;
+        if (steadyN < steadyNeed) return 0;
+        slowId = id; missN = 0;
+        if (log != null) log.accept("display: 60 Hz for a steady " + rate + " fps (" + measured + " fps; DM_DISPLAY_SLOW=0 keeps the fastest even mode)");
+        return slowId;
+    }
+
     /** Released while the game is paused or in the background; on a TV the 60 Hz request stays, so the TV does not switch its mode back and forth (each switch is a moment of black) */
     public void clear(Activity activity) {
         ceiling = 0; waited = 0; rate = 0; sinceCeiling = 0; retryAfter = RETRY;   // the next start asks the fastest even mode again
+        slowId = 0; slowRate = 0; steadyN = 0; missN = 0; steadyNeed = STEADY;   // 3DECKER-NX: and the slow mode only after a steady rate again
         Display display = dev.nxnative.android.Compat.display(activity);
         apply(activity, display == null || activity.isFinishing() ? 0 : tv(activity, display, null));
     }

@@ -259,6 +259,50 @@ public class DisplayTest {
         window.update(fg,"60 0 60 60",0,0,2); expect(fg.window.attrs.preferredDisplayModeId,3);   // frame generation off: the even rule's 60 for 60 fps
         fg.display=new android.view.Display(p60b,new android.view.Display.Mode[]{p60b});
         window.update(fg,"60 0 60 60",1,120,2); expect(fg.window.attrs.preferredDisplayModeId,0);   // a 60 Hz-only panel: released, no request
+        // 3DECKER-NX: the slow rule (DM_DISPLAY_SLOW): a steady 60, 30, 20 or 15 fps with frame generation off asks the 60 Hz mode; 40, 45 and rates above 60 do not
+        expect(RunningDisplayPolicy.slowMode(60,0,1920,1080,panel),3); expect(RunningDisplayPolicy.slowMode(30,0,1920,1080,panel),3);
+        expect(RunningDisplayPolicy.slowMode(20,0,1920,1080,panel),3); expect(RunningDisplayPolicy.slowMode(45,0,1920,1080,panel),0);
+        expect(RunningDisplayPolicy.slowMode(40,0,1920,1080,panel),0); expect(RunningDisplayPolicy.slowMode(120,0,1920,1080,panel),0);
+        expect(RunningDisplayPolicy.slowMode(60,1,1920,1080,panel),0); expect(RunningDisplayPolicy.slowMode(0,0,1920,1080,panel),0);
+        expect(RunningDisplayPolicy.slowMode(60,0,1280,720,panel),0);   // no 60 Hz mode at this resolution
+        expect(RunningDisplayPolicy.slowMode(60,0,1920,1080,new Mode[]{new Mode(8,1920,1080,59.94f),new Mode(1,1920,1080,120)}),8);
+        if(!RunningDisplayPolicy.steady(57.5f,60)||RunningDisplayPolicy.steady(56.5f,60)||RunningDisplayPolicy.steady(Float.NaN,60)||RunningDisplayPolicy.steady(64f,60)
+                ||!RunningDisplayPolicy.steady(30f,30)||RunningDisplayPolicy.steady(60f,0))throw new AssertionError("steady");
+        Activity sl=new Activity(); RunningDisplayMode sw=new RunningDisplayMode(); java.util.List<String> lines=new java.util.ArrayList<>(); sw.log=lines::add;
+        android.view.Display.Mode s120=new android.view.Display.Mode(1,1920,1080,120), s60=new android.view.Display.Mode(4,1920,1080,60);
+        sl.display=new android.view.Display(s120,new android.view.Display.Mode[]{s120,s60});
+        for(int i=0;i<19;i++){sw.update(sl,"0 0 60 0",0,0,2,60f); expect(sl.window.attrs.preferredDisplayModeId,0);}   // 120 Hz shows 60 evenly: nothing until 10 s steady
+        sw.update(sl,"0 0 60 0",0,0,2,59.5f); expect(sl.window.attrs.preferredDisplayModeId,4); expect(lines.size(),1);   // then 60 Hz
+        sl.display=new android.view.Display(s60,new android.view.Display.Mode[]{s120,s60});
+        for(int i=0;i<3;i++){sw.update(sl,"0 0 60 0",0,0,2,50f); expect(sl.window.attrs.preferredDisplayModeId,4);}   // under 2 s below the rate: kept
+        sw.update(sl,"0 0 60 0",0,0,2,60f); expect(sl.window.attrs.preferredDisplayModeId,4);   // a held second resets the misses
+        for(int i=0;i<3;i++) sw.update(sl,"0 0 60 0",0,0,2,50f);
+        sw.update(sl,"0 0 60 0",0,0,2,50f); expect(sl.window.attrs.preferredDisplayModeId,1); expect(lines.size(),2);   // 2 s below: the fastest even mode at once, not a release
+        sl.display=new android.view.Display(s120,new android.view.Display.Mode[]{s120,s60});
+        for(int i=0;i<39;i++){sw.update(sl,"0 0 60 0",0,0,2,60f); expect(sl.window.attrs.preferredDisplayModeId,1);}   // twice as long steady before the next try
+        sw.update(sl,"0 0 60 0",0,0,2,60f); expect(sl.window.attrs.preferredDisplayModeId,4);
+        sl.display=new android.view.Display(s60,new android.view.Display.Mode[]{s120,s60});
+        sw.update(sl,"0 0 60 0",1,0,2,60f); expect(sl.window.attrs.preferredDisplayModeId,1);   // frame generation 2x shows 120: its mode, the slow rule off
+        sw.update(sl,"0 0 60 0",0,0,2,60f); expect(sl.window.attrs.preferredDisplayModeId,1);   // off again: the count starts over
+        sw.update(sl,"45 16 60 0",0,0,2,45f); expect(sl.window.attrs.preferredDisplayModeId,0);   // 45: never 60 Hz (this panel has no even mode for it: none)
+        sw.clear(sl); sl.window.attrs.preferredDisplayModeId=0;
+        for(int i=0;i<20;i++) sw.update(sl,"0 0 30 0",0,0,2,30f);
+        expect(sl.window.attrs.preferredDisplayModeId,4);   // a game's own 30 (interval 2): 60 Hz too
+        Activity off=new Activity(); RunningDisplayMode so=new RunningDisplayMode(); so.slowOn(false);
+        off.display=new android.view.Display(s120,new android.view.Display.Mode[]{s120,s60});
+        for(int i=0;i<60;i++){so.update(off,"0 0 60 0",0,0,2,60f); expect(off.window.attrs.preferredDisplayModeId,0);}   // DM_DISPLAY_SLOW=0: as before
+        for(int i=0;i<30;i++){so.update(off,"0 0 60 0",0,0,2,Float.NaN);}
+        RunningDisplayMode sn=new RunningDisplayMode(); Activity nan=new Activity(); nan.display=new android.view.Display(s120,new android.view.Display.Mode[]{s120,s60});
+        for(int i=0;i<60;i++){sn.update(nan,"0 0 60 0",0,0,2,Float.NaN); expect(nan.window.attrs.preferredDisplayModeId,0);}   // no reading: never
+        // the host's sixth status field (DM_DISPLAY_SLOW, live): 0 keeps the fastest even mode, and turning it off gives the fastest even mode back at once
+        if(!RunningDisplayPolicy.slowAllowed(null)||!RunningDisplayPolicy.slowAllowed("0 0 60 0 0")||!RunningDisplayPolicy.slowAllowed("0 0 60 0 0 1")||RunningDisplayPolicy.slowAllowed("0 0 60 0 0 0"))
+            throw new AssertionError("slowAllowed");
+        RunningDisplayMode sv=new RunningDisplayMode(); Activity live=new Activity(); live.display=new android.view.Display(s120,new android.view.Display.Mode[]{s120,s60});
+        for(int i=0;i<30;i++){sv.update(live,"0 0 60 0 0 0",0,0,2,60f); expect(live.window.attrs.preferredDisplayModeId,0);}
+        for(int i=0;i<20;i++) sv.update(live,"0 0 60 0 0 1",0,0,2,60f);
+        expect(live.window.attrs.preferredDisplayModeId,4);
+        live.display=new android.view.Display(s60,new android.view.Display.Mode[]{s120,s60});
+        sv.update(live,"0 0 60 0 0 0",0,0,2,60f); expect(live.window.attrs.preferredDisplayModeId,1);
     }
 }
 ''',

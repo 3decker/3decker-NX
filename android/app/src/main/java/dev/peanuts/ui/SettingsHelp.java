@@ -63,6 +63,7 @@ public final class SettingsHelp {
         put(m, "Frame generation", "Draws frames between the game's own, for smoother motion with a little more input delay. Uses your Lossless.dll if you have one, else the built-in engine.", "Off");
         put(m, "Light mode for entry-level phones", "For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x on the lowest-end GPUs), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.", "Automatic");   // 3DECKER-NX (LightMode)
         put(m, "Heat guard", "When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.", "Off, on in Light mode");   // 3DECKER-NX (ThermalGuard)
+        put(m, "Smart performance", "Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. Only on phones that report their temperature forecast.", "On");   // 3DECKER-NX (AutoTune)
         put(m, "Use fast cores", "Keeps the game's busiest threads off the small cores of the processor. Faster, and a little warmer.", "Off");
         put(m, "Overlay", "Shows the frame rate and other values over the game. Tap the row to pick what it shows.", "On");
         // Controls

@@ -63,6 +63,7 @@
     X(DM_STEADY_LEGACY,          0, restart, host, "", 0, "1 uses awake seconds since boot for standard steady points and snapshots") \
     X(DM_TEMP,                   VKS_AT_USE, env, host, "", 0, "Temporary storage folder (default $DM_ROOT/run/platform/temp); stand-in system data goes in...") \
     X(DM_VK_ADPF,                VKS_AT_USE, restart, perf, "", 0, "0: no ADPF performance hint session (APerformanceHint, vka_perf.c): the replay reports no work durations to...") \
+    X(DM_VK_ADPF_EFFICIENT,      0, restart, perf, "", 0, "1: the ADPF session prefers power efficiency (APerformanceHint_setPreferPowerEfficiency, API 35); the launcher passes it under...") \
     X(DM_VK_ADPF_GPU,            1, live, perf, "", 0, "0: ADPF work duration reports leave out the frame's GPU time (with 1 they carry it when the platform has...") \
     X(DM_VK_ADPF_PIPELINE,       1, restart, perf, "", 0, "0: the ADPF session is made plainly instead of as part of the graphics pipeline...") \
     X(DM_VK_ADPF_SPAN,           -1, live, perf, "", 0, "=<p>: ADPF reports each frame's span (recording start to the GPU end of its last submission) against p % of...") \
@@ -173,7 +174,7 @@
     X(DM_VK_GPUPROF_SPLIT,       0, live, perf, "", 0, "=<n>: with DM_VK_GPUPROF, ends each render pass of the timed frame after every n draws and opens it again...") \
     X(DM_VK_GPU_FLOOR,           100, live, perf, "", 0, "=<pct>: the GPU clock floor: through VK_QCOM_queue_perf_hint in % of the highest clock (0 the driver's...") \
     X(DM_VK_GPU_FLOOR_ADPF,      1, live, perf, "", 0, "0: no GPU clock floor without VK_QCOM_queue_perf_hint; with 1 the ADPF session reports each frame's span and...") \
-    X(DM_VK_GPU_FLOOR_AUTO,      VKS_AT_USE, live, perf, "", 0, "1 / 2 (default 1 on \"highest only\" KGSL kernels, else 0): 1: the floor follows each frame's span against its...") \
+    X(DM_VK_GPU_FLOOR_AUTO,      VKS_AT_USE, live, perf, "", 0, "1 / 2 / 0 (default 1; a profile with gpu_floor fixed: 1 on \"highest only\" KGSL kernels, else 0): 1: the floor follows each frame's span against its...") \
     X(DM_VK_GPU_FLOOR_BEAT,      -1, live, perf, "", 0, "1 / 0: the beat (a CP_NOP from the host's own flagged KGSL context) on \"highest only\" kernels; -1: only without the KGSL filter's flag") \
     X(DM_VK_GPU_FLOOR_BEAT_MS,   8, live, perf, "", 0, "=<ms>: at most one beat of DM_VK_GPU_FLOOR_BEAT in that many ms") \
     X(DM_VK_GPU_FLOOR_HI,        VKS_AT_USE, live, perf, "", 0, "=<ms>: DM_VK_GPU_FLOOR_AUTO=1 raises the floor a step when the span's p90 is within that many ms of the period") \

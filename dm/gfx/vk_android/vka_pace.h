@@ -70,6 +70,41 @@ static inline vkpace_thr vkpace_thr_delta(const vkpace_thr *a, const vkpace_thr 
     d.vol = b->vol >= a->vol ? b->vol - a->vol : 0; d.invol = b->invol >= a->invol ? b->invol - a->invol : 0;
     return d;
 }
+// 3DECKER-NX: the share of the game's shortest period the ADPF reports aim at (vka_perf.c span_pct; 0 = the old reports, the present period against itself with the GPU
+// time): set, the DM_VK_ADPF_SPAN value (-1 unset) wins, clamped to 0..100; unset, 100 whenever a GPU clock floor is on (floor_on: the queue hint, KGSL or the ADPF floor;
+// before 1.6.3 only with the ADPF floor), 0 with none
+static inline int vkpace_span_pct(int set, int floor_on) {
+    int p = set >= 0 ? set : floor_on ? 100 : 0;
+    return p <= 0 ? 0 : p > 100 ? 100 : p;
+}
+// 3DECKER-NX: the battery's part of the pace line (DM_VK_PACE_POWER): the raw sysfs numbers of /sys/class/power_supply/battery (current_now, voltage_now, temp; status
+// as text, NULL when unreadable). Units differ between kernels: a current above 20000 in size is in uA (most kernels), else in mA (Samsung); a voltage above 100000 in uV,
+// above 1000 in mV; the temperature in tenths of a degree. The sign is the kernel's (Samsung: negative while discharging). have_* 0: that file was unreadable. Without the
+// current or the voltage nothing is written (b[0] = 0); the power (W) is |mA| x V. Returns the power in W (-1 when none)
+static inline double vkpace_battery(int have_cur, long cur, int have_volt, long volt, int have_temp, long temp, const char *status, char *b, size_t n) {
+    if (!n) return -1;
+    b[0] = 0;
+    if (!have_cur || !have_volt) return -1;
+    double ma = (cur > 20000 || cur < -20000) ? cur / 1000.0 : (double)cur;
+    double v = volt > 100000 ? volt / 1e6 : volt > 1000 ? volt / 1e3 : (double)volt;
+    if (!(v > 1.0 && v < 30.0)) return -1;   // (not a battery's voltage in any unit we know)
+    double w = (ma < 0 ? -ma : ma) * v / 1000.0;
+    size_t o = (size_t)snprintf(b, n, "; battery %.0f mA %.2f V %.2f W", ma, v, w);
+    if (o < n && status && *status) { char s[24]; size_t k = 0; for (; status[k] && status[k] != '\n' && k + 1 < sizeof s; k++) s[k] = (char)(status[k] >= 'A' && status[k] <= 'Z' ? status[k] + 32 : status[k]); s[k] = 0;
+                                      o += (size_t)snprintf(b + o, n - o, " %s", s); }
+    if (o < n && have_temp && temp > -400 && temp < 1500) snprintf(b + o, n - o, ", %.1f C", temp / 10.0);
+    return w;
+}
+// 3DECKER-NX: DM_LSFG_AUTO_BELOW's pause (vka_framegen.c): frame generation pauses while the game itself holds at least `below` fps, and comes back once it falls under
+// it. One step a second with that second's game frames: pausing needs 3 seconds in a row at or above `below`; resuming 2 seconds in a row under 90 % of it (the
+// hysteresis: a game at 58-62 fps with 60 does not flip every second). below <= 0: never paused (and a pause ends at once). Returns the new state (1 paused)
+typedef struct { int paused, run; } vkpace_fgauto;
+static inline int vkpace_fgauto_step(vkpace_fgauto *a, int below, double fps) {
+    if (below <= 0) { a->paused = 0; a->run = 0; return 0; }
+    if (!a->paused) { a->run = fps >= below ? a->run + 1 : 0; if (a->run >= 3) { a->paused = 1; a->run = 0; } }
+    else { a->run = fps < 0.9 * below ? a->run + 1 : 0; if (a->run >= 2) { a->paused = 0; a->run = 0; } }
+    return a->paused;
+}
 // Start the next window: the counters at its start, and nothing counted yet
 static inline void vkpace_reset(vkpace *p, uint64_t now, uint64_t f, uint64_t draws, uint64_t rec, uint64_t cpu) {
     memset(p->itv, 0, sizeof p->itv); p->ng = p->ns = 0;

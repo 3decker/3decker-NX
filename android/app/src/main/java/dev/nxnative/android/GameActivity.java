@@ -65,6 +65,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private TextView tag, fps;   // the build tag (top left) and the frame rate with the other items (top right, Overlay) as views over the game, shown only while the host's present does not draw them (fpsTick)
     private Overlay stats;
     private final dev.peanuts.display.RunningDisplayMode runningDisplayMode = new dev.peanuts.display.RunningDisplayMode();   // PEANUTS: running-cap platform mitigation
+    private final float[] displayFps = new float[6];   // 3DECKER-NX: Native.fps for runningDisplayMode's slow rule
     private Overlay.Block tagBlock, fpsBlock;   // the build tag and the items as pixels for the host's present (fpsTick)
     private String fpsShown;   // the text the top-right view has (Overlay.key): set again only when it changes
     private static Boolean overlayEnv;   // DM_OVERLAY in env.txt: overrides the setting for this run (static: a screen created again keeps it)
@@ -423,6 +424,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         ui.removeCallbacks(skipRun);
         warmStart();   // PEANUTS: the "Preparing graphics" notice, started and stopped with this one
         ThermalGuard.start(this, ui, () -> !stopped && !paused);   // 3DECKER-NX: Heat guard (off by default), started with this one
+        AutoTune.start(this, ui, autoHost, () -> !stopped && !paused);   // 3DECKER-NX: AutoTune (on where the phone gives a thermal forecast)
         if (!skipShown) ui.postDelayed(skipRun, 30000);
     }
     // 3DECKER-NX begin: the heat notice and Compare drivers' end of a run
@@ -618,7 +620,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         compareTick();   // 3DECKER-NX
         dev.peanuts.online.OnlineBeat.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: an online start's beat to Nextendo, once a minute while it runs
         // PEANUTS: Stable 30 uses a window-local 60 Hz mode; requested FG and the running cap are authoritative.
-        if (started && resumedNow && !stopped && !paused) runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled(), Lsfg.target(this), Lsfg.multiplier(this));
+        if (started && resumedNow && !stopped && !paused)   // 3DECKER-NX: with the game's measured rate, for the 60 Hz rule of a steady 60 / 30 fps (DM_DISPLAY_SLOW)
+            runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled(), Lsfg.target(this), Lsfg.multiplier(this), Native.fps(displayFps) ? displayFps[0] : Float.NaN);
         else runningDisplayMode.clear(this);
         if (stopped || paused) { ui.postDelayed(this::fpsTick, 2000); return; }   // nothing to show: no readings (thermal, battery, the host's counters) while suspended
         if (started && resumedNow) presentationDeadlineUpdate();   // PEANUTS: reuse the active 500 ms tick, after the mode request
@@ -810,6 +813,28 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Profile p = Profile.of(titleId());
         return p != null ? p.fpsRestart(fpsModeAtStart, onScreen(selected)) : (selected == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart;
     }
+
+    /**
+     * 3DECKER-NX: AutoTune's 40 fps step: a game whose speed does not follow its frame rate (fps_decouple, fps_steps, a frame step) with a host frame limit, on a 120 Hz
+     * panel, where 40 is offered live and its cap is above 40. Applied as the in-game panel's cap(v) applies a pick, without saving it; off puts the saved cap back
+     */
+    private final AutoTune.Host autoHost = new AutoTune.Host() {
+        @Override public boolean cap40Possible() {
+            String id = titleId(); Profile p = Profile.of(id);
+            if (id == null || p == null || !(p.decoupled || Prefs.steps(id) || p.elapsedFrameStep) || !Prefs.limited(id) || gameOwnedAtStart()) return false;
+            android.view.Display d = Compat.display(GameActivity.this);
+            if (d == null || Prefs.displayMaxHz(d) < 119f || dev.peanuts.Screens.onTv(GameActivity.this)) return false;   // (the panel's top mode: the window may be at 60 Hz now)
+            int cur = Prefs.paceCap(GameActivity.this, id);
+            return cur > 40 && FrameRateCaps.contains(Prefs.offeredCaps(GameActivity.this, id, liveRates()), 40) && !fpsRestartRequired(40);
+        }
+        @Override public void cap40(boolean on) {
+            String id = titleId(); int v = on ? 40 : Prefs.paceCap(GameActivity.this, id);
+            if (v == FrameRateCaps.GAME_OWNED || fpsRestartRequired(v)) return;
+            Native.fpsLimitSet(limitRate(v));
+            Profile p = Profile.of(id);
+            if (p != null && p.usesFpsModeTarget()) Native.fpsCapSet(p.fpsModeTarget(onScreen(v)));
+        }
+    };
 
     /** 3DECKER-NX: one VAR=flag,flag line for the given switch lines found in env (pairs: the switch line, its flag), none when no switch is on */
     static void envFlags(List<String> env, String var, String... pairs) {
@@ -1004,6 +1029,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         genv.addAll(quietEnv(new File(files, "env.txt")));
         genv.addAll(envLines(Prefs.gameEnv(this, id)));
         genv.addAll(quietEnv(new File(files, "env-" + id + ".txt")));
+        AutoTune.newRun(id, genv);   // 3DECKER-NX: AutoTune starts each run with nothing held, and reads the run's DM_AUTO_TUNE, DM_LSFG_AUTO_BELOW and DM_VK_GPU_FLOOR
         String[] denv = Readiness.gameEnv(genv, PROTECTED);
         readinessEnv = denv.length;
         probedChoice = probedChoice(denv, id);
@@ -1376,6 +1402,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (kv.startsWith("DM_TEST_CRASH=")) testCrash = kv.substring(14).trim();
             }
             runCtl = ctl == null || ctl.isEmpty() ? null : ctl;
+            runningDisplayMode.log = Native::note;   // 3DECKER-NX: the 60 Hz rule's lines go to the run's log
             controls.setAspect(picAspect);
             controls.setZoom(runZoom = zoom);   // PEANUTS: Display › Zoom to fill
             controls.setPicture(runStretch = stretch, runPictureSize = picSize);

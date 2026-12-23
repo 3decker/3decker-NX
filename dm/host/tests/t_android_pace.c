@@ -50,6 +50,27 @@ int main(void) {
     for (int i = 0; i < VKP_N + 50; i++) vkpace_gpu(&p, 10, 10);
     CHECK(p.ng == VKP_N && p.ns == VKP_N, "bounded: %d %d", p.ng, p.ns);
 
+    // 3DECKER-NX: the ADPF reports' span share (vkpace_span_pct): 100 with any GPU clock floor since 1.6.3, 0 with none; DM_VK_ADPF_SPAN wins, clamped
+    CHECK(vkpace_span_pct(-1, 1) == 100, "a floor (queue hint, KGSL or ADPF): the span");
+    CHECK(vkpace_span_pct(-1, 0) == 0, "no floor (DM_VK_GPU_FLOOR=0): the old reports");
+    CHECK(vkpace_span_pct(0, 1) == 0 && vkpace_span_pct(60, 0) == 60 && vkpace_span_pct(250, 1) == 100, "DM_VK_ADPF_SPAN wins, clamped");
+
+    // 3DECKER-NX: the battery part (DM_VK_PACE_POWER): Samsung's mA, other kernels' uA and uV, nothing without current or voltage
+    char bb[128]; double w;
+    w = vkpace_battery(1, -1085, 1, 3860000, 1, 365, "Discharging\n", bb, sizeof bb);
+    CHECK(!strcmp(bb, "; battery -1085 mA 3.86 V 4.19 W discharging, 36.5 C") && w > 4.18 && w < 4.19, "Samsung mA: '%s'", bb);
+    w = vkpace_battery(1, -1085000, 1, 3860, 0, 0, NULL, bb, sizeof bb);
+    CHECK(!strcmp(bb, "; battery -1085 mA 3.86 V 4.19 W") && w > 4.18, "uA and mV: '%s'", bb);
+    CHECK(vkpace_battery(0, -1085, 1, 3860000, 1, 365, "Charging", bb, sizeof bb) < 0 && !bb[0], "no current: nothing");
+    CHECK(vkpace_battery(1, -1085, 0, 0, 1, 365, "Charging", bb, sizeof bb) < 0 && !bb[0], "no voltage: nothing");
+    CHECK(vkpace_battery(1, -1085, 1, 99, 1, 365, NULL, bb, sizeof bb) < 0 && !bb[0], "a voltage in no known unit: nothing");
+    // 3DECKER-NX: DM_LSFG_AUTO_BELOW's pause: 3 s at or above to pause, 2 s under 90 % to resume, off with 0
+    vkpace_fgauto fa = {0, 0};
+    CHECK(!vkpace_fgauto_step(&fa, 50, 60) && !vkpace_fgauto_step(&fa, 50, 60) && vkpace_fgauto_step(&fa, 50, 60), "paused after 3 s at 60 >= 50");
+    CHECK(vkpace_fgauto_step(&fa, 50, 46) && vkpace_fgauto_step(&fa, 50, 44) && !vkpace_fgauto_step(&fa, 50, 44), "46 is not under 45; then 2 s under 45 resume");
+    CHECK(!vkpace_fgauto_step(&fa, 50, 60) && !vkpace_fgauto_step(&fa, 50, 40) && !vkpace_fgauto_step(&fa, 50, 60), "a slow second starts the count again");
+    fa.paused = 1; CHECK(!vkpace_fgauto_step(&fa, 0, 60), "0: never paused");
+
     if (fails) { printf("t_android_pace: %d failed\n", fails); return 1; }
     printf("t_android_pace: ok\n");
     return 0;
