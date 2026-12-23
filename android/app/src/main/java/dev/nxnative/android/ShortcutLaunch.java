@@ -67,6 +67,7 @@ public final class ShortcutLaunch extends Activity {
         if (Boolean.FALSE.equals(there(r.place))) return () -> gone(r.name, console, WHY_GONE);
         boolean same = (console + ":" + r.place).equals(lastStarted(console));
         OtherGames.Game g = ConsoleShortcuts.game(r);
+        GameArt.gbaVirtualConsole(this, g);   // read here, off the UI thread: the start asks it
         return guarded(console, same, () -> {
             Dialog d = OtherGames.start(this, g, Intent.FLAG_ACTIVITY_NEW_TASK);
             if (d != null) d.setOnDismissListener(x -> finish());

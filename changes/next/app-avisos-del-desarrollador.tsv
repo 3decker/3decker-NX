@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Si tenías apagadas las notificaciones cuando el desarrollador te respondió, el aviso ya no se da por visto: llega cuando las enciendes. Las portadas que se descargan ya no quedan a medias si la app se cierra en ese momento.
+pt	Se as notificações estavam desligadas quando o desenvolvedor respondeu, o aviso não é mais dado como visto: ele chega quando você as liga. As capas baixadas não ficam mais pela metade se o app fecha nesse momento.
+en	If notifications were off when the developer answered you, the notice is no longer taken as seen: it comes when you turn them on. Downloaded covers are no longer left half done if the app closes at that moment.
+source	FollowUpJob, GameArt.keep

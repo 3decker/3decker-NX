@@ -101,34 +101,47 @@ public final class GbaActivity extends ComponentActivity {
             if (COPY.equals(game)) { ndsCopyThenStart(file); return; }
             startNds(game);
         } else {
-            byte[] rom;
-            try { rom = readGame(); }
-            catch (IOException | RuntimeException e) {
-                Log.w(TAG, "game not read: " + e);
-                rom = null;
-            }
-            if (rom == null || rom.length == 0) {
-                fail(Lang.any(this, "This file could not be read as a Game Boy game."));
-                return;
-            }
-            GLRetroViewData data = new GLRetroViewData(this);
-            data.setCoreFilePath(CORE);
-            data.setGameFileBytes(rom);
-            data.setVariables(new Variable[] {new Variable("mgba_skip_bios", "ON", null)});
-            start(data, rom.length > 0xC0 && isGba(rom));
+            waiting();
+            new Thread(() -> {   // a cartridge is up to 32 MB, from a document or a .zip
+                byte[] rom;
+                try { rom = readGame(); }
+                catch (IOException | RuntimeException e) {
+                    Log.w(TAG, "game not read: " + e);
+                    rom = null;
+                }
+                byte[] game = rom;
+                runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) startGb(game); });
+            }, "gb-read").start();
         }
     }
 
-    /** A DS game in a .zip, or a document that cannot be opened by path: written to the cache (up to 1 GB) off the main thread, then started */
-    private void ndsCopyThenStart(String file) {
+    private void startGb(byte[] rom) {
+        if (rom == null || rom.length == 0) {
+            fail(Lang.any(this, "This file could not be read as a Game Boy game."));
+            return;
+        }
+        GLRetroViewData data = new GLRetroViewData(this);
+        data.setCoreFilePath(CORE);
+        data.setGameFileBytes(rom);
+        data.setVariables(new Variable[] {new Variable("mgba_skip_bios", "ON", null)});
+        start(data, rom.length > 0xC0 && isGba(rom));
+    }
+
+    /** A black screen while the game is read off the main thread; words on it only when that takes a moment */
+    private void waiting() {
         TextView wait = new TextView(this);
-        wait.setText(Lang.any(this, "Reading the game files…"));
         wait.setTextColor(0xFFFFFFFF);
         wait.setTextSize(18);
         wait.setGravity(Gravity.CENTER);
         wait.setBackgroundColor(0xFF000000);
+        wait.postDelayed(() -> wait.setText(Lang.any(this, "Reading the game files…")), 400);
         setContentView(wait);
         immersive();
+    }
+
+    /** A DS game in a .zip, or a document that cannot be opened by path: written to the cache (up to 1 GB) off the main thread, then started */
+    private void ndsCopyThenStart(String file) {
+        waiting();
         new Thread(() -> {
             String game;
             try { game = ndsGame(file, true); }

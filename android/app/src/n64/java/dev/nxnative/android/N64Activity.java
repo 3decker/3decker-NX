@@ -15,6 +15,7 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
@@ -71,9 +72,30 @@ public final class N64Activity extends ComponentActivity {
             return;
         }
 
-        byte[] rom;
-        try { rom = readGame(); }
-        catch (IOException | RuntimeException e) { Log.w(TAG, "game not read: " + e); rom = null; }
+        waiting();
+        new Thread(() -> {   // up to 64 MB, from a document
+            byte[] rom;
+            try { rom = readGame(); }
+            catch (IOException | RuntimeException e) { Log.w(TAG, "game not read: " + e); rom = null; }
+            byte[] game = rom;
+            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) prepare(game); });
+        }, "n64-read").start();
+    }
+
+    /** A black screen while the game is read off the main thread; words on it only when that takes a moment */
+    private void waiting() {
+        TextView wait = new TextView(this);
+        wait.setTextColor(0xFFFFFFFF);
+        wait.setTextSize(18);
+        wait.setGravity(Gravity.CENTER);
+        wait.setBackgroundColor(0xFF000000);
+        wait.postDelayed(() -> wait.setText(Lang.any(this, "Reading the game files…")), 400);
+        setContentView(wait);
+        immersive();
+    }
+
+    /** The game's bytes are here: the Vulkan driver, then the game */
+    private void prepare(byte[] rom) {
         if (rom == null || rom.length < 0x1000) {
             fail(Lang.any(this, "This file could not be read as a Nintendo 64 game."));
             return;
@@ -94,17 +116,16 @@ public final class N64Activity extends ComponentActivity {
         overrides(new File(dir, "rdp_env.txt"));
         Log.i(TAG, "Vulkan driver: " + (driver != null ? driver.label() + " (" + driver.dir + ")" + (hooks != null ? ", hooks in " + hooks : "") : "system")
                 + (adreno ? ", Adreno" : ", not an Adreno"));
-        final byte[] game = rom;
         if (driver == null) {   // without Turnip the picture is likely to stay black: say so first, with the way out
             new dev.peanuts.ui.Sheet(this).setTitle("Nintendo 64")
                     .setMessage(adreno ? Lang.any(this, "Nintendo 64 needs a Turnip GPU driver on this phone: with the phone's own driver the picture stays black. Install one in Settings › GPU driver › Add a driver, then open the game again.")
                             : Lang.any(this, "Nintendo 64 is a test version that runs on Vulkan, and it has only been tried on Adreno GPUs with Turnip. On this phone the picture may stay black."))
-                    .setPositiveButton(Lang.any(this, "Try anyway"), (d, w) -> start(game))
+                    .setPositiveButton(Lang.any(this, "Try anyway"), (d, w) -> start(rom))
                     .setNegativeButton(Lang.any(this, "Close"), (d, w) -> finish())
                     .setOnCancelListener(d -> finish()).show();
             return;
         }
-        start(game);
+        start(rom);
     }
 
     /** The custom driver for Nintendo 64: the player's own pick for it (GPU driver key "n64"; SYSTEM for the phone's), else the default pick when it is a
@@ -266,12 +287,13 @@ public final class N64Activity extends ComponentActivity {
         if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid());
     }
 
-    /** Another game while one is open: this one saves and closes; the player starts the other again (no relaunch helper in the prototype) */
+    /** Another game asked for while this one is open: this one is saved and closed, and GbaRelaunch (the app's process) starts the other once it is gone */
     @Override protected void onNewIntent(Intent next) {
         super.onNewIntent(next);
         String p = next.getStringExtra("path");
         if (p == null || p.equals(path)) return;
         saveBattery();
+        startActivity(new Intent(next).setClassName(this, "dev.nxnative.android.GbaRelaunch").putExtra(GbaRelaunch.SCREEN, N64.SCREEN));
         finishAndRemoveTask();
     }
 
