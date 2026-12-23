@@ -1,0 +1,8 @@
+games	010012101468C000
+kind	controles
+status	en prueba
+tier	todas
+es	La vibración debería funcionar ahora en más juegos que preguntan por ella al arrancar.
+pt	A vibração deve funcionar agora em mais jogos que perguntam por ela ao iniciar.
+en	Rumble should now work in more games that ask for it at the start.
+source	upstream PR #3708 (thehobbit85); hle_hid vib_targets
