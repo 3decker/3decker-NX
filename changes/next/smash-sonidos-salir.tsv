@@ -1,0 +1,8 @@
+games	01006A800016E000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Salir de Sonidos ya no debería cerrar el juego: la app no atendía cuatro funciones de pantalla que el juego usa en ese menú.
+pt	Sair de Sons não deve mais fechar o jogo: o app não atendia quatro funções de tela que o jogo usa nesse menu.
+en	Leaving Sounds should no longer close the game: the app did not handle four screen functions the game uses in that menu.
+source	upstream PR #3244 (elliott-groves); hle_oe.c
