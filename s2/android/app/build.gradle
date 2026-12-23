@@ -434,7 +434,7 @@ tasks.named('preBuild') { dependsOn nxFont }
 def nxHostProfileOut = layout.buildDirectory.dir('generated/nxhostprofile/assets')
 def nxHostProfiles = tasks.register('nxHostProfiles') {
     def games = nxGames.findAll { !(it in nxNamedHosts) }
-    inputs.files(new File(repo, 'dm/games/game.py'))
+    inputs.files(new File(repo, 'dm/games/game.py'), new File(repo, 'dm/tools/vk_prewarm.py'))
     games.each { g -> inputs.dir(new File(repo, "dm/games/$g")) }
     outputs.dir(nxHostProfileOut)
     doLast {

@@ -18,7 +18,7 @@
 #include "vka_libsahead.h"
 #include "vka_predict.h"
 #include "vka_lowram.h"
-#include "vk_prewarm_seed.h"   // the profile's seed list (dm/games/<id>/vk_prewarm.bin; dm/games/game.py seed): dm_vk_prewarm_seed, dm_vk_prewarm_seed_len (0: none)
+#include "vk_prewarm_seed.h"   // the profile's seed list (dm/games/<id>/vk_prewarm.bin; dm/games/game.py seed): dm_vk_prewarm_seed, dm_vk_prewarm_seed_len (0: none); its known list: dm_vk_known
 #include "../nvn/nvn_mtl.h"
 #include <stdlib.h>
 #include <string.h>
@@ -1844,6 +1844,15 @@ static void pw_load(void) {
         else if (seed) g_pw_dirty = 1;   // (kept in this device's list from now on: the next save writes them)
     }
     int pack = VKA_ENV("DM_VK_PREWARM_SEED", 1) ? pw_pack_seed() : 0;
+    // DM_VK_PREWARM_KNOWN (restart, default 0; a game's option): the profile's known list, pipelines met in play on another device (dm/games/<id>/vk_known.tsv), taken as the
+    // pack starter's: made ahead once, in this device's list only when a draw needs one
+    int known = 0;
+    if (dm_vk_known_len && VKA_ENV("DM_VK_PREWARM_KNOWN", 0)) {
+        uint32_t sk = 0; const char *kw = NULL;
+        known = pw_take(dm_vk_known, dm_vk_known_len, &sk, &kw, 1);
+        if (known < 0) { VRED("the profile's known pipelines: %s, not used", kw); known = 0; }
+        VLOGQ(pso, "known pipelines of the profile: %d taken, %u invalid", known, sk);
+    }
     // The game's lists of its other drivers (game_list_next), taken as the pack starter's: made ahead, in this driver's list once a draw needs one
     int others = 0;
     { DIR *dd = NULL; char p[1200];

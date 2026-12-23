@@ -4,5 +4,7 @@
 #include "game_rt.h"
 #define dm_vk_prewarm_seed (dm_rt.prewarm_seed)
 #define dm_vk_prewarm_seed_len (dm_rt.prewarm_seed_len)
+#define dm_vk_known (dm_rt.known)   // the profile's known list (DM_VK_PREWARM_KNOWN)
+#define dm_vk_known_len (dm_rt.known_len)
 #define dm_vk_progs_seed (dm_rt.progs_seed)
 #define dm_vk_progs_seed_len (dm_rt.progs_seed_len)

@@ -424,6 +424,7 @@ const char *dm_rt_load_named(const char *title, const char *dir) {
     static const struct { const char *name; size_t data, len; } files[] = {
         {"vk_prewarm.bin", offsetof(struct dm_rt, prewarm_seed), offsetof(struct dm_rt, prewarm_seed_len)},
         {"vk_progs.bin", offsetof(struct dm_rt, progs_seed), offsetof(struct dm_rt, progs_seed_len)},
+        {"vk_known.bin", offsetof(struct dm_rt, known), offsetof(struct dm_rt, known_len)},
         {"shader_edits.bin", offsetof(struct dm_rt, edits), offsetof(struct dm_rt, edits_len)},
         {"shader_edits_optional.bin", offsetof(struct dm_rt, edits_optional), offsetof(struct dm_rt, edits_optional_len)}};
     for (size_t i = 0; i < sizeof files / sizeof *files; i++) {
@@ -504,6 +505,7 @@ const char *dm_rt_diff(const struct dm_rt *a, const struct dm_rt *b) {
     }
     if (a->prewarm_seed_len != b->prewarm_seed_len || (a->prewarm_seed_len && memcmp(a->prewarm_seed, b->prewarm_seed, a->prewarm_seed_len))) return "vk_prewarm.bin";
     if (a->progs_seed_len != b->progs_seed_len || (a->progs_seed_len && memcmp(a->progs_seed, b->progs_seed, a->progs_seed_len))) return "vk_progs.bin";
+    if (a->known_len != b->known_len || (a->known_len && memcmp(a->known, b->known, a->known_len))) return "vk_known.bin";
     if (a->edits_len != b->edits_len || (a->edits_len && memcmp(a->edits, b->edits, a->edits_len))) return "shader_edits.bin";
     if (a->edits_optional_len != b->edits_optional_len || (a->edits_optional_len && memcmp(a->edits_optional, b->edits_optional, a->edits_optional_len))) return "shader_edits_optional.bin";
     return NULL;
