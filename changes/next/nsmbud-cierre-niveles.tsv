@@ -1,0 +1,9 @@
+games	0100EA80032EA000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	279 415
+es	Puede dejar de cerrarse al entrar en una zona o un nivel: se corrige un error de la app con la memoria que encaja con esos cierres.
+pt	Pode parar de fechar ao entrar em uma área ou fase: foi corrigido um erro de memória do app que combina com esses fechamentos.
+en	May stop crashing when entering an area or a level: a memory error in the app that matches those crashes is fixed.
+source	nvn_bufreg.h; a list node +0x24 reads 0x6ccb / 0x6cd9, the slot values and the 8-byte alignment fit, not proven
