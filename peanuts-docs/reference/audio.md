@@ -394,7 +394,7 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 - **Symptom:** the audience stops swaying after the Lumpy Pumpkin duet. The harp still responds, but the result never appears.
 - **Cause:** the host waited for a frame after every update because the renderer had two effects. Both were already initialized. Ten updates under the sound lock spent 46 ms waiting for frames. The vocal stream ran out of queued samples, stopped refilling and stayed active, so the game kept waiting for it to finish.
 - **Fix:** for REV1 through REV8, `hle_audren.c` checks the new flag in each effect in the previous update. A new effect needs a frame before the next update can overwrite its [initialization state](#at-least-one-rendered-frame-between-two-updates). A failed update, an incomplete buffer or an unknown layout keeps the wait.
-- **Found on:** [The Legend of Zelda: Skyward Sword HD](../../games/01002DA013484000/README.md) 1.0.1 ([#3141](https://github.com/igawa6/peanuts-native/issues/3141)).
+- **Found on:** [The Legend of Zelda: Skyward Sword HD](../../dm/games/01002DA013484000/README.md) 1.0.1 ([#3141](https://github.com/igawa6/peanuts-native/issues/3141)).
 - **Check:** `t_audren_hold` sends ordinary updates around a new effect. On an AYN Thor with Turnip 27.0.0-R2, the vocal stream stopped at 48.4 s before the fix. With the fix it played all 71.4 s. Kina judged the performance after the solo and Pumm gave Link the Piece of Heart.
 
 ### A held update answers its frame's event signal
