@@ -167,8 +167,9 @@ public final class N64Activity extends ComponentActivity {
         root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         left = N64Bridge.left(this, Lang.any(this, "Menu"));
         right = N64Bridge.right(this, Lang.any(this, "Start"));
-        root.addView(left, padPlace(true));
-        root.addView(right, padPlace(false));
+        root.addView(left);
+        root.addView(right);
+        RetroPads.apply(this, OtherGames.N64K, left, right);   // the player's size, opacity and place (the pause menu)
         setContentView(root);
         immersive();
 
@@ -199,21 +200,11 @@ public final class N64Activity extends ComponentActivity {
         return c.screenHeightDp > c.screenWidthDp;
     }
 
-    private FrameLayout.LayoutParams padPlace(boolean leftSide) {
-        Configuration c = getResources().getConfiguration();
-        int dp = Math.min(240, Math.min(c.screenWidthDp / 2, c.screenHeightDp / 2));
-        int px = (int) (dp * getResources().getDisplayMetrics().density);
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px, px, Gravity.BOTTOM | (leftSide ? Gravity.START : Gravity.END));
-        p.bottomMargin = (int) (16 * getResources().getDisplayMetrics().density);
-        return p;
-    }
-
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         if (view == null) return;
         view.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);
-        left.setLayoutParams(padPlace(true));
-        right.setLayoutParams(padPlace(false));
+        RetroPads.apply(this, OtherGames.N64K, left, right);
     }
 
     private void immersive() {
@@ -296,6 +287,7 @@ public final class N64Activity extends ComponentActivity {
                 fast ? Lang.any(this, "Normal speed") : Lang.any(this, "Fast forward"),
                 padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons"),
                 Lang.any(this, "Restart game"),
+                Lang.any(this, "Button size and place"),
                 Lang.any(this, "Close game"),
         };
         new dev.peanuts.ui.Sheet(this).setTitle(name).setItems(items, (d, w) -> {
@@ -305,11 +297,16 @@ public final class N64Activity extends ComponentActivity {
                 case 3: fast = !fast; view.setFrameSpeed(fast ? 2 : 1); break;
                 case 4: showPads(padsHidden); break;
                 case 5: if (loaded) view.reset(false); break;
-                case 6: finish(); break;
+                case 6: padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, OtherGames.N64K, () -> RetroPads.apply(this, OtherGames.N64K, left, right), () -> { padSheet = false; resumeAfterMenu(); }); break;
+                case 7: finish(); break;
                 default: break;
             }
-        }).setOnDismissListener(d -> { menuOpen = false; if (!isFinishing()) pauseGame(false); }).show();
+        }).setOnDismissListener(d -> { if (!padSheet) resumeAfterMenu(); }).show();
     }
+
+    private boolean padSheet;   // Button size and place is open over the paused game: the menu's end does not start it again
+
+    private void resumeAfterMenu() { menuOpen = false; if (!isFinishing()) pauseGame(false); }
 
     private void saveState() {
         if (!loaded) return;
