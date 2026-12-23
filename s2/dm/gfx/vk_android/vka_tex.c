@@ -3739,7 +3739,8 @@ static void vka_tex_prune_locked(void) {
     // Spares go at once under pressure, and while Strong is out of RAM: MemAvailable can be under its reserve with PSI under the pressed threshold (e8zb, 2026-12-11: 9 small
     // spares, 87 MiB, held into the last area load, where Strong ran out of RAM at 187 MiB). Each prune frees what came back since the last, so an image evicted for a new one
     // still hands its memory on within the frame
-    vka_imem_spare_tick(g_psi.pressed || g_img_tight);
+    int trim = vka_mem_trim_active();
+    vka_imem_spare_tick(g_psi.pressed || g_img_tight || trim);
     img_age_out(cur_frame);
     img_overwritten_out(cur_frame);
     int pressed = g_psi.pressed;
@@ -3759,6 +3760,22 @@ static void vka_tex_prune_locked(void) {
     uint64_t room_target = vklr_room_target(total_bytes, g_room, room_floor);
     int room_due = g_room && g_img_base_lim && room_target < total_bytes && room_dry != cur_frame;
     g_room = 0;
+    // An Android memory warning (vka_mem_trim) reclaims the same way, uploadable images only and those the GPU is done with, down to what the last DM_VK_MEM_TRIM_FRAMES frames used
+    uint64_t room_win = VKTL_WS_FRAMES;
+    if (trim && !room_due && room_dry != cur_frame) {
+        static uint64_t used, used_frame, win;
+        if (used_frame != cur_frame) {
+            used_frame = cur_frame; used = 0; win = vktl_trim_window(VKA_ENV("DM_VK_MEM_TRIM_FRAMES", 90));
+            for (int i = 0; i < g_nlive; i++) if (g_live[i]->gpu_owned || g_live[i]->holds || vktl_skip_keep(win, cur_frame, g_live[i]->last_frame)) used += g_live[i]->bytes;   // (what cannot go counts as used)
+            used += vka_imem_zbytes();
+        }
+        uint64_t fl = vktl_trim_floor(used);
+        if (fl < total_bytes) {
+            static uint64_t logged; uint64_t t = now_ns();
+            if (!logged || t - logged > 5000000000ull) { logged = t; VLOG("image cache: Android memory warning: %.0f MiB of images, down to %.0f MiB (used in the last %llu frames or not to be made again)", total_bytes / 1048576.0, fl / 1048576.0, (unsigned long long)win); }
+            room_target = room_floor = fl; room_win = win; room_due = 1;
+        }
+    }
     uint64_t saver_keep = g_img_saver.keep, saver_limit = 0, saver_target = 0;
     if (g_img_saver.cap) {
         saver_limit = vktl_saver_live_limit(g_img_saver.cap, vka_imem_slack() + vka_imem_spare_bytes(), saver_keep);
@@ -3819,7 +3836,7 @@ static void vka_tex_prune_locked(void) {
         int base = !once && base_due && !vktl_skip_ws(&cfg, pinned, cur_frame, im->last_frame) && !vktl_skip_keep(g_img_keep_fr, cur_frame, im->last_frame);
         // Apart from these keeps only uploadable images can go to meet the process budget. The ordinary prune keeps its own eligibility and target.
         int saver = saver_due && vktl_saver_candidate((uint64_t)g_img_saver.keep_frames, cur_frame, im->last_frame, im->bytes, im->holds, im->gpu_owned && !once, im->is_video, im->saver_recurs);
-        int room = room_due && vktl_saver_candidate(VKTL_WS_FRAMES, cur_frame, im->last_frame, im->bytes, im->holds, im->gpu_owned, im->is_video, im->saver_recurs);
+        int room = room_due && vktl_saver_candidate(room_win, cur_frame, im->last_frame, im->bytes, im->holds, im->gpu_owned, im->is_video, im->saver_recurs);
         if (!base && !saver && !room) {   // (an image past the saver's own window that it still refuses is GPU-written or in use: vktl_saver_candidate)
             uint64_t sk = im->saver_recurs && (uint64_t)g_img_saver.keep_frames < VKTL_SHIELD_WINDOW ? VKTL_SHIELD_WINDOW : (uint64_t)g_img_saver.keep_frames;
             int aged = saver_due && !vktl_skip_keep(sk, cur_frame, im->last_frame);

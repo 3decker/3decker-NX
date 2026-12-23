@@ -749,6 +749,9 @@ DM_VK_MEMU_PRODUCERS	developer	Performance			text			both
 DM_VK_MEMU_SINK	developer	Performance			text			both							
 DM_VK_MEMU_TASK_GUARD	developer	Performance			text			both							
 DM_VK_MEM_LOCK_WHOLE	developer	Diagnostics			text			both							
+DM_VK_MEM_TRIM	developer	Memory			text			both							
+DM_VK_MEM_TRIM_AVAIL_MB	developer	Memory			text			both							
+DM_VK_MEM_TRIM_FRAMES	developer	Memory			text			both							
 DM_VK_MESH	developer	Graphics			text		On; off with Qualcomm's driver, where mesh draws go through compute	both							
 DM_VK_MESH_EMU	developer	Graphics			text			both							
 DM_VK_MESH_EMU_BAR	developer	Graphics			text			both							

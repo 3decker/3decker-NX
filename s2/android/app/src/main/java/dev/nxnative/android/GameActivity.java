@@ -1325,7 +1325,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (sceneNote != null) Native.note(sceneNote);
             input = Native.hasInput();
             started = true;
-            hostSetup();
+            hostSetup(); startMemTrimmer();
             Shortcuts.played(this, getIntent().getStringExtra("title_id"), name, game, packDir);
             overlay.setText(fullLog() ? Tx.s(R.string.game_name_starting_log, name, log) : Tx.s(R.string.game_name_starting, bootName));
             ui.postDelayed(this::tail, 500);
@@ -1440,7 +1440,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         input = Native.hasInput();
         started = true;
         controls.setPicture(runStretch, runPictureSize);
-        hostSetup();
+        hostSetup(); startMemTrimmer();
         // The host is still stopped (the screen that went sent onStop; nothing runs before onStart). It stays paused when it was (the in-game panel's Pause, or a return
         // not yet continued), and is paused when pause-on-return is on, as a return from the background is: the overlay shows whenever the host is paused, a tap continues
         int hostPaused = Native.paused();
@@ -1547,6 +1547,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private Runnable lsfgFollow;   // stops Lsfg.follow (frame generation's choices following the screen while the game runs)
 
     @Override protected void onDestroy() {
+        if (memTrimmer != null) { memTrimmer.interrupt(); memTrimmer = null; }
         trackPlayTime(false);
         if (movedToTop) { super.onDestroy(); return; }   // the static GPU lease and the screens' owners may already be the new instance's
         releaseUnstartedGpu();
@@ -1967,7 +1968,43 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!paused) { Native.motionStart(); if (padMotion != null) padMotion.resume(); }   // paused: the sensors stay off (they would wake the host at their rate for a frozen game); unpause starts them
         updatePlayTime();
     }
-    private boolean resumedNow;
+    private volatile boolean resumedNow;
+    private Thread memTrimmer;
+    private int memWarning;   // the worst warning not handed over yet (under memTrimLock)
+    private final Object memTrimLock = new Object();
+    /**
+     * Android's memory warnings to the host (Native.memTrim, DM_VK_MEM_TRIM), off the UI thread. Android 14 and later no longer send RUNNING_LOW and RUNNING_CRITICAL to
+     * apps, so the thread also asks the system every 2 s while the game shows and the host answers warnings: low memory is CRITICAL, under twice its threshold LOW.
+     */
+    private void startMemTrimmer() {
+        if (memTrimmer != null) return;
+        android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        boolean ask = android.os.Build.VERSION.SDK_INT >= 34 && am != null;
+        memTrimmer = new Thread(() -> {
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            try {
+                for (;;) {
+                    int level;
+                    synchronized (memTrimLock) {
+                        if (memWarning == 0) memTrimLock.wait(ask ? 2000 : 0);
+                        level = memWarning; memWarning = 0;
+                    }
+                    if (level == 0 && ask && resumedNow && Native.memTrim(0) == 1) {
+                        am.getMemoryInfo(mi);
+                        level = mi.lowMemory ? TRIM_MEMORY_RUNNING_CRITICAL : mi.availMem < 2 * mi.threshold ? TRIM_MEMORY_RUNNING_LOW : 0;
+                    }
+                    if (level != 0) Native.memTrim(level);
+                }
+            } catch (InterruptedException | UnsatisfiedLinkError e) { /* the screen went, or a host library without it */ }
+        }, "mem-trim");
+        memTrimmer.setDaemon(true);
+        memTrimmer.start();
+    }
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (!started || level < TRIM_MEMORY_RUNNING_LOW || level > TRIM_MEMORY_RUNNING_CRITICAL) return;
+        synchronized (memTrimLock) { memWarning = Math.max(memWarning, level); memTrimLock.notifyAll(); }
+    }
     @Override protected void onPause() {
         trackPlayTime(false);
         resumedNow = false;

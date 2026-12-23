@@ -472,8 +472,47 @@ static void *saver_main(void *a) {
 // 3.1 s in run p-sys1 five seconds after its last save, 2.3 s again in the warm run after it (2026-11-08). A cache over 32 MiB outside the boot hold follows vka_save_wait_s
 // instead: not saved on a schedule in play (DM_VK_PCACHE_SAVE_BIG_S 0), only at suspend, at Stop and in the hold; the boot hold makes from the recipes what a lost save would have kept
 static _Atomic int g_prep;   // (the boot hold, vka_pso_prepare_hold below)
+// Android's memory warnings (GameActivity: onTrimMemory while the game shows, 10 RUNNING_LOW, 15 RUNNING_CRITICAL; the launcher asks the system itself from Android 14 on, which no
+// longer sends those). Android closes the game soon after one when it stays over its share. With DM_VK_MEM_TRIM=1 (live, off), for 10 s (20 s after 15) no speculative compile starts
+// (prewarm, optimizer: each holds the driver's compiler at up to hundreds of MiB; one at a time in the boot hold, which waits for them), the frame's go on, no pipeline cache save
+// starts (it copies the whole cache), and the texture cache gives back uploadable images not used lately (vka_tex.c). A warning while MemAvailable is DM_VK_MEM_TRIM_AVAIL_MB or
+// more, swap is under 75 % used and memory pressure is calm is ignored. Nothing is freed here: this only sets the time until which it holds, so it may run on any thread.
+// Adapted from Alpine 2.0.744 (vka_mem_trim; NOTICE.md); its measurements are of an AYN Thor, none were made here
+static _Atomic uint64_t g_trim_until; static _Atomic int g_trim_level;
+int vka_mem_trim_active(void) { uint64_t u = atomic_load_explicit(&g_trim_until, memory_order_acquire); return u && now_ns() < u ? atomic_load(&g_trim_level) : 0; }
+static int trim_ignored(uint64_t *avail) {
+    int min = VKA_ENV("DM_VK_MEM_TRIM_AVAIL_MB", 2048);
+    char b[4096]; uint64_t av = 0, st = 0, sf = 0; double psi = -1;
+    int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC);
+    if (fd >= 0) {
+        ssize_t n = read(fd, b, sizeof b - 1); close(fd);
+        if (n > 0) {
+            const char *p; b[n] = 0;
+            if ((p = strstr(b, "MemAvailable:"))) av = strtoull(p + 13, NULL, 10) << 10;
+            if ((p = strstr(b, "SwapTotal:"))) st = strtoull(p + 10, NULL, 10) << 10;
+            if ((p = strstr(b, "SwapFree:"))) sf = strtoull(p + 9, NULL, 10) << 10;
+        }
+    }
+    if ((fd = open("/proc/pressure/memory", O_RDONLY | O_CLOEXEC)) >= 0) {
+        ssize_t n = read(fd, b, sizeof b - 1); close(fd);
+        if (n > 0) { b[n] = 0; psi = vktl_psi_field(b, VKTL_PSI_SOME); }
+    }
+    *avail = av;
+    return min > 0 && vktl_trim_ignore(av, (uint64_t)min << 20, st, sf, psi);
+}
+int vka_mem_trim(int level) {
+    int on = VKA_ENV("DM_VK_MEM_TRIM", 0) != 0; static _Atomic int n; uint64_t av = 0;
+    if (!on || level < 10 || level > 15) return on;   // (20 and up: the game is in the background, suspended)
+    if (trim_ignored(&av)) { if (atomic_fetch_add(&n, 1) < 32) VLOG("Android memory warning %d ignored: MemAvailable %llu MiB (DM_VK_MEM_TRIM_AVAIL_MB)", level, (unsigned long long)(av >> 20)); return on; }
+    uint64_t t = now_ns(), until = t + (level >= 15 ? 20000000000ull : 10000000000ull), was = atomic_load(&g_trim_until);
+    if (level > atomic_load(&g_trim_level) || t >= was) atomic_store(&g_trim_level, level);
+    while (until > was && !atomic_compare_exchange_weak(&g_trim_until, &was, until)) {}
+    if (atomic_fetch_add(&n, 1) < 32) VLOG("Android memory warning %d: MemAvailable %llu MiB; for %d s no speculative pipeline compile or cache save starts and the texture cache gives back what was not used lately (DM_VK_MEM_TRIM)", level, (unsigned long long)(av >> 20), level >= 15 ? 20 : 10);
+    return on;
+}
 void vka_pso_save(int force) {
     if (!g_pc) return;
+    if (force != 1 && vka_mem_trim_active()) return;   // (due again at a later submission)
     if (force == 1) vka_compute_report_log();
     uint64_t t = now_ns();
     if (g_pred_on && force != 1) pred_poke(t);
@@ -1314,11 +1353,12 @@ static int gate_wait(int frame, int heavy, int *cached, int hold) {
         // (one that can be made from the driver's cache alone goes on over the share, up to the maps' budget: vkpg_spec_mode)
         mode = frame ? 2 : vkpg_spec_mode(atomic_load(&g_gate_maps), atomic_load(&g_gate_mx), VKA_ENV("DM_VK_SPEC_MAPS_PCT", VKPG_SPEC_PCT), cached && V.cache_ctl);
         int held = !mode;
+        if (!frame && vka_mem_trim_active()) { if (atomic_load(&g_prep)) slots = 1; else held = 1; }   // (the wait below is timed: it sees the end within 250 ms)
         if (!frame) spec_since(mode != 2);
         if (mode == 1 && !atomic_exchange(&g_gate_spec_cached, 1))
             VLOGQ(pso, "prewarm goes on with the pipelines the driver's cache holds, none compiled: memory maps %d of %d (from %d %% of vm.max_map_count a compile waits; these go on up to %d %%)",
                  atomic_load(&g_gate_maps), atomic_load(&g_gate_mx), VKA_ENV("DM_VK_SPEC_MAPS_PCT", VKPG_SPEC_PCT), VKPG_MAPS_BUDGET_PCT);
-        if (held && !atomic_exchange(&g_gate_spec_held, 1))
+        if (!mode && !atomic_exchange(&g_gate_spec_held, 1))
             VLOGQ(pso, "speculative pipeline compiles (prewarm, optimizer) wait: memory maps %d of %d (from %d %% of vm.max_map_count; the driver's compiles leave maps behind), the frame's compiles go on",
                  atomic_load(&g_gate_maps), atomic_load(&g_gate_mx), VKA_ENV("DM_VK_SPEC_MAPS_PCT", VKPG_SPEC_PCT));
         if (hold && !pred_live()) break;

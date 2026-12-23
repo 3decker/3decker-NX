@@ -15,6 +15,7 @@
 #include <unistd.h>
 #include <android/sensor.h>
 #include <media/NdkMediaCodec.h>
+#include <malloc.h>
 #include <math.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -606,6 +607,17 @@ void nxhost_audio_interrupt(bool on) {
     pthread_mutex_lock(&g_lc_mu);
     if (g_intr != on) { g_intr = on; LOGQ(audio, "audio: %s", on ? "focus lost (interruption)" : "focus back"); audio_apply(); dm_haptics_suspend(DM_HAPTICS_INTERRUPTED, on); }
     pthread_mutex_unlock(&g_lc_mu);
+}
+__attribute__((weak)) int vka_mem_trim(int level);   // (a host without the Vulkan replay)
+int nxhost_mem_trim(int level) {
+    if (!vka_mem_trim || !vka_mem_trim(level)) return 0;
+#ifdef M_PURGE
+    if (level >= 10 && level <= 15) {   // (at most every 5 s)
+        static _Atomic uint64_t last; uint64_t t = now_ns(), was = atomic_load(&last);
+        if ((!was || t - was >= 5000000000ull) && atomic_compare_exchange_strong(&last, &was, t)) mallopt(M_PURGE, 0);
+    }
+#endif
+    return 1;
 }
 void nxhost_audio_route_changed(void) { LOGQ(audio, "audio: the output device changed; opening the streams again"); dm_audio_reset(); }
 void nxhost_audio_volume(float gain) { dm_audio_set_volume(gain); }

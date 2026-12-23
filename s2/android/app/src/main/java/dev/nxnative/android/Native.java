@@ -162,6 +162,9 @@ final class Native {
     /** Whether the host is paused (4 until 5; nxhost_paused): 1 or 0, -1 when this host has no such entry point. */
     static native int paused();
 
+    /** Android's memory warning (onTrimMemory levels; 0 only asks): 1 when the host answers warnings (DM_VK_MEM_TRIM), else 0 (nxhost_mem_trim). Not on the UI thread. */
+    static native int memTrim(int level);
+
     static native void audioInterrupt(boolean on);
 
     static native void audioRouteChanged();
