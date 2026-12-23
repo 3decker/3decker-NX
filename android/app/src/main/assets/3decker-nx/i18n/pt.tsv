@@ -2768,12 +2768,14 @@ Top right	Em cima à direita
 Up to four	Até quatro
 Up to two	Até dois
 Weak connection	Conexão fraca
-Close: leave the game. Shaders prepared up to the last half minute are kept	Fechar: sair do jogo. Os shaders preparados até o último meio minuto são mantidos
+Close: leave the game. Shaders prepared up to the last two minutes are kept	Fechar: sair do jogo. Os shaders preparados até os últimos dois minutos são mantidos
 Finishing the shader in progress, then the game starts	Terminando o shader em andamento, depois o jogo inicia
 For the system's graphics driver	Para o driver gráfico do sistema
 Play anyway: start the game now and prepare the rest next time	Jogar mesmo assim: iniciar o jogo agora e preparar o resto na próxima vez
 Preparing shaders	Preparando shaders
 This happens once for each graphics driver. After that the game starts right away.	Isso acontece uma vez para cada driver gráfico. Depois o jogo inicia na hora.
+About {} minutes left at this pace. Play anyway starts the game now and prepares the rest next time.	Faltam cerca de {} minutos neste ritmo. Jogar mesmo assim inicia o jogo agora e prepara o resto na próxima vez.
+About {} hours left at this pace. Play anyway starts the game now and prepares the rest next time.	Faltam cerca de {} horas neste ritmo. Jogar mesmo assim inicia o jogo agora e prepara o resto na próxima vez.
 Android keeps that button for itself.	O Android reserva esse botão para si.
 Change the button	Trocar o botão
 Home opens the game menu already, and held the quick menu.	Home já abre o menu do jogo, e segurado o menu rápido.

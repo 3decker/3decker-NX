@@ -2239,7 +2239,7 @@ static int prog_parts(const lrec *lr) {
     return ok;
 }
 // The preparing step (vka_pso_prepare_launch, before the game's code runs): the programs of the lists this cache file lacks, on DM_VK_PSO_PREP_THREADS threads. The
-// launcher shows nxhost_prewarm_progress. Every 30 s what is finished so far is saved (a step that is stopped goes on from there)
+// launcher shows nxhost_prewarm_progress. Every 30 s (a large cache: up to 2 minutes) what is finished so far is saved (a step that is stopped goes on from there)
 #define PP_MAXT 8
 static _Atomic uint32_t g_pp_next; static uint32_t g_pp_total, g_pp_base_pairs, g_pp_base_learn; static _Atomic uint32_t g_pp_cur[PP_MAXT];
 static _Atomic uint32_t g_pp_left = UINT32_MAX;   // the first program a thread left unmade when the step was skipped (those before it are all made)
@@ -2271,9 +2271,27 @@ static void pg_open(void) {
     memset(&f, 0, sizeof f); f.magic = VKPG_MAGIC;
     (void)!pwrite(g_pg_fd, &f, sizeof f, 0);
 }
+// 3DECKER-NX: where a preparing thread waits between two programs. In the background (g_pso_paused) all of them, as every other pipeline thread does (pause_point): they went
+// on there with four cores for as long as Android let them (a player's log, 97480 programs: 881 s of CPU in 330 s behind another app, and the process then closed for memory);
+// what is made is kept and the step goes on when the game is back. DM_VK_PSO_PREP_BG=1 (live) keeps preparing in the background. DM_VK_PSO_PREP_COOL=1 (live; default
+// DM_VK_POWER_SAVE, so 0): while the phone's thermal status is moderate or worse only the first two threads work, so the game does not start on a phone that is
+// already throttled; not measured. A waiting thread is PP_HELD in g_pp_cur: it holds no program, so it does not keep pp_mark back
+#define PP_HELD (UINT32_MAX - 1)
+static void pp_hold(int me) {
+    int held = 0;
+    while (!atomic_load(&g_pp_skip)) {
+        int bg = atomic_load_explicit(&g_pso_paused, memory_order_relaxed) && !VKA_ENV("DM_VK_PSO_PREP_BG", 0);
+        int hot = !bg && me >= 2 && VKA_ENV("DM_VK_PSO_PREP_COOL", VKA_ENV("DM_VK_POWER_SAVE", 0)) > 0 && vka_thermal_status() >= 2;
+        if (!bg && !hot) break;
+        if (!held) { held = 1; atomic_store(&g_pp_cur[me], PP_HELD); }
+        usleep(bg ? 100000 : 500000);
+    }
+    if (held) atomic_store(&g_pp_cur[me], atomic_load(&g_pp_next));   // (before it takes a program: never past the one it takes)
+}
 static void *pp_main(void *a) {
     int me = (int)(intptr_t)a; char nm[16]; snprintf(nm, sizeof nm, "vk-psoprep%d", me); pthread_setname_np(pthread_self(), nm); vka_fp_host("vk-psoprep");
     for (;;) {
+        pp_hold(me);   // 3DECKER-NX
         uint32_t i = atomic_fetch_add(&g_pp_next, 1);
         if (i < g_pp_total && !atomic_load(&g_pp_skip) && !atomic_load(&g_pg_lowmem) && vkpg_low_mem(mem_avail_mb(), g_pg_floor)) {
             if (!atomic_exchange(&g_pg_lowmem, 1)) VLOG("preparing shaders: MemAvailable %llu MiB, under %llu MiB (DM_VK_PSO_PREP_MIN_AVAIL_MB): stopped before program %u; the rest is prepared at the next start", (unsigned long long)mem_avail_mb(), (unsigned long long)g_pg_floor, i);
@@ -2309,7 +2327,7 @@ static void pp_prepare(void) {
     if (!g_pp_total) return;
     pg_open();
     int nt = VKA_ENV("DM_VK_PSO_PREP_THREADS", 4); nt = nt < 1 ? 1 : nt > PP_MAXT ? PP_MAXT : nt;
-    uint64_t t0 = now_ns(), last = t0;
+    uint64_t t0 = now_ns(), last = t0, every = 30000000000ull;
     VLOG("preparing shaders: the shader parts of %u programs (%u of the profile, %u set by the game in earlier runs) on %d threads, before the game starts", g_pp_total,
          (unsigned)(g_npairs - g_pp_base_pairs), (unsigned)(g_nlearn - g_pp_base_learn), nt);
     atomic_store(&g_pw_processed, 0); atomic_store(&g_pp_next, 0); atomic_store(&g_pw_start_total, (int)g_pp_total);
@@ -2323,12 +2341,16 @@ static void pp_prepare(void) {
         usleep(200000);
         uint32_t low = atomic_load(&g_pp_next); int live = 0;
         if (low > g_pp_total) low = g_pp_total;
-        for (int i = 0; i < nt; i++) { uint32_t c = atomic_load(&g_pp_cur[i]); if (c != UINT32_MAX) { live = 1; if (c < low) low = c; } }
+        for (int i = 0; i < nt; i++) { uint32_t c = atomic_load(&g_pp_cur[i]); if (c != UINT32_MAX) { live = 1; if (c < low) low = c; } }   // (PP_HELD: alive, above every low)
         if (!live) break;
         if (atomic_load(&g_pp_skip)) continue;   // (no more saves: the threads are ending)
-        if (now_ns() - last > 30000000000ull) {
+        if (atomic_load_explicit(&g_pso_paused, memory_order_relaxed) && !VKA_ENV("DM_VK_PSO_PREP_BG", 0)) continue;   // 3DECKER-NX: nothing is made meanwhile (pp_hold); the suspend saved
+        if (now_ns() - last > every) {
             last = now_ns(); pp_mark(low);
             pthread_mutex_lock(&g_save_mu); pcl_save(1); pthread_mutex_unlock(&g_save_mu);
+            // 3DECKER-NX: a save writes the whole cache again: at 100-280 MB each took 0.5-4.5 s, every 30 s, for hours in a game of 97480 programs. The next waits 20 times
+            // what this one took (at most 2 minutes), so saving stays under a twentieth of the step; a step that is stopped loses at most that much, and Home saves at once
+            every = (now_ns() - last) * 20; every = every < 30000000000ull ? 30000000000ull : every > 120000000000ull ? 120000000000ull : every;
             VLOG("preparing shaders: %u of %u programs, %.0f s", low, g_pp_total, (last - t0) / 1e9);
         }
     }

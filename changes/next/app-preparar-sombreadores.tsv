@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	351
+es	Preparando shaders gasta menos: se detiene mientras usas otra app y sigue al volver, su pantalla deja más procesador para el trabajo y se escribe menos en el almacenamiento. Si falta mucho, dice cuánto tiempo queda y que puedes empezar a jugar.
+pt	Preparando shaders gasta menos: para enquanto você usa outro app e continua quando você volta, sua tela deixa mais processador para o trabalho e grava menos no armazenamento. Se falta muito, diz quanto tempo resta e que você já pode jogar.
+en	Preparing shaders uses less: it stops while you use another app and goes on when you come back, its screen leaves more of the processor to the work, and it writes less to storage. When much is left, it says how long and that you can start playing.
+source	vka_pso.c pp_hold, pp_prepare save interval (both engines), PrepareCover/PrepEta; report 351 (97480 programs, 881 s of CPU in 330 s in the background)

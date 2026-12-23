@@ -29,7 +29,7 @@ public final class BananaBackgroundView extends View implements Choreographer.Fr
     private final int baseAlpha;
     private Bitmap banana;
     private boolean wanted, attached, posted, idleStops;
-    private long lastNs;
+    private long lastNs, minFrameNs;   // 3DECKER-NX: minFrameNs: a screen that asks for fewer redraws (frameNs)
     private double phase;   // seconds of drift so far
     private final java.util.HashMap<Long, Long> popped = new java.util.HashMap<>();   // BananaGrid.key → uptime (ms) of its pop
     private final Paint shard = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -58,6 +58,9 @@ public final class BananaBackgroundView extends View implements Choreographer.Fr
         update();
     }
 
+    /** 3DECKER-NX: at least this long between two redraws (Preparing shaders: the processor is needed elsewhere) */
+    public void frameNs(long ns) { minFrameNs = ns; }
+
     @Override public void wake() { update(); }
 
     private boolean running() { return wanted && attached && ValueAnimator.areAnimatorsEnabled() && dev.peanuts.ui.Backdrop.moves(this) && (!idleStops || dev.peanuts.ui.Ambient.awake(SystemClock.uptimeMillis())); }   // PEANUTS: the theme's background moves or stands still, and reduced motion stops it (dev.peanuts.ui.Backdrop)
@@ -79,7 +82,7 @@ public final class BananaBackgroundView extends View implements Choreographer.Fr
         if (!running()) return;
         if (lastNs == 0) lastNs = nowNs;
         long dt = nowNs - lastNs;
-        if (dt >= dev.peanuts.ui.Backdrop.frameNs(this, MIN_FRAME_NS)) {   // PEANUTS: a slow theme's background draws less often (dev.peanuts.ui.Backdrop)
+        if (dt >= Math.max(minFrameNs, dev.peanuts.ui.Backdrop.frameNs(this, MIN_FRAME_NS))) {   // PEANUTS: a slow theme's background draws less often (dev.peanuts.ui.Backdrop)
             phase += Math.min(dt, 100_000_000L) / 1e9;   // a long stall does not jump
             lastNs = nowNs;
             invalidate();
