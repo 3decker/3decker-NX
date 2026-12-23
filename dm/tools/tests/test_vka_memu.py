@@ -51,29 +51,38 @@ class Memu(unittest.TestCase):
                     self.assertIn(name, abi, '%s uses %s' % (src.name, name))
 
     @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
-    def test_mesh_skip_formats_keys_only_when_enabled(self):
+    def test_mesh_skip_reads_its_keys_only_when_a_switch_changes(self):
         source = (VKA / 'vka_draw.c').read_text(encoding='utf-8')
-        start = source.index('{ const char *sk = getenv("DM_VK_DRAW_SKIP_KEY")')
+        keys = source[source.index('typedef struct { uint32_t gen; int n; uint64_t k[64]; } env_keys;'):source.index('static int skip_fs(')]
+        start = source.index('{ static env_keys sk; if (env_keys_has(env_keys_get(&sk, "DM_VK_DRAW_SKIP_KEY")')
         code = r'''
 #include <assert.h>
+#include <ctype.h>
+#include <stdatomic.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-static int formats, g_skipped;
-#define snprintf(...) (formats++, snprintf(__VA_ARGS__))
+static _Atomic uint32_t vka_env_gen = 1;   // bumped when a switch changes
+static int reads, g_skipped;
+static const char *now;
+static char *read_env(const char *name) { assert(!strcmp(name, "DM_VK_DRAW_SKIP_KEY")); reads++; return (char *)now; }
+#define getenv read_env
+static void set(const char *v) { now = v; vka_env_gen++; }
+''' + keys + r'''
 static void draw(unsigned long long key) {
     struct shader { unsigned long long key; } mesh = {key}, *sh[] = {[7] = &mesh};
 ''' + source[start:source.index('{ int c = mesh_cut(', start)] + r'''
 }
 int main(void) {
     draw(0xaf);
-    setenv("DM_VK_DRAW_SKIP_KEY", "", 1); draw(0xaf);
-    assert(!formats && !g_skipped);
-    setenv("DM_VK_DRAW_SKIP_KEY", "0000000000000044,00000000000000af", 1);
+    set(""); draw(0xaf); draw(0xaf);
+    assert(reads == 2 && !g_skipped);   // the switch is read once after each change, not at every draw
+    set("0000000000000044,00000000000000af");
     draw(0xaf);
     assert(g_skipped == 1);
     draw(0xbc);
-    assert(g_skipped == 1);
+    assert(g_skipped == 1 && reads == 3);
 }
 '''
         with tempfile.TemporaryDirectory() as td:

@@ -18,6 +18,8 @@ class FrameRateVote(unittest.TestCase):
         preamble = r'''
 #include <assert.h>
 #include <math.h>
+#include "dm/gfx/vk_android/vka_panel.h"
+static uint64_t g_refresh_ns = 1000000000 / 120;
 static int g_fg_on, cap, queries, polls, votes;
 static double voted;
 int nxhost_fps_limit_get(void);
@@ -52,7 +54,7 @@ int main(void) {
         with tempfile.TemporaryDirectory() as td:
             src, exe = Path(td) / 'vote.c', Path(td) / 'vote'
             src.write_text(preamble + block + cases, encoding='utf-8', newline='')
-            built = subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', str(src), '-o', str(exe)], capture_output=True, text=True)
+            built = subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-I', str(ROOT), str(src), '-o', str(exe)], capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             ran = subprocess.run([str(exe)], capture_output=True, text=True)
             self.assertEqual(ran.returncode, 0, ran.stderr)
