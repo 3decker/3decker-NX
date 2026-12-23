@@ -61,7 +61,7 @@ final class N64 {
         Set<String> s = new LinkedHashSet<>(folders(c));
         s.remove(tree);
         Prefs.of(c).edit().putStringSet(FOLDERS, s).apply();
-        try { c.getContentResolver().releasePersistableUriPermission(Uri.parse(tree), Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { }
+        Gba.release(c, tree);   // unless another console or emulator uses the same folder
     }
 
     /** The app's folder for this console: saves/, states/ and system/ */

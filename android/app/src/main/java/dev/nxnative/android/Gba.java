@@ -60,8 +60,34 @@ final class Gba {
         Set<String> s = new LinkedHashSet<>(folders(c, key));
         s.remove(tree);
         Prefs.of(c).edit().putStringSet(key, s).apply();
-        if (folders(c, FOLDERS).contains(tree) || folders(c, Nds.FOLDERS).contains(tree)) return;
+        release(c, tree);
+    }
+
+    /**
+     * A folder's lasting grant given back, unless something else still uses it. The grant is the whole app's, one a folder: the same "Games" folder may be another
+     * console's in the app's preferences, or one of Dolphin's, Cemu's or Azahar's, which run in this app and would lose their games
+     */
+    static void release(Context c, String tree) {
+        for (Object v : Prefs.of(c).getAll().values()) if (mentions(v, tree)) return;
+        @SuppressWarnings("deprecation") Object[] azahar = c.getSharedPreferences("azahar_preferences", Context.MODE_MULTI_PROCESS).getAll().values().toArray();
+        for (Object v : azahar) if (mentions(v, tree)) return;
+        File ext = c.getExternalFilesDir(null);
+        for (String f : new String[] {"dolphin/Config/Dolphin.ini", "cemu/settings.xml", "cemu/title_list_cache.xml"}) {
+            File one = new File(ext, f);
+            if (ext == null || !one.isFile()) continue;
+            try { if (mentions(new String(java.nio.file.Files.readAllBytes(one.toPath()), java.nio.charset.StandardCharsets.UTF_8), tree)) return; }
+            catch (java.io.IOException | RuntimeException e) { return; }   // not known: the grant stays
+        }
         try { c.getContentResolver().releasePersistableUriPermission(Uri.parse(tree), Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { }
+    }
+
+    /** A setting (a text or a set of them) that names the folder (pure) */
+    static boolean mentions(Object setting, String tree) {
+        if (setting instanceof java.util.Collection) {
+            for (Object o : (java.util.Collection<?>) setting) if (mentions(o, tree)) return true;
+            return false;
+        }
+        return setting instanceof String && ((String) setting).contains(tree);
     }
 
     /** The picker for a games folder (ACTION_OPEN_DOCUMENT_TREE); its result goes to addFolder */

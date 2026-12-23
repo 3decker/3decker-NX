@@ -36,10 +36,10 @@ import dev.nxnative.n64.N64Bridge;
 import dev.peanuts.ui.Lang;
 
 /**
- * 3DECKER-NX (prototype, android/n64lib/README.md): the Nintendo 64 game screen. LibretroDroid's GLRetroView running mupen64plus-next built without
+ * 3DECKER-NX (a first version, android/n64lib/README.md): the Nintendo 64 game screen. LibretroDroid's GLRetroView running mupen64plus-next built without
  * GLideN64: paraLLEl-RDP draws on Vulkan (LibretroDroid's Vulkan bridge hands each frame to its GL screen), paraLLEl-RSP runs the RSP. RadialGamePad's two
  * halves over it, and physical controllers. In its own process, :n64: LibretroDroid keeps one session per process, so the process ends with the game.
- * Only built into an APK that has android/n64lib's AARs (build.gradle adds src/n64/java then). Not tried on a phone yet.
+ * Only built into an APK that has android/n64lib's AARs (build.gradle adds src/n64/java then).
  */
 public final class N64Activity extends ComponentActivity {
     private static final String TAG = "nxn64";
@@ -293,6 +293,7 @@ public final class N64Activity extends ComponentActivity {
                 fast ? Lang.any(this, "Normal speed") : Lang.any(this, "Fast forward"),
                 padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons"),
                 Lang.any(this, "Restart game"),
+                Lang.any(this, "Report this game"),
                 Lang.any(this, "Close game"),
         };
         new dev.peanuts.ui.Sheet(this).setTitle(name).setItems(items, (d, w) -> {
@@ -302,7 +303,8 @@ public final class N64Activity extends ComponentActivity {
                 case 3: fast = !fast; view.setFrameSpeed(fast ? 2 : 1); break;
                 case 4: showPads(padsHidden); break;
                 case 5: if (loaded) view.reset(false); break;
-                case 6: finish(); break;
+                case 6: startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity").putExtra("console", OtherGames.N64K).putExtra("name", name)); break;
+                case 7: finish(); break;
                 default: break;
             }
         }).setOnDismissListener(d -> { menuOpen = false; if (!isFinishing()) pauseGame(false); }).show();
