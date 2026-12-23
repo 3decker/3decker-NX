@@ -2132,7 +2132,7 @@ public final class MainActivity extends Activity {
         if (history != null) {
             Runnable rep = S2Hooks.report == null ? null : () -> {
                 java.util.function.BiConsumer<android.app.Activity, java.util.Map<String, String>> r = S2Hooks.report;
-                if (r != null) r.accept(this, ExitWatch.gameFacts(this, g.titleId, g.name, LogProvider.newest(this, g.titleId)));
+                if (r != null) r.accept(this, Ondevice.prepareFacts(this, g.titleId, ExitWatch.gameFacts(this, g.titleId, g.name, LogProvider.newest(this, g.titleId))));
             };
             try {
                 View hv = history.apply(this, new Object[] {g.titleId, g.name, rep});
@@ -2147,7 +2147,7 @@ public final class MainActivity extends Activity {
         if (S2Hooks.report != null)   // 3DECKER-NX: the app's report form (S2Hooks.report), with this game's newest log
             more.addView(new Ui.Setting(this, "📝", S2Hooks.t(this, "Report this game"), v -> {
                 java.util.function.BiConsumer<android.app.Activity, java.util.Map<String, String>> r = S2Hooks.report;
-                if (r != null) r.accept(this, ExitWatch.gameFacts(this, g.titleId, g.name, LogProvider.newest(this, g.titleId)));
+                if (r != null) r.accept(this, Ondevice.prepareFacts(this, g.titleId, ExitWatch.gameFacts(this, g.titleId, g.name, LogProvider.newest(this, g.titleId))));
             }).value(S2Hooks.t(this, "What works, or a problem, on GitHub")).chevron(this).view);
         String lp = Pack.libraryProblem(new File(g.packDir), g.titleId);
         File save = Folders.save(this, g);

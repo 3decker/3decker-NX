@@ -690,6 +690,14 @@ METHODS
         self.assertEqual(self.java('adopt', own, split), 'false', 'a shipped map stays')
         self.assertEqual((own / 'shader_map.tsv').read_text(), rows)
 
+    def test_try_anyway_adopts_the_split_tables(self):
+        """Reports #316, #339, #389: the tables were taken only inside the comparison Try anyway leaves out, so a base game of a profile without tables (made from an
+        update) never got them, and vk_android_build.py, which opens the profile's shader_map.tsv, stopped at the same point every time"""
+        s = (REPO / 'android/app/src/ondevice/java/dev/nxnative/android/PackService.java').read_text(encoding='utf-8')
+        self.assertEqual(s.count('ShaderLibs.adoptSplitTables('), 1)
+        self.assertLess(s.index('ShaderLibs.adoptSplitTables('), s.index('String bad = j.relaxed() ? null : splitMatchesProfile(j, split);'))
+        self.assertIn("MAP = str(GAME.table('shader_map.tsv'))", (REPO / 'dm/gfx/tools/vk_android_build.py').read_text(encoding='utf-8'))
+
     def test_mac_pack_builds_the_phones_selection(self):
         """scripts/pack_android.py builds the keys the phone builds (issue 178: it built Pokopia's whole map, 131,426 shaders, where its manifest and the phone hold
         the selected set, so a new version translated every other shader from scratch): pack_android.selected_keys is ShaderLibs.selection, on a fixture and on

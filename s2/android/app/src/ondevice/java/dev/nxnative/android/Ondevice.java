@@ -601,6 +601,24 @@ final class Ondevice {
         return j != null && GameList.samePath(g.gameDir, j.dump().getPath()) && GameList.samePath(g.packDir, j.pack().getPath()) ? j : null;
     }
 
+    /**
+     * 3DECKER-NX: a report's facts of a game (ExitWatch.gameFacts) with what its last preparation failed on, when it did: prepare (the step, the card's words and the
+     * first line of its Details) and prepare_log (that step's log). Reports #316, #339, #389 said only that Prepare shaders stops at the same point
+     */
+    static java.util.Map<String, String> prepareFacts(MainActivity a, String titleId, java.util.Map<String, String> facts) {
+        Job j = panel != null && panel.a == a ? panel.job : null;
+        if (j == null || !j.titleId().equalsIgnoreCase(titleId)) {
+            File f = Job.remembered(a);
+            try { j = f != null && f.isFile() ? Job.read(f) : null; } catch (IOException e) { j = null; }
+        }
+        if (j == null || !j.titleId().equalsIgnoreCase(titleId) || !"failed".equals(j.state())) return facts;
+        String step = Job.STEPS[j.current()], why = j.failReason();
+        facts.put("prepare", "failed at " + step + (j.relaxed() ? " (another version of the game)" : "") + ", dump v" + j.version() + ": " + why);
+        File log = new File(new File(j.dir(), "logs"), step + ".log");
+        if (log.isFile()) facts.put("prepare_log", log.getPath());
+        return facts;
+    }
+
     /** Whether a folder or .nup is a dump Prepare can start from: an update, or a base game with its code and RomFS (Pack.isDump; DumpCheck checks it fully) */
     static boolean isDump(File dir) { return Pack.isDump(dir); }
     static void resume(MainActivity a) {
@@ -732,7 +750,7 @@ final class Ondevice {
         final TextView head, title, status, detail, tile;
         ComputeProgress compute;
         final ProgressBar bar;
-        final Button go, goOn, anyway, update, skip;
+        final Button go, goOn, anyway, update, skip, report;
         final Ui.Details why;   // a failed job's technical part (the tool's error, the folders, the logs), closed by default
         final Ui.Action play;
         final View more;
@@ -811,6 +829,16 @@ final class Ondevice {
             update = Ui.button(a, Tx.s(R.string.common_check_for_updates), Ui.Kind.SOFT, v -> Updater.checkNow(a));
             update.setVisibility(View.GONE);
             Ui.add(card, update, 8);
+            // 3DECKER-NX: a failed job's report, with its step's log (prepareFacts); none in Asterwake's own build, which gives no report form
+            report = Ui.button(a, S2Hooks.t(a, "Send a report"), Ui.Kind.SOFT, v -> {
+                java.util.function.BiConsumer<android.app.Activity, java.util.Map<String, String>> r = S2Hooks.report;
+                if (r == null || job == null) return;
+                java.util.Map<String, String> m = prepareFacts(a, job.titleId(), ExitWatch.gameFacts(a, job.titleId(), job.name(), null));
+                m.put("kind", "build");
+                r.accept(a, m);
+            });
+            report.setVisibility(View.GONE);
+            Ui.add(card, report, 8);
             queueButton = Ui.button(a, Tx.s(R.string.prepare_queue), Ui.Kind.SOFT, v -> showQueue());
             refreshQueue();
             load();
@@ -1069,6 +1097,7 @@ final class Ondevice {
             goOn.setVisibility(alive && job.canGoOn() ? View.VISIBLE : View.GONE);
             anyway.setVisibility(!alive && failed && !noFix && PrepareText.FIX_ANYWAY.equals(job.fix()) && !job.tryAnyway() ? View.VISIBLE : View.GONE);
             skip.setVisibility(notIncluded == null && !broken && canSkip(job) ? View.VISIBLE : View.GONE);
+            report.setVisibility(failed && !alive && notIncluded == null && S2Hooks.report != null ? View.VISIBLE : View.GONE);
             keepScreen(running && Prefs.keepScreenPreparing(a));
             play.setEnabled(ready && (!running || job.gpuPhase()) || !ready && playsOld(job));
             play.setVisibility(noFix ? View.GONE : View.VISIBLE);   // Play stays (disabled while it cannot start) so the card's layout does not jump; gone only when it never can
