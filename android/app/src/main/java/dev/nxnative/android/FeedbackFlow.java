@@ -350,12 +350,13 @@ final class FeedbackFlow {
 
     /** The thank-you with the report's number, or Open GitHub when it could not be sent */
     private static void done(Activity a, Feedback.Kind k, String title, String report, String what, String excerpt, int got, String reply) {
-            if (a.isFinishing() || a.isDestroyed()) return;
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"number\":(\\d+)").matcher(reply);
-            if (got == 200 && m.find()) {
+            boolean ok = got == 200 && m.find();
+            java.util.regex.Matcher km = java.util.regex.Pattern.compile("\"key\":\"([0-9a-f]{32})\"").matcher(reply);
+            if (ok && km.find()) FollowUp.remember(a.getApplicationContext(), m.group(1), km.group(1), report);   // 3DECKER-NX: so the developer can ask about it later (FollowUp); also when the screen is gone (a fold)
+            if (a.isFinishing() || a.isDestroyed()) return;
+            if (ok) {
                 String n = m.group(1);
-                java.util.regex.Matcher km = java.util.regex.Pattern.compile("\"key\":\"([0-9a-f]{32})\"").matcher(reply);
-                if (km.find()) FollowUp.remember(a, n, km.group(1), report);   // 3DECKER-NX: so the developer can ask about it later (FollowUp)
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
                         .setMessage(t(a, "Report #{} was sent. Each week the reports are read to improve the settings for every phone.").replace("{}", n))
                         .setPositiveButton("OK", null)

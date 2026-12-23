@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Los reportes ocultan mejor tus datos y la respuesta del desarrollador ya no se pierde. Se quitan también los nombres de archivos de todas las consolas y las direcciones de red nuevas (IPv6), y la respuesta te llega aunque dobles el teléfono mientras se envía.
+pt	Os relatórios escondem melhor os seus dados e a resposta do desenvolvedor não se perde mais. Também são removidos os nomes de arquivos de todos os consoles e os endereços de rede novos (IPv6), e a resposta chega mesmo que você dobre o celular durante o envio.
+en	Reports hide your data better and the developer's answer is no longer lost. File names of every console and the newer network addresses (IPv6) are removed too, and the answer reaches you even if you fold the phone while it is being sent.
+source	Feedback.FILE_EXT, Feedback.IP6, FeedbackFlow.done, AskDevForm.done, OtherEmuReport.done
