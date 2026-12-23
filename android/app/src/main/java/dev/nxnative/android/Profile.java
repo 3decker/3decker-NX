@@ -769,6 +769,9 @@ public final class Profile {
         return String.join(" or ", all);
     }
 
+    /** 3DECKER-NX: supportedShort with " / " between the builds ("1.0.0 / 1.2.1"): the same words in every language, for a sentence the tables translate */
+    public String supportedList() { return supportedShort().replace(" or ", " / "); }
+
     /** One of the profile's builds in words: "1.8.0 (the base game, version 0, main d00e4f399e411d06…)", "update 458752 (main e25c90c1c1366388…)" */
     String buildName(long v) {
         String d = display(v), main = buildMap().getOrDefault(v, Map.of()).get("main");

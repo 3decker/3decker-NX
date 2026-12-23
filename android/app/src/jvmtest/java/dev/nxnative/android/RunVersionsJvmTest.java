@@ -24,6 +24,10 @@ public final class RunVersionsJvmTest {
         eq("[nxlaunch] game versions: none with game code found; runs 0 (base)", RunVersions.game(List.of(), "0", label));
         eq("[nxlaunch] game versions: base; runs program/1", RunVersions.game(List.of(0L), "program/1", label));
 
+        // the exact words LogDigest and log_digest.py read (UNLISTED_RX; test_android_logdigest.py has the same line)
+        eq("[nxlaunch] version not supported: runs 0 (base); this app supports 1.9.589692", RunVersions.unlisted("0", label, "1.9.589692"));
+        eq("[nxlaunch] version not supported: runs 327680 (1.3.0); this app supports 1.0.0 / 1.2.1", RunVersions.unlisted("327680", label, "1.0.0 / 1.2.1"));
+
         eq("[nxlaunch] pack: made for version 327680 (1.3.0), main build ABCD, made by app 0.1.10 (this app), tools 1a2b",
                 RunVersions.pack("327680", label, List.of("main=ABCD"), "app 0.1.10", "1a2b", "0.1.10"));
         eq("[nxlaunch] pack: made for version 327680 (1.3.0), main build ABCD, made by app 0.1.9 (another app version: this one is 0.1.10)",

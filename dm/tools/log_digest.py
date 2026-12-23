@@ -587,6 +587,8 @@ READY_RX = re.compile(r'\[readiness\] [0-9A-F]{16}: (PASS|WARN|FAIL)')
 A32_HEAP_RX = re.compile(r'\[dm\] \[RED\] a32: the heap region is (\d+) MB, less than')
 A32_FAULT_RX = re.compile(r'^\[dm\] a32: the fault \((?:read|write) (0x[0-9a-f]+|\(nil\))\) is in the translation of ')
 A32_HOSTCALL_RX = re.compile(r'^\[dm\] a32: the crash is in a host function the game called')   # 3DECKER-NX: a null the game passed on (a failed allocation's pool, reports 260/286)
+# 3DECKER-NX: the run's game version is none of the profile's builds (RunVersions.unlisted): the player went on past the untested version warnings
+UNLISTED_RX = re.compile(r'^\[nxlaunch\] version not supported: runs ([^";]+); this app supports ([^"]+)$')
 SYM_RX = re.compile(r'^([^+\s]+)\+0x[0-9a-f]+$')
 GAME_NAME = re.compile(r'^(?:main|sdk|subsdk\d*|rtld)$')
 HOST_LIB = re.compile(r'nxhost|nxlaunch|dmhost|^Java_|^JNI_')
@@ -622,12 +624,12 @@ def where(tok, lib, ctx, addr=False, fault='-', sp=None):
 
 def crash_fact(c, ctx):
     """errors.tsv's fact line for a crash (c: the digest's first CRASH block, or None)"""
-    if not c: return f"crash sig=- fault=- access=- pc=- lr=- addr=- ready={ctx['ready']}"
+    if not c: return f"crash sig=- fault=- access=- pc=- lr=- addr=- {ctx.get('unlisted', '')}ready={ctx['ready']}"
     f = c['fields']
     sp = int(f['sp'][0], 16) if 'sp' in f and re.match(r'^0x[0-9a-f]+$', f['sp'][0]) else None
     w = {k: where(f[k][0], f[k][1], ctx, k == 'addr', c['fault'], sp) if k in f else '-' for k in ('pc', 'lr', 'addr')}
     heap = f" heap32={ctx['a32heap']}" if ctx.get('a32heap') and ctx.get('a32null') else ''   # only with both lines: a 32-bit null fault on a short heap
-    return f"crash sig={c['sig'] if c['sig'] is not None else '-'} fault={c['fault']} access={c['access']} pc={w['pc']} lr={w['lr']} addr={w['addr']}{heap} ready={ctx['ready']}"
+    return f"crash sig={c['sig'] if c['sig'] is not None else '-'} fault={c['fault']} access={c['access']} pc={w['pc']} lr={w['lr']} addr={w['addr']}{heap} {ctx.get('unlisted', '')}ready={ctx['ready']}"
 
 
 def exit_info(rec):
@@ -640,8 +642,8 @@ def exit_info(rec):
     return reason, status, bg
 
 
-def end_fact(kind, rule, reason, status, bg):
-    return f"end kind={kind} rule={rule or '-'} android={REASON_NAMES.get(reason, str(reason))} status={status} bg={1 if bg else 0}"
+def end_fact(kind, rule, reason, status, bg, unlisted=''):
+    return f"end kind={kind} rule={rule or '-'} android={REASON_NAMES.get(reason, str(reason))} status={status} {unlisted}bg={1 if bg else 0}"
 
 
 def match_error(errors, fact):
@@ -702,7 +704,7 @@ class Digest:
         self.perf = Perf()
         self.gfx = Gfx()
         self.tomb = None
-        self.ctx = {'mods': set(), 'game': set(), 'guest': None, 'ready': '-', 'a32heap': None, 'a32null': False}   # what errors.tsv's crash facts need from the log's other lines
+        self.ctx = {'mods': set(), 'game': set(), 'guest': None, 'ready': '-', 'a32heap': None, 'a32null': False, 'unlisted': ''}   # what errors.tsv's crash facts need from the log's other lines
         self.errors = load_errors()
 
     # -- the run log
@@ -754,7 +756,11 @@ class Digest:
         self.context(line)
 
     def context(self, line):
-        """The lines a crash's facts need: the guest address space, the modules (the game's, a mod's) and the readiness check's result"""
+        """The lines a crash's facts need: the guest address space, the modules (the game's, a mod's), the readiness check's result and a game version this app has no profile for"""
+        if line.startswith('[nxlaunch] version not supported: '):
+            m = UNLISTED_RX.match(line)
+            if m: self.ctx['unlisted'] = f'version="{m.group(1)}" supported="{m.group(2)}" '   # the facts' fields, with the space after them
+            return
         if line.startswith('[dm] '):
             m = GUEST_AS_RX.match(line)
             if m: self.ctx['guest'] = (int(m.group(1), 16), int(m.group(2), 16)); return
@@ -901,7 +907,7 @@ class Digest:
         if v['kind'] in ('stopped', 'normal_exit'): return None
         reason, status, bg = exit_info(rec)
         c = self.crash
-        fact = crash_fact(c, self.ctx) if v['kind'] == 'crashed' else end_fact(v['kind'], v['rule'], reason, status, bg)
+        fact = crash_fact(c, self.ctx) if v['kind'] == 'crashed' else end_fact(v['kind'], v['rule'], reason, status, bg, self.ctx['unlisted'])
         e = match_error(self.errors, fact)
         if e is None: return None
         if v['kind'] == 'crashed':

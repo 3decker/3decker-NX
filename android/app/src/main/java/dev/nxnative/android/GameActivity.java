@@ -1855,6 +1855,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         try {
             Profile prof = Profile.of(id);
             java.util.function.LongFunction<String> label = v -> DumpLayout.versionLabel(prof, v);
+            if (!BuildCheck.listed(pack)) out.add(RunVersions.unlisted(pack.version, label, prof.supportedList()));   // 3DECKER-NX: first, so an unreadable game file cannot lose it
             out.add(RunVersions.game(DumpLayout.versions(game), pack.gameVersion(game), label));
             out.add(RunVersions.pack(pack.version, label, pack.builds, pack.madeBy, pack.packer, BuildConfig.VERSION_NAME));
             List<RunVersions.Dlc> found = new ArrayList<>();

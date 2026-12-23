@@ -213,10 +213,7 @@ public final class BuildCheck {
         Profile prof = Profile.of(p.titleId);
         Map<Long, Map<String, String>> sup = prof == null ? Map.of() : prof.buildMap();
         if (!sup.isEmpty()) {
-            // one of the profile's builds, by its build IDs (not by the version number: a dump may keep that build's code in another package, DumpLayout)
-            boolean ok = false;
-            for (Map<String, String> row : sup.values()) ok |= sameBuild(row, want);
-            if (!ok) {
+            if (!listed(prof, want)) {
                 Map<String, String> row = sup.get(parse(p.version));
                 StringBuilder bad = new StringBuilder();
                 if (row != null) for (Map.Entry<String, String> e : row.entrySet()) {
@@ -227,8 +224,8 @@ public final class BuildCheck {
                 StringBuilder s = new StringBuilder();
                 for (Long v : sup.keySet()) s.append(s.length() == 0 ? "" : ", ").append(v);
                 // a pack made with Try anyway (or elsewhere) for a build the profile does not list: Play anyway can start it, after a warning (MainActivity.launch)
-                return new Result(Kind.UNSUPPORTED, "The pack is for " + name + " (" + Profile.versionName(parse(p.version)) + "), a version this app has not been tested with (it supports "
-                        + prof.supportedShort() + ").", (row == null ? "pack version " + p.version + ", app supports " + s : bad.toString()) + "\n" + prof.supported());
+                return new Result(Kind.UNSUPPORTED, "This app supports version " + prof.supportedList() + " of the game. Add that version and prepare the game again. The pack is for "
+                        + name + " (" + Profile.versionName(parse(p.version)) + "), a version this app has not been tested with.", (row == null ? "pack version " + p.version + ", app supports " + s : bad.toString()) + "\n" + prof.supported());
             }
         }
         // its RomFS is the data of that version (RomfsCheck: game.tsv romfs_check), else the game takes another version's data and may crash
@@ -237,6 +234,17 @@ public final class BuildCheck {
         RomfsCheck.Bad bad = RomfsCheck.check(prof, romfs, want.get("main"), parse(gv));   // PEANUTS: build text in the player's words (0.1.8)
         if (bad != null) return new Result(Kind.ROMFS, bad.text, bad.detail);
         return OK;
+    }
+
+    /** 3DECKER-NX: whether the pack's code is one of its profile's builds; true too when there is nothing to compare (no build rows, no profile or one without builds) */
+    static boolean listed(Pack p) { return listed(Profile.of(p.titleId), builds(p)); }
+
+    /** One of the profile's builds, by its build IDs (not by the version number: a dump may keep that build's code in another package, DumpLayout) */
+    private static boolean listed(Profile prof, Map<String, String> want) {
+        Map<Long, Map<String, String>> sup = prof == null ? Map.of() : prof.buildMap();
+        if (sup.isEmpty() || want.isEmpty()) return true;
+        for (Map<String, String> row : sup.values()) if (sameBuild(row, want)) return true;
+        return false;
     }
 
     /** Whether a pack's build rows are a profile build row's (every module both name, by prefix: game.tsv keeps 16 bytes) */

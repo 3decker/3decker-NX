@@ -22,6 +22,12 @@ class Wiring(unittest.TestCase):
         for call in ('RunVersions.game(', 'RunVersions.pack(', 'RunVersions.dlc('):
             self.assertIn(call, ga)
 
+    def test_unlisted_version_line_only_for_one(self):
+        """3DECKER-NX: the "version not supported" line is noted only for a pack whose build is none of the profile's (reports 489, 498)"""
+        ga = (SRC / 'GameActivity.java').read_text(encoding='utf-8')
+        self.assertIn('if (!BuildCheck.listed(pack)) out.add(RunVersions.unlisted(', ga)
+        self.assertEqual(ga.count('RunVersions.unlisted('), 1)
+
     def test_build_log_probes_inputs(self):
         bs = (REPO / 'android/app/src/main/java/dev/peanuts/build/BuildService.java').read_text(encoding='utf-8')
         self.assertTrue(re.search(r'log\("update: " \+ fileLine\(r\.update\) \+ holdsLine\(r\.update\)\)', bs))

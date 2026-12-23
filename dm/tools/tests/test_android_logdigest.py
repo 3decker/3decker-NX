@@ -252,6 +252,25 @@ class LauncherDigest(unittest.TestCase):
         py, _ = self.same([x.replace(': PASS;', ': FAIL;') for x in start()] + frames(1) + CRASH, RUN + 'state=native\n', CRASH_NATIVE, 11)
         self.assertTrue(py['-- error'][1].startswith('  crash-try-anyway: '))
 
+    def test_errors_untested_version(self):
+        """3DECKER-NX: a game started in a version the profile does not list (reports 489, 498): the notice names the version to add; without the line, as before"""
+        line = '[nxlaunch] version not supported: runs 0 (base); this app supports 1.9.589692'   # RunVersionsJvmTest has the same line
+        filler = [f'[dm] [vk] note {i:05d} ' + 'x' * 90 for i in range(800)]
+        ended, native = RUN.replace('state=running', 'state=host_exit') + 'rc=1\n', RUN + 'state=native\n'
+        for lines, rec, reason, status, want in (([], ended, 1, 1, 'untested-version'), (CRASH, native, CRASH_NATIVE, 11, 'crash-untested-version'),
+                                                 ([], RUN, LOW_MEMORY, 0, 'oom-android'), (['[dm] [RED] vk: VK_ERROR_DEVICE_LOST in vkQueueSubmit'], RUN, 1, 0, 'gpu-lost')):
+            for mid in ([], filler):   # the line in the launcher's tail, and long before it
+                with self.subTest(want=want, far=bool(mid)):
+                    py, jv, _ = self.both(start() + [line] + mid + frames(1) + lines, rec, reason, status, tail=8 << 10)
+                    self.assertEqual(jv['-- error'], py['-- error'])
+                    self.assertTrue(py['-- error'][1].startswith(f'  {want}: '), py['-- error'])
+        py, _ = self.same(start() + [line] + frames(1) + CRASH, native, CRASH_NATIVE, 11)
+        self.assertEqual(py['-- error'][1], '  crash-untested-version: The game was started in a version this app was not made for.')
+        self.assertEqual(py['-- error'][2], '  do: This app supports version 1.9.589692 of the game. Add that version, then tap ⋯ › Prepare again.')
+        self.assertIn('addr=null version="0 (base)" supported="1.9.589692" ready=pass', py['-- error'][4])
+        self.assertTrue(self.error([], ended, 1, 1)[1].startswith('  not-supported: '))
+        self.assertTrue(self.error(CRASH)[1].startswith('  crash-game-null: '))
+
     def test_errors_ends(self):
         lost = ['[dm] [RED] vk: VK_ERROR_DEVICE_LOST in vkQueueSubmit']
         self.assertTrue(self.error(lost, RUN, 1, 0)[1].startswith('  gpu-lost: '))

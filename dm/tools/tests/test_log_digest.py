@@ -430,6 +430,7 @@ class ErrorCatalogue(unittest.TestCase):
         facts = {
             'crash-mod': 'crash sig=11 fault=- access=- pc=game:main lr=mod:subsdk9 addr=null ready=pass',
             'crash-try-anyway': 'crash sig=11 fault=- access=- pc=game:main lr=game:main addr=null ready=fail',
+            'crash-untested-version': 'crash sig=11 fault=- access=- pc=game:main lr=game:main addr=null version="0 (base)" supported="1.9.589692" ready=pass',
             'crash-driver': 'crash sig=11 fault=- access=- pc=driver:vulkan.adreno.so lr=driver:vulkan.adreno.so addr=null ready=pass',
             'crash-host-guest': 'crash sig=11 fault=accerr access=read pc=host:libnxhost.so lr=host:libnxhost.so addr=guest ready=pass',
             'crash-host': 'crash sig=11 fault=- access=- pc=system:memcpy lr=host:libnxhost.so addr=null ready=pass',
@@ -458,6 +459,7 @@ class ErrorCatalogue(unittest.TestCase):
             'save-journal': 'end kind=host_fatal rule=save-journal android=crash_native status=6 bg=0',
             'thread-slot': 'end kind=host_fatal rule=tls-slot android=crash_native status=6 bg=0',
             'address-space': 'end kind=host_fatal rule=guest-block android=crash_native status=6 bg=0',
+            'untested-version': 'end kind=host_error rule=- android=exit_self status=1 version="0 (base)" supported="1.9.589692" bg=0',
             'not-supported': 'end kind=host_error rule=- android=exit_self status=1 bg=0',
             'not-responding': 'end kind=anr rule=- android=anr status=0 bg=0',
             'killed-unknown': 'end kind=killed rule=- android=signaled status=9 bg=0',
@@ -476,6 +478,41 @@ class ErrorCatalogue(unittest.TestCase):
         # New Super Mario Bros. U Deluxe's empty pool after a failed allocation (Fold6 at 1,546 MB, 2026-12-22); without heap32 a host crash stays the app's
         self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=null heap32=1536 ready=pass')['id'], 'crash-a32-heap-short')
         self.assertEqual(L.match_error(self.rows, 'crash sig=11 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=null ready=pass')['id'], 'crash-host')
+
+    def test_untested_version(self):
+        """3DECKER-NX: a run in a version the profile does not list (reports 489, 498) wins over not-supported and the generic crashes, not over a clear cause"""
+        v = 'version="0 (base)" supported="1.9.589692" '
+        def of(fact): return L.match_error(self.rows, fact)
+        e = of(f'end kind=host_error rule=- android=exit_self status=1 {v}bg=0')
+        self.assertEqual((e['id'], e['do']), ('untested-version', 'This app supports version 1.9.589692 of the game. Add that version, then tap ⋯ › Prepare again.'))
+        for want, fact in (('untested-version', f'end kind=host_fatal rule=game-abort android=crash_native status=6 {v}bg=0'),
+                           ('untested-version', f'end kind=host_fatal rule=missing-symbol android=crash_native status=6 {v}bg=0'),
+                           ('files-missing', f'end kind=host_fatal rule=fatal-open android=crash_native status=6 {v}bg=0'),
+                           ('address-space', f'end kind=host_fatal rule=guest-block android=crash_native status=6 {v}bg=0'),
+                           ('oom-background', f'end kind=out_of_memory rule=- android=low_memory status=0 {v}bg=1'),
+                           ('oom-android', f'end kind=out_of_memory rule=- android=low_memory status=0 {v}bg=0'),
+                           ('gpu-lost', f'end kind=driver_lost rule=device-lost android=exit_self status=0 {v}bg=0'),
+                           ('killed-unknown', f'end kind=killed rule=- android=signaled status=9 {v}bg=0'),
+                           ('crash-untested-version', f'crash sig=11 fault=maperr access=read pc=zero lr=game:main addr=null {v}ready=pass'),
+                           ('crash-untested-version', f'crash sig=6 fault=- access=- pc=host:libnxhost.so lr=host:libnxhost.so addr=wild {v}ready=warn'),
+                           ('crash-untested-version', f'crash sig=- fault=- access=- pc=- lr=- addr=- {v}ready=-'),
+                           ('crash-try-anyway', f'crash sig=11 fault=- access=- pc=game:main lr=game:main addr=null {v}ready=fail'),
+                           ('crash-driver', f'crash sig=11 fault=- access=- pc=driver:vulkan.adreno.so lr=- addr=null {v}ready=pass'),
+                           ('crash-storage', f'crash sig=7 fault=adrerr access=read pc=game:main lr=game:main addr=wild {v}ready=pass'),
+                           ('crash-a32-heap-short', f'crash sig=11 fault=maperr access=write pc=wild lr=wild addr=null heap32=1536 {v}ready=pass')):
+            with self.subTest(fact=fact):
+                self.assertEqual(of(fact)['id'], want)
+
+    def test_untested_version_in_the_language(self):
+        """3DECKER-NX: the new rows' texts (each {n} a {} there) have a Spanish and a Portuguese row with as many slots"""
+        for lang in ('es', 'pt'):
+            t = dict(x.split('\t', 1) for x in (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').split('\n') if '\t' in x and x[0] != '#')
+            for r in self.rows:
+                if 'untested-version' not in r['id']: continue
+                for k in ('cause', 'player', 'do'):
+                    en = re.sub(r'\{\d\}', '{}', r[k])
+                    self.assertIn(en, t, lang)
+                    self.assertEqual(en.count('{}'), t[en].count('{}'))
 
     def test_where(self):
         ctx = {'mods': {'subsdk9'}, 'game': {'nro59'}, 'guest': (0x4000000000, 0x270000000), 'ready': 'pass'}

@@ -1466,8 +1466,8 @@ public final class GameSheet {
     private void startBuild() {
         if (title == null || probing != null) return;   // probing: the picked update is still being read, and its version decides the request
         if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED) {
-            PUi.confirmDanger(a, "Build anyway?", "Version " + versionText(chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title))
-                            + " is untested. This app version supports " + supportedShortText() + ". The build goes on without that check, so the game may not start, "
+            PUi.confirmDanger(a, "Build anyway?", "This app supports version " + supportedShortText() + " of the game. Add that version on the Update card first. Version " + versionText(chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title))
+                            + " is untested. The build goes on without that check, so the game may not start, "
                             + "may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change."
                             + (dev.nxnative.android.GameAbout.untested(titleId) ? "\n\n" + Lang.any(a, "This game has not been tested on Android yet. It may not start, may crash or may draw wrongly.") : ""),
                     "Build anyway", () -> { BuildWarn.answered(a, titleId, versionToBuild()); doStartBuild(true); });   // 3DECKER-NX: the untested note too, answered once

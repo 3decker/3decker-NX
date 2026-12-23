@@ -176,6 +176,8 @@ final class LogDigest {
     private static final Pattern A32_FAULT_RX = Pattern.compile("^\\[dm\\] a32: the fault \\((?:read|write) (0x[0-9a-f]+|\\(nil\\))\\) is in the translation of ", FLAGS);
     // a crash in a host function the game called (with the crash's own addr=null): a null the game passed on, as a failed allocation's (the tool's A32_HOSTCALL_RX)
     private static final Pattern A32_HOSTCALL_RX = Pattern.compile("^\\[dm\\] a32: the crash is in a host function the game called", FLAGS);
+    // 3DECKER-NX: the run's game version is none of the profile's builds (RunVersions.unlisted; the tool's UNLISTED_RX)
+    private static final Pattern UNLISTED_RX = Pattern.compile("^\\[nxlaunch\\] version not supported: runs ([^\";]+); this app supports ([^\"]+)$", FLAGS);
     private static final Pattern SYM_RX = Pattern.compile("^([^+\\s]+)\\+0x[0-9a-f]+$", FLAGS);
     private static final Pattern GAME_NAME = Pattern.compile("^(?:main|sdk|subsdk\\d*|rtld)$", FLAGS);
     private static final Pattern HOST_LIB = Pattern.compile("nxhost|nxlaunch|dmhost|^Java_|^JNI_", FLAGS);
@@ -223,6 +225,8 @@ final class LogDigest {
     /** 3DECKER-NX: the 32-bit heap region's MB when the log says it is short (0: not said), and whether the last fault in translated 32-bit code was near 0 */
     int a32Heap;
     boolean a32Null;
+    /** 3DECKER-NX: the facts' version fields (with the space after them) when the log says the game's version is none of the profile's, else "" */
+    String unlisted = "";
     String name = "";
     long bytes;
     int n;   // the line number of the last line read
@@ -272,6 +276,11 @@ final class LogDigest {
 
     /** The lines a crash's facts need: the guest address space, the modules (the game's, a mod's) and the readiness check's result */
     void context(String line) {
+        if (line.startsWith("[nxlaunch] version not supported: ")) {
+            Matcher u = UNLISTED_RX.matcher(line);
+            if (u.find()) unlisted = "version=\"" + u.group(1) + "\" supported=\"" + u.group(2) + "\" ";
+            return;
+        }
         if (line.startsWith("[dm] ")) {
             Matcher m = GUEST_AS_RX.matcher(line);
             if (m.lookingAt()) { guestBase = Long.parseUnsignedLong(m.group(1).substring(2), 16); guestSize = Long.parseUnsignedLong(m.group(2).substring(2), 16); return; }
@@ -469,18 +478,18 @@ final class LogDigest {
     /** errors.tsv's fact line for the crash (the tool's crash_fact) */
     String crashFact() {
         Crash c = crash;
-        if (c == null) return "crash sig=- fault=- access=- pc=- lr=- addr=- ready=" + ready;
+        if (c == null) return "crash sig=- fault=- access=- pc=- lr=- addr=- " + unlisted + "ready=" + ready;
         String[] s = c.fields.get("sp");
         Long sp = s != null && s[0].matches("0x[0-9a-f]+") ? hex(s[0]) : null;
         return "crash sig=" + (c.sig != null ? c.sig : "-") + " fault=" + c.fault + " access=" + c.access + " pc=" + whereOf(c, "pc", sp) + " lr=" + whereOf(c, "lr", sp)
-                + " addr=" + whereOf(c, "addr", sp) + (a32Heap > 0 && a32Null ? " heap32=" + a32Heap : "") + " ready=" + ready;
+                + " addr=" + whereOf(c, "addr", sp) + (a32Heap > 0 && a32Null ? " heap32=" + a32Heap : "") + " " + unlisted + "ready=" + ready;
     }
 
     static String reasonName(int reason) { return reason == ExitNotice.NONE ? "none" : reason >= 0 && reason < REASON_NAMES.length ? REASON_NAMES[reason] : String.valueOf(reason); }
 
     /** errors.tsv's fact line for an end without a crash block (the tool's end_fact) */
-    static String endFact(String kind, String rule, int reason, int status, boolean background) {
-        return "end kind=" + kind + " rule=" + (rule == null ? "-" : rule) + " android=" + reasonName(reason) + " status=" + status + " bg=" + (background ? 1 : 0);
+    static String endFact(String kind, String rule, int reason, int status, boolean background, String unlisted) {
+        return "end kind=" + kind + " rule=" + (rule == null ? "-" : rule) + " android=" + reasonName(reason) + " status=" + status + " " + unlisted + "bg=" + (background ? 1 : 0);
     }
 
     private static String sigName(Integer sig) {
@@ -499,7 +508,7 @@ final class LogDigest {
     private Errors.Error error(Verdict v, int reason, int status, boolean background) {
         if (errors.isEmpty() || v.kind.equals("stopped") || v.kind.equals("normal_exit")) return null;
         boolean crashed = v.kind.equals("crashed");
-        Errors.Error e = Errors.match(errors, crashed ? crashFact() : endFact(v.kind, v.rule, reason, status, background));
+        Errors.Error e = Errors.match(errors, crashed ? crashFact() : endFact(v.kind, v.rule, reason, status, background, unlisted));
         if (e == null) return null;
         StringBuilder t = new StringBuilder(e.id).append(": ");
         if (crashed) {

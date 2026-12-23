@@ -121,6 +121,12 @@ final class Upstream {
         }
     }
 
+    /** 3DECKER-NX: Profile.supportedList: the versions of the game this app supports ("1.0.0 / 1.2.1"), "" when it names none */
+    static String supportedVersions(String titleId) {
+        Profile p = titleId == null ? null : Profile.of(titleId.toUpperCase(java.util.Locale.ROOT));
+        return p == null ? "" : p.supportedList();
+    }
+
     /** Profile.otherPrograms(titleId): the title IDs of the other programs of the game this app has profiles for (SONIC X SHADOW GENERATIONS' program 1), "" for none */
     static String otherPrograms(String titleId) {
         try {

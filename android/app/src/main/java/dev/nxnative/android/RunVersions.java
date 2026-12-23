@@ -55,6 +55,15 @@ final class RunVersions {
     }
 
     /**
+     * 3DECKER-NX: "[nxlaunch] version not supported: runs 0 (base); this app supports 1.9.589692", only for a pack whose build is none of the profile's
+     * (BuildCheck.listed; the player went on with Build anyway and Play anyway). LogDigest and log_digest.py read it (UNLISTED_RX): when such a run ends with an
+     * error, the notice names the version to add (errors.tsv untested-version, crash-untested-version)
+     */
+    static String unlisted(String runs, LongFunction<String> label, String supported) {
+        return "[nxlaunch] version not supported: runs " + withLabel(runs, label) + "; this app supports " + supported;
+    }
+
+    /**
      * "[nxlaunch] pack: made for version 327680 (1.3.0), main build ABCD…, made by app 0.1.9 (this app), tools 1a2b3c": a made_by of another app version says so
      * (the pack's code and shaders are of that app's tools until Build again)
      */

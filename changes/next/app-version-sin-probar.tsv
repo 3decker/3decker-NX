@@ -1,0 +1,10 @@
+games	010067300059A000
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	489 498
+es	La app te dice qué versión del juego agregar: si preparas o inicias un juego en una versión para la que no está hecha, los avisos empiezan por la versión que sí admite, y si el juego se cierra por un error te lo recuerda.
+pt	O app diz qual versão do jogo adicionar: se você prepara ou inicia um jogo em uma versão para a qual ele não foi feito, os avisos começam pela versão que ele suporta, e se o jogo fecha por um erro ele lembra você disso.
+en	The app tells you which version of the game to add: if you prepare or start a game in a version it was not made for, the warnings start with the version it supports, and if the game stops with an error it reminds you.
+source	RunVersions.unlisted, errors.tsv untested-version, BuildCheck, Prepare, GameSheet
