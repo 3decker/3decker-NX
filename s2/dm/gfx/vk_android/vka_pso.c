@@ -9,6 +9,7 @@
 #include "vka_tf.h"
 #include "vka_memu_abi.h"
 #include "vka_pwlist.h"
+#include "vka_qsched.h"   // qs_active_ns
 #include "vka_psogate.h"
 #include "vka_pso_saver.h"
 #include "vka_cachefile.h"
@@ -2065,7 +2066,13 @@ static int pw_order(int saver) {
 // pipeline cache themselves (pw_main), and the launcher covers the picture from DM_VK_PREPARE_SHOW_MS (1000) into the hold (nxhost_pso_prepare_status, PrepareScreen).
 // With the pipeline cache warm a key costs milliseconds and the hold is over in a second or two
 static pthread_mutex_t g_prep_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_prep_cv = PTHREAD_COND_INITIALIZER;
-static uint64_t g_prep_t0; static int g_prep_froze;   // (under g_prep_mu)
+static _Atomic uint64_t g_prep_t0, g_prep_t1; static int g_prep_froze;   // (written under g_prep_mu) the hold's start and end
+// The clock of the replay's queue waits (vka_worker.c): the one boot hold can stop the thread that writes an event, so its time does not count. now is read before the
+// bounds, so a start or an end meanwhile cannot move this clock back (from BananaNative 51e1efef, MIT)
+uint64_t vka_pso_active_ns(void) {
+    uint64_t now = now_ns(), start = atomic_load(&g_prep_t0);
+    return qs_active_ns(now, start, atomic_load(&g_prep_t1));
+}
 // The guest clock stands still while the hold runs (hle_os.c reason 3, the host's prepare step; upstream nxnative 8d888054f): the game's render thread waits in its
 // submission, but its other threads go on, and one that bounds its wait for the render thread by the frame's budget (nn::os::GetSystemTick) skipped hundreds of frames
 // over a long prepare and moved on to tearing down what frame 1 still drew (Vanillaware's frame loop: 13 Sentinels: Aegis Rim, a SIGSEGV on the Mac). Guest reads of
@@ -2106,7 +2113,7 @@ static void prep_end(const char *why) {   // why NULL: the stop's own reason (th
     }
     if (!why) why = g_pred_why ? g_pred_why : "boot predictions stopped";
     int was = atomic_exchange(&g_prep, 0);
-    if (was) prep_clock(0);
+    if (was) { atomic_store(&g_prep_t1, now_ns()); prep_clock(0); }
     pthread_cond_broadcast(&g_prep_cv);
     pthread_mutex_unlock(&g_prep_mu);
     if (!was) return;
