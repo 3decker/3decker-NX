@@ -203,7 +203,7 @@ static void pw_path(char *out, size_t n) {
     else if ((t && *t) || (home && *home)) snprintf(out, n, "%s/vk_pipelines.keys", t && *t ? t : home);
 }
 static void *saver_main(void *a);
-void vka_perf_bg_thread(void); void vka_perf_bg_spike(void);   // 3DECKER-NX: vka_perf.c DM_VK_ADPF_BG
+void vka_perf_bg_thread(void);   // 3DECKER-NX: vka_perf.c DM_VK_ADPF_BG
 static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER;   // one save at a time (the saver thread, a forced save)
 static pthread_mutex_t g_sv_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_sv_cv = PTHREAD_COND_INITIALIZER; static int g_sv_want, g_sv_up;
 static void pc_open_once(void) {
@@ -1886,7 +1886,6 @@ static void as_queue(gval *g, size_t len, vka_shader *const sh[VKA_NSTAGE], cons
     int d = atomic_fetch_add(&g_as_depth, 1) + 1, m = atomic_load(&g_as_depth_max);
     while (d > m && !atomic_compare_exchange_weak(&g_as_depth_max, &m, d)) {}
     atomic_fetch_add(&g_as_queued, 1);
-    if (d >= 8) vka_perf_bg_spike();   // 3DECKER-NX: a burst of compiles (8 waiting) for the background ADPF session (vka_perf.c DM_VK_ADPF_BG; API 36, once a second at most)
     pthread_mutex_lock(&g_as_mu); *g_as_tail = j; g_as_tail = &j->next; pthread_cond_signal(&g_as_cv); pthread_mutex_unlock(&g_as_mu);
 }
 void vka_pso_async_line(char *out, size_t n) {

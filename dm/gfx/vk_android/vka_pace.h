@@ -71,8 +71,8 @@ static inline vkpace_thr vkpace_thr_delta(const vkpace_thr *a, const vkpace_thr 
     return d;
 }
 // 3DECKER-NX: the share of the game's shortest period the ADPF reports aim at (vka_perf.c span_pct; 0 = the old reports, the present period against itself with the GPU
-// time): set, the DM_VK_ADPF_SPAN value (-1 unset) wins, clamped to 0..100; unset, 100 whenever a GPU clock floor is on (floor_on: the queue hint, KGSL or the ADPF floor;
-// before 1.6.3 only with the ADPF floor), 0 with none
+// time): set, the DM_VK_ADPF_SPAN value (-1 unset) wins, clamped to 0..100; unset, 100 with floor_on (the ADPF floor; under DM_VK_POWER_SAVE any GPU clock
+// floor: the queue hint or KGSL too), 0 without
 static inline int vkpace_span_pct(int set, int floor_on) {
     int p = set >= 0 ? set : floor_on ? 100 : 0;
     return p <= 0 ? 0 : p > 100 ? 100 : p;
@@ -97,12 +97,13 @@ static inline double vkpace_battery(int have_cur, long cur, int have_volt, long 
 }
 // 3DECKER-NX: DM_LSFG_AUTO_BELOW's pause (vka_framegen.c): frame generation pauses while the game itself holds at least `below` fps, and comes back once it falls under
 // it. One step a second with that second's game frames: pausing needs 3 seconds in a row at or above `below`; resuming 2 seconds in a row under 90 % of it (the
-// hysteresis: a game at 58-62 fps with 60 does not flip every second). below <= 0: never paused (and a pause ends at once). Returns the new state (1 paused)
-typedef struct { int paused, run; } vkpace_fgauto;
+// hysteresis: a game at 58-62 fps with 60 does not flip every second). Each resume doubles the seconds the next pause needs (3, 6, … 48): frame generation's chain is made
+// again at each resume, and a game going between both rates would pay for it every few seconds. below <= 0: never paused (and a pause ends at once). Returns the new state (1 paused)
+typedef struct { int paused, run, need; } vkpace_fgauto;   // need: the seconds a pause needs now (0: 3)
 static inline int vkpace_fgauto_step(vkpace_fgauto *a, int below, double fps) {
     if (below <= 0) { a->paused = 0; a->run = 0; return 0; }
-    if (!a->paused) { a->run = fps >= below ? a->run + 1 : 0; if (a->run >= 3) { a->paused = 1; a->run = 0; } }
-    else { a->run = fps < 0.9 * below ? a->run + 1 : 0; if (a->run >= 2) { a->paused = 0; a->run = 0; } }
+    if (!a->paused) { a->run = fps >= below ? a->run + 1 : 0; if (a->run >= (a->need ? a->need : 3)) { a->paused = 1; a->run = 0; } }
+    else { a->run = fps < 0.9 * below ? a->run + 1 : 0; if (a->run >= 2) { a->paused = 0; a->run = 0; a->need = a->need ? (a->need < 24 ? a->need * 2 : 48) : 6; } }
     return a->paused;
 }
 // Start the next window: the counters at its start, and nothing counted yet

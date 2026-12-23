@@ -625,7 +625,7 @@ static int engine_now(void) {
 // 2 seconds in a row under 90 % of it (vka_pace.h vkpace_fgauto_step). A 30 fps game with a 50 never pauses. Lines "frame generation: paused, the game holds 60 ≥ 50
 // (auto)" and "frame generation: resumed, the game at 41 < 45 (auto)". Not measured on a phone
 static vkpace_fgauto g_fga; static double g_fga_t0; static int g_fga_n;
-static void fg_auto_reset(void) { g_fga.paused = g_fga.run = 0; g_fga_t0 = 0; g_fga_n = 0; atomic_store(&g_auto_paused, 0); }
+static void fg_auto_reset(void) { g_fga.paused = g_fga.run = g_fga.need = 0; g_fga_t0 = 0; g_fga_n = 0; atomic_store(&g_auto_paused, 0); }
 static int fg_auto_pause(void) {
     int below = VKA_ENV("DM_LSFG_AUTO_BELOW", 0);
     if (below <= 0) { if (g_fga.paused) VLOG("frame generation: resumed (DM_LSFG_AUTO_BELOW=0)"); fg_auto_reset(); return 0; }

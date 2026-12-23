@@ -86,11 +86,11 @@ public final class RunningDisplayPolicy {
         return id;
     }
 
-    /** 3DECKER-NX: the sixth native status field (input_android.c nxhost_fps_cap_status: DM_DISPLAY_SLOW, live): 0 turns the slow rule off; a status without it allows it */
+    /** 3DECKER-NX: the sixth native status field (input_android.c nxhost_fps_cap_status: DM_DISPLAY_SLOW, live, on under DM_VK_POWER_SAVE): only 1 allows the slow rule */
     public static boolean slowAllowed(String status) {
-        if (status == null) return true;
+        if (status == null) return false;
         String[] fields = status.trim().split("\\s+");
-        return fields.length < 6 || !fields[5].equals("0");
+        return fields.length > 5 && fields[5].equals("1");
     }
 
     /** 3DECKER-NX: the game's measured frames a second (Native.fps' first) hold its rate: within 5 % of it. NaN (no reading): not steady */

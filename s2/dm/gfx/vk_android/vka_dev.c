@@ -1420,7 +1420,7 @@ void vka_up_stats(uint64_t *batches, uint64_t *waits, double *wait_ms) { if (bat
 // decides between its 20 and 30 fps: in one live session (CPU capped at 2.23 GHz) 85 % of the frames at 30 fps with the floor at 100, 0-16 % at 70 or with the
 // driver's governor. The cost is power while a frame's GPU work runs; a lower floor or 0 gives it back
 // A hint is the queue's state until changed; the kernel takes the highest of all queues' floors
-// DM_VK_GPU_FLOOR_AUTO=1 (live; default 1 since 3decker-NX 1.6.3, floor_mode; 0 = the fixed floor): the floor follows what the frame needs, between 0 and DM_VK_GPU_FLOOR. Each frame's span from the start of the replay's
+// DM_VK_GPU_FLOOR_AUTO=1 (live; default 0 = the fixed floor, 1 on "highest only" kernels and under DM_VK_POWER_SAVE: floor_mode): the floor follows what the frame needs, between 0 and DM_VK_GPU_FLOOR. Each frame's span from the start of the replay's
 // recording of its first submission to the GPU end of its last (vka_exec.c, vka_floor_span: recording plus the GPU tail) is held against the period the frame aims at: the game's
 // shortest period (vka_floor_period_ns), not the period it presents at now. Over the last 30 frames: the 90th percentile within 2 ms of the period raises the floor a step (within
 // 0.5 ms: to DM_VK_GPU_FLOOR at once); more than 5 ms below it (DM_VK_GPU_FLOOR_LO; raise: DM_VK_GPU_FLOOR_HI, 2 ms) for 60 frames since the last change lowers it a step. Steps of 25 %
@@ -1748,15 +1748,15 @@ static void floor_set_(int s, int tail, int again) {   // again: send it even if
 // end failed, and the floor could drop with a counted submission still on the GPU
 // 3DECKER-NX: DM_VK_GPU_FLOOR_AUTO's default is 1 on "highest only" kernels (8 Gen 2 / 8 Gen 3 with Turnip, g_kg_host), where the fixed floor is the highest clock in
 // every scene, as in the Switch 1 engine (Peanuts Native #606; on a Galaxy Z Fold6 with Turnip NSMBU Deluxe ran at 231 MHz instead of 1000 at 60 fps, about 5 °C cooler)
-// 3DECKER-NX: since 1.6.3 DM_VK_GPU_FLOOR_AUTO's default is 1 with every floor: the system driver's VK_QCOM_queue_perf_hint and KGSL on gen8 (GMU DCVS) as well,
-// where the fixed floor held the highest clock whenever a frame's work ran, light frames included (Settings › GPU clock "Auto" passes nothing, so it is this default;
-// "Always max" passes 0, "Off" DM_VK_GPU_FLOOR=0). The only measurement is Turnip's on the Galaxy Z Fold6 (NSMBU Deluxe, 2026-12-20): 231 MHz, +1.3 W, 49 °C against
-// 1000 MHz, +2.0 W, 54 °C, 60 fps both; the system driver is not measured. A profile with gpu_floor fixed (DM_GAME_GPU_FLOOR_FIXED: a game whose own controller steps
-// its frame rate by the frame's measured GPU end, Donkey Kong Bananza: a floor of 70-75 instead of 100 lost its interval 2) keeps the default before 1.6.3: 1 on
-// "highest only" kernels only (g_kg_host), else 0 = the fixed floor
+// 3DECKER-NX: under DM_VK_POWER_SAVE=1 (the launcher: Smart performance or Battery saver on; off by default) the default is 1 with every floor: the system driver's
+// VK_QCOM_queue_perf_hint and KGSL on gen8 (GMU DCVS) as well, where the fixed floor holds the highest clock whenever a frame's work runs, light frames included (player logs:
+// 1.3-2.2 ms of GPU work a frame with the floor at 100 % in 2D games on an Adreno 840). Not the default without it: the only measurement is Turnip's on the Galaxy Z Fold6
+// (NSMBU Deluxe, 2026-12-20: 231 MHz, +1.3 W, 49 °C against 1000 MHz, +2.0 W, 54 °C, 60 fps both); the system driver and gen8 are not measured. Settings › GPU clock
+// "Always max" passes 0, "Off" DM_VK_GPU_FLOOR=0. A profile with gpu_floor fixed (DM_GAME_GPU_FLOOR_FIXED: a game whose own controller steps its frame rate by the frame's
+// measured GPU end, Donkey Kong Bananza: a floor of 70-75 instead of 100 lost its interval 2) does not take it
 static int floor_mode(void) {
     if (!V.perf_hint && !g_kg_n) return -1;
-    int def = DM_GAME_GPU_FLOOR_FIXED ? !V.perf_hint && g_kg_host : 1, m = VKA_ENV("DM_VK_GPU_FLOOR_AUTO", def);
+    int def = (!V.perf_hint && g_kg_host) || (!DM_GAME_GPU_FLOOR_FIXED && VKA_ENV("DM_VK_POWER_SAVE", 0) > 0), m = VKA_ENV("DM_VK_GPU_FLOOR_AUTO", def);
     static _Atomic int said;
     if (!atomic_exchange(&said, 1))
         VLOG("GPU clock floor (%s): %s, DM_VK_GPU_FLOOR_AUTO=%d (%s)", V.perf_hint ? "queue hint" : "KGSL", m == 1 ? "automatic, it follows each frame's need" : m == 2 ? "only while a frame's GPU work is pending" : "fixed",

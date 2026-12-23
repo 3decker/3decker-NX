@@ -174,7 +174,7 @@
     X(DM_VK_GPUPROF_SPLIT,       0, live, perf, "", 0, "=<n>: with DM_VK_GPUPROF, ends each render pass of the timed frame after every n draws and opens it again...") \
     X(DM_VK_GPU_FLOOR,           100, live, perf, "", 0, "=<pct>: the GPU clock floor: through VK_QCOM_queue_perf_hint in % of the highest clock (0 the driver's...") \
     X(DM_VK_GPU_FLOOR_ADPF,      1, live, perf, "", 0, "0: no GPU clock floor without VK_QCOM_queue_perf_hint; with 1 the ADPF session reports each frame's span and...") \
-    X(DM_VK_GPU_FLOOR_AUTO,      VKS_AT_USE, live, perf, "", 0, "1 / 2 / 0 (default 1; a profile with gpu_floor fixed: 1 on \"highest only\" KGSL kernels, else 0): 1: the floor follows each frame's span against its...") \
+    X(DM_VK_GPU_FLOOR_AUTO,      VKS_AT_USE, live, perf, "", 0, "1 / 2 / 0 (default 1 on \"highest only\" KGSL kernels and under DM_VK_POWER_SAVE, else 0): 1: the floor follows each frame's span against its...") \
     X(DM_VK_GPU_FLOOR_BEAT,      -1, live, perf, "", 0, "1 / 0: the beat (a CP_NOP from the host's own flagged KGSL context) on \"highest only\" kernels; -1: only without the KGSL filter's flag") \
     X(DM_VK_GPU_FLOOR_BEAT_MS,   8, live, perf, "", 0, "=<ms>: at most one beat of DM_VK_GPU_FLOOR_BEAT in that many ms") \
     X(DM_VK_GPU_FLOOR_HI,        VKS_AT_USE, live, perf, "", 0, "=<ms>: DM_VK_GPU_FLOOR_AUTO=1 raises the floor a step when the span's p90 is within that many ms of the period") \
@@ -370,6 +370,7 @@
     X(DM_VK_POOL_SWAP_LATE,      1, live, pool, "", 0, "0: a pool slot that gets a new image is written at once and an image is destroyed at its release, as before...") \
     X(DM_VK_POOL_SWAP_LATE_LIVE, 1, live, pool, "", 0, "0: a late pool slot swap looks for the old image in the map and the zombies only, not among the live images (default 1)") \
     X(DM_VK_POOL_SWAP_LATE_SAME, 1, live, pool, "", 0, "0: no late pool slot swap to the same image (default 1)") \
+    X(DM_VK_POWER_SAVE,          0, live, perf, "", 0, "1: DM_VK_GPU_FLOOR_AUTO is 1 by default with every GPU clock floor, except for a profile with gpu_floor fixed (vka_dev.c floor_mode)") \
     X(DM_VK_PREDICT,             0, restart, pso, "", 0, "1: in the boot hold, one recorded recipe for each declared program no recipe names, compiled into a prediction store and loaded when a draw needs it...") \
     X(DM_VK_PREDICT_HEAVY,       2, restart, pso, "", 0, "=<n> (default 2): boot predictions with a .heavy shader compiling at once, each in an ordinary slot of the gate (1: one at a time; recorded keys' run alone)") \
     X(DM_VK_PREDICT_MB,          1024, restart, pso, "", 0, "=<MiB> (default 1024): the most the boot predictions' store (DM_VK_PREDICT, <cache>.pstore) keeps on disk; nothing of it stays in memory") \

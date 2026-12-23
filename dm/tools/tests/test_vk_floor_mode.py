@@ -1,5 +1,5 @@
-"""3DECKER-NX: floor_mode() (vka_dev.c), the GPU clock floor's mode by default: automatic (DM_VK_GPU_FLOOR_AUTO 1) with every floor since 1.6.3, the queue hint and
-KGSL on gen8 included; a profile with gpu_floor fixed keeps the default before 1.6.3 (1 only on "highest only" kernels, else the fixed floor); a set switch wins;
+"""3DECKER-NX: floor_mode() (vka_dev.c), the GPU clock floor's mode by default: automatic (DM_VK_GPU_FLOOR_AUTO 1) on "highest only" kernels, else the fixed
+floor; under DM_VK_POWER_SAVE=1 automatic with every floor, except for a profile with gpu_floor fixed; a set switch wins;
 no floor at all (neither the queue hint nor a KGSL context) is -1. Both engines: dm/ (Switch 1) and s2/ (Switch 2)."""
 from pathlib import Path
 import os
@@ -47,7 +47,7 @@ int main(void) {
 class FloorMode(unittest.TestCase):
     def test_both_engines_share_the_rule(self):
         self.assertEqual(floor_mode_text(SOURCES['dm']), floor_mode_text(SOURCES['s2']))
-        self.assertIn('DM_GAME_GPU_FLOOR_FIXED ? !V.perf_hint && g_kg_host : 1', floor_mode_text(SOURCES['dm']))
+        self.assertIn('!DM_GAME_GPU_FLOOR_FIXED && VKA_ENV("DM_VK_POWER_SAVE", 0) > 0', floor_mode_text(SOURCES['dm']))
 
     def run_mode(self, fixed, env):
         cc = shutil.which('cc')
@@ -61,10 +61,12 @@ class FloorMode(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_defaults_and_the_switch(self):
-        env = {'DM_VK_GPU_FLOOR_AUTO': ''}
-        self.assertEqual(self.run_mode(0, env), {'hint': '1', 'gen8': '1', 'host': '1'}, 'automatic with every floor')
-        self.assertEqual(self.run_mode(1, env), {'hint': '0', 'gen8': '0', 'host': '1'}, 'gpu_floor fixed: the default before 1.6.3')
-        self.assertEqual(self.run_mode(0, {'DM_VK_GPU_FLOOR_AUTO': '0'}), {'hint': '0', 'gen8': '0', 'host': '0'}, 'a set switch wins (Always max)')
+        env = {'DM_VK_GPU_FLOOR_AUTO': '', 'DM_VK_POWER_SAVE': ''}
+        save = {'DM_VK_GPU_FLOOR_AUTO': '', 'DM_VK_POWER_SAVE': '1'}
+        self.assertEqual(self.run_mode(0, env), {'hint': '0', 'gen8': '0', 'host': '1'}, 'the fixed floor except on "highest only" kernels')
+        self.assertEqual(self.run_mode(0, save), {'hint': '1', 'gen8': '1', 'host': '1'}, 'power save: automatic with every floor')
+        self.assertEqual(self.run_mode(1, save), {'hint': '0', 'gen8': '0', 'host': '1'}, 'gpu_floor fixed does not take it')
+        self.assertEqual(self.run_mode(0, {'DM_VK_GPU_FLOOR_AUTO': '0', 'DM_VK_POWER_SAVE': '1'}), {'hint': '0', 'gen8': '0', 'host': '0'}, 'a set switch wins (Always max)')
         self.assertEqual(self.run_mode(1, {'DM_VK_GPU_FLOOR_AUTO': '1'}), {'hint': '1', 'gen8': '1', 'host': '1'}, 'a set switch wins over the profile')
 
     def header(self, engine, rows):

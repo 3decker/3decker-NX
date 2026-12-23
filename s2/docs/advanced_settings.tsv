@@ -830,6 +830,7 @@ DM_VK_POOL_SLOT_BIND	developer	Diagnostics			text			both
 DM_VK_POOL_SWAP_LATE	developer	Graphics			text			both							
 DM_VK_POOL_SWAP_LATE_LIVE	developer	Graphics			text			both							
 DM_VK_POOL_SWAP_LATE_SAME	developer	Diagnostics			text			both							
+DM_VK_POWER_SAVE	developer	Graphics			text			both							
 DM_VK_PREDICT	advanced	Performance	Predict unseen pipelines	first visits to new places stutter; it lengthens the first Compiling pipelines screen once to cut those stalls	toggle	Off=0;On=1	Off: only recorded pipelines are made in the boot hold	game	Not yet measured on a device. The predictions are kept in a file of their own (up to 256 MB on disk), not in memory.	Game settings > Predict unseen pipelines					
 DM_VK_PREDICT_HEAVY	developer	Performance			text			both							
 DM_VK_PREDICT_MB	developer	Performance			text			both							
