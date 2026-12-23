@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 3DECKER-NX: the manifest's fullBackupContent, for Android 11 and older (adb backup, Google backup), which do not read data_extraction_rules.xml:
-     the same files are left out (keys, firmware, the Lossless Scaling DLL, sign-ins, Wii U's keys and the RetroAchievements sign-in) -->
+     the same files are left out (keys, firmware, the Lossless Scaling DLL, sign-ins, Wii U's keys, the BIOS files in gba, nds and n64/system, and the RetroAchievements sign-in) -->
 <full-backup-content>
     <exclude domain="file" path="keys" />
     <exclude domain="file" path="firmware" />
@@ -9,5 +9,8 @@
     <exclude domain="file" path="nextendo" />
     <exclude domain="sharedpref" path="ondevice.xml" />
     <exclude domain="external" path="cemu/keys.txt" />
+    <exclude domain="external" path="gba/system" />
+    <exclude domain="external" path="nds/system" />
+    <exclude domain="external" path="n64/system" />
     <exclude domain="external" path="dolphin/Config/RetroAchievements.ini" />
 </full-backup-content>

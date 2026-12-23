@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What Android's backup and device transfer leave out (the manifest's dataExtractionRules): the keys, the firmware and the Lossless Scaling DLL the
      player brought (never copied to an account or another device), the Nextendo sign-ins (sealed with a key only this device holds), and the remembered build job (ondevice.xml), whose files a new install does not have.
-     3DECKER-NX: also Wii U's keys (cemu/keys.txt) and the RetroAchievements sign-in (Dolphin's RetroAchievements.ini); backup_rules.xml says the same for Android 11 and older -->
+     3DECKER-NX: also Wii U's keys (cemu/keys.txt), the BIOS files put in gba, nds or n64/system and the RetroAchievements sign-in (Dolphin's RetroAchievements.ini); backup_rules.xml says the same for Android 11 and older -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="keys" />
@@ -11,6 +11,9 @@
         <exclude domain="file" path="nextendo" />
         <exclude domain="sharedpref" path="ondevice.xml" />
         <exclude domain="external" path="cemu/keys.txt" />
+        <exclude domain="external" path="gba/system" />
+        <exclude domain="external" path="nds/system" />
+        <exclude domain="external" path="n64/system" />
         <exclude domain="external" path="dolphin/Config/RetroAchievements.ini" />
     </cloud-backup>
     <device-transfer>
@@ -21,6 +24,9 @@
         <exclude domain="file" path="nextendo" />
         <exclude domain="sharedpref" path="ondevice.xml" />
         <exclude domain="external" path="cemu/keys.txt" />
+        <exclude domain="external" path="gba/system" />
+        <exclude domain="external" path="nds/system" />
+        <exclude domain="external" path="n64/system" />
         <exclude domain="external" path="dolphin/Config/RetroAchievements.ini" />
     </device-transfer>
 </data-extraction-rules>
