@@ -117,6 +117,29 @@ public final class FeedbackJvmTest {
             System.out.println("ncaline\t" + nl.contains("<nca>: no ticket for its rights id (not in the file") + " " + nl.contains("<nca> (wrong key?)")
                     + " " + !nl.contains("title_kek_00") + " " + !nl.contains(hex) + " " + !nl.contains("rights 0"));
             nca.delete();
+            // the names a player typed never go with a report, as the engines of before 1.7.1 and other emulators write them; the lines around stay whole
+            String id = "0123456789abcdef0123456789abcdef";
+            String[] named = {"[nxlaunch] env DM_USERS=" + id + ":Zoé Q 'x' \"y\"," + id + ":Zoé%2C (2) /data/Zoé.nsp", "[nxlaunch] env DM_USER=" + id, "[nxlaunch] env DM_NICK=Zoé",
+                    "[dm] account: 2 user(s), the game starts with Zoé (master key) (" + id + ")", "[dm] account: user selector: Zoé 😀 (1 of 2 offered)",
+                    "[dm] [RED] account: DM_USERS entry \"zz:Zoé\" is not <32 hex digits>:<name>: left out", "[dm] swkbd: title 'Name?' initial 'Zoé' limit 10 min 1 → OK 'Zoé'",
+                    "[dm] swkbd: inline keyboard 0x7f → OK 'Zoé'", "[dm] swkbd: the game's text check refused 'Zoé' (result 1): \"no\"", "[dm] mp: node 2 joins (\"Zoé\", LocalCommunicationVersion 3) as x",
+                    "[ 1.0] Config <Info> WebService.x_username: Zoé, la de Q", "called, username='Zoé', uuid=1", "[dm] account: 2 user(s), the game starts with user 2 (" + id + ")", "[dm] the end"};
+            java.io.File nm = java.io.File.createTempFile("game", ".log");
+            java.nio.file.Files.write(nm.toPath(), String.join("\n", named).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String ne = Feedback.logExcerpt(nm);
+            nm.delete();
+            System.out.println("names\t" + ne.replace("\n", "|"));
+            System.out.println("namesame\t" + (!ne.contains("Zo") && ne.equals(Feedback.textExcerpt(ne, 9000)) && !Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "f: 1", named[0] + "\n" + named[3], null).contains("Zo")
+                    && !Feedback.report(Feedback.Kind.CRASH, 0, java.util.Collections.singletonMap("crash_line", named[6])).contains("Zo")));
+            // report #518: figures of an earlier session are not the newest run's
+            String l1 = "0100BF500207C000-20261223-160000.log", l2 = "0100BF500207C000-20261223-170000.log";
+            long at4 = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").parse("20261223-160000").getTime();
+            java.util.function.BiFunction<Long, String, Map<String, String>> st4 = (end, name) -> { Map<String, String> m4 = new LinkedHashMap<>(); m4.put("ended", String.valueOf(end)); if (name != null) m4.put("log", name); return m4; };
+            System.out.println("ofrun\t" + Feedback.ofRun(st4.apply(at4 + 1200_000, l1), l1) + " " + Feedback.ofRun(st4.apply(at4 + 1200_000, l1), l2) + " " + Feedback.ofRun(st4.apply(at4 + 1200_000, null), l1)
+                    + " " + Feedback.ofRun(st4.apply(at4 + 1200_000, null), l2) + " " + Feedback.ofRun(st4.apply(at4, l1), null));
+            String sa = SendOnce.key("report", "a", "bc", null), sb = SendOnce.key("report", "ab", "c", "");
+            System.out.println("once\t" + SendOnce.begin(sa) + " " + SendOnce.begin(sa) + " " + SendOnce.begin(sb) + " " + (SendOnce.begin(SendOnce.key("report", "a", "bc", "")))); SendOnce.end(sa);
+            System.out.println("again\t" + SendOnce.begin(sa));
             for (java.io.File gone : new java.io.File[] {new java.io.File(logs, "rewrite.log"), summary, gameLog, new java.io.File(bl, "0100BF500207C001.log"), new java.io.File(bl, "0100BF500207C002.log")}) gone.delete();
             System.out.println("sendlog\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a\nb").endsWith(",\"log\":\"a\\nb\"}"));
             // continues an earlier report: what a player may type, and the body's "continues" only with a number
@@ -125,6 +148,6 @@ public final class FeedbackJvmTest {
             System.out.println("contnum\t" + cn.toString().trim());
             System.out.println("sendcont\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", null, 311).endsWith(",\"what\":\"\",\"continues\":311}")
                     + " " + !Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a", 0).contains("continues"));
-        } catch (java.io.IOException e) { throw new RuntimeException(e); }
+        } catch (java.io.IOException | java.text.ParseException e) { throw new RuntimeException(e); }
     }
 }

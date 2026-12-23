@@ -3264,6 +3264,23 @@
    "area": "app"
   },
   {
+   "id": "1.7.1-app-reportes-sin-nombres",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes ya no muestran tu nombre de usuario. El nombre que escribes en la app, lo que escribes en el teclado de un juego y el nombre de otros jugadores ya no se guardan en el registro, y se quitan también de registros anteriores y de otros emuladores antes de enviarlos.",
+    "pt": "Os relatórios não mostram mais o seu nome de usuário. O nome que você escreve no app, o que você digita no teclado de um jogo e o nome de outros jogadores não são mais guardados no registro, e também são removidos de registros anteriores e de outros emuladores antes do envio.",
+    "en": "Reports no longer show your user name. The name you type in the app, what you type on a game's keyboard and other players' names are no longer kept in the log, and they are also removed from earlier logs and other emulators' logs before sending."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.1-app-reportes-privacidad-respuesta",
    "version": "1.7.1",
    "date": "-",
@@ -3296,6 +3313,28 @@
     "en": "The app no longer closes when you report on phones with Android 12 or older. It happened when you tapped “Open on GitHub” and, up to Android 13, when you attached a log in Word format."
    },
    "area": "app"
+  },
+  {
+   "id": "1.7.1-app-reporte-una-sola-vez",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un reporte se envía una sola vez aunque toques Enviar dos veces. Además, si una partida dura muy poco (por ejemplo, porque el teléfono se reinicia), el reporte ya no lleva los minutos y los fps de la sesión anterior.",
+    "pt": "Um relatório é enviado uma única vez, mesmo que você toque em Enviar duas vezes. Além disso, se uma partida durar muito pouco (por exemplo, porque o celular reinicia), o relatório não leva mais os minutos e os fps da sessão anterior.",
+    "en": "A report is sent only once even if you tap Send twice. Also, if a session is very short (for example, because the phone restarts), the report no longer carries the minutes and fps of the previous session."
+   },
+   "area": "app",
+   "reports": [
+    512,
+    513,
+    518
+   ]
   },
   {
    "id": "1.7.1-app-reporte-pregunta-rapida",

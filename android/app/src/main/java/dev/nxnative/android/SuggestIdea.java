@@ -78,7 +78,9 @@ final class SuggestIdea {
                 c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
                 c.setRequestProperty("X-3decker-NX", "1");
                 c.setRequestProperty("User-Agent", "3decker-NX/" + BuildConfig.VERSION_NAME);
-                try (java.io.OutputStream o = c.getOutputStream()) { o.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+                byte[] bytes = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                c.setFixedLengthStreamingMode(bytes.length);   // 3DECKER-NX: never sent again on its own (FeedbackFlow.post)
+                try (java.io.OutputStream o = c.getOutputStream()) { o.write(bytes); }
                 code = c.getResponseCode();
                 java.io.InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
                 if (in != null) try (java.io.InputStream i = in) {

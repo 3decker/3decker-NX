@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	512 513 518
+es	Un reporte se envía una sola vez aunque toques Enviar dos veces. Además, si una partida dura muy poco (por ejemplo, porque el teléfono se reinicia), el reporte ya no lleva los minutos y los fps de la sesión anterior.
+pt	Um relatório é enviado uma única vez, mesmo que você toque em Enviar duas vezes. Além disso, se uma partida durar muito pouco (por exemplo, porque o celular reinicia), o relatório não leva mais os minutos e os fps da sessão anterior.
+en	A report is sent only once even if you tap Send twice. Also, if a session is very short (for example, because the phone restarts), the report no longer carries the minutes and fps of the previous session.
+source	SendOnce, FeedbackFlow.post, Feedback.ofRun, SessionStats.readNewest

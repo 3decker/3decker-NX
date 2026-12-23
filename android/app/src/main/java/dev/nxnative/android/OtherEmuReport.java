@@ -425,6 +425,8 @@ final class OtherEmuReport {
 
     private static void send(MainActivity a, Draft d) {
         dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
+        String once = SendOnce.key("other", d.title, d.report, d.what, d.log);
+        if (!SendOnce.begin(once)) return;   // 3DECKER-NX: on its way already
         new Thread(() -> {
             int[] got = {-1}; String[] reply = {""};
             String log = d.log;
@@ -435,6 +437,7 @@ final class OtherEmuReport {
                 if (got[0] == 413) { log = ""; post(OtherEmu.sendBody(d.title, d.report, d.what, "", d.images), got, reply); }
             }
             String sentLog = log;
+            SendOnce.end(once);
             a.runOnUiThread(() -> done(a, d, sentLog, got[0], reply[0]));
         }, "other-emu-send").start();
     }

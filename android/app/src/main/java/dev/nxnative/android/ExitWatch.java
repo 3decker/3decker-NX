@@ -79,6 +79,9 @@ public final class ExitWatch {
     private static String oneLine(String s) { return String.valueOf(s).replace('\n', ' '); }
 
     /** The run's log (GameActivity.start) */
+    /** 3DECKER-NX: this run's log's name (the :game process), null before it has one */
+    static String logName() { File l = runLog; return l == null ? null : l.getName(); }
+
     static void log(File log) {
         runLog = log;
         if (owned) append(recordFile, "log=" + log.getName() + "\n");
