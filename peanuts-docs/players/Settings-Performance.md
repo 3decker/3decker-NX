@@ -30,6 +30,12 @@ Not every game shows every row. A row appears only when the game's profile has t
 - **FSR sharpness** (shown only with FSR 1): Off, Softer, Soft, Default, Max. Default: Default.
 - **A game on the DLSS stand-in** has its own Upscaler list instead: **GSR 2 (smooth images)**, **FSR 1 (sharp, fast)**, **Bilinear (fastest, softest)**, **FSR 3.1 (sharp, steady)**, with **Motion clarity** and a sharpness row where the mode has them.
 
+### Smart performance
+- **What it does:** before the phone gets hot, eases the load one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and undoes it once the phone has cooled down. Your settings are not changed.
+- **When to toggle:** for long sessions on a phone that gets hot and slows down.
+- **What to expect:** it works only on phones that report their temperature forecast.
+- **Default:** Off.
+
 ### CRT filter
 <!-- PEANUTS: the CRT filter (CrtFilter) -->
 - **What it does:** draws the picture as a CRT shows it. The choices:

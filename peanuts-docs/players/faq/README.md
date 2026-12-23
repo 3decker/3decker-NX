@@ -25,6 +25,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 - [Which steps can wait, and which cannot?](getting-started.md#which-steps-can-wait-and-which-cannot)
 - [Why does the app need All files access?](getting-started.md#why-does-the-app-need-all-files-access)
 - [Why can I not pick the Download folder or the top of my storage?](getting-started.md#why-can-i-not-pick-the-download-folder-or-the-top-of-my-storage)
+- [What if I have no games folder yet?](getting-started.md#what-if-i-have-no-games-folder-yet)
 - [How do I remove a folder I added by mistake?](getting-started.md#how-do-i-remove-a-folder-i-added-by-mistake)
 - [Can I go back a step, or stop in the middle of the setup?](getting-started.md#can-i-go-back-a-step-or-stop-in-the-middle-of-the-setup)
 - [Why are my games listed without covers, or not at all, before I add keys?](getting-started.md#why-are-my-games-listed-without-covers-or-not-at-all-before-i-add-keys)
