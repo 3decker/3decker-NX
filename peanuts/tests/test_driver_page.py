@@ -51,7 +51,7 @@ class Wiring(unittest.TestCase):
         settings = MAIN.with_name('GameSettings.java').read_text(encoding='utf-8')
         self.assertIn('DriverActivity.openForGame(a, g.titleId, g.name)', settings)
         page = (UI / 'DriverActivity.java').read_text(encoding='utf-8')
-        for wiring in ('DriverPort.gameChoice(c, gameTitleId, value)', 'select(this, d, false)', 'select(app, d, false)'):
+        for wiring in ('DriverPort.gameChoice(c, gameTitleId, value)', 'select(this, d, useDefault)', 'select(c, d, false)'):
             self.assertIn(wiring, page)
 
     def test_network_only_from_a_source(self):

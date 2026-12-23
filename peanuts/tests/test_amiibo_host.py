@@ -232,7 +232,9 @@ class Wiring(unittest.TestCase):
         own = own_entries()
         theirs = set(re.findall(r'HLE_FORCE\("(_ZN2nn3nf[cp][^"]+)"', s))
         self.assertEqual(len(own), len(set(own)), 'no name twice in the stand\'s table')
-        self.assertEqual(set(own), theirs, 'peanuts_amiibo.c takes over exactly the symbols the upstream block does')
+        # 3DECKER-NX: the nn::nfc reader calls from nx2android (tag detection, pass-through) answer "no device" with the stand on too: amiibo are nfp's
+        reader = {n for n in theirs if n.startswith('_ZN2nn3nfc') and ('12DeviceHandle' in n or 'AvailabilityChange' in n)}
+        self.assertEqual(set(own), theirs - reader, 'peanuts_amiibo.c takes over exactly the symbols the upstream block does')
         self.assertNotIn('HLE_FORCE("', SRC.read_text(encoding='utf-8'), 'none of them in hle.h\'s table, where the loader would die on the duplicate')
 
     def test_loader_asks_the_stand_first(self):
