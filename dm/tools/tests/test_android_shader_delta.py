@@ -440,6 +440,22 @@ class Launcher(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1]
 
+    def test_same_rows(self):
+        """The split's shader map against the profile's: comment lines and empty lines aside, the same rows in the same order, whatever the maps' size (report #423:
+        a 104 MB map, both copies in memory, ended the packer at the start of the shaders step)"""
+        a, b = self.tmp / 'rows_a.tsv', self.tmp / 'rows_b.tsv'
+        rows = 'package\tindex\nvs_0.bin\t0\nvs_0.bin\t1\n'
+        for x, y, want in ((rows, rows, 'true'), ('# old words\n' + rows, '# new words\n# two\n' + rows, 'true'), (rows, rows + '\n', 'true'), (rows, rows + 'vs_0.bin\t2\n', 'false'),
+                           (rows + 'vs_0.bin\t2\n', rows, 'false'), (rows, rows.replace('\t1', '\t3'), 'false'), (rows, '', 'false')):
+            a.write_text(x, encoding='utf-8', newline=''); b.write_text(y, encoding='utf-8', newline='')
+            self.assertEqual(self.java('same', a, b), want, (x, y))
+        big = ''.join(f'vs_{i // 1000}.bin\t{i % 1000}\tvs\t{i:016x}\t/game/content/paks/some/source/file.ushaderbytecode\n' for i in range(400000))
+        a.write_text('# one\n' + big, encoding='utf-8', newline=''); b.write_text('# two\n' + big, encoding='utf-8', newline='')
+        r = javarun.run(['java', '-Xmx24m', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.ShaderLibsJvmTest', 'same', str(a), str(b)],
+                        capture_output=True, text=True, encoding='utf-8')
+        a.unlink(); b.unlink()
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, 'same true'), 'a table over twice the heap: ' + r.stderr[-300:])
+
     def test_card_updating_text(self):
         # the game card's state while the background shader update runs (MainActivity.updateTick)
         self.assertEqual(self.java('updating', 1234, 22852, 'about 12 min left', 0), 'Ready \u00b7 updating shaders 1,234 / 22,852 \u00b7 about 12 min left')

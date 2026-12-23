@@ -1,10 +1,12 @@
 package dev.nxnative.android;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -277,10 +279,12 @@ final class ShaderLibs {
         File seen = new File(profile, SELECTED);
         if (!seen.isFile()) return null;
         Set<String> map = new HashSet<>();
-        for (String l : Files.readAllLines(new File(profile, "shader_map.tsv").toPath(), StandardCharsets.UTF_8)) {
-            if (l.isEmpty() || l.startsWith("#") || l.startsWith("package\t")) continue;
-            String[] c = l.split("\t", 5);
-            if (c.length > 3) map.add(c[3]);
+        try (BufferedReader r = Files.newBufferedReader(new File(profile, "shader_map.tsv").toPath(), StandardCharsets.UTF_8)) {
+            for (String l; (l = r.readLine()) != null; ) {
+                if (l.isEmpty() || l.startsWith("#") || l.startsWith("package\t")) continue;
+                String[] c = l.split("\t", 5);
+                if (c.length > 3) map.add(c[3]);
+            }
         }
         TreeSet<String> keys = new TreeSet<>();
         for (String l : Files.readAllLines(seen.toPath(), StandardCharsets.UTF_8)) {
@@ -297,11 +301,38 @@ final class ShaderLibs {
     /** The keys of a shader_map.tsv (column 4 of its package rows, as pack_android.py map_keys reads them) */
     static Set<String> mapKeys(File map) throws IOException {
         Set<String> keys = new HashSet<>();
-        for (String l : Files.readAllLines(map.toPath(), StandardCharsets.UTF_8)) {
-            String[] c = l.split("\t", 6);
-            if (c.length > 4 && c[0].endsWith(".bin")) keys.add(c[3]);
+        try (BufferedReader r = Files.newBufferedReader(map.toPath(), StandardCharsets.UTF_8)) {   // a row at a time (sameRows)
+            for (String l; (l = r.readLine()) != null; ) {
+                String[] c = l.split("\t", 6);
+                if (c.length > 4 && c[0].endsWith(".bin")) keys.add(c[3]);
+            }
         }
         return keys;
+    }
+
+    /**
+     * Whether two tables have the same rows, their comment lines and empty lines left out. Read a row at a time: Overcooked! All You Can Eat's shader_map.tsv
+     * is 104 MB (520,391 rows), and both files whole, as text and as lists of rows, need more than 700 MB, over the heap an app gets (512 MB at most): the
+     * packer ended with an OutOfMemoryError at the start of its shaders step, at every try (reports #423, #424)
+     */
+    static boolean sameRows(File a, File b) throws IOException {
+        try (BufferedReader x = rows(a); BufferedReader y = rows(b)) {
+            while (true) {
+                String l = row(x), m = row(y);
+                if (l == null || m == null) return l == m;
+                if (!l.equals(m)) return false;
+            }
+        }
+    }
+
+    /** ISO 8859-1: every byte is one character, so rows are the same exactly when their bytes are */
+    private static BufferedReader rows(File f) throws IOException {
+        return new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.ISO_8859_1), 1 << 16);
+    }
+
+    private static String row(BufferedReader r) throws IOException {
+        for (String l; (l = r.readLine()) != null; ) if (!l.isEmpty() && !l.startsWith("#")) return l;
+        return null;
     }
 
     /**
@@ -344,13 +375,15 @@ final class ShaderLibs {
         Set<String> keys = new HashSet<>();
         List<String> others = otherVersions(profile, version);
         if (others.isEmpty()) return keys;
-        for (String l : Files.readAllLines(new File(profile, "shader_map.tsv").toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedReader r = Files.newBufferedReader(new File(profile, "shader_map.tsv").toPath(), StandardCharsets.UTF_8)) {
+        for (String l; (l = r.readLine()) != null; ) {
             String[] c = l.split("\t", 6);
             if (c.length <= 4 || !c[0].endsWith(".bin")) continue;
             for (String v : others) {
                 int at = c[4].indexOf("@" + v), end = at + v.length() + 1;
                 if (c[4].startsWith("/" + v + "/") || at >= 0 && (end >= c[4].length() || !Character.isDigit(c[4].charAt(end)))) { keys.add(c[3]); break; }
             }
+        }
         }
         return keys;
     }
@@ -428,12 +461,14 @@ final class ShaderLibs {
     static java.util.SortedMap<String, String> missingSources(File profileMap, File splitMap) throws IOException {
         Set<String> have = mapKeys(splitMap);
         java.util.SortedMap<String, String> out = new java.util.TreeMap<>();
-        for (String l : Files.readAllLines(profileMap.toPath(), StandardCharsets.UTF_8)) {
-            String[] c = l.split("\t", 6);
-            if (c.length <= 4 || !c[0].endsWith(".bin") || have.contains(c[3]) || out.containsKey(c[3])) continue;
-            int h = c[4].indexOf('#');
-            String src = h < 0 ? c[4] : c[4].substring(0, h);
-            out.put(c[3], src.startsWith("/") ? src : "");
+        try (BufferedReader r = Files.newBufferedReader(profileMap.toPath(), StandardCharsets.UTF_8)) {
+            for (String l; (l = r.readLine()) != null; ) {
+                String[] c = l.split("\t", 6);
+                if (c.length <= 4 || !c[0].endsWith(".bin") || have.contains(c[3]) || out.containsKey(c[3])) continue;
+                int h = c[4].indexOf('#');
+                String src = h < 0 ? c[4] : c[4].substring(0, h);
+                out.put(c[3], src.startsWith("/") ? src : "");
+            }
         }
         return out;
     }

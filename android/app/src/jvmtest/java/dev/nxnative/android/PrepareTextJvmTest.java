@@ -112,6 +112,10 @@ public final class PrepareTextJvmTest {
         plain(f.text, "an exception");
         check(f.detail.contains("EACCES") && f.fix.equals(PrepareText.FIX_RETRY), "the exception in Details");
 
+        f = PrepareText.appMemory("Making shaders for this phone", "java.lang.OutOfMemoryError: Failed to allocate");   // 3DECKER-NX (report #423)
+        plain(f.text, "the app ran out of memory");
+        check(f.text.contains("ran out of memory") && f.detail.contains("OutOfMemoryError") && f.fix.equals(PrepareText.FIX_RETRY), "said as memory: " + f.text);
+
         f = PrepareText.killed("Rewriting the game code", 2);   // PEANUTS
         plain(f.text, "killed");
         check(f.text.contains("2 times") && !f.text.contains("memory") && f.fix.equals(PrepareText.FIX_RETRY), "killed: " + f.text);
