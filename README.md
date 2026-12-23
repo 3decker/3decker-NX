@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 276 Switch 1 games (32-bit ones too, from 1.4.3; [49 new in 1.5.3](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 365 Switch 1 games (32-bit ones too, from 1.4.3; [89 new in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish and Portuguese** | From 1.3.8, Settings › App › App language: Automatic, English, Español or (from 1.5.3) Português (Brasil). From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
@@ -68,7 +68,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **276 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **365 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -182,6 +182,100 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Mario & Luigi: Brothership, Mortal Kombat 1 | Runs |
 | Kingdom Hearts Final Mix, Kingdom Hearts II Final Mix, Re:Chain of Memories, MARVEL Cosmic Invasion | Runs, 60 fps with Qualcomm's 886.6 driver package (they close at start with the Turnip A6xx/A7xx P1 build) |
 | Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
+
+**New in 1.7.1.** 89 more Switch 1 games. These profiles come from [nx2android](https://github.com/shirai91/nx2android) by shirai91 and its contributors (its `nxnative/` folder, a port of [seedds' nxnative](https://github.com/seedds/nxnative), MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
+
+| Game | Title ID | Status |
+|---|---|---|
+| ASTRONEER | `0100E63013E60000` | Profile from nx2android |
+| Atelier Ryza 2: Lost Legends & the Secret Fairy DX | `01004D5023B32000` | Profile from nx2android |
+| Atelier Yumia: The Alchemist of Memories & the Envisioned Land | `0100544020572000` | Profile from nx2android |
+| Atelier Yumia: The Alchemist of Memories & the Envisioned Land (Japanese version) | `010054A020574000` | Profile from nx2android |
+| BLAZBLUE CENTRALFICTION Special Edition | `0100EE800C93E000` | Profile from nx2android |
+| Depixtion | `0100C9100FAE2000` | Profile from nx2android |
+| DRAGON QUEST VII Reimagined (Asian version) | `0100505021440000` | Profile from nx2android |
+| ENDER LILIES: Quietus of the Knights | `0100CCF012E9A000` | Profile from nx2android |
+| Fate/Samurai Remnant | `01003AE01AA76000` | Profile from nx2android |
+| Five Nights at Freddy's: Help Wanted 2 | `010032F01F7CC000` | Profile from nx2android |
+| Five Nights at Freddy's: Into the Pit | `010015F01C8EC000` | Profile from nx2android |
+| Five Nights at Freddy's: Security Breach | `01009060193C4000` | Profile from nx2android |
+| Football Manager 26 Touch | `0100D4A023450000` | Profile from nx2android |
+| Grand Theft Auto: Vice City – The Definitive Edition | `0100182014022000` | Profile from nx2android |
+| Graveyard Keeper | `0100B6800B5C8000` | Profile from nx2android |
+| Graveyard Keeper 2 | `0100005027A18000` | Profile from nx2android |
+| HARVESTELLA | `0100521017B2A000` | Profile from nx2android |
+| Hatsune Miku Logic Paint S | `0100B4101459A000` | Profile from nx2android |
+| KEMONO FRIENDS PICROSS | `01004B100BDA2000` | Profile from nx2android |
+| Kingdom Two Crowns | `01005EF003FF2000` | Profile from nx2android |
+| Kingdom: New Lands | `0100BD9004AB6000` | Profile from nx2android |
+| Kubits Gallery | `0100D5701E874000` | Profile from nx2android |
+| Library Of Ruina | `0100E7A019246000` | Profile from nx2android |
+| Logic Pic | `0100ADE018E72000` | Profile from nx2android |
+| Lonely Mountains: Downhill | `0100A0C00E0DE000` | Profile from nx2android |
+| Magical Girl Witch Trials | `01006C5027060000` | Profile from nx2android |
+| MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.1 | `010038E016264000` | Profile from nx2android |
+| MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.2 | `0100734016266000` | Profile from nx2android |
+| Mortal Kombat 11 | `0100F2200C984000` | Profile from nx2android |
+| Moving Out | `0100C4C00E73E000` | Profile from nx2android |
+| Moving Out 2 | `010065D018172000` | Profile from nx2android |
+| My Nonogram Waifu: Forbidden Love | `010019801C616000` | Profile from nx2android |
+| NOBUNAGA'S AMBITION: Awakening (Asian version) | `01007AB012872000` | Profile from nx2android |
+| NONO ADVENTURE | `0100DC201AB0C000` | Profile from nx2android |
+| Nonogram Minimal | `0100530012364000` | Profile from nx2android |
+| Nonograms Prophecy | `0100FF500E738000` | Profile from nx2android |
+| OCTOPATH TRAVELER 0 (Asian version) | `01001300232F4000` | Profile from nx2android |
+| Phoenix Wright: Ace Attorney Trilogy | `0100CB000A142000` | Profile from nx2android |
+| Pic-a-Pix Deluxe | `01005F900416E000` | Profile from nx2android |
+| Pic-a-Pix Pieces | `010065500C980000` | Profile from nx2android |
+| Picross -LogiartGrimoire- | `010061501E5C4000` | Profile from nx2android |
+| PICROSS LORD OF THE NAZARICK | `010012100E8DC000` | Profile from nx2android |
+| PICROSS Records of The Shield Hero | `01004C602018A000` | Profile from nx2android |
+| PICROSS S CAPCOM CLASSICS edition | `01009AD023F90000` | Profile from nx2android |
+| PICROSS S Doraemon & F Characters edition | `01002B901FA74000` | Profile from nx2android |
+| PICROSS S NAMCO LEGENDARY edition | `010015101DEF8000` | Profile from nx2android |
+| PICROSS S SNK CLASSICS & NEOGEO edition | `0100122023706000` | Profile from nx2android |
+| Picross S+ | `0100D7B01AE58000` | Profile from nx2android |
+| PICROSS X : PICBITS VS UZBOROSS | `0100F08018840000` | Profile from nx2android |
+| Picross™ : Juufuutei Raden™'s Guide for Pixel Museum | `01003D2020ABA000` | Profile from nx2android |
+| Pictooi | `0100C8B0153CE000` | Profile from nx2android |
+| PictoQuest | `010043B00E1CE000` | Profile from nx2android |
+| Picture Painting Puzzle 1000! | `0100A1A00C5D8000` | Profile from nx2android |
+| Piczle Colors | `010029600CD44000` | Profile from nx2android |
+| Piczle Cross Adventure | `01000EE010B40000` | Profile from nx2android |
+| Piczle Cross: Rune Factory | `0100147020984000` | Profile from nx2android |
+| Piczle Cross: Story of Seasons | `01003F201C5BA000` | Profile from nx2android |
+| Piczle Lines 2: Into The Puzzleverse | `01008B1019442000` | Profile from nx2android |
+| Piczle Lines DX | `01006960121A8001` | Profile from nx2android |
+| Piczle Lines DX 500 More Puzzles! | `01006960121A8002` | Profile from nx2android |
+| Piczle Puzzle & Watch Collection | `01001A30155B6000` | Profile from nx2android |
+| Pixel Puzzle Makeout League | `010000E00E612000` | Profile from nx2android |
+| Puppy Cross | `0100A2B013C4E000` | Profile from nx2android |
+| Refunct | `01007A800D520000` | Profile from nx2android |
+| ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack Bundle (Asian version) | `0100CD4012DCA000` | Profile from nx2android |
+| Romancing SaGa 2: Revenge of the Seven | `010045301B86C000` | Profile from nx2android |
+| Rune Factory 3 Special | `0100E000191B4000` | Profile from nx2android |
+| Rune Factory 5 | `01002F7013224000` | Profile from nx2android |
+| Rune Factory: Guardians of Azuma | `01003AF0200B0000` | Profile from nx2android |
+| Sakuna: Of Rice and Ruin | `0100B1400E8FE000` | Profile from nx2android |
+| South Park™: The Stick Of Truth™ | `010043600B6A6000` | Profile from nx2android |
+| Squeakross: Home Squeak Home | `0100E1D01EB2E000` | Profile from nx2android |
+| Stacklands | `01008B701BEE8000` | Profile from nx2android |
+| STAR OCEAN First Departure R | `0100EBF00E702000` | Profile from nx2android |
+| SUPER ROBOT WARS 30 (Korean version) | `0100ECB0129BE000` | Profile from nx2android |
+| Tales of Berseria Remastered | `0100C2801F22C000` | Profile from nx2android, with a fix for a stop in the opening |
+| Tales of Berseria Remastered (Asian version) | `01003FD01F22E000` | Profile from nx2android, with a fix for a stop in the opening |
+| Terminator 2D: NO FATE | `0100B51020B68000` | Profile from nx2android |
+| The World Ends with You -Final Remix- | `0100C1500B82E000` | Profile from nx2android |
+| Toy Story 3 Complete Edition | `01001DC025BC4000` | Profile from nx2android |
+| TRIALS of MANA (Korean version) | `0100E2D00FE90000` | Profile from nx2android |
+| Ultra Kaiju Monster Rancher | `01008E0019388000` | Profile from nx2android |
+| UNDER NIGHT IN-BIRTH Exe:Late(cl-r) | `010038C00EC34000` | Profile from nx2android |
+| UNDER NIGHT IN-BIRTH II Sys:Celes | `0100BD401D18A000` | Profile from nx2android |
+| Unpacking | `0100701015846000` | Profile from nx2android |
+| Urban Jungle | `0100304027592000` | Profile from nx2android |
+| Viractal | `0100FD501F95A000` | Profile from nx2android |
+| Voxelgram | `0100082010A4E000` | Profile from nx2android |
+| Wife Quest | `010082D014B98000` | Profile from nx2android |
 
 **New in 1.5.3.** 49 more Switch 1 games. These profiles come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (a Banana Native fork, MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
 

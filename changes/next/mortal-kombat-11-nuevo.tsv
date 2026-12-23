@@ -1,0 +1,9 @@
+games	0100F2200C984000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	416
+es	Perfil nuevo. Todavía no se ha probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Perfil novo. Ainda não foi testado em um celular: conte como foi em «Reportar este jogo».
+en	New profile. It has not been tested on a phone yet: tell us how it goes with «Report this game».
+source	nx2android nxnative/ edb8b5021 (MIT)
