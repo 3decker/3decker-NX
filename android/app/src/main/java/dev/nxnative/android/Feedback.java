@@ -378,12 +378,17 @@ final class Feedback {
     private static final Pattern PATH_REST = Pattern.compile("<path>\\s[^;\\n]*/[^;\\n]*");
     private static final Pattern ENV_PATH = Pattern.compile("\\benv [A-Z0-9_]+=<path>");
     private static final Pattern PATH = Pattern.compile("(?i)(?:content|file)://\\S*|(?<![\\w.])/(?:storage|sdcard|data|mnt|system|vendor|apex|proc|odm|product)(?:/\\S*)?|\\b[a-z]:[\\\\/]\\S*");
-    private static final Pattern FILE = Pattern.compile("(?i)[^<>/\\\\:;=,\"'\\n]*\\.(?:nsp|nsz|xci|xcz|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|wbfs|rvz|gcm|ciso|wua|wux|rpx|cia|3ds|cci|cxi|keys|log|tsv|txt|bin|dat|sav)\\b");
+    /** 3DECKER-NX: the extensions of the files a player has: every console's games (GameFiles, OtherGames, Gba, Nds, N64), saves, keys and logs */
+    private static final String FILE_EXT = "\\.(?:nsp|nsz|xci|xcz|nup|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|wbfs|rvz|gcz|gcm|ciso|wia|wad|tgc|nfs|dol|wua|wud|wux|wuhb|rpx|cia|zcia|3ds|3dsx|z3dsx|cci|zcci|cxi|zcxi"
+            + "|gb|gbc|gba|nds|dsi|z64|n64|v64|srm|keys|log|tsv|txt|bin|dat|sav)\\b";
+    private static final Pattern FILE = Pattern.compile("(?i)[^<>/\\\\:;=,\"'\\n]*" + FILE_EXT);
     /** 3DECKER-NX: a file name in the player's own words: one word ending in a game's or a log's extension ("FIFA23[v0].nsp"), never the words before it (report #128:
      *  FILE took a whole clause, from the comma before it to ".nsp", and the report read "problema,<file> solamente") */
-    private static final Pattern FILE_WORD = Pattern.compile("(?i)[^\\s<>/\\\\:;=,\"']*\\.(?:nsp|nsz|xci|xcz|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|wbfs|rvz|gcm|ciso|wua|wux|rpx|cia|3ds|cci|cxi|keys|log|tsv|txt|bin|dat|sav)\\b");
+    private static final Pattern FILE_WORD = Pattern.compile("(?i)[^\\s<>/\\\\:;=,\"']*" + FILE_EXT);
     private static final Pattern MAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
     private static final Pattern IP = Pattern.compile("\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?\\b");
+    /** 3DECKER-NX: an IPv6 address: a link's own (fe80::…), a home network's (fc, fd) or a public one (2…, at least four parts, so a date is not one) */
+    private static final Pattern IP6 = Pattern.compile("(?i)(?<![\\w:])(?:fe80:(?:[0-9a-f]{0,4}:){1,6}|(?:2[0-9a-f]{3}|f[cd][0-9a-f]{2}):(?:[0-9a-f]{0,4}:){2,6})[0-9a-f]{1,4}(?![\\w:])");
     private static final Pattern MAC = Pattern.compile("(?i)\\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\\b");
 
     /** A value without what could name the player or their files: paths, file names (spaces and all: a game file's name back to the separator before it, so a
@@ -399,6 +404,7 @@ final class Feedback {
         t = file.matcher(t).replaceAll("<file>");
         t = MAIL.matcher(t).replaceAll("<mail>");
         t = IP.matcher(t).replaceAll("<address>");
+        t = IP6.matcher(t).replaceAll("<address>");
         t = MAC.matcher(t).replaceAll("<address>");
         t = t.replaceAll("[\\r\\n\\t]+", " ").replaceAll(" {2,}", " ").trim();
         return t.length() > max ? t.substring(0, max - 1).trim() + "…" : t;

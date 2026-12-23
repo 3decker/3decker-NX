@@ -1757,8 +1757,7 @@ public final class MainActivity extends Activity {
         new Thread(() -> {
             StorageScan.Result res = GameFiles.delete(r, fs, plan, ticked);
             runOnUiThread(() -> {
-                wait.dismiss();
-                if (isFinishing() || isDestroyed()) return;
+                if (SaveUi.closed(this, wait)) return;
                 refresh();
                 dev.peanuts.ui.CtlPort.rescan(this);   // the scan's last look still has the game: it goes from Home once the folders are read again
                 String done = g.name + " deleted. " + StorageScan.bytes(res.freed) + " freed.";

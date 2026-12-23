@@ -20,7 +20,7 @@ import java.util.WeakHashMap;
 /**
  * 3DECKER-NX: when a GameCube, Wii, Wii U or 3DS game started from the app (OtherGames.start) was last played, and for how long, for the All consoles page.
  * The start writes the game's key (AllGamesActivity's: console:path) to a pending file; the emulator's screen, made within a minute after in its own process
- * (:gc, :wiiu_emu, :n3ds, :retro), takes it, and the time it is on screen (resumed) is added to files/all-games-play.tsv (key, ms, last start), under a file lock as
+ * (:gc, :wiiu_emu, :n3ds, :retro, :n64), takes it, and the time it is on screen (resumed) is added to files/all-games-play.tsv (key, ms, last start), under a file lock as
  * several processes write it. A game started from an emulator's own list is not counted.
  */
 final class AllGamesPlay {
@@ -32,7 +32,7 @@ final class AllGamesPlay {
     }
 
     private static final String[] SCREENS = {"org.dolphinemu.dolphinemu.activities.EmulationActivity", "info.cemu.cemu.emulation.EmulationActivity",
-            "org.citra.citra_emu.activities.EmulationActivity", Gba.SCREEN};
+            "org.citra.citra_emu.activities.EmulationActivity", Gba.SCREEN, N64.SCREEN};
     private static final long PENDING_MS = 60_000, MAX_STEP_MS = 12 * 3600_000L;
 
     private static File file(Context c) { return new File(c.getFilesDir(), "all-games-play.tsv"); }

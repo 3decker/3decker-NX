@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Los juegos de Nintendo DS en .zip ya no congelan la pantalla al abrir. La app los descomprime aparte y te avisa mientras lo hace.
+pt	Os jogos de Nintendo DS em .zip não travam mais a tela ao abrir. O app os descompacta à parte e avisa enquanto faz isso.
+en	Nintendo DS games in a .zip no longer freeze the screen when they open. The app unpacks them on the side and tells you while it does.
+source	GbaActivity.ndsCopyThenStart

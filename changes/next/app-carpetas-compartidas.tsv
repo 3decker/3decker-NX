@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Quitar una carpeta de juegos de una consola ya no deja sin juegos a las demás. Si varias consolas usan la misma carpeta, las otras la conservan. Y una carpeta con miles de juegos ya no esconde los de otras consolas.
+pt	Remover uma pasta de jogos de um console não deixa mais os outros sem jogos. Se vários consoles usam a mesma pasta, os outros continuam com ela. E uma pasta com milhares de jogos não esconde mais os de outros consoles.
+en	Removing a games folder from one console no longer leaves the others without games. If several consoles use the same folder, the others keep it. And a folder with thousands of games no longer hides other consoles' games.
+source	Gba.release, OtherGames.walk

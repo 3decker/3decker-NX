@@ -151,8 +151,11 @@ final class OtherGames {
         try { return f.isFile() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null; } catch (IOException e) { return null; }
     }
 
+    private static final int MAX = 2000;   // games of one folder: more is a folder picked by mistake
+
     /** A folder (a document tree's URI or a plain path), two levels down at most */
-    private static void walk(Context c, String folder, String console, String[] exts, List<Game> out) {
+    private static void walk(Context c, String folder, String console, String[] exts, List<Game> all) {
+        List<Game> out = new ArrayList<>();   // each folder has its own MAX: a big one does not hide the next console's games
         if (folder.startsWith("content://")) {
             try {
                 Uri tree = Uri.parse(folder);
@@ -162,6 +165,7 @@ final class OtherGames {
         } else {
             walkFile(c, new File(folder), console, exts, out, 0);
         }
+        all.addAll(out);
     }
 
     private static void walkTree(Context c, Uri tree, String doc, String console, String[] exts, List<Game> out, int depth) {
@@ -169,7 +173,7 @@ final class OtherGames {
         try (Cursor q = c.getContentResolver().query(kids, new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                 DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null)) {
             if (q == null) return;
-            while (q.moveToNext() && out.size() < 2000) {
+            while (q.moveToNext() && out.size() < MAX) {
                 String id = q.getString(0), name = q.getString(1), mime = q.getString(2);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
                     if (depth < 2) walkTree(c, tree, id, console, exts, out, depth + 1);
@@ -185,6 +189,7 @@ final class OtherGames {
         File[] l = dir.listFiles();
         if (l == null) return;
         for (File f : l) {
+            if (out.size() >= MAX) return;
             if (f.isDirectory()) { if (depth < 2) walkFile(c, f, console, exts, out, depth + 1); continue; }
             String e = ext(f.getName(), exts);
             if (e != null) add(c, out, console, f.getName(), e, f.getPath());

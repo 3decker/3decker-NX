@@ -56,6 +56,10 @@ public final class UpdateSavesUi {
         l.add(new UpdateSaves.Source("dolphin/Wii/title/", new File(root, "dolphin/Wii/title")));
         l.add(new UpdateSaves.Source("dolphin/StateSaves/", new File(root, "dolphin/StateSaves")));
         l.add(new UpdateSaves.Source("cemu/mlc01/usr/save/", new File(root, "cemu/mlc01/usr/save")));
+        for (File d : new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c)}) {   // Game Boy, Nintendo DS, Nintendo 64: battery saves (with their backups) and save states
+            l.add(new UpdateSaves.Source(d.getName() + "/saves/", new File(d, "saves")));
+            l.add(new UpdateSaves.Source(d.getName() + "/states/", new File(d, "states")));
+        }
         Set<String> seen = new HashSet<>();
         String saves = new File(root, "saves").getAbsolutePath() + File.separator;
         try {
@@ -92,8 +96,7 @@ public final class UpdateSavesUi {
                     (n, all) -> a.runOnUiThread(() -> bar.setProgress((int) (n * 1000 / Math.max(1, all)))));
             Log.i(TAG, "save backup before the update: " + r.outcome + " " + (r.zip != null ? r.zip : "") + " " + r.bytes + " bytes" + (r.detail != null ? " (" + r.detail + ")" : ""));
             a.runOnUiThread(() -> {
-                if (d.isShowing()) d.dismiss();
-                if (a.isFinishing() || a.isDestroyed()) return;
+                if (SaveUi.closed(a, d)) return;
                 doneFor = version;
                 switch (r.outcome) {
                     case DONE:
@@ -124,7 +127,7 @@ public final class UpdateSavesUi {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         File dir = folder(a);
         List<File> l = UpdateSaves.list(dir);
-        box.text(dev.peanuts.ui.Lang.any(a, "Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U) are copied to one .zip in {}")
+        box.text(dev.peanuts.ui.Lang.any(a, "Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64) are copied to one .zip in {}")
                 .replace("{}", dir.getPath()));
         box.note("The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.");
         AlertDialog[] d = {null};
@@ -146,7 +149,7 @@ public final class UpdateSavesUi {
     static void copy(MainActivity a, Uri doc) {
         File f = copying;
         copying = null;
-        if (f == null || !f.isFile()) return;
+        if (f == null || !f.isFile()) { SaveUi.forgotten(a, doc); return; }
         new Thread(() -> {
             String err = null;
             try (InputStream in = new FileInputStream(f); OutputStream o = a.getContentResolver().openOutputStream(doc, "wt")) {
@@ -156,6 +159,10 @@ public final class UpdateSavesUi {
             } catch (IOException | RuntimeException e) { err = e.getMessage() != null ? e.getMessage() : e.toString(); }
             String fe = err;
             a.runOnUiThread(() -> {
+                if (a.isFinishing() || a.isDestroyed()) {
+                    dev.peanuts.ui.Toasts.makeText(a.getApplicationContext(), fe == null ? "Copy saved" : "Copy not saved", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 if (fe == null) dev.peanuts.ui.Toasts.makeText(a, "Copy saved", Toast.LENGTH_SHORT).show();
                 else Ui.explain(a, "Copy not saved", "The .zip could not be written there.", fe).setPositiveButton("OK", null).show();
             });

@@ -73,13 +73,10 @@ final class StorageUi {
             StorageScan.Roots r = roots(app, games);
             List<StorageScan.Item> items = StorageScan.scan(r, listed(games), BuildConfig.NX_DMSH_VK_CHAIN, Updater.pending());
             a.runOnUiThread(() -> {
-                wait.dismiss();
-                if (!gone(a)) show(a, r, games, items);
+                if (!SaveUi.closed(a, wait)) show(a, r, games, items);
             });
         }, "nxstorage-scan").start();
     }
-
-    private static boolean gone(Activity a) { return a.isFinishing() || a.isDestroyed(); }
 
     private static void show(MainActivity a, StorageScan.Roots r, List<Game> games, List<StorageScan.Item> items) {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
@@ -144,8 +141,7 @@ final class StorageUi {
             new Thread(() -> {
                 StorageScan.Result res = StorageScan.delete(r, l);
                 a.runOnUiThread(() -> {
-                    wait.dismiss();
-                    if (gone(a)) return;
+                    if (SaveUi.closed(a, wait)) return;
                     a.refresh();
                     String done = StorageScan.bytes(res.freed) + " freed.";
                     if (res.problems.isEmpty()) new dev.peanuts.ui.Sheet(a).setMessage(done).setPositiveButton("OK", null).show();

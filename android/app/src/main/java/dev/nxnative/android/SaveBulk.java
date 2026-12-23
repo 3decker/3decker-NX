@@ -124,7 +124,10 @@ final class SaveBulk {
             }
             String fe = err;
             a.runOnUiThread(() -> {
-                w.dismiss();
+                if (SaveUi.closed(a, w)) {   // a fold rebuilt the screen meanwhile
+                    dev.peanuts.ui.Toasts.makeText(a.getApplicationContext(), fe == null ? "Saves exported" : "Saves not exported", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 if (fe != null) {
                     Ui.explain(a, "Saves not exported", "The .zip could not be written. The saves were only read, never changed.", fe + "\n" + doc).setPositiveButton("OK", null).show();
                     return;
@@ -214,7 +217,11 @@ final class SaveBulk {
             }
             String fe = err;
             a.runOnUiThread(() -> {
-                w.dismiss();
+                if (SaveUi.closed(a, w)) {   // a fold rebuilt the screen meanwhile: the question about what was found has nowhere to show
+                    SaveStore.deleteTree(base);
+                    dev.peanuts.ui.Toasts.makeText(a.getApplicationContext(), "The save was not imported because the screen changed. Import it again.", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 if (fe != null) {
                     SaveStore.deleteTree(base);
                     Ui.explain(a, "Nothing imported", "That folder could not be read. Nothing was changed.", fe + "\n" + tree).setPositiveButton("OK", null).show();
@@ -316,11 +323,12 @@ final class SaveBulk {
             }
             a.runOnUiThread(() -> {
                 for (Hit h : go) { SaveUi.give(h.g.titleId); UserSaves.changed(a, h.g); }
-                w.dismiss();
+                boolean closed = SaveUi.closed(a, w);
                 clean.run();
                 List<String> not = new ArrayList<>(skipped);
                 not.addAll(failed);
                 String title = done.isEmpty() ? "No save imported" : (done.size() == 1 ? "1 save imported" : done.size() + " saves imported");
+                if (closed) { dev.peanuts.ui.Toasts.makeText(a.getApplicationContext(), title, Toast.LENGTH_LONG).show(); return; }
                 String msg = (done.isEmpty() ? "" : "Each game's old save is in its Restore saves. ")
                         + (not.isEmpty() ? "" : (not.size() == 1 ? "1 game was left as it was" : not.size() + " games were left as they were") + ": see Details.");
                 Ui.explain(a, title, msg.trim().isEmpty() ? "Nothing was changed." : msg.trim(),

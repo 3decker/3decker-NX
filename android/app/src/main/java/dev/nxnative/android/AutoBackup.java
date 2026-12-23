@@ -5,7 +5,6 @@ import android.content.Context;
 import dev.peanuts.LogTags;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -101,14 +100,11 @@ final class AutoBackup {
         return t;
     }
 
-    /** The newest KEEP automatic backups stay */
+    /** The newest KEEP automatic backups of each user's save stay (a game's users share the folder: one who plays a lot does not push out another's) */
     static void prune(File dir) {
-        List<SaveStore.Backup> auto = new ArrayList<>();
-        for (SaveStore.Backup b : SaveStore.list(dir)) if (b.name.endsWith(SUFFIX)) auto.add(b);   // newest first
-        for (int i = KEEP; i < auto.size(); i++) {
-            File d = auto.get(i).dir;
-            SaveStore.deleteTree(d);
-            new File(d.getParentFile(), d.getName() + SaveStore.MANIFEST).delete();
+        for (SaveStore.Backup b : SaveStore.beyond(dir, SUFFIX, KEEP)) {
+            SaveStore.deleteTree(b.dir);
+            new File(b.dir.getParentFile(), b.dir.getName() + SaveStore.MANIFEST).delete();
         }
     }
 }

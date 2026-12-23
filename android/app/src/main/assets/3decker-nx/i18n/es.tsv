@@ -3937,7 +3937,6 @@ Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Sav
 Saves not backed up	Partidas no respaldadas
 The copy of your saves could not be written. Your saves were only read, never changed.	No se pudo escribir la copia de tus partidas. Tus partidas solo se leyeron, nunca se cambiaron.
 Install anyway	Instalar de todos modos
-Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U) se copian a un .zip en {}
 The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.	Se guardan las 3 más recientes. Desinstalar la app borra esta carpeta: guarda antes una copia en otro lugar. Las partidas de 3DS quedan en la carpeta que elegiste en Azahar.
 No backup yet. The next update makes one.	Todavía no hay copias. La próxima actualización hará una.
 Tap to save a copy	Toca para guardar una copia
@@ -5460,3 +5459,10 @@ about {} h {} min left	faltan unas {} h {} min
 shaders are up to date	los shaders están al día
 Making {} new shaders ({} kept from before)	Haciendo {} shaders nuevos ({} guardados de antes)
 Shaders are up to date: nothing to make	Los shaders están al día: nada por hacer
+The game was not started because its save could not be read: playing on would write a new one over it. Restart the phone and try again.	El juego no se inició porque no se pudo leer su partida guardada: si jugaras así, una nueva la reemplazaría. Reinicia el teléfono e inténtalo de nuevo.
+Android closed the app while you were picking the place, so nothing was done. Try again.	Android cerró la app mientras elegías el lugar, así que no se hizo nada. Inténtalo de nuevo.
+The save was not imported because the screen changed. Import it again.	La partida no se importó porque la pantalla cambió. Impórtala otra vez.
+Save restored	Partida restaurada
+Save copied	Partida copiada
+Save not copied	Partida no copiada
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS y Nintendo 64) se copian a un .zip en {}

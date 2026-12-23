@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Tus partidas de Game Boy, Nintendo DS y Nintendo 64 quedan más protegidas. Antes de cambiar una partida, la app guarda una copia de cómo estaba (las 5 más nuevas de cada juego), y si no puede leerla no inicia el juego, para no reemplazarla con una vacía. También entran en la copia que se hace antes de cada actualización.
+pt	Seus salvamentos de Game Boy, Nintendo DS e Nintendo 64 ficam mais protegidos. Antes de mudar um salvamento, o app guarda uma cópia de como ele estava (as 5 mais novas de cada jogo), e se não consegue lê-lo não inicia o jogo, para não trocá-lo por um vazio. Eles também entram na cópia feita antes de cada atualização.
+en	Your Game Boy, Nintendo DS and Nintendo 64 saves are better protected. Before a save changes, the app keeps a copy of how it was (the newest 5 of each game), and if it cannot read a save it does not start the game, so an empty one never replaces it. They are also in the copy made before each update.
+source	RetroSave, GbaActivity, N64Activity, UpdateSavesUi

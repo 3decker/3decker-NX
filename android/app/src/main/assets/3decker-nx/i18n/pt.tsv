@@ -4050,7 +4050,6 @@ Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Sav
 Saves not backed up	Backup dos salvamentos não feito
 The copy of your saves could not be written. Your saves were only read, never changed.	Não foi possível gravar a cópia dos seus salvamentos. Seus salvamentos só foram lidos, nunca alterados.
 Install anyway	Instalar mesmo assim
-Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U) are copied to one .zip in {}	Antes de cada atualização pelo app, seus salvamentos (Switch, Switch 2, GameCube e Wii, Wii U) são copiados para um .zip em {}
 The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.	Ficam os 3 mais recentes. Desinstalar o app apaga esta pasta: salve antes uma cópia em outro lugar. Os saves de 3DS ficam na pasta que você escolheu no Azahar.
 No backup yet. The next update makes one.	Ainda não há cópias. A próxima atualização fará uma.
 Tap to save a copy	Toque para salvar uma cópia
@@ -5577,3 +5576,10 @@ about {} h {} min left	faltam umas {} h {} min
 shaders are up to date	os shaders estão em dia
 Making {} new shaders ({} kept from before)	Criando {} shaders novos ({} mantidos de antes)
 Shaders are up to date: nothing to make	Os shaders estão em dia: nada a fazer
+The game was not started because its save could not be read: playing on would write a new one over it. Restart the phone and try again.	O jogo não foi iniciado porque o salvamento dele não pôde ser lido: se você jogasse assim, um novo o substituiria. Reinicie o celular e tente de novo.
+Android closed the app while you were picking the place, so nothing was done. Try again.	O Android fechou o app enquanto você escolhia o lugar, então nada foi feito. Tente de novo.
+The save was not imported because the screen changed. Import it again.	O salvamento não foi importado porque a tela mudou. Importe de novo.
+Save restored	Salvamento restaurado
+Save copied	Salvamento copiado
+Save not copied	Salvamento não copiado
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64) are copied to one .zip in {}	Antes de cada atualização pelo app, seus salvamentos (Switch, Switch 2, GameCube e Wii, Wii U, Game Boy, Nintendo DS e Nintendo 64) são copiados para um .zip em {}

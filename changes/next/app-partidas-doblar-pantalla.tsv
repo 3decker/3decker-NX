@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	La app ya no se cierra si doblas el teléfono mientras respalda o restaura una partida. Y si Android la cierra mientras eliges dónde guardar, te avisa y no deja un archivo vacío que parece un respaldo.
+pt	O app não fecha mais se você dobrar o celular enquanto ele faz backup ou restaura um salvamento. E se o Android fechá-lo enquanto você escolhe onde salvar, ele avisa e não deixa um arquivo vazio que parece um backup.
+en	The app no longer closes if you fold the phone while it backs up or restores a save. And if Android closes it while you pick where to save, it tells you and leaves no empty file that looks like a backup.
+source	SaveUi.closed, SaveUi.forgotten, SaveBulk, StorageUi, UpdateSavesUi

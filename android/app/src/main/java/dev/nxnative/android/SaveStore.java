@@ -305,6 +305,14 @@ public final class SaveStore {
         return out;
     }
 
+    /** 3DECKER-NX: the backups whose name ends with suffix, past the newest keep of each user's save (a game's users share the backups folder): what AutoBackup deletes */
+    static List<Backup> beyond(File backups, String suffix, int keep) {
+        List<Backup> out = new ArrayList<>();
+        Map<String, Integer> kept = new TreeMap<>();
+        for (Backup b : list(backups)) if (b.name.endsWith(suffix) && kept.merge(b.user, 1, Integer::sum) > keep) out.add(b);
+        return out;
+    }
+
     /** A name not taken in the backups folder: name, else name-2, name-3, … */
     static String freeName(File backups, String name) {
         String n = name;

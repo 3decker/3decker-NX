@@ -145,11 +145,11 @@ final class AskDevForm {
     }
 
     private static void done(MainActivity a, int got, String reply) {
+        String n = AskDev.number(reply), key = AskDev.key(reply);
+        boolean ok = got == 200 && n != null;
+        if (ok && key != null) FollowUp.remember(a.getApplicationContext(), n, key, "category: " + AskDev.CATEGORY);   // the developer's answer comes back at the app's start; also when the screen is gone (a fold)
         if (a.isFinishing() || a.isDestroyed()) return;
-        String n = AskDev.number(reply);
-        if (got == 200 && n != null) {
-            String key = AskDev.key(reply);
-            if (key != null) FollowUp.remember(a, n, key, "category: " + AskDev.CATEGORY);   // the developer's answer comes back at the app's start
+        if (ok) {
             new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
                     .setMessage(t(a, "Your question #{} was sent to the developer. The answer shows here when you open the app.").replace("{}", n))
                     .setPositiveButton("OK", (x, w) -> FollowUp.askNotifications(a))
