@@ -1,0 +1,8 @@
+games	01007EF00011E000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Las salas de algunos santuarios ya no deberían oscurecerse al girar la cámara, ni parpadear los pilares de hielo. Solo en teléfonos Adreno.
+pt	As salas de alguns santuários não devem mais escurecer ao girar a câmera, nem os pilares de gelo piscar. Só em celulares Adreno.
+en	Rooms in some shrines should no longer go dark when the camera turns, and ice pillars should not blink. Adreno phones only.
+source	upstream PR #3646 (Filip722); rp_begin duplicate colour views
