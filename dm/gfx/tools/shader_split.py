@@ -2106,6 +2106,7 @@ def snvn_records(d, a, b, label, e='>'):
             if not z.eof or z.unused_data: continue
         else:
             try: y = zstd_mod().decompress(d[i:i + nz])
+            except MemoryError: raise   # 3DECKER-NX: not "no stream here": the program would be missing without a word
             except Exception: continue   # not a stream of whole frames: the magic's four bytes inside other data
         if len(y) != ncode + nctl: continue
         stages, k, c = [], 0, ncode
@@ -2169,31 +2170,74 @@ def retro_main_forms(d, label):
         if x: out += snvn_shaders(x, f'{label}@{p - 5:#x}')
     return out
 
-def rfrm_shaders(d, label):
+def rfrm_table(d, label):
+    """The 'MTRL' entries of a Retro Studios pack's 'ADIR' chunk (rfrm_shaders has the layouts): [(GUID in hex, offset, length)]. d: the pack's bytes, or anything with
+    slices and find (ssr_rfrm.py Slices): only the chunk is read"""
+    a = d.find(b'ADIR', 0x20)
+    if a < 0: red(f'{label}: RFRM PACK without an ADIR chunk')
+    head = d[a:a + 0x1c]
+    _, _, end, o = rfrm_chunk(head, 0)
+    n = struct.unpack_from(o + 'I', head, 0x18)[0]
+    size = (end - 0x1c) // n if n else 36
+    if size not in (36, 52, 60) or 0x1c + n * size != end: red(f'{label}: ADIR of {n} entries in {end - 0x1c:#x} bytes, neither 36, 52 nor 60 bytes each')
+    t, out = d[a + 0x1c:a + end], []
+    for e in range(0, n * size, size):
+        if t[e:e + 4] != b'MTRL': continue
+        off, ln = struct.unpack_from(o + 'QQ', t, e + (20 if size == 36 else 28))
+        stored = ln if size == 36 else struct.unpack_from(o + 'Q', t, e + 44)[0]
+        if stored != ln: red(f'{label}: MTRL resource {t[e + 4:e + 20].hex()} is stored compressed ({stored:#x} of {ln:#x} bytes), which this reader does not decode')
+        out.append((t[e + 4:e + 20].hex(), off, ln))
+    return out
+
+RFRM_PART, RFRM_COUNT = 8 << 20, 32   # at most these stored bytes and MTRL resources read together, and in one job of a large pack (rfrm_jobs): some tens of MB of control
+                                      # sections and code areas (a resource of Metroid Prime 4 holds 170 shaders on average, 1,520 at most)
+
+def rfrm_parts(table):
+    """[(first, end)] of a pack's MTRL entries, in their order, in runs of at most RFRM_PART stored bytes and RFRM_COUNT entries (a larger resource alone)"""
+    out, i, n = [], 0, 0
+    for k, (_, _, ln) in enumerate(table):
+        if k > i and (n + ln > RFRM_PART or k - i == RFRM_COUNT): out.append((i, k)); i, n = k, 0
+        n += ln
+    return out + [(i, len(table))] if table else []
+
+def rfrm_shaders(d, label, part=None, table=None):
     """A Retro Studios RFRM file: a 'PACK' archive (the .pak files) or a single form (MaterialArchive.arc, an 'MTRL' form). A pack's 'ADIR' chunk lists its resources: u32 count, then
     the entries, in the chunk's byte order. Tropical Freeze's (big-endian, the chunk right in the pack) are 36 bytes {fourcc type, 16-byte GUID, u64 offset, u64 length}; Metroid Prime
     Remastered's (little-endian, the chunk in a 'TOCC' form, the pack's first) are 52 bytes {fourcc type, 16-byte GUID, u32 version, u32 version, u64 offset, u64 length, u64 stored length},
     the stored length shorter for a compressed resource (none of its 778 MTRL resources is). Only 'MTRL' resources hold shaders (795 in Tropical Freeze's packs): an RFRM form whose data
     after its 0x20-byte header is a zlib stream, holding an RFRM 'MTRL' form with an SNVN chunk (in Metroid Prime Remastered after an 'EXPT' chunk). Metroid Prime 4: Beyond's entries
-    are 60 bytes, the 52 and a u64 0, and the data of its MTRL forms is a zstd stream; its other resource types may be stored compressed (CBufferedCompression, as in retro_main_forms)"""
-    if d[0x14:0x18] != b'PACK': return snvn_shaders(d, label)
-    out, a = [], d.find(b'ADIR', 0x20)
-    if a < 0: red(f'{label}: RFRM PACK without an ADIR chunk')
-    _, _, end, o = rfrm_chunk(d, a)
-    n = struct.unpack_from(o + 'I', d, a + 0x18)[0]
-    size = (end - a - 0x1c) // n if n else 36
-    if size not in (36, 52, 60) or a + 0x1c + n * size != end: red(f'{label}: ADIR of {n} entries in {end - a - 0x1c:#x} bytes, neither 36, 52 nor 60 bytes each')
-    for i in range(n):
-        e = a + 0x1c + size * i
-        if d[e:e + 4] != b'MTRL': continue
-        off, ln = struct.unpack_from(o + 'QQ', d, e + (20 if size == 36 else 28))
-        stored = ln if size == 36 else struct.unpack_from(o + 'Q', d, e + 44)[0]
-        if stored != ln: red(f'{label}: MTRL resource {d[e + 4:e + 20].hex()} is stored compressed ({stored:#x} of {ln:#x} bytes), which this reader does not decode')
-        r = d[off:off + ln]
-        if r[:4] != RFRM: red(f'{label}: MTRL resource {d[e + 4:e + 20].hex()} is not an RFRM form')
-        if r[0x20:0x21] == b'\x78': r = zlib.decompress(r[0x20:])
-        elif r[0x20:0x24] == ZSTD_MAGIC: r = zstd_mod().decompress(r[0x20:])
-        out += snvn_shaders(r, f'{label}/{d[e + 4:e + 20].hex()}')
+    are 60 bytes, the 52 and a u64 0, and the data of its MTRL forms is a zstd stream; its other resource types may be stored compressed (CBufferedCompression, as in retro_main_forms). 
+    An iterator: the shaders of one resource at a time.
+    part: only the MTRL entries (first, end) of the table (rfrm_jobs); table: rfrm_table's, when the caller has it"""
+    if table is None:
+        if d[0x14:0x18] != b'PACK': yield from snvn_shaders(d, label); return
+        table = rfrm_table(d, label)
+    if part: table = table[slice(*part)]
+    for i, j in rfrm_parts(table):
+        run = table[i:j]
+        data = {off: d[off:off + ln] for _, off, ln in sorted(run, key=lambda t: t[1:])}   # read in the file's order: a compressed .nup's file starts over on a seek back
+        for guid, off, ln in run:
+            r = data[off][:ln]
+            if r[:4] != RFRM: red(f'{label}: MTRL resource {guid} is not an RFRM form')
+            if r[0x20:0x21] == b'\x78': r = zlib.decompress(r[0x20:])
+            elif r[0x20:0x24] == ZSTD_MAGIC: r = zstd_mod().decompress(r[0x20:])
+            yield from snvn_shaders(r, f'{label}/{guid}')
+
+def rfrm_jobs(files, packs):
+    """The files' jobs in the same order, a Retro Studios pack with more MTRL resources than one run (rfrm_parts) as several: (path, rel, (RFRM, first, end, stored bytes, whether it is the last)).
+    Metroid Prime 4: Beyond's DuplicateData.pak alone gives 1.3 GB of shaders, and as one job all of it was in memory at once, more than a phone lets the app have: Android ended
+    the split there every time, or Python had no memory left. packs: the paths that start with RFRM. A pack whose table does not read stays one job, which says what is wrong"""
+    out = []
+    for f in files:
+        parts = []
+        if f[0] in packs:
+            try:
+                with open(f[0], 'rb') as fh:
+                    if fh.read(0x18)[0x14:] == b'PACK':
+                        table = rfrm_table(shader_readers.ssr_rfrm.Slices(fh), '/' + f[1]); parts = rfrm_parts(table)
+            except (Exception, SystemExit): parts = []
+        if len(parts) > 1: out += [(*f, (RFRM, i, j, sum(t[2] for t in table[i:j]), j == len(table))) for i, j in parts]
+        else: out.append(f)
     return out
 
 
@@ -4879,7 +4923,7 @@ def direct_targets(files):
     """DM_SPLIT_DIRECT=1: {relative path: ([(member path, kind, offset)], (the map's keys of the file, sorted))} of the files among files ((path, rel) of the targeted scan's plain jobs) whose
     every map source is a recorded container (DIRECT_FORMS); kind 'BNSH' with the container's offset, 'BAHS' with 0 (the member is the BAHS file, parsed whole), 'IDRK' with the entry's data
     offset. The member path is '' for the file itself, else '/<member>[/<member>]' inside its SARCs, as scan_blob labels them. The keys are direct_file's self-check"""
-    rels = {r for _, r in files}
+    rels = {f[1] for f in files if len(f) == 2}   # 3DECKER-NX: not a pack's ranges (rfrm_jobs), which have no recorded containers
     out, keys, plain = collections.defaultdict(set), collections.defaultdict(set), set()
     for s, k in map_sources(keys=True):
         r = source_file(s, rels)
@@ -4980,6 +5024,10 @@ def posix_rel(path, root):   # a file's path in the RomFS, with '/' on every sys
 def scan_batch(jobs):   # scan_file over a batch of jobs, in a pool worker
     return [scan_file(j) for j in jobs]
 
+def result_bytes(results):
+    """The bytes of control sections and code areas in a batch's results: nearly all of what they take in memory"""
+    return sum(len(v[2]) + len(v[3]) for r in results if isinstance(r, tuple) and len(r) == 4 for v in r[1].values())
+
 SPILL = int(os.environ.get('DM_SPLIT_SPILL', 32 << 20))   # bytes: a worker's pickled result larger than this comes back through a file (scan_batch_spilled)
 
 def scan_batch_spilled(jobs):
@@ -4987,12 +5035,16 @@ def scan_batch_spilled(jobs):
     The pool sends a worker's result back through a pipe in one write; on Windows a write of a very large result (one archive's shaders, hundreds of MB)
     fails with WinError 87 (ERROR_INVALID_PARAMETER) in multiprocessing's PipeConnection, and the split stopped (Pokemon Pokopia, issue #202).
     unspill reads it back in the parent and deletes the file"""
-    data = pickle.dumps(scan_batch(jobs), protocol=pickle.HIGHEST_PROTOCOL)
-    if len(data) <= SPILL: return 'b', data
+    res, data = scan_batch(jobs), None
+    if result_bytes(res) <= SPILL:   # 3DECKER-NX: a larger one is pickled into the file, not in memory first (a second copy of all of it)
+        data = pickle.dumps(res, protocol=pickle.HIGHEST_PROTOCOL)
+        if len(data) <= SPILL: return 'b', data
     import tempfile
     fd, path = tempfile.mkstemp(prefix='dm_split_', suffix='.pkl')
     try:
-        with os.fdopen(fd, 'wb') as f: f.write(data)
+        with os.fdopen(fd, 'wb') as f:
+            if data is None: pickle.dump(res, f, protocol=pickle.HIGHEST_PROTOCOL)
+            else: f.write(data)
     except BaseException:
         _remove(path); raise
     return 'f', path
@@ -5060,7 +5112,10 @@ class ScanCache:
     split goes on without it"""
     EVERY = 2.0   # seconds between flushes: a kill loses the results finished since the last flush (about 2 s of scanning, plus the batches in progress); an interrupt flushes first
 
+    HOLD = 32 << 20   # 3DECKER-NX: bytes of shaders waiting for a flush that do not wait for EVERY
+
     def __init__(self, d, digest=''):
+        self.held = 0
         self.d, self.have, self.on_disk, self.reuse_files, self.new, self.seq, self.last, self.checked = d, {}, {}, {}, {}, 0, time.monotonic(), False
         self._loaded = (None, None)
         if not d: return
@@ -5098,32 +5153,35 @@ class ScanCache:
 
     def _off(self, e):
         print(f'[RED] the split cannot keep its results in {self.d} ({e}): it goes on, but a stop will start it over', flush=True)
-        self.d, self.new = None, {}
+        self.d, self.new, self.held = None, {}, 0
 
-    def _write(self, name, data):
+    def _write(self, name, data):   # bytes, or the results themselves, pickled straight into the file (3DECKER-NX: no copy of them in memory)
         tmp = os.path.join(self.d, name + '.tmp')
         with open(tmp, 'wb') as f:
-            f.write(data); f.flush(); os.fsync(f.fileno())
+            if isinstance(data, bytes): f.write(data)
+            else: (pickle.Pickler if self.checked else CheckedPickler)(f, pickle.HIGHEST_PROTOCOL).dump(data)
+            f.flush(); os.fsync(f.fileno())
         os.replace(tmp, os.path.join(self.d, name))
 
     def add(self, first, results):   # the results of jobs first, first + 1, ...
         if not self.d: return
-        for i, r in enumerate(results): self.new[first + i] = r
-        if time.monotonic() - self.last >= self.EVERY: self.flush()
+        for i, r in enumerate(results):
+            # 3DECKER-NX: not a file that found no memory: the next run reads it again, where a kept result would leave its shaders out of every rerun
+            if not (isinstance(r[3], tuple) and r[3][0] == 'unreadable' and 'MemoryError' in str(r[3][1])): self.new[first + i] = r
+        self.held += result_bytes(results)
+        if time.monotonic() - self.last >= self.EVERY or self.held >= self.HOLD: self.flush()
 
     def flush(self):
         if self.d and self.new:
-            data = pickle.dumps(self.new, pickle.HIGHEST_PROTOCOL)
-            if not self.checked:   # the first write: a result type the allow-list refuses would make every kept file useless on reading; say which, keep nothing
-                try: ResultUnpickler(__import__('io').BytesIO(data)).load()
-                except Refused as e: self._off(f'{e}: ResultUnpickler.ALLOWED must take it'); return
-                self.checked = True
             name = f'{self.seq}.pkl'
-            try: self._write(name, data)
+            try: self._write(name, self.new)
+            except Refused as e:   # the first write (CheckedPickler): a result type the allow-list refuses would make every kept file useless on reading; say which, keep nothing
+                _remove(os.path.join(self.d, name + '.tmp')); self._off(f'{e}: ResultUnpickler.ALLOWED must take it'); return
             except OSError as e: self._off(e); return
+            self.checked = True
             full = os.path.join(self.d, name)
             for k in self.new: self.have[k] = None; self.on_disk[k] = full
-            self.new, self.seq = {}, self.seq + 1
+            self.new, self.held, self.seq = {}, 0, self.seq + 1
         self.last = time.monotonic()
 
     def has_batch(self, first, n):
@@ -5217,6 +5275,14 @@ class ResultUnpickler(pickle.Unpickler):
         if (module, name) not in self.ALLOWED: raise Refused(f'{module}.{name} is not a type a scan result holds')
         return getattr(__import__(module), name)
 
+class CheckedPickler(pickle.Pickler):
+    """3DECKER-NX: pickles only what ResultUnpickler reads back, refused as it is written. The first flush was pickled in memory and read back to know it: with a large
+    pack's shaders, two more copies of over a gigabyte, and the phone had none left (shader_split.py's MemoryError in flush)"""
+    def reducer_override(self, obj):   # asked for everything but the plain types, which need no class
+        c = obj if isinstance(obj, type) else type(obj)
+        if (c.__module__, c.__qualname__) not in ResultUnpickler.ALLOWED: raise Refused(f'{c.__module__}.{c.__qualname__} is not a type a scan result holds')
+        return NotImplemented
+
 _CLOSURE = {}
 def import_closure(start, folders):
     """The Python files of folders that start imports, directly or through each other: every import statement (inside functions too) and __import__ with a
@@ -5283,6 +5349,27 @@ def pn_split():   # PEANUTS: dm/peanuts/reuse/split_reuse.py (issue #120): the s
     import split_reuse
     return split_reuse
 
+BATCH = 32 << 20   # bytes: the files a batch reads together (batch_cuts); a larger file is a batch of its own
+SIZES = {}   # path → size of the files of BATCH_FROM bytes or more, noted by read_heads (a Retro Studios file's as its shaders are in memory)
+BATCH_FROM = 1 << 20
+
+def job_bytes(j):   # what a job reads, about: a pack range's resources as they are in memory, else its file
+    if not isinstance(j, tuple): return 0
+    return 8 * j[2][3] if len(j) > 2 and j[2][0] == RFRM else SIZES.get(j[0], 0) if len(j) == 2 else 0
+
+def batch_cuts(batches):
+    """3DECKER-NX: the batches, each cut where its files add up to more than BATCH: 16 small files are one batch, 16 packs of hundreds of MB are not. A batch's results are in
+    memory together, and a stop loses the batch it was in"""
+    out = []
+    for first, b in batches:
+        i = n = 0
+        for k, j in enumerate(b):
+            size = job_bytes(j)
+            if k > i and n + size > BATCH: out.append((first + i, b[i:k])); i, n = k, 0
+            n += size
+        out.append((first + i, b[i:]) if i else (first, b))
+    return out
+
 def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, workers=None):   # PEANUTS: pn (split_reuse.Context)
     """scan_file over jobs in the pool, the results in job order, with a 'progress: <done>/<total>' line at most twice a second (the NSP script shows it as
     the stage's count). The count is of the jobs finished in any order: counted in order it would stall behind one slow archive range while the others finish.
@@ -5291,6 +5378,7 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
     cache = cache or ScanCache(None)
     if pn: pn.fill(cache, jobs, start, chunk)   # PEANUTS: kept results of unchanged files into the cache (split_reuse.py)
     batches = pn.batches(jobs, start, chunk, cache) if pn and not pn.off else [(start + i, jobs[i:i + chunk]) for i in range(0, len(jobs), chunk)]   # PEANUTS: pn: each kept job a batch of its own
+    batches = batch_cuts(batches)
     stream = sink is not None and (not pn or hasattr(pn, 'record'))
     if stream:
         from collections import deque
@@ -5299,6 +5387,12 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
         if is_cached: print(f'progress: {done}/{total}', flush=True); shown = time.monotonic()
         todo = deque((first, b) for first, b in batches if first not in is_cached)
         ready, next_idx = {}, 0
+        parked = set()   # 3DECKER-NX: finished before their turn and large: read back from the cache then, not kept in memory
+        def finished_early(first, r):
+            if first == batches[next_idx][0] or not cache.d or result_bytes(r) < cache.HOLD // 4: return False
+            cache.flush()
+            if not cache.has_batch(first, len(r)): return False
+            is_cached.add(first); parked.add(first); return True
         def drain():
             nonlocal next_idx, done
             while next_idx < len(batches):
@@ -5309,7 +5403,7 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
                         requeue = []
                         for f_i, b_i in batches[next_idx:]:
                             if f_i in is_cached and (f_i == first or not cache.has_batch(f_i, len(b_i))):
-                                is_cached.discard(f_i)
+                                is_cached.discard(f_i); parked.discard(f_i)
                                 done -= len(b_i)
                                 for i in range(len(b_i)):
                                     cache.have.pop(f_i + i, None)
@@ -5321,7 +5415,7 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
                         todo.clear()
                         todo.extend(merged)
                         break
-                    is_cached.discard(first)
+                    is_cached.discard(first); parked.discard(first)
                 elif first in ready:
                     r = ready.pop(first)
                 else:
@@ -5370,13 +5464,13 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
                     first, b = todo.popleft()
                     AT = (done, total)
                     r = scan_batch(b); cache.add(first, r); done += len(b)
-                    ready[first] = r; drain()
+                    ready[first] = r; r = None; drain()   # 3DECKER-NX: r not held while the next batch is scanned
                     if done == start + len(jobs) or time.monotonic() - shown >= 0.5: print(f'progress: {done}/{total}', flush=True); shown = time.monotonic()
             else:
                 futures = {}
                 def refill():
                     while todo:
-                        if len(futures) + len(ready) >= limit:
+                        if len(futures) + len(ready) + len(parked) >= limit:
                             if next_idx >= len(batches) or todo[0][0] != batches[next_idx][0]:
                                 break
                         first, b = todo.popleft()
@@ -5390,7 +5484,9 @@ def pooled(ex, jobs, total, start=0, chunk=1, cache=None, pn=None, sink=None, wo
                     for f in finished:   # each result into the cache as it comes
                         first = futures.pop(f)
                         r = unspill(f.result()); cache.add(first, r); done += len(r)
-                        ready[first] = r
+                        if not finished_early(first, r): ready[first] = r
+                        r = None
+                        drain()
                     drain(); refill()
                     if not (futures or todo) or time.monotonic() - shown >= 0.5: print(f'progress: {done}/{total}', flush=True); shown = time.monotonic()
             drain()
@@ -5842,7 +5938,10 @@ def read_heads(files, threads=int(os.environ.get('DM_SPLIT_HEAD_THREADS', 4))):
     meets the same error as before"""
     def one(p):
         try:
-            with open(p, 'rb') as f: return p, f.read(HEAD_N)
+            with open(p, 'rb') as f:
+                h = f.read(HEAD_N)
+                if len(h) == HEAD_N and (n := f.seek(0, 2)) >= BATCH_FROM: SIZES[p] = n * (8 if h[:4] == RFRM else 1)   # for batch_cuts (job_bytes)
+                return p, h
         except OSError: return p, None
     shown, n = time.monotonic(), len(files)
     with cf.ThreadPoolExecutor(max(1, threads)) as ex:
@@ -5894,7 +5993,47 @@ def _scan_jobs(files, want, mains, nros, ue_archived):
         print(f'split: {len(ue_skip):,} Unreal paks and containers ({sum(os.path.getsize(p) for p in ue_skip) / 2**30:.1f} GB) are not read: their shaders are in the decoded shader code archives', flush=True)
     files = [(p, r) for p, r in files if p not in ue_skip and not linkdata_jobs(p, r) and p not in vc2ks and p not in paks and p not in trp and p not in uep and p not in bdts and p not in arcs and p not in pkzs and p not in cpks and p not in d3s and p not in cascs and p not in cras and p not in zips and p not in arhs and p not in fbs and p not in pdats and p not in mvgls and p not in tts and p not in t2s and p not in bls and p not in tgs and p not in idcls and p not in kits]   # PEANUTS: and mvgls, and tts, and idcls
     if want is not None: big, files = [j for j in big if j[1] in want], [f for f in files if f[1] in want]
-    return big, files
+    return big, rfrm_jobs(files, {p for p, h in HEADS.items() if h[:4] == RFRM})   # 3DECKER-NX: Retro Studios' large packs in ranges, in their place among the files (the tables' order)
+
+class CodeStore:
+    """3DECKER-NX: the control sections and code areas split_tables holds until write_outputs. The first HOLD bytes stay in memory (most games: nothing changes for them); past
+    them each goes to an unlinked temporary file, compressed, and its entry keeps the first bytes the tables read, as entry() cuts a shader the package does not keep, with
+    (offset, stored length, control length) in place of True. Metroid Prime 4: Beyond has 259,989 shaders, over 2 GB, and all of them were in memory at the end of the split.
+    Task and mesh programs stay whole (mesh_facts). A file that cannot be written: the rest stays in memory, with one red line"""
+    HOLD = 128 << 20
+    def __init__(self): self.held, self.f, self.end, self.off, self.z = 0, None, 0, False, None
+
+    def put(self, v):
+        where, st, ctl, code, meta = v
+        n = len(ctl) + len(code)
+        if meta[2] is not True or st in ('ts', 'ms') or self.off or self.held + n <= self.HOLD: self.held += n; return v
+        try:
+            if self.f is None:
+                import tempfile
+                z = zstd_mod(); self.z = z.ZstdCompressor(level=1), z.ZstdDecompressor
+                self.f = tempfile.TemporaryFile(prefix='dm_split_code_', buffering=0)
+            data = memoryview(self.z[0].compress(bytes(ctl) + bytes(code), self.z[0].FLUSH_FRAME)); at, i = self.end, 0
+            self.f.seek(at)
+            while i < len(data): i += self.f.write(data[i:])
+        except (OSError, ImportError, SystemExit) as e:
+            print(f'[RED] the split cannot keep the shaders\' code in a temporary file ({e}): it stays in memory', flush=True)
+            self.off = True; return v
+        self.end = at + len(data)
+        return where, st, ctl[:0x760 if st == 'cs' else 0x80], code[:0x80], (*meta[:2], (at, len(data), len(ctl)))
+
+    def get(self, v):   # an entry's (control section, code area), as the scan found them
+        _, _, ctl, code, (_, _, kept) = v
+        if not isinstance(kept, tuple): return ctl, code
+        at, n, nctl = kept
+        self.f.seek(at); data = b''
+        while len(data) < n:
+            if not (b := self.f.read(n - len(data))): raise OSError(f'the split\'s temporary file ends at {at + len(data):#x}')
+            data += b
+        d = self.z[1]().decompress(data)
+        return d[:nctl], d[nctl:]
+
+    def close(self):
+        if self.f: self.f.close(); self.f = None
 
 def split_tables(results, big, files, dumps, J, common, zdicts, cache, targeted=False, direct=None):   # PEANUTS: direct= on-device split support (see file header)
     """Scans the jobs (results: main's, which come first) → the split's outputs, the tables as text: {'keys', 'order', 'rows', 'map', 'facts', 'pairs', 'pso', 'files', 'npairs', 'bad', 'summary'}.
@@ -5903,6 +6042,7 @@ def split_tables(results, big, files, dumps, J, common, zdicts, cache, targeted=
     scanned = {r for _, r, *_ in big + files}
     holding, holding_seen = [], set()
     per_src = collections.Counter(); pairs = set()
+    store = CodeStore()
     def consume(item):
         rel, uniq, pr, extra = item
         if extra == 'defer':
@@ -5917,9 +6057,9 @@ def split_tables(results, big, files, dumps, J, common, zdicts, cache, targeted=
             if key in keys:
                 old = keys[key]
                 if old[4][0] != v[4][0]: red(f'key {key} is the same but the control section or code area differs ({v[0]} / {old[0]})')
-                if old[0].startswith('/aoc/') and not v[0].startswith('/aoc/'): per_src[group(old[0])] -= 1; keys[key] = v; per_src[group(v[0])] += 1
+                if old[0].startswith('/aoc/') and not v[0].startswith('/aoc/'): per_src[group(old[0])] -= 1; keys[key] = store.put(v); per_src[group(v[0])] += 1
                 continue
-            keys[key] = v; per_src[group(v[0])] += 1
+            keys[key] = store.put(v); per_src[group(v[0])] += 1
     for item in results: consume(item)
     del results
     # First pass: every file; Unity bundles carry type trees, and the Shader trees are collected on the way. Second pass: Unity serialized files without type trees are scanned again with the borrowed trees
@@ -5943,7 +6083,7 @@ def split_tables(results, big, files, dumps, J, common, zdicts, cache, targeted=
         # a hash no bundle supplied takes the layout unityfs.py has for it (KNOWN_TREES); only here, so files a bundle lends a tree to keep their place in the tables (Ace Attorney's built-ins)
         import unityfs
         for k in unityfs.KNOWN_TREES: trees.setdefault(k, unityfs.known_tree(*k))
-        byrel = {r: p for p, r in files}
+        byrel = {r: p for p, r, *_ in files}
         with pool(J, common, trees, zdicts) as ex:
             again = ((scan_file((byrel[r], r)) for r in defer) if isinstance(ex, InProcess) else   # workers' large results through a file (scan_batch_spilled)
                      (x for v in ex.map(scan_batch_spilled, [[(byrel[r], r)] for r in defer]) for x in unspill(v)))
@@ -6001,7 +6141,7 @@ def split_tables(results, big, files, dumps, J, common, zdicts, cache, targeted=
                + f'; compute shader answers {len(facts)} rows')
     tfiles = ('# kind: evidence  the RomFS files the split found shaders in, first appearances or not (generated by dm/gfx/tools/shader_split.py with DM_SPLIT_FILES, do not edit): '
               'the targeted split reads these and the files shader_map.tsv names\n' + ''.join(r + '\n' for r in holding))
-    return {'keys': keys, 'order': order, 'rows': rows, 'map': tmap, 'facts': tfacts, 'pairs': tpairs, 'pso': tpso, 'files': tfiles, 'npairs': len(pairs), 'bad': bad, 'summary': summary}
+    return {'keys': keys, 'store': store, 'order': order, 'rows': rows, 'map': tmap, 'facts': tfacts, 'pairs': tpairs, 'pso': tpso, 'files': tfiles, 'npairs': len(pairs), 'bad': bad, 'summary': summary}
 
 def write_outputs(t, pkg, mapout, factsout, pairsout, psopairsout):
     """The package (each record written as it is made: the package is never in memory whole) and the tables of split_tables"""
@@ -6015,11 +6155,12 @@ def write_outputs(t, pkg, mapout, factsout, pairsout, psopairsout):
     outs = {}; kept = 0
     try:
         for (name, *_), key in zip(t['rows'], t['order']):
-            _, _, ctl, code, (_, _, whole) = keys[key]
+            whole = bool(keys[key][4][2])
             if name not in outs: outs[name] = open(os.path.join(pkg, name), 'wb')
-            outs[name].write(package_record(ctl, code) if whole else EMPTY_RECORD); kept += whole
+            outs[name].write(package_record(*t['store'].get(keys[key])) if whole else EMPTY_RECORD); kept += whole
     finally:
         for f in outs.values(): f.close()
+    t['store'].close()
     sel = os.path.join(pkg, 'selected.txt')   # the keys whose code the package holds (DM_SPLIT_SELECTED): the phone's shaders step splits again when its selection needs others
     if KEEP is not None:
         with open(sel, 'w', encoding='utf-8', newline='\n') as f: f.write(''.join(k + '\n' for k in sorted(KEEP)))

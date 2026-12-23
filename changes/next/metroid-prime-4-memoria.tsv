@@ -1,0 +1,9 @@
+games	010019A01E2F2000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	302 491 493 500
+es	Prepararlo necesita mucha menos memoria: antes el paso «Buscando los shaders» se cerraba siempre en el mismo punto, incluso en teléfonos de 12 GB. Si se detiene, sigue desde más cerca de donde estaba.
+pt	Prepará-lo precisa de muito menos memória: antes a etapa «Procurando os shaders» sempre fechava no mesmo ponto, até em celulares de 12 GB. Se parar, continua de mais perto de onde estava.
+en	Preparing it needs much less memory: the step «Finding the shaders» always stopped at the same point before, even on 12 GB phones. If it stops, it goes on from closer to where it was.
+source	shader_split.py: large RFRM packs in ranges, flushes pickled into the file, shader code in a temporary file (CodeStore)
