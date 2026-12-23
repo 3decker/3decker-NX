@@ -526,6 +526,7 @@
     X(DM_VK_TSCAL,               0, live, sync, "16", 0, "=<n>: for the next n submissions, one gpu clock: line with the host's times beside the GPU's own (vka_exec.c...") \
     X(DM_VK_TS_LOG,              0, restart, sync, "", 0, "=<n>: logs the first n submissions that carry timestamp reports (ts log lines): the completion time, how many...") \
     X(DM_VK_TS_TICK,             1, live, sync, "", 0, "0: keeps the driver's timestampPeriod. By default the five-window estimate in vka_tstick.h replaces the...") \
+    X(DM_VK_TU_SYSMEM,           VKS_AT_USE, driver, host, "", 0, "(read by the launcher) 1: TU_DEBUG=sysmem for Turnip, render passes drawn straight to memory, not in tiles (a game option)") \
     X(DM_VK_TU_UBWC_HINT,        1, restart, dev, "", 0, "0: Turnip on an Adreno 740 does not get FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=<1|0> from the system...") \
     X(DM_VK_UBWC,                1, live, tex, "", 0, "0: every colour image is MUTABLE_FORMAT without a format list, as before (any view format; no UBWC...") \
     X(DM_VK_UBWC_RAWVIEW,        1, restart, tex, "", 0, "0: no VK_EXT_image_compression_control, no R32 twins of packed formats; images whose view list holds another texel layout stay UBWC") \

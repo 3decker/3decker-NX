@@ -738,7 +738,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         { java.util.function.BiConsumer<Context, List<String>> app = S2Hooks.runEnv; if (app != null) app.accept(this, env); }   // 3DECKER-NX: the app's Settings › GPU clock and Battery saver (Off: DM_VK_GPU_FLOOR=0; Always max: 100 with DM_VK_GPU_FLOOR_AUTO=0; Auto: nothing)
         if (!Prefs.layerBuild(this, id)) env.add("DM_VK_LAYER=0");   // Game settings › Shaders while playing off: no run-time shader layer (the game then needs a library, as before)
         if (Prefs.skipLayersGame(id) && Prefs.skipLayers(this, id)) env.add("DM_VK_SKIP_FS=" + Prefs.skipLayersKeys(id));   // Game settings › Skip hidden layers
-        if (Prefs.fp16(this, id)) { env.add("TU_DEBUG=fp16"); env.add("FD_MESA_DEBUG=fp16"); }   // Game settings › Fast FP16 shader math
+        // Game settings › Fast FP16 shader math, and DM_VK_TU_SYSMEM=1 (a game option, Orbitals'): one TU_DEBUG line, as Turnip gets the last one only. It reads it at the process's
+        // first Vulkan device (the readiness check's), so a setenv in the host comes too late. A TU_DEBUG line of env.txt or the game's settings comes later and wins
+        boolean fp16 = Prefs.fp16(this, id), sysmem = env.contains("DM_VK_TU_SYSMEM=1");
+        if (fp16 || sysmem) env.add("TU_DEBUG=" + (fp16 && sysmem ? "fp16,sysmem" : fp16 ? "fp16" : "sysmem"));
+        if (fp16) env.add("FD_MESA_DEBUG=fp16");
         env.add("DM_VK_PSO_ASYNC=" + (Prefs.psoAsync(this, id) ? 2 : 0));   // Game settings › Background pipelines (an env.txt line of the player's comes later and wins)
         if (Prefs.predictPipelines(this, id)) env.add("DM_VK_PREDICT=1");   // Game settings › Predict unseen pipelines (an owned row: AdvancedSettings.active leaves it out)
         if (Prefs.ramSaver(this, id)) env.add("DM_VK_RAM_SAVER=" + Prefs.ramSaverLevel(this, id));   // Game settings › RAM saver: 1 On (70% of MemTotal for the process, one background compile in play), 2 Strong (also softest textures, fewer pipelines made ahead); env.txt lines win
