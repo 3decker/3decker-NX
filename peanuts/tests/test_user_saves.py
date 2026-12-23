@@ -67,7 +67,7 @@ class SaveUiTakesThePickedUser(unittest.TestCase):
         self.assertIn('UserSaves.ready(a, g, what)', ready)
 
     def test_cards_refresh_after_each_operation(self):
-        run = self.src[self.src.index('static void run(MainActivity a, Game g, String wait, Work work, Done done)'):]
+        run = self.src[self.src.index('static void run(MainActivity a, Game g, String wait, String said, String failed, Work work, Done done)'):]
         run = run[:run.index('\n    }\n')]
         self.assertLess(run.index('done.done(fr, fe);'), run.index('UserSaves.changed(a, g);'))
 
