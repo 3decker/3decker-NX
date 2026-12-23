@@ -1,0 +1,8 @@
+games	01006DC010326000
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Pasar de 30 a 40 o 45 fps ya no deja el juego en 30. Vale también para otros juegos con el mismo motor.
+pt	Passar de 30 para 40 ou 45 fps não deixa mais o jogo em 30. Vale também para outros jogos com o mesmo motor.
+en	Going from 30 to 40 or 45 fps no longer leaves the game at 30. It also covers other games on the same engine.
+source	upstream PR #3085 (GeigeeTech); hle_fpslock.c rate_writable
