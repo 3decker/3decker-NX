@@ -149,6 +149,7 @@ __attribute__((weak)) void hlecount_flush(void);
 __attribute__((weak)) void dm_rec_finish(void);
 __attribute__((weak)) void dm_cheats_exit(void);
 __attribute__((weak)) void plat_after_ns(uint64_t ns, void (*fn)(void *), void *arg);
+int vka_pso_save_wait(int ms) __attribute__((weak));   // 3DECKER-NX: vka_pso.c: the pipeline cache's save at the suspend goes on, on its own thread; absent without the Vulkan replay
 static void oe_exec_late(void *unused) { (void)unused; LOG("[RED] oe::ExecuteProgram: the exit did not finish in 1.5 s, exiting at once"); _exit(0); }
 // The call in progress: 0 none, 1 the launcher is asked, 2 it took the switch (the process is ending). A second caller waits for the answer
 static pthread_mutex_t g_exec_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -163,6 +164,7 @@ static void *oe_exec_thread(void *arg) {
     if (hlecount_flush) hlecount_flush();
     dm_audio_suspend(1);
     dm_gfx_suspend(1);
+    if (&vka_pso_save_wait) vka_pso_save_wait(3000);   // before the launcher starts the next program, which ends this process
     int ok = r->cb(r->ctx, r->index, r->n ? r->buf : NULL, r->n);
     if (!ok) { LOG("[RED] oe::ExecuteProgram(%d): the launcher refused the switch; the game carries on", r->index); dm_gfx_suspend(0); dm_audio_suspend(0); }
     else if (plat_after_ns) plat_after_ns(1500000000ull, oe_exec_late, NULL);

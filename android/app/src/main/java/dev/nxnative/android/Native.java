@@ -103,6 +103,8 @@ public final class Native {
 
     /** 0 onPause, 1 onStop, 2 onStart, 3 onResume, 4 pause (the game suspended while its screen shows), 5 continue (input_android.h). */
     static native void lifecycle(int event);
+    /** 3DECKER-NX: before this process is ended: waits (3 s at most) for the shader cache's save that the pause or the background started, which goes on on its own thread */
+    public static void saved() { try { lifecycle(6); } catch (LinkageError e) { /* the host was never loaded: nothing to save */ } }
 
     /** Whether the host is paused (4 until 5; nxhost_paused): 1 or 0, -1 when this host has no such entry point. */
     static native int paused();

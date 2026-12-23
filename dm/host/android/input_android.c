@@ -718,6 +718,7 @@ static void cpu_line(const char *what) {
     memcpy(g_cpu, cur, (size_t)n * sizeof cur[0]); g_ncpu = n; g_cpu_at = now;
 }
 __attribute__((weak)) void peanuts_lifecycle(int suspended);   // PEANUTS: dm/peanuts/peanuts.c; absent in a build without it
+int vka_pso_save_wait(int ms) __attribute__((weak));   // 3DECKER-NX: vka_pso.c
 void vka_pso_pause(int on);   // PEANUTS: resume can precede the first guest frame
 static void suspend_apply(const char *why) {
     int want = g_bg || g_pause;
@@ -748,6 +749,7 @@ static void input_release(void) {   // what is held when the app leaves the scre
     pthread_mutex_unlock(&g_mu);
 }
 void nxhost_lifecycle(int ev) {
+    if (ev == 6) { if (&vka_pso_save_wait && !vka_pso_save_wait(3000)) LOG("[lifecycle] the pipeline cache was still being saved when the game was stopped: the last whole one is kept"); return; }   // 3DECKER-NX: the process is about to be ended (the launcher's Stop); without g_lc_mu
     pthread_mutex_lock(&g_lc_mu);
     switch (ev) {
     case 0: g_resumed = 0; input_release(); if (!g_susp) dm_focus_set(2); dm_haptics_suspend(DM_HAPTICS_INACTIVE, 1); break;   // onPause

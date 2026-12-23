@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	-
+es	Al pulsar Inicio o pausar, la app ya no se queda detenida mientras guarda los shaders de un juego grande: se guardan aparte, y al salir del juego se espera a que terminen.
+pt	Ao apertar Início ou pausar, o app não fica mais parado enquanto salva os shaders de um jogo grande: eles são salvos à parte, e ao sair do jogo o app espera terminar.
+en	When you press Home or pause, the app no longer stands still while it saves a large game's shaders: they are saved on the side, and leaving the game waits for them to finish.
+source	vka_pso.c vka_pso_save(3), vka_pso_save_wait; mtl_drain (both engines); nxhost_lifecycle 6

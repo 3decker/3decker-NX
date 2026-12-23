@@ -206,6 +206,7 @@ static void *saver_main(void *a);
 void vka_perf_bg_thread(void);   // 3DECKER-NX: vka_perf.c DM_VK_ADPF_BG
 static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER;   // one save at a time (the saver thread, a forced save)
 static pthread_mutex_t g_sv_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_sv_cv = PTHREAD_COND_INITIALIZER; static int g_sv_want, g_sv_up;
+static _Atomic unsigned g_sv_req, g_sv_done;   // 3DECKER-NX: saves asked of the saver thread, and the last of them it has finished (vka_pso_save_wait)
 static void pc_open_once(void) {
     const char *e = getenv("DM_VK_PCACHE"), *t = getenv("DM_TEMP"), *home = getenv("HOME");
     if ((e && !strcmp(e, "0")) || vka_fp_guest()) g_pc_path[0] = 0;
@@ -333,11 +334,21 @@ static void save_now(void) {
                             (unsigned long long)made, keys, dt / 1e6);
     free(d);
 }
+// 3DECKER-NX: a save for the saver thread. One asked for while another is being written is made after it, with what was added meanwhile (nothing new: nothing is written)
+static void sv_ask(void) { pthread_mutex_lock(&g_sv_mu); g_sv_want = 1; atomic_fetch_add(&g_sv_req, 1); pthread_cond_signal(&g_sv_cv); pthread_mutex_unlock(&g_sv_mu); }
+// Before the process ends (dm_host_shutdown, a program switch, the launcher's Stop: nxhost_lifecycle 6): waits until the saves asked for so far are on disk, at most ms.
+// 1 when they are. It takes no lock, so a slow save costs its caller ms and no more
+int vka_pso_save_wait(int ms) {
+    unsigned want = atomic_load(&g_sv_req); uint64_t t0 = now_ns();
+    while ((int)(want - atomic_load(&g_sv_done)) > 0) { if (now_ns() - t0 >= (uint64_t)ms * 1000000ull) return 0; usleep(2000); }
+    return 1;
+}
 static void *saver_main(void *a) {
     (void)a; pthread_setname_np(pthread_self(), "vk-pcache"); vka_fp_host("vk-pcache");
     for (;;) {
-        pthread_mutex_lock(&g_sv_mu); while (!g_sv_want) pthread_cond_wait(&g_sv_cv, &g_sv_mu); g_sv_want = 0; pthread_mutex_unlock(&g_sv_mu);
+        pthread_mutex_lock(&g_sv_mu); while (!g_sv_want) pthread_cond_wait(&g_sv_cv, &g_sv_mu); g_sv_want = 0; unsigned rq = atomic_load(&g_sv_req); pthread_mutex_unlock(&g_sv_mu);
         pthread_mutex_lock(&g_save_mu); save_now(); pthread_mutex_unlock(&g_save_mu);
+        atomic_store(&g_sv_done, rq);   // 3DECKER-NX
     }
     return NULL;
 }
@@ -347,10 +358,14 @@ static void *saver_main(void *a) {
 // force 2 (a pipeline that took over 1 s): due 3 s after the last save, on the saver thread. With the 20 s rule a slow one made in the last
 // 20 s of a run was lost when the process was stopped or killed, and the next run made it again on the frame path: Ocarina of Time's compute pipeline 3d0d6d61bb9076e7,
 // 3.1 s in run p-sys1 five seconds after its last save, 2.3 s again in the warm run after it (2026-11-08)
+// 3DECKER-NX: force 3 (the suspend: Home, another app, the in-game pause): now, on the saver thread. It was force 1 on the app's main thread, which then stood still for the
+// whole save (0.5-4.5 s for the 100-280 MB caches of a player's log): Android may close an app for that. The files are written beside the old ones and renamed, so a
+// process closed or frozen meanwhile keeps the last whole save; the resume takes none of the saver's locks (vka_pso_pause is one atomic, vka_pso_save(0) only signals)
 void vka_pso_save(int force) {
     if (!g_pc) return;
     uint64_t t = now_ns();
-    if (force != 1) {
+    if (force == 3 && g_sv_up) { g_save_ns = t; atomic_store(&g_pcl_due, 1); sv_ask(); return; }   // 3DECKER-NX
+    if (force != 1 && force != 3) {
         uint64_t made = __atomic_load_n(&g_made, __ATOMIC_RELAXED);   // PEANUTS: below
         if (made == g_saved_at && !atomic_load(&g_pcl_due) && !atomic_load(&g_sw_dirty)) return;   // PEANUTS: g_pcl_due (the shader parts' cache has something to save), g_sw_dirty (Smoother next start)
         // PEANUTS: a large cache (over PC_BIG_MB at its last read or save) with fewer than PC_FEW new pipelines since the last save waits DM_VK_PCACHE_SAVE_BIG_S (150 s; 0
@@ -365,10 +380,10 @@ void vka_pso_save(int force) {
         }
         if (t - g_save_ns < (uint64_t)s * 1000000000ull) return;
         g_save_ns = t;
-        if (g_sv_up) { pthread_mutex_lock(&g_sv_mu); g_sv_want = 1; pthread_cond_signal(&g_sv_cv); pthread_mutex_unlock(&g_sv_mu); return; }
+        if (g_sv_up) { sv_ask(); return; }
     }
     g_save_ns = t;
-    if (force == 1) atomic_store(&g_pcl_due, 1);   // PEANUTS: the shader parts' cache too
+    if (force) atomic_store(&g_pcl_due, 1);   // PEANUTS: the shader parts' cache too
     pthread_mutex_lock(&g_save_mu); save_now(); pthread_mutex_unlock(&g_save_mu);
 }
 // PEANUTS: the Android front end calls this after the profile and pack are loaded, before entering guest code.
