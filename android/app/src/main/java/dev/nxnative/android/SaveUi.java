@@ -1,5 +1,6 @@
 package dev.nxnative.android;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -87,22 +88,35 @@ public final class SaveUi {
     }
 
     /** Runs work off the main thread with a wait dialog; done gets null or the error */
-    static void run(MainActivity a, Game g, String wait, Work work, Done done) {   // PEANUTS: not private (UserSaves.copy)
+    static void run(MainActivity a, Game g, String wait, String said, String failed, Work work, Done done) {   // 3DECKER-NX: said, failed: the result in a few words when the screen is gone
+          // PEANUTS: not private (UserSaves.copy)
         if (!take(g.titleId)) return;
         AlertDialog w = new dev.peanuts.ui.Sheet(a).setMessage(wait).setCancelable(false).show();
         new Thread(() -> {
             String err = null;
             Object r = null;
-            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage(); }
+            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage() != null ? e.getMessage() : e.toString(); }   // 3DECKER-NX: an exception without a message is not a success
             String fe = err;
             Object fr = r;
             a.runOnUiThread(() -> {
                 give(g.titleId);
-                w.dismiss();
+                if (closed(a, w)) {   // 3DECKER-NX: the screen was rebuilt meanwhile (a fold): done's sheets cannot show on the old one
+                    dev.peanuts.ui.Toasts.makeText(a.getApplicationContext(), fe == null ? said : dev.peanuts.ui.Lang.any(a, failed) + ": " + fe, Toast.LENGTH_LONG).show();
+                    return;
+                }
                 done.done(fr, fe);
                 UserSaves.changed(a, g);   // PEANUTS: the Saves tab's user cards again (their sizes)
             });
         }, "nx-save").start();
+    }
+
+    /**
+     * 3DECKER-NX: the wait dialog closed, and whether its screen is gone. A phone folded during a backup or a restore rebuilds MainActivity: Android has then
+     * taken the old one's dialog away, so dismiss() throws, and no sheet can be shown on it
+     */
+    static boolean closed(Activity a, AlertDialog w) {
+        try { if (w.isShowing()) w.dismiss(); } catch (IllegalArgumentException e) { /* taken away with its screen */ }
+        return a.isFinishing() || a.isDestroyed();
     }
 
     interface Work { Object run() throws IOException; }
@@ -126,7 +140,7 @@ public final class SaveUi {
             return;
         }
         File to = backups(g);
-        run(a, g, "Backing up " + UserSaves.saveOf(a, g, "save") + "…", () -> UserSaves.locked(a, g, save, () -> SaveStore.backup(save, to, stamp())), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's
+        run(a, g, "Backing up " + UserSaves.saveOf(a, g, "save") + "…", "Saves backed up", "No backup made", () -> UserSaves.locked(a, g, save, () -> SaveStore.backup(save, to, stamp())), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's
             if (err != null) { Ui.explain(a, "No backup made", "The save could not be backed up. It was only read, never changed.", err + "\nSave: " + save).setPositiveButton("OK", null).show(); return; }
             SaveStore.Backup b = (SaveStore.Backup) r;
             Ui.explain(a, "Saves backed up", b.files + " files, " + SaveStore.size(b.bytes) + (b.device ? ", with the device save" : "") + ", checked file by file. "
@@ -151,7 +165,7 @@ public final class SaveUi {
                 + "\n\nSave: " + save + "\nBackup of it: " + new File(to, st),
                 "Delete", () -> {
                     if (!ready(a, g, "delete the save")) return;
-                    run(a, g, "Backing up, then deleting " + UserSaves.saveOf(a, g, "save") + "…", () -> UserSaves.locked(a, g, save, () -> {
+                    run(a, g, "Backing up, then deleting " + UserSaves.saveOf(a, g, "save") + "…", "Save data deleted", "Save not deleted", () -> UserSaves.locked(a, g, save, () -> {
                         SaveStore.Backup b = SaveStore.backup(save, to, st);
                         try (SaveStore.Lock l = SaveStore.lock(save)) {   // the save's lock again for the delete (a game started since the backup holds it: nothing is deleted then)
                             for (java.util.Map.Entry<String, File> part : SaveStore.parts(save).entrySet()) {
@@ -185,7 +199,7 @@ public final class SaveUi {
         if (!ready(a, g, "back up")) return;
         File save = UserSaves.save(a, g);   // PEANUTS: the picked user's save
         ContentResolver cr = a.getContentResolver();
-        run(a, g, "Backing up " + UserSaves.saveOf(a, g, "save") + "…", () -> {   // PEANUTS: whose
+        run(a, g, "Backing up " + UserSaves.saveOf(a, g, "save") + "…", "Saves backed up", "Backup not exported", () -> {   // PEANUTS: whose
             SaveStore.Backup b = (SaveStore.Backup) UserSaves.locked(a, g, save, () -> SaveStore.backup(save, appBackups(a, g), stamp()));   // PEANUTS: the game's lock for another user's
             try (OutputStream o = cr.openOutputStream(doc, "wt")) {
                 if (o == null) throw new IOException("the picked place gave nothing to write to");
@@ -255,10 +269,22 @@ public final class SaveUi {
         if (request != PICK_IMPORT_ZIP && request != PICK_IMPORT_DIR && request != CREATE_EXPORT) return false;
         Game g = pendingFor;
         pendingFor = null;
-        if (g == null) return true;
+        if (g == null) { forgotten(a, request == CREATE_EXPORT ? doc : null); return true; }
         if (request == CREATE_EXPORT) exportTo(a, g, doc);
         else stage(a, g, doc, request == PICK_IMPORT_DIR);
         return true;
+    }
+
+    /**
+     * 3DECKER-NX: Android closed the app while its file picker was open, so what the picked place was for is gone. An empty file the picker just made
+     * (created; null: none) is deleted, or it looks like a backup; the player is told to do it again
+     */
+    static void forgotten(MainActivity a, Uri created) {
+        if (created != null) new Thread(() -> {
+            try { DocumentsContract.deleteDocument(a.getContentResolver(), created); }
+            catch (IOException | RuntimeException e) { android.util.Log.w("nxsave", "the empty picked file stays: " + e); }
+        }, "nx-save-empty").start();
+        a.error("Android closed the app while you were picking the place, so nothing was done. Try again.");
     }
 
     /** The picked zip unpacked (or folder copied) into a staging folder in app storage, then restored from (confirm); the staging folder goes afterwards */
@@ -266,7 +292,7 @@ public final class SaveUi {
         if (!ready(a, g, "import")) return;
         ContentResolver cr = a.getContentResolver();
         File base = new File(AppStorage.root(a), "save-import"), st = new File(base, stamp());
-        run(a, g, "Reading the save…", () -> {
+        run(a, g, "Reading the save…", "The save was not imported because the screen changed. Import it again.", "Not imported", () -> {
             SaveStore.deleteTree(base);   // an import left there when its question was cancelled
             if (tree) emulatorCopy(cr, doc, new File(st, name(cr, DocumentsContract.buildDocumentUriUsingTree(doc, DocumentsContract.getTreeDocumentId(doc)), "save")), g.titleId);   // PEANUTS: of an emulator's tree, this game's folders alone (#375)
             else try (InputStream in = cr.openInputStream(doc)) {
@@ -424,7 +450,7 @@ public final class SaveUi {
                 + "saves… can undo this. No backup is deleted." + UserSaves.restoreNote(a, g, from) + "\n\nSave: " + save + "\nBackup of it: " + new File(to, st + SaveStore.BEFORE_RESTORE),   // PEANUTS: restoreNote
                 "Restore", () -> {
                     if (!ready(a, g, "restore")) { if (after != null) after.run(); return; }
-                    run(a, g, "Restoring " + UserSaves.saveOf(a, g, "save") + "…", () -> UserSaves.locked(a, g, save, () -> SaveStore.restore(from, save, to, st)), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's
+                    run(a, g, "Restoring " + UserSaves.saveOf(a, g, "save") + "…", "Save restored", "Not restored", () -> UserSaves.locked(a, g, save, () -> SaveStore.restore(from, save, to, st)), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's
                         if (after != null) after.run();
                         if (err != null) {
                             Ui.explain(a, "Not restored", "The save is as it was" + (SaveStore.pending(save) ? ", but for a swap that finishes at the next backup, restore or game start" : "")
