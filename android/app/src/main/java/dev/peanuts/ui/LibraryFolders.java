@@ -17,6 +17,7 @@ import dev.nxnative.android.R;
 import dev.peanuts.folders.FolderKind;
 import dev.peanuts.folders.FolderKinds;
 import dev.peanuts.folders.FolderList;
+import dev.peanuts.folders.OwnFolder;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -72,7 +73,45 @@ public final class LibraryFolders {
                 out.add(new PUi.Setting(a, "", k.title, Haptics.on(Haptics.Word.TICK, v -> folderSheet(a, k, p))).value(state == null ? line : PUi.joined(line, state)).view);
             }
         }
+        if (ownOffered(a)) out.add(new PUi.Setting(a, "", CREATE_OWN, Haptics.on(Haptics.Word.TICK, v -> createOwn(a))).value("3decker-NX/Games, in your phone's internal storage").view);
         return out;
+    }
+
+    // ---- 3DECKER-NX: the app's own games folder (OwnFolder) ----
+
+    static final String CREATE_OWN = "Create the app's games folder";
+
+    /** Whether the app's games folder can be created: it is not in the list */
+    static boolean ownOffered(Activity a) { return OwnFolder.offered(FolderKinds.GAMES.list(a), Environment.getExternalStorageDirectory()); }
+
+    /** One tap: the folder made (or used as it is), into the game folders with a new scan, then where it is and how to put games in it */
+    static void createOwn(Activity a) {
+        File storage = Environment.getExternalStorageDirectory(), dir = OwnFolder.dir(storage);
+        switch (OwnFolder.make(storage, dev.nxnative.android.Compat.allFiles(), Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState()), dev.nxnative.android.OwnConsoles.names())) {
+            case NO_ACCESS:
+                LibrarySettings.askAccess(a, Lang.any(a, "The app needs All files access to create its games folder. Allow it, then come back and tap the button again."));
+                return;
+            case BLOCKED:
+                LibrarySettings.error(a, Lang.any(a, "A file is using the name of the app's games folder, 3decker-NX/Games. Rename that file, or add another folder instead."));
+                return;
+            case FAILED:
+                LibrarySettings.error(a, Lang.any(a, "The app's games folder could not be created. Check that your phone has free space, or add another folder instead."));
+                return;
+            default:
+        }
+        dev.nxnative.android.OwnConsoles.add(a, storage);
+        sheetOpen = false;
+        picked(a, FolderKinds.GAMES, dir.getPath(), null);
+        new Sheet(a).setTitle("Your games folder is ready").setMessage(ownHelp(a)).setPositiveButton("OK", null).show();
+    }
+
+    /** Where the app's games folder is and how to put games in it, in the app's language */
+    private static String ownHelp(Activity a) {
+        List<String> in = OwnFolder.ready(Environment.getExternalStorageDirectory(), dev.nxnative.android.OwnConsoles.names());
+        return Lang.any(a, "The folder is 3decker-NX/Games, in your phone's internal storage.")
+                + "\n\n" + Lang.any(a, "From a PC: connect the phone with a USB cable, choose File transfer on the phone and copy your games into the folder. On the phone: move them there with a file manager app.")
+                + (in.isEmpty() ? "" : "\n\n" + Lang.format(a, "Put each game in its console's folder: {}. The other consoles have their own button to add games.", String.join(", ", in)))
+                + "\n\n" + Lang.any(a, "When you finish, tap Rescan in Settings › Library.");
     }
 
     /** Add folder's line: what can be added, and that there can be many */
@@ -275,6 +314,7 @@ public final class LibraryFolders {
         PUi.add(card, PUi.small(a, line), 4);
         if (!new File(path).isDirectory() && dev.nxnative.android.Compat.allFiles())
             box.note("This folder is not there now (an SD card that is out, say). Its games come back when it is.");
+        if (k == FolderKinds.GAMES && FolderList.same(path, OwnFolder.dir(Environment.getExternalStorageDirectory()).getPath())) box.note(ownHelp(a));
         CharSequence note = k.hooks.removeNote();
         if (note != null) box.note(note);
         List<String> dirs = k.list(a);

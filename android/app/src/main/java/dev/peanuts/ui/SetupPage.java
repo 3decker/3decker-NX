@@ -591,23 +591,28 @@ final class SetupPage {
         View add = chip(a, "add", "Add a folder", null, Chip.ADD, v -> LibraryFolders.pick(a, FolderKinds.GAMES, false));
         add.setTag("add:games");
         chips.addView(add);
-        if (firstChoice == null) firstChoice = add;
+        // 3DECKER-NX: with no game folder yet, the step's button makes the app's own (OwnFolder), so nobody has to make one first; later it is a chip
+        boolean own = dev.nxnative.android.Compat.allFiles() && LibraryFolders.ownOffered(a), ownFirst = own && st.gameFolders == 0;
+        if (firstChoice == null && !ownFirst) firstChoice = add;
+        if (own && !ownFirst) chips.addView(chip(a, "add", LibraryFolders.CREATE_OWN, null, Chip.ADD, v -> LibraryFolders.createOwn(a)));
         if (dev.nxnative.android.Compat.allFiles()) {   // #1384: Android's picker refuses the storage's top and Download, so these go in by path
             File root = Environment.getExternalStorageDirectory(), download = new File(root, Environment.DIRECTORY_DOWNLOADS), games = new File(root, "Games");
             List<String> dirs = FolderKinds.GAMES.list(a);
             if (download.isDirectory() && FolderList.holding(dirs, download.getPath()) == null)
                 chips.addView(chip(a, "folder", "Use Download", null, Chip.ADD, v -> LibraryFolders.picked(a, FolderKinds.GAMES, download.getPath(), null)));
-            if (FolderList.holding(dirs, games.getPath()) == null)
-                chips.addView(chip(a, "add", games.isDirectory() ? "Use the Games folder" : "Make a Games folder", null, Chip.ADD, v -> {
-                    if (games.isDirectory() || games.mkdirs()) LibraryFolders.picked(a, FolderKinds.GAMES, games.getPath(), null);
-                    else LibrarySettings.error(a, "The Games folder could not be made. Add a folder instead.");
-                }));
+            if (games.isDirectory() && FolderList.holding(dirs, games.getPath()) == null)
+                chips.addView(chip(a, "folder", "Use the Games folder", null, Chip.ADD, v -> LibraryFolders.picked(a, FolderKinds.GAMES, games.getPath(), null)));
         }
         body.addView(chips, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         View addons = link(a, "update", st.addonFolders == 0 ? "Updates and DLC in a folder of their own? Add it too" : "Add another update and DLC folder",
                 v -> LibraryFolders.pick(a, FolderKinds.ADDONS, false));
         addons.setTag("add:addons");
         PUi.add(body, addons, 12, PUi.wrap());
+        if (ownFirst) {
+            PUi.add(body, PUi.text(a, "No folder yet? The app can create one for you: 3decker-NX/Games, in your phone's internal storage.", 13, R.color.bn_text_2, 400), 12);
+            buttons.add(primary = main(a, LibraryFolders.CREATE_OWN, "folder", v -> LibraryFolders.createOwn(a)));
+            return;
+        }
         Button next = (Button) next(a, Step.GAMES);
         if (!SetupSteps.canGoOn(Step.GAMES, st)) { next.setEnabled(false); next.setAlpha(0.5f); }
         else primary = next;

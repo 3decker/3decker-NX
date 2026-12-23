@@ -379,7 +379,7 @@ final class LibraryScanner {
                     List<Source> got = probe(f);
                     if (got.isEmpty()) skipped.add(new String[] { f.getName(), NOT_UNREADABLE });
                     out.addAll(got);
-                } else if (dot > 0 && ARCHIVE.contains(l.substring(dot)) && f.length() > 64L << 20) skipped.add(new String[] { f.getName(), NOT_ARCHIVE });   // 64 MB and up: a game, not a mod or a save
+                } else if (dot > 0 && ARCHIVE.contains(l.substring(dot)) && f.length() > 64L << 20 && !dev.peanuts.folders.OwnFolder.otherConsole(f.getPath())) skipped.add(new String[] { f.getName(), NOT_ARCHIVE });   // 64 MB and up: a game, not a mod or a save
             }
         });
     }

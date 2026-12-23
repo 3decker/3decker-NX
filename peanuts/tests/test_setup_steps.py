@@ -63,7 +63,8 @@ class Wiring(unittest.TestCase):
         games = between(src(UI / 'SetupPage.java'), 'private static void games(', '\n    }\n')
         self.assertIn('if (dev.nxnative.android.Compat.allFiles()) {', games, 'by path only with All files access')   # 3DECKER-NX: Compat.allFiles (Android 10)
         self.assertIn('LibraryFolders.picked(a, FolderKinds.GAMES, download.getPath(), null)', games, 'Download as a game folder, without the picker')
-        self.assertIn('games.isDirectory() || games.mkdirs()', games, 'a Games folder made and added, without the picker')
+        self.assertIn('if (games.isDirectory() && ', games, 'a Games folder of the player, offered when it is there')
+        self.assertIn('LibraryFolders.createOwn(a)', games, "the app's own games folder made and added, without the picker")
         self.assertIn('LibraryFolders.picked(a, FolderKinds.GAMES, games.getPath(), null)', games)
 
     def test_the_peanut_cracks(self):

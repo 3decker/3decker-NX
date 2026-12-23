@@ -2914,7 +2914,6 @@ Go to keys	Ir para chaves
 Keys later: needed before your first build	Chaves depois: necessárias antes da sua primeira preparação
 Keys, firmware and folders stay on this device.	Chaves, firmware e pastas ficam neste aparelho.
 Looking for your games	Procurando seus jogos
-Make a Games folder	Criar uma pasta Jogos
 Needed for	Necessário para
 Not a prod.keys. Nothing was changed.	Não é um prod.keys. Nada foi alterado.
 Not added yet	Ainda não adicionado
@@ -2924,12 +2923,11 @@ Pick your firmware folder	Escolha a pasta do seu firmware
 Reading	Lendo
 Reading your games	Lendo seus jogos
 Setting up 3decker-NX	Configurando o 3decker-NX
-The Games folder could not be made. Add a folder instead.	Não foi possível criar a pasta Jogos. Adicione uma pasta no lugar.
 The app reads your games and your firmware where you keep them, on this device or an SD card. Android asks for this once.	O app lê seus jogos e seu firmware onde você os guarda, neste aparelho ou num cartão SD. O Android pede isso uma vez.
 The prod.keys of your own console. The app opens NSP and XCI files with them; they never leave this device.	O prod.keys do seu próprio console. O app abre arquivos NSP e XCI com ele; ele nunca sai deste aparelho.
 Update and DLC folders	Pastas de atualizações e DLCs
 Updates and DLC in a folder of their own? Add it too	Atualizações e DLCs numa pasta própria? Adicione ela também
-Use the Games folder	Usar a pasta Jogos
+Use the Games folder	Usar a pasta Games
 Welcome	Boas-vindas
 Where are your games?	Onde estão seus jogos?
 Your games are set up	Seus jogos estão configurados
@@ -5611,3 +5609,15 @@ Load terrain in one piece	Carregar o terreno de uma só vez
 New areas need less memory while they load. Only has an effect with RAM saver on Strong. Untested	As áreas novas precisam de menos memória enquanto carregam. Só tem efeito com a economia de RAM em Forte. Não testado
 Draw straight to memory	Desenhar direto na memória
 Skips the GPU's tile memory, which can be faster in this game. Turnip driver only. Untested. Restart the game to apply	Não usa a memória de blocos da GPU, o que pode ser mais rápido neste jogo. Só com o driver Turnip. Não testado. Reinicie o jogo para aplicar
+Create the app's games folder	Criar a pasta de jogos do app
+3decker-NX/Games, in your phone's internal storage	3decker-NX/Games, no armazenamento interno do seu celular
+Makes the folder 3decker-NX/Games in your phone's internal storage and adds it to your game folders. If it is there already, it is used as it is. Your other folders and files do not change.	Cria a pasta 3decker-NX/Games no armazenamento interno do seu celular e a adiciona às suas pastas de jogos. Se ela já existe, é usada como está. Suas outras pastas e arquivos não mudam.
+The app needs All files access to create its games folder. Allow it, then come back and tap the button again.	O app precisa de acesso a todos os arquivos para criar sua pasta de jogos. Permita, volte e toque no botão de novo.
+A file is using the name of the app's games folder, 3decker-NX/Games. Rename that file, or add another folder instead.	Um arquivo usa o nome da pasta de jogos do app, 3decker-NX/Games. Mude o nome desse arquivo ou adicione outra pasta.
+The app's games folder could not be created. Check that your phone has free space, or add another folder instead.	Não foi possível criar a pasta de jogos do app. Veja se o seu celular tem espaço livre ou adicione outra pasta.
+Your games folder is ready	Sua pasta de jogos está pronta
+The folder is 3decker-NX/Games, in your phone's internal storage.	A pasta é 3decker-NX/Games, no armazenamento interno do seu celular.
+From a PC: connect the phone with a USB cable, choose File transfer on the phone and copy your games into the folder. On the phone: move them there with a file manager app.	Em um PC: conecte o celular com um cabo USB, escolha Transferência de arquivos no celular e copie seus jogos para a pasta. No celular: mova os jogos para lá com um app de arquivos.
+Put each game in its console's folder: {}. The other consoles have their own button to add games.	Coloque cada jogo na pasta do seu console: {}. Os outros consoles têm seu próprio botão para adicionar jogos.
+When you finish, tap Rescan in Settings › Library.	Quando terminar, toque em Buscar de novo em Configurações › Biblioteca.
+No folder yet? The app can create one for you: 3decker-NX/Games, in your phone's internal storage.	Ainda não tem uma pasta? O app pode criar uma para você: 3decker-NX/Games, no armazenamento interno do seu celular.

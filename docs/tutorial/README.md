@@ -62,6 +62,7 @@ La primera pantalla te pide tres cosas. Las keys y el firmware son obligatorios 
 
 1. **Keys:** toca y elige tu archivo `prod.keys`.
 2. **Game folder (carpeta de juegos):** elige la carpeta donde guardas tus juegos. La app los muestra todos en la biblioteca.
+   Si no tienes una, toca **Crear la carpeta de juegos de la app**: crea `3decker-NX/Games` en tu teléfono y te dice cómo poner tus juegos ahí.
 3. **Firmware:** elige la carpeta o el `.zip` de tu firmware.
 
 <!-- FOTO: img/03-primera-pantalla.jpg — la primera pantalla con Keys, Game folder y Firmware -->

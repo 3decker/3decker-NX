@@ -460,9 +460,9 @@ final class ConsolesSheet {
                     for (OtherGames.Game g : games) {
                         if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else if (OtherGames.NDS.equals(g.console)) d0++; else if (OtherGames.N64K.equals(g.console)) s0++; else if (OtherGames.N3DS.equals(g.console)) t0++;
                     }
-                    if (gba != null) gbaCount = Gba.folders(app).isEmpty() ? UNKNOWN : b0;
-                    if (nds != null) ndsCount = Nds.folders(app).isEmpty() ? UNKNOWN : d0;
-                    if (n64 != null) n64Count = N64.folders(app).isEmpty() ? UNKNOWN : s0;
+                    if (gba != null) gbaCount = OwnConsoles.none(app, Gba.FOLDERS) ? UNKNOWN : b0;
+                    if (nds != null) ndsCount = OwnConsoles.none(app, Nds.FOLDERS) ? UNKNOWN : d0;
+                    if (n64 != null) n64Count = OwnConsoles.none(app, N64.FOLDERS) ? UNKNOWN : s0;
                     java.io.File ext = app.getExternalFilesDir(null);
                     // a list the emulator has never written (it was never opened) is not known; 3DS games installed from a .cia are not in its folder, so none found is not known either
                     if (gc != null) gcCount = ext != null && new java.io.File(ext, "dolphin/Config/Dolphin.ini").isFile() ? g0 : UNKNOWN;

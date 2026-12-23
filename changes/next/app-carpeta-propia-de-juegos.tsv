@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	La app puede crear su propia carpeta de juegos con un toque. Está al configurar la app por primera vez y en Ajustes › Biblioteca: crea 3decker-NX/Games en tu teléfono, con carpetas para Switch, Game Boy, Nintendo DS y Nintendo 64, y te explica cómo poner tus juegos ahí. Si ya tienes tus carpetas, no cambia nada.
+pt	O app pode criar a própria pasta de jogos com um toque. Está na primeira configuração do app e em Configurações › Biblioteca: ele cria 3decker-NX/Games no seu celular, com pastas para Switch, Game Boy, Nintendo DS e Nintendo 64, e explica como colocar seus jogos lá. Se você já tem suas pastas, nada muda.
+en	The app can create its own games folder with one tap. It is in the first setup and in Settings › Library: it creates 3decker-NX/Games on your phone, with folders for Switch, Game Boy, Nintendo DS and Nintendo 64, and tells you how to put your games there. If you already have your folders, nothing changes.
+source	OwnFolder, OwnConsoles; a player's request
