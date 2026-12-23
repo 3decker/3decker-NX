@@ -1,0 +1,8 @@
+games	01003E601E324000 0100D7C01F254000
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Algunas zonas, como los castillos, ya no deberían ir cada vez más lentas: la app copiaba en cada cuadro datos que no cambiaban.
+pt	Algumas áreas, como os castelos, não devem mais ficar cada vez mais lentas: o app copiava a cada quadro dados que não mudavam.
+en	Some areas, such as the castles, should no longer get slower and slower: the app copied data that did not change on every frame.
+source	upstream PR #3704 (thehobbit85); vktb_static_again
