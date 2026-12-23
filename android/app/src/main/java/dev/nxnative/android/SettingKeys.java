@@ -78,6 +78,7 @@ public final class SettingKeys {
             ctl(k("res_scale", 'i', GAME, RRS, "own, Settings', Light mode, 1x"), "res_scale", 2),
             k("lsfg", 'b', GAME, RR, "own, Settings' unless Battery saver"),
             k("tu_mode", 's', GAME_ONLY, RR, "own, none"),
+            k("res_scale_image", 'b', GAME_ONLY, RR, "own, off"),   // 3DECKER-NX: ResScale.KEY_TRY
             k("battery_saver", 'b', GAME, RR, "own, Settings'"),
             k("own_rate", 'b', GAME_ONLY, R, "measured by the host (a game that picks its own rate)"),
             ctl(k("pin_threads", 'b', GAME, R, "own, Settings', off"), "fast_cores", 8),

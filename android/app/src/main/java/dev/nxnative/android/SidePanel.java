@@ -580,8 +580,8 @@ final class SidePanel extends FrameLayout {
             d.dismiss();
             restyle(ID_RES_SCALE);
         }).setNegativeButton("Cancel", null).show()));
-        note(act instanceof GameActivity && ((GameActivity) act).live() ? "Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game."
-                : "Above 1x is sharper and heavier, below 1x is lighter. Applies at the next start. Kept for this game.");   // push goes through DM_CTL: without it, the next start
+        note(ResScale.own(act, id, act instanceof GameActivity && ((GameActivity) act).live() ? "Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game."
+                : "Above 1x is sharper and heavier, below 1x is lighter. Applies at the next start. Kept for this game."));   // push goes through DM_CTL: without it, the next start
         head("Heat guard \u00b7 All games");   // 3DECKER-NX: Heat guard (ThermalGuard) is one setting for every game, unlike the rows around it: its own heading says so
         android.widget.CheckBox heat = new android.widget.CheckBox(act);   // live at its next reading
         heat.setText("Lower the load when the phone gets hot");

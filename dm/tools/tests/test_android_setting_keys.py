@@ -19,7 +19,7 @@ STUB = 'package dev.nxnative.android;\npublic final class BuildConfig { public s
 # The hand-written lists as they stood before the registry (a32 at 30ee49175)
 GAME_SETTINGS = ['window', 'fps_cap', 'gpu_driver', 'gpu_ts', 'pause_return', 'ndsr_choice2', 'ndsr_sharp', 'drs2', 'ram_saver', 'decouple', 'hold60',
                  'full_vegetation', 'gsr2_clarity', 'dlss_sharp', 'dlss_mode', 'scene_res', 'res_preset', 'aspect', 'cheats', 'console_mode', 'res_scale', 'lsfg',
-                 'tu_mode', 'battery_saver']
+                 'tu_mode', 'res_scale_image', 'battery_saver']
 RESET_ALSO = ['own_rate', 'pin_threads', 'rumble', 'stretch', 'zoompct', 'zoom', 'picture_size', 'crt_mode', 'vk_skip_layers', 'vk_pso_async', 'vk_guest_pcache',
               'vk_instance', 'vk_classic_rp', 'motion_pct', 'motion_invert', 'pad_map', 'lang']
 SHARE = {'fps_cap': 'i', 'res_scale': 'i', 'console_mode': 'i', 'drs2': 'i', 'ndsr_choice2': 'i', 'ndsr_sharp': 'f', 'gsr2_clarity': 'i', 'dlss_sharp': 'i',
