@@ -9,8 +9,44 @@ import unittest
 ROOT = Path(__file__).resolve().parents[3]
 
 
+@unittest.skipUnless(shutil.which('cc'), 'C compiler required')
 class PresentDeadline(unittest.TestCase):
-    @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
+    def test_gate_budget_includes_queue_unlock(self):
+        present = (ROOT / 'dm/gfx/vk_android/vka_present.c').read_text(encoding='utf-8')
+        dev = (ROOT / 'dm/gfx/vk_android/vka_dev.c').read_text(encoding='utf-8')
+        loop = present.index('\n', present.index('uint64_t gw_ns ='))
+        drain = dev.index('int vka_gate_drain')
+        self.run_c(r'''
+#define _POSIX_C_SOURCE 200809L
+#include <assert.h>
+#include <stdint.h>
+#include <time.h>
+static int g_gate_up = 1, g_gate_in = 1, g_gate_out, g_gmu, waits;
+static struct { int qmu; } V;
+static uint64_t now, delay;
+static uint64_t now_ns(void) { return now; }
+static int vka_hung(void) { return 0; }
+static int vka_gate_pending(void) { return g_gate_in - g_gate_out; }
+static void pthread_mutex_lock(int *mu) { (void)mu; }
+static void pthread_mutex_unlock(int *mu) { if (mu == &V.qmu) now += delay; }
+#define pthread_cond_timedwait(cv, mu, dl) do { waits++; g_gate_out++; } while (0)
+''' + dev[drain:dev.index('\n}', drain) + 2] + r'''
+static int exercise(uint64_t unlock_delay) {
+    uint64_t gw_ns = 30000000, gw_t0 = now_ns();
+    int gw_had = 0, gw_left = 0;
+    delay = unlock_delay; waits = g_gate_out = 0;
+''' + present[loop:present.index('\n    }', loop) + 6] + r'''
+    assert(gw_had);
+    return waits;
+}
+int main(void) {
+    assert(exercise(1) == 1);
+    assert(exercise(30000000) == 0);
+    assert(exercise(30000001) == 0);
+    return 0;
+}
+''')
+
     def test_post_submit_deadline_and_error_paths(self):
         source = (ROOT / 'dm/gfx/vk_android/vka_present.c').read_text(encoding='utf-8')
         timing_at = source.index('uint64_t want = 0, period =', source.index('static int present_one('))
@@ -72,6 +108,7 @@ static void exercise(void) {
         body = early + '\n    test_now += wait_delay;\n' + tail + '\n    (void)pr;\n}\n'
         cases = r'''
 int nxhost_fps_limit_get(void) { return 30; }
+_Atomic uint64_t dm_present_ns;
 static void reset(void) {
     const uint64_t anchor = 1000000000;
     g_panel.period = g_refresh_ns; g_panel.last = anchor;
@@ -105,10 +142,13 @@ int main(void) {
     return 0;
 }
 '''
+        self.run_c(preamble + body + cases)
+
+    def run_c(self, code):
         with tempfile.TemporaryDirectory() as td:
             src, exe = Path(td) / 'present.c', Path(td) / 'present'
-            src.write_text(preamble + body + cases, encoding='utf-8', newline='')
-            compiled = subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-I', str(ROOT), str(src), '-o', str(exe)], capture_output=True, text=True)
+            src.write_text(code, encoding='utf-8', newline='')
+            compiled = subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-pthread', '-I', str(ROOT), str(src), '-o', str(exe)], capture_output=True, text=True)
             self.assertEqual(compiled.returncode, 0, compiled.stderr)
             ran = subprocess.run([str(exe)], capture_output=True, text=True)
             self.assertEqual(ran.returncode, 0, ran.stderr)
@@ -128,7 +168,10 @@ int main(void) {
 #include <stdatomic.h>
 #include <stdint.h>
 #include <vulkan/vulkan_core.h>
-static struct { VkFence fence; VkSemaphore acq; void *held; int submitted; } g_fr[1];
+#define VRED_ONCE(...) ((void)0)
+static void vka_tex_drop(void *im) { (void)im; }
+static int g_recreate;
+static struct { VkFence fence; VkSemaphore acq; void *held; int submitted, stale_acq; } g_fr[1];
 static struct { VkDevice dev; } V;
 static int signalled = 1, waits, swaps = 1, lost, sems = 1, made = 1;
 static int vka_hung(void) { return lost; }
@@ -159,9 +202,9 @@ int main(void) {
     g_fr[0].acq = (VkSemaphore)(uintptr_t)1;
     assert(present(VK_SUCCESS) && swaps && sems == 1);
     assert(!present(VK_ERROR_OUT_OF_DEVICE_MEMORY));
-    int swapped = !swaps; VkSemaphore acq = g_fr[0].acq; waits = 0; swaps = 1;
+    int swapped = !swaps, stale = g_fr[0].stale_acq, again = g_recreate; VkSemaphore acq = g_fr[0].acq; waits = 0; swaps = 1;
     assert(present(VK_SUCCESS) && !waits);   // the unsignalled fence is not waited for (before the fix: wait_fences' assert, the endless wait)
-    assert(swapped && sems == 1 && acq == (VkSemaphore)(uintptr_t)2);   // the failed present gave its image back and replaced the semaphore
+    assert(swapped && sems == 1 && acq == (VkSemaphore)(uintptr_t)1 && stale == 1 && again == 1);   // the failed present gave its image back; its semaphore is replaced once the queue is idle
     assert(!present(VK_ERROR_DEVICE_LOST) && lost && swaps);       // a lost device keeps the swapchain: nothing more is presented
     return 0;
 }
