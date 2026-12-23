@@ -3076,9 +3076,13 @@ _Static_assert(offsetof(buf_t, size) == 0x20, "NVNbuffer guest size");
 // The registry is all on the host's side (nvn_bufreg.h): a game may drop a buffer object without finalizing it, so nothing is written into an object after its own calls.
 static nvn_bufreg g_bufreg; static pthread_mutex_t g_bufreg_mu = PTHREAD_MUTEX_INITIALIZER;
 static _Atomic uint32_t g_bufreg_gen;
+// For the crash report: how many buffer objects are registered. Those a game dropped without finalizing stay in, and the number tells a small value found in the crash's registers
+// from a slot of the registry (the crash nvn_bufreg.h describes). No lock: a count read in a signal handler
+static void bufreg_explain(void *addr) { (void)addr; fprintf(stderr, "[dm] fault nvn: %d buffer objects registered\n", *(volatile int *)&g_bufreg.n); }
 static void bufreg_put(const void *obj, uint64_t addr, uint64_t size) {
     if (!obj || !size || !addr) return;
     pthread_mutex_lock(&g_bufreg_mu);
+    static int reg; if (!reg) { reg = 1; dm_fault_explain_register(bufreg_explain); }
     // The render thread calls this every GetAddress; an unchanged entry must not bump g_bufreg_gen: a bump per call invalidated nvn_buf_span's cache on the replay
     // thread and turned a 300-frame window into a ~24 ms/frame mutex + linear scan + cache-line ping-pong.
     if (nvn_bufreg_put(&g_bufreg, obj, addr, size)) atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release);
