@@ -55,6 +55,13 @@ The shader library is built from the tables here: 11,159 shaders (3 compute, 46
 geometry, 4,047 vertex, 7,063 pixel), split from the BNSH / BAHS in the RomFS and
 main.
 
+## Memory
+
+- The game's start asks for fixed sizes: a block of 52 MB (0x3400000), then sead's `GameFramework::initialize` (`main+0x10bb4fc`) with a root heap of 1,545 MB (0x60900000),
+  1,597 MB in all. Phones whose Android 13 leaves 1,546-1,578 MB below 4 GB (AYN Thor, Retroid Pocket 6: reports 320, 358) crash there.
+- The option "Fit in 32-bit memory" (`DM_A32_HEAP_FIT`, recommended) gives the root heap what the region leaves after the block, less 2 MB (`a32_host_app.c p3_init_hook`), only
+  when 1,597 MB do not fit. Read from the code of 1.2.0; **not run on a phone yet**: whether every level fits in the 3-5 % smaller heap is open.
+
 ## Found on this game
 
 - [Light maps that go black after four seconds out of use](../../../peanuts-docs/reference/rendering.md#light-maps-that-go-black-after-four-seconds-out-of-use-android)
