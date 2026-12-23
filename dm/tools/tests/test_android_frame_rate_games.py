@@ -531,6 +531,7 @@ EXPECTED = {
     '010049900F546001': ('Super Mario 3D All-Stars: Super Mario 64', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010049900F546002': ('Super Mario 3D All-Stars: Super Mario Sunshine', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010097100EDD6000': ('Little Nightmares II', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100544020572000': ('Atelier Yumia: The Alchemist of Memories & the Envisioned Land', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':
