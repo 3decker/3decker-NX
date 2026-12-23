@@ -1,5 +1,7 @@
 # DARK SOULS: REMASTERED (`01004AB00A260000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+
 Update 1.0.3 (v196608; the base game v0 is not extracted), SDK 4.5.0, NVN API 53.313. FromSoftware's dantelion2 engine with Havok and FMOD (sound through one 6-channel AudioOut). Modules `main`, `subsdk0` (the SDK's movie library) and `sdk`. Plays at 60 fps (default) or native 30 fps (`Game owned`) and normal speed through frame-step stubs in [`patches.tsv`](patches.tsv).
 
 On the Mac: the logos and the opening movie, the title (offline), the first-run Brightness, Options and Button settings, character creation with the name through the inline keyboard, the opening cutscene and the Undead Asylum cell (walking, the camera, pillaging the corpse), at 60 fps with music and sound; no red line but the conditional rendering note. About 1.6 GB resident in the Asylum, flat over three minutes.

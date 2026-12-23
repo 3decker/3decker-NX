@@ -1,5 +1,7 @@
 # Silver Pines (`0100D5B026844000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+
 The base game, 1.0.0 (v0). Unity 6000.3.15f1 IL2CPP with the Universal Render Pipeline, FMOD, SDK 21.4.7, NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the Mac at its own 30 fps. No IPA has been built; iOS is untested.
 
 ## What it needs

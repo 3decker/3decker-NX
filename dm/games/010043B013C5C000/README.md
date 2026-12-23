@@ -1,5 +1,7 @@
 # NEO: The World Ends with You (`010043B013C5C000`)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 Update 1.03 (`v196608`) over the base game, SDK 10.4.1. **Unity 2019.4.16f1** (IL2CPP) with CRIWARE (`.usm` movies, `.cpk`) and FMOD, rendering with **NVN**, 64-bit. Modules `main`, `subsdk0` (Nintendo's movie library) and `sdk`. `sdk` and `subsdk0` are the same builds as [PICROSS S GENESIS & Master System edition](../010089701567A000/README.md)'s (Unity 2019.4, SDK 10.4.1).
 
 ## Status

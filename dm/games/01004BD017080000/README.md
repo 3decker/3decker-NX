@@ -1,5 +1,7 @@
 # Suikoden I&II HD Remaster Gate Rune and Dunan Unification Wars (`01004BD017080000`)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 Update 1.0.3 (v196608) over the base game, SDK 17.5.7. Unity 2022.3.28f1 IL2CPP with CRIWARE and FMOD, NVN graphics. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.

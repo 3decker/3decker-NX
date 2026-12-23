@@ -1,5 +1,7 @@
 # SteamWorld Heist: Ultimate Edition (`010016100A186000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+
 Update 2.2.1 (v65536), SDK 4.5.0, on NVN (25 shaders, BNSH files). Modules `main` and `sdk`. Image & Form's own engine (the SteamWorld series' engine, an older version of the one [SteamWorld Heist II](../010089C01E9CA000/README.md) runs on), with its shaders in a zip `.impak` archive in RomFS. The standard host and rewriter run this build with no game-specific fix: no shader overrides, rewriter cuts or host changes. The profile is the NSP script's provisional one, unchanged apart from its names ([What it needs](#what-it-needs)). Only this update is registered in the profile.
 
 On the Mac (2026-10-29, a short gameplay check, as for Heist II): the intro's story slides, the title menu with its three save slots, a new game (Experienced), then the first mission: Piper's dialogue, the tutorial's look-up (right stick) and the move cursor (left stick), at 60 fps (frame time p50 16.67 ms, GPU p50 about 1 ms at 1080p) with audio rendered and no `[RED]` line. In a second run the game loaded the save back into the mission, so the save and its reload work. The unsigned IPA is built with the frame rate counter but not tested on an iPhone.

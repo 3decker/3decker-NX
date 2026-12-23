@@ -1,5 +1,7 @@
 # 80's OVERDRIVE (`01006B1011B9E000`)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 Insane Code's retro racing game. Update 1.1.0 (v65536) over the base game. SDK 9.4.1, MonoGame for the Switch (Microsoft.Xna.Framework over NVN), sound through `nn::audio` (XNB sound effects, Opus music). 64-bit; modules `main` and `sdk`.
 
 Not run on our own devices yet: the runs below are reported runs on an AYN Odin 3, with no log in our hands.

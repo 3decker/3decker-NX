@@ -1,5 +1,7 @@
 # Return of the Obra Dinn (`010032E00E6E2000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+
 Update 1.0.1 (`v65536`), Unity 2017.4.28f1 IL2CPP with FMOD, SDK 8.2.0,
 NVN. Modules `main`, `subsdk0` (NintendoSDK_movie), and `sdk`. No game-specific
 rewriter cuts or host rules.

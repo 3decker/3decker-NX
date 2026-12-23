@@ -1,4 +1,7 @@
 <!-- PEANUTS: Xenoblade Chronicles 2 (Japan), update 3.0.1 -->
+
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 # Xenoblade Chronicles 2 (Japan)
 
 ## Status

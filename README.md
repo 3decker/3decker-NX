@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 364 Switch 1 games (32-bit ones too, from 1.4.3; [88 new in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 440 Switch 1 games (32-bit ones too, from 1.4.3; [164 new in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish and Portuguese** | From 1.3.8, Settings › App › App language: Automatic, English, Español or (from 1.5.3) Português (Brasil). From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
@@ -68,7 +68,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **364 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **440 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -275,6 +275,87 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Viractal | `0100FD501F95A000` | Profile from nx2android |
 | Voxelgram | `0100082010A4E000` | Profile from nx2android |
 | Wife Quest | `010082D014B98000` | Profile from nx2android |
+
+**Also new in 1.7.1.** 76 Switch 1 games whose profile was already in this repository but which the app did not offer. Those marked "Not tested yet" have only run on a Mac or in part; the others have runs on Android reported in another app. None has been run by our team: tell us how they go with **Report this game**.
+
+| Game | Title ID | Status |
+|---|---|---|
+| 13 Sentinels: Aegis Rim (Asia) | `01008D7016438000` | Reported to run on Android |
+| 13 Sentinels: Aegis Rim (Japan) | `010045C014650000` | Not tested yet in this app |
+| 80's OVERDRIVE | `01006B1011B9E000` | Reported to run on Android |
+| Absolum | `0100A83022A22000` | Not tested yet in this app |
+| Ace Attorney Investigations Collection | `010005501E68C000` | Not tested yet in this app |
+| AI: THE SOMNIUM FILES | `010089B00D09C000` | Not tested yet in this app |
+| Atelier Ryza 2: Lost Legends & the Secret Fairy DX (Asia) | `01005E9023A14000` | Reported to run on Android |
+| Atelier Ryza: Ever Darkness & the Secret Hideout DX | `0100199023B2E000` | Not tested yet in this app |
+| Atelier Ryza: Ever Darkness & the Secret Hideout DX (Asia) | `01003B7023A12000` | Reported to run on Android |
+| Baba Is You | `01002CD00A51C000` | Not tested yet in this app |
+| Bastion | `010038600B27E000` | Not tested yet in this app |
+| Batman: Arkham City | `01003F00163CE000` | Reported to run on Android |
+| Big Brain Academy: Brain vs. Brain | `0100620012D6E000` | Not tested yet in this app |
+| Blasphemous | `0100698009C6E000` | Not tested yet in this app |
+| Blasphemous 2 | `010040801A4C8000` | Not tested yet in this app |
+| Brain Memory Training Academy | `0100F5D01DA3A000` | Not tested yet in this app |
+| Catherine: Full Body | `0100BF00112C0000` | Not tested yet in this app |
+| Celeste | `01002B30028F6000` | Reported to run on Android |
+| Contra: Operation Galuga | `0100CF401A98E000` | Reported to run on Android |
+| Cuphead | `0100A5C00D162000` | Not tested yet in this app |
+| DARK SOULS: REMASTERED | `01004AB00A260000` | Not tested yet in this app |
+| Disco Elysium - The Final Cut | `01006C5015E84000` | Reported to run on Android |
+| DOOM Eternal | `0100B1A00D8CE000` | Reported to run on Android, with Turnip only |
+| Dying Light Platinum Edition | `01008C8012920000` | Reported to run on Android |
+| FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition | `0100CE4010AAC000` | Not tested yet in this app |
+| FINAL FANTASY X/X-2 HD Remaster | `0100BC300CB48000` | Reported to run on Android |
+| Ghost Trick: Phantom Detective | `010029B018432000` | Not tested yet in this app |
+| Good Job! | `0100B0500FE4E000` | Reported to run on Android |
+| Hotline Miami | `0100D0E00E51E001` | Reported to run on Android |
+| Hotline Miami 2: Wrong Number | `0100D0E00E51E002` | Reported to run on Android |
+| Hyrule Warriors: Definitive Edition | `0100AE00096EA000` | Reported to run on Android |
+| Japanese Rural Life Adventure | `0100ECB027316000` | Reported to run on Android |
+| Mario + Rabbids® Sparks of Hope | `0100317013770000` | Not tested yet in this app |
+| Mario Party Superstars | `01006FE013472000` | Not tested yet in this app |
+| Monster Train 2 | `010051701FB46000` | Not tested yet in this app |
+| Need For Speed™ Hot Pursuit Remastered | `010029B0118E8000` | Reported to run on Android |
+| NEO: The World Ends with You | `010043B013C5C000` | Reported to run on Android |
+| NieR:Automata The End of YoRHa Edition | `010056B015FE8000` | Not tested yet in this app |
+| Paper Mario: The Origami King | `0100A3900C3E2000` | Reported to run on Android |
+| Patrick's Parabox | `0100E44016C22000` | Not tested yet in this app |
+| Persona 5 Royal (Asia) | `01004B10157F2000` | Reported to run on Android |
+| Pikmin 4 | `0100B7C00933A000` | Reported to run on Android |
+| Portal | `01007BB017812000` | Not tested yet in this app |
+| Portal 2 | `0100ABD01785C000` | Not tested yet in this app |
+| Prince of Persia: The Lost Crown | `0100210019428000` | Reported to run on Android |
+| Raging Loop | `010020400E1C2000` | Not tested yet in this app |
+| Return of the Obra Dinn | `010032E00E6E2000` | Not tested yet in this app |
+| ROMANCE OF THE THREE KINGDOMS 8 REMAKE | `0100C2A01A730000` | Not tested yet in this app |
+| Romance of the Three Kingdoms XIV with Power Up Kit (KR) | `01006C5012DCE000` | Reported to run on Android |
+| Silver Pines | `0100D5B026844000` | Not tested yet in this app |
+| Spiritfarer | `0100BD400DC52000` | Reported to run on Android |
+| SpongeBob SquarePants: Titans of the Tide | `0100A0902789A000` | Reported to run on Android |
+| Stardew Valley | `0100E65002BB8000` | Not tested yet in this app |
+| SteamWorld Dig | `01009320084A4000` | Not tested yet in this app |
+| SteamWorld Dig 2 | `0100CA9002322000` | Not tested yet in this app |
+| SteamWorld Heist II | `010089C01E9CA000` | Not tested yet in this app |
+| SteamWorld Heist: Ultimate Edition | `010016100A186000` | Not tested yet in this app |
+| Streets of Rage 4 | `0100EC9010258000` | Not tested yet in this app |
+| Subnautica | `0100429011144000` | Not tested yet in this app |
+| Subnautica: Below Zero | `010014C011146000` | Not tested yet in this app |
+| Suikoden I&II HD Remaster | `01004BD017080000` | Reported to run on Android |
+| Super Mario Party Jamboree | `0100965017338000` | Reported to run on Android |
+| Super Monkey Ball Banana Rumble | `010031F019294000` | Not tested yet in this app |
+| SUPER ROBOT WARS Y | `010063301BD50000` | Not tested yet in this app |
+| Taiko Risshiden V DX | `0100346017304000` | Not tested yet in this app |
+| Team Sonic Racing | `010092B0091D0000` | Not tested yet in this app |
+| Teenage Mutant Ninja Turtles: Shredder's Revenge | `0100BB8017F24000` | Not tested yet in this app |
+| The Great Ace Attorney Chronicles | `010036E00FB20000` | Not tested yet in this app |
+| The Stretchers | `0100AA400A238000` | Reported to run on Android |
+| The Walking Dead: The Complete First Season | `010029200B6AA000` | Reported to run on Android |
+| Tools Up! Ultimate Edition | `010075001CDAA000` | Reported to run on Android |
+| Trails in the Sky 1st Chapter (Asia) | `01001E9023920000` | Reported to run on Android |
+| Trails in the Sky 2nd Chapter (Asia) | `0100E8B028B54000` | Reported to run on Android |
+| Unicorn Overlord (Asia) | `010054B01AD92000` | Reported to run on Android |
+| Village in the Shade | `0100254027E50000` | Reported to run on Android |
+| Xenoblade Chronicles 2 (Japan) | `0100F3400332C000` | Reported to run on Android |
 
 **New in 1.5.3.** 49 more Switch 1 games. These profiles come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (a Banana Native fork, MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
 

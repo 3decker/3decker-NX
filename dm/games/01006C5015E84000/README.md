@@ -1,5 +1,7 @@
 # Disco Elysium - The Final Cut (`01006C5015E84000`)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 ZA/UM's role-playing game, on Unity 2020.3.12f1 (IL2CPP) for the Switch, SDK 11. 64-bit; modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`, and one NRO plugin it loads at run time (`Plugins/AmplifyTextureNative.nro`, Amplify Texture's virtual texturing).
 
 Not run on our own devices yet: the runs below are reported runs on an AYN Odin 3, with no log in our hands.

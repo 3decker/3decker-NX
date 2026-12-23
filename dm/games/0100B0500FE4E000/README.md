@@ -1,5 +1,7 @@
 # Good Job! (0100B0500FE4E000)
 
+> **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
+
 ## Status
 
 Switch 1 base 1.0.0 prepared and ran on Android. The tested route collected the
