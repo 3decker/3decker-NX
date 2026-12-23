@@ -38,4 +38,5 @@ shader_note	HARVESTELLA shaders (provisional profile)
 # ---- Memory maps ----
 # Unreal Engine 4 maps and gives back its virtual ranges in 64 KB steps; without this the process reached the system's limit of memory maps on another app's host
 option	DM_ALIAS_WRITABLE	Fewer memory maps	Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	restart
+# From the source profile's alias_writable, untested here: README.md
 recommend	any	option.DM_ALIAS_WRITABLE=on
