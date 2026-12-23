@@ -102,7 +102,7 @@ class Static(unittest.TestCase):
         release = gba[gba.index('static void release('):gba.index('releasePersistableUriPermission(')]
         for w in ('Prefs.of(c).getAll()', 'azahar_preferences', 'dolphin/Config/Dolphin.ini', 'cemu/settings.xml'):
             self.assertIn(w, release)
-        self.assertIn('Gba.release(c, tree);', n64)
+        self.assertIn('release(c, tree);', gba[gba.index('static void removeFolder('):])   # every console's folders go through it
         self.assertIn('Gba.SCREEN, N64.SCREEN}', read(NX / 'AllGamesPlay.java'))   # the time played counts
         self.assertIn('OtherGames.N64K.equals(k)', read(NX / 'EmuReportActivity.java'))
         self.assertIn('List<Game> out = new ArrayList<>();   // each folder has its own MAX', other)
