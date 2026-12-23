@@ -94,7 +94,7 @@ class Static(unittest.TestCase):
         self.assertIn('Nintendo_-_Nintendo_DS', read(NX / 'GameArt.java'))
         self.assertIn('OtherGames.NDS.equals(k)', read(NX / 'EmuReportActivity.java'))
         sheet = read(NX / 'ConsolesSheet.java')
-        self.assertIn('else if (OtherGames.NDS.equals(g.console)) d0++; else if (OtherGames.N3DS.equals(g.console)) t0++;', sheet)   # a DS (or N64) game is not counted as a 3DS one
+        self.assertIn('else if (OtherGames.NDS.equals(g.console)) d0++; else if (OtherGames.N64K.equals(g.console)) s0++; else if (OtherGames.N3DS.equals(g.console)) t0++;', sheet)   # a DS (or N64) game is not counted as a 3DS one
 
     def test_nintendo_ds_pins_match(self):
         readme = read(REPO / 'android/ndslib/README.md')
