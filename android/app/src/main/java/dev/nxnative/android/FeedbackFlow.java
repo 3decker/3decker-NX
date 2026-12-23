@@ -95,7 +95,8 @@ final class FeedbackFlow {
     /**
      * A Switch 2 game's report (the Switch 2 side's S2Hooks.report: its crash notice and its game page). in: title, name, version, gpu, driver and log (the run's log,
      * a file of files/s2/logs: its excerpt goes as for Switch 1, the path itself is never sent), kind=crash for the notice with its crash_* lines (straight to the
-     * preview), else the two questions first. The report says console: Switch 2
+     * preview), else the two questions first. A preparation that failed adds prepare (the step and why) and prepare_log (that step's log, for "It did not build or import");
+     * kind=build, from its card, goes straight to the preview. The report says console: Switch 2
      */
     static void switch2(Activity a, Map<String, String> in) {
         if (in == null || a == null || a.isFinishing() || a.isDestroyed()) return;
@@ -117,11 +118,16 @@ final class FeedbackFlow {
         f.put("driver", in.get("driver") == null ? "System driver" : in.get("driver"));
         if (in.get("settings") != null) f.put("settings", in.get("settings"));
         for (String k : CRASH_KEYS) if (in.get(k) != null) f.put(k, in.get(k));
+        // reports #316, #339, #389: Prepare shaders stopped at the same point for every player, and no report could carry the log of it
+        if (in.get("prepare") != null) f.put("prepare", in.get("prepare"));
+        java.io.File step = in.get("prepare_log") == null ? null : new java.io.File(in.get("prepare_log"));
+        java.io.File stepLog = step != null && step.isFile() ? step : null;
         java.io.File log = in.get("log") == null ? null : new java.io.File(in.get("log"));
         java.io.File runLog = log != null && log.isFile() ? log : null;
         String shown = name + " (Switch 2)";
         if ("crash".equals(in.get("kind"))) show(a, shown, Feedback.Kind.CRASH, 0, f, runLog);
-        else ask(a, name, true, (k, r) -> show(a, shown, k, r, f,
+        else if ("build".equals(in.get("kind"))) show(a, shown, Feedback.Kind.BUILD, 0, f, stepLog);
+        else ask(a, name, true, (k, r) -> show(a, shown, k, r, f, k == Feedback.Kind.BUILD ? stepLog :
                 k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? runLog : null));
     }
 

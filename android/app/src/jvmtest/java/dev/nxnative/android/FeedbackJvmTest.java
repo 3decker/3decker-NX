@@ -101,6 +101,22 @@ public final class FeedbackJvmTest {
                     + new java.io.File(work, "job.json").getPath() + " (resumed, it was failed), pack x\n2026-12-22 08:09:00.000 [end] done\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
             System.out.println("stepnone\t" + !Feedback.logExcerpt(gameLog).contains("logs/rewrite.log") + " " + (Feedback.stepLog(new java.io.File(bl, "0100BF500207C001.log"), 9000) == null)
                     + " " + (Feedback.stepLog(new java.io.File(bl, "0100BF500207C002.log"), 9000) == null));
+            // reports #423, #424: a packer that crashed at a step has its step's log too; #316, #339: a step's log given as it is (a Switch 2 game's)
+            java.io.File crashed = new java.io.File(bl, "0100BF500207C003.log"), own = new java.io.File(logs, "rewrite.log");
+            java.nio.file.Files.write(crashed.toPath(), run.replace("the job failed at rewrite", "the packer's process ended at rewrite and the job has not changed").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String cr = Feedback.logExcerpt(crashed), al = Feedback.logExcerpt(own, 9000);
+            System.out.println("stepcrash\t" + cr.contains("AssertionError: ('0x1f00', '0x1f04')") + " " + al.startsWith("… (the end of logs/rewrite.log") + " "
+                    + al.contains("AssertionError: ('0x1f00', '0x1f04')") + " " + !al.contains("/data/") + " " + (al.length() <= 9000));
+            crashed.delete();
+            // report #470: the importer's reason names an NCA beside words as ticket and title.keys; a line with a key's value still goes
+            java.io.File nca = new java.io.File(bl, "0100BF500207C004.log");
+            String hex = "0123456789abcdef0123456789abcdef";
+            java.nio.file.Files.write(nca.toPath(), ("import: the importer returned -1: Game.nsp: " + hex + ".nca: no ticket for its rights id (not in the file, nor in title.keys)\n"
+                    + "import: " + hex + ".cnmt.nca (wrong key?)\ntitle_kek_00 = " + hex + "\nrights " + hex + " of " + hex + ".nca\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String nl = Feedback.logExcerpt(nca);
+            System.out.println("ncaline\t" + nl.contains("<nca>: no ticket for its rights id (not in the file") + " " + nl.contains("<nca> (wrong key?)")
+                    + " " + !nl.contains("title_kek_00") + " " + !nl.contains(hex) + " " + !nl.contains("rights 0"));
+            nca.delete();
             for (java.io.File gone : new java.io.File[] {new java.io.File(logs, "rewrite.log"), summary, gameLog, new java.io.File(bl, "0100BF500207C001.log"), new java.io.File(bl, "0100BF500207C002.log")}) gone.delete();
             System.out.println("sendlog\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a\nb").endsWith(",\"log\":\"a\\nb\"}"));
             // continues an earlier report: what a player may type, and the body's "continues" only with a number
