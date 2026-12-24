@@ -1,6 +1,7 @@
 3decker-NX, a fork of Peanuts Native
 Modifications Copyright (C) 2026 3decker
-Portions from Cherry Native (https://github.com/skoghostz/cherry-native), GPL-3.0, by skoghostz
+Portions from Cherry Native (https://github.com/skoghostz/cherry-native), GPL-3.0, by skoghostz (among them the loop
+limits of compute shaders, s2/dm/gfx/vk_android/vka_spvpatch.c vka_spv_loop_guard, with nxnative's rule for barriers)
 Game profiles (dm/games) and dm/host/android/{unravel,ysx,ol2}_wide.c from Polar (https://github.com/hidayat077/Polar)
 by hidayat077 and its contributors: the profiles under the MIT notice preserved below, the three files GPL-3.0-or-later
 Game profiles (dm/games), shader-split readers and host fixes from nx2android (https://github.com/shirai91/nx2android),

@@ -70,3 +70,8 @@ uint32_t *vka_spv_rawload(const uint32_t *w, size_t nw, int mode, size_t *out_nw
 // without shaderInt64. A malloc'd copy (*out_nw words, *sites the pointers made); NULL with err empty when the module declares no Int64, NULL with the reason in err
 // when it uses a 64-bit integer for anything else
 uint32_t *vka_spv_i64_ptr(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn);
+// A compute module whose loops leave after a number of turns (vka_spvpatch.c vka_spv_loop_guard, DM_VK_LOOP_GUARD): limit = the back edges an invocation takes in a function's
+// loops without barriers, blimit = those of one run of a loop with a barrier in it. An invocation that met a limit sets bit (slot & 31) of word report_word + (slot >> 5) of the
+// storage buffer at set fb_set binding fb_binding. A malloc'd copy (*out_nw words; *loops the loops, *barrier_loops those with a barrier); NULL with err empty: nothing to do
+uint32_t *vka_spv_loop_guard(const uint32_t *w, size_t nw, uint32_t limit, uint32_t blimit, uint32_t slot, uint32_t report_word, uint32_t fb_set, uint32_t fb_binding,
+                             size_t *out_nw, int *loops, int *barrier_loops, char *err, size_t errn);

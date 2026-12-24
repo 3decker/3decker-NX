@@ -3,7 +3,7 @@ area	juego
 kind	arreglo
 status	en prueba
 tier	todas
-es	El juego dejaba sin dibujar cerca de la mitad de los objetos de la escena. Ahora la tarjeta gráfica recibe los datos de esos objetos. Todavía no se ha probado en un teléfono, así que no sabemos si la imagen ya sale completa.
-pt	O jogo deixava de desenhar cerca de metade dos objetos da cena. Agora a placa gráfica recebe os dados desses objetos. Ainda não foi testado em um telefone, então não sabemos se a imagem já aparece completa.
-en	The game left about half of the scene's objects undrawn. The graphics chip now gets the data of those objects. Not tried on a phone yet, so we do not know whether the picture is complete.
-source	vka_mem.c vka_buffer_range, hle_nvn.c shp_bind
+es	El juego dejaba sin dibujar cerca de la mitad de los objetos de la escena. Ahora la tarjeta gráfica recibe la forma de esos objetos. Además, los cálculos que en este juego podían no terminar nunca y congelarlo al cargar tienen ahora un límite. Todavía no se ha probado en un teléfono, así que no sabemos si la imagen ya sale completa ni si deja de congelarse.
+pt	O jogo deixava de desenhar cerca de metade dos objetos da cena. Agora a placa gráfica recebe a forma desses objetos. Além disso, os cálculos que neste jogo podiam nunca terminar e travá-lo ao carregar agora têm um limite. Ainda não foi testado em um telefone, então não sabemos se a imagem já aparece completa nem se ele deixa de travar.
+en	The game left about half of the scene's objects undrawn. The graphics chip now gets the shape of those objects. Also, the calculations that in this game could go on forever and freeze it while loading now have a limit. Not tried on a phone yet, so we do not know whether the picture is complete or the freeze is gone.
+source	vka_mem.c vka_buffer_range, hle_nvn.c shp_bind, vka_spvpatch.c vka_spv_loop_guard

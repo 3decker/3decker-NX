@@ -683,6 +683,40 @@ int main(void) {
         x = vka_spv_warp_shared(SPV_TRI_VERT, n, &xn, &sites, err, sizeof err);
         CHECK(!x && !err[0], "the selftest vertex shader has no Workgroup memory: nothing to do (%s)", err); free(x);
     }
+    {   // vka_spv_loop_guard (DM_VK_LOOP_GUARD): a loop that never ends (its condition is true) leaves through its merge block, with a report bit set at the return; the same with
+        // a barrier in its body, which gets a counter of its own; nothing for a module without loops or not of a compute shader. Hand-assembled (SPIR-V 1.3)
+        static const uint32_t LG_HEAD[] = {
+            0x07230203, 0x00010300, 0x00000000, 0x00000020, 0x00000000, 0x00020011, 0x00000001, 0x0003000e, 0x00000000, 0x00000001, 0x0005000f, 0x00000005,
+            0x0000000b, 0x6e69616d, 0x00000000, 0x00060010, 0x0000000b, 0x00000011, 0x00000020, 0x00000001, 0x00000001, 0x00030047, 0x00000006, 0x00000000,
+            0x00020013, 0x00000001, 0x00030021, 0x00000002, 0x00000001, 0x00040015, 0x00000003, 0x00000020, 0x00000000, 0x00020014, 0x00000015, 0x0004002b,
+            0x00000003, 0x00000006, 0x00000004, 0x0004002b, 0x00000003, 0x00000017, 0x00000002, 0x0004002b, 0x00000003, 0x00000018, 0x00000108, 0x00030029,
+            0x00000015, 0x00000016, 0x00050036, 0x00000001, 0x0000000b, 0x00000000, 0x00000002, 0x000200f8, 0x0000000c};
+        static const uint32_t LG_LOOP[] = {0x000200f9, 0x00000011, 0x000200f8, 0x00000011, 0x000400f6, 0x00000013, 0x00000012, 0x00000000, 0x000200f9, 0x00000014, 0x000200f8, 0x00000014};
+        static const uint32_t LG_BAR[] = {0x000400e0, 0x00000017, 0x00000017, 0x00000018};
+        static const uint32_t LG_BACK[3][6] = {{0x000200f9, 0x00000012, 0x000200f8, 0x00000012, 0x000200f9, 0x00000011}, {0x000200f9, 0x00000012, 0x000200f8, 0x00000012}, {0x000200f9, 0x00000012, 0x000200f8, 0x00000012}};
+        static const uint32_t LG_COND[2][4] = {{0x000400fa, 0x00000016, 0x00000011, 0x00000013}, {0x000400fa, 0x00000016, 0x00000013, 0x00000011}};
+        static const uint32_t LG_TAIL[] = {0x000200f8, 0x00000013, 0x000100fd, 0x00010038}, LG_NOLOOP[] = {0x000100fd, 0x00010038};
+        for (int kind = 0; kind < 7; kind++) {   // bits: the back edge's form 0..2 (always, taken when true, taken when false), + 3 with a barrier; 6 no loop
+            uint32_t m[160]; size_t mn = 0; int form = kind % 3, barrier = kind >= 3 && kind < 6;
+#define LG_ADD(a, n) do { memcpy(m + mn, (a), (n) * 4); mn += (n); } while (0)
+            LG_ADD(LG_HEAD, sizeof LG_HEAD / 4);
+            if (kind == 6) LG_ADD(LG_NOLOOP, 2);
+            else { LG_ADD(LG_LOOP, sizeof LG_LOOP / 4); if (barrier) LG_ADD(LG_BAR, 4); LG_ADD(LG_BACK[form], form ? 4 : 6); if (form) LG_ADD(LG_COND[form - 1], 4); LG_ADD(LG_TAIL, 4); }
+#undef LG_ADD
+            size_t xn = 0; int loops = -1, bl = -1; uint32_t *x = vka_spv_loop_guard(m, mn, 1000, 100, 37, 32736, 2, 0, &xn, &loops, &bl, err, sizeof err);
+            if (kind == 6) { CHECK(!x && !err[0] && !loops, "no loop: nothing to do (%s)", err); free(x); continue; }
+            CHECK(x && loops == 1 && bl == barrier, "loop kind %d: %d loops, %d with a barrier (%s)", kind, loops, bl, err);
+            if (!x) continue;
+            CHECK(count_op(x, xn, 241) == 1 && count_op(x, xn, 176) == 1, "one report at the return, one compare at the back edge");
+            CHECK(count_op(x, xn, 59) == (barrier ? 4 : 3), "the buffer, the function's two counters and the barrier loop's own (%d)", count_op(x, xn, 59));
+            int bit = 0, word = 0, lim = 0; for (size_t i = 5; i < xn; i += x[i] >> 16) if ((x[i] & 0xffff) == 43) { bit |= x[i + 3] == 1u << 5; word |= x[i + 3] == 32737; lim |= x[i + 3] == 1000; }
+            CHECK(bit && word && lim, "slot 37 is bit 5 of the second word");
+            if (val) CHECK(validate(x, xn, "loop guard"), "valid SPIR-V");
+            free(x);
+        }
+        size_t xn = 0; int loops, bl; uint32_t *x = vka_spv_loop_guard(SPV_TRI_VERT, n, 1000, 100, 0, 32736, 2, 0, &xn, &loops, &bl, err, sizeof err);
+        CHECK(!x && !err[0], "a vertex shader: nothing to do (%s)", err); free(x);
+    }
     printf("t_android_spvpatch: %s%s\n", g_fail ? "FAILED" : "ok", val ? "" : " (no spirv-val: structure only)");
     return g_fail != 0;
 }

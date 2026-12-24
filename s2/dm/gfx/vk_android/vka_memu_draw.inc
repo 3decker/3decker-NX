@@ -143,8 +143,8 @@ static void occ_add(const vka_dstate *d, memu_ent *E) {
     int bb = -1;   // (the bank's set 0 binding differs by module: 9 in the turf prepass mesh 65a079a2, 12 in its colour mesh eb021183)
     for (unsigned j = 0; j < E->mcs->e->bind_count; j++) if (E->mcs->b[j].kind == DMSH_VK_KIND_CBUF && E->mcs->b[j].reg == OCC_BANK - 3) bb = E->mcs->b[j].binding;
     for (int i = 0; i < n; i++) if (bb >= 0 && r[i].binding == bb && r[i].what == VKA_R_BUF) bank = &r[i];
-    if (!bank || (bank->size && bank->size < (OCC_ROW_B + 1) * 16) || !vka_indirect_range(bank->addr + OCC_ROW_A * 16, 64, &E->obuf[0], &E->ooff[0])
-        || !vka_indirect_range(bank->addr + OCC_ROW_B * 16, 16, &E->obuf[1], &E->ooff[1])) {
+    if (!bank || (bank->size && bank->size < (OCC_ROW_B + 1) * 16) || !vka_small_range(bank->addr + OCC_ROW_A * 16, 64, &E->obuf[0], &E->ooff[0])
+        || !vka_small_range(bank->addr + OCC_ROW_B * 16, 16, &E->obuf[1], &E->ooff[1])) {
         VRED_ONCE("mesh occlusion: mesh shader %016llx has no bank c%d with row %d in placed guest RAM (%s): the cells of its draws are all kept", (unsigned long long)E->ms->key, OCC_BANK, OCC_ROW_B,
                   n < 0 ? why : !bank ? "no such binding" : "too short or not placed");
         return;
@@ -358,7 +358,7 @@ int vka_memu_batch(int phase, const vka_dstate *d, const p_draw *dw, const uint8
         r[VKA_MEMU_R_MAXG] = V.cs_groups < 65535 ? V.cs_groups : 65535;
         if (dw->ind) {   // {count, first}, as the GPU holds it now
             VkBuffer b; VkDeviceSize o;
-            if (!vka_indirect_range(dw->ind, 8, &b, &o) || (o & 3)) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 4) VRED("indirect mesh draw record at %#llx not in placed guest RAM: skipped", (unsigned long long)dw->ind); return 1; }
+            if (!vka_small_range(dw->ind, 8, &b, &o) || (o & 3)) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 4) VRED("indirect mesh draw record at %#llx not in placed guest RAM: skipped", (unsigned long long)dw->ind); return 1; }
             VkBufferCopy c = {o, MB.rec.off + ((VkDeviceSize)E->rec * VKA_MEMU_REC_WORDS + VKA_MEMU_R_COUNT) * 4, 8}; vk.vkCmdCopyBuffer(g_cb, b, MB.rec.buf, 1, &c);
         } else { r[VKA_MEMU_R_COUNT] = dw->count > 0 ? (uint32_t)dw->count : 0; r[VKA_MEMU_R_FIRST] = dw->first > 0 ? (uint32_t)dw->first : 0; }
         MB.writes |= writes;

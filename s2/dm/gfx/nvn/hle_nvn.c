@@ -580,13 +580,16 @@ _Atomic uintptr_t nvn_vp_lo = UINTPTR_MAX, nvn_vp_hi;
 static void sparse_buffer_need(uint64_t, uint64_t); static void sparse_late_place(void);
 // A buffer made in a sparse pool: what is mapped behind it gets memory the GPU sees, now or when it is mapped, as a buffer in any other pool does (shaders may load its address
 // from memory, which no command names). Not in a pool whose first mapping has yet to say whether it is one (MapVirtual)
-static inline void vpool_buffer(const pool_t *o, uint64_t a, uint64_t n) { if (o->vp && o->vmode == 2 && n && n <= 256ull << 20) sparse_buffer_need(a, n); }
+enum { VP_VTX = 1, VP_UBO = 2 | 4, VP_PLACE = 128 };   // vka.h VKA_VP_*, DM_VK_VPOOL's bits
+extern _Atomic int vka_vp_bits; extern int vka_vp_bits_init(void);
+static inline int vp_on(int use) { int b = atomic_load_explicit(&vka_vp_bits, memory_order_relaxed); return ((b < 0 ? vka_vp_bits_init() : b) & use) != 0; }
+static inline void vpool_buffer(const pool_t *o, uint64_t a, uint64_t n) { if (o->vp && vp_on(VP_PLACE) && o->vmode == 2 && n && n <= 256ull << 20) sparse_buffer_need(a, n); }
 #endif
 static inline void shp_bind(int k, uint64_t a, uint64_t n) {
     if (!a) return;
     if (__builtin_expect(atomic_load_explicit(&g_shp_n, memory_order_relaxed) != 0, 0)) shp_bind_slow(k, a, n);
 #ifdef __ANDROID__
-    if ((k == SHK_SSBO || k == SHK_IND || k == SHK_VBUF || k == SHK_IBUF || k == SHK_UBO || ((k == SHK_COPY || k == SHK_CLEAR || k == SHK_UPDATE) && n)) &&
+    if ((k == SHK_SSBO || k == SHK_IND || ((k == SHK_VBUF || k == SHK_IBUF) && vp_on(VP_VTX)) || (k == SHK_UBO && vp_on(VP_UBO)) || ((k == SHK_COPY || k == SHK_CLEAR || k == SHK_UPDATE) && n)) &&
         a >= atomic_load_explicit(&nvn_vp_lo, memory_order_relaxed) && a < atomic_load_explicit(&nvn_vp_hi, memory_order_relaxed))
         sparse_buffer_need(a, n);
 #endif
@@ -3052,7 +3055,7 @@ static int vpool_map(struct vpool *v, const map_req *r) {   // caller holds g_vp
     }
     uintptr_t from = (uintptr_t)ph->mem + (uintptr_t)r->poff;
 #if !PLAT_APPLE
-    (void)from; { static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("[nvn] virtual pool %p: the CPU cannot read its addresses on Android; the GPU resolves them through the page table (textures, and every kind of buffer: vka_mem.c)", (const void *)v->pool); }
+    (void)from; { static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("[nvn] virtual pool %p: the CPU cannot read its addresses on Android; the GPU resolves them through the page table (textures, copies, and the buffers of DM_VK_VPOOL=%d: vka.h VKA_VP_*)", (const void *)v->pool, atomic_load(&vka_vp_bits) < 0 ? vka_vp_bits_init() : atomic_load(&vka_vp_bits)); }
     return 1;
 #else
     vm_prot_t cur, max;

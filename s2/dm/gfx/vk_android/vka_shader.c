@@ -623,6 +623,52 @@ static void warp_shared(uint64_t key, uint32_t **w, size_t *nb) {
     static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("shader %016llx: %d subgroup memory barriers before shared loads (profile warp_shared_order / DM_VK_WARP_SHARED)", (unsigned long long)key, sites);
     free(*w); *w = o; *nb = on * 4;
 }
+// DM_VK_LOOP_GUARD (restart; default 1): compute shaders whose loops leave after a number of turns (vka_spv_loop_guard), so one that never ends costs its result and not the
+// device; the log names each shader that met its limit (vka_tex_guard_poll). 1: only the shaders listed here, each for its game; 0: none; 2: every compute shader of any game
+// (a diagnostic: finds which one does not end). The list is a workaround: what keeps those loops from ending is open. The modules are changed as they are loaded: the library
+// and its version stay
+enum { GUARD_LOOPS = 1 << 18, GUARD_BARRIER_LOOPS = 1 << 14 };   // the back edges of a call (nxnative's budget); of one run of a loop with a barrier in it
+static const struct { uint64_t program, key; } g_guarded[] = {
+    // PRAGMATA. Its GPU culling: work queues in a buffer whose lanes go on until a shared count of open entries is 0 (nxnative's issue 2664 has the same shaders)
+    {0x0400C76024710000ull, 0x12a52b683eec95c1ull}, {0x0400C76024710000ull, 0x251426e9d44fd558ull}, {0x0400C76024710000ull, 0x8c48c7ffd257c63dull}, {0x0400C76024710000ull, 0xa39d5e8748386deaull},
+    // and its walk of a tree of boxes by skip links, which goes round for ever where a link does not point past its own node
+    {0x0400C76024710000ull, 0x33a2d21b25f43392ull}};
+enum { GUARDED = sizeof g_guarded / sizeof *g_guarded };
+static uint64_t g_guard_keys[VKA_GUARD_WORDS * 32]; static _Atomic uint32_t g_guard_n; static pthread_mutex_t g_guard_mu = PTHREAD_MUTEX_INITIALIZER;   // (mode 2's shaders by bit)
+static int guard_mode(void) {
+    static _Atomic int v = -1; int m = atomic_load_explicit(&v, memory_order_relaxed); if (m >= 0) return m;
+    m = VKA_ENV("DM_VK_LOOP_GUARD", 1); if (m < 0 || m > 2) m = 1;
+    int listed = 0; for (int i = 0; i < GUARDED; i++) listed += g_guarded[i].program == (uint64_t)DM_GAME_PROGRAM_ID;
+    if (m == 1 && !listed) m = 0;
+    if (m && !vka_tex_pfb_flags()) { VRED("loop limits: off, the buffer they report through is not there (DM_VK_POOL_FB=0, or the device cannot have it)"); m = 0; }
+    int was = -1;
+    if (atomic_compare_exchange_strong(&v, &was, m) && m) { if (m == 2) VLOG("loop limits: every compute shader (DM_VK_LOOP_GUARD=2, a diagnostic)"); else VLOG("loop limits: %d compute shaders of this game (DM_VK_LOOP_GUARD=0: off)", listed); }
+    return atomic_load(&v);
+}
+static int guard_listed(uint64_t key) { for (int i = 0; i < GUARDED; i++) if (g_guarded[i].key == key && g_guarded[i].program == (uint64_t)DM_GAME_PROGRAM_ID) return i; return -1; }
+int vka_guard_any(void) { return guard_mode() != 0; }
+int vka_guard_on(uint64_t key) { int m = guard_mode(); return m == 2 || (m && guard_listed(key) >= 0); }
+uint64_t vka_guard_key(uint32_t slot) {
+    int m = guard_mode();
+    return m == 1 ? slot < GUARDED ? g_guarded[slot].key : 0 : m && slot < atomic_load_explicit(&g_guard_n, memory_order_acquire) ? g_guard_keys[slot] : 0;
+}
+static void loop_guard(uint64_t key, uint32_t **w, size_t *nb) {
+    int m = guard_mode(), at; if (!m || (m == 1 && guard_listed(key) < 0)) return;
+    if (m == 1) at = guard_listed(key);   // (the same bit in every run: the driver's pipeline cache knows the module again)
+    else {
+        pthread_mutex_lock(&g_guard_mu);
+        uint32_t n = atomic_load(&g_guard_n), i = 0; while (i < n && g_guard_keys[i] != key) i++;
+        if (i == n && n < VKA_GUARD_WORDS * 32) { g_guard_keys[n] = key; atomic_store_explicit(&g_guard_n, n + 1, memory_order_release); }
+        pthread_mutex_unlock(&g_guard_mu);
+        if (i == VKA_GUARD_WORDS * 32) { VRED_ONCE("loop limits: more than %d compute shaders: the rest have none", VKA_GUARD_WORDS * 32); return; }
+        at = (int)i;
+    }
+    size_t on = 0; int loops, bl; char e[200] = ""; static _Atomic int k;
+    uint32_t *o = vka_spv_loop_guard(*w, *nb / 4, GUARD_LOOPS, GUARD_BARRIER_LOOPS, (uint32_t)at, VKA_GUARD_WORD, VKA_POOL_FB_SET, VKA_POOL_FB_BINDING, &on, &loops, &bl, e, sizeof e);
+    if (!o) { if (e[0] && atomic_fetch_add(&k, 1) < 24) VRED("compute shader %016llx: its loops have no limit: %s", (unsigned long long)key, e); return; }
+    if (atomic_fetch_add(&k, 1) < 24) VLOG("compute shader %016llx: limits on its %d loops, %d of them with barriers (DM_VK_LOOP_GUARD)", (unsigned long long)key, loops, bl);
+    free(*w); *w = o; *nb = on * 4;
+}
 // A library module's words. With the mesh draws drawn through compute (V.memu, vka_memu.c), a pixel shader of per-primitive inputs is only ever drawn behind the generated
 // vertex shader: every module of it is made from its words with those inputs flat (vka_memu_fs_flat), so the variants and retypes made from them are too. A pixel shader the
 // profile names in fs_nan_zero has its colour outputs made finite here for the same reason (fs_nan_zero)
@@ -640,6 +686,7 @@ static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dms
     }
     if (w && e && e->stage == DMSH_VK_STAGE_FS && fs_nan_zero_key(e->key)) fs_nan_zero(e->key, &w, nb);
     if (w && warp_shared_on()) warp_shared(e ? e->key : 0, &w, nb);
+    if (w && e && e->stage == DMSH_VK_STAGE_CS) loop_guard(e->key, &w, nb);
     if (w && V.memu && e && e->stage == DMSH_VK_STAGE_FS && (e->flags & DMSH_VK_F_MESH_PRIM)) {
         size_t on = 0; char e2[160]; uint32_t *o = vka_memu_fs_flat(w, *nb / 4, &on, e2, sizeof e2);
         if (o) { free(w); w = o; *nb = on * 4; }
@@ -1379,7 +1426,7 @@ void mtl_prog_prefetch(const prog_t *p) {
 
 static int mem_read(uint64_t addr, void *out, size_t n) {
     if (vka_addr(addr, n, NULL, NULL, NULL)) { memcpy(out, (const void *)(uintptr_t)addr, n); return 1; }
-    return vka_vp_maybe(addr) ? vka_vp_read(addr, out, n) : !plat_mem_read(addr, out, n);
+    return vka_vp_maybe(addr) && vka_vp_on(VKA_VP_CPU) ? vka_vp_read(addr, out, n) : !plat_mem_read(addr, out, n);
 }
 // Whether the program's stage with this shader key is a passthrough geometry shader: SPH word 0 type 4 (geometry) with bit 24 set, read as miss_stage reads it (an NVN2
 // capture's code as is; Maxwell code after its 0x30-byte prefix and 0x12345678 magic). 1 yes, 0 no, -1 the stage or its header cannot be read (vka_tf_prepare)

@@ -776,6 +776,7 @@ void vka_visibility_setup(unsigned mode) {
     atomic_store(&g_wait_mode, mode);
     crash_set_gpu_dump(visibility_dump);
 }
+uint32_t vka_rp_part(void) { return g_slot_parts[(g_slot_i - 1) % NSLOT]; }   // the part of the submission being recorded (vka_draw.c hd_put)
 void vka_exec_hang_report(uint64_t fence) {
     visibility_dump();
     vka_compute_report_log();
@@ -801,7 +802,8 @@ void vka_exec_hang_report(uint64_t fence) {
     if (g_slot_ts[k]) VRED("GPU hang: the submission being recorded (frame %llu) had handed %u parts to the queue, %u of them seen finished", (unsigned long long)g_slot_frame[k],
                            g_slot_parts[k] - 1, g_part_seen);
     vka_qtrace_dump();   // the scheduler's and the submissions' last events (vka_worker.c, DM_VK_QS_TRACE)
-    void vka_hang_disp_dump(uint64_t f); vka_hang_disp_dump(fence);   // the dispatches of the first unfinished submission (vka_draw.c, DM_VK_HANG_DISP)
+    void vka_hang_disp_dump(uint64_t f); vka_hang_disp_dump(fence);   // the dispatches and draws from the first unfinished submission on (vka_draw.c, DM_VK_HANG_DISP)
+    vka_tex_guard_poll();
     void vka_crumbs_dump(void); vka_crumbs_dump();   // how far the GPU got (DM_VK_CRUMBS)
 }
 
@@ -1708,7 +1710,7 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
         if (!vka_scratch(wb * rows * (size_t)nz, al * 16, &s)) return;
         for (int z = 0; z < nz; z++) for (size_t y = 0; y < rows; y++) memcpy(s.ptr + (z * rows + y) * wb, k->data + z * ki + y * kr, wb);
         b = s.buf; o = s.off; row = wb; img = wb * rows;
-    } else if (vka_buffer_range(c->src, span, 0, &b, &o, NULL, NULL) < span) { static _Atomic int nr; if (atomic_fetch_add(&nr, 1) < 8) VRED("%s at %#llx (%llu bytes) is not in placed guest RAM", to_tex ? "buffer → texture copy source" : "texture → buffer copy destination", (unsigned long long)c->src, (unsigned long long)span); return; }
+    } else if (vka_buffer_range(c->src, span, VKA_VP_TEX, 0, &b, &o, NULL, NULL) < span) { static _Atomic int nr; if (atomic_fetch_add(&nr, 1) < 8) VRED("%s at %#llx (%llu bytes) is not in placed guest RAM", to_tex ? "buffer → texture copy source" : "texture → buffer copy destination", (unsigned long long)c->src, (unsigned long long)span); return; }
     int bounce = o % al != 0 || (img % row) != 0;   // Vulkan wants block-aligned offsets and layers a whole number of rows apart
     if (bounce) {
         size_t wb = (size_t)((c->r.width + f->bw - 1) / f->bw) * f->bpb;
@@ -1726,7 +1728,7 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
         im->block_wrote = 1; if (im->block_writer) vka_block_store(g_cb, im, lv, rg[0].imageSubresource.baseArrayLayer, (uint32_t)n,
                                               (VkRect2D){{c->r.xoffset, c->r.yoffset}, {c->r.width, c->r.height}});
     } else {
-        vka_tex_gw_opaque(c->src, span); if (vka_vp_maybe(c->src)) vka_buffer_written(c->src, span);
+        vka_tex_gw_opaque(c->src, span); if (vka_vp_maybe(c->src) && vka_vp_on(VKA_VP_TEX)) vka_buffer_written(c->src, span);
         vka_img_read(im);
         vk.vkCmdCopyImageToBuffer(g_cb, im->img, VK_IMAGE_LAYOUT_GENERAL, bounce ? s.buf : b, (uint32_t)n, rg);
         if (dsm) ds_merge(im, rg, n, bounce ? s.buf : b, bounce ? s.off : o, row, img);
@@ -2122,7 +2124,7 @@ static int rc_known(uint64_t a, uint64_t *v) {   // a counter at a: 1 = known (*
         if (e->kind == RCK_CONST) return 0;
         if (!rc_sub_done(e->sub)) { if (e->kind != RCK_TS) return 0; *v = 0; return 1; }
     }
-    if (vka_vp_maybe(a)) return vka_vp_read(a, v, 8);
+    if (vka_vp_maybe(a) && vka_vp_on(VKA_VP_CPU)) return vka_vp_read(a, v, 8);
     if (!vka_addr(a, 8, NULL, NULL, NULL)) return 0;
     memcpy(v, (const void *)(uintptr_t)a, 8); return 1;
 }

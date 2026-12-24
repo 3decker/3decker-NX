@@ -309,7 +309,11 @@ int vka_mem_release(uintptr_t lo, uintptr_t hi);    // the host gives [lo, hi) b
 uint64_t vka_buffer_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical);   // GPU buffers only, through sparse mappings
 // The same for an operand that must be one range: physical memory in several pieces is shown through a sparse buffer (vka_mem.c "GPU buffers in a virtual pool"). *whole: 0 = mapped
 // bytes past the ones returned are missing. soft: len is a guess at how far the operand goes; pages of it the GPU has no memory for are no failure
-uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int soft, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical, int *whole);
+// use: which operand asks (VKA_VP_*, one bit): with its bit off in DM_VK_VPOOL the lookup is the one it had before virtual pools were resolved for it
+enum { VKA_VP_VTX = 1, VKA_VP_UBO = 2, VKA_VP_CS_UBO = 4, VKA_VP_SSBO = 8, VKA_VP_CS_SSBO = 16, VKA_VP_TEX = 32, VKA_VP_RAW = 64, VKA_VP_PLACE = 128, VKA_VP_CPU = 256, VKA_VP_ALL = 511 };
+extern _Atomic int vka_vp_bits; int vka_vp_bits_init(void);   // vka_mem.c: DM_VK_VPOOL, 0 with DM_VK_VWIN=0
+static inline int vka_vp_on(int use) { int b = atomic_load_explicit(&vka_vp_bits, memory_order_relaxed); return ((b < 0 ? vka_vp_bits_init() : b) & use) != 0; }
+uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical, int *whole);
 extern _Atomic uintptr_t nvn_vp_lo, nvn_vp_hi;      // hle_nvn.c: every virtual pool's reserved range lies between them (lo > hi: the game has none)
 static inline int vka_vp_maybe(uint64_t a) { return a >= atomic_load_explicit(&nvn_vp_lo, memory_order_relaxed) && a < atomic_load_explicit(&nvn_vp_hi, memory_order_relaxed); }
 uint64_t vka_map_gen(void);                         // changes with the placed segments and with the virtual pools' mappings: a translated address holds while it stands
@@ -317,6 +321,9 @@ void vka_buffer_written(uint64_t addr, uint64_t n);  // the GPU writes there, a 
 int vka_vp_read(uint64_t addr, void *out, uint64_t n);   // guest bytes as the CPU sees them, virtual pool addresses included; 0 = not all readable
 static inline int vka_indirect_range(uint64_t addr, uint64_t size, VkBuffer *b, VkDeviceSize *o) {
     return size && vka_buffer_run(addr, size, b, o, NULL) == size;
+}
+static inline int vka_small_range(uint64_t addr, uint64_t size, VkBuffer *b, VkDeviceSize *o) {   // the same where virtual pools were not resolved before (VKA_VP_CPU)
+    return vka_vp_on(VKA_VP_CPU) ? vka_indirect_range(addr, size, b, o) : vka_addr(addr, size, b, o, NULL);
 }
 uint64_t vka_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off);   // bytes from addr (at most len) in the segment that holds addr, 0 = none
 extern _Atomic uint32_t vka_seg_gen;   // vka_mem.c: bumped when a segment's buffer is destroyed (views over segment buffers are made again)
@@ -502,6 +509,11 @@ void vka_tex_writeback(VkCommandBuffer cb, uint64_t fence);   // mtl_sub_commit,
 // is never written (docs/reference/rendering.md "Texture pool reads report nothing on Qualcomm's driver")
 #define VKA_POOL_FB_SET 2
 #define VKA_POOL_FB_BINDING 0
+enum { VKA_GUARD_WORDS = 32, VKA_GUARD_WORD = (1 << 15) - VKA_GUARD_WORDS };   // the bitmap's last words: a bit a compute shader whose loops met their limit (DM_VK_LOOP_GUARD)
+int vka_guard_on(uint64_t key);               // vka_shader.c: the shader's loops have limits, its dispatch binds the bitmap's set
+uint64_t vka_guard_key(uint32_t slot);        // the shader of a bit, 0 = none
+int vka_guard_any(void);                      // some shader has limits
+void vka_tex_guard_poll(void);                // vka_tex.c: names in the log the shaders whose bit came up
 VkDescriptorSetLayout vka_pfb_layout(void);   // the bitmap's set layout (set VKA_POOL_FB_SET of every pipeline layout), VK_NULL_HANDLE when pool reads are not reported
 VkDescriptorSet vka_pfb_set(void);            // the bitmap's set, bound with the pool's set (vka_draw.c sets_push)
 unsigned vka_tex_pfb_flags(void);              // 0: off; else the VKA_PFB_* flags of vka_spv_pool_fb for every module made (vka_shader.c's vkCreateShaderModule hook)

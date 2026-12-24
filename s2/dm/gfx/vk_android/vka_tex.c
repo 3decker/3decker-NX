@@ -4773,7 +4773,7 @@ int vka_tex_pfb_capture(VkCommandBuffer cb, uint64_t fence, int tag) {
     // reading no IDs has another cause, docs/reference/rendering.md "Texture pool reads report nothing on Qualcomm's driver")
     VkMemoryBarrier bm = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT, .dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT};
     vk.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 1, &bm, 0, NULL, 0, NULL);
-    vk.vkCmdFillBuffer(cb, g_pfb_map.buf, g_pfb_map.off, PFB_BYTES, 0);
+    vk.vkCmdFillBuffer(cb, g_pfb_map.buf, g_pfb_map.off, vka_guard_any() ? VKA_GUARD_WORD * 4 : PFB_BYTES, 0);   // (the loop limits' bits stay)
     VkMemoryBarrier b1 = {VK_STRUCTURE_TYPE_MEMORY_BARRIER, .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT, .dstAccessMask = VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_HOST_READ_BIT};
     vk.vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT | VK_PIPELINE_STAGE_HOST_BIT, 0, 1, &b1, 0, NULL, 0, NULL);
     return 1;
@@ -4808,8 +4808,19 @@ static void pfb_hit(int id, uint64_t frame, uint64_t fence, uint64_t read_frame,
 // spike. With it on, the prepare waits (at most the hang time) for the oldest readback still out instead of only taking those already done, so the image is made about one
 // submission after its first pool read. Off by default: the wait stalls the recording thread, on frames that are already long, and it has not been measured on a device
 // (after nx2android's Vulkan backend)
+void vka_tex_guard_poll(void) {   // read in place: the bits are only ever set, and the buffer is the host's to see
+    static _Atomic uint32_t seen[VKA_GUARD_WORDS];
+    if (!vka_guard_any() || atomic_load(&g_pfb) <= 0) return;
+    const volatile uint32_t *w = (const volatile uint32_t *)g_pfb_map.ptr + VKA_GUARD_WORD;
+    for (uint32_t i = 0; i < VKA_GUARD_WORDS; i++) {
+        uint32_t x = w[i]; x &= ~atomic_fetch_or(&seen[i], x);
+        for (; x; x &= x - 1) { uint64_t k = vka_guard_key(i * 32 + (uint32_t)__builtin_ctz(x));
+            if (k) VRED("loop limit met: compute shader %016llx had a loop that did not end and was cut short, so its result is incomplete (seen at frame %llu; said once a shader; DM_VK_LOOP_GUARD)", (unsigned long long)k, (unsigned long long)vka_frame()); }
+    }
+}
 static void pfb_consume_locked(void) {
     if (atomic_load(&g_pfb) <= 0) return;
+    vka_tex_guard_poll();
     if (VKA_ENV("DM_VK_POOL_EAGER", 0)) {
         uint64_t oldest = UINT64_MAX;
         for (int k = 0; k < PFB_RING; k++) if (g_pfb_r[k].busy && g_pfb_r[k].fence < oldest) oldest = g_pfb_r[k].fence;

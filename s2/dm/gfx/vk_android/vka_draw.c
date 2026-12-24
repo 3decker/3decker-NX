@@ -1081,7 +1081,7 @@ static void key_topology(vka_gkey *k, VkPrimitiveTopology t, const vka_dstate *d
 
 // ---------- Guest memory as descriptors ----------
 static int cpu_read(uint64_t addr, void *out, size_t n) {   // guest bytes as the CPU sees them now, overlaid with any inline updates deferred in the open pass
-    int ok = vka_addr(addr, n, NULL, NULL, NULL) ? (memcpy(out, (const void *)(uintptr_t)addr, n), 1) : vka_vp_maybe(addr) ? vka_vp_read(addr, out, n) : !plat_mem_read(addr, out, n);
+    int ok = vka_addr(addr, n, NULL, NULL, NULL) ? (memcpy(out, (const void *)(uintptr_t)addr, n), 1) : vka_vp_maybe(addr) && vka_vp_on(VKA_VP_CPU) ? vka_vp_read(addr, out, n) : !plat_mem_read(addr, out, n);
     if (ok && UB.n) ub_apply(addr, out, n);
     return ok;
 }
@@ -1174,10 +1174,10 @@ static int texstats_handles(uint64_t fs, const vka_res *r, int n, vka_img **ims,
 }
 int vka_mesh_on(void) { return V.mesh && !V.memu; }
 // A uniform buffer: bound in place when Vulkan's offset alignment allows (and no inline update is deferred over it in the open pass), else a scratch copy
-static int ubo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
+static int ubo_desc(uint64_t addr, uint64_t size, int cs, VkDescriptorBufferInfo *bi) {   // cs: a compute stage's
     if (!size || size > V.ub_range) size = size ? V.ub_range : 65536 < V.ub_range ? 65536 : V.ub_range;
     VkBuffer b; VkDeviceSize o;
-    uint64_t run = vka_buffer_range(addr, size, 0, &b, &o, NULL, NULL);
+    uint64_t run = vka_buffer_range(addr, size, cs ? VKA_VP_CS_UBO : VKA_VP_UBO, 0, &b, &o, NULL, NULL);
     if (UB.n && vka_ub_overlaps(addr, run ? run : size)) {
         uint64_t sz = run && run < size ? run : size;
         if (V.ub_shadows) {
@@ -1450,51 +1450,87 @@ static void ssbo_miss(uint64_t key, int st, const vka_res *r) {
          (unsigned long long)r->addr, (unsigned long long)r->size, r->flags & DMSH_VK_BF_RW ? " (written)" : "",
          why == 0 ? "in no virtual pool" : why == 1 ? "in a virtual pool, page not mapped" : "in a virtual pool, mapped", (unsigned long long)p);
 }
-// DM_VK_HANG_DISP=1 (diagnostic, restart, default 0): the last compute dispatches as they were recorded, kept on the CPU only (the GPU's work and timing stay as they are): shader,
-// groups, and each buffer binding that got no memory. After a GPU hang those of the first unfinished submission are printed (vka_exec_hang_report). An unbound buffer reads 0 and
-// drops writes (a null descriptor), so a loop that ends at a value the buffer should hold never ends. DM_VK_CRUMBS=2 says which of them the GPU stopped in
-enum { HD_N = 4096, HD_MISS = 6 };
-typedef struct { uint64_t fence, key, ind; int x, y, z; uint8_t nmiss, nbuf, raw; struct { uint64_t addr, size; uint16_t binding; uint8_t what, why, rw; } m[HD_MISS]; } hd_rec;
-static hd_rec *g_hd, g_hdc; static uint32_t g_hd_n;
+// DM_VK_HANG_DISP=1 (diagnostic, restart, default 0): the last compute dispatches and draws as they were recorded, kept on the CPU only (the GPU's work and timing stay as they
+// are): submission, part, shader, groups, and each buffer binding of a dispatch that got no memory (2: every buffer binding). After a GPU hang they are printed in recorded order
+// (vka_exec_hang_report). The first unfinished submission is not enough: a graphics submission that waits for compute work is cut there, and its first part goes to the queue ahead
+// of that work without a timeline value of its own, so the timeline stops at the compute submission when it is the graphics part that never ends (PRAGMATA's hangs all had such a
+// part right before). DM_VK_CRUMBS=2 says which of them the GPU stopped in
+enum { HD_N = 4096, HD_MISS = 6, HD_BUF = 24 };
+typedef struct { uint64_t fence, key, ind; uint32_t draws, part; int x, y, z; uint8_t nmiss, nbuf, raw; struct { uint64_t addr, size; uint16_t binding; uint8_t what, why, rw; } m[HD_MISS];
+                 struct { uint64_t addr, size, range; uint16_t binding; uint8_t rw; } b[HD_BUF]; } hd_rec;
+static hd_rec *g_hd, g_hdc; static uint32_t g_hd_n; static int g_hd_lv = -1;
+uint32_t vka_rp_part(void);
 static int hd_on(void) {
-    static int on = -1;
-    if (on < 0) { on = VKA_ENV("DM_VK_HANG_DISP", 0) != 0 && (g_hd = calloc(HD_N, sizeof *g_hd)) != NULL; if (on) VLOG("DM_VK_HANG_DISP=1: the last %d dispatches are kept for a GPU hang's report", HD_N); }
-    return on;
+    if (g_hd_lv < 0) { int lv = VKA_ENV("DM_VK_HANG_DISP", 0); if (lv > 0 && !(g_hd = calloc(HD_N, sizeof *g_hd))) lv = 0; g_hd_lv = lv > 0 ? lv : 0;
+                       if (g_hd_lv) VLOG("DM_VK_HANG_DISP=%d: the last %d dispatches and groups of draws are kept for a GPU hang's report", g_hd_lv, HD_N); }
+    return g_hd_lv;
 }
 static int buf_why(uint64_t a) {   // 0 in no virtual pool, 1 in one, its page not mapped, 2 mapped
     extern int nvn_sparse_in(uint64_t a); extern uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical);
     uint64_t p; return !vka_vp_maybe(a) || !nvn_sparse_in(a) ? 0 : nvn_sparse_buffer_run(a, 1, &p) ? 2 : 1;
 }
-static void hd_bind(const vka_res *r, int ok) {
+static void hd_bind(const vka_res *r, int ok, uint64_t range) {
+    if (g_hdc.nbuf < HD_BUF && r->what == VKA_R_BUF) { typeof(g_hdc.b[0]) *m = &g_hdc.b[g_hdc.nbuf]; m->addr = r->addr; m->size = r->size; m->range = ok ? range : 0; m->binding = (uint16_t)r->binding; m->rw = (r->flags & DMSH_VK_BF_RW) != 0; }
     g_hdc.nbuf++; if (r->what == VKA_R_GMEM_MAP) g_hdc.raw = 1;
     if (ok) return;
     if (g_hdc.nmiss < HD_MISS) { typeof(g_hdc.m[0]) *m = &g_hdc.m[g_hdc.nmiss]; m->addr = r->addr; m->size = r->size; m->binding = (uint16_t)r->binding; m->what = (uint8_t)r->what; m->rw = (r->flags & DMSH_VK_BF_RW) != 0; m->why = (uint8_t)buf_why(r->addr); }
     g_hdc.nmiss++;
 }
 static void hd_put(uint64_t key, const p_dispatch *dp) {
-    g_hdc.fence = vka_rp_fence(); g_hdc.key = key; g_hdc.ind = dp->ind; g_hdc.x = dp->x; g_hdc.y = dp->y; g_hdc.z = dp->z;
+    g_hdc.fence = vka_rp_fence(); g_hdc.part = vka_rp_part(); g_hdc.key = key; g_hdc.ind = dp->ind; g_hdc.x = dp->x; g_hdc.y = dp->y; g_hdc.z = dp->z; g_hdc.draws = 0;
     g_hd[g_hd_n++ % HD_N] = g_hdc;
 }
-void vka_hang_disp_dump(uint64_t f) {
+static void hd_draw(uint64_t key) {   // a run of draws between dispatches is one record, with the last one's first shader
+    uint64_t f = vka_rp_fence(); uint32_t part = vka_rp_part(); hd_rec *l = g_hd_n ? &g_hd[(g_hd_n - 1) % HD_N] : NULL;
+    if (l && l->draws && l->fence == f && l->part == part) { l->draws++; l->key = key; return; }
+    g_hd[g_hd_n++ % HD_N] = (hd_rec){.fence = f, .part = part, .draws = 1, .key = key};
+}
+// What the named shaders read that decides whether their loops end, as memory holds it at the hang (binding numbers of the library's modules)
+static void hd_look(const hd_rec *d) {
+    static const struct { uint64_t key; uint8_t binding, queue; } k[] = {{0x33a2d21b25f43392ull, 4, 0}, {0x12a52b683eec95c1ull, 9, 1}, {0xa39d5e8748386deaull, 8, 1}, {0x251426e9d44fd558ull, 7, 1}, {0x8c48c7ffd257c63dull, 13, 1}};
+    for (int i = 0; i < (int)(sizeof k / sizeof *k); i++) for (int j = 0; k[i].key == d->key && j < d->nbuf && j < HD_BUF; j++) {
+        if (d->b[j].binding != k[i].binding || !d->b[j].addr) continue;
+        uint64_t a = d->b[j].addr; uint32_t w[8];
+        if (k[i].queue) {   // its queue: 512 entries, then the read and write counts and the count of open ones
+            if (vka_vp_read(a + 2048, w, 16)) VRED("GPU hang: %016llx's queue at %#llx: words at +2048: %u %d %u %u (the second is the open count its lanes wait on)", (unsigned long long)d->key, (unsigned long long)a, w[0], (int)w[1], w[2], w[3]);
+            else VRED("GPU hang: %016llx's queue at %#llx is not readable", (unsigned long long)d->key, (unsigned long long)a);
+            return;
+        }
+        float v[8]; if (!vka_vp_read(a, v, 32)) { VRED("GPU hang: %016llx's tree at %#llx is not readable", (unsigned long long)d->key, (unsigned long long)a); return; }
+        uint32_t n = v[7] > 0 && v[7] < 1e6f ? (uint32_t)v[7] : 0, bad = 0, first = 0; float fv[8] = {0};
+        for (uint32_t at = 0; at < n && at < 65536; at++) { if (!vka_vp_read(a + 32ull * at, v, 32)) break; if (!(v[7] > (float)at)) { if (!bad++) { first = at; memcpy(fv, v, 32); } } }
+        VRED("GPU hang: %016llx's tree at %#llx: %u nodes, %u with a link that does not go forward (the walk repeats there)%s", (unsigned long long)d->key, (unsigned long long)a, n, bad, bad ? ":" : "");
+        if (bad) VRED("GPU hang:   node %u: %g %g %g %g / %g %g %g %g", first, fv[0], fv[1], fv[2], fv[3], fv[4], fv[5], fv[6], fv[7]);
+        return;
+    }
+}
+void vka_hang_disp_dump(uint64_t f) {   // f: the first unfinished submission
     static const char *const why[] = {"in no virtual pool", "in a virtual pool, page not mapped", "in a virtual pool, mapped"};
+    enum { LINES = 400 };
     if (!g_hd) return;
     int n = 0, shown = 0; uint32_t end = g_hd_n, at = end > HD_N ? end - HD_N : 0;
+    VRED("GPU hang: what was recorded from submission %llu on, oldest first; a part of a later submission above it went to the queue before it and may be what does not end (DM_VK_HANG_DISP)", (unsigned long long)f);
     for (uint32_t i = at; i != end; i++) {
-        const hd_rec *d = &g_hd[i % HD_N]; if (d->fence != f) continue;
-        if (++n > 96) continue;
-        char b[700]; int o = 0; b[0] = 0; shown++;
+        const hd_rec *d = &g_hd[i % HD_N]; if (d->fence < f) continue;
+        if (++n > LINES) continue;
+        shown++;
+        if (d->draws) { VRED("GPU hang: submission %llu part %u: %u draws, the last with %016llx", (unsigned long long)d->fence, d->part, d->draws, (unsigned long long)d->key); continue; }
+        char b[1600]; int o = 0; b[0] = 0;
         for (int k = 0; k < d->nmiss && k < HD_MISS && o < (int)sizeof b - 110; k++)
             o += snprintf(b + o, sizeof b - (size_t)o, "%s binding %u%s at %#llx+%#llx (%s)", k ? "," : "; no memory for", d->m[k].binding, d->m[k].rw ? " (written)" : "", (unsigned long long)d->m[k].addr, (unsigned long long)d->m[k].size,
                           !d->m[k].addr ? "nothing bound" : why[d->m[k].why]);
-        VRED("GPU hang: submission %llu dispatch %d: compute %016llx groups %d,%d,%d%s, %u buffers%s, %u without memory%s", (unsigned long long)f, n, (unsigned long long)d->key, d->x, d->y, d->z,
+        for (int k = 0; g_hd_lv > 1 && k < d->nbuf && k < HD_BUF && o < (int)sizeof b - 80; k++) if (d->b[k].addr)
+            o += snprintf(b + o, sizeof b - (size_t)o, " [%u%s %#llx+%#llx: %#llx]", d->b[k].binding, d->b[k].rw ? "w" : "", (unsigned long long)d->b[k].addr, (unsigned long long)d->b[k].size, (unsigned long long)d->b[k].range);
+        VRED("GPU hang: submission %llu part %u: compute %016llx groups %d,%d,%d%s, %u buffers%s, %u without memory%s", (unsigned long long)d->fence, d->part, (unsigned long long)d->key, d->x, d->y, d->z,
              d->ind ? " (indirect)" : "", d->nbuf, d->raw ? " and addresses loaded from memory" : "", d->nmiss, b);
+        hd_look(d);
     }
-    VRED("GPU hang: submission %llu recorded %d dispatches, %d shown (DM_VK_HANG_DISP)", (unsigned long long)f, n, shown);
+    VRED("GPU hang: %d dispatches and groups of draws from submission %llu on, %d shown (DM_VK_HANG_DISP)", n, (unsigned long long)f, shown);
 }
-static int ssbo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi, uint64_t *physical) {
+static int ssbo_desc(uint64_t addr, uint64_t size, int cs, VkDescriptorBufferInfo *bi, uint64_t *physical) {
     VkBuffer b; VkDeviceSize o;
     uint64_t want = size && size < V.sb_range ? size : V.sb_range;
-    int whole; uint64_t run = vka_buffer_range(addr, want, !size, &b, &o, physical, &whole);
+    int whole; uint64_t run = vka_buffer_range(addr, want, cs ? VKA_VP_CS_SSBO : VKA_VP_SSBO, !size, &b, &o, physical, &whole);
     if (run && !whole) {
         VRED_ONCE("storage buffer at %#llx spans separate physical ranges that no window shows whole: it is not bound", (unsigned long long)addr);
         return 0;
@@ -1769,8 +1805,8 @@ static inline __attribute__((always_inline)) int stage_write_descriptors(const v
             int storage = r[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
             uint64_t physical;
             switch (r[i].what) {
-            case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, bi, &physical) : ubo_desc(r[i].addr, r[i].size, bi);
-                if (ok && storage && (r[i].flags & DMSH_VK_BF_RW)) { if (physical == r[i].addr) vka_tex_gw_opaque(physical, bi->range); else vka_buffer_written(r[i].addr, bi->range); }   // the shader may store into it
+            case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, st == 5, bi, &physical) : ubo_desc(r[i].addr, r[i].size, st == 5, bi);
+                if (ok && storage && (r[i].flags & DMSH_VK_BF_RW)) { if (physical == r[i].addr || !vka_vp_on(st == 5 ? VKA_VP_CS_SSBO : VKA_VP_SSBO)) vka_tex_gw_opaque(physical, bi->range); else vka_buffer_written(r[i].addr, bi->range); }   // the shader may store into it
                 if (!ok && storage) ssbo_miss(sh->key, st, &r[i]);
                 if (ok && storage) sb_peek_note(sh->key, st, &r[i]);
                 if (ok && !storage) ub_peek_note(sh->key, st, &r[i]);
@@ -1824,7 +1860,7 @@ static inline __attribute__((always_inline)) int stage_write_descriptors(const v
             case VKA_R_SHARED_SPILL: ok = st == 5 && g_spill_range && g_spill.buf; if (ok) *bi = (VkDescriptorBufferInfo){g_spill.buf, g_spill.off, g_spill_range}; break;
             default: ok = 0; break;
             }
-            if (st == 5 && g_hd) hd_bind(&r[i], ok);   // DM_VK_HANG_DISP
+            if (st == 5 && g_hd) hd_bind(&r[i], ok, ok ? bi->range : 0);   // DM_VK_HANG_DISP
             if (!ok) { if (V.null_desc) *bi = (VkDescriptorBufferInfo){VK_NULL_HANDLE, 0, VK_WHOLE_SIZE}; else *bi = (VkDescriptorBufferInfo){storage ? g_sink.buf : g_zero.buf, storage ? g_sink.off : g_zero.off, 65536}; }
             w->pBufferInfo = bi;
             break; }
@@ -2169,6 +2205,7 @@ static int bind_sets(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], cons
     }
     if (sh[0] && sh[0]->memu == 2 && bp == VK_PIPELINE_BIND_POINT_GRAPHICS) memu_bind_arena();   // a mesh draw through compute: the arena it draws (vka_memu_draw.inc)
     if (g_sets_dry) { g_dry_pool = any_pool; return 1; }   // DM_VK_INSTANCE: the writes only (sets_push binds them)
+    if (bp == VK_PIPELINE_BIND_POINT_COMPUTE && sh[5] && !any_pool) any_pool = vka_guard_on(sh[5]->key);   // (its loop limits report through set 2)
     return sets_push(lay, bp, any_pool);
 }
 // Already resolved by the binding walk. Stop after eight distinct pending samples, leaving the real
@@ -2354,7 +2391,7 @@ static void vin_bind(const vka_dstate *d) {
     for (uint32_t st = 0; st < 16; st++) if (VI.used >> st & 1) {   // each stream at its address, as far as it is bound and placed
         VkBuffer b = g_zero.buf; VkDeviceSize o = g_zero.off, sz = 65536;
         uint64_t addr = d->vbuf[st].address, size = d->vbuf[st].size;
-        if (addr) { VkBuffer cb; VkDeviceSize co; int whole = 1; uint64_t run = vka_buffer_range(addr, size ? size : 1ull << 30, !size, &cb, &co, NULL, &whole);
+        if (addr) { VkBuffer cb; VkDeviceSize co; int whole = 1; uint64_t run = vka_buffer_range(addr, size ? size : 1ull << 30, VKA_VP_VTX, !size, &cb, &co, NULL, &whole);
                     if (run) { b = cb; o = co; sz = run; if (!whole) VRED_ONCE("vertex stream at %#llx (%llu bytes) lies in separate physical ranges that no window shows whole: bound for its first %llu bytes", (unsigned long long)addr, (unsigned long long)size, (unsigned long long)run); }
                     else VRED_ONCE("vertex stream at %#llx is not in placed guest RAM: it reads zeros", (unsigned long long)addr); }
         vb_set(st, b, o, sz, &n0, &nn, rb, ro, rs);
@@ -2540,8 +2577,8 @@ static void inst_fast_arm(vka_dstate *d, const p_set_rt *rt, int has_rt, const p
 // The indices of a draw as one buffer range. An indirect draw's record says on the GPU how far they go: in a virtual pool as much as a window shows from there, since the buffer
 // that holds the first index may end at a 4 MiB pool's end while the mesh goes on in the next one
 static int ibuf_at(uint64_t addr, uint64_t bytes, int ind, VkBuffer *ib, VkDeviceSize *io) {
-    if (ind && vka_vp_maybe(addr)) return vka_buffer_range(addr, 64ull << 20, 1, ib, io, NULL, NULL) >= bytes;
-    return vka_buffer_range(addr, bytes, 0, ib, io, NULL, NULL) == bytes;
+    if (ind && vka_vp_maybe(addr) && vka_vp_on(VKA_VP_VTX)) return vka_buffer_range(addr, 64ull << 20, VKA_VP_VTX, 1, ib, io, NULL, NULL) >= bytes;
+    return vka_buffer_range(addr, bytes, VKA_VP_VTX, 0, ib, io, NULL, NULL) == bytes;
 }
 // The index buffer of a direct indexed draw as the draw would bind it; 0 = not one a run can take
 static int inst_ib(const p_draw_idx *di, VkBuffer *ib, VkDeviceSize *io, VkIndexType *it) {
@@ -3050,7 +3087,7 @@ static int g_rd_prev; static uint64_t g_rd_wa[16]; static int g_rd_nwa; static u
 static void rd_touch(void) {
     VkBuffer seen[16]; int ns = 0;
     for (int i = 0; i < g_rd_nwa; i++) {
-        VkBuffer b; VkDeviceSize o; if (!vka_indirect_range(g_rd_wa[i], 4, &b, &o)) continue;
+        VkBuffer b; VkDeviceSize o; if (!vka_small_range(g_rd_wa[i], 4, &b, &o)) continue;
         int dup = 0; for (int j = 0; j < ns; j++) dup |= seen[j] == b;
         if (dup) continue;
         seen[ns++] = b;
@@ -3091,7 +3128,7 @@ static int facility_lighting_snapshot(const vka_shader *fs, lighting_snapshot *s
         VkDescriptorBufferInfo source;
         vka_span copy;
         uint64_t physical;
-        if (!ssbo_desc(r->addr, r->size, &source, &physical) || source.range != r->size
+        if (!ssbo_desc(r->addr, r->size, 0, &source, &physical) || source.range != r->size
             || !vka_scratch(source.range, V.sb_align, &copy)) {
             VRED_ONCE("Facility GPU lighting snapshot: buffer range or submission scratch unavailable");
             return 0;
@@ -3460,8 +3497,8 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
             if (vp) { vka_shader *ishv[VKA_NSTAGE]; memcpy(ishv, sh, sizeof ishv); ishv[0] = vv; ishv[1] = vp; ip = vka_gfx_pipeline(ishv, &lay, &k); }
             if (ip) {   // the windows: the block's buffer from the run's first offset, up to 64 KB (the translator's data[4096])
                 VkBuffer b; VkDeviceSize o; uint64_t r;
-                if (g_w.ad[i_wv] && (r = vka_buffer_range(g_w.ad[i_wv], 65536, 1, &b, &o, NULL, NULL)) && b == g_w.bi[i_wv].buffer && o == g_w.bi[i_wv].offset) wv = (r > 65536 ? 65536 : r) & ~(VkDeviceSize)15;
-                if (g_w.ad[i_wp] && (r = vka_buffer_range(g_w.ad[i_wp], 65536, 1, &b, &o, NULL, NULL)) && b == g_w.bi[i_wp].buffer && o == g_w.bi[i_wp].offset) wp = (r > 65536 ? 65536 : r) & ~(VkDeviceSize)15;
+                if (g_w.ad[i_wv] && (r = vka_buffer_range(g_w.ad[i_wv], 65536, VKA_VP_UBO, 1, &b, &o, NULL, NULL)) && b == g_w.bi[i_wv].buffer && o == g_w.bi[i_wv].offset) wv = (r > 65536 ? 65536 : r) & ~(VkDeviceSize)15;
+                if (g_w.ad[i_wp] && (r = vka_buffer_range(g_w.ad[i_wp], 65536, VKA_VP_UBO, 1, &b, &o, NULL, NULL)) && b == g_w.bi[i_wp].buffer && o == g_w.bi[i_wp].offset) wp = (r > 65536 ? 65536 : r) & ~(VkDeviceSize)15;
                 if (wv > V.ub_range) wv = V.ub_range & ~(VkDeviceSize)15; if (wp > V.ub_range) wp = V.ub_range & ~(VkDeviceSize)15;
             }
             istart = ip && wv >= g_w.bi[i_wv].range && wp >= g_w.bi[i_wp].range && inst_snap(&RUN.base, p, i_ib, i_io, i_it, di, d)
@@ -3751,7 +3788,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
         crash_shader = memu_e ? memu_e->ms->key : mesh ? sh[7]->key : sh[0] ? sh[0]->key : 0;
         crash_pixel = sh[1] ? sh[1]->key : 0;
     }
-    g_draws++;
+    g_draws++; if (hd_on()) hd_draw(sh[7] ? sh[7]->key : sh[0] ? sh[0]->key : 0);
     if (capture && vka_tf_written()) capture = -capture;
     if (icand && !istart && !RUN.open) { if (inst_snap(&g_ia, p, i_ib, i_io, i_it, di, d)) g_ia.mark = vka_enc_total(); } else g_ia.valid = 0;   // a run may start from this draw
     PT(8);

@@ -208,7 +208,7 @@
     X(DM_VK_GW_SORT_KEEP,        1, live, tex, "", 0, "0: the live images are sorted by storage address again at every submission start with a done GPU write into...") \
     X(DM_VK_HALF_BCAST,          V.driver_id == VK_DRIVER_ID_MESA_TURNIP, restart, shader, "", 0, "0 / 1 / =<stage mask>: half-subgroup shuffles as two broadcasts and a select in task and mesh shaders (1)...") \
     X(DM_VK_HANG_EXIT,           1, live, sync, "", 0, "0: after a GPU hang the game runs on without the GPU instead of the host exiting") \
-    X(DM_VK_HANG_DISP,           0, restart, sync, "", 0, "1: keeps the last dispatches (shader, groups, bindings that got no memory) and prints those of the submission a GPU hang stopped in") \
+    X(DM_VK_HANG_DISP,           0, restart, sync, "", 0, "1: keeps the last dispatches and draws and prints those from the first unfinished submission on after a GPU hang; 2: with every buffer") \
     X(DM_VK_HANG_S,              6.0, live, sync, "", 0, "=<s>: the seconds a fence may stay unreached before a GPU hang is declared") \
     X(DM_VK_HOLD_COMPUTE_DEVICE, 1, restart, pso, "", 0, "0: build the boot hold's library compute pipelines on the game device. By default Turnip with mapped cache entries uses a temporary device.") \
     X(DM_VK_HOOKDIR,             VKS_AT_USE, restart, dev, "", 0, "=<folder>: where libadrenotools' hook libraries are for DM_VK_DRIVER; default the folder libnxhost.so was...") \
@@ -272,6 +272,7 @@
     X(DM_VK_LC_GLOBAL,           1, restart, pso, "", 0, "the recording thread's address lookup cache lives in a global the first recording thread owns, not in TLS (a...") \
     X(DM_VK_LEVEL_SHARE,         1, live, tex, "", 0, "0: gives a texture over mip levels of another texture's storage an image of its own instead of those levels...") \
     X(DM_VK_LOG,                 VKS_AT_USE, env, host, "", 0, "(read outside vk_android) =1: logs Vulkan object creation in the Vulkan-on-Metal layer") \
+    X(DM_VK_LOOP_GUARD,          1, restart, shader, "", 0, "1: the compute shaders named for a game leave their loops after a number of turns; 0: none; 2: every compute shader") \
     X(DM_VK_LOW_RAM,             -1, restart, mem, "", 0, "0 / 1: the profile's low-RAM keys (low_ram_place_part_mb, low_ram_img_cache_max_mb, low_ram_app_pool_mb,...") \
     X(DM_VK_LRZ_TOUCH,           0, live, draw, "", 0, "1: before a render pass with a depth image, the depth image the pass before used is read and written back one...") \
     X(DM_VK_MAPS,                1, restart, mem, "", 0, "0: the memory maps thread is not started: no count of /proc/self/maps, no memory maps: lines, no coarser...") \
@@ -551,7 +552,8 @@
     X(DM_VK_VIEW_LEARN,          1, live, tex, "", 0, "a texture of another format over a live image's memory, or a view in a format the image's list lacks, is...") \
     X(DM_VK_VIN_DYN,             VKS_AT_USE, restart, shader, "", 0, "0 / 1 the vertex input set per draw (VK_EXT_vertex_input_dynamic_state) off / on wherever the device has it;...") \
     X(DM_VK_VIN_SKIP,            1, live, draw, "", 0, "0: the vertex input descriptions are built and the vertex buffers bound (and compared) at every draw instead...") \
-    X(DM_VK_VWIN,                1, restart, mem, "", 0, "0: a buffer of a virtual pool in several pieces of physical memory is not shown as one sparse buffer (only its first piece)") \
+    X(DM_VK_VPOOL,               1, restart, mem, "", 0, "which operands in a virtual pool resolve through its page table, by bit (1 vertex and index, 511 all)") \
+    X(DM_VK_VWIN,                1, restart, mem, "", 0, "0: no operand of a virtual pool resolves the new way (DM_VK_VPOOL=0); 2: they do, but none is shown as a sparse buffer") \
     X(DM_VK_WARP_SHARED,         VKS_AT_USE, restart, shader, "", 0, "0 / 1: overrides the profile's warp_shared_order: a subgroup memory barrier before each shared load a shared store reaches with...") \
     X(DM_VK_WB_FOLLOW,           1, live, tex, "", 0, "0: stops uploading a GPU-written linear texture's storage after the CPU writes it (the copy-back case of...") \
     X(DM_VK_WORKER,              VKS_AT_USE, restart, sync, "", 0, "0: submissions and presents are replayed inline on the game's thread instead of on the replay worker thread") \

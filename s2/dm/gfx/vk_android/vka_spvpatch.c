@@ -2126,3 +2126,116 @@ fail:
     return NULL;
 #undef FAIL
 }
+
+// ---------- Loop limits for named compute shaders (DM_VK_LOOP_GUARD) ----------
+// vka_spv_loop_guard: a compute shader's loops leave after so many turns, so a loop whose exit never comes costs that dispatch's result and not the device. After Cherry Native's
+// vka_spv_loop_guard (GPL-3.0, by skoghostz) and nxnative's rule for loops with barriers (bb574c70, MIT, by seedds):
+// - a function counts the back edges its invocation takes in a Function variable, and takes one only while the count is under `limit`; past it the loop goes to its merge block;
+// - a loop with an execution barrier in it (in its own blocks, a loop inside it, or a function called there) has a counter and a limit (`blimit`) of its own, set back to 0 when
+//   the loop is left: what a lane spent in other loops cannot make it leave such a loop before the lanes it meets at the barrier;
+// - at each return an invocation that met a limit ORs bit (slot & 31) into word report_word + (slot >> 5) of the storage buffer at fb_set / fb_binding: the log names the shader.
+// The result of a loop cut short is wrong where it was cut. A malloc'd copy; NULL with err empty: not a compute module or no loop; NULL with the reason in err: not made
+enum { LG_CompSh = 5, LG_OpControlBarrier = 224, LG_OpFunctionEnd = 56, LG_OpFunctionCall = 57, LG_OpStore = 62, LG_OpUGreaterThanEqual = 174, LG_OpULessThan = 176, LG_OpLogicalNot = 168,
+       LG_OpLogicalOr = 166, LG_OpLogicalAnd = 167, LG_OpBitwiseOr = 197, LG_OpINotEqual = 171, LG_OpSelect = 169, LG_OpIAdd = 128, LG_OpAtomicOr = 241, LG_OpPhi = 245, LG_OpLoopMerge = 246,
+       LG_OpSelectionMerge = 247, LG_OpLabel = 248, LG_OpBranch = 249, LG_OpBranchConditional = 250, LG_OpSwitch = 251, LG_OpReturn = 253, LG_OpReturnValue = 254, LG_OpTypeBool = 20,
+       LG_OpTypeRuntimeArray = 29, LG_OpTypeStruct = 30, LG_OpConstant = 43, LG_OpLine = 8, LG_OpNoLine = 317, LG_SCFunction = 7 };
+uint32_t *vka_spv_loop_guard(const uint32_t *w, size_t nw, uint32_t limit, uint32_t blimit, uint32_t slot, uint32_t report_word, uint32_t fb_set, uint32_t fb_binding,
+                             size_t *out_nw, int *loops, int *barrier_loops, char *err, size_t errn) {
+#define LGF(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
+#define LGP(...) do { const uint32_t x_[] = {__VA_ARGS__}; if (!put_n(&o, x_, sizeof x_ / 4)) LGF("out of memory"); } while (0)
+#define LGI(op, n) ((uint32_t)(n) << 16 | (uint32_t)(op))
+    *loops = *barrier_loops = 0; if (errn) err[0] = 0;
+    if (nw < 5 || w[0] != 0x07230203) { snprintf(err, errn, "not SPIR-V"); return NULL; }
+    uint32_t bound = w[3], nb = bound; if (!bound || bound > 0x400000) { snprintf(err, errn, "invalid ID bound %u", bound); return NULL; }
+    vec_t o = {0};
+    // by label: merge_of a loop header its merge block, head_of a merge block its header; by header: lv its own counter (0: the function's), bar it holds a barrier; fbar: by function
+    uint32_t *merge_of = calloc(bound, 4), *head_of = calloc(bound, 4), *lv = calloc(bound, 4), *stack = calloc(bound, 4); uint8_t *bar = calloc(bound, 1), *fbar = calloc(bound, 1), *seen = calloc(bound, 1), *floop = calloc(bound, 1);
+    if (!merge_of || !head_of || !lv || !stack || !bar || !fbar || !seen || !floop) LGF("out of memory");
+    uint32_t t_u32 = 0, t_bool = 0, model = UINT32_MAX, cur = 0, fn = 0; size_t first_fn = 0, first_annot = 0;
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16; if (!len || i + len > nw) LGF("bad instruction at word %zu", i);
+        if (op == OpEntryPoint && len > 3 && model == UINT32_MAX) model = w[i + 1];
+        else if (op == OpTypeInt && len == 4 && w[i + 2] == 32 && !w[i + 3]) t_u32 = w[i + 1];
+        else if (op == LG_OpTypeBool) t_bool = w[i + 1];
+        else if ((op == OpDecorate || op == OpMemberDecorate) && !first_annot) first_annot = i;
+        else if (op == OpFunction && len == 5 && w[i + 2] < bound) { fn = w[i + 2]; if (!first_fn) first_fn = i; }
+        else if (op == LG_OpLabel && len == 2 && w[i + 1] < bound) cur = w[i + 1];
+        else if (op == LG_OpLoopMerge && len >= 4 && w[i + 1] < bound) { merge_of[cur] = w[i + 1]; head_of[w[i + 1]] = cur; floop[fn] = 1; ++*loops; }
+    }
+    if (model != LG_CompSh || !*loops) { free(merge_of); free(head_of); free(lv); free(stack); free(bar); free(fbar); free(seen); free(floop); *loops = 0; return NULL; }
+    if (!t_u32 || !first_fn || !first_annot || first_annot > first_fn) LGF("no uint type, function or decoration to start from");
+    for (int more = 1; more;) {   // the loops and functions with a barrier in them, calls included, until nothing is added
+        more = 0; int d = 0; fn = 0;
+        for (size_t i = first_fn; i < nw; i += w[i] >> 16) {
+            uint32_t op = w[i] & 0xffff;
+            if (op == OpFunction) { fn = w[i + 2]; d = 0; }
+            else if (op == LG_OpLabel) {
+                uint32_t l = w[i + 1];
+                if (head_of[l]) for (int k = d; k > 0; k--) if (stack[k - 1] == head_of[l]) { d = k - 1; break; }
+                if (merge_of[l]) stack[d++] = l;
+            } else if (op == LG_OpControlBarrier || (op == LG_OpFunctionCall && w[i + 3] < bound && fbar[w[i + 3]])) {
+                if (!fbar[fn]) { fbar[fn] = 1; more = 1; }
+                for (int k = 0; k < d; k++) if (!bar[stack[k]]) { bar[stack[k]] = 1; ++*barrier_loops; }
+            }
+        }
+    }
+    uint32_t mk_bool = t_bool ? 0 : nb++; if (mk_bool) t_bool = mk_bool;
+    uint32_t p_fn = nb++, rta = nb++, st = nb++, pst = nb++, p_sb = nb++, rv = nb++, c0 = nb++, c1 = nb++, clim = nb++, cblim = nb++, cbit = nb++, cword = nb++;
+    const int v13 = w[1] >= 0x10300; const uint32_t sc = v13 ? 12 : 2, blk = v13 ? 2 : 3;   // StorageBuffer + Block, before SPIR-V 1.3 Uniform + BufferBlock
+    if (!put_n(&o, w, 5)) LGF("out of memory");
+    uint32_t cnt = 0, hit = 0, after = 0; int first = 0; fn = 0;   // after: a barrier loop's merge block, its code due past the phis
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16; const uint32_t *in = w + i;
+        if (op == OpEntryPoint && w[1] >= 0x10400) { LGP(LGI(op, len + 1)); if (!put_n(&o, in + 1, len - 1) || !put(&o, rv)) LGF("out of memory"); continue; }   // (its interface names every variable)
+        if (i == first_annot) LGP(LGI(OpDecorate, 4), rta, 6, 4, LGI(OpDecorate, 3), st, blk, LGI(OpMemberDecorate, 5), st, 0, 35, 0, LGI(OpDecorate, 4), rv, 34, fb_set, LGI(OpDecorate, 4), rv, 33, fb_binding);
+        if (i == first_fn) {
+            if (mk_bool) LGP(LGI(LG_OpTypeBool, 2), t_bool);
+            LGP(LGI(OpTypePointer, 4), p_fn, LG_SCFunction, t_u32, LGI(LG_OpTypeRuntimeArray, 3), rta, t_u32, LGI(LG_OpTypeStruct, 3), st, rta, LGI(OpTypePointer, 4), pst, sc, st, LGI(OpTypePointer, 4), p_sb, sc, t_u32,
+                LGI(OpVariable, 4), pst, rv, sc, LGI(LG_OpConstant, 4), t_u32, c0, 0, LGI(LG_OpConstant, 4), t_u32, c1, 1, LGI(LG_OpConstant, 4), t_u32, clim, limit, LGI(LG_OpConstant, 4), t_u32, cblim, blimit,
+                LGI(LG_OpConstant, 4), t_u32, cbit, 1u << (slot & 31), LGI(LG_OpConstant, 4), t_u32, cword, report_word + (slot >> 5));
+        }
+        if (op == OpFunction) { fn = in[2]; cnt = hit = 0; first = floop[fn]; }
+        if (after && op != LG_OpPhi && op != LG_OpLine && op != LG_OpNoLine) {
+            uint32_t a = nb++, t = nb++, s = nb++, h = nb++, r = nb++;
+            LGP(LGI(OpLoad, 4), t_u32, a, after, LGI(LG_OpUGreaterThanEqual, 5), t_bool, t, a, cblim, LGI(LG_OpSelect, 6), t_u32, s, t, c1, c0, LGI(OpLoad, 4), t_u32, h, hit,
+                LGI(LG_OpBitwiseOr, 5), t_u32, r, h, s, LGI(LG_OpStore, 3), hit, r, LGI(LG_OpStore, 3), after, c0);
+            after = 0;
+        }
+        if (op == LG_OpLabel) {
+            uint32_t l = in[1]; seen[l] = 1; LGP(in[0], l);
+            if (first) {   // the function's counters: its own, whether a barrier loop met its limit, and each barrier loop's
+                first = 0; cnt = nb++; hit = nb++; LGP(LGI(OpVariable, 5), p_fn, cnt, LG_SCFunction, c0, LGI(OpVariable, 5), p_fn, hit, LG_SCFunction, c0);
+                for (size_t k = i; k < nw && (w[k] & 0xffff) != LG_OpFunctionEnd; k += w[k] >> 16)
+                    if ((w[k] & 0xffff) == LG_OpLabel && merge_of[w[k + 1]] && bar[w[k + 1]]) { lv[w[k + 1]] = nb++; LGP(LGI(OpVariable, 5), p_fn, lv[w[k + 1]], LG_SCFunction, c0); }
+            }
+            if (head_of[l]) after = lv[head_of[l]];
+            continue;
+        }
+        if (cnt && (op == LG_OpReturn || op == LG_OpReturnValue)) {   // (a returning block has no successor whose phis name it: it can be split)
+            uint32_t a = nb++, t = nb++, h = nb++, u = nb++, q = nb++, y = nb++, x = nb++, p = nb++, r = nb++;
+            LGP(LGI(OpLoad, 4), t_u32, a, cnt, LGI(LG_OpUGreaterThanEqual, 5), t_bool, t, a, clim, LGI(OpLoad, 4), t_u32, h, hit, LGI(LG_OpINotEqual, 5), t_bool, u, h, c0, LGI(LG_OpLogicalOr, 5), t_bool, q, t, u,
+                LGI(LG_OpSelectionMerge, 3), x, 0, LGI(LG_OpBranchConditional, 4), q, y, x, LGI(LG_OpLabel, 2), y, LGI(OpAccessChain, 6), p_sb, p, rv, c0, cword,
+                LGI(LG_OpAtomicOr, 7), t_u32, r, p, c1, c0, cbit, LGI(LG_OpBranch, 2), x, LGI(LG_OpLabel, 2), x);
+        }
+        if (cnt && op == LG_OpSwitch) for (uint32_t k = 2; k < len; k = k == 2 ? 4 : k + 2) if (in[k] < bound && seen[in[k]] && merge_of[in[k]]) LGF("a loop's back edge through a switch");
+        int at = cnt && op == LG_OpBranch && seen[in[1]] && merge_of[in[1]] ? 1 : cnt && op == LG_OpBranchConditional ? seen[in[2]] && merge_of[in[2]] ? 2 : seen[in[3]] && merge_of[in[3]] ? 3 : 0 : 0;
+        if (!at) { if (!put_n(&o, in, len)) LGF("out of memory"); continue; }
+        uint32_t h = in[at], M = merge_of[h], c = lv[h] ? lv[h] : cnt, a = nb++, n = nb++, ok = nb++;   // a back edge: counted, taken only under the limit
+        LGP(LGI(OpLoad, 4), t_u32, a, c, LGI(LG_OpIAdd, 5), t_u32, n, a, c1, LGI(LG_OpStore, 3), c, n, LGI(LG_OpULessThan, 5), t_bool, ok, n, lv[h] ? cblim : clim);
+        if (at == 1) {   // a new way into the merge block: its phis would lack a value for it
+            for (size_t k = first_fn; k + 1 < nw; k += w[k] >> 16) if ((w[k] & 0xffff) == LG_OpLabel && w[k + 1] == M) { if ((w[k + 2] & 0xffff) == LG_OpPhi) LGF("the merge block of a loop has phis"); break; }
+            LGP(LGI(LG_OpBranchConditional, 4), ok, h, M);
+        } else if (in[5 - at] != M) LGF("a loop's back edge whose other way is not its merge block");
+        else if (at == 2) { uint32_t q = nb++; LGP(LGI(LG_OpLogicalAnd, 5), t_bool, q, in[1], ok, LGI(LG_OpBranchConditional, 4), q, h, M); }
+        else { uint32_t no = nb++, q = nb++; LGP(LGI(LG_OpLogicalNot, 4), t_bool, no, ok, LGI(LG_OpLogicalOr, 5), t_bool, q, in[1], no, LGI(LG_OpBranchConditional, 4), q, M, h); }
+    }
+    o.w[3] = nb; *out_nw = o.n;
+    free(merge_of); free(head_of); free(lv); free(stack); free(bar); free(fbar); free(seen); free(floop);
+    return o.w;
+fail:
+    free(merge_of); free(head_of); free(lv); free(stack); free(bar); free(fbar); free(seen); free(floop); free(o.w); *loops = *barrier_loops = 0;
+    return NULL;
+#undef LGF
+#undef LGP
+#undef LGI
+}
