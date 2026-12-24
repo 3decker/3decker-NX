@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Juegos de Switch 2: el informe de un cierre ahora guarda el mensaje del propio juego y el sombreador que se estaba preparando. Todavía no se ha probado en un teléfono.
+pt	Jogos de Switch 2: o relatório de um fechamento agora guarda a mensagem do próprio jogo e o shader que estava sendo preparado. Ainda não foi testado em um telefone.
+en	Switch 2 games: the report of a crash now keeps the game's own message and the shader that was being prepared. Not tried on a phone yet.
+source	port of part of be34d30da to s2
