@@ -1,0 +1,50 @@
+# Game profile of Super Mario Maker 2, update 3.0.3 (v458752) over the base game. Nintendo EPD (sead / agl / gsys, NintendoWare G3d / Ui2d / Vfx2 / Atk / Font), SDK 7.3.2 (the sdk
+# build of Super Mario Odyssey 1.4.1), NVN 53.311
+# 3DECKER-NX: from zkkzkk/nx-pocket 9c80cb793 (the tables) and seedds/nxnative 0e1eb3e63 (memory, versions), both MIT, Copyright (c) 2026 seedds. Not tested in this app. README.md
+# Format: see dm/games/README.md
+
+# ---- Identity ----
+title_id	01009B90006DC000
+program_id	01009B90006DC000
+
+# ---- App ----
+name	Super Mario Maker 2
+ipa	SuperMarioMaker2.ipa
+app_category	public.app-category.games
+# Handheld: the course editor takes the touch screen only there, and it renders at 720p
+op_mode	handheld
+screen_mode	free	Docked is 1080p; the course editor's touch controls need handheld.
+
+# ---- Versions ----
+# the base game alone has another main, which nobody has registered
+build	v458752	3.0.3	main=c2dc405ac414c37c8b1c50219c7a0f0c	sdk=fcf93a41b08c5193a1410d262602dc62
+package	v458752
+shader_versions	v458752
+
+# ---- Files ----
+modules	main sdk
+romfs_marker	Pack/QuestModel.pack
+zip_store	.bwav:.pack:.szs:.xtx:.zs
+
+# ---- Memory ----
+# main sets a heap of the pool less 64 MB (3.14 GB asked for in nxnative's run): a 3328 MB heap region. The NPDM declares no system resource
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# ---- Threads ----
+# Its workers are pinned to cores 0, 1 and 2 and hand each other jobs without locks, counting on two threads of one core never running at once. Two other ports crashed at scene
+# changes until they kept that order (README.md, Threads). lock_always: the core lock for the whole session, as Super Mario Galaxy
+core_preempt	lock_always
+
+# ---- Command memory ----
+# It grants max(measured size, 512) bytes for small lists packed closer than that, over neighbours it still calls
+cmd_reclaim	write
+
+# ---- Shader split ----
+# 3,920 of the 10,561 shaders are in zstd members of Pack/*_Model.pack; Pack/Layout*.pack hold archives in archives
+shader_nested_zstd	on
+shader_groups	/Sound/=sound /Layout/=layout /Model/=model /Course/=course /Replay/=replay /Bake/=bake /EventFlow/=eventflow /Pack/=pack /Message/=message /Rumble/=rumble /Font/=font /System/=system /Env/=env /Mii/=mii /CourseInfo/=courseinfo /ELink2/=elink2 /Effect/=effect /Event/=event /Map/=map /MyWorld/=myworld /Palette/=palette /SLink2/=slink2
+shader_note	Super Mario Maker 2 shaders

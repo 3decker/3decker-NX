@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 441 Switch 1 games (32-bit ones too, from 1.4.3; [165 new in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 442 Switch 1 games (32-bit ones too, from 1.4.3; [165 new in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
@@ -71,7 +71,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **441 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **442 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -187,6 +187,12 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Mario & Luigi: Brothership, Mortal Kombat 1 | Runs |
 | Kingdom Hearts Final Mix, Kingdom Hearts II Final Mix, Re:Chain of Memories, MARVEL Cosmic Invasion | Runs, 60 fps with Qualcomm's 886.6 driver package (they close at start with the Turnip A6xx/A7xx P1 build) |
 | Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
+
+**New in 1.7.2.** Super Mario Maker 2. Its shader tables come from [NX Pocket](https://github.com/zkkzkk/nx-pocket) by zkkzkk and its memory rows from [nxnative](https://github.com/seedds/nxnative) by seedds (both MIT). It has not been tested on 3decker-NX yet: tell us how it runs with **Report this game** in the app.
+
+| Game | Title ID | Status |
+|---|---|---|
+| Super Mario Maker 2 | `01009B90006DC000` | Not tested yet in this app; update 3.0.3 (v458752) |
 
 **New in 1.7.1.** 88 more Switch 1 games. These profiles come from [nx2android](https://github.com/shirai91/nx2android) by shirai91 and its contributors (its `nxnative/` folder, a port of [seedds' nxnative](https://github.com/seedds/nxnative), MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
 

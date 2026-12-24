@@ -672,6 +672,7 @@ EXPECTED = {
     '0100A0902789A000': ('SpongeBob SquarePants: Titans of the Tide', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '0100A3900C3E2000': ('Paper Mario: The Origami King', 'limit', 'steps', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '0100A5C00D162000': ('Cuphead', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01009B90006DC000': ('Super Mario Maker 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100A83022A22000': ('Absolum', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100AA400A238000': ('The Stretchers', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100ABD01785C000': ('Portal 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
