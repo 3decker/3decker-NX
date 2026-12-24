@@ -562,6 +562,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag](010044700DEB0000/README.md) | `010044700DEB0000` | 1.0.0 | 8.2.0 | Scimitar engine; profile from peanuts-kits #133, untested here | NVN |
 | [Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue](010044700DEB0001/README.md) | `010044700DEB0001` | 1.0.0 (program 1) | 8.2.0 | Scimitar engine; profile from peanuts-kits #134, untested here | NVN |
 | [Yo-kai Watch 4++](010086C00AF7C000/README.md) | `010086C00AF7C000` | 2.2.0 | 7.3.2 | LEVEL5's engine, CRIWARE; profile from peanuts-native #3853, untested here | NVN |
+| [Yakuza Kiwami](0100C9801FEE6000/README.md) | `0100C9801FEE6000` | 1.01 | 18.3.2 | RGG Studio's engine (before the Dragon Engine), CRIWARE; profile from peanuts-native #3524, untested here | NVN |
 
 ## Keys
 

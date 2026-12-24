@@ -318,6 +318,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Reader:** `ssr_noire.py`, from nxnative. It takes a file by its magic and its name, and checks every table against the file. Which vertex and pixel shaders go together is not recorded. `test_split_noire.py` covers it on synthetic files; it was not run on the game's files here.
 - **Found on:** [L.A. Noire](../../dm/games/0100830004FB6000/README.md) 1.2.
 
+### RGG Studio PARC archives and SLLZ streams
+
+- **Symptom:** the shader split finds no shaders in a game whose RomFS is thousands of PARC archives and whose `main` holds many SLLZ streams: the GLSLC outputs are inside `data/shader/*.par` and in `main`'s SLLZ streams, which no reader decodes.
+- **Cause:** RGG Studio's engine before the Dragon Engine (Yakuza Kiwami) keeps its compiled shaders as GLSLC outputs in the `.fxo` / `.vso` / `.pso` entries of PARC archives (each entry an SLLZ stream) and in SLLZ streams linked into `main` (the engine's own GSVS / GSPS / GSFX files). A PARC archive is a 32-byte header, 64-byte names, and 32-byte folder and file records; an SLLZ stream is LZ77 with a header holding its decoded and stored lengths.
+- **Fix:** `dm/gfx/tools/ssr_parc.py` (peanuts-native #3508) takes `.par` files, walks a PARC archive's folders and files, decodes only its shader entries (deduplicated by stored bytes) and hands each decoded output to `glslc_shaders`. `dm/gfx/tools/ssr_parc_main.py` finds the SLLZ streams linked into a module by their headers, decodes them, and returns their spans so `raw_shaders` leaves those spans out. Both are registered in `dm/gfx/tools/shader_readers.py` (`ssr_parc` in ORDER, `ssr_parc_main` in MAIN); `shader_split.py` passes `main_spans` (the claimed spans) to `raw_shaders`.
+- **Check:** `dm/tools/tests/test_split_parc.py` (synthetic archives and streams).
+- **Found on:** [Yakuza Kiwami](../../dm/games/0100C9801FEE6000/README.md) 1.01: 2,462 shaders from the four `data/shader/*.par` archives and 59 of the 60 SLLZ streams in `main`.
+
 ### RenderDragon NVN materials
 
 - **How it is stored:** `*.material.bin` files start with the u64 `0x0A11DA1A`. A vertex or fragment entry is a u32 size, `VSH\x05` or `FSH\x05` (bgfx version 5), a 4-byte input/output hash, reflection data of any length, u32 control and code lengths, then the control section and the code area. The control length includes padding that the section's own length (+0x20) leaves out. A variation's two entries are together and have the same hash, so they are a pair.
