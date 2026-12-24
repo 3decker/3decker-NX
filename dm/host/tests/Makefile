@@ -120,6 +120,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nvn_dpool
 	$(B)/t_nvn_shpcache
 	$(B)/t_nvn_ctlmem
+	$(B)/t_nvn_hostseg
 # PEANUTS: #807, empty-pool command memory grants
 	$(B)/t_nvn_cmdarena
 # PEANUTS(upstream-candidate): program keys by serial
@@ -639,6 +640,10 @@ run: $(B)/t_nvn_shpcache
 $(B)/t_nvn_ctlmem: t_nvn_ctlmem.c ../../gfx/nvn/nvn_ctlmem.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_ctlmem.c
 run: $(B)/t_nvn_ctlmem
+
+$(B)/t_nvn_hostseg: t_nvn_hostseg.c ../../gfx/nvn/nvn_hostseg.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_hostseg.c
+run: $(B)/t_nvn_hostseg
 # PEANUTS: empty-pool command memory grants share a chunk per command buffer, each after the last recording (nvn_cmdarena.h; hle_nvn.c cmdarena_grant, #807)
 $(B)/t_nvn_cmdarena: t_nvn_cmdarena.c ../../gfx/nvn/nvn_cmdarena.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_cmdarena.c

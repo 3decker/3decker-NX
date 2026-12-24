@@ -91,6 +91,7 @@
 #define DM_GAME_QOS_MAP (g_profile.qos_map)   // 3DECKER-NX: game.tsv qos_map on (hle_thread.c qos_map_init: guest priority to host QoS / nice; DM_QOS_MAP overrides)
 #define DM_GAME_QOS_E1 (g_profile.qos_e1)   // 3DECKER-NX: game.tsv qos_edges, first edge (<= e1 user-interactive; DM_QOS_EDGES overrides)
 #define DM_GAME_QOS_E2 (g_profile.qos_e2)   // 3DECKER-NX: game.tsv qos_edges, second edge (<= e2 user-initiated, the rest utility)
+#define DM_GAME_CMD_RECLAIM_WRITE (g_profile.cmd_reclaim_write)   // 3DECKER-NX: game.tsv cmd_reclaim write (hle_nvn.c hostseg_overwrite: a host-lent command segment goes back when its list is written over)
 #define DM_GAME_GPU_FLOOR_FIXED (g_profile.gpu_floor_fixed)   // 3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)
 // END GENERATED: scalar-defines
 

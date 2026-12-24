@@ -65,6 +65,7 @@ SCALAR = {
     'QOS_MAP': ('qos_map', 'int'),   # 3DECKER-NX: hle_thread.c qos_map_init (game.tsv qos_map)
     'QOS_E1': ('qos_e1', 'int'),   # 3DECKER-NX: hle_thread.c qos_map_init (game.tsv qos_edges, first edge)
     'QOS_E2': ('qos_e2', 'int'),   # 3DECKER-NX: hle_thread.c qos_map_init (game.tsv qos_edges, second edge)
+    'CMD_RECLAIM_WRITE': ('cmd_reclaim_write', 'int'),   # 3DECKER-NX: hle_nvn.c hostseg_overwrite (game.tsv cmd_reclaim write)
     'GPU_FLOOR_FIXED': ('gpu_floor_fixed', 'int'),   # 3DECKER-NX: vka_dev.c floor_mode (game.tsv gpu_floor fixed)
 }
 # PRESENCE: macros header() emits only when the game.tsv key is set (optional; absent means "the host decides some other way", e.g. by SDK version).
@@ -115,6 +116,7 @@ LAYOUT = [
     ('qos_e1', 'u32'),   # 3DECKER-NX
     ('qos_e2', 'u32'),   # 3DECKER-NX
     ('gpu_floor_fixed', 'u32'),   # 3DECKER-NX
+    ('cmd_reclaim_write', 'u32'),   # 3DECKER-NX
 ]
 
 
@@ -441,6 +443,7 @@ FIELD_NOTES = {
     'qos_map': '3DECKER-NX: game.tsv qos_map on (hle_thread.c qos_map_init: guest priority to host QoS / nice; DM_QOS_MAP overrides)',
     'qos_e1': '3DECKER-NX: game.tsv qos_edges, first edge (<= e1 user-interactive; DM_QOS_EDGES overrides)',
     'qos_e2': '3DECKER-NX: game.tsv qos_edges, second edge (<= e2 user-initiated, the rest utility)',
+    'cmd_reclaim_write': '3DECKER-NX: game.tsv cmd_reclaim write (hle_nvn.c hostseg_overwrite: a host-lent command segment goes back when its list is written over)',
     'gpu_floor_fixed': '3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)',
 }
 # Scalar macros whose call sites want an int (the field itself keeps its LAYOUT width): the #define casts, and the dump files print it as %d.
