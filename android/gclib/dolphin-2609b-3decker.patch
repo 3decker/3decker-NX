@@ -1047,10 +1047,10 @@ index 1a68f74..1fb82df 100644
 -include(":benchmark")
 diff --git a/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/ThreeDeckerCoin.kt b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/ThreeDeckerCoin.kt
 new file mode 100644
-index 0000000..bd54b64
+index 0000000..ed6c2c9
 --- /dev/null
 +++ b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/ThreeDeckerCoin.kt
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,25 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +
 +package org.dolphinemu.dolphinemu
@@ -1064,6 +1064,10 @@ index 0000000..bd54b64
 +    @JvmStatic
 +    external fun isArcade(): Boolean
 +
++    /** Whether it is Mario Kart Arcade GP or GP 2, whose buttons the patch changes (MarioKartGP.cpp) */
++    @JvmStatic
++    external fun isMarioKart(): Boolean
++
 +    /** One coin, taken at the game's next reads of its inputs */
 +    @JvmStatic
 +    external fun insert()
@@ -1073,13 +1077,14 @@ index 0000000..bd54b64
 +    external fun clear()
 +}
 diff --git a/Source/Android/jni/Input/InputOverrider.cpp b/Source/Android/jni/Input/InputOverrider.cpp
-index 26b823e..8ac650b 100644
+index 26b823e..7007ccb 100644
 --- a/Source/Android/jni/Input/InputOverrider.cpp
 +++ b/Source/Android/jni/Input/InputOverrider.cpp
-@@ -4,10 +4,28 @@
+@@ -4,10 +4,38 @@
  
  #include <jni.h>
  
++#include "Core/HW/DVD/AMMediaboard.h"  // 3DECKER
 +#include "Core/HW/Triforce/IOPorts.h"  // 3DECKER
 +#include "Core/System.h"  // 3DECKER
  #include "InputCommon/ControllerInterface/Touch/InputOverrider.h"
@@ -1090,6 +1095,15 @@ index 26b823e..8ac650b 100644
 +JNIEXPORT jboolean JNICALL Java_org_dolphinemu_dolphinemu_ThreeDeckerCoin_isArcade(JNIEnv*, jclass)
 +{
 +  return static_cast<jboolean>(Core::System::GetInstance().IsTriforce());
++}
++
++JNIEXPORT jboolean JNICALL
++Java_org_dolphinemu_dolphinemu_ThreeDeckerCoin_isMarioKart(JNIEnv*, jclass)
++{
++  if (!Core::System::GetInstance().IsTriforce())
++    return JNI_FALSE;
++  const u32 game = AMMediaboard::GetGameType();
++  return static_cast<jboolean>(game == AMMediaboard::MarioKartGP || game == AMMediaboard::MarioKartGP2);
 +}
 +
 +JNIEXPORT void JNICALL Java_org_dolphinemu_dolphinemu_ThreeDeckerCoin_insert(JNIEnv*, jclass)
@@ -1177,6 +1191,46 @@ index 7fa3f7a..85052ad 100644
 +void ClearCoins();
 +
  }  // namespace Triforce
+diff --git a/Source/Core/Core/HW/Triforce/MarioKartGP.cpp b/Source/Core/Core/HW/Triforce/MarioKartGP.cpp
+index 9b7d2cb..150ba19 100644
+--- a/Source/Core/Core/HW/Triforce/MarioKartGP.cpp
++++ b/Source/Core/Core/HW/Triforce/MarioKartGP.cpp
+@@ -39,20 +39,30 @@ void MarioKartGPCommon_IOAdapter::Update()
+   if (pad_status.button & PAD_BUTTON_START)
+     switch_inputs[0] |= 0x80;
+ 
++  // 3DECKER: the buttons of a home Mario Kart. A is the gas, which also accepts in the menus, B the
++  // brake, X, Y and Z the item and the D-Pad steers too. The analog triggers stay the pedals.
+   // Item button
+-  if (pad_status.button & PAD_BUTTON_A)
++  if (pad_status.button & (PAD_BUTTON_X | PAD_BUTTON_Y | PAD_TRIGGER_Z))
+     switch_inputs[1] |= 0x20;
+   // VS-Cancel button
+-  if (pad_status.button & PAD_BUTTON_B)
++  if (pad_status.button & PAD_BUTTON_DOWN)
+     switch_inputs[1] |= 0x02;
+ 
++  u8 steering = pad_status.stickX;
++  const bool dpad_left = (pad_status.button & PAD_BUTTON_LEFT) != 0;
++  const bool dpad_right = (pad_status.button & PAD_BUTTON_RIGHT) != 0;
++  if (dpad_left != dpad_right)
++    steering = dpad_left ? 0x01 : 0xff;
++  const u8 gas = (pad_status.button & PAD_BUTTON_A) ? 0xff : pad_status.triggerRight;
++  const u8 brake = (pad_status.button & PAD_BUTTON_B) ? 0xff : pad_status.triggerLeft;
++
+   const auto analog_inputs = io_ports->GetAnalogInputs();
+   // Steering
+-  analog_inputs[0] = Common::ExpandValue<u16>(pad_status.stickX, 8);
++  analog_inputs[0] = Common::ExpandValue<u16>(steering, 8);
+   // Gas
+-  analog_inputs[1] = Common::ExpandValue<u16>(pad_status.triggerRight, 8);
++  analog_inputs[1] = Common::ExpandValue<u16>(gas, 8);
+   // Brake
+-  analog_inputs[2] = Common::ExpandValue<u16>(pad_status.triggerLeft, 8);
++  analog_inputs[2] = Common::ExpandValue<u16>(brake, 8);
+ }
+ 
+ void MarioKartGPCommon_IOAdapter::HandleGenericOutputsChanged(std::span<const u8> bits_set,
 diff --git a/Externals/libadrenotools/src/driver.cpp b/Externals/libadrenotools/src/driver.cpp
 index 4ddee4a..b59b887 100644
 --- a/Externals/libadrenotools/src/driver.cpp

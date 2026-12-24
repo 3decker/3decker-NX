@@ -88,10 +88,16 @@ final class EmuMenus {
             catch (ReflectiveOperationException | LinkageError e) { return null; }
         }
         static boolean arcade() { return Boolean.TRUE.equals(call("isArcade")); }
+        static boolean marioKart() { return Boolean.TRUE.equals(call("isMarioKart")); }
         static void insert() { call("insert"); }
         static void clear() { call("clear"); }
         static String word(Activity a) { return dev.peanuts.ui.Lang.pick(a, "Coin", "Moneda", "Ficha"); }
         static String label(Activity a) { return dev.peanuts.ui.Lang.pick(a, "Insert a coin", "Insertar moneda", "Inserir ficha"); }
+        static String buttons(Activity a) {
+            return dev.peanuts.ui.Lang.pick(a, "A: accelerate and accept\nB: brake\nX, Y or Z: item\nStick or D-pad: steer",
+                    "A: acelerar y aceptar\nB: frenar\nX, Y o Z: objeto\nPalanca o cruceta: girar",
+                    "A: acelerar e aceitar\nB: frear\nX, Y ou Z: item\nAnalógico ou direcional: virar");
+        }
         static String done(Activity a) { return dev.peanuts.ui.Lang.pick(a, "Coin inserted", "Moneda insertada", "Ficha inserida"); }
     }
 
@@ -132,6 +138,25 @@ final class EmuMenus {
                     android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
             lp.topMargin = (int) (12 * d);
             game.addView(b, lp);
+            if (Coin.marioKart()) buttonsHint(game, d);
+        }
+
+        /** Mario Kart Arcade GP's buttons, said for a few seconds: they are ours (gclib's patch), and nothing in the game names them. A touch passes through it */
+        private void buttonsHint(ViewGroup game, float d) {
+            TextView t = new TextView(a);
+            t.setText(Coin.buttons(a));
+            t.setTextColor(0xffffffff);
+            t.setTextSize(15);
+            t.setPadding((int) (18 * d), (int) (12 * d), (int) (18 * d), (int) (12 * d));
+            android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
+            box.setColor(0xcc202030);
+            box.setCornerRadius(16 * d);
+            t.setBackground(box);
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            lp.topMargin = (int) (72 * d);
+            game.addView(t, lp);
+            t.postDelayed(() -> t.animate().alpha(0f).setDuration(400).withEndAction(() -> game.removeView(t)).start(), 12000);
         }
 
         private View menuButton(ViewGroup list, String text) {

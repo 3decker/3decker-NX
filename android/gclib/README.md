@@ -36,6 +36,8 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `DirectoryInitialization.kt`: the user folder is `dolphin/` in the app's external folder, Sys and GPU drivers `dolphin/` in its internal one; never
   the legacy `/sdcard/dolphin-emu`, which a Dolphin app installed beside may use.
 - `GCAdapter.kt`: the USB permission action from the package name (a library has no `BuildConfig.APPLICATION_ID`).
+- `MarioKartGP.cpp`: Mario Kart Arcade GP and GP 2 with a home Mario Kart's buttons: A gas (accepts in the menus), B brake, X, Y or Z item, the D-Pad steers
+  too, D-Pad down the VS cancel button; the analog triggers stay the pedals.
 - `IOPorts.cpp`, `InputOverrider.cpp` (JNI), `ThreeDeckerCoin.kt`: a coin from the app's own button in the arcade (Triforce) games.
 - `libadrenotools`: `hook_impl` and `main_hook` are built and loaded as `*_gc`.
 - Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`.
