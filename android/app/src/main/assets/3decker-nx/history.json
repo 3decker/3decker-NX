@@ -2931,17 +2931,20 @@
    "games": [
     "0400A58024718000"
    ],
-   "kind": "gráficos",
+   "kind": "estabilidad",
    "status": "en prueba",
    "tier": [
     "todas"
    ],
    "text": {
-    "es": "Preparar ya no deja fuera los sombreadores más grandes del juego; sin ellos podían faltar partes de la imagen. No tenemos el juego y falta probarlo en un teléfono.",
-    "pt": "Preparar não deixa mais de fora os shaders maiores do jogo; sem eles podiam faltar partes da imagem. Não temos o jogo e falta testar em um telefone.",
-    "en": "Prepare no longer leaves out the game's largest shaders; without them parts of the picture could be missing. We don't have the game, and it has not been tried on a phone."
+    "es": "Preparar se detenía al final en este juego porque 224 sombreadores no se podían traducir. Se corrigieron las tres causas. No tenemos el juego y falta probarlo en un teléfono: puede que no arranque o que se vea mal. Hay que prepararlo de nuevo.",
+    "pt": "Preparar parava no final neste jogo porque 224 shaders não podiam ser traduzidos. As três causas foram corrigidas. Não temos o jogo e falta testar em um telefone: pode não iniciar ou aparecer com erros. É preciso preparar de novo.",
+    "en": "Prepare stopped at the end on this game because 224 shaders could not be translated. The three causes were corrected. We don't have the game, and it has not been tried on a phone: it may not start or may show errors. It has to be prepared again."
    },
-   "area": "juego"
+   "area": "juego",
+   "reports": [
+    732
+   ]
   },
   {
    "id": "1.8.0-progreso-preparar-graficos",
