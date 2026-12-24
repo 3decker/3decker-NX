@@ -2368,6 +2368,25 @@
    "area": "app"
   },
   {
+   "id": "1.7.3-switch2-envio-rechazado",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos cuelgues en juegos de Switch 2 cuando el driver rechaza un envío de la GPU: la imagen se recupera en vez de quedarse parada.",
+    "pt": "Menos travamentos em jogos de Switch 2 quando o driver rejeita um envio da GPU: a imagem se recupera em vez de ficar parada.",
+    "en": "Fewer freezes in Switch 2 games when the driver rejects a GPU submission: the picture recovers instead of standing still."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.3-stellar-blade-espacio-direcciones",
    "version": "1.7.3",
    "date": "-",
