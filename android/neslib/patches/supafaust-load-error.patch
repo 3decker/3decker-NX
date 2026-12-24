@@ -1,0 +1,26 @@
+diff --git a/libretro.cpp b/libretro.cpp
+index f8bca7a..0e556cf 100644
+--- a/libretro.cpp
++++ b/libretro.cpp
+@@ -702,7 +702,20 @@ MDFN_COLD RETRO_API bool retro_load_game(const retro_game_info* game)
+ 
+   ExtMemStream gs(game->data, game->size);
+   GameFile gf({&NVFS, dir, &gs, MDFN_strazlower(ext.size() ? ext.substr(1) : ext), fbase, { &NVFS, dir, fbase }});
+-  cgi = MDFNI_LoadGame(&gf);
++  try
++  {
++   cgi = MDFNI_LoadGame(&gf);
++  }
++  catch(std::exception& e)
++  {
++   // 3DECKER-NX: "false" for the frontend, which says so; the exception would end the process
++   if(cb.log)
++    cb.log(RETRO_LOG_ERROR, "%s\n", e.what());
++   cgi = nullptr;
++  }
++
++  if(!cgi)
++   return false;
+   //
+   //
+   for(size_t i = 0; i < ports_active; i++)
