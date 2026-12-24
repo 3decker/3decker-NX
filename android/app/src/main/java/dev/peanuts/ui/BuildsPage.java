@@ -766,9 +766,14 @@ public final class BuildsPage {
             case BuildListener.NO_KIT:   // the build card's buttons: the stop's notification opens this page
                 for (View k : Library.kitButtons(a, () -> lib.resumeBuild(t), t.titleId)) main.add(k);
                 break;
+            case BuildListener.WRONG_VERSION: {   // 3DECKER-NX (report #710): Build anyway here too, in the game page's area as well
+                if (!inArea) main.add(PUi.button(a, "Open the game page", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, t.titleId))));
+                Button any = GameSheet.anywayButton(a, lib, t);
+                if (any != null) main.add(any);
+                break;
+            }
             case BuildListener.FILE_MISSING:
             case BuildListener.FILE_DAMAGED:
-            case BuildListener.WRONG_VERSION:
             case BuildListener.INVALID_DUMP:
             case BuildListener.VERSION_UNPLAYABLE:   // PEANUTS: not Retry, which would resume the job and stop the same way (#2184)
                 if (!inArea) main.add(PUi.button(a, "Open the game page", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, t.titleId))));

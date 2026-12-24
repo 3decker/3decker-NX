@@ -2381,6 +2381,26 @@
  },
  "entries": [
   {
+   "id": "1.8.0-version-sin-probar-boton",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Preparar de todos modos» aparece también cuando la preparación se detiene por una versión del juego sin probar. Antes, con algunos juegos en su versión 1.0.0 (visto con Outlast), el mensaje pedía tocar un botón que no estaba. Todavía no se ha probado en un teléfono.",
+    "pt": "\"Preparar mesmo assim\" aparece também quando a preparação para por uma versão do jogo não testada. Antes, com alguns jogos na versão 1.0.0 (visto com Outlast), a mensagem pedia para tocar em um botão que não estava lá. Ainda não foi testado em um celular.",
+    "en": "\"Build anyway\" also shows when preparing stops at an untested game version. Before, with some games at version 1.0.0 (seen with Outlast), the message asked you to tap a button that was not there. Not tested on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    710
+   ]
+  },
+  {
    "id": "1.8.0-ventana-de-opinion",
    "version": "1.8.0",
    "date": "-",

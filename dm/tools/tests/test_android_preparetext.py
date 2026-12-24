@@ -92,6 +92,14 @@ class Wiring(unittest.TestCase):
         self.assertIn(f"GUEST_VULKAN_ONLY = '{m.group(1)}'", tool, 'pack_android.py refuses with the text PrepareText matches')
         self.assertIn('{GUEST_VULKAN_ONLY} version {', tool, 'the version follows the text, up to a \';\'')
 
+    def test_untested_version_offers_build_anyway(self):
+        # report #710: the stop's message says Build anyway, so the stopped card, Builds and the game's page have it, also when the version number reads as supported
+        ui = REPO / 'android/app/src/main/java/dev/peanuts/ui'
+        for f in ('Library.java', 'BuildsPage.java'):
+            self.assertRegex((ui / f).read_text(encoding='utf-8'), r'case BuildListener\.WRONG_VERSION:[^\n]*\n(?:[^\n]*\n){1,2}?[^\n]*GameSheet\.anywayButton\(', f)
+        sheet = (ui / 'GameSheet.java').read_text(encoding='utf-8')
+        self.assertEqual(sheet.count('stoppedUntested('), 3, 'the page, wouldAsk and the check itself')
+
     def test_guest_vulkan_version_ends_without_retry(self):   # PEANUTS: review of #2294: Home and the Builds page still offered Retry, which stops the same way
         java = (SRC / 'PrepareText.java').read_text(encoding='utf-8')
         self.assertRegex(java, r'int only = red\.indexOf\(GUEST_VULKAN_ONLY\);[^}]*new Failure\([^;]*FIX_NONE, CAUSE_GUEST_VULKAN, 0, 0\)\);', 'the card: no Retry, its cause')

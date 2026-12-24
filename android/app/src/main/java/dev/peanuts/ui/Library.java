@@ -3811,9 +3811,12 @@ public final class Library {
                             + "Your game files and saves do not change.", "Try anyway", () -> tryAnyway(t)));
                     break;
                 }
+                case BuildListener.WRONG_VERSION:   // 3DECKER-NX (report #710): its message says Build anyway, so it is here too
+                    left = PUi.button(a, "Open the game page", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> openSheet.run()));
+                    right = GameSheet.anywayButton(a, this, t);
+                    break;
                 case BuildListener.FILE_MISSING:
                 case BuildListener.FILE_DAMAGED:
-                case BuildListener.WRONG_VERSION:
                 case BuildListener.INVALID_DUMP:
                 case BuildListener.VERSION_UNPLAYABLE:   // PEANUTS: the update it plays from is added there; Retry stops the same way (#2184)
                     left = PUi.button(a, "Open the game page", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> openSheet.run()));

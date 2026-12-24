@@ -1377,16 +1377,18 @@ public final class GameSheet {
         if (title == null || title.supportedBuilds.isEmpty()) return LibraryScanner.VersionState.UNKNOWN;
         long have = chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title);
         if (have < 0) return LibraryScanner.VersionState.UNKNOWN;
-        if (!title.supportedBuilds.containsKey(have)) return LibraryScanner.VersionState.UNSUPPORTED;
+        if (!title.supportedBuilds.containsKey(have) || chosenUpdate == null && stoppedUntested(titleId)) return LibraryScanner.VersionState.UNSUPPORTED;
         return have == title.recommendedVersion ? LibraryScanner.VersionState.RECOMMENDED : LibraryScanner.VersionState.SUPPORTED_OTHER;
     }
 
     /** The profile's builds in words ("1.0.0, 1.0.1 or 1.2.1 (recommended)"), for the Update card and the "Build anyway" question */
-    private String supportedShortText() {
+    private String supportedShortText() { return supportedShortText(title); }
+
+    private static String supportedShortText(LibraryScanner.Title t) {
         List<String> parts = new ArrayList<>();
-        for (Map.Entry<Long, String> e : title.supportedBuilds.entrySet()) {
+        for (Map.Entry<Long, String> e : t.supportedBuilds.entrySet()) {
             String d = e.getValue() != null ? e.getValue() : versionText(e.getKey());
-            parts.add(d + (e.getKey() == title.recommendedVersion ? " (recommended)" : ""));
+            parts.add(d + (e.getKey() == t.recommendedVersion ? " (recommended)" : ""));
         }
         return parts.isEmpty() ? "nothing known" : String.join(", ", parts);
     }
@@ -1466,12 +1468,28 @@ public final class GameSheet {
     private void startBuild() {
         if (title == null || probing != null) return;   // probing: the picked update is still being read, and its version decides the request
         if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED) {
-            PUi.confirmDanger(a, "Build anyway?", "This app supports version " + supportedShortText() + " of the game. Add that version on the Update card first. Version " + versionText(chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title))
-                            + " is untested. The build goes on without that check, so the game may not start, "
-                            + "may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change."
-                            + (dev.nxnative.android.GameAbout.untested(titleId) ? "\n\n" + Lang.any(a, "This game has not been tested on Android yet. It may not start, may crash or may draw wrongly.") : ""),
-                    "Build anyway", () -> { BuildWarn.answered(a, titleId, versionToBuild()); doStartBuild(true); });   // 3DECKER-NX: the untested note too, answered once
+            askAnyway(a, title, chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title),
+                    () -> { BuildWarn.answered(a, titleId, versionToBuild()); doStartBuild(true); });   // 3DECKER-NX: the untested note too, answered once
         } else BuildWarn.ask(a, titleId, name, -1, () -> doStartBuild(false));   // 3DECKER-NX: a game never run on Android asks once (BuildWarn)
+    }
+
+    /** The question before a build of a version the profile does not list; version: the one that goes in */
+    private static void askAnyway(Activity a, LibraryScanner.Title t, long version, Runnable go) {
+        PUi.confirmDanger(a, "Build anyway?", "This app supports version " + supportedShortText(t) + " of the game. Add that version on the Update card first. Version " + versionText(version)
+                        + " is untested. The build goes on without that check, so the game may not start, "
+                        + "may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change."
+                        + (dev.nxnative.android.GameAbout.untested(t.titleId) ? "\n\n" + Lang.any(a, "This game has not been tested on Android yet. It may not start, may crash or may draw wrongly.") : ""),
+                "Build anyway", go);
+    }
+
+    /** 3DECKER-NX (report #710): Build anyway on the card of a build that stopped at an untested version, which had only a way to the game page; null when it cannot be built */
+    static Button anywayButton(Activity a, Library lib, LibraryScanner.Title t) {
+        if (lib == null || t == null || t.base == null || t.status == LibraryScanner.Status.READY || t.supportedBuilds.isEmpty()) return null;
+        return PUi.button(a, "Build anyway", PUi.Kind.SOFT, Haptics.on(Haptics.Word.CLICK, v -> {
+            LibraryScanner.Source up = storedUpdate(a, t);
+            long version = up != null ? up.version : LibraryScanner.baseVersion(t);
+            askAnyway(a, t, version, () -> { BuildWarn.answered(a, t.titleId, version); lib.tryAnyway(t); });
+        }));
     }
 
     private void doStartBuild(boolean anyway) {
@@ -1617,7 +1635,17 @@ public final class GameSheet {
         if (t.supportedBuilds.isEmpty()) return false;
         LibraryScanner.Source chosen = storedUpdate(a, t);
         long have = chosen != null ? chosen.version : LibraryScanner.baseVersion(t);
-        return have >= 0 && !t.supportedBuilds.containsKey(have);   // a version not read: UNKNOWN there, so no question here
+        return have >= 0 && (!t.supportedBuilds.containsKey(have) || chosen == null && stoppedUntested(t.titleId));   // a version not read: UNKNOWN there, so no question here
+    }
+
+    /**
+     * 3DECKER-NX (report #710): the last build of this game stopped because its files are not a build the profile lists. The scan only knows version numbers, and a
+     * profile's v0 row can be a later release of the base game (Outlast's 1.0.1), so a 1.0.0 base read as supported: no Build anyway on the page, while the stop's
+     * message said to tap it. The build IDs the build read decide (Prepare)
+     */
+    static boolean stoppedUntested(String titleId) {
+        Library.Build b = Library.buildNow();
+        return b != null && b.failed && dev.peanuts.build.BuildListener.WRONG_VERSION.equals(b.code) && b.titleId.equalsIgnoreCase(titleId);
     }
 
     private static String versionText(long v) { return v == 0 ? "v0" : (v & 0xFFFF) == 0 ? "v" + (v >> 16) : "v" + v; }

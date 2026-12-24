@@ -36,6 +36,8 @@ Base game 1.0.1 (NCM version `v65536`), SDK 4.4.1, NVN, Red Barrels' Unreal Engi
 
 ## Open
 
+- **Base 1.0.0 (report 710):** a player's v0 base is 1.0.0 with another `main` (`91fce76272eb7ff3…`), which this profile does not list: its patches, allocator entry and shader tables are 1.0.1's, though its `build` row is `v0` (the surveyed base package was already 1.0.1). 1.0.1 is needed; 1.0.0 with Build anyway is untested.
+
 - The workarounds above are stopgaps, not root-cause fixes; each is marked open in its code comment.
 - SDK 4 differs from the SDK 16 sizes the host was converted to: NVN object sizes, service layouts and API version need checking one by one ([nvn-objects](../../../peanuts-docs/reference/nvn-objects.md)).
 - `depth_mode` is unset; set it to `zero` only if disassembly shows `nvnDeviceSetDepthMode` with near = 0.
