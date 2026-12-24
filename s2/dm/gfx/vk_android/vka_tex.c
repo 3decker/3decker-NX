@@ -6003,6 +6003,14 @@ VkFormat vka_tex_id_vkfmt(int id) {
 }
 // The numeric class of the format texture ID id is viewed in (its texture view's, else its own): 1 uint, 2 sint, 0 float / normalized / depth / none. A compute shader's float
 // storage image bound to an integer one is retyped (vka_draw.c img_masks, vka_shader_img_module) instead of reading it through a float view of the same size (class_twin)
+int vka_tex_id_size(int id, uint32_t *w, uint32_t *h) {   // 3DECKER-NX: vka_drawtex.inc
+    pthread_mutex_lock(&g_tmu);
+    const treg_ent *te = direct_texture(id);
+    int ok = id > 0 && te && te->t.serial != 0;
+    if (ok) { uint32_t lv = te->has_v && te->v.set_levels ? (uint32_t)te->v.base_level : 0; if (lv > 31) lv = 31; *w = (uint32_t)te->t.d.width >> lv; *h = (uint32_t)te->t.d.height >> lv; if (!*w) *w = 1; if (!*h) *h = 1; }
+    pthread_mutex_unlock(&g_tmu);
+    return ok;
+}
 int vka_tex_id_class(int id) {
     pthread_mutex_lock(&g_tmu);
     int r = 0;
