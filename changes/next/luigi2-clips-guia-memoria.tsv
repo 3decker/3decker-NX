@@ -1,0 +1,9 @@
+games	010048701995E000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	267 327
+es	Con poca memoria de 32 bits, los videos cortos de la Guía piden menos memoria: en consolas con Android 13 como la AYN Thor, abrir uno cerraba el juego, y también cortaba el último paso de la preparación. En los demás teléfonos no cambia nada. Falta probarlo en esas consolas.
+pt	Com pouca memória de 32 bits, os vídeos curtos do Guia pedem menos memória: em consoles com Android 13 como o AYN Thor, abrir um fechava o jogo, e também interrompia o último passo da preparação. Nos outros celulares não muda nada. Falta testar nesses consoles.
+en	With little 32-bit memory, the Guide's short clips ask for less memory: on Android 13 handhelds like the AYN Thor, opening one closed the game, and it also cut off the last step of preparing. Nothing changes on other phones. Still to be tried on those handhelds.
+source	a32_host_app.c lm2_clip_hook, a32_fit.h (DM_A32_HEAP_FIT); README.md Memory; reports 267/327 are Prepare's capture start; not run on a phone
