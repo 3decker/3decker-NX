@@ -23,9 +23,10 @@ romfs_marker	xrd777/Content/Paks/pakchunk1-Sage.pak
 zip_store	.pak:.png:.ucas:.utoc:.metallib
 
 # ---- Memory ----
-# 5 GiB block (4.375 GiB alias region); ue_region.py caps Unreal's 62 GiB engine region via SageVirtualAddressSpaceSize and ue_malloc.py replaces FMallocBinned3.
-mem_reserve	0x140000000
-mem_alias	0x118000000
+# The Switch's 64 GiB alias region (address space only): Unreal's 62 GiB engine region fits whole, as on the Mac and in Banana Native's Android profile (MIT);
+# ue_malloc.py replaces FMallocBinned3.
+mem_reserve	0x1028000000
+mem_alias	0x1000000000
 mem_stack	0x10000000
 app_pool	0x240000000
 sys_resource	0x5000000

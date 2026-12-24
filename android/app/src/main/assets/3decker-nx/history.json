@@ -2327,6 +2327,48 @@
    ]
   },
   {
+   "id": "1.7.2-stellar-blade-espacio-direcciones",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [
+    "0400341027E14000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego recibe al arrancar el mismo espacio de direcciones que en la consola, porque se cerraba antes de la primera imagen al no caberle la reserva de memoria. No hace falta prepararlo de nuevo. Sigue siendo experimental y pide mucha memoria.",
+    "pt": "O jogo recebe ao iniciar o mesmo espaço de endereços do console, porque fechava antes da primeira imagem quando a reserva de memória não cabia. Não é preciso preparar de novo. Continua experimental e exige muita memória.",
+    "en": "The game now gets the same address space as on the console at start-up, because it closed before the first picture when its memory reservation did not fit. No need to prepare it again. Still experimental, and it needs a lot of memory."
+   },
+   "area": "juego",
+   "reports": [
+    285,
+    577
+   ]
+  },
+  {
+   "id": "1.7.2-persona-3-reload-espacio-direcciones",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [
+    "040091C0232EE000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego recibe al arrancar el mismo espacio de direcciones que en la consola, sin recortar su reserva de memoria. No hace falta prepararlo de nuevo. Sigue siendo experimental.",
+    "pt": "O jogo recebe ao iniciar o mesmo espaço de endereços do console, sem cortar a reserva de memória. Não é preciso preparar de novo. Continua experimental.",
+    "en": "The game now gets the same address space as on the console at start-up, with its memory reservation left whole. No need to prepare it again. Still experimental."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.7.2-pedido-super-mario-maker-2",
    "version": "1.7.2",
    "date": "-",

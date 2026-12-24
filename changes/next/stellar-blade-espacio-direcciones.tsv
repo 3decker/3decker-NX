@@ -1,0 +1,10 @@
+games	0400341027E14000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	285 577
+es	El juego recibe al arrancar el mismo espacio de direcciones que en la consola, porque se cerraba antes de la primera imagen al no caberle la reserva de memoria. No hace falta prepararlo de nuevo. Sigue siendo experimental y pide mucha memoria.
+pt	O jogo recebe ao iniciar o mesmo espaço de endereços do console, porque fechava antes da primeira imagem quando a reserva de memória não cabia. Não é preciso preparar de novo. Continua experimental e exige muita memória.
+en	The game now gets the same address space as on the console at start-up, because it closed before the first picture when its memory reservation did not fit. No need to prepare it again. Still experimental, and it needs a lot of memory.
+source	s2 game.tsv mem_alias 0x1000000000 (64 GiB): FMallocBinned3 is not cut in this main and asks for 37 GiB; sizes as Banana Native (MIT)

@@ -18,9 +18,10 @@ modules	main subsdk2 sdk
 romfs_marker	SB/Content/Paks/pakchunk0-Sage.ucas
 zip_store	.bk2:.pak:.png:.ucas:.utoc:.metallib
 
-# 5 GiB block (4.375 GiB alias region); ue_region.py caps Unreal's 62 GiB reservation and ue_malloc.py replaces FMallocBinned3.
-mem_reserve	0x140000000
-mem_alias	0x118000000
+# The Switch's 64 GiB alias region (address space only): Unreal's 62 GiB reservation fits whole, and its own FMallocBinned3, which ue_malloc.py does not find in this
+# main, gets the 37 GiB it takes for its pools (README.md, Address space). As Banana Native's profile has it (MIT).
+mem_reserve	0x1028000000
+mem_alias	0x1000000000
 mem_stack	0x10000000
 app_pool	0x240000000
 sys_resource	0x5000000
