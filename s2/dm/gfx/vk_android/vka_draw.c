@@ -1565,6 +1565,9 @@ static int gmem_map(VkDescriptorBufferInfo *bi) {
     static uint64_t lo[DMSH_GMEM_MAP_ENTRIES], hi[DMSH_GMEM_MAP_ENTRIES], bda[DMSH_GMEM_MAP_ENTRIES];
     int k = vka_mem_chunks(lo, hi, bda, DMSH_GMEM_MAP_ENTRIES - 1);
     for (int i = 0; i < k && i + 1 < DMSH_GMEM_MAP_ENTRIES; i++) { uint64_t e[4] = {lo[i], hi[i], bda[i] - lo[i], 0}; memcpy(s.ptr + (size_t)(i + 1) * DMSH_GMEM_MAP_ENTRY, e, sizeof e); }
+    for (int i = 0; i < k; i++) if (((lo[i] | hi[i]) & 4095) || (bda[i] & 15)) {   // vk_android_spv.py pool_windows (a profile's shader_pool_windows) looks up a page at a time and reads 16 bytes at once
+        VRED_ONCE("raw global memory: entry %#llx+%#llx at device address %#llx is not whole pages", (unsigned long long)lo[i], (unsigned long long)(hi[i] - lo[i]), (unsigned long long)bda[i]); break;
+    }
     vka_gmem_hints(s.ptr, lo, hi, k);   // the 2 MiB chunks' lookup hints, none at entry 0 (the sink's words: vka_gmem.h)
     g_gm.valid = 1; g_gm.count = k; g_gm.gen = gen; g_gm.s = s;   // (a segment that came between the read of gen and the table: the next draw sees a new gen and builds it again)
     *bi = (VkDescriptorBufferInfo){s.buf, s.off, n}; return 1;

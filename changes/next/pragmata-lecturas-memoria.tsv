@@ -1,0 +1,10 @@
+games	0400C76024710000
+area	juego
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	476
+es	Los sombreadores más pesados de este juego se escriben de forma más corta, para que el paso “Preparando la GPU” tarde menos. Medido solo en una PC; todavía no en un teléfono. Hay que prepararlo de nuevo; los demás juegos no.
+pt	Os shaders mais pesados deste jogo são escritos de forma mais curta, para que a etapa “Preparando a GPU” demore menos. Medido só em um PC; ainda não em um telefone. É preciso preparar de novo; os outros jogos não.
+en	This game's heaviest shaders are written in a shorter form, so that the “Preparing the GPU” step takes less time. Measured on a PC only, not on a phone yet. It has to be prepared again; other games do not.
+source	vk_android_spv.py pool_windows; profile key shader_pool_windows
