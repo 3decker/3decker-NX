@@ -17,6 +17,17 @@ HLE_FORCE("_ZNK2nn7friends12AsyncContext9GetResultEv", "async result always fail
 HLE_FORCE("_ZN2nn7friends13GetFriendListEPiPNS0_6FriendEiiRKNS0_12FriendFilterE", "friend list is empty (cut)", Result, h_fr_GetFriendList, int *count, void *out, int off, int n, const void *filt) {
     (void)out; (void)off; (void)n; (void)filt; if (count) *count = 0; return RES_FAIL;
 }
+// the overload listing friends' account IDs for a user: an empty list and success (the Friend overload above fails; success is what Dying Light ran with, failure not tried). Dying Light (SDK 12.3, Chrome Engine 6) asks for it while
+// starting (main+0x1e1ce94); without the hook the SDK connected to friend:u itself, which the host does not serve, and aborted with Result 0xe15
+HLE_FORCE("_ZN2nn7friends13GetFriendListEPiPNS_7account23NetworkServiceAccountIdERKNS2_3UidEiiRKNS0_12FriendFilterE", "friend account ID list is empty (cut)",
+          Result, h_fr_GetFriendIds, int *count, void *out, const void *uid, int off, int n, const void *filt) {
+    (void)out; (void)uid; (void)off; (void)n; (void)filt; if (count) *count = 0; return RES_OK;
+}
+// the same without a Uid: an empty list and a failure, as the Friend overload. Tomb Raider: Definitive Edition (#1831) asks for it while starting and did not boot without it
+HLE_FORCE("_ZN2nn7friends13GetFriendListEPiPNS_7account23NetworkServiceAccountIdEiiRKNS0_12FriendFilterE", "friend account ID list is empty (cut)",
+          Result, h_fr_GetFriendListNsa, int *count, void *out, int off, int n, const void *filt) {
+    (void)out; (void)off; (void)n; (void)filt; if (count) *count = 0; return RES_FAIL;
+}
 // Blocked users, SDK 4's overload without a Uid: an empty list and success. Dark Souls Remastered asks after the opening movie and turns a failure into an error for the error applet
 // (main+0x8ff9f0). The Uid overload below reports a failure, which DRAGON QUEST XI S takes as it is
 HLE_FORCE("_ZN2nn7friends18GetBlockedUserListEPiPNS_7account23NetworkServiceAccountIdEii", "blocked user list is empty (cut)", Result, h_fr_GetBlocked4, int *count, void *out, int off, int n) {
@@ -40,6 +51,19 @@ HLE_FORCE("_ZN2nn7friends17NotificationQueueD1Ev", "notification queue has no se
 HLE_FORCE("_ZN2nn7friends17NotificationQueue10InitializeERKNS_7account3UidE", "notification queue init fails (cut)", Result, h_fr_NqInit, void *self, const void *uid) { (void)self; (void)uid; return RES_FAIL; }
 HLE_FORCE("_ZN2nn7friends17NotificationQueue14GetSystemEventEv", "notification event never fires (cut)", void *, h_fr_NqGetEv, void *self) { (void)self; return quiet_event(g_ev_notify); }
 HLE_FORCE("_ZN2nn7friends17NotificationQueue3PopEPNS0_16NotificationInfoE", "notification queue is always empty (cut)", Result, h_fr_NqPop, void *self, void *info) { (void)self; (void)info; return RES_FAIL; }
+// GetProfileList and UpdateFriendInfo with no Uid, a profile's image URL, and the members of the two classes whose constructors are cut above: unhooked, the first three connect to the
+// friends service themselves, and the members use fields that no constructor has written. Not cut: UserPresence::Initialize and NotificationQueue::Initialize with no Uid, which only ask
+// nn::account for the open user (the latter then calls its Uid form)
+HLE_FORCE("_ZN2nn7friends14GetProfileListEPNS0_12AsyncContextEPNS0_7ProfileEPKNS_7account23NetworkServiceAccountIdEi", "profile query fails (cut)",
+          Result, h_fr_GetProfileListNoUid, void *ctx, void *out, const void *ids, int n) { (void)ctx; (void)out; (void)ids; (void)n; return RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends16UpdateFriendInfoEPNS0_6FriendEPKNS_7account23NetworkServiceAccountIdEi", "friend info update fails (cut)",
+          Result, h_fr_UpdateFriendInfoNoUid, void *f, const void *ids, int n) { (void)f; (void)ids; (void)n; return RES_FAIL; }
+HLE_FORCE("_ZNK2nn7friends7Profile18GetProfileImageUrlEPNS0_3UrlENS0_9ImageSizeE", "profile image URL unavailable (cut)", Result, h_fr_ProfileUrl, const void *self, char *url, int size) {
+    (void)self; (void)size; if (url) url[0] = 0; return RES_FAIL;
+}
+HLE_FORCE("_ZN2nn7friends12AsyncContext6CancelEv", "async context cancel; no request (cut)", Result, h_fr_AcCancel, void *self) { (void)self; return RES_OK; }
+HLE_FORCE("_ZN2nn7friends17NotificationQueue8FinalizeEv", "notification queue has no session to close (cut)", void, h_fr_NqFini, void *self) { (void)self; }
+HLE_FORCE("_ZN2nn7friends17NotificationQueue5ClearEv", "notification queue is always empty (cut)", Result, h_fr_NqClear, void *self) { (void)self; return RES_FAIL; }
 // Invitations
 HLE_FORCE("_ZN2nn7friends36GetFriendInvitationNotificationEventEv", "invitation notification event never fires (cut)", void *, h_fr_InvEv, void) { return quiet_event(g_ev_invite); }
 HLE_FORCE("_ZN2nn7friends38TryPopFriendInvitationNotificationInfoEPNS_7account3UidEPmPvm", "no invitations (cut)", int, h_fr_InvPop, void *uid, uint64_t *sz, void *buf, size_t n) {

@@ -73,6 +73,19 @@ HLE_FORCE("_ZN2nn7friends17NotificationQueueD1Ev", "notification queue has no se
 HLE_FORCE("_ZN2nn7friends17NotificationQueue10InitializeERKNS_7account3UidE", "notification queue init fails (cut)", Result, h_fr_NqInit, void *self, const void *uid) { (void)self; (void)uid; return RES_FAIL; }
 HLE_FORCE("_ZN2nn7friends17NotificationQueue14GetSystemEventEv", "notification event never fires (cut)", void *, h_fr_NqGetEv, void *self) { (void)self; return quiet_event(g_ev_notify); }
 HLE_FORCE("_ZN2nn7friends17NotificationQueue3PopEPNS0_16NotificationInfoE", "notification queue is always empty (cut)", Result, h_fr_NqPop, void *self, void *info) { (void)self; (void)info; return RES_FAIL; }
+// GetProfileList and UpdateFriendInfo with no Uid, a profile's image URL, and the members of the two classes whose constructors are cut above: unhooked, the first three connect to the
+// friends service themselves, and the members use fields that no constructor has written. Not cut: UserPresence::Initialize and NotificationQueue::Initialize with no Uid, which only ask
+// nn::account for the open user (the latter then calls its Uid form)
+HLE_FORCE("_ZN2nn7friends14GetProfileListEPNS0_12AsyncContextEPNS0_7ProfileEPKNS_7account23NetworkServiceAccountIdEi", "profile query fails (cut)",
+          Result, h_fr_GetProfileListNoUid, void *ctx, void *out, const void *ids, int n) { (void)ctx; (void)out; (void)ids; (void)n; return RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends16UpdateFriendInfoEPNS0_6FriendEPKNS_7account23NetworkServiceAccountIdEi", "friend info update fails (cut)",
+          Result, h_fr_UpdateFriendInfoNoUid, void *f, const void *ids, int n) { (void)f; (void)ids; (void)n; return RES_FAIL; }
+HLE_FORCE("_ZNK2nn7friends7Profile18GetProfileImageUrlEPNS0_3UrlENS0_9ImageSizeE", "profile image URL unavailable (cut)", Result, h_fr_ProfileUrl, const void *self, char *url, int size) {
+    (void)self; (void)size; if (url) url[0] = 0; return RES_FAIL;
+}
+HLE_FORCE("_ZN2nn7friends12AsyncContext6CancelEv", "async context cancel; no request (cut)", Result, h_fr_AcCancel, void *self) { (void)self; return RES_OK; }
+HLE_FORCE("_ZN2nn7friends17NotificationQueue8FinalizeEv", "notification queue has no session to close (cut)", void, h_fr_NqFini, void *self) { (void)self; }
+HLE_FORCE("_ZN2nn7friends17NotificationQueue5ClearEv", "notification queue is always empty (cut)", Result, h_fr_NqClear, void *self) { (void)self; return RES_FAIL; }
 // Invitations
 HLE_FORCE("_ZN2nn7friends36GetFriendInvitationNotificationEventEv", "invitation notification event never fires (cut)", void *, h_fr_InvEv, void) { return quiet_event(g_ev_invite); }
 HLE_FORCE("_ZN2nn7friends38TryPopFriendInvitationNotificationInfoEPNS_7account3UidEPmPvm", "no invitations (cut)", int, h_fr_InvPop, void *uid, uint64_t *sz, void *buf, size_t n) {

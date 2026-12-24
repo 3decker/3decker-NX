@@ -1,0 +1,8 @@
+games	*switch1 *switch2
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Evita cierres en juegos que usan el juego local inalámbrico o la lista de amigos de una forma que la app todavía no atendía. Es una medida preventiva: aún no se ha probado con un juego en un teléfono.
+pt	Evita fechamentos em jogos que usam o jogo local sem fio ou a lista de amigos de uma forma que o app ainda não atendia. É uma medida preventiva: ainda não foi testada com um jogo em um telefone.
+en	Prevents crashes in games that use local wireless play or the friends list in a way the app did not handle yet. This is a precaution: it has not been tried with a game on a phone yet.
+source	s2/dm/host/hle_offline.c and hle_friends.c: the nn::ldn / nn::friends forms only dm had; both trees: SDK 20's nn::ldn additions, the friends calls with no Uid

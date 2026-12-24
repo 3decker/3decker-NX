@@ -41,6 +41,28 @@ int main(void) {
             CHECK(!memcmp(key, before, sizeof key), "failed key query without Uid leaves output untouched");
         }
     }
+    // The other forms and members that would reach the SDK's friends client, or fields no constructor wrote
+    int count = 7;
+    Result (*ids_uid)(int *, void *, const void *, int, int, const void *) = hook("_ZN2nn7friends13GetFriendListEPiPNS_7account23NetworkServiceAccountIdERKNS2_3UidEiiRKNS0_12FriendFilterE");
+    if (ids_uid) CHECK(ids_uid(&count, key, uid, 0, 1, key) == RES_OK && count == 0, "friend account ID list with Uid: empty, success");
+    Result (*ids)(int *, void *, int, int, const void *) = hook("_ZN2nn7friends13GetFriendListEPiPNS_7account23NetworkServiceAccountIdEiiRKNS0_12FriendFilterE");
+    count = 7;
+    if (ids) CHECK(ids(&count, key, 0, 1, key) == RES_FAIL && count == 0, "friend account ID list without Uid: empty, failure");
+    Result (*plist)(void *, void *, const void *, int) = hook("_ZN2nn7friends14GetProfileListEPNS0_12AsyncContextEPNS0_7ProfileEPKNS_7account23NetworkServiceAccountIdEi");
+    if (plist) CHECK(plist(key, key, key, 1) == RES_FAIL, "profile query without Uid fails");
+    Result (*upd)(void *, const void *, int) = hook("_ZN2nn7friends16UpdateFriendInfoEPNS0_6FriendEPKNS_7account23NetworkServiceAccountIdEi");
+    if (upd) CHECK(upd(key, key, 1) == RES_FAIL, "friend info update without Uid fails");
+    Result (*url)(const void *, char *, int) = hook("_ZNK2nn7friends7Profile18GetProfileImageUrlEPNS0_3UrlENS0_9ImageSizeE");
+    memset(key, 0xa5, sizeof key);
+    if (url) CHECK(url(uid, (char *)key, 0) == RES_FAIL && key[0] == 0 && key[1] == 0xa5, "profile image URL: empty string, failure");
+    Result (*cancel)(void *) = hook("_ZN2nn7friends12AsyncContext6CancelEv");
+    Result (*clear)(void *) = hook("_ZN2nn7friends17NotificationQueue5ClearEv");
+    void (*fini)(void *) = hook("_ZN2nn7friends17NotificationQueue8FinalizeEv");
+    memcpy(key, before, sizeof key);   // an object no constructor wrote
+    if (cancel) CHECK(cancel(key) == RES_OK, "AsyncContext::Cancel on an unwritten object");
+    if (clear) CHECK(clear(key) == RES_FAIL, "NotificationQueue::Clear on an unwritten object");
+    if (fini) fini(key);
+    CHECK(!memcmp(key, before, sizeof key), "the unwritten objects stay untouched");
     printf("t_friends: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }
