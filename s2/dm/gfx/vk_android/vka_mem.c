@@ -1382,7 +1382,7 @@ uint64_t vka_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *
 // DM_VK_VPOOL (restart) says which operands take this, by bit (vka.h VKA_VP_*): 1 vertex streams and index buffers, 2 / 4 uniform buffers of graphics / compute stages, 8 / 16 their
 // storage buffers in several pieces, 32 texel buffers and texture copies, 64 addresses shaders load from memory, 128 memory placed for every buffer the game makes in such a pool
 // (without it storage buffers known only by a pushed address stay unbound unless a command named them or 8 / 16 ask for it), 256 small records read by the CPU or a mesh draw. An operand left out takes
-// the lookup it had before. Default 1: with all of them PRAGMATA hung the GPU while loading (three runs; the build without them passed in one), and which one brings it is open. DM_VK_VWIN=0: none
+// the lookup it had before. Default 1, and 511 for PRAGMATA: with 1 half of its scene was missing, with 511 its title and first scene are complete (one phone run, 2026-12-24). The other games with such pools have not been tried with more than 1. DM_VK_VWIN=0: none
 // Ranges outside every virtual pool's reservation (vka_vp_maybe: two loads) take the lookup they always took. CPU-visible lookups (vka_addr) stay strict: success there also
 // authorizes a load from the original address
 extern uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical);
@@ -1394,7 +1394,7 @@ uint64_t vka_map_gen(void) { return atomic_load_explicit(&g_sg_gen, memory_order
 
 _Atomic int vka_vp_bits = -1;
 int vka_vp_bits_init(void) {
-    int b = VKA_ENV("DM_VK_VWIN", 1) ? VKA_ENV("DM_VK_VPOOL", VKA_VP_VTX) & VKA_VP_ALL : 0, was = -1;
+    int b = VKA_ENV("DM_VK_VWIN", 1) ? VKA_ENV("DM_VK_VPOOL", (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull ? VKA_VP_ALL & ~VKA_VP_FAR : VKA_VP_VTX) & VKA_VP_ALL : 0, was = -1;
     atomic_compare_exchange_strong(&vka_vp_bits, &was, b);   // (hle_nvn.c logs it with the first mapping of a virtual pool)
     return atomic_load(&vka_vp_bits);
 }

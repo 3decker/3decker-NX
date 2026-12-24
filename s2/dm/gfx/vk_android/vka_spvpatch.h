@@ -70,6 +70,10 @@ uint32_t *vka_spv_rawload(const uint32_t *w, size_t nw, int mode, size_t *out_nw
 // without shaderInt64. A malloc'd copy (*out_nw words, *sites the pointers made); NULL with err empty when the module declares no Int64, NULL with the reason in err
 // when it uses a 64-bit integer for anything else
 uint32_t *vka_spv_i64_ptr(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn);
+// A culling shader with a work queue in a buffer (PRAGMATA): its idle warps leave instead of going round until the last object is taken, and a pop looks for a filled slot
+// (vka_spvpatch.c vka_spv_queue_exit, DM_VK_QUEUE_EXIT). Word ctl_word of the storage buffer at fb_set / fb_binding: 0 as it was, n: leave at the nth empty look in a row. A malloc'd
+// copy; NULL with the reason in err when the module has another shape
+uint32_t *vka_spv_queue_exit(const uint32_t *w, size_t nw, uint32_t ctl_word, uint32_t fb_set, uint32_t fb_binding, size_t *out_nw, char *err, size_t errn);
 // A compute module whose loops leave after a number of turns (vka_spvpatch.c vka_spv_loop_guard, DM_VK_LOOP_GUARD): limit = the back edges an invocation takes in a function's
 // loops without barriers, blimit = those of one run of a loop with a barrier in it, btotal = those of all such loops together. An invocation that met a limit sets bit (slot & 31) of word report_word + (slot >> 5) of the
 // storage buffer at set fb_set binding fb_binding, and with site_word != 0 the bits of the loops that met it into that word. A malloc'd copy (*out_nw words; *loops the loops, *barrier_loops those with a barrier); NULL with err empty: nothing to do
