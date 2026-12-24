@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 1.7.1 (sin publicar)
+## 1.7.1 (2026-12-23)
 
 **Resumen:** corrige el cierre de Breath of the Wild al terminar un santuario; Luigi's Mansion 2 HD y Pikmin 3 Deluxe arrancan con poca memoria de 32 bits; preparar Metroid Prime 4 necesita mucha menos memoria; 164 juegos más de Switch 1 para probar; la app puede crear tu carpeta de juegos; los reportes ya no muestran tu nombre de usuario.
 

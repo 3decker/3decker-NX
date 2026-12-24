@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.7.1",
-   "date": "-"
+   "date": "2026-12-23"
   },
   {
    "version": "1.7.0",
@@ -2283,7 +2283,7 @@
   {
    "id": "1.7.1-zelda-skyward-duo",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01002DA013484000"
    ],
@@ -2301,7 +2301,7 @@
   {
    "id": "1.7.1-ys-x-dialogos-40fps",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100BAC01E57E000"
    ],
@@ -2322,7 +2322,7 @@
   {
    "id": "1.7.1-yoshi-mallas-preparar",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0400245021D2C000"
    ],
@@ -2340,7 +2340,7 @@
   {
    "id": "1.7.1-turnip-memoria-envios",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "*switch1"
    ],
@@ -2360,7 +2360,7 @@
   {
    "id": "1.7.1-smash-sonidos-salir",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01006A800016E000"
    ],
@@ -2378,7 +2378,7 @@
   {
    "id": "1.7.1-s2-sombreadores-conocidos",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0400486024DEC000",
     "040074A01BF12000",
@@ -2399,7 +2399,7 @@
   {
    "id": "1.7.1-pragmata-mallas-preparar",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0400C76024710000"
    ],
@@ -2420,7 +2420,7 @@
   {
    "id": "1.7.1-pikmin3-memoria-32-bits",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100F4C009322000"
    ],
@@ -2442,7 +2442,7 @@
   {
    "id": "1.7.1-pedido-village-in-the-shade",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100254027E50000"
    ],
@@ -2463,7 +2463,7 @@
   {
    "id": "1.7.1-pedido-super-mario-party-jamboree",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100965017338000"
    ],
@@ -2484,7 +2484,7 @@
   {
    "id": "1.7.1-pedido-pikmin-4",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100B7C00933A000"
    ],
@@ -2505,7 +2505,7 @@
   {
    "id": "1.7.1-pedido-paper-mario-the-origami-king",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100A3900C3E2000"
    ],
@@ -2526,7 +2526,7 @@
   {
    "id": "1.7.1-pedido-mario-party-superstars",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01006FE013472000"
    ],
@@ -2547,7 +2547,7 @@
   {
    "id": "1.7.1-pedido-hyrule-warriors-definitive-edition",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100AE00096EA000"
    ],
@@ -2568,7 +2568,7 @@
   {
    "id": "1.7.1-pedido-final-fantasy-x-x-2-hd-remaster",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100BC300CB48000"
    ],
@@ -2589,7 +2589,7 @@
   {
    "id": "1.7.1-pedido-cuphead",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100A5C00D162000"
    ],
@@ -2610,7 +2610,7 @@
   {
    "id": "1.7.1-overcooked-preparar-memoria",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100F28011892000"
    ],
@@ -2632,7 +2632,7 @@
   {
    "id": "1.7.1-orbitals-dibujar-directo",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "040032B023CA4000"
    ],
@@ -2650,7 +2650,7 @@
   {
    "id": "1.7.1-oot-memoria-8-12-gb",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0400486024DEC000"
    ],
@@ -2668,7 +2668,7 @@
   {
    "id": "1.7.1-nsmbud-cierre-niveles",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100EA80032EA000"
    ],
@@ -2690,7 +2690,7 @@
   {
    "id": "1.7.1-naruto-menus-resolucion",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01005A20190A6000",
     "0100D2D0190A4000"
@@ -2709,7 +2709,7 @@
   {
    "id": "1.7.1-mortal-kombat-11-nuevo",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100F2200C984000"
    ],
@@ -2730,7 +2730,7 @@
   {
    "id": "1.7.1-mk8d-memoria-ya-usada",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100152000022000"
    ],
@@ -2751,7 +2751,7 @@
   {
    "id": "1.7.1-metroid-prime-vibracion",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "010012101468C000"
    ],
@@ -2769,7 +2769,7 @@
   {
    "id": "1.7.1-metroid-prime-4-memoria",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "010019A01E2F2000"
    ],
@@ -2793,7 +2793,7 @@
   {
    "id": "1.7.1-memoria-hilos-sesion-larga",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "010031F019294000",
     "010008C00B2F2000"
@@ -2812,7 +2812,7 @@
   {
    "id": "1.7.1-luigi2-memoria-32-bits",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "010048701995E000"
    ],
@@ -2838,7 +2838,7 @@
   {
    "id": "1.7.1-juegos-ya-con-perfil",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01008D7016438000",
     "010045C014650000",
@@ -2923,7 +2923,7 @@
   {
    "id": "1.7.1-juegos-nuevos-171",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100E63013E60000",
     "01004D5023B32000",
@@ -3034,7 +3034,7 @@
   {
    "id": "1.7.1-isaac-videos-finales",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "010021C000B6A000",
     "01009BC00C38A000"
@@ -3053,7 +3053,7 @@
   {
    "id": "1.7.1-guardar-antes-de-cerrar",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "*switch1"
    ],
@@ -3072,7 +3072,7 @@
   {
    "id": "1.7.1-fft-sprites-mezclados",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "010038B015560000"
    ],
@@ -3090,7 +3090,7 @@
   {
    "id": "1.7.1-fate-samurai-remnant-nuevo",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01003AE01AA76000"
    ],
@@ -3111,7 +3111,7 @@
   {
    "id": "1.7.1-elliot-preparar-sombreadores",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0400B6302227E000"
    ],
@@ -3134,7 +3134,7 @@
   {
    "id": "1.7.1-echoes-of-wisdom-segundo-plano",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01008CF01BAAC000"
    ],
@@ -3152,7 +3152,7 @@
   {
    "id": "1.7.1-dragon-quest-hd2d-lentitud",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01003E601E324000",
     "0100D7C01F254000"
@@ -3171,7 +3171,7 @@
   {
    "id": "1.7.1-dlc-archivo-combinado",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "*switch1"
    ],
@@ -3190,7 +3190,7 @@
   {
    "id": "1.7.1-bravely-2-limite-45",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01006DC010326000"
    ],
@@ -3208,7 +3208,7 @@
   {
    "id": "1.7.1-botw-videos-recuerdos",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01007EF00011E000"
    ],
@@ -3226,7 +3226,7 @@
   {
    "id": "1.7.1-botw-santuarios-oscuros",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01007EF00011E000"
    ],
@@ -3244,7 +3244,7 @@
   {
    "id": "1.7.1-botw-cierre-santuarios",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "01007EF00011E000"
    ],
@@ -3274,7 +3274,7 @@
   {
    "id": "1.7.1-atelier-yumia",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "0100544020572000"
    ],
@@ -3295,7 +3295,7 @@
   {
    "id": "1.7.1-app-version-sin-probar",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "010067300059A000"
    ],
@@ -3318,7 +3318,7 @@
   {
    "id": "1.7.1-app-shaders-sigue-trabajando",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3339,7 +3339,7 @@
   {
    "id": "1.7.1-app-retro-abrir-juegos",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3356,7 +3356,7 @@
   {
    "id": "1.7.1-app-respaldos-por-usuario",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3373,7 +3373,7 @@
   {
    "id": "1.7.1-app-reportes-sin-nombres",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3390,7 +3390,7 @@
   {
    "id": "1.7.1-app-reportes-privacidad-respuesta",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3407,7 +3407,7 @@
   {
    "id": "1.7.1-app-reportes-android-12",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3424,7 +3424,7 @@
   {
    "id": "1.7.1-app-reporte-una-sola-vez",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3446,7 +3446,7 @@
   {
    "id": "1.7.1-app-reporte-pregunta-rapida",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3468,7 +3468,7 @@
   {
    "id": "1.7.1-app-reporte-otro-emulador-plegar",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3485,7 +3485,7 @@
   {
    "id": "1.7.1-app-reporte-android-anterior",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3502,7 +3502,7 @@
   {
    "id": "1.7.1-app-rendimiento-inteligente",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -3519,7 +3519,7 @@
   {
    "id": "1.7.1-app-quitar-consola-de-la-lista",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3539,7 +3539,7 @@
   {
    "id": "1.7.1-app-preparar-sombreadores",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -3559,7 +3559,7 @@
   {
    "id": "1.7.1-app-preparar-explica-fallos",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3583,7 +3583,7 @@
   {
    "id": "1.7.1-app-partidas-retro-seguras",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3600,7 +3600,7 @@
   {
    "id": "1.7.1-app-partidas-retro-restaurar",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3617,7 +3617,7 @@
   {
    "id": "1.7.1-app-partidas-doblar-pantalla",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3634,7 +3634,7 @@
   {
    "id": "1.7.1-app-pantalla-60hz-estable",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -3651,7 +3651,7 @@
   {
    "id": "1.7.1-app-notificaciones-en-tu-idioma",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3668,7 +3668,7 @@
   {
    "id": "1.7.1-app-nintendo-64-tiempo-reporte",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3685,7 +3685,7 @@
   {
    "id": "1.7.1-app-lista-cambio-sin-confirmar",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3702,7 +3702,7 @@
   {
    "id": "1.7.1-app-jugar-sin-trucos",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3724,7 +3724,7 @@
   {
    "id": "1.7.1-app-guardar-sombreadores-aparte",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -3741,7 +3741,7 @@
   {
    "id": "1.7.1-app-gpu-auto-todos-drivers",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -3758,7 +3758,7 @@
   {
    "id": "1.7.1-app-escala-juegos-sin-efecto",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [
     "010003F003A34000",
     "0100187003A36000",
@@ -3785,7 +3785,7 @@
   {
    "id": "1.7.1-app-ds-zip-sin-congelar",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3802,7 +3802,7 @@
   {
    "id": "1.7.1-app-driver-de-otra-gpu",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3822,7 +3822,7 @@
   {
    "id": "1.7.1-app-carpetas-compartidas",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3839,7 +3839,7 @@
   {
    "id": "1.7.1-app-carpeta-propia-de-juegos",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3856,7 +3856,7 @@
   {
    "id": "1.7.1-app-botones-consolas-clasicas",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3876,7 +3876,7 @@
   {
    "id": "1.7.1-app-avisos-del-desarrollador",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3893,7 +3893,7 @@
   {
    "id": "1.7.1-app-apk-correcta",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3914,7 +3914,7 @@
   {
    "id": "1.7.1-app-adpf-trabajo-real",
    "version": "1.7.1",
-   "date": "-",
+   "date": "2026-12-23",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
