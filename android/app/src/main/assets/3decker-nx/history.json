@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.7.2",
-   "date": "-"
+   "date": "2026-12-24"
   },
   {
    "version": "1.7.1",
@@ -2307,7 +2307,7 @@
   {
    "id": "1.7.2-streets-of-rage-4-primer-video",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100EC9010258000"
    ],
@@ -2329,7 +2329,7 @@
   {
    "id": "1.7.2-pedido-super-mario-maker-2",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01009B90006DC000"
    ],
@@ -2350,7 +2350,7 @@
   {
    "id": "1.7.2-pedido-resident-evil-5",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010018100CD46000"
    ],
@@ -2371,7 +2371,7 @@
   {
    "id": "1.7.2-pedido-demon-slayer-kimetsu-no",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100309016E7A000"
    ],
@@ -2392,7 +2392,7 @@
   {
    "id": "1.7.2-pedido-art-of-rally",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100A88012504000"
    ],
@@ -2413,7 +2413,7 @@
   {
    "id": "1.7.2-odyssey-guardado",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100000000010000"
    ],
@@ -2431,7 +2431,7 @@
   {
    "id": "1.7.2-elliot-descompresor",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400B6302227E000"
    ],
@@ -2452,7 +2452,7 @@
   {
    "id": "1.7.2-cardfight-vanguard-2-nuevo",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100B6F01DAF6000"
    ],
@@ -2470,7 +2470,7 @@
   {
    "id": "1.7.2-app-imagen-consolas-clasicas",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -2487,7 +2487,7 @@
   {
    "id": "1.7.2-app-driver-otra-adreno",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2507,7 +2507,7 @@
   {
    "id": "1.7.2-app-consolas-abrir-visible",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2524,7 +2524,7 @@
   {
    "id": "1.7.2-app-barras-otras-consolas",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "arreglado",
@@ -2541,7 +2541,7 @@
   {
    "id": "1.7.2-app-arcade-mario-kart",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "arreglado",
@@ -2558,7 +2558,7 @@
   {
    "id": "1.7.2-apollo-justice-huellas",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010020D01B890000"
    ],
@@ -2579,7 +2579,7 @@
   {
    "id": "1.7.2-0400C3F00006E000-memoria",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C3F00006E000"
    ],
