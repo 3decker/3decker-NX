@@ -1,0 +1,9 @@
+games	0400F2C0115B6001
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	Preparar ya no debería detenerse por un shader que el juego no tiene: la app tomaba por shader unos datos de otra tabla. Falta probarlo en un teléfono.
+pt	Preparar não deve mais parar por causa de um shader que o jogo não tem: o app tomava por shader dados de outra tabela. Falta testar em um telefone.
+en	Prepare should no longer stop at a shader the game does not have: the app took data of another table for one. Not tested on a phone yet.
+source	Asterwake pull request 100 (Drik0): AglShader.sharcb@0x46bc

@@ -11,6 +11,9 @@ aldotms89, GPL-3.0-only
 Demon Slayer's (dm/games/0100309016E7A000) by Allanaire Tapion and art of rally's (dm/games/0100A88012504000) by kaiyoti,
 from their Peanuts Native branches, under the MIT notice preserved below
 
+Metroid Prime 4: Beyond's patch (dm/games/010019A01E2F2000/patches.tsv) from Peanuts Native's pull request #1959
+(https://github.com/igawa6/peanuts-native/pull/1959) by beep124214eaw, GPL-3.0-or-later
+
 The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdragon.py) and its test cases from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
@@ -32,6 +35,10 @@ Pokopia, from nxnative (https://github.com/seedds/nxnative), under the MIT notic
 Super Mario Maker 2's profile (dm/games/01009B90006DC000) and the command segment rule in dm/gfx/nvn/nvn_hostseg.h from
 NX Pocket (https://github.com/zkkzkk/nx-pocket) by zkkzkk, a fork of nxnative (https://github.com/seedds/nxnative), under
 the MIT notice preserved below (Copyright (c) 2026 seedds)
+The Switch 1 engine's rule that a colour table laid out as a strip stays at 1x (dm/gfx/vk_android/vka_resscale.h vkrs_strip_lut) and its test
+from Peanuts Native's open pull request #3687 by thehobbit85, GPL-3.0-or-later
+The Mali engine's DM_VK_ONE_LANE_ZERO (dm/gfx/vk_android_mali/vka_spvpatch.c, vka_shader.c) from the patch in MaliPeanutGPT's issue #40
+(https://github.com/Elphari97/MaliPeanutGPT/issues/40), MIT
 The Mali APK's Switch 1 engine (dm/gfx/vk_android_mali) is MaliPeanutGPT's, by its developers (MIT),
 as Cherry Native vendors it (see android/NOTICE.md)
 Built-in frame generation: ZeroFG 1.3 (https://github.com/ZeroFGLabs/ZeroFG), Copyright 2026 hy300leosquizz and the
@@ -45,6 +52,11 @@ built as a library with the changes in android/3dslib/azahar-2127.1.1-3decker.pa
 Switch 2: the Switch 2 engine (s2/, built into the APK as the android/s2lib module) is Asterwake
 (https://github.com/Link-248/asterwake), GPL-3.0, by Link-248 and the Asterwake contributors, with its own
 notices in s2/android/NOTICE.md and its licence texts in s2/LICENSE and s2/LICENSE-MIT
+Four fixes of the Switch 2 shader split (s2/dm/gfx/tools/shader_split.py and uepak.py: PAK hash tables, NDSR packs in Monolith archives, short BAHS
+compute entries, LSLG records with a Switch 2 control section) and their tests, from Asterwake's open pull requests #98, #99, #100 and #101 by Drik0
+(GPL-3.0); #99's rule is nxnative's (d9a70339a, by Eriksrevenge1 and seedds, MIT)
+Five Vulkan fixes in s2/dm/gfx from Peanuts Native's open pull requests #3091 by ZahakJ (vka_devalloc.h), #3134 by TristanAdams03,
+#3230 by aidencantcode, #3555 and #3660 by Filip722 (GPL-3.0-or-later)
 Switch 2 game profiles in s2/dm/games: 17 from Cherry Native cherry-v1.2.0-352 (GPL-3.0, by skoghostz), which took
 them from nxnative (https://github.com/seedds/nxnative, MIT, Copyright seedds and the nxnative contributors); The Legend
 of Zelda: Tears of the Kingdom - Nintendo Switch 2 Edition (0400F2C0115B6001) from BananaNative (MIT, notice below);

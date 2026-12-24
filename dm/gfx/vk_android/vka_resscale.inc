@@ -80,8 +80,9 @@ void vka_rs_live(void) {
 // 3DECKER-NX: why a target stays at 1x, counted and the first of each kind logged, as the Mali engine does (reports #136, #157, #409, #505: games with 0 images scaled and
 // no reason in the log)
 static const char *const g_rs_no_why[] = {"", "not GPU content alone (CPU-tracked, from memory, video, pool, soft, GL's or a view of another)", "not a plain 2D single-level image (or compressed)",
-    "linear, sparse or video flags", "shader image flag or storage use (DM_RES_SCALE_IMAGE=1 takes these)", "a power-of-two square", "too large at this scale", "a colour format without blits", "a shape denied earlier"};
-static uint32_t g_rs_no_n[9];   // (under g_tmu)
+    "linear, sparse or video flags", "shader image flag or storage use (DM_RES_SCALE_IMAGE=1 takes these)", "a power-of-two square", "too large at this scale", "a colour format without blits", "a shape denied earlier",
+    "a colour table laid out as a strip"};
+static uint32_t g_rs_no_n[10];   // (under g_tmu)
 static void rs_no_note(const vka_img *im, int why) {
     uint32_t n = ++g_rs_no_n[why];
     if (n <= 4 || n == 100 || n == 1000) VLOG("res scale: texture serial %llu %ux%u NVN format %#x flags %#x stays at 1x: %s (%u of this kind so far)", (unsigned long long)im->serial, im->d.width, im->d.height,
@@ -102,6 +103,7 @@ static int rs_can_locked(vka_img *im) {
     else if (d->flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_SPARSE | NVN_TEXTURE_FLAGS_VIDEO_DECODE)) no = 3;
     else if (!img && (d->flags & NVN_TEXTURE_FLAGS_IMAGE)) no = 4;
     else if (!pot && d->width == d->height && !(d->width & (d->width - 1))) no = 5;                      // a power-of-two square
+    else if (vkrs_strip_lut((uint32_t)d->width, (uint32_t)d->height)) no = 9;                            // 3DECKER-NX: a colour table made by pixel: wrong at any other size
     else if (vkrs_dim((uint32_t)d->width, vka_rs_q) > lim || vkrs_dim((uint32_t)d->height, vka_rs_q) > lim) no = 6;
     else if (im->f.kind <= 2 && !rs_blit_ok(im->f.vk)) no = 7;                                           // a colour format without blits: no scaled copy into or out of it (an integer one blits nearest, #703)   // PEANUTS: #734
     else if (vkrs_deny_find(&g_rs_deny, (uint32_t)d->width, (uint32_t)d->height, (uint32_t)im->f.vk, (uint32_t)d->flags) >= 0) no = 8;

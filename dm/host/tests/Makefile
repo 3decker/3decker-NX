@@ -94,6 +94,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_livemap
 	$(B)/t_android_smap
 	$(B)/t_android_devalloc
+	$(B)/t_android_mali_onelane
 	$(B)/t_android_vprange
 	$(B)/t_android_linger   # PEANUTS
 	$(B)/t_android_texown
@@ -656,6 +657,10 @@ run: $(B)/t_nvn_ctlmem
 $(B)/t_nvn_hostseg: t_nvn_hostseg.c ../../gfx/nvn/nvn_hostseg.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_hostseg.c
 run: $(B)/t_nvn_hostseg
+# 3DECKER-NX: the Mali replay's one-lane rewrite with DM_VK_ONE_LANE_ZERO (vk_android_mali/vka_spvpatch.c): a warp sum of shuffles stays the lane's own value
+run: $(B)/t_android_mali_onelane
+$(B)/t_android_mali_onelane: t_android_mali_onelane.c ../../gfx/vk_android_mali/vka_spvpatch.c ../../gfx/vk_android_mali/vka_spvpatch.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mali_onelane.c ../../gfx/vk_android_mali/vka_spvpatch.c
 # PEANUTS: empty-pool command memory grants share a chunk per command buffer, each after the last recording (nvn_cmdarena.h; hle_nvn.c cmdarena_grant, #807)
 $(B)/t_nvn_cmdarena: t_nvn_cmdarena.c ../../gfx/nvn/nvn_cmdarena.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_cmdarena.c
@@ -828,7 +833,7 @@ android-gbmove: $(B)/t_android_gbmove
 # shapes kept at 1x and the scan of a module for the translator's scale code. Built with run; android-resscale builds and runs it
 run: $(B)/t_android_resscale
 $(B)/t_android_resscale: t_android_resscale.c $(VKA)/vka_resscale.h | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_resscale.c
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_resscale.c -lm
 .PHONY: android-resscale
 android-resscale: $(B)/t_android_resscale
 	$(B)/t_android_resscale

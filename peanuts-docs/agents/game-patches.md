@@ -56,6 +56,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | frame config and presenter target 30 → 60 at the four Falcom frame-config blocks (+0x2227d0/+0x2227d8, +0x22a88c, +0x22b6a8/+0x22b6ac, +0x22bc74/+0x22bc7c) | frame rate | gap | checked: disassembled all four blocks in 1.0.3 main c55f6b8aefa54324 (store to [[main+0xb402e0]+0x34] and presenter +0xd8 call in each; the per-scene block skips title/logo scenes by name); the menu block and logo arg are the sites of StevensND's hardware-tested 60 fps mod for this build, and FPSLocker Warehouse marks this build's dynamic-resolution, gameplay-speed and UI-speed issues solved. On-device check pending | 1 | [Ys X: Nordics](../../dm/games/0100BAC01E57E000/README.md) | the game's own boilerplate frame-config blocks in its engine-init, logo, menu/gameplay and per-scene setup functions: each stores 30 to the frame config's +0x34 field (minimum delta and dynamic-resolution target) and passes 30 to the presenter; 60 fps is the profile's present_interval display + fps_limit 60 in game.tsv |
 | `build` → `game` | frame limiter and resource loader sleep instead of yielding | runtime | gap | judgement | 1 | [Cardfight!! Vanguard Dear Days 2](../../dm/games/0100B6F01DAF6000/README.md) | the update thread's frame limiter yields without end and the resource loader looks at its empty queue every 1 ms, which kept a big core busy for the whole session on an AYN Odin 2; they now sleep until the next frame is due and 4 ms |
 | `build` → `game` | frame limiter spin: its branch back cut | frame rate | gap | judgement | 1 | [Need For Speed™ Hot Pursuit Remastered](../../dm/games/010029B0118E8000/README.md) | the engine's own spin limiter; a function-matched rule could carry it over the game's updates |
+| `build` → `game` | GPU frame timer start: no slot is taken from an empty free pool | race | gap | judgement | 1 | [Metroid Prime 4: Beyond](../../dm/games/010019A01E2F2000/README.md) | the game takes free_pool[count - 1] without a check for a count of 0, which it reaches when the GPU is more than three frames behind; a function fingerprint could carry the check over the game's updates |
 | `build` → `game` | guard particle GPU readback count (+0x41a90) and zero uninitialized particle state (+0xec40, +0x37760) | rendering | gap | checked: disassembled +0xec40..+0xf000, +0x37468..+0x37764, +0x3f8e0..+0x3f964, +0x419d0..+0x41a90, +0x45ae4..+0x461c0 in 1.0.1 (v65536) | 1 | [Unravel Two](../../dm/games/0100E5D00CC0C000/README.md) | Unravel Two's particle compute shaders are missing from the Data.kit.0 shader library, so the GPU->CPU particle count readback buffer (+0x41a8c) holds unwritten pool floats (e.g. 0x3f424000); that overflows BuildSortArgs's k <<= 8 loop (+0x45f44) to 0 and corrupts the heap in 0x58-byte strides. +0xec40 and +0x37760 also fix uninitialized stack/bucket fields |
 | `build` → `game` | interval controller: the lower bound and the GPU-time path | frame rate | gap | judgement | 1 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | sead::GameFrameworkNx's interval controller in this build; Tears of the Kingdom shares sead but not this code |
 | `build` → `game` | job pool wake-up | race | gap | judgement | 1 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | a lost wake-up in the game's own job pool, not a host or SDK difference |
@@ -137,6 +138,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Mario Kart 8 Deluxe](#mario-kart-8-deluxe) | 318 | 231 | 0 | 0 | 0 | `build` → `game` |
 | [Metroid Dread](#metroid-dread) | 0 | 0 | 1 | 0 | 0 | `build` → unreviewed |
+| [Metroid Prime 4: Beyond](#metroid-prime-4-beyond) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Mighty Morphin Power Rangers: Rita's Rewind](#mighty-morphin-power-rangers-ritas-rewind) | 1 | 0 | 0 | 1 | 0 | `game` |
 | [Monster Hunter Rise](#monster-hunter-rise) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Mortal Kombat 11](#mortal-kombat-11) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
@@ -1173,6 +1175,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **2.1.0 `main`** `646761f6…` ([patches.tsv:15](../../dm/games/010093801237C000/patches.tsv#L15))
   - frame step `+0x119a320`: cutscene frame time: the audio clock only below a 60 fps target (state page target fps; 0 and 30 = the original predicate)
 
+### Metroid Prime 4: Beyond
+
+[Metroid Prime 4: Beyond](../../dm/games/010019A01E2F2000/README.md), `010019A01E2F2000`, [patches.tsv](../../dm/games/010019A01E2F2000/patches.tsv).
+
+- **`build` → `game`**, race, gap, judgement: GPU frame timer start: no slot is taken from an empty free pool. The game takes free_pool[count - 1] without a check for a count of 0, which it reaches when the GPU is more than three frames behind; a function fingerprint could carry the check over the game's updates
+
+- **1.1.0 `main`** `8275fbe1…` ([patches.tsv:9](../../dm/games/010019A01E2F2000/patches.tsv#L9))
+  - cut `+0x1159f8`: GPU frame timer start: return when no slot is free (cmp w8, #0; b.le main+0x115b2c) before free_pool[count - 1] is taken
+
 ### Mighty Morphin Power Rangers: Rita's Rewind
 
 [Mighty Morphin Power Rangers: Rita's Rewind](../../dm/games/0100CAC01C2E4000/README.md), `0100CAC01C2E4000`, [patches.tsv](../../dm/games/0100CAC01C2E4000/patches.tsv).
@@ -2172,13 +2183,14 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 16 compat
+### Profile code, the game's own defects: 17 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
 | Game | Patch | Why (the evidence) |
 |---|---|---|
 | [Super Mario Odyssey](../../dm/games/0100000000010000/README.md) | save thread start: its done flag is cleared before its message is sent | the game's own order in al::AsyncFunctorThread::start, right on the console, where threads of one core never run at once (row from kalasyan's nx2android; untested here) |
+| [Metroid Prime 4: Beyond](../../dm/games/010019A01E2F2000/README.md) | GPU frame timer start: no slot is taken from an empty free pool | the game's own unchecked index: its graphics thread takes free_pool[count - 1] of three GPU timer slots with no test for a count of 0 between the load and the store, which overwrites the count itself; it gets there whenever the GPU is more frames behind than it has slots |
 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | job pool wake-up | the game's job pool puts a job in one worker's own queue and signals one shared auto-clear event, assuming the worker that slept first is that worker; Horizon's condition wake (priority, then FIFO) has no target worker and the host's matches Mesosphere's (peanuts-docs/reference/threads.md, 'One auto-clear event shared by a pool's workers'; dm/tools/check_thread_cuts.py): a lost wake-up and a boot hang in 4 of 6 Mac runs, the game's own bug |
 | [Romancing SaGa 2: Revenge of the Seven](../../dm/games/010045301B86C000/README.md) | texture streamer: a mip kept without adding size does not end the loop | the engine's own loop over sparse tile sizes, the same storage sizes as on the console (profile from nx2android, untested here) |
 | [Digimon Story Time Stranger](../../dm/games/010062E01FE0C000/README.md) | animation job pool: the wait no longer tidies the job vectors it may empty under running workers (crash at main+0xb7f958 / +0xb7f980, the picture stopping) | the game's pool wait tidies its job vectors holding neither mutex while PoseWorker threads on other cores take and move jobs: the waiting main thread is pinned to core 0 (mask 0x1, with PoseWorker01), PoseWorker00 to core 2 (mask 0x4) and PoseWorker02 runs on any core (mask 0x7), so the tidy and the workers legally overlap on Horizon and no scheduling retires it. AYN Thor A/B, 2026-12-08: with the cut 3/3 boots clean; without it 3/4 stopped (the main thread in the wait at main+0xb7f16c); without it and with the core lock held for good (DM_CORE_PREEMPT=lock, DM_CORE_LOCK_SECS=0) 4/8 stopped the same way (peanuts-docs/reference/threads.md, 'Job vectors emptied by a tidy while workers take from them') |

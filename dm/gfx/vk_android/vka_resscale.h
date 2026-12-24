@@ -43,6 +43,10 @@ static inline int vkrs_region(int32_t *off, int32_t *len, uint32_t side, uint32_
     *off = (int32_t)a; *len = (int32_t)(b - a);
     return 1;
 }
+// 3DECKER-NX: a colour lookup table laid out as a strip: n slices of n x n side by side, n*n wide and n high (1024x32: Unity's and Unreal's colour grading), or on end
+// (upstream Peanuts Native PR #3687). The game's shader makes it by pixel, with the texture's size a constant (frac((u - 0.5 / 1024) * 32) for red), right only at that size's
+// pixel centres: in a larger image the first column of every slice wraps to the far end, and black becomes red. n from 16 to 64: blur and mip targets have the smaller shapes
+static inline int vkrs_strip_lut(uint32_t w, uint32_t h) { uint32_t n = w > h ? h : w, l = w > h ? w : h; return n >= 16 && n <= 64 && l == n * n; }
 // The bytes a scaled image takes for one that takes `bytes` at 1x (an estimate before it is made: the memory limit's question)
 static inline uint64_t vkrs_bytes(uint64_t bytes, uint32_t q) { return bytes * q * q / 16; }
 

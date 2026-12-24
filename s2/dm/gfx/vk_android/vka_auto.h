@@ -42,6 +42,7 @@ static inline int vka_auto_rules(const vka_auto_in *in, vka_auto_rule *o, int ma
     VKA_AUTO_ADD(t, "DM_VK_FSR3_WAVE", 1, NULL);                                                             // vka_fsr3.c
     VKA_AUTO_ADD(t, "DM_VK_SUBGROUP_GS", 0, NULL);                                                           // vka_shader.c sg_plan
     VKA_AUTO_ADD(t, "DM_VK_SHUFFLE_LDS", 1, NULL);                                                           // vka_shader.c shuffle_plan
+    VKA_AUTO_ADD(t, "DM_VK_DEV_ALLOC", 1, NULL);                                                             // vka_dev.c g_dev_alloc, vka_devalloc.h
     VKA_AUTO_ADD(t, "DM_VK_HALF_BCAST", 1, NULL);                                                            // vka_shader.c half_bcast_plan
     VKA_AUTO_ADD(t && in->game_oot, "DM_VK_MAPS_SUBBLOCK", 1, "Ocarina of Time");                          // vka_mem.c snap_read
     VKA_AUTO_ADD(t && in->a8xx, "DM_VK_KGSL_PRIO", 1, "Adreno 8xx");                                         // vka_dev.c kg_ioctl (Cherry Native PR #50)

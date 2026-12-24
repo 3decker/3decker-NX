@@ -461,6 +461,17 @@ static int one_lane_forced(uint64_t key) {
         for (int i = 0; i < (int)DM_GAME_NSUBGROUP_ONE_LANE; i++) if (prof[i] == key) return 1;   // PEANUTS: a runtime count with the generic host
     return 0;
 }
+// 3DECKER-NX: DM_VK_ONE_LANE_ZERO=<key>[,<key>...] (restart; read once): in these shaders, where they run as one lane, a shuffle from another lane reads 0, so a warp sum is not
+// multiplied by the warp's 32 lanes (vka_spvpatch.c subgroup_single)
+static uint64_t g_one_zero[16]; static int g_one_nzero;
+static void one_lane_zero_env(void) {
+    for (const char *q = getenv("DM_VK_ONE_LANE_ZERO"); q && *q && g_one_nzero < 16;) { char *e; uint64_t v = strtoull(q, &e, 16); if (e == q) break; if (v) g_one_zero[g_one_nzero++] = v; q = *e ? e + 1 : e; }
+}
+static int one_lane_zero(uint64_t key) {
+    static pthread_once_t once = PTHREAD_ONCE_INIT; pthread_once(&once, one_lane_zero_env);
+    for (int i = 0; i < g_one_nzero; i++) if (g_one_zero[i] == key) return 1;
+    return 0;
+}
 static void single_lane(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     if (!runs_one_lane(key, stage)) return;   // sg_plan, or the profile's subgroup_one_lane
     int forced = one_lane_forced(key);
@@ -471,7 +482,9 @@ static void single_lane(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     // A task or mesh workgroup uses its subgroup operations across the workgroup (output counts, compaction): one-lane subgroups give it wrong results. The Adreno 840's
     // driver has them in both stages at its fixed 64 (subgroupSupportedStages 0xf0), so this is a device the library was not made for
     if (stage >= DMSH_VK_STAGE_TS) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("%s shader %016llx: its subgroup operations run as one lane (the device's subgroups in this stage do not fit the library): its output is likely wrong", stage == DMSH_VK_STAGE_TS ? "task" : "mesh", (unsigned long long)key); }
-    size_t on = 0; int ch = 0; char e[256] = ""; uint32_t *o = vka_spv_subgroup_single(*w, *nb / 4, &on, &ch, e, sizeof e);
+    size_t on = 0; int ch = 0; char e[256] = ""; int zero = one_lane_zero(key), zeroed = 0;
+    uint32_t *o = zero ? vka_spv_subgroup_single_zero(*w, *nb / 4, &on, &ch, &zeroed, e, sizeof e) : vka_spv_subgroup_single(*w, *nb / 4, &on, &ch, e, sizeof e);
+    if (zero) VLOG("shader %016llx: %d shuffles from another lane read 0 (DM_VK_ONE_LANE_ZERO)", (unsigned long long)key, zeroed);
     if (!o) { if (e[0]) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("shader %016llx: subgroup operations in a stage without them not rewritten: %s", (unsigned long long)key, e); } return; }
     static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOG("shader %016llx: subgroup operations rewritten as one-invocation subgroups (%s)", (unsigned long long)key,
                                                             forced ? "profile subgroup_one_lane / DM_VK_ONE_LANE" : stage == DMSH_VK_STAGE_GS && V.driver_id == VK_DRIVER_ID_MESA_TURNIP ? "Turnip's geometry stage (DM_VK_SUBGROUP_GS)" : V.subgroup_stages & g_stage_bit[stage] ? "the device's subgroup size in this stage is not the library's and cannot be pinned" : "the device has none in this stage");

@@ -1,0 +1,10 @@
+games	*switch2
+area	drivers
+kind	arreglo
+status	en prueba
+tier	todas
+driver	Qualcomm
+es	Con el controlador de Qualcomm, los menús de los juegos de Switch 2 no deberían perder letras ni mostrar cuadros rayados. Falta probarlo en un teléfono.
+pt	Com o driver da Qualcomm, os menus dos jogos de Switch 2 não devem perder letras nem mostrar blocos listrados. Falta testar em um telefone.
+en	With the Qualcomm driver, the menus of Switch 2 games should not lose letters or show striped tiles. Not tested on a phone yet.
+source	upstream PR #3134 (TristanAdams03); s2 vka_draw.c vka_push_forget

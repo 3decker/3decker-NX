@@ -27,13 +27,14 @@ int main(void) {
     CHECK(!val(r, n, "DM_VK_MESH") && !val(r, n, "DM_VK_GS_FILL") && !val(r, n, "DM_VK_DS_CLEAR_PASS") && !val(r, n, "DM_VK_CS_UNF_SKIP") && !val(r, n, "DM_VK_ONE_LANE") && !val(r, n, "DM_VK_OQ_SPLIT_PASS") && !val(r, n, "DM_VK_PREWARM"),
           "Turnip: no Qualcomm rule");
     CHECK((v = val(r, n, "DM_VK_HALF_BCAST")) && !strcmp(v, "1"), "Turnip: half-subgroup shuffles as broadcasts");
-    CHECK(n == 7, "Turnip: 7 rules, got %d", n);
+    CHECK((v = val(r, n, "DM_VK_DEV_ALLOC")) && !strcmp(v, "1"), "Turnip: the device's host allocation callbacks");
+    CHECK(n == 8, "Turnip: 8 rules, got %d", n);
     // ... running Ocarina of Time: map snapshot sub-blocks too; Qualcomm's driver does not take it
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP, .game_oot = 1}, r, 16);
-    CHECK((v = val(r, n, "DM_VK_MAPS_SUBBLOCK")) && !strcmp(v, "1") && n == 8, "Turnip, Ocarina of Time: map sub-blocks (%d rules)", n);
+    CHECK((v = val(r, n, "DM_VK_MAPS_SUBBLOCK")) && !strcmp(v, "1") && n == 9, "Turnip, Ocarina of Time: map sub-blocks (%d rules)", n);
     // ... on an Adreno 8xx: the kernel context's priority; not on Qualcomm's driver, which names its own
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP, .a8xx = 1}, r, 16);
-    CHECK((v = val(r, n, "DM_VK_KGSL_PRIO")) && !strcmp(v, "1") && n == 8, "Turnip, Adreno 8xx: context priority (%d rules)", n);
+    CHECK((v = val(r, n, "DM_VK_KGSL_PRIO")) && !strcmp(v, "1") && n == 9, "Turnip, Adreno 8xx: context priority (%d rules)", n);
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .a8xx = 1}, r, 16);
     CHECK(!val(r, n, "DM_VK_KGSL_PRIO"), "Qualcomm, Adreno 8xx: no context priority");
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .game_oot = 1}, r, 16);

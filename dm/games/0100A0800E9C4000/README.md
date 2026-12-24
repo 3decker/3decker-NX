@@ -77,6 +77,7 @@ This 4.04b profile has no `patches.py`. For region `0100BFE00E9CA000` 3.7 (v3276
 
 ## Found on this game
 
+- Open: sunlit places white and a sun flare far too strong on a Mali GPU: the exposure histogram (`c03b77306aeca1c0`) and the sky / sun shader (`076096d3922a0206`) sum over a warp with shuffles, and run as one lane the sums came out 32 times too large. Advanced settings › Sunlight fix (Mali) (`DM_VK_ONE_LANE_ZERO`) gives them the right sum; off by default. Seen and cured on a Mali-G720 (Poco X7 Pro) by the author of MaliPeanutGPT's issue #40, with their build; not run with this app.
 - Host fix awaiting in-game verification: thin strokes disappeared from UI text on 4.04d. The same shader is present in 4.04b → [The reserved sampler at pool slot zero](https://github.com/seedds/nxnative/blob/main/docs/reference/nvn-objects.md#the-reserved-sampler-at-pool-slot-zero).
 - Open: sunlit surfaces stay white after NaN enters eye adaptation. The 3.7 trace and shader replay confirm the clear-to-fill race. A single-barrier test in the reported 4.04d scene is pending → [Compute histogram clear races its atomic fill](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#compute-histogram-clear-races-its-atomic-fill).
 - Resolved: the split found 563 shaders, none of them a material, lighting, hull, domain or compute shader → [REDengine 3 shader caches](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#redengine-3-shader-caches).
