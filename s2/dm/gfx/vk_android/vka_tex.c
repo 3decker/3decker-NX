@@ -959,6 +959,7 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     im->layers = is3d ? 1 : t->L.layers ? t->L.layers : 1; im->levels = d->levels ? d->levels : 1; im->samples = d->samples > 1 ? (uint32_t)d->samples : 1;
     if (base >= im->levels || is3d) base = 0;
     im->base = base; im->levels -= base; im->w = im->w >> base ? im->w >> base : 1; im->h = im->h >> base ? im->h >> base : 1;
+    if (im->is_video || (im->d.flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET))) im->levels = 1;   // only its level 0 is uploaded: no level nobody wrote is sampled
     im->aspect = aspect_of(f->kind);
     if (!res && !is3d && vklr_half_map(VKA_ENV("DM_VK_RAM_SAVER", 0), g_imkind && im->aspect == VK_IMAGE_ASPECT_DEPTH_BIT, im->w, im->h, im->levels, im->layers, im->samples)) {
         im->half = 1; im->w /= 2; im->h /= 2;
