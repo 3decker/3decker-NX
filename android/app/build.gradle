@@ -183,6 +183,9 @@ def shaderInputsOf = { String game ->
             throw new GradleException("$game: guest_vulkan requires one main build ID")
         return 'vulkan:' + vk[0][1]
     }
+    // 3DECKER-NX: no shader tables in the profile: Prepare takes the dump's (ShaderLibs.adoptSplitTables), whose digest is not known here; the prefix is ShaderLibs.FROM_DUMP
+    def noNvn = tsvRows(game, 'shader_note').any { r -> r.join(' ').toLowerCase(Locale.ROOT).contains('no nvn shaders') } || ['vk_capture.tsv', 'gl_capture.tsv'].any { new File(repo, "dm/games/$game/$it").isFile() }
+    if (!new File(repo, "dm/games/$game/shader_map.tsv").isFile() && !noNvn) return 'dump:' + game
     try { def r = providers.exec { commandLine('python3', new File(repo, 'dm/gfx/tools/dmsh_chain.py').path, '--inputs'); environment('DM_GAME', game); ignoreExitValue = true }.standardOutput.asText.get().trim(); r ==~ /[0-9a-f]{12}/ ? r : 'unknown' } catch (Exception e) { 'unknown' }
 }
 // The games' profiles as the launcher reads them (Profile.java): one line per game, tab-separated: title ID, name, the shader count Prepare translates (shaderTotalOf:

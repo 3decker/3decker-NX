@@ -109,6 +109,13 @@ public final class ShaderLibsJvmTest {
             case "nonvn":
                 System.out.println("nonvn " + ShaderLibs.noNvnShaders(new File(a[1])));
                 break;
+            case "adopt":   // 3DECKER-NX: adopt <profile dir> <split dir> → "adopt true|false" (ShaderLibs.adoptSplitTables)
+                try {
+                    System.out.println("adopt " + ShaderLibs.adoptSplitTables(new File(a[1]), new File(a[2])));
+                } catch (java.io.IOException e) {
+                    System.out.println("failed: " + e.getMessage());
+                }
+                break;
             case "notables":   // 3DECKER-NX: no NVN shaders and no shader_map.tsv (#304)
                 System.out.println("notables " + ShaderLibs.noShaderTables(new File(a[1])));
                 break;
