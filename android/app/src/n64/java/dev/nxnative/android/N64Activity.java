@@ -177,13 +177,15 @@ public final class N64Activity extends ComponentActivity {
         data.setVariables(new Variable[] {
                 new Variable("mupen64plus-rdp-plugin", "parallel", null),
                 new Variable("mupen64plus-rsp-plugin", "parallel", null),
-                new Variable("mupen64plus-parallel-rdp-upscaling", "1x", null),
+                new Variable("mupen64plus-parallel-rdp-upscaling", RetroLook.SCALES[RetroPicture.look(this, OtherGames.N64K).scale], null),
                 new Variable("mupen64plus-cpucore", "dynamic_recompiler", null),
         });
         data.setSaveRAMState(battery.bytes());
         data.setPreferLowLatencyAudio(true);
         data.setRumbleEventsEnabled(false);
         data.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);
+        data.setShader(RetroView.shader(RetroPicture.look(this, OtherGames.N64K)));   // Picture
+        picture = new RetroView(this, OtherGames.N64K);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
@@ -196,6 +198,7 @@ public final class N64Activity extends ComponentActivity {
         root.addView(left);
         root.addView(right);
         RetroPads.apply(this, OtherGames.N64K, left, right);   // the player's size, opacity and place (the pause menu)
+        view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> place());
         setContentView(root);
         immersive();
 
@@ -229,8 +232,19 @@ public final class N64Activity extends ComponentActivity {
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         if (view == null) return;
-        view.setViewportAlignment(portrait() ? ViewportAlignment.TOP : ViewportAlignment.CENTER);
         RetroPads.apply(this, OtherGames.N64K, left, right);
+        view.post(this::place);   // the view has its new size by then
+    }
+
+    private RetroView picture;   // the player's Picture settings on the view
+
+    private void place() { if (view != null && picture != null) picture.place(view, portrait(), RetroView.shown(left)); }
+
+    /** A choice in Picture: seen at once behind it, with one frame of the paused game */
+    private void pictureChanged() {
+        picture.filter(view);
+        place();
+        view.requestRender();
     }
 
     private void immersive() {
@@ -307,6 +321,7 @@ public final class N64Activity extends ComponentActivity {
                 padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons"),
                 Lang.any(this, "Restart game"),
                 Lang.any(this, "Button size and place"),
+                Lang.any(this, "Picture"),
                 Lang.any(this, "Report this game"),
                 Lang.any(this, "Close game"),
         };
@@ -317,15 +332,16 @@ public final class N64Activity extends ComponentActivity {
                 case 3: fast = !fast; view.setFrameSpeed(fast ? 2 : 1); break;
                 case 4: showPads(padsHidden); break;
                 case 5: if (loaded) view.reset(false); break;
-                case 6: padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, OtherGames.N64K, () -> RetroPads.apply(this, OtherGames.N64K, left, right), () -> { padSheet = false; resumeAfterMenu(); }); break;
-                case 7: startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity").putExtra("console", OtherGames.N64K).putExtra("name", name)); break;
-                case 8: finish(); break;
+                case 6: padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, OtherGames.N64K, () -> { RetroPads.apply(this, OtherGames.N64K, left, right); place(); }, () -> { padSheet = false; resumeAfterMenu(); }); break;
+                case 7: padSheet = true; RetroPicture.sheet(this, OtherGames.N64K, this::pictureChanged, () -> { padSheet = false; resumeAfterMenu(); }); break;
+                case 8: startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity").putExtra("console", OtherGames.N64K).putExtra("name", name)); break;
+                case 9: finish(); break;
                 default: break;
             }
         }).setOnDismissListener(d -> { if (!padSheet) resumeAfterMenu(); }).show();
     }
 
-    private boolean padSheet;   // Button size and place is open over the paused game: the menu's end does not start it again
+    private boolean padSheet;   // Button size and place, or Picture, is open over the paused game: the menu's end does not start it again
 
     private void resumeAfterMenu() { menuOpen = false; if (!isFinishing()) pauseGame(false); }
 
@@ -357,6 +373,7 @@ public final class N64Activity extends ComponentActivity {
         byController = false;
         if (left != null) left.setVisibility(on ? View.VISIBLE : View.GONE);
         if (right != null) right.setVisibility(on ? View.VISIBLE : View.GONE);
+        place();
     }
 
     // ---- Physical controllers: buttons as the RetroPad's (positional, as GbaActivity.retroKey), the left stick as the N64 stick, the right one as C ----

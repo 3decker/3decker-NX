@@ -134,7 +134,7 @@ bridge works and GLideN64 permission arrives later, GLideN64 can be added back a
 | Project | Repository | Tag | Commit | License |
 |---|---|---|---|---|
 | mupen64plus-next | github.com/libretro/mupen64plus-libretro-nx | — | `8623e490a8773fcb6c10f424cebbdb0ac44e88ea` | GPL-2-or-later parts, MIT, MIT/LGPL-3, CC0, zlib, BSD (GLideN64 and Angrylion not built) |
-| LibretroDroid | github.com/Swordfish90/LibretroDroid | `0.14.0` | `8835c3098514390a271e36983957f7bb5f40abf1` | GPL-3.0, plus `patches/libretrodroid-vulkan.patch` |
+| LibretroDroid | github.com/Swordfish90/LibretroDroid | `0.14.0` | `8835c3098514390a271e36983957f7bb5f40abf1` | GPL-3.0, plus `patches/libretrodroid-vulkan.patch` and gbalib's `patches/libretrodroid-picture.patch` |
 | RadialGamePad | github.com/Swordfish90/RadialGamePad | `2.0.0` | `aed3bc77661ce400f580013571840332ca5f4a22` | GPL-3.0 |
 
 ### Building

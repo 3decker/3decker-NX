@@ -50,11 +50,15 @@ foreach ($k in $subPins.Keys) {
 # the patch is put back first; .tdx-patch records which
 $patch = Join-Path $here 'patches\libretrodroid-sram-guard.patch'
 $stamp = Join-Path $lrd '.tdx-patch'
-$want = (Get-FileHash $patch -Algorithm SHA256).Hash
+# and the screen modes of the Picture settings, Stretch and Fill (gbalib's patches/libretrodroid-picture.patch), on top of it
+$picture = (Join-Path $here 'patches\libretrodroid-picture.patch')
+$want = ((Get-FileHash $patch -Algorithm SHA256).Hash + '+' + (Get-FileHash $picture -Algorithm SHA256).Hash)
 if (-not (Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $want) {
     git -C $lrd checkout -q -- .
     git -C $lrd apply --whitespace=nowarn $patch
     if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid guard patch does not apply' }
+    git -C $lrd apply --whitespace=nowarn $picture
+    if ($LASTEXITCODE -ne 0) { throw 'the LibretroDroid picture patch does not apply' }
     Set-Content -Path $stamp -Value $want -Encoding ascii
 }
 

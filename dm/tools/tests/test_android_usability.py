@@ -35,6 +35,9 @@ class Usability(unittest.TestCase):
     def test_retro_buttons_look(self):
         self.run_jvm('RetroPadLookJvmTest', 'RetroPadLook')
 
+    def test_retro_picture(self):
+        self.run_jvm('RetroLookJvmTest', 'RetroLook')
+
     def test_progress_lines_in_the_language(self):
         """The build card's and the notification's changing lines, with the real tables: no "of 1,890 files" or "step 3 of 5" left in English"""
         ui, i18n = REPO / 'android/app/src/main/java/dev/peanuts/ui', REPO / 'android/app/src/main/assets/3decker-nx/i18n'

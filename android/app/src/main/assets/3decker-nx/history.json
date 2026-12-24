@@ -2310,6 +2310,23 @@
    ]
   },
   {
+   "id": "1.7.2-app-imagen-consolas-clasicas",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Game Boy, Nintendo DS y Nintendo 64 tienen sus propios ajustes de Imagen, en Consolas y en el menú de pausa: estirar o llenar la pantalla, filtros (Nítido, LCD y CRT), resolución en Nintendo 64 y colores para los juegos en blanco y negro de Game Boy.",
+    "pt": "Game Boy, Nintendo DS e Nintendo 64 têm seus próprios ajustes de Imagem, em Consoles e no menu de pausa: esticar ou preencher a tela, filtros (Nítido, LCD e CRT), resolução no Nintendo 64 e cores para os jogos em preto e branco do Game Boy.",
+    "en": "Game Boy, Nintendo DS and Nintendo 64 have their own Picture settings, in Consoles and in the pause menu: stretch or fill the screen, filters (Sharp, LCD and CRT), the Nintendo 64's resolution and colors for the Game Boy's black and white games."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.2-app-driver-otra-adreno",
    "version": "1.7.2",
    "date": "-",

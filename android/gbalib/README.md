@@ -29,7 +29,8 @@ with NDK 28.2.13676358 and CMake 3.31.6, and Git:
 1. It clones the three projects into `-Src` at the pinned tags (and LibretroDroid's two submodules), and checks the commits. It then applies
    `patches/libretrodroid-sram-guard.patch` to LibretroDroid: `serializeSRAM`, `unserializeSRAM`, `serializeState` and `unserializeState` do nothing (an empty
    save, `false`) once the core is gone, instead of reading a freed core (SIGSEGV at 0x68 when a save was asked for after `GLRetroView` ended the session).
-   It is the same guard `android/n64lib/patches/libretrodroid-vulkan.patch` carries, so either LibretroDroid an APK ships has it.
+   It is the same guard `android/n64lib/patches/libretrodroid-vulkan.patch` carries, so either LibretroDroid an APK ships has it. `patches/libretrodroid-picture.patch`, on top of either, adds two
+   viewport alignments for the Picture settings: STRETCH (the whole viewport, the shape given up) and FILL (the whole viewport, the edges cut).
 2. **mGBA's libretro core** with mGBA's own CMake (`BUILD_LIBRETRO=ON`, `DISABLE_DEPS=ON`, every frontend, OpenGL, debugger and scripting option off),
    arm64-v8a, Android API 29, 16 KB pages (`ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`). It goes into `project/gba/jniLibs/arm64-v8a/libmgba_libretro_android.so`.
 3. `project/` (a Gradle project run with the app's Gradle) builds three library modules: `:retro`, LibretroDroid's sources and its CMake (liblibretrodroid.so,

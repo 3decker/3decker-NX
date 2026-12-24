@@ -1,0 +1,47 @@
+diff --git a/libretrodroid/src/main/cpp/videolayout.cpp b/libretrodroid/src/main/cpp/videolayout.cpp
+index 8b89326..67e76d1 100644
+--- a/libretrodroid/src/main/cpp/videolayout.cpp
++++ b/libretrodroid/src/main/cpp/videolayout.cpp
+@@ -54,7 +54,15 @@ void VideoLayout::updateForegroundVertices() {
+ 
+     float scaleX = viewportRect.getWidth();
+     float scaleY = viewportRect.getHeight();
+-    if (contentAspect > screenAspect) {
++    if (viewportAlignment == V_ALIGN_STRETCH) {
++        // 3DECKER-NX: both scales stay the viewport's
++    } else if (viewportAlignment == V_ALIGN_FILL) {
++        if (contentAspect > screenAspect) {
++            scaleX *= contentAspect / screenAspect;
++        } else {
++            scaleY *= screenAspect / contentAspect;
++        }
++    } else if (contentAspect > screenAspect) {
+         scaleY *= screenAspect / contentAspect;
+     } else {
+         scaleX *= contentAspect / screenAspect;
+diff --git a/libretrodroid/src/main/cpp/videolayout.h b/libretrodroid/src/main/cpp/videolayout.h
+index e567388..98bd258 100644
+--- a/libretrodroid/src/main/cpp/videolayout.h
++++ b/libretrodroid/src/main/cpp/videolayout.h
+@@ -25,6 +25,8 @@
+ #define V_ALIGN_CENTER  0
+ #define V_ALIGN_TOP     1
+ #define V_ALIGN_BOTTOM  2
++#define V_ALIGN_STRETCH 3   // 3DECKER-NX: the picture over the whole viewport, its shape given up
++#define V_ALIGN_FILL    4   // 3DECKER-NX: the picture over the whole viewport, its shape kept: what does not fit is cut off
+ 
+ namespace libretrodroid {
+ 
+diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroViewData.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroViewData.kt
+index 6f70037..be9e076 100644
+--- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroViewData.kt
++++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroViewData.kt
+@@ -40,5 +40,7 @@ class GLRetroViewData(context: Context) {
+ enum class ViewportAlignment(val value: Int) {
+     CENTER(0),
+     TOP(1),
+-    BOTTOM(2)
++    BOTTOM(2),
++    STRETCH(3),
++    FILL(4)
+ }
