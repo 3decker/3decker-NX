@@ -19,9 +19,6 @@ mem_stack	0x10000000
 app_pool	0xCD500000
 # PEANUTS: The Thor log accounts for 82 MiB of loaded modules.
 mem_used	0x5200000
-# 3DECKER-NX: the game fills its 3.13 GB heap to the last 33 MB. With large blocks on 64 KB boundaries (the default) its last 16 MB block found 10.6 MB in one piece and the game
-# aborted 1.2 s after the start (update 1.0.4, Fold 6, 2026-12-24); without it the same phone reached 60 fps
-alloc_big_align	off
 sys_resource	0x0
 shader_groups	/assets/=assets /glslc_capture/=runtime
 shader_note	Rita’s Rewind NVN shaders compiled by GLSLC at runtime
