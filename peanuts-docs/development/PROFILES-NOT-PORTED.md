@@ -29,6 +29,10 @@ Taken later the same day, also untested: FEZ, Sonic Origins (nxnative PR #3967, 
 nxnative issue #1958). Shovel Knight needed the `/glslc_capture/` rows of its 72 run-time shaders: nxnative's first commit of the game (`bf4c0261`) had them,
 before `7c21310b` removed every split table from that repository. The same commit range may hold the tables of other games that compile their shaders at run time.
 
+Assassin's Creed: The Rebel Collection's two programs came for 1.8.0 from peanuts-kits #133 and #134, with a reader of `.forge` archives versions 25, 27 and 31
+(`dm/gfx/tools/forge.py`). peanuts-native #2035 (a shadow for storage texel buffers, for Qualcomm's own driver) was left out: 255 lines in the
+replay of every game, and nobody here has the game to test it with.
+
 Asked for by players and not taken (nxnative's profiles, MIT, at `4ceb4384`):
 
 | Game | Title ID | What it needs |
@@ -38,7 +42,7 @@ Asked for by players and not taken (nxnative's profiles, MIT, at `4ceb4384`):
 | Yo-kai Watch 4 2.2.0 | `010086C00AF7C000` | nxnative's Level-5 HBH1 reader, and its startup interval rule for 60 fps |
 | Splatoon 3 12.0.0 | `0100C2500FC20000` | nxnative's "stale floating-point storage at first use" (`d75a2157a`): without it the lobby is blown out and reflections have black blocks. Players now have 12.0.1, which peanuts-kits PR #100 (open) covers. Online play is off |
 | Undertale 1.11 | `010080B00AD66000` | It draws with OpenGL ES only. `vka_gl.c` forwards GL calls but has no window to draw into on Android: peanuts-native PR #995 (window and presenter, about 1,070 lines, 9 files) and #1204 (seven more GL calls, 73 lines), both open. With both it played at 30 fps through the Ruins on an AYN Thor; the profile is peanuts-kits PR #105 (open). They would also serve Balatro, DOOM 3 and the other OpenGL games here |
-| Assassin's Creed: The Rebel Collection 1.0.0 | `010044700DEB0000`, `010044700DEB0001` | NVN, two programs. nxnative's reader of `.forge` archives (`forge.py`, 210 lines, and its part of `shader_split.py`; `47b82b10`) and a `programs` row for the hand-over to Rogue. On Android it ran at 60 fps with peanuts-native #2036, #2062, #2035 and part of #2266 (its PR #3311, now peanuts-kits #133 and #134, open): which of those this app needs was not checked. 147,601 shaders in Black Flag alone |
+| WWE 2K18 1.04 | `010009800203E000` | NVN, SDK 3.4.0. peanuts-native #2482 (kikamitrsh22, open, a draft). It cannot be prepared without #2480, also open, which changes the rewriter for every game (a jump table form `main` has, and data the game keeps below its stack pointer); its 60 fps mode needs #2496 (code of a variant's own), and #2497 raises the Vulkan command buffer slots for every game |
 | FATAL FRAME: Maiden of Black Water | `0100BEB015604000` | No open project has a profile, only nxnative's recorded pipelines (no build IDs, modules or memory layout). A survey of a player's own dump is needed first |
 | Tony Hawk's Pro Skater 1 + 2 1.0.3 | `0100CC00102B4000` | 28,097 Unreal shaders inside Oodle-packed cooked files, decoded by the game's own code at Prepare: not checked with this game |
 | Minecraft Legends 1.18.19068.0 (v720896) | `01007C6012CC8000` | Android host work. The material reader is here (`ssr_renderdragon.py`). A port by others on Android (version 1.17.31676.0) also needed a larger alias region (out of memory after 77 s with nxnative's 4.375 GB), local sockets for its network thread, and supervisor calls kept off the game's small stacks: none was checked here |

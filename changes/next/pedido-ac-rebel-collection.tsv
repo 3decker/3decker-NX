@@ -1,0 +1,9 @@
+games	010044700DEB0000 010044700DEB0001
+kind	nuevo
+status	en prueba
+tier	todas
+reports	654
+es	Ya se puede preparar desde la app, con la versión base 1.0.0 (Black Flag y Rogue). Rogue necesita también su contenido adicional con los datos del juego. La preparación es larga. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Já pode ser preparado pelo app, com a versão base 1.0.0 (Black Flag e Rogue). Rogue precisa também do seu conteúdo adicional com os dados do jogo. O preparo é longo. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».
+en	It can now be prepared in the app, with the base version 1.0.0 (Black Flag and Rogue). Rogue also needs its add-on with the game's data. Preparing takes long. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+source	davdxpx/peanuts-kits #133 #134 (GPL-3.0-only)

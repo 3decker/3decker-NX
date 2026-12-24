@@ -161,6 +161,7 @@ DM_LSFG_MULT	developer	Performance			text			both
 DM_LSFG_PCACHE	developer	Memory			text			both						
 DM_LSFG_STILL	developer	Performance			text			both						
 DM_LSFG_TARGET	developer	Performance			text			both						
+DM_LZO_LIB	developer	Game			text			both						
 DM_MAIN_HANDOFF_NOTIFY	internal	Game			text			both						Handoff notify: on (Android), off for Game owned.
 DM_MARK_DRAWS	developer	Diagnostics			text			both						
 DM_MARK_KEYS_STOP	developer	Input			text			both						
@@ -408,6 +409,7 @@ DM_VK_CS_IMG_ALIAS	developer	Graphics			text			both
 DM_VK_CS_IMG_UBO	developer	Graphics			text			both						
 DM_VK_CS_LANE	developer	Performance			text			both						
 DM_VK_CS_WARM	developer	Performance			text		1 on Turnip, 0 elsewhere; DM_VK_CS_WARM=1 forces it on	both						
+DM_VK_CUBE_ALIAS	developer	Graphics			text			both						
 DM_VK_CUBE_VIEW_FIX	developer	Diagnostics			text			both						
 DM_VK_DEFER_FREE	developer	Graphics			text			both						
 DM_VK_DEPTH_FEEDBACK_SPLIT	developer	Diagnostics			text			both						
@@ -732,6 +734,7 @@ DM_VK_T2T_MIRROR_ANY	developer	Graphics			text			both
 DM_VK_TABLE_POOL	developer	Memory			text			both						
 DM_VK_TABLE_PREMAKE	developer	Graphics			text			both						
 DM_VK_TBUF	developer	Graphics			text			both						
+DM_VK_TBUF_ALIGN	developer	Graphics			text			both						
 DM_VK_TBUF_COPY	developer	Graphics			text		Per profile: 0 (off) when the game profile sets tbuf_copy off, 1 (on) otherwise	both						
 DM_VK_TBUF_GW	developer	Graphics			text			both						
 DM_VK_TBUF_GW_ALL	developer	Graphics			text			both						

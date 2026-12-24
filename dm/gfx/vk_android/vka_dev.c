@@ -514,6 +514,9 @@ static int init_once(void) {
     V.int8 = dev_v12 ? f12.shaderInt8 != 0 : x_f16 && ff16.shaderInt8;   // 3DECKER-NX: frame generation's check (Legacy)
     V.maint4 = dev_v13 && f13.maintenance4 ? 1 : 0;
     V.cache_ctl = f13.pipelineCreationCacheControl;
+    // 3DECKER-NX: for vka_tbuf_align
+    V.tbuf_al[0] = (uint32_t)p13.uniformTexelBufferOffsetAlignmentBytes; V.tbuf_one[0] = p13.uniformTexelBufferOffsetSingleTexelAlignment;
+    V.tbuf_al[1] = (uint32_t)p13.storageTexelBufferOffsetAlignmentBytes; V.tbuf_one[1] = p13.storageTexelBufferOffsetSingleTexelAlignment;
     V.subgroup_req_stages = f13.subgroupSizeControl ? p13.requiredSubgroupSizeStages : 0;
     V.subgroup_size = p11.subgroupSize; V.subgroup_min = p13.minSubgroupSize ? p13.minSubgroupSize : p11.subgroupSize; V.subgroup_max = p13.maxSubgroupSize ? p13.maxSubgroupSize : p11.subgroupSize;
     if (!vk.vkCmdPushDescriptorSetKHR) vk.vkCmdPushDescriptorSetKHR = (PFN_vkCmdPushDescriptorSetKHR)vk.vkGetDeviceProcAddr(V.dev, "vkCmdPushDescriptorSet");   // core in 1.4
@@ -1668,5 +1671,11 @@ void vka_gpu_floor(void) {
     { extern void peanuts_gpu_floor_beat(int, int) __attribute__((weak)); if (g_kg_host && !V.perf_hint && peanuts_gpu_floor_beat && VKA_ENV("PN_GPU_FLOOR_BEAT", 1)) peanuts_gpu_floor_beat(s, VKA_ENV("PN_GPU_FLOOR_BEAT_MS", 8)); }   // PEANUTS: the floor reaches the clock on "highest only" kernels (dm/peanuts/peanuts_gpufloor.c)
 }
 
+// 3DECKER-NX: the offset a texel buffer view must be a multiple of. minTexelBufferOffsetAlignment (64 on Adreno) unless DM_VK_TBUF_ALIGN=1 (live; a game's option): then
+// Vulkan 1.3's own limits, one texel on Turnip. Guest memory's buffers are made for uniform and storage views, so both limits hold (vka_tbuf_align.h)
+#include "vka_tbuf_align.h"
+uint32_t vka_tbuf_align(uint32_t texel) {
+    return vka_tbuf_align_both((uint32_t)V.props.limits.minTexelBufferOffsetAlignment, V.tbuf_al[0], V.tbuf_one[0], V.tbuf_al[1], V.tbuf_one[1], texel, VKA_ENV("DM_VK_TBUF_ALIGN", 0) == 1);
+}
 PFN_vkGetInstanceProcAddr vka_gipa(void) { return vk.vkGetInstanceProcAddr; }   // 3DECKER-NX: ZeroFG (vka_framegen.c)
 #endif

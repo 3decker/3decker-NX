@@ -399,8 +399,18 @@ static pthread_mutex_t g_vlmu;
 // compression (game.tsv tex_alias_formats separate, DM_VK_ALIAS_LEARN=0): New Super Mario Bros. U Deluxe's 1920x1080 targets cost twice the GPU time without it.
 // Views the game asks for in another format (vka_view) are learned as before
 static int alias_learn(void) { return VKA_ENV("DM_VK_ALIAS_LEARN", !DM_GAME_TEX_ALIAS_SEPARATE); }
+// 3DECKER-NX: DM_VK_CUBE_ALIAS=1 (live, default 0; a game's option), from Peanuts Native pull request #2266 (thedonmoose, GPL-3.0-or-later): a 2D array and a cube map (array)
+// over the same memory share one image when that image can give cube views. Both have one layout in memory; a game that draws reflections into the array and samples
+// the cube otherwise reads a second image that never gets them
+static int same_target(const vka_img *a, const tex_t *t) {
+    int at = a->d.target, tt = t->d.target;
+    if (at == tt) return a->d.depth == t->d.depth;
+    if (at != NVN_TEXTURE_TARGET_2D_ARRAY && at != NVN_TEXTURE_TARGET_CUBEMAP && at != NVN_TEXTURE_TARGET_CUBEMAP_ARRAY) return 0;
+    if (tt != NVN_TEXTURE_TARGET_2D_ARRAY && tt != NVN_TEXTURE_TARGET_CUBEMAP && tt != NVN_TEXTURE_TARGET_CUBEMAP_ARRAY) return 0;
+    return VKA_ENV("DM_VK_CUBE_ALIAS", 0) == 1 && !a->base && (a->cflags & VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT) && a->layers == (t->L.layers ? t->L.layers : 1);
+}
 static int same_shape(const vka_img *a, const tex_t *t, const vka_fmt *f, int learn) {   // learn = 0: a diagnostic's question (vka_cap_shared), nothing learned or logged
-    if (a->mem != t->mem || a->d.target != t->d.target || a->d.width != t->d.width || a->d.height != t->d.height || a->d.depth != t->d.depth || a->d.levels != t->d.levels || a->d.samples != t->d.samples) return 0;
+    if (a->mem != t->mem || !same_target(a, t) || a->d.width != t->d.width || a->d.height != t->d.height || a->d.levels != t->d.levels || a->d.samples != t->d.samples) return 0;
     if (a->f.vk == f->vk) return 1;
     if (!(a->f.kind <= 2 && f->kind <= 2 && a->f.bpb == f->bpb && !compressed(&a->f) && !compressed(f))) return 0;
     int lv = img_lists(a, f->vk), lw = img_lists(a, f->view);
