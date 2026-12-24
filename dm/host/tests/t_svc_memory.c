@@ -36,6 +36,9 @@ int g_nmod;
 struct dm_flags g_flag;
 void hlecount_svc(int num) { (void)num; }
 int svc_thread(int num, uint64_t *regs) { (void)num; (void)regs; return 0; }
+static const uint8_t shared_bytes[0x8000] = {0x53, [0x7fff] = 0x49};
+static const hle_shmem shared_memory = {shared_bytes, sizeof shared_bytes};
+const hle_shmem *hle_shmem_of(uint32_t handle) { return handle == 0x1042 ? &shared_memory : NULL; }
 void dm_backtrace(uint64_t fp) { (void)fp; }
 void guest_clock_read_wait(void) {}
 uint64_t guest_ns(void) { return 0; }
@@ -136,6 +139,21 @@ static memory_info query(uintptr_t a) {
 static void expect(uintptr_t a, uintptr_t base, size_t size, unsigned state, unsigned attr, unsigned perm) {
     memory_info m = query(a);
     assert(m.base == base && m.size == size && m.state == state && m.attr == attr && m.perm == perm);
+}
+static uint64_t shared(unsigned svc, uint32_t handle, uintptr_t a, size_t n, unsigned perm) {
+    uint64_t r[31] = {handle, a, n, perm}; svc_dispatch(svc, r, 0); return r[0];
+}
+static void shared_mapping(void) {   // a host service's read-only memory (svcMapSharedMemory; dm/tools/tests/test_irs_service.py has its refusals)
+    uintptr_t at[] = {(uintptr_t)g_as, stack + 0x10000};
+    size_t n = sizeof shared_bytes;
+    assert(shared(0x13, 0x1042, heap, n, 1) == 0xdc01 && shared(0x13, 0x1042, alias, n, 1) == 0xdc01);
+    for (int i = 0; i < 2; ++i) {
+        assert(!shared(0x13, 0x1042, at[i], n, 1));
+        expect(at[i], at[i], n, 6, 0, 1);
+        assert(!memcmp((void *)at[i], shared_bytes, n) && shared(0x13, 0x1042, at[i], n, 1) == BAD);
+        assert(!shared(0x14, 0x1042, at[i], n, 0) && query(at[i]).state == 0);
+    }
+    assert(!shared(0x13, 0x1043, at[0], n, 1) && query(at[0]).state == 0);   // not a service's handle: the placeholder, as before
 }
 static void fatal(unsigned svc, uint64_t x0, uint64_t x1, uint64_t x2) {
     fflush(NULL); pid_t pid = fork(); assert(pid >= 0);
@@ -672,7 +690,7 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; i < 8; ++i) assert(!pthread_create(&threads[i], NULL, init_worker, &addresses[i]));
     for (unsigned i = 0; i < 8; ++i) { assert(!pthread_join(threads[i], NULL)); assert(addresses[i] == addresses[0]); }
     alias = addresses[0]; stack = info(I_StackAddr); heap = info(I_HeapAddr);
-    lazy_commit(); alias_lifecycle(); ownership(); module_sources(); module_back_patch(); failures(); release_fallback(); concurrency(); fragmented_queries();
+    shared_mapping(); lazy_commit(); alias_lifecycle(); ownership(); module_sources(); module_back_patch(); failures(); release_fallback(); concurrency(); fragmented_queries();
     guest_helper(); read_mapped_race(); hook_run();   // PEANUTS: hook_run
     if (!DM_GAME_MEM_MAP_LIMIT) metadata_limit();
     else { reported_lower(); switch_pool(); }

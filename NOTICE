@@ -23,6 +23,10 @@ The shader split's reader of Ubisoft's .forge archives (dm/gfx/tools/forge.py, s
 pull request #2036 (https://github.com/igawa6/peanuts-native/pull/2036) by ddagent, GPL-3.0-or-later; vka_tbuf_align.h and its test from
 its #2062 by ingnanoIan and the shared cube map images in vka_tex.c from its #2266 by thedonmoose, GPL-3.0-or-later
 
+The Joy-Con IR camera's service and the shared memory it hands out (dm/host/hle_irs.c, hle_svc.c shmem_map), the reader of L.A. Noire's
+shader archive (dm/gfx/tools/ssr_noire.py) and its test cases after nxnative (https://github.com/seedds/nxnative), under the MIT notice
+preserved below (Copyright (c) 2026 seedds)
+
 The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdragon.py) and its test cases from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

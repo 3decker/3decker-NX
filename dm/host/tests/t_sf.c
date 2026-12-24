@@ -7,11 +7,15 @@
 #undef HLE_FORCE_BIG   // PEANUTS: the asm take-over does not link in the test
 #define HLE_FORCE_BIG HLE_FORCE   // PEANUTS
 #include "../hle_sf.c"
+#include "../hle_irs.c"
 
 static int checks, fails, events;
 #define CHECK(c, msg) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL: %s (line %d)\n", msg, __LINE__); } } while (0)
 Result dm_audren_serve(sf_req *r) { (void)r; return 0; } int dm_audren_served(void) { return 0; }   // PEANUTS: hle_sf.c's audio renderer service (hle_audren_svc.c), not served here
 uint32_t hle_new_event(uint32_t *write_end) { events++; if (write_end) *write_end = 0x2000 + events; return 0x1000 + events; }
+
+static const hle_shmem *shared;
+uint32_t hle_new_shmem(const hle_shmem *m) { shared = m; return 0x3001; }
 
 // A CMIF request for command cmd on a non-domain session (HIPC type 4, no special header, no descriptors): the data words from +8, "SFCI" at +0x10
 static Result request(uint32_t h, uint32_t *m, unsigned cmd) {
@@ -56,6 +60,18 @@ int main(void) {
         CHECK(!memcmp(event, before, sizeof event), "SubmitEvent leaves the input buffer untouched");
         h_sf_Close(mn);
     }
+
+    // irs (L.A. Noire 1.2 links its own nn::irsensor client): the handheld camera's handle, and the status memory's handle copied to the client
+    uint32_t irs = 0;
+    CHECK(h_sf_Connect(&irs, "irs") == RES_OK && irs, "irs is served");
+    CHECK(request(irs, m, 302) == RES_OK && m[4] == 0x4f434653 && m[6] == RES_OK && !(m[1] >> 31), "irs: activated");
+    memset(m, 0, sizeof m);
+    m[0] = 4; m[1] = 9; m[4] = 0x49434653; m[6] = 311; m[8] = 0x20;   // 3 alignment words + 4 CMIF words + the player's number, within 9 data words from +8
+    CHECK(h_sf_Send(irs, m, sizeof m) == RES_OK && m[6] == RES_OK && m[8] == 8, "irs: the handheld camera's handle");
+    CHECK(request(irs, m, 304) == RES_OK && m[6] == RES_OK && m[1] >> 31 && m[2] == 2 && m[3] == 0x3001 && shared && shared->size == 0x8000,
+          "irs: the status memory's handle is copied to the client");
+    CHECK(request(irs, m, 999) == RES_OK && m[6] == 0x1ba0au, "irs: an unknown command fails");
+    h_sf_Close(irs);
 
     uint32_t cam = 0;
     CHECK(h_cam_Context(&cam) == RES_OK && cam, "the camera context is a host session");

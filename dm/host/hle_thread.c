@@ -34,7 +34,7 @@
 #define WAITERS_BIT   0x40000000u
 #define H_CUR_THREAD  0xFFFF8000u
 
-enum { O_FREE, O_THREAD, O_EVENT_R, O_EVENT_W };
+enum { O_FREE, O_THREAD, O_EVENT_R, O_EVENT_W, O_SHMEM };
 // Service-layer SystemEvent bindings (see hle_bind_system_event): guest SystemEventType address → the write-end handle of its kernel event.
 // An entry lives as long as that handle: CloseHandle on it removes the entry (se_unbind), so a SystemEvent destroyed and created again at the same address gets a new kernel event.
 // Entries used to stay forever: the second bind returned early, the new event was never created and signals went to the closed handle (or to whatever event reused its number).
@@ -2069,7 +2069,7 @@ static int svc_thread_impl(int num, uint64_t *regs) {
             t->closed = 1;
             if (t->exited) { if (!t->pins) thr_free(t); }
             else if (!t->started) { t->exited = 1; pthread_cond_signal(&t->cv); }   // never started: its pthread frees it (thread_main)
-        }
+        } else if (i > 0 && i < MAX_H && g_h[i].type == O_SHMEM) { g_h[i].type = O_FREE; g_h[i].obj = NULL; }   // the memory itself is the host's
         pthread_mutex_unlock(&G);
         regs[0] = 0; return 1;
     }
@@ -2108,6 +2108,14 @@ uint32_t hle_new_event(uint32_t *write_end) {   // A new kernel event, as svcCre
     e->refs = write_end ? 2 : 1;
     pthread_mutex_lock(&G); uint32_t r = h_new(O_EVENT_R, e); if (write_end) *write_end = h_new(O_EVENT_W, e); pthread_mutex_unlock(&G);
     return r;
+}
+uint32_t hle_new_shmem(const hle_shmem *m) {
+    pthread_mutex_lock(&G); uint32_t r = h_new(O_SHMEM, (void *)m); pthread_mutex_unlock(&G);
+    return r;
+}
+const hle_shmem *hle_shmem_of(uint32_t handle) {
+    pthread_mutex_lock(&G); const hle_shmem *m = h_peek(handle, O_SHMEM); pthread_mutex_unlock(&G);
+    return m;
 }
 // PEANUTS: a host service's event (hle_new_event's write end), signaled from a host thread (the audio renderer service's 5 ms event, hle_audren_svc.c); 0 once the handle is closed
 int hle_signal_event_handle(uint32_t write_end) {
