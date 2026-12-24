@@ -71,6 +71,10 @@ int main(void) {
     load(2); load(1);   // deliberately opposite to manifest/hash order
     assert(g_mod[1].pristine && g_mod[2].pristine);
     uint64_t second = (uint64_t)&images[2].value, first = (uint64_t)&images[1].value;
+    uintptr_t at = 1;   // LookupModuleSymbol by base: that module's own definition, whichever was loaded first
+    assert(h_ro_LookupModuleSymbolAtBase(&at, (uintptr_t)&images[1] + 1, "shared") == 0xa16 && h_ro_LookupModuleSymbolAtBase(&at, (uintptr_t)&images[1], "absent") == 0xa16 && at == 1);
+    assert(h_ro_LookupModuleSymbolAtBase(&at, (uintptr_t)&images[1], "shared") == 0 && at == first);
+    assert(h_ro_LookupModuleSymbolAtBase(&at, (uintptr_t)&images[2], "shared") == 0 && at == second);
     assert((uint64_t)guest_sym("shared") == second);
     assert(images[0].slots[0] == second + 8 && images[1].slots[0] == second + 8);
     assert(images[0].slots[1] == first && images[2].slots[1] == first);

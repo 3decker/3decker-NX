@@ -3391,6 +3391,23 @@
    "area": "ajustes"
   },
   {
+   "id": "1.8.0-buscar-funcion-por-modulo",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos que buscan sus propias funciones al arrancar ahora las encuentran. No se ha probado en un teléfono.",
+    "pt": "Alguns jogos que procuram suas próprias funções ao abrir agora as encontram. Não foi testado em um celular.",
+    "en": "Some games that look up their own functions at start now find them. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-app-sega",
    "version": "1.8.0",
    "date": "-",

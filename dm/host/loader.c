@@ -87,6 +87,13 @@ void *guest_sym(const char *name) {
     if (!p && guest_sym_fallback) p = guest_sym_fallback(name);
     return p;
 }
+void *guest_module_sym(uintptr_t base, const char *name) {
+    void *p = NULL;
+    pthread_rwlock_rdlock(&g_modules_mu);
+    for (int i = 0; i < g_nloaded; i++) if ((uintptr_t)g_loaded[i]->base == base) { p = module_sym(g_loaded[i], name); break; }
+    pthread_rwlock_unlock(&g_modules_mu);
+    return p;
+}
 // PEANUTS(upstream-candidate): search loaded modules after the caller's module (nn::ro::LookupNextSymbol / RTLD_NEXT)
 void *guest_sym_next(const void *caller, const char *name) {
     pthread_rwlock_rdlock(&g_modules_mu);

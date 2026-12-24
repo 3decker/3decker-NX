@@ -69,6 +69,15 @@ HLE_FORCE("_ZN2nn2ro18LookupModuleSymbolEPmPKNS0_6ModuleEPKc", "look up a defini
     return 0;
 }
 
+// The overload that names the module by its base address. The SDK's own reads rtld's module lists, which are empty here, and never finds anything
+HLE_FORCE("_ZN2nn2ro18LookupModuleSymbolEPmmPKc", "look up a definition by name in the module at this base; the SDK reads rtld's module lists, empty here", Result, h_ro_LookupModuleSymbolAtBase, uintptr_t *out, uintptr_t base, const char *name) {
+    void *p = name ? guest_module_sym(base, name) : NULL;
+    static _Atomic int n; if (n++ < 8) LOG("ro::LookupModuleSymbol %s in the module at %#zx → %p", name ? name : "(null)", (size_t)base, p);
+    if (!p) return (Result)0xa16;   // the SDK's result for a name that is not found
+    if (out) *out = (uintptr_t)p;
+    return 0;
+}
+
 // As the SDK computes it (sdk+0x3471c0, no service): the bss size from the NRO header
 HLE_FORCE("_ZN2nn2ro13GetBufferSizeEPmPKv", "the bss size from the NRO header, as the SDK computes it", Result, h_ro_GetBufferSize, size_t *out, const void *image) {
     const uint8_t *h = image;

@@ -1311,6 +1311,13 @@ The collector also reads `.nrolz` containers, which Super Mario Sunshine 1.1.4 u
 - **Fix:** the host's answer was already Horizon's (a failure result). The line is no longer red when the module is a loaded one; a lookup in a module the host does not know stays red (`hle_ro.c`).
 - **Found on:** [Portal](../../dm/games/01007BB017812000/README.md).
 
+### `ro::LookupModuleSymbol` by the module's base address never finds a symbol
+
+- **Symptom:** a lookup of a symbol a loaded module does export returns `0xa16`.
+- **Cause:** the overload `LookupModuleSymbol(ulong*, ulong, char const*)` names the module by its base and searches rtld's module lists. The host runs its own loader, so those lists are empty.
+- **Fix:** both hosts answer it from their loaded modules (`guest_module_sym` in `loader.c`, `hle_ro.c`): the base must be exact and only that module is searched. From nxnative (seedds, MIT). Its companion `GetModuleAddressRange` stays the SDK's: answered, the SDK's walk over the whole address space goes on past the last module, which needs `svcQueryMemory` to report whole free spans outside the guest reservation first.
+- **Found on:** not run on our phone; nxnative found it on Hitman Absolution (SDK 22.2.0), which also needs those two parts.
+
 ### IL2CPP common string table intact
 
 - Not needed in the end: the tolerant common string table of pull request #15. [Ace Attorney Investigations Collection](../../dm/games/010005501E68C000/README.md) 1.0.0.2's `main` has the table intact at `main+0x46169ac`, 109 entries ending at `Hash128`.
