@@ -1434,7 +1434,7 @@ static vwin *vw_new(uint64_t lo, uint64_t hi) {   // caller holds g_vwmu
 }
 // [addr, addr + len) in a window: len, or 0 (no window, or one that cannot show some mapped byte of it, unless soft). *win: the window + 1
 static uint64_t vw_run(uint64_t addr, uint64_t len, int soft, VkBuffer *buf, VkDeviceSize *off, int *win) {
-    static int on = -1; if (on < 0) on = V.sparse_buf && VKA_ENV("DM_VK_VWIN", 1) && vks_timeline();
+    static int on = -1; if (on < 0) { on = V.sparse_buf && VKA_ENV("DM_VK_VWIN", 1) && vks_timeline(); VLOG("virtual windows %s", on ? "on" : V.sparse_buf ? "off" : "off: the device binds no sparse buffers"); }
     if (!on || len > 512ull << 20 || vka_hung()) return 0;
     uint64_t lo = addr & ~(uint64_t)(VW_BLOCK - 1), hi = lo + 2ull * VW_BLOCK, r = 0;
     if (addr + len > hi) hi = (addr + len + VW_BLOCK - 1) & ~(uint64_t)(VW_BLOCK - 1);
