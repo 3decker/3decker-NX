@@ -713,6 +713,11 @@ $(B)/t_longframe: t_longframe.c ../../gfx/nvn/nvn_longframe.h $(VKA)/vka_lfwait.
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_longframe.c -lpthread
 	$@
 run: $(B)/t_longframe
+# The replay's parallel deswizzle, whole uploads and changed bands (vka_upparts.h; DM_VK_UPLOAD_MT, DM_VK_BANDS_MT)
+$(B)/t_android_upparts: t_android_upparts.c $(VKA)/vka_upparts.h ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_upparts.c ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c -lpthread
+	$@
+run: $(B)/t_android_upparts
 $(B)/t_android_presentpin: t_android_presentpin.c $(VKA)/vka_presentpin.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_presentpin.c
 # PEANUTS: the storage image formats a module declares, by set 0 binding (vka_imgdecl.h vkid_spv_scan)

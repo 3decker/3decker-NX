@@ -40,6 +40,7 @@
 #endif
 #include "vka_texown.h"
 #include "vka_lfwait.h"
+#include "vka_upparts.h"   // the parallel deswizzle of large uploads (dm/host/tests/t_android_upparts.c)
 #include "vka_presentpin.h"   // PEANUTS(upstream-candidate): the present's pin only on a serial miss (dm/host/tests/t_android_presentpin.c)
 #include "vka_sampfilter.h"   // PEANUTS
 #include "vka_tbuf.h"   // PEANUTS: which GPU writes keep a texel buffer from being read through the CPU's copy
@@ -2047,7 +2048,7 @@ static int upload_bands_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb,
             else vka_mali_sync_invalidate_range((uintptr_t)t->mem + lo, sync_len);
         }
     }
-    uint64_t up = 0;
+    uint64_t up = 0; int mt = VKA_ENV("DM_VK_BANDS_MT", 0) != 0, mt_min = VKA_ENV("DM_VK_UPLOAD_MT_MIN", 256 << 10); if (mt_min < 1) mt_min = 1;
     uint8_t *bst = NULL; uint32_t bst_cap = 0;
     for (uint32_t lv = 0; lv < im->levels; lv++) {
         uint32_t w = im->w >> lv ? im->w >> lv : 1, h = im->h >> lv ? im->h >> lv : 1;
@@ -2076,7 +2077,10 @@ static int upload_bands_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb,
                 uint32_t y0 = k * band_rows, y1 = k1 * band_rows < by ? k1 * band_rows : by;
                 size_t sz = (size_t)(y1 - y0) * pitch;
                 vka_span s; if (!vka_scratch(sz, 16, &s)) { free(bst); return 0; }
-                if (nvn_deswizzle_rows(d, tl, ly, t->mem, s.ptr - (size_t)y0 * pitch, pitch, y0, y1)) {
+                // DM_VK_BANDS_MT=1 (live, default 0): a run of at least DM_VK_UPLOAD_MT_MIN bytes in parts on the helper threads, as a whole upload's pieces (upload_mt)
+                int bad = 0;
+                if (!mt || sz < (size_t)mt_min || !up_rows_parallel(d, tl, ly, t->mem, s.ptr - (size_t)y0 * pitch, pitch, y0, y1, &bad)) bad = nvn_deswizzle_rows(d, tl, ly, t->mem, s.ptr - (size_t)y0 * pitch, pitch, y0, y1);
+                if (bad) {
                     VRED_ONCE("texture serial %llu format %#x target %d: no CPU deswizzle", (unsigned long long)t->serial, d->format, d->target); free(bst); return 0; }
                 uint32_t py0 = y0 * f->bh, py1 = y1 * f->bh > h ? h : y1 * f->bh;
                 VkBufferImageCopy cp = {s.off, bx * f->bw, (y1 - y0) * f->bh, {im->aspect, lv, ly, 1}, {0, (int32_t)py0, 0}, {w, py1 - py0, 1}};
@@ -3652,47 +3656,7 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
 // and layer) are cut into runs of block rows (nvn_deswizzle_rows, at least ~64 KB each) that the helpers and the calling thread take in turn; the copies are recorded after
 // all of them, in the same order as before. Only uploads of at least DM_VK_UPLOAD_MT_MIN bytes (default 256 KB): the first uploads of a level's textures came in loading
 // frames, 1-93 textures a frame, all deswizzled on the replay thread one after another
-typedef struct { const nvn_texdesc *d; const uint8_t *src; uint8_t *dst; size_t pitch; uint32_t lv, ly, y0, y1; _Atomic int *bad; } up_part;   // bad: its piece's flag
-// A part is claimed by compare-and-swap on next while next < n: a helper that wakes late, or comes back from the last batch, can only claim a part of the batch being set up
-// once it is complete (p, then next = 0, then n; n = 0 between batches)
-static struct { pthread_mutex_t mu; pthread_cond_t cv, done_cv; _Atomic(up_part *) p; _Atomic uint32_t n, next, done; _Atomic int fail; uint64_t gen; int nth; } UP = {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, PTHREAD_COND_INITIALIZER};
-static pthread_mutex_t g_up_one = PTHREAD_MUTEX_INITIALIZER;   // one parallel upload at a time (another thread's upload runs on its own thread)
-static void up_run(void) {   // take parts until none is left
-    for (;;) {
-        uint32_t i = atomic_load(&UP.next), n = atomic_load(&UP.n);
-        if (i >= n) return;
-        if (!atomic_compare_exchange_weak(&UP.next, &i, i + 1)) continue;
-        up_part *q = &atomic_load(&UP.p)[i];
-        if (nvn_deswizzle_rows(q->d, q->lv, q->ly, q->src, q->dst, q->pitch, q->y0, q->y1)) { atomic_store(&UP.fail, 1); atomic_store(q->bad, 1); }
-        if (atomic_fetch_add(&UP.done, 1) + 1 == n) { pthread_mutex_lock(&UP.mu); pthread_cond_broadcast(&UP.done_cv); pthread_mutex_unlock(&UP.mu); }
-    }
-}
-static void *up_main(void *a) {
-    (void)a; pthread_setname_np(pthread_self(), "vk-upload"); vka_fp_host("vk-upload");
-    uint64_t seen = 0;
-    for (;;) {
-        pthread_mutex_lock(&UP.mu); while (UP.gen == seen) pthread_cond_wait(&UP.cv, &UP.mu); seen = UP.gen; pthread_mutex_unlock(&UP.mu);
-        up_run();
-    }
-    return NULL;
-}
-// 1 = done in parallel (fail: a piece could not be deswizzled); 0 = not here (the caller does it piece by piece)
-static int up_parallel(up_part *p, uint32_t n, int *fail) {
-    int want = VKA_ENV("DM_VK_UPLOAD_MT", 3); if (want <= 0 || n < 2) return 0;
-    if (want > 6) want = 6;
-    if (pthread_mutex_trylock(&g_up_one)) return 0;
-    while (UP.nth < want) { pthread_t th; if (pthread_create(&th, NULL, up_main, NULL)) break; pthread_detach(th); UP.nth++; }
-    if (!UP.nth) { pthread_mutex_unlock(&g_up_one); return 0; }
-    pthread_mutex_lock(&UP.mu);
-    atomic_store(&UP.fail, 0); atomic_store(&UP.done, 0); atomic_store(&UP.p, p); atomic_store(&UP.next, 0); atomic_store(&UP.n, n); UP.gen++;
-    pthread_cond_broadcast(&UP.cv);
-    pthread_mutex_unlock(&UP.mu);
-    up_run();   // this thread takes parts too
-    pthread_mutex_lock(&UP.mu); while (atomic_load(&UP.done) < n) pthread_cond_wait(&UP.done_cv, &UP.mu); atomic_store(&UP.n, 0); pthread_mutex_unlock(&UP.mu);
-    *fail = atomic_load(&UP.fail);
-    pthread_mutex_unlock(&g_up_one);
-    return 1;
-}
+// (vka_upparts.h: up_part, up_parallel, up_rows_parallel)
 // The block-linear pieces of a texture of at least DM_VK_UPLOAD_MT_MIN bytes, deswizzled in parallel into their scratch spans and copied; 0 = not taken (the serial path does it)
 static int upload_mt(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *nbytes) {
     const nvn_texdesc *d = &t->d; const vka_fmt *f = &im->f;
