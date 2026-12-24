@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.7.3",
-   "date": "-"
+   "date": "2026-12-24"
   },
   {
    "version": "1.7.2",
@@ -2347,7 +2347,7 @@
   {
    "id": "1.7.3-yoshi-mas-graficos",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400245021D2C000"
    ],
@@ -2366,7 +2366,7 @@
   {
    "id": "1.7.3-warhammer-survivors-apertura",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100CAA026246000"
    ],
@@ -2387,7 +2387,7 @@
   {
    "id": "1.7.3-switch2-guardar-sombreadores-aparte",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch2"
    ],
@@ -2406,7 +2406,7 @@
   {
    "id": "1.7.3-switch2-guardar-antes-de-cerrar",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch2"
    ],
@@ -2425,7 +2425,7 @@
   {
    "id": "1.7.3-switch2-envio-rechazado",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch2"
    ],
@@ -2444,7 +2444,7 @@
   {
    "id": "1.7.3-stellar-blade-espacio-direcciones",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400341027E14000"
    ],
@@ -2467,7 +2467,7 @@
   {
    "id": "1.7.3-sombreadores-completos-ff5-ff6-civ6-warhammer",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100AA201415C000",
     "0100AA001415E000",
@@ -2489,7 +2489,7 @@
   {
    "id": "1.7.3-rita-memoria",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100CAC01C2E4000"
    ],
@@ -2508,7 +2508,7 @@
   {
    "id": "1.7.3-princess-peach-primera-partida",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01007A3009184000"
    ],
@@ -2527,7 +2527,7 @@
   {
    "id": "1.7.3-persona-3-reload-espacio-direcciones",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "040091C0232EE000"
    ],
@@ -2546,7 +2546,7 @@
   {
    "id": "1.7.3-pedido-suika-game",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100800015926000"
    ],
@@ -2567,7 +2567,7 @@
   {
    "id": "1.7.3-pedido-sonic-mania",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01009AA000FAA000"
    ],
@@ -2588,7 +2588,7 @@
   {
    "id": "1.7.3-pedido-shinobi-art-of-vengeance",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010046701B488000"
    ],
@@ -2609,7 +2609,7 @@
   {
    "id": "1.7.3-pedido-overcooked-special-edition",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01009B900401E000"
    ],
@@ -2630,7 +2630,7 @@
   {
    "id": "1.7.3-pedido-overcooked-2",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01006FD0080B2000"
    ],
@@ -2651,7 +2651,7 @@
   {
    "id": "1.7.3-pedido-neon-white",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100B9201406A000"
    ],
@@ -2672,7 +2672,7 @@
   {
    "id": "1.7.3-pedido-minecraft-nintendo-switch-edition",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01006BD001E06000"
    ],
@@ -2693,7 +2693,7 @@
   {
    "id": "1.7.3-pedido-fire-emblem-warriors-three-hopes",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010071F0143EA000"
    ],
@@ -2714,7 +2714,7 @@
   {
    "id": "1.7.3-pedido-another-code-recollection",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100CB9018F5A000"
    ],
@@ -2735,7 +2735,7 @@
   {
    "id": "1.7.3-overcooked-mas-cocinas",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100F28011892000"
    ],
@@ -2757,7 +2757,7 @@
   {
    "id": "1.7.3-mortal-kombat-11-parpadeo",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100F2200C984000"
    ],
@@ -2778,7 +2778,7 @@
   {
    "id": "1.7.3-kirby-tierra-olvidada-primera-partida",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01004D300C5AE000"
    ],
@@ -2797,7 +2797,7 @@
   {
    "id": "1.7.3-hyrule-warriors-pokopia-mas-graficos",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "04003F40232DE000",
     "0400A3A01EE4C000"
@@ -2817,7 +2817,7 @@
   {
    "id": "1.7.3-bayonetta-driver-mali",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010076F0049A2000"
    ],
@@ -2838,7 +2838,7 @@
   {
    "id": "1.7.3-app-menos-espacio",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2855,7 +2855,7 @@
   {
    "id": "1.7.3-app-memoria-y-motivo",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2875,7 +2875,7 @@
   {
    "id": "1.7.3-app-mando-gamecube",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "controles",
    "status": "en prueba",
@@ -2892,7 +2892,7 @@
   {
    "id": "1.7.3-app-descarga-menor",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2909,7 +2909,7 @@
   {
    "id": "1.7.3-app-consolas-cero-juegos",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2926,7 +2926,7 @@
   {
    "id": "1.7.3-app-archivo-danado",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",

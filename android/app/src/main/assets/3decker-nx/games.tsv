@@ -214,7 +214,7 @@ id	console	name	versions	status	why
 010093801237C000	Switch 1	Metroid Dread	2.1.0	profile	
 010019A01E2F2000	Switch 1	Metroid Prime 4: Beyond	1.1.0	experimental	bring-up
 010012101468C000	Switch 1	Metroid Prime Remastered	1.0.0	profile	
-0100CAC01C2E4000	Switch 1	Mighty Morphin Power Rangers: Rita's Rewind	1.0.4 1.0.7	profile	
+0100CAC01C2E4000	Switch 1	Mighty Morphin Power Rangers: Rita's Rewind	1.0.4 1.0.7	tested	team
 0100DCD01F306000	Switch 1	Mina the Hollower	1.0.0	profile	
 0100A7C01B792000	Switch 1	Minecraft Dungeons II	1.1.3.0	profile	
 0100D71004694000	Switch 1	Minecraft for Nintendo Switch	1.26.62	untested	readme
@@ -223,7 +223,7 @@ id	console	name	versions	status	why
 0100E21011446000	Switch 1	Monster Hunter Stories 2: Wings of Ruin	1.5.2 1.6.1	profile	
 0100A0F00DA68000	Switch 1	Monster Sanctuary	2.1.0	profile	
 010051701FB46000	Switch 1	Monster Train 2	1.1.1	untested	readme
-01006560184E6000	Switch 1	Mortal Kombat 1	1.0.0	tested	history
+01006560184E6000	Switch 1	Mortal Kombat 1	1.0.0	tested	team
 0100F2200C984000	Switch 1	Mortal Kombat 11	1.0.26	untested	readme
 01006C7021024000	Switch 1	MotoGP 25	1.0.4	profile	
 0100C4C00E73E000	Switch 1	Moving Out	1.0.6	untested	readme
