@@ -99,6 +99,9 @@ class Wiring(unittest.TestCase):
             self.assertRegex((ui / f).read_text(encoding='utf-8'), r'case BuildListener\.WRONG_VERSION:[^\n]*\n(?:[^\n]*\n){1,2}?[^\n]*GameSheet\.anywayButton\(', f)
         sheet = (ui / 'GameSheet.java').read_text(encoding='utf-8')
         self.assertEqual(sheet.count('stoppedUntested('), 3, 'the page, wouldAsk and the check itself')
+        button = sheet[sheet.index('static Button anywayButton('):sheet.index('private void doStartBuild(')]
+        self.assertIn('boolean again = differs(a, t);', button, 'an update chosen but not in the .nup is put in, not built without')
+        self.assertRegex(button, r'if \(again\) importAgain\([^;]*, null, null, true\); else lib\.tryAnyway\(t\);')
 
     def test_guest_vulkan_version_ends_without_retry(self):   # PEANUTS: review of #2294: Home and the Builds page still offered Retry, which stops the same way
         java = (SRC / 'PrepareText.java').read_text(encoding='utf-8')

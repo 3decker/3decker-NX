@@ -1488,7 +1488,12 @@ public final class GameSheet {
         return PUi.button(a, "Build anyway", PUi.Kind.SOFT, Haptics.on(Haptics.Word.CLICK, v -> {
             LibraryScanner.Source up = storedUpdate(a, t);
             long version = up != null ? up.version : LibraryScanner.baseVersion(t);
-            askAnyway(a, t, version, () -> { BuildWarn.answered(a, t.titleId, version); lib.tryAnyway(t); });
+            boolean again = differs(a, t);   // the .nup that is there does not hold what is chosen: made again first, as the page's Build and Resume do
+            if (again && up != null && t.supportedBuilds.containsKey(version)) { importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null); return; }   // nothing untested goes in
+            askAnyway(a, t, version, () -> {
+                BuildWarn.answered(a, t.titleId, version);
+                if (again) importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null, null, true); else lib.tryAnyway(t);
+            });
         }));
     }
 
