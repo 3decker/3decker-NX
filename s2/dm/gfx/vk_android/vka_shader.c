@@ -118,15 +118,15 @@ static void half_bcast(uint64_t key, int run, int lib_stage, uint32_t **w, size_
     static _Atomic int c; if (atomic_fetch_add(&c, 1) < 8) VLOGQ(shader, "shader %016llx: %d half-subgroup shuffles as broadcasts (DM_VK_HALF_BCAST)", (unsigned long long)key, n);
     free(*w); *w = o; *nb = on * 4;
 }
-// DM_VK_QUAD_SWAP (restart; default 1 for PRAGMATA's pixel shaders on Turnip, else 0): the neighbour reads of guest derivatives (a shuffle of lane ^ 1, 2 or 3, a loop of rotates in
+// DM_VK_QUAD_SWAP (restart; default 0: on an Adreno 750 with Turnip it drew PRAGMATA's character and title almost black): the neighbour reads of guest derivatives (a shuffle of lane ^ 1, 2 or 3, a loop of rotates in
 // ir3) as quad swaps, one instruction each (vka_spv_quad_swap). DM_VK_MERGE_IFS (restart; default 0): pixel shaders' runs of ifs on one condition, one for each predicated guest
 // instruction, made one if, so the work under a false predicate is skipped and not computed and thrown away (vka_spv_merge_ifs)
 static void quad_swap(uint64_t key, int run, uint32_t **w, size_t *nb) {
-    static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_QUAD_SWAP", PIXEL_SHUFFLES) && (V.subgroup_ops & VK_SUBGROUP_FEATURE_QUAD_BIT);
+    static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_QUAD_SWAP", 0) && (V.subgroup_ops & VK_SUBGROUP_FEATURE_QUAD_BIT);
     if (!on || run != DMSH_VK_STAGE_FS) return;
     size_t n = 0; int sites = 0, kept = 0; char e[256] = ""; uint32_t *o = vka_spv_quad_swap(*w, *nb / 4, &n, &sites, &kept, e, sizeof e);
     static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: neighbour shuffles not made quad swaps: %s", (unsigned long long)key, e); return; }
-    if (atomic_fetch_add(&c, 1) < 4) VLOG("pixel shader %016llx: %d neighbour shuffle%s as quad swaps%s (DM_VK_QUAD_SWAP=0: off)", (unsigned long long)key, sites, sites == 1 ? "" : "s", kept ? ", the shuffle kept for other lanes" : "");
+    if (atomic_fetch_add(&c, 1) < 4) VLOG("pixel shader %016llx: %d neighbour shuffle%s as quad swaps%s (DM_VK_QUAD_SWAP=1; wrong picture on Turnip)", (unsigned long long)key, sites, sites == 1 ? "" : "s", kept ? ", the shuffle kept for other lanes" : "");
     free(*w); *w = o; *nb = n * 4;
 }
 static void merge_ifs(uint64_t key, int stage, uint32_t **w, size_t *nb) {

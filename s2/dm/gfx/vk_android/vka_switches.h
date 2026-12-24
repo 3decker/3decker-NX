@@ -433,7 +433,7 @@
     X(DM_VK_PUSH_DELTA,          0, live, draw, "", 0, "1: push descriptor updates write only the descriptors that changed since the last push of the same set; off...") \
     X(DM_VK_QS_TRACE,            VKS_AT_USE, restart, sync, "", 0, "=<n>: keeps the last n events of the GPU-wait scheduler and the submissions (each submission taken, park,...") \
     X(DM_VK_QUAD_IND,            1, live, sync, "", 0, "0: converts non-indexed indirect QUADS draws (nvnCommandBufferDrawArraysIndirect) on compute before the...") \
-    X(DM_VK_QUAD_SWAP,           VKS_AT_USE, restart, shader, "", 0, "0 / 1: pixel shaders' shuffles of lane ^ 1, 2 or 3 as quad swaps (vka_spv_quad_swap); 1 in PRAGMATA on Turnip") \
+    X(DM_VK_QUAD_SWAP,           0, restart, shader, "", 0, "0 / 1: pixel shaders' shuffles of lane ^ 1, 2 or 3 as quad swaps (vka_spv_quad_swap); wrong picture on Turnip") \
     X(DM_VK_QUEUE_EXIT,          256, live, draw, "", 0, "PRAGMATA's culling queues: looks at an empty queue before a warp without work leaves; 0 as the game has it") \
     X(DM_VK_QUEUE_RESET,         0, live, draw, "", 0, "PRAGMATA's culling queues: 1 cleared before each dispatch, 2 their counts logged, 3 both, 0 neither") \
     X(DM_VK_RAM_BUDGET_MB,       0, live, mem, "", 0, "=<MiB>: override the RAM saver's process budget at the next texture limit update. 0 uses the level's default.") \
