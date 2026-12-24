@@ -271,7 +271,9 @@ def cmd_profile(tools, tid):
     text = (d / 'game.tsv').read_text(encoding='utf-8', errors='replace').lower()
     unreal = any(x in (rows.get('romfs_marker', '') + rows.get('zip_store', '')).lower() for x in ('.ucas', '.utoc', '.pak'))
     out({'name': rows.get('name', tid), 'unreal': unreal, 'oodle_note': 'oodle' in text, 'selected_set': (d / 'shader_seen.tsv').is_file(),
-         'guest_vulkan': 'guest_vulkan' in rows or 'guest_spirv' in rows, 'has_shader_map': (d / 'shader_map.tsv').is_file()})
+         'guest_vulkan': 'guest_vulkan' in rows or 'guest_spirv' in rows, 'has_shader_map': (d / 'shader_map.tsv').is_file(),
+         # its shader tables come from the player's dump (ShaderLibs.adoptSplitTables, on the phone only)
+         'tables_from_dump': not (d / 'shader_map.tsv').is_file() and 'no nvn shaders' not in text and not any(k.startswith('guest_') for k in rows)})
 
 
 # ---- the finished pack against the APK's rules (Pack.java, PackCheck.java, Pack.libraryProblem) ----
