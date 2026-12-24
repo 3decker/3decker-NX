@@ -59,3 +59,9 @@ Read from a player's own `.nup` of update 1.1.4 (`program/3/update/393216`, titl
   console serves the `.htdocs` folder as the root, so `img/x.png` is looked up there too, `WebNx.underRoot`), and the hints' button icons were boxes
   (private-use characters of the shared font's extension: the page now gets the firmware's `nintendo_ext.ttf`, else the app's stand-in, as a web font for
   U+E000–E1FF). The view is now the picture's size with the page's viewport set to 1280 CSS pixels (no view scaling).
+
+## Shader files read by Prepare (3decker-NX)
+
+[`shader_files.tsv`](shader_files.tsv) lists the 7 RomFS files a full scan found shaders in, 1 more than `shader_map.tsv` names. From [BananaNative](https://github.com/Kaoz625/BananaNative/commit/72566c7ee) (Wick3dPhant0m, MIT), measured on an AYN Thor; its `shader_map.tsv`, `shader_pairs.tsv` and `shader_facts.tsv` are byte for byte the ones here.
+
+It helps only when a dump's first, short scan would miss a pairing and every file would be read again: the short scan then reads these files too. A result that differs from the profile's tables still leads to the full scan. **Not run in 3decker-NX yet.**

@@ -2381,6 +2381,23 @@
  },
  "entries": [
   {
+   "id": "1.8.0-textos-preparar-traducidos",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Unos 45 textos de la preparación que seguían en inglés ahora salen en español y portugués.",
+    "pt": "Cerca de 45 textos da preparação que ainda estavam em inglês agora aparecem em espanhol e português.",
+    "en": "About 45 texts of Prepare that were still in English now appear in Spanish and Portuguese."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-switch2-zona-nueva-sin-espera",
    "version": "1.8.0",
    "date": "-",
@@ -2772,6 +2789,27 @@
     "en": "Each room's light should show from the first moment on Mali: the game keeps it in a different size per room and the app did not read it right on the way in. Not tried on a Mali phone yet."
    },
    "driver": "Mali"
+  },
+  {
+   "id": "1.8.0-listas-shaders-preparar",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "010019A01E2F2000",
+    "010049900F546000",
+    "0100187003A36000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Metroid Prime 4, Super Mario 3D All-Stars y Let's Go, Eevee! traen la lista de archivos con shaders. Puede evitar que la preparación tenga que leer todo el juego.",
+    "pt": "Metroid Prime 4, Super Mario 3D All-Stars e Let's Go, Eevee! trazem a lista de arquivos com shaders. Pode evitar que a preparação precise ler o jogo inteiro.",
+    "en": "Metroid Prime 4, Super Mario 3D All-Stars and Let's Go, Eevee! come with the list of files that hold shaders. It can spare Prepare from reading the whole game."
+   },
+   "area": "preparar"
   },
   {
    "id": "1.8.0-juego-local-y-amigos-otras-formas",
