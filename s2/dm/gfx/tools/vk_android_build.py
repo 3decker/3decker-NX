@@ -395,6 +395,15 @@ MESH_PRIM = collections.defaultdict(set, {p: s for p, s in MESH_PRIM.items() if 
 for _p in [p for p in MESH_PRIM if VS_OF.get(p)]:
     print(f'[RED] pixel shader {_p} is drawn with mesh programs (per-primitive inputs {sorted(MESH_PRIM[_p])}) and with vertex shaders {sorted(VS_OF[_p])[:3]}: its inputs are left per vertex', flush=True)
     del MESH_PRIM[_p]
+
+
+def mesh_id_passed(f):
+    """Whether a mesh program (its facts) hands a system value to its pixel shaders at location MESH_ID_LOC: decided from the facts alone, so both sides of the pair agree"""
+    l = f.get('mesh') or [0]
+    return bool(l[0] and -3 in l[3:] and f.get('pair') and f.get('prim_id', 1) and max(l[3:]) < 4 + 4 * spv.MESH_ID_LOC)
+
+
+MESH_ID = {_p for _f in FACTS.values() if mesh_id_passed(_f) for _p in _f['pair'] if not VS_OF.get(_p)}   # pixel shaders that take the primitive id from their mesh programs
 KIND = {abi.KIND_CBUF: 'CBUF', abi.KIND_C1: 'C1', abi.KIND_DRVCB: 'DRVCB', abi.KIND_SUPPORT: 'SUPPORT', abi.KIND_SBUF: 'SBUF', abi.KIND_SBUF_UBO: 'SBUF_UBO', abi.KIND_UBO_PTR: 'UBO_PTR',
         abi.KIND_TEX: 'TEX', abi.KIND_TBUF: 'TBUF', abi.KIND_IMG: 'IMG', abi.KIND_SAMP: 'SAMP', abi.KIND_SAMP_TEX: 'SAMP_TEX', abi.KIND_SAMP_ID: 'SAMP_ID', abi.KIND_TEX_UBO: 'TEX_UBO',
         abi.KIND_SAMP_UBO: 'SAMP_UBO', abi.KIND_TEX_C2A: 'TEX_C2A', abi.KIND_SAMP_C2A: 'SAMP_C2A', abi.KIND_TEX_POOL: 'TEX_POOL', abi.KIND_SAMP_POOL: 'SAMP_POOL',
@@ -645,6 +654,15 @@ def finish(key, w, job, c1):
             if rx.returncode or not os.path.exists(sp): return 'translation failed', ('integer-input retranslation: ' + rx.stderr.strip())[:160], None
             res = json.load(open(os.path.join(w, key + '.res.json'))); m = spv.Module(open(sp, 'rb').read())
     vcull = stage == 'gs' and spv.private_viewport_mask(m)   # before strip_unused_caps: the capability goes with the output
+    mesh_id = stage == 'ps' and key in MESH_ID and spv.primitive_id_input(m)   # (before strip_unused_caps: the capability goes with the built-in)
+    try: spv.separate_size_queries(m)
+    except ValueError as e: return 'separate size query failed', str(e)[:160], None
+    if stage == 'ms' and (mw := job.get('mesh_work')):   # what mesh_code found (vk_android_spv.py)
+        try:
+            if 'plane_loads' in mw: spv.mesh_plane_loads(m, *mw['plane_loads'])
+            if 'packed' in mw: spv.mesh_packed_indices(m, mw['packed'])
+            if 'primitive_id' in mw: spv.mesh_primitive_id(m, *mw['primitive_id'])   # last: the others find the code after the barrier
+        except (ValueError, StopIteration) as e: return 'mesh stage failed', (str(e) or 'unknown shape')[:160], None
     try: spv.wide_image_atomics(m)
     except ValueError as e: return 'wide image atomic failed', str(e)[:160], None
     dropped = spv.strip_unused_caps(m)
@@ -658,6 +676,7 @@ def finish(key, w, job, c1):
     spv.scale_identity(m)
     if not hmma: spv.loop_pool_search(m)   # the raw helpers' pool table search one loop of one step (vk_android_spv.py loop_pool_search)
     spv.pool_ubo_textures(m, abi.PUSH_BANK)   # preserve the dynamic UBO handle before the descriptor layout is assigned
+    spv.constant_storage_bases(m, res['sbufs'], abi.PUSH_BANK)   # a pushed buffer address plus an offset from c1: the address is the base (vk_android_spv.py)
     binds = [classify(stage, r, res, m) for r in m.resources()]
     storage_slots(stage, binds, res)
     try: place(stage, binds, m)
@@ -670,7 +689,7 @@ def finish(key, w, job, c1):
         want_in = set().union(*[PS_INPUTS.get(p, set()) for p in PAIRS.get(key, ())]) if PAIRS.get(key) else set()
         pad = spv.init_outputs(m, want_in)
     elif stage == 'ps': PS_INPUTS[key] = set(m.io(spv.SC_INPUT))
-    prim = spv.per_primitive_inputs(m, MESH_PRIM[key]) if stage == 'ps' and key in MESH_PRIM else []
+    prim = spv.per_primitive_inputs(m, MESH_PRIM.get(key, set()) | ({spv.MESH_ID_LOC} if mesh_id else set())) if stage == 'ps' and (key in MESH_PRIM or mesh_id) else []
     gl = stage in ('vs', 'ds', 'gs') and spv.gl_depth(m, VK['SPEC_GL_DEPTH'])
     if stage == 'ms':   # the translator adds the constant itself (job gl_depth_spec: a mesh program may not read its outputs back)
         gl = any(d.get(spv.DEC_SPEC_ID) == [VK['SPEC_GL_DEPTH']] for d in m.decos.values())
@@ -692,10 +711,10 @@ def finish(key, w, job, c1):
     if gl: fa['flags'] |= VK['F_GL_DEPTH']
     if alpha: fa['flags'] |= VK['F_ALPHA_TEST']
     if vcull: fa['flags'] |= VK['F_VIEWPORT_CULL']
-    if prim or (stage == 'ms' and (res.get('mesh') or {}).get('primitive_locations')): fa['flags'] |= VK['F_MESH_PRIM']
+    if prim or (stage == 'ms' and ((res.get('mesh') or {}).get('primitive_locations') or 'primitive_id' in (job.get('mesh_work') or {}))): fa['flags'] |= VK['F_MESH_PRIM']
     fa['uint_mask'] = uint_mask; fa['variants'] = [v for v, _ in mods]
     name, k = loc[key]
-    shared = job.get('shared') or 0
+    shared = 0 if 'plane_loads' in (job.get('mesh_work') or {}) else job.get('shared') or 0   # (mesh_plane_loads took its shared memory out)
     sp = res.get('shared_spill')   # shared memory moved to a storage buffer (Program.cs): the slice the shader addresses, and what stays in workgroup memory (the HMMA scratch)
     for e in binds:
         if e['kind'] == abi.KIND_SHARED_SPILL:
@@ -1020,6 +1039,54 @@ def fin(key, bd, job, c1, xerr):
 def stopped(): return False   # (a worker's says whether the parent wants it to stop: serve)
 
 
+def mesh_code(rec, job):
+    """A mesh program's stage memory forms the translator does not take (InstEmitAmpereMesh.cs), in the job's own copy of its code, and what the SPIR-V then needs (job mesh_work, read
+    by finish). A program without them keeps its code and its job, byte for byte. The facts are seedds/nxnative's (docs/reference/shaders.md, MIT), found on PRAGMATA and Kunitsu-Gami:
+      0x927 mode 0xb8  stores into a scratch of its own, control +0x5c bytes after the planes: left out when nothing reads it (PRAGMATA's three), else shared memory (STS, LDS)
+      0x923 mode 0xf8  reads its own per-vertex planes back: a load of shared memory here, made a read of the plane copy in the SPIR-V (mesh_plane_loads)
+      0x927 mode 0x88  past the count byte: a big-endian word of four index bytes: a plane store from byte MESH_PACKED on (mesh_packed_indices)
+      the per-primitive header's primitive id (OMAP byte 0x35 bit 0, layout code -3): a per-primitive output (mesh_primitive_id), for a program whose pixel
+                       shaders are known, unless the split found that none of them reads it (fact prim_id 0)"""
+    ci = rec.find(bytes.fromhex('34127698')); ctl, area = rec[ci:], rec[0x38:ci]; L = job.get('mesh')
+    if not L or not L[0] or not dmsh_ampere.is_nvn2(ctl): return
+    pad = L.index(-2, 3) if -2 in L[3:] else len(L); split = L.index(-1, 3) if -1 in L[3:] else pad
+    nv, vals = split - 3, L[split + 1:pad]
+    planes = 0x80 * (-(-L[0] // 32) * nv + -(-L[1] // 32) * len(vals)); scratch = struct.unpack_from('<H', ctl, 0x5c)[0]
+    with open(job['code'], 'rb') as f: code = bytearray(f.read())
+    forms = collections.defaultdict(list); own = bool(job.get('shared')); work = {}
+    for o in range(0x80, len(code) - 15, 16):
+        lo, hi = struct.unpack_from('<QQ', code, o); op, mode = lo & 0xfff, hi & 0xffffffff
+        if op in (0x984, 0x388, 0x988, 0x38c, 0x98c, 0xf8c): own = True
+        elif (op, mode) in ((0x923, 0xb800), (0x923, 0xf800), (0x927, 0xb800)): forms[op, mode].append(o)
+        elif (op, mode) == (0x927, 0x8800) and (lo >> 24 & 0xff != 255 or lo >> 40 & 0xffffff != 3): forms['packed'].append(o)
+    st, ld, back = forms[0x927, 0xb800], forms[0x923, 0xb800], forms[0x923, 0xf800]
+    def put(o, op, imm, size=False):   # the same instruction (predicate, registers, scheduling) with another opcode and offset
+        lo, hi = struct.unpack_from('<QQ', code, o)
+        struct.pack_into('<QQ', code, o, lo & ~(0xffffff << 40 | 0xfff) | (imm & 0xffffff) << 40 | op, hi & ~0xffffffff | (4 << 9 if size else hi & 0xffffffff))   # size: 32 bits (73..75)
+    imm = lambda o: struct.unpack_from('<Q', code, o)[0] >> 40
+    if (ld and (own or back)) or (back and own): return   # shared memory of its own too: not met; the translator refuses it as before
+    if st and not ld:
+        for o in st: put(o, 0x918, 0)   # NOP
+    elif ld:
+        if not scratch: return
+        for o in st: put(o, 0x388, imm(o) - planes, True)
+        for o in ld: put(o, 0x984, imm(o) - planes, True)
+        job['shared'] = scratch + 3 & ~3
+    if back:
+        for o in back: put(o, 0x984, imm(o), True)
+        job['shared'] = planes; work['plane_loads'] = [nv, L[0]]
+    if forms['packed']:
+        for o in forms['packed']:
+            put(o, 0x927, imm(o) + spv.MESH_PACKED)
+            lo, hi = struct.unpack_from('<QQ', code, o); struct.pack_into('<QQ', code, o, lo, hi & ~0xffffffff | 0xf800)
+        n = 4 + job.get('mesh_topology', 3) * max(1, L[1]); work['packed'] = 1 << (n - 1).bit_length()   # MeshShaderInfo.PrimitiveWords
+    second = struct.unpack_from('<I', ctl, 0x64)[0]
+    if vals[:1] == [-3] and second and len(area) > second + 0x35 and area[second + 0x35] & 1 and mesh_id_passed(job): work['primitive_id'] = [0, len(vals), L[1], job['local'][0]]
+    if work: job['mesh_work'] = work
+    if st or back or forms['packed']:
+        with open(job['code'], 'wb') as f: f.write(code)
+
+
 def run_batch(batch, count=True):
     """Translate a batch of shaders in one translator call, finish each (fin) and write its result file (count: they are in the progress's total)"""
     bd = tempfile.mkdtemp(prefix='b_', dir=w); jobs, c1s = {}, {}
@@ -1027,7 +1094,7 @@ def run_batch(batch, count=True):
         name, k = loc[key]
         jobs[key], c1s[key] = NS['job_for'](key, name, _rec(name, k), bd)
         jobs[key].update(ANSWERS)
-        if STAGE_OF[key] == 'ms': jobs[key]['gl_depth_spec'] = VK['SPEC_GL_DEPTH']
+        if STAGE_OF[key] == 'ms': jobs[key]['gl_depth_spec'] = VK['SPEC_GL_DEPTH']; mesh_code(_rec(name, k), jobs[key])
     r = translate([jobs[k] for k in batch], bd, batch[0])
     xerr = {}
     for ln in r.stderr.splitlines():

@@ -108,8 +108,13 @@ class TaskMesh(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()) as log:
                 f = ss.mesh_facts('m', 'ms', ctl, bytes(code), keys, {('m', 'p', 'mesh')})
             self.assertEqual(f['mesh'], [128, 64, 256, 0, 1, 2, 3, 4, 5, -1, *planes, 8])
-            self.assertIn(f'its per-primitive {names} not passed on; its pixel shaders read the primitive id', log.getvalue())
+            self.assertIn(f'its per-primitive {names} not passed on by the translator (the Vulkan library writes the primitive id); its pixel shaders read the primitive id', log.getvalue())
             self.assertNotIn('[RED]', log.getvalue())
+            self.assertNotIn('prim_id', f)
+        ps[0x17] = 0; code[0x80 + 0x35] = 0x01   # a pixel shader that does not read the id: the library need not pass it; one that is not in the package says nothing
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ss.mesh_facts('m', 'ms', ctl, bytes(code), {'p': ('/a', 'ps', b'', bytes(ps))}, {('m', 'p', 'mesh')})['prim_id'], 0)
+            self.assertNotIn('prim_id', ss.mesh_facts('m', 'ms', ctl, bytes(code), {}, {('m', 'p', 'mesh')}))
         code[0x80 + 0x35] = 0x01; code[0x80 + 0x36] = 0   # the primitive id alone still is a per-primitive block
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(ss.mesh_facts('m', 'ms', ctl, bytes(code), {}, set())['mesh'], [128, 64, 256, 0, 1, 2, 3, 4, 5, -1, -3])

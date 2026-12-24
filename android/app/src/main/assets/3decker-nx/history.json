@@ -2332,6 +2332,28 @@
    ]
   },
   {
+   "id": "1.7.3-pragmata-sombreadores-preparar",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0400C76024710000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya traduce los sombreadores que le faltaban a este juego y se corrigieron pasadas que perdían lo que escribían. Todavía no se ha probado en un teléfono: puede que no arranque o que se vea mal. Hay que prepararlo de nuevo.",
+    "pt": "Preparar já traduz os shaders que faltavam neste jogo, e foram corrigidos passos que perdiam o que escreviam. Ainda não foi testado em um telefone: pode não iniciar ou aparecer com erros. É preciso preparar de novo.",
+    "en": "Prepare now translates the shaders this game was missing, and passes that lost what they wrote were corrected. Not tried on a phone yet: it may not start or may show errors. It has to be prepared again."
+   },
+   "area": "juego",
+   "reports": [
+    476
+   ]
+  },
+  {
    "id": "1.7.3-persona-3-reload-espacio-direcciones",
    "version": "1.7.3",
    "date": "-",

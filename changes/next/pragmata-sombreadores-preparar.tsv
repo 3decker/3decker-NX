@@ -1,0 +1,10 @@
+games	0400C76024710000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	476
+es	Preparar ya traduce los sombreadores que le faltaban a este juego y se corrigieron pasadas que perdían lo que escribían. Todavía no se ha probado en un teléfono: puede que no arranque o que se vea mal. Hay que prepararlo de nuevo.
+pt	Preparar já traduz os shaders que faltavam neste jogo, e foram corrigidos passos que perdiam o que escreviam. Ainda não foi testado em um telefone: pode não iniciar ou aparecer com erros. É preciso preparar de novo.
+en	Prepare now translates the shaders this game was missing, and passes that lost what they wrote were corrected. Not tried on a phone yet: it may not start or may show errors. It has to be prepared again.
+source	vk_android_spv.py separate_size_queries, mesh_plane_loads, mesh_packed_indices, mesh_primitive_id, constant_storage_bases; forms from seedds/nxnative docs (MIT)

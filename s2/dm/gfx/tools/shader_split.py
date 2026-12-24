@@ -4466,7 +4466,7 @@ def mesh_facts(key, st, ctl, code, keys, mesh_pairs):
     a geometry-type header, which NVK reads as a passthrough geometry stage's for per-primitive attributes; after pahorema/kartnative docs/reference/shaders-sm86.md, MIT).
     The flat inputs (pixel SPH from byte 0x18, 2 bits per component, 1 = flat) of the pixel shaders its BAHS variation draws it with (var_pairs) that the mesh does not write
     per vertex must be those values: Mario Kart World 1.8.0's 19 mesh programs agree; a difference is a red line. A task program has [0, 0, task memory bytes].
-    "pair": the mesh's pixel shaders / the task's mesh programs, for the library build"""
+    "pair": the mesh's pixel shaders / the task's mesh programs, for the library build; "prim_id" 0: it writes a primitive id that none of them reads"""
     def warn(why):   # one program's layout not understood: a red line, and no layout (the translator then refuses it), not the end of the split
         print(f'[RED] {st} program {key}: {why}', flush=True); return {'local': [max(threads, 1), 1, 1], 'shared': 0, 'pair': pairs}
     threads, payload = struct.unpack_from('<HH', ctl, 0x58); maxv, maxp = struct.unpack_from('<HH', ctl, 0x60)
@@ -4498,15 +4498,19 @@ def mesh_facts(key, st, ctl, code, keys, mesh_pairs):
     h = code[second:second + 0x50] if second else bytes(0x50)
     # Its system values come before its generic vectors, one 0x80-byte plane each like them (seedds/nxnative docs/reference/shaders.md, MIT): the primitive id, the layer
     # and the viewport (byte 0x35 bits 0..2). PRAGMATA's 494 programs enable the primitive id. The translator has no output for them: code -3 keeps their planes' place, so
-    # the generic values after them stay right, and drops the value (a pixel shader that reads it does not get the program's)
+    # the generic values after them stay right, and drops the value. The Vulkan library adds the primitive id itself (vk_android_build.py mesh_code, vk_android_spv.py
+    # mesh_primitive_id); of the layer and the viewport a pixel shader that reads them does not get the program's
     if any(h[0x30:0x35]) or h[0x35] & 0x8 or any(h[0x46:0x50]):
         return warn(f'its per-primitive header (control +0x64 = {second:#x}) has outputs besides the primitive id, layer, viewport, position and the generic vectors: '
                     f'output map bytes 0x30..0x35 {h[0x30:0x36].hex()}, 0x46..0x4f {h[0x46:0x50].hex()}')
     system = [n for b, n in enumerate(('primitive id', 'layer', 'viewport')) if h[0x35] >> b & 1]
     if system:   # a pixel SPH's input map has the same system values at byte 0x17
         lost = [n for b, n in enumerate(('primitive id', 'layer', 'viewport')) if n in system and any(ps in keys and len(keys[ps][3]) > 0x17 and keys[ps][3][0x17] >> b & 1 for ps in pairs)]
-        print(f'mesh program {key}: its per-primitive {", ".join(system)} {"is" if len(system) == 1 else "are"} not passed on'
+        print(f'mesh program {key}: its per-primitive {", ".join(system)} {"is" if len(system) == 1 else "are"} not passed on by the translator'
+              + (' (the Vulkan library writes the primitive id)' if 'primitive id' in system else '')
               + (f'; its pixel shaders read the {", ".join(lost)}' if lost else '' if pairs else '; its pixel shaders are not known'), flush=True)
+        unread = 'primitive id' in system and pairs and 'primitive id' not in lost and all(ps in keys and len(keys[ps][3]) > 0x17 for ps in pairs)
+    else: unread = False
     prim = tuple(c for c in range(4) if h[0x35] >> (4 + c) & 1) + tuple(4 + i for i in range(128) if h[0x36 + i // 8] >> (i % 8) & 1)
     if flats and next(iter(flats)) != prim: print(f'[RED] mesh program {key}: per-primitive values {list(prim)} (second header) are not the flat inputs {list(next(iter(flats)))} of its pixel shaders {pairs}', flush=True)
     clip = [i for i in range(8) if code[0x48] >> i & 1]
@@ -4520,7 +4524,7 @@ def mesh_facts(key, st, ctl, code, keys, mesh_pairs):
     have = {(c - 4) // 4 for c in planes + list(prim) if 4 <= c < 132}
     pad = sorted(reads - have)
     if pad: layout += [-2, *pad]
-    return {'local': [threads, 1, 1], 'shared': 0, 'mesh': layout, **({'mesh_topology': topology} if topology != 3 else {}), 'pair': pairs}
+    return {'local': [threads, 1, 1], 'shared': 0, 'mesh': layout, **({'mesh_topology': topology} if topology != 3 else {}), **({'prim_id': 0} if unread else {}), 'pair': pairs}
 
 def var_pairs(found):
     """(vertex key, pixel key) within the same BNSH variation; (vertex key, pixel key, 'bahs') within the same BAHS program variation (bahs_variations).

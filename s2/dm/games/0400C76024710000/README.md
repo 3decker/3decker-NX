@@ -22,6 +22,19 @@ There is no game-specific patch and no rewriter cut. The profile is the NSP scri
 - Resolved on chain `ed49d5de5fe9`: pixel shader `c4ac3ca598cea32e` built, but a render pipeline with it ended Apple's compiler service, with each of its three vertex shaders (`02721ccb12f9f810`, `467d5368b677b114`, `7a8f2da68bafd2d3`): `XPC_ERROR_CONNECTION_INTERRUPTED`, a fatal error under `llvm::MCObjectStreamer::emitInstruction`. A jump Apple's GPU compiler cannot encode: the mask of a tested bit 0 is now written without its compare. Checked offline and through the compiler service on its translation (macOS 26.6.2, M4 Pro), and in a full Mac build on macOS 27.2 on an M6 (chain `02a94e855ee3`, this change on an earlier main): all 36,779 shaders, the pipeline prebuild of all 48,957 pairs with none failed, and a run on a fresh save from the first-start screens through the title into the intro on the ship, with no new red line. A `prebuild_failed.tsv` written before lists the pairs until the library's stamp changes.
 - Resolved on this chain: 65 shaders with FRND of a half, 24 pixel shaders reading one handle as a texture and as an array (their alpha test entry points failed with them), 2 domain shaders under [the one-lane subgroup rewrite](../../../docs/reference/shaders.md#subgroup-operations-rewritten-for-a-one-lane-subgroup), and 21 on three instruction forms; on `dfd5e3048b0b`, pixel shader `4a9d4507eea6c837` with IPA at an offset and the barycentric coordinates.
 
+## Android library (3decker-NX, 2026-12-24, offline only)
+
+Prepare stopped on this game because some shaders did not build (report #476: 548 of 36,649; 493 were mesh programs whose layout was refused, fixed in 1.7.1). What was left, and what the offline work found beside it, all in the Vulkan step (`vk_android_build.py`, `vk_android_spv.py`); the translator itself is unchanged:
+
+- **Size queries of a separate texture** (55 shaders): `separate_size_queries` loads the image itself, not a sampled image.
+- **Five mesh programs** with stage memory forms the translator refuses: a scratch area of the program's own, its per-vertex values read back, and four indices stored in one word (`mesh_code`, `mesh_plane_loads`, `mesh_packed_indices`).
+- **The primitive id** 490 mesh programs write: 239 of them are drawn with the 247 pixel shaders that read it. It goes to those as a per-primitive value at location 30 (`mesh_primitive_id`, `primitive_id_input`), which the mesh draws through compute carry too; the `PrimitiveId` built-in is one that path refuses. The other 251 do not write it, so they stay on that path's indexed draws. All 535 mesh programs convert for that path and the results pass `spirv-val`.
+- **Storage buffers with no slot** in 111 compute shaders and, in a sample, about one pixel shader in eleven, found only because the build counts them: they validate, but the buffer was bound empty, so its reads gave 0 and its writes were lost (indirect dispatch sizes among them). The address is a pushed one plus an offset in the shader's constants, and the offset had been taken for the base (`constant_storage_bases`). Five shaders still have one: compute `3d40d775cb1832b1`, `b1bd0e8e0f7a027a`, `b8a145564fa76a69`, `f7c2fd1326ecf58c`, pixel `d337d06bc379f46e`.
+
+The forms are described in nxnative's `docs/reference/shaders.md` (MIT). A build of the whole game on a PC (vk chain 9f1f2bd7d813): 36,649 of 36,649 shaders, 50,728 modules, all valid for `spirv-val`, a 1,392 MB library.
+
+Known and left: eight pixel shaders are drawn with mesh programs and with a vertex shader, so their per-primitive value stays per vertex (the build prints them). 334 shaders (311 compute, 23 pixel) need 64-bit image atomics (`VK_EXT_shader_image_atomic_int64`); a driver without them leaves those passes out. Nothing here has run on a phone.
+
 ## Address space
 
 RE Engine asks for 32.00 GiB (the request returning to `main+0x12de5a4`) and 6.27 GiB (`main+0x14cda60`) of address space as it starts. The profile had the 4.375 GiB alias region of an iPhone, where the first request cannot be met; nxnative's notes (MIT) describe the result on iOS with that size, a SIGSEGV at `main+0x788f0`, and runs that got past it into the opening with a 40 GiB region.
@@ -37,7 +50,7 @@ Measured on the M4 Pro, in a 1920x1080 window: 60 fps at the title, 44 to 52 fps
 
 ## Found on this game
 
-- [NVN2 stage constants and wide image reductions](../../../docs/reference/shaders.md#nvn2-stage-constants-and-wide-image-reductions). Open on Android. The preparation log shows a pixel load from bank 29 and a rejected image atomic. Recheck the complete library and device support.
+- [NVN2 stage constants and wide image reductions](../../../docs/reference/shaders.md#nvn2-stage-constants-and-wide-image-reductions). Both build in the Android library now ([Android library](#android-library-3decker-nx-2026-12-24-offline-only)); whether a phone's driver has the 64-bit image atomics is open.
 
 - A registered build without the profile's DLC stops at the shader split: resolved; `re_dlc_000.pak` holds 45 of the game's shaders, which are now the game's rows in `shader_map.tsv` (36,779 shaders with the DLC, 36,649 without).
 - Compute dispatches past the pipeline's thread limit: resolved, found offline (no M1 or M2 run): 73 of its 255 compute shaders above 384 threads (69 of them 1,024 threads) took more registers on `applegpu_g13s` / `applegpu_g14g` than their size allows, so on an M1 or M2 their dispatches ran nothing; with the local size on the kernel all fit, and the M4 Pro's code is unchanged. What each draws is not known.

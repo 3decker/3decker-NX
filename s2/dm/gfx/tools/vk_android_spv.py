@@ -665,6 +665,254 @@ def subgroup_used(m):
         any(x[0] & 0xffff == OP_MEMBER_DECORATE and x[3] == DEC_BUILTIN and x[4] in SUBGROUP_BUILTINS for x in m.ins)
 
 
+def separate_size_queries(m):
+    """A size, level or sample count query of a separate texture (a descriptor array of images with no sampler, as the NVN2 texture pool): the translator
+    (Instructions.cs GenerateTextureQuerySize) loads the image as a sampled image and takes its image with OpImage, which spirv-val refuses ("OpLoad Result Type does
+    not match Pointer's type": 55 shaders of PRAGMATA). Load the image itself instead. A module without such a load is left as it is. -> loads changed"""
+    ptr = {v: p for v, (p, _) in m.vars.items()}
+    ptr.update((x[2], x[1]) for x in m.ins if x[0] & 0xffff in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN))
+    bad = {x[2]: x for x in m.ins if x[0] & 0xffff == OP_LOAD and m.op(x[1]) == OP_TYPE_SAMPLED_IMAGE and x[3] in ptr and m.pointee(ptr[x[3]])[1] == m.types[x[1]][2]}
+    if not bad: return 0
+    n, out, body = {}, [], False
+    for x in m.ins:
+        op = x[0] & 0xffff
+        if op == OP_FUNCTION: body = True   # (the declarations' literals may look like an id)
+        if op == OP_IMAGE and x[3] in bad: n[x[2]] = x[3]; continue
+        if body and not (op == OP_LOAD and x[2] in bad):
+            if op in (103, 104, 106, 107) and x[3] in n: x[3] = n[x[3]]   # OpImageQuerySizeLod, OpImageQuerySize, OpImageQueryLevels, OpImageQuerySamples
+            elif any(i in bad or i in n for i in maybe_ids(x)): raise ValueError(f'separate image loaded as a sampled image for more than a query (opcode {op})')
+        out.append(x)
+    for x in bad.values(): x[1] = m.types[x[1]][2]
+    m.ins = [x for x in out if not (x[0] & 0xffff in (OP_DECORATE, OP_NAME) and x[1] in n)]
+    m.index()
+    return len(bad)
+
+
+MESH_ID_LOC = 30   # the location of a mesh program's primitive id (mesh_primitive_id, primitive_id_input): past the generic values the games' programs use
+MESH_PACKED = 0x80000   # mesh_code (vk_android_build.py): the byte address from which a plane store is a packed store into the primitive area
+OP_CONTROL_BARRIER_, OP_FUNCTION_CALL_, BUILTIN_PRIMITIVE_ID, BUILTIN_LOCAL_INVOCATION_INDEX = 224, 57, 7, 29
+
+
+def _mesh_main(m):
+    """(the position in m.ins after the entry point's last workgroup barrier: every stage store is in; the primitive area's variable, which the translator reads next)"""
+    a, e = m.function_range(m.entry_function())
+    at = max(k for k in range(a, e) if m.ins[k][0] & 0xffff == OP_CONTROL_BARRIER_) + 1
+    x = m.ins[at]
+    if x[0] & 0xffff != OP_ACCESS_CHAIN or m.vars.get(x[3], (0, 0))[1] != 4 or m.consts.get(x[4], (0, 0))[1] != [3]: raise ValueError('mesh entry point of an unknown shape')
+    return at, x[3]
+
+
+def _named(m, name): return next((v for v in m.vars if m.names.get(v) == name), None)
+
+
+def mesh_primitive_id(m, slot, slots, count, threads):
+    """The primitive id a mesh program writes per primitive (NVN2: value `slot` of the `slots` in its second header, which the translator keeps in mesh_primitive_copy and hands to
+    no output) as the first component of a per-primitive output at location MESH_ID_LOC, its bits as they are; the pixel shaders drawn with mesh programs alone read it there
+    (primitive_id_input). Not the PrimitiveId built-in: the mesh draws through compute (vka_memu_spv.c) carry locations to the pixel shader and refuse other built-ins.
+    Each invocation writes primitives lid, lid + threads, ... as the translator's own copies do"""
+    copy = _named(m, 'mesh_primitive_copy')
+    if copy is None: raise ValueError('a mesh program writes a primitive id but has no copy of its per-primitive values')
+    _mesh_main(m)
+    u32 = m.add_type(OP_TYPE_INT, 32, 0); bty = m.add_type(OP_TYPE_BOOL)
+    f32 = m.add_type(OP_TYPE_FLOAT, 32); arr = m.add_type(OP_TYPE_ARRAY, m.add_type(OP_TYPE_VECTOR, f32, 4), m.add_const(u32, count))
+    p_arr = m.add_type(OP_TYPE_POINTER, SC_OUTPUT, arr); p_out = m.add_type(OP_TYPE_POINTER, SC_OUTPUT, f32); p_wg = m.add_type(OP_TYPE_POINTER, 4, u32)
+    var = m.new_id(); m._insert_decl([4 << 16 | OP_VARIABLE, p_arr, var, SC_OUTPUT])
+    C = {v: m.add_const(u32, v) for v in {0, slots, slot, count, *(k * threads for k in range(1, -(-count // threads)))}}
+    lids = {v for v, (_, sc) in m.vars.items() if sc == SC_INPUT and m.decos.get(v, {}).get(DEC_BUILTIN) == [BUILTIN_LOCAL_INVOCATION_INDEX]}
+    a, e = m.function_range(m.entry_function())
+    lid = next((x[2] for x in m.ins[a:e] if x[0] & 0xffff == OP_LOAD and x[3] in lids), None)
+    if lid is None: raise ValueError('mesh entry point without its invocation index')
+    new = []
+    def em(op, ty, *o): i = m.new_id(); new.append([(3 + len(o)) << 16 | op, ty, i, *o]); return i
+    for k in range(-(-count // threads)):
+        t = em(128, u32, lid, C[k * threads]) if k else lid   # OpIAdd
+        end = None
+        if (k + 1) * threads > count:   # past the last primitive
+            then, end = m.new_id(), m.new_id()
+            c = em(176, bty, t, C[count])   # OpULessThan
+            new += [[3 << 16 | 247, end, 0], [4 << 16 | 250, c, then, end], [2 << 16 | OP_LABEL, then]]
+        i = em(132, u32, t, C[slots]) if slots > 1 else t   # OpIMul
+        if slot: i = em(128, u32, i, C[slot])
+        v = em(OP_LOAD, u32, em(OP_ACCESS_CHAIN, p_wg, copy, i))
+        new.append([3 << 16 | OP_STORE, em(OP_ACCESS_CHAIN, p_out, var, t, C[0]), em(124, f32, v)])   # OpBitcast
+        if end: new += [[2 << 16 | 249, end], [2 << 16 | OP_LABEL, end]]
+    at, _ = _mesh_main(m); m.ins[at:at] = new
+    k = next(k for k, y in enumerate(m.ins) if y[0] & 0xffff == OP_ENTRY_POINT); m.ins[k] = m.ins[k] + [var]; m.ins[k][0] = len(m.ins[k]) << 16 | OP_ENTRY_POINT
+    k = next(k for k, y in enumerate(m.ins) if y[0] & 0xffff == OP_DECORATE)
+    m.ins[k:k] = [[4 << 16 | OP_DECORATE, var, DEC_LOCATION, MESH_ID_LOC], [3 << 16 | OP_DECORATE, var, DEC_PER_PRIMITIVE]]
+    m.index()
+
+
+def primitive_id_input(m):
+    """A pixel shader drawn with mesh programs alone reads the primitive id from location MESH_ID_LOC, where they write it (mesh_primitive_id), not from the PrimitiveId built-in.
+    per_primitive_inputs then decorates it as their other per-primitive values. -> whether the shader reads the id"""
+    var = next((v for v, (_, sc) in m.vars.items() if sc == SC_INPUT and m.decos.get(v, {}).get(DEC_BUILTIN) == [BUILTIN_PRIMITIVE_ID]), None)
+    if var is None: return False
+    f32, u32 = m.add_type(OP_TYPE_FLOAT, 32), m.add_type(OP_TYPE_INT, 32, 0); c0 = m.add_const(u32, 0)
+    p_vec, p_f = (m.add_type(OP_TYPE_POINTER, SC_INPUT, t) for t in (m.add_type(OP_TYPE_VECTOR, f32, 4), f32)); new = m.new_id()
+    out = []
+    for x in m.ins:
+        op = x[0] & 0xffff
+        if op in (OP_NAME, OP_DECORATE) and x[1] == var: continue
+        if op == OP_VARIABLE and x[2] == var: out.append([4 << 16 | OP_VARIABLE, p_vec, new, SC_INPUT]); continue
+        if op == OP_ENTRY_POINT: x = [new if k > 2 and i == var else i for k, i in enumerate(x)]
+        elif op == OP_LOAD and x[3] == var:
+            p, v = m.new_id(), m.new_id(); out += [[5 << 16 | OP_ACCESS_CHAIN, p_f, p, new, c0], [4 << 16 | OP_LOAD, f32, v, p]]; x = [4 << 16 | 124, x[1], x[2], v]   # OpBitcast
+        out.append(x)
+    k = next(k for k, y in enumerate(out) if y[0] & 0xffff == OP_DECORATE); out.insert(k, [4 << 16 | OP_DECORATE, new, DEC_LOCATION, MESH_ID_LOC])
+    # The declarations in an order that has each type before its use: the variable after the types made here
+    i = next(i for i, y in enumerate(out) if y[0] & 0xffff == OP_VARIABLE and y[2] == new); y = out.pop(i)
+    out.insert(next(i for i, z in enumerate(out) if z[0] & 0xffff == OP_FUNCTION), y)
+    m.ins = out; m.index()
+    return True
+
+
+def mesh_plane_loads(m, planes, max_vertices):
+    """A mesh program's loads of its own per-vertex planes (0x923 mode 0xf8), which mesh_code (vk_android_build.py) made loads of a shared memory nothing writes, from the
+    translator's plane copy (mesh_vertex_copy: word vertex x planes + plane): guest word w is vertex w / (32 planes) x 32 + w % 32, plane w % (32 planes) / 32. A word past the
+    vertices reads 0. The shared memory's variable goes. The code between another lane's store and the load has no barrier (Ampere's compiler counts on the warp's lockstep: seedds/nxnative
+    docs/reference/shaders.md, Threadgroup stores in warp-synchronous code, MIT), so the first load of a block gets a memory barrier, which is safe in divergent code. -> loads changed"""
+    copy = _named(m, 'mesh_vertex_copy'); _, prims = _mesh_main(m)
+    known = {copy, prims, _named(m, 'mesh_primitive_copy')}
+    # (the translator also declares the planes as an array of one word that nothing reads: MeshShaderInfo.PlaneMemoryId)
+    shared = [v for v, (p, sc) in m.vars.items() if sc == 4 and v not in known and m.strip_arrays(m.pointee(p)[1])[1] != 1]
+    if copy is None or len(shared) != 1: raise ValueError('a mesh program reads its vertices back without a copy of them')
+    sv = shared[0]; ptrs = {x[2]: x for x in m.ins if x[0] & 0xffff == OP_ACCESS_CHAIN and x[3] == sv}
+    u32 = m.add_type(OP_TYPE_INT, 32, 0); bty = m.add_type(OP_TYPE_BOOL); p_wg = m.add_type(OP_TYPE_POINTER, 4, u32)
+    C = {v: m.add_const(u32, v) for v in {0, 2, 5, 31, 32, 0x108, planes, 32 * planes, max_vertices}}   # 2: Workgroup scope; 0x108: AcquireRelease, WorkgroupMemory
+    types = {x[2]: x[1] for x in m.ins if len(x) > 2 and x[1] in m.types and x[2] in {p[4] for p in ptrs.values()}}   # an index may be a signed int
+    out, n, fenced, body = [], 0, False, False   # body: past the declarations, whose literals (a workgroup size, an offset) may look like an id
+    for x in m.ins:
+        op = x[0] & 0xffff
+        if op == OP_FUNCTION: body = True
+        if op in (OP_LABEL, OP_FUNCTION_CALL_): fenced = False   # (a plane store is a call)
+        if x is ptrs.get(x[2] if len(x) > 2 else None) or op in (OP_NAME, OP_DECORATE) and x[1] == sv or op == OP_VARIABLE and x[2] == sv: continue
+        if op == OP_ENTRY_POINT: x = [w for i, w in enumerate(x) if i < 3 or w != sv]; x[0] = len(x) << 16 | op
+        elif op == OP_LOAD and x[3] in ptrs:
+            w = ptrs[x[3]][4]
+            def em(o, ty, *a, r=None): i = r or m.new_id(); out.append([(3 + len(a)) << 16 | o, ty, i, *a]); return i
+            if m.int_type(x[1]) != (32, 0): raise ValueError('a mesh vertex value read back in another type')
+            if not fenced: out.append([3 << 16 | 225, C[2], C[0x108]]); fenced = True   # OpMemoryBarrier
+            if types.get(w, u32) != u32: w = em(OP_BITCAST, u32, w)
+            rem = em(137, u32, w, C[32 * planes])   # OpUMod
+            v = em(128, u32, em(132, u32, em(134, u32, w, C[32 * planes]), C[32]), em(199, u32, rem, C[31]))   # OpIAdd, OpIMul, OpUDiv, OpBitwiseAnd
+            ok = em(176, bty, v, C[max_vertices])
+            i = em(OP_SELECT, u32, ok, em(128, u32, em(132, u32, v, C[planes]), em(194, u32, rem, C[5])), C[0])   # OpShiftRightLogical
+            em(OP_SELECT, u32, ok, em(OP_LOAD, u32, em(OP_ACCESS_CHAIN, p_wg, copy, i)), C[0], r=x[2]); n += 1; continue
+        elif body and any(i in ptrs or i == sv for i in maybe_ids(x)): raise ValueError(f'a mesh vertex value read back in an unknown way (opcode {op})')
+        out.append(x)
+    m.ins = out; m.index()
+    return n
+
+
+def mesh_packed_indices(m, words):
+    """A mesh program's packed stores into the primitive area (0x927 mode 0x88 past the count byte: a big-endian word, four index bytes; seedds/nxnative docs/reference/shaders.md,
+    MIT), which mesh_code made plane stores from byte MESH_PACKED on: mesh_plane_store writes their four bytes, one word each as the translator keeps them (words: the area's), and returns"""
+    fn = next((f for f, nm in m.names.items() if nm == 'mesh_plane_store'), None); _, prims = _mesh_main(m)
+    if fn is None: raise ValueError('a mesh program with packed indices and no plane store')
+    u32 = m.add_type(OP_TYPE_INT, 32, 0); bty = m.add_type(OP_TYPE_BOOL); p_wg = m.add_type(OP_TYPE_POINTER, 4, u32)
+    C = {v: m.add_const(u32, v) for v in (0, 1, 2, 3, 8, 16, 24, 255, words - 1, MESH_PACKED >> 2)}
+    a, e = m.function_range(fn); word, value = (x[2] for x in m.ins[a:e] if x[0] & 0xffff == 55)   # OpFunctionParameter
+    new = []
+    def em(op, ty, *o): i = m.new_id(); new.append([(3 + len(o)) << 16 | op, ty, i, *o]); return i
+    then, end = m.new_id(), m.new_id()
+    c = em(174, bty, word, C[MESH_PACKED >> 2])   # OpUGreaterThanEqual
+    new += [[3 << 16 | 247, end, 0], [4 << 16 | 250, c, then, end], [2 << 16 | OP_LABEL, then]]
+    b = em(196, u32, em(130, u32, word, C[MESH_PACKED >> 2]), C[2])   # OpShiftLeftLogical, OpISub
+    for i in range(4):
+        v = em(194, u32, value, C[24 - 8 * i]) if i < 3 else value
+        w = em(199, u32, em(128, u32, b, C[i]), C[words - 1])
+        new.append([3 << 16 | OP_STORE, em(OP_ACCESS_CHAIN, p_wg, prims, w), em(199, u32, v, C[255])])
+    new += [[1 << 16 | OP_RETURN], [2 << 16 | OP_LABEL, end]]
+    k = next(k for k in range(a, e) if m.ins[k][0] & 0xffff == OP_LABEL) + 1; m.ins[k:k] = new
+    m.index()
+
+
+def constant_storage_bases(m, sbufs, push_cb):
+    """Storage buffers whose base the translator took from the shader's own constants (c1). NVN2 code adds an offset kept in c1 to a buffer address the game pushed (c24's
+    entries, past the push constants at byte 0x100, a graphics stage's from 0x500: 16 bytes each, the address first, at a multiple of 8), and GlobalToStorage takes the second of two constant buffer words as the base unless the host decodes handles
+    in the push bank (IsAddressCb; nxnative's description of the same choice for c0: docs/reference/shaders.md, MIT). The record then has cb_slot 1 and an offset for an address:
+    no slot, so an empty descriptor, whose reads give 0 and whose writes are lost (111 compute shaders of PRAGMATA, indirect dispatch sizes among them, and one pixel shader in eleven). The index is still the
+    whole address less the wrong base rounded down (the word & -alignment), so where every access of the buffer adds the same one entry of c24, that word becomes the base in the
+    code and in the record. Accesses of an entry another buffer has already go to that one's variable. Anything else is left as it was.
+    sbufs: the translator's records (changed: cb_slot, cb_offset in words, flags). -> buffers given their base"""
+    todo = [b for b in sbufs if b['cb_slot'] == 1]
+    if not todo: return 0
+    var = {d[DEC_BINDING][0]: v for v, d in m.decos.items() if DEC_BINDING in d and v in m.vars and re.fullmatch(r'[a-z]+_s\d+', m.names.get(v, ''))}
+    bank = lambda n: next((v for v, nm in m.names.items() if v in m.vars and re.fullmatch(rf'[a-z]+_c{n}', nm)), None)
+    c1, push = bank(1), bank(push_cb)
+    if c1 is None or push is None: return 0
+    defs, stores, users = {}, collections.defaultdict(list), collections.defaultdict(list)
+    fv = {x[2] for x in m.ins if x[0] & 0xffff == OP_VARIABLE and x[3] == 7}
+    body = False
+    for x in m.ins:
+        op = x[0] & 0xffff
+        if op == OP_FUNCTION: body = True
+        if not body: continue
+        if op == OP_STORE: stores[x[1]].append(x[2]); continue
+        if op in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN): users[x[3]].append(x)
+        if len(x) > 3 and op not in NO_RESULT_OPS: defs[x[2]] = x
+    num = lambda i: m.consts[i][1][0] if i in m.consts else None
+    word_of = lambda x, v: num(x[5]) * 16 + num(x[6]) * 4 if len(x) == 7 and x[3] == v and None not in (num(x[5]), num(x[6])) else None
+
+    def cb_word(i, v):   # the constant byte offset a value is loaded from in the uniform block v, or None
+        x = defs.get(i)
+        while x and x[0] & 0xffff == 124: x = defs.get(x[3])   # OpBitcast
+        x = defs.get(x[3]) if x and x[0] & 0xffff == OP_LOAD else None
+        return word_of(x, v) if x and x[0] & 0xffff in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN) else None
+
+    def local(i):   # the one value a local holds, or None
+        x = defs[i]; return stores[x[3]][0] if x[0] & 0xffff == OP_LOAD and x[3] in fv and len(stores[x[3]]) == 1 else None
+
+    def bases(i, want, out, seen):   # the subtractions of (c1 word want & -alignment) below an index
+        x = defs.get(i)
+        if x is None or i in seen: return
+        seen.add(i); op = x[0] & 0xffff
+        if op == 130 and (a := defs.get(x[4])) and a[0] & 0xffff == 199 and cb_word(a[3], c1) == want and num(a[4]) is not None: out[i] = x; return   # OpISub, OpBitwiseAnd
+        if op in (124, 194, 128): [bases(j, want, out, seen) for j in x[3:]]   # OpBitcast, OpShiftRightLogical, OpIAdd
+        elif op == OP_LOAD and local(i) is not None: bases(local(i), want, out, seen)
+
+    def entries(i, out, seen):   # the entries of c24 an address adds
+        if i in seen: return
+        seen.add(i); x = defs.get(i); w = cb_word(i, push)
+        if w is not None:
+            if w >= 0x100 and w % 8 == 0: out.append(w)
+        elif x is None: pass
+        elif x[0] & 0xffff in (124, 128): [entries(j, out, seen) for j in x[3:]]
+        elif x[0] & 0xffff == OP_LOAD and local(i) is not None: entries(local(i), out, seen)
+
+    new, share = {}, {}   # the subtraction's id -> the entry; a storage variable -> the one that takes its accesses
+    have = {b['cb_offset'] * 4: b for b in sbufs if b['cb_slot'] == push_cb}
+    for b in todo:
+        v = var.get(b['binding']); subs, found = {}, set()
+        for x in users.get(v, ()):
+            got = {}; [bases(i, b['cb_offset'] * 4, got, set()) for i in x[4:]]
+            for i, s in got.items():
+                e = []; entries(s[3], e, set()); found.add(tuple(e)); subs[i] = s
+            if len(got) != 1: found.add(())
+        if len(found) != 1 or len(e := next(iter(found))) != 1: continue
+        w, o = e[0], have.get(e[0])
+        if o and (var.get(o['binding']) is None or m.vars[var[o['binding']]] != m.vars[v]): continue
+        if o: share[v] = var[o['binding']]; o['flags'] |= b['flags']; b['flags'] = o['flags']
+        else: have[w] = b
+        new.update({i: w for i in subs}); b['cb_slot'], b['cb_offset'] = push_cb, w // 4
+    if not new and not share: return 0
+    like = next(x for x in defs.values() if x[0] & 0xffff in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN) and (w := word_of(x, push)) is not None and w >= 0x100 and w % 8 == 0)
+    ity, out = m.consts[like[5]][0], []
+    rows = {w: (m.add_const(ity, w // 16), m.add_const(m.consts[like[6]][0], w % 16 // 4)) for w in set(new.values())}
+    for x in m.ins:
+        op = x[0] & 0xffff
+        if op == 130 and x[2] in new:
+            f32, i32 = m.pointee(like[1])[1], x[1]; p, l, b, a = (m.new_id() for _ in range(4))
+            out += [[7 << 16 | OP_ACCESS_CHAIN, like[1], p, push, like[4], *rows[new[x[2]]]], [4 << 16 | OP_LOAD, f32, l, p], [4 << 16 | 124, i32, b, l],
+                    [5 << 16 | 199, i32, a, b, defs[x[4]][4]]]
+            x[4] = a
+        elif op in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN) and x[3] in share: x[3] = share[x[3]]
+        out.append(x)
+    m.ins = out; m.index()
+    return sum(b['cb_slot'] == push_cb for b in todo)
+
+
 def wide_image_atomics(m):
     """Fold the translator's discarded Rg32ui reduction marker into a single R64ui atomic.
     The two unsigned operations encode low and high halves. Their bounds check stays in place.
