@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com https://3decker-nx-reports.3deckertool.workers.dev; base-uri 'none'; form-action 'none'">
+<title>3decker-NX para Android</title>
+<meta name="description" content="Juega tus propios juegos de varias consolas en Android. Gratis y de código abierto. Aquí ves qué versión va con tu teléfono.">
+<link rel="canonical" href="https://3decker.github.io/3decker-NX/">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="theme-color" content="#18212c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef3f7" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3decker-NX">
+<meta property="og:url" content="https://3decker.github.io/3decker-NX/">
+<meta property="og:title" content="3decker-NX para Android">
+<meta property="og:description" content="Juega tus propios juegos de varias consolas en Android. Gratis y de código abierto. Aquí ves qué versión va con tu teléfono.">
+<meta property="og:image" content="https://3decker.github.io/3decker-NX/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3decker-NX: tus propios juegos, en una sola app para Android">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #eef3f7; --deck: #ffffff; --ink: #16202a; --soft: #4a5a69; --line: #cbd6df;
+  --go: #0a638c; --go-ink: #ffffff; --link: #0a5f86;
+  --d1: #1d9fcb; --d2: #8a4fd0; --d3: #dd5a33;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #18212c; --deck: #212d3a; --ink: #edf3f8; --soft: #aebdca; --line: #37475a;
+    --go: #5ccbf2; --go-ink: #0b1a24; --link: #83d6f5;
+    --d1: #4cc3ef; --d2: #a878ec; --d3: #ff8055;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+.page { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+a { color: var(--link); text-underline-offset: .2em; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--d2); outline-offset: 3px; border-radius: .5rem; }
+h1, h2, h3, p, ol { margin: 0; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.langs { display: flex; justify-content: flex-end; gap: .25rem; padding: .75rem 0; }
+.langs button { min-width: 3rem; min-height: 2.75rem; border: 0; background: none; color: var(--soft); border-radius: .5rem; }
+.langs button[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em; text-decoration-color: var(--d1); }
+
+.top { display: grid; gap: 1.75rem; padding: .5rem 0 2.5rem; }
+.brand { display: flex; align-items: center; gap: 1rem; }
+.brand img { width: 5.5rem; height: 5.5rem; flex: none; border-radius: 1.25rem; }
+h1 { font-size: clamp(1.75rem, 9vw, 2.25rem); white-space: nowrap; font-weight: 800; letter-spacing: -.02em; }
+.lead { font-size: 1.1875rem; max-width: 34rem; margin-top: 1rem; }
+.own { color: var(--soft); max-width: 34rem; margin-top: .5rem; }
+
+.pick { background: var(--deck); border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; align-self: start; }
+.pick h2 { font-size: 1.25rem; }
+.pick p { margin-top: .5rem; }
+.pick .note { color: var(--soft); font-size: 1rem; }
+.go { display: block; margin-top: 1rem; padding: .9rem 1.25rem; border-radius: .75rem; background: var(--go); color: var(--go-ink); text-align: center; text-decoration: none; font-weight: 700; font-size: 1.125rem; }
+.go small { display: block; font-size: .9375rem; font-weight: 500; }
+.go:hover { filter: brightness(1.08); }
+.row { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1rem; }
+.row button { flex: 1 1 8rem; min-height: 3rem; padding: .5rem 1rem; border: 2px solid var(--go); border-radius: .75rem; background: none; font-weight: 600; }
+.row button:hover { background: var(--bg); }
+.qr { display: block; width: 11rem; height: 11rem; margin: 1rem auto 0; background: #fff; border-radius: .5rem; }
+
+section { padding: 1.75rem 0; border-top: 1px solid var(--line); }
+section > h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+.decks { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.decks li { background: var(--deck); border: 1px solid var(--line); border-bottom: .375rem solid var(--c); border-radius: 1rem; padding: 1rem 1.25rem; display: grid; gap: .35rem; align-content: start; }
+.decks h3 { font-size: 1.125rem; }
+.decks p { color: var(--soft); font-size: 1rem; }
+.decks .mine { font-weight: 700; color: var(--ink); }
+.decks a { display: inline-block; padding: .55rem 0; font-weight: 600; align-self: end; }
+.steps { padding-left: 1.5rem; display: grid; gap: .75rem; max-width: 42rem; }
+.steps li::marker { font-weight: 700; }
+.steps li { padding-left: .35rem; }
+.after { margin-top: 1rem; color: var(--soft); max-width: 42rem; }
+footer { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--soft); font-size: 1rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+footer nav a { padding: .5rem 0; }
+footer p { margin-top: .75rem; max-width: 42rem; }
+@media (min-width: 48rem) {
+  .top { grid-template-columns: 1.15fr 1fr; gap: 3rem; padding: 1.5rem 0 3.5rem; }
+  .brand img { width: 7.5rem; height: 7.5rem; }
+  h1 { font-size: 3rem; }
+  .decks { grid-template-columns: repeat(3, 1fr); }
+  .decks li { grid-template-rows: auto auto 1fr auto; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="langs" role="group" aria-label="Idioma / Language / Idioma">
+    <button type="button" data-lang="es" lang="es" aria-pressed="true" aria-label="Español">ES</button>
+    <button type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+    <button type="button" data-lang="pt" lang="pt" aria-pressed="false" aria-label="Português">PT</button>
+  </div>
+  <main>
+    <div class="top">
+      <div>
+        <div class="brand"><img src="icon.png" width="192" height="192" alt=""><h1>3decker-NX</h1></div>
+        <p class="lead" data-t="lead">Juega tus propios juegos de varias consolas en tu teléfono Android. Es gratis y de código abierto.</p>
+        <p class="own" data-t="own">Necesitas tus propios juegos y archivos: la app no incluye ninguno.</p>
+      </div>
+      <div class="pick" id="pick" aria-live="polite">
+        <h2 id="p-title" data-t="any">Descarga la app</h2>
+        <p id="p-text" class="note" data-t="anyText">Hay tres ediciones. Abajo dice para qué teléfono es cada una.</p>
+        <a id="p-go" class="go" href="https://github.com/3decker/3decker-NX/releases/latest"><span id="p-label" data-t="goAny">Ver las descargas</span><small id="p-sub" hidden></small></a>
+        <div id="p-row" class="row" hidden></div>
+        <img id="p-qr" class="qr" src="qr.svg" width="176" height="176" alt="" hidden>
+        <p id="p-more" class="note" hidden></p>
+      </div>
+    </div>
+
+    <section aria-labelledby="h-ed">
+      <h2 id="h-ed" data-t="editions">Las tres ediciones</h2>
+      <ul class="decks">
+        <li style="--c: var(--d1)" data-ed="standard">
+          <h3 data-t="nStandard">Normal</h3>
+          <p data-t="dStandard">Para teléfonos con Snapdragon y Android 13 o más nuevo.</p>
+          <p class="mine" data-t="mine" hidden>La de tu teléfono</p>
+          <a href="https://github.com/3decker/3decker-NX/releases/latest">Descargar</a>
+        </li>
+        <li style="--c: var(--d2)" data-ed="legacy">
+          <h3 data-t="nLegacy">Legacy</h3>
+          <p data-t="dLegacy">Para teléfonos con Snapdragon más antiguos, o con Android 10, 11 o 12.</p>
+          <p class="mine" data-t="mine" hidden>La de tu teléfono</p>
+          <a href="https://github.com/3decker/3decker-NX/releases/latest">Descargar</a>
+        </li>
+        <li style="--c: var(--d3)" data-ed="mali">
+          <h3 data-t="nMali">Mali</h3>
+          <p data-t="dMali">Para teléfonos con gráfica Mali, Immortalis o PowerVR, como los que llevan chip Dimensity, Helio o Tensor.</p>
+          <p class="mine" data-t="mine" hidden>La de tu teléfono</p>
+          <a href="https://github.com/3decker/3decker-NX/releases/latest">Descargar</a>
+        </li>
+      </ul>
+      <p class="after" data-t="switch">¿Te equivocaste? Instala la otra encima: tus juegos y partidas se quedan.</p>
+    </section>
+
+    <section aria-labelledby="h-st">
+      <h2 id="h-st" data-t="install">Cómo instalarla</h2>
+      <ol class="steps">
+        <li data-t="s1">Descarga el archivo y ábrelo. Si Android pregunta, permite que tu navegador instale apps.</li>
+        <li data-t="s2">Abre 3decker-NX y elige la carpeta donde tienes tus juegos. La app te dice qué más hace falta.</li>
+        <li data-t="s3">Toca un juego. Si dice Preparar, espera a que termine y luego toca Jugar.</li>
+      </ol>
+    </section>
+  </main>
+  <footer>
+    <nav aria-label="Enlaces" data-label="links">
+      <a href="https://github.com/3decker/3decker-NX" data-t="source">Código fuente</a>
+      <a id="help" href="https://3decker-nx-reports.3deckertool.workers.dev/help?lang=es" data-t="help">Ayuda</a>
+      <a href="https://github.com/3decker/3decker-NX/blob/main/PRIVACY.md" data-t="privacy">Privacidad</a>
+    </nav>
+    <p data-t="count">Contamos cuántas visitas recibe esta página en total, sin saber quién eres. La gráfica de tu teléfono solo se mira aquí para elegir la edición: no se envía.</p>
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var RELEASE = "https://github.com/3decker/3decker-NX/releases/latest";
+  var API = "https://api.github.com/repos/3decker/3decker-NX/releases/latest";
+  var WORKER = "https://3decker-nx-reports.3deckertool.workers.dev";
+  var PAGE = "https://3decker.github.io/3decker-NX/";
+  var $ = function (id) { return document.getElementById(id); };
+  var all = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
+
+  var T = {
+    es: {
+      title: "3decker-NX para Android", links: "Enlaces",
+      go: "Descargar para mi teléfono", goOther: "Descargar", goTry: "Probar la edición normal", goTryLegacy: "Probar la edición Legacy", edition: "Edición {}", size: "{} MB",
+      yours: "La edición {} es la tuya", saw: "Tu teléfono tiene una gráfica {}.",
+      needs12: "Si tu Android es 12 o más antiguo, usa la Legacy.",
+      tryNormal: "Si tu Android es 13 o más nuevo, también puedes probar la normal.",
+      ask: "¿Tu teléfono es Snapdragon o Mali?", askText: "Tu navegador no nos dice qué gráfica tienes. Elige y te damos la edición correcta.",
+      dunno: "No lo sé", how: "Abre Ajustes y entra en Acerca del teléfono. Busca el procesador: si dice Snapdragon, elige Snapdragon. Si dice Dimensity, Helio, Tensor, Kirin o Unisoc, elige Mali. Si no aparece, busca en internet el modelo de tu teléfono y la palabra procesador.",
+      askVer: "¿Qué Android tienes?", askVerText: "Lo dice en Ajustes, Acerca del teléfono.", v13: "13 o más nuevo", v10: "10, 11 o 12", v9: "9 o más antiguo",
+      none: "Todavía no hay una edición para tu teléfono", xclipse: "Tu gráfica es Xclipse. Puedes probar la normal, pero es posible que los juegos no abran.",
+      otherGpu: "No tenemos una edición hecha para tu gráfica ({}). Puedes probar la Legacy, pero es posible que los juegos no abran.",
+      oldAndroid: "La app necesita Android 10 o más nuevo.",
+      notAndroid: "Es solo para Android", notText: "Abre esta página en tu teléfono Android: escanea el código o copia el enlace.",
+      copy: "Copiar enlace", copied: "Enlace copiado", copyBy: "Copia este enlace: {}", qrAlt: "Código QR con el enlace a esta página",
+      again: "Elegir otra vez", down: "Descargar"
+    },
+    en: {
+      title: "3decker-NX for Android", links: "Links",
+      lead: "Play your own games from several consoles on your Android phone. It is free and open source.",
+      own: "You need your own games and files: the app includes none.",
+      any: "Download the app", anyText: "There are three editions. Below you can see which phone each one is for.", goAny: "See the downloads",
+      editions: "The three editions", nStandard: "Standard", nLegacy: "Legacy", nMali: "Mali",
+      dStandard: "For phones with a Snapdragon chip and Android 13 or later.",
+      dLegacy: "For older Snapdragon phones, or phones with Android 10, 11 or 12.",
+      dMali: "For phones with Mali, Immortalis or PowerVR graphics, such as those with a Dimensity, Helio or Tensor chip.",
+      mine: "The one for your phone", switch: "Picked the wrong one? Install the other one over it: your games and saves stay.",
+      install: "How to install it",
+      s1: "Download the file and open it. If Android asks, allow your browser to install apps.",
+      s2: "Open 3decker-NX and pick the folder with your games. The app tells you what else it needs.",
+      s3: "Tap a game. If it says Prepare, wait until it finishes and then tap Play.",
+      source: "Source code", help: "Help", privacy: "Privacy",
+      count: "We count how many visits this page gets in total, without knowing who you are. Your phone's graphics chip is only read here to pick the edition: it is not sent.",
+      go: "Download for my phone", goOther: "Download", goTry: "Try the Standard edition", goTryLegacy: "Try the Legacy edition", edition: "{} edition", size: "{} MB",
+      yours: "The {} edition is yours", saw: "Your phone has {} graphics.",
+      needs12: "If your Android is 12 or older, use Legacy.",
+      tryNormal: "If your Android is 13 or later, you can also try Standard.",
+      ask: "Is your phone Snapdragon or Mali?", askText: "Your browser does not say which graphics chip you have. Pick one and you get the right edition.",
+      dunno: "I don't know", how: "Open Settings and go to About phone. Look for the processor: if it says Snapdragon, pick Snapdragon. If it says Dimensity, Helio, Tensor, Kirin or Unisoc, pick Mali. If it is not there, search the web for your phone's model and the word processor.",
+      askVer: "Which Android do you have?", askVerText: "It is in Settings, About phone.", v13: "13 or later", v10: "10, 11 or 12", v9: "9 or older",
+      none: "There is no edition for your phone yet", xclipse: "Your graphics chip is an Xclipse. You can try Standard, but games may not open.",
+      otherGpu: "We have no edition made for your graphics chip ({}). You can try Legacy, but games may not open.",
+      oldAndroid: "The app needs Android 10 or later.",
+      notAndroid: "It is for Android only", notText: "Open this page on your Android phone: scan the code or copy the link.",
+      copy: "Copy link", copied: "Link copied", copyBy: "Copy this link: {}", qrAlt: "QR code with the link to this page",
+      again: "Choose again", down: "Download"
+    },
+    pt: {
+      title: "3decker-NX para Android", links: "Links",
+      lead: "Jogue seus próprios jogos de vários consoles no seu celular Android. É grátis e de código aberto.",
+      own: "Você precisa dos seus próprios jogos e arquivos: o app não inclui nenhum.",
+      any: "Baixe o app", anyText: "Há três edições. Abaixo está para qual celular é cada uma.", goAny: "Ver os downloads",
+      editions: "As três edições", nStandard: "Normal", nLegacy: "Legacy", nMali: "Mali",
+      dStandard: "Para celulares com Snapdragon e Android 13 ou mais novo.",
+      dLegacy: "Para celulares com Snapdragon mais antigos, ou com Android 10, 11 ou 12.",
+      dMali: "Para celulares com GPU Mali, Immortalis ou PowerVR, como os que têm chip Dimensity, Helio ou Tensor.",
+      mine: "A do seu celular", switch: "Escolheu errado? Instale a outra por cima: seus jogos e saves continuam lá.",
+      install: "Como instalar",
+      s1: "Baixe o arquivo e abra. Se o Android perguntar, permita que o navegador instale apps.",
+      s2: "Abra o 3decker-NX e escolha a pasta onde estão seus jogos. O app diz o que mais falta.",
+      s3: "Toque em um jogo. Se aparecer Preparar, espere terminar e depois toque em Jogar.",
+      source: "Código-fonte", help: "Ajuda", privacy: "Privacidade",
+      count: "Contamos quantas visitas esta página recebe no total, sem saber quem você é. A GPU do seu celular só é lida aqui para escolher a edição: ela não é enviada.",
+      go: "Baixar para o meu celular", goOther: "Baixar", goTry: "Testar a edição Normal", goTryLegacy: "Testar a edição Legacy", edition: "Edição {}", size: "{} MB",
+      yours: "A edição {} é a sua", saw: "Seu celular tem uma GPU {}.",
+      needs12: "Se o seu Android é 12 ou mais antigo, use a Legacy.",
+      tryNormal: "Se o seu Android é 13 ou mais novo, você também pode testar a Normal.",
+      ask: "Seu celular é Snapdragon ou Mali?", askText: "Seu navegador não diz qual é a GPU. Escolha e você recebe a edição certa.",
+      dunno: "Não sei", how: "Abra Configurações e entre em Sobre o telefone. Procure o processador: se diz Snapdragon, escolha Snapdragon. Se diz Dimensity, Helio, Tensor, Kirin ou Unisoc, escolha Mali. Se não aparecer, procure na internet o modelo do seu celular e a palavra processador.",
+      askVer: "Qual Android você tem?", askVerText: "Está em Configurações, Sobre o telefone.", v13: "13 ou mais novo", v10: "10, 11 ou 12", v9: "9 ou mais antigo",
+      none: "Ainda não há uma edição para o seu celular", xclipse: "Sua GPU é Xclipse. Você pode testar a Normal, mas talvez os jogos não abram.",
+      otherGpu: "Não temos uma edição feita para a sua GPU ({}). Você pode testar a Legacy, mas talvez os jogos não abram.",
+      oldAndroid: "O app precisa do Android 10 ou mais novo.",
+      notAndroid: "É só para Android", notText: "Abra esta página no seu celular Android: escaneie o código ou copie o link.",
+      copy: "Copiar link", copied: "Link copiado", copyBy: "Copie este link: {}", qrAlt: "Código QR com o link desta página",
+      again: "Escolher de novo", down: "Baixar"
+    }
+  };
+  all("[data-t]").forEach(function (e) { T.es[e.getAttribute("data-t")] = e.textContent; });
+
+  // ---- The language: ?lang, else the browser's, else English
+  var params = new URLSearchParams(location.search);
+  function known(l) { l = String(l || "").slice(0, 2).toLowerCase(); return T.hasOwnProperty(l) ? l : ""; }
+  var lang = known(params.get("lang"));
+  (navigator.languages || [navigator.language]).forEach(function (l) { lang = lang || known(l); });
+  lang = lang || "en";
+  function t(k, v) { var s = T[lang][k]; return v === undefined ? s : s.replace("{}", v); }
+
+  // ---- One visit a tab session, in total: nothing about the person or the phone. Not with Do Not Track or Global Privacy Control
+  (function () {
+    var s = String(params.get("s") || "").toLowerCase(), ch = ["app", "copiar", "qr"].indexOf(s) >= 0 ? s : "otro";
+    var no = navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true;
+    var seen = false;
+    try { seen = sessionStorage.getItem("hit") === "1"; sessionStorage.setItem("hit", "1"); } catch (e) { /* no storage: counted */ }
+    if (no || seen) return;
+    try {
+      fetch(WORKER + "/hit", { method: "POST", mode: "no-cors", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer",
+        body: JSON.stringify({ what: "visit", ch: ch }) }).catch(function () {});
+    } catch (e) { /* not counted */ }
+  })();
+
+  // ---- The newest release: until the answer comes, and without one, every link goes to the release page
+  var files = {}, version = "";
+  function release() {
+    var stop = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (stop) stop.abort(); }, 8000);
+    fetch(API, { headers: { "Accept": "application/vnd.github+json" }, credentials: "omit", signal: stop ? stop.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("no release"); return r.json(); })
+      .then(function (r) {
+        (r.assets || []).forEach(function (a) {
+          var m = /^3decker-nx-(?:(legacy|mali)-)?\d[\w.]*\.apk$/.exec(a.name || "");
+          if (m && /^https:\/\/github\.com\/3decker\/3decker-NX\//i.test(a.browser_download_url)) files[m[1] || "standard"] = { url: a.browser_download_url, mb: Math.round(a.size / 1e6) };
+        });
+        version = String(r.tag_name || "").replace(/^v/, "");
+        draw();
+      })
+      .catch(function () { /* the release page */ })
+      .then(function () { clearTimeout(timer); });
+  }
+
+  // ---- The phone: its GPU's name (WebGL) and Android version, read here and sent nowhere
+  function gpuName() {
+    try {
+      var c = document.createElement("canvas"), gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+      if (!gl) return "";
+      var x = gl.getExtension("WEBGL_debug_renderer_info");
+      return String((x && gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || "");
+    } catch (e) { return ""; }
+  }
+  var CHIP = /(adreno|immortalis|mali|powervr|xclipse|maleoon|tegra|videocore|vivante)/i;
+  function short(name) {
+    var m = /(adreno)\D{0,8}(\d{3})|((?:mali|immortalis)-?\w*)|(xclipse \d+)|(powervr)|(maleoon \d+)|(tegra|videocore|vivante)/i.exec(name);
+    if (!m) return "";
+    return m[1] ? "Adreno" + (/similar/i.test(name) ? "" : " " + m[2]) : m[0];
+  }
+  var ua = navigator.userAgent, gpu = gpuName(), android = 0;
+  var isAndroid = /android/i.test(ua) || (/linux/i.test(ua) && !/cros/i.test(ua) && navigator.maxTouchPoints > 0 && CHIP.test(gpu));   // also a phone that asks for desktop pages
+  var uaVersion = /Android (\d+)(?:[.\d]*); K\)/.test(ua) ? 0 : Number((/Android (\d+)/.exec(ua) || [])[1] || 0);   // "Android 10; K" is said by every newer browser: not a version
+
+  // The app's own rule (ApkFit): an Adreno 710 or later on Android 13 or later runs the standard edition; other Adreno phones, Legacy.
+  // Mali, Immortalis and PowerVR: the Mali edition. An unknown Android version counts as new, and the page says so.
+  function choose(name, ver) {
+    if (ver && ver < 10) return { kind: "old" };
+    if (/xclipse/i.test(name)) return { kind: "none", ed: "standard", why: "xclipse" };
+    if (/mali|immortalis|powervr/i.test(name)) return { kind: "ok", ed: "mali" };
+    var m = /adreno\D{0,8}(\d{3})(?!\d)/i.exec(name);
+    if (m && m[1] >= 600) return +m[1] >= 710 && (!ver || ver >= 13) ? { kind: "ok", ed: "standard", more: ver ? "" : "needs12" }
+      : { kind: "ok", ed: "legacy", more: +m[1] < 710 && (!ver || ver >= 13) ? "tryNormal" : "" };
+    if (CHIP.test(name)) return { kind: "none", ed: "legacy", why: "otherGpu" };
+    return { kind: "ask" };
+  }
+
+  var state = isAndroid ? choose(gpu, uaVersion) : { kind: "desk" }, touched = false;
+  var NAME = { standard: "nStandard", legacy: "nLegacy", mali: "nMali" };
+
+  function show(e, text) { e.hidden = !text; e.textContent = text || ""; }
+  function button(text, act) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = text; b.addEventListener("click", function () { act(b); }); $("p-row").appendChild(b); return b;
+  }
+  function go(s) { touched = true; state = s; draw(); $("p-title").focus(); }
+  function detail(ed) { var f = files[ed]; return t("edition", t(NAME[ed])) + (f ? " · " + version + " · " + t("size", f.mb) : ""); }
+  function copy(b) {
+    var link = PAGE + "?s=copiar", ok = function () { b.textContent = t("copied"); }, no = function () { show($("p-more"), t("copyBy", link)); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, no); else no();
+  }
+
+  function draw() {
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    all("[data-t]").forEach(function (e) { e.textContent = t(e.getAttribute("data-t")); });
+    all("[data-label]").forEach(function (e) { e.setAttribute("aria-label", t(e.getAttribute("data-label"))); });
+    all("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang)); });
+    $("help").href = WORKER + "/help?lang=" + lang;
+    all("[data-ed]").forEach(function (li) {
+      var ed = li.getAttribute("data-ed"), f = files[ed], a = li.querySelector("a"), name = t(NAME[ed]);
+      a.href = f ? f.url : RELEASE;
+      a.textContent = t("down") + (f ? " " + version + " · " + t("size", f.mb) : "");
+      a.setAttribute("aria-label", a.textContent + ", " + t("edition", name));
+      li.querySelector(".mine").hidden = !(state.kind === "ok" && state.ed === ed);
+    });
+
+    var s = state, main = $("p-go"), qr = $("p-qr");
+    $("p-row").textContent = ""; $("p-row").hidden = true; qr.hidden = true; main.hidden = true; show($("p-more"), "");
+    if (s.kind === "ok" || s.kind === "none") {
+      show($("p-title"), s.kind === "ok" ? t("yours", t(NAME[s.ed])) : t("none"));
+      show($("p-text"), s.kind === "none" ? t(s.why, short(gpu)) : [!s.told && short(gpu) ? t("saw", short(gpu)) : "", s.more ? t(s.more) : ""].join(" ").trim());
+      show($("p-label"), t(s.kind === "ok" ? "go" : s.ed === "standard" ? "goTry" : "goTryLegacy"));
+      show($("p-sub"), detail(s.ed));
+      main.href = files[s.ed] ? files[s.ed].url : RELEASE; main.hidden = false;
+      if (s.told) { $("p-row").hidden = false; button(t("again"), function () { go({ kind: "ask" }); }); }
+    } else if (s.kind === "ask") {
+      show($("p-title"), t("ask")); show($("p-text"), t("askText")); $("p-row").hidden = false;
+      button("Snapdragon", function () {
+        var v = android || uaVersion;
+        go(v ? { kind: "ok", ed: v >= 13 ? "standard" : "legacy", told: true } : { kind: "ver" });
+      });
+      button("Mali", function () { go({ kind: "ok", ed: "mali", told: true }); });
+      button(t("dunno"), function () { show($("p-more"), t("how")); });
+    } else if (s.kind === "ver") {
+      show($("p-title"), t("askVer")); show($("p-text"), t("askVerText")); $("p-row").hidden = false;
+      button(t("v13"), function () { go({ kind: "ok", ed: "standard", told: true }); });
+      button(t("v10"), function () { go({ kind: "ok", ed: "legacy", told: true }); });
+      button(t("v9"), function () { go({ kind: "old" }); });
+    } else if (s.kind === "old") {
+      show($("p-title"), t("none")); show($("p-text"), t("oldAndroid"));
+    } else {
+      show($("p-title"), t("notAndroid")); show($("p-text"), t("notText"));
+      qr.hidden = false; qr.alt = t("qrAlt"); $("p-row").hidden = false; button(t("copy"), copy);
+    }
+  }
+
+  $("p-title").tabIndex = -1;
+  $("p-title").style.outline = "none";
+  all("[data-lang]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      lang = b.getAttribute("data-lang"); draw();
+      try { history.replaceState(null, "", "?lang=" + lang); } catch (e) { /* the address stays */ }
+    });
+  });
+  draw();
+  release();
+  var d = navigator.userAgentData;   // the real Android version, where the browser gives it
+  if (isAndroid && d && d.getHighEntropyValues) d.getHighEntropyValues(["platformVersion"]).then(function (v) {
+    android = d.platform === "Android" ? parseInt(v.platformVersion, 10) || 0 : 0;
+    if (android && !touched) { state = choose(gpu, android); draw(); }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
