@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 # PEANUTS(upstream-candidate): instruction groups for scheduled dispatch checks.
 from capstone import (Cs, CS_ARCH_ARM64, CS_MODE_ARM, CS_GRP_CALL, CS_GRP_INT, CS_GRP_IRET, CS_GRP_JUMP, CS_GRP_RET)
@@ -574,6 +575,47 @@ class ScheduledOffsets(unittest.TestCase):
         self.assertIsNone(self.resolve())
 
 
+class ScheduledOffsetsAdr(unittest.TestCase):
+    """jump_scheduled_offsets(adr=True): entries relative to an adr whose index is copied after the guard (Yakuza Kiwami 1.01 main+0x91b24c)."""
+    TABLE = 0x1080
+    TARGETS = (48, 52, 56, 60)
+
+    def words(self, wide_copy=False):
+        copy = mov(16, 21, wide_copy)
+        return [
+            mov(21, 0, False),                                 # 0: the index source, written before the guard
+            0x7100001f | 3 << 10 | 21 << 5,                    # 4: cmp w21, #3
+            NOP, NOP,                                          # 8, 12: no flag writes, no write of w21
+            bhi(16, 60),                                       # 16: b.hi exit
+            copy,                                              # 20: mov w16, w21 (the 32-bit copy), or x16 (refused)
+            ADRP(17, 24, self.TABLE),                          # 24: adrp x17
+            ADDI(17, 17, self.TABLE & 0xfff),                  # 28: add x17, x17, #lo
+            0x10000012,                                        # 32: adr x18, . (rel = 32)
+            0xb8a07800 | 16 << 16 | 17 << 5 | 0,               # 36: ldrsw x0, [x17, x16, lsl #2]
+            ADDR(18, 18, 0),                                   # 40: add x18, x18, x0
+            BR(18),                                            # 44: br x18
+            RET, RET, RET, RET,                                # 48, 52, 56, 60: targets / exit
+        ]
+
+    def resolve(self, wide_copy=False):
+        md = Cs(CS_ARCH_ARM64, CS_MODE_ARM); md.detail = True
+        words = self.words(wide_copy)
+        end = len(words) * 4
+        raw = struct.pack('<' + 'I' * len(words), *words)
+        ins = [p for pc in range(0, end, 4) for p in md.disasm(raw[pc:pc + 4], pc)]
+        image = bytearray(0x1100)
+        for i, target in enumerate(self.TARGETS):
+            struct.pack_into('<i', image, self.TABLE + 4 * i, target - 32)
+        j = next(i for i, p in enumerate(ins) if p.address == 44)
+        return scope['jump_scheduled_offsets'](ins, j, image, (0x1000, 0x100), (0, end), adr=True)
+
+    def test_adr_copied_index_dispatch(self):
+        self.assertEqual(self.resolve(), (list(self.TARGETS), 4))
+
+    def test_adr_copied_index_needs_a_32_bit_copy(self):
+        self.assertIsNone(self.resolve(wide_copy=True))
+
+
 class ScheduledOffsetsRewrite(unittest.TestCase):
     """The scheduled resolver through the rewriter itself: analyse_fn's eighth result (its dispatches) merged from the workers, the summary line, and the
     check after the merge that no direct branch of another function enters a dispatch past its guard"""
@@ -584,11 +626,11 @@ class ScheduledOffsetsRewrite(unittest.TestCase):
         return [0x51000000 | 7 << 10 | 3 << 5 | 10, 0x7100001f | 2 << 10 | 10 << 5, NOP, NOP, bhi(f + 16, f + 96),   # sub w10,w3,#7; cmp w10,#2; …; b.hi
                 ADRP(7, f + 20, self.TABLE), ADDI(7, 7, self.TABLE & 0xfff), 0xb8a07800 | 10 << 16 | 7 << 5 | 18, ADDR(18, 18, 7)] + [NOP] * 14 + [BR(18), RET, RET, RET]
 
-    def rewrite(self, other, jobs):
+    def rewrite(self, other, jobs, rel=None):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from test_nso_match import image
         raw = image({self.F: self.words(), 0x400: other})
-        for i in range(3): struct.pack_into('<i', raw, self.TABLE + 4 * i, self.F + 96 + 4 * i - self.TABLE)
+        for i in range(3): struct.pack_into('<i', raw, self.TABLE + 4 * i, self.F + 96 + 4 * i - (self.TABLE if rel is None else rel))
         # The NRO header of ZeroExtendedIndex's rewrite: text 0x0-0x1000, read-only 0x1000-0x3000.
         raw[0x1100:0x111c] = raw[0x20:0x3c]; struct.pack_into('<I', raw, 4, 0x1100)
         struct.pack_into('<ii', raw, 0x1110, 0x3000 - 0x1100, 0x3014 - 0x1100)
@@ -609,6 +651,19 @@ class ScheduledOffsetsRewrite(unittest.TestCase):
                 self.assertIn(f'scheduled offset jump tables: {self.F + 92:x}', run.stdout)
                 rows = [line.split('\t') for line in (tmp / 'nro0.sites.tsv').read_text(encoding='utf-8').splitlines()]
                 self.assertEqual([[int(t, 0) for t in row[2].split()] for row in rows if row[1] == 'T'], [[self.F + 96, self.F + 100, self.F + 104]])
+
+    def test_adr_relative_entries_through_the_rewriter(self):   # 3DECKER-NX: the Yakuza Kiwami form (ScheduledOffsetsAdr), which every form before it leaves
+        f, t = self.F, self.TABLE
+        def words(_):   # mov w21,w0; cmp w21,#2; …; b.hi; mov w16,w21; adrp + add x17; adr x18,.; ldrsw x0,[x17,x16,lsl #2]; add x18,x18,x0; br x18
+            return [mov(21, 0, False), 0x7100001f | 2 << 10 | 21 << 5] + [NOP] * 12 + [bhi(f + 56, f + 96), mov(16, 21, False), ADRP(17, f + 64, t), ADDI(17, 17, t & 0xfff),
+                    0x10000012, 0xb8a07800 | 16 << 16 | 17 << 5, ADDR(18, 18, 0)] + [NOP] * 2 + [BR(18), RET, RET, RET]
+        for jobs in (1, 2):
+            with self.subTest(jobs=jobs), unittest.mock.patch.object(type(self), 'words', words):
+                run, tmp = self.rewrite([0xb4000040, NOP, RET], jobs, f + 72)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertIn(f'scheduled offset jump tables: {f + 92:x}', run.stdout)
+                rows = [line.split('\t') for line in (tmp / 'nro0.sites.tsv').read_text(encoding='utf-8').splitlines()]
+                self.assertEqual([[int(x, 0) for x in row[2].split()] for row in rows if row[1] == 'T'], [[f + 96, f + 100, f + 104]])
 
     def test_a_branch_of_another_function_into_the_dispatch_stops_the_rewrite(self):
         for at in (self.F + 4, self.F + 36, self.F + 92):   # after the guard's start: the cmp, the add of the table base, the br

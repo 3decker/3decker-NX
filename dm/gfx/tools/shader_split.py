@@ -2987,7 +2987,7 @@ def phyre_shaders(d, label, compute=False):
     return out
 
 
-def raw_shaders(d, label, known=()):
+def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader_readers.main_spans): spans left out, none but in Yakuza Kiwami's main
     """Control sections in main that are in no GLSLC output and no BNSH file: a shader compiled offline whose control section and code area the code hands to nvnShaderData itself (Advance Wars 1+2:
     Re-Boot Camp, Unity 2020.2 with Bink 2: the movie player's 32: 2 vertex, 22 pixel and 8 compute shaders; without them its movies drew white). Most are 0x20-byte records in data {code area
     pointer, control section pointer, u32 code length, u32 control length} (two tables, main+0x49eae50 and +0x49fb5c0), found as two relocated slots, the second pointing at the control section and
@@ -3007,6 +3007,7 @@ def raw_shaders(d, label, known=()):
         size, _, first, _ = glslc_layout(d, m.start())
         if (0 if first == 0xa8 else 0x760) < size <= len(d) - m.start(): skip.append((m.start(), m.start() + size))
     for m in re.finditer(b'BNSH\0\0\0\0', d): skip.append((m.start(), m.start() + struct.unpack_from('<I', d, m.start() + 0x1c)[0]))
+    skip += list(claimed)
     nx = nxsh_in(d, label, skip)   # PEANUTS(upstream-candidate): Media.Vision's NX?S containers, read by their headers (Digimon Story Time Stranger: 202 in main)
     ctls = [c for m in re.finditer(re.escape(CTL_MAGIC), d) if not (c := m.start()) & 3 and not any(a <= c < b for a, b in skip) and d[c:c + struct.unpack_from('<I', d, c + 0x20)[0]] not in known]
     # PEANUTS(upstream-candidate): the rest of FINAL FANTASY XII THE ZODIAC AGE's offline programs sit at offsets that are not 4-byte aligned (control 0xfca50d with its code area at 0xfca30d,
@@ -4260,6 +4261,31 @@ def nndx_shader(d, label):
     if st != 'cs' and sph_stage(code) != st: red(f'{label}: NNDXDHSC stage differs from the graphics header')
     return (f'{label}#NNDX', st, ctl, code)
 
+# 3DECKER-NX: Level-5 HBH1 shader files (Yo-kai Watch 4, Yo-kai Gakuen Y): one NVN stage in an NXGL block. The block's offsets are relative to its own header.
+# From Peanuts Native's
+# pull request #3852, after nxnative's hbh1_shader (peanuts-docs/reference/shaders.md, "Level-5 HBH1 shader files").
+HBH1 = b'HBH1'
+
+def hbh1_shader(d, label):
+    """A Level-5 stage in an HBH1 file. The NXGL block's offsets are relative to its own header."""
+    where = f'{label} HBH1'
+    start, size = field(d, '<2I', 0x24, where)
+    if start < 0x40 or size < 0x20 or start + size > len(d):
+        red(f'{where}: invalid NXGL block range')
+    magic, version, code_at, code_size, ctl_at, ctl_size = field(d, '<4s5I', start, where)
+    if magic != b'NXGL' or version != 1:
+        red(f'{where}: expected NXGL version 1')
+    if not (code_size and ctl_size >= 0x760 and code_at >= 0x20 and code_at + code_size <= ctl_at <= size - ctl_size):
+        red(f'{where}: invalid NXGL code or control range')
+    code = d[start + code_at:start + code_at + code_size]
+    ctl = d[start + ctl_at:start + ctl_at + ctl_size]
+    stage = glslc_stage(ctl, code)
+    if not stage: red(f'{where}: unknown shader stage')
+    if stage != 'cs' and code_size < 0x80: red(f'{where}: truncated graphics code header')
+    why = check(where, stage, ctl, code)
+    if why: red(f'{where}: {why}')
+    return f'{label}#HBH1@{start:#x}', stage, ctl, code
+
 NEST = 16   # archives in archives scan_blob opens (SARC, PlatinumGames' DAT): real files nest a few. A damaged or crafted one could nest one per header's length, or have every
             # member point at the same inner archive, its work doubling with each level. Two budgets of NEST times the file bound the work: left[0], the members a file's archives open,
             # each counted by what it takes up in its archive, and left[1], what its Yaz0 members expand to. Counting a Yaz0 member by what it expands to in the first budget paid twice
@@ -4287,6 +4313,7 @@ def scan_blob(d, label, out, depth=0, left=None):
     if depth > NEST: red(f'{label}: archives nested more than {NEST} deep')
     had = len(out)   # the shaders found before this blob: bigant_shaders reads it only when no reader below found one in it (the standalone SLCT scan included)
     if d[:8] == b'NNDXDHSC': out.append(nndx_shader(d, label)); return   # PEANUTS(upstream-candidate): a Level-5 single-stage object
+    if d[:4] == HBH1: out.append(hbh1_shader(d, label)); return   # 3DECKER-NX: a Level-5 single-stage object, loose or inside a decoded CPK entry
     if d[:4] == b'SHN!': out.extend(shn_shaders(d, label)); return
     if d[:8] == SUMO_MUX:
         members = list(sumo_members(d, label))
@@ -5778,7 +5805,8 @@ def split_once():   # PEANUTS: was main(); its outputs are written by save
         found += tfxo_streams(img, 'main' + ('@' + tag if tag else ''))   # YEBIS's effect file, a zlib stream in main (Pokémon Sword)
         found += retro_main_forms(img, 'main' + ('@' + tag if tag else ''))   # Retro's startup material archive, LZSS in main (Donkey Kong Country: Tropical Freeze)
         found += shader_readers.scan_main(_SS, img, 'main' + ('@' + tag if tag else ''))   # the readers of main's own data: shader_readers.py MAIN (ssr_<name>.py)
-        found += raw_shaders(img, 'main' + ('@' + tag if tag else ''), {c[:struct.unpack_from('<I', c, 0x20)[0]] for _, _, c, _ in found})   # compared at their own length, as raw_shaders reads them
+        found += raw_shaders(img, 'main' + ('@' + tag if tag else ''), {c[:struct.unpack_from('<I', c, 0x20)[0]] for _, _, c, _ in found},   # compared at their own length, as raw_shaders reads them
+                             shader_readers.main_spans(_SS, img))
         # NROs the game decodes at run time (Mario Tennis Fever: main is a boot stub, and the real code's data holds 11 shaders the game draws its UI and sky with): scanned like main, as no RomFS file holds them
         if not i:
             nros = runtime_nros(romfs, mainnso)

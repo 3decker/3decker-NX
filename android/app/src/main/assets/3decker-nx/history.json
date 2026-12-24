@@ -350,6 +350,10 @@
    "console": "Switch 1",
    "name": "Grand Theft Auto: Vice City – The Definitive Edition"
   },
+  "010018300D006000": {
+   "console": "Switch 1",
+   "name": "BOXBOY! + BOXGIRL!"
+  },
   "0100187003A36000": {
    "console": "Switch 1",
    "name": "Pokémon: Let's Go, Eevee!"
@@ -493,6 +497,10 @@
   "01002A000CD48000": {
    "console": "Switch 1",
    "name": "Resident Evil 6"
+  },
+  "01002AF014F4C000": {
+   "console": "Switch 1",
+   "name": "NINJA GAIDEN 3: Razor's Edge"
   },
   "01002B00111A2000": {
    "console": "Switch 1",
@@ -1206,6 +1214,10 @@
    "console": "Switch 1",
    "name": "No More Heroes 3"
   },
+  "01007C6012CC8000": {
+   "console": "Switch 1",
+   "name": "Minecraft Legends"
+  },
   "01007E3006DDA000": {
    "console": "Switch 1",
    "name": "Kirby Star Allies"
@@ -1257,6 +1269,10 @@
   "010086A022444000": {
    "console": "Switch 1",
    "name": "BALL x PIT"
+  },
+  "010086C00AF7C000": {
+   "console": "Switch 1",
+   "name": "Yo-kai Watch 4++"
   },
   "010087701B092000": {
    "console": "Switch 1",
@@ -1762,6 +1778,10 @@
    "console": "Switch 1",
    "name": "Donkey Kong Country: Tropical Freeze"
   },
+  "0100C2500FC20000": {
+   "console": "Switch 1",
+   "name": "Splatoon 3"
+  },
   "0100C250115DC000": {
    "console": "Switch 1",
    "name": "Picross S4"
@@ -1821,6 +1841,10 @@
   "0100C9600A88E000": {
    "console": "Switch 1",
    "name": "Picross S2"
+  },
+  "0100C9801FEE6000": {
+   "console": "Switch 1",
+   "name": "Yakuza Kiwami"
   },
   "0100C99024EDE000": {
    "console": "Switch 1",
@@ -2157,6 +2181,10 @@
   "0100F6701FED4000": {
    "console": "Switch 1",
    "name": "The Legend of Heroes: Trails through Daybreak II"
+  },
+  "0100F7B002340000": {
+   "console": "Switch 1",
+   "name": "FIFA 18"
   },
   "0100F7E00C70E000": {
    "console": "Switch 1",
@@ -3139,6 +3167,69 @@
    }
   },
   {
+   "id": "1.8.0-pedido-yo-kai-watch-4",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "010086C00AF7C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.2.0. Necesitas el juego base y esa actualización; añade también tu contenido adicional si lo tienes. Usa un driver Turnip: con el de fábrica las sombras pueden verse mal. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.2.0. Você precisa do jogo base e dessa atualização; adicione também seu conteúdo adicional, se tiver. Use um driver Turnip: com o de fábrica as sombras podem sair erradas. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 2.2.0 update. You need the base game and that update; add your add-on content too if you have it. Use a Turnip driver: with the built-in one shadows may look wrong. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    430
+   ]
+  },
+  {
+   "id": "1.8.0-pedido-yakuza-kiwami",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100C9801FEE6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.01. Necesitas el juego base y esa actualización. Va a 60 fps y puedes elegir otro límite, de 20 a 120. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.01. Você precisa do jogo base e dessa atualização. Roda a 60 fps e você pode escolher outro limite, de 20 a 120. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 1.01 update. You need the base game and that update. It runs at 60 fps and you can choose another cap, from 20 to 120. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    536
+   ]
+  },
+  {
+   "id": "1.8.0-pedido-splatoon-3",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100C2500FC20000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 12.0.1. Es muy experimental: solo se ha jugado el tutorial, no hay modos en línea y pide un teléfono con mucha memoria (12 GB o más). Si la preparación se cierra, crea el .nup en una PC. Usa un driver Turnip. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 12.0.1. É muito experimental: só o tutorial foi jogado, não há modos online e pede um celular com muita memória (12 GB ou mais). Se a preparação fechar, crie o .nup em um PC. Use um driver Turnip. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 12.0.1 update. It is very experimental: only the tutorial has been played, there are no online modes, and it needs a phone with a lot of memory (12 GB or more). If Prepare closes, make the .nup on a PC. Use a Turnip driver. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    607
+   ]
+  },
+  {
    "id": "1.8.0-pedido-sonic-racing-crossworlds",
    "version": "1.8.0",
    "date": "-",
@@ -3155,6 +3246,90 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 2.00. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 2.00. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.8.0-pedido-ninja-gaiden-3",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "01002AF014F4C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Necesitas el juego base y esa actualización. Hasta ahora solo se ha jugado el principio en una Mac, nunca en Android: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Você precisa do jogo base e dessa atualização. Até agora só o começo foi jogado, em um Mac, nunca no Android: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 1.0.1 update. You need the base game and that update. So far only the beginning has been played, on a Mac, never on Android: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    412
+   ]
+  },
+  {
+   "id": "1.8.0-pedido-minecraft-legends",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "01007C6012CC8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.18.19068.0. Necesitas el juego base y esa actualización. Sirve para la campaña sin internet; los modos en línea no funcionan. Usa un driver Turnip. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.18.19068.0. Você precisa do jogo base e dessa atualização. Serve para a campanha sem internet; os modos online não funcionam. Use um driver Turnip. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 1.18.19068.0 update. You need the base game and that update. It is for the campaign without internet; the online modes do not work. Use a Turnip driver. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    598
+   ]
+  },
+  {
+   "id": "1.8.0-pedido-fifa-18",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100F7B002340000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, solo con el juego base 1.0.0, sin actualización. Si tienes una actualización, no la añadas: con ella no está probado. Algunas caras pueden verse mal de cerca. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, só com o jogo base 1.0.0, sem atualização. Se você tem uma atualização, não a adicione: com ela não foi testado. Alguns rostos podem sair errados de perto. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base game 1.0.0 only, without an update. If you have an update, do not add it: it was not tried with one. Some faces may look wrong up close. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    579
+   ]
+  },
+  {
+   "id": "1.8.0-pedido-boxboy",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "010018300D006000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Necesitas el juego base y esa actualización. Hasta ahora solo se ha jugado en una Mac, nunca en Android: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Você precisa do jogo base e dessa atualização. Até agora só foi jogado em um Mac, nunca no Android: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 1.0.1 update. You need the base game and that update. So far it has only been played on a Mac, never on Android: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    506
+   ]
   },
   {
    "id": "1.8.0-pedido-ac-rebel-collection",
