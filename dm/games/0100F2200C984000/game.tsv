@@ -41,6 +41,7 @@ recommend	any	option.DM_VK_IMG_UPGRADE_HELD=on
 # ---- Clock ----
 # 3DECKER-NX: the game can stay on "Updating Game Data..." (reports #561, #688). One difference from nx2android, where it plays: there the network clock answers. A guess, not run on a phone (README.md)
 option	DM_NET_CLOCK	Clock answer without internet	For a game that stays on "Updating Game Data...": the game gets the phone's time when it asks for the internet clock. On by default for this game. Not tested yet. Restart the game to apply.	restart
+# README.md of this game: why it is on (a guess, not run on a phone)
 recommend	any	option.DM_NET_CLOCK=on
 
 # ---- Shader split ----
