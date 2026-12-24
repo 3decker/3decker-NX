@@ -8,6 +8,7 @@ public final class NxApp extends Application {
     @Override protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(base);
         ConsoleDrivers.atStart(this);
+        GcGameFixes.atStart(this);   // 3DECKER-NX: Dolphin's process only
     }
 
     @Override public void onCreate() {

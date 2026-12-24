@@ -636,6 +636,7 @@ if (findProject(':s2') != null) dependencies { implementation project(':s2') }
 if (nxGc) {
     android.compileOptions.coreLibraryDesugaringEnabled true
     android.sourceSets.main.res.srcDirs += '../gclib/res'   // 3DECKER-NX: Dolphin's texts in Spanish and Portuguese (values-es, values-pt-rBR), over the AAR's English by name
+    android.sourceSets.main.assets.srcDir('../gclib/assets')   // 3DECKER-NX: game settings of our own over Dolphin's (Sys/GameSettings), GcGameFixes puts them in place
     // AndroidX core 1.19 and lifecycle 2.11 (Dolphin 2609b's) name Android Gradle plugin 9.1 in their AAR metadata; this build is 8.13, which builds them
     // (SDK 37, desugaring): the metadata check alone is skipped, with Dolphin only
     tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }

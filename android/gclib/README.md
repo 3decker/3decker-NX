@@ -53,6 +53,13 @@ Dolphin's Android texts (`Source/Android/app/src/main/res/values/strings.xml` at
 resource merge puts them over the AAR's English by name, so the AAR itself does not change. They show when the app's language is Spanish or
 Portuguese (Settings › App › App language sets Android's per-app language too, Android 13+). After a new Dolphin version, translate the names it adds.
 
+## Game settings of our own
+
+`assets/Sys/GameSettings` holds Dolphin game settings this app adds or replaces: Mario Kart Arcade GP (`GKPJ6E`) and GP 2 (`GNLE82`, Dolphin's own file
+with our lines added) start without the cabinet's camera. The app build merges them over the AAR's. Dolphin copies `Sys` out of the APK only when its own
+version changes, so `GcGameFixes` also puts them in the copied folder at each start of `:gc`. After a new Dolphin version, compare `GNLE82.ini` with its
+own. The coin goes in by shaking the phone (Dolphin's default for Triforce/Coin).
+
 ## Report this game in the in-game menu
 
 Not in the patch: the app adds it (`dev.nxnative.android.EmuMenus`, in the `:gc` process) at the end of the menu's `layout_options` list, as a button
