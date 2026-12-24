@@ -31,7 +31,7 @@ class ElapsedStepEnv(unittest.TestCase):
             if not any(l.split('\t')[0] == 'fps_step_elapsed' and l.split('\t')[1:2] == ['1'] for l in lines): continue
             mains = {m for l in lines if l.startswith('build\t') for m in re.findall(r'\bmain=([0-9a-f]{32})\b', l)}
             pp = t.parent / 'patches.py'
-            steps = re.findall(r"'([0-9a-f]{32})'\s*:", re.search(r'(?m)^FRAME_STEP\s*=\s*\{[^}]*\}', pp.read_text(encoding='utf-8')).group(0)) if pp.is_file() else []
+            steps = re.findall(r"'([0-9a-f]{32})'\s*:", (re.search(r'(?m)^FRAME_STEP\s*=\s*\{[^}]*\}', pp.read_text(encoding='utf-8')) or [''])[0]) if pp.is_file() else []   # 3DECKER-NX: a patches.py without FRAME_STEP: patches.tsv has it
             pt = t.parent / 'patches.tsv'   # or its patches.tsv step_* rows (nso_match.py frame_step_program), each naming its build
             steps += sorted({c[1] for l in (pt.read_text(encoding='utf-8').splitlines() if pt.is_file() else []) for c in [l.split('\t')] if c[0].startswith('step_') and len(c) > 1 and re.fullmatch(r'[0-9a-f]{32}', c[1])})
             self.assertTrue(steps and set(steps) <= mains, f'{t.parent.name}: FRAME_STEP builds {steps}, build rows {sorted(mains)}')

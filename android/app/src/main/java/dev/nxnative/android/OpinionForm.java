@@ -224,7 +224,7 @@ final class OpinionForm {
         String json = Opinion.sendBody(f.stars, f.recommend, f.text, app(), device(), gpu(a), android(), lang(a));
         String once = SendOnce.key("opinion", json);
         if (!SendOnce.begin(once)) return;   // on its way already
-        Toast.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             int got = post(json);
             SendOnce.end(once);
@@ -254,7 +254,7 @@ final class OpinionForm {
         MainActivity now = home.get(), a = (from.isFinishing() || from.isDestroyed()) && now != null && now.resumed ? now : from;   // a fold while it was sent: on the new screen
         if (a.isFinishing() || a.isDestroyed()) {   // the screen was made anew meanwhile: said in a line, on whichever shows
             if (got != 200 && form == null) { f.a = from; f.failed = got; form = f; }   // what was typed, back when Home shows (resume)
-            Toast.makeText(a.getApplicationContext(), t(a, got == 200 ? "Your opinion was sent. Thank you!" : "Could not send it"), Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(a.getApplicationContext(), t(a, got == 200 ? "Your opinion was sent. Thank you!" : "Could not send it"), Toast.LENGTH_LONG).show();
             return;
         }
         if (got == 200) {

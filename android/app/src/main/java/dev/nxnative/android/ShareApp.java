@@ -96,7 +96,7 @@ final class ShareApp {
         android.content.ClipboardManager cm = a.getSystemService(android.content.ClipboardManager.class);
         if (cm == null) return;
         cm.setPrimaryClip(android.content.ClipData.newPlainText("3decker-NX", ShareLink.link(ShareLink.COPY)));
-        Toast.makeText(a, t(a, "Link copied"), Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(a, t(a, "Link copied"), Toast.LENGTH_SHORT).show();
     }
 
     /** The QR code, dark on white in every theme, with the page's address under it */
