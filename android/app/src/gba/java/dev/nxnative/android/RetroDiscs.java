@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -38,6 +39,8 @@ final class RetroDiscs {
         String missing;                                   // or the name of a file that is not beside it
         boolean alone;                                    // or: the provider shows no other file, and this one needs them
         byte[] head;                                      // the first disc's first sector (the start of its data track)
+        byte[] mark = {};                                 // its first 17 sectors, the disc's own name among them: which game it is (RetroState.game)
+        long size;                                        // and its bytes; 0 when unknown
 
         void close() { if (files != null) for (VirtualFile f : files) try { f.getFileDescriptor().close(); } catch (IOException ignored) { } }
     }
@@ -77,7 +80,13 @@ final class RetroDiscs {
                 }
                 if (data == null) data = first;
             }
-            if (DiscFiles.sibling(data)) d.head = from.head(data);
+            if (DiscFiles.sibling(data)) {
+                try (InputStream i = from.in(data)) {
+                    d.mark = read(i, 17 * 2352);
+                    if (i instanceof FileInputStream) d.size = ((FileInputStream) i).getChannel().size();
+                }
+                d.head = Arrays.copyOf(d.mark, Math.min(d.mark.length, 2352));
+            }
             from.give(d);
             return d;
         } catch (IOException | RuntimeException e) {
@@ -97,7 +106,7 @@ final class RetroDiscs {
         try (InputStream in = new FileInputStream(f)) { return in.read() >= 0; } catch (IOException | RuntimeException e) { return false; }
     }
 
-    private static byte[] read(InputStream in, int max) throws IOException {
+    static byte[] read(InputStream in, int max) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         byte[] b = new byte[4096];
         for (int n; o.size() < max && (n = in.read(b, 0, Math.min(b.length, max - o.size()))) > 0; ) o.write(b, 0, n);
@@ -113,7 +122,6 @@ final class RetroDiscs {
         void give(Disc d);
         void close();
         default String text(String name) throws IOException { try (InputStream i = in(name)) { return new String(read(i, 1 << 16), StandardCharsets.UTF_8); } }
-        default byte[] head(String name) throws IOException { try (InputStream i = in(name)) { return read(i, 2352); } }
     }
 
     private static final class Files implements Source {
