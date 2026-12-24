@@ -9,7 +9,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 import dev.peanuts.ui.Lang;
@@ -30,13 +29,6 @@ final class N64 {
 
     static boolean present() {
         return BuildConfig.NX_N64;
-    }
-
-    /** A Nintendo 64 game's file by its extension (pure) */
-    static boolean isGame(String fileName) {
-        String n = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
-        for (String e : EXT) if (n.endsWith(e)) return true;
-        return false;
     }
 
     /** A save's name: the game file's name without its extension (pure) */
