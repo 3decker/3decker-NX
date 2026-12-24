@@ -60,6 +60,32 @@ class Abi(unittest.TestCase):
         v = vk_values()
         self.assertLessEqual(max(v['STAGE_VS'], v['STAGE_TCS'], v['STAGE_TES'], v['STAGE_GS'], v['STAGE_FS']) * v['STAGE_BINDINGS'] + v['STAGE_BINDINGS'], 0x10000)
 
+    def test_pixel_shader_past_its_range(self):
+        """A pixel shader of more than 64 bindings goes on into the range no stage has, short of the mesh fallback's bindings; every shader of up to 64 is placed as before"""
+        v = vk_values(); src = (TOOLS / 'vk_android_build.py').read_text(encoding='utf-8'); tree = ast.parse(src)
+        env = {'VK': v, 'abi': abi, 'BIND_RANGE': {'ps': v['STAGE_FS'], 'cs': v['STAGE_VS'], 'vs': v['STAGE_VS'], 'ms': v['STAGE_VS']}, 'SLOT_KINDS': (),
+               'm_atomic': lambda m, i: False, 'm_writes': lambda m, i: False}
+        part = [n for n in tree.body if (isinstance(n, ast.FunctionDef) and n.name == 'place') or (isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'PS_BINDINGS')]
+        self.assertEqual(len(part), 2); exec(compile(ast.Module(part, []), 'place', 'exec'), env)
+
+        class Mod:
+            def set_binding(self, i, s, b): self.at = getattr(self, 'at', {}); self.at[i] = (s, b)
+
+        def placed(stage, n):
+            m = Mod(); recs = [{'tbind': n - i, 'id': i, 'kind': abi.KIND_CBUF, 'flags': 0} for i in range(n)] + [{'tbind': -1, 'id': 'pool', 'kind': abi.KIND_TEX_POOL, 'flags': 0}]
+            env['place'](stage, recs, m); self.assertEqual(m.at.pop('pool'), (v['SET_POOL'], v['POOL_TEX_BINDING']))
+            return [m.at[i] for i in reversed(range(n))]
+        fs = v['STAGE_FS'] * v['STAGE_BINDINGS']
+        for stage, base in (('ps', fs), ('cs', 0), ('vs', 0), ('ms', 0)):
+            for n in (1, 63, 64): self.assertEqual(placed(stage, n), [(v['SET_DRAW'], base + i) for i in range(n)])
+        for n in (65, 75, env['PS_BINDINGS']): self.assertEqual(placed('ps', n), [(v['SET_DRAW'], fs + i) for i in range(n)])
+        for stage, n in (('ps', env['PS_BINDINGS'] + 1), ('cs', 65), ('vs', 65), ('ms', 65)): self.assertRaises(ValueError, placed, stage, n)
+        memu = (REPO / 'dm/gfx/vk_android/vka_memu_abi.h').read_text(encoding='utf-8')
+        own = [int(x) for x in re.findall(r'^#define VKA_MEMU_\w+_BINDING (\d+)', memu, re.M)] + [int(x) for x in re.findall(r'TF_JOB_BINDING = (\d+)', (REPO / 'dm/gfx/vk_android/vka_tf.h').read_text(encoding='utf-8'))]
+        self.assertGreaterEqual(len(own), 5); self.assertLessEqual(fs + env['PS_BINDINGS'], min(own))
+        for s in ('VS', 'TCS', 'TES', 'GS'): self.assertLess(v['STAGE_' + s], v['STAGE_FS'])   # (task and mesh take TCS and VS)
+        self.assertIn(f"DMSH_VK_STAGE_FS ? {env['PS_BINDINGS']} :", (REPO / 'dm/host/tests/t_android_shlib.c').read_text(encoding='utf-8'))
+
     def test_version_header_current(self):
         r = subprocess.run([sys.executable, str(TOOLS / 'vk_android_build.py'), '--version'], capture_output=True, text=True, check=True)
         self.assertIn(f'"{r.stdout.strip()}"', (REPO / 'dm/gfx/nvn/dmsh_chain_vk.h').read_text(),
