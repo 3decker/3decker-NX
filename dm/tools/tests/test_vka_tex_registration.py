@@ -81,7 +81,9 @@ class TextureRegistration(unittest.TestCase):
             self.skipTest('needs a C compiler')
         source = SOURCE.read_text(encoding='utf-8')
         # Compile the actual registration and dirty-list functions, not a test copy.
-        functions = source[source.rindex('static void dirty(int **list,'):source.index('void mtl_reg_tex(int id,')]
+        lock = source[source.index('static _Atomic uint64_t g_tmu_pres_ns, g_tmu_reg_ns;'):]
+        lock = lock[:lock.index('\n}\n') + 3].replace(' static vka_lfw g_lfw;', '')   # the timed lock treg takes
+        functions = lock + source[source.rindex('static void dirty(int **list,'):source.index('void mtl_reg_tex(int id,')]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
             (path / 'registration.c').write_text(PRELUDE + functions + MAIN, encoding='utf-8', newline='')

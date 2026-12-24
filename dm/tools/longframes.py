@@ -8,7 +8,9 @@ waits) goes to the first cause that took at least 40 % of the frame: pipelines m
 busy: a stall of the replay thread inside a submission), GPU work, the game's waits on GPU fences, the game waiting for the replay worker, the game thread's own CPU,
 file reads, page faults read from storage (major), else "unexplained". Lines of 2026-11-03 (perf3) add: lookups that waited for a memory pool placement's lock (first), the
 game's fence waits that the replay's recording time explains (not the GPU), and the frame thread's guest waits (another game thread), service waits and sleeps; the longest
-frames show what ended the longest guest wait and the busiest threads. Older lines (no attribution) still classify by pipelines, uploads and GPU time. Prints the counts
+frames show what ended the longest guest wait and the busiest threads. Lines of 2026-12-24 start with what the present waited for and the replay's texture prepare
+with its longest part (absent: no time), and a frame runs from the end of one present to the end of the next: in lines before that, a present that blocked made the frame
+AFTER it long, with every other number near 0 ("unexplained" here). Older lines (no attribution) still classify by pipelines, uploads and GPU time. Prints the counts
 and summed time per cause for frames of at least --min-ms, and the longest frames with their numbers.
 """
 import argparse
@@ -33,7 +35,13 @@ FIELDS = {
     'pcpu': r'process CPU ' + NUM,
     'majflt': r'page faults (\d+) major',
     'file_ms': r'files: read [\d.]+ MB ' + NUM + ' ms',
-    'room': r'waited for the replay worker ' + NUM,
+    'room': r'the replay worker ' + NUM,
+    'tlock': r'the texture lock ' + NUM,   # the present's wait for the texture lock (vka_lfwait.h, at the line's start)
+    'tlreg': r'the texture lock to register ' + NUM,
+    'pq': r'the present queue ' + NUM,
+    'prep': r'texture prepare ' + NUM + ' ms',
+    'prep_top': r'texture prepare [\d.]+ ms, [^,;)]*? ' + NUM + r', \d+ read again',
+    'prep_n': r'texture prepare [\d.]+ ms, [^,;)]*? [\d.]+, (\d+) read again',
     'rec': r'replay recording ' + NUM,
     'rec_cpu': r'replay recording [\d.]+ \(its CPU ' + NUM,
     'enc': r'waited for the encoder ' + NUM,
@@ -53,6 +61,7 @@ FIELDS = {
 }
 TEXT = {
     'gw_what': re.compile(r'guest waits [\d.]+ \(longest [\d.]+: ([^)]*)\)'),
+    'prep_what': re.compile(r'texture prepare [\d.]+ ms, ([^,;)]*?) [\d.]+, \d+ read again'),
     'busy': re.compile(r'busiest threads over ([^;]*)'),
 }
 RX = {k: re.compile(v) for k, v in FIELDS.items()}
@@ -85,6 +94,10 @@ def cause(r):
         return 'texture uploads'
     if r.get('new_n', 0) and share(r.get('new_ms', 0)):
         return 'new images (first texture uses)'
+    if share(r.get('prep', 0)):
+        return 'texture prepare: ' + r.get('prep_what', 'its parts')
+    if share(r.get('tlock', 0) + r.get('tlreg', 0)):
+        return 'game waiting for the texture lock'
     if span is not None and share(span - gpu):
         return 'GPU waiting for the recording'
     if share(gpu) and span is None and r.get('pso', 0):
@@ -95,7 +108,7 @@ def cause(r):
         if 'rec_cpu' in r:
             return 'GPU fences: replay blocked in a submission' if share(r['rec'] - r['rec_cpu']) else 'GPU fences: replay recording busy (CPU)'
         return 'GPU fences: replay recording slow'
-    for k, name in (('fence', 'game waiting on GPU fences'), ('room', 'game waiting for the replay worker'), ('cpu', "game thread's CPU"), ('file_ms', 'file reads'),
+    for k, name in (('fence', 'game waiting on GPU fences'), ('room', 'game waiting for the replay worker'), ('pq', 'game waiting for the present queue'), ('cpu', "game thread's CPU"), ('file_ms', 'file reads'),
                     ('gw', 'game thread waiting on a game thread'), ('gnat', 'game thread in a service wait'), ('gsl', 'game thread sleeping')):
         if share(r.get(k, 0)):
             return name
@@ -132,7 +145,7 @@ def main(argv=None):
           f'skipped draws: {sum(r.get("skip", 0) for r in rows):.0f} in {sum(1 for r in rows if r.get("skip", 0))} frames')   # PEANUTS
     print(f'longest {a.top}:')
     for r in sorted(long_, key=lambda r: -r['fr'])[:a.top]:
-        keys = ('gpu', 'span', 'pso', 'make', 'up', 'up_ms', 'fence', 'cpu', 'pcpu', 'majflt', 'file_ms', 'room', 'rec', 'enc', 'pw', 'rec_cpu', 'gw', 'gsl', 'gnat', 'place', 'give', 'lkr', 'lko', 'kept', 'pfill', 'skip')
+        keys = ('gpu', 'span', 'pso', 'make', 'up', 'up_ms', 'fence', 'cpu', 'pcpu', 'majflt', 'file_ms', 'room', 'tlock', 'tlreg', 'pq', 'prep', 'prep_n', 'rec', 'enc', 'pw', 'rec_cpu', 'gw', 'gsl', 'gnat', 'place', 'give', 'lkr', 'lko', 'kept', 'pfill', 'skip')
         print(f'  {r.get("t", 0):8.2f} s {r["fr"]:8.1f} ms  {cause(r):30s} ' + ' '.join(f'{k}={r[k]:g}' for k in keys if k in r)
               + (f' [{r["gw_what"]}]' if r.get('gw_what') else '') + (f' [{r["busy"]}]' if r.get('busy') else ''))
     return 0

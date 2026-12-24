@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-SOURCE = Path(__file__).resolve().parents[2] / "gfx/vk_android/vka_tex.c"
+SOURCES = [Path(__file__).resolve().parents[2] / "gfx" / tree / "vka_upparts.h" for tree in ("vk_android", "vk_android_mali")]
 
 PRELUDE = r"""
 #define _GNU_SOURCE
@@ -97,21 +97,23 @@ int main(void) {
 
 class UploadBatch(unittest.TestCase):
     def test_stale_claim_cannot_run_outside_next_batch(self):
-        cc = shutil.which("cc")
+        cc = shutil.which("cc") or shutil.which("clang")
         if cc is None:
             self.skipTest("needs a C compiler")
-        source = SOURCE.read_text(encoding='utf-8')
-        start = source.index("typedef struct { const nvn_texdesc *d; const uint8_t *src;")
-        end = source.index("// The block-linear pieces of a texture", start)
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp)
-            harness = path / "upload.c"
-            executable = path / "upload"
-            harness.write_text(PRELUDE + source[start:end] + MAIN, encoding='utf-8', newline='')
-            subprocess.run(
-                [cc, "-std=gnu11", "-O1", "-pthread", str(harness), "-o", str(executable)],
-                check=True, timeout=20,
-            )
-            run = subprocess.run([str(executable)], capture_output=True, text=True, timeout=10)
-            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-            self.assertIn("out-of-range claims: 0", run.stdout)
+        for path_ in SOURCES:
+            with self.subTest(tree=path_.parent.name):
+                source = path_.read_text(encoding='utf-8')
+                start = source.index("typedef struct { const nvn_texdesc *d; const uint8_t *src;")
+                end = source.index("// Block rows [y0, y1) of level", start)
+                with tempfile.TemporaryDirectory() as temp:
+                    path = Path(temp)
+                    harness = path / "upload.c"
+                    executable = path / "upload"
+                    harness.write_text(PRELUDE + source[start:end] + MAIN, encoding='utf-8', newline='')
+                    subprocess.run(
+                        [cc, "-std=gnu11", "-O1", "-pthread", str(harness), "-o", str(executable)],
+                        check=True, timeout=20,
+                    )
+                    run = subprocess.run([str(executable)], capture_output=True, text=True, timeout=10)
+                    self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                    self.assertIn("out-of-range claims: 0", run.stdout)
