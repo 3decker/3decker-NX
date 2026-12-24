@@ -46,6 +46,29 @@ void vka_gp_note_wg(uint64_t key, const volatile uint32_t *cnt) {
     vka_gp_note('m', key, 0, 0);
     for (uint32_t i = 0; i < g_w.nk; i++) if (g_w.key[i].k == 'm' && g_w.key[i].key == key && g_w.key[i].n == 1) g_w.key[i].cnt = cnt;
 }
+// Indirect dispatches of the profiled frame: their group counts are read from the guest's memory at the report, after the GPU is done with the frame (a buffer the game has
+// written again since gives the later counts)
+static struct { uint64_t key, args; } g_ind[512]; static uint32_t g_nind;
+void vka_gp_note_ind(uint64_t key, uint64_t args) {
+    if (!vka_gp_active) return;
+    vka_gp_note('c', key, 0, 0);
+    if (g_nind < 512) { g_ind[g_nind].key = key; g_ind[g_nind++].args = args; }
+}
+static void ind_report(void) {
+    struct { uint64_t key, groups, most; uint32_t n, none, bad; } a[24]; int na = 0;
+    for (uint32_t i = 0; i < g_nind; i++) {
+        int j = 0; while (j < na && a[j].key != g_ind[i].key) j++;
+        if (j == na) { if (na == 24) continue; a[na++] = (typeof(a[0])){g_ind[i].key, 0, 0, 0, 0, 0}; }
+        uint32_t c[3]; a[j].n++;
+        if (!vka_cpu_read(g_ind[i].args, c, 12)) { a[j].bad++; continue; }
+        uint64_t g = (uint64_t)c[0] * c[1] * c[2]; a[j].groups += g; if (g > a[j].most) a[j].most = g; if (!g) a[j].none++;
+    }
+    char line[1400]; size_t ln = 0; line[0] = 0;
+    for (int j = 0; j < na && ln < sizeof line; j++)
+        ln += (size_t)snprintf(line + ln, sizeof line - ln, " %016llx x%u: %llu groups, most %llu, %u empty%s;", (unsigned long long)a[j].key, a[j].n, (unsigned long long)a[j].groups, (unsigned long long)a[j].most, a[j].none, a[j].bad ? ", some not readable" : "");
+    if (na) VLOG("gpu prof: indirect dispatches:%s", line);
+}
+static uint64_t g_skips0;   // draws skipped for want of a pipeline when the profiled frame began
 static void what_str(const gp_what *w, char *o, size_t on) {
     size_t n = (size_t)snprintf(o, on, "; %uv %um %uc", w->nv, w->nm, w->nc);
     gp_key k[NK]; memcpy(k, w->key, sizeof k);
@@ -99,12 +122,15 @@ static void report(void) {
         double ms = t[i] > t[i - 1] ? (t[i] - t[i - 1]) * tick / 1e6 : 0;
         tot += ms; s[ns++] = (step){i, ms};
         // a dispatch counts neither as a draw nor as an op: its step is told by what it recorded (vka_gp_note), or it would be taken for a bare barrier
-        if (g_m[i].passes > g_m[i - 1].passes) { pass += ms; npass++; } else if (g_m[i].w.nc) { disp += ms; ndisp++; }
+        if (g_m[i].passes > g_m[i - 1].passes) { pass += ms; npass++; } else if (g_m[i].w.nc || (g_m[i].w.nm && g_m[i].draws == g_m[i - 1].draws)) { disp += ms; ndisp++; }   // (nm without a draw: task and mesh shaders run as compute)
         else if (g_m[i].ops > g_m[i - 1].ops || g_m[i].draws > g_m[i - 1].draws) xfer += ms; else bare += ms;
         if (g_m[i - 1].kind == 1) first += ms;
     }
     VLOG("gpu prof: frame %llu: %d timestamps, %.2f ms GPU: passes %.2f ms (%d), dispatches %.2f ms (%d), clears / copies %.2f ms, steps with nothing recorded (barriers, uploads, writebacks) %.2f ms",
          (unsigned long long)g_frame, g_n, tot, pass, npass, disp, ndisp, xfer, bare);
+    uint64_t sk; int open = vka_pso_async_open(&sk);
+    if (open || sk > g_skips0) VLOG("gpu prof: NOT A COMPLETE PICTURE: %llu draws skipped since the frame began for want of their pipeline, %d pipelines still being made; the times are too low", (unsigned long long)(sk - g_skips0), open);
+    ind_report();
     if (VKA_ENV("DM_VK_GPUPROF_LIST", 0))   // every step in order
         for (int k = 0; k < ns; k++) { const gp_mark *a = &g_m[s[k].i - 1], *b = &g_m[s[k].i];
             char ws[200]; what_str(&b->w, ws, sizeof ws);
@@ -149,7 +175,7 @@ void vka_gp_sub_begin(VkCommandBuffer cb, uint64_t frame) {
     if (g_state == 0) {
         int every = VKA_ENV("DM_VK_GPUPROF", 0);
         if (every <= 0 || frame == g_frame || (g_last_frame && frame < g_last_frame + (uint64_t)every) || !init()) return;
-        g_state = 1; g_frame = g_last_frame = frame; g_n = 0; vka_gp_active = 1; g_pass_new = 0; memset(&g_w, 0, sizeof g_w);
+        g_state = 1; g_frame = g_last_frame = frame; g_n = 0; g_nind = 0; (void)vka_pso_async_open(&g_skips0); vka_gp_active = 1; g_pass_new = 0; memset(&g_w, 0, sizeof g_w);
         g_split = VKA_ENV("DM_VK_GPUPROF_SPLIT", 0); if (g_split < 0) g_split = 0;
         g_reset(cb, g_qp, 0, NQ);
     }

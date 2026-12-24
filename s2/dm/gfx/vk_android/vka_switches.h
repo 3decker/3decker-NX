@@ -123,7 +123,7 @@
     X(DM_VK_DS_PASS,             V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY, live, draw, "", 0, "0 / 1: the depth and stencil dynamic state is set again at each render pass's first draw (Qualcomm's driver loses it)") \
     X(DM_VK_DYN_FILTER,          1, live, draw, "", 0, "0 / 2: 1 skips dynamic state and pipeline binds equal to the last ones; 0 sets them at every draw; 2 sets...") \
     X(DM_VK_EAGER_TEX,           0, live, tex, "", 0, "1: a texture pool slot makes and uploads its texture when the slot is written, and the image cache keeps...") \
-    X(DM_VK_EARLY_Z,             0, restart, shader, "", 0, "PRAGMATA on Turnip, a mask: 1 = pixel shaders that ask for early depth tests get them; 2 = also those that store without discards") \
+    X(DM_VK_EARLY_Z,             1, restart, shader, "", 0, "PRAGMATA on Turnip, a mask: 1 = pixel shaders that ask for early depth tests get them; 2 = also those that store without discards") \
     X(DM_VK_EDGE_LATE_SKIP,      1, live, tex, "", 0, "1: under pressure or on Strong with block tracking, skip the first late edge hashes of tracked compressed CPU textures and count subsequent dirty uploads") \
     X(DM_VK_FSR4_720,             1, restart, present, "", 0, "Android FSR 4.1 Lite NPU uses the matching 1280x720 tier when available, 0 disables") \
     X(DM_VK_FSR4_AHB,             1, restart, present, "", 0, "Android FSR 4.1 Lite NPU shares Vulkan and HTP buffers when supported, 0 disables") \
@@ -436,7 +436,7 @@
     X(DM_VK_PUSH_DELTA,          0, live, draw, "", 0, "1: push descriptor updates write only the descriptors that changed since the last push of the same set; off...") \
     X(DM_VK_QS_TRACE,            VKS_AT_USE, restart, sync, "", 0, "=<n>: keeps the last n events of the GPU-wait scheduler and the submissions (each submission taken, park,...") \
     X(DM_VK_QUAD_IND,            1, live, sync, "", 0, "0: converts non-indexed indirect QUADS draws (nvnCommandBufferDrawArraysIndirect) on compute before the...") \
-    X(DM_VK_QUAD_SWAP,           0, restart, shader, "", 0, "0 / 1 / 2: pixel shaders' shuffles of lane ^ 1, 2 or 3 as quad swaps (1; wrong picture on Turnip) or relative shuffles (2)") \
+    X(DM_VK_QUAD_SWAP,           0, restart, shader, "", 0, "0 / 1 / 2: pixel shaders' shuffles of lane ^ 1, 2 or 3 as quad swaps (1; picture not settled on Turnip) or relative shuffles (2)") \
     X(DM_VK_QUEUE_EXIT,          256, live, draw, "", 0, "PRAGMATA's culling queues: looks at an empty queue before a warp without work leaves; 0 as the game has it") \
     X(DM_VK_QUEUE_RESET,         0, live, draw, "", 0, "PRAGMATA's culling queues: 1 cleared before each dispatch, 2 their counts logged, 3 both, 0 neither") \
     X(DM_VK_RAM_BUDGET_MB,       0, live, mem, "", 0, "=<MiB>: override the RAM saver's process budget at the next texture limit update. 0 uses the level's default.") \

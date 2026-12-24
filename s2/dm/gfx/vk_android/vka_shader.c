@@ -119,7 +119,7 @@ static void half_bcast(uint64_t key, int run, int lib_stage, uint32_t **w, size_
     free(*w); *w = o; *nb = on * 4;
 }
 // DM_VK_QUAD_SWAP (restart; default 0): the neighbour reads of guest derivatives (a shuffle of lane ^ 1, 2 or 3, a loop of rotates in ir3) in pixel shaders: 1 = as quad swaps, one
-// instruction each; on an Adreno 750 with Turnip that drew PRAGMATA's character and title almost black, the cause not known. 2 = as relative shuffles (OpGroupNonUniformShuffleXor),
+// instruction each; on an Adreno 750 with Turnip PRAGMATA's character and title were almost black, in a run that ended with the character's pipelines still being made (their draws are skipped until then), so not shown to be this. 2 = as relative shuffles (OpGroupNonUniformShuffleXor),
 // one instruction too but no quad operation (vka_spv_quad_swap; not run on a phone). DM_VK_LAST_LANE (restart; default 0): shuffles from the last active lane of a half as reads by lane
 // (vka_spv_last_lane; PRAGMATA's pixel shaders on Turnip, at 64 lanes, with VK_EXT_shader_subgroup_ballot; not run on a phone). DM_VK_MERGE_IFS (restart; default 0): pixel shaders'
 // runs of ifs on one condition, one for each predicated guest instruction, made one if, so the work under a false predicate is skipped and not computed and thrown away (vka_spv_merge_ifs)
@@ -148,13 +148,13 @@ static void merge_ifs(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     if (atomic_fetch_add(&c, 1) < 4) VLOG("pixel shader %016llx: %d of %d plain ifs merged into the one before (DM_VK_MERGE_IFS=0: off)", (unsigned long long)key, gone, ifs);
     free(*w); *w = o; *nb = n * 4;
 }
-// DM_VK_EARLY_Z (restart; default 0, a mask; PRAGMATA on Turnip): pixel shaders that store to memory with EarlyFragmentTests, else Turnip shades their hidden fragments in full (vka_spv_early_z).
+// DM_VK_EARLY_Z (restart; default 1, 0 = off, a mask; PRAGMATA on Turnip): pixel shaders that store to memory with EarlyFragmentTests, else Turnip shades their hidden fragments in full (vka_spv_early_z).
 // 1 = those whose control section asks for it, which the library does not record (vka_early_z.inc): the materials drawn as tiles against a depth buffer of material numbers. 2 = the others without
 // discards too, the geometry pass's materials: the picture is the same, but hidden fragments no longer ask for texture pages or append to the game's lists (vka_early_make below, with a twin
 // for pipelines whose tests must stay late). DM_VK_RO_BUFFERS (restart; default 0, a mask; PRAGMATA on Turnip): the storage buffers a shader only reads marked as such, so reads go through the
-// texture cache (vka_spv_ro_buffers): 1 = pixel shaders, 2 = compute shaders. None has run on a phone
+// texture cache (vka_spv_ro_buffers): 1 = pixel shaders, 2 = compute shaders. On an Adreno 750 bit 1 of the first gave the same picture and 203 -> 153 ms of GPU a frame at 366 MHz (2026-12-24)
 #include "vka_early_z.inc"
-static int early_z_mode(void) { static int on = -1; if (on < 0) on = PIXEL_SHUFFLES ? VKA_ENV("DM_VK_EARLY_Z", 0) : 0; return on; }
+static int early_z_mode(void) { static int on = -1; if (on < 0) on = PIXEL_SHUFFLES ? VKA_ENV("DM_VK_EARLY_Z", 1) : 0; return on; }
 static int early_z_listed(uint64_t key) {
     size_t a = 0, b = sizeof EARLY_Z_KEYS / sizeof *EARLY_Z_KEYS;
     while (a < b) { size_t c = (a + b) / 2; if (EARLY_Z_KEYS[c] < key) a = c + 1; else b = c; }

@@ -2808,6 +2808,8 @@ static int layer_prog(vka_shader *const sh[VKA_NSTAGE]) {
 // This draw may come late (the pass's rule, vka_pso_redrawn, is the caller's): the mode in effect, not a mesh pipeline, and the rule on the key's blend and the draw's state,
 // or a program with a shader of the run-time layer (DM_VK_PSO_ASYNC_LAYER)
 static inline int late_draw(vka_shader *const sh[VKA_NSTAGE], const vka_gkey *k) { return !sh[7] && vka_pso_late_on() && (vklb_late_ok(k, &vka_pso_late) || layer_prog(sh)); }
+// The graphics pipelines still being made in the background; *skips: the draws skipped so far for want of one. While it is not 0 a picture may lack things and a GPU time is too low
+int vka_pso_async_open(uint64_t *skips) { if (skips) *skips = atomic_load(&g_as_skips); int d = atomic_load(&g_as_depth); return d > 0 ? d : 0; }
 void vka_pso_async_line(char *out, size_t n) {
     if (!n) return;
     out[0] = 0;

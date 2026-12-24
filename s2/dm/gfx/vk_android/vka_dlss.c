@@ -118,6 +118,7 @@ static void dpass(VkCommandBuffer cb, int pipe, const VkImageView in[4], const V
     vk.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, D.p[pipe]);
     vk.vkCmdPushDescriptorSetKHR(cb, VK_PIPELINE_BIND_POINT_COMPUTE, D.lay, 0, 6, wr);
     vk.vkCmdPushConstants(cb, D.lay, VK_SHADER_STAGE_COMPUTE_BIT, 0, 128, pc);
+    vka_gp_note('c', 0xd1550000u + (unsigned)pipe, 0, (uint64_t)((w + 7) / 8) * ((h + 7) / 8));   // (the profile's key of a stand-in pass: d1550000 + its pipeline)
     vk.vkCmdDispatch(cb, (w + 7) / 8, (h + 7) / 8, 1);
     vka_barrier(cb);
     vka_compute_push_invalidate();

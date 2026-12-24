@@ -33,6 +33,9 @@ void vka_fps_note(int shown, int generated) {
     if (t - g_log_t >= 15000000000ull) {
         g_log_t = t;
         int st = atomic_load(&g_fg_state);
+        static uint64_t sk0; uint64_t sk; int open = vka_pso_async_open(&sk);   // things missing from the picture: draws whose pipeline is not made yet
+        if (open && sk > sk0) VLOG("picture not complete: %llu draws skipped since the last such line, %d pipelines still being made in the background", (unsigned long long)(sk - sk0), open);
+        sk0 = sk;
         VLOG("fps: %.1f game frames a second (%.1f ms), %.1f presented%s", g_base_n / s, g_base_n ? g_base_ns_sum / g_base_n / 1e6 : 0.0, g_out_n / s,
              st == 1 ? " (frame generation on)" : st == 2 ? " (frame generation on, not generating)" : st < 0 ? " (frame generation unavailable)" : "");
     }

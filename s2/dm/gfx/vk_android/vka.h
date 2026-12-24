@@ -554,6 +554,8 @@ extern _Atomic int vka_crash_active;
 void vka_crash_mark(const char *kind, uint64_t pass, uint32_t draws, uint64_t shader, uint64_t pixel);
 void vka_crash_submit(VkCommandBuffer cb, VkResult result, int entering);
 void vka_gp_note_wg(uint64_t key, const volatile uint32_t *cnt);   // DM_VK_GPUPROF: a task or mesh dispatch through compute; cnt: where its workgroup count will be
+void vka_gp_note_ind(uint64_t key, uint64_t args);   // DM_VK_GPUPROF: an indirect dispatch, args the guest address of its group counts
+int vka_pso_async_open(uint64_t *skips);   // pipelines still being made in the background; *skips: draws skipped so far for want of one (vka_pso.c)
 void vka_gp_note(char k, uint64_t key, uint64_t pkey, uint64_t work);   // DM_VK_GPUPROF: a draw ('v' / 'm') or dispatch ('c') in the open step
 void vka_gp_part(VkCommandBuffer cb);
 void vka_gp_sub_begin(VkCommandBuffer cb, uint64_t frame);
