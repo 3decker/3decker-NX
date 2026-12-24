@@ -36,6 +36,8 @@ The full file split scanned 589 RomFS files and found zero NVN shaders. A fresh 
 
 The NPDM declares zero system resource memory. The default 64 MiB used-memory report led the SDK to request a `0xc9400000` heap. The host counted 82 MiB of loaded modules, so the heap request exceeded the application pool and the game aborted during startup at `main+0x7723f8`. Setting `mem_used 0x5200000` reports the measured module footprint and let the game complete startup with the original pool. The address-space split is the survey's estimate.
 
+`alloc_big_align off`: update 1.0.4 aborted 1.2 s after the start on a Galaxy Z Fold 6 (Adreno 750), because the host's 64 KB alignment of large blocks split the last free memory: 33.0 MiB free, 10.6 MiB in one piece, 16 MiB asked. With the SDK's own alignment it ran for 45 s at 60 FPS on the same phone. Other scenes were not checked.
+
 On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
 
 ## Open

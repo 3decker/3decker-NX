@@ -1,0 +1,10 @@
+games	0100CAC01C2E4000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Mighty Morphin Power Rangers: Rita's Rewind (1.0.4) vuelve a arrancar: se cerraba al abrirlo por falta de memoria del juego.
+pt	Mighty Morphin Power Rangers: Rita's Rewind (1.0.4) volta a abrir: fechava ao iniciar por falta de memória do jogo.
+en	Mighty Morphin Power Rangers: Rita's Rewind (1.0.4) starts again: it closed at start because the game ran out of its own memory.
+source	alloc_big_align off in its game.tsv; Fold 6, 2026-12-24: 60 fps for 45 s with DM_ALLOC_BIG_ALIGN=0

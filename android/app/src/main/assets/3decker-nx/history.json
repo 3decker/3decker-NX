@@ -2487,6 +2487,25 @@
    "area": "juego"
   },
   {
+   "id": "1.7.3-rita-memoria",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0100CAC01C2E4000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Mighty Morphin Power Rangers: Rita's Rewind (1.0.4) vuelve a arrancar: se cerraba al abrirlo por falta de memoria del juego.",
+    "pt": "Mighty Morphin Power Rangers: Rita's Rewind (1.0.4) volta a abrir: fechava ao iniciar por falta de memória do jogo.",
+    "en": "Mighty Morphin Power Rangers: Rita's Rewind (1.0.4) starts again: it closed at start because the game ran out of its own memory."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.7.3-princess-peach-primera-partida",
    "version": "1.7.3",
    "date": "-",
