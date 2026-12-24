@@ -26,6 +26,11 @@ public final class KnownDriversJvmTest {
     static final String[] R3_META = {"Turnip v27.0.0-R3", "Mesa c5ef4bdfabf2e1a76d5e41ab8e5d75ddbc121275", "Vulkan 1.4.368"};
     static final String[] R2_META = {"Turnip 27.0.0-R2", "StevenMXZ A7xx Android/Bionic", "Vulkan 1.4.367"};
 
+    // 3DECKER-NX: the app's own Switch 2 driver, of R3's Mesa commit (s2/android/tools/thor-turnip/universal/meta-universal.json); the driverInfo it gives on an Adreno 750
+    static final String OWN_INFO = "Mesa 27.0.0-devel (git-c5ef4bdfab) [tu-oq-wfi]";
+    static final String[] OWN_META = {"Turnip_c5ef4bd_universal_oq", "Mesa c5ef4bd for Adreno 6xx, 7xx and 8xx: device support from StevenMXZ's Turnip v27.0.0-R3 (without its two Adreno 740 UBWC patches)",
+            "27.0.0-devel-c5ef4bd-universal-aw"};
+
     public static void main(String[] args) {
         check(KnownDrivers.BAD.size() >= 1 && KnownDrivers.BAD.get(0).name.equals("Turnip v27.0.0-R3"), "the R3 row");
         check(Recommend.conditions(KnownDrivers.ADRENO_7XX) != null, "the GPU match is a valid Recommend match");
@@ -64,6 +69,15 @@ public final class KnownDriversJvmTest {
         check(KnownDrivers.find(facts(), facts("gpu.vendor", "0x13b5"), R3_META) == null, "picker: a Mali is not");
         check(KnownDrivers.find(facts(), null, R3_META) != null && KnownDrivers.find(null, null, R3_META) != null, "no facts at all: marked by its meta.json");
         check(KnownDrivers.find(null, null) == null && KnownDrivers.find(facts(), sysThor, (String) null) == null, "nothing to go on: none");
+
+        // 3DECKER-NX: the app's own build of R3's commit is not R3
+        Map<String, String> own = thor("18", "0x6863063", OWN_INFO), own750 = new LinkedHashMap<>(own); own750.put("gpu.device", "0x43051401");
+        check(KnownDrivers.find(own, sysThor, OWN_META) == null && KnownDrivers.find(own750, null, OWN_META) == null, "our build after a check on it");
+        check(KnownDrivers.find(r3, sysThor, OWN_META) == null, "our build where its driverInfo has no mark (a GPU without query wait skipping): by its meta.json");
+        check(KnownDrivers.find(own, null) == null, "our build named by a driver line (no meta.json): by its driverInfo");
+        check(KnownDrivers.find(facts(), sysThor, OWN_META) == null && KnownDrivers.find(null, null, OWN_META) == null, "our build before any check on it");
+        check(KnownDrivers.find(r3, sysThor, R3_META) != null && KnownDrivers.find(r3, sysThor, "Turnip_c5ef4bd_universal_oq") != null, "R3 is still marked, renamed to our driver's name too");
+        for (KnownDrivers.Bad k : KnownDrivers.BAD) for (String e : k.except) check(!e.isEmpty() && e.equals(e.toLowerCase(java.util.Locale.ROOT)), "exception marks are lower case: " + e);
 
         // The texts
         check(KnownDrivers.pickerText(b).equals("Turnip v27.0.0-R3: draws broken on this phone (striped picture, broken menus). Use another driver."), KnownDrivers.pickerText(b));

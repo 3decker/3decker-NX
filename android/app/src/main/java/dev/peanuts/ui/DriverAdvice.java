@@ -74,11 +74,19 @@ public final class DriverAdvice {
                             + (n == 830 ? " (on the 830 it needs its sysmem mode)." : "."),
                     "En Adreno " + n + " ningún driver gana en todos los juegos: el del teléfono funciona con la mayoría, y Turnip para Adreno 8xx todavía es nuevo"
                             + (n == 830 ? " (en la 830 necesita su modo sysmem)." : "."),
-                    "Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.", "Segunda opción, por juego: Turnip Gen8 (StevenMXZ) o Mr. Purple T31.",
+                    n == 830 || n == 825 ? "Worth trying if a game fails: Turnip v27.0.0-R4-patched or Turnip Gen8 V41 patched, both by StevenMXZ. This app has not tested them yet."
+                            : "Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.",
+                    n == 830 || n == 825 ? "Vale la pena probar si un juego falla: Turnip v27.0.0-R4-patched o Turnip Gen8 V41 patched, los dos de StevenMXZ. Esta app todavía no los ha probado."
+                            : "Segunda opción, por juego: Turnip Gen8 (StevenMXZ) o Mr. Purple T31.",
                     n == 825 || n == 810 || n == 829 ? LOW : MEDIUM, STEVEN);
             if (sdk < 30 && !legacy) return systemOnly("Adreno " + n);   // Mr. Purple's builds need Android 11
             if (n >= 700) {
-                if (n == 732 || n == 735) return new Advice(false, "Turnip GMEM build", "Turnip con GMEM",
+                // Mesa lists the 735 (R2's commit too), not the 732. This app's reports on a 735: KIMCHI v26.0.0 R8 works in 3 of 4 (the other one slow); Mr. Purple T30 and T31 none of 4
+                if (n == 735) return new Advice(false, "Turnip (KIMCHI v26.0.0 R8)", "Turnip (KIMCHI v26.0.0 R8)",
+                        "Current Turnip versions support the Adreno 735, but some builds work much better than others. In the few reports we have, KIMCHI v26.0.0 R8 gave the best results.",
+                        "Las versiones actuales de Turnip son compatibles con la Adreno 735, pero unos builds funcionan mucho mejor que otros. En los pocos reportes que tenemos, KIMCHI v26.0.0 R8 dio los mejores resultados.",
+                        "If games misbehave: the system driver.", "Si los juegos fallan: el driver del sistema.", LOW, KIMCHI);
+                if (n == 732) return new Advice(false, "Turnip GMEM build", "Turnip con GMEM",
                         "Adreno " + n + " is not in Mesa's own list: only builds patched for it (GMEM) know it, and that support has broken between versions.",
                         "Adreno " + n + " no está en la lista de Mesa: solo los builds parcheados para ella (GMEM) la conocen, y ese soporte se ha roto entre versiones.",
                         "If games misbehave: the system driver.", "Si los juegos fallan: el driver del sistema.", LOW, KIMCHI);
@@ -96,11 +104,11 @@ public final class DriverAdvice {
                         "If one game draws wrong: the system driver for that game.", "Si un juego se ve mal: el driver del sistema para ese juego.",
                         tested ? HIGH : MEDIUM, PURPLE);
             }
-            if (n >= 640) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip (Mr. Purple T19)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip (Mr. Purple T19)",
+            if (n >= 640) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip 27.0.0-R2 (StevenMXZ)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip 27.0.0-R2 (StevenMXZ)",
                     "The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them.",
                     "Los drivers propios de las Adreno 640 a 660 no tienen funciones que los juegos necesitan (mapas de memoria fijos); Turnip sí.",
-                    legacy ? "Also: Mr. Purple T19." : "Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.",
-                    legacy ? "También: Mr. Purple T19." : "Android antiguo o un teléfono que no inicia juegos: la APK Legacy, que trae Turnip.", MEDIUM, PURPLE);
+                    legacy ? null : "Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.",
+                    legacy ? null : "Android antiguo o un teléfono que no inicia juegos: la APK Legacy, que trae Turnip.", MEDIUM, STEVEN);
             // a user report (2026-12, Adreno 610, OPPO CPH2363): Mr. Purple EOL-24.3.4 says Vulkan 1.0 there, with no timeline semaphores, dynamic rendering or
             // texture tables, so every game fails its start-up check; a Turnip 27.0 build gave a picture
             if (n >= 600) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip 27.0 (such as Mr. Purple T31)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip 27.0 (como Mr. Purple T31)",
