@@ -40,6 +40,7 @@ public final class DriverGpuJvmTest {
         eq(null, DriverGpu.family("Turnip a7xx", "1", "Mali-G715"));   // another maker's: its own question
         eq("T is made for Adreno 7xx and this phone has Adreno 619. Games can close or look wrong with it. If you ignore this warning, your reports will say so.",
                 DriverGpu.familyNotice("T", "Adreno 7xx", "Adreno 619"));
+        eq("Installed T, but not picked: it is made for Adreno 7xx. To use it anyway, pick it in the driver list.", DriverGpu.familyNotPicked("T", "Adreno 7xx"));
         eq(false, DriverGpu.ignoreKey("t1", "Adreno 619").equals(DriverGpu.ignoreKey("t2", "Adreno 619")));
         eq(false, DriverGpu.ignoreKey("t1", "Adreno 619").equals(DriverGpu.ignoreKey("t1", "Adreno 830")));
         eq("driver warning ignored by the player: made for Adreno 7xx, phone has Adreno 619", DriverGpu.ignoredLine("Adreno 7xx", "Adreno 619"));

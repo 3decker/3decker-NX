@@ -5658,3 +5658,4 @@ Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines.
 Ignore and play	Ignorar e jogar
 Ignore and use it	Ignorar e usar
 {} is made for {} and this phone has {}. Games can close or look wrong with it. If you ignore this warning, your reports will say so.	{} foi feito para {} e este telefone tem {}. Com ele os jogos podem fechar ou ficar com a imagem errada. Se você ignorar este aviso, isso ficará anotado nos seus relatórios.
+Installed {}, but not picked: it is made for {}. To use it anyway, pick it in the driver list.	{} foi instalado, mas não escolhido: foi feito para {}. Para usar mesmo assim, escolha na lista de drivers.

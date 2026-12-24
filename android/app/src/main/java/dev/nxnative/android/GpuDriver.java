@@ -220,12 +220,16 @@ public final class GpuDriver {
 
     /** Picks a driver just installed, unless it is for another GPU; the message for the player */
     static String pickInstalled(Context c, Info i) {
-        String other = otherGpu(c, i);
-        if (other != null) return DriverGpu.notPicked(i.label(), other);
+        if (asks(c, i)) return notPicked(c, i);
         select(c, i);
         return "GPU driver installed and picked: " + i.label();
     }
-    public static String notPicked(Context c, Info i) { return DriverGpu.notPicked(i.label(), otherGpu(c, i)); }
+    /** Whether an install leaves the driver unpicked: it is for another GPU, and the player has not said to use it */
+    public static boolean asks(Context c, Info i) { return otherGpu(c, i) != null || asksFamily(c, i); }
+    public static String notPicked(Context c, Info i) {
+        String maker = otherGpu(c, i);
+        return maker != null ? DriverGpu.notPicked(i.label(), maker) : DriverGpu.familyNotPicked(i.label(), madeForOther(c, i));
+    }
     // 3DECKER-NX end
 
     private static JSONObject meta(File f) {

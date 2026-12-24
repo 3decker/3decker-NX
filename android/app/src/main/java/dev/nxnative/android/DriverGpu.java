@@ -62,6 +62,9 @@ final class DriverGpu {
         return f == null ? null : "Made for " + f + ", this phone has " + gpu + ": it can crash or look wrong. Pick one for your GPU.";
     }
 
+    /** As notPicked, for another Adreno family's: it may run, so the list still offers it, after a warning */
+    static String familyNotPicked(String driver, String family) { return "Installed " + driver + ", but not picked: it is made for " + family + ". To use it anyway, pick it in the driver list."; }
+
     /** The other Adreno family a driver's name says ("Adreno 7xx"), null when familyLine has nothing to say */
     static String family(String name, String version, String gpu) {
         java.util.TreeSet<String> f = dev.peanuts.ui.DriverMatch.families(name + " " + version);

@@ -381,7 +381,8 @@ public final class DriverActivity extends Activity {
     /** The line under a driver's name with a known problem after it, in the danger colour */
     private CharSequence withProblem(String about, String problem) {
         if (problem == null) return about;
-        android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder(about);
+        android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder(Lang.any(this, about));   // 3DECKER-NX: a styled text is not translated later
+        problem = Lang.any(this, problem);
         if (s.length() > 0) s.append('\n');
         int from = s.length();
         s.append(problem);
@@ -661,7 +662,7 @@ public final class DriverActivity extends Activity {
 
     /** Picks a driver just installed (not one for another GPU: it stays in the list) and says so */
     private String pickInstalled(Context c, DriverPort.Driver d) {
-        if (DriverPort.otherGpu(c, d)) return GpuDriver.notPicked(c, d.info);
+        if (d != null && GpuDriver.asks(c, d.info)) return GpuDriver.notPicked(c, d.info);
         select(c, d, false);
         return installedMessage(d);
     }
