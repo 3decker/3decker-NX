@@ -1436,6 +1436,20 @@ static void rt_peek(const char *what, int i, const tex_t *t, const vka_img *im, 
          (unsigned long long)t->serial, t->d.target, t->d.format, t->d.width, t->d.height, t->d.depth, t->d.levels, (void *)t->mem, lv, l0, nl,
          im ? (unsigned long long)im->serial : 0ULL, im ? (const void *)im->mem : NULL, im ? im->w : 0, im ? im->h : 0, im ? im->layers : 0, im ? im->levels : 0);
 }
+// Every storage buffer binding left out, not only the first address (DM_LOG=draw): the shader that binds it and whether its page is one a virtual pool has not mapped, has
+// mapped to memory the GPU was not given, or lies in no virtual pool. Each shader, binding and reason once, 64 at most
+static void ssbo_miss(uint64_t key, int st, const vka_res *r) {
+    extern int nvn_sparse_in(uint64_t a); extern uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical); uint64_t vka_frame(void);
+    static uint64_t seen[64]; static int n;   // the recording thread's
+    if (!LOG_ON(draw) || n == 64) return;
+    uint64_t p = 0; int why = !nvn_sparse_in(r->addr) ? 0 : nvn_sparse_buffer_run(r->addr, 1, &p) ? 2 : 1;
+    uint64_t id = (key * 0x9E3779B97F4A7C15ull) ^ (uint64_t)r->binding << 8 ^ (uint64_t)st << 4 ^ (uint64_t)why;
+    for (int i = 0; i < n; i++) if (seen[i] == id) return;
+    seen[n++] = id;
+    VLOG("storage buffer not bound: frame %llu shader %016llx stage %d binding %u address %#llx size %llu%s: %s (%#llx)", (unsigned long long)vka_frame(), (unsigned long long)key, st, r->binding,
+         (unsigned long long)r->addr, (unsigned long long)r->size, r->flags & DMSH_VK_BF_RW ? " (written)" : "",
+         why == 0 ? "in no virtual pool" : why == 1 ? "in a virtual pool, page not mapped" : "in a virtual pool, mapped", (unsigned long long)p);
+}
 static int ssbo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi, uint64_t *physical) {
     VkBuffer b; VkDeviceSize o;
     uint64_t want = size && size < V.sb_range ? size : V.sb_range;
@@ -1717,6 +1731,7 @@ static inline __attribute__((always_inline)) int stage_write_descriptors(const v
             switch (r[i].what) {
             case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, bi, &physical) : ubo_desc(r[i].addr, r[i].size, bi);
                 if (ok && storage && (r[i].flags & DMSH_VK_BF_RW)) vka_tex_gw_opaque(physical, bi->range);   // the shader may store into it
+                if (!ok && storage) ssbo_miss(sh->key, st, &r[i]);
                 if (ok && storage) sb_peek_note(sh->key, st, &r[i]);
                 if (ok && !storage) ub_peek_note(sh->key, st, &r[i]);
                 if (ok) sb_watch_use(sh->key, st, &r[i], storage, bi);

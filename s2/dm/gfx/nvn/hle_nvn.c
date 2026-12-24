@@ -3587,6 +3587,7 @@ static uint64_t sparse_run(uint64_t a, uint64_t n, uint64_t *physical, int mode)
 uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical) {
     return sparse_run(a, n, physical, BUF_REPLAY);
 }
+int nvn_sparse_in(uint64_t a) { pthread_mutex_lock(&g_vp_mu); int in = vpool_at(NULL, a) != NULL; pthread_mutex_unlock(&g_vp_mu); return in; }   // a lies in a virtual pool's range
 // Placement may wait for GPU work. Keep it outside the page table lock and off the replay thread.
 static void sparse_buffer_place(uint64_t a, uint64_t n, int record) {
     while (n) {

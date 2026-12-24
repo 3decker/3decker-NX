@@ -1,0 +1,9 @@
+games	0400C76024710000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los videos del juego ya reciben los datos que les faltaban para mostrarse: antes no salía ninguna imagen de ellos. Todavía no se ha probado en un teléfono, así que no sabemos si eso quita la pantalla negra del inicio.
+pt	Os vídeos do jogo já recebem os dados que faltavam para aparecer: antes não saía nenhuma imagem deles. Ainda não foi testado em um telefone, então não sabemos se isso remove a tela preta do início.
+en	The game's videos now get the data they were missing to show: before, no picture came out of them. Not tried on a phone yet, so we do not know whether it removes the black screen at the start.
+source	hle_codec_video.c h_cv_h264init, h_cv_h264init2
