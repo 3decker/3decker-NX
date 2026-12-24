@@ -114,6 +114,7 @@ typedef struct {
     uint32_t qos_e1;   // 3DECKER-NX: game.tsv qos_edges, first edge (<= e1 user-interactive; DM_QOS_EDGES overrides)
     uint32_t qos_e2;   // 3DECKER-NX: game.tsv qos_edges, second edge (<= e2 user-initiated, the rest utility)
     uint32_t gpu_floor_fixed;   // 3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)
+    uint32_t cmd_reclaim_write;   // 3DECKER-NX: game.tsv cmd_reclaim write (hle_nvn.c hostseg_overwrite: a host-lent command segment goes back when its list is written over)
 // END GENERATED: struct-fields
 } dm_game_profile_t;
 

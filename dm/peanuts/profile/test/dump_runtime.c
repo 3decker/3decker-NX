@@ -77,6 +77,7 @@ int main(int argc, char **argv) {
     printf("qos_map=%d\n", (int)p->qos_map);
     printf("qos_e1=%d\n", (int)p->qos_e1);
     printf("qos_e2=%d\n", (int)p->qos_e2);
+    printf("cmd_reclaim_write=%d\n", (int)p->cmd_reclaim_write);
     printf("gpu_floor_fixed=%d\n", (int)p->gpu_floor_fixed);
 // END GENERATED: scalar-dump
     for (int i = 0; i < (int)p->nmod; i++) printf("modules[%d]=%s\n", i, p->modules[i]);

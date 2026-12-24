@@ -73,6 +73,7 @@ int main(void) {
     printf("qos_map=%d\n", (int)DM_GAME_QOS_MAP);
     printf("qos_e1=%d\n", (int)DM_GAME_QOS_E1);
     printf("qos_e2=%d\n", (int)DM_GAME_QOS_E2);
+    printf("cmd_reclaim_write=%d\n", (int)DM_GAME_CMD_RECLAIM_WRITE);
     printf("gpu_floor_fixed=%d\n", (int)DM_GAME_GPU_FLOOR_FIXED);
 // END GENERATED: scalar-dump
     { static const char *mods[] = DM_GAME_MODULES; for (int i = 0; i < DM_GAME_NMOD; i++) printf("modules[%d]=%s\n", i, mods[i]); }

@@ -1,0 +1,9 @@
+games	01009B90006DC000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	375
+es	Ya se puede preparar desde la app, con la actualización 3.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Los niveles en línea no funcionan.
+pt	Já pode ser preparado pelo app, com a atualização 3.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». As fases online não funcionam.
+en	It can now be prepared in the app, with update 3.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game». Online courses do not work.
+source	profile tables from zkkzkk/nx-pocket and seedds/nxnative (MIT)
