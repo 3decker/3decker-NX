@@ -124,6 +124,7 @@
 
 ### The files a crashed game read last (`[dm] file read:`)
 
+- **Symptom:** a crash in a game's loading code, on data that is not what the file's format should hold.
 - `[dm] file read: xN is in <file> …` names a game file the register points into (one of the last 32 reads of 4 KiB and more, `dm/host/fs_reads.h`), whether the file on the phone still matches the SHA-256 its `.nup` keeps, and whether the read's first bytes are still in memory. `DAMAGED` (with its `[RED]` line): import again. Whole and `as read`: the data is what the import wrote, look at the game's use of it. Whole and `CHANGED since the read`: something wrote over the buffer (or the game did, a file relocated in place). A file read straight from a dump is not checked.
 - **Check:** `dm/host/tests/t_fs_reads.c`; `dm/tools/tests/test_log_digest.py` for the message the player sees. Not seen in a phone's log yet.
 
