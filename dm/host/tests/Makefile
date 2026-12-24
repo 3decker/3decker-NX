@@ -131,6 +131,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 # CopyCommands: a copied record's program and textures are its own copies (nvn_capture.c cap_rec_moved)
 	$(B)/t_nvn_copycmd
 	$(B)/t_android_t2tpath
+	$(B)/t_android_drawtex
 	$(B)/t_android_imgstore_dc   # PEANUTS(upstream-candidate)
 	$(B)/t_android_imgholds   # 3DECKER-NX
 	$(B)/t_android_cmdhandle
@@ -671,6 +672,10 @@ run: $(B)/t_nvn_progsnap
 $(B)/t_nvn_copycmd: t_nvn_copycmd.c ../../gfx/nvn/nvn_capture.c ../../gfx/nvn/nvn_capture.h ../../gfx/nvn/nvn_progsnap.h ../../gfx/nvn/nvn_obj.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ t_nvn_copycmd.c
 run: $(B)/t_nvn_copycmd
+# DrawTexture's rectangles, scissor and texture coordinates (vka_drawtex.h; vka_drawtex.inc draw_tex)
+$(B)/t_android_drawtex: t_android_drawtex.c $(VKA)/vka_drawtex.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_drawtex.c -lm
+run: $(B)/t_android_drawtex
 # A scaled texture copy is a blit only into a blit destination; a depth one into a format that is none is a draw (vka_t2tpath.h; vka_exec.c copy_t2t)
 $(B)/t_android_t2tpath: t_android_t2tpath.c $(VKA)/vka_t2tpath.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_t2tpath.c

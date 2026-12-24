@@ -5958,6 +5958,14 @@ int vka_tex_id_target(int id) {
     pthread_mutex_unlock(&g_tmu);
     return t;
 }
+int vka_tex_id_size(int id, uint32_t *w, uint32_t *h) {   // 3DECKER-NX: vka_drawtex.inc
+    pthread_mutex_lock(&g_tmu);
+    const treg_ent *te = treg_lookup(id);
+    int ok = id > 0 && te->t.serial != 0;
+    if (ok) { uint32_t lv = te->has_v && te->v.set_levels ? (uint32_t)te->v.base_level : 0; if (lv > 31) lv = 31; *w = (uint32_t)te->t.d.width >> lv; *h = (uint32_t)te->t.d.height >> lv; if (!*w) *w = 1; if (!*h) *h = 1; }
+    pthread_mutex_unlock(&g_tmu);
+    return ok;
+}
 // A buffer texture (NVN_TEXTURE_TARGET_BUFFER, as the texture or its view names it) of texture ID id: its storage's guest address, its element count and its NVN format (the
 // view's when it sets one). 0 = not a live buffer texture (vka_tbuf.c, which binds them: images are not made of them, img_create_)
 int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format) {
