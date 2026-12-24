@@ -68,6 +68,11 @@ The lists of recorded pipelines (pso_manifest.tsv) of Yoshi and the Mysterious B
 Warhammer Survivors, and the shaders such lists add to shader_seen.tsv of Yoshi and the Mysterious Book, Hyrule Warriors: Age of Imprisonment and Pokemon
 Pokopia, from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
+The code fixes (dm/games/<id>/patches.py) of The Witcher 3 (01003D100E9C6000, commit 7d04760d), Mario + Rabbids Sparks of Hope (0100317013770000, 1cfd0499, with
+EltonGu), Immortals Fenyx Rising (01004A600EC0A000, 0f72835f), Kirby and the Forgotten Land and Kirby's Return to Dream Land Deluxe (01004D300C5AE000,
+01006B601380E000, 4cf671e2, with 780478500-ux and icebear9122), and their tests (dm/tools/tests/test_code_fixes_181.py), by seedds, from nxnative
+(https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 Super Mario Maker 2's profile (dm/games/01009B90006DC000) and the command segment rule in dm/gfx/nvn/nvn_hostseg.h from
 NX Pocket (https://github.com/zkkzkk/nx-pocket) by zkkzkk, a fork of nxnative (https://github.com/seedds/nxnative), under
 the MIT notice preserved below (Copyright (c) 2026 seedds)

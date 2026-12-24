@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.1",
+   "date": "-"
+  },
+  {
    "version": "1.8.0",
    "date": "2026-12-24"
   },
@@ -2408,6 +2412,79 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.1-witcher-3-exposicion",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "01003D100E9C6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los sitios con sol no deberían quedarse en blanco: el juego medía el brillo de la imagen antes de terminar de borrar la medida anterior. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "Os lugares com sol não devem mais ficar brancos: o jogo media o brilho da imagem antes de terminar de apagar a medida anterior. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "Sunlit places should no longer stay white: the game measured the picture's brightness before the last measure was fully cleared. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.1-mario-rabbids-exposicion",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0100317013770000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las escenas con mucha luz no deberían verse lavadas en blanco: el juego medía el brillo de la imagen antes de terminar de borrar la medida anterior. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "As cenas com muita luz não devem mais ficar lavadas de branco: o jogo media o brilho da imagem antes de terminar de apagar a medida anterior. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "Bright scenes should no longer wash out to white: the game measured the picture's brightness before the last measure was fully cleared. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.1-kirby-orden-al-cargar",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "01004D300C5AE000",
+    "01006B601380E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego no debería cerrarse al continuar la partida ni al entrar en una fase: preparaba a la vez dos partes que se necesitan una a la otra. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "O jogo não deve mais fechar ao continuar a partida nem ao entrar em uma fase: preparava ao mesmo tempo duas partes que precisam uma da outra. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "The game should no longer close when you continue or enter a stage: it prepared two parts at once that need each other. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.1-fenyx-suelo",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "01004A600EC0A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El suelo cercano no debería desaparecer ni verse agua en su lugar: el juego contaba lo que hay que dibujar antes de terminar de poner la cuenta a cero. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "O chão próximo não deve mais sumir nem mostrar água no seu lugar: o jogo contava o que deve desenhar antes de terminar de zerar a conta. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "Near ground should no longer vanish with water in its place: the game counted what to draw before the count was fully set to zero. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
+  },
   {
    "id": "1.8.0-zelda-totk-ultramano-retroceso",
    "version": "1.8.0",
