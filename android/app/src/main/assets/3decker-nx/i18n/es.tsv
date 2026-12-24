@@ -5474,7 +5474,7 @@ The save was not imported because the screen changed. Import it again.	La partid
 Save restored	Partida restaurada
 Save copied	Partida copiada
 Save not copied	Partida no copiada
-Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES y Super Nintendo) se copian a un .zip en {}
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation) se copian a un .zip en {}
 Tell the developer how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here. The logs are cleaned of folders, file names and keys first, and reports are public on GitHub.	Cuéntale al desarrollador cómo te fue con un juego en otro emulador, con su registro y hasta 3 capturas. Sirve para agregar o arreglar el juego aquí. Antes se quitan de los registros las carpetas, los nombres de archivo y las claves, y los reportes son públicos en GitHub.
 Restore an earlier save	Volver a una partida anterior
 Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	¿Volver a la partida copiada el {}? La partida que el juego tiene ahora se copia antes a esta lista, para que puedas volver a ella.
@@ -5597,7 +5597,44 @@ This file could not be read as a Super Nintendo game.	Este archivo no se pudo le
 The Super Nintendo emulator stopped (error {}).	El emulador de Super Nintendo se detuvo (error {}).
 This game's cartridge has a special chip ({}) that the app cannot run yet, so the game was not started. Your file is fine.	El cartucho de este juego lleva un chip especial ({}) que la app todavía no puede usar, así que el juego no se abrió. Tu archivo está bien.
 From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	De GameTDB, una base de datos pública de portadas: solo se envía el código de cada juego. Las cajas de Game Boy, Nintendo DS, Nintendo 64, NES y Super Nintendo vienen de la colección libretro-thumbnails en GitHub: la app descarga su lista de nombres y pide la caja por el nombre del archivo del juego; no se envía nada más. Apagado: el icono del propio juego o su primera letra.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	De GameTDB, una base de datos pública de portadas: solo se envía el código de cada juego. Las cajas de Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation vienen de la colección libretro-thumbnails en GitHub: la app descarga su lista de nombres y pide la caja por el nombre del archivo del juego; no se envía nada más. Apagado: el icono del propio juego o su primera letra.
 No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo games once their folder is added below.	Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola; los de Game Boy, Nintendo DS, Nintendo 64, NES y Super Nintendo, después de agregar su carpeta aquí abajo.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation games once their folder is added below.	Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola; los de Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation, después de agregar su carpeta aquí abajo.
 NES games, by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team	Juegos de NES, de Martin Freij, R. Danbrook, Rupert Carmichael y el equipo de libretro
 The NES picture's TV filter, by Shay Green	El filtro de TV de la imagen de NES, de Shay Green
 Super Nintendo games: Mednafen's snes_faust, by the Mednafen team	Juegos de Super Nintendo: snes_faust de Mednafen, del equipo de Mednafen
+
+# Sega and PlayStation (1.8.0)
+Sega	Sega
+PlayStation	PlayStation
+Sega games	Juegos de Sega
+PlayStation games	Juegos de PlayStation
+Sega games folders	Carpetas de juegos de Sega
+PlayStation games folders	Carpetas de juegos de PlayStation
+Genesis / Mega Drive (.md, .gen, .smd, .bin), Master System (.sms), Game Gear (.gg), Sega CD (.cue, .chd, .iso, .m3u) and 32X (.32x) games in these folders show here.	Los juegos de Genesis / Mega Drive (.md, .gen, .smd, .bin), Master System (.sms), Game Gear (.gg), Sega CD (.cue, .chd, .iso, .m3u) y 32X (.32x) de estas carpetas aparecen aquí.
+PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders show here.	Los juegos de PlayStation (.cue con su .bin, .chd, .pbp, .iso, .m3u) de estas carpetas aparecen aquí.
+{} is a Sega game. Sega games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} es un juego de Sega. Los juegos de Sega se juegan desde una carpeta: elige la carpeta donde está y todos sus juegos aparecen aquí.
+This file could not be read as a Sega game.	Este archivo no se pudo leer como un juego de Sega.
+This file could not be read as a PlayStation game.	Este archivo no se pudo leer como un juego de PlayStation.
+The Sega emulator stopped (error {}).	El emulador de Sega se detuvo (error {}).
+The PlayStation emulator stopped (error {}).	El emulador de PlayStation se detuvo (error {}).
+The game could not be copied to the app's own folder. Check that the phone has free space.	No se pudo copiar el juego a la carpeta de la app. Revisa que el teléfono tenga espacio libre.
+This disc also needs the file {}, and the folder it was opened from does not show it to the app. Put the games in a folder of the phone's own storage and add that folder.	Este disco también necesita el archivo {}, y la carpeta desde donde se abrió no se lo muestra a la app. Pon los juegos en una carpeta del almacenamiento del propio teléfono y agrega esa carpeta.
+This disc also needs the file {}, and it is not in the same folder. A .cue names its tracks: keep them together, with their own names.	Este disco también necesita el archivo {}, y no está en la misma carpeta. Un .cue nombra sus pistas: mantenlos juntos, con sus propios nombres.
+Sega 32X games are experimental here and need three files from your own console (its BIOS). Missing now: {}. If you have it, pick it and the app keeps a copy.	Los juegos de Sega 32X son experimentales aquí y necesitan tres archivos de tu propia consola (su BIOS). Ahora falta: {}. Si lo tienes, elígelo y la app guarda una copia.
+Sega CD games need a file from your own console: its BIOS, {}. If you have it, pick it and the app keeps a copy. Each region's discs need that region's file.	Los juegos de Sega CD necesitan un archivo de tu propia consola: su BIOS, {}. Si lo tienes, elígelo y la app guarda una copia. Los discos de cada región necesitan el archivo de esa región.
+Choose file	Elegir archivo
+This phone has no app to pick a file with.	Este teléfono no tiene una app para elegir un archivo.
+That file is not a BIOS the app can use as {}. Nothing was changed.	Ese archivo no es una BIOS que la app pueda usar como {}. No se cambió nada.
+Kept. It is used the next time you open a game.	Guardada. Se usa la próxima vez que abras un juego.
+Change disc	Cambiar disco
+Disc {}	Disco {}
+Analog mode: on	Modo analógico: encendido
+Analog mode: the game decides	Modo analógico: lo decide el juego
+Use my console's BIOS	Usar la BIOS de mi consola
+Higher looks sharper, uses the phone's graphics chip and is a test here: if a game shows wrong, go back to 1x. It changes the next time you open a game.	Más alta se ve más nítida, usa el chip gráfico del teléfono y aquí es una prueba: si un juego se ve mal, vuelve a 1x. Cambia la próxima vez que abras un juego.
+Sega Genesis, Master System, Game Gear, Sega CD and 32X games, by Michael Pavone and the libretro team	Juegos de Sega Genesis, Master System, Game Gear, Sega CD y 32X, de Michael Pavone y el equipo de libretro
+PlayStation games: a fork of DuckStation as it was under the GPL, by Connor McLaughlin and the libretro team	Juegos de PlayStation: una derivación de DuckStation de cuando estaba bajo la GPL, de Connor McLaughlin y el equipo de libretro
+OpenBIOS (in SwanStation)	OpenBIOS (en SwanStation)
+The PlayStation's start-up program, written anew by the PCSX-Redux authors	El programa de arranque de la PlayStation, escrito de nuevo por los autores de PCSX-Redux
+Libraries in BlastEm and SwanStation	Bibliotecas de BlastEm y SwanStation

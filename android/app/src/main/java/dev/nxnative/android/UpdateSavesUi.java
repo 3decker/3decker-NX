@@ -56,7 +56,7 @@ public final class UpdateSavesUi {
         l.add(new UpdateSaves.Source("dolphin/Wii/title/", new File(root, "dolphin/Wii/title")));
         l.add(new UpdateSaves.Source("dolphin/StateSaves/", new File(root, "dolphin/StateSaves")));
         l.add(new UpdateSaves.Source("cemu/mlc01/usr/save/", new File(root, "cemu/mlc01/usr/save")));
-        for (File d : new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c)}) {   // Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo: battery saves (with their backups) and save states
+        for (File d : new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c), Sega.dir(c), Ps1.dir(c)}) {   // Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation: battery saves (with their backups) and save states
             l.add(new UpdateSaves.Source(d.getName() + "/saves/", new File(d, "saves")));
             l.add(new UpdateSaves.Source(d.getName() + "/states/", new File(d, "states")));
         }
@@ -127,7 +127,7 @@ public final class UpdateSavesUi {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         File dir = folder(a);
         List<File> l = UpdateSaves.list(dir);
-        box.text(dev.peanuts.ui.Lang.any(a, "Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo) are copied to one .zip in {}")
+        box.text(dev.peanuts.ui.Lang.any(a, "Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation) are copied to one .zip in {}")
                 .replace("{}", dir.getPath()));
         box.note("The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.");
         AlertDialog[] d = {null};

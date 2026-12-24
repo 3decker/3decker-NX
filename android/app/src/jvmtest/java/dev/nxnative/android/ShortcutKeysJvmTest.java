@@ -64,7 +64,7 @@ public final class ShortcutKeysJvmTest {
         eq(":retro", ShortcutKeys.processOf("gba"));
         eq(":retro", ShortcutKeys.processOf("nds"));   // Nintendo DS games run on the Game Boy's screen
         eq(":n64", ShortcutKeys.processOf("n64"));
-        for (String con : new String[] {"nes", "snes"}) {   // 3DECKER-NX: on the Game Boy's screen too
+        for (String con : new String[] {"nes", "snes", "sega", "ps1"}) {   // 3DECKER-NX: on the Game Boy's screen too
             eq(":retro", ShortcutKeys.processOf(con));
             eq(con, ShortcutKeys.console(ShortcutKeys.otherKey(con, "x")));
             eq(ShortcutKeys.Act.BACK, ShortcutKeys.decide(con, "gba", true));

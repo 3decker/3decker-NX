@@ -12,7 +12,7 @@ import dev.peanuts.folders.OwnFolder;
 
 /**
  * 3DECKER-NX: the consoles that get a folder in the app's own games folder (OwnFolder): Switch, and those whose folders the app keeps itself and reads by path
- * too (OtherGames.walk): Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo. GameCube, Wii, Wii U and 3DS keep the folders their own screens pick, and Switch 2 its own list
+ * too (OtherGames.walk): Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation. GameCube, Wii, Wii U and 3DS keep the folders their own screens pick, and Switch 2 its own list
  */
 public final class OwnConsoles {
     private OwnConsoles() {}
@@ -21,7 +21,7 @@ public final class OwnConsoles {
     public static List<String> names() {
         List<String> out = new ArrayList<>();
         out.add(OwnFolder.SWITCH);
-        for (String c : new String[] {OwnFolder.GAME_BOY, OwnFolder.DS, OwnFolder.N64, OwnFolder.NES, OwnFolder.SNES}) if (key(c) != null) out.add(c);
+        for (String c : new String[] {OwnFolder.GAME_BOY, OwnFolder.DS, OwnFolder.N64, OwnFolder.NES, OwnFolder.SNES, OwnFolder.SEGA, OwnFolder.PS1}) if (key(c) != null) out.add(c);
         return out;
     }
 
@@ -33,6 +33,8 @@ public final class OwnConsoles {
             case OwnFolder.N64: return N64.present() ? N64.FOLDERS : null;
             case OwnFolder.NES: return Nes.present() ? Nes.FOLDERS : null;
             case OwnFolder.SNES: return Snes.present() ? Snes.FOLDERS : null;
+            case OwnFolder.SEGA: return Sega.present() ? Sega.FOLDERS : null;
+            case OwnFolder.PS1: return Ps1.present() ? Ps1.FOLDERS : null;
             default: return null;
         }
     }

@@ -16,6 +16,8 @@
         <exclude domain="external" path="n64/system" />
         <exclude domain="external" path="nes/system" />
         <exclude domain="external" path="snes/system" />
+        <exclude domain="external" path="sega/system" />
+        <exclude domain="external" path="ps1/system" />
         <exclude domain="external" path="dolphin/Config/RetroAchievements.ini" />
     </cloud-backup>
     <device-transfer>
@@ -31,6 +33,8 @@
         <exclude domain="external" path="n64/system" />
         <exclude domain="external" path="nes/system" />
         <exclude domain="external" path="snes/system" />
+        <exclude domain="external" path="sega/system" />
+        <exclude domain="external" path="ps1/system" />
         <exclude domain="external" path="dolphin/Config/RetroAchievements.ini" />
     </device-transfer>
 </data-extraction-rules>

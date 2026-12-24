@@ -15,7 +15,7 @@ final class ShortcutKeys {
     private ShortcutKeys() {}
 
     /** The consoles' keys, as AllGamesActivity and OtherGames name them */
-    static final String SWITCH = "switch", SWITCH2 = "switch2", GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64 = "n64", NES = "nes", SNES = "snes";
+    static final String SWITCH = "switch", SWITCH2 = "switch2", GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64 = "n64", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1";
     private static final String S1 = "s1-", S2 = "s2-";
 
     /** A Switch game's key: its title ID (16 hex digits), else null */
@@ -60,10 +60,11 @@ final class ShortcutKeys {
         return SWITCH.equals(c) || SWITCH2.equals(c) ? key.substring(3).toUpperCase(Locale.ROOT) : null;
     }
 
-    private static boolean other(String console) { return GC.equals(console) || WIIU.equals(console) || N3DS.equals(console) || GBA.equals(console) || NDS.equals(console) || N64.equals(console) || NES.equals(console) || SNES.equals(console); }
+    private static boolean other(String console) { return GC.equals(console) || WIIU.equals(console) || N3DS.equals(console) || GBA.equals(console) || NDS.equals(console) || N64.equals(console) || NES.equals(console) || SNES.equals(console)
+            || SEGA.equals(console) || PS1.equals(console); }
 
-    /** The console whose screen plays this console's games: Nintendo DS, NES and Super Nintendo games run on the Game Boy's screen (GbaActivity, :retro) */
-    static String screenConsole(String console) { return NDS.equals(console) || NES.equals(console) || SNES.equals(console) ? GBA : console; }
+    /** The console whose screen plays this console's games: Nintendo DS, NES, Super Nintendo, Sega and PlayStation games run on the Game Boy's screen (GbaActivity, :retro) */
+    static String screenConsole(String console) { return NDS.equals(console) || NES.equals(console) || SNES.equals(console) || SEGA.equals(console) || PS1.equals(console) ? GBA : console; }
 
     private static String tid(String s) {
         if (s == null) return null;
@@ -123,7 +124,7 @@ final class ShortcutKeys {
             case "org.dolphinemu.dolphinemu.activities.EmulationActivity": return GC;
             case "info.cemu.cemu.emulation.EmulationActivity": return WIIU;
             case "org.citra.citra_emu.activities.EmulationActivity": return N3DS;
-            case "dev.nxnative.android.GbaActivity": return GBA;   // Game Boy, Nintendo DS, NES and Super Nintendo games (screenConsole)
+            case "dev.nxnative.android.GbaActivity": return GBA;   // Game Boy, Nintendo DS, NES, Super Nintendo, Sega and PlayStation games (screenConsole)
             case "dev.nxnative.android.N64Activity": return N64;
             default: return null;
         }
@@ -137,7 +138,7 @@ final class ShortcutKeys {
             case GC: return ":gc";
             case WIIU: return ":wiiu_emu";
             case N3DS: return ":n3ds";
-            case GBA: case NDS: case NES: case SNES: return ":retro";
+            case GBA: case NDS: case NES: case SNES: case SEGA: case PS1: return ":retro";
             case N64: return ":n64";
             default: return null;
         }

@@ -12,9 +12,9 @@ public final class ConsoleSwipeJvmTest {
 
     public static void main(String[] args) {
         // the order: kept keys first, unknown and repeated ones dropped, missing ones after in the default order
-        eq(Arrays.asList("switch", "switch2", "gc", "wiiu", "3ds", "gba", "nds", "n64", "nes", "snes"), ConsoleSwipe.order(null));
-        eq(Arrays.asList("gba", "3ds", "n64", "switch", "switch2", "gc", "wiiu", "nds", "nes", "snes"), ConsoleSwipe.order("gba,3ds,n64,gba,x"));
-        eq(Arrays.asList("nds", "gba", "switch", "switch2", "gc", "wiiu", "3ds", "n64", "nes", "snes"), ConsoleSwipe.order("nds,gba"));
+        eq(Arrays.asList("switch", "switch2", "gc", "wiiu", "3ds", "gba", "nds", "n64", "nes", "snes", "sega", "ps1"), ConsoleSwipe.order(null));
+        eq(Arrays.asList("gba", "3ds", "n64", "switch", "switch2", "gc", "wiiu", "nds", "nes", "snes", "sega", "ps1"), ConsoleSwipe.order("gba,3ds,n64,gba,x"));
+        eq(Arrays.asList("nds", "gba", "switch", "switch2", "gc", "wiiu", "3ds", "n64", "nes", "snes", "sega", "ps1"), ConsoleSwipe.order("nds,gba"));
         // the stops: All, Favorites when any, then consoles with games in that order
         List<String> order = ConsoleSwipe.order("gba,switch");
         List<String> st = ConsoleSwipe.stops(order, new HashSet<>(Arrays.asList("switch", "gba", "wiiu")), true);
@@ -30,8 +30,8 @@ public final class ConsoleSwipeJvmTest {
         // moving a console: among the APK's own, the others after them
         List<String> all = ConsoleSwipe.order(null);
         List<String> mine = Arrays.asList("switch", "gc", "gba");
-        eq(Arrays.asList("gc", "switch", "gba", "switch2", "wiiu", "3ds", "nds", "n64", "nes", "snes"), ConsoleSwipe.moved(mine, all, 1, -1));
-        eq(Arrays.asList("switch", "gc", "gba", "switch2", "wiiu", "3ds", "nds", "n64", "nes", "snes"), ConsoleSwipe.moved(mine, all, 2, 1));
+        eq(Arrays.asList("gc", "switch", "gba", "switch2", "wiiu", "3ds", "nds", "n64", "nes", "snes", "sega", "ps1"), ConsoleSwipe.moved(mine, all, 1, -1));
+        eq(Arrays.asList("switch", "gc", "gba", "switch2", "wiiu", "3ds", "nds", "n64", "nes", "snes", "sega", "ps1"), ConsoleSwipe.moved(mine, all, 2, 1));
         // Game Boy files
         eq("GBA", GbaFiles.kind("Game (USA).GBA"));
         eq("GBC", GbaFiles.kind("a.gbc"));

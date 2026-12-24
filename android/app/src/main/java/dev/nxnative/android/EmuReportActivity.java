@@ -20,7 +20,7 @@ public final class EmuReportActivity extends Activity {
         super.onCreate(saved);
         String k = getIntent().getStringExtra("console");
         if (!OtherGames.GC.equals(k) && !OtherGames.WIIU.equals(k) && !OtherGames.N3DS.equals(k) && !OtherGames.GBA.equals(k) && !OtherGames.NDS.equals(k) && !OtherGames.N64K.equals(k)
-                && !OtherGames.NES.equals(k) && !OtherGames.SNES.equals(k)) { finish(); return; }
+                && !OtherGames.NES.equals(k) && !OtherGames.SNES.equals(k) && !OtherGames.SEGA.equals(k) && !OtherGames.PS1.equals(k)) { finish(); return; }
         if (saved != null) return;   // re-made (a rotation): its sheets are gone, the focus check ends it
         String name = getIntent().getStringExtra("name");
         if (name == null || name.trim().isEmpty()) name = "Unknown game";   // a report line (English, as all of them)

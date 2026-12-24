@@ -2490,6 +2490,40 @@
    ]
   },
   {
+   "id": "1.7.4-app-sega",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Sega llegan a la app: Genesis (Mega Drive), Master System, Game Gear, Sega CD y, como experimento, 32X. Agrega la carpeta de tus juegos en Todas las consolas y juega con botones en pantalla o con un mando, con portadas, estado guardado y ajustes de imagen. Sega CD y 32X necesitan la BIOS de tu propia consola: la app te la pide.",
+    "pt": "Os jogos de Sega chegam ao app: Genesis (Mega Drive), Master System, Game Gear, Sega CD e, como experimento, 32X. Adicione a pasta dos seus jogos em Todos os consoles e jogue com botões na tela ou com um controle, com capas, estado salvo e ajustes de imagem. Sega CD e 32X precisam da BIOS do seu próprio console: o app pede.",
+    "en": "Sega games come to the app: Genesis (Mega Drive), Master System, Game Gear, Sega CD and, as an experiment, 32X. Add your games folder in All consoles and play with on-screen buttons or a controller, with covers, a save state and picture settings. Sega CD and 32X need your own console's BIOS: the app asks for it."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.4-app-playstation",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de PlayStation llegan a la app: agrega la carpeta de tus discos (.cue con su .bin, .chd, .pbp o .m3u) en Todas las consolas y juega con botones y palancas en pantalla o con un mando, con tarjeta de memoria, estado guardado y cambio de disco. No hace falta BIOS; si un juego la pide, puedes usar la de tu propia consola.",
+    "pt": "Os jogos de PlayStation chegam ao app: adicione a pasta dos seus discos (.cue com o seu .bin, .chd, .pbp ou .m3u) em Todos os consoles e jogue com botões e alavancas na tela ou com um controle, com cartão de memória, estado salvo e troca de disco. Não precisa de BIOS; se um jogo pedir, você pode usar a do seu próprio console.",
+    "en": "PlayStation games come to the app: add your discs' folder (.cue with its .bin, .chd, .pbp or .m3u) in All consoles and play with on-screen buttons and sticks or a controller, with a memory card, a save state and disc changes. No BIOS is needed; if a game asks for one, you can use your own console's."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.4-app-nes-super-nintendo",
    "version": "1.7.4",
    "date": "-",

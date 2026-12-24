@@ -54,12 +54,15 @@ import dev.peanuts.ui.Lang;
  * 3DECKER-NX: a Nintendo DS game (the intent's "console" is Nds.CONSOLE; android/ndslib) runs here too, on the melonDS DS core: both screens in one picture,
  * the bottom one touched as the DS's touch screen (LibretroDroid hands a touch on the picture to the core as its pointer), the DS's buttons, its folder nds/.
  * 3DECKER-NX: NES and Super Nintendo games (Nes.CONSOLE, Snes.CONSOLE; android/neslib) run here as a Game Boy's do, on the Nestopia and Supafaust cores, in nes/ and snes/.
+ * 3DECKER-NX: Sega (Sega.CONSOLE; android/segalib) and PlayStation games (Ps1.CONSOLE; android/ps1lib) too, on the BlastEm and SwanStation cores, in sega/ and ps1/.
+ * Both cores open the game by its path themselves: a cartridge is written to the app's cache under a name with its extension, a disc is RetroDiscs' work.
  */
 public final class GbaActivity extends ComponentActivity {
     private static final String TAG = "nxgba";
     private static final String CORE = "libmgba_libretro_android.so";   // in the APK's lib/arm64-v8a, opened by name (libraries are not extracted)
     private static final String NDS_CORE = "libmelondsds_libretro_android.so";   // 3DECKER-NX: the Nintendo DS's (android/ndslib)
     private static final String NES_CORE = "libnestopia_libretro_android.so", SNES_CORE = "libsupafaust_libretro_android.so";   // 3DECKER-NX: android/neslib's
+    private static final String SEGA_CORE = "libblastem_libretro_android.so", PS1_CORE = "libswanstation_libretro_android.so";   // 3DECKER-NX: android/segalib's, android/ps1lib's
 
     private GLRetroView view;
     private RadialGamePad left, right;
@@ -71,6 +74,10 @@ public final class GbaActivity extends ComponentActivity {
     private float crossX, crossY;
     private boolean nds, swap, side;   // 3DECKER-NX: a Nintendo DS game; its screens swapped (bottom above) and side by side, kept for the next game
     private boolean nes, snes;   // 3DECKER-NX: a NES game; a Super Nintendo one
+    private boolean sega, ps1;   // 3DECKER-NX: a Sega game; a PlayStation one
+    private String segaSub = "";   // which Sega console (DiscFiles' words)
+    private String entry;          // the game's own file name: the file's, or that of a .zip's entry
+    private boolean analog;        // a PlayStation game with the controller's analog mode held on (the pause menu)
 
     @Override protected void onCreate(Bundle saved) {
         dev.peanuts.ui.Themes.apply(this);   // ThemeStart runs in the app's own process only: without the theme's colours the sheets' tabs and sliders are magenta
@@ -83,11 +90,21 @@ public final class GbaActivity extends ComponentActivity {
         nds = Nds.CONSOLE.equals(in.getStringExtra("console")) && Nds.present();
         nes = Nes.CONSOLE.equals(in.getStringExtra("console")) && Nes.present();
         snes = Snes.CONSOLE.equals(in.getStringExtra("console")) && Snes.present();
+        sega = Sega.CONSOLE.equals(in.getStringExtra("console")) && Sega.present();
+        ps1 = Ps1.CONSOLE.equals(in.getStringExtra("console")) && Ps1.present();
         if (name == null) name = file != null ? file : OtherGames.consoleWord(padKey());
-        saveName = Gba.saveName(file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName());
+        String fileName = file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName();
+        entry = fileName;
+        saveName = Gba.saveName(fileName);
+        String card = ps1 ? DiscFiles.saveName(fileName) : saveName;   // the discs of one game share their saves, not their states
+        if (sega) {
+            String kind = fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".zip") ? Sega.kind(this, path, fileName) : DiscFiles.segaKind(fileName);
+            card = DiscFiles.segaSaveName(fileName, kind);
+            if (!card.equals(DiscFiles.saveName(fileName))) saveName = card;
+        }
         File dir = dir();
         stateFile = new File(new File(dir, "states"), saveName + ".state");
-        try { battery = RetroSave.open(new File(new File(dir, "saves"), saveName + ".srm")); }
+        try { battery = RetroSave.open(new File(new File(dir, "saves"), card + ".srm")); }
         catch (IOException | RuntimeException e) {   // never start a game over a save that is there but cannot be read
             Log.w(TAG, "battery save not read: " + e);
             fail(Lang.any(this, "The game was not started because its save could not be read: playing on would write a new one over it. Restart the phone and try again."));
@@ -106,6 +123,8 @@ public final class GbaActivity extends ComponentActivity {
             }
             if (COPY.equals(game)) { ndsCopyThenStart(file); return; }
             startNds(game);
+        } else if (ps1 || sega && DiscFiles.disc(fileName)) {
+            startDisc(fileName);
         } else {
             waiting();
             new Thread(() -> {   // a cartridge is up to 32 MB (a Super Nintendo's 8), from a document or a .zip
@@ -127,6 +146,7 @@ public final class GbaActivity extends ComponentActivity {
             return;
         }
         if (nes || snes) { startNes(rom); return; }
+        if (sega) { startSega(rom); return; }
         GLRetroViewData data = new GLRetroViewData(this);
         data.setCoreFilePath(CORE);
         data.setGameFileBytes(rom);
@@ -157,13 +177,155 @@ public final class GbaActivity extends ComponentActivity {
         start(data, false);
     }
 
+    // ---- 3DECKER-NX: Sega and PlayStation ----
+
+    /**
+     * A Sega cartridge. The core takes a path only, and knows the console by the extension: the bytes, looked at first, go to the app's cache under a plain name with
+     * the game's own extension (one file, written again by each game)
+     */
+    private void startSega(byte[] rom) {
+        segaSub = DiscFiles.segaKind(entry) == null ? "" : DiscFiles.segaKind(entry);
+        if (!DiscFiles.cartridge(entry, rom)) { fail(unreadable()); return; }
+        if (DiscFiles.X32.equals(segaSub)) {
+            List<String> need = new ArrayList<>();
+            for (String b : Sega.X32_BIOS) if (!new File(new File(dir(), "system"), b).isFile()) need.add(b);
+            if (!need.isEmpty()) { askBios(need.get(0)); return; }
+        }
+        File game = new File(getCacheDir(), "sega-game" + entry.substring(entry.lastIndexOf('.')).toLowerCase(Locale.ROOT));
+        if (!RetroSave.writeAtomic(game, rom)) { fail(Lang.any(this, "The game could not be copied to the app's own folder. Check that the phone has free space.")); return; }
+        GLRetroViewData data = new GLRetroViewData(this);
+        data.setCoreFilePath(SEGA_CORE);
+        data.setGameFilePath(game.getAbsolutePath());
+        data.setVariables(segaVariables());
+        start(data, false);
+    }
+
+    /** BlastEm's options (its core option keys): the Sega CD's own backup memory is this app's battery save, as a cartridge's is, not a file of the core's */
+    private static Variable[] segaVariables() { return new Variable[] {new Variable("blastem_scd_system_bram", "frontend", null)}; }
+
+    /** A Sega CD or PlayStation disc: its files looked for off the main thread (RetroDiscs), then the game */
+    private void startDisc(String fileName) {
+        segaSub = sega ? DiscFiles.SEGA_CD : "";
+        waiting();
+        new Thread(() -> {
+            RetroDiscs.Disc disc;
+            try { disc = RetroDiscs.open(this, path, fileName); }
+            catch (IOException | RuntimeException e) {
+                Log.w(TAG, "disc not read: " + e);
+                disc = null;
+            }
+            RetroDiscs.Disc d = disc;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) { if (d != null) d.close(); return; }
+                discReady(d);
+            });
+        }, "disc-read").start();
+    }
+
+    private void discReady(RetroDiscs.Disc d) {
+        if (d == null) { fail(unreadable()); return; }
+        if (d.missing != null) {
+            fail(Lang.format(this, d.alone ? "This disc also needs the file {}, and the folder it was opened from does not show it to the app. Put the games in a folder of the phone's own storage and add that folder."
+                    : "This disc also needs the file {}, and it is not in the same folder. A .cue names its tracks: keep them together, with their own names.", d.missing));
+            return;
+        }
+        if (sega) {   // the core asks for the BIOS of the disc's region; when the disc does not tell, any of the three is taken as there
+            String bios = DiscFiles.segaCdBios(d.head);
+            File system = new File(dir(), "system");
+            boolean have = false;
+            for (String b : bios != null ? new String[] {bios} : new String[] {"bios_CD_U.bin", "bios_CD_E.bin", "bios_CD_J.bin"}) have |= new File(system, b).isFile();
+            if (!have) { d.close(); askBios(bios != null ? bios : "bios_CD_U.bin"); return; }
+        }
+        GLRetroViewData data = new GLRetroViewData(this);
+        data.setCoreFilePath(sega ? SEGA_CORE : PS1_CORE);
+        // descriptors only here: these two cores open their files themselves (need_fullpath), so LibretroDroid's readFileAsBytes(int), the one fdsan aborts on, is not used
+        if (d.path != null) data.setGameFilePath(d.path); else data.setGameVirtualFiles(d.files);
+        if (ps1) analog = getSharedPreferences(PS1_PAD, MODE_PRIVATE).getBoolean(saveName, false);
+        data.setVariables(sega ? segaVariables() : ps1Variables());
+        start(data, false);
+    }
+
+    private static final String PS1_PAD = "ps1_pad";   // this process's own preferences: the games with analog mode held on
+    private static final int DUALSHOCK = 1 << 8 | 5;   // SwanStation's RETRO_DEVICE_PS_DUALSHOCK: it starts as a plain controller, and a game that knows sticks turns them on
+
+    /**
+     * SwanStation's options (its core option keys): the memory card is this app's battery save; at 1x its own software renderer, which needs nothing of the phone's
+     * graphics driver, and OpenGL ES for a higher Resolution
+     */
+    private Variable[] ps1Variables() {
+        int scale = RetroPicture.look(this, padKey()).scale;
+        return new Variable[] {
+                new Variable("swanstation_MemoryCards_Card1Type", "Libretro", null),
+                new Variable("swanstation_GPU_Renderer", scale == 0 ? "Software" : "OpenGL", null),
+                new Variable("swanstation_GPU_ResolutionScale", scale == 0 ? "1" : scale == 1 ? "2" : "4", null),
+                new Variable("swanstation_Controller1_ForceAnalog", analog ? "true" : "false", null),
+                new Variable("swanstation_Display_ShowOSDMessages", "false", null),
+        };
+    }
+
+    private void ps1Analog(boolean on) {
+        analog = on;
+        getSharedPreferences(PS1_PAD, MODE_PRIVATE).edit().putBoolean(saveName, on).apply();
+        if (view != null) view.updateVariables(new Variable("swanstation_Controller1_ForceAnalog", on ? "true" : "false", null));
+    }
+
+    private static final int PICK_BIOS = 61;
+    private String wantBios;   // the name in system/ of the file being picked
+
+    /** A console's own start-up file is missing: which one, and a button to pick the player's copy */
+    private void askBios(String bios) {
+        wantBios = bios;
+        boolean[] picking = {false};
+        new dev.peanuts.ui.Sheet(this).setTitle(name)
+                .setMessage(Lang.format(this, bios.startsWith("32X") ? "Sega 32X games are experimental here and need three files from your own console (its BIOS). Missing now: {}. If you have it, pick it and the app keeps a copy."
+                        : "Sega CD games need a file from your own console: its BIOS, {}. If you have it, pick it and the app keeps a copy. Each region's discs need that region's file.", bios))
+                .setPositiveButton(Lang.any(this, "Choose file"), (d, w) -> { picking[0] = true; pickBios(); })
+                .setNegativeButton(Lang.any(this, "Cancel"), null)
+                .setOnDismissListener(d -> { if (!picking[0]) finish(); }).show();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void pickBios() {
+        try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK_BIOS); }
+        catch (RuntimeException e) { fail(Lang.any(this, "This phone has no app to pick a file with.")); }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK_BIOS) return;
+        boolean before = view == null;   // the game waits for it; else it was the PlayStation menu's
+        if (result != RESULT_OK || data == null || data.getData() == null) { if (before) finish(); return; }
+        byte[] b;
+        try (InputStream in = getContentResolver().openInputStream(data.getData())) { b = in == null ? null : readAll(in); }
+        catch (IOException | RuntimeException e) { b = null; }
+        boolean right = b != null && (ps1 ? DiscFiles.ps1BiosSize(b.length) : wantBios.startsWith("32X") ? b.length > 0 && b.length <= 1 << 16 : DiscFiles.segaCdBiosImage(b));
+        if (!right || !RetroSave.writeAtomic(new File(new File(dir(), "system"), wantBios), b)) {
+            String why = Lang.format(this, "That file is not a BIOS the app can use as {}. Nothing was changed.", wantBios);
+            if (before) fail(why); else toast(why);
+            return;
+        }
+        if (before) recreate(); else toast(Lang.any(this, "Kept. It is used the next time you open a game."));
+    }
+
+    /** The discs of an .m3u: the one picked goes in the console's drive */
+    private void changeDisc() {
+        int n = view.getAvailableDisks(false), now = view.getCurrentDisk(false);
+        String[] items = new String[n];
+        for (int i = 0; i < n; i++) items[i] = (i == now ? "✓ " : "") + Lang.format(this, "Disc {}", i + 1);
+        padSheet = true;
+        new dev.peanuts.ui.Sheet(this).setTitle(Lang.any(this, "Change disc")).setItems(items, (d, w) -> { if (w >= 0 && w < n && w != now) view.changeDisk(w, false); })
+                .setOnDismissListener(d -> { padSheet = false; resumeAfterMenu(); }).show();
+    }
+
     /** The app's folder of this game's console */
-    private File dir() { return nds ? Nds.dir(this) : nes ? Nes.dir(this) : snes ? Snes.dir(this) : Gba.dir(this); }
+    private File dir() { return nds ? Nds.dir(this) : nes ? Nes.dir(this) : snes ? Snes.dir(this) : sega ? Sega.dir(this) : ps1 ? Ps1.dir(this) : Gba.dir(this); }
 
     /** What a file the core does not take is told as */
     private String unreadable() {
         return Lang.any(this, nds ? "This file could not be read as a Nintendo DS game." : nes ? "This file could not be read as a NES game."
-                : snes ? "This file could not be read as a Super Nintendo game." : "This file could not be read as a Game Boy game.");
+                : snes ? "This file could not be read as a Super Nintendo game." : sega ? "This file could not be read as a Sega game."
+                : ps1 ? "This file could not be read as a PlayStation game." : "This file could not be read as a Game Boy game.");
     }
 
     /** A black screen while the game is read off the main thread; words on it only when that takes a moment */
@@ -228,8 +390,10 @@ public final class GbaActivity extends ComponentActivity {
         getLifecycle().addObserver(view);
         root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         left = nds ? NdsPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu"))
-                : snes ? SnesPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
-        right = nds ? NdsPads.right(this, Lang.any(this, "Start")) : snes ? SnesPads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
+                : snes ? SnesPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : sega ? SegaPads.left(this, sixButtons(), Lang.any(this, "Menu"))
+                : ps1 ? Ps1Pads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
+        right = nds ? NdsPads.right(this, Lang.any(this, "Start")) : snes ? SnesPads.right(this, Lang.any(this, "Start"))
+                : sega ? SegaPads.right(this, sixButtons(), Lang.any(this, DiscFiles.MASTER_SYSTEM.equals(segaSub) ? "Pause" : "Start")) : ps1 ? Ps1Pads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
         root.addView(left);
         root.addView(right);
         RetroPads.apply(this, padKey(), left, right);   // 3DECKER-NX: the player's size, opacity and place (the pause menu)
@@ -239,13 +403,30 @@ public final class GbaActivity extends ComponentActivity {
         immersive();
 
         GbaBridge.watch(this, view, new GbaBridge.ViewListener() {
-            @Override public void onFirstFrame() { loaded = true; }
+            @Override public void onFirstFrame() {
+                loaded = true;
+                if (ps1) view.setControllerType(0, DUALSHOCK);
+            }
             @Override public void onError(int code) {
                 Log.w(TAG, "LibretroDroid error " + code);
                 fail(code == GLRetroView.ERROR_LOAD_GAME ? unreadable() : Lang.format(GbaActivity.this, nds ? "The Nintendo DS emulator stopped (error {})."
-                        : nes ? "The NES emulator stopped (error {})." : snes ? "The Super Nintendo emulator stopped (error {})." : "The Game Boy emulator stopped (error {}).", code));
+                        : nes ? "The NES emulator stopped (error {})." : snes ? "The Super Nintendo emulator stopped (error {})."
+                        : sega ? "The Sega emulator stopped (error {})." : ps1 ? "The PlayStation emulator stopped (error {})." : "The Game Boy emulator stopped (error {}).", code));
             }
         });
+        if (ps1) {   // 3DECKER-NX: two sticks besides the cross
+            Ps1Pads.Listener l = new Ps1Pads.Listener() {
+                @Override public void onButton(int key, boolean pressed) {
+                    if (key == GbaBridge.MENU) { if (!pressed) menu(); return; }
+                    view.sendKeyEvent(pressed ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, key, 0);
+                }
+                @Override public void onMove(int which, float x, float y) { view.sendMotionEvent(PS1_MOVES[which], x, y, 0); }
+            };
+            Ps1Pads.listen(this, left, l);
+            Ps1Pads.listen(this, right, l);
+            Log.i(TAG, "started PS1 game");
+            return;
+        }
         GbaBridge.PadListener pads = new GbaBridge.PadListener() {
             @Override public void onButton(int key, boolean pressed) {
                 if (key == GbaBridge.MENU) { if (!pressed) menu(); return; }
@@ -255,8 +436,13 @@ public final class GbaActivity extends ComponentActivity {
         };
         GbaBridge.listen(this, left, pads);
         GbaBridge.listen(this, right, pads);
-        Log.i(TAG, "started " + (nds ? "NDS" : nes ? "NES" : snes ? "SNES" : advance ? "GBA" : "GB/GBC") + " game");
+        Log.i(TAG, "started " + (nds ? "NDS" : nes ? "NES" : snes ? "SNES" : sega ? "Sega " + segaSub : advance ? "GBA" : "GB/GBC") + " game");
     }
+
+    private static final int[] PS1_MOVES = {GLRetroView.MOTION_SOURCE_DPAD, GLRetroView.MOTION_SOURCE_ANALOG_LEFT, GLRetroView.MOTION_SOURCE_ANALOG_RIGHT};
+
+    /** A Genesis's controller (its CD and 32X too); a Master System's and a Game Gear's has two buttons */
+    private boolean sixButtons() { return !DiscFiles.MASTER_SYSTEM.equals(segaSub) && !DiscFiles.GAME_GEAR.equals(segaSub); }
 
     // ---- 3DECKER-NX: Nintendo DS ----
 
@@ -438,7 +624,7 @@ public final class GbaActivity extends ComponentActivity {
     }
 
     /** Whose button settings these are (RetroPads): the consoles' differ; also the game's console for OtherGames */
-    private String padKey() { return nds ? OtherGames.NDS : nes ? OtherGames.NES : snes ? OtherGames.SNES : OtherGames.GBA; }
+    private String padKey() { return nds ? OtherGames.NDS : nes ? OtherGames.NES : snes ? OtherGames.SNES : sega ? OtherGames.SEGA : ps1 ? OtherGames.PS1 : OtherGames.GBA; }
 
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
@@ -463,14 +649,14 @@ public final class GbaActivity extends ComponentActivity {
             if (raw == null) return null;
             if (!zip) return readAll(raw);
             try (ZipInputStream z = new ZipInputStream(raw)) {
-                for (ZipEntry e; (e = z.getNextEntry()) != null; ) if (!e.isDirectory() && mine(e.getName())) return readAll(z);
+                for (ZipEntry e; (e = z.getNextEntry()) != null; ) if (!e.isDirectory() && mine(e.getName())) { entry = new File(e.getName()).getName(); return readAll(z); }
             }
             return null;
         }
     }
 
     /** Whether a .zip's entry is a game of this console */
-    private boolean mine(String entry) { return nes ? GbaFiles.nesGame(entry) : snes ? GbaFiles.snesGame(entry) : Gba.kind(entry) != null; }
+    private boolean mine(String entry) { return nes ? GbaFiles.nesGame(entry) : snes ? GbaFiles.snesGame(entry) : sega ? DiscFiles.segaCartridge(entry) : Gba.kind(entry) != null; }
 
     private static byte[] readAll(InputStream in) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream(1 << 20);
@@ -496,7 +682,11 @@ public final class GbaActivity extends ComponentActivity {
      */
     private void saveBattery() {
         if (!loaded || view == null || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.CREATED)) return;
-        try { battery.write(view.serializeSRAM(false)); } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
+        try {
+            byte[] now = view.serializeSRAM(false);
+            if (sega && battery.bytes() == null && DiscFiles.blank(now)) return;   // 3DECKER-NX: a cartridge without a battery: the core hands over empty memory
+            battery.write(now);
+        } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
     }
 
     @Override protected void onPause() {
@@ -507,6 +697,11 @@ public final class GbaActivity extends ComponentActivity {
     @Override protected void onDestroy() {
         gone = true;
         if (ndsDoc != null) { try { ndsDoc.close(); } catch (IOException ignored) { } ndsDoc = null; }
+        if (sega && isFinishing()) {   // 3DECKER-NX: the cartridge's copy: the core has read it whole
+            File[] l = getCacheDir().listFiles((d, f) -> f.startsWith("sega-game"));
+            if (l != null) for (File f : l) //noinspection ResultOfMethodCallIgnored
+                f.delete();
+        }
         if (nds && isFinishing()) {   // a .zip's DS game unpacked for this game: the core read it whole at the start
             File[] l = ndsUnpacked().listFiles();
             if (l != null) for (File f : l) //noinspection ResultOfMethodCallIgnored
@@ -549,6 +744,11 @@ public final class GbaActivity extends ComponentActivity {
         if (nds) {   // 3DECKER-NX: the DS's two screens
             items.add(Lang.any(this, "Swap screens")); acts.add(() -> ndsScreens(!swap, side));
             items.add(side ? Lang.any(this, "Screens one above the other") : Lang.any(this, "Screens side by side")); acts.add(() -> ndsScreens(swap, !side));
+        }
+        if ((ps1 || sega) && loaded && view.getAvailableDisks(false) > 1) { items.add(Lang.any(this, "Change disc")); acts.add(this::changeDisc); }   // 3DECKER-NX: an .m3u's
+        if (ps1) {
+            items.add(Lang.any(this, analog ? "Analog mode: on" : "Analog mode: the game decides")); acts.add(() -> ps1Analog(!analog));
+            items.add(Lang.any(this, "Use my console's BIOS")); acts.add(() -> { wantBios = "bios.bin"; pickBios(); });
         }
         items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
         items.add(Lang.any(this, "Button size and place")); acts.add(() -> { padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, padKey(), () -> { RetroPads.apply(this, padKey(), left, right); place(); },
@@ -606,7 +806,7 @@ public final class GbaActivity extends ComponentActivity {
             case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
             case KeyEvent.KEYCODE_BUTTON_A: case KeyEvent.KEYCODE_BUTTON_B: case KeyEvent.KEYCODE_BUTTON_X: case KeyEvent.KEYCODE_BUTTON_Y:
             case KeyEvent.KEYCODE_BUTTON_L1: case KeyEvent.KEYCODE_BUTTON_R1: case KeyEvent.KEYCODE_BUTTON_L2: case KeyEvent.KEYCODE_BUTTON_R2:
-            case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_BUTTON_SELECT:
+            case KeyEvent.KEYCODE_BUTTON_START: case KeyEvent.KEYCODE_BUTTON_SELECT: case KeyEvent.KEYCODE_BUTTON_THUMBL: case KeyEvent.KEYCODE_BUTTON_THUMBR:
                 return true;
             default:
                 return false;
@@ -626,6 +826,26 @@ public final class GbaActivity extends ComponentActivity {
         }
     }
 
+    /**
+     * 3DECKER-NX: a controller's key for the core of a Sega console. A Genesis controller's A, B and C are the left, lower and right face buttons, its X, Y and Z are L1,
+     * the upper face button and R1 (BlastEm's core reads A from the RetroPad's B, B from A, C from R, X from Y, Y from X and Z from L); on a Master System or Game
+     * Gear 1 is the lower or left face button and 2 the right or upper one (pure)
+     */
+    static int segaKey(int k, boolean genesis) {
+        switch (k) {
+            case KeyEvent.KEYCODE_BUTTON_X: return genesis ? KeyEvent.KEYCODE_BUTTON_B : KeyEvent.KEYCODE_BUTTON_A;
+            case KeyEvent.KEYCODE_BUTTON_A: return KeyEvent.KEYCODE_BUTTON_A;
+            case KeyEvent.KEYCODE_BUTTON_B: return KeyEvent.KEYCODE_BUTTON_R1;
+            case KeyEvent.KEYCODE_BUTTON_Y: return genesis ? KeyEvent.KEYCODE_BUTTON_X : KeyEvent.KEYCODE_BUTTON_R1;
+            case KeyEvent.KEYCODE_BUTTON_L1: case KeyEvent.KEYCODE_BUTTON_L2: return KeyEvent.KEYCODE_BUTTON_Y;
+            case KeyEvent.KEYCODE_BUTTON_R1: case KeyEvent.KEYCODE_BUTTON_R2: return KeyEvent.KEYCODE_BUTTON_L1;
+            default: return k;
+        }
+    }
+
+    /** 3DECKER-NX: the same for a PlayStation: by place, with L2 and R2 their own (pure) */
+    static int ps1Key(int k) { return k == KeyEvent.KEYCODE_BUTTON_L2 || k == KeyEvent.KEYCODE_BUTTON_R2 ? k : retroKey(k); }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (view != null && !menuOpen && gamepadKey(k)) {
@@ -634,7 +854,7 @@ public final class GbaActivity extends ComponentActivity {
                     showPads(false);
                     byController = true;
                 }
-                view.sendKeyEvent(e.getAction(), retroKey(k), 0);
+                view.sendKeyEvent(e.getAction(), sega ? segaKey(k, sixButtons()) : ps1 ? ps1Key(k) : retroKey(k), 0);
             }
             return true;
         }
@@ -649,7 +869,12 @@ public final class GbaActivity extends ComponentActivity {
         if (view != null && !menuOpen && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK && e.getAction() == MotionEvent.ACTION_MOVE) {
             // the hat, else the left stick past half its travel, as the cross
             float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
-            if (x == 0 && y == 0) {
+            if (ps1) {   // 3DECKER-NX: the sticks are the console's own (in a game that does not know them the core makes the left one the cross); some controllers' L2 and R2 are axes only
+                view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, stick(e.getAxisValue(MotionEvent.AXIS_X)), stick(e.getAxisValue(MotionEvent.AXIS_Y)), 0);
+                view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, stick(e.getAxisValue(MotionEvent.AXIS_Z)), stick(e.getAxisValue(MotionEvent.AXIS_RZ)), 0);
+                trigger(0, Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), KeyEvent.KEYCODE_BUTTON_L2);
+                trigger(1, Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)), KeyEvent.KEYCODE_BUTTON_R2);
+            } else if (x == 0 && y == 0) {
                 float sx = e.getAxisValue(MotionEvent.AXIS_X), sy = e.getAxisValue(MotionEvent.AXIS_Y);
                 x = Math.abs(sx) > 0.5f ? Math.signum(sx) : 0;
                 y = Math.abs(sy) > 0.5f ? Math.signum(sy) : 0;
@@ -662,6 +887,19 @@ public final class GbaActivity extends ComponentActivity {
         }
         return super.dispatchGenericMotionEvent(e);
     }
+
+    private final boolean[] triggers = new boolean[2];
+
+    /** A trigger's axis as its button, sent when it changes */
+    private void trigger(int which, float at, int key) {
+        boolean down = triggers[which] ? at > 0.3f : at > 0.5f;
+        if (down == triggers[which]) return;
+        triggers[which] = down;
+        view.sendKeyEvent(down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, key, 0);
+    }
+
+    /** A stick at rest is at 0 (pure) */
+    private static float stick(float v) { return Math.abs(v) < 0.12f ? 0 : v; }
 
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
         if (padsHidden && byController && e.getActionMasked() == MotionEvent.ACTION_DOWN && !menuOpen) { showPads(true); return true; }   // the controller put away: a touch brings the buttons back

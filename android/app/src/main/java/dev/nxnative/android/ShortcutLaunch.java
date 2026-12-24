@@ -100,6 +100,8 @@ public final class ShortcutLaunch extends Activity {
             case ShortcutKeys.N64: return N64.present();
             case ShortcutKeys.NES: return Nes.present();
             case ShortcutKeys.SNES: return Snes.present();
+            case ShortcutKeys.SEGA: return Sega.present();
+            case ShortcutKeys.PS1: return Ps1.present();
             default: return false;
         }
     }

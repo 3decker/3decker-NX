@@ -85,6 +85,10 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"Nestopia", "NES games, by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team", "GPL-2.0-or-later", A + "nestopia-GPL-2.0.txt"},   // 3DECKER-NX
             {"nes_ntsc (in Nestopia)", "The NES picture's TV filter, by Shay Green", "LGPL-2.1-or-later", A + "nestopia-nes_ntsc-LGPL-2.1.txt"},   // 3DECKER-NX
             {"Supafaust", "Super Nintendo games: Mednafen's snes_faust, by the Mednafen team", "GPL-2.0-or-later", A + "supafaust-GPL-2.0.txt"},   // 3DECKER-NX
+            {"BlastEm", "Sega Genesis, Master System, Game Gear, Sega CD and 32X games, by Michael Pavone and the libretro team", "GPL-3.0-or-later", A + "blastem-GPL-3.0.txt"},   // 3DECKER-NX
+            {"SwanStation", "PlayStation games: a fork of DuckStation as it was under the GPL, by Connor McLaughlin and the libretro team", "GPL-3.0", A + "swanstation-GPL-3.0.txt"},   // 3DECKER-NX
+            {"OpenBIOS (in SwanStation)", "The PlayStation's start-up program, written anew by the PCSX-Redux authors", "MIT", A + "openbios-MIT.txt"},   // 3DECKER-NX
+            {"Libraries in BlastEm and SwanStation", "libchdr, dr_flac, zlib, LZMA SDK, Zstandard, xxHash, miniz, vixl, glad, stb, libretro-common, Vulkan headers", "BSD / MIT / zlib / Apache-2.0", A + "sega-ps1-libraries.txt"},   // 3DECKER-NX
             {"Turnip (Mesa)", "The bundled GPU drivers", "MIT", A + "mesa-turnip-MIT.txt"},   // 3DECKER-NX
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", T + "dm/third_party/fidelityfx-fsr1/LICENSE.txt"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", T + "dm/third_party/libadrenotools/LICENSE"},
