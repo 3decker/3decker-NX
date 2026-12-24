@@ -1,0 +1,8 @@
+games	0100000000010000 0400000000010000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Una partida nueva ya no debería cerrarse ni quedarse parada al empezar: el juego preparaba dos cosas a la vez que deben ir una después de la otra. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
+pt	Um jogo novo não deve mais fechar nem travar ao começar: o jogo preparava duas coisas ao mesmo tempo que devem vir uma depois da outra. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
+en	A new game should no longer close or hang while it starts: the game prepared two things at once that must come one after the other. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
+source	patches.tsv step rows main+0x4b8d30; s2 patches.py STUBS (nxnative a18278a6, 2c7ace23, MIT)

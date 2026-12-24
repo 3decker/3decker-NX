@@ -69,6 +69,11 @@ first fights, the road into Colony 9 and the Commercial District, day to evening
   the cause in the driver is not found.
 <!-- PEANUTS end -->
 
+- **Memory regions without their lock** ([`patches.tsv`](patches.tsv) `cut`, `main+0x6f6758`; not run here): Monolith's `Region::create` makes its memory regions without the lock they
+  have ready, and four loader threads then fill one region at once. They share one core on the Switch; here they run side by side. From nxnative (MIT, seedds with Ricardo Sousa, commit
+  9215a6dd): 9 of 25 starts crashed on a Mac without it, 0 of 30 with it, one of the two crash places the same `memset` as above (`sdk+0xc9e24`), so it is probably the cause of that crash too.
+  `core_preempt lock` stays until a player's series of starts with `DM_CORE_PREEMPT=0` and this word shows it is not needed.
+
 ## Memory
 
 The NPDM declares no system resource. The 4 GB guest reservation,

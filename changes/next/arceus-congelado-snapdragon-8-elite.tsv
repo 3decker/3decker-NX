@@ -1,0 +1,8 @@
+games	01001F5010DFA000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Arregla dos esperas del juego que podían no terminar nunca y congelarlo en teléfonos y consolas con Snapdragon 8 Elite. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
+pt	Corrige duas esperas do jogo que podiam nunca terminar e congelá-lo em telefones e consoles com Snapdragon 8 Elite. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
+en	Fixes two of the game's waits that could never end and freeze it on phones and handhelds with a Snapdragon 8 Elite. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
+source	patches.tsv cuts main+0x1e916bc, +0x1a5aea8 (Peanuts Native issue #363; PR #3707 by thehobbit85, not taken as a general rule)

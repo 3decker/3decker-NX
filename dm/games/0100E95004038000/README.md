@@ -50,6 +50,8 @@ for later runs).
 
 ## Open
 
+- **Memory regions without their lock** ([`patches.py`](patches.py); not run yet): the same engine race as [Definitive Edition's](../0100FF500E34A000/README.md). Its place in this main is not known, so nxnative's search finds it when the game is prepared (the strings `CloudTop`, `CloudData` and `CloudWork`, their one function and the exact shape of `Region::create`). When anything differs the pack's log has a red line `Monolith memory regions keep their lock` and the code is as before. nxnative checked the search on Definitive Edition 1.1.2 and Torna 1.0.0 and 2.0.1, not on this game: the first prepared pack's `main.cuts.tsv` shows whether it matched. Torna alone (`0100C9F009F7A000`) has no profile here.
+
 - Qualcomm proprietary system driver skips launch-1 shader parts (no fast-linking `VK_EXT_graphics_pipeline_library`, and `< 512.800` disables `DM_VK_PREWARM`). DLC gameplay remains unvalidated.
 
 ## Profile and memory

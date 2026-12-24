@@ -1,0 +1,11 @@
+format	1
+# Pokémon Legends: Arceus (01001F5010DFA000) 1.1.1, main aee8f150dda1b5a838806e1a5ea6827a: two locks of the game that can spin for good on some processors.
+# The compiler put a store to the stack between the exclusive load and the exclusive store of a loop:  ldaxr x9,[x8]; str x9,[sp,#0xa0]; stlxr w9,xzr,[x8]; cbnz w9,(ldaxr).
+# A processor may drop the reservation at any store in between, and Snapdragon 8 Elite was seen to do it every time, so the loop never ends and the game
+# freezes. The store moves after the loop, with the status in a register that is dead there (both loops
+# follow a call); the value read, the value stored and the order are the same.
+# Cause and the two places: Alliance-Sky and matunahakata in Peanuts Native's issue #363, where two players of an AYN Odin 3 confirmed the same words; the general form is thehobbit85's
+# pull request #3707 there (GPL-3.0, open). Kept to this build here: a rule for every game would prepare every game again.
+cut	aee8f150dda1b5a838806e1a5ea6827a	0x1e916bc	e95300f91ffd09c8a9ffff35	1ffd0ac8caffff35e95300f9	lock loop at main+0x1e916b8: str x9,[sp,#0xa0] moved after the loop; stlxr status in w10
+cut	aee8f150dda1b5a838806e1a5ea6827a	0x1a5aea8	e84700f95fff08c8a8ffff35	5fff09c8c9ffff35e84700f9	lock loop at main+0x1a5aea4: str x8,[sp,#0x88] moved after the loop; stlxr status in w9
+binding	what=two lock loops: the stack store leaves the exclusive loop	now=build	goal=game	purpose=race	why=a store between the exclusive load and store can drop the reservation every time on Snapdragon 8 Elite, and the loop never ends	blocked=a general rule for every module would prepare every game again

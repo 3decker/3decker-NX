@@ -12,3 +12,8 @@ step_word	92c78bb3dcbbc3f7a3caf601d7b85f7a	1e233883	fsub s3, s4, s3 (1 - 3*dt, w
 step_b	92c78bb3dcbbc3f7a3caf601d7b85f7a	0x4b38bc	return to CharacterController::updateArriveImpl+0x52c
 step_put	92c78bb3dcbbc3f7a3caf601d7b85f7a	0x4b38b8	b:arrive_cap	CharacterController::updateArriveImpl: per-frame speed-cut cap 1 - 3*dt instead of 0.9
 binding	what=party follow above 30 fps: arrive speed-cut cap	now=build	goal=game	purpose=frame rate	why=CharacterController::updateArriveImpl applies a per-frame 0.9 speed cut tuned for 30 fps	blocked=frame-step stubs have no function-matched form yet
+# Crash while the game starts or loads (about 9 of 25 starts on the Mac there, 0 of 30 with this): Monolith's Region::create wrapper makes its memory regions without their
+# lock, then queues several loads into one region at once. On the Switch the four loader threads share one core at one priority and never cut in on each other; here they run side by side and
+# break the region's free lists or a loaded buffer. Every region already has its recursive mutex made, so asking for it is enough. From nxnative (MIT, seedds with Ricardo Sousa, commit 9215a6dd)
+cut	92c78bb3dcbbc3f7a3caf601d7b85f7a	0x6f6758	63000012	23008052	Region::create: isThreadSafe always 1 (and w3,w3,#1 becomes mov w3,#1)
+binding	what=Monolith memory regions keep their lock	now=build	goal=engine	purpose=race	why=regions are made without a lock and filled by four loader threads, which share one core on the Switch and run side by side here	checked=1.1.2 main in nxnative (9 of 25 starts crashed without it, 0 of 30 with it, on a Mac)

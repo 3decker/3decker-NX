@@ -7,4 +7,31 @@ format	1
 # priority, so on the Switch it cannot run in between. Here guest threads run on host cores side by side: the save thread could finish and set mIsDone before the store of 0, and
 # SaveDataAccessSequence waited for it for good. The store moves before the send: the same instructions, the flag cleared first
 cut	b424be150a8e7d78701cbe7a439d9ebf	0x7aca70	000440f9080040f9080d40f9e1030032e203003200013fd67f620039	7f620039600640f9080040f9080d40f9e1030032e203003200013fd6	al::AsyncFunctorThread::start: strb wzr,[x19,#0x18] (mIsDone = false) moved before sendMessage (ldr x0,[x0,#8] becomes ldr x0,[x19,#8])
+# A new game could crash or hang while it starts (8 of 62 cold starts of the Switch 2 Edition in nxnative): HakoniwaStateDemoOpening::exeStart (main+0x4b8d30) starts the first scene's
+# thread and then the InitSystem thread. Both have the same priority and core, so on the Switch they take turns; here they run side by side and write the same unlocked resource tables. The stub
+# starts InitSystem alone, asks each frame whether it is done, and only then makes the first scene, the order the game itself uses when it loads a save. From nxnative (MIT, seedds,
+# commits a18278a6 and 2c7ace23); the addresses are this main's, found again here with its search. The state page is not read: no frame clock (dm/games/README.md, step_* rows)
+step_site	b424be150a8e7d78701cbe7a439d9ebf	0x4b8d48	a0040036
+step_site	b424be150a8e7d78701cbe7a439d9ebf	0x4b8dbc	29cf0b94
+step_label	b424be150a8e7d78701cbe7a439d9ebf	init_first
+step_word	b424be150a8e7d78701cbe7a439d9ebf	34000100	cbz w0,later (+8 words)        not the state's first step
+step_word	b424be150a8e7d78701cbe7a439d9ebf	f9400e68	ldr x8,[x19,#0x18]             the HakoniwaSequence
+step_word	b424be150a8e7d78701cbe7a439d9ebf	3947e108	ldrb w8,[x8,#0x1f8]            its initSystem has already run
+step_word	b424be150a8e7d78701cbe7a439d9ebf	34000048	cbz w8,start (+2 words)
+step_b	b424be150a8e7d78701cbe7a439d9ebf	0x4b8d4c	already run: make the first scene now, as shipped
+step_word	b424be150a8e7d78701cbe7a439d9ebf	f9403660	start: ldr x0,[x19,#0x68]      the InitSystem thread
+step_bl	b424be150a8e7d78701cbe7a439d9ebf	0x7aca60	al::AsyncFunctorThread::start
+step_b	b424be150a8e7d78701cbe7a439d9ebf	0x4b8e04	to the epilogue: the next frame asks again
+step_word	b424be150a8e7d78701cbe7a439d9ebf	f9401268	later: ldr x8,[x19,#0x20]      the first scene
+step_word	b424be150a8e7d78701cbe7a439d9ebf	b4000048	cbz x8,wait (+2 words)
+step_b	b424be150a8e7d78701cbe7a439d9ebf	0x4b8ddc	the scene is made: the 60 frame check, as shipped
+step_word	b424be150a8e7d78701cbe7a439d9ebf	f9403660	wait: ldr x0,[x19,#0x68]       the InitSystem thread
+step_bl	b424be150a8e7d78701cbe7a439d9ebf	0x7acaa0	al::AsyncFunctorThread::isDone
+step_word	b424be150a8e7d78701cbe7a439d9ebf	35000040	cbnz w0,scene (+2 words)
+step_b	b424be150a8e7d78701cbe7a439d9ebf	0x4b8e04	not done: to the epilogue, ask again next frame
+step_word	b424be150a8e7d78701cbe7a439d9ebf	d5033bbf	scene: dmb ish                 see everything that thread wrote
+step_b	b424be150a8e7d78701cbe7a439d9ebf	0x4b8d4c	make the first scene and start its thread
+step_put	b424be150a8e7d78701cbe7a439d9ebf	0x4b8d48	b:init_first	opening state: InitSystem runs to its end before the first scene is made
+step_put	b424be150a8e7d78701cbe7a439d9ebf	0x4b8dbc	d503201f	opening state: InitSystem is already done here (was the call that started it)
 binding	what=save thread start: its done flag is cleared before its message is sent	now=build	goal=game	purpose=race	why=the game clears the flag after the send and counts on one core running one thread at a time; on a phone the save thread can finish first and the save waits for good
+binding	what=new game: InitSystem finishes before the first scene is made	now=build	goal=game	purpose=race	why=two threads of one core and priority take turns on the Switch and run side by side on a phone, where they write the same unlocked resource tables
