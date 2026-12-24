@@ -1,0 +1,10 @@
+games	010019A01E2F2000 010049900F546000 0100187003A36000
+area	preparar
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	-
+es	Metroid Prime 4, Super Mario 3D All-Stars y Let's Go, Eevee! traen la lista de archivos con shaders. Puede evitar que la preparación tenga que leer todo el juego.
+pt	Metroid Prime 4, Super Mario 3D All-Stars e Let's Go, Eevee! trazem a lista de arquivos com shaders. Pode evitar que a preparação precise ler o jogo inteiro.
+en	Metroid Prime 4, Super Mario 3D All-Stars and Let's Go, Eevee! come with the list of files that hold shaders. It can spare Prepare from reading the whole game.
+source	shader_files.tsv from BananaNative 72566c7ee (MIT), tables identical to ours; not run in this app

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""3DECKER-NX: English texts of the app's own Java (android/app/src/main/java) that have no row in the language tables (assets/3decker-nx/i18n/es.tsv, pt.tsv).
+"""3DECKER-NX: English texts of the app's own Java (android/app/src: main, ondevice and the small consoles) that have no row in the language tables (assets/3decker-nx/i18n/es.tsv, pt.tsv).
 
 The app builds its pages in English and dev.peanuts.ui.Lang swaps a text for its table row when the page is laid out (or when the code asks, Lang.any). A text
 made from parts ("Download " + name) matches a "{}" row ("Download {}"). This scan reads every string literal passed to a UI call (setText, setTitle,
@@ -21,7 +21,10 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-JAVA = ROOT / 'android/app/src/main/java'
+SRC = ROOT / 'android/app/src'
+JAVA = SRC / 'main/java'
+# The app's other source folders with texts of its own: Prepare on the phone and the small consoles. s2/android has string resources (Tx, strings.xml) instead
+MORE = tuple(SRC / d / 'java' for d in ('ondevice', 'gba', 'nds', 'n64', 'snes', 'sega', 'ps1'))
 I18N = ROOT / 'android/app/src/main/assets/3decker-nx/i18n'
 LANGS = ('es', 'pt')
 
@@ -479,12 +482,13 @@ def main(argv=None) -> int:
     ap.add_argument('--baseline', type=pathlib.Path, help='compare against this file (written when missing): fail only on new untranslated texts')
     ap.add_argument('--update', action='store_true', help='with --baseline: rewrite the file with the current list')
     ap.add_argument('--quiet', action='store_true', help='print only the counts')
-    ap.add_argument('--java', type=pathlib.Path, default=JAVA, help=argparse.SUPPRESS)   # the tests' own tree
+    ap.add_argument('--java', type=pathlib.Path, help=argparse.SUPPRESS)   # the tests' own tree
     ap.add_argument('--i18n', type=pathlib.Path, default=I18N, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
-    rows = scan(a.java, {lang: Matcher(table(lang, a.i18n)) for lang in LANGS})
+    tables = {lang: Matcher(table(lang, a.i18n)) for lang in LANGS}
+    rows = sorted(r for d in ((a.java,) if a.java else (JAVA, *MORE)) if d.is_dir() for r in scan(d, tables))
     texts = {t for _, _, t, _ in rows}
     by_lang = {lang: sum(1 for _, la, _, _ in rows if la == lang) for lang in LANGS}
     print(f'untranslated: {len(texts)} texts ({", ".join(f"{la} {c}" for la, c in by_lang.items())})')

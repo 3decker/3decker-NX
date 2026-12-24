@@ -72,8 +72,6 @@ async function findIssue(env, repo, w, h) {
 }
 
 const LATER = "Opinions cannot be taken right now. Try again later.";
-let turns = Promise.resolve();   // one at a time in this copy of the Worker: two at once neither open two issues nor pass a limit together
-
 // The route. h: worker.js's helpers {json, plain, quiet, github, ghGet, hmacHex, keySecret}
 export async function opinion(req, env, repo, h, now = new Date()) {
   if (req.headers.get("X-3decker-NX") !== "1") return h.json({ error: "forbidden" }, 403);
@@ -82,9 +80,7 @@ export async function opinion(req, env, repo, h, now = new Date()) {
   const v = validate(got.d);
   if (v.error) return h.json({ error: v.error }, v.status);
   if (!env.GITHUB_TOKEN) return h.json({ error: "not set up" }, 503);
-  const turn = turns.then(() => post(req, env, repo, h, v, now));
-  turns = turn.then(() => null, () => null);
-  return turn;
+  return post(req, env, repo, h, v, now);   // never queued behind another request: on Cloudflare a request that waits for another one's promise can hang
 }
 
 async function post(req, env, repo, h, v, now) {
@@ -112,7 +108,9 @@ async function post(req, env, repo, h, v, now) {
   if (!n) {
     const made = await h.github(env, `https://api.github.com/repos/${repo}/issues`, { title: issueTitle(w), body: issueBody(w), labels: [LABEL, "automatico"] });
     if (!made.ok) return h.json({ error: "github", status: made.status }, 502);
-    n = (await made.json()).number;
+    const mine = n = (await made.json()).number;
+    const first = await findIssue(env, repo, w, h);   // two phones at once opened two: both write on the older one, and the newer one is closed
+    if (first && first < mine) { n = first; await h.github(env, `https://api.github.com/repos/${repo}/issues/${mine}`, { state: "closed" }, "PATCH").catch(() => null); }
   }
   const c = await h.github(env, `https://api.github.com/repos/${repo}/issues/${n}/comments`, { body: commentBody(v, marks, h) });
   if (!c.ok) return h.json({ error: "github", status: c.status }, 502);

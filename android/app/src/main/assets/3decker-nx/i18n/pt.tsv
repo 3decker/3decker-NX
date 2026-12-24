@@ -5799,3 +5799,47 @@ Your opinion was sent. If a game gave you trouble, open its page and tap Report 
 Too many opinions today. Try again tomorrow from Settings, Help.	Já há opiniões demais hoje. Tente amanhã em Configurações, Ajuda.
 Back to my opinion	Voltar à minha opinião
 How the app is going for you, from 1 to 5 stars, with a comment if you like and no account. The app also asks after an update and once a week, unless you tap Don't ask again. Opinions are public on GitHub.	Como vai o app para você, de 1 a 5 estrelas, com um comentário se quiser e sem conta. O app também pergunta depois de atualizar e uma vez por semana, a menos que você toque em Não perguntar de novo. As opiniões são públicas no GitHub.
+Cannot read the free space of {}.	Não é possível ler o espaço livre de {}.
+The app cannot check the free space next to the game files. Check that All files access is on for the app.	O app não consegue ver o espaço livre junto aos arquivos do jogo. Verifique se o acesso a todos os arquivos está ativado para o app.
+The app cannot write to the folder next to the game files. Check that All files access is on for the app, or move the game files to a folder the app can write to.	O app não consegue gravar na pasta junto aos arquivos do jogo. Verifique se o acesso a todos os arquivos está ativado, ou mova os arquivos do jogo para uma pasta em que o app possa gravar.
+The game files cannot be read.	Não é possível ler os arquivos do jogo.
+The game files have no program {}.	Os arquivos do jogo não têm o programa {}.
+This app has no profile for program {} ({}).	Este app não tem um perfil para o programa {} ({}).
+Android allows only so much background work a day. Open the app and tap Resume	O Android limita o trabalho em segundo plano por dia. Abra o app e toque em Retomar
+Android did not let it start in the background. Open the app and tap Resume	O Android não deixou começar em segundo plano. Abra o app e toque em Retomar
+Ready to play.	Pronto para jogar.
+Cannot build this game	Não é possível preparar este jogo
+Converting the game's code takes a few minutes, in the background. The shaders are up to date.	Converter o código do jogo leva alguns minutos, em segundo plano. Os shaders estão atualizados.
+Delete the prepared pack too…	Apagar também o pacote preparado…
+Delete working files…	Apagar os arquivos de trabalho…
+Deleted. Your game files and saves are untouched.	Apagado. Os seus arquivos do jogo e os seus saves continuam intactos.
+Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Apagado: nada. A tela deixa de mostrar o trabalho.\n\nFica: os arquivos dele em {}, o pacote, o seu dump e os seus saves. Escolher o mesmo dump de novo encontra o trabalho.\n\nO progresso guardado da busca de shaders (uma cópia no armazenamento do app) é apagado quando começa o trabalho de outro jogo; até lá, uma busca inacabada continua a partir dele.
+Deleting…	Apagando…
+Forget this job…	Esquecer este trabalho…
+Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	Arquivos do jogo: {}\nVersão: {}\nArquivos de trabalho: {}\nPreparação: {}
+Have a pack made elsewhere (on a computer, or exported from another phone)?	Tem um pacote feito em outro lugar (em um computador ou exportado de outro celular)?
+Make the shaders?	Criar os shaders?
+Making the game's shaders for this phone, {}, in the background.	Criando os shaders do jogo para este celular, {}, em segundo plano.
+Manage	Gerenciar
+Not deleted: {} holds or is inside your dump.	Não foi apagado: {} contém o seu dump ou está dentro dele.
+Not deleted: {} holds or is inside your save folder.	Não foi apagado: {} contém a sua pasta de saves ou está dentro dela.
+Pause first to forget or delete.	Pause primeiro para esquecer ou apagar.
+Pick another pack folder	Escolher outra pasta de pacotes
+Prepare {}?	Preparar {}?
+Preparing {}	Preparando {}
+Resume the build?	Retomar a preparação?
+The app could not save this build's progress: {}	O app não conseguiu salvar o progresso desta preparação: {}
+The app could not use this build: {}\n\nBuild: {}	O app não conseguiu usar esta preparação: {}\n\nPreparação: {}
+The build could not start: {}	A preparação não conseguiu começar: {}
+The build is not finished	A preparação não terminou
+The shaders are up to date: nothing to make.	Os shaders estão atualizados: não há nada para criar.
+Untested game version of {}	Versão do jogo não testada: {}
+Use a pack…	Usar um pacote…
+Use an existing pack…	Usar um pacote existente…
+{}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nDump: {}\nArquivos de trabalho: {}\nPacote: {}\nRegistros: {}
+{} is ready to play. {}	{} está pronto para jogar. {}
+built with Try anyway	preparado com Tentar mesmo assim
+Deleted:	Apagado:
+· the working files in {} (rewritten code, split and translated shaders, the job's progress)	· os arquivos de trabalho em {} (código reescrito, shaders separados e traduzidos, o progresso do trabalho)
+· the split's kept progress and the translated shaders kept in the app's own storage	· o progresso guardado da busca de shaders e os shaders traduzidos guardados no armazenamento do app
+· the prepared pack and its shader library in {}	· o pacote preparado e a sua biblioteca de shaders em {}

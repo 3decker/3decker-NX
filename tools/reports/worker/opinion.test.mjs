@@ -16,9 +16,11 @@ function world(repo, { stale = false, down = false } = {}) {
   const h = { ...h0, json: (o, status = 200) => ({ status, body: o }), keySecret: () => "k",
     hmacHex: async (k, m, len) => { const { createHmac } = await import("node:crypto"); return createHmac("sha256", k).update(m).digest("hex").slice(0, len); },
     ghGet: async (_e, url) => { calls.push(url); if (down) return res({}, 503); return res(url.includes("/comments") ? (stale ? [] : comments) : issues); },
-    github: async (_e, url, p) => {
+    github: async (_e, url, p, method) => {
+      if (method === "PATCH") { const i = issues.find(x => url.endsWith("/" + x.number)); Object.assign(i, p); return res(i); }
+      const at = /issues\/(\d+)\/comments/.exec(url);
       if (url.endsWith("/issues")) { const i = { number: 900 + issues.length, title: p.title, body: p.body, labels: p.labels }; issues.unshift(i); return res(i, 201); }
-      const c = { id: comments.length + 1, body: p.body }; comments.push(c); return res(c, 201);
+      const c = { id: comments.length + 1, body: p.body }; if (at) issues.find(x => x.number === Number(at[1])).got = true; comments.push(c); return res(c, 201);
     } };
   const send = (d, ip = addr(5), now = NOW) => opinion({ headers: { get: k => ({ "X-3decker-NX": "1", "content-length": "300", "CF-Connecting-IP": ip })[k] ?? null },
     json: async () => d, text: async () => JSON.stringify(d) }, { GITHUB_TOKEN: "t" }, repo, h, now);
@@ -69,10 +71,12 @@ test("the same post twice is posted once; a third different one of a day is refu
   }
 });
 
-test("two at once: one issue", async () => {
+test("several at once: all written on one issue, the others closed", async () => {
   const w = world("o/race");
   await Promise.all([w.send(ok(), addr(1)), w.send(ok(), addr(2)), w.send(ok(), addr(3))]);
-  assert.deepEqual([w.issues.length, w.comments.length], [1, 3]);
+  assert.equal(w.comments.length, 3);
+  const open = w.issues.filter(i => i.state !== "closed");
+  assert.deepEqual([open.length, open[0].number, w.issues.filter(i => i.got).length], [1, 900, 1]);
 });
 
 test("the day's total", async () => {

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Unos 45 textos de la preparación que seguían en inglés ahora salen en español y portugués.
+pt	Cerca de 45 textos da preparação que ainda estavam em inglês agora aparecem em espanhol e português.
+en	About 45 texts of Prepare that were still in English now appear in Spanish and Portuguese.
+source	AUDIT-1224 item 17; tools/i18n/check_untranslated.py now reads android/app/src/ondevice too
