@@ -2320,6 +2320,24 @@
    ]
   },
   {
+   "id": "1.7.1-yoshi-mallas-preparar",
+   "version": "1.7.1",
+   "date": "-",
+   "games": [
+    "0400245021D2C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya sabe leer los sombreadores de mallas del juego, que antes rechazaba uno por uno. Falta comprobar en un teléfono que el resto del juego termine de prepararse.",
+    "pt": "Preparar já sabe ler os shaders de malhas do jogo, que antes recusava um por um. Falta conferir em um telefone se o resto do jogo termina de preparar.",
+    "en": "Prepare can now read the mesh shaders of the game, which it used to refuse one by one. It still has to be checked on a phone that the rest of the game finishes preparing."
+   }
+  },
+  {
    "id": "1.7.1-turnip-memoria-envios",
    "version": "1.7.1",
    "date": "-",
