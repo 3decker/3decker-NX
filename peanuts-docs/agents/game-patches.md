@@ -34,6 +34,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `game` → `host` | the game's own argument caps Unreal's address region at 2 GB | memory | gap | judgement | 2 | `game_args`: [DRAGON QUEST VII Reimagined (Asian version)](../../dm/games/0100505021440000/README.md), [OCTOPATH TRAVELER 0 (Asian version)](../../dm/games/01001300232F4000/README.md) | as the profiles from nx2android (MIT) have it; the rewriter's engine-wide gate (dm/tools/ue_region.py) made it unneeded in our other Unreal games, and the two that keep it have not been run here yet |
 | `build` → `engine` | Unity 2022 render queue: 127 wait-flag loads become load-acquires | race | gap | judgement | 2 | [Tales of Berseria Remastered](../../dm/games/0100C2801F22C000/README.md); [Tales of Berseria Remastered (Asian version)](../../dm/games/01003FD01F22E000/README.md) | the reader and the writer of Unity's threaded command stream each publish with a store-release and then read the other's wait flag with a plain load, which can run before the store on ARMv8: the wake is missed and the opening stops on a white screen; the same handshake as Unity 2018's, which the rewriter's own rule covers |
 | `build` → `game` | 60 fps intervals and dynamic-resolution constants | frame rate | gap | checked: both releases' mains, where the host's rows for them were found | 2 | [NieR:Automata The End of YoRHa Edition (010056B015FE8000)](../../dm/games/010056B015FE8000/README.md); [NieR:Automata The End of YoRHa Edition (0100B8E016F76000)](../../dm/games/0100B8E016F76000/README.md) | the game's own constants; the Asian release's function is the global one's 0x13c0 further on, so one function-matched rule could serve both releases |
+| `game` → `engine` | HAL Basil BaseSystem initialization precedes Info setup | race | gap | judgement | 2 | [Kirby and the Forgotten Land](../../dm/games/01004D300C5AE000/README.md); [Kirby's Return to Dream Land Deluxe](../../dm/games/01006B601380E000/README.md) | Scn.Step.Modules queues BaseSystem and Info together, and each reads something the other makes |
 | `build` → `game` | NieR's frame interval and dynamic-resolution floor at fixed addresses | frame rate | gap | checked: both releases' mains, where these rows were found | 2 | [NieR:Automata The End of YoRHa Edition (010056B015FE8000)](../../dm/games/010056B015FE8000/README.md); [NieR:Automata The End of YoRHa Edition (0100B8E016F76000)](../../dm/games/0100B8E016F76000/README.md) | the game's own display object; the Asian release's function is the global one's 0x13c0 further on, so the rewriter's function match could give the host both releases' addresses |
 | `build` → `game` | UE3's GMalloc setup cut and the host allocator in (hle_uemalloc.c) | address space | gap | judgement | 2 | [Outlast 2](../../dm/games/0100DE70085E8000/README.md); [Outlast: Bundle of Terror](../../dm/games/01008D4007A1E000/README.md) | Outlast 2 inlines the allocator setup into GCreateMalloc and its UE3 vtable has no Binned3 name for the engine-wide discovery (ue_malloc.py) |
 | `game` → `host` | an image each for textures of two formats over one memory | frame rate | gap | judgement | 1 | `tex_alias_formats`: [New Super Mario Bros. U Deluxe](../../dm/games/0100EA80032EA000/README.md) | sharing one image makes every target of that format and size uncompressed on Adreno, which a game that only reuses the memory does not need (New Super Mario Bros. U Deluxe: 15.7 against 7.9 ms of GPU time a frame); a host that saw whether the second texture is read before it is written would need no key |
@@ -53,6 +54,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `engine` | Unity QualitySettings.vSyncCount held at 1 | frame rate | gap | judgement | 1 | [Fire Emblem Engage](../../dm/games/0100A6301214E000/README.md) | an IL2CPP player registers the setter by its icall name, so the place can be found in any Unity game; holding it at 1 stays this profile's choice (its logic steps by the count) |
 | `build` → `game` | 1280x1080 preview textures take the uncompressed path | rendering | gap | judgement | 1 | [Mortal Kombat 11](../../dm/games/0100F2200C984000/README.md) | the static preview textures of exactly 1280x1080 draw corrupted through the compressed path of RHICreateTexture2DFromDecompressedImage |
 | `build` → `game` | 60 fps: UGameEngine::GetMaxTickRate returns 60 when the frame limit is on, and the present interval computed in PresentBackBuffer and EndDrawingViewport is 1 | frame rate | gap | checked: disassembled UGameEngine::GetMaxTickRate (main+0x6203fc), appUpdateTimeAndHandleMaxTickRate (+0xf683b4, the GetMaxTickRate virtual at vtable +0x278 and its sleep path), FEngineLoop::Tick (+0xf6aa50: the delta comes from real time and the 0.75/0.25 block only maintains GAverageMS/GAverageFPS), FSwitchNVNViewport::PresentBackBuffer (+0xf465a8) and FSwitchNVNRHI::EndDrawingViewport (+0xf46844), and the NVN CPP slot uses (nvn_slots_got.py on nvnLoadCPPProcs: the builder present-interval setter has no use sites, get/set are used only in those two present blocks) in 1.0.0 main f18acda7a11cb2875beda73d69d915a1. On-device check pending | 1 | [Outlast 2](../../dm/games/0100DE70085E8000/README.md) | UE3's own limiter and the Switch RHI's present paths in this build: appUpdateTimeAndHandleMaxTickRate sleeps out 1/GetMaxTickRate, UGameEngine::GetMaxTickRate returns the MaxTickRate config float at +0x814 while GSystemSettings+0x468 enables limiting (else 0), and both present paths ask nvnWindowSetPresentInterval for 2 on the normal path (1 only on the fullscreen-movie branch); the tick delta is real elapsed time, so 60 keeps the game speed, with no fixed 1/30 step to halve. 60 fps is also the profile's present_interval display + fps_limit 60 in game.tsv |
+| `game` → `engine` | Anvil indirect culling count barrier | race | gap | judgement | 1 | [Immortals Fenyx Rising](../../dm/games/01004A600EC0A000/README.md) | the engine clears the instance counts of its indirect draws and adds to them in two compute dispatches with no barrier between them, which the replay may run side by side |
 | `build` → `game` | dress-up slots: an empty slot skips the call that reads its handle | race | gap | judgement | 1 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md) | the game's own dress-up function: its four call sites can be found by the function's fingerprint in another build |
 | `build` → `game` | extra cups: cup table, track maps, names, pictures, pass check, cup select page 2, track records | runtime | gap | judgement | 1 | [Mario Kart 8 Deluxe](../../dm/games/0100152000022000/README.md) | the game's own cup and track tables, read in many functions of this build; function fingerprints of those readers would carry the rows to 4.0.0 |
 | `build` → `game` | frame config and presenter target 30 → 60 at the four Falcom frame-config blocks (+0x2227d0/+0x2227d8, +0x22a88c, +0x22b6a8/+0x22b6ac, +0x22bc74/+0x22bc7c) | frame rate | gap | checked: disassembled all four blocks in 1.0.3 main c55f6b8aefa54324 (store to [[main+0xb402e0]+0x34] and presenter +0xd8 call in each; the per-scene block skips title/logo scenes by name); the menu block and logo arg are the sites of StevensND's hardware-tested 60 fps mod for this build, and FPSLocker Warehouse marks this build's dynamic-resolution, gameplay-speed and UI-speed issues solved. On-device check pending | 1 | [Ys X: Nordics](../../dm/games/0100BAC01E57E000/README.md) | the game's own boilerplate frame-config blocks in its engine-init, logo, menu/gameplay and per-scene setup functions: each stores 30 to the frame config's +0x34 field (minimum delta and dynamic-resolution target) and passes 30 to the presenter; 60 fps is the profile's present_interval display + fps_limit 60 in game.tsv |
@@ -68,10 +70,12 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | offline start: nn::ssl::Context::Create answers success | runtime | gap | judgement | 1 | [Ultra Kaiju Monster Rancher](../../dm/games/01008E0019388000/README.md) | the game's network start-up gives up the whole start when it cannot make an SSL context, which only online play uses |
 | `build` → `game` | PhysX completion task release | race | gap | judgement | 1 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | a lifetime race in the game's own completion task (its release slot serves this one vtable) |
 | `build` → `game` | present interval 2 → 1 at window creation (+0x71ed08, +0x71f100) and in the operation-mode handler (+0x6edf4) | frame rate | gap | checked: disassembled the NVN fetch loader (main+0x178060, nvn_slots_got.py: builder and setter slots with 2 use sites each), window creation at +0x71e160, the operation-mode handler at +0x6ed30 and the recreate path at +0x720ba0 in 1.0.1 (v65536); FPSLocker Warehouse marks build f04d4fe8bf580369 as needing no patch (no internal-lock or speed flag). On device 2026-12-11 (Adreno 650): runs smoothly at 60 and at a 30 cap, no graphical bugs observed | 1 | [Unravel Two](../../dm/games/0100E5D00CC0C000/README.md) | PhyreEngine's hardcoded present interval: PRendering's window creation asks for 2 through the builder and the setter (main+0x71e160) and its operation-mode handler (main+0x6ed30) repeats 2 for handheld and a cinc value for docked through the setter wrapper (main+0x720b80, sole caller +0x6edf8); the recreate path (main+0x720ba0) preserves the current interval, so these three sites are every place the ask is set. 60 fps is the profile's present_interval display + fps_limit 60 in game.tsv |
+| `game` → `engine` | REDengine 3 luminance histogram clear barrier | race | gap | judgement | 1 | [The Witcher 3: Wild Hunt — Complete Edition (01003D100E9C6000)](../../dm/games/01003D100E9C6000/README.md) | the engine clears its exposure histogram and adds to it in two compute dispatches with no barrier between them, which the replay may run side by side |
 | `build` → `game` | render intervals, the forced-interval flag and the render-wait timeout | frame rate | gap | judgement | 1 | [Fire Emblem: Three Houses](../../dm/games/010055D009F78000/README.md) | the game's own tables, flag and timeout |
 | `build` → `game` | render thread state set before its done event | race | gap | judgement | 1 | [DEAD OR ALIVE Xtreme 3 Scarlet](../../dm/games/01009CC00C97C000/README.md) | the game's own race: its render thread stores the state its frame request checks after the done event, not before |
 | `build` → `game` | RenderSubmit handoff: clear job handle and (fn, arg) before signaling/calling | race | gap | judgement | 1 | [DOOM Eternal](../../dm/games/0100B1A00D8CE000/README.md) | id Tech 7 worker handoff race in DOOM Eternal main; a function-matched rule could carry it over the game updates |
 | `build` → `game` | save thread start: its done flag is cleared before its message is sent | race | gap | judgement | 1 | [Super Mario Odyssey](../../dm/games/0100000000010000/README.md) | the game clears the flag after the send and counts on one core running one thread at a time; on a phone the save thread can finish first and the save waits for good |
+| `game` → `engine` | Snowdrop luminance histogram clear barrier | race | gap | judgement | 1 | [Mario + Rabbids® Sparks of Hope](../../dm/games/0100317013770000/README.md) | the engine clears its exposure histogram and adds to it in two compute dispatches with no barrier between them, which the replay may run side by side |
 | `build` → `game` | start-up order: the option data is stored without waiting for the splash screen | race | gap | judgement | 1 | [Library Of Ruina](../../dm/games/0100E7A019246000/README.md) | the title's callback reads the option data that EntryScene.Update stores only once the splash screen ended; on a phone the callback comes first, the method throws and the game stays on the opening movie's last picture |
 | `build` → `sdk` | rows the rules would add the alignment cuts to (2d369d99, 12f16103, 311deab1) | address space | blocked: the games that reach them (Pokémon Brilliant Diamond, Monster Hunter Rise, 13 Sentinels: Aegis Rim; Brain Memory Training Academy; Ace Attorney Investigations Collection) have no Mac build: run one per build with the alignment cuts | checked: the rules resolved on each build's sdk, 2026-10-29 and 2026-10-30 | 26 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | the rules give these builds the same node area cut and the three alignment cuts more; each row keeps the alignment out |
 | `build` → `sdk` | rows of builds not on the game drive (9c73fb73, e01950c5) | address space | blocked: no copy on the drive to compare | judgement | 3 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | likely what the rules give (each names one of their implementations) |
@@ -137,11 +141,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Guilty Gear Strive](#guilty-gear-strive) | 52 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Hyrule Warriors: Age of Calamity](#hyrule-warriors-age-of-calamity) | 0 | 0 | 12 | 0 | 0 | `build` → `game` |
 | [Hyrule Warriors: Definitive Edition](#hyrule-warriors-definitive-edition) | 0 | 0 | 8 | 0 | 0 | `build` |
+| [Immortals Fenyx Rising](#immortals-fenyx-rising) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [Katamari Damacy REROLL](#katamari-damacy-reroll) | 0 | 0 | 0 | 0 | 0 | `game` |
+| [Kirby and the Forgotten Land](#kirby-and-the-forgotten-land) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [Kirby's Dream Buffet](#kirbys-dream-buffet) | 0 | 0 | 0 | 0 | 0 | `game` |
+| [Kirby's Return to Dream Land Deluxe](#kirbys-return-to-dream-land-deluxe) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [Library Of Ruina](#library-of-ruina) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Luigi's Mansion 2 HD](#luigis-mansion-2-hd) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
+| [Mario + Rabbids® Sparks of Hope](#mario--rabbids-sparks-of-hope) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [Mario Kart 8 Deluxe](#mario-kart-8-deluxe) | 318 | 231 | 0 | 0 | 0 | `build` → `game` |
 | [Metroid Dread](#metroid-dread) | 0 | 0 | 1 | 0 | 0 | `build` → unreviewed |
 | [Metroid Prime 4: Beyond](#metroid-prime-4-beyond) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
@@ -181,6 +189,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | 0 | 0 | 0 | 0 | 1 | `build` → `game` |
 | [The Legend of Zelda: Link's Awakening](#the-legend-of-zelda-links-awakening) | 1 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
 | [The Legend of Zelda: Tears of the Kingdom](#the-legend-of-zelda-tears-of-the-kingdom) | 0 | 0 | 9 | 0 | 0 | `build` → `game`, `game` |
+| [The Witcher 3: Wild Hunt — Complete Edition (01003D100E9C6000)](#the-witcher-3-wild-hunt--complete-edition-01003d100e9c6000) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [Ultra Kaiju Monster Rancher](#ultra-kaiju-monster-rancher) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Unravel Two](#unravel-two) | 3 | 5 | 3 | 0 | 1 | `build` → `game` ×4 |
 | [Xenoblade Chronicles 2](#xenoblade-chronicles-2) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
@@ -577,6 +586,13 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - frame step `+0x33ee3c`: pause menu: dispatch every due opening event in order
   - frame step `+0x5d5b30`: shared layout animation: normalize the one-frame step
 
+### Immortals Fenyx Rising
+
+[Immortals Fenyx Rising](../../dm/games/01004A600EC0A000/README.md), `01004A600EC0A000`, [patches.py](../../dm/games/01004A600EC0A000/patches.py).
+
+- **`game` → `engine`**, race, gap, judgement: Anvil indirect culling count barrier. The engine clears the instance counts of its indirect draws and adds to them in two compute dispatches with no barrier between them, which the replay may run side by side
+
+
 ### Katamari Damacy REROLL
 
 [Katamari Damacy REROLL](../../dm/games/0100D7000C2C6000/README.md), `0100D7000C2C6000`, [patches.tsv](../../dm/games/0100D7000C2C6000/patches.tsv).
@@ -584,11 +600,25 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`game`**, race, at goal, checked: the shared finder matches all 94 offsets and replacement words in the Katamari Damacy 1.2 main: ThreadedStreamBuffer rule check: 94 loads. The shared rewriter applies the load-acquires; this profile checks the count measured for its own main
 
 
+### Kirby and the Forgotten Land
+
+[Kirby and the Forgotten Land](../../dm/games/01004D300C5AE000/README.md), `01004D300C5AE000`, [patches.py](../../dm/games/01004D300C5AE000/patches.py).
+
+- **`game` → `engine`**, race, gap, judgement: HAL Basil BaseSystem initialization precedes Info setup. Scn.Step.Modules queues BaseSystem and Info together, and each reads something the other makes
+
+
 ### Kirby's Dream Buffet
 
 [Kirby's Dream Buffet](../../dm/games/0100A8E016236000/README.md), `0100A8E016236000`, [patches.py](../../dm/games/0100A8E016236000/patches.py).
 
 - **`game`**, race, at goal, checked: Dream Buffet 1.0.0: complete Add/ExecuteAndWait/task-runner functions, Basil initialization call graph, and null-cache-before-source-write runtime trace: BaseSystem initialization before dependent Info setup. Scn.Step.Modules queues BaseSystem and Info setup together, but RewardGet.OnSetup caches the GamePauseManager that BaseSystem creates
+
+
+### Kirby's Return to Dream Land Deluxe
+
+[Kirby's Return to Dream Land Deluxe](../../dm/games/01006B601380E000/README.md), `01006B601380E000`, [patches.py](../../dm/games/01006B601380E000/patches.py).
+
+- **`game` → `engine`**, race, gap, judgement: HAL Basil BaseSystem initialization precedes Info setup. Scn.Step.Modules queues BaseSystem and Info together, and each reads something the other makes
 
 
 ### Library Of Ruina
@@ -617,6 +647,13 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 - **1.4.0 `main`** `79e5950f…`
   - profile [game.tsv:46](../../dm/games/0100DCA0064A6000/game.tsv#L46): engine frame limit set to fps_target (profile fps_lock row): NLG frame limiter target
+
+### Mario + Rabbids® Sparks of Hope
+
+[Mario + Rabbids® Sparks of Hope](../../dm/games/0100317013770000/README.md), `0100317013770000`, [patches.py](../../dm/games/0100317013770000/patches.py).
+
+- **`game` → `engine`**, race, gap, judgement: Snowdrop luminance histogram clear barrier. The engine clears its exposure histogram and adds to it in two compute dispatches with no barrier between them, which the replay may run side by side
+
 
 ### Mario Kart 8 Deluxe
 
@@ -1919,6 +1956,13 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - frame step `+0xbe14a8`: swapchain argument 1 when on (FPSLocker)
   - render scale stub (the launcher offers DM_RENDER_SCALE)
 
+### The Witcher 3: Wild Hunt — Complete Edition (01003D100E9C6000)
+
+[The Witcher 3: Wild Hunt — Complete Edition (01003D100E9C6000)](../../dm/games/01003D100E9C6000/README.md), `01003D100E9C6000`, [patches.py](../../dm/games/01003D100E9C6000/patches.py).
+
+- **`game` → `engine`**, race, gap, judgement: REDengine 3 luminance histogram clear barrier. The engine clears its exposure histogram and adds to it in two compute dispatches with no barrier between them, which the replay may run side by side
+
+
 ### Ultra Kaiju Monster Rancher
 
 [Ultra Kaiju Monster Rancher](../../dm/games/01008E0019388000/README.md), `01008E0019388000`, [patches.tsv](../../dm/games/01008E0019388000/patches.tsv).
@@ -2246,7 +2290,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 22 compat
+### Profile code, the game's own defects: 27 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -2256,9 +2300,14 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Super Mario Odyssey](../../dm/games/0100000000010000/README.md) | new game: InitSystem finishes before the first scene is made | the game's own two threads, of one priority and core, take turns on the console and here write its unlocked resource tables at once (from nxnative; not run on a phone here yet) |
 | [Metroid Prime 4: Beyond](../../dm/games/010019A01E2F2000/README.md) | GPU frame timer start: no slot is taken from an empty free pool | the game's own unchecked index: its graphics thread takes free_pool[count - 1] of three GPU timer slots with no test for a count of 0 between the load and the store, which overwrites the count itself; it gets there whenever the GPU is more frames behind than it has slots |
 | [Pokémon Legends: Arceus](../../dm/games/01001F5010DFA000/README.md) | two lock loops: the stack store leaves the exclusive loop | the game's own machine code: a store between an exclusive load and its store, which the Arm rules do not promise ends (words confirmed by two players in Peanuts Native's issue #363; not run here) |
+| [Mario + Rabbids® Sparks of Hope](../../dm/games/0100317013770000/README.md) | Snowdrop luminance histogram clear barrier | the engine's own missing barrier between the clear of its exposure histogram and its fill (from nxnative; not run here) |
 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | job pool wake-up | the game's job pool puts a job in one worker's own queue and signals one shared auto-clear event, assuming the worker that slept first is that worker; Horizon's condition wake (priority, then FIFO) has no target worker and the host's matches Mesosphere's (peanuts-docs/reference/threads.md, 'One auto-clear event shared by a pool's workers'; dm/tools/check_thread_cuts.py): a lost wake-up and a boot hang in 4 of 6 Mac runs, the game's own bug |
+| [The Witcher 3: Wild Hunt — Complete Edition (01003D100E9C6000)](../../dm/games/01003D100E9C6000/README.md) | REDengine 3 luminance histogram clear barrier | the engine's own missing barrier between the clear of its exposure histogram and its fill (from nxnative; not run here) |
 | [Romancing SaGa 2: Revenge of the Seven](../../dm/games/010045301B86C000/README.md) | texture streamer: a mip kept without adding size does not end the loop | the engine's own loop over sparse tile sizes, the same storage sizes as on the console (profile from nx2android, untested here) |
+| [Immortals Fenyx Rising](../../dm/games/01004A600EC0A000/README.md) | Anvil indirect culling count barrier | the engine's own missing barrier between the clear of its culling counts and the culling that adds to them (from nxnative; not run here) |
+| [Kirby and the Forgotten Land](../../dm/games/01004D300C5AE000/README.md) | HAL Basil BaseSystem initialization precedes Info setup | the game's own setup race: two jobs of one parallel batch, each reading something the other makes (from nxnative, run there on a Mac; not run here) |
 | [Digimon Story Time Stranger](../../dm/games/010062E01FE0C000/README.md) | animation job pool: the wait no longer tidies the job vectors it may empty under running workers (crash at main+0xb7f958 / +0xb7f980, the picture stopping) | the game's pool wait tidies its job vectors holding neither mutex while PoseWorker threads on other cores take and move jobs: the waiting main thread is pinned to core 0 (mask 0x1, with PoseWorker01), PoseWorker00 to core 2 (mask 0x4) and PoseWorker02 runs on any core (mask 0x7), so the tidy and the workers legally overlap on Horizon and no scheduling retires it. AYN Thor A/B, 2026-12-08: with the cut 3/3 boots clean; without it 3/4 stopped (the main thread in the wait at main+0xb7f16c); without it and with the core lock held for good (DM_CORE_PREEMPT=lock, DM_CORE_LOCK_SECS=0) 4/8 stopped the same way (peanuts-docs/reference/threads.md, 'Job vectors emptied by a tidy while workers take from them') |
+| [Kirby's Return to Dream Land Deluxe](../../dm/games/01006B601380E000/README.md) | HAL Basil BaseSystem initialization precedes Info setup | the game's own setup race: two jobs of one parallel batch, each reading something the other makes (from nxnative, its place only read there; not run here) |
 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | PhysX completion task release | a lifetime race in the game's PhysX completion task: the worker's release destroys the task after the unlock that lets the main thread rebuild it; the workers (cores 1 / 2) and the main thread (mask 0x7) legally overlap on Horizon, so no scheduling retires it (peanuts-docs/reference/threads.md, 'Late PhysX task destructor after the unlock'; dm/tools/check_thread_cuts.py replays the late release to the same null load) |
 | [Diablo II: Resurrected](../../dm/games/0100726014352000/README.md) | offline play without a Battle.net login in the last 30 days | the game's own offline policy (a saved last-online time) that no offline console can meet; the host offers no online service (profile from Polar, a Banana Native fork; untested here) |
 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md) | dress-up slots: an empty slot skips the call that reads its handle | the game's dress-up function reads an outfit part's handle without checking that the part has loaded: a null read 1.5 s into the title screen, 2 of 12 cold boots measured by nx2android on Pokémon Sword on another handheld; no load pace is a Horizon guarantee; not seen on the AYN Thor here: kept as a guard |

@@ -1,0 +1,8 @@
+games	01004D300C5AE000 01006B601380E000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	El juego no debería cerrarse al continuar la partida ni al entrar en una fase: preparaba a la vez dos partes que se necesitan una a la otra. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
+pt	O jogo não deve mais fechar ao continuar a partida nem ao entrar em uma fase: preparava ao mesmo tempo duas partes que precisam uma da outra. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
+en	The game should no longer close when you continue or enter a stage: it prepared two parts at once that need each other. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
+source	patches.py MATCH_STUBS (nxnative 4cf671e2, MIT)

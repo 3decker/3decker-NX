@@ -132,5 +132,13 @@ class Fixes180(Scope):
     JVM_SAMPLE = ('0100000000010000', '0100F2C0115B6000', '0100152000022000', '0100A8E016236000')
 
 
+class Fixes181(Scope):
+    """3DECKER-NX 1.8.1's code fixes (test_code_fixes_181.py): patch_nso.py gives a matched stub that asks a zeroed page (stub.scratch), which only the two Kirby games use, so its
+    bytes from before are kept too, and only the games with a fix are written again"""
+    BEFORE, COPIES = 'e1d48e938', ('patch_nso.py.7ec58fbe24d8',)
+    MOVED = {'01003D100E9C6000', '0100317013770000', '01004A600EC0A000', '01004D300C5AE000', '01006B601380E000'}   # The Witcher 3, Sparks of Hope, Fenyx Rising, Forgotten Land, Return to Dream Land Deluxe
+    JVM_SAMPLE = ('01003D100E9C6000', '01004D300C5AE000', '0100152000022000', '0100A8E016236000')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,8 @@
+games	01003D100E9C6000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Los sitios con sol no deberían quedarse en blanco: el juego medía el brillo de la imagen antes de terminar de borrar la medida anterior. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
+pt	Os lugares com sol não devem mais ficar brancos: o jogo media o brilho da imagem antes de terminar de apagar a medida anterior. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
+en	Sunlit places should no longer stay white: the game measured the picture's brightness before the last measure was fully cleared. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
+source	patches.py MATCH_STUBS (nxnative 7d04760d, MIT)
