@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { askFields, askTitle, askLabels, askBody, asksFor, pickAsk, LOG_MAX, REPLY_HEADING } from "./askdev.js";
 import { ISSUE_MAX } from "./otheremu.js";
+import { freshCopy } from "./news.js";
 // The whole Worker's tests need worker.js beside this file (3decker-NX-reports/worker); in 3decker-NX's tools/reports/worker they are skipped
 let worker = null;
 try { worker = (await import("./worker.js")).default; } catch { /* not beside */ }
@@ -80,11 +81,14 @@ test("what /followup/check shows: a pregunta issue's newest own comment, open or
 function fake(issue, comments) {
   const calls = [];
   const store = new Map();
+  freshCopy();   // nothing kept from the test before
   globalThis.caches = { default: { match: async k => store.get(k.url), put: async (k, r) => { store.set(k.url, r); }, delete: async k => store.delete(k.url) } };
   globalThis.fetch = async (url, init = {}) => {
     const method = init.method || "GET";
     calls.push([method, url, init.body ? JSON.parse(init.body) : null]);
     if (method === "POST" && url.endsWith("/issues")) return new Response(JSON.stringify({ number: 42, url: "https://api.github.com/repos/o/r/issues/42", html_url: "https://github.com/o/r/issues/42" }), { status: 201 });
+    const label = /\/issues\?labels=([a-z-]+)&state=(\w+)/.exec(url);   // the follow-up's lists (news.js)
+    if (method === "GET" && label) return new Response(JSON.stringify(issue.labels.some(l => l.name === label[1]) && (label[2] === "all" || issue.state === "open") ? [issue] : []), { status: 200 });
     if (method === "GET" && url.endsWith("/issues/42")) return new Response(JSON.stringify(issue), { status: 200 });
     if (method === "GET" && url.includes("/issues/42/comments")) return new Response(JSON.stringify(comments), { status: 200 });
     return new Response("{}", { status: 200 });

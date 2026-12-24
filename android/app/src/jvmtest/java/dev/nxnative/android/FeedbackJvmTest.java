@@ -145,10 +145,6 @@ public final class FeedbackJvmTest {
             System.out.println("again\t" + SendOnce.begin(sa));
             for (java.io.File gone : new java.io.File[] {new java.io.File(logs, "rewrite.log"), summary, gameLog, new java.io.File(bl, "0100BF500207C001.log"), new java.io.File(bl, "0100BF500207C002.log")}) gone.delete();
             System.out.println("sendlog\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a\nb").endsWith(",\"log\":\"a\\nb\"}"));
-            // continues an earlier report: what a player may type, and the body's "continues" only with a number
-            StringBuilder cn = new StringBuilder();
-            for (String typed : new String[]{"", "  ", "311", "#311", " # 311 ", "0", "#", "31a", "12345678", "3#11", "-5", "0042"}) cn.append(Feedback.continuesNumber(typed)).append(' ');
-            System.out.println("contnum\t" + cn.toString().trim());
             System.out.println("sendcont\t" + Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", null, 311).endsWith(",\"what\":\"\",\"continues\":311}")
                     + " " + !Feedback.sendBody(Feedback.Kind.CRASH, "[Crash] G", "format: 1", "", "a", 0).contains("continues"));
         } catch (java.io.IOException | java.text.ParseException e) { throw new RuntimeException(e); }

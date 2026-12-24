@@ -4,10 +4,10 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * 3DECKER-NX: "We need more information". The reports this phone sent keep their number and the Worker's key (an HMAC of the number: only this
+ * 3DECKER-NX: "We need more information", and from 1.8.0 "News about your report" (the label aviso: something to tell, nothing to answer; Close or Still happens). The reports this phone sent keep their number and the Worker's key (an HMAC of the number: only this
  * phone has it). When the owner labels a report necesita-info on GitHub and writes a question, the app shows it at start, in a popup, with a box
  * for the answer and the game's newest log (cleaned as a report's: Feedback.logExcerpt). Only the numbers and keys of this phone's own reports are
- * sent to ask; nothing else about the player. Reports sent by an app before this one kept no key and cannot be asked.
+ * sent to ask; nothing else about the player. At the start it waits for a Home with nothing else on it (OpinionForm.busy), and shows one window a start. Reports sent by an app before this one kept no key and cannot be asked.
  */
 public final class FollowUp {
     private FollowUp() {}
@@ -24,14 +24,10 @@ public final class FollowUp {
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS); }
 
     /** After a report was sent: its number, key, game's title id (from the report's "game: Name (id)" line) and category (its "category: " line; report #217:
-     *  a build report's question offers the preparation's log, not a game run's) */
+     *  a build report's question offers the preparation's log, not a game run's), and from 1.8.0 the app's version and what WorksNow needs (ReportList) */
     static void remember(Context c, String n, String key, String report) {
         if (n == null || key == null || !key.matches("[0-9a-f]{32}")) return;
-        String r = report == null ? "" : report;
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^game: .*\\(([0-9A-Fa-f]{16})\\)").matcher(r);
-        String tid = m.find() ? m.group(1) : "";
-        java.util.regex.Matcher k = java.util.regex.Pattern.compile("(?m)^category: ([a-z]+)$").matcher(r);
-        StringBuilder out = new StringBuilder(n + "|" + key + "|" + tid + "|" + (k.find() ? k.group(1) : ""));
+        StringBuilder out = new StringBuilder(ReportList.line(n, key, report));
         int kept = 1;
         for (String l : prefs(c).getString("reports", "").split("\n")) {
             if (l.isEmpty() || l.startsWith(n + "|") || kept >= KEEP) continue;
@@ -45,19 +41,19 @@ public final class FollowUp {
     static final String EXTRA = "3decker_followup";
     static boolean fromNotification(android.content.Intent i) { return i != null && i.hasExtra(EXTRA); }
 
+    /** The reports kept, for the report form and WorksNow */
+    static String kept(Context c) { return prefs(c).getString("reports", ""); }
+
     static boolean hasReports(Context c) { return !URL.isEmpty() && !prefs(c).getString("reports", "").isEmpty(); }
 
-    /** A question for the notification: report number, title and the developer's words; answer: the developer's answer to a question the player asked
-     *  (Ask the developer, AskDevForm), not a question about a report */
+    /** What the developer wrote, for the notification: report number, title, words and kind (ReportList: a question about a report, news about it, or the answer to a question
+     *  the player asked with Ask the developer, AskDevForm) */
     static final class Ask {
-        final String n, id, title, text; final boolean answer;   // id: the developer's comment
-        Ask(String n, String id, String title, String text, boolean answer) { this.n = n; this.id = id; this.title = title; this.text = text; this.answer = answer; }
+        final String n, id, title, text, kind;   // id: the developer's comment
+        Ask(String n, String id, String title, String text, String kind) { this.n = n; this.id = id; this.title = title; this.text = text; this.kind = kind; }
     }
 
-    /** 3DECKER-NX (Ask the developer): the Worker's ask is the answer to the player's own question (its kind, or the category kept with it) */
-    static boolean isAnswer(org.json.JSONObject o, String[] kept) {
-        return AskDev.CATEGORY.equals(o.optString("kind")) || kept != null && kept.length > 3 && AskDev.CATEGORY.equals(kept[3]);
-    }
+    private static String category(String[] kept) { return kept != null && kept.length > 3 ? kept[3] : ""; }
 
     /** FollowUpJob: the first question not answered, put aside or notified already; null when there is none. told() marks it once its notification is up */
     static Ask newQuestion(Context c) {
@@ -83,7 +79,9 @@ public final class FollowUp {
                 org.json.JSONObject o = asks.getJSONObject(i);
                 String n = String.valueOf(o.optInt("n")), id = String.valueOf(o.optLong("id"));
                 if (!mine.containsKey(n) || seen.contains(n + ":" + id) || told.contains(n + ":" + id)) continue;
-                return new Ask(n, id, o.optString("title"), o.optString("text"), isAnswer(o, mine.get(n)));
+                String kind = ReportList.kindOf(o.optString("kind"), category(mine.get(n)));
+                if (!ReportList.shows(kind, category(mine.get(n)))) continue;
+                return new Ask(n, id, o.optString("title"), o.optString("text"), kind);
             }
         } catch (org.json.JSONException e) { /* nothing to tell */ }
         return null;
@@ -110,17 +108,83 @@ public final class FollowUp {
         checked = true;
         FollowUpJob.schedule(a);
         if (System.currentTimeMillis() - prefs(a).getLong("asked_at", 0) < EVERY_MS) return;
-        ask(a);
+        checking = true;
+        if (ask(a, false) < 0) checking = false;
     }
 
     /** The control interface's followup command (dev.peanuts.ctl.Ctl): the same check at once; the number of reports asked about, -1 when there are none */
     public static int checkNow(MainActivity a) {
         if (URL.isEmpty()) return -1;
         checked = true;
-        return ask(a);
+        return ask(a, true);
     }
 
-    private static int ask(MainActivity a) {
+    // ---- The window waits for Home (3DECKER-NX) ----
+
+    /** What the developer wrote about one report, and what the player typed so far (a fold makes the screen anew) */
+    private static final class Item {
+        MainActivity a; String n, key, tid, category, id, title, text, kind, draft = ""; boolean still;
+    }
+    private static Item owed, open;   // to show once Home is free; showing now
+    private static boolean shown;     // a window about a report, or the opinion's, showed in this start (this process)
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static Runnable waiting;
+
+    private static volatile boolean checking;   // the start's check still asks: the opinion window lets it come first
+
+    static boolean owed() { return owed != null || checking; }
+    static boolean windowShown() { return shown; }
+    static void windowIsShown() { shown = true; }
+
+    /** Home may be free now (OpinionForm.again's places): shows what is owed after a moment, unless a window showed already in this start; then it comes at the next one */
+    static void again(MainActivity a) {
+        if (waiting != null) MAIN.removeCallbacks(waiting);
+        waiting = null;
+        if (owed == null) return;
+        MAIN.postDelayed(waiting = () -> {
+            waiting = null;
+            if (owed == null || OpinionForm.showing()) return;   // its closing gives Home the focus: again() comes back
+            if (shown) { owed = null; return; }
+            String busy = OpinionForm.busy(a);
+            if (busy != null) { android.util.Log.i("nxnative", "report window not shown: " + busy + "; it waits for Home"); return; }
+            Item i = owed;
+            owed = null;
+            show(a, i);
+            OpinionForm.again(a);
+        }, 600);
+    }
+
+    /** Home shows (again): the window of a screen that a fold closed, on this one */
+    static void resume(MainActivity a) {
+        Item i = open;
+        if (i == null || i.a == a) return;
+        open = null;
+        if (i.a.isChangingConfigurations()) show(a, i);
+    }
+
+    private static void show(MainActivity a, Item i) {
+        i.a = a;
+        open = i;
+        shown = true;
+        if (ReportList.QUESTION.equals(i.kind)) answer(a, i);
+        else if (ReportList.NEWS.equals(i.kind) && !i.still) news(a, i);
+        else question(a, i);
+    }
+
+    /** The window closed: not to come back with the next screen, unless a fold closed it */
+    private static void closed(MainActivity a, Item i) { if (open == i && i.a == a && !a.isChangingConfigurations()) open = null; }
+
+    private static void keep(android.widget.EditText e, Item i) {
+        e.setText(i.draft);
+        e.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable s) { i.draft = s.toString(); }
+        });
+    }
+
+    /** now: the player tapped the notification: the window at once, over whatever Home shows */
+    private static int ask(MainActivity a, boolean now) {
         SharedPreferences p = prefs(a);
         String reports = p.getString("reports", "");
         if (reports.isEmpty()) return -1;
@@ -136,10 +200,12 @@ public final class FollowUp {
         if (r.length() == 0) return -1;
         String pairs = r.toString();
         new Thread(() -> {
-            String[] got = check(pairs);
+            String[] got = null;
+            try { got = check(pairs); }
+            finally { if (got == null) checked(a); }
             if (got == null) return;
             // the hour starts only when there was nothing to show: a question shown and lost (the app closed, the phone folded) comes back at the next start
-            boolean[] shown = {false};
+            boolean[] found = {false};
             try {
                 org.json.JSONArray asks = new org.json.JSONObject(got[0]).optJSONArray("asks");
                 if (asks == null) return;
@@ -149,33 +215,64 @@ public final class FollowUp {
                     String n = String.valueOf(o.optInt("n")), id = String.valueOf(o.optLong("id"));
                     String[] f = byN.get(n);
                     if (f == null || seen.contains(n + ":" + id)) continue;
-                    String title = o.optString("title"), text = o.optString("text");
-                    boolean answer = isAnswer(o, f);
+                    Item it = new Item();
+                    it.n = n; it.key = f[1]; it.tid = f[2]; it.category = f.length > 3 ? f[3] : null; it.id = id; it.title = o.optString("title"); it.text = o.optString("text");
+                    it.kind = ReportList.kindOf(o.optString("kind"), category(f));
+                    if (!ReportList.shows(it.kind, category(f))) continue;
                     a.runOnUiThread(() -> {
-                        if (a.isFinishing() || a.isDestroyed()) return;
-                        if (answer) answer(a, n, f[1], id, title, text); else show(a, n, f[1], f[2], f.length > 3 ? f[3] : null, id, title, text);
+                        if (now && !a.isFinishing() && !a.isDestroyed()) { owed = null; show(a, it); return; }
+                        owed = it;   // also when this screen is gone (a fold): the new one asks again()
+                        if (a.resumed) again(a);
                     });
-                    shown[0] = true;
+                    found[0] = true;
                     return;   // one at a time: the next one shows at a later start
                 }
             } catch (org.json.JSONException e) { /* nothing to show */ }
-            finally { if (!shown[0]) p.edit().putLong("asked_at", System.currentTimeMillis()).apply(); }
+            finally {
+                if (!found[0]) p.edit().putLong("asked_at", System.currentTimeMillis()).apply();
+                checked(a);
+            }
         }, "followup-check").start();
         return byN.size();
     }
 
-    /** The question of report n: the owner's words, an answer box and "Attach the game's newest log" (a build report: the preparation's log, with the end of
-     *  the failed step's own log, Feedback.stepLog). category: the report's ("build", ...), null for one remembered by an app before 1.6.1 */
-    static void show(MainActivity a, String n, String key, String tid, String category, String id, String title, String text) {
-        FollowUpJob.cancel(a, n);
+    /** The start's check ended: the opinion window need not wait for it any more */
+    private static void checked(MainActivity a) {
+        a.runOnUiThread(() -> { checking = false; if (a.resumed) OpinionForm.again(a); });
+    }
+
+    /** News about a report: read, and that is all, or it still happens, which opens the answer box with the newest log */
+    private static void news(MainActivity a, Item i) {
+        FollowUpJob.cancel(a, i.n);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        box.text(t(a, "The developer has a question about your report #{}:").replace("{}", n) + "\n" + title);
-        android.widget.TextView q = box.group(Ui.small(a, text));
-        q.setTextIsSelectable(true);
+        box.text(t(a, ReportList.heading(i.kind, i.text)).replace("{}", i.n) + "\n" + i.title);
+        box.group(Ui.small(a, i.text)).setTextIsSelectable(true);
+        dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
+        sh.setTitle(t(a, ReportList.title(i.kind, i.text))).setView(box);
+        sh.setPositiveButton("Close", (d, w) -> seen(a, i.n, i.id));
+        sh.setNegativeButton("Still happens", (d, w) -> { i.still = true; MAIN.post(() -> { if (!a.isFinishing() && !a.isDestroyed()) show(a, i); }); });
+        sh.setOnCancelListener(d -> seen(a, i.n, i.id));   // Back, as Close
+        sh.setOnDismissListener(d -> { if (!i.still) closed(a, i); });
+        sh.show().setCanceledOnTouchOutside(false);   // a tap meant for Home as it opened does not close it unread
+    }
+
+    /** The question of a report: the owner's words, an answer box and "Attach the game's newest log" (a build report: the preparation's log, with the end of
+     *  the failed step's own log, Feedback.stepLog); also news that the player says still happens (still). category: the report's ("build", ...), null for one
+     *  remembered by an app before 1.6.1 */
+    private static void question(MainActivity a, Item i) {
+        FollowUpJob.cancel(a, i.n);
+        String n = i.n, key = i.key, tid = i.tid, category = i.category, id = i.id;
+        dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
+        if (i.still) box.text(t(a, "Tell the developer what happens now. The newest log helps the most."));
+        else {
+            box.text(t(a, ReportList.heading(i.kind, i.text)).replace("{}", n) + "\n" + i.title);
+            box.group(Ui.small(a, i.text)).setTextIsSelectable(true);
+        }
         android.widget.EditText answer = new android.widget.EditText(a);
         answer.setHint(t(a, "Your answer (optional)"));
         answer.setMinLines(2); answer.setMaxLines(6);
         answer.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        keep(answer, i);
         box.group(answer);
         // an older report (no category kept) whose game was never played: its preparation's log
         boolean build = Feedback.Kind.BUILD.key.equals(category) || category == null && !tid.isEmpty() && FeedbackFlow.lastLog(a, tid) == null;
@@ -185,38 +282,45 @@ public final class FollowUp {
                 : "Attach the game's newest log (without file names, folders or keys): play until the problem happens again first, then answer"));
         attach.setChecked(true);
         if (log != null) box.group(attach);
-        box.note(t(a, "Your answer is added to the public report on GitHub."));
+        box.note(t(a, i.still ? "Your answer and the app's version are added to the public report on GitHub." : "Your answer is added to the public report on GitHub."));
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
-        sh.setTitle(t(a, "We need more information")).setView(box);
-        sh.setPositiveButton("Send", (d, w) -> send(a, n, key, id, Feedback.scrubWords(answer.getText().toString().trim(), 3000), log != null && attach.isChecked() ? log : null));   // no paths, file names or e-mail, as a report
+        sh.setTitle(t(a, i.still ? "Still happens" : ReportList.title(i.kind, i.text))).setView(box);
+        sh.setPositiveButton("Send", (d, w) -> {
+            String words = Feedback.scrubWords(answer.getText().toString().trim(), i.still ? 2900 : 3000);   // no paths, file names or e-mail, as a report
+            send(a, n, key, id, i.still ? ReportList.still(BuildConfig.VERSION_NAME, words) : words, log != null && attach.isChecked() ? log : null);
+        });
         sh.setNeutralButton("Don't ask again", (d, w) -> seen(a, n, id));
         sh.setNegativeButton("Later", (d, w) -> prefs(a).edit().putLong("asked_at", 0).apply());   // asked again at the next start
+        sh.setOnDismissListener(d -> closed(a, i));
         sh.show();
     }
 
     /** 3DECKER-NX (Ask the developer): the developer's answer to the player's question n, with a box to answer back (posted through /followup like a
      *  report's answer). Answered, closed or opened on GitHub, that answer is not shown again; the developer's next one is */
-    static void answer(MainActivity a, String n, String key, String id, String title, String text) {
+    private static void answer(MainActivity a, Item i) {
+        String n = i.n, key = i.key, id = i.id;
         FollowUpJob.cancel(a, n);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        box.text(t(a, "The developer answered your question #{}:").replace("{}", n) + "\n" + title);
-        android.widget.TextView q = box.group(Ui.small(a, text));
+        box.text(t(a, ReportList.heading(i.kind, i.text)).replace("{}", n) + "\n" + i.title);
+        android.widget.TextView q = box.group(Ui.small(a, i.text));
         q.setTextIsSelectable(true);
         android.widget.EditText reply = new android.widget.EditText(a);
         reply.setHint(t(a, "Your reply (optional)"));
         reply.setMinLines(2); reply.setMaxLines(6);
         reply.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        keep(reply, i);
         box.group(reply);
         box.note(t(a, "Your reply is added to your public question on GitHub. Don't write personal data (email, phone)."));
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
-        sh.setTitle(t(a, "Answer from the developer")).setView(box);
+        sh.setTitle(t(a, ReportList.title(i.kind, i.text))).setView(box);
         sh.setPositiveButton("Send", (d, w) -> send(a, n, key, id, Feedback.scrubWords(reply.getText().toString().trim(), 3000), null, true));
         sh.setNeutralButton("See it", (d, w) -> { seen(a, n, id); a.openLink("https://github.com/" + Feedback.REPO + "/issues/" + n); });
         sh.setNegativeButton("Close", (d, w) -> seen(a, n, id));
+        sh.setOnDismissListener(d -> closed(a, i));
         android.app.AlertDialog dialog = sh.show();
         android.widget.Button send = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
         if (send == null) return;
-        send.setEnabled(false);   // a reply first; Close puts the answer away
+        send.setEnabled(!i.draft.trim().isEmpty());   // a reply first; Close puts the answer away
         reply.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
@@ -270,7 +374,7 @@ public final class FollowUp {
      *  a Worker without that route (404) is asked the 1.5.4 way, GET /followup?r= */
     private static String[] check(String pairs) {
         int[] code = {0};
-        String[] got = fetch(URL + "/check", "{\"r\":" + org.json.JSONObject.quote(pairs) + "}", code);
+        String[] got = fetch(URL + "/check", "{\"r\":" + org.json.JSONObject.quote(pairs) + ",\"news\":1}", code);   // news: this app knows how to show them
         return got == null && code[0] == 404 ? fetch(URL + "?r=" + pairs, null, code) : got;
     }
 

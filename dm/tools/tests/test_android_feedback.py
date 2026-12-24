@@ -73,7 +73,6 @@ class Reports(unittest.TestCase):
     def test_continues_an_earlier_report(self):
         """A report may continue an earlier one: its number typed as 311 or #311 (0: none typed, -1: not a number), sent as "continues" only when there is one"""
         out = dict(self.run_java())
-        self.assertEqual(out['contnum'], '0 0 311 311 311 -1 -1 -1 -1 -1 -1 42')
         self.assertEqual(out['sendcont'], 'true true')
 
     def test_build_log_carries_the_failed_steps_log(self):
@@ -112,10 +111,10 @@ class Reports(unittest.TestCase):
 
 
 class StaticWiring(unittest.TestCase):
-    def test_send_waits_for_a_valid_report_number(self):
+    def test_the_phones_own_report_is_offered(self):
         src = (REPO / 'android/app/src/main/java/dev/nxnative/android/FeedbackFlow.java').read_text(encoding='utf-8')
-        self.assertIn('Math.max(0, Feedback.continuesNumber(cont.getText().toString()))', src)
-        self.assertIn('sendButton.setEnabled(ok)', src)
+        self.assertIn('ReportList.earlier(FollowUp.kept(a), tid.group(1), k.key)', src)
+        self.assertIn('log != null && attach.isChecked() ? log : null, cont[0]));', src)
         self.assertEqual(src.count('cont), got0, body0)'), 3, 'every retry of the send keeps the number')
 
     def test_every_form_sends_once(self):
@@ -134,9 +133,9 @@ class StaticWiring(unittest.TestCase):
     """The places that attach a build's log: a build report (FeedbackFlow) and the answer to a question about one (FollowUp, which remembers the category)"""
     def test_followup_offers_the_build_log(self):
         src = (REPO / 'android/app/src/main/java/dev/nxnative/android/FollowUp.java').read_text(encoding='utf-8')
-        self.assertIn('"(?m)^category: ([a-z]+)$"', src)
+        self.assertIn('ReportList.line(n, key, report)', src)
         self.assertIn('FeedbackFlow.buildLog(a, tid)', src)
-        self.assertIn('show(a, n, f[1], f[2], f.length > 3 ? f[3] : null, id, title, text)', src)
+        self.assertIn('it.category = f.length > 3 ? f[3] : null;', src)
 
     def test_pack_android_keeps_the_traceback(self):
         src = (REPO / 'scripts/pack_android.py').read_text(encoding='utf-8')

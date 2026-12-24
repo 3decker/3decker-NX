@@ -2381,6 +2381,23 @@
  },
  "entries": [
   {
+   "id": "1.8.0-ya-funciona",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si reportaste un problema de un juego y con una versión más nueva de la app ya corre unos 10 minutos, la app te pregunta una sola vez si ya funciona, con estrellas nuevas. Solo se envía si tocas «Enviar». Todavía no se ha probado en un teléfono.",
+    "pt": "Se você relatou um problema de um jogo e com uma versão mais nova do app ele já roda uns 10 minutos, o app pergunta uma única vez se já funciona, com novas estrelas. Só é enviado se você tocar em \"Enviar\". Ainda não foi testado em um celular.",
+    "en": "If you reported a problem of a game and with a newer version of the app it now runs about 10 minutes, the app asks once whether it works now, with new stars. It is sent only if you tap \"Send\". Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-version-sin-probar-boton",
    "version": "1.8.0",
    "date": "-",
@@ -2411,9 +2428,9 @@
     "todas"
    ],
    "text": {
-    "es": "Nueva ventana para dar tu opinión de la app, con estrellas y un comentario: sale después de actualizar y una vez a la semana, cuando no hay otra ventana delante, y puedes apagarla. También está en Ajustes, Ayuda.",
-    "pt": "Nova janela para dar sua opinião sobre o app, com estrelas e um comentário: aparece depois de atualizar e uma vez por semana, quando não há outra janela na frente, e você pode desligá-la. Também está em Configurações, Ajuda.",
-    "en": "A new window to give your opinion of the app, with stars and a comment: it shows after an update and once a week, when no other window is in front, and you can turn it off. It is also in Settings, Help."
+    "es": "Nueva ventana para dar tu opinión de la app, con estrellas y un comentario: sale como mucho una vez a la semana, cuando no hay otra ventana delante, y puedes apagarla. También está en Ajustes, Ayuda.",
+    "pt": "Nova janela para dar sua opinião sobre o app, com estrelas e um comentário: aparece no máximo uma vez por semana, quando não há outra janela na frente, e você pode desligá-la. Também está em Configurações, Ajuda.",
+    "en": "A new window to give your opinion of the app, with stars and a comment: it shows once a week at most, when no other window is in front, and you can turn it off. It is also in Settings, Help."
    },
    "area": "ajustes"
   },
@@ -2647,6 +2664,23 @@
    },
    "area": "app",
    "driver": "Turnip"
+  },
+  {
+   "id": "1.8.0-reporte-mas-simple",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Enviar un reporte es más corto: «Enviar» es el botón principal, los datos técnicos y la página de GitHub quedan a un toque, y la app te ofrece unirlo a un reporte tuyo del mismo juego. Ahora puedes decir que el sonido está mal y, si das 3 estrellas o menos, qué podría ir mejor. Todavía no se ha probado en un teléfono.",
+    "pt": "Enviar um relatório ficou mais curto: \"Enviar\" é o botão principal, os dados técnicos e a página do GitHub ficam a um toque, e o app oferece juntá-lo a um relatório seu do mesmo jogo. Agora você pode dizer que o som está errado e, se der 3 estrelas ou menos, o que poderia melhorar. Ainda não foi testado em um celular.",
+    "en": "Sending a report is shorter: \"Send\" is the main button, the technical details and GitHub's page are one tap away, and the app offers to join it to a report of yours for the same game. You can now say that the sound is wrong and, with 3 stars or fewer, what could be better. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "1.8.0-reporte-log-con-enviar",
@@ -2948,6 +2982,23 @@
     "en": "The fix for the grid of white blocks with Turnip on the Adreno 740 never reached the GPU: now it is really asked for. Not tried on a phone yet."
    },
    "driver": "Turnip"
+  },
+  {
+   "id": "1.8.0-novedades-de-tu-reporte",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando un problema que reportaste ya tiene arreglo o novedades, la app te lo dice al abrirla, con «Cerrar» y «Sigue pasando». Sale una ventana por inicio como mucho, nunca encima de un juego. Todavía no se ha probado en un teléfono.",
+    "pt": "Quando um problema que você relatou já tem correção ou novidades, o app avisa ao abrir, com \"Fechar\" e \"Ainda acontece\". Aparece no máximo uma janela por início, nunca sobre um jogo. Ainda não foi testado em um celular.",
+    "en": "When a problem you reported has a fix or news, the app tells you when it opens, with \"Close\" and \"Still happens\". One window a start at most, never over a game. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "1.8.0-mk11-actualizando-datos",

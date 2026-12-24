@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Cuando un problema que reportaste ya tiene arreglo o novedades, la app te lo dice al abrirla, con «Cerrar» y «Sigue pasando». Sale una ventana por inicio como mucho, nunca encima de un juego. Todavía no se ha probado en un teléfono.
+pt	Quando um problema que você relatou já tem correção ou novidades, o app avisa ao abrir, com "Fechar" e "Ainda acontece". Aparece no máximo uma janela por início, nunca sobre um jogo. Ainda não foi testado em um celular.
+en	When a problem you reported has a fix or news, the app tells you when it opens, with "Close" and "Still happens". One window a start at most, never over a game. Not tested on a phone yet.
+source	FollowUp.java, ReportList.java; the Worker's news.js (label aviso)

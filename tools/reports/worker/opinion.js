@@ -1,4 +1,4 @@
-// POST /opinion (app 1.8.0+): how 3decker-NX is going for a player, 1 to 5 stars and a comment if they write one, with no account. The app asks after an update and then
+// POST /opinion (app 1.8.0+): how 3decker-NX is going for a player, 1 to 5 stars and a comment if they write one, with no account. The app asks at most
 // once a week. Every opinion of an ISO week is one comment on that week's issue, labeled opinion, so they never fill the list of reports. Goes beside worker.js in
 // 3decker-NX-reports/worker (written in 3decker-NX's tools/reports/worker).
 //

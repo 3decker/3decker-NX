@@ -10,6 +10,13 @@
 
 export const LABEL = "continuacion";
 export const CONT_PER_DAY = 5;
+// "Does it work now?" (app 1.8.0+, WorksNow.java): the player was asked after the game ran in a newer version. The new report says follow_up: fixed, better or same and gets
+// one of these labels; the comment on #N says it in words. #N itself is not reopened, whatever the answer: anybody can type a number, and the new report is open and linked
+export const ANSWERS = {
+  fixed: { label: "ya-funciona", words: "ya funciona / it works now" },
+  better: { label: "mejor-no-del-todo", words: "mejor, pero no del todo / better, but not completely" },
+  same: { label: "sigue-igual", words: "sigue igual / still the same" },
+};
 // The comment on #N; askdev.js's APP_POSTS leaves it out of /followup/check (the Worker posts it with the owner's token)
 export const LINK_PREFIX = "Continuación desde la app: #";
 
@@ -25,7 +32,13 @@ export function continuesOf(d) {
 // The new issue's first line (a real reference, so GitHub links the two)
 export function continuesLine(n) { return `**Continúa #${n} / Continues #${n}**`; }
 
-export function linkComment(m) { return `${LINK_PREFIX}${m}`; }
+export function linkComment(m, answer) { return `${LINK_PREFIX}${m}` + (answer ? ` (${answer.words})` : ""); }
+
+// The answer in a report's lines (its follow_up), or null
+export function answerOf(report) {
+  const m = /^follow_up: *(fixed|better|same)$/m.exec(String(report || ""));
+  return m ? ANSWERS[m[1]] : null;
+}
 
 // #n when it is an issue of repo (open or closed, not a pull request, not locked), else null. h: {ghGet}
 export async function findEarlier(env, repo, n, h) {
@@ -50,9 +63,9 @@ export async function mayLink(env, n) {
 }
 
 // After the new issue m is open: its label, then the one comment on #n. h: {github}. Failures are ignored: the report is already there
-export async function linkBoth(env, repo, earlier, issue, h) {
+export async function linkBoth(env, repo, earlier, issue, h, answer = null) {
   await h.github(env, issue.url + "/labels", { labels: [LABEL] }).catch(() => null);
   if (!(await mayLink(env, earlier.number))) return false;
-  const c = await h.github(env, `https://api.github.com/repos/${repo}/issues/${earlier.number}/comments`, { body: linkComment(issue.number) }).catch(() => null);
+  const c = await h.github(env, `https://api.github.com/repos/${repo}/issues/${earlier.number}/comments`, { body: linkComment(issue.number, answer) }).catch(() => null);
   return !!(c && c.ok);
 }

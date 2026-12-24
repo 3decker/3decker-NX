@@ -13,7 +13,7 @@ import android.content.Context;
 import android.content.Intent;
 
 /**
- * 3DECKER-NX: a question from the developer about one of this phone's reports, as an Android notification. A job every 6 hours (only while the phone
+ * 3DECKER-NX: a question from the developer about one of this phone's reports, or news about it, as an Android notification. A job every 6 hours (only while the phone
  * keeps reports that can be asked about, FollowUp's list) asks the Worker as the app's start does; a new question posts one notification, once. Tapping it
  * opens the app, which shows the question's popup at once (FollowUp.fromNotification). Only the reports' numbers and keys go to the Worker, as at the start.
  */
@@ -58,14 +58,14 @@ public final class FollowUpJob extends JobService {
     static void notify(Context c, FollowUp.Ask q) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL, dev.peanuts.ui.Lang.any(c, "Questions about your reports"), NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setDescription(dev.peanuts.ui.Lang.any(c, "When the developer asks something about a report you sent"));
+        NotificationChannel ch = new NotificationChannel(CHANNEL, dev.peanuts.ui.Lang.any(c, "Your reports"), NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription(dev.peanuts.ui.Lang.any(c, "When the developer asks something or has news about a report you sent"));
         nm.createNotificationChannel(ch);   // no change when it exists (the player's own settings for it are kept)
         Intent open = new Intent(c, MainActivity.class).putExtra(FollowUp.EXTRA, q.n).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, Integer.parseInt(q.n), open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         String text = q.text.length() > 200 ? q.text.substring(0, 200) + "…" : q.text;
         Notification n = new Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_chat)
-                .setContentTitle(dev.peanuts.ui.Lang.any(c, q.answer ? "The developer answered your question #{}" : "The developer has a question about your report #{}").replace("{}", q.n))
+                .setContentTitle(dev.peanuts.ui.Lang.any(c, ReportList.notice(q.kind, q.text)).replace("{}", q.n))
                 .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(pi).setAutoCancel(true).build();
         nm.notify(CHANNEL, Integer.parseInt(q.n), n);

@@ -573,7 +573,7 @@ public final class MainActivity extends Activity {
                     .value("A game you ran in another app, with its logs and pictures").chevron(this).view);
             help.addView(new Ui.Setting(this, "❓", "Ask the developer", v -> AskDevForm.open(this))   // 3DECKER-NX: AskDevForm; the answer comes back in FollowUp's popup
                     .value("A question about the app: the answer comes back here").chevron(this).view);
-            help.addView(new Ui.Setting(this, "⭐", "Give us your opinion", v -> OpinionForm.open(this))   // 3DECKER-NX: OpinionForm, which also asks after an update and once a week
+            help.addView(new Ui.Setting(this, "⭐", "Give us your opinion", v -> OpinionForm.open(this))   // 3DECKER-NX: OpinionForm, which also asks once a week at most
                     .value("Stars and a comment on how the app is going for you").chevron(this).view);
             help.addView(new Ui.Setting(this, "💡", "Suggest an improvement", v -> SuggestIdea.open(this))
                     .value("A new option, a change or a fix: sent to the developer").chevron(this).view);

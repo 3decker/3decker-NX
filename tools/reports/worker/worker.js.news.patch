@@ -1,0 +1,142 @@
+diff --git a/worker/worker.js b/worker/worker.js
+index 76749f4..d452b4d 100644
+--- a/worker/worker.js
++++ b/worker/worker.js
+@@ -23,19 +23,20 @@
+ //
+ // Follow-up (from app 1.5.4): /report also answers a key, an HMAC of the issue number, that only the phone that sent it keeps. When the owner
+ // labels a report necesita-info and writes a comment, GET /followup?r=<n>.<key>,... (the app, at start) answers that comment, and the app shows it
+-// in a popup; POST /followup {n, key, text, log?} posts the player's answer (and a cleaned log) as a comment, then swaps the label for respondido.
++// in a popup (from 1.8.0 also news, the label aviso: news.js); POST /followup {n, key, text, log?} posts the player's answer (and a cleaned log) as a comment, then swaps the label for respondido.
+ // Without the key nobody can answer for a report; the app sends only its own report numbers and keys, nothing else about the player.
+ 
+ import { helpPage, pickLang } from "./help.js";
+ import { compatPage } from "./compat.js";
+ import { otherReport, scrubLog, scrubNames, readJson } from "./otheremu.js";
+ import { sendMark, sentBefore, twinIssue, markLine, sent, forget } from "./twice.js";
+-import { ask, asksFor, pickAsk, REPLY_HEADING } from "./askdev.js";
++import { ask, asksFor, ASK_LABEL, REPLY_HEADING } from "./askdev.js";
++import { asksOf, newsFor, forgetList, NEWS_LABEL } from "./news.js";
+ import { requestGame, requestCount } from "./request.js";
+ import { communityPage } from "./community.js";
+ import { opinion } from "./opinion.js";
+ import { hit, hitOptions } from "./hit.js";
+-import { continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
++import { answerOf, continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+ const KINDS = ["crash", "build", "graphics", "performance", "works"];
+@@ -65,7 +66,7 @@ async function route(req, env, ctx) {
+     if (url.pathname === "/followup/check" && req.method === "POST") {   // 1.5.5+: the keys in the body, not in a URL that logs keep
+       const { d, error, status } = await readJson(req, 4000);
+       if (error || !d) return json({ error: error || "bad json" }, status || 400);
+-      return followupGet(req, env, ctx, Array.isArray(d.r) ? d.r.join(",") : d.r);
++      return followupGet(req, env, ctx, Array.isArray(d.r) ? d.r.join(",") : d.r, d.news === 1);   // news: 1.8.0+
+     }
+     if (url.pathname === "/followup" && req.method === "POST") return followupPost(req, env);
+     // 1.6.2+: Report from another emulator, with logs and up to 3 pictures (otheremu.js; pictures go to the branch adjuntos)
+@@ -120,9 +121,9 @@ async function route(req, env, ctx) {
+     const gh = await github(env, `https://api.github.com/repos/${REPO}/issues`, { title: quiet(title), body: body + markLine(mark), labels }).catch(e => { forget(mark); throw e; });
+     if (!gh.ok) { forget(mark); return json({ error: "github", status: gh.status }, 502); }
+     const issue = await gh.json();
+-    const elsewhere = elsewhereLabel(reportText);   // a label of its own, apart: if GitHub refuses it, the report is still there
+-    if (elsewhere) await github(env, issue.url + "/labels", { labels: [elsewhere] }).catch(() => null);
+-    if (earlier) await linkBoth(env, REPO, earlier, issue, { github }).catch(() => null);   // the label continuacion, and one link comment on #N
++    const more = [elsewhereLabel(reportText), soundLabel(reportText), answerOf(reportText)?.label].filter(Boolean);   // labels of their own, apart: if GitHub refuses them, the report is still there
++    if (more.length) await github(env, issue.url + "/labels", { labels: more }).catch(() => null);
++    if (earlier) await linkBoth(env, REPO, earlier, issue, { github }, answerOf(reportText)).catch(() => null);   // the label continuacion, and one link comment on #N
+     if (log) {   // the log as the first comment, folded, so the report stays short to read. If this fails the report is still there
+       const c = "<details><summary>Log del juego (partes, limpiado por la app) / Game log (parts, cleaned by the app)</summary>\n\n```text\n"
+         + quiet(log.replace(/```/g, "'''")) + "\n```\n</details>\n";
+@@ -154,43 +155,19 @@ async function keyOk(env, n, key) {
+   return !!env.FOLLOWUP_SECRET && same(await hmacHex("followup|" + (env.GITHUB_TOKEN || ""), String(n), 32), key);
+ }
+ 
+-const ASK_LABEL = "necesita-info", DONE_LABEL = "respondido";
++const DONE_LABEL = "respondido";
+ // The heading of an answer from the app (the old one stays known, for answers posted before 1.5.5's Worker)
+ const ANSWER_HEADING = "### Respuesta de quien reportó (desde la app) / Reporter's answer (from the app)";
+ 
+-// The owner's question on one report, or null: the report is open, labeled necesita-info, and its newest staff comment is the question; or (1.6.2+, the
+-// app's Ask the developer) the owner's newest comment on a pregunta issue, open or closed: the answer to the player's question (askdev.js pickAsk)
+-async function question(env, ctx, n) {
+-  const cache = caches.default, key = new Request(`https://followup.cache/${n}`);
+-  const hit = await cache.match(key);
+-  if (hit) return (await hit.json()).q;
+-  let q = null;
+-  const is = await ghGet(env, `https://api.github.com/repos/${REPO}/issues/${n}`);
+-  if (is.ok) {
+-    const i = await is.json();
+-    if (asksFor(i)) {
+-      const cs = await ghGet(env, `https://api.github.com/repos/${REPO}/issues/${n}/comments?per_page=100`);
+-      // the owner's own words only: not the logs and player answers this Worker posts with the same account
+-      const c = pickAsk(i, cs.ok ? await cs.json() : []);
+-      if (c) q = { n, ...c };
+-    }
+-  }
+-  ctx.waitUntil(cache.put(key, new Response(JSON.stringify({ q }), { headers: { "Cache-Control": "public, max-age=300" } })));
+-  return q;
+-}
+-
+-async function followupGet(req, env, ctx, r) {
++// What the developer asks or tells about the phone's reports (news.js); 503 when it cannot be known now: the app asks again at its next start
++async function followupGet(req, env, ctx, r, news = false) {
+   if (req.headers.get("X-3decker-NX") !== "1") return json({ error: "forbidden" }, 403);
+   if (!env.GITHUB_TOKEN) return json({ error: "not set up" }, 503);
+   const pairs = String(r || "").split(",").slice(0, 30).map(p => p.split(".")).filter(p => /^\d{1,7}$/.test(p[0]));
+-  const out = [];
+-  for (const [n, k] of pairs) {
+-    if (!(await keyOk(env, n, k))) continue;
+-    let q = null;
+-    try { q = await question(env, ctx, Number(n)); } catch { break; }   // GitHub or the plan's 50 requests a call: the rest at the next check
+-    if (q) out.push(q);
+-  }
+-  return json({ asks: out });
++  const mine = [];
++  for (const [n, k] of pairs) if (await keyOk(env, n, k)) mine.push(Number(n));
++  const asks = await asksOf(env, ctx, REPO, mine, news, { ghGet });
++  return asks ? json({ asks }) : json({ error: "unavailable" }, 503);
+ }
+ 
+ async function followupPost(req, env) {
+@@ -207,7 +184,7 @@ async function followupPost(req, env) {
+   const is = await ghGet(env, `https://api.github.com/repos/${REPO}/issues/${n}`);
+   if (!is.ok) return json({ error: "github", status: is.status }, 502);
+   const i = await is.json();
+-  const asked = asksFor(i) === "question" ? "question" : (i.labels || []).some(l => l.name === ASK_LABEL) ? "report" : null;   // a report's: open or closed, as before
++  const asked = asksFor(i) === "question" ? "question" : (i.labels || []).some(l => l.name === ASK_LABEL) ? "report" : newsFor(i) ? "news" : null;   // a report's: open or closed, as before
+   if (!asked) return json({ error: "not asked" }, 409);
+   const limited = await overLimit(req, env, "followup");
+   if (limited) return json({ error: "limit", message: limited }, 429);
+@@ -218,15 +195,18 @@ async function followupPost(req, env) {
+   if (asked === "question") {   // the asker replied: marked respondido, and a closed question opened again so the owner sees it among the open ones
+     await github(env, `https://api.github.com/repos/${REPO}/issues/${n}/labels`, { labels: log ? [DONE_LABEL, "log"] : [DONE_LABEL] }).catch(() => null);
+     if (i.state === "closed") await github(env, `https://api.github.com/repos/${REPO}/issues/${n}`, { state: "open" }, "PATCH").catch(() => null);
+-    await caches.default.delete(new Request(`https://followup.cache/${n}`)).catch(() => null);
++    await forgetList();
+     return json({ ok: true });
+   }
+-  for (let t = 0; t < 2; t++) {   // the question must end here, or the player's app asks it again
+-    const r = await ghReq(env, "DELETE", `https://api.github.com/repos/${REPO}/issues/${n}/labels/${ASK_LABEL}`).catch(() => null);
+-    if (r && (r.ok || r.status === 404)) break;
+-  }
++  for (const label of [ASK_LABEL, NEWS_LABEL].filter(x => (i.labels || []).some(l => l.name === x)))
++    for (let t = 0; t < 2; t++) {   // the question must end here, or the player's app asks it again
++      const r = await ghReq(env, "DELETE", `https://api.github.com/repos/${REPO}/issues/${n}/labels/${label}`).catch(() => null);
++      if (r && (r.ok || r.status === 404)) break;
++    }
+   await github(env, `https://api.github.com/repos/${REPO}/issues/${n}/labels`, { labels: log ? [DONE_LABEL, "log"] : [DONE_LABEL] }).catch(() => null);
+-  await caches.default.delete(new Request(`https://followup.cache/${n}`)).catch(() => null);
++  if (asked === "news" && i.state === "closed")   // "it still happens" on a closed report: open again, so it is among the open ones
++    await github(env, `https://api.github.com/repos/${REPO}/issues/${n}`, { state: "open" }, "PATCH").catch(() => null);
++  await forgetList();
+   return json({ ok: true });
+ }
+ 
+@@ -316,3 +296,6 @@ export function elsewhereLabel(report) {
+   if (/^no\b/.test(v)) return "no-funciona-en-otro-emulador";
+   return "funciona-en-otro-emulador";
+ }
++
++// The report's problem line (app 1.8.0+, "The sound is wrong"): such a report is of the kind performance, which every reader of the reports knows, with this label besides
++export function soundLabel(report) { return /^problem: *sound$/m.test(String(report || "")) ? "sonido" : null; }
