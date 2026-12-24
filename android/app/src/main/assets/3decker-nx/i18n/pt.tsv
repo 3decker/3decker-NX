@@ -5843,3 +5843,12 @@ Deleted:	Apagado:
 · the working files in {} (rewritten code, split and translated shaders, the job's progress)	· os arquivos de trabalho em {} (código reescrito, shaders separados e traduzidos, o progresso do trabalho)
 · the split's kept progress and the translated shaders kept in the app's own storage	· o progresso guardado da busca de shaders e os shaders traduzidos guardados no armazenamento do app
 · the prepared pack and its shader library in {}	· o pacote preparado e a sua biblioteca de shaders em {}
+This GPU driver cannot show the picture on this phone. Close the game and pick System driver in Game settings › GPU driver.	Este driver de GPU não consegue mostrar a imagem neste celular. Feche o jogo e escolha o driver do sistema em Configurações do jogo › Driver da GPU.
+This phone's GPU driver cannot show the picture. Close the game and pick another one in Game settings › GPU driver.	O driver de GPU deste celular não consegue mostrar a imagem. Feche o jogo e escolha outro em Configurações do jogo › Driver da GPU.
+The GPU driver refused the images for the screen, so no picture could be shown.	O driver de GPU recusou as imagens para a tela, então nada pôde ser mostrado.
+This GPU driver cannot show the picture on this phone, so the screen stays black. Pick another one in Settings › GPU driver or ⋯ › Game settings › GPU driver; System driver is the one to try first.	Este driver de GPU não consegue mostrar a imagem neste celular, por isso a tela fica preta. Escolha outro em Configurações › Driver da GPU ou em ⋯ › Configurações do jogo › Driver da GPU; tente primeiro o driver do sistema.
+The GPU driver could not show the picture on this phone.	O driver de GPU não conseguiu mostrar a imagem neste celular.
+The driver refused vkCreateSwapchainKHR in every format and usage tried.	O driver recusou vkCreateSwapchainKHR em todos os formatos e usos testados.
+Pick System driver, or another one, in ⋯ › Game settings › GPU driver.	Escolha o driver do sistema, ou outro, em ⋯ › Configurações do jogo › Driver da GPU.
+Clock answer without internet	Resposta do relógio sem internet
+For a game that stays on "Updating Game Data...": the game gets the phone's time when it asks for the internet clock. On by default for this game. Not tested yet. Restart the game to apply.	Para um jogo que fica em "Atualizando dados do jogo": recebe a hora do celular quando pede o relógio da internet. Ativado por padrão neste jogo. Ainda não foi testado. Reinicie o jogo para aplicar.

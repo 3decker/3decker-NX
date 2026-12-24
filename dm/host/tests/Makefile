@@ -138,7 +138,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_imgholds   # 3DECKER-NX
 	$(B)/t_android_cmdhandle
 	$(B)/t_android_wbfollow
-	$(B)/t_android_acqwait
+	$(B)/t_android_acqwait $(B)/t_android_swapalt
 # PEANUTS: shader images viewed as raw R32 (profile image_raw32)
 	$(B)/t_android_raw32
 # PEANUTS: uncompressed SPARSE plain-pool tracking and 2D_ARRAY mip mirroring (profile sparse_plain_all)
@@ -727,6 +727,9 @@ run: $(B)/t_android_wbfollow
 $(B)/t_android_acqwait: t_android_acqwait.c $(VKA)/vka_acqwait.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_acqwait.c
 run: $(B)/t_android_acqwait
+$(B)/t_android_swapalt: t_android_swapalt.c $(VKA)/vka_swapalt.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_swapalt.c
+run: $(B)/t_android_swapalt
 # PEANUTS: which shader image bindings are viewed as their texel's raw bits, R32_UINT / R32_SINT (vka_raw32.h; vka_tex.c id_view, profile image_raw32)
 $(B)/t_android_raw32: t_android_raw32.c $(VKA)/vka_raw32.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_raw32.c

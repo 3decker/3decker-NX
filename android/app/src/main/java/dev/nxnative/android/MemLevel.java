@@ -15,7 +15,8 @@ import java.util.Set;
  * <li>AUTO: no line at all, as before this setting</li>
  * <li>ROOM: DM_ALLOC_BIG_ALIGN=0. The game's blocks of 64 KB and more are no longer moved to a 64 KB boundary, which leaves up to 60 KB unused before each
  *     (dm/host/sa_align.h; up to 120 MB in Streets of Rage 4's report #545)</li>
- * <li>SAVE: exactly RAM saver (Prefs.ramSaver, which GameActivity passes on its own)</li>
+ * <li>SAVE: RAM saver (Prefs.ramSaver, which GameActivity passes on its own); on a phone of 8 GB or less also MOST's two smaller buffers, which cost loading time and
+ *     never the picture (report #695: The Hinokami Chronicles ended by Android on 8 GB while it loaded, with RAM saver on)</li>
  * <li>MOST: RAM saver, a fixed eighth of the RAM kept out of the texture cache (vka_texlimit.h vktl_reserve), 32 MB of upload buffers in flight instead of 256
  *     (vka_dev.c vka_up_throttle) and 32 MB of unpacked game files kept instead of 128 (nup_image.h), and 0.75x as the default scale (ResScale)</li>
  * </ul>
@@ -37,6 +38,8 @@ final class MemLevel {
             "01003FC01670C000", "010045C014650000", "01008D7016438000",   // 13 Sentinels: Aegis Rim
             "010054B01AD92000", "010069401ADB8000")));                    // Unicorn Overlord
 
+    static final long SMALL_RAM = 17L << 29;   // 8.5 GiB: what an 8 GB phone reports is under 8
+
     static boolean roomFits(String titleId) { return titleId != null && !NEEDS_ALIGN.contains(titleId.toUpperCase(Locale.ROOT)); }
 
     /** The level a game is at: the stored one (ROOM or MOST: 0 for none), else SAVE when the player turned RAM saver on for the game */
@@ -49,8 +52,9 @@ final class MemLevel {
     static List<String> lines(int level, String titleId, long ramBytes) {
         List<String> out = new ArrayList<>();
         if (level == ROOM && roomFits(titleId)) out.add("DM_ALLOC_BIG_ALIGN=0");
-        if (level == MOST) {
-            if (ramBytes > 0) out.add("DM_VK_IMG_RESERVE_MB=" + Math.max(512, ramBytes / 8 >> 20));   // (never under the automatic rule's own floor)
+        boolean small = ramBytes > 0 && ramBytes <= SMALL_RAM;
+        if (level == MOST || level == SAVE && small) {
+            if (level == MOST && ramBytes > 0) out.add("DM_VK_IMG_RESERVE_MB=" + Math.max(512, ramBytes / 8 >> 20));   // (never under the automatic rule's own floor)
             out.add("DM_VK_UPLOAD_INFLIGHT_MB=32");
             out.add("DM_NUP_CACHE_MB=32");
         }

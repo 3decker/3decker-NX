@@ -24,10 +24,14 @@ int main(void) {
     int64_t (*udiff)(const uint8_t *, const uint8_t *) = hook("_ZN2nn4time48CalculateStandardUserSystemClockDifferenceByUserERKNS0_13ClockSnapshotES3_");
     if (!snap || !adj_snap || !span || !udiff) { printf("time: %d checks, %d failed\n", checks, fails); return 1; }
     uint8_t a[0xd0], b[0xd0], c[0xd0]; int64_t ts = -1;
+    // 3DECKER-NX: the network clock with DM_NET_CLOCK=1 (read once): the user clock; every other game's answer, a failure that leaves *out alone, is not run here
+    Result (*net)(int64_t *) = hook("_ZN2nn4time26StandardNetworkSystemClock14GetCurrentTimeEPNS0_9PosixTimeE");
+    setenv("DM_NET_CLOCK", "1", 1); int64_t nt = 0;
     // Before the first snapshot: h_time_GetCurrentTime reads DM_FIXED_TIME once and caches it
     setenv("DM_FIXED_TIME", "1700000000", 1);
     setenv("TZ", "UTC", 1); tzset();
     CHECK(snap(a) == RES_OK, "snapshot a");
+    CHECK(net && net(&nt) == RES_OK && nt == 1700000000, "DM_NET_CLOCK=1: the network clock is the user clock");
     CHECK(a[0xcd] == 1, "standard snapshot type is 1");
     // Both entries must stay inside the SDK's 0xd0-byte buffer, including the type near its end.
     uint8_t guarded[0xf0]; memset(guarded, 0xa5, sizeof guarded);

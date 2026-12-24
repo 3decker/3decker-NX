@@ -626,6 +626,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (stopped || paused) { ui.postDelayed(this::fpsTick, 2000); return; }   // nothing to show: no readings (thermal, battery, the host's counters) while suspended
         if (started && resumedNow) presentationDeadlineUpdate();   // PEANUTS: reuse the active 500 ms tick, after the mode request
         fgNotice();   // 3DECKER-NX
+        screenRefusedNotice();   // 3DECKER-NX
         boolean on = overlayOn() && !dev.peanuts.ui.GameScreen.hidesOverlay(this);   // PEANUTS: && !GameScreen.hidesOverlay (the second screen's stats page is up)
         CharSequence t = on ? stats.tick() : null, g = on && dev.peanuts.overlay.Hud.tagOn(this) ? tag.getText() : null;   // PEANUTS: Hud.tagOn (off by default under the pill)
         dev.peanuts.ui.GameScreen.buildTag(tag.getText());   // PEANUTS: the stats page always names the build (whatever the overlay's own tag switch says)
@@ -2129,6 +2130,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 return restart + (runs != null ? runs + " " : why != null ? why + " " : "") + high + dev.peanuts.ui.Lang.any(act, "Switching to or from Game owned applies on the next start.");
             }
         };
+    }
+
+    private boolean screenRefusedTold;
+    /** 3DECKER-NX: the GPU driver refused the screen's images in every try (vka_swapalt.h, reports #692 and #551): the screen stays black while the game runs. Said once a run */
+    private void screenRefusedNotice() {
+        if (screenRefusedTold || !started || !Native.screenRefused()) return;
+        screenRefusedTold = true;
+        String own = GpuDriver.selected(this, titleId()) != null ? "This GPU driver cannot show the picture on this phone. Close the game and pick System driver in Game settings › GPU driver."
+                : "This phone's GPU driver cannot show the picture. Close the game and pick another one in Game settings › GPU driver.";
+        dev.peanuts.ui.Toasts.makeText(this, own, Toast.LENGTH_LONG).show();
     }
 
     private int fgCannot;   // 3DECKER-NX: ticks in a row frame generation said it cannot run here; -1 once told

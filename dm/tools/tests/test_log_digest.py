@@ -447,6 +447,7 @@ class ErrorCatalogue(unittest.TestCase):
             'crash-system': 'crash sig=11 fault=- access=- pc=system:memcpy lr=system:libfoo.so addr=wild ready=pass',
             'crash': 'crash sig=- fault=- access=- pc=- lr=- addr=- ready=-',
             'gpu-lost': 'end kind=driver_lost rule=device-lost android=exit_self status=0 bg=0',
+            'gpu-no-screen': 'end kind=driver_lost rule=swapchain-refused android=crash_native status=11 bg=0',
             'gpu-hang': 'end kind=driver_lost rule=gpu-hang android=exit_self status=0 bg=0',
             'app-crash': 'end kind=java_crash rule=java-crash android=crash status=0 bg=0',
             'hang': 'end kind=hang rule=watchdog android=exit_self status=142 bg=0',

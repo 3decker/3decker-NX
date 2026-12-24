@@ -33,6 +33,7 @@ __attribute__((visibility("default"))) int nxhost_fps(float *out, int n);
 // resolution in % of the game's (0 = auto: 100 %), taken from the next frame. The status: 0 off, 1 generating, 2 on and not generating, -1 unavailable; buf gets the reason
 __attribute__((visibility("default"))) void nxhost_framegen_set(int on, int multiplier, int target_rate, int flow_pct);
 __attribute__((visibility("default"))) int nxhost_framegen_status(char *buf, int n);
+__attribute__((visibility("default"))) int nxhost_swapchain_refused(void);   // 3DECKER-NX: 1 = the GPU driver refused the screen's images in every try (vka_swapalt.h): no picture
 __attribute__((visibility("default"))) void nxhost_framegen_engine_set(int engine);   // 3DECKER-NX: 0 automatic, 1 Lossless Scaling, 2 built-in (ZeroFG); the standard engine only
 __attribute__((visibility("default"))) int nxhost_framegen_backend(char *buf, int n);   // 3DECKER-NX: the engine that runs now: "lsfg", "zerofg" or "" (returns 1, 2 or 0); the standard engine only
 __attribute__((visibility("default"))) int nxhost_framegen_enabled(void);   // PEANUTS: requested state, independent of rendering warm-up

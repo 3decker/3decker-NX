@@ -21,6 +21,7 @@
 #endif
 #include "vka_present_fit.h"
 #include "vka_acqwait.h"
+#include "vka_swapalt.h"   // 3DECKER-NX: a refused swapchain: other usages and formats, then a wait (reports #692, #551)
 #include "vka_ovl.h"
 #include "vka_panel.h"   // PEANUTS: the panel's measured refresh grid (DM_VK_PACE_PANEL, DM_VK_PRESENT_GRID)
 #include <android/native_window.h>
@@ -104,6 +105,10 @@ static uint64_t g_refresh_ns, g_last_desired, g_drawable_ns;
 static uint64_t g_fg_acq_ns, g_fg_gpu_ns;   // PEANUTS(upstream-candidate): present-thread only: swapchain acquire and game GPU-fence waits over one game frame
 static int g_recreate, g_detached;   // g_detached: the old window's queue work could not be confirmed done, so nothing is presented until the next window
 static int g_acq_to;   // acquires that timed out in a row (vka_acqwait.h)
+// 3DECKER-NX: a swapchain the driver refuses (vka_swapalt.h): the failures in a row, the try that worked last, whether the swapchain's images take transfers, and what the launcher asks
+static vksa_wait g_sw_wait; static vksa_try g_sw_try; static int g_swap_xfer = 1;
+static _Atomic int g_swap_refused;
+int nxhost_swapchain_refused(void) { return atomic_load(&g_swap_refused); }
 static struct { uint64_t n; double t; } g_pres[PRING];
 static VkSurfaceTransformFlagBitsKHR g_pre = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;   // the swapchain's preTransform
 static VkImageView g_sview[MAXIMG];   // the swapchain images as colour attachments (pre-rotation, FSR, the overlay)
@@ -804,16 +809,45 @@ static int swap_create(void) {
         .imageExtent = ext, .imageArrayLayers = 1, .imageUsage = usage, .imageSharingMode = VK_SHARING_MODE_EXCLUSIVE,
         .preTransform = pre, .compositeAlpha = ca, .presentMode = VK_PRESENT_MODE_FIFO_KHR, .clipped = VK_TRUE, .oldSwapchain = old};
     if (old) { vka_queue_idle(); }
-    VkSwapchainKHR sw; r = vk.vkCreateSwapchainKHR(V.dev, &ci, NULL, &sw);
+    // 3DECKER-NX: the tries (vka_swapalt.h), from the one that worked last
+    uint32_t listed[64]; int nl = 0; for (uint32_t i = 0; i < nf; i++) if (fs[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) listed[nl++] = (uint32_t)fs[i].format;
+    vksa_try tr[VKSA_MAX]; int ntr = vksa_tries((uint32_t)pick.format, listed, nl, tr), at = 0;
+    for (int i = 1; i < ntr; i++) if (tr[i].format == g_sw_try.format && tr[i].usage == g_sw_try.usage) at = i;
+    if (at && ((!(tr[at].usage & VKSA_TRANSFER_DST) || rot_rotates(pre)) && !rot_ready((VkFormat)tr[at].format))) at = 0;
+    ci.imageFormat = (VkFormat)tr[at].format; ci.imageUsage = tr[at].usage;
+    VkSwapchainKHR sw = VK_NULL_HANDLE; r = vk.vkCreateSwapchainKHR(V.dev, &ci, NULL, &sw);
     if (old) {
         for (uint32_t i = 0; i < g_nimg; i++) { vk.vkDestroySemaphore(V.dev, g_sdone[i], NULL); if (g_sview[i]) vk.vkDestroyImageView(V.dev, g_sview[i], NULL); g_sview[i] = VK_NULL_HANDLE; }
         g_nimg = 0; vk.vkDestroySwapchainKHR(V.dev, old, NULL); g_swap = VK_NULL_HANDLE;
     }
-    if (r) { VRED("vkCreateSwapchainKHR %ux%u format %d: %d", ext.width, ext.height, pick.format, r); return 0; }
+    // 3DECKER-NX: refused: the other tries, once a round. Without transfers, or pre-rotated, the picture is drawn, so the rotated copy must be ready in that format
+    if (r) {
+        int tell = g_sw_wait.fails < VKSA_QUICK;   // a driver that refuses for ever: the first rounds only
+        if (tell) VRED("vkCreateSwapchainKHR %ux%u format %d usage %#x: %d", ext.width, ext.height, ci.imageFormat, ci.imageUsage, r);
+        ci.oldSwapchain = VK_NULL_HANDLE;   // destroyed above
+        int first = at, why = r;
+        for (int i = 0; i < ntr && r && vksa_retryable(r); i++) {
+            if (i == first || ((!(tr[i].usage & VKSA_TRANSFER_DST) || rot_rotates(pre)) && !rot_ready((VkFormat)tr[i].format))) continue;
+            ci.imageFormat = (VkFormat)tr[i].format; ci.imageUsage = tr[i].usage; sw = VK_NULL_HANDLE;
+            VkResult q = vk.vkCreateSwapchainKHR(V.dev, &ci, NULL, &sw);
+            if (tell || !q) VLOG("swapchain: tried format %d usage %#x instead: %d%s", ci.imageFormat, ci.imageUsage, q, q ? "" : ", taken");
+            r = q; at = i;
+        }
+        if (r) {
+            vksa_failed(&g_sw_wait, now_ns());
+            if (g_sw_wait.fails == VKSA_QUICK) {
+                if (vksa_refusal(why)) { atomic_store(&g_swap_refused, 1); VRED("the GPU driver refuses the screen's images (%d) in every format and usage tried: no picture; another GPU driver is needed", why); }
+                VLOG("swapchain: asked again after a wait from now on (up to %d s), without a line each time", VKSA_WAIT_MAX_S);
+            }
+            return 0;
+        }
+    }
+    pick.format = ci.imageFormat; g_sw_try = tr[at]; g_swap_xfer = !!(ci.imageUsage & VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+    g_sw_wait = (vksa_wait){0}; atomic_store(&g_swap_refused, 0);
     g_swap = sw; g_swap_fmt = pick.format; g_ext = ext; g_pre = pre; g_sview_fsr = fsr_wanted();
     g_nimg = MAXIMG; vk.vkGetSwapchainImagesKHR(V.dev, sw, &g_nimg, g_simg);
     VkSemaphoreCreateInfo sci = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
-    if (rot_rotates(pre) || vka_swap_rb()) rot_ready(pick.format);
+    if (rot_rotates(pre) || vka_swap_rb() || !g_swap_xfer) rot_ready(pick.format);
     for (uint32_t i = 0; i < g_nimg; i++) {
         vk.vkCreateSemaphore(V.dev, &sci, NULL, &g_sdone[i]);
         {   // the rotated copy, the FSR passes and the overlay (ovl_draw) draw into the swapchain image
@@ -849,7 +883,7 @@ static void window_take(void) {   // g_pmu held
         VkResult r = vk.vkCreateAndroidSurfaceKHR(V.inst, &si, NULL, &g_surf); VkBool32 ok = VK_FALSE;
         if (!r) vk.vkGetPhysicalDeviceSurfaceSupportKHR(V.pd, V.qf, g_surf, &ok);
         if (r || !ok) { VRED("surface on window %p: %d, present support %d", (void *)w, r, ok); if (!r) vk.vkDestroySurfaceKHR(V.inst, g_surf, NULL); g_surf = VK_NULL_HANDLE; }
-        else swap_create();
+        else { g_sw_wait = (vksa_wait){0}; swap_create(); }
     }
     pthread_mutex_lock(&g_pmu);
     g_win_ack = gen; pthread_cond_broadcast(&g_pcv);
@@ -962,6 +996,7 @@ static void picture_aspect(int *aw, int *ah) {
 static int present_one(const pq_item *it) {
     if (g_detached || !g_surf || vka_hung()) return 0;
     { static int rw = -1; int w = rot_wanted(); if (rw >= 0 && w != rw) { VLOG("DM_VK_PRETRANSFORM=%d: new swapchain", w); g_recreate = 1; } rw = w; }
+    if (!g_swap && !vksa_may(&g_sw_wait, now_ns())) return 0;   // 3DECKER-NX: refused again and again: not at every present
     if (!g_swap || g_recreate) { if (g_swap && !swap_destroy(0)) return 0; if (!swap_create()) return 0; }
     vka_img *im = it->src ? vka_tex_ref(it->src) : vka_tex_acquire(it->t.serial);
     if (!im && !it->src && it->pin) im = vka_tex_ref(it->pin);   // PEANUTS(upstream-candidate): it->pin (DM_VK_PRESENT_BY_STORAGE) only when the serial has no image here either
@@ -1081,7 +1116,7 @@ static int present_one(const pq_item *it) {
         blit = -1;
     } else if (fsr && fsr_ready(g_swap_fmt) && fsr_mid(k, (uint32_t)dw, (uint32_t)dh) && fsr_copy(cb, k, idx, im, cx, cy, cw, ch, dx, dy, dw, dh)) {
         blit = -1;
-    } else if (rot_rotates(g_pre) || vka_swap_rb() || (ownfmt && g_sview[idx])) {
+    } else if (rot_rotates(g_pre) || vka_swap_rb() || !g_swap_xfer || (ownfmt && g_sview[idx])) {
         int ok = im && im->inited && im->aspect == VK_IMAGE_ASPECT_COLOR_BIT && im->f.kind == 0 && im->samples == 1 && (im->usage & VK_IMAGE_USAGE_SAMPLED_BIT) && g_sview[idx];
         if (ok) vka_barrier(cb);   // the replay's writes to the window texture (earlier submissions, in submission order)
         else if (im) VRED_ONCE("window texture serial %llu (format %#x) cannot be sampled for the rotated copy: presented black", (unsigned long long)im->serial, im->d.format);

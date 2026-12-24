@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	692 551
+es	Pantalla negra porque el driver de GPU rechaza la imagen (visto con PanVK en Mali-G615): la app prueba otros formatos y, si ninguno sirve, te avisa de que cambies de driver. Todavía no se ha probado en un teléfono.
+pt	Tela preta porque o driver de GPU recusa a imagem (visto com PanVK em Mali-G615): o app tenta outros formatos e, se nenhum servir, avisa para trocar de driver. Ainda não foi testado em um celular.
+en	Black screen because the GPU driver refuses the picture (seen with PanVK on Mali-G615): the app tries other formats and, if none works, tells you to change the driver. Not tested on a phone yet.
+source	dm/gfx/vk_android/vka_swapalt.h

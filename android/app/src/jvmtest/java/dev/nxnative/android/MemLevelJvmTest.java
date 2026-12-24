@@ -14,7 +14,10 @@ public final class MemLevelJvmTest {
         for (int q : new int[] {2, 3, 4, 5, 6, 8}) for (int l : new int[] {MemLevel.AUTO, MemLevel.ROOM, MemLevel.SAVE}) eq(MemLevel.scale(l, q), q, "the scale is as it was");
         eq(MemLevel.lines(MemLevel.ROOM, id, gb8), List.of("DM_ALLOC_BIG_ALIGN=0"), "room");
         eq(MemLevel.lines(MemLevel.ROOM, needs, gb8), List.of(), "a game that needs the alignment keeps it");
-        eq(MemLevel.lines(MemLevel.SAVE, id, gb8), List.of(), "Save memory is RAM saver alone");
+        eq(MemLevel.lines(MemLevel.SAVE, id, 12L << 30), List.of(), "Save memory is RAM saver alone");
+        eq(MemLevel.lines(MemLevel.SAVE, id, 0), List.of(), "Save memory, memory not known");
+        eq(MemLevel.lines(MemLevel.SAVE, id, 7439L << 20), Arrays.asList("DM_VK_UPLOAD_INFLIGHT_MB=32", "DM_NUP_CACHE_MB=32"), "Save memory on an 8 GB phone (#695)");
+        eq(MemLevel.lines(MemLevel.AUTO, id, 7439L << 20), List.of(), "Automatic gives no line on an 8 GB phone either");
         eq(MemLevel.lines(MemLevel.MOST, id, gb8), Arrays.asList("DM_VK_IMG_RESERVE_MB=1024", "DM_VK_UPLOAD_INFLIGHT_MB=32", "DM_NUP_CACHE_MB=32"), "most");
         eq(MemLevel.lines(MemLevel.MOST, id, 3L << 30).get(0), "DM_VK_IMG_RESERVE_MB=512", "never under the automatic floor");
         eq(MemLevel.lines(MemLevel.MOST, id, 0).size(), 2, "memory not known");

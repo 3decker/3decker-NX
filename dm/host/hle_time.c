@@ -2,6 +2,7 @@
 // Layout follows the public Horizon ABI: PosixTime = int64 seconds; CalendarTime = {s16 year, s8 month/day/hour/minute/second};
 // CalendarAdditionalInfo = {u32 day of week, u32 day of year, char time zone name[8], u32 DST, s32 UTC offset in seconds}.
 #include "hle.h"
+#include "hle_note.h"   // 3DECKER-NX
 #include <stdatomic.h>
 #include <time.h>
 
@@ -99,6 +100,14 @@ HLE_FORCE("_ZN2nn4time23StandardUserSystemClock14GetCurrentTimeEPNS0_9PosixTimeE
 // GetCurrentTime reads the time service's shared memory, which the host never maps (an abort in MonotonicSystemClock::GetCurrentTime, sdk+0x4421cc on that build). On the host the user clock
 // is the host's own clock, so it is this one too; Adjust runs natively (it reads the user clock context, a host take-over) and only sets the SDK's copy
 HLE_FORCE("_ZN2nn4time25AdjustableUserSystemClock14GetCurrentTimeEPNS0_9PosixTimeE", "adjustable user clock → host time(), as the user clock", Result, h_time_AdjGetCurrentTime, int64_t *out) { return h_time_GetCurrentTime(out); }
+// The network clock: unavailable, as on a console that never went online. 3DECKER-NX: DM_NET_CLOCK=1 answers with the user clock, as a console that synced once does while offline
+// (nx2android's answer for every game). For Mortal Kombat 11, which can stay on "Updating Game Data..." (reports #561, #688): whether the clock is why is not known
+HLE_FORCE("_ZN2nn4time26StandardNetworkSystemClock14GetCurrentTimeEPNS0_9PosixTimeE", "network clock (offline, unavailable; DM_NET_CLOCK=1: the user clock)", Result, h_time_NetNow, int64_t *out) {
+    static int on = -1; if (on < 0) { const char *e = getenv("DM_NET_CLOCK"); on = e && atoi(e) == 1; }
+    HLE_NOTE("network clock");
+    if (!on) return RES_FAIL;
+    *out = user_now(); return RES_OK;
+}
 // The C library's real-time clock (SDK 17): clock_gettime(CLOCK_REALTIME) calls the source that nntimeStartup selects once time::Initialize succeeds (sdk+0x8e414: 1 = the standard user clock,
 // 2 = the adjustable one; 0, the system tick, before that), and std::chrono::system_clock::now() throws on its failure. The SDK's getters ask the time service: Ace Attorney Investigations
 // Collection called std::terminate at its first real-time read, right after the first-boot language dialog (main+0x3f3f68; found by armyja, GitHub issue #18). The host user clock, to the nanosecond

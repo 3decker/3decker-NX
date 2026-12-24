@@ -2805,14 +2805,14 @@
     "0100F2200C984000"
    ],
    "kind": "estabilidad",
-   "status": "problema conocido",
+   "status": "en prueba",
    "tier": [
     "todas"
    ],
    "text": {
-    "es": "Puede quedarse en «Actualizando datos del juego» en la pantalla de título. Todavía no sabemos la causa: desde esta versión, el registro que se envía con un reporte muestra qué espera el juego.",
-    "pt": "Pode ficar parado em \"Atualizando dados do jogo\" na tela de título. Ainda não sabemos a causa: a partir desta versão, o registro enviado com um relatório mostra o que o jogo está esperando.",
-    "en": "It can stay on \"Updating Game Data\" at the title screen. We do not know the cause yet: from this version on, the log sent with a report shows what the game is waiting for."
+    "es": "Puede quedarse en «Actualizando datos del juego» en la pantalla de título. No sabemos la causa. Ahora, cuando el juego pide el reloj de internet, recibe la hora del teléfono; puede que no lo arregle y todavía no se ha probado. Si se sigue quedando, el registro del reporte muestra qué espera el juego.",
+    "pt": "Pode ficar parado em \"Atualizando dados do jogo\" na tela de título. Não sabemos a causa. Agora, quando o jogo pede o relógio da internet, recebe a hora do celular; pode não resolver e ainda não foi testado. Se continuar parado, o registro do relatório mostra o que o jogo está esperando.",
+    "en": "It can stay on \"Updating Game Data\" at the title screen. We do not know the cause. Now the game gets the phone's time when it asks for the internet clock; this may not fix it and is not tested yet. If it still stays there, the log sent with a report shows what the game is waiting for."
    },
    "reports": [
     561,
@@ -2934,6 +2934,48 @@
    },
    "reports": [
     681
+   ]
+  },
+  {
+   "id": "1.8.0-guardar-memoria-8gb",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100309016E7A000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos de 8 GB, «Ahorrar memoria» gasta un poco menos en todos los juegos. The Hinokami Chronicles todavía puede cerrarse al cargar por falta de memoria. No se ha probado en un teléfono.",
+    "pt": "Em celulares de 8 GB, \"Economizar memória\" gasta um pouco menos em todos os jogos. The Hinokami Chronicles ainda pode fechar ao carregar por falta de memória. Não foi testado em um celular.",
+    "en": "On 8 GB phones, \"Save memory\" uses a little less in every game. The Hinokami Chronicles can still close for lack of memory while it loads. Not tested on a phone."
+   },
+   "reports": [
+    695
+   ]
+  },
+  {
+   "id": "1.8.0-driver-sin-imagen",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Pantalla negra porque el driver de GPU rechaza la imagen (visto con PanVK en Mali-G615): la app prueba otros formatos y, si ninguno sirve, te avisa de que cambies de driver. Todavía no se ha probado en un teléfono.",
+    "pt": "Tela preta porque o driver de GPU recusa a imagem (visto com PanVK em Mali-G615): o app tenta outros formatos e, se nenhum servir, avisa para trocar de driver. Ainda não foi testado em um celular.",
+    "en": "Black screen because the GPU driver refuses the picture (seen with PanVK on Mali-G615): the app tries other formats and, if none works, tells you to change the driver. Not tested on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    692,
+    551
    ]
   },
   {
