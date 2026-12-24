@@ -38,6 +38,8 @@ them from nxnative (https://github.com/seedds/nxnative, MIT, Copyright seedds an
 of Zelda: Tears of the Kingdom - Nintendo Switch 2 Edition (0400F2C0115B6001) from BananaNative (MIT, notice below);
 each profile's README.md names its source. The Switch 2 launcher's handling of profiles without shader tables
 (ShaderLibs.adoptSplitTables) follows Cherry Native 349/350
+The Switch 1 host's hook for oe::SetPerformanceConfiguration(int) (dm/host/hle_oe.c) follows nxnative
+(https://github.com/seedds/nxnative, MIT, Copyright seedds and the nxnative contributors)
 Known pipeline lists of four Switch 2 profiles (s2/dm/games/{0400486024DEC000,040074A01BF12000,0400C3F00006E000,0400E88025B1A000}/vk_known.tsv)
 and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 2.0.744 (https://github.com/AlpineBuilds/alpine-releases),
 GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors

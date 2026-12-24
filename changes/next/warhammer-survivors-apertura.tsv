@@ -1,0 +1,9 @@
+games	0100CAA026246000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	599
+es	Ya no debería cerrarse al empezar el video de apertura: el juego pedía un modo de velocidad de la consola que la app no atendía. Falta comprobarlo en un teléfono.
+pt	Não deve mais fechar quando o vídeo de abertura começa: o jogo pedia um modo de velocidade do console que o app não atendia. Falta confirmar em um celular.
+en	It should no longer close when the opening video starts: the game asked for a console speed mode the app did not handle. Still to be checked on a phone.
+source	hook SetPerformanceConfiguration(int) from nxnative (MIT), report #599

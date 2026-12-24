@@ -132,6 +132,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nvn_copycmd
 	$(B)/t_android_t2tpath
 	$(B)/t_android_imgstore_dc   # PEANUTS(upstream-candidate)
+	$(B)/t_android_imgholds   # 3DECKER-NX
 	$(B)/t_android_cmdhandle
 	$(B)/t_android_wbfollow
 	$(B)/t_android_acqwait
@@ -273,6 +274,12 @@ $(B)/t_nup_lz4b: t_nup_lz4b.c ../nup_image.h ../nsp_toc.h ../romfs_image.h ../..
 .PHONY: nup-lz4b
 nup-lz4b: $(B)/t_nup_lz4b
 	$(B)/t_nup_lz4b
+# 3DECKER-NX: the crash report's check of the game files read last (fs_reads.h). No guest and no POSIX: any host
+$(B)/t_fs_reads: t_fs_reads.c ../fs_reads.h ../../peanuts/import/nx_crypto.c | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -I.. -o $@ t_fs_reads.c ../../peanuts/import/nx_crypto.c -lpthread
+.PHONY: fs-reads
+fs-reads: $(B)/t_fs_reads
+	$(B)/t_fs_reads
 
 # PEANUTS: offline web pages, a package's html/ folder (web_pages.h, nup_image.h "<selector>/html"; hle_web_session.c)
 $(B)/t_web: t_web.c ../web_pages.h ../nup_image.h ../nsp_toc.h ../romfs_image.h ../../peanuts/import/nx_crypto.c $(B)/zstddec.o | $(B)
@@ -672,6 +679,10 @@ run: $(B)/t_android_t2tpath
 $(B)/t_android_imgstore_dc: t_android_imgstore_dc.c $(VKA)/vka_imgstore.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_imgstore_dc.c
 run: $(B)/t_android_imgstore_dc
+# 3DECKER-NX: which holders put off an image's remake with storage use (vka_imgholds.h; vka_tex.c img_storage_upgrade)
+$(B)/t_android_imgholds: t_android_imgholds.c $(VKA)/vka_imgholds.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_imgholds.c
+run: $(B)/t_android_imgholds
 # PEANUTS(upstream-candidate): multisample depth resolve SPIR-V shader validation (vka_depthcopy_spv.h; vka_exec.c t2t_depth_draw)
 $(B)/t_android_depth_resolve: t_android_depth_resolve.c $(VKA)/vka_depthcopy_spv.h $(VKA)/vka_t2tpath.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_depth_resolve.c

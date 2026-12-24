@@ -2309,6 +2309,27 @@
  },
  "entries": [
   {
+   "id": "1.7.3-warhammer-survivors-apertura",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0100CAA026246000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse al empezar el video de apertura: el juego pedía un modo de velocidad de la consola que la app no atendía. Falta comprobarlo en un teléfono.",
+    "pt": "Não deve mais fechar quando o vídeo de abertura começa: o jogo pedia um modo de velocidade do console que o app não atendia. Falta confirmar em um celular.",
+    "en": "It should no longer close when the opening video starts: the game asked for a console speed mode the app did not handle. Still to be checked on a phone."
+   },
+   "reports": [
+    599
+   ]
+  },
+  {
    "id": "1.7.3-stellar-blade-espacio-direcciones",
    "version": "1.7.3",
    "date": "-",
@@ -2373,6 +2394,27 @@
    ]
   },
   {
+   "id": "1.7.3-mortal-kombat-11-parpadeo",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0100F2200C984000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo del parpadeo de la imagen: la app perdía lo que el juego dibuja en algunas imágenes de pantalla. Viene encendido («Arreglo de la imagen de pantalla»). Falta comprobarlo en un teléfono.",
+    "pt": "Possível correção da imagem que pisca: o app perdia o que o jogo desenha em algumas imagens da tela. Já vem ligado («Correção da imagem da tela»). Falta confirmar em um celular.",
+    "en": "Possible fix for the flickering picture: the app lost what the game draws into some screen images. It is on by default («Screen image fix»). Still to be checked on a phone."
+   },
+   "reports": [
+    561
+   ]
+  },
+  {
    "id": "1.7.3-bayonetta-driver-mali",
    "version": "1.7.3",
    "date": "-",
@@ -2429,6 +2471,26 @@
     "en": "GameCube: the app sets up the buttons of a connected controller by itself the first time you open a game. If you already set them, it leaves them alone."
    },
    "area": "app"
+  },
+  {
+   "id": "1.7.3-app-archivo-danado",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se cierra y uno de los últimos archivos que leyó se dañó en el teléfono después de importarlo, el aviso lo dice y pide importar el juego otra vez. El registro también anota si esos archivos estaban bien.",
+    "pt": "Se um jogo fecha e um dos últimos arquivos que ele leu foi danificado no celular depois da importação, o aviso diz isso e pede para importar o jogo de novo. O log também registra se esses arquivos estavam bem.",
+    "en": "When a game closes and one of the last files it read was damaged on the phone after it was imported, the message says so and asks to import the game again. The log also records whether those files were whole."
+   },
+   "area": "app",
+   "reports": [
+    585
+   ]
   },
   {
    "id": "1.7.2-streets-of-rage-4-primer-video",

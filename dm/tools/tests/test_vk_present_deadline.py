@@ -180,6 +180,8 @@ static VkResult wait_fences(VkDevice d, uint32_t n, const VkFence *f, VkBool32 a
 static struct { PFN_vkWaitForFences vkWaitForFences; } vk = {wait_fences};
 #define VRED_ONCE(...) ((void)0)
 #define vka_tex_drop(im) ((void)(im))
+#define vka_tex_drop_recorded(im) ((void)(im))
+#define vka_tex_hold_recorded(im) ((void)(im))
 #define VRED(...) ((void)0)
 #define vka_ctl_shot_done(f) ((void)0)
 #define vka_rb_submitted(f, ok) ((void)0)

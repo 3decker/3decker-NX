@@ -387,7 +387,7 @@ typedef struct vka_img {
     // rb_gen: raised at each GPU write, rb_fence: the fence of the batch that holds the last one; rb_pgen, rb_pfence: the same of the batch before (rb_pok: there is
     // one); rb_rt: drawn into or cleared as a colour target, first in frame rb_frame; rb_redrawn: and again in a later frame; rb_srgb: the view it was last drawn
     // through (1 linear, 2 sRGB); rb_holds: how many of its holds are a readback's (they read no field of it unlocked: img_storage_upgrade does not count them)
-    uint64_t rb_gen, rb_fence, rb_pgen, rb_pfence, rb_frame; uint8_t rb_rt, rb_redrawn, rb_pok, rb_srgb; uint16_t rb_holds;
+    uint64_t rb_gen, rb_fence, rb_pgen, rb_pfence, rb_frame; uint8_t rb_rt, rb_redrawn, rb_pok, rb_srgb; uint16_t rb_holds, rec_holds;   // 3DECKER-NX: rec_holds: how many are a present's or frame generation's whose commands are recorded (vka_imgholds.h)
     uint32_t smap_n;   // PEANUTS: its entries in the serial map (vka_smap.h vksm_del_im), under g_tmu
     int32_t reg_id;    // the texture ID img_registered_locked last found it under (0: none), under g_tmu
     uint64_t *sb_ph; uint32_t sb_np; uint8_t sb_ok;   // PEANUTS: DM_VK_REUP_SAME (vka_tex.c same_skip): a hash per 4 KiB page of its storage as the image holds it (0 = not known), sb_np pages; sb_ok: the hashes stand
@@ -445,6 +445,8 @@ void vka_tex_cache_stats(char *b, size_t n);        // the texture cache's limit
 vka_img *vka_tex_acquire_tex(const tex_t *t);       // PEANUTS(upstream-candidate): the present's pin: NULL when the serial has an image, else the image over the same storage and shape
 vka_img *vka_tex_acquire(uint64_t serial);          // a reference that keeps the image alive (the present thread), dropped with vka_tex_drop
 void vka_tex_drop(vka_img *im);
+void vka_tex_hold_recorded(vka_img *im);   // 3DECKER-NX: the caller's hold is only for the image's life now: its commands are recorded, it reads no field of im again (vka_imgholds.h)
+void vka_tex_drop_recorded(vka_img *im);   // and lets such a hold go
 int vka_tex_live_refs(vka_img **out, int max);       // references to every live image (the replayer's --dump-gpu), each dropped with vka_tex_drop
 vka_img *vka_tex_ref(vka_img *im);                  // one more reference to im (dropped with vka_tex_drop)
 void vka_tex_drop_pool(const void *pool);            // drop all images belonging to a finalized memory pool

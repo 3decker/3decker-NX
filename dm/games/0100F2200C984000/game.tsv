@@ -31,6 +31,12 @@ app_pool	0xCD500000
 sys_resource	0x0
 depth_mode	zero
 
+# ---- Graphics ----
+# 3DECKER-NX: the game writes 1920x1080 display textures from a compute shader without NVN's image flag, and the presents hold them at every binding (report #561's log:
+# "has no view of shape 0x1 (storage)", flags 0x9). vka_imgholds.h, README.md. Not run on a phone
+option	DM_VK_IMG_UPGRADE_HELD	Screen image fix	For a flickering picture: keeps what the game draws into its screen images from a compute shader. On by default for this game; still to be checked on a phone. Restart the game to apply.	restart
+recommend	any	option.DM_VK_IMG_UPGRADE_HELD=on
+
 # ---- Shader split ----
 shader_groups	/Asset/=asset /Movies/=movies /MKScript/=mkscript /Localization/=localization /Config/=config /misc/=misc /Server/=server
 shader_note	Mortal Kombat 11 shaders

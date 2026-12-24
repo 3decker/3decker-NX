@@ -15,6 +15,7 @@
 #include <stdatomic.h>
 #include "romfs_image.h"
 #include "nup_image.h"
+#include "fs_reads.h"   // 3DECKER-NX
 #include "../peanuts/peanuts_nsp.h"   // PEANUTS: DM_ROMFS=nsp:<dump>[|<dump>]: the RomFS read straight from the player's dumps (an image whose file entries have IMG_ENT_NSP)
 #include "save_sync.h"
 #include "plat/plat_api29.h"   // 3DECKER-NX Legacy (API 29), from Cherry Native
@@ -1452,6 +1453,7 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
             dm_guest_write_prepare(buf, sz);
             memcpy(buf, src + off, sz);
             nup_z_put(m, x->a);
+            fs_read_note(h, (uint64_t)off, buf, sz);
             *out = sz; fs_stat_note(1, f0, sz);
             return RES_OK;
         }
@@ -1466,6 +1468,7 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
                 static _Atomic int said; if (said++ < 8) LOG("[RED] fs ReadFile: cannot read %zu bytes at %lld of a file of the dumps (%s): %s", sz, (long long)off, pn_nsp_describe(m), pn_nsp_last_error());
                 return RES_FAIL;
             }
+            fs_read_note(h, (uint64_t)off, buf, sz);
             *out = sz; fs_stat_note(1, f0, sz);
             if (g_fslog) { pthread_mutex_lock(&g_fslog_lock); fprintf(g_fslog, "%.4f\t%s\t%lld\t%zu\t%p\n", (now_ns() - g_t0_ns) / 1e9, fslog_img_path(h), (long long)off, sz, buf); pthread_mutex_unlock(&g_fslog_lock); }
             return RES_OK;
@@ -1500,6 +1503,7 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
         reprep = 0;   // PEANUTS: cap consecutive zero-progress EFAULTs per offset, not total retries across a large read during unplace bursts (#1444)
     }
     *out = got;
+    if (IMG_H(h)) fs_read_note(h, (uint64_t)off, buf, got);
     fs_stat_note(1, fst0, got);
     if (g_fslog) { pthread_mutex_lock(&g_fslog_lock);
         static int hash_on = -1; if (hash_on < 0) hash_on = getenv("DM_FSLOG_HASH") != NULL;   // DM_FSLOG_HASH=1: append a column with the FNV-1a 64 of the content read (to compare whether the bytes read from two resource packs match)
@@ -1515,6 +1519,27 @@ HLE_FORCE("_ZN2nn2fs8ReadFileEPmNS0_10FileHandleElPvm", "fsp-srv → pread(2)", 
     }
     return RES_OK;
 }
+// 3DECKER-NX: the crash report's lines about the files the game read last (fs_reads.h). In the crash handler: no lock (a crashed thread may hold one), a static buffer
+static int crash_pread(int fd, void *b, size_t n, uint64_t off) { return romfs_image_read(fd, b, n, (off_t)off); }
+static plat_sha256_t g_crash_sha;
+static void crash_sha_init(void *c) { plat_sha256_init(c); }
+static void crash_sha_update(void *c, const void *p, size_t n) { plat_sha256_update(c, p, n); }
+static void crash_sha_final(void *c, uint8_t out[32]) { plat_sha256_final(out, c); }
+static int crash_file_info(uint64_t h, int64_t *budget, fs_file_info *f) {
+    static uint8_t tmp[0x50 * 1024];
+    static const fs_sha_fn sha = {crash_sha_init, crash_sha_update, crash_sha_final, &g_crash_sha};
+    int si = IMG_M(h); uint32_t k = IMG_K(h); romfs_img *m = si < MAX_IMG_SLOTS && g_imgs[si].in_use && g_imgs[si].gen == IMG_G(h) ? g_imgs[si].img : NULL;
+    if (!m || k >= m->n || !m->e[k].type) return 0;
+    const img_ent *x = &m->e[k]; const nup_aux *a = m->fd >= 0 ? m->aux : NULL;
+    f->name = m->names + x->name; f->nlen = x->nlen; f->size = x->b; f->state = FS_FILE_UNCHECKED;
+    int64_t cost = a ? (int64_t)(x->b + a->nfiles * 0x50) : 0;   // the file and, at worst, all the file records
+    f->why = x->flags & IMG_ENT_NSP ? "read straight from the player's dump" : x->flags & IMG_ENT_ZSTD ? "compressed" : !a || !a->nfiles ? "no stored hash" : cost > *budget ? "too large" : NULL;
+    if (f->why) return 1;
+    *budget -= cost;
+    f->state = fs_file_check(m->fd, crash_pread, &sha, a->files_at, a->nfiles, x->a, x->b, tmp, sizeof tmp); f->why = "no stored hash";
+    return 1;
+}
+void fs_crash_reads(const uint64_t *x, int n) { fs_reads_dump(x, n, crash_file_info, plat_mem_read, stderr); }
 HLE_FORCE("_ZN2nn2fs9WriteFileENS0_10FileHandleElPKvmRKNS0_11WriteOptionE", "fsp-srv → pwrite(2)", Result, h_fs_WriteFile, uint64_t h, int64_t off, const void *buf, size_t sz, const void *opt) { dm_thread_service_request(); h = FH_IN(h);
     if (!h || IMG_H(h)) return RES_FAIL;
     int fd = (int)h & 0xffff; uint16_t token = atomic_load(&g_ftxn[fd]); int txn = token ? token - 1 : -1;

@@ -20,6 +20,7 @@ static unsigned g_watch_dump_s;   // DM_STALL_DUMP=<s>: dump the threads (no exi
 static void (*g_dump_hook)(void);
 static int (*g_thread_line)(char *b, size_t n);   // PEANUTS: the crash thread line (hle_thread.c svc_thread_crashed, set by main.c as the thread dump is)
 static void (*g_wait_dump)(void);
+static void (*g_file_reads)(const uint64_t *x, int n);   // 3DECKER-NX: the files the game read last, checked (hle_fs.c fs_crash_reads, set by main.c)
 
 static uint64_t watch_now_ns(void) {
     struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -142,6 +143,7 @@ void crash_set_trap_hook(int (*fn)(ucontext_t *uc)) { g_trap_hook = fn; }
 void crash_set_dump_hook(void (*fn)(void)) { g_dump_hook = fn; }
 void crash_set_thread_line(int (*fn)(char *b, size_t n)) { g_thread_line = fn; }   // PEANUTS
 void crash_set_wait_dump(void (*fn)(void)) { g_wait_dump = fn; }
+void crash_set_file_reads(void (*fn)(const uint64_t *, int)) { g_file_reads = fn; }   // 3DECKER-NX
 #ifdef NX_VK_MALI   // 3DECKER-NX: the Mali engine's Vulkan state in a crash report (vk_android_mali)
 static void (*g_vk_dump)(void);
 void crash_set_vk_dump(void (*fn)(void)) { g_vk_dump = fn; }
@@ -351,6 +353,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
             else if (dladdr((void *)v, &di) && di.dli_sname && di.dli_fname && strstr(di.dli_fname, "dmhost")) { fprintf(stderr, " [%+d]%s+%#llx", i * 8, di.dli_sname, (unsigned long long)(v - (uint64_t)di.dli_saddr)); n++; }
         }
         fputc('\n', stderr); }
+    if (g_file_reads && (sig == SIGSEGV || sig == SIGBUS)) { uint64_t x[29]; for (int i = 0; i < 29; i++) x[i] = PLAT_UC_X(uc, i); g_file_reads(x, 29); }   // 3DECKER-NX: after the backtrace, before the thread dump that ends a report's crash part
     if (g_dump_hook) g_dump_hook();
     // Hand the signal on to the handler that was there before ours (debuggerd's, behind ART's libsigchain), so the phone also writes a tombstone and logs a native backtrace with
     // libnxhost's symbols. A fault returns and runs the instruction again into that handler; abort and the others are raised again. SIGALRM (the watchdogs) ends here

@@ -8,12 +8,13 @@
 #   do      one short sentence: what to do (advice only where it helps)
 #   doc     a repository-relative link (file#anchor), or empty
 # Fact lines (log_digest.py crash_fact / end_fact, LogDigest.crashFact / endFact):
-#   crash sig=<n> fault=<maperr|accerr|adraln|adrerr|objerr|-> access=<read|write|-> pc=<where> lr=<where> addr=<what> [heap32=<MB>] [version="<v>" supported="<v>"] ready=<pass|fail|->
+#   crash sig=<n> fault=<maperr|accerr|adraln|adrerr|objerr|-> access=<read|write|-> pc=<where> lr=<where> addr=<what> [heap32=<MB>] [files=damaged] [version="<v>" supported="<v>"] ready=<pass|fail|->
 #     where: game:<module> (main, sdk, subsdkN, rtld, an NRO) | mod:<module> (a mod's module) | host:<library> (libnxhost, libnxlaunch) | driver:<library or vk symbol>
 #            | system:<library or symbol> | zero (below 0x10000) | wild (in nothing known) | -
 #     what:  null (below 0x10000) | stack (within 64 KiB of sp) | code:<module> | guest-unmapped (in the guest address space, nothing mapped) | guest | lib:<library> | wild | -
 #     heap32: only with a 32-bit game whose heap region the log says is short (a32_host_app.c's [RED] "the heap region is <MB> MB" line) and whose last fault in
 #            its translated code was near address 0 (fault_where's line): the region's MB, between addr= and ready=; absent otherwise
+#     files: only when the crash report found that a game file read last does not match the SHA-256 stored with it (dm/host/fs_reads.h's [RED] line); absent otherwise
 #     ready: the run's [readiness] line (fail: the player chose Try anyway on a driver that failed the check)
 #     version, supported: only when the log says that the game runs in a version that is none of the profile's builds (RunVersions.unlisted's line), in both kinds of
 #            fact: the version it runs and the ones the app supports
@@ -21,6 +22,7 @@
 id	when	cause	player	do	doc
 crash-mod	^crash .* (?:pc|lr)=mod:(\S+)	The crash is in {1}, a code module that a mod added or replaced.	A mod's code ({1}) crashed the game.	Turn the mod off in ⋯ › Mods, then start the game again.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
 crash-try-anyway	^crash .* ready=fail$	The GPU driver failed the readiness check and the game was started with Try anyway; the crash follows from what the driver lacks.	This phone's GPU driver lacks something the game needs, and the game was started anyway.	Pick another GPU driver in ⋯ › Game settings › GPU driver.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
+crash-file-damaged	^crash .* files=damaged 	One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	One of the game's files is damaged on this phone.	Import the game again from a complete copy. If you copied the .nup file, copy it again.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
 crash-storage	^crash sig=7 fault=(?:adrerr|objerr) .*addr=wild	SIGBUS on a mapped file: the storage behind it could not be read.	Part of the game's files could not be read from storage.	Check free space and the SD card, then start the game again.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
 crash-a32-heap-short	^crash sig=11 .* addr=null heap32=(\d+) 	A 32-bit game keeps all its memory below 4 GB, and on this phone Android already holds part of that space: the game got less than it needs and stopped.	This phone is short of 32-bit memory for this game: Android leaves less free than it needs. It is not a problem with your settings.	Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	peanuts-docs/reference/memory.md#a-32-bit-game-crashes-at-the-start-on-a-phone-with-little-free-space-below-4-gb
 crash-driver	^crash .* (?:pc=|pc=system\S* lr=)driver:(\S+)	The fault is inside the GPU driver ({1}).	The GPU driver crashed.	Pick another GPU driver in ⋯ › Game settings › GPU driver.	peanuts-docs/agents/05-debugging.md#reading-a-crash-report
