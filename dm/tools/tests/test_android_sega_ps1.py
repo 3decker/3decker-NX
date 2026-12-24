@@ -69,6 +69,14 @@ class Wired(unittest.TestCase):
         d = read(SRC / 'gba' / PKG / 'RetroDiscs.java')
         self.assertIn('"disc://', d)   # SwanStation hands only a path with "://" to the frontend at once
 
+    def test_a_picked_bios_reaches_a_screen_made_again(self):
+        """Android may close the game screen while the file picker is over it: the new one gets the file, and must know which BIOS it is"""
+        s = read(SRC / 'gba' / PKG / 'GbaActivity.java')
+        self.assertIn('out.putString(WANT_BIOS, wantBios);', s)
+        self.assertIn('wantBios = saved.getString(WANT_BIOS);', s[s.index('void onCreate('):s.index('if (path == null)')])
+        got = s[s.index('void onActivityResult('):]
+        self.assertLess(got.index('wantBios == null) return;'), got.index('wantBios.startsWith('))
+
     def test_every_list_has_both(self):
         for f, words in (('OtherGames.java', ('case SEGA:', 'case PS1:', 'Sega.folders(c)', 'Ps1.folders(c)')),
                          ('AllGamesActivity.java', ('PICK_SEGA', 'PICK_PS1', 'case OtherGames.SEGA: return Sega.present()', 'case OtherGames.PS1: return Ps1.present()')),

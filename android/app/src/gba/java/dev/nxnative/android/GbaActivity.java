@@ -82,6 +82,7 @@ public final class GbaActivity extends ComponentActivity {
         dev.peanuts.ui.Themes.apply(this);   // ThemeStart runs in the app's own process only: without the theme's colours the sheets' tabs and sliders are magenta
         super.onCreate(saved);
         Intent in = getIntent();
+        if (saved != null) wantBios = saved.getString(WANT_BIOS);
         path = in.getStringExtra("path");
         name = in.getStringExtra("tdx_name");
         String file = in.getStringExtra("file");
@@ -271,7 +272,14 @@ public final class GbaActivity extends ComponentActivity {
     }
 
     private static final int PICK_BIOS = 61;
+    private static final String WANT_BIOS = "want_bios";
     private String wantBios;   // the name in system/ of the file being picked
+
+    /** Android may close this screen while the file picker is over it: the one it makes again gets the picked file, and must know what it is for */
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString(WANT_BIOS, wantBios);
+    }
 
     /** A console's own start-up file is missing: which one, and a button to pick the player's copy */
     private void askBios(String bios) {
@@ -294,8 +302,8 @@ public final class GbaActivity extends ComponentActivity {
     @SuppressWarnings("deprecation")
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request != PICK_BIOS) return;
-        boolean before = view == null;   // the game waits for it; else it was the PlayStation menu's
+        if (request != PICK_BIOS || wantBios == null) return;
+        boolean before = !ps1;   // a Sega game waits for it; a PlayStation one does not (its menu's line), also when this screen was made again and has no view yet
         if (result != RESULT_OK || data == null || data.getData() == null) { if (before) finish(); return; }
         byte[] b;
         try (InputStream in = getContentResolver().openInputStream(data.getData())) { b = in == null ? null : readAll(in); }
