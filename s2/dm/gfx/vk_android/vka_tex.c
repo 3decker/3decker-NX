@@ -1180,6 +1180,32 @@ static int gpu_image_over(const uint8_t *mem) {   // caller holds g_tmu; images 
     int k; for (vka_img *im = mem ? live_first(mem, &k) : NULL; im; im = live_next(im, mem, &k)) if (im->mem == mem && im->gpu_owned && !img_pool_dead(im)) return 1;
     return 0;
 }
+// WriteTexels wrote region r of t, whose image is own (NULL: none yet). When the region is all of t's storage, an image the GPU drew over the same storage for another
+// texture object no longer holds what the storage does: a game that makes a texture over memory it drew into before and fills it with WriteTexels was handed the old
+// picture (the same_shape scan takes a GPU-drawn image over with its content), and the texels written were never uploaded (FINAL FANTASY TACTICS' sprites).
+// Returns such an image, now the CPU's (its bytes are in the storage: the caller has it uploaded whole), or NULL when there is none (left).
+// A later draw into it makes it the GPU's again. Not for a write of a part: what lies around it is only in the image. Not for an image without a holder (the scan does not
+// hand it to a texture the CPU wrote) or whose own texture is gone (the next prepare finds what to upload by that texture). Caller holds g_tmu
+static vka_img *vka_img_replaced(const tex_t *t, const vka_img *own, unsigned level, unsigned layer0, const NVNcopyRegion *r) {
+    const nvn_texdesc *d = &t->d;
+    if (!t->mem || level || layer0 || r->xoffset || r->yoffset || r->zoffset || r->depth > 1 || (uint32_t)r->width != d->width || (uint32_t)r->height != d->height ||
+        d->depth > 1 || d->levels > 1 || d->samples > 1) return NULL;
+    enum { LINEAR = NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET };
+    int k; for (vka_img *o = live_first(t->mem, &k); o; o = live_next(o, t->mem, &k)) {
+        const nvn_texdesc *a = &o->d;
+        if (!o->gpu_owned || !o->refs || o == own || (own && o == own->par) || o->par || o->nkids || o->base || o->rs || o->vpool || o->is_video || o->wb_pending) continue;
+        if (a->target != d->target || a->width != d->width || a->height != d->height || a->depth > 1 || a->levels > 1 || a->samples > 1 || (a->flags & LINEAR)) continue;
+        if (o->f.kind >= 3 || o->L.size != t->L.size || o->L.bpb != t->L.bpb || o->L.tileH != t->L.tileH) continue;   // (the same bytes in the same places)
+        // (one of a finalized pool is not uploaded: no longer the GPU's, the scan leaves it and the new texture's image is filled from the storage)
+        smap_ent *e = map_get(o->serial); if ((!e || e->im != o) && !img_pool_dead(o)) continue;
+        o->gpu_owned = 0; o->track = 0; o->mode = ST_FILL; o->from_mem = 1; o->wt = 1;   // as an image WriteTexels fills (mtl_tex_write_region)
+        static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8)
+            VLOG("texture serial %llu %ux%u format %#x: written whole by WriteTexels over a GPU-drawn image (serial %llu): that image is uploaded from the storage", (unsigned long long)t->serial,
+                 d->width, d->height, d->format, (unsigned long long)o->serial);
+        return o;
+    }
+    return NULL;
+}
 static int nvn2_sampled_content(const tex_t *t, const vka_fmt *f, unsigned pf, int sampled) {
     static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_STORAGE_FIRST_USE", 1) != 0 && vka_nvn2();   // (vka_nvn2: captures too)
     const nvn_texdesc *d = &t->d;
@@ -4574,6 +4600,7 @@ typedef struct {
     uint32_t w, h;
     uint8_t *data;
     size_t size;
+    int drop;     // a later write replaced the whole image: not copied (vka_img_replaced)
     int copied;   // the drain recorded its copy (two copies over the same texels need a barrier between them)
 } tex_region_write_t;
 // Whether a region copy already recorded in this prepare writes texels this one also writes: the copies must then be separated by a barrier, since a write-after-write hazard
@@ -4592,6 +4619,10 @@ void mtl_tex_write_region(const tex_t *t, unsigned level, unsigned layer0, const
     pthread_mutex_lock(&g_tmu);
     smap_ent *e = map_get(t->serial);
     vka_img *im = e ? e->im : NULL;
+    for (vka_img *o; (o = vka_img_replaced(t, im, level, layer0, r)); ) {   // (each is found once: it is no longer GPU content)
+        for (int i = 0; i < g_nreg_writes; i++) if (g_reg_writes[i].im == o) g_reg_writes[i].drop = 1;   // (older bytes, queued before the GPU drew it)
+        redo_add_locked(o);
+    }
     if (!im) {
         cpuw_take(t->serial, 1);
         pthread_mutex_unlock(&g_tmu);
@@ -6410,7 +6441,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
     for (int i = 0; i < g_nreg_writes; i++) {
         tex_region_write_t *w = &g_reg_writes[i];
         vka_img *im = w->im;
-        if (!im->gpu_owned && !img_pool_dead(im)) {
+        if (!w->drop && !im->gpu_owned && !img_pool_dead(im)) {
             vka_span s;
             if (vka_scratch(w->size, 16, &s)) {
                 for (int j = 0; j < i; j++) if (reg_write_overlap(&g_reg_writes[j], w)) { vka_barrier(cb); break; }
