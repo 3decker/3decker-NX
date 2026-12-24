@@ -2383,3 +2383,193 @@ fail:
 #undef WQ_CALL
 #undef WQ_BASE
 }
+
+// ---------- Neighbouring ifs on one condition made one (DM_VK_MERGE_IFS) ----------
+// vka_spv_merge_ifs: a guest instruction under a predicate becomes an if of its own, so a run of 26 of them on one predicate is 26 ifs with a load and a store of locals between them
+// (PRAGMATA's material shaders: 521 of 646 ifs in 8d1ae773fe8e8411 ask what the if before them asked). A driver turns ifs that small into selects, so the work under a false predicate
+// is done for every pixel. This makes a run one if: what lies between two of them goes above the first when it depends on no local, else into both arms.
+//   H: ..; if (c) T1;  M1: B1; if (c) T2;  M2: ..      becomes      H: ..; B1's free part; if (c) { T1; B1; T2 } else { B1' }  M2: phi(B1, B1') ..
+// The order of everything a thread does stays; a condition is the same when it is the same value, or that value made 0 / non-zero and compared with 0, or inverted twice.
+// A run ends at anything between two ifs that is not arithmetic, a load or a store of a local: subgroup operations, derivatives, texture reads, calls, atomics, volatile loads
+enum { MI_MAX_BETWEEN = 64 };
+static int mi_ids(const uint32_t *in, uint32_t *a, uint32_t *b) {   // the words a .. b-1 of an instruction that are ids besides its type and result (an ExtInst's set too, never remapped); 0: unknown
+    uint32_t op = in[0] & 0xffff, len = in[0] >> 16; *a = 3; *b = len;
+    if (op == OpLoad || op == 81 || op == 83) { *b = 4; return 1; }                                  // CompositeExtract, CopyObject
+    if (op == LG_OpStore) { *a = 1; *b = 3; return 1; }
+    if (op == 79 || op == 82) { *b = 5; return 1; }                                                  // VectorShuffle, CompositeInsert
+    if (op == 12) { *a = 5; return 1; }                                                              // ExtInst
+    if (op == OpAccessChain || op == OpInBoundsAccessChain || op == 77 || op == 78 || op == 80) return 1;
+    if ((op >= 109 && op <= 118) || op == 120 || op == OpBitcast || (op >= 126 && op <= 152) || (op >= 154 && op <= 191) || (op >= 194 && op <= 205)) return 1;
+    return 0;
+}
+static int mi_then_ids(const uint32_t *in, uint32_t lit[1]) {   // an instruction under the if: 1 when every word from 3 on but lit[0] is an id (or mi_ids knows it)
+    uint32_t op = in[0] & 0xffff; lit[0] = 0;
+    if (op == 86 || op == 100 || op == OpFunctionCall || (op >= 207 && op <= 215) || op == 337 || op == 338 || op == 345 || op == 346) return 1;
+    if (op == 87 || op == 88 || op == 95) { lit[0] = 5; return 1; }                                  // samples and fetches: their operand mask
+    if (op == 89 || op == 90 || op == 96 || op == 97) { lit[0] = 6; return 1; }
+    return 0;
+}
+uint32_t *vka_spv_merge_ifs(const uint32_t *w, size_t nw, size_t *out_nw, int *ifs, int *merged, char *err, size_t errn) {
+#define MIF(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
+#define MIP(v, ...) do { const uint32_t x_[] = {__VA_ARGS__}; if (!put_n(v, x_, sizeof x_ / 4)) MIF("out of memory"); } while (0)
+#define MII(op, n) ((uint32_t)(n) << 16 | (uint32_t)(op))
+#define MI_OP(id) ((id) < bound && def[id] ? w[def[id]] & 0xffff : 0)
+#define MI_ZERO(id) (MI_OP(id) == 46 || (MI_OP(id) == LG_OpConstant && w[def[id]] >> 16 == 4 && !w[def[id] + 3]))
+#define MI_NONZERO(id) (MI_OP(id) == LG_OpConstant && w[def[id]] >> 16 == 4 && w[def[id] + 3])
+    if (errn) err[0] = 0;
+    *ifs = *merged = 0;
+    if (nw < 5 || w[0] != 0x07230203) { snprintf(err, errn, "not SPIR-V"); return NULL; }
+    uint32_t bound = w[3], nb = bound; if (!bound || bound > 0x400000) { snprintf(err, errn, "invalid ID bound %u", bound); return NULL; }
+    typedef struct { size_t at, term; uint32_t cond, then, merge; } blk_t;   // at: its label, term: its terminator (the selection merge before it when cond)
+    vec_t o = {0}, body = {0}; size_t first_fn = 0, nblk = 0, *def = calloc(bound, sizeof *def); blk_t *bk = NULL;
+    // per id: the block of its label + 1; branches and merge instructions naming it; the one block that uses it (~0u: more); the run it is a value between ifs of; what it is called in either arm
+    uint32_t *lab = calloc(bound, 4), *preds = calloc(bound, 4), *mrefs = calloc(bound, 4), *only = calloc(bound, 4), *own = calloc(bound, 4), *tm = calloc(bound, 4), *fm = calloc(bound, 4), *esc = calloc(bound, 4);
+    uint32_t *run = NULL, *next = NULL, *endof = NULL; uint32_t *held = NULL; uint8_t *hoist = NULL;   // per block: its run (as an inner block), the run's next block with an if, the run that ends in it; per id: the run that cannot move it up; per word: moved up
+    if (!def || !lab || !preds || !mrefs || !only || !own || !tm || !fm || !esc) MIF("out of memory");
+    for (int pass = 0; pass < 2; pass++) {
+        uint32_t cur = 0; nblk = 0;
+        for (size_t i = 5, last = 0; i < nw; last = i, i += w[i] >> 16) {
+            uint32_t op = w[i] & 0xffff, len = w[i] >> 16; if (!len || i + len > nw) MIF("bad instruction at word %zu", i);
+            if (op == OpFunction && !first_fn) first_fn = i;
+            if (op == LG_OpLabel) { if (w[i + 1] >= bound) MIF("bad label"); cur = (uint32_t)++nblk; if (pass) { lab[w[i + 1]] = cur; bk[cur - 1].at = i; } }
+            if (!pass) {
+                if (op >= 19 && op <= 39) { if (len >= 2 && w[i + 1] < bound) def[w[i + 1]] = i; }   // (a type names itself in its first word)
+                else if ((op == 12 || op == 1 || op > 40) && op != OpDecorate && op != OpMemberDecorate && op != LG_OpLabel && !no_result(op) && len >= 3 && w[i + 2] < bound) def[w[i + 2]] = i;
+                continue;
+            }
+            if (op == LG_OpSelectionMerge || op == LG_OpLoopMerge) { if (w[i + 1] < bound) mrefs[w[i + 1]]++; if (op == LG_OpLoopMerge && w[i + 2] < bound) mrefs[w[i + 2]]++; }
+            if (op == LG_OpBranch && w[i + 1] < bound) preds[w[i + 1]]++;
+            if (op == LG_OpBranchConditional) for (int k = 2; k < 4; k++) if (w[i + k] < bound) preds[w[i + k]]++;
+            if (op == 251) for (uint32_t k = 2; k < len; k++) if (w[i + k] < bound) preds[w[i + k]] += 4;   // (a switch: no such target is taken into a run)
+            if (cur && op >= LG_OpBranch && op <= LG_OpUnreachable) {
+                blk_t *b = &bk[cur - 1]; b->term = i;
+                if (op == LG_OpBranchConditional && (w[last] & 0xffff) == LG_OpSelectionMerge && w[last + 1] == w[i + 3] && w[i + 2] != w[i + 3]) { b->term = last; b->cond = w[i + 1]; b->then = w[i + 2]; b->merge = w[i + 3]; }
+            }
+            if (cur && op != LG_OpLabel) for (uint32_t k = 1; k < len; k++) {   // every word that may be an id (a literal taken for one only makes a phi too many)
+                uint32_t x = w[i + k]; if (x < bound && def[x] && def[x] != i) only[x] = !only[x] || only[x] == cur ? cur : ~0u;
+            }
+        }
+        if (!pass) { if (!first_fn || !nblk) MIF("no code"); bk = calloc(nblk, sizeof *bk); if (!bk) MIF("out of memory"); }
+    }
+    run = calloc(nblk, 4); next = calloc(nblk, 4); endof = calloc(nblk, 4); hoist = calloc(nw, 1); held = calloc(bound, 4); if (!run || !next || !endof || !hoist || !held) MIF("out of memory");
+    for (size_t h = 0; h < nblk; h++) {   // a plain if: its arm is one block nothing else goes to, and only it and its arm go to its merge block
+        blk_t *b = &bk[h]; if (!b->cond) continue;
+        uint32_t t = b->then < bound ? lab[b->then] : 0, m = b->merge < bound ? lab[b->merge] : 0; int ok = t && m && preds[b->then] == 1 && !mrefs[b->then] && preds[b->merge] == 2 && mrefs[b->merge] == 1;
+        if (ok) { const blk_t *a = &bk[t - 1]; ok = (w[a->term] & 0xffff) == LG_OpBranch && w[a->term + 1] == b->merge && (w[a->at + 2] & 0xffff) != LG_OpPhi; }
+        if (ok) for (size_t i = bk[t - 1].at + 2; ok && i < bk[t - 1].term; i += w[i] >> 16) { uint32_t x, y; ok = mi_ids(w + i, &x, &y) || mi_then_ids(w + i, &x); }
+        if (!ok) { b->cond = 0; continue; }
+        ++*ifs;
+        for (int k = 0; k < 8; k++) {   // the value the condition is made of
+            uint32_t c = b->cond;
+            if (MI_OP(c) == LG_OpLogicalNot && MI_OP(w[def[c] + 3]) == LG_OpLogicalNot) { b->cond = w[def[w[def[c] + 3]] + 3]; continue; }
+            if (MI_OP(c) != LG_OpINotEqual) break;
+            uint32_t s = w[def[c] + 3], z = w[def[c] + 4]; if (MI_ZERO(s)) { uint32_t q = s; s = z; z = q; }
+            if (!MI_ZERO(z) || MI_OP(s) != LG_OpSelect || !MI_NONZERO(w[def[s] + 4]) || !MI_ZERO(w[def[s] + 5]) || MI_OP(w[def[s] + 1]) != OpTypeInt) break;
+            b->cond = w[def[s] + 3];
+        }
+    }
+    uint32_t nrun = 0;
+    for (size_t h = 0; h < nblk; h++) {
+        if (!bk[h].cond || run[h]) continue;
+        size_t cur = h; int wrote = 0; uint32_t id = nrun + 1, n = 0;
+        for (;;) {
+            size_t t = lab[bk[cur].then] - 1, m = lab[bk[cur].merge] - 1; if (m <= cur || t <= cur || run[t] || run[m]) break;
+            for (size_t i = bk[t].at + 2; i < bk[t].term; i += w[i] >> 16) {
+                uint32_t op = w[i] & 0xffff;
+                if (op == OpFunctionCall) wrote = 1;
+                if (op == LG_OpStore) { uint32_t p = w[i + 1], ty = MI_OP(p) ? w[def[p] + 1] : 0; if (MI_OP(ty) != OpTypePointer || (w[def[ty] + 2] != LG_SCFunction && w[def[ty] + 2] != 6 && w[def[ty] + 2] != 3)) wrote = 1; }
+            }
+            if (!bk[m].cond || bk[m].cond != bk[h].cond) break;
+            int ok = 1, kept = 0;
+            for (size_t i = bk[m].at + 2; ok && i < bk[m].term; i += w[i] >> 16) {   // what lies between
+                uint32_t op = w[i] & 0xffff, a, b, free_ = 1; const uint32_t *in = w + i;
+                if (op == LG_OpPhi) { held[in[2]] = id; kept++; if (MI_OP(in[1]) == OpTypePointer) ok = 0; continue; }
+                if (!mi_ids(in, &a, &b)) { ok = 0; break; }
+                if (op == OpLoad || op == LG_OpStore) {
+                    uint32_t p = in[op == OpLoad ? 3 : 1], ty = MI_OP(p) ? w[def[p] + 1] : 0, sc = MI_OP(ty) == OpTypePointer ? w[def[ty] + 2] : 0, at = op == OpLoad ? 4 : 3;
+                    if ((in[0] >> 16) > at && (in[at] & ~2u)) ok = 0;   // (volatile, made visible: left alone)
+                    if (op == LG_OpStore ? sc != LG_SCFunction && sc != 6 : sc != 1 && sc != 2 && sc != 6 && sc != LG_SCFunction && sc != 9 && sc != 12 && sc != 5349) ok = 0;   // a store other threads see; a texture or sampler
+                    if (op == LG_OpStore || sc == LG_SCFunction || sc == 6 || (sc != 1 && sc != 9 && wrote)) free_ = 0;
+                }
+                for (uint32_t k = a; k < b; k++) if (in[k] < bound && held[in[k]] == id) free_ = 0;
+                if (free_) { hoist[i] = 1; continue; }
+                kept++;
+                if (op != LG_OpStore) { held[in[2]] = id; if (MI_OP(in[1]) == OpTypePointer && only[in[2]] && only[in[2]] != m + 1) ok = 0; }
+            }
+            if (!ok || kept > MI_MAX_BETWEEN) { for (size_t i = bk[m].at + 2; i < bk[m].term; i += w[i] >> 16) { hoist[i] = 0; if ((w[i] & 0xffff) != LG_OpStore && w[i] >> 16 > 2 && w[i + 2] < bound) held[w[i + 2]] = 0; } break; }
+            next[cur] = (uint32_t)m + 1; run[t] = run[m] = id; n++; cur = m;
+        }
+        if (n) { run[lab[bk[cur].then] - 1] = id; endof[lab[bk[cur].merge] - 1] = (uint32_t)h + 1; nrun++; *merged += (int)n; }
+    }
+    if (!nrun) goto fail;   // (err empty: nothing to do)
+    for (size_t b = 0; b < nblk; b++) if (run[b] && bk[b].cond) for (size_t i = bk[b].at + 2; i < bk[b].term; i += w[i] >> 16) if ((w[i] & 0xffff) != LG_OpStore && !hoist[i]) own[w[i + 2]] = run[b];
+    for (size_t b = 0; b < nblk; b++) for (size_t i = bk[b].at + 2; i < nw && (w[i] & 0xffff) != LG_OpLabel && (w[i] & 0xffff) != LG_OpFunctionEnd; i += w[i] >> 16)
+        for (uint32_t k = 1; k < w[i] >> 16; k++) { uint32_t x = w[i + k]; if (x < bound && own[x] && def[x] != i && own[x] != run[b]) esc[x] = 1; }
+    for (uint32_t x = 0; x < bound; x++) { tm[x] = own[x] && esc[x] ? nb++ : x; fm[x] = own[x] ? nb++ : x; }
+#define MI_IN(map, x, r) (own[x] == (r) ? (map)[x] : (x))   // (a value of an earlier run is the phi at that run's end)
+#define MI_COPY(in, map, res) do { \
+        uint32_t n_ = (in)[0] >> 16, a_, b_, l_ = 0, op_ = (in)[0] & 0xffff; size_t s_ = body.n; if (!mi_ids(in, &a_, &b_)) { a_ = 3; b_ = n_; mi_then_ids(in, &l_); } \
+        if (!put_n(&body, in, n_)) MIF("out of memory"); \
+        for (uint32_t k_ = a_; k_ < b_; k_++) if (k_ != l_ && body.w[s_ + k_] < bound) body.w[s_ + k_] = MI_IN(map, body.w[s_ + k_], rid); \
+        if (op_ != LG_OpStore && (res)) body.w[s_ + 2] = (map)[body.w[s_ + 2]]; } while (0)
+    for (size_t i = first_fn, b = 0; i < nw;) {
+        if ((w[i] & 0xffff) != LG_OpLabel) { if (!put_n(&body, w + i, w[i] >> 16)) MIF("out of memory"); i += w[i] >> 16; continue; }
+        size_t end = bk[b].term; end += w[end] >> 16; if (bk[b].merge) end += w[end] >> 16;   // (merge: its terminator is two instructions)
+        if (run[b]) { i = end; b++; continue; }   // went into its run's first block
+        MIP(&body, w[i], w[i + 1]); i += 2;
+        if (endof[b]) {   // the end of a run: what was made between its ifs, from either arm
+            size_t h = endof[b] - 1, c = h; const uint32_t rid = run[next[h] - 1]; while (next[c]) { c = next[c] - 1; for (size_t j = bk[c].at + 2; j < bk[c].term; j += w[j] >> 16) if ((w[j] & 0xffff) != LG_OpStore && !hoist[j] && esc[w[j + 2]]) MIP(&body, MII(LG_OpPhi, 7), w[j + 1], w[j + 2], tm[w[j + 2]], bk[h].then, fm[w[j + 2]], nb + (uint32_t)h); }
+            for (; (w[i] & 0xffff) == LG_OpPhi; i += w[i] >> 16) {
+                if (!put_n(&body, w + i, 3)) MIF("out of memory");
+                for (uint32_t k = 3; k + 1 < w[i] >> 16; k += 2) { int arm = w[i + k + 1] == bk[c].then; MIP(&body, MI_IN(arm ? tm : fm, w[i + k], rid), arm ? bk[h].then : nb + (uint32_t)h); }
+            }
+        }
+        if (!next[b]) { if (!put_n(&body, w + i, end - i)) MIF("out of memory"); i = end; b++; continue; }
+        if (!put_n(&body, w + i, bk[b].term - i)) MIF("out of memory");
+        size_t c = b, last = b; while (next[c]) { c = next[c] - 1; last = c; for (size_t j = bk[c].at + 2; j < bk[c].term; j += w[j] >> 16) if (hoist[j] && !put_n(&body, w + j, w[j] >> 16)) MIF("out of memory"); }
+        const uint32_t rid = run[last], F = nb + (uint32_t)b, M = bk[last].merge, *br = w + bk[b].term + (w[bk[b].term] >> 16);
+        MIP(&body, MII(LG_OpSelectionMerge, 3), M, 0, MII(LG_OpBranchConditional, 4), br[1], bk[b].then, F);
+        for (int arm = 0; arm < 2; arm++) {
+            MIP(&body, MII(LG_OpLabel, 2), arm ? F : bk[b].then);
+            uint32_t *map = arm ? fm : tm, prev_then = 0;
+            for (c = b;; c = next[c] - 1) {
+                if (c != b) for (size_t j = bk[c].at + 2; j < bk[c].term; j += w[j] >> 16) {
+                    if (hoist[j]) continue;
+                    if ((w[j] & 0xffff) == LG_OpPhi) {   // the value of the way this arm came
+                        uint32_t v = 0; for (uint32_t k = 3; k + 1 < w[j] >> 16; k += 2) if ((w[j + k + 1] == prev_then) == !arm) v = w[j + k];
+                        MIP(&body, MII(83, 4), w[j + 1], map[w[j + 2]], MI_IN(map, v, rid)); continue;
+                    }
+                    MI_COPY(w + j, map, 1);
+                }
+                if (!arm) { const blk_t *a = &bk[lab[bk[c].then] - 1]; for (size_t j = a->at + 2; j < a->term; j += w[j] >> 16) MI_COPY(w + j, map, 0); }
+                prev_then = bk[c].then; if (!next[c]) break;
+            }
+            MIP(&body, MII(LG_OpBranch, 2), M);
+        }
+        i = end; b++;
+    }
+    if (!put_n(&o, w, 5)) MIF("out of memory");
+    for (size_t i = 5; i < first_fn; i += w[i] >> 16) {   // decorations go with the copies
+        uint32_t len = w[i] >> 16; if (!put_n(&o, w + i, len)) MIF("out of memory");
+        if ((w[i] & 0xffff) == OpDecorate && w[i + 1] < bound && own[w[i + 1]]) for (int k = 0; k < 2; k++) {
+            uint32_t x = (k ? fm : tm)[w[i + 1]]; if (x == w[i + 1]) continue;
+            MIP(&o, w[i], x); if (!put_n(&o, w + i + 2, len - 2)) MIF("out of memory");
+        }
+    }
+    if (!put_n(&o, body.w, body.n)) MIF("out of memory");
+    o.w[3] = nb + (uint32_t)nblk; *out_nw = o.n;
+    goto done;
+fail:
+    free(o.w); o.w = NULL; *merged = 0;
+done:
+    free(def); free(bk); free(lab); free(preds); free(mrefs); free(only); free(own); free(tm); free(fm); free(esc); free(run); free(next); free(endof); free(hoist); free(held); free(body.w);
+    return o.w;
+#undef MIF
+#undef MIP
+#undef MII
+#undef MI_OP
+#undef MI_ZERO
+#undef MI_NONZERO
+#undef MI_COPY
+#undef MI_IN
+}

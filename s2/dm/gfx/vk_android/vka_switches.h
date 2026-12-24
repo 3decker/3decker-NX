@@ -299,6 +299,7 @@
     X(DM_VK_MEM_TRIM,            0, live, mem, "", 0, "1: on Android's memory warnings speculative compiles and cache saves wait 10-20 s and the texture cache gives back what was not used lately") \
     X(DM_VK_MEM_TRIM_AVAIL_MB,   2048, live, mem, "", 0, "=<MiB>: with DM_VK_MEM_TRIM, a warning is ignored while this much is available, swap is under 75 % used and pressure is calm; 0: none ignored") \
     X(DM_VK_MEM_TRIM_FRAMES,     90, live, mem, "", 0, "=<n>: with DM_VK_MEM_TRIM, images used in the last n frames stay (at least 8)") \
+    X(DM_VK_MERGE_IFS,           0, restart, shader, "", 0, "1: pixel shaders' runs of ifs on one condition are made one if (vka_spv_merge_ifs)") \
     X(DM_VK_MESH,                VKS_AT_USE, restart, shader, "", 0, "0 / 1: 0 leaves VK_EXT_mesh_shader off: NVN2 task and mesh shaders run through compute (DM_VK_MESH_EMU) or...") \
     X(DM_VK_MESH_EMU,            VKS_AT_USE, restart, shader, "", 0, "1 / 0: NVN2 task and mesh draws through compute and a generated vertex shader; 1 on a device with mesh...") \
     X(DM_VK_MESH_EMU_BAR,        1, live, shader, "", 0, "0: stops the mesh draws' look-ahead at every game barrier, as before 2026-11-14; with 1 it goes on past one...") \
@@ -430,8 +431,9 @@
     X(DM_VK_PUSH_DELTA,          0, live, draw, "", 0, "1: push descriptor updates write only the descriptors that changed since the last push of the same set; off...") \
     X(DM_VK_QS_TRACE,            VKS_AT_USE, restart, sync, "", 0, "=<n>: keeps the last n events of the GPU-wait scheduler and the submissions (each submission taken, park,...") \
     X(DM_VK_QUAD_IND,            1, live, sync, "", 0, "0: converts non-indexed indirect QUADS draws (nvnCommandBufferDrawArraysIndirect) on compute before the...") \
+    X(DM_VK_QUAD_SWAP,           VKS_AT_USE, restart, shader, "", 0, "0 / 1: pixel shaders' shuffles of lane ^ 1, 2 or 3 as quad swaps (vka_spv_quad_swap); 1 in PRAGMATA on Turnip") \
     X(DM_VK_QUEUE_EXIT,          256, live, draw, "", 0, "PRAGMATA's culling queues: looks at an empty queue before a warp without work leaves; 0 as the game has it") \
-    X(DM_VK_QUEUE_RESET,         1, live, draw, "", 0, "PRAGMATA's culling queues: 1 cleared before each dispatch, 2 their counts logged, 3 both, 0 neither") \
+    X(DM_VK_QUEUE_RESET,         0, live, draw, "", 0, "PRAGMATA's culling queues: 1 cleared before each dispatch, 2 their counts logged, 3 both, 0 neither") \
     X(DM_VK_RAM_BUDGET_MB,       0, live, mem, "", 0, "=<MiB>: override the RAM saver's process budget at the next texture limit update. 0 uses the level's default.") \
     X(DM_VK_RAM_BUDGET_PLACED,   1, live, tex, "", 0, "0: the RAM saver's total leaves out the placed pools, as before 2026-12-11...") \
     X(DM_VK_RAM_SAVER,           0, live, mem, "", 0, "1 targets 70% of MemTotal for the process (DM_VK_RAM_BUDGET_MB overrides) with one background compile in play. 2 (Strong) targets 63% and adds softest textures, pools from 64 MiB placed by parts, the prewarm pick at 40% of sessions and Ocarina of Time plant and model detail distances.") \

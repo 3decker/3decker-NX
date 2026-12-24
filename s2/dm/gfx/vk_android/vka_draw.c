@@ -4094,7 +4094,7 @@ void vka_disp_settle(VkCommandBuffer cb) {
 // write positions. Every lane goes on until no entry waits and no warp takes objects, so a dispatch that ran to its end leaves both counts at 0, and the next one, on the same buffer,
 // relies on that. One that did not (its loops cut by their limit, the GPU's work lost) leaves counts that nothing brings back to 0, and then every later dispatch goes round until
 // its own limit too: the limits alone turn one endless loop into a run of them, long enough for the driver to give the device up. As the counts are 0 between two good dispatches,
-// writing 0 there before each one changes nothing for those. DM_VK_QUEUE_RESET (live), a sum: 1 (the default) the queue is cleared before each such dispatch; 2 (diagnostic) its counts
+// writing 0 there before each one changes nothing for those. DM_VK_QUEUE_RESET (live), a sum, default 0 (no dispatch has left a count since DM_VK_QUEUE_EXIT, and the barriers cost 2-14 ms a frame): 1 the queue is cleared before each such dispatch; 2 (diagnostic) its counts
 // and the head of the counter buffer are copied before (and before the clear) and after each, and the log has the ones that did not start or end empty, and every 256th
 // DM_VK_QUEUE_EXIT (live): how many looks in a row at an empty queue a warp without work takes before it leaves, although others still work (vka_shader.c queue_exit); 0: it goes round
 // until they are done, as in the game. On an Adreno 750 a good dispatch takes about 8 a warp, a bad one ran into the loops' limit at 16,384 with 50 to 200 entries in all
@@ -4129,7 +4129,7 @@ static uint32_t wq_step(uint64_t key, uint32_t rec) {
     if (!on) return 0;
     int k = 0; while (k < (int)(sizeof g_wq / sizeof *g_wq) && g_wq[k].key != key) k++;
     if (k == (int)(sizeof g_wq / sizeof *g_wq)) return 0;
-    int mode = (int)VKA_ENV("DM_VK_QUEUE_RESET", 1); const vka_res *q = wq_res(g_wq[k].queue), *c = wq_res(g_wq[k].count);
+    int mode = (int)VKA_ENV("DM_VK_QUEUE_RESET", 0); const vka_res *q = wq_res(g_wq[k].queue), *c = wq_res(g_wq[k].count);
     if (rec) { if (q) { vka_barrier(g_cb); wq_copy(rec - 1, q->addr, c ? c->addr : 0, 1); vka_barrier(g_cb); } return 0; }
     int looks = VKA_ENV("DM_VK_QUEUE_EXIT", 256); if (vka_guard_on(key)) vka_queue_ctl(g_cb, looks < 0 ? 0 : (uint32_t)looks);
     if (!(mode & 3) || !q) return 0;

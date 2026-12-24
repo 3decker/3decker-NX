@@ -96,11 +96,14 @@ static void shuffle_plan(void) {
 // in has exactly 64 lanes (pinned by sg_plan, or the device's fixed size) and the device has ballot there, on a 64-lane library. DM_VK_HALF_BCAST (restart): 0 = off;
 // 1 = the modules of task and mesh shaders (default on VK_DRIVER_ID_MESA_TURNIP, 0 on other drivers: Qualcomm's shuffles natively); any other value = a VkShaderStageFlags
 // mask of the library stages whose modules take it (0xe0 adds compute's base modules, 0xd0 pixel shaders: measure those first). Only task / mesh were measured: Ocarina of
-// Time's grass, mesh draws through compute on the Adreno 740, GPU busy about 1.7 ms (6 %) lower a frame
+// Time's grass, mesh draws through compute on the Adreno 740, GPU busy about 1.7 ms (6 %) lower a frame. PRAGMATA takes its pixel shaders too: the deferred material shaders of a tile
+// class (4677fd9a4caac3f3 and five more) find a warp's lowest material and the lanes that share it with 64 such shuffles, each a loop of about 32 rotates, and were 135 of the 227 ms
+// of its first playable area on an Adreno 750 (2026-12-24)
+#define PIXEL_SHUFFLES ((uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull && V.driver_id == VK_DRIVER_ID_MESA_TURNIP)
 static uint32_t g_hb_stages;   // VkShaderStageFlags of library stages (sg_plan)
 static void half_bcast_plan(unsigned sg) {
     int v = VKA_ENV("DM_VK_HALF_BCAST", V.driver_id == VK_DRIVER_ID_MESA_TURNIP);
-    g_hb_stages = sg != 64 || !(V.subgroup_ops & VK_SUBGROUP_FEATURE_BALLOT_BIT) ? 0 : v == 1 ? VK_SHADER_STAGE_TASK_BIT_EXT | VK_SHADER_STAGE_MESH_BIT_EXT : (uint32_t)v;
+    g_hb_stages = sg != 64 || !(V.subgroup_ops & VK_SUBGROUP_FEATURE_BALLOT_BIT) ? 0 : v == 1 ? VK_SHADER_STAGE_TASK_BIT_EXT | VK_SHADER_STAGE_MESH_BIT_EXT | (PIXEL_SHUFFLES ? VK_SHADER_STAGE_FRAGMENT_BIT : 0u) : (uint32_t)v;
     if (g_hb_stages) VLOGQ(shader, "half-subgroup shuffles as broadcasts: in the modules of library stages %#x that run at 64 lanes (DM_VK_HALF_BCAST=0: off)", g_hb_stages);
     else if (v) VLOGQ(shader, "half-subgroup shuffles as broadcasts: off (%s)", sg != 64 ? "the library is not built for 64 lanes" : "no ballot on this device");
 }
@@ -114,6 +117,25 @@ static void half_bcast(uint64_t key, int run, int lib_stage, uint32_t **w, size_
     if (!o) { if (e[0]) { static _Atomic int c; if (atomic_fetch_add(&c, 1) < 8) VRED("shader %016llx: half-subgroup shuffles not rewritten: %s", (unsigned long long)key, e); } return; }
     static _Atomic int c; if (atomic_fetch_add(&c, 1) < 8) VLOGQ(shader, "shader %016llx: %d half-subgroup shuffles as broadcasts (DM_VK_HALF_BCAST)", (unsigned long long)key, n);
     free(*w); *w = o; *nb = on * 4;
+}
+// DM_VK_QUAD_SWAP (restart; default 1 for PRAGMATA's pixel shaders on Turnip, else 0): the neighbour reads of guest derivatives (a shuffle of lane ^ 1, 2 or 3, a loop of rotates in
+// ir3) as quad swaps, one instruction each (vka_spv_quad_swap). DM_VK_MERGE_IFS (restart; default 0): pixel shaders' runs of ifs on one condition, one for each predicated guest
+// instruction, made one if, so the work under a false predicate is skipped and not computed and thrown away (vka_spv_merge_ifs)
+static void quad_swap(uint64_t key, int run, uint32_t **w, size_t *nb) {
+    static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_QUAD_SWAP", PIXEL_SHUFFLES) && (V.subgroup_ops & VK_SUBGROUP_FEATURE_QUAD_BIT);
+    if (!on || run != DMSH_VK_STAGE_FS) return;
+    size_t n = 0; int sites = 0, kept = 0; char e[256] = ""; uint32_t *o = vka_spv_quad_swap(*w, *nb / 4, &n, &sites, &kept, e, sizeof e);
+    static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: neighbour shuffles not made quad swaps: %s", (unsigned long long)key, e); return; }
+    if (atomic_fetch_add(&c, 1) < 4) VLOG("pixel shader %016llx: %d neighbour shuffle%s as quad swaps%s (DM_VK_QUAD_SWAP=0: off)", (unsigned long long)key, sites, sites == 1 ? "" : "s", kept ? ", the shuffle kept for other lanes" : "");
+    free(*w); *w = o; *nb = n * 4;
+}
+static void merge_ifs(uint64_t key, int stage, uint32_t **w, size_t *nb) {
+    static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_MERGE_IFS", 0);
+    if (!on || stage != DMSH_VK_STAGE_FS) return;
+    size_t n = 0; int ifs = 0, gone = 0; char e[256] = ""; uint32_t *o = vka_spv_merge_ifs(*w, *nb / 4, &n, &ifs, &gone, e, sizeof e);
+    static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: its ifs are not merged: %s", (unsigned long long)key, e); return; }
+    if (atomic_fetch_add(&c, 1) < 4) VLOG("pixel shader %016llx: %d of %d plain ifs merged into the one before (DM_VK_MERGE_IFS=0: off)", (unsigned long long)key, gone, ifs);
+    free(*w); *w = o; *nb = n * 4;
 }
 // DM_VK_ONE_LANE_BASE (restart; default 1): 1 = a one-lane compute shader takes the base module, and single_lane leaves a module that addresses whole subgroups as built;
 // 0 = neither (the shuffle module is rewritten like any other)
@@ -547,7 +569,7 @@ static void single_lane(uint64_t key, int stage, uint32_t **w, size_t *nb) {
 // (single_lane), else half-subgroup shuffles as broadcasts where run has exactly 64 lanes (half_bcast; DM_VK_HALF_BCAST picks by the library stage, lib_stage)
 static void sub_words(uint64_t key, int run, int lib_stage, uint32_t **w, size_t *nb) {
     if (runs_one_lane(key, run)) single_lane(key, run, w, nb);
-    else half_bcast(key, run, lib_stage, w, nb);
+    else { half_bcast(key, run, lib_stage, w, nb); quad_swap(key, run, w, nb); }
 }
 // A geometry shader that may emit nothing for a primitive emits a degenerate one instead (vka_spv_gs_fill: Qualcomm's driver stops the GPU when the binning and rendering
 // passes of Adreno's tiled rendering disagree on what such a shader emitted). DM_VK_GS_FILL: 1 on Qualcomm's driver, 0 elsewhere (Turnip untested); 0 / 1 to choose. Logged
@@ -581,7 +603,7 @@ static void held(const vka_shader *s, const char *what) {
 // (half_bcast; sub_words), a geometry shader's empty runs filled (gs_fill)
 static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb) {
     if (e->flags & DMSH_VK_F_SUBGROUP) sub_words(key, e->stage, e->stage, w, nb);
-    vka_shader_gs_fill(key, e->stage, w, nb);
+    vka_shader_gs_fill(key, e->stage, w, nb); merge_ifs(key, e->stage, w, nb);
 }
 // Profile fs_nan_zero: pixel shaders whose float colour outputs are written as 0 where they are NaN or infinite (vka_spv_fout_finite), on every driver. For a shader that
 // divides by a sum that can be 0 and blends the result with alpha 0: Ocarina of Time's ground mist, whose NaN colour Adreno keeps and the later passes spread into a white
