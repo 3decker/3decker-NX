@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Las carpetas de cada consola están arriba, sobre sus juegos: en Todas las consolas, elige Game Boy, Nintendo DS, PlayStation u otra y toca la primera fila para agregar o quitar carpetas. Abajo, una sola fila reúne las carpetas de todas. Todavía no se ha probado en un teléfono.
+pt	As pastas de cada console ficam em cima, sobre os jogos: em Todos os consoles, escolha Game Boy, Nintendo DS, PlayStation ou outro e toque na primeira linha para adicionar ou remover pastas. Embaixo, uma única linha reúne as pastas de todos. Ainda não foi testado em um celular.
+en	Each console's folders are at the top, over its games: in All consoles, choose Game Boy, Nintendo DS, PlayStation or another and tap the first row to add or remove folders. At the bottom, one row holds the folders of every console. Not tested on a phone yet.
+source	AllGamesActivity.folderBar and allFolders: seven rows under every game became one; the Folders button at the end of the console chips became the row

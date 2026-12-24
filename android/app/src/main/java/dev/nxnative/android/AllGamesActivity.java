@@ -202,6 +202,8 @@ public final class AllGamesActivity extends Activity {
         chips.setOrientation(LinearLayout.HORIZONTAL);
         hs.addView(chips);
         Ui.add(content, hs, 12);
+        folderBar = Ui.add(content, new LinearLayout(this), 0);
+        folderBar.setOrientation(LinearLayout.VERTICAL);
         grid = Ui.add(content, new LinearLayout(this), 14);
         grid.setOrientation(LinearLayout.VERTICAL);
         chipsScroll = hs;
@@ -227,40 +229,9 @@ public final class AllGamesActivity extends Activity {
         Ui.Setting order = new Ui.Setting(this, "↕️", Lang.any(this, "Console order"), v -> orderSheet())
                 .note(Lang.any(this, "The order of the consoles here. Swipe sideways on this page to go from one console to the next."));
         card.addView(order.chevron(this).view);
-        if (Gba.present()) {
-            Ui.Setting gb = new Ui.Setting(this, "🎮", Lang.any(this, "Game Boy games folders"), v -> Gba.foldersSheet(this, PICK_GBA, this::scan))
-                    .note(Lang.any(this, "Game Boy, Game Boy Color and Game Boy Advance games (.gb, .gbc, .gba, or one in a .zip) in these folders show here."));
-            card.addView(gb.chevron(this).view);
-        }
-        if (Nds.present()) {   // 3DECKER-NX: Nintendo DS, on the same screen as the Game Boy, with folders of its own
-            Ui.Setting ds = new Ui.Setting(this, "🎮", Lang.any(this, "Nintendo DS games folders"), v -> Nds.foldersSheet(this, PICK_NDS, this::scan))
-                    .note(Lang.any(this, "Nintendo DS games (.nds, or one in a .zip) in these folders show here."));
-            card.addView(ds.chevron(this).view);
-        }
-        if (N64.present()) {   // 3DECKER-NX: the Nintendo 64 prototype (android/n64lib)
-            Ui.Setting n64 = new Ui.Setting(this, "🕹️", Lang.any(this, "Nintendo 64 games folders"), v -> N64.foldersSheet(this, PICK_N64, this::scan))
-                    .note(Lang.any(this, "Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1."));
-            card.addView(n64.chevron(this).view);
-        }
-        if (Nes.present()) {   // 3DECKER-NX: NES and Super Nintendo (android/neslib), on the Game Boy's screen
-            Ui.Setting nes = new Ui.Setting(this, "🎮", Lang.any(this, "NES games folders"), v -> Nes.foldersSheet(this, PICK_NES, this::scan))
-                    .note(Lang.any(this, "NES games (.nes, .unf, .unif, or one in a .zip) in these folders show here."));
-            card.addView(nes.chevron(this).view);
-        }
-        if (Snes.present()) {
-            Ui.Setting snes = new Ui.Setting(this, "🎮", Lang.any(this, "Super Nintendo games folders"), v -> Snes.foldersSheet(this, PICK_SNES, this::scan))
-                    .note(Lang.any(this, "Super Nintendo games (.sfc, .smc, .swc, .fig, or one in a .zip) in these folders show here."));
-            card.addView(snes.chevron(this).view);
-        }
-        if (Sega.present()) {   // 3DECKER-NX: android/segalib and android/ps1lib, on the same screen
-            Ui.Setting sega = new Ui.Setting(this, "🎮", Lang.any(this, "Sega games folders"), v -> Sega.foldersSheet(this, PICK_SEGA, this::scan))
-                    .note(Lang.any(this, "Genesis / Mega Drive (.md, .gen, .smd, .bin), Master System (.sms), Game Gear (.gg), Sega CD (.cue, .chd, .iso, .m3u) and 32X (.32x) games in these folders show here."));
-            card.addView(sega.chevron(this).view);
-        }
-        if (Ps1.present()) {
-            Ui.Setting ps1 = new Ui.Setting(this, "🎮", Lang.any(this, "PlayStation games folders"), v -> Ps1.foldersSheet(this, PICK_PS1, this::scan))
-                    .note(Lang.any(this, "PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders show here."));
-            card.addView(ps1.chevron(this).view);
+        if (ownFolders()) {   // 3DECKER-NX: one row for every console that keeps its folders here (was a row each); one console's own row is above its games (render)
+            card.addView(new Ui.Setting(this, "📁", Lang.any(this, "Games folders"), v -> allFolders())
+                    .note(Lang.any(this, "Where each console's games are. With one console chosen above, its folders are over its games.")).chevron(this).view);
         }
         content.addView(new View(this), new LinearLayout.LayoutParams(1, Ui.dp(this, 88)));   // 3DECKER-NX: room under the last row for Add game
         frame.addView(addButton(), addPlace());
@@ -637,10 +608,7 @@ public final class AllGamesActivity extends Activity {
             if (n > 0) chip(consoleLabel(k), k, n);
         }
         if (filter != null) { boolean any = false; for (Item it : items) if (in(it)) any = true; if (!any) filter = null; }
-        if (folders(filter)) {   // 3DECKER-NX: the console shown: its folders, where its games are added and taken off (report #468)
-            String k = filter;
-            chip("⚙ " + Lang.any(this, "Folders"), null, -1).setOnClickListener(v -> emulatorSettings(k));
-        }
+        folderBar();
         List<Item> shown = new ArrayList<>();
         for (Item it : items) if (in(it) && (query.isEmpty() || fold(it.name).contains(query))) shown.add(it);
         sortButton.setText(recent() ? (es() ? "↓ Recientes" : "↓ Recent") : "A–Z");
@@ -738,22 +706,76 @@ public final class AllGamesActivity extends Activity {
         }).setNegativeButton(es() ? "Cerrar" : "Close", null).show();
     }
 
+    // ---- 3DECKER-NX: the games folders of the consoles the app itself plays ----
+
+    private LinearLayout folderBar;   // over the grid: the chosen console's folders
+
+    private static boolean ownFolders() { return Gba.present() || Nds.present() || N64.present() || Nes.present() || Snes.present() || Sega.present() || Ps1.present(); }
+
+    /** The preferences key of a console's folders (OwnConsoles, Gba.folders); null for one whose emulator keeps them */
+    private static String foldersKey(String console) {
+        return OtherGames.GBA.equals(console) ? Gba.FOLDERS : OtherGames.NDS.equals(console) ? Nds.FOLDERS : OtherGames.N64K.equals(console) ? N64.FOLDERS
+                : OtherGames.NES.equals(console) ? Nes.FOLDERS : OtherGames.SNES.equals(console) ? Snes.FOLDERS : OtherGames.SEGA.equals(console) ? Sega.FOLDERS
+                : OtherGames.PS1.equals(console) ? Ps1.FOLDERS : null;
+    }
+
+    /** With one such console chosen: its folders and games in a row over the grid, a tap away (report #468); nothing under All */
+    private void folderBar() {
+        boolean focused = folderBar.getFocusedChild() != null;   // drawn again after a folder change: the controller stays on it
+        folderBar.removeAllViews();
+        String k = filter;
+        if (!folders(k)) return;
+        int f = Gba.folders(this, foldersKey(k)).size(), g = 0;
+        for (Item it : items) if (it.console.equals(k)) g++;
+        String line = Lang.pick(this, f + (f == 1 ? " folder, " : " folders, ") + g + (g == 1 ? " game" : " games") + ". Add or remove",
+                f + (f == 1 ? " carpeta, " : " carpetas, ") + g + (g == 1 ? " juego" : " juegos") + ". Agregar o quitar",
+                f + (f == 1 ? " pasta, " : " pastas, ") + g + (g == 1 ? " jogo" : " jogos") + ". Adicionar ou remover");
+        LinearLayout card = Ui.add(folderBar, Ui.card(this), 12);
+        View row = new Ui.Setting(this, "📁", Lang.format(this, "Folders of {}", consoleLabel(k)), v -> emulatorSettings(k)).note(line).chevron(this).view;
+        card.addView(row);
+        if (focused) row.requestFocus();
+    }
+
+    /** Every console's folders in one window: a tap opens that console's own sheet */
+    private void allFolders() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        android.app.Dialog[] shown = new android.app.Dialog[1];
+        folderRow(box, Gba.present(), OtherGames.GBA, "Game Boy games folders", "Game Boy, Game Boy Color and Game Boy Advance games (.gb, .gbc, .gba, or one in a .zip) in these folders show here.", shown);
+        folderRow(box, Nds.present(), OtherGames.NDS, "Nintendo DS games folders", "Nintendo DS games (.nds, or one in a .zip) in these folders show here.", shown);
+        folderRow(box, N64.present(), OtherGames.N64K, "Nintendo 64 games folders", "Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1.", shown);
+        folderRow(box, Nes.present(), OtherGames.NES, "NES games folders", "NES games (.nes, .unf, .unif, or one in a .zip) in these folders show here.", shown);
+        folderRow(box, Snes.present(), OtherGames.SNES, "Super Nintendo games folders", "Super Nintendo games (.sfc, .smc, .swc, .fig, or one in a .zip) in these folders show here.", shown);
+        folderRow(box, Sega.present(), OtherGames.SEGA, "Sega games folders", "Genesis / Mega Drive (.md, .gen, .smd, .bin), Master System (.sms), Game Gear (.gg), Sega CD (.cue, .chd, .iso, .m3u) and 32X (.32x) games in these folders show here.", shown);
+        folderRow(box, Ps1.present(), OtherGames.PS1, "PlayStation games folders", "PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders show here.", shown);
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(box);
+        shown[0] = new dev.peanuts.ui.Sheet(this).setTitle(Lang.any(this, "Games folders")).setView(sv).setNegativeButton(Lang.any(this, "Close"), null).show();
+    }
+
+    private void folderRow(LinearLayout box, boolean present, String console, String title, String note, android.app.Dialog[] shown) {
+        if (!present) return;
+        box.addView(new Ui.Setting(this, "🎮", Lang.any(this, title), v -> {
+            if (shown[0] != null) shown[0].dismiss();
+            emulatorSettings(console);
+        }).note(Lang.any(this, note)).chevron(this).view);
+    }
+
     /** Whether the app itself keeps this console's folders (the others' are in their emulators' settings) */
     private static boolean folders(String console) { return OtherGames.GBA.equals(console) || OtherGames.NDS.equals(console) || OtherGames.N64K.equals(console)
             || OtherGames.NES.equals(console) || OtherGames.SNES.equals(console) || OtherGames.SEGA.equals(console) || OtherGames.PS1.equals(console); }
 
-    /** count: its games; -1: a button beside the consoles, not one of them */
-    private TextView chip(String label, String key, int count) {
-        boolean on = count >= 0 && (filter == null ? key == null : filter.equals(key));
-        TextView c = Ui.text(this, count < 0 ? label : label + "  " + count, 14, on ? R.color.bn_on_banana : R.color.bn_text, on ? 700 : 500);
+    /** count: its games */
+    private void chip(String label, String key, int count) {
+        boolean on = filter == null ? key == null : filter.equals(key);
+        TextView c = Ui.text(this, label + "  " + count, 14, on ? R.color.bn_on_banana : R.color.bn_text, on ? 700 : 500);
         c.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
         c.setBackground(Ui.round(Ui.col(this, on ? R.color.bn_banana : R.color.bn_tint), Ui.dp(this, 999), 0, 0));
         c.setOnClickListener(v -> { filter = key; render(); });
-        if (count >= 0 && folders(key)) c.setOnLongClickListener(v -> { emulatorSettings(key); return true; });
+        if (folders(key)) c.setOnLongClickListener(v -> { emulatorSettings(key); return true; });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         if (chips.getChildCount() > 0) lp.leftMargin = Ui.dp(this, 8);
         chips.addView(c, lp);
-        return c;
     }
 
     /** A cover (the box over a dim fill of itself), a badge with the console, the name under it */

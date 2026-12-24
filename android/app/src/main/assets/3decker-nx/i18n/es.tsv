@@ -5770,3 +5770,6 @@ The app could not read that file	La app no pudo leer ese archivo
 Nothing changed. Copy the file again, and check that your console keys are in the app.	No se cambió nada. Copia el archivo otra vez y revisa que las claves de tu consola estén en la app.
 Nothing changed. Look for the file of update {}.	No se cambió nada. Busca el archivo de la actualización {}.
 Nothing changed. Look for the file of the game's update.	No se cambió nada. Busca el archivo de la actualización del juego.
+# Each console's folders over its games (1.8.0)
+Folders of {}	Carpetas de {}
+Where each console's games are. With one console chosen above, its folders are over its games.	Dónde están los juegos de cada consola. Si eliges una consola arriba, sus carpetas salen sobre sus juegos.
