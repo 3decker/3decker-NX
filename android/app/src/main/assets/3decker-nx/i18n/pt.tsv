@@ -5389,7 +5389,7 @@ This state is of another game whose file has the same name. It may not load, or 
 Another version of the emulator made this state. It may not load, or the game may fail afterwards.	Este estado foi feito com outra versão do emulador. Pode não carregar, ou o jogo pode falhar depois.
 Load anyway	Carregar mesmo assim
 There is not enough free space to save the state.	Não há espaço livre suficiente para salvar o estado.
-You left this game on {}. Do you want to go on from that moment?	Você saiu deste jogo em {}. Quer continuar daquele momento?
+Do you want to go on from where you left it ({})?	Quer continuar de onde parou ({})?
 The game's save has changed since then, and going on from there may bring back the older one. The save it has now stays in Restore an earlier save, on the game's page.	O salvamento do jogo mudou desde então, e continuar dali pode trazer de volta o mais antigo. O que ele tem agora fica em Voltar a um salvamento anterior, na página do jogo.
 Continue where you left off	Continuar de onde você parou
 Start normally	Iniciar normalmente

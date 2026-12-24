@@ -254,7 +254,7 @@ final class RetroPlay {
             p.setLayoutParams(lp);
             box.group(p);
         }
-        box.text(Lang.format(a, "You left this game on {}. Do you want to go on from that moment?", when(i.time)));
+        box.text(Lang.format(a, "Do you want to go on from where you left it ({})?", when(i.time)));
         if (saveChanged) box.note(Lang.any(a, "The game's save has changed since then, and going on from there may bring back the older one. The save it has now stays in Restore an earlier save, on the game's page."));
         new Sheet(a).setTitle(title).setView(box)
                 .setPositiveButton(Lang.any(a, "Continue where you left off"), (d, w) -> yes[0] = true)
