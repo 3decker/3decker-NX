@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	La descarga de la app pesa unos 80 MB menos: las listas de shaders de los juegos van comprimidas de otra forma y quedan iguales en tu teléfono. No hay que preparar ningún juego otra vez.
+pt	O download do app tem cerca de 80 MB a menos: as listas de shaders dos jogos vão comprimidas de outra forma e ficam iguais no seu celular. Não é preciso preparar nenhum jogo de novo.
+en	The app's download is about 80 MB smaller: the games' shader lists are compressed in another way and end up the same on your phone. No game has to be prepared again.
+source	packed_table.py, PackedTable

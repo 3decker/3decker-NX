@@ -1,5 +1,6 @@
 package dev.peanuts.build;
 
+import dev.nxnative.android.PackedTable;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -29,7 +30,7 @@ public final class RuntimeShaderMap {
             for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
                 if (("dm/games/" + titleId + "/game.tsv").equals(e.getName())) profile = true;
                 if (!name.equals(e.getName()) && !kitName.equals(e.getName())) continue;
-                BufferedReader r = new BufferedReader(new InputStreamReader(zip, StandardCharsets.UTF_8));
+                BufferedReader r = new BufferedReader(new InputStreamReader(PackedTable.open(zip, name), StandardCharsets.UTF_8));   // 3DECKER-NX: packed in the APK, plain in a kit
                 for (String line; (line = r.readLine()) != null; ) {
                     if (line.startsWith("#")) continue;
                     String[] cols = line.split("\t");
@@ -209,7 +210,7 @@ public final class RuntimeShaderMap {
                 boolean map = name.equals(base + "shader_map.tsv"), opt = name.equals(base + "shader_optional.tsv"), game = name.equals(base + "game.tsv");
                 if (!map && !opt && !game) continue;
                 if (map) found = true;
-                BufferedReader r = new BufferedReader(new InputStreamReader(zip, StandardCharsets.UTF_8));
+                BufferedReader r = new BufferedReader(new InputStreamReader(map ? PackedTable.open(zip, name) : zip, StandardCharsets.UTF_8));   // 3DECKER-NX: as in runtimeKeys
                 for (String line; (line = r.readLine()) != null; ) {
                     if (game) {
                         String[] c = line.split("\t", 2);

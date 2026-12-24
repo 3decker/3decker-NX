@@ -13,6 +13,9 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / 'android/app/src/main/java/dev/peanuts/build/RuntimeShaderMap.java'
+PACKED = REPO / 'android/app/src/main/java/dev/nxnative/android/PackedTable.java'   # 3DECKER-NX
+_sys.path.append(str(REPO / 'tools/pc-prep'))
+import packed_table  # noqa: E402
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -42,13 +45,20 @@ public final class RuntimeShaderMapTest {
     }
 }
 ''', encoding='utf-8', newline='')
-        javarun.run(['javac', '-d', str(cls.root), str(SRC), str(runner)], check=True)
+        javarun.run(['javac', '-d', str(cls.root), str(SRC), str(PACKED), str(runner)], check=True)
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def detect(self, entries, title, library=None, static=False, builds=None):
+        """The answer for the plain tables (a kit) and for the packed ones (3DECKER-NX: the APK's tools.zip), which must be one"""
+        plain = self.detect_zip(entries, title, library, static, builds)
+        entries = {n: packed_table.pack(t.encode('utf-8')) if n.endswith('/shader_map.tsv') else t for n, t in entries.items()}
+        self.assertEqual(self.detect_zip(entries, title, library, static, builds), plain, 'with the map packed')
+        return plain
+
+    def detect_zip(self, entries, title, library, static, builds):
         archive = self.root / 'tools.zip'
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
             for name, text in entries.items():

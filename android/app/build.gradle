@@ -988,14 +988,21 @@ if (nxPackEngine == 'native') {
         dependsOn pyZip, toolsZip
         def zips = nxPack.map { it.dir('zips') }
         def out = nxPack.map { it.dir('assets/pack') }
-        inputs.files(pyZip, toolsZip)
+        def packer = new File(repo, 'tools/pc-prep/packed_table.py')   // 3DECKER-NX: the profiles' shader maps go into the APK packed (PackedTable.java makes them again)
+        inputs.files(pyZip, toolsZip, packer)
         outputs.dir out
         doLast {
             def o = out.get().asFile
             project.delete(o); o.mkdirs()
+            // 3DECKER-NX: the script unpacks each table again and compares it before it writes it, and reads the written zip back: any difference stops the build
+            def packed = zips.get().file('tools-packed.zip').asFile
+            def p = new ProcessBuilder('python3', '-X', 'utf8', '-I', packer.path, 'zip', zips.get().file('tools.zip').asFile.path, packed.path).redirectErrorStream(true).start()
+            def said = p.inputStream.text.trim()
+            if (p.waitFor() != 0) throw new GradleException("tools.zip: its shader maps were not packed:\n$said")
+            logger.lifecycle(said)
             def md = java.security.MessageDigest.getInstance('SHA-256')
             ['python.zip', 'tools.zip'].each { n ->
-                def f = zips.get().file(n).asFile
+                def f = n == 'tools.zip' ? packed : zips.get().file(n).asFile
                 md.update(n.bytes); md.update(f.bytes)
                 java.nio.file.Files.copy(f.toPath(), new File(o, n).toPath())
             }
