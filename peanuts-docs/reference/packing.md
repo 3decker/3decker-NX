@@ -122,6 +122,11 @@
 - **Fix:** the links are made in internal app storage, `<files>/aoc/<title ID>` (`getFilesDir()`, `/data/user/0/<app>/files`), where symbolic links work; their targets stay where they are (the dump on shared storage, which the game's process already reads for its RomFS; `fd:<n>/<name>` for a `.nup` used where it is, which `aoc_dir` reads with `readlink`). The old external folder is removed. `Pack.makeAocLinks` makes them and returns a line for each link it cannot make; the run log has `[nxlaunch] DLC: <n> links in DM_AOC_DIR <dir> [<names>]` and a `[RED] [nxlaunch] DLC: cannot link …: <errno>` line for each failure. Test: `NupJvmTest` `aocLinkDir` (`test_nup.py`).
 - **Found on:** [Donkey Kong Bananza](../../dm/games/040074A01BF12000/README.md#found-on-this-game): every one of 377 phone logs reported 0 add-on contents, and a player's report (Lenovo Legion Y700 Gen 5, Android 16, v0.2.0). Applies to every game.
 
+### The files a crashed game read last (`[dm] file read:`)
+
+- `[dm] file read: xN is in <file> …` names a game file the register points into (one of the last 32 reads of 4 KiB and more, `dm/host/fs_reads.h`), whether the file on the phone still matches the SHA-256 its `.nup` keeps, and whether the read's first bytes are still in memory. `DAMAGED` (with its `[RED]` line): import again. Whole and `as read`: the data is what the import wrote, look at the game's use of it. Whole and `CHANGED since the read`: something wrote over the buffer (or the game did, a file relocated in place). A file read straight from a dump is not checked.
+- **Check:** `dm/host/tests/t_fs_reads.c`; `dm/tools/tests/test_log_digest.py` for the message the player sees. Not seen in a phone's log yet.
+
 ### A DLC that cannot be read stops a .nup game at boot (Android)
 
 - **Symptom:** a game played from a `.nup` stops right after boot, since v0.2.2: `FATAL the game files <file>.nup:aoc/1 (<mount>:) cannot be used as a NUP package (the log line above says why)`, after `[RED] fs NUP …:aoc/1: no package aoc/1 with a RomFS`. `aoc/<index>` is the host's own selector for an add-on mount (`nup_image.h`), not a name from `pack.tsv`. The player may have no DLC at all; v0.2.1 and earlier started the same game.
