@@ -6330,6 +6330,7 @@ def write_outputs(t, pkg, mapout, factsout, pairsout, psopairsout):
     print(t['summary'] + (f'; variation pairs {t["npairs"]}' if pairsout else ''))
 
 if __name__ == '__main__':
-    import nso
-    try: main()
+    import nso, split_mem
+    try:
+        with split_mem.Watch(): main()   # 3DECKER-NX (report #724): the phone's memory lines in split.log
     except nso.Error as e: red(str(e))   # a damaged code module

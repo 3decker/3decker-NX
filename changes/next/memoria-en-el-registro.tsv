@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	724
+es	Si Android cierra «Buscando los shaders» por falta de memoria, el reporte ahora dice cuánta usaba la preparación y cuánta quedaba libre en el teléfono. Solo lleva números. Falta probarlo en un teléfono.
+pt	Se o Android fechar «Procurando os shaders» por falta de memória, o relatório agora diz quanta a preparação usava e quanta restava livre no celular. Só leva números. Falta testar em um celular.
+en	If Android closes «Finding the shaders» for low memory, the report now says how much the preparation was using and how much the phone had free. It carries numbers only. Not tested on a phone yet.
+source	split_mem.py; shader_split.py; test_split_mem.py

@@ -107,6 +107,16 @@ public final class FeedbackJvmTest {
             String cr = Feedback.logExcerpt(crashed), al = Feedback.logExcerpt(own, 9000);
             System.out.println("stepcrash\t" + cr.contains("AssertionError: ('0x1f00', '0x1f04')") + " " + al.startsWith("… (the end of logs/rewrite.log") + " "
                     + al.contains("AssertionError: ('0x1f00', '0x1f04')") + " " + !al.contains("/data/") + " " + (al.length() <= 9000));
+            // report #724: a split Android closed for low memory carries split_mem.py's lines: progress is said at most twice a second, a memory line every 15 s
+            java.io.File killed = new java.io.File(bl, "0100BF500207C004.log"), sp = new java.io.File(logs, "split.log");
+            java.nio.file.Files.write(killed.toPath(), run.replace("the job failed at rewrite", "the packer's process ended at split and the job has not changed").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String mem = "memory: build 412 MB, peak 455, swap 120; helpers 2: 300 MB, swap 5; phone 5392 MB available, swap 2104 free; pressure some 0.12 full 0.00";
+            StringBuilder sl = new StringBuilder();
+            for (int i = 0; i < 95; i++) { if (i % 30 == 0) sl.append(mem.replace("412", "" + (412 + i))).append('\n'); sl.append("progress: ").append(i).append("/2000\n"); }
+            java.nio.file.Files.write(sp.toPath(), sl.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String km = Feedback.logExcerpt(killed);
+            System.out.println("stepmem\t" + km.contains(mem.replace("412", "502")) + " " + km.contains(mem.replace("412", "472")) + " " + km.contains("progress: 94/2000"));
+            sp.delete();
             // report #526: a build the player paused at a step that looked hung
             java.nio.file.Files.write(crashed.toPath(), run.replace("the job failed at rewrite", "the job paused at rewrite (user)").getBytes(java.nio.charset.StandardCharsets.UTF_8));
             System.out.println("steppaused\t" + Feedback.logExcerpt(crashed).contains("AssertionError: ('0x1f00', '0x1f04')"));
