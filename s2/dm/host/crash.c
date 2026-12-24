@@ -197,6 +197,34 @@ static void crash_gate(int sig) {
     for (;;) pause();
 }
 #if PLAT_ANDROID
+// 3DECKER-NX: the text a register points at, as one line: a game that stops itself (an assertion, its heap check) ends in a BRK / UDF, and the message it had just written is often still in a
+// register, while the words below show only its first 48 bytes in hex (LEGO Star Wars: The Skywalker Saga: "Memory corruption detected in BlockFree[..."). For the signals of such
+// a stop only; at most 3 texts of 200 characters, printable ASCII, and only one that reads like such a message: a register may as well point at a player's name or at what they
+// typed, and these logs are attached to public reports
+static int crash_text_says(const char *t) {
+    static const char *const k[] = {"assert", "abort", "corrupt", "detected", "fail", "error", "invalid", "fatal", "panic", "exception", "overflow", "out of memory", ".cpp", ".hpp", ".c:", ".h:"};
+    for (size_t i = 0; i < sizeof k / sizeof *k; i++) if (strcasestr(t, k[i])) return 1;
+    return 0;
+}
+static void crash_texts(const ucontext_t *uc) {
+    uint64_t seen[3]; int n = 0;
+    for (int i = 0; i < 29 && n < 3; i++) {
+        uint64_t a = PLAT_UC_X(uc, i); char t[201]; int len = 0, dup = 0;
+        if (a < 0x100000000ull) continue;
+        for (int k = 0; k < n; k++) dup |= seen[k] == a;
+        if (dup) continue;
+        while (len < 200) {   // 8 bytes at a time: a text may end just before unmapped memory
+            char w[8]; int k = 0;
+            if (plat_mem_read(a + (uint64_t)len, w, sizeof w)) break;
+            while (k < 8 && w[k] >= 0x20 && w[k] < 0x7f) t[len++] = w[k++];
+            if (k < 8) break;
+        }
+        t[len] = 0;
+        if (len < 16 || !crash_text_says(t)) continue;
+        seen[n++] = a;
+        fprintf(stderr, "[dm] x%d text: \"%s\"\n", i, t);
+    }
+}
 static struct sigaction crash_prev[NSIG];   // the handlers before ours (crash_install), for the tombstone
 #endif
 // Whether this CPU has pointer authentication (FEAT_PAuth). The emulation below and loader.c's return rewrite are only for CPUs without it: where it exists,
@@ -335,6 +363,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
     for (int i = 0; i < 29; i++) fprintf(stderr, "x%d=%#llx%s", i, (unsigned long long)PLAT_UC_X(uc, i), i % 6 == 5 ? "\n" : " ");
     fprintf(stderr, "\n");
     crash_fault_where(sig, si, fault_esr, fault_report_ns);
+    if (sig == SIGILL || sig == SIGTRAP || sig == SIGABRT) crash_texts(uc);
     // What the registers point at: the first six words of each readable target (read with vm_read_overwrite, which fails instead of faulting); a word inside a module prints as a module offset, so an object's vtable names its class
     for (int i = 0; i < 29; i++) {
         uint64_t a = PLAT_UC_X(uc, i), w[6];

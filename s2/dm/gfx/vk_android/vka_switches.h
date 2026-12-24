@@ -90,6 +90,7 @@
     X(DM_VK_CRASH_TRACE,         0, restart, sync, "", 0, "1: tracks GPU completion of guest render passes and compute dispatches. On a hang, reports the last observed...") \
     X(DM_VK_CRUMBS,              VKS_AT_USE, restart, sync, "", 0, "=<level>: GPU breadcrumbs: the GPU writes a number into host memory at each part's start and end of a...") \
     X(DM_VK_CS_ASYNC,            1, live, pso, "", 0, "0: the frame waits for a compute pipeline a dispatch needs; 1 a compute pipeline the map lacks is made on the...") \
+    X(DM_VK_CS_KEEP,             1, live, pso, "", 0, "0: a dispatch of a single invocation that writes a buffer may be skipped too while its pipeline is made") \
     X(DM_VK_CS_SHARED_OVER,      0, live, shader, "", 0, "1: makes compute programs whose shared memory exceeds the device's maxComputeSharedMemorySize anyway (by...") \
     X(DM_VK_CS_UNF_SKIP,         V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY, live, pso, "", 0, "0 / 1: a compute shader whose compile ended an earlier process on this driver is not compiled in play (cache only, else its dispatches skipped)") \
     X(DM_VK_CS_WAIT_MS,          150, live, pso, "", 0, "=<ms>: how long a dispatch waits for a compute pipeline that neither the map nor the pipeline cache has...") \
@@ -466,6 +467,7 @@
     X(DM_VK_ROWS,                1, live, tex, "", 0, "0: a tracked linear 2D texture whose storage the CPU wrote is re-uploaded whole instead of only the rows...") \
     X(DM_VK_RP_AREA,             1, live, draw, "", 0, "0: a pass that loads attachments of at least 16M pixels (Splatoon Raiders' 6400x6400 ink map) and draws...") \
     X(DM_VK_RP_SHARED,           0, restart, draw, "", 0, "1: with classic render passes (DM_VK_CLASSIC_RP), graphics pipelines are made against the same VkRenderPass...") \
+    X(DM_VK_RT_DUP,              1, live, draw, "", 0, "0: a colour view bound at two slots of a pass is attached at both, as before") \
     X(DM_VK_RT_LOG,              VKS_AT_USE, live, draw, "", 0, "=<w>x<h>: every render pass of that size logs its begin (rt log pass: targets, load ops, clear values, late...") \
     X(DM_VK_RT_LOG_LINES,        400, live, draw, "", 0, "=<n>: with DM_VK_RT_LOG, the most lines in a run (default 400; only logged lines count, so raising it later...") \
     X(DM_VK_SAMP_FILTER,         1, restart, tex, "", 0, "1: select direct samplers by the bound view format and size the sampler cache to the device limit") \

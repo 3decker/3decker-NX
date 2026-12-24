@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Juegos de Switch 2: en el primer arranque, los cálculos cortos que preparan contadores ya no se saltan mientras se prepara su sombreador, para que el juego no lea datos viejos. Todavía no se ha probado en un teléfono.
+pt	Jogos de Switch 2: na primeira abertura, os cálculos curtos que preparam contadores não são mais pulados enquanto o shader é preparado, para que o jogo não leia dados velhos. Ainda não foi testado em um telefone.
+en	Switch 2 games: on the first start, the short computations that set up counters are no longer skipped while their shader is being prepared, so the game does not read old data. Not tried on a phone yet.
+source	port of 04bbd56c8 / 52451cf86 to s2 (DM_VK_CS_KEEP; upstream #3098, #3564, #3822, Filip722)

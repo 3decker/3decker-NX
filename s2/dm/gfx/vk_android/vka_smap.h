@@ -4,7 +4,7 @@
 // into a tombstone counted too, a delete never took one off), so the table doubled with the serials ever registered and map_del_im's scan of it grew with the session.
 // Now: a probe runs past tombstones to the key or an empty slot; a new key goes into the first tombstone seen only after the chain proved it absent; live entries and tombstones
 // are counted apart; the table is made again at the same size when tombstones filled it, and grows only when live entries need it.
-// The includer defines VKA_SMAP_IM as the image type (with a uint32_t smap_n field, zero at first: its entries in the map). Not thread-safe: the includer's lock (g_tmu). Tested by dm/host/tests/t_android_smap.c
+// The includer defines VKA_SMAP_IM as the image type (with a uint32_t smap_n field, zero at first: its entries in the map, and a uint64_t serial, the one it was made for). Not thread-safe: the includer's lock (g_tmu). Tested by dm/host/tests/t_android_smap.c
 #ifndef VKA_SMAP_H
 #define VKA_SMAP_H
 #include <stddef.h>
@@ -65,7 +65,15 @@ static inline void vksm_del_scoped(vksm *m, vksm_epochs epochs, uint64_t serial)
 // The image counts its entries (smap_n, a field of VKA_SMAP_IM kept by put and del; an image is in one map with a non-NULL entry), so an image with none costs nothing
 // and the scan ends at its last entry. Before, every image let go scanned the whole table under the includer's lock: a game streaming terrain textures (a fork,
 // AYN Thor, a 30 s profile) spent 3.2 s of CPU here in nvnTextureFinalize on the game's threads while the replay thread waited 5.5 s for the lock (stalls of 50-140 ms)
+// 3DECKER-NX: im's one entry, when it has a single one and that one is under its own serial: found by the serial, without the scan (dm/gfx/vk_android 7e0ecd1a8)
+static smap_ent *vksm_single(const vksm *m, const VKA_SMAP_IM *im) {
+    if (im->smap_n != 1 || !im->serial) return NULL;
+    smap_ent *e = vksm_get(m, im->serial);
+    return e && e->im == im ? e : NULL;
+}
 static int vksm_del_im(vksm *m, VKA_SMAP_IM *im) {
+    smap_ent *only = vksm_single(m, im);
+    if (only) { vksm_del_ent(m, only); return 1; }
     int n = 0; uint32_t want = im->smap_n;
     for (size_t i = 0; n < (int)want && i < m->cap; i++) if (m->e[i].serial && m->e[i].serial != VKSM_TOMB && m->e[i].im == im) { vksm_del_ent(m, &m->e[i]); n++; }
     return n;

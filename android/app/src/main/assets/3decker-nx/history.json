@@ -2435,6 +2435,23 @@
    "area": "app"
   },
   {
+   "id": "1.8.0-switch2-texturas-largas-partidas",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: quitar una textura de la memoria cuesta menos en partidas largas (por ejemplo, en Mario Kart World). Todavía no se ha medido en un teléfono.",
+    "pt": "Jogos de Switch 2: tirar uma textura da memória custa menos em partidas longas (por exemplo, em Mario Kart World). Ainda não foi medido em um telefone.",
+    "en": "Switch 2 games: removing a texture from memory costs less in long sessions (for example, in Mario Kart World). Not measured on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-switch2-preparar-trabajos",
    "version": "1.8.0",
    "date": "-",
@@ -2475,6 +2492,23 @@
    ]
   },
   {
+   "id": "1.8.0-switch2-informe-de-cierre",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: el informe de un cierre ahora guarda el mensaje del propio juego y el sombreador que se estaba preparando. Todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: o relatório de um fechamento agora guarda a mensagem do próprio jogo e o shader que estava sendo preparado. Ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: the report of a crash now keeps the game's own message and the shader that was being prepared. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-switch2-imagenes-y-pasadas",
    "version": "1.8.0",
    "date": "-",
@@ -2505,6 +2539,40 @@
     "es": "Juegos de Switch 2: despertar un hilo del juego cuesta lo mismo aunque haya muchos esperando. Todavía no se ha probado en un teléfono.",
     "pt": "Jogos de Switch 2: acordar uma thread do jogo custa o mesmo ainda que haja muitas esperando. Ainda não foi testado em um telefone.",
     "en": "Switch 2 games: waking one of the game's threads costs the same however many are waiting. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.0-switch2-destino-repetido",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: cuando un juego dibuja con la misma imagen puesta en dos sitios a la vez, el dibujo ya no debería perderse. Todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: quando um jogo desenha com a mesma imagem colocada em dois lugares ao mesmo tempo, o desenho não deve mais se perder. Ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: when a game draws with the same picture bound in two places at once, the drawing should no longer be lost. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.0-switch2-contadores-primer-arranque",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: en el primer arranque, los cálculos cortos que preparan contadores ya no se saltan mientras se prepara su sombreador, para que el juego no lea datos viejos. Todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: na primeira abertura, os cálculos curtos que preparam contadores não são mais pulados enquanto o shader é preparado, para que o jogo não leia dados velhos. Ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: on the first start, the short computations that set up counters are no longer skipped while their shader is being prepared, so the game does not read old data. Not tried on a phone yet."
    },
    "area": "app"
   },

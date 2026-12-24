@@ -2123,8 +2123,10 @@ static void redirty_id(int id) {   // texture ID id written again at this submis
 }
 static unsigned redirty_ids(vka_img *im) {   // the texture IDs registered with im's texture, written again at this submission (caller holds g_tmu)
     unsigned nid = 0;
+    if (!im->smap_n) return 0;   // (no serial maps to it: no ID can)
+    uint64_t only = vksm_single(&g_smap, im) ? im->serial : 0;   // 3DECKER-NX: one serial, compared below instead of looked up for every ID
     for (int id = 1; id < g_ntreg; id++) {
-        if (!g_treg[id].t.serial) continue;
+        if (!g_treg[id].t.serial || (only && g_treg[id].t.serial != only)) continue;
         smap_ent *e = map_get(g_treg[id].t.serial);
         if (!e || e->im != im) continue;
         redirty_id(id);
