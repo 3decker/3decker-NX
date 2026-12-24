@@ -58,13 +58,13 @@ final class ShareApp {
         if (thanks) {   // after 1 or 2 stars the help comes first, then the same offer as for everybody
             box.text(t(a, stars > 2 ? "Your opinion was sent. We read them all to decide what to improve."
                     : "Your opinion was sent. If a game gave you trouble, open its page and tap Report this game: that report brings what we need to fix it. For anything else, ask the developer."));
-            if (stars <= 2) box.group(Ui.button(a, t(a, "Ask the developer"), Ui.Kind.TONAL, v -> { close(); AskDevForm.open(a); }));
+            if (stars <= 2) box.group(button(a, t(a, "Ask the developer"), Ui.Kind.TONAL, v -> { close(); AskDevForm.open(a); }));
         }
         if (offer) {
             box.text(t(a, "Do you know someone who would like it? Pass them the link."));
-            box.group(Ui.button(a, t(a, "Share"), thanks && stars <= 2 ? Ui.Kind.TONAL : Ui.Kind.PRIMARY, v -> { count(ShareLink.SHARE); close(); share(a); }));
-            box.group(Ui.button(a, t(a, "Copy link"), Ui.Kind.TONAL, v -> { count(ShareLink.COPY); copy(a); }));
-            box.group(Ui.button(a, t(a, "Show QR"), Ui.Kind.TONAL, v -> { count(ShareLink.QR); close(); show(a, CODE, 0); }));
+            box.group(button(a, t(a, "Share"), thanks && stars <= 2 ? Ui.Kind.TONAL : Ui.Kind.PRIMARY, v -> { count(ShareLink.SHARE); close(); share(a); }));
+            box.group(button(a, t(a, "Copy link"), Ui.Kind.TONAL, v -> { count(ShareLink.COPY); copy(a); }));
+            box.group(button(a, t(a, "Show QR"), Ui.Kind.TONAL, v -> { count(ShareLink.QR); close(); show(a, CODE, 0); }));
             box.note(t(a, "The page helps your friend pick the right version. We only count how many times the link is shared and opened, not who does it."));
         }
         s.setTitle(t(a, thanks ? "Thank you!" : "Share 3decker-NX")).setView(box);
@@ -72,6 +72,13 @@ final class ShareApp {
         else if (thanks) s.setNegativeButton("Not now", (d, w) -> Prefs.of(a).edit().putLong(NOT_NOW, System.currentTimeMillis()).apply());
         else s.setNegativeButton("Close", null);
         return s;
+    }
+
+    /** Ui.button with its words over as many lines as a large font needs */
+    private static Button button(MainActivity a, String s, Ui.Kind k, android.view.View.OnClickListener l) {
+        Button b = Ui.button(a, s, k, l);
+        b.setSingleLine(false);
+        return b;
     }
 
     private static void close() { AlertDialog d = shown; shown = null; if (d != null && d.isShowing()) d.dismiss(); }

@@ -13,8 +13,8 @@ import android.widget.Toast;
 
 /**
  * 3DECKER-NX: "How is 3decker-NX going for you?" on Home, after an update of the app and then once a week (Opinion.due), and always from Settings › Help › Give us your
- * opinion. It waits a moment and shows only over a Home with nothing else on it: never over a game or beside another window. What was typed stays when a fold makes the
- * screen anew and when it could not be sent.
+ * opinion. It waits a moment and shows only over a Home with nothing else on it: never over a game or beside another window; when Home is not free then, it tries again as
+ * soon as it is (again). What was typed stays when a fold makes the screen anew and when it could not be sent. The log ("opinion window not shown: ...") says why it waits.
  */
 final class OpinionForm {
     private OpinionForm() {}
@@ -23,33 +23,69 @@ final class OpinionForm {
     private static final String OFF = "opinion_off", VERSION = "opinion_version", AT = "opinion_at";
     private static final long WAIT_MS = 1500;
 
-    /** The form that shows, and what it holds */
-    private static final class Form { MainActivity a; boolean asked; int stars; String text = "", recommend = ""; }
+    /** The form that shows, and what it holds; failed: "Could not send it" shows in its place, with that code */
+    private static final class Form { MainActivity a; boolean asked; int stars, failed; String text = "", recommend = ""; }
     private static Form form;
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static Runnable waiting;
+    private static boolean pending;   // it is time and Home was not free yet
     private static java.lang.ref.WeakReference<MainActivity> home = new java.lang.ref.WeakReference<>(null);
 
     private static String t(android.content.Context c, String en) { return dev.peanuts.ui.Lang.any(c, en); }
 
     /** Home shows and nothing else was offered: asks in a moment, if it is time and Home still has the screen to itself */
     static void later(MainActivity a) {
-        if (URL.isEmpty() || !dev.peanuts.PeanutsPrefs.setupDone(a) || form != null || !due(a)) return;
-        if (waiting != null) MAIN.removeCallbacks(waiting);
+        stop();
+        if (form != null) return;
+        String no = URL.isEmpty() ? "this build has no address to send it to" : !dev.peanuts.PeanutsPrefs.setupDone(a) ? "the setup is not done" : notDue(a);
+        if (no != null) { say(no); return; }
+        pending = true;
         MAIN.postDelayed(waiting = () -> {
             waiting = null;
-            if (form == null && a.resumed && !a.isFinishing() && !a.isDestroyed() && a.onHome() && a.hasWindowFocus() && !dev.peanuts.Installer.gameRunning(a) && due(a)) show(a, new Form(), true);
+            if (form != null) return;
+            String busy = busy(a);
+            if (busy != null) { say(busy + "; it waits for Home"); return; }
+            pending = false;
+            String late = notDue(a);   // answered from Settings meanwhile
+            if (late != null) { say(late); return; }
+            show(a, new Form(), true);
         }, WAIT_MS);
     }
 
-    private static boolean due(MainActivity a) {
+    /** Home may be free now (its window got the focus, Settings, a game's page or the tour closed): the wait starts again if the window is still owed */
+    static void again(MainActivity a) { if (pending && a.resumed) later(a); }
+
+    /** Home offered something else this time: the next time it shows */
+    static void notNow() { stop(); say("Home offered another window this time"); }
+
+    private static void stop() {
+        pending = false;
+        if (waiting != null) MAIN.removeCallbacks(waiting);
+        waiting = null;
+    }
+
+    /** What keeps Home from showing it, for the log; null: nothing */
+    private static String busy(MainActivity a) {
+        if (!a.resumed || a.isFinishing() || a.isDestroyed()) return "Home is not in front";
+        if (!a.onHome() || a.advancedOpen) return "another page is open";
+        if (HomeTour.shows(a)) return "the Home tour is open";
+        if (!a.hasWindowFocus()) return "another window has the focus";
+        return dev.peanuts.Installer.gameRunning(a) ? "a game runs" : null;
+    }
+
+    private static void say(String why) {
+        android.util.Log.i("nxnative", "opinion window not shown: " + why);
+    }
+
+    /** Why it is not time (Opinion.notDue); null: it is */
+    private static String notDue(MainActivity a) {
         android.content.SharedPreferences p = Prefs.of(a);
         long installed = 0, updated = 0;
         try {
             android.content.pm.PackageInfo i = a.getPackageManager().getPackageInfo(a.getPackageName(), 0);
             installed = i.firstInstallTime; updated = i.lastUpdateTime;
-        } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
-        return Opinion.due(p.getBoolean(OFF, false), BuildConfig.VERSION_NAME, p.getString(VERSION, null), p.getLong(AT, 0), installed, updated, System.currentTimeMillis());
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) { return "the installation's dates cannot be read"; }
+        return Opinion.notDue(p.getBoolean(OFF, false), BuildConfig.VERSION_NAME, p.getString(VERSION, null), p.getLong(AT, 0), installed, updated, System.currentTimeMillis());
     }
 
     /** From Settings, whenever the player wants */
@@ -65,7 +101,8 @@ final class OpinionForm {
         Form f = form;
         if (f == null || f.a == a) return;
         form = null;
-        if (f.a.isChangingConfigurations()) show(a, f, f.asked);
+        if (!f.a.isChangingConfigurations()) return;
+        if (f.failed != 0) notSent(a, f, f.failed); else show(a, f, f.asked);
     }
 
     private static void asked(MainActivity a) {
@@ -85,6 +122,7 @@ final class OpinionForm {
     private static void show(MainActivity a, Form f, boolean asked) {
         f.a = a;
         f.asked = asked;
+        f.failed = 0;
         form = f;
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text(t(a, "Tap the stars. It helps us know what to improve."));
@@ -127,7 +165,7 @@ final class OpinionForm {
         for (int i = 0; i < 5; i++) {
             int n = i + 1;
             stars[i] = Ui.button(a, "☆", Ui.Kind.QUIET, v -> { f.stars = n; paint.run(); });
-            stars[i].setTextSize(30);
+            stars[i].setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 30);   // a picture, not text: at a large font size a star was wider than its fifth of the row and showed as "…"
             stars[i].setPadding(0, 0, 0, 0);
             stars[i].setMinWidth(0);
             stars[i].setMinimumWidth(0);
@@ -135,10 +173,14 @@ final class OpinionForm {
             row.addView(stars[i], new LinearLayout.LayoutParams(0, Ui.dp(a, 56), 1));
         }
         box.group(row);
+        boolean large = a.getResources().getConfiguration().fontScale > 1.3f;   // the three answers one under the other
+        friend.setOrientation(large ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         for (int i = 0; i < 3; i++) {
             String is = Opinion.RECOMMEND[i];
             would[i] = Ui.button(a, "", Ui.Kind.QUIET, v -> { f.recommend = is.equals(f.recommend) ? "" : is; paint.run(); });   // the same one again: no answer
-            friend.addView(would[i], new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            would[i].setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0);   // room for "✓ Tal vez" on a narrow phone
+            friend.addView(would[i], large ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         }
         box.group(dev.peanuts.ui.Sheet.heading(a, t(a, "Would you recommend it to a friend? (optional)")));
         box.under(friend);
@@ -160,6 +202,7 @@ final class OpinionForm {
             asked(a);
         });
         AlertDialog dialog = sh.show();
+        dialog.setCanceledOnTouchOutside(false);   // a tap meant for Home as it opened closed it unseen, for a week; Back, B and its buttons close it
         send[0] = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
         paint.run();
     }
@@ -197,6 +240,7 @@ final class OpinionForm {
     private static void done(MainActivity from, Form f, int got) {
         MainActivity now = home.get(), a = (from.isFinishing() || from.isDestroyed()) && now != null && now.resumed ? now : from;   // a fold while it was sent: on the new screen
         if (a.isFinishing() || a.isDestroyed()) {   // the screen was made anew meanwhile: said in a line, on whichever shows
+            if (got != 200 && form == null) { f.a = from; f.failed = got; form = f; }   // what was typed, back when Home shows (resume)
             Toast.makeText(a.getApplicationContext(), t(a, got == 200 ? "Your opinion was sent. Thank you!" : "Could not send it"), Toast.LENGTH_LONG).show();
             return;
         }
@@ -204,9 +248,18 @@ final class OpinionForm {
             ShareApp.thanks(a, f.stars);
             return;
         }
+        notSent(a, f, got);
+    }
+
+    private static void notSent(MainActivity a, Form f, int got) {
+        f.a = a;
+        f.failed = got;
+        form = f;
         new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
                 .setMessage(t(a, got == 429 ? "Too many opinions today. Try again tomorrow from Settings, Help." : "Check the internet connection and try again."))
                 .setPositiveButton(t(a, "Back to my opinion"), (d, w) -> show(a, f, false))
-                .setNegativeButton("Close", null).show();
+                .setNegativeButton("Close", null)
+                .setOnDismissListener(d -> { if (form == f && f.a == a && f.failed != 0 && !a.isChangingConfigurations()) form = null; })   // a fold: resume shows it again
+                .show().setCanceledOnTouchOutside(false);
     }
 }

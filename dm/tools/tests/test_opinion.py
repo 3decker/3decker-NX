@@ -37,6 +37,10 @@ class OnTheJvm(unittest.TestCase):
         for k, want in {'new installation': 'false', 'new installation, a week later': 'true', 'updated to the first version that asks': 'true', 'asked, same version': 'false',
                         'asked, a week later': 'true', 'asked, then updated': 'true', 'off': 'false', 'clock a little back': 'false', 'clock was far ahead': 'true'}.items():
             self.assertEqual(self.out[k], want, k)
+            self.assertEqual(self.out['why ' + k] == 'null', want == 'true', k)   # the log has a reason exactly when it is not time
+        self.assertEqual(self.out['why asked, same version'], 'already shown in this version (1.8.0) 144 h ago')
+        self.assertEqual(self.out['why new installation'], 'new installation, 24 h ago')
+        self.assertEqual(self.out['why off'], "Don't ask again was picked")
 
     def test_what_goes(self):
         self.assertRegex(self.out['body'], r'^\{"kind":"opinion","stars":4,"text":"\\"Bien\\" ver <path>","app":"3decker-NX 1\.8\.0 standard","device":"P X","gpu":"Adreno 750","android":"16 \(SDK 36\)","lang":"es"\}$')
@@ -60,14 +64,26 @@ class Source(unittest.TestCase):
     main = (J / 'MainActivity.java').read_text(encoding='utf-8')
 
     def test_only_a_home_with_nothing_else(self):
-        self.assertIn('!SamsungTips.offer(this)) OpinionForm.later(this);', self.main)   # after every other window Home may offer
-        later = self.form[self.form.index('static void later('):self.form.index('private static boolean due(')]
-        for w in ('setupDone(a)', 'a.resumed', 'a.onHome()', 'a.hasWindowFocus()', '!dev.peanuts.Installer.gameRunning(a)'):
+        self.assertIn('!SamsungTips.offer(this)) OpinionForm.later(this); else OpinionForm.notNow();', self.main)   # after every other window Home may offer
+        later = self.form[self.form.index('static void later('):self.form.index('private static void say(')]
+        for w in ('setupDone(a)', 'a.resumed', 'a.onHome()', 'a.advancedOpen', 'HomeTour.shows(a)', 'a.hasWindowFocus()', 'dev.peanuts.Installer.gameRunning(a)'):
             self.assertIn(w, later)
+
+    def test_tries_again_when_home_is_free(self):
+        self.assertIn('if (focus) OpinionForm.again(this);', self.main)   # a slow start, another window closed
+        self.assertIn('{ Ondevice.resume(this); OpinionForm.again(this); }', self.main)   # back from Settings or a game's page
+        self.assertIn('if (HomeTour.back()) { OpinionForm.again(this); return; }', self.main)
+        self.assertIn('OpinionForm.again((MainActivity) a)', (J / 'HomeTour.java').read_text(encoding='utf-8'))
+        self.assertIn('if (pending && a.resumed) later(a);', self.form)
+        self.assertIn('"opinion window not shown: "', self.form)
+
+    def test_not_closed_unseen(self):
+        self.assertEqual(self.form.count('setCanceledOnTouchOutside(false)'), 2)   # the form, and Could not send it
 
     def test_kept_across_a_fold(self):
         self.assertIn('OpinionForm.resume(this);', self.main)
-        self.assertIn('if (f.a.isChangingConfigurations()) show(a, f, f.asked);', self.form)
+        self.assertIn('if (!f.a.isChangingConfigurations()) return;', self.form)
+        self.assertIn('if (f.failed != 0) notSent(a, f, f.failed); else show(a, f, f.asked);', self.form)
 
     def test_always_in_settings(self):
         self.assertIn('"Give us your opinion", v -> OpinionForm.open(this)', self.main)

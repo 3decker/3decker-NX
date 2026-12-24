@@ -3,7 +3,7 @@ area	ajustes
 kind	nuevo
 status	en prueba
 tier	todas
-es	Nueva ventana para dar tu opinión de la app, con estrellas y un comentario: sale después de actualizar y una vez a la semana, y puedes apagarla. También está en Ajustes, Ayuda.
-pt	Nova janela para dar sua opinião sobre o app, com estrelas e um comentário: aparece depois de atualizar e uma vez por semana, e você pode desligá-la. Também está em Configurações, Ajuda.
-en	A new window to give your opinion of the app, with stars and a comment: it shows after an update and once a week, and you can turn it off. It is also in Settings, Help.
+es	Nueva ventana para dar tu opinión de la app, con estrellas y un comentario: sale después de actualizar y una vez a la semana, cuando no hay otra ventana delante, y puedes apagarla. También está en Ajustes, Ayuda.
+pt	Nova janela para dar sua opinião sobre o app, com estrelas e um comentário: aparece depois de atualizar e uma vez por semana, quando não há outra janela na frente, e você pode desligá-la. Também está em Configurações, Ajuda.
+en	A new window to give your opinion of the app, with stars and a comment: it shows after an update and once a week, when no other window is in front, and you can turn it off. It is also in Settings, Help.
 source	Opinion.java, OpinionForm.java; the Worker's /opinion

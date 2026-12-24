@@ -18,11 +18,18 @@ final class Opinion {
      * new installation)
      */
     static boolean due(boolean off, String version, String askedVersion, long askedAt, long installed, long updated, long now) {
-        if (off) return false;
-        if (askedVersion == null) return updated > installed || now - installed >= EVERY_MS;
-        if (!askedVersion.equals(version)) return true;
-        return now - askedAt >= EVERY_MS || askedAt - now > EVERY_MS;   // the second: the phone's clock was ahead that time
+        return notDue(off, version, askedVersion, askedAt, installed, updated, now) == null;
     }
+
+    /** Why it is not time (due's rule), for the log; null: it is time */
+    static String notDue(boolean off, String version, String askedVersion, long askedAt, long installed, long updated, long now) {
+        if (off) return "Don't ask again was picked";
+        if (askedVersion == null) return updated > installed || now - installed >= EVERY_MS ? null : "new installation, " + hours(now - installed) + " h ago";
+        if (!askedVersion.equals(version)) return null;
+        if (now - askedAt >= EVERY_MS || askedAt - now > EVERY_MS) return null;   // the second: the phone's clock was ahead that time
+        return "already shown in this version (" + version + ") " + hours(now - askedAt) + " h ago";
+    }
+    private static long hours(long ms) { return ms / 3_600_000; }
 
     /** What goes with the stars, one "key: value" a line, as the form shows it */
     static String lines(int stars, String recommend, String app, String device, String gpu, String android, String lang) {
