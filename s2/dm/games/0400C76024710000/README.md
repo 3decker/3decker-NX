@@ -6,7 +6,7 @@ A Switch 2 game: update v196608, SDK 20.5.15 built for the Switch 2 (`Ounce`), N
 
 | Setting | Where | Why |
 |---|---|---|
-| `mem_reserve 0x140000000`, `mem_alias 0x118000000`, `mem_stack 0x10000000`, `app_pool 0x240000000` | [`game.tsv`](game.tsv) | the Switch 2's 9 GB pool; `main` sets a heap. On the Mac the host's own alias default applies: in its first 15 s the game's regions reach alias +38.41 GB, one request of 32 GB among them, so the profile's 4.38 GB alias region (the iPhone layout) is not enough as it is |
+| `mem_reserve 0xA28000000`, `mem_alias 0xA00000000`, `mem_stack 0x10000000`, `app_pool 0x240000000` | [`game.tsv`](game.tsv) | the Switch 2's 9 GB pool; `main` sets a heap. In its first 15 s the game's regions reach alias +38.41 GB, one request of 32 GB among them: see [Address space](#address-space) |
 | `sys_resource 0x1400000` | `game.tsv` | the NPDM declares 20 MB, so virtual address memory is on |
 | `modules main sdk` | `game.tsv` | `main` takes nothing from the two subsdks that the host does not supply |
 | `romfs_marker re_chunk_000.pak`, `zip_store .pak:.metallib` | `game.tsv` | the RomFS is three RE Engine PAKs (12.86 GB) |
@@ -21,6 +21,13 @@ There is no game-specific patch and no rewriter cut. The profile is the NSP scri
 
 - Resolved on chain `ed49d5de5fe9`: pixel shader `c4ac3ca598cea32e` built, but a render pipeline with it ended Apple's compiler service, with each of its three vertex shaders (`02721ccb12f9f810`, `467d5368b677b114`, `7a8f2da68bafd2d3`): `XPC_ERROR_CONNECTION_INTERRUPTED`, a fatal error under `llvm::MCObjectStreamer::emitInstruction`. A jump Apple's GPU compiler cannot encode: the mask of a tested bit 0 is now written without its compare. Checked offline and through the compiler service on its translation (macOS 26.6.2, M4 Pro), and in a full Mac build on macOS 27.2 on an M6 (chain `02a94e855ee3`, this change on an earlier main): all 36,779 shaders, the pipeline prebuild of all 48,957 pairs with none failed, and a run on a fresh save from the first-start screens through the title into the intro on the ship, with no new red line. A `prebuild_failed.tsv` written before lists the pairs until the library's stamp changes.
 - Resolved on this chain: 65 shaders with FRND of a half, 24 pixel shaders reading one handle as a texture and as an array (their alpha test entry points failed with them), 2 domain shaders under [the one-lane subgroup rewrite](../../../docs/reference/shaders.md#subgroup-operations-rewritten-for-a-one-lane-subgroup), and 21 on three instruction forms; on `dfd5e3048b0b`, pixel shader `4a9d4507eea6c837` with IPA at an offset and the barycentric coordinates.
+
+## Address space
+
+RE Engine asks for 32.00 GiB (the request returning to `main+0x12de5a4`) and 6.27 GiB (`main+0x14cda60`) of address space as it starts. The profile had the 4.375 GiB alias region of an iPhone, where the first request cannot be met; nxnative's notes (MIT) describe the result on iOS with that size, a SIGSEGV at `main+0x788f0`, and runs that got past it into the opening with a 40 GiB region.
+
+- **Change (3decker-NX, 2026-12-24, not tested).** `mem_alias 0xA00000000` (40 GiB), `mem_reserve 0xA28000000`, the sizes of the three other RE Engine games here (`0400101024F7A000`, `0400A58024718000`, `0400CA902660C000`). It is address space, not memory in use.
+- **No effect in the Android app today.** The app does not carry this profile (no `readiness.tsv`, not in `nxGames`): Prepare makes a profile from the dump (`scripts/android_profile.py`), which gives a 39-bit program with virtual memory a 64 GiB region, and this game's NPDM is one (address space type 3, 20 MB of system resource). So the fault with the small region is not expected there. The sizes matter for this profile on a PC, or if it is ever bundled.
 
 ## Driving it on the Mac
 
