@@ -1,5 +1,26 @@
 # Changelog de 3decker-NX
 
+## 1.7.4 (2026-12-24)
+
+**Resumen:** arreglos para lo que contaste: los cierres y la preparación de Metroid Prime 4, los videos en negro de Streets of Rage 4 y las preparaciones que se detenían; y cuatro juegos de Switch 1 que pediste.
+
+### Nuevo
+- **Cuatro juegos de Switch 1 que pediste, por probar:** Golf Story, Shovel Knight: Treasure Trove, FEZ y Sonic Origins. No tenemos estos juegos: cuéntanos cómo van con «Reportar este juego».
+- **Juegos de Switch 2 convertidos para la Switch original:** al agregar uno, la app dice qué es y qué juego agregar en su lugar.
+
+### Mejoras por juego
+- **Metroid Prime 4: Beyond** (Switch 1, en prueba): ya no debería cerrarse mientras juegas; para recibirlo, prepáralo otra vez. Preparar los shaders ya no debería empezar de cero en cada inicio. Reportes #617, #623 y #628.
+- **Streets of Rage 4** (Switch 1, en prueba): los videos ya no deberían verse en negro. No hay que prepararlo otra vez. Reporte #559.
+- **Mario Kart 8 Deluxe, New Super Mario Bros. U Deluxe, Rayman Legends y Rita's Rewind** (Switch 1): la primera vez que se abren, la app ya no prepara dos veces la lista de shaders.
+- **The Witcher 3** (Switch 1, solo Mali, en prueba): nuevo ajuste avanzado para cuando los lugares con sol se ven blancos. Está apagado.
+- **Resident Evil Requiem, Persona 3 Reload y Zelda: Tears of the Kingdom** (Switch 2, en prueba): la app lee mejor sus archivos al preparar. Reporte #616.
+
+### Arreglos
+- **Preparar un juego** (en prueba): si el teléfono deja de dar acceso a los archivos por un rato, la app guarda una copia del avance y sigue sola. Reporte #651.
+- **Videos de Switch 1** (en prueba): algunos juegos podían quedarse sin imagen en sus videos.
+- **Resolución por encima de 1x** (en prueba): los colores oscuros ya no deberían volverse rojos en juegos como Super Mario RPG.
+- **Switch 2** (en prueba): menos memoria en partidas largas con algunos drivers Turnip, menos texturas en blanco, y menús sin letras perdidas con el driver de Qualcomm.
+
 ## 1.7.3 (2026-12-24)
 
 **Resumen:** la app pesa unos 80 MB menos y ocupa mucho menos espacio al preparar juegos; nueve juegos de Switch 1 que pidieron los jugadores; Rita's Rewind ya no se cierra al arrancar; cada juego tiene un ajuste Memoria, y si se cierra, la app dice por qué cuando lo sabe.

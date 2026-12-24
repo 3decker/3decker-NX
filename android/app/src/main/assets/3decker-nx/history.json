@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.7.4",
-   "date": "-"
+   "date": "2026-12-24"
   },
   {
    "version": "1.7.3",
@@ -2367,7 +2367,7 @@
   {
    "id": "1.7.4-zelda-totk-s2-preparar",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400F2C0115B6001"
    ],
@@ -2386,7 +2386,7 @@
   {
    "id": "1.7.4-zelda-totk-s2-lluvia",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400F2C0115B6001"
    ],
@@ -2405,7 +2405,7 @@
   {
    "id": "1.7.4-witcher-3-luz-mali",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01003D100E9C6000",
     "0100A0800E9C4000"
@@ -2426,7 +2426,7 @@
   {
    "id": "1.7.4-videos-h264-switch1",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch1"
    ],
@@ -2445,7 +2445,7 @@
   {
    "id": "1.7.4-streets-of-rage-4-videos-negros",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100EC9010258000"
    ],
@@ -2466,7 +2466,7 @@
   {
    "id": "1.7.4-s2-turnip-memoria-envios",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch2"
    ],
@@ -2486,7 +2486,7 @@
   {
    "id": "1.7.4-s2-texturas-en-blanco",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch2"
    ],
@@ -2505,7 +2505,7 @@
   {
    "id": "1.7.4-s2-qualcomm-letras",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch2"
    ],
@@ -2525,7 +2525,7 @@
   {
    "id": "1.7.4-resolucion-tabla-de-colores",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch1"
    ],
@@ -2544,7 +2544,7 @@
   {
    "id": "1.7.4-re-requiem-preparar-parches",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400A58024718000"
    ],
@@ -2566,7 +2566,7 @@
   {
    "id": "1.7.4-preparar-una-sola-vez",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100152000022000",
     "0100EA80032EA000",
@@ -2587,7 +2587,7 @@
   {
    "id": "1.7.4-preparar-archivo-perdido",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch1"
    ],
@@ -2608,7 +2608,7 @@
   {
    "id": "1.7.4-persona-3-reload-s2-shaders",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "040091C0232EE000"
    ],
@@ -2627,7 +2627,7 @@
   {
    "id": "1.7.4-pedido-sonic-origins",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01009FB016286000"
    ],
@@ -2648,7 +2648,7 @@
   {
    "id": "1.7.4-pedido-shovel-knight",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010057D0021E8000"
    ],
@@ -2669,7 +2669,7 @@
   {
    "id": "1.7.4-pedido-golf-story",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100779004172000"
    ],
@@ -2690,7 +2690,7 @@
   {
    "id": "1.7.4-pedido-fez",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01008D900B984000"
    ],
@@ -2711,7 +2711,7 @@
   {
    "id": "1.7.4-metroid-prime-4-preparar-shaders",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010019A01E2F2000"
    ],
@@ -2733,7 +2733,7 @@
   {
    "id": "1.7.4-metroid-prime-4-cierre-jugando",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010019A01E2F2000"
    ],
@@ -2756,7 +2756,7 @@
   {
    "id": "1.7.4-app-juego-convertido",
    "version": "1.7.4",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
