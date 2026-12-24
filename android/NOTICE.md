@@ -192,7 +192,13 @@ by the melonDS team (GPL-3.0-or-later; JesseTG's fork at the commit pinned), on 
 GLM (MIT), pntr (Zlib), yamc (MIT), span-lite (BSL-1.0), libslirp (BSD-3-Clause), date (MIT), zlib (Zlib) and libretro-common (MIT). Their texts are in one file,
 `assets/licenses/melondsds-LICENSE.txt`, which melonDS DS's own build writes from those projects' license files.
 
-**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts and melonDS DS, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
+**NES and Super Nintendo** <!-- 3DECKER-NX --> (`android/neslib`, built from source by `android/neslib/build_nes.ps1` at the commits its README pins) run on two libretro cores, on the
+same LibretroDroid and RadialGamePad. NES: [Nestopia](https://github.com/libretro/nestopia) by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team, GPL-2.0-or-later
+(`assets/licenses/nestopia-GPL-2.0.txt`), with Shay Green's nes_ntsc (LGPL-2.1-or-later, `assets/licenses/nestopia-nes_ntsc-LGPL-2.1.txt`) and libretro-common (MIT) inside it. Super
+Nintendo: [Supafaust](https://github.com/libretro/supafaust), Mednafen's snes_faust by the Mednafen team, GPL-2.0-or-later (`assets/licenses/supafaust-GPL-2.0.txt`), with
+`android/neslib/patches/supafaust-load-error.patch` (a file it cannot load answers an error in place of ending the app). Neither carries a console's BIOS or firmware.
+
+**Licence texts in the APK.** <!-- 3DECKER-NX --> Every APK carries these notices and the licence texts of its parts in `assets/licenses/` (the build's `nxLegalAssets` task copies the repository's `LICENSE`, `NOTICE`, this file, `s2/android/NOTICE.md` and each bundled part's own licence file; the texts of Dolphin, Cemu, Mesa's Turnip, the Game Boy parts, melonDS DS, Nestopia and Supafaust, built outside this repository, are kept in `android/app/src/main/assets/licenses/`). Settings › About › Licenses shows them without a connection.
 
 Two host behaviours in both engines (`dm/host` and `s2/dm/host`) follow [Lichii](https://github.com/zortos293/Lichii) (GPL-3.0-or-later; yuzu / Eden lineage): `nn::fs::DeleteDirectory` answers ResultDirectoryNotEmpty for a folder that still holds entries (`hle_fs.c`, after Lichii 37d0ad6018), and the software keyboard checks that the initial text lies inside the game's work buffer (`hle_swkbd.c`, after Lichii d9eced1a0c). The behaviour is reimplemented in this project's C; no Lichii code is copied. Thanks to them. <!-- 3DECKER-NX -->
 

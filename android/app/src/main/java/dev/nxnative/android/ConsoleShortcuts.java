@@ -101,6 +101,8 @@ final class ConsoleShortcuts {
             case ShortcutKeys.GBA: res = R.drawable.ic_gameboy; bg = 0xFF9BBC0F; break;
             case ShortcutKeys.NDS: res = R.drawable.ic_nds; bg = 0xFFE86A8E; break;
             case ShortcutKeys.N64: res = R.drawable.ic_gameboy; bg = 0xFF5C8DF2; break;   // the prototype has no symbol of its own yet
+            case ShortcutKeys.NES: res = R.drawable.ic_nes; bg = 0xFFE05A4E; break;   // 3DECKER-NX: android/neslib's two
+            case ShortcutKeys.SNES: res = R.drawable.ic_snes; bg = 0xFF9A8AE0; break;
             default: res = R.drawable.ic_switch1; bg = 0xFFFF7A6E;
         }
         int size = 432;   // 108 dp at 4x

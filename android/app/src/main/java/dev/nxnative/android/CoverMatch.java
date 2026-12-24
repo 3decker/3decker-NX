@@ -12,7 +12,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 3DECKER-NX: finds a Game Boy, Nintendo DS or Nintendo 64 game's box in a libretro-thumbnails Named_Boxarts list when the game file is not named the
+ * 3DECKER-NX: finds a Game Boy, Nintendo DS, Nintendo 64, NES or Super Nintendo game's box in a libretro-thumbnails Named_Boxarts list when the game file is not named the
  * collection's way ("Paper Mario 64.z64" for "Paper Mario (USA)", "The Legend of Zelda - Spirit Tracks.nds" for "Legend of Zelda, The - Spirit Tracks (USA)
  * (En,Fr,Es)"). Both names are reduced to a plain title (norm) and compared; an equal title wins, the best region first; else a careful word match; else none.
  * The ROM's own header title is a second key when the file's name finds nothing. Pure Java (no Android), for the JVM test; GameArt fetches the lists.
@@ -99,7 +99,7 @@ final class CoverMatch {
         }
     }
 
-    /** The best box name for a game file of this sub (GB, GBC, GBA, NDS, N64), else null */
+    /** The best box name for a game file of this sub (GB, GBC, GBA, NDS, N64, NES, SNES), else null */
     static String best(Index ix, String file, String sub) {
         if (ix == null) return null;
         String key = norm(file);

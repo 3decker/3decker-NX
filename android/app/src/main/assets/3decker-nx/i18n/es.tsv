@@ -5464,7 +5464,7 @@ The save was not imported because the screen changed. Import it again.	La partid
 Save restored	Partida restaurada
 Save copied	Partida copiada
 Save not copied	Partida no copiada
-Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS y Nintendo 64) se copian a un .zip en {}
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES y Super Nintendo) se copian a un .zip en {}
 Tell the developer how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here. The logs are cleaned of folders, file names and keys first, and reports are public on GitHub.	Cuéntale al desarrollador cómo te fue con un juego en otro emulador, con su registro y hasta 3 capturas. Sirve para agregar o arreglar el juego aquí. Antes se quitan de los registros las carpetas, los nombres de archivo y las claves, y los reportes son públicos en GitHub.
 Restore an earlier save	Volver a una partida anterior
 Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	¿Volver a la partida copiada el {}? La partida que el juego tiene ahora se copia antes a esta lista, para que puedas volver a ella.
@@ -5570,3 +5570,24 @@ Android closed it while it was in the background, without saying why. This is of
 The game's own code stopped the run (svcBreak: the SDK's fatal abort).	El propio código del juego detuvo la partida (svcBreak: el aborto fatal del SDK).
 Driver crash guard	Protección contra cierres del driver
 Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way. If it crashes again, the game goes on without that object. For a game that always closes at the same place. Untested. Restart to apply.	Recuerda un programa gráfico que hizo fallar el driver de gráficos del teléfono. El siguiente inicio lo prepara de otra forma y, si vuelve a fallar, el juego sigue sin ese objeto. Para un juego que se cierra siempre en el mismo punto. Sin probar. Reinicia el juego para aplicarlo.
+# NES and Super Nintendo (1.8.0)
+NES	NES
+Super Nintendo	Super Nintendo
+NES games folders	Carpetas de juegos de NES
+NES games (.nes, .unf, .unif, or one in a .zip) in these folders show here.	Los juegos de NES (.nes, .unf, .unif, o uno dentro de un .zip) de estas carpetas aparecen aquí.
+NES games	Juegos de NES
+{} is a NES game. NES games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} es un juego de NES. Los juegos de NES se juegan desde una carpeta: elige la carpeta donde está y todos sus juegos aparecen aquí.
+This file could not be read as a NES game.	Este archivo no se pudo leer como un juego de NES.
+The NES emulator stopped (error {}).	El emulador de NES se detuvo (error {}).
+Super Nintendo games folders	Carpetas de juegos de Super Nintendo
+Super Nintendo games (.sfc, .smc, .swc, .fig, or one in a .zip) in these folders show here.	Los juegos de Super Nintendo (.sfc, .smc, .swc, .fig, o uno dentro de un .zip) de estas carpetas aparecen aquí.
+Super Nintendo games	Juegos de Super Nintendo
+{} is a Super Nintendo game. Super Nintendo games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} es un juego de Super Nintendo. Los juegos de Super Nintendo se juegan desde una carpeta: elige la carpeta donde está y todos sus juegos aparecen aquí.
+This file could not be read as a Super Nintendo game.	Este archivo no se pudo leer como un juego de Super Nintendo.
+The Super Nintendo emulator stopped (error {}).	El emulador de Super Nintendo se detuvo (error {}).
+This game's cartridge has a special chip ({}) that the app cannot run yet, so the game was not started. Your file is fine.	El cartucho de este juego lleva un chip especial ({}) que la app todavía no puede usar, así que el juego no se abrió. Tu archivo está bien.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	De GameTDB, una base de datos pública de portadas: solo se envía el código de cada juego. Las cajas de Game Boy, Nintendo DS, Nintendo 64, NES y Super Nintendo vienen de la colección libretro-thumbnails en GitHub: la app descarga su lista de nombres y pide la caja por el nombre del archivo del juego; no se envía nada más. Apagado: el icono del propio juego o su primera letra.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo games once their folder is added below.	Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola; los de Game Boy, Nintendo DS, Nintendo 64, NES y Super Nintendo, después de agregar su carpeta aquí abajo.
+NES games, by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team	Juegos de NES, de Martin Freij, R. Danbrook, Rupert Carmichael y el equipo de libretro
+The NES picture's TV filter, by Shay Green	El filtro de TV de la imagen de NES, de Shay Green
+Super Nintendo games: Mednafen's snes_faust, by the Mednafen team	Juegos de Super Nintendo: snes_faust de Mednafen, del equipo de Mednafen

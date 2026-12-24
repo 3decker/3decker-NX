@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Home's Super Nintendo button (drawn for this app: a controller with two round ends, its cross, middle keys and four round buttons cut out), tinted in code; its word sits beside it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M7,6.5h10a5.5,5.5 0 0,1 0,11c-1.7,0 -3.2,-0.8 -4.2,-2h-1.6c-1,1.2 -2.5,2 -4.2,2a5.5,5.5 0 0,1 0,-11zM6.2,9.5v1.7H4.5v1.6h1.7v1.7h1.6v-1.7h1.7v-1.6H7.8V9.5zM10.6,11.9v1.1h1.1v-1.1zM12.5,11.9v1.1h1.1v-1.1zM17,8.6a0.95,0.95 0 1,0 0.001,0zM17,13.5a0.95,0.95 0 1,0 0.001,0zM14.6,11.05a0.95,0.95 0 1,0 0.001,0zM19.4,11.05a0.95,0.95 0 1,0 0.001,0z" />
+</vector>

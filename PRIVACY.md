@@ -16,7 +16,7 @@
 
 **El servidor de reportes** guarda una huella (hash) de tu dirección IP, no la dirección en sí, solo para limitar envíos abusivos (se borra a los 2 días) y para contar una sola vez a quien pide un juego (se borra al año). Si das un contacto de forma voluntaria (para que te avisemos), se guarda en privado hasta 1 año y no se publica.
 
-**Portadas e iconos.** Para mostrar portadas, la app las pide a sitios de arte de juegos (por ejemplo GameTDB) y a GitHub usando el identificador del juego (title ID o ID del disco) o, en Game Boy, Nintendo DS y Nintendo 64, el nombre del juego en esa colección de portadas. Esos sitios ven tu dirección IP, como en cualquier descarga. Puedes desactivarlo en la página Todas las consolas (Descargar portadas).
+**Portadas e iconos.** Para mostrar portadas, la app las pide a sitios de arte de juegos (por ejemplo GameTDB) y a GitHub usando el identificador del juego (title ID o ID del disco) o, en Game Boy, Nintendo DS, Nintendo 64, NES y Super Nintendo, el nombre del juego en esa colección de portadas. Esos sitios ven tu dirección IP, como en cualquier descarga. Puedes desactivarlo en la página Todas las consolas (Descargar portadas).
 
 **Descargas.** Las actualizaciones de la app, los drivers de GPU, los mods y los kits se descargan de GitHub, GameBanana u otros sitios públicos solo cuando tú lo pides (o cuando la app busca actualizaciones). Esos sitios ven tu dirección IP.
 
@@ -38,7 +38,7 @@
 
 **The report server** keeps a hash of your IP address, not the address itself, only to limit abusive sending (deleted after 2 days) and to count once each person who requests a game (deleted after a year). If you choose to give a contact (so we can reply), it is kept privately for up to 1 year and is never published.
 
-**Covers and icons.** To show covers, the app asks game-art sites (for example GameTDB) and GitHub for them using the game's ID (title ID or disc ID) or, for Game Boy, Nintendo DS and Nintendo 64, the game's name in that cover collection. Those sites see your IP address, as with any download. You can turn this off on the All consoles page (Download covers).
+**Covers and icons.** To show covers, the app asks game-art sites (for example GameTDB) and GitHub for them using the game's ID (title ID or disc ID) or, for Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo, the game's name in that cover collection. Those sites see your IP address, as with any download. You can turn this off on the All consoles page (Download covers).
 
 **Downloads.** App updates, GPU drivers, mods and kits are downloaded from GitHub, GameBanana or other public sites only when you ask (or when the app checks for updates). Those sites see your IP address.
 

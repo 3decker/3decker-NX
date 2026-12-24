@@ -2330,6 +2330,23 @@
    ]
   },
   {
+   "id": "1.7.3-app-nes-super-nintendo",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "NES y Super Nintendo llegan a la app: agrega la carpeta de tus juegos en Todas las consolas y juega con botones en pantalla o con un mando, con portadas, estado guardado y ajustes de imagen. No hace falta ningún archivo de la consola.",
+    "pt": "NES e Super Nintendo chegam ao app: adicione a pasta dos seus jogos em Todos os consoles e jogue com botões na tela ou com um controle, com capas, estado salvo e ajustes de imagem. Não precisa de nenhum arquivo do console.",
+    "en": "NES and Super Nintendo come to the app: add your games folder in All consoles and play with on-screen buttons or a controller, with covers, a save state and picture settings. No file from the console is needed."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.3-app-memoria-y-motivo",
    "version": "1.7.3",
    "date": "-",

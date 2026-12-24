@@ -11,7 +11,7 @@ import java.util.List;
 import dev.peanuts.ui.Lang;
 
 /**
- * 3DECKER-NX: Restore an earlier save, on the page of a Game Boy, Nintendo DS or Nintendo 64 game in All consoles: the copies RetroSave made (one a session, the
+ * 3DECKER-NX: Restore an earlier save, on the page of a Game Boy, NES, Super Nintendo, Nintendo DS or Nintendo 64 game in All consoles: the copies RetroSave made (one a session, the
  * newest five), by their date. The save the game has now is copied into the same list first, so a restore can be undone the same way. Not while a game screen that
  * could hold the save is open: it writes its own at the next pause.
  */
@@ -24,6 +24,8 @@ final class RetroRestore {
         if (OtherGames.N64K.equals(g.console)) return new File(new File(N64.dir(c), "saves"), N64.saveName(g.file) + ".srm");
         if (OtherGames.NDS.equals(g.console)) return new File(new File(Nds.dir(c), "saves"), Gba.saveName(g.file) + ".srm");
         if (OtherGames.GBA.equals(g.console)) return new File(new File(Gba.dir(c), "saves"), Gba.saveName(g.file) + ".srm");
+        if (OtherGames.NES.equals(g.console)) return new File(new File(Nes.dir(c), "saves"), Gba.saveName(g.file) + ".srm");
+        if (OtherGames.SNES.equals(g.console)) return new File(new File(Snes.dir(c), "saves"), Gba.saveName(g.file) + ".srm");
         return null;
     }
 

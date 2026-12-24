@@ -12,7 +12,7 @@ import dev.peanuts.ui.Lang;
 final class ConsoleIntro {
     private ConsoleIntro() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba", NDS = "nds";
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba", NDS = "nds", NES = "nes", SNES = "snes";
 
     static String title(String key, boolean es) {
         switch (key) {
@@ -22,6 +22,8 @@ final class ConsoleIntro {
             case WIIU: return "Wii U";
             case GBA: return "Game Boy";
             case NDS: return "Nintendo DS";
+            case NES: return "NES";
+            case SNES: return "Super Nintendo";
             default: return "Nintendo 3DS";
         }
     }
@@ -74,11 +76,29 @@ final class ConsoleIntro {
                 + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
     }
 
+    /** 3DECKER-NX: NES and Super Nintendo: the Game Boy's screen with their own cores; no file of the console is needed */
+    static String nesText(boolean snes, boolean es) {
+        String what = snes ? "Super Nintendo" : "NES", dir = snes ? "snes" : "nes", files = snes ? ".sfc, .smc, .swc" : ".nes, .unf", last = snes ? ".fig" : ".unif";
+        String not = es ? (snes ? "Unos pocos cartuchos con un chip especial todavía no funcionan: la app te lo dice al abrirlos." : "Los juegos de Famicom Disk System (.fds) todavía no funcionan.")
+                : (snes ? "A few cartridges with a special chip do not work yet: the app says so when you open one." : "Famicom Disk System games (.fds) do not work yet.");
+        return es ? "Los juegos de " + what + " se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en " + files + " y " + last + ", o uno dentro de un .zip. No hace falta ningún archivo de la consola. " + not
+                + "\n\nLas partidas se guardan solas en la carpeta " + dir + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : what + " games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads " + files + " and " + last + " games, or one inside a .zip. No file from the console is needed. " + not
+                + "\n\nGames save by themselves in the app's " + dir + "/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
+    }
+
     /** The page's words (pure, for the JVM test) */
     static String text(String key, boolean es) {
         if (SWITCH.equals(key) || SWITCH2.equals(key)) return switchText(SWITCH2.equals(key), es);
         if (GBA.equals(key)) return gbaText(es);
         if (NDS.equals(key)) return ndsText(es);
+        if (NES.equals(key) || SNES.equals(key)) return nesText(SNES.equals(key), es);
         String files, add, extra = "";
         switch (key) {
             case GC:
@@ -114,6 +134,8 @@ final class ConsoleIntro {
         if (N3ds.present()) keys.add(N3DS);
         if (Gba.present()) keys.add(GBA);
         if (Nds.present()) keys.add(NDS);
+        if (Nes.present()) keys.add(NES);
+        if (Snes.present()) keys.add(SNES);
         String[] names = new String[keys.size()];
         for (int i = 0; i < names.length; i++) names[i] = SWITCH.equals(keys.get(i)) ? "Switch 1" : title(keys.get(i), es);
         new dev.peanuts.ui.Sheet(a).setTitle(es ? "Archivos de cada consola" : "Files each console reads")

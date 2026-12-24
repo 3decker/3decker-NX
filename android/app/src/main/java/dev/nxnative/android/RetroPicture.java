@@ -16,7 +16,7 @@ import dev.peanuts.ui.Lang;
 import dev.peanuts.ui.Sheet;
 
 /**
- * 3DECKER-NX: the Picture settings of Game Boy, Nintendo DS and Nintendo 64 (RetroLook), in Home's Consoles sheet and in the game's pause menu. A small file a
+ * 3DECKER-NX: the Picture settings of Game Boy, NES, Super Nintendo, Nintendo DS and Nintendo 64 (RetroLook), in Home's Consoles sheet and in the game's pause menu. A small file a
  * console, read each time: both the app's process and the game's write it, and one process's preferences do not see the other's changes.
  */
 final class RetroPicture {
@@ -61,7 +61,7 @@ final class RetroPicture {
             box.group(Sheet.heading(a, Lang.any(a, "Resolution")));
             box.under(Sheet.tabs(a, RetroLook.SCALES, v[2], i -> { v[2] = i; save.run(); }));
             box.note(Lang.any(a, "Higher looks sharper and needs a faster phone. It changes the next time you open a game."));
-        } else if (!ds) {
+        } else if (OtherGames.GBA.equals(console)) {
             box.group(Sheet.slider(a, Lang.any(a, "Colors of black and white games"), words(a, "Gray", "Classic green", "Game Boy Pocket", "Game Boy Light", "Brown", "Blue", "Green", "Red"), v[3], null, null,
                     i -> { v[3] = i; save.run(); }));
             box.note(Lang.any(a, "Only for the first Game Boy's games. It changes the next time you open a game."));

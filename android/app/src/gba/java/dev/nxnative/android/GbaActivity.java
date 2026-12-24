@@ -53,11 +53,13 @@ import dev.peanuts.ui.Lang;
  * at the end; one save state per game (the pause menu). Only built into an APK that has android/gbalib's AARs (build.gradle adds src/gba/java then).
  * 3DECKER-NX: a Nintendo DS game (the intent's "console" is Nds.CONSOLE; android/ndslib) runs here too, on the melonDS DS core: both screens in one picture,
  * the bottom one touched as the DS's touch screen (LibretroDroid hands a touch on the picture to the core as its pointer), the DS's buttons, its folder nds/.
+ * 3DECKER-NX: NES and Super Nintendo games (Nes.CONSOLE, Snes.CONSOLE; android/neslib) run here as a Game Boy's do, on the Nestopia and Supafaust cores, in nes/ and snes/.
  */
 public final class GbaActivity extends ComponentActivity {
     private static final String TAG = "nxgba";
     private static final String CORE = "libmgba_libretro_android.so";   // in the APK's lib/arm64-v8a, opened by name (libraries are not extracted)
     private static final String NDS_CORE = "libmelondsds_libretro_android.so";   // 3DECKER-NX: the Nintendo DS's (android/ndslib)
+    private static final String NES_CORE = "libnestopia_libretro_android.so", SNES_CORE = "libsupafaust_libretro_android.so";   // 3DECKER-NX: android/neslib's
 
     private GLRetroView view;
     private RadialGamePad left, right;
@@ -68,6 +70,7 @@ public final class GbaActivity extends ComponentActivity {
     private boolean menuOpen, fast, padsHidden, byController;
     private float crossX, crossY;
     private boolean nds, swap, side;   // 3DECKER-NX: a Nintendo DS game; its screens swapped (bottom above) and side by side, kept for the next game
+    private boolean nes, snes;   // 3DECKER-NX: a NES game; a Super Nintendo one
 
     @Override protected void onCreate(Bundle saved) {
         dev.peanuts.ui.Themes.apply(this);   // ThemeStart runs in the app's own process only: without the theme's colours the sheets' tabs and sliders are magenta
@@ -78,9 +81,11 @@ public final class GbaActivity extends ComponentActivity {
         String file = in.getStringExtra("file");
         if (path == null) { finish(); return; }
         nds = Nds.CONSOLE.equals(in.getStringExtra("console")) && Nds.present();
-        if (name == null) name = file != null ? file : nds ? "Nintendo DS" : "Game Boy";
+        nes = Nes.CONSOLE.equals(in.getStringExtra("console")) && Nes.present();
+        snes = Snes.CONSOLE.equals(in.getStringExtra("console")) && Snes.present();
+        if (name == null) name = file != null ? file : OtherGames.consoleWord(padKey());
         saveName = Gba.saveName(file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName());
-        File dir = nds ? Nds.dir(this) : Gba.dir(this);
+        File dir = dir();
         stateFile = new File(new File(dir, "states"), saveName + ".state");
         try { battery = RetroSave.open(new File(new File(dir, "saves"), saveName + ".srm")); }
         catch (IOException | RuntimeException e) {   // never start a game over a save that is there but cannot be read
@@ -103,7 +108,7 @@ public final class GbaActivity extends ComponentActivity {
             startNds(game);
         } else {
             waiting();
-            new Thread(() -> {   // a cartridge is up to 32 MB, from a document or a .zip
+            new Thread(() -> {   // a cartridge is up to 32 MB (a Super Nintendo's 8), from a document or a .zip
                 byte[] rom;
                 try { rom = readGame(); }
                 catch (IOException | RuntimeException e) {
@@ -118,15 +123,47 @@ public final class GbaActivity extends ComponentActivity {
 
     private void startGb(byte[] rom) {
         if (rom == null || rom.length == 0) {
-            fail(Lang.any(this, "This file could not be read as a Game Boy game."));
+            fail(unreadable());
             return;
         }
+        if (nes || snes) { startNes(rom); return; }
         GLRetroViewData data = new GLRetroViewData(this);
         data.setCoreFilePath(CORE);
         data.setGameFileBytes(rom);
         data.setVariables(new Variable[] {new Variable("mgba_skip_bios", "ON", null),
                 new Variable("mgba_gb_colors", RetroLook.COLORS[RetroPicture.look(this, padKey()).colors], null)});
         start(data, rom.length > 0xC0 && isGba(rom));
+    }
+
+    /**
+     * 3DECKER-NX: a NES or Super Nintendo game. Both files are looked at first: a wrong one would start as garbage or a black picture (Supafaust runs any
+     * bytes), and a cartridge whose chip the core lacks says which (SnesCart). The options are the cores' own keys: Nestopia's TV filter off (its default
+     * is a composite TV; the app's Picture has the lines), Supafaust's threads left to Android's scheduler (its default ties them to the first cores, a
+     * phone's slow ones)
+     */
+    private void startNes(byte[] rom) {
+        if (nes && !GbaFiles.nesImage(rom) || snes && !SnesCart.size(rom.length)) { fail(unreadable()); return; }
+        String chip = snes ? SnesCart.missingChip(rom) : null;
+        if (chip != null) {
+            fail(Lang.format(this, "This game's cartridge has a special chip ({}) that the app cannot run yet, so the game was not started. Your file is fine.", chip));
+            return;
+        }
+        GLRetroViewData data = new GLRetroViewData(this);
+        data.setCoreFilePath(nes ? NES_CORE : SNES_CORE);
+        data.setGameFileBytes(rom);
+        data.setVariables(nes ? new Variable[] {new Variable("nestopia_blargg_ntsc_filter", "disabled", null)}
+                : new Variable[] {new Variable("supafaust_thread_affinity_emu", "0x0", null), new Variable("supafaust_thread_affinity_ppu", "0x0", null),
+                        new Variable("supafaust_pixel_format", "xrgb8888", null)});
+        start(data, false);
+    }
+
+    /** The app's folder of this game's console */
+    private File dir() { return nds ? Nds.dir(this) : nes ? Nes.dir(this) : snes ? Snes.dir(this) : Gba.dir(this); }
+
+    /** What a file the core does not take is told as */
+    private String unreadable() {
+        return Lang.any(this, nds ? "This file could not be read as a Nintendo DS game." : nes ? "This file could not be read as a NES game."
+                : snes ? "This file could not be read as a Super Nintendo game." : "This file could not be read as a Game Boy game.");
     }
 
     /** A black screen while the game is read off the main thread; words on it only when that takes a moment */
@@ -174,7 +211,7 @@ public final class GbaActivity extends ComponentActivity {
 
     /** The game screen: LibretroDroid's view with the game in data, and the console's buttons over it (advance: a Game Boy Advance's, with L and R) */
     private void start(GLRetroViewData data, boolean advance) {
-        File dir = nds ? Nds.dir(this) : Gba.dir(this);
+        File dir = dir();
         data.setSystemDirectory(new File(dir, "system").getAbsolutePath());
         data.setSavesDirectory(new File(dir, "saves").getAbsolutePath());
         data.setSaveRAMState(battery.bytes());
@@ -190,8 +227,9 @@ public final class GbaActivity extends ComponentActivity {
         view.setContentDescription(name);
         getLifecycle().addObserver(view);
         root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        left = nds ? NdsPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
-        right = nds ? NdsPads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
+        left = nds ? NdsPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu"))
+                : snes ? SnesPads.left(this, Lang.any(this, "Select"), Lang.any(this, "Menu")) : GbaBridge.left(this, advance, Lang.any(this, "Select"), Lang.any(this, "Menu"));
+        right = nds ? NdsPads.right(this, Lang.any(this, "Start")) : snes ? SnesPads.right(this, Lang.any(this, "Start")) : GbaBridge.right(this, advance, Lang.any(this, "Start"));
         root.addView(left);
         root.addView(right);
         RetroPads.apply(this, padKey(), left, right);   // 3DECKER-NX: the player's size, opacity and place (the pause menu)
@@ -204,10 +242,8 @@ public final class GbaActivity extends ComponentActivity {
             @Override public void onFirstFrame() { loaded = true; }
             @Override public void onError(int code) {
                 Log.w(TAG, "LibretroDroid error " + code);
-                if (nds) fail(code == GLRetroView.ERROR_LOAD_GAME ? Lang.any(GbaActivity.this, "This file could not be read as a Nintendo DS game.")
-                        : Lang.format(GbaActivity.this, "The Nintendo DS emulator stopped (error {}).", code));
-                else fail(code == GLRetroView.ERROR_LOAD_GAME ? Lang.any(GbaActivity.this, "This file could not be read as a Game Boy game.")
-                        : Lang.format(GbaActivity.this, "The Game Boy emulator stopped (error {}).", code));
+                fail(code == GLRetroView.ERROR_LOAD_GAME ? unreadable() : Lang.format(GbaActivity.this, nds ? "The Nintendo DS emulator stopped (error {})."
+                        : nes ? "The NES emulator stopped (error {})." : snes ? "The Super Nintendo emulator stopped (error {})." : "The Game Boy emulator stopped (error {}).", code));
             }
         });
         GbaBridge.PadListener pads = new GbaBridge.PadListener() {
@@ -219,7 +255,7 @@ public final class GbaActivity extends ComponentActivity {
         };
         GbaBridge.listen(this, left, pads);
         GbaBridge.listen(this, right, pads);
-        Log.i(TAG, "started " + (nds ? "NDS" : advance ? "GBA" : "GB/GBC") + " game");
+        Log.i(TAG, "started " + (nds ? "NDS" : nes ? "NES" : snes ? "SNES" : advance ? "GBA" : "GB/GBC") + " game");
     }
 
     // ---- 3DECKER-NX: Nintendo DS ----
@@ -401,8 +437,8 @@ public final class GbaActivity extends ComponentActivity {
         return c.screenHeightDp > c.screenWidthDp;
     }
 
-    /** Whose button settings these are (RetroPads): the Game Boy's and the DS's differ */
-    private String padKey() { return nds ? OtherGames.NDS : OtherGames.GBA; }
+    /** Whose button settings these are (RetroPads): the consoles' differ; also the game's console for OtherGames */
+    private String padKey() { return nds ? OtherGames.NDS : nes ? OtherGames.NES : snes ? OtherGames.SNES : OtherGames.GBA; }
 
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
@@ -420,18 +456,21 @@ public final class GbaActivity extends ComponentActivity {
 
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
 
-    /** The game's bytes: the file itself, or a .zip's first Game Boy entry (a cartridge is 32 MB at most) */
+    /** The game's bytes: the file itself, or a .zip's first entry of this console (a cartridge is 32 MB at most) */
     private byte[] readGame() throws IOException {
         boolean zip = path.toLowerCase(java.util.Locale.ROOT).endsWith(".zip");
         try (InputStream raw = path.startsWith("content://") ? getContentResolver().openInputStream(Uri.parse(path)) : new FileInputStream(path)) {
             if (raw == null) return null;
             if (!zip) return readAll(raw);
             try (ZipInputStream z = new ZipInputStream(raw)) {
-                for (ZipEntry e; (e = z.getNextEntry()) != null; ) if (!e.isDirectory() && Gba.kind(e.getName()) != null) return readAll(z);
+                for (ZipEntry e; (e = z.getNextEntry()) != null; ) if (!e.isDirectory() && mine(e.getName())) return readAll(z);
             }
             return null;
         }
     }
+
+    /** Whether a .zip's entry is a game of this console */
+    private boolean mine(String entry) { return nes ? GbaFiles.nesGame(entry) : snes ? GbaFiles.snesGame(entry) : Gba.kind(entry) != null; }
 
     private static byte[] readAll(InputStream in) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream(1 << 20);
@@ -517,7 +556,7 @@ public final class GbaActivity extends ComponentActivity {
         items.add(Lang.any(this, "Picture")); acts.add(() -> { padSheet = true; RetroPicture.sheet(this, padKey(), this::pictureChanged, () -> { padSheet = false; resumeAfterMenu(); }); });
         items.add(Lang.any(this, "Restart game")); acts.add(() -> { if (loaded) view.reset(false); });
         items.add(Lang.any(this, "Report this game")); acts.add(() -> startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity")
-                .putExtra("console", nds ? OtherGames.NDS : OtherGames.GBA).putExtra("name", name)));
+                .putExtra("console", padKey()).putExtra("name", name)));
         items.add(Lang.any(this, "Close game")); acts.add(this::finish);
         new dev.peanuts.ui.Sheet(this).setTitle(name).setItems(items.toArray(new String[0]), (d, w) -> {
             Runnable r = w >= 0 && w < acts.size() ? acts.get(w) : null;

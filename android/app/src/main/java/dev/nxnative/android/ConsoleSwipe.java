@@ -13,8 +13,8 @@ final class ConsoleSwipe {
     private ConsoleSwipe() {}
 
     static final String FAVORITES = "favorites";
-    /** Every console's key, in the default order: Switch 1, Switch 2, GameCube / Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64 (a prototype, N64.present) */
-    static final String[] DEFAULT_ORDER = {"switch", "switch2", "gc", "wiiu", "3ds", "gba", "nds", "n64"};
+    /** Every console's key, in the default order: Switch 1, Switch 2, GameCube / Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64 (a prototype, N64.present), NES, Super Nintendo */
+    static final String[] DEFAULT_ORDER = {"switch", "switch2", "gc", "wiiu", "3ds", "gba", "nds", "n64", "nes", "snes"};
 
     /** The order kept ("switch,gc,…"): its known keys first, as kept, then any console it lacks in the default order */
     static List<String> order(String kept) {

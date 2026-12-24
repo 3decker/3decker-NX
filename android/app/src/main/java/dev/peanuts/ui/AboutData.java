@@ -82,6 +82,9 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"Oboe (in LibretroDroid)", "The Game Boy's sound output", "Apache-2.0", A + "oboe-Apache-2.0.txt"},   // 3DECKER-NX
             {"libretro-common (in LibretroDroid)", "File helpers", "MIT", A + "libretro-common-MIT.txt"},   // 3DECKER-NX
             {"melonDS DS", "Nintendo DS games, by Jesse Talavera-Greenberg, around melonDS by the melonDS team (with the projects listed in its license file)", "GPL-3.0-or-later", A + "melondsds-LICENSE.txt"},   // 3DECKER-NX
+            {"Nestopia", "NES games, by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team", "GPL-2.0-or-later", A + "nestopia-GPL-2.0.txt"},   // 3DECKER-NX
+            {"nes_ntsc (in Nestopia)", "The NES picture's TV filter, by Shay Green", "LGPL-2.1-or-later", A + "nestopia-nes_ntsc-LGPL-2.1.txt"},   // 3DECKER-NX
+            {"Supafaust", "Super Nintendo games: Mednafen's snes_faust, by the Mednafen team", "GPL-2.0-or-later", A + "supafaust-GPL-2.0.txt"},   // 3DECKER-NX
             {"Turnip (Mesa)", "The bundled GPU drivers", "MIT", A + "mesa-turnip-MIT.txt"},   // 3DECKER-NX
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", T + "dm/third_party/fidelityfx-fsr1/LICENSE.txt"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", T + "dm/third_party/libadrenotools/LICENSE"},
