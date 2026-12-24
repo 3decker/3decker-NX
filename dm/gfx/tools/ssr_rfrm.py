@@ -10,6 +10,8 @@ class Slices:
     _Reads), with find. Here and not in romfs.py, whose bytes are part of the key of a pack's NROs (pack_android.py NRO_TOOLS)"""
     def __init__(self, f): self.f = f; f.seek(0, 2); self.length = f.tell()
     def __len__(self): return self.length
+    def __enter__(self): return self
+    def __exit__(self, *_): pass
     def __getitem__(self, key):
         a, b, _ = key.indices(self.length)
         if b <= a: return b''
@@ -17,15 +19,22 @@ class Slices:
         if len(data) != b - a: raise OSError(f'read {len(data)} of {b - a} bytes at {a:#x}')
         return data
 
-    def find(self, value, start=0, end=None):   # read a piece at a time, up to the first match; small ones: a compressed .nup's file is decoded only as far as they go
-        a, b, _ = slice(start, end).indices(self.length)
-        while a + len(value) <= b:
-            n = min(b, a + (1 << 16))
-            i = self[a:n].find(value)
-            if i >= 0: return a + i
-            if n == b: break
-            a = n - len(value) + 1
+    def find(self, value, start=0, end=None):
+        """Read a piece at a time up to the first match, never back: a compressed .nup's file is decoded only as far as the pieces go, and starts over on a seek back. Pieces of
+        8 KB first, each twice the last up to 1 MB (Peanuts Native 07d858f5): the padding between a KTGL archive's entries is 16 bytes or 64 KB"""
+        a, b, _ = slice(start, end).indices(self.length); kept, piece = b'', 1 << 13   # kept: the end of the piece before, where a match may begin
+        while a < b:
+            n = min(b, a + piece); d = kept + self[a:n]; i = d.find(value)
+            if i >= 0: return a - len(kept) + i
+            kept = d[-(len(value) - 1):] if len(value) > 1 else b''; a, piece = n, min(2 * piece, 1 << 20)
         return -1
+
+
+def whole(f):
+    """3DECKER-NX: all of the open file f, for a reader that takes slices and find: its Slices when its descriptor would first be a copy of all of it (a direct NSP's or XCI's
+    file, an LZ4 one of a .nup: copies_on_fileno), else its map. romfs.mmap.whole's reader of slices has no find, and romfs.py is in the key of every pack's NROs"""
+    from romfs import mmap
+    return Slices(f) if getattr(getattr(f, 'raw', f), 'copies_on_fileno', False) else mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
 
 
 def _restarts(f):   # a file that starts over on a seek back: a compressed .nup's

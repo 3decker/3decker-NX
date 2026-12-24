@@ -6,9 +6,8 @@ JOB = None
 
 
 def scan(ss, path, rel, head, args, found, trees):
-    from romfs import mmap
     import drp
-    with ss.open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
+    with ss.open(path, 'rb') as f, ss.shader_readers.ssr_rfrm.whole(f) as d:   # 3DECKER-NX: slices of a direct NSP's file, no copy of it for a map
         for nm, m in drp.entries(d, '/' + rel, ss.oodle):
             n = len(found)
             ss.scan_blob(m, f'/{rel}#{nm}', found)

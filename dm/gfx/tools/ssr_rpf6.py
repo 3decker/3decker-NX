@@ -20,8 +20,8 @@ def rpf6_members(ss, d):
     """(offset of the frame, decoded member) of every zstd frame in RPF6 archive d whose member starts with 'rgxd'. A frame magic inside other compressed data,
     or a frame that does not decode, is skipped: only the first four decoded bytes are asked for before a member is decoded whole"""
     z = ss.zstd_mod()
-    for m in re.finditer(re.escape(ss.ZSTD_MAGIC), d):
-        o = m.start()
+    o = -1
+    while (o := d.find(ss.ZSTD_MAGIC, o + 1)) >= 0:   # 3DECKER-NX: find and slices, not a regular expression over a map (rpf6_shaders)
         try:
             if z.ZstdDecompressor().decompress(d[o:o + 0x10000], max_length=4) != RGXD: continue
             dec, out, p = z.ZstdDecompressor(), [], o
@@ -50,8 +50,8 @@ def rgxd_shaders(ss, d, label):
 
 
 def rpf6_shaders(ss, path, rel, found):
-    from romfs import mmap   # mapped, not read: audio_switch.rpf is 6.2 GB
-    with ss.open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
+    # not read whole: audio_switch.rpf is 6.2 GB. 3DECKER-NX: nor copied whole for a map, from a direct NSP or XCI
+    with ss.open(path, 'rb') as f, ss.shader_readers.ssr_rfrm.whole(f) as d:
         for o, member in rpf6_members(ss, d): found += rgxd_shaders(ss, member, f'/{rel}#ZSTD@{o:#x}')
 
 
