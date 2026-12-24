@@ -209,7 +209,7 @@ Most service calls can be found before they crash, before the first boot or the 
 
 - **Symptom:** a commit can remove an unchanged slot or leave an old version in place after reporting success.
 - **Cause:** the Android host accepted a partial directory listing as complete. Stage 1 removed names missing from the keep list. Stage 2 could clear the journal with files still in the staging folder. A failed case lookup could also hide a case-only rename, and recovery treated a failed marker read as an empty marker.
-- **Fix:** check directory and name lookups before accepting a copy. Check exact names when the case probe fails. Keep an unfinished journal and its staged files until recovery can read them and finish the swap.
+- **Fix:** check directory and name lookups before accepting a copy. Check exact names when the case probe fails. Keep an unfinished journal and its staged files until recovery can read them and finish the swap. An old file set aside (`.dm-old-`) goes back to its name only when the new one is missing, not when it cannot be looked up (Peanuts Native `9fec8036`).
 - **Found on:** code review of the Android save path. [HostDelta](../../dm/tools/tests/test_android_saves.py) injects read errors during commit and recovery.
 
 ### Save-write failures stay with their backing transaction
@@ -219,6 +219,13 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** each canonical backing save owns its failure state. Open file handles retain that transaction identity, aliases share it, and each commit waits for in-flight writes or size changes to its backing save before consuming or restoring its failure marker (`hle_fs.c`). Concurrent first writes initialize the shared failure-injection settings with `pthread_once`.
 - **Check:** `t_fs_commit_list` injects write failures after truncation in either of two independent saves, verifies that the other save commits its changes, and checks failure propagation through aliases, rename failure handling, and a failed recovery clone. It blocks writes and size changes through an alias while another save commits, then verifies that both Commit ABIs wait for the affected I/O and refuse its failure. `make -C dm/host/tests GAME=<title ID> fs-tsan` also checks concurrent first writes and failed file I/O concurrent with mounting another alias.
 - **Found on:** the [two-save host regression](../../dm/host/tests/t_fs_commit_list.c). [Mario Kart 8 Deluxe](../../dm/games/0100152000022000/README.md) uses independent device and account saves.
+
+### The root of a mount stays when a game deletes it
+
+- **Symptom:** a game deletes `save:/` with all in it to start afresh (found by reading the code, in no game yet). After that every `CreateFile` answers "path not found", every `Commit` fails, and what is played until the next start is lost. The save committed last is not harmed.
+- **Cause:** `DeleteDirectoryRecursively` and `DeleteDirectory` removed the folder the mount stands on, too: for a save its work directory. Cache and temporary storage, the SD card and a RAM disk were lost in the same way until the game mounted them again, and `DeleteCacheStorage` took a mounted storage's folder.
+- **Fix:** every game, Switch 1 and Switch 2 (`mount_root`, `empty_root`, `rm_guest_tree` in `hle_fs.c`; after Peanuts Native `698948fd`). The root is emptied and stays, and `RenameDirectory` does not move it. What a console answers for a root is not known here; the calls report success. When a save's root cannot be emptied completely, its next `Commit` is refused and the work directory made again from the committed save, as after a failed write, so half of a save never replaces a whole one. Switch 2, on storage without an atomic exchange (shared storage): a new version with no file in it carries an empty `.dm-keep`, or a stop in the middle of that commit would have left the old save in part.
+- **Check:** `test_save_root.py` (both hosts) builds the save code for the computer and deletes, writes, commits and mounts again, with a file that cannot be deleted and with a stop before every single change to the disk: the next start finds the old save or the new one, whole. `t_fs_commit_list` has the first case on a Mac.
 
 ### A save folder that cannot clone directories
 

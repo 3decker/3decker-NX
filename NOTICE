@@ -77,6 +77,8 @@ each profile's README.md names its source. The Switch 2 launcher's handling of p
 (ShaderLibs.adoptSplitTables) follows Cherry Native 349/350
 The Switch 1 host's hook for oe::SetPerformanceConfiguration(int) (dm/host/hle_oe.c) follows nxnative
 (https://github.com/seedds/nxnative, MIT, Copyright seedds and the nxnative contributors)
+Saves: the root of a mount that a game deletes stays (dm/host/hle_fs.c, s2/dm/host/hle_fs.c), and an old file set aside is not put back over
+one that cannot be read (dm/host/plat/plat_android.c): Peanuts Native 698948fd and 9fec8036 by davdxpx, GPL-3.0, the first found by Shape6253
 Known pipeline lists of four Switch 2 profiles (s2/dm/games/{0400486024DEC000,040074A01BF12000,0400C3F00006E000,0400E88025B1A000}/vk_known.tsv)
 and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 2.0.744 (https://github.com/AlpineBuilds/alpine-releases),
 GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors
