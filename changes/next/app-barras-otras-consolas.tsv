@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	arreglado
+tier	todas
+reports	-
+es	Con el teléfono en vertical o un plegable abierto, la barra de Android ya no tapa los botones en los juegos de Switch 2 y de las demás consolas.
+pt	Com o celular na vertical ou um dobrável aberto, a barra do Android não cobre mais os botões nos jogos de Switch 2 e dos outros consoles.
+en	With the phone upright or a foldable open, Android's bar no longer covers the buttons in Switch 2 games and the other consoles' games.
+source	SystemBars.gameScreen

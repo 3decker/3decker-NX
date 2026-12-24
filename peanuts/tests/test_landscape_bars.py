@@ -36,13 +36,13 @@ class Helper(unittest.TestCase):
         self.assertIn('dev.peanuts.ui.SystemBars.install(this);', app)
         install = self.src[self.src.index('public static void install('):self.src.index('public static void watch(')]
         self.assertIn('p.endsWith(":game")) return;', install)
-        self.assertIn('onActivityPostCreated(Activity a, Bundle b) { watch(a.getWindow()); }', install, 'after setContentView, every activity')
+        self.assertIn('onActivityPostCreated(Activity a, Bundle b) { watch(a.getWindow(), gameScreen(a.getClass().getName())); }', install, 'after setContentView, every activity')
 
     def test_fitted_again_on_focus_and_resize(self):
         watch = self.src[self.src.index('public static void watch('):self.src.index('static void fit(')]
-        self.assertIn('addOnWindowFocusChangeListener(focus -> { if (focus) fit(w); })', watch)
+        self.assertIn('addOnWindowFocusChangeListener(focus -> { if (focus) fit(w, game); })', watch)
         self.assertIn('addOnLayoutChangeListener(', watch)
-        self.assertIn('if (r - l != or - ol || b - t != ob - ot) fit(w);', watch, 'only a new size fits again: hiding the bars never loops')
+        self.assertIn('if (r - l != or - ol || b - t != ob - ot) fit(w, game);', watch, 'only a new size fits again: hiding the bars never loops')
 
     def test_landscape_hides_portrait_shows(self):
         fit = self.src[self.src.index('static void fit('):]
@@ -53,6 +53,22 @@ class Helper(unittest.TestCase):
         self.assertIn('if (c != null) c.show(WindowInsets.Type.systemBars());', compat)
         game = read(SRC / 'dev/nxnative/android/GameActivity.java')
         self.assertIn('Compat.hideBars(getWindow());', game, 'the same swipe as the game')
+
+
+class OtherConsoles(unittest.TestCase):
+    def test_game_screens_keep_the_bars_hidden(self):
+        """3DECKER-NX: a game of another console is not in the :game process: held upright, its screen hides the bars too (they covered the touch controls)"""
+        src = read(BARS)
+        self.assertIn('if (game || w.getContext()', src[src.index('static void fit('):])
+        screens = src[src.index('static boolean gameScreen('):src.index('public static void install(')]
+        named = re.findall(r'"([\w.]+)"', screens)
+        play = read(SRC / 'dev/nxnative/android/AllGamesPlay.java')
+        used = re.findall(r'"([\w.]+)"', play[play.index('String[] SCREENS = {'):play.index('};', play.index('String[] SCREENS = {'))])
+        for f in ('Gba', 'N64'):
+            used += re.findall(r'String SCREEN = "([\w.]+)"', read(SRC / f'dev/nxnative/android/{f}.java'))
+        self.assertEqual(len(used), 5)
+        for u in used + ['dev.nxnative.android.s2.GameActivity']:
+            self.assertTrue(any(u == n or n.startswith('.') and u.endswith(n) for n in named), u)
 
 
 class EveryWindow(unittest.TestCase):
