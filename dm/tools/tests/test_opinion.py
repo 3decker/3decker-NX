@@ -66,7 +66,7 @@ class Source(unittest.TestCase):
     def test_only_a_home_with_nothing_else(self):
         self.assertIn('!SamsungTips.offer(this)) OpinionForm.later(this); else OpinionForm.notNow();', self.main)   # after every other window Home may offer
         later = self.form[self.form.index('static void later('):self.form.index('private static void say(')]
-        for w in ('setupDone(a)', 'a.resumed', 'a.onHome()', 'a.advancedOpen', 'HomeTour.shows(a)', 'a.hasWindowFocus()', 'dev.peanuts.Installer.gameRunning(a)'):
+        for w in ('setupDone(a)', 'a.resumed', 'a.onHome()', 'a.advancedOpen', 'HomeTour.shows(a)', 'ReleasePage.shows(a)', 'a.hasWindowFocus()', 'dev.peanuts.Installer.gameRunning(a)'):
             self.assertIn(w, later)
 
     def test_tries_again_when_home_is_free(self):
@@ -74,6 +74,8 @@ class Source(unittest.TestCase):
         self.assertIn('{ Ondevice.resume(this); OpinionForm.again(this); }', self.main)   # back from Settings or a game's page
         self.assertIn('if (HomeTour.back()) { OpinionForm.again(this); return; }', self.main)
         self.assertIn('OpinionForm.again((MainActivity) a)', (J / 'HomeTour.java').read_text(encoding='utf-8'))
+        self.assertIn('if (ReleasePage.back(this)) { OpinionForm.again(this); return; }', self.main)   # the update's page over Home, by Back or by its buttons
+        self.assertIn('OpinionForm.again((MainActivity) a)', (J / 'ReleasePage.java').read_text(encoding='utf-8'))
         self.assertIn('if (pending && a.resumed) later(a);', self.form)
         self.assertIn('"opinion window not shown: "', self.form)
 

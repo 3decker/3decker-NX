@@ -232,7 +232,7 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
         if (HomeTour.back()) { OpinionForm.again(this); return; }   // 3DECKER-NX: the Home tour closes first
-        if (ReleasePage.back(this)) return;   // the release page over Home
+        if (ReleasePage.back(this)) { OpinionForm.again(this); return; }   // the release page over Home
         if (dev.peanuts.ui.SettingsPage.onBack(this)) return;   // PEANUTS: a tablet's Settings: from a section's page back to the tiles of the sections (dev.peanuts.ui.SettingsPage)
         if (advancedOpen) closeAdvanced();
         else if (settingsPage || settingsGame != null) page(false);

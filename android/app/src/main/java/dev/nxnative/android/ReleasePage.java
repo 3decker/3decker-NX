@@ -48,7 +48,7 @@ final class ReleasePage {
         FrameLayout pageFrame = new FrameLayout(a);
         root.addView(pageFrame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         LinearLayout content = Ui.page(a, pageFrame, 640, true);
-        Runnable close = () -> host.removeView(overlay);
+        Runnable close = () -> { host.removeView(overlay); if (a instanceof MainActivity) OpinionForm.again((MainActivity) a); };
 
         content.addView(Ui.header(a, Ui.back(a, v -> close.run()), "Update available", a.getString(R.string.app_name) + " " + UpdateCheck.text(u.version), null));   // PEANUTS: the app's own name on its update page
         LinearLayout head = Ui.add(content, Ui.card(a), 8);
@@ -85,6 +85,9 @@ final class ReleasePage {
         open = new WeakReference<>(overlay);
         overlay.requestApplyInsets();
     }
+
+    /** Whether the page is over this screen now */
+    static boolean shows(Activity a) { View o = open.get(); return o != null && o.isAttachedToWindow() && o.getContext() == a; }
 
     /** Closes the page when it is open (MainActivity.onBackPressed): true if there was one */
     static boolean back(Activity a) {

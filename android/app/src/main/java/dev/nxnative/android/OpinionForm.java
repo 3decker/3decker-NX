@@ -69,6 +69,7 @@ final class OpinionForm {
         if (!a.resumed || a.isFinishing() || a.isDestroyed()) return "Home is not in front";
         if (!a.onHome() || a.advancedOpen) return "another page is open";
         if (HomeTour.shows(a)) return "the Home tour is open";
+        if (ReleasePage.shows(a)) return "the update's page is open";
         if (!a.hasWindowFocus()) return "another window has the focus";
         return dev.peanuts.Installer.gameRunning(a) ? "a game runs" : null;
     }
