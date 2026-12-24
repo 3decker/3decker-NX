@@ -325,6 +325,13 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `dm/gfx/tools/ssr_databin.py` (from nxnative) takes files of those two names with the index's first words, tells the layouts apart by the spacing of the first records, allows for the update's 64 KiB padding, and reads each output by its section header first. `dm/tools/tests/test_split_databin.py` (synthetic archives).
 - **Found on:** [NINJA GAIDEN 3: Razor's Edge](../../dm/games/01002AF014F4C000/README.md) 1.0.1: 306 of its 1,179 stages, by nxnative's count.
 
+### Ubisoft Anvil's GPUCODEONLY files and version 28 .forge archives
+
+- **Symptom:** the split of a game with `.forge` archives and a root `ShaderDataNVN.bin` ends with `shaders: 0 ()`, in the targeted scan and in the full one, with no `[RED]` line: no reader takes the files, and the whole-file scan finds none of its magics in them.
+- **Cause:** the shaders are in `GPUCODEONLY` blobs: a 0x10-byte header, then code areas, each followed by a `u32` and its control section (`+0x20` its length, `+0x704` the code area's; a compute one has no header). `ShaderDataNVN.bin` is such blobs, the `.forge` archives (version 28) hold more in Oodle blocks of version 3, type 10.
+- **Fix:** `dm/gfx/tools/ssr_gpucode.py`, and `forge.py` (`anvil_entries`, `anvil_blocks`) through `ssr_forge.py`, after Polar's readers. Labels are Polar's (`#GPU@…`, `#<file data id>#GPU@…`), as in the profile's `shader_map.tsv`. `dm/tools/tests/test_split_forge.py` (synthetic archives). Not run on the game's files here.
+- **Found on:** [Immortals Fenyx Rising](../../dm/games/01004A600EC0A000/README.md) 1.3.4 (reports #764, #765): the profile was imported with its tables and without the readers that made them.
+
 ### RGG Studio PARC archives and SLLZ streams
 
 - **Symptom:** the shader split finds no shaders in a game whose RomFS is thousands of PARC archives and whose `main` holds many SLLZ streams: the GLSLC outputs are inside `data/shader/*.par` and in `main`'s SLLZ streams, which no reader decodes.

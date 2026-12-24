@@ -29,6 +29,8 @@ A further 20,311 distinct shaders live inside `scimitar` `.forge` archives (`Dat
 
 The full split reads **22,889 distinct shaders** (905 compute, 15 domain, 95 geometry, 11 hull, 8,871 pixel, 12,992 vertex; 2,578 `global` and 20,311 `other`) with no `[RED]` lines, matching all 46 programs previously captured by `DM_NVN_SHDUMP=1`. There are no vertex / pixel variation pairs: every program is a single stage, so the split supplies no pairing table. The Vulkan build translates all **22,889 / 22,889** shaders into **26,515** `spirv-val`-valid SPIR-V modules (`150.4 MB` `dmsh_vk.lib`, `600.7 MB` before compression).
 
+**3decker-NX:** this app had the profile's tables without their readers until 1.8.1, so every Prepare ended with no shaders (reports #764, #765). The readers here are `ssr_gpucode.py`, and `forge.py` (version 28) through `ssr_forge.py`, with their tests in `dm/tools/tests/test_split_forge.py`; `test_gpu_codeonly.py` and `OodleNeed.java`, named here, are Polar's and not in this repository. The counts above are Polar's, not repeated here.
+
 ## Survey
 
 The survey did not extract the 17 GB `.nup`: `01004A600EC0A000-work/make_survey_dump.py` beside it writes a folder dump whose RomFS files are **sparse** (real sizes and real 32-byte headers, no game data), so `build_ipa_from_nsp.py --survey-only` could read the ExeFS, the manifest, the rewrite-site census and the imports in place; `profile_guess.py` also read the `.nup`'s package paths directly. The report is `01004A600EC0A000-work/survey-dump/01004A600EC0A000_survey/survey.md`. The shader split then read the `.nup` directly; no game file was copied into the repository.

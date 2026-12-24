@@ -1,0 +1,10 @@
+games	01004A600EC0A000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	764 765
+rebuild	sí
+es	Prepararlo se detenía en «Buscando los shaders» sin encontrar ninguno: la app no sabía leer los dos tipos de archivo donde este juego los guarda. Ahora tiene cómo leerlos. No tenemos el juego: falta que alguien lo pruebe.
+pt	A preparação parava em «Procurando os shaders» sem encontrar nenhum: o app não sabia ler os dois tipos de arquivo em que este jogo os guarda. Agora tem como lê-los. Não temos o jogo: falta alguém testar.
+en	Preparing it stopped at «Finding the shaders» with none found: the app could not read the two kinds of file this game keeps them in. Now it has a way to read them. We do not have the game: it is not tried yet.
+source	forge.py version 28, ssr_forge.py, ssr_gpucode.py (after Polar, MIT); test_split_forge.py. The profile's tables came without their readers in 016ccd918

@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.1",
+   "date": "-"
+  },
+  {
    "version": "1.8.0",
    "date": "2026-12-24"
   },
@@ -2408,6 +2412,51 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.1-fenyx-buscar-shaders",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "01004A600EC0A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Prepararlo se detenía en «Buscando los shaders» sin encontrar ninguno: la app no sabía leer los dos tipos de archivo donde este juego los guarda. Ahora tiene cómo leerlos. No tenemos el juego: falta que alguien lo pruebe.",
+    "pt": "A preparação parava em «Procurando os shaders» sem encontrar nenhum: o app não sabia ler os dois tipos de arquivo em que este jogo os guarda. Agora tem como lê-los. Não temos o jogo: falta alguém testar.",
+    "en": "Preparing it stopped at «Finding the shaders» with none found: the app could not read the two kinds of file this game keeps them in. Now it has a way to read them. We do not have the game: it is not tried yet."
+   },
+   "reports": [
+    764,
+    765
+   ],
+   "rebuild": true
+  },
+  {
+   "id": "1.8.1-elliot-fila-falsa",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0400B6302227E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Prepararlo podía detenerse en «Buscando los shaders» por un dato que solo parecía un shader. El cambio de la 1.7.2 no reconocía este caso; ahora la app comprueba más del dato y lo salta si no puede ser un shader. Falta probarlo con el juego.",
+    "pt": "A preparação podia parar em «Procurando os shaders» por um dado que só parecia um shader. A mudança da 1.7.2 não reconhecia este caso; agora o app confere mais do dado e o pula se não pode ser um shader. Falta testar com o jogo.",
+    "en": "Preparing it could stop at «Finding the shaders» on data that only looked like a shader. The change in 1.7.2 did not recognise this case; now the app checks more of the data and skips it when it cannot be a shader. Not tried with the game yet."
+   },
+   "reports": [
+    547,
+    762
+   ]
+  },
   {
    "id": "1.8.0-zelda-totk-ultramano-retroceso",
    "version": "1.8.0",

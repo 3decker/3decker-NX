@@ -1,4 +1,4 @@
-"""The shader split's reader of Ubisoft's Scimitar .forge archives (forge.py, ssr_forge.py, lzo1x.py), on synthetic archives: the three versions, both block versions, LZO1X in Python and
+"""The shader split's reader of Ubisoft's Scimitar .forge archives (forge.py, ssr_forge.py, lzo1x.py), on synthetic archives: the four versions, both block versions, LZO1X in Python and
 in C, and damaged or hostile files, which must end in a line about the entry and never in a hang, a large allocation or a crash. No game files. The archive builder follows
 nxnative's dm/gfx/tests/test_forge.py (seedds/nxnative, MIT, NOTICE)."""
 import contextlib
@@ -21,6 +21,7 @@ import forge
 import hvp
 import lzo1x
 import ssr_forge
+import ssr_gpucode
 
 SRC = Path(forge.__file__).with_name('lzo1x_decode.c')
 
@@ -184,6 +185,70 @@ class Native(unittest.TestCase):
             self.assertEqual(py, out.raw[32:32 + n] if n >= 0 else None, s.hex())
 
 
+def anvil(ents):   # a version 28 archive; ents [(file data id, stored bytes)]. After Polar's test_split_forge.py (hidayat077/Polar, MIT, NOTICE)
+    out = bytearray(0x120 + 20 * len(ents)); out[:9] = forge.MAGIC; struct.pack_into('<Iq', out, 9, 28, 0x40)
+    struct.pack_into('<I', out, 0x40, len(ents)); struct.pack_into('<q', out, 0x74, 0x120); body = b''
+    for i, (fid, e) in enumerate(ents): struct.pack_into('<qQI', out, 0x120 + 20 * i, len(out) + len(body), fid, len(e)); body += e
+    return bytes(out + body)
+
+
+def anvil_block(chunks, typ=10, ver=3):   # chunks [(raw size, stored bytes)]
+    return (forge.BLOCK + struct.pack('<HBII', ver, typ, 0x80040000, len(chunks)) + b''.join(struct.pack('<II', raw, len(s)) for raw, s in chunks)
+            + b''.join(b'\xcc' * 4 + s for _, s in chunks))
+
+
+def compute(seed, n=0x200):   # a headerless compute program: its thread group is in the control section
+    ctl = bytearray(0x880); ctl[:4] = forge.CTL_MAGIC; struct.pack_into('<I', ctl, 0x20, 0x880); struct.pack_into('<I', ctl, 0x704, n); struct.pack_into('<3I', ctl, 0x748, 8, 8, 1)
+    return bytes(ctl), bytes(n - 8) + bytes([seed]) * 8
+
+
+def gpucode(*shaders):   # one GPUCODEONLY blob: each code area, a u32, its control section
+    return ssr_gpucode.MAGIC + struct.pack('<I', 0x300) + b''.join(code + b'\xef\xbe\xad\xde' + ctl for ctl, code in shaders)
+
+
+class Anvil(unittest.TestCase):
+    """Version 28 and GPUCODEONLY files (Immortals Fenyx Rising)"""
+    CS = compute(5)
+
+    def test_shader_file(self):
+        first = gpucode(VS, PS)
+        keys, pairs, extras, said, big, files = scan(first + gpucode(self.CS), 'ShaderDataNVN.bin')
+        self.assertEqual({v[1] for v in keys.values()}, {'vs', 'ps', 'cs'}); self.assertEqual((pairs, big, files), (set(), 0, 1))
+        self.assertEqual(set(keys), {ss.skey(*x) for x in (VS, PS, self.CS)}); self.assertNotIn('RED', said)
+        self.assertIn(f'/ShaderDataNVN.bin#GPU@{0x10 + len(VS[1]) + 4:#x}', {v[0] for v in keys.values()})   # the label form of the profile's shader_map.tsv
+
+    def test_a_control_section_without_its_code_is_counted(self):
+        d = bytearray(gpucode(VS, PS)); struct.pack_into('<I', d, 0x10 + len(VS[1]) + 4 + 0x704, 0x2000)
+        keys, *_, said, _, _ = scan(bytes(d), 'ShaderDataNVN.bin')
+        self.assertEqual(list(keys), [ss.skey(*PS)]); self.assertIn('/ShaderDataNVN.bin: 1 GPUCODEONLY control sections', said)
+
+    def test_archive(self):
+        blob, other = gpucode(VS, PS), gpucode(self.CS)
+        d = anvil([(0x18d3d355980, anvil_block([(4, b'meta')]) + bytes(3) + anvil_block([(len(blob), b'oodle')])), (0x99, other), (0x10, b'tiny'), (0x20, b'no shader in this one')])
+        with mock.patch.object(ss, 'oodle', side_effect=lambda c, n: blob if (c, n) == (b'oodle', len(blob)) else b''): keys, pairs, extras, said, big, files = scan(d)
+        self.assertEqual(set(keys), {ss.skey(*x) for x in (VS, PS, self.CS)}); self.assertEqual(files, 0); self.assertNotIn('RED', said)
+        where = {v[1]: v[0] for v in keys.values()}
+        self.assertTrue(where['vs'].startswith('/DataNX.forge#18d3d355980#GPU@0x') and where['cs'].startswith('/DataNX.forge#99#GPU@0x'), where)
+        self.assertEqual(ss.source_file(where['vs'].lstrip('/'), {'DataNX.forge'}), 'DataNX.forge')
+
+    def test_a_damaged_entry_is_reported_and_costs_that_entry(self):
+        blob = gpucode(PS)
+        def dead(c, n): raise SystemExit('[RED] the decoder ended')
+        for what, bad in {'type': anvil_block([(99, b'x')], typ=6), 'version': anvil_block([(1, b'x')], ver=1), 'cut': anvil_block([(4, b'meta')])[:-1], 'decoder': anvil_block([(99, b'x')]),
+                          'total': anvil_block([(0xffffffff, b'x')] * 2), 'chunk count': forge.BLOCK + struct.pack('<HBII', 3, 10, 0, 0xffffffff)}.items():
+            with self.subTest(what), mock.patch.object(ss, 'oodle', side_effect=dead):
+                keys, _, extras, said, *_ = scan(anvil([(1, bad), (2, blob)]))
+                self.assertEqual(list(keys), [ss.skey(*PS)]); self.assertIn('[RED] /DataNX.forge#1: ', said); self.assertIn('unreadable', [x[0] for x in extras if isinstance(x, tuple)])
+
+    def test_tables_outside_the_file(self):
+        d = anvil([(1, gpucode(PS))])
+        def with_(fmt, at, v): b = bytearray(d); struct.pack_into(fmt, b, at, v); return bytes(b)
+        for what, x in {'cut': d[:-1], 'count': with_('<I', 0x40, 0xffffffff), 'rows': with_('<I', 0x40, 1 << 19), 'header': with_('<q', 13, -8), 'table': with_('<q', 0x74, 1 << 62), 'offset': with_('<q', 0x120, -5)}.items():
+            with self.subTest(what):
+                with self.assertRaises(ValueError): forge.anvil_entries(x)
+                keys, _, extras, said, *_ = scan(x); self.assertIn('RED', said); self.assertEqual(keys, {})
+
+
 class Forge(unittest.TestCase):
     def test_v27(self):
         for ver, size, n in ((1, 0x80008000, 0x8000), (2, 0x80040000, 0x40000)):
@@ -209,7 +274,7 @@ class Forge(unittest.TestCase):
             self.assertEqual(sorted(keys), sorted((ss.skey(*VS), ss.skey(*PS))))
 
     def test_other_versions_and_files_go_on(self):
-        for d in (archive([('a', b'x')], 27).replace(b'\x1b\0\0\0', b'\x1c\0\0\0', 1), b'scimitar\0', b'not a forge' * 9):
+        for d in (archive([('a', b'x')], 27).replace(b'\x1b\0\0\0', b'\x1d\0\0\0', 1), b'scimitar\0', b'not a forge' * 9):
             keys, _, extras, _, big, files = scan(d); self.assertEqual((keys, big, files), ({}, 0, 1))
 
     def test_a_damaged_entry_costs_that_entry(self):
