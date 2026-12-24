@@ -40,6 +40,10 @@ public final class DiscFilesJvmTest {
         eq(false, DiscFiles.cartridge("a.sms", new byte[10]));
         eq(false, DiscFiles.cartridge("a.md", null));
         eq(false, DiscFiles.genesisHeader(rom, 0x20));   // a short read
+        byte[] track = with(0x800, 0x100, "SEGA MEGA DRIVE ");   // a Sega CD's data track of 2048-byte sectors: beside its .cue it was a Genesis game too
+        System.arraycopy("SEGADISCSYSTEM  ".getBytes(StandardCharsets.ISO_8859_1), 0, track, 0, 16);
+        eq(false, DiscFiles.genesisHeader(track, 0x110));
+        eq(false, DiscFiles.cartridge("Game (Track 1).bin", track));
 
         // .cue and .m3u
         eq(Arrays.asList("A (Track 1).bin", "A2.bin"), DiscFiles.cueFiles("FILE \"A (Track 1).bin\" BINARY\r\n  TRACK 01 MODE2/2352\r\n file A2.bin BINARY\nFILE \"A2.bin\" BINARY"));

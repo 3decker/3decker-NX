@@ -43,9 +43,10 @@ final class DiscFiles {
         return n.endsWith(".cue") || n.endsWith(".chd") || n.endsWith(".iso") || n.endsWith(".m3u");
     }
 
-    /** A Genesis cartridge's header: the console's name at 0x100, "SEGA" there or one byte later (n: how many bytes of b are the file's) */
+    /** A Genesis cartridge's header: the console's name at 0x100, "SEGA" there or one byte later (n: how many bytes of b are the file's). A Sega CD's data track in
+     *  2048-byte sectors has it there too, but starts with "SEGADISCSYSTEM" or the like, where a cartridge has its stack's address */
     static boolean genesisHeader(byte[] b, int n) {
-        if (b == null || n < 0x110) return false;
+        if (b == null || n < 0x110 || new String(b, 0, 4, StandardCharsets.ISO_8859_1).equals("SEGA")) return false;
         String s = new String(b, 0x100, 0x10, StandardCharsets.ISO_8859_1);
         return s.startsWith("SEGA") || s.startsWith(" SEGA");
     }
