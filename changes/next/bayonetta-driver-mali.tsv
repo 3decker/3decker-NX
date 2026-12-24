@@ -1,0 +1,9 @@
+games	010076F0049A2000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	551
+es	Nueva opción «Protección contra cierres del driver», para teléfonos donde el juego se cierra siempre al empezar porque falla el driver de gráficos. Puede faltar algún objeto. Falta comprobarla en un teléfono.
+pt	Nova opção «Proteção contra falhas do driver», para celulares em que o jogo sempre fecha ao começar porque o driver de vídeo falha. Algum objeto pode faltar. Falta confirmar em um celular.
+en	New option «Driver crash guard», for phones where the game always closes at the start because the graphics driver crashes. An object may be missing. Still to be checked on a phone.
+source	game.tsv option DM_VK_PSO_CRASH_MEMO (report #551)

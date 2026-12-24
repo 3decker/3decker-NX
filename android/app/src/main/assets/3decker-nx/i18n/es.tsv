@@ -5568,3 +5568,5 @@ Open Memory	Abrir Memoria
 Change GPU driver	Cambiar driver de GPU
 Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.	Android lo cerró mientras estaba en segundo plano, sin decir por qué. Suele ser por memoria. Se pierde el progreso sin guardar.
 The game's own code stopped the run (svcBreak: the SDK's fatal abort).	El propio código del juego detuvo la partida (svcBreak: el aborto fatal del SDK).
+Driver crash guard	Protección contra cierres del driver
+Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way, and if it crashes again the game goes on without that object. For a game that closes at the same place every time. Untested. Restart the game to apply.	Recuerda un programa gráfico que hizo fallar el driver de gráficos del teléfono. El siguiente inicio lo prepara de otra forma y, si vuelve a fallar, el juego sigue sin ese objeto. Para un juego que se cierra siempre en el mismo punto. Sin probar. Reinicia el juego para aplicarlo.
