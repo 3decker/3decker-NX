@@ -46,6 +46,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `game` → `host` | uncompressed SPARSE textures in CPU-accessible plain pools tracked and 2D_ARRAY / SPARSE plain mip copies mirrored | rendering | gap | judgement | 1 | `sparse_plain_all`: [Borderlands 3 Ultimate Edition](../../dm/games/01009970122E4000/README.md) | UE4 RHIAsyncReallocateTexture2D streams BGRA8 heightmaps and 2D_ARRAY materials into SPARSE plain-pool textures; the replay's default for every game since 0.1.11 (a profile without the key, DM_VK_SPARSE_PLAIN_ALL default on), so `on` changes nothing and the profile that set it drops it; `off` keeps a game on block-compressed tracking and 2D-only mirroring |
 | `game` → `host` | when a command memory segment the host lent goes back: at a write over its list (write), not at the grant (nvn_hostseg.h) | race | gap | checked: not yet on a phone; t_nvn_hostseg | 1 | `cmd_reclaim`: [Super Mario Maker 2](../../dm/games/01009B90006DC000/README.md) | Super Mario Maker 2 grants 512 bytes for lists packed closer than that, over neighbours it still calls; the write rule is the exact one and could be every game's once a phone run has shown it |
 | `build` → `engine` | camera projection: no letterbox at the picture's shape | rendering | gap | judgement | 1 | [DRAGON BALL FighterZ](../../dm/games/0100A250097F0000/README.md) | Unreal Engine 4's FMinimalViewInfo::CalculateProjectionMatrixGivenView; a function match could find it in other Unreal Engine 4 games |
+| `build` → `engine` | Monolith memory regions keep their lock | race | gap | checked: 1.1.2 main in nxnative (9 of 25 starts crashed without it, 0 of 30 with it, on a Mac) | 1 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | regions are made without a lock and filled by four loader threads, which share one core on the Switch and run side by side here |
 | `build` → `engine` | r.SetRes sink: the window's width follows the picture's shape | rendering | gap | judgement | 1 | [DRAGON BALL FighterZ](../../dm/games/0100A250097F0000/README.md) | Unreal Engine 4's FSystemResolution sink; a function match could find it in other Unreal Engine 4 games |
 | `build` → `engine` | texture streamer: a mip kept without adding size does not end the loop | rendering | gap | judgement | 1 | [Romancing SaGa 2: Revenge of the Seven](../../dm/games/010045301B86C000/README.md) | Unreal's KeepOneMip answers 0 for a mip that adds no storage (sparse textures take whole 64 KB tiles), the loop takes that as nothing left to keep, and the big mips are read again half a second later: blurred field and characters after every menu |
 | `build` → `engine` | Unity QualitySettings.vSyncCount held at 1 | frame rate | gap | judgement | 1 | [Fire Emblem Engage](../../dm/games/0100A6301214E000/README.md) | an IL2CPP player registers the setter by its icall name, so the place can be found in any Unity game; holding it at 1 stays this profile's choice (its logic steps by the count) |
@@ -60,6 +61,8 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | guard particle GPU readback count (+0x41a90) and zero uninitialized particle state (+0xec40, +0x37760) | rendering | gap | checked: disassembled +0xec40..+0xf000, +0x37468..+0x37764, +0x3f8e0..+0x3f964, +0x419d0..+0x41a90, +0x45ae4..+0x461c0 in 1.0.1 (v65536) | 1 | [Unravel Two](../../dm/games/0100E5D00CC0C000/README.md) | Unravel Two's particle compute shaders are missing from the Data.kit.0 shader library, so the GPU->CPU particle count readback buffer (+0x41a8c) holds unwritten pool floats (e.g. 0x3f424000); that overflows BuildSortArgs's k <<= 8 loop (+0x45f44) to 0 and corrupts the heap in 0x58-byte strides. +0xec40 and +0x37760 also fix uninitialized stack/bucket fields |
 | `build` → `game` | interval controller: the lower bound and the GPU-time path | frame rate | gap | judgement | 1 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | sead::GameFrameworkNx's interval controller in this build; Tears of the Kingdom shares sead but not this code |
 | `build` → `game` | job pool wake-up | race | gap | judgement | 1 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | a lost wake-up in the game's own job pool, not a host or SDK difference |
+| `game` → `engine` | Monolith memory regions keep their lock | race | gap | judgement | 1 | [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) | the engine makes its memory regions without a lock and fills them from four loader threads, which share one core on the Switch and run side by side here |
+| `build` → `game` | new game: InitSystem finishes before the first scene is made | race | gap | judgement | 1 | [Super Mario Odyssey](../../dm/games/0100000000010000/README.md) | two threads of one core and priority take turns on the Switch and run side by side on a phone, where they write the same unlocked resource tables |
 | `build` → `game` | offline start: nn::ssl::Context::Create answers success | runtime | gap | judgement | 1 | [Ultra Kaiju Monster Rancher](../../dm/games/01008E0019388000/README.md) | the game's network start-up gives up the whole start when it cannot make an SSL context, which only online play uses |
 | `build` → `game` | PhysX completion task release | race | gap | judgement | 1 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | a lifetime race in the game's own completion task (its release slot serves this one vtable) |
 | `build` → `game` | present interval 2 → 1 at window creation (+0x71ed08, +0x71f100) and in the operation-mode handler (+0x6edf4) | frame rate | gap | checked: disassembled the NVN fetch loader (main+0x178060, nvn_slots_got.py: builder and setter slots with 2 use sites each), window creation at +0x71e160, the operation-mode handler at +0x6ed30 and the recreate path at +0x720ba0 in 1.0.1 (v65536); FPSLocker Warehouse marks build f04d4fe8bf580369 as needing no patch (no internal-lock or speed flag). On device 2026-12-11 (Adreno 650): runs smoothly at 60 and at a 30 cap, no graphical bugs observed | 1 | [Unravel Two](../../dm/games/0100E5D00CC0C000/README.md) | PhyreEngine's hardcoded present interval: PRendering's window creation asks for 2 through the builder and the setter (main+0x71e160) and its operation-mode handler (main+0x6ed30) repeats 2 for handheld and a cinc value for docked through the setter wrapper (main+0x720b80, sole caller +0x6edf8); the recreate path (main+0x720ba0) preserves the current interval, so these three sites are every place the ask is set. 60 fps is the profile's present_interval display + fps_limit 60 in game.tsv |
@@ -99,6 +102,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | scale the Pokémon appearance timeout at 60 fps | frame rate | blocked: only Sword 1.3.2 checked | checked: Sword 1.3.2 on AYN Thor, Turnip 27.0.0-R2 at 30 and 60 fps | 1 | [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the frame counter can expire before Dynamax finishes at 60 fps |
 | `build` → `game` | step four opening stadium crowd texture tracks | rendering | blocked: one build checked. Other stadium scenes use other tracks | checked: Sword 1.3.2 main on AYN Thor, Turnip 27.0.0-R2 at 60 fps and Game owned 30 | 1 | [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the opening uses discrete atlas rows, and its float sampler blends between them at 60 fps |
 | `build` → `game` | the base clock uses the host frame step | frame rate | blocked: frame-step stubs have no function-matched form yet | judgement | 1 | [Paper Mario: The Origami King](../../dm/games/0100A3900C3E2000/README.md) | the native clock clamps the step to at least two vsyncs |
+| `build` → `game` | two lock loops: the stack store leaves the exclusive loop | race | blocked: a general rule for every module would prepare every game again | judgement | 1 | [Pokémon Legends: Arceus](../../dm/games/01001F5010DFA000/README.md) | a store between the exclusive load and store can drop the reservation every time on Snapdragon 8 Elite, and the loop never ends |
 | `build` → `game` | Unravel Two camera aspect callback in main 1.0.1 | rendering | blocked: one build on hand; the builder entry and the aspect stores could be found by function fingerprint (the getter call feeding the store/builder) | judgement | 1 | [Unravel Two](../../dm/games/0100E5D00CC0C000/README.md) | PhyreEngine's projection builder (main+0x2ac2c0, aspect in s0) and the camera aspect stores (the persistent camera apply at main+0x2abe9c, m_aspect at +0x130; three stack cameras storing s8 to struct+0x130 at main+0x2ad168/+0x2e19d8/+0x2d9a74) are this build's addresses; the aspect getter (main+0x209c40) and the screen-size fitter on it (main+0x391cd0) stay ungated, so only the projections widen (Hor+) |
 | `build` → `game` | view aspect: the view follows a picture wider than 16:9 (Game settings > Aspect ratio / Screen shape) | rendering | blocked: one build on hand; the divisions could be found by function fingerprint (ULocalPlayer::CalcSceneView's rect aspect fdiv feeding the two tanf projection arms) | checked: disassembled in 1.0.0 main f18acda7a11cb2875beda73d69d915a1, read in place from the user .nup (the module's own dynsyms name ULocalPlayer::CalcSceneView at main+0x760b1c and the tanf calls at main+0x76110c/+0x761118/+0x7611ac/+0x7611bc): the view rect fractions (this+0xb0..0xbc times the GetSizeX/GetSizeY virtuals), the default arm (aspect fdiv at main+0x761100, sx/sy divisions at main+0x761110/+0x76111c, the 1.6 literal at 0x2cf42c4) and the constrained arm (PlayerCamera at [[this+0x70]+0x460], flag byte +0x26c bit 1, sx division at main+0x7611b4, custom aspect field +0x274 in s10, sy division at main+0x7611c0); AOLHero::UpdateFOV's own aspect compensation (Utils::GetAspectRatio through its narrower-than-16:9 branch) read and left ungated, as it does nothing wider than 16:9. On-device check pending | 1 | [Outlast 2](../../dm/games/0100DE70085E8000/README.md) | ULocalPlayer::CalcSceneView (main+0x760b1c) builds the projection matrix each frame in two arms: the default arm divides the view rect width/height at main+0x761100 and scales x by (1.6/aspect)/tan (divisions at main+0x761110/+0x76111c), the constrained arm (PlayerCamera flag at camera+0x26c bit 1) scales x by 1.0/tan at main+0x7611b4 and y by the custom aspect at camera+0x274; the gates adjust only the aspect division divisor and the sx dividend on a frame ratio, so fov and the clip planes keep their shipped form (Hor+, the vertical field kept) |
 | `build` → `game` | Ys X: Nordics perspective camera aspect callback in main 1.0.3 | rendering | blocked: one build on hand; the aspect store could be found by function fingerprint (the width/height fdiv feeding the parameter block) | judgement | 1 | [Ys X: Nordics](../../dm/games/0100BAC01E57E000/README.md) | Falcom's camera update (main+0x8ff49c) perspective arm computes aspect = (float)width/height (fields +0xa8/+0xac, fdiv at main+0x8ff698) and stores it to the stack parameter block at main+0x8ff6bc; the orthographic and child-copy arms and the presenter's window/crop fitting stay ungated, so only the perspective projections widen (Hor+) |
@@ -157,6 +161,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Persona 5 Strikers](#persona-5-strikers) | 0 | 0 | 0 | 1 | 0 | `game` |
 | [Pikmin 3 Deluxe](#pikmin-3-deluxe) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Pokémon Brilliant Diamond](#pokémon-brilliant-diamond) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
+| [Pokémon Legends: Arceus](#pokémon-legends-arceus) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Pokémon Mystery Dungeon: Rescue Team DX](#pokémon-mystery-dungeon-rescue-team-dx) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [Pokémon Shield](#pokémon-shield) | 4 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
 | [Pokémon Shining Pearl](#pokémon-shining-pearl) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
@@ -165,7 +170,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [South Park: The Stick of Truth](#south-park-the-stick-of-truth) | 0 | 0 | 0 | 1 | 0 | `game` |
 | [Stray](#stray) | 1 | 0 | 0 | 0 | 0 | `build` → unreviewed |
 | [Super Mario 3D All-Stars: Super Mario Sunshine](#super-mario-3d-all-stars-super-mario-sunshine) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
-| [Super Mario Odyssey](#super-mario-odyssey) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
+| [Super Mario Odyssey](#super-mario-odyssey) | 1 | 0 | 2 | 0 | 0 | `build` → `game` ×2 |
 | [Taiko Risshiden V DX](#taiko-risshiden-v-dx) | 1 | 0 | 0 | 2 | 0 | `game` |
 | [Tales of Berseria Remastered](#tales-of-berseria-remastered) | 127 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [Tales of Berseria Remastered (Asian version)](#tales-of-berseria-remastered-asian-version) | 127 | 0 | 0 | 0 | 0 | `build` → `engine` |
@@ -173,10 +178,11 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [The Legend of Zelda: Breath of the Wild](#the-legend-of-zelda-breath-of-the-wild) | 7 | 0 | 5 | 0 | 0 | `build` → `game` ×2 |
 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | 0 | 0 | 0 | 0 | 1 | `build` → `game` |
 | [The Legend of Zelda: Link's Awakening](#the-legend-of-zelda-links-awakening) | 1 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
-| [The Legend of Zelda: Tears of the Kingdom](#the-legend-of-zelda-tears-of-the-kingdom) | 0 | 0 | 9 | 0 | 0 | `build` → `game` |
+| [The Legend of Zelda: Tears of the Kingdom](#the-legend-of-zelda-tears-of-the-kingdom) | 0 | 0 | 9 | 0 | 0 | `build` → `game`, `game` |
 | [Ultra Kaiju Monster Rancher](#ultra-kaiju-monster-rancher) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Unravel Two](#unravel-two) | 3 | 5 | 3 | 0 | 1 | `build` → `game` ×4 |
-| [Xenoblade Chronicles: Definitive Edition](#xenoblade-chronicles-definitive-edition) | 0 | 0 | 1 | 0 | 0 | `build` → `game` |
+| [Xenoblade Chronicles 2](#xenoblade-chronicles-2) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
+| [Xenoblade Chronicles: Definitive Edition](#xenoblade-chronicles-definitive-edition) | 1 | 0 | 1 | 0 | 0 | `build` → `game`, `build` → `engine` |
 | [Ys X: Nordics](#ys-x-nordics) | 7 | 1 | 0 | 0 | 1 | `build` → `game` ×3 |
 
 ## Games
@@ -1453,6 +1459,16 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **1.3.0 `main`** `94ceae32…`
   - profile [game.tsv:40](../../dm/games/0100000011D90000/game.tsv#L40): engine frame limit set to fps_target (profile fps_lock row): Unity targetFrameRate
 
+### Pokémon Legends: Arceus
+
+[Pokémon Legends: Arceus](../../dm/games/01001F5010DFA000/README.md), `01001F5010DFA000`, [patches.tsv](../../dm/games/01001F5010DFA000/patches.tsv).
+
+- **`build` → `game`**, race, blocked: a general rule for every module would prepare every game again, judgement: two lock loops: the stack store leaves the exclusive loop. A store between the exclusive load and store can drop the reservation every time on Snapdragon 8 Elite, and the loop never ends
+
+- **1.1.1 `main`** `aee8f150…` ([patches.tsv:2](../../dm/games/01001F5010DFA000/patches.tsv#L2))
+  - cut `+0x1e916bc`: lock loop at main+0x1e916b8: str x9,[sp,#0xa0] moved after the loop; stlxr status in w10
+  - cut `+0x1a5aea8`: lock loop at main+0x1a5aea4: str x8,[sp,#0x88] moved after the loop; stlxr status in w9
+
 ### Pokémon Mystery Dungeon: Rescue Team DX
 
 [Pokémon Mystery Dungeon: Rescue Team DX](../../dm/games/01003D200BAA2000/README.md), `01003D200BAA2000`, [patches.tsv](../../dm/games/01003D200BAA2000/patches.tsv).
@@ -1542,9 +1558,12 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 [Super Mario Odyssey](../../dm/games/0100000000010000/README.md), `0100000000010000`, [patches.tsv](../../dm/games/0100000000010000/patches.tsv).
 
 - **`build` → `game`**, race, gap, judgement: save thread start: its done flag is cleared before its message is sent. The game clears the flag after the send and counts on one core running one thread at a time; on a phone the save thread can finish first and the save waits for good
+- **`build` → `game`**, race, gap, judgement: new game: InitSystem finishes before the first scene is made. Two threads of one core and priority take turns on the Switch and run side by side on a phone, where they write the same unlocked resource tables
 
 - **1.3.0 `main`** `b424be15…` ([patches.tsv:9](../../dm/games/0100000000010000/patches.tsv#L9))
   - cut `+0x7aca70`: al::AsyncFunctorThread::start: strb wzr,[x19,#0x18] (mIsDone = false) moved before sendMessage (ldr x0,[x0,#8] becomes ldr x0,[x19,#8])
+  - stub `+0x4b8d48`: opening state: InitSystem runs to its end before the first scene is made
+  - stub `+0x4b8dbc`: opening state: InitSystem is already done here (was the call that started it)
 
 ### Taiko Risshiden V DX
 
@@ -1879,9 +1898,10 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### The Legend of Zelda: Tears of the Kingdom
 
-[The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md), `0100F2C0115B6000`, [patches.tsv](../../dm/games/0100F2C0115B6000/patches.tsv).
+[The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md), `0100F2C0115B6000`, [patches.tsv](../../dm/games/0100F2C0115B6000/patches.tsv), [patches.py](../../dm/games/0100F2C0115B6000/patches.py).
 
 - **`build` → `game`**, frame rate, blocked: frame-step stubs have no function-matched form yet, judgement: 60 fps frame step and render scale. The game's own timing object
+- **`game`**, race, at goal, checked: 1.4.3 main: all seven functions (ModelComponent::tryFinalize, ModelUnit::isRenderFinished, InstancedModel::isRenderFinished, ScreenPicker::read, ScreenPicker::registerCallback, GameModelController::tryFinalize, PreActorModelHandle::freeWrapper) located uniquely and verified by full patch_nso.py rewrite, stub disassembly, and synthetic image tests; 1.5.0 main: the same seven, ModelComponent::tryFinalize's loop closed by b.eq out; b loop instead of b.ne loop, the other six at the same offsets in their functions and the same ScreenPicker layout, every rewritten site emulated: screen-pick model finalization lifetime. Fixes a guest use-after-free in TotK's Ultrahand/Recall ScreenPicker (issues #2155, #4232): ModelComponent::tryFinalize, ModelUnit::isRenderFinished and InstancedModel::isRenderFinished (GameModelController bit-8 path) only wait 1 frame while ScreenPicker reads GameModelController->0x20 back during frame F+2 render (consumed by BaseProcExecutor on frame F+3, and leaving the readback slot non-zero); ScreenPicker::registerCallback sets skip_frames=2 instead of 3 on unzeroed circular-ring slots so update(F1) reads the unwritten ping-pong slot; and neither GameModelController::tryFinalize nor PreActorModelHandle::freeWrapper scrubs ScreenPicker #0 callbacks and readback_buf[]; located structurally across all seven functions without fixed addresses or whole-function fingerprints; Ultrahand/Recall Analyze pick path is specific to TotK
 
 - **1.4.3 `main`** `277178b7…` ([patches.tsv:12](../../dm/games/0100F2C0115B6000/patches.tsv#L12))
   - frame step `+0xd5cc0`: view render size x the host render scale (1.0 = original)
@@ -1927,13 +1947,22 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - stub `+0x41a90`: particle GPU readback: zero bogus live count >= 65536 when compute dispatch is skipped
   - host [unravel_wide.c:36](../../dm/host/android/unravel_wide.c#L36): build check
 
+### Xenoblade Chronicles 2
+
+[Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md), `0100E95004038000`, [patches.py](../../dm/games/0100E95004038000/patches.py).
+
+- **`game` → `engine`**, race, gap, judgement: Monolith memory regions keep their lock. The engine makes its memory regions without a lock and fills them from four loader threads, which share one core on the Switch and run side by side here
+
+
 ### Xenoblade Chronicles: Definitive Edition
 
 [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md), `0100FF500E34A000`, [patches.tsv](../../dm/games/0100FF500E34A000/patches.tsv).
 
 - **`build` → `game`**, frame rate, blocked: frame-step stubs have no function-matched form yet, judgement: party follow above 30 fps: arrive speed-cut cap. CharacterController::updateArriveImpl applies a per-frame 0.9 speed cut tuned for 30 fps
+- **`build` → `engine`**, race, gap, checked: 1.1.2 main in nxnative (9 of 25 starts crashed without it, 0 of 30 with it, on a Mac): Monolith memory regions keep their lock. Regions are made without a lock and filled by four loader threads, which share one core on the Switch and run side by side here
 
 - **1.1.2 `main`** `92c78bb3…` ([patches.tsv:2](../../dm/games/0100FF500E34A000/patches.tsv#L2))
+  - cut `+0x6f6758`: Region::create: isThreadSafe always 1 (and w3,w3,#1 becomes mov w3,#1)
   - stub `+0x4b38b8`: CharacterController::updateArriveImpl: per-frame speed-cut cap 1 - 3*dt instead of 0.9
 
 ### Ys X: Nordics
@@ -2188,14 +2217,16 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 17 compat
+### Profile code, the game's own defects: 22 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
 | Game | Patch | Why (the evidence) |
 |---|---|---|
 | [Super Mario Odyssey](../../dm/games/0100000000010000/README.md) | save thread start: its done flag is cleared before its message is sent | the game's own order in al::AsyncFunctorThread::start, right on the console, where threads of one core never run at once (row from kalasyan's nx2android; untested here) |
+| [Super Mario Odyssey](../../dm/games/0100000000010000/README.md) | new game: InitSystem finishes before the first scene is made | the game's own two threads, of one priority and core, take turns on the console and here write its unlocked resource tables at once (from nxnative; not run on a phone here yet) |
 | [Metroid Prime 4: Beyond](../../dm/games/010019A01E2F2000/README.md) | GPU frame timer start: no slot is taken from an empty free pool | the game's own unchecked index: its graphics thread takes free_pool[count - 1] of three GPU timer slots with no test for a count of 0 between the load and the store, which overwrites the count itself; it gets there whenever the GPU is more frames behind than it has slots |
+| [Pokémon Legends: Arceus](../../dm/games/01001F5010DFA000/README.md) | two lock loops: the stack store leaves the exclusive loop | the game's own machine code: a store between an exclusive load and its store, which the Arm rules do not promise ends (words confirmed by two players in Peanuts Native's issue #363; not run here) |
 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | job pool wake-up | the game's job pool puts a job in one worker's own queue and signals one shared auto-clear event, assuming the worker that slept first is that worker; Horizon's condition wake (priority, then FIFO) has no target worker and the host's matches Mesosphere's (peanuts-docs/reference/threads.md, 'One auto-clear event shared by a pool's workers'; dm/tools/check_thread_cuts.py): a lost wake-up and a boot hang in 4 of 6 Mac runs, the game's own bug |
 | [Romancing SaGa 2: Revenge of the Seven](../../dm/games/010045301B86C000/README.md) | texture streamer: a mip kept without adding size does not end the loop | the engine's own loop over sparse tile sizes, the same storage sizes as on the console (profile from nx2android, untested here) |
 | [Digimon Story Time Stranger](../../dm/games/010062E01FE0C000/README.md) | animation job pool: the wait no longer tidies the job vectors it may empty under running workers (crash at main+0xb7f958 / +0xb7f980, the picture stopping) | the game's pool wait tidies its job vectors holding neither mutex while PoseWorker threads on other cores take and move jobs: the waiting main thread is pinned to core 0 (mask 0x1, with PoseWorker01), PoseWorker00 to core 2 (mask 0x4) and PoseWorker02 runs on any core (mask 0x7), so the tidy and the workers legally overlap on Horizon and no scheduling retires it. AYN Thor A/B, 2026-12-08: with the cut 3/3 boots clean; without it 3/4 stopped (the main thread in the wait at main+0xb7f16c); without it and with the core lock held for good (DM_CORE_PREEMPT=lock, DM_CORE_LOCK_SECS=0) 4/8 stopped the same way (peanuts-docs/reference/threads.md, 'Job vectors emptied by a tidy while workers take from them') |
@@ -2211,3 +2242,6 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Cardfight!! Vanguard Dear Days 2](../../dm/games/0100B6F01DAF6000/README.md) | frame limiter and resource loader sleep instead of yielding | the game's own busy waits, cheap on the console and a whole big core on a phone (profile from nx2android, untested here) |
 | [Mighty Morphin Power Rangers: Rita's Rewind](../../dm/games/0100CAC01C2E4000/README.md) | sprite sheet loader: three empty ticks after each sheet file | the game's own loader: two large sheet files loaded in one frame do not fit in its heap, and whether they share a frame depends on how long the loading steps before them take, which no host can make the console's |
 | [Library Of Ruina](../../dm/games/0100E7A019246000/README.md) | start-up order: the option data is stored without waiting for the splash screen | the game's own start-up order (a null option model when its callback comes before the splash screen's end; profile from nx2android, untested here) |
+| [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) | Monolith memory regions keep their lock | the engine's own regions made without a lock and filled by four loader threads that share one core on the console (from nxnative; not run here) |
+| [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | screen-pick model finalization lifetime | the game frees a model while its own screen picker still reads it back, by its own frame counts (from nxnative; not run here) |
+| [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | Monolith memory regions keep their lock | the engine's own regions made without a lock and filled by four loader threads that share one core on the console (from nxnative; not run here) |

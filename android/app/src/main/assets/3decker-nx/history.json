@@ -2381,6 +2381,24 @@
  },
  "entries": [
   {
+   "id": "1.8.0-zelda-totk-ultramano-retroceso",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100F2C0115B6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Arregla un cierre al buscar objetos con la Ultramano o con Retroceso: el juego soltaba un objeto que todavía estaba mirando. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "Corrige um fechamento ao procurar objetos com Ultrahand ou Recall: o jogo soltava um objeto que ainda estava olhando. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "Fixes a crash while looking for objects with Ultrahand or Recall: the game let go of an object it was still looking at. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.0-ya-funciona",
    "version": "1.8.0",
    "date": "-",
@@ -2396,6 +2414,42 @@
     "en": "If you reported a problem of a game and with a newer version of the app it now runs about 10 minutes, the app asks once whether it works now, with new stars. It is sent only if you tap \"Send\". Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "1.8.0-xenoblade-de-memoria-al-cargar",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100FF500E34A000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego ya no reparte la misma memoria a dos cargas a la vez, lo que podía cerrarlo al arrancar o al cargar. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "O jogo não entrega mais a mesma memória a dois carregamentos ao mesmo tempo, o que podia fechá-lo ao iniciar ou ao carregar. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "The game no longer hands the same memory to two loads at once, which could close it while starting or loading. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.0-xenoblade-2-memoria-al-cargar",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100E95004038000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego ya no reparte la misma memoria a dos cargas a la vez, lo que podía cerrarlo al arrancar o al cargar. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "O jogo não entrega mais a mesma memória a dois carregamentos ao mesmo tempo, o que podia fechá-lo ao iniciar ou ao carregar. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "The game no longer hands the same memory to two loads at once, which could close it while starting or loading. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.0-version-sin-probar-boton",
@@ -3020,6 +3074,25 @@
    "driver": "Turnip"
   },
   {
+   "id": "1.8.0-odyssey-partida-nueva",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100000000010000",
+    "0400000000010000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una partida nueva ya no debería cerrarse ni quedarse parada al empezar: el juego preparaba dos cosas a la vez que deben ir una después de la otra. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "Um jogo novo não deve mais fechar nem travar ao começar: o jogo preparava duas coisas ao mesmo tempo que devem vir uma depois da outra. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "A new game should no longer close or hang while it starts: the game prepared two things at once that must come one after the other. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.0-novedades-de-tu-reporte",
    "version": "1.8.0",
    "date": "-",
@@ -3432,6 +3505,24 @@
     "en": "Help is sorted by what you need: something does not work, my games, learn to use the app, and talk to us. Its first row, \"A game fails or runs slow\", lets you pick the game and send the report from there. The search in Settings also finds words in the app's language. Not tested on a phone yet."
    },
    "area": "app"
+  },
+  {
+   "id": "1.8.0-arceus-congelado-snapdragon-8-elite",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "01001F5010DFA000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Arregla dos esperas del juego que podían no terminar nunca y congelarlo en teléfonos y consolas con Snapdragon 8 Elite. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "Corrige duas esperas do jogo que podiam nunca terminar e congelá-lo em telefones e consoles com Snapdragon 8 Elite. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "Fixes two of the game's waits that could never end and freeze it on phones and handhelds with a Snapdragon 8 Elite. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.0-app-sega",

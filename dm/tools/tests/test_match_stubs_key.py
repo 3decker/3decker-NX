@@ -56,11 +56,13 @@ def profile_inputs(d):   # what of a profile the key reads
 
 
 class Scope(unittest.TestCase):
+    BEFORE, COPIES, MOVED, JVM_SAMPLE = BEFORE, COPIES, MOVED, JVM_SAMPLE
+
     @classmethod
     def setUpClass(cls):
-        if not all((pack_android.EQUIV / c).is_file() for c in COPIES): raise unittest.SkipTest(f'{COPIES} left rewriter_equiv: packs of {BEFORE} rewrite anyway')
-        tar = git('archive', '--format=tar', BEFORE, 'dm/tools', 'dm/games')
-        if tar is None: raise unittest.SkipTest(f'no commit {BEFORE} (shallow clone?)')
+        if not all((pack_android.EQUIV / c).is_file() for c in cls.COPIES): raise unittest.SkipTest(f'{cls.COPIES} left rewriter_equiv: packs of {cls.BEFORE} rewrite anyway')
+        tar = git('archive', '--format=tar', cls.BEFORE, 'dm/tools', 'dm/games')
+        if tar is None: raise unittest.SkipTest(f'no commit {cls.BEFORE} (shallow clone?)')
         cls.t = Path(tempfile.mkdtemp(prefix='stubkey_'))
         cls.old = cls.t / 'before'
         with tarfile.open(fileobj=io.BytesIO(tar)) as f: f.extractall(cls.old, filter='data') if sys.version_info >= (3, 12) else f.extractall(cls.old)
@@ -80,7 +82,7 @@ class Scope(unittest.TestCase):
         for d in sorted((REPO / 'dm/games').iterdir()):
             od = self.old / 'dm/games' / d.name
             if not (d / 'game.tsv').is_file() or not (od / 'game.tsv').is_file(): continue
-            if d.name not in MOVED and profile_inputs(d) != profile_inputs(od): continue   # its own change since BEFORE: not this one's
+            if d.name not in self.MOVED and profile_inputs(d) != profile_inputs(od): continue   # its own change since BEFORE: not this one's
             bids = build_ids(game.Game(d))
             for m in MODULES:
                 if not bids.get(m): continue
@@ -93,7 +95,7 @@ class Scope(unittest.TestCase):
             profiles.add(gid)
             if old in now: kept += 1
             else: moved.add(gid)
-        self.assertEqual(moved, MOVED, 'a profile whose pack of the earlier tools no longer counts as current, or one of the two that still does')
+        self.assertEqual(moved, self.MOVED, 'a profile whose pack of the earlier tools no longer counts as current, or one of the two that still does')
         self.assertGreater(len(profiles), 300, 'too few profiles compared')
         self.assertGreater(kept, 600)
 
@@ -103,7 +105,7 @@ class Scope(unittest.TestCase):
         if shutil.which('javac') is None: self.skipTest('no JDK')
         tree = self.t / 'apk'   # the APK's tools.zip as RewriteKey reads it: dm/tools/*.py and rewriter_equiv, the profiles' files
         shutil.copytree(REPO / 'dm/tools', tree / 'dm/tools', ignore=shutil.ignore_patterns('tests', '__pycache__'))
-        for gid in JVM_SAMPLE: shutil.copytree(REPO / 'dm/games' / gid, tree / 'dm/games' / gid)
+        for gid in self.JVM_SAMPLE: shutil.copytree(REPO / 'dm/games' / gid, tree / 'dm/games' / gid)
         classes = self.t / 'classes'
         if not classes.is_dir():
             src = REPO / 'android/app/src'
@@ -111,15 +113,23 @@ class Scope(unittest.TestCase):
                          str(src / 'jvmtest/java/dev/nxnative/android/RewriteKeyJvmTest.java')], check=True, capture_output=True, text=True)
         seen = set()
         for gid, m, src, old, now in self.cases():
-            if gid not in JVM_SAMPLE: continue
+            if gid not in self.JVM_SAMPLE: continue
             r = javarun.run(['java', '-cp', str(classes), 'dev.nxnative.android.RewriteKeyJvmTest', str(tree), str(src), f'dm/games/{gid}/', m, *pack_android.REWRITER],
                             capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             java = r.stdout.split('\n')[:-1]
             self.assertEqual(java, now, f'{gid} {m}: RewriteKey.keys is not pack_android.py rewrite_keys')
-            self.assertEqual(old in java, gid not in MOVED, f'{gid} {m}')
+            self.assertEqual(old in java, gid not in self.MOVED, f'{gid} {m}')
             seen.add(gid)
-        self.assertEqual(seen, set(JVM_SAMPLE))
+        self.assertEqual(seen, set(self.JVM_SAMPLE))
+
+
+class Fixes180(Scope):
+    """3DECKER-NX 1.8.0's code fixes (test_code_fixes_180.py): nso_match.py learnt to place a stub by a search (`locate`), which no other profile uses, so its bytes from before are
+    kept too, and only the games with a fix are written again"""
+    BEFORE, COPIES = '1336cdae2303', ('nso_match.py.744396a3ee34',)
+    MOVED = {'0100000000010000', '01001F5010DFA000', '0100E95004038000', '0100F2C0115B6000', '0100FF500E34A000'}   # Odyssey, Legends: Arceus, Xenoblade 2, Tears of the Kingdom, Xenoblade DE
+    JVM_SAMPLE = ('0100000000010000', '0100F2C0115B6000', '0100152000022000', '0100A8E016236000')
 
 
 if __name__ == '__main__':
