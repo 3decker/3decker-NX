@@ -365,6 +365,10 @@ One row per profile; the notes are each profile's `README.md`.
 | [Minecraft: Nintendo Switch Edition](01006BD001E06000/README.md) | `01006BD001E06000` | 1.0.17 | 4.4.1 | 4J Studios' engine; profile from nxnative, no shader tables, untested here | NVN |
 | [Fire Emblem Warriors: Three Hopes](010071F0143EA000/README.md) | `010071F0143EA000` | 1.0.2 | 12.3.7 | Koei Tecmo's KTGL; profile from nxnative, no shader tables, untested here | NVN |
 | [Another Code: Recollection](0100CB9018F5A000/README.md) | `0100CB9018F5A000` | 1.0.0 (base) | 13.3.2 | Unity 2021.2.9f1 IL2CPP; profile from nxnative, no shader tables, untested here | NVN |
+| [Golf Story](0100779004172000/README.md) | `0100779004172000` | 1.0.1 | 1.6.0 | Unity IL2CPP, FMOD; provisional profile from an nxnative report, no shader tables, untested here | NVN |
+| [Shovel Knight: Treasure Trove](010057D0021E8000/README.md) | `010057D0021E8000` | 4.2 | 6.5.0 | Yacht Club Games' engine; profile and shader tables from nxnative, untested here | NVN |
+| [FEZ](01008D900B984000/README.md) | `01008D900B984000` | 1.0.2 | 10.4.1 | MonoGame; profile from nxnative, no shader tables, untested here | NVN |
+| [Sonic Origins](01009FB016286000/README.md) | `01009FB016286000` | 2.0.2 | 13.3.0 | Retro Engine, CRIWARE; profile from nxnative PR #3967, no shader tables, untested here | NVN |
 | [Super Mario Odyssey](0100000000010000/README.md) | `0100000000010000` | 1.3.0, 1.4.1 | 7.3.2 | Nintendo EPD (sead / agl, NintendoWare) | NVN |
 | [Stray](010075101EF84000/README.md) | `010075101EF84000` | 1.0.0 (base) | 17.5.6 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Super Mario Party Jamboree](0100965017338000/README.md) | `0100965017338000` | 2.3.0 | 17.5.9 | NintendoWare Bezel Engine 2.9 | NVN |

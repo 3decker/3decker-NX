@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	438 517 642
+es	Al agregar un juego de Switch 2 convertido para la Switch original, la app ya no te ofrece pedirlo: te dice qué es y qué juego de Switch 2 agregar.
+pt	Ao adicionar um jogo de Switch 2 convertido para o Switch original, o app não oferece mais pedi-lo: explica o que é e qual jogo de Switch 2 adicionar.
+en	When you add a Switch 2 game converted for the original Switch, the app no longer offers to request it: it says what it is and which Switch 2 game to add.
+source	GameRequest.converted: title IDs from traumzip/Ounce2NX games/*/profile.ini (MIT) and ad3333m/CardsNX presence.hpp kPorted, facts only

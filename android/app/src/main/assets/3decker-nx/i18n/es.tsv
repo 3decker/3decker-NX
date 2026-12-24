@@ -5293,6 +5293,9 @@ libretro-common (in LibretroDroid)	libretro-common (dentro de LibretroDroid)
 May prevent the rare crash when a level ends or memory is cleaned up. Turn it off if the game stutters or closes more. Restart the game to apply.	Puede evitar el cierre poco frecuente al terminar un nivel o al liberar memoria. Apágala si el juego tiene tirones o se cierra más. Reinicia el juego para aplicarla.
 # Request this game (GameRequestUi, All consoles' Not supported yet cards)
 {} has a profile in 3decker-NX now. Add it again to play it.	{} ya tiene perfil en 3decker-NX. Agrégalo otra vez para jugarlo.
+A converted Switch 2 game	Un juego de Switch 2 convertido
+{} ({}) is a Switch 2 game converted for the original Switch with a PC tool. This app does not run converted games.	{} ({}) es un juego de Switch 2 convertido para la Switch original con una herramienta de PC. Esta app no ejecuta juegos convertidos.
+It runs the Switch 2 game itself: add your own dump of it ({}) on the Switch 2 side.	Ejecuta el juego de Switch 2 original: agrega tu propia copia ({}) en el lado de Switch 2.
 Add it now	Agregarlo ahora
 {} ({}) does not have a profile in 3decker-NX yet, so it cannot be played for now.	{} ({}) todavía no tiene perfil en 3decker-NX, así que no se puede jugar por ahora.
 It stays in All consoles as Not supported yet. When an update brings its profile, you can add it from there.	Queda en Todas las consolas como Sin soporte todavía. Cuando una actualización traiga su perfil, podrás agregarlo desde ahí.

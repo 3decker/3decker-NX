@@ -316,7 +316,7 @@ public final class RuntimeShaderMapTest {
         flagged = sorted(p.parent.name for p in (REPO / 'dm/games').glob('*/shader_map.tsv') if self.all_runtime(p.read_text(encoding='utf-8')) == 'true')
         self.assertLessEqual(set(flagged), {'010021C000B6A000', '0100CAC01C2E4000', '0100F8D01A06E000',
                                               '01009BC00C38A000', '01004680124E6000',
-                                              '01008B900DC0A000', '01004B800AF5A000', '0100A2B013C4E000'})   # The Binding of Isaac: Afterbirth+ once its profile is in, Power Rangers: Rita's Rewind (#1209) and ASTLIBRA Revision (#896): every shader a run-time capture
+                                              '01008B900DC0A000', '01004B800AF5A000', '0100A2B013C4E000', '010057D0021E8000'})   # The Binding of Isaac: Afterbirth+ once its profile is in, Power Rangers: Rita's Rewind (#1209) and ASTLIBRA Revision (#896): every shader a run-time capture
         # 3DECKER-NX: The Binding of Isaac: Rebirth and Bloodstained: Curse of the Moon 2, profiles the Cherry Native 1.2.0 port carries, are all run-time captures too
         # 3DECKER-NX: FINAL FANTASY VIII Remastered (01008B900DC0A000, 34 GLSLC captures) and Bloodstained: Curse of the Moon (01004B800AF5A000, 11), from the Polar import, too; Puppy Cross (0100A2B013C4E000), from nx2android
     # PEANUTS end
