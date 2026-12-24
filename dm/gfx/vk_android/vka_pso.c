@@ -2390,12 +2390,14 @@ static void pp_hold(int me) {
     }
     if (held) atomic_store(&g_pp_cur[me], atomic_load(&g_pp_next));   // (before it takes a program: never past the one it takes)
 }
-// 3DECKER-NX: the memory maps, looked at every 2 s by whichever thread comes first (a read of /proc/self/maps: tens of ms at 40,000 maps). g_pp_maps: the last count, for the log
+// 3DECKER-NX: the memory maps, looked at by whichever comes first, a preparing thread between two programs or the step's own loop (which sees them while every thread is inside a
+// long compile, as PEANUTS c62324a0 does), every 0.2-2 s (vkpg_maps_wait: a read of /proc/self/maps takes tens of ms at 40,000 maps). g_pp_maps: the last count, for the log
 static _Atomic int g_pp_maps = -1, g_pp_maps_max;
 static int pp_maps_full(void) {
-    static _Atomic uint64_t last; uint64_t t = now_ns(), l = atomic_load(&last);
-    if ((l && t - l < 2000000000ull) || !atomic_compare_exchange_strong(&last, &l, t)) return 0;
-    int mx = 0, c = plat_maps_count(&mx);
+    static _Atomic uint64_t last, gap; uint64_t t = now_ns(), l = atomic_load(&last);
+    if ((l && t - l < atomic_load(&gap)) || !atomic_compare_exchange_strong(&last, &l, t)) return 0;
+    int mx = 0, c = plat_maps_count(&mx), was = atomic_load(&g_pp_maps);
+    atomic_store(&gap, vkpg_maps_wait(was, c, now_ns() - t));
     atomic_store(&g_pp_maps, c); atomic_store(&g_pp_maps_max, mx);
     return vkpg_maps_full(c, mx, VKA_ENV("DM_VK_PSO_PREP_MAPS_PCT", VKPG_PREP_MAPS_PCT));
 }
@@ -2467,7 +2469,11 @@ static void pp_prepare(void) {
         if (low > g_pp_total) low = g_pp_total;
         for (int i = 0; i < nt; i++) { uint32_t c = atomic_load(&g_pp_cur[i]); if (c != UINT32_MAX) { live = 1; if (c < low) low = c; } }   // (PP_HELD: alive, above every low)
         if (!live) break;
-        if (atomic_load(&g_pp_skip)) continue;   // (no more saves: the threads are ending)
+        if (atomic_load(&g_pp_skip) || atomic_load(&g_pg_lowmem)) continue;   // (no more saves: the threads are ending; the one after the step keeps what they made)
+        if (pp_maps_full()) {   // 3DECKER-NX, after PEANUTS c62324a0: the threads end after the programs they are at
+            if (!atomic_exchange(&g_pg_lowmem, 1)) VLOG("preparing shaders: %d of the process's %d memory maps in use (DM_VK_PSO_PREP_MAPS_PCT): stopping after the current programs; the rest is prepared at the next start", atomic_load(&g_pp_maps), atomic_load(&g_pp_maps_max));
+            continue;
+        }
         if (atomic_load_explicit(&g_pso_paused, memory_order_relaxed) && !VKA_ENV("DM_VK_PSO_PREP_BG", 0)) continue;   // 3DECKER-NX: nothing is made meanwhile (pp_hold); the suspend saved
         if (now_ns() - last > every) {
             last = now_ns(); pp_mark(low);

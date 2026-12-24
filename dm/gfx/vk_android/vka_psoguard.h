@@ -74,6 +74,13 @@ static inline uint32_t vkpg_parts_total(uint64_t bytes, uint64_t per, uint32_t d
 // 1 = end the step: the process's memory maps (count of max; max <= 0 or count < 0 = not known) are at pct of vm.max_map_count or more (0 = no check). The driver's
 // compiles leave maps behind (vka_psogate.h), and past the limit any allocation of the process fails: a thread of the step in the driver ends it with an abort
 static inline int vkpg_maps_full(long count, long max, int pct) { return pct > 0 && max > 0 && count >= 0 && count * 100 >= (long)pct * max; }
+// How long until the maps are counted again (ns): 0.2 s while they climb (1000 or more since the last count was; one step went from 5,306 to 63,064 maps in 1.56 s, PEANUTS #2637),
+// else 20 times what this count took, 0.2 to 2 s. was or now < 0: not known
+static inline uint64_t vkpg_maps_wait(long was, long now, uint64_t took_ns) {
+    const uint64_t lo = 200000000ull, hi = 2000000000ull;
+    if (was >= 0 && now >= 0 && now - was >= 1000) return lo;
+    return took_ns >= hi / 20 ? hi : took_ns * 20 < lo ? lo : took_ns * 20;
+}
 // 1 = stop the step: MemAvailable (MiB; 0 = not known) is under the floor (0 = no check)
 static inline int vkpg_low_mem(uint64_t avail_mb, uint64_t floor_mb) { return floor_mb && avail_mb && avail_mb < floor_mb; }
 
