@@ -539,6 +539,13 @@ static void main_handoff_wait(thr_t *self, thr_t *peer) {
     if (self->handle == 0x1001 && g_main_handoff_peer == peer) g_main_handoff_peer = NULL;
 }
 // PEANUTS end
+// 3DECKER-NX: a 32-bit game's host call has returned (dm/host/a32, the outermost one: no host lock is held). After a native wait in it the thread runs without its core's lock
+// until its next SVC; here it takes it again, so with the core lock on a frame that starts after a sleep does not run beside another thread of its core
+void dm_core_lock_back(void) {
+    if (!core_lock_on()) return;
+    thr_t *t = pthread_getspecific(g_keythr);
+    if (t && t->clk < 0 && !atomic_load(&t->svc_regs)) core_lock_take(t);
+}
 // Suspend until woken or timed out (ns<0 infinite, 0 immediate timeout); returns wres or R_TIMEOUT
 static int64_t block_wait(thr_t *t, int kind, int64_t ns);
 static int64_t block(thr_t *t, int kind, int64_t ns) {
@@ -704,7 +711,9 @@ extern void dm_thread_enter(uint64_t entry, uint64_t arg, uint64_t sp);   // ent
 void (*guest_thread_enter_hook)(uint64_t entry, uint64_t arg, uint64_t sp);
 void *(*guest_thread_stack_hook)(size_t size);
 void (*guest_thread_stack_free_hook)(void *stack, size_t size);
-void (*guest_thread_dump_hook)(uint32_t handle, uint64_t entry, uint64_t arg, uint64_t lr, uint64_t sp);   // 3DECKER-NX (dm.h)
+void (*guest_thread_dump_hook)(uint32_t handle, uint64_t entry, uint64_t arg, uint64_t lr, uint64_t sp, uint64_t lock);   // 3DECKER-NX (dm.h)
+int (*guest_code_hook)(uint64_t pc);   // 3DECKER-NX (dm.h)
+uint32_t dm_guest_self_handle(void) { thr_t *t = pthread_getspecific(g_keythr); return t ? t->handle : 0; }   // 3DECKER-NX: for DM_A32_LOCKS
 /* 3DECKER-NX: a 32-bit game's threads get host stacks below 4 GB, which are scarce (the heap takes most of it). They used to be kept forever, 1 MB for each
    thread the game made: Pikmin 3 Deluxe makes one for each movie and died with "no room below 4 GB for a thread's stack" (report #80). Such a thread is
    made joinable; when it ends its entry is marked done (under G), and the next CreateThread joins the done ones (outside G) and hands their stacks back. */
@@ -873,7 +882,7 @@ static void on_preempt_sig(int sig, siginfo_t *si, void *uc_) {
     thr_t *t = pthread_getspecific(g_keythr);
     if (!t || !atomic_exchange(&t->preempt_req, 0) || t->clk < 0 || atomic_load(&t->svc_regs)) return;
     ucontext_t *uc = uc_;
-    if (!module_of((void *)PLAT_UC_PC(uc)) && !guest_code_extra(PLAT_UC_PC(uc))) return;   // in host code: not stopped there (the waiter signals again)
+    if (!module_of((void *)PLAT_UC_PC(uc)) && !guest_code_extra(PLAT_UC_PC(uc)) && !(guest_code_hook && guest_code_hook(PLAT_UC_PC(uc)))) return;   // in host code: not stopped there (the waiter signals again)   // 3DECKER-NX: nor was a 32-bit game's translated code known as guest code: a holder kept its core until its next SVC
     int e = errno; core_lock_give(t); core_lock_take(t); errno = e;
 }
 static void preempt_install(void) {
@@ -1394,7 +1403,7 @@ void svc_thread_dump(void) {
         // Read page by page up to the first unreadable one: a thread waiting near its stack top (a shallow worker) has PROT_NONE stack region above it, and one read would fail whole
         uint64_t *sr = atomic_load(&t->svc_regs);
         // 3DECKER-NX: a 32-bit game's modules are not in module_of's table and its frames have no x29 chain: dm/host/a32 names the svc's caller and the stack's return addresses
-        if (guest_thread_dump_hook && t->started && !t->exited) guest_thread_dump_hook(t->handle, t->entry, t->arg, t->last_lr, sr && t->wkind ? sr[99] : 0);
+        if (guest_thread_dump_hook && t->started && !t->exited) guest_thread_dump_hook(t->handle, t->entry, t->arg, t->last_lr, sr && t->wkind ? sr[99] : 0, t->wkind == 1 ? t->waddr : 0);
         else if (sr && t->wkind) { uint64_t stk[160]; size_t got = 0; uint64_t sa = sr[99], pg = plat_page_size();
             while (got < sizeof stk) { size_t n = sizeof stk - got, room = pg - ((sa + got) & (pg - 1)); if (n > room) n = room;
                 if (plat_mem_read(sa + got, (uint8_t *)stk + got, n)) break;

@@ -16,6 +16,7 @@
 #include "../hle.h"
 #include "../plat/plat.h"
 #include "a32_bridge.h"
+#include "a32_locks.h"
 #include "a32_hostsigs.h"   /* generated at build time from dm/host's HLE_FORCE declarations (dm/tools/a32/hostsigs.py) */
 #include "a32_load.h"
 #include "a32_low.h"
@@ -93,7 +94,10 @@ static void where_start(void) {
 
 /* 3DECKER-NX: a thread's line of the state dump (hle_thread.c svc_thread_dump): where its last svc was made and, while it waits, the return addresses on its stack.
    Its ThreadType (the argument of the SDK's thread entry) names it: the words of it that point into a module, the thread's own function among them, and its name's text */
-static void thread_dump(uint32_t handle, uint64_t entry, uint64_t arg, uint64_t lr, uint64_t sp) {
+static void locks_dump(uint32_t word);
+static void locks_svc(uint32_t num, const uint32_t *r, char kind);
+static int g_locks_on;
+static void thread_dump(uint32_t handle, uint64_t entry, uint64_t arg, uint64_t lr, uint64_t sp, uint64_t lock) {
     char bt[512] = "", tt[512]; size_t o = 0; uint32_t w[128]; tt[0] = 0;
     if (sp) guest_stack((uint32_t)sp, bt, sizeof bt);
     if (entry && arg && !plat_mem_read(arg, w, sizeof w)) for (int i = 0; i < 128 && o < sizeof tt - 80; i++) {
@@ -105,6 +109,11 @@ static void thread_dump(uint32_t handle, uint64_t entry, uint64_t arg, uint64_t 
     }
     a32_module *m = a32_module_of(&g_rt, (uint32_t)lr);
     fprintf(stderr, "[dm]   %#x a32: last svc from %s+%#x; stack%s; thread object%s\n", handle, m ? m->name : "?", m ? (uint32_t)lr - m->base : (uint32_t)lr, bt, tt);
+    if (lock) locks_dump((uint32_t)lock);
+}
+static int code_pc(uint64_t pc) {   /* guest_code_hook: read in a signal handler, the modules are set before any guest thread runs */
+    for (int i = 0; i < g_rt.n_mods; i++) if (pc - (uint64_t)(uintptr_t)g_rt.mods[i].code < g_rt.mods[i].code_size) return 1;
+    return 0;
 }
 static __thread a32_ctx *t_svc;   /* 3DECKER-NX: the guest registers of the svc being served, for the dump */
 int a32_host_svc(a32_ctx *c, uint32_t num) {
@@ -113,7 +122,10 @@ int a32_host_svc(a32_ctx *c, uint32_t num) {
         LOG("a32: Break(%#x, %#x, %#x) from %s+%#x; stack%s", c->r[0], c->r[1], c->r[2], m ? m->name : "?", m ? c->r[14] - m->base : c->r[14], bt);
     }
     where_enter("svc", num, c->r[14], c->r[13]);
+    int lk = g_locks_on && num >= 0x1A && num <= 0x1C; uint32_t a[4] = {c->r[0], c->r[1], c->r[2], c->r[3]};
+    if (lk) locks_svc(num, a, (char)("ABC"[num - 0x1A]));
     a32_ctx *prev = t_svc; t_svc = c; int r = a32_os_svc(&g_os, c, num); t_svc = prev;
+    if (lk && num == 0x1A) locks_svc(num, a, 'a');
     where_leave(); return r; }
 int a32_host_undef(a32_ctx *c, uint32_t word) { return a32_os_undef(&g_os, c, word); }
 int a32_host_svc64(uint32_t num, uint64_t *x) {
@@ -247,6 +259,7 @@ static int fault_where(void *addr, int is_write, void *uc) {
 }
 
 /* ---- the host calling the game's functions (guest_sym): thunks (a32_bridge.h) that run them on the calling guest thread ---- */
+void dm_core_lock_back(void);   /* hle_thread.c */
 static __thread a32_ctx *t_cur;   /* the guest thread whose bridge call this host thread is making */
 
 /* a crash inside a host function: the game's call that led there (the registers it passed, its lr and stack). The crash report alone names only the host's side */
@@ -381,7 +394,7 @@ int a32_host_miss(a32_ctx *c, uint32_t pc) {
     if (atomic_load_explicit(&traced, memory_order_relaxed) < 400 && strcmp(f->name, "nvnDeviceGetProcAddress") && atomic_fetch_add(&traced, 1) < 400) LOG("a32:   %s(%#x, %#x, %#x, %#x)", f->name, c->r[0], c->r[1], c->r[2], c->r[3]);
     a32_ctx *prev = t_cur; t_cur = c;
     const char *why = a32_bridge_call(&f->plan, c);
-    t_cur = prev;
+    t_cur = prev; if (!prev) dm_core_lock_back();
     if (why) { LOG("a32: host call %s stopped: %s", f->name, why); return 0; }
     return 1;
 }
@@ -702,7 +715,74 @@ static void heap_hooks_install(void) {
     LOG("a32: DM_A32_HEAP_LOG / DM_A32_HEAP_CAP / DM_A32_HEAP_FIT set, but this game's build has no known sead::ExpHeap::create (only New Super Mario Bros. U Deluxe 1.0.2): nothing hooked");
 }
 
+/* ---- 3DECKER-NX: DM_A32_LOCKS=1 (a32_locks.h): the SDK's mutex functions hooked at their entry, their callers noted. Off by default: every lock leaves the translated code ---- */
+static const char *const k_lock_fn[3] = {"_ZN2nn2os9LockMutexEPNS0_9MutexTypeE", "_ZN2nn2os12TryLockMutexEPNS0_9MutexTypeE", "_ZN2nn2os11UnlockMutexEPNS0_9MutexTypeE"};
+enum { LOCK_HOOK0 = 4, MUTEX_WORD = 0x10 };   /* the lock word in a 32-bit MutexType: state, recursive, level +4, nest count +8, owner +0xc */
+static lk_mutex *g_locks; static uint32_t g_lock_at[3]; static _Atomic uint32_t g_locks_full;
+static uint32_t g_rd(uint32_t a) { return *(const volatile uint32_t *)(uintptr_t)a; }
+static void g_wr(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; }
+static void lock_event(uint32_t mutex, char kind, uint64_t waited, uint32_t lr, uint32_t sp, int make) {
+    uint32_t dm_guest_self_handle(void);
+    lk_mutex *m = lk_find(g_locks, mutex, make);
+    if (!m) { if (make) atomic_fetch_add(&g_locks_full, 1); return; }
+    lk_ev e = {.t = now_ns(), .waited = waited, .thr = dm_guest_self_handle(), .nest = g_rd(mutex + 8), .owner = g_rd(mutex + 12), .word = g_rd(mutex + MUTEX_WORD), .kind = kind};
+    int n = 0; if (lr) e.stk[n++] = lr;
+    for (uint32_t a = sp & ~3u, end = (sp & ~0xFFFu) + 0x1000; a < end && a - sp < 0x180 && n < LK_STK; a += 4) {   /* inside the page sp is in: readable */
+        uint32_t w = g_rd(a); a32_module *mod = (w & 3) ? NULL : a32_module_of(&g_rt, w);
+        if (!mod || w - mod->base < mod->code_lo + 4 || w - mod->base >= mod->code_lo + 4 * mod->table_n || w == lr) continue;
+        uint32_t call = g_rd(w - 4);   /* a return address follows a call: bl, or blx rm */
+        if ((call & 0x0F000000u) == 0x0B000000u || (call & 0x0FFFFFF0u) == 0x012FFF30u) e.stk[n++] = w;
+    }
+    lk_note(m, &e);
+}
+static void locks_svc(uint32_t num, const uint32_t *r, char kind) { lock_event((num == 0x1A ? r[1] : r[0]) - MUTEX_WORD, kind, 0, 0, 0, 0); }   /* only a mutex already seen: other lock words are no MutexType */
+static int lock_hook(a32_ctx *c, int i) {
+    uint32_t mutex = c->r[0], lr = c->r[14], sp = c->r[13], fn = g_lock_at[i]; uint64_t t0 = now_ns();
+    if (i == 2) lock_event(mutex, 'U', 0, lr, sp, 1); else c->r[14] = g_rt.stop_pc;
+    if (!lk_first(g_rd(fn), c->r, g_rd, g_wr)) return 0;
+    if (i == 2) { c->next_pc = fn + 4; return 1; }
+    int stop = a32_run(&g_rt, c, fn + 4);
+    if (stop != A32_STOP_RETURN) { LOG("a32: %s stopped %s at %#x", k_lock_fn[i], a32_stop_name(stop), c->next_pc); return 0; }
+    lock_event(mutex, i == 0 ? 'L' : (c->r[0] & 0xFF) ? 'T' : 't', now_ns() - t0, lr, sp, 1);
+    c->next_pc = lr; return 1;
+}
+static void locks_install(void) {
+    const char *e = getenv("DM_A32_LOCKS"); if (!e || !*e || *e == '0') return;
+    for (int i = 0; i < 3; i++) {   /* all three can be hooked, or none is */
+        uint32_t f = a32_sym(&g_rt, k_lock_fn[i]); a32_module *m = f ? a32_module_of(&g_rt, f) : NULL; uint32_t k = m ? (f - m->base - m->code_lo) / 4 : 0;
+        if (!m || k + 1 >= m->table_n || !m->table[k] || !m->table[k + 1] || !lk_first_known(g_rd(f))) {
+            LOG("[RED] a32: DM_A32_LOCKS: %s (%#x, first word %#x) cannot be hooked; no lock is traced", k_lock_fn[i], f, f ? g_rd(f) : 0); return; }
+        g_lock_at[i] = f;
+    }
+    g_locks = calloc(LK_SLOTS, sizeof *g_locks); if (!g_locks) return;
+    for (int i = 0; i < 3; i++) { a32_module *m = a32_module_of(&g_rt, g_lock_at[i]);
+        if (a32_module_hook(m, g_lock_at[i] - m->base, LOCK_HOOK0 + i, g_rt.bridge_lo + 4u * (HOOK_SLOT0 + LOCK_HOOK0 + (uint32_t)i))) die("a32: DM_A32_LOCKS: hook %d failed", i); }
+    g_locks_on = 1;
+    LOG("a32: DM_A32_LOCKS=1: the game's LockMutex, TryLockMutex and UnlockMutex are traced");
+}
+static void lock_line(const char *what, const lk_ev *e, uint64_t now) {
+    char b[400]; int o = 0; b[0] = 0;
+    for (int k = 0; k < LK_STK && e->stk[k] && o < (int)sizeof b - 60; k++) { a32_module *m = a32_module_of(&g_rt, e->stk[k]); o += snprintf(b + o, sizeof b - (size_t)o, " %s+%#x", m ? m->name : "?", m ? e->stk[k] - m->base : e->stk[k]); }
+    fprintf(stderr, "[dm]     %s %c by %#x -%.6fs nest %u owner %#x word %#x waited %.3f ms from%s\n", what, e->kind, e->thr, (double)(now - e->t) / 1e9, e->nest, e->owner, e->word, (double)e->waited / 1e6, b);
+}
+static void locks_dump(uint32_t word) {
+    uint32_t mu = word - MUTEX_WORD, w[8];
+    if (!plat_mem_read(mu, w, sizeof w)) fprintf(stderr, "[dm]   lock word %#x as nn::os::MutexType %#x: state %#x level %#x nest %u owner %#x word %#x\n", word, mu, w[0], w[1], w[2], w[3], w[4]);
+    if (!g_locks_on) return;
+    lk_mutex *m = lk_find(g_locks, mu, 0);
+    if (!m) { fprintf(stderr, "[dm]   mutex %#x: not in the trace (%u events lost to a full table)\n", mu, atomic_load(&g_locks_full)); return; }
+    static lk_mutex s; lk_enter(m); memcpy(s.ev, m->ev, sizeof s.ev); memcpy(s.th, m->th, sizeof s.th); s.n = m->n; s.lost_thr = m->lost_thr; lk_leave(m);   /* the dump runs under G, one at a time */
+    uint64_t now = now_ns();
+    fprintf(stderr, "[dm]   mutex %#x: %u events, %u threads dropped\n", mu, s.n, s.lost_thr);
+    for (int i = 0; i < LK_THR; i++) if (s.th[i].thr) {
+        fprintf(stderr, "[dm]     thread %#x: locks %u unlocks %u, holds it %d deep\n", s.th[i].thr, s.th[i].locks, s.th[i].unlocks, s.th[i].held);
+        if (s.th[i].held) lock_line("not given back:", &s.th[i].outer, now);
+    }
+    for (uint32_t k = s.n > LK_EV ? s.n - LK_EV : 0; k < s.n; k++) lock_line("event", &s.ev[k % LK_EV], now);
+}
+
 int a32_host_bridge(a32_ctx *c, uint32_t i) {
+    if (g_locks_on && i - (HOOK_SLOT0 + LOCK_HOOK0) < 3) return lock_hook(c, (int)(i - (HOOK_SLOT0 + LOCK_HOOK0)));   /* DM_A32_LOCKS */
     if (i == HOOK_SLOT0 && g_heap_body) return heap_create_hook(c);   /* 3DECKER-NX: the entry hooks above */
     if (i == HOOK_SLOT0 + 1 && g_try_alloc) return try_alloc_hook(c);
     if (i == HOOK_SLOT0 + 2 && g_fix_lm2) return lm2_pool_hook(c);
@@ -716,7 +796,7 @@ int a32_host_bridge(a32_ctx *c, uint32_t i) {
     where_enter(s->name32, i, c->r[14], c->r[13]);
     const char *why = a32_bridge_call(&s->plan, c);
     where_leave();
-    t_cur = prev;
+    t_cur = prev; if (!prev) dm_core_lock_back();
     if (why) { LOG("a32: host call %s [%s] stopped: %s", s->name32, s->name64, why); return 0; }
     return 1;
 }
@@ -778,7 +858,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     guest_sym_fallback = sym_fallback;
     a32_bridge_set_fn_hook(callback_thunk);
     a32_bridge_set_thunk_guest(thunk_guest);
-    guest_thread_enter_hook = thread_enter; guest_thread_dump_hook = thread_dump;
+    guest_thread_enter_hook = thread_enter; guest_thread_dump_hook = thread_dump; guest_code_hook = code_pc;
     guest_thread_stack_hook = low_stack; guest_thread_stack_free_hook = low_stack_free;
     dm_guest_ptr4 = 1; dm_guest_code = guest_code;
     extern void *(*dm_guest_low_alloc)(size_t), *(*dm_guest_low_map)(size_t); extern void (*dm_guest_low_free)(void *); extern void *(*dm_guest_entry_hook)(void (*)(void *));
@@ -794,6 +874,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     for (uint32_t heap = heap_top; heap >= 0x18000000u; heap -= 0x200000u)
         if (!a32_os_init(&g_os, &g_rt, heap, 0x8000000u, 0x4000000u)) {
             g_heap_region = heap;
+            locks_install();
             heap_hooks_install();   /* 3DECKER-NX: after the region is known (its failed-allocation log is on only for a short one); the game has not run yet */
             /* 3DECKER-NX: a heap this small makes the games above stop at their start on a null pointer (the game's own allocation fails), which a crash report alone does not name */
             if (heap < 0x6A000000u)
