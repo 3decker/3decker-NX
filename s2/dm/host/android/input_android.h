@@ -85,7 +85,8 @@ NXHOST_API void nxhost_ctrl_button(int what);
 int android_controller_support(const void *arg, int *count);   // host-internal (front_android.c): -2 without a callback
 
 // ---- Lifecycle ----
-// event: 0 onPause, 1 onStop, 2 onStart (after onStop), 3 onResume, 4 pause, 5 continue, 6 process stopping. The app is suspended while it is stopped (1 until 2) or paused (4 until 5):
+// event: 0 onPause, 1 onStop, 2 onStart (after onStop), 3 onResume, 4 pause, 5 continue, 6 process stopping, 7 wait for the pipeline cache's save (the suspend starts it; returns once
+// it is on disk, 3 s at most; no change of suspension). The app is suspended while it is stopped (1 until 2) or paused (4 until 5):
 // audio suspended, the guest clock frozen, the graphics drained and gated, the guest threads stopped at their next SVC (dm_guest_suspend), the game told Background; it
 // comes back OutOfFocus and InFocus once resumed (3). Each change of suspension logs a "[lifecycle] …" line with the threads' CPU since the last one. Audio focus loss (AUDIOFOCUS_LOSS / LOSS_TRANSIENT) is an interruption: nxhost_audio_interrupt(true), and false when focus comes back;
 // with Play with other apps' sound on the game holds no focus, and a phone call's audio mode is the interruption instead (AudioFocus.interrupts)

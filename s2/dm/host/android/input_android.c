@@ -635,6 +635,11 @@ void nxhost_lifecycle(int ev) {
         vka_atlas_report();
         return;
     }
+    if (ev == 7) {   // the process is about to be ended, after its suspend (GameActivity.saveBeforeEnd): without g_lc_mu
+        extern int vka_pso_save_wait(int ms);
+        if (!vka_pso_save_wait(3000)) LOG("[lifecycle] the pipeline cache was still being saved when the game was stopped: the last whole one is kept");
+        return;
+    }
     pthread_mutex_lock(&g_lc_mu);
     switch (ev) {
     case 0: g_resumed = 0; input_release(); if (!g_susp) dm_focus_set(2); dm_haptics_suspend(DM_HAPTICS_INACTIVE, 1); break;   // onPause

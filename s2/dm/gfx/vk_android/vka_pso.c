@@ -461,9 +461,12 @@ static void *saver_main(void *a) {
             if (keys > 0) VLOGQ(pso, "prewarm list: %d pipeline recipes saved independently of the driver cache", keys);
         }
         pthread_mutex_unlock(&g_save_mu);
+        vka_save_finished(&g_save_queue);
     }
     return NULL;
 }
+// Before the process ends (dm_host_shutdown, the launcher's Stop: nxhost_lifecycle 7): waits until the saves asked for so far are on disk, at most ms. 1 when they are
+int vka_pso_save_wait(int ms) { return vka_save_wait(&g_save_queue, ms); }
 // From the replay thread at each submission, and after a pipeline that took over 1 s on the frame path (a cold first 3D frame is one submission of a minute or more of
 // pipelines, and a run stopped in it saved none of them, so every run started cold again: Ocarina of Time, 2026-11-08): a save is due DM_VK_PCACHE_SAVE_S seconds (default
 // 20) after the last one when pipelines were made since; it runs on the saver thread. force 1 (the end of the run, the shader library check): now, on the caller's thread.
@@ -471,6 +474,9 @@ static void *saver_main(void *a) {
 // 20 s of a run was lost when the process was stopped or killed, and the next run made it again on the frame path: Ocarina of Time's compute pipeline 3d0d6d61bb9076e7,
 // 3.1 s in run p-sys1 five seconds after its last save, 2.3 s again in the warm run after it (2026-11-08). A cache over 32 MiB outside the boot hold follows vka_save_wait_s
 // instead: not saved on a schedule in play (DM_VK_PCACHE_SAVE_BIG_S 0), only at suspend, at Stop and in the hold; the boot hold makes from the recipes what a lost save would have kept
+// force 3 (the suspend: Home, another app, the in-game pause): now, on the saver thread. It was force 1 on the app's main thread, which then stood still for the whole
+// save (0.8 s for 376 MB): Android may close an app for that. The files are written beside the old ones and renamed, so a process closed or frozen meanwhile keeps the
+// last whole save; what ends the process waits for it (vka_pso_save_wait)
 static _Atomic int g_prep;   // (the boot hold, vka_pso_prepare_hold below)
 // Android's memory warnings (GameActivity: onTrimMemory while the game shows, 10 RUNNING_LOW, 15 RUNNING_CRITICAL; the launcher asks the system itself from Android 14 on, which no
 // longer sends those). Android closes the game soon after one when it stays over its share. With DM_VK_MEM_TRIM=1 (live, off), for 10 s (20 s after 15) no speculative compile starts
@@ -512,11 +518,13 @@ int vka_mem_trim(int level) {
 }
 void vka_pso_save(int force) {
     if (!g_pc) return;
-    if (force != 1 && vka_mem_trim_active()) return;   // (due again at a later submission)
-    if (force == 1) vka_compute_report_log();
+    const int now = force == 1 || force == 3;
+    if (!now && vka_mem_trim_active()) return;   // (due again at a later submission)
+    if (now) vka_compute_report_log();
     uint64_t t = now_ns();
-    if (g_pred_on && force != 1) pred_poke(t);
-    if (force != 1) {
+    if (g_pred_on && !now) pred_poke(t);
+    if (force == 3 && g_sv_up) { atomic_store(&g_save_ns, t); vka_save_request(&g_save_queue, VKA_SAVE_ALL); return; }
+    if (!now) {
         uint64_t made = atomic_load_explicit(&g_made, memory_order_relaxed), saved = g_saved_at;
         if (made <= saved) return;
         static _Atomic uint64_t g_quiet_made, g_quiet_ns;   // the pipeline count the last check saw and when it last changed (vka_save_wait_s quiet_s)

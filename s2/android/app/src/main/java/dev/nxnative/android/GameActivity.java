@@ -1517,14 +1517,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private static final long END_SAVE_MS = 3000;
     /**
-     * The host's background step before the kill, off screen: graphics drained and the pipeline cache saved (vka_pso_save(1)). onStop may not come before the kill, and a
+     * The host's background step before the kill, off screen: graphics drained and the pipeline cache saved (vka_pso_save(3), on its own thread: event 7 waits for it). onStop may not come before the kill, and a
      * cache over 32 MiB is not saved on a schedule in play (DM_VK_PCACHE_SAVE_BIG_S: a 376 MB save stalled 4 frames), so without it Stop kept none of the pipelines made in
      * play until the next boot hold made them again. On its own thread, waited for at most END_SAVE_MS: a save cut off by the kill leaves the old cache whole (written to a
      * snapshot, renamed when complete). Twice (end(), then onDestroy) is harmless: the host's step does nothing when it is already in the background
      */
     private void saveBeforeEnd() {
         if (!started) return;
-        Thread save = new Thread(() -> Native.lifecycle(1), "end-save");
+        Thread save = new Thread(() -> { Native.lifecycle(1); Native.lifecycle(7); }, "end-save");
         save.start();
         try { save.join(END_SAVE_MS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }

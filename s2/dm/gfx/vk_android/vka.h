@@ -713,7 +713,8 @@ int vka_pso_checkpoint(void);        // synchronously persist cache and stamp; n
 void vka_pso_prepare_hold(void);      // the boot hold (DM_VK_PREPARE): the game's submission waits while the prewarm threads make the list (mtl_prepare)
 int vka_mem_trim(int level);          // Android's memory warning (nxhost_mem_trim; onTrimMemory levels, 0 = only ask): 1 when DM_VK_MEM_TRIM is on (vka_pso.c)
 int vka_mem_trim_active(void);       // ... the warning's level while it holds (10-20 s), else 0
-void vka_pso_save(int force);         // the VkPipelineCache and the prewarm list to the app's files (DM_TEMP): due DM_VK_PCACHE_SAVE_S after the last save, on the saver thread; force 1 = now, on the caller's; 2 = after a slow pipeline (due DM_VK_PCACHE_SAVE_SLOW_S)
+void vka_pso_save(int force);         // the VkPipelineCache and the prewarm list to the app's files (DM_TEMP): due DM_VK_PCACHE_SAVE_S after the last save, on the saver thread; force 1 = now, on the caller's; 2 = after a slow pipeline (due DM_VK_PCACHE_SAVE_SLOW_S); 3 = now, on the saver thread (the suspend)
+int vka_pso_save_wait(int ms);        // 1 once the saves asked of the saver thread are on disk, 0 after ms
 void vka_pso_waits(uint64_t *save_ns, uint64_t *pw_wait_ns);   // cumulative: time saving the cache (saver thread), the frame path's waits for a prewarm thread making the same pipeline
 double vka_gpu_span_ms(uint64_t f);   // frame f's submissions from first part's start to last part's end (vka_exec.c); -1 = not in yet
 
