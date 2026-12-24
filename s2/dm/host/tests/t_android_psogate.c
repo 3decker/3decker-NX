@@ -97,6 +97,11 @@ int main(void) {
         CHECK(!vkpg_spec_stalled(0, 900 * s) && !vkpg_spec_stalled(s, s) && !vkpg_spec_stalled(s, s + 13000 * ms), "no hold, or one as long as a long compile (13 s), is not the end of the prewarm");
         CHECK(!vkpg_spec_stalled(s, s + (VKPG_SPEC_STALL_MS - 1) * ms) && vkpg_spec_stalled(s, s + VKPG_SPEC_STALL_MS * ms) && vkpg_spec_stalled(s, 700 * s), "a hold of 30 s or more is reported as its end (Kirby Air Riders stood at 86 %% for 11 minutes)");
     }
+    {   uint64_t s = 1000000000ull;   // the optimizer's long jobs
+        CHECK(!vkpg_opt_later(2000, 0, 1, 5 * s, 6 * s) && !vkpg_opt_later(0, 1, 1, 5 * s, 6 * s), "a short job runs beside the frame's pipelines, and a long one with the switch off");
+        CHECK(vkpg_opt_later(2000, 1, 1, 0, 6 * s) && vkpg_opt_later(2000, 1, 0, 5 * s, 6 * s) && vkpg_opt_later(2000, 1, 0, 6 * s, 5 * s), "a long one waits while one is made and just after");
+        CHECK(!vkpg_opt_later(2000, 1, 0, 0, 6 * s) && !vkpg_opt_later(2000, 1, 0, 5 * s, 5 * s + VKPG_OPT_QUIET_S * s), "and runs once none has been made for a while");
+    }
     // The default cap by driver
     CHECK(vkpg_cap_default(1) == 1 && vkpg_cap_default(0) == VKPG_CAP, "one compile at a time on Turnip, the cap elsewhere");
     CHECK(vkpg_slots(6430, 10616, 65530, vkpg_cap_default(1)) == 1, "Turnip with memory and maps to spare: still one");

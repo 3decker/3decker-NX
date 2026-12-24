@@ -1023,6 +1023,10 @@ static void lib_why(int kind, const void *key, char *out, size_t cap) {
     size_t o = (size_t)snprintf(out, cap, "its shader was compiled %u time%s before under another key, differing in:", n, n == 1 ? "" : "s");
     for (unsigned b = 0; b < sizeof name / sizeof name[0]; b++) if (d & (1u << b) && o < cap) o += (size_t)snprintf(out + o, cap - o, " %s", name[b]);
 }
+// Fragment shaders whose part took DM_VK_PSO_OPT_LONG_MS or more this run (under g_mu; a full list notes no more): opt_main sets their optimized twins aside
+static int opt_long_ms(void) { return VKA_ENV("DM_VK_PSO_OPT_LONG_MS", VKPG_OPT_LONG_MS); }
+static uint64_t g_fs_long[256]; static int g_fs_long_n;
+static int fs_long_has(uint64_t k) { for (int i = 0; i < g_fs_long_n; i++) if (g_fs_long[i] == k) return 1; return 0; }
 static VkPipeline lib_make(int kind, const void *key, size_t klen, VkGraphicsPipelineCreateInfo *ci, VkGraphicsPipelineLibraryFlagsEXT part, int *refused, uint64_t vs, uint64_t fs) {
     uint64_t h = fnv(key, klen, 1469598103934665603ull);
     pthread_mutex_lock(&g_mu);
@@ -1043,6 +1047,7 @@ static VkPipeline lib_make(int kind, const void *key, size_t klen, VkGraphicsPip
     pthread_mutex_lock(&g_mu);
     if (r) p = VK_NULL_HANDLE; else g_nlib[kind]++;
     g_lib_ms += ms_;
+    if (p && fs && opt_long_ms() > 0 && ms_ >= opt_long_ms() && g_fs_long_n < 256 && !fs_long_has(fs)) g_fs_long[g_fs_long_n++] = fs;
     void **slot = km_slot(&g_lib[kind], key, h);   // (gone if an adaptation emptied the map while it was made: then not kept, as it was made without the adaptation)
     if (slot) *slot = p ? (void *)p : LIB_REFUSED;
     if (g_la_self) g_la_claim[g_la_self - 1].kind = -1;
@@ -1428,9 +1433,32 @@ static uint64_t gate_hold(int tok, uint64_t key) {
 
 // The background thread that makes the optimized pipelines, one after another, oldest first; each takes its linked pipeline's place in its map entry
 // Queued jobs keep the shaders, layout and state. The optimizer's pstate_fill pins the shaders and gets their current modules when the job runs.
-typedef struct opt_job { struct opt_job *next; gval *g; vka_shader *sh[VKA_NSTAGE]; vka_layout lay; vka_gkey k; } opt_job;
+typedef struct opt_job { struct opt_job *next; gval *g; vka_shader *sh[VKA_NSTAGE]; vka_layout lay; vka_gkey k; int aside; } opt_job;
 static opt_job *g_opt_head, **g_opt_tail = &g_opt_head; static pthread_mutex_t g_opt_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_opt_cv = PTHREAD_COND_INITIALIZER;
 static uint64_t g_opt_waiting;
+// DM_VK_PSO_OPT_LONG_MS (live; VKPG_OPT_LONG_MS, 0 = off): a job whose fragment part took that long, or whose fragment shader an earlier run found long (.heavy), stays in the
+// queue while the frame's pipelines are being made and for VKPG_OPT_QUIET_S after the last one: its whole pipeline takes the driver as long again, on Turnip in the only slot, and the
+// pipelines draws wait for stood behind it (PRAGMATA: 17 such compiles took 195 s, one of them 74 s). The linked pipeline draws meanwhile; the other jobs go on, oldest first
+static _Atomic uint64_t g_fg_t;   // when the frame path or an asynchronous thread last began or ended a pipeline (now_ns)
+static _Atomic int g_as_depth;    // the pipelines queued for the asynchronous threads or being made by them
+static uint64_t g_opt_aside; static _Atomic uint64_t g_opt_aside_total;   // jobs that wait because of it now (under g_mu, 0 while a job runs); jobs ever set aside
+static int opt_later(const opt_job *j) {
+    if (!j->sh[1]) return 0;
+    uint64_t k = j->sh[1]->key; pthread_mutex_lock(&g_mu); int known = fs_long_has(k); pthread_mutex_unlock(&g_mu);
+    pthread_mutex_lock(&g_gate_mu); int busy = g_gate.frame_wait > 0 || g_gate.frame_heavy_wait > 0; pthread_mutex_unlock(&g_gate_mu);
+    return vkpg_opt_later(opt_long_ms(), known || heavy_has(k), busy || atomic_load(&g_as_depth) > 0, atomic_load(&g_fg_t), now_ns());
+}
+// The oldest job that may run now, out of the queue (caller holds g_opt_mu); NULL: every one is set aside, *aside of them
+static opt_job *opt_take(uint64_t *aside) {
+    *aside = 0;
+    for (opt_job **q = &g_opt_head; *q; q = &(*q)->next) {
+        opt_job *j = *q;
+        if (opt_later(j)) { ++*aside; if (!j->aside) { j->aside = 1; if (!atomic_fetch_add(&g_opt_aside_total, 1)) VLOGQ(pso, "optimized pipelines of long fragment shaders wait until no pipeline has been made for a draw for %d s (DM_VK_PSO_OPT_LONG_MS=%d)", VKPG_OPT_QUIET_S, opt_long_ms()); } continue; }
+        *q = j->next; if (g_opt_tail == &j->next) g_opt_tail = q;
+        return j;
+    }
+    return NULL;
+}
 static void *opt_main(void *a) {
     (void)a; pthread_setname_np(pthread_self(), "vk-psopt"); vka_fp_host("vk-psopt");
     // Under the game's threads, as the prewarm and asynchronous threads: nothing waits for an optimized pipeline (its linked one draws meanwhile). Before 2026-11-10 it kept
@@ -1441,8 +1469,10 @@ static void *opt_main(void *a) {
         pause_point();
         pthread_mutex_lock(&g_opt_mu);
         while (!g_opt_head) pthread_cond_wait(&g_opt_cv, &g_opt_mu);
-        opt_job *j = g_opt_head; g_opt_head = j->next; if (!g_opt_head) g_opt_tail = &g_opt_head;
+        uint64_t aside; opt_job *j = opt_take(&aside);
         pthread_mutex_unlock(&g_opt_mu);
+        pthread_mutex_lock(&g_mu); g_opt_aside = j ? 0 : aside; pthread_mutex_unlock(&g_mu);
+        if (!j) { usleep(500000); continue; }   // (looked at again twice a second: a new job waits as long at most)
         const vka_shader *pre = j->sh[7] ? j->sh[7] : j->sh[0];
         uint64_t key = pre ? pre->key : (j->sh[1] ? j->sh[1]->key : 0);
         int left = unf_has(key);   // its compile did not finish in an earlier run (unf_load): the linked pipeline stays
@@ -1464,7 +1494,7 @@ static void *opt_main(void *a) {
 static void opt_queue(gval *g, vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, const vka_gkey *k) {
     static int ok;
     opt_job *j = malloc(sizeof *j); if (!j) return;
-    j->next = NULL; j->g = g; memcpy(j->sh, sh, sizeof j->sh); j->lay = *lay; j->k = *k;
+    j->next = NULL; j->aside = 0; j->g = g; memcpy(j->sh, sh, sizeof j->sh); j->lay = *lay; j->k = *k;
     if (!ok) { pthread_t th; static _Atomic int tried; if (!atomic_exchange(&tried, 1)) { ok = !vka_compiler_thread(&th, opt_main, NULL); if (ok) pthread_detach(th); else VRED("pipeline optimizer thread not started: linked pipelines stay"); } }
     if (!ok) { free(j); return; }
     pthread_mutex_lock(&g_mu); g_opt_waiting++; pthread_mutex_unlock(&g_mu);
@@ -1564,7 +1594,7 @@ static void la_one(const la_job *j) {
 static int pw_running(void);
 static int la_behind(void) {
     if (pw_running()) return 1;
-    pthread_mutex_lock(&g_mu); uint64_t w = g_opt_waiting; pthread_mutex_unlock(&g_mu);
+    pthread_mutex_lock(&g_mu); uint64_t w = g_opt_waiting > g_opt_aside ? g_opt_waiting - g_opt_aside : 0; pthread_mutex_unlock(&g_mu);   // (jobs set aside may wait for minutes)
     return w != 0;
 }
 static void *la_main(void *a) {
@@ -1618,10 +1648,10 @@ void vka_pso_libs_ahead(uint64_t serial, const uint64_t *key, int n) {
 }
 void vka_gpl_line(char *out, size_t n) {
     pthread_mutex_lock(&g_mu);
-    if (n) snprintf(out, n, "libraries %llu vertex input / %llu pre-rasterization / %llu fragment shader / %llu fragment output / %llu combined, %.0f ms; %llu linked (%.1f ms), %llu optimized in the background, %llu waiting; "
+    if (n) snprintf(out, n, "libraries %llu vertex input / %llu pre-rasterization / %llu fragment shader / %llu fragment output / %llu combined, %.0f ms; %llu linked (%.1f ms), %llu optimized in the background, %llu waiting (%llu set aside, ever %llu); "
                     "cache-only tries %llu hit / %llu missed (%.0f ms in the misses)%s",
                     (unsigned long long)g_nlib[L_VI], (unsigned long long)g_nlib[L_PRE], (unsigned long long)g_nlib[L_FS], (unsigned long long)g_nlib[L_FO], (unsigned long long)g_nlib[L_PREFS], g_lib_ms,
-                    (unsigned long long)g_nlinked, g_link_ms, (unsigned long long)g_nopt, (unsigned long long)g_opt_waiting, (unsigned long long)g_probe_hit, (unsigned long long)g_probe_miss,
+                    (unsigned long long)g_nlinked, g_link_ms, (unsigned long long)g_nopt, (unsigned long long)g_opt_waiting, (unsigned long long)g_opt_aside, (unsigned long long)atomic_load(&g_opt_aside_total), (unsigned long long)g_probe_hit, (unsigned long long)g_probe_miss,
                     g_probe_miss_ns / 1e6, atomic_load(&g_gpl_off) ? "; OFF for this run (pre-rasterization refused)" : "");
     pthread_mutex_unlock(&g_mu);
     size_t o = n ? strlen(out) : 0;
@@ -2644,7 +2674,7 @@ int vka_pso_redrawn = 1;
 static _Atomic uint64_t g_as_kept;   // frame-path builds for passes whose targets are not drawn every frame
 typedef struct as_job { struct as_job *next; gval *g; size_t len; vka_shader *sh[VKA_NSTAGE]; vka_layout lay; vka_gkey k; uint64_t t0, cost; int cs, load; uint64_t umask, smask; } as_job;   // umask, smask: a compute job's retyped images (cs_obtain); load: from the prediction store first (ps_obtain)
 static as_job *g_as_head, **g_as_tail = &g_as_head; static pthread_mutex_t g_as_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_as_cv = PTHREAD_COND_INITIALIZER;
-static _Atomic uint64_t g_as_queued, g_as_made, g_as_skips, g_as_ns, g_as_lat_max_ns; static _Atomic int g_as_depth, g_as_depth_max;
+static _Atomic uint64_t g_as_queued, g_as_made, g_as_skips, g_as_ns, g_as_lat_max_ns; static _Atomic int g_as_depth_max;
 static _Atomic int g_csw_busy;   // a compute compile a dispatch waits for, running on its own thread (DM_VK_CS_WAIT_MS, csw_wait)
 static _Atomic uint64_t g_csw_n, g_csw_late, g_csw_ns;   // dispatches that waited, those whose pipeline was not made in time, the frame's time waiting
 // The queue's order (vka_psogate.h vkpg_take_oldest): the job of least predicted cost first, the oldest in its turn. DM_VK_PSO_ORDER=0 (restart): arrival order, as
@@ -2844,7 +2874,7 @@ static gval *gfx_obtain(const gkey_full *fk, uint64_t h, size_t len, vka_shader 
 // frame's; 2 on the frame path, gfx_obtain's cache-only try having just missed (a late draw whose shader libraries are made already): not tried again
 static void gfx_build(gval *g, size_t len, vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, const vka_gkey *k, int prewarm, int async, uint64_t t_make) {
     pc_open();
-    uint64_t compile_start = now_ns();
+    uint64_t compile_start = now_ns(); if (!prewarm) atomic_store(&g_fg_t, compile_start);
     VkPipeline p = VK_NULL_HANDLE; int linked = 0, bg = async == 1, ready = -1;   // ready: a frame-path link's shader libraries were made already (-1: no such link)
     pstate *P = calloc(1, sizeof *P);
     if (P && pstate_fill(P, sh, lay, k)) {   // (else logged by vka_shader_module)
@@ -2895,6 +2925,7 @@ static void gfx_build(gval *g, size_t len, vka_shader *const sh[VKA_NSTAGE], con
     __atomic_store_n(&g->linked, (uint8_t)linked, __ATOMIC_RELEASE); __atomic_store_n(&g->p, p, __ATOMIC_RELEASE); __atomic_store_n(&g->busy, 0, __ATOMIC_RELEASE);
     pthread_cond_broadcast(&g_busy_cv);
     pthread_mutex_unlock(&g_mu);
+    if (!prewarm) atomic_store(&g_fg_t, now_ns());
     if (linked) opt_queue(g, sh, lay, k);
 }
 static VkPipeline graphics_from_cache(VkPipelineCache cache, VkPipelineCreateFlags flags, vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, const vka_gkey *k) {

@@ -2309,6 +2309,26 @@
  },
  "entries": [
   {
+   "id": "1.7.3-switch2-optimizador-espera",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: al llegar a una zona nueva, el trabajo extra de los sombreadores más pesados espera a que termine lo que necesita la imagen. Todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: ao chegar a uma área nova, o trabalho extra dos shaders mais pesados espera terminar o que a imagem precisa. Ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: when you reach a new area, extra work on the heaviest shaders waits until what the picture needs is done. Not tried on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    476
+   ]
+  },
+  {
    "id": "1.7.3-stellar-blade-espacio-direcciones",
    "version": "1.7.3",
    "date": "-",

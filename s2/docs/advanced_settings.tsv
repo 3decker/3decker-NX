@@ -881,6 +881,7 @@ DM_VK_PSO_ASYNC_LAYER	developer	Performance			text			both
 DM_VK_PSO_FAIR_MS	developer	Performance			text			both							
 DM_VK_PSO_LIBS_AHEAD	developer	Performance			text			both							
 DM_VK_PSO_LIBS_AHEAD_MB	developer	Performance			text			both							
+DM_VK_PSO_OPT_LONG_MS	developer	Performance			text			both							
 DM_VK_PSO_ORDER	developer	Performance			text			both							
 DM_VK_PSO_PREP_GUARD	developer	Memory			text			both							
 DM_VK_PSO_PREP_MIN_AVAIL_MB	developer	Memory			text			both							
