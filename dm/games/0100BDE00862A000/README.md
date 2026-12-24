@@ -27,6 +27,15 @@ Playable on Turnip: boots to the title screen, plays the opening movie, and runs
 - The Qualcomm system driver run held 1.47-1.95 GB PSS before the crash.
 - `app_pool 0xCD500000` (3,285 MiB) is the game's own heap request plus 64 MiB: the log reports `heap 3.14 GB (heap region 3.25 GB)`, so the request is 3,221 MiB and the region cap 3,328 MiB. `mem_reserve`, `mem_alias` and `mem_stack` remain survey estimates. The NPDM declares 0 MB of system resource (`sys_resource 0x0`).
 
+## Crowd
+
+Spectators vanished or popped during play, whole kinds at once (peanuts-native issue #3304). Two causes, by the account of peanuts-native #3755 (TheRealGD2X), whose two changes 3decker-NX takes behind the game option **Crowd fix** (`DM_VK_DEPTH_FOLLOW`, on by default for this game only):
+
+- Each crowd sprite has a depth buffer of 88 or 96 pixels that the game does not clear every frame: it moves the depth range 1/136 nearer each frame and compares with LESS. On the Switch the two sizes share their memory; in the replay each has an image of its own, with zeros or older steps, so every pixel fails. A depth target of at most 256x256 that is not the image last drawn into over its storage now starts at the far value.
+- When the sprites change size the game finalizes about 150 small targets at once, and only 32 images outlived their texture objects. With the option up to 512 do.
+
+Measured in that pull request, not by 3decker-NX (AYN Odin 2 Portal, Adreno 740, Turnip): frames of size 88 with under 80 % of the usual crowd colour, 257 of 296 without and 0 of 260 with it. Not run on a phone with 3decker-NX.
+
 ## Open
 
 - The Qualcomm system driver crashes: the Flower Cup, frame 44,712 (about 14.2 minutes), `CRASH sig=11 addr=0x18` with `pc=art::StackVisitor::WalkStack...`; the fault at 0x18 is in no mapping, the crash thread is not a guest thread, and Android reports reason 5 (APP CRASH(NATIVE)). The run's log and keys are attached; the cause is open. Turnip is unaffected.

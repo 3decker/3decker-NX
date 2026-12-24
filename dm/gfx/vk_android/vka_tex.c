@@ -22,6 +22,7 @@
 #include "vka_gml.h"
 #include "vka_texlimit.h"
 #include "vka_linger.h"   // PEANUTS
+#include "vka_depthfollow.h"   // 3DECKER-NX
 #include "vka_spvpatch.h"
 #include "game_profile.h"
 #include "vka_texown.h"
@@ -324,7 +325,7 @@ static inline void im_unhold_locked(vka_img *im) {
 // again (g_tver / g_sver, per ID) and the mapping bucket and image epochs still match (g_tmap_gen / g_tgen).   // PEANUTS(upstream-candidate)
 static vka_img *g_big[64]; static int g_nbig;   // large images (DM_VK_BIGIMG_MB), for the storage overlap check (big_note)
 static vka_img *g_lrz_prev;   // PEANUTS: the depth image of the last pass that had one (vka_lrz_touch), under g_tmu
-static vka_img *g_linger[32]; static int g_nlinger;   // PEANUTS: GPU-drawn images kept past their last texture object (linger_keep below), under g_tmu
+static vka_img *g_linger[VKLN_TOP]; static int g_nlinger;   // PEANUTS: GPU-drawn images kept past their last texture object (linger_keep below), under g_tmu
 static void linger_prune_locked(void); static void linger_take(vka_img *im);   // PEANUTS
 static void redo_add_locked(vka_img *im), redo_forget_locked(vka_img *im);   // PEANUTS(upstream-candidate): (the re-read queue, "The CPU wrote the texture's storage")
 // Remakes of images with a view format their list lacks, pending until a draw outside a pass (img_relist, below). Under g_tmu
@@ -2028,6 +2029,29 @@ void vka_lrz_touch(VkCommandBuffer cb, vka_img *cur, int loads, int mode) {
 }
 // PEANUTS end
 
+// 3DECKER-NX, from peanuts-native #3755 (TheRealGD2X)
+// Depth follow (DM_VK_DEPTH_FOLLOW, live, off by default). Mario Tennis Aces draws each crowd sprite with a depth buffer it does not clear every frame: the sprite's depth range
+// moves 1/136 nearer each frame (compare LESS), so what the buffer holds is always behind, and it clears only when the steps start again, about every 135 frames. On the
+// Switch the 88 and 96 sized buffers are the same memory, so that holds when the size changes too. Here each size has an image of its own: one just made holds zeros (the
+// nearest value) and one taken up again holds the steps of its last use, so every pixel of the sprite fails and that kind of spectator is gone for as long as the size
+// lasts. So with the switch a small depth target that is not the image last drawn into over its storage (vka_depthfollow.h) starts at 1.0, the far value. This does not carry the old depth
+// across the change of size, which a game that tests against it would need: hence a switch, for games that draw in front of the old content. rp_begin calls it, no pass open
+void vka_tex_depth_follow(VkCommandBuffer cb, vka_img *im) {
+    if (!cb || !im || im->par || !im->mem || !im->inited || im->m.z || im->f.kind < 3 || !(im->aspect & VK_IMAGE_ASPECT_DEPTH_BIT) || im->levels != 1 || im->layers != 1 ||
+        im->w > 256 || im->h > 256 || !VKA_ENV("DM_VK_DEPTH_FOLLOW", 0)) return;
+    static vkdf_ent last[VKDF_N];   // (the recording thread only)
+    int moved = vkdf_note(last, im->mem, im, im->zkept);
+    im->zkept = 1;
+    if (!moved) return;
+    VkClearDepthStencilValue z = {1.0f, 0}; VkImageSubresourceRange rg = {im->aspect, 0, 1, 0, 1};
+    vka_barrier(cb);
+    vk.vkCmdClearDepthStencilImage(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, &z, 1, &rg);
+    vka_barrier(cb);
+    static uint64_t n; if (n++ < 16 || !(n & 1023))
+        VLOG("depth follow #%llu (frame %llu): depth serial %llu %ux%u is not the image last drawn into over its storage: starts at the far value (DM_VK_DEPTH_FOLLOW)",
+             (unsigned long long)n, (unsigned long long)vka_frame(), (unsigned long long)im->serial, im->w, im->h);
+}
+
 // ---------- Soft textures (vka_soft.h; profile tex_soft) ----------
 // How many of the finest levels a soft texture leaves out: DM_VK_TEX_SOFT_LEVELS (live, 1 by default, 1 to 3), leaving at least two levels. Each level out quarters what
 // is left: 1 keeps a quarter of the texture, 2 a sixteenth. For a game whose textures in use alone overrun memory (Mario Kart World on a 12 GB device: 3.9 GB of images in use)
@@ -3081,7 +3105,9 @@ static int tex_obj_holds(uintptr_t obj, uint64_t serial) {   // read through the
 // races of issue #6, with water and particles, drawn later, still there). On the Switch the storage keeps its bytes. A lingering image stays in the live list, so a texture
 // of the same storage and shape takes it over (vka_tex_get's same_shape scan), with the lingering reference; one not taken over within two frames, or past 32 lingering,
 // goes. DM_VK_TEX_LINGER=0 (restart): an image goes with its last texture object, as before
-enum { LINGER_MAX = 32, LINGER_FRAMES = 2 };   // (g_linger: above unref_locked)
+// 3DECKER-NX: the 32 is vkln_max (vka_linger.h). Mario Tennis Aces needs more: when its crowd sprites change size it finalizes about 150 small colour and depth targets at
+// once while the replay, a frame behind, still draws and samples them; all but the last 32 lost their images and were made again empty (peanuts-native #3755)
+enum { LINGER_FRAMES = 2 };   // (g_linger: above unref_locked)
 static void linger_drop_at(int i) { vka_img *im = g_linger[i]; g_linger[i] = g_linger[--g_nlinger]; im->linger = 0; unref_locked(im); }
 static void linger_prune_locked(void) {
     uint64_t vka_frame(void); uint64_t f = vka_frame();
@@ -3093,7 +3119,8 @@ static int linger_keep(vka_img *im, const tex_t *t) {   // the texture object's 
     uint64_t vka_frame(void);
     if (!im || !vkln_keep(on, t->mem != NULL, im->gpu_owned, im->refs, im->linger != 0, fresh, im->mode == ST_ZERO, vka_frame(), im->last_frame)) return 0;
     linger_prune_locked();
-    if (g_nlinger == LINGER_MAX) { int o = 0; for (int i = 1; i < g_nlinger; i++) if (g_linger[i]->linger < g_linger[o]->linger) o = i; linger_drop_at(o); }
+    int most = vkln_max(VKA_ENV("DM_VK_TEX_LINGER_MAX", -1), VKA_ENV("DM_VK_DEPTH_FOLLOW", 0) > 0);
+    while (g_nlinger >= most) { int o = 0; for (int i = 1; i < g_nlinger; i++) if (g_linger[i]->linger < g_linger[o]->linger) o = i; linger_drop_at(o); }
     im->linger = vka_frame() + 1;   // (+1: never 0)
     g_linger[g_nlinger++] = im;
     return 1;

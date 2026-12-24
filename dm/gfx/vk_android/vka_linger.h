@@ -11,3 +11,7 @@ static inline int vkln_keep(int on, int has_mem, int gpu_owned, int refs, int li
     if (gpu_owned) return 1;
     return fresh && gpu_content && last_frame && cur_frame <= last_frame + 1;
 }
+// 3DECKER-NX, from peanuts-native #3755 (TheRealGD2X): how many images may linger at once: 32, or VKLN_TOP with DM_VK_DEPTH_FOLLOW (a profile option can only pass 1);
+// DM_VK_TEX_LINGER_MAX sets another number, 1 to VKLN_TOP. Past it the one lingering longest goes, even while the replay still needs it
+enum { VKLN_DEFAULT = 32, VKLN_TOP = 512 };
+static inline int vkln_max(int want, int follow) { return want < 0 ? (follow ? VKLN_TOP : VKLN_DEFAULT) : want < 1 ? 1 : want > VKLN_TOP ? VKLN_TOP : want; }

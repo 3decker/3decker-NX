@@ -382,6 +382,7 @@ typedef struct vka_img {
     uint8_t gl_ahb;          // PEANUTS: the image of a GL texture's AHardwareBuffer, imported (vka_tex.c img_create_gl, vka_gl.c): GL draws its content
     uint64_t last_frame;
     uint64_t wr_last; uint32_t wr_run;   // PEANUTS: the newest frame of a GPU write (0 = none) and its run of close written frames (vktl_gpu_wrote): whether the game draws it again (vktl_gpu_redrawn) (3DECKER-NX: d6c53de08)
+    uint8_t zkept;           // 3DECKER-NX, from peanuts-native #3755: a depth target vka_tex_depth_follow has noted since the image was made
     uint64_t linger;         // PEANUTS: the frame a GPU-drawn image's last texture object was finalized in, kept for one of the same storage and shape (vka_tex.c linger_*); 0 = not lingering
     uint64_t pool_frame;     // the last prune that found a live texture pool slot naming it (vka_tex_prune_locked): shaders may read it through the pool, so it is in use
     uint64_t last_fence;
@@ -547,6 +548,7 @@ void vka_tex_redo_img(vka_img *im);   // PEANUTS: mark texture for re-upload and
 // Before a write is recorded into im (an attachment, a clear, a copy destination, a storage image): a zero-shared image gets memory of its own, cleared (vka_tex.c img_own).
 // Call it before taking a view of im for the write. Any thread that records (takes the table lock); no render pass may be open in cb unless upload batches are on
 void vka_tex_own(vka_img *im, VkCommandBuffer cb);
+void vka_tex_depth_follow(VkCommandBuffer cb, vka_img *im);   // 3DECKER-NX, from peanuts-native #3755: a small depth target whose storage another image drew into since starts at the far value; no pass open (vka_tex.c, DM_VK_DEPTH_FOLLOW)
 void vka_lrz_touch(VkCommandBuffer cb, vka_img *cur, int loads, int mode);   // PEANUTS: Adreno LRZ across depth buffers (vka_tex.c, DM_VK_LRZ_TOUCH)
 // Before a copy out of im, or into its texture level dst_level (-1: a copy out of it): a soft texture (vka_soft.h) the game copies from, or into at its finest level, is made
 // whole again from its storage and stays whole (vka_tex.c soft_harden). Any thread that records; no render pass may be open in cb unless upload batches are on

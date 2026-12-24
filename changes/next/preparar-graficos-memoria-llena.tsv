@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	«Preparar gráficos» se detiene antes cuando el juego está por agotar los bloques de memoria que Android le permite. Lo que ya se hizo se guarda y el resto sigue en el próximo inicio. Falta probarlo en un teléfono.
+pt	«Preparar gráficos» para mais cedo quando o jogo está perto de esgotar os blocos de memória que o Android permite. O que já foi feito é salvo e o resto continua no próximo início. Falta testar em um celular.
+en	Preparing the graphics stops sooner when the game is about to run out of the memory blocks Android allows it. What is done is kept and the rest goes on at the next start. Still to be tried on a phone.
+source	peanuts-native c62324a0 by meaning: vkpg_maps_wait, pp_maps_full from the step's loop (Switch 1, both engines)

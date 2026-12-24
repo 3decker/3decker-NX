@@ -58,6 +58,8 @@ int main(void) {
     CHECK(vkpg_parts_wait(364ull << 20, 24000, 100000, 40ull << 20, 30000000000ull, 90000000000ull, 384) == 16000000000ull, "a list that does not: the save where the budget ends");
     CHECK(vkpg_parts_wait(880ull << 20, 24000, 2000, 40ull << 20, 10000000000ull, 90000000000ull, 384) == 30000000000ull, "near what a file may hold: sooner, 30 s at least");
     CHECK(vkpg_maps_full(49148, 65530, 75) && !vkpg_maps_full(49000, 65530, 75) && !vkpg_maps_full(-1, 65530, 75) && !vkpg_maps_full(60000, 0, 75) && !vkpg_maps_full(60000, 65530, 0), "memory maps");
+    CHECK(vkpg_maps_wait(5306, 30000, 25000000) == 200000000ull && vkpg_maps_wait(30000, 31000, 90000000) == 200000000ull, "maps that climb are counted again at once");
+    CHECK(vkpg_maps_wait(-1, 5306, 3000000) == 200000000ull && vkpg_maps_wait(40000, 40010, 30000000) == 600000000ull && vkpg_maps_wait(40000, 30000, 500000000) == 2000000000ull && vkpg_maps_wait(5, -1, ~0ull) == 2000000000ull, "steady maps: a twentieth of the time at most");
     printf("t_android_psoguard: %s\n", fails ? "FAILED" : "all passed");
     return fails != 0;
 }
