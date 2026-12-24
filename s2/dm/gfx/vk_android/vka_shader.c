@@ -634,7 +634,7 @@ static const struct { uint64_t program, key; } g_guarded[] = {
     // and its walk of a tree of boxes by skip links, which goes round for ever where a link does not point past its own node
     {0x0400C76024710000ull, 0x33a2d21b25f43392ull}};
 enum { GUARDED = sizeof g_guarded / sizeof *g_guarded };
-static uint64_t g_guard_keys[VKA_GUARD_WORDS * 32]; static _Atomic uint32_t g_guard_n; static pthread_mutex_t g_guard_mu = PTHREAD_MUTEX_INITIALIZER;   // (mode 2's shaders by bit)
+static uint64_t g_guard_keys[VKA_GUARD_KEYS]; static _Atomic uint32_t g_guard_n; static pthread_mutex_t g_guard_mu = PTHREAD_MUTEX_INITIALIZER;   // (mode 2's shaders by bit)
 static int guard_mode(void) {
     static _Atomic int v = -1; int m = atomic_load_explicit(&v, memory_order_relaxed); if (m >= 0) return m;
     m = VKA_ENV("DM_VK_LOOP_GUARD", 1); if (m < 0 || m > 2) m = 1;
@@ -653,22 +653,32 @@ uint64_t vka_guard_key(uint32_t slot) {
     return m == 1 ? slot < GUARDED ? g_guarded[slot].key : 0 : m && slot < atomic_load_explicit(&g_guard_n, memory_order_acquire) ? g_guard_keys[slot] : 0;
 }
 uint64_t vka_guard_site_key(uint32_t i) { return guard_mode() == 1 && i < GUARDED ? g_guarded[i].key : 0; }   // whose loops the word VKA_GUARD_SITES + i names
-_Static_assert(VKA_GUARD_SITES + GUARDED <= VKA_GUARD_WORDS, "a word for each listed shader's loops");
+_Static_assert(VKA_GUARD_SITES + GUARDED < VKA_GUARD_WORDS, "a word for each listed shader's loops");
 static void loop_guard(uint64_t key, uint32_t **w, size_t *nb) {
     int m = guard_mode(), at; if (!m || (m == 1 && guard_listed(key) < 0)) return;
     if (m == 1) at = guard_listed(key);   // (the same bit in every run: the driver's pipeline cache knows the module again)
     else {
         pthread_mutex_lock(&g_guard_mu);
         uint32_t n = atomic_load(&g_guard_n), i = 0; while (i < n && g_guard_keys[i] != key) i++;
-        if (i == n && n < VKA_GUARD_WORDS * 32) { g_guard_keys[n] = key; atomic_store_explicit(&g_guard_n, n + 1, memory_order_release); }
+        if (i == n && n < VKA_GUARD_KEYS) { g_guard_keys[n] = key; atomic_store_explicit(&g_guard_n, n + 1, memory_order_release); }
         pthread_mutex_unlock(&g_guard_mu);
-        if (i == VKA_GUARD_WORDS * 32) { VRED_ONCE("loop limits: more than %d compute shaders: the rest have none", VKA_GUARD_WORDS * 32); return; }
+        if (i == VKA_GUARD_KEYS) { VRED_ONCE("loop limits: more than %d compute shaders: the rest have none", VKA_GUARD_KEYS); return; }
         at = (int)i;
     }
     size_t on = 0; int loops, bl; char e[200] = ""; static _Atomic int k;
     uint32_t *o = vka_spv_loop_guard(*w, *nb / 4, GUARD_LOOPS, GUARD_BARRIER_LOOPS, GUARD_BARRIER_TOTAL, (uint32_t)at, VKA_GUARD_WORD, m == 1 ? VKA_GUARD_WORD + VKA_GUARD_SITES + (uint32_t)at : 0, VKA_POOL_FB_SET, VKA_POOL_FB_BINDING, &on, &loops, &bl, e, sizeof e);
     if (!o) { if (e[0] && atomic_fetch_add(&k, 1) < 24) VRED("compute shader %016llx: its loops have no limit: %s", (unsigned long long)key, e); return; }
     if (atomic_fetch_add(&k, 1) < 24) VLOG("compute shader %016llx: limits on its %d loops, %d of them with barriers (DM_VK_LOOP_GUARD)", (unsigned long long)key, loops, bl);
+    free(*w); *w = o; *nb = on * 4;
+}
+// The first four of g_guarded share work through a queue: a warp without any waits a bounded time for the others, and a pop looks for a filled slot (vka_spv_queue_exit; how long, or
+// as the game has it: DM_VK_QUEUE_EXIT, vka_draw.c wq_step). Only with the loop limits on: the word it reads is in their buffer. After them, so the pop's own loop is not counted
+static void queue_exit(uint64_t key, uint32_t **w, size_t *nb) {
+    int at = guard_listed(key); if (at < 0 || at > 3 || !vka_guard_on(key)) return;
+    size_t on = 0; char e[200] = ""; static _Atomic int k;
+    uint32_t *o = vka_spv_queue_exit(*w, *nb / 4, VKA_QUEUE_CTL, VKA_POOL_FB_SET, VKA_POOL_FB_BINDING, &on, e, sizeof e);
+    if (!o) { if (atomic_fetch_add(&k, 1) < 24) VRED("compute shader %016llx: its work queue is left as it is: %s", (unsigned long long)key, e); return; }
+    if (atomic_fetch_add(&k, 1) < 24) VLOG("compute shader %016llx: warps without work leave its queue after a bounded wait (DM_VK_QUEUE_EXIT)", (unsigned long long)key);
     free(*w); *w = o; *nb = on * 4;
 }
 // A library module's words. With the mesh draws drawn through compute (V.memu, vka_memu.c), a pixel shader of per-primitive inputs is only ever drawn behind the generated
@@ -688,7 +698,7 @@ static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dms
     }
     if (w && e && e->stage == DMSH_VK_STAGE_FS && fs_nan_zero_key(e->key)) fs_nan_zero(e->key, &w, nb);
     if (w && warp_shared_on()) warp_shared(e ? e->key : 0, &w, nb);
-    if (w && e && e->stage == DMSH_VK_STAGE_CS) loop_guard(e->key, &w, nb);
+    if (w && e && e->stage == DMSH_VK_STAGE_CS) { loop_guard(e->key, &w, nb); queue_exit(e->key, &w, nb); }
     if (w && V.memu && e && e->stage == DMSH_VK_STAGE_FS && (e->flags & DMSH_VK_F_MESH_PRIM)) {
         size_t on = 0; char e2[160]; uint32_t *o = vka_memu_fs_flat(w, *nb / 4, &on, e2, sizeof e2);
         if (o) { free(w); w = o; *nb = on * 4; }

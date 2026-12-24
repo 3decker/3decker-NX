@@ -282,7 +282,9 @@ static int big_grow(uint32_t words) {
 }
 static int arena_limits(uint32_t *start, uint32_t *maxw) {
     *maxw = (uint32_t)((uint64_t)VKA_ENV("DM_VK_MESH_EMU_MB", 256) << 18);
-    *start = (uint32_t)((uint64_t)VKA_ENV("DM_VK_MESH_EMU_START_MB", 16) << 18);
+    // PRAGMATA: one submission went from under 35 MiB to 55, 85 and 88 in three frames, and a rise is only seen once it was lost: the most from the start (it gets there anyway)
+    int least = VKA_ENV("DM_VK_MESH_EMU_START_MB", 16); if (least == 16 && (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull) least = 128;
+    *start = (uint32_t)((uint64_t)least << 18);
     uint32_t rng = V.props.limits.maxStorageBufferRange / 4;
     int byrng = rng && *maxw > rng;
     if (byrng) *maxw = rng;

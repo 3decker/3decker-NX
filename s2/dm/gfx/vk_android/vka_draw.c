@@ -4096,6 +4096,8 @@ void vka_disp_settle(VkCommandBuffer cb) {
 // its own limit too: the limits alone turn one endless loop into a run of them, long enough for the driver to give the device up. As the counts are 0 between two good dispatches,
 // writing 0 there before each one changes nothing for those. DM_VK_QUEUE_RESET (live), a sum: 1 (the default) the queue is cleared before each such dispatch; 2 (diagnostic) its counts
 // and the head of the counter buffer are copied before (and before the clear) and after each, and the log has the ones that did not start or end empty, and every 256th
+// DM_VK_QUEUE_EXIT (live): how many looks in a row at an empty queue a warp without work takes before it leaves, although others still work (vka_shader.c queue_exit); 0: it goes round
+// until they are done, as in the game. On an Adreno 750 a good dispatch takes about 8 a warp, a bad one ran into the loops' limit at 16,384 with 50 to 200 entries in all
 static const struct { uint64_t key; uint8_t queue, count; } g_wq[] = {{0x12a52b683eec95c1ull, 9, 8}, {0xa39d5e8748386deaull, 8, 7}, {0x251426e9d44fd558ull, 7, 6}, {0x8c48c7ffd257c63dull, 13, 6}};
 enum { WQ_BYTES = 2064, WQ_COUNTS = 2048, WQ_N = 512, WQ_HEAD = 48, WQ_REC = 128 };   // a record: 4 words of the queue and 12 of the counters before, the same after
 static vka_span g_wq_buf; static struct { uint64_t fence, frame, key; uint8_t shown; } g_wq_m[WQ_N]; static uint32_t g_wq_n, g_wq_seen, g_wq_said;
@@ -4129,6 +4131,7 @@ static uint32_t wq_step(uint64_t key, uint32_t rec) {
     if (k == (int)(sizeof g_wq / sizeof *g_wq)) return 0;
     int mode = (int)VKA_ENV("DM_VK_QUEUE_RESET", 1); const vka_res *q = wq_res(g_wq[k].queue), *c = wq_res(g_wq[k].count);
     if (rec) { if (q) { vka_barrier(g_cb); wq_copy(rec - 1, q->addr, c ? c->addr : 0, 1); vka_barrier(g_cb); } return 0; }
+    int looks = VKA_ENV("DM_VK_QUEUE_EXIT", 256); if (vka_guard_on(key)) vka_queue_ctl(g_cb, looks < 0 ? 0 : (uint32_t)looks);
     if (!(mode & 3) || !q) return 0;
     if (mode & 2) {
         static int tried; if (!tried) { tried = 1; if (!vka_static((VkDeviceSize)WQ_N * WQ_REC, 64, &g_wq_buf)) g_wq_buf.buf = VK_NULL_HANDLE; }

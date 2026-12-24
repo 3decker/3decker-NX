@@ -2257,3 +2257,129 @@ fail:
 #undef LGP
 #undef LGI
 }
+
+// ---------- A persistent work queue whose idle lanes leave (DM_VK_QUEUE_EXIT) ----------
+// vka_spv_queue_exit: PRAGMATA's four culling shaders (vka_shader.c g_wq_keys), as a queue in a storage buffer: 512 slots of 32 bits (0 = empty), then W the entries waiting, A the warps
+// still taking objects, R the read and T the write position. A push takes a slot number from T, puts its entry there with a compare-exchange on 0 (a slot in use: the lane keeps the
+// entry and works on it itself) and then adds 1 to W. A pop adds 1 to R, whatever is waiting, takes the slot at R mod 512 with an atomic minimum with 0, and if it held something takes 1 off
+// W. A warp with no objects left leaves when W == 0 and A <= 0; while A > 0 it goes round, popping empty slots.
+// So every warp without work hammers the words the ones with work need, and R runs far past T (1,987,447 against 176 in one dispatch on an Adreno 750). A pop then finds an
+// entry only when R comes round to its slot, on average after 256 tries: quick only while many warps try. Two changes, chosen by a word of the buffer at fb_set / fb_binding (ctl_word):
+// 0 as the shader was; n = 1 or more:
+// - a warp leaves at its nth look in a row that finds W == 0, whatever A is. No entry is lost: a push adds to W before its warp looks at W again, so take the warp whose last look at W comes
+//   last in W's order of changes: every push and pop is counted by then (the others look no more, so they are past their own), W is the number of filled slots, and it is 0.
+//   A small n costs parallel work, not entries: a warp that left before the first push does not come back to help (n = 1: up to 17 times as long on two desktop GPUs);
+// - a pop still adds 1 to R, but looks (loads) at up to 16 slots from there on and tries the first filled one, so it finds an entry at least as soon as before; with W <= 0 it leaves
+//   R alone. The atomic minimum still decides who gets the entry: which slot a pop tries was never what kept it right.
+// Found by their shape: the one atomic minimum with 0, the two atomic adds before it on the same buffer (R, for a warp with some lanes and with all), the atomic ORs with 0 at byte 2048
+// and 2052, and after those the compares != 0 and > 0 of what the function that hands the first lane's value to the warp returned. Anything else: NULL with the reason in err
+enum { WQ_OpAtomicLoad = 227, WQ_OpAtomicIAdd = 234, WQ_OpAtomicUMin = 237, WQ_OpSGreaterThan = 173, WQ_OpIEqual = 170, WQ_OpISub = 130, WQ_OpBitwiseAnd = 199 };
+static int wq_has_const(const uint32_t *w, const size_t *def, uint32_t bound, uint32_t id, uint32_t value, int depth) {
+    if (id >= bound || !def[id] || depth > 12) return 0;
+    const uint32_t *d = w + def[id]; uint32_t op = d[0] & 0xffff, len = d[0] >> 16;
+    if (op == LG_OpConstant) return len == 4 && d[3] == value;
+    if (op != OpBitcast && !(op >= 128 && op <= 132) && !(op >= 194 && op <= 199)) return 0;
+    for (uint32_t k = 3; k < len; k++) if (wq_has_const(w, def, bound, d[k], value, depth + 1)) return 1;
+    return 0;
+}
+uint32_t *vka_spv_queue_exit(const uint32_t *w, size_t nw, uint32_t ctl_word, uint32_t fb_set, uint32_t fb_binding, size_t *out_nw, char *err, size_t errn) {
+#define WQF(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
+#define WQP(...) do { const uint32_t x_[] = {__VA_ARGS__}; if (!put_n(&o, x_, sizeof x_ / 4)) WQF("out of memory"); } while (0)
+#define WQI(op, n) ((uint32_t)(n) << 16 | (uint32_t)(op))
+#define WQ_CONST(id, v) (def[id] && (w[def[id]] & 0xffff) == LG_OpConstant && (w[def[id]] >> 16) == 4 && w[def[id] + 3] == (v))
+#define WQ_CALL(id) ((id) < bound && def[id] && (w[def[id]] & 0xffff) == LG_OpFunctionCall)
+#define WQ_BASE(p) (def[p] && ((w[def[p]] & 0xffff) == OpAccessChain || (w[def[p]] & 0xffff) == OpInBoundsAccessChain) && (w[def[p]] >> 16) == 6 ? w[def[p] + 3] : 0)
+    if (errn) err[0] = 0;
+    if (nw < 5 || w[0] != 0x07230203) { snprintf(err, errn, "not SPIR-V"); return NULL; }
+    uint32_t bound = w[3], nb = bound; if (!bound || bound > 0x400000) { snprintf(err, errn, "invalid ID bound %u", bound); return NULL; }
+    vec_t o = {0}; size_t *def = calloc(bound, sizeof *def); if (!def) WQF("out of memory");
+    uint32_t t_u32 = 0, t_bool = 0, fn_at = 0; size_t first_fn = 0, first_annot = 0, umin = 0, look[2] = {0}, cmp[2] = {0}, pop[2] = {0};   // look: the ORs on W and A, cmp: their compares
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16; if (!len || i + len > nw) WQF("bad instruction at word %zu", i);
+        if (!no_result(op) && op != LG_OpLabel && len >= 3 && w[i + 2] < bound) def[w[i + 2]] = i;
+        if (op == OpTypeInt && len == 4 && w[i + 2] == 32 && !w[i + 3]) t_u32 = w[i + 1];
+        else if (op == LG_OpTypeBool) t_bool = w[i + 1];
+        else if ((op == OpDecorate || op == OpMemberDecorate) && !first_annot) first_annot = i;
+        else if (op == OpFunction && !first_fn) first_fn = i;
+    }
+    if (!t_u32 || !t_bool || !first_fn || !first_annot || first_annot > first_fn) WQF("no uint, bool, function or decoration to start from");
+    for (size_t i = first_fn; i < nw; i += w[i] >> 16) if ((w[i] & 0xffff) == WQ_OpAtomicUMin && w[i + 6] < bound && WQ_CONST(w[i + 6], 0)) { if (umin) WQF("two atomic minimums with 0"); umin = i; }
+    if (!umin) WQF("no atomic minimum with 0");
+    uint32_t q = w[umin + 3] < bound ? WQ_BASE(w[umin + 3]) : 0; if (!q) WQF("the queue is no two-index access chain");
+    for (size_t i = first_fn, f = i; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff; if (op == OpFunction) f = i;
+        if (op == LG_OpAtomicOr && w[i + 6] < bound && WQ_CONST(w[i + 6], 0) && w[i + 3] < bound && WQ_BASE(w[i + 3]) == q) {
+            uint32_t ix = w[def[w[i + 3]] + 5]; int k = wq_has_const(w, def, bound, ix, 2048, 0) ? 0 : wq_has_const(w, def, bound, ix, 2052, 0) ? 1 : -1;
+            if (k < 0) WQF("an atomic look at another word"); if (look[k]) WQF("two looks at one count"); look[k] = i;
+        } else if (op == WQ_OpAtomicIAdd && i < umin && w[i + 3] < bound && WQ_BASE(w[i + 3]) == q) { pop[0] = pop[1]; pop[1] = i; }
+        else if (op == LG_OpINotEqual && look[0] && !look[1] && !cmp[0] && WQ_CALL(w[i + 3]) && w[i + 4] < bound && WQ_CONST(w[i + 4], 0)) cmp[0] = i;
+        else if (op == WQ_OpSGreaterThan && look[1] && !cmp[1] && WQ_CALL(w[i + 3]) && w[i + 4] < bound && WQ_CONST(w[i + 4], 0)) cmp[1] = i;
+        if (i == umin) fn_at = (uint32_t)f;
+    }
+    if (!look[0] || !look[1] || !cmp[0] || !cmp[1] || !pop[0]) WQF("not the queue's shape (looks %d %d, compares %d %d, pop %d)", !!look[0], !!look[1], !!cmp[0], !!cmp[1], !!pop[0]);
+    if (look[0] < fn_at || cmp[1] > pop[0]) WQF("the looks are not before the pop in its function");
+    uint32_t lab[2], blk = 0, term;   // the blocks of the two adds
+    for (size_t i = fn_at; i <= pop[1]; i += w[i] >> 16) { if ((w[i] & 0xffff) == LG_OpLabel) blk = w[i + 1]; if (i == pop[0]) lab[0] = blk; if (i == pop[1]) lab[1] = blk; }
+    if (lab[0] == lab[1]) WQF("both adds in one block");
+    for (int k = 0; k < 2; k++) {   // each block ends in a plain branch: it can be split around the add
+        size_t i = pop[k]; while (!((term = w[i] & 0xffff) >= LG_OpBranch && term <= LG_OpUnreachable)) i += w[i] >> 16;
+        if (term != LG_OpBranch) WQF("the block of an add ends in opcode %u", term);
+    }
+    uint32_t p_fn = nb++, rta = nb++, st = nb++, pst = nb++, p_sb = nb++, rv = nb++, polls = nb++, c0 = nb++, c1 = nb++, c2 = nb++, c511 = nb++, c16 = nb++, c514 = nb++, c15 = nb++, cctl = nb++, join[2] = {nb, nb + 1}; nb += 2;
+    const int v13 = w[1] >= 0x10300; const uint32_t sc = v13 ? 12 : 2, deco = v13 ? 2 : 3;
+    if (!put_n(&o, w, 5)) WQF("out of memory");
+    int var = 0;
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16; const uint32_t *in = w + i;
+        if (op == OpEntryPoint && w[1] >= 0x10400) { WQP(WQI(op, len + 1)); if (!put_n(&o, in + 1, len - 1) || !put(&o, rv)) WQF("out of memory"); continue; }
+        if (i == first_annot) WQP(WQI(OpDecorate, 4), rta, 6, 4, WQI(OpDecorate, 3), st, deco, WQI(OpMemberDecorate, 5), st, 0, 35, 0, WQI(OpDecorate, 4), rv, 34, fb_set, WQI(OpDecorate, 4), rv, 33, fb_binding);
+        if (i == first_fn) WQP(WQI(OpTypePointer, 4), p_fn, LG_SCFunction, t_u32, WQI(LG_OpTypeRuntimeArray, 3), rta, t_u32, WQI(LG_OpTypeStruct, 3), st, rta, WQI(OpTypePointer, 4), pst, sc, st, WQI(OpTypePointer, 4), p_sb, sc, t_u32,
+            WQI(OpVariable, 4), pst, rv, sc, WQI(LG_OpConstant, 4), t_u32, c0, 0, WQI(LG_OpConstant, 4), t_u32, c1, 1, WQI(LG_OpConstant, 4), t_u32, c2, 2, WQI(LG_OpConstant, 4), t_u32, c511, 511,
+            WQI(LG_OpConstant, 4), t_u32, c16, 16, WQI(LG_OpConstant, 4), t_u32, c514, 514, WQI(LG_OpConstant, 4), t_u32, c15, 15, WQI(LG_OpConstant, 4), t_u32, cctl, ctl_word);
+        if (i == fn_at) var = 1;
+        if (op == LG_OpLabel && var) { var = 0; WQP(in[0], in[1], WQI(OpVariable, 5), p_fn, polls, LG_SCFunction, c0); continue; }
+        if (op == LG_OpPhi) {   // a block that was split ends in its last piece
+            if (!put_n(&o, in, 3)) WQF("out of memory");
+            for (uint32_t k = 3; k + 1 < len; k += 2) if (!put(&o, in[k]) || !put(&o, in[k + 1] == lab[0] ? join[0] : in[k + 1] == lab[1] ? join[1] : in[k + 1])) WQF("out of memory");
+            continue;
+        }
+        if (i == cmp[0]) {   // something waits: the looks in a row start again
+            uint32_t a = nb++, s = nb++; if (!put_n(&o, in, len)) WQF("out of memory");
+            WQP(WQI(OpLoad, 4), t_u32, a, polls, WQI(LG_OpSelect, 6), t_u32, s, in[2], c0, a, WQI(LG_OpStore, 3), polls, s); continue;
+        }
+        if (i == cmp[1]) {   // nothing waits: on only while warps take objects, and fewer looks in a row than the word says
+            uint32_t was = nb++, a = nb++, n = nb++, p = nb++, lim = nb++, off = nb++, more = nb++, on = nb++;
+            WQP(in[0], in[1], was, in[3], in[4], WQI(OpLoad, 4), t_u32, a, polls, WQI(LG_OpIAdd, 5), t_u32, n, a, c1, WQI(LG_OpStore, 3), polls, n, WQI(OpAccessChain, 6), p_sb, p, rv, c0, cctl, WQI(OpLoad, 4), t_u32, lim, p,
+                WQI(WQ_OpIEqual, 5), t_bool, off, lim, c0, WQI(LG_OpULessThan, 5), t_bool, more, n, lim, WQI(LG_OpLogicalOr, 5), t_bool, on, off, more, WQI(LG_OpLogicalAnd, 5), t_bool, in[2], was, on);
+            continue;
+        }
+        if (i == pop[0] || i == pop[1]) {
+            const uint32_t *ch = w + def[in[3]]; uint32_t ix = ch[5], M = join[i == pop[1]], S = nb++, O = nb++, H = nb++, B = nb++, C = nb++, X = nb++, G = nb++, N = nb++, some = nb++, tk = nb++, tr = nb++, k0 = nb++;
+            uint32_t p = nb++, lim = nb++, on = nb++, old = nb++, iw = nb++, i0 = nb++, pw = nb++, vw = nb++, from = nb++, k = nb++, k1 = nb++, at = nb++, sl = nb++, is = nb++, ps = nb++, vs = nb++, full = nb++, lt = nb++;
+            WQP(WQI(OpAccessChain, 6), p_sb, p, rv, c0, cctl, WQI(OpLoad, 4), t_u32, lim, p, WQI(LG_OpINotEqual, 5), t_bool, on, lim, c0, WQI(LG_OpSelectionMerge, 3), M, 0, WQI(LG_OpBranchConditional, 4), on, S, O,
+                WQI(LG_OpLabel, 2), O, in[0], in[1], old, in[3], in[4], in[5], in[6], WQI(LG_OpBranch, 2), M,
+                WQI(LG_OpLabel, 2), S, WQI(WQ_OpISub, 5), t_u32, iw, ix, c2, WQI(WQ_OpISub, 5), t_u32, i0, ix, c514,
+                WQI(OpAccessChain, 6), ch[1], pw, ch[3], ch[4], iw, WQI(WQ_OpAtomicLoad, 6), in[1], vw, pw, c1, c0,
+                WQI(WQ_OpAtomicLoad, 6), in[1], tr, in[3], c1, c0, WQI(WQ_OpSGreaterThan, 5), t_bool, some, vw, c0, WQI(LG_OpSelectionMerge, 3), N, 0, WQI(LG_OpBranchConditional, 4), some, G, N,
+                WQI(LG_OpLabel, 2), G, WQI(WQ_OpAtomicIAdd, 7), in[1], tk, in[3], c1, c0, c1, WQI(LG_OpBranch, 2), N,
+                WQI(LG_OpLabel, 2), N, WQI(LG_OpPhi, 7), t_u32, from, tk, G, tr, S, WQI(LG_OpPhi, 7), t_u32, k0, c0, G, c15, S, WQI(LG_OpBranch, 2), H,
+                WQI(LG_OpLabel, 2), H, WQI(LG_OpPhi, 7), t_u32, k, k0, N, k1, C, WQI(LG_OpLoopMerge, 4), X, C, 0, WQI(LG_OpBranch, 2), B,
+                WQI(LG_OpLabel, 2), B, WQI(LG_OpIAdd, 5), t_u32, at, from, k, WQI(WQ_OpBitwiseAnd, 5), t_u32, sl, at, c511, WQI(LG_OpIAdd, 5), t_u32, is, i0, sl, WQI(OpAccessChain, 6), ch[1], ps, ch[3], ch[4], is,
+                WQI(WQ_OpAtomicLoad, 6), in[1], vs, ps, c1, c0, WQI(LG_OpINotEqual, 5), t_bool, full, vs, c0, WQI(LG_OpBranchConditional, 4), full, X, C,
+                WQI(LG_OpLabel, 2), C, WQI(LG_OpIAdd, 5), t_u32, k1, k, c1, WQI(LG_OpULessThan, 5), t_bool, lt, k1, c16, WQI(LG_OpBranchConditional, 4), lt, H, X,
+                WQI(LG_OpLabel, 2), X, WQI(LG_OpBranch, 2), M,
+                WQI(LG_OpLabel, 2), M, WQI(LG_OpPhi, 7), in[1], in[2], old, O, at, X);
+            continue;
+        }
+        if (!put_n(&o, in, len)) WQF("out of memory");
+    }
+    o.w[3] = nb; *out_nw = o.n; free(def); return o.w;
+fail:
+    free(def); free(o.w); return NULL;
+#undef WQF
+#undef WQP
+#undef WQI
+#undef WQ_CONST
+#undef WQ_CALL
+#undef WQ_BASE
+}

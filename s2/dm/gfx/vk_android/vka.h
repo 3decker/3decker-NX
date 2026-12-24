@@ -511,11 +511,13 @@ void vka_tex_writeback(VkCommandBuffer cb, uint64_t fence);   // mtl_sub_commit,
 // is never written (docs/reference/rendering.md "Texture pool reads report nothing on Qualcomm's driver")
 #define VKA_POOL_FB_SET 2
 #define VKA_POOL_FB_BINDING 0
-enum { VKA_GUARD_WORDS = 32, VKA_GUARD_WORD = (1 << 15) - VKA_GUARD_WORDS, VKA_GUARD_SITES = 16 };   // the bitmap's last words: a bit a compute shader whose loops met their limit (DM_VK_LOOP_GUARD)
+// The bitmap's last words: a bit a compute shader whose loops met their limit (DM_VK_LOOP_GUARD); the very last is vka_queue_ctl's
+enum { VKA_GUARD_WORDS = 32, VKA_GUARD_WORD = (1 << 15) - VKA_GUARD_WORDS, VKA_GUARD_SITES = 16, VKA_GUARD_KEYS = (VKA_GUARD_WORDS - 1) * 32, VKA_QUEUE_CTL = VKA_GUARD_WORD + VKA_GUARD_WORDS - 1 };
 int vka_guard_on(uint64_t key);               // vka_shader.c: the shader's loops have limits, its dispatch binds the bitmap's set
 uint64_t vka_guard_key(uint32_t slot);        // the shader of a bit, 0 = none
 uint64_t vka_guard_site_key(uint32_t i);      // the listed shader whose loops the word VKA_GUARD_SITES + i names (DM_VK_LOOP_GUARD=1), 0 = none
 int vka_guard_any(void);                      // some shader has limits
+int vka_queue_ctl(VkCommandBuffer cb, uint32_t n);   // vka_tex.c: word VKA_QUEUE_CTL, how many empty looks at its queue a warp takes before it leaves (vka_spv_queue_exit), is n for the dispatches recorded after it
 void vka_tex_guard_poll(void);                // vka_tex.c: names in the log the shaders whose bit came up
 VkDescriptorSetLayout vka_pfb_layout(void);   // the bitmap's set layout (set VKA_POOL_FB_SET of every pipeline layout), VK_NULL_HANDLE when pool reads are not reported
 VkDescriptorSet vka_pfb_set(void);            // the bitmap's set, bound with the pool's set (vka_draw.c sets_push)
