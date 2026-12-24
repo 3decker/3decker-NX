@@ -34,7 +34,7 @@
 #   and a key the package does not hold stops the build before any translation (locate)
 # Output: dmsh_vk.lib (the library), index.json (the same reflection as JSON, for tools), inputs.tsv (game and profile inputs, as the Apple libraries' stamp),
 #   _vk_build.json (each key's status), and a summary on stdout: counts, failure reasons, what the device must support
-import ast, collections, concurrent.futures as cf, ctypes, hashlib, heapq, json, mmap, os, re, shutil, struct, subprocess, sys, tempfile, threading, time
+import ast, collections, concurrent.futures as cf, ctypes, gc, hashlib, heapq, json, mmap, os, re, shutil, struct, subprocess, sys, tempfile, threading, time
 START = time.monotonic()
 HERE = os.path.dirname(os.path.abspath(__file__)); GFX = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -701,7 +701,7 @@ def finish(key, w, job, c1):
         mods_, uint_mask = ps_variants(key, m)
         mods += mods_
     if stage == 'cs':   # its subgroup shuffles through workgroup memory, for drivers without an arbitrary-index shuffle instruction (vk_android_spv.py shuffle_lds)
-        x = spv.Module(m.data())
+        x = m.copy()
         if spv.shuffle_lds(x, VK['SHARED_MAX']): mods.append((VK['MOD_SHUFFLE_LDS'], x.data()))
     for variant, data in mods:
         err = validate(data, w, f'{key}_{variant}')
@@ -735,13 +735,13 @@ def ps_variants(key, m):
     fl = {l for l, (_, t) in m.io(spv.SC_OUTPUT).items() if not m.int_type(m.scalar_of(t))}
     from_int = spv.int_outputs(m) & fl
     if from_int or spv.const_written_outputs(m):
-        u = spv.Module(m.data())
+        u = m.copy()
         if spv.retype_outputs(u, fl): out.append((VK['MOD_UINT'], u.data()))
         if from_int and fl - from_int:
-            u = spv.Module(m.data()); done = spv.retype_outputs(u, from_int)
+            u = m.copy(); done = spv.retype_outputs(u, from_int)
             if done: out.append((VK['MOD_UINT_MIXED'], u.data())); mask = sum(1 << l for l in done if l < 8)
     if key in DUAL_WANT:
-        d = spv.Module(m.data())
+        d = m.copy()
         if spv.dual_source(d): out.append((VK['MOD_DUAL'], d.data()))
     return out, mask
 
@@ -1108,6 +1108,7 @@ def run_batch(batch, count=True):
         res = fin(key, bd, jobs[key], c1s[key], xerr)
         if res[1] == 'translation failed' and key not in xerr: continue   # neither a module nor the translator's reason: not a result (a rerun translates it again)
         write_result(key, *res[1:], PS_INPUTS.get(key) if STAGE_OF[key] != 'vs' else None)
+        if WORKER: del res; gc.collect()
     shutil.rmtree(bd, ignore_errors=True)
     if count: progress('translate', len(batch))
 
@@ -1178,6 +1179,9 @@ if WORKER:
         for t in ts: t.join()
         for fd in fds.values(): os.close(fd)
 
+    # Python's cycle collector walks the profile's tables and every instruction list of the shader in hand, over and over: the tables are set aside and the cycles a shader
+    # leaves are collected after it (run_batch). Only here: a worker's interpreter is this build's alone
+    gc.collect(); gc.freeze(); gc.disable()
     serve()
     raise SystemExit(0)
 
