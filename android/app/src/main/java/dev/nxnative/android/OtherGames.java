@@ -134,17 +134,21 @@ final class OtherGames {
         return sorted;
     }
 
-    /** 3DECKER-NX: the discs an .m3u beside them names are that one game: they are not listed again by themselves */
+    /** 3DECKER-NX: the discs an .m3u beside them names, and the .iso a .cue names, are that one game: they are not listed again by themselves */
     private static void dropListed(Context c, List<Game> all) {
         java.util.Set<String> named = new java.util.HashSet<>();
+        boolean iso = false;   // no .iso in the lists: no .cue has to be read
+        for (Game g : all) if (g.file != null && g.file.toLowerCase(Locale.ROOT).endsWith(".iso")) iso = true;
         for (Game g : all) {
-            if (g.file == null || !g.file.toLowerCase(Locale.ROOT).endsWith(".m3u")) continue;
+            boolean cue = iso && g.file != null && g.file.toLowerCase(Locale.ROOT).endsWith(".cue");
+            if (g.file == null || !cue && !g.file.toLowerCase(Locale.ROOT).endsWith(".m3u")) continue;
             byte[] b = new byte[1 << 14];
             int n = 0, r;
             try (java.io.InputStream in = g.path.startsWith("content://") ? c.getContentResolver().openInputStream(Uri.parse(g.path)) : new java.io.FileInputStream(g.path)) {
                 while (in != null && n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
             } catch (IOException | RuntimeException e) { continue; }
-            for (String one : DiscFiles.playlist(new String(b, 0, n, StandardCharsets.UTF_8))) named.add(g.console + ":" + parent(g.path) + ":" + one.toLowerCase(Locale.ROOT));
+            String text = new String(b, 0, n, StandardCharsets.UTF_8);
+            for (String one : cue ? DiscFiles.cueFiles(text) : DiscFiles.playlist(text)) named.add(g.console + ":" + parent(g.path) + ":" + one.toLowerCase(Locale.ROOT));
         }
         if (!named.isEmpty()) all.removeIf(g -> g.file != null && named.contains(g.console + ":" + parent(g.path) + ":" + g.file.toLowerCase(Locale.ROOT)));
     }

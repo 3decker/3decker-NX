@@ -164,7 +164,10 @@ final class Gba {
      */
     static void foldersSheet(Activity a, int request, Runnable changed, String key, String title) {
         List<String> f = folders(a, key);
-        String[] items = new String[f.isEmpty() ? 1 : f.size() + 2];
+        String own = OwnConsoles.missing(a, key);   // the app's own folder for this console, for a console that came after the player made the games folder
+        int extra = f.isEmpty() ? 1 : 2;
+        String[] items = new String[f.size() + extra + (own != null ? 1 : 0)];
+        if (own != null) items[f.size() + extra] = "+ " + dev.peanuts.ui.Lang.format(a, "Use the app's folder: {}", own.substring(own.indexOf(dev.peanuts.folders.OwnFolder.PATH)));
         for (int i = 0; i < f.size(); i++) items[i] = "📁 " + folderName(f.get(i));
         items[f.size()] = "+ " + Lang.any(a, "Add games folder");
         if (!f.isEmpty()) items[f.size() + 1] = "✕ " + Lang.any(a, "Take this console's games off the list");
@@ -173,6 +176,11 @@ final class Gba {
         if (!f.isEmpty()) s.setMessage(Lang.any(a, "Tap a folder to remove it from the list."));
         s.setItems(items, (d, w) -> {
             if (w == f.size()) { pickFolder(a, request); return; }
+            if (own != null && w == f.size() + extra) {
+                if (OwnConsoles.use(a, key, own)) { if (changed != null) changed.run(); }
+                else android.widget.Toast.makeText(a, Lang.any(a, "The app's games folder could not be created. Check that your phone has free space, or add another folder instead."), android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
             boolean all = w > f.size();
             new dev.peanuts.ui.Sheet(a).setTitle(all ? title : folderName(f.get(w)))
                     .setMessage(all ? Lang.any(a, "Remove every folder of this console from the list? Your game files, saves and states stay where they are. Add a folder again to bring its games back.")

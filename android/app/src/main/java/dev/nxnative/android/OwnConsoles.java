@@ -50,6 +50,28 @@ public final class OwnConsoles {
         }
     }
 
+    /** The app's own folder for a console, when the player has the games folder and this console's list lacks it (a console added after they made it); null otherwise */
+    static String missing(Context c, String listKey) {
+        File storage = android.os.Environment.getExternalStorageDirectory();
+        if (!Compat.allFiles() || OwnFolder.offered(dev.peanuts.folders.FolderKinds.GAMES.list(c), storage) || !OwnFolder.dir(storage).isDirectory()) return null;
+        for (String console : names()) {
+            if (!listKey.equals(key(console))) continue;
+            String path = new File(OwnFolder.dir(storage), console).getPath();
+            return OwnFolder.holds(Gba.folders(c, listKey), path) ? null : path;
+        }
+        return null;
+    }
+
+    /** That folder made if it is not there and put into the console's list, by a tap in its folders sheet. False: it could not be made */
+    static boolean use(Context c, String listKey, String path) {
+        File d = new File(path);
+        if (!d.isDirectory() && !d.mkdir() && !d.isDirectory()) return false;
+        Set<String> s = new LinkedHashSet<>(Gba.folders(c, listKey));
+        s.add(path);
+        Prefs.of(c).edit().putStringSet(listKey, s).apply();
+        return true;
+    }
+
     /** Whether a console has no games folder of the player's yet: none, or only the app's own with nothing in it, so its page still offers to add one */
     static boolean none(Context c, String key) {
         for (String f : Gba.folders(c, key)) {
