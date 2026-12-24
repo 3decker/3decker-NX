@@ -2017,7 +2017,7 @@ static int draw_walk(const vka_dstate *d, int st, const dmsh_vk_entry *e, const 
     return vka_walk_stage(&d->b, st, e, b, align, dev_align, rd, ctx, out, max, pool, why, whyn, stamp, !(stamp & RECORDED_HANDLES));
 }
 static void walk_all(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE]) {
-    SPL(SPL_BINDW);
+    SPLS(SPS_BINDW);
     uint64_t t0_ = g_prof ? cntvct() : 0;
     vka_texu_elem = VKA_ENV("DM_VK_TEXU_ELEM", 1);   // see vka_bind.h (live, A/B)
     for (int st = 0; st < VKA_NSTAGE; st++) {
@@ -2202,7 +2202,7 @@ typedef struct {
 
 static int bind_sets(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, VkPipelineBindPoint bp, c0_at *c0, uint32_t first_write,
                      const lighting_snapshot *lighting) {
-    SPL(SPL_SETS);
+    SPLS(SPS_SETS);
     if (V.descriptor_join) g_bind_fence = UINT64_MAX;   // sampled once, on the first combined binding hit
     g_w.n = first_write;
     g_noutputs = g_atlas_n = 0;

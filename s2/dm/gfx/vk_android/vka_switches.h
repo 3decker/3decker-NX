@@ -580,6 +580,7 @@
     X(DM_VK_WB_FOLLOW,           1, live, tex, "", 0, "0: stops uploading a GPU-written linear texture's storage after the CPU writes it (the copy-back case of...") \
     X(DM_VK_WORKER,              VKS_AT_USE, restart, sync, "", 0, "0: submissions and presents are replayed inline on the game's thread instead of on the replay worker thread") \
     X(DM_VK_WORKER_FRAMES,       VKS_AT_USE, restart, sync, "", 0, "=<n>: the replay worker may be at most n presents behind the game") \
+    X(DM_VK_WRITTEN_RUNS,        VKS_AT_USE, live, mem, "", 0, "1: the memory behind a range a shader writes in a virtual pool is found in one walk and remembered (PRAGMATA default); 0: page by page") \
     X(DM_VK_XP_DISCARD,          0, live, perf, "", 0, "1: to 7 (Android, live, 0 = off) an experiment with a wrong picture: rasterizer discard for the draws of one...") \
     X(DM_VK_XP_DISCARD_W,        0, live, perf, "", 0, "=<px>: DM_VK_XP_DISCARD only in passes whose target is that many pixels wide") \
     X(DM_VK_XP_SCISSOR,          0, live, perf, "", 0, "=<px>: an experiment with a wrong picture: every draw's scissor is cut to px x px pixels, to split a pass's...") \

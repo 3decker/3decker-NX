@@ -1,0 +1,9 @@
+games	0400C76024710000
+area	juego
+kind	rendimiento
+status	en prueba
+tier	todas
+es	El procesador repetía más de cien mil búsquedas de memoria en cada imagen del juego. Ahora las hace una vez y recuerda el resultado, y debería quedar más libre. Todavía no se ha probado en un teléfono.
+pt	O processador repetia mais de cem mil buscas de memória em cada imagem do jogo. Agora faz isso uma vez e lembra o resultado, e deve ficar mais livre. Ainda não foi testado em um telefone.
+en	The processor repeated more than a hundred thousand memory lookups for every image of the game. Now it does them once and remembers the result, which should leave it freer. Not tried on a phone yet.
+source	vka_mem.c vka_buffer_written, vka_written.h, vka_tex.c vka_tex_gw_ranges, vka_split.h

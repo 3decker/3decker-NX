@@ -48,6 +48,7 @@
 #include "vka_reskeep.h"
 #include "vka_vwin.h"
 #include "vka_split.h"
+#include "vka_written.h"
 #include <sys/resource.h>
 #include "../../host/plat/plat_guestmap.h"
 
@@ -1430,17 +1431,17 @@ static inline int vpm_good(vp_memo *m, int kind, uint64_t addr, uint64_t len, ui
     if (!vka_map_ranges() || m->sg != sg || nvn_sparse_changed(m->vg, addr, addr + len)) return 0;
     m->vg = vg; m->gen = sg + vg; SPL_CNT(SPC_XKEEP); return 1;
 }
-static uint64_t buffer_run(uint64_t addr, uint64_t len, int late, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical) {   // late: memory missing behind it is asked for
+static uint64_t buffer_run(uint64_t addr, uint64_t len, int late, int who, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical) {   // late: memory missing behind it is asked for
     if (!vka_vp_maybe(addr)) { if (physical) *physical = addr; return vka_addr_run(addr, len, buf, off); }
     int kind = late ? 4 : 1; vp_memo *m = vpm_at(addr, len, kind); uint64_t sg = vka_mem_gen(), vg = nvn_sparse_gen(), gen = sg + vg;   // (read before translating: a change during it leaves a key that is stale)
     if (vpm_good(m, kind, addr, len, sg, vg)) { *buf = m->buf; *off = m->off; if (physical) *physical = m->phys; return m->run; }
-    SPL(SPL_XLATE); SPL_CNT(SPC_XMISS);
+    SPLS(SPS_XLATE); SPL_WALKED(who);
     uint64_t p, n = vp_run(addr, len, late, buf, off, &p);
     if (m) *m = (vp_memo){addr, len, gen, sg, vg, n, p, n ? *buf : VK_NULL_HANDLE, n ? *off : 0, (int8_t)kind, 0, 0};
     if (physical) *physical = p;
     return n;
 }
-uint64_t vka_buffer_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical) { return buffer_run(addr, len, vka_vp_on(VKA_VP_PLACE), buf, off, physical); }
+uint64_t vka_buffer_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical) { SPL_ASKED(SPW_RUN); return buffer_run(addr, len, vka_vp_on(VKA_VP_PLACE), SPW_RUN, buf, off, physical); }
 
 typedef struct { uint64_t lo, hi, gen, sg, vg, used; VkBuffer buf; int np, cap, ready; vkw_piece *p; vkw_bad bad; } vwin;
 static vwin g_vw[VW_MAX]; static int g_nvw; static uint64_t g_vwep;   // g_vwep: windows destroyed so far
@@ -1531,15 +1532,15 @@ uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuff
     }
     // PRAGMATA's lists of visible clusters are 80 MiB each (two follow each other in its pool at that distance), and what a shader reads or writes past the range is dropped
     { uint64_t far = vka_vp_on(VKA_VP_FAR) ? 2ull * VW_BLOCK : VW_BLOCK; if (soft && len > far) len = far; }
-    int kind = soft ? 3 : 2; vp_memo *m = vpm_at(addr, len, kind);
+    int kind = soft ? 3 : 2, who = __builtin_ctz((unsigned)use); vp_memo *m = vpm_at(addr, len, kind); SPL_ASKED(who);
     uint64_t sg = vka_mem_gen() + g_vwep, vg = nvn_sparse_gen(), gen = sg + vg;
     if (vpm_good(m, kind, addr, len, sg, vg)) {
         *buf = m->buf; *off = m->off; if (physical) *physical = m->phys; if (whole) *whole = m->whole;
         if (m->win) g_vw[m->win - 1].used = vka_frame();
         return m->run;
     }
-    SPL(SPL_XLATE);
-    uint64_t p, n = buffer_run(addr, len, 1, buf, off, &p); int ok = 1, win = 0;
+    SPLS(SPS_RANGE);
+    uint64_t p, n = buffer_run(addr, len, 1, who, buf, off, &p); int ok = 1, win = 0;
     if (n && n < len && p != addr) {   // (p == addr: a segment at the address itself, no virtual pool after all)
         VkBuffer b; VkDeviceSize o; uint64_t k = vw_run(addr, len, soft, &b, &o, &win);
         if (k) { *buf = b; *off = o; n = k; }
@@ -1550,10 +1551,43 @@ uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuff
     if (whole) *whole = ok;
     return n;
 }
-// The GPU writes [addr, addr + n) of a virtual pool: the textures over the physical bytes are told
+// The GPU writes [addr, addr + n) of a virtual pool: the textures over the physical bytes are told.
+// A shader's list is often bound with no size, so the range is the 64 MiB a window shows, most of it not mapped. Looked up piece by piece, every page of a hole is one lookup, and none is
+// remembered: the next page's key is another, and 16,384 of them push all else out of g_vpm. PRAGMATA's title made 125,000 lookups a frame, what 7 or 8 such ranges give, most of the
+// replay thread's time. DM_VK_WRITTEN_RUNS (live; 1 in PRAGMATA, else 0): the ranges behind it are found in one walk of the page table and kept until a mapping reaches them or a segment comes or
+// goes (vka_written.h); 0: piece by piece
+typedef struct { uint64_t addr, n, gen, sg, vg, frame; vkwr_list l; } wr_memo;
+static wr_memo g_wr[256];   // the replay thread's
+static uint64_t wr_seg(uint64_t p, uint64_t n, int *placed) {
+    pthread_rwlock_rdlock(&g_rw);
+    int s = sg_find((uintptr_t)p); uint64_t c = n; *placed = s >= 0 && p < g_sg[s].hi;
+    if (*placed) { if (g_sg[s].hi - p < c) c = g_sg[s].hi - p; } else if (s + 1 < g_nsg && g_sg[s + 1].lo - p < c) c = g_sg[s + 1].lo - p;
+    pthread_rwlock_unlock(&g_rw);
+    return c;
+}
+static const vkwr_list *wr_ranges(uint64_t addr, uint64_t n) {   // NULL: another thread, or no memory for the list
+    if (__builtin_thread_pointer() != atomic_load_explicit(&g_rlc_tp, memory_order_relaxed)) return NULL;
+    wr_memo *m = &g_wr[(addr ^ (n << 32 | n >> 32)) * 0x9E3779B97F4A7C15ull >> 56];
+    uint64_t sg = vka_mem_gen(), vg = nvn_sparse_gen(), gen = sg + vg, frame = vka_frame();   // (read before translating, as in buffer_run)
+    if (m->addr == addr && m->n == n && m->gen && (!m->l.miss || m->frame == frame)) {   // (with memory missing it is asked for again in the next frame)
+        if (m->gen == gen) return &m->l;
+        if (vka_map_ranges() && m->sg == sg && !nvn_sparse_changed(m->vg, addr, addr + n)) { m->vg = vg; m->gen = gen; return &m->l; }
+    }
+    SPL_WALKED(SPW_WRITTEN);
+    vkwr_build(&m->l, addr, n, wr_seg, nvn_sparse_runs, vka_vp_on(VKA_VP_PLACE) ? nvn_sparse_late : NULL);
+    m->addr = addr; m->n = n; m->sg = sg; m->vg = vg; m->frame = frame; m->gen = m->l.lost ? 0 : gen;
+    return m->l.lost ? NULL : &m->l;
+}
 void vka_buffer_written(uint64_t addr, uint64_t n) {
+    if (!n) return;
+    SPLS(SPS_WRITTEN); SPL_ASKED(SPW_WRITTEN);
+    if (VKA_ENV("DM_VK_WRITTEN_RUNS", (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull)) {
+        const vkwr_list *l = wr_ranges(addr, n);
+        if (l) { vka_tex_gw_ranges(l->r, l->n); SPL_ADD(SPC_WPIECE, l->n); return; }
+    }
     while (n) {
-        VkBuffer b; VkDeviceSize o; uint64_t p, k = vka_buffer_run(addr, n, &b, &o, &p);
+        VkBuffer b; VkDeviceSize o; uint64_t p, k = buffer_run(addr, n, vka_vp_on(VKA_VP_PLACE), SPW_WRITTEN, &b, &o, &p);
+        SPL_CNT(k ? SPC_WPIECE : SPC_WHOLE);
         if (k) vka_tex_gw_opaque(p, k); else { k = 4096 - (addr & 4095); if (k > n) k = n; }
         addr += k; n -= k;
     }

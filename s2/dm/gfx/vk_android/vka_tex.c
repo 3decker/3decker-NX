@@ -7,6 +7,7 @@
 #if defined(__ANDROID__)
 #include "vka.h"
 #include "vka_split.h"
+#include "vka_written.h"
 #include "vka_poolslot.h"
 #include "../nvn/nvn_mtl.h"
 #include "../tex/nvn_deswizzle.h"
@@ -1252,8 +1253,7 @@ static uint64_t mem_hash(const uint8_t *p, uint64_t n) { uint64_t h = 1469598103
 //   - once a write's fence is done, the images over its range whose upload did not include it (gw_seen) are uploaded again (vka_tex_prepare): writes whose bytes the host cannot
 //     know at recording (shader stores, texture → buffer copies), and images first used before the write
 // Images whose content is the GPU's (gpu_owned: render targets, copy destinations) keep it, as for CPU writes
-enum { GW_COPY, GW_FILL, GW_UPDATE, GW_OPAQUE };
-typedef struct { uint64_t lo, hi, src, seq, fence; uint32_t kind, value; uint8_t *data; } gw_t;
+// (their kinds and gw_t: vka_written.h)
 static gw_t *g_gw; static int g_ngw, g_gwcap; static uint64_t g_gwseq = 1, g_gw_over, g_gw_late;
 static _Atomic uint64_t g_ub_write_epoch;
 uint64_t vka_ub_write_epoch(void) { return atomic_load_explicit(&g_ub_write_epoch, memory_order_acquire); }
@@ -1281,13 +1281,25 @@ static void gw_add(int kind, uint64_t dst, uint64_t n, uint64_t src, uint32_t va
         }
     uint8_t *cp = kind == GW_COPY ? (uint8_t *)data : NULL;   // an optional snapshot owned by the copy, freed with the write
     if (kind == GW_UPDATE && (cp = malloc(n))) memcpy(cp, data, n); else if (kind == GW_UPDATE) kind = GW_OPAQUE;
-    g_gw[g_ngw++] = (gw_t){dst, dst + n, src, g_gwseq++, 0, (uint32_t)kind, value, cp};
+    g_gw[g_ngw++] = (gw_t){dst, dst + n, src, g_gwseq++, 0, (uint32_t)kind, value, cp}; SPL_CNT(SPC_GW);
     pthread_mutex_unlock(&g_tmu);
 }
 static int mip_moves;   // exact copies with a linear scratch snapshot in this submission (g_tmu)
 void vka_tex_gw_fill(uint64_t dst, uint64_t n, uint32_t value) { gw_add(GW_FILL, dst, n, 0, value, NULL); }
 void vka_tex_gw_update(uint64_t dst, uint64_t n, const void *data) { gw_add(GW_UPDATE, dst, n, 0, 0, data); }
 void vka_tex_gw_opaque(uint64_t dst, uint64_t n) { gw_add(GW_OPAQUE, dst, n, 0, 0, NULL); }
+void vka_tex_gw_ranges(const vkwr_rng *r, int n) {   // gw_add's work for a store into several pieces of memory, with the lock taken once
+    if (n < 1) return;
+    if (n == 1) { gw_add(GW_OPAQUE, r->lo, r->hi - r->lo, 0, 0, NULL); return; }
+    for (int i = 0; i < n; i++) vka_tbuf_wrote(r[i].lo, r[i].hi - r[i].lo);
+    pthread_mutex_lock(&g_tmu);
+    if (V.ub_join || V.ub_shadows) atomic_fetch_add_explicit(&g_ub_write_epoch, 1, memory_order_release);
+    if (!vkwr_again(g_gw, g_ngw, r, n, &g_gwseq)) for (int i = 0; i < n; i++) {
+        if (g_ngw == g_gwcap) { g_gwcap = g_gwcap ? 2 * g_gwcap : 256; g_gw = realloc(g_gw, (size_t)g_gwcap * sizeof *g_gw); }
+        g_gw[g_ngw++] = (gw_t){r[i].lo, r[i].hi, 0, g_gwseq++, 0, GW_OPAQUE, 0, NULL}; SPL_CNT(SPC_GW);
+    }
+    pthread_mutex_unlock(&g_tmu);
+}
 // Each draw writes its own log. The bitmap writer uses an ordinary load before
 // its atomic OR, and the older page hash can fill. Recycle logs on completion,
 // growing to the game's high-water mark. Logs using the same table while recording

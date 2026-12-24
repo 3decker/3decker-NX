@@ -2837,6 +2837,25 @@
    "area": "juego"
   },
   {
+   "id": "1.8.0-pragmata-direcciones",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0400C76024710000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El procesador repetía más de cien mil búsquedas de memoria en cada imagen del juego. Ahora las hace una vez y recuerda el resultado, y debería quedar más libre. Todavía no se ha probado en un teléfono.",
+    "pt": "O processador repetia mais de cem mil buscas de memória em cada imagem do jogo. Agora faz isso uma vez e lembra o resultado, e deve ficar mais livre. Ainda não foi testado em um telefone.",
+    "en": "The processor repeated more than a hundred thousand memory lookups for every image of the game. Now it does them once and remembers the result, which should leave it freer. Not tried on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.8.0-pikmin3-inicio-en-negro",
    "version": "1.8.0",
    "date": "-",
