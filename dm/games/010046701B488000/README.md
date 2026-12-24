@@ -4,6 +4,7 @@
 >
 > - It ships no shader tables. Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding the shaders takes longer than in most games.
 > - `pso_manifest.tsv` is nxnative's list of the pipelines its players recorded, one row for each program: the preparing step before the first start compiles those.
+> - The same version was played for over ten minutes on another Android app with a kit of its own (AYN Thor Max, Snapdragon 8 Gen 2, Turnip T31v2, about 60 fps; peanuts-kits, by marcinsz89). Its largest alias mapping was 2.50 GB, which fits the region here.
 
 The [game profile](game.tsv) registers Switch update 1.21 (`v262144`) over the base package. It uses Unity 2021.3.45f2 IL2CPP and Wwise on NVN with Nintendo SDK 18.3.5. The shared host and rewriter load `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.
 
