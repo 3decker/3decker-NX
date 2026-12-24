@@ -1,0 +1,9 @@
+games	0400486024DEC000
+kind	gráficos
+status	en prueba
+tier	todas
+driver	Turnip
+es	El arreglo de la cuadrícula de bloques blancos con Turnip en el Adreno 740 no llegaba a la GPU: ahora sí se le pide. Todavía no se ha probado en un teléfono.
+pt	A correção da grade de blocos brancos com Turnip no Adreno 740 não chegava à GPU: agora é pedida de verdade. Ainda não foi testado em um telefone.
+en	The fix for the grid of white blocks with Turnip on the Adreno 740 never reached the GPU: now it is really asked for. Not tried on a phone yet.
+source	3f1562d91 chained the compression request to a format list a depth image does not have (vka_tex.c image_create_handle)

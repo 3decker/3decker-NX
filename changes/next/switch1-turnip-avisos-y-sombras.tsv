@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+driver	Turnip
+es	Juegos de Switch 1 con Turnip en Adreno 8xx: bajar las notificaciones o hacer una captura ya no interrumpe el trabajo de la GPU a medias, algo que podía cerrar el juego. Todavía no se ha probado en un teléfono.
+pt	Jogos de Switch 1 com Turnip em Adreno 8xx: abrir as notificações ou fazer uma captura não interrompe mais o trabalho da GPU pela metade, algo que podia fechar o jogo. Ainda não foi testado em um telefone.
+en	Switch 1 games with Turnip on Adreno 8xx: pulling down the notifications or taking a screenshot no longer interrupts the GPU's work half way, which could close the game. Not tried on a phone yet.
+source	ports of b993af38e (DM_VK_KGSL_PRIO) and 3f1562d91 (D16 arrays, Adreno 740) to dm

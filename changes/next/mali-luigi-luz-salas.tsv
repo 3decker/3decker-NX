@@ -1,0 +1,9 @@
+games	0100DCA0064A6000
+kind	gráficos
+status	en prueba
+tier	todas
+driver	Mali
+es	La luz de cada sala debería verse desde el primer momento en Mali: el juego la guarda en un tamaño distinto por sala y la app no la leía bien al entrar. Todavía no se ha probado en un teléfono con Mali.
+pt	A luz de cada sala deve aparecer desde o primeiro momento em Mali: o jogo a guarda em um tamanho diferente por sala e o app não a lia bem ao entrar. Ainda não foi testado em um telefone com Mali.
+en	Each room's light should show from the first moment on Mali: the game keeps it in a different size per room and the app did not read it right on the way in. Not tried on a Mali phone yet.
+source	port of d53232872 to vk_android_mali, DM_VK_VIEW_LEARN_3D

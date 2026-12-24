@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Juegos de Switch 2: despertar un hilo del juego cuesta lo mismo aunque haya muchos esperando. Todavía no se ha probado en un teléfono.
+pt	Jogos de Switch 2: acordar uma thread do jogo custa o mesmo ainda que haja muitas esperando. Ainda não foi testado em um telefone.
+en	Switch 2 games: waking one of the game's threads costs the same however many are waiting. Not tried on a phone yet.
+source	port of 9d318622d to s2 hle_thread.c

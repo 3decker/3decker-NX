@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Juegos de Switch 2: los videos que el juego dibuja directo en la pantalla ya no se saltan, y un video que termina sin marcar su hora no detiene al siguiente. Todavía no se ha probado en un teléfono.
+pt	Jogos de Switch 2: os vídeos que o jogo desenha direto na tela não são mais pulados, e um vídeo que termina sem marcar sua hora não para o seguinte. Ainda não foi testado em um telefone.
+en	Switch 2 games: videos the game draws straight to the screen are no longer skipped, and a video that ends without its time no longer holds up the next one. Not tried on a phone yet.
+source	ports of 8f90d78ca (DM_VK_DRAW_TEX), 59f7a2ebd and a23b58429 to s2
