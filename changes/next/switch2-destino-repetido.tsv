@@ -4,6 +4,6 @@ kind	gráficos
 status	en prueba
 tier	todas
 es	Juegos de Switch 2: cuando un juego dibuja con la misma imagen puesta en dos sitios a la vez, el dibujo ya no debería perderse. Todavía no se ha probado en un teléfono.
-pt	Jogos de Switch 2: quando um jogo desenha com a mesma imagem colocada em dois lugares ao mesmo tempo, o desenho não deve mais se perder (era a causa de sombras e luzes erradas em um jogo de Switch 1). Ainda não foi testado em um telefone.
+pt	Jogos de Switch 2: quando um jogo desenha com a mesma imagem colocada em dois lugares ao mesmo tempo, o desenho não deve mais se perder. Ainda não foi testado em um telefone.
 en	Switch 2 games: when a game draws with the same picture bound in two places at once, the drawing should no longer be lost. Not tried on a phone yet.
 source	port of 49c7239a2 to s2 (DM_VK_RT_DUP; upstream PR #3646, Filip722)
