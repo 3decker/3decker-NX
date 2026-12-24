@@ -35,6 +35,7 @@ typedef struct {
     int prof_one_lane;      // the profile's subgroup_one_lane keys (DM_GAME_NSUBGROUP_ONE_LANE)
     int prof_prepass_cut;   // the profile's mesh_prepass_cut rows (DM_GAME_NMESH_PREPASS_CUT)
     int prof_push_desc_off; // the profile's push_desc_qcom_old off (DM_GAME_PUSH_DESC_QCOM_OLD_OFF); PEANUTS
+    int a8xx;               // the GPU is an Adreno 8xx (deviceID); 3DECKER-NX
 } vka_auto_in;
 
 typedef struct { const char *key, *why; char val[8]; } vka_auto_rule;   // why: NULL or what else the rule keys on, besides the driver ID
@@ -59,6 +60,7 @@ static inline int vka_auto_rules(const vka_auto_in *in, vka_auto_rule *o, int ma
     VKA_AUTO_ADD(t, "DM_VK_CS_WARM", 1, NULL);                                                               // vka_pso.c cw_start (PEANUTS)
     VKA_AUTO_ADD(t, "DM_VK_DEV_ALLOC", 1, NULL);                                                             // vka_dev.c g_dev_alloc, vka_devalloc.h
     VKA_AUTO_ADD(t || q, "DM_VK_PUSH_DELTA", 1, NULL);                                                    // vka_draw.c partial pushes (PEANUTS: #503)
+    VKA_AUTO_ADD(t && in->a8xx, "DM_VK_KGSL_PRIO", 1, "Adreno 8xx");                                         // vka_dev.c kg_ioctl (3DECKER-NX; Cherry Native PR #50)
     VKA_AUTO_ADD(q && in->prof_one_lane, "DM_VK_ONE_LANE", 1, "the profile's subgroup_one_lane");            // vka_shader.c one_lane_env
     VKA_AUTO_ADD(q, "DM_VK_GS_FILL", 1, NULL);                                                               // vka_shader.c gs_fill
     VKA_AUTO_ADD(q, "DM_VK_DS_CLEAR_PASS", 1, NULL);                                                         // vka_exec.c vka_clear_outside (from BananaNative 08fe97be1)

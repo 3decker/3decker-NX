@@ -408,7 +408,7 @@ static int init_once(void) {
     float prio = 1.f;
     VkDeviceQueueCreateInfo qci = {VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, .queueFamilyIndex = V.qf, .queueCount = 1, .pQueuePriorities = &prio};
     VkDeviceCreateInfo dci = {VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .pNext = &f2, .queueCreateInfoCount = 1, .pQueueCreateInfos = &qci, .enabledExtensionCount = ndext, .ppEnabledExtensionNames = dext};
-    void vka_kgsl_before(int has_ext), vka_kgsl_after(int has_hint); vka_kgsl_before(x_ph);   // the kernel contexts the device's queue gets (the KGSL floor below)
+    void vka_kgsl_before(int has_ext, int driver_id), vka_kgsl_after(int has_hint); vka_kgsl_before(x_ph, (int)pdr0.driverID);   // the kernel contexts the device's queue gets (the KGSL floor below)
     const VkAllocationCallbacks *dac = VKA_ENV("DM_VK_DEV_ALLOC", pdr0.driverID == VK_DRIVER_ID_MESA_TURNIP) ? &g_dev_alloc : NULL;   // zero-size allocations (g_dev_alloc)
     if ((r = vk.vkCreateDevice(V.pd, &dci, dac, &V.dev))) { VRED("vkCreateDevice %d", r); return 0; }
 #define D(f) vk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f);
@@ -541,7 +541,7 @@ static int init_once(void) {
              V.vin_scaled_cvt ? "fetched as integers and converted in the vertex shader" : "used as they are", !V.vin_scaled_cvt); }   // (the value that turns it the other way)
     auto_log(&(vka_auto_in){.driver_id = V.driver_id, .qcom_old = V.qcom_old, .mesh_ext = mesh_ext, .memu = V.memu, .vin_dyn_ext = vin_dyn_ext,
                             .prof_one_lane = DM_GAME_NSUBGROUP_ONE_LANE, .prof_prepass_cut = DM_GAME_NMESH_PREPASS_CUT,
-                            .prof_push_desc_off = DM_GAME_PUSH_DESC_QCOM_OLD_OFF}, pdr.driverName);   // PEANUTS: push_desc_qcom_old
+                            .prof_push_desc_off = DM_GAME_PUSH_DESC_QCOM_OLD_OFF, .a8xx = V.props.deviceID >> 24 == 0x44 || V.props.deviceID >> 24 == 8}, pdr.driverName);   // PEANUTS: push_desc_qcom_old
     desc_lock_install(pdr.driverName);   // PEANUTS: DM_VK_DESC_LOCK, before the encoder takes the push entry
     vka_enc_install();
     vka_gbar_install();   // on top of the encoder: sees every work command the replay records (vka_gbar.c)
@@ -1484,13 +1484,88 @@ static int floor_via(const char *what) {   // (read again only when a live contr
     int m = atomic_load_explicit(&mode, memory_order_relaxed);
     return m == 0 || m == (what[0] == 'k' ? 1 : 2);
 }
+// 3DECKER-NX: the priority of the Vulkan driver's kernel context (DM_VK_KGSL_PRIO, from the Switch 2 replay; Cherry Native PR #50). A driver that names no priority (Turnip) gets 8
+// of 0-15 from the kernel, and Android's own drawing (SurfaceFlinger, hwui: a screenshot, a recording, the notification shade, an overlay it blends) runs above it: the kernel stops the
+// game's work half way and goes on later. On an Adreno 825 / 830 Turnip does not come through every such stop: GPU writes to addresses nothing is mapped at, or "Preemption
+// Fault" and the device is lost. DM_VK_KGSL_PRIO sets it (restart; 1 the highest, 0 the kernel's choice; default 1 on Turnip with an Adreno 8xx, else 0). The libraries loaded
+// from the first open of the driver to vkCreateDevice call ioctl through the host, by their GOT slot, only while a priority is to be set. The clock floor does not use it here
+#include <sys/mman.h>
+#include <stdarg.h>
+struct kg_phdr { uint32_t type, flags; uint64_t off, vaddr, paddr, filesz, memsz, align; };   // (the ELF64 layouts: <link.h> clashes with dm.h's)
+struct kg_info { uintptr_t addr; const char *name; const struct kg_phdr *phdr; uint16_t phnum; };
+struct kg_dyn { int64_t tag; uint64_t val; };
+struct kg_rela { uint64_t off, info; int64_t add; };
+struct kg_sym { uint32_t name; uint8_t info, other; uint16_t shndx; uint64_t value, size; };
+extern int dl_iterate_phdr(int (*)(struct kg_info *, size_t, void *), void *);
+struct kgsl_dcc { unsigned int flags, id; };
+#define KGSL_IOCTL_DRAWCTXT_CREATE _IOWR(0x09, 0x13, struct kgsl_dcc)
+enum { KGSL_CONTEXT_PRIORITY = 0xf000, KG_MARK = 1024 };
+static int (*g_kf_ioctl)(int, int, ...);
+static uintptr_t g_kf_mark[KG_MARK]; static int g_kf_nmark = -1, g_kf_libs; static unsigned g_kf_want;   // g_kf_want: the priority asked for
+static _Atomic unsigned g_kf_prio, g_kf_prio_no; static _Atomic int g_kf_prio_err;   // the priority the kernel took; the one it refused and its errno
+static int kg_is_dev(int fd) { char p[40], to[24]; snprintf(p, sizeof p, "/proc/self/fd/%d", fd); ssize_t n = readlink(p, to, sizeof to - 1); return n > 12 && !strncmp(to, "/dev/kgsl-3d", 12); }
+static int kg_ioctl(int fd, int req, ...) {
+    va_list ap; va_start(ap, req); void *arg = va_arg(ap, void *); va_end(ap);
+    if ((unsigned)req == (unsigned)KGSL_IOCTL_DRAWCTXT_CREATE && arg && kg_is_dev(fd)) {
+        struct kgsl_dcc *c = arg;
+        if (!(c->flags & KGSL_CONTEXT_PRIORITY)) {
+            unsigned was = c->flags; c->flags |= g_kf_want << 12;
+            if (!g_kf_ioctl(fd, req, arg)) { atomic_store(&g_kf_prio, g_kf_want); return 0; }
+            if (errno == EINTR || errno == EAGAIN) { c->flags = was; return -1; }   // (the driver asks again)
+            atomic_store(&g_kf_prio_err, errno); atomic_store(&g_kf_prio_no, g_kf_want);
+            c->flags = was;   // this kernel does not take it: as the driver asked
+        }
+    }
+    return g_kf_ioctl(fd, req, arg);
+}
+static int kg_mark_cb(struct kg_info *in, size_t sz, void *u) { (void)sz; (void)u; if (g_kf_nmark < KG_MARK) g_kf_mark[g_kf_nmark++] = in->addr; return 0; }
+void vka_kgsl_mark(void) {   // the libraries loaded before the Vulkan driver is first opened (vka_driver_open)
+    if (g_kf_nmark >= 0) return;
+    g_kf_nmark = 0; dl_iterate_phdr(kg_mark_cb, NULL);
+}
+static int kg_filter_cb(struct kg_info *in, size_t sz, void *u) {   // one library loaded since the mark: its GOT slots for ioctl to kg_ioctl
+    (void)sz; (void)u;
+    for (int i = 0; i < g_kf_nmark; i++) if (g_kf_mark[i] == in->addr) return 0;
+    const struct kg_dyn *dyn = NULL;
+    for (int i = 0; i < in->phnum; i++) if (in->phdr[i].type == 2) dyn = (const struct kg_dyn *)(in->addr + in->phdr[i].vaddr);   // PT_DYNAMIC
+    if (!dyn) return 0;
+    uintptr_t b = in->addr, jr = 0, ra = 0, sy = 0, st = 0; size_t jn = 0, rn = 0;
+    for (const struct kg_dyn *d = dyn; d->tag; d++) switch (d->tag) {   // DT_JMPREL, DT_PLTRELSZ, DT_RELA, DT_RELASZ, DT_SYMTAB, DT_STRTAB
+        case 23: jr = d->val; break; case 2: jn = d->val; break; case 7: ra = d->val; break; case 8: rn = d->val; break; case 6: sy = d->val; break; case 5: st = d->val; break; }
+    if (!sy || !st) return 0;
+    if (sy < b) sy += b; if (st < b) st += b; if (jr && jr < b) jr += b; if (ra && ra < b) ra += b;   // (unrelocated vaddrs on bionic)
+    int n = 0;
+    for (int pass = 0; pass < 2; pass++) {
+        const struct kg_rela *r = (const struct kg_rela *)(pass ? ra : jr); size_t cnt = (pass ? rn : jn) / sizeof *r; if (!r) continue;
+        for (size_t i = 0; i < cnt; i++) {
+            unsigned t = (unsigned)(r[i].info & 0xffffffff), sx = (unsigned)(r[i].info >> 32);
+            if ((t != 1026 && t != 1025) || !sx || strcmp((const char *)st + ((const struct kg_sym *)sy)[sx].name, "ioctl")) continue;   // JUMP_SLOT / GLOB_DAT of ioctl
+            void **slot = (void **)(b + r[i].off);
+            if (*slot == (void *)kg_ioctl) continue;
+            if (mprotect((void *)((uintptr_t)slot & ~(uintptr_t)4095), 4096, PROT_READ | PROT_WRITE)) { VRED("KGSL filter: the GOT of %s stays as it is (mprotect %d)", in->name ? in->name : "?", errno); continue; }
+            *slot = (void *)kg_ioctl; n++;
+        }
+    }
+    if (n) g_kf_libs++;
+    return 0;
+}
+static void kg_prio(int driver_id) {
+    unsigned id = V.props.deviceID >> 24, want = (unsigned)VKA_ENV("DM_VK_KGSL_PRIO", driver_id == VK_DRIVER_ID_MESA_TURNIP && (id == 0x44 || id == 8));
+    if (!want || want > 15 || g_kf_nmark < 0) return;
+    if (!g_kf_ioctl) g_kf_ioctl = (int (*)(int, int, ...))dlsym(RTLD_DEFAULT, "ioctl");
+    if (g_kf_ioctl) { g_kf_want = want; dl_iterate_phdr(kg_filter_cb, NULL); }
+}
 static uint8_t g_kg_was[KG_FDS][KG_IDS / 8]; static int g_kg_wasfd[KG_FDS], g_kg_wasn, g_kg_tried;
-void vka_kgsl_before(int has_ext) {   // (not with the queue hint's extension: its driver's contexts are left alone)
+void vka_kgsl_before(int has_ext, int driver_id) {   // (the floor: not with the queue hint's extension, its driver's contexts are left alone)
+    kg_prio(driver_id);
     g_kg_tried = !has_ext && VKA_ENV("DM_VK_GPU_FLOOR_KGSL", 1) != 0 && floor_via("kgsl");   // DM_VK_GPU_FLOOR_KGSL=0: the old name of DM_VK_GPU_FLOOR_VIA=adpf
     if (!g_kg_tried) return;
     kg_scan(0); g_kg_wasn = g_kg_nfd; memcpy(g_kg_wasfd, g_kg_fd, sizeof g_kg_fd); memcpy(g_kg_was, g_kg_own, sizeof g_kg_own);
 }
 void vka_kgsl_after(int has_hint) {
+    if (atomic_load(&g_kf_prio)) VLOG("the driver's kernel context runs at priority %u (DM_VK_KGSL_PRIO; 0: the kernel's choice)", atomic_load(&g_kf_prio));
+    else if (atomic_load(&g_kf_prio_no)) VLOG("the driver's kernel context stays at the kernel's priority: priority %u refused (errno %d; DM_VK_KGSL_PRIO)", atomic_load(&g_kf_prio_no), atomic_load(&g_kf_prio_err));
+    else if (g_kf_want) VLOG("DM_VK_KGSL_PRIO=%u: no kernel context of the driver's was seen (%d libraries call through the host)", g_kf_want, g_kf_libs);
     if (has_hint) return;   // the queue hint does it
     if (!g_kg_tried) { VLOG("GPU clock floor through KGSL: off (DM_VK_GPU_FLOOR_VIA=adpf or off, or the queue hint's extension without its feature)"); return; }
     kg_scan(0);
