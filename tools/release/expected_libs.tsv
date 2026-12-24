@@ -42,6 +42,10 @@ gameboy	all	liblibretrodroid.so
 gameboy	all	libmgba_libretro_android.so
 nintendo-ds	all	libmelondsds_libretro_android.so
 nintendo-64	all	libmupen64plus_next_libretro_android.so
+nes	all	libnestopia_libretro_android.so
+super-nintendo	all	libsupafaust_libretro_android.so
+sega	all	libblastem_libretro_android.so
+playstation	all	libswanstation_libretro_android.so
 switch2	standard	libnxhost_generic.so
 switch2	standard	libnxlaunch_generic.so
 switch2	standard	libnxpack_s2.so

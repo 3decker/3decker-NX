@@ -30,7 +30,7 @@ import dev.peanuts.ui.Lang;
 final class OtherGames {
     private OtherGames() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64K = "n64";   // 3DECKER-NX: gba is the Game Boy family (GB, GBC, GBA: Game.sub); nds the Nintendo DS; n64 the Nintendo 64 prototype (N64, android/n64lib)
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64K = "n64", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1";   // 3DECKER-NX: gba is the Game Boy family (GB, GBC, GBA: Game.sub); nds the Nintendo DS; n64 the Nintendo 64 prototype (N64, android/n64lib); sega the Sega family (Sega, Game.sub: DiscFiles' words)
 
     static final class Game {
         final String console, name, path;
@@ -119,14 +119,40 @@ final class OtherGames {
         if (Gba.present()) for (String f : Gba.folders(c)) walk(c, f, GBA, Gba.EXT, out, unread);
         if (Nds.present()) for (String f : Nds.folders(c)) walk(c, f, NDS, Nds.EXT, out, unread);   // 3DECKER-NX: the Nintendo DS games folders
         if (N64.present()) for (String f : N64.folders(c)) walk(c, f, N64K, N64.EXT, out, unread);
+        if (Nes.present()) for (String f : Nes.folders(c)) walk(c, f, NES, Nes.EXT, out, unread);   // 3DECKER-NX: android/neslib's two consoles
+        if (Snes.present()) for (String f : Snes.folders(c)) walk(c, f, SNES, Snes.EXT, out, unread);
         List<Game> sorted = new ArrayList<>();
-        for (String k : new String[] {GC, WIIU, N3DS, GBA, NDS, N64K}) {
+        if (Sega.present()) for (String f : Sega.folders(c)) walk(c, f, SEGA, Sega.EXT, out, unread);   // 3DECKER-NX: android/segalib and android/ps1lib
+        if (Ps1.present()) for (String f : Ps1.folders(c)) walk(c, f, PS1, Ps1.EXT, out, unread);
+        dropListed(c, out);
+        for (String k : new String[] {GC, WIIU, N3DS, GBA, NDS, N64K, NES, SNES, SEGA, PS1}) {
             List<Game> one = new ArrayList<>();
             for (Game g : out) if (g.console.equals(k)) one.add(g);
             Collections.sort(one, (a, b) -> a.name.compareToIgnoreCase(b.name));
             sorted.addAll(one);
         }
         return sorted;
+    }
+
+    /** 3DECKER-NX: the discs an .m3u beside them names are that one game: they are not listed again by themselves */
+    private static void dropListed(Context c, List<Game> all) {
+        java.util.Set<String> named = new java.util.HashSet<>();
+        for (Game g : all) {
+            if (g.file == null || !g.file.toLowerCase(Locale.ROOT).endsWith(".m3u")) continue;
+            byte[] b = new byte[1 << 14];
+            int n = 0, r;
+            try (java.io.InputStream in = g.path.startsWith("content://") ? c.getContentResolver().openInputStream(Uri.parse(g.path)) : new java.io.FileInputStream(g.path)) {
+                while (in != null && n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+            } catch (IOException | RuntimeException e) { continue; }
+            for (String one : DiscFiles.playlist(new String(b, 0, n, StandardCharsets.UTF_8))) named.add(g.console + ":" + parent(g.path) + ":" + one.toLowerCase(Locale.ROOT));
+        }
+        if (!named.isEmpty()) all.removeIf(g -> g.file != null && named.contains(g.console + ":" + parent(g.path) + ":" + g.file.toLowerCase(Locale.ROOT)));
+    }
+
+    /** The folder part of a path or of a document's URI, whose slashes are written %2F (pure) */
+    static String parent(String path) {
+        int at = Math.max(path.lastIndexOf('/'), path.toLowerCase(Locale.ROOT).lastIndexOf("%2f"));
+        return at < 0 ? "" : path.substring(0, at);
     }
 
     /** Azahar's game list as it keeps it (GameHelper.KEY_GAMES: one JSON Game a string). Games in its folder only: an installed title's path is inside
@@ -219,6 +245,17 @@ final class OtherGames {
             if (".zip".equals(e) && !Nds.zipHasGame(c, path)) return;
             g.sub = "NDS";
             g.file = name;
+        } else if (NES.equals(console) || SNES.equals(console)) {
+            if (".zip".equals(e) && !(NES.equals(console) ? Nes.zipHasGame(c, path) : Snes.zipHasGame(c, path))) return;
+            g.sub = NES.equals(console) ? "NES" : "SNES";
+            g.file = name;
+        } else if (SEGA.equals(console)) {   // 3DECKER-NX: which Sega console; a README.md or a disc's track is no game
+            g.sub = Sega.kind(c, path, name);
+            if (g.sub == null) return;
+            g.file = name;
+        } else if (PS1.equals(console)) {
+            g.sub = "PS1";
+            g.file = name;
         }
         if (N64K.equals(console)) { g.sub = "N64"; g.file = name; }   // its box: libretro-thumbnails by the file's name, as a Game Boy game's
         out.add(g);
@@ -226,10 +263,12 @@ final class OtherGames {
 
     /** 3DECKER-NX: the emulator inside the app that plays the console, with the release its AAR is made from (android/gclib, wiiulib, 3dslib), for a report */
     static String core(String k) { return GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : GBA.equals(k) ? "mGBA 0.10.5 (LibretroDroid 0.14.0)"
-            : NDS.equals(k) ? "melonDS DS 1.4.0 (LibretroDroid 0.14.0)" : N64K.equals(k) ? "mupen64plus-next 8623e490a8 paraLLEl-RDP (LibretroDroid 0.14.0 + Vulkan)" : "Azahar 2127.1.1"; }
+            : NDS.equals(k) ? "melonDS DS 1.4.0 (LibretroDroid 0.14.0)" : N64K.equals(k) ? "mupen64plus-next 8623e490a8 paraLLEl-RDP (LibretroDroid 0.14.0 + Vulkan)"
+            : NES.equals(k) ? "Nestopia 2.0.0 d071ee07c3 (LibretroDroid 0.14.0)" : SNES.equals(k) ? "Supafaust 1.29.0 642d1d1b66 (LibretroDroid 0.14.0)"
+            : SEGA.equals(k) ? "BlastEm b910633a25 (LibretroDroid 0.14.0)" : PS1.equals(k) ? "SwanStation c79458aa0b (LibretroDroid 0.14.0)" : "Azahar 2127.1.1"; }
 
     static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : GBA.equals(k) ? "Game Boy / Color / Advance" : NDS.equals(k) ? "Nintendo DS"
-            : N64K.equals(k) ? "Nintendo 64" : "Nintendo 3DS"; }
+            : N64K.equals(k) ? "Nintendo 64" : NES.equals(k) ? "NES" : SNES.equals(k) ? "Super Nintendo" : SEGA.equals(k) ? "Sega" : PS1.equals(k) ? "PlayStation" : "Nintendo 3DS"; }
 
     /** Azahar's Game made from the JSON its list keeps (kotlinx: Json.Default.decodeFromString(Game.serializer(), json)); by reflection, so the app
      *  builds without the 3DS library too; null when it cannot be made */
@@ -272,6 +311,18 @@ final class OtherGames {
                     break;
                 case NDS:   // 3DECKER-NX: the same screen, with the Nintendo DS core
                     i = Nds.intent(a, g.path, g.name, g.file);
+                    break;
+                case NES:   // 3DECKER-NX: the same screen, with the NES and Super Nintendo cores
+                    i = Nes.intent(a, g.path, g.name, g.file);
+                    break;
+                case SNES:
+                    i = Snes.intent(a, g.path, g.name, g.file);
+                    break;
+                case SEGA:   // 3DECKER-NX: the same screen, with android/segalib's and android/ps1lib's cores
+                    i = Sega.intent(a, g.path, g.name, g.file);
+                    break;
+                case PS1:
+                    i = Ps1.intent(a, g.path, g.name, g.file);
                     break;
                 case N64K:   // 3DECKER-NX: the Nintendo 64 prototype's own screen (N64Activity, its process :n64)
                     i = N64.intent(a, g.path, g.name, g.file);

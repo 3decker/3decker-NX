@@ -1,0 +1,14 @@
+// The Nestopia libretro core build_nes.ps1 built from source, and nothing else: the game screen and its A, B, Select and Start are the Game Boy's (android/gbalib's AAR)
+plugins {
+    id 'com.android.library'
+}
+
+if (!file('jniLibs/arm64-v8a/libnestopia_libretro_android.so').isFile()) throw new GradleException('no jniLibs/arm64-v8a/libnestopia_libretro_android.so: build_nes.ps1 builds the Nestopia core first')
+
+android {
+    namespace 'dev.nxnative.nes'
+    compileSdk 36
+    defaultConfig { minSdk 29 }
+    sourceSets.main.jniLibs.srcDirs = ['jniLibs']
+    lint { abortOnError false; checkReleaseBuilds false }
+}

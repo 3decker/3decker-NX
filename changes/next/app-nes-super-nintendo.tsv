@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	NES y Super Nintendo llegan a la app: agrega la carpeta de tus juegos en Todas las consolas y juega con botones en pantalla o con un mando, con portadas, estado guardado y ajustes de imagen. No hace falta ningún archivo de la consola.
+pt	NES e Super Nintendo chegam ao app: adicione a pasta dos seus jogos em Todos os consoles e jogue com botões na tela ou com um controle, com capas, estado salvo e ajustes de imagem. Não precisa de nenhum arquivo do console.
+en	NES and Super Nintendo come to the app: add your games folder in All consoles and play with on-screen buttons or a controller, with covers, a save state and picture settings. No file from the console is needed.
+source	android/neslib (Nestopia d071ee07c3, Supafaust 642d1d1b66); not run on a phone yet

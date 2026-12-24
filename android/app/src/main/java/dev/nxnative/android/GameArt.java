@@ -225,6 +225,8 @@ final class GameArt {
     static Facts facts(Context c, OtherGames.Game g) {
         Facts f = new Facts();
         if (OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console)) return f;   // 3DECKER-NX: a Game Boy or DS game's box is found by its file's name (gbaPicture), not an ID in it
+        if (OtherGames.NES.equals(g.console) || OtherGames.SNES.equals(g.console)) return f;   // 3DECKER-NX: by its file's name too
+        if (OtherGames.SEGA.equals(g.console) || OtherGames.PS1.equals(g.console)) return f;
         if (OtherGames.N64K.equals(g.console)) return f;   // 3DECKER-NX: the Nintendo 64 prototype: its box is found by its file's name too
         try {
             if (OtherGames.WIIU.equals(g.console)) wiiu(c, g, f);
@@ -522,7 +524,8 @@ final class GameArt {
      * than maxPx on its short side needs (sampled(): All consoles' tile, not the box's full size)
      */
     static Bitmap picture(Context c, OtherGames.Game g, Facts f, int maxPx) {
-        if (OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console) || OtherGames.N64K.equals(g.console)) return gbaPicture(c, g, maxPx);
+        if (OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console) || OtherGames.N64K.equals(g.console)
+                || OtherGames.NES.equals(g.console) || OtherGames.SNES.equals(g.console) || OtherGames.SEGA.equals(g.console) || OtherGames.PS1.equals(g.console)) return gbaPicture(c, g, maxPx);
         if (f.id != null) {
             String key = g.console + "-" + f.id;
             File have = new File(dir(c), key + ".img"), none = new File(dir(c), key + ".none");
@@ -556,10 +559,13 @@ final class GameArt {
         return boxUrl(boxSystem(sub), n);
     }
 
-    /** The collection's repository for a sub (GB, GBC, GBA, NDS, N64) */
+    /** The collection's repository for a sub (GB, GBC, GBA, NDS, N64, NES, SNES, GEN, SMS, GG, SCD, 32X, PS1) */
     static String boxSystem(String sub) {
         return "GBA".equals(sub) ? "Nintendo_-_Game_Boy_Advance" : "GBC".equals(sub) ? "Nintendo_-_Game_Boy_Color" : "NDS".equals(sub) ? "Nintendo_-_Nintendo_DS"
-                : "N64".equals(sub) ? "Nintendo_-_Nintendo_64" : "Nintendo_-_Game_Boy";
+                : "N64".equals(sub) ? "Nintendo_-_Nintendo_64" : "NES".equals(sub) ? "Nintendo_-_Nintendo_Entertainment_System"
+                : "SNES".equals(sub) ? "Nintendo_-_Super_Nintendo_Entertainment_System"
+                : "GEN".equals(sub) ? "Sega_-_Mega_Drive_-_Genesis" : "SMS".equals(sub) ? "Sega_-_Master_System_-_Mark_III" : "GG".equals(sub) ? "Sega_-_Game_Gear"
+                : "SCD".equals(sub) ? "Sega_-_Mega-CD_-_Sega_CD" : "32X".equals(sub) ? "Sega_-_32X" : "PS1".equals(sub) ? "Sony_-_PlayStation" : "Nintendo_-_Game_Boy";
     }
 
     /** A box's address by its name in the collection (without ".png") */

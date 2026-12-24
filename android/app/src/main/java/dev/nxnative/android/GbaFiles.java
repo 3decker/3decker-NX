@@ -3,7 +3,7 @@ package dev.nxnative.android;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/** 3DECKER-NX: what a Game Boy game's file says (Gba), and a Nintendo DS one's (Nds), pure, for the JVM test (dm/tools/tests/test_android_console_swipe.py) */
+/** 3DECKER-NX: what a Game Boy game's file says (Gba), a Nintendo DS one's (Nds), a NES one's (Nes) and a Super Nintendo one's (Snes), pure, for the JVM test (dm/tools/tests/test_android_console_swipe.py) */
 final class GbaFiles {
     private GbaFiles() {}
 
@@ -16,6 +16,23 @@ final class GbaFiles {
     /** 3DECKER-NX: a Nintendo DS game's file name (.nds; a DSi-only .dsi is not one this core starts from a folder) (pure) */
     static boolean ndsGame(String fileName) {
         return fileName != null && fileName.toLowerCase(Locale.ROOT).endsWith(".nds");
+    }
+
+    /** 3DECKER-NX: a NES game's file name (.nes, or a UNIF image) (pure) */
+    static boolean nesGame(String fileName) {
+        String n = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
+        return n.endsWith(".nes") || n.endsWith(".unf") || n.endsWith(".unif");
+    }
+
+    /** 3DECKER-NX: whether these bytes start as a NES image does: iNES ("NES" 0x1A) or UNIF ("UNIF"), what the Nestopia core reads (pure) */
+    static boolean nesImage(byte[] b) {
+        return b != null && b.length > 16 && (b[0] == 'N' && b[1] == 'E' && b[2] == 'S' && b[3] == 0x1A || b[0] == 'U' && b[1] == 'N' && b[2] == 'I' && b[3] == 'F');
+    }
+
+    /** 3DECKER-NX: a Super Nintendo game's file name (.sfc, or a copier's .smc, .swc, .fig) (pure) */
+    static boolean snesGame(String fileName) {
+        String n = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
+        return n.endsWith(".sfc") || n.endsWith(".smc") || n.endsWith(".swc") || n.endsWith(".fig");
     }
 
     /**

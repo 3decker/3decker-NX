@@ -127,9 +127,12 @@ final class Gba {
     static String saveName(String fileName) { return GbaFiles.saveName(fileName); }
 
     /** The app's folder for this console: saves/, states/ and system/ (an optional BIOS: gba_bios.bin, gb_bios.bin, gbc_bios.bin) */
-    static File dir(Context c) {
+    static File dir(Context c) { return dir(c, "gba"); }
+
+    /** 3DECKER-NX: the app's folder for a console on the same screen, by its name (NES, Super Nintendo) */
+    static File dir(Context c, String console) {
         File ext = c.getExternalFilesDir(null);
-        File d = new File(ext != null ? ext : c.getFilesDir(), "gba");
+        File d = new File(ext != null ? ext : c.getFilesDir(), console);
         for (String s : new String[] {"saves", "states", "system"}) //noinspection ResultOfMethodCallIgnored
             new File(d, s).mkdirs();
         return d;

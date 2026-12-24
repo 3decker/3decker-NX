@@ -1,0 +1,75 @@
+diff --git a/src/common/cd_image_memory.cpp b/src/common/cd_image_memory.cpp
+index 89547b0..65ec9ef 100644
+--- a/src/common/cd_image_memory.cpp
++++ b/src/common/cd_image_memory.cpp
+@@ -2,6 +2,7 @@
+ #include "cd_subchannel_replacement.h"
+ #include "file_system.h"
+ #include "log.h"
++#include <cstdlib> // 3DECKER-NX: std::free
+ #include <formats/data_transfer.h>
+ #include <cerrno>
+ #include <cstring>
+diff --git a/src/core/system.cpp b/src/core/system.cpp
+index 5adc67f..8d2977e 100644
+--- a/src/core/system.cpp
++++ b/src/core/system.cpp
+@@ -613,10 +613,10 @@ bool Boot(const SystemBootParameters& params)
+         // disc, etc). Rather than refusing to start, fall back to booting the
+         // BIOS with no media inserted - the same as starting with no content.
+         // The failure is still surfaced as a warning so it isn't silent.
+-        Log_WarningPrintf("Failed to load CD image '%s': %s. Booting BIOS with no disc.",
+-                          params.filename.c_str(), error.GetCodeAndMessage().GetCharArray());
+-        if (s_region == ConsoleRegion::Auto)
+-          s_region = ConsoleRegion::NTSC_U;
++        // 3DECKER-NX: refused instead: the app names the problem, and a player would take the BIOS's own screen for a broken game
++        Log_ErrorPrintf("Failed to load CD image '%s': %s", params.filename.c_str(), error.GetCodeAndMessage().GetCharArray());
++        Shutdown();
++        return false;
+       }
+       else if (s_region == ConsoleRegion::Auto)
+       {
+diff --git a/src/libretro/CMakeLists.txt b/src/libretro/CMakeLists.txt
+index a6ca192..0800d00 100644
+--- a/src/libretro/CMakeLists.txt
++++ b/src/libretro/CMakeLists.txt
+@@ -27,5 +27,5 @@ endif()
+ 
+ # for android, suffix _android
+ if(ANDROID)
+-  set_target_properties(swanstation_libretro PROPERTIES OUTPUT_NAME "swanstation_libretro_android")
++  set_target_properties(swanstation_libretro PROPERTIES OUTPUT_NAME "swanstation_libretro_android" PREFIX "lib")  # 3DECKER-NX: Android only packs and installs lib*.so
+ endif()
+diff --git a/src/libretro/libretro_host_interface.cpp b/src/libretro/libretro_host_interface.cpp
+index 6f97a84..f57e494 100644
+--- a/src/libretro/libretro_host_interface.cpp
++++ b/src/libretro/libretro_host_interface.cpp
+@@ -2232,7 +2232,8 @@ bool HostInterface::RequestHardwareRendererContext()
+     case GPURenderer::HardwareOpenGL:
+     {
+       const bool prefer_gles =
+-        (preferred_renderer == RETRO_HW_CONTEXT_OPENGLES2 || preferred_renderer == RETRO_HW_CONTEXT_OPENGLES_VERSION);
++        (preferred_renderer == RETRO_HW_CONTEXT_OPENGLES2 || preferred_renderer == RETRO_HW_CONTEXT_OPENGLES3 ||
++         preferred_renderer == RETRO_HW_CONTEXT_OPENGLES_VERSION); // 3DECKER-NX: OPENGLES3 is what LibretroDroid answers
+       m_hw_render_callback_valid =
+         LibretroOpenGLHostDisplay::RequestHardwareRendererContext(&m_hw_render_callback, prefer_gles);
+     }
+@@ -2564,7 +2565,8 @@ void HostInterface::InitDiskControlInterface()
+   unsigned version = 0;
+   if (g_retro_environment_callback(RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION, &version) && version >= 1)
+   {
+-    retro_disk_control_ext_callback ext_cb = {
++    // 3DECKER-NX: static: a frontend may keep the pointer (LibretroDroid does), and this one was the stack's
++    static retro_disk_control_ext_callback ext_cb = {
+       &HostInterface::DiskControlSetEjectState, &HostInterface::DiskControlGetEjectState,
+       &HostInterface::DiskControlGetImageIndex, &HostInterface::DiskControlSetImageIndex,
+       &HostInterface::DiskControlGetNumImages,  &HostInterface::DiskControlReplaceImageIndex,
+@@ -2574,7 +2576,7 @@ void HostInterface::InitDiskControlInterface()
+       return;
+   }
+ 
+-  retro_disk_control_callback cb = {
++  static retro_disk_control_callback cb = {
+     &HostInterface::DiskControlSetEjectState, &HostInterface::DiskControlGetEjectState,
+     &HostInterface::DiskControlGetImageIndex, &HostInterface::DiskControlSetImageIndex,
+     &HostInterface::DiskControlGetNumImages,  &HostInterface::DiskControlReplaceImageIndex,

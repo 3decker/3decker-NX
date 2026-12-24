@@ -407,9 +407,9 @@ final class Feedback {
     private static final Pattern PATH_REST = Pattern.compile("<path>\\s[^;\\n]*/[^;\\n]*");
     private static final Pattern ENV_PATH = Pattern.compile("\\benv [A-Z0-9_]+=<path>");
     private static final Pattern PATH = Pattern.compile("(?i)(?:content|file)://\\S*|(?<![\\w.])/(?:storage|sdcard|data|mnt|system|vendor|apex|proc|odm|product)(?:/\\S*)?|\\b[a-z]:[\\\\/]\\S*");
-    /** 3DECKER-NX: the extensions of the files a player has: every console's games (GameFiles, OtherGames, Gba, Nds, N64), saves, keys and logs */
+    /** 3DECKER-NX: the extensions of the files a player has: every console's games (GameFiles, OtherGames, Gba, Nds, N64, Nes, Snes, Sega, Ps1), saves, keys and logs */
     private static final String FILE_EXT = "\\.(?:nsp|nsz|xci|xcz|nup|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|wbfs|rvz|gcz|gcm|ciso|wia|wad|tgc|nfs|dol|wua|wud|wux|wuhb|rpx|cia|zcia|3ds|3dsx|z3dsx|cci|zcci|cxi|zcxi"
-            + "|gb|gbc|gba|nds|dsi|z64|n64|v64|srm|keys|log|tsv|txt|bin|dat|sav)\\b";
+            + "|gb|gbc|gba|nds|dsi|z64|n64|v64|nes|unf|unif|sfc|smc|swc|fig|md|gen|smd|sms|gg|32x|cue|chd|pbp|m3u|srm|keys|log|tsv|txt|bin|dat|sav)\\b";
     private static final Pattern FILE = Pattern.compile("(?i)[^<>/\\\\:;=,\"'\\n]*" + FILE_EXT);
     /** 3DECKER-NX: a file name in the player's own words: one word ending in a game's or a log's extension ("FIFA23[v0].nsp"), never the words before it (report #128:
      *  FILE took a whole clause, from the comma before it to ".nsp", and the report read "problema,<file> solamente") */

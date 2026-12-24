@@ -16,7 +16,7 @@ import dev.peanuts.ui.Lang;
 import dev.peanuts.ui.Sheet;
 
 /**
- * 3DECKER-NX: the Picture settings of Game Boy, Nintendo DS and Nintendo 64 (RetroLook), in Home's Consoles sheet and in the game's pause menu. A small file a
+ * 3DECKER-NX: the Picture settings of Game Boy, NES, Super Nintendo, Sega, PlayStation, Nintendo DS and Nintendo 64 (RetroLook), in Home's Consoles sheet and in the game's pause menu. A small file a
  * console, read each time: both the app's process and the game's write it, and one process's preferences do not see the other's changes.
  */
 final class RetroPicture {
@@ -46,7 +46,7 @@ final class RetroPicture {
             keep(a, console, new RetroLook(v[0], v[1], v[2], v[3]));
             if (changed != null) changed.run();
         };
-        boolean ds = OtherGames.NDS.equals(console), n64 = OtherGames.N64K.equals(console);
+        boolean ds = OtherGames.NDS.equals(console), n64 = OtherGames.N64K.equals(console), ps1 = OtherGames.PS1.equals(console);
         Sheet.Body box = new Sheet.Body(a);
         box.group(Sheet.heading(a, Lang.any(a, "Screen")));
         // the DS's touch screen is part of its picture: nothing of it is cut off
@@ -57,11 +57,12 @@ final class RetroPicture {
         // LibretroDroid's upscaling filters (CUT) are left out: on a phone they doubled a Game Boy game's edges and drew over the space around the DS's screens
         box.under(Sheet.tabs(a, words(a, "Normal", "Sharp", "LCD", "CRT"), v[1], i -> { v[1] = i; save.run(); }));
         box.note(Lang.any(a, "Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines."));
-        if (n64) {
+        if (n64 || ps1) {
             box.group(Sheet.heading(a, Lang.any(a, "Resolution")));
             box.under(Sheet.tabs(a, RetroLook.SCALES, v[2], i -> { v[2] = i; save.run(); }));
-            box.note(Lang.any(a, "Higher looks sharper and needs a faster phone. It changes the next time you open a game."));
-        } else if (!ds) {
+            box.note(Lang.any(a, ps1 ? "Higher looks sharper, uses the phone's graphics chip and is a test here: if a game shows wrong, go back to 1x. It changes the next time you open a game."
+                    : "Higher looks sharper and needs a faster phone. It changes the next time you open a game."));
+        } else if (OtherGames.GBA.equals(console)) {
             box.group(Sheet.slider(a, Lang.any(a, "Colors of black and white games"), words(a, "Gray", "Classic green", "Game Boy Pocket", "Game Boy Light", "Brown", "Blue", "Green", "Red"), v[3], null, null,
                     i -> { v[3] = i; save.run(); }));
             box.note(Lang.any(a, "Only for the first Game Boy's games. It changes the next time you open a game."));

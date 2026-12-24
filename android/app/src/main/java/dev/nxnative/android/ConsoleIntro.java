@@ -12,7 +12,7 @@ import dev.peanuts.ui.Lang;
 final class ConsoleIntro {
     private ConsoleIntro() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba", NDS = "nds";
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba", NDS = "nds", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1";
 
     static String title(String key, boolean es) {
         switch (key) {
@@ -22,6 +22,10 @@ final class ConsoleIntro {
             case WIIU: return "Wii U";
             case GBA: return "Game Boy";
             case NDS: return "Nintendo DS";
+            case NES: return "NES";
+            case SNES: return "Super Nintendo";
+            case SEGA: return "Sega";
+            case PS1: return "PlayStation";
             default: return "Nintendo 3DS";
         }
     }
@@ -74,11 +78,63 @@ final class ConsoleIntro {
                 + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
     }
 
+    /** 3DECKER-NX: NES and Super Nintendo: the Game Boy's screen with their own cores; no file of the console is needed */
+    static String nesText(boolean snes, boolean es) {
+        String what = snes ? "Super Nintendo" : "NES", dir = snes ? "snes" : "nes", files = snes ? ".sfc, .smc, .swc" : ".nes, .unf", last = snes ? ".fig" : ".unif";
+        String not = es ? (snes ? "Unos pocos cartuchos con un chip especial todavía no funcionan: la app te lo dice al abrirlos." : "Los juegos de Famicom Disk System (.fds) todavía no funcionan.")
+                : (snes ? "A few cartridges with a special chip do not work yet: the app says so when you open one." : "Famicom Disk System games (.fds) do not work yet.");
+        return es ? "Los juegos de " + what + " se juegan en la app, con botones en pantalla o con un mando."
+                + "\n\nLee juegos en " + files + " y " + last + ", o uno dentro de un .zip. No hace falta ningún archivo de la consola. " + not
+                + "\n\nLas partidas se guardan solas en la carpeta " + dir + "/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : what + " games play inside the app, with on-screen buttons or a controller."
+                + "\n\nIt reads " + files + " and " + last + " games, or one inside a .zip. No file from the console is needed. " + not
+                + "\n\nGames save by themselves in the app's " + dir + "/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
+    }
+
+    /** 3DECKER-NX: Sega's consoles: which files each is, and that a Sega CD needs the player's own BIOS */
+    static String segaText(boolean es) {
+        return es ? "Los juegos de Sega Genesis (Mega Drive), Master System, Game Gear y Sega CD se juegan en la app, con botones en pantalla o con un mando. Los de 32X son experimentales."
+                + "\n\nLee juegos de Genesis en .md, .gen, .smd y .bin, de Master System en .sms, de Game Gear en .gg y de 32X en .32x, o uno dentro de un .zip. Los de Sega CD van en .cue con sus .bin, .chd, .iso o .m3u (varios discos), sin comprimir en .zip."
+                + "\n\nLos cartuchos no necesitan ningún archivo de la consola. Sega CD necesita la BIOS de tu propia consola (bios_CD_U.bin, bios_CD_E.bin o bios_CD_J.bin, según la región del disco) y 32X la suya: la app te pide el archivo que falta y guarda una copia en su carpeta sega/system."
+                + "\n\nLas partidas se guardan solas en la carpeta sega/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : "Sega Genesis (Mega Drive), Master System, Game Gear and Sega CD games play inside the app, with on-screen buttons or a controller. 32X games are experimental."
+                + "\n\nIt reads Genesis games as .md, .gen, .smd and .bin, Master System as .sms, Game Gear as .gg and 32X as .32x, or one inside a .zip. Sega CD games are a .cue with its .bin files, a .chd, an .iso or an .m3u (several discs), not inside a .zip."
+                + "\n\nCartridges need no file from the console. Sega CD needs your own console's BIOS (bios_CD_U.bin, bios_CD_E.bin or bios_CD_J.bin, by the disc's region) and 32X its own: the app asks for the file that is missing and keeps a copy in its sega/system folder."
+                + "\n\nGames save by themselves in the app's sega/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
+    }
+
+    /** 3DECKER-NX: PlayStation: which files a disc is, its memory card, and the optional BIOS */
+    static String ps1Text(boolean es) {
+        return es ? "Los juegos de PlayStation se juegan en la app, con botones y palancas en pantalla o con un mando."
+                + "\n\nLee discos en .cue con sus .bin (juntos en la misma carpeta), .chd, .pbp e .iso, sin comprimir en .zip. Para un juego de varios discos, un archivo .m3u con el nombre de cada disco en una línea: el menú del juego los cambia."
+                + "\n\nNo hace falta BIOS. Si un juego no arranca o falla, usa la de tu propia consola: en el menú del juego, Usar la BIOS de mi consola."
+                + "\n\nCada juego tiene su propia tarjeta de memoria, en la carpeta ps1/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : "PlayStation games play inside the app, with on-screen buttons and sticks or a controller."
+                + "\n\nIt reads discs as a .cue with its .bin files (together in the same folder), .chd, .pbp and .iso, not inside a .zip. For a game of several discs, an .m3u file with each disc's name on a line: the game's menu changes them."
+                + "\n\nNo BIOS is needed. If a game does not start or fails, use your own console's: in the game's menu, Use my console's BIOS."
+                + "\n\nEach game has its own memory card, in the app's ps1/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
+    }
+
     /** The page's words (pure, for the JVM test) */
     static String text(String key, boolean es) {
         if (SWITCH.equals(key) || SWITCH2.equals(key)) return switchText(SWITCH2.equals(key), es);
         if (GBA.equals(key)) return gbaText(es);
         if (NDS.equals(key)) return ndsText(es);
+        if (SEGA.equals(key)) return segaText(es);
+        if (PS1.equals(key)) return ps1Text(es);
+        if (NES.equals(key) || SNES.equals(key)) return nesText(SNES.equals(key), es);
         String files, add, extra = "";
         switch (key) {
             case GC:
@@ -114,6 +170,10 @@ final class ConsoleIntro {
         if (N3ds.present()) keys.add(N3DS);
         if (Gba.present()) keys.add(GBA);
         if (Nds.present()) keys.add(NDS);
+        if (Nes.present()) keys.add(NES);
+        if (Snes.present()) keys.add(SNES);
+        if (Sega.present()) keys.add(SEGA);
+        if (Ps1.present()) keys.add(PS1);
         String[] names = new String[keys.size()];
         for (int i = 0; i < names.length; i++) names[i] = SWITCH.equals(keys.get(i)) ? "Switch 1" : title(keys.get(i), es);
         new dev.peanuts.ui.Sheet(a).setTitle(es ? "Archivos de cada consola" : "Files each console reads")

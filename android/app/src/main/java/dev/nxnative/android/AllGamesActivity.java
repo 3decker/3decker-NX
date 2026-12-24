@@ -134,7 +134,8 @@ public final class AllGamesActivity extends Activity {
         Item(OtherGames.Game g) {
             console = g.console; key = g.console + ":" + g.path; name = g.name; sw = null; s2 = null; other = g; wanted = null;
             kind = OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.N3DS.equals(g.console) ? "3DS" : OtherGames.GBA.equals(g.console) ? (g.sub != null ? g.sub : "Game Boy")
-                    : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : "GameCube / Wii";
+                    : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : OtherGames.NES.equals(g.console) ? "NES"
+                    : OtherGames.SNES.equals(g.console) ? "Super Nintendo" : OtherGames.SEGA.equals(g.console) ? "Sega" : OtherGames.PS1.equals(g.console) ? "PlayStation" : "GameCube / Wii";
         }
     }
 
@@ -210,7 +211,9 @@ public final class AllGamesActivity extends Activity {
         LinearLayout card = Ui.add(content, Ui.card(this), 24);
         Ui.Setting dl = new Ui.Setting(this, "🖼️", es() ? "Descargar portadas" : "Download covers", null)
                 .toggle(this, GameArt.downloads(this), (b, on) -> { GameArt.downloads(this, on); if (on) load(); })
-                .note(N64.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.")
+                .note(Sega.present() || Ps1.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.")
+                        : Nes.present() || Snes.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.")
+                        : N64.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.")
                         : Nds.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy and Nintendo DS boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.")
                         : Gba.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.")
                         : es() ? "De GameTDB, una base de datos pública de portadas. Solo se envía el código de cada juego. Apagado: el ícono del propio juego, o su inicial."
@@ -239,12 +242,33 @@ public final class AllGamesActivity extends Activity {
                     .note(Lang.any(this, "Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1."));
             card.addView(n64.chevron(this).view);
         }
+        if (Nes.present()) {   // 3DECKER-NX: NES and Super Nintendo (android/neslib), on the Game Boy's screen
+            Ui.Setting nes = new Ui.Setting(this, "🎮", Lang.any(this, "NES games folders"), v -> Nes.foldersSheet(this, PICK_NES, this::scan))
+                    .note(Lang.any(this, "NES games (.nes, .unf, .unif, or one in a .zip) in these folders show here."));
+            card.addView(nes.chevron(this).view);
+        }
+        if (Snes.present()) {
+            Ui.Setting snes = new Ui.Setting(this, "🎮", Lang.any(this, "Super Nintendo games folders"), v -> Snes.foldersSheet(this, PICK_SNES, this::scan))
+                    .note(Lang.any(this, "Super Nintendo games (.sfc, .smc, .swc, .fig, or one in a .zip) in these folders show here."));
+            card.addView(snes.chevron(this).view);
+        }
+        if (Sega.present()) {   // 3DECKER-NX: android/segalib and android/ps1lib, on the same screen
+            Ui.Setting sega = new Ui.Setting(this, "🎮", Lang.any(this, "Sega games folders"), v -> Sega.foldersSheet(this, PICK_SEGA, this::scan))
+                    .note(Lang.any(this, "Genesis / Mega Drive (.md, .gen, .smd, .bin), Master System (.sms), Game Gear (.gg), Sega CD (.cue, .chd, .iso, .m3u) and 32X (.32x) games in these folders show here."));
+            card.addView(sega.chevron(this).view);
+        }
+        if (Ps1.present()) {
+            Ui.Setting ps1 = new Ui.Setting(this, "🎮", Lang.any(this, "PlayStation games folders"), v -> Ps1.foldersSheet(this, PICK_PS1, this::scan))
+                    .note(Lang.any(this, "PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders show here."));
+            card.addView(ps1.chevron(this).view);
+        }
         content.addView(new View(this), new LinearLayout.LayoutParams(1, Ui.dp(this, 88)));   // 3DECKER-NX: room under the last row for Add game
         frame.addView(addButton(), addPlace());
         scan();
         if (saved == null && getIntent().getBooleanExtra(ADD, false)) pickAny();   // Home's Consoles sheet: All consoles › Add games
         if (saved == null && OtherGames.GBA.equals(start) && OwnConsoles.none(this, Gba.FOLDERS) && !getIntent().hasExtra(ShortcutLaunch.GONE)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // no folder yet: where the games are
         if (saved == null && OtherGames.NDS.equals(start) && OwnConsoles.none(this, Nds.FOLDERS) && !getIntent().hasExtra(ShortcutLaunch.GONE)) Nds.foldersSheet(this, PICK_NDS, this::scan);
+        if (saved == null && (OtherGames.NES.equals(start) || OtherGames.SNES.equals(start) || OtherGames.SEGA.equals(start) || OtherGames.PS1.equals(start)) && emptyConsole(start) && !getIntent().hasExtra(ShortcutLaunch.GONE)) emulatorSettings(start);
         if (saved == null && getIntent().getBooleanExtra(OPEN_FOLDERS, false) && folders(start) && !emptyConsole(start)) emulatorSettings(start);   // 3DECKER-NX: Home's Consoles sheet, Games folders
         if (saved == null && getIntent().hasExtra(ShortcutLaunch.GONE)) shortcutGone(getIntent().getStringExtra(ShortcutLaunch.GONE), getIntent().getStringExtra(ShortcutLaunch.GONE_WHY));
     }
@@ -280,7 +304,7 @@ public final class AllGamesActivity extends Activity {
 
     // ---- 3DECKER-NX: Add game here: one button for every console; the file says which console it is for ----
 
-    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43, PICK_N64 = 44;
+    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43, PICK_N64 = 44, PICK_NES = 45, PICK_SNES = 46, PICK_SEGA = 47, PICK_PS1 = 48;
 
     private View addButton() {
         ImageView b = new ImageView(this);
@@ -325,6 +349,16 @@ public final class AllGamesActivity extends Activity {
             if (result == RESULT_OK && data != null && data.getData() != null) { Gba.addFolder(this, data.getData(), Nds.FOLDERS); filter = OtherGames.NDS; scan(); }
             return;
         }
+        if (request == PICK_SEGA || request == PICK_PS1) {   // 3DECKER-NX: a Sega or PlayStation games folder
+            boolean sega = request == PICK_SEGA;
+            if (result == RESULT_OK && data != null && data.getData() != null) { Gba.addFolder(this, data.getData(), sega ? Sega.FOLDERS : Ps1.FOLDERS); filter = sega ? OtherGames.SEGA : OtherGames.PS1; scan(); }
+            return;
+        }
+        if (request == PICK_NES || request == PICK_SNES) {   // 3DECKER-NX: a NES or Super Nintendo games folder
+            boolean nes = request == PICK_NES;
+            if (result == RESULT_OK && data != null && data.getData() != null) { Gba.addFolder(this, data.getData(), nes ? Nes.FOLDERS : Snes.FOLDERS); filter = nes ? OtherGames.NES : OtherGames.SNES; scan(); }
+            return;
+        }
         if (request != PICK_ANY || result != RESULT_OK || data == null || data.getData() == null) return;
         android.net.Uri u = data.getData();
         try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException ignored) { /* a provider without lasting grants */ }
@@ -364,6 +398,23 @@ public final class AllGamesActivity extends Activity {
             new dev.peanuts.ui.Sheet(this).setTitle(Lang.any(this, "A Nintendo DS game"))
                     .setMessage(Lang.format(this, "{} is a Nintendo DS game. Nintendo DS games are played from a folder: pick the folder that holds it, and every game in it shows here.", name))
                     .setPositiveButton(Lang.any(this, "Add games folder"), (d, w) -> Gba.pickFolder(this, PICK_NDS))
+                    .setNegativeButton(Lang.any(this, "Cancel"), null).show();
+            return;
+        }
+        boolean sega = Sega.present() && DiscFiles.segaCartridge(name) && !DiscFiles.doubtful(name);
+        if (sega) {   // 3DECKER-NX: a Sega cartridge (a .md or .bin may be anything, a disc is either console's)
+            new dev.peanuts.ui.Sheet(this).setTitle("Sega")
+                    .setMessage(Lang.format(this, "{} is a Sega game. Sega games are played from a folder: pick the folder that holds it, and every game in it shows here.", name))
+                    .setPositiveButton(Lang.any(this, "Add games folder"), (d, w) -> Gba.pickFolder(this, PICK_SEGA))
+                    .setNegativeButton(Lang.any(this, "Cancel"), null).show();
+            return;
+        }
+        boolean nes = Nes.present() && GbaFiles.nesGame(name), snes = Snes.present() && GbaFiles.snesGame(name);
+        if (nes || snes) {   // 3DECKER-NX: the same for a NES or Super Nintendo game
+            new dev.peanuts.ui.Sheet(this).setTitle(nes ? "NES" : "Super Nintendo")
+                    .setMessage(Lang.format(this, nes ? "{} is a NES game. NES games are played from a folder: pick the folder that holds it, and every game in it shows here."
+                            : "{} is a Super Nintendo game. Super Nintendo games are played from a folder: pick the folder that holds it, and every game in it shows here.", name))
+                    .setPositiveButton(Lang.any(this, "Add games folder"), (d, w) -> Gba.pickFolder(this, nes ? PICK_NES : PICK_SNES))
                     .setNegativeButton(Lang.any(this, "Cancel"), null).show();
             return;
         }
@@ -546,6 +597,10 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.GBA: return "Game Boy";
             case OtherGames.NDS: return "Nintendo DS";
             case OtherGames.N64K: return "Nintendo 64";
+            case OtherGames.NES: return "NES";
+            case OtherGames.SNES: return "Super Nintendo";
+            case OtherGames.SEGA: return "Sega";
+            case OtherGames.PS1: return "PlayStation";
             default: return k;
         }
     }
@@ -560,6 +615,10 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.GBA: return Gba.present();
             case OtherGames.NDS: return Nds.present();
             case OtherGames.N64K: return N64.present();
+            case OtherGames.NES: return Nes.present();
+            case OtherGames.SNES: return Snes.present();
+            case OtherGames.SEGA: return Sega.present();
+            case OtherGames.PS1: return Ps1.present();
             default: return true;
         }
     }
@@ -588,7 +647,9 @@ public final class AllGamesActivity extends Activity {
         sortButton.setContentDescription(es() ? (recent() ? "Orden: jugados hace poco primero. Toca para A–Z" : "Orden: A–Z. Toca para recientes primero")
                 : (recent() ? "Order: played last first. Tap for A–Z" : "Order: A–Z. Tap for recent first"));
         summary.setText(items.isEmpty()
-                ? (Nds.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy and Nintendo DS games once their folder is added below.")
+                ? (Sega.present() || Ps1.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation games once their folder is added below.")
+                        : Nes.present() || Snes.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo games once their folder is added below.")
+                        : Nds.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy and Nintendo DS games once their folder is added below.")
                         : Gba.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy games once their folder is added below.")
                         : es() ? "Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola."
                         : "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console.")
@@ -678,7 +739,8 @@ public final class AllGamesActivity extends Activity {
     }
 
     /** Whether the app itself keeps this console's folders (the others' are in their emulators' settings) */
-    private static boolean folders(String console) { return OtherGames.GBA.equals(console) || OtherGames.NDS.equals(console) || OtherGames.N64K.equals(console); }
+    private static boolean folders(String console) { return OtherGames.GBA.equals(console) || OtherGames.NDS.equals(console) || OtherGames.N64K.equals(console)
+            || OtherGames.NES.equals(console) || OtherGames.SNES.equals(console) || OtherGames.SEGA.equals(console) || OtherGames.PS1.equals(console); }
 
     /** count: its games; -1: a button beside the consoles, not one of them */
     private TextView chip(String label, String key, int count) {
@@ -846,6 +908,10 @@ public final class AllGamesActivity extends Activity {
         if (OtherGames.GBA.equals(console)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // 3DECKER-NX: the app's own screen: its folders are its settings
         else if (OtherGames.NDS.equals(console)) Nds.foldersSheet(this, PICK_NDS, this::scan);
         else if (OtherGames.N64K.equals(console)) N64.foldersSheet(this, PICK_N64, this::scan);
+        else if (OtherGames.NES.equals(console)) Nes.foldersSheet(this, PICK_NES, this::scan);
+        else if (OtherGames.SNES.equals(console)) Snes.foldersSheet(this, PICK_SNES, this::scan);
+        else if (OtherGames.SEGA.equals(console)) Sega.foldersSheet(this, PICK_SEGA, this::scan);
+        else if (OtherGames.PS1.equals(console)) Ps1.foldersSheet(this, PICK_PS1, this::scan);
         else if (OtherGames.GC.equals(console)) { if (!Gc.openSettings(this)) Gc.open(this); }
         else if (OtherGames.N3DS.equals(console)) { if (!N3ds.openSettings(this)) N3ds.open(this); }
         else WiiU.open(this);
@@ -884,8 +950,10 @@ public final class AllGamesActivity extends Activity {
     /** 3DECKER-NX: the console's games with its folders sheet open (Home's Consoles sheet, Games folders) */
     static void openFolders(Activity a, String console) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console).putExtra(OPEN_FOLDERS, true)); }
 
-    /** The two consoles whose folders sheet opens by itself while they have no folder (onCreate) */
-    private boolean emptyConsole(String k) { return OtherGames.GBA.equals(k) && OwnConsoles.none(this, Gba.FOLDERS) || OtherGames.NDS.equals(k) && OwnConsoles.none(this, Nds.FOLDERS); }
+    /** The consoles whose folders sheet opens by itself while they have no folder (onCreate) */
+    private boolean emptyConsole(String k) { return OtherGames.GBA.equals(k) && OwnConsoles.none(this, Gba.FOLDERS) || OtherGames.NDS.equals(k) && OwnConsoles.none(this, Nds.FOLDERS)
+            || OtherGames.NES.equals(k) && OwnConsoles.none(this, Nes.FOLDERS) || OtherGames.SNES.equals(k) && OwnConsoles.none(this, Snes.FOLDERS)
+            || OtherGames.SEGA.equals(k) && OwnConsoles.none(this, Sega.FOLDERS) || OtherGames.PS1.equals(k) && OwnConsoles.none(this, Ps1.FOLDERS); }
 
     static void openConsole(Activity a, String console) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console)); }
 

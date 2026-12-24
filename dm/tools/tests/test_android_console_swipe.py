@@ -27,7 +27,7 @@ class Static(unittest.TestCase):
         other = read(NX / 'OtherGames.java')
         self.assertIn('SWITCH = "switch", SWITCH2 = "switch2", FAVORITES = "favorites"', all_games)
         self.assertIn('GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64K = "n64"', other)
-        self.assertEqual(re.findall(r'"([^"]+)"', keys), ['switch', 'switch2', 'gc', 'wiiu', '3ds', 'gba', 'nds', 'n64'])
+        self.assertEqual(re.findall(r'"([^"]+)"', keys), ['switch', 'switch2', 'gc', 'wiiu', '3ds', 'gba', 'nds', 'n64', 'nes', 'snes', 'sega', 'ps1'])
         self.assertIn('CONSOLE = "nds"', read(NX / 'Nds.java'))
         self.assertIn('NDS = "nds"', read(NX / 'ConsoleIntro.java'))
         self.assertIn('FAVORITES = "favorites"', swipe)
@@ -85,8 +85,11 @@ class Static(unittest.TestCase):
         self.assertNotIn('protected void onDestroy() {\n        saveBattery();', screen)
         self.assertIn('NDS_MIN_TOUCH_MS', screen)   # a quick tap lasts a frame or more
         self.assertIn('picture.place(view, vp, align);', screen)   # the screens clear of the buttons
-        self.assertNotIn('data.setGameVirtualFiles(', screen)   # LibretroDroid 0.14.0's descriptor path double-closes it: fdsan aborts :retro
-        self.assertIn('.putExtra("console", nds ? OtherGames.NDS : OtherGames.GBA)', screen)
+        # LibretroDroid 0.14.0's readFileAsBytes(descriptor) double-closes it and fdsan aborts :retro: only a core that opens its files itself (need_fullpath: the
+        # Sega CD's and the PlayStation's discs) is given descriptors, which never come to that function
+        self.assertEqual(screen.count('data.setGameVirtualFiles('), 1)
+        self.assertIn('if (d.path != null) data.setGameFilePath(d.path); else data.setGameVirtualFiles(d.files);', screen)
+        self.assertIn('.putExtra("console", padKey())', screen)
         self.assertIn('nintendo-ds\tall\tlibmelondsds_libretro_android.so', read(REPO / 'tools/release/expected_libs.tsv'))
         self.assertIn("android\\ndslib\\nds-melonds.aar", read(REPO / 'tools/release/release.ps1'))
         self.assertIn('"melonDS DS"', read(SRC / 'main/java/dev/peanuts/ui/AboutData.java'))

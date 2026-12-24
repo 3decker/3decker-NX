@@ -14,7 +14,7 @@ import java.util.Locale;
 public final class OwnFolder {
     private OwnFolder() {}
 
-    public static final String PATH = "3decker-NX/Games", SWITCH = "Switch", GAME_BOY = "Game Boy", DS = "Nintendo DS", N64 = "Nintendo 64";
+    public static final String PATH = "3decker-NX/Games", SWITCH = "Switch", GAME_BOY = "Game Boy", DS = "Nintendo DS", N64 = "Nintendo 64", NES = "NES", SNES = "Super Nintendo", SEGA = "Sega", PS1 = "PlayStation";
 
     /** What {@link #make} did. READY: the folder is there, made now or before; BLOCKED: a file has its name; FAILED: the storage is out, full or read-only */
     public enum Made { READY, NO_ACCESS, BLOCKED, FAILED }
@@ -53,7 +53,7 @@ public final class OwnFolder {
     /** Whether a file is in another console's folder here: the Switch library does not speak of its archives (a DS game may be a .zip) */
     public static boolean otherConsole(String file) {
         String f = file.toLowerCase(Locale.ROOT);
-        for (String c : new String[] {GAME_BOY, DS, N64}) if (f.contains("/" + (PATH + "/" + c + "/").toLowerCase(Locale.ROOT))) return true;
+        for (String c : new String[] {GAME_BOY, DS, N64, NES, SNES, SEGA, PS1}) if (f.contains("/" + (PATH + "/" + c + "/").toLowerCase(Locale.ROOT))) return true;
         return false;
     }
 }

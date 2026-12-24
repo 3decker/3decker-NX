@@ -86,7 +86,7 @@ final class ConsolesSheet {
         final MainActivity a;
         final Dialog d;
         final List<Console> consoles = new ArrayList<>();
-        Console switch1, switch2, gc, wiiu, n3ds, gba, nds, n64, all;
+        Console switch1, switch2, gc, wiiu, n3ds, gba, nds, n64, nes, snes, sega, ps1, all;
         int selected;
         LinearLayout continueRow, panel, buttons;
         ScrollView scroll;
@@ -115,7 +115,15 @@ final class ConsolesSheet {
                     () -> ConsoleIntro.open(a, ConsoleIntro.NDS, () -> Nds.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.NDS)).folders().picture(() -> RetroPicture.open(a, OtherGames.NDS)));   // 3DECKER-NX: the Game Boy's screen with melonDS DS; its folders are on All consoles
             if (N64.present()) consoles.add(n64 = new Console("Nintendo 64", R.drawable.ic_n64, 0xFF3BA55C, false,
                     () -> AllGamesActivity.openConsole(a, OtherGames.N64K), null, () -> AllGamesActivity.openFolders(a, OtherGames.N64K)).folders().picture(() -> RetroPicture.open(a, OtherGames.N64K)));   // 3DECKER-NX: its own screen (:n64); its folders are on All consoles
-            if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null || n64 != null)
+            if (Nes.present()) consoles.add(nes = new Console("NES", R.drawable.ic_nes, 0xFFE05A4E, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.NES, () -> Nes.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.NES)).folders().picture(() -> RetroPicture.open(a, OtherGames.NES)));   // 3DECKER-NX: the Game Boy's screen with Nestopia
+            if (Snes.present()) consoles.add(snes = new Console("Super Nintendo", R.drawable.ic_snes, 0xFF9A8AE0, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.SNES, () -> Snes.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.SNES)).folders().picture(() -> RetroPicture.open(a, OtherGames.SNES)));   // 3DECKER-NX: the same with Supafaust
+            if (Sega.present()) consoles.add(sega = new Console("Sega", R.drawable.ic_sega, 0xFF4C8DE6, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.SEGA, () -> Sega.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.SEGA)).folders().picture(() -> RetroPicture.open(a, OtherGames.SEGA)));   // 3DECKER-NX: the same screen with BlastEm
+            if (Ps1.present()) consoles.add(ps1 = new Console("PlayStation", R.drawable.ic_ps1, 0xFF8C9BB5, false,
+                    () -> ConsoleIntro.open(a, ConsoleIntro.PS1, () -> Ps1.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.PS1)).folders().picture(() -> RetroPicture.open(a, OtherGames.PS1)));   // 3DECKER-NX: and with SwanStation
+            if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null || n64 != null || nes != null || snes != null || sega != null || ps1 != null)
                 consoles.add(all = new Console("All consoles", R.drawable.ic_all_consoles, GREEN, false, () -> AllGamesActivity.open(a), () -> AllGamesActivity.openAdd(a), null));
             selected = consoles.size() > 1 ? 1 : 0;   // the first console that is not this one
             for (Console c : consoles) c.loading = c != switch1;
@@ -459,7 +467,7 @@ final class ConsolesSheet {
             if (consoles.size() == 1) return;
             Context app = a.getApplicationContext();
             new Thread(() -> {
-                int s2Count = UNKNOWN, gcCount = UNKNOWN, wiiuCount = UNKNOWN, n3dsCount = UNKNOWN, gbaCount = UNKNOWN, ndsCount = UNKNOWN, n64Count = UNKNOWN;
+                int s2Count = UNKNOWN, gcCount = UNKNOWN, wiiuCount = UNKNOWN, n3dsCount = UNKNOWN, gbaCount = UNKNOWN, ndsCount = UNKNOWN, n64Count = UNKNOWN, nesCount = UNKNOWN, snesCount = UNKNOWN, segaCount = UNKNOWN, ps1Count = UNKNOWN;
                 Last best = last;
                 if (switch2 != null) {
                     List<AllGamesActivity.S2Game> s2 = AllGamesActivity.s2Games(app);
@@ -470,16 +478,22 @@ final class ConsolesSheet {
                         best = new Last("Switch 2", g.name, g.used, () -> a.startActivity(i));
                     }
                 }
-                if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null || n64 != null) {
+                if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null || n64 != null || nes != null || snes != null || sega != null || ps1 != null) {
                     java.util.Set<String> unread = new java.util.HashSet<>();   // a folder that could not be read now: "no games" would be wrong
                     List<OtherGames.Game> games = OtherGames.scan(app, unread);
-                    int g0 = 0, w0 = 0, t0 = 0, b0 = 0, d0 = 0, s0 = 0;
+                    int g0 = 0, w0 = 0, t0 = 0, b0 = 0, d0 = 0, s0 = 0, e0 = 0, f0 = 0, h0 = 0, i0 = 0;
                     for (OtherGames.Game g : games) {
                         if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else if (OtherGames.NDS.equals(g.console)) d0++; else if (OtherGames.N64K.equals(g.console)) s0++; else if (OtherGames.N3DS.equals(g.console)) t0++;
+                        else if (OtherGames.NES.equals(g.console)) e0++; else if (OtherGames.SNES.equals(g.console)) f0++;
+                        else if (OtherGames.SEGA.equals(g.console)) h0++; else if (OtherGames.PS1.equals(g.console)) i0++;
                     }
                     if (gba != null) gbaCount = OwnConsoles.none(app, Gba.FOLDERS) ? UNKNOWN : known(b0, unread.contains(OtherGames.GBA));
                     if (nds != null) ndsCount = OwnConsoles.none(app, Nds.FOLDERS) ? UNKNOWN : known(d0, unread.contains(OtherGames.NDS));
                     if (n64 != null) n64Count = OwnConsoles.none(app, N64.FOLDERS) ? UNKNOWN : known(s0, unread.contains(OtherGames.N64K));
+                    if (nes != null) nesCount = OwnConsoles.none(app, Nes.FOLDERS) ? UNKNOWN : known(e0, unread.contains(OtherGames.NES));
+                    if (snes != null) snesCount = OwnConsoles.none(app, Snes.FOLDERS) ? UNKNOWN : known(f0, unread.contains(OtherGames.SNES));
+                    if (sega != null) segaCount = OwnConsoles.none(app, Sega.FOLDERS) ? UNKNOWN : known(h0, unread.contains(OtherGames.SEGA));
+                    if (ps1 != null) ps1Count = OwnConsoles.none(app, Ps1.FOLDERS) ? UNKNOWN : known(i0, unread.contains(OtherGames.PS1));
                     java.io.File ext = app.getExternalFilesDir(null);
                     // a list the emulator has never written (it was never opened) is not known; 3DS games installed from a .cia are not in its folder, so none found is not known either
                     if (gc != null) gcCount = ext != null && new java.io.File(ext, "dolphin/Config/Dolphin.ini").isFile() ? known(g0, unread.contains(OtherGames.GC)) : UNKNOWN;
@@ -494,9 +508,11 @@ final class ConsolesSheet {
                         AllGamesPlay.Entry p = played.get(g.console + ":" + g.path);
                         if (p == null || p.last <= 0) continue;
                         String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy"
-                                : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : "3DS";
-                        // Game Boy and Nintendo DS games share the :retro screen
-                        String proc = OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console) ? ":retro" : OtherGames.N64K.equals(g.console) ? ":n64" : null;
+                                : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : OtherGames.NES.equals(g.console) ? "NES" : OtherGames.SNES.equals(g.console) ? "Super Nintendo"
+                                : OtherGames.SEGA.equals(g.console) ? "Sega" : OtherGames.PS1.equals(g.console) ? "PlayStation" : "3DS";
+                        // Game Boy, Nintendo DS, NES, Super Nintendo, Sega and PlayStation games share the :retro screen
+                        String proc = OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console) || OtherGames.NES.equals(g.console) || OtherGames.SNES.equals(g.console)
+                                || OtherGames.SEGA.equals(g.console) || OtherGames.PS1.equals(g.console) ? ":retro" : OtherGames.N64K.equals(g.console) ? ":n64" : null;
                         if (proc != null && running.contains(app.getPackageName() + proc) && (runningBest == null || p.last > runningBest.at)) {
                             runningBest = new Last(word, g.name, p.last, () -> OtherGames.start(a, g));
                         }
@@ -505,7 +521,7 @@ final class ConsolesSheet {
                     }
                     if (runningBest != null) best = runningBest;
                 }
-                final int s2n = s2Count, gcn = gcCount, wun = wiiuCount, tdn = n3dsCount, gbn = gbaCount, dsn = ndsCount, n6n = n64Count;
+                final int s2n = s2Count, gcn = gcCount, wun = wiiuCount, tdn = n3dsCount, gbn = gbaCount, dsn = ndsCount, n6n = n64Count, nen = nesCount, snn = snesCount, sgn = segaCount, psn = ps1Count;
                 final Last found = best;
                 a.runOnUiThread(() -> {
                     if (!d.isShowing()) return;
@@ -516,6 +532,10 @@ final class ConsolesSheet {
                     set(gba, gbn);
                     set(nds, dsn);
                     set(n64, n6n);
+                    set(nes, nen);
+                    set(snes, snn);
+                    set(sega, sgn);
+                    set(ps1, psn);
                     if (all != null) {
                         int total = 0;
                         boolean known = false;
