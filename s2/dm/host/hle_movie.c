@@ -34,6 +34,10 @@ HLE_FORCE("_ZN5movie9Extractor13SetDataSourceEPKc", "movie demuxer: the host doe
 }
 #endif
 
+// Every take-over in this file runs on the big host stack (hle_bigstack.c), as in hle_fs.c: a player may call its decoder from a thread with a 4 KB stack (The Binding of Isaac's
+// ending movies), and one log line needs more than is left of it
+#undef HLE_FORCE
+#define HLE_FORCE HLE_FORCE_BIG
 
 // ---------- Decoder ----------
 // The SDK's Decoder is a thin wrapper over Android's MediaCodec (DecoderImpl wraps android::MediaCodec):
