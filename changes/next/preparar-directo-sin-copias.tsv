@@ -1,0 +1,9 @@
+games	010020D01B890000 0100C99024EDE000 0100B04011742000 0100C49025D3E000 0100F43008C44000 0100A3D008C5C000 01008F6008C5E000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	670
+es	Prepararlo directamente desde el NSP o XCI ya no llena el almacenamiento: el paso «Buscando los shaders» copiaba el juego entero una y otra vez y parecía detenido. Falta probarlo en un teléfono.
+pt	Prepará-lo direto do NSP ou XCI não enche mais o armazenamento: o passo «Encontrando os shaders» copiava o jogo inteiro várias vezes e parecia parado. Falta testar em um telefone.
+en	Preparing it straight from the NSP or XCI no longer fills the storage: the step «Finding the shaders» copied the whole game again and again and looked stuck. Not tested on a phone yet.
+source	shader_split.py kpka_shaders, frostbite_shaders, trinity_shaders: romfs.mmap.whole; test_split_direct_archives.py

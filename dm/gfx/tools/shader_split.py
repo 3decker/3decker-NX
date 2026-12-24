@@ -1097,6 +1097,19 @@ def kpka_block_data(d, e, blocks, head=None):
         out += raw if n == bl else zstd_mod().decompress(raw); i += 1
     return bytes(out[:want])
 
+KPKA_HEAD, KPKA_MORE = 16 << 10, 128 << 10   # kpka_head: the bytes read first, then each time more are needed (a zstd block is at most 128 KB)
+def kpka_head(d, at, end, inflate, head):
+    """3DECKER-NX: the first head bytes of the compressed stream d[at:end], read a piece at a time (inflate: a decompressor's decompress(bytes, most bytes out)). Reading each entry whole for its
+    four-byte magic read all of a PAK"""
+    out, n = b'', KPKA_HEAD
+    while len(out) < head and at < end:
+        c = d[at:min(at + n, end)]
+        if not c: break
+        try: out += inflate(c, head - len(out))
+        except EOFError: break   # the stream ended before head bytes
+        at += len(c); n = KPKA_MORE
+    return out
+
 def kpka_data(d, e, head=None, blocks=None):
     """An entry's data (head: only its first bytes); blocks: kpka_blocks of its PAK, for an entry with attribute KPKA_IN_BLOCKS"""
     import zlib
@@ -1105,13 +1118,14 @@ def kpka_data(d, e, head=None, blocks=None):
         if not blocks: return red(f'PAK entry {e[0]:016x}: its data is in blocks, but its PAK has no block table')
         if attr & 0xf: return red(f'PAK entry {e[0]:016x}: compression {attr & 0xf} inside blocks is not known')
         return kpka_block_data(d, e, blocks, head)
+    comp = attr & 0xf
+    if head and comp in (0, 1, 2):   # 3DECKER-NX: only as much of the entry as its first bytes need, not all of it: every entry of the game is asked for its magic
+        if comp == 0: return d[off:off + min(csz, head)]
+        return kpka_head(d, off, off + csz, zlib.decompressobj(-15).decompress if comp == 1 else zstd_mod().ZstdDecompressor().decompress, head)
     raw = d[off:off + csz]
-    if attr & 0xf == 0: return raw[:head] if head else raw
-    if attr & 0xf == 1: return zlib.decompressobj(-15).decompress(raw, head or 0)
-    if attr & 0xf == 2:
-        zstd = zstd_mod()
-        if not head: return zstd.decompress(raw)
-        return zstd.ZstdDecompressor().decompress(raw, max_length=head)
+    if comp == 0: return raw
+    if comp == 1: return zlib.decompressobj(-15).decompress(raw)
+    if comp == 2: return zstd_mod().decompress(raw)
     red(f'PAK entry {e[0]:016x}: compression {attr & 0xf} is not known')
 
 def kpka_jobs(files, parts=64):
@@ -1172,7 +1186,7 @@ def sdf_shaders(d, label):
 def kpka_shaders(path, rel, ents, out):
     from romfs import mmap
     blocks = kpka_blocks(path)
-    with open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
+    with open(path, 'rb') as f, mmap.whole(f) as d:   # 3DECKER-NX (report #670): slices only; a map of a direct NSP's PAK was a copy of all of it for each of the jobs
         for e in ents:
             if e[3] < 0x10: continue
             head = kpka_data(d, e, 4, blocks)
@@ -3038,13 +3052,13 @@ def fb_u(fmt, d, at):
     """struct.unpack_from(fmt, d, at)[0], or FbOutside when the bytes are not inside d"""
     n = struct.calcsize(fmt)
     if not 0 <= at <= len(d) - n: raise FbOutside(at, n, len(d))
-    return struct.unpack_from(fmt, d, at)[0]
+    return struct.unpack(fmt, d[at:at + n])[0]   # 3DECKER-NX: a slice, so d may be romfs.mmap.whole's reader of slices
 
 def fb_array(fmt, d, st, n):
     """n values of one struct format from st, or FbOutside when they are not inside d"""
     w = struct.calcsize(fmt)
     if not (0 <= st and 0 <= n and w * n <= len(d) - st): raise FbOutside(st, w * n, len(d))
-    return struct.unpack_from(f'<{n}{fmt[-1]}', d, st)
+    return struct.unpack(f'<{n}{fmt[-1]}', d[st:st + w * n])   # 3DECKER-NX: as fb_u
 
 def damaged(where, e):
     """The split's end for an index that points outside its own file: a damaged or incomplete game file, which a retry cannot mend (PrepareText.toolStopped)"""
@@ -3098,7 +3112,7 @@ def trpfs_jobs(files, parts=64, targeted=False):   # PEANUTS: select Trinity pac
             pack_of = {h: fb_u('<Q', fd, fb_field(fd, t, 0)) if fb_field(fd, t, 0) is not None else 0 for h, t in zip(hashes, fb_refs(fd, fr, 2))}
             sizes = [fb_u('<Q', fd, fb_field(fd, t, 0)) for t in fb_refs(fd, fr, 3)]
         except FbOutside as e: damaged(f'/{r[:-1]}d', e)
-        with open(p, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
+        with open(p, 'rb') as f, mmap.whole(f) as d:   # 3DECKER-NX: slices only (kpka_shaders)
             try:   # PEANUTS: the same for the packs' table at the end of the file
                 sr = fb_root(d, fb_u('<Q', d, 8)); st, n = fb_vec(d, sr, 1)
                 packs = []
@@ -3159,7 +3173,7 @@ def frostbite_shaders(path, rel, ents, out):
     """A range of one cas file's CompiledBytecode resources (frostbite_jobs), each decoded with the game's Oodle and read as one shader (frostbite.nvn_shader). Labels: /<cas>#<resource name>"""
     import frostbite
     from romfs import mmap
-    with open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
+    with open(path, 'rb') as f, mmap.whole(f) as d:   # 3DECKER-NX: slices only (kpka_shaders)
         for off, stored, size, name in ents:
             label = f'/{rel}#{name}'
             sh = frostbite.nvn_shader(frostbite.read(d, off, stored, size, oodle))
@@ -3275,7 +3289,7 @@ def trinity_shaders(path, rel, packs, out):
     """A range of Trinity packs (trpfs_jobs). Pack table: 0 file hashes [u64], 1 files [{1 compression i8 (3 = Oodle; stored otherwise), 2 level u8, 3 length u64, 4 data [u8]}]; each file is scanned like a loose one"""
     from romfs import mmap
     first, lost = '', 0   # PEANUTS: a file the decoder refuses costs that file, not its whole range of packs (as ue_packages); → ('unreadable', the first reason, how many), or None
-    with open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
+    with open(path, 'rb') as f, mmap.whole(f) as d:   # 3DECKER-NX: slices only (kpka_shaders)
         for off, name in packs:
             pr = fb_root(d, off); hs = fb_vec(d, pr, 0)
             for k, t in enumerate(fb_refs(d, pr, 1)):
