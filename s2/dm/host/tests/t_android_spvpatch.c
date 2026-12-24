@@ -745,25 +745,26 @@ int main(void) {
         static const uint32_t LG_BACK[3][6] = {{0x000200f9, 0x00000012, 0x000200f8, 0x00000012, 0x000200f9, 0x00000011}, {0x000200f9, 0x00000012, 0x000200f8, 0x00000012}, {0x000200f9, 0x00000012, 0x000200f8, 0x00000012}};
         static const uint32_t LG_COND[2][4] = {{0x000400fa, 0x00000016, 0x00000011, 0x00000013}, {0x000400fa, 0x00000016, 0x00000013, 0x00000011}};
         static const uint32_t LG_TAIL[] = {0x000200f8, 0x00000013, 0x000100fd, 0x00010038}, LG_NOLOOP[] = {0x000100fd, 0x00010038};
-        for (int kind = 0; kind < 7; kind++) {   // bits: the back edge's form 0..2 (always, taken when true, taken when false), + 3 with a barrier; 6 no loop
-            uint32_t m[160]; size_t mn = 0; int form = kind % 3, barrier = kind >= 3 && kind < 6;
+        for (int kind = 0; kind < 8; kind++) {   // the back edge's form 0..2 (always, taken when true, taken when false), + 3 with a barrier; 6 no loop; 7 as 3, left only by returns: its merge block is OpUnreachable
+            uint32_t m[160]; size_t mn = 0; int form = kind == 7 ? 0 : kind % 3, barrier = (kind >= 3 && kind < 6) || kind == 7;
 #define LG_ADD(a, n) do { memcpy(m + mn, (a), (n) * 4); mn += (n); } while (0)
             LG_ADD(LG_HEAD, sizeof LG_HEAD / 4);
             if (kind == 6) LG_ADD(LG_NOLOOP, 2);
-            else { LG_ADD(LG_LOOP, sizeof LG_LOOP / 4); if (barrier) LG_ADD(LG_BAR, 4); LG_ADD(LG_BACK[form], form ? 4 : 6); if (form) LG_ADD(LG_COND[form - 1], 4); LG_ADD(LG_TAIL, 4); }
+            else { LG_ADD(LG_LOOP, sizeof LG_LOOP / 4); if (barrier) LG_ADD(LG_BAR, 4); LG_ADD(LG_BACK[form], form ? 4 : 6); if (form) LG_ADD(LG_COND[form - 1], 4); LG_ADD(LG_TAIL, 4); if (kind == 7) m[mn - 2] = 0x000100ff; }
 #undef LG_ADD
-            size_t xn = 0; int loops = -1, bl = -1; uint32_t *x = vka_spv_loop_guard(m, mn, 1000, 100, 37, 32736, 2, 0, &xn, &loops, &bl, err, sizeof err);
+            size_t xn = 0; int loops = -1, bl = -1; uint32_t *x = vka_spv_loop_guard(m, mn, 1000, 100, 200, 37, 32736, kind & 1 ? 32760 : 0, 2, 0, &xn, &loops, &bl, err, sizeof err);
             if (kind == 6) { CHECK(!x && !err[0] && !loops, "no loop: nothing to do (%s)", err); free(x); continue; }
             CHECK(x && loops == 1 && bl == barrier, "loop kind %d: %d loops, %d with a barrier (%s)", kind, loops, bl, err);
             if (!x) continue;
-            CHECK(count_op(x, xn, 241) == 1 && count_op(x, xn, 176) == 1, "one report at the return, one compare at the back edge");
-            CHECK(count_op(x, xn, 59) == (barrier ? 4 : 3), "the buffer, the function's two counters and the barrier loop's own (%d)", count_op(x, xn, 59));
+            CHECK(count_op(x, xn, 241) == 1 + (kind & 1) && count_op(x, xn, 176) == 1 + barrier, "a report at the return, with the loops when asked, and the compares at the back edge");
+            CHECK(count_op(x, xn, 253) == 1 && !count_op(x, xn, 255), "the way out of the loop returns");
+            CHECK(count_op(x, xn, 59) == (barrier ? 5 : 4), "the buffer, the function's three variables and the barrier loop's own (%d)", count_op(x, xn, 59));
             int bit = 0, word = 0, lim = 0; for (size_t i = 5; i < xn; i += x[i] >> 16) if ((x[i] & 0xffff) == 43) { bit |= x[i + 3] == 1u << 5; word |= x[i + 3] == 32737; lim |= x[i + 3] == 1000; }
             CHECK(bit && word && lim, "slot 37 is bit 5 of the second word");
             if (val) CHECK(validate(x, xn, "loop guard"), "valid SPIR-V");
             free(x);
         }
-        size_t xn = 0; int loops, bl; uint32_t *x = vka_spv_loop_guard(SPV_TRI_VERT, n, 1000, 100, 0, 32736, 2, 0, &xn, &loops, &bl, err, sizeof err);
+        size_t xn = 0; int loops, bl; uint32_t *x = vka_spv_loop_guard(SPV_TRI_VERT, n, 1000, 100, 200, 0, 32736, 0, 2, 0, &xn, &loops, &bl, err, sizeof err);
         CHECK(!x && !err[0], "a vertex shader: nothing to do (%s)", err); free(x);
     }
     printf("t_android_spvpatch: %s%s\n", g_fail ? "FAILED" : "ok", val ? "" : " (no spirv-val: structure only)");

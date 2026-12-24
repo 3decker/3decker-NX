@@ -4821,6 +4821,8 @@ void vka_tex_guard_poll(void) {   // read in place: the bits are only ever set, 
     const volatile uint32_t *w = (const volatile uint32_t *)g_pfb_map.ptr + VKA_GUARD_WORD;
     for (uint32_t i = 0; i < VKA_GUARD_WORDS; i++) {
         uint32_t x = w[i]; x &= ~atomic_fetch_or(&seen[i], x);
+        uint64_t sk = i >= VKA_GUARD_SITES ? vka_guard_site_key(i - VKA_GUARD_SITES) : 0;
+        if (sk) { if (x) VRED("loop limit met: %016llx: loops %#x (bit n: the module's loop n in order, from 0; each said once)", (unsigned long long)sk, x); continue; }
         for (; x; x &= x - 1) { uint64_t k = vka_guard_key(i * 32 + (uint32_t)__builtin_ctz(x));
             if (k) VRED("loop limit met: compute shader %016llx had a loop that did not end and was cut short, so its result is incomplete (seen at frame %llu; said once a shader; DM_VK_LOOP_GUARD)", (unsigned long long)k, (unsigned long long)vka_frame()); }
     }

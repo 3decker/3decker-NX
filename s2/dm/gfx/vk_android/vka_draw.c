@@ -4089,6 +4089,67 @@ void vka_disp_settle(VkCommandBuffer cb) {
     if (!cb || atomic_load_explicit(&vka_disp_pend, memory_order_relaxed) != cb) return;
     g_disp_settled++; vka_barrier(cb);   // (clears vka_disp_pend)
 }
+// ---------- Work queues that start empty (DM_VK_QUEUE_RESET) ----------
+// PRAGMATA's GPU culling (vka_shader.c g_guarded) shares its work through a queue in a buffer: 512 slots, then the entries waiting, the warps still taking objects, and the read and
+// write positions. Every lane goes on until no entry waits and no warp takes objects, so a dispatch that ran to its end leaves both counts at 0, and the next one, on the same buffer,
+// relies on that. One that did not (its loops cut by their limit, the GPU's work lost) leaves counts that nothing brings back to 0, and then every later dispatch goes round until
+// its own limit too: the limits alone turn one endless loop into a run of them, long enough for the driver to give the device up. As the counts are 0 between two good dispatches,
+// writing 0 there before each one changes nothing for those. DM_VK_QUEUE_RESET (live), a sum: 1 (the default) the queue is cleared before each such dispatch; 2 (diagnostic) its counts
+// and the head of the counter buffer are copied before (and before the clear) and after each, and the log has the ones that did not start or end empty, and every 256th
+static const struct { uint64_t key; uint8_t queue, count; } g_wq[] = {{0x12a52b683eec95c1ull, 9, 8}, {0xa39d5e8748386deaull, 8, 7}, {0x251426e9d44fd558ull, 7, 6}, {0x8c48c7ffd257c63dull, 13, 6}};
+enum { WQ_BYTES = 2064, WQ_COUNTS = 2048, WQ_N = 512, WQ_HEAD = 48, WQ_REC = 128 };   // a record: 4 words of the queue and 12 of the counters before, the same after
+static vka_span g_wq_buf; static struct { uint64_t fence, frame, key; uint8_t shown; } g_wq_m[WQ_N]; static uint32_t g_wq_n, g_wq_seen, g_wq_said;
+static const vka_res *wq_res(int binding) {
+    for (int i = 0; i < g_wk.n[5]; i++) if (g_wk.r[5][i].what == VKA_R_BUF && (int)g_wk.r[5][i].binding == binding && g_wk.r[5][i].addr) return &g_wk.r[5][i];
+    return NULL;
+}
+static void wq_say(uint32_t i, const char *what) {
+    const uint32_t *w = (const uint32_t *)((const uint8_t *)g_wq_buf.ptr + (size_t)i * WQ_REC), *c = w + 4, *a = w + 16, *d = w + 20;
+    VLOG("work queue of %016llx (frame %llu, submission %llu)%s: before: waiting %d, warps %d, read %u, write %u; after: %d, %d, %u, %u; counters before: %u %u %u %u %u %u %u %u; after: %u %u %u %u %u %u %u %u",
+         (unsigned long long)g_wq_m[i].key, (unsigned long long)g_wq_m[i].frame, (unsigned long long)g_wq_m[i].fence, what, (int)w[0], (int)w[1], w[2], w[3], (int)a[0], (int)a[1], a[2], a[3],
+         c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]);
+}
+static void wq_poll(uint64_t done) {
+    for (; g_wq_seen != g_wq_n && g_wq_m[g_wq_seen % WQ_N].fence <= done; g_wq_seen++) {
+        uint32_t i = g_wq_seen % WQ_N; const uint32_t *w = (const uint32_t *)((const uint8_t *)g_wq_buf.ptr + (size_t)i * WQ_REC);
+        int start = w[0] || w[1], end = w[16] || w[17];
+        if (((start || end) && g_wq_said < 64 && ++g_wq_said) || !(g_wq_seen & 255)) wq_say(i, start && end ? " did not start or end empty" : start ? " did not start empty" : end ? " did not end empty" : "");
+    }
+}
+static void wq_copy(uint32_t i, uint64_t queue, uint64_t count, int after) {
+    VkBuffer b; VkDeviceSize o; VkDeviceSize at = g_wq_buf.off + (VkDeviceSize)i * WQ_REC + (after ? 64 : 0);
+    if (vka_buffer_run(queue + WQ_COUNTS, 16, &b, &o, NULL) == 16) { VkBufferCopy c = {o, at, 16}; vk.vkCmdCopyBuffer(g_cb, b, g_wq_buf.buf, 1, &c); }
+    if (count && vka_buffer_run(count, WQ_HEAD, &b, &o, NULL) == WQ_HEAD) { VkBufferCopy c = {o, at + 16, WQ_HEAD}; vk.vkCmdCopyBuffer(g_cb, b, g_wq_buf.buf, 1, &c); }
+}
+// Before the dispatch (after = 0: returns the record + 1, or 0) and after it
+static uint32_t wq_step(uint64_t key, uint32_t rec) {
+    static int on = -1; if (on < 0) on = (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull;
+    if (!on) return 0;
+    int k = 0; while (k < (int)(sizeof g_wq / sizeof *g_wq) && g_wq[k].key != key) k++;
+    if (k == (int)(sizeof g_wq / sizeof *g_wq)) return 0;
+    int mode = (int)VKA_ENV("DM_VK_QUEUE_RESET", 1); const vka_res *q = wq_res(g_wq[k].queue), *c = wq_res(g_wq[k].count);
+    if (rec) { if (q) { vka_barrier(g_cb); wq_copy(rec - 1, q->addr, c ? c->addr : 0, 1); vka_barrier(g_cb); } return 0; }
+    if (!(mode & 3) || !q) return 0;
+    if (mode & 2) {
+        static int tried; if (!tried) { tried = 1; if (!vka_static((VkDeviceSize)WQ_N * WQ_REC, 64, &g_wq_buf)) g_wq_buf.buf = VK_NULL_HANDLE; }
+        if (g_wq_buf.buf) { wq_poll(vka_done());
+            uint32_t i = g_wq_n % WQ_N; if (g_wq_n - g_wq_seen >= WQ_N) g_wq_seen = g_wq_n - WQ_N + 1;   // (the oldest is lost)
+            uint64_t vka_frame(void); memset((uint8_t *)g_wq_buf.ptr + (size_t)i * WQ_REC, 0, WQ_REC);
+            g_wq_m[i].fence = vka_rp_fence(); g_wq_m[i].frame = vka_frame(); g_wq_m[i].key = key; g_wq_n++; rec = i + 1; }
+    }
+    VkBuffer b; VkDeviceSize o;
+    int clear = (mode & 1) && vka_buffer_run(q->addr, WQ_BYTES, &b, &o, NULL) == WQ_BYTES && !(o & 3);
+    if ((mode & 1) && !clear) VRED_ONCE("work queue of %016llx at %#llx lies in no single piece of GPU memory: it is not cleared", (unsigned long long)key, (unsigned long long)q->addr);
+    if (rec) { vka_barrier(g_cb); wq_copy(rec - 1, q->addr, c ? c->addr : 0, 0); }
+    if (clear) { vka_barrier(g_cb); vk.vkCmdFillBuffer(g_cb, b, o, WQ_BYTES, 0); }
+    if (rec || clear) vka_barrier(g_cb);
+    return rec;
+}
+void vka_wq_dump(void) {   // a GPU hang: what the copies of the lost submissions hold (a copy the GPU never made reads 0)
+    if (!g_wq_buf.buf) return;
+    uint32_t from = g_wq_n > 48 && g_wq_n - 48 > g_wq_seen ? g_wq_n - 48 : g_wq_seen;
+    for (uint32_t i = from; i != g_wq_n; i++) wq_say(i % WQ_N, " not known to be finished");
+}
 // The census: dispatches by shader key and the game's call site (p_dispatch.caller, a module offset), so a log says whose work a frame's dispatches are
 int vka_mod_off(uint64_t addr, const char **name, uint64_t *off);   // vka_mem.c
 enum { DC_N = 256 };
@@ -4444,12 +4505,14 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
             vka_tex_pfb_draw();  // bind_sets marked this dispatch before the preceding copy
         }
     }
+    uint32_t wq = wq_step(sh[5]->key, 0);   // DM_VK_QUEUE_RESET
     vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_COMPUTE, p);
     if (dp->ind) vk.vkCmdDispatchIndirect(g_cb, ib, io);
     else if (dp->x > 0 && dp->y > 0 && dp->z > 0) {
         if (sb && (uint64_t)dp->x * dp->y * dp->z > ns) spill_dispatch((uint32_t)dp->x, (uint32_t)dp->y, (uint32_t)dp->z, ns);
         else vk.vkCmdDispatch(g_cb, (uint32_t)dp->x, (uint32_t)dp->y, (uint32_t)dp->z);
     }
+    if (wq) wq_step(sh[5]->key, wq);
     if (dp->ind || (dp->x > 0 && dp->y > 0 && dp->z > 0)) outputs_written();
     if (shot && vka_tex_pfb_capture(g_cb, vka_rp_fence(), shot)) {
         captured = shot;

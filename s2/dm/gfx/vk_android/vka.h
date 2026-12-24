@@ -310,8 +310,9 @@ int vka_mem_release(uintptr_t lo, uintptr_t hi);    // the host gives [lo, hi) b
 uint64_t vka_buffer_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical);   // GPU buffers only, through sparse mappings
 // The same for an operand that must be one range: physical memory in several pieces is shown through a sparse buffer (vka_mem.c "GPU buffers in a virtual pool"). *whole: 0 = mapped
 // bytes past the ones returned are missing. soft: len is a guess at how far the operand goes; pages of it the GPU has no memory for are no failure
+// VKA_VP_FAR is no operand: a guess goes 128 MiB far instead of 64
 // use: which operand asks (VKA_VP_*, one bit): with its bit off in DM_VK_VPOOL the lookup is the one it had before virtual pools were resolved for it
-enum { VKA_VP_VTX = 1, VKA_VP_UBO = 2, VKA_VP_CS_UBO = 4, VKA_VP_SSBO = 8, VKA_VP_CS_SSBO = 16, VKA_VP_TEX = 32, VKA_VP_RAW = 64, VKA_VP_PLACE = 128, VKA_VP_CPU = 256, VKA_VP_ALL = 511 };
+enum { VKA_VP_VTX = 1, VKA_VP_UBO = 2, VKA_VP_CS_UBO = 4, VKA_VP_SSBO = 8, VKA_VP_CS_SSBO = 16, VKA_VP_TEX = 32, VKA_VP_RAW = 64, VKA_VP_PLACE = 128, VKA_VP_CPU = 256, VKA_VP_FAR = 512, VKA_VP_ALL = 1023 };
 extern _Atomic int vka_vp_bits; int vka_vp_bits_init(void);   // vka_mem.c: DM_VK_VPOOL, 0 with DM_VK_VWIN=0
 static inline int vka_vp_on(int use) { int b = atomic_load_explicit(&vka_vp_bits, memory_order_relaxed); return ((b < 0 ? vka_vp_bits_init() : b) & use) != 0; }
 uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical, int *whole);
@@ -510,9 +511,10 @@ void vka_tex_writeback(VkCommandBuffer cb, uint64_t fence);   // mtl_sub_commit,
 // is never written (docs/reference/rendering.md "Texture pool reads report nothing on Qualcomm's driver")
 #define VKA_POOL_FB_SET 2
 #define VKA_POOL_FB_BINDING 0
-enum { VKA_GUARD_WORDS = 32, VKA_GUARD_WORD = (1 << 15) - VKA_GUARD_WORDS };   // the bitmap's last words: a bit a compute shader whose loops met their limit (DM_VK_LOOP_GUARD)
+enum { VKA_GUARD_WORDS = 32, VKA_GUARD_WORD = (1 << 15) - VKA_GUARD_WORDS, VKA_GUARD_SITES = 16 };   // the bitmap's last words: a bit a compute shader whose loops met their limit (DM_VK_LOOP_GUARD)
 int vka_guard_on(uint64_t key);               // vka_shader.c: the shader's loops have limits, its dispatch binds the bitmap's set
 uint64_t vka_guard_key(uint32_t slot);        // the shader of a bit, 0 = none
+uint64_t vka_guard_site_key(uint32_t i);      // the listed shader whose loops the word VKA_GUARD_SITES + i names (DM_VK_LOOP_GUARD=1), 0 = none
 int vka_guard_any(void);                      // some shader has limits
 void vka_tex_guard_poll(void);                // vka_tex.c: names in the log the shaders whose bit came up
 VkDescriptorSetLayout vka_pfb_layout(void);   // the bitmap's set layout (set VKA_POOL_FB_SET of every pipeline layout), VK_NULL_HANDLE when pool reads are not reported

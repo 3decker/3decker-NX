@@ -627,7 +627,7 @@ static void warp_shared(uint64_t key, uint32_t **w, size_t *nb) {
 // device; the log names each shader that met its limit (vka_tex_guard_poll). 1: only the shaders listed here, each for its game; 0: none; 2: every compute shader of any game
 // (a diagnostic: finds which one does not end). The list is a workaround: what keeps those loops from ending is open. The modules are changed as they are loaded: the library
 // and its version stay
-enum { GUARD_LOOPS = 1 << 18, GUARD_BARRIER_LOOPS = 1 << 14 };   // the back edges of a call (nxnative's budget); of one run of a loop with a barrier in it
+enum { GUARD_LOOPS = 1 << 18, GUARD_BARRIER_LOOPS = 1 << 14, GUARD_BARRIER_TOTAL = 1 << 15 };   // the back edges of a call (nxnative's budget); of one run of a loop with a barrier in it; of all runs of all such loops
 static const struct { uint64_t program, key; } g_guarded[] = {
     // PRAGMATA. Its GPU culling: work queues in a buffer whose lanes go on until a shared count of open entries is 0 (nxnative's issue 2664 has the same shaders)
     {0x0400C76024710000ull, 0x12a52b683eec95c1ull}, {0x0400C76024710000ull, 0x251426e9d44fd558ull}, {0x0400C76024710000ull, 0x8c48c7ffd257c63dull}, {0x0400C76024710000ull, 0xa39d5e8748386deaull},
@@ -652,6 +652,8 @@ uint64_t vka_guard_key(uint32_t slot) {
     int m = guard_mode();
     return m == 1 ? slot < GUARDED ? g_guarded[slot].key : 0 : m && slot < atomic_load_explicit(&g_guard_n, memory_order_acquire) ? g_guard_keys[slot] : 0;
 }
+uint64_t vka_guard_site_key(uint32_t i) { return guard_mode() == 1 && i < GUARDED ? g_guarded[i].key : 0; }   // whose loops the word VKA_GUARD_SITES + i names
+_Static_assert(VKA_GUARD_SITES + GUARDED <= VKA_GUARD_WORDS, "a word for each listed shader's loops");
 static void loop_guard(uint64_t key, uint32_t **w, size_t *nb) {
     int m = guard_mode(), at; if (!m || (m == 1 && guard_listed(key) < 0)) return;
     if (m == 1) at = guard_listed(key);   // (the same bit in every run: the driver's pipeline cache knows the module again)
@@ -664,7 +666,7 @@ static void loop_guard(uint64_t key, uint32_t **w, size_t *nb) {
         at = (int)i;
     }
     size_t on = 0; int loops, bl; char e[200] = ""; static _Atomic int k;
-    uint32_t *o = vka_spv_loop_guard(*w, *nb / 4, GUARD_LOOPS, GUARD_BARRIER_LOOPS, (uint32_t)at, VKA_GUARD_WORD, VKA_POOL_FB_SET, VKA_POOL_FB_BINDING, &on, &loops, &bl, e, sizeof e);
+    uint32_t *o = vka_spv_loop_guard(*w, *nb / 4, GUARD_LOOPS, GUARD_BARRIER_LOOPS, GUARD_BARRIER_TOTAL, (uint32_t)at, VKA_GUARD_WORD, m == 1 ? VKA_GUARD_WORD + VKA_GUARD_SITES + (uint32_t)at : 0, VKA_POOL_FB_SET, VKA_POOL_FB_BINDING, &on, &loops, &bl, e, sizeof e);
     if (!o) { if (e[0] && atomic_fetch_add(&k, 1) < 24) VRED("compute shader %016llx: its loops have no limit: %s", (unsigned long long)key, e); return; }
     if (atomic_fetch_add(&k, 1) < 24) VLOG("compute shader %016llx: limits on its %d loops, %d of them with barriers (DM_VK_LOOP_GUARD)", (unsigned long long)key, loops, bl);
     free(*w); *w = o; *nb = on * 4;

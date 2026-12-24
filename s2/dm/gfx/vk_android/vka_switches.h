@@ -430,6 +430,7 @@
     X(DM_VK_PUSH_DELTA,          0, live, draw, "", 0, "1: push descriptor updates write only the descriptors that changed since the last push of the same set; off...") \
     X(DM_VK_QS_TRACE,            VKS_AT_USE, restart, sync, "", 0, "=<n>: keeps the last n events of the GPU-wait scheduler and the submissions (each submission taken, park,...") \
     X(DM_VK_QUAD_IND,            1, live, sync, "", 0, "0: converts non-indexed indirect QUADS draws (nvnCommandBufferDrawArraysIndirect) on compute before the...") \
+    X(DM_VK_QUEUE_RESET,         1, live, draw, "", 0, "PRAGMATA's culling queues: 1 cleared before each dispatch, 2 their counts logged, 3 both, 0 neither") \
     X(DM_VK_RAM_BUDGET_MB,       0, live, mem, "", 0, "=<MiB>: override the RAM saver's process budget at the next texture limit update. 0 uses the level's default.") \
     X(DM_VK_RAM_BUDGET_PLACED,   1, live, tex, "", 0, "0: the RAM saver's total leaves out the placed pools, as before 2026-12-11...") \
     X(DM_VK_RAM_SAVER,           0, live, mem, "", 0, "1 targets 70% of MemTotal for the process (DM_VK_RAM_BUDGET_MB overrides) with one background compile in play. 2 (Strong) targets 63% and adds softest textures, pools from 64 MiB placed by parts, the prewarm pick at 40% of sessions and Ocarina of Time plant and model detail distances.") \
@@ -557,7 +558,7 @@
     X(DM_VK_VIEW_LEARN,          1, live, tex, "", 0, "a texture of another format over a live image's memory, or a view in a format the image's list lacks, is...") \
     X(DM_VK_VIN_DYN,             VKS_AT_USE, restart, shader, "", 0, "0 / 1 the vertex input set per draw (VK_EXT_vertex_input_dynamic_state) off / on wherever the device has it;...") \
     X(DM_VK_VIN_SKIP,            1, live, draw, "", 0, "0: the vertex input descriptions are built and the vertex buffers bound (and compared) at every draw instead...") \
-    X(DM_VK_VPOOL,               1, restart, mem, "", 0, "which operands in a virtual pool resolve through its page table, by bit (1 vertex and index, 511 all)") \
+    X(DM_VK_VPOOL,               1, restart, mem, "", 0, "which operands in a virtual pool resolve through its page table, by bit (1 vertex and index, 511 all; 512 far ranges)") \
     X(DM_VK_VWIN,                1, restart, mem, "", 0, "0: no operand of a virtual pool resolves the new way (DM_VK_VPOOL=0); 2: they do, but none is shown as a sparse buffer") \
     X(DM_VK_WARP_SHARED,         VKS_AT_USE, restart, shader, "", 0, "0 / 1: overrides the profile's warp_shared_order: a subgroup memory barrier before each shared load a shared store reaches with...") \
     X(DM_VK_WB_FOLLOW,           1, live, tex, "", 0, "0: stops uploading a GPU-written linear texture's storage after the CPU writes it (the copy-back case of...") \

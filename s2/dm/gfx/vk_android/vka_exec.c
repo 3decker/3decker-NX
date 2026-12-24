@@ -804,6 +804,7 @@ void vka_exec_hang_report(uint64_t fence) {
     vka_qtrace_dump();   // the scheduler's and the submissions' last events (vka_worker.c, DM_VK_QS_TRACE)
     void vka_hang_disp_dump(uint64_t f); vka_hang_disp_dump(fence);   // the dispatches and draws from the first unfinished submission on (vka_draw.c, DM_VK_HANG_DISP)
     vka_tex_guard_poll();
+    void vka_wq_dump(void); vka_wq_dump();   // DM_VK_QUEUE_RESET=3
     void vka_crumbs_dump(void); vka_crumbs_dump();   // how far the GPU got (DM_VK_CRUMBS)
 }
 

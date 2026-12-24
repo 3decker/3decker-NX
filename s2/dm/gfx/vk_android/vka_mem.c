@@ -1513,7 +1513,8 @@ uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuff
         if (whole) *whole = q == addr || soft || k == len;
         return k;
     }
-    if (soft && len > VW_BLOCK) len = VW_BLOCK;
+    // PRAGMATA's lists of visible clusters are 80 MiB each (two follow each other in its pool at that distance), and what a shader reads or writes past the range is dropped
+    { uint64_t far = vka_vp_on(VKA_VP_FAR) ? 2ull * VW_BLOCK : VW_BLOCK; if (soft && len > far) len = far; }
     int kind = soft ? 3 : 2; vp_memo *m = vpm_at(addr, len, kind);
     uint64_t gen = vka_map_gen() + g_vwep;
     if (m && m->kind == kind && m->addr == addr && m->len == len && m->gen == gen) {
