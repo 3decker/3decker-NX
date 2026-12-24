@@ -679,6 +679,8 @@ Slow motion fix	Correção de câmera lenta
 Turns texture follow off for this game, so it keeps 60 fps instead of slowing down after a few minutes or from the second match. Restart the game to apply.	Desliga o acompanhamento de texturas neste jogo, para manter 60 fps em vez de ficar lento após alguns minutos ou a partir da segunda partida. Reinicie o jogo para aplicar.
 Split buffer fix	Correção de buffers partidos
 Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	Copia por partes as texturas de buffer cuja memória está em vários pedaços, para que as malhas e os personagens que as leem não fiquem sem dados. Não testado. Reinicie o jogo para aplicar.
+Screen image fix	Correção da imagem da tela
+For a flickering picture: keeps what the game draws into its screen images from a compute shader. On by default for this game; still to be checked on a phone. Restart the game to apply.	Para uma imagem que pisca: mantém o que o jogo desenha em suas imagens de tela com um shader de computação. Ligado por padrão neste jogo; falta confirmar em um celular. Reinicie o jogo para aplicar.
 Compressed texture fix	Correção de texturas comprimidas
 Also copies the texture blocks the game compresses on the GPU into textures with more detail levels than the blocks, for murky or noisy textures. Untested. Restart the game to apply.	Copia também os blocos de textura que o jogo comprime na GPU para texturas com mais níveis de detalhe que os blocos, para texturas turvas ou com ruído. Não testado. Reinicie o jogo para aplicar.
 Black texture fix	Correção de texturas pretas
