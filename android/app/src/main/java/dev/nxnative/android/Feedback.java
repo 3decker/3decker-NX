@@ -357,7 +357,7 @@ final class Feedback {
         // the report and not one reason. The NCA's name goes first; a line with a key's value still goes
         l = NCA_NAME.matcher(l).replaceAll("<nca>");
         if (LOG_DROP.matcher(l).find() || (HEX32.matcher(l).find() && KEYWORD.matcher(l).find())) return;   // a key's line (as LogDigest.keyLike) is never sent
-        String c = HEX32.matcher(scrub(l, 500)).replaceAll("<hex>");   // whole paths first (spaces and all), then long hex
+        String c = HEX32.matcher(scrub(l, l.contains("[vk] pace cost") ? 1400 : 500)).replaceAll("<hex>");   // whole paths first (spaces and all), then long hex
         // An environment line's value that held a path is sent as <path> alone: a path with spaces (a folder named by the player) ends the PATH match at its first space
         java.util.regex.Matcher env = ENV_PATH.matcher(c);
         if (env.find()) c = c.substring(0, env.end());

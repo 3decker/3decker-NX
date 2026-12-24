@@ -286,6 +286,7 @@ final class FeedbackFlow {
                 : "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
         if (auto && log != null) box.group(attach);
+        if (auto && log != null) box.note(t(a, "The log only goes with Send: Open GitHub does not take it."));   // 3DECKER-NX (reports #668, #702)
         box.group(lines);
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
