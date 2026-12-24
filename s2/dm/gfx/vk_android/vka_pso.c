@@ -3499,6 +3499,6 @@ static int hc_finish(unsigned made) {
     return ok;
 }
 #include "vka_prediction.inc"
-VkPipeline vka_cs_pipeline_frame(vka_shader *cs, const vka_layout *lay) { int made; return cs_obtain(cs, lay, 0, &made, 0, 0, 1); }
-VkPipeline vka_cs_pipeline_img(vka_shader *cs, const vka_layout *lay, uint64_t umask, uint64_t smask) { int made; return cs_obtain(cs, lay, 0, &made, umask, smask, 1); }
+VkPipeline vka_cs_pipeline_frame(vka_shader *cs, const vka_layout *lay, int may_skip) { int made; return cs_obtain(cs, lay, 0, &made, 0, 0, may_skip); }
+VkPipeline vka_cs_pipeline_img(vka_shader *cs, const vka_layout *lay, uint64_t umask, uint64_t smask, int may_skip) { int made; return cs_obtain(cs, lay, 0, &made, umask, smask, may_skip); }
 #endif

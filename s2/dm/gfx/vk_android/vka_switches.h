@@ -90,6 +90,7 @@
     X(DM_VK_CRASH_TRACE,         0, restart, sync, "", 0, "1: tracks GPU completion of guest render passes and compute dispatches. On a hang, reports the last observed...") \
     X(DM_VK_CRUMBS,              VKS_AT_USE, restart, sync, "", 0, "=<level>: GPU breadcrumbs: the GPU writes a number into host memory at each part's start and end of a...") \
     X(DM_VK_CS_ASYNC,            1, live, pso, "", 0, "0: the frame waits for a compute pipeline a dispatch needs; 1 a compute pipeline the map lacks is made on the...") \
+    X(DM_VK_CS_KEEP,             1, live, pso, "", 0, "0: a dispatch of a single invocation that writes a buffer may be skipped too while its pipeline is made") \
     X(DM_VK_CS_SHARED_OVER,      0, live, shader, "", 0, "1: makes compute programs whose shared memory exceeds the device's maxComputeSharedMemorySize anyway (by...") \
     X(DM_VK_CS_UNF_SKIP,         V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY, live, pso, "", 0, "0 / 1: a compute shader whose compile ended an earlier process on this driver is not compiled in play (cache only, else its dispatches skipped)") \
     X(DM_VK_CS_WAIT_MS,          150, live, pso, "", 0, "=<ms>: how long a dispatch waits for a compute pipeline that neither the map nor the pipeline cache has...") \

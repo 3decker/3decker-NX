@@ -548,6 +548,7 @@ DM_VK_COPY_FMT	developer	Graphics			text		1	both
 DM_VK_CRASH_TRACE	developer	Diagnostics			text			both							
 DM_VK_CRUMBS	developer	Diagnostics			text			both							
 DM_VK_CS_ASYNC	developer	Graphics			text			both							
+DM_VK_CS_KEEP	developer	Graphics			text			both							
 DM_VK_CS_SHARED_OVER	developer	Diagnostics			text			both							
 DM_VK_CS_UNF_SKIP	developer	Graphics			text		1 with Qualcomm's driver, 0 with others	both							
 DM_VK_CS_WAIT_MS	developer	Graphics			text			both							
