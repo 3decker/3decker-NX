@@ -1,0 +1,10 @@
+games	040091C0232EE000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	-
+es	El juego recibe al arrancar el mismo espacio de direcciones que en la consola, sin recortar su reserva de memoria. No hace falta prepararlo de nuevo. Sigue siendo experimental.
+pt	O jogo recebe ao iniciar o mesmo espaço de endereços do console, sem cortar a reserva de memória. Não é preciso preparar de novo. Continua experimental.
+en	The game now gets the same address space as on the console at start-up, with its memory reservation left whole. No need to prepare it again. Still experimental.
+source	s2 game.tsv mem_alias 0x1000000000 (64 GiB), as Banana Native (MIT)
