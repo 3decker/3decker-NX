@@ -2680,6 +2680,25 @@
    ]
   },
   {
+   "id": "1.8.0-pragmata-procesador",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0400C76024710000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando el juego carga cosas mientras caminas, el procesador ya no tiene que volver a revisar toda la memoria del juego, solo la parte que cambió. Todavía no se ha probado en un teléfono.",
+    "pt": "Quando o jogo carrega coisas enquanto você anda, o processador não precisa mais revisar toda a memória do jogo, só a parte que mudou. Ainda não foi testado em um telefone.",
+    "en": "When the game loads things while you walk, the processor no longer has to go through all of the game's memory again, only the part that changed. Not tried on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.8.0-pragmata-menos-pixeles",
    "version": "1.8.0",
    "date": "-",

@@ -757,6 +757,7 @@ DM_VK_MAPS_HIST	developer	Diagnostics			text			both
 DM_VK_MAPS_KNOWN	developer	Memory			text			both							
 DM_VK_MAPS_PERIOD_S	developer	Diagnostics			text			both							
 DM_VK_MAPS_SUBBLOCK	developer	Diagnostics			text		1 for Ocarina of Time on Turnip, 0 elsewhere	both							
+DM_VK_MAP_RANGES	developer	Diagnostics			text			both							
 DM_VK_MDI_GPU	developer	Graphics			text			both							
 DM_VK_MEMLOG	developer	Diagnostics			text			both							
 DM_VK_MEMU_ARG_ALIGN	developer	Performance			text			both							
@@ -930,6 +931,7 @@ DM_VK_RECREATE_DIAG	developer	Diagnostics			text			both
 DM_VK_REMAP_SPV	internal	Diagnostics			text			both						test harness	
 DM_VK_REPLAY_HOT	developer	Performance			text			both							
 DM_VK_REPLAY_NICE	developer	Graphics			text			both							
+DM_VK_REPLAY_SPLIT	developer	Diagnostics			text			both							
 DM_VK_RESOLVE_FIT	advanced	Graphics	Fit MSAA resolves	Menus or scenes appear garbled when resolving into a smaller image.	choice	Off=0;On=1	On	both							live
 DM_VK_REUP_LOG	developer	Diagnostics			text			both							
 DM_VK_ROWS	developer	Graphics			text			both							

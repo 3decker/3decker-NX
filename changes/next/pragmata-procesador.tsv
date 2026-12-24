@@ -1,0 +1,9 @@
+games	0400C76024710000
+area	juego
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Cuando el juego carga cosas mientras caminas, el procesador ya no tiene que volver a revisar toda la memoria del juego, solo la parte que cambió. Todavía no se ha probado en un teléfono.
+pt	Quando o jogo carrega coisas enquanto você anda, o processador não precisa mais revisar toda a memória do jogo, só a parte que mudou. Ainda não foi testado em um telefone.
+en	When the game loads things while you walk, the processor no longer has to go through all of the game's memory again, only the part that changed. Not tried on a phone yet.
+source	vka_mem.c vka_map_ranges, nvn_mapring.h, vka_tex.c vka_tex_prepare, vka_split.h

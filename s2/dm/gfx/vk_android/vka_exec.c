@@ -5,6 +5,7 @@
 // until the shader side lands. Every transfer op is followed by a full memory barrier: correct, not fast
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_split.h"
 #include "vka_mlfg.h"
 #include "vka_tf.h"
 #include "vka_hangparts.h"
@@ -877,7 +878,7 @@ uint64_t vka_rp_prep_fence(void) { return g_prep_fence; }
 void vka_rp_sub_begin(void) {
     int cont = g_sub_cont; g_sub_cont = 0; g_prep_fence = g_next_fence; g_next_fence = 0;
     uint64_t tb0 = now_ns();
-    vka_perf_thread(0); vka_ctl_sub();
+    vka_perf_thread(0); vka_ctl_sub(); vka_split_sub(1);
     // DM_VK_PART_SERIAL=1 (live; a diagnostic, slow): the queue idle before each submission and each continuation of one is recorded, so the GPU never runs while the
     // replay thread records: a lost device that goes with it is a race between the host's writes while recording (descriptor tables, scratch, uploads, placement) and
     // the GPU's reads; one that stays lies in the commands themselves
@@ -908,13 +909,14 @@ void vka_rp_sub_begin(void) {
     // commit is done (waiting for that tied the recording to the GPU: on the Honor Ocarina of Time's submission start took 20 ms a frame instead of 1.5, 2026-11-09)
     uint64_t ts0 = now_ns();
     if (g_slot[k].vf_on) {
+        SPL(SPL_SLOT);
         VkResult wait = vk.vkWaitForFences(V.dev, 1, &g_slot[k].vf, VK_TRUE, vka_hang_ns());
         if (wait == VK_ERROR_DEVICE_LOST) vka_device_lost("a command buffer slot wait");
         if (vka_hung()) return;
         if (wait) VRED_ONCE("a command buffer slot's fence was not reached in the hang time: reused anyway");
         vk.vkResetFences(V.dev, 1, &g_slot[k].vf); g_slot[k].vf_on = 0;
         if (g_slot_ts[k]) gpu_slot_done(k);   // its GPU times are there (its timeline fence may come later)
-    } else if (g_slot[k].fence) vka_wait_done(g_slot[k].fence, UINT64_MAX);
+    } else if (g_slot[k].fence) { SPL(SPL_SLOT); vka_wait_done(g_slot[k].fence, UINT64_MAX); }
     if (vka_hung()) return;
     g_t_slot += now_ns() - ts0;
     sh_save(k);   // the slot's segment timestamps, kept for reports whose effects run later (carried to a signal), before this use resets them
@@ -944,7 +946,7 @@ void vka_rp_sub_begin(void) {
     vka_enc_start(g_cb);
     vka_barrier(g_cb);   // the host's writes to guest memory before this submission (made available by the submit), and earlier submissions' writes
     vka_crumb(g_cb, CR_PART_BEGIN, 0);
-    if (!cont) { uint64_t tp0 = now_ns(); vka_tex_prepare(g_cb); g_t_prep += now_ns() - tp0;
+    if (!cont) { SPL(SPL_TEX); uint64_t tp0 = now_ns(); vka_tex_prepare(g_cb); g_t_prep += now_ns() - tp0;
                  vka_barrier(g_cb); }   // the re-uploads of CPU-written textures before the submission's draws read them
     vka_draw_sub_begin(g_cb, k);
     g_copy_fmt = VKA_ENV("DM_VK_COPY_FMT", 1);
@@ -1130,9 +1132,9 @@ static pop *carry_take(uint64_t fence, uint64_t signal, pop *ops, int *n) {
     free(ops); *n = tot; return all;
 }
 static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal);
-uint64_t vka_rp_sub_commit(uint64_t reserved) { uint64_t t0 = now_ns(), f = sub_commit(reserved, 0, 0); g_t_commit += now_ns() - t0; return f; }
+uint64_t vka_rp_sub_commit(uint64_t reserved) { if (vka_split_on) vka_split_to(SPL_COMMIT); uint64_t t0 = now_ns(), f = sub_commit(reserved, 0, 0); g_t_commit += now_ns() - t0; vka_split_sub(0); return f; }
 // The worker's commit with qs_commit's timeline value (0: no signal: its effects wait for the commit that signals past its fence)
-uint64_t vka_rp_sub_commit_sig(uint64_t reserved, uint64_t signal) { uint64_t t0 = now_ns(), f = sub_commit(reserved, 1, signal); g_t_commit += now_ns() - t0; return f; }
+uint64_t vka_rp_sub_commit_sig(uint64_t reserved, uint64_t signal) { if (vka_split_on) vka_split_to(SPL_COMMIT); uint64_t t0 = now_ns(), f = sub_commit(reserved, 1, signal); g_t_commit += now_ns() - t0; vka_split_sub(0); return f; }
 static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     uint64_t fence = reserved ? reserved : vka_fence_next(); g_cur_fence = 0; g_crumb_fence = fence;
     {   // (diagnostic) g_post and g_carry have no lock: one thread commits
@@ -2495,6 +2497,7 @@ static int memu_walk(const uint8_t *p, int phase) {
     return n;
 }
 static void memu_scan(const uint8_t *p) {
+    SPL(SPL_LOOK);
     g_memu_cover = 1;
     vka_memu_batch(MEMU_BEGIN, NULL, NULL, NULL, 0, 0, 0);   // (also with no mesh draw ahead: an entry of the last batch the replay passed over is not taken later)
     if (S.rc_skip || !memu_walk(p, -1)) return;   // (most passes have no mesh draw: no state copied for them)
@@ -2585,11 +2588,22 @@ static void rc_draw_count(void) {   // a draw under a counter condition (the sta
     g_rcs_d[S.rc_cat < RCG_N ? S.rc_cat : RCG_UNKNOWN]++;
     if (S.rc_gpu && g_rcg_cur >= 0 && (uint64_t)g_rcg_cur >= g_rcgr_t) g_rcgr[g_rcg_cur % RCG_RING].draws++;
 }
+static int split_part(uint32_t op, const void *a, uint32_t size) {   // DM_VK_REPLAY_SPLIT: a record's part
+    switch (op) {
+    case OP_DRAW: { p_draw t; return size >= 8 && draw_rec(a, size, &t)->prim == NVN_PRIM_MESH ? SPL_MESH : SPL_DRAW; }
+    case OP_DRAW_IDX: case OP_DRAW_TEX: return SPL_DRAW;
+    case OP_DISPATCH: case OP_DLSS: return SPL_DISP;
+    case OP_CLEAR_COLOR: case OP_CLEAR_DS: case OP_CLEAR_TEX: case OP_CLEAR_BUF: case OP_COPY_B2B: case OP_COPY_B2T: case OP_COPY_T2B: case OP_COPY_T2T: case OP_UPDATE_UB: return SPL_COPY;
+    case OP_BARRIER: case OP_SET_RT: return SPL_BAR;
+    default: return SPL_WALK;
+    }
+}
 static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk holds where it goes on)
     for (;;) {
         if (g_cb && vka_hung()) abandon_recording();
         op_hdr h; memcpy(&h, p, sizeof h);
         const void *a = p + 8;
+        if (__builtin_expect(vka_split_on, 0)) vka_split_to(split_part(h.op, a, h.size));
         if (h.op == OP_DRAW || h.op == OP_DRAW_IDX) {
             if (h.size >= 8 && mdi_rest(h.op, a, h.size)) { p += h.size; continue; }
         } else if (h.op == OP_UPDATE_UB && V.ub_join && h.size >= 24) {

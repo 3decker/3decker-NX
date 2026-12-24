@@ -6,6 +6,7 @@
 // one object and a present through another meet. Every image stays in VK_IMAGE_LAYOUT_GENERAL after its first use: no layout tracking until the draw path needs it
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_split.h"
 #include "vka_poolslot.h"
 #include "../nvn/nvn_mtl.h"
 #include "../tex/nvn_deswizzle.h"
@@ -797,7 +798,7 @@ uint64_t nvn_pool_fin(void);
 static int pool_sparse(const void *pool) { int sp = 0; return pool && nvn_pool_live(pool, NULL, &sp) && sp; }
 static unsigned pool_flags(const void *pool) { unsigned f = 0; nvn_pool_live(pool, &f, NULL); return f; }
 uint64_t nvn_sparse_gen(void); uint64_t nvn_sparse_copy(const void *pool, void *dst, uint64_t a, uint64_t n);   // hle_nvn.c: sparse virtual pools
-int nvn_sparse_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp); void nvn_sparse_protect(const void *pool, uint64_t a, uint64_t n);
+int nvn_sparse_changed(uint64_t since, uint64_t lo, uint64_t hi); int nvn_sparse_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp); void nvn_sparse_protect(const void *pool, uint64_t a, uint64_t n);
 int nvn_sparse_any(const void *pool, uint64_t a, uint64_t n); int nvn_sparse_mapped(const void *pool, uint64_t a, uint64_t n);
 static void upload(vka_img *im, const tex_t *t, VkCommandBuffer cb);
 static uint64_t g_rows_up;   // bytes of partial row re-uploads (upload_rows_tracked)
@@ -6547,6 +6548,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
     static int g_wbf_wait; int g_wbf_on = VKA_ENV("DM_VK_WB_FOLLOW", 1) != 0; uint64_t done = vka_done();   // g_wbf_wait: a GPU-written linear texture waited for its copy-back in the last scan
     int full_scan = now != seen || vnow != vseen || vid_new;   // (else the scan runs only for the images that waited for a copy-back: vka_wbfollow.h wbf_visit)
     if (full_scan || g_wbf_wait) {
+        SPL_CNT(SPC_SCAN);
         seen = now; vseen = vnow; vw_seen = vw; ve_seen = ve; g_wbf_wait = 0;
         static prune_ent unused[REUP_UNUSED_MAX]; int nunused = 0;
         for (int i = 0; i < g_nlive; i++) {
@@ -6575,6 +6577,12 @@ void vka_tex_prepare(VkCommandBuffer cb) {
                     g_reup++;
                     continue;
                 }
+            }
+            if ((im->vbind || (im->vtrack && !im->gpu_owned)) && im->mem) {   // its pages are looked through only if one could have changed since they last were
+                uint64_t va = (uint64_t)(uintptr_t)im->mem;
+                if (vka_map_ranges() && im->vchk_now == now && !nvn_sparse_changed(im->vchk_gen, va, va + im->L.size)) { im->vchk_gen = vnow; SPL_CNT(SPC_IMGKEEP); continue; }
+                SPL_CNT(SPC_IMG);
+                if (!nvn_sparse_since(im->vpool, va, im->L.size, im->vgen, im->stamp)) { im->vchk_gen = vnow; im->vchk_now = now; continue; }
             }
             if (im->vbind && im->mem) { if (nvn_sparse_since(im->vpool, (uint64_t)(uintptr_t)im->mem, im->L.size, im->vgen, im->stamp)) sparse_bind(im, cb, 0); continue; }   // (GPU-written: binds only)
             if (im->vtrack && !im->gpu_owned && im->mem) {

@@ -320,6 +320,8 @@ static inline int vka_vp_on(int use) { int b = atomic_load_explicit(&vka_vp_bits
 uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical, int *whole);
 extern _Atomic uintptr_t nvn_vp_lo, nvn_vp_hi;      // hle_nvn.c: every virtual pool's reserved range lies between them (lo > hi: the game has none)
 static inline int vka_vp_maybe(uint64_t a) { return a >= atomic_load_explicit(&nvn_vp_lo, memory_order_relaxed) && a < atomic_load_explicit(&nvn_vp_hi, memory_order_relaxed); }
+int vka_map_ranges(void);                           // DM_VK_MAP_RANGES: a mapping ends only what was remembered of its own addresses (vka_mem.c)
+uint64_t vka_mem_chunks_made(int max);
 uint64_t vka_map_gen(void);                         // changes with the placed segments and with the virtual pools' mappings: a translated address holds while it stands
 void vka_buffer_written(uint64_t addr, uint64_t n);  // the GPU writes there, a virtual pool's range: the textures over the physical bytes are told
 int vka_vp_read(uint64_t addr, void *out, uint64_t n);   // guest bytes as the CPU sees them, virtual pool addresses included; 0 = not all readable
@@ -418,6 +420,7 @@ typedef struct vka_img {
     // In a sparse virtual pool (hle_nvn.c nvn_sparse_*): the storage is read through the pool's 4 KB page table, never at mem (unmapped pages there are inaccessible);
     // vtrack = re-uploaded when a mapping in its range or a physical page behind it changes, vgen = the page table's generation at the last upload
     const void *vpool; int vtrack; uint64_t vgen;
+    uint64_t vchk_gen, vchk_now;   // DM_VK_MAP_RANGES: nothing behind it had changed at this mapping generation and this dirty clock (vka_tex_prepare)
     int vbind;               // a GPU-written sparse texture's residency image (vka_tex.c sparse_gpu): its tiles follow the mappings (sparse_bind), nothing uploaded
     // base: the texture's finer levels left out of the image (vka_tex.c sparse_base): image level 0 is the texture's level base, made only of the levels where pages are mapped.
     // Texture levels in views, render targets and copies go through vka_img_lv

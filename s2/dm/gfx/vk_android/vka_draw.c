@@ -6,6 +6,7 @@
 // texel buffers, viewport swizzles other than a y flip, indexed patch draws with primitive restart on
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_split.h"
 #include "vka_texprobe.h"
 #include "vka_rpdup.h"
 #include "vka_cskeep.h"
@@ -1579,7 +1580,7 @@ static int ssbo_desc(uint64_t addr, uint64_t size, int cs, VkDescriptorBufferInf
 // its commit), so the memo is forgotten at each submission's start (vka_draw_sub_begin)
 typedef struct { VkBuffer buf; VkDeviceSize off; } c0_at;
 static struct { int valid; vka_span s; uint64_t k[3]; uint8_t b[DMSH_DRV_SIZE]; } g_dm[VKA_NSTAGE][3];   // k: what the bytes were filled from (drv_key)
-static struct { int valid, count; uint64_t gen; vka_span s; } g_gm;
+static struct { int valid, count; uint64_t gen, made; vka_span s; } g_gm;
 static struct { int valid; uint32_t ref; vka_span s; } g_sm_ref;   // the support buffer with the alpha test's reference (stage_writes)
 static int g_drv_memo = 1, g_drv_stamp = 1; static uint64_t g_dm_hit, g_dm_miss, g_dm_stamp;
 static void drv_memo_reset(void) { for (int st = 0; st < VKA_NSTAGE; st++) for (int b = 0; b < 3; b++) g_dm[st][b].valid = 0; g_gm.valid = 0; g_sm_ref.valid = 0; g_drv_memo = VKA_ENV("DM_VK_DRV_MEMO", 1); g_drv_stamp = VKA_ENV("DM_VK_DRV_STAMP", 1); }
@@ -1629,6 +1630,10 @@ static int gmem_map(VkDescriptorBufferInfo *bi) {
     size_t n = (size_t)DMSH_GMEM_MAP_ENTRIES * DMSH_GMEM_MAP_ENTRY;
     uint64_t gen = vka_map_gen();
     if (g_drv_memo && g_gm.valid && g_gm.gen == gen) { *bi = (VkDescriptorBufferInfo){g_gm.s.buf, g_gm.s.off, n}; return 1; }
+    SPL(SPL_TABLE);
+    uint64_t made = vka_map_ranges() ? vka_mem_chunks_made(DMSH_GMEM_MAP_ENTRIES - 1) : 0;   // (before the list is taken below: a change in between makes the table again)
+    if (g_drv_memo && g_gm.valid && made && g_gm.made == made) { g_gm.gen = gen; *bi = (VkDescriptorBufferInfo){g_gm.s.buf, g_gm.s.off, n}; SPL_CNT(SPC_TABKEEP); return 1; }
+    SPL_CNT(SPC_TABLE);
     vka_span s; if (!vka_scratch(n, V.sb_align, &s)) return 0;
     memset(s.ptr, 0xff, n); memset(s.ptr, 0, DMSH_GMEM_MAP_ENTRY);
     { uint64_t sink = vka_mem_sink(); memcpy(s.ptr + 24, &sink, 8); }   // entry 0's last words: where an access in no pool goes (vk_android_spv.py gmem_sink)
@@ -1639,7 +1644,7 @@ static int gmem_map(VkDescriptorBufferInfo *bi) {
         VRED_ONCE("raw global memory: entry %#llx+%#llx at device address %#llx is not whole pages", (unsigned long long)lo[i], (unsigned long long)(hi[i] - lo[i]), (unsigned long long)bda[i]); break;
     }
     vka_gmem_hints(s.ptr, lo, hi, k);   // the 2 MiB chunks' lookup hints, none at entry 0 (the sink's words: vka_gmem.h)
-    g_gm.valid = 1; g_gm.count = k; g_gm.gen = gen; g_gm.s = s;   // (a segment that came between the read of gen and the table: the next draw sees a new gen and builds it again)
+    g_gm.valid = 1; g_gm.count = k; g_gm.gen = gen; g_gm.made = made; g_gm.s = s;   // (a segment that came between the read of gen and the table: the next draw sees a new gen and builds it again)
     *bi = (VkDescriptorBufferInfo){s.buf, s.off, n}; return 1;
 }
 // A compute program's shared memory past the device's limit (DMSH_VK_KIND_SHARED_SPILL; Ryujinx StructuredIr/SharedSpillInfo.cs): one buffer for the process
@@ -2012,6 +2017,7 @@ static int draw_walk(const vka_dstate *d, int st, const dmsh_vk_entry *e, const 
     return vka_walk_stage(&d->b, st, e, b, align, dev_align, rd, ctx, out, max, pool, why, whyn, stamp, !(stamp & RECORDED_HANDLES));
 }
 static void walk_all(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE]) {
+    SPL(SPL_BINDW);
     uint64_t t0_ = g_prof ? cntvct() : 0;
     vka_texu_elem = VKA_ENV("DM_VK_TEXU_ELEM", 1);   // see vka_bind.h (live, A/B)
     for (int st = 0; st < VKA_NSTAGE; st++) {
@@ -2196,6 +2202,7 @@ typedef struct {
 
 static int bind_sets(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, VkPipelineBindPoint bp, c0_at *c0, uint32_t first_write,
                      const lighting_snapshot *lighting) {
+    SPL(SPL_SETS);
     if (V.descriptor_join) g_bind_fence = UINT64_MAX;   // sampled once, on the first combined binding hit
     g_w.n = first_write;
     g_noutputs = g_atlas_n = 0;
