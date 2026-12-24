@@ -256,6 +256,7 @@ def header(g):
     if mfb not in ('on', 'off'): sys.exit(f"{g.id}: mem_fileback must be on or off: {mfb}")
     pgb = g.get('pool_giveback', 'sync')   # Android: where a finalized pool's placed memory is given back (vka_mem.c mtl_pool_del; DM_VK_GIVEBACK_ASYNC overrides): sync on the game's thread, async on a worker
     if pgb not in ('sync', 'async'): sys.exit(f"{g.id}: pool_giveback must be sync or async: {pgb}")
+    if g.get('shader_nested_zstd', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_nested_zstd must be on or off: {g.get('shader_nested_zstd')}")   # 3DECKER-NX: shader_split.py NESTED_ZSTD
     if g.get('shader_seadprim', 'off') not in ('on', 'off'): sys.exit(f"{g.id}: shader_seadprim must be on or off: {g.get('shader_seadprim')}")   # 3DECKER-NX: shader_split.py SEADPRIM
     taf = g.get('tex_alias_formats', 'share')   # Android: textures of two formats over one memory (vka_tex.c same_shape; DM_VK_ALIAS_LEARN overrides): share one image, or separate where the game only reuses the memory
     if taf not in ('share', 'separate'): sys.exit(f"{g.id}: tex_alias_formats must be share or separate: {taf}")

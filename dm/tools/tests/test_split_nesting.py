@@ -2,6 +2,7 @@
 one layout archive that expands 9 times, was left out), while members that overlap and Yaz0 members that expand without end are still stopped early. No game files needed."""
 import struct
 import sys
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -84,6 +85,71 @@ class Nesting(unittest.TestCase):
         with mock.patch.object(ss, 'yaz0', wraps=ss.yaz0) as dec, self.assertRaisesRegex(SystemExit, 'Yaz0 archive members expand to more than 16 times the file'):
             ss.scan_blob(d, '/bomb.sarc', [])
         self.assertEqual(dec.call_count, 0)
+
+
+class NestedZstd(unittest.TestCase):
+    """shader_nested_zstd (Super Mario Maker 2): zstd members of a SARC. After seedds/nxnative #1764's tests (MIT)"""
+    def setUp(self):
+        p = mock.patch.object(ss, 'NESTED_ZSTD', True); p.start(); self.addCleanup(p.stop)
+        self.inner = fz.sarc([(b'shader.bnsh', fz.bnsh())])
+
+    def pack(self, b, unknown=False):
+        z = ss.zstd_mod()
+        return z.compress(b, options={z.CompressionParameter.content_size_flag: 0} if unknown else None)
+
+    def outer(self, packed, pad=None): return fz.sarc([(b'model.zs', packed), (b'padding', b'\1' * (len(self.inner) if pad is None else pad))])
+
+    def scan(self, d):
+        out = []; ss.scan_blob(d, '/models.pack', out); return out
+
+    def file(self, d):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'models.pack'; p.write_bytes(d)
+            return ss.scan_file((str(p), 'models.pack'))
+
+    def test_found_through_the_file_scan(self):
+        for unknown in (False, True):   # a frame with and without its size
+            d = self.outer(self.pack(self.inner, unknown)); self.assertNotIn(b'BNSH' + bytes(4), d)
+            _, shaders, _, extra = self.file(d)
+            self.assertFalse(extra); self.assertEqual({s[1] for s in shaders.values()}, {'vs', 'ps'})
+            self.assertTrue(all('/models.pack/model.zs/shader.bnsh' in s[0] for s in shaders.values()))
+
+    def test_off_reads_nothing(self):   # every other profile: as before
+        with mock.patch.object(ss, 'NESTED_ZSTD', False):
+            self.assertEqual(self.file(self.outer(self.pack(self.inner)))[1:], ({}, set(), {}))
+
+    def test_several_frames(self):
+        m = len(self.inner) // 2
+        self.assertEqual({s[1] for s in self.scan(self.outer(self.pack(self.inner[:m]) + self.pack(self.inner[m:])))}, {'vs', 'ps'})
+
+    def test_archives_below_a_decoded_member_are_not_overlap(self):
+        d = fz.sarc([(b'shader.bnsh', fz.bnsh()), (b'padding', bytes(32768))])
+        for _ in range(3): d = fz.sarc([(b'inner.sarc', d)])
+        for pack in (self.pack, yaz0): self.assertEqual({s[1] for s in self.scan(self.outer(pack(d), len(d) // 10))}, {'vs', 'ps'})
+
+    def test_a_decoded_sibling_gives_no_credit(self):
+        over = fanout(bytes(0x4000), n=17)
+        with self.assertRaisesRegex(SystemExit, r'members that overlap'):
+            self.scan(fz.sarc([(b'blob.zs', self.pack(bytes(len(over) * 4))), (b'overlap.sarc', over)]))
+
+    def test_expansion_is_bounded(self):
+        for unknown in (False, True):
+            with self.assertRaisesRegex(SystemExit, 'zstd archive members expand'): self.scan(fz.sarc([(b'bomb.zs', self.pack(bytes(1 << 20), unknown))]))
+        two = self.pack(bytes(512 << 10))
+        with self.assertRaisesRegex(SystemExit, 'zstd archive members expand'): self.scan(self.outer(two + two))
+        d = bytes(0x4000)
+        for _ in range(6): d = fanout(self.pack(d), pad=0x4000)
+        with mock.patch.object(ss, 'scan_blob', wraps=ss.scan_blob) as calls, self.assertRaisesRegex(SystemExit, 'more than 16 times the file'): ss.scan_blob(d, '/f', [])
+        self.assertLess(calls.call_count, 200)
+
+    def test_damaged_frames_are_reported(self):
+        p = self.pack(b'payload')
+        for bad in (p[:-1], p + b'junk', p + p[:-1], ss.ZSTD_MAGIC + b'\x00\x58\x07\x00\x00\xff\xff\xff\xff'):
+            with self.assertRaisesRegex(SystemExit, r'^\[RED\] .*invalid nested zstd frame'): self.scan(self.outer(bad))
+
+    def test_missing_dictionary_is_reported(self):
+        p = self.pack(b'payload'); p = p[:4] + bytes([p[4] | 1, 7]) + p[5:]
+        with mock.patch.object(ss, 'ZDICTS', {}), self.assertRaisesRegex(SystemExit, 'needs zstd dictionary 7'): self.scan(self.outer(p))
 
 
 class MemberNames(unittest.TestCase):

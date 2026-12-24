@@ -103,6 +103,7 @@ GAME = _game.load()   # the current game profile (DM_GAME, required): source gro
 # (Hades, Balatro, Super Mario Galaxy 1 and 2): the split stopped with a KeyError before reading a file, so those games did not build (issue #1388)
 GROUPS, NOTE = GAME.pairs('shader_groups', ''), GAME.get('shader_note')
 SEADPRIM = GAME.get('shader_seadprim', 'off') == 'on'   # 3DECKER-NX: sead's primitive drawer file (sead_prim_shaders) is read only for a profile that asks: Super Mario Odyssey has it too, and its shader table without the two would no longer match
+NESTED_ZSTD = GAME.get('shader_nested_zstd', 'off') == 'on'   # 3DECKER-NX: zstd members of a SARC are read (scan_blob, nested_zstd) only for a profile that asks: another game's table, made without them, would no longer match
 KEY_SKIP = tuple(int(x, 0) for x in GAME.get('shader_key_skip', '0+0').split('+'))   # control bytes the keys hash as zeros (key_ctl); dm/games/game.py checks the form
 # The sources are what the game files hold, with no profile switch: GLSLC outputs in main (glslc_shaders), the outputs the game compiles at run time when a capture is there (DM_GLSLC_CAPTURE,
 # hle_glslc.c), the shader code archives of Unreal paks once decoded on the Mac (uepak.py, DM_OODLE_JOB, hle_oodle.c), the NSP script deciding from the files which of these two to make; and shaders the
@@ -3940,6 +3941,14 @@ def unzs(path):
     did, limit = zs_dict_id(d), max(GZIP_FLOOR, NEST * len(d))
     return unzs_dict(d, did, path, limit) if did else zstd_bounded(d, limit, path)
 
+def nested_zstd(d, label, limit):
+    """3DECKER-NX: a zstd member of an archive (one frame or several, with a dictionary of ZDICTS when it names one), decoded to at most limit bytes. Super Mario Maker 2's
+    Pack/*.pack are SARCs of zstd files that are SARCs with a .bfsha again: 3,920 of its 10,561 shaders are only there. From seedds/nxnative #1764 (MIT), over zstd_bounded"""
+    try: b = unzs_dict(d, did, label, limit) if (did := zs_dict_id(d)) else zstd_bounded(d, limit, None)
+    except (zstd_mod().ZstdError, ValueError) as e: red(f'{label}: invalid nested zstd frame ({e})')
+    if len(b) > limit: red(f'{label}: the zstd archive members expand to more than {NEST} times the file')
+    return b
+
 def frame_size(f):
     """The uncompressed size a zstd or LZ4 frame header records, None when it records none"""
     if f[:4] == LZ4_FRAME_MAGIC:   # FLG, BD, then the 8-byte content size when FLG bit 3 is set
@@ -4198,6 +4207,14 @@ NEST = 16   # archives in archives scan_blob opens (SARC, PlatinumGames' DAT): r
             # each counted by what it takes up in its archive, and left[1], what its Yaz0 members expand to. Counting a Yaz0 member by what it expands to in the first budget paid twice
             # for the same bytes, once for the member and once for its members (GitHub issue #640: Mario Kart 8 Deluxe's UI/<lang>/race.sarc, 204 KB, holds one layout archive
             # that expands 9 times, which then added up to 18 times the file)
+class _Sub(list):
+    """3DECKER-NX: the budgets below one decoded archive member: its own for what its archives' members add up to (left[0]), the file's for what decoding adds (left[1])"""
+    def __init__(self, up, n): super().__init__([n]); self.up = up
+    def __getitem__(self, i): return self.up[1] if i == 1 else super().__getitem__(i)
+    def __setitem__(self, i, v):
+        if i == 1: self.up[1] = v
+        else: super().__setitem__(i, v)
+
 def scan_blob(d, label, out, depth=0, left=None):
     if depth > NEST: red(f'{label}: archives nested more than {NEST} deep')
     had = len(out)   # the shaders found before this blob: bigant_shaders reads it only when no reader below found one in it (the standalone SLCT scan included)
@@ -4223,10 +4240,15 @@ def scan_blob(d, label, out, depth=0, left=None):
             left[1] -= int.from_bytes(d[4:8], 'big')
             if left[1] < 0: red(f'{label}: the Yaz0 archive members expand to more than {NEST} times the file')
         d = yaz0(d, label)
+    elif NESTED_ZSTD and left is not None and d[:4] == ZSTD_MAGIC:   # 3DECKER-NX: a zstd member (a zstd file itself comes here decoded)
+        d = nested_zstd(d, label, left[1]); left[1] -= len(d)
     if left is None: left = [NEST * len(d)] * 2   # the file itself: what its archives' members may add up to, and what their Yaz0 may expand to
     else:
         left[0] -= stored
         if left[0] < 0: red(f'{label}: the archive members add up to more than {NEST} times the file (members that overlap)')
+        # 3DECKER-NX: what a decoded member's own archives hold is counted against that member, not against the file: Super Mario Maker 2's Pack/Layout*.pack hold archives in
+        # Yaz0 archives, and each level counted again passed the file's budget with no overlap. left[1], what decoding may add, stays the file's (a cell shared by reference)
+        if NESTED_ZSTD and len(d) != stored: left = _Sub(left, (NEST - depth) * len(d))
     if d[:4] == b'SARC':
         for nm, m in sarc_members(d, label): scan_blob(m, f'{label}/{nm}', out, depth + 1, left)
         return
@@ -4886,7 +4908,7 @@ def scan_whole(path, rel, head, found, trees):   # scan_file_in for a file no ar
         try: pairs = unity_shaders(d, '/' + rel, found, trees if not TREES else dict(TREES))
         except unityfs.NoTree: return rel, {}, set(), 'defer'
         return rel, uniq_keys(found), var_pairs(found) | {(a, b, 'prog') for a, b in pairs}, trees
-    elif b'BNSH\0\0\0\0' not in d and b'BAHS' not in d and d[:4] != b'MSHD' and d[:4] != b'NDSR' and d[:4] != b'NARC' and d[:4] != b'NDVE' and not (d[:4] == b'SARC' and b'Yaz0' in d) and b'\x91\x68\x86\x19' not in d and MGFX not in d and NEEDLE not in d and d[:8] not in PACX4_ROOTS and d[:8] != SUMO_MUX and SUMO_NX not in d and NVNSH not in d and not (CTL_MAGIC in d and GFX_MAGIC in d): return rel, {}, set(), {}   # a SARC may hold Yaz0 members, a NARC packed ones (cra.undo). PEANUTS(upstream-candidate): loose control sections with code areas (Big Ant's shader blob, bigant_shaders)
+    elif b'BNSH\0\0\0\0' not in d and b'BAHS' not in d and d[:4] != b'MSHD' and d[:4] != b'NDSR' and d[:4] != b'NARC' and d[:4] != b'NDVE' and not (d[:4] == b'SARC' and (b'Yaz0' in d or NESTED_ZSTD and ZSTD_MAGIC in d)) and b'\x91\x68\x86\x19' not in d and MGFX not in d and NEEDLE not in d and d[:8] not in PACX4_ROOTS and d[:8] != SUMO_MUX and SUMO_NX not in d and NVNSH not in d and not (CTL_MAGIC in d and GFX_MAGIC in d): return rel, {}, set(), {}   # a SARC may hold Yaz0 members, a NARC packed ones (cra.undo). PEANUTS(upstream-candidate): loose control sections with code areas (Big Ant's shader blob, bigant_shaders)
     else:
         scan_blob(d, '/' + rel, found)
         # whole GLSLC outputs in a file no other reader takes (FINAL FANTASY TACTICS - The Ivalice Chronicles: its engine's technique files, resources_nx/…/shader/*.tec, 261 outputs beside
