@@ -2373,6 +2373,25 @@
    ]
   },
   {
+   "id": "1.7.3-pragmata-geometria",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0400C76024710000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego dejaba sin dibujar cerca de la mitad de los objetos de la escena. Ahora la tarjeta gráfica recibe los datos de esos objetos. Todavía no se ha probado en un teléfono, así que no sabemos si la imagen ya sale completa.",
+    "pt": "O jogo deixava de desenhar cerca de metade dos objetos da cena. Agora a placa gráfica recebe os dados desses objetos. Ainda não foi testado em um telefone, então não sabemos se a imagem já aparece completa.",
+    "en": "The game left about half of the scene's objects undrawn. The graphics chip now gets the data of those objects. Not tried on a phone yet, so we do not know whether the picture is complete."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.7.3-persona-3-reload-espacio-direcciones",
    "version": "1.7.3",
    "date": "-",

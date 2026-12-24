@@ -668,6 +668,7 @@ DM_VK_GW_HOSTWRITE	developer	Diagnostics			text			both
 DM_VK_GW_HOSTWRITE_LOG	developer	Diagnostics			text			both							
 DM_VK_GW_SORT_KEEP	developer	Graphics			text			both							
 DM_VK_HALF_BCAST	developer	Graphics			text		1 (task and mesh shaders) with Turnip, 0 with other drivers	both							
+DM_VK_HANG_DISP	developer	Diagnostics			text			both							
 DM_VK_HANG_EXIT	developer	Graphics			text			both							
 DM_VK_HANG_S	developer	Graphics			text			both							
 DM_VK_HOLD_COMPUTE_DEVICE	developer	Memory			text		1	both							
@@ -1015,6 +1016,7 @@ DM_VK_VEGETATION	advanced	Graphics	Full vegetation		toggle			game		Game settings
 DM_VK_VIEW_LEARN	developer	Graphics			text			both							
 DM_VK_VIN_DYN	developer	Graphics			text		On where the device has it; off with Qualcomm's driver before 512.800	both							
 DM_VK_VIN_SKIP	developer	Graphics			text			both							
+DM_VK_VWIN	developer	Graphics			text			both							
 DM_VK_WARP_SHARED	developer	Graphics			text			both							
 DM_VK_WB_FOLLOW	developer	Graphics			text			both							
 DM_VK_WORKER	developer	Graphics			text			both							

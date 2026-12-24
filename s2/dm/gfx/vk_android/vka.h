@@ -151,6 +151,7 @@ typedef struct {
     uint32_t guest_type, local_type, upload_type;   // guest RAM (DEVICE_LOCAL|HOST_VISIBLE|HOST_COHERENT|HOST_CACHED, or the nearest), images, upload arenas
     VkSemaphore tl;                                 // the timeline: value n = submission n has completed
     pthread_mutex_t qmu;                            // the queue is shared by the submit and present threads
+    int sparse_buf;                                 // sparse buffers can be bound (vka_mem.c, windows over a virtual pool): binding on the queue, buffer residency
     int sparse_res;                                 // sparse residency images can be made (vka_sparse.c): binding on the queue, 2D residency, standard block shape, strict non-resident reads
     uint64_t tl_queued;                             // the highest timeline value a vkQueueSubmit so far signals (under qmu): what a later submission on the queue may wait for
     int tl_host;                                    // the GPU signals no timeline: submissions get fences and the host signals their values (vka_dev.c "Host-signalled timelines")
@@ -283,6 +284,9 @@ uint64_t vka_tex_mem_nolock(int *n);
 
 // Sparse residency images (vka_sparse.c): memory only behind the 64 KB tiles a sparse pool's texture has mapped
 typedef struct vks_img vks_img;
+int vks_timeline(void);                             // the sparse timeline exists (made on the first call)
+int vks_buf_bind(VkBuffer buf, VkDeviceSize at, VkDeviceSize n, VkDeviceMemory mem, VkDeviceSize moff);   // a bind of a sparse buffer (mem NULL: unbound), before the next submission
+void vks_buf_forget(VkBuffer buf);                  // its binds not handed to the queue yet are dropped (before its destruction)
 int vks_on(void);                                   // the device can (V.sparse_res) and DM_VK_SPARSE_RES is not 0
 int vks_va_take(uint64_t bytes);                    // sparse address space for an image of that virtual size: 1 = taken
 void vks_va_give(uint64_t bytes);
@@ -303,6 +307,14 @@ uint64_t vks_bytes_nolock(void);
 int vka_addr(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off, VkDeviceAddress *bda);   // 1 = [addr, addr + len) lies in one placed segment
 int vka_mem_release(uintptr_t lo, uintptr_t hi);    // the host gives [lo, hi) back: segments there are given back first; 0 = the host releases the range itself
 uint64_t vka_buffer_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical);   // GPU buffers only, through sparse mappings
+// The same for an operand that must be one range: physical memory in several pieces is shown through a sparse buffer (vka_mem.c "GPU buffers in a virtual pool"). *whole: 0 = mapped
+// bytes past the ones returned are missing. soft: len is a guess at how far the operand goes; pages of it the GPU has no memory for are no failure
+uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int soft, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical, int *whole);
+extern _Atomic uintptr_t nvn_vp_lo, nvn_vp_hi;      // hle_nvn.c: every virtual pool's reserved range lies between them (lo > hi: the game has none)
+static inline int vka_vp_maybe(uint64_t a) { return a >= atomic_load_explicit(&nvn_vp_lo, memory_order_relaxed) && a < atomic_load_explicit(&nvn_vp_hi, memory_order_relaxed); }
+uint64_t vka_map_gen(void);                         // changes with the placed segments and with the virtual pools' mappings: a translated address holds while it stands
+void vka_buffer_written(uint64_t addr, uint64_t n);  // the GPU writes there, a virtual pool's range: the textures over the physical bytes are told
+int vka_vp_read(uint64_t addr, void *out, uint64_t n);   // guest bytes as the CPU sees them, virtual pool addresses included; 0 = not all readable
 static inline int vka_indirect_range(uint64_t addr, uint64_t size, VkBuffer *b, VkDeviceSize *o) {
     return size && vka_buffer_run(addr, size, b, o, NULL) == size;
 }
