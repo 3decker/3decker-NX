@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	arreglado
+tier	todas
+reports	-
+es	Mario Kart Arcade GP y GP 2 (USA) en GameCube / Wii: ya no se detienen en el error de la cámara, hay un botón para la moneda, y los controles son A acelerar y aceptar, B frenar, X, Y o Z objeto.
+pt	Mario Kart Arcade GP e GP 2 (USA) em GameCube / Wii: não param mais no erro da câmera, há um botão para a moeda, e os controles são A acelerar e aceitar, B frear, X, Y ou Z item.
+en	Mario Kart Arcade GP and GP 2 (USA) in GameCube / Wii: they no longer stop at the camera error, there is a coin button, and the controls are A gas and accept, B brake, X, Y or Z item.
+source	GcGameFixes, EmuMenus.Coin, gclib MarioKartGP.cpp

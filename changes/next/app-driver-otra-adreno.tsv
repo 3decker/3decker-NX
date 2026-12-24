@@ -4,7 +4,7 @@ kind	arreglo
 status	en prueba
 tier	todas
 reports	539
-es	La lista de drivers avisa cuando uno es para otra familia de Adreno, por ejemplo uno de Adreno 7xx en un teléfono con Adreno 6xx. Puedes usarlo igual.
-pt	A lista de drivers avisa quando um é para outra família de Adreno, por exemplo um de Adreno 7xx em um celular com Adreno 6xx. Você ainda pode usá-lo.
-en	The driver lists say when one is for another Adreno family, for example an Adreno 7xx one on an Adreno 6xx phone. You can still use it.
-source	DriverGpu.familyLine, DriverMatch.families
+es	Si un driver es para otra familia de Adreno, por ejemplo Adreno 7xx en un teléfono con Adreno 6xx, la app avisa y solo lo usa si eliges Ignorar. Tu reporte lo dirá.
+pt	Se um driver é para outra família de Adreno, por exemplo Adreno 7xx em um celular com Adreno 6xx, o app avisa e só o usa se você escolher Ignorar. O seu relatório vai dizer isso.
+en	When a driver is for another Adreno family, for example Adreno 7xx on an Adreno 6xx phone, the app warns you and uses it only if you choose Ignore. Your report will say so.
+source	DriverGpu.familyLine, GpuDriver.asksFamily, DriverMatch.families
