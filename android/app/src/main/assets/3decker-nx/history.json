@@ -2680,6 +2680,25 @@
    ]
   },
   {
+   "id": "1.8.0-pragmata-menos-pixeles",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0400C76024710000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En las opciones avanzadas hay dos maneras nuevas de dar menos trabajo a la tarjeta gráfica, las dos apagadas: dibujar la escena a un tamaño menor, con valores intermedios o dejando que el juego lo elija, y calcular la luz una vez por cada grupo de 2 o 4 puntos. La imagen queda más suave o con bordes menos finos. También se puede pedir que la preparación empiece por lo más rápido. Todavía no se han probado en un teléfono.",
+    "pt": "Nas opções avançadas há duas maneiras novas de dar menos trabalho à placa gráfica, as duas desligadas: desenhar a cena em um tamanho menor, com valores intermediários ou deixando o jogo escolher, e calcular a luz uma vez para cada grupo de 2 ou 4 pontos. A imagem fica mais suave ou com bordas menos finas. Também dá para pedir que a preparação comece pelo mais rápido. Ainda não foram testadas em um telefone.",
+    "en": "The advanced options have two new ways to give the graphics chip less work, both off: drawing the scene at a smaller size, with in-between values or letting the game choose, and calculating the light once for each group of 2 or 4 dots. The picture gets softer or its edges less fine. Preparing can also be asked to start with what is quickest. Not tried on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.8.0-pragmata-lecturas-memoria",
    "version": "1.8.0",
    "date": "-",

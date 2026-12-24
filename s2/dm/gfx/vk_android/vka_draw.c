@@ -2469,7 +2469,7 @@ static uint32_t *read_indices(uint64_t addr, int itype, uint32_t count) {
 // The dynamic state the command buffer holds: each draw sets only what changed (the draw path set some 25 states a draw). Valid from the first draw of a submission until
 // something else binds a graphics pipeline with static state (the masked stencil clear: vka_dyn_invalidate) or the submission ends; every graphics pipeline of the draws has
 // the same dynamic states (vka_pso.c), so binding one keeps them, except a mesh pipeline, which has no topology or primitive restart (vka_draw resets DY.topo / DY.pr after one)
-static struct { int valid; VkPipeline pipe; VkViewport vp; VkRect2D sc; uint32_t cull, ff, topo, dt, dw, dc, dbt, stt, dbe, rd, pr, sop[8], smask[6]; float db[3], bc[4], dbb[2]; } DY;
+static struct { int valid; VkPipeline pipe; VkViewport vp; VkRect2D sc; uint32_t cull, ff, topo, dt, dw, dc, dbt, stt, dbe, rd, pr, rate, sop[8], smask[6]; float db[3], bc[4], dbb[2]; } DY;
 #define DY_SET(f, val, call) do { if (!DY.valid || !g_dyn_filter || memcmp(&DY.f, &(val), sizeof DY.f)) { memcpy(&DY.f, &(val), sizeof DY.f); call; } } while (0)
 #define DY_SET1(f, val, call) do { uint32_t v_ = (val); if (!DY.valid || !g_dyn_filter || DY.f != v_) { DY.f = v_; call; } } while (0)
 // The index buffer the command buffer holds: bound again only when it changes (DM_VK_VB_FILTER), forgotten with the dynamic state
@@ -2484,6 +2484,25 @@ static void inst_reset(void);
 static void ds_forget(void) {
     DY.dt = DY.dw = DY.dc = DY.dbt = DY.stt = 0xffffffffu;
     memset(DY.sop, 0xff, sizeof DY.sop); memset(DY.smask, 0xff, sizeof DY.smask);
+}
+// DM_VK_COARSE (restart, 0; VK_KHR_fragment_shading_rate): the draws of chosen pixel shaders run them once for 2x1 (1) or 2x2 (2) pixels, whose centre is their position; depth, stencil and
+// coverage stay a pixel's own. Only for a shader whose neighbours give nearly the same colour: PRAGMATA's lighting pass, one triangle over the picture. Its tile materials look up the
+// triangle at their own pixel, so a coarse one at an edge would shade its neighbour's: not in the list. DM_VK_COARSE_PS=<key,key...> (restart) is another list, for trying
+static uint32_t coarse_of(const vka_shader *s) {
+    static uint64_t key[16]; static int n = -1;
+    if (n < 0) {
+        const char *e = getenv("DM_VK_COARSE_PS"); n = 0;
+        if (!e || !*e) { if ((uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull) key[n++] = 0x10e0a286118d384eull; }
+        else while (n < 16) { char *end; uint64_t k = strtoull(e, &end, 16); if (end == e) break; key[n++] = k; if (*end != ',') break; e = end + 1; }
+    }
+    if (s) for (int i = 0; i < n; i++) if (s->key == key[i]) return (uint32_t)V.coarse;
+    return 0;
+}
+static void coarse_set(uint32_t r) {
+    static const VkFragmentShadingRateCombinerOpKHR keep[2] = {VK_FRAGMENT_SHADING_RATE_COMBINER_OP_KEEP_KHR, VK_FRAGMENT_SHADING_RATE_COMBINER_OP_KEEP_KHR};
+    VkExtent2D e = {r ? 2 : 1, r == 2 ? 2 : 1};
+    static int told; if (r && !told) { told = 1; VLOG("coarse pixel shading: drawn at %ux%u (DM_VK_COARSE)", e.width, e.height); }
+    vk.vkCmdSetFragmentShadingRateKHR(g_cb, &e, keep);
 }
 void vka_dyn_invalidate(void) { DY.valid = 0; VB.valid = 0; VBC.valid = 0; IB.valid = 0; g_pd[0].n = g_pd[1].n = 0; inst_reset(); }
 #define PT(i) do { if (g_prof) { uint64_t t_ = cntvct(); if ((i) > 0 && g_pt_ph == (i) - 1) g_pt[(i) > 0 ? (i) - 1 : 0] += t_ - g_pt_last; g_pt_last = t_; g_pt_ph = (i); } } while (0)
@@ -3604,6 +3623,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
           VLOGQ(dev, "depth bounds (%g, %g) asked for, but the device has no depthBounds feature: the bounds are ignored", d->dbnd.lo, d->dbnd.hi);
       DY_SET1(dbt, (uint32_t)(kind != DBND_OFF), vk.vkCmdSetDepthBoundsTestEnable(g_cb, DY.dbt));
       if (kind != DBND_OFF) DY_SET(dbb, bb, vk.vkCmdSetDepthBounds(g_cb, bb[0], bb[1])); }
+    if (V.coarse) DY_SET1(rate, coarse_of(sh[1]), coarse_set(DY.rate));
     DY_SET1(stt, (uint32_t)(hs && d->ds.st), vk.vkCmdSetStencilTestEnable(g_cb, DY.stt));
     #define SOP(x) ((x) >= 1 && (x) <= 8 ? (VkStencilOp)((x) - 1) : VK_STENCIL_OP_KEEP)
     #define SCMP(x) ((x) >= 1 && (x) <= 8 ? (VkCompareOp)((x) - 1) : VK_COMPARE_OP_ALWAYS)

@@ -154,6 +154,13 @@ static void test_priority(void) {
     CHECK(vka_pw_score(UINT32_MAX, UINT32_MAX) > UINT32_MAX, "large scores do not wrap");
 }
 
+static void test_cheap_order(void) {   // DM_VK_PREWARM_CHEAP
+    vka_pw_pick p[5] = {{vka_pw_cheap_score(60000, 3), 10, 0, 2}, {vka_pw_cheap_score(0, 0), 11, 1, 2}, {vka_pw_cheap_score(40, 9), 12, 2, 1}, {vka_pw_cheap_score(900, 1), 13, 3, 0}, {vka_pw_cheap_score(40, 1), 14, 4, 1}};
+    size_t order[5]; uint32_t mesh;
+    vka_pw_order_cheap(p, 5, order, &mesh);
+    CHECK(mesh == 1 && order[0] == 13 && order[1] == 12 && order[2] == 14 && order[3] == 11 && order[4] == 10, "native mesh, then the quickest builds, an unknown one before a long one");
+}
+
 static void test_saver_priority(void) {
     uint64_t sessions = vka_pw_min_sessions(177, 12);
     CHECK(sessions == 21, "the relative session threshold rounds down");
@@ -178,7 +185,7 @@ static void test_saver_priority(void) {
 }
 
 int main(void) {
-    test_priority(); test_saver_priority(); test_records(); test_compute_images(); test_file(); test_seeds();
+    test_priority(); test_cheap_order(); test_saver_priority(); test_records(); test_compute_images(); test_file(); test_seeds();
     if (g_fail) { printf("t_android_pwlist: %d failures\n", g_fail); return 1; }
     printf("t_android_pwlist: ok\n");
     return 0;
