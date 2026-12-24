@@ -1080,6 +1080,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 - `[RED] bind handle count 119` or `[RED] bind handle count 121` flooded across frames, with the game's texture/image binds dropped. → [Command-buffer handle binds over 32 handles](../reference/rendering.md#command-buffer-handle-binds-over-32-handles)
 - the first Episode IV corridor is nearly white with bright patches of color. The log shows `65536 workgroups, limit 65535` on two BC6H uploads. → [Large texture uploads leave the scene lit in rainbow colors on Android](../reference/rendering.md#large-texture-uploads-leave-the-scene-lit-in-rainbow-colors-on-android)
 - a black screen while the game runs underneath, and `[RED] vk: vkCreateSwapchainKHR 1080x1920 format 37: -1000072003` at every present. → [A swapchain the GPU driver refuses (Android)](../reference/rendering.md#a-swapchain-the-gpu-driver-refuses-android)
+- (Android) white or bright blocks on sunlit ground and walls that flicker as the camera moves, on a grid of 16x4 pixels, with a Turnip driver on an Adreno 735 or 750 (Snapdragon 8 Gen 3, 7+ Gen 3). `DM_VK_UBWC=0` draws it right. → [White blocks from compressed RGBA8_UINT targets on Adreno 735 and 750 with Turnip (Android)](../reference/rendering.md#white-blocks-from-compressed-rgba8_uint-targets-on-adreno-735-and-750-with-turnip-android)
 
 ## Shaders
 

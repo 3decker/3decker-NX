@@ -42,6 +42,16 @@ int main(void) {
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .a8xx = 1}, r, 16);
     CHECK(!val(r, n, "DM_VK_KGSL_PRIO"), "Qualcomm, Adreno 8xx: no context priority");
 
+    // Turnip on an Adreno 735 or 750: R8G8B8A8_UINT images without UBWC; no other GPU, no other driver
+    CHECK(vka_rgba8ui_ubwc_bad(18, "Turnip Adreno (TM) 750") && vka_rgba8ui_ubwc_bad(18, "Turnip Adreno (TM) 735"), "Turnip, Adreno 735 and 750");
+    CHECK(!vka_rgba8ui_ubwc_bad(8, "Adreno (TM) 750"), "Qualcomm's driver on the 750");
+    CHECK(!vka_rgba8ui_ubwc_bad(18, "Turnip Adreno (TM) 650") && !vka_rgba8ui_ubwc_bad(18, "Turnip Adreno (TM) 730") && !vka_rgba8ui_ubwc_bad(18, "Turnip Adreno (TM) 740") &&
+          !vka_rgba8ui_ubwc_bad(18, "Turnip Adreno (TM) 830"), "Turnip on other Adreno GPUs");
+    n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP}, r, 16); CHECK(!val(r, n, "DM_VK_RGBA8UI_PLAIN"), "Turnip on another Adreno: as the driver makes them");
+    n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP, .rgba8ui_ubwc_bad = 1}, r, 16);
+    CHECK((v = val(r, n, "DM_VK_RGBA8UI_PLAIN")) && !strcmp(v, "1") && n == 11, "Turnip on an Adreno 735 or 750: R8G8B8A8_UINT images without UBWC, got %d rules", n);
+    CHECK(!val(r, vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .rgba8ui_ubwc_bad = 1}, r, 16), "DM_VK_RGBA8UI_PLAIN"), "Qualcomm's driver: no such rule");
+
     // Qualcomm's driver (512.800 or later), mesh draws through compute, profile with every key
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .mesh_ext = 1, .memu = 1, .vin_dyn_ext = 1, .prof_one_lane = 2, .prof_prepass_cut = 3, .prof_push_desc_off = 1}, r, 16);   // PEANUTS: push_desc_qcom_old
     CHECK((v = val(r, n, "DM_VK_MESH")) && !strcmp(v, "0"), "Qualcomm: mesh extension off");

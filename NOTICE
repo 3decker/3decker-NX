@@ -85,6 +85,8 @@ A CPU wait gives parked GPU waits up only once the GPU is idle (s2/dm/gfx/vk_and
 Swap2-Native 8b931d2, pull request #46 (https://github.com/mamcjr/Swap2-Native), MIT, under the MIT notice preserved below
 The shader parts checkpoint kept while its replacement is written (dm/gfx/vk_android/vka_pso.c pc_write_parts, both graphics trees, its test):
 Peanuts Native df720221 by Filip722, GPL-3.0
+R8G8B8A8_UINT images without UBWC on Turnip with an Adreno 735 or 750 (dm/gfx/vk_android vka_auto.h, vka_tex.c, DM_VK_RGBA8UI_PLAIN, its test):
+tapionallanaire, Peanuts Native's open pull request #3854, GPL-3.0
 Known pipeline lists of four Switch 2 profiles (s2/dm/games/{0400486024DEC000,040074A01BF12000,0400C3F00006E000,0400E88025B1A000}/vk_known.tsv)
 and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 2.0.744 (https://github.com/AlpineBuilds/alpine-releases),
 GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors
