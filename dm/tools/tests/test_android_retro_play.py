@@ -57,6 +57,15 @@ class Screens(unittest.TestCase):
         close = int(re.search(r'awaitTermination\((\d+), TimeUnit\.SECONDS\)', play)[1]) * 1000
         self.assertGreater(int(re.search(r'WAIT_MS = ([\d_]+)', wait)[1].replace('_', '')), core + close)
 
+    def test_a_game_from_the_list_waits_too(self):
+        """A game tapped just after another was closed: every start goes through RetroEnding, which hands it to GbaRelaunch while the old process ends"""
+        start, end = read('main/' + PKG + '/OtherGames.java'), read('main/' + PKG + '/RetroEnding.java')
+        self.assertIn('a.startActivity(RetroEnding.through(a, i));', start)
+        self.assertEqual(start.count('startActivity('), 1)
+        self.assertIn('"dev.nxnative.android.GbaRelaunch"', end)
+        key = re.search(r'String SCREEN = "(\w+)"', read('gba/' + PKG + '/GbaRelaunch.java'))[1]
+        self.assertIn('putExtra("%s", N64.SCREEN)' % key, end)
+
     def test_a_state_not_offered_stays_for_a_while(self):
         s = read('gba/' + PKG + '/RetroPlay.java')
         self.assertIn('else { declined = i != null && !i.broken; ready = true; }', s[s.index('void started('):s.index('void stopped(')])

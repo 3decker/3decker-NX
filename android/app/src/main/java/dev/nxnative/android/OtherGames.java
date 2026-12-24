@@ -352,7 +352,7 @@ final class OtherGames {
             i.addFlags(flags);
             i.putExtra("tdx_name", g.name);   // the game's name for its pause menu's Report this game (EmuMenus, Cemu's patch); never sent with the path
             AllGamesPlay.starting(a.getApplicationContext(), g.console + ":" + g.path);   // when it was played, and for how long (All consoles)
-            a.startActivity(i);
+            a.startActivity(RetroEnding.through(a, i));
         } catch (RuntimeException e) {
             dev.peanuts.ui.Toasts.makeText(a, Lang.pick(a, "Could not start it", "No se pudo iniciar") + ": " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
