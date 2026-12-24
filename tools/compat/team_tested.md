@@ -17,4 +17,4 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 | Mario Party 10 | Wii U | Cemu | Main menu | 1.5.8 |
 | Super Mario 3D Land (.cia) | 3DS | Azahar | Starts from All consoles | 1.5.8 |
 | Paper Mario: The Thousand-Year Door, Princess Peach Showtime!, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario RPG | Switch | Turnip | 75 s each at 60 fps | 1.5.7 |
-
+| Super Mario Maker 2 | Switch | Balemuni Apex v2 (Turnip) | Prepared on the phone with update 3.0.3; plays at 60 fps, a run of 4 and a half minutes with no error | 1.7.2 |

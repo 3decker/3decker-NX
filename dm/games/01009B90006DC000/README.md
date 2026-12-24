@@ -1,6 +1,6 @@
 # Super Mario Maker 2 (`01009B90006DC000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar). The shader tables come from [NX Pocket](https://github.com/zkkzkk/nx-pocket) (9c80cb793, by zkkzkk), the memory and version rows from [nxnative](https://github.com/seedds/nxnative) (0e1eb3e63, by seedds); both MIT, Copyright (c) 2026 seedds. Runs described below are from those apps on a Mac; players' reports from this app decide when this mark goes.
+> **3decker-NX:** played in 3decker-NX at 60 fps on a Galaxy Z Fold 6 (Balemuni Apex v2, update 3.0.3): one run of 4 and a half minutes on 2026-12-23, no error. The shader tables come from [NX Pocket](https://github.com/zkkzkk/nx-pocket) (9c80cb793, by zkkzkk), the memory and version rows from [nxnative](https://github.com/seedds/nxnative) (0e1eb3e63, by seedds); both MIT, Copyright (c) 2026 seedds. Runs described below are from those apps on a Mac; players' reports from this app decide when this mark goes.
 
 ## Status
 
