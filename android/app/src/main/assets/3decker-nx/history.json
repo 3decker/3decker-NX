@@ -2349,6 +2349,25 @@
    "area": "app"
   },
   {
+   "id": "1.7.3-switch2-guardar-antes-de-cerrar",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al detener un juego de Switch 2, la app ahora le avisa para que termine de guardar, y espera hasta 15 segundos si lo necesita. Si vuelves a pulsar Detener, se cierra ya.",
+    "pt": "Ao parar um jogo de Switch 2, o app agora avisa para ele terminar de salvar e espera até 15 segundos se precisar. Se você tocar em Parar de novo, ele fecha já.",
+    "en": "When you stop a Switch 2 game, the app now tells it to finish saving and waits up to 15 seconds if needed. Press Stop again and it closes at once."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.3-stellar-blade-espacio-direcciones",
    "version": "1.7.3",
    "date": "-",

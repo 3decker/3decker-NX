@@ -1474,6 +1474,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     void end() {
         trackPlayTime(false);
         ExitWatch.stopped();   // first, as before: the launcher never takes this end for an unexpected one
+        if (!started) { endNow(); return; }
+        ExitRequest.then(this, this::endNow);   // the screen stays while a game that asked for it writes its save
+    }
+
+    private boolean ending;   // endProcess ran
+    private void endNow() {
+        if (isDestroyed()) { endProcess(); return; }   // the screen went while the game wrote its save: its task and Home are the player's already
         // The Thor's lower-screen cover goes now: onStop (which releases it) may not come before endProcess kills the process, and Android then started the
         // process again just to restore the cover's still-open task (an empty game process left running, a splash on the lower screen)
         ThorLowerScreen.release(this);
@@ -1496,6 +1503,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * for a frontend's game, whose end shows no Home to do it. Twice (end(), then its onDestroy) is harmless
      */
     private void endProcess() {
+        ending = true;
         ThorLowerScreen.release(this);   // (an end through onDestroy: the cover goes first, as at end())
         Companion.finish();
         ExitWatch.stopped();   // once per process: the player's end, not one to tell as unexpected
@@ -1571,7 +1579,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
         boolean ends = RunGuard.endsProcess(isFinishing(), isChangingConfigurations());
         super.onDestroy();
-        if (ends) endProcess();
+        if (!ends || ExitRequest.busy()) return;   // busy: a Stop waits for the game's save, and ends the process itself (endNow)
+        if (started && !ending) { ExitWatch.stopped(); ExitRequest.then(this, this::endProcess); }
+        else endProcess();
     }
 
     /** Play on another game while this one runs reaches this activity (singleTask, the same :game process): this game stays, and the user is told to stop it first */
