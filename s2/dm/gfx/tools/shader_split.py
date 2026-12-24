@@ -2690,6 +2690,13 @@ _OOZ = None   # native attempt for this serial split, including its resumed resu
 DECODER_RESTART_LIMIT = 3
 _decoder_restarts = 0
 _PROBE_DECODER = True
+_OODLE_ONLY = False   # main's decoder is known to be Oodle, not LZ5: hle_oodle.c dec_find takes LZ5 whenever main has it (set with _PROBE_DECODER)
+
+def oodle_stream(code):
+    """Whether Oodle can read these bytes as the start of a stream: its block header (third_party/ooz kraken.cpp: low nibble 0xC, bits 4 and 5 clear, then the decoder type under the
+    checksum bit; the types lzd_compressor and ooz know). Asking about other bytes can only be refused, and a refusal can cost the decoder: it is served before the SDK starts, and
+    Oodle code that calls into the SDK then aborts"""
+    return len(code) > 1 and code[0] & 0x3F == 0x0C and code[1] & 0x7F in (5, 6, 10, 11, 12)
 
 def possible_decoder(img):
     return (b'LZ5_decompress_safe\0' in img or b'OodleLZ_Decompress\0' in img or
@@ -3139,12 +3146,17 @@ def ue_inline_shaders(d, label, out, kind='other', offset=0, *, oodle_inline=Fal
         # game's decoder to interpret such short metadata as a stream.
         # None still rejects this row if a sibling proves the table.
         if not oodle_header and raw < 8 + 0x100 + NVN2_KEY_CTL: return None
+        # The same for a larger row that no Oodle can start on: integers that lie as a one-row table (256 -> 512 bytes) in a global shader cache whose code is in the shader
+        # libraries. The Adventures of Elliot's decoder aborted on a row of those sizes (#547; its first bytes are not in that log, the message below now has them). LZ5 streams have
+        # no such header, so only when main's decoder is Oodle
+        if _OODLE_ONLY and not oodle_stream(code): return None
         if sys.platform == 'android' and not (decoder_available or (_OOZ is not None and oodle_header)):
             red(f'{label}: possible compressed shader table at {offset + at:#x}, no recognized streaming decoder in main')
         try: data = oodle_supposed(code, raw)
         except DecoderServiceError as e:
             first, nl, rest = str(e).partition('\n')
-            raise DecoderServiceError(f'{first} ({label}, shader row at {offset + at:#x}){nl}{rest}') from e
+            # What tells a real stream from a lookalike, in the line a report carries: the first bytes, and whether a sibling had proved the table
+            raise DecoderServiceError(f'{first} ({label}, shader row at {offset + at:#x}, starts {bytes(code[:4]).hex(" ")}, {"unproven" if probe else "proven"} {kind} table){nl}{rest}') from e
         if data is None and required:
             red(f'{label}: decoder refused shader at {offset + at:#x} ({n} stored bytes, {raw} expected)')
         return data
@@ -5148,7 +5160,7 @@ def program_romfs(roots, mains):
 
 
 def split(require_complete):
-    global _PROBE_DECODER, _OOZ
+    global _PROBE_DECODER, _OODLE_ONLY, _OOZ
     romfs_l, main_l, pkg, mapout, factsout = sys.argv[1:6]
     pairsout = sys.argv[6] if len(sys.argv) > 6 else None
     psopairsout = sys.argv[7] if len(sys.argv) > 7 else None   # pso_pairs.tsv: supplemental BAHS program variations and legacy Unity pass-input covers
@@ -5172,6 +5184,7 @@ def split(require_complete):
         if not i and sys.platform == 'android':
             has_packages = dlc_v or len(romfs_v) > 1 or any(p.endswith(('.pak', '.utoc')) for p, _ in root_files)
             _PROBE_DECODER = bool(has_packages) and possible_decoder(img)
+            _OODLE_ONLY = _PROBE_DECODER and b'LZ5_decompress_safe\0' not in img
         stage('looking for shaders in the game\'s program')
         if not i:
             import unityfs
