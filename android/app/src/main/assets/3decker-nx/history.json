@@ -2705,6 +2705,25 @@
    ]
   },
   {
+   "id": "1.8.0-re-requiem-materiales",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0400A58024718000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya no deja fuera los sombreadores más grandes del juego; sin ellos podían faltar partes de la imagen. No tenemos el juego y falta probarlo en un teléfono.",
+    "pt": "Preparar não deixa mais de fora os shaders maiores do jogo; sem eles podiam faltar partes da imagem. Não temos o jogo e falta testar em um telefone.",
+    "en": "Prepare no longer leaves out the game's largest shaders; without them parts of the picture could be missing. We don't have the game, and it has not been tried on a phone."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.8.0-preparar-directo-sin-copias",
    "version": "1.8.0",
    "date": "-",

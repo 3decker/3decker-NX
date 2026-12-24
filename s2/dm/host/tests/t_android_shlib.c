@@ -423,7 +423,7 @@ static void test_real(void) {
         // set-0 ranges: compute the vertex range, task the tess control range, mesh the vertex range (dmsh_abi_vk.h)
         int lo = e->stage == DMSH_VK_STAGE_CS || e->stage == DMSH_VK_STAGE_MS ? 0 : e->stage == DMSH_VK_STAGE_TS ? DMSH_VK_STAGE_TCS * DMSH_VK_STAGE_BINDINGS : e->stage * DMSH_VK_STAGE_BINDINGS;
         for (int j = 0; j < k; j++) {
-            CHECK(res[j].binding >= lo && res[j].binding < lo + DMSH_VK_STAGE_BINDINGS, "%016llx: binding %u outside stage %u's range", (unsigned long long)e->key, res[j].binding, e->stage);
+            CHECK(res[j].binding >= lo && res[j].binding < lo + (e->stage == DMSH_VK_STAGE_FS ? 125 : DMSH_VK_STAGE_BINDINGS) /* vk_android_build.py PS_BINDINGS */, "%016llx: binding %u outside stage %u's range", (unsigned long long)e->key, res[j].binding, e->stage);
             CHECK(res[j].what != VKA_R_NULL || res[j].desc == 6 /* a uniform slot past what the state binds */, "%016llx binding %u reads nothing with every slot bound (desc %u)",
                   (unsigned long long)e->key, res[j].binding, res[j].desc);
             if (res[j].what == VKA_R_TEX) CHECK(res[j].desc == 1 || res[j].desc == 2 || res[j].desc == 0 || res[j].desc == 4, "texture result in descriptor type %u", res[j].desc);

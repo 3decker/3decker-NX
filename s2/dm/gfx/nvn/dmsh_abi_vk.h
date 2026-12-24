@@ -36,7 +36,8 @@
 #define DMSH_VK_SET_DRAW 0
 #define DMSH_VK_SET_POOL 1
 #define DMSH_VK_SETS 2
-// Set 0: stage s's resources have bindings s * DMSH_VK_STAGE_BINDINGS + n, n in the translator's order. Stages are numbered as NVN does: compute pipelines use stage 0's range
+// Set 0: stage s's resources have bindings s * DMSH_VK_STAGE_BINDINGS + n, n in the translator's order. Stages are numbered as NVN does: compute pipelines use stage 0's range.
+// A pixel shader with more goes on into the range after its own, which no stage has (vk_android_build.py PS_BINDINGS: 125 in all, up to VKA_MEMU_CTL_BINDING)
 #define DMSH_VK_STAGE_BINDINGS 64
 #define DMSH_VK_STAGE_VS 0
 #define DMSH_VK_STAGE_TCS 1              // NVN tess control (hull)
