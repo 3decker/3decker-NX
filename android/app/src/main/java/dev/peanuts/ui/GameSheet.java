@@ -1226,7 +1226,8 @@ public final class GameSheet {
 
     private void quiet(boolean building, boolean nupBase) {
         boolean unsupported = chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED && !fileGone();
-        boolean any = unsupported && !building && probing == null || nupBase || PackImportUi.offered(title);
+        boolean clear = title.base != null && BuildCleanPort.offered(a, title);   // 3DECKER-NX: public issue 28
+        boolean any = unsupported && !building && probing == null || nupBase || PackImportUi.offered(title) || clear;
         if (!any) return;
         section("More ways");
         if (unsupported && !building && probing == null && title.status != LibraryScanner.Status.READY) quietWay("Build anyway", "The game may not start, may crash or may draw parts wrongly. Asks "
@@ -1243,6 +1244,8 @@ public final class GameSheet {
                     v -> PackImportUi.offer(a, Library.now(), title, chosenUpdate), "pack-in");
             imp.setEnabled(!building && probing == null);
         }
+        if (clear) quietWay("Clear this build…", "Deletes everything this game's builds made, to start from the beginning. Asks first. Your saves and your own files stay.",
+                v -> BuildCleanPort.ask(a, titleId), "trash").setEnabled(!building);
     }
 
     /** A quiet button with its reason under it, as one focusable row */

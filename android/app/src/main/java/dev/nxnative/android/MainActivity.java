@@ -1658,7 +1658,7 @@ public final class MainActivity extends Activity {
         }, "nx-remove-plan").start();
     }
 
-    private static GameFiles.Folders gameFolders(android.content.Context c) {
+    static GameFiles.Folders gameFolders(android.content.Context c) {
         List<File> builds = new ArrayList<>();
         for (String d : dev.peanuts.PeanutsPrefs.buildDirs(c)) builds.add(new File(d));
         return new GameFiles.Folders(builds, dev.peanuts.PeanutsPrefs.roots(c));
@@ -1758,7 +1758,7 @@ public final class MainActivity extends Activity {
     }
 
     /** The list entry alone */
-    private void dropEntry(Game g) {
+    void dropEntry(Game g) {
         List<Game> list = Game.load(this);
         list.removeIf(x -> x.gameDir.equals(g.gameDir) && !GameList.otherProgram(x.titleId, g.titleId, g.gameDir));
         Game.save(this, list);

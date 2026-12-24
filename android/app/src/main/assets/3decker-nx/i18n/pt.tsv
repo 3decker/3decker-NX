@@ -5961,3 +5961,37 @@ If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V4
 Turnip v27.0.0-R4-patched (StevenMXZ)	Turnip v27.0.0-R4-patched (StevenMXZ)
 Two controllers in Handheld mode	Dois controles no modo Portátil
 With a second controller connected in Handheld mode, player 1 plays as in tabletop mode, each player with a controller of their own. Untested. Restart the game to apply.	Com um segundo controle conectado no modo Portátil, o jogador 1 joga como no modo semiportátil, cada jogador com o próprio controle. Não testado. Reinicie o jogo para aplicar.
+# Clear this build (public issue 28)
+Clear this build…	Limpar esta preparação…
+Clear this build	Limpar esta preparação
+Deletes everything this game's builds made, to start from the beginning. Asks first. Your saves and your own files stay.	Apaga tudo o que as preparações deste jogo fizeram, para começar do zero. Pergunta antes. Seus saves e seus próprios arquivos ficam.
+Clear the build of {}?	Limpar a preparação de {}?
+Clear {}	Limpar {}
+Looking at what this build left…	Procurando o que esta preparação deixou…
+There is nothing to clear for this game.	Não há nada para limpar deste jogo.
+This goes:	Será apagado:
+Prepared game (pack)	Jogo preparado (pack)
+Prepared game with mods	Jogo preparado com mods
+Working files	Arquivos de trabalho
+Unfinished import	Importação inacabada
+Game files made by the app	Arquivos do jogo feitos pelo app
+Game file made by the app (.nup)	Arquivo do jogo feito pelo app (.nup)
+The game's .nup goes too: you must add the game again from your own file, which stays.	O .nup do jogo também será apagado: você terá que adicionar o jogo de novo a partir do seu próprio arquivo, que fica.
+You must add the game again from your own file, which stays.	Você terá que adicionar o jogo de novo a partir do seu próprio arquivo, que fica.
+The game's .nup stays: the app can't tell that it made it, so it may be your own file.	O .nup do jogo fica: o app não consegue saber se foi ele que o fez, então pode ser um arquivo seu.
+The game's .nup stays: your original files were not all found, so it may be your only copy.	O .nup do jogo fica: nem todos os seus arquivos originais foram encontrados, então pode ser sua única cópia.
+The game's .nup stays: another game uses it, or it can't be removed safely.	O .nup do jogo fica: outro jogo o usa ou não dá para apagá-lo com segurança.
+Your saves, your original game files, updates, DLC, keys, settings, mods and cheats stay.	Ficam seus saves, seus arquivos originais do jogo, as atualizações, os DLC, as chaves, as configurações, os mods e as trapaças.
+This can't be undone. To play again, the game must be prepared from the beginning.	Não dá para desfazer. Para jogar de novo, é preciso preparar o jogo do zero.
+Clearing the build…	Limpando a preparação…
+Build cleared	Preparação limpa
+{} freed.	{} liberados.
+To play again, add the game from your own file and prepare it.	Para jogar de novo, adicione o jogo a partir do seu próprio arquivo e prepare-o.
+To play again, prepare the game from the beginning.	Para jogar de novo, prepare o jogo do zero.
+Not everything was cleared	Nem tudo foi apagado
+Tap Clear this build again to try once more.	Toque de novo em Limpar esta preparação para tentar mais uma vez.
+This game is being prepared now. Stop it first, then clear its build.	Este jogo está sendo preparado agora. Pare primeiro e depois limpe a preparação.
+This game waits in the queue. Remove it from the queue first, then clear it.	Este jogo está na fila. Tire-o da fila primeiro e depois limpe a preparação.
+A game is running. Close it first, then clear the build.	Há um jogo aberto. Feche-o primeiro e depois limpe a preparação.
+A game is being prepared now. Wait until it ends, then clear this one.	Um jogo está sendo preparado agora. Espere terminar e depois limpe este.
+A copy of this game's files is running. Wait until it ends, then clear the build.	Os arquivos deste jogo estão sendo copiados. Espere terminar e depois limpe a preparação.

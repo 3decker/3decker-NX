@@ -84,6 +84,18 @@ public final class BuildHistory {
         return null;
     }
 
+    /** 3DECKER-NX: whether a build of this game ran its import while a file of this time was written: the .nup at the import's own place is then the app's */
+    public synchronized boolean imported(String titleId, long time) {
+        for (Record r : records)
+            if (!r.mods && r.titleId.equalsIgnoreCase(titleId) && r.ms[IMPORT] > 0 && r.started > 0 && time >= r.started && time <= r.ended) return true;
+        return false;
+    }
+
+    /** 3DECKER-NX: a game's stopped builds leave the history (Clear this build); the finished ones stay for the times they measured */
+    public synchronized void forget(String titleId) {
+        if (records.removeIf(r -> r.stopped() && !r.mods && r.titleId.equalsIgnoreCase(titleId))) save();
+    }
+
     /** Whether the file could not be read in full when it was loaded (the builds that read were kept) */
     public synchronized boolean damaged() { return damaged; }
 

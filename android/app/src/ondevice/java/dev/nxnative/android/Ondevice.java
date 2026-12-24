@@ -143,6 +143,8 @@ public final class Ondevice {
     /** The progress card when it shows (MainActivity puts it into the game list: at its game's place, or first for a game not listed yet), else null */
     static View cardView() { return panel != null && panel.view.getVisibility() == View.VISIBLE ? panel.view : null; }
     /** The job's own Manage sheet (Forget, the deletes), from the game's ⋯ while its card is the progress card */
+    /** 3DECKER-NX: the card reads its job again (BuildCleanUi cleared a game's build, its job with it) */
+    static void reload(MainActivity a) { if (panel != null && panel.a == a) { panel.load(); panel.show(); } }
     static void manageJob(MainActivity a) { if (panel != null && panel.a == a) panel.manage(); }
     /** Whether the progress card shows this game (its dump and pack): its card in the list is then the progress card, one card per game */
     static boolean shows(Game g) {

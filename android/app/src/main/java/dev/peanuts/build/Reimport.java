@@ -113,6 +113,18 @@ public final class Reimport {
         return p;
     }
 
+    /**
+     * 3DECKER-NX: whether the .nup could be made again as it is, whatever was chosen on the game's page: its base, an update as new as its own and every DLC in it
+     * are found as the player's own files. inside: what Nup.open reads in it (empty: it could not be read, so no)
+     */
+    public static boolean canMakeAgain(File nup, List<Part> inside, List<Part> found) {
+        boolean base = false;
+        long had = -1, have = -1;
+        for (Part i : inside) { base |= i.kind == BASE; if (i.kind == UPDATE) had = Math.max(had, i.version); }
+        for (Part f : found) if (f.kind == UPDATE && f.file != null && f.file.isFile()) have = Math.max(have, f.version);
+        return base && have >= had && plan(nup, inside, found, null, FileChoice.ALL, null, Long.MAX_VALUE).missing == null;
+    }
+
     /** The question before anything is done: what is deleted, what is kept, what was found */
     public static String confirm(Plan p, String name) {
         return "This makes the .nup of " + name + " again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\n"

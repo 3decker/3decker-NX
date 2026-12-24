@@ -318,6 +318,22 @@ public final class BuildPipeline {
         return ok;
     }
 
+    /** 3DECKER-NX: Clear this build: the game's stopped builds leave the queue and the history */
+    public static void forget(Context ctx, String titleId) {
+        for (BuildQueue.Item it : queue(ctx).stopped()) if (it.titleId().equalsIgnoreCase(titleId)) queue(ctx).remove(it.id);
+        history(ctx).forget(titleId);
+        changed();
+    }
+
+    /** 3DECKER-NX: the app's copy of the job in a work folder (JobKeeper), whether it is there or not */
+    public static File jobCopy(Context ctx, File work) { return JobKeeper.copyOf(new File(ctx.getNoBackupFilesDir(), "build-jobs"), Upstream.jobFileOf(work)); }
+
+    /** 3DECKER-NX: the .nup an import of this game writes in a folder of its own under dir: &lt;Name&gt;/&lt;Name&gt;.nup (BuildService.stepImport) */
+    public static File importIn(File dir, String name, String titleId) { return new File(new File(dir, BuildRequest.fileName(name, titleId)), BuildRequest.fileName(name, titleId) + ".nup"); }
+
+    /** 3DECKER-NX: what a .nup holds (Upstream.nupParts), for Reimport.canMakeAgain; reads the file */
+    public static List<Reimport.Part> nupParts(File nup) { return Upstream.nupParts(nup); }
+
     /** Builds › History: Dismiss on a stopped build (and its stopped card in the queue, when it still has one) */
     public static void dismiss(Context ctx, BuildHistory.Record r) {
         if (r == null) return;
