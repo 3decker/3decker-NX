@@ -27,11 +27,7 @@ final class RetroPicture {
     static RetroLook look(Context c, String console) {
         File f = file(c, console);
         if (!f.isFile()) return RetroLook.usual();
-        try {
-            RetroLook l = RetroLook.parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
-            // Smooth is not one of the Game Boy's filters (sheet)
-            return l.filter == RetroLook.SMOOTH && OtherGames.GBA.equals(console) ? new RetroLook(l.screen, RetroLook.PLAIN, l.scale, l.colors) : l;
-        }
+        try { return RetroLook.parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)); }
         catch (IOException e) { Log.w(dev.peanuts.LogTags.APP, "picture settings not read: " + e); return RetroLook.usual(); }
     }
 
@@ -58,10 +54,9 @@ final class RetroPicture {
         box.under(Sheet.tabs(a, screens, Math.min(v[0], screens.length - 1), i -> { v[0] = i; save.run(); }));
         box.note(Lang.any(a, ds ? "Stretch uses the whole screen and changes the picture's shape." : "Stretch uses the whole screen and changes the picture's shape. Fill keeps the shape and cuts off the edges."));
         box.group(Sheet.heading(a, Lang.any(a, "Filter")));
-        boolean gb = !ds && !n64;   // Smooth doubles the edges of a Game Boy picture's large pixels (seen on a phone)
-        String[] filters = gb ? words(a, "Normal", "Sharp", "LCD", "CRT") : words(a, "Normal", "Sharp", "LCD", "CRT", "Smooth");
-        box.under(Sheet.tabs(a, filters, v[1] < filters.length ? v[1] : 0, i -> { v[1] = i; save.run(); }));
-        box.note(Lang.any(a, gb ? "Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines." : "Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines. Smooth rounds the edges."));
+        // LibretroDroid's upscaling filters (CUT) are left out: on a phone they doubled a Game Boy game's edges and drew over the space around the DS's screens
+        box.under(Sheet.tabs(a, words(a, "Normal", "Sharp", "LCD", "CRT"), v[1], i -> { v[1] = i; save.run(); }));
+        box.note(Lang.any(a, "Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines."));
         if (n64) {
             box.group(Sheet.heading(a, Lang.any(a, "Resolution")));
             box.under(Sheet.tabs(a, RetroLook.SCALES, v[2], i -> { v[2] = i; save.run(); }));

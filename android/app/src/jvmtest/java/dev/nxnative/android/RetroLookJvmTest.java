@@ -8,7 +8,7 @@ public final class RetroLookJvmTest {
         RetroLook u = RetroLook.usual();
         yes(u.screen == 0 && u.filter == 0 && u.scale == 0 && u.colors == 0, "usual");
         yes(RetroLook.parse(null).text().equals(u.text()) && RetroLook.parse("").text().equals(u.text()), "empty");
-        for (int s = 0; s < 3; s++) for (int f = 0; f < 5; f++) for (int r = 0; r < RetroLook.SCALES.length; r++) for (int c = 0; c < RetroLook.COLORS.length; c++) {
+        for (int s = 0; s < 3; s++) for (int f = 0; f < 4; f++) for (int r = 0; r < RetroLook.SCALES.length; r++) for (int c = 0; c < RetroLook.COLORS.length; c++) {
             RetroLook l = RetroLook.parse(new RetroLook(s, f, r, c).text());
             yes(l.screen == s && l.filter == f && l.scale == r && l.colors == c, "round trip");
         }
