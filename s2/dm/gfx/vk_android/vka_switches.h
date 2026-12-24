@@ -271,6 +271,7 @@
     X(DM_VK_KGSL_PRIO,           V.driver_id == VK_DRIVER_ID_MESA_TURNIP && (V.props.deviceID >> 24 == 0x44 || V.props.deviceID >> 24 == 8), restart, dev, "", 0, "=<0-15>: the kernel priority of the Vulkan driver's context where the driver names none; 1 the highest (default on Turnip with an Adreno 8xx), 0 the kernel's own choice (8)") \
     X(DM_VK_KIRBY_PROBE_SHOT,    0, live, draw, "", 1, "Kirby over-lit menu hunt: a probe screenshot request") \
     X(DM_VK_KIRBY_TILE_LIGHTS,   0, live, draw, "", 1, "Kirby over-lit menu hunt: tile-light experiment mode") \
+    X(DM_VK_LAST_LANE,           0, restart, shader, "", 0, "1: PRAGMATA's pixel shaders on Turnip read the last active lane of a half by lane, not by a shuffle (vka_spv_last_lane)") \
     X(DM_VK_LAYER,               1, restart, shader, "", 0, "0: no run-time shader layer: a shader the prepared library lacks is only noted ([shaders-missing],...") \
     X(DM_VK_LAYER_DIR,           VKS_AT_USE, restart, shader, "", 0, "=<folder>: the run-time shader layer's folder (requests in req/, the layer in...") \
     X(DM_VK_LAYER_DROP,          VKS_AT_USE, restart, shader, "", 0, "=<n>: a test of the shader layer: the prepared library is taken to lack the shaders whose key mod 1000 is...") \
@@ -433,7 +434,7 @@
     X(DM_VK_PUSH_DELTA,          0, live, draw, "", 0, "1: push descriptor updates write only the descriptors that changed since the last push of the same set; off...") \
     X(DM_VK_QS_TRACE,            VKS_AT_USE, restart, sync, "", 0, "=<n>: keeps the last n events of the GPU-wait scheduler and the submissions (each submission taken, park,...") \
     X(DM_VK_QUAD_IND,            1, live, sync, "", 0, "0: converts non-indexed indirect QUADS draws (nvnCommandBufferDrawArraysIndirect) on compute before the...") \
-    X(DM_VK_QUAD_SWAP,           VKS_AT_USE, restart, shader, "", 0, "0 / 1: pixel shaders' shuffles of lane ^ 1, 2 or 3 as quad swaps (vka_spv_quad_swap); 1 in PRAGMATA on Turnip") \
+    X(DM_VK_QUAD_SWAP,           0, restart, shader, "", 0, "0 / 1 / 2: pixel shaders' shuffles of lane ^ 1, 2 or 3 as quad swaps (1; wrong picture on Turnip) or relative shuffles (2)") \
     X(DM_VK_QUEUE_EXIT,          256, live, draw, "", 0, "PRAGMATA's culling queues: looks at an empty queue before a warp without work leaves; 0 as the game has it") \
     X(DM_VK_QUEUE_RESET,         0, live, draw, "", 0, "PRAGMATA's culling queues: 1 cleared before each dispatch, 2 their counts logged, 3 both, 0 neither") \
     X(DM_VK_RAM_BUDGET_MB,       0, live, mem, "", 0, "=<MiB>: override the RAM saver's process budget at the next texture limit update. 0 uses the level's default.") \

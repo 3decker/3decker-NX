@@ -3418,7 +3418,10 @@ NVN_NOPROTO(nvnDlssNetworkBuilderSetStorage, void, dlss_builder_t *b, void *mem,
 NVN_NOPROTO(nvnDlssNetworkBuilderGetStorageSize, size_t, const dlss_builder_t *b) { (void)b; return 0x1000; }   // the stand-in keeps its memory on the host's side; a page, for a game that allocates what it is told
 // The argument order is NGX's NGX_DLSS_GET_OPTIMAL_SETTINGS: optimal, largest and smallest input, sharpness (the game stores them so at main+0x1913cfc). One input size per method: no dynamic range
 NVN_NOPROTO(nvnDlssNetworkBuilderGetOptimalSettings, NVNboolean, const dlss_builder_t *b, int *ow, int *oh, int *maxw, int *maxh, int *minw, int *minh, float *sharp) {
-    int f = dlss_factor(b->method), w = dlss_ceil_div(b->w, f), h = dlss_ceil_div(b->h, f);
+    // DM_DLSS_FACTOR=<1 to 4> (restart): the output is this many times the input, whatever method the game picks; 3 for one that picks 2 draws the scene with 4/9 of the pixels
+    static int force = -1; if (force < 0) { const char *e = getenv("DM_DLSS_FACTOR"); int v = e ? atoi(e) : 0; force = v >= 1 && v <= 4 ? v : 0; }
+    int f = force ? force : dlss_factor(b->method), w = dlss_ceil_div(b->w, f), h = dlss_ceil_div(b->h, f);
+    static _Atomic int said; if (said < 4) { said++; LOGQ(nvn, "[nvn] DLSS input size asked for %dx%d, method %d: %dx%d%s", b->w, b->h, b->method, w, h, force ? " (DM_DLSS_FACTOR)" : ""); }
     if (ow) *ow = w;
     if (oh) *oh = h;
     if (maxw) *maxw = w;

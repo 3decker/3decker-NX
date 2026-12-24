@@ -161,8 +161,10 @@ int vka_memu_vs_feeds(vka_shader *vs, vka_shader *fs) {
 // arena's limit (a Hyrule Field batch of Ocarina of Time asked 128.5 MiB on Turnip): when the largest batch of a finished submission asked for more than the arena
 // at its limit, the next batches take half as many draws as that submission was made with, down to 8 (vka_memu_size.h vka_memu_cap_after), for the rest of the run
 // (upstream's phone: back at 128 after a few seconds, the same batches outgrew it again). DM_VK_MESH_EMU_BATCH=<n> (live) fixes it instead
+// PRAGMATA starts at 64: one batch of its first playable area asked for 131 MiB in every run on an Adreno 750 (128 is that device's limit), so a frame lost geometry before the halving
 static _Atomic int g_bcap = 128;
 int vka_memu_batch_cap(void) {
+    static _Atomic int once; if (!atomic_exchange(&once, 1) && (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull) atomic_store(&g_bcap, 64);
     int f = VKA_ENV("DM_VK_MESH_EMU_BATCH", 0);
     if (f > 0) return f < 128 ? f : 128;
     return atomic_load_explicit(&g_bcap, memory_order_relaxed);

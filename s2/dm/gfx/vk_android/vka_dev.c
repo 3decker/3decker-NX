@@ -249,6 +249,8 @@ static int init_once(void) {
     if (x_tba) dext[ndext++] = VK_EXT_TEXEL_BUFFER_ALIGNMENT_EXTENSION_NAME;
     int x_image64 = has_ext(de, nde, VK_EXT_SHADER_IMAGE_ATOMIC_INT64_EXTENSION_NAME);
     if (x_image64) dext[ndext++] = VK_EXT_SHADER_IMAGE_ATOMIC_INT64_EXTENSION_NAME;
+    V.read_lane = has_ext(de, nde, VK_EXT_SHADER_SUBGROUP_BALLOT_EXTENSION_NAME);   // OpSubgroupReadInvocationKHR (vka_shader.c last_lane)
+    if (V.read_lane) dext[ndext++] = VK_EXT_SHADER_SUBGROUP_BALLOT_EXTENSION_NAME;
     // VK_KHR_compute_shader_derivatives: the SPIR-V of the FSR 4.1 Lite passes (DM_VK_NDSR=5, vka_draw.c ndsr_fsr4) takes derivatives in compute workgroups
     int x_cderiv = has_ext(de, nde, VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME);
     if (x_cderiv) dext[ndext++] = VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME;
