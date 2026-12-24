@@ -593,6 +593,11 @@ class Launcher(unittest.TestCase):
         self.assertEqual(self.java('absent', d, split), 'none', 'a key the profile does not have')
         split.write_text(rows('00000000000000aa', '00000000000000bb', '00000000000000cc'), encoding='utf-8', newline='')
         self.assertEqual(self.java('absent', d, split), 'none', 'nothing lacking: the byte comparison decides')
+        # 3DECKER-NX (#750): Xenoblade Chronicles 2 as shipped, from a dump without its first add-on; without a shader of the game itself too, it is refused
+        prof = REPO / 'dm/games/0100E95004038000'; rows = (prof / 'shader_map.tsv').read_text(encoding='utf-8').splitlines(keepends=True)
+        own = [r for r in rows if '\t/aoc/' not in r]; split.write_text(''.join(own), encoding='utf-8', newline='')
+        self.assertEqual(self.java('absent', prof, split).split(','), sorted(r.split('\t')[3] for r in rows if '\t/aoc/' in r))
+        split.write_text(''.join(own[:-1]), encoding='utf-8', newline=''); self.assertEqual(self.java('absent', prof, split), 'none')
 
     def test_other_versions_shaders(self):   # PEANUTS: tables that are the union of two versions (shader_versions), a dump of one (Mario Kart 8 Deluxe 4.0.0: 135 of 29,785 are 4.0.1's)
         d = self.tmp / 'union'; d.mkdir(exist_ok=True)
