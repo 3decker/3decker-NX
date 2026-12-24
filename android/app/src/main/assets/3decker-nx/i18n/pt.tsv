@@ -5784,3 +5784,47 @@ Libraries in BlastEm and SwanStation	Bibliotecas do BlastEm e do SwanStation
 Sega Genesis (Mega Drive), Master System, Game Gear and Sega CD games play inside the app, with on-screen buttons or a controller. 32X games are experimental.\n\nIt reads Genesis games as .md, .gen, .smd and .bin, Master System as .sms, Game Gear as .gg and 32X as .32x, or one inside a .zip. Sega CD games are a .cue with its .bin files, a .chd, an .iso or an .m3u (several discs), not inside a .zip.\n\nCartridges need no file from the console. Sega CD needs your own console's BIOS (bios_CD_U.bin, bios_CD_E.bin or bios_CD_J.bin, by the disc's region) and 32X its own: the app asks for the file that is missing and keeps a copy in its sega/system folder.\n\nGames save by themselves in the app's sega/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Os jogos de Sega Genesis (Mega Drive), Master System, Game Gear e Sega CD rodam dentro do app, com botões na tela ou com um controle. Os de 32X são experimentais.\n\nLê jogos de Genesis em .md, .gen, .smd e .bin, de Master System em .sms, de Game Gear em .gg e de 32X em .32x, ou um dentro de um .zip. Os de Sega CD são um .cue com os seus .bin, um .chd, um .iso ou um .m3u (vários discos), fora de um .zip.\n\nOs cartuchos não precisam de nenhum arquivo do console. O Sega CD precisa da BIOS do seu próprio console (bios_CD_U.bin, bios_CD_E.bin ou bios_CD_J.bin, conforme a região do disco) e o 32X, da sua: o app pede o arquivo que falta e guarda uma cópia na pasta sega/system.\n\nOs jogos salvam sozinhos na pasta sega/saves do app; o menu do jogo (o botão ≡ ou Voltar) salva e carrega um estado.\n\nOs jogos têm que ser cópias (dumps) de jogos que você tem. O app não vem com jogos nem baixa jogos.\n\nNa próxima tela, toque em Adicionar pasta de jogos e escolha a pasta com os seus jogos.
 PlayStation games play inside the app, with on-screen buttons and sticks or a controller.\n\nIt reads discs as a .cue with its .bin files (together in the same folder), .chd, .pbp and .iso, not inside a .zip. For a game of several discs, an .m3u file with each disc's name on a line: the game's menu changes them.\n\nNo BIOS is needed. If a game does not start or fails, use your own console's: in the game's menu, Use my console's BIOS.\n\nEach game has its own memory card, in the app's ps1/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Os jogos de PlayStation rodam dentro do app, com botões e alavancas na tela ou com um controle.\n\nLê discos em .cue com os seus .bin (juntos na mesma pasta), .chd, .pbp e .iso, fora de um .zip. Para um jogo de vários discos, um arquivo .m3u com o nome de cada disco em uma linha: o menu do jogo os troca.\n\nNão precisa de BIOS. Se um jogo não abrir ou falhar, use a do seu próprio console: no menu do jogo, Usar a BIOS do meu console.\n\nCada jogo tem o seu próprio cartão de memória, na pasta ps1/saves do app; o menu do jogo (o botão ≡ ou Voltar) salva e carrega um estado.\n\nOs jogos têm que ser cópias (dumps) de jogos que você tem. O app não vem com jogos nem baixa jogos.\n\nNa próxima tela, toque em Adicionar pasta de jogos e escolha a pasta com os seus jogos.
 Use the app's folder: {}	Usar a pasta do app: {}
+Cannot read the free space of {}.	Não é possível ler o espaço livre de {}.
+The app cannot check the free space next to the game files. Check that All files access is on for the app.	O app não consegue ver o espaço livre junto aos arquivos do jogo. Verifique se o acesso a todos os arquivos está ativado para o app.
+The app cannot write to the folder next to the game files. Check that All files access is on for the app, or move the game files to a folder the app can write to.	O app não consegue gravar na pasta junto aos arquivos do jogo. Verifique se o acesso a todos os arquivos está ativado, ou mova os arquivos do jogo para uma pasta em que o app possa gravar.
+The game files cannot be read.	Não é possível ler os arquivos do jogo.
+The game files have no program {}.	Os arquivos do jogo não têm o programa {}.
+This app has no profile for program {} ({}).	Este app não tem um perfil para o programa {} ({}).
+Android allows only so much background work a day. Open the app and tap Resume	O Android limita o trabalho em segundo plano por dia. Abra o app e toque em Retomar
+Android did not let it start in the background. Open the app and tap Resume	O Android não deixou começar em segundo plano. Abra o app e toque em Retomar
+Ready to play.	Pronto para jogar.
+Cannot build this game	Não é possível preparar este jogo
+Converting the game's code takes a few minutes, in the background. The shaders are up to date.	Converter o código do jogo leva alguns minutos, em segundo plano. Os shaders estão atualizados.
+Delete the prepared pack too…	Apagar também o pacote preparado…
+Delete working files…	Apagar os arquivos de trabalho…
+Deleted. Your game files and saves are untouched.	Apagado. Os seus arquivos do jogo e os seus saves continuam intactos.
+Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	Apagado: nada. A tela deixa de mostrar o trabalho.\n\nFica: os arquivos dele em {}, o pacote, o seu dump e os seus saves. Escolher o mesmo dump de novo encontra o trabalho.\n\nO progresso guardado da busca de shaders (uma cópia no armazenamento do app) é apagado quando começa o trabalho de outro jogo; até lá, uma busca inacabada continua a partir dele.
+Deleting…	Apagando…
+Forget this job…	Esquecer este trabalho…
+Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	Arquivos do jogo: {}\nVersão: {}\nArquivos de trabalho: {}\nPreparação: {}
+Have a pack made elsewhere (on a computer, or exported from another phone)?	Tem um pacote feito em outro lugar (em um computador ou exportado de outro celular)?
+Make the shaders?	Criar os shaders?
+Making the game's shaders for this phone, {}, in the background.	Criando os shaders do jogo para este celular, {}, em segundo plano.
+Manage	Gerenciar
+Not deleted: {} holds or is inside your dump.	Não foi apagado: {} contém o seu dump ou está dentro dele.
+Not deleted: {} holds or is inside your save folder.	Não foi apagado: {} contém a sua pasta de saves ou está dentro dela.
+Pause first to forget or delete.	Pause primeiro para esquecer ou apagar.
+Pick another pack folder	Escolher outra pasta de pacotes
+Prepare {}?	Preparar {}?
+Preparing {}	Preparando {}
+Resume the build?	Retomar a preparação?
+The app could not save this build's progress: {}	O app não conseguiu salvar o progresso desta preparação: {}
+The app could not use this build: {}\n\nBuild: {}	O app não conseguiu usar esta preparação: {}\n\nPreparação: {}
+The build could not start: {}	A preparação não conseguiu começar: {}
+The build is not finished	A preparação não terminou
+The shaders are up to date: nothing to make.	Os shaders estão atualizados: não há nada para criar.
+Untested game version of {}	Versão do jogo não testada: {}
+Use a pack…	Usar um pacote…
+Use an existing pack…	Usar um pacote existente…
+{}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nDump: {}\nArquivos de trabalho: {}\nPacote: {}\nRegistros: {}
+{} is ready to play. {}	{} está pronto para jogar. {}
+built with Try anyway	preparado com Tentar mesmo assim
+Deleted:	Apagado:
+· the working files in {} (rewritten code, split and translated shaders, the job's progress)	· os arquivos de trabalho em {} (código reescrito, shaders separados e traduzidos, o progresso do trabalho)
+· the split's kept progress and the translated shaders kept in the app's own storage	· o progresso guardado da busca de shaders e os shaders traduzidos guardados no armazenamento do app
+· the prepared pack and its shader library in {}	· o pacote preparado e a sua biblioteca de shaders em {}

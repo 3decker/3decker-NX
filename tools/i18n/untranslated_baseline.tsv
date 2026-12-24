@@ -20,7 +20,6 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	No build or Prepare job ru
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	No stopped build or Prepare job of {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	No stopped build or Prepare job.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Prepare again works from a dump or a .nup; {} is neither.
-android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Preparing started. Its progress is under "job".
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Settings is open, but it has no section "{}". Its sections: {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The Prepare card offers no Resume or Retry now: {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	The Prepare job was asked to pause (its card's Pause). The build queue pauses with it; job with do=resume goes on with this game.
@@ -48,7 +47,6 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	No build or Prepare job ru
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	No stopped build or Prepare job of {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	No stopped build or Prepare job.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Prepare again works from a dump or a .nup; {} is neither.
-android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Preparing started. Its progress is under "job".
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Settings is open, but it has no section "{}". Its sections: {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The Prepare card offers no Resume or Retry now: {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	The Prepare job was asked to pause (its card's Pause). The build queue pauses with it; job with do=resume goes on with this game.
@@ -102,3 +100,49 @@ android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	The .nup of {} does not
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	The base file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	The update file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
+android/app/src/n64/java/dev/nxnative/android/N64Activity.java	es	Nintendo 64
+android/app/src/n64/java/dev/nxnative/android/N64Activity.java	pt	Nintendo 64
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Build stopped, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Build stopped{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Built, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Built{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Not built yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Build stopped, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Build stopped{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Building, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Building{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Built, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Built{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Not built yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Paused, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	{}Build: {}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Build stopped, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Build stopped{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Built, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Built{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Not built yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Build stopped, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Build stopped{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Building, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Building{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Built, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Built{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Not built yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Paused, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	{}Build: {}
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	es	Android has no matching exit record
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	es	Android reports low memory (trim level {}; {})
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	es	No shader was found in {}: the build would have an empty shader library. A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).\nLog: {}
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	es	The shaders found in the game files (split {}) differ from the app's list for this game (dm/games/{}/shader_map.tsv)
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	pt	Android has no matching exit record
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	pt	Android reports low memory (trim level {}; {})
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	pt	No shader was found in {}: the build would have an empty shader library. A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).\nLog: {}
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	pt	The shaders found in the game files (split {}) differ from the app's list for this game (dm/games/{}/shader_map.tsv)
