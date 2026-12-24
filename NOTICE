@@ -91,6 +91,8 @@ Images of buffer textures found through a hash, up to 4,096 (s2/dm/gfx/vk_androi
 pull request #43 (https://github.com/mamcjr/Swap2-Native), MIT, under the MIT notice preserved below; found by Drik0, Asterwake pull request #94
 The audio renderer's DeviceSink told by its shape when its ID is another command's (hle_audren.c, t_audren_layout.c, both hosts): Peanuts eb11aeed by
 mintysheep (https://github.com/igawa6/peanuts-native), GPL-3.0-or-later
+How many samples an AAC packet gives when SBR is implicit (dm/host/aac_asc.h, s2/dm/host/aac_asc.h, their test): Swap2-Native d9df7fb, pull request #43,
+MIT, under the MIT notice preserved below; the rule is Banana Native's eb08d240
 Known pipeline lists of four Switch 2 profiles (s2/dm/games/{0400486024DEC000,040074A01BF12000,0400C3F00006E000,0400E88025B1A000}/vk_known.tsv)
 and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 2.0.744 (https://github.com/AlpineBuilds/alpine-releases),
 GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors

@@ -103,6 +103,7 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_android_livemap
 	$(B)/t_android_vprange
 	$(B)/t_android_smap
+	$(B)/t_aac_asc
 	$(B)/t_android_tbuf_index
 	$(B)/t_android_ubdefer
 	$(B)/t_android_psoguard
@@ -598,6 +599,10 @@ $(B)/t_android_vprange: t_android_vprange.c ../../gfx/nvn/nvn_vprange.h | $(B)
 run: $(B)/t_android_tbuf_index
 $(B)/t_android_tbuf_index: t_android_tbuf_index.c $(VKA)/vka_tbuf_index.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_tbuf_index.c
+# How many samples an AAC packet gives: SBR named, implicit or possible (aac_asc.h; hle_movie.c)
+run: $(B)/t_aac_asc
+$(B)/t_aac_asc: t_aac_asc.c ../aac_asc.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_aac_asc.c
 $(B)/t_android_smap: t_android_smap.c $(VKA)/vka_smap.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_smap.c
 run: $(B)/t_android_ubdefer $(B)/t_android_psoguard

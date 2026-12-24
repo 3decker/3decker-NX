@@ -176,6 +176,13 @@ A decoder hands out as many outputs as it has slots, and while every slot is tak
 - **Fix:** an AAC decoder now reports one frame: 1024 samples per channel, 2048 with SBR (object type 5 or 29 in the AudioSpecificConfig), which is what each output holds; Vorbis keeps the bound, its packets vary in length.
 - **Found on:** [Mario vs. Donkey Kong](../../dm/games/0100B99019412000/README.md) (1.0.1, the same movie as in [AAC decoders offer at most 32 outputs](#aac-decoders-offer-at-most-32-outputs)).
 
+### AAC with SBR that its configuration does not name
+
+- **Symptom:** a movie's picture plays and its sound is choppy or falls further and further behind.
+- **Cause:** HE-AAC gives 2,048 samples a channel per packet, AAC-LC 1,024. Only object types 5 and 29 were taken as HE-AAC, but the configuration may say plain AAC with the core's rate while the packets hold the SBR data. AMediaCodec finds it and gives 2,048, the output took 1,024, and the other half waited in a queue that only grew.
+- **Fix:** `aac_asc.h` (both hosts) also counts a track of twice the core's rate, and one of 24 kHz or less, whose container may give the core's rate. The size `GetOutputBufferSize` answers and the most an output takes both come from it. On Switch 1 the 24 kHz rule was there already (Pikmin 3 Deluxe); Switch 2 had neither. `t_aac_asc` checks the cases. The rule on the core's rate is Swap2-Native's (d9df7fb, pull request #43, MIT), after Banana Native eb08d240.
+- **Found on:** not run on our phone.
+
 ### CPU-mode output buffers smaller than a frame
 
 - **Symptom:** every movie draws as one flat colour while its sound plays; the log has `[RED] movie: client output buffer is 8 bytes, a frame needs …`.
