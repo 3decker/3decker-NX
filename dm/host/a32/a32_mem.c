@@ -38,15 +38,16 @@ int a32_mem_gaps(a32_gap *out, int max) {
     return n;
 }
 
-int a32_mem_drop_sentinel(void) {
+int a32_mem_has_sentinel(void) {
     FILE *f = fopen("/proc/self/maps", "r");
     if (!f) return 0;
     char line[512], prot[8]; unsigned long long lo, hi; int is = 0;
     while (!is && fgets(line, sizeof line, f))
         is = sscanf(line, "%llx-%llx %7s", &lo, &hi, prot) == 3 && lo == A32_ART_SENTINEL && hi - lo == (unsigned long long)sysconf(_SC_PAGESIZE) && !strncmp(prot, "---p", 4);
     fclose(f);
-    return is && !munmap((void *)(uintptr_t)lo, (size_t)(hi - lo));
+    return is;
 }
+int a32_mem_drop_sentinel(void) { return a32_mem_has_sentinel() && !munmap((void *)(uintptr_t)A32_ART_SENTINEL, (size_t)sysconf(_SC_PAGESIZE)); }
 
 /* The lowest address from which [that, hi) has no page in memory or swapped out, lo at the least (/proc/self/pagemap: bits 63 and 62), read from the top down.
    Without pagemap (*how 0): mincore, which sees only the pages in memory */
@@ -125,6 +126,33 @@ uint32_t a32_mem_take_los(uint32_t want, uint32_t min, char *why, size_t why_siz
     if (munmap((void *)(uintptr_t)(lhi - take), (size_t)take)) { snprintf(why, why_size, "%s: munmap of its upper %llu MB failed", los, (unsigned long long)(take >> 20)); return 0; }
     if (take < want) snprintf(why, why_size, "%s: %llu MB of it, %llu MB of its top taken (%s)", los, (lhi - llo) >> 20, (unsigned long long)(take >> 20), how ? "pagemap" : "mincore, no pagemap");
     return (uint32_t)take;
+}
+
+#define REGION_NAME "[anon:dalvik-main space (region space)]"
+
+int a32_mem_region_tail(uint32_t keep, uint32_t *lo, uint32_t *hi) {
+    FILE *f = fopen("/proc/self/maps", "r"); if (!f) return 0;
+    char line[512]; unsigned long long a, b, flo = 0, fhi = 0; int n = 0;
+    while (fgets(line, sizeof line, f)) if (strstr(line, REGION_NAME) && sscanf(line, "%llx-%llx", &a, &b) == 2) { flo = a; fhi = b; n++; }
+    fclose(f);
+    if (n != 1 || fhi > TOP || fhi - flo < (unsigned long long)keep + 0x4000000u) return 0;   /* one mapping, as the runtime makes it; under 64 MB past keep is not worth it */
+    int how; uint64_t from = untouched_from(flo + keep, fhi, &how);
+    if (!how || from != flo + keep) return 0;
+    *lo = (uint32_t)from; *hi = fhi == TOP ? 0xFFFFF000u : (uint32_t)fhi;
+    return 1;
+}
+
+int a32_mem_give_back(uint32_t lo, uint32_t hi) { return hi > lo && !munmap((void *)(uintptr_t)lo, hi - lo); }
+
+static int by_lo(const void *a, const void *b) { const a32_gap *x = a, *y = b; return (x->lo > y->lo) - (x->lo < y->lo); }
+uint32_t a32_mem_largest_joined(a32_gap *f, int n) {
+    uint32_t best = 0, lo = 0, hi = 0;
+    qsort(f, (size_t)n, sizeof *f, by_lo);
+    for (int i = 0; i < n; i++) {
+        if (!hi || f[i].lo > hi) { lo = f[i].lo; hi = f[i].hi; } else if (f[i].hi > hi) hi = f[i].hi;
+        if (hi - lo > best) best = hi - lo;
+    }
+    return best;
 }
 
 uint32_t a32_mem_reserve(uint32_t size, uint32_t align) {

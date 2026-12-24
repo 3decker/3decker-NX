@@ -826,12 +826,22 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   `main+0x5627ac` gives sead's `GameFramework::initialize` the rest as one arena (`HeapMgr::initialize`, `main+0x8fa6ac`: one `AllocateMemoryBlock`, one root `ExpHeap`).
   Guest addresses are host addresses, so the JIT caches cannot sit inside it. The bridge page, the stand-ins (16 MB at `0x01000000`), the modules, the stack region
   (128 MB) and the alias (64 MB) already go to the smaller ranges (`a32_mem_reserve` takes the smallest that fits): the heap gets the whole 1,570 MB range. The runtime's
-  ranges are the zygote's (inherited at fork; a manifest or `largeHeap` changes none of them), except the app's own JIT cache, and `vmSafeMode` (the whole app, no
+  ranges are the zygote's (inherited at fork), except the app's own JIT cache; one of them does depend on the manifest, the region space (next item). `vmSafeMode` (the whole app, no
   per-process switch) would give about 1,634 MB, below the 1,696 MB that run. What can change is the game's use: of sead's 69 `ExpHeap::create` calls, 63 go through the
   forwarder at `main+0x8f5d44`; the fixed sizes are `SoundHeap` 360 MB (`main+0x23698`), `CourseSelectCacheMgr` 180 MB (its `CacheHeapA` 120 MB and `CacheHeapB`
   52 MB inside it), `CourseCacheMgr` 70 MB; the heaps made with size 0 take the rest. `DM_A32_HEAP_LOG=1` hooks the forwarder (`a32_module_hook`: the translation of its
   first word branches to a stub that exits to a bridge address, the host calls `ExpHeap::create` itself) and logs every heap and how much of each was touched;
   `DM_A32_HEAP_CAP=<name>:<MB>` makes a fixed heap smaller while the region is below 1,696 MB.
+- **The region space and `largeHeap` (2026-12-24, read in Android 13's ART and `ActivityThread`; not run on a phone):** the zygote reserves the region space at twice
+  `dalvik.vm.heapsize`: 1,024 MB for 512m, 1,536 MB for 768m. When an app starts, `ActivityThread` cuts it to twice the growth limit (`RegionSpace::ClampGrowthLimit`, a real
+  `munmap` of its end), except for an app with `android:largeHeap="true"`, which ours is. The large object space is never cut. The usual 1,024 MB space sits at `0x12c00000`; its
+  end would only join the range below the large object space (about 1 GB in all), so the largest range stays 1,546-1,580 MB. The 1,536 MB one has no fixed place:
+  report 618 (New Super Mario Bros. U Deluxe) had it at `0x75980000-0xd5980000` with 887 MB as the largest range, and giving back all but its first 512 MB makes one of
+  1,702 MB; reports 267 and 327 had it low, and there the largest stays 1,306-1,309 MB with a second range of about 1 GB.
+- **What the host does with it:** with `DM_A32_HEAP_FIT`, `region_tail_early` gives the end past 512 MB back before anything else is reserved, only when the largest range gets
+  larger, no page there was ever touched (pagemap) and the largest range is below 1,856 MB. The manifest stays as it is (the launcher and Prepare keep the large Java heap). ART
+  does not learn of it: it hands out regions from the lowest free one, and clears memory only up to the highest region in use, so it would reach that end only with a
+  Java heap of hundreds of MB in the game's process. Luigi's Mansion 2 HD can also put its 342 MB transient pool in the second range (its README).
 - **Measured and made automatic (2026-12-22):** Galaxy Z Fold6, region 1,568 MB, `SoundHeap` capped at 224 MB: no crash, 60 fps for 3 min on the title and demo levels;
   911 MB of the heap touched at 20 s, 967 MB at 3 min, 231 heaps. `SoundHeapSub` (inside `SoundHeap`, its free size less 10 MB, for `Sound.bfsar`'s 338 MiB) had 211 of its
   214 MB touched, so 224 MB is the floor; the course caches were not touched but what they hold was not read, so they stay. The profile's option `DM_A32_HEAP_FIT`

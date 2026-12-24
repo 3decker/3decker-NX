@@ -75,9 +75,30 @@ static void test_los(void) {
     if (fill) munmap(fill, fill_size);
 }
 
+// The end of ART's region space: only under its name, only past what the runtime keeps, only when no page there was ever touched; nothing is given back by looking
+static void test_region(void) {
+    const char *name = "dalvik-main space (region space)"; a32_gap g[64]; uint32_t lo = 0, hi = 0;
+    a32_mem_gaps(g, 64);
+    uint32_t at = (g[0].lo + 0x1FFFFF) & ~0x1FFFFFu;
+    CHECK(!a32_mem_region_tail(A32_ART_KEEP, &lo, &hi), "no such space");
+    char *p = los_map(at, 1024 * MB, NULL);
+    CHECK(!a32_mem_region_tail(A32_ART_KEEP, &lo, &hi), "a mapping without the name stays");
+    munmap(p, 1024 * MB); p = los_map(at, 544 * MB, name);
+    CHECK(!a32_mem_region_tail(A32_ART_KEEP, &lo, &hi), "32 MB past what is kept: not worth it");
+    munmap(p, 544 * MB); p = los_map(at, 1024 * MB, name); strcpy(p, "low"); p[511 * MB] = 1;
+    CHECK(a32_mem_region_tail(A32_ART_KEEP, &lo, &hi) && lo == at + 512 * MB && hi == at + 1024 * MB, "the upper half: %#x-%#x", lo, hi);
+    p[900 * MB] = 1;
+    CHECK(!a32_mem_region_tail(A32_ART_KEEP, &lo, &hi) && p[900 * MB] == 1, "a page in use there: all of it stays");
+    munmap(p, 1024 * MB); p = los_map(at, 1024 * MB, name); strcpy(p, "low");
+    CHECK(a32_mem_region_tail(A32_ART_KEEP, &lo, &hi) && a32_mem_give_back(lo, hi) && !strcmp(p, "low"), "given back");
+    a32_mem_gaps(g, 64); CHECK(g[0].lo == at + 512 * MB, "the largest free range starts there: %#x", g[0].lo);
+    munmap(p, 512 * MB);
+}
+
 int main(void) {
     test_sentinel();
     test_los();
+    test_region();
     a32_gap g[64];
     int n = a32_mem_gaps(g, 64);
     CHECK(n > 0, "no free range below 4 GB");
