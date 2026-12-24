@@ -5541,3 +5541,5 @@ Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines.
 Ignore and play	Ignorar y jugar
 Ignore and use it	Ignorar y usarlo
 {} is made for {} and this phone has {}. Games can close or look wrong with it. If you ignore this warning, your reports will say so.	{} está hecho para {} y este teléfono tiene {}. Con él los juegos pueden cerrarse o verse mal. Si ignoras este aviso, quedará anotado en tus reportes.
+Driver crash guard	Protección contra cierres del driver
+Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way, and if it crashes again the game goes on without that object. For a game that closes at the same place every time. Untested. Restart the game to apply.	Recuerda un programa gráfico que hizo fallar el driver de gráficos del teléfono. El siguiente inicio lo prepara de otra forma y, si vuelve a fallar, el juego sigue sin ese objeto. Para un juego que se cierra siempre en el mismo punto. Sin probar. Reinicia el juego para aplicarlo.
