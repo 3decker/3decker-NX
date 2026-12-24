@@ -38,6 +38,8 @@ sys_resource	0x1400000
 # RE Engine: the shaders are SDF definitions inside the KPKA PAKs (shader_split.py kpka_jobs / sdf_shaders), as in Monster Hunter Rise's and PRAGMATA's profiles
 shader_groups	re_chunk=sdf
 shader_note	PRAGMATA shaders
+# its material constants are read 4 bytes at a time through the pool table, 113 to 437 reads a pixel shader: one table lookup a page (vk_android_spv.py pool_windows)
+shader_pool_windows	on
 
 # heap check: 2026-11-09, heap 0.12 GB
 

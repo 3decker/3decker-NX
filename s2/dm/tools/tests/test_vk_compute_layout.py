@@ -1,4 +1,5 @@
 """Capture the driver-visible compute set list before and after the first guest submission."""
+import os
 import re
 import subprocess
 import tempfile
@@ -25,7 +26,9 @@ class ComputeLayout(unittest.TestCase):
 #include <stdatomic.h>
 #include "vka_psogate.h"
 #include "../nvn/dmsh_abi_vk.h"
+#include <string.h>
 #define VLOGQ(...)
+#define VKA_ENV(key, def) (getenv(key) ? atoi(getenv(key)) : (def))
 #define VKA_NSTAGE 6
 typedef struct { uint64_t key; } vka_shader;
 typedef int vka_layout;
@@ -35,7 +38,7 @@ static struct { dmsh_vk_header *h; dmsh_vk_entry *ent; } g_lib = {&header, entri
 static int g_lib_empty;
 static vka_shader shaders[107];
 static pthread_t caller;
-static int samples, stop, fail, saved, write_error;
+static int samples, stop, fail, saved, write_error, rolling;   // rolling: DM_VK_IMPORT_SLOTS above 1, compiles run beside the import thread's work
 static _Atomic int active, seen[107], started;
 static void vka_fp_host(const char *who) {}
 static int vka_init(void) { return 1; }
@@ -44,9 +47,9 @@ static void vka_compute_report_log(void) {}
 static uint64_t vka_compute_cache_id(int *ok) { *ok = 1; return 42; }
 static int vka_pso_prep_slots(int n) { return n; }
 static int limit(void *unused) {
-    assert(pthread_equal(caller, pthread_self()) && active == 0);
+    assert(pthread_equal(caller, pthread_self()) && (rolling || active == 0));
     samples++;
-    if (stop && samples == 2) return 0;
+    if (stop && samples >= 2) return 0;
     return samples == 3 ? 1 : 7;
 }
 static int vka_pso_prep_heavy(uint64_t k) { return k == 20; }
@@ -57,11 +60,18 @@ static void vka_pso_prep_end(const uint64_t *keys, int n) {
     assert(active == 0);
     for (int i = 0; i < n; i++) assert(seen[keys[i]]);
 }
+static _Atomic char recorded[107];   // the .batch record of rolling workers: every shader being compiled is in it
+static void vka_pso_prep_running(const uint64_t *keys, int n) {
+    assert(rolling && n <= 7 && pthread_equal(caller, pthread_self()));
+    char now[107] = {0};
+    for (int i = 0; i < n; i++) now[keys[i]] = 1;
+    for (int k = 0; k < 107; k++) recorded[k] = now[k];
+}
 static int vka_compiler_thread(pthread_t *th, void *(*fn)(void *), void *arg) {
     return pthread_create(th, NULL, fn, arg);
 }
 static vka_shader *vka_shader_make(void *lib, uint64_t k) {
-    assert(!active);
+    assert((rolling || !active) && pthread_equal(caller, pthread_self()));
     shaders[k].key = k;
     return &shaders[k];
 }
@@ -69,12 +79,14 @@ static int vka_layout_of(vka_shader **sh, int cs, int *out) { *out = sh[5]->key;
 static int vka_prepare_compute_pipeline(vka_shader *s, int *layout) {
     int k = s->key;
     assert(k == *layout && k != 22 && !atomic_exchange(&seen[k], 1));
-    atomic_fetch_add(&active, 1);
+    assert(atomic_fetch_add(&active, 1) < 7);
+    if (rolling && k > 20) assert(recorded[k]);
+    if (rolling && k == 30) while (!seen[40]) {}   // no group of seven holds both: the others went on past the slow one
     if (k <= 7) {
         atomic_fetch_add(&started, 1);
         while (started < 7) {}
     }
-    if (k == 8 || k == 12 || k == 20) assert(active == 1 && group == 1);
+    if ((k == 8 && !rolling) || k == 12 || k == 20) assert(active == 1 && group == 1);
     atomic_fetch_sub(&active, 1);
     return fail == k ? -1 : 1;
 }
@@ -96,6 +108,7 @@ static int vka_cache_replace(const char *path, const char *data, size_t n) {
         source += r'''
 int main(int argc, char **argv) {
     caller = pthread_self();
+    rolling = VKA_ENV("DM_VK_IMPORT_SLOTS", 1) > 1;
     setenv("DM_VK_IMPORT_PROGRESS", argv[1], 1);
     for (int k = 1; k <= 106; k++) {
         entries[k].key = k;
@@ -121,8 +134,11 @@ int main(int argc, char **argv) {
             exe = Path(temp, 'import')
             subprocess.run(['clang', '-std=gnu11', '-Werror', '-I', str(VK), '-o', str(exe),
                             str(path), '-pthread'], check=True)
-            for error, save in [('0', '0'), ('104', '0'), ('0', '1')]:
-                subprocess.run([exe, Path(temp, error + save), error, save], check=True, timeout=10)
+            for slots in ('1', '7'):   # the groups, and workers that take the next shader when they are free
+                for error, save in [('0', '0'), ('104', '0'), ('0', '1')]:
+                    with self.subTest(slots=slots, error=error, save=save):
+                        subprocess.run([exe, Path(temp, slots + error + save), error, save], check=True, timeout=10,
+                                       env={**os.environ, 'DM_VK_IMPORT_SLOTS': slots})
 
     def test_import_and_guest_layouts_and_cursor(self):
         device = (VK / 'vka_dev.c').read_text()

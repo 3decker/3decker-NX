@@ -258,6 +258,7 @@
     X(DM_VK_IMG_WATCH,           VKS_AT_USE, live, tex, "", 1, "=<serial>[,...]: logs where those images are written each frame (img watch lines)") \
     X(DM_VK_IMG_WATCH_LINES,     400, live, tex, "", 1, "=<n> (default 400): with DM_VK_IMG_WATCH, the most lines") \
     X(DM_VK_IMPORT_PROGRESS,     VKS_AT_USE, env, shader, "", 0, "Android import worker and game path for the saved compute cursor for this driver configuration; while it is not complete the boot hold makes the library's compute pipelines.") \
+    X(DM_VK_IMPORT_SLOTS,        1, live, pso, "", 0, "=<n>: compute pipelines compiled at once while the import prepares the GPU on Turnip and Qualcomm's driver (not in play)") \
     X(DM_VK_IND_PEEK,            0, live, draw, "1", 0, "1: logs each indirect draw's arguments as guest memory holds them while the draw is recorded (what the GPU...") \
     X(DM_VK_IND_PEEK_LINES,      200, live, draw, "", 0, "=<n>: with DM_VK_IND_PEEK, how many ordinary lines are logged (default 200)") \
     X(DM_VK_INSTANCE,            0, live, draw, "", 0, "1: runs of direct indexed draws that repeat one mesh and move only one vertex and one pixel uniform block by...") \
@@ -413,10 +414,12 @@
     X(DM_VK_PRUNE_MS,            0, live, tex, "", 0, "=<ms>: the most replay-thread time one frame gives to texture cache evictions; a prune (from the limit down a...") \
     X(DM_VK_PSO_ASYNC,           0, restart, pso, "", 0, "=<n>: threads that make the graphics pipelines the frame path misses (a cache-only try still runs on the...") \
     X(DM_VK_PSO_ASYNC_BLEND,     1, restart, pso, "", 0, "0: every draw waits for a new graphics pipeline on the frame path; 1 a draw that can come late (it blends...") \
+    X(DM_VK_PSO_ASYNC_FIRST,     0, live, pso, "", 0, "1: with DM_VK_PSO_ASYNC, a pass with colour and depth targets may skip draws from its first frame on, not only once...") \
     X(DM_VK_PSO_ASYNC_LAYER,     1, restart, pso, "", 0, "0: only the blend rule decides which new pipelines are made in the background; 1 a program with a shader of...") \
     X(DM_VK_PSO_FAIR_MS,         2000, restart, pso, "", 0, "=<ms>: with DM_VK_PSO_ORDER on: how long the oldest pipeline the asynchronous threads have queued waits...") \
     X(DM_VK_PSO_LIBS_AHEAD,      0, restart, pso, "", 0, "0: a program's shader libraries are made at its first draw; 1 when the game creates a program...") \
     X(DM_VK_PSO_LIBS_AHEAD_MB,   512, restart, pso, "", 0, "=<MiB>: with DM_VK_PSO_LIBS_AHEAD: no more shader libraries are made ahead while the driver's pipeline cache...") \
+    X(DM_VK_PSO_OPT_LONG_MS,     2000, live, pso, "", 0, "=<ms>: the optimized twin of a pipeline whose fragment shader took this long waits until no draw needs a new pipeline...") \
     X(DM_VK_PSO_ORDER,           1, restart, pso, "", 0, "0: the asynchronous threads (DM_VK_PSO_ASYNC) take queued pipelines in arrival order; 1 the one of least...") \
     X(DM_VK_PSO_PREP_GUARD,      1, restart, pso, "", 0, "Record interrupted library compute compiles and omit them during the boot hold.") \
     X(DM_VK_PSO_PREP_MIN_AVAIL_MB, 1024, restart, pso, "", 0, "Stop boot pipeline preparation below this many MiB of available memory. Zero disables the floor.") \

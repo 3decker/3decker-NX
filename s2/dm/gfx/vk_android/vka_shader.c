@@ -1273,6 +1273,60 @@ static void import_run(import_job *jobs, int count) {
     vka_pso_prep_end(keys, n);
 }
 
+// DM_VK_IMPORT_SLOTS above 1: each worker takes the next shader as soon as it is free, instead of a group that waits for its slowest. Shaders, layouts and limit() stay on
+// the import thread, now with compiles running beside them, as the prewarm threads have it in play. Everything started has ended when this returns: before a
+// shader that must run alone, before each hundredth (the caller saves the cache there), at the end of the list, and when the phone has no room for more
+typedef struct { import_job job; pthread_t th; int used, done; } import_worker;
+static pthread_mutex_t g_imp_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_imp_cv = PTHREAD_COND_INITIALIZER;
+static void *import_work(void *arg) {
+    import_worker *w = arg;
+    import_compile(&w->job);
+    pthread_mutex_lock(&g_imp_mu); w->done = 1; pthread_cond_signal(&g_imp_cv); pthread_mutex_unlock(&g_imp_mu);
+    return NULL;
+}
+static int import_alone(const dmsh_vk_entry *e) { return vka_pso_prep_heavy(e->key) || (e->flags & DMSH_VK_F_HMMA); }
+static void import_running(const import_worker *w) {
+    uint64_t keys[VKPG_CAP_MAX]; int n = 0;
+    for (int k = 0; k < VKPG_CAP_MAX; k++) if (w[k].used) keys[n++] = w[k].job.cs->key;
+    vka_pso_prep_running(keys, n);
+}
+// From entry *i on (*ordinal compute entries before it), slots at once: how many shaders it went through; made, failed and skipped count them
+static int import_rolling(int slots, unsigned *i, unsigned *ordinal, int (*limit)(void *), void *arg, unsigned *made, unsigned *failed, unsigned *skipped) {
+    import_worker w[VKPG_CAP_MAX]; memset(w, 0, sizeof w);
+    int count = 0, running = 0, more = 1;
+    for (;;) {
+        while (*i < g_lib.h->entry_count && g_lib.ent[*i].stage != DMSH_VK_STAGE_CS) ++*i;
+        if (*i >= g_lib.h->entry_count || import_alone(&g_lib.ent[*i]) || (count && *ordinal % 100 == 0)) more = 0;
+        if (more && running < slots) {
+            const dmsh_vk_entry *e = &g_lib.ent[*i];
+            int k = 0; while (w[k].used) k++;
+            vka_shader *sh[VKA_NSTAGE] = {0};
+            ++*i; ++*ordinal; count++;
+            sh[5] = vka_shader_make(&g_lib, e->key);
+            if (!sh[5] || !vka_layout_of(sh, 1, &w[k].job.layout)) { ++*failed; continue; }
+            if (vka_pso_prep_skip(e->key)) { ++*skipped; continue; }
+            w[k].job.cs = sh[5]; w[k].job.result = 0; w[k].done = 0; w[k].used = 1; running++;
+            import_running(w);
+            if (vka_compiler_thread(&w[k].th, import_work, &w[k])) { import_compile(&w[k].job); w[k].done = 2; }   // (no thread: here, nothing to join)
+            else continue;
+        } else if (!running) return count;
+        pthread_mutex_lock(&g_imp_mu);
+        int k;
+        for (;;) {
+            for (k = 0; k < VKPG_CAP_MAX && !(w[k].used && w[k].done); k++) {}
+            if (k < VKPG_CAP_MAX) break;
+            pthread_cond_wait(&g_imp_cv, &g_imp_mu);
+        }
+        pthread_mutex_unlock(&g_imp_mu);
+        if (w[k].done == 1) pthread_join(w[k].th, NULL);
+        if (w[k].job.result > 0) ++*made; else if (w[k].job.result < 0) ++*failed; else ++*skipped;
+        w[k].used = 0; running--;
+        import_running(w);
+        // The phone asked again after each compile, with the others still holding memory: fewer slots drain, none leaves the decision to the caller once all have ended
+        if (more) { int now = vka_pso_prep_slots(limit(arg)); if (now < 1) more = 0; else slots = now; }
+    }
+}
+
 // Publish the cursor only after the corresponding driver cache is durable. The play
 // lease may end this process between any two shaders, including during a checkpoint.
 static int compute_cursor_save(const char *path, uint64_t id, unsigned done, unsigned total, unsigned skipped) {
@@ -1308,7 +1362,7 @@ __attribute__((visibility("default"))) int nxhost_vk_prepare_compute(int (*limit
     if (progress && !compute_cursor_save(progress, identity, resume, total, skipped)) return -3;
     VLOGQ(pso, "import GPU preparation: starting at %u/%u verified compute pipelines", resume, total);
     unsigned i = 0;
-    int last = 0;
+    int last = 0, rolling = VKA_ENV("DM_VK_IMPORT_SLOTS", 1) > 1;   // (a driver of its own accord on several slots keeps the groups)
     while (made + failed + skipped < total) {
         int slots = vka_pso_prep_slots(limit(arg));
         if (!slots) { partial = 1; break; }
@@ -1317,14 +1371,15 @@ __attribute__((visibility("default"))) int nxhost_vk_prepare_compute(int (*limit
             last = slots;
         }
         import_job jobs[VKPG_CAP_MAX];
-        int count = 0;
-        while (count < slots && i < g_lib.h->entry_count) {
+        int count = 0, rolled = 0;
+        if (slots > 1 && rolling && ordinal >= resume) rolled = import_rolling(slots, &i, &ordinal, limit, arg, &made, &failed, &skipped);
+        while (!rolled && count < slots && i < g_lib.h->entry_count) {
             const dmsh_vk_entry *e = &g_lib.ent[i];
             if (e->stage != DMSH_VK_STAGE_CS) { i++; continue; }
             if (ordinal < resume) { i++; ordinal++; continue; }
             // Even on a cold cache, keep the large matrix kernels alone. On a
             // later run the driver also knows which other compiles took seconds.
-            int alone = vka_pso_prep_heavy(e->key) || (e->flags & DMSH_VK_F_HMMA);
+            int alone = import_alone(e);
             if (alone && count) break;
             i++; ordinal++;
             import_job *job = &jobs[count++];
@@ -1335,13 +1390,13 @@ __attribute__((visibility("default"))) int nxhost_vk_prepare_compute(int (*limit
             if (job->cs && vka_pso_prep_skip(e->key)) job->cs = NULL;
             if (alone || ordinal % 100 == 0) break;
         }
-        import_run(jobs, count);
+        if (!rolled) import_run(jobs, count);
         for (int j = 0; j < count; j++) {
             if (jobs[j].result > 0) made++;
             else if (jobs[j].result < 0) failed++;
             else skipped++;
         }
-        if (ordinal / 25 != (ordinal - count) / 25)
+        if (ordinal / 25 != (ordinal - count - rolled) / 25)
             VLOGQ(pso, "import GPU preparation: %u/%u compute pipelines, %u failed", ordinal, total, failed);
         if (progress && !failed && ordinal % 100 == 0 &&
                 (!vka_pso_checkpoint() || !compute_cursor_save(progress, identity, ordinal, total, skipped))) return -3;

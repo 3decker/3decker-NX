@@ -720,6 +720,7 @@ DM_VK_IMG_UPGRADE	developer	Memory			text			both
 DM_VK_IMG_WATCH	developer	Diagnostics			text			both							
 DM_VK_IMG_WATCH_LINES	developer	Diagnostics			text			both							
 DM_VK_IMPORT_PROGRESS	internal	Packing			text			both						Set by the importer and the game	
+DM_VK_IMPORT_SLOTS	developer	Packing			text			both							
 DM_VK_IND_PEEK	developer	Diagnostics			text			both							
 DM_VK_IND_PEEK_LINES	developer	Diagnostics			text			both							
 DM_VK_INSTANCE	advanced	Performance	Instanced draws		toggle			game		Game settings > Instanced draws					
@@ -877,10 +878,12 @@ DM_VK_PROFILE_EDITS_OPTIONAL	friendly	Performance	Faster plant shaders	the game 
 DM_VK_PRUNE_MS	developer	Graphics			text			both							
 DM_VK_PSO_ASYNC	advanced	Performance	Background pipelines		toggle			game		Game settings > Background pipelines					
 DM_VK_PSO_ASYNC_BLEND	developer	Performance			text			both							
+DM_VK_PSO_ASYNC_FIRST	developer	Performance			text			both							
 DM_VK_PSO_ASYNC_LAYER	developer	Performance			text			both							
 DM_VK_PSO_FAIR_MS	developer	Performance			text			both							
 DM_VK_PSO_LIBS_AHEAD	developer	Performance			text			both							
 DM_VK_PSO_LIBS_AHEAD_MB	developer	Performance			text			both							
+DM_VK_PSO_OPT_LONG_MS	developer	Performance			text			both							
 DM_VK_PSO_ORDER	developer	Performance			text			both							
 DM_VK_PSO_PREP_GUARD	developer	Memory			text			both							
 DM_VK_PSO_PREP_MIN_AVAIL_MB	developer	Memory			text			both							

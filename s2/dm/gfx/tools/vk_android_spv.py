@@ -1,7 +1,8 @@
 """SPIR-V reading and the few rewrites the Android Vulkan library needs (vk_android_build.py): the descriptor set / binding renumbering into the Vulkan ABI
 (dm/gfx/nvn/dmsh_abi_vk.h), vertex outputs that start as (0, 0, 0, 1), the GL depth and alpha test constants, the integer-output and dual-source variants, the
 viewport mask of an emulated passthrough geometry shader, and the facts the reflection reads (resources, vertex inputs, colour outputs, capabilities). The translator's modules are taken as they come; every rewrite keeps the module valid for spirv-val --target-env vulkan1.3."""
-import collections, re, struct
+import collections, itertools, re, struct, sys
+from array import array
 
 MAGIC = 0x07230203
 # opcodes
@@ -33,14 +34,18 @@ CAPS = {1: 'Shader', 2: 'Geometry', 3: 'Tessellation', 25: 'ImageGatherExtended'
         5016: 'Int64ImageEXT', 5013: 'ImageGatherBiasLodAMD', 5568: 'IntegerFunctions2INTEL', 5283: 'MeshShadingEXT'}
 
 
+def words_bytes(words):
+    """32-bit words → their little-endian bytes"""
+    a = array('I', words)
+    if sys.byteorder != 'little': a.byteswap()
+    return a.tobytes()
+
+
 def string_at(words, i):
     """A nul-terminated literal string starting at words[i] → (text, index of the word after it)"""
-    out = bytearray()
-    while i < len(words):
-        b = struct.pack('<I', words[i]); i += 1
-        if 0 in b: out += b[:b.index(0)]; break
-        out += b
-    return out.decode('utf-8', 'replace'), i
+    b = words_bytes(words[i:]); n = b.find(0)
+    if n < 0: return b.decode('utf-8', 'replace'), max(i, len(words))
+    return b[:n].decode('utf-8', 'replace'), i + n // 4 + 1
 
 
 def lit_string(text):
@@ -52,32 +57,59 @@ def lit_string(text):
 class Module:
     def __init__(self, data):
         if len(data) % 4 or len(data) < 20: raise ValueError('not a SPIR-V module (length)')
-        w = list(struct.unpack('<%dI' % (len(data) // 4), data))
+        w = array('I'); w.frombytes(data)
+        if sys.byteorder != 'little': w.byteswap()
+        w = w.tolist(); end = len(w)
         if w[0] != MAGIC: raise ValueError('not a SPIR-V module (magic)')
-        self.header, self.ins, i = w[:5], [], 5
-        while i < len(w):
+        self.header, i = w[:5], 5
+        self.ins = ins = []
+        while i < end:
             n = w[i] >> 16
-            if not n or i + n > len(w): raise ValueError('malformed SPIR-V instruction at word %d' % i)
-            self.ins.append(w[i:i + n]); i += n
+            if not n or i + n > end: raise ValueError('malformed SPIR-V instruction at word %d' % i)
+            ins.append(w[i:i + n]); i += n
         self.index()
+
+    def copy(self):
+        """Module(self.data()) without the trip through bytes"""
+        if any(x[0] >> 16 != len(x) for x in self.ins): return Module(self.data())   # (a rewrite's mistake: read as the bytes are)
+        m = Module.__new__(Module); m.header, m.ins = self.header[:], [x[:] for x in self.ins]
+        m.index()
+        return m
 
     def index(self):
         self.names, self.decos, self.types, self.consts, self.vars, self.caps, self.exts = {}, {}, {}, {}, {}, [], []
-        self.entry = None; self.modes = []
-        for x in self.ins:
+        self.entry = None; self.modes = []; self.fn_at = {}
+        names, decos, types, consts, vars_ = self.names, self.decos, self.types, self.consts, self.vars
+        rest = iter(self.ins)
+        for x in rest:   # the declarations (SPIR-V's logical layout: all of these but Function variables come before the first function)
             op = x[0] & 0xffff
-            if op == OP_NAME: self.names[x[1]] = string_at(x, 2)[0]
-            elif op == OP_DECORATE: self.decos.setdefault(x[1], {})[x[2]] = x[3:]
+            if op == OP_CONSTANT: consts[x[2]] = (x[1], x[3:])
+            elif op == OP_DECORATE: decos.setdefault(x[1], {})[x[2]] = x[3:]
+            elif op == OP_VARIABLE:
+                if len(x) >= 4: vars_[x[2]] = (x[1], x[3])
+            elif op == OP_NAME: names[x[1]] = string_at(x, 2)[0]
+            elif 19 <= op <= 39: types[x[1]] = x
             elif op == OP_CAPABILITY: self.caps.append(x[1])
             elif op == OP_EXTENSION: self.exts.append(string_at(x, 1)[0])
             elif op == OP_ENTRY_POINT: self.entry = x
             elif op == OP_EXECUTION_MODE: self.modes.append(x[2:])
-            elif 19 <= op <= 39: self.types[x[1]] = x
-            elif op == OP_CONSTANT: self.consts[x[2]] = (x[1], x[3:])
-            elif op == OP_VARIABLE and len(x) >= 4: self.vars[x[2]] = (x[1], x[3])
+            elif op == OP_FUNCTION: break
+        for x in [x for x in rest if x[0] & 0xffff == OP_VARIABLE]:
+            if len(x) >= 4: vars_[x[2]] = (x[1], x[3])
+
+    def body_at(self):
+        """The index of the first function: the declarations (capabilities, names, decorations, types, constants, global variables) are before it"""
+        for k, x in enumerate(self.ins):
+            if x[0] & 0xffff == OP_FUNCTION: return k
+        return len(self.ins)
+
+    def drop_names(self, gone):
+        """The names and decorations of the ids in gone taken out"""
+        k = self.body_at()
+        self.ins[:k] = [y for y in self.ins[:k] if not (y[0] & 0xffff in (OP_NAME, OP_DECORATE) and y[1] in gone)]
 
     def data(self):
-        return struct.pack('<%dI' % (5 + sum(len(x) for x in self.ins)), *self.header, *(v for x in self.ins for v in x))
+        return words_bytes([*self.header, *itertools.chain.from_iterable(self.ins)])
 
     def new_id(self):
         i = self.header[3]; self.header[3] += 1; return i
@@ -164,7 +196,9 @@ class Module:
 
     def set_binding(self, vid, s, b):
         for x in self.ins:
-            if x[0] & 0xffff == OP_DECORATE and x[1] == vid:
+            op = x[0] & 0xffff
+            if op == OP_FUNCTION: break
+            if op == OP_DECORATE and x[1] == vid:
                 if x[2] == DEC_SET: x[3] = s
                 elif x[2] == DEC_BINDING: x[3] = b
         d = self.decos.setdefault(vid, {})
@@ -197,8 +231,19 @@ class Module:
     def entry_function(self): return self.entry[2]
 
     def function_range(self, fid):   # (index of OpFunction, index of OpFunctionEnd)
-        a = next(k for k, x in enumerate(self.ins) if x[0] & 0xffff == OP_FUNCTION and x[2] == fid)
-        return a, next(k for k in range(a, len(self.ins)) if self.ins[k][0] & 0xffff == OP_FUNCTION_END)
+        a, ins = self.fn_at.get(fid, -1), self.ins   # where it was when last looked up, if it is still there
+        if a >= 0:   # ... or a few declarations further on
+            a = next((k for k in range(a, min(a + 16, len(ins))) if ins[k][0] & 0xffff == OP_FUNCTION and ins[k][2] == fid), -1)
+            self.fn_at[fid] = a
+        if a < 0:
+            for a, x in enumerate(ins):
+                if x[0] & 0xffff == OP_FUNCTION:
+                    self.fn_at[x[2]] = a
+                    if x[2] == fid: break
+            else: raise StopIteration
+        for e, x in enumerate(itertools.islice(ins, a, None), a):
+            if x[0] == 1 << 16 | OP_FUNCTION_END: return a, e
+        raise StopIteration
 
     def uses(self):
         """id → [instruction indices that take it as an operand] (operand positions are not decoded: a literal equal to an id counts too, which only widens the search)"""
@@ -623,18 +668,21 @@ def integer_only_inputs(m):
 
 def int_outputs(m):
     """Colour outputs (fragment Output locations) some store writes from integer bits (a bit cast of an integer value, whole or through an access chain)"""
-    u = value_uses(m); defs = {}
+    at = collections.defaultdict(list)   # pointer to an output, or to a part of it → its locations
+    for loc, (var, _) in m.io(SC_OUTPUT).items(): at[var].append(loc)
+    if not at: return set()
+    outs = {v: list(l) for v, l in at.items()}
+    stores = []
     for x in m.ins:
-        d = defined_id(x)
-        if d is not None: defs[d] = x
+        op = x[0] & 0xffff
+        if op == OP_STORE: stores.append(x)
+        elif op in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN) and x[3] in outs: at[x[2]] += outs[x[3]]
+    vals = collections.defaultdict(set)   # value stored → the locations
+    for x in stores:
+        if x[1] in at: vals[x[2]].update(at[x[1]])
     found = set()
-    for loc, (var, _) in m.io(SC_OUTPUT).items():
-        ptrs = [var] + [x[2] for x, p in u.get(var, []) if x[0] & 0xffff in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN) and p == 3]
-        for ptr in ptrs:
-            for x, p in u.get(ptr, []):
-                if x[0] & 0xffff == OP_STORE and p == 1:
-                    d = defs.get(x[2])
-                    if d and d[0] & 0xffff == OP_BITCAST: found.add(loc)   # the translator bit-casts only between integers and floats
+    for x in m.ins:
+        if x[0] & 0xffff == OP_BITCAST and x[2] in vals: found |= vals[x[2]]   # the translator bit-casts only between integers and floats
     return found
 
 
@@ -661,14 +709,16 @@ INTERLOCK_OPS, INTERLOCK_MODES = {5364, 5365}, {5366, 5367, 5368, 5369, 5370, 53
 
 
 def subgroup_used(m):
-    return any(x[0] & 0xffff in SUBGROUP_OPS for x in m.ins) or any(d.get(DEC_BUILTIN, [None])[0] in SUBGROUP_BUILTINS for d in m.decos.values()) or \
-        any(x[0] & 0xffff == OP_MEMBER_DECORATE and x[3] == DEC_BUILTIN and x[4] in SUBGROUP_BUILTINS for x in m.ins)
+    return not SUBGROUP_OPS.isdisjoint([x[0] & 0xffff for x in m.ins]) or any(d.get(DEC_BUILTIN, [None])[0] in SUBGROUP_BUILTINS for d in m.decos.values()) or \
+        any(x[0] & 0xffff == OP_MEMBER_DECORATE and x[3] == DEC_BUILTIN and x[4] in SUBGROUP_BUILTINS for x in m.ins[:m.body_at()])
 
 
 def separate_size_queries(m):
     """A size, level or sample count query of a separate texture (a descriptor array of images with no sampler, as the NVN2 texture pool): the translator
     (Instructions.cs GenerateTextureQuerySize) loads the image as a sampled image and takes its image with OpImage, which spirv-val refuses ("OpLoad Result Type does
     not match Pointer's type": 55 shaders of PRAGMATA). Load the image itself instead. A module without such a load is left as it is. -> loads changed"""
+    imgs = {x[2] for x in m.types.values() if x[0] & 0xffff == OP_TYPE_SAMPLED_IMAGE}
+    if not any(x[0] & 0xffff == OP_TYPE_POINTER and x[3] in imgs for x in m.types.values()): return 0   # no image kept without its sampler
     ptr = {v: p for v, (p, _) in m.vars.items()}
     ptr.update((x[2], x[1]) for x in m.ins if x[0] & 0xffff in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN))
     bad = {x[2]: x for x in m.ins if x[0] & 0xffff == OP_LOAD and m.op(x[1]) == OP_TYPE_SAMPLED_IMAGE and x[3] in ptr and m.pointee(ptr[x[3]])[1] == m.types[x[1]][2]}
@@ -989,19 +1039,19 @@ def strip_unused_caps(m):
     """Capabilities the translator declares in every module whatever it uses (its host answers say the device has them), dropped where nothing needs them, so a module asks the device
     only for what it uses: Float64 without a 64-bit float type (the phone has no shaderFloat64; a shader that used doubles was already lowered, Program.cs softfloat64), fragment shader
     interlock without an interlock instruction (with its extension and modes), the subgroup capabilities without a subgroup instruction or builtin. → names of those dropped"""
-    drop = set()
-    if not any(x[0] & 0xffff == OP_TYPE_FLOAT and x[2] == 64 for x in m.ins): drop.add(CAP_FLOAT64)
-    if not any(x[0] & 0xffff in INTERLOCK_OPS for x in m.ins): drop |= CAP_INTERLOCK
+    drop, body = set(), m.body_at()
+    if not any(x[0] & 0xffff == OP_TYPE_FLOAT and x[2] == 64 for x in m.ins[:body]): drop.add(CAP_FLOAT64)
+    if INTERLOCK_OPS.isdisjoint([x[0] & 0xffff for x in m.ins]): drop |= CAP_INTERLOCK
     if not subgroup_used(m): drop |= CAP_SUBGROUP
     drop &= set(m.caps)
     keep = []
-    for x in m.ins:
+    for x in m.ins[:body]:
         op = x[0] & 0xffff
         if op == OP_CAPABILITY and x[1] in drop: continue
         if op == OP_EXTENSION and drop & CAP_INTERLOCK and string_at(x, 1)[0] == 'SPV_EXT_fragment_shader_interlock': continue
         if op == OP_EXECUTION_MODE and drop & CAP_INTERLOCK and x[2] in INTERLOCK_MODES: continue
         keep.append(x)
-    m.ins = keep; m.index()
+    m.ins[:body] = keep; m.index()
     return sorted(CAPS.get(c, str(c)) for c in drop)
 
 
@@ -1177,7 +1227,7 @@ def retype_outputs(m, locs):
         if op == OP_LOAD and x[3] in ptr_of:
             v = m.new_id(); out.append([x[0], ptr_of[x[3]][1], v, *x[3:]]); out.append([4 << 16 | OP_BITCAST, x[1], x[2], v]); continue
         if op in (OP_STORE, OP_LOAD) or op in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN): out.append(x); continue
-        if in_fn and any(v in ptr_of for v in maybe_ids(x)):
+        if in_fn and not ptr_of.keys().isdisjoint(x) and any(v in ptr_of for v in maybe_ids(x)):
             raise ValueError(f'colour output used by opcode {op}')
         out.append(x)
     m.ins = out
@@ -1553,7 +1603,7 @@ def simplify_helpers(m):
                     gone = {y[2] for y in body[k0 + 1:km + 1] if len(y) > 2 and (y[0] & 0xffff) not in NO_RESULT_OPS} | {y[1] for y in body[k0 + 1:km + 1] if y[0] & 0xffff == OP_LABEL}
                     del body[k0 + 1:km + 1]
                     m.ins[a:e + 1] = body
-                    m.ins = [y for y in m.ins if not (y[0] & 0xffff in (OP_NAME, OP_DECORATE) and y[1] in gone)]
+                    m.drop_names(gone)
                     a, e = m.function_range(f); body = m.ins[a:e + 1]
         ksel = next((i for i, x in enumerate(body) if (x[0] & 0xffff) == OP_SELECTION_MERGE), None) if raw else None
         if ksel is not None and ksel + 2 < len(body) and (body[ksel + 1][0] & 0xffff) == OP_BRANCH_CONDITIONAL:
@@ -1583,14 +1633,14 @@ def simplify_helpers(m):
                         body.insert(ret_idx, sel_ins)
                         m.ins[a:e + 1] = body
                         gone_lbls = {merge_lbl, true_lbl}
-                        m.ins = [y for y in m.ins if not ((y[0] & 0xffff) in (OP_NAME, OP_DECORATE) and y[1] in gone_lbls)]
+                        m.drop_names(gone_lbls)
                         a, e = m.function_range(f); body = m.ins[a:e + 1]
                 elif op_rt == OP_RETURN and op_rf == OP_RETURN:
                     del body[km_lbl:km_lbl + 2]
                     del body[ksel:ksel + 3]
                     m.ins[a:e + 1] = body
                     gone_lbls = {merge_lbl, true_lbl}
-                    m.ins = [y for y in m.ins if not ((y[0] & 0xffff) in (OP_NAME, OP_DECORATE) and y[1] in gone_lbls)]
+                    m.drop_names(gone_lbls)
                     a, e = m.function_range(f); body = m.ins[a:e + 1]
         params = []
         k = 1
@@ -1602,8 +1652,7 @@ def simplify_helpers(m):
         for x in body[k:]:
             op = x[0] & 0xffff
             if op == OP_LOAD and len(x) == 4 and x[3] in p_ids: continue
-            for w in x[1:]:
-                if w in p_ids: bad.add(w)
+            if not p_ids.isdisjoint(x): bad.update(p_ids.intersection(x[1:]))
         ro, new_ptys = {}, []
         for idx, (_, pty, pid) in enumerate(params):
             if pid not in bad and m.op(pty) == OP_TYPE_POINTER and m.types[pty][2] == SC_FUNCTION:
@@ -1617,7 +1666,7 @@ def simplify_helpers(m):
             op = x[0] & 0xffff
             if op == OP_LOAD and len(x) == 4 and x[3] in ro_pid:
                 remap[x[2]] = x[3]; continue
-            if remap: _remap_operands(x, remap)
+            if remap and not remap.keys().isdisjoint(x): _remap_operands(x, remap)
             out.append(x)
         body = out
         body[0][4] = m.add_type(OP_TYPE_FUNCTION_, body[0][1], *new_ptys)
@@ -1714,7 +1763,7 @@ def loop_pool_search(m):
         body[k0 + 1:k0 + 1] = [[4 << 16 | OP_VARIABLE, pty, vlo, SC_FUNCTION], [4 << 16 | OP_VARIABLE, pty, vst, SC_FUNCTION]]
         m.ins[a:e + 1] = body
         gone = defs - tdefs - {last}
-        m.ins = [y for y in m.ins if not ((y[0] & 0xffff) in (OP_NAME, OP_DECORATE) and y[1] in gone)]
+        m.drop_names(gone)
         done += 1
     if done: m.index()
     return done
@@ -1915,7 +1964,7 @@ def cache_raw_loads(m, tables, made=None):
         a, e = m.function_range(f)
         gone = {x[1] if x[0] & 0xffff == OP_LABEL else x[2] for x in m.ins[a:e + 1] if (x[0] & 0xffff) not in NO_RESULT_OPS and len(x) > 2 or x[0] & 0xffff == OP_LABEL}
         del m.ins[a:e + 1]
-        m.ins = [y for y in m.ins if not ((y[0] & 0xffff) in (OP_NAME, OP_DECORATE) and y[1] in gone)]
+        m.drop_names(gone)
     m.index()
     return done
 
@@ -2007,6 +2056,416 @@ def _cached_load_fn(m, h, n, cache, helper, T):
     op(OP_FUNCTION_END)
     m.ins += ins
     return fid
+
+
+# ---------- Raw global memory through page windows (a profile's shader_pool_windows) ----------
+OP_UGREATER_THAN_EQUAL = 174
+POOL_PAGE = 4096   # every start and end in the pool table is a multiple of this (vka_draw.c gmem_map checks it), so all bytes of one guest page have one answer
+
+
+class _PoolValues:
+    """Value numbers of a function's integer expressions: equal numbers, equal bits wherever both are defined. Constant buffer, push constant and input reads are numbered
+    by what they read; a local variable's by its last store in the block; anything else is its own id. Sums are kept as (terms, constant), and a constant is moved out
+    through masks, shifts and products that cannot change by it: ((X + 72) & ~3) and ((X + 80) & ~3) are one term and 72, 80"""
+    PURE = set(range(109, 206)) - {109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123} | {OP_COMPOSITE_CONSTRUCT}
+
+    def __init__(self, m, body, blocks, pos):
+        self.m, self.blocks, self.pos, self.memo, self.tab, self.names = m, blocks, pos, {}, {}, {}
+        self.defs = {x[2]: x for x in body if len(x) > 2 and (x[0] & 0xffff) not in NO_RESULT_OPS and x[0] & 0xffff != OP_LABEL}
+        self.version = {}   # a load of a local variable → (block, the stores to it, or the calls, before it in the block)
+        b, n = None, {}
+        for x in body:
+            op = x[0] & 0xffff
+            if op == OP_LABEL: b, n = x[1], {}
+            elif op == OP_STORE: v = self.base(x[1]); n[v] = n.get(v, 0) + 1
+            elif op == OP_FUNCTION_CALL: n[None] = n.get(None, 0) + 1
+            elif op == 63 or op == 64: n[None] = n.get(None, 0) + 1   # OpCopyMemory, OpCopyMemorySized
+            elif op == OP_LOAD and (self.m.vars.get(x[3], (0, 0))[1] == SC_PRIVATE or self.defs.get(x[3], [0])[0] & 0xffff == OP_VARIABLE): self.version[x[2]] = (b, n.get(x[3], 0), n.get(None, 0))
+
+    def base(self, p):
+        while p in self.defs and self.defs[p][0] & 0xffff in (OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN, OP_COPY_OBJECT): p = self.defs[p][3]
+        return p
+
+    def root(self, v):
+        while v in self.defs and self.defs[v][0] & 0xffff in (OP_BITCAST, OP_COPY_OBJECT) and self.scalar32(self.defs[v][1]) and self.scalar32(self.type_of(self.defs[v][3])): v = self.defs[v][3]
+        return v
+
+    def type_of(self, v): return self.defs[v][1] if v in self.defs else self.m.consts[v][0] if v in self.m.consts else self.m.vars[v][0] if v in self.m.vars else None
+
+    def scalar32(self, t): return t is not None and ((self.m.int_type(t) or (0,))[0] == 32 or self.m.types.get(t, [0, 0, 0])[0] & 0xffff == OP_TYPE_FLOAT and self.m.types[t][2] == 32)
+
+    def const(self, v):
+        v = self.root(v)
+        return self.m.consts[v][1][0] if v in self.m.consts and len(self.m.consts[v][1]) == 1 and self.scalar32(self.m.consts[v][0]) else None
+
+    def constant_memory(self, p):   # memory no shader of the draw writes
+        v = self.base(p)
+        if v not in self.m.vars or v in self.m.decos and DEC_NON_UNIFORM in self.m.decos[v]: return False
+        ptr, sc = self.m.vars[v]
+        if sc in (SC_PUSH_CONSTANT, SC_INPUT): return True
+        return sc == SC_UNIFORM and DEC_BUFFER_BLOCK not in self.m.decos.get(self.m.strip_arrays(self.m.pointee(ptr)[1])[0], {})
+
+    def key(self, t): return t if t[0] in ('id', 'sum') else ('#', self.tab.setdefault(t, len(self.tab)))
+
+    def vn(self, v):
+        """→ ('sum', terms, constant)"""
+        order, stack = [], [v]
+        while stack:   # (without recursion: an expression can be thousands deep)
+            u = self.root(stack.pop())
+            if u in self.memo: continue
+            x = self.defs.get(u)
+            need = [self.root(i) for i in self.operands(x)] if x is not None else []
+            need = [i for i in need if i not in self.memo]
+            if need: stack.append(u); stack.extend(need)
+            else: self.memo[u] = self.number(u, x)
+        return self.memo[self.root(v)]
+
+    def operands(self, x):   # the ids whose numbers x's number is made of
+        op = x[0] & 0xffff
+        if op in self.PURE: return x[3:]
+        if op == OP_COMPOSITE_EXTRACT: return x[3:4]
+        if op == OP_LOAD and len(x) == 4 and self.constant_memory(x[3]):
+            out, p = [], x[3]
+            while p in self.defs: out += self.defs[p][4:]; p = self.defs[p][3]
+            return out
+        return []
+
+    def number(self, u, x):
+        c = self.const(u)
+        if c is not None: return ('sum', (), c)
+        one = lambda t: ('sum', (t,), 0)
+        if x is None: return one(('id', u))
+        op = x[0] & 0xffff; g = lambda i: self.memo[self.root(i)]
+        def add(a, b, s=1): return ('sum', tuple(sorted(a[1] + b[1], key=repr)), (a[2] + s * b[2]) & 0xffffffff)
+        if self.scalar32(x[1]) and self.m.int_type(x[1]):
+            if op == OP_IADD: return add(g(x[3]), g(x[4]))
+            if op == OP_ISUB and not g(x[4])[1]: return add(g(x[3]), g(x[4]), -1)   # OpISub of a constant
+            for a, k in ((g(x[3]), g(x[4])), (g(x[4]), g(x[3]))) if op in (OP_IMUL, OP_BITWISE_AND) else ((g(x[3]), g(x[4])),) if op == OP_SHL_LOGICAL else ():
+                if k[1] or not a[1]: continue
+                k = k[2]; t = ('sum', a[1], 0)
+                if op == OP_SHL_LOGICAL and k < 32: return ('sum', (self.key((op, t, k)),), a[2] << k & 0xffffffff)
+                if op == OP_IMUL: return ('sum', (self.key((op, t, k)),), a[2] * k & 0xffffffff)
+                low = (~k & 0xffffffff) + 1   # a mask that clears the low bits only: a constant with those bits clear goes through it
+                if op == OP_BITWISE_AND and low & low - 1 == 0 and low and a[2] % low == 0: return ('sum', (self.key((op, t, k)),), a[2])
+        if op in self.PURE:
+            w = [g(i) for i in x[3:]]
+            if op in (OP_IMUL, OP_BITWISE_AND, 197, 198, OP_IEQUAL_, OP_INOT_EQUAL): w.sort(key=repr)
+            return one(self.key((op, x[1], *w)))
+        if op == OP_COMPOSITE_EXTRACT: return one(self.key((op, g(x[3]), *x[4:])))
+        if op == OP_LOAD and len(x) == 4:
+            if self.constant_memory(x[3]):
+                w, p = [], x[3]
+                while p in self.defs: w = [g(i) for i in self.defs[p][4:]] + w; p = self.defs[p][3]
+                return one(self.key((op, x[1], p, *w)))
+            if u in self.version: return one(self.key((op, x[1], x[3], *self.version[u])))
+        return one(('id', u))
+
+    def zeros(self, n):
+        """Low bits of a value number's terms (its constant left out) that are surely zero, 32 at most"""
+        if not n[1]: return 32
+        if len(self.names) != len(self.tab): self.names = {('#', i): t for t, i in self.tab.items()}
+        low = lambda c: (c & -c).bit_length() - 1 if c else 32
+        def whole(n): return min(low(n[2]), self.zeros(n))
+        def term(t):
+            t = self.names.get(t)
+            if t is None or t[0] not in (OP_SHL_LOGICAL, OP_IMUL, OP_BITWISE_AND): return 0
+            if isinstance(t[1], tuple): return {OP_SHL_LOGICAL: lambda: whole(t[1]) + t[2], OP_IMUL: lambda: whole(t[1]) + low(t[2]), OP_BITWISE_AND: lambda: max(whole(t[1]), low(t[2]))}[t[0]]()
+            return max(map(whole, t[2:])) if t[0] == OP_BITWISE_AND else 0
+        return min(32, *map(term, n[1]))
+
+
+def pool_windows(m, tables):
+    """The entry function's raw global memory loads (cache_raw_loads' helpers' calls) read through windows: the loads whose addresses are one 64-bit base plus one value plus
+    constants less than a page apart share one table lookup, made where it dominates all of them, and each reads its word at the device address found plus its distance.
+
+    A window is at most a page long and the table's entries start and end on pages, so its words lie in two pages at most, and a page is in one entry whole or in none: the
+    lookup answers for the window's first word and for the first word of the next page, and a load takes the answer of its page. A window at an unsigned 32-bit offset that
+    may wrap (base + (X + c), the sum in 32 bits) has a third answer, for the words past the wrap: both parts together are still at most a page long, and the base stands at the
+    same place in its page before and after 4 GiB, so there is one page's end among them and one wrap. A page in no entry answers with the table's sink and a mask of 0: the
+    word is 0, as the helper gives. So every load gives the bits the helper gives, whatever the table holds. The loads themselves stay where they are (a store between two of
+    them is seen as before); only table reads move up, and those read a table no shader writes.
+    Two words or more of one aligned 16 bytes in a block, with no write between them, are one load of four words.
+
+    Why: the driver inlines each helper call, a loop and a branch each. PRAGMATA's pixel shaders make 113 to 437 of them (a material's constants, 4 bytes at a time), and
+    Turnip took 2 to 58 s a shader, about as the number of calls to the power 2.3. → the number of loads replaced"""
+    ent = m.entry_function()
+    fns = [x[2] for x in m.ins if x[0] & 0xffff == OP_FUNCTION]
+    helpers = {f: h for f in fns if f != ent for h in [_raw_load_helper(m, f, tables)] if h} if tables else {}
+    if not helpers: return 0
+    a, e = m.function_range(ent)
+    body = m.ins[a:e + 1]
+    calls = [k for k, x in enumerate(body) if x[0] & 0xffff == OP_FUNCTION_CALL and x[3] in helpers and len(x) == 6]
+    if len(calls) < GMEM_CACHE_MIN_CALLS: return 0
+    blks, start, block, preds, term = [], {}, [None] * len(body), {}, {}
+    cur = None
+    for k, x in enumerate(body):
+        op = x[0] & 0xffff
+        if op == OP_LABEL: cur = x[1]; blks.append(cur); start[cur] = k; preds.setdefault(cur, [])
+        block[k] = cur
+        if op in (OP_BRANCH, OP_BRANCH_CONDITIONAL, 251, OP_KILL, OP_RETURN, OP_RETURN_VALUE, 255, 4416):
+            term[cur] = k - 1 if body[k - 1][0] & 0xffff in (OP_LOOP_MERGE, OP_SELECTION_MERGE) else k
+            for t in {OP_BRANCH: x[1:2], OP_BRANCH_CONDITIONAL: x[2:4], 251: x[2:3] + x[4::2]}.get(op, ()): preds.setdefault(t, []).append(cur)
+    dom = _dominance(blks, preds)
+    at = {x[2]: k for k, x in enumerate(body) if len(x) > 2 and (x[0] & 0xffff) not in NO_RESULT_OPS and x[0] & 0xffff != OP_LABEL}
+    V = _PoolValues(m, body, blks, at); defs = V.defs
+    # each call: (body index, base low, base high, offset or None, window key, constant), address = (high : base low) + zero-extended (offset + constant) or + constant
+    def split(lo, hi):
+        x, y = defs.get(V.root(lo)), defs.get(V.root(hi))
+        if x is None or y is None or x[0] & 0xffff != OP_IADD or y[0] & 0xffff != OP_IADD: return None
+        p, q = x[3], x[4]
+        for h, s in ((y[3], y[4]), (y[4], y[3])):
+            s = defs.get(V.root(s))
+            if s is None or s[0] & 0xffff != OP_SELECT or V.const(s[4]) != 1 or V.const(s[5]) != 0: continue
+            lt = defs.get(V.root(s[3]))
+            if lt is None or lt[0] & 0xffff != OP_ULESS_THAN or V.vn(lt[3]) != V.vn(lo): continue
+            if V.vn(lt[4]) not in (V.vn(p), V.vn(q)): continue   # (a sum is below either operand exactly when it wrapped)
+            if V.const(p) is not None: p, q = q, p
+            elif V.const(q) is None and V.vn(p)[2] and not V.vn(q)[2]: p, q = q, p   # the constant belongs to the offset
+            return p, h, q
+        return None
+    groups = {}
+    for k in calls:
+        x = body[k]; s = split(x[4], x[5]); h = x[3]
+        if s is None: use = (k, x[4], x[5], None, 0); key = (h, V.vn(x[4]), V.vn(x[5]), None)
+        elif (c := V.const(s[2])) is not None: use = (k, s[0], s[1], None, c); key = (h, V.vn(s[0]), V.vn(s[1]), None)
+        else: n = V.vn(s[2]); use = (k, s[0], s[1], s[2], n[2] - (n[2] >> 31 << 32)); key = (h, V.vn(s[0]), V.vn(s[1]), n[1])
+        groups.setdefault(key, []).append(use)
+    # ---- declarations
+    bty, u32 = m.add_type(OP_TYPE_BOOL), m.add_type(OP_TYPE_INT, 32, 0)
+    v4, u64 = m.add_type(OP_TYPE_VECTOR, u32, 4), m.add_type(OP_TYPE_INT, 64, 0)
+    pv4 = m.add_type(OP_TYPE_POINTER, SC_PHYSICAL_STORAGE_BUFFER, v4)
+    U = lambda v: m.add_const(u32, v)
+    wide = {}
+    def L(v):   # a 64-bit constant
+        if v not in wide:
+            wide[v] = m.new_id(); m._insert_decl([5 << 16 | OP_CONSTANT, u64, wide[v], v, 0])
+        return wide[v]
+    caches = {}
+    for h in helpers.values():
+        if h['table'] in caches: continue
+        pp = m.add_type(OP_TYPE_POINTER, SC_PRIVATE, u32); cv = []
+        for k in range(6):
+            i = m.new_id(); m._insert_decl([5 << 16 | OP_VARIABLE, pp, i, SC_PRIVATE, U(0xffffffff) if k < 2 else U(0)]); cv.append(i)
+        caches[h['table']] = cv
+    if m.header[1] >= 0x10400:
+        m.entry = m.entry + [i for cv in caches.values() for i in cv]; m.entry[0] = len(m.entry) << 16 | OP_ENTRY_POINT
+        m.ins[next(k for k, x in enumerate(m.ins) if x[0] & 0xffff == OP_ENTRY_POINT)] = m.entry
+    lookup = {}
+    before, instead = collections.defaultdict(list), {}   # body index → instructions put before it; a call's body index → what takes its place
+    def emit(out, op, ty, *w):
+        r = m.new_id(); out.append([(3 + len(w)) << 16 | op, ty, r, *w]); return r
+    class Stuck(Exception): pass
+    def bring(v, spot, out, memo):
+        """v's value at body index spot: v itself where it is defined before, else its expression made again there"""
+        if v not in at: return v
+        if v in memo: return memo[v]
+        b = block[spot]
+        if at[v] < spot if block[at[v]] == b else dom(block[at[v]], b): return v
+        x = defs[v]; op = x[0] & 0xffff
+        if op not in (OP_BITCAST, OP_COPY_OBJECT, OP_COMPOSITE_EXTRACT, OP_ACCESS_CHAIN, OP_IN_BOUNDS_ACCESS_CHAIN) and op not in V.PURE and not (op == OP_LOAD and len(x) == 4 and V.constant_memory(x[3])): raise Stuck
+        if v in m.decos: raise Stuck
+        n = 4 if op == OP_COMPOSITE_EXTRACT else len(x)
+        y = [*x[:3], *(bring(i, spot, out, memo) for i in x[3:n]), *x[n:]]
+        y[2] = m.new_id(); out.append(y); memo[v] = y[2]
+        return y[2]
+    def sum_zeros(v): n = V.vn(v); return min(V.zeros(n), 4 if n[2] % 16 == 0 else 0)
+    memos = collections.defaultdict(dict)
+    done = 0
+    def window(uses, h):
+        """One lookup for these uses (sorted by constant), and their loads"""
+        first, spot = uses[0], None
+        ub = {block[u[0]] for u in uses}
+        near = None
+        for b in blks:
+            if all(dom(b, u) for u in ub) and (near is None or dom(near, b)): near = b
+        inside = [u[0] for u in uses if block[u[0]] == near]
+        spot = min(inside) if inside else term[near]
+        rows = h['mem'] == [2, 4] and sum_zeros(first[1]) >= 4 and (first[3] is None or V.zeros(V.vn(first[3])) >= 4)
+        base = first[4] - first[4] % 16 if rows else first[4]
+        new, memo = [], dict(memos[spot])
+        def here(v):   # v at the spot, as a uint
+            w = bring(v, spot, new, memo)
+            return w if V.type_of(v) == u32 else emit(new, OP_BITCAST, u32, w)
+        lo, hi = here(first[1]), here(first[2])
+        if first[3] is None: off = U(base & 0xffffffff)
+        else:
+            off = here(first[3])
+            if first[4] != base: off = emit(new, OP_IADD, u32, off, U(base - first[4] & 0xffffffff))
+        span = uses[-1][4] - base
+        n = 1 if span == 0 else 2 if first[3] is None else 3   # (a constant offset does not wrap)
+        f = lookup.get((h['table'], n))
+        if f is None: f = lookup[h['table'], n] = _pool_window_fn(m, h, n, caches[h['table']], L)
+        r = emit(new, OP_FUNCTION_CALL, f[1], f[0], lo, hi, off, U(span))
+        part = [emit(new, OP_COMPOSITE_EXTRACT, u64 if k < n else u32, r, k) for k in range(3 * n - 1)]   # n device addresses, n masks, n - 1 ends
+        before[spot] += new; memos[spot] = memo
+        # the loads, block by block
+        where = {u[0]: u[4] - base for u in uses}
+        def read(out, o, words):   # the word(s) at o bytes into the window, unmasked, and the mask
+            p, mask = part[0], part[n]
+            if o:
+                for k in range(1, n):
+                    past = emit(out, OP_UGREATER_THAN_EQUAL, bty, U(o), part[2 * n + k - 1])
+                    p, mask = emit(out, OP_SELECT, u64, past, part[k], p), emit(out, OP_SELECT, u32, past, part[n + k], mask)
+                p = emit(out, OP_IADD, u64, p, L(o))
+            if words == 4: return emit(out, OP_LOAD, v4, emit(out, OP_CONVERT_U_TO_PTR, pv4, p), 2, 16), mask
+            p = emit(out, OP_CONVERT_U_TO_PTR, h['pptr'], p)
+            if h['member']: p = emit(out, OP_ACCESS_CHAIN, h['member'][0], p, h['member'][1])
+            w = emit(out, OP_LOAD, h['word'], p, *h['mem'])
+            return w if h['word'] == u32 else emit(out, OP_BITCAST, u32, w), mask
+        for b in ub:
+            runs, cur = [], []   # the uses of the block between two writes
+            k = start[b]
+            while k < len(body) and block[k] == b:
+                x = body[k]; op = x[0] & 0xffff
+                if k in where: cur.append(k)
+                elif op in _RUN_BREAKERS or op == OP_FUNCTION_CALL and x[3] not in helpers or op == OP_STORE and _store_class(m, defs, x[1]) not in (SC_FUNCTION, SC_PRIVATE, SC_OUTPUT): runs.append(cur); cur = []
+                k += 1
+            for run in (*runs, cur):
+                row = collections.defaultdict(set)
+                for k in run: row[where[k] // 16].add(where[k])
+                got = {}
+                for k in run:
+                    o, out, x = where[k], [], body[k]
+                    if o not in got:
+                        if rows and len(row[o // 16]) > 1:
+                            v, mask = read(out, o // 16 * 16, 4)
+                            for j in sorted(row[o // 16]): got[j] = emit(out, OP_BITWISE_AND, u32, emit(out, OP_COMPOSITE_EXTRACT, u32, v, j % 16 // 4), mask)
+                        else: got[o] = emit(out, OP_BITWISE_AND, u32, *read(out, o, 1))
+                    out.append([4 << 16 | (OP_COPY_OBJECT if x[1] == u32 else OP_BITCAST), x[1], x[2], got[o]])
+                    instead[k] = out
+    for key, uses in groups.items():
+        uses.sort(key=lambda u: (u[4], u[0]))
+        while uses:
+            lim = uses[0][4] // 16 * 16 + POOL_PAGE   # (counted from the row the first word is in)
+            n = sum(u[4] < lim for u in uses); now, uses = uses[:n], uses[n:]
+            try: window(now, helpers[key[0]])
+            except Stuck:   # the base cannot be made again above all of them: a lookup each, where they are
+                for u in now: window([u], helpers[key[0]])
+            done += n
+    out = []
+    for k, x in enumerate(body): out += before.get(k, ()); out += instead.get(k, (x,))
+    a, e = m.function_range(ent)
+    m.ins[a:e + 1] = out
+    called = {x[3] for x in m.ins if x[0] & 0xffff == OP_FUNCTION_CALL}
+    for f in helpers:
+        if f in called: continue
+        a, e = m.function_range(f)
+        gone = {x[1] if x[0] & 0xffff == OP_LABEL else x[2] for x in m.ins[a:e + 1] if (x[0] & 0xffff) not in NO_RESULT_OPS and len(x) > 2 or x[0] & 0xffff == OP_LABEL}
+        del m.ins[a:e + 1]
+        m.drop_names(gone)
+    m.index()
+    return done
+
+
+def _pool_window_fn(m, h, n, cache, L):
+    """pool_windows' lookup → (function, its result type): (base low, base high, offset, span) → {n device addresses, n masks, n - 1 ends}. The word o bytes into the window
+    (o <= span) is at address k + o under mask k, k the number of ends at or below o"""
+    ins = []
+    bty, u32, u64 = m.add_type(OP_TYPE_BOOL), m.add_type(OP_TYPE_INT, 32, 0), m.add_type(OP_TYPE_INT, 64, 0)
+    v2 = m.add_type(OP_TYPE_VECTOR, u32, 2)
+    ity, tptr, table = h['ity'], h['tptr'], h['table']
+    U = lambda v: m.add_const(u32, v)
+    I = lambda v: m.add_const(ity, v)
+    rty = m.new_id(); m.types[rty] = [(1 + 3 * n) << 16 | OP_TYPE_STRUCT, rty, *[u64] * n, *[u32] * (2 * n - 1)]; m._insert_decl(m.types[rty])
+    fty = m.add_type(OP_TYPE_FUNCTION_, rty, u32, u32, u32, u32)
+    def op(o, *w): ins.append([(len(w) + 1) << 16 | o, *w])
+    def val(o, ty, *w):
+        r = m.new_id(); ins.append([(len(w) + 3) << 16 | o, ty, r, *w]); return r
+    def cast(v, frm, to): return v if frm == to else val(OP_BITCAST, to, v)
+    def word(idx, w):
+        p = val(OP_ACCESS_CHAIN, tptr, table, I(0), val(OP_IADD, ity, val(OP_IMUL, ity, idx, I(8)), I(w)))
+        return cast(val(OP_LOAD, m.pointee(tptr)[1], p), m.pointee(tptr)[1], u32)
+    def lt(ahi, alo, bhi, blo, eq=False):
+        return val(OP_LOGICAL_OR, bty, val(OP_ULESS_THAN, bty, ahi, bhi),
+                   val(OP_LOGICAL_AND, bty, val(OP_IEQUAL_, bty, ahi, bhi), val(OP_ULESS_THAN_EQUAL if eq else OP_ULESS_THAN, bty, alo, blo)))
+    def carry(s, a): return val(OP_SELECT, u32, val(OP_ULESS_THAN, bty, s, a), U(1), U(0))
+    def add64(alo, ahi, blo, bhi=None):
+        lo = val(OP_IADD, u32, alo, blo); c = carry(lo, alo)
+        return lo, val(OP_IADD, u32, ahi if bhi is None else val(OP_IADD, u32, ahi, bhi), c)
+    def pair(lo, hi): return val(OP_BITCAST, u64, val(OP_COMPOSITE_CONSTRUCT, v2, lo, hi))
+    fid, plo, phi, poff, pspan = (m.new_id() for _ in range(5))
+    E, HOT, COLD, M = (m.new_id() for _ in range(4))
+    ins += [[5 << 16 | OP_FUNCTION, rty, fid, 0, fty], *([3 << 16 | OP_FUNCTION_PARAMETER, u32, p] for p in (plo, phi, poff, pspan))]
+    op(OP_LABEL, E)
+    alo, ahi = add64(plo, phi, poff)
+    ends, wrap = [], None
+    if n > 1: ends = [val(OP_ISUB, u32, U(POOL_PAGE), val(OP_BITWISE_AND, u32, alo, U(POOL_PAGE - 1)))]   # bytes to the end of the first word's page
+    if n > 2:   # bytes to where the offset wraps, if a word of the window is past it
+        wraps = val(OP_ULESS_THAN, bty, val(OP_IADD, u32, poff, pspan), poff)
+        wrap = val(OP_SELECT, u32, wraps, val(OP_ISUB, u32, U(0), poff), U(0xffffffff))
+        less = val(OP_ULESS_THAN, bty, ends[0], wrap)
+        ends = [val(OP_SELECT, u32, less, ends[0], wrap), val(OP_SELECT, u32, less, wrap, ends[0])]
+    c = [val(OP_LOAD, u32, v) for v in cache]
+    zlo, zhi = (alo, ahi) if n == 1 else add64(alo, ahi, pspan)
+    hit = val(OP_LOGICAL_AND, bty, lt(c[1], c[0], ahi, alo, eq=True), lt(zhi, zlo, c[3], c[2]))
+    if n > 1: hit = val(OP_LOGICAL_AND, bty, hit, val(OP_ULESS_THAN_EQUAL, bty, ahi, zhi))   # (no wrap of the 64 bits)
+    if n > 2: hit = val(OP_LOGICAL_AND, bty, hit, val(OP_LOGICAL_NOT, bty, wraps))
+    op(OP_SELECTION_MERGE, M, 0); op(OP_BRANCH_CONDITIONAL, hit, HOT, COLD)
+    op(OP_LABEL, HOT)
+    hp = pair(*add64(alo, ahi, c[4], c[5]))
+    op(OP_BRANCH, M)
+    # the word at o (0, then each end): the 2 MiB chunk's hint, else the search
+    LH, LB, LC, LM, SB, SH, SBB, SC, SM, SMM = (m.new_id() for _ in range(10))
+    x0, s0, x1, s1 = (m.new_id() for _ in range(4))
+    old, new = [m.new_id() for _ in range(2 * n)], [m.new_id() for _ in range(2 * n)]
+    op(OP_LABEL, COLD)
+    pre = COLD
+    if n > 1:
+        k0, k1, o0, o1 = (m.new_id() for _ in range(4))
+        zero64 = L(0)
+        op(OP_BRANCH, LH); op(OP_LABEL, LH)
+        for r, a, b in ((k0, U(0), k1), (o0, U(0), o1)): ins.append([7 << 16 | OP_PHI, u32, r, a, COLD, b, LC])
+        for j in range(2 * n): ins.append([7 << 16 | OP_PHI, u64 if j < n else u32, old[j], zero64 if j < n else U(0), COLD, new[j], LC])
+        op(OP_LOOP_MERGE, LM, LC, LOOP_DONT_UNROLL); op(OP_BRANCH, LB); op(OP_LABEL, LB); pre = LB
+        blo, bhi = alo, ahi   # the address the window's distances count from in this part: 4 GiB lower past the wrap
+        if n > 2: bhi = val(OP_IADD, u32, ahi, val(OP_SELECT, u32, val(OP_UGREATER_THAN_EQUAL, bty, o0, wrap), U(0xffffffff), U(0)))
+        x, y = add64(blo, bhi, o0)
+    else: blo, bhi = x, y = alo, ahi
+    chunk = val(OP_BITWISE_OR, u32, val(OP_SHL_LOGICAL, u32, y, U(11)), val(OP_SHR_LOGICAL, u32, x, U(21)))
+    hw = word(cast(val(OP_BITWISE_AND, u32, chunk, U(8191)), u32, ity), 6)
+    hidx = val(OP_BITWISE_AND, u32, hw, U(8191))
+    hok = val(OP_LOGICAL_AND, bty, val(OP_LOGICAL_AND, bty, val(OP_INOT_EQUAL, bty, hidx, U(0)), val(OP_IEQUAL_, bty, val(OP_SHR_LOGICAL, u32, hw, U(13)), chunk)),
+              val(OP_ULESS_THAN, bty, y, U(256)))
+    hidx = cast(hidx, u32, ity)
+    hok = val(OP_LOGICAL_AND, bty, hok, lt(y, x, word(hidx, 3), word(hidx, 2)))
+    op(OP_SELECTION_MERGE, SMM, 0); op(OP_BRANCH_CONDITIONAL, hok, SMM, SB)
+    op(OP_LABEL, SB); op(OP_BRANCH, SH)
+    op(OP_LABEL, SH)
+    ins.append([7 << 16 | OP_PHI, ity, x0, I(0), SB, x1, SC]); ins.append([7 << 16 | OP_PHI, ity, s0, I(4096), SB, s1, SC])
+    op(OP_LOOP_MERGE, SM, SC, LOOP_DONT_UNROLL); op(OP_BRANCH, SBB)
+    op(OP_LABEL, SBB)
+    nx = val(OP_IADD, ity, x0, s0)
+    ins.append([6 << 16 | OP_SELECT, ity, x1, lt(word(nx, 1), word(nx, 0), y, x, eq=True), nx, x0])
+    ins.append([5 << 16 | OP_SHR_LOGICAL, ity, s1, s0, I(1)])
+    more = val(OP_INOT_EQUAL, bty, s1, I(0))
+    op(OP_BRANCH, SC); op(OP_LABEL, SC); op(OP_BRANCH_CONDITIONAL, more, SH, SM)
+    op(OP_LABEL, SM); op(OP_BRANCH, SMM)
+    op(OP_LABEL, SMM)
+    idx = val(OP_PHI, ity, hidx, pre, x1, SM)
+    ws = [word(idx, w) for w in range(6)]
+    found = val(OP_LOGICAL_AND, bty, lt(ws[1], ws[0], y, x, eq=True), lt(y, x, ws[3], ws[2]))
+    for v, wv, was in zip(cache, ws, c if n == 1 else [val(OP_LOAD, u32, v) for v in cache]): op(OP_STORE, v, val(OP_SELECT, u32, found, wv, was))
+    dlo, dhi = add64(blo, bhi, ws[4], ws[5])
+    p = pair(val(OP_SELECT, u32, found, dlo, word(I(0), 6)), val(OP_SELECT, u32, found, dhi, word(I(0), 7)))
+    mask = val(OP_SELECT, u32, found, U(0xffffffff), U(0))
+    if n > 1:
+        for j in range(n):
+            here = val(OP_IEQUAL_, bty, k0, U(j))
+            ins.append([6 << 16 | OP_SELECT, u64, new[j], here, p, old[j]]); ins.append([6 << 16 | OP_SELECT, u32, new[n + j], here, mask, old[n + j]])
+        nxt = ends[0] if n == 2 else val(OP_SELECT, u32, val(OP_IEQUAL_, bty, k0, U(0)), *ends)
+        ins.append([4 << 16 | OP_COPY_OBJECT, u32, o1, nxt])
+        ins.append([5 << 16 | OP_IADD, u32, k1, k0, U(1)])
+        again = val(OP_LOGICAL_AND, bty, val(OP_ULESS_THAN, bty, k1, U(n)), val(OP_ULESS_THAN_EQUAL, bty, o1, pspan))
+        op(OP_BRANCH, LC); op(OP_LABEL, LC); op(OP_BRANCH_CONDITIONAL, again, LH, LM)
+        op(OP_LABEL, LM); pre = LM
+    else: new, pre = [p, mask], SMM
+    op(OP_BRANCH, M)
+    op(OP_LABEL, M)
+    res = [val(OP_PHI, u64 if j < n else u32, hp if j < n else U(0xffffffff), HOT, new[j], pre) for j in range(2 * n)]
+    op(OP_RETURN_VALUE, val(OP_COMPOSITE_CONSTRUCT, rty, *res, *ends))
+    op(OP_FUNCTION_END)
+    m.ins += ins
+    return fid, rty
 
 
 OP_UMUL_EXTENDED, OP_ARRAY_LENGTH, OP_TYPE_MATRIX = 151, 68, 24
@@ -2275,6 +2734,7 @@ def direct_raw_loads(m, tables, runs):
 def lower_image_offsets(m):
     """Lower dynamic Offset operands on OpImageFetch instructions to explicit coordinate addition (OpIAdd),
     satisfying Vulkan 1.3 SPIR-V VUID-RuntimeSpirv-Offset-10213."""
+    if not any(x[0] & 0xffff == 95 and len(x) >= 6 and x[5] & 0x10 for x in m.ins): return lower_sample_offsets(m)
     type_of = {}
     for x in m.ins:
         if len(x) >= 3 and x[1] in m.types:
@@ -2533,60 +2993,63 @@ def promote_locals(m):
     lower_image_offsets(m)
     simplify_helpers(m)
     def _promote():
-        for f in [x[2] for x in m.ins if x[0] & 0xffff == OP_FUNCTION]:
-            while True:
-                a, e = m.function_range(f)
-                body = m.ins[a:e + 1]
-                blks = [x[1] for x in body if x[0] & 0xffff == OP_LABEL]
-                fvars = {x[2] for x in body if x[0] & 0xffff == OP_VARIABLE and len(x) == 4 and x[3] == SC_FUNCTION and x[2] not in m.decos}
-                if not fvars or not blks: break
-                preds = {b: set() for b in blks}
-                bad, stores, loads = set(), {}, {}
-                blk = None
-                for idx, x in enumerate(body):
-                    op = x[0] & 0xffff
-                    if op == OP_LABEL: blk = x[1]
-                    elif op == OP_BRANCH: preds[x[1]].add(blk)
-                    elif op == OP_BRANCH_CONDITIONAL: preds[x[2]].add(blk); preds[x[3]].add(blk)
-                    elif op == OP_SWITCH:
-                        preds[x[2]].add(blk)
-                        for t in x[4::2]: preds[t].add(blk)
-                    if op == OP_VARIABLE and x[2] in fvars: continue
-                    if op == OP_STORE and len(x) == 3 and x[1] in fvars and x[2] not in fvars:
-                        if x[1] in stores: bad.add(x[1])
-                        else: stores[x[1]] = (blk, idx, x[2])
-                        continue
-                    if op == OP_LOAD and len(x) == 4 and x[3] in fvars:
-                        loads.setdefault(x[3], []).append((blk, idx, x[2]))
-                        continue
-                    for w in x[1:]:
-                        if w in fvars: bad.add(w)
-                dominates = _dominance(blks, preds)
-                good, remap = set(), {}
-                for v in fvars - bad:
-                    ls = loads.get(v, [])
-                    if v not in stores:
-                        if not ls: good.add(v)
-                        continue
-                    sblk, sidx, val = stores[v]
-                    if all(dominates(sblk, lblk) and (lblk != sblk or lidx > sidx) for lblk, lidx, _ in ls):
-                        good.add(v)
-                        for _, _, lres in ls: remap[lres] = val
-                if not good: break
-                for k in list(remap):
-                    v = remap[k]
-                    while v in remap: v = remap[v]
-                    remap[k] = v
-                out = []
-                for x in body:
-                    op = x[0] & 0xffff
-                    if op == OP_VARIABLE and x[2] in good: continue
-                    if op == OP_STORE and len(x) == 3 and x[1] in good: continue
-                    if op == OP_LOAD and len(x) == 4 and x[3] in good: continue
-                    if remap: _remap_operands(x, remap)
-                    out.append(x)
-                m.ins[a:e + 1] = out
-                m.ins = [y for y in m.ins if not (y[0] & 0xffff in (OP_NAME, OP_DECORATE) and y[1] in good)]
+        for f in [x[2] for x in m.ins if x[0] & 0xffff == OP_FUNCTION]:   # (once a function: what is replaced here makes no other variable replaceable)
+            a, e = m.function_range(f)
+            body = m.ins[a:e + 1]
+            blks = [x[1] for x in body if x[0] & 0xffff == OP_LABEL]
+            fvars = {x[2] for x in body if x[0] & 0xffff == OP_VARIABLE and len(x) == 4 and x[3] == SC_FUNCTION and x[2] not in m.decos}
+            if not fvars or not blks: continue
+            preds = {b: set() for b in blks}
+            bad, stores, loads = set(), {}, {}
+            blk = None
+            for idx, x in enumerate(body):
+                op = x[0] & 0xffff
+                if op == OP_LABEL: blk = x[1]
+                elif op == OP_BRANCH: preds[x[1]].add(blk)
+                elif op == OP_BRANCH_CONDITIONAL: preds[x[2]].add(blk); preds[x[3]].add(blk)
+                elif op == OP_SWITCH:
+                    preds[x[2]].add(blk)
+                    for t in x[4::2]: preds[t].add(blk)
+                if fvars.isdisjoint(x): continue
+                if op == OP_VARIABLE and x[2] in fvars: continue
+                if op == OP_STORE and len(x) == 3 and x[1] in fvars and x[2] not in fvars:
+                    if x[1] in stores: bad.add(x[1])
+                    else: stores[x[1]] = (blk, idx, x[2])
+                    continue
+                if op == OP_LOAD and len(x) == 4 and x[3] in fvars:
+                    loads.setdefault(x[3], []).append((blk, idx, x[2]))
+                    continue
+                bad.update(fvars.intersection(x[1:]))
+            dominates = None   # (made when a variable's loads leave its store's block)
+            good, remap = set(), {}
+            for v in fvars - bad:
+                ls = loads.get(v, [])
+                if v not in stores:
+                    if not ls: good.add(v)
+                    continue
+                sblk, sidx, val = stores[v]
+                if dominates is None and any(lblk != sblk for lblk, _, _ in ls): dominates = _dominance(blks, preds)
+                if all(lidx > sidx if lblk == sblk else dominates(sblk, lblk) for lblk, lidx, _ in ls):
+                    good.add(v)
+                    for _, _, lres in ls: remap[lres] = val
+            if not good: continue
+            for k in list(remap):
+                v = remap[k]
+                while v in remap: v = remap[v]
+                remap[k] = v
+            out, ids = [], remap.keys()
+            for x in body:
+                op = x[0] & 0xffff
+                if op == OP_VARIABLE:
+                    if x[2] in good: continue
+                elif op == OP_STORE:
+                    if len(x) == 3 and x[1] in good: continue
+                elif op == OP_LOAD:
+                    if len(x) == 4 and x[3] in good: continue
+                if not ids.isdisjoint(x): _remap_operands(x, remap)
+                out.append(x)
+            m.ins[a:e + 1] = out
+            m.drop_names(good)
         m.index()
     _promote()
     simplify_helpers(m)

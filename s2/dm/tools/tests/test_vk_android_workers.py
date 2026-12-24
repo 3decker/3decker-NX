@@ -26,7 +26,7 @@ except ImportError:
 # The fixture build: the parent and each worker run this file (Pool runs it by its path as the real tool runs itself). It defines what vk_android_build.py's worker
 # section uses (loc, packs, PS_INPUTS, PAIRS, STAGE_OF, run_batch, stopped, progress, ...) and takes that section from the tool's source
 FIXTURE = textwrap.dedent('''
-    import ast, collections, heapq, json, os, signal, sys, threading, time
+    import ast, collections, gc, heapq, json, os, signal, sys, threading, time
     import concurrent.futures as cf
     E = os.environ
     TOOL, dm_dir, RES, w = E['FIX_TOOL'], E['FIX_PKG'], E['FIX_RES'], E['FIX_W']

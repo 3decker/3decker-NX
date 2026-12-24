@@ -41,11 +41,11 @@ static inline int vkpg_slots(uint64_t avail_mb, long maps, long maps_max, int ca
 }
 
 // Headless import can yield at the reserve, unlike a draw. Keep compilers with a history
-// of device loss or map exhaustion serial. Elsewhere, start cutting back at a quarter
+// of device loss or map exhaustion at serial compiles at once (DM_VK_IMPORT_SLOTS, 1; 0: another driver). Elsewhere, start cutting back at a quarter
 // of the map limit and stop before half, even when Android reports ample free RAM.
 static inline int vkpg_import_slots(int limit, uint64_t mb, int reserve, int maps, int max, int serial) {
     if (limit <= 0 || !mb || (reserve > 0 && mb < (uint64_t)reserve) || maps < 0 || max <= 0 || maps >= max / 2) return 0;
-    if (serial) return 1;
+    if (serial > 0 && limit > serial) limit = serial;
     return vkpg_slots(mb, maps, maps >= max / 4 ? max : 0, limit);
 }
 
@@ -114,6 +114,14 @@ static inline int vkpg_hold_cap(int cap, int holding, int prep) { return holding
 // turn once it has waited fair_ns and the cheapest picks have had at least as much compile time as the oldest ones (credit: compile ns of cheapest picks minus those of
 // oldest picks). A burst of cheap pipelines is made at once, and the slow ones still get at least half of the compile time while they wait.
 static inline int vkpg_take_oldest(uint64_t oldest_wait_ns, uint64_t fair_ns, int64_t credit) { return oldest_wait_ns >= fair_ns && credit >= 0; }
+
+// Whether the optimizer leaves a job for later (vka_pso.c opt_later): long_ms: DM_VK_PSO_OPT_LONG_MS (0: never); is_long: its fragment shader is known to compile that long; busy: a pipeline
+// a draw needs is queued, waiting or being made; last_ns: when the last one began or ended (0 none yet), and for VKPG_OPT_QUIET_S after it more are likely to come
+enum { VKPG_OPT_LONG_MS = 2000, VKPG_OPT_QUIET_S = 10 };
+static inline int vkpg_opt_later(int long_ms, int is_long, int busy, uint64_t last_ns, uint64_t now_ns) {
+    if (long_ms <= 0 || !is_long) return 0;
+    return busy || (last_ns && (now_ns < last_ns || now_ns - last_ns < (uint64_t)VKPG_OPT_QUIET_S * 1000000000ull));
+}
 
 // The gate's state (the caller's lock): compiles running, how many of them are of a known long shader, and the threads waiting (not counting the one asking)
 typedef struct { int busy, heavy_busy, frame_wait, frame_heavy_wait, spec_wait, spec_heavy_wait; } vkpg_state;

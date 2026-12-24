@@ -2309,6 +2309,66 @@
  },
  "entries": [
   {
+   "id": "1.7.3-switch2-zona-nueva-sin-espera",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: opción de prueba para que una zona nueva aparezca enseguida, aunque al principio falten objetos. Viene apagada y todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: opção de teste para uma área nova aparecer logo, mesmo que no começo faltem objetos. Vem desligada e ainda não foi testada em um telefone.",
+    "en": "Switch 2 games: a test option that shows a new area at once, even if objects are missing at first. It is off and has not been tried on a phone yet."
+   },
+   "area": "ajustes",
+   "reports": [
+    476
+   ]
+  },
+  {
+   "id": "1.7.3-switch2-preparar-trabajos",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: si activas varios trabajos a la vez en “Preparando la GPU”, ya no se esperan unos a otros. Viene en uno a la vez y todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: se você ativar vários trabalhos ao mesmo tempo em “Preparando a GPU”, eles não esperam mais uns pelos outros. O padrão é um por vez, e ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: if you turn on several jobs at once in “Preparing the GPU”, they no longer wait for each other. The default is one at a time, and it has not been tried on a phone yet."
+   },
+   "area": "ajustes",
+   "reports": [
+    476
+   ]
+  },
+  {
+   "id": "1.7.3-switch2-optimizador-espera",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: al llegar a una zona nueva, el trabajo extra de los sombreadores más pesados espera a que termine lo que necesita la imagen. Todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: ao chegar a uma área nova, o trabalho extra dos shaders mais pesados espera terminar o que a imagem precisa. Ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: when you reach a new area, extra work on the heaviest shaders waits until what the picture needs is done. Not tried on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    476
+   ]
+  },
+  {
    "id": "1.7.3-stellar-blade-espacio-direcciones",
    "version": "1.7.3",
    "date": "-",
@@ -2366,6 +2426,28 @@
     "es": "Preparar ya traduce los sombreadores que le faltaban a este juego y se corrigieron pasadas que perdían lo que escribían. Todavía no se ha probado en un teléfono: puede que no arranque o que se vea mal. Hay que prepararlo de nuevo.",
     "pt": "Preparar já traduz os shaders que faltavam neste jogo, e foram corrigidos passos que perdiam o que escreviam. Ainda não foi testado em um telefone: pode não iniciar ou aparecer com erros. É preciso preparar de novo.",
     "en": "Prepare now translates the shaders this game was missing, and passes that lost what they wrote were corrected. Not tried on a phone yet: it may not start or may show errors. It has to be prepared again."
+   },
+   "area": "juego",
+   "reports": [
+    476
+   ]
+  },
+  {
+   "id": "1.7.3-pragmata-lecturas-memoria",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0400C76024710000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los sombreadores más pesados de este juego se escriben de forma más corta, para que el paso “Preparando la GPU” tarde menos. Medido solo en una PC; todavía no en un teléfono. Hay que prepararlo de nuevo; los demás juegos no.",
+    "pt": "Os shaders mais pesados deste jogo são escritos de forma mais curta, para que a etapa “Preparando a GPU” demore menos. Medido só em um PC; ainda não em um telefone. É preciso preparar de novo; os outros jogos não.",
+    "en": "This game's heaviest shaders are written in a shorter form, so that the “Preparing the GPU” step takes less time. Measured on a PC only, not on a phone yet. It has to be prepared again; other games do not."
    },
    "area": "juego",
    "reports": [
