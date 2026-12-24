@@ -1,0 +1,9 @@
+games	0400B6302227E000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	547
+es	«Preparar shaders» ya no le pide al descompresor del juego datos que no puede leer, lo que probablemente detenía la preparación. Si aun así se detiene, el reporte dice mejor por qué.
+pt	«Preparar shaders» não pede mais ao descompressor do jogo dados que ele não consegue ler, o que provavelmente parava a preparação. Se ainda assim parar, o relatório explica melhor o motivo.
+en	"Prepare shaders" no longer asks the game's decompressor for data it cannot read, which is probably what stopped it. If it still stops, the report says better why.
+source	s2 shader_split.py oodle_stream; crash.c strip_pac

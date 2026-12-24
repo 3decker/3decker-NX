@@ -717,6 +717,91 @@ class PrepareShared(unittest.TestCase):
             self.assertEqual([r[3] for r in self.publish()], ['39bded2c92589b48'])
             ask.assert_called_once_with(real, len(raw))
 
+    def aborting_decoder(self):
+        """A served decoder that answers every zlib test stream and, as Elliot's did in #547, ends without a reply on anything else."""
+        asked = []
+        def serve(sock, log):
+            def take(n):
+                b = b''
+                while len(b) < n:
+                    part = sock.recv(n - len(b))
+                    if not part: return None
+                    b += part
+                return b
+            with sock:
+                done = 0
+                while head := take(16):
+                    code = take(struct.unpack('<QQ', head)[0])
+                    asked.append(code)
+                    if not code.startswith(b'\x8c\x06'):
+                        log.write(b'[dm] game called nn::diag abort: Result 0\n'); log.flush()
+                        return
+                    raw = zlib.decompress(code[2:])
+                    sock.sendall(struct.pack('<Q', len(raw)) + raw)
+                    done += 1
+                log.write(f'[dm] DM_OODLE_SERVE: {done} requests, 0 failed\n'.encode()); log.flush()
+        def connect(proc, game, main, log, stage, library=""):
+            proc.sock, host = socket.socketpair()
+            proc.log, proc.stage, proc.gone, proc.last_log = log, stage, False, None
+            proc.requests, proc.refused, proc.shown = 0, 0, 0
+            t = threading.Thread(target=serve, args=(host, log)); t.start()
+            self.addCleanup(t.join)
+            self.addCleanup(proc.sock.close)
+        def pread(fd, n, at):   # Windows has none
+            os.lseek(fd, at, os.SEEK_SET)
+            return os.read(fd, n)
+        if not hasattr(os, 'pread'): self.enterContext(patch.object(os, 'pread', pread, create=True))
+        self.enterContext(patch.object(android_oodle.Decoder, '__init__', connect))
+        self.enterContext(patch.object(split, 'oodle', self.strict_decode))
+        return asked
+
+    def lookalike_after_good_blocks(self, good=40):
+        raws = [pixel(i) for i in range(1, good + 1)]
+        bogus = struct.pack('<64I', *range(64))
+        cache = b'metadata' + shader_table([(bogus, bytes(512))]) + b'more metadata'
+        pak_file(self.rom / 'Game.pak', [(f'Content/{i:03}.uexp', shader_table([(packed(r), r)])) for i, r in enumerate(raws)]
+                 + [('Engine/GlobalShaderCache-X.bin', cache)])
+        return bogus
+
+    def test_lookalike_no_oodle_can_read_never_ends_the_decoder(self):
+        self.mark_decoder()
+        bogus = self.lookalike_after_good_blocks()
+        asked = self.aborting_decoder()
+        self.assertEqual(len(self.publish()), 40)
+        self.assertEqual(len(asked), 40)
+        self.assertNotIn(bogus, asked)
+        self.assertNotIn('unreadable\t1\n', self.marker.read_text())
+
+    def test_decoder_that_ends_on_a_probe_says_what_the_row_was(self):
+        from test_nup import module
+        main = module(b'OodleLZ_Decompress\0LZ5_decompress_safe\0')   # an LZ5 stream has no header to check: the row is still asked, and the exit is still an error
+        self.main.write_bytes(main)
+        profile = self.profile / 'game.tsv'
+        profile.write_text(profile.read_text().replace('00' * 16, main[0x40:0x50].hex()))
+        bogus = self.lookalike_after_good_blocks()
+        asked = self.aborting_decoder()
+        with self.assertRaisesRegex(split.DecoderServiceError, r'256 → 512 byte stream \(.*GlobalShaderCache-X.bin, shader row at 0x28, starts 00 00 00 00, unproven global table\)\n'):
+            self.publish()
+        self.assertEqual(asked[-1], bogus)
+        self.assertFalse(self.marker.exists())
+
+    def test_row_no_oodle_can_read_in_a_proven_table_is_still_an_error(self):
+        self.mark_decoder()
+        raw = pixel(1)
+        bad = (struct.pack('<64I', *range(64)), bytes(512))
+        for rows in ([bad, (raw, raw)], [(raw, raw), bad]):
+            pak_file(self.rom / 'Game.pak', [('Engine/GlobalShaderCache-X.bin', shader_table(rows))])
+            with patch.object(split, 'oodle_ask') as ask:
+                with self.assertRaisesRegex(SystemExit, 'unreadable'): self.publish()
+                ask.assert_not_called()
+                self.assertFalse(self.marker.exists())
+
+    def test_oodle_stream_header(self):
+        for head in (b'\x8c\x06', b'\x8c\x0a', b'\x8c\x0b', b'\x8c\x0c', b'\x8c\x86', b'\xcc\x06', b'\x0c\x05'):
+            self.assertTrue(split.oodle_stream(head + bytes(8)), head)
+        for head in (b'', b'\x8c', b'\0\0', b'\x9c\x06', b'\x8b\x06', b'\x8c\x07', b'\x2d\0'):
+            self.assertFalse(split.oodle_stream(head), head)
+
     def test_short_marked_stream_is_not_discarded(self):
         self.mark_decoder()
         tiny = (b'\x8c\x06' + bytes(254), bytes(259))
@@ -735,7 +820,7 @@ class PrepareShared(unittest.TestCase):
         pak_file(self.rom / 'Game.pak', [('Engine/GlobalShaderCache-X.bin', cache)])
         err = split.DecoderServiceError('[RED] decoder stopped\ntrace')
         with patch.object(split, 'oodle_supposed', side_effect=err):
-            with self.assertRaisesRegex(split.DecoderServiceError, r'decoder stopped.*GlobalShaderCache-X.bin.*0x[0-9a-f]+\)\ntrace'):
+            with self.assertRaisesRegex(split.DecoderServiceError, r'decoder stopped.*GlobalShaderCache-X.bin.*0x[0-9a-f]+, starts 8c 06 .*, unproven global table\)\ntrace'):
                 self.publish()
             self.assertFalse(self.marker.exists())
 
@@ -767,7 +852,7 @@ class PrepareShared(unittest.TestCase):
             rows = self.publish()
         self.assertEqual({r[3]: r[4].split('#')[-1] for r in rows},
                          {'39bded2c92589b48': f'UE{cache.index(cache_code):x}', 'e90e3cb8c17e5da5': f'UE{package.index(packed(b)):x}'})
-        self.assertEqual(ask.call_count, 3)
+        self.assertEqual(ask.call_count, 2)   # b'field' is no Oodle stream: never asked
 
     def test_global_table_decodes_each_proven_row(self):
         self.mark_decoder()
@@ -809,11 +894,11 @@ class PrepareShared(unittest.TestCase):
         container(self.rom, 'Game.utoc', [(chunk_id(7, 1), package)], names=['Content/Geometry.uasset'])
         for reply in (None, bytes(2048)):
             with self.subTest(refused=reply is None), patch.object(
-                    split, 'oodle_ask', side_effect=[(reply, False), (None, False), (raw, False)]) as ask:
+                    split, 'oodle_ask', side_effect=[(reply, False), (raw, False)]) as ask:
                 rows = self.publish()
                 self.assertEqual([(r[3], r[4].split('#')[-1]) for r in rows],
                                  [('39bded2c92589b48', f'UE{package.index(real):x}')])
-                self.assertEqual([c.args for c in ask.call_args_list], [(candidate, 2048), (other, 1024), (real, len(raw))])
+                self.assertEqual([c.args for c in ask.call_args_list], [(candidate, 2048), (real, len(raw))])   # other is no Oodle stream: never asked
 
     def test_export_with_one_unfamiliar_compressed_row(self):
         self.mark_decoder()
