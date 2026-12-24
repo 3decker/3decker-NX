@@ -24,8 +24,10 @@ public final class RuntimeShaderMap {
         Set<Long> keys = new HashSet<>();
         String name = "dm/games/" + titleId + "/shader_map.tsv";
         String kitName = "dm/games/" + titleId + "/shader_map.tsv";   // kit format
+        boolean profile = false;   // 3DECKER-NX
         try (ZipInputStream zip = new ZipInputStream(tools)) {
             for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
+                if (("dm/games/" + titleId + "/game.tsv").equals(e.getName())) profile = true;
                 if (!name.equals(e.getName()) && !kitName.equals(e.getName())) continue;
                 BufferedReader r = new BufferedReader(new InputStreamReader(zip, StandardCharsets.UTF_8));
                 for (String line; (line = r.readLine()) != null; ) {
@@ -39,6 +41,7 @@ public final class RuntimeShaderMap {
                 return keys;
             }
         }
+        if (profile) return keys;   // 3DECKER-NX: a profile shipped without shader tables (ShaderLibs.adoptSplitTables): its dump's split names file-based shaders only
         throw new IOException("The app's list for this game is missing. Install the app again, then tap Retry.\n" + titleId);
     }
 

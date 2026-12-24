@@ -309,6 +309,10 @@ public final class Pack {
                 }
             }
             if (inputs.equals(st.get("inputs"))) return null;
+            // 3DECKER-NX: a profile shipped without shader tables (ShaderLibs.adoptSplitTables takes the dump's) has no digest a library could carry: its library is
+            // current when its stamp names this game
+            if (inputs.startsWith(ShaderLibs.FROM_DUMP) && st.get("inputs") != null && !st.get("inputs").isEmpty()
+                    && (st.get("game") == null || titleId.equalsIgnoreCase(st.get("game")))) return null;
             return "The pack's shader library was built from other shader tables (inputs " + st.get("inputs") + ") than " + (kit != null ? "its build kit's" : "this app's")
                     + " (" + inputs + "): its shaders need making again.";
         }

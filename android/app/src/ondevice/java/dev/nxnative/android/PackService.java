@@ -1315,6 +1315,9 @@ public final class PackService extends Service {
                 String empty = emptySplit(j, split);
                 if (empty != null) return empty;
                 // PEANUTS end
+                // 3DECKER-NX: before the comparison, which Try anyway leaves out: vk_android_build.py reads the profile's map either way
+                if (!engine.simulated() && ShaderLibs.adoptSplitTables(new File(PackNative.repo(), "dm/games/" + j.titleId()), split))
+                    Log.i(TAG, "shaders: the profile " + j.titleId() + " has no shader tables of its own; this dump's split tables are taken as its own");
                 String bad = j.tryAnyway() ? null : splitMatchesProfile(j, split);
                 if (bad != null) return bad;
                 tool = engine.simulated() ? "dm/gfx/tools/vk_android_build.py" : "dm/peanuts/reuse/shader_reuse.py";   // PEANUTS: vk_android_build.py run by a wrapper that keeps the older library's shaders whose translation is the same (issue #120)

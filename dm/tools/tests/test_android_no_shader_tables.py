@@ -109,9 +109,9 @@ class Pc(unittest.TestCase):
         line = [l for l in (REPO / 'android/app/gradle.properties').read_text(encoding='utf-8').splitlines() if l.startswith('nxGames=')]
         games = line[0].split('=', 1)[1].split(',')
         found = sorted(t.strip() for t in games if t.strip() and (REPO / 'dm/games' / t.strip() / 'game.tsv').is_file()
-                       and not (REPO / 'dm/games' / t.strip() / 'shader_map.tsv').is_file() and not guest(REPO / 'dm/games' / t.strip()))
+                       and not (REPO / 'dm/games' / t.strip() / 'shader_map.tsv').is_file() and not guest(REPO / 'dm/games' / t.strip())
+                       and pa.no_nvn_shaders(pa.game.load(t.strip())))   # the others take the dump's tables (test_android_adopt_split_tables.py)
         self.assertEqual(found, ['010023301E41C000', '0100D71004694000', '0100D800117F4000'])   # Fate/stay night REMASTERED (GL), Minecraft, Re:ZERO
-        for t in found: self.assertTrue(pa.no_nvn_shaders(pa.game.load(t)), t)
 
 
 if __name__ == '__main__':
