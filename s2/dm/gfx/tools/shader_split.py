@@ -2747,6 +2747,23 @@ def oodle_stream(code):
     Oodle code that calls into the SDK then aborts"""
     return len(code) > 1 and code[0] & 0x3F == 0x0C and code[1] & 0x7F in (5, 6, 10, 11, 12)
 
+def oodle_first_block_fits(code, raw):
+    """Whether the first block an Oodle stream announces lies in the stream and in its output (third_party/ooz kraken.cpp: Kraken_DecodeStep, Kraken_ParseQuantumHeader). code passes
+    oodle_stream. Kraken, Mermaid, Selkie and Leviathan only: after the two header bytes a big-endian u24 holds the block's size less 1 in 18 bits (all ones: a fill, whose upper bits
+    are 1), then a u24 checksum when the header says so. LZNA's and Bitknit's blocks have another header and are not looked at"""
+    out = min(raw, 0x40000)
+    if code[1] & 0x7F not in (6, 10, 12): return True
+    if code[0] & 0x40: return len(code) >= 2 + out   # stored as it is
+    if len(code) < 5: return False
+    head = int.from_bytes(code[2:5], 'big'); size = head & 0x3FFFF
+    if size == 0x3FFFF: return head >> 18 == 1
+    return size + 1 <= out and 5 + (3 if code[1] & 0x80 else 0) + size + 1 <= len(code)
+
+_lookalikes = [0, '']   # rows of unproven tables kept from the game's decoder in this split (a count, the first one), for split.log
+def said_lookalikes():
+    if _lookalikes[0]: print(f'shader scan: {_lookalikes[0]} possible shader rows are no Oodle stream and were not sent to the game\'s decoder; the first: {_lookalikes[1]}', flush=True)
+    _lookalikes[:] = 0, ''
+
 def possible_decoder(img):
     return (b'LZ5_decompress_safe\0' in img or b'OodleLZ_Decompress\0' in img or
             b'oodlelzcompressors.cpp' in img and b'asked to decode Legacy compressor' in img)
@@ -3203,14 +3220,20 @@ def ue_inline_shaders(d, label, out, kind='other', offset=0, *, oodle_inline=Fal
         # The same for a larger row that no Oodle can start on: integers that lie as a one-row table (256 -> 512 bytes) in a global shader cache whose code is in the shader
         # libraries. The Adventures of Elliot's decoder aborted on a row of those sizes (#547; its first bytes are not in that log, the message below now has them). LZ5 streams have
         # no such header, so only when main's decoder is Oodle
-        if _OODLE_ONLY and not oodle_stream(code): return None
+        # A second player's row (256 -> 768 bytes, 0c 8c ff ff) had a header, by chance: Leviathan with checksums. Its first block would be over 0x3ff00 bytes long, in a stream of 256.
+        # A row with the header Unreal's own streams start with (oodle_header) is asked as before
+        if _OODLE_ONLY and not (oodle_stream(code) and (oodle_header or oodle_first_block_fits(code, raw))):
+            if probe:
+                if not _lookalikes[0]: _lookalikes[1] = f'{label} at {offset + at:#x}, {n} -> {raw} bytes, starts {bytes(code[:16]).hex(" ")}'
+                _lookalikes[0] += 1
+            return None
         if sys.platform == 'android' and not (decoder_available or (_OOZ is not None and oodle_header)):
             red(f'{label}: possible compressed shader table at {offset + at:#x}, no recognized streaming decoder in main')
         try: data = oodle_supposed(code, raw)
         except DecoderServiceError as e:
             first, nl, rest = str(e).partition('\n')
             # What tells a real stream from a lookalike, in the line a report carries: the first bytes, and whether a sibling had proved the table
-            raise DecoderServiceError(f'{first} ({label}, shader row at {offset + at:#x}, starts {bytes(code[:4]).hex(" ")}, {"unproven" if probe else "proven"} {kind} table){nl}{rest}') from e
+            raise DecoderServiceError(f'{first} ({label}, shader row at {offset + at:#x}, starts {bytes(code[:16]).hex(" ")}, {"unproven" if probe else "proven"} {kind} table){nl}{rest}') from e
         if data is None and required:
             red(f'{label}: decoder refused shader at {offset + at:#x} ({n} stored bytes, {raw} expected)')
         return data
@@ -5157,6 +5180,7 @@ def drop_decoder_checkpoints(rd):
 def main(require_complete=False):
     global _OOZ, _decoder_restarts
     _decoder_restarts = 0
+    _lookalikes[:] = 0, ''
     close_paks()   # cached file descriptors belong to one mount
     if sys.platform == 'android': refresh_mounts()
     uepak.aes_bytes, uepak.aes_seconds = 0, 0.0
@@ -5192,6 +5216,7 @@ def main(require_complete=False):
     finally:
         close_paks()
         _OOZ = None
+        said_lookalikes()
         finish_decoder(interrupted=sys.exc_info()[0] is not None)
 
 
