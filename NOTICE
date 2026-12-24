@@ -11,6 +11,9 @@ aldotms89, GPL-3.0-only
 Demon Slayer's (dm/games/0100309016E7A000) by Allanaire Tapion and art of rally's (dm/games/0100A88012504000) by kaiyoti,
 from their Peanuts Native branches, under the MIT notice preserved below
 
+Metroid Prime 4: Beyond's patch (dm/games/010019A01E2F2000/patches.tsv) from Peanuts Native's pull request #1959
+(https://github.com/igawa6/peanuts-native/pull/1959) by beep124214eaw, GPL-3.0-or-later
+
 The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdragon.py) and its test cases from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

@@ -2490,6 +2490,29 @@
    ]
   },
   {
+   "id": "1.7.4-metroid-prime-4-cierre-jugando",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "010019A01E2F2000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse de golpe mientras juegas: cuando el teléfono se atrasaba dibujando, el juego buscaba un hueco libre donde no quedaba ninguno. Toca Preparar de nuevo para recibir el cambio (los shaders ya preparados se conservan). Falta probarlo en un teléfono con esta app.",
+    "pt": "Não deve mais fechar de repente enquanto você joga: quando o telefone se atrasava ao desenhar, o jogo procurava um espaço livre onde não havia nenhum. Toque em Preparar de novo para receber a mudança (os shaders já preparados são mantidos). Falta testar em um telefone com este app.",
+    "en": "Should no longer close suddenly while you play: when the phone fell behind drawing, the game looked for a free slot where none was left. Tap Prepare again to get the change (the shaders already prepared are kept). Not tested on a phone with this app yet."
+   },
+   "area": "juego",
+   "reports": [
+    623,
+    628
+   ]
+  },
+  {
    "id": "1.7.4-app-juego-convertido",
    "version": "1.7.4",
    "date": "-",

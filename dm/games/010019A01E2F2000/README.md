@@ -35,6 +35,15 @@ The Thor booted the exact Switch 2 Edition snapshot at about 60 fps on the syste
   streamed checkpoints. The Prepare process used about 2,500 mappings during
   that split and stayed alive through the transition.
 
+## The crash at `main+0x115a2c`
+
+[`patches.tsv`](patches.tsv) has one patch, from Peanuts Native's pull request [#1959](https://github.com/igawa6/peanuts-native/pull/1959) (beep124214eaw, GPL-3.0-or-later), its row for 1.1.0.
+
+- **Cause:** the game keeps three GPU frame timer slots. When the GPU is so far behind that all three are still in use, it takes a fourth from an empty list, reads and writes the memory before the list and closes with SIGSEGV on its graphics thread.
+- **Patch:** `main+0x1159f8` returns before it takes a slot when the count is 0, so that frame has no GPU timer. With a free slot the same instructions run as before.
+- **Evidence:** the pull request's author had the crash in 3 of 4 sessions and none in sessions of about 56, 51 and 4 minutes with the patch (HONOR with an Adreno 840, 16 GB, Turnip Gen8 V39). In 3decker-NX, reports 623 (1.7.2, TurnipZ v0.5.0) and 628 (1.7.1, Turnip T31v2), both AYN Thor with 1.1.0, end at this instruction on that thread.
+- **Not checked:** no run of 3decker-NX with the patch yet. The game's other faults (memory, missing pipelines on Qualcomm's driver) are not touched.
+
 ## Found on this game
 
 - Range reads for RFRM packs in packed dumps.
