@@ -25,6 +25,8 @@ void dm_host_shutdown(const char *why) {
     dm_audio_suspend(1);
     dm_gfx_suspend(1);
 #ifdef __ANDROID__
+    extern int vka_pso_save_wait(int ms) __attribute__((weak));   // the pipeline cache's save at the suspend goes on, on its own thread
+    if (vka_pso_save_wait) vka_pso_save_wait(1400);   // (shutdown_late ends it at 1.5 s)
     extern void vka_atlas_report(void) __attribute__((weak));
     if (vka_atlas_report) vka_atlas_report();
 #endif

@@ -42,6 +42,9 @@ def apk_libs(apk):
 # Files the build makes with a tool that may be missing on the release machine, where Gradle only warns (build.gradle: python3 and fontTools):
 # without the font, button icons in game text show as '?'
 REQUIRED_ASSETS = ('assets/fonts/nintendo_ext.ttf',)
+# The GPU driver an APK for older phones carries (android/app/bundled_drivers/<flavor>, ignored by git): Gradle packs whatever zip is there, so a
+# worktree without it makes an APK without a driver and says nothing
+BUNDLED_DRIVERS = {'legacy': 'assets/gpu_drivers/*.zip'}
 
 
 def check_assets(apk, required=REQUIRED_ASSETS):
@@ -49,6 +52,18 @@ def check_assets(apk, required=REQUIRED_ASSETS):
     with zipfile.ZipFile(apk) as z:
         have = {i.filename: i.file_size for i in z.infolist()}
     return [f'asset {a} is missing' if a not in have else f'asset {a} is empty' for a in required if not have.get(a)]
+
+
+def check_drivers(apk, flavor):
+    """-> list of problems: the flavor's bundled GPU driver missing or empty"""
+    pat = BUNDLED_DRIVERS.get(flavor)
+    if not pat:
+        return []
+    with zipfile.ZipFile(apk) as z:
+        hits = [i for i in z.infolist() if fnmatch.fnmatchcase(i.filename, pat)]
+    if not hits:
+        return [f'GPU driver: {pat} is missing (put the zip in android/app/bundled_drivers/{flavor})']
+    return [f'GPU driver: {i.filename} is empty' for i in hits if not i.file_size]
 
 
 def check(apk, flavor, tsv=DEFAULT):
@@ -71,7 +86,7 @@ def main(argv=None):
     ap.add_argument('--expected', default=str(DEFAULT))
     a = ap.parse_args(argv)
     try:
-        problems = check(a.apk, a.flavor, a.expected) + check_assets(a.apk)
+        problems = check(a.apk, a.flavor, a.expected) + check_assets(a.apk) + check_drivers(a.apk, a.flavor)
     except (OSError, zipfile.BadZipFile, ValueError) as e:
         print(f'check_apk_libs: {e}', file=sys.stderr)
         return 1

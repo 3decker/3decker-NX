@@ -7,18 +7,14 @@ import android.util.Log;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * What runs a step's tool: the native engine (PackNative, libnxpack.so: the embedded CPython running the repository's tools, which load the translator and SPIRV-Tools from the APK through ctypes)
@@ -70,8 +66,8 @@ interface PackEngine {
  *     is 1 (its traceback in the log). Its {@code sys.stdout} and {@code sys.stderr} are appended to {@code logPath}, which the caller creates. The environment
  *     is {@link PackEngine#ENV} for that run. The tool reports progress as lines {@code progress <done> <total> <stage>} (or shader_split.py's
  *     {@code progress: <done>/<total>}); the service reads them from the log as it grows. One call at a time per process.</li>
- * <li>The first run in the process unpacks the APK's {@code assets/pack/python.zip} and {@code tools.zip} to {@code filesDir/pack/<version>/} (python/, repo/;
- *     {@code version.txt} names the version, a new APK's zips go to a new folder by rename and the old ones are deleted), then starts Python with that home.
+ * <li>The first run in the process unpacks the APK's {@code assets/pack/python.zip} and {@code tools.zip} to {@code filesDir/pack/<version>1/} (python/, repo/ without the games' big tables, ToolsUnpack;
+ *     {@code version.txt} names the version, a new APK's zips go to a new folder by rename, the old ones are deleted first), then starts Python with that home.
  *     A failure there is written to the log and the run returns 1.</li>
  * <li>{@code packInterrupt()} asks the running tool to stop: a {@code KeyboardInterrupt} raised in its thread at its next bytecode
  *     ({@code PyThreadState_SetAsyncExc}; {@code PyErr_SetInterrupt} would act only on Python's main thread with Python's SIGINT handler, and the packer has
@@ -100,6 +96,9 @@ final class PackNative {
         File r;
         try {
             r = start();
+            String title;
+            synchronized (PackEngine.ENV) { title = PackEngine.ENV.get("DM_GAME"); }
+            if (title != null && !title.isEmpty()) game(title);   // 3DECKER-NX: the tools read its tables
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
             Log.e(TAG, "the packer did not start", e);
             log(logPath, "[RED] the packer did not start: " + e + "\n");
@@ -114,6 +113,20 @@ final class PackNative {
 
     /** The repository's tools as unpacked from the APK (starts the packer when it has not started in this process) */
     static File repo() throws IOException { return new File(start(), "repo"); }
+
+    private static final String LAYOUT = "1";
+
+    private static InputStream toolsZip() throws IOException { return app.getAssets().open("pack/tools.zip"); }
+
+    /** 3DECKER-NX: the game's profile folder there, dm/games/&lt;title ID&gt;, with its tables, which are unpacked at the first call. Who reads a game's folder takes it from here */
+    static synchronized File game(String titleId) throws IOException {
+        File dir = start(), mark = new File(dir, "tables/" + titleId);
+        boolean there = mark.isFile();
+        long t0 = System.nanoTime();
+        File game = ToolsUnpack.game(dir, titleId, PackNative::toolsZip);
+        if (!there) Log.i(TAG, "unpacked the tables of " + titleId + " in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+        return game;
+    }
 
     static void packInterrupt() {
         if (!loaded) return;
@@ -131,18 +144,13 @@ final class PackNative {
             version = b.readLine().trim();
         }
         if (!version.matches("[0-9a-f]{16}")) throw new IOException("assets/pack/version.txt: " + version);
-        File base = new File(app.getFilesDir(), "pack"), dir = new File(base, version);
-        if (!dir.isDirectory()) {
-            long t0 = System.nanoTime();
-            File tmp = new File(base, version + ".tmp");
-            Job.deleteTree(tmp);
-            unzip("pack/python.zip", new File(tmp, "python"));
-            unzip("pack/tools.zip", new File(tmp, "repo"));
-            if (!tmp.renameTo(dir)) throw new IOException("cannot rename " + tmp + " to " + dir);
-            Log.i(TAG, "unpacked the packer " + version + " in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
-        }
-        File[] old = base.listFiles();
-        if (old != null) for (File f : old) if (!f.getName().equals(version)) Job.deleteTree(f);
+        // 3DECKER-NX: the games' big tables come later, each game's with its first tool (ToolsUnpack, game()). LAYOUT is part of the folder's name (hex: PrepareText.REPO_COPY),
+        // so an app that expects every game's tables there never finds this folder, nor this one a folder of such an app
+        File base = new File(app.getFilesDir(), "pack");
+        boolean there = new File(base, version + LAYOUT).isDirectory();
+        long t0 = System.nanoTime();
+        File dir = ToolsUnpack.tools(base, version + LAYOUT, () -> app.getAssets().open("pack/python.zip"), PackNative::toolsZip);
+        if (!there) Log.i(TAG, "unpacked the packer " + version + " in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
         if (!loaded) {
             System.loadLibrary("nxpack");   // its dependency libpython3.14.so comes from the APK too
             loaded = true;
@@ -151,24 +159,6 @@ final class PackNative {
         if (rc != 0) throw new IOException("Python did not start (home " + new File(dir, "python") + ", dm_pack_init " + rc + "; logcat has its reason)");
         root = dir;
         return root;
-    }
-
-    private static void unzip(String asset, File to) throws IOException {
-        String top = to.getCanonicalPath() + File.separator;
-        byte[] buf = new byte[1 << 16];
-        try (InputStream in = app.getAssets().open(asset); ZipInputStream z = new ZipInputStream(in)) {
-            ZipEntry e;
-            while ((e = z.getNextEntry()) != null) {
-                File f = new File(to, e.getName());
-                if (!f.getCanonicalPath().startsWith(top)) throw new IOException(asset + ": entry outside its folder: " + e.getName());
-                if (e.isDirectory()) { f.mkdirs(); continue; }
-                f.getParentFile().mkdirs();
-                try (OutputStream out = new FileOutputStream(f)) {
-                    int n;
-                    while ((n = z.read(buf)) > 0) out.write(buf, 0, n);
-                }
-            }
-        }
     }
 
     private static void log(String path, String text) {

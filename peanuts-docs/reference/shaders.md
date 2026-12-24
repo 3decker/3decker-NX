@@ -311,6 +311,12 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Reader:** `ssr_nmpl.py` (`#NMPL@`, a single-stage tag). It takes `FAFULLFS` archives by their magic and `.nro` files by name (an NRO's magic lies past the 16 bytes the readers see); a file without a record goes on to the whole-file scan. `test_split_nmpl.py` covers it.
 - **Found on:** Village in the Shade (`0100254027E50000`): 140 records in `data/shader_1_00.dat`, 54 in `data/fairy_1_00.dat` and 1,149 in `NmplDLL.nro`, 1,112 unique keys. Without the reader, the split found nothing in the archives, and Big Ant's reader paired 18 of the NRO's control sections wrongly.
 
+### RenderDragon NVN materials
+
+- **How it is stored:** `*.material.bin` files start with the u64 `0x0A11DA1A`. A vertex or fragment entry is a u32 size, `VSH\x05` or `FSH\x05` (bgfx version 5), a 4-byte input/output hash, reflection data of any length, u32 control and code lengths, then the control section and the code area. The control length includes padding that the section's own length (+0x20) leaves out. A variation's two entries are together and have the same hash, so they are a pair.
+- **Reader:** `ssr_renderdragon.py`. An entry with a Vulkan program is passed over. `test_split_renderdragon.py` covers it on synthetic files; it was not run on a game's files here.
+- **Found on:** Minecraft Legends (`01007C6012CC8000`), by nxnative: 1,940 stages in the materials, 11 in `main`. The game has no profile here yet ([what it needs](../development/PROFILES-NOT-PORTED.md)).
+
 ### SDF definitions in RE Engine PAKs
 
 - **How it is stored:** shader definitions (`SDF\0`, 2,685 files in the PAK view, [01](../agents/01-extract.md)): u16 version 1, u16 entry count, u64, then 0x108-byte entries from +0x10. Entry +0x10 holds six u64 offsets (vertex, hull, domain, geometry, pixel, compute; 0 = none), each to `{u32 control length, u32 code length}` followed by the control section (0x880 bytes) and the code area; compute code has no header. An entry's stages are one program, so its vertex / pixel stages are a pair. Empty definitions are 16 bytes of version 0.
@@ -2369,6 +2375,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `dm/games/game.py` distinguishes an explicit `depth_mode` (`gl` = 1, `zero` = 2) from unset (0) as `DM_GAME_DEPTH_MODE` in the runtime profile (`profile_rt.h`, `gen_runtime_profile.py`), and `pcl_open()` uses `DM_GAME_DEPTH_MODE` when neither `DM_VK_PSO_PREP_DEPTH0`, a prewarm list, nor a seed overrides it.
 - **Found on:** [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) (12,028/12,028 built in 26.9 s, 0 discarded), [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) (10,681/10,681 in 29.7 s, 0 discarded), and [Xenoblade Chronicles 3](../../dm/games/010074F013262000/README.md) (17,648/17,648 in 154.3 s, 0 discarded) on AYN Thor and Odin 2 (Turnip 27.0.0-R2).
 - **Check:** `python dm/peanuts/profile/gen_runtime_profile.py check-all` and `c-regions --check` (the field, its define and the dumps generated from `SCALAR`/`LAYOUT`). A profile without the row keeps the old guess (`near = 0`), so a `depth_mode gl` game needs the row stated.
+
+### Preparing shaders begins again at every start: the list does not fit in the parts cache
+
+- **Symptom:** (Android, a profile with a very long pair table) `preparing shaders:` runs for ten minutes or more, the process ends, and a later start says `[RED] vk: ….parts is 1103 MiB: not read (over 1024 MiB)` and `shader parts cache …: 0 bytes read`, then prepares the first program again.
+- **Cause:** the driver's parts are 20-30 KB a program (Turnip, Adreno 740: 714 MB for 30,280 of Metroid Prime 4's 129,972), so the whole list needs about 3 GB, and `pl_slurp` reads no file of 1024 MiB or more. Nothing stopped the step before that. The end of the process itself is a failed allocation (`scudo::die`, `std::bad_alloc`) in a preparing thread with no `MemAvailable` stop before it; that the process's memory maps ran out is likely, not proven (no count was logged).
+- **Fix:** `vka_psoguard.h` (`vkpg_parts_stop`, both Vulkan engines): a list that at the measured growth does not fit in a file that is read ends at `DM_VK_PSO_PREP_BUDGET_MB` (384), any list ends at 896 MiB; the stamp's `PSTAMP_CUT` keeps later starts from walking the rest, whose pipelines are compiled when the game draws with them. A main file of 1024 MiB or more is never written. The step also ends (and goes on at the next start) with 75 % of `vm.max_map_count` in use (`DM_VK_PSO_PREP_MAPS_PCT`), and its log lines give the maps and `MemAvailable`. The main file's stamp is removed only once the new file is whole.
+- **Found on:** [Metroid Prime 4: Beyond](../../dm/games/010019A01E2F2000/README.md), from a player's log. Not run on a phone yet.
+- **Check:** `python peanuts/tests/test_pso_prep_budget.py` (the step of both engines on a simulated driver cache), `t_android_psoguard`.
 
 <!-- PEANUTS begin -->
 ### Scrambled ZIP shader archive (Data/Shaders/Shader.dat)

@@ -431,6 +431,7 @@
     <string name="game_texture_softest">Mínimo</string>
     <string name="game_texture_detail_note">A opção “Mais suave” omite o nível mais detalhado de texturas grandes. Há menos travadinhas ao carregar novas áreas e um pouco menos de nitidez de perto. Completo mantém todos os níveis e Mínimo omite dois</string>
     <string name="game_the_game_ends_unsaved_progress">O jogo será encerrado e o progresso não salvo será perdido. O log continuará disponível em Compartilhar log.</string>
+    <string name="game_saving_before_the_game_stops">Salvando antes de fechar o jogo… Se você tocar em Parar de novo, ele fecha já.</string>
     <string name="game_the_game_s_own">Do próprio jogo</string>
     <string name="game_the_game_will_follow_global">O jogo seguirá as configurações globais. As linhas de variáveis de ambiente extras serão mantidas.</string>
     <string name="game_the_settings_you_changed_for">As opções que você alterou para este jogo e que têm uma recomendação para este celular voltarão aos valores recomendados. As demais serão mantidas.</string>

@@ -96,11 +96,15 @@ final class OtherGames {
     static String unxml(String s) { return s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&"); }
 
     /** Every game found, by console, then by name; on a thread of its own (it reads folders) */
-    static List<Game> scan(Context c) {
+    static List<Game> scan(Context c) { return scan(c, new java.util.HashSet<>()); }
+
+    /** The same; unread gets the consoles with a folder that could not be read now (right after an app update the document provider can refuse a moment, a card can be out):
+     *  none found there does not mean that the player has no games */
+    static List<Game> scan(Context c, java.util.Set<String> unread) {
         List<Game> out = new ArrayList<>();
         File ext = c.getExternalFilesDir(null);
         if (Gc.present() && ext != null) {
-            for (String f : dolphinFolders(read(new File(ext, "dolphin/Config/Dolphin.ini")))) walk(c, f, GC, GC_EXT, out);
+            for (String f : dolphinFolders(read(new File(ext, "dolphin/Config/Dolphin.ini")))) walk(c, f, GC, GC_EXT, out, unread);
         }
         if (WiiU.present() && ext != null) out.addAll(cemuTitles(read(new File(ext, "cemu/title_list_cache.xml"))));
         if (N3ds.present()) {
@@ -109,14 +113,14 @@ final class OtherGames {
             if (!listed.isEmpty()) out.addAll(listed);
             else {
                 String p = az.getString("game_path", "");
-                if (p != null && !p.isEmpty()) walk(c, p, N3DS, N3DS_EXT, out);
+                if (p != null && !p.isEmpty()) walk(c, p, N3DS, N3DS_EXT, out, unread);
             }
         }
-        if (Gba.present()) for (String f : Gba.folders(c)) walk(c, f, GBA, Gba.EXT, out);
-        if (Nds.present()) for (String f : Nds.folders(c)) walk(c, f, NDS, Nds.EXT, out);   // 3DECKER-NX: the Nintendo DS games folders
-        if (N64.present()) for (String f : N64.folders(c)) walk(c, f, N64K, N64.EXT, out);
-        if (Nes.present()) for (String f : Nes.folders(c)) walk(c, f, NES, Nes.EXT, out);   // 3DECKER-NX: android/neslib's two consoles
-        if (Snes.present()) for (String f : Snes.folders(c)) walk(c, f, SNES, Snes.EXT, out);
+        if (Gba.present()) for (String f : Gba.folders(c)) walk(c, f, GBA, Gba.EXT, out, unread);
+        if (Nds.present()) for (String f : Nds.folders(c)) walk(c, f, NDS, Nds.EXT, out, unread);   // 3DECKER-NX: the Nintendo DS games folders
+        if (N64.present()) for (String f : N64.folders(c)) walk(c, f, N64K, N64.EXT, out, unread);
+        if (Nes.present()) for (String f : Nes.folders(c)) walk(c, f, NES, Nes.EXT, out, unread);   // 3DECKER-NX: android/neslib's two consoles
+        if (Snes.present()) for (String f : Snes.folders(c)) walk(c, f, SNES, Snes.EXT, out, unread);
         List<Game> sorted = new ArrayList<>();
         for (String k : new String[] {GC, WIIU, N3DS, GBA, NDS, N64K, NES, SNES}) {
             List<Game> one = new ArrayList<>();
@@ -156,25 +160,31 @@ final class OtherGames {
     private static final int MAX = 2000;   // games of one folder: more is a folder picked by mistake
 
     /** A folder (a document tree's URI or a plain path), two levels down at most */
-    private static void walk(Context c, String folder, String console, String[] exts, List<Game> all) {
+    private static void walk(Context c, String folder, String console, String[] exts, List<Game> all, java.util.Set<String> unread) {
         List<Game> out = new ArrayList<>();   // each folder has its own MAX: a big one does not hide the next console's games
         if (folder.startsWith("content://")) {
+            boolean ok = false;
             try {
                 Uri tree = Uri.parse(folder);
                 String doc = DocumentsContract.isDocumentUri(c, tree) ? DocumentsContract.getDocumentId(tree) : DocumentsContract.getTreeDocumentId(tree);
-                walkTree(c, tree, doc, console, exts, out, 0);
+                ok = walkTree(c, tree, doc, console, exts, out, 0);
+                if (!ok) {   // once more, a moment later
+                    out.clear();
+                    try { Thread.sleep(400); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                    ok = walkTree(c, tree, doc, console, exts, out, 0);
+                }
             } catch (RuntimeException e) { /* a folder no longer granted or gone: skipped */ }
-        } else {
-            walkFile(c, new File(folder), console, exts, out, 0);
-        }
+            if (!ok) unread.add(console);
+        } else if (!walkFile(c, new File(folder), console, exts, out, 0)) unread.add(console);
         all.addAll(out);
     }
 
-    private static void walkTree(Context c, Uri tree, String doc, String console, String[] exts, List<Game> out, int depth) {
+    /** false when the folder itself could not be read; one inside it that cannot is only skipped */
+    private static boolean walkTree(Context c, Uri tree, String doc, String console, String[] exts, List<Game> out, int depth) {
         Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, doc);
         try (Cursor q = c.getContentResolver().query(kids, new String[] {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                 DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null)) {
-            if (q == null) return;
+            if (q == null) return false;
             while (q.moveToNext() && out.size() < MAX) {
                 String id = q.getString(0), name = q.getString(1), mime = q.getString(2);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
@@ -184,18 +194,20 @@ final class OtherGames {
                 String e = name == null ? null : ext(name, exts);
                 if (e != null) add(c, out, console, name, e, DocumentsContract.buildDocumentUriUsingTree(tree, id).toString());
             }
-        } catch (RuntimeException ignored) { /* a folder that cannot be read: skipped */ }
+            return true;
+        } catch (RuntimeException e) { return false; }
     }
 
-    private static void walkFile(Context c, File dir, String console, String[] exts, List<Game> out, int depth) {
+    private static boolean walkFile(Context c, File dir, String console, String[] exts, List<Game> out, int depth) {
         File[] l = dir.listFiles();
-        if (l == null) return;
+        if (l == null) return false;
         for (File f : l) {
-            if (out.size() >= MAX) return;
+            if (out.size() >= MAX) return true;
             if (f.isDirectory()) { if (depth < 2) walkFile(c, f, console, exts, out, depth + 1); continue; }
             String e = ext(f.getName(), exts);
             if (e != null) add(c, out, console, f.getName(), e, f.getPath());
         }
+        return true;
     }
 
     /** A file found: a game of the console; 3DECKER-NX: a Game Boy game knows its own console, and a .zip counts only when its first entry is one */

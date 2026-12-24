@@ -163,6 +163,7 @@ static inline int vka_cache_publish(const char *path, const void *bytes, size_t 
         if (discard_pages) madvise((void *)ptr, len, MADV_DONTNEED);
         off += len;
     }
+    if (ok && (fflush(file) || fsync(fileno(file)))) ok = 0;   // the data on disk before the rename makes it the cache: a power loss must not leave an empty or torn file
     if (fclose(file) == 0 && ok && (!cancelled || !cancelled()) && !rename(tmp, path)) return 1;
     unlink(tmp);
     return 0;

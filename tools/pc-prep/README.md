@@ -50,6 +50,8 @@ The first run of each app version also unpacks that APK's tools and builds its t
 
 - **Same app version on both sides.** A pack made with the tools of one app version is that version's. After you update the app,
   prepare again (the app may also update the code by itself; the shaders only when their version changed).
+- **Take this folder from the same version too.** From 1.7.3 on the APK has its shader lists packed; an older copy of this tool cannot read
+  them and stops with an error (`UnicodeDecodeError`). This one reads older APKs as well.
 - **Unreal games with Oodle compression** (for example Yoshi and the Mysterious Book) cannot have their shaders split on Windows:
   there is no Oodle decoder for Windows. The script says so. Run it with `-CodeOnly` to make the pack without its shaders (the
   code rewrite, the slow part for such games, works on the PC), copy it to the phone, and let the phone's Prepare build the shaders.

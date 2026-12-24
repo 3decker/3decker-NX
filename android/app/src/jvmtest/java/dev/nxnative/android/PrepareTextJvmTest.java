@@ -108,6 +108,8 @@ public final class PrepareTextJvmTest {
         check(sr.reason == null, "no traceback, no reason: " + sr.reason);
         check(sr.line("[RED] the dump has no RomFS") && !sr.line("progress: 1/2"), "red lines are said so (the Tail's missing-shader count)");
 
+        f = PrepareText.crashed("Translating shaders", "java.io.IOException: write failed: ENOSPC (No space left on device)");   // 3DECKER-NX: ToolsUnpack
+        check(f.text.contains("The storage is full. Free some space") && PrepareText.FIX_RETRY.equals(f.fix), "the tools did not fit: " + f.text);
         f = PrepareText.crashed("Translating shaders", "java.io.IOException: /data/user/0/x: EACCES");
         plain(f.text, "an exception");
         check(f.detail.contains("EACCES") && f.fix.equals(PrepareText.FIX_RETRY), "the exception in Details");

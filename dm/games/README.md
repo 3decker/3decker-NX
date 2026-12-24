@@ -356,6 +356,19 @@ One row per profile; the notes are each profile's `README.md`.
 | [Resident Evil 5](010018100CD46000/README.md) | `010018100CD46000` | 1.0.3 | 6.5.0 | Capcom's MT Framework; profile from Peanuts Native players, untested here | NVN |
 | [Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles](0100309016E7A000/README.md) | `0100309016E7A000` | 1.53 | 10.4.0 | Unreal Engine 4; profile from Peanuts Native players, untested here | NVN |
 | [art of rally](0100A88012504000/README.md) | `0100A88012504000` | 1.1.9 | 13.3.2 | Unity 2019.4.40f1 IL2CPP; profile from Peanuts Native players, untested here | NVN |
+| [Neon White](0100B9201406A000/README.md) | `0100B9201406A000` | 1.0.2 | 13.3.7 | Unity 2020.3.21f1 IL2CPP, FMOD; profile from nxnative, no shader tables, untested here | NVN |
+| [Sonic Mania](01009AA000FAA000/README.md) | `01009AA000FAA000` | 1.04 | 4.5.0 | Retro Engine v5; profile from nxnative, no shader tables, untested here | NVN |
+| [SHINOBI: Art of Vengeance](010046701B488000/README.md) | `010046701B488000` | 1.21 | 18.3.5 | Unity 2021.3.45f2 IL2CPP, Wwise; profile from nxnative, no shader tables, untested here | NVN |
+| [Overcooked! 2](01006FD0080B2000/README.md) | `01006FD0080B2000` | 1.0.19 | 20.5.14 | Unity 6000.0.51f1 IL2CPP, FMOD; profile from nxnative, no shader tables, untested here | NVN |
+| [Overcooked! Special Edition](01009B900401E000/README.md) | `01009B900401E000` | 1.1.1 | 1.6.0 | Unity 5.5.0p1 IL2CPP, FMOD; profile from nxnative, no shader tables, untested here | NVN |
+| [Suika Game](0100800015926000/README.md) | `0100800015926000` | 2.4.3 | 16.2.6 | Unity 2022.3.13f1 IL2CPP, FMOD; profile from nxnative, no shader tables, untested here | NVN |
+| [Minecraft: Nintendo Switch Edition](01006BD001E06000/README.md) | `01006BD001E06000` | 1.0.17 | 4.4.1 | 4J Studios' engine; profile from nxnative, no shader tables, untested here | NVN |
+| [Fire Emblem Warriors: Three Hopes](010071F0143EA000/README.md) | `010071F0143EA000` | 1.0.2 | 12.3.7 | Koei Tecmo's KTGL; profile from nxnative, no shader tables, untested here | NVN |
+| [Another Code: Recollection](0100CB9018F5A000/README.md) | `0100CB9018F5A000` | 1.0.0 (base) | 13.3.2 | Unity 2021.2.9f1 IL2CPP; profile from nxnative, no shader tables, untested here | NVN |
+| [Golf Story](0100779004172000/README.md) | `0100779004172000` | 1.0.1 | 1.6.0 | Unity IL2CPP, FMOD; provisional profile from an nxnative report, no shader tables, untested here | NVN |
+| [Shovel Knight: Treasure Trove](010057D0021E8000/README.md) | `010057D0021E8000` | 4.2 | 6.5.0 | Yacht Club Games' engine; profile and shader tables from nxnative, untested here | NVN |
+| [FEZ](01008D900B984000/README.md) | `01008D900B984000` | 1.0.2 | 10.4.1 | MonoGame; profile from nxnative, no shader tables, untested here | NVN |
+| [Sonic Origins](01009FB016286000/README.md) | `01009FB016286000` | 2.0.2 | 13.3.0 | Retro Engine, CRIWARE; profile from nxnative PR #3967, no shader tables, untested here | NVN |
 | [Super Mario Odyssey](0100000000010000/README.md) | `0100000000010000` | 1.3.0, 1.4.1 | 7.3.2 | Nintendo EPD (sead / agl, NintendoWare) | NVN |
 | [Stray](010075101EF84000/README.md) | `010075101EF84000` | 1.0.0 (base) | 17.5.6 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Super Mario Party Jamboree](0100965017338000/README.md) | `0100965017338000` | 2.3.0 | 17.5.9 | NintendoWare Bezel Engine 2.9 | NVN |

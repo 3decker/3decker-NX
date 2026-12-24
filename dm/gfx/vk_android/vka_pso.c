@@ -2000,6 +2000,7 @@ _Static_assert(sizeof(plearn_hdr) == 16, "plearn_hdr is 16 bytes");
 #define PLEARN_MAGIC 0x3350524750544e50ull   // "PNTPGRP3"; an older build reading a PNTPGRP3 .programs2 reads it as 64-byte prec records (misaligned entries fail n > 6 or shader lookup harmlessly)
 typedef struct { uint64_t magic, lib, pairs_id; uint32_t pairs_done, learn_done, depth_zero, learn_main; } pstamp;   // PEANUTS: learn_main (was pad, 0): of learn_done, those in the main file (the rest in <parts>.delta)
 #define PSTAMP_MAGIC 0x3250524750544e50ull   // "PNTPGRP2"
+#define PSTAMP_CUT 0x40000000u   // 3DECKER-NX: in learn_main too: the profile's list ended at the cache's budget (vkpg_parts_stop), the rest is not prepared (an older host reads a count over learn_done: all in the main file)
 #define PSTAMP_LM_SET 0x80000000u   // PEANUTS: learn_main written by a host with the in-game cache (an older stamp has 0 there: its pad)
 static lrec *g_pairs, *g_learn; static size_t g_npairs, g_nlearn, g_learn_cap, g_learn_saved; static uint64_t g_pairs_id; static int g_learn_upgraded;
 static uint64_t *g_pl_set; static size_t g_pl_cap, g_pl_n;   // the programs known (pairs and learned), by a hash free of the stages' order; under g_pl_mu
@@ -2007,6 +2008,7 @@ static pthread_mutex_t g_pl_mu = PTHREAD_MUTEX_INITIALIZER;
 static _Atomic uint32_t g_pairs_done, g_learn_done; static _Atomic int g_prep_depth_zero = -1;   // -1: no run has said yet
 static char g_pcl_path[1100], g_pl_path[1200]; static uint64_t g_pcl_saved, g_pcl_save_ns;
 static char g_pcd_path[1200]; static uint32_t g_learn_main; static int g_pcl_fold;   // PEANUTS: the in-game parts cache's file, the learned programs the main file holds, a delta merged at the start (pcl_fold saves the main file)
+static _Atomic uint64_t g_pcl_bytes; static _Atomic uint32_t g_pcl_at; static _Atomic int g_pp_cut;   // 3DECKER-NX: the main parts cache's size at the last read or save, the programs the step had finished then; the list ended at its budget (PSTAMP_CUT)
 static _Atomic uint64_t g_pp_made, g_pp_none, g_pp_ns, g_pp_quick;   // PEANUTS: g_pp_quick
 static _Atomic uint64_t g_pf_set, g_pf_new, g_pf_made, g_pf_ns;
 static _Atomic uint64_t g_ln_n, g_ln_ns, g_ln_max_ns, g_ln_unready;   // the frame path's links (gfx_obtain) and the misses whose shader parts the cache lacked
@@ -2079,8 +2081,8 @@ static void *pl_slurp(const char *path, size_t *n) {
     *n = 0;
     FILE *f = path && *path ? fopen(path, "rb") : NULL; if (!f) return NULL;
     fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
-    if (sz >= (1024l << 20)) VRED_ONCE("%s is %ld MiB: not read (over 1024 MiB)", path, sz >> 20);   // (never silently: a parts cache not read is prepared again at every start)
-    void *d = sz > 0 && sz < (1024l << 20) ? malloc((size_t)sz) : NULL;
+    if (sz >= ((long)VKPG_PARTS_READ_MB << 20)) VRED_ONCE("%s is %ld MiB: not read (over 1024 MiB)", path, sz >> 20);   // (never silently: a parts cache not read is prepared again at every start)
+    void *d = sz > 0 && sz < ((long)VKPG_PARTS_READ_MB << 20) ? malloc((size_t)sz) : NULL;
     if (d && fread(d, 1, (size_t)sz, f) == (size_t)sz) *n = (size_t)sz; else { free(d); d = NULL; }
     fclose(f);
     return d;
@@ -2178,10 +2180,17 @@ static void pcl_open(void) {
     size_t keep_max = (size_t)VKA_ENV("DM_VK_PSO_PARTS_KEEP_MB", 640) << 20; int kept = 0;
     if (st && sn == sizeof *st && st->magic == PSTAMP_MAGIC) {
         atomic_store(&g_prep_depth_zero, st->depth_zero ? 1 : 0);   // (the last run's depth mode holds whatever the cache)
-        if (n && st->lib == vka_shader_lib_id() && st->pairs_id == g_pairs_id) { pdone = st->pairs_done; ldone = st->learn_done; uint32_t lm = st->learn_main & PSTAMP_LM_SET ? st->learn_main & ~PSTAMP_LM_SET : ldone; g_learn_main = lm <= ldone ? lm : ldone; }   // PEANUTS: an older host's stamp (no flag): all in the main file
+        if (n && st->lib == vka_shader_lib_id() && st->pairs_id == g_pairs_id) { pdone = st->pairs_done; ldone = st->learn_done; uint32_t lm = st->learn_main & PSTAMP_LM_SET ? st->learn_main & ~(PSTAMP_LM_SET | PSTAMP_CUT) : ldone; g_learn_main = lm <= ldone ? lm : ldone; }   // PEANUTS: an older host's stamp (no flag): all in the main file
         else if (n && n <= keep_max) kept = 1;   // PEANUTS: another library's or another list's parts: kept, walked again (above)
         else n = 0;   // started empty
     } else if (n && n <= keep_max) kept = 1; else n = 0;   // PEANUTS: kept (above)
+    // 3DECKER-NX: a cache of this library and list that ended at its budget: the rest of the profile's list is left to the draws. One prepared for the other depth mode
+    // (pf_drain set its programs back to none) holds parts of no use up to the budget: started empty
+    if (n && st && sn == sizeof *st && st->magic == PSTAMP_MAGIC && st->lib == vka_shader_lib_id() && st->pairs_id == g_pairs_id && (st->learn_main & PSTAMP_LM_SET) && (st->learn_main & PSTAMP_CUT)) {
+        int bud = VKA_ENV("DM_VK_PSO_PREP_BUDGET_MB", VKPG_PARTS_BUDGET_MB);
+        if (!pdone) { n = 0; ldone = 0; g_learn_main = 0; VLOG("shader parts cache: it ended at its budget with the parts of the other depth mode: started empty"); }
+        else if (n >= (size_t)VKPG_PARTS_STOP_MB << 20 || (bud > 0 && n >= (size_t)bud << 20)) atomic_store(&g_pp_cut, 1);
+    }
     if (kept) VLOG("shader parts cache %s (%zu bytes) is of another shader library or list, or its stamp is gone: kept, the lists are walked again; the parts of unchanged "
                    "shaders are found in it, not compiled (over DM_VK_PSO_PARTS_KEEP_MB it starts empty)", g_pcl_path, n);
     free(st);
@@ -2202,6 +2211,8 @@ static void pcl_open(void) {
     if (r) g_pcl = VK_NULL_HANDLE;
     if (!n) { atomic_store(&g_pairs_done, 0); atomic_store(&g_learn_done, 0); }
     free(data);
+    if (!n) atomic_store(&g_pp_cut, 0);   // 3DECKER-NX
+    atomic_store(&g_pcl_bytes, n);
     // PEANUTS: the parts the last runs compiled while the game ran (<parts>.delta, pcl_save): merged into the main cache, which pcl_fold saves before the game. A delta that
     // does not read or merge: the learned programs it held count as not prepared (the stamp's learn_main), so this start prepares them again
     if (g_pcl_path[0]) snprintf(g_pcd_path, sizeof g_pcd_path, "%s.delta", g_pcl_path);
@@ -2217,6 +2228,7 @@ static void pcl_open(void) {
         }
     }
     free(dd);
+    if (dok) atomic_fetch_add(&g_pcl_bytes, dn);   // 3DECKER-NX
     if (dok) { g_pcl_fold = 1; atomic_fetch_add(&g_pcl_made, 1); g_learn_main = atomic_load(&g_learn_done); VLOG("shader parts cache: %zu bytes compiled in earlier runs' play (%s) merged", dn, g_pcd_path); }
     else if (atomic_load(&g_learn_done) > g_learn_main) { VLOG("shader parts cache: %s %s: %u learned programs prepared again", g_pcd_path, dn ? "did not merge" : "is gone", atomic_load(&g_learn_done) - g_learn_main);
                                                           atomic_store(&g_learn_done, g_learn_main); }
@@ -2254,18 +2266,24 @@ static void pcl_save(int force) {
     if (!force && t - g_pcl_save_ns < (ig ? 60000000000ull : 600000000000ull)) return;
     g_pcl_save_ns = t;
     uint32_t ld = atomic_load(&g_learn_done);
-    pstamp st = {PSTAMP_MAGIC, vka_shader_lib_id(), g_pairs_id, atomic_load(&g_pairs_done), ld, (uint32_t)(atomic_load(&g_prep_depth_zero) > 0), (ig ? g_learn_main : ld) | PSTAMP_LM_SET};   // (read before the copy: no more than it holds)   // PEANUTS: learn_main
+    pstamp st = {PSTAMP_MAGIC, vka_shader_lib_id(), g_pairs_id, atomic_load(&g_pairs_done), ld, (uint32_t)(atomic_load(&g_prep_depth_zero) > 0), (ig ? g_learn_main : ld) | PSTAMP_LM_SET | (atomic_load(&g_pp_cut) ? PSTAMP_CUT : 0)};   // (read before the copy: no more than it holds)   // PEANUTS: learn_main
     VkPipelineCache c = ig ? g_pcl_dt : g_pcl; const char *path = ig ? g_pcd_path : g_pcl_path;   // PEANUTS
     size_t n = 0; void *d = NULL; VkResult gr = VK_INCOMPLETE;
     for (int tr = 0; tr < 3 && gr == VK_INCOMPLETE; tr++) {
         size_t q = 0; if (vk.vkGetPipelineCacheData(V.dev, c, &q, NULL) || !q) { gr = VK_ERROR_UNKNOWN; break; }
+        // 3DECKER-NX: never a file the next start does not read (it began again at the first program): the last one that fits stays, with its stamp and its delta
+        if (!ig) { atomic_store(&g_pcl_at, atomic_load(&g_pw_processed)); atomic_store(&g_pcl_bytes, q); if (q >= (size_t)VKPG_PARTS_READ_MB << 20) { g_pcl_saved = made; VRED_ONCE("shader parts cache: %zu MiB, more than a start reads (%d MiB): not written, the file before it is kept", q >> 20, VKPG_PARTS_READ_MB); break; } }
         n = q + q / 4; free(d); d = malloc(n); if (!d) { gr = VK_ERROR_OUT_OF_HOST_MEMORY; break; }
         gr = vk.vkGetPipelineCacheData(V.dev, c, &n, d);
     }
     if (gr == VK_SUCCESS) {
         char tmp[1300], sp[1200], stt[1300]; snprintf(tmp, sizeof tmp, "%s.tmp", path); snprintf(sp, sizeof sp, "%s.done", g_pcl_path); snprintf(stt, sizeof stt, "%s.done.tmp", g_pcl_path);
-        if (!ig) unlink(sp);   // (a cache file without its stamp is walked again: never a stamp ahead of its file)   // PEANUTS: a delta is written before its stamp instead (an older stamp holds less)
-        if (pc_write_atomic(path, tmp, d, n) && pc_write_atomic(sp, stt, &st, sizeof st)) {
+        // (a cache file without its stamp is walked again: never a stamp ahead of its file)   // PEANUTS: a delta is written before its stamp instead (an older stamp holds less)
+        // 3DECKER-NX: the main file is written whole beside the old one first: a run that ended while hundreds of MB were written lost the stamp of a file still good
+        int ok;
+        if (ig) ok = pc_write_atomic(path, tmp, d, n);
+        else { char nw[1300]; snprintf(nw, sizeof nw, "%s.new", path); ok = pc_write_atomic(nw, tmp, d, n); if (ok) { unlink(sp); ok = !rename(nw, path); if (!ok) unlink(nw); } }
+        if (ok && pc_write_atomic(sp, stt, &st, sizeof st)) {
             g_pcl_saved = made;
             if (!ig) { g_learn_main = ld; if (g_pcd_path[0]) unlink(g_pcd_path); g_pcl_fold = 0; }   // PEANUTS: the main file holds the merged delta now
             VLOG("shader parts cache: %zu bytes written to %s (%u of the profile's programs and %u of the game's own prepared), %.0f ms", n, path, st.pairs_done, st.learn_done, (now_ns() - t) / 1e6);
@@ -2306,10 +2324,11 @@ static int prog_parts(const lrec *lr) {
 // The preparing step (vka_pso_prepare_launch, before the game's code runs): the programs of the lists this cache file lacks, on DM_VK_PSO_PREP_THREADS threads. The
 // launcher shows nxhost_prewarm_progress. Every 30 s (a large cache: up to 2 minutes) what is finished so far is saved (a step that is stopped goes on from there)
 #define PP_MAXT 8
-static _Atomic uint32_t g_pp_next; static uint32_t g_pp_total, g_pp_base_pairs, g_pp_base_learn; static _Atomic uint32_t g_pp_cur[PP_MAXT];
+static _Atomic uint32_t g_pp_next; static uint32_t g_pp_total, g_pp_base_pairs, g_pp_base_learn, g_pp_np;   // 3DECKER-NX: g_pp_np: the pairs this step walks (none once the list ended at its budget)
+static _Atomic uint32_t g_pp_cur[PP_MAXT];
 static _Atomic uint32_t g_pp_left = UINT32_MAX;   // the first program a thread left unmade when the step was skipped (those before it are all made)
 static const lrec *pp_rec(uint32_t i) {   // the i-th program to prepare: the pairs left, then the learned ones left
-    uint32_t np = (uint32_t)g_npairs - g_pp_base_pairs;
+    uint32_t np = g_pp_np;
     return i < np ? &g_pairs[g_pp_base_pairs + i] : &g_learn[g_pp_base_learn + (i - np)];
 }
 // The guard (vka_psoguard.h): the program each thread is in is written to <parts>.inflight, those a killed run left in it go to <parts>.skip and are left out
@@ -2354,6 +2373,15 @@ static void pp_hold(int me) {
     }
     if (held) atomic_store(&g_pp_cur[me], atomic_load(&g_pp_next));   // (before it takes a program: never past the one it takes)
 }
+// 3DECKER-NX: the memory maps, looked at every 2 s by whichever thread comes first (a read of /proc/self/maps: tens of ms at 40,000 maps). g_pp_maps: the last count, for the log
+static _Atomic int g_pp_maps = -1, g_pp_maps_max;
+static int pp_maps_full(void) {
+    static _Atomic uint64_t last; uint64_t t = now_ns(), l = atomic_load(&last);
+    if ((l && t - l < 2000000000ull) || !atomic_compare_exchange_strong(&last, &l, t)) return 0;
+    int mx = 0, c = plat_maps_count(&mx);
+    atomic_store(&g_pp_maps, c); atomic_store(&g_pp_maps_max, mx);
+    return vkpg_maps_full(c, mx, VKA_ENV("DM_VK_PSO_PREP_MAPS_PCT", VKPG_PREP_MAPS_PCT));
+}
 static void *pp_main(void *a) {
     int me = (int)(intptr_t)a; char nm[16]; snprintf(nm, sizeof nm, "vk-psoprep%d", me); pthread_setname_np(pthread_self(), nm); vka_fp_host("vk-psoprep");
     for (;;) {
@@ -2362,6 +2390,8 @@ static void *pp_main(void *a) {
         if (i < g_pp_total && !atomic_load(&g_pp_skip) && !atomic_load(&g_pg_lowmem) && vkpg_low_mem(mem_avail_mb(), g_pg_floor)) {
             if (!atomic_exchange(&g_pg_lowmem, 1)) VLOG("preparing shaders: MemAvailable %llu MiB, under %llu MiB (DM_VK_PSO_PREP_MIN_AVAIL_MB): stopped before program %u; the rest is prepared at the next start", (unsigned long long)mem_avail_mb(), (unsigned long long)g_pg_floor, i);
         }
+        if (i < g_pp_total && !atomic_load(&g_pp_skip) && !atomic_load(&g_pg_lowmem) && pp_maps_full() && !atomic_exchange(&g_pg_lowmem, 1))   // 3DECKER-NX
+            VLOG("preparing shaders: %d of the process's %d memory maps in use (DM_VK_PSO_PREP_MAPS_PCT): stopped before program %u; the rest is prepared at the next start", atomic_load(&g_pp_maps), atomic_load(&g_pp_maps_max), i);
         if (i < g_pp_total && (atomic_load(&g_pp_skip) || atomic_load(&g_pg_lowmem))) { uint32_t l = atomic_load(&g_pp_left); while (i < l && !atomic_compare_exchange_weak(&g_pp_left, &l, i)) {} i = g_pp_total; }
         if (i >= g_pp_total) { atomic_store(&g_pp_cur[me], UINT32_MAX); break; }
         atomic_store(&g_pp_cur[me], i);
@@ -2379,7 +2409,7 @@ static void *pp_main(void *a) {
     return NULL;
 }
 static void pp_mark(uint32_t upto) {   // the first upto programs of this step are in the cache
-    uint32_t np = (uint32_t)g_npairs - g_pp_base_pairs;
+    uint32_t np = g_pp_np;
     atomic_store(&g_pairs_done, g_pp_base_pairs + (upto < np ? upto : np));
     atomic_store(&g_learn_done, g_pp_base_learn + (upto < np ? 0 : upto - np));
 }
@@ -2389,13 +2419,24 @@ static void pp_prepare(void) {
     if (!gpl_on() || !g_pcl || !g_pcl_path[0]) return;
     if (vka_classic_rp()) { VLOG("preparing shaders: skipped under classic render passes (DM_VK_CLASSIC_RP=1)"); return; }
     g_pp_base_pairs = atomic_load(&g_pairs_done); g_pp_base_learn = atomic_load(&g_learn_done);
-    g_pp_total = (uint32_t)(g_npairs - g_pp_base_pairs) + (uint32_t)(g_nlearn - g_pp_base_learn);
+    // 3DECKER-NX: the profile's list ended at the cache's budget in an earlier start (PSTAMP_CUT): only the programs the game's draws added since
+    g_pp_np = atomic_load(&g_pp_cut) ? 0 : (uint32_t)g_npairs - g_pp_base_pairs;
+    if (atomic_load(&g_pp_cut)) VLOG("preparing shaders: the profile's list ended at the cache's budget (%u of %zu programs, %llu MiB): the others are compiled when the game draws with them",
+                                     g_pp_base_pairs, g_npairs, (unsigned long long)(atomic_load(&g_pcl_bytes) >> 20));
+    g_pp_total = g_pp_np + (uint32_t)(g_nlearn - g_pp_base_learn);
     if (!g_pp_total) return;
+    if (vkpg_parts_stop(atomic_load(&g_pcl_bytes), 0, g_pp_total, 0)) {
+        VLOG("preparing shaders: nothing more fits in the shader parts cache (%llu MiB): %u programs left to the game's draws", (unsigned long long)(atomic_load(&g_pcl_bytes) >> 20), g_pp_total);
+        return;
+    }
     pg_open();
     int nt = VKA_ENV("DM_VK_PSO_PREP_THREADS", 4); nt = nt < 1 ? 1 : nt > PP_MAXT ? PP_MAXT : nt;
     uint64_t t0 = now_ns(), last = t0, every = 30000000000ull;
+    // 3DECKER-NX: the cache's growth for each program finished (not up to low, which one long compile holds back): the last interval's or the whole step's, the smaller, so
+    // that a list that fits is not taken for one that does not (a kept cache walked again adds nothing until new programs come)
+    uint64_t bud = (uint64_t)VKA_ENV("DM_VK_PSO_PREP_BUDGET_MB", VKPG_PARTS_BUDGET_MB), b0 = atomic_load(&g_pcl_bytes), per = 0, bl = b0, tl = t0; uint32_t at0 = 0; int full = 0;
     VLOG("preparing shaders: the shader parts of %u programs (%u of the profile, %u set by the game in earlier runs) on %d threads, before the game starts", g_pp_total,
-         (unsigned)(g_npairs - g_pp_base_pairs), (unsigned)(g_nlearn - g_pp_base_learn), nt);
+         (unsigned)g_pp_np, (unsigned)(g_nlearn - g_pp_base_learn), nt);
     atomic_store(&g_pw_processed, 0); atomic_store(&g_pp_next, 0); atomic_store(&g_pw_start_total, (int)g_pp_total);
     pthread_t th[PP_MAXT]; int up = 0;
     for (int i = 0; i < nt; i++) { atomic_store(&g_pp_cur[i], 0); if (!pthread_create(&th[up], NULL, pp_main, (void *)(intptr_t)i)) up++; else atomic_store(&g_pp_cur[i], UINT32_MAX); }
@@ -2417,14 +2458,23 @@ static void pp_prepare(void) {
             // 3DECKER-NX: a save writes the whole cache again: at 100-280 MB each took 0.5-4.5 s, every 30 s, for hours in a game of 97480 programs. The next waits 20 times
             // what this one took (at most 2 minutes), so saving stays under a twentieth of the step; a step that is stopped loses at most that much, and Home saves at once
             every = (now_ns() - last) * 20; every = every < 30000000000ull ? 30000000000ull : every > 120000000000ull ? 120000000000ull : every;
-            VLOG("preparing shaders: %u of %u programs, %.0f s", low, g_pp_total, (last - t0) / 1e9);
+            VLOG("preparing shaders: %u of %u programs, %.0f s; memory maps %d of %d, MemAvailable %llu MiB", low, g_pp_total, (last - t0) / 1e9, atomic_load(&g_pp_maps), atomic_load(&g_pp_maps_max), (unsigned long long)mem_avail_mb());
+            // 3DECKER-NX: a list too large for a file that is read ends at the budget (vka_psoguard.h); the next save comes before the cache is past what a file may hold
+            uint64_t b = atomic_load(&g_pcl_bytes), took = last - tl, grew = b > bl ? b - bl : 0; uint32_t at = atomic_load(&g_pcl_at), left = at < g_pp_total ? g_pp_total - at : 0;
+            if (at >= at0 + 256) { uint64_t w = grew / (at - at0), all = b > b0 ? (b - b0) / at : 0; per = w < all ? w : all; at0 = at; bl = b; tl = last; }
+            every = vkpg_parts_wait(b, per, left, grew, took, every, bud);
+            if (!full && !atomic_load(&g_pg_lowmem) && vkpg_parts_stop(b, per, left, bud)) { full = 1; atomic_store(&g_pg_lowmem, 1); }
+            else if (!full) atomic_store(&g_pw_start_total, (int)vkpg_parts_total(b, per, at, g_pp_total, bud));
         }
     }
     for (int i = 0; i < up; i++) pthread_join(th[i], NULL);
     uint32_t made_to = atomic_load(&g_pp_left) < g_pp_total ? atomic_load(&g_pp_left) : g_pp_total;
     pp_mark(made_to);
     if (atomic_load(&g_pg_skipped)) VLOG("preparing shaders: %u program(s) left out (a run ended inside them)", (unsigned)atomic_load(&g_pg_skipped));
-    if (made_to < g_pp_total) VLOG("preparing shaders: stopped at %u of %u programs (Play anyway): the rest is prepared at the next start", made_to, g_pp_total);
+    if (full && made_to < g_pp_np) { atomic_store(&g_pp_cut, 1); atomic_fetch_add(&g_pcl_made, 1); }   // 3DECKER-NX: into the stamp (the count: the save below is made whatever was compiled since the last)
+    if (made_to < g_pp_total) VLOG("preparing shaders: stopped at %u of %u programs (%s)", made_to, g_pp_total,
+                                   full ? "the whole list does not fit in a shader parts cache that a start can read: the rest is compiled when the game draws with it"
+                                   : atomic_load(&g_pp_skip) ? "Play anyway: the rest is prepared at the next start" : "the rest is prepared at the next start");
     pthread_mutex_lock(&g_save_mu); pcl_save(1); pthread_mutex_unlock(&g_save_mu);
     // PEANUTS: pause detached vk-prewarm workers during pp_prepare and wait only for any already-in-flight build
     // (at most one key on 1-slot Turnip, typically already 0), drop shader modules while quiesced, then resume prewarm

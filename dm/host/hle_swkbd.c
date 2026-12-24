@@ -15,7 +15,7 @@
 #include "front.h"
 
 enum { ARG_HEADER = 0x24, ARG_SUB = 0xa6, ARG_GUIDE = 0x1a8, ARG_MAXLEN = 0x3ac, ARG_MINLEN = 0x3b0, ARG_UTF8 = 0x3bd,
-       ARG_INIT_OFF = 0x3c0, ARG_INIT_LEN = 0x3c4, ARG_WORKBUF = 0x4d0,
+       ARG_INIT_OFF = 0x3c0, ARG_INIT_LEN = 0x3c4, ARG_WORKBUF = 0x4d0, ARG_WORKBUF_SDK3_5 = 0x400,
        HEADER_N = 65, SUB_N = 129, GUIDE_N = 257, TC_DIALOG = 0x7d4 };   // PEANUTS: TC_DIALOG
 #define SWKBD_RESULT_CANCELED 0x29Fu   // swkbd module 159 / description 1: the constant the SDK returns when CloseResult != 0
 
@@ -25,6 +25,8 @@ enum { ARG_HEADER = 0x24, ARG_SUB = 0xa6, ARG_GUIDE = 0x1a8, ARG_MAXLEN = 0x3ac,
 //   SetInitialTextUtf8 loads the work buffer pointer from the argument (SDK 18.3.5 sdk+0x3e38cc: ldr x9, [x20, #0x518], x20 = x0);
 //   SetTextCheckCallback(arg, cb) stores cb and sets the text check flag (sdk+0x3e39c0: str x1, [x0, #0x3d8]; strb w8, [x0, #0x3d0]);
 //   SetTextCheckCallback(arg, cb, user) stores cb and its user data (sdk+0x3e39e0: str x1, [x0, #0x4c8]; str x2, [x0, #0x4d0]; strb w8, [x0, #0x3d0]).
+// SDK 3 to 5 keep it at +0x400 (3DECKER-NX, from nxnative 49998bfe, MIT: Minecraft: Nintendo Switch Edition SDK 4.4.1 sdk+0x1c9500 / +0x1c9df0, Cuphead SDK 5.5.0), used when
+// the setter's code is not the pattern above.
 // -1 = not known (the SDK has no such setter, or its code is not the pattern above): no text check
 typedef struct { int work, tc_flag, tc_cb, tc_cb_ud, tc_ud; } swkbd_layout_t;   // t_swkbd.c declares the same
 swkbd_layout_t g_swkbd_layout = {ARG_WORKBUF, -1, -1, -1, -1};
@@ -52,7 +54,8 @@ int swkbd_a64_ldr_arg(const uint32_t *c, int n) {
 }
 // Reads the layout off the setters' code (NULL = the SDK has no such function); offsets beyond the argument area the host knows are refused
 void swkbd_layout_read(const uint32_t *init_utf8, const uint32_t *tc_cb, const uint32_t *tc_cb_ud) {
-    swkbd_layout_t l = {ARG_WORKBUF, -1, -1, -1, -1};
+    int sdk = dm_sdk_major();
+    swkbd_layout_t l = {sdk >= 3 && sdk <= 5 ? ARG_WORKBUF_SDK3_5 : ARG_WORKBUF, -1, -1, -1, -1};   // 3DECKER-NX: SDK 3 to 5
     int w = init_utf8 ? swkbd_a64_ldr_arg(init_utf8, 64) : -1;
     if (w > ARG_INIT_LEN && w < 0x1000) l.work = w;
     if (tc_cb) { int f = swkbd_a64_strb_x0(tc_cb, 8), cb = swkbd_a64_str_x0(tc_cb, 8, 1); if (f > ARG_UTF8 && f < 0x1000 && cb > 0 && cb < 0x1000) { l.tc_flag = f; l.tc_cb = cb; } }

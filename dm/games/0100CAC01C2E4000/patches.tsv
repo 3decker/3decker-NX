@@ -1,0 +1,13 @@
+format	1
+# Mighty Morphin Power Rangers: Rita's Rewind (0100CAC01C2E4000): the loader's sprite sheets (README.md "Start crash").
+# The main loop (main+0x22c290) runs the game's 1/60 s ticks that real time asks for, at most 2 of them per frame drawn. The loader (main+0x98560) waits 10 ticks (counter main+0x9a1ce8)
+# and then loads one step per tick (index main+0x9a1cec: 10 sheet files, 17 fonts). A decoded sheet stays in the heap until the render thread has made its texture, which it does only
+# once the frame is handed over. brawler.sprite (step 4) and megazord.sprite (step 5) do not fit in the heap together: in two ticks of one frame the game runs out of memory, in two
+# frames it does not. Which of the two happens depends on the time the steps before them take.
+# After each sheet file the cut sets the loader's own wait counter back to 7, so the next step comes 4 ticks later: with at most 2 ticks a frame that is past the frame which made the
+# file's textures. The two words replaced are the check "font index above 16", never true after a sheet (steps 0 to 9). It costs at most 0.5 s of the loading.
+cut	038a6f685078364bc2421b775a1919fa	0x9861c	1f410071e8fcff54	e900805269ea0cb9	sprite sheet loader: after a sheet file, mov w9,#7; str w9,[x19,#0xce8] (three empty ticks) in place of a font index check that is always true there
+# Any other build with the same function (its body and its direct callees), 1.0.7 among them if it is unchanged there: that main was not at hand to check
+match	main	Rita's Rewind: a render pass between sprite sheet files	392	d1501c965e0f80393089e44578e5eec354cc55a871990c8b6340c802ef6ba066
+match_cut	0xbc	1f410071e8fcff54	e900805269ea0cb9	sprite sheet loader: after a sheet file, mov w9,#7; str w9,[x19,#0xce8] (three empty ticks) in place of a font index check that is always true there
+binding	what=sprite sheet loader: three empty ticks after each sheet file	now=game	goal=game	purpose=memory	why=two large sheet files loaded in ticks of one frame do not fit in the heap; how many ticks a frame takes depends on the speed of the machine

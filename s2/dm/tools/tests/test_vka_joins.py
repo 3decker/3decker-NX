@@ -21,6 +21,7 @@ class JoinQueue(unittest.TestCase):
 #define M (1ULL<<20)
 #define VLOGQ(...) ((void)0)
 #define VRED(...) ((void)0)
+#define VRED_ONCE(...) ((void)0)
 static pthread_mutex_t g_pmu = PTHREAD_MUTEX_INITIALIZER, g_pl = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_lzcv = PTHREAD_COND_INITIALIZER;
 typedef struct { uintptr_t lo, hi; int refs, fd_alias; uint32_t head; } seg_t;
@@ -188,6 +189,7 @@ static int saver;
 #define M (1ULL<<20)
 #define VLOGQ(...) ((void)0)
 #define VRED(...) ((void)0)
+#define VRED_ONCE(...) ((void)0)
 #define VK_SUCCESS 0
 typedef int VkResult;
 typedef uint64_t VkDeviceMemory, VkBuffer, VkDeviceAddress, VkDeviceSize;
@@ -204,8 +206,8 @@ static uint64_t join_cap(void) { return cap; }
 """
         code += section("typedef struct { uintptr_t lo, hi; VkDeviceMemory", "static seg_t *g_sg;")
         code += "static seg_t *g_sg; static int g_nsg, g_sgcap;\n"
-        code += section("static int sg_find(", "static void sg_insert(")
-        code += section("static void sg_insert(", "\n}") + "\n}\n"
+        code += section("static int sg_find(", "static int sg_room(")
+        code += section("static int sg_room(", "// ---------- Swaps and the threads")
         code += section("typedef struct { uintptr_t *lo;", "static int place_ref(")
         code += section("typedef struct { uintptr_t mem; uint64_t size; seglist", "pool_ent;") + "pool_ent;\n"
         code += "static pool_ent g_pool[1]; static int g_npool=1;\n"

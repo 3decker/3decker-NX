@@ -23,6 +23,9 @@ On the Mac: boot, the opening video and cinematics, the title screen, menus, cha
 
 - NVN device API 55.15 (SDK 21). Window size 1920x1080 format 0x25 with 3 swapchain textures, depth mode near=0.
 - Shaders are UnityFS bundles under `Data/` (`shader_groups /Data/=data`).
+- **On the phone (3decker-NX, not run yet):** it prepares all 6,407 shaders. Until 2026-12-24 it prepared the 38 of the Mac's boot, intro and menu (`shader_seen.tsv`, removed: a map this
+  small needs no selection), and a draw with any other shader was skipped. `pso_manifest.tsv`, empty before, is nxnative's list of the pipelines its players recorded (`03ef9bb2`, MIT),
+  without the rows of shaders that only other versions of the game have.
 
 ## Audio and Video
 
@@ -36,7 +39,7 @@ At the title screen, press A (or Space / Enter) to enter the main menu. Select P
 
 ## Found on this game
 
-- `nn::oe::SetPerformanceConfiguration(int)` hooked in `hle_oe.c`: [oe calls through apm without an apm session](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#oe-calls-through-apm-without-an-apm-session).
+- `nn::oe::SetPerformanceConfiguration(int)` hooked in `hle_oe.c`: [oe calls through apm without an apm session](../../../peanuts-docs/reference/services.md#oe-calls-through-apm-without-an-apm-session). The profile was imported without this hook, so the first run on Android (player report #599) crashed as the opening movie started (`sdk+0x40720c`); the hook is in since 1.7.3, not run on a phone yet.
 
 ## Open
 

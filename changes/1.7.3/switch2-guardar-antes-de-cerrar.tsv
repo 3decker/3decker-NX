@@ -1,0 +1,10 @@
+games	*switch2
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Al detener un juego de Switch 2, la app ahora le avisa para que termine de guardar, y espera hasta 15 segundos si lo necesita. Si vuelves a pulsar Detener, se cierra ya.
+pt	Ao parar um jogo de Switch 2, o app agora avisa para ele terminar de salvar e espera até 15 segundos se precisar. Se você tocar em Parar de novo, ele fecha já.
+en	When you stop a Switch 2 game, the app now tells it to finish saving and waits up to 15 seconds if needed. Press Stop again and it closes at once.
+source	s2 ExitRequest, pn_oe_request_exit (Switch 1: guardar-antes-de-cerrar)

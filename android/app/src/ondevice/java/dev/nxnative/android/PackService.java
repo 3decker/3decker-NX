@@ -752,10 +752,11 @@ public final class PackService extends Service {
                     dev.peanuts.build.Kits.fetch(this, j.titleId(), j.name(), (done, total) -> { }, line -> stepLog(j, line));
                 dev.peanuts.build.Kits.place(this, PackNative.repo(), j.titleId());   // PEANUTS: a remote APK's build kit, over the game's folder of the unpacked tools
             }
+            if (!engine.simulated()) PackNative.game(j.titleId());   // 3DECKER-NX: its tables, before any step (a full storage is said here, not in the middle of one)
             // 3DECKER-NX: a game with no NVN shaders, no shader tables and no guest Vulkan path (ShaderLibs.noShaderTables; Minecraft, #304): its rewrite and split took
             // minutes, then the shaders step stopped with "Tap Retry" (no list to compare the dump with), and a pack without a library would not play. One sentence
             // instead, before the rewrite, and no Retry (FIX_NONE). After Kits.place: a build kit may bring the tables
-            if (!engine.simulated() && !Pack.guestVulkan(j.titleId()) && ShaderLibs.noShaderTables(new File(PackNative.repo(), "dm/games/" + j.titleId()))) {
+            if (!engine.simulated() && !Pack.guestVulkan(j.titleId()) && ShaderLibs.noShaderTables(PackNative.game(j.titleId()))) {
                 String why = "not started: the profile of " + j.name() + " says it has no NVN shaders, and it has no shader_map.tsv and no guest_vulkan row (dm/games/"
                         + j.titleId() + "): no shader library can be built and the game cannot draw";
                 stepLog(j, why);
@@ -1315,6 +1316,9 @@ public final class PackService extends Service {
                 String empty = emptySplit(j, split);
                 if (empty != null) return empty;
                 // PEANUTS end
+                // 3DECKER-NX: before the comparison, which Try anyway leaves out: vk_android_build.py reads the profile's map either way
+                if (!engine.simulated() && ShaderLibs.adoptSplitTables(PackNative.game(j.titleId()), split))
+                    Log.i(TAG, "shaders: the profile " + j.titleId() + " has no shader tables of its own; this dump's split tables are taken as its own");
                 String bad = j.tryAnyway() ? null : splitMatchesProfile(j, split);
                 if (bad != null) return bad;
                 tool = engine.simulated() ? "dm/gfx/tools/vk_android_build.py" : "dm/peanuts/reuse/shader_reuse.py";   // PEANUTS: vk_android_build.py run by a wrapper that keeps the older library's shaders whose translation is the same (issue #120)
@@ -1323,11 +1327,11 @@ public final class PackService extends Service {
                 selected = selection(j);
                 // a split without some of the profile's optional shaders (shader_optional.tsv, splitMatchesProfile): the key list is the map's (or the selection's) other
                 // keys, so vk_android_build.py with DMSH_VK_REQUIRE_ALL=1 neither stops on them nor passes a shader that did not build
-                List<String> absent = j.tryAnyway() || engine.simulated() ? null : ShaderLibs.absentOptional(new File(PackNative.repo(), "dm/games/" + j.titleId()), new File(split, "shader_map.tsv"), j.version());   // PEANUTS: j.version(): also the shaders only another listed version of the game has (ShaderLibs.otherVersionKeys)
+                List<String> absent = j.tryAnyway() || engine.simulated() ? null : ShaderLibs.absentOptional(PackNative.game(j.titleId()), new File(split, "shader_map.tsv"), j.version());   // PEANUTS: j.version(): also the shaders only another listed version of the game has (ShaderLibs.otherVersionKeys)
                 if (absent == null && !j.tryAnyway() && !engine.simulated()) absent = dev.peanuts.build.RuntimeShaderMap.missingRuntime(   // PEANUTS: translate all file-based shaders before internal runtime capture
-                        new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv"), new File(split, "shader_map.tsv"));   // PEANUTS
+                        new File(PackNative.game(j.titleId()), "shader_map.tsv"), new File(split, "shader_map.tsv"));   // PEANUTS
                 if (absent != null) {
-                    if (selected == null) selected = new java.util.ArrayList<>(new java.util.TreeSet<>(ShaderLibs.mapKeys(new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv"))));
+                    if (selected == null) selected = new java.util.ArrayList<>(new java.util.TreeSet<>(ShaderLibs.mapKeys(new File(PackNative.game(j.titleId()), "shader_map.tsv"))));
                     selected.removeAll(absent);
                     // PEANUTS: the Vulkan builder also expands vertex/pixel pairs from the multi-version profile.
                     File excluded = new File(od, "absent-shaders.tsv");
@@ -1335,7 +1339,7 @@ public final class PackService extends Service {
                     absentFile = excluded.getPath();
                     keysFrom = "shader_map.tsv without " + absent.size() + " absent shaders";   // PEANUTS: optional or boot-generated outputs
                     // PEANUTS begin: a dump of one of the versions the tables are the union of (game.tsv shader_versions): one plain line, in logcat and in the step's log
-                    File prof = new File(PackNative.repo(), "dm/games/" + j.titleId());
+                    File prof = PackNative.game(j.titleId());
                     java.util.Set<String> theirs = ShaderLibs.otherVersionKeys(prof, j.version());
                     theirs.retainAll(absent);
                     if (!theirs.isEmpty()) {
@@ -1537,6 +1541,7 @@ public final class PackService extends Service {
         if (s.equals("rewrite") && RewriteBesidePlan.allowed(checking, engine.simulated(), pyLib, mem.workers, ramMb, j.memLevel(), j.stepState("split"), j.stepState("shaders"),
                 PackEngine.ENV.get("PN_REWRITE_BESIDE"))) {
             try {
+                PackNative.game(j.titleId());   // 3DECKER-NX: that process does not go through PackNative.packRun
                 beside = RewriteBeside.start(PackNative.repo(), tool, argv, log, besidePid(j));
                 besideTail = tail;
                 stepLog(j, "rewrite: beside the split and the shaders, in a process of its own (pid " + beside.pid + ")");
@@ -1612,7 +1617,7 @@ public final class PackService extends Service {
     /** The profile's selected shader keys (ShaderLibs.selection), null when it has no selected set (or the engine is simulated: no repository) */
     private List<String> selection(Job j) throws IOException {
         if (engine.simulated()) return null;
-        return ShaderLibs.selection(new File(PackNative.repo(), "dm/games/" + j.titleId()));
+        return ShaderLibs.selection(PackNative.game(j.titleId()));
     }
 
     /**
@@ -1623,7 +1628,7 @@ public final class PackService extends Service {
         if (engine.simulated()) return null;
         File have = new File(split, "shader_map.tsv");
         try {
-            File want = new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv");
+            File want = new File(PackNative.game(j.titleId()), "shader_map.tsv");
             if (ShaderLibs.sameRows(want, have)) return null;   // PEANUTS: without the comment lines (shader_split.py tables_data, upstream's since Banana Native v0.3.22; table_rows before: the header prose changed with the tool's wording on 2026-10-28, and 86 profiles carry the older prose)
             if (ShaderLibs.absentOptional(want.getParentFile(), have, j.version()) != null) return null;   // a registered build that lacks only the profile's optional shaders (the shaders step leaves them out); PEANUTS: j.version(): or only what another listed version of the game has, checked before any message below
             if (dev.peanuts.build.RuntimeShaderMap.missingRuntime(want, have) != null) return null;   // PEANUTS: boot-generated shaders are completed by Build, not missing DLC
@@ -1685,7 +1690,7 @@ public final class PackService extends Service {
     // PEANUTS begin: a profile whose every shader is a GLSLC run-time capture (RuntimeShaderMap.allRuntime); false when its map does not read
     private boolean allRuntime(Job j) {
         try {
-            return dev.peanuts.build.RuntimeShaderMap.allRuntime(new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv"));
+            return dev.peanuts.build.RuntimeShaderMap.allRuntime(new File(PackNative.game(j.titleId()), "shader_map.tsv"));
         } catch (IOException | RuntimeException e) {
             return false;
         }
@@ -1698,7 +1703,7 @@ public final class PackService extends Service {
     private String emptySplit(Job j, File split) {
         if (engine.simulated()) return null;
         try {
-            if (!ShaderLibs.mapKeys(new File(split, "shader_map.tsv")).isEmpty() || ShaderLibs.noNvnShaders(new File(PackNative.repo(), "dm/games/" + j.titleId()))) return null;
+            if (!ShaderLibs.mapKeys(new File(split, "shader_map.tsv")).isEmpty() || ShaderLibs.noNvnShaders(PackNative.game(j.titleId()))) return null;
             if (allRuntime(j)) return null;   // every shader of the profile is a run-time capture: none in the game files before Build's capture boot (RuntimeShaders)
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
             return null;   // the split's map does not read: splitMatchesProfile says so
@@ -1732,7 +1737,7 @@ public final class PackService extends Service {
     /** null when the tables or the dump cannot be read (the caller then says only what it knows) */
     private static Lack lack(Job j, File splitMap) {
         try {
-            File want = new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv");
+            File want = new File(PackNative.game(j.titleId()), "shader_map.tsv");
             Lack l = new Lack();
             l.total = ShaderLibs.mapKeys(want).size();
             l.versions = ShaderLibs.shaderVersions(want.getParentFile());

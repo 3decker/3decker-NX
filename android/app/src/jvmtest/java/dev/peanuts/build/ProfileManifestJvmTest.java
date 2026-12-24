@@ -99,6 +99,11 @@ public final class ProfileManifestJvmTest {
         // ROW, old, samples0, upper (the same key in capitals) and ROW again give one program; a short row and one with no hex in it are malformed
         check(n.rows == 13 && n.records == 4 && n.duplicates == 4 && n.malformed == 2 && n.stages == 2 && n.fz == 1,
                 "counts " + n.rows + " " + n.records + " " + n.duplicates + " " + n.malformed + " " + n.stages + " " + n.fz);
+        // 3DECKER-NX: the later, longer layouts (attributes 16 to 31, then eight flags) give the same program; a row in the software depth bias mode names no pixel shader
+        String attrHi = ROW + "00".repeat(64), flags = attrHi + "0001000000000000", bias = attrHi + "0000000000000001";
+        n = new ProfileManifest.Counts();
+        byte[] longer = ProfileManifest.of(text("R\t" + flags + "\nR\t" + attrHi + "\nR\t" + bias + "\nR\t" + flags + "00\n"), n);
+        check(Arrays.equals(longer, RECORD) && n.records == 1 && n.duplicates == 1 && n.fz == 1 && n.malformed == 1, "longer rows: " + hexOf(longer));
         check(ProfileManifest.of(null, null).length == 0 && ProfileManifest.of(text("# nothing\n"), null).length == 0, "no manifest: no records");
 
         String id = "0100199023B2E000";

@@ -156,7 +156,7 @@ static int load(void) {
 static void teardown(void) {
     if (!F.chain && !F.out[0]) return;
     vka_queue_idle();   // (a CPU wait: a gate holding the queue opens, vka_dev.c)
-    for (int i = 0; i < NFG; i++) if (F.fr[i].held) { vka_tex_drop(F.fr[i].held); F.fr[i].held = NULL; }
+    for (int i = 0; i < NFG; i++) if (F.fr[i].held) { vka_tex_drop_recorded(F.fr[i].held); F.fr[i].held = NULL; }
     lsfg_chain_free(F.chain); F.chain = NULL;
     for (int i = 0; i < LSFG_MAX_GENERATIONS; i++) {
         if (F.out_view[i]) vk.vkDestroyImageView(V.dev, F.out_view[i], NULL);
@@ -336,7 +336,7 @@ static void zfg_teardown(void) {
     if (!Z.in_ring[0] && !Z.out[0] && !Z.pool) { vka_zfg_destroy(); return; }
     vka_queue_idle();
     for (int i = 0; i < NFG; i++) {
-        if (Z.fr[i].held) { vka_tex_drop(Z.fr[i].held); Z.fr[i].held = NULL; }
+        if (Z.fr[i].held) { vka_tex_drop_recorded(Z.fr[i].held); Z.fr[i].held = NULL; }
         if (Z.fr[i].qp && Z.q_destroy) { Z.q_destroy(V.dev, Z.fr[i].qp, NULL); Z.fr[i].qp = VK_NULL_HANDLE; }
         Z.fr[i].has_ts = 0;
     }
@@ -502,7 +502,7 @@ static int zfg_frame(uint64_t serial, const int *crop, double period, uint64_t f
         }
         Z.fr[k].has_ts = 0;
     }
-    if (Z.fr[k].held) { vka_tex_drop(Z.fr[k].held); Z.fr[k].held = NULL; }
+    if (Z.fr[k].held) { vka_tex_drop_recorded(Z.fr[k].held); Z.fr[k].held = NULL; }
     vk.vkResetFences(V.dev, 1, &Z.fr[k].fence);
     VkCommandBuffer cb = Z.fr[k].cb; vk.vkResetCommandBuffer(cb, 0);
     VkCommandBufferBeginInfo bi = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
@@ -600,7 +600,7 @@ static int zfg_frame(uint64_t serial, const int *crop, double period, uint64_t f
     VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, .pNext = &ti, .waitSemaphoreCount = fence ? 1 : 0, .pWaitSemaphores = &V.tl, .pWaitDstStageMask = &st,
                        .commandBufferCount = 1, .pCommandBuffers = &cb};
     pthread_mutex_lock(&V.qmu); VkResult r = vka_hung() ? VK_ERROR_DEVICE_LOST : vk.vkQueueSubmit(V.q, 1, &si, Z.fr[k].fence); pthread_mutex_unlock(&V.qmu);
-    Z.fr[k].held = im;
+    Z.fr[k].held = im; vka_tex_hold_recorded(im);
     if (r) { ng = 0; Z.stat_drop++; atomic_store(&g_show_real, 1); }
     for (size_t g = 0; g < ng; g++) { gen[g] = Z.out[g]; Z.stat_gen++; }
     if (ng) *hold = po.hold;
@@ -713,7 +713,7 @@ int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence
         vk.vkAllocateCommandBuffers(V.dev, &ai, &F.fr[k].cb); vk.vkCreateFence(V.dev, &fi, NULL, &F.fr[k].fence);
     }
     vk.vkWaitForFences(V.dev, 1, &F.fr[k].fence, VK_TRUE, UINT64_MAX);
-    if (F.fr[k].held) { vka_tex_drop(F.fr[k].held); F.fr[k].held = NULL; }
+    if (F.fr[k].held) { vka_tex_drop_recorded(F.fr[k].held); F.fr[k].held = NULL; }
     vk.vkResetFences(V.dev, 1, &F.fr[k].fence);
     VkCommandBuffer cb = F.fr[k].cb; vk.vkResetCommandBuffer(cb, 0);
     VkCommandBufferBeginInfo bi = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
@@ -735,7 +735,7 @@ int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence
     VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, .pNext = &ti, .waitSemaphoreCount = fence ? 1 : 0, .pWaitSemaphores = &V.tl, .pWaitDstStageMask = &st,
                        .commandBufferCount = 1, .pCommandBuffers = &cb};
     pthread_mutex_lock(&V.qmu); VkResult r = vk.vkQueueSubmit(V.q, 1, &si, F.fr[k].fence); pthread_mutex_unlock(&V.qmu);
-    F.fr[k].held = im;   // the window texture stays alive until this submission is done
+    F.fr[k].held = im; vka_tex_hold_recorded(im);   // the window texture stays alive until this submission is done
     if (r) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("frame generation submission %d", r); ng = 0; }
     { static int last, left; int d = VKA_ENV("DM_LSFG_DUMP", 0);   // (see fg_dump)
       if (d != last) { last = d; left = d > 0 ? d : 0; }

@@ -558,7 +558,8 @@ static pthread_mutex_t g_lc_mu = PTHREAD_MUTEX_INITIALIZER;
 // frozen, the graphics drained and gated, the guest threads stopped (dm_guest_suspend), audio suspended, and the game told Background (focus 3, after OutOfFocus 2 as the
 // system does). Coming out of it (neither left) the game is OutOfFocus (2), and InFocus (1) only once the activity is resumed as well
 static int g_bg, g_intr, g_pause, g_susp, g_resumed;
-static void audio_apply(void) { dm_audio_suspend(g_susp || g_intr); }
+static int g_exiting;   // nxhost_request_exit: message 4 was sent, the game runs (unsuspended, silent) until it leaves the exit request handling section. Under g_lc_mu
+static void audio_apply(void) { dm_audio_suspend(g_susp || g_intr || g_exiting); }
 // CPU time of every thread of the process since the last call, from /proc/self/task/<tid>/stat (utime + stime): the busiest named, for the pause / resume lines
 #define CPU_TIDS 512
 static struct { int tid; uint64_t ticks; } g_cpu[CPU_TIDS]; static int g_ncpu; static uint64_t g_cpu_at;
@@ -591,7 +592,7 @@ static void cpu_line(const char *what) {
     memcpy(g_cpu, cur, (size_t)n * sizeof cur[0]); g_ncpu = n; g_cpu_at = now;
 }
 static void suspend_apply(const char *why) {
-    int want = g_bg || g_pause;
+    int want = (g_bg || g_pause) && !g_exiting;   // a game handling message 4 must run to write its save, in the background too
     if (want == g_susp) return;
     g_susp = want;
     if (want) {
@@ -635,6 +636,11 @@ void nxhost_lifecycle(int ev) {
         vka_atlas_report();
         return;
     }
+    if (ev == 7) {   // the process is about to be ended, after its suspend (GameActivity.saveBeforeEnd): without g_lc_mu
+        extern int vka_pso_save_wait(int ms);
+        if (!vka_pso_save_wait(3000)) LOG("[lifecycle] the pipeline cache was still being saved when the game was stopped: the last whole one is kept");
+        return;
+    }
     pthread_mutex_lock(&g_lc_mu);
     switch (ev) {
     case 0: g_resumed = 0; input_release(); if (!g_susp) dm_focus_set(2); dm_haptics_suspend(DM_HAPTICS_INACTIVE, 1); break;   // onPause
@@ -650,6 +656,33 @@ void nxhost_lifecycle(int ev) {
 int nxhost_paused(void) {
     pthread_mutex_lock(&g_lc_mu); int p = g_pause; pthread_mutex_unlock(&g_lc_mu);
     return p;
+}
+
+// ---- Exit request (input_android.h): message 4 before the launcher ends the process ----
+static pthread_mutex_t g_ex_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_ex_cv = PTHREAD_COND_INITIALIZER;
+static int g_ex_left;
+static void exit_left(void) { pthread_mutex_lock(&g_ex_mu); g_ex_left = 1; pthread_cond_broadcast(&g_ex_cv); pthread_mutex_unlock(&g_ex_mu); }   // hle_oe.c, on the guest thread that left the section
+int nxhost_request_exit(int timeout_ms) {
+    if (!pn_oe_request_exit(exit_left)) { LOG("oe: stop: the game holds no exit lock, it ends now"); return 0; }
+    pthread_mutex_lock(&g_lc_mu);
+    if (!g_exiting) {
+        g_exiting = 1;
+        input_release();
+        suspend_apply("exit request (message 4)");   // a suspended game runs again: its threads take message 4 and write the save
+        audio_apply();
+    }
+    pthread_mutex_unlock(&g_lc_mu);
+    struct timespec until; clock_gettime(CLOCK_REALTIME, &until);
+    until.tv_sec += timeout_ms / 1000; until.tv_nsec += (long)(timeout_ms % 1000) * 1000000L;
+    if (until.tv_nsec >= 1000000000L) { until.tv_sec++; until.tv_nsec -= 1000000000L; }
+    pthread_mutex_lock(&g_ex_mu);
+    while (!g_ex_left) if (pthread_cond_timedwait(&g_ex_cv, &g_ex_mu, &until) == ETIMEDOUT) break;
+    int left = g_ex_left;
+    pthread_mutex_unlock(&g_ex_mu);
+    if (!left) LOG("[RED] oe: the game did not leave the exit request handling section within %d ms of message 4: it ends anyway, as Horizon ends it", timeout_ms);
+    // The launcher ends the process now, through the background step (nxhost_lifecycle 1 and 7): that suspends the game again, which saves the pipeline cache
+    pthread_mutex_lock(&g_lc_mu); g_exiting = 0; pthread_mutex_unlock(&g_lc_mu);
+    return left ? 1 : 2;
 }
 
 // Which decoders the phone has, for a bring-up log (input_android.h): created and deleted at once

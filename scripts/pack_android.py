@@ -1170,6 +1170,7 @@ def selected_keys(profile_dir):
     reuses nothing outside it from an older library and translates every other shader (Pokopia: 123,000 of its 131,426, about 6 hours on a Mac, at each new version)"""
     seen = Path(profile_dir) / 'shader_seen.tsv'
     if not seen.is_file(): return None
+    if not (Path(profile_dir) / 'shader_map.tsv').is_file(): return None   # 3DECKER-NX: a profile shipped without its tables (ShaderLibs.adoptSplitTables): the whole split
     import vk_android_delta
     with open(Path(profile_dir) / 'shader_map.tsv', encoding='utf-8') as f:
         keys = {c[3] for c in (l.rstrip('\n').split('\t', 4) for l in f if l.strip() and not l.startswith('#') and not l.startswith('package\t')) if len(c) > 3}

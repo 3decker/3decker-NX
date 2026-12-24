@@ -40,6 +40,7 @@ def anchors(path):   # the anchors GitHub gives the headings of a Markdown file 
         for line in path.read_text(errors='replace').split('\n'):
             if line.startswith('```'): fence = not fence
             if fence: continue
+            out.update(a.lower() for a in re.findall(r'<a (?:id|name)="([^"]+)"', line))   # 3DECKER-NX: an anchor written by hand (README's game lists)
             m = re.match(r'#{1,6}\s+(.*?)\s*#*$', line)
             if not m: continue
             s = docs_symptoms.slug(m.group(1)); n = seen.get(s, 0); seen[s] = n + 1

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Preparar juegos ocupa mucho menos espacio: la app guardaba en tu teléfono las listas de shaders de todos los juegos, más de 1 GB, y ahora solo las de los juegos que preparas. Al actualizar la app tampoco necesita el doble de espacio.
+pt	Preparar jogos ocupa muito menos espaço: o app guardava no seu celular as listas de shaders de todos os jogos, mais de 1 GB, e agora só as dos jogos que você prepara. Ao atualizar o app também não precisa do dobro de espaço.
+en	Preparing games takes much less space: the app kept every game's shader lists on your phone, over 1 GB, and now only those of the games you prepare. Updating the app no longer needs twice the space either.
+source	ToolsUnpack, PackNative

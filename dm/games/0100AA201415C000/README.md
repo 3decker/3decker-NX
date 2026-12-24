@@ -30,6 +30,9 @@ There are no game-specific patches, frame-rate overrides or graphics switches. T
 - 4,203 unique shaders: 2,071 vertex, 2,075 pixel, 56 compute and one geometry shader; 4,192 from Unity resources and 11 GLSLC outputs from `main`. The split supplies 2,071 vertex/pixel pairs.
 - All 4,203 libraries compiled for both Mac and iOS on chain `66eab9c9a6b4`, with no translation failure, unrecognized binding or unfillable driver-bank read. The initial Mac pipeline prebuild made 2,058 bases from the pairs, with zero failures and 13 deferred to their draws.
 - `pso_manifest.tsv` records 141 shaders and 79 render pipelines from the opening, world map, menus, saving and Tycoon Meteorite entry. `shader_seen.tsv` contains those 141 shader keys. Later scenes compile additional pipelines on first use.
+- **On the phone (3decker-NX, not run yet):** it prepares all 4,203 shaders. Until 2026-12-24 it prepared the 142 of that Mac run (`shader_seen.tsv`, removed: a map this small needs no
+  selection), and a draw with any other shader was skipped. `pso_manifest.tsv` is now nxnative's list of the pipelines its players recorded (2026-12, MIT), without the rows of shaders
+  that only other versions of the game have.
 
 ## Frame rate and audio
 

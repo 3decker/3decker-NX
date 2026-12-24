@@ -9,6 +9,7 @@
 # Output: one JSON object on the last line of stdout (other lines are progress). Exit 1 with a [RED] line on an error.
 import hashlib, json, os, re, shutil, struct, subprocess, sys, zipfile
 from pathlib import Path
+import packed_table
 
 HERE = Path(__file__).resolve().parent
 SIDES = {'s1': ('assets/pack/', 'libdmsh_xlate.so', 'dev/nxnative/android/BuildConfig'),
@@ -132,6 +133,8 @@ def cmd_apk(apk, root):
                         if n.startswith('/') or '..' in n.split('/') or '\\' in n: raise Fail(f'tools.zip entry {n!r} points outside its folder')
                     t.extractall(tmp)
                 zf.unlink()
+                try: packed_table.unpack_tree(tmp)   # the shader maps an APK has packed (from 1.7.3), made plain as the phone does
+                except packed_table.Damaged as e: raise Fail(str(e))
                 (tmp / '.unpacked').write_text(sha + '\n')
                 shutil.rmtree(tools, ignore_errors=True); tmp.rename(tools)
             libdir = tools / 'apk-lib'; libdir.mkdir(exist_ok=True)
@@ -271,7 +274,9 @@ def cmd_profile(tools, tid):
     text = (d / 'game.tsv').read_text(encoding='utf-8', errors='replace').lower()
     unreal = any(x in (rows.get('romfs_marker', '') + rows.get('zip_store', '')).lower() for x in ('.ucas', '.utoc', '.pak'))
     out({'name': rows.get('name', tid), 'unreal': unreal, 'oodle_note': 'oodle' in text, 'selected_set': (d / 'shader_seen.tsv').is_file(),
-         'guest_vulkan': 'guest_vulkan' in rows or 'guest_spirv' in rows, 'has_shader_map': (d / 'shader_map.tsv').is_file()})
+         'guest_vulkan': 'guest_vulkan' in rows or 'guest_spirv' in rows, 'has_shader_map': (d / 'shader_map.tsv').is_file(),
+         # its shader tables come from the player's dump (ShaderLibs.adoptSplitTables, on the phone only)
+         'tables_from_dump': not (d / 'shader_map.tsv').is_file() and 'no nvn shaders' not in text and not any(k.startswith('guest_') for k in rows)})
 
 
 # ---- the finished pack against the APK's rules (Pack.java, PackCheck.java, Pack.libraryProblem) ----

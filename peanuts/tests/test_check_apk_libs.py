@@ -27,7 +27,7 @@ class CheckApkLibs(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
 
-    def apk(self, names, empty=(), font=True):
+    def apk(self, names, empty=(), font=True, driver=True):
         p = Path(self.tmp.name) / f'a{len(list(Path(self.tmp.name).iterdir()))}.apk'
         with zipfile.ZipFile(p, 'w') as z:
             z.writestr('AndroidManifest.xml', b'x')
@@ -36,7 +36,14 @@ class CheckApkLibs(unittest.TestCase):
             z.writestr('lib/armeabi-v7a/libCemuAndroid.so', b'\x7fELF')   # another ABI never counts
             if font:
                 z.writestr('assets/fonts/nintendo_ext.ttf', b'\x00\x01\x00\x00')
+            if driver:
+                z.writestr('assets/gpu_drivers/t.zip', b'PK')
         return p
+
+    def test_only_the_legacy_apk_must_carry_a_gpu_driver(self):
+        for fl, rc in (('legacy', 1), ('standard', 0), ('mali', 0)):
+            with self.subTest(flavor=fl):
+                self.assertEqual(cal.main([str(self.apk(libs_for(fl), driver=False)), fl]), rc)
 
     def test_the_button_font_is_required(self):
         a = self.apk(libs_for('legacy'), font=False)

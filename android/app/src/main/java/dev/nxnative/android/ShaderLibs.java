@@ -278,6 +278,7 @@ final class ShaderLibs {
     static List<String> selection(File profile) throws IOException {
         File seen = new File(profile, SELECTED);
         if (!seen.isFile()) return null;
+        if (!new File(profile, "shader_map.tsv").isFile()) return null;   // 3DECKER-NX: a profile shipped without its tables ({@link #adoptSplitTables}): every shader, from a full split
         Set<String> map = new HashSet<>();
         try (BufferedReader r = Files.newBufferedReader(new File(profile, "shader_map.tsv").toPath(), StandardCharsets.UTF_8)) {
             for (String l; (l = r.readLine()) != null; ) {
@@ -434,6 +435,33 @@ final class ShaderLibs {
     // step) the phone has no way to draw it: PackService stops such a job before the rewrite, with no Retry
     static boolean noShaderTables(File profile) {
         return !new File(profile, "shader_map.tsv").isFile() && noNvnShaders(profile);
+    }
+
+    /** The marker a profile folder gets when its shader tables are a dump's split tables ({@link #adoptSplitTables}), not shipped with the app */
+    static final String ADOPTED = "shader_tables_adopted";
+
+    /** What a profile's shader inputs start with in the APK when it ships no shader tables (build.gradle shaderInputsOf): no library carries that digest */
+    static final String FROM_DUMP = "dump:";
+
+    /**
+     * Some profiles ship without shader tables (nxnative's newer ones make shader_map.tsv and the others from each dump with shader_split.py). The split of such a
+     * profile scans every file ("the profile has no map"), and its tables then become the profile's: copied into the app's unpacked copy of the profile, so the
+     * comparison, vk_android_build.py and the pack step read them as they read a shipped map. A profile with its own map is left as it is, and so is one whose game
+     * has no NVN shaders; one whose tables were adopted before (the {@link #ADOPTED} marker) takes the new split's, so a dump of another version prepares too.
+     * The map is copied last and its older copy goes first: a copy that stopped half-way leaves a profile without a map, never one with another split's tables.
+     * true when the tables were taken. The same as the Switch 2 side's (s2/android/app ShaderLibs.adoptSplitTables, after Cherry Native 349).
+     */
+    static boolean adoptSplitTables(File profile, File split) throws IOException {
+        File marker = new File(profile, ADOPTED), map = new File(profile, "shader_map.tsv");
+        if (map.isFile() && !marker.isFile() || noNvnShaders(profile) || !new File(split, "shader_map.tsv").isFile()) return false;
+        Files.write(marker.toPath(), "the shader tables of this folder are a dump's split tables (ShaderLibs.adoptSplitTables)\n".getBytes(StandardCharsets.UTF_8));
+        Files.deleteIfExists(map.toPath());
+        for (String t : new String[] {"shader_facts.tsv", "shader_pairs.tsv", "pso_pairs.tsv", "shader_map.tsv"}) {
+            File from = new File(split, t), to = new File(profile, t);
+            if (from.isFile()) Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            else Files.deleteIfExists(to.toPath());
+        }
+        return true;
     }
     // 3DECKER-NX end
 
