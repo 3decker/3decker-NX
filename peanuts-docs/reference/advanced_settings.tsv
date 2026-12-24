@@ -190,6 +190,7 @@ DM_MOVIE_RGBA_NEON	developer	Diagnostics			text			both
 DM_MOVIE_SKIP	developer	Diagnostics			text			both						
 DM_MOVIE_TRACE	developer	Diagnostics			text			both						
 DM_MSL_DIR	internal	Diagnostics			text			both						Mac or iOS only
+DM_NET_CLOCK	developer	Game			text			both						
 DM_NICK	developer	Diagnostics			text			both						
 DM_NRO	developer	Game			text			both						
 DM_NRO_COLLECT_J	developer	Game			text			both						
@@ -661,10 +662,12 @@ DM_VK_PSO_PARTS_KEEP_MB	developer	Performance			text			both
 DM_VK_PSO_PREFETCH	developer	Performance			text			both						
 DM_VK_PSO_PREP	developer	Performance			text			both						
 DM_VK_PSO_PREP_BG	developer	Performance			text			both						
+DM_VK_PSO_PREP_BUDGET_MB	developer	Performance			text			both						
 DM_VK_PSO_PREP_COOL	developer	Performance			text			both						
 DM_VK_PSO_PREP_COVER	developer	Performance			text			both						
 DM_VK_PSO_PREP_DEPTH0	developer	Performance			text			both						
 DM_VK_PSO_PREP_GUARD	developer	Memory			text			both						
+DM_VK_PSO_PREP_MAPS_PCT	developer	Performance			text			both						
 DM_VK_PSO_PREP_MIN_AVAIL_MB	developer	Memory			text			both						
 DM_VK_PSO_PREP_THREADS	developer	Performance			text			both						
 DM_VK_PSO_SLOTS	developer	Performance			text		1 with Turnip, 4 with other drivers	both						

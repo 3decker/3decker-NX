@@ -1,9 +1,9 @@
 games	0100F2200C984000
 kind	estabilidad
-status	problema conocido
+status	en prueba
 tier	todas
 reports	561 688
-es	Puede quedarse en «Actualizando datos del juego» en la pantalla de título. Todavía no sabemos la causa: desde esta versión, el registro que se envía con un reporte muestra qué espera el juego.
-pt	Pode ficar parado em "Atualizando dados do jogo" na tela de título. Ainda não sabemos a causa: a partir desta versão, o registro enviado com um relatório mostra o que o jogo está esperando.
-en	It can stay on "Updating Game Data" at the title screen. We do not know the cause yet: from this version on, the log sent with a report shows what the game is waiting for.
-source	dm/host/hle_note.c: the [asked] lines at the stop
+es	Puede quedarse en «Actualizando datos del juego» en la pantalla de título. No sabemos la causa. Ahora, cuando el juego pide el reloj de internet, recibe la hora del teléfono; puede que no lo arregle y todavía no se ha probado. Si se sigue quedando, el registro del reporte muestra qué espera el juego.
+pt	Pode ficar parado em "Atualizando dados do jogo" na tela de título. Não sabemos a causa. Agora, quando o jogo pede o relógio da internet, recebe a hora do celular; pode não resolver e ainda não foi testado. Se continuar parado, o registro do relatório mostra o que o jogo está esperando.
+en	It can stay on "Updating Game Data" at the title screen. We do not know the cause. Now the game gets the phone's time when it asks for the internet clock; this may not fix it and is not tested yet. If it still stays there, the log sent with a report shows what the game is waiting for.
+source	dm/host/hle_time.c DM_NET_CLOCK; dm/host/hle_note.c: the [asked] lines at the stop
