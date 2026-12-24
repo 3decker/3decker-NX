@@ -9,6 +9,7 @@
 # Output: one JSON object on the last line of stdout (other lines are progress). Exit 1 with a [RED] line on an error.
 import hashlib, json, os, re, shutil, struct, subprocess, sys, zipfile
 from pathlib import Path
+import packed_table
 
 HERE = Path(__file__).resolve().parent
 SIDES = {'s1': ('assets/pack/', 'libdmsh_xlate.so', 'dev/nxnative/android/BuildConfig'),
@@ -132,6 +133,8 @@ def cmd_apk(apk, root):
                         if n.startswith('/') or '..' in n.split('/') or '\\' in n: raise Fail(f'tools.zip entry {n!r} points outside its folder')
                     t.extractall(tmp)
                 zf.unlink()
+                try: packed_table.unpack_tree(tmp)   # the shader maps an APK has packed (from 1.7.3), made plain as the phone does
+                except packed_table.Damaged as e: raise Fail(str(e))
                 (tmp / '.unpacked').write_text(sha + '\n')
                 shutil.rmtree(tools, ignore_errors=True); tmp.rename(tools)
             libdir = tools / 'apk-lib'; libdir.mkdir(exist_ok=True)

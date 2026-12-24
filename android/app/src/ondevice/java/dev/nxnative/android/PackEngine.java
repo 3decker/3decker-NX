@@ -163,9 +163,10 @@ final class PackNative {
                 if (!f.getCanonicalPath().startsWith(top)) throw new IOException(asset + ": entry outside its folder: " + e.getName());
                 if (e.isDirectory()) { f.mkdirs(); continue; }
                 f.getParentFile().mkdirs();
+                InputStream from = f.getName().equals("shader_map.tsv") ? PackedTable.open(z, e.getName()) : z;   // 3DECKER-NX: packed in the APK, the table's own bytes on the disk (or an IOException)
                 try (OutputStream out = new FileOutputStream(f)) {
                     int n;
-                    while ((n = z.read(buf)) > 0) out.write(buf, 0, n);
+                    while ((n = from.read(buf)) > 0) out.write(buf, 0, n);
                 }
             }
         }
