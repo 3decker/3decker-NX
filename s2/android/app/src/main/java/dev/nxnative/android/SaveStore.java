@@ -446,6 +446,7 @@ final class SaveStore {
                     pairs.put(target, a);
                     String d = src.manifest.sub(e.getKey()).diff(scan(a));
                     if (d != null) throw new IOException("the copy beside the save does not match the backup (" + d + "): the save was not changed");
+                    markComplete(a);
                     if (!target.isDirectory() && !target.mkdirs()) throw new IOException("cannot create " + target);
                     r.parts.add(e.getKey());
                 }
@@ -484,8 +485,15 @@ final class SaveStore {
         return setFile(save).exists();
     }
 
+    /**
+     * The staged copy a of a backup without a file gets an empty .dm-keep (what a delta copy keeps: nothing), as plat_rename_swap does: recovery takes a copy that holds no file for
+     * one whose stage 2 was done, so a stop in stage 1 would leave the old save in part
+     */
+    private static void markComplete(File a) throws IOException { if (!hasFiles(a)) writeSynced(new File(a, ".dm-keep"), new byte[0]); }
+
     /** b gets a's content: a must be complete. a is removed afterwards. The caller holds the save's lock */
     static void swap(File a, File b) throws IOException {
+        markComplete(a);
         writeSynced(marker(b, 1), a.getAbsolutePath().getBytes(StandardCharsets.UTF_8));   // from here on the swap is rolled forward, also after a crash
         apply(a, b, true);
         deleteTree(a);

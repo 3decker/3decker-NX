@@ -28,7 +28,7 @@ HARNESS = r'''
 static void die(const char *m) { fprintf(stderr, "die: %s\n", m); exit(2); }
 static ssize_t plat_getxattr(const char *p, const char *n, void *b, size_t k) { return lgetxattr(p, n, b, k); }
 static const char *dm_mod_rom_redirect(const char *r) { (void)r; return NULL; }
-typedef struct { char name[32]; char dir[1024]; char overlay[4096]; void *img; int ro; } mount_t;
+typedef struct { char name[32]; char dir[1024]; char overlay[4096]; void *img; int ro, save; } mount_t;
 static mount_t g_mnt[2]; static int g_nmnt;
 static const char *fwd_slashes(const char *p, char *buf, size_t n) { (void)buf; (void)n; return p; }
 #include "excerpt.c"
@@ -70,7 +70,7 @@ static ssize_t plat_getxattr(const char *p, const char *n, void *b, size_t k) { 
 static int plat_setxattr(const char *p, const char *n, const void *b, size_t k) { (void)p; (void)n; (void)b; (void)k; return 0; }   // no case collisions here
 static int plat_removexattr(const char *p, const char *n) { (void)p; (void)n; return 0; }
 static const char *dm_mod_rom_redirect(const char *r) { (void)r; return NULL; }
-typedef struct { char name[32]; char dir[1024]; char overlay[4096]; void *img; int ro; } mount_t;
+typedef struct { char name[32]; char dir[1024]; char overlay[4096]; void *img; int ro, save; } mount_t;
 static mount_t g_mnt[1]; static int g_nmnt;
 static const char *fwd_slashes(const char *p, char *buf, size_t n) { (void)buf; (void)n; return p; }
 #include "excerpt.c"
@@ -79,6 +79,8 @@ static int host_path(const char *p, char *out, size_t n, int *ro) { return host_
 #define err_res(op, p) -1
 #define HP_EX(path, create) PATH_LOCK(); char hp[1024]; int ro = 0; if (!host_path_ex(path, hp, sizeof hp, &ro, create)) return err_res("path", path)
 #define HP(path) HP_EX(path, 0)
+#define save_change_failed(hp) ((void)(hp))   // the SD card is no save
+#define HP_NEW(path) HP_EX(path, 1)
 #define RW() if (ro) return -1
 static int open_file(const char *path, int mode) {
 #include "open.c"

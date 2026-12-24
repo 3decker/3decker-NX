@@ -3759,9 +3759,9 @@
     "todas"
    ],
    "text": {
-    "es": "Tu partida se sigue guardando aunque el juego borre su carpeta de guardado para empezar de cero. Antes no se guardaba nada más hasta volver a abrir el juego. No se ha probado en un teléfono.",
-    "pt": "Seu progresso continua sendo salvo mesmo que o jogo apague a pasta de save para começar do zero. Antes, nada mais era salvo até abrir o jogo de novo. Não foi testado em um celular.",
-    "en": "Your progress keeps being saved even if the game deletes its save folder to start afresh. Before, nothing more was saved until you opened the game again. Not tested on a phone."
+    "es": "Tu partida se sigue guardando aunque el juego borre su carpeta de guardado para empezar de cero. Antes no se guardaba nada más hasta volver a abrir el juego. Y si el teléfono se queda sin espacio en ese momento, se conserva tu última partida guardada. No se ha probado en un teléfono.",
+    "pt": "Seu progresso continua sendo salvo mesmo que o jogo apague a pasta de save para começar do zero. Antes, nada mais era salvo até abrir o jogo de novo. E, se faltar espaço no celular nesse momento, seu último save é mantido. Não foi testado em um celular.",
+    "en": "Your progress keeps being saved even if the game deletes its save folder to start afresh. Before, nothing more was saved until you opened the game again. And if the phone runs out of space at that moment, your last saved progress is kept. Not tested on a phone."
    },
    "area": "app"
   },
