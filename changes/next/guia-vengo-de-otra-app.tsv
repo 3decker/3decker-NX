@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Una guía corta en la Ayuda para traer tus juegos de Switch 1 desde otra app parecida: tus archivos .nup, el juego ya preparado y tus partidas. Está en Ajustes › Ayuda › Aprender a usar la app. Todavía no se ha probado en un teléfono.
+pt	Um guia curto na Ajuda para trazer seus jogos de Switch 1 de outro app parecido: seus arquivos .nup, o jogo já preparado e seus salvamentos. Está em Configurações › Ajuda › Aprender a usar o app. Ainda não foi testado em um celular.
+en	A short guide in Help to bring your Switch 1 games from another app like this one: your .nup files, the game already prepared and your saves. It is in Settings › Help › Learn to use the app. Not tested on a phone yet.
+source	FromPeanuts.java; Export pack / Import pack checks in dev.peanuts.pack.PackImport

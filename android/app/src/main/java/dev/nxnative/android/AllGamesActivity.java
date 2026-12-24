@@ -161,7 +161,7 @@ public final class AllGamesActivity extends Activity {
         frame.setBackgroundColor(Ui.col(this, R.color.bn_bg));
         setContentView(frame);
         LinearLayout content = Ui.page(this, frame, 1400);
-        content.addView(Ui.header(this, Ui.back(this, v -> finish()), es() ? "Todas las consolas" : "All consoles", null));
+        content.addView(Ui.header(this, Ui.back(this, v -> finish()), reporting() ? Lang.any(this, "Which game?") : es() ? "Todas las consolas" : "All consoles", null));
         summary = Ui.add(content, Ui.small(this, es() ? "Buscando juegos…" : "Looking for games…"), 4);
         favorites.addAll(prefs(this).getStringSet(FAVORITES, new HashSet<>()));
         // the search and the order
@@ -211,6 +211,7 @@ public final class AllGamesActivity extends Activity {
         String start = getIntent().getStringExtra(CONSOLE);   // Home's Game Boy button: this console's games
         if (saved == null && start != null) filter = start;
         LinearLayout card = Ui.add(content, Ui.card(this), 24);
+        if (reporting()) card.setVisibility(View.GONE);   // only the games
         Ui.Setting dl = new Ui.Setting(this, "🖼️", es() ? "Descargar portadas" : "Download covers", null)
                 .toggle(this, GameArt.downloads(this), (b, on) -> { GameArt.downloads(this, on); if (on) load(); })
                 .note(Sega.present() || Ps1.present() ? Lang.any(this, "From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.")
@@ -234,7 +235,7 @@ public final class AllGamesActivity extends Activity {
                     .note(Lang.any(this, "Where each console's games are. With one console chosen above, its folders are over its games.")).chevron(this).view);
         }
         content.addView(new View(this), new LinearLayout.LayoutParams(1, Ui.dp(this, 88)));   // 3DECKER-NX: room under the last row for Add game
-        frame.addView(addButton(), addPlace());
+        if (!reporting()) frame.addView(addButton(), addPlace());
         scan();
         if (saved == null && getIntent().getBooleanExtra(ADD, false)) pickAny();   // Home's Consoles sheet: All consoles › Add games
         if (saved == null && OtherGames.GBA.equals(start) && OwnConsoles.none(this, Gba.FOLDERS) && !getIntent().hasExtra(ShortcutLaunch.GONE)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // no folder yet: where the games are
@@ -706,6 +707,26 @@ public final class AllGamesActivity extends Activity {
         }).setNegativeButton(es() ? "Cerrar" : "Close", null).show();
     }
 
+    // ---- 3DECKER-NX: Settings › Help › A game fails or runs slow: this page picks the game ----
+
+    static final int REPORT_PICK = 7311;   // after OtherEmuReport.PICK in MainActivity.onActivityResult
+    static final String REPORT_TITLE = "tdx_report_title", REPORT_NAME = "tdx_report_name";
+    private static final String REPORT = "tdx_report";
+
+    static Intent reportPick(Activity a) { return new Intent(a, AllGamesActivity.class).putExtra(REPORT, true); }
+    private boolean reporting() { return getIntent().getBooleanExtra(REPORT, false); }
+
+    /** The report the game's own page has: a Switch game's by MainActivity (its build, driver and log), a Switch 2 game's on its page, another console's here */
+    private void report(Item it) {
+        if (it.sw != null) {
+            setResult(RESULT_OK, new Intent().putExtra(REPORT_TITLE, it.sw.titleId).putExtra(REPORT_NAME, it.name));
+            finish();
+        } else if (it.s2 != null) {
+            dev.peanuts.ui.Toasts.makeText(this, Lang.any(this, "Tap Report this game at the end of this page."), android.widget.Toast.LENGTH_LONG).show();
+            tapPage(it);
+        } else FeedbackFlow.otherConsole(this, OtherGames.consoleWord(it.console), it.name, OtherGames.core(it.console));
+    }
+
     // ---- 3DECKER-NX: the games folders of the consoles the app itself plays ----
 
     private LinearLayout folderBar;   // over the grid: the chosen console's folders
@@ -724,7 +745,7 @@ public final class AllGamesActivity extends Activity {
         boolean focused = folderBar.getFocusedChild() != null;   // drawn again after a folder change: the controller stays on it
         folderBar.removeAllViews();
         String k = filter;
-        if (!folders(k)) return;
+        if (!folders(k) || reporting()) return;
         int f = Gba.folders(this, foldersKey(k)).size(), g = 0;
         for (Item it : items) if (it.console.equals(k)) g++;
         String line = Lang.pick(this, f + (f == 1 ? " folder, " : " folders, ") + g + (g == 1 ? " game" : " games") + ". Add or remove",
@@ -834,7 +855,7 @@ public final class AllGamesActivity extends Activity {
             if (line != null) view.addView(Ui.small(AllGamesActivity.this, line));
             view.setContentDescription(it.name + ", " + it.kind);
             view.setOnClickListener(v -> tap(it));
-            view.setOnLongClickListener(v -> { menu(it); return true; });
+            if (!reporting()) view.setOnLongClickListener(v -> { menu(it); return true; });
             if (consoleActions != null) view.setAccessibilityDelegate(consoleActions);
             show(it);
         }
@@ -856,6 +877,7 @@ public final class AllGamesActivity extends Activity {
      *  (PeanutsPrefs.tapPlays) it plays, as before */
     private void tap(Item it) {
         if (it.wanted != null) { wanted(it); return; }
+        if (reporting()) { report(it); return; }
         if (dev.peanuts.PeanutsPrefs.tapPlays(this)) { open(it); return; }
         if (it.sw != null) { SwitchGamesPort.open(this, it.sw.titleId); return; }
         if (it.s2 != null) {   // Asterwake's Home shows the page of the game with this title ID and pack (its MainActivity.fromIntent, tdx_game_page)

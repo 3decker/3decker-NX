@@ -552,14 +552,16 @@ public final class MainActivity extends Activity {
 
         Ui.add(content, Ui.section(this, "Help"), Ui.SECTION_GAP);
         LinearLayout help = settingsCard(content);
+        help.addView(new Ui.Setting(this, "🛟", "A game fails or runs slow", v -> startActivityForResult(AllGamesActivity.reportPick(this), AllGamesActivity.REPORT_PICK))
+                .value("Pick the game and tell us what happens").chevron(this).view);   // 3DECKER-NX: the game, then its report as on its own page (onActivityResult)
         help.addView(new Ui.Setting(this, "📋", "Readiness check", v -> startActivityForResult(new Intent(this, ReadinessActivity.class), ReadinessActivity.REQUEST))
                 .value("Can this phone run your games?").chevron(this).view);   // (ReadinessActivity.java)
         help.addView(new Ui.Setting(this, "🧪", "Graphics self-test", v -> startActivity(new Intent(this, SelftestActivity.class))).value("Needs no game").chevron(this).view);
         help.addView(new Ui.Setting(this, "📨", "Share log", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("The newest log").chevron(this).view);   // PEANUTS: the newest build instead, when a build log changed after the newest run (Share build log)
         help.addView(new Ui.Setting(this, "🚀", "Getting started", v -> GettingStarted.show(this, null))   // 3DECKER-NX: GettingStarted, again
                 .value("What to do first: keys, your games folder, Prepare, Play").chevron(this).view);
-        help.addView(new Ui.Setting(this, "🧭", "Show the Home tour", v -> { page(false); HomeTour.again(this); })   // 3DECKER-NX: HomeTour
-                .value("What each part of Home does").chevron(this).view);
+        help.addView(new Ui.Setting(this, "📦", "I come from Peanuts", v -> FromPeanuts.show(this))   // 3DECKER-NX: FromPeanuts
+                .value("Use the games you have there without preparing them all again").chevron(this).view);
         help.addView(new Ui.Setting(this, "🗂️", "Files each console reads", v -> ConsoleIntro.guide(this))   // 3DECKER-NX: ConsoleIntro's pages again
                 .value("Switch, GameCube, Wii, Wii U and 3DS").chevron(this).view);
         help.addView(new Ui.Setting(this, "🩺", "Check my game files", v -> GameFileScan.open(this))   // 3DECKER-NX: FileCheck over the game folders
@@ -579,8 +581,6 @@ public final class MainActivity extends Activity {
                     .value("A new option, a change or a fix: sent to the developer").chevron(this).view);
             help.addView(new Ui.Setting(this, "💬", "Help chat", v -> openLink(SuggestIdea.helpUrl(this)))
                     .value("Answers to common questions, and a way to ask the developer").chevron(this).view);
-            help.addView(new Ui.Setting(this, "📊", "Game compatibility", v -> openLink(SuggestIdea.compatUrl(this)))
-                    .value("Which games work, and on which GPUs, from players' reports").chevron(this).view);
         }
         help.addView(new Ui.Setting(this, "🔗", "Share 3decker-NX", v -> ShareApp.menu(this))   // 3DECKER-NX: ShareApp, also offered after an opinion
                 .value("Pass the link to a friend, or show them a QR code").chevron(this).view);
@@ -1346,6 +1346,14 @@ public final class MainActivity extends Activity {
         if (request == ReadinessActivity.REQUEST) { if (result == ReadinessActivity.FIX_DRIVER) dev.peanuts.ui.DriverActivity.open(this); return; }   // its "Pick a GPU driver"; PEANUTS: the GPU driver page
         if (request == dev.peanuts.ui.DriverActivity.REQUEST_GAME) {   // PEANUTS: refresh the driver label after returning from the game's driver page
             if (settingsGame != null) gameSettingsAgain();
+            return;
+        }
+        if (request == AllGamesActivity.REPORT_PICK) {   // 3DECKER-NX: Help › A game fails or runs slow: the game picked there
+            String id = result != RESULT_OK || data == null ? null : data.getStringExtra(AllGamesActivity.REPORT_TITLE);
+            if (id == null) return;
+            Game g = gameById(id);
+            if (g != null && Game.ready(g)) ReportIssue.pick(this, g);
+            else FeedbackFlow.build(this, id, data.getStringExtra(AllGamesActivity.REPORT_NAME));   // no build yet: what failed is preparing it
             return;
         }
         if (result != RESULT_OK || data == null || data.getData() == null) return;

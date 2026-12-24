@@ -110,12 +110,16 @@ public final class SettingsSections {
                     new Group("In-game panel", r("Mods tab", "mods")),
                     new Group("Updates", r("App update", "download"), r("Check for updates", "update"), r("Changelog", "log"), r("Beta updates", "update"), r("Build kits", "kit"), r("Mod kits", "kit")),
                     new Group("Extras", r("Smooth Experience", "peanut"), r("Start screen", "play"), r("Preparing graphics notice", "hourglass"),
-                            r("Graphics driver notice", "driver"), r("Play with other apps' sound", "audio"))),
-            new Section("help", "Help", "info", "Checks for this device, the log, and answers to common questions.",
-                    new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test")),
-                    new Group("Questions and logs", r("Getting started", "info"), r("Questions and answers", "question"), r("Share log", "share"), r("Show the Home tour", "info"), r("Files each console reads", "question"), r("Check my game files", "warning"), r("Does my game work?", "search")),
-                    new Group("Community & feedback", r("Request a game", "add"), r("Report from another emulator", "log"), r("Ask the developer", "question"), r("Give us your opinion", "star"), r("Share 3decker-NX", "share"), r("Suggest an improvement", "add"), r("Help chat", "question"), r("Game compatibility", "info")),   // 3DECKER-NX: the links out, apart from the help in the app
-                    new Group("Extras", r("Achievements (RetroAchievements)", "check"), r("Samsung tips", "info"))),   // 3DECKER-NX (Gc.openAchievements, SamsungTips)
+                            r("Graphics driver notice", "driver"), r("Play with other apps' sound", "audio"),
+                            r("Achievements (RetroAchievements)", "check"))),   // 3DECKER-NX (Gc.openAchievements)
+            // 3DECKER-NX: by what the player needs. Game compatibility (the web table) is inside Does my game work?, Show the Home tour inside Getting started
+            new Section("help", "Help", "info", "What to do when something does not work, answers, and ways to talk to us.",
+                    new Group("Something does not work", r("A game fails or runs slow", "warning"), r("Check my game files", "search"), r("Readiness check", "check"),
+                            r("Graphics self-test", "self-test"), r("Share log", "share")),
+                    new Group("My games", r("Does my game work?", "search"), r("Request a game", "add"), r("Files each console reads", "question")),
+                    new Group("Learn to use the app", r("Getting started", "info"), r("I come from Peanuts", "pack-in"), r("Questions and answers", "question"), r("Samsung tips", "info")),
+                    new Group("Talk to us", r("Ask the developer", "question"), r("Help chat", "question"), r("Suggest an improvement", "add"), r("Give us your opinion", "star"),
+                            r("Share 3decker-NX", "share"), r("Report from another emulator", "log"))),
             new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one. To hide notices while you play, use App › Extras › Smooth Experience.",
                     new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("Preview season", "eye"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
             new Section("about", "About", "peanut", "The app, the games in it and the people who made it.")));
@@ -126,7 +130,7 @@ public final class SettingsSections {
             {"graphics", "GPU driver, picture and speed"}, {"controls", "Buttons, touch controls and the controller"},
             {"screens", "Both screens, the companion, a TV, rotation, keeping the screen on"}, {"users", "Users, Miis and amiibo"},
             {"app", "Home view, theme, haptics, motion, sounds, pop-ups, the in-game panel, updates, Smooth Experience and other apps' sound"},
-            {"help", "Getting started, checks, the log, answers and feedback"}, {"developer", "Advanced, tester settings, adb and Developer view"},
+            {"help", "A game that fails, first steps, answers and ways to talk to us"}, {"developer", "Advanced, tester settings, adb and Developer view"},
             {"about", "The app, its games, credits, licenses and circuits lit"}};
 
     /** A section's few words of what it holds; its line when there are none. Screens' on a device without a second screen speaks of one screen */
@@ -188,7 +192,7 @@ public final class SettingsSections {
     private static final String[][] BRIEF = {
             {"library", "Folders, builds and space"}, {"console", "Keys, firmware and the clock"}, {"graphics", "Driver, picture and speed"},
             {"controls", "Buttons, touch and controller"}, {"screens", "Companion, TV and rotation"}, {"users", "Users, Miis and amiibo"},
-            {"app", "Look, feel and updates"}, {"help", "Checks, log and answers"}, {"developer", "Advanced and testing"},
+            {"app", "Look, feel and updates"}, {"help", "Problems, answers and contact"}, {"developer", "Advanced and testing"},
             {"about", "The app, credits and licenses"}};
 
     public static String brief(Section s) {

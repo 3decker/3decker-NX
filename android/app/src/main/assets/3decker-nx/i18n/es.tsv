@@ -3447,7 +3447,7 @@ Does my game work?	¿Funciona mi juego?
 Search the games this app runs	Busca los juegos que corre esta app
 Search the games this app has a profile for, Switch 1 and Switch 2, by name or title ID, before you download one.	Busca los juegos que tienen perfil en la app, de Switch 1 y Switch 2, por nombre o código, antes de descargar uno.
 Every compatible game and what players report	Todos los juegos compatibles y lo que reportan los jugadores
-Every game with a profile, Switch 1 and Switch 2, with the versions it is made for, how well we tested it and what players report. Search by name or title ID before you get a game.	Todos los juegos con perfil, de Switch 1 y Switch 2, con las versiones para las que está hecho, qué tanto lo probamos y lo que reportan los jugadores. Busca por nombre o código antes de conseguir un juego.
+Every game with a profile, Switch 1 and Switch 2, with the versions it is made for, how well we tested it and what players report. Search by name or title ID before you get a game. See it on the web opens the game compatibility table, with the GPUs each game works on.	Todos los juegos con perfil, de Switch 1 y Switch 2, con las versiones para las que está hecho, qué tanto lo probamos y lo que reportan los jugadores. Busca por nombre o código antes de conseguir un juego. Ver en la web abre la tabla de compatibilidad de juegos, con las GPU en las que funciona cada uno.
 See compatible games	Ver juegos compatibles
 Five steps, about a minute. Everything can be changed later in Settings.	Cinco pasos, como un minuto. Todo se puede cambiar después en Ajustes.
 Your own Switch games, built for this device. Five short steps: file access, your keys, your firmware, your games and the graphics driver.	Tus propios juegos de Switch, preparados para este dispositivo. Cinco pasos cortos: acceso a archivos, tus claves, tu firmware, tus juegos y el driver gráfico.
@@ -5176,7 +5176,7 @@ Tap a game, then Play. While you play, tap the left edge of the screen near the 
 Something not working? Settings › Help › Readiness check says whether your phone is ready, and Share log sends what happened.	¿Algo no funciona? En Ajustes › Ayuda, Prueba de preparación te dice si tu teléfono está listo, y Compartir registro envía lo que pasó.
 Open Settings	Abrir Ajustes
 What to do first: keys, your games folder, Prepare, Play	Qué hacer primero: claves, carpeta de juegos, preparar y jugar
-Shows again the four first steps: keys and firmware (only for Switch games), your games folder, preparing each Switch game once, and playing. Each step says Done once it is.	Vuelve a mostrar los cuatro primeros pasos: claves y firmware (solo para juegos de Switch), tu carpeta de juegos, preparar cada juego de Switch una vez y jugar. Cada paso dice Listo cuando ya está hecho.
+Shows again the four first steps: keys and firmware (only for Switch games), your games folder, preparing each Switch game once, and playing. Each step says Done once it is. It also has Show the Home tour, the bubbles that say what each part of Home does.	Vuelve a mostrar los cuatro primeros pasos: claves y firmware (solo para juegos de Switch), tu carpeta de juegos, preparar cada juego de Switch una vez y jugar. Cada paso dice Listo cuando ya está hecho. También tiene Ver el recorrido de Home, los globos que dicen qué hace cada parte de Home.
 Straight to memory (sysmem)	Directo en memoria (sysmem)
 Tile memory (gmem)	Memoria interna (gmem)
 No sorting pass (nobin)	Sin ordenado (nobin)
@@ -5773,3 +5773,21 @@ Nothing changed. Look for the file of the game's update.	No se cambió nada. Bus
 # Each console's folders over its games (1.8.0)
 Folders of {}	Carpetas de {}
 Where each console's games are. With one console chosen above, its folders are over its games.	Dónde están los juegos de cada consola. Si eliges una consola arriba, sus carpetas salen sobre sus juegos.
+# Help by what the player needs, and the guide for a player of Peanuts (1.8.0)
+Something does not work	Algo no funciona
+My games	Mis juegos
+Learn to use the app	Aprender a usar la app
+Talk to us	Hablar con nosotros
+What to do when something does not work, answers, and ways to talk to us.	Qué hacer cuando algo no funciona, respuestas y formas de hablar con nosotros.
+A game that fails, first steps, answers and ways to talk to us	Un juego que falla, primeros pasos, respuestas y cómo hablar con nosotros
+Problems, answers and contact	Problemas, respuestas y contacto
+A game fails or runs slow	Un juego falla o va lento
+Pick the game and tell us what happens	Elige el juego y cuéntanos qué pasa
+Pick the game, say what happens and send it: the same report as on the game's page, with its log when there is one.	Elige el juego, di qué pasa y envíalo: es el mismo reporte de la página del juego, con su registro si lo hay.
+Which game?	¿Qué juego?
+Tap Report this game at the end of this page.	Toca Reportar este juego al final de esta página.
+I come from Peanuts	Vengo de Peanuts
+Use the games you have there without preparing them all again	Usa los juegos que tienes allá sin prepararlos todos otra vez
+How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	Cómo traer tus juegos, paquetes y partidas de Peanuts Native, paso a paso, sin preparar cada juego otra vez.
+A save folder	Una carpeta de partida
+A .zip (from Back up saves, or a zipped save folder)	Un .zip (de Respaldar partidas, o una carpeta de partida comprimida)

@@ -10,6 +10,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 
 ## System
 
+- **Achievements (RetroAchievements)** (App › Extras): for GameCube and Wii games, turn it on and log in with your RetroAchievements account.
 - **App language**: the language of the app's own text. The page opens again in the language you pick.
 - **Open on All consoles**: the app's icon opens the All consoles page instead of Home.
 - **Automatic save backups**: after each session the game's save is copied to the `save-backups` folder, if it changed. The last 5 stay; a sync app can copy that folder off the phone. Off: only the backups you make.
@@ -20,18 +21,35 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 
 ## Help
 
-- **Show the Home tour**: what each part of Home does, shown again.
-- **Files each console reads**: the files the app takes for Switch, GameCube, Wii, Wii U and 3DS games, shown again.
+### Something does not work
+
+- **A game fails or runs slow**: pick the game, say what happens and send it. It is the same report as on the game's page.
 - **Check my game files**: reads a piece of each game file in your folders and lists the ones damaged while copying. It needs all files access.
-- **Does my game work?**: search the games this app runs.
+- **Readiness check**: whether this phone can run your games, and what to change.
+- **Graphics self-test**: a short test picture on your GPU driver. It needs no game.
+- **Share log**: the newest log, to send to someone who helps you.
+
+### My games
+
+- **Does my game work?**: search the games this app runs. **See it on the web** opens the table of which games work, and on which GPUs.
 - **Request a game**: ask for a game to be added (opens GitHub Discussions).
-- **Report from another emulator**: how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here.
+- **Files each console reads**: the files the app takes for Switch, GameCube, Wii, Wii U and 3DS games, shown again.
+
+### Learn to use the app
+
+- **Getting started**: the four first steps. **Show the Home tour** is there too: what each part of Home does, shown again.
+- **I come from Peanuts**: how to bring your games, packs and saves from Peanuts Native.
+- **Questions and answers**: common questions about the app.
+- **Samsung tips**: on a Samsung phone, how Game Launcher, Game Booster and charging while you play affect games.
+
+### Talk to us
+
+- **Ask the developer**: a question about the app. The answer comes back in the app.
+- **Help chat**: answers to common questions, and a way to ask the developer.
+- **Suggest an improvement**: a new option, a change or a fix, sent to the developer.
 - **Give us your opinion**: 1 to 5 stars and a comment on how the app is going for you. The app also asks after an update and once a week.
 - **Share 3decker-NX**: pass the app's link to a friend, copy it or show it as a QR code. The page it opens helps pick the right version.
-- **Suggest an improvement**: a new option, a change or a fix, sent to the developer.
-- **Help chat**: answers to common questions, and a way to ask the developer.
-- **Achievements (RetroAchievements)**: for GameCube and Wii games, turn it on and log in with your RetroAchievements account.
-- **Samsung tips**: on a Samsung phone, how Game Launcher, Game Booster and charging while you play affect games.
+- **Report from another emulator**: how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here.
 
 ## On a game's page
 

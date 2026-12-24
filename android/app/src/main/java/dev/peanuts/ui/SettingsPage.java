@@ -1209,8 +1209,12 @@ public final class SettingsPage {
                     if (x == null || r.getVisibility() != View.VISIBLE) continue;
                     TextView v = value(r);
                     rows.add(r);
-                    titles.add(x.title);
-                    texts.add(SettingsSearch.text(x.title, s.label, SettingsSections.MORE.equals(x.place.group) ? null : x.place.group, v == null ? null : v.getText()));
+                    String group = SettingsSections.MORE.equals(x.place.group) ? null : x.place.group;
+                    // 3DECKER-NX: found by the words the player sees too: the title, the group and what it does in the app's language, beside the English ones
+                    SettingsHelp.Help h = SettingsHelp.of(x.title);
+                    titles.add(Lang.any(a, x.title));
+                    texts.add(SettingsSearch.text(x.title, s.label, group, v == null ? null : v.getText()) + " " + Lang.any(a, x.title) + " " + Lang.any(a, s.label)
+                            + (group == null ? "" : " " + Lang.any(a, group)) + (h == null ? "" : " " + Lang.any(a, h.text)));
                 }
             }
         }

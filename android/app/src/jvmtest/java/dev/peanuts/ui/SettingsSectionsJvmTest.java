@@ -65,8 +65,13 @@ public final class SettingsSectionsJvmTest {
         eq("app/Extras", SettingsSections.place("Play with other apps' sound", "Library"));   // PEANUTS: #819, built with Library's rows
         eq("audio", SettingsSections.place("Play with other apps' sound", null).icon);
         eq("developer/Testing", SettingsSections.place("Developer view", "Library"));
-        eq("help/Questions and logs", SettingsSections.place("Questions and answers", "Updates"));
-        eq("help/Questions and logs", SettingsSections.place("Share log", "Help"));
+        eq("help/Learn to use the app", SettingsSections.place("Questions and answers", "Updates"));
+        eq("help/Something does not work", SettingsSections.place("Share log", "Help"));
+        eq("help/Something does not work", SettingsSections.place("A game fails or runs slow", "Help"));   // 3DECKER-NX: Help by what the player needs
+        eq("help/My games", SettingsSections.place("Does my game work?", "Help"));
+        eq("help/Learn to use the app", SettingsSections.place("I come from Peanuts", "Help"));
+        eq("help/Talk to us", SettingsSections.place("Ask the developer", "Help"));
+        eq("app/Extras", SettingsSections.place("Achievements (RetroAchievements)", "Help"));
         eq("developer/Testing", SettingsSections.place("Advanced", "System"));
         eq("developer/Testing", SettingsSections.place("ADB control (debug)", "Help"));
         eq("graphics", SettingsSections.place("Upscaler", null).section.key);   // the title decides, whatever the heading

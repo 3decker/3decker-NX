@@ -3134,6 +3134,23 @@
    ]
   },
   {
+   "id": "1.8.0-guia-vengo-de-otra-app",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una guía corta en la Ayuda para traer tus juegos de Switch 1 desde otra app parecida: tus archivos .nup, el juego ya preparado y tus partidas. Está en Ajustes › Ayuda › Aprender a usar la app. Todavía no se ha probado en un teléfono.",
+    "pt": "Um guia curto na Ajuda para trazer seus jogos de Switch 1 de outro app parecido: seus arquivos .nup, o jogo já preparado e seus salvamentos. Está em Configurações › Ajuda › Aprender a usar o app. Ainda não foi testado em um celular.",
+    "en": "A short guide in Help to bring your Switch 1 games from another app like this one: your .nup files, the game already prepared and your saves. It is in Settings › Help › Learn to use the app. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-guardar-memoria-8gb",
    "version": "1.8.0",
    "date": "-",
@@ -3243,6 +3260,23 @@
     "es": "Las carpetas de cada consola están arriba, sobre sus juegos: en Todas las consolas, elige Game Boy, Nintendo DS, PlayStation u otra y toca la primera fila para agregar o quitar carpetas. Abajo, una sola fila reúne las carpetas de todas. Todavía no se ha probado en un teléfono.",
     "pt": "As pastas de cada console ficam em cima, sobre os jogos: em Todos os consoles, escolha Game Boy, Nintendo DS, PlayStation ou outro e toque na primeira linha para adicionar ou remover pastas. Embaixo, uma única linha reúne as pastas de todos. Ainda não foi testado em um celular.",
     "en": "Each console's folders are at the top, over its games: in All consoles, choose Game Boy, Nintendo DS, PlayStation or another and tap the first row to add or remove folders. At the bottom, one row holds the folders of every console. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.0-ayuda-por-problema",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La Ayuda está ordenada por lo que necesitas: algo no funciona, mis juegos, aprender a usar la app y hablar con nosotros. La primera fila, «Un juego falla o va lento», te deja elegir el juego y enviar el reporte desde ahí. El buscador de Ajustes también encuentra las palabras en español. Todavía no se ha probado en un teléfono.",
+    "pt": "A Ajuda está organizada pelo que você precisa: algo não funciona, meus jogos, aprender a usar o app e falar com a gente. A primeira linha, \"Um jogo falha ou fica lento\", deixa você escolher o jogo e enviar o relatório dali. A busca das Configurações também encontra as palavras em português. Ainda não foi testado em um celular.",
+    "en": "Help is sorted by what you need: something does not work, my games, learn to use the app, and talk to us. Its first row, \"A game fails or runs slow\", lets you pick the game and send the report from there. The search in Settings also finds words in the app's language. Not tested on a phone yet."
    },
    "area": "app"
   },

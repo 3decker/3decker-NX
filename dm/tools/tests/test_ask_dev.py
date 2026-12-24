@@ -56,7 +56,7 @@ class Source(unittest.TestCase):
         self.assertIn('"Ask the developer", v -> AskDevForm.open(this)', self.main)
         self.assertLess(self.main.index('"Report from another emulator", v -> OtherEmuReport.open(this, null)'), self.main.index('"Ask the developer", v -> AskDevForm.open(this)'))
         sections = (UI / 'SettingsSections.java').read_text(encoding='utf-8')
-        self.assertIn('r("Report from another emulator", "log"), r("Ask the developer", "question")', sections)
+        self.assertIn('new Group("Talk to us", r("Ask the developer", "question"), r("Help chat", "question")', sections)
         self.assertIn('put(m, "Ask the developer", ', (UI / 'SettingsHelp.java').read_text(encoding='utf-8'))
 
     def test_key_kept_and_answer_shown(self):

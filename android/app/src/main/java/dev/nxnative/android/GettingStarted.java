@@ -2,6 +2,7 @@ package dev.nxnative.android;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.widget.LinearLayout;
 
 /**
  * 3DECKER-NX: Getting started, a short sheet for a new player: what to do first and in which order (keys and firmware, only for Switch games; a games
@@ -44,6 +45,14 @@ final class GettingStarted {
                 "Tap a game, then Play. While you play, tap the left edge of the screen near the top for the game menu, and the right edge for quick settings.",
                 false);
         box.note("Something not working? Settings › Help › Readiness check says whether your phone is ready, and Share log sends what happened.");
+        if (after == null) {   // from Settings: the tour of Home too (after the setup it follows by itself)
+            LinearLayout card = box.group(dev.peanuts.ui.PUi.listCard(a));
+            card.addView(new Ui.Setting(a, "🧭", "Show the Home tour", v -> {
+                if (showing != null) showing.dismiss();
+                a.page(false);
+                HomeTour.again(a);
+            }).value("What each part of Home does").chevron(a).view);
+        }
         showing = new dev.peanuts.ui.Sheet(a).setTitle("Getting started").setView(box)
                 .setPositiveButton("Got it", null)
                 .setNeutralButton("Open Settings", (d, w) -> a.page(true))

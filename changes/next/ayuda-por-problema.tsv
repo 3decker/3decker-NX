@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	La Ayuda está ordenada por lo que necesitas: algo no funciona, mis juegos, aprender a usar la app y hablar con nosotros. La primera fila, «Un juego falla o va lento», te deja elegir el juego y enviar el reporte desde ahí. El buscador de Ajustes también encuentra las palabras en español. Todavía no se ha probado en un teléfono.
+pt	A Ajuda está organizada pelo que você precisa: algo não funciona, meus jogos, aprender a usar o app e falar com a gente. A primeira linha, "Um jogo falha ou fica lento", deixa você escolher o jogo e enviar o relatório dali. A busca das Configurações também encontra as palavras em português. Ainda não foi testado em um celular.
+en	Help is sorted by what you need: something does not work, my games, learn to use the app, and talk to us. Its first row, "A game fails or runs slow", lets you pick the game and send the report from there. The search in Settings also finds words in the app's language. Not tested on a phone yet.
+source	SettingsSections help, AllGamesActivity.reportPick, SettingsPage.results. Moved: Achievements to App, Extras; Game compatibility inside Does my game work?; Show the Home tour inside Getting started
