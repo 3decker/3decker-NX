@@ -7,7 +7,7 @@ description: Investigate a 3decker-NX performance problem (low FPS, stutter, fra
 
 Inputs: game (title ID, version), device, GPU and driver, app version and flavor, settings (resolution, docked/handheld, frame cap, frame generation, upscaler).
 
-1. Context from the report or log: the `[vk] pace` lines (fps, GPU busy p50/p90, recording time), `[longframe]` lines (what each long frame spent its time on), `audren` render times, thermal state, memory lines. See `peanuts-docs/development/FPS-METHODS.md` and `peanuts-docs/reference/frame-rate.md`.
+1. Context from the report or log: the `[vk] pace` lines (fps, GPU busy p50/p90, recording time), `[longframe]` lines (what each long frame spent its time on; `dm/tools/longframes.py` names the causes. Builds before 1.7.3 put a blocked present in the line of the frame after it), `audren` render times, thermal state, memory lines. See `peanuts-docs/development/FPS-METHODS.md` and `peanuts-docs/reference/frame-rate.md`.
 2. Workload: the same scene/route each run, a stated duration past loading, the same settings. A copied save, never the only one (`peanuts-docs/development/android/TESTING.md`).
 3. Baseline first, on the unchanged build. Note thermal state at start.
 4. Device runs cover the system driver and a Turnip driver where possible (`CONTRIBUTING.md` "Testing"); say which were done.

@@ -708,6 +708,11 @@ $(B)/t_android_auto: t_android_auto.c $(VKA)/vka_auto.h $(VKA)/vka_psogate.h | $
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_auto.c
 $(B)/t_android_dgate: t_android_dgate.c $(VKA)/vka_dgate.h $(VKA)/vka_dgates.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_dgate.c
+# The [longframe] line: the frame a blocked present belongs to, its first remark, a report's cut
+$(B)/t_longframe: t_longframe.c ../../gfx/nvn/nvn_longframe.h $(VKA)/vka_lfwait.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_longframe.c -lpthread
+	$@
+run: $(B)/t_longframe
 $(B)/t_android_presentpin: t_android_presentpin.c $(VKA)/vka_presentpin.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_presentpin.c
 # PEANUTS: the storage image formats a module declares, by set 0 binding (vka_imgdecl.h vkid_spv_scan)

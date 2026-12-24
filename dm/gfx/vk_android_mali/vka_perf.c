@@ -9,6 +9,7 @@
 // stretch and 94-98 ms after 2.6 s of idle GPU: its clock follows load). DM_VK_ADPF_GPU=0 (live) reports CPU time only
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_lfwait.h"
 #include <dlfcn.h>
 #include <stdlib.h>
 #include <sys/resource.h>
@@ -310,7 +311,7 @@ void dm_perf_time_constraint(uint64_t period_ns, uint64_t comp_ns) {
     pthread_mutex_unlock(&g_mu);
 }
 // ---------- The [longframe] line's attribution on the Vulkan replay (hle_nvn.c lf_attr's hooks) ----------
-// mtl_frame_extra, at the end of each game frame on the game's presenting thread: what the replay side spent or waited since the last frame. "game waited for the replay
+// mtl_frame_extra, at the end of each game frame on the game's presenting thread: what the replay side spent or waited since the last frame (in mtl_frame_head, at the line's start, what stalls name first). "game waited for the replay
 // worker" is the game's submit blocked on a full job queue (vka_worker.c push: the replay is a frame behind and still recording); "replay recording" the worker's time in
 // submissions; "replay waited for the encoder" the replay thread blocked on the command encoder's ring (vka_enc.c); "cache save" the saver thread's time writing the
 // pipeline cache (off the frame path since 2026-11-03, listed to rule it out); "waited for prewarm" the frame path waiting for a prewarm thread that was making the same
@@ -322,10 +323,12 @@ void vka_worker_waits(uint64_t *room_ns, uint64_t *sub_ns); uint64_t vka_enc_wai
 void vka_mem_waits(uint64_t *place_ns, uint64_t *place_bytes, uint64_t *place_n, uint64_t *give_ns, uint64_t *wait_rec_ns, uint64_t *wait_other_ns);
 void vka_tex_new_stats(uint64_t *n, uint64_t *ns);   // vka_tex.c: new images and the time they took on the replay thread (with their first content), for "new images" below
 void vka_pso_frame_waits(uint64_t *kept_ns, uint64_t *skips, uint64_t *fill_ns);   // PEANUTS: vka_pso.c: "kept-result pipelines", "skipped draws", "pipeline states" below
+void vka_tex_waits(uint64_t *present_ns, uint64_t *reg_ns, vka_lfw_sum *prep);   // vka_tex.c: the game's waits for the texture lock, and the texture prepare
+uint64_t vka_present_queue_waits(void);   // vka_present.c
 // The busiest threads of a long frame. A sampler thread (dm-lfthreads) reads every thread's run time (/proc/self/task/<tid>/schedstat, ns; else stat's utime + stime in
 // clock ticks) every DM_LONGFRAME_THREADS ms (250; 0 = off, restart) into a ring. A frame of at least 100 ms posts a request at its end; the sampler takes a fresh reading
 // and names the 3 threads that ran most since the newest reading older than the frame's start (the window is the frame plus at most one period, and the moment the sampler
-// took it). The line is printed 8 frames later (mtl_gpu_extra), by when the answer is in; the presenting thread never scans /proc itself. Names are /proc's comm: the guest
+// took it). The line is printed 8 frames later (mtl_frame_threads), by when the answer is in; the presenting thread never scans /proc itself. Names are /proc's comm: the guest
 // threads carry "<handle> <guest name>" (hle_thread.c), the replay's "vk-…". A loading hitch whose own thread is idle then says who ran: the game's loader, a vk- thread, nobody
 enum { TS_MAX = 192, TS_RING = 16, TS_REQ = 16 };
 typedef struct { uint64_t t; int n; struct { int tid; uint64_t ns; } e[TS_MAX]; } tsnap;
@@ -400,41 +403,50 @@ static void *ts_main(void *a) {
     }
     return NULL;
 }
+// The line's start (vka_lfwait.h): the game's waits at its submits and its present, the replay's texture prepare up to now, the new images. Called with mtl_frame_extra
+void mtl_frame_head(char *out, size_t n) {
+    static vka_lfw_tot was; static int init; vka_lfw_tot a = {0};
+    vka_worker_waits(&a.room, NULL); vka_tex_new_stats(&a.nimg, &a.img_ns); vka_tex_waits(&a.lock, &a.reg, &a.prep); a.pq = vka_present_queue_waits();
+    if (init) lfw_head(out, n, &a, &was); else if (n) out[0] = 0;
+    was = a; init = 1;
+}
 void mtl_frame_extra(uint64_t f, char *out, size_t n) {
-    static uint64_t proom, psub, penc, psave, ppw, ppl, pplb, ppln, pgv, pwr, pwo, pt, psc, pnn, pnns; static int init;
+    static uint64_t psub, penc, psave, ppw, ppl, pplb, ppln, pgv, pwr, pwo, pt, psc; static int init;
     static uint64_t pkept, pskip, pfill; uint64_t kept = 0, skip = 0, fill = 0; vka_pso_frame_waits(&kept, &skip, &fill);   // PEANUTS
-    uint64_t nn = 0, nns = 0; vka_tex_new_stats(&nn, &nns);
-    uint64_t room = 0, sub = 0, enc = vka_enc_waits(), save = 0, pw = 0, pl = 0, plb = 0, pln = 0, gv = 0, wr = 0, wo = 0, t = ts_now(), sc = vka_worker_sub_cpu(); vka_worker_waits(&room, &sub); vka_pso_waits(&save, &pw);
+    uint64_t sub = 0, enc = vka_enc_waits(), save = 0, pw = 0, pl = 0, plb = 0, pln = 0, gv = 0, wr = 0, wo = 0, t = ts_now(), sc = vka_worker_sub_cpu(); vka_worker_waits(NULL, &sub); vka_pso_waits(&save, &pw);
     vka_mem_waits(&pl, &plb, &pln, &gv, &wr, &wo);
     static int ts_on = -1; if (ts_on < 0) { ts_on = ts_period_ms() > 0; if (ts_on) { pthread_t th; if (pthread_create(&th, NULL, ts_main, NULL)) ts_on = 0; else pthread_detach(th); } }
     if (init && n) {
-        snprintf(out, n, "game waited for the replay worker %.1f, replay recording %.1f (its CPU %.1f), replay waited for the encoder %.1f, cache save %.1f, waited for prewarm %.1f; "
-                         "pool placement %.1f ms (%llu pools, %.1f MB), give-back %.1f ms, the pool table's lock waited for: replay %.1f, others %.1f; new images %llu, %.1f ms with their first content",
-                 (room - proom) / 1e6, (sub - psub) / 1e6, (sc - psc) / 1e6, (enc - penc) / 1e6, (save - psave) / 1e6, (pw - ppw) / 1e6,
-                 (pl - ppl) / 1e6, (unsigned long long)(pln - ppln), (plb - pplb) / 1048576.0, (gv - pgv) / 1e6, (wr - pwr) / 1e6, (wo - pwo) / 1e6,
-                 (unsigned long long)(nn - pnn), (nns - pnns) / 1e6);
+        snprintf(out, n, "replay recording %.1f (its CPU %.1f), replay waited for the encoder %.1f, cache save %.1f, waited for prewarm %.1f; "
+                         "pool placement %.1f ms (%llu pools, %.1f MB), give-back %.1f ms, the pool table's lock waited for: replay %.1f, others %.1f",
+                 (sub - psub) / 1e6, (sc - psc) / 1e6, (enc - penc) / 1e6, (save - psave) / 1e6, (pw - ppw) / 1e6,
+                 (pl - ppl) / 1e6, (unsigned long long)(pln - ppln), (plb - pplb) / 1048576.0, (gv - pgv) / 1e6, (wr - pwr) / 1e6, (wo - pwo) / 1e6);
         size_t o = strlen(out);   // PEANUTS: the pipelines' share the replay recording holds: kept-result draws' pipelines waited for, pipeline states filled, draws skipped
         if (o < n) snprintf(out + o, n - o, "; kept-result pipelines waited for %.1f ms, pipeline states filled %.1f ms, skipped draws %llu",
                             (kept - pkept) / 1e6, (fill - pfill) / 1e6, (unsigned long long)(skip - pskip));
-        if (ts_on && t - pt >= 100000000ull) {   // a long frame: the sampler names its busiest threads (read back at print time, mtl_gpu_extra)
+        if (ts_on && t - pt >= 100000000ull) {   // a long frame: the sampler names its busiest threads (read back at print time, mtl_frame_threads)
             pthread_mutex_lock(&g_tsmu);
             int q = (int)(f % TS_REQ); g_tsq[q].f = f; g_tsq[q].since = pt; g_tsq[q].state = 1; g_tsq[q].s[0] = 0;
             pthread_cond_signal(&g_tscv);
             pthread_mutex_unlock(&g_tsmu);
         }
     } else if (n) out[0] = 0;
-    proom = room; psub = sub; penc = enc; psave = save; ppw = pw; ppl = pl; pplb = plb; ppln = pln; pgv = gv; pwr = wr; pwo = wo; pt = t; psc = sc; pnn = nn; pnns = nns; init = 1;
+    psub = sub; penc = enc; psave = save; ppw = pw; ppl = pl; pplb = plb; ppln = pln; pgv = gv; pwr = wr; pwo = wo; pt = t; psc = sc; init = 1;
     pkept = kept; pskip = skip; pfill = fill;   // PEANUTS
 }
 void mtl_gpu_extra(uint64_t f, char *out, size_t n) {
     double s = vka_gpu_span_ms(f), b = mtl_gpu_ms(f);
     if (!n) return;
-    size_t o = 0; out[0] = 0;
-    if (s >= 0 && b >= 0) o = (size_t)snprintf(out, n, " (busy; span %.1f ms, %.1f waiting for the recording)", s, s > b ? s - b : 0.0);
+    out[0] = 0;
+    if (s >= 0 && b >= 0) snprintf(out, n, " (busy; span %.1f ms, %.1f waiting for the recording)", s, s > b ? s - b : 0.0);
+}
+void mtl_frame_threads(uint64_t f, char *out, size_t n) {
+    if (!n) return;
+    out[0] = 0;
     pthread_mutex_lock(&g_tsmu);
     int q = (int)(f % TS_REQ);
-    if (g_tsq[q].f == f && g_tsq[q].state == 2 && g_tsq[q].s[0] && o < n) snprintf(out + o, n - o, "; %s", g_tsq[q].s);
-    else if (g_tsq[q].f == f && g_tsq[q].state == 1 && o < n) snprintf(out + o, n - o, "; busiest threads: not read yet");
+    if (g_tsq[q].f == f && g_tsq[q].state == 2 && g_tsq[q].s[0]) snprintf(out, n, "; %s", g_tsq[q].s);
+    else if (g_tsq[q].f == f && g_tsq[q].state == 1) snprintf(out, n, "; busiest threads: not read yet");
     pthread_mutex_unlock(&g_tsmu);
 }
 #endif

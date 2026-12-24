@@ -1293,11 +1293,17 @@ void vka_present_init(void) {
 // The present in two steps: the ticket when the game presents (vka_present_reserve, the game's thread: its order and the bound on frames in flight), the frame when the replay
 // has handed every submission before it to the queue (vka_present_fill, the replay's thread). Without the replay worker both run at once (mtl_present)
 void vka_floor_present(uint64_t dt_ns);   // PEANUTS: actual game-frame present interval for host-DCVS floor_auto
+static _Atomic uint64_t g_pq_wait_all;   // cumulative: the game's presents waiting for a place in the queue (the [longframe] line's "present queue")
+uint64_t vka_present_queue_waits(void) { return atomic_load_explicit(&g_pq_wait_all, memory_order_relaxed); }
 uint64_t vka_present_reserve(void) {
     { static _Atomic uint64_t plast; uint64_t pn = now_ns(), p0 = atomic_exchange_explicit(&plast, pn, memory_order_relaxed); if (p0 && pn > p0) vka_floor_present(pn - p0); }   // PEANUTS: actual game-frame present interval for host-DCVS floor_auto
     pthread_mutex_lock(&g_pmu);
     if (!g_thread_up) { uint64_t tk = ++g_pq_in; g_pq_read = g_pq_done = g_pq_fill = tk; pres_note(tk, -1); pthread_mutex_unlock(&g_pmu); return tk; }
-    while (g_pq_in - g_pq_read >= PQ) pthread_cond_wait(&g_pcv, &g_pmu);
+    if (g_pq_in - g_pq_read >= PQ) {
+        uint64_t w0 = now_ns();
+        while (g_pq_in - g_pq_read >= PQ) pthread_cond_wait(&g_pcv, &g_pmu);
+        atomic_fetch_add_explicit(&g_pq_wait_all, now_ns() - w0, memory_order_relaxed);
+    }
     uint64_t tk = ++g_pq_in;
     pthread_mutex_unlock(&g_pmu);
     return tk;
