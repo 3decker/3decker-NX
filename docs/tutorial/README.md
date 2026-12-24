@@ -227,6 +227,10 @@ tengas abierta.
 3. Descomprime el zip: clic derecho › **Extraer todo…**. Por ejemplo, en tu carpeta **Descargas**.
 4. Abre la carpeta descomprimida y entra a **tools › pc-prep**.
 
+> **Usa siempre la herramienta de la misma versión que tu APK.** Cuando actualices la app, descarga también esta carpeta otra vez.
+> Desde la 1.7.3 la APK trae las listas de shaders comprimidas y una carpeta más vieja no las sabe leer: se detiene con un error
+> (`UnicodeDecodeError`). La carpeta nueva también sirve con las APK anteriores.
+
 <!-- FOTO: img/07-carpeta-pc-prep.png — la carpeta tools\pc-prep en el Explorador -->
 
 ### 7.4 Preparar el juego en la PC

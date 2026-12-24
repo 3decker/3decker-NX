@@ -167,8 +167,8 @@ class PackedTable(unittest.TestCase):
         for side in ('', 's2/'):
             g = (REPO / side / 'android/app/build.gradle').read_text(encoding='utf-8')
             self.assertIn("tools/pc-prep/packed_table.py", g); self.assertIn("'zip', zips.get().file('tools.zip')", g)
-            e = (REPO / side / 'android/app/src/ondevice' / JAVA / 'PackEngine.java').read_text(encoding='utf-8')
-            self.assertIn('f.getName().equals("shader_map.tsv") ? PackedTable.open(z, e.getName()) : z', e)
+            e = (REPO / side / 'android/app/src/ondevice' / JAVA / 'ToolsUnpack.java').read_text(encoding='utf-8')
+            self.assertIn('f.getName().equals("shader_map.tsv") ? PackedTable.open(z, n) : z', e)
 
 
 if __name__ == '__main__':

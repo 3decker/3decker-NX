@@ -181,6 +181,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
 
     /** The job itself failed (an exception in the service): plain words, the exception in Details */
     static Failure crashed(String step, String exception) {
+        if (exception.contains("No space left") || exception.contains("ENOSPC")) return toolStopped(step, 1, exception, null);   // 3DECKER-NX: the tools or a game's tables did not fit (ToolsUnpack)
         Failure f = new Failure(step + " stopped because of a problem in the app. " + RETRY_SHARE, ID_APP + ": " + step + ", " + exception, FIX_RETRY);
         f.id = ID_APP;
         return f;
