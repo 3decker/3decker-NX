@@ -2480,6 +2480,28 @@
    }
   },
   {
+   "id": "1.8.0-xenoblade-2-sin-contenido-adicional",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100E95004038000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya no se detiene cuando falta el primer contenido adicional del juego: prepara los sombreadores de lo que sí tienes. Antes lo decía mal, como archivos dañados. Todavía no se ha probado en un teléfono y algunos efectos de los contenidos adicionales pueden no verse.",
+    "pt": "Preparar não para mais quando falta o primeiro conteúdo adicional do jogo: prepara os shaders do que você tem. Antes a mensagem falava, por engano, em arquivos danificados. Ainda não foi testado em um telefone, e alguns efeitos dos conteúdos adicionais podem não aparecer.",
+    "en": "Prepare no longer stops when the game's first add-on content is missing: it prepares the shaders of what you do have. The message wrongly spoke of damaged files. Not tried on a phone yet, and some effects of the add-on content may not show."
+   },
+   "area": "juego",
+   "reports": [
+    750
+   ]
+  },
+  {
    "id": "1.8.0-xenoblade-2-memoria-al-cargar",
    "version": "1.8.0",
    "date": "-",

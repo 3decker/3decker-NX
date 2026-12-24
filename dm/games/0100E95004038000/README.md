@@ -41,6 +41,13 @@ for later runs).
   `aoc1.ard › map › ma40a.wismda`) were not found in the supplied DLC, so Prepare stopped and
   went on with "Try anyway" (12,738 base/update shaders). The base game is unaffected;
   DLC content on Android is unvalidated, as on the Mac.
+- **Add-on content (3decker-NX, report #750):** Prepare no longer needs the first add-on. The 2,834 shaders whose source is `/aoc/1/aoc1.ard` are in
+  [`shader_optional.tsv`](shader_optional.tsv): a dump without them builds the other 12,738 and needs no "Try anyway"; a missing shader of the game itself still stops it. Not
+  tried on a phone. The report's own words, "could not read 25 of the game's files", name loose effect files of the third add-on (`/aoc/3/effect/bl/*.wiefb`) that the split
+  leaves out on any dump, and are said only when the tables differ for another reason (as the 18 `.wimdo` files of
+  [Definitive Edition](../0100FF500E34A000/README.md)). Likely cause, from the layout and a synthetic file that gives the same message: the scan of a loose file for `SLCT`
+  takes the programs inside an HCPS container for standalone ones, whose offsets count from another place. Not changed: read properly, those files may give shaders the
+  profile's tables lack, and the comparison would then refuse the dump. Their effects may be missing from the picture.
 
 ### 60 fps support (AYN Thor, Turnip 27.0.0-R2, 2026-12-03)
 

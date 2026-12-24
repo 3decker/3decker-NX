@@ -174,6 +174,19 @@ class SplitAbsent(unittest.TestCase):
         self.assertEqual(tagged, named); self.assertEqual(len(tagged), 3457)
     # PEANUTS end
 
+    def test_xenoblade_chronicles_2_without_its_first_addon(self):
+        """3DECKER-NX (report #750): the map has 2,834 shaders found only in the first add-on. shader_optional.tsv names exactly those: a dump without it packs, and one that
+        lacks a shader of the game itself does not"""
+        g = pa.game.load('0100E95004038000')
+        rows = [l.split('\t') for l in (g.dir / 'shader_map.tsv').read_text(encoding='utf-8').splitlines()]; rows = [c for c in rows if len(c) > 4 and c[0].endswith('.bin')]
+        addon = {c[3] for c in rows if c[4].startswith('/aoc/')}; every = pa.map_keys(g.dir / 'shader_map.tsv')
+        self.assertEqual((len(addon), len(every)), (2834, 15572)); self.assertEqual({c[4].split('#')[0].split('/')[1:4][2] for c in rows if c[3] in addon}, {'aoc1.ard'})
+        self.assertEqual(pa.optional_keys(g), addon)
+        pkg = Path(self.enterContext(tempfile.TemporaryDirectory())); own = next(c[3] for c in rows if not c[4].startswith('/aoc/'))
+        for absent, ok in ((addon, True), (addon | {own}, False)):
+            (pkg / '_absent.tsv').write_text(''.join(k + '\n' for k in sorted(absent)), encoding='utf-8', newline='')
+            self.assertEqual(pa.absent_optional(g, pkg, 983040), absent if ok else set())
+
     def test_missing_shaders_name_the_addon_content(self):   # PEANUTS: a dump without its DLC file was told "another version or incomplete" (no game is known that needs it; a profile of one version only)
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         prof, rd = root / 'profile', root / 'romfs'; prof.mkdir(); (rd / 'Common/agl.sarc').parent.mkdir(parents=True)
