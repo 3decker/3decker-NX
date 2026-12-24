@@ -17,6 +17,7 @@ This is the Mac loop, the fastest for a new title. On Android the same host runs
 |---|---|
 | `>>> nnosInitialize`, `>>> nnMain` | Boot stages reached |
 | `[RED] …` | Something unimplemented or wrong, printed once per kind. Collect them with `grep -aF "[RED]" log \| sort \| uniq -c` after every run |
+| `[asked] …` | Written once when the player stops the game (`dm/host/hle_note.c`): the calls to services the host does not have, with their counts, the last one first, then the game's own last 24 lines. What a waiting game polls stands near the start, with a high count |
 | `UNIMPL <name>` | A forced NVN / SDK stub was called |
 | `[nvn] frame N: … \| name=count …` | Per-frame NVN call counts (calls made on the frame thread; command buffers recorded elsewhere replay later) |
 | `[longframe]` | A long frame, with submit / GPU / pipeline / upload breakdown |

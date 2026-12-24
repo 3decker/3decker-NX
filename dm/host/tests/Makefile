@@ -123,6 +123,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nvn_shpcache
 	$(B)/t_nvn_ctlmem
 	$(B)/t_nvn_hostseg
+	$(B)/t_hle_note
 # PEANUTS: #807, empty-pool command memory grants
 	$(B)/t_nvn_cmdarena
 # PEANUTS(upstream-candidate): program keys by serial
@@ -665,6 +666,10 @@ run: $(B)/t_nvn_ctlmem
 $(B)/t_nvn_hostseg: t_nvn_hostseg.c ../../gfx/nvn/nvn_hostseg.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_hostseg.c
 run: $(B)/t_nvn_hostseg
+# 3DECKER-NX: what a report shows of a game that waits (hle_note.c)
+$(B)/t_hle_note: t_hle_note.c ../hle_note.c ../hle_note.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_hle_note.c -lpthread
+run: $(B)/t_hle_note
 # 3DECKER-NX: the Mali replay's one-lane rewrite with DM_VK_ONE_LANE_ZERO (vk_android_mali/vka_spvpatch.c): a warp sum of shuffles stays the lane's own value
 run: $(B)/t_android_mali_onelane
 $(B)/t_android_mali_onelane: t_android_mali_onelane.c ../../gfx/vk_android_mali/vka_spvpatch.c ../../gfx/vk_android_mali/vka_spvpatch.h | $(B)

@@ -6,7 +6,7 @@
 
 - Unreal Engine 3 (NetherRealm), Nintendo SDK 9.3.1, NVN.
 - Builds: 1.0.26 (`v1703936`). The preparation takes these versions only.
-- Reported there as **playable**. Not run on any device in 3decker-NX: only the profile checks passed.
+- Reported there as **playable**. In 3decker-NX one player (Adreno 732) reached the title and no further; we have not run it.
 
 ## Patches
 
@@ -37,13 +37,15 @@ Tested on RedMagic 11 Pro with PR #723 (`bbe108ab2c1c9d5fbd1e87171a852ee9abe8185
 
 ## Open
 
-- **Flicker (report #561, Adreno 732; not confirmed).** Two things in the player's logs fit it.
-  - One log has `texture ID 559 has no view of shape 0x1 (storage): reads as unbound` for a 1920x1080 RGBA8 texture with flags 0x9 (display, compressible): the game writes a screen image from a compute shader, and the replay does not remake a texture that presents hold. `DM_VK_IMG_UPGRADE_HELD` (on by default for this game) lets it. Not run on a phone.
-  - The other log has 22,963 draws skipped while their pipelines were made, the longest wait 23.7 s. Background pipelines off is the check for that one.
-  - Next measurement: a log with `bound as a shader image, not remade with storage use now`, or neither that line nor the unbound one and the flicker still there.
+- **Flicker (report #561, Adreno 732): confirmed gone by one player** with 1.7.3, on a Turnip driver. The game writes a screen image from a compute shader, and the replay did not remake a texture that presents hold (`texture ID 559 has no view of shape 0x1 (storage): reads as unbound`, 1920x1080 RGBA8, flags 0x9). `DM_VK_IMG_UPGRADE_HELD` (on by default for this game) lets it. No other GPU has been reported.
+- **Stays on "Updating Game Data..." at the title (reports #561 and #688, the same player, 1.0.26 with 31 DLCs): cause not known.** The game goes on at 30 fps with no failed pipeline; the player left one run on for almost 6 minutes (354 s from its start).
+  - It is not every run. The first one, with a new save, closed the message (`[MsgBox] Requesting close for "Updating Game Data..."`) and then asked for a web page, which the host refuses (`web::ShowWebPage (cut)`); the player stopped it there. The two later runs that reached the message had that save and did not close it. A save left half-way by the first run is a guess, not shown.
+  - What the game asks for meanwhile was in the middle of the logs, which a report leaves out. From the version after 1.7.4 the log ends with `[asked]` lines (`dm/host/hle_note.c`): the calls to services the host does not have, the last one first, and the game's own last lines. A call it polls stands near the start of the list, with a high count.
+  - One difference from nx2android, where the game plays: there `StandardNetworkSystemClock::GetCurrentTime` answers with the user clock, as a console that has synced once does offline; here it fails. Not tried: whether this game asks is what `network clock` in the `[asked]` lines tells.
+  - Next checks: a log from the next version, and one run with a new save (the old one kept aside).
 
 - A first run in 3decker-NX: start, menus, play, a save, and the frame rate.
 - The translator reads `LDC.U16 c[14][0x8448]` (a constant buffer load with no base register and an offset of 0x8000 or more) with a signed offset; nx2android's translator takes it as unsigned and clamps loads past the bank. Until the translator here does too, the shaders with such loads can read wrong values.
-- Storage image use of display and colour textures without the NVN image flag, storage writes from graphics shaders and samplers whose texture and sampler words come from two uniform buffers needed switches there. The display textures: see the flicker below. The other two are not checked.
+- Storage image use of display and colour textures without the NVN image flag, storage writes from graphics shaders and samplers whose texture and sampler words come from two uniform buffers needed switches there. The display textures: see the flicker above. The other two are not checked.
 - The movies hand over a native texture with a capacity of 0; `hle_movie.c` takes that since this import.
 - The game's `.xxx` packages are Oodle-compressed: the preparation decodes them on the phone, and 76,865 shaders make it long.

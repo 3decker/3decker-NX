@@ -2,6 +2,7 @@
 // oe::Initialize is in hle_sdkinit.c, not here.
 // Environment switches: DM_OPMODE=0 handheld / 1 console (default: the profile's op_mode, console unless set; console corresponds to the console-mode render profile); DM_LANG=language code (default en-US; a BCP-47 style tag such as fr-FR is mapped to the console's code, dm_lang_code; the iOS app sets it from the IPA's DMLanguage, main.m).
 #include "hle.h"
+#include "hle_note.h"   // 3DECKER-NX
 #include <ctype.h>
 #include <unistd.h>
 
@@ -104,6 +105,7 @@ HLE_FORCE_BIG("_ZN2nn2oe31EnterExitRequestHandlingSectionEv", "exit request hand
 HLE_FORCE_BIG("_ZN2nn2oe31LeaveExitRequestHandlingSectionEv", "exit request handling section (UnlockExit): after a quit's message 4, leaving it ends the program", void, h_oe_LeaveExit, void) { oe_exit_section(-1); }
 int pn_oe_request_exit(void (*done)(void)) {
     int push = 0;
+    if (hle_note_report) hle_note_report();   // 3DECKER-NX: what the game was asking for, before the lock below
     pthread_mutex_lock(&g_exit_lock);
     if (g_exit_depth <= 0) {
         pthread_mutex_unlock(&g_exit_lock);

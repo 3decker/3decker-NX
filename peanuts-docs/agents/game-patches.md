@@ -598,7 +598,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `engine`**, memory, blocked: one build on hand; the functions could be found by function fingerprint, judgement: Luigi's Mansion 2 HD GPU memory pools' sizes in main 1.0.0 (DM_A32_HEAP_FIT, DM_A32_POOL_CAP, DM_A32_HEAP_LOG). The hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install)
 
 - **1.0.0 `main`** `a71ec0b9…`
-  - host [a32_host_app.c:615](../../dm/host/a32/a32_host_app.c#L615): build check
+  - host [a32_host_app.c:647](../../dm/host/a32/a32_host_app.c#L647): build check
 
 ### Luigi's Mansion 3
 
@@ -1267,7 +1267,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `engine`**, memory, blocked: one build on hand; ExpHeap::create could be found by function fingerprint in every sead game, judgement: New Super Mario Bros. U Deluxe heap sizes for 32-bit memory in main 1.0.2 (DM_A32_HEAP_FIT). Sead::ExpHeap::create (main+0x8f5d68), its forwarder and the vtable slot are this build's addresses; the two heaps are named in the game's own words (SoundHeap, CourseCacheMgr)
 
 - **1.0.2 `main`** `aee6dccc…`
-  - host [a32_host_app.c:434](../../dm/host/a32/a32_host_app.c#L434): k_heap_create
+  - host [a32_host_app.c:466](../../dm/host/a32/a32_host_app.c#L466): k_heap_create
 
 ### NieR:Automata The End of YoRHa Edition (010056B015FE8000)
 
@@ -1442,7 +1442,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`build` → `engine`**, memory, blocked: one build on hand; the functions could be found by function fingerprint, judgement: Pikmin 3 Deluxe root heap size in main 1.2.0 (DM_A32_HEAP_FIT). The hooked functions, their first words and the callers' return addresses are this build's (a32_host_app.c fixed_pools_install)
 
 - **1.2.0 `main`** `d467f5ad…`
-  - host [a32_host_app.c:615](../../dm/host/a32/a32_host_app.c#L615): build check
+  - host [a32_host_app.c:647](../../dm/host/a32/a32_host_app.c#L647): build check
 
 ### Pokémon Brilliant Diamond
 
