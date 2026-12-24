@@ -6,6 +6,9 @@ app_category	public.app-category.adventure-games
 build	v131072	1.0.2	main=aee6dccc06d9c05b42061e2019123a61	sdk=f0d9307b48e4e8f147a40e44a9cbc555
 package	v131072
 shader_versions	v131072
+# 3DECKER-NX: the game sets NVN depth mode near = -w (read from the shader parts stamp on a phone, 2026-12-24): without this the first start prepares its
+# whole list for near = 0 and the second start prepares it again
+depth_mode	gl
 baseline	4
 modules	main sdk
 mem_reserve	0xe0000000

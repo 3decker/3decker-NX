@@ -10,6 +10,9 @@ build	v262144	1.0.4	main=038a6f685078364bc2421b775a1919fa	subsdk1=d0c48eef6dc2f1
 build	v458752	1.0.7	main=853cdb15aeb823f102f8a456570597aa	subsdk1=d0c48eef6dc2f1e7ac8b8dd5b5b03a60	subsdk2=46f74e1a8d0dace12740c1f58025a9ac	sdk=1ea0b9fe6cd6867b18e374a5d53d7950
 package	v458752
 shader_versions	v262144 v458752
+# 3DECKER-NX: the game sets NVN depth mode near = -w (read from the shader parts stamp on a phone, 2026-12-24): without this the first start prepares its
+# whole list for near = 0 and the second start prepares it again
+depth_mode	gl
 modules	main subsdk1 subsdk2 sdk
 romfs_marker	assets/sprites/megazord.sprite
 zip_store	.ogg:.pie:.png:.sprite:.waves:.webm
