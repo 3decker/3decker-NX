@@ -32,7 +32,7 @@ The test app with this profile only (`-PnxGames=0100B98019068000`), the pack mad
 | AYN Odin 2 (Snapdragon 8 Gen 2, Adreno 740, 11.0 GiB, Android 13) | Qualcomm (Driver Build 1a285a84ae, I2991b7e11e, dated 06/04/23; compiler E031.41.03.36; driver version 0x802a4000, 512.676; Vulkan 1.3.128) | passes | a new save played by hand, the first minute or so of the first level: about 2.8 minutes, 60 fps median (frame time p50 16.67 ms, p95 window 17.0 ms; slowest 49 ms at the first load), 2 of 10,188 frames dropped, footprint 1.73 GB peak, no crash |
 | AYN Odin 2 | Turnip T30 (PurpleVK 26.3.0-devel, git-62ac221a33; package 26.3.0-T30-1.4.359; driver version 0x6802063; Vulkan 1.4.359) | passes | the first two levels played by hand, with deaths, saving and loading the save: 28.0 minutes without a break, 60 fps median (frame time p50 16.66 ms, p95 window median 16.71 ms, worst 16.94 ms; slowest 68 ms), 26 of 100,776 frames dropped (0.03 %), footprint 1.62 GB typical and 1.65 GB peak, no crash. An earlier run of 8.8 minutes gave the same numbers |
 
-The only `[RED]` line in each run is `vk: DrawTexture (op 51) is not on Vulkan yet: skipped from now on`, once, right after the game reads the 1920×1080 screen size; nothing was seen missing on screen (see Open). Input was the Odin 2's built-in controls; the touchscreen was not used.
+The only `[RED]` line in each run is `vk: DrawTexture (op 51) is not on Vulkan yet: skipped from now on`, once, right after the game reads the 1920×1080 screen size; nothing was seen missing on screen (see Open). DrawTexture is drawn on Vulkan since; this game was not run again. Input was the Odin 2's built-in controls; the touchscreen was not used.
 
 **Frame rate.** The game presents at 60 fps on its own and held it on both drivers; the host's present cap does not apply (`this main has neither a frame step nor an engine frame limit`), so the profile offers no cap. The game has no on-screen timer or clock and the host has no game-speed line for it, so game speed is not measured (see Open); to the tester, who knows the game on the Switch, it played the same.
 
@@ -48,5 +48,5 @@ On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default
 
 ## Open
 
-- **Android, not checked.** Game speed (the game shows no timer and the host has no speed line for it); what the one skipped `DrawTexture` draws (it is not drawn on Vulkan; nothing was seen missing); Turnip or Qualcomm's driver on any other device; phones with less than 11.0 GiB `totalMem`; a run killed by Android and resumed; the touchscreen and remapped controls; the other languages.
+- **Android, not checked.** Game speed (the game shows no timer and the host has no speed line for it); what the one skipped `DrawTexture` draws (it was skipped on Vulkan in these runs, with nothing seen missing, and is drawn now); Turnip or Qualcomm's driver on any other device; phones with less than 11.0 GiB `totalMem`; a run killed by Android and resumed; the touchscreen and remapped controls; the other languages.
 - Mac and iPhone: not built or run from this profile.
