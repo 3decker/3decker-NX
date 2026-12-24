@@ -354,6 +354,7 @@
     X(DM_VK_OVERLAY,             1, live, present, "", 0, "0: the launcher's overlay (build tag, frame rate and its items) is shown by Android views over the game...") \
     X(DM_VK_PACE_LOG,            5000, live, perf, "", 0, "=<ms>: a [vk] pace line every that many ms: intervals, fps, GPU busy and span p50/p90, the replay's recording...") \
     X(DM_VK_PACE_PROF,           16, live, perf, "", 0, "=<n>: with DM_VK_PACE_LOG, one draw in n is timed by phase for the [vk] pace cost line (ten counter reads in...") \
+    X(DM_VK_PARK_CPU_MS,         2, live, sync, "", 0, "=<ms>: a queue parked at a GPU wait that a CPU thread waits behind is given up only once the GPU is out of work...") \
     X(DM_VK_PARTLOG,             0, live, sync, "", 0, "1: one line for each part a submission goes to the queue in (its draws, when it ended) and for each part the...") \
     X(DM_VK_PART_SERIAL,         0, live, sync, "", 0, "1: the queue is idle before each submission and each continuation of one is recorded, so the GPU never runs...") \
     X(DM_VK_PASS_CLEARS,         1, live, sync, "", 0, "0: clears of the bound targets are made outside the render pass instead of inside the pass over them (each...") \
@@ -520,6 +521,7 @@
     X(DM_VK_SYNCLOG,             0, live, sync, "64", 0, "=<n>: logs the game's next n waits together with each submission's recording and queueing times and timestamp...") \
     X(DM_VK_TAKEOVER_LOG,        64, live, tex, "64", 1, "=<n> (default 64, so on in play): lines for each texture that takes over a GPU-drawn image") \
     X(DM_VK_TBUF,                1, restart, tex, "", 0, "0: binds no buffer texture (as before 2026-11-13: texel buffers and buffer textures read as images are null,...") \
+    X(DM_VK_TBUF_IMAGES,         4096, live, tex, "", 0, "=<n>: the most images of buffer textures kept (1 to 4096); past it the least recently read go") \
     X(DM_VK_TBUF_RECOPY,         0, live, tex, "", 0, "1: every dispatch copies the buffer textures it reads as images again from guest memory, to tell a copy that...") \
     X(DM_VK_TESS,                1, live, draw, "", 0, "0: skips patch draws; 1: draws patches with the recorded size and both tessellation stages") \
     X(DM_VK_TEST_HANG,           VKS_AT_USE, restart, sync, "", 0, "=<mode>[,<ticket>]: at that present the copy waits for a timeline value no earlier batch signals: mode 1 the...") \

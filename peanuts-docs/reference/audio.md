@@ -193,6 +193,13 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 - **Fix:** when the expected ID is missing from the first full command list, `capture` in `hle_audren.c` now takes the one 0x148-byte command with 1 to 6 inputs as the sink and logs the ID it adopted.
 - **Found on:** [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) (SDK 8.2.0).
 
+### SDK 7: another command has the DeviceSink ID the host expects
+
+- **Symptom:** a crash as the first sound frame is rendered: `audren: DeviceSink inputs 1833 (0 8194 …)`, a count no sink has, then `CRASH sig=11` in `capture`.
+- **Cause:** SDK 7.4's DeviceSink is ID 0x10 with SDK 16's 0x148-byte layout, as in [SDK 8](#sdk-8-command-ids-numbered-differently). Disgaea 4 Complete+'s first full list (4×6 7×24 11×5 12×2 16×1 19×2 21×1) also holds two other commands of ID 0x13, SDK 16's DeviceSink ID. `capture` looked for another sink only when no command had the expected ID, so it read the input count from one of those two.
+- **Fix:** `capture` in `hle_audren.c` takes the one 0x148-byte command with 1 to 6 inputs as the sink when no command of the expected ID has that size and count. `t_audren_layout` (`--sink-id`) covers a list with both, and `test_audren_sink.py` runs the same list on any computer with a C compiler. From Peanuts eb11aeed (mintysheep); the same change is in `s2/`.
+- **Found on:** Disgaea 4 Complete+ (`0100A9800E9B4000`) v131072, SDK 7.4.0.
+
 ### SDK 20's `AudioRenderSystem` layout
 
 - **Cause:** in SDK 20 the getters the host used (`GetExecutionMode`, `GetRenderingDevice`, `GetCommandBufferWorkBufferSize`) are inlined away, `GenerateCommand` takes and returns a `Span<std::byte>` (the generated list comes back in x0 / x1), the device and mode are words at +0x48 / +0x4c, the command buffer is at +0xf8 / +0x100, and `UpdateImpl` locks the mutex at +0x2d0 instead of +0x1f0. The DeviceSink command became ID 0x14 (SDK 20 inserted a command before it) with the same layout.

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Disgaea 4 Complete+ ya no debería cerrarse al empezar el sonido. No se ha probado en un teléfono.
+pt	Disgaea 4 Complete+ não deve mais fechar quando o som começa. Não foi testado em um celular.
+en	Disgaea 4 Complete+ should no longer close when the sound starts. Not tested on a phone.
+source	Peanuts eb11aeed (GPL-3)

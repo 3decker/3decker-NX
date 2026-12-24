@@ -2175,6 +2175,13 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Fix:** Remove `!f->srgb` and `!im->f.srgb` checks from storage view creation eligibility in `dm/gfx/vk_android/vka_tex.c`. Storage views are created with `VK_FORMAT_R8G8B8A8_UNORM`, while sRGB views strip the storage bit.
 - **Found on:** [The Legend of Zelda: Ocarina of Time](../../dm/games/0400486024DEC000/README.md) (shader `4f41ccf24f163e0d`, NDVE cs_movie#1).
 
+### Preparing shaders loses its last checkpoint during a cache write (Android)
+
+- **Symptom:** after a save of the shader parts that failed or was stopped, the main parts file still exists but its `.done` stamp is missing: the next start walks the lists again, and starts empty when the file is past `DM_VK_PSO_PARTS_KEEP_MB`.
+- **Cause:** `pcl_save` removed the old stamp before the new one was written (a full disk between the two lost it), and an older version did so before the cache itself.
+- **Fix:** `pc_write_parts` (`vka_pso.c`, both graphics trees, from Peanuts Native df720221) writes and closes both files before it sets the old stamp aside; a cache rename that fails puts the stamp back. A stop between the two renames can still leave a cache without a stamp, never an old stamp on new data.
+- **Check:** `dm/tools/tests/test_pipeline_cache_save.py`: each step failing in turn, and a stop before each. Not run on a phone.
+
 ### A program's first draw compiled or skipped: shader parts prepared before the game starts (Android)
 
 - **Symptom:** (Android, Vulkan, a driver with graphics pipeline libraries: Turnip; PEANUTS, an entry of this fork) the build has translated every shader, yet whatever is drawn for the first time stutters, or with background pipelines (`DM_VK_PSO_ASYNC`, the launcher's default) is missing or black for a moment, and stays so where the game keeps what it drew. Super Mario Odyssey 1.4.1 on the AYN Thor (Turnip 26.2.0-R5), no pipeline cache and no prewarm (`DM_VK_PREWARM=0`), from the title screen through the opening cutscene (6,300 frames): 16,743 draws skipped waiting for 304 pipelines, the longest 2.3 s after its miss; 26 pipelines of small targets made on the frame path in 875 ms, the worst frame 957 ms.
@@ -2527,3 +2534,19 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Cause:** the driver does not take the window's buffers (`VK_ERROR_INVALID_EXTERNAL_HANDLE`). Why this driver refuses them on these phones is not known; Android picks a buffer's layout from the format and the usage, so another pair may work (a guess).
 - **Change (3DECKER-NX, not tested on a phone):** `swap_create` tries once more without transfer usage (the picture is then drawn instead of blitted) and with the surface's other UNORM formats (`vka_swapalt.h`); each try is a log line. After three refused rounds it asks again only after 1 to 30 seconds, the launcher says that the driver cannot show the picture, and the run's report names it (`swapchain-refused`, `gpu-no-screen`).
 - **Found on:** Luigi's Mansion 3 (report #692) and Bayonetta (report #551), Mali-G615, PanVK G615 1.1.5-FC.
+
+### White blocks from compressed RGBA8_UINT targets on Adreno 735 and 750 with Turnip (Android)
+
+- **Symptom:** (Android) white or bright blocks on sunlit ground and walls that flicker as the camera moves, on a grid of 16x4 pixels, with a Turnip driver on an Adreno 735 or 750 (Snapdragon 8 Gen 3, 7+ Gen 3). `DM_VK_UBWC=0` draws it right.
+- **Cause:** the game draws two R8G8B8A8_UINT (VkFormat 41) G-buffer targets at the scene's size. The replay makes them without a format list, so Turnip compresses them (`target 1600x900 VkFormat 41: 5869568 bytes (4.08 a texel)`), and on these GPUs a later read returns wrong blocks. The other colour formats are not affected: with only the RG16_UINT targets uncompressed the blocks stay, with only the RGBA8_UINT ones uncompressed they are gone. Why Turnip reads them wrong is open; it is a driver fault, so this is a workaround.
+- **Fix:** `dm/gfx/vk_android/vka_tex.c` `img_create_` makes an R8G8B8A8_UINT image without UBWC there (`vka_rgba8ui_ubwc_bad` in `vka_auto.h`: Turnip's driver ID and the GPU's model), through `VK_EXT_image_compression_control`, or as `DM_VK_UBWC=0` makes it where the device lacks the extension. The log has `[auto] DM_VK_RGBA8UI_PLAIN=1 ...` and counts the images (`RGBA8UI_PLAIN: ... made without UBWC`). `DM_VK_RGBA8UI_PLAIN=0`: compressed as before; `1`: uncompressed on any GPU.
+- **Cost:** measured with an earlier build of the same rule on a Galaxy S24 Ultra, GPU held at 231 MHz, one run each: 44.6 / 51.4 fps (street / guild) against 45.4 / 53.6 with compression and 41 / 46.7 with `DM_VK_UBWC=0`.
+- **Found on:** [Trails in the Sky 1st Chapter](../../dm/games/01002C9022770000/README.md) 1.0.8 (issues #901, #1387, #2130), Turnip Gen8 V39, Adreno 750. The Adreno 735 rests on players' reports.
+- **Here:** from Peanuts Native's open pull request #3854 (GPL-3.0); Switch 1's standard tree only, not run on an Adreno 735 or 750 of ours. Switch 2 games were not measured and are unchanged.
+
+### Switch 2: Buffer texture images remade every draw (Android)
+
+- **Symptom:** an Unreal Engine game drops to a few frames per second in a busy area while the GPU is not the limit; the replay thread spends most of each draw making images and memory.
+- **Cause:** `vka_tbuf.c` copies each buffer texture that a shader reads as an image into an image of its own, and kept at most 256, found by a walk over all of them. Unreal's vertex shaders read each mesh's data this way, and a frame that reads more than 256 dropped one image and made another on nearly every draw, sometimes the image an earlier draw of the same frame was bound to.
+- **Fix:** `vka_tbuf_index.h` keeps up to 4,096 images, found through a hash on address, element count, format and shape, packed so that GPU writes still mark the ones over their memory. From 256 images on, the ones not read for 300 frames go before a new one is made; past the limit (`DM_VK_TBUF_IMAGES`, live) the least recently read go. `t_android_tbuf_index` checks the lookup, the packing after drops, the idle and least-recent drops and the write marks. Found by Drik0 in [Asterwake PR #94](https://github.com/Link-248/asterwake/pull/94) (Orbitals' first area, 1-3 fps to about 17 on Cherry Native, which has the same file); written independently by Swap2-Native (d9df7fb, pull request #43, MIT) and taken from there for `s2/`. The images' memory comes from the shared blocks (`vka_imem_bind`) instead of one allocation each, or thousands of them would meet the device's limit.
+- **Found on:** not run on our phone; Orbitals is the game it was found on.

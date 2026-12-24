@@ -157,7 +157,7 @@ static int dm_fs_test_fail(const char *pt) {
     return 0;
 }
 static int in_txn_dir(const char *hp) { return save_txn_from_path(hp); }
-static int rm_tree(const char *p);
+static int rm_tree(const char *p), rm_guest_tree(const char *hp);
 // A leftover of an earlier transaction (.work, .new, .re) goes before its name is used again. One that cannot be deleted is renamed to <path>.stale-<n> instead: the
 // transaction needs the name, not the bytes, and a rename needs only the folder the save is in. Android: a save copied in over adb belongs to `shell`, and the app may
 // not delete the files in its folders; the version the first commit swapped out then stayed as .new, every later commit was refused, and the next start mounted the
@@ -795,7 +795,7 @@ HLE_FORCE("_ZN2nn2fs17MountCacheStorageEPKci", "fsp-srv; cache storage → host 
     char b[1100]; cache_dir(index, b, sizeof b); mkdir(b, 0755); return mount(name, b, 0);
 }
 HLE_FORCE("_ZN2nn2fs18DeleteCacheStorageEi", "fsp-srv; cache storage → deletes the host directory", Result, h_fs_DeleteCache, int index) {
-    char b[1100]; rm_tree(cache_dir(index, b, sizeof b)); return RES_OK;
+    PATH_LOCK(); char b[1100]; rm_guest_tree(cache_dir(index, b, sizeof b)); return RES_OK;   // a mounted storage keeps its folder
 }
 HLE_FORCE("_ZN2nn2fs17MountCacheStorageEPKc", "fsp-srv; cache storage 0 → host directory (SDK 11 one-argument form, Monster Hunter Rise)", Result, h_fs_MountCache0, const char *name) { return h_fs_MountCache(name, 0); }
 // Save data size (Monster Hunter Rise, SDK 11): the save directory has no size of its own, so it reports 256 MB of data and journal, more than a game asks for; extending succeeds without doing anything
@@ -1545,9 +1545,7 @@ static struct dirent *dir_next(DIR *d) {
     return e;
 }
 // Stops at the first child that fails and returns -1 with its errno (or the directory read's); rmdir only once every child is gone
-static int rm_tree(const char *p) {
-    struct stat st; if (lstat(p, &st)) return -1;
-    if (!S_ISDIR(st.st_mode)) { errno = ENOTDIR; return -1; }   // a symlink to a directory is not entered: opendir would follow it and empty its target
+static int empty_dir(const char *p) {   // the folder itself stays
     DIR *d = opendir(p); if (!d) return -1;
     struct dirent *e; char c[1024]; int rc = 0;
     while ((e = dir_next(d))) {
@@ -1555,24 +1553,35 @@ static int rm_tree(const char *p) {
         if ((rc = rm_entry(c))) break;   // keep the first failure, before readdir can clear errno
     }
     int err = errno; closedir(d);
-    if (rc || err) { errno = err; return -1; }
-    return rmdir(p);
+    errno = err; return rc || err ? -1 : 0;
 }
+static int rm_tree(const char *p) {
+    struct stat st; if (lstat(p, &st)) return -1;
+    if (!S_ISDIR(st.st_mode)) { errno = ENOTDIR; return -1; }   // a symlink to a directory is not entered: opendir would follow it and empty its target
+    return empty_dir(p) ? -1 : rmdir(p);
+}
+// The folder a mount stands on stays, whatever the game deletes ("save:/" and all in it). It was removed with its contents: for a save that is the work directory, so nothing could
+// be made in it any more and no Commit went through until the game was started again, and what was played since was lost (Peanuts Native 698948fd, GPL-3, by davdxpx)
+static int mount_root(const char *hp) {
+    for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].name[0] && !strcmp(g_mnt[i].dir, hp)) return 1;
+    return 0;
+}
+// 3DECKER-NX: a save's root emptied only in part taints its transaction, as a failed write does: the next Commit is refused and the work directory made again from the save
+// committed last, so half of a save never replaces a whole one
+static int empty_root(const char *hp) {
+    if (!empty_dir(hp)) return 0;
+    int e = errno ? errno : EIO, txn = in_txn_dir(hp);
+    LOG("[RED] fs: the root %s of a mount could not be emptied errno=%d: what is left in it stays%s", hp, e, txn >= 0 ? "; the next commit of this save is refused, the committed version is unchanged" : "");
+    if (txn >= 0) save_poison_txn(txn, e);
+    errno = e; return -1;
+}
+static int rm_guest_tree(const char *hp) { return mount_root(hp) ? empty_root(hp) : rm_tree(hp); }
 HLE_FORCE("_ZN2nn2fs26DeleteDirectoryRecursivelyEPKc", "fsp-srv → recursive delete (only inside writable mounts)", Result, h_fs_DeleteDirRec, const char *path) { dm_thread_service_request();
-    HP(path); RW(); return rm_tree(hp) ? err_res("rmtree", hp) : RES_OK;
+    HP(path); RW(); return rm_guest_tree(hp) ? err_res("rmtree", hp) : RES_OK;
 }
 // empty a directory and keep the directory itself (13 Sentinels)
 HLE_FORCE("_ZN2nn2fs25CleanDirectoryRecursivelyEPKc", "fsp-srv → recursively deletes the directory's contents and keeps the directory (only inside writable mounts)", Result, h_fs_CleanDirRec, const char *path) { dm_thread_service_request();
-    HP(path); RW();
-    DIR *d = opendir(hp); if (!d) return err_res("cleandir", hp);
-    struct dirent *e; char c[1024]; int rc = 0;
-    while ((e = dir_next(d))) {
-        snprintf(c, sizeof c, "%s/%s", hp, e->d_name);
-        if ((rc = rm_entry(c))) break;
-    }
-    int err = errno; closedir(d);
-    if (rc || err) { errno = err; return err_res("cleandir", hp); }
-    return RES_OK;
+    HP(path); RW(); return (mount_root(hp) ? empty_root(hp) : empty_dir(hp)) ? err_res("cleandir", hp) : RES_OK;
 }
 // file data cache (a global read cache in the fs process): the host reads through the page cache and leaves the buffer unused
 HLE_FORCE("_ZN2nn2fs25EnableGlobalFileDataCacheEPvm", "fsp-srv global read cache; unused by the host", void, h_fs_EnableGlobalCache, void *buf, size_t sz) { (void)buf; (void)sz; }
@@ -1584,7 +1593,14 @@ HLE_FORCE("_ZN2nn2fs30DisableIndividualFileDataCacheEPKc", "fsp-srv read cache f
 HLE_FORCE("_ZN2nn2fs26DisableGlobalFileDataCacheEv", "fsp-srv global read cache; unused by the host (DRAGON QUEST XI S's nninitStartup turns it off again after its start-up thread)", void, h_fs_DisableGlobalCache, void) {}
 // SDK 11 (Metroid Dread): delete an empty directory
 HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc", "fsp-srv → rmdir(2) (the directory must be empty)", Result, h_fs_DeleteDir, const char *path) { dm_thread_service_request();
-    HP(path); RW(); if (!rmdir(hp)) return RES_OK;
+    HP(path); RW();
+    if (mount_root(hp)) {   // stays (above): an empty one is as good as deleted
+        DIR *d = opendir(hp); if (!d) return err_res("rmdir", hp);
+        struct dirent *e; int n = 0; while (!n && (e = readdir(d))) n = strcmp(e->d_name, ".") && strcmp(e->d_name, "..");
+        closedir(d);
+        return n ? RES_DIR_NOT_EMPTY : RES_OK;
+    }
+    if (!rmdir(hp)) return RES_OK;
     // A directory that still holds entries is fs::ResultDirectoryNotEmpty on Horizon, not a generic failure (or PathAlreadyExists: POSIX lets rmdir report EEXIST for it):
     // a game that checks for it falls back to a recursive delete. After Lichii 37d0ad6018 ("fs: DeleteDirectory on a non-empty directory returned ResultUnknown")
     if (errno == ENOTEMPTY || errno == EEXIST) { if (g_flag.fs) LOG("fs rmdir %s: not empty", hp); return RES_DIR_NOT_EMPTY; }
@@ -1594,6 +1610,7 @@ static Result rename_entry(const char *from, const char *to) {
     HP(from); RW(); char hp2[1024];
     if (!host_path_ex(to, hp2, sizeof hp2, NULL, 1)) return err_res("rename path", to);
     if (!access(hp2, F_OK)) return RES_PATH_EXISTS;
+    if (mount_root(hp)) { errno = EBUSY; return err_res("rename a mount's root", hp); }
     if (rename(hp, hp2)) return err_res("rename", hp);
     if (dm_fs_test_fail("guestname") || set_guest_name(hp2, to)) { int e = errno ? errno : EIO;
         if (dm_fs_test_fail("renameback") || rename(hp2, hp)) {   // the rollback fails too: the file stays at the new path with wrong guest-name metadata; do not exit -- inside a transactional save, this transaction's commit is refused (committed version unchanged; recloning restores it)

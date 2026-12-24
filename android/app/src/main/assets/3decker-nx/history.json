@@ -2452,6 +2452,23 @@
    }
   },
   {
+   "id": "1.8.0-videos-vp9-memoria",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los videos dentro de los juegos aguantan mejor cuando falta memoria: si el teléfono no tiene espacio para una imagen, el juego sigue en vez de cerrarse. No se ha probado en un teléfono.",
+    "pt": "Os vídeos dentro dos jogos aguentam melhor quando falta memória: se o celular não tem espaço para uma imagem, o jogo continua em vez de fechar. Não foi testado em um celular.",
+    "en": "Videos inside games cope better when memory runs out: if the phone has no room for a picture, the game goes on instead of closing. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-version-sin-probar-boton",
    "version": "1.8.0",
    "date": "-",
@@ -2502,6 +2519,40 @@
     "es": "Los mensajes de la app dicen el lugar exacto de cada ajuste, por ejemplo «la página del juego › Gráficos › Driver de GPU», en lugar de «Ajustes del juego», que ya no existe con ese nombre. También dicen siempre «Falta preparar», nombran todas las consolas y explican que Preparar sigue con la pantalla apagada y cuando sales de la app. Todavía no se ha probado en un teléfono.",
     "pt": "As mensagens do app dizem o lugar exato de cada opção, por exemplo \"a página do jogo › Gráficos › Driver de GPU\", em vez de \"Configurações do jogo\", que já não existe com esse nome. Também dizem sempre \"Precisa preparar\", citam todos os consoles e explicam que Preparar continua com a tela apagada e quando você sai do app. Ainda não foi testado em um celular.",
     "en": "The app's messages name the exact place of each setting, for example \"the game's page › Graphics › GPU driver\", instead of \"Game settings\", a name that no longer exists. They also always say \"Build needed\", name every console, and explain that Prepare goes on with the screen off and when you leave the app. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.0-trails-bloques-blancos",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Trails in the Sky 1st Chapter ya no debería mostrar bloques blancos que parpadean en el suelo y las paredes en teléfonos con GPU Adreno 735 o 750 y driver Turnip. No se ha probado en un teléfono.",
+    "pt": "Trails in the Sky 1st Chapter não deve mais mostrar blocos brancos piscando no chão e nas paredes em celulares com GPU Adreno 735 ou 750 e driver Turnip. Não foi testado em um celular.",
+    "en": "Trails in the Sky 1st Chapter should no longer show white blocks flickering on the ground and walls on phones with an Adreno 735 or 750 GPU and a Turnip driver. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.0-texturas-de-datos-switch2",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2 hechos con Unreal Engine, como Orbitals, deberían ir más fluidos en escenas con muchos objetos: la app ya no prepara los mismos datos una y otra vez. No se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2 feitos com Unreal Engine, como Orbitals, devem ficar mais fluidos em cenas com muitos objetos: o app não prepara mais os mesmos dados repetidamente. Não foi testado em um celular.",
+    "en": "Switch 2 games made with Unreal Engine, such as Orbitals, should run more smoothly in scenes with many objects: the app no longer prepares the same data over and over. Not tested on a phone."
    },
    "area": "app"
   },
@@ -2668,6 +2719,23 @@
    "area": "app"
   },
   {
+   "id": "1.8.0-switch2-hilos-memoria",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos de Switch 2 que a veces se cerraban al arrancar o al cargar deberían hacerlo menos. No se ha probado en un teléfono.",
+    "pt": "Alguns jogos de Switch 2 que às vezes fechavam ao abrir ou carregar devem fazer isso menos. Não foi testado em um celular.",
+    "en": "Some Switch 2 games that sometimes closed while starting or loading should do so less. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-switch2-hilos-en-espera",
    "version": "1.8.0",
    "date": "-",
@@ -2737,6 +2805,23 @@
    "driver": "Turnip"
   },
   {
+   "id": "1.8.0-sonido-videos-he-aac",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "sonido",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El sonido de algunos vídeos de juegos ya no debería oírse cortado ni atrasarse, sobre todo en juegos de Switch 2. No se ha probado en un teléfono.",
+    "pt": "O som de alguns vídeos dos jogos não deve mais sair picotado nem atrasar, principalmente em jogos de Switch 2. Não foi testado em um celular.",
+    "en": "The sound of some game videos should no longer be choppy or fall behind, mainly in Switch 2 games. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-reporte-mas-simple",
    "version": "1.8.0",
    "date": "-",
@@ -2793,6 +2878,23 @@
     "en": "Prepare no longer leaves out the game's largest shaders; without them parts of the picture could be missing. We don't have the game, and it has not been tried on a phone."
    },
    "area": "juego"
+  },
+  {
+   "id": "1.8.0-progreso-preparar-graficos",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el teléfono se queda sin espacio o cierra el juego mientras guarda los gráficos preparados, el avance anterior se conserva y no hay que preparar todo otra vez. No se ha probado en un teléfono.",
+    "pt": "Se o celular ficar sem espaço ou fechar o jogo enquanto salva os gráficos preparados, o progresso anterior é mantido e não é preciso preparar tudo de novo. Não foi testado em um celular.",
+    "en": "If the phone runs out of space or closes the game while it saves the prepared graphics, the earlier progress is kept and nothing has to be prepared all over again. Not tested on a phone."
+   },
+   "area": "app"
   },
   {
    "id": "1.8.0-preparar-directo-sin-copias",
@@ -3091,6 +3193,23 @@
     "pt": "Um jogo novo não deve mais fechar nem travar ao começar: o jogo preparava duas coisas ao mesmo tempo que devem vir uma depois da outra. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
     "en": "A new game should no longer close or hang while it starts: the game prepared two things at once that must come one after the other. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
    }
+  },
+  {
+   "id": "1.8.0-ocarina-luces-escena-pesada",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En juegos de Switch 2 como Ocarina of Time y Donkey Kong Bananza, las escenas pesadas deberían dejar de mostrar cuadros sueltos con destellos blancos o la luz equivocada. No se ha probado en un teléfono.",
+    "pt": "Em jogos de Switch 2 como Ocarina of Time e Donkey Kong Bananza, as cenas pesadas não devem mais mostrar quadros soltos com clarões brancos ou a luz errada. Não foi testado em um celular.",
+    "en": "In Switch 2 games such as Ocarina of Time and Donkey Kong Bananza, heavy scenes should no longer show single frames with white flashes or the wrong light. Not tested on a phone."
+   },
+   "area": "app"
   },
   {
    "id": "1.8.0-novedades-de-tu-reporte",
@@ -3397,6 +3516,23 @@
    ]
   },
   {
+   "id": "1.8.0-guardado-borrar-y-seguir",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Tu partida se sigue guardando aunque el juego borre su carpeta de guardado para empezar de cero. Antes no se guardaba nada más hasta volver a abrir el juego. No se ha probado en un teléfono.",
+    "pt": "Seu progresso continua sendo salvo mesmo que o jogo apague a pasta de save para começar do zero. Antes, nada mais era salvo até abrir o jogo de novo. Não foi testado em um celular.",
+    "en": "Your progress keeps being saved even if the game deletes its save folder to start afresh. Before, nothing more was saved until you opened the game again. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-falta-la-actualizacion",
    "version": "1.8.0",
    "date": "-",
@@ -3455,6 +3591,23 @@
    ]
   },
   {
+   "id": "1.8.0-disgaea-4-sonido",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Disgaea 4 Complete+ ya no debería cerrarse al empezar el sonido. No se ha probado en un teléfono.",
+    "pt": "Disgaea 4 Complete+ não deve mais fechar quando o som começa. Não foi testado em um celular.",
+    "en": "Disgaea 4 Complete+ should no longer close when the sound starts. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-dark-souls-memoria",
    "version": "1.8.0",
    "date": "-",
@@ -3506,6 +3659,23 @@
     "es": "Las carpetas de cada consola están arriba, sobre sus juegos: en Todas las consolas, elige Game Boy, Nintendo DS, PlayStation u otra y toca la primera fila para agregar o quitar carpetas. Abajo, una sola fila reúne las carpetas de todas. Todavía no se ha probado en un teléfono.",
     "pt": "As pastas de cada console ficam em cima, sobre os jogos: em Todos os consoles, escolha Game Boy, Nintendo DS, PlayStation ou outro e toque na primeira linha para adicionar ou remover pastas. Embaixo, uma única linha reúne as pastas de todos. Ainda não foi testado em um celular.",
     "en": "Each console's folders are at the top, over its games: in All consoles, choose Game Boy, Nintendo DS, PlayStation or another and tap the first row to add or remove folders. At the bottom, one row holds the folders of every console. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.0-buscar-funcion-por-modulo",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos que buscan sus propias funciones al arrancar ahora las encuentran. No se ha probado en un teléfono.",
+    "pt": "Alguns jogos que procuram suas próprias funções ao abrir agora as encontram. Não foi testado em um celular.",
+    "en": "Some games that look up their own functions at start now find them. Not tested on a phone."
    },
    "area": "app"
   },

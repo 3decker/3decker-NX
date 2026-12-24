@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Algunos juegos que buscan sus propias funciones al arrancar ahora las encuentran. No se ha probado en un teléfono.
+pt	Alguns jogos que procuram suas próprias funções ao abrir agora as encontram. Não foi testado em um celular.
+en	Some games that look up their own functions at start now find them. Not tested on a phone.
+source	nxnative #3023 (MIT)

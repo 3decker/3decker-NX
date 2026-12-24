@@ -503,7 +503,7 @@ final class SaveStore {
         }
         if (!marker(b, 1).delete() && marker(b, 1).exists()) throw new IOException("cannot remove " + marker(b, 1));
         dirSync(b);
-        stage2(a, b);
+        stage2(a, b, true);
         if (!marker(b, 2).delete() && marker(b, 2).exists()) throw new IOException("cannot remove " + marker(b, 2));
     }
 
@@ -614,14 +614,15 @@ final class SaveStore {
         }
     }
 
-    private static void stage2(File a, File b) throws IOException {   // move a's files over b's
+    private static void stage2(File a, File b, boolean top) throws IOException {   // move a's files over b's
         String[] names = a.list();
         if (names == null) return;
         for (String n : names) {
+            if (top && n.equals(".dm-keep")) continue;   // the host's word that a, with no file of its own, is complete (plat_rename_swap): no part of the save
             File pa = new File(a, n), pb = new File(b, n);
             if (Files.isDirectory(pa.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                 if (!pb.isDirectory() && !pb.mkdir()) throw new IOException("cannot create " + pb);
-                stage2(pa, pb);
+                stage2(pa, pb, false);
                 pa.delete();
             } else if (!pa.renameTo(pb)) throw new IOException("cannot move " + pa + " to " + pb);
         }
