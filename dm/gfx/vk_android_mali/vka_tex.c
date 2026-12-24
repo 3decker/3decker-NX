@@ -576,6 +576,10 @@ static int vl_formats(VkFormat a, uint32_t w, uint32_t h, int img, VkFormat *out
     for (int i = 0; i < g_vl.count && n < max; i++) if (g_vl.pairs[i].a == (uint32_t)a && ((g_vl.pairs[i].w == w && g_vl.pairs[i].h == h) || (img && !g_vl.pairs[i].w && !g_vl.pairs[i].h))) { int dup = 0; for (int k = 0; k < n; k++) dup |= out[k] == (VkFormat)g_vl.pairs[i].b; if (!dup) out[n++] = (VkFormat)g_vl.pairs[i].b; }   // (vl_learn and vl_load keep at most VL_PER_IMAGE a format and size)
     return n;
 }
+// As the standard tree (d53232872, #347): a 3D texture's learned view formats hold for every size (w = h = 0, as image-intent pairs do). Luigi's Mansion 3 samples its
+// R32G32_UINT light volumes as R32G32_SFLOAT and makes them in a new size per room: a pair keyed by the size was learned again at each new size, and the image made before
+// it read as unbound for the draw that asked. DM_VK_VIEW_LEARN_3D=0: by the size, as before. Live: images made from now on
+static int vl_any_size(int target) { return target == NVN_TEXTURE_TARGET_3D && VKA_ENV("DM_VK_VIEW_LEARN_3D", 1); }
 static int vl_learn(VkFormat a, VkFormat b, uint32_t w, uint32_t h) {   // caller holds g_vlmu; 1 = new
     if (!VKA_ENV("DM_VK_VIEW_LEARN", 1) || !vl_pair_ok(a, b)) return 0;
     vl_load();
@@ -819,7 +823,7 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     VkFormat alt = f->kind == 0 && srgb_twin(f->vk) != f->vk ? srgb_twin(f->vk) :
                    f->kind == 0 && raw_unorm_twin(f->vk) != f->vk ? raw_unorm_twin(f->vk) : VK_FORMAT_UNDEFINED;
     im->fl = (vkfl){0};
-    if (ubwc && f->kind <= 2) { VkFormat x[VKFL_MAX]; pthread_mutex_lock(&g_vlmu); im->fl.nx = vl_formats(f->vk, im->w, im->h, ((d->flags & NVN_TEXTURE_FLAGS_IMAGE) != 0 || rt_storage), x, VL_PER_IMAGE); pthread_mutex_unlock(&g_vlmu); for (int k = 0; k < im->fl.nx; k++) im->fl.x[k] = (uint32_t)x[k]; }   // learned view formats
+    if (ubwc && f->kind <= 2) { VkFormat x[VKFL_MAX]; pthread_mutex_lock(&g_vlmu); im->fl.nx = vl_formats(f->vk, im->w, im->h, ((d->flags & NVN_TEXTURE_FLAGS_IMAGE) != 0 || rt_storage || vl_any_size(d->target)), x, VL_PER_IMAGE); pthread_mutex_unlock(&g_vlmu); for (int k = 0; k < im->fl.nx; k++) im->fl.x[k] = (uint32_t)x[k]; }   // learned view formats
     if (ubwc) im->fl.alt = (uint32_t)alt; else im->fl.any = f->kind <= 2;
     // PEANUTS: tbuf (see above). A buffer texture's integer format takes its float twin in the list, a float one its uint twin: the translator declares a fetched texture float
     // when it has no type answer, and KTGL takes the bits back with as_type<int> (nvn_mtl.m tbuf_view_format), so the view of the shader's class (class_twin) is there without waiting for the pair to be learned
@@ -3609,7 +3613,7 @@ static VkImageView image_view_locked(vka_img *im, VkFormat fmt, VkImageViewType 
     int listed = img_lists(im, fmt) || fmt == raw_unorm_twin(im->f.vk);
     if (!listed) {   // a format outside the image's format list (img_create): its own format instead; the pair is learned for the images made from now on (Learned view formats)
         int learned = 0;   // (only uncompressed colour formats of one texel size: vl_learn checks the pair)
-        if (im->f.kind <= 2 && !compressed(&im->f)) { pthread_mutex_lock(&g_vlmu); learned = vl_learn(im->f.vk, fmt, im->rsc ? (uint32_t)im->d.width : im->w, im->rsc ? (uint32_t)im->d.height : im->h); /* PEANUTS: by the texture's size for a scaled image (DM_RES_SCALE) */ pthread_mutex_unlock(&g_vlmu); }
+        if (im->f.kind <= 2 && !compressed(&im->f)) { pthread_mutex_lock(&g_vlmu); learned = vl_any_size(im->d.target) ? vl_learn(im->f.vk, fmt, 0, 0) : vl_learn(im->f.vk, fmt, im->rsc ? (uint32_t)im->d.width : im->w, im->rsc ? (uint32_t)im->d.height : im->h); /* PEANUTS: by the texture's size for a scaled image (DM_RES_SCALE); every size for a 3D one (vl_any_size) */ pthread_mutex_unlock(&g_vlmu); }
         if (learned)
             VLOG("image VkFormat %d (NVN %#x, %ux%u) asked for a view as VkFormat %d, which its format list does not have: viewed in its own format; learned (images of this format and size made from now on, and in the next runs, take it)", im->f.vk, im->d.format, im->w, im->h, fmt);
         else { static struct { VkFormat a, b; } seen[32]; static int ns; int k = 0;
@@ -4615,9 +4619,9 @@ void mtl_tex_write_region(const tex_t *t, unsigned level, unsigned layer0, const
     int nz = r->depth ? r->depth : 1;
     // The raw guest bytes are only the image's texels when no conversion lies between them (depth/stencil, video, a mapped format: the whole-image upload handles those),
     // and only valid Vulkan usage inside the image: otherwise the storage holds the write and the next prepare reads all of it
-    uint32_t lw = im->w >> level ? im->w >> level : 1, lh = im->h >> level ? im->h >> level : 1;
+    uint32_t lw = level < 32 && im->w >> level ? im->w >> level : 1, lh = level < 32 && im->h >> level ? im->h >> level : 1;   // (as the standard tree: no shift past 31 bits)
     // (an image from a finer texture level, a soft or sparse texture's: im->base, its levels are not the texture's; the whole re-upload maps them)
-    if (im->mali_bc_dec || f->kind >= 3 || im->m.z || im->is_video || im->par || im->base || im->rsc /* PEANUTS: a scaled image (DM_RES_SCALE): the region is the texture's pixels; the whole upload makes it 1x first */ || level >= im->levels || r->zoffset < 0 || nz < 0 || layer0 + (unsigned)r->zoffset + (unsigned)nz > im->layers ||
+    if (im->mali_bc_dec || f->kind >= 3 || im->m.z || im->is_video || im->par || im->base || im->rsc /* PEANUTS: a scaled image (DM_RES_SCALE): the region is the texture's pixels; the whole upload makes it 1x first */ || level >= im->levels || r->zoffset < 0 || nz < 0 || (uint64_t)layer0 + (unsigned)r->zoffset + (unsigned)nz > im->layers ||
         r->xoffset < 0 || r->yoffset < 0 || r->width <= 0 || r->height <= 0 ||
         (uint64_t)r->xoffset + (uint64_t)r->width > lw || (uint64_t)r->yoffset + (uint64_t)r->height > lh ||
         // a compressed copy (Vulkan): offsets on block corners, an extent of whole blocks or one reaching the level's edge
@@ -5191,9 +5195,10 @@ static int relist_takes(const vka_img *im, VkFormat v) {
     pthread_mutex_lock(&g_vlmu);
     int ok = vl_pair_ok(im->f.vk, v);
     if (ok) {
-        if (vl_learn(im->f.vk, v, im->w, im->h))
-            VLOG("image VkFormat %d (NVN %#x, %ux%u) asked for a sampled view as VkFormat %d, which its format list does not have: learned (images of this format and size made from now on, and in the next runs, take it); this image is remade with it", im->f.vk, im->d.format, im->w, im->h, v);
-        VkFormat x[VKFL_MAX]; int n = vl_formats(im->f.vk, im->w, im->h, (im->d.flags & NVN_TEXTURE_FLAGS_IMAGE) || (im->usage & VK_IMAGE_USAGE_STORAGE_BIT), x, VL_PER_IMAGE); ok = 0;
+        int any = vl_any_size(im->d.target);   // (#347: a 3D texture's pair for every size)
+        if (vl_learn(im->f.vk, v, any ? 0 : im->w, any ? 0 : im->h))
+            VLOG("image VkFormat %d (NVN %#x, %ux%u) asked for a sampled view as VkFormat %d, which its format list does not have: learned (images of this format and %s made from now on, and in the next runs, take it); this image is remade with it", im->f.vk, im->d.format, im->w, im->h, v, any ? "3D at any size" : "size");
+        VkFormat x[VKFL_MAX]; int n = vl_formats(im->f.vk, im->w, im->h, (im->d.flags & NVN_TEXTURE_FLAGS_IMAGE) || (im->usage & VK_IMAGE_USAGE_STORAGE_BIT) || any, x, VL_PER_IMAGE); ok = 0;
         for (int k = 0; k < n; k++) ok |= x[k] == v;
     }
     pthread_mutex_unlock(&g_vlmu);
@@ -7628,6 +7633,7 @@ void mtl_read_texels(const tex_t *t, unsigned level, unsigned layer0, const NVNc
     if (!bpb || r->width <= 0) return;
     int rh = r->height > 0 ? r->height : 1;
     size_t wb = (size_t)((r->width + bw - 1) / bw) * bpb, hb = (size_t)(rh + bh - 1) / bh, x0 = (size_t)(r->xoffset / bw) * bpb, y0 = (size_t)r->yoffset / bh;
+    if (level >= 32 || level >= t->d.levels) return;   // as the standard tree: a level past the texture's (or a shift past 31 bits) reads nothing
     uint32_t lw = t->d.width >> level ? t->d.width >> level : 1, lh = t->d.height >> level ? t->d.height >> level : 1, lz = is3d ? (t->d.depth >> level ? t->d.depth >> level : 1) : 1;
     size_t lp = (size_t)((lw + bw - 1) / bw) * bpb, lr = (lh + bh - 1) / bh;
     // The region in whole blocks must lie inside the level, its depth or the texture's layers (as WriteTexels); summed in 64 bits, so a huge size cannot wrap. Outside: zeros

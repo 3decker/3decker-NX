@@ -749,7 +749,11 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     for (int k = 0; k < 3 && vk.vkGetPhysicalDeviceImageFormatProperties(V.pd, f->vk, it, VK_IMAGE_TILING_OPTIMAL, u, fl, &ip); k++)
         u &= k == 0 ? ~(VkImageUsageFlags)VK_IMAGE_USAGE_STORAGE_BIT : ~(VkImageUsageFlags)(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT);
     im->usage = u; im->cflags = fl; im->nvf = (uint32_t)nfl; memcpy(im->vf, fls, sizeof im->vf);   // (fls: 2 + VKFL_MAX entries, as vf)
-    VkImageCreateInfo ci = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .pNext = nfl ? &fli : fcand ? (const void *)&ficc : NULL, .flags = fl, .imageType = it, .format = f->vk, .extent = {im->w, im->h, im->depth}, .mipLevels = im->levels,
+    // 3DECKER-NX: Turnip on the Adreno 740: a D16 array drawn into and sampled is made uncompressed as well (vka_fmtlist.h vkfl_turnip_depth_array). It has no format list
+    _Static_assert(VKFL_D16 == VK_FORMAT_D16_UNORM && VKFL_USAGE_SAMPLED == VK_IMAGE_USAGE_SAMPLED_BIT && VKFL_USAGE_DEPTH == VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, "vka_fmtlist.h depth arrays");
+    int d16u = V.comp_ctl && V.driver_id == VK_DRIVER_ID_MESA_TURNIP && vkfl_turnip_depth_array(V.props.deviceID, (uint32_t)f->vk, im->layers, (uint32_t)u);
+    if (d16u) { static _Atomic int once; if (!atomic_exchange(&once, 1)) VLOG("UBWC: a %ux%u D16 depth array of %u layers made uncompressed (Turnip, Adreno 740: sampled after depth writes)", im->w, im->h, im->layers); }
+    VkImageCreateInfo ci = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .pNext = nfl ? &fli : fcand ? (const void *)&ficc : d16u ? (const void *)&icc : NULL, .flags = fl, .imageType = it, .format = f->vk, .extent = {im->w, im->h, im->depth}, .mipLevels = im->levels,
         .arrayLayers = im->layers, .samples = (VkSampleCountFlagBits)im->samples, .tiling = VK_IMAGE_TILING_OPTIMAL, .usage = u, .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED};
     VkResult r = vk.vkCreateImage(V.dev, &ci, NULL, &im->img);
     if (r && fcand) { fcand = 0; fli.pNext = rawv && V.comp_ctl ? &icc : NULL; ci.pNext = nfl ? &fli : NULL; r = vk.vkCreateImage(V.dev, &ci, NULL, &im->img); }   // (uncompressed refused: no family, as before)

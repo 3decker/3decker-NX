@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	Juegos de Switch 2: una imagen que el juego vuelve a escribir entera ya no muestra el dibujo anterior, y con el driver de Qualcomm cada pasada recuerda qué tapa a qué. Todavía no se ha probado en un teléfono.
+pt	Jogos de Switch 2: uma imagem que o jogo volta a escrever inteira não mostra mais o desenho anterior, e com o driver da Qualcomm cada passada lembra o que cobre o quê. Ainda não foi testado em um telefone.
+en	Switch 2 games: a picture the game writes again in full no longer shows the earlier drawing, and with Qualcomm's driver each pass remembers what covers what. Not tried on a phone yet.
+source	ports of 779ac2645 and 95b0954c5 (DM_VK_DS_PASS) to s2

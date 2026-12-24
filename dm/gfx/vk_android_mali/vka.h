@@ -187,6 +187,7 @@ int vka_init(void);   // 1 = the device is up (idempotent, any thread); 0 = no V
 // The host's FPCR (0) on this thread (vka_fpenv.h): who names a thread the host made, logged the first few times one started with the game's FPCR (NULL: not logged);
 // returns the FPCR the thread had, which vka_fp_back puts back. vka_fp_guest: DM_VK_GUEST_FPCR=1 (diagnostic, restart), every FPCR left as inherited (vka_dev.c)
 uint64_t vka_fp_host(const char *who);
+void vka_signal_failed(uint64_t signal);   // a failed submission's timeline value could not be signalled in queue order: a GPU hang is declared (vka_dev.c)
 static inline void vka_fp_back(uint64_t was) { vka_fp_leave(was); }
 int vka_fp_guest(void);
 int vka_ok(void);
@@ -214,6 +215,7 @@ VkResult vka_host_signal(VkSemaphore s, uint64_t v);   // the host's own signal 
 
 // The fence ledger: fence n is "done" once the GPU passed it and its CPU-side effects (events, counters) have run
 uint64_t vka_fence_next(void);                      // reserve the next fence value (submit thread)
+uint64_t vka_exec_cur_fence(void);   // replay thread only: the fence of the submission being recorded (vka_exec.c, vka_retire.h)
 uint64_t vka_fence_last(void);                      // the last fence reserved (its submission may still be recording on another thread)
 uint64_t vka_fence_queued(void);                    // the last fence handed to the queue: the most a submission (the present's) may wait for without a wait-before-signal on its own queue
 // The replay (vka_exec.c), entered by the replay worker (vka_worker.c) or inline by the mtl_* calls of the submitting thread

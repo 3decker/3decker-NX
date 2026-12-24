@@ -99,7 +99,7 @@ void vka_guest_end_wsi(void) {
 enum { NFRAME = 3, MAXIMG = 8, PQ = 8, PRING = 512 };
 static ANativeWindow *g_win; static VkSurfaceKHR g_surf; static VkSwapchainKHR g_swap; static VkFormat g_swap_fmt; static VkExtent2D g_ext;
 static VkImage g_simg[MAXIMG]; static VkSemaphore g_sdone[MAXIMG]; static uint32_t g_nimg;
-static struct { VkCommandBuffer cb; VkFence fence; VkSemaphore acq; vka_img *held; int submitted; VkQueryPool sr_qp; int sr_has_ts; } g_fr[NFRAME];
+static struct { VkCommandBuffer cb; VkFence fence; VkSemaphore acq; vka_img *held; int submitted, stale_acq; VkQueryPool sr_qp; int sr_has_ts; } g_fr[NFRAME];
 static struct {
     PFN_vkCreateQueryPool q_create; PFN_vkDestroyQueryPool q_destroy;
     PFN_vkCmdResetQueryPool q_reset; PFN_vkCmdWriteTimestamp q_ts; PFN_vkGetQueryPoolResults q_res;
@@ -135,7 +135,7 @@ int nxhost_sr_stats(char *out, int cap) {
 static VkCommandPool g_ppool; static unsigned g_fi;
 static uint64_t g_refresh_ns, g_last_desired, g_drawable_ns;
 static uint64_t g_fg_acq_ns, g_fg_gpu_ns;   // PEANUTS(upstream-candidate): present-thread only: swapchain acquire and game GPU-fence waits over one game frame
-static int g_recreate;
+static int g_recreate, g_detached;   // g_detached: the old window's queue work could not be confirmed done, so nothing is presented until the next window
 static int g_acq_to;   // 3DECKER-NX: acquires that timed out in a row (vka_acqwait.h)
 static struct { uint64_t n; double t; } g_pres[PRING];
 static VkSurfaceTransformFlagBitsKHR g_pre = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;   // the swapchain's preTransform
@@ -911,9 +911,14 @@ static void ovl_draw(VkCommandBuffer cb, unsigned k, uint32_t idx) {
     if (atomic_load(&g_ostate) == 0) { atomic_store(&g_ostate, 1); VLOG("overlay: drawn by the present (DM_VK_OVERLAY=0: the launcher's views)"); }
 }
 
-static void swap_destroy(int surface_too) {
-    if (!V.dev) return;
-    vka_queue_idle();
+static int swap_destroy(int surface_too) {   // 0: the queue could not be confirmed idle, so nothing was destroyed
+    if (!V.dev) return 1;
+    if (!vka_queue_idle()) return 0;
+    for (unsigned k = 0; k < NFRAME; k++) if (g_fr[k].stale_acq) {   // a rejected present's acquire semaphore, now that the queue is idle
+        vk.vkDestroySemaphore(V.dev, g_fr[k].acq, NULL);
+        g_fr[k].acq = VK_NULL_HANDLE;
+        g_fr[k].stale_acq = 0;
+    }
     if (surface_too) for (unsigned k = 0; k < NFRAME; k++) fsr_free(k);   // the window is gone (the queue is idle); a new one makes them at its own size
     for (int i = 0; i < NFRAME; i++) if (g_fr[i].held) { vka_tex_drop_recorded(g_fr[i].held); g_fr[i].held = NULL; }
     for (uint32_t i = 0; i < g_nimg; i++) {
@@ -924,6 +929,7 @@ static void swap_destroy(int surface_too) {
     if (g_swap) vk.vkDestroySwapchainKHR(V.dev, g_swap, NULL);
     g_swap = VK_NULL_HANDLE;
     if (surface_too && g_surf) { vk.vkDestroySurfaceKHR(V.inst, g_surf, NULL); g_surf = VK_NULL_HANDLE; }
+    return 1;
 }
 static int swap_create(void) {
     VkSurfaceCapabilitiesKHR caps; VkResult r = vk.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(V.pd, g_surf, &caps);
@@ -984,7 +990,15 @@ static int swap_create(void) {
 static void window_take(void) {   // g_pmu held
     ANativeWindow *w = g_win_new; uint64_t gen = g_win_gen; g_win_new = NULL;
     pthread_mutex_unlock(&g_pmu);
-    swap_destroy(1);
+    if (!swap_destroy(1)) {
+        // From BananaNative 25fabf6861 (MIT): keep the old surface and its resources alive while the queue may still use them, and never present to a detached window
+        if (w) ANativeWindow_release(w);
+        g_detached = 1;
+        pthread_mutex_lock(&g_pmu);
+        g_win_ack = gen; pthread_cond_broadcast(&g_pcv);
+        return;
+    }
+    g_detached = 0;
     if (g_win) ANativeWindow_release(g_win);
     g_win = w; g_fps_set = 0;
     if (w && V.has_android_surface) {
@@ -1118,9 +1132,9 @@ static void picture_aspect(int *aw, int *ah) {
     uint64_t v = atomic_load_explicit(&wh, memory_order_relaxed); *aw = (int)(uint32_t)(v >> 32); *ah = (int)(uint32_t)v;
 }
 static int present_one(const pq_item *it) {
-    if (!g_surf || vka_hung()) return 0;
+    if (g_detached || !g_surf || vka_hung()) return 0;
     { static int rw = -1; int w = rot_wanted(); if (rw >= 0 && w != rw) { VLOG("DM_VK_PRETRANSFORM=%d: new swapchain", w); g_recreate = 1; } rw = w; }
-    if (!g_swap || g_recreate) { if (g_swap) { swap_destroy(0); } if (!swap_create()) return 0; }
+    if (!g_swap || g_recreate) { if (g_swap && !swap_destroy(0)) return 0; if (!swap_create()) return 0; }
     vka_img *im = it->src ? vka_tex_ref(it->src) : vka_tex_acquire(it->t.serial);
     if (!im && !it->src && it->pin) im = vka_tex_ref(it->pin);   // PEANUTS(upstream-candidate): it->pin (DM_VK_PRESENT_BY_STORAGE) only when the serial has no image here either
     g_pfmt = present_fmt(it, im); int ownfmt = im && g_pfmt != raw_unorm_twin(im->f.vk);   // a view in the window texture's format: sampled, never blitted (a blit reads the image's format)
@@ -1128,13 +1142,23 @@ static int present_one(const pq_item *it) {
     if (!g_fr[k].cb) {
         if (!g_ppool) { VkCommandPoolCreateInfo pi = {VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, .queueFamilyIndex = V.qf}; vk.vkCreateCommandPool(V.dev, &pi, NULL, &g_ppool); }
         VkCommandBufferAllocateInfo ai = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, .commandPool = g_ppool, .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY, .commandBufferCount = 1};
-        VkFenceCreateInfo fi = {VK_STRUCTURE_TYPE_FENCE_CREATE_INFO, .flags = VK_FENCE_CREATE_SIGNALED_BIT}; VkSemaphoreCreateInfo sci = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
-        vk.vkAllocateCommandBuffers(V.dev, &ai, &g_fr[k].cb); vk.vkCreateFence(V.dev, &fi, NULL, &g_fr[k].fence); vk.vkCreateSemaphore(V.dev, &sci, NULL, &g_fr[k].acq);
+        VkFenceCreateInfo fi = {VK_STRUCTURE_TYPE_FENCE_CREATE_INFO, .flags = VK_FENCE_CREATE_SIGNALED_BIT};
+        vk.vkAllocateCommandBuffers(V.dev, &ai, &g_fr[k].cb); vk.vkCreateFence(V.dev, &fi, NULL, &g_fr[k].fence);
         sr_q_init();
         if (g_sr_diag.q_create && V.props.limits.timestampComputeAndGraphics) {
             VkQueryPoolCreateInfo qpi = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = 2};
             g_sr_diag.q_create(V.dev, &qpi, NULL, &g_fr[k].sr_qp);
         }
+    }
+    if (!g_fr[k].acq) {   // first use, or a rejected present's semaphore retired by swap_destroy (from BananaNative 23e94a6508 (MIT))
+        VkSemaphoreCreateInfo sci = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO}; VkSemaphore acq;
+        VkResult created = vk.vkCreateSemaphore(V.dev, &sci, NULL, &acq);
+        if (created) {
+            if (created == VK_ERROR_DEVICE_LOST) vka_device_lost("creating the acquire semaphore");
+            VRED_ONCE("present acquire semaphore creation %d", created);
+            vka_tex_drop(im); return 0;
+        }
+        g_fr[k].acq = acq;
     }
     // The frame's last copy done, bounded: after a GPU hang (vka_dev.c) nothing more is presented
     VkResult rb_fw = VK_SUCCESS;   // PEANUTS: the wait's result is kept for the texture readback below (it was a variable of the loop)
@@ -1468,9 +1492,10 @@ static int present_one(const pq_item *it) {
         if (r == VK_ERROR_DEVICE_LOST) return 0;
         // The acquired image was not presented and nothing waited on the acquire semaphore: a new swapchain at the next present gives the image back, a new semaphore
         // replaces the signalled one
+        // (from BananaNative 25fabf6861 (MIT): the semaphore is destroyed only once the queue is confirmed idle; a failed teardown is retried before the next acquire)
+        g_fr[k].stale_acq = 1;
+        g_recreate = 1;
         swap_destroy(0);
-        VkSemaphoreCreateInfo sci = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
-        vk.vkDestroySemaphore(V.dev, g_fr[k].acq, NULL); vk.vkCreateSemaphore(V.dev, &sci, NULL, &g_fr[k].acq);
         return 0;
     }
     if (pr == VK_ERROR_OUT_OF_DATE_KHR) g_recreate = 1;

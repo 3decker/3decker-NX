@@ -608,6 +608,7 @@ int vka_tex_id_pending_rec(int id, uint8_t dim);
 int vka_tex_ahead(const int *ids, int n);
 void vka_tex_ahead_end(void);
 int vka_tex_id_storage_pending(int id);            // texture ID id's image exists without storage use and would be remade with it at its next storage binding (a draw ends its pass first)
+int vka_tex_id_size(int id, uint32_t *w, uint32_t *h);   // 3DECKER-NX: the texels of its (view's) first level as the game made it, not its image's; 0 = not registered
 int vka_tex_id_class(int id);                       // the numeric class of texture ID id's view format: 1 uint, 2 sint, 0 other
 int vka_tex_id_class_rec(int id);                   // the same, memoized for the recording thread (by the ID's registration version)
 VkSampler vka_samp_id_rec(int id);

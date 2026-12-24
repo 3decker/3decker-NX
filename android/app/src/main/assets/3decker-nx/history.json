@@ -2389,6 +2389,23 @@
    ]
   },
   {
+   "id": "1.8.0-switch2-videos-del-juego",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: los videos que el juego dibuja directo en la pantalla ya no se saltan, y un video que termina sin marcar su hora no detiene al siguiente. Todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: os vídeos que o jogo desenha direto na tela não são mais pulados, e um vídeo que termina sem marcar sua hora não para o seguinte. Ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: videos the game draws straight to the screen are no longer skipped, and a video that ends without its time no longer holds up the next one. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-switch2-preparar-trabajos",
    "version": "1.8.0",
    "date": "-",
@@ -2427,6 +2444,58 @@
    "reports": [
     476
    ]
+  },
+  {
+   "id": "1.8.0-switch2-imagenes-y-pasadas",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: una imagen que el juego vuelve a escribir entera ya no muestra el dibujo anterior, y con el driver de Qualcomm cada pasada recuerda qué tapa a qué. Todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: uma imagem que o jogo volta a escrever inteira não mostra mais o desenho anterior, e com o driver da Qualcomm cada passada lembra o que cobre o quê. Ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: a picture the game writes again in full no longer shows the earlier drawing, and with Qualcomm's driver each pass remembers what covers what. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.0-switch2-hilos-en-espera",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: despertar un hilo del juego cuesta lo mismo aunque haya muchos esperando. Todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: acordar uma thread do jogo custa o mesmo ainda que haja muitas esperando. Ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: waking one of the game's threads costs the same however many are waiting. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.0-switch1-turnip-avisos-y-sombras",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 1 con Turnip en Adreno 8xx: bajar las notificaciones o hacer una captura ya no interrumpe el trabajo de la GPU a medias, algo que podía cerrar el juego. Todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 1 com Turnip em Adreno 8xx: abrir as notificações ou fazer uma captura não interrompe mais o trabalho da GPU pela metade, algo que podia fechar o jogo. Ainda não foi testado em um telefone.",
+    "en": "Switch 1 games with Turnip on Adreno 8xx: pulling down the notifications or taking a screenshot no longer interrupts the GPU's work half way, which could close the game. Not tried on a phone yet."
+   },
+   "area": "app",
+   "driver": "Turnip"
   },
   {
    "id": "1.8.0-preparar-directo-sin-copias",
@@ -2554,6 +2623,81 @@
     "pt": "Às vezes fica em preto antes do título: se acontecer, feche o jogo e abra de novo. Ainda estamos procurando a causa.",
     "en": "Sometimes stays black before the title: if it happens, close the game and open it again. We are still looking for the cause."
    }
+  },
+  {
+   "id": "1.8.0-oot-cuadricula-blanca-de-verdad",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El arreglo de la cuadrícula de bloques blancos con Turnip en el Adreno 740 no llegaba a la GPU: ahora sí se le pide. Todavía no se ha probado en un teléfono.",
+    "pt": "A correção da grade de blocos brancos com Turnip no Adreno 740 não chegava à GPU: agora é pedida de verdade. Ainda não foi testado em um telefone.",
+    "en": "The fix for the grid of white blocks with Turnip on the Adreno 740 never reached the GPU: now it is really asked for. Not tried on a phone yet."
+   },
+   "driver": "Turnip"
+  },
+  {
+   "id": "1.8.0-mali-ventana-y-envios",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Más seguro en Mali al volver del inicio o girar el teléfono: si la GPU rechaza un trabajo, la app espera a que termine lo anterior antes de borrar la ventana vieja. Todavía no se ha probado en un teléfono con Mali.",
+    "pt": "Mais seguro em Mali ao voltar da tela inicial ou girar o telefone: se a GPU recusa um trabalho, o app espera terminar o anterior antes de apagar a janela antiga. Ainda não foi testado em um telefone com Mali.",
+    "en": "Safer on Mali when you come back from the home screen or turn the phone: if the GPU refuses a piece of work, the app waits for the earlier work before it removes the old window. Not tried on a Mali phone yet."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.0-mali-okami-geometria",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100276009872000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Unos dibujos que la GPU podía rechazar ahora llevan todos los datos que piden, también en Mali. Todavía no se ha probado en un teléfono con Mali.",
+    "pt": "Alguns desenhos que a GPU podia recusar agora levam todos os dados que pedem, também em Mali. Ainda não foi testado em um telefone com Mali.",
+    "en": "Some drawings the GPU could refuse now carry all the data they ask for, on Mali too. Not tried on a Mali phone yet."
+   },
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.0-mali-luigi-luz-salas",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100DCA0064A6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La luz de cada sala debería verse desde el primer momento en Mali: el juego la guarda en un tamaño distinto por sala y la app no la leía bien al entrar. Todavía no se ha probado en un teléfono con Mali.",
+    "pt": "A luz de cada sala deve aparecer desde o primeiro momento em Mali: o jogo a guarda em um tamanho diferente por sala e o app não a lia bem ao entrar. Ainda não foi testado em um telefone com Mali.",
+    "en": "Each room's light should show from the first moment on Mali: the game keeps it in a different size per room and the app did not read it right on the way in. Not tried on a Mali phone yet."
+   },
+   "driver": "Mali"
   },
   {
    "id": "1.8.0-juego-local-y-amigos-otras-formas",

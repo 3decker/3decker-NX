@@ -1,0 +1,9 @@
+games	0100276009872000
+kind	gráficos
+status	en prueba
+tier	todas
+driver	Mali
+es	Unos dibujos que la GPU podía rechazar ahora llevan todos los datos que piden, también en Mali. Todavía no se ha probado en un teléfono con Mali.
+pt	Alguns desenhos que a GPU podia recusar agora levam todos os dados que pedem, também em Mali. Ainda não foi testado em um telefone com Mali.
+en	Some drawings the GPU could refuse now carry all the data they ask for, on Mali too. Not tried on a Mali phone yet.
+source	port of 729a1227c to vk_android_mali (vka_spvpatch.c)

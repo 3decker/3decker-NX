@@ -11,6 +11,7 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[3]
 EXEC = REPO / 'dm/gfx/vk_android/vka_exec.c'
+EXECS = (EXEC, REPO / 'dm/gfx/vk_android_mali/vka_exec.c')
 CFLAGS = ['-std=gnu11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-parameter',
           '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread']
 
@@ -84,11 +85,13 @@ int main(void) {
 
 class FailedSubmission(unittest.TestCase):
     def test_signal_through_the_queue(self) -> None:
-        source = EXEC.read_text(encoding='utf-8')
-        body = source[source.index('static uint64_t sub_commit('):]
-        start = body.index('    if (r) {\n        static _Atomic int nred;')
-        end = body.index('    if (signal) vka_fence_post(signal, ops, n, post_run);', start)
-        build_and_run(self, FAIL_PRELUDE + body[start:end] + FAIL_MAIN)
+        for path in EXECS:
+            with self.subTest(tree=path.parent.name):
+                source = path.read_text(encoding='utf-8')
+                body = source[source.index('static uint64_t sub_commit('):]
+                start = body.index('    if (r) {\n        static _Atomic int nred;')
+                end = body.index('    if (signal) vka_fence_post(signal, ops, n, post_run);', start)
+                build_and_run(self, FAIL_PRELUDE + body[start:end] + FAIL_MAIN)
 
 
 class AnnouncedStores(unittest.TestCase):

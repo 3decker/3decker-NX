@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+driver	Mali
+es	Más seguro en Mali al volver del inicio o girar el teléfono: si la GPU rechaza un trabajo, la app espera a que termine lo anterior antes de borrar la ventana vieja. Todavía no se ha probado en un teléfono con Mali.
+pt	Mais seguro em Mali ao voltar da tela inicial ou girar o telefone: se a GPU recusa um trabalho, o app espera terminar o anterior antes de apagar a janela antiga. Ainda não foi testado em um telefone com Mali.
+en	Safer on Mali when you come back from the home screen or turn the phone: if the GPU refuses a piece of work, the app waits for the earlier work before it removes the old window. Not tried on a Mali phone yet.
+source	ports of 178595bf0, b478caf31 and c8fc91dd5 to vk_android_mali
