@@ -70,6 +70,7 @@ typedef struct {
     uint64_t block_min;    // LZ4B files of this size and more are read by blocks (0: none)
     pthread_mutex_t blk_lock; pthread_cond_t blk_cv; uint64_t blk_clock; nup_blk blk[NUP_BLKS];
     char what[160];        // "<file> package <selector>", for messages
+    uint64_t files_at, nfiles;   // the TOC's file records in the .nup (each holds its file's SHA-256), for the crash report's check (fs_reads.h); 0 for a plaintext NSP
 } nup_aux;
 
 static uint32_t nup_u32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
@@ -305,6 +306,7 @@ static romfs_img *nup_image_open(const char *spec, char *why, size_t wn) {
     { const char *mb = getenv("DM_NUP_CACHE_MB"); aux->budget = (uint64_t)(mb && *mb ? atoll(mb) : 128) << 20; }
     { const char *mb = getenv("DM_NUP_DISK_MB"); aux->disk_min = (uint64_t)((mb && *mb ? strtod(mb, NULL) : 64) * 1048576.0); }   // (a fraction of a MiB: the unit test)
     { const char *kb = getenv("DM_NUP_BLOCK_KB"); aux->block_min = (uint64_t)(kb && *kb ? atoll(kb) : 1024) << 10; }
+    if (!nsp) { aux->files_at = toc_off + o_file; aux->nfiles = nf; }
     { const char *b = strrchr(file, '/'); snprintf(aux->what, sizeof aux->what, "%s package %s", b ? b + 1 : file, sel[0] ? sel : "(newest)"); }
     m->aux = aux; m->aux_free = nup_aux_free;
     { char *np = (char *)m->names; uint64_t at = 0, k = 1, zi = 0, qh = 0, qt = 0;

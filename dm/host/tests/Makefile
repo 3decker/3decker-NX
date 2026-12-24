@@ -273,6 +273,12 @@ $(B)/t_nup_lz4b: t_nup_lz4b.c ../nup_image.h ../nsp_toc.h ../romfs_image.h ../..
 .PHONY: nup-lz4b
 nup-lz4b: $(B)/t_nup_lz4b
 	$(B)/t_nup_lz4b
+# 3DECKER-NX: the crash report's check of the game files read last (fs_reads.h). No guest and no POSIX: any host
+$(B)/t_fs_reads: t_fs_reads.c ../fs_reads.h ../../peanuts/import/nx_crypto.c | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -I.. -o $@ t_fs_reads.c ../../peanuts/import/nx_crypto.c -lpthread
+.PHONY: fs-reads
+fs-reads: $(B)/t_fs_reads
+	$(B)/t_fs_reads
 
 # PEANUTS: offline web pages, a package's html/ folder (web_pages.h, nup_image.h "<selector>/html"; hle_web_session.c)
 $(B)/t_web: t_web.c ../web_pages.h ../nup_image.h ../nsp_toc.h ../romfs_image.h ../../peanuts/import/nx_crypto.c $(B)/zstddec.o | $(B)

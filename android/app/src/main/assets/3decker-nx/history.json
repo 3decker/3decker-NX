@@ -2618,6 +2618,26 @@
    "area": "app"
   },
   {
+   "id": "1.7.2-app-archivo-danado",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se cierra y uno de los últimos archivos que leyó se dañó en el teléfono después de importarlo, el aviso lo dice y pide importar el juego otra vez. El registro también anota si esos archivos estaban bien.",
+    "pt": "Se um jogo fecha e um dos últimos arquivos que ele leu foi danificado no celular depois da importação, o aviso diz isso e pede para importar o jogo de novo. O log também registra se esses arquivos estavam bem.",
+    "en": "When a game closes and one of the last files it read was damaged on the phone after it was imported, the message says so and asks to import the game again. The log also records whether those files were whole."
+   },
+   "area": "app",
+   "reports": [
+    585
+   ]
+  },
+  {
    "id": "1.7.2-app-arcade-mario-kart",
    "version": "1.7.2",
    "date": "-",

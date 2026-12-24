@@ -439,6 +439,7 @@ class ErrorCatalogue(unittest.TestCase):
             'crash-storage': 'crash sig=7 fault=adrerr access=read pc=game:main lr=game:main addr=wild ready=pass',
             'crash-abort': 'crash sig=6 fault=- access=- pc=system:abort lr=system:abort addr=wild ready=pass',
             'crash-a32-heap-short': 'crash sig=11 fault=maperr access=write pc=wild lr=wild addr=null heap32=1536 ready=pass',
+            'crash-file-damaged': 'crash sig=11 fault=maperr access=write pc=game:sdk lr=game:main addr=wild files=damaged ready=pass',
             'crash-game-jump': 'crash sig=11 fault=maperr access=read pc=zero lr=game:main addr=null ready=pass',
             'crash-game-null': 'crash sig=11 fault=maperr access=read pc=game:sdk lr=game:main addr=null ready=pass',
             'crash-game-unmapped': 'crash sig=11 fault=maperr access=write pc=game:main lr=game:main addr=guest-unmapped ready=pass',
