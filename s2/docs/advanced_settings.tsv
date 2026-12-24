@@ -580,6 +580,7 @@ DM_VK_DS_FIRST_HERE	developer	Graphics			text			both
 DM_VK_DS_PASS	developer	Diagnostics			text		1 with Qualcomm's driver, 0 with others	both							
 DM_VK_DYN_FILTER	developer	Diagnostics			text			both							
 DM_VK_EAGER_TEX	developer	Diagnostics			text			both							
+DM_VK_EARLY_Z	developer	Diagnostics			text			both							
 DM_VK_EDGE_LATE_SKIP	developer	Graphics			text			both							
 DM_VK_ENC	developer	Graphics			text			both							
 DM_VK_ENC_BATCH	developer	Graphics			text			both							
@@ -928,6 +929,7 @@ DM_VK_REPLAY_NICE	developer	Graphics			text			both
 DM_VK_RESOLVE_FIT	advanced	Graphics	Fit MSAA resolves	Menus or scenes appear garbled when resolving into a smaller image.	choice	Off=0;On=1	On	both							live
 DM_VK_REUP_LOG	developer	Diagnostics			text			both							
 DM_VK_ROWS	developer	Graphics			text			both							
+DM_VK_RO_BUFFERS	developer	Diagnostics			text			both							
 DM_VK_RP_AREA	developer	Graphics			text			both							
 DM_VK_RP_SHARED	developer	Graphics			text			both							
 DM_VK_RT_LOG	developer	Diagnostics			text			both							

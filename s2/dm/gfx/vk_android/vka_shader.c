@@ -148,6 +148,33 @@ static void merge_ifs(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     if (atomic_fetch_add(&c, 1) < 4) VLOG("pixel shader %016llx: %d of %d plain ifs merged into the one before (DM_VK_MERGE_IFS=0: off)", (unsigned long long)key, gone, ifs);
     free(*w); *w = o; *nb = n * 4;
 }
+// DM_VK_EARLY_Z (restart; default 0, a mask; PRAGMATA on Turnip): pixel shaders that store to memory with EarlyFragmentTests, else Turnip shades their hidden fragments in full (vka_spv_early_z).
+// 1 = those whose control section asks for it, which the library does not record (vka_early_z.inc): the materials drawn as tiles against a depth buffer of material numbers. 2 = the others without
+// discards too, the geometry pass's materials: the picture is the same, but hidden fragments no longer ask for texture pages or append to the game's lists (vka_early_make below, with a twin
+// for pipelines whose tests must stay late). DM_VK_RO_BUFFERS (restart; default 0, a mask; PRAGMATA on Turnip): the storage buffers a shader only reads marked as such, so reads go through the
+// texture cache (vka_spv_ro_buffers): 1 = pixel shaders, 2 = compute shaders. None has run on a phone
+#include "vka_early_z.inc"
+static int early_z_mode(void) { static int on = -1; if (on < 0) on = PIXEL_SHUFFLES ? VKA_ENV("DM_VK_EARLY_Z", 0) : 0; return on; }
+static int early_z_listed(uint64_t key) {
+    size_t a = 0, b = sizeof EARLY_Z_KEYS / sizeof *EARLY_Z_KEYS;
+    while (a < b) { size_t c = (a + b) / 2; if (EARLY_Z_KEYS[c] < key) a = c + 1; else b = c; }
+    return a < sizeof EARLY_Z_KEYS / sizeof *EARLY_Z_KEYS && EARLY_Z_KEYS[a] == key;
+}
+static void early_z(uint64_t key, int stage, uint32_t **w, size_t *nb) {
+    if (stage != DMSH_VK_STAGE_FS || !(early_z_mode() & 1) || !early_z_listed(key)) return;
+    size_t n = 0; int kind = 0; char e[256] = ""; uint32_t *o = vka_spv_early_z(*w, *nb / 4, 1, DMSH_VK_SPEC_ALPHA_FUNC, &n, &kind, e, sizeof e);
+    static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: no early depth test: %s", (unsigned long long)key, e); return; }
+    if (atomic_fetch_add(&c, 1) < 8) VLOG("pixel shader %016llx: early depth test, as its control section asks (DM_VK_EARLY_Z)", (unsigned long long)key);
+    free(*w); *w = o; *nb = n * 4;
+}
+static void ro_buffers(uint64_t key, int stage, uint32_t **w, size_t *nb) {
+    static int on = -1; if (on < 0) on = PIXEL_SHUFFLES ? VKA_ENV("DM_VK_RO_BUFFERS", 0) : 0;
+    if (!(on & (stage == DMSH_VK_STAGE_FS ? 1 : stage == DMSH_VK_STAGE_CS ? 2 : 0))) return;
+    size_t n = 0; int k = 0; char e[256] = ""; uint32_t *o = vka_spv_ro_buffers(*w, *nb / 4, &n, &k, e, sizeof e);
+    static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("shader %016llx: its read-only buffers are not marked: %s", (unsigned long long)key, e); return; }
+    if (atomic_fetch_add(&c, 1) < 8) VLOG("shader %016llx: %d buffers it only reads marked read-only (DM_VK_RO_BUFFERS)", (unsigned long long)key, k);
+    free(*w); *w = o; *nb = n * 4;
+}
 // DM_VK_ONE_LANE_BASE (restart; default 1): 1 = a one-lane compute shader takes the base module, and single_lane leaves a module that addresses whole subgroups as built;
 // 0 = neither (the shuffle module is rewritten like any other)
 static _Atomic int g_one_lane_base = -1;
@@ -434,6 +461,24 @@ static VkResult VKAPI_CALL csm_pfb_(VkDevice d, const VkShaderModuleCreateInfo *
              (unsigned long long)nm, (unsigned long long)atomic_load(&g_pfb_sites), (unsigned long long)atomic_load(&g_pfb_early), (unsigned long long)atomic_load(&g_pfb_blind));
     return r;
 }
+// DM_VK_EARLY_Z=2: a module that stores and may be tested early, with its late twin for alpha to coverage or the alpha test on (vka_shader_pfb_pick)
+static VkResult vka_early_make(VkDevice d, const VkShaderModuleCreateInfo *ci, const VkAllocationCallbacks *a, VkShaderModule *m) {
+    size_t on = 0; int kind = 0; char err[200] = "";
+    uint32_t *o = (early_z_mode() & 2) && ci && ci->pCode && ci->codeSize >= 20 ? vka_spv_early_z(ci->pCode, ci->codeSize / 4, 0, DMSH_VK_SPEC_ALPHA_FUNC, &on, &kind, err, sizeof err) : NULL;
+    if (!o) return csm_pfb_(d, ci, a, m);
+    VkShaderModuleCreateInfo c2 = *ci; c2.codeSize = on * 4; c2.pCode = o;
+    VkShaderModule early = VK_NULL_HANDLE, late = VK_NULL_HANDLE; VkResult r = csm_pfb_(d, ci, a, &late), re = r ? r : csm_pfb_(d, &c2, a, &early);
+    free(o);
+    if (r) return r;
+    if (re) { *m = late; return VK_SUCCESS; }
+    pthread_mutex_lock(&g_twmu);
+    if (g_ntw == g_twcap) { size_t nc = g_twcap ? 2 * g_twcap : 256; pfb_twin *n = realloc(g_tw, nc * sizeof *n); if (n) { g_tw = n; g_twcap = nc; } }
+    int kept = g_ntw < g_twcap; if (kept) g_tw[g_ntw++] = (pfb_twin){early, late, kind};
+    pthread_mutex_unlock(&g_twmu);
+    if (!kept) { g_dsm_next(d, early, a); *m = late; return VK_SUCCESS; }
+    static _Atomic int c; if (!atomic_fetch_add(&c, 1)) VLOG("pixel shaders that store to memory and have no discard: early depth tests (DM_VK_EARLY_Z)");
+    *m = early; return VK_SUCCESS;
+}
 // ---------- Raw global memory loads (DM_VK_RAWLOAD, vka_spv_rawload): the 16-byte raw loads of a module read through the pool table entry kept last ----------
 // Off by default; DM_VK_RAWLOAD=1 rewrites every module that has a wide raw load helper so its calls read through the entry the helper chose last (the same words, the
 // helper's own lookup only when the address leaves it: docs/reference/shaders.md, Raw global memory loads one block each on Turnip); 9 is a diagnostic with a wrong
@@ -442,15 +487,15 @@ static VkResult VKAPI_CALL csm_pfb_(VkDevice d, const VkShaderModuleCreateInfo *
 static _Atomic uint64_t g_rl_mods, g_rl_calls, g_rl_refused;
 static VkResult VKAPI_CALL csm_rl(VkDevice d, const VkShaderModuleCreateInfo *ci, const VkAllocationCallbacks *a, VkShaderModule *m) {
     int mode = VKA_ENV("DM_VK_RAWLOAD", 0);
-    if (!mode || !ci || !ci->pCode || ci->codeSize < 20) return csm_pfb_(d, ci, a, m);
+    if (!mode || !ci || !ci->pCode || ci->codeSize < 20) return vka_early_make(d, ci, a, m);
     size_t on = 0; int calls = 0; char err[200] = "";
     uint32_t *o = vka_spv_rawload(ci->pCode, ci->codeSize / 4, mode, &on, &calls, err, sizeof err);
     if (!o) {
         if (err[0] && atomic_fetch_add(&g_rl_refused, 1) < 8) VRED("raw loads: a module's wide raw load helper not rewritten (%s): used as it is (DM_VK_RAWLOAD=%d)", err, mode);
-        return csm_pfb_(d, ci, a, m);
+        return vka_early_make(d, ci, a, m);
     }
     VkShaderModuleCreateInfo c2 = *ci; c2.codeSize = on * 4; c2.pCode = o;
-    VkResult r = csm_pfb_(d, &c2, a, m);
+    VkResult r = vka_early_make(d, &c2, a, m);
     free(o);
     if (r) return r;
     uint64_t nm = atomic_fetch_add(&g_rl_mods, 1) + 1, nc = atomic_fetch_add(&g_rl_calls, (uint64_t)calls) + (uint64_t)calls;
@@ -614,7 +659,7 @@ static void held(const vka_shader *s, const char *what) {
 // (half_bcast; sub_words), a geometry shader's empty runs filled (gs_fill)
 static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb) {
     if (e->flags & DMSH_VK_F_SUBGROUP) sub_words(key, e->stage, e->stage, w, nb);
-    vka_shader_gs_fill(key, e->stage, w, nb); merge_ifs(key, e->stage, w, nb);
+    vka_shader_gs_fill(key, e->stage, w, nb); merge_ifs(key, e->stage, w, nb); early_z(key, e->stage, w, nb); ro_buffers(key, e->stage, w, nb);
 }
 // Profile fs_nan_zero: pixel shaders whose float colour outputs are written as 0 where they are NaN or infinite (vka_spv_fout_finite), on every driver. For a shader that
 // divides by a sum that can be 0 and blends the result with alpha 0: Ocarina of Time's ground mist, whose NaN colour Adreno keeps and the later passes spread into a white
