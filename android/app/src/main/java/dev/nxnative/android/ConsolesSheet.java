@@ -43,6 +43,7 @@ final class ConsolesSheet {
             GREEN = 0xFF5AD18A, AMBER = 0xFFF2B54A, GREY = 0xFFA9B3C7, CORAL = 0xFFFF7A6E;
     private static final int UNKNOWN = -1;
     private static final long DOUBLE_TAP_MS = 350;
+    private static final int PINNED_MIN_DP = 520;
 
     private enum State { READY, ONE_STEP, NO_GAMES, UNKNOWN }
 
@@ -86,6 +87,8 @@ final class ConsolesSheet {
         Console switch1, switch2, gc, wiiu, n3ds, gba, nds, n64, all;
         int selected;
         LinearLayout continueRow, panel, buttons;
+        ScrollView scroll;
+        boolean pinned;   // the panel is under the scroll, not in it
         TextView continueLabel, continueName, panelTitle;
         Last last;
         long lastTap;
@@ -157,7 +160,7 @@ final class ConsolesSheet {
             root.addView(head, headL);
 
             // the rest scrolls: a phone held sideways is short
-            ScrollView scroll = new ScrollView(c);
+            scroll = new ScrollView(c);
             scroll.setFillViewport(false);
             scroll.setClipToPadding(false);
             LinearLayout body = new LinearLayout(c);
@@ -166,11 +169,20 @@ final class ConsolesSheet {
             scroll.addView(body);
             LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             sl.topMargin = dp(c, 10);
+            sl.weight = 1;   // too tall for the screen: only the cards give way
             root.addView(scroll, sl);
 
             body.addView(continueRow(c), gap(c, 4));
             body.addView(grid(c), gap(c, 14));
-            body.addView(panel(c), gap(c, 14));
+            // 3DECKER-NX: the chosen card's buttons stay in sight under the cards: at the end of the scroll a tap on a card seemed to do nothing on a phone's screen.
+            // Too short for both (held sideways): they scroll with the cards, and a tap brings them into view (select)
+            pinned = c.getResources().getConfiguration().screenHeightDp >= PINNED_MIN_DP;
+            if (pinned) {
+                LinearLayout.LayoutParams pl = gap(c, 4);
+                pl.bottomMargin = dp(c, 12);
+                root.addView(panel(c), pl);
+                body.setPadding(0, dp(c, 4), 0, dp(c, 10));
+            } else body.addView(panel(c), gap(c, 14));
 
             d.setContentView(root);
             d.setCanceledOnTouchOutside(true);
@@ -404,6 +416,7 @@ final class ConsolesSheet {
             if (k.add != null) addButton("Add games", false, () -> { d.dismiss(); k.add.run(); });   // none where adding games is the emulator's own list (the same as Open)
             if (k.settings != null) addButton(k.settingsWord, false, () -> { d.dismiss(); k.settings.run(); });
             if (fromTap) k.card.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+            if (fromTap && !pinned) scroll.post(() -> scroll.smoothScrollTo(0, panel.getBottom()));
         }
 
         private void addButton(String word, boolean primary, Runnable r) {

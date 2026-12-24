@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.7.2",
+   "date": "-"
+  },
+  {
    "version": "1.7.1",
    "date": "2026-12-23"
   },
@@ -2280,6 +2284,43 @@
   }
  },
  "entries": [
+  {
+   "id": "1.7.2-app-driver-otra-adreno",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La lista de drivers avisa cuando uno es para otra familia de Adreno, por ejemplo uno de Adreno 7xx en un teléfono con Adreno 6xx. Puedes usarlo igual.",
+    "pt": "A lista de drivers avisa quando um é para outra família de Adreno, por exemplo um de Adreno 7xx em um celular com Adreno 6xx. Você ainda pode usá-lo.",
+    "en": "The driver lists say when one is for another Adreno family, for example an Adreno 7xx one on an Adreno 6xx phone. You can still use it."
+   },
+   "area": "app",
+   "reports": [
+    539
+   ]
+  },
+  {
+   "id": "1.7.2-app-consolas-abrir-visible",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Consolas, el botón Abrir queda siempre a la vista al elegir una consola. Antes, en la pantalla de un teléfono, quedaba más abajo y parecía que el toque no hacía nada.",
+    "pt": "Em Consoles, o botão Abrir fica sempre à vista ao escolher um console. Antes, na tela de um celular, ele ficava mais abaixo e parecia que o toque não fazia nada.",
+    "en": "In Consoles, the Open button stays in sight when you choose a console. Before, on a phone screen, it was further down and the tap seemed to do nothing."
+   },
+   "area": "app"
+  },
   {
    "id": "1.7.1-zelda-skyward-duo",
    "version": "1.7.1",

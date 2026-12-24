@@ -55,5 +55,13 @@ final class DriverGpu {
     /** After an install that was not picked for this reason */
     static String notPicked(String driver, String madeFor) { return "Installed " + driver + ", but not picked: it is made for " + madeFor + " GPUs."; }
 
+    /** The driver lists' line for one whose name says another Adreno family (report #539: an "Adreno 740 a7xx" Turnip on an Adreno 619): it may still run, so it is only
+     *  said, never refused. Null when it fits, names no family, or the phone's is unknown */
+    static String familyLine(String name, String version, String gpu) {
+        java.util.TreeSet<String> f = dev.peanuts.ui.DriverMatch.families(name + " " + version);
+        if (!ADRENO.equals(maker(gpu)) || !dev.peanuts.ui.DriverMatch.otherGpu(f, dev.peanuts.ui.DriverMatch.family(gpu)) || f.contains(dev.peanuts.ui.DriverMatch.MALI)) return null;
+        return "Made for " + "Adreno " + String.join("/", f) + ", this phone has " + gpu + ": it can crash or look wrong. Pick one for your GPU.";
+    }
+
     private static String low(String s) { return s == null ? "" : s.toLowerCase(Locale.ROOT); }
 }

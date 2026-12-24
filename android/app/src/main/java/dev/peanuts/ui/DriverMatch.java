@@ -12,10 +12,10 @@ import java.util.regex.Pattern;
  * family of its own beside files that name one is the general build. PanVK packages are labelled for Mali and Immortalis.
  * No Android classes, so it runs on the JVM.
  */
-final class DriverMatch {
+public final class DriverMatch {
     private DriverMatch() {}
 
-    static final String MALI = "mali";
+    public static final String MALI = "mali";
     private static final Pattern ARM_GPU = Pattern.compile("(?i)\\b(?:mali|immortalis)\\b");
     private static final Pattern FAMILY = Pattern.compile("(?i)(?<![0-9a-z])(?:adreno[ _-]?)?a?([678])xx(?![0-9a-z])");   // a8xx, 7XX, Adreno 8xx
     // a model needs its "A" or "Adreno": a bare 840 is as often Qualcomm's driver version
@@ -26,7 +26,7 @@ final class DriverMatch {
     private static final Pattern NOTES = Pattern.compile("(?i)\\b(?:for|unified:?)\\s+((?:adreno\\s+)?a?[678]xx(?:\\s*(?:,|/|and|or)\\s*(?:adreno\\s+)?a?[678]xx)*)");
 
     /** The families a name says ("a8xx", "Adreno 740", "Gen8", "8gen2", "8 Elite"); empty when it names none. A version number alone ("v840") is no GPU */
-    static TreeSet<String> families(String name) {
+    public static TreeSet<String> families(String name) {
         TreeSet<String> out = new TreeSet<>();
         if (name == null) return out;
         String s = name.replaceAll("(?i)(?<![0-9a-z])v\\d[\\d.]*", " ").replaceAll("(?i)(?:driver|qualcomm)[ _-]?\\d[\\d.]*", " ");   // driver versions: v840, Qualcomm_840
@@ -62,7 +62,7 @@ final class DriverMatch {
     }
 
     /** This phone's GPU family, or null if unknown */
-    static String family(String gpuName) {
+    public static String family(String gpuName) {
         if (gpuName == null) return null;
         if (ARM_GPU.matcher(gpuName).find()) return MALI;
         Matcher m = Pattern.compile("(?i)adreno\\D*([678])\\d\\d").matcher(gpuName);
@@ -79,5 +79,5 @@ final class DriverMatch {
     }
 
     /** Whether a file claims families and this phone's is not one of them */
-    static boolean otherGpu(TreeSet<String> families, String phone) { return phone != null && !families.isEmpty() && !families.contains(phone.toLowerCase(Locale.ROOT)); }
+    public static boolean otherGpu(TreeSet<String> families, String phone) { return phone != null && !families.isEmpty() && !families.contains(phone.toLowerCase(Locale.ROOT)); }
 }

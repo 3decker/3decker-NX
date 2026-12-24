@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	539
+es	La lista de drivers avisa cuando uno es para otra familia de Adreno, por ejemplo uno de Adreno 7xx en un teléfono con Adreno 6xx. Puedes usarlo igual.
+pt	A lista de drivers avisa quando um é para outra família de Adreno, por exemplo um de Adreno 7xx em um celular com Adreno 6xx. Você ainda pode usá-lo.
+en	The driver lists say when one is for another Adreno family, for example an Adreno 7xx one on an Adreno 6xx phone. You can still use it.
+source	DriverGpu.familyLine, DriverMatch.families

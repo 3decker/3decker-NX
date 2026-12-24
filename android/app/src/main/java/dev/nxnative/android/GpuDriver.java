@@ -177,7 +177,8 @@ public final class GpuDriver {
         String other = otherGpu(c, i);
         if (other != null) return DriverGpu.line(other, gpu(c));   // 3DECKER-NX: a Turnip on a Mali phone, a PanVK on an Adreno one
         KnownDrivers.Bad b = problem(c, i);
-        return b == null ? null : KnownDrivers.pickerText(b);
+        if (b == null) return i == null ? null : DriverGpu.familyLine(i.name, i.version, gpu(c));   // 3DECKER-NX: a driver for another Adreno family (#539)
+        return KnownDrivers.pickerText(b);
     }
     // PEANUTS end
 

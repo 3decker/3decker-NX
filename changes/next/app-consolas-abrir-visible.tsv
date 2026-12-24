@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	En Consolas, el botón Abrir queda siempre a la vista al elegir una consola. Antes, en la pantalla de un teléfono, quedaba más abajo y parecía que el toque no hacía nada.
+pt	Em Consoles, o botão Abrir fica sempre à vista ao escolher um console. Antes, na tela de um celular, ele ficava mais abaixo e parecia que o toque não fazia nada.
+en	In Consoles, the Open button stays in sight when you choose a console. Before, on a phone screen, it was further down and the tap seemed to do nothing.
+source	ConsolesSheet: the panel is pinned under the scroll

@@ -27,7 +27,7 @@ class Usability(unittest.TestCase):
             self.assertEqual(r.stdout.strip(), 'ok')
 
     def test_driver_for_another_gpu(self):
-        self.run_jvm('DriverGpuJvmTest', 'DriverGpu')
+        self.run_jvm('DriverGpuJvmTest', 'DriverGpu', '../../peanuts/ui/DriverMatch')
 
     def test_which_apk(self):
         self.run_jvm('ApkFitJvmTest', 'ApkFit')

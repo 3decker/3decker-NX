@@ -26,6 +26,14 @@ public final class DriverGpuJvmTest {
         eq(null, DriverGpu.wrong(null, "Mali-G715"));
         eq(null, DriverGpu.wrong("Adreno", null));
         eq(null, DriverGpu.wrong("Adreno", "SwiftShader"));
+        // another Adreno family: said in the lists (report #539)
+        eq("Made for Adreno 7xx, this phone has Adreno 619: it can crash or look wrong. Pick one for your GPU.",
+                DriverGpu.familyLine("Turnip Adreno 740 Mesa 26.1.6 SD8Gen2 Turbo", "26.1.6-kgsl-a7xx", "Adreno 619"));
+        eq(null, DriverGpu.familyLine("Turnip Adreno 740 Mesa 26.1.6", "26.1.6-kgsl-a7xx", "Adreno 740"));
+        eq(null, DriverGpu.familyLine("Turnip Adreno Driver T31v2", "27.0.0-T31v2-1.4.368", "Adreno 650"));   // names no family
+        eq(null, DriverGpu.familyLine("Balemuni Apex v2 (Universal · Adreno 6xx/7xx/8xx)", "26.3.0", "Adreno 619"));
+        eq(null, DriverGpu.familyLine("710 720 & 722 v4.8-sw", "27.0.0", "Adreno 810"));
+        eq(null, DriverGpu.familyLine("Turnip a7xx", "1", null));
         System.out.println("ok");
     }
 }
