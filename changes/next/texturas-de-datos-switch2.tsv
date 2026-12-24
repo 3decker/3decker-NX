@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Juegos de Switch 2 hechos con Unreal Engine, como Orbitals, deberían ir más fluidos en escenas con muchos objetos: la app ya no prepara los mismos datos una y otra vez. No se ha probado en un teléfono.
+pt	Jogos de Switch 2 feitos com Unreal Engine, como Orbitals, devem ficar mais fluidos em cenas com muitos objetos: o app não prepara mais os mesmos dados repetidamente. Não foi testado em um celular.
+en	Switch 2 games made with Unreal Engine, such as Orbitals, should run more smoothly in scenes with many objects: the app no longer prepares the same data over and over. Not tested on a phone.
+source	Swap2-Native d9df7fb, #43 (MIT); Asterwake #94
