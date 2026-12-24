@@ -11,19 +11,33 @@ Super Mario 3D All-Stars and its two programs among them, came in 1.4.5 and late
 Not counted, for a later decision:
 - Banana Native's unmerged branch `ports/dec22-switch1` (`c6b4eef35`, 2026-12-22) adds 43 provisional profiles from nxnative (seedds/nxnative,
   MIT, an iPhone and Mac project). Banana Native keeps them out of its own release list. They have no shader tables, and this app's Switch 1 Prepare
-  stops on a listed profile without `shader_map.tsv`: the code is converted and every file is scanned, then the shaders step has no list to compare
+  stopped on a listed profile without `shader_map.tsv` (until `83f6c43fd`): the code is converted and every file is scanned, then the shaders step has no list to compare
   the split with (`PackService.splitMatchesProfile`), and Retry stops there again. They would need the Switch 1 form of the Switch 2 change that
   adopts the split's tables (`6814746d2`, `ShaderLibs.adoptSplitTables`, about 70 lines), then one change per game. Its parts here: the adoption in
   `PackService` before the comparison, also with Try anyway (`780605f6c`); `Pack.libraryProblem`, which else asks for the shaders again at every start (the digest
   baked in the APK is that of a profile with no tables); `ShaderLibs.selection`; `test_android_no_shader_tables.py`; and a Prepare on a phone.
-- nxnative itself has about 420 more profiles with a `game.tsv` (most Switch 1, many only for the iPhone and Mac), with no shader tables: the same need.
+- nxnative itself has about 420 more profiles with a `game.tsv` (most Switch 1, many only for the iPhone and Mac), with no shader tables. Since
+  2026-12-24 (`83f6c43fd`, 1.7.3) such a profile takes the dump's own tables at Prepare, so it can be added as it is when the tools and the host here
+  have what it uses. Only games players asked for are taken: nobody has run any of them on a phone.
 
-Asked for by players, looked at on 2026-12-24 (nxnative's profiles, MIT; shader tables under a usable licence were not found in the public forks searched):
+Taken this way on 2026-12-24, all untested (nxnative, MIT): Neon White, Sonic Mania, SHINOBI: Art of Vengeance, Overcooked! 2, Overcooked! Special
+Edition, Suika Game, Minecraft: Nintendo Switch Edition, Fire Emblem Warriors: Three Hopes and Another Code: Recollection. What was checked for each:
+every `game.tsv` key is one this app reads (`fps_target` was left out of three: it needs nxnative's `unity_fps.py`), the shader files are of a kind
+`shader_split.py` reads, and the SDK build's address-region rules match (seven of the nine SDK builds are other profiles' here).
+
+Asked for by players and not taken (nxnative's profiles, MIT, at `4ceb4384`):
 
 | Game | Title ID | What it needs |
 |---|---|---|
-| Neon White 1.0.2 (v131072) | `0100B9201406A000` | The adoption above. The split has the Shader type tree of Unity 2020.3 and the host has `stdalloc_cap` and `depth_mode`. 53,606 shaders on the Mac |
-| Minecraft Legends 1.18.19068.0 (v720896) | `01007C6012CC8000` | The adoption above, and Android host work. The material reader is here (`ssr_renderdragon.py`). A port by others on Android (version 1.17.31676.0) also needed a larger alias region (out of memory after 77 s with nxnative's 4.375 GB), local sockets for its network thread, and supervisor calls kept off the game's small stacks: none was checked here |
+| Shovel Knight: Treasure Trove 4.2 | `010057D0021E8000` | All 72 shaders are compiled at boot by the game's own GLSLC. This app completes a library with run-time captures (`RuntimeShaders`, `RuntimeShaderMap`) only for shaders a shipped `shader_map.tsv` names in `/glslc_capture/` rows, and a split that finds no shader is no table to adopt. Missing: those rows from one capture (`DM_GLSLC_CAPTURE` on a phone, as Mega Man 11's and Crash Bandicoot's), or a Prepare that may finish with an empty library and take its keys from the first run |
+| Yakuza Kiwami 1.01 | `0100C9801FEE6000` | nxnative's reader of SLLZ shaders in PARC archives and in `main` (`parc.py`, 116 lines, and 40 in `shader_split.py`; `5a47ad7e`), and a 36 GiB alias region. peanuts-native PR #3524 runs it at 60 fps on an Adreno 830 |
+| NINJA GAIDEN 3: Razor's Edge 1.0.1 | `01002AF014F4C000` | nxnative's Team Ninja `databin` reader (306 of its 1,179 shaders; the others are in `main`) |
+| Yo-kai Watch 4 2.2.0 | `010086C00AF7C000` | nxnative's Level-5 HBH1 reader, and its startup interval rule for 60 fps |
+| Splatoon 3 12.0.0 | `0100C2500FC20000` | nxnative's "stale floating-point storage at first use" (`d75a2157a`): without it the lobby is blown out and reflections have black blocks. Players now have 12.0.1, which peanuts-kits PR #100 (open) covers. Online play is off |
+| Tony Hawk's Pro Skater 1 + 2 1.0.3 | `0100CC00102B4000` | 28,097 Unreal shaders inside Oodle-packed cooked files, decoded by the game's own code at Prepare: not checked with this game |
+| Minecraft Legends 1.18.19068.0 (v720896) | `01007C6012CC8000` | Android host work. The material reader is here (`ssr_renderdragon.py`). A port by others on Android (version 1.17.31676.0) also needed a larger alias region (out of memory after 77 s with nxnative's 4.375 GB), local sockets for its network thread, and supervisor calls kept off the game's small stacks: none was checked here |
+
+BOXBOY! + BOXGIRL! (`010018300D006000`, nxnative PR #3611) and Sonic Origins (`01009FB016286000`, PR #3967) are open pull requests there.
 
 ## Switch 2 (`s2/dm/games`)
 

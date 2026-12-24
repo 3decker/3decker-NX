@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 474 Switch 1 games (32-bit ones too, from 1.4.3; [5 new in 1.7.2 and 165 in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 483 Switch 1 games (32-bit ones too, from 1.4.3; [5 new in 1.7.2 and 165 in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
@@ -71,7 +71,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **474 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **483 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -191,6 +191,21 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Mario & Luigi: Brothership, Mortal Kombat 1 | Runs |
 | Kingdom Hearts Final Mix, Kingdom Hearts II Final Mix, Re:Chain of Memories, MARVEL Cosmic Invasion | Runs, 60 fps with Qualcomm's 886.6 driver package (they close at start with the Turnip A6xx/A7xx P1 build) |
 | Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
+
+<a id="games-173"></a>
+**Switch 1 games new in 1.7.3.** Nine games players asked for. The profiles come from [nxnative](https://github.com/seedds/nxnative) by seedds (an iPhone and Mac project, MIT), where they run on a Mac. None has run on a phone yet: tell us how they go with **Report this game** in the app. Preparing them takes longer than usual, because the app first reads the whole game to find its shaders.
+
+| Game | Title ID | Status |
+|---|---|---|
+| Neon White | `0100B9201406A000` | Profile from [nxnative](https://github.com/seedds/nxnative) (8331f577, by seedds; MIT), not tested yet in this app; update 1.0.2 (v131072) |
+| Sonic Mania | `01009AA000FAA000` | Profile from [nxnative](https://github.com/seedds/nxnative) (7d6e8c55, by seedds; MIT), not tested yet in this app; update 1.04 (v131072) |
+| SHINOBI: Art of Vengeance | `010046701B488000` | Profile from [nxnative](https://github.com/seedds/nxnative) (a8950fca, by seedds; MIT), not tested yet in this app; update 1.21 (v262144) |
+| Overcooked! 2 | `01006FD0080B2000` | Profile from [nxnative](https://github.com/seedds/nxnative) (08cee7fa, by seedds; MIT), not tested yet in this app; update 1.0.19 (v1245184) |
+| Overcooked! Special Edition | `01009B900401E000` | Profile from [nxnative](https://github.com/seedds/nxnative) (f765fbbd, by seedds; MIT), not tested yet in this app; update 1.1.1 (v262144) |
+| Suika Game | `0100800015926000` | Profile from [nxnative](https://github.com/seedds/nxnative) (93078e20, by seedds; MIT), not tested yet in this app; update 2.4.3 (v3080192) |
+| Minecraft: Nintendo Switch Edition | `01006BD001E06000` | Profile from [nxnative](https://github.com/seedds/nxnative) (49998bfe, by seedds; MIT), not tested yet in this app; update 1.0.17 (v1114112) |
+| Fire Emblem Warriors: Three Hopes | `010071F0143EA000` | Profile from [nxnative](https://github.com/seedds/nxnative) (3d40a84b, by seedds; MIT), not tested yet in this app; update 1.0.2 (v131072) |
+| Another Code: Recollection | `0100CB9018F5A000` | Profile from [nxnative](https://github.com/seedds/nxnative) (89abe978, by seedds; MIT), not tested yet in this app; version 1.0.0 (no update) |
 
 <a id="games-172"></a>
 **Switch 1 games new in 1.7.2.** Super Mario Maker 2. Its shader tables come from [NX Pocket](https://github.com/zkkzkk/nx-pocket) by zkkzkk and its memory rows from [nxnative](https://github.com/seedds/nxnative) by seedds (both MIT). It plays at 60 fps on a Galaxy Z Fold 6 in a short test: tell us how it runs with **Report this game** in the app.

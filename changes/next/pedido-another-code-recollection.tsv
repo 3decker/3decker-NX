@@ -1,0 +1,9 @@
+games	0100CB9018F5A000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	392
+es	Ya se puede preparar desde la app, con la versión 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Já pode ser preparado pelo app, com a versão 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».
+en	It can now be prepared in the app, with version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+source	seedds/nxnative 89abe978 (MIT)
