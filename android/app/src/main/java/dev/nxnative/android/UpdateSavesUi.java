@@ -59,6 +59,7 @@ public final class UpdateSavesUi {
         for (File d : new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c), Sega.dir(c), Ps1.dir(c)}) {   // Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation: battery saves (with their backups) and save states
             l.add(new UpdateSaves.Source(d.getName() + "/saves/", new File(d, "saves")));
             l.add(new UpdateSaves.Source(d.getName() + "/states/", new File(d, "states")));
+            l.add(new UpdateSaves.Source(d.getName() + "/resume/", new File(d, "resume")));   // the automatic ones (RetroState.auto)
         }
         Set<String> seen = new HashSet<>();
         String saves = new File(root, "saves").getAbsolutePath() + File.separator;

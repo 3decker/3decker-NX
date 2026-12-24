@@ -36,6 +36,10 @@ class Source(unittest.TestCase):
     def test_update_backup_has_the_retro_consoles(self):
         self.assertIn('new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c), Sega.dir(c), Ps1.dir(c)}', read('UpdateSavesUi.java'))
 
+        for folder in ('saves', 'states', 'resume'):   # resume: the automatic states (RetroState.auto)
+            self.assertIn(f'new File(d, "{folder}")', read('UpdateSavesUi.java'))
+        self.assertIn('new File(dir, "resume")', read('RetroState.java'))
+
     def test_a_rebuilt_screen_shows_no_sheet(self):
         """MainActivity is rebuilt when a phone is folded: dismissing the old one's dialog throws, and so does a new sheet on it"""
         self.assertNotRegex(read('SaveUi.java').split('static boolean closed(')[0], r'\bw\.dismiss\(\)')
