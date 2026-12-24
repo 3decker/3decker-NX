@@ -41,6 +41,9 @@ FIFA 18's profile (dm/games/0100F7B002340000) from Peanuts Native's open pull re
 Minecraft Legends' profile (dm/games/01007C6012CC8000) from peanuts-kits' open pull request #103 (https://github.com/davdxpx/peanuts-kits/pull/103) by Filip722,
 GPL-3.0-only
 
+Splatoon 3's profile (dm/games/0100C2500FC20000), without its shader tables, from peanuts-kits' open pull request #100
+(https://github.com/davdxpx/peanuts-kits/pull/100) by Filip722, GPL-3.0-only
+
 The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdragon.py) and its test cases from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

@@ -288,6 +288,11 @@ OPTION_SETTINGS = {'pso_async': 'DM_VK_PSO_ASYNC'}   # `recommend` settings that
 OPTION_CLASSES, PATCH_CLASSES = ('choice', 'repair'), ('enhance', 'compat', 'repair')
 _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm"
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('0100C2500FC20000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': "3DECKER-NX, recommend any: with background pipelines on, the profile's author saw the tutorial's lighting and ground ink missing on a cold start (peanuts-kits #100); off, a new effect may pause the first time; untested here"}),
+    ('0100C2500FC20000', 'DM_VK_PSO_DRAW_ONLY', {'class': 'repair', 'what': "DM_VK_PSO_DRAW_ONLY=1 for this game (vka_pso.c prep_full): before the start only programs learned from draws are prepared, not every shader pair",
+     'why': "3DECKER-NX, recommend any: with its 27,707 pairs Android killed the game for memory while it prepared them on the profile's author's 12 GB phone (peanuts-kits #100); untested here",
+     'retire': "the preparing step bounds its own memory, so a list of any length can be prepared"}),
     ('010044700DEB0000', 'DM_VK_TBUF_ALIGN', {'class': 'repair', 'what': "DM_VK_TBUF_ALIGN=1 for this game (vka_tbuf_align.h): texel buffer views at the offsets Vulkan 1.3's own limits allow, not only multiples of 64 bytes",
      'why': "3DECKER-NX, recommend any: the profile's author ran it with peanuts-native #2062, which measured on Assassin's Creed II that the game writes its visibility flags at offsets of 16, 40 or 56 bytes; unbound, every character counts as hidden; untested here",
      'retire': "the Vulkan 1.3 limits are the rule for every game, once phone runs show the same pictures"}),

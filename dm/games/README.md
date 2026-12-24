@@ -565,6 +565,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Yakuza Kiwami](0100C9801FEE6000/README.md) | `0100C9801FEE6000` | 1.01 | 18.3.2 | RGG Studio's engine (before the Dragon Engine), CRIWARE; profile from peanuts-native #3524, untested here | NVN |
 | [FIFA 18](0100F7B002340000/README.md) | `0100F7B002340000` | 1.0.0 | 3.4.0 | EA's FIFA engine; profile from peanuts-native #98, untested here | NVN |
 | [Minecraft Legends](01007C6012CC8000/README.md) | `01007C6012CC8000` | 1.18.19068.0 | 14.3.0 | RenderDragon; profile from peanuts-kits #103, untested here | NVN |
+| [Splatoon 3](0100C2500FC20000/README.md) | `0100C2500FC20000` | 12.0.1 | 20.5.32 | Nintendo EPD (sead / agl); profile from peanuts-kits #100, untested here | NVN |
 
 ## Keys
 

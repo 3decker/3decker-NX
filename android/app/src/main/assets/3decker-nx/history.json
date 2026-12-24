@@ -1770,6 +1770,10 @@
    "console": "Switch 1",
    "name": "Donkey Kong Country: Tropical Freeze"
   },
+  "0100C2500FC20000": {
+   "console": "Switch 1",
+   "name": "Splatoon 3"
+  },
   "0100C250115DC000": {
    "console": "Switch 1",
    "name": "Picross S4"
@@ -2999,6 +3003,27 @@
    },
    "reports": [
     536
+   ]
+  },
+  {
+   "id": "1.8.0-pedido-splatoon-3",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100C2500FC20000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 12.0.1. Es muy experimental: solo se ha jugado el tutorial, no hay modos en línea y pide un teléfono con mucha memoria (12 GB o más). Si la preparación se cierra, crea el .nup en una PC. Usa un driver Turnip. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 12.0.1. É muito experimental: só o tutorial foi jogado, não há modos online e pede um celular com muita memória (12 GB ou mais). Se a preparação fechar, crie o .nup em um PC. Use um driver Turnip. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 12.0.1 update. It is very experimental: only the tutorial has been played, there are no online modes, and it needs a phone with a lot of memory (12 GB or more). If Prepare closes, make the .nup on a PC. Use a Turnip driver. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    607
    ]
   },
   {
