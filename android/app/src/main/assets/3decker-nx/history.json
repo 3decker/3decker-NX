@@ -2907,6 +2907,23 @@
    "area": "app"
   },
   {
+   "id": "1.7.3-app-consolas-cero-juegos",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Consolas ya no dice \"0 juegos\" cuando una carpeta no se pudo leer en ese momento, por ejemplo justo después de actualizar la app.",
+    "pt": "Consoles já não mostra \"0 jogos\" quando uma pasta não pôde ser lida naquele momento, por exemplo logo depois de atualizar o app.",
+    "en": "Consoles no longer says \"0 games\" when a folder could not be read at that moment, for example right after an app update."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.3-app-archivo-danado",
    "version": "1.7.3",
    "date": "-",

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	-
+es	Consolas ya no dice "0 juegos" cuando una carpeta no se pudo leer en ese momento, por ejemplo justo después de actualizar la app.
+pt	Consoles já não mostra "0 jogos" quando uma pasta não pôde ser lida naquele momento, por exemplo logo depois de atualizar o app.
+en	Consoles no longer says "0 games" when a folder could not be read at that moment, for example right after an app update.
+source	OtherGames.scan unread, ConsolesSheet known(); seen on a Fold 6 on 2026-12-24
