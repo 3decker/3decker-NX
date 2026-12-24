@@ -1,5 +1,43 @@
 # Changelog de 3decker-NX
 
+## 1.8.0 (2026-12-24)
+
+**Resumen:** llegan NES, Super Nintendo, Sega y PlayStation; nueve juegos de Switch 1 que pediste; una app más ordenada, con ayuda por problema y reportes más cortos; y arreglos para juegos que se cerraban o no se preparaban.
+
+### Nuevo
+- **NES, Super Nintendo, Sega (Genesis, Master System y Game Gear) y PlayStation:** agrega la carpeta de tus juegos en Todas las consolas. Con botones en pantalla, mando y portadas. Sega CD y 32X son experimentales: no los hemos probado.
+- **Tres estados guardados** con imagen y fecha en Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation.
+- **Nueve juegos de Switch 1 que pediste, por probar:** Yo-kai Watch 4, Yakuza Kiwami, FIFA 18, Minecraft Legends, Splatoon 3 (muy experimental), BOXBOY! + BOXGIRL!, NINJA GAIDEN 3, Assassin's Creed: The Rebel Collection y Sonic Racing: CrossWorlds. Cada uno pide una versión exacta, que sale en su página.
+- **Tu opinión:** una ventana para dar estrellas y un comentario, como mucho una vez a la semana. Puedes apagarla.
+- **¿Ya funciona?** Si reportaste un problema, la app te avisa cuando hay novedades y te pregunta si ya va bien. Solo se envía si tocas «Enviar».
+- **Guía para traer tus juegos desde otra app parecida:** Ajustes › Ayuda › Aprender a usar la app.
+- **Comparte la app** con un enlace o un código QR: Ajustes › Ayuda.
+
+### Uso más claro
+- **Ayuda:** empieza por «Un juego falla o va lento».
+- **Carpetas:** las de cada consola están arriba de sus juegos.
+- **Falta la actualización:** la página del juego dice cuál y te deja elegir su archivo. Reporte #710.
+- **Adreno 830 (como el Galaxy S25):** la app recomienda Turnip v27.0.0-R4-patched, el que mejor va en los reportes de la comunidad. Tu driver actual no cambia.
+
+### Mejoras por juego
+- **Piden una «Actualización rápida» de unos minutos (en prueba):** Zelda: Breath of the Wild, Zelda: Tears of the Kingdom, Super Mario Odyssey, Pokémon Legends: Arceus, Xenoblade Chronicles: Definitive Edition y Xenoblade Chronicles 2. Son arreglos de cierres y congelamientos; tus gráficos preparados se conservan.
+- **Pikmin 3 Deluxe** (Switch 1): ya no se queda en negro antes del título. En nuestra prueba abrió bien 25 veces seguidas.
+- **Luigi's Mansion 2 HD** (Switch 1, en prueba): cambios para que arranque en más AYN Thor y no se cierre con los videos de la Guía. Reportes #267 y #327.
+- **DARK SOULS: REMASTERED** (Switch 1, en prueba): prepararlo necesita menos memoria. Reporte #724.
+- **It Takes Two** (Switch 1, en prueba): ya no debería cerrarse al buscar a otra persona cerca. Reportes #681 y #738.
+- **Super Mario Party Jamboree** (Switch 1, en prueba): ya no debería cerrarse al poco de empezar, y con dos controles en modo Portátil la partida debería comenzar. Reportes #746 y #747.
+- **Xenoblade Chronicles 2** (Switch 1, en prueba): debería prepararse aunque te falte contenido adicional. Reporte #750.
+- **L.A. Noire** (Switch 1, en prueba): arreglos para que abra y para que se prepare completo. Reportes #668, #702 y #713.
+- **Resident Evil Requiem** (Switch 2, en prueba): se corrigieron los 224 gráficos que detenían la preparación. No tenemos el juego. Reporte #732.
+- **PRAGMATA** (Switch 2, experimental): ya se ve la primera zona completa, pero todavía va lento, a unos 10 cuadros por segundo en un Galaxy Z Fold6. Hay que prepararlo de nuevo.
+
+### Arreglos
+- **Página del juego:** la app ya no se cierra si pusiste un tope de fps distinto de 30.
+- **Partidas** (Switch 1 y 2): se siguen guardando aunque el juego borre su carpeta para empezar de cero, y un fallo de almacenamiento ya no puede dejar la partida vacía.
+- **Preparar directo desde NSP o XCI** (en prueba): en algunos juegos ya no llena el almacenamiento. Reporte #670.
+- **Switch 2 con Turnip** (en prueba): los gráficos que se preparan al jugar se guardan cada pocos segundos, aunque Android cierre el juego.
+- **Videos dentro de los juegos** (en prueba): aguantan mejor cuando falta memoria.
+
 ## 1.7.4 (2026-12-24)
 
 **Resumen:** arreglos para lo que contaste: los cierres y la preparación de Metroid Prime 4, los videos en negro de Streets of Rage 4 y las preparaciones que se detenían; y cuatro juegos de Switch 1 que pediste.

@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.8.0",
-   "date": "-"
+   "date": "2026-12-24"
   },
   {
    "version": "1.7.4",
@@ -2411,7 +2411,7 @@
   {
    "id": "1.8.0-zelda-totk-ultramano-retroceso",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100F2C0115B6000"
    ],
@@ -2429,7 +2429,7 @@
   {
    "id": "1.8.0-zelda-botw-modelo-sin-sitio",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01007EF00011E000"
    ],
@@ -2447,7 +2447,7 @@
   {
    "id": "1.8.0-ya-funciona",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2464,7 +2464,7 @@
   {
    "id": "1.8.0-xenoblade-de-memoria-al-cargar",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100FF500E34A000"
    ],
@@ -2482,7 +2482,7 @@
   {
    "id": "1.8.0-xenoblade-2-sin-contenido-adicional",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100E95004038000"
    ],
@@ -2504,7 +2504,7 @@
   {
    "id": "1.8.0-xenoblade-2-memoria-al-cargar",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100E95004038000"
    ],
@@ -2522,7 +2522,7 @@
   {
    "id": "1.8.0-videos-vp9-memoria",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2539,7 +2539,7 @@
   {
    "id": "1.8.0-version-sin-probar-boton",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2559,7 +2559,7 @@
   {
    "id": "1.8.0-ventana-de-opinion",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2576,7 +2576,7 @@
   {
    "id": "1.8.0-un-nombre-para-cada-cosa",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2593,7 +2593,7 @@
   {
    "id": "1.8.0-trails-bloques-blancos",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -2610,7 +2610,7 @@
   {
    "id": "1.8.0-texturas-de-datos-switch2",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2627,7 +2627,7 @@
   {
    "id": "1.8.0-textos-preparar-traducidos",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2644,7 +2644,7 @@
   {
    "id": "1.8.0-teclado-en-formularios",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2661,7 +2661,7 @@
   {
    "id": "1.8.0-switch2-zona-nueva-sin-espera",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2681,7 +2681,7 @@
   {
    "id": "1.8.0-switch2-videos-del-juego",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2698,7 +2698,7 @@
   {
    "id": "1.8.0-switch2-texturas-largas-partidas",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2715,7 +2715,7 @@
   {
    "id": "1.8.0-switch2-preparar-trabajos",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2735,7 +2735,7 @@
   {
    "id": "1.8.0-switch2-optimizador-espera",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2755,7 +2755,7 @@
   {
    "id": "1.8.0-switch2-informe-de-cierre",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2772,7 +2772,7 @@
   {
    "id": "1.8.0-switch2-imagenes-y-pasadas",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -2789,7 +2789,7 @@
   {
    "id": "1.8.0-switch2-hilos-memoria",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2806,7 +2806,7 @@
   {
    "id": "1.8.0-switch2-hilos-en-espera",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2823,7 +2823,7 @@
   {
    "id": "1.8.0-switch2-graficos-guardados-al-jugar",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -2841,7 +2841,7 @@
   {
    "id": "1.8.0-switch2-destino-repetido",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -2858,7 +2858,7 @@
   {
    "id": "1.8.0-switch2-contadores-primer-arranque",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2875,7 +2875,7 @@
   {
    "id": "1.8.0-switch1-turnip-avisos-y-sombras",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2893,7 +2893,7 @@
   {
    "id": "1.8.0-sonido-videos-he-aac",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "sonido",
    "status": "en prueba",
@@ -2910,7 +2910,7 @@
   {
    "id": "1.8.0-reporte-mas-simple",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2927,7 +2927,7 @@
   {
    "id": "1.8.0-reporte-log-con-enviar",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2949,7 +2949,7 @@
   {
    "id": "1.8.0-re-requiem-materiales",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400A58024718000"
    ],
@@ -2971,7 +2971,7 @@
   {
    "id": "1.8.0-progreso-preparar-graficos",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2988,7 +2988,7 @@
   {
    "id": "1.8.0-preparar-directo-sin-copias",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010020D01B890000",
     "0100C99024EDE000",
@@ -3015,7 +3015,7 @@
   {
    "id": "1.8.0-pragmata-videos",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C76024710000"
    ],
@@ -3034,7 +3034,7 @@
   {
    "id": "1.8.0-pragmata-sombreadores-preparar",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C76024710000"
    ],
@@ -3056,7 +3056,7 @@
   {
    "id": "1.8.0-pragmata-resolucion",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C76024710000"
    ],
@@ -3075,7 +3075,7 @@
   {
    "id": "1.8.0-pragmata-procesador",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C76024710000"
    ],
@@ -3094,7 +3094,7 @@
   {
    "id": "1.8.0-pragmata-nucleos",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C76024710000"
    ],
@@ -3113,7 +3113,7 @@
   {
    "id": "1.8.0-pragmata-menos-pixeles",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C76024710000"
    ],
@@ -3132,7 +3132,7 @@
   {
    "id": "1.8.0-pragmata-lecturas-memoria",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C76024710000"
    ],
@@ -3154,7 +3154,7 @@
   {
    "id": "1.8.0-pragmata-geometria",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C76024710000"
    ],
@@ -3173,7 +3173,7 @@
   {
    "id": "1.8.0-pragmata-direcciones",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C76024710000"
    ],
@@ -3192,7 +3192,7 @@
   {
    "id": "1.8.0-pikmin3-inicio-en-negro",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100F4C009322000"
    ],
@@ -3210,7 +3210,7 @@
   {
    "id": "1.8.0-pedido-yo-kai-watch-4",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010086C00AF7C000"
    ],
@@ -3231,7 +3231,7 @@
   {
    "id": "1.8.0-pedido-yakuza-kiwami",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100C9801FEE6000"
    ],
@@ -3252,7 +3252,7 @@
   {
    "id": "1.8.0-pedido-splatoon-3",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100C2500FC20000"
    ],
@@ -3273,7 +3273,7 @@
   {
    "id": "1.8.0-pedido-sonic-racing-crossworlds",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01006E001823C000"
    ],
@@ -3291,7 +3291,7 @@
   {
    "id": "1.8.0-pedido-ninja-gaiden-3",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01002AF014F4C000"
    ],
@@ -3312,7 +3312,7 @@
   {
    "id": "1.8.0-pedido-minecraft-legends",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01007C6012CC8000"
    ],
@@ -3333,7 +3333,7 @@
   {
    "id": "1.8.0-pedido-fifa-18",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100F7B002340000"
    ],
@@ -3354,7 +3354,7 @@
   {
    "id": "1.8.0-pedido-boxboy",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010018300D006000"
    ],
@@ -3375,7 +3375,7 @@
   {
    "id": "1.8.0-pedido-ac-rebel-collection",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010044700DEB0000",
     "010044700DEB0001"
@@ -3397,7 +3397,7 @@
   {
    "id": "1.8.0-pagina-juego-tope-fps",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3414,7 +3414,7 @@
   {
    "id": "1.8.0-oot-cuadricula-blanca-de-verdad",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400486024DEC000"
    ],
@@ -3433,7 +3433,7 @@
   {
    "id": "1.8.0-odyssey-partida-nueva",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100000000010000",
     "0400000000010000"
@@ -3452,7 +3452,7 @@
   {
    "id": "1.8.0-ocarina-luces-escena-pesada",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -3469,7 +3469,7 @@
   {
    "id": "1.8.0-novedades-de-tu-reporte",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3486,7 +3486,7 @@
   {
    "id": "1.8.0-mk11-actualizando-datos",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100F2200C984000"
    ],
@@ -3508,7 +3508,7 @@
   {
    "id": "1.8.0-memoria-en-el-registro",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3528,7 +3528,7 @@
   {
    "id": "1.8.0-memoria-32bit-rango-android",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100EA80032EA000",
     "0100F4C009322000",
@@ -3551,7 +3551,7 @@
   {
    "id": "1.8.0-mali-ventana-y-envios",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3569,7 +3569,7 @@
   {
    "id": "1.8.0-mali-okami-geometria",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100276009872000"
    ],
@@ -3588,7 +3588,7 @@
   {
    "id": "1.8.0-mali-luigi-luz-salas",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100DCA0064A6000"
    ],
@@ -3607,7 +3607,7 @@
   {
    "id": "1.8.0-luigi2-memoria-segundo-rango",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010048701995E000"
    ],
@@ -3629,7 +3629,7 @@
   {
    "id": "1.8.0-luigi2-clips-guia-memoria",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010048701995E000"
    ],
@@ -3651,7 +3651,7 @@
   {
    "id": "1.8.0-listas-shaders-preparar",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010019A01E2F2000",
     "010049900F546000",
@@ -3672,7 +3672,7 @@
   {
    "id": "1.8.0-la-noire-arranque",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100830004FB6000"
    ],
@@ -3695,7 +3695,7 @@
   {
    "id": "1.8.0-juego-local-y-amigos-otras-formas",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "*switch1",
     "*switch2"
@@ -3714,7 +3714,7 @@
   {
    "id": "1.8.0-jamboree-dos-controles",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100965017338000"
    ],
@@ -3732,7 +3732,7 @@
   {
    "id": "1.8.0-jamboree-cierre-titulo",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100965017338000"
    ],
@@ -3754,7 +3754,7 @@
   {
    "id": "1.8.0-it-takes-two-jugador-cerca",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010092A0172E4000"
    ],
@@ -3775,7 +3775,7 @@
   {
    "id": "1.8.0-guia-vengo-de-otra-app",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3792,7 +3792,7 @@
   {
    "id": "1.8.0-guardar-memoria-8gb",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100309016E7A000"
    ],
@@ -3813,7 +3813,7 @@
   {
    "id": "1.8.0-guardado-borrar-y-seguir",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3830,7 +3830,7 @@
   {
    "id": "1.8.0-falta-la-actualizacion",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3850,7 +3850,7 @@
   {
    "id": "1.8.0-drivers-consejos-y-aviso",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3867,7 +3867,7 @@
   {
    "id": "1.8.0-driver-sin-imagen",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3888,7 +3888,7 @@
   {
    "id": "1.8.0-driver-830-r4",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3905,7 +3905,7 @@
   {
    "id": "1.8.0-disgaea-4-sonido",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3922,7 +3922,7 @@
   {
    "id": "1.8.0-dark-souls-memoria",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01004AB00A260000"
    ],
@@ -3943,7 +3943,7 @@
   {
    "id": "1.8.0-compartir-la-app",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3960,7 +3960,7 @@
   {
    "id": "1.8.0-carpetas-de-cada-consola",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3977,7 +3977,7 @@
   {
    "id": "1.8.0-buscar-funcion-por-modulo",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3994,7 +3994,7 @@
   {
    "id": "1.8.0-ayuda-por-problema",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4011,7 +4011,7 @@
   {
    "id": "1.8.0-arceus-congelado-snapdragon-8-elite",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01001F5010DFA000"
    ],
@@ -4029,7 +4029,7 @@
   {
    "id": "1.8.0-app-sega",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4046,7 +4046,7 @@
   {
    "id": "1.8.0-app-playstation",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4063,7 +4063,7 @@
   {
    "id": "1.8.0-app-nes-super-nintendo",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4080,7 +4080,7 @@
   {
    "id": "1.8.0-app-estados-avance-rapido",
    "version": "1.8.0",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",

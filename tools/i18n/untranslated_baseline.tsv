@@ -1,5 +1,25 @@
 # 3DECKER-NX: English texts with no row in es.tsv / pt.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).
 # CI fails only on a text not listed here. Add the rows, then shrink this file with --update. path<TAB>lang<TAB>text (\n = line break)
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Antes de empezar
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Before you start
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Each app keeps its own prepared pack. In Peanuts: the game's page › Files › Export pack…. Then here, before you tap Prepare: the game's page › Files › Import pack…, and pick that .zip.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	It has to be the same game and the same version. If the app does not accept the pack, nothing changes: tap Prepare. Sometimes Prepare is still needed after the import, but it does less.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up saves. Here, once the game is ready to play: the game's page › Saves › Import save › A save folder, and pick the folder with the game's code inside save-backups (or the .zip, if Peanuts made one).
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Antes de empezar
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Before you start
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Each app keeps its own prepared pack. In Peanuts: the game's page › Files › Export pack…. Then here, before you tap Prepare: the game's page › Files › Import pack…, and pick that .zip.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	It has to be the same game and the same version. If the app does not accept the pack, nothing changes: tap Prepare. Sometimes Prepare is still needed after the import, but it does less.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up saves. Here, once the game is ready to play: the game's page › Saves › Import save › A save folder, and pick the folder with the game's code inside save-backups (or the .zip, if Peanuts made one).
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.
+android/app/src/main/java/dev/nxnative/android/Opinion.java	es	Don't ask again was picked
+android/app/src/main/java/dev/nxnative/android/Opinion.java	pt	Don't ask again was picked
+android/app/src/main/java/dev/nxnative/android/OpinionForm.java	es	Home is not in front
+android/app/src/main/java/dev/nxnative/android/OpinionForm.java	es	Home offered another window this time
+android/app/src/main/java/dev/nxnative/android/OpinionForm.java	pt	Home is not in front
+android/app/src/main/java/dev/nxnative/android/OpinionForm.java	pt	Home offered another window this time
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman stream not used up
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman tree deeper than 11
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman weights do not complete a tree
