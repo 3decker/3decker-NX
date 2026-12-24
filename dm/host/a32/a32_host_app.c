@@ -727,7 +727,7 @@ static void lock_event(uint32_t mutex, char kind, uint64_t waited, uint32_t lr, 
     if (!m) { if (make) atomic_fetch_add(&g_locks_full, 1); return; }
     lk_ev e = {.t = now_ns(), .waited = waited, .thr = dm_guest_self_handle(), .nest = g_rd(mutex + 8), .owner = g_rd(mutex + 12), .word = g_rd(mutex + MUTEX_WORD), .kind = kind};
     int n = 0; if (lr) e.stk[n++] = lr;
-    for (uint32_t a = sp & ~3u, end = (sp & ~0xFFFu) + 0x1000; a < end && a - sp < 0x180 && n < LK_STK; a += 4) {   /* inside the page sp is in: readable */
+    for (uint32_t a = sp & ~3u, end = (sp & ~0xFFFu) + 0x1000; sp && a < end && a - sp < 0x180 && n < LK_STK; a += 4) {   /* inside the page sp is in: readable; the svc events come without one (0) */
         uint32_t w = g_rd(a); a32_module *mod = (w & 3) ? NULL : a32_module_of(&g_rt, w);
         if (!mod || w - mod->base < mod->code_lo + 4 || w - mod->base >= mod->code_lo + 4 * mod->table_n || w == lr) continue;
         uint32_t call = g_rd(w - 4);   /* a return address follows a call: bl, or blx rm */
