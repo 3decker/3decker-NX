@@ -39,6 +39,12 @@ test("stars are 1 to 5, whole; the text has a limit and is cleaned", () => {
   assert.equal(validate(ok({ text: undefined })).text, "");
 });
 
+test("would recommend: yes, maybe, no or not answered", () => {
+  for (const r of ["yes", "maybe", "no"]) assert.match(commentBody(validate(ok({ recommend: r })), null, h0), new RegExp(`\\nstars: 4\\nrecommend: ${r}\\napp: `));
+  for (const r of [undefined, null, ""]) assert.ok(!commentBody(validate(ok({ recommend: r })), null, h0).includes("recommend"));
+  for (const r of ["si", 1, ["yes"], {}]) assert.equal(validate(ok({ recommend: r })).error, "bad recommend");
+});
+
 test("ISO weeks, also around a new year", () => {
   assert.deepEqual(week(NOW), { id: "2026-W52", monday: "2026-12-21" });
   assert.equal(week(new Date("2027-01-03T23:59:00Z")).id, "2026-W53");

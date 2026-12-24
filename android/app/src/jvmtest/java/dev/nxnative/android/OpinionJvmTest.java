@@ -18,8 +18,15 @@ public final class OpinionJvmTest {
         due("off", true, "1.7.4", T, T - 30 * D, T + D, T + 90 * D);
         due("clock a little back", false, "1.8.0", T, T - 30 * D, T - D, T - D);
         due("clock was far ahead", false, "1.8.0", T + 900 * D, T - 30 * D, T - D, T);
-        System.out.println("body\t" + Opinion.sendBody(4, " \"Bien\"\nver /storage/emulated/0/a.nsp ", "3decker-NX 1.8.0 standard", "P X", "Adreno 750", "16 (SDK 36)", "es"));
-        System.out.println("cut\t" + (Opinion.sendBody(1, "x".repeat(3000), "", "", "", "", "en").length() < Opinion.TEXT_MAX + 120));
-        System.out.println("lines\t" + Opinion.lines(0, "A", "D", "", "16", "en").replace('\n', '|') + " " + Opinion.lines(5, "A", "D", "G", "16", "en").replace('\n', '|'));
+        System.out.println("body\t" + Opinion.sendBody(4, "", " \"Bien\"\nver /storage/emulated/0/a.nsp ", "3decker-NX 1.8.0 standard", "P X", "Adreno 750", "16 (SDK 36)", "es"));
+        System.out.println("cut\t" + (Opinion.sendBody(1, "", "x".repeat(3000), "", "", "", "", "en").length() < Opinion.TEXT_MAX + 120));
+        System.out.println("lines\t" + Opinion.lines(0, "", "A", "D", "", "16", "en").replace('\n', '|') + " " + Opinion.lines(5, "yes", "A", "D", "G", "16", "en").replace('\n', '|'));
+        System.out.println("recommend\t" + Opinion.sendBody(5, "maybe", "", "", "", "", "", "en").startsWith("{\"kind\":\"opinion\",\"stars\":5,\"recommend\":\"maybe\","));
+        System.out.println("tap\t" + ShareLink.tap(ShareLink.COPY));
+        System.out.println("link\t" + ShareLink.link(ShareLink.QR));
+        System.out.println("offer\t" + ShareLink.offer(0, T) + ShareLink.offer(T, T + 29 * D) + ShareLink.offer(T, T + 30 * D) + ShareLink.offer(T + 90 * D, T));
+        StringBuilder q = new StringBuilder();
+        for (int y = -1; y <= ShareLink.SIDE; y++) { for (int x = -1; x <= ShareLink.SIDE; x++) q.append(ShareLink.dark(x, y) ? '1' : '0'); q.append('/'); }
+        System.out.println("qr\t" + q);
     }
 }

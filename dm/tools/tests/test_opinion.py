@@ -1,5 +1,6 @@
 """The app's opinion window (Opinion, OpinionForm, the Worker's /opinion in tools/reports/worker): when it asks and what it sends, on the JVM (skipped without a JDK);
 the wiring, the texts' rows, the privacy page and the route are read from the source."""
+import hashlib
 import re
 import shutil
 import sys
@@ -22,7 +23,7 @@ class OnTheJvm(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='opinion_'))
-        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp), str(J / 'Feedback.java'), str(J / 'Opinion.java'), str(TEST)], check=True)
+        javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.tmp), str(J / 'Feedback.java'), str(J / 'Opinion.java'), str(J / 'ShareLink.java'), str(TEST)], check=True)
         r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-Dsun.stdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(cls.tmp), 'dev.nxnative.android.OpinionJvmTest'],
                         capture_output=True, encoding='utf-8')
         assert r.returncode == 0, r.stderr
@@ -40,7 +41,18 @@ class OnTheJvm(unittest.TestCase):
     def test_what_goes(self):
         self.assertRegex(self.out['body'], r'^\{"kind":"opinion","stars":4,"text":"\\"Bien\\" ver <path>","app":"3decker-NX 1\.8\.0 standard","device":"P X","gpu":"Adreno 750","android":"16 \(SDK 36\)","lang":"es"\}$')
         self.assertEqual(self.out['cut'], 'true')
-        self.assertEqual(self.out['lines'], 'stars: -|app: A|device: D|android: 16|lang: en stars: 5|app: A|device: D|gpu: G|android: 16|lang: en')
+        self.assertEqual(self.out['lines'], 'stars: -|app: A|device: D|android: 16|lang: en stars: 5|recommend: yes|app: A|device: D|gpu: G|android: 16|lang: en')
+
+        self.assertEqual(self.out['recommend'], 'true')
+
+    def test_share(self):
+        self.assertEqual(self.out['tap'], '{"what":"tap","ch":"copiar"}')   # nothing about the player
+        self.assertEqual(self.out['link'], 'https://3decker.github.io/3decker-NX/?s=qr')
+        self.assertEqual(self.out['offer'], 'truefalsetruetrue')
+        rows = self.out['qr'].strip('/').split('/')
+        self.assertEqual((len(rows), {len(r) for r in rows}), (31, {31}))
+        # the picture was made from this very link and read back with a decoder: a new link needs a new picture
+        self.assertEqual(hashlib.sha256((self.out['link'] + self.out['qr']).encode()).hexdigest()[:16], '3c41a781220ca737')
 
 
 class Source(unittest.TestCase):
@@ -62,8 +74,23 @@ class Source(unittest.TestCase):
         self.assertIn('r("Give us your opinion", "star")', (UI / 'SettingsSections.java').read_text(encoding='utf-8'))
         self.assertIn('put(m, "Give us your opinion", ', (UI / 'SettingsHelp.java').read_text(encoding='utf-8'))
 
+    def test_share_offer(self):
+        self.assertIn('ShareApp.thanks(a, f.stars);', self.form)
+        self.assertIn('ShareApp.resume(a);', self.form)
+        self.assertIn('"Share 3decker-NX", v -> ShareApp.menu(this)', self.main)
+        self.assertIn('r("Share 3decker-NX", "share")', (UI / 'SettingsSections.java').read_text(encoding='utf-8'))
+        hit = (WORKER / 'hit.js').read_text(encoding='utf-8')
+        link = (J / 'ShareLink.java').read_text(encoding='utf-8')
+        for way in re.search(r'CHANNELS = \[([^\]]+)\]', hit).group(1).replace('"', '').split(', '):
+            if way != 'otro':
+                self.assertIn(f'"{way}"', link)
+        for kept in ('CF-Connecting-IP', 'LIMITS'):
+            self.assertNotIn(kept, hit)
+
     def test_rows_and_privacy(self):
-        words = set(re.findall(r't\(a, "([^"]+)"\)', self.form)) | {'What went wrong? (optional)', 'Your comment (optional)', '1 star', '{} stars', 'Give us your opinion',
+        share = (J / 'ShareApp.java').read_text(encoding='utf-8')
+        words = set(re.findall(r't\(a, "([^"]+)"\)', self.form + share)) | {'Yes', 'Maybe', 'No', 'Share 3decker-NX', 'Pass the link to a friend, or show them a QR code'}
+        words |= set(re.findall(r'"(I\'m using [^"]+)"', share)) | {'What went wrong? (optional)', 'Your comment (optional)', '1 star', '{} stars', 'Give us your opinion',
                                                                     'Stars and a comment on how the app is going for you'}
         self.assertGreater(len(words), 8)
         for l in ('es', 'pt'):
@@ -72,6 +99,8 @@ class Source(unittest.TestCase):
         p = (REPO / 'PRIVACY.md').read_text(encoding='utf-8')
         self.assertIn('**Tu opinión de la app.**', p)
         self.assertIn('**Your opinion of the app.**', p)
+        self.assertIn('**Compartir la app.**', p)
+        self.assertIn('**Sharing the app.**', p)
 
     def test_worker(self):
         w = (WORKER / 'opinion.js').read_text(encoding='utf-8')

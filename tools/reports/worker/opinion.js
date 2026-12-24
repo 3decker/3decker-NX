@@ -2,7 +2,7 @@
 // once a week. Every opinion of an ISO week is one comment on that week's issue, labeled opinion, so they never fill the list of reports. Goes beside worker.js in
 // 3decker-NX-reports/worker (written in 3decker-NX's tools/reports/worker).
 //
-// Body: JSON {kind: "opinion", stars, text, app, device, gpu, android, lang}, header X-3decker-NX: 1. Nothing else is taken.
+// Body: JSON {kind: "opinion", stars, recommend ("yes", "maybe" or "no"; may be missing), text, app, device, gpu, android, lang}, header X-3decker-NX: 1. Nothing else is taken.
 // Limits: PER_DAY opinions a sender and ALL_PER_DAY in all, counted from the day's own comments on GitHub, not in KV: the KV writes of a day (worker.js overLimit) stay for
 // the reports, questions and requests. A comment carries a hidden mark: an HMAC, with the Worker's secret, of the sender and the day (another one the next day) and one of
 // the whole post, so the same one sent twice is posted once. The address itself is never kept, and nothing can be read from the marks.
@@ -17,14 +17,16 @@ const recent = [];   // {at, day, who, post, out}: this copy's own posts, which 
 
 function line(s, max) { return scrubLog(String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ")).replace(/\s+/g, " ").trim().slice(0, max); }
 
-// The fields checked: {stars, text, app, device, gpu, android, lang} or {error, status}
+// The fields checked: {stars, recommend (when answered), text, app, device, gpu, android, lang} or {error, status}
 export function validate(d) {
   if (!d || typeof d !== "object") return { error: "bad json", status: 400 };
   if (d.kind !== "opinion") return { error: "bad kind", status: 400 };
   if (!Number.isInteger(d.stars) || d.stars < 1 || d.stars > 5) return { error: "bad stars", status: 400 };
+  const recommend = d.recommend ?? "";
+  if (!["", "yes", "maybe", "no"].includes(recommend)) return { error: "bad recommend", status: 400 };
   const raw = String(d.text ?? "").trim();
   if (raw.length > TEXT_MAX) return { error: "too long", status: 400 };
-  return { stars: d.stars, text: scrubLog(raw), app: line(d.app, 60), device: line(d.device, 80), gpu: line(d.gpu, 80), android: line(d.android, 40),
+  return { stars: d.stars, ...(recommend ? { recommend } : {}), text: scrubLog(raw), app: line(d.app, 60), device: line(d.device, 80), gpu: line(d.gpu, 80), android: line(d.android, 40),
     lang: ["es", "en", "pt"].includes(d.lang) ? d.lang : "en" };
 }
 
@@ -47,7 +49,7 @@ export function issueBody(w) {
 }
 
 export function commentBody(v, marks, h) {
-  const box = [["stars", v.stars], ["app", v.app], ["device", v.device], ["gpu", v.gpu], ["android", v.android], ["lang", v.lang]]
+  const box = [["stars", v.stars], ...(v.recommend ? [["recommend", v.recommend]] : []), ["app", v.app], ["device", v.device], ["gpu", v.gpu], ["android", v.android], ["lang", v.lang]]
     .map(([k, x]) => `${k}: ${String(x).replace(/```/g, "'''")}`).join("\n");
   return `### ${"★".repeat(v.stars)}${"☆".repeat(5 - v.stars)} (${v.stars}/5)\n\n` + (v.text ? h.plain(v.text) + "\n\n" : "")
     + "```text\nformat: 1\ncategory: opinion\n" + h.quiet(box) + "\n```\n" + (marks ? `\n<!-- opinion ${marks.who} ${marks.post} -->\n` : "");

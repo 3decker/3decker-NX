@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	nuevo
+status	en prueba
+tier	todas
+es	Comparte la app con un amigo: con cualquier app de tu teléfono, copiando el enlace o con un código QR. Sale al enviar tu opinión y está siempre en Ajustes, Ayuda. En la opinión también puedes decir si nos recomendarías.
+pt	Compartilhe o app com um amigo: com qualquer app do celular, copiando o link ou com um código QR. Aparece ao enviar sua opinião e está sempre em Configurações, Ajuda. Na opinião você também pode dizer se nos recomendaria.
+en	Share the app with a friend: with any app on your phone, by copying the link or with a QR code. It shows when you send your opinion and is always in Settings, Help. The opinion can also say whether you would recommend us.
+source	ShareApp.java, ShareLink.java, OpinionForm.java; the Worker's /hit

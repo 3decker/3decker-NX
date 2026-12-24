@@ -148,3 +148,12 @@ For the window **How is 3decker-NX going for you?** (`Opinion.java`, `OpinionFor
   in all, counted from the day's comments on GitHub: no KV write, so reports and requests keep theirs. The same post twice is posted once.
 - `worker.js.opinion.patch`: the import and the route, on top of `/twice`. Deploying takes `opinion.js` as a module too.
 - `opinion.test.mjs`: its tests, beside `otheremu.js`, `askdev.js` and `community.js` (the one through `worker.js` is skipped without it).
+
+## Sharing the app (`POST /hit`, app 1.8.0+ and the page 3decker.github.io/3decker-NX)
+
+`{"what":"visit"|"tap","ch":"app"|"copiar"|"qr"|"otro"}`, from the app (`X-3decker-NX: 1`) or the page (by its Origin; `OPTIONS` answered for it). Always 204 for a valid body.
+
+- `hit.js`: one Analytics Engine point (`STATS`, dataset `nx_share`) with what, channel and day. No address, no user agent, no KV. Robots that name themselves are not counted.
+- `worker.js.hit.patch`: the import and the route, on top of `/opinion`. Deploying takes `hit.js` as a module and the binding
+  `{"type":"analytics_engine","name":"STATS","dataset":"nx_share"}`; without the binding it answers the same and counts nothing.
+- `hit.test.mjs`: its tests, beside `otheremu.js` (the one through `worker.js` is skipped without it).

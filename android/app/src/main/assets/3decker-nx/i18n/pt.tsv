@@ -5852,3 +5852,17 @@ The driver refused vkCreateSwapchainKHR in every format and usage tried.	O drive
 Pick System driver, or another one, in ⋯ › Game settings › GPU driver.	Escolha o driver do sistema, ou outro, em ⋯ › Configurações do jogo › Driver da GPU.
 Clock answer without internet	Resposta do relógio sem internet
 For a game that stays on "Updating Game Data...": the game gets the phone's time when it asks for the internet clock. On by default for this game. Not tested yet. Restart the game to apply.	Para um jogo que fica em "Atualizando dados do jogo": recebe a hora do celular quando pede o relógio da internet. Ativado por padrão neste jogo. Ainda não foi testado. Reinicie o jogo para aplicar.
+Would you recommend it to a friend? (optional)	Você recomendaria a um amigo? (opcional)
+Maybe	Talvez
+Do you know someone who would like it? Pass them the link.	Conhece alguém que gostaria? Passe o link.
+Copy link	Copiar link
+Show QR	Mostrar QR
+Link copied	Link copiado
+Share 3decker-NX	Compartilhar o 3decker-NX
+Pass the link to a friend, or show them a QR code	Passe o link a um amigo ou mostre um código QR
+The page helps your friend pick the right version. We only count how many times the link is shared and opened, not who does it.	A página ajuda seu amigo a escolher a versão certa. Só contamos quantas vezes o link é compartilhado e aberto, não quem faz isso.
+I'm using 3decker-NX to play my own games from several consoles on Android. It's free and open source. See which version fits your phone: {}	Estou usando o 3decker-NX para jogar meus próprios jogos de vários consoles no Android. É grátis e de código aberto. Veja qual versão serve no seu celular: {}
+Your friend points their phone's camera here.	Seu amigo aponta a câmera do celular para cá.
+QR code with the app's link	Código QR com o link do app
+Pass the app's link to a friend with any app on your phone, copy it, or show it as a QR code. The page it opens helps pick the right version. Only the number of times the link is shared and opened is counted, not who does it.	Passe o link do app a um amigo com qualquer app do celular, copie-o ou mostre-o como código QR. A página que ele abre ajuda a escolher a versão certa. Só se conta quantas vezes o link é compartilhado e aberto, não quem faz isso.
+No	Não

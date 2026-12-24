@@ -582,6 +582,8 @@ public final class MainActivity extends Activity {
             help.addView(new Ui.Setting(this, "📊", "Game compatibility", v -> openLink(SuggestIdea.compatUrl(this)))
                     .value("Which games work, and on which GPUs, from players' reports").chevron(this).view);
         }
+        help.addView(new Ui.Setting(this, "🔗", "Share 3decker-NX", v -> ShareApp.menu(this))   // 3DECKER-NX: ShareApp, also offered after an opinion
+                .value("Pass the link to a friend, or show them a QR code").chevron(this).view);
         if (Gc.present()) {   // 3DECKER-NX: Dolphin's own RetroAchievements (GameCube and Wii; Azahar has none)
             String[] ra = Gc.achievements(this);
             String raLine = ra == null ? dev.peanuts.ui.Lang.any(this, "Off. GameCube and Wii: turn on and log in with your RetroAchievements account")

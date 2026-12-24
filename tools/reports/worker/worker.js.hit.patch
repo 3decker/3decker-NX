@@ -1,0 +1,36 @@
+diff --git a/worker/worker.js b/worker/worker.js
+index 99783f8..76749f4 100644
+--- a/worker/worker.js
++++ b/worker/worker.js
+@@ -9,11 +9,13 @@
+ // POST /report's continues (app 1.7.0+): the number of an earlier issue the report continues; the new one says "Continúa #N", is labeled continuacion,
+ // and #N gets one comment linking it (continues.js).
+ // POST /opinion (app 1.8.0+): 1 to 5 stars and a comment about the app, on one issue a week labeled opinion (opinion.js).
++// POST /hit (app 1.8.0+ and the page 3decker.github.io/3decker-NX): totals a day of link shares and visits, in Analytics Engine, about nobody (hit.js).
+ // GET /community.tsv (app 1.7.0+): what players report per game, the app's community.tsv format (community.js), kept an hour.
+ //
+ // Settings the Worker needs (Cloudflare: the Worker > Settings > Variables and Secrets / Bindings):
+ //   GITHUB_TOKEN  secret: a fine-grained GitHub token for 3decker/3decker-NX-reports only, permission "Issues: Read and write"
+ //   LIMITS        KV namespace binding (optional but recommended): counts reports per sender, so one phone cannot flood the repo
++//   STATS         Analytics Engine binding, dataset nx_share (optional): the totals of /hit; without it they are not counted
+ //
+ // What it accepts: POST /report with JSON {kind, title, report, what, log?}, header X-3decker-NX: 1. log (optional, from app 1.4.4): the part of
+ // the game's log the app cleaned (no file names, folders, keys or ids), posted as the issue's first comment. What is kept
+@@ -32,6 +34,7 @@ import { ask, asksFor, pickAsk, REPLY_HEADING } from "./askdev.js";
+ import { requestGame, requestCount } from "./request.js";
+ import { communityPage } from "./community.js";
+ import { opinion } from "./opinion.js";
++import { hit, hitOptions } from "./hit.js";
+ import { continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+@@ -72,6 +75,9 @@ async function route(req, env, ctx) {
+     if (url.pathname === "/request/count" && req.method === "GET") return requestCount(req, env, ctx, REPO, { json, overLimit, plain, quiet, github, ghGet, hmacHex, keySecret }, url);
+     // 1.8.0+: how the app is going for a player, stars and a comment (opinion.js); it takes no KV write
+     if (url.pathname === "/opinion" && req.method === "POST") return opinion(req, env, REPO, { json, plain, quiet, github, ghGet, hmacHex, keySecret });
++    // 1.8.0+: a share or a visit of the app's link, one more in the day's total (hit.js)
++    if (url.pathname === "/hit" && req.method === "OPTIONS") return hitOptions(req);
++    if (url.pathname === "/hit" && req.method === "POST") return hit(req, env);
+     // 1.7.0+: the players' reports per game as the app's community.tsv (community.js), for Does my game work? once a day
+     if (url.pathname === "/community.tsv" && req.method === "GET") return communityPage(req, env, ctx, REPO);
+     if (url.pathname !== "/report" || req.method !== "POST") return json({ error: "not found" }, 404);

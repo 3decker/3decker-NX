@@ -8,6 +8,8 @@ final class Opinion {
     private Opinion() {}
 
     static final int TEXT_MAX = 1000;
+    /** "Would you recommend it to a friend?": what goes ("" when not answered) and the words */
+    static final String[] RECOMMEND = {"yes", "maybe", "no"}, RECOMMEND_WORDS = {"Yes", "Maybe", "No"};
     static final long EVERY_MS = 7L * 24 * 3600 * 1000;
 
     /**
@@ -23,15 +25,15 @@ final class Opinion {
     }
 
     /** What goes with the stars, one "key: value" a line, as the form shows it */
-    static String lines(int stars, String app, String device, String gpu, String android, String lang) {
-        return "stars: " + (stars < 1 ? "-" : String.valueOf(stars)) + "\napp: " + app + "\ndevice: " + device + (gpu.isEmpty() ? "" : "\ngpu: " + gpu) + "\nandroid: " + android + "\nlang: " + lang;
+    static String lines(int stars, String recommend, String app, String device, String gpu, String android, String lang) {
+        return "stars: " + (stars < 1 ? "-" : String.valueOf(stars)) + (recommend.isEmpty() ? "" : "\nrecommend: " + recommend) + "\napp: " + app + "\ndevice: " + device + (gpu.isEmpty() ? "" : "\ngpu: " + gpu) + "\nandroid: " + android + "\nlang: " + lang;
     }
 
     /** The Worker's request body; the comment cleaned as a report's words are (no paths, file names or e-mail) and cut to TEXT_MAX */
-    static String sendBody(int stars, String text, String app, String device, String gpu, String android, String lang) {
+    static String sendBody(int stars, String recommend, String text, String app, String device, String gpu, String android, String lang) {
         String t = Feedback.scrubWords(text == null ? "" : text.trim(), TEXT_MAX);
         if (t.length() > TEXT_MAX) t = t.substring(0, TEXT_MAX);
-        return "{\"kind\":\"opinion\",\"stars\":" + stars + ",\"text\":" + Feedback.quote(t) + ",\"app\":" + Feedback.quote(app) + ",\"device\":" + Feedback.quote(device)
+        return "{\"kind\":\"opinion\",\"stars\":" + stars + (recommend.isEmpty() ? "" : ",\"recommend\":" + Feedback.quote(recommend)) + ",\"text\":" + Feedback.quote(t) + ",\"app\":" + Feedback.quote(app) + ",\"device\":" + Feedback.quote(device)
                 + ",\"gpu\":" + Feedback.quote(gpu) + ",\"android\":" + Feedback.quote(android) + ",\"lang\":" + Feedback.quote(lang) + "}";
     }
 }

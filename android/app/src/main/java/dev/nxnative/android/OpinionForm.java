@@ -24,10 +24,11 @@ final class OpinionForm {
     private static final long WAIT_MS = 1500;
 
     /** The form that shows, and what it holds */
-    private static final class Form { MainActivity a; boolean asked; int stars; String text = ""; }
+    private static final class Form { MainActivity a; boolean asked; int stars; String text = "", recommend = ""; }
     private static Form form;
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static Runnable waiting;
+    private static java.lang.ref.WeakReference<MainActivity> home = new java.lang.ref.WeakReference<>(null);
 
     private static String t(android.content.Context c, String en) { return dev.peanuts.ui.Lang.any(c, en); }
 
@@ -59,6 +60,8 @@ final class OpinionForm {
 
     /** Home shows (again): a form whose screen a fold closed comes back on this one; any other one left is let go */
     static void resume(MainActivity a) {
+        home = new java.lang.ref.WeakReference<>(a);
+        ShareApp.resume(a);   // the thank-you with the link to share, as this form
         Form f = form;
         if (f == null || f.a == a) return;
         form = null;
@@ -100,6 +103,8 @@ final class OpinionForm {
         });
         LinearLayout row = new LinearLayout(a);
         Button[] stars = new Button[5];
+        LinearLayout friend = new LinearLayout(a);
+        Button[] would = new Button[3];
         Button[] send = {null};
         Runnable paint = () -> {
             for (int i = 0; i < 5; i++) {
@@ -108,7 +113,15 @@ final class OpinionForm {
                 stars[i].setSelected(i == f.stars - 1);
             }
             text.setHint(t(a, f.stars == 1 || f.stars == 2 ? "What went wrong? (optional)" : "Your comment (optional)"));
-            lines.setText(Opinion.lines(f.stars, app(), device(), gpu(a), android(), lang(a)));
+            for (int i = 0; i < 3; i++) {
+                boolean on = Opinion.RECOMMEND[i].equals(f.recommend);
+                String word = t(a, Opinion.RECOMMEND_WORDS[i]);
+                would[i].setText(on ? "✓ " + word : word);
+                would[i].setContentDescription(word);
+                would[i].setSelected(on);
+                would[i].setTextColor(a.getColor(on ? R.color.bn_accent : R.color.bn_text_2));
+            }
+            lines.setText(Opinion.lines(f.stars, f.recommend, app(), device(), gpu(a), android(), lang(a)));
             if (send[0] != null) send[0].setEnabled(f.stars > 0);
         };
         for (int i = 0; i < 5; i++) {
@@ -122,6 +135,13 @@ final class OpinionForm {
             row.addView(stars[i], new LinearLayout.LayoutParams(0, Ui.dp(a, 56), 1));
         }
         box.group(row);
+        for (int i = 0; i < 3; i++) {
+            String is = Opinion.RECOMMEND[i];
+            would[i] = Ui.button(a, "", Ui.Kind.QUIET, v -> { f.recommend = is.equals(f.recommend) ? "" : is; paint.run(); });   // the same one again: no answer
+            friend.addView(would[i], new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        }
+        box.group(dev.peanuts.ui.Sheet.heading(a, t(a, "Would you recommend it to a friend? (optional)")));
+        box.under(friend);
         box.group(text);
         box.note(t(a, "Opinions are public on GitHub: don't write personal data (email, phone). This goes with your comment:"));
         box.under(lines);
@@ -145,7 +165,7 @@ final class OpinionForm {
     }
 
     private static void send(MainActivity a, Form f) {
-        String json = Opinion.sendBody(f.stars, f.text, app(), device(), gpu(a), android(), lang(a));
+        String json = Opinion.sendBody(f.stars, f.recommend, f.text, app(), device(), gpu(a), android(), lang(a));
         String once = SendOnce.key("opinion", json);
         if (!SendOnce.begin(once)) return;   // on its way already
         Toast.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
@@ -174,18 +194,14 @@ final class OpinionForm {
         } catch (java.io.IOException | RuntimeException e) { return -1; }
     }
 
-    private static void done(MainActivity a, Form f, int got) {
+    private static void done(MainActivity from, Form f, int got) {
+        MainActivity now = home.get(), a = (from.isFinishing() || from.isDestroyed()) && now != null && now.resumed ? now : from;   // a fold while it was sent: on the new screen
         if (a.isFinishing() || a.isDestroyed()) {   // the screen was made anew meanwhile: said in a line, on whichever shows
             Toast.makeText(a.getApplicationContext(), t(a, got == 200 ? "Your opinion was sent. Thank you!" : "Could not send it"), Toast.LENGTH_LONG).show();
             return;
         }
         if (got == 200) {
-            dev.peanuts.ui.Sheet s = new dev.peanuts.ui.Sheet(a);
-            s.setTitle(t(a, "Thank you!")).setPositiveButton("OK", null);
-            if (f.stars > 2) s.setMessage(t(a, "Your opinion was sent. We read them all to decide what to improve."));
-            else s.setMessage(t(a, "Your opinion was sent. If a game gave you trouble, open its page and tap Report this game: that report brings what we need to fix it. For anything else, ask the developer."))
-                    .setNeutralButton("Ask the developer", (d, w) -> AskDevForm.open(a));
-            s.show();
+            ShareApp.thanks(a, f.stars);
             return;
         }
         new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
