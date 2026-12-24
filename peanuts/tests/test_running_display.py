@@ -375,6 +375,9 @@ static int fence_step(void *f) { return (int)vk.vkWaitForFences(V.dev, 1, (VkFen
 #define VRED(...) ((void)0)
 #define vka_device_lost(what) (lost++)
 static void vka_tex_drop(void *im) { assert(im == (wait_result ? &next : &image)); drops++; }
+static int rec;   /* images a recorded command buffer holds: each is let go once */
+static void vka_tex_hold_recorded(void *im) { (void)im; rec++; }
+static void vka_tex_drop_recorded(void *im) { assert(rec > 0); rec--; vka_tex_drop(im); }
 static int frame(void *im, VkResult r) {
     int k = 0, count = F.count, ng = 1;
     F.count = count + 1;
