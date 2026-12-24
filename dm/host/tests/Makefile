@@ -339,6 +339,10 @@ $(B)/t_fpslock: t_fpslock.c ../hle_fpslock.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wno-unused-function $(GINC) -o $@ t_fpslock.c
 $(B)/t_fps_pace: t_fps_pace.c ../fps_pace.h | $(B)   # PEANUTS: t_fps_pace (#887)
 	$(CLANG) -O1 -Wall -o $@ t_fps_pace.c
+run: $(B)/t_a32_locks   # 3DECKER-NX: DM_A32_LOCKS' table
+	$(B)/t_a32_locks
+$(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
+	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread
 run: $(B)/t_same_dump   # 3DECKER-NX: DM_SAME_DUMP's decision
 	$(B)/t_same_dump
 $(B)/t_same_dump: t_same_dump.c ../same_dump.h | $(B)
