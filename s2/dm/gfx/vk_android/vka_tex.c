@@ -928,7 +928,7 @@ static int img_rawview(const vka_img *im) {
 static VkResult image_create_handle(const vka_img *im, VkImage *out) {
     VkImageCompressionControlEXT icc = {VK_STRUCTURE_TYPE_IMAGE_COMPRESSION_CONTROL_EXT, .flags = VK_IMAGE_COMPRESSION_DISABLED_EXT};   // PEANUTS: img_rawview
     VkImageFormatListCreateInfo fli = {VK_STRUCTURE_TYPE_IMAGE_FORMAT_LIST_CREATE_INFO, .pNext = im->rawv ? &icc : NULL, .viewFormatCount = im->nvf, .pViewFormats = im->vf};
-    VkImageCreateInfo ci = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .pNext = im->nvf ? &fli : NULL, .flags = im->cflags,
+    VkImageCreateInfo ci = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .pNext = im->nvf ? (const void *)&fli : im->rawv ? (const void *)&icc : NULL, .flags = im->cflags,   // (a depth image has no format list)
         .imageType = im->d.target == NVN_TEXTURE_TARGET_3D ? VK_IMAGE_TYPE_3D : VK_IMAGE_TYPE_2D, .format = im->f.vk, .extent = {im->w, im->h, im->depth},
         .mipLevels = im->levels, .arrayLayers = im->layers, .samples = (VkSampleCountFlagBits)im->samples, .tiling = VK_IMAGE_TILING_OPTIMAL, .usage = im->usage};
     return vk.vkCreateImage(V.dev, &ci, NULL, out);
