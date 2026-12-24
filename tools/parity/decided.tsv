@@ -1,0 +1,16 @@
+# commit	copy	ported|not needed|open	why (tools/parity/one_copy.py)
+eb4ee5f17	s2	ported	b993af38e, where it comes from
+8c0445bc2	s2	ported	3f1562d91, where it comes from (and f1ef90f4d)
+f1ef90f4d	adreno	ported	8c0445bc2
+381e25d67	host	ported	9d318622d, where it comes from
+ff8701033	host	ported	a23b58429, where it comes from
+b2950b4eb	host	ported	59f7a2ebd, where it comes from
+589b13e8e	adreno	ported	779ac2645, where it comes from
+be6ede0fe	adreno	ported	c8fc91dd5, where it comes from
+be6ede0fe	s2	ported	ac7ade1e2
+4b3633859	adreno	ported	d53232872, where it comes from
+e7771fce2	adreno	ported	178595bf0, where it comes from
+e7771fce2	s2	ported	0b922c286 and 65017068e
+7b8e3d46c	adreno	ported	DM_VK_ADPF_EFFICIENT is in its vka_perf.c
+7b8e3d46c	s2	ported	DM_VK_ADPF_EFFICIENT is in its vka_perf.c
+876c1c63e	s2	not needed	32-bit games only: no dm/host/a32 there
