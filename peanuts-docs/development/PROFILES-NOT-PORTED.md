@@ -42,8 +42,10 @@ Asked for by players and not taken (nxnative's profiles, MIT, at `4ceb4384`):
 | WWE 2K18 1.04 | `010009800203E000` | NVN, SDK 3.4.0. peanuts-native #2482 (kikamitrsh22, open, a draft). It cannot be prepared without #2480, also open, which changes the rewriter for every game (a jump table form `main` has, and data the game keeps below its stack pointer); its 60 fps mode needs #2496 (code of a variant's own), and #2497 raises the Vulkan command buffer slots for every game |
 | FATAL FRAME: Maiden of Black Water | `0100BEB015604000` | No open project has a profile, only nxnative's recorded pipelines (no build IDs, modules or memory layout). A survey of a player's own dump is needed first |
 | Tony Hawk's Pro Skater 1 + 2 1.0.3 | `0100CC00102B4000` | 28,097 Unreal shaders inside Oodle-packed cooked files, decoded by the game's own code at Prepare: not checked with this game |
+| Harvest Moon: The Winds of Anthos 1.4.3 | `0100EAB0183F4000` | A rewriter change nobody has published: Prepare stops at `main+0x443b18`, a jump table read with `ldp x18, x17, [x17]`. The profile is peanuts-kits PR #172 (open), whose author ran it with a fix of their own and says so. Memory is tight too: 7.26 of 7.375 GiB of alias region, 134,982 shaders |
 
-BOXBOY! + BOXGIRL! (`010018300D006000`, nxnative PR #3611) is an open pull request there.
+Taken for 1.8.0, all marked untested: Yo-kai Watch 4++, Yakuza Kiwami, FIFA 18 (base game only), Minecraft Legends, Splatoon 3 and BOXBOY! + BOXGIRL!; each game's
+README.md says from where.
 
 ## Switch 2 (`s2/dm/games`)
 

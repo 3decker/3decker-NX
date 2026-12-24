@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 495 Switch 1 games (32-bit ones too, from 1.4.3; [8 new in 1.8.0, 4 in 1.7.4, 9 in 1.7.3, 5 in 1.7.2 and 165 in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | 496 Switch 1 games (32-bit ones too, from 1.4.3; [9 new in 1.8.0, 4 in 1.7.4, 9 in 1.7.3, 5 in 1.7.2 and 165 in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, a save state, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Not tested on a phone yet. |
@@ -73,7 +73,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **495 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **496 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -211,6 +211,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | FIFA 18 | `0100F7B002340000` | Profile from [peanuts-native #98](https://github.com/igawa6/peanuts-native/pull/98) (an open pull request by kenccc; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) only, without an update; some faces show wrong textures in close-ups |
 | Minecraft Legends | `01007C6012CC8000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/103) (an open pull request by Filip722; GPL-3.0-only), not tested yet in this app; update 1.18.19068.0 (v720896), the campaign without internet |
 | Splatoon 3 | `0100C2500FC20000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/100) (an open pull request by Filip722; GPL-3.0-only), not tested yet in this app; update 12.0.1 (v2883584), offline only, a phone with 12 GB of memory; its author played only the tutorial |
+| BOXBOY! + BOXGIRL! | `010018300D006000` | Profile from [nxnative #3611](https://github.com/seedds/nxnative/pull/3611) (an open pull request by Ishtiaq Ul Haq Syed; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
 
 <a id="games-174"></a>
 **Switch 1 games new in 1.7.4.** Four games players asked for. The profiles come from [nxnative](https://github.com/seedds/nxnative) (an iPhone and Mac project, MIT), where they run on a Mac or an iPhone. None has run on a phone with this app yet: tell us how they go with **Report this game** in the app. Preparing three of them takes longer than usual, because the app first reads the whole game to find its shaders; Shovel Knight starts once during the preparation to make its own.

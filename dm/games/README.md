@@ -566,6 +566,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [FIFA 18](0100F7B002340000/README.md) | `0100F7B002340000` | 1.0.0 | 3.4.0 | EA's FIFA engine; profile from peanuts-native #98, untested here | NVN |
 | [Minecraft Legends](01007C6012CC8000/README.md) | `01007C6012CC8000` | 1.18.19068.0 | 14.3.0 | RenderDragon; profile from peanuts-kits #103, untested here | NVN |
 | [Splatoon 3](0100C2500FC20000/README.md) | `0100C2500FC20000` | 12.0.1 | 20.5.32 | Nintendo EPD (sead / agl); profile from peanuts-kits #100, untested here | NVN |
+| [BOXBOY! + BOXGIRL!](010018300D006000/README.md) | `010018300D006000` | 1.0.1 | 6.4.2 | Unity 2017.4 IL2CPP, FMOD; profile from nxnative #3611, untested here | NVN |
 
 ## Keys
 

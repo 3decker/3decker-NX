@@ -350,6 +350,10 @@
    "console": "Switch 1",
    "name": "Grand Theft Auto: Vice City – The Definitive Edition"
   },
+  "010018300D006000": {
+   "console": "Switch 1",
+   "name": "BOXBOY! + BOXGIRL!"
+  },
   "0100187003A36000": {
    "console": "Switch 1",
    "name": "Pokémon: Let's Go, Eevee!"
@@ -3084,6 +3088,27 @@
    },
    "reports": [
     579
+   ]
+  },
+  {
+   "id": "1.8.0-pedido-boxboy",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "010018300D006000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Necesitas el juego base y esa actualización. Hasta ahora solo se ha jugado en una Mac, nunca en Android: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Você precisa do jogo base e dessa atualização. Até agora só foi jogado em um Mac, nunca no Android: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 1.0.1 update. You need the base game and that update. So far it has only been played on a Mac, never on Android: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    506
    ]
   },
   {
