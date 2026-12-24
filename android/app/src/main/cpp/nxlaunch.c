@@ -69,6 +69,7 @@ void nxhost_motion_sens(float factor);
 void peanuts_ovl_block(int slot, void *px, int w, int h, int stride);   // PEANUTS: its prototype
 #pragma weak nxhost_framegen_set
 #pragma weak nxhost_framegen_status
+#pragma weak nxhost_swapchain_refused   // 3DECKER-NX: vka_swapalt.h
 #pragma weak nxhost_framegen_engine_set   // 3DECKER-NX: not in the Mali engine
 #pragma weak nxhost_framegen_backend   // 3DECKER-NX: not in the Mali engine
 #pragma weak nxhost_framegen_enabled   // PEANUTS: requested state for the running display policy
@@ -646,6 +647,7 @@ JNIEXPORT jstring JNICALL Java_dev_nxnative_android_Native_frameGenBackend(JNIEn
     if (nxhost_framegen_backend) nxhost_framegen_backend(buf, sizeof buf);
     return (*env)->NewStringUTF(env, buf);
 }
+JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_screenRefused(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_swapchain_refused && nxhost_swapchain_refused() ? JNI_TRUE : JNI_FALSE; }   // 3DECKER-NX
 JNIEXPORT jstring JNICALL Java_dev_nxnative_android_Native_frameGenStatus(JNIEnv *env, jclass cls) {
     (void)cls; char buf[300], out[320];
     if (!nxhost_framegen_status) return (*env)->NewStringUTF(env, "-2 not in this host");

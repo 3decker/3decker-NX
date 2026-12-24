@@ -2520,3 +2520,10 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Cause:** the Vulkan replay copies the image but skips the copy into block-linear guest storage when the compute dispatch exceeds the X limit. Later buffer copies can read stale bytes.
 - **Fix:** with `DM_VK_B2T_GRID=1`, spread the mirror over multiple rows within both device limits. The shader counts words across the rows and ignores padding at the end.
 - **Found on:** LEGO Star Wars: The Skywalker Saga 1.10.0, AYN Thor, Turnip 27.0.0-R2.
+
+### A swapchain the GPU driver refuses (Android)
+
+- **Symptom:** a black screen while the game runs underneath, and `[RED] vk: vkCreateSwapchainKHR 1080x1920 format 37: -1000072003` at every present.
+- **Cause:** the driver does not take the window's buffers (`VK_ERROR_INVALID_EXTERNAL_HANDLE`). Why this driver refuses them on these phones is not known; Android picks a buffer's layout from the format and the usage, so another pair may work (a guess).
+- **Change (3DECKER-NX, not tested on a phone):** `swap_create` tries once more without transfer usage (the picture is then drawn instead of blitted) and with the surface's other UNORM formats (`vka_swapalt.h`); each try is a log line. After three refused rounds it asks again only after 1 to 30 seconds, the launcher says that the driver cannot show the picture, and the run's report names it (`swapchain-refused`, `gpu-no-screen`).
+- **Found on:** Luigi's Mansion 3 (report #692) and Bayonetta (report #551), Mali-G615, PanVK G615 1.1.5-FC.

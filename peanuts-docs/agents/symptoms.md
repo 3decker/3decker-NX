@@ -1074,6 +1074,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 - `[RED] vk: vertex attribute format 0x3e is not mapped`, dropping or misreading vertex attributes using `NVN_FORMAT_RGB10A2UI` (or `RGB10A2I`, `RGB10A2_UI2F`, `RGB10A2_I2F`). → [Packed 10-10-10-2 integer and scaled vertex attribute formats (Android)](../reference/rendering.md#packed-10-10-10-2-integer-and-scaled-vertex-attribute-formats-android)
 - `[RED] bind handle count 119` or `[RED] bind handle count 121` flooded across frames, with the game's texture/image binds dropped. → [Command-buffer handle binds over 32 handles](../reference/rendering.md#command-buffer-handle-binds-over-32-handles)
 - the first Episode IV corridor is nearly white with bright patches of color. The log shows `65536 workgroups, limit 65535` on two BC6H uploads. → [Large texture uploads leave the scene lit in rainbow colors on Android](../reference/rendering.md#large-texture-uploads-leave-the-scene-lit-in-rainbow-colors-on-android)
+- a black screen while the game runs underneath, and `[RED] vk: vkCreateSwapchainKHR 1080x1920 format 37: -1000072003` at every present. → [A swapchain the GPU driver refuses (Android)](../reference/rendering.md#a-swapchain-the-gpu-driver-refuses-android)
 
 ## Shaders
 

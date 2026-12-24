@@ -139,6 +139,8 @@ public final class Native {
 
     /** "<state> <reason>": state 0 off, 1 generating, 2 on and not generating, -1 unavailable, -2 not in this host. */
     static native String frameGenStatus();
+    /** 3DECKER-NX: whether the GPU driver refused the screen's images in every format and usage tried (nxhost_swapchain_refused): no picture */
+    static native boolean screenRefused();
     /** PEANUTS: requested running FG state, including warm-up: 0 off, 1 enabled, -1 unavailable interface. */
     static native int frameGenEnabled();
 
