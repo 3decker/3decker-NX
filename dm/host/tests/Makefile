@@ -344,6 +344,10 @@ run: $(B)/t_a32_locks   # 3DECKER-NX: DM_A32_LOCKS' table
 	$(B)/t_a32_locks
 $(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
 	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread
+run: $(B)/t_a32_fit   # 3DECKER-NX: a smaller block for a 32-bit game's refused request
+	$(B)/t_a32_fit
+$(B)/t_a32_fit: t_a32_fit.c ../a32/a32_fit.h | $(B)
+	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_a32_fit.c
 run: $(B)/t_same_dump   # 3DECKER-NX: DM_SAME_DUMP's decision
 	$(B)/t_same_dump
 $(B)/t_same_dump: t_same_dump.c ../same_dump.h | $(B)

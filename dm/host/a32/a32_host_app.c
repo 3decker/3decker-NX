@@ -17,6 +17,7 @@
 #include "../plat/plat.h"
 #include "a32_bridge.h"
 #include "a32_locks.h"
+#include "a32_fit.h"
 #include "a32_hostsigs.h"   /* generated at build time from dm/host's HLE_FORCE declarations (dm/tools/a32/hostsigs.py) */
 #include "a32_load.h"
 #include "a32_low.h"
@@ -577,7 +578,8 @@ static void *heap_log_thread(void *p) {
    the same size, main+0x6c3a94: capacity at +0, used at +4), ModelMemoryPool 128 MB. On 1,566-1,568 MB the last gets no memory and the game writes through its null address.
    Pikmin 3 Deluxe 1.2.0 (main d467f5ad...): a block of 52 MB, then sead's GameFramework::initialize (main+0x10bb4fc) with a root heap of 1,545 MB (main+0x584): 1,597 MB */
 enum { LM2_POOL = 0x6c5558, LM2_LIST = 0x6c3a94, LM2_TRANSIENT = 0x3818ac8, LM2_TRANSIENT_LR = 0x6d29f4, LM2_TEXTURE_LR = 0x6c8980, LM2_LIST_LR = 0x6c8aa8,
-       LM2_TRANSIENT_FRAME = 0x7200000, LM2_TEXTURE = 0x1C200000, P3_INIT = 0x10bb4fc, P3_ROOT = 0x60900000, P3_BLOCK = 0x3400000 };
+       LM2_TRANSIENT_FRAME = 0x7200000, LM2_TEXTURE = 0x1C200000, LM2_CLIP_RET = 0x69cfb0, LM2_CLIP_INIT = 0x69cfc8, LM2_CLIP_FAIL = 0x69d060, LM2_MALLOC = 0x6be4bc,
+       LM2_FREE = 0x6be4d0, LM2_CLIP = 96 << 20, LM2_CLIP_FLOOR = 16 << 20, LM2_CLIP_STEP = 8 << 20, LM2_CLIP_SPARE = 8 << 20, P3_INIT = 0x10bb4fc, P3_ROOT = 0x60900000, P3_BLOCK = 0x3400000 };
 static const uint32_t k_lm2_frame_floor = 114u << 20, k_lm2_texture_floor = 386u << 20;   /* the least each may have. Galaxy Z Fold6, 2026-12-23: 14 min of a mission used at most
    112.6 MB of a frame (so nothing is cut there) and 384 MB of textures from the title on, never more; with 386 the game ran on a region of 1,546 and of 1,566 MB (reports 422, 446, 462) */
 static a32_module *g_fix_main; static int g_fix_lm2, g_fix_p3;
@@ -603,6 +605,29 @@ static int lm2_pool_hook(a32_ctx *c) {
 static int lm2_list_hook(a32_ctx *c) {
     if (c->r[14] - g_fix_main->base == LM2_LIST_LR && c->r[1] == LM2_TEXTURE) { c->r[1] = g_lm2_texture; __atomic_store_n(&g_lm2_list, c->r[0], __ATOMIC_RELEASE); }
     push_and_go_on(c, LM2_LIST, 0x48F0u);
+    return 1;
+}
+/* The Pause menu's Guide clips (and Prepare's capture start, which opens one to compile the clip player's shaders): the player (main+0x69cf90) asks malloc for one block of
+   96 MB, a StandardAllocator of its own for the GLSLC compiler, its command memory and the clip's textures. On a short region it gets null, returns an error nobody looks at, and
+   the next frame locks a mutex at null+0x20 (sdk+0x14b4fc; reports 267 and 327: 0.9 MB free, five minutes into the capture start). Hooked where malloc returns: a block it
+   gave goes on as before; for null a smaller one is asked for, the largest that leaves LM2_CLIP_SPARE to the game (a32_fit_block) */
+static uint32_t lm2_clip_try(void *u, uint32_t size) {
+    a32_ctx *c = u; int stop; uint32_t p = a32_call(&g_rt, c, g_fix_main->base + LM2_MALLOC, 1, &size, &stop);
+    return stop == A32_STOP_RETURN ? p : 0;
+}
+static void lm2_clip_free(void *u, uint32_t p) { int stop; a32_call(&g_rt, u, g_fix_main->base + LM2_FREE, 1, &p, &stop); }
+static int lm2_clip_hook(a32_ctx *c) {
+    uint32_t got = c->r[0], size = LM2_CLIP, self = c->r[4], sp = c->r[13], fp = c->r[11];
+    if (!got) {
+        got = a32_fit_block(LM2_CLIP, LM2_CLIP_FLOOR, LM2_CLIP_STEP, LM2_CLIP_SPARE, &size, lm2_clip_try, lm2_clip_free, c);
+        if (got) LOG("a32: Luigi's Mansion 2 HD's clip player: %u MB instead of 96 MB, which the game's memory no longer had (DM_A32_HEAP_FIT)", size >> 20);
+        else LOG("[RED] a32: Luigi's Mansion 2 HD's clip player: not even %u MB left for it", LM2_CLIP_FLOOR >> 20);
+    }
+    *(volatile uint32_t *)(uintptr_t)(self + 0x24) = got;   /* cmp r0, #0; str r0, [r4, #0x24]; beq the error's return */
+    c->r[13] = sp; c->r[11] = fp; c->r[4] = self; c->r[0] = got;
+    if (!got) { c->next_pc = g_fix_main->base + LM2_CLIP_FAIL; return 1; }
+    c->r[1] = got; c->r[0] = self; c->r[2] = size;          /* mov r1, r0; mov r0, r4; mov r2, #0x6000000; then bl StandardAllocator::Initialize */
+    c->next_pc = g_fix_main->base + LM2_CLIP_INIT;
     return 1;
 }
 static int p3_init_hook(a32_ctx *c) {
@@ -640,6 +665,16 @@ static int fix_hook(a32_module *m, uint32_t off, uint32_t word, int slot) {
     if (*(const volatile uint32_t *)(uintptr_t)(m->base + off) != word || k + 1 >= m->table_n || !m->table[k + 1]) return -1;
     return a32_module_hook(m, off, slot, g_rt.bridge_lo + 4u * (HOOK_SLOT0 + (uint32_t)slot));
 }
+/* the clip player's hook: only where the code is the one read (the words at both ends of what the hook does itself) and each address it goes on at has a translation */
+static int lm2_clip_install(a32_module *m) {
+    static const uint32_t at[] = {LM2_CLIP_RET - 8, LM2_CLIP_RET, LM2_CLIP_RET + 4, LM2_CLIP_RET + 8, LM2_CLIP_RET + 12, LM2_CLIP_RET + 16, LM2_CLIP_RET + 20};
+    static const uint32_t w[] = {0xE3A00406u /* mov r0, #0x6000000 */, 0xE3500000u /* cmp r0, #0 */, 0xE5840024u /* str r0, [r4, #0x24] */, 0x0A000028u /* beq the error */,
+                                 0xE1A01000u /* mov r1, r0 */, 0xE1A00004u /* mov r0, r4 */, 0xE3A02406u /* mov r2, #0x6000000 */};
+    for (size_t i = 0; i < sizeof at / sizeof *at; i++) if (*(const volatile uint32_t *)(uintptr_t)(m->base + at[i]) != w[i]) return -1;
+    static const uint32_t to[] = {LM2_CLIP_INIT, LM2_CLIP_FAIL, LM2_MALLOC, LM2_FREE};
+    for (size_t i = 0; i < sizeof to / sizeof *to; i++) { uint32_t k = (to[i] - m->code_lo) / 4; if (k >= m->table_n || !m->table[k]) return -1; }
+    return a32_module_hook(m, LM2_CLIP_RET, 0, g_rt.bridge_lo + 4u * HOOK_SLOT0);
+}
 /* 1 when the game is one of the two */
 static int fixed_pools_install(void) {
     a32_module *m = NULL;
@@ -667,6 +702,7 @@ static int fixed_pools_install(void) {
     if (fix_hook(m, LM2_POOL, 0xE92D48F0u, 2) || fix_hook(m, LM2_LIST, 0xE92D48F0u, 3)) {
         LOG("[RED] a32: DM_A32_HEAP_FIT: Luigi's Mansion 2 HD's pool code is not where it was; nothing changed"); return 1; }
     g_fix_lm2 = 1;
+    if (g_heap_fit && short_region && lm2_clip_install(m)) LOG("[RED] a32: DM_A32_HEAP_FIT: Luigi's Mansion 2 HD's clip player is not where it was; its 96 MB stay as they are");
     LOG("a32: Luigi's Mansion 2 HD's pools: transient 3 x %u MB instead of 3 x 114 MB, textures %u MB instead of 450 MB (the heap region is %u MB)", g_lm2_frame >> 20,
         g_lm2_texture >> 20, g_heap_region >> 20);
     pthread_t th;
@@ -785,6 +821,7 @@ int a32_host_bridge(a32_ctx *c, uint32_t i) {
     if (g_locks_on && i - (HOOK_SLOT0 + LOCK_HOOK0) < 3) return lock_hook(c, (int)(i - (HOOK_SLOT0 + LOCK_HOOK0)));   /* DM_A32_LOCKS */
     if (i == HOOK_SLOT0 && g_heap_body) return heap_create_hook(c);   /* 3DECKER-NX: the entry hooks above */
     if (i == HOOK_SLOT0 + 1 && g_try_alloc) return try_alloc_hook(c);
+    if (i == HOOK_SLOT0 && g_fix_lm2) return lm2_clip_hook(c);
     if (i == HOOK_SLOT0 + 2 && g_fix_lm2) return lm2_pool_hook(c);
     if (i == HOOK_SLOT0 + 3 && g_fix_lm2) return lm2_list_hook(c);
     if (i == HOOK_SLOT0 + 2 && g_fix_p3) return p3_init_hook(c);

@@ -76,6 +76,17 @@ cannot be skipped, so this start takes about five minutes; the game finds its ow
   that short, and changes nothing on other phones. Measured on a Galaxy Z Fold6, 2026-12-23: 14 minutes of a mission used at most 384 MB of textures (from the title on, never more)
   and 112.6 of a frame's 114 MB of transient memory, so the transient pool is not cut. With the region held to 1,546 MB (`DM_A32_HEAP_MB`) the game crashed as in the reports; with
   386 MB of textures the title ran at 60 fps on 1,546 and on 1,566 MB. Not measured: later mansions, and a real AYN Thor or Retroid Pocket 6.
+- The Guide's clip player asks for one block of 96 MB more (`main+0x69cf90`: `malloc(0x6000000)`, made into a `StandardAllocator` for its two shader compiles, its command
+  memory and the clip's textures). On a short region it got null, the player's setup returned an error nobody reads, and the next frame locked a mutex at null+0x20
+  (`sdk+0x14b4fc`). That is what reports 267 and 327 show (AYN Thor, 1.6.1 and 1.6.3): not play but **Prepare's capture start** (`DM_KEYS`, `DM_AUDIO=0`, an empty save), five
+  minutes in, at the press that opens the first clip, with 0.9 MB of heap free. The start then ends with neither shader caught, so by its own rule (`RuntimeShaderMap.stillMissing`) Prepare stops for them, and
+  in play the Pause menu's Guide closes the game. 386 MB of textures give back 64 MB, still not 96.
+- So with the same option, on the same short regions, a refused 96 MB is asked for again smaller (`a32_host_app.c` `lm2_clip_hook`, `a32_fit.h`): the largest of 88, 80 … 16 MB that leaves
+  8 MB in one piece. When malloc gives the 96 MB nothing changes. The log says `clip player: N MB instead of 96 MB`; a `[RED] StandardAllocator … refused` line after it would
+  mean that N was not enough for the shader compiler or the textures. **Read from the code and the two logs, not run on a phone**: how much of the 96 MB the player uses is
+  not measured.
+- A few AYN Thors have ART's region space at 1,536 MB, not 1,024 (reports 267, 327: 1,306-1,309 MB free below 4 GB). The capture start runs there because it has no sound; a normal start
+  with sound failed on 1,566 MB before the option, and the least tried with it is 1,546, so on those phones the game most likely still stops at its start. No such log yet.
 - To measure more: `DM_A32_HEAP_LOG=1` logs both peaks; `DM_A32_POOL_CAP=<MB of a transient frame>,<MB of textures>` tries sizes.
 
 ## Found on this game
