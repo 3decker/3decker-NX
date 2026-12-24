@@ -2351,6 +2351,28 @@
    "area": "juego"
   },
   {
+   "id": "1.7.3-overcooked-mas-cocinas",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0100F28011892000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación incluye ahora los gráficos de muchas más cocinas: antes solo llevaba los de los menús y la primera cocina. Si ya lo preparaste, prepáralo otra vez. Todavía no lo hemos probado en un teléfono.",
+    "pt": "A preparação agora inclui os gráficos de muitas outras cozinhas: antes só levava os dos menus e da primeira cozinha. Se você já preparou o jogo, prepare de novo. Ainda não testamos em um celular.",
+    "en": "Preparing the game now includes the graphics of many more kitchens: before, it only had those of the menus and the first kitchen. If you already prepared it, prepare it again. We have not tried it on a phone yet."
+   },
+   "area": "juego",
+   "reports": [
+    423
+   ]
+  },
+  {
    "id": "1.7.3-bayonetta-driver-mali",
    "version": "1.7.3",
    "date": "-",

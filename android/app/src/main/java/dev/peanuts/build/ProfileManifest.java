@@ -33,6 +33,9 @@ public final class ProfileManifest {
     // padding to the pointers of pso_key at 88. pso_key: vs, fs (8 bytes each), cfmt[8], dfmt, sfmt, samples, blend_en, chmask, a2c, ... atest, logic (352 bytes)
     static final int VS = 0, FS = 24, NAME = 24, VS_STAGE = 48, FS_STAGE = 49, FZ = 51, KEY = 88, SAMPLES = KEY + 56, A2C = KEY + 68;
     static final int SIZE = 440, OLD = SIZE - 8;   // a row written before the alpha test and logic operation fields: 8 bytes shorter (pso_skey_parse)
+    // 3DECKER-NX: the later layouts only add at the end (nxnative's nvn_pso_skey.h): the vertex attributes 16 to 31 (64 bytes), then eight flags, of which the
+    // last is a software depth bias mode whose rows leave the pixel shader out. Their rows were all counted as malformed: 14 profiles gave no program at all
+    static final int ATTR_HI = SIZE + 64, FLAGS = ATTR_HI + 8, BIAS_CLAMP = FLAGS - 1;
 
     /** Why rows gave no record, by kind, for the reports */
     public static final class Counts {
@@ -56,8 +59,8 @@ public final class ProfileManifest {
             if (c.length < 2 || !c[0].equals("R")) continue;
             n.rows++;
             byte[] k = hex(c[1]);
-            if (k == null || k.length != SIZE && k.length != OLD) { n.malformed++; continue; }
-            if (k[FZ] != 0) { n.fz++; continue; }
+            if (k == null || k.length != SIZE && k.length != OLD && k.length != ATTR_HI && k.length != FLAGS) { n.malformed++; continue; }
+            if (k[FZ] != 0 || k.length == FLAGS && k[BIAS_CLAMP] != 0) { n.fz++; continue; }   // 3DECKER-NX: BIAS_CLAMP, no pixel shader named though the game has one
             byte[] vs = shader(k, VS), fs = shader(k, FS);
             boolean noFs = k[FS] == 0;
             if (vs == null || k[VS_STAGE] != 0 || !noFs && (fs == null || k[FS_STAGE] != 1)) { n.stages++; continue; }
