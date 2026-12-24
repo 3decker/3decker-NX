@@ -103,6 +103,7 @@
     X(DM_VK_DEV_ALLOC,           V.driver_id == VK_DRIVER_ID_MESA_TURNIP, restart, mem, "", 0, "0: the device keeps the driver's own host allocator; 1: a zero-size request gets one shared address...") \
     X(DM_VK_DIRECT_POOLS,        1, live, tex, "", 0, "Resolve direct descriptors against the pools selected by the executing queue") \
     X(DM_VK_DIRTY_IMAGE,         0, live, tex, "", 0, "1: textures with the IMAGE flag first used as a sample are tracked too (profile key tex_dirty_upload)") \
+    X(DM_VK_DISPATCH_HALF_KEY,   VKS_AT_USE, live, draw, "", 0, "=<hex key>[,…]: the dispatches of those compute shaders run in every other frame; what they wrote stays") \
     X(DM_VK_DISPATCH_LOG,        0, live, draw, "", 0, "1: logs one line per dispatch (its index in the frame, shader key, groups, workgroup size, shared memory,...") \
     X(DM_VK_DISPATCH_ORDER,      0, live, sync, "", 0, "1: records a full barrier after every compute dispatch, as before 2026-11-09; default 0: the barrier after a...") \
     X(DM_VK_DISPATCH_SKIP,       VKS_AT_USE, live, draw, "", 0, "=<from>[,<to>]: dispatches from..to of each frame (by DM_VK_DISPATCH_LOG's index; default to the end) are...") \

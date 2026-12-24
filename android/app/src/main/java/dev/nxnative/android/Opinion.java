@@ -13,21 +13,20 @@ final class Opinion {
     static final long EVERY_MS = 7L * 24 * 3600 * 1000;
 
     /**
-     * Whether Home asks now: right after an update of the app, then once a week; a new installation, a week after it. off: Don't ask again. version, askedVersion: the
-     * app's now and when it was last asked (null: never); askedAt: when that was. installed, updated: Android's first install and last update times (the same in a
-     * new installation)
+     * Whether Home asks now: at least a week after it last showed (or Does it work now?, WorksNow, did), whatever was updated meanwhile; when it never did, right after an
+     * update of the app, and in a new installation a week after it. off: Don't ask again. askedAt: when it last showed (0: never). installed, updated: Android's first
+     * install and last update times (the same in a new installation)
      */
-    static boolean due(boolean off, String version, String askedVersion, long askedAt, long installed, long updated, long now) {
-        return notDue(off, version, askedVersion, askedAt, installed, updated, now) == null;
+    static boolean due(boolean off, long askedAt, long installed, long updated, long now) {
+        return notDue(off, askedAt, installed, updated, now) == null;
     }
 
     /** Why it is not time (due's rule), for the log; null: it is time */
-    static String notDue(boolean off, String version, String askedVersion, long askedAt, long installed, long updated, long now) {
+    static String notDue(boolean off, long askedAt, long installed, long updated, long now) {
         if (off) return "Don't ask again was picked";
-        if (askedVersion == null) return updated > installed || now - installed >= EVERY_MS ? null : "new installation, " + hours(now - installed) + " h ago";
-        if (!askedVersion.equals(version)) return null;
+        if (askedAt == 0) return updated > installed || now - installed >= EVERY_MS ? null : "new installation, " + hours(now - installed) + " h ago";
         if (now - askedAt >= EVERY_MS || askedAt - now > EVERY_MS) return null;   // the second: the phone's clock was ahead that time
-        return "already shown in this version (" + version + ") " + hours(now - askedAt) + " h ago";
+        return "already shown " + hours(now - askedAt) + " h ago, less than a week";
     }
     private static long hours(long ms) { return ms / 3_600_000; }
 

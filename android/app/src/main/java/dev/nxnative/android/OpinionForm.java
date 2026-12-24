@@ -12,15 +12,15 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * 3DECKER-NX: "How is 3decker-NX going for you?" on Home, after an update of the app and then once a week (Opinion.due), and always from Settings › Help › Give us your
- * opinion. It waits a moment and shows only over a Home with nothing else on it: never over a game or beside another window; when Home is not free then, it tries again as
+ * 3DECKER-NX: "How is 3decker-NX going for you?" on Home, at most once a week, updates or not (Opinion.due), and always from Settings › Help › Give us your opinion. It
+ * gives way to a window about the player's reports (FollowUp, WorksNow): one a start. It waits a moment and shows only over a Home with nothing else on it: never over a game or beside another window; when Home is not free then, it tries again as
  * soon as it is (again). What was typed stays when a fold makes the screen anew and when it could not be sent. The log ("opinion window not shown: ...") says why it waits.
  */
 final class OpinionForm {
     private OpinionForm() {}
 
     static final String URL = Feedback.SEND_URL.isEmpty() ? "" : Feedback.SEND_URL.replaceAll("/report$", "/opinion");
-    private static final String OFF = "opinion_off", VERSION = "opinion_version", AT = "opinion_at";
+    private static final String OFF = "opinion_off", AT = "opinion_at";
     private static final long WAIT_MS = 1500;
 
     /** The form that shows, and what it holds; failed: "Could not send it" shows in its place, with that code */
@@ -43,6 +43,8 @@ final class OpinionForm {
         MAIN.postDelayed(waiting = () -> {
             waiting = null;
             if (form != null) return;
+            if (FollowUp.windowShown()) { pending = false; say("another window was shown in this start"); return; }
+            if (FollowUp.owed()) { say("a window about a report comes first"); return; }   // again() comes back once it closed or is let go
             String busy = busy(a);
             if (busy != null) { say(busy + "; it waits for Home"); return; }
             pending = false;
@@ -53,7 +55,13 @@ final class OpinionForm {
     }
 
     /** Home may be free now (its window got the focus, Settings, a game's page or the tour closed): the wait starts again if the window is still owed */
-    static void again(MainActivity a) { if (pending && a.resumed) later(a); }
+    static void again(MainActivity a) {
+        FollowUp.again(a);   // a window about a report that waits for Home too
+        if (pending && a.resumed) later(a);
+    }
+
+    /** The form (or its Could not send it) shows */
+    static boolean showing() { return form != null; }
 
     /** Home offered something else this time: the next time it shows */
     static void notNow() { stop(); say("Home offered another window this time"); }
@@ -65,7 +73,7 @@ final class OpinionForm {
     }
 
     /** What keeps Home from showing it, for the log; null: nothing */
-    private static String busy(MainActivity a) {
+    static String busy(MainActivity a) {
         if (!a.resumed || a.isFinishing() || a.isDestroyed()) return "Home is not in front";
         if (!a.onHome() || a.advancedOpen) return "another page is open";
         if (HomeTour.shows(a)) return "the Home tour is open";
@@ -86,7 +94,7 @@ final class OpinionForm {
             android.content.pm.PackageInfo i = a.getPackageManager().getPackageInfo(a.getPackageName(), 0);
             installed = i.firstInstallTime; updated = i.lastUpdateTime;
         } catch (android.content.pm.PackageManager.NameNotFoundException e) { return "the installation's dates cannot be read"; }
-        return Opinion.notDue(p.getBoolean(OFF, false), BuildConfig.VERSION_NAME, p.getString(VERSION, null), p.getLong(AT, 0), installed, updated, System.currentTimeMillis());
+        return Opinion.notDue(p.getBoolean(OFF, false), p.getLong(AT, 0), installed, updated, System.currentTimeMillis());
     }
 
     /** From Settings, whenever the player wants */
@@ -98,6 +106,8 @@ final class OpinionForm {
     /** Home shows (again): a form whose screen a fold closed comes back on this one; any other one left is let go */
     static void resume(MainActivity a) {
         home = new java.lang.ref.WeakReference<>(a);
+        FollowUp.resume(a);
+        WorksNow.resume(a);
         ShareApp.resume(a);   // the thank-you with the link to share, as this form
         Form f = form;
         if (f == null || f.a == a) return;
@@ -106,8 +116,9 @@ final class OpinionForm {
         if (f.failed != 0) notSent(a, f, f.failed); else show(a, f, f.asked);
     }
 
-    private static void asked(MainActivity a) {
-        Prefs.of(a).edit().putString(VERSION, BuildConfig.VERSION_NAME).putLong(AT, System.currentTimeMillis()).apply();
+    /** The window shows now (or WorksNow's, which counts for this week too) */
+    static void asked(MainActivity a) {
+        Prefs.of(a).edit().putLong(AT, System.currentTimeMillis()).apply();
     }
 
     private static String app() { return "3decker-NX " + BuildConfig.VERSION_NAME + " " + BuildConfig.NX_FLAVOR; }
@@ -200,10 +211,11 @@ final class OpinionForm {
         sh.setOnDismissListener(d -> {
             if (form != f || f.a != a || a.isChangingConfigurations()) return;   // a fold: resume shows it again
             form = null;
-            asked(a);
         });
         AlertDialog dialog = sh.show();
         dialog.setCanceledOnTouchOutside(false);   // a tap meant for Home as it opened closed it unseen, for a week; Back, B and its buttons close it
+        asked(a);
+        if (asked) FollowUp.windowIsShown();
         send[0] = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
         paint.run();
     }

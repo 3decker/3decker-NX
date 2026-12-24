@@ -47,7 +47,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 - **Ask the developer**: a question about the app. The answer comes back in the app.
 - **Help chat**: answers to common questions, and a way to ask the developer.
 - **Suggest an improvement**: a new option, a change or a fix, sent to the developer.
-- **Give us your opinion**: 1 to 5 stars and a comment on how the app is going for you. The app also asks after an update and once a week.
+- **Give us your opinion**: 1 to 5 stars and a comment on how the app is going for you. The app also asks once a week at most.
 - **Share 3decker-NX**: pass the app's link to a friend, copy it or show it as a QR code. The page it opens helps pick the right version.
 - **Report from another emulator**: how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here.
 

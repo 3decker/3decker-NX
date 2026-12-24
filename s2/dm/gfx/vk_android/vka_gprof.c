@@ -135,14 +135,14 @@ static void report(void) {
         for (int k = 0; k < ns; k++) { const gp_mark *a = &g_m[s[k].i - 1], *b = &g_m[s[k].i];
             char ws[200]; what_str(&b->w, ws, sizeof ws);
             VLOG("gpu prof: step #%d %.3f ms: %s:%d, %llu draws, %llu ops%s%s%s", s[k].i, s[k].ms, b->file, b->line, (unsigned long long)(b->draws - a->draws),
-                 (unsigned long long)(b->ops - a->ops), b->desc[0] ? "; pass " : "", b->desc, ws); }
+                 (unsigned long long)(b->ops - a->ops), !b->desc[0] ? "" : strncmp(b->desc, "clear ", 6) ? "; pass " : "; ", b->desc, ws); }
     if (g_split) split_report(s, ns);   // the steps still in GPU order
     qsort(s, (size_t)ns, sizeof *s, by_ms);
     for (int k = 0; k < ns && k < 16; k++) {
         const gp_mark *a = &g_m[s[k].i - 1], *b = &g_m[s[k].i];
         char ws[200]; what_str(&b->w, ws, sizeof ws);
         VLOG("gpu prof:  #%d %.3f ms: %s:%d, %llu draws, %llu passes, %llu ops%s%s%s", s[k].i, s[k].ms, b->file, b->line, (unsigned long long)(b->draws - a->draws),
-             (unsigned long long)(b->passes - a->passes), (unsigned long long)(b->ops - a->ops), b->desc[0] ? "; pass " : "", b->desc, ws);
+             (unsigned long long)(b->passes - a->passes), (unsigned long long)(b->ops - a->ops), !b->desc[0] ? "" : strncmp(b->desc, "clear ", 6) ? "; pass " : "; ", b->desc, ws);
     }
     {   // the dispatch steps by compute shader, and the draw steps by kind (vertex only, with mesh draws)
         struct { uint64_t key; int n; double ms; uint64_t wg; } cs[48]; int ncs = 0; double vms = 0, mms = 0, cms = 0; int nvs = 0, nms = 0;

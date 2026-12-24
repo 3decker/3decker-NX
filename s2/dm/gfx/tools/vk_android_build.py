@@ -527,16 +527,22 @@ def dim_byte(d):
     return v
 
 
+# A pixel shader may go on past its range: the range after it (320 on) belongs to no stage, up to the mesh fallback's own bindings at 381 (vk_android/vka_memu_abi.h), so 125.
+# Resident Evil Requiem has 192 pixel shaders of 66 to 75 bindings (found by Swap2-Native, a3caedd, MIT, which gives every stage 128 instead). Here a shader of up to 64 keeps the
+# bindings it had, byte for byte
+PS_BINDINGS = 125
+
+
 def place(stage, binds, m):
     """Set and binding of each record in the Vulkan ABI, written into the module"""
-    base = BIND_RANGE[stage] * VK['STAGE_BINDINGS']; n = 0
+    base = BIND_RANGE[stage] * VK['STAGE_BINDINGS']; n = 0; most = PS_BINDINGS if stage == 'ps' else VK['STAGE_BINDINGS']
     for e in sorted(binds, key=lambda e: e['tbind']):
         if e['kind'] in (abi.KIND_TEX_POOL, abi.KIND_SAMP_POOL):
             e['set'] = VK['SET_POOL']
             e['binding'] = VK['POOL_TEX_BINDING'] if e['kind'] == abi.KIND_TEX_POOL else VK['POOL_SAMP_BINDING']
             e['count'] = VK['POOL_TEX_COUNT'] if e['kind'] == abi.KIND_TEX_POOL else VK['POOL_SAMP_COUNT']
         else:
-            if n >= VK['STAGE_BINDINGS']: raise ValueError(f'more than {VK["STAGE_BINDINGS"]} bindings in one stage')
+            if n >= most: raise ValueError(f'more than {most} bindings in one stage')
             e['set'], e['binding'] = VK['SET_DRAW'], base + n; n += 1
         m.set_binding(e['id'], e['set'], e['binding'])
         if e['kind'] in SLOT_KINDS and e.get('reg') is None: e['flags'] |= VK['BF_NOSLOT']
@@ -1745,7 +1751,7 @@ print('modules by variant: ' + ', '.join(f'{_vn.get(v, v)} {n}' for v, n in sort
 print('capabilities: ' + ', '.join(f'{c} {n}' for c, n in caps.most_common()))
 print('extensions: ' + (', '.join(f'{c} {n}' for c, n in exts.most_common()) or 'none'))
 print('binding kinds: ' + ', '.join(f'{k.lower()} {n}' for k, n in kinds.most_common()))
-print('most set-0 bindings in one shader: ' + ', '.join(f'{s} {n}' for s, n in sorted(mx.items())) + f' (range {VK["STAGE_BINDINGS"]} a stage)')
+print('most set-0 bindings in one shader: ' + ', '.join(f'{s} {n}' for s, n in sorted(mx.items())) + f' (range {VK["STAGE_BINDINGS"]} a stage, ps up to {PS_BINDINGS})')
 print(f'shaders with a binding whose slot was not decoded {S["noreg"]}, with an unrecognized binding kind {S["unk"]}')
 for e, n in (bad_nr + bad_uk).most_common(8): print(f'  {n:5d}  {e}')
 print(f'min / max / clamp made NaN-exact (NMin / NMax / NClamp): {S["precise"]} in {S["precise_n"]} shaders')

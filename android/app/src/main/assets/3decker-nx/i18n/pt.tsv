@@ -3327,12 +3327,10 @@ A compressed archive: unpack it first, then Rescan.	Um arquivo compactado: desco
 {} files not shown	{} arquivos não mostrados
 Files not shown	Arquivos não mostrados
 Still open	Ainda aberto
-Send it from here with no account, or open GitHub to send it with yours. Reports are public: they help others with your phone and help improve the settings.	Envie daqui sem conta, ou abra o GitHub para enviar com a sua. Relatórios são públicos: ajudam outros com seu celular e ajudam a melhorar as configurações.
 What happened? (optional)	O que aconteceu? (opcional)
 Send	Enviar
 Sending…	Enviando…
 Thank you!	Obrigado!
-Report #{} was sent. Each week the reports are read to improve the settings for every phone.	O relatório #{} foi enviado. Toda semana os relatórios são lidos para melhorar as configurações de cada celular.
 See it	Ver
 Could not send it	Não deu para enviar
 Too many reports today. Try again tomorrow, or send it with GitHub.	Relatórios demais hoje. Tente de novo amanhã ou envie pelo GitHub.
@@ -5154,9 +5152,7 @@ Search the changes (water, crash, fps…)	Busque nas mudanças (água, fechament
 Nothing of this kind for your phone yet.	Nada deste tipo ainda para o seu celular.
 Nothing of this kind yet.	Nada deste tipo ainda.
 Answer sent	Resposta enviada
-Questions about your reports	Perguntas sobre seus relatórios
 The developer has a question about your report #{}	O desenvolvedor tem uma pergunta sobre o seu relatório #{}
-When the developer asks something about a report you sent	Quando o desenvolvedor pergunta algo sobre um relatório que você enviou
 A newer Qualcomm driver ({} or later) works better in this game on your GPU: your phone's own driver closes it. Install one to use it.	Um driver Qualcomm mais novo ({} ou posterior) funciona melhor neste jogo na sua GPU: com o driver do seu celular ele fecha. Instale um para usá-lo.
 Qualcomm {} or later, not installed	Qualcomm {} ou posterior, não instalado
 CPU limit	Limite da CPU
@@ -5473,7 +5469,6 @@ A {} game is running. Close it first, then use the shortcut again. One game runs
 Go back to the game	Voltar ao jogo
 This version of the app cannot play that console's games. Install the version that has it, then add the shortcut again.	Esta versão do app não consegue jogar os jogos desse console. Instale a versão que o tem e depois adicione o atalho de novo.
 The game this shortcut starts is not where it was: it was moved or deleted, or its folder was taken off the list. Find it here, hold it and tap Add to home screen to make the shortcut again.	O jogo que este atalho inicia não está mais onde estava: foi movido ou apagado, ou a pasta dele saiu da lista. Encontre-o aqui, mantenha pressionado e toque em Adicionar à tela inicial para criar o atalho de novo.
-Continues report # (optional)	Continua o relatório n.º (opcional)
 Type only the report's number, for example 311 or #311	Digite só o número do relatório, por exemplo 311 ou #311
 A 32-bit game keeps all its memory below 4 GB, and on this phone Android already holds part of that space: the game got less than it needs and stopped.	Um jogo de 32 bits precisa manter toda a memória abaixo de 4 GB, e neste celular o Android já ocupa parte desse espaço: o jogo recebeu menos do que precisa e parou.
 This phone is short of 32-bit memory for this game: Android leaves less free than it needs. It is not a problem with your settings.	Falta memória de 32 bits neste celular para este jogo: o Android deixa livre menos do que ele precisa. Não é um problema da sua configuração.
@@ -5800,7 +5795,7 @@ Your opinion was sent. We read them all to decide what to improve.	Sua opinião 
 Your opinion was sent. If a game gave you trouble, open its page and tap Report this game: that report brings what we need to fix it. For anything else, ask the developer.	Sua opinião foi enviada. Se um jogo deu problema, abra a página dele e toque em Reportar este jogo: esse relatório traz o que precisamos para corrigir. Para o resto, pergunte ao desenvolvedor.
 Too many opinions today. Try again tomorrow from Settings, Help.	Já há opiniões demais hoje. Tente amanhã em Configurações, Ajuda.
 Back to my opinion	Voltar à minha opinião
-How the app is going for you, from 1 to 5 stars, with a comment if you like and no account. The app also asks after an update and once a week, unless you tap Don't ask again. Opinions are public on GitHub.	Como vai o app para você, de 1 a 5 estrelas, com um comentário se quiser e sem conta. O app também pergunta depois de atualizar e uma vez por semana, a menos que você toque em Não perguntar de novo. As opiniões são públicas no GitHub.
+How the app is going for you, from 1 to 5 stars, with a comment if you like and no account. The app also asks once a week at most, unless you tap Don't ask again. Opinions are public on GitHub.	Como vai o app para você, de 1 a 5 estrelas, com um comentário se quiser e sem conta. O app também pergunta no máximo uma vez por semana, a menos que você toque em Não perguntar de novo. As opiniões são públicas no GitHub.
 Cannot read the free space of {}.	Não é possível ler o espaço livre de {}.
 The app cannot check the free space next to the game files. Check that All files access is on for the app.	O app não consegue ver o espaço livre junto aos arquivos do jogo. Verifique se o acesso a todos os arquivos está ativado para o app.
 The app cannot write to the folder next to the game files. Check that All files access is on for the app, or move the game files to a folder the app can write to.	O app não consegue gravar na pasta junto aos arquivos do jogo. Verifique se o acesso a todos os arquivos está ativado, ou mova os arquivos do jogo para uma pasta em que o app possa gravar.
@@ -5868,7 +5863,6 @@ Your friend points their phone's camera here.	Seu amigo aponta a câmera do celu
 QR code with the app's link	Código QR com o link do app
 Pass the app's link to a friend with any app on your phone, copy it, or show it as a QR code. The page it opens helps pick the right version. Only the number of times the link is shared and opened is counted, not who does it.	Passe o link do app a um amigo com qualquer app do celular, copie-o ou mostre-o como código QR. A página que ele abre ajuda a escolher a versão certa. Só se conta quantas vezes o link é compartilhado e aberto, não quem faz isso.
 No	Não
-The log only goes with Send: Open GitHub does not take it.	O log só vai com Enviar: Abrir GitHub não o leva.
 This part could not be shown ({}). Send us a picture of this line.	Esta parte não pôde ser mostrada ({}). Envie para nós uma captura desta linha.
 The keyboard is hidden	O teclado está oculto
 Android hides the on-screen keyboard because this device says a physical keyboard is connected. Turn on the on-screen keyboard in Android's settings to type here.	O Android oculta o teclado na tela porque este dispositivo diz que há um teclado físico conectado. Ative o teclado na tela nas configurações do Android para escrever aqui.
@@ -5914,3 +5908,51 @@ Use the games you have there without preparing them all again	Use os jogos que v
 How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	Como trazer seus jogos, packs e salvamentos do Peanuts Native, passo a passo, sem preparar cada jogo de novo.
 A save folder	Uma pasta de salvamento
 A .zip (from Back up saves, or a zipped save folder)	Um .zip (de Fazer backup dos salvamentos, ou uma pasta de salvamento compactada)
+Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	Toque em Enviar: não precisa de conta. Os relatórios são públicos: ajudam outros com o mesmo celular e ajudam a melhorar as configurações.
+The sound is wrong	O som está errado
+Sound	Som
+What do you hear?	O que se ouve?
+No sound at all	Nenhum som
+It cuts out or crackles	Falha ou estala
+Some sounds or voices are missing	Faltam alguns sons ou vozes
+It is late or too slow	Está atrasado ou lento demais
+Noise or distorted sound	Ruído ou som distorcido
+What could be better? (tap all that apply)	O que poderia melhorar? (toque em tudo o que se aplica)
+The sound	O som
+The phone gets hot	O celular esquenta
+It runs slowly	Fica lento
+The picture	A imagem
+It closes	Ele fecha
+Something else	Outra coisa
+Is this the same problem as your report #{}?	É o mesmo problema do seu relatório #{}?
+Yes, the same problem	Sim, o mesmo problema
+No, another problem	Não, é outro problema
+The same problem as report #{}	O mesmo problema do relatório #{}
+More details (optional)	Mais detalhes (opcional)
+See everything that is sent	Ver tudo o que é enviado
+Other ways	Outras formas
+GitHub's page needs an account and does not take the log: with Send it goes.	A página do GitHub pede uma conta e não leva o log: com Enviar ele vai.
+GitHub's page needs an account.	A página do GitHub pede uma conta.
+Report #{} was sent. It shows players with a phone like yours how this game runs.	O relatório #{} foi enviado. Ele mostra a jogadores com um celular como o seu como este jogo funciona.
+Report #{} was sent. If the developer has a question or news about it, it shows here, in the app.	O relatório #{} foi enviado. Se o desenvolvedor tiver uma pergunta ou novidade sobre ele, ela aparece aqui, no app.
+News about your report	Novidades do seu relatório
+The developer wrote to you	O desenvolvedor escreveu para você
+The developer has news about your report #{}:	O desenvolvedor tem novidades sobre o seu relatório #{}:
+The developer has news about your report #{}	O desenvolvedor tem novidades sobre o seu relatório #{}
+The developer wrote about your report #{}:	O desenvolvedor escreveu sobre o seu relatório #{}:
+The developer wrote about your report #{}	O desenvolvedor escreveu sobre o seu relatório #{}
+Still happens	Ainda acontece
+Tell the developer what happens now. The newest log helps the most.	Conte ao desenvolvedor o que acontece agora. O log mais recente é o que mais ajuda.
+Your answer and the app's version are added to the public report on GitHub.	Sua resposta e a versão do app são adicionadas ao relatório público no GitHub.
+Your reports	Seus relatórios
+When the developer asks something or has news about a report you sent	Quando o desenvolvedor pergunta algo ou tem novidades de um relatório que você enviou
+Does it work now?	Já funciona?
+You told us before that {} closed or did not open. Does it work now?	Antes você nos disse que {} fechava ou não abria. Já funciona?
+You told us before that {} did not finish preparing. Now it is prepared and it ran. Does it work now?	Antes você nos disse que {} não terminava de ser preparado. Agora foi preparado e rodou. Já funciona?
+You told us before that {} looked wrong. Does it work now?	Antes você nos disse que {} aparecia errado. Já funciona?
+You told us before that {} ran slowly. Does it work now?	Antes você nos disse que {} ficava lento. Já funciona?
+You told us before that the sound of {} was wrong. Does it work now?	Antes você nos disse que o som de {} estava errado. Já funciona?
+Better, but not completely	Melhor, mas não totalmente
+Still the same	Continua igual
+How does it run now?	Como funciona agora?
+It is sent as a public report on GitHub, next to your report #{}. Don't write personal data (email, phone).	É enviado como um relatório público no GitHub, junto ao seu relatório #{}. Não escreva dados pessoais (e-mail, telefone).

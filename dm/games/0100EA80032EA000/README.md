@@ -61,6 +61,8 @@ RomFS and 40 from `main`. Two of them are sead's primitive drawer.
   region is below 1,696 MB. `SoundHeapSub` is made inside it with its free size less 10 MB (`main+0x8072a0`) and the sound system loads `Sound.bfsar`'s data into it
   (the file is 338 MiB). Fold6 2026-12-22, region 1,568 MB, `SoundHeap` 224 MB: title and demo levels at 60 fps for 3 min, no crash; 211 MB of `SoundHeapSub`'s 214 MB
   touched. Not checked: sound in every level, the world map with the course caches in use, a 1,546 MB region (the floor leaves it 14 MB short of 1,696 MB).
+  Report 618 (AYN Thor, 887 MB) is a phone whose ART region space is 1,536 MB in the middle of the range: with the option its unused end is given back first, which makes 1,702 MB
+  there ([memory](../../../peanuts-docs/reference/memory.md)); read from the report's memory map, not run. Where that space lies low (1,306 MB) the game still does not fit.
   `DM_A32_HEAP_LOG=1` logs each heap and how much of it was touched; `DM_A32_HEAP_CAP=<name>:<MB>` overrides by hand.
 
 ## Rendering

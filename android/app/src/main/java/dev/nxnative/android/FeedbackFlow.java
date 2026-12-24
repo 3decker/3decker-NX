@@ -12,10 +12,11 @@ import java.util.Map;
 /**
  * 3DECKER-NX: "Send a report" for the reports repository (Feedback), in four steps a player without any debugging knowledge can follow:
  * <ol>
- * <li>what happened (Feedback.Kind: it closed, it did not build, it draws wrong, it runs slowly, it works well); skipped when the caller knows it (a crash);</li>
+ * <li>what happened (Feedback.Kind: it closed, it did not build, it draws wrong, it runs slowly, the sound is wrong, it works well); skipped when the caller knows it (a crash);</li>
  * <li>a rating of 1 to 5 stars (skipped for a crash);</li>
  * <li>one question with answers to tap, or Skip (ReportHints: when it closes, what is drawn wrong, when it is slow);</li>
- * <li>"This is what will be sent": every line, then Open GitHub, which opens that category's form with the lines filled in.</li>
+ * <li>the report: what happened in the player's words, the log, whether it is the problem of an earlier report of theirs, and Send. Every line that goes is one tap away
+ *     (See everything that is sent), and so is GitHub's own form (Other ways), which takes no log.</li>
  * </ol>
  * Called from the game page (Performance's "How did it run? Report it" and the page's "Report this game"), from the question after a session (AfterPlay) and from
  * the notice of a game that stopped unexpectedly (ExitWatch, with its cause). The app collects the facts; the player only answers and sends.
@@ -25,6 +26,9 @@ final class FeedbackFlow {
     private FeedbackFlow() {}
 
     private static String t(Context c, String en) { return dev.peanuts.ui.Lang.any(c, en); }
+
+    /** The kinds whose report offers the run's log */
+    private static boolean withLog(Feedback.Kind k) { return k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE || k == Feedback.Kind.SOUND; }
 
     /** Step 1: what happened, then the rest */
     static void pick(MainActivity a, Game g) { pick(a, g, true); }
@@ -66,7 +70,7 @@ final class FeedbackFlow {
         if (a == null || g == null || a.isFinishing() || a.isDestroyed()) return;
         java.io.File runLog = log != null && log.isFile() ? log : null;
         ask(a, g.name, true, (k, r) -> show(a, g.titleId, g.name, k, r, facts(a, g),
-                k == Feedback.Kind.BUILD ? buildLog(a, g.titleId) : k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? runLog : null));
+                k == Feedback.Kind.BUILD ? buildLog(a, g.titleId) : withLog(k) ? runLog : null));
     }
 
     /**
@@ -129,11 +133,11 @@ final class FeedbackFlow {
         if ("crash".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.CRASH, 0, f, runLog);
         else if ("build".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.BUILD, 0, f, stepLog);
         else ask(a, name, true, (k, r) -> show(a, null, shown, k, r, f, k == Feedback.Kind.BUILD ? stepLog :
-                k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? runLog : null));
+                withLog(k) ? runLog : null));
     }
 
     /** 3DECKER-NX: what a GameCube, Wii, Wii U or 3DS report offers: no "It did not build or import" (those games are played as they are, never built) */
-    static final Feedback.Kind[] OTHER_KINDS = {Feedback.Kind.CRASH, Feedback.Kind.GRAPHICS, Feedback.Kind.PERFORMANCE, Feedback.Kind.WORKS};
+    static final Feedback.Kind[] OTHER_KINDS = {Feedback.Kind.CRASH, Feedback.Kind.GRAPHICS, Feedback.Kind.PERFORMANCE, Feedback.Kind.SOUND, Feedback.Kind.WORKS};
 
     /**
      * 3DECKER-NX: a GameCube, Wii, Wii U or 3DS game's report (All consoles › the game's page › Report this game): the two questions, then the preview. console:
@@ -199,7 +203,7 @@ final class FeedbackFlow {
     /** Step 3: every line that will be sent, then GitHub's form */
     static void preview(MainActivity a, Game g, Feedback.Kind k, int rating, Map<String, String> extra) {
         preview(a, g, k, rating, extra, k == Feedback.Kind.BUILD ? buildLog(a, g.titleId)   // 3DECKER-NX: a build report with the preparation's log (reports #112/#128)
-                : k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE ? lastLog(a, g.titleId) : null);
+                : withLog(k) ? lastLog(a, g.titleId) : null);
     }
 
     /** log: the run's log a Send may carry (a part of it, cleaned: Feedback.logExcerpt), offered with "Attach the log", on by default; null: none offered */
@@ -228,16 +232,13 @@ final class FeedbackFlow {
 
     private static void show(Activity a, String id, String name, Feedback.Kind k, int rating, Map<String, String> f, java.io.File log, Map<String, String> answers) {
         String base = Feedback.report(k, rating, f);
-        java.util.function.Supplier<String> report = () -> ReportHints.with(base, k, answers);
+        boolean[] low = new boolean[ReportList.REASONS.length];   // 3DECKER-NX: a game that works with 3 stars or fewer: what was wrong, to tap
+        java.util.function.Supplier<String> report = () -> { String why = ReportList.reasons(low); return ReportHints.with(base, k, answers) + (why.isEmpty() ? "" : "\nlow_reasons: " + why); };
         String title = Feedback.title(k, name, f.get("gpu"), f.get("driver"), rating);
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         boolean auto = !Feedback.SEND_URL.isEmpty();
-        box.text(t(a, auto ? "Send it from here with no account, or open GitHub to send it with yours. Reports are public: they help others with your phone and help improve the settings."
+        box.text(t(a, auto ? "Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings."
                 : "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
-        // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK), beside the "Reports are public" notice
-        android.widget.Button privacy = Ui.button(a, t(a, "Privacy"), Ui.Kind.QUIET, v -> dev.peanuts.ui.LegalText.privacy(a));
-        privacy.setLayoutParams(new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
-        box.add(privacy, dev.peanuts.ui.Sheet.NOTE);
         android.widget.TextView lines = Ui.small(a, report.get());
         fixesOff(a, id, k, box);
         for (ReportHints.Question q : ReportHints.questions(k)) {   // 3DECKER-NX: each can be answered or changed here too
@@ -246,6 +247,16 @@ final class FeedbackFlow {
             b.setOnClickListener(v -> answer(a, q, "Cancel", x -> { answers.put(q.key, x); b.setText(t(a, x)); lines.setText(report.get()); }));
             box.group(b);
         }
+        if (auto && k == Feedback.Kind.WORKS && rating > 0 && rating <= ReportList.LOW) {
+            box.group(dev.peanuts.ui.Sheet.heading(a, t(a, "What could be better? (tap all that apply)")));
+            for (int i = 0; i < low.length; i++) {
+                int n = i;
+                String word = t(a, ReportList.REASON_WORDS[i]);
+                android.widget.Button b = Ui.button(a, word, Ui.Kind.TONAL, null);
+                b.setOnClickListener(v -> { low[n] = !low[n]; b.setText(low[n] ? "✓ " + word : word); b.setContentDescription(word); b.setSelected(low[n]); lines.setText(report.get()); });
+                box.under(b);
+            }
+        }
         android.widget.EditText what = new android.widget.EditText(a);
         what.setHint(t(a, "What happened? (optional)"));
         what.setMinLines(2);
@@ -253,14 +264,21 @@ final class FeedbackFlow {
         what.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         if (auto) box.group(what);
         if (auto) box.note(t(a, "Don't write personal data (email, phone) in the description."));   // 3DECKER-NX: the description is public
-        // 3DECKER-NX: this report continues an earlier one (its number, 311 or #311): the Worker links the two, so the developer reads them together
-        android.widget.EditText cont = new android.widget.EditText(a);
-        cont.setHint(t(a, "Continues report # (optional)"));
-        cont.setSingleLine(true);
-        cont.setInputType(android.text.InputType.TYPE_CLASS_PHONE);   // digits and #
-        cont.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789# "));
-        cont.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(10)});
-        if (auto) box.group(cont);
+        // 3DECKER-NX: this phone's earlier report of the same game (ReportList: the list stays on the phone): the Worker links the two, so the developer reads them together
+        int[] cont = {0};
+        java.util.regex.Matcher tid = java.util.regex.Pattern.compile("\\(([0-9A-Fa-f]{16})\\)$").matcher(String.valueOf(f.get("game")));
+        ReportList.Entry before = auto && tid.find() ? ReportList.earlier(FollowUp.kept(a), tid.group(1), k.key) : null;
+        if (before != null) {
+            String ask = t(a, "Is this the same problem as your report #{}?").replace("{}", before.n);
+            android.widget.Button same = Ui.button(a, ask, Ui.Kind.TONAL, null);
+            same.setSingleLine(false);
+            same.setOnClickListener(v -> new dev.peanuts.ui.Sheet(a).setTitle(ask)
+                    .setItems(new String[] {t(a, "Yes, the same problem"), t(a, "No, another problem")}, (d, w) -> {
+                        cont[0] = w == 0 ? Integer.parseInt(before.n) : 0;
+                        same.setText(w == 0 ? "✓ " + t(a, "The same problem as report #{}").replace("{}", before.n) : t(a, "No, another problem"));
+                    }).setNegativeButton("Cancel", null).show());
+            box.group(same);
+        }
         // 3DECKER-NX: whether the game works in another emulator (with its version and fps when it does): a lead to a fix; one report line, works_elsewhere
         String[] other = {null};
         android.widget.EditText otherVer = new android.widget.EditText(a), otherFps = new android.widget.EditText(a);
@@ -279,38 +297,54 @@ final class FeedbackFlow {
                     otherVer.setVisibility(there); otherFps.setVisibility(there);
                 }).setNegativeButton("Cancel", null).show();
             });
-            box.group(pick); box.group(otherVer); box.group(otherFps);
+            fold(a, box, "More details (optional)", pick, otherVer, otherFps);
         }
         android.widget.CheckBox attach = new android.widget.CheckBox(a);
         attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped"
                 : "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
         if (auto && log != null) box.group(attach);
-        if (auto && log != null) box.note(t(a, "The log only goes with Send: Open GitHub does not take it."));   // 3DECKER-NX (reports #668, #702)
-        box.group(lines);
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
-        box.note(t(a, "No file names, folders or accounts are in it."));
+        android.widget.TextView none = Ui.small(a, t(a, "No file names, folders or accounts are in it."));
+        if (auto) fold(a, box, "See everything that is sent", lines, none); else { box.group(lines); box.under(none); }
+        android.app.AlertDialog[] self = {null};
+        if (auto) {   // 3DECKER-NX (reports #668, #702): GitHub's form takes no log, so it is not beside Send
+            android.widget.TextView noLog = Ui.small(a, t(a, log != null ? "GitHub's page needs an account and does not take the log: with Send it goes." : "GitHub's page needs an account."));
+            android.widget.Button github = Ui.button(a, t(a, "Open GitHub"), Ui.Kind.QUIET, v -> { if (self[0] != null) self[0].dismiss(); openLink(a, Feedback.url(k, title, report.get())); });
+            fold(a, box, "Other ways", noLog, github);
+        }
+        // 3DECKER-NX: what is sent, kept and for how long (PRIVACY.md, in the APK)
+        android.widget.Button privacy = Ui.button(a, t(a, "Privacy"), Ui.Kind.QUIET, v -> dev.peanuts.ui.LegalText.privacy(a));
+        privacy.setLayoutParams(new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        box.add(privacy, dev.peanuts.ui.Sheet.NOTE);
         dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
-        sh.setTitle(t(a, "This is what will be sent")).setView(box);
+        sh.setTitle(t(a, auto ? "Send a report" : "This is what will be sent")).setView(box);
         if (auto) {
             sh.setPositiveButton("Send", (d, w) -> send(a, k, title, withElsewhere(report.get(), other[0], otherVer.getText().toString(), otherFps.getText().toString()),
-                    what.getText().toString(), log != null && attach.isChecked() ? log : null, Math.max(0, Feedback.continuesNumber(cont.getText().toString()))));
-            sh.setNeutralButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report.get())));
+                    what.getText().toString(), log != null && attach.isChecked() ? log : null, cont[0]));
         } else sh.setPositiveButton("Open GitHub", (d, w) -> openLink(a, Feedback.url(k, title, report.get())));
-        android.app.AlertDialog dialog = sh.setNegativeButton("Cancel", null).show();
-        if (auto) {   // 3DECKER-NX: Send waits for a valid report number (or none)
-            android.widget.Button sendButton = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
-            cont.addTextChangedListener(new android.text.TextWatcher() {
-                @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
-                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
-                @Override public void afterTextChanged(android.text.Editable e) {
-                    boolean ok = Feedback.continuesNumber(e.toString()) >= 0;
-                    cont.setError(ok ? null : t(a, "Type only the report's number, for example 311 or #311"));
-                    if (sendButton != null) sendButton.setEnabled(ok);
-                }
-            });
-        }
+        self[0] = sh.setNegativeButton("Cancel", null).show();
+    }
+
+    /** 3DECKER-NX: parts of a sheet behind one quiet line: a tap shows them, another hides them (a part made GONE later by its own rule stays so until the next tap) */
+    static void fold(Activity a, dev.peanuts.ui.Sheet.Body box, String name, View... parts) {
+        String word = t(a, name);
+        boolean[] on = {false};
+        android.widget.Button b = Ui.button(a, word + "  ▾", Ui.Kind.QUIET, null);
+        b.setContentDescription(word);
+        b.setLayoutParams(new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        int[] was = new int[parts.length];
+        box.group(b);
+        for (int i = 0; i < parts.length; i++) { was[i] = parts[i].getVisibility(); parts[i].setVisibility(View.GONE); box.under(parts[i]); }
+        b.setOnClickListener(v -> {
+            for (int i = 0; i < parts.length; i++) {
+                if (on[0]) was[i] = parts[i].getVisibility();
+                parts[i].setVisibility(on[0] ? View.GONE : was[i]);
+            }
+            on[0] = !on[0];
+            b.setText(word + (on[0] ? "  ▴" : "  ▾"));
+        });
     }
 
     /**
@@ -318,7 +352,7 @@ final class FeedbackFlow {
      * the report's sheet with one tap to follow the recommendation again, at the next start. The report says it was off (facts: recommended_off)
      */
     private static void fixesOff(Activity a, String id, Feedback.Kind k, dev.peanuts.ui.Sheet.Body box) {
-        if (id == null || k == Feedback.Kind.WORKS || k == Feedback.Kind.BUILD) return;
+        if (id == null || k == Feedback.Kind.WORKS || k == Feedback.Kind.BUILD || k == Feedback.Kind.SOUND) return;
         java.util.List<Recommend.State> off = ReportHints.off(Prefs.recStates(a, id));
         if (off.isEmpty()) return;
         StringBuilder names = new StringBuilder();
@@ -361,7 +395,7 @@ final class FeedbackFlow {
 
     static boolean sending() { return SENDING.get() > 0; }
 
-    private static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log, int cont) {
+    static void send(Activity a, Feedback.Kind k, String title, String report, String what, java.io.File log, int cont) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
         String once = SendOnce.key("report", title, report, what, String.valueOf(log), String.valueOf(cont));
         if (!SendOnce.begin(once)) return;   // 3DECKER-NX: this very report is on its way (a second tap: reports #512 and #513)
@@ -416,7 +450,8 @@ final class FeedbackFlow {
             if (ok) {
                 String n = m.group(1);
                 new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Thank you!"))
-                        .setMessage(t(a, "Report #{} was sent. Each week the reports are read to improve the settings for every phone.").replace("{}", n))
+                        .setMessage(t(a, k == Feedback.Kind.WORKS ? "Report #{} was sent. It shows players with a phone like yours how this game runs."
+                                : "Report #{} was sent. If the developer has a question or news about it, it shows here, in the app.").replace("{}", n))
                         .setPositiveButton("OK", null)
                         .setNeutralButton("See it", (d, w) -> openLink(a, "https://github.com/" + Feedback.REPO + "/issues/" + n))
                         .setOnDismissListener(d -> FollowUp.askNotifications(a)).show();   // 3DECKER-NX: then, once, the notification permission for the developer's questions

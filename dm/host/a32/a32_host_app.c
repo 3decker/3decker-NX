@@ -577,12 +577,14 @@ static void *heap_log_thread(void *p) {
    TransientMemoryPool 342 MB (three frames of the 114 MB main+0x6d3678 sets; a counter per frame, main+0x6d2c18), TextureMemoryPool 450 MB (a free list over it made with
    the same size, main+0x6c3a94: capacity at +0, used at +4), ModelMemoryPool 128 MB. On 1,566-1,568 MB the last gets no memory and the game writes through its null address.
    Pikmin 3 Deluxe 1.2.0 (main d467f5ad...): a block of 52 MB, then sead's GameFramework::initialize (main+0x10bb4fc) with a root heap of 1,545 MB (main+0x584): 1,597 MB */
-enum { LM2_POOL = 0x6c5558, LM2_LIST = 0x6c3a94, LM2_TRANSIENT = 0x3818ac8, LM2_TRANSIENT_LR = 0x6d29f4, LM2_TEXTURE_LR = 0x6c8980, LM2_LIST_LR = 0x6c8aa8,
+enum { LM2_POOL = 0x6c5558, LM2_POOL_GOT = 0x6c558c, LM2_LIST = 0x6c3a94, LM2_TRANSIENT = 0x3818ac8, LM2_TRANSIENT_LR = 0x6d29f4, LM2_TEXTURE_LR = 0x6c8980, LM2_LIST_LR = 0x6c8aa8,
        LM2_TRANSIENT_FRAME = 0x7200000, LM2_TEXTURE = 0x1C200000, LM2_CLIP_RET = 0x69cfb0, LM2_CLIP_INIT = 0x69cfc8, LM2_CLIP_FAIL = 0x69d060, LM2_MALLOC = 0x6be4bc,
        LM2_FREE = 0x6be4d0, LM2_CLIP = 96 << 20, LM2_CLIP_FLOOR = 16 << 20, LM2_CLIP_STEP = 8 << 20, LM2_CLIP_SPARE = 8 << 20, P3_INIT = 0x10bb4fc, P3_ROOT = 0x60900000, P3_BLOCK = 0x3400000 };
+static const uint32_t LM2_LEAST = 1546u << 20;   /* the smallest region the game was seen to run on with the smaller textures; every report above it stays as it was */
 static const uint32_t k_lm2_frame_floor = 114u << 20, k_lm2_texture_floor = 386u << 20;   /* the least each may have. Galaxy Z Fold6, 2026-12-23: 14 min of a mission used at most
    112.6 MB of a frame (so nothing is cut there) and 384 MB of textures from the title on, never more; with 386 the game ran on a region of 1,546 and of 1,566 MB (reports 422, 446, 462) */
 static a32_module *g_fix_main; static int g_fix_lm2, g_fix_p3;
+static uint32_t g_lm2_at;   /* the transient pool's block outside the heap, until the pool takes it */
 static uint32_t g_lm2_frame = LM2_TRANSIENT_FRAME, g_lm2_texture = LM2_TEXTURE, g_lm2_list, g_lm2_list_peak, g_lm2_frame_peak;
 static void push_and_go_on(a32_ctx *c, uint32_t off, uint32_t regs) {   /* push {regs} (fp and lr among them), then the function from its second word */
     uint32_t sp = c->r[13], n = (uint32_t)__builtin_popcount(regs);
@@ -590,8 +592,30 @@ static void push_and_go_on(a32_ctx *c, uint32_t off, uint32_t regs) {   /* push 
     for (int i = 0; i < 16; i++) if (regs >> i & 1) *st++ = c->r[i];
     c->r[13] = sp - 4 * n; c->next_pc = g_fix_main->base + off + 4;
 }
+/* The 342 MB of its transient pool in a free range other than the heap region: on the phones whose region is so short that the game cannot start even with the smaller
+   textures (1,306-1,309 MB, reports 267 and 327). The end of ART's region space is given back first when no range has room. 64 MB must stay free below 4 GB for the host's
+   own blocks and thread stacks. 0: none */
+static uint32_t lm2_second_range(void) {
+    uint32_t lo, hi, at = a32_mem_reserve(3u * LM2_TRANSIENT_FRAME, 0x200000u);
+    if (!at && a32_mem_region_tail(A32_ART_KEEP, &lo, &hi) && a32_mem_give_back(lo, hi)) {
+        LOG("a32: the unused end of Android's region space given back for the game's transient memory (%#x-%#x, %u MB)", lo, hi, (hi - lo) >> 20);
+        at = a32_mem_reserve(3u * LM2_TRANSIENT_FRAME, 0x200000u);
+    }
+    if (!at) return 0;
+    a32_gap g[256]; int n = a32_mem_gaps(g, 256); uint64_t left = 0; for (int i = 0; i < n; i++) left += g[i].hi - g[i].lo;
+    if (left < (64u << 20) || a32_mem_commit(at, 3u * LM2_TRANSIENT_FRAME, PROT_READ | PROT_WRITE)) { munmap((void *)(uintptr_t)at, 3u * LM2_TRANSIENT_FRAME); return 0; }
+    return at;
+}
 static int lm2_pool_hook(a32_ctx *c) {
     uint32_t from = c->r[14] - g_fix_main->base;
+    if (from == LM2_TRANSIENT_LR && c->r[1] == 3u * LM2_TRANSIENT_FRAME && g_lm2_at) {   /* main+0x6c5558 up to its aligned malloc's return, with the block of the second range */
+        uint32_t pool = c->r[0], size = c->r[1]; push_and_go_on(c, LM2_POOL, 0x48F0u);
+        c->r[11] = c->r[13] + 0x10; c->r[13] -= 0x40; c->r[4] = pool; c->r[6] = c->r[3]; c->r[1] = size;
+        *(volatile uint32_t *)(uintptr_t)(pool + 0x104) = size;
+        LOG("a32: GPU memory pool of %u MB (transient) at %#x, outside the game's heap", size >> 20, g_lm2_at);
+        c->r[0] = g_lm2_at; g_lm2_at = 0; c->next_pc = g_fix_main->base + LM2_POOL_GOT;
+        return 1;
+    }
     if (from == LM2_TRANSIENT_LR && c->r[1] == 3u * LM2_TRANSIENT_FRAME && g_lm2_frame != LM2_TRANSIENT_FRAME) {
         volatile uint32_t *per = (volatile uint32_t *)(uintptr_t)(g_fix_main->base + LM2_TRANSIENT + 0x10);
         if (*per == LM2_TRANSIENT_FRAME) { *per = g_lm2_frame; c->r[1] = 3u * g_lm2_frame; }
@@ -690,7 +714,10 @@ static int fixed_pools_install(void) {
     }
     if (!g_heap_log && !(g_heap_fit && short_region)) return 1;
     if (g_heap_fit && short_region) {   /* transient first (its floor: nothing), then the textures by what is left */
-        uint32_t lack = (HEAP_WANT - g_heap_region + 0xFFFFFu) & ~0xFFFFFu, cut = (lack + 2) / 3;
+        uint32_t kg = (LM2_POOL_GOT - m->code_lo) / 4;   /* below LM2_LEAST the smaller textures alone are not enough */
+        if (g_heap_region < LM2_LEAST && kg < m->table_n && m->table[kg] && *(const volatile uint32_t *)(uintptr_t)(m->base + LM2_POOL_GOT) == 0xE3500000u) g_lm2_at = lm2_second_range();
+        uint32_t region = g_heap_region + (g_lm2_at ? 3u * LM2_TRANSIENT_FRAME : 0);
+        uint32_t lack = region < HEAP_WANT ? (HEAP_WANT - region + 0xFFFFFu) & ~0xFFFFFu : 0, cut = (lack + 2) / 3;
         cut = (cut + 0xFFFFFu) & ~0xFFFFFu;
         if (cut > LM2_TRANSIENT_FRAME - k_lm2_frame_floor) cut = LM2_TRANSIENT_FRAME - k_lm2_frame_floor;
         g_lm2_frame = LM2_TRANSIENT_FRAME - cut; lack = lack > 3 * cut ? lack - 3 * cut : 0;
@@ -848,16 +875,32 @@ int a32_pack_is(const char *dir) {
     return yes;
 }
 
+/* 3DECKER-NX: for the games with DM_A32_HEAP_FIT: some AYN Thors (dalvik.vm.heapsize 768m) have ART's region space at 1,536 MB, which does not fit at its usual 300 MB and lies where
+   that boot put it. In report 618 it is 0x75980000-0xd5980000 and leaves 887 MB as the largest free range. Its unused end (a32_mem_region_tail) is given back when that
+   makes the largest range larger: 1,702 MB there. With the space at its usual place (1,024 MB at 300 MB, every other report) nothing larger comes of it and nothing is done.
+   1: the sentinel page was given back here */
+static int region_tail_early(void) {
+    const char *ft = getenv("DM_A32_HEAP_FIT"); if (!ft || !*ft || *ft == '0') return 0;
+    a32_gap g[256 + 2]; uint32_t lo, hi, was, now; int n = a32_mem_gaps(g, 256);
+    if (n && a32_mem_has_sentinel()) g[n++] = (a32_gap){A32_ART_SENTINEL, A32_ART_SENTINEL + (uint32_t)sysconf(_SC_PAGESIZE)};   /* given back in any case, below */
+    if (!n || (was = a32_mem_largest_joined(g, n)) >= 0x74000000u || !a32_mem_region_tail(A32_ART_KEEP, &lo, &hi)) return 0;
+    g[n++] = (a32_gap){lo, hi};
+    if ((now = a32_mem_largest_joined(g, n)) <= was || !a32_mem_give_back(lo, hi)) return 0;
+    int joined = a32_mem_drop_sentinel();
+    LOG("a32: the unused end of Android's region space given back (%#x-%#x, %u MB): the largest free range %u MB instead of %u MB", lo, hi, (hi - lo) >> 20, now >> 20, was >> 20);
+    return joined;
+}
 void a32_app_preload(const char *dir, const char **names, int n) {
     dm_set_module_dir(dir);   /* the pack: its shader library (vka_shader.c) and the rewriter's tables are read there */
     where_start();
     a32_low_init(&g_low, (uint32_t)sysconf(_SC_PAGESIZE), 4u << 20, low_reserve, low_heap_top);
+    int early = region_tail_early();   /* before anything of ours is put below 4 GB: the smallest range that fits could be the one that is about to grow */
     g_rt.bridge_lo = a32_mem_reserve(0x10000, 0x10000);
     if (!g_rt.bridge_lo) die("a32: no room below 4 GB for the bridge page");
     g_rt.bridge_hi = g_rt.bridge_lo + 0xFFF0; g_rt.stop_pc = g_rt.bridge_lo + 0xFFF0;
     uint32_t proxies = a32_mem_reserve(0x1000000, 0x10000);   /* stand-ins for host objects above 4 GB (a32_bridge.h), never accessible */
     if (!proxies || a32_proxy_init(proxies, 0x1000000)) die("a32: no room below 4 GB for the host objects' stand-ins");
-    int joined = a32_mem_drop_sentinel();   // first: the heap takes the range on both sides of it (1,249 MB of it lay before the page on an AYN Thor, 325 MB behind it)
+    int joined = a32_mem_drop_sentinel() || early;   // first: the heap takes the range on both sides of it (1,249 MB of it lay before the page on an AYN Thor, 325 MB behind it)
     static a32_gap gap[256]; int ng = a32_mem_gaps(gap, 256); uint32_t los = 0; char los_why[1024] = "";
     /* Less than the heap New Super Mario Bros. U Deluxe needs (more than 1,604 MB; Luigi's Mansion 2 HD more than 1,664 MB): the unused end of ART's large object space below it.
        3DECKER-NX: as much of 256 MB as it can give (32 MB at the least), and the reason in the log when it gives less or none (an AYN Thor on Android 13 had 1,576 MB and none) */

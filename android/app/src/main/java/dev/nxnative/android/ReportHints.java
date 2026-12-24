@@ -24,12 +24,15 @@ final class ReportHints {
             "Black screen", "Flickering or flashing", "Characters or objects are missing", "Wrong colors or textures", "Lines, blocks or stripes", "The picture is cut or the wrong size");
     static final Question SLOW = new Question("slow_when", "When does it run slowly?",
             "All the time", "Only in some places", "Short stutters now and then", "After playing for a while, when the phone is hot", "After changing a setting");
+    static final Question SOUNDS = new Question("sounds_wrong", "What do you hear?",
+            "No sound at all", "It cuts out or crackles", "Some sounds or voices are missing", "It is late or too slow", "Noise or distorted sound");
 
     /** The questions of a kind of report: the first is asked before the preview, each can be answered or changed there */
     static List<Question> questions(Feedback.Kind k) {
         if (k == Feedback.Kind.CRASH) return List.of(WHEN);
         if (k == Feedback.Kind.GRAPHICS) return List.of(LOOKS, WHEN);
         if (k == Feedback.Kind.PERFORMANCE) return List.of(SLOW);
+        if (k == Feedback.Kind.SOUND) return List.of(SOUNDS);
         return List.of();
     }
 

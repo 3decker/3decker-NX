@@ -62,14 +62,14 @@ class Source(unittest.TestCase):
     def test_key_kept_and_answer_shown(self):
         self.assertIn('FollowUp.remember(a.getApplicationContext(), n, key, "category: " + AskDev.CATEGORY)', self.form)
         self.assertIn('static final String CATEGORY = "question";', self.pure)
-        self.assertIn('if (answer) answer(a, n, f[1], id, title, text); else show(', self.follow)
+        self.assertIn('if (ReportList.QUESTION.equals(i.kind)) answer(a, i);', self.follow)
         # answered, closed or opened on GitHub: that comment is not shown again
         body = self.follow[self.follow.index('static void answer(MainActivity a'):self.follow.index('private static void seen(')]
         self.assertIn('sh.setNegativeButton("Close", (d, w) -> seen(a, n, id));', body)
         self.assertIn('seen(a, n, id); a.openLink(', body)
         self.assertIn('send(a, n, key, id, Feedback.scrubWords(', body)
         self.assertIn('if (got / 100 == 2 || got == 409) seen(a, n, id);', self.follow)
-        self.assertIn('q.answer ? "The developer answered your question #{}"', (J / 'FollowUpJob.java').read_text(encoding='utf-8'))
+        self.assertIn('ReportList.notice(q.kind, q.text)', (J / 'FollowUpJob.java').read_text(encoding='utf-8'))
 
     def test_a_question_is_told_only_when_its_notification_can_show(self):
         job = (J / 'FollowUpJob.java').read_text(encoding='utf-8')

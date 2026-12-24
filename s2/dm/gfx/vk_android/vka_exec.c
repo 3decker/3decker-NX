@@ -1627,6 +1627,10 @@ static void clear_tex(const p_clear_tex *c) {
     if (g_rcl > 0 && is3d) { g_rcl--; VLOG("rc 3d cleartexture: frame %llu serial %llu %ux%ux%u fmt %#x level %u slices %u+%u of %u, rect %d,%d %dx%d, %s, value %08x %08x %08x %08x", (unsigned long long)g_frame, (unsigned long long)im->serial,
         im->w, im->h, vka_img_slices(im, 0), c->tex->d.format, lv, l0, nl, all, c->r.xoffset, c->r.yoffset, c->r.width, c->r.height, f.vk == im->f.vk ? "own format" : "view format", val.color.uint32[0], val.color.uint32[1], val.color.uint32[2], val.color.uint32[3]); }   // DM_VK_RC_LOG
     vka_img_written(im, sup_clear(im, lv, l0, nl, !c->r.xoffset && !c->r.yoffset && (uint32_t)c->r.width >= w && (uint32_t)c->r.height >= h)); g_stat_ops++;
+    if (vka_gp_active) {   // named in the GPU profile
+        char b[80]; snprintf(b, sizeof b, "clear %dx%dx%d of %ux%ux%u level %u f:%d serial %llu", c->r.width, c->r.height, (int)nl, im->w, im->h, vka_img_slices(im, 0), lv, (int)im->f.vk, (unsigned long long)im->serial);
+        vka_gp_pass(b);
+    }
     vka_barrier(g_cb);
 }
 

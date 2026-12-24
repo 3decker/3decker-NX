@@ -94,8 +94,8 @@ The first request of a title ID opens `[Pedido de juego] <name> · <title ID> ·
 
 # Reports Worker: a report that continues an earlier one (`/report`'s `continues`, app 1.7.0+)
 
-For the report form's **Continues an earlier report? Its number** field (`FeedbackFlow.java`, `Feedback.continuesNumber`): the player types the number of an
-earlier report (311 or #311) and the app sends it as `continues` with the report.
+For the report form's **Is this the same problem as your report #N?** (`FeedbackFlow.java`, `ReportList.earlier`; until 1.8.0 a field where the player typed the number) and
+for **Does it work now?** (`WorksNow.java`, 1.8.0+): the app sends the earlier report's number as `continues` with the report.
 
 - `continues.js`: what `/report` does with it. Copy beside `worker.js`.
 - `worker.js.continues.patch`: the lines in `worker.js`'s `/report` (on top of the `/other`, `/ask` and `/request` patches, which the reports repository has).
@@ -117,7 +117,8 @@ When `continues` is a number (or `#number`) of an issue of the reports repositor
 the line `**Continúa #N / Continues #N**` above its data box and the label `continuacion`, and #N gets one comment `Continuación desde la app: #M`.
 Nothing else is written to #N (no label, state or edit). Anything else (not a number, a missing issue, a pull request, GitHub not answering): the report
 is opened as before. The route's checks and counts (`overLimit`, pool `report`) run first; #N gets at most 5 such comments a day (KV `cont:<day>:<N>`),
-after that the new report still says "Continúa #N" but no comment is posted. The answer `{number, url, key}` and its follow-up key are the new issue's, as before.
+after that the new report still says "Continúa #N" but no comment is posted. A report with `follow_up: fixed`, `better` or `same` (1.8.0+) also gets the label `ya-funciona`,
+`mejor-no-del-todo` or `sigue-igual`, and the comment on #N says the answer; #N is not reopened. The answer `{number, url, key}` and its follow-up key are the new issue's, as before.
 
 # Reports Worker: players' reports per game (`GET /community.tsv`, app 1.7.0+) — not deployed
 
@@ -142,7 +143,7 @@ same `GITHUB_TOKEN`, read only; one GitHub listing an hour thanks to the cache).
 
 ## Opinions of the app (`POST /opinion`, app 1.8.0+)
 
-For the window **How is 3decker-NX going for you?** (`Opinion.java`, `OpinionForm.java`), which shows after an update, once a week and from Settings › Help.
+For the window **How is 3decker-NX going for you?** (`Opinion.java`, `OpinionForm.java`), which shows once a week at most and from Settings › Help.
 
 - `opinion.js`: the route. Each opinion is one comment on that ISO week's issue (`[Opiniones] Semana 2026-W52 …`, label `opinion`, opened when missing). 2 a day a sender and 100
   in all, counted from the day's comments on GitHub: no KV write, so reports and requests keep theirs. The same post twice is posted once.
@@ -157,3 +158,18 @@ For the window **How is 3decker-NX going for you?** (`Opinion.java`, `OpinionFor
 - `worker.js.hit.patch`: the import and the route, on top of `/opinion`. Deploying takes `hit.js` as a module and the binding
   `{"type":"analytics_engine","name":"STATS","dataset":"nx_share"}`; without the binding it answers the same and counts nothing.
 - `hit.test.mjs`: its tests, beside `otheremu.js` (the one through `worker.js` is skipped without it).
+
+## News about a report, sound problems and "Does it work now?" (app 1.8.0+)
+
+- `news.js`: `/followup/check` reads three lists of labelled issues, kept five minutes, instead of each report of each phone, and also answers with news (label `aviso`, kind `news`)
+  when the app asks with `"news":1`; older apps get what they got. When GitHub does not answer: the last list for a day, else 503, which every app takes as "ask at the next start".
+- `worker.js.news.patch`: the import, that route, the answer to a news (`Sigue pasando`: `aviso` goes, `respondido` is added, a closed report is opened again) and the labels
+  `sonido` (`problem: sound`), `ya-funciona`, `mejor-no-del-todo` and `sigue-igual`, on top of `/hit`. Deploying takes `news.js` as a module too, and the new `askdev.js` and `continues.js`.
+- `news.test.mjs`: its tests (those through `worker.js` are skipped without it).
+
+**Which label an answer gets** (write the comment first, the label after): `necesita-info`, a question on an open report; `aviso`, news that need no answer (it is fixed in this
+version, try this), on an open or closed report, never on one that says the game works; none, for a note between us. `respondido` is only the Worker's.
+
+**The ratings' lines**, always the same: a game's report has `rating: 1` to `5`, `low_reasons:` (a `works` report of 3 stars or fewer: `sound`, `heat`, `slow`, `picture`, `closes`,
+`other`, in that order, joined by `, `), and in an answer to "Does it work now?" `follow_up: fixed|better|same` and `continues: #N` with its own `rating:`; report #N keeps its stars.
+An opinion of the app has `stars: 1` to `5` and `recommend: yes|maybe|no`. Average games and app apart. The Worker's own README has the table.
