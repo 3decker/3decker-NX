@@ -1,0 +1,9 @@
+games	0100965017338000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	746 747
+es	Evita un cierre del juego a los pocos segundos de empezar, en el título o los menús. Cuando el juego pide dibujar algo cuyos datos ya cambiaron, ahora se omite ese dibujo en lugar de cerrarse; por un momento puede faltar algo en la imagen. No se ha probado en un teléfono.
+pt	Evita que o jogo feche poucos segundos depois de começar, no título ou nos menus. Quando o jogo pede para desenhar algo cujos dados já mudaram, agora esse desenho é ignorado em vez de o jogo fechar; por um momento pode faltar algo na imagem. Não foi testado em um celular.
+en	Avoids the game closing seconds after it starts, on the title screen or in the menus. When the game asks to draw something whose data has already changed, that drawing is now skipped instead of the game closing; something may be missing from the picture for a moment. Not tested on a phone.
+source	vka_cmdhandle.h vka_rec_bad; test_record_walk.py

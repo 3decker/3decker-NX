@@ -412,6 +412,7 @@ static void fence_syncs(const uint8_t *p, uint64_t fence, int depth, job_t *j, i
         op_hdr h; memcpy(&h, p, sizeof h);
         const void *a = p + 8;
         if (h.op == OP_END) return;
+        if (vka_rec_bad(h.op, h.size, OP_COUNT_)) { VRED_ONCE("submit: %p in a command list (%d calls deep) is not a record (op %#x, size %#x): the list ends there", (const void *)p, depth, h.op, h.size); return; }   // 3DECKER-NX
         if (h.op == OP_JUMP) { memcpy(&p, a, 8); if (vka_cmd_bad(p)) { VRED_ONCE("submit: a JUMP to %p, which names no record: the list ends there", (const void *)p); return; } continue; }
         if (h.op == OP_CALL) { uint64_t t; memcpy(&t, a, 8);
             if (vka_cmd_bad((const void *)(uintptr_t)t)) VRED_ONCE("submit: a CALL to %p, which names no record: not followed", (const void *)(uintptr_t)t);

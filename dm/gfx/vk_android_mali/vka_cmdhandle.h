@@ -16,6 +16,12 @@ static inline int vka_cmd_bad(const void *p) {   // 1: p names no record (see ab
     uintptr_t a = (uintptr_t)p;
     return a < 0x1000 || (a & 7) || dm_guest_unmapped(a, 8);
 }
+// 3DECKER-NX: 1: {op, size} is not the header of a record (nops: OP_COUNT_). A list whose memory the game has given to something else by the time it is walked has other data there, and the
+// walk took it for a record: a size of vertex or texture bytes led it to unmapped memory (Super Mario Party Jamboree, a list reached through CallCommands, in fence_syncs and in
+// exec). Every record's size counts its header and is a multiple of 8 (hle_nvn.c put_hdr); 16 MB is far above the largest. The list ends there, as at a bad JUMP. A header of other
+// data that happens to look like a record still passes. The END is looked at before this
+enum { VKA_REC_MAX = 16 << 20 };
+static inline int vka_rec_bad(uint32_t op, uint32_t size, uint32_t nops) { return op >= nops || size < 8 || (size & 7) || size > VKA_REC_MAX; }
 // Leaves the handles of h[0..n) that name no record out, in order: the count kept. *bad: how many were left out; *bi, *bv: the index and value of the first one
 static inline int vka_cmd_keep(const uint8_t **h, int n, int *bad, int *bi, const uint8_t **bv) {
     int k = 0; *bad = 0; *bi = -1; *bv = NULL;
