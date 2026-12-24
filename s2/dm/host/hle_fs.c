@@ -1520,7 +1520,13 @@ HLE_FORCE("_ZN2nn2fs10CreateFileEPKcl", "fsp-srv → open(O_CREAT|O_EXCL)+ftrunc
     if (rc) unlink(hp);
     errno = e; return rc ? err_res("create", hp) : RES_OK;
 }
-HLE_FORCE("_ZN2nn2fs10DeleteFileEPKc", "fsp-srv → unlink(2)", Result, h_fs_DeleteFile, const char *path) { dm_thread_service_request(); HP(path); RW(); return unlink(hp) ? err_res("unlink", hp) : RES_OK; }
+HLE_FORCE("_ZN2nn2fs10DeleteFileEPKc", "fsp-srv → unlink(2)", Result, h_fs_DeleteFile, const char *path) { dm_thread_service_request(); HP(path); RW();
+    if (!unlink(hp)) return RES_OK;
+    // A directory is no file to Horizon, so there is no such file to delete: path not found, as for a missing file. unlink answers EISDIR (EPERM on Apple), which went back as
+    // a generic failure: Pic-a-Pix Deluxe deletes "saveData:/" after its first Commit and stopped there (nx2android nxnative/ 792cafe7a, MIT)
+    int e = errno; struct stat st; if ((e == EISDIR || e == EPERM) && !lstat(hp, &st) && S_ISDIR(st.st_mode)) return RES_PATH_NOT_FOUND;
+    errno = e; return err_res("unlink", hp);
+}
 HLE_FORCE("_ZN2nn2fs15CreateDirectoryEPKc", "fsp-srv → mkdir(2)", Result, h_fs_CreateDirectory, const char *path) { dm_thread_service_request();
     int mi; int64_t k; if (img_path(path, &mi, &k)) return k >= 0 ? RES_PATH_EXISTS : RES_FAIL;
     HP_EX(path, 1); RW_CREATE();
