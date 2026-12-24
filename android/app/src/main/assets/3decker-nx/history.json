@@ -2626,14 +2626,14 @@
     "0100F4C009322000"
    ],
    "kind": "estabilidad",
-   "status": "problema conocido",
+   "status": "arreglado",
    "tier": [
     "todas"
    ],
    "text": {
-    "es": "A veces se queda en negro antes del título: si pasa, cierra el juego y ábrelo otra vez. Seguimos buscando la causa.",
-    "pt": "Às vezes fica em preto antes do título: se acontecer, feche o jogo e abra de novo. Ainda estamos procurando a causa.",
-    "en": "Sometimes stays black before the title: if it happens, close the game and open it again. We are still looking for the cause."
+    "es": "Ya no se queda en negro antes del título: 25 arranques seguidos bien en un Galaxy Z Fold6, donde antes fallaba más o menos 1 de cada 6.",
+    "pt": "Não fica mais em preto antes do título: 25 inícios seguidos sem falha em um Galaxy Z Fold6, onde antes falhava mais ou menos 1 em cada 6.",
+    "en": "No longer stays black before the title: 25 starts in a row went well on a Galaxy Z Fold6, where about 1 in 6 failed before."
    }
   },
   {

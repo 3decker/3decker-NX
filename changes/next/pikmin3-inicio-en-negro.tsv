@@ -1,8 +1,8 @@
 games	0100F4C009322000
 kind	estabilidad
-status	problema conocido
+status	arreglado
 tier	todas
-es	A veces se queda en negro antes del título: si pasa, cierra el juego y ábrelo otra vez. Seguimos buscando la causa.
-pt	Às vezes fica em preto antes do título: se acontecer, feche o jogo e abra de novo. Ainda estamos procurando a causa.
-en	Sometimes stays black before the title: if it happens, close the game and open it again. We are still looking for the cause.
-source	DM_SAME_DUMP and the 32-bit thread dump (diagnosis only, nothing fixed); Fold6 series of 2026-12-24
+es	Ya no se queda en negro antes del título: 25 arranques seguidos bien en un Galaxy Z Fold6, donde antes fallaba más o menos 1 de cada 6.
+pt	Não fica mais em preto antes do título: 25 inícios seguidos sem falha em um Galaxy Z Fold6, onde antes falhava mais ou menos 1 em cada 6.
+en	No longer stays black before the title: 25 starts in a row went well on a Galaxy Z Fold6, where about 1 in 6 failed before.
+source	core_preempt lock (the two threads of core 0 take turns in the first 20 s); Fold6 series of 2026-12-24: 2 black of 11 without it, 0 of 25 with it

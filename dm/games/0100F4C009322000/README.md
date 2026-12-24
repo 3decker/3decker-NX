@@ -62,6 +62,14 @@ main.
 - The option "Fit in 32-bit memory" (`DM_A32_HEAP_FIT`, recommended) gives the root heap what the region leaves after the block, less 2 MB (`a32_host_app.c p3_init_hook`), only
   when 1,597 MB do not fit. Read from the code of 1.2.0; **not run on a phone yet**: whether every level fits in the 3-5 % smaller heap is open.
 
+## Black screen at the start (3decker-NX)
+
+- **Symptom:** about 1 start in 6 stays black before the title, with the sound thread and the main thread running at 30 frames a second and 7 draws a frame.
+- **What was seen** (`DM_SAME_DUMP=4`): the game's "Prepare Thread" waits for ever in `nn::os::LockMutex` for a mutex whose owner is the main thread, which never gives it back.
+- **Fix:** `core_preempt lock` in `game.tsv`. Both threads have priority 44 on core 0, so on the console they never run at the same time; here they did. For the first 20 s they take turns now.
+- **Checked** on a Galaxy Z Fold6, 2026-12-24: 2 black of 11 starts without it, 0 of 25 with it, and the title at 30 fps.
+- **Not known:** which code of the game leaves the mutex held. `DM_A32_LOCKS=1` with `DM_SAME_DUMP=4` names the caller in a black start.
+
 ## Found on this game
 
 - [Light maps that go black after four seconds out of use](../../../peanuts-docs/reference/rendering.md#light-maps-that-go-black-after-four-seconds-out-of-use-android)

@@ -13,6 +13,9 @@ mem_alias	0x10000000
 mem_stack	0x10000000
 app_pool	0xCD500000
 sys_resource	0x0
+# 3DECKER-NX: the main thread and the game's Prepare Thread share core 0 at one priority; run side by side they could leave a mutex held for ever at the start (black screen,
+# README.md). 2 black of 11 starts without it, 0 of 25 with it (Galaxy Z Fold6, 2026-12-24)
+core_preempt	lock
 shader_note	Pikmin 3 Deluxe shaders
 # provisional: not checked against the RomFS (only the iOS build reads it)
 romfs_marker	System
