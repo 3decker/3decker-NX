@@ -17,7 +17,7 @@ On the Mac: a new game through Tom Nook's counter (name entry on the game's own 
 
 ## 60 fps <!-- PEANUTS: the 60 fps choice, with tmouh's speed fix -->
 
-Android's Frame rate cap offers **Game owned** (the game's own 30 fps, the game as it is, the default) and **60 fps**, which starts the game with
+Android's Frame rate cap offers **Game owned** (the game's own 30 fps, the game as it is) and **60 fps**, the default since 0.1.8, which starts the game with
 ["ACNH 60 FPS + SpeedFix"](https://github.com/tmouh/acnh-60fps) v1.4.5 by **tmouh** (CC BY-NC 4.0, [speedfix60/NOTICE.md](speedfix60/NOTICE.md)): the game's
 per-frame speeds halved and its frame counts doubled, so it plays at normal speed at 60 fps. Thanks to tmouh. Nothing to install: a pick applies at the next start.
 
