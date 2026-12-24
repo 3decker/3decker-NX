@@ -36,6 +36,7 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `DirectoryInitialization.kt`: the user folder is `dolphin/` in the app's external folder, Sys and GPU drivers `dolphin/` in its internal one; never
   the legacy `/sdcard/dolphin-emu`, which a Dolphin app installed beside may use.
 - `GCAdapter.kt`: the USB permission action from the package name (a library has no `BuildConfig.APPLICATION_ID`).
+- `IOPorts.cpp`, `InputOverrider.cpp` (JNI), `ThreeDeckerCoin.kt`: a coin from the app's own button in the arcade (Triforce) games.
 - `libadrenotools`: `hook_impl` and `main_hook` are built and loaded as `*_gc`.
 - Resources: `ic_launcher`, `ic_launcher_background`, `ic_add`, `ic_more`, `ic_play`, `ic_search` and `ic_settings` are `gc_*`.
 
@@ -58,7 +59,10 @@ Portuguese (Settings › App › App language sets Android's per-app language to
 `assets/Sys/GameSettings` holds Dolphin game settings this app adds or replaces: Mario Kart Arcade GP (`GKPJ6E`) and GP 2 (`GNLE82`, Dolphin's own file
 with our lines added) start without the cabinet's camera. The app build merges them over the AAR's. Dolphin copies `Sys` out of the APK only when its own
 version changes, so `GcGameFixes` also puts them in the copied folder at each start of `:gc`. After a new Dolphin version, compare `GNLE82.ini` with its
-own. The coin goes in by shaking the phone (Dolphin's default for Triforce/Coin).
+own.
+
+The coin: the patch's `ThreeDeckerCoin` puts one in the slot (`InsertCoin`, `IOPorts.cpp`), and the app shows a coin button on an arcade game's picture and
+Insert a coin in its menu (`EmuMenus`). Shaking the phone works too (Dolphin's default for Triforce/Coin).
 
 ## Report this game in the in-game menu
 

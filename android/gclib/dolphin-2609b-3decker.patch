@@ -1045,6 +1045,138 @@ index 1a68f74..1fb82df 100644
  
  include(":app")
 -include(":benchmark")
+diff --git a/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/ThreeDeckerCoin.kt b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/ThreeDeckerCoin.kt
+new file mode 100644
+index 0000000..bd54b64
+--- /dev/null
++++ b/Source/Android/app/src/main/java/org/dolphinemu/dolphinemu/ThreeDeckerCoin.kt
+@@ -0,0 +1,21 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++package org.dolphinemu.dolphinemu
++
++import androidx.annotation.Keep
++
++/** 3DECKER: the arcade (Triforce) games' coin slot, for the app's coin button (dev.nxnative.android.EmuMenus, by name) */
++@Keep
++object ThreeDeckerCoin {
++    /** Whether the game that runs is an arcade one */
++    @JvmStatic
++    external fun isArcade(): Boolean
++
++    /** One coin, taken at the game's next reads of its inputs */
++    @JvmStatic
++    external fun insert()
++
++    /** Drops the coins not yet taken (a new game starts) */
++    @JvmStatic
++    external fun clear()
++}
+diff --git a/Source/Android/jni/Input/InputOverrider.cpp b/Source/Android/jni/Input/InputOverrider.cpp
+index 26b823e..8ac650b 100644
+--- a/Source/Android/jni/Input/InputOverrider.cpp
++++ b/Source/Android/jni/Input/InputOverrider.cpp
+@@ -4,10 +4,28 @@
+ 
+ #include <jni.h>
+ 
++#include "Core/HW/Triforce/IOPorts.h"  // 3DECKER
++#include "Core/System.h"  // 3DECKER
+ #include "InputCommon/ControllerInterface/Touch/InputOverrider.h"
+ 
+ extern "C" {
+ 
++// 3DECKER: the coin button (ThreeDeckerCoin.kt)
++JNIEXPORT jboolean JNICALL Java_org_dolphinemu_dolphinemu_ThreeDeckerCoin_isArcade(JNIEnv*, jclass)
++{
++  return static_cast<jboolean>(Core::System::GetInstance().IsTriforce());
++}
++
++JNIEXPORT void JNICALL Java_org_dolphinemu_dolphinemu_ThreeDeckerCoin_insert(JNIEnv*, jclass)
++{
++  Triforce::InsertCoin();
++}
++
++JNIEXPORT void JNICALL Java_org_dolphinemu_dolphinemu_ThreeDeckerCoin_clear(JNIEnv*, jclass)
++{
++  Triforce::ClearCoins();
++}
++
+ JNIEXPORT void JNICALL
+ Java_org_dolphinemu_dolphinemu_features_input_model_InputOverrider_registerGameCube(
+     JNIEnv*, jclass, int controller_index)
+diff --git a/Source/Core/Core/HW/Triforce/IOPorts.cpp b/Source/Core/Core/HW/Triforce/IOPorts.cpp
+index a393987..fd1a199 100644
+--- a/Source/Core/Core/HW/Triforce/IOPorts.cpp
++++ b/Source/Core/Core/HW/Triforce/IOPorts.cpp
+@@ -3,6 +3,7 @@
+ 
+ #include "Core/HW/Triforce/IOPorts.h"
+ 
++#include <atomic>
+ #include <algorithm>
+ 
+ #include <fmt/ranges.h>
+@@ -125,6 +126,35 @@ void IOAdapter::HandleGenericOutputsChanged(std::span<const u8> bits_set,
+ {
+ }
+ 
++// 3DECKER: each coin is two polls with the slot's switch closed and two with it open, so every coin
++// is an edge the JVS board counts, also when the emulation is paused or slow.
++static constexpr int COIN_POLLS = 4;
++static constexpr int MAX_COINS = 9;
++static std::atomic<int> s_coin_polls = 0;
++
++void InsertCoin()
++{
++  int polls = s_coin_polls.load();
++  while (polls <= COIN_POLLS * (MAX_COINS - 1) &&
++         !s_coin_polls.compare_exchange_weak(polls, polls + COIN_POLLS))
++  {
++  }
++}
++
++void ClearCoins()
++{
++  s_coin_polls = 0;
++}
++
++static bool TakeCoinPoll()
++{
++  int polls = s_coin_polls.load();
++  while (polls > 0 && !s_coin_polls.compare_exchange_weak(polls, polls - 1))
++  {
++  }
++  return polls > 0 && (polls - 1) % COIN_POLLS >= COIN_POLLS / 2;
++}
++
+ void Common_IOAdapter::Update()
+ {
+   auto* const io_ports = GetIOPorts();
+@@ -166,6 +196,10 @@ void Common_IOAdapter::Update()
+     // Coin button
+     if (pad_status.switches & SWITCH_COIN)
+       coin_inputs[i] = true;
++
++    // 3DECKER: coins from the app's own coin button (InsertCoin)
++    if (i == 0 && TakeCoinPoll())
++      coin_inputs[i] = true;
+   }
+ }
+ 
+diff --git a/Source/Core/Core/HW/Triforce/IOPorts.h b/Source/Core/Core/HW/Triforce/IOPorts.h
+index 7fa3f7a..85052ad 100644
+--- a/Source/Core/Core/HW/Triforce/IOPorts.h
++++ b/Source/Core/Core/HW/Triforce/IOPorts.h
+@@ -202,4 +202,8 @@ private:
+   ICCardReader* const m_card_reader;
+ };
+ 
++// 3DECKER: one coin in the first cabinet's slot, from any thread; ClearCoins drops those not yet taken
++void InsertCoin();
++void ClearCoins();
++
+ }  // namespace Triforce
 diff --git a/Externals/libadrenotools/src/driver.cpp b/Externals/libadrenotools/src/driver.cpp
 index 4ddee4a..b59b887 100644
 --- a/Externals/libadrenotools/src/driver.cpp

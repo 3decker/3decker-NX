@@ -24,6 +24,8 @@ import java.util.WeakHashMap;
  * <li>Azahar: its in-game menu is a NavigationView (in_game_menu, menu_in_game.xml); an item goes before Close game, with its own click listener (a menu item's
  * listener runs before the NavigationView's, which never sees it).</li>
  * </ul>
+ * An arcade (Triforce) game in Dolphin, Mario Kart Arcade GP or F-Zero AX, also gets a coin button at the top of its picture and Insert a coin in its menu, for a
+ * controller (Dolphin's ThreeDeckerCoin, in its patch).
  * Wii U's menu is Compose and cannot be reached from outside: Cemu's patch adds its entry (android/wiiulib). Each starts EmuReportActivity with the console and
  * the title the menu shows. Names are looked up by resource name (getIdentifier: the app never compiles against the AARs); a missing name only means no entry.
  */
@@ -79,18 +81,84 @@ final class EmuMenus {
         catch (RuntimeException e) { android.util.Log.w("EmuMenus", "report: " + e); }
     }
 
+    /** The arcade games' coin slot (gclib's patch: ThreeDeckerCoin). By name, as the rest: false or nothing with an AAR that lacks it */
+    private static final class Coin {
+        private static Object call(String m) {
+            try { return Class.forName("org.dolphinemu.dolphinemu.ThreeDeckerCoin").getMethod(m).invoke(null); }
+            catch (ReflectiveOperationException | LinkageError e) { return null; }
+        }
+        static boolean arcade() { return Boolean.TRUE.equals(call("isArcade")); }
+        static void insert() { call("insert"); }
+        static void clear() { call("clear"); }
+        static String word(Activity a) { return dev.peanuts.ui.Lang.pick(a, "Coin", "Moneda", "Ficha"); }
+        static String label(Activity a) { return dev.peanuts.ui.Lang.pick(a, "Insert a coin", "Insertar moneda", "Inserir ficha"); }
+        static String done(Activity a) { return dev.peanuts.ui.Lang.pick(a, "Coin inserted", "Moneda insertada", "Ficha inserida"); }
+    }
+
     private static final class Dolphin implements Hook {
+        private static final String COIN_TAG = "tdx-coin";
+        private static final int COIN_LOOKS = 90;   // seconds a game may take to start before the button is given up on: a GameCube or Wii game never gets one
+
         final Activity a; final int options, button, titleId;
-        Dolphin(Activity a) { this.a = a; options = id(a, "layout_options", "id"); button = id(a, "tdx_gc_report_button", "layout"); titleId = id(a, "text_game_title", "id"); }
+        private int looks;
+
+        /** The coin button on the picture: the game says it is an arcade one only once it runs, so this looks once a second until then */
+        private void coinButton() {
+            if (a.isFinishing() || a.isDestroyed()) return;
+            ViewGroup game = a.findViewById(id(a, "layout_emulation", "id"));
+            if (game == null || !Coin.arcade()) {
+                if (++looks < COIN_LOOKS) a.getWindow().getDecorView().postDelayed(this::coinButton, 1000);
+                return;
+            }
+            if (game.findViewWithTag(COIN_TAG) != null) return;
+            float d = a.getResources().getDisplayMetrics().density;
+            TextView b = new TextView(a);
+            b.setTag(COIN_TAG);
+            b.setText("\uD83E\uDE99 " + Coin.word(a));
+            b.setContentDescription(Coin.label(a));
+            b.setTextColor(0xffffffff);
+            b.setTextSize(15);
+            b.setGravity(android.view.Gravity.CENTER);
+            b.setMinHeight((int) (48 * d));
+            b.setPadding((int) (18 * d), 0, (int) (18 * d), 0);
+            android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+            pill.setColor(0x99202030);
+            pill.setStroke((int) d, 0x66ffffff);
+            pill.setCornerRadius(24 * d);
+            b.setBackground(pill);
+            b.setFocusable(false);   // a controller's buttons stay the game's: its way to the coin is the menu's entry
+            b.setOnClickListener(x -> { Coin.insert(); b.setAlpha(0.4f); b.animate().alpha(1f).setDuration(250).start(); });
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            lp.topMargin = (int) (12 * d);
+            game.addView(b, lp);
+        }
+
+        private View menuButton(ViewGroup list, String text) {
+            View b = a.getLayoutInflater().inflate(button, list, false);   // the activity's inflater: Dolphin's Material button, as its menu's
+            if (b instanceof TextView) ((TextView) b).setText(text);
+            return b;
+        }
+
+        Dolphin(Activity a) { this.a = a; Coin.clear(); a.getWindow().getDecorView().postDelayed(this::coinButton, 1000); options = id(a, "layout_options", "id"); button = id(a, "tdx_gc_report_button", "layout"); titleId = id(a, "text_game_title", "id"); }
 
         @Override public void check(View decor) {
             if (options == 0 || button == 0) return;
             View v = decor.findViewById(options);
             if (!(v instanceof ViewGroup) || v.findViewWithTag(TAG) != null) return;
             ViewGroup list = (ViewGroup) v;
-            View b = a.getLayoutInflater().inflate(button, list, false);   // the activity's inflater: Dolphin's Material button, as its menu's
+            if (Coin.arcade()) {
+                View c = menuButton(list, Coin.label(a));
+                c.setOnClickListener(x -> {
+                    Coin.insert();
+                    if (!(c instanceof TextView)) return;
+                    ((TextView) c).setText(Coin.done(a));
+                    c.postDelayed(() -> ((TextView) c).setText(Coin.label(a)), 1200);
+                });
+                list.addView(c, 0);
+            }
+            View b = menuButton(list, label(a));
             b.setTag(TAG);
-            if (b instanceof TextView) ((TextView) b).setText(label(a));
             b.setOnClickListener(x -> report(a, OtherGames.GC, title(a, decor, titleId)));
             list.addView(b);
         }
