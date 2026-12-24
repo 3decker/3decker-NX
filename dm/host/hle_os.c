@@ -171,7 +171,7 @@ HLE_FORCE("getenv", "the game profile's game_env answers its names; the SDK's ow
 // Unicorn Overlord 1.05 (main c841ffe2…), the same engine: operator new (main+0x5a55d4) takes the calling thread's ring heap (bump allocator main+0x5b8504: cursor +0x20 starts at the base) and one kept base 0.
 //   Past the title screen the first allocation from it returned 0, which operator new's null check skipped, and the next returned 0x200; its constructor (main+0x5a3224 via main+0x4c754) wrote to 0x268.
 // This was the profile key alloc_big_align (those two games' five profiles); it is now the default for every game, so a pool's storage from the SDK's allocator gets the alignment
-//   its GPU address has on hardware whatever engine cuts it. except in a heap too small for it (sa_heap_big). DM_ALLOC_BIG_ALIGN=0 turns it off for one run. An aligned request the heap refuses is asked again without the
+//   its GPU address has on hardware whatever engine cuts it. except in a heap too small for it (sa_heap_big). DM_ALLOC_BIG_ALIGN=0 turns it off for one run, the profile's alloc_big_align off for a game. An aligned request the heap refuses is asked again without the
 //   alignment (the request hardware would have seen). Counters and the cost model: sa_align.h; the log line at the 1st, 2nd, 4th … aligned block gives them with the heap's free space
 static void *(*g_sa_alloc)(void *, size_t), *(*g_sa_alloc_al)(void *, size_t, size_t);
 static size_t (*g_sa_free_size)(const void *), (*g_sa_free_big)(const void *);   // GetTotalFreeSize / GetAllocatableSize, for the log line only (NULL in an SDK without them)
@@ -190,10 +190,29 @@ static void sa_init(void) {
     const char *why; g_sa_big_align = sa_align_mode(getenv("DM_ALLOC_BIG_ALIGN"), DM_GAME_ALLOC_BIG_ALIGN, &why); g_sa_forced = sa_align_forced(getenv("DM_ALLOC_BIG_ALIGN"), DM_GAME_ALLOC_BIG_ALIGN);
     LOG("StandardAllocator::Allocate: allocations ≥ 64 KB %s (%s; a memory pool's GPU address on hardware, see sa_align.h)", !g_sa_big_align ? "keep the SDK's alignment" : g_sa_forced ? "are 64 KB aligned" : "are 64 KB aligned in heaps seen with 8 MB free", why);
 }
+// A request the SDK's allocator refuses, whatever its size or alignment: the game gets the null and often crashes on it much later. Streets of Rage 4's movie player was refused 128 MB
+// through Allocate(size, alignment), which no line said (issue 545)
+static void sa_refused(void *self, size_t size, size_t al) {
+    static _Atomic uint64_t n; uint64_t k = atomic_fetch_add_explicit(&n, 1, memory_order_relaxed) + 1;
+    if (!size || !sa_log_refusal(k)) return;
+    double M = 1048576.0;
+    LOG("[RED] StandardAllocator %p refused %#zx (alignment %#zx): the game gets null; refusals so far %llu; heap free %.1f MiB, largest block %.1f MiB", self, size, al, (unsigned long long)k,
+        g_sa_free_size ? g_sa_free_size(self) / M : -1.0, g_sa_free_big ? g_sa_free_big(self) / M : -1.0);
+}
+HLE_FORCE("_ZN2nn3mem17StandardAllocator8AllocateEmm", "passed straight to the SDK; a refused request is logged with the heap's free space", void *, h_mem_SAAllocateAl, void *self, size_t size, size_t al) {
+    pthread_once(&g_sa_once, sa_init);
+    void *p = g_sa_alloc_al(self, size, al);
+    if (!p) sa_refused(self, size, al);
+    return p;
+}
 HLE_FORCE("_ZN2nn3mem17StandardAllocator8AllocateEm", "blocks of 64 KB and more 64 KB aligned for every game, except in a small heap (a memory pool's GPU address on hardware, sa_align.h; DM_ALLOC_BIG_ALIGN=0 off), smaller ones passed straight to the SDK", void *, h_mem_SAAllocate, void *self, size_t size) {
     pthread_once(&g_sa_once, sa_init);
     size_t al = sa_align_for(size, g_sa_big_align);
-    if (!al || (!g_sa_forced && !sa_heap_big(&g_sa_heaps, self, g_sa_free_size))) return g_sa_alloc(self, size);
+    if (!al || (!g_sa_forced && !sa_heap_big(&g_sa_heaps, self, g_sa_free_size))) {
+        void *q = g_sa_alloc(self, size);
+        if (!q) sa_refused(self, size, 0);
+        return q;
+    }
     void *p = g_sa_alloc_al(self, size, al); int res = 1;
     if (!p) { p = g_sa_alloc(self, size); res = p ? 2 : 0; }
     if (sa_note(&g_sa_st, size, res)) {

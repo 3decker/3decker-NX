@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 KEY_DEFAULTS = {'mem_stack': '0x10000000', 'app_pool': '0xCD500000'}
 GPU_TS_VALUE = {'': 0, 'segment': 1, 'submission': 2}   # gpu_timestamps as DM_GAME_GPU_TS_SEGMENT (dm/gfx/nvn/nvn_gpu_ts.h)
 SPARSE_PLAIN_VALUE = {'': 0, 'on': 1, 'off': 2}   # PEANUTS: sparse_plain_all as DM_GAME_SPARSE_PLAIN_ALL (dm/gfx/vk_android/vka_sparse_plain.h sparse_plain_all_default)
-HOST_ON_VALUE = {'': 0, 'on': 1, 'off': 2}   # enc_thread, vconv_range as DM_GAME_ENC_THREAD, DM_GAME_VCONV_RANGE: 0 not set (the host's default, on), 1 on, 2 off (the old path)
+HOST_ON_VALUE = {'': 0, 'on': 1, 'off': 2}   # enc_thread, vconv_range, alloc_big_align as DM_GAME_ENC_THREAD, DM_GAME_VCONV_RANGE, DM_GAME_ALLOC_BIG_ALIGN: 0 not set (the host's default, on), 1 on, 2 off (the old path)
 
 
 class Game:
@@ -194,8 +194,8 @@ def header(g):
     qem = re.fullmatch(r'(\d+),(\d+)', qe)
     if not qem or not (0 <= int(qem[1]) <= int(qem[2]) <= 63): sys.exit(f'{g.id}: qos_edges must be e1,e2 with 0 <= e1 <= e2 <= 63: {qe}')
     qe1, qe2 = int(qem[1]), int(qem[2])
-    aba = g.get('alloc_big_align', 'off')   # nn::mem::StandardAllocator::Allocate aligns blocks of 64 KB or more to 64 KB (hle_os.c; Vanillaware's memory pool storage): on / off
-    if aba not in ('on', 'off'): sys.exit(f'{g.id}: alloc_big_align must be on or off: {aba}')
+    aba = g.get('alloc_big_align', '')   # nn::mem::StandardAllocator::Allocate aligns blocks of 64 KB or more to 64 KB (hle_os.c, sa_align.h): unset = the host's default (on, except in small heaps), on = in small heaps too (Vanillaware's memory pool storage), off = the SDK's own alignment (Streets of Rage 4)
+    if aba not in ('', 'on', 'off'): sys.exit(f'{g.id}: alloc_big_align must be on or off: {aba}')
     for rc in g.values('romfs_check'):   # a RomFS file line that tells the version's own data from another version's (the Android launcher's RomfsCheck: Prepare and the card): <path> <line> <expected | main>
         if len(rc) != 3 or not rc[0] or rc[0].startswith('/') or '..' in rc[0].split('/') or not rc[1].isdigit() or int(rc[1]) < 1 or not rc[2].strip() or any(c in ''.join(rc) for c in '|;'):
             sys.exit(f"{g.id}: romfs_check takes <path in the RomFS> <line, from 1> <expected line (no | or ;), or main for the version's main build ID>: {rc}")
@@ -453,7 +453,7 @@ def header(g):
          f'#define DM_GAME_QOS_MAP {int(qm == "on")}',   # 3DECKER-NX: qos_map / qos_edges (hle_thread.c qos_map_init)
          f'#define DM_GAME_QOS_E1 {qe1}',
          f'#define DM_GAME_QOS_E2 {qe2}',
-         f'#define DM_GAME_ALLOC_BIG_ALIGN {int(aba == "on")}',
+         f'#define DM_GAME_ALLOC_BIG_ALIGN {HOST_ON_VALUE[aba]}',   # sa_align.h: 0 not set (the host's default), 1 on, 2 off
          f'#define DM_GAME_FPS_TARGET {int(ft)}',
          f'#define DM_GAME_FPS_HOLD {int(fh == "on")}',
          f'#define DM_GAME_FPS_LIMIT {int(fl)}',
