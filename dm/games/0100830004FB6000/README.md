@@ -11,8 +11,8 @@ Update 1.2 (v131072), Nintendo SDK 1.3.1, NVN. The Mac bring-up tested English o
 
 ## Found on this game
 
-- **Resolved** — [Direct `irs` connection and status memory](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#direct-irs-connection-and-status-memory).
-- **Resolved** — [WAD and VFP shader arrays](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#la-noire-wad-and-vfp-shader-arrays).
+- **Resolved** — [The Joy-Con IR camera through `irs`](../../../peanuts-docs/reference/services.md#the-joy-con-ir-camera-through-irs): the crash before the first picture on 3decker-NX 1.7.4 and earlier (reports #668, #702, #713). The profile had come without this host fix; not run on a phone with it yet.
+- **Resolved** — [WAD and VFP shader arrays](../../../peanuts-docs/reference/shaders.md#la-noires-wad-and-vfp-shader-arrays): the reader had not come either, so a pack made with 1.7.4 or earlier holds 35 of the 8,968 shaders and has to be prepared again.
 
 ## Mac validation
 

@@ -1,0 +1,9 @@
+games	0100830004FB6000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	668 702 713
+es	Se cerraba al abrir, antes de cualquier imagen, porque el juego busca la cámara infrarroja del Joy-Con y la app no le respondía. Además, la preparación encuentra ahora todos sus shaders (antes solo 35 de 8.968). Hay que prepararlo de nuevo. Todavía no lo hemos probado con el juego: cuéntanos cómo va con «Reportar este juego».
+pt	Fechava ao abrir, antes de qualquer imagem, porque o jogo procura a câmera infravermelha do Joy-Con e o app não respondia. Além disso, o preparo agora encontra todos os seus shaders (antes só 35 de 8.968). É preciso prepará-lo de novo. Ainda não o testamos com o jogo: conte como foi em «Reportar este jogo».
+en	It closed when opening, before any picture, because the game looks for the Joy-Con's infrared camera and the app did not answer. Preparing also finds all of its shaders now (only 35 of 8,968 before). It has to be prepared again. We have not tested it with the game yet: tell us how it goes with «Report this game».
+source	hle_irs.c, hle_svc.c shmem_map, ssr_noire.py (after seedds/nxnative, MIT)

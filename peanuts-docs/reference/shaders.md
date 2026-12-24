@@ -311,6 +311,13 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Reader:** `ssr_nmpl.py` (`#NMPL@`, a single-stage tag). It takes `FAFULLFS` archives by their magic and `.nro` files by name (an NRO's magic lies past the 16 bytes the readers see); a file without a record goes on to the whole-file scan. `test_split_nmpl.py` covers it.
 - **Found on:** Village in the Shade (`0100254027E50000`): 140 records in `data/shader_1_00.dat`, 54 in `data/fairy_1_00.dat` and 1,149 in `NmplDLL.nro`, 1,112 unique keys. Without the reader, the split found nothing in the archives, and Big Ant's reader paired 18 of the NRO's control sections wrongly.
 
+### L.A. Noire's WAD and VFP shader arrays
+
+- **Symptom:** the split finds a few dozen shaders (35 in report #713) of the 8,968 in the profile's map.
+- **Cause:** nearly all of them are in `out.wad.nx` (magic `WAD\x01`), whose `.vfp.nx` members keep the GLSLC headers, the control sections and the code in three arrays.
+- **Reader:** `ssr_noire.py`, from nxnative. It takes a file by its magic and its name, and checks every table against the file. Which vertex and pixel shaders go together is not recorded. `test_split_noire.py` covers it on synthetic files; it was not run on the game's files here.
+- **Found on:** [L.A. Noire](../../dm/games/0100830004FB6000/README.md) 1.2.
+
 ### RenderDragon NVN materials
 
 - **How it is stored:** `*.material.bin` files start with the u64 `0x0A11DA1A`. A vertex or fragment entry is a u32 size, `VSH\x05` or `FSH\x05` (bgfx version 5), a 4-byte input/output hash, reflection data of any length, u32 control and code lengths, then the control section and the code area. The control length includes padding that the section's own length (+0x20) leaves out. A variation's two entries are together and have the same hash, so they are a pair.
