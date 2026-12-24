@@ -3289,6 +3289,27 @@
    ]
   },
   {
+   "id": "1.8.0-dark-souls-memoria",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "01004AB00A260000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Prepararlo necesita menos memoria: el paso «Buscando los shaders» abría miles de archivos del juego y ahora lee solo los seis que los tienen. En una consola de 8 GB Android cerraba ese paso tres veces. Falta probarlo en un teléfono.",
+    "pt": "Prepará-lo precisa de menos memória: a etapa «Procurando os shaders» abria milhares de arquivos do jogo e agora lê só os seis que os têm. Em um console de 8 GB o Android fechava essa etapa três vezes. Falta testar em um celular.",
+    "en": "Preparing it needs less memory: the step «Finding the shaders» opened thousands of the game's files and now reads only the six that hold them. On an 8 GB handheld Android closed that step three times. Not tested on a phone yet."
+   },
+   "reports": [
+    724
+   ]
+  },
+  {
    "id": "1.8.0-compartir-la-app",
    "version": "1.8.0",
    "date": "-",
