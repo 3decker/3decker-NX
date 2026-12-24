@@ -225,7 +225,7 @@ static int load(void) {
 static void teardown(void) {
     if (!F.chain && !F.out[0]) return;
     vka_queue_idle();   // (a CPU wait: a gate holding the queue opens, vka_dev.c)
-    for (int i = 0; i < NFG; i++) if (F.fr[i].held) { vka_tex_drop(F.fr[i].held); F.fr[i].held = NULL; }
+    for (int i = 0; i < NFG; i++) if (F.fr[i].held) { vka_tex_drop_recorded(F.fr[i].held); F.fr[i].held = NULL; }
     lsfg_watch_free(F.watch); F.watch = NULL; memset(&F.caphold, 0, sizeof F.caphold);   // PEANUTS
     lsfg_chain_free(F.chain); F.chain = NULL;
     for (int i = 0; i < LSFG_MAX_GENERATIONS; i++) {
@@ -389,7 +389,7 @@ static void zfg_unavailable(const char *why) {
 static void zfg_free_images(void) {
     if (!Z.in[0] && !Z.in[1] && !Z.out[0]) return;
     vka_queue_idle();
-    for (int i = 0; i < NFG; i++) if (Z.fr[i].held) { vka_tex_drop(Z.fr[i].held); Z.fr[i].held = NULL; }
+    for (int i = 0; i < NFG; i++) if (Z.fr[i].held) { vka_tex_drop_recorded(Z.fr[i].held); Z.fr[i].held = NULL; }
     for (int i = 0; i < 2; i++) {
         if (Z.in_view[i]) vk.vkDestroyImageView(V.dev, Z.in_view[i], NULL);
         Z.in_view[i] = VK_NULL_HANDLE;
@@ -525,7 +525,7 @@ static int zfg_frame(uint64_t serial, const int *crop, double period, uint64_t f
             return 0;
         }
     }
-    if (Z.fr[k].held) { vka_tex_drop(Z.fr[k].held); Z.fr[k].held = NULL; }
+    if (Z.fr[k].held) { vka_tex_drop_recorded(Z.fr[k].held); Z.fr[k].held = NULL; }
     vk.vkResetFences(V.dev, 1, &Z.fr[k].fence);
     VkCommandBuffer cb = Z.fr[k].cb; vk.vkResetCommandBuffer(cb, 0);
     VkCommandBufferBeginInfo bi = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
@@ -582,11 +582,11 @@ static int zfg_frame(uint64_t serial, const int *crop, double period, uint64_t f
     if (vka_hung()) { vka_tex_drop(im); Z.fr[k].submitted = 0; Z.count = count; Z.warm_streak = 0; Z.pacer.issued = 0; Z.prev_ng = 0; return 0; }
     pthread_mutex_lock(&V.qmu); VkResult r = vk.vkQueueSubmit(V.q, 1, &si, Z.fr[k].fence); pthread_mutex_unlock(&V.qmu);
     Z.fr[k].submitted = r == VK_SUCCESS;
-    Z.fr[k].held = im;
+    Z.fr[k].held = im; vka_tex_hold_recorded(im);
     if (r == VK_ERROR_DEVICE_LOST) { vka_device_lost("a frame generation submission"); return 0; }
     if (r) {
         static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("frame generation submission %d", r);
-        vka_tex_drop(im); Z.fr[k].held = NULL;
+        vka_tex_drop_recorded(im); Z.fr[k].held = NULL;
         Z.count = count; Z.warm_streak = 0; Z.pacer.issued = 0; Z.prev_ng = 0;
         return 0;   // (the inputs and seq unchanged: the next frame pairs with the last picture that was copied)
     }
@@ -770,7 +770,7 @@ int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence
         }
         lsfg_watch_take(F.watch, (int)k);   // PEANUTS: its GPU time and probe
     }
-    if (F.fr[k].held) { vka_tex_drop(F.fr[k].held); F.fr[k].held = NULL; }
+    if (F.fr[k].held) { vka_tex_drop_recorded(F.fr[k].held); F.fr[k].held = NULL; }
     vk.vkResetFences(V.dev, 1, &F.fr[k].fence);
     VkCommandBuffer cb = F.fr[k].cb; vk.vkResetCommandBuffer(cb, 0);
     VkCommandBufferBeginInfo bi = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT};
@@ -803,12 +803,12 @@ int vka_fg_frame(uint64_t serial, const int *crop, double period, uint64_t fence
     if (vka_hung()) { vka_tex_drop(im); F.fr[k].submitted = 0; F.count = count; F.warm_streak = 0; F.pacer.issued = 0; F.prev_ng = 0; return 0; }
     pthread_mutex_lock(&V.qmu); VkResult r = vk.vkQueueSubmit(V.q, 1, &si, F.fr[k].fence); pthread_mutex_unlock(&V.qmu);
     F.fr[k].submitted = r == VK_SUCCESS;   // teardown can release the held image without changing the fence
-    F.fr[k].held = im;   // the window texture stays alive until this submission is done
+    F.fr[k].held = im; vka_tex_hold_recorded(im);   // the window texture stays alive until this submission is done
     if (r == VK_ERROR_DEVICE_LOST) { vka_device_lost("a frame generation submission"); return 0; }
     if (r) {
         static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("frame generation submission %d", r);
         // No work will signal the reset fence or fill this input. Leave the slot idle and retry the same input index on the next game frame.
-        vka_tex_drop(im); F.fr[k].held = NULL;
+        vka_tex_drop_recorded(im); F.fr[k].held = NULL;
         F.count = count; F.warm_streak = 0; F.pacer.issued = 0; ng = 0;
     }
     { static int last, left; int d = VKA_ENV("DM_LSFG_DUMP", 0);   // (see fg_dump)
