@@ -2365,6 +2365,25 @@
  },
  "entries": [
   {
+   "id": "1.7.4-zelda-totk-s2-preparar",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "0400F2C0115B6001"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya no debería detenerse por un shader que el juego no tiene: la app tomaba por shader unos datos de otra tabla. Falta probarlo en un teléfono.",
+    "pt": "Preparar não deve mais parar por causa de um shader que o jogo não tem: o app tomava por shader dados de outra tabela. Falta testar em um telefone.",
+    "en": "Prepare should no longer stop at a shader the game does not have: the app took data of another table for one. Not tested on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.7.4-videos-h264-switch1",
    "version": "1.7.4",
    "date": "-",
@@ -2382,6 +2401,47 @@
     "en": "Some Switch 1 games could show no picture in their videos because the app did not pass on some data the video needs. Now it does. Not tried on a phone yet."
    },
    "area": "consolas"
+  },
+  {
+   "id": "1.7.4-re-requiem-preparar-parches",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "0400A58024718000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya no debería detenerse al leer los archivos de actualización del juego. Es un juego enorme, con cientos de miles de shaders: preparar puede tardar mucho o no terminar en teléfonos con poca memoria. Falta probarlo en un teléfono.",
+    "pt": "Preparar não deve mais parar ao ler os arquivos de atualização do jogo. É um jogo enorme, com centenas de milhares de shaders: preparar pode demorar muito ou não terminar em telefones com pouca memória. Falta testar em um telefone.",
+    "en": "Prepare should no longer stop while it reads the game's update files. It is a huge game with hundreds of thousands of shaders: preparing can take very long, or not finish on phones with little memory. Not tested on a phone yet."
+   },
+   "area": "juego",
+   "reports": [
+    616
+   ]
+  },
+  {
+   "id": "1.7.4-persona-3-reload-s2-shaders",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "040091C0232EE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar encuentra más shaders de este juego: antes no sabía leer los que vienen dentro de sus archivos y los dejaba fuera. Falta probarlo en un teléfono.",
+    "pt": "Preparar encontra mais shaders deste jogo: antes não sabia ler os que vêm dentro dos arquivos dele e os deixava de fora. Falta testar em um telefone.",
+    "en": "Prepare finds more of this game's shaders: before, it could not read the ones stored inside its files and left them out. Not tested on a phone yet."
+   },
+   "area": "juego"
   },
   {
    "id": "1.7.4-pedido-sonic-origins",

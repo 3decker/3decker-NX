@@ -1,0 +1,10 @@
+games	0400A58024718000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+reports	616
+es	Preparar ya no debería detenerse al leer los archivos de actualización del juego. Es un juego enorme, con cientos de miles de shaders: preparar puede tardar mucho o no terminar en teléfonos con poca memoria. Falta probarlo en un teléfono.
+pt	Preparar não deve mais parar ao ler os arquivos de atualização do jogo. É um jogo enorme, com centenas de milhares de shaders: preparar pode demorar muito ou não terminar em telefones com pouca memória. Falta testar em um telefone.
+en	Prepare should no longer stop while it reads the game's update files. It is a huge game with hundreds of thousands of shaders: preparing can take very long, or not finish on phones with little memory. Not tested on a phone yet.
+source	Asterwake pull request 98 (Drik0); report 616: PAK version 4, features 0x60

@@ -48,6 +48,9 @@ built as a library with the changes in android/3dslib/azahar-2127.1.1-3decker.pa
 Switch 2: the Switch 2 engine (s2/, built into the APK as the android/s2lib module) is Asterwake
 (https://github.com/Link-248/asterwake), GPL-3.0, by Link-248 and the Asterwake contributors, with its own
 notices in s2/android/NOTICE.md and its licence texts in s2/LICENSE and s2/LICENSE-MIT
+Four fixes of the Switch 2 shader split (s2/dm/gfx/tools/shader_split.py and uepak.py: PAK hash tables, NDSR packs in Monolith archives, short BAHS
+compute entries, LSLG records with a Switch 2 control section) and their tests, from Asterwake's open pull requests #98, #99, #100 and #101 by Drik0
+(GPL-3.0); #99's rule is nxnative's (d9a70339a, by Eriksrevenge1 and seedds, MIT)
 Switch 2 game profiles in s2/dm/games: 17 from Cherry Native cherry-v1.2.0-352 (GPL-3.0, by skoghostz), which took
 them from nxnative (https://github.com/seedds/nxnative, MIT, Copyright seedds and the nxnative contributors); The Legend
 of Zelda: Tears of the Kingdom - Nintendo Switch 2 Edition (0400F2C0115B6001) from BananaNative (MIT, notice below);
