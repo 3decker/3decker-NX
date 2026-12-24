@@ -1,0 +1,9 @@
+games	0400C76024710000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	476
+es	Preparar ya reconoce la mayoría de los sombreadores de mallas que antes rechazaba. Todavía no alcanza para terminar de preparar el juego: quedan otros sombreadores sin traducir y seguimos en ello.
+pt	Preparar já reconhece a maioria dos shaders de malhas que antes recusava. Ainda não basta para terminar de preparar o jogo: restam outros shaders sem traduzir e continuamos nisso.
+en	Prepare now recognises most of the mesh shaders it used to refuse. It is not enough yet to finish preparing the game: other shaders still do not translate and we are still on it.
+source	shader_split.py mesh_facts: per-primitive system values (primitive id, layer, viewport) as planes without output (-3); seedds/nxnative docs (MIT)

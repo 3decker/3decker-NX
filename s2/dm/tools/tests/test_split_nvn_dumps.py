@@ -87,6 +87,39 @@ class TaskMesh(unittest.TestCase):
         t = ss.mesh_facts('t', 'ts', nvn2(6)[0], code, keys, {('t', 'm', 'task')})
         self.assertEqual(t['mesh'], [0, 0, 0]); self.assertEqual(t['pair'], ['m'])
 
+    def test_clip_distance_plane(self):   # as Yoshi and the Mysterious Book's programs: clip distance 0 (byte 0x48 bit 0) after the generics, at a location nobody uses
+        ctl, code = self.mesh(); code = bytearray(code); code[0x48] = 0x01
+        ps = bytearray(0x100); ps[0x19] = 0x01; ps[0x1a] = 0x02   # reads generic 1 x flat, generic 2 x (written by neither: padded)
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            f = ss.mesh_facts('m', 'ms', ctl, bytes(code), {'p': ('/a', 'ps', b'', bytes(ps))}, {('m', 'p', 'mesh')})
+        self.assertEqual(f['mesh'], [128, 64, 256, 0, 1, 2, 3, 4, 5, 4 + 4 * 3, -1, 8, -2, 2])
+        self.assertIn('its clip distance 0 is not applied', log.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            code[0x46] = 0x01; self.assertNotIn('mesh', ss.mesh_facts('m', 'ms', ctl, bytes(code), {}, set()))   # colours stay refused, and the bytes are named
+            code[0x46] = 0; code[0x36 + 15] = 0x10; self.assertNotIn('mesh', ss.mesh_facts('m', 'ms', ctl, bytes(code), {}, set()))   # generic 31 used: no free location
+        self.assertIn('0x46..0x4f 01000100000000000000', log.getvalue()); self.assertIn('find no free generic location', log.getvalue())
+
+    def test_per_primitive_system_values(self):   # as PRAGMATA's 494 programs (the primitive id, byte 0x35 bit 0): a plane before the generic values, with no output (-3)
+        ctl, code = self.mesh(); code = bytearray(code)
+        ps = bytearray(0x100); ps[0x17] = 0x01; ps[0x19] = 0x01   # a pixel shader that reads the primitive id and generic 1 x, flat
+        keys = {'p': ('/a', 'ps', b'', bytes(ps))}
+        for bits, planes, names in ((0x01, [-3], 'primitive id is'), (0x07, [-3, -3, -3], 'primitive id, layer, viewport are')):
+            code[0x80 + 0x35] = bits
+            with contextlib.redirect_stdout(io.StringIO()) as log:
+                f = ss.mesh_facts('m', 'ms', ctl, bytes(code), keys, {('m', 'p', 'mesh')})
+            self.assertEqual(f['mesh'], [128, 64, 256, 0, 1, 2, 3, 4, 5, -1, *planes, 8])
+            self.assertIn(f'its per-primitive {names} not passed on; its pixel shaders read the primitive id', log.getvalue())
+            self.assertNotIn('[RED]', log.getvalue())
+        code[0x80 + 0x35] = 0x01; code[0x80 + 0x36] = 0   # the primitive id alone still is a per-primitive block
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ss.mesh_facts('m', 'ms', ctl, bytes(code), {}, set())['mesh'], [128, 64, 256, 0, 1, 2, 3, 4, 5, -1, -3])
+
+    def test_unknown_per_primitive_output_is_named(self):   # no layout, and the line says which bits
+        ctl, code = self.mesh(); code = bytearray(code); code[0x80 + 0x35] = 0x09; code[0x80 + 0x46] = 0x20
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertNotIn('mesh', ss.mesh_facts('m', 'ms', ctl, bytes(code), {}, set()))
+        self.assertIn('output map bytes 0x30..0x35 000000000009, 0x46..0x4f 20000000000000000000', log.getvalue())
+
 
 class RuntimeShaders(unittest.TestCase):
     def test_unpaired_control_section_is_reported(self):
