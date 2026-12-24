@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	arreglo
+status	en prueba
+tier	todas
+es	El Turnip que trae la app para los juegos de Switch 2 ya no sale marcado como driver con fallas en Adreno 7xx. Además, Ajustes, Driver de GPU recomienda mejor en Adreno 640 a 660, 735, 825 y 830.
+pt	O Turnip que vem com o app para os jogos de Switch 2 não aparece mais marcado como driver com falhas em Adreno 7xx. Além disso, Configurações, Driver de GPU recomenda melhor em Adreno 640 a 660, 735, 825 e 830.
+en	The Turnip that comes with the app for Switch 2 games is no longer marked as a broken driver on Adreno 7xx. Settings, GPU driver also gives better advice on Adreno 640 to 660, 735, 825 and 830.
+source	KnownDrivers.java (a row's exceptions), DriverAdvice.java

@@ -17,6 +17,9 @@ import java.util.Map;
  * gpu.vendor / gpu.device (the driver's facts, else the phone's own driver's); a GPU not reported yet counts as matching unless its vendor is known not to be
  * Qualcomm's (these are Adreno drivers). No Android classes: the JVM test runs it.
  *
+ * 3DECKER-NX: another build of the same Mesa commit can be fine: the app's own Switch 2 driver (s2/android/tools/thor-turnip/universal) is made from R3's commit without
+ * R3's two Adreno 740 UBWC patches, and reports the same hash. A row's "except" lists the marks of such builds, looked for in the driverInfo and in the meta.json.
+ *
  * A new bad build is one more row in BAD.
  */
 final class KnownDrivers {
@@ -31,8 +34,11 @@ final class KnownDrivers {
         final String name, where;
         /** What works instead, for the start notice */
         final String instead;
-        Bad(String build, String gpu, String name, String where, String instead) {
+        /** 3DECKER-NX: marks (lower case) of other builds of the same commit, which are not this bad build */
+        final List<String> except;
+        Bad(String build, String gpu, String name, String where, String instead, String... except) {
             this.build = build.toLowerCase(Locale.ROOT); this.gpu = gpu; this.name = name; this.where = where; this.instead = instead;
+            this.except = Collections.unmodifiableList(Arrays.asList(except));
         }
     }
 
@@ -42,17 +48,24 @@ final class KnownDrivers {
     static final List<Bad> BAD = Collections.unmodifiableList(Arrays.asList(
             // StevenMXZ Turnip v27.0.0-R3 (Mesa 27.0.0-devel git-c5ef4bdfab, Vulkan 1.4.368) on the AYN Thor's Adreno 740, 2026-11-24/25: the game's picture striped with
             // tile patterns, the second screen's stats page blinking, the in-game panel's radio buttons broken. Turnip 27.0.0-R2 (git-2648b2059f) is clean there
-            new Bad("c5ef4bdfab", ADRENO_7XX, "Turnip v27.0.0-R3", "Adreno 7xx", "Turnip 27.0.0-R2")));
+            // 3DECKER-NX: not the app's own build of that commit: driverVersion "27.0.0-devel-c5ef4bd-universal-aw" in its meta.json, and on the GPUs with its query wait
+            // skipping "Mesa 27.0.0-devel (git-c5ef4bdfab) [tu-oq-wfi]" as its driverInfo (read on an Adreno 750, 2026-12)
+            new Bad("c5ef4bdfab", ADRENO_7XX, "Turnip v27.0.0-R3", "Adreno 7xx", "Turnip 27.0.0-R2", "c5ef4bd-universal-aw", "[tu-oq-wfi]")));
 
     /**
      * The known bad build a driver is on this GPU, null for none. driver: the driver's facts (driver.info and gpu.* from a readiness check on it; may be empty or null);
-     * phone: the phone's own driver's facts, for the GPU when the driver's do not say it (may be null); meta: the driver's meta.json texts, read only when driver has no
-     * driver.info
+     * phone: the phone's own driver's facts, for the GPU when the driver's do not say it (may be null); meta: the driver's meta.json texts, read for the build
+     * only when driver has no driver.info, and always for a row's exceptions
      */
     static Bad find(Map<String, String> driver, Map<String, String> phone, String... meta) {
         String info = driver == null ? "" : driver.getOrDefault("driver.info", "").trim();
-        for (Bad b : BAD) if ((info.isEmpty() ? metaHas(meta, b.build) : has(info, b.build)) && gpuMatches(b, driver, phone)) return b;
+        for (Bad b : BAD) if ((info.isEmpty() ? metaHas(meta, b.build) : has(info, b.build)) && !excepted(b, info, meta) && gpuMatches(b, driver, phone)) return b;
         return null;
+    }
+
+    private static boolean excepted(Bad b, String info, String[] meta) {
+        for (String mark : b.except) if (has(info, mark) || metaHas(meta, mark)) return true;
+        return false;
     }
 
     private static boolean has(String s, String build) { return s != null && s.toLowerCase(Locale.ROOT).contains(build); }

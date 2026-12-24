@@ -60,7 +60,8 @@ with it, but blocks nothing.
 
 The one known so far is **Turnip v27.0.0-R3** on Adreno 7xx GPUs, such as the AYN Thor's Adreno 740: the game's
 picture is striped, and the app's own screens (the stats page, the in-game menus) blink or break. Turnip 27.0.0-R2 or
-another driver works.
+another driver works. The Turnip that comes with the app for Switch 2 games is built from the same Mesa version, but
+without the two changes suspected of the fault, so the app does not mark it.
 
 - On both GPU driver pages, the driver's row has a line in red: "Turnip v27.0.0-R3: draws broken on this phone (striped
   picture, broken menus). Use another driver."

@@ -3762,6 +3762,8 @@ Not built	Não preparado
 Turnip (KIMCHI, latest)	Turnip (KIMCHI, mais recente)
 A Snapdragon G-series handheld GPU: Turnip builds made for it run more games than its own driver.	GPU de portátil Snapdragon série G: as versões do Turnip feitas para ela rodam mais jogos que o driver próprio dela.
 If games misbehave: the system driver.	Se os jogos derem problema: o driver do sistema.
+Worth trying if a game fails: Turnip v27.0.0-R4-patched or Turnip Gen8 V41 patched, both by StevenMXZ. This app has not tested them yet.	Vale a pena testar se um jogo falhar: Turnip v27.0.0-R4-patched ou Turnip Gen8 V41 patched, os dois do StevenMXZ. Este app ainda não os testou.
+Current Turnip versions support the Adreno 735, but some builds work much better than others. In the few reports we have, KIMCHI v26.0.0 R8 gave the best results.	As versões atuais do Turnip são compatíveis com a Adreno 735, mas umas funcionam muito melhor que outras. Nos poucos relatos que temos, KIMCHI v26.0.0 R8 deu os melhores resultados.
 Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.	Segunda opção, por jogo: Turnip Gen8 (StevenMXZ) ou Mr. Purple T31.
 Turnip GMEM build	Versão GMEM do Turnip
 Newer Turnip builds (T30 and later) dropped part of the Adreno 710/720 support; T29 keeps it.	As versões mais novas do Turnip (T30 em diante) perderam parte do suporte às Adreno 710/720; o T29 mantém.
@@ -3770,7 +3772,6 @@ Turnip (27.0, such as Mr. Purple T31 or StevenMXZ 27.0.0)	Turnip (27.0, como Mr.
 If one game draws wrong: the system driver for that game.	Se um jogo aparecer errado: o driver do sistema para esse jogo.
 Turnip 27.0.0-R2 (included)	Turnip 27.0.0-R2 (incluído)
 The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them.	Os drivers próprios dos celulares com Adreno 640 a 660 não têm recursos de que os jogos precisam (mapas de memória fixos); o Turnip tem.
-Also: Mr. Purple T19.	Também: Mr. Purple T19.
 Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.	Android antigo ou um celular que não inicia jogos: o APK Legacy, que traz o Turnip.
 Turnip 27.0 (such as Mr. Purple T31)	Turnip 27.0 (como Mr. Purple T31)
 Also: Mr. Purple T31.	Também: Mr. Purple T31.
@@ -5195,7 +5196,8 @@ One .nup for all of its games, about {}. 	Um .nup para todos os jogos dele, de c
 Switch {}	Switch {}
 Bat	Bat
 The Mali APK's Switch 1 engine, through Cherry Native	O motor de Switch 1 do APK Mali, via Cherry Native
-Turnip (Mr. Purple T19)	Turnip (Mr. Purple T19)
+Turnip 27.0.0-R2 (StevenMXZ)	Turnip 27.0.0-R2 (StevenMXZ)
+Turnip (KIMCHI v26.0.0 R8)	Turnip (KIMCHI v26.0.0 R8)
 Turnip (Mr. Purple T29)	Turnip (Mr. Purple T29)
 Imported:\n{}\n\n	Importado:\n{}\n\n
 # 1.5.8: names, the graphics self-test, companion versions
