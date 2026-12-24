@@ -293,6 +293,7 @@ DM_RT_VALUES	diagnostic	`1` logs every integer a companion module publishes when
 DM_RUMBLE	player	`0` turns game rumble off (on by default); launcher setting
 DM_RUMBLE_GAIN	player	`=0..3` scales the rumble strength (default 1, `0` is silent); launcher setting
 DM_RUMBLE_LOG	diagnostic	`=1` logs the game's vibration handle requests and, once a second, the values it sent, how many had no routed output and the peak amplitude
+DM_SAME_DUMP	diagnostic	`=<s>`: when the game goes on presenting but draws the same number of draws a frame for that many seconds (a black start that never ends), dumps every guest thread's wait state as `DM_STALL_DUMP` does, and once more 5 s later; at most 4 dumps a run. A menu that stands still meets it too. Off unless set
 DM_SAVE	path	This run's save folder (must be set); the device save is `<DM_SAVE>_device`, and `pso_user.tsv` goes in its parent folder; the Mac launcher, the iOS app and the NSP script set it
 DM_SAVE_DUMP_AFTER	diagnostic	`=<s>` (default off) dumps what every thread waits on that many seconds after each save commit, once per commit; for a run that looks for a save manager that waits after its Commit (the saving icon that stays on). The dump stops each thread briefly
 DM_SAVE_SYNC	player	Cloud saves: the folder whose `<title ID>/save.dmsync` the save is synced through, `icloud` for iCloud Drive/nxnative Saves (the Mac); `0` or unset, off. The Mac launcher sets the folder chosen in its settings window's Cloud saves, the iPhone app the one picked in its launcher (dm/host/save_sync.h)

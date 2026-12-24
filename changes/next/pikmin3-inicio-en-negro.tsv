@@ -1,0 +1,8 @@
+games	0100F4C009322000
+kind	estabilidad
+status	problema conocido
+tier	todas
+es	A veces se queda en negro antes del título: si pasa, cierra el juego y ábrelo otra vez. Seguimos buscando la causa.
+pt	Às vezes fica em preto antes do título: se acontecer, feche o jogo e abra de novo. Ainda estamos procurando a causa.
+en	Sometimes stays black before the title: if it happens, close the game and open it again. We are still looking for the cause.
+source	DM_SAME_DUMP and the 32-bit thread dump (diagnosis only, nothing fixed); Fold6 series of 2026-12-24

@@ -15,6 +15,8 @@ static void *req(const char *n){ void *p=guest_sym(n); if(!p) die("missing symbo
 static char *g_argv[64] = {"game"}; static int g_argc = 1;
 static int g_a32;   // a 32-bit game: host_preload loaded it through dm/host/a32 and guest_main runs it there
 
+// 3DECKER-NX: what DM_SAME_DUMP watches (crash.c)
+static void same_sig(uint64_t *frames, uint64_t *draws) { uint64_t dm_guest_frame(void); void mtl_stats(uint64_t *, uint64_t *); *frames = dm_guest_frame(); mtl_stats(NULL, draws); }
 static void guest_main(void) {
 #if PLAT_ANDROID
     if (g_a32) { void a32_app_guest_main(int, char **); a32_app_guest_main(g_argc, g_argv); return; }
@@ -121,6 +123,7 @@ static void host_preload(int argc, char **argv) {
     }
     { void dm_term_install(void); dm_term_install(); }   // SIGTERM graceful exit (hle_lifecycle.c)
     { void crash_set_dump_hook(void (*)(void)); void svc_thread_dump(void); crash_set_dump_hook(svc_thread_dump); }   // Dump guest thread state on a crash
+    { void crash_set_same_sig(void (*)(uint64_t *, uint64_t *)); crash_set_same_sig(same_sig); }   // 3DECKER-NX: DM_SAME_DUMP
     { void crash_set_thread_line(int (*)(char *, size_t)); int svc_thread_crashed(char *, size_t); crash_set_thread_line(svc_thread_crashed); }   // PEANUTS: and name the thread that crashed
     { void crash_set_file_reads(void (*)(const uint64_t *, int)); void fs_crash_reads(const uint64_t *, int); crash_set_file_reads(fs_crash_reads); }   // 3DECKER-NX: and the game files read last
     const char *names[argc + DM_GAME_NMOD]; int n = 0;

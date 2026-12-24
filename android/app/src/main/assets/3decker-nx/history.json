@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.0",
+   "date": "-"
+  },
+  {
    "version": "1.7.4",
    "date": "2026-12-24"
   },
@@ -2365,8 +2369,8 @@
  },
  "entries": [
   {
-   "id": "next-switch2-zona-nueva-sin-espera",
-   "version": "next",
+   "id": "1.8.0-switch2-zona-nueva-sin-espera",
+   "version": "1.8.0",
    "date": "-",
    "games": [],
    "kind": "rendimiento",
@@ -2385,8 +2389,8 @@
    ]
   },
   {
-   "id": "next-switch2-preparar-trabajos",
-   "version": "next",
+   "id": "1.8.0-switch2-preparar-trabajos",
+   "version": "1.8.0",
    "date": "-",
    "games": [],
    "kind": "rendimiento",
@@ -2405,8 +2409,8 @@
    ]
   },
   {
-   "id": "next-switch2-optimizador-espera",
-   "version": "next",
+   "id": "1.8.0-switch2-optimizador-espera",
+   "version": "1.8.0",
    "date": "-",
    "games": [],
    "kind": "rendimiento",
@@ -2425,8 +2429,8 @@
    ]
   },
   {
-   "id": "next-pragmata-videos",
-   "version": "next",
+   "id": "1.8.0-pragmata-videos",
+   "version": "1.8.0",
    "date": "-",
    "games": [
     "0400C76024710000"
@@ -2444,8 +2448,8 @@
    "area": "juego"
   },
   {
-   "id": "next-pragmata-sombreadores-preparar",
-   "version": "next",
+   "id": "1.8.0-pragmata-sombreadores-preparar",
+   "version": "1.8.0",
    "date": "-",
    "games": [
     "0400C76024710000"
@@ -2466,8 +2470,8 @@
    ]
   },
   {
-   "id": "next-pragmata-lecturas-memoria",
-   "version": "next",
+   "id": "1.8.0-pragmata-lecturas-memoria",
+   "version": "1.8.0",
    "date": "-",
    "games": [
     "0400C76024710000"
@@ -2488,8 +2492,8 @@
    ]
   },
   {
-   "id": "next-pragmata-geometria",
-   "version": "next",
+   "id": "1.8.0-pragmata-geometria",
+   "version": "1.8.0",
    "date": "-",
    "games": [
     "0400C76024710000"
@@ -2505,6 +2509,24 @@
     "en": "The game left about half of the scene's objects undrawn. The graphics chip now gets the shape of those objects. Also, the calculations that in this game could go on forever and freeze it while loading now have a limit, and each starts with nothing left over from the one before. In a phone test of an earlier version of this fix the game got past the point where it froze, but the graphics chip failed later on. This version has not been tried yet, and we do not know whether the picture is complete."
    },
    "area": "juego"
+  },
+  {
+   "id": "1.8.0-pikmin3-inicio-en-negro",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100F4C009322000"
+   ],
+   "kind": "estabilidad",
+   "status": "problema conocido",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "A veces se queda en negro antes del título: si pasa, cierra el juego y ábrelo otra vez. Seguimos buscando la causa.",
+    "pt": "Às vezes fica em preto antes do título: se acontecer, feche o jogo e abra de novo. Ainda estamos procurando a causa.",
+    "en": "Sometimes stays black before the title: if it happens, close the game and open it again. We are still looking for the cause."
+   }
   },
   {
    "id": "1.7.4-zelda-totk-s2-preparar",

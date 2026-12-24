@@ -91,17 +91,36 @@ static void where_start(void) {
     if (!pthread_create(&t, NULL, where_watch, (void *)(uintptr_t)s)) pthread_detach(t);
 }
 
+/* 3DECKER-NX: a thread's line of the state dump (hle_thread.c svc_thread_dump): where its last svc was made and, while it waits, the return addresses on its stack.
+   Its ThreadType (the argument of the SDK's thread entry) names it: the words of it that point into a module, the thread's own function among them, and its name's text */
+static void thread_dump(uint32_t handle, uint64_t entry, uint64_t arg, uint64_t lr, uint64_t sp) {
+    char bt[512] = "", tt[512]; size_t o = 0; uint32_t w[128]; tt[0] = 0;
+    if (sp) guest_stack((uint32_t)sp, bt, sizeof bt);
+    if (entry && arg && !plat_mem_read(arg, w, sizeof w)) for (int i = 0; i < 128 && o < sizeof tt - 80; i++) {
+        a32_module *m = a32_module_of(&g_rt, w[i]); char s[33];
+        if (m && w[i] - m->base < m->code_lo + 4 * m->table_n && !(w[i] & 3)) { o += (size_t)snprintf(tt + o, sizeof tt - o, " [%#x]%s+%#x", i * 4, m->name, w[i] - m->base); continue; }
+        if (w[i] < 0x10000 || plat_mem_read(w[i], s, 32)) continue;
+        s[32] = 0; int n = 0; while (s[n] >= 0x20 && s[n] < 0x7F) n++;
+        if (n >= 4 && !s[n]) o += (size_t)snprintf(tt + o, sizeof tt - o, " [%#x]\"%s\"", i * 4, s);
+    }
+    a32_module *m = a32_module_of(&g_rt, (uint32_t)lr);
+    fprintf(stderr, "[dm]   %#x a32: last svc from %s+%#x; stack%s; thread object%s\n", handle, m ? m->name : "?", m ? (uint32_t)lr - m->base : (uint32_t)lr, bt, tt);
+}
+static __thread a32_ctx *t_svc;   /* 3DECKER-NX: the guest registers of the svc being served, for the dump */
 int a32_host_svc(a32_ctx *c, uint32_t num) {
     if (num == 0x26) {   /* Break: where the game gives up */
         char bt[512]; guest_stack(c->r[13], bt, sizeof bt); a32_module *m = a32_module_of(&g_rt, c->r[14]);
         LOG("a32: Break(%#x, %#x, %#x) from %s+%#x; stack%s", c->r[0], c->r[1], c->r[2], m ? m->name : "?", m ? c->r[14] - m->base : c->r[14], bt);
     }
-    where_enter("svc", num, c->r[14], c->r[13]); int r = a32_os_svc(&g_os, c, num); where_leave(); return r; }
+    where_enter("svc", num, c->r[14], c->r[13]);
+    a32_ctx *prev = t_svc; t_svc = c; int r = a32_os_svc(&g_os, c, num); t_svc = prev;
+    where_leave(); return r; }
 int a32_host_undef(a32_ctx *c, uint32_t word) { return a32_os_undef(&g_os, c, word); }
 int a32_host_svc64(uint32_t num, uint64_t *x) {
     uint64_t svc_dispatch(int, uint64_t *, uint64_t); void thr_svc_enter(uint64_t *, uint64_t), thr_svc_leave(void);
-    uint64_t regs[32] = {0};
+    uint64_t regs[100] = {0};   /* 3DECKER-NX: the gate frame's size: the state dump, GetThreadContext3 and dm_guest_stopped_in (hle_thread.c) read a waiting thread's up to [99], its sp. It was 32, so they read past its end */
     memcpy(regs, x, 8 * sizeof *x);
+    if (t_svc) { regs[30] = t_svc->r[14]; regs[99] = t_svc->r[13]; }
     thr_svc_enter(regs, 0); svc_dispatch((int)num, regs, 0); thr_svc_leave();
     memcpy(x, regs, 8 * sizeof *x);
     return 1;
@@ -759,7 +778,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     guest_sym_fallback = sym_fallback;
     a32_bridge_set_fn_hook(callback_thunk);
     a32_bridge_set_thunk_guest(thunk_guest);
-    guest_thread_enter_hook = thread_enter;
+    guest_thread_enter_hook = thread_enter; guest_thread_dump_hook = thread_dump;
     guest_thread_stack_hook = low_stack; guest_thread_stack_free_hook = low_stack_free;
     dm_guest_ptr4 = 1; dm_guest_code = guest_code;
     extern void *(*dm_guest_low_alloc)(size_t), *(*dm_guest_low_map)(size_t); extern void (*dm_guest_low_free)(void *); extern void *(*dm_guest_entry_hook)(void (*)(void *));
