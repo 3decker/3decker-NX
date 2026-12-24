@@ -5946,6 +5946,7 @@ def profile_differs(t, pairsout, psopairsout, version=None):
     for name, text in (('shader_map.tsv', t['map']), ('shader_facts.tsv', t['facts']), ('shader_pairs.tsv', t['pairs'] if pairsout else None), ('pso_pairs.tsv', t['pso'] if psopairsout else None)):
         p = GAME.table(name)
         if text is None or not os.path.isfile(p): continue
+        if not absent and not version and same_rows(p, text): continue   # 3DECKER-NX: without a second copy of a large table (same_rows)
         with open(p, encoding='utf-8', newline='') as f: want = absent_tables(name, f.read(), absent)
         if version and name in ('shader_pairs.tsv', 'pso_pairs.tsv'):   # PEANUTS: another build can pair two keys that are both present here
             optional_pairs = GAME.table(name.removesuffix('.tsv') + '_optional.tsv')
@@ -5970,6 +5971,23 @@ def profile_differs(t, pairsout, psopairsout, version=None):
 
 def tables_data(text):   # a table's lines less its comment lines ('#')
     return [ln for ln in text.splitlines() if not ln.startswith('#')]
+
+def same_rows(path, text):
+    """3DECKER-NX: whether the table at path and text have the same lines less their comment lines, read a line at a time. Overcooked! All You Can Eat's shader_map.tsv is
+    104 MB: the comparison held it twice more as text and as two lists of 520,395 lines, 500 MB on top of the split's own tables. False is no answer (line ends
+    or a last line without one may differ): the caller then compares as before"""
+    at = 0
+    def comments(at):
+        while text.startswith('#', at): at = text.find('\n', at) + 1 or len(text)
+        return at
+    with open(path, encoding='utf-8', newline='\n') as f:
+        for ln in f:
+            if ln.startswith('#'): continue
+            at = comments(at)
+            if not text.startswith(ln, at): return False
+            at += len(ln)
+            if not ln.endswith('\n'): return at == len(text)   # the last line: nothing may follow on it
+    return comments(at) == len(text)
 
 def optional_keys():
     """The keys of the profile's shader_map.tsv that only some of its registered builds have (shader_optional.tsv; scripts/pack_android.py optional_keys)"""
