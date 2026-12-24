@@ -11,6 +11,7 @@
 #include "vka.h"
 #include "vka_pace.h"
 #include "vka_split.h"
+#include "vka_cores.h"
 #include <sched.h>
 #include <dlfcn.h>
 #include <stdlib.h>
@@ -272,6 +273,42 @@ int vka_split_to(int part) {
     if (!(SP.tick++ & 15)) { int k = sched_getcpu(); if (k >= 0 && k < 16) { SP.core[k]++; SP.ncore++; } }
     return was;
 }
+// The process's busiest threads: their CPU time from the kernel's tick counts, read for every thread once a window, and the cores the eight busiest of the window before are seen on, looked at
+// ten times a second
+enum { SPT_ALL = 512, SPT_TOP = 8 };
+static struct { int n; struct { int tid; uint64_t t; } a[SPT_ALL]; int ntop; struct { int tid; char name[16]; uint32_t seen[16], all; } top[SPT_TOP]; uint64_t look; } ST;
+static int spt_read(int tid, char name[16], uint64_t *t, int *cpu) {
+    char p[64], b[512]; snprintf(p, sizeof p, "/proc/self/task/%d/stat", tid); FILE *f = fopen(p, "re"); if (!f) return 0;
+    size_t k = fread(b, 1, sizeof b - 1, f); b[k] = 0; fclose(f); return vkc_stat(b, name, t, cpu);
+}
+static void spt_look(uint64_t now) {
+    if (now - ST.look < 100000000ull) return;
+    ST.look = now;
+    for (int i = 0; i < ST.ntop; i++) { char c[16]; uint64_t t; int cpu = -1; if (spt_read(ST.top[i].tid, c, &t, &cpu) && cpu >= 0 && cpu < 16) { ST.top[i].seen[cpu]++; ST.top[i].all++; } }
+}
+static void spt_window(double nf, char *out, size_t on) {   // nf 0: only starts one
+    typeof(ST) was = ST; struct { int tid; uint64_t d; char name[16]; } best[SPT_TOP] = {0}; int nb = 0; size_t o = 0; if (on) out[0] = 0;
+    ST.n = 0; DIR *d = opendir("/proc/self/task"); struct dirent *e;
+    while (d && (e = readdir(d)) && ST.n < SPT_ALL) {
+        if (e->d_name[0] == '.') continue;
+        int tid = atoi(e->d_name), cpu; char c[16]; uint64_t t; if (!spt_read(tid, c, &t, &cpu)) continue;
+        ST.a[ST.n].tid = tid; ST.a[ST.n++].t = t;
+        uint64_t t0 = t; for (int i = 0; i < was.n; i++) if (was.a[i].tid == tid) { t0 = was.a[i].t; break; }
+        uint64_t dt = t > t0 ? t - t0 : 0; if (!dt) continue;
+        int k = nb; while (k > 0 && best[k - 1].d < dt) k--;
+        if (k >= SPT_TOP) continue;
+        if (nb < SPT_TOP) nb++;
+        memmove(&best[k + 1], &best[k], (size_t)(nb - 1 - k) * sizeof *best); best[k].tid = tid; best[k].d = dt; memcpy(best[k].name, c, 16);
+    }
+    if (d) closedir(d);
+    double ms = 1e3 / (double)sysconf(_SC_CLK_TCK);
+    for (int i = 0; i < nb && nf > 0 && o < on; i++) {
+        o += (size_t)snprintf(out + o, on - o, "%s'%s' %.1f", i ? "; " : "", best[i].name, best[i].d * ms / nf);
+        for (int j = 0; j < was.ntop; j++) if (was.top[j].tid == best[i].tid && was.top[j].all)
+            for (int c = 0, first = 1; c < 16 && o < on; c++) if (was.top[j].seen[c] * 20 >= was.top[j].all) { o += (size_t)snprintf(out + o, on - o, "%s%d %.0f %%", first ? " on core " : ", ", c, 100.0 * was.top[j].seen[c] / was.top[j].all); first = 0; }
+    }
+    ST.ntop = nb; memset(ST.top, 0, sizeof ST.top); for (int i = 0; i < nb; i++) { ST.top[i].tid = best[i].tid; memcpy(ST.top[i].name, best[i].name, 16); }
+}
 static void split_reset(uint64_t now) {
     memset(SP.wall, 0, sizeof SP.wall); memset(SP.cpu, 0, sizeof SP.cpu); memset(SP.n, 0, sizeof SP.n); memset(SP.core, 0, sizeof SP.core); SP.ncore = 0;
     SP.t0 = now; SP.f0 = vka_rp_frame(); SP.sg0 = vka_mem_gen(); SP.vg0 = nvn_sparse_gen(); SP.dn0 = nvn_dirty_now();
@@ -295,18 +332,19 @@ static void split_print(uint64_t now) {
          "%.0f addresses translated, %.0f kept past a mapping; %.1f windows bound again, %.1f kept; %.1f address tables made, %.1f kept",
          d[SPC_SUB], (nvn_sparse_gen() - SP.vg0) / nf, (vka_mem_gen() - SP.sg0) / nf, (nvn_dirty_now() - SP.dn0) / nf, d[SPC_SCAN], d[SPC_IMG], d[SPC_IMGKEEP], d[SPC_XMISS], d[SPC_XKEEP], d[SPC_WIN], d[SPC_WINKEEP],
          d[SPC_TABLE], d[SPC_TABKEEP]);
+    char th[1000]; spt_window(nf, th, sizeof th); if (th[0]) VLOG("replay split, the busiest threads, CPU ms a frame: %s", th);
 }
 void vka_split_sub(int begin) {   // the replay thread
     if (begin) {
         int on = VKA_ENV("DM_VK_REPLAY_SPLIT", 0) != 0;
-        if (on && !vka_split_on) { SP.tp = __builtin_thread_pointer(); split_reset(now_ns()); }
+        if (on && !vka_split_on) { SP.tp = __builtin_thread_pointer(); spt_window(0, NULL, 0); split_reset(now_ns()); }
         vka_split_on = on; SP.cur = -1; if (!on || __builtin_thread_pointer() != SP.tp) return;
         SP.w = now_ns(); SP.c = sp_cpu(); SP.cur = SPL_BEGIN; SP.n[SPL_BEGIN]++; SPL_CNT(SPC_SUB);
         return;
     }
     if (!vka_split_on || __builtin_thread_pointer() != SP.tp || SP.cur < 0) return;
     vka_split_to(SPL_WALK); SP.cur = -1;
-    uint64_t now = now_ns(); if (now - SP.t0 >= 5000000000ull) { split_print(now); split_reset(now); }
+    uint64_t now = now_ns(); spt_look(now); if (now - SP.t0 >= 5000000000ull) { split_print(now); split_reset(now); }
 }
 static void pace_tick(double period_s) {
     static vkpace P; static uint64_t sampled;

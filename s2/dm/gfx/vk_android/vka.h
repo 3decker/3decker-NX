@@ -320,6 +320,7 @@ static inline int vka_vp_on(int use) { int b = atomic_load_explicit(&vka_vp_bits
 uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical, int *whole);
 extern _Atomic uintptr_t nvn_vp_lo, nvn_vp_hi;      // hle_nvn.c: every virtual pool's reserved range lies between them (lo > hi: the game has none)
 static inline int vka_vp_maybe(uint64_t a) { return a >= atomic_load_explicit(&nvn_vp_lo, memory_order_relaxed) && a < atomic_load_explicit(&nvn_vp_hi, memory_order_relaxed); }
+void vka_cores_self(void);                          // a background or encoder thread at its start: the cores DM_VK_CORES gives it (vka_worker.c)
 int vka_map_ranges(void);                           // DM_VK_MAP_RANGES: a mapping ends only what was remembered of its own addresses (vka_mem.c)
 uint64_t vka_mem_chunks_made(int max);
 uint64_t vka_map_gen(void);                         // changes with the placed segments and with the virtual pools' mappings: a translated address holds while it stands

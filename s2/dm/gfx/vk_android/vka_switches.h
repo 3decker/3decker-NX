@@ -89,6 +89,7 @@
     X(DM_VK_COARSE,              0, restart, draw, "", 0, "1 / 2: chosen pixel shaders run once for 2x1 / 2x2 pixels (PRAGMATA's lighting pass, or DM_VK_COARSE_PS), softer edges there") \
     X(DM_VK_COARSE_PS,           VKS_AT_USE, restart, draw, "", 0, "=<key,key...>: the pixel shaders DM_VK_COARSE acts on instead of its own list, 16 at most") \
     X(DM_VK_COPY_FMT,            1, live, tex, "", 0, "Use the texture formats for copies and convert between linear and sRGB colour") \
+    X(DM_VK_CORES,               0, live, perf, "", 0, "PRAGMATA, by bit: 1 the threads compiling behind the game keep off the fastest core, 2 the replay thread alone on it (vka_cores.h)") \
     X(DM_VK_CRASH_TRACE,         0, restart, sync, "", 0, "1: tracks GPU completion of guest render passes and compute dispatches. On a hang, reports the last observed...") \
     X(DM_VK_CRUMBS,              VKS_AT_USE, restart, sync, "", 0, "=<level>: GPU breadcrumbs: the GPU writes a number into host memory at each part's start and end of a...") \
     X(DM_VK_CS_ASYNC,            1, live, pso, "", 0, "0: the frame waits for a compute pipeline a dispatch needs; 1 a compute pipeline the map lacks is made on the...") \

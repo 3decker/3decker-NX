@@ -1490,7 +1490,7 @@ static void *opt_main(void *a) {
     // Under the game's threads, as the prewarm and asynchronous threads: nothing waits for an optimized pipeline (its linked one draws meanwhile). Before 2026-11-10 it kept
     // the priority of the thread that queued its first job: nice 10 when that was an asynchronous thread, but the replay thread's -8 without DM_VK_PSO_ASYNC (the default),
     // so every optimized compile (60-130 ms each on Turnip) competed with the recording and the game's threads for a core
-    setpriority(PRIO_PROCESS, 0, 10);
+    vka_cores_self(); setpriority(PRIO_PROCESS, 0, 10);
     for (;;) {
         pause_point();
         pthread_mutex_lock(&g_opt_mu);
@@ -1625,7 +1625,7 @@ static int la_behind(void) {
 }
 static void *la_main(void *a) {
     int slot = (int)(intptr_t)a;
-    pthread_setname_np(pthread_self(), "vk-pslib"); vka_fp_host("vk-pslib");
+    pthread_setname_np(pthread_self(), "vk-pslib"); vka_fp_host("vk-pslib"); vka_cores_self();
     pthread_mutex_lock(&g_mu); g_la_claim[slot].kind = -1; pthread_mutex_unlock(&g_mu);
     g_la_self = 1 + slot; atomic_store(&g_la_claim[slot].tid, gettid());
     while (!vka_ok()) usleep(200000);   // (programs are made while the game loads, maybe before the device: it is not made from here)
@@ -2444,7 +2444,7 @@ static void hold_plan(void) {
 static void *pw_main(void *a) {
     (void)a; pthread_setname_np(pthread_self(), "vk-prewarm"); vka_fp_host("vk-prewarm");
     pc_open();   // wait until pw_start has published the actual number of workers
-    setpriority(PRIO_PROCESS, 0, 10);   // this thread (Linux: per-thread nice), under the game's threads
+    vka_cores_self(); setpriority(PRIO_PROCESS, 0, 10);   // this thread (Linux: per-thread nice), under the game's threads
     uint32_t n = g_pw_target, nm = g_pw_mesh, me = atomic_fetch_add(&g_pw_tix, 1);
     const size_t *offs = g_pw_order;
     // Every thread but the first waits while the phone has less than DM_VK_PREWARM_MEM_MB (default 2048) available: compiles take the driver hundreds of MB each, and
@@ -2608,7 +2608,7 @@ static void *pw_source_main(void *file) {
     pthread_setname_np(pthread_self(), "vk-programs");
     vka_fp_host("vk-programs");
     pc_open();
-    setpriority(PRIO_PROCESS, 0, 10);
+    vka_cores_self(); setpriority(PRIO_PROCESS, 0, 10);
     unsigned max = (unsigned)VKA_ENV("DM_VK_PREWARM_MAX", 8192);
     uint64_t reserve = (uint32_t)VKA_ENV("DM_VK_PREWARM_MEM_MB", 2048);
     // Snapshot the bounded plan so the denominator is the work selected for this run.
@@ -2730,7 +2730,7 @@ static int ps_has(vka_shader *const sh[VKA_NSTAGE], const vka_gkey *k, size_t le
 static int ps_obtain(gval *g, size_t len, vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, const vka_gkey *k, uint64_t t_make, int bg);
 static void *as_main(void *a) {
     (void)a; pthread_setname_np(pthread_self(), "vk-psoasync"); vka_fp_host("vk-psoasync");
-    setpriority(PRIO_PROCESS, 0, 10);   // under the game's threads, as the prewarm threads: no frame waits for these builds (their draws are skipped instead)
+    vka_cores_self(); setpriority(PRIO_PROCESS, 0, 10);   // under the game's threads, as the prewarm threads: no frame waits for these builds (their draws are skipped instead)
     for (;;) {
         pause_point();
         pthread_mutex_lock(&g_as_mu);

@@ -1,0 +1,9 @@
+games	0400C76024710000
+area	juego
+kind	rendimiento
+status	en prueba
+tier	todas
+es	En las opciones avanzadas se puede reservar el núcleo más rápido del procesador para dibujar el juego, y pedir que la preparación de gráficos en segundo plano no lo use. Está apagado y todavía no se ha probado en un teléfono.
+pt	Nas opções avançadas dá para reservar o núcleo mais rápido do processador para desenhar o jogo, e pedir que a preparação de gráficos em segundo plano não o use. Está desligado e ainda não foi testado em um telefone.
+en	The advanced options can keep the processor's fastest core for drawing the game, and ask the graphics preparation in the background not to use it. It is off and not tried on a phone yet.
+source	vka_worker.c cores_check, vka_cores.h, vka_perf.c spt_window

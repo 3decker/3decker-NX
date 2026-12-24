@@ -62,12 +62,63 @@ int vka_worker_on(void) {
 // Core placement experiments (live, CPU masks as decimal numbers, 0 = leave as is: 192 = cpus 6-7): DM_VK_AFF_REPLAY for this thread, DM_VK_AFF_ALL for every thread of the process (read at each job)
 #include <sched.h>
 #include <dirent.h>
+#include <unistd.h>
 #include <errno.h>
 static void aff_set(pid_t tid, unsigned mask) {
     cpu_set_t cs; CPU_ZERO(&cs); for (int c = 0; c < 32; c++) if (mask >> c & 1) CPU_SET(c, &cs);
     if (sched_setaffinity(tid, sizeof cs, &cs)) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VRED("sched_setaffinity(%d, %#x): errno %d", (int)tid, mask, errno); }
 }
+// ---------- DM_VK_CORES ----------
+// By bit (live, 0; PRAGMATA only): 1 = the threads that compile pipelines behind the game keep off the fastest core, 2 = the replay thread runs on it alone and the command encoder keeps off it.
+// The system places threads by how much each runs: a compile that never pauses asks for the fastest core as much as the replay thread does, and its priority only counts between threads on one
+// core. In PRAGMATA's corridor the same recording took 75 ms of CPU a frame in one run and 124 in another, with the same clock caps and the same compile times: most likely another core. A mask
+// the system refuses (a core it has parked) leaves the thread where it was. Masks are set from the replay thread when the value changes, by the threads' names, and by a new thread for itself;
+// with bit 2 a thread the replay thread started takes over its one core, so all are looked through again every five seconds
+#include "vka_cores.h"
+static _Atomic int g_core_bits; static _Atomic uint32_t g_core_all, g_core_prime;
+static uint32_t core_get(pid_t tid) { cpu_set_t cs; uint32_t m = 0; CPU_ZERO(&cs); if (sched_getaffinity(tid, sizeof cs, &cs)) return 0; for (int c = 0; c < 32; c++) if (CPU_ISSET(c, &cs)) m |= 1u << c; return m; }
+static uint32_t cores_prime(void) {
+    static const char *const fm[2] = {"/sys/devices/system/cpu/cpu%d/cpu_capacity", "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq"};
+    int n = (int)sysconf(_SC_NPROCESSORS_CONF); if (n > 32) n = 32;
+    for (int k = 0; k < 2; k++) {
+        unsigned cap[32] = {0}; char p[80], b[300]; size_t o = 0; b[0] = 0;
+        for (int i = 0; i < n; i++) { snprintf(p, sizeof p, fm[k], i); FILE *f = fopen(p, "re"); if (f) { if (fscanf(f, "%u", &cap[i]) != 1) cap[i] = 0; fclose(f); }
+            if (o < sizeof b) o += (size_t)snprintf(b + o, sizeof b - o, "%s%u", i ? " " : "", cap[i]); }
+        uint32_t m = vkc_prime(cap, n);
+        VLOG("DM_VK_CORES: %s of cpu 0-%d: %s; the fastest: %#x", k ? "highest clocks" : "capacities", n - 1, b, m);
+        if (m) return m;
+    }
+    return 0;
+}
+static void cores_apply(int bits) {   // every thread of the process with a role; and those that hold the replay thread's mask without being it
+    uint32_t all = atomic_load(&g_core_all), prime = atomic_load(&g_core_prime); pid_t me = gettid(); DIR *d = opendir("/proc/self/task"); struct dirent *e;
+    while (d && (e = readdir(d))) {
+        if (e->d_name[0] == '.') continue;
+        pid_t t = (pid_t)atoi(e->d_name); char p[64], c[32] = ""; snprintf(p, sizeof p, "/proc/self/task/%d/comm", (int)t);
+        FILE *f = fopen(p, "re"); if (f) { if (!fgets(c, sizeof c, f)) c[0] = 0; fclose(f); } c[strcspn(c, "\n")] = 0;
+        int role = t == me ? VKC_REPLAY : vkc_role(c); uint32_t has = core_get(t), want = vkc_mask(role, bits, all, prime);
+        if (!has || has == want || (role == VKC_OTHER && has != prime)) continue;
+        aff_set(t, want);
+    }
+    if (d) closedir(d);
+}
+static void cores_check(void) {   // the replay thread, at each job
+    if ((uint64_t)DM_GAME_PROGRAM_ID != 0x0400C76024710000ull) return;
+    static uint64_t again; int bits = VKA_ENV("DM_VK_CORES", 0) & 3, was = atomic_load_explicit(&g_core_bits, memory_order_relaxed);
+    if (bits == was && !((bits & VKC_REPLAY_PRIME) && wns() - again > 5000000000ull)) return;
+    if (!atomic_load(&g_core_all)) { atomic_store(&g_core_all, core_get(0)); atomic_store(&g_core_prime, cores_prime()); }
+    atomic_store(&g_core_bits, bits); again = wns();
+    if (!atomic_load(&g_core_prime)) return;
+    cores_apply(bits);
+    if (bits != was) VLOG("DM_VK_CORES=%d: compile threads on %#x, replay on %#x, encoder on %#x", bits, vkc_mask(VKC_BG, bits, atomic_load(&g_core_all), atomic_load(&g_core_prime)), core_get(0),
+                          vkc_mask(VKC_ENC, bits, atomic_load(&g_core_all), atomic_load(&g_core_prime)));
+}
+void vka_cores_self(void) {   // (its name is set)
+    int bits = atomic_load(&g_core_bits); uint32_t prime = atomic_load(&g_core_prime); if (!bits || !prime) return;
+    char c[16] = ""; pthread_getname_np(pthread_self(), c, sizeof c); aff_set(0, vkc_mask(vkc_role(c), bits, atomic_load(&g_core_all), prime));
+}
 static void aff_check(void) {
+    cores_check();
     static unsigned r_was, a_was;
     unsigned r = (unsigned)VKA_ENV("DM_VK_AFF_REPLAY", 0), a = (unsigned)VKA_ENV("DM_VK_AFF_ALL", 0);
     if (a != a_was) { a_was = a; if (a) { DIR *d = opendir("/proc/self/task"); struct dirent *e; int n = 0;

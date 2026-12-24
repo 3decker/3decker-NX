@@ -472,7 +472,7 @@ static void crash_note(void *addr) {
 static inline uint64_t enc_cnt(void) { uint64_t v; __asm__ volatile("mrs %0, cntvct_el0" : "=r"(v)); return v; }
 #define KADD(a, i, v) __atomic_store_n(&(a)[i], (a)[i] + (v), __ATOMIC_RELAXED)
 static void *enc_main(void *arg) {
-    (void)arg; pthread_setname_np(pthread_self(), "vk-enc"); vka_fp_host("vk-enc");
+    (void)arg; pthread_setname_np(pthread_self(), "vk-enc"); vka_fp_host("vk-enc"); vka_cores_self();
     vka_perf_thread(-8);   // the ADPF session and the replay thread's priority
     atomic_store(&g_enc_tid, gettid());
     { static int reg; if (!reg) { reg = 1; dm_fault_explain_register(crash_note); } }   // (one encoder thread per run; a restarted one does not add it again)
