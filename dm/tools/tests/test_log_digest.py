@@ -460,6 +460,7 @@ class ErrorCatalogue(unittest.TestCase):
             'thread-slot': 'end kind=host_fatal rule=tls-slot android=crash_native status=6 bg=0',
             'address-space': 'end kind=host_fatal rule=guest-block android=crash_native status=6 bg=0',
             'untested-version': 'end kind=host_error rule=- android=exit_self status=1 version="0 (base)" supported="1.9.589692" bg=0',
+            'game-break': 'end kind=host_error rule=- android=exit_self status=42 bg=0',
             'not-supported': 'end kind=host_error rule=- android=exit_self status=1 bg=0',
             'not-responding': 'end kind=anr rule=- android=anr status=0 bg=0',
             'killed-unknown': 'end kind=killed rule=- android=signaled status=9 bg=0',

@@ -338,7 +338,8 @@ public final class GameSettings {
         if (Pack.guestVulkan(id))   // PEANUTS: a guest Vulkan game compiles its own pipelines on the phone (DM_VK_GUEST_PCACHE); applies at the next start
             advanced.add(new Ui.Setting(a, "💽", "Shader cache", null).toggle(a, Prefs.guestPcache(a, id), (b, on) -> Prefs.guestPcache(a, id, on))
                     .says("Compiled shaders kept: later runs stutter less", "Compiled again every run"));
-        advanced.add(new Ui.Setting(a, "💾", "RAM saver", null).toggle(a, Prefs.ramSaver(a, id), (b, on) -> Prefs.ramSaver(a, id, on))
+        advanced.add(MemLevelUi.row(a, g, again));   // 3DECKER-NX: Memory (MemLevel)
+        advanced.add(new Ui.Setting(a, "💾", "RAM saver", null).toggle(a, Prefs.ramSaver(a, id), (b, on) -> { Prefs.ramSaver(a, id, on); if (!on) MemLevelUi.ramSaverOff(a, id); again.run(); })
                 .says("Texture data in a file: needs GBs free", "Texture data in compressed RAM"));
         advanced.add(new Ui.Setting(a, "⚡", "Use fast cores", null).toggle(a, Prefs.pinThreads(a, id), (b, on) -> Prefs.pinThreads(a, id, on))
                 .says("Busy threads off the small cores", "Android places the threads"));

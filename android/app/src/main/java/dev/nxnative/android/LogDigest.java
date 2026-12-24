@@ -180,8 +180,8 @@ final class LogDigest {
     private static final Pattern UNLISTED_RX = Pattern.compile("^\\[nxlaunch\\] version not supported: runs ([^\";]+); this app supports ([^\"]+)$", FLAGS);
     private static final Pattern SYM_RX = Pattern.compile("^([^+\\s]+)\\+0x[0-9a-f]+$", FLAGS);
     private static final Pattern GAME_NAME = Pattern.compile("^(?:main|sdk|subsdk\\d*|rtld)$", FLAGS);
-    private static final Pattern HOST_LIB = Pattern.compile("nxhost|nxlaunch|dmhost|^Java_|^JNI_", FLAGS);
-    private static final Pattern DRIVER_LIB = Pattern.compile("(?i)vulkan|freedreno|turnip|adreno|gsl|glnext|vklayer|mali|xclipse|sgpu|^vk[A-Z]", FLAGS);
+    static final Pattern HOST_LIB = Pattern.compile("nxhost|nxlaunch|dmhost|^Java_|^JNI_", FLAGS);
+    static final Pattern DRIVER_LIB = Pattern.compile("(?i)vulkan|freedreno|turnip|adreno|gsl|glnext|vklayer|mali|xclipse|sgpu|^vk[A-Z]", FLAGS);
     private static final String[] REASON_NAMES = {"unknown", "exit_self", "signaled", "low_memory", "crash", "crash_native", "anr", "initialization_failure", "permission_change",
             "excessive_resource_usage", "user_requested", "user_stopped", "dependency_died", "other", "freezer", "package_state_change", "package_updated"};
 
@@ -225,6 +225,16 @@ final class LogDigest {
     /** 3DECKER-NX: the 32-bit heap region's MB when the log says it is short (0: not said), and whether the last fault in translated 32-bit code was near 0 */
     int a32Heap;
     boolean a32Null;
+    /** 3DECKER-NX: the last line that says the game's own memory gave nothing, the first of its Break lines after it, and whether the log counts aligned blocks (MemLevel.ROOM) */
+    private static final Pattern GAME_MEM_RX = Pattern.compile("^\\[dm\\] (?:\\[RED\\] (?:StandardAllocator::Allocate: refused: |a32: heap .* could not give )"
+            + "|\\[game\\] .*(?i:fail(?:ed|s|ure)? to allocate|(?:cannot|can't|could not|couldn't) allocate|out of memory|not enough memory))", FLAGS);
+    private int gameMemLine, gameMemEnd;
+    boolean alignedBlocks;
+    static final int MEM_NEAR = 12;   // lines: a refusal the game went on from is no reason for a much later end
+    /** The game's own memory had nothing left right before it ended (its crash, or its own stop: Break) */
+    boolean gameMemoryFull() { return gameMemEnd > 0; }
+    private void gameEnds(int ln) { gameMemEnd = gameMemLine > 0 && ln - gameMemLine <= MEM_NEAR ? gameMemLine : 0; }
+
     /** 3DECKER-NX: the facts' version fields (with the space after them) when the log says the game's version is none of the profile's, else "" */
     String unlisted = "";
     String name = "";
@@ -263,7 +273,9 @@ final class LogDigest {
             h.count++; h.last = ln;
         }
         if (errorLine(line)) error(ln, line);
-        if (line.startsWith("[dm] CRASH sig=")) crash(ln, line);
+        if (GAME_MEM_RX.matcher(line).lookingAt()) gameMemLine = ln;
+        else if (line.startsWith("[dm] Break#") && crash == null && !line.contains("reason=0x8")) gameEnds(ln);
+        if (line.startsWith("[dm] CRASH sig=")) { if (crash == null) gameEnds(ln); crash(ln, line); }
         else if (line.contains("uncaught exception on thread") && java == null) {
             Matcher m = JAVA_CRASH_RX.matcher(line);
             if (m.find()) { java = new Java(); java.line = ln; java.thread = m.group(1); }
@@ -288,6 +300,7 @@ final class LogDigest {
             if (m.lookingAt()) { mods.add(m.group(1)); return; }
             m = MODULE_RX.matcher(line);
             if (m.lookingAt()) { gameMods.add(m.group(1) != null ? m.group(1) : m.group(2)); return; }
+            if (line.contains("aligned so far ")) { alignedBlocks = true; return; }
             if (line.contains("a32: ")) {
                 m = A32_HEAP_RX.matcher(line);
                 if (m.lookingAt()) { try { a32Heap = Integer.parseInt(m.group(1)); } catch (NumberFormatException e) { a32Heap = 0; } return; }
@@ -420,7 +433,7 @@ final class LogDigest {
         else if (reason == R_ANR) set(v, "anr", "not responding", ExitNotice.ANR_TEXT);
         else if (reason == R_RESOURCES) set(v, "killed", "killed by Android", ExitNotice.RESOURCES);
         else if (reason == R_SIGNALED)
-            set(v, "killed", "killed by Android", background && status == 9 ? ExitNotice.MEMORY_BG : status == 9 ? ExitNotice.KILLED : ExitNotice.NATIVE);
+            set(v, "killed", "killed by Android", background && status == 9 ? ExitNotice.KILLED_BG : status == 9 ? ExitNotice.KILLED : ExitNotice.NATIVE);
         else if (fatal >= 0) { set(v, "host_fatal", "host FATAL", ExitNotice.FATAL); rule = fatal; }
         else if (graceful > 0) set(v, "normal_exit", "ran and exited normally", null);
         else if (reason == R_EXIT_SELF && status != 0) set(v, "host_error", "host error", ExitNotice.HOST_ERROR);

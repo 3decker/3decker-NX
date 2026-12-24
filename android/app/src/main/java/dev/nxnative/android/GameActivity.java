@@ -949,6 +949,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         env.add("DM_VK_PSO_ASYNC=" + (Prefs.psoAsync(this, id) ? 2 : 0));   // Game settings › Background pipelines (an env.txt line of the player's comes later and wins)
         if (Pack.guestVulkan(id)) env.add("DM_VK_GUEST_PCACHE=" + (Prefs.guestPcache(this, id) ? 1 : 0));   // PEANUTS: Game settings › Shader cache (guest Vulkan games)
         if (Prefs.ramSaver(this, id)) { env.add("DM_MEM_FILEBACK=1"); env.add("DM_MEM_FILEBACK_KINDS=shader,texture"); }   // Game settings › RAM saver: texture pools in a file in TMPDIR, the cache folder (vka_mem.c "File-backed pools"); lines of env.txt or the game's own come later and win
+        env.addAll(MemLevel.lines(MemLevelUi.level(this, id), id, LightMode.ram(this)));   // 3DECKER-NX: Game settings › Memory (Automatic: no line); lines of the player's come later and win
         // 3DECKER-NX Mali: Cherry Native Mali's low-RAM defaults for its engine (dm/gfx/vk_android_mali: its copy mode keeps the GPU's pools twice): the engine's RAM saver
         // unless the player turned Game settings › RAM saver off, 16 MiB image blocks (emptied and freed sooner), images held while memory is short. env.txt lines win
         if ("mali".equals(BuildConfig.NX_FLAVOR) && id != null && id.startsWith("01")) {

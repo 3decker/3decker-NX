@@ -96,10 +96,12 @@ final class ReportIssue {
             if (st.setting.equals(Recommend.DRIVER)) continue;
             s.append(st.label).append(": ").append(Prefs.recName(c, id, st.setting, st.value)).append(st.own ? " (changed)" : "").append('\n');
         }
+        int mem = MemLevelUi.level(c, id);   // 3DECKER-NX: Memory by its name
+        if (mem != MemLevel.AUTO) s.append("Memory: ").append(MemLevel.NAMES[mem]).append(" (changed)\n");
         Map<String, ?> all = Prefs.of(c).getAll();
         for (String k : Prefs.GAME_SETTINGS) {
             Object v = all.get(Prefs.gameKey(k, id));
-            if (v != null && !k.equals("gpu_driver")) s.append(k).append(" = ").append(v).append(" (changed)\n");
+            if (v != null && !k.equals("gpu_driver") && !k.equals(MemLevelUi.KEY)) s.append(k).append(" = ").append(v).append(" (changed)\n");
         }
         String ignored = GpuDriver.ignoredLine(c, GpuDriver.selected(c, id));   // 3DECKER-NX: a driver for another GPU, used in spite of the warning
         if (ignored != null) s.append(ignored).append('\n');
