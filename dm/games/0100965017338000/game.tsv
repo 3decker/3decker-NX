@@ -44,3 +44,8 @@ shader_note	Super Mario Party Jamboree shaders
 # ---- Mode ----
 # the NVN depth mode the game sets (nvnDeviceSetDepthMode near = 0): the prebuilt pipeline bases take the main0_z vertex entries
 depth_mode	zero
+
+# ---- Two players in handheld mode (3DECKER-NX, issue 26) ----
+option	DM_PAD_TABLETOP	Two controllers in Handheld mode	With a second controller connected in Handheld mode, player 1 plays as in tabletop mode, each player with a controller of their own. Untested. Restart the game to apply.	restart
+# README.md, 3decker-NX: two controllers in handheld mode (not run on a phone)
+recommend	any	option.DM_PAD_TABLETOP=on

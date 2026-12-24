@@ -288,6 +288,9 @@ OPTION_SETTINGS = {'pso_async': 'DM_VK_PSO_ASYNC'}   # `recommend` settings that
 OPTION_CLASSES, PATCH_CLASSES = ('choice', 'repair'), ('enhance', 'compat', 'repair')
 _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm"
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('0100965017338000', 'DM_PAD_TABLETOP', {'class': 'repair', 'what': "DM_PAD_TABLETOP=1 for this game (hle_hid.c connected_id): in handheld mode with a second player connected, player 1 is on No1 and the Handheld npad is empty, as in a console's tabletop mode",
+     'why': "3DECKER-NX, recommend any: with two controllers in handheld mode a match never began and the game did not open the controller applet (issue 26); player 1 on Handheld, player 2 on No2 and nobody on No1 is an arrangement no console shows; not proven to be the cause, untested",
+     'retire': "the tabletop arrangement is the rule for every game with two controllers in handheld mode, once phone runs show it"}),
     ('0100C2500FC20000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': "3DECKER-NX, recommend any: with background pipelines on, the profile's author saw the tutorial's lighting and ground ink missing on a cold start (peanuts-kits #100); off, a new effect may pause the first time; untested here"}),
     ('0100C2500FC20000', 'DM_VK_PSO_DRAW_ONLY', {'class': 'repair', 'what': "DM_VK_PSO_DRAW_ONLY=1 for this game (vka_pso.c prep_full): before the start only programs learned from draws are prepared, not every shader pair",

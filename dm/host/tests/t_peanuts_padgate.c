@@ -71,6 +71,22 @@ int main(void) {
       CHECK(ctrl_support(info, (const int8_t *)arg) == RES_OK && front_calls == 4, "two players wanted and one connected: the join screen, mode change or not");
       g_mode = 1; dm_hid_opmode_changed(); dm_pad_players(1); }
 
+    // 3DECKER-NX: a second player in handheld mode. DM_PAD_TABLETOP is read once, so the Makefile runs this program without it and again with it
+    { int on = tabletop_on();
+      motion_now += 10000000000ull; g_mode = 0; dm_hid_opmode_changed(); ids((uint32_t[]){0, 1, 2, 3, NPAD_HANDHELD}, 5); dm_pad_players(1);
+      CHECK(style_of(NPAD_HANDHELD) == STYLE_HANDHELD && !style_of(0), "handheld, alone: player 1 on the Handheld npad, with the switch or without");
+      dm_pad_players(3); dm_pad_set(DM_BTN_A, 0, 0, 0, 0);
+      if (on) CHECK(style_of(0) == STYLE_FULLKEY && !style_of(NPAD_HANDHELD) && style_of(1) == STYLE_FULLKEY && dm_player_npad(0) == NPAD_NO1 && buttons_of(0, STYLE_FULLKEY) == DM_BTN_A
+                    && !buttons_of(NPAD_HANDHELD, STYLE_HANDHELD), "tabletop: with player 2, player 1 plays on No1 and Handheld is empty");
+      else CHECK(!style_of(0) && style_of(NPAD_HANDHELD) == STYLE_HANDHELD && style_of(1) == STYLE_FULLKEY && buttons_of(NPAD_HANDHELD, STYLE_HANDHELD) == DM_BTN_A, "without the switch: player 1 on Handheld, player 2 on No2, as before");
+      ids((uint32_t[]){0, NPAD_HANDHELD}, 2);
+      CHECK(style_of(NPAD_HANDHELD) == STYLE_HANDHELD && !style_of(0), "a one-player game reads player 1 on Handheld whatever is connected");
+      ids((uint32_t[]){0, 1, NPAD_HANDHELD}, 3); dm_pad_players(1);
+      CHECK(style_of(NPAD_HANDHELD) == STYLE_HANDHELD && !style_of(0), "player 2 gone: back on Handheld");
+      dm_pad_players(3); g_mode = 1; dm_hid_opmode_changed();
+      CHECK(style_of(0) == STYLE_FULLKEY && !style_of(NPAD_HANDHELD) && style_of(1) == STYLE_FULLKEY, "docked: No1 and No2, with the switch or without");
+      dm_pad_set(0, 0, 0, 0, 0); dm_pad_players(1); ids((uint32_t[]){0}, 1); buttons_of(0, STYLE_FULLKEY); }
+
     // the six-axis history: each entry is the sample that was current at its time, not the newest one. Samples 10 ms apart, turning at 1, 2, 3, 4 rad/s about x
     { uint32_t h = 0; SixAxisState st[8]; float flat[3] = {0, 0, -1};   // the full key style's sensor of No1
       motion_now += 10000000000ull;   // every earlier sample is stale

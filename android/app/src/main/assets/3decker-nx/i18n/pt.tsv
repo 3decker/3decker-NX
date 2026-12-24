@@ -5959,3 +5959,5 @@ It is sent as a public report on GitHub, next to your report #{}. Don't write pe
 In our players' reports from Adreno 830 phones, this driver gave the best results. No driver wins every game: if yours runs your games well, keep it.	Nos relatos de jogadores com Adreno 830, este driver deu os melhores resultados. Nenhum driver vence em todos os jogos: se os seus jogos vão bem com o seu, mantenha-o.
 If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 patched or the system driver.	Se um jogo falhar, teste outro para esse jogo: Mr. Purple T31v2, Turnip Gen8 V41 patched ou o driver do sistema.
 Turnip v27.0.0-R4-patched (StevenMXZ)	Turnip v27.0.0-R4-patched (StevenMXZ)
+Two controllers in Handheld mode	Dois controles no modo Portátil
+With a second controller connected in Handheld mode, player 1 plays as in tabletop mode, each player with a controller of their own. Untested. Restart the game to apply.	Com um segundo controle conectado no modo Portátil, o jogador 1 joga como no modo semiportátil, cada jogador com o próprio controle. Não testado. Reinicie o jogo para aplicar.

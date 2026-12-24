@@ -1,0 +1,9 @@
+games	0100965017338000
+kind	controles
+status	en prueba
+tier	todas
+reports	-
+es	Con dos controles conectados en modo Portátil, cada jugador usa ahora su propio control, como con la consola en modo sobremesa; antes la partida no llegaba a empezar. Todavía no lo hemos probado en un teléfono. Si sigue igual, elige Modo de consola › Dock en los ajustes del juego.
+pt	Com dois controles conectados no modo Portátil, cada jogador agora usa o próprio controle, como no console em modo semiportátil; antes a partida não chegava a começar. Ainda não testamos em um celular. Se continuar igual, escolha Modo do console › Dock nas configurações do jogo.
+en	With two controllers connected in Handheld mode, each player now has a controller of their own, as on the console in tabletop mode; before, the match never began. We have not tested it on a phone yet. If it is still the same, choose Console mode › Docked in the game settings.
+source	3decker/3decker-NX issue 26

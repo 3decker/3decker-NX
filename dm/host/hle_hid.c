@@ -361,7 +361,18 @@ static void ctl_start(void) {
     pthread_t th; if (!pthread_create(&th, NULL, ctl_main, strdup(e))) { pthread_detach(th); LOG("DM_CTL: reading key presses and screenshot requests from %s", e); }
 }
 
-static uint32_t connected_id(void) { return dm_opmode() == 0 ? NPAD_HANDHELD : NPAD_NO1; }
+static _Atomic uint32_t g_players, g_ids_supported;   // below
+// 3DECKER-NX: DM_PAD_TABLETOP=1 (at start; off, a game's option): in handheld mode with a second player's controller connected, player 1 is on No1 as a full-key controller and the
+// Handheld npad is empty, as on a console in tabletop mode, where the Joy-Cons are off the rails and every player holds a controller of their own. Without it player 1 stays on Handheld
+// and player 2 is on No2, with nobody on No1, which no console shows. Super Mario Party Jamboree with two controllers in handheld mode went back and forth before a match and never
+// opened the controller applet (3decker-NX issue 26); not proven to be its cause. Alone, player 1 is on Handheld as before
+static int tabletop_on(void) {
+    static _Atomic int v = -1; int k = atomic_load_explicit(&v, memory_order_relaxed);
+    if (k < 0) { const char *e = getenv("DM_PAD_TABLETOP"); k = e && atoi(e) > 0; atomic_store(&v, k); }
+    return k;
+}
+static int tabletop(void) { return tabletop_on() && atomic_load(&g_players) & atomic_load(&g_ids_supported) & ((1u << DM_PLAYERS) - 2); }
+static uint32_t connected_id(void) { return dm_opmode() == 0 && !tabletop() ? NPAD_HANDHELD : NPAD_NO1; }
 uint32_t hle_hid_connected_npad(void) { return connected_id(); }   // nfp's NFC device sits on player 1's controller (hle_sdk16.c)
 // Player n is on No n in handheld mode too, where No1 stays empty: games take Handheld and No1 both for player 1, so a second controller on No1 would act as player 1 again
 uint32_t dm_player_npad(int p) { return p <= 0 ? connected_id() : (uint32_t)p; }
@@ -409,6 +420,12 @@ static _Atomic uint64_t g_mode_change_ns; static _Atomic int g_mode_changed;
 #define MODE_APPLET_NS 5000000000ull
 // PEANUTS end
 void dm_hid_opmode_changed(void) { atomic_store(&g_mode_change_ns, now_ns()); atomic_store(&g_mode_changed, 1); /* PEANUTS: for ctrl_support */ style_changed(NPAD_NO1); style_changed(NPAD_HANDHELD); }
+// 3DECKER-NX: player 1 went between Handheld and No1 because another player came or went (tabletop): both npads' styles changed. was: its npad before
+static void p1_npad_changed(uint32_t was) {
+    uint32_t now = connected_id(); if (now == was) return;
+    LOG("hid: handheld mode, %s: player 1 is on %s (DM_PAD_TABLETOP)", now == NPAD_NO1 ? "a second player connected" : "no other player", now == NPAD_NO1 ? "No1, as in tabletop mode" : "the Handheld npad");
+    dm_haptics_clear(0); style_changed(NPAD_NO1); style_changed(NPAD_HANDHELD);
+}
 // PEANUTS: the controllers appear (styles_set above): the style events bound before fire, as on a connect. why: what lifted it, for the log
 static void styles_now(const char *why) {
     if (styles_set() || atomic_exchange(&g_styles_set, 1) == 1) return;   // once, whichever thread comes first
@@ -431,11 +448,13 @@ static void players_apply(void);
 void dm_pad_players(uint32_t mask) { atomic_store(&g_front_players, mask); players_apply(); }
 static void players_apply(void) {
     uint32_t mask = (atomic_load(&g_front_players) | atomic_load(&g_sc_players) | 1u) & ((1u << DM_PLAYERS) - 1);
+    uint32_t p1 = connected_id();   // 3DECKER-NX: p1_npad_changed
     uint32_t old = atomic_exchange(&g_players, mask);
     for (int p = 1; p < DM_PLAYERS; p++) if ((old ^ mask) >> p & 1) {
         if (!(mask >> p & 1)) dm_pad_set_player(p, 0, 0, 0, 0, 0);   // a controller that went away leaves nothing pressed
         if (atomic_load(&g_ids_supported) & id_bit((uint32_t)p)) style_changed((uint32_t)p);
     }
+    p1_npad_changed(p1);
     note_merged();
 }
 // DM_CTL "p<n> on" connects player n's controller with no physical one behind it, "p<n> off" lets it go, "p<n> <keys>[~hold]" connects it and presses as a key line does, on that
@@ -676,10 +695,12 @@ HLE_FORCE("_ZN2nn3hid14InitializeNpadEv", "connect to the hid service; the host 
 HLE_FORCE("_ZN2nn3hid22SetSupportedNpadIdTypeEPKjm", "supported controller ids; the host records them and reports further players only on supported ids", void, h_hid_SetIds, const uint32_t *ids, uint64_t n) {
     uint32_t m = 0; for (uint64_t i = 0; ids && i < n; i++) m |= id_bit(ids[i]);
     uint32_t was = 0; for (int p = 1; p < DM_PLAYERS; p++) was |= (uint32_t)reported(p) << p;
+    uint32_t p1 = connected_id();   // 3DECKER-NX: p1_npad_changed
     if (atomic_exchange(&g_ids_supported, m) == m) return;
     for (int p = 0; p < DM_PLAYERS; p++) dm_haptics_clear(p);
     LOG("hid supported controller ids %#x (bit n: No n+1, bit 8 Handheld, bit 9 Other)", m);
     for (int p = 1; p < DM_PLAYERS; p++) if ((uint32_t)reported(p) != (was >> p & 1)) style_changed((uint32_t)p);
+    p1_npad_changed(p1);
     note_merged();
     usable_changed();   // controllers on players the game no longer reads move to free ones it reads
 }
