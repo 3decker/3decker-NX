@@ -36,7 +36,7 @@ prebuilt is downloaded. The generated 68000 (`m68k.c`, 56 MB) is the slowest fil
 - **Z80:** generated with `call` dispatch, not the Makefile's default `goto`. That one is a single 113,000-line function, and the NDK's clang 19 spent 22 minutes in its
   ARM instruction selection at `-O2` (at `-O1` it had not finished after 100 seconds); with `call` the file takes 7 seconds. On a PC both gave the same pictures and sound at the same speed.
 - **Size:** the APK stores libraries uncompressed. The 68000's and SH-2's handlers are built with `-Oz` and without unwind tables, and the relocations are packed: at `-O2`
-  the library was 32 MB. On a PC the games ran as fast either way; on a phone neither choice has been measured.
+  the library was 32 MB, now 10 MB. On a PC the games ran as fast either way; on a phone neither choice has been measured.
 
 The patch:
 
