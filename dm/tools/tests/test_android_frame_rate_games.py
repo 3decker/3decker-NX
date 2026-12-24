@@ -685,6 +685,7 @@ EXPECTED = {
     '010057D0021E8000': ('Shovel Knight: Treasure Trove', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01008D900B984000': ('FEZ', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01009FB016286000': ('Sonic Origins', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01006E001823C000': ('Sonic Racing CrossWorlds', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
     '010018100CD46000': ('Resident Evil 5', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100309016E7A000': ('Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '0100A88012504000': ('art of rally', 'target', '-', 'own', 'own', 'own', '60', '-'),

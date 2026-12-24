@@ -558,6 +558,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Mortal Kombat 11](0100F2200C984000/README.md) | `0100F2200C984000` | 1.0.26 | 9.3.1 | Unreal Engine 3 (NetherRealm); profile from nx2android, untested here | NVN |
 | [Viractal](0100FD501F95A000/README.md) | `0100FD501F95A000` | 1.4.5 | 21.4.4 | Unity 6.3; profile from nx2android, untested here | NVN |
 | [Nonograms Prophecy](0100FF500E738000/README.md) | `0100FF500E738000` | 1.0.1 | 9 | Unity 2019.2.10f1; profile from nx2android, untested here | NVN |
+| [Sonic Racing CrossWorlds](01006E001823C000/README.md) | `01006E001823C000` | 2.00 | 18.3.1 | Unreal Engine 4, CRIWARE; profile from peanuts-kits #138, untested here | NVN |
 
 ## Keys
 

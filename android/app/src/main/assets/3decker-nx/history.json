@@ -1050,6 +1050,10 @@
    "console": "Switch 1",
    "name": "BRAVELY DEFAULT Ⅱ"
   },
+  "01006E001823C000": {
+   "console": "Switch 1",
+   "name": "Sonic Racing CrossWorlds"
+  },
   "01006F600FFC8000": {
    "console": "Switch 1",
    "name": "LEGO MARVEL Super Heroes"
@@ -2622,6 +2626,24 @@
     "es": "A veces se queda en negro antes del título: si pasa, cierra el juego y ábrelo otra vez. Seguimos buscando la causa.",
     "pt": "Às vezes fica em preto antes do título: se acontecer, feche o jogo e abra de novo. Ainda estamos procurando a causa.",
     "en": "Sometimes stays black before the title: if it happens, close the game and open it again. We are still looking for the cause."
+   }
+  },
+  {
+   "id": "1.8.0-pedido-sonic-racing-crossworlds",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "01006E001823C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.00. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.00. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.00. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
