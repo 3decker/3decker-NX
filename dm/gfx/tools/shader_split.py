@@ -2431,12 +2431,20 @@ def bhd5_entries(path):
         out += [(h, off, size) for h, size, off in struct.iter_unpack('<IIQ', d[at:at + 16 * n])]
     return out
 
-def bdt_jobs(files, parts=64):
-    """The entries of every dvdbnd archive, in ranges of about equal stored size, one scan job each. → ([(path, rel, entries), …], the .bdt paths taken)"""
+def bdt_jobs(files, parts=64, hashes=None):
+    """The entries of every dvdbnd archive, in ranges of about equal stored size, one scan job each. → ([(path, rel, entries), …], the .bdt paths taken)
+    3DECKER-NX (report #724): hashes ({rel: path hashes}, the targeted scan's, bdt_map_entries): only those entries of that archive, when it has every one of them (cpk_jobs'
+    names=). Dark Souls Remastered's shaders are in 6 of the thousands of entries of dvdbnd0.bdt, and the phone read and inflated all of them. The targeted scan's tables are
+    compared with the profile's afterwards, and a difference falls back to the full scan"""
     jobs, taken = [], set()
     for p, r in files:
         ents = bhd5_entries(p)
         if ents is None: continue
+        if hashes and (want := hashes.get(r)):
+            if want <= {e[0] for e in ents}:
+                keep = [e for e in ents if e[0] in want]
+                print(f'targeted BDT: /{r}: {len(keep):,} of {len(ents):,} entries hold the shaders of the profile\'s shader_map.tsv; only these are read', flush=True); ents = keep
+            else: print(f'[RED] /{r}: some of the map\'s entries are not in the archive; every entry is read', flush=True)
         taken.add(p); ents.sort(key=lambda e: e[1]); step, cur, size = sum(e[2] for e in ents) / parts, [], 0
         for e in ents:
             cur.append(e); size += e[2]
@@ -2444,15 +2452,49 @@ def bdt_jobs(files, parts=64):
         if cur: jobs.append((p, r, tuple(cur)))
     return jobs, taken
 
-def undcx(d, label):
-    """FromSoftware's DCX container (big-endian): 'DCX\\0', +0x18 'DCS\\0' u32 length, u32 stored length, +0x24 'DCP\\0' + the method, +0x44 'DCA\\0' u32 8, then the stream. Dark Souls Remastered
-    uses only DFLT (a zlib stream) on all 5,184 of its DCX entries"""
-    import zlib
-    n, csz = struct.unpack_from('>II', d, 0x1c)
-    if d[0x28:0x2c] != b'DFLT' or d[0x44:0x48] != b'DCA\0': red(f'{label}: DCX method {d[0x28:0x2c]}: only DFLT is known')
-    out = zlib.decompress(d[0x4c:0x4c + csz])
-    if len(out) != n: red(f'{label}: DCX holds {len(out):#x} bytes, its header says {n:#x}')
+def bdt_map_entries(files):
+    """3DECKER-NX: the targeted scan's dvdbnd entries (bdt_jobs' hashes=): {rel of a .bdt of files: {path hashes}} from shader_map.tsv ('/<bdt>#<hash>/<BND3 entry>#GLSLC…')"""
+    bdts = {r for _, r in files if r.endswith('.bdt')}
+    if not bdts: return {}
+    out = {}
+    for s in map_sources():
+        r = source_file(s, bdts)
+        if r and (m := re.match(r'#([0-9a-f]{8})/', s[len(r):])): out.setdefault(r, set()).add(int(m[1], 16))
     return out
+
+BDT_PIECE, BDT_HOLD = 1 << 20, 32 << 20   # an entry is read and inflated so many bytes at a time; one of at most BDT_HOLD inflated bytes is kept as it is looked at, a larger one inflated again when it holds shaders
+
+def undcx(m, off, n, label):
+    """FromSoftware's DCX container (big-endian): 'DCX\\0', +0x18 'DCS\\0' u32 length, u32 stored length, +0x24 'DCP\\0' + the method, +0x44 'DCA\\0' u32 8, then the stream. Dark Souls Remastered
+    uses only DFLT (a zlib stream) on all 5,184 of its DCX entries. m: the archive's slices, the container the n bytes at off. An iterator of its content, a piece at a time"""
+    import zlib
+    h = m[off:off + min(n, 0x4c)]; size, csz = struct.unpack_from('>II', h, 0x1c)
+    if h[0x28:0x2c] != b'DFLT' or h[0x44:0x48] != b'DCA\0': red(f'{label}: DCX method {h[0x28:0x2c]}: only DFLT is known')
+    z, at, end, got = zlib.decompressobj(), off + 0x4c, off + min(n, 0x4c + csz), 0
+    while not z.eof:
+        src = z.unconsumed_tail
+        if not src: src = m[at:min(at + BDT_PIECE, end)]; at += len(src)
+        b = z.decompress(src, BDT_PIECE); got += len(b)
+        if got > size: red(f'{label}: DCX holds more than the {size:#x} bytes its header says')
+        if b: yield b
+        elif not src and not z.eof: raise zlib.error('incomplete or truncated stream')
+    if got != size: red(f'{label}: DCX holds {got:#x} bytes, its header says {size:#x}')
+
+def bdt_archive(m, off, n, label):
+    """An entry's BND3 archive when it is one that holds a GLSLC output, else None. 3DECKER-NX (report #724): looked at a piece at a time. Each entry was inflated whole, with a second
+    copy as it was joined, only to look for its magic: four times the largest texture or sound archive. An entry that is no BND3 is not inflated past its first piece"""
+    magic, dcx = b'\x91\x68\x86\x19', m[off:off + min(n, 4)] == DCX
+    def pieces(): return undcx(m, off, n, label) if dcx else (m[a:min(a + BDT_PIECE, off + n)] for a in range(off, off + n, BDT_PIECE))
+    size = struct.unpack('>I', m[off + 0x1c:off + 0x20])[0] if dcx and n >= 0x20 else n
+    d, tail, found = bytearray(), b'', False
+    for i, b in enumerate(pieces()):
+        if not i and b[:4] != BND3: return None
+        found = found or magic in tail + b; tail = b[-3:]
+        if size <= BDT_HOLD: d += b
+    if not found: return None
+    if size > BDT_HOLD:
+        for b in pieces(): d += b
+    return d
 
 def bnd3_members(d, label):
     """FromSoftware's BND3 archive: 'BND3', 8 bytes of version, u8 format, u8 big-endian, u8 bit-big-endian, u8 0, i32 count, i32 header end, 8 bytes 0, then count 28-byte entries {u8 flags, 3 bytes 0,
@@ -2468,14 +2510,13 @@ def bnd3_members(d, label):
 def bdt_shaders(path, rel, ents, out):
     """Dark Souls Remastered's shaders: GLSLC outputs, one per BND3 entry ('.vpo' vertex, '.fpo' pixel; 3,225 in six DCX-compressed BND3 archives in dvdbnd0.bdt, 3,088 of them the
     FLVER material shaders). The engine combines vertex and pixel shaders per draw, so they are paired as single-stage programs (separable_pairs)"""
-    from romfs import mmap
-    with open(path, 'rb') as f, mmap.whole(f) as m:   # PEANUTS (#1821): slices only, read as asked from a direct NSP or XCI (romfs.mmap.whole)
+    with open(path, 'rb') as f:
+        m = shader_readers.ssr_rfrm.Slices(f)   # 3DECKER-NX: slices read as asked, no map: a compressed .nup's file was first copied whole to a temporary file, once a job
         for h, off, n in ents:
-            label = f'/{rel}#{h:08x}'; d = m[off:off + n]
-            if d[:4] == DCX: d = undcx(d, label)
-            if d[:4] != BND3 or b'\x91\x68\x86\x19' not in d: continue   # the game's other BND3 archives use other formats (0x78) and hold no shaders
+            label = f'/{rel}#{h:08x}'
+            if (d := bdt_archive(m, off, n, label)) is None: continue   # the game's other BND3 archives use other formats (0x78) and hold no shaders
             for nm, b in bnd3_members(d, label):
-                if b[:4] == b'\x91\x68\x86\x19': out.extend(glslc_shaders(b, f'{label}/{nm}'))
+                if b[:4] == b'\x91\x68\x86\x19': out.extend(glslc_shaders(bytes(b), f'{label}/{nm}'))
 
 class LzxError(Exception): pass
 
@@ -6078,7 +6119,7 @@ def _scan_jobs(files, want, mains, nros, ue_archived):
     pak_jobs, paks = kpka_jobs(files)   # Monster Hunter Rise's PAKs: the newest copy of each path, in ranges of entries
     tr_jobs, trp = trpfs_jobs(files, targeted=want is not None)   # PEANUTS: Pokémon Legends: Z-A's Trinity packs (data.trpfs and its index data.trpfd), decoded by the game's own Oodle in the Mac host
     ue_jobs, uep = ue_legacy_jobs(files, mains=mains, names=ue_map_entries(files) if want is not None else None)   # Unreal paks with inline shaders: DRAGON QUEST XI S's legacy ones (the game's own LZ5 in the Mac host), OCTOPATH TRAVELER II's (Zlib); PEANUTS: targeted pak members only
-    bd_jobs, bdts = bdt_jobs(files)   # Dark Souls Remastered's dvdbnd archives: the entries of each .bdt by its .bhd5 index, in ranges
+    bd_jobs, bdts = bdt_jobs(files, hashes=bdt_map_entries(files) if want is not None else None)   # Dark Souls Remastered's dvdbnd archives: the entries of each .bdt by its .bhd5 index, in ranges; 3DECKER-NX: targeted, the map's entries only
     arc_jobs, arcs = smash_arc_jobs(files)   # Super Smash Bros. Ultimate's data.arc: its current files, in ranges
     pz_jobs, pkzs = pkz_jobs(files)   # Bayonetta 3's PKZ archives, Oodle Kraken decoded by the game's own decoder in the Mac host
     ck_jobs, cpks = cpk_jobs(files, names=cpk_map_entries(files) if want is not None else None)   # Bayonetta 2's CRI CPK archives (CRILAYLA entries); PEANUTS: targeted, the map's entries only
