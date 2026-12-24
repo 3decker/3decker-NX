@@ -311,6 +311,12 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Reader:** `ssr_nmpl.py` (`#NMPL@`, a single-stage tag). It takes `FAFULLFS` archives by their magic and `.nro` files by name (an NRO's magic lies past the 16 bytes the readers see); a file without a record goes on to the whole-file scan. `test_split_nmpl.py` covers it.
 - **Found on:** Village in the Shade (`0100254027E50000`): 140 records in `data/shader_1_00.dat`, 54 in `data/fairy_1_00.dat` and 1,149 in `NmplDLL.nro`, 1,112 unique keys. Without the reader, the split found nothing in the archives, and Big Ant's reader paired 18 of the NRO's control sections wrongly.
 
+### RenderDragon NVN materials
+
+- **How it is stored:** `*.material.bin` files start with the u64 `0x0A11DA1A`. A vertex or fragment entry is a u32 size, `VSH\x05` or `FSH\x05` (bgfx version 5), a 4-byte input/output hash, reflection data of any length, u32 control and code lengths, then the control section and the code area. The control length includes padding that the section's own length (+0x20) leaves out. A variation's two entries are together and have the same hash, so they are a pair.
+- **Reader:** `ssr_renderdragon.py`. An entry with a Vulkan program is passed over. `test_split_renderdragon.py` covers it on synthetic files; it was not run on a game's files here.
+- **Found on:** Minecraft Legends (`01007C6012CC8000`), by nxnative: 1,940 stages in the materials, 11 in `main`. The game has no profile here yet ([what it needs](../development/PROFILES-NOT-PORTED.md)).
+
 ### SDF definitions in RE Engine PAKs
 
 - **How it is stored:** shader definitions (`SDF\0`, 2,685 files in the PAK view, [01](../agents/01-extract.md)): u16 version 1, u16 entry count, u64, then 0x108-byte entries from +0x10. Entry +0x10 holds six u64 offsets (vertex, hull, domain, geometry, pixel, compute; 0 = none), each to `{u32 control length, u32 code length}` followed by the control section (0x880 bytes) and the code area; compute code has no header. An entry's stages are one program, so its vertex / pixel stages are a pair. Empty definitions are 16 bytes of version 0.

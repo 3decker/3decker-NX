@@ -11,9 +11,19 @@ Super Mario 3D All-Stars and its two programs among them, came in 1.4.5 and late
 Not counted, for a later decision:
 - Banana Native's unmerged branch `ports/dec22-switch1` (`c6b4eef35`, 2026-12-22) adds 43 provisional profiles from nxnative (seedds/nxnative,
   MIT, an iPhone and Mac project). Banana Native keeps them out of its own release list. They have no shader tables, and this app's Switch 1 Prepare
-  stops on a listed profile without `shader_map.tsv` (`RuntimeShaderMap`: "The app's list for this game is missing"). They would need the Switch 1
-  form of the Switch 2 change that adopts the split's tables (`6814746d2`, `ShaderLibs.adoptSplitTables`, about 70 lines), then one change per game.
+  stops on a listed profile without `shader_map.tsv`: the code is converted and every file is scanned, then the shaders step has no list to compare
+  the split with (`PackService.splitMatchesProfile`), and Retry stops there again. They would need the Switch 1 form of the Switch 2 change that
+  adopts the split's tables (`6814746d2`, `ShaderLibs.adoptSplitTables`, about 70 lines), then one change per game. Its parts here: the adoption in
+  `PackService` before the comparison, also with Try anyway (`780605f6c`); `Pack.libraryProblem`, which else asks for the shaders again at every start (the digest
+  baked in the APK is that of a profile with no tables); `ShaderLibs.selection`; `test_android_no_shader_tables.py`; and a Prepare on a phone.
 - nxnative itself has about 420 more profiles with a `game.tsv` (most Switch 1, many only for the iPhone and Mac), with no shader tables: the same need.
+
+Asked for by players, looked at on 2026-12-24 (nxnative's profiles, MIT; shader tables under a usable licence were not found in the public forks searched):
+
+| Game | Title ID | What it needs |
+|---|---|---|
+| Neon White 1.0.2 (v131072) | `0100B9201406A000` | The adoption above. The split has the Shader type tree of Unity 2020.3 and the host has `stdalloc_cap` and `depth_mode`. 53,606 shaders on the Mac |
+| Minecraft Legends 1.18.19068.0 (v720896) | `01007C6012CC8000` | The adoption above, and Android host work. The material reader is here (`ssr_renderdragon.py`). A port by others on Android (version 1.17.31676.0) also needed a larger alias region (out of memory after 77 s with nxnative's 4.375 GB), local sockets for its network thread, and supervisor calls kept off the game's small stacks: none was checked here |
 
 ## Switch 2 (`s2/dm/games`)
 

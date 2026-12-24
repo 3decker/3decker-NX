@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "1.7.2",
+   "version": "1.7.3",
    "date": "-"
+  },
+  {
+   "version": "1.7.2",
+   "date": "2026-12-24"
   },
   {
    "version": "1.7.1",
@@ -2305,8 +2309,8 @@
  },
  "entries": [
   {
-   "id": "1.7.2-warhammer-survivors-apertura",
-   "version": "1.7.2",
+   "id": "1.7.3-warhammer-survivors-apertura",
+   "version": "1.7.3",
    "date": "-",
    "games": [
     "0100CAA026246000"
@@ -2326,9 +2330,129 @@
    ]
   },
   {
+   "id": "1.7.3-stellar-blade-espacio-direcciones",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0400341027E14000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego recibe al arrancar el mismo espacio de direcciones que en la consola, porque se cerraba antes de la primera imagen al no caberle la reserva de memoria. No hace falta prepararlo de nuevo. Sigue siendo experimental y pide mucha memoria.",
+    "pt": "O jogo recebe ao iniciar o mesmo espaço de endereços do console, porque fechava antes da primeira imagem quando a reserva de memória não cabia. Não é preciso preparar de novo. Continua experimental e exige muita memória.",
+    "en": "The game now gets the same address space as on the console at start-up, because it closed before the first picture when its memory reservation did not fit. No need to prepare it again. Still experimental, and it needs a lot of memory."
+   },
+   "area": "juego",
+   "reports": [
+    285,
+    577
+   ]
+  },
+  {
+   "id": "1.7.3-persona-3-reload-espacio-direcciones",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "040091C0232EE000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego recibe al arrancar el mismo espacio de direcciones que en la consola, sin recortar su reserva de memoria. No hace falta prepararlo de nuevo. Sigue siendo experimental.",
+    "pt": "O jogo recebe ao iniciar o mesmo espaço de endereços do console, sem cortar a reserva de memória. Não é preciso preparar de novo. Continua experimental.",
+    "en": "The game now gets the same address space as on the console at start-up, with its memory reservation left whole. No need to prepare it again. Still experimental."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.3-bayonetta-driver-mali",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "010076F0049A2000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción «Protección contra cierres del driver», para teléfonos donde el juego se cierra siempre al empezar porque falla el driver de gráficos. Puede faltar algún objeto. Falta comprobarla en un teléfono.",
+    "pt": "Nova opção «Proteção contra falhas do driver», para celulares em que o jogo sempre fecha ao começar porque o driver de vídeo falha. Algum objeto pode faltar. Falta confirmar em um celular.",
+    "en": "New option «Driver crash guard», for phones where the game always closes at the start because the graphics driver crashes. An object may be missing. Still to be checked on a phone."
+   },
+   "reports": [
+    551
+   ]
+  },
+  {
+   "id": "1.7.3-app-memoria-y-motivo",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cada juego tiene un ajuste Memoria: más espacio para el juego, o ahorrar la memoria del teléfono. Y cuando un juego se cierra, el aviso dice por qué si se sabe, y abre el ajuste que puede ayudar.",
+    "pt": "Cada jogo tem um ajuste Memória: mais espaço para o jogo, ou economizar a memória do celular. E quando um jogo fecha, o aviso diz por quê se der para saber, e abre o ajuste que pode ajudar.",
+    "en": "Each game has a Memory setting: more room for the game, or saving the phone's memory. And when a game closes, the notice says why when it is known, and opens the setting that can help."
+   },
+   "area": "app",
+   "reports": [
+    559
+   ]
+  },
+  {
+   "id": "1.7.3-app-mando-gamecube",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "controles",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "GameCube: la app configura sola los botones del mando conectado la primera vez que abres un juego. Si ya los asignaste tú, no los toca.",
+    "pt": "GameCube: o app configura sozinho os botões do controle conectado na primeira vez que você abre um jogo. Se você já os definiu, ele não mexe.",
+    "en": "GameCube: the app sets up the buttons of a connected controller by itself the first time you open a game. If you already set them, it leaves them alone."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.3-app-archivo-danado",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se cierra y uno de los últimos archivos que leyó se dañó en el teléfono después de importarlo, el aviso lo dice y pide importar el juego otra vez. El registro también anota si esos archivos estaban bien.",
+    "pt": "Se um jogo fecha e um dos últimos arquivos que ele leu foi danificado no celular depois da importação, o aviso diz isso e pede para importar o jogo de novo. O log também registra se esses arquivos estavam bem.",
+    "en": "When a game closes and one of the last files it read was damaged on the phone after it was imported, the message says so and asks to import the game again. The log also records whether those files were whole."
+   },
+   "area": "app",
+   "reports": [
+    585
+   ]
+  },
+  {
    "id": "1.7.2-streets-of-rage-4-primer-video",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100EC9010258000"
    ],
@@ -2350,7 +2474,7 @@
   {
    "id": "1.7.2-pedido-super-mario-maker-2",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "01009B90006DC000"
    ],
@@ -2371,7 +2495,7 @@
   {
    "id": "1.7.2-pedido-resident-evil-5",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010018100CD46000"
    ],
@@ -2392,7 +2516,7 @@
   {
    "id": "1.7.2-pedido-demon-slayer-kimetsu-no",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100309016E7A000"
    ],
@@ -2413,7 +2537,7 @@
   {
    "id": "1.7.2-pedido-art-of-rally",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100A88012504000"
    ],
@@ -2434,7 +2558,7 @@
   {
    "id": "1.7.2-odyssey-guardado",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100000000010000"
    ],
@@ -2452,7 +2576,7 @@
   {
    "id": "1.7.2-elliot-descompresor",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400B6302227E000"
    ],
@@ -2473,7 +2597,7 @@
   {
    "id": "1.7.2-cardfight-vanguard-2-nuevo",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0100B6F01DAF6000"
    ],
@@ -2489,67 +2613,9 @@
    }
   },
   {
-   "id": "1.7.2-bayonetta-driver-mali",
-   "version": "1.7.2",
-   "date": "-",
-   "games": [
-    "010076F0049A2000"
-   ],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Nueva opción «Protección contra cierres del driver», para teléfonos donde el juego se cierra siempre al empezar porque falla el driver de gráficos. Puede faltar algún objeto. Falta comprobarla en un teléfono.",
-    "pt": "Nova opção «Proteção contra falhas do driver», para celulares em que o jogo sempre fecha ao começar porque o driver de vídeo falha. Algum objeto pode faltar. Falta confirmar em um celular.",
-    "en": "New option «Driver crash guard», for phones where the game always closes at the start because the graphics driver crashes. An object may be missing. Still to be checked on a phone."
-   },
-   "reports": [
-    551
-   ]
-  },
-  {
-   "id": "1.7.2-app-memoria-y-motivo",
-   "version": "1.7.2",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Cada juego tiene un ajuste Memoria: más espacio para el juego, o ahorrar la memoria del teléfono. Y cuando un juego se cierra, el aviso dice por qué si se sabe, y abre el ajuste que puede ayudar.",
-    "pt": "Cada jogo tem um ajuste Memória: mais espaço para o jogo, ou economizar a memória do celular. E quando um jogo fecha, o aviso diz por quê se der para saber, e abre o ajuste que pode ajudar.",
-    "en": "Each game has a Memory setting: more room for the game, or saving the phone's memory. And when a game closes, the notice says why when it is known, and opens the setting that can help."
-   },
-   "area": "app",
-   "reports": [
-    559
-   ]
-  },
-  {
-   "id": "1.7.2-app-mando-gamecube",
-   "version": "1.7.2",
-   "date": "-",
-   "games": [],
-   "kind": "controles",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "GameCube: la app configura sola los botones del mando conectado la primera vez que abres un juego. Si ya los asignaste tú, no los toca.",
-    "pt": "GameCube: o app configura sozinho os botões do controle conectado na primeira vez que você abre um jogo. Se você já os definiu, ele não mexe.",
-    "en": "GameCube: the app sets up the buttons of a connected controller by itself the first time you open a game. If you already set them, it leaves them alone."
-   },
-   "area": "app"
-  },
-  {
    "id": "1.7.2-app-imagen-consolas-clasicas",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -2566,7 +2632,7 @@
   {
    "id": "1.7.2-app-driver-otra-adreno",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2586,7 +2652,7 @@
   {
    "id": "1.7.2-app-consolas-abrir-visible",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2603,7 +2669,7 @@
   {
    "id": "1.7.2-app-barras-otras-consolas",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "arreglo",
    "status": "arreglado",
@@ -2618,29 +2684,9 @@
    "area": "app"
   },
   {
-   "id": "1.7.2-app-archivo-danado",
-   "version": "1.7.2",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Si un juego se cierra y uno de los últimos archivos que leyó se dañó en el teléfono después de importarlo, el aviso lo dice y pide importar el juego otra vez. El registro también anota si esos archivos estaban bien.",
-    "pt": "Se um jogo fecha e um dos últimos arquivos que ele leu foi danificado no celular depois da importação, o aviso diz isso e pede para importar o jogo de novo. O log também registra se esses arquivos estavam bem.",
-    "en": "When a game closes and one of the last files it read was damaged on the phone after it was imported, the message says so and asks to import the game again. The log also records whether those files were whole."
-   },
-   "area": "app",
-   "reports": [
-    585
-   ]
-  },
-  {
    "id": "1.7.2-app-arcade-mario-kart",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "nuevo",
    "status": "arreglado",
@@ -2657,7 +2703,7 @@
   {
    "id": "1.7.2-apollo-justice-huellas",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010020D01B890000"
    ],
@@ -2678,7 +2724,7 @@
   {
    "id": "1.7.2-0400C3F00006E000-memoria",
    "version": "1.7.2",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "0400C3F00006E000"
    ],
