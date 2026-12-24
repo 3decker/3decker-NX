@@ -561,6 +561,7 @@ DM_VK_DEVICE_FAULT	developer	Graphics			text			both
 DM_VK_DEV_ALLOC	developer	Graphics			text			both							
 DM_VK_DIRECT_POOLS	advanced	Graphics	Direct descriptor pools	Text flashes between glyphs and rectangles when the game switches descriptor pools.	choice	Off=0;On=1	On	both							live
 DM_VK_DIRTY_IMAGE	developer	Graphics			text			both							
+DM_VK_DISPATCH_HALF_KEY	developer	Diagnostics			text			both							
 DM_VK_DISPATCH_LOG	developer	Diagnostics			text			both							
 DM_VK_DISPATCH_ORDER	developer	Graphics			text			both							
 DM_VK_DISPATCH_SKIP	developer	Diagnostics			text			both							
