@@ -163,7 +163,7 @@ Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
 foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py',
                'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py',
-               'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_auto_backup.py',
+               'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_retro_play.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_auto_backup.py',
                'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls
   $res = cmd /c "`"$py`" -I $t 2>&1"
   if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$t failed" }

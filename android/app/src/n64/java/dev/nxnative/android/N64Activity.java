@@ -16,9 +16,9 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.FrameLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
+import androidx.lifecycle.Lifecycle;
 
 import com.swordfish.libretrodroid.GLRetroView;
 import com.swordfish.libretrodroid.GLRetroViewData;
@@ -32,6 +32,8 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
 import dev.nxnative.n64.N64Bridge;
 import dev.peanuts.ui.Lang;
@@ -49,10 +51,11 @@ public final class N64Activity extends ComponentActivity {
     private GLRetroView view;
     private RadialGamePad left, right;
     private String path, name;
-    private File dir, stateFile;
+    private File dir;
+    private RetroPlay play;      // save states, the automatic one, fast forward
     private RetroSave battery;   // the battery save on disk
     private volatile boolean loaded;
-    private boolean menuOpen, fast, padsHidden, byController;
+    private boolean menuOpen, padsHidden, byController;
 
     @Override protected void onCreate(Bundle saved) {
         dev.peanuts.ui.Themes.apply(this);   // ThemeStart runs in the app's own process only: without the theme's colours the sheets' tabs and sliders are magenta
@@ -65,7 +68,7 @@ public final class N64Activity extends ComponentActivity {
         if (name == null) name = file != null ? file : "Nintendo 64";
         String saveName = N64.saveName(file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName());
         dir = N64.dir(this);
-        stateFile = new File(new File(dir, "states"), saveName + ".state");
+        play = new RetroPlay(this, host, OtherGames.N64K, name, dir, saveName);
         try { battery = RetroSave.open(new File(new File(dir, "saves"), saveName + ".srm")); }
         catch (IOException | RuntimeException e) {   // never start a game over a save that is there but cannot be read
             Log.w(TAG, "battery save not read: " + e);
@@ -79,7 +82,8 @@ public final class N64Activity extends ComponentActivity {
             try { rom = readGame(); }
             catch (IOException | RuntimeException e) { Log.w(TAG, "game not read: " + e); rom = null; }
             byte[] game = rom;
-            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) prepare(game); });
+            String mark = rom == null ? "" : RetroState.game(rom, rom.length);
+            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) { play.game(mark); prepare(game); } });
         }, "n64-read").start();
     }
 
@@ -204,9 +208,10 @@ public final class N64Activity extends ComponentActivity {
         immersive();
 
         N64Bridge.watch(this, view, new N64Bridge.ViewListener() {
-            @Override public void onFirstFrame() { loaded = true; }
+            @Override public void onFirstFrame() { loaded = true; play.started(view, battery.bytes()); }
             @Override public void onError(int code) {
                 Log.w(TAG, "LibretroDroid error " + code);
+                play.stopped();
                 fail(code == GLRetroView.ERROR_LOAD_GAME ? Lang.any(N64Activity.this, "This file could not be read as a Nintendo 64 game.")
                         : Lang.format(N64Activity.this, "The Nintendo 64 emulator stopped (error {}).", code));
             }
@@ -271,10 +276,6 @@ public final class N64Activity extends ComponentActivity {
         }
     }
 
-    private static byte[] readFile(File f) {
-        try { return f.isFile() ? Files.readAllBytes(f.toPath()) : null; } catch (IOException e) { return null; }
-    }
-
     private void saveBattery() {
         if (!loaded || view == null) return;
         try { battery.write(view.serializeSRAM(false)); } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
@@ -282,6 +283,7 @@ public final class N64Activity extends ComponentActivity {
 
     @Override protected void onPause() {
         saveBattery();
+        if (play != null && battery != null) play.left(battery.bytes());   // after it: the automatic state notes the save it goes with
         super.onPause();
     }
 
@@ -290,6 +292,7 @@ public final class N64Activity extends ComponentActivity {
     @Override protected void onDestroy() {
         loaded = false;
         super.onDestroy();
+        if (play != null) play.close();
         if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid());
     }
 
@@ -313,55 +316,32 @@ public final class N64Activity extends ComponentActivity {
         if (menuOpen || view == null) return;
         menuOpen = true;
         pauseGame(true);
-        boolean hasState = stateFile.isFile();
-        String[] items = {
-                Lang.any(this, "Resume"),
-                Lang.any(this, "Save state"),
-                hasState ? Lang.any(this, "Load state") : Lang.any(this, "Load state (none yet)"),
-                fast ? Lang.any(this, "Normal speed") : Lang.any(this, "Fast forward"),
-                padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons"),
-                Lang.any(this, "Restart game"),
-                Lang.any(this, "Button size and place"),
-                Lang.any(this, "Picture"),
-                Lang.any(this, "Report this game"),
-                Lang.any(this, "Close game"),
-        };
-        new dev.peanuts.ui.Sheet(this).setTitle(name).setItems(items, (d, w) -> {
-            switch (w) {
-                case 1: saveState(); break;
-                case 2: if (hasState) loadState(); break;
-                case 3: fast = !fast; view.setFrameSpeed(fast ? 2 : 1); break;
-                case 4: showPads(padsHidden); break;
-                case 5: if (loaded) view.reset(false); break;
-                case 6: padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, OtherGames.N64K, () -> { RetroPads.apply(this, OtherGames.N64K, left, right); place(); }, () -> { padSheet = false; resumeAfterMenu(); }); break;
-                case 7: padSheet = true; RetroPicture.sheet(this, OtherGames.N64K, this::pictureChanged, () -> { padSheet = false; resumeAfterMenu(); }); break;
-                case 8: startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity").putExtra("console", OtherGames.N64K).putExtra("name", name)); break;
-                case 9: finish(); break;
-                default: break;
-            }
+        List<String> items = new ArrayList<>();
+        List<Runnable> acts = new ArrayList<>();
+        items.add(Lang.any(this, "Resume")); acts.add(null);
+        if (loaded) play.menu(items, acts);   // save state, load state, fast forward and its speed
+        items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
+        items.add(Lang.any(this, "Restart game")); acts.add(() -> { if (loaded) view.reset(false); });
+        items.add(Lang.any(this, "Button size and place")); acts.add(() -> { padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, OtherGames.N64K, () -> { RetroPads.apply(this, OtherGames.N64K, left, right); place(); }, () -> { padSheet = false; resumeAfterMenu(); }); });
+        items.add(Lang.any(this, "Picture")); acts.add(() -> { padSheet = true; RetroPicture.sheet(this, OtherGames.N64K, this::pictureChanged, () -> { padSheet = false; resumeAfterMenu(); }); });
+        items.add(Lang.any(this, "Report this game")); acts.add(() -> startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity").putExtra("console", OtherGames.N64K).putExtra("name", name)));
+        items.add(Lang.any(this, "Close game")); acts.add(this::finish);
+        new dev.peanuts.ui.Sheet(this).setTitle(name).setItems(items.toArray(new String[0]), (d, w) -> {
+            Runnable r = w >= 0 && w < acts.size() ? acts.get(w) : null;
+            if (r != null) r.run();
         }).setOnDismissListener(d -> { if (!padSheet) resumeAfterMenu(); }).show();
     }
 
-    private boolean padSheet;   // Button size and place, or Picture, is open over the paused game: the menu's end does not start it again
+    /** The game's menu and its other sheets, for RetroPlay: the game stands still under them */
+    private final RetroPlay.Host host = new RetroPlay.Host() {
+        @Override public void sheet() { menuOpen = true; padSheet = true; pauseGame(true); }
+        @Override public void closed() { padSheet = false; resumeAfterMenu(); }
+        @Override public boolean playing() { return view != null && !menuOpen && getLifecycle().getCurrentState() == Lifecycle.State.RESUMED; }
+    };
+
+    private boolean padSheet;   // Button size and place, Picture or one of RetroPlay's is open over the paused game: the menu's end does not start it again
 
     private void resumeAfterMenu() { menuOpen = false; if (!isFinishing()) pauseGame(false); }
-
-    private void saveState() {
-        if (!loaded) return;
-        boolean ok;
-        try { ok = RetroSave.writeAtomic(stateFile, view.serializeState(false)); } catch (RuntimeException e) { ok = false; }
-        toast(ok ? Lang.any(this, "State saved") : Lang.any(this, "The state could not be saved"));
-    }
-
-    private void loadState() {
-        if (!loaded) return;
-        byte[] b = readFile(stateFile);
-        boolean ok;
-        try { ok = b != null && view.unserializeState(b, false); } catch (RuntimeException e) { ok = false; }
-        toast(ok ? Lang.any(this, "State loaded") : Lang.any(this, "The state could not be loaded"));
-    }
-
-    private void toast(String s) { dev.peanuts.ui.Toasts.makeText(this, s, Toast.LENGTH_SHORT).show(); }
 
     private void fail(String why) {
         if (isFinishing()) return;

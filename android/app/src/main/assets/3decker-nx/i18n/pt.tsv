@@ -5377,6 +5377,27 @@ State saved	Estado salvo
 The state could not be saved	Não foi possível salvar o estado
 State loaded	Estado carregado
 The state could not be loaded	Não foi possível carregar o estado
+# Save states with a picture, the automatic one and the speed of fast forward (RetroPlay)
+Slot {}	Espaço {}
+Automatic, from when you left the game	Automático, de quando você saiu do jogo
+The state a slot had is replaced.	O estado que o espaço tinha é substituído.
+This state is damaged and cannot be read.	Este estado está danificado e não pode ser lido.
+Of another game whose file has the same name.	De outro jogo cujo arquivo tem o mesmo nome.
+Made by another version of the emulator.	Feito com outra versão do emulador.
+This slot has a state of another game whose file has the same name. Replace it?	Este espaço tem um estado de outro jogo cujo arquivo tem o mesmo nome. Substituir?
+This state is of another game whose file has the same name. It may not load, or the game may fail afterwards.	Este estado é de outro jogo cujo arquivo tem o mesmo nome. Pode não carregar, ou o jogo pode falhar depois.
+Another version of the emulator made this state. It may not load, or the game may fail afterwards.	Este estado foi feito com outra versão do emulador. Pode não carregar, ou o jogo pode falhar depois.
+Load anyway	Carregar mesmo assim
+There is not enough free space to save the state.	Não há espaço livre suficiente para salvar o estado.
+You left this game on {}. Do you want to go on from that moment?	Você saiu deste jogo em {}. Quer continuar daquele momento?
+The game's save has changed since then, and going on from there may bring back the older one. The save it has now stays in Restore an earlier save, on the game's page.	O salvamento do jogo mudou desde então, e continuar dali pode trazer de volta o mais antigo. O que ele tem agora fica em Voltar a um salvamento anterior, na página do jogo.
+Continue where you left off	Continuar de onde você parou
+Start normally	Iniciar normalmente
+Fast forward ({}x)	Avanço rápido ({}x)
+Fast forward speed	Velocidade do avanço rápido
+The sound may crackle at 3x and 4x. With Bluetooth or HDMI sound it goes up to 2x.	O som pode chiar em 3x e 4x. Com som por Bluetooth ou HDMI vai até 2x.
+This sound output does not go faster: fast forward is at {}x now.	Esta saída de som não vai mais rápido: o avanço rápido fica em {}x.
+This phone cannot run this game any faster: fast forward is at {}x now.	Este celular não consegue ir mais rápido neste jogo: o avanço rápido fica em {}x.
 Console order	Ordem dos consoles
 The order of the consoles here. Swipe sideways on this page to go from one console to the next.	A ordem dos consoles aqui. Deslize para os lados nesta página para passar de um console para o próximo.
 Game Boy, Game Boy Color and Game Boy Advance games (.gb, .gbc, .gba, or one in a .zip) in these folders show here.	Os jogos de Game Boy, Game Boy Color e Game Boy Advance (.gb, .gbc, .gba, ou um dentro de um .zip) destas pastas aparecem aqui.

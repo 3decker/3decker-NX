@@ -36,7 +36,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -50,7 +49,7 @@ import dev.peanuts.ui.Lang;
  * 3DECKER-NX: the Game Boy, Game Boy Color and Game Boy Advance game screen (Gba, android/gbalib): LibretroDroid's GLRetroView running the mGBA libretro
  * core, RadialGamePad's two halves over it, and physical controllers. In its own process, :retro (the library's manifest): LibretroDroid keeps one session
  * per process and a core is not unloaded cleanly, so the process ends with the game (finish → onDestroy). The battery save is written at every pause and
- * at the end; one save state per game (the pause menu). Only built into an APK that has android/gbalib's AARs (build.gradle adds src/gba/java then).
+ * at the end; the save states, the automatic one and fast forward are RetroPlay's. Only built into an APK that has android/gbalib's AARs (build.gradle adds src/gba/java then).
  * 3DECKER-NX: a Nintendo DS game (the intent's "console" is Nds.CONSOLE; android/ndslib) runs here too, on the melonDS DS core: both screens in one picture,
  * the bottom one touched as the DS's touch screen (LibretroDroid hands a touch on the picture to the core as its pointer), the DS's buttons, its folder nds/.
  * 3DECKER-NX: NES and Super Nintendo games (Nes.CONSOLE, Snes.CONSOLE; android/neslib) run here as a Game Boy's do, on the Nestopia and Supafaust cores, in nes/ and snes/.
@@ -67,10 +66,10 @@ public final class GbaActivity extends ComponentActivity {
     private GLRetroView view;
     private RadialGamePad left, right;
     private String path, name, saveName;
-    private File stateFile;
+    private RetroPlay play;      // 3DECKER-NX: save states, the automatic one, fast forward
     private RetroSave battery;   // the battery save on disk
     private volatile boolean loaded;   // the first frame was drawn: the core has the game, its save can be read and written
-    private boolean menuOpen, fast, padsHidden, byController;
+    private boolean menuOpen, padsHidden, byController;
     private float crossX, crossY;
     private boolean nds, swap, side;   // 3DECKER-NX: a Nintendo DS game; its screens swapped (bottom above) and side by side, kept for the next game
     private boolean nes, snes;   // 3DECKER-NX: a NES game; a Super Nintendo one
@@ -103,7 +102,7 @@ public final class GbaActivity extends ComponentActivity {
             if (!card.equals(DiscFiles.saveName(fileName))) saveName = card;
         }
         File dir = dir();
-        stateFile = new File(new File(dir, "states"), saveName + ".state");
+        play = new RetroPlay(this, host, padKey(), name, dir, saveName);
         try { battery = RetroSave.open(new File(new File(dir, "saves"), card + ".srm")); }
         catch (IOException | RuntimeException e) {   // never start a game over a save that is there but cannot be read
             Log.w(TAG, "battery save not read: " + e);
@@ -135,7 +134,8 @@ public final class GbaActivity extends ComponentActivity {
                     rom = null;
                 }
                 byte[] game = rom;
-                runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) startGb(game); });
+                String mark = rom == null ? "" : RetroState.game(rom, rom.length);
+                runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) { play.game(mark); startGb(game); } });
             }, "gb-read").start();
         }
     }
@@ -236,6 +236,7 @@ public final class GbaActivity extends ComponentActivity {
             for (String b : bios != null ? new String[] {bios} : new String[] {"bios_CD_U.bin", "bios_CD_E.bin", "bios_CD_J.bin"}) have |= new File(system, b).isFile();
             if (!have) { d.close(); askBios(bios != null ? bios : "bios_CD_U.bin"); return; }
         }
+        play.game(RetroState.game(d.mark, d.size));
         GLRetroViewData data = new GLRetroViewData(this);
         data.setCoreFilePath(sega ? SEGA_CORE : PS1_CORE);
         // descriptors only here: these two cores open their files themselves (need_fullpath), so LibretroDroid's readFileAsBytes(int), the one fdsan aborts on, is not used
@@ -361,6 +362,7 @@ public final class GbaActivity extends ComponentActivity {
             fail(Lang.any(this, "This file could not be read as a Nintendo DS game."));
             return;
         }
+        play.game(ndsMark(game));
         SharedPreferences sp = getSharedPreferences(NDS_SCREENS, MODE_PRIVATE);
         swap = sp.getBoolean("swap", false);
         side = sp.getBoolean("side", false);
@@ -369,6 +371,12 @@ public final class GbaActivity extends ComponentActivity {
         data.setGameFilePath(game);
         data.setVariables(ndsVariables());
         start(data, false);
+    }
+
+    /** Which DS game this is (RetroState.game): its first 64 KB, the header and the start of its code, with its size */
+    private static String ndsMark(String game) {
+        try (FileInputStream in = new FileInputStream(game)) { return RetroState.game(RetroDiscs.read(in, 1 << 16), in.getChannel().size()); }
+        catch (IOException | RuntimeException e) { return ""; }   // LibretroDroid says what is wrong with it
     }
 
     /** The game screen: LibretroDroid's view with the game in data, and the console's buttons over it (advance: a Game Boy Advance's, with L and R) */
@@ -406,9 +414,11 @@ public final class GbaActivity extends ComponentActivity {
             @Override public void onFirstFrame() {
                 loaded = true;
                 if (ps1) view.setControllerType(0, DUALSHOCK);
+                play.started(view, battery.bytes());
             }
             @Override public void onError(int code) {
                 Log.w(TAG, "LibretroDroid error " + code);
+                play.stopped();
                 fail(code == GLRetroView.ERROR_LOAD_GAME ? unreadable() : Lang.format(GbaActivity.this, nds ? "The Nintendo DS emulator stopped (error {})."
                         : nes ? "The NES emulator stopped (error {})." : snes ? "The Super Nintendo emulator stopped (error {})."
                         : sega ? "The Sega emulator stopped (error {})." : ps1 ? "The PlayStation emulator stopped (error {})." : "The Game Boy emulator stopped (error {}).", code));
@@ -671,10 +681,6 @@ public final class GbaActivity extends ComponentActivity {
     /** A Game Boy Advance cartridge: its header's fixed value 0x96 at 0xB2 (a Game Boy's header is at 0x100) */
     private static boolean isGba(byte[] rom) { return (rom[0xB2] & 0xFF) == 0x96; }
 
-    private static byte[] readFile(File f) {
-        try { return f.isFile() ? Files.readAllBytes(f.toPath()) : null; } catch (IOException e) { return null; }
-    }
-
     /**
      * The battery save to its file (a game without one has none); called on the main thread: the core is locked while it is read. Never once the screen is
      * destroyed: GLRetroView ends LibretroDroid's session at ON_DESTROY, which reaches it before onDestroy runs, and serializeSRAM on that ended session
@@ -691,6 +697,7 @@ public final class GbaActivity extends ComponentActivity {
 
     @Override protected void onPause() {
         saveBattery();
+        if (play != null && battery != null) play.left(battery.bytes());   // after it: the automatic state notes the save it goes with
         super.onPause();
     }
 
@@ -708,6 +715,7 @@ public final class GbaActivity extends ComponentActivity {
                 f.delete();
         }
         super.onDestroy();
+        if (play != null) play.close();
         // LibretroDroid's session and the core belong to this process: it ends with the game, so the next game starts in a fresh one
         if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid());
     }
@@ -734,13 +742,10 @@ public final class GbaActivity extends ComponentActivity {
         if (menuOpen || view == null) return;
         menuOpen = true;
         pauseGame(true);
-        boolean hasState = stateFile.isFile();
         List<String> items = new ArrayList<>();
         List<Runnable> acts = new ArrayList<>();
         items.add(Lang.any(this, "Resume")); acts.add(null);
-        items.add(Lang.any(this, "Save state")); acts.add(this::saveState);
-        items.add(hasState ? Lang.any(this, "Load state") : Lang.any(this, "Load state (none yet)")); acts.add(() -> { if (hasState) loadState(); });
-        items.add(fast ? Lang.any(this, "Normal speed") : Lang.any(this, "Fast forward")); acts.add(() -> { fast = !fast; view.setFrameSpeed(fast ? 2 : 1); });
+        if (loaded) play.menu(items, acts);   // save state, load state, fast forward and its speed
         if (nds) {   // 3DECKER-NX: the DS's two screens
             items.add(Lang.any(this, "Swap screens")); acts.add(() -> ndsScreens(!swap, side));
             items.add(side ? Lang.any(this, "Screens one above the other") : Lang.any(this, "Screens side by side")); acts.add(() -> ndsScreens(swap, !side));
@@ -764,24 +769,16 @@ public final class GbaActivity extends ComponentActivity {
         }).setOnDismissListener(d -> { if (!padSheet) resumeAfterMenu(); }).show();
     }
 
-    private boolean padSheet;   // Button size and place, or Picture, is open over the paused game: the menu's end does not start it again
+    /** The game's menu and its other sheets, for RetroPlay: the game stands still under them */
+    private final RetroPlay.Host host = new RetroPlay.Host() {
+        @Override public void sheet() { menuOpen = true; padSheet = true; pauseGame(true); }
+        @Override public void closed() { padSheet = false; resumeAfterMenu(); }
+        @Override public boolean playing() { return view != null && !menuOpen && getLifecycle().getCurrentState() == Lifecycle.State.RESUMED; }
+    };
+
+    private boolean padSheet;   // Button size and place, Picture or one of RetroPlay's is open over the paused game: the menu's end does not start it again
 
     private void resumeAfterMenu() { menuOpen = false; if (!isFinishing()) pauseGame(false); }
-
-    private void saveState() {
-        if (!loaded) return;
-        boolean ok;
-        try { ok = RetroSave.writeAtomic(stateFile, view.serializeState(false)); } catch (RuntimeException e) { ok = false; }
-        toast(ok ? Lang.any(this, "State saved") : Lang.any(this, "The state could not be saved"));
-    }
-
-    private void loadState() {
-        if (!loaded) return;
-        byte[] b = readFile(stateFile);
-        boolean ok;
-        try { ok = b != null && view.unserializeState(b, false); } catch (RuntimeException e) { ok = false; }
-        toast(ok ? Lang.any(this, "State loaded") : Lang.any(this, "The state could not be loaded"));
-    }
 
     private void toast(String s) { dev.peanuts.ui.Toasts.makeText(this, s, Toast.LENGTH_SHORT).show(); }
 

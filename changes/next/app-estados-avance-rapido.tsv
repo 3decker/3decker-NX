@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Tres estados guardados con imagen y fecha, y continuar donde lo dejaste, en Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation. Al salir del juego se guarda un estado automático y la próxima vez la app te pregunta si quieres seguir desde ahí. El avance rápido ahora puede ir a 2x, 3x o 4x. Tu estado de antes queda en el Espacio 1.
+pt	Três estados salvos com imagem e data, e continuar de onde você parou, em Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega e PlayStation. Ao sair do jogo, um estado automático é salvo, e na próxima vez o app pergunta se você quer continuar dali. O avanço rápido agora pode ir a 2x, 3x ou 4x. O seu estado de antes fica no Espaço 1.
+en	Three save states with a picture and date, and continue where you left off, on Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation. Leaving a game keeps an automatic state, and next time the app asks whether to go on from there. Fast forward can now go at 2x, 3x or 4x. The state you had is in Slot 1.
+source	RetroPlay, RetroState, RetroSpeed (AUDIT-1224 item 22); type-checked and tested on a PC only
