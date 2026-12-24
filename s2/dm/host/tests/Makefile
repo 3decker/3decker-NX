@@ -122,6 +122,7 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_nvn_dpool
 	$(B)/t_android_t2tpath
 	$(B)/t_android_drawtex
+	$(B)/t_android_rpdup
 	$(B)/t_android_rcgpu
 	$(B)/t_android_wbfollow
 	$(B)/t_nvn_levelof
@@ -619,6 +620,10 @@ run: $(B)/t_android_t2tpath
 $(B)/t_android_drawtex: t_android_drawtex.c $(VKA)/vka_drawtex.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_drawtex.c -lm
 run: $(B)/t_android_drawtex
+# One colour view bound at two slots of a pass (vka_rpdup.h; vka_draw.c rp_begin)
+$(B)/t_android_rpdup: t_android_rpdup.c $(VKA)/vka_rpdup.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_rpdup.c
+run: $(B)/t_android_rpdup
 # A render condition on an occlusion report in flight goes to the GPU only as a zero / nonzero test of one query's result (vka_rcgpu.h; vka_exec.c "Render conditions on the GPU")
 $(B)/t_android_rcgpu: t_android_rcgpu.c $(VKA)/vka_rcgpu.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_rcgpu.c

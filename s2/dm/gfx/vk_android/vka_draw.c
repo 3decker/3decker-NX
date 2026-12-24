@@ -7,6 +7,7 @@
 #if defined(__ANDROID__)
 #include "vka.h"
 #include "vka_texprobe.h"
+#include "vka_rpdup.h"
 #include "vka_tf.h"
 #include "vka_ub_defer.h"
 #include "vka_skipwarn.h"
@@ -266,6 +267,7 @@ static struct {
     uint32_t ncolor; VkFormat cf[8]; uint8_t ckind[8]; VkFormat df, sf;
     vka_img *cim[8]; uint32_t clv[8], cl0[8]; int nci;   // the colour attachments (DM_VK_NANSCAN)
     unsigned grid_slots;
+    uint8_t omitted;                                     // 3DECKER-NX: colour slots left empty because another one names the same view (DM_VK_RT_DUP); a draw that writes one ends the pass
     vka_img *target[9]; unsigned undrawn;                // bound targets still waiting for a draw with writes enabled
     p_set_rt rt; int has_rt;                             // the targets it was opened for: a later SET_RT of the same targets keeps it open
     uint32_t cnl[8], dnl; VkExtent2D cext[8], dext;      // each attachment's layers and level size (clears in the pass must cover what they would outside it)
@@ -698,7 +700,9 @@ static void pass_redrawn(vka_img *const *im, int n, int colour) {
 }
 // Opens the pass over the bound targets: 0 = it cannot (no target can be an attachment), logged
 static void vka_push_forget(void);
-static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const vka_dstate *d, int capture) {
+static uint8_t draw_colors(vka_shader *const sh[VKA_NSTAGE], const vka_dstate *d) { return d->rast_discard || !sh[1] || !sh[1]->e ? 0 : vkrd_writes(sh[1]->e->fout_mask, d->chmask.mask, sh[1]->fcomp); }   // the colour slots it can write
+static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], int capture) {
+    if (R.on && R.omitted && (R.omitted & draw_colors(sh, d))) vka_rp_end();
     if (R.on) { if (!g_pass_keep || (rt_same(rt, has_rt, &R.rt, R.has_rt) && rp_area_fits(sc, has_sc, d, rt, has_rt))) return 1; vka_rp_end(); }   // a new SET_RT of other targets ends the pass at its first draw (exec does not)   // a new SET_RT of other targets ends the pass at its first draw (exec does not)
     if (vka_ind_split()) { void vka_part_split(void); vka_part_split(); }   // DM_VK_IND_PEEK=4: the work before this pass in a part of its own (ind_peek)
     if (PC.n && !rt_same(rt, has_rt, &PC.rt, 1)) pc_flush();                             // clears of other targets: done before
@@ -745,6 +749,21 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
         if (im->mip_pgen && t->serial > im->serial && t->serial > im->mip_serial) vka_mip_target(im, t, g_cb);
         vka_img_written(im, VKA_SUP_BIND);
         if (!im->gpu_first || (im->mip_pgen && im->gpu_last != vka_rp_fence())) R.undrawn |= 1u << i;
+    }
+    if (nfb > 1 && VKA_ENV("DM_VK_RT_DUP", 1)) {   // 3DECKER-NX: the same view at two slots is attached once, at the slot this draw writes (vka_rpdup.h; dm/gfx/vk_android 49c7239a2)
+        uint64_t v[8] = {0}; int8_t own[8];
+        for (int i = 0; i < n; i++) v[i] = (uint64_t)ca[i].imageView;
+        uint8_t writes = draw_colors(sh, d), empty = vkrd_plan(v, n, writes, own);
+        if (empty) {
+            for (int k = 0; k < PC.n; k++) if (PC.c[k].ci >= 0 && PC.c[k].ci < n) PC.c[k].ci = own[PC.c[k].ci];   // their pending clears go to the slot that stays, in order
+            for (int i = 0; i < n; i++) if (empty >> i & 1) {
+                ca[i].imageView = VK_NULL_HANDLE; R.cf[i] = VK_FORMAT_UNDEFINED; s_im[i] = NULL; R.undrawn &= ~(1u << i);
+                if (R.block_mask >> i & 1) vka_block_unref(block_rt[i].im);
+                R.block_mask &= ~(1u << i); R.block_new &= ~(1u << i);
+            }
+            R.omitted = empty;
+            static _Atomic int said; if (atomic_fetch_add(&said, 1) < 4) VLOGQ(draw, "a colour view bound at two slots is attached once: slots %#x left empty, the draw writes %#x (DM_VK_RT_DUP)", empty, writes);
+        }
     }
     R.ncolor = (uint32_t)n; int ncol = nfb;
     VkRenderingAttachmentInfo *dp = NULL, *sp = NULL;
@@ -3401,7 +3420,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     }
     lighting_snapshot lighting = {0};
     if (sh[1] && !d->rast_discard && !facility_lighting_snapshot(sh[1], &lighting)) { g_skipped++; return; }
-    if (!rp_begin(rt, has_rt && !capture, sc, has_sc, d, capture)) { g_skipped++; return; }
+    if (!rp_begin(rt, has_rt && !capture, sc, has_sc, d, sh, capture)) { g_skipped++; return; }
     if ((R.df || R.sf) && !R.dread && depth_sampled(sh, d)) R.dread = 1;
     if (!R.swrite && draw_writes(sh, d)) {
         R.swrite = 1;
