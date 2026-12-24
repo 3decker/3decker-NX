@@ -1,0 +1,8 @@
+games	0100EC9010258000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	545 559
+es	Ya no debería cerrarse al llegar al primer video: la app deja al juego aprovechar mejor su memoria. Sigue abierto un cierre al cargar la primera misión: si te pasa, envíanos otro reporte con el registro.
+pt	Não deve mais fechar ao chegar ao primeiro vídeo: o app deixa o jogo aproveitar melhor a memória dele. Continua em aberto um fechamento ao carregar a primeira missão: se acontecer, envie outro relatório com o registro.
+en	It should no longer close at the first video: the app lets the game make better use of its memory. A crash while loading the first mission is still open: if it happens to you, send us another report with the log.

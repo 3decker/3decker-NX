@@ -1,6 +1,6 @@
 # Streets of Rage 4 (`0100EC9010258000`)
 
-> **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar) by us. One player's two reports (Adreno 650, 8 GB, Android 13) are under [On Android](#on-android); the other runs described below are from a Mac or another app.
 
 Update 1.0.9 (v458752), SDK 9.3.1, on NVN (127 shaders, MonoGame effects). Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. MonoGame for the Switch: MonoGame's and the game's C# compiled to C++ by Sickhead's BRUTE (its sources under `F:/SoR4/_Code/MonoGame/Switch/Brute/`), with a Boehm-style collector that stops threads at safepoints; Wwise sound through AudioOut; H.264 movies through the SDK's decoder into NVN textures. The profile is the NSP script's provisional one with only the shader group corrected ([What it needs](#what-it-needs)). It needed two host changes, both general: the SVC gate no longer writes below the guest's stack pointer, and `nvnCommandBufferDrawTexture` is implemented ([Found on this game](#found-on-this-game)). Only this update is registered in the profile.
 
@@ -12,6 +12,7 @@ On the Mac (2026-10-29, a short gameplay check): the publisher logos and the int
 |---|---|---|
 | 3.25 GB layout: `mem_reserve 0x100000000`, `mem_alias 0x10000000`, `mem_stack 0x10000000`, `app_pool 0xCD500000` | [`game.tsv`](game.tsv) | the provisional layout, which holds: `main` sets a heap of at most the pool − 64 MB − its 27 MB of bss |
 | `sys_resource 0x0` | `game.tsv` | the NPDM declares 0 MB of system resource: `IsVirtualAddressMemoryEnabled` is false, as on Horizon |
+| `alloc_big_align off` | `game.tsv` | with the host's 64 KB alignment the first movie's 128 MB did not fit the heap ([On Android](#on-android)) |
 | `mem_used 0x76d8000` | `game.tsv` | the rewritten modules are over the default 64 MB (`main` has 52 MB of code and 27 MB of bss); written by the NSP script after the rewrite |
 | `shader_groups /shader/=shader` | `game.tsv` | the game's effects are the XNB files in `shader/`; the provisional guess also named the sound bank, video and gui folders, which hold none. Same shader keys either way |
 
@@ -32,6 +33,13 @@ On the Mac (2026-10-29, a short gameplay check): the publisher logos and the int
 ## Memory
 
 - Resident memory grew from 1.85 GB at the title to 2.63 GB in stage 1 (GPU allocated 0.89 → 1.65 GB) and levelled off there.
+
+## On Android
+
+One player's phone, Adreno 650 with 8 GB, app 1.7.1. The game's heap is 3.06 GB (pool less `mem_used` and the bss), and it hands about 2.4 GB of it out before the first movie; the general heap is what is left.
+
+- **The first movie (issue 545).** `nx_video_player_init : Failed to allocate 134217728 for video player !`, then the game's own abort. The last count of the allocator before it: 2048 requests aligned to 64 KB by the host so far (the ones the log shows from that stage are of 80 to 100 KB, which leave a gap before the next aligned block), 273.9 MB free, the largest block 72.2 MB. The SDK packs these blocks at 4 KB. With `DM_ALLOC_BIG_ALIGN=0` the same phone played a movie and reached the menus: `alloc_big_align off` makes that the profile's setting.
+- **Open: a crash loading the first stage (issue 559, with the alignment off).** A null read at `main+0x8c2fd8` in a texture loading thread, right after the game's `Fail to open compressed stream !`, 1.8 s after a movie gave its memory back. The function at `main+0x8c2f94` got no texture; another loading thread was in the same function, unpacking a 4 MB one. What the stack keeps of the failed call has 0 where the other thread has its output buffer, which fits a refused allocation, but that log has no line that proves it. The host now logs each request the SDK's allocator refuses, with the heap's free space (`[RED] StandardAllocator … refused`): the next log says which it is.
 
 ## On the Mac
 
