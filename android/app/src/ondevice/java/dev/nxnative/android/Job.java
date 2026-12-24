@@ -742,6 +742,12 @@ public final class Job {
         return p == null ? null : new File(p);
     }
 
+    /** 3DECKER-NX: the remembered job is forgotten when it was this game's and its file went (BuildCleanUi) */
+    static void forgetCleared(Context c, String titleId) {
+        File f = remembered(c), w = f == null || f.getParentFile() == null ? null : f.getParentFile().getParentFile();
+        if (w != null && w.getName().toUpperCase(Locale.ROOT).startsWith(titleId.toUpperCase(Locale.ROOT) + "-") && !f.isFile()) remember(c, null);
+    }
+
     public static void remember(Context c, File jobFile) {
         Prefs.open(c, "ondevice").edit().putString("job", jobFile == null ? null : jobFile.getPath()).commit();
     }

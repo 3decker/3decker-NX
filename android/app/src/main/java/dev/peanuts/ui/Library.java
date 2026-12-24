@@ -547,6 +547,9 @@ public final class Library {
         if (current != null && current.a == a) current.restoreKey = "cover:" + id;
     }
 
+    /** 3DECKER-NX: a cleared game's stopped build card goes from Home (BuildCleanPort) */
+    static void dropStopped(String titleId) { if (build != null && build.failed && build.titleId.equalsIgnoreCase(titleId)) build = null; }
+
     /** Settings › Library › Rescan, a folder change: the folders are read again */
     static void rescan(Activity a) {
         if (current == null || current.a != a) return;

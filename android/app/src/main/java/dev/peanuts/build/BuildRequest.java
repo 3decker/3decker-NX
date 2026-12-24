@@ -61,7 +61,9 @@ public final class BuildRequest {
     }
 
     /** The name as a file and folder name: <Name>.nup inside <Name>/ */
-    String fileName() {
+    String fileName() { return fileName(name, titleId); }
+
+    static String fileName(String name, String titleId) {
         String n = name == null || name.trim().isEmpty() ? titleId : name.trim();
         n = n.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "").replaceAll("\\s+", " ").trim();
         if (n.isEmpty()) n = titleId;

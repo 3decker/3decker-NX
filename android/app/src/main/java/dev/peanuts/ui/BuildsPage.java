@@ -811,6 +811,11 @@ public final class BuildsPage {
         Button report = PUi.button(a, "Send a report", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> dev.nxnative.android.GamePagePort.reportBuild(a, r.titleId, r.name())));
         PUi.add(into, report, 4, PUi.wrap());
         if (!inArea) keyed.add(report);
+        if (t != null && !r.mods && !r.companionOnly()) {   // 3DECKER-NX: public issue 28: start over with nothing of this try left
+            Button clear = PUi.button(a, "Clear this build…", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> BuildCleanPort.ask(a, r.titleId)));
+            PUi.add(into, clear, 4, PUi.wrap());
+            if (!inArea) keyed.add(clear);
+        }
     }
 
     // ---- Pieces ----

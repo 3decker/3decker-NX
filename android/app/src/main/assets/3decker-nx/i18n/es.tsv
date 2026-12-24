@@ -5835,3 +5835,37 @@ How does it run now?	¿Cómo funciona ahora?
 It is sent as a public report on GitHub, next to your report #{}. Don't write personal data (email, phone).	Se envía como un reporte público en GitHub, junto a tu reporte #{}. No escribas datos personales (correo, teléfono).
 Two controllers in Handheld mode	Dos controles en modo Portátil
 With a second controller connected in Handheld mode, player 1 plays as in tabletop mode, each player with a controller of their own. Untested. Restart the game to apply.	Con un segundo control conectado en modo Portátil, el jugador 1 juega como en modo sobremesa, cada jugador con su propio control. Sin probar. Reinicia el juego para aplicarlo.
+# Clear this build (public issue 28)
+Clear this build…	Borrar esta preparación…
+Clear this build	Borrar esta preparación
+Deletes everything this game's builds made, to start from the beginning. Asks first. Your saves and your own files stay.	Borra todo lo que hicieron las preparaciones de este juego, para empezar desde cero. Pregunta antes. Tus partidas y tus propios archivos se quedan.
+Clear the build of {}?	¿Borrar la preparación de {}?
+Clear {}	Borrar {}
+Looking at what this build left…	Buscando lo que dejó esta preparación…
+There is nothing to clear for this game.	No hay nada que borrar de este juego.
+This goes:	Se borra:
+Prepared game (pack)	Juego preparado (pack)
+Prepared game with mods	Juego preparado con mods
+Working files	Archivos de trabajo
+Unfinished import	Importación sin terminar
+Game files made by the app	Archivos del juego hechos por la app
+Game file made by the app (.nup)	Archivo del juego hecho por la app (.nup)
+The game's .nup goes too: you must add the game again from your own file, which stays.	También se borra el .nup del juego: tendrás que agregar el juego otra vez desde tu propio archivo, que se queda.
+You must add the game again from your own file, which stays.	Tendrás que agregar el juego otra vez desde tu propio archivo, que se queda.
+The game's .nup stays: the app can't tell that it made it, so it may be your own file.	El .nup del juego se queda: la app no puede saber si lo hizo ella, así que puede ser un archivo tuyo.
+The game's .nup stays: your original files were not all found, so it may be your only copy.	El .nup del juego se queda: no se encontraron todos tus archivos originales, así que puede ser tu única copia.
+The game's .nup stays: another game uses it, or it can't be removed safely.	El .nup del juego se queda: otro juego lo usa o no se puede borrar sin riesgo.
+Your saves, your original game files, updates, DLC, keys, settings, mods and cheats stay.	Se quedan tus partidas, tus archivos originales del juego, las actualizaciones, los DLC, las claves, los ajustes, los mods y los trucos.
+This can't be undone. To play again, the game must be prepared from the beginning.	No se puede deshacer. Para volver a jugar, hay que preparar el juego desde cero.
+Clearing the build…	Borrando la preparación…
+Build cleared	Preparación borrada
+{} freed.	{} liberados.
+To play again, add the game from your own file and prepare it.	Para volver a jugar, agrega el juego desde tu propio archivo y prepáralo.
+To play again, prepare the game from the beginning.	Para volver a jugar, prepara el juego desde cero.
+Not everything was cleared	No se borró todo
+Tap Clear this build again to try once more.	Toca otra vez Borrar esta preparación para intentarlo de nuevo.
+This game is being prepared now. Stop it first, then clear its build.	Este juego se está preparando ahora. Primero detenlo y luego borra su preparación.
+This game waits in the queue. Remove it from the queue first, then clear it.	Este juego espera en la cola. Primero quítalo de la cola y luego borra su preparación.
+A game is running. Close it first, then clear the build.	Hay un juego abierto. Ciérralo primero y luego borra la preparación.
+A game is being prepared now. Wait until it ends, then clear this one.	Se está preparando un juego ahora. Espera a que termine y luego borra este.
+A copy of this game's files is running. Wait until it ends, then clear the build.	Se están copiando archivos de este juego. Espera a que termine y luego borra la preparación.
