@@ -90,6 +90,7 @@ def shader_table(rows):
 
 
 def packed(raw): return b'\x8c\x06' + zlib.compress(raw)
+def checked(body): return b'\x8c\x86' + (len(body) - 1).to_bytes(3, 'big') + bytes(3) + body   # the header of a stream with checksums: its one block's size less 1, a checksum
 
 
 def zen(cls, payload, declared=None):
@@ -135,7 +136,8 @@ class PrepareShared(unittest.TestCase):
         self.marker = self.profile / 'split.tsv'
 
     def publish(self, dlc=None):
-        with patch.object(sys, 'argv', self.argv + ([str(dlc)] if dlc else [])), contextlib.redirect_stdout(io.StringIO()):
+        self.said = io.StringIO()
+        with patch.object(sys, 'argv', self.argv + ([str(dlc)] if dlc else [])), contextlib.redirect_stdout(self.said):
             split_android.main()
         return list(split_android.records(self.profile / 'shader_map.tsv'))[1:]
 
@@ -755,10 +757,9 @@ class PrepareShared(unittest.TestCase):
         self.enterContext(patch.object(split, 'oodle', self.strict_decode))
         return asked
 
-    def lookalike_after_good_blocks(self, good=40):
+    def lookalike_after_good_blocks(self, good=40, bogus=struct.pack('<64I', *range(64)), raw=512):
         raws = [pixel(i) for i in range(1, good + 1)]
-        bogus = struct.pack('<64I', *range(64))
-        cache = b'metadata' + shader_table([(bogus, bytes(512))]) + b'more metadata'
+        cache = b'metadata' + shader_table([(bogus, bytes(raw))]) + b'more metadata'
         pak_file(self.rom / 'Game.pak', [(f'Content/{i:03}.uexp', shader_table([(packed(r), r)])) for i, r in enumerate(raws)]
                  + [('Engine/GlobalShaderCache-X.bin', cache)])
         return bogus
@@ -772,6 +773,50 @@ class PrepareShared(unittest.TestCase):
         self.assertNotIn(bogus, asked)
         self.assertNotIn('unreadable\t1\n', self.marker.read_text())
 
+    def test_lookalike_with_an_oodle_header_by_chance_never_ends_the_decoder(self):
+        self.mark_decoder()
+        bogus = b'\x0c\x8c\xff\xff' + bytes(252)   # 256 -> 768 bytes: the row that ended The Adventures of Elliot's decoder in its second report
+        self.assertTrue(split.oodle_stream(bogus))
+        self.lookalike_after_good_blocks(bogus=bogus, raw=768)
+        asked = self.aborting_decoder()
+        self.assertEqual(len(self.publish()), 40)
+        self.assertEqual(len(asked), 40)
+        self.assertNotIn(bogus, asked)
+        self.assertNotIn('unreadable\t1\n', self.marker.read_text())
+        self.assertRegex(self.said.getvalue(), r'shader scan: 1 possible shader rows .*GlobalShaderCache-X.bin at 0x28, 256 -> 768 bytes, starts 0c 8c ff ff')
+
+    def test_row_whose_block_cannot_fit_in_a_proven_table_is_still_an_error(self):
+        self.mark_decoder()
+        raw = pixel(1)
+        bad = (b'\x0c\x8c\xff\xff' + bytes(252), bytes(768))
+        for rows in ([bad, (raw, raw)], [(raw, raw), bad]):
+            pak_file(self.rom / 'Game.pak', [('Engine/GlobalShaderCache-X.bin', shader_table(rows))])
+            with patch.object(split, 'oodle_ask') as ask:
+                with self.assertRaisesRegex(SystemExit, 'unreadable'): self.publish()
+                ask.assert_not_called()
+                self.assertFalse(self.marker.exists())
+
+    def test_decoder_that_ends_on_a_stream_that_could_be_a_shader_is_still_an_error(self):
+        self.mark_decoder()
+        bogus = checked(b'x' * 248)
+        self.lookalike_after_good_blocks(bogus=bogus, raw=768)
+        asked = self.aborting_decoder()
+        with self.assertRaisesRegex(split.DecoderServiceError, r'256 → 768 byte stream \(.*starts 8c 86 00 00 f7 00 00 00 78 .*, unproven global table\)\n'): self.publish()
+        self.assertEqual(asked[-1], bogus)
+        self.assertFalse(self.marker.exists())
+
+    def test_first_block_fits(self):
+        fits = split.oodle_first_block_fits
+        for head, n, raw, ok in ((b'\x0c\x8c\xff\xff\0', 256, 768, False), (b'\x0c\x8c\xff\xff\xff', 256, 768, False),   # Elliot's four bytes, whatever the fifth is
+                                 (b'\x8c\x06\0\0\xfa', 256, 768, True), (b'\x8c\x06\0\0\xfb', 256, 768, False),   # to the last byte, and one past it
+                                 (b'\x8c\x8c\0\0\xf7', 256, 768, True), (b'\x8c\x8c\0\0\xf8', 256, 768, False),   # with a checksum
+                                 (b'\x8c\x06\x07\xff\xff\0', 6, 0x40000, True),   # a fill
+                                 (b'\x8c\x06\0\0\xfa', 256, 250, False),   # more than it decodes to
+                                 (b'\x8c\x06\x03\0\0', 0x40000, 0x50000, True),   # the first of two blocks
+                                 (b'\xcc\x06', 770, 768, True), (b'\xcc\x06', 256, 768, False),   # stored
+                                 (b'\x8c\x05\xff\xff', 256, 768, True), (b'\x8c\x0b\xff\xff', 256, 768, True)):   # LZNA and Bitknit: another block header
+            self.assertEqual(fits(head + bytes(n - len(head)), raw), ok, (head, n, raw))
+
     def test_decoder_that_ends_on_a_probe_says_what_the_row_was(self):
         from test_nup import module
         main = module(b'OodleLZ_Decompress\0LZ5_decompress_safe\0')   # an LZ5 stream has no header to check: the row is still asked, and the exit is still an error
@@ -780,7 +825,7 @@ class PrepareShared(unittest.TestCase):
         profile.write_text(profile.read_text().replace('00' * 16, main[0x40:0x50].hex()))
         bogus = self.lookalike_after_good_blocks()
         asked = self.aborting_decoder()
-        with self.assertRaisesRegex(split.DecoderServiceError, r'256 → 512 byte stream \(.*GlobalShaderCache-X.bin, shader row at 0x28, starts 00 00 00 00, unproven global table\)\n'):
+        with self.assertRaisesRegex(split.DecoderServiceError, r'256 → 512 byte stream \(.*GlobalShaderCache-X.bin, shader row at 0x28, starts 00 00 00 00 01 00 00 00 02 00 00 00 03 00 00 00, unproven global table\)\n'):
             self.publish()
         self.assertEqual(asked[-1], bogus)
         self.assertFalse(self.marker.exists())
@@ -838,7 +883,7 @@ class PrepareShared(unittest.TestCase):
     def test_inline_table_lookalikes_do_not_hide_shaders(self):
         self.mark_decoder()
         a, b = pixel(1), pixel(2)
-        cache_code = b'\x8c\x86' + zlib.compress(a)
+        cache_code = checked(zlib.compress(a))
         table = shader_table([(cache_code, a)])
         metadata_row = shader_table([(b'field', bytes(1024))])
         cache = metadata_row + shader_table([(table, table)])   # a byte array around the real table
@@ -847,7 +892,7 @@ class PrepareShared(unittest.TestCase):
         package = zen('levelsequence', metadata + shader_table([(packed(b), b)]))
         container(self.rom, 'Game.utoc', [(chunk_id(7, 1), package)], names=['Content/Sequence.uasset'])
         def decode(code, n):
-            return (None if code == b'field' else zlib.decompress(code[2:])), False
+            return (None if code == b'field' else zlib.decompress(code[8 if code[1] & 0x80 else 2:])), False
         with patch.object(split, 'oodle_ask', side_effect=decode) as ask:
             rows = self.publish()
         self.assertEqual({r[3]: r[4].split('#')[-1] for r in rows},
@@ -857,7 +902,7 @@ class PrepareShared(unittest.TestCase):
     def test_global_table_decodes_each_proven_row(self):
         self.mark_decoder()
         a, b = pixel(1), pixel(2)
-        first, second = packed(a), b'\x8c\x86' + zlib.compress(b)
+        first, second = packed(a), checked(zlib.compress(b))
         table = shader_table([(first, a), (second, b)])
         cache = 'Engine/GlobalShaderCache-X.bin'
         pak_file(self.rom / 'Game.pak', [(cache, b'cache' + table)])
@@ -903,7 +948,7 @@ class PrepareShared(unittest.TestCase):
     def test_export_with_one_unfamiliar_compressed_row(self):
         self.mark_decoder()
         raw = pixel(2)
-        stored = b'\x8c\x86' + zlib.compress(raw)
+        stored = checked(zlib.compress(raw))
         pak_file(self.rom / 'Game.pak', [('Content/M.uexp', shader_table([(stored, raw)]))])
         with patch.object(split, 'oodle_ask', return_value=(raw, False)) as ask:
             self.assertEqual([r[3] for r in self.publish()], ['e90e3cb8c17e5da5'])
@@ -939,7 +984,7 @@ class PrepareShared(unittest.TestCase):
     def test_established_export_with_refused_row_blocks_publication(self):
         self.mark_decoder()
         raw = pixel(1)
-        bad = b'\x8c\x86' + b'x' * 30
+        bad = checked(b'x' * 30)
         table = shader_table([(packed(raw), raw), (bad, bytes(1682))])
         pak_file(self.rom / 'Game.pak', [('Content/M.uexp', table)])
         with patch.object(split, 'oodle_ask', side_effect=[(raw, False), (None, False)]) as ask:

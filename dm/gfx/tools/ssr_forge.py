@@ -1,5 +1,6 @@
-# 3DECKER-NX: Ubisoft's Scimitar .forge archives (forge.py: versions 25, 27 and 31), Assassin's Creed: The Rebel Collection. jobs makes ranges of each archive's entries of about equal
-# stored size; scan decodes a range's blocks. Version 27: whole BNSH files in LZO1X blocks (scan_blob reads them); 25 and 31: control section / code area pairs in Oodle blocks.
+# 3DECKER-NX: Ubisoft's Scimitar .forge archives (forge.py: versions 25, 27, 28 and 31), Assassin's Creed: The Rebel Collection and Immortals Fenyx Rising. jobs makes ranges of each archive's entries of about equal
+# stored size; scan decodes a range's blocks. Version 27: whole BNSH files in LZO1X blocks (scan_blob reads them); 25 and 31: control section / code area pairs in Oodle blocks;
+# 28: GPUCODEONLY blobs in Oodle blocks (ssr_gpucode.py), labelled as Polar's reader does (hidayat077/Polar, MIT), whose split the profile's tables are.
 # The jobs follow Peanuts Native's pull request #2036 (ddagent, GPL-3.0-or-later), the labels and the single-stage rule nxnative's forge_shaders (seedds, MIT), NOTICE.
 # A reader of shader_split.py: shader_readers.py has the contract and the order
 import collections
@@ -18,10 +19,10 @@ def jobs(ss, files, parts=64):
         if not p.lower().endswith('.forge'): continue
         with ss.open(p, 'rb') as f:
             ver = forge.version(f.read(13))
-            if ver not in forge.VERSIONS: continue   # another version (Immortals Fenyx Rising's 28) goes on to the readers it had
+            if ver not in forge.VERSIONS and ver != forge.ANVIL_VERSION: continue   # another version goes on to the readers it had
             taken.add(p)
             try:
-                with mmap.whole(f) as d: ents.append((p, r, ver, forge.entries(d, '/' + r)))
+                with mmap.whole(f) as d: ents.append((p, r, ver, (forge.anvil_entries if ver == forge.ANVIL_VERSION else forge.entries)(d, '/' + r)))
             except ValueError as e: out.append((p, r, (JOB, None, str(e))))
     step = sum(s for *_, es in ents for _, s, _ in es) / parts
     for p, r, ver, es in ents:
@@ -42,6 +43,27 @@ def _bnsh(ss, blob, label, out):
         out.append((where, st, ctl, code))
 
 
+def _anvil(ss, d, rel, ents, found):
+    """A range of a version 28 archive: the GPUCODEONLY blobs in its entries → why each entry left out was"""
+    import forge, ssr_gpucode
+    left_out, left = [], 0
+    for off, size, fid in ents:
+        label, got, bad = f'/{rel}#{fid:x}', [], 0
+        try:
+            if size > forge.MAX_ENTRY: raise ValueError(f'{label}: an entry of {size:#x} bytes')
+            for b in forge.anvil_blocks(bytes(d[off:off + size]), ss.oodle, label):
+                if ssr_gpucode.MAGIC not in b: continue
+                g, n = ssr_gpucode.programs(ss, b, label)
+                got += g; bad += n
+        except (ValueError, SystemExit) as e:   # one damaged entry costs that entry, not its range
+            why = str(e).removeprefix('[RED] ')
+            left_out.append(why if why.startswith(label) else f'{label}: {why}'); print(f'[RED] {left_out[-1]}; left out', flush=True)
+            continue
+        found += got; left += bad
+    ssr_gpucode.said(rel, left)
+    return left_out
+
+
 def scan(ss, path, rel, head, args, found, trees):
     import forge
     from romfs import mmap
@@ -49,6 +71,7 @@ def scan(ss, path, rel, head, args, found, trees):
     if ver is None: ss.red(ents)
     left_out = []
     with ss.open(path, 'rb') as f, mmap.whole(f) as d:
+        if ver == forge.ANVIL_VERSION: left_out, ents = _anvil(ss, d, rel, ents, found), ()
         for off, size, name in ents:
             label = f'/{rel}#SCIMITAR:{off:x}:{name}'
             got = []

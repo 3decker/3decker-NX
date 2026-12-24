@@ -1,0 +1,9 @@
+games	0400B6302227E000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	547 762
+es	Prepararlo podía detenerse en «Buscando los shaders» por un dato que solo parecía un shader. El cambio de la 1.7.2 no reconocía este caso; ahora la app comprueba más del dato y lo salta si no puede ser un shader. Falta probarlo con el juego.
+pt	A preparação podia parar em «Procurando os shaders» por um dado que só parecia um shader. A mudança da 1.7.2 não reconhecia este caso; agora o app confere mais do dado e o pula se não pode ser um shader. Falta testar com o jogo.
+en	Preparing it could stop at «Finding the shaders» on data that only looked like a shader. The change in 1.7.2 did not recognise this case; now the app checks more of the data and skips it when it cannot be a shader. Not tried with the game yet.
+source	s2 shader_split.py oodle_first_block_fits, after 6d7ab1b03; test_split_shared.py

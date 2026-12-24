@@ -58,7 +58,8 @@
 #   - YCD (Yacht Club Games, Mina the Hollower): {control length, code length, control section, code area} members of the .pak.yc member tables, paired by the shader.db member, see ycd.py and ycd_shaders   PEANUTS
 #   - TAFS (Crystal Dynamics, Tomb Raider: Definitive Edition): BAAD entries, each a code area and its control section, in the CDRM-compressed type 9 sections of the DRM records
 #       its .tiger sets index (TAFS version 3, DRM version 22), see ssr_tiger.py
-#   - Scimitar .forge archives (Ubisoft, versions 25, 27 and 31; Assassin's Creed: The Rebel Collection's BNSH in LZO1X blocks), see forge.py and ssr_forge.py   3DECKER-NX
+#   - Scimitar .forge archives (Ubisoft, versions 25, 27, 28 and 31; Assassin's Creed: The Rebel Collection's BNSH in LZO1X blocks, Immortals Fenyx Rising's
+#     GPUCODEONLY blobs in Oodle blocks), see forge.py and ssr_forge.py; GPUCODEONLY files (its ShaderDataNVN.bin), see ssr_gpucode.py   3DECKER-NX
 # The readers of a whole file by its magic (archives and containers, most of the list above) are shader_readers.py's, one ssr_<name>.py each: a new one is a file of its own
 # Code area: 0x30 header + (graphics) 0x50 SPH + instructions; header magic 0x12345678 for graphics, 0x12345679 for compute. The control section starts with 0x98761234, +0x704 = code area length,
 #   +0x700 = start of the c1 constant segment within the code area; for compute +0x748 thread group xyz (u32 ×3), +0x754 shared memory bytes (checked one by one against PC reflection on D2R's 22 compute shaders).

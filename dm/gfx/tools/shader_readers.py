@@ -37,12 +37,13 @@ import ssr_noire   # 3DECKER-NX: L.A. Noire
 import ssr_databin   # 3DECKER-NX: NINJA GAIDEN 3: Razor's Edge (Team Ninja)
 import ssr_parc, ssr_parc_main   # 3DECKER-NX: Yakuza Kiwami (RGG Studio)
 import ssr_hbh1   # 3DECKER-NX: Yo-kai Watch 4 (Level-5)
-import ssr_forge   # 3DECKER-NX: Ubisoft's Scimitar .forge archives (Assassin's Creed: The Rebel Collection); before linkdata, as its jobs are an archive's ranges
+import ssr_forge   # 3DECKER-NX: Ubisoft's Scimitar .forge archives (Assassin's Creed: The Rebel Collection, Immortals Fenyx Rising); before linkdata, as its jobs are an archive's ranges
+import ssr_gpucode   # 3DECKER-NX: Ubisoft's GPUCODEONLY archives (Immortals Fenyx Rising)
 import ssr_casc   # 3DECKER-NX: Blizzard's CASC storage (Diablo II: Resurrected); first, as its jobs' first bytes are whatever file the archive starts with
 
 ANY_JOB = '*'
 ORDER = (ssr_casc, ssr_rfx, ssr_vfs3, ssr_arh, ssr_nlg, ssr_idrk, ssr_trinity, ssr_pdat, ssr_zip, ssr_ue_legacy, ssr_ue_io, ssr_frostbite, ssr_pkz, ssr_cra, ssr_d3cpk,
-         ssr_ttdat, ssr_idcl, ssr_cpk, ssr_mvgl, ssr_kpka, ssr_smash_arc, ssr_drp, ssr_bdt, ssr_bl, ssr_tiger, ssr_vc2k, ssr_forge, ssr_rfrm, ssr_linkdata, ssr_bnd2_v2, ssr_bnd2, ssr_p3a, ssr_iga, ssr_rpf6, ssr_pkd, ssr_heaps, ssr_kt, ssr_ue3, ssr_telltale,
+         ssr_ttdat, ssr_idcl, ssr_cpk, ssr_mvgl, ssr_kpka, ssr_smash_arc, ssr_drp, ssr_bdt, ssr_bl, ssr_tiger, ssr_vc2k, ssr_forge, ssr_gpucode, ssr_rfrm, ssr_linkdata, ssr_bnd2_v2, ssr_bnd2, ssr_p3a, ssr_iga, ssr_rpf6, ssr_pkd, ssr_heaps, ssr_kt, ssr_ue3, ssr_telltale,
          ssr_snowdrop, ssr_mtarc, ssr_bea, ssr_gfpak, ssr_vbf, ssr_ycd, ssr_hvp, ssr_eabig, ssr_databin, ssr_fzlc, ssr_rdhs, ssr_nmpl, ssr_ipk, ssr_tgp0, ssr_octane, ssr_renderdragon, ssr_noire, ssr_hbh1, ssr_parc)
 MAIN = (ssr_vc2k_main, ssr_parc_main)
 SINGLE_STAGE = tuple(t for m in MAIN + ORDER for t in getattr(m, 'SINGLE_STAGE', ()))
