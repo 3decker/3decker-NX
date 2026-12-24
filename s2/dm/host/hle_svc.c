@@ -423,6 +423,25 @@ static uint32_t map_arguments(uint64_t dst, uint64_t src, uint64_t size) {
     if (size > UINT64_MAX - src || size > UINT64_MAX - dst) return 0xD401;
     return memory_contains((uintptr_t)g_stack, g_stack_cap, dst, size) ? 0 : 0xDC01;
 }
+// Thread stacks in the stack region when the SDK's random tries find no place (hle_stack_alloc.c)
+int dm_stack_region_matches(uint64_t start, uint64_t end) { return g_stack && start == (uintptr_t)g_stack && end == (uintptr_t)g_stack + g_stack_cap; }
+// The lowest place for [a, a + size) with guard bytes free on both sides, all inside the region: just past its start or past a mapping, so every gap that fits is found. Nothing is
+// reserved: MapMemory refuses a place another thread took in between, and the SDK then asks again
+uint64_t dm_stack_place(uint64_t size, uint64_t align, uint64_t align_offset, uint64_t guard) {
+    size = (size + 0xfff) & ~0xfffull; guard = (guard + 0xfff) & ~0xfffull; if (align < 0x1000) align = 0x1000;
+    if (!g_stack || !size || (align & (align - 1)) || align > g_stack_cap || (align_offset & 0xfff) || align_offset >= align || size > g_stack_cap || guard > g_stack_cap || size + 2 * guard > g_stack_cap) return 0;
+    uint64_t lo = (uintptr_t)g_stack, end = lo + g_stack_cap, best = 0;
+    pthread_mutex_lock(&g_map_lock);
+    for (int i = -1; i < g_nmap; i++) {
+        uint64_t from = i < 0 ? lo : g_map[i].base + g_map[i].size;
+        if (from < lo || from >= end) continue;
+        uint64_t a = ((from + guard - align_offset + align - 1) & ~(align - 1)) + align_offset;
+        if (a > end || end - a < size + guard || (best && a >= best) || map_find(a - guard, size + 2 * guard)) continue;
+        best = a;
+    }
+    pthread_mutex_unlock(&g_map_lock);
+    return best;
+}
 static int map_source_busy(uint64_t addr, uint64_t size) { // g_map_lock held; nonwrapping ranges
     for (int i = 0; i < g_nmap; ++i)
         if (addr < g_map[i].src + g_map[i].size && g_map[i].src < addr + size) return 1;

@@ -21,6 +21,13 @@ The guest address space, heaps, pools, virtual address memory and the allocators
 - **Found on:** [Super Monkey Ball Banana Rumble](../../dm/games/010031F019294000/README.md#memory) (SDK 17.5.8: `MapAliasStack` at `sdk+0x13b23c`, the abort at `+0x13b2b8`).
 - **Check:** `DM_THR=1 DM_SVC=1`: the `MapMemory <stack region address> <- … +<size>` lines are the stacks; their sum and the largest against `mem_stack` (the `guest AS` line gives the stack region's start).
 
+### Switch 2: a thread stack finds no place in the 256 MB stack region
+
+- **Symptom:** a Switch 2 game aborts under `ThreadManager::CreateThread` on some starts and not on others, usually while Unity makes its workers.
+- **Cause:** the same as [Thread stacks placed at random in the stack region](#thread-stacks-placed-at-random-in-the-stack-region). Switch 1 now gives the game the console's 2 GB, but every Switch 2 profile has 256 MB.
+- **Fix:** `s2/dm/host/hle_stack_alloc.c` notes the SDK's allocator of the stack region when it is made. The SDK still picks the place; only when its 512 random tries give up does `dm_stack_place` (`hle_svc.c`) take the first gap wide enough for the stack and its guards, with a `[mem] thread stack of … no place at random` line. Two threads that get the same gap are told apart by `MapMemory`, and the SDK asks again. `test_s2_stack_alloc.py` runs it on the computer. After nxnative's file of the same name (seedds, MIT), which places every stack itself.
+- **Found on:** no Switch 2 game of ours yet; not run on our phone.
+
 ## Heap and application pool
 
 ### Provisional Unreal layout leaves no heap

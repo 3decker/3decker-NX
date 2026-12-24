@@ -95,6 +95,8 @@ How many samples an AAC packet gives when SBR is implicit (dm/host/aac_asc.h, s2
 MIT, under the MIT notice preserved below; the rule is Banana Native's eb08d240
 Symbol lookup by a module's base address (guest_module_sym in loader.c, hle_ro.c, both hosts): nxnative pull request #3023 (https://github.com/seedds/nxnative),
 under the MIT notice preserved below (Copyright (c) 2026 seedds)
+Thread stacks when the stack region is crowded (s2/dm/host/hle_stack_alloc.c, dm_stack_place in s2/dm/host/hle_svc.c): after nxnative's
+dm/host/hle_stack_alloc.c (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Known pipeline lists of four Switch 2 profiles (s2/dm/games/{0400486024DEC000,040074A01BF12000,0400C3F00006E000,0400E88025B1A000}/vk_known.tsv)
 and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 2.0.744 (https://github.com/AlpineBuilds/alpine-releases),
 GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors
