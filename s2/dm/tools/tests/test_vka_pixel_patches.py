@@ -1,6 +1,7 @@
 """vka_spv_quad_swap (dm/gfx/vk_android/vka_spv_bcast.c) and vka_spv_merge_ifs (vka_spvpatch.c), run on small modules before and after by an evaluator of 64 lanes.
 Quad swaps: a helper's scalar shuffle of (lane & 96) | ((lane & 31) ^ p) with p 1, 2 or 3 at every call goes, with another p or an unknown one it stays beside the swaps, another
-mask is left alone. Merged ifs: a run on one condition (also through select / != 0 and two nots) becomes one if with the same results, decorations follow the copies, and an
+mask is left alone; as relative shuffles (x) only constant p go. Last lane: a shuffle from the last active lane of a half (FindUMsb of a ballot) becomes two reads by lane where
+the ballot is of true and leads to the call through merges of selections, with any lanes active. Merged ifs: a run on one condition (also through select / != 0 and two nots) becomes one if with the same results, decorations follow the copies, and an
 atomic or another condition between two ifs ends the run. Built with the host's C compiler; spirv-val is used where it is installed."""
 import shutil
 import struct
@@ -18,7 +19,8 @@ MAIN = r'''
 int main(int c, char **v) {
     FILE *f = fopen(v[2], "rb"); fseek(f, 0, SEEK_END); long n = ftell(f); rewind(f);
     uint32_t *w = malloc(n); if (fread(w, 1, n, f) != (size_t)n) return 2; fclose(f);
-    size_t on = 0; int a = 0, b = 0; char err[256]; uint32_t *o = (v[1][0] == 'q' ? vka_spv_quad_swap : vka_spv_merge_ifs)(w, n / 4, &on, &a, &b, err, sizeof err);
+    size_t on = 0; int a = 0, b = 0; char err[256]; char k = v[1][0]; uint32_t *o = k == 'l' ? vka_spv_last_lane(w, n / 4, &on, &a, err, sizeof err) : k == 'm' ? vka_spv_merge_ifs(w, n / 4, &on, &a, &b, err, sizeof err)
+        : vka_spv_quad_swap(w, n / 4, k == 'x', &on, &a, &b, err, sizeof err);
     if (!o) { fprintf(stderr, "%s", err); return 3; }
     printf("%d %d\n", a, b); f = fopen(v[3], "wb"); fwrite(o, 4, on, f); fclose(f); return 0;
 }
@@ -54,6 +56,22 @@ def swap_module(ps, mask=28):
     return struct.pack(f'<{5 + len(w)}I', 0x07230203, 0x00010300, 0, 200, 0, *w)
 
 
+def last_module(case='same'):
+    """Private result = helper(lane * 7, last active lane of the half, 31); `case`: the ballot in the call's block, before an if ('merge'), of another condition, a wrong mask, a bool shuffle index"""
+    glsl = ins(11, 70, *struct.unpack('<4I', b'GLSL.std.450\0\0\0\0'))
+    w = ins(17, 1) + ins(17, 61) + ins(17, 64) + ins(17, 65) + glsl + head()[6:] + ins(23, 71, 4, 4) + ins(41, 5, 72) + ins(43, 4, 73, 32) + ins(43, 4, 74, 8) + ins(33, 75, 4, 4, 4, 4)
+    w += ins(54, 2, 1, 0, 3) + ins(248, 40) + ins(61, 4, 41, 8) + ins(132, 4, 42, 41, 27) + ins(199, 4, 43, 41, 21) + ins(171, 5, 44, 43, 20)
+    if case == 'cond': w += ins(170, 5, 45, 41, 41)
+    w += ins(339, 71, 46, 23, 45 if case == 'cond' else 72) + ins(81, 4, 47, 46, 0) + ins(81, 4, 48, 46, 1) + ins(199, 4, 49, 41, 73) + ins(171, 5, 50, 49, 20) + ins(169, 4, 51, 50, 48, 47)
+    w += ins(12, 4, 52, 70, 75, 51)
+    if case == 'merge': w += ins(247, 54, 0) + ins(250, 44, 53, 54) + ins(248, 53) + ins(62, 13, 42) + ins(249, 54) + ins(248, 54)
+    if case == 'block': w += ins(249, 54) + ins(248, 54)
+    w += ins(57, 4, 55, 30, 42, 52, 28 if case == 'mask' else 29) + ins(62, 13, 55) + ins(253) + ins(56)
+    w += ins(54, 4, 30, 0, 75) + ins(55, 4, 31) + ins(55, 4, 32) + ins(55, 4, 33) + ins(248, 34) + ins(61, 4, 35, 8) + ins(194, 4, 60, 33, 74) + ins(199, 4, 61, 60, 29) + ins(200, 4, 62, 61)
+    w += ins(199, 4, 63, 35, 61) + ins(199, 4, 64, 32, 62) + ins(199, 4, 65, 64, 33) + ins(197, 4, 66, 65, 63) + ins(199, 4, 67, 35, 28) + ins(197, 4, 68, 67, 66) + ins(345, 4, 69, 23, 31, 68) + ins(254, 69) + ins(56)
+    return struct.pack(f'<{5 + len(w)}I', 0x07230203, 0x00010300, 0, 200, 0, *w)
+
+
 def ifs_module(case='run'):
     """Six ifs in a row on lane & 1: each multiplies or adds a local, a load / store and an add between them; `case` puts something else before the fourth"""
     w = head(ins(71, 72, 42) if case == 'deco' else ()) + ins(54, 2, 1, 0, 3) + ins(248, 40) + ins(59, 10, 41, 7) + ins(59, 10, 42, 7)
@@ -71,11 +89,13 @@ def ifs_module(case='run'):
     return struct.pack(f'<{5 + len(w)}I', 0x07230203, 0x00010300, 0, 200, 0, *w)
 
 
-def run(data):
-    """The Private result of each of 64 lanes: every lane goes alone, a subgroup operation computes its value on the lane it reads"""
+def run(data, active=(1 << 64) - 1):
+    """The Private result of each of 64 lanes: every lane goes alone, a subgroup operation computes its value on the lane it reads, which must be one of the active lanes when its result is used"""
     L = list(walk(data)); K, lab, fn = {}, {}, {}
+    def at(v, x): assert active >> x & 1, x; return v(x)
     for i, (op, a) in enumerate(L):
         if op == 43: K[a[1]] = a[2]
+        if op == 41: K[a[1]] = 1
         if op == 248: lab[a[0]] = i
         if op == 54: fn[a[1]] = i
     def call(f, args, lane, mem):   # args: functions of the lane, as every value
@@ -97,15 +117,22 @@ def run(data):
             elif op == 57:
                 R[a[1]] = call(a[2], [R[x] for x in a[3:]], lane, mem)
             elif op in (59, 225, 247): pass
-            elif op == 345: R[a[1]] = lambda x, v=R[a[3]], k=R[a[4]]: v(k(x))
+            elif op == 345: R[a[1]] = lambda x, v=R[a[3]], k=R[a[4]]: at(v, k(x))
+            elif op == 346: R[a[1]] = lambda x, v=R[a[3]], k=R[a[4]]: v(x ^ k(x))
+            elif op == 339: R[a[1]] = lambda x, c=R[a[3]]: sum(1 << y for y in range(64) if active >> y & 1 and c(y))
+            elif op == 81: R[a[1]] = lambda x, v=R[a[2]], n=a[3]: v(x) >> 32 * n & M
+            elif op == 12: assert a[3] == 75; R[a[1]] = lambda x, v=R[a[4]]: v(x).bit_length() - 1 & M
+            elif op == 4432: R[a[1]] = lambda x, v=R[a[2]], k=R[a[3]]: at(v, k(x))
+            elif op == 200: R[a[1]] = lambda x, v=R[a[2]]: ~v(x) & M
             elif op == 366: R[a[1]] = lambda x, v=R[a[3]], d=K[a[4]] + 1: v(x ^ d)
             elif op == 169: R[a[1]] = lambda x, c=R[a[2]], t=R[a[3]], e=R[a[4]]: t(x) if c(x) else e(x)
             elif op == 168: R[a[1]] = lambda x, c=R[a[2]]: not c(x)
             else:
-                h = {128: lambda p, q: p + q & M, 132: lambda p, q: p * q & M, 170: lambda p, q: p == q, 171: lambda p, q: p != q, 197: lambda p, q: p | q, 198: lambda p, q: p ^ q, 199: lambda p, q: p & q}[op]
+                h = {128: lambda p, q: p + q & M, 132: lambda p, q: p * q & M, 170: lambda p, q: p == q, 171: lambda p, q: p != q, 197: lambda p, q: p | q, 198: lambda p, q: p ^ q, 199: lambda p, q: p & q, 194: lambda p, q: p >> q}[op]
                 R[a[1]] = lambda x, p=R[a[2]], q=R[a[3]], h=h: h(p(x), q(x))
     out = []
     for lane in range(64):
+        if not active >> lane & 1: continue
         mem = {}; call(1, [], lane, mem); out.append(mem[13](lane))
     return out
 
@@ -137,6 +164,19 @@ class PixelPatches(unittest.TestCase):
     def test_other_lanes_keep_the_shuffle(self):
         for ps in ([1, 5], [0, 2], [3, None]):
             n, out = self.patch('q', swap_module(ps)); self.assertEqual(n, (1, 1)); self.assertEqual([op for op, _ in walk(out)].count(345), 1)
+
+    def test_relative_shuffles(self):
+        self.assertEqual(self.patch('x', swap_module([1, 2, 3, 5])), (None, None))
+        n, out = self.patch('x', swap_module([1, 2, 2])); self.assertEqual(n, (1, 0)); ops = [op for op, _ in walk(out)]; self.assertEqual((ops.count(345), ops.count(346), ops.count(366)), (0, 1, 0))
+        self.assertEqual(self.patch('x', swap_module([1, None])), (None, None))
+
+    def test_last_lane(self):
+        for case in ('same', 'merge'):
+            data = last_module(case); n, out = self.patch('l', data); self.assertEqual(n[0], 1); ops = [op for op, _ in walk(out)]; self.assertEqual((ops.count(345), ops.count(4432)), (0, 2))
+            for active in (1, 1 << 63, 0x0000100000000203, 0x00000000ffffffff, 0x7fffffff7fffffff, 0x0123456789abcdef): self.assertEqual(run(data, active), run(out, active))
+
+    def test_last_lane_is_left(self):
+        for case in ('cond', 'mask', 'block'): self.assertEqual(self.patch('l', last_module(case)), (None, None), case)
 
     def test_other_mask_is_left(self): self.assertEqual(self.patch('q', swap_module([1], mask=29)), (None, None))
 

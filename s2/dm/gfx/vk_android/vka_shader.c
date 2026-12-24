@@ -118,15 +118,26 @@ static void half_bcast(uint64_t key, int run, int lib_stage, uint32_t **w, size_
     static _Atomic int c; if (atomic_fetch_add(&c, 1) < 8) VLOGQ(shader, "shader %016llx: %d half-subgroup shuffles as broadcasts (DM_VK_HALF_BCAST)", (unsigned long long)key, n);
     free(*w); *w = o; *nb = on * 4;
 }
-// DM_VK_QUAD_SWAP (restart; default 0: on an Adreno 750 with Turnip it drew PRAGMATA's character and title almost black): the neighbour reads of guest derivatives (a shuffle of lane ^ 1, 2 or 3, a loop of rotates in
-// ir3) as quad swaps, one instruction each (vka_spv_quad_swap). DM_VK_MERGE_IFS (restart; default 0): pixel shaders' runs of ifs on one condition, one for each predicated guest
-// instruction, made one if, so the work under a false predicate is skipped and not computed and thrown away (vka_spv_merge_ifs)
+// DM_VK_QUAD_SWAP (restart; default 0): the neighbour reads of guest derivatives (a shuffle of lane ^ 1, 2 or 3, a loop of rotates in ir3) in pixel shaders: 1 = as quad swaps, one
+// instruction each; on an Adreno 750 with Turnip that drew PRAGMATA's character and title almost black, the cause not known. 2 = as relative shuffles (OpGroupNonUniformShuffleXor),
+// one instruction too but no quad operation (vka_spv_quad_swap; not run on a phone). DM_VK_LAST_LANE (restart; default 0): shuffles from the last active lane of a half as reads by lane
+// (vka_spv_last_lane; PRAGMATA's pixel shaders on Turnip, at 64 lanes, with VK_EXT_shader_subgroup_ballot; not run on a phone). DM_VK_MERGE_IFS (restart; default 0): pixel shaders'
+// runs of ifs on one condition, one for each predicated guest instruction, made one if, so the work under a false predicate is skipped and not computed and thrown away (vka_spv_merge_ifs)
 static void quad_swap(uint64_t key, int run, uint32_t **w, size_t *nb) {
-    static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_QUAD_SWAP", 0) && (V.subgroup_ops & VK_SUBGROUP_FEATURE_QUAD_BIT);
+    static int on = -1; if (on < 0) { on = VKA_ENV("DM_VK_QUAD_SWAP", 0); if (!(V.subgroup_ops & (on == 2 ? VK_SUBGROUP_FEATURE_SHUFFLE_BIT : VK_SUBGROUP_FEATURE_QUAD_BIT))) on = 0; }
     if (!on || run != DMSH_VK_STAGE_FS) return;
-    size_t n = 0; int sites = 0, kept = 0; char e[256] = ""; uint32_t *o = vka_spv_quad_swap(*w, *nb / 4, &n, &sites, &kept, e, sizeof e);
-    static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: neighbour shuffles not made quad swaps: %s", (unsigned long long)key, e); return; }
-    if (atomic_fetch_add(&c, 1) < 4) VLOG("pixel shader %016llx: %d neighbour shuffle%s as quad swaps%s (DM_VK_QUAD_SWAP=1; wrong picture on Turnip)", (unsigned long long)key, sites, sites == 1 ? "" : "s", kept ? ", the shuffle kept for other lanes" : "");
+    size_t n = 0; int sites = 0, kept = 0; char e[256] = ""; uint32_t *o = vka_spv_quad_swap(*w, *nb / 4, on == 2, &n, &sites, &kept, e, sizeof e);
+    static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: neighbour shuffles not rewritten: %s", (unsigned long long)key, e); return; }
+    if (atomic_fetch_add(&c, 1) < 4) VLOG("pixel shader %016llx: %d neighbour shuffle%s as %s%s (DM_VK_QUAD_SWAP=%d)", (unsigned long long)key, sites, sites == 1 ? "" : "s",
+                                          on == 2 ? "relative shuffles" : "quad swaps", kept ? ", the shuffle kept for other lanes" : "", on);
+    free(*w); *w = o; *nb = n * 4;
+}
+static void last_lane(uint64_t key, int run, uint32_t **w, size_t *nb) {
+    static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_LAST_LANE", 0) && PIXEL_SHUFFLES && V.read_lane;
+    if (!on || run != DMSH_VK_STAGE_FS || !runs_64(run)) return;
+    size_t n = 0; int sites = 0; char e[256] = ""; uint32_t *o = vka_spv_last_lane(*w, *nb / 4, &n, &sites, e, sizeof e);
+    static _Atomic int c; if (!o) { if (e[0] && atomic_fetch_add(&c, 1) < 8) VRED("pixel shader %016llx: last-lane shuffles not rewritten: %s", (unsigned long long)key, e); return; }
+    if (atomic_fetch_add(&c, 1) < 4) VLOG("pixel shader %016llx: %d last-lane shuffle%s as reads by lane (DM_VK_LAST_LANE)", (unsigned long long)key, sites, sites == 1 ? "" : "s");
     free(*w); *w = o; *nb = n * 4;
 }
 static void merge_ifs(uint64_t key, int stage, uint32_t **w, size_t *nb) {
@@ -569,7 +580,7 @@ static void single_lane(uint64_t key, int stage, uint32_t **w, size_t *nb) {
 // (single_lane), else half-subgroup shuffles as broadcasts where run has exactly 64 lanes (half_bcast; DM_VK_HALF_BCAST picks by the library stage, lib_stage)
 static void sub_words(uint64_t key, int run, int lib_stage, uint32_t **w, size_t *nb) {
     if (runs_one_lane(key, run)) single_lane(key, run, w, nb);
-    else { half_bcast(key, run, lib_stage, w, nb); quad_swap(key, run, w, nb); }
+    else { half_bcast(key, run, lib_stage, w, nb); quad_swap(key, run, w, nb); last_lane(key, run, w, nb); }
 }
 // A geometry shader that may emit nothing for a primitive emits a degenerate one instead (vka_spv_gs_fill: Qualcomm's driver stops the GPU when the binning and rendering
 // passes of Adreno's tiled rendering disagree on what such a shader emitted). DM_VK_GS_FILL: 1 on Qualcomm's driver, 0 elsewhere (Turnip untested); 0 / 1 to choose. Logged

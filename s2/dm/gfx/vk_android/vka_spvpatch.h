@@ -82,6 +82,9 @@ uint32_t *vka_spv_loop_guard(const uint32_t *w, size_t nw, uint32_t limit, uint3
 // Runs of ifs on one condition, each with one block under it and only arithmetic and locals between them, made one if each (vka_spvpatch.c vka_spv_merge_ifs, DM_VK_MERGE_IFS): the
 // same results with the work under a false condition skipped. A malloc'd copy (*out_nw words; *ifs the plain ifs, *merged those gone); NULL with err empty: nothing to do
 uint32_t *vka_spv_merge_ifs(const uint32_t *w, size_t nw, size_t *out_nw, int *ifs, int *merged, char *err, size_t errn);
-// Scalar shuffles of lane ^ 1, ^ 2 and ^ 3 (the translator's neighbour reads of guest derivatives) as quad swaps (vka_spv_bcast.c vka_spv_quad_swap, DM_VK_QUAD_SWAP). A malloc'd copy
+// Scalar shuffles of lane ^ 1, ^ 2 and ^ 3 (the translator's neighbour reads of guest derivatives) as quad swaps, or with xor as relative shuffles (vka_spv_bcast.c vka_spv_quad_swap, DM_VK_QUAD_SWAP). A malloc'd copy
 // (*out_nw words, *sites the shuffles rewritten, *kept those that also stay for other values); NULL with err empty: none; NULL with the reason in err
-uint32_t *vka_spv_quad_swap(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, int *kept, char *err, size_t errn);
+uint32_t *vka_spv_quad_swap(const uint32_t *w, size_t nw, int xor, size_t *out_nw, int *sites, int *kept, char *err, size_t errn);
+// Shuffles from the last active lane of each 32-lane half as two reads by lane (vka_spv_bcast.c vka_spv_last_lane, DM_VK_LAST_LANE), for exactly 64 lanes and
+// VK_EXT_shader_subgroup_ballot. A malloc'd copy (*out_nw words, *sites the shuffles rewritten); NULL with err empty: none; NULL with the reason in err
+uint32_t *vka_spv_last_lane(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn);
