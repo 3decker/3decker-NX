@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	controles
+status	en prueba
+tier	todas
+reports	-
+es	GameCube: la app configura sola los botones del mando conectado la primera vez que abres un juego. Si ya los asignaste tú, no los toca.
+pt	GameCube: o app configura sozinho os botões do controle conectado na primeira vez que você abre um jogo. Se você já os definiu, ele não mexe.
+en	GameCube: the app sets up the buttons of a connected controller by itself the first time you open a game. If you already set them, it leaves them alone.
+source	GcPads, GcPadMap

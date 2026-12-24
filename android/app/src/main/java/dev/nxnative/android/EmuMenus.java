@@ -53,6 +53,7 @@ final class EmuMenus {
                     try { h.check(decor); } catch (RuntimeException | ReflectiveOperationException | LinkageError e) { android.util.Log.w("EmuMenus", "menu entry: " + e); }
                 });
             }
+            @Override public void onActivityPreCreated(Activity a, Bundle b) { if (a.getClass().getName().equals(DOLPHIN)) GcPads.beforeGame(a); }   // Dolphin reads its controllers as the game starts
             @Override public void onActivityCreated(Activity a, Bundle b) {}
             @Override public void onActivityStarted(Activity a) {}
             @Override public void onActivityPaused(Activity a) {}

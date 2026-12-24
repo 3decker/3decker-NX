@@ -29,6 +29,9 @@ class Usability(unittest.TestCase):
     def test_driver_for_another_gpu(self):
         self.run_jvm('DriverGpuJvmTest', 'DriverGpu', '../../peanuts/ui/DriverMatch')
 
+    def test_gamecube_controller_buttons(self):
+        self.run_jvm('GcPadMapJvmTest', 'GcPadMap')
+
     def test_which_apk(self):
         self.run_jvm('ApkFitJvmTest', 'ApkFit')
 
