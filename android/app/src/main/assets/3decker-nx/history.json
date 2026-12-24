@@ -3340,6 +3340,23 @@
    ]
   },
   {
+   "id": "1.8.0-disgaea-4-sonido",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Disgaea 4 Complete+ ya no debería cerrarse al empezar el sonido. No se ha probado en un teléfono.",
+    "pt": "Disgaea 4 Complete+ não deve mais fechar quando o som começa. Não foi testado em um celular.",
+    "en": "Disgaea 4 Complete+ should no longer close when the sound starts. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-compartir-la-app",
    "version": "1.8.0",
    "date": "-",
