@@ -1,6 +1,8 @@
 """The save code of a host (hle_fs.c with plat_android.c's journal) cut out of its sources and built for this computer, with the SDK, logs and locks around it stood in. Shared by
 test_save_root.py of dm and s2."""
 import subprocess
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -30,13 +32,27 @@ HEAD = r'''
 #include <stdatomic.h>
 // Each call that changes the disk is counted: STOP_AT=<n> ends the process before the n-th, as a kill there would; fail_unlink names a file that cannot be deleted
 static long steps, stop_at = -1; static const char *fail_unlink;
+// full_at / full_n: from that change on, so many calls that write or make something answer ENOSPC. bad_name: what is made under a path holding it answers bad_e (bad_how: 'o' the
+// open, 't' the file's size, 'a' its guest name). lie_unlink: a file whose delete answers yes and does nothing. skip_name: a name left out of the next skip_n listings
+static long full_at = -1, full_n = 1L << 40; static const char *bad_name, *lie_unlink, *skip_name; static int bad_e, bad_how = 'o', skip_n;
+static int full(void) { if (full_at >= 0 && steps >= full_at && steps < full_at + full_n) { errno = ENOSPC; return 1; } return 0; }
+static int bad(const char *p, int how) { if (bad_name && bad_how == how && strstr(p, bad_name)) { errno = bad_e; return 1; } return 0; }
+static char t_opened[1200]; static const char *bad_stat;   // bad_stat: a path under it cannot be looked up (EIO) once the journal has begun
+static int t_lstat(const char *p, struct stat *st) { if (bad_stat && strstr(p, bad_stat) && strstr(t_opened, ".pend")) { errno = EIO; return -1; } return lstat(p, st); }
 static void step(void) { if (++steps == stop_at) _exit(77); }
 static int t_rename(const char *a, const char *b) { step(); return rename(a, b); }
-static int t_unlink(const char *a) { step(); if (fail_unlink && strstr(a, fail_unlink)) { errno = EIO; return -1; } return unlink(a); }
+static int t_unlink(const char *a) { step(); if (fail_unlink && strstr(a, fail_unlink)) { errno = EIO; return -1; } if (lie_unlink && strstr(a, lie_unlink)) return 0; return unlink(a); }
 static int t_rmdir(const char *a) { step(); return rmdir(a); }
-static int t_mkdir(const char *a, int m) { step(); (void)m; return mkdir(a, m); }
+static int t_mkdir(const char *a, int m) { step(); (void)m; return full() || bad(a, 'o') ? -1 : mkdir(a, m); }
 static int t_remove(const char *a) { struct stat st; step(); return !lstat(a, &st) && S_ISDIR(st.st_mode) ? rmdir(a) : unlink(a); }
-static ssize_t t_write(int fd, const void *b, size_t n) { step(); return write(fd, b, n); }
+static ssize_t t_write(int fd, const void *b, size_t n) { step(); return full() ? -1 : write(fd, b, n); }
+static int t_open(const char *p, int f, ...) {
+    if (f & O_CREAT) { step(); if (full()) return -1; snprintf(t_opened, sizeof t_opened, "%s", p); }
+    if ((f & (O_CREAT | O_WRONLY | O_RDWR)) && bad(p, f & O_CREAT ? 'o' : 'w')) return -1;
+    return open(p, f, 0644);
+}
+static int t_ftruncate(int fd, off_t n) { return bad(t_opened, 't') ? -1 : ftruncate(fd, n); }
+static struct dirent *t_readdir(DIR *d) { struct dirent *e = readdir(d); if (e && skip_name && skip_n > 0 && !strcmp(e->d_name, skip_name)) { skip_n--; e = readdir(d); } return e; }
 #undef rename
 #undef mkdir
 #define rename t_rename
@@ -45,6 +61,12 @@ static ssize_t t_write(int fd, const void *b, size_t n) { step(); return write(f
 #define mkdir t_mkdir
 #define remove t_remove
 #define write t_write
+#undef open
+#define open t_open
+#define ftruncate t_ftruncate
+#define readdir t_readdir
+#undef lstat
+#define lstat t_lstat
 typedef uint32_t Result;
 typedef struct romfs_img romfs_img;
 static struct { int fs; } g_flag;
@@ -74,7 +96,9 @@ static romfs_img *img_open(const char *p) { (void)p; return NULL; }
 static void romfs_image_close(romfs_img *m) { (void)m; }
 static int img_slot_alloc(romfs_img *m) { (void)m; return -1; }
 static int img_path(const char *p, int *mi, int64_t *k) { (void)p; (void)mi; (void)k; return 0; }
-static int dm_account_users(void) { return 1; }
+static int users = 1; static int dm_account_users(void) { return users; }
+static void img_slot_detach(int s) { (void)s; }
+static void *guest_sym(const char *n) { (void)n; return NULL; }
 static const char *envdir(const char *var, const char *rel, char *buf, size_t n) { (void)rel; (void)buf; (void)n; return getenv(var); }
 int plat_rename_swap(const char *a, const char *b);
 void plat_swap_recover(const char *b);
@@ -83,7 +107,7 @@ int plat_clone_changed(const char *from, const char *base, const char *to);
 int plat_update_tree(const char *from, const char *to);
 static ssize_t plat_getxattr(const char *p, const char *k, void *b, size_t n) { return lgetxattr(p, k, b, n); }
 static int plat_setxattr(const char *p, const char *k, const void *b, size_t n) { return lsetxattr(p, k, b, n, 0); }
-static int plat_removexattr(const char *p, const char *k) { return lremovexattr(p, k); }
+static int plat_removexattr(const char *p, const char *k) { return bad(p, 'a') ? -1 : lremovexattr(p, k); }
 '''
 
 MAIN = r'''
@@ -98,7 +122,9 @@ static int is(const char *rel, const char *want) {   // the committed file rel h
 static Result put(const char *path, const char *text) {   // the game's write: CreateFile, then its bytes in the file the mount gives
     char hp[1024]; Result r = h_fs_CreateFile(path, 0); if (r && r != RES_PATH_EXISTS) return r;
     { PATH_LOCK(); if (!host_path_ex(path, hp, sizeof hp, NULL, 0)) return RES_FAIL; }
-    step(); FILE *f = fopen(hp, "wb"); if (!f) return RES_FAIL; fputs(text, f); fclose(f); return RES_OK;
+    int fd = -1, txn = in_txn_dir(hp); if ((r = open_file(&fd, path, MODE_WRITE))) return r;
+    r = ftruncate(fd, 0) || write(fd, text, strlen(text)) != (ssize_t)strlen(text); if (r) save_poison_txn(txn, errno);   // as h_fs_SetFileSize and h_fs_WriteFile do
+    close(fd); return r ? RES_FAIL : RES_OK;
 }
 static int has(const char *path) { char hp[1024]; PATH_LOCK(); return host_path_ex(path, hp, sizeof hp, NULL, 0); }
 static Result mount_save(void) { return mount_ex("save", S, 0, 1, 0); }
@@ -155,17 +181,93 @@ static void all(const char *tmp) {
     CHECK(put("cache:/y", "y") == RES_OK, "and takes files after that");
     restart(); h_fs_DeleteCache(3); cache_dir(3, c, sizeof c); CHECK(lstat(c, &st) != 0, "one that is not mounted goes with its folder");
 }
-int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT]
+#define N(a) ((int)(sizeof(a) / sizeof *(a)))
+static void clean(void) { bad_stat = bad_name = lie_unlink = fail_unlink = skip_name = NULL; bad_how = 'o'; skip_n = 0; }
+// A Commit that must be refused: the save committed last is whole, the player is told, and saving goes on
+static void refused(const char *what) {
+    int n = notices; clean();
+    CHECK(h_fs_Commit("save") != RES_OK && notices == n + 1 && old_whole(), what);
+    CHECK(has("save:/a") && has("save:/d/b") && has("save:/z"), "the game reads the old save again");
+    CHECK(put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && is("n", "new n") && is("z", "old z"), "and the next change is committed");
+    CHECK(h_fs_DeleteFile("save:/n") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "and undone");
+}
+static void remount(void) { h_fs_Unmount("save"); CHECK(mount_save() == RES_OK && !g_mnt[0].ro, "unmounted and mounted again"); }
+static void failures(void) {
+    static const int storage[] = {ENOSPC, EIO, EMFILE, ENFILE, ENOMEM, EROFS}, name[] = {EINVAL, ENAMETOOLONG, EILSEQ, ENOTSUP, EPERM, EACCES};
+    make_old(); CHECK(old_whole(), "a save");
+    // the root deleted, the file or folder that follows cannot be made, and the game commits without looking
+    for (int k = 0; k < N(storage); k++) for (const char *how = "otawm"; *how; how++) {
+        CHECK(h_fs_DeleteDirRec("save:/") == RES_OK, "all deleted");
+        if (*how == 'w') h_fs_CreateFile("save:/a", 0);   // made, but it cannot be opened to write
+        bad_name = "/a"; bad_e = storage[k]; bad_how = *how == 'm' ? 'o' : *how;
+        CHECK((*how == 'm' ? h_fs_CreateDirectory("save:/a") : put("save:/a", "new")) != RES_OK, "the game is told");
+        refused("a file that the storage failed to make: the Commit is refused");
+    }
+    bad_name = ".work"; bad_e = EACCES; CHECK(h_fs_DeleteDirRec("save:/") == RES_OK && h_fs_CreateFile("save:/a", 4) != RES_OK, "a folder that takes no file at all any more");
+    refused("is a failure of the storage too");
+    // a name the filesystem refuses: the game is told, and everything else it saves is committed, at once and every time
+    for (int k = 0; k < N(name); k++) for (int m = 0; m < 2; m++) {
+        bad_name = "/bad"; bad_e = name[k]; int n = notices;
+        CHECK((m ? h_fs_CreateDirectory("save:/bad") : h_fs_CreateFile("save:/bad", 4)) != RES_OK, "a refused name");
+        CHECK(put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && notices == n && is("n", "new n") && is("a", "old") && is(".dm-probe", NULL), "does not stop the save");
+        CHECK(h_fs_DeleteFile("save:/n") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "again and again");
+    }
+    clean();
+    // answers that are part of normal play
+    CHECK(h_fs_CreateFile("save:/a", 4) == RES_PATH_EXISTS && h_fs_CreateDirectory("save:/d") == RES_PATH_EXISTS && h_fs_CreateFile("save:/no/x", 4) == RES_PATH_NOT_FOUND
+          && h_fs_DeleteDirRec("save:/no") == RES_PATH_NOT_FOUND && h_fs_DeleteDirRec("save:/a") != RES_OK && h_fs_DeleteDir("save:/d") == RES_DIR_NOT_EMPTY && h_fs_DeleteFile("save:/no") == RES_PATH_NOT_FOUND, "probes");
+    CHECK(put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && is("n", "new n"), "do not taint the save");
+    h_fs_DeleteFile("save:/n"); h_fs_Commit("save"); CHECK(old_whole(), "back");
+    // the root deleted and not committed, then Unmount
+    for (int k = 0; k < 4; k++) {
+        if (k == 3) CHECK(mount_ex("alias", S, 0, 1, 0) == RES_OK, "a second name of the save");
+        if (k == 2) { fail_unlink = "/z"; h_fs_DeleteDirRec("save:/"); clean(); } else CHECK((k & 1 ? h_fs_CleanDirRec : h_fs_DeleteDirRec)("save:/") == RES_OK, "all deleted");
+        if (k == 3) { h_fs_Unmount("save"); CHECK(!has("alias:/a"), "still so under the other name"); h_fs_Unmount("alias"); CHECK(mount_save() == RES_OK, "mounted again"); } else remount();
+        CHECK(has("save:/a") && has("save:/d/b") && has("save:/z"), "the next mount starts from the committed save");
+        CHECK(put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && is("a", "old") && is("d/b", "old b") && is("z", "old z") && is("n", "new n"), "and a small write does not publish an emptied one");
+        CHECK(h_fs_DeleteFile("save:/n") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "undone");
+    }
+    // every other Unmount keeps what was not committed, as it did (one user)
+    CHECK(put("save:/n", "new n") == RES_OK && h_fs_DeleteDirRec("save:/d") == RES_OK, "changes"); remount();
+    CHECK(has("save:/n") && !has("save:/d") && h_fs_Commit("save") == RES_OK && is("n", "new n") && is("d/b", NULL), "are kept over an Unmount and committed after it");
+    CHECK(h_fs_DeleteDirRec("save:/") == RES_OK && put("save:/a", "x") == RES_OK && h_fs_Commit("save") == RES_OK && put("save:/n", "new n") == RES_OK, "a commit after the delete"); remount();
+    CHECK(has("save:/n") && h_fs_Commit("save") == RES_OK && is("a", "x") && is("n", "new n") && is("z", NULL), "ends it: later changes are kept again");
+    h_fs_DeleteDirRec("save:/"); h_fs_Commit("save"); CHECK(none() && h_fs_DeleteDirRec("save:/") == RES_OK && put("save:/a", "first") == RES_OK, "an empty root 'deleted'"); remount();
+    CHECK(has("save:/a") && h_fs_Commit("save") == RES_OK && is("a", "first"), "changes nothing either");
+    users = 2; put("save:/a", "lost"); remount(); CHECK(h_fs_Commit("save") == RES_OK && is("a", "first"), "with two users an Unmount drops what was not committed"); users = 1;
+    restart(); { char p[1100]; host(p, sizeof p, "a"); rm_tree(S); } make_old(); CHECK(old_whole(), "a save again");
+    // a folder below the root deleted in part; and one whose delete changed nothing
+    CHECK(put("save:/d/c", "old c") == RES_OK && h_fs_Commit("save") == RES_OK, "two files in a folder");
+    for (int k = 0; k < 4; k++) {
+        fail_unlink = k & 1 ? "/c" : "/b"; Result r = (k / 2 ? h_fs_CleanDirRec : h_fs_DeleteDirRec)("save:/d"); int b = has("save:/d/b"), c = has("save:/d/c"); clean();
+        CHECK(r != RES_OK, "a delete that fails"); int n = notices; r = h_fs_Commit("save");
+        CHECK(b && c ? r == RES_OK && notices == n : r != RES_OK && notices == n + 1, "refused when it deleted something, and only then");
+        CHECK(is("d/b", "old b") && is("d/c", "old c") && is("a", "old"), "never half a folder in the committed save");
+        CHECK(h_fs_Commit("save") == RES_OK, "and saving goes on");
+    }
+    CHECK(h_fs_DeleteFile("save:/d/c") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "back");
+    // a listing that leaves a name out, and a delete that did nothing
+    skip_name = "z"; skip_n = 1; CHECK(h_fs_DeleteDirRec("save:/") == RES_OK && !has("save:/z"), "the root is listed again"); clean();
+    CHECK(put("save:/a", "new") == RES_OK && put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && new_whole(), "and nothing of the old save is left in the new one");
+    h_fs_DeleteDirRec("save:/"); make_old(); CHECK(old_whole(), "back");
+    // a new file that cannot be looked up in the middle of a commit is not a missing one: the commit fails, and the next start finishes it
+    CHECK(put("save:/a", "new") == RES_OK, "a change"); bad_stat = ".new/a"; CHECK(h_fs_Commit("save") != RES_OK, "a commit that cannot read its new file fails"); clean(); restart(); mount_save();
+    CHECK((is("a", "old") || is("a", "new")) && is("d/b", "old b") && is("z", "old z"), "and loses neither version"); put("save:/a", "old"); h_fs_Commit("save"); CHECK(old_whole(), "back");
+    lie_unlink = "/z"; CHECK(h_fs_DeleteDirRec("save:/") != RES_OK, "what is still there is a failure"); refused("and the Commit after it is refused");
+}
+int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [FULL_N]]]
     snprintf(S, sizeof S, "%s", argv[2]); for (char *p = S; *p; p++) if (*p == '\\') *p = '/';
     if (!strcmp(argv[1], "all")) { char t[1000]; snprintf(t, sizeof t, "%s.temp", S); all(t); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
+    if (!strcmp(argv[1], "failures")) { failures(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
     if (!strcmp(argv[1], "make")) { make_old(); return !old_whole(); }
     if (!strcmp(argv[1], "afresh") || !strcmp(argv[1], "erase")) {   // the game's start after a mount: deletes all and writes on, stopped before one change to the disk
-        mount_save(); steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1;
+        mount_save(); steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; if (argc > 4) full_at = atol(argv[4]); if (argc > 5) full_n = atol(argv[5]);
         if (argv[1][0] == 'a') afresh(); else { h_fs_DeleteDirRec("save:/"); h_fs_Commit("save"); }
         return 0;
     }
     if (!strcmp(argv[1], "look")) {   // the next start: 10 the old save, 11 the new one, 12 none, 13 a mix
-        if (mount_save() || g_mnt[0].ro) return 14;
+        steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; if (mount_save() || g_mnt[0].ro) return 14;   // STOP_AT: this start is stopped too, in its recovery
+        stop_at = -1;
         int r = old_whole() ? 10 : new_whole() ? 11 : none() ? 12 : 13;
         if (put("save:/a", "after") || h_fs_Commit("save") || !is("a", "after")) return 15;   // and saving goes on
         return r;
@@ -202,6 +304,11 @@ def source(host):
               between(fs, 'static Result commit_mount_locked(' if s1 else 'enum { COMMIT_ERR_NONE', '// A mount list is atomic only'),
               between(fs, '// ---------- Path operations', '// file data cache (a global'),
               between(fs, 'HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc"', 'HLE_FORCE("_ZN2nn2fs12GetEntryTypeE')]
+    opened = between(fs, '    int w = mode &' if s1 else '    const int w = mode &', '    struct stat st; fstat(fd, &st);')   # OpenFile past its image mounts
+    parts.append('static int sd_copy_up(const char *p, char *o, size_t n) { (void)p; (void)o; (void)n; return 0; }\n'
+                 'static Result open_file(int *out, const char *path, int mode) {\n' + opened + '    *out = fd; return RES_OK;\n}\n')
+    if not s1: parts.append(between(fs, 'static int host_mounted(', 'HLE_FORCE('))
+    parts.append(between(fs, '// 3DECKER-NX: with one user an Unmount leaves', '// ---------- Files'))
     return HEAD + '\n' + '\n'.join(parts) + '\n' + plat + MAIN
 
 
@@ -210,3 +317,65 @@ def build(host, d):
     r = subprocess.run(['cc', '-std=gnu11', '-w', '-O1', '-I', str(HERE), '-o', str(d / 'save'), str(d / 'save.c'), '-lpthread'], capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode: raise AssertionError(r.stderr[-6000:])
     return str(d / 'save')
+
+
+OLD, NEW, NONE = 10, 11, 12   # what the next start finds; 13 is a mix, 14 a save it cannot write, 15 a save that cannot be written again
+
+
+class SaveRootTests:
+    """The tests of one host: HOST is its folder (test_save_root.py of dm and s2)"""
+    HOST = None
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(); cls.d = Path(cls.tmp.name); cls.exe = build(cls.HOST, cls.d)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def run_(self, *a):
+        return subprocess.run([self.exe, *map(str, a)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+
+    def test_deleted_written_committed_and_mounted_again(self):
+        r = self.run_('all', self.d / 'all'); self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_failures_never_reach_the_committed_save_and_normal_play_is_not_refused(self):
+        r = self.run_('failures', self.d / 'failures'); self.assertEqual(r.returncode, 0, r.stderr)
+
+    def fresh(self, *name):
+        s = self.d / '_'.join(map(str, name)) / 'save'; s.parent.mkdir(); self.assertEqual(self.run_('make', s).returncode, 0)
+        return s
+
+    def each(self, f, cases):
+        with ThreadPoolExecutor(8) as p: return list(p.map(lambda c: f(*c), cases))
+
+    def test_a_stop_anywhere_leaves_the_old_save_or_the_new_one(self):
+        def one(what, n):
+            s = self.fresh(what, n); stopped = self.run_(what, s, n).returncode == 77
+            return stopped, self.run_('look', s).returncode
+        for what, last in (('afresh', NEW), ('erase', NONE)):
+            with self.subTest(what):
+                found = self.each(one, [(what, n) for n in range(1, 60)]); seen = [x for stopped, x in found if stopped]
+                self.assertTrue(found[0][0] and not found[-1][0], 'the stops cover the whole run')
+                self.assertEqual(found[-1][1], last)
+                self.assertEqual(set(seen), {OLD, last}, seen)
+                self.assertEqual(seen, sorted(seen), 'once new, never old again')
+
+    def test_a_second_stop_in_the_recovery(self):
+        def one(what, n, m):
+            s = self.fresh(what, 'then', n, m); self.run_(what, s, n)
+            return (n, m), self.run_('look', s, m).returncode == 77, self.run_('look', s).returncode
+        for what, last in (('afresh', NEW), ('erase', NONE)):
+            with self.subTest(what):
+                found = [x for x in self.each(one, [(what, n, m) for n in range(3, 40, 3) for m in range(1, 20, 2)]) if x[1]]
+                self.assertTrue(found); self.assertEqual([x for x in found if x[2] not in (OLD, last)], [])
+
+    def test_a_full_storage_leaves_the_old_save_or_the_new_one(self):
+        def one(what, n, k):   # from the n-th change on, k calls find it full (the last case: all of them); the game does not look and commits
+            s = self.fresh(what, 'full', n, k); self.run_(what, s, -1, n, k)
+            return (n, k), self.run_('look', s).returncode
+        for what, last in (('afresh', NEW), ('erase', NONE)):
+            with self.subTest(what):
+                found = self.each(one, [(what, n, k) for n in range(1, 40) for k in (1, 2, 1 << 30)])
+                self.assertEqual([x for x in found if x[1] not in (OLD, last)], []); self.assertEqual({x[1] for x in found}, {OLD, last})

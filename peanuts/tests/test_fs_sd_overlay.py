@@ -79,6 +79,8 @@ static int host_path(const char *p, char *out, size_t n, int *ro) { return host_
 #define err_res(op, p) -1
 #define HP_EX(path, create) PATH_LOCK(); char hp[1024]; int ro = 0; if (!host_path_ex(path, hp, sizeof hp, &ro, create)) return err_res("path", path)
 #define HP(path) HP_EX(path, 0)
+#define save_change_failed(hp) ((void)(hp))   // the SD card is no save
+#define HP_NEW(path) HP_EX(path, 1)
 #define RW() if (ro) return -1
 static int open_file(const char *path, int mode) {
 #include "open.c"

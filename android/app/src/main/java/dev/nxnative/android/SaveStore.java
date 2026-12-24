@@ -487,6 +487,7 @@ public final class SaveStore {
                     pairs.put(target, a);
                     String d = src.manifest.sub(e.getKey()).diff(scan(a));
                     if (d != null) throw new IOException("the copy beside the save does not match the backup (" + d + "): the save was not changed");
+                    markComplete(a);
                     if (!target.isDirectory() && !target.mkdirs()) throw new IOException("cannot create " + target);
                     r.parts.add(e.getKey());
                 }
@@ -525,8 +526,15 @@ public final class SaveStore {
         return setFile(save).exists();
     }
 
+    /**
+     * The staged copy a of a backup without a file gets an empty .dm-keep (what a delta copy keeps: nothing), as plat_rename_swap does: recovery takes a copy that holds no file for
+     * one whose stage 2 was done, so a stop in stage 1 would leave the old save in part
+     */
+    private static void markComplete(File a) throws IOException { if (!hasFiles(a)) writeSynced(new File(a, ".dm-keep"), new byte[0]); }
+
     /** b gets a's content: a must be complete. a is removed afterwards. The caller holds the save's lock */
     static void swap(File a, File b) throws IOException {
+        markComplete(a);
         writeSynced(marker(b, 1), a.getAbsolutePath().getBytes(StandardCharsets.UTF_8));   // from here on the swap is rolled forward, also after a crash
         dirSync(marker(b, 1));   // PEANUTS: the marker's directory entry on the storage before stage 1 deletes anything
         apply(a, b, true);
@@ -730,7 +738,7 @@ public final class SaveStore {
             if (Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) { did |= settleAsideIn(f); continue; }
             if (!n.startsWith(ASIDE) || n.length() == ASIDE.length() || !Files.isRegularFile(f.toPath(), LinkOption.NOFOLLOW_LINKS)) continue;
             File to = new File(d, n.substring(ASIDE.length()));
-            if (!Files.exists(to.toPath(), LinkOption.NOFOLLOW_LINKS)) did |= f.renameTo(to);
+            if (Files.notExists(to.toPath(), LinkOption.NOFOLLOW_LINKS)) did |= f.renameTo(to);   // not "not seen": a file that cannot be read is there, and the old one would replace it
             else if (Files.isRegularFile(to.toPath(), LinkOption.NOFOLLOW_LINKS)) did |= f.delete();
         }
         return did;

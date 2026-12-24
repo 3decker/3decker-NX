@@ -472,6 +472,8 @@ int plat_clone_tree(const char *from, const char *to) {
 }
 static int swap_rm_cb(const char *p, const struct stat *st, int f, struct FTW *w) { (void)st; (void)f; (void)w; return remove(p); }
 static int swap_rm_tree(const char *p) { return nftw(p, swap_rm_cb, 16, FTW_DEPTH | FTW_PHYS); }
+// The next entry of a folder; an error of the listing in *r, so a folder read in part is never taken for a whole one
+static struct dirent *save_next(DIR *d, int *r) { errno = 0; struct dirent *e = readdir(d); if (!e && errno) *r = -1; return e; }
 // RENAME_EXCHANGE where the filesystem has it (app-private ext4/f2fs). Shared storage (/sdcard, a FUSE mount) answers EINVAL, and renaming a DIRECTORY there costs
 // about 1.2 s each (measured on the phone; a file rename is 10 ms), so three directory renames made a commit take 4 s. There b is brought to a's content by FILE
 // operations under a roll-forward journal instead: marker b.pend1 (holds a's path) is written once a is complete; stage 1 deletes what b has and a lacks; b.pend2
@@ -480,13 +482,13 @@ static int swap_rm_tree(const char *p) { return nftw(p, swap_rm_cb, 16, FTW_DEPT
 static int swap_stage1(const char *a, const char *b) {   // remove from b what a does not have
     DIR *d = opendir(b); if (!d) return errno == ENOENT ? 0 : -1;
     int r = 0;
-    for (struct dirent *e; !r && (e = readdir(d));) {
+    for (struct dirent *e; !r && (e = save_next(d, &r));) {
         if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
         char pa[4096], pb[4096];
         if (snprintf(pa, sizeof pa, "%s/%s", a, e->d_name) >= (int)sizeof pa || snprintf(pb, sizeof pb, "%s/%s", b, e->d_name) >= (int)sizeof pb) { r = -1; errno = ENAMETOOLONG; break; }
         struct stat sa, sb;
-        if (lstat(pb, &sb)) continue;
-        if (lstat(pa, &sa)) r = swap_rm_tree(pb);
+        if (lstat(pb, &sb)) { if (errno != ENOENT && errno != ENOTDIR) r = -1; continue; }
+        if (lstat(pa, &sa)) r = errno == ENOENT || errno == ENOTDIR ? swap_rm_tree(pb) : -1;   // unreadable is not missing: the save's file stays
         else if (S_ISDIR(sb.st_mode) && S_ISDIR(sa.st_mode)) r = swap_stage1(pa, pb);
         else if (S_ISDIR(sb.st_mode) != S_ISDIR(sa.st_mode)) r = swap_rm_tree(pb);   // a file where a directory is or the reverse
     }
@@ -495,16 +497,24 @@ static int swap_stage1(const char *a, const char *b) {   // remove from b what a
 static int swap_stage2(const char *a, const char *b, int top) {   // move a's files over b's (top skips .dm-keep, plat_rename_swap's)
     DIR *d = opendir(a); if (!d) return errno == ENOENT ? 0 : -1;
     int r = 0;
-    for (struct dirent *e; !r && (e = readdir(d));) {
+    for (struct dirent *e; !r && (e = save_next(d, &r));) {
         if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || (top && !strcmp(e->d_name, ".dm-keep"))) continue;
         char pa[4096], pb[4096];
         if (snprintf(pa, sizeof pa, "%s/%s", a, e->d_name) >= (int)sizeof pa || snprintf(pb, sizeof pb, "%s/%s", b, e->d_name) >= (int)sizeof pb) { r = -1; errno = ENAMETOOLONG; break; }
-        struct stat sa; if (lstat(pa, &sa)) continue;
+        struct stat sa; if (lstat(pa, &sa)) { if (errno != ENOENT && errno != ENOTDIR) r = -1; continue; }
         if (S_ISDIR(sa.st_mode)) { if (mkdir(pb, sa.st_mode & 07777) && errno != EEXIST) r = -1; else if (!(r = swap_stage2(pa, pb, 0))) rmdir(pa); }
         else r = rename(pa, pb);
     }
     int er = errno; closedir(d); errno = er; return r;
 }
+static int swap_sync_cb(const char *p, const struct stat *st, int f, struct FTW *w) {
+    (void)st; (void)w; if (f != FTW_F && f != FTW_D && f != FTW_DP) return 0;
+    int fd = open(p, O_RDONLY | O_CLOEXEC | (f == FTW_F ? 0 : O_DIRECTORY)); if (fd < 0) return -1;
+    int r = fsync(fd), e = errno; close(fd);
+    if (r && (e == EINVAL || e == EROFS || e == ENOSYS || e == ENOTSUP)) r = 0;   // a filesystem without fsync for this kind of file (nothing more can be done there)
+    errno = e; return r;
+}
+static int swap_sync_dirs_cb(const char *p, const struct stat *st, int f, struct FTW *w) { return f == FTW_D || f == FTW_DP ? swap_sync_cb(p, st, f, w) : 0; }
 static int swap_marker(const char *m, const char *a) {
     int fd = open(m, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600); if (fd < 0) return -1;
     size_t n = strlen(a); int r = write(fd, a, n) == (ssize_t)n ? fsync(fd) : -1; int e = errno; close(fd); errno = e; return r;
@@ -514,14 +524,15 @@ static void swap_dir_sync(const char *b) {
     char d[4200]; snprintf(d, sizeof d, "%s", b); char *s = strrchr(d, '/'); if (s) { if (s == d) s[1] = 0; else *s = 0; } else strcpy(d, ".");
     int fd = open(d, O_RDONLY | O_DIRECTORY | O_CLOEXEC); if (fd >= 0) { fsync(fd); close(fd); }
 }
-// Whether a folder holds a file anywhere below it (folders alone do not count): stage 2 leaves a as empty folders
+// Whether a folder holds a file anywhere below it (-1: it cannot be read; folders alone do not count): stage 2 leaves a as empty folders
 static int swap_has_files(const char *a) {
-    DIR *d = opendir(a); if (!d) return 0;
+    DIR *d = opendir(a); if (!d) return (errno == ENOENT || errno == ENOTDIR) ? 0 : -1;
     int r = 0;
-    for (struct dirent *e; !r && (e = readdir(d));) {
+    for (struct dirent *e; !r && (e = save_next(d, &r));) {
         if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
         char p[4096]; struct stat st;
-        if (snprintf(p, sizeof p, "%s/%s", a, e->d_name) >= (int)sizeof p || lstat(p, &st)) { r = 1; break; }   // cannot tell: count it as a file
+        if (snprintf(p, sizeof p, "%s/%s", a, e->d_name) >= (int)sizeof p) { r = 1; break; }
+        if (lstat(p, &st)) { r = (errno == ENOENT || errno == ENOTDIR) ? 1 : -1; break; }
         r = S_ISDIR(st.st_mode) ? swap_has_files(p) : 1;
     }
     closedir(d); return r;
@@ -532,11 +543,14 @@ static int swap_apply(const char *a, const char *b, int stage1) {
     char m1[4200], m2[4200]; snprintf(m1, sizeof m1, "%s.pend1", b); snprintf(m2, sizeof m2, "%s.pend2", b);
     if (stage1) {
         if (swap_stage1(a, b)) return -1;
-        if (swap_marker(m2, a) || unlink(m1)) return -1;
+        if (swap_marker(m2, a)) return -1;
+        swap_dir_sync(b);   // .pend2's name on the storage before .pend1 goes
+        if (unlink(m1)) return -1;
     } else if (unlink(m1) && errno != ENOENT) return -1;   // recovery from .pend2: a .pend1 beside it (a stop between writing .pend2 and unlinking .pend1) goes first
     swap_dir_sync(b);
     if (swap_stage2(a, b, 1)) return -1;
-    unlink(m2); return 0;
+    nftw(b, swap_sync_dirs_cb, 16, FTW_DEPTH | FTW_PHYS);   // the renames on the storage before the marker that would do them again goes (the files were synced in a)
+    unlink(m2); swap_dir_sync(b); return 0;
 }
 int plat_rename_swap(const char *a, const char *b) {
     if (!syscall(SYS_renameat2, AT_FDCWD, a, AT_FDCWD, b, 2 /* RENAME_EXCHANGE */)) return 0;
@@ -544,11 +558,13 @@ int plat_rename_swap(const char *a, const char *b) {
     char m1[4200]; if (snprintf(m1, sizeof m1, "%s.pend1", b) >= (int)sizeof m1) { errno = ENAMETOOLONG; return -1; }
     // 3DECKER-NX: a save the game emptied has no file in its new version, which recovery takes for one whose stage 2 was done: a stop in stage 1 then left the old save in part.
     // An empty .dm-keep (the Switch 1 host's list of what a delta copy keeps, which SaveStore.recover reads too: it keeps nothing) says that a is complete
-    if (!swap_has_files(a)) {
+    int files = swap_has_files(a); if (files < 0) return -1;
+    if (!files) {
         char k[4200]; if (snprintf(k, sizeof k, "%s/.dm-keep", a) >= (int)sizeof k) { errno = ENAMETOOLONG; return -1; }
         if (swap_marker(k, "")) return -1;
     }
-    if (swap_marker(m1, a)) return -1;                                  // from here on the commit is rolled forward, also after a crash
+    if (swap_marker(m1, a)) { int e = errno; unlink(m1); errno = e; return -1; }   // half written (a full disk) it would name no folder and block every later commit
+    swap_dir_sync(b);                                                   // from here on the commit is rolled forward, also after a crash: its name on the storage before stage 1 deletes
     return swap_apply(a, b, 1);
 }
 // The folder a marker of b may name: only b's own siblings b.new (a commit), b.re (a work directory's reclone) and b.restore (the Android launcher's save restore,
@@ -577,15 +593,21 @@ void plat_swap_recover(const char *b) {
     }
     for (int k = 2; k >= 1; k--) {
         snprintf(m, sizeof m, "%s.pend%d", b, k);
-        int fd = open(m, O_RDONLY | O_CLOEXEC); if (fd < 0) continue;
+        int fd = open(m, O_RDONLY | O_CLOEXEC); if (fd < 0) { if (errno == ENOENT || errno == ENOTDIR) continue; return; }   // unreadable is not missing: .pend1 would run after a stage 2
         ssize_t n = read(fd, a, sizeof a - 1); close(fd);
-        if (n <= 0) { unlink(m); continue; }   // written but empty: that stage had not started; the other marker may still hold the swap
+        if (n < 0) return;   // unreadable is not empty: the marker stays
+        if (!n) { unlink(m); continue; }   // written but empty: that stage had not started; the other marker may still hold the swap
         a[n] = 0;
         while (n > 0 && (a[n - 1] == '\n' || a[n - 1] == '\r' || a[n - 1] == ' ')) a[--n] = 0;
         struct stat st;
         if (!swap_marker_ok(a, b)) { LOG("[RED] save swap journal %s names %s, not %s.new / .re / .restore: refused, the save is left as it is", m, a, b); return; }
         if (k == 1 && (lstat(a, &st) || !S_ISDIR(st.st_mode))) { LOG("[RED] save swap journal %s names %s, which is gone: stage 1 refused (it would empty the save), the save is left as it is", m, a); return; }
-        if (k == 1 && !swap_has_files(a) && swap_has_files(b)) {   // a .pend1 left by an older recovery after its stage 2 emptied a: the swap was done, b is the new version
+        int stale = 0;
+        if (k == 1) {
+            int staged = swap_has_files(a); if (staged < 0) return;
+            if (!staged && (stale = swap_has_files(b)) < 0) return;
+        }
+        if (stale) {   // a .pend1 left by an older recovery after its stage 2 emptied a: the swap was done, b is the new version
             LOG("[RED] save swap journal %s names %s, which holds no files while %s does: stage 1 refused (it would empty the save); the marker and the empty folder go, the save stays", m, a, b);
             unlink(m); swap_dir_sync(b); swap_rm_tree(a); return;
         }
