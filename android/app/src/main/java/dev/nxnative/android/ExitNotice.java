@@ -30,6 +30,7 @@ final class ExitNotice {
     static final String MEMORY = "Android closed it: the phone ran out of memory. Closing other apps before playing can help.";
     static final String MEMORY_BG = "Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost.";
     static final String KILLED = "Android closed it without saying why. This is often for memory: closing other apps before playing can help.";
+    static final String KILLED_BG = "Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.";
     static final String ANR_TEXT = "Android closed it because it stopped responding.";
     static final String RESOURCES = "Android closed it for using too much of the phone's resources.";
     static final String PERMISSION = "Android closed it because one of the app's permissions changed.";
@@ -90,7 +91,7 @@ final class ExitNotice {
         String st = rec.get("state"), log = logTail == null ? "" : logTail;
         boolean gpu = log.contains("GPU hang") || log.contains("VK_ERROR_DEVICE_LOST") || log.contains("device lost");
         boolean crashLine = log.contains("CRASH sig="), fatal = log.contains("FATAL ");
-        boolean oomLine = log.toLowerCase(Locale.ROOT).contains("out of memory");
+        boolean oomLine = log.toLowerCase(Locale.ROOT).replace("out of memory?", "").contains("out of memory");   // 3DECKER-NX: not the shader step's question about an earlier run (report #351)
         // What the player did or an update: no notice
         if (reason == USER_REQUESTED || reason == USER_STOPPED || reason == PACKAGE_UPDATED || reason == PACKAGE_STATE_CHANGE) return null;
         if (gpu) return GPU;
@@ -109,7 +110,7 @@ final class ExitNotice {
             case ANR: return ANR_TEXT;
             case EXCESSIVE_RESOURCE_USAGE: return RESOURCES;
             case PERMISSION_CHANGE: return PERMISSION;
-            case SIGNALED: return status == 9 ? (background ? MEMORY_BG : KILLED) : NATIVE;   // SIGKILL from the system, else a crash signal
+            case SIGNALED: return status == 9 ? (background ? KILLED_BG : KILLED) : NATIVE;   // SIGKILL from the system, else a crash signal
             case EXIT_SELF:
                 if (status >= 128 + 1 && status < 128 + 32) return NATIVE;   // the host's crash path ends with _exit(128 + signal)
                 if (fatal) return FATAL;

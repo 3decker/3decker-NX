@@ -118,7 +118,7 @@ These say the game did something the app does not handle like the console yet. S
 | `crash-game` | "The game's code crashed on something the app does not do like the console yet." |
 | `crash-game-null` | "The game read data that was never set up: something the app gives it differs from the console." |
 | `crash-game-unmapped` | "The game used memory the app had not given it." |
-| `game-abort` | "The game stopped itself on one of its own checks." |
+| `game-abort`, `game-break` | "The game stopped itself on one of its own checks." |
 | `hang` | "The game stopped responding and was closed." |
 | `crash-a32-heap-short` | "This phone is short of 32-bit memory for this game: Android leaves less free than it needs." Not your settings: a 32-bit game needs its memory below 4 GB, and on some Android 13 phones (AYN Thor, MANGMI Pocket Max) Android keeps too much of it. Share the log. |
 | `crash-game-jump` | "The game called a function the app does not provide." Starting again does not help: share the log, the game needs a fix in the app. |

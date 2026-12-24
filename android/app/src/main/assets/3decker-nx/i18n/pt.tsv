@@ -3428,9 +3428,6 @@ Recommended driver	Driver recomendado
 Keep mine	Manter o meu
 This game has mods on. A mod made for another version of the game often makes it close: try one start without them (your mods stay installed).	Este jogo tem mods ativados. Um mod feito para outra versão do jogo costuma fazê-lo fechar: tente iniciar uma vez sem eles (seus mods continuam instalados).
 This game is no longer on Home.	Este jogo não está mais no Início.
-The phone ran out of memory. RAM saver keeps the game's textures and shaders in a file instead of in memory: a little slower to load, much less likely to close.	O celular ficou sem memória. O Economia de RAM guarda as texturas e shaders do jogo num arquivo em vez da memória: carrega um pouco mais devagar, mas fecha muito menos.
-Turn on RAM saver for this game	Ativar Economia de RAM para este jogo
-RAM saver is on	Economia de RAM ativada
 First steps	Primeiros passos
 What a game needs before it starts. Tap a step to do it.	O que um jogo precisa antes de iniciar. Toque num passo para fazê-lo.
 Your console's keys	As chaves do seu console
@@ -5658,3 +5655,32 @@ Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines.
 Ignore and play	Ignorar e jogar
 Ignore and use it	Ignorar e usar
 {} is made for {} and this phone has {}. Games can close or look wrong with it. If you ignore this warning, your reports will say so.	{} foi feito para {} e este telefone tem {}. Com ele os jogos podem fechar ou ficar com a imagem errada. Se você ignorar este aviso, isso ficará anotado nos seus relatórios.
+# 1.7.3: Memory, and why a game closed
+More room for the game	Mais espaço para o jogo
+Save memory	Economizar memória
+Save the most	Economizar o máximo
+As the app decides for this phone.	Como o app decidir para este celular.
+For a game that runs out of its own memory. It does not free the phone's memory. If the game gets worse, go back to Automatic.	Para um jogo que fica sem a própria memória. Não libera memória do celular. Se o jogo piorar, volte para Automático.
+For a phone short of memory. The same as RAM saver: textures go to a file, which needs gigabytes free.	Para um celular com pouca memória. É o mesmo que a economia de RAM: as texturas vão para um arquivo, que precisa de gigabytes livres.
+RAM saver, fewer textures kept, and 0.75x scale if you did not pick one. Loads slower and can stutter more.	Economia de RAM, menos texturas guardadas e escala 0.75x se você não escolheu uma. Carrega mais devagar e pode travar mais.
+More room for a game that runs out of its own memory, or less of the phone's memory used. From the next start.	Mais espaço para um jogo que fica sem a própria memória, ou menos uso da memória do celular. A partir do próximo início.
+Default (Memory: {})	Padrão (Memória: {})
+Why: the GPU driver failed.	Por quê: o driver de GPU falhou.
+Why: an error in the game's own code.	Por quê: um erro no código do próprio jogo.
+Why: the phone ran out of memory (RAM).	Por quê: o celular ficou sem memória (RAM).
+Why: there is not enough 32-bit memory for this game on this phone.	Por quê: neste celular não há memória de 32 bits suficiente para este jogo.
+Why: the memory the game has for itself is full.	Por quê: a memória própria do jogo está cheia.
+Why: the app could not get more memory.	Por quê: o app não conseguiu mais memória.
+Why: an error in this app.	Por quê: um erro deste app.
+Why: we don't know. The log does not say enough.	Por quê: não sabemos. O registro não diz o suficiente.
+The game asked for more memory and there was none left in the part it has for itself.	O jogo pediu mais memória e não havia mais na parte que é dele.
+In Memory, pick More room for the game and start it again.	Em Memória, escolha Mais espaço para o jogo e inicie de novo.
+Share log helps fix it.	Compartilhar o registro ajuda a corrigir.
+More room for the game can help here.	Mais espaço para o jogo pode ajudar aqui.
+In Memory you can make this game use less of the phone's memory.	Em Memória você pode fazer este jogo usar menos memória do celular.
+Another GPU driver can help here.	Outro driver de GPU pode ajudar aqui.
+This game's GPU driver is made for another GPU: another one can help.	O driver de GPU deste jogo é feito para outra GPU: outro pode ajudar.
+Open Memory	Abrir Memória
+Change GPU driver	Mudar driver de GPU
+Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.	O Android fechou enquanto estava em segundo plano, sem dizer por quê. Costuma ser por memória. O progresso não salvo foi perdido.
+The game's own code stopped the run (svcBreak: the SDK's fatal abort).	O próprio código do jogo parou a execução (svcBreak: o aborto fatal do SDK).

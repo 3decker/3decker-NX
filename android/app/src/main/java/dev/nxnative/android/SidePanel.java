@@ -574,7 +574,7 @@ final class SidePanel extends FrameLayout {
         String id = game();
         head("Resolution scale");
         Button r = row(ID_RES_SCALE, "Scale for this game", ResScale.value(act, id));
-        r.setOnClickListener(v -> padDialog(new dev.peanuts.ui.Sheet(act).setTitle("Resolution scale").setSingleChoiceItems(ResScale.labels(act), ResScale.checked(act, id), (d, w) -> {
+        r.setOnClickListener(v -> padDialog(new dev.peanuts.ui.Sheet(act).setTitle("Resolution scale").setSingleChoiceItems(ResScale.labels(act, id), ResScale.checked(act, id), (d, w) -> {
             ResScale.pick(act, id, w);
             ResScale.push(act, id);
             d.dismiss();

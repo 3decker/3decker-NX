@@ -2425,6 +2425,26 @@
    }
   },
   {
+   "id": "1.7.2-app-memoria-y-motivo",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cada juego tiene un ajuste Memoria: más espacio para el juego, o ahorrar la memoria del teléfono. Y cuando un juego se cierra, el aviso dice por qué si se sabe, y abre el ajuste que puede ayudar.",
+    "pt": "Cada jogo tem um ajuste Memória: mais espaço para o jogo, ou economizar a memória do celular. E quando um jogo fecha, o aviso diz por quê se der para saber, e abre o ajuste que pode ajudar.",
+    "en": "Each game has a Memory setting: more room for the game, or saving the phone's memory. And when a game closes, the notice says why when it is known, and opens the setting that can help."
+   },
+   "area": "app",
+   "reports": [
+    559
+   ]
+  },
+  {
    "id": "1.7.2-app-imagen-consolas-clasicas",
    "version": "1.7.2",
    "date": "-",

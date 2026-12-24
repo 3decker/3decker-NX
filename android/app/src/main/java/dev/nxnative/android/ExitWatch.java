@@ -194,6 +194,7 @@ public final class ExitWatch {
     /** A run's end as the notice tells it: the cause sentence and Android's exit info it came from (reason ExitNotice.NONE without one) */
     static final class End {
         final String why, desc; final int reason, status; final boolean background;
+        ExitCause cause; boolean alignedBlocks;   // 3DECKER-NX: from the log's digest (digest): who or what failed, and whether MemLevel.ROOM changes something in this game; null without one
         End(String why, int reason, int status, String desc, boolean background) { this.why = why; this.reason = reason; this.status = status; this.desc = desc; this.background = background; }
     }
 
@@ -246,6 +247,8 @@ public final class ExitWatch {
             d.errors = errors;
             d.readTail(log, LogDigest.TAIL_BYTES);
             LogDigest.Verdict v = d.verdict(rec, end.reason, end.status, end.desc, end.background);
+            end.cause = ExitCause.of(v, d, rec.get("state"), end.reason, end.desc);
+            end.alignedBlocks = d.alignedBlocks;
             Files.write(digestOf(log).toPath(), d.render(v).getBytes(StandardCharsets.UTF_8));
             return v;
         } catch (IOException | RuntimeException e) {
@@ -336,6 +339,10 @@ public final class ExitWatch {
         digesting = true;
         new Thread(() -> {
             LogDigest.Verdict v = digest(a, log, rec, end);
+            ExitCause found = v != null ? end.cause : ExitCause.of(null, null, rec.get("state"), end.reason, end.desc);   // 3DECKER-NX: who or what failed, and the setting that can help
+            if (found == ExitCause.UNKNOWN && end.reason == ExitNotice.CRASH_NATIVE && (v == null || v.error != null && v.error.id.equals("crash"))) found = ExitCause.tombstone(nativeWhere(a, rec));
+            ExitCause cause = found;
+            ExitCause.Fix open = fixFor(a, rec.get("title"), cause, end);
             boolean modded = moddedGame(a, rec.get("title"));   // 3DECKER-NX: Play without mods is offered when the game has mods on
             int cheats = cheatsOn(a, rec.get("title"));   // 3DECKER-NX: or cheats (reports #405, #407, #408: five on)
             UI.post(() -> {
@@ -348,8 +355,11 @@ public final class ExitWatch {
                 String url = err != null && !err.doc.isEmpty() ? LogDigest.DOCS_BASE + err.doc : v == null ? null : v.docUrl();
                 String likely = LogDigest.likely(v, end.why);
                 FixFinder.Fix fix = FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
-                String text = err != null ? ExitNotice.errorMessage(rec.get("name"), dev.peanuts.ui.Lang.any(a, err.player), dev.peanuts.ui.Lang.any(a, err.todo), err.id)   // 3DECKER-NX: the catalogue's words in the app's language (i18n tables), not by the walk: "Name: sentence" splits at a game name's own ": "
-                        : ExitNotice.message(rec.get("name"), dev.peanuts.ui.Lang.any(a, end.why), likely);
+                String because = cause.line.isEmpty() ? "" : "\n\n" + dev.peanuts.ui.Lang.any(a, cause.line);
+                String text = cause == ExitCause.GAME_MEMORY ? ExitNotice.errorMessage(rec.get("name"), dev.peanuts.ui.Lang.any(a, ExitCause.GAME_MEMORY_TEXT) + because,
+                                dev.peanuts.ui.Lang.any(a, open == ExitCause.Fix.MEMORY ? "In Memory, pick More room for the game and start it again." : "Share log helps fix it."), err != null ? err.id : "game-memory")
+                        : err != null ? ExitNotice.errorMessage(rec.get("name"), dev.peanuts.ui.Lang.any(a, err.player) + because, dev.peanuts.ui.Lang.any(a, err.todo), err.id)   // 3DECKER-NX: the catalogue's words in the app's language (i18n tables), not by the walk: "Name: sentence" splits at a game name's own ": "
+                        : ExitNotice.message(rec.get("name"), dev.peanuts.ui.Lang.any(a, end.why) + because, likely);
                 String tip = turnipTip(a, rec, end);   // 3DECKER-NX: a crash after a while on Turnip (Mesa issue 7033: closes every 15-20 min, not on the system driver)
                 if (tip != null) text = text + "\n\n" + tip;
                 AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(ExitNotice.TITLE).setMessage(text)
@@ -365,18 +375,18 @@ public final class ExitWatch {
                     if (report != null) both.addView(report);
                     report = both;
                 }
-                String tid = rec.get("title");
-                if (tid != null && ExitNotice.memoryKill(end.reason, end.desc) && !Prefs.ramSaver(a, tid)) {   // 3DECKER-NX: closed for memory (report #8: an 8 GB tablet, 3.1 GB of textures): this game's RAM saver
+                if (open != ExitCause.Fix.NONE) {   // 3DECKER-NX: the setting that can help, one tap away
+                    String tid = rec.get("title");
+                    boolean mem = open == ExitCause.Fix.MEMORY;
                     android.widget.LinearLayout box = new android.widget.LinearLayout(a);
                     box.setOrientation(android.widget.LinearLayout.VERTICAL);
-                    box.addView(Ui.small(a, "The phone ran out of memory. RAM saver keeps the game's textures and shaders in a file instead of in memory: a little slower to load, much less likely to close."));
-                    android.widget.Button[] on = new android.widget.Button[1];
-                    on[0] = Ui.button(a, "Turn on RAM saver for this game", Ui.Kind.TONAL, x -> {
-                        Prefs.ramSaver(a, tid, true);
-                        on[0].setText("RAM saver is on");
-                        on[0].setEnabled(false);
-                    });
-                    box.addView(on[0]);
+                    box.addView(Ui.small(a, cause == ExitCause.GAME_MEMORY ? "More room for the game can help here." : mem ? "In Memory you can make this game use less of the phone's memory."
+                            : cause == ExitCause.DRIVER ? "Another GPU driver can help here." : "This game's GPU driver is made for another GPU: another one can help."));
+                    box.addView(Ui.button(a, mem ? "Open Memory" : "Change GPU driver", Ui.Kind.TONAL, x -> {
+                        if (self[0] != null) self[0].dismiss();
+                        if (mem) MemLevelUi.openForGame(a, tid);
+                        else { GamePagePort.open(a, tid, dev.peanuts.ui.GameAreas.GRAPHICS); dev.peanuts.ui.DriverActivity.openForGame(a, tid, rec.get("name")); }
+                    }));
                     if (report != null) box.addView(report);
                     report = box;
                 }
@@ -405,6 +415,16 @@ public final class ExitWatch {
                 showing = self[0] = b.show();
             });
         }, "exit-digest").start();
+    }
+
+    /** 3DECKER-NX: the setting this end's button opens (ExitCause.fix), from the game's driver, its GPU and its Memory level */
+    private static ExitCause.Fix fixFor(Context c, String id, ExitCause why, End end) {
+        if (id == null) return ExitCause.Fix.NONE;
+        try {
+            GpuDriver.Info drv = GpuDriver.launchesSystem(c, id) ? null : GpuDriver.selected(c, id);
+            return why.fix(drv != null || Readiness.customDriversFit(Prefs.facts(c, Recommend.SYSTEM)), drv != null && GpuDriver.madeForOther(c, drv) != null,
+                    MemLevelUi.level(c, id), MemLevel.roomFits(id), end.alignedBlocks, end.reason == ExitNotice.SIGNALED && end.status == 9);
+        } catch (RuntimeException e) { return ExitCause.Fix.NONE; }
     }
 
     /**

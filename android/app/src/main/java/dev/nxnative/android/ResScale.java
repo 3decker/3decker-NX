@@ -96,7 +96,10 @@ public final class ResScale {
     static boolean own(Context c, String id) { return Prefs.of(c).contains(Prefs.gameKey(KEY, id)); }
 
     /** The factor a game starts with, in quarters */
-    static int quarters(Context c, String id) { return QUARTERS[index(Prefs.of(c).getInt(Prefs.gameKey(KEY, id), global(c)))]; }
+    static int quarters(Context c, String id) { return QUARTERS[index(Prefs.of(c).getInt(Prefs.gameKey(KEY, id), unset(c, id)))]; }
+
+    /** 3DECKER-NX: the factor of a game without its own: the default, lower with Memory › Save the most unless the player picked a default */
+    private static int unset(Context c, String id) { return Prefs.of(c).contains(KEY) ? global(c) : MemLevel.scale(MemLevelUi.level(c, id), global(c)); }
 
     public static void set(Context c, String id, Integer quarters) {
         if (quarters == null) Prefs.of(c).edit().remove(Prefs.gameKey(KEY, id)).commit();
@@ -119,9 +122,9 @@ public final class ResScale {
     /** The value the row shows: the factor, "(default)" when the game has no choice of its own */
     static String value(Context c, String id) { return SHORT[index(quarters(c, id))] + (own(c, id) ? "" : " (default)"); }
     /** The choices: Default (the Settings default's factor) first, then each factor */
-    static String[] labels(Context c) {
+    static String[] labels(Context c, String id) {
         String[] labels = new String[NAMES.length + 1];
-        labels[0] = "Default (Settings: " + SHORT[index(global(c))] + ")";
+        labels[0] = unset(c, id) == global(c) ? "Default (Settings: " + SHORT[index(global(c))] + ")" : "Default (Memory: " + SHORT[index(unset(c, id))] + ")";
         System.arraycopy(NAMES, 0, labels, 1, NAMES.length);
         return labels;
     }
@@ -163,7 +166,7 @@ public final class ResScale {
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
         Ui.Setting s = new Ui.Setting(a, "🔍", "Resolution scale", v -> {
-            new dev.peanuts.ui.Sheet(a).setTitle("Resolution scale for " + g.name).setSingleChoiceItems(labels(a), checked(a, id), (x, w) -> {
+            new dev.peanuts.ui.Sheet(a).setTitle("Resolution scale for " + g.name).setSingleChoiceItems(labels(a, id), checked(a, id), (x, w) -> {
                 pick(a, id, w);
                 x.dismiss();
                 done.run();

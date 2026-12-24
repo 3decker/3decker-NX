@@ -47,6 +47,7 @@ NOTICE = {
     'GPU': 'The GPU driver stopped responding, so the game had to close.',
     'MEMORY': 'Android closed it: the phone ran out of memory. Closing other apps before playing can help.',
     'MEMORY_BG': 'Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost.',
+    'KILLED_BG': 'Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.',
     'KILLED': 'Android closed it without saying why. This is often for memory: closing other apps before playing can help.',
     'ANR_TEXT': 'Android closed it because it stopped responding.',
     'RESOURCES': "Android closed it for using too much of the phone's resources.",
@@ -890,7 +891,7 @@ class Digest:
         elif lmk: v = ('out_of_memory', 'out of memory', NOTICE['MEMORY_BG'] if bg else NOTICE['MEMORY'], oom)
         elif reason == R_ANR: v = ('anr', 'not responding', NOTICE['ANR_TEXT'], None)
         elif reason == R_RESOURCES: v = ('killed', 'killed by Android', NOTICE['RESOURCES'], None)
-        elif reason == R_SIGNALED: v = ('killed', 'killed by Android', NOTICE['MEMORY_BG'] if bg and status == 9 else NOTICE['KILLED'] if status == 9 else NOTICE['NATIVE'], None)
+        elif reason == R_SIGNALED: v = ('killed', 'killed by Android', NOTICE['KILLED_BG'] if bg and status == 9 else NOTICE['KILLED'] if status == 9 else NOTICE['NATIVE'], None)
         elif fatal: v = ('host_fatal', 'host FATAL', NOTICE['FATAL'], fatal)
         elif self.flags['graceful']: v = ('normal_exit', 'ran and exited normally', None, None)
         elif reason == R_EXIT_SELF and status != 0: v = ('host_error', 'host error', NOTICE['HOST_ERROR'], None)

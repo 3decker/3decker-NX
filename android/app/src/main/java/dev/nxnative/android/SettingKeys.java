@@ -64,6 +64,7 @@ public final class SettingKeys {
             k("ndsr_sharp", 'f', GAME, RRS | S2, "own, Settings', 0.25"),
             rec(k("drs2", 'i', GAME, RRS | S2, "own, recommended, Settings', off"), "drs", ANY),
             k("ram_saver", 'b', GAME_ONLY, RRS | S2, "own, Light mode"),
+            k("mem_level", 'i', GAME_ONLY, RRS, "own, Save memory with RAM saver on, Automatic"),   // 3DECKER-NX: MemLevelUi.KEY
             k("decouple", 'b', GAME_ONLY, RRS | S2, "own, on"),
             ctl(rec(k("hold60", 'b', GAME_ONLY, RRS | S2, "own, recommended, off"), "hold60", ANY), "hold60", 9),
             rec(k("full_vegetation", 'b', GAME_ONLY, RRS | S2, "own, recommended, on"), "vegetation", ANY),
