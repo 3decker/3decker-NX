@@ -27,7 +27,11 @@ final class RetroPicture {
     static RetroLook look(Context c, String console) {
         File f = file(c, console);
         if (!f.isFile()) return RetroLook.usual();
-        try { return RetroLook.parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)); }
+        try {
+            RetroLook l = RetroLook.parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            // Smooth is not one of the Game Boy's filters (sheet)
+            return l.filter == RetroLook.SMOOTH && OtherGames.GBA.equals(console) ? new RetroLook(l.screen, RetroLook.PLAIN, l.scale, l.colors) : l;
+        }
         catch (IOException e) { Log.w(dev.peanuts.LogTags.APP, "picture settings not read: " + e); return RetroLook.usual(); }
     }
 
@@ -54,14 +58,16 @@ final class RetroPicture {
         box.under(Sheet.tabs(a, screens, Math.min(v[0], screens.length - 1), i -> { v[0] = i; save.run(); }));
         box.note(Lang.any(a, ds ? "Stretch uses the whole screen and changes the picture's shape." : "Stretch uses the whole screen and changes the picture's shape. Fill keeps the shape and cuts off the edges."));
         box.group(Sheet.heading(a, Lang.any(a, "Filter")));
-        box.under(Sheet.tabs(a, words(a, "Normal", "Sharp", "LCD", "CRT", "Smooth"), v[1], i -> { v[1] = i; save.run(); }));
+        boolean gb = !ds && !n64;   // Smooth doubles the edges of a Game Boy picture's large pixels (seen on a phone)
+        String[] filters = gb ? words(a, "Normal", "Sharp", "LCD", "CRT") : words(a, "Normal", "Sharp", "LCD", "CRT", "Smooth");
+        box.under(Sheet.tabs(a, filters, v[1] < filters.length ? v[1] : 0, i -> { v[1] = i; save.run(); }));
+        box.note(Lang.any(a, gb ? "Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines." : "Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines. Smooth rounds the edges."));
         if (n64) {
             box.group(Sheet.heading(a, Lang.any(a, "Resolution")));
             box.under(Sheet.tabs(a, RetroLook.SCALES, v[2], i -> { v[2] = i; save.run(); }));
             box.note(Lang.any(a, "Higher looks sharper and needs a faster phone. It changes the next time you open a game."));
         } else if (!ds) {
-            box.group(Sheet.heading(a, Lang.any(a, "Colors of black and white games")));
-            box.under(Sheet.slider(a, null, words(a, "Gray", "Classic green", "Game Boy Pocket", "Game Boy Light", "Brown", "Blue", "Green", "Red"), v[3], null, null,
+            box.group(Sheet.slider(a, Lang.any(a, "Colors of black and white games"), words(a, "Gray", "Classic green", "Game Boy Pocket", "Game Boy Light", "Brown", "Blue", "Green", "Red"), v[3], null, null,
                     i -> { v[3] = i; save.run(); }));
             box.note(Lang.any(a, "Only for the first Game Boy's games. It changes the next time you open a game."));
         }

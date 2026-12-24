@@ -55,6 +55,7 @@ public final class N64Activity extends ComponentActivity {
     private boolean menuOpen, fast, padsHidden, byController;
 
     @Override protected void onCreate(Bundle saved) {
+        dev.peanuts.ui.Themes.apply(this);   // ThemeStart runs in the app's own process only: without the theme's colours the sheets' tabs and sliders are magenta
         super.onCreate(saved);
         Intent in = getIntent();
         path = in.getStringExtra("path");

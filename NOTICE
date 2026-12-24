@@ -5,6 +5,12 @@ Game profiles (dm/games) and dm/host/android/{unravel,ysx,ol2}_wide.c from Polar
 by hidayat077 and its contributors: the profiles under the MIT notice preserved below, the three files GPL-3.0-or-later
 Game profiles (dm/games), shader-split readers and host fixes from nx2android (https://github.com/shirai91/nx2android),
 its nxnative/ folder only, by Tung Pham and its contributors, under the MIT notice preserved below (Copyright (c) 2026 seedds)
+Resident Evil 5's profile (dm/games/010018100CD46000) from peanuts-kits (https://github.com/davdxpx/peanuts-kits) by
+aldotms89, GPL-3.0-only
+
+Demon Slayer's (dm/games/0100309016E7A000) by Allanaire Tapion and art of rally's (dm/games/0100A88012504000) by kaiyoti,
+from their Peanuts Native branches, under the MIT notice preserved below
+
 Super Mario Maker 2's profile (dm/games/01009B90006DC000) and the command segment rule in dm/gfx/nvn/nvn_hostseg.h from
 NX Pocket (https://github.com/zkkzkk/nx-pocket) by zkkzkk, a fork of nxnative (https://github.com/seedds/nxnative), under
 the MIT notice preserved below (Copyright (c) 2026 seedds)

@@ -70,6 +70,7 @@ public final class GbaActivity extends ComponentActivity {
     private boolean nds, swap, side;   // 3DECKER-NX: a Nintendo DS game; its screens swapped (bottom above) and side by side, kept for the next game
 
     @Override protected void onCreate(Bundle saved) {
+        dev.peanuts.ui.Themes.apply(this);   // ThemeStart runs in the app's own process only: without the theme's colours the sheets' tabs and sliders are magenta
         super.onCreate(saved);
         Intent in = getIntent();
         path = in.getStringExtra("path");

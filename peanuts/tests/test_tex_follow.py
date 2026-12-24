@@ -52,6 +52,7 @@ KEPT = {
     '010029600CD44000': 'Piczle Colors: pictures the CPU fills, magenta without the keys there',
     '01003AE01AA76000': 'Fate/Samurai Remnant: the 3D colour grading table the CPU fills with no flush',
     '010054A020574000': 'Atelier Yumia (Japanese): an atlas made over empty memory and filled later',
+    '0100B6F01DAF6000': 'Cardfight!! Vanguard Dear Days 2: fonts and labels the CPU fills in uncached pools with no flush',
     '0100E2D00FE90000': 'TRIALS of MANA (Korean version): interface images the CPU writes with no flush',
 }
 

@@ -353,6 +353,9 @@ One row per profile; the notes are each profile's `README.md`.
 | [Stray](010075101EF84000/README.md) | `010075101EF84000` | 1.0.0 (base) | 17.5.6 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Super Mario Maker 2](01009B90006DC000/README.md) | `01009B90006DC000` | 3.0.3 | 7.3.2 | Nintendo EPD (sead / agl / gsys, NintendoWare) | NVN |
 | [Cardfight!! Vanguard Dear Days 2](0100B6F01DAF6000/README.md) | `0100B6F01DAF6000` | 1.7.2 | 17.5.3 | Lancarse's own engine; profile from nx2android, untested here | NVN |
+| [Resident Evil 5](010018100CD46000/README.md) | `010018100CD46000` | 1.0.3 | 6.5.0 | Capcom's MT Framework; profile from Peanuts Native players, untested here | NVN |
+| [Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles](0100309016E7A000/README.md) | `0100309016E7A000` | 1.53 | 10.4.0 | Unreal Engine 4; profile from Peanuts Native players, untested here | NVN |
+| [art of rally](0100A88012504000/README.md) | `0100A88012504000` | 1.1.9 | 13.3.2 | Unity 2019.4.40f1 IL2CPP; profile from Peanuts Native players, untested here | NVN |
 | [Super Mario Odyssey](0100000000010000/README.md) | `0100000000010000` | 1.3.0, 1.4.1 | 7.3.2 | Nintendo EPD (sead / agl, NintendoWare) | NVN |
 | [Stray](010075101EF84000/README.md) | `010075101EF84000` | 1.0.0 (base) | 17.5.6 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Super Mario Party Jamboree](0100965017338000/README.md) | `0100965017338000` | 2.3.0 | 17.5.9 | NintendoWare Bezel Engine 2.9 | NVN |

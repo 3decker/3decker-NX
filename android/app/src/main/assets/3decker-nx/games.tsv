@@ -14,6 +14,7 @@ id	console	name	versions	status	why
 01006F8002326000	Switch 1	Animal Crossing: New Horizons	3.0.3	profile	
 010047000E9AA000	Switch 1	AO Tennis 2	1.7.0	profile	
 010020D01B890000	Switch 1	Apollo Justice: Ace Attorney Trilogy	1.0.1	experimental	bring-up
+0100A88012504000	Switch 1	art of rally	1.1.9	untested	readme
 0100F8D01A06E000	Switch 1	ASTLIBRA Revision	1.1.0	profile	
 01007300020FA000	Switch 1	ASTRAL CHAIN	1.0.1	profile	
 0100E63013E60000	Switch 1	ASTRONEER	1.45.1.0	untested	readme
@@ -72,6 +73,7 @@ id	console	name	versions	status	why
 010097F018538000	Switch 1	DAVE THE DIVER	1.0.6.1267	profile	
 0100646009FBE000	Switch 1	Dead Cells	1.25.0	profile	
 01009CC00C97C000	Switch 1	DEAD OR ALIVE Xtreme 3 Scarlet	1.0.6	profile	
+0100309016E7A000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles	1.53	untested	readme
 0100AD80208A8000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2	1.80	profile	
 0100C9100FAE2000	Switch 1	Depixtion	1.5	untested	readme
 01009E701356A000	Switch 1	Destroy All Humans!	1.0.0 1.0.1	untested	readme
@@ -327,6 +329,7 @@ id	console	name	versions	status	why
 010050F00BC1A000	Switch 1	Resident Evil	1.0.0	untested	readme
 010097000BC10000	Switch 1	Resident Evil 0 HD Remaster	1.0.0	untested	readme
 010099A00BC1E000	Switch 1	Resident Evil 4	v131072	profile	
+010018100CD46000	Switch 1	Resident Evil 5	1.0.3	untested	readme
 01002A000CD48000	Switch 1	Resident Evil 6	2.0.0	profile	
 010032E00E6E2000	Switch 1	Return of the Obra Dinn	1.0.1	untested	readme
 0100D9F01D474000	Switch 1	Rhythm Heaven Groove	1.0.0	profile	

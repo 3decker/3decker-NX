@@ -330,6 +330,10 @@
    "console": "Switch 1",
    "name": "SteamWorld Heist: Ultimate Edition"
   },
+  "010018100CD46000": {
+   "console": "Switch 1",
+   "name": "Resident Evil 5"
+  },
   "0100182014022000": {
    "console": "Switch 1",
    "name": "Grand Theft Auto: Vice City – The Definitive Edition"
@@ -533,6 +537,10 @@
   "0100304027592000": {
    "console": "Switch 1",
    "name": "Urban Jungle"
+  },
+  "0100309016E7A000": {
+   "console": "Switch 1",
+   "name": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles"
   },
   "0100317013770000": {
    "console": "Switch 1",
@@ -1486,6 +1494,10 @@
    "console": "Switch 1",
    "name": "Absolum"
   },
+  "0100A88012504000": {
+   "console": "Switch 1",
+   "name": "art of rally"
+  },
   "0100A8E016236000": {
    "console": "Switch 1",
    "name": "Kirby's Dream Buffet"
@@ -2314,6 +2326,69 @@
    ]
   },
   {
+   "id": "1.7.2-pedido-resident-evil-5",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [
+    "010018100CD46000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    488
+   ]
+  },
+  {
+   "id": "1.7.2-pedido-demon-slayer-kimetsu-no",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [
+    "0100309016E7A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.53. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.53. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.53. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    486
+   ]
+  },
+  {
+   "id": "1.7.2-pedido-art-of-rally",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [
+    "0100A88012504000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.9. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.9. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.9. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    361
+   ]
+  },
+  {
    "id": "1.7.2-odyssey-guardado",
    "version": "1.7.2",
    "date": "-",
@@ -2360,9 +2435,9 @@
     "todas"
    ],
    "text": {
-    "es": "Game Boy, Nintendo DS y Nintendo 64 tienen sus propios ajustes de Imagen, en Consolas y en el menú de pausa: estirar o llenar la pantalla, filtros (Nítido, LCD, CRT y Suave), resolución en Nintendo 64 y colores para los juegos en blanco y negro de Game Boy.",
-    "pt": "Game Boy, Nintendo DS e Nintendo 64 têm seus próprios ajustes de Imagem, em Consoles e no menu de pausa: esticar ou preencher a tela, filtros (Nítido, LCD, CRT e Suave), resolução no Nintendo 64 e cores para os jogos em preto e branco do Game Boy.",
-    "en": "Game Boy, Nintendo DS and Nintendo 64 have their own Picture settings, in Consoles and in the pause menu: stretch or fill the screen, filters (Sharp, LCD, CRT and Smooth), the Nintendo 64's resolution and colors for the Game Boy's black and white games."
+    "es": "Game Boy, Nintendo DS y Nintendo 64 tienen sus propios ajustes de Imagen, en Consolas y en el menú de pausa: estirar o llenar la pantalla, filtros (Nítido, LCD y CRT; Suave en DS y N64), resolución en Nintendo 64 y colores para los juegos en blanco y negro de Game Boy.",
+    "pt": "Game Boy, Nintendo DS e Nintendo 64 têm seus próprios ajustes de Imagem, em Consoles e no menu de pausa: esticar ou preencher a tela, filtros (Nítido, LCD e CRT; Suave no DS e no N64), resolução no Nintendo 64 e cores para os jogos em preto e branco do Game Boy.",
+    "en": "Game Boy, Nintendo DS and Nintendo 64 have their own Picture settings, in Consoles and in the pause menu: stretch or fill the screen, filters (Sharp, LCD and CRT; Smooth on DS and N64), the Nintendo 64's resolution and colors for the Game Boy's black and white games."
    },
    "area": "app"
   },

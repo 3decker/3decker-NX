@@ -230,6 +230,25 @@ static void crash_line(const char *head, int sig, ucontext_t *uc, const char *no
     b[n++] = '\n';
     if (write(2, b, (size_t)n) < 0) {}
 }
+// 3DECKER-NX: a write through null is often an allocation that failed (Breath of the Wild #539: operator new answered null in a model's setup). The objects the registers and the stack
+// point at, whose first word is a vtable in a module, print the words where sead's heaps keep their start, size, free and used bytes (+0x28 to +0x48) and a frame heap its head and tail
+// (+0xe0, +0xe8), so the log says which heap was full and by how much. Every read goes through plat_mem_read; at most 12 objects
+static void crash_null_heaps(ucontext_t *uc) {
+    uint64_t seen[12], sp = PLAT_UC_SP(uc); int n = 0;
+    for (int i = 0; i < 29 + 192 && n < 12; i++) {
+        uint64_t a = 0, w[32];
+        if (i < 29) a = PLAT_UC_X(uc, i);
+        else if (!sp || (sp & 7) || plat_mem_read(sp + (uint64_t)(i - 29) * 8, &a, 8)) continue;
+        if (a < 0x100000000ull || (a & 7) || module_of((void *)a) || plat_mem_read(a, w, sizeof w) || !module_of((void *)w[0])) continue;
+        int dup = 0; for (int k = 0; k < n; k++) dup |= seen[k] == a;
+        if (dup) continue;
+        seen[n++] = a;
+        fprintf(stderr, "[dm] null write, object %#llx (%s%d):", (unsigned long long)a, i < 29 ? "x" : "stack+8*", i < 29 ? i : i - 29);
+        off("vtable", w[0]);
+        for (int k = 5; k <= 9; k++) fprintf(stderr, " +%#x=%#llx", k * 8, (unsigned long long)w[k]);
+        fprintf(stderr, " +0xe0=%#llx +0xe8=%#llx\n", (unsigned long long)w[28], (unsigned long long)w[29]);
+    }
+}
 static void on_crash(int sig, siginfo_t *si, void *uc_) {
     ucontext_t *uc = uc_;
     if (sig == SIGTRAP && g_trap_hook && g_trap_hook(uc)) return;
@@ -312,6 +331,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
         for (int k = 0; k < 6; k++) off("", w[k]);
         fputc('\n', stderr);
     }
+    if ((sig == SIGSEGV || sig == SIGBUS) && (uint64_t)(uintptr_t)si->si_addr < 0x1000 && ((PLAT_UC_ESR(uc) >> 6) & 1)) crash_null_heaps(uc);   // 3DECKER-NX
     dm_backtrace(PLAT_UC_FP(uc));
     // Both read the stack through the kernel, a word at a time: a stack overflow's sp lies at the end of its mapping, and a fault here would end the report before the thread dump
     // Stack scan: when the frame chain is broken (a return address was overwritten, pc = lr lands on garbage) the backtrace prints nothing; scan 512 words up from sp and list everything that resolves to a module / host symbol (nearest callers first)
