@@ -802,16 +802,18 @@ def needle_shaders(d, label):
         if size < min(a + b for a, b, _ in NEEDLE_RECORD.values()) or size > len(d) - h: continue   # a literal magic string in executable code is not a container
         end = h + size; c = d.find(CTL_MAGIC, h + 12, end)
         while c >= 0:
-            desc, cmin, own = NEEDLE_RECORD[nvn2_ctl(d[c:min(c + NVN2_KEY_CTL, end)])]
+            nvn2 = nvn2_ctl(d[c:min(c + NVN2_KEY_CTL, end)])
+            desc, cmin, own = NEEDLE_RECORD[nvn2]
             if size < desc + cmin: break   # too small for this kind of payload: not a container (as before NVN2 payloads were read)
             s = c - desc
             if s < h + 12 or c + cmin > end: red(f'{label} NEEDLE @{h:#x}: incomplete NVN section at {c:#x}')
             co, ko, kn, cn = struct.unpack_from('<4I', d, s + 0x30)
-            if co != desc or cn < cmin or cn != struct.unpack_from('<I', d, c + own)[0]:
+            nctl = struct.unpack_from('<I', d, c + own)[0]   # an NVN control section's own length: the stored span can end in trailing data (SONIC FORCES; nxnative e8c62b9c, MIT)
+            if co != desc or not cmin <= nctl <= cn or nvn2 and nctl != cn:
                 red(f'{label} NEEDLE @{h:#x}: invalid control offset or control length at {s:#x}')
             if ko < co + cn or not kn or max(co + cn, ko + kn) > end - s:
                 red(f'{label} NEEDLE @{h:#x}: NVN section at {s:#x} is outside its HNSHV002 container')
-            ctl, code = d[c:c + cn], d[s + ko:s + ko + kn]
+            ctl, code = d[c:c + nctl], d[s + ko:s + ko + kn]
             st = glslc_stage(ctl, code)
             why = check(label, st, ctl, code) if st else 'unknown shader stage'
             if why: red(f'{label} NEEDLE @{h:#x}: NVN section at {s:#x}: {why}')
