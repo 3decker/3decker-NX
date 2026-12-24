@@ -16,6 +16,7 @@ import java.util.Set;
  * <li>{@link #ask}: back on Home after a session of 2 minutes or more (SessionStats' file, ended in the last 2 minutes), once a session: "How did it run?" with
  *     It ran well / It had problems, which open the report form (ReportIssue) with the session in it, Not now, and Don't ask again (Settings has nothing to undo it
  *     but clearing the app's data: a player who says so is not asked again).</li>
+ * <li>WorksNow.ask: in place of that question, when the player reported a problem of this game with an older app and it now ran about ten minutes.</li>
  * <li>{@link #offer30}: in place of that question once a game, after a slow session of a game that offers a 30 fps cap: Run at a steady 30 fps?</li>
  * <li>{@link #memoryAsk}: before a start, when the game's readiness rows need 8 GiB or more (ram_gib) and the phone has less than 40 % of that free now: close other
  *     apps first, or Play anyway (once a game per launcher process).</li>
@@ -47,6 +48,7 @@ final class AfterPlay {
         for (Game x : games) if (id.equalsIgnoreCase(x.titleId)) { g = x; break; }
         if (g == null) return false;
         Prefs.of(a).edit().putString("after_play_asked", String.valueOf(ended)).commit();
+        if (WorksNow.ask(a, g, m)) return true;
         if (offer30(a, g, m)) return true;
         final Game game = g;
         new dev.peanuts.ui.Sheet(a).setTitle(dev.peanuts.ui.Lang.any(a, "How did {} run?").replace("{}", g.name))

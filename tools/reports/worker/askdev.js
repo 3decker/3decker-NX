@@ -88,15 +88,19 @@ export function asksFor(issue) {
   return null;
 }
 
-// The owner's newest own comment on the issue for the app's popup ({id, title, text, at, kind}), or null: not the logs and the players' replies
-// this Worker posts with the same account. The app keeps the comment's id once shown and answered or closed, so it is not shown twice
-export function pickAsk(issue, comments) {
-  const kind = asksFor(issue);
-  if (!kind) return null;
+// The owner's newest own comment {id, text, at}, or null: not the logs and the players' replies this Worker posts with the same account
+export function newestOwn(comments) {
   const staff = (comments || []).filter(c => STAFF.includes(c.author_association) && !APP_POSTS.test(String(c.body || "")));
   const c = staff[staff.length - 1];
+  return c ? { id: c.id, text: String(c.body || "").slice(0, 4000), at: c.created_at } : null;
+}
+
+// The same for the app's window ({id, title, text, at, kind}), or null when the issue's labels ask for none (news.js reads the labels of many issues at once).
+// The app keeps the comment's id once shown and answered or closed, so it is not shown twice
+export function pickAsk(issue, comments) {
+  const kind = asksFor(issue), c = kind ? newestOwn(comments) : null;
   if (!c) return null;
-  return { id: c.id, title: String(issue.title || "").slice(0, 200), text: String(c.body || "").slice(0, kind === "question" ? 4000 : 2000), at: c.created_at, kind };
+  return { id: c.id, title: String(issue.title || "").slice(0, 200), text: c.text.slice(0, kind === "question" ? 4000 : 2000), at: c.at, kind };
 }
 
 // The route. h: worker.js's helpers {json, overLimit, plain, quiet, reportKey, github, ghGet, hmacHex, keySecret, keepContact, contactNote}

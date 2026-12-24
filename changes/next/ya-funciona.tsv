@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Si reportaste un problema de un juego y con una versión más nueva de la app ya corre unos 10 minutos, la app te pregunta una sola vez si ya funciona, con estrellas nuevas. Solo se envía si tocas «Enviar». Todavía no se ha probado en un teléfono.
+pt	Se você relatou um problema de um jogo e com uma versão mais nova do app ele já roda uns 10 minutos, o app pergunta uma única vez se já funciona, com novas estrelas. Só é enviado se você tocar em "Enviar". Ainda não foi testado em um celular.
+en	If you reported a problem of a game and with a newer version of the app it now runs about 10 minutes, the app asks once whether it works now, with new stars. It is sent only if you tap "Send". Not tested on a phone yet.
+source	WorksNow.java, ReportList.java; the Worker's continues.js (follow_up)

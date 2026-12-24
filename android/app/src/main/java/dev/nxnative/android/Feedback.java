@@ -28,22 +28,11 @@ final class Feedback {
     /** The same with the game's log excerpt (logExcerpt), when the player left "Attach the log" on; null or empty: none */
     static String sendBody(Kind k, String title, String report, String what, String log) { return sendBody(k, title, report, what, log, 0); }
 
-    /** 3DECKER-NX: the same with the number of an earlier report this one continues (continues: 311 or #311 typed, continuesNumber); 0: none. The Worker
+    /** 3DECKER-NX: the same with the number of an earlier report this one continues; 0: none. The Worker
      *  checks it is an issue of the reports repository, says "Continúa #N" in the new issue, labels it continuacion and links it from #N */
     static String sendBody(Kind k, String title, String report, String what, String log, int continues) {
         return "{\"kind\":" + quote(k.key) + ",\"title\":" + quote(title) + ",\"report\":" + quote(report) + ",\"what\":" + quote(scrubWords(what == null ? "" : what.trim(), 3000))
                 + (log == null || log.isEmpty() ? "" : ",\"log\":" + quote(log)) + (continues > 0 ? ",\"continues\":" + continues : "") + "}";
-    }
-
-    /** 3DECKER-NX: the earlier report's number as typed ("311", "#311", " # 311 "): 0 when nothing was typed, -1 when it is not a report number (letters, 0,
-     *  more than 7 digits), else the number */
-    static int continuesNumber(String typed) {
-        String s = typed == null ? "" : typed.trim();
-        if (s.isEmpty()) return 0;
-        java.util.regex.Matcher m = Pattern.compile("#?\\s*([0-9]{1,7})").matcher(s);
-        if (!m.matches()) return -1;
-        int n = Integer.parseInt(m.group(1));
-        return n > 0 ? n : -1;
     }
 
     /** At most this many characters of log go with a report (the Worker takes 60,000, and a GitHub comment 65,536) */
@@ -384,6 +373,8 @@ final class Feedback {
         BUILD("build", "2_build.yml", "Build", "It did not build or import"),
         GRAPHICS("graphics", "3_graphics.yml", "Graphics", "It draws wrong"),
         PERFORMANCE("performance", "4_performance.yml", "Performance", "It runs slowly or stutters"),
+        /** 3DECKER-NX: sent as the kind performance, which every reader of the reports knows, with the line "problem: sound" (the Worker adds the label sonido) */
+        SOUND("performance", "4_performance.yml", "Sound", "The sound is wrong"),
         WORKS("works", "5_works.yml", "Works", "It works well");
 
         final String key, form, word, words;
@@ -448,6 +439,7 @@ final class Feedback {
         m.put("format", String.valueOf(FORMAT));
         m.put("category", k.key);
         if (rating >= 1 && rating <= 5) m.put("rating", String.valueOf(rating));
+        if (k == Kind.SOUND) m.put("problem", "sound");   // ReportList.SOUND
         if (facts != null) m.putAll(facts);
         StringBuilder s = new StringBuilder();
         for (Map.Entry<String, String> e : m.entrySet()) {

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Enviar un reporte es más corto: «Enviar» es el botón principal, los datos técnicos y la página de GitHub quedan a un toque, y la app te ofrece unirlo a un reporte tuyo del mismo juego. Ahora puedes decir que el sonido está mal y, si das 3 estrellas o menos, qué podría ir mejor. Todavía no se ha probado en un teléfono.
+pt	Enviar um relatório ficou mais curto: "Enviar" é o botão principal, os dados técnicos e a página do GitHub ficam a um toque, e o app oferece juntá-lo a um relatório seu do mesmo jogo. Agora você pode dizer que o som está errado e, se der 3 estrelas ou menos, o que poderia melhorar. Ainda não foi testado em um celular.
+en	Sending a report is shorter: "Send" is the main button, the technical details and GitHub's page are one tap away, and the app offers to join it to a report of yours for the same game. You can now say that the sound is wrong and, with 3 stars or fewer, what could be better. Not tested on a phone yet.
+source	FeedbackFlow.java, Feedback.java, ReportHints.java, ReportList.java

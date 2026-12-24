@@ -2,7 +2,7 @@
 // The route's tests need worker.js (with worker.js.continues.patch applied) beside this file; in 3decker-NX's tools/reports/worker they are skipped
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { continuesOf, continuesLine, linkComment, findEarlier, mayLink, linkBoth, LABEL, CONT_PER_DAY, LINK_PREFIX } from "./continues.js";
+import { answerOf, continuesOf, continuesLine, linkComment, findEarlier, mayLink, linkBoth, LABEL, CONT_PER_DAY, LINK_PREFIX } from "./continues.js";
 import { pickAsk } from "./askdev.js";
 
 let worker = null;
@@ -26,6 +26,16 @@ test("the lines it writes", () => {
   assert.equal(continuesLine(311), "**Continúa #311 / Continues #311**");
   assert.equal(linkComment(420), "Continuación desde la app: #420");
   assert.ok(linkComment(420).startsWith(LINK_PREFIX));
+});
+
+test("Does it work now?: the answer in the report's lines, its label and its words", () => {
+  assert.equal(answerOf("format: 1\ncategory: works\nfollow_up: fixed\ncontinues: #311").label, "ya-funciona");
+  assert.equal(answerOf("follow_up: better").label, "mejor-no-del-todo");
+  assert.equal(answerOf("follow_up: same").label, "sigue-igual");
+  for (const none of ["", null, "format: 1", "follow_up: -", "follow_up: fixedly", "x follow_up: same"]) assert.equal(answerOf(none), null, String(none));
+  assert.equal(linkComment(420, answerOf("follow_up: same")), "Continuación desde la app: #420 (sigue igual / still the same)");
+  // never taken for the developer's words
+  assert.equal(pickAsk({ title: "t", labels: [{ name: "necesita-info" }], state: "open" }, [{ id: 1, author_association: "OWNER", body: linkComment(420, answerOf("follow_up: fixed")) }]), null);
 });
 
 test("only an existing issue of the reports repository counts: not a pull request, a missing number, a moved or locked issue", async () => {

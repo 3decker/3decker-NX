@@ -34,11 +34,11 @@ class OnTheJvm(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def test_when(self):
-        for k, want in {'new installation': 'false', 'new installation, a week later': 'true', 'updated to the first version that asks': 'true', 'asked, same version': 'false',
-                        'asked, a week later': 'true', 'asked, then updated': 'true', 'off': 'false', 'clock a little back': 'false', 'clock was far ahead': 'true'}.items():
+        for k, want in {'new installation': 'false', 'new installation, a week later': 'true', 'updated to the first version that asks': 'true', 'asked': 'false',
+                        'asked, a week later': 'true', 'asked, then updated': 'false', 'asked, updated, a week later': 'true', 'off': 'false', 'clock a little back': 'false', 'clock was far ahead': 'true'}.items():
             self.assertEqual(self.out[k], want, k)
             self.assertEqual(self.out['why ' + k] == 'null', want == 'true', k)   # the log has a reason exactly when it is not time
-        self.assertEqual(self.out['why asked, same version'], 'already shown in this version (1.8.0) 144 h ago')
+        self.assertEqual(self.out['why asked'], 'already shown 144 h ago, less than a week')
         self.assertEqual(self.out['why new installation'], 'new installation, 24 h ago')
         self.assertEqual(self.out['why off'], "Don't ask again was picked")
 
