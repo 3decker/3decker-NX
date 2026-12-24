@@ -36,6 +36,8 @@ Yakuza Kiwami's profile (dm/games/0100C9801FEE6000) from Peanuts Native's open p
 all by GJR787878, GPL-3.0-or-later; the profile's list of recorded pipelines (pso_manifest.tsv) from nxnative (https://github.com/seedds/nxnative), under
 the MIT notice preserved below (Copyright (c) 2026 seedds)
 
+FIFA 18's profile (dm/games/0100F7B002340000) from Peanuts Native's open pull request #98 by kenccc, GPL-3.0-or-later
+
 The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdragon.py) and its test cases from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

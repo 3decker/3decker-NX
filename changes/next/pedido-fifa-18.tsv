@@ -1,0 +1,9 @@
+games	0100F7B002340000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	579
+es	Ya se puede preparar desde la app, solo con el juego base 1.0.0, sin actualización. Si tienes una actualización, no la añadas: con ella no está probado. Algunas caras pueden verse mal de cerca. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Já pode ser preparado pelo app, só com o jogo base 1.0.0, sem atualização. Se você tem uma atualização, não a adicione: com ela não foi testado. Alguns rostos podem sair errados de perto. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».
+en	It can now be prepared in the app, with the base game 1.0.0 only, without an update. If you have an update, do not add it: it was not tried with one. Some faces may look wrong up close. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+source	igawa6/peanuts-native #98 (GPL-3.0-or-later)

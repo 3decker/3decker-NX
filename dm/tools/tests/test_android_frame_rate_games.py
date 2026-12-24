@@ -687,6 +687,7 @@ EXPECTED = {
     '01009FB016286000': ('Sonic Origins', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010086C00AF7C000': ('Yo-kai Watch 4++', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100C9801FEE6000': ('Yakuza Kiwami', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '0100F7B002340000': ('FIFA 18', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010044700DEB0001': ("Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue", 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
     '010044700DEB0000': ("Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag", 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
     '01006E001823C000': ('Sonic Racing CrossWorlds', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
