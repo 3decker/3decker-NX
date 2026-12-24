@@ -49,6 +49,10 @@ static int save_now(void) {
     uint64_t m = g_made; if (m != g_saved_at) { usleep(300000); g_saved_at = m; disk = m; }
     atomic_fetch_sub(&in, 1); return 1;
 }
+// the session segments (vka_pcdelta.inc) on a big cache: a save of the new pipelines alone
+static int apart; static _Atomic uint64_t g_pd_made, seg;
+static enum vka_save_work pd_work(int calm) { (void)calm; return apart ? VKA_SAVE_DELTA : VKA_SAVE_ALL; }
+static int pd_save(void) { usleep(300000); uint64_t m = g_made; seg = m; g_pd_made = m; return 1; }
 @FUNCS@
 static double since(uint64_t t) { return (now_ns() - t) / 1e6; }
 int main(void) {
@@ -74,6 +78,10 @@ int main(void) {
     vka_save_request(&g_save_queue, VKA_SAVE_RECIPES); assert(vka_pso_save_wait(0) == 1);
     // force 1 stays on the caller, after a save in progress
     g_made = 7; vka_pso_save(3); usleep(50000); g_made = 8; vka_pso_save(1); assert(disk == 8); assert(most == 1);
+    // segments: the big cache's new pipelines are saved in play too, on the schedule, and suspend waits for them as for a full save; nothing new, nothing asked
+    apart = 1; g_made = 9; g_save_ns = now_ns() - 21000000000ull; vka_pso_save(0); assert(vka_pso_save_wait(20) == 0 && vka_pso_save_wait(5000) == 1 && seg == 9 && disk == 8);
+    g_save_ns = now_ns() - 21000000000ull; vka_pso_save(0); assert(vka_pso_save_wait(0) == 1);
+    g_made = 10; vka_pso_save(3); assert(vka_pso_save_wait(5000) == 1 && seg == 10 && disk == 8);
     return 0;
 }
 '''

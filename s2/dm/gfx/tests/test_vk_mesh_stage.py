@@ -175,6 +175,30 @@ class MeshStage(unittest.TestCase):
         for rec, facts in ((record(code), dict(pair=['p'])), (id_rec, {}), (id_rec, dict(pair=[])), (id_rec, dict(pair=['p'], prim_id=0))):
             _, j, _ = self.build(code, mesh, rec, **facts); self.assertNotIn('mesh_work', j)
 
+    def test_resident_evil_requiem_shapes(self):
+        """The layouts of Resident Evil Requiem's five programs that 1.7.4 refused (from the tables Swap2-Native published), in programs written here: there is no copy of the game"""
+        # 8226b99f0a5c4a4d, 94691abe248e584d: position alone, its copy from byte 0x800 on, right after 128 vertices of 4 planes. bc0b46283eb5c84d: 6 planes and 4 values a primitive,
+        # the copy from 0x1000 on. Nothing reads the copy: the planes and the indices are as without it
+        for mesh, start, words in (([128, 128, 128, 0, 1, 2, 3], 0x800, 4), ([128, 64, 128, 0, 1, 2, 3, 4, 5, -1, 8, 9, 10, 11], 0x1000, 6)):
+            head, tail = [stage(STAGE_LOAD, HEADER, rd=1)], [stage(STAGE_STORE, INDICES, rb=1, imm=4), stage(STAGE_STORE, COUNTS, rb=1, imm=3)]
+            planes = [stage(STAGE_STORE, PLANES, rb=1, imm=p * 0x80 + 4 * v) for v in (0, 31) for p in range(words)]
+            copy = [stage(STAGE_STORE, SCRATCH, rb=1, imm=start + v * 4 * words + 4 * p) for v in (0, 31, 127) for p in range(words)]
+            base, code = program(*head, *planes, *tail), program(*head, *planes, *copy, *tail)
+            m, j, _ = self.build(code, mesh, record(code, 128 * 4 * words)); b, _, _ = self.build(base, mesh, record(base))
+            self.assertEqual(j['shared'], 0); self.assertNotIn('mesh_work', j)
+            r, q = Run(m, 32, 7), Run(b, 32, 7)
+            self.assertEqual(self.position(m, r), self.position(b, q)); self.assertEqual(self.position(m, r)[31, 3], 7)
+            self.assertEqual(self.out(m, r, 5296), self.out(b, q, 5296))
+        # a49d4efddc2ac108, b08c2a342afbf2ff: 126 triangles that read x, y and w of their vertices back to cull, and write the primitive id
+        at = lambda v, p: v // 32 * 0x200 + p * 0x80 + v % 32 * 4
+        code = program(stage(STAGE_LOAD, HEADER, rd=1), *[stage(STAGE_STORE, PLANES, rb=1, imm=at(v, p)) for v in (0, 33, 127) for p in (0, 1, 3)],
+                       *[stage(STAGE_LOAD, PLANES, rd=2 + i, imm=at(v, p)) for i, (v, p) in enumerate(((0, 0), (33, 1), (127, 3)))],
+                       *[stage(STAGE_STORE, PLANES, rb=2 + i, imm=at(5, i)) for i in range(3)], stage(STAGE_STORE, PLANES, rb=1, imm=0x800 + 125 // 32 * 0x80 + 125 % 32 * 4),
+                       stage(STAGE_STORE, COUNTS, rb=1, imm=3))
+        m, j, _ = self.build(code, [128, 126, 128, 0, 1, 2, 3, -1, -3], record(code, primitive_id=True), pair=['p'])
+        self.assertEqual(j['mesh_work'], {'plane_loads': [4, 128], 'primitive_id': [0, 1, 126, 32]})
+        r = Run(m, 32, group=9); p = self.position(m, r); self.assertEqual([p[5, i] for i in range(3)], [9, 9, 9])
+        var = next(v for v, d in m.decos.items() if d.get(spv.DEC_LOCATION) == [spv.MESH_ID_LOC]); self.assertEqual({k[1]: v for k, v in r.mem.items() if k[0] == var and v}, {125: 9})
 
 
 class SizeQuery(unittest.TestCase):

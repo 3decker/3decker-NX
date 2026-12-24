@@ -1,0 +1,8 @@
+games	01007EF00011E000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Arregla un cierre al cargar algunos modelos, como al viajar a la zona de la Torre Gerudo. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
+pt	Corrige um fechamento ao carregar alguns modelos, como ao viajar para a área da Torre Gerudo. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
+en	Fixes a crash while some models load, for example when travelling to the Gerudo Tower area. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
+source	patches.py MATCH_STUBS (nxnative f2b1d20f, a35c55fd, MIT)

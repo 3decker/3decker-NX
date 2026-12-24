@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parents[3]
 TOOLS = REPO / 'dm/tools'
 sys.path.insert(0, str(TOOLS))
 from nso_asm import ADDI, ADRP, B, BL, BLR, LDRX, NOP, STRX   # noqa: E402
-from nso_match import locate_stub, read_patch_table   # noqa: E402
+from nso_match import Image, locate_stub, read_patch_table   # noqa: E402
 
 RET, U64 = 0xD65F03C0, (1 << 64) - 1
 ARCEUS, XCDE, SMO = 'aee8f150dda1b5a838806e1a5ea6827a', '92c78bb3dcbbc3f7a3caf601d7b85f7a', 'b424be150a8e7d78701cbe7a439d9ebf'
@@ -569,6 +569,164 @@ class Located(unittest.TestCase):
             ('branch in wrapper', build(branch_in_wrap=True)),
         ):
             self.assertIsNone(locate_stub(img, te, rules, lambda _: None), f'should fail closed for {label}')
+
+    def test_gsys_model_cmd_pool_round_stub(self):
+        rule, = profile('01007EF00011E000').MATCH_STUBS['main']; stub = rule['stub']
+
+        def run_stub(others, got=0x1d6ea90):
+            base, patch_base = 0xfafc1c, 0x1ea0000
+            emitted, sites, puts = [], [], []
+            ctx = SimpleNamespace(
+                base=base, others=others,
+                here=lambda: patch_base + 4 * len(emitted),
+                emit=lambda w: emitted.append(w & 0xffffffff),
+                site=lambda off, orig: sites.append((off, orig)),
+                put=lambda off, words, why: puts.append((off, list(words), why)),
+                found=dict(rule['reviewed'][0], got=got),
+            )
+            stub(ctx)
+            return base, patch_base, emitted, sites, puts
+
+        base, patch_base, words, sites, puts = run_stub({'GPUMemBlockBase::allocImpl': 0xebf740, 'GPUMemMgr::alloc': 0xec0640})
+        site = base + 0xc1c
+        self.assertEqual(sites, [(site, '01f57e92')])
+        self.assertEqual(len(puts), 1)
+        self.assertEqual(puts[0][0], site)
+        self.assertEqual(puts[0][1], [B(site, patch_base)])
+        self.assertEqual(len(words), 15)
+        self.assertEqual(words[-1], B(patch_base + 56, site + 4))
+
+        # Execute the emitted ARM64 sequence across all control-flow paths
+        got, s_inst_ptr, mgr_ptr = 0x1d6ea90, 0x2000000, 0x3000000
+
+        def eval_stub(x8_in, mgr_valid=True, flags=2, min_pool=0x4000):
+            regs = {i: 0 for i in range(32)}
+            regs[8] = x8_in
+            mem64 = {got: s_inst_ptr, s_inst_ptr: mgr_ptr if mgr_valid else 0, mgr_ptr + 0x78: min_pool}
+            mem8 = {mgr_ptr + 0x80: flags}
+            hi_flag = False
+            pc = patch_base
+            for _ in range(32):
+                if pc == site + 4:
+                    return regs[1]
+                idx = (pc - patch_base) // 4
+                w = words[idx]
+                if w == 0x927ef501: regs[1] = regs[8] & ~3
+                elif w == 0x913ffc28: regs[8] = (regs[1] + 0xfff) & ((1 << 64) - 1)
+                elif w == 0x9274cd08: regs[8] &= ~0xfff
+                elif (w & 0x9f000000) == 0x90000000:
+                    rd = w & 31
+                    imm = (((w >> 5) & 0x7ffff) << 2 | (w >> 29) & 3) << 12
+                    if imm & (1 << 32): imm -= 1 << 33
+                    regs[rd] = (pc & ~0xfff) + imm
+                elif (w & 0xffc00000) == 0xf9400000:
+                    rd, rn, imm = w & 31, (w >> 5) & 31, ((w >> 10) & 0xfff) * 8
+                    regs[rd] = mem64[regs[rn] + imm]
+                elif (w & 0xff000000) == 0xb4000000:
+                    rt = w & 31
+                    imm = ((w >> 5) & 0x7ffff) << 2
+                    if regs[rt] == 0: pc += imm; continue
+                elif (w & 0xffc00000) == 0x39400000:
+                    rd, rn, imm = w & 31, (w >> 5) & 31, (w >> 10) & 0xfff
+                    regs[rd] = mem8[regs[rn] + imm]
+                elif (w & 0x7f000000) == 0x37000000:
+                    rt, bit, imm = w & 31, ((w >> 19) & 0x1f), ((w >> 5) & 0x3fff) << 2
+                    if (regs[rt] >> bit) & 1: pc += imm; continue
+                elif w == 0x913ffd29: regs[9] = (regs[9] + 0xfff) & ((1 << 64) - 1)
+                elif w == 0x9274cd29: regs[9] &= ~0xfff
+                elif w == 0xeb09011f: hi_flag = regs[8] > regs[9]
+                elif w == 0x9a898101: regs[1] = regs[8] if hi_flag else regs[9]
+                elif (w & 0xfc000000) == 0x14000000:
+                    imm = w & 0x3ffffff
+                    if imm & (1 << 25): imm -= 1 << 26
+                    pc += imm * 4; continue
+                else:
+                    self.fail(f'unexpected stub word {w:#010x} at {pc:#x}')
+                pc += 4
+            self.fail('stub did not return to site + 4')
+
+        self.assertEqual(eval_stub(0x2478 + 0x203), 0x4000)           # BotW FldObj_RuinStatueKnight_A-03: rounded to min_pool_size
+        self.assertEqual(eval_stub(0x5200 + 0x203), 0x6000)           # larger than min_pool_size: rounded to 4 KB multiple
+        self.assertEqual(eval_stub(0x3e00 + 0x203), 0x4000)           # exact min_pool_size boundary
+        self.assertEqual(eval_stub(0x2478 + 0x203, min_pool=0x1500), 0x3000)  # non-4K min_pool_size rounds to 0x2000 < align4K(0x2678)
+        self.assertEqual(eval_stub(0x2478 + 0x203, mgr_valid=False), 0x2678)  # null sInstance keeps original req_size
+        self.assertEqual(eval_stub(0x2478 + 0x203, flags=3), 0x2678)          # single-block pool mode keeps original req_size
+
+    def test_gsys_model_cmd_pool_locator(self):
+        rule, = profile('01007EF00011E000').MATCH_STUBS['main']
+
+        def make_img(*, r_tmp=8, r_size=19, flags_off=0x80, min_pool_off=0x78, via_wrapper=True,
+                     clobber_scratch=False, omit_add200=False, omit_108=False, omit_ubfx=False):
+            img = bytearray(0x4000)
+            te = 0x2000
+            struct.pack_into('<I', img, 4, 0x20); img[0x20:0x24] = b'MOD0'
+            model_fn, alloc_wrap, alloc_impl, mgr_alloc = 0x200, 0x400, 0x500, 0x600
+            target_alloc = alloc_wrap if via_wrapper else alloc_impl
+
+            mws = [
+                0x91080c00 | (r_size << 5) | r_tmp,                              # add xTmp, xSize, #0x203
+                0x927ef401 | (r_tmp << 5),                                       # and x1, xTmp, #~3
+                0x52800083,                                                      # mov w3, #4
+                0x52800024,                                                      # mov w4, #1
+                *([0xaa0903e2] if clobber_scratch else []),                      # optional mov x2, x9 (reads scratch x9!)
+                BL(model_fn + 4 * (4 + int(clobber_scratch)), target_alloc),
+                0x91080000 | (r_size << 5) | r_size if not omit_add200 else NOP, # add xSize, xSize, #0x200
+                0xd65f03c0,
+            ]
+            wrap_ws = [BL(alloc_wrap, alloc_impl), 0x79005693, 0xd65f03c0]       # bl allocImpl; strh w19, [x20, #0x2a]; ret
+            impl_ws = [
+                0x3940a008,                                                      # ldrb w8, [x0, #0x28]
+                0xf900181f,                                                      # str xzr, [x0, #0x30]
+                0x7900541f,                                                      # strh wzr, [x0, #0x2a]
+                ADRP(8, alloc_impl + 12, 0x2080),
+                LDRX(8, 8, 0x80 // 8),
+                0xf9400100,                                                      # ldr x0, [x8]
+                BL(alloc_impl + 24, mgr_alloc),
+                0xd65f03c0,
+            ]
+            mgr_ws = [
+                0x913ffc68,                                                      # add x8, x3, #0xfff
+                0x39400308 | (flags_off << 10),                                  # ldrb w8, [x24, #flags_off]
+                0x36000088,                                                      # tbz w8, #0, +16
+                0x52802108 if not omit_108 else NOP,                             # mov w8, #0x108
+                0xd65f03c0,
+                0xf9400308 | ((min_pool_off // 8) << 10),                        # ldr x8, [x24, #min_pool_off]
+                0x913ffd08,                                                      # add x8, x8, #0xfff
+                0x9274cd06,                                                      # and x6, x8, #~0xfff
+                0x39400308 | (flags_off << 10),                                  # ldrb w8, [x24, #flags_off]
+                0x53010508 if not omit_ubfx else NOP,                            # ubfx w8, w8, #1, #1
+                0xd65f03c0,
+            ]
+            fns = {model_fn: mws, alloc_impl: impl_ws, mgr_alloc: mgr_ws}
+            if via_wrapper:
+                fns[alloc_wrap] = wrap_ws
+            struct.pack_into('<ii', img, 0x30, 0x3000 - 0x20, 0x300c + len(fns) * 8 - 0x20)
+            img[0x3000:0x3004] = bytes((1, 0x1b, 3, 0x3b))
+            struct.pack_into('<iI', img, 0x3004, 0x3200 - 0x3004, len(fns))
+            struct.pack_into('<II', img, 0x3200, 16, 0); img[0x3208:0x3211] = b'\x01zR\0\x04\x78\x1e\x01\x1b'
+            for idx, (s, code) in enumerate(sorted(fns.items())):
+                struct.pack_into('<' + 'I' * len(code), img, s, *code)
+                fde = 0x3240 + idx * 24
+                struct.pack_into('<ii', img, 0x300c + idx * 8, s - 0x3000, fde - 0x3000)
+                struct.pack_into('<IIiI', img, fde, 16, fde + 4 - 0x3200, s - (fde + 8), 4 * len(code))
+            return img, te, model_fn, alloc_impl, mgr_alloc
+
+        # Matches BotW layout (via alloc wrapper) and shifted registers/offsets (direct allocImpl).
+        for r_tmp, r_size, f_off, p_off, wrap in ((8, 19, 0x80, 0x78, True), (11, 21, 0x88, 0x80, False)):
+            img, te, model_fn, alloc_impl, mgr_alloc = make_img(
+                r_tmp=r_tmp, r_size=r_size, flags_off=f_off, min_pool_off=p_off, via_wrapper=wrap)
+            _, base, others = locate_stub(img, te, [rule], lambda _: None); found = rule['locate'](Image(img, te))[1]
+            self.assertEqual(base, model_fn)
+            self.assertEqual(others, {'GPUMemBlockBase::allocImpl': alloc_impl, 'GPUMemMgr::alloc': mgr_alloc})
+            self.assertEqual(found, {'site_off': 4, 'src_reg': r_tmp, 'adrp_off': 12, 'ldr_off': 16, 'got': 0x2080, 'flags_off': f_off, 'min_pool_off': p_off})
+
+        for label, img, te in (
+            ('live scratch x9 before bl', *make_img(clobber_scratch=True)[:2]),
+            ('missing add +0x200', *make_img(omit_add200=True)[:2]),
+            ('missing single-block 0x108', *make_img(omit_108=True)[:2]),
+            ('missing flags ubfx', *make_img(omit_ubfx=True)[:2]),
+        ):
+            self.assertIsNone(locate_stub(img, te, [rule], lambda _: None), label)
 
 
 def signed(n, bits): return n - (1 << bits) if n >> bits - 1 & 1 else n

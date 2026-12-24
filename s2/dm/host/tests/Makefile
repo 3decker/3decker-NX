@@ -136,6 +136,7 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_android_lateblend
 	$(B)/t_android_libsahead
 	$(B)/t_android_cachefile
+	rm -rf $(B)/pcdelta && mkdir $(B)/pcdelta && $(B)/t_android_pcdelta $(B)/pcdelta
 	$(B)/t_android_fiber_entry
 	$(B)/t_android_pwlist
 	$(B)/t_android_fmtlist
@@ -687,6 +688,10 @@ $(B)/t_log_groups: t_log_groups.c ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_log_groups.c
 # The pipeline cache stamp: which file a run reads after a shader library update (vka_pckeep.h; vka_pso.c pc_open_once)
 run: $(B)/t_android_cachefile
+# The pipeline cache's session segments: what a game that Android closed keeps (vka_pcdelta.h, vka_pcdelta.inc)
+run: $(B)/t_android_pcdelta
+$(B)/t_android_pcdelta: t_android_pcdelta.c $(VKA)/vka_pcdelta.h $(VKA)/vka_pcdelta.inc $(VKA)/vka_cachefile.h $(VKA)/vka_pckeep.h $(VKA)/vka_pso_saver.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../third_party/vulkan-headers/include -o $@ t_android_pcdelta.c -pthread
 run: $(B)/t_android_fiber_entry
 $(B)/t_android_fiber_entry: t_android_fiber_entry.c ../android/fiber_entry.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -o $@ t_android_fiber_entry.c

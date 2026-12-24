@@ -561,6 +561,13 @@ One row per profile; the notes are each profile's `README.md`.
 | [Sonic Racing CrossWorlds](01006E001823C000/README.md) | `01006E001823C000` | 2.00 | 18.3.1 | Unreal Engine 4, CRIWARE; profile from peanuts-kits #138, untested here | NVN |
 | [Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag](010044700DEB0000/README.md) | `010044700DEB0000` | 1.0.0 | 8.2.0 | Scimitar engine; profile from peanuts-kits #133, untested here | NVN |
 | [Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue](010044700DEB0001/README.md) | `010044700DEB0001` | 1.0.0 (program 1) | 8.2.0 | Scimitar engine; profile from peanuts-kits #134, untested here | NVN |
+| [Yo-kai Watch 4++](010086C00AF7C000/README.md) | `010086C00AF7C000` | 2.2.0 | 7.3.2 | LEVEL5's engine, CRIWARE; profile from peanuts-native #3853, untested here | NVN |
+| [Yakuza Kiwami](0100C9801FEE6000/README.md) | `0100C9801FEE6000` | 1.01 | 18.3.2 | RGG Studio's engine (before the Dragon Engine), CRIWARE; profile from peanuts-native #3524, untested here | NVN |
+| [FIFA 18](0100F7B002340000/README.md) | `0100F7B002340000` | 1.0.0 | 3.4.0 | EA's FIFA engine; profile from peanuts-native #98, untested here | NVN |
+| [Minecraft Legends](01007C6012CC8000/README.md) | `01007C6012CC8000` | 1.18.19068.0 | 14.3.0 | RenderDragon; profile from peanuts-kits #103, untested here | NVN |
+| [Splatoon 3](0100C2500FC20000/README.md) | `0100C2500FC20000` | 12.0.1 | 20.5.32 | Nintendo EPD (sead / agl); profile from peanuts-kits #100, untested here | NVN |
+| [BOXBOY! + BOXGIRL!](010018300D006000/README.md) | `010018300D006000` | 1.0.1 | 6.4.2 | Unity 2017.4 IL2CPP, FMOD; profile from nxnative #3611, untested here | NVN |
+| [NINJA GAIDEN 3: Razor's Edge](01002AF014F4C000/README.md) | `01002AF014F4C000` | 1.0.1 | 10.4.1 | Team Ninja's KTGL, KTSL; profile from nxnative, untested here | NVN |
 
 ## Keys
 

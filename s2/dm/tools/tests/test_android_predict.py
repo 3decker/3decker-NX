@@ -458,6 +458,8 @@ static int pstate_fill(pstate *p, vka_shader *const *s, const vka_layout *l, con
 static void pstate_free(pstate *p) { free(p); }
 static struct { int dev, driver_id, pc_merge; } V;
 static VkPipelineCache g_pc = 1;
+static int pd_routes(int c, unsigned f) { (void)c; (void)f; return 0; }   // the session segments (vka_pcdelta.inc): off
+static int pd_graphics(const info *i, VkPipeline *p) { (void)i; (void)p; return -1; }
 static pthread_rwlock_t g_pc_access;
 static int create(int d, int c, int n, const info *i, void *a, VkPipeline *p) {
     (void)d; (void)c; (void)n; (void)i; (void)a;

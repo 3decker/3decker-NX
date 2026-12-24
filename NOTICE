@@ -27,6 +27,29 @@ The Joy-Con IR camera's service and the shared memory it hands out (dm/host/hle_
 shader archive (dm/gfx/tools/ssr_noire.py) and its test cases after nxnative (https://github.com/seedds/nxnative), under the MIT notice
 preserved below (Copyright (c) 2026 seedds)
 
+Yo-kai Watch 4++'s profile (dm/games/010086C00AF7C000) from Peanuts Native's open pull request #3853 and the reader of Level-5's HBH1 shader files
+(dm/gfx/tools/ssr_hbh1.py, shader_split.py hbh1_shader) with its test from its #3852, both by dani1449, GPL-3.0-or-later; the reader is after nxnative's
+(https://github.com/seedds/nxnative), whose list of recorded pipelines the profile carries too, under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
+Yakuza Kiwami's profile (dm/games/0100C9801FEE6000) from Peanuts Native's open pull request #3524, the readers of its shader archives
+(dm/gfx/tools/ssr_parc.py, ssr_parc_main.py) from its #3508 and the jump table form in dm/tools/patch_nso.py (jump_scheduled_offsets, adr) from its #3510,
+all by GJR787878, GPL-3.0-or-later; the profile's list of recorded pipelines (pso_manifest.tsv) from nxnative (https://github.com/seedds/nxnative), under
+the MIT notice preserved below (Copyright (c) 2026 seedds)
+
+FIFA 18's profile (dm/games/0100F7B002340000) from Peanuts Native's open pull request #98 by kenccc, GPL-3.0-or-later
+
+Minecraft Legends' profile (dm/games/01007C6012CC8000) from peanuts-kits' open pull request #103 (https://github.com/davdxpx/peanuts-kits/pull/103) by Filip722,
+GPL-3.0-only
+
+Splatoon 3's profile (dm/games/0100C2500FC20000), without its shader tables, from peanuts-kits' open pull request #100
+(https://github.com/davdxpx/peanuts-kits/pull/100) by Filip722, GPL-3.0-only
+
+BOXBOY! + BOXGIRL!'s profile (dm/games/010018300D006000) from nxnative's open pull request #3611 (https://github.com/seedds/nxnative/pull/3611) by
+Ishtiaq Ul Haq Syed, under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
+NINJA GAIDEN 3: Razor's Edge's profile (dm/games/01002AF014F4C000) and the reader of its databin archives (dm/gfx/tools/ssr_databin.py) from nxnative
+(https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdragon.py) and its test cases from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

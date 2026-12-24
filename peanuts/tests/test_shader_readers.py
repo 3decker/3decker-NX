@@ -24,7 +24,7 @@ for k, v in _SAVED.items():
 # the constant of shader_split.py each claim is (its job planning and direct_file go by these): a reader's magic and the split's must not drift apart
 SAME = {'vfs3': ['VFS3'], 'arh': [], 'nlg': ['NLG_DICT'], 'idrk': ['IDRK', 'PDRK'], 'trinity': ['ONEPACK'], 'pdat': ['PDAT'], 'zip': ['ZIP', 'VZIP'],
         'pkz': ['PKZL'], 'cra': ['CRA'], 'cpk': ['CPK'], 'mvgl': ['MVGL'], 'kpka': ['KPKA'], 'smash_arc': ['SMASH_ARC'], 'drp': ['DRP'], 'bnd2': ['BND2'],
-        'iga': ['IGA'], 'kt': ['SPKG'], 'ue3': ['UE3_TAG'], 'rfrm': ['RFRM'], 'mtarc': ['MTARC'], 'bea': ['SCNE'], 'gfpak': ['GFPAK'], 'fzlc': ['FZLC'], 'rdhs': ['RDHS']}
+        'iga': ['IGA'], 'kt': ['SPKG'], 'ue3': ['UE3_TAG'], 'rfrm': ['RFRM'], 'mtarc': ['MTARC'], 'bea': ['SCNE'], 'gfpak': ['GFPAK'], 'fzlc': ['FZLC'], 'rdhs': ['RDHS'], 'hbh1': ['HBH1']}
 TAGS = {'zip': 'ZIP', 'ue_legacy': 'UE_LEGACY', 'ue_io': 'UE_IO', 'frostbite': 'FB_CAS', 'd3cpk': 'D3CPK', 'ttdat': 'TTDAT', 'mvgl': 'MVGL'}
 
 
@@ -41,6 +41,8 @@ def samples(r):
     path, rel = ('/sample/file.pkdswitch', 'file.pkdswitch') if r.name == 'pkd' else ('/sample/file.bin', 'file.bin')   # pkd: a .pkdswitch only (its takes)
     if r.name == 'telltale': path, rel = '/sample/English_shaders_mem.ttarch2', 'English_shaders_mem.ttarch2'
     job = None if r.job is None else (path, rel, (('sample',) if r.job == sr.ANY_JOB else (r.job, 0, 0)))
+    if r.name == 'databin': path, rel = '/sample/databin', 'databin'   # claimed by its name too
+    if r.name == 'parc': path, rel = '/sample/file.par', 'file.par'   # claimed by its name too
     out = []
     if r.name == 'noire': path, rel = '/sample/out.wad.nx', 'out.wad.nx'   # claimed by its name too
     for o, b in r.magics:
@@ -132,7 +134,7 @@ class Registry(unittest.TestCase):
             with self.subTest(r.name):
                 if r.name in SAME: self.assertLessEqual({getattr(ss, n) for n in SAME[r.name]}, {b for _, b in r.magics})
                 if r.name in TAGS: self.assertEqual(r.job, getattr(ss, TAGS[r.name]))
-        self.assertEqual(set(SAME) | set(TAGS) | {'arh', 'linkdata', 'bdt', 'bl', 'tiger', 'p3a', 'heaps', 'snowdrop', 'vbf', 'ycd', 'hvp', 'eabig', 'bnd2_v2', 'nmpl', 'rpf6', 'pkd', 'vc2k', 'rfx', 'telltale', 'idcl', 'ipk', 'casc', 'tgp0', 'octane', 'renderdragon', 'forge', 'noire'}, {r.name for r in sr.READERS},
+        self.assertEqual(set(SAME) | set(TAGS) | {'arh', 'linkdata', 'bdt', 'bl', 'tiger', 'p3a', 'heaps', 'snowdrop', 'vbf', 'ycd', 'hvp', 'eabig', 'bnd2_v2', 'nmpl', 'rpf6', 'pkd', 'vc2k', 'rfx', 'telltale', 'idcl', 'ipk', 'casc', 'tgp0', 'octane', 'renderdragon', 'forge', 'noire', 'parc', 'databin'}, {r.name for r in sr.READERS},
                          'a new reader: add its claim\'s shader_split constant to SAME / TAGS, or its name to the readers without one')
 
     def test_names_asked_of_shader_split_exist(self):

@@ -23,6 +23,7 @@
 #   scan_main  scan_main(ss, img, label) → [(label, stage, control section, code area), ...]; [] at once for a main that is not one (a cheap test first:
 #              it runs on every game's main)
 #   TAG        the label tag of its shaders ('#<NAME>@'); SINGLE_STAGE (optional) the tags whose every shader is a program of one stage
+#   claimed_spans (optional) claimed_spans(ss, img) → [(start, end)] of main its shaders came from compressed, which raw_shaders leaves out (3DECKER-NX, main_spans)
 #   KIND       (optional) its name in shader_map.tsv's kind line, shown only when one of its shaders is in the map
 import ssr_vfs3, ssr_arh, ssr_nlg, ssr_idrk, ssr_trinity, ssr_pdat, ssr_zip, ssr_ue_legacy, ssr_ue_io, ssr_frostbite, ssr_pkz, ssr_cra, ssr_d3cpk
 import ssr_ttdat, ssr_idcl, ssr_cpk, ssr_mvgl, ssr_kpka, ssr_smash_arc, ssr_drp, ssr_bdt, ssr_bl, ssr_tiger, ssr_vc2k, ssr_linkdata, ssr_bnd2_v2, ssr_bnd2, ssr_p3a, ssr_iga, ssr_rpf6, ssr_pkd, ssr_heaps, ssr_kt, ssr_ue3, ssr_telltale
@@ -33,14 +34,17 @@ import ssr_ipk   # 3DECKER-NX: UbiArt IPK (Rayman Legends)
 import ssr_tgp0, ssr_octane   # 3DECKER-NX: Sakuna: Of Rice and Ruin, Toy Story 3
 import ssr_renderdragon   # 3DECKER-NX: Minecraft Legends
 import ssr_noire   # 3DECKER-NX: L.A. Noire
+import ssr_databin   # 3DECKER-NX: NINJA GAIDEN 3: Razor's Edge (Team Ninja)
+import ssr_parc, ssr_parc_main   # 3DECKER-NX: Yakuza Kiwami (RGG Studio)
+import ssr_hbh1   # 3DECKER-NX: Yo-kai Watch 4 (Level-5)
 import ssr_forge   # 3DECKER-NX: Ubisoft's Scimitar .forge archives (Assassin's Creed: The Rebel Collection); before linkdata, as its jobs are an archive's ranges
 import ssr_casc   # 3DECKER-NX: Blizzard's CASC storage (Diablo II: Resurrected); first, as its jobs' first bytes are whatever file the archive starts with
 
 ANY_JOB = '*'
 ORDER = (ssr_casc, ssr_rfx, ssr_vfs3, ssr_arh, ssr_nlg, ssr_idrk, ssr_trinity, ssr_pdat, ssr_zip, ssr_ue_legacy, ssr_ue_io, ssr_frostbite, ssr_pkz, ssr_cra, ssr_d3cpk,
          ssr_ttdat, ssr_idcl, ssr_cpk, ssr_mvgl, ssr_kpka, ssr_smash_arc, ssr_drp, ssr_bdt, ssr_bl, ssr_tiger, ssr_vc2k, ssr_forge, ssr_rfrm, ssr_linkdata, ssr_bnd2_v2, ssr_bnd2, ssr_p3a, ssr_iga, ssr_rpf6, ssr_pkd, ssr_heaps, ssr_kt, ssr_ue3, ssr_telltale,
-         ssr_snowdrop, ssr_mtarc, ssr_bea, ssr_gfpak, ssr_vbf, ssr_ycd, ssr_hvp, ssr_eabig, ssr_fzlc, ssr_rdhs, ssr_nmpl, ssr_ipk, ssr_tgp0, ssr_octane, ssr_renderdragon, ssr_noire)
-MAIN = (ssr_vc2k_main,)
+         ssr_snowdrop, ssr_mtarc, ssr_bea, ssr_gfpak, ssr_vbf, ssr_ycd, ssr_hvp, ssr_eabig, ssr_databin, ssr_fzlc, ssr_rdhs, ssr_nmpl, ssr_ipk, ssr_tgp0, ssr_octane, ssr_renderdragon, ssr_noire, ssr_hbh1, ssr_parc)
+MAIN = (ssr_vc2k_main, ssr_parc_main)
 SINGLE_STAGE = tuple(t for m in MAIN + ORDER for t in getattr(m, 'SINGLE_STAGE', ()))
 KINDS = tuple((m.KIND, m.TAG) for m in MAIN if getattr(m, 'KIND', None))
 HEAD = 16   # the bytes of a file's start scan_file_in reads
@@ -77,4 +81,12 @@ def scan_main(ss, img, label):
     """The shaders the main readers (MAIN) find in one main's data, in MAIN's order"""
     out = []
     for m in MAIN: out += m.scan_main(ss, img, label)
+    return out
+
+
+def main_spans(ss, img):   # 3DECKER-NX: peanuts-native #3508
+    """The (start, end) spans of main's data the main readers decoded (claimed_spans), for raw_shaders to leave out; [] for a main without any"""
+    out = []
+    for m in MAIN:
+        if f := getattr(m, 'claimed_spans', None): out += f(ss, img)
     return out

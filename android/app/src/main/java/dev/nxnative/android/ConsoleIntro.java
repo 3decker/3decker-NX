@@ -97,13 +97,13 @@ final class ConsoleIntro {
 
     /** 3DECKER-NX: Sega's consoles: which files each is, and that a Sega CD needs the player's own BIOS */
     static String segaText(boolean es) {
-        return es ? "Los juegos de Sega Genesis (Mega Drive), Master System, Game Gear y Sega CD se juegan en la app, con botones en pantalla o con un mando. Los de 32X son experimentales."
+        return es ? "Los juegos de Sega Genesis (Mega Drive), Master System y Game Gear se juegan en la app, con botones en pantalla o con un mando. Los de Sega CD y 32X son experimentales: todavía no los hemos probado."
                 + "\n\nLee juegos de Genesis en .md, .gen, .smd y .bin, de Master System en .sms, de Game Gear en .gg y de 32X en .32x, o uno dentro de un .zip. Los de Sega CD van en .cue con sus .bin, .chd, .iso o .m3u (varios discos), sin comprimir en .zip."
                 + "\n\nLos cartuchos no necesitan ningún archivo de la consola. Sega CD necesita la BIOS de tu propia consola (bios_CD_U.bin, bios_CD_E.bin o bios_CD_J.bin, según la región del disco) y 32X la suya: la app te pide el archivo que falta y guarda una copia en su carpeta sega/system."
                 + "\n\nLas partidas se guardan solas en la carpeta sega/saves de la app; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
                 + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
                 + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
-                : "Sega Genesis (Mega Drive), Master System, Game Gear and Sega CD games play inside the app, with on-screen buttons or a controller. 32X games are experimental."
+                : "Sega Genesis (Mega Drive), Master System and Game Gear games play inside the app, with on-screen buttons or a controller. Sega CD and 32X games are experimental: we have not tested them yet."
                 + "\n\nIt reads Genesis games as .md, .gen, .smd and .bin, Master System as .sms, Game Gear as .gg and 32X as .32x, or one inside a .zip. Sega CD games are a .cue with its .bin files, a .chd, an .iso or an .m3u (several discs), not inside a .zip."
                 + "\n\nCartridges need no file from the console. Sega CD needs your own console's BIOS (bios_CD_U.bin, bios_CD_E.bin or bios_CD_J.bin, by the disc's region) and 32X its own: the app asks for the file that is missing and keeps a copy in its sega/system folder."
                 + "\n\nGames save by themselves in the app's sega/saves folder; the game's menu (the ≡ button or Back) saves and loads a state."

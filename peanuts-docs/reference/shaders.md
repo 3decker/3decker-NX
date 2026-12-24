@@ -318,6 +318,21 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Reader:** `ssr_noire.py`, from nxnative. It takes a file by its magic and its name, and checks every table against the file. Which vertex and pixel shaders go together is not recorded. `test_split_noire.py` covers it on synthetic files; it was not run on the game's files here.
 - **Found on:** [L.A. Noire](../../dm/games/0100830004FB6000/README.md) 1.2.
 
+### Team Ninja's indexed databin archives
+
+- **Symptom:** the split finds only the shaders in `main`, and the game draws black with `[RED] shader … is not in the shader map`.
+- **Cause:** the game also reads GLSLC outputs from zlib-compressed `tdpack` members of `databin/databin` and `patchbin/patchbin`. Their index has two layouts: 32-byte records that name the offset and lengths at once, and 24-byte ones with two words before them, which can also point into the `rom:/` name of a file outside the archive. A `tdpack` of textures has no GLSLC, and some outputs hold more control magic in their metadata.
+- **Fix:** `dm/gfx/tools/ssr_databin.py` (from nxnative) takes files of those two names with the index's first words, tells the layouts apart by the spacing of the first records, allows for the update's 64 KiB padding, and reads each output by its section header first. `dm/tools/tests/test_split_databin.py` (synthetic archives).
+- **Found on:** [NINJA GAIDEN 3: Razor's Edge](../../dm/games/01002AF014F4C000/README.md) 1.0.1: 306 of its 1,179 stages, by nxnative's count.
+
+### RGG Studio PARC archives and SLLZ streams
+
+- **Symptom:** the shader split finds no shaders in a game whose RomFS is thousands of PARC archives and whose `main` holds many SLLZ streams: the GLSLC outputs are inside `data/shader/*.par` and in `main`'s SLLZ streams, which no reader decodes.
+- **Cause:** RGG Studio's engine before the Dragon Engine (Yakuza Kiwami) keeps its compiled shaders as GLSLC outputs in the `.fxo` / `.vso` / `.pso` entries of PARC archives (each entry an SLLZ stream) and in SLLZ streams linked into `main` (the engine's own GSVS / GSPS / GSFX files). A PARC archive is a 32-byte header, 64-byte names, and 32-byte folder and file records; an SLLZ stream is LZ77 with a header holding its decoded and stored lengths.
+- **Fix:** `dm/gfx/tools/ssr_parc.py` (peanuts-native #3508) takes `.par` files, walks a PARC archive's folders and files, decodes only its shader entries (deduplicated by stored bytes) and hands each decoded output to `glslc_shaders`. `dm/gfx/tools/ssr_parc_main.py` finds the SLLZ streams linked into a module by their headers, decodes them, and returns their spans so `raw_shaders` leaves those spans out. Both are registered in `dm/gfx/tools/shader_readers.py` (`ssr_parc` in ORDER, `ssr_parc_main` in MAIN); `shader_split.py` passes `main_spans` (the claimed spans) to `raw_shaders`.
+- **Check:** `dm/tools/tests/test_split_parc.py` (synthetic archives and streams).
+- **Found on:** [Yakuza Kiwami](../../dm/games/0100C9801FEE6000/README.md) 1.01: 2,462 shaders from the four `data/shader/*.par` archives and 59 of the 60 SLLZ streams in `main`.
+
 ### RenderDragon NVN materials
 
 - **How it is stored:** `*.material.bin` files start with the u64 `0x0A11DA1A`. A vertex or fragment entry is a u32 size, `VSH\x05` or `FSH\x05` (bgfx version 5), a 4-byte input/output hash, reflection data of any length, u32 control and code lengths, then the control section and the code area. The control length includes padding that the section's own length (+0x20) leaves out. A variation's two entries are together and have the same hash, so they are a pair.
@@ -395,6 +410,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Cause:** each `NNDXDHSC` version 1 object wraps one shader. Its stage tag at `+0x0c` identifies vertex (1), pixel (2), geometry (3) or compute (6). Little-endian offset/length pairs at `+0x48` and `+0x50` locate code and control, respectively. Reflection data may follow.
 - **Fix:** validate both sections and the reported stage, then pass them to the existing single-stage pairing path. Select by magic, not extension: an `.esb` can hold a vertex stage.
 - **Found on:** Inazuma Eleven: Victory Road (`0100B36008F90000`), base CPK members under `data/nx/shader/`. This identifies shader objects, not runtime compatibility.
+
+### Level-5 HBH1 shader files
+
+- **Symptom:** the shader split finds no shaders in `main` or the RomFS although a CRI CPK archive and loose files beside it hold shader stages, and the pack then refuses for an empty shader library.
+- **Cause:** the stages use Level-5's `HBH1` container. The little-endian words at +0x24 and +0x28 give the offset and size of an `NXGL` block in the file. The version 1 block, at its own +0x08, gives the code offset, code size, control offset and control size in four words, all relative to the block. Compute stages may have no code header.
+- **Fix:** `dm/gfx/tools/shader_split.py` (`hbh1_shader`) and the `ssr_hbh1.py` reader recognize `HBH1` in loose files and in decoded CPK entries (`scan_blob`), check the `HBH1` and `NXGL` ranges and the NVN control and code headers, and tag the stages `#HBH1@` in `SINGLE_STAGE` so single-stage vertex shaders receive the pixel input cover.
+- **Check:** `dm/tools/tests/test_split_hbh1.py` exercises loose and CPK-contained stages, all four stages, truncated graphics headers and invalid ranges; `peanuts/tests/test_shader_readers.py` checks the reader's claim and registration.
+- **Found on:** [Yo-kai Watch 4++](../../dm/games/010086C00AF7C000/README.md): 1,337 stages in `data/nx/shader/shader.cpk` and 16 loose `.csb` files, 1,353 unique. Ported from nxnative's HBH1 reader, through peanuts-native #3852; first found there on Yo-kai Gakuen Y: Waiwai Gakuen Seikatsu.
 
 ### BNSH files in PlatinumGames DAT archives inside CRI CPK archives
 
