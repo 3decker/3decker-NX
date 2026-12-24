@@ -877,6 +877,7 @@ DM_VK_PROFILE_EDITS_OPTIONAL	friendly	Performance	Faster plant shaders	the game 
 DM_VK_PRUNE_MS	developer	Graphics			text			both							
 DM_VK_PSO_ASYNC	advanced	Performance	Background pipelines		toggle			game		Game settings > Background pipelines					
 DM_VK_PSO_ASYNC_BLEND	developer	Performance			text			both							
+DM_VK_PSO_ASYNC_FIRST	developer	Performance			text			both							
 DM_VK_PSO_ASYNC_LAYER	developer	Performance			text			both							
 DM_VK_PSO_FAIR_MS	developer	Performance			text			both							
 DM_VK_PSO_LIBS_AHEAD	developer	Performance			text			both							

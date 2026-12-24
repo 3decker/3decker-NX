@@ -1,0 +1,10 @@
+games	-
+area	ajustes
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	476
+es	Juegos de Switch 2: opción de prueba para que una zona nueva aparezca enseguida, aunque al principio falten objetos. Viene apagada y todavía no se ha probado en un teléfono.
+pt	Jogos de Switch 2: opção de teste para uma área nova aparecer logo, mesmo que no começo faltem objetos. Vem desligada e ainda não foi testada em um telefone.
+en	Switch 2 games: a test option that shows a new area at once, even if objects are missing at first. It is off and has not been tried on a phone yet.
+source	vka_draw.c pass_redrawn, DM_VK_PSO_ASYNC_FIRST
