@@ -415,6 +415,7 @@ DM_VK_CUBE_ALIAS	developer	Graphics			text			both
 DM_VK_CUBE_VIEW_FIX	developer	Diagnostics			text			both						
 DM_VK_DEFER_FREE	developer	Graphics			text			both						
 DM_VK_DEPTH_FEEDBACK_SPLIT	developer	Diagnostics			text			both						
+DM_VK_DEPTH_FOLLOW	developer	Graphics			text			both						
 DM_VK_DEPTH_ONLY_BLEND	developer	Graphics			text		On with Qualcomm's driver before 512.800, off elsewhere	both						
 DM_VK_DESC_LOCK	developer	Diagnostics			text		On with Qualcomm's driver before 512.800, off elsewhere	both						
 DM_VK_DEVICE_FAULT	developer	Graphics			text			both						
@@ -753,6 +754,7 @@ DM_VK_TEX_FOLLOW	developer	Graphics			text		1: on for every game; 0 the profile 
 DM_VK_TEX_FOLLOW_OFF	developer	Graphics			text		1: texture follow off for this game (a profile option)	both						
 DM_VK_TEX_LINGER	developer	Graphics			text			both						
 DM_VK_TEX_LINGER_FRESH	developer	Graphics			text			both						
+DM_VK_TEX_LINGER_MAX	developer	Graphics			text			both						
 DM_VK_TEX_MEMO	developer	Memory			text			both						
 DM_VK_TEX_PEEK	developer	Diagnostics			text			both						
 DM_VK_TEX_SOFT	advanced	Memory	Soft textures	the game runs out of memory; large textures lose their finest level and look a little softer	toggle	Off=0;On=1	The game's profile decides	game	Textures look slightly softer. Not measured on every game.				lmk-kill;killed;out of memory	

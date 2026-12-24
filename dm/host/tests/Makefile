@@ -98,6 +98,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_mali_onelane
 	$(B)/t_android_vprange
 	$(B)/t_android_linger   # PEANUTS
+	$(B)/t_android_depthfollow   # 3DECKER-NX: small depth targets over one storage (vka_depthfollow.h)
 	$(B)/t_android_texown
 # PEANUTS(upstream-candidate): the NVN1 first-sample storage test joins the run
 	$(B)/t_android_texcontent
@@ -637,6 +638,9 @@ $(B)/t_android_devalloc: t_android_devalloc.c $(VKA)/vka_devalloc.h | $(B)
 run: $(B)/t_android_linger   # PEANUTS (a prerequisite of run; its line in the recipe above runs it)
 $(B)/t_android_linger: t_android_linger.c $(VKA)/vka_linger.h | $(B)   # PEANUTS
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_linger.c
+run: $(B)/t_android_depthfollow   # 3DECKER-NX
+$(B)/t_android_depthfollow: t_android_depthfollow.c $(VKA)/vka_depthfollow.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_depthfollow.c
 $(B)/t_android_texown: t_android_texown.c $(VKA)/vka_texown.h ../../gfx/nvn/nvn_hmap.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_texown.c
 # PEANUTS(upstream-candidate): which texture first used as a sample takes its content from its storage (vka_texcontent.h; vka_tex.c storage_sampled_content)

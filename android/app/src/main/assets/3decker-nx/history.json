@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.1",
+   "date": "-"
+  },
+  {
    "version": "1.8.0",
    "date": "2026-12-24"
   },
@@ -2408,6 +2412,41 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.1-tennis-aces-publico",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0100BDE00862A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El público ya no debería desaparecer ni parpadear durante los partidos. Se puede apagar en la página del juego, con «Arreglo del público». No hace falta preparar el juego otra vez. Falta probarlo en un teléfono.",
+    "pt": "A torcida não deve mais sumir nem piscar durante as partidas. Dá para desligar na página do jogo, com «Correção da torcida». Não é preciso preparar o jogo de novo. Falta testar em um celular.",
+    "en": "The crowd should no longer vanish or flicker during matches. It can be turned off on the game's page, with «Crowd fix». The game does not need to be prepared again. Still to be tried on a phone."
+   }
+  },
+  {
+   "id": "1.8.1-preparar-graficos-memoria-llena",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Preparar gráficos» se detiene antes cuando el juego está por agotar los bloques de memoria que Android le permite. Lo que ya se hizo se guarda y el resto sigue en el próximo inicio. Falta probarlo en un teléfono.",
+    "pt": "«Preparar gráficos» para mais cedo quando o jogo está perto de esgotar os blocos de memória que o Android permite. O que já foi feito é salvo e o resto continua no próximo início. Falta testar em um celular.",
+    "en": "Preparing the graphics stops sooner when the game is about to run out of the memory blocks Android allows it. What is done is kept and the rest goes on at the next start. Still to be tried on a phone."
+   },
+   "area": "app"
+  },
   {
    "id": "1.8.0-zelda-totk-ultramano-retroceso",
    "version": "1.8.0",

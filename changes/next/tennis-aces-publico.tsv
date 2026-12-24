@@ -1,0 +1,8 @@
+games	0100BDE00862A000
+kind	gráficos
+status	en prueba
+tier	todas
+es	El público ya no debería desaparecer ni parpadear durante los partidos. Se puede apagar en la página del juego, con «Arreglo del público». No hace falta preparar el juego otra vez. Falta probarlo en un teléfono.
+pt	A torcida não deve mais sumir nem piscar durante as partidas. Dá para desligar na página do jogo, com «Correção da torcida». Não é preciso preparar o jogo de novo. Falta testar em um celular.
+en	The crowd should no longer vanish or flicker during matches. It can be turned off on the game's page, with «Crowd fix». The game does not need to be prepared again. Still to be tried on a phone.
+source	peanuts-native #3755 (396691c33, 8ad4b5969): DM_VK_DEPTH_FOLLOW, vkln_max

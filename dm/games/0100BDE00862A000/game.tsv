@@ -33,6 +33,13 @@ app_pool	0xCD500000
 # the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
 sys_resource	0x0
 
+# ---- Crowd (3DECKER-NX) ----
+# Each spectator sprite has a depth buffer of 88 or 96 pixels over one storage, not cleared every frame, and about 150 small targets go at once when they change size
+# (peanuts-native #3755, issue #3304); off for every other game
+option	DM_VK_DEPTH_FOLLOW	Crowd fix	Keeps the spectators from vanishing or flickering during a match. Untested. Turn it off if something else is drawn wrong.	live
+# README.md, Crowd: why it is on (not run on a phone by 3decker-NX)
+recommend	any	option.DM_VK_DEPTH_FOLLOW=on
+
 # ---- Shader split ----
 shader_groups	/model/=model /texture/=texture /snd/=snd /layout/=layout /effect/=effect /entrance/=entrance /audience/=audience /npc/=npc /gimmickparam/=gimmickparam /msg/=msg /movie/=movie /ssg_system/=ssgsystem /shader/=shader /json/=json /font/=font /ssg_develop/=ssgdevelop /gimmickmap/=gimmickmap
 shader_note	Mario Tennis Aces shaders

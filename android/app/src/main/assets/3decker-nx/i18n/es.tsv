@@ -676,6 +676,8 @@ Your own values stay: change any setting below.	Tus valores se quedan: cambia cu
 Zoom to fill	Acercar para llenar
 The game's .nup was made without its update, and a .nup is used as it is. With the game's NSP or XCI in your folders, open the game page and tap Import again under More ways: the .nup is made again with the update in it.	El .nup del juego se hizo sin su actualización, y un .nup se usa tal como está. Con el NSP o XCI del juego en tus carpetas, abre la página del juego y toca Importar de nuevo en Más opciones: el .nup se hace otra vez con la actualización adentro.
 Slow motion fix	Arreglo de cámara lenta
+Crowd fix	Arreglo del público
+Keeps the spectators from vanishing or flickering during a match. Untested. Turn it off if something else is drawn wrong.	Evita que el público desaparezca o parpadee durante un partido. En prueba. Apágalo si algo más se dibuja mal.
 Turns texture follow off for this game, so it keeps 60 fps instead of slowing down after a few minutes or from the second match. Restart the game to apply.	Apaga el seguimiento de texturas en este juego, para que mantenga 60 fps en vez de ir más lento a los pocos minutos o desde el segundo combate. Reinicia el juego para aplicarlo.
 Split buffer fix	Arreglo de búferes partidos
 Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	Copia por partes las texturas de búfer cuya memoria está en varios trozos, para que las mallas y los personajes que las leen no se queden sin datos. Sin probar. Reinicia el juego para aplicarlo.

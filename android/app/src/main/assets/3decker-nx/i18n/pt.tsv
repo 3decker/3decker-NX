@@ -676,6 +676,8 @@ Your own values stay: change any setting below.	Seus próprios valores ficam: mu
 Zoom to fill	Zoom para preencher
 The game's .nup was made without its update, and a .nup is used as it is. With the game's NSP or XCI in your folders, open the game page and tap Import again under More ways: the .nup is made again with the update in it.	O .nup do jogo foi feito sem a atualização, e um .nup é usado como está. Com o NSP ou XCI do jogo nas suas pastas, abra a página do jogo e toque em Importar de novo em Mais opções: o .nup é refeito com a atualização dentro.
 Slow motion fix	Correção de câmera lenta
+Crowd fix	Correção da torcida
+Keeps the spectators from vanishing or flickering during a match. Untested. Turn it off if something else is drawn wrong.	Evita que a torcida suma ou pisque durante uma partida. Em teste. Desligue se algo mais for desenhado errado.
 Turns texture follow off for this game, so it keeps 60 fps instead of slowing down after a few minutes or from the second match. Restart the game to apply.	Desliga o acompanhamento de texturas neste jogo, para manter 60 fps em vez de ficar lento após alguns minutos ou a partir da segunda partida. Reinicie o jogo para aplicar.
 Split buffer fix	Correção de buffers partidos
 Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	Copia por partes as texturas de buffer cuja memória está em vários pedaços, para que as malhas e os personagens que as leem não fiquem sem dados. Não testado. Reinicie o jogo para aplicar.
