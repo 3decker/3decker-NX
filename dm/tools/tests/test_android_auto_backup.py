@@ -34,7 +34,7 @@ class Source(unittest.TestCase):
         self.assertIn('SaveStore.beyond(dir, SUFFIX, KEEP)', read('AutoBackup.java'))
 
     def test_update_backup_has_the_retro_consoles(self):
-        self.assertIn('new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c)}', read('UpdateSavesUi.java'))
+        self.assertIn('new File[] {Gba.dir(c), Nds.dir(c), N64.dir(c), Nes.dir(c), Snes.dir(c), Sega.dir(c), Ps1.dir(c)}', read('UpdateSavesUi.java'))
 
     def test_a_rebuilt_screen_shows_no_sheet(self):
         """MainActivity is rebuilt when a phone is folded: dismissing the old one's dialog throws, and so does a new sheet on it"""

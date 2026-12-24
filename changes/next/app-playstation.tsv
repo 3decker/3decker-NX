@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+reports	-
+es	Los juegos de PlayStation llegan a la app: agrega la carpeta de tus discos (.cue con su .bin, .chd, .pbp o .m3u) en Todas las consolas y juega con botones y palancas en pantalla o con un mando, con tarjeta de memoria, estado guardado y cambio de disco. No hace falta BIOS; si un juego la pide, puedes usar la de tu propia consola.
+pt	Os jogos de PlayStation chegam ao app: adicione a pasta dos seus discos (.cue com o seu .bin, .chd, .pbp ou .m3u) em Todos os consoles e jogue com botões e alavancas na tela ou com um controle, com cartão de memória, estado salvo e troca de disco. Não precisa de BIOS; se um jogo pedir, você pode usar a do seu próprio console.
+en	PlayStation games come to the app: add your discs' folder (.cue with its .bin, .chd, .pbp or .m3u) in All consoles and play with on-screen buttons and sticks or a controller, with a memory card, a save state and disc changes. No BIOS is needed; if a game asks for one, you can use your own console's.
+source	android/ps1lib (SwanStation c79458aa0b); not run on a phone yet

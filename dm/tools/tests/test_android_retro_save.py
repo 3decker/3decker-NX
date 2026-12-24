@@ -28,7 +28,8 @@ class Screens(unittest.TestCase):
         for f in ('gba/' + PKG + '/GbaActivity.java', 'n64/' + PKG + '/N64Activity.java'):
             s = (SRC / f).read_text(encoding='utf-8')
             self.assertIn('data.setSaveRAMState(battery.bytes());', s, f)
-            self.assertIn('battery.write(view.serializeSRAM(false))', s, f)
+            self.assertIn('view.serializeSRAM(false)', s, f)
+            self.assertRegex(s, r'battery\.write\((now|view\.serializeSRAM\(false\))\)', f)
             opened = s.index('battery = RetroSave.open(')
             self.assertIn('return;', s[opened:opened + 700], f)   # an unreadable save stops the start
 

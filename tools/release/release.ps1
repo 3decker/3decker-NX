@@ -163,7 +163,7 @@ Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
 foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py',
                'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py',
-               'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_auto_backup.py',
+               'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_auto_backup.py',
                'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls
   $res = cmd /c "`"$py`" -I $t 2>&1"
   if ($LASTEXITCODE -ne 0) { $res | Select-Object -Last 15; Fail "$t failed" }
@@ -181,7 +181,8 @@ if (-not $SkipBuild) {
   # 3DECKER-NX: an engine whose AAR or generated module is missing is left out of the APK without an error (android/app/build.gradle, settings.gradle)
   Step 'Engines present'
   foreach ($aar in 'android\gclib\dolphin-gc.aar', 'android\wiiulib\cemu-wiiu.aar', 'android\3dslib\azahar-3ds.aar', 'android\gbalib\libretrodroid.aar', 'android\gbalib\radialgamepad.aar', 'android\gbalib\gba-mgba.aar', 'android\ndslib\nds-melonds.aar',
-                    'android\n64lib\libretrodroid-vulkan.aar', 'android\n64lib\n64-mupen64plus.aar', 'android\neslib\nes-nestopia.aar', 'android\neslib\snes-supafaust.aar') {   # 3DECKER-NX: Game Boy's three (android/gbalib/build_gba.ps1), Nintendo DS's (android/ndslib/build_nds.ps1), Nintendo 64's two (android/n64lib/build_n64.ps1), NES's and Super Nintendo's (android/neslib/build_nes.ps1)
+                    'android\n64lib\libretrodroid-vulkan.aar', 'android\n64lib\n64-mupen64plus.aar', 'android\neslib\nes-nestopia.aar', 'android\neslib\snes-supafaust.aar',
+                    'android\segalib\sega-blastem.aar', 'android\ps1lib\ps1-swanstation.aar') {   # 3DECKER-NX: Game Boy's three (android/gbalib/build_gba.ps1), Nintendo DS's (android/ndslib/build_nds.ps1), Nintendo 64's two (android/n64lib/build_n64.ps1), NES's and Super Nintendo's (android/neslib/build_nes.ps1), Sega's (android/segalib/build_sega.ps1), PlayStation's (android/ps1lib/build_ps1.ps1)
     if (-not (Test-Path (Join-Path $root $aar))) { Fail "$aar is missing: that engine would be left out of every APK (its README says how to make it)" }
     Ok $aar
   }
