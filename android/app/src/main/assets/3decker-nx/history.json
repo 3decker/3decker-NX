@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.7.4",
+   "date": "-"
+  },
+  {
    "version": "1.7.3",
    "date": "2026-12-24"
   },
@@ -2344,6 +2348,25 @@
   }
  },
  "entries": [
+  {
+   "id": "1.7.4-videos-h264-switch1",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos de Switch 1 podían quedarse sin imagen en sus videos porque la app no pasaba unos datos que el video necesita. Ahora los pasa. Todavía no se ha probado en un teléfono.",
+    "pt": "Alguns jogos de Switch 1 podiam ficar sem imagem nos vídeos porque o app não passava uns dados de que o vídeo precisa. Agora passa. Ainda não foi testado em um telefone.",
+    "en": "Some Switch 1 games could show no picture in their videos because the app did not pass on some data the video needs. Now it does. Not tried on a phone yet."
+   },
+   "area": "consolas"
+  },
   {
    "id": "1.7.3-yoshi-mas-graficos",
    "version": "1.7.3",
