@@ -1205,7 +1205,7 @@ public final class GameSheet {
         long free = SpaceEstimate.freeBytes(packVolume);
         boolean known = free > 0 && free != Long.MAX_VALUE;   // (MAX_VALUE: the volume is not known)
         String words = "Needs about " + SpaceEstimate.words(need) + (known ? ". " + SpaceEstimate.words(free) + " are free there." : ", a rough estimate.");
-        row.value(warn != null ? warn + unpack + " Build still works, but it may run out of space part way." : words + unpack);
+        row.value(warn != null ? warn + unpack.replaceFirst("^ ", "\n") + "\nBuild still works, but it may run out of space part way." : words + unpack);
         if (warn != null) row.value.setTextColor(PUi.col(a, R.color.bn_danger));
         if (known) {
             ProgressBar bar = Strip.card(a);

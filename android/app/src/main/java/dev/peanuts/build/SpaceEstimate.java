@@ -64,7 +64,7 @@ public final class SpaceEstimate {
         }
         long packNeed = packBytes(packBasisBytes), appFree = freeBytes(appExternal);
         if (appFree < packNeed) {
-            if (s.length() > 0) s.append(' ');
+            if (s.length() > 0) s.append('\n');   // 3DECKER-NX: a line each, the language tables look a text up line by line
             s.append("Needs about ").append(words(packNeed)).append(" free on this device for the build, and ").append(words(appFree)).append(" is free now.");
         }
         return s.length() == 0 ? null : s.toString();

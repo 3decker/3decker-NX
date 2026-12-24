@@ -3775,6 +3775,8 @@ Needs about {}. {} are free there.	Necesita unos {}. Hay {} libres ahí.
 Needs about {}, a rough estimate.	Necesita unos {}, una estimación aproximada.
 Needs about {} free in the game folder, and {} is free there now.	Necesita unos {} libres en la carpeta del juego, y ahora hay {} libres ahí.
 Needs about {} free on this device for the build, and {} is free now.	Necesita unos {} libres en este dispositivo para preparar, y ahora hay {} libres.
+Build still works, but it may run out of space part way.	Se puede preparar igual, pero el espacio puede acabarse a mitad.
+About {} of it only while the compressed game is unpacked.	Unos {} de eso solo mientras se descomprime el juego.
 About {} minutes	Unos {} minutos
 About {} hours	Unas {} horas
 About 1 hour {} minutes	Más o menos 1 hora y {} minutos

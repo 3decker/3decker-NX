@@ -3889,6 +3889,8 @@ Needs about {}. {} are free there.	Precisa de cerca de {}. Há {} livres lá.
 Needs about {}, a rough estimate.	Precisa de cerca de {}, uma estimativa aproximada.
 Needs about {} free in the game folder, and {} is free there now.	Precisa de cerca de {} livres na pasta do jogo, e agora há {} livres lá.
 Needs about {} free on this device for the build, and {} is free now.	Precisa de cerca de {} livres neste aparelho para preparar, e agora há {} livres.
+Build still works, but it may run out of space part way.	Dá para preparar assim mesmo, mas o espaço pode acabar no meio.
+About {} of it only while the compressed game is unpacked.	Cerca de {} disso só enquanto o jogo é descompactado.
 About {} minutes	Cerca de {} minutos
 About {} hours	Cerca de {} horas
 About 1 hour {} minutes	Cerca de 1 hora e {} minutos
