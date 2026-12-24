@@ -61,6 +61,8 @@ class OnTheJvm(unittest.TestCase):
         for want, lines, kw in (
             ('DRIVER', s + [DRIVER], crash),
             ('DRIVER', s + ['[dm] [RED] vk: GPU hang: the host exits', '[dm] graceful exit done (0.001 s)'], dict(reason=EXIT_SELF)),
+            ('DRIVER', s + ['[dm] FATAL Vulkan did not start on this phone: device Adreno (TM) 618 is Vulkan 1.1: the replay needs 1.3'], dict(reason=EXIT_SELF, status=43)),
+            ('OTHER', [x.replace(': PASS;', ': FAIL; missing (required): Android 13 or newer;') for x in s] + CRASH, crash),   # the notice's own words say why
             ('GAME', s + CRASH, crash),
             ('GAME', s + [BREAK], dict(reason=EXIT_SELF, status=42)),
             ('GAME_MEMORY', s + [GAME_SAYS, BREAK], dict(reason=EXIT_SELF, status=42)),

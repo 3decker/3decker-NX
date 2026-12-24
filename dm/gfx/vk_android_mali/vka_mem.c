@@ -2381,7 +2381,7 @@ static void placed_line(uint64_t tot) {
 static void maps_start(void);
 static void rss_start(void);
 void mtl_pool_add(const void *mem, uint64_t size) {
-    vka_init(); swap_hooks(); maps_start(); rss_start();
+    vka_need_up(); swap_hooks(); maps_start(); rss_start();
     int placed = 0, lazy = 0, part = 0; uint64_t t0 = mono_ns(); seglist l = {0};
     if (can_place(size)) { lazy = 1; part = vkp_by_parts(size, part_min(), part_gran()); }
     else placed = vka_addr((uintptr_t)mem, size, NULL, NULL, NULL);   // the selftest's mapped allocation

@@ -343,8 +343,9 @@ public final class ExitWatch {
             if (found == ExitCause.UNKNOWN && end.reason == ExitNotice.CRASH_NATIVE && (v == null || v.error != null && v.error.id.equals("crash"))) found = ExitCause.tombstone(nativeWhere(a, rec));
             ExitCause cause = found;
             ExitCause.Fix open = fixFor(a, rec.get("title"), cause, end);
-            boolean modded = moddedGame(a, rec.get("title"));   // 3DECKER-NX: Play without mods is offered when the game has mods on
-            int cheats = cheatsOn(a, rec.get("title"));   // 3DECKER-NX: or cheats (reports #405, #407, #408: five on)
+            String apk = v == null || v.error == null ? null : ApkFit.ofError(v.error.id);   // 3DECKER-NX: this phone's Android needs another APK: nothing else to try
+            boolean modded = apk == null && moddedGame(a, rec.get("title"));   // 3DECKER-NX: Play without mods is offered when the game has mods on
+            int cheats = apk != null ? 0 : cheatsOn(a, rec.get("title"));   // 3DECKER-NX: or cheats (reports #405, #407, #408: five on)
             UI.post(() -> {
                 digesting = false;
                 if (a.isFinishing() || a.isDestroyed()) return;
@@ -354,7 +355,7 @@ public final class ExitWatch {
                 if (err != null && Errors.fallback(err.id)) err = null;   // a fallback row: ExitNotice's sentence from Android's reason is more exact
                 String url = err != null && !err.doc.isEmpty() ? LogDigest.DOCS_BASE + err.doc : v == null ? null : v.docUrl();
                 String likely = LogDigest.likely(v, end.why);
-                FixFinder.Fix fix = FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
+                FixFinder.Fix fix = apk != null ? null : FixOffer.find(a, v, rec);   // "Try: <row>" for this end (FixFinder), on the notice and on What it means
                 String because = cause.line.isEmpty() ? "" : "\n\n" + dev.peanuts.ui.Lang.any(a, cause.line);
                 String text = cause == ExitCause.GAME_MEMORY ? ExitNotice.errorMessage(rec.get("name"), dev.peanuts.ui.Lang.any(a, ExitCause.GAME_MEMORY_TEXT) + because,
                                 dev.peanuts.ui.Lang.any(a, open == ExitCause.Fix.MEMORY ? "In Memory, pick More room for the game and start it again." : "Share log helps fix it."), err != null ? err.id : "game-memory")
@@ -387,6 +388,13 @@ public final class ExitWatch {
                         if (mem) MemLevelUi.openForGame(a, tid);
                         else { GamePagePort.open(a, tid, dev.peanuts.ui.GameAreas.GRAPHICS); dev.peanuts.ui.DriverActivity.openForGame(a, tid, rec.get("name")); }
                     }));
+                    if (report != null) box.addView(report);
+                    report = box;
+                }
+                if (apk != null) {   // 3DECKER-NX: the APK that runs Switch games here, above Send a report
+                    android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+                    box.setOrientation(android.widget.LinearLayout.VERTICAL);
+                    box.addView(Ui.button(a, "Open the release page", Ui.Kind.TONAL, x -> { if (self[0] != null) self[0].dismiss(); a.openLink(UpdateCheck.latestPage()); }));
                     if (report != null) box.addView(report);
                     report = box;
                 }

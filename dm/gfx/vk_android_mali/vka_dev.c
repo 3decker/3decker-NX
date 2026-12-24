@@ -166,18 +166,20 @@ static void desc_lock_install(const char *driver_name) {
              V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY ? ver : "n/a", V.qcom_old ? ", before 512.800" : "");
 }
 // PEANUTS end
+#include "vka_need.h"   // 3DECKER-NX: VSTOP, vka_need_up
 static int init_once(void) {
     void *lib = vka_driver_open();   // DM_VK_DRIVER: a custom driver through libadrenotools (vka_driver.c); NULL = the system's
     if (!lib) lib = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
-    if (!lib || !(vk.vkGetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)dlsym(lib, "vkGetInstanceProcAddr"))) { VRED("no libvulkan.so: %s", dlerror()); return 0; }
+    if (!lib || !(vk.vkGetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)dlsym(lib, "vkGetInstanceProcAddr"))) VSTOP("no libvulkan.so: %s", dlerror());
 #define G(f) vk.f = (PFN_##f)vk.vkGetInstanceProcAddr(NULL, #f);
     VKA_GLOBAL_FNS(G)
 #undef G
+    const char *lack; if ((lack = need_global())) VSTOP("the driver has no %s", lack);   // 3DECKER-NX: vka_need.h
     uint32_t api = VK_API_VERSION_1_0; if (vk.vkEnumerateInstanceVersion) vk.vkEnumerateInstanceVersion(&api);
     setenv("DM_VK_UPLOAD_INFLIGHT_MB", "32", 0);   // Cherry Native Mali's memory default for Android 10 phones (a player's line wins): upload staging at 32 MiB
     // Cherry Native Mali: Android 10-12 loaders are Vulkan 1.1; the device side below takes 1.1 and 1.2 through extensions and the classic render pass. The application's
     // apiVersion stays 1.3 (a 1.1 loader accepts a higher one; the device's own version is what limits)
-    if (api < VK_API_VERSION_1_1) { VRED("Vulkan instance %u.%u: the replay needs 1.1", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api)); return 0; }
+    if (api < VK_API_VERSION_1_1) VSTOP("Vulkan instance %u.%u: the replay needs 1.1", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
     if (api < VK_API_VERSION_1_3) VLOG("Vulkan instance %u.%u: older than 1.3, the replay takes its 1.1/1.2 paths (a compatibility mode: expect driver bugs)", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
     uint32_t ne = 0; vk.vkEnumerateInstanceExtensionProperties(NULL, &ne, NULL);
     VkExtensionProperties *ie = calloc(ne ? ne : 1, sizeof *ie); vk.vkEnumerateInstanceExtensionProperties(NULL, &ne, ie);
@@ -196,15 +198,16 @@ static int init_once(void) {
     VkInstanceCreateInfo ici = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, .pApplicationInfo = &ai, .enabledExtensionCount = niext, .ppEnabledExtensionNames = iext,
                                 .enabledLayerCount = nlayer, .ppEnabledLayerNames = &layer};
     VkResult r = vk.vkCreateInstance(&ici, NULL, &V.inst);
-    if (r) { VRED("vkCreateInstance %d", r); return 0; }
+    if (r) VSTOP("vkCreateInstance %d", r);
 #define I(f) vk.f = (PFN_##f)vk.vkGetInstanceProcAddr(V.inst, #f);
     VKA_INSTANCE_FNS(I)
 #undef I
+    if ((lack = need_instance())) VSTOP("the driver has no %s", lack);
     uint32_t npd = 1; VkPhysicalDevice pd[1];
-    if (vk.vkEnumeratePhysicalDevices(V.inst, &npd, pd) < 0 || !npd) { VRED("no Vulkan physical device"); return 0; }
+    if (vk.vkEnumeratePhysicalDevices(V.inst, &npd, pd) < 0 || !npd) VSTOP("no Vulkan physical device");
     V.pd = pd[0];
     vk.vkGetPhysicalDeviceProperties(V.pd, &V.props); vk.vkGetPhysicalDeviceMemoryProperties(V.pd, &V.memp);
-    if (V.props.apiVersion < VK_API_VERSION_1_1) { VRED("device %s is Vulkan %u.%u: the replay needs at least 1.1", V.props.deviceName, VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion)); return 0; }
+    if (V.props.apiVersion < VK_API_VERSION_1_1) VSTOP("device %s is Vulkan %u.%u: the replay needs at least 1.1", V.props.deviceName, VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion));
     const int dev_v12 = V.props.apiVersion >= VK_API_VERSION_1_2;
     const int dev_v13 = V.props.apiVersion >= VK_API_VERSION_1_3;
     uint32_t nq = 0; vk.vkGetPhysicalDeviceQueueFamilyProperties(V.pd, &nq, NULL);
@@ -221,7 +224,7 @@ static int init_once(void) {
       V.sparse_buf = pf.sparseBinding && pf.sparseResidencyBuffer && V.qf < nq && (qp[V.qf].queueFlags & VK_QUEUE_SPARSE_BINDING_BIT);   // PEANUTS: buffer windows over a virtual pool (vka_vwin_run)
       V.sparse_res = pf.sparseBinding && pf.sparseResidencyImage2D && sp->residencyStandard2DBlockShape && sp->residencyNonResidentStrict && V.qf < nq && (qp[V.qf].queueFlags & VK_QUEUE_SPARSE_BINDING_BIT); }
     free(qp);
-    if (V.qf == UINT32_MAX) { VRED("no graphics + compute queue family"); return 0; }
+    if (V.qf == UINT32_MAX) VSTOP("no graphics + compute queue family");
 
     uint32_t nde = 0; vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, NULL);
     VkExtensionProperties *de = calloc(nde ? nde : 1, sizeof *de); vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, de);
@@ -379,8 +382,8 @@ static int init_once(void) {
     const int has_tl = dev_v12 ? (f12.timelineSemaphore != 0) : (x_tl12 && ftl12.timelineSemaphore);
     const int has_eds = dev_v13 || (x_eds1 && feds1.extendedDynamicState && x_eds2 && feds2.extendedDynamicState2);
     V.dyn_rp = (dev_v13 ? f13.dynamicRendering : (x_dyn13 && fdyn13.dynamicRendering)) ? 1 : 0;
-    if (!has_tl) { VRED("init failed: device lacks timeline semaphores (Vulkan 1.2 or VK_KHR_timeline_semaphore)"); return 0; }
-    if (!has_eds) { VRED("init failed: device lacks extended dynamic state 1+2 (Vulkan 1.3 or VK_EXT_extended_dynamic_state{,2})"); return 0; }
+    if (!has_tl) VSTOP("device lacks timeline semaphores (Vulkan 1.2 or VK_KHR_timeline_semaphore)");
+    if (!has_eds) VSTOP("device lacks extended dynamic state 1+2 (Vulkan 1.3 or VK_EXT_extended_dynamic_state{,2})");
     fxfb.geometryStreams = VK_FALSE; V.xfb = x_xfb && fxfb.transformFeedback;   // PEANUTS: transform feedback (vka_tf.c): captures of stream 0 only
     V.fb_loop = x_fbl && ffbl.attachmentFeedbackLoopLayout && ffbd.attachmentFeedbackLoopDynamicState;   // PEANUTS: feedback loops (vka_draw.c)
     V.comp_ctl = x_icc && ficc.imageCompressionControl;   // PEANUTS: raw views without UBWC (vka_tex.c)
@@ -397,7 +400,7 @@ static int init_once(void) {
     VkDeviceQueueCreateInfo qci = {VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, .queueFamilyIndex = V.qf, .queueCount = 1, .pQueuePriorities = &prio};
     VkDeviceCreateInfo dci = {VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .pNext = &f2, .queueCreateInfoCount = 1, .pQueueCreateInfos = &qci, .enabledExtensionCount = ndext, .ppEnabledExtensionNames = dext};
     void vka_kgsl_before(int has_ext), vka_kgsl_after(int has_hint); vka_kgsl_before(x_ph);   // the kernel contexts the device's queue gets (the KGSL floor below)
-    if ((r = vk.vkCreateDevice(V.pd, &dci, NULL, &V.dev))) { VRED("vkCreateDevice %d", r); return 0; }
+    if ((r = vk.vkCreateDevice(V.pd, &dci, NULL, &V.dev))) VSTOP("vkCreateDevice %d", r);
     V.clip_dist = (clip_supported && f2.features.shaderClipDistance && V.props.limits.maxClipDistances > 0) ? 1 : 0;
     {
         const char *ce = getenv("DM_VK_MALI_CLIP_EMU");
@@ -420,6 +423,7 @@ static int init_once(void) {
 #define D(f) vk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f);
     VKA_DEVICE_FNS(D)
 #undef D
+    if ((lack = need_device())) VSTOP("the driver has no %s", lack);
     if (!dev_v13) {
         if (!vk.vkCmdBeginRendering && x_dyn13) {
             vk.vkCmdBeginRendering = (PFN_vkCmdBeginRendering)vk.vkGetDeviceProcAddr(V.dev, "vkCmdBeginRenderingKHR");
@@ -440,8 +444,7 @@ static int init_once(void) {
         if (!vk.vkCmdSetRasterizerDiscardEnable) vk.vkCmdSetRasterizerDiscardEnable = (PFN_vkCmdSetRasterizerDiscardEnable)vk.vkGetDeviceProcAddr(V.dev, "vkCmdSetRasterizerDiscardEnableEXT");
         if (!vk.vkCmdSetPrimitiveRestartEnable) vk.vkCmdSetPrimitiveRestartEnable = (PFN_vkCmdSetPrimitiveRestartEnable)vk.vkGetDeviceProcAddr(V.dev, "vkCmdSetPrimitiveRestartEnableEXT");
         if (!vk.vkCmdSetCullMode || !vk.vkCmdSetDepthBiasEnable || !vk.vkCmdBindVertexBuffers2) {
-            VRED("init failed: extended dynamic state entry points unavailable on Vulkan < 1.3");
-            return 0;
+            VSTOP("extended dynamic state entry points unavailable on Vulkan < 1.3");
         }
     }
     if (!fm5.maintenance5) vk.vkCmdBindIndexBuffer2KHR = NULL;   // PEANUTS: bounded draw ranges
@@ -647,11 +650,12 @@ static int init_once(void) {
     V.upload_type = V.guest_type;
     V.local_type = vka_mem_type(~0u, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0);
 
+    if ((lack = need_later(0))) VSTOP("the driver has no %s", lack);
     VkSemaphoreTypeCreateInfo st = {VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO, .semaphoreType = VK_SEMAPHORE_TYPE_TIMELINE};
     VkSemaphoreCreateInfo sci = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, .pNext = &st};
-    if ((r = vk.vkCreateSemaphore(V.dev, &sci, NULL, &V.tl))) { VRED("timeline semaphore %d", r); return 0; }
+    if ((r = vk.vkCreateSemaphore(V.dev, &sci, NULL, &V.tl))) VSTOP("timeline semaphore %d", r);
     tl_host_init();
-    pthread_t th; if (pthread_create(&th, NULL, completion_main, NULL)) { VRED("cannot start the completion thread"); return 0; }
+    pthread_t th; if (pthread_create(&th, NULL, completion_main, NULL)) VSTOP("cannot start the completion thread");
     pthread_detach(th);
     VLOG("device %s, Vulkan %u.%u.%u, driver %#x; placed maps %s (range %s, alignment %llu), buffer device address %s, update-after-bind %s, display timing %s; guest memory type %u (%#x), max allocation %llu MiB, at most %u allocations",
          V.props.deviceName, VK_API_VERSION_MAJOR(V.props.apiVersion), VK_API_VERSION_MINOR(V.props.apiVersion), VK_API_VERSION_PATCH(V.props.apiVersion), V.props.driverVersion,

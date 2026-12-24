@@ -1094,6 +1094,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // The notice is short (what is missing, by name); Details has each item's sentence, the GPU and Copy report
         if (!fails.isEmpty()) {
             if (dev.peanuts.build.ShaderCapture.active(this)) { fail(readinessLine); return; }   // PEANUTS: report preparation failure to Build, no Play prompt
+            // 3DECKER-NX: Android 12 (API 31/32) with the standard APK: the app runs there, Switch games need the Legacy APK (or Mali's), whatever else is missing
+            String apk = Readiness.failed(fails, "android.sdk") ? ApkFit.forOldAndroid(BuildConfig.NX_FLAVOR, Build.VERSION.SDK_INT, Readiness.maliApkFits(f)) : null;
+            if (apk != null) { apkDialog(apk, details(fails, warns, gpu), report); return; }
             StringBuilder m = new StringBuilder("Missing: ");
             for (Readiness.Check c : fails) m.append(c.title).append(", ");
             m.setLength(m.length() - 2);
@@ -1102,10 +1105,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             for (Readiness.Check c : fails) placed |= "ext.VK_KHR_map_memory2".equals(c.fact) || "ext.VK_EXT_map_memory_placed".equals(c.fact) || "feature.memoryMapPlaced".equals(c.fact);
             GpuDriver.Info drv = GpuDriver.selected(this, id);
             boolean custom = Readiness.customDriversFit(f);   // the custom drivers are Adreno drivers: no help on another GPU (its reported vendor ID)
-            // PEANUTS: Android 12 (API 31/32): the app runs there, games need Android 13 (Readiness's android.sdk row fails only below 33): said plainly, in place of the rest
-            boolean android12 = Build.VERSION.SDK_INT < 33 && Readiness.failed(fails, "android.sdk");
-            if (android12) m.append(android12Note(custom));   // PEANUTS
-            else if (placed && dev.peanuts.ui.MaliDriver.arm(f)) {
+            if (placed && dev.peanuts.ui.MaliDriver.arm(f)) {
                 m.append(dev.peanuts.ui.MaliDriver.advice(drv == null ? null : drv.label(), f));   // PEANUTS: on Mali a PanVK build with placed maps, never System (#262)
                 if (!"mali".equals(BuildConfig.NX_FLAVOR)) m.append("\n\n").append(MALI_APK_NOTE);   // 3DECKER-NX: or the APK made for this GPU
             }
@@ -1127,15 +1127,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** 3DECKER-NX: the start-up notice's line on a Mali or PowerVR GPU in an APK other than Mali (Readiness.maliApkFits) */
     static final String MALI_APK_NOTE = "The Mali APK (3decker-nx-mali on the release page) is made for Mali and PowerVR GPUs and runs games without placed memory maps. "
             + "Install it over this app: your games and saves stay.";
-
-    // PEANUTS begin: Android 12's start-up notice (readinessDecide), after the "Missing: ..." list
-    static String android12Note(boolean adreno) {
-        return "\n\nAndroid 12: games need Android 13 or newer"
-                + (adreno ? ", or a Snapdragon GPU driver that provides Vulkan 1.3 (Settings › GPU driver). Without one the game may stop at start or draw nothing."
-                          : ". The custom GPU drivers are for Snapdragon (Adreno) GPUs only, so they cannot help on this phone.")
-                + "\n\nThe rest of the app works on Android 12: library, settings, imports and saves.";
-    }
-    // PEANUTS end
 
     /** The Details of the start-up notice: each failure and warning with its sentence, then the GPU and memory */
     private static String details(List<Readiness.Check> fails, List<Readiness.Check> warns, String gpu) {
@@ -1177,10 +1168,34 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         b.setNegativeButton("Back", (d, w) -> end());
         AlertDialog d = b.create();
         // Details opens over the notice and keeps it open; Copy report there keeps Details open
-        d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
-            AlertDialog dd = new dev.peanuts.ui.Sheet(this).setTitle("Readiness check").setMessage(details).setPositiveButton("Close", null).setNeutralButton("Copy report", null).create();
-            dd.setOnShowListener(y -> dd.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(u -> ReadinessActivity.copy(this, report)));
-            dd.show();
+        d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> readinessDetails(details, report)));
+        d.show();
+    }
+
+    private void readinessDetails(String details, String report) {
+        AlertDialog dd = new dev.peanuts.ui.Sheet(this).setTitle("Readiness check").setMessage(details).setPositiveButton("Close", null).setNeutralButton("Copy report", null).create();
+        dd.setOnShowListener(y -> dd.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(u -> ReadinessActivity.copy(this, report)));
+        dd.show();
+    }
+
+    /**
+     * 3DECKER-NX: the start-up notice on a phone whose Android the installed APK cannot run Switch games on (ApkFit.forOldAndroid): which APK does, its download page
+     * first, Try anyway second. The page opens and this start ends; without a browser the notice stays
+     */
+    private void apkDialog(String apk, String details, String report) {
+        dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);
+        for (String t : ApkFit.text(apk)) box.text(dev.peanuts.ui.Lang.any(this, t));
+        box.group(Ui.button(this, "Details", Ui.Kind.QUIET, v -> readinessDetails(details, report)));
+        AlertDialog d = new dev.peanuts.ui.Sheet(this).setTitle(dev.peanuts.ui.Lang.any(this, ApkFit.title(apk))).setCancelable(false).setView(box)
+                .setPositiveButton(dev.peanuts.ui.Lang.any(this, "Open the release page"), null)
+                .setNegativeButton("Try anyway", (x, w) -> { triedAnyway = true; start(); })
+                .setNeutralButton("Back", (x, w) -> end()).create();
+        d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String page = UpdateCheck.latestPage();
+            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(page))); }
+            catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(this, "No app can open " + page, Toast.LENGTH_LONG).show(); return; }
+            d.dismiss();
+            end();
         }));
         d.show();
     }

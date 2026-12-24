@@ -583,6 +583,8 @@ GUEST_AS_RX = re.compile(r'^\[dm\] guest AS (0x[0-9a-f]+) \+(0x[0-9a-f]+)')
 MODULE_RX = re.compile(r'^\[dm\] (?:NRO (\S+) loaded|(\S+): (?:reloc |gates ))')
 MOD_MODULE_RX = re.compile(r'^\[dm\] (\S+) comes from a mod')
 READY_RX = re.compile(r'\[readiness\] [0-9A-F]{16}: (PASS|WARN|FAIL)')
+OLD_ANDROID_RX = re.compile(r'missing \(required\): [^;]*Android 13 or newer')   # 3DECKER-NX: Readiness.java's android.sdk row, which only the standard APK has at 33
+MALI_GPU_RX = re.compile(r'(?i)\bmali\b|\bimmortalis\b|\bpowervr\b')
 # 3DECKER-NX: a 32-bit game's heap region below what such games need (a32_host_app.c's [RED] line, only under 1,696 MB) and a fault in its translated code
 # (fault_where): with a null address both, the crash is the game's own allocation failing for lack of room below 4 GB (memory.md, reports 260/286)
 A32_HEAP_RX = re.compile(r'\[dm\] \[RED\] a32: the heap region is (\d+) MB, less than')
@@ -626,13 +628,13 @@ def where(tok, lib, ctx, addr=False, fault='-', sp=None):
 FILE_DAMAGED_RX = re.compile(r'^\[dm\] \[RED\] fs: the game file .+ is damaged on this phone: ')   # 3DECKER-NX: dm/host/fs_reads.h, after the crash line
 def crash_fact(c, ctx):
     """errors.tsv's fact line for a crash (c: the digest's first CRASH block, or None)"""
-    if not c: return f"crash sig=- fault=- access=- pc=- lr=- addr=- {ctx.get('unlisted', '')}ready={ctx['ready']}"
+    if not c: return f"crash sig=- fault=- access=- pc=- lr=- addr=- {ctx.get('unlisted', '')}{ctx.get('apk', '')}ready={ctx['ready']}"
     f = c['fields']
     sp = int(f['sp'][0], 16) if 'sp' in f and re.match(r'^0x[0-9a-f]+$', f['sp'][0]) else None
     w = {k: where(f[k][0], f[k][1], ctx, k == 'addr', c['fault'], sp) if k in f else '-' for k in ('pc', 'lr', 'addr')}
     heap = f" heap32={ctx['a32heap']}" if ctx.get('a32heap') and ctx.get('a32null') else ''   # only with both lines: a 32-bit null fault on a short heap
     if ctx.get('damaged'): heap += ' files=damaged'   # one of the game files read last does not match its stored hash
-    return f"crash sig={c['sig'] if c['sig'] is not None else '-'} fault={c['fault']} access={c['access']} pc={w['pc']} lr={w['lr']} addr={w['addr']}{heap} {ctx.get('unlisted', '')}ready={ctx['ready']}"
+    return f"crash sig={c['sig'] if c['sig'] is not None else '-'} fault={c['fault']} access={c['access']} pc={w['pc']} lr={w['lr']} addr={w['addr']}{heap} {ctx.get('unlisted', '')}{ctx.get('apk', '')}ready={ctx['ready']}"
 
 
 def exit_info(rec):
@@ -707,7 +709,7 @@ class Digest:
         self.perf = Perf()
         self.gfx = Gfx()
         self.tomb = None
-        self.ctx = {'mods': set(), 'game': set(), 'guest': None, 'ready': '-', 'a32heap': None, 'a32null': False, 'damaged': False, 'unlisted': ''}   # what errors.tsv's crash facts need from the log's other lines
+        self.ctx = {'mods': set(), 'game': set(), 'guest': None, 'ready': '-', 'a32heap': None, 'a32null': False, 'damaged': False, 'unlisted': '', 'apk': ''}   # what errors.tsv's crash facts need from the log's other lines
         self.errors = load_errors()
 
     # -- the run log
@@ -781,6 +783,7 @@ class Digest:
         if '[readiness] ' in line:
             m = READY_RX.search(line)
             if m: self.ctx['ready'] = m.group(1).lower()
+            if OLD_ANDROID_RX.search(line): self.ctx['apk'] = 'apk=mali ' if MALI_GPU_RX.search(line) else 'apk=legacy '
 
     def _hit(self, i, n, line, src):
         h = self.rule_hits.get(i)
@@ -911,7 +914,7 @@ class Digest:
         if v['kind'] in ('stopped', 'normal_exit'): return None
         reason, status, bg = exit_info(rec)
         c = self.crash
-        fact = crash_fact(c, self.ctx) if v['kind'] == 'crashed' else end_fact(v['kind'], v['rule'], reason, status, bg, self.ctx['unlisted'])
+        fact = crash_fact(c, self.ctx) if v['kind'] == 'crashed' else end_fact(v['kind'], v['rule'], reason, status, bg, self.ctx['unlisted'] + self.ctx['apk'])
         e = match_error(self.errors, fact)
         if e is None: return None
         if v['kind'] == 'crashed':

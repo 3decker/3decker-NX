@@ -100,6 +100,8 @@ final class DriverGuard {
         }
         boolean forGame = GAME.equals(where) && !title.isEmpty();
         String driver = m.getOrDefault("driver", "");
+        // 3DECKER-NX: the standard APK on Android 12: no driver can help there, the exit notice names the APK that does
+        if (forGame && ApkFit.forOldAndroid(BuildConfig.NX_FLAVOR, android.os.Build.VERSION.SDK_INT, false) != null) return false;
         if (forGame) {   // 3DECKER-NX: only the second crash in a row with this driver, and never after "Keep this driver"
             android.content.SharedPreferences p = Prefs.of(a);
             String fails = DriverFails.bump(p.getString(Prefs.gameKey(DriverFails.FAILS, title), null), driver);
