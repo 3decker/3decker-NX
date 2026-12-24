@@ -288,6 +288,18 @@ OPTION_SETTINGS = {'pso_async': 'DM_VK_PSO_ASYNC'}   # `recommend` settings that
 OPTION_CLASSES, PATCH_CLASSES = ('choice', 'repair'), ('enhance', 'compat', 'repair')
 _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm"
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('010044700DEB0000', 'DM_VK_TBUF_ALIGN', {'class': 'repair', 'what': "DM_VK_TBUF_ALIGN=1 for this game (vka_tbuf_align.h): texel buffer views at the offsets Vulkan 1.3's own limits allow, not only multiples of 64 bytes",
+     'why': "3DECKER-NX, recommend any: the profile's author ran it with peanuts-native #2062, which measured on Assassin's Creed II that the game writes its visibility flags at offsets of 16, 40 or 56 bytes; unbound, every character counts as hidden; untested here",
+     'retire': "the Vulkan 1.3 limits are the rule for every game, once phone runs show the same pictures"}),
+    ('010044700DEB0000', 'DM_VK_CUBE_ALIAS', {'class': 'repair', 'what': "DM_VK_CUBE_ALIAS=1 for this game (vka_tex.c same_target): a 2D array and a cube map over the same memory share one image",
+     'why': "3DECKER-NX, recommend any: the profile's author ran it with that part of peanuts-native #2266; without it reflections drawn into the array are not in the cube the game samples; untested here",
+     'retire': "the sharing is the rule for every game, once phone runs show the same pictures"}),
+    ('010044700DEB0001', 'DM_VK_TBUF_ALIGN', {'class': 'repair', 'what': "DM_VK_TBUF_ALIGN=1 for this game (vka_tbuf_align.h): texel buffer views at the offsets Vulkan 1.3's own limits allow, not only multiples of 64 bytes",
+     'why': "3DECKER-NX, recommend any: the profile's author ran it with peanuts-native #2062, which measured on Assassin's Creed II that the game writes its visibility flags at offsets of 16, 40 or 56 bytes; unbound, every character counts as hidden; untested here",
+     'retire': "the Vulkan 1.3 limits are the rule for every game, once phone runs show the same pictures"}),
+    ('010044700DEB0001', 'DM_VK_CUBE_ALIAS', {'class': 'repair', 'what': "DM_VK_CUBE_ALIAS=1 for this game (vka_tex.c same_target): a 2D array and a cube map over the same memory share one image",
+     'why': "3DECKER-NX, recommend any: the profile's author ran it with that part of peanuts-native #2266; without it reflections drawn into the array are not in the cube the game samples; untested here",
+     'retire': "the sharing is the rule for every game, once phone runs show the same pictures"}),
     ('0100521017B2A000', 'DM_ALIAS_WRITABLE', {'class': 'repair', 'what': "DM_ALIAS_WRITABLE=1 for this game (hle_svc.c): the alias region stays writable whole, so the kernel keeps one memory map instead of one per protection boundary",
      'why': "3DECKER-NX, recommend any: Unreal Engine 4 maps and gives back its virtual ranges in 64 KB steps until the process reached vm.max_map_count and MapPhysicalMemory stopped with ENOMEM on nx2android's host (52607c811); untested here",
      'retire': "the alias region is writable whole for every game, once phone runs show no cost"}),

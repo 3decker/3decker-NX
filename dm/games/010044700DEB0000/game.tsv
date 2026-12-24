@@ -1,0 +1,54 @@
+# 3DECKER-NX: Assassin's Creed: The Rebel Collection, program 0 (Black Flag), base version 1.0.0 (v0), SDK 8.2.0, NVN, Ubisoft's Scimitar engine. From peanuts-kits #133 (e43c9597,
+# GJR787878, GPL-3.0-only); the memory values are its author's survey. Not run in this app yet. No shader tables: Prepare splits every .forge archive (dm/gfx/tools/forge.py)
+
+# ---- Identity ----
+title_id	010044700DEB0000
+program_id	010044700DEB0000
+
+# ---- App ----
+name	Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag
+ipa	010044700deb0000.ipa
+app_category	public.app-category.action-games
+
+# ---- Versions ----
+build	v0	1.0.0	main=85f5d5ab6187f60289071e09d41163e2	sdk=3ae34e689d7a35f13cbf42bfd672af8b
+package	v0
+shader_versions	v0
+baseline	3
+
+# ---- Files ----
+modules	main sdk
+romfs_marker	DataNX_CaribbeanSea.forge
+zip_store	.bik:.bk2:.forge:.pck
+
+# ---- Memory ----
+# main sizes its heap as pool − used memory; its 106 MB of modules exceed the default 64 MB
+mem_used	0x6e00000
+# guess: main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+# guess
+mem_alias	0x10000000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false
+sys_resource	0x0
+# the NPDM declares a 39-bit address space
+address_space	39
+
+# ---- Shader split ----
+shader_groups	DataNX_TitleScreen=title DataNX_Intro=intro DataNX_ULC=ulc DataNX=game
+shader_note	Black Flag shaders (Scimitar .forge archives)
+
+# ---- Frame rate ----
+# NVN game paced by the host display interval; offer every launcher tier, experimental until measured on a phone.
+present_interval	display
+fps_limit	60
+fps_limit_max	60
+fps_limit_min	20
+fps_modes	20,30,40,45,60
+fps_limit_present	1
+
+# ---- Texel buffers and reflections (3DECKER-NX) ----
+# The author's build bound texel buffers at any texel and shared a cube map's image with the 2D array over it (peanuts-native #2062, part of #2266); both are off for other games
+option	DM_VK_TBUF_ALIGN	Characters fix	Lets the game mark which characters are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	live
+option	DM_VK_CUBE_ALIAS	Reflections fix	Lets reflections the game draws reach the surfaces that show them. Untested. Restart the game to apply.	restart
+recommend	any	option.DM_VK_TBUF_ALIGN=on
+recommend	any	option.DM_VK_CUBE_ALIAS=on

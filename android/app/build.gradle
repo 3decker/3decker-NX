@@ -884,6 +884,7 @@ tasks.register('apk', Copy) {
 //   lib/arm64-v8a/libdmsh_xlate.so, libSPIRV-Tools-shared.so   the translator and the validator, which vk_android_build.py loads through ctypes in that process
 //   lib/arm64-v8a/libzbicdec.so   the ZBIC decoder (dm/third_party/zstd-zbic), which nso.py loads through ctypes for the segments of system 22.0.0+ modules
 //   lib/arm64-v8a/libcra.so       the unscramble of Camelot's archive (dm/gfx/tools/cra_unscramble.c), which cra.py loads through ctypes in the shader split
+//   lib/arm64-v8a/liblzo1x.so     3DECKER-NX: LZO1X (dm/gfx/tools/lzo1x_decode.c), which lzo1x.py loads through ctypes in the shader split of Ubisoft's .forge archives
 //   lib/arm64-v8a/libdmsh_spvn.so PEANUTS: the shaders step's SPIR-V post-passes (dm/gfx/tools/vk_android_spv_native/spvn.c), which vk_android_spvn.py loads through ctypes
 //   lib/arm64-v8a/libdmsh_rwspin.so PEANUTS: the rewriter's spin wait search (dm/tools/rwspin_native/rwspin.c), which patch_nso.py loads through ctypes
 //   lib/arm64-v8a/libunoodle.so   PEANUTS: the split's Oodle decoder (dm/third_party/ooz, GPL-3.0-or-later), loaded by ctypes in a worker process (ooz_split.py)
@@ -897,6 +898,7 @@ if (nxPackEngine == 'native') {
     def stage = file(stageProp)
     def nxPack = layout.buildDirectory.dir('nxpack')
     def need = ['lib/libpython3.14.so', 'lib/libnxpack.so', 'lib/libzbicdec.so', 'lib/libcra.so', 'lib/libdmsh_xlate.so', 'lib/libSPIRV-Tools-shared.so', 'python/lib/python3.14/os.py']
+    need += ['lib/liblzo1x.so']   // 3DECKER-NX: LZO1X (android/ondevice/build.sh <work dir> zbic makes it); in Python Assassin's Creed: The Rebel Collection's split takes hours
     need += ['lib/libdmsh_spvn.so']   // PEANUTS: the SPIR-V post-passes in C (android/ondevice/build.sh <work dir> zbic makes it); the phone's Python would run them many times slower
     need += ['lib/libdmsh_rwspin.so']   // PEANUTS: the rewriter's spin wait search in C (zbic makes it too); in Python it was most of the phone's rewrite
     need += ['lib/libunoodle.so']   // PEANUTS: the split's Oodle decoder (zbic makes it too); without it the split waits for the rewrite beside it at its first Oodle stream
@@ -961,7 +963,7 @@ if (nxPackEngine == 'native') {
     def jni = tasks.register('nxPackJni', Sync) {
         dependsOn xlateCheck, spvnCheck, rwspinCheck, unoodleCheck   // PEANUTS: spvnCheck, rwspinCheck, unoodleCheck
         from(new File(stage, 'lib')) { include 'libpython3.14.so', 'libnxpack.so', 'libzbicdec.so', 'libcra.so', 'libdmsh_xlate.so', 'libSPIRV-Tools-shared.so' }
-        from(new File(stage, 'lib')) { include 'libdmsh_spvn.so', 'libdmsh_rwspin.so', 'libunoodle.so' }   // PEANUTS
+        from(new File(stage, 'lib')) { include 'libdmsh_spvn.so', 'libdmsh_rwspin.so', 'libunoodle.so', 'liblzo1x.so' }   // PEANUTS
         into nxPack.map { it.dir('jni/arm64-v8a') }
     }
     def pyZip = tasks.register('nxPackPython', Zip) {

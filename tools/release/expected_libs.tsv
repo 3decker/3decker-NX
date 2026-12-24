@@ -21,6 +21,7 @@ switch1	all	libgsl_alloc_hook.so
 switch1	all	libpython3.14.so
 switch1	all	libzbicdec.so
 switch1	all	libcra.so
+switch1	all	liblzo1x.so
 switch1	all	libunoodle.so
 switch1	all	libc++_shared.so
 gamecube-wii	all	libmain.so
