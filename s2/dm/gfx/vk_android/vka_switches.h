@@ -257,6 +257,7 @@
     X(DM_VK_IMG_WATCH,           VKS_AT_USE, live, tex, "", 1, "=<serial>[,...]: logs where those images are written each frame (img watch lines)") \
     X(DM_VK_IMG_WATCH_LINES,     400, live, tex, "", 1, "=<n> (default 400): with DM_VK_IMG_WATCH, the most lines") \
     X(DM_VK_IMPORT_PROGRESS,     VKS_AT_USE, env, shader, "", 0, "Android import worker and game path for the saved compute cursor for this driver configuration; while it is not complete the boot hold makes the library's compute pipelines.") \
+    X(DM_VK_IMPORT_SLOTS,        1, live, pso, "", 0, "=<n>: compute pipelines compiled at once while the import prepares the GPU on Turnip and Qualcomm's driver (not in play)") \
     X(DM_VK_IND_PEEK,            0, live, draw, "1", 0, "1: logs each indirect draw's arguments as guest memory holds them while the draw is recorded (what the GPU...") \
     X(DM_VK_IND_PEEK_LINES,      200, live, draw, "", 0, "=<n>: with DM_VK_IND_PEEK, how many ordinary lines are logged (default 200)") \
     X(DM_VK_INSTANCE,            0, live, draw, "", 0, "1: runs of direct indexed draws that repeat one mesh and move only one vertex and one pixel uniform block by...") \

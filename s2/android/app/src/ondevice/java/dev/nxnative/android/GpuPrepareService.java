@@ -75,6 +75,8 @@ public final class GpuPrepareService extends Service {
                 env.add("DM_VK_PSO_ASYNC=0");
                 env.add("DM_VK_CS_ASYNC=0");
                 env.add("DM_VK_LAYER=0");
+                String slots = AdvancedSettings.effective(this, "DM_VK_IMPORT_SLOTS", title);   // Settings › Advanced (developer): compiles at once on Turnip, 1 unless set
+                if (slots != null) env.add("DM_VK_IMPORT_SLOTS=" + slots);
                 if (Prefs.fp16(this, title)) { env.add("TU_DEBUG=fp16"); env.add("FD_MESA_DEBUG=fp16"); }
                 Native.selftestEnv(env.toArray(new String[0]));
                 int requested = Prefs.shaderWorkers(this);

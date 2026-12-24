@@ -2034,7 +2034,10 @@ static uint64_t mem_avail_mb(void) {
 }
 int vka_pso_prep_slots(int limit) {
     int max = 0, maps = plat_maps_count(&max);
-    int serial = V.driver_id == VK_DRIVER_ID_MESA_TURNIP || V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY;
+    // One at a time there unless DM_VK_IMPORT_SLOTS asks for more. The boot hold makes the same pipelines with DM_VK_PREPARE_SLOTS on every driver, but more than one in
+    // this process has not been tried on a phone
+    int serial = 0;
+    if (V.driver_id == VK_DRIVER_ID_MESA_TURNIP || V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY) { serial = VKA_ENV("DM_VK_IMPORT_SLOTS", 1); if (serial < 1) serial = 1; }
     return vkpg_import_slots(limit, mem_avail_mb(), VKA_ENV("DM_VK_PREWARM_MEM_MB", 2048), maps, max, serial);
 }
 static _Atomic uint64_t g_pw_memwait_ns, g_pw_heavywait_ns;

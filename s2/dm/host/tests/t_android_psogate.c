@@ -76,6 +76,8 @@ static int qnth(const qjob *j, int n, int pct) {   // the tick by which pct % of
 int main(void) {
     CHECK(vkpg_import_slots(7, 6144, 2048, 3000, 65530, 0) == 7, "cool with room for seven");
     CHECK(vkpg_import_slots(7, 6144, 2048, 3000, 65530, 1) == 1, "serial driver");
+    CHECK(vkpg_import_slots(7, 6144, 2048, 3000, 65530, 4) == 4 && vkpg_import_slots(2, 6144, 2048, 3000, 65530, 4) == 2 &&
+          vkpg_import_slots(7, 2560, 2048, 3000, 65530, 4) == 2 && !vkpg_import_slots(7, 2047, 2048, 3000, 65530, 4), "DM_VK_IMPORT_SLOTS=4 on it: never over the workers, the memory or the reserve");
     CHECK(vkpg_import_slots(7, 2560, 2048, 3000, 65530, 0) == 2, "only one extra worker fits");
     CHECK(vkpg_import_slots(7, 6144, 2048, 30000, 65530, 0) < 7, "map pressure");
     CHECK(!vkpg_import_slots(7, 6144, 2048, 32765, 65530, 0) &&
