@@ -50,5 +50,7 @@ fps_limit_present	1
 # The author's build bound texel buffers at any texel and shared a cube map's image with the 2D array over it (peanuts-native #2062, part of #2266); both are off for other games
 option	DM_VK_TBUF_ALIGN	Characters fix	Lets the game mark which characters are in view, as it does on the Switch. Untested. Turn it off if the picture flickers or the game stops.	live
 option	DM_VK_CUBE_ALIAS	Reflections fix	Lets reflections the game draws reach the surfaces that show them. Untested. Restart the game to apply.	restart
+# README.md of this game: why it is on (not run on a phone)
 recommend	any	option.DM_VK_TBUF_ALIGN=on
+# README.md of this game: why it is on (not run on a phone)
 recommend	any	option.DM_VK_CUBE_ALIAS=on
