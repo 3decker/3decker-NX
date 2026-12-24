@@ -37,14 +37,14 @@ Asked for by players and not taken (nxnative's profiles, MIT, at `4ceb4384`):
 
 | Game | Title ID | What it needs |
 |---|---|---|
-| NINJA GAIDEN 3: Razor's Edge 1.0.1 | `01002AF014F4C000` | nxnative's Team Ninja `databin` reader (306 of its 1,179 shaders; the others are in `main`) |
 | Undertale 1.11 | `010080B00AD66000` | It draws with OpenGL ES only. `vka_gl.c` forwards GL calls but has no window to draw into on Android: peanuts-native PR #995 (window and presenter, about 1,070 lines, 9 files) and #1204 (seven more GL calls, 73 lines), both open. With both it played at 30 fps through the Ruins on an AYN Thor; the profile is peanuts-kits PR #105 (open). They would also serve Balatro, DOOM 3 and the other OpenGL games here |
 | WWE 2K18 1.04 | `010009800203E000` | NVN, SDK 3.4.0. peanuts-native #2482 (kikamitrsh22, open, a draft). It cannot be prepared without #2480, also open, which changes the rewriter for every game (a jump table form `main` has, and data the game keeps below its stack pointer); its 60 fps mode needs #2496 (code of a variant's own), and #2497 raises the Vulkan command buffer slots for every game |
 | FATAL FRAME: Maiden of Black Water | `0100BEB015604000` | No open project has a profile, only nxnative's recorded pipelines (no build IDs, modules or memory layout). A survey of a player's own dump is needed first |
 | Tony Hawk's Pro Skater 1 + 2 1.0.3 | `0100CC00102B4000` | 28,097 Unreal shaders inside Oodle-packed cooked files, decoded by the game's own code at Prepare: not checked with this game |
 | Harvest Moon: The Winds of Anthos 1.4.3 | `0100EAB0183F4000` | A rewriter change nobody has published: Prepare stops at `main+0x443b18`, a jump table read with `ldp x18, x17, [x17]`. The profile is peanuts-kits PR #172 (open), whose author ran it with a fix of their own and says so. Memory is tight too: 7.26 of 7.375 GiB of alias region, 134,982 shaders |
 
-Taken for 1.8.0, all marked untested: Yo-kai Watch 4++, Yakuza Kiwami, FIFA 18 (base game only), Minecraft Legends, Splatoon 3 and BOXBOY! + BOXGIRL!; each game's
+Taken for 1.8.0, all marked untested: Yo-kai Watch 4++, Yakuza Kiwami, FIFA 18 (base game only), Minecraft Legends, Splatoon 3,
+BOXBOY! + BOXGIRL! and NINJA GAIDEN 3: Razor's Edge; each game's
 README.md says from where.
 
 ## Switch 2 (`s2/dm/games`)

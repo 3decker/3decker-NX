@@ -318,6 +318,13 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Reader:** `ssr_noire.py`, from nxnative. It takes a file by its magic and its name, and checks every table against the file. Which vertex and pixel shaders go together is not recorded. `test_split_noire.py` covers it on synthetic files; it was not run on the game's files here.
 - **Found on:** [L.A. Noire](../../dm/games/0100830004FB6000/README.md) 1.2.
 
+### Team Ninja's indexed databin archives
+
+- **Symptom:** the split finds only the shaders in `main`, and the game draws black with `[RED] shader … is not in the shader map`.
+- **Cause:** the game also reads GLSLC outputs from zlib-compressed `tdpack` members of `databin/databin` and `patchbin/patchbin`. Their index has two layouts: 32-byte records that name the offset and lengths at once, and 24-byte ones with two words before them, which can also point into the `rom:/` name of a file outside the archive. A `tdpack` of textures has no GLSLC, and some outputs hold more control magic in their metadata.
+- **Fix:** `dm/gfx/tools/ssr_databin.py` (from nxnative) takes files of those two names with the index's first words, tells the layouts apart by the spacing of the first records, allows for the update's 64 KiB padding, and reads each output by its section header first. `dm/tools/tests/test_split_databin.py` (synthetic archives).
+- **Found on:** [NINJA GAIDEN 3: Razor's Edge](../../dm/games/01002AF014F4C000/README.md) 1.0.1: 306 of its 1,179 stages, by nxnative's count.
+
 ### RGG Studio PARC archives and SLLZ streams
 
 - **Symptom:** the shader split finds no shaders in a game whose RomFS is thousands of PARC archives and whose `main` holds many SLLZ streams: the GLSLC outputs are inside `data/shader/*.par` and in `main`'s SLLZ streams, which no reader decodes.

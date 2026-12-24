@@ -47,6 +47,9 @@ Splatoon 3's profile (dm/games/0100C2500FC20000), without its shader tables, fro
 BOXBOY! + BOXGIRL!'s profile (dm/games/010018300D006000) from nxnative's open pull request #3611 (https://github.com/seedds/nxnative/pull/3611) by
 Ishtiaq Ul Haq Syed, under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
+NINJA GAIDEN 3: Razor's Edge's profile (dm/games/01002AF014F4C000) and the reader of its databin archives (dm/gfx/tools/ssr_databin.py) from nxnative
+(https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdragon.py) and its test cases from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

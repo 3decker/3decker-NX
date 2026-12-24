@@ -498,6 +498,10 @@
    "console": "Switch 1",
    "name": "Resident Evil 6"
   },
+  "01002AF014F4C000": {
+   "console": "Switch 1",
+   "name": "NINJA GAIDEN 3: Razor's Edge"
+  },
   "01002B00111A2000": {
    "console": "Switch 1",
    "name": "Hyrule Warriors: Age of Calamity"
@@ -3047,6 +3051,27 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 2.00. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 2.00. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.8.0-pedido-ninja-gaiden-3",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "01002AF014F4C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Necesitas el juego base y esa actualización. Hasta ahora solo se ha jugado el principio en una Mac, nunca en Android: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Você precisa do jogo base e dessa atualização. Até agora só o começo foi jogado, em um Mac, nunca no Android: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 1.0.1 update. You need the base game and that update. So far only the beginning has been played, on a Mac, never on Android: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    412
+   ]
   },
   {
    "id": "1.8.0-pedido-minecraft-legends",

@@ -691,6 +691,7 @@ EXPECTED = {
     '01007C6012CC8000': ('Minecraft Legends', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100C2500FC20000': ('Splatoon 3', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010018300D006000': ('BOXBOY! + BOXGIRL!', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01002AF014F4C000': ("NINJA GAIDEN 3: Razor's Edge", 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010044700DEB0001': ("Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue", 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
     '010044700DEB0000': ("Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag", 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
     '01006E001823C000': ('Sonic Racing CrossWorlds', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
