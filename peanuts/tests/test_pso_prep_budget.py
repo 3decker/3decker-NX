@@ -88,11 +88,13 @@ static char g_pc_path[64] = "c", g_pw_path[64] = "k";
 static _Atomic uint64_t g_pcl_made; static VkPipelineCache g_pcl, g_pcl_dt; static _Atomic int g_pcl_ig, g_pso_paused, g_pp_skip, g_pw_start_total, g_pw_running; static _Atomic uint32_t g_pw_processed, g_pw_next;
 static uint32_t g_pw_limit; static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER, g_mu = PTHREAD_MUTEX_INITIALIZER; static struct { int n; } g_lib[4]; enum { L_PRE = 1, L_FS, L_PREFS };
 static void pc_open(void);
-static int pc_write_atomic(const char *path, const char *tmp, const void *data, size_t len) {
-    if (strstr(path, ".parts") && !strstr(path, ".done") && ++saves == die_at_save) { FILE *f = fopen(tmp, "wb"); fwrite(data, 1, len / 2, f); fclose(f); puts("DIED in the write"); fflush(stdout); _exit(0); }
+static int pc_stage(const char *tmp, const void *data, size_t len) {
+    if (strstr(tmp, ".parts") && !strstr(tmp, ".done") && ++saves == die_at_save) { FILE *f = fopen(tmp, "wb"); fwrite(data, 1, len / 2, f); fclose(f); puts("DIED in the write"); fflush(stdout); _exit(0); }
     FILE *f = fopen(tmp, "wb"); int ok = f && fwrite(data, 1, len, f) == len; if (f) fclose(f);
-    return ok && !rename(tmp, path);
+    return ok;
 }
+static int pc_write_atomic(const char *path, const char *tmp, const void *data, size_t len) { return pc_stage(tmp, data, len) && !rename(tmp, path); }
+WRITE
 static void *pl_slurp(const char *path, size_t *n) {   // (a parts file reads as the size of its programs' parts: the real one's limit is checked in the source)
     *n = 0;
     if (!strcmp(path ? path : "", "PAIRS")) { uint8_t *p = calloc(np_file, 16); for (uint32_t i = 0; i < np_file; i++) { uint32_t k = i + 1; memcpy(p + 16 * i, &k, 4); memcpy(p + 16 * i + 8, &k, 4); } *n = (size_t)np_file * 16; return p; }
@@ -146,7 +148,7 @@ def harness(engine):
     step = (between(s, '#define PP_MAXT 8', '// The guard (vka_psoguard.h)') + 'PG_STUBS\n#define PP_HELD (UINT32_MAX - 1)\n' +
             between(s, "// 3DECKER-NX: the memory maps, looked at every 2 s", '// The programs the game sets (nvnProgramSetShaders)'))
     return (HARNESS.replace('TYPES', types).replace('HASHES', hashes).replace('\nOPEN\n', '\n' + between(s, 'static void pcl_open(void) {', "// The shader parts' cache, its stamp") + '\n')
-            .replace('\nSAVE\n', '\n' + between(s, 'static void pcl_save(int force) {', '// PEANUTS: before the game (vka_pso_prepare_launch)') + '\n').replace('\nSTEP\n', '\n' + step + '\n'))
+            .replace('\nWRITE\n', '\n' + between(s, 'static int pc_write_parts(', '// The cache and the prewarm list') + '\n').replace('\nSAVE\n', '\n' + between(s, 'static void pcl_save(int force) {', '// PEANUTS: before the game (vka_pso_prepare_launch)') + '\n').replace('\nSTEP\n', '\n' + step + '\n'))
 
 
 class Budget:

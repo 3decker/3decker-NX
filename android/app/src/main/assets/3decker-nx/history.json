@@ -2688,6 +2688,23 @@
    ]
   },
   {
+   "id": "1.8.0-progreso-preparar-graficos",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el teléfono se queda sin espacio o cierra el juego mientras guarda los gráficos preparados, el avance anterior se conserva y no hay que preparar todo otra vez. No se ha probado en un teléfono.",
+    "pt": "Se o celular ficar sem espaço ou fechar o jogo enquanto salva os gráficos preparados, o progresso anterior é mantido e não é preciso preparar tudo de novo. Não foi testado em um celular.",
+    "en": "If the phone runs out of space or closes the game while it saves the prepared graphics, the earlier progress is kept and nothing has to be prepared all over again. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-preparar-directo-sin-copias",
    "version": "1.8.0",
    "date": "-",
