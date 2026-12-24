@@ -47,6 +47,7 @@ Targeted split against the full one, same inputs (PC, Linux): full 120 s over 97
 
 ## Found on this game
 
+- Open: sunlit places white and a sun flare far too strong on a Mali GPU: the exposure histogram (`c03b77306aeca1c0`) and the sky / sun shader (`076096d3922a0206`) sum over a warp with shuffles, and run as one lane the sums came out 32 times too large. Advanced settings › Sunlight fix (Mali) (`DM_VK_ONE_LANE_ZERO`) gives them the right sum; off by default. Seen and cured on a Mali-G720 (Poco X7 Pro) by the author of MaliPeanutGPT's issue #40, with their build; not run with this app.
 - Resolved: shadows and light drawn as grids and blocks on Vulkan → [A separate sampler ID in a uniform buffer on Vulkan (handle type 2)](../../../peanuts-docs/reference/shaders.md#a-separate-sampler-id-in-a-uniform-buffer-on-vulkan-handle-type-2).
 - Resolved: the valley's terrain as fans of wedges → [A domain shader built in the translator's default tessellation mode (Vulkan)](../../../peanuts-docs/reference/shaders.md#a-domain-shader-built-in-the-translators-default-tessellation-mode-vulkan).
 - Resolved: a crash at the title screen in `strncpy` on a 4 KB guest stack under `h_codec_HwOpusInit` → [Host calls on small guest stacks](../../../peanuts-docs/reference/memory.md#host-calls-on-small-guest-stacks).

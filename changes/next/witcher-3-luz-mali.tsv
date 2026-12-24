@@ -1,0 +1,10 @@
+games	01003D100E9C6000 0100A0800E9C4000
+area	juego
+kind	nuevo
+status	en prueba
+tier	todas
+driver	Mali
+es	Para teléfonos con GPU Mali: nuevo ajuste avanzado del juego, Sunlight fix (Mali), para cuando los lugares con sol se ven blancos. Está apagado y falta probarlo en un teléfono.
+pt	Para telefones com GPU Mali: novo ajuste avançado do jogo, Sunlight fix (Mali), para quando os lugares com sol ficam brancos. Está desligado e falta testar em um telefone.
+en	For phones with a Mali GPU: a new advanced setting of the game, Sunlight fix (Mali), for when sunlit places turn white. It is off and not tested on a phone yet.
+source	MaliPeanutGPT issue #40; DM_VK_ONE_LANE_ZERO

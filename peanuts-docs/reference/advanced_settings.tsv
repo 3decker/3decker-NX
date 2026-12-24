@@ -596,6 +596,7 @@ DM_VK_NO_OCCLUSION	developer	Graphics			text			both
 DM_VK_OCCLUSION	developer	Graphics			text			both						
 DM_VK_ONE_LANE	developer	Graphics			text		The game profile's one-lane shaders with Qualcomm's driver, none with others	both						
 DM_VK_ONE_LANE_BASE	developer	Graphics			text			both						
+DM_VK_ONE_LANE_ZERO	advanced	Graphics	Sunlight fix (Mali)	Sunlit places turn white and the sun flare is far too strong on a phone with a Mali GPU. Untested.	choice	Off=0;On=c03b77306aeca1c0,076096d3922a0206	Off	game				01003D100E9C6000,0100A0800E9C4000		
 DM_VK_OQ_SPLIT_PASS	developer	Diagnostics			text		0	both						
 DM_VK_OQ_SYSMEM	developer	Diagnostics			text			both						
 DM_VK_OVERLAY	developer	Graphics			text			both						

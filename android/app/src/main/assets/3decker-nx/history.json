@@ -2403,6 +2403,27 @@
    "area": "juego"
   },
   {
+   "id": "1.7.4-witcher-3-luz-mali",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "01003D100E9C6000",
+    "0100A0800E9C4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Para teléfonos con GPU Mali: nuevo ajuste avanzado del juego, Sunlight fix (Mali), para cuando los lugares con sol se ven blancos. Está apagado y falta probarlo en un teléfono.",
+    "pt": "Para telefones com GPU Mali: novo ajuste avançado do jogo, Sunlight fix (Mali), para quando os lugares com sol ficam brancos. Está desligado e falta testar em um telefone.",
+    "en": "For phones with a Mali GPU: a new advanced setting of the game, Sunlight fix (Mali), for when sunlit places turn white. It is off and not tested on a phone yet."
+   },
+   "area": "juego",
+   "driver": "Mali"
+  },
+  {
    "id": "1.7.4-videos-h264-switch1",
    "version": "1.7.4",
    "date": "-",
@@ -2479,6 +2500,25 @@
    },
    "area": "drivers",
    "driver": "Qualcomm"
+  },
+  {
+   "id": "1.7.4-resolucion-tabla-de-colores",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con la resolución por encima de 1x, los colores oscuros ya no deberían volverse rojos en juegos como Super Mario RPG. Falta probarlo en un teléfono.",
+    "pt": "Com a resolução acima de 1x, as cores escuras não devem mais ficar vermelhas em jogos como Super Mario RPG. Falta testar em um telefone.",
+    "en": "With the resolution above 1x, dark colours should no longer turn red in games like Super Mario RPG. Not tested on a phone yet."
+   },
+   "area": "ajustes"
   },
   {
    "id": "1.7.4-re-requiem-preparar-parches",
