@@ -2381,6 +2381,23 @@
  },
  "entries": [
   {
+   "id": "1.8.0-videos-vp9-memoria",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los videos dentro de los juegos aguantan mejor cuando falta memoria: si el teléfono no tiene espacio para una imagen, el juego sigue en vez de cerrarse. No se ha probado en un teléfono.",
+    "pt": "Os vídeos dentro dos jogos aguentam melhor quando falta memória: se o celular não tem espaço para uma imagem, o jogo continua em vez de fechar. Não foi testado em um celular.",
+    "en": "Videos inside games cope better when memory runs out: if the phone has no room for a picture, the game goes on instead of closing. Not tested on a phone."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-version-sin-probar-boton",
    "version": "1.8.0",
    "date": "-",
