@@ -188,7 +188,7 @@ class GameLevels(unittest.TestCase):
         rows = {r['tid']: r for r in game_levels.levels(REPO)[0]}
         trails, lm3 = rows['01007A2027548000'], rows['0100DCA0064A6000']
         self.assertEqual((trails['options'], trails['option_choices'], trails['option_repairs'], trails['level']), (['DM_VK_PRESENT_TL_NO_PREWAIT'], 1, 0, 0))
-        self.assertEqual((lm3['option_repairs'], lm3['level']), (1, 1))
+        self.assertEqual((lm3['option_repairs'], lm3['level']), (1, 3))   # 3DECKER-NX: L3 while ResScale.UNSCALED names it (the scale does nothing there yet)
 
 
 if __name__ == '__main__':

@@ -90,7 +90,7 @@ class Source(unittest.TestCase):
         w = (WORKER / 'askdev.js').read_text(encoding='utf-8')
         self.assertIn('export async function ask(req, env, repo, h)', w)
         self.assertIn('export const LOG_MAX = 64000;', w)
-        self.assertIn('return h.json({ number: issue.number, url: issue.html_url, key: await h.reportKey(env, issue.number) });', w)
+        self.assertRegex(w, r'\{ number: issue\.number, url: issue\.html_url, key: await h\.reportKey\(env, issue\.number\) \}')   # what the app reads back (sent through the double-send guard)
         self.assertIn('if (names.includes(QUESTION_LABEL)) return "question";', w)
         self.assertRegex(w, r'TOPICS = \{\s*start: .*\s*prepare: .*\s*performance: .*\s*controls: .*\s*consoles: .*\s*other: ')
         for k, _ in re.findall(r'\{"(\w+)", "([^"]+)"\}', self.pure):   # every topic the app sends is one the Worker knows
