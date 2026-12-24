@@ -1,0 +1,10 @@
+games	01007A3009184000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	-
+es	Corregimos una causa por la que el juego podía cerrarse en la escena inicial la primera vez que se juega. No hace falta prepararlo otra vez. Todavía no lo hemos probado en un teléfono.
+pt	Corrigimos uma causa pela qual o jogo podia fechar na cena inicial na primeira vez que se joga. Não é preciso prepará-lo de novo. Ainda não testamos em um celular.
+en	We corrected one cause that could close the game in the opening scene the first time you play. You do not need to prepare it again. We have not tried it on a phone yet.
+source	peanuts-native #3822 (Filip722): vkps_single_buffer_writer, storage texel buffers
