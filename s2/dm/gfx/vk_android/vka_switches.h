@@ -86,6 +86,8 @@
     X(DM_VK_CHUNK_PASS,          600, live, sync, "", 0, "=<n>: a part is also ended and submitted inside an open pass after n draws, when the pass can be split there...") \
     X(DM_VK_CLASSIC_RP,          VKS_AT_USE, restart, draw, "", 0, "1: the game's passes as VkRenderPasses begun with imageless framebuffers instead of dynamic rendering,...") \
     X(DM_VK_COALESCE_PCT,        40, live, mem, "", 0, "=<percent>: the share of vm.max_map_count the process's memory maps must reach before the Vulkan replay joins...") \
+    X(DM_VK_COARSE,              0, restart, draw, "", 0, "1 / 2: chosen pixel shaders run once for 2x1 / 2x2 pixels (PRAGMATA's lighting pass, or DM_VK_COARSE_PS), softer edges there") \
+    X(DM_VK_COARSE_PS,           VKS_AT_USE, restart, draw, "", 0, "=<key,key...>: the pixel shaders DM_VK_COARSE acts on instead of its own list, 16 at most") \
     X(DM_VK_COPY_FMT,            1, live, tex, "", 0, "Use the texture formats for copies and convert between linear and sRGB colour") \
     X(DM_VK_CRASH_TRACE,         0, restart, sync, "", 0, "1: tracks GPU completion of guest render passes and compute dispatches. On a hang, reports the last observed...") \
     X(DM_VK_CRUMBS,              VKS_AT_USE, restart, sync, "", 0, "=<level>: GPU breadcrumbs: the GPU writes a number into host memory at each part's start and end of a...") \
@@ -123,7 +125,7 @@
     X(DM_VK_DS_PASS,             V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY, live, draw, "", 0, "0 / 1: the depth and stencil dynamic state is set again at each render pass's first draw (Qualcomm's driver loses it)") \
     X(DM_VK_DYN_FILTER,          1, live, draw, "", 0, "0 / 2: 1 skips dynamic state and pipeline binds equal to the last ones; 0 sets them at every draw; 2 sets...") \
     X(DM_VK_EAGER_TEX,           0, live, tex, "", 0, "1: a texture pool slot makes and uploads its texture when the slot is written, and the image cache keeps...") \
-    X(DM_VK_EARLY_Z,             1, restart, shader, "", 0, "PRAGMATA on Turnip, a mask: 1 = pixel shaders that ask for early depth tests get them; 2 = also those that store without discards") \
+    X(DM_VK_EARLY_Z,             3, restart, shader, "", 0, "PRAGMATA on Turnip, a mask: 1 = pixel shaders that ask for early depth tests get them; 2 = also those that store without discards") \
     X(DM_VK_EDGE_LATE_SKIP,      1, live, tex, "", 0, "1: under pressure or on Strong with block tracking, skip the first late edge hashes of tracked compressed CPU textures and count subsequent dirty uploads") \
     X(DM_VK_FSR4_720,             1, restart, present, "", 0, "Android FSR 4.1 Lite NPU uses the matching 1280x720 tier when available, 0 disables") \
     X(DM_VK_FSR4_AHB,             1, restart, present, "", 0, "Android FSR 4.1 Lite NPU shares Vulkan and HTP buffers when supported, 0 disables") \
@@ -443,6 +445,7 @@
     X(DM_VK_RAM_BUDGET_PLACED,   1, live, tex, "", 0, "0: the RAM saver's total leaves out the placed pools, as before 2026-12-11...") \
     X(DM_VK_RAM_SAVER,           0, live, mem, "", 0, "1 targets 70% of MemTotal for the process (DM_VK_RAM_BUDGET_MB overrides) with one background compile in play. 2 (Strong) targets 63% and adds softest textures, pools from 64 MiB placed by parts, the prewarm pick at 40% of sessions and Ocarina of Time plant and model detail distances.") \
     X(DM_VK_RAM_SAVER_KEEP_FRAMES, VKS_AT_USE, live, mem, "", 0, "=<frames>: RAM saver protects images used within this window. Default 300, minimum 9.") \
+    X(DM_VK_PREWARM_CHEAP,       0, restart, pso, "", 0, "1: the pipelines made ahead are taken quickest build first, so a skipped preparation has made more of them") \
     X(DM_VK_PREWARM_PICK,        1, restart, pso, "", 0, "0 / 1: the prewarm pick (recipes by sessions, build time, heavy shaders); 0 prewarms every recipe. Default 1.") \
     X(DM_VK_RAM_SAVER_PREWARM_MS, 50, restart, pso, "", 0, "=<ms>: the prewarm pick (DM_VK_PREWARM_PICK) takes recipes whose measured peak build time reaches this threshold.") \
     X(DM_VK_RAM_SAVER_PREWARM_PCT, 12, restart, pso, "", 0, "=<percent>: the prewarm pick (DM_VK_PREWARM_PICK) takes recipes used in at least this share of the highest session count, rounded down to a minimum of one session.") \

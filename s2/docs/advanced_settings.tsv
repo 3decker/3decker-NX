@@ -544,6 +544,8 @@ DM_VK_CHUNK	advanced	Performance	Submission part size	the GPU waits while a long
 DM_VK_CHUNK_PASS	developer	Graphics			text			both							
 DM_VK_CLASSIC_RP	advanced	Performance	Classic render passes		toggle			game		Game settings > Classic render passes					
 DM_VK_COALESCE_PCT	developer	Graphics			text			both							
+DM_VK_COARSE	developer	Diagnostics			text			both							
+DM_VK_COARSE_PS	developer	Diagnostics			text			both							
 DM_VK_COPY_FMT	developer	Graphics			text		1	both							
 DM_VK_CRASH_TRACE	developer	Diagnostics			text			both							
 DM_VK_CRUMBS	developer	Diagnostics			text			both							
@@ -871,6 +873,7 @@ DM_VK_PRESENT_PREWAIT	developer	Diagnostics			text			both
 DM_VK_PRESENT_SCALE	developer	Performance			text			both							
 DM_VK_PRETRANSFORM	developer	Graphics			text			both							
 DM_VK_PREWARM	developer	Graphics			text		4 threads; 0 (off) with Qualcomm's driver before 512.800	both							
+DM_VK_PREWARM_CHEAP	developer	Diagnostics			text			both							
 DM_VK_PREWARM_FILE	developer	Diagnostics			text			both							
 DM_VK_PREWARM_HEAVY_MS	developer	Graphics			text			both							
 DM_VK_PREWARM_KEEP	developer	Graphics			text			both							

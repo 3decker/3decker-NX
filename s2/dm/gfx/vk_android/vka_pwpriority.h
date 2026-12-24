@@ -88,4 +88,18 @@ static inline int vka_pw_order(vka_pw_pick *items, uint32_t n, uint32_t limit, s
     free(selected); free(taken); free(rank);
     return 1;
 }
+// DM_VK_PREWARM_CHEAP: the same recipes, the quickest builds of earlier runs first (one gameplay never asked for counts as VKA_PW_UNKNOWN_MS), so a preparation that is
+// skipped has made as many as it could, and the long compiles, which run alone, come last. For a list that is taken whole: nothing is cut here
+enum { VKA_PW_UNKNOWN_MS = 500 };
+static inline uint64_t vka_pw_cheap_score(uint32_t peak_ms, uint32_t sessions) { return UINT64_MAX - (sessions ? peak_ms : VKA_PW_UNKNOWN_MS); }
+static inline int vka_pw_cheap_cmp(const void *a, const void *b) {
+    const vka_pw_pick *x = a, *y = b;
+    if (!x->lane != !y->lane) return x->lane ? 1 : -1;   // (native mesh pipelines first: one worker's)
+    return vka_pw_score_cmp(a, b);
+}
+static inline void vka_pw_order_cheap(vka_pw_pick *items, uint32_t n, size_t *order, uint32_t *mesh) {
+    qsort(items, n, sizeof *items, vka_pw_cheap_cmp);
+    *mesh = 0;
+    for (uint32_t i = 0; i < n; i++) { order[i] = items[i].offset; *mesh += !items[i].lane; }
+}
 #endif

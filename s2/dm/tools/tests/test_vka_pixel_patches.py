@@ -192,6 +192,10 @@ class PixelPatches(unittest.TestCase):
         for which, kw in (('e', {'store': False}), ('f', {'store': False}), ('e', {'kill': 'own'}), ('e', {'depth': True}), ('f', {'depth': True})):
             self.assertEqual(self.patch(which, pixel_module(**kw), same=False), (None, None))
 
+    def test_early_z_default(self):   # the call site and the switch table agree
+        self.assertIn('VKA_ENV("DM_VK_EARLY_Z", 3)', (VK / 'vka_shader.c').read_text(encoding='utf-8'))
+        self.assertRegex((VK / 'vka_switches.h').read_text(encoding='utf-8'), r'X\(DM_VK_EARLY_Z,\s+3, restart')
+
     def test_early_z_keys(self):   # the table is searched by halves
         import re
         k = [int(x, 16) for x in re.findall(r'0x[0-9a-f]{16}(?=ull)', (VK / 'vka_early_z.inc').read_text(encoding='utf-8'))]

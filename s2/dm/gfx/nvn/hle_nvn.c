@@ -21,6 +21,7 @@
 #endif
 #include "nvn_fstep.h"
 #include "nvn_timestamp.h"
+#include "nvn_dlss.h"
 #include "../../host/front.h"
 #include "nvn_dirty.h"
 #if PLAT_APPLE
@@ -3403,7 +3404,6 @@ NVN_NOPROTO(nvnCommandBufferSetZCullZF32CompressionEnable, void, NVNcommandBuffe
 typedef struct { int32_t w, h, method, preset; uint32_t flags; } dlss_builder_t;
 typedef dlss_builder_t dlss_net_t;   // the network keeps what it was built with: the game gives it 0x800 bytes
 typedef struct { const NVNtexture *tex[DLSS_TEXTURES]; int32_t iw, ih, base[DLSS_TEXTURES][2]; float mv[2], jitter[2], pre_exposure; uint32_t reset; } dlss_params_t;
-static inline int dlss_ceil_div(int v, int d) { return (v + d - 1) / d; }
 // The output is this many times the input, by the builder's method (read from the game's choice at main+0x1913c24: output / input of 2 and under is 0, 3 is 1, 1 is 2)
 static int dlss_factor(int method) { return method == 1 ? 3 : method == 2 ? 1 : 2; }
 NVN_NOPROTO(nvnDlssNetworkBuilderSetDefaults, void, dlss_builder_t *b) { memset(b, 0, sizeof *b); }
@@ -3416,18 +3416,24 @@ NVN_NOPROTO(nvnDlssNetworkBuilderSetMaxEvaluationEntries, void, dlss_builder_t *
 NVN_NOPROTO(nvnDlssNetworkBuilderSetTextureIDs, void, dlss_builder_t *b, const void *pool, const int *ids, int n) { (void)b; (void)pool; (void)ids; (void)n; }
 NVN_NOPROTO(nvnDlssNetworkBuilderSetStorage, void, dlss_builder_t *b, void *mem, size_t n) { (void)b; (void)mem; (void)n; }
 NVN_NOPROTO(nvnDlssNetworkBuilderGetStorageSize, size_t, const dlss_builder_t *b) { (void)b; return 0x1000; }   // the stand-in keeps its memory on the host's side; a page, for a game that allocates what it is told
-// The argument order is NGX's NGX_DLSS_GET_OPTIMAL_SETTINGS: optimal, largest and smallest input, sharpness (the game stores them so at main+0x1913cfc). One input size per method: no dynamic range
-NVN_NOPROTO(nvnDlssNetworkBuilderGetOptimalSettings, NVNboolean, const dlss_builder_t *b, int *ow, int *oh, int *maxw, int *maxh, int *minw, int *minh, float *sharp) {
-    // DM_DLSS_FACTOR=<1 to 4> (restart): the output is this many times the input, whatever method the game picks; 3 for one that picks 2 draws the scene with 4/9 of the pixels
-    static int force = -1; if (force < 0) { const char *e = getenv("DM_DLSS_FACTOR"); int v = e ? atoi(e) : 0; force = v >= 1 && v <= 4 ? v : 0; }
-    int f = force ? force : dlss_factor(b->method), w = dlss_ceil_div(b->w, f), h = dlss_ceil_div(b->h, f);
-    static _Atomic int said; if (said < 4) { said++; LOGQ(nvn, "[nvn] DLSS input size asked for %dx%d, method %d: %dx%d%s", b->w, b->h, b->method, w, h, force ? " (DM_DLSS_FACTOR)" : ""); }
+// Optimal, smallest and largest input, sharpness: PRAGMATA (v196608, main+0x44ece14) takes its scale times the optimal size, at least the second pair and at most the third. One input
+// size per method, no dynamic range (then the order of the two does not matter), unless DM_DLSS_FACTOR gives one
+static int dlss_forced(float f[2]) {   // DM_DLSS_FACTOR (restart; nvn_dlss.h): 3 for a game that picks 2 draws the scene with 4/9 of the pixels; 2,3 lets its own dynamic resolution go from the one to the other
+    static float v[2]; static int on = -1; if (on < 0) on = nvn_dlss_factor_parse(getenv("DM_DLSS_FACTOR"), v);
+    f[0] = v[0]; f[1] = v[1]; return on;
+}
+NVN_NOPROTO(nvnDlssNetworkBuilderGetOptimalSettings, NVNboolean, const dlss_builder_t *b, int *ow, int *oh, int *minw, int *minh, int *maxw, int *maxh, float *sharp) {
+    float f[2]; int force = dlss_forced(f); if (!force) f[0] = f[1] = (float)dlss_factor(b->method);
+    int w = nvn_dlss_div(b->w, f[0]), h = nvn_dlss_div(b->h, f[0]), lw = nvn_dlss_div(b->w, f[1]), lh = nvn_dlss_div(b->h, f[1]);
+    static _Atomic int said; if (said < 4) { said++;
+        if (force) LOG("[nvn] DLSS input size asked for %dx%d, method %d: %dx%d, at least %dx%d (DM_DLSS_FACTOR)", b->w, b->h, b->method, w, h, lw, lh);
+        else LOGQ(nvn, "[nvn] DLSS input size asked for %dx%d, method %d: %dx%d", b->w, b->h, b->method, w, h); }
     if (ow) *ow = w;
     if (oh) *oh = h;
+    if (minw) *minw = lw;
+    if (minh) *minh = lh;
     if (maxw) *maxw = w;
     if (maxh) *maxh = h;
-    if (minw) *minw = w;
-    if (minh) *minh = h;
     if (sharp) *sharp = 0;
     return 1;
 }
@@ -3453,7 +3459,11 @@ NVN_NOPROTO(nvnDlssParametersSetMotionVectors, void, dlss_params_t *p, const NVN
 NVN_NOPROTO(nvnDlssParametersSetOutputColor, void, dlss_params_t *p, const NVNtexture *t, const NVNtextureView *v) { dlss_set_tex(p, DLSS_OUTPUT, t, v); }
 NVN_NOPROTO(nvnDlssParametersSetBiasCurrentColorMask, void, dlss_params_t *p, const NVNtexture *t, const NVNtextureView *v) { dlss_set_tex(p, DLSS_BIAS, t, v); }
 NVN_NOPROTO(nvnDlssParametersSetExposureTexture, void, dlss_params_t *p, const NVNtexture *t, const NVNtextureView *v) { dlss_set_tex(p, DLSS_EXPOSURE, t, v); }
-NVN_NOPROTO(nvnDlssParametersSetInputSubrectangleSize, void, dlss_params_t *p, int w, int h) { p->iw = w; p->ih = h; }
+NVN_NOPROTO(nvnDlssParametersSetInputSubrectangleSize, void, dlss_params_t *p, int w, int h) {
+    float f[2]; static _Atomic int lw, lh, said;   // with DM_DLSS_FACTOR, the sizes the game really evaluates
+    if (dlss_forced(f) && (lw != w || lh != h) && said < 16) { said++; lw = w; lh = h; LOG("[nvn] DLSS evaluated from %dx%d", w, h); }
+    p->iw = w; p->ih = h;
+}
 NVN_NOPROTO(nvnDlssParametersSetInputColorSubrectangleBase, void, dlss_params_t *p, int x, int y) { p->base[DLSS_COLOR][0] = x; p->base[DLSS_COLOR][1] = y; }
 NVN_NOPROTO(nvnDlssParametersSetDepthSubrectangleBase, void, dlss_params_t *p, int x, int y) { p->base[DLSS_DEPTH][0] = x; p->base[DLSS_DEPTH][1] = y; }
 NVN_NOPROTO(nvnDlssParametersSetMotionVectorSubrectangleBase, void, dlss_params_t *p, int x, int y) { p->base[DLSS_MOTION][0] = x; p->base[DLSS_MOTION][1] = y; }

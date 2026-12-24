@@ -714,6 +714,7 @@ static int pstate_fill(pstate *P, vka_shader *const sh[VKA_NSTAGE], const vka_la
         if (!mesh || (base[i] != VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY && base[i] != VK_DYNAMIC_STATE_PRIMITIVE_RESTART_ENABLE)) P->dyn[nd++] = base[i];
     if (!k->vin_static && !mesh) P->dyn[nd++] = VK_DYNAMIC_STATE_VERTEX_INPUT_EXT;
     if (V.depth_bounds) P->dyn[nd++] = VK_DYNAMIC_STATE_DEPTH_BOUNDS;   // NVN's SetDepthBounds, set at the draw (vka_draw.c); the pipeline's own (0, 1) otherwise
+    if (V.coarse) P->dyn[nd++] = VK_DYNAMIC_STATE_FRAGMENT_SHADING_RATE_KHR;   // DM_VK_COARSE (vka_draw.c)
     P->dy = (VkPipelineDynamicStateCreateInfo){VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO, .dynamicStateCount = nd, .pDynamicStates = P->dyn};
     for (int i = 0; i < k->ncolor; i++) P->cf[i] = (VkFormat)k->cfmt[i];
     P->ri = (VkPipelineRenderingCreateInfo){VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO, .colorAttachmentCount = k->ncolor, .pColorAttachmentFormats = P->cf,
@@ -1109,7 +1110,7 @@ static int dyn_part(VkDynamicState d) {
 }
 static void dyn_of(const pstate *P, int part, VkDynamicState *out, VkPipelineDynamicStateCreateInfo *dy) {
     uint32_t n = 0;
-    for (uint32_t i = 0; i < P->dy.dynamicStateCount; i++) { int d = dyn_part(P->dyn[i]); if (d == part || (part == L_PREFS && (d == L_PRE || d == L_FS))) out[n++] = P->dyn[i]; }
+    for (uint32_t i = 0; i < P->dy.dynamicStateCount; i++) { int d = dyn_part(P->dyn[i]); if (d == part || (part == L_PREFS && (d == L_PRE || d == L_FS)) || (part == L_PRE && P->dyn[i] == VK_DYNAMIC_STATE_FRAGMENT_SHADING_RATE_KHR)) out[n++] = P->dyn[i]; }   // (the rate: both parts')
     *dy = (VkPipelineDynamicStateCreateInfo){VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO, .dynamicStateCount = n, .pDynamicStates = out};
 }
 // One try of the probe: the library made (and destroyed), its result
@@ -2130,6 +2131,7 @@ static int pw_order(int saver) {
     g_pw_order = malloc((size_t)g_pw_target * sizeof *g_pw_order);
     if (!items || !g_pw_order) { free(items); free(g_pw_order); return 0; }
     size_t off = 0;
+    int cheap = VKA_ENV("DM_VK_PREWARM_CHEAP", 0) && g_pw_target >= n;   // (a list cut to a maximum keeps the order that picks the most useful)
     for (uint32_t i = 0; i < n; i++) {
         size_t rec_off = off;
         pwrec r; memcpy(&r, g_pw_load + rec_off, sizeof r);
@@ -2138,6 +2140,7 @@ static int pw_order(int saver) {
         pw_entry *entry = pw_slot(h ? h : 1);
         uint64_t score = entry ? vka_pw_score(entry->cost.peak_ms, entry->cost.sessions) : 0;
         measured += score != 0;
+        if (cheap) score = vka_pw_cheap_score(entry ? entry->cost.peak_ms : 0, entry ? entry->cost.sessions : 0);
         if (saver) {
             // The import pass uses base compute pipelines, and mesh predictions count on recorded base compute recipes.
             int required = r.kind == VKA_PW_CS || r.kind == VKA_PW_MESH;
@@ -2152,7 +2155,9 @@ static int pw_order(int saver) {
         eligible++;
     }
     if (g_pw_target > eligible) g_pw_target = eligible;
-    int ok = !g_pw_target || vka_pw_order(items, eligible, g_pw_target, g_pw_order, &g_pw_mesh);
+    int ok = 1;
+    if (cheap) vka_pw_order_cheap(items, eligible, g_pw_order, &g_pw_mesh);
+    else ok = !g_pw_target || vka_pw_order(items, eligible, g_pw_target, g_pw_order, &g_pw_mesh);
     free(items);
     if (ok) VLOGQ(pso, "prewarm order: %u/%u recipes with measured gameplay demand, %u selected (%u native mesh)", measured, n, g_pw_target, g_pw_mesh);
     else free(g_pw_order);
