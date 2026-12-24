@@ -12,7 +12,7 @@ import unittest
 REPO = Path(__file__).resolve().parents[3]
 EXEC = REPO / 'dm/gfx/vk_android/vka_exec.c'
 EXECS = (EXEC, REPO / 'dm/gfx/vk_android_mali/vka_exec.c')
-CFLAGS = ['-std=gnu11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-parameter',
+CFLAGS = ['-std=gnu11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-but-set-global', '-Wno-unknown-warning-option', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-parameter',
           '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread']
 
 

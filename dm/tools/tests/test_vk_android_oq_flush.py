@@ -159,7 +159,7 @@ class OcclusionFlush(unittest.TestCase):
             src = Path(tmp) / 'oq_flush.c'
             exe = Path(tmp) / 'oq_flush'
             src.write_text(PRELUDE + source[start:end] + carry + MAIN, encoding='utf-8', newline='')
-            build = subprocess.run([cc, '-I', str(SOURCE.parent), '-std=gnu11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-parameter',
+            build = subprocess.run([cc, '-I', str(SOURCE.parent), '-std=gnu11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-but-set-global', '-Wno-unknown-warning-option', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-parameter',
                                     '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread', str(src), '-o', str(exe)],
                                    capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
