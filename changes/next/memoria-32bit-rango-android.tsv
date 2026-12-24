@@ -1,0 +1,9 @@
+games	0100EA80032EA000 0100F4C009322000 010048701995E000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	618
+es	En algunas AYN Thor, Android reserva para sí un bloque grande en medio de la memoria de 32 bits y el juego no podía arrancar. La app ahora le devuelve al juego la parte que Android no usa. En los demás teléfonos no cambia nada. Falta probarlo en esas consolas.
+pt	Em alguns AYN Thor, o Android reserva para si um bloco grande no meio da memória de 32 bits e o jogo não conseguia abrir. Agora o app devolve ao jogo a parte que o Android não usa. Nos outros celulares não muda nada. Falta testar nesses consoles.
+en	On some AYN Thors, Android keeps a large block for itself in the middle of the 32-bit memory and the game could not start. The app now gives the game the part Android does not use. Nothing changes on other phones. Still to be tried on those handhelds.
+source	a32_host_app.c region_tail_early, a32_mem.c a32_mem_region_tail; memory.md; read from report 618, not run on a phone

@@ -2972,6 +2972,29 @@
    ]
   },
   {
+   "id": "1.8.0-memoria-32bit-rango-android",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000",
+    "0100F4C009322000",
+    "010048701995E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En algunas AYN Thor, Android reserva para sí un bloque grande en medio de la memoria de 32 bits y el juego no podía arrancar. La app ahora le devuelve al juego la parte que Android no usa. En los demás teléfonos no cambia nada. Falta probarlo en esas consolas.",
+    "pt": "Em alguns AYN Thor, o Android reserva para si um bloco grande no meio da memória de 32 bits e o jogo não conseguia abrir. Agora o app devolve ao jogo a parte que o Android não usa. Nos outros celulares não muda nada. Falta testar nesses consoles.",
+    "en": "On some AYN Thors, Android keeps a large block for itself in the middle of the 32-bit memory and the game could not start. The app now gives the game the part Android does not use. Nothing changes on other phones. Still to be tried on those handhelds."
+   },
+   "reports": [
+    618
+   ]
+  },
+  {
    "id": "1.8.0-mali-ventana-y-envios",
    "version": "1.8.0",
    "date": "-",
@@ -3026,6 +3049,28 @@
     "en": "Each room's light should show from the first moment on Mali: the game keeps it in a different size per room and the app did not read it right on the way in. Not tried on a Mali phone yet."
    },
    "driver": "Mali"
+  },
+  {
+   "id": "1.8.0-luigi2-memoria-segundo-rango",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "010048701995E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En las AYN Thor con menos memoria de 32 bits libre (unos 1.3 GB), una parte de la memoria gráfica del juego va ahora a otro espacio libre, para que pueda arrancar. En los demás teléfonos no cambia nada. Falta probarlo en esas consolas.",
+    "pt": "Nos AYN Thor com menos memória de 32 bits livre (cerca de 1,3 GB), uma parte da memória gráfica do jogo agora vai para outro espaço livre, para que ele possa abrir. Nos outros celulares não muda nada. Falta testar nesses consoles.",
+    "en": "On AYN Thors with the least free 32-bit memory (about 1.3 GB), part of the game's graphics memory now goes to another free space so that it can start. Nothing changes on other phones. Still to be tried on those handhelds."
+   },
+   "reports": [
+    267,
+    327
+   ]
   },
   {
    "id": "1.8.0-luigi2-clips-guia-memoria",

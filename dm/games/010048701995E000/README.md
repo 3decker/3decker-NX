@@ -86,7 +86,10 @@ cannot be skipped, so this start takes about five minutes; the game finds its ow
   mean that N was not enough for the shader compiler or the textures. **Read from the code and the two logs, not run on a phone**: how much of the 96 MB the player uses is
   not measured.
 - A few AYN Thors have ART's region space at 1,536 MB, not 1,024 (reports 267, 327: 1,306-1,309 MB free below 4 GB). The capture start runs there because it has no sound; a normal start
-  with sound failed on 1,566 MB before the option, and the least tried with it is 1,546, so on those phones the game most likely still stops at its start. No such log yet.
+  with sound failed on 1,566 MB before the option, and the least tried with it is 1,546. Below 1,546 MB the option therefore also puts the transient pool (342 MB) in another
+  free range (`lm2_second_range`; the unused end of ART's region space is given back when none has room), so the heap needs that much less: 1,306 + 342 = 1,648 MB for the game. The log
+  says `GPU memory pool of 342 MB (transient) at …, outside the game's heap`. The pool's code gets the block where its malloc returned; its release would hand the game's allocator
+  an address that is not its own, and is only expected when the game ends. **Not run on a phone**; `DM_A32_HEAP_MB=1306` on another phone starts it the same way.
 - To measure more: `DM_A32_HEAP_LOG=1` logs both peaks; `DM_A32_POOL_CAP=<MB of a transient frame>,<MB of textures>` tries sizes.
 
 ## Found on this game
