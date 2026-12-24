@@ -81,6 +81,8 @@ Saves: the root of a mount that a game deletes stays (dm/host/hle_fs.c, s2/dm/ho
 one that cannot be read (dm/host/plat/plat_android.c): Peanuts Native 698948fd and 9fec8036 by davdxpx, GPL-3.0, the first found by Shape6253
 libvpx's row-MT buffers after a failed allocation (dm/third_party/libvpx and its s2 copy): nxnative 486d4ee7a1 by way of Swap2-Native's pull
 request #45 (https://github.com/mamcjr/Swap2-Native), MIT, under the MIT notice preserved below
+A CPU wait gives parked GPU waits up only once the GPU is idle (s2/dm/gfx/vk_android/vka_qsched.h qs_cpu_hold_step, its test): Marcos Campos,
+Swap2-Native 8b931d2, pull request #46 (https://github.com/mamcjr/Swap2-Native), MIT, under the MIT notice preserved below
 Known pipeline lists of four Switch 2 profiles (s2/dm/games/{0400486024DEC000,040074A01BF12000,0400C3F00006E000,0400E88025B1A000}/vk_known.tsv)
 and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 2.0.744 (https://github.com/AlpineBuilds/alpine-releases),
 GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors

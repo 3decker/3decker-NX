@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	En juegos de Switch 2 como Ocarina of Time y Donkey Kong Bananza, las escenas pesadas deberían dejar de mostrar cuadros sueltos con destellos blancos o la luz equivocada. No se ha probado en un teléfono.
+pt	Em jogos de Switch 2 como Ocarina of Time e Donkey Kong Bananza, as cenas pesadas não devem mais mostrar quadros soltos com clarões brancos ou a luz errada. Não foi testado em um celular.
+en	In Switch 2 games such as Ocarina of Time and Donkey Kong Bananza, heavy scenes should no longer show single frames with white flashes or the wrong light. Not tested on a phone.
+source	Swap2-Native 8b931d2, #46 (MIT)

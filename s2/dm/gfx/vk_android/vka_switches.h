@@ -353,6 +353,7 @@
     X(DM_VK_OVERLAY,             1, live, present, "", 0, "0: the launcher's overlay (build tag, frame rate and its items) is shown by Android views over the game...") \
     X(DM_VK_PACE_LOG,            5000, live, perf, "", 0, "=<ms>: a [vk] pace line every that many ms: intervals, fps, GPU busy and span p50/p90, the replay's recording...") \
     X(DM_VK_PACE_PROF,           16, live, perf, "", 0, "=<n>: with DM_VK_PACE_LOG, one draw in n is timed by phase for the [vk] pace cost line (ten counter reads in...") \
+    X(DM_VK_PARK_CPU_MS,         2, live, sync, "", 0, "=<ms>: a queue parked at a GPU wait that a CPU thread waits behind is given up only once the GPU is out of work...") \
     X(DM_VK_PARTLOG,             0, live, sync, "", 0, "1: one line for each part a submission goes to the queue in (its draws, when it ended) and for each part the...") \
     X(DM_VK_PART_SERIAL,         0, live, sync, "", 0, "1: the queue is idle before each submission and each continuation of one is recorded, so the GPU never runs...") \
     X(DM_VK_PASS_CLEARS,         1, live, sync, "", 0, "0: clears of the bound targets are made outside the render pass instead of inside the pass over them (each...") \
