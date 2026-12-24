@@ -354,8 +354,8 @@ final class LibraryScanner {
             if (p == null) return info;
             Map<Long, Map<String, String>> bm = p.buildMap();
             for (Long k : bm.keySet()) {
-                long v = k;
-                String d = p.display(v);
+                String d = p.display(k);
+                long v = MissingUpdate.version(titleId, k);   // 3DECKER-NX: a v0 row that is an update's code counts as that update
                 info.builds.put(v, d);
                 if (v > info.recommended) info.recommended = v;
             }
@@ -401,7 +401,11 @@ final class LibraryScanner {
         try {
             dev.nxnative.android.Profile p = dev.nxnative.android.Profile.of(titleId);
             if (p == null) return null;
-            return p.buildMap();
+            Map<Long, Map<String, String>> rows = p.buildMap();
+            if (!rows.containsKey(0L) || MissingUpdate.version(titleId, 0) == 0) return rows;
+            Map<Long, Map<String, String>> out = new LinkedHashMap<>();   // 3DECKER-NX: as versionInfo numbers them
+            for (Map.Entry<Long, Map<String, String>> e : rows.entrySet()) out.put(MissingUpdate.version(titleId, e.getKey()), e.getValue());
+            return out;
         } catch (RuntimeException e) {
             Log.w("peanuts", "profile builds " + titleId + ": " + e);
             return null;

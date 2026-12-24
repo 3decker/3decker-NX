@@ -1197,7 +1197,7 @@ public final class BuildService extends Service {
         }
     }
 
-    static final String NUP_WITHOUT_UPDATE = "The game's .nup was made without its update, and a .nup is used as it is. With the game's NSP or XCI in your folders, "
+    public static final String NUP_WITHOUT_UPDATE = "The game's .nup was made without its update, and a .nup is used as it is. With the game's NSP or XCI in your folders, "
             + "open the game page and tap Import again under More ways: the .nup is made again with the update in it.";
 
     /**

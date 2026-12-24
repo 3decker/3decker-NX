@@ -441,7 +441,11 @@ public final class GameSheet {
         // what happens now
         if (building) live();
         else if (queued != null) queuedCard(queued);
-        else { BuildHistory.Record stop = lastStop(); if (stop != null) stopCard(stop); }
+        else {
+            BuildHistory.Record stop = lastStop();
+            if (updateMissing(ready) && (stop == null || dev.peanuts.build.BuildListener.WRONG_VERSION.equals(stop.code))) missingCard(stop);
+            else if (stop != null) stopCard(stop);
+        }
         // what is needed first
         boolean needKeys = !PeanutsPrefs.hasKeys(a), needFonts = !PeanutsPrefs.hasFonts(a);
         if (!building && (needKeys || needFonts)) setup(needKeys, needFonts);
@@ -580,13 +584,68 @@ public final class GameSheet {
     private void stopCard(BuildHistory.Record r) {
         LinearLayout c = card();
         c.addView(PUi.text(a, r.companionOnly() ? "The companion did not install" : r.cancelled() ? "The last build was stopped" : "The last build stopped", 16, R.color.bn_text, 700));
-        PUi.add(c, PUi.body(a, BuildSteps.cause(r.code, r.message)), 6);
+        String cause = updateNowIn(r) ? "The update the app needs is chosen now. Tap Build to try again." : BuildSteps.cause(r.code, r.message);
+        PUi.add(c, PUi.body(a, cause), 6);
         LinearLayout acts = new LinearLayout(a);
         acts.setOrientation(LinearLayout.VERTICAL);
         BuildsPage.stopActions(a, acts, r, title, true);
         PUi.add(c, acts, 10);
         PUi.add(box, c, gap());
-        explain(c, () -> show(start("stop", "warning", BuildSteps.shortCause(r.code), BuildSteps.cause(r.code, r.message), null), keys(new String[] {"A", "Choose"}, new String[] {"B", "Back"})));
+        explain(c, () -> show(start("stop", "warning", BuildSteps.shortCause(r.code), cause, null), keys(new String[] {"A", "Choose"}, new String[] {"B", "Back"})));
+    }
+
+    // ---- 3DECKER-NX: the update the app needs is not there ----
+
+    /** Whether the game's files are older than what this app builds, so what helps is its update (MissingUpdate); not for a dump folder, which takes in only what it holds */
+    private boolean updateMissing(boolean ready) {
+        if (ready || probing != null || title.base == null || title.base.plainNsp || title.base.isDump()) return false;
+        return MissingUpdate.missing(title.supportedBuilds.keySet(), LibraryScanner.baseVersion(title), chosenUpdate == null ? -1 : chosenUpdate.version, title.recommendedVersion);
+    }
+
+    /** A build stopped at the game's version, and an update this app knows was chosen after it */
+    private boolean updateNowIn(BuildHistory.Record r) {
+        if (!dev.peanuts.build.BuildListener.WRONG_VERSION.equals(r.code) || chosenUpdate == null || probing != null || !title.supportedBuilds.containsKey(chosenUpdate.version)) return false;
+        String had = MissingUpdate.read(r.message);
+        return had != null && !had.equals(versionWords(chosenUpdate.version)) && !r.message.startsWith(dev.peanuts.build.BuildService.NUP_WITHOUT_UPDATE);
+    }
+
+    /** What is missing, what the player has, what to look for and the button that picks it; r: the build that stopped at the version, null before any */
+    private void missingCard(BuildHistory.Record r) {
+        String need = versionWords(title.recommendedVersion), had = r == null ? null : MissingUpdate.read(r.message);
+        LinearLayout c = card();
+        String head = "Update " + need + " is missing";
+        c.addView(PUi.text(a, head, 16, R.color.bn_text, 700));
+        // what they have: named only when the build read it in the files
+        String have = had != null ? "You have: version " + had : chosenUpdate != null ? "You have: an older update" : "You have: the base game, with no update";
+        PUi.add(c, PUi.body(a, have), 6);
+        PUi.add(c, PUi.body(a, "The app needs: update " + need), 2);
+        String what = "It is a file apart from the game. It is usually .nsp or .nsz and smaller than the game. Take it from your own console.";
+        PUi.add(c, PUi.small(a, what), 8);
+        // one under the other, two lines each at most: the words stay whole at a large font
+        Button pick = PUi.button(a, "Choose the update file", PUi.Kind.PRIMARY, Haptics.on(Haptics.Word.TICK, v -> chooseUpdate()));
+        Button look = PUi.button(a, "Look in my folders", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> {
+            Toasts.makeText(a, "Looking in your game folders. The update shows here when it is found.", Toast.LENGTH_LONG).show();
+            Library.rescan(a);
+        }));
+        for (Button b : new Button[] {pick, look}) { b.setSingleLine(false); b.setMaxLines(2); PUi.add(c, b, b == pick ? 12 : 8); }
+        if (r != null) {   // Build anyway, the log and the report, as for any stopped build
+            LinearLayout acts = new LinearLayout(a);
+            acts.setOrientation(LinearLayout.VERTICAL);
+            BuildsPage.stopActions(a, acts, r, title, true);
+            PUi.add(c, acts, 10);
+        }
+        PUi.add(box, c, gap());
+        explain(c, () -> show(start("stop", "update", head, what, null), keys(new String[] {"A", "Choose"}, new String[] {"B", "Back"})));
+    }
+
+    /** A picked file that is no update of this game: nothing changed, and what to look for */
+    private void notTheUpdate(MissingUpdate.Picked what) {
+        if (a.isFinishing() || a.isDestroyed()) return;
+        String head = what == MissingUpdate.Picked.BASE ? "That file is the base game, not the update" : what == MissingUpdate.Picked.DLC ? "That file is a DLC, not the update"
+                : what == MissingUpdate.Picked.OTHER_GAME ? "That file is of another game" : "The app could not read that file";
+        String next = what == MissingUpdate.Picked.UNREAD ? "Nothing changed. Copy the file again, and check that your console keys are in the app."
+                : title != null && title.recommendedVersion > 0 ? "Nothing changed. Look for the file of update " + versionWords(title.recommendedVersion) + "." : "Nothing changed. Look for the file of the game's update.";
+        new Sheet(a).setTitle(head).setMessage(next).setPositiveButton("Choose another file", (d, w) -> pickUpdateFile()).setNegativeButton("Cancel", null).show();
     }
 
     // ---- What is needed first ----
@@ -746,13 +805,13 @@ public final class GameSheet {
                 : again ? (title.status == LibraryScanner.Status.READY ? "Import again " + (out ? "takes it out" : "puts it in") : "Build imports again to " + (out ? "take it out" : "put it in"))
                 : out ? "Left out by you" : chosenUpdate == null ? "" : newest != null && chosenUpdate.version == newest.version ? "The newest found" : "Picked by you";
         View.OnClickListener pick = building ? null : v -> { Haptics.play(v, Haptics.Word.TICK); chooseUpdate(); };
-        // a list's row: "Update 1.2.0" over its line, else "Update" over "None found" (as Base and DLC)
-        View up = fileCard(wide, "update", wide || chosenUpdate == null || probing != null ? "Update" : "Update " + upValue,
+        // a list's row: "Update 1.2.0" over its line, else "Game update" over "None found" (as Base and DLC)
+        View up = fileCard(wide, "update", wide || chosenUpdate == null || probing != null ? "Game update" : "Update " + upValue,
                 wide ? upValue : probing != null ? "Reading " + upLine : chosenUpdate == null ? (out ? upValue + ". " + upLine : upValue) : upLine, wide ? upLine : null, updateGone && probing == null ? R.color.bn_danger : 0, null,
                 upMark, pick == null ? null : new Object[] {chosenUpdate == null ? "Choose" : "Choose another", pick});
         place(row, list, up, 1);
         explain(up, () -> {
-            if (probing != null) { show(start("update", "update", "Update", "Reading the update you picked: its version decides what the build makes, so Build waits "
+            if (probing != null) { show(start("update", "update", "Game update", "Reading the update you picked: its version decides what the build makes, so Build waits "
                     + "for it.", probing.getName()), keys(yKey(), new String[] {"B", "Back"})); return; }
             String text = (chosenUpdate == null ? (title.updates.isEmpty() ? "No update was found for this game. The base builds on its own." : "No update goes in, as you chose. Choose has the ones found.")
                     : updateGone ? chosenUpdate.file.getName() + " is no longer where the app found it. Pick it again."
@@ -803,7 +862,7 @@ public final class GameSheet {
     private void plaintextAddOns(LinearLayout row, LinearLayout list, boolean wide, LibraryScanner.Source base) {
         String version = base.version < 0 ? "Next to this file" : versionWords(base.version);
         String updates = "Build uses the versions found next to this file.";
-        place(row, list, fileCard(wide, "update", "Update", wide ? version : updates, wide ? updates : null, 0, null, null, null), 1);
+        place(row, list, fileCard(wide, "update", "Game update", wide ? version : updates, wide ? updates : null, 0, null, null, null), 1);
         String dlc = "DLC files next to it are read too.";
         place(row, list, fileCard(wide, "dlc", "DLC", wide ? "From the same folder" : dlc, wide ? dlc : null, 0, null, null, null), 2);
     }
@@ -889,7 +948,7 @@ public final class GameSheet {
         }
         long base = LibraryScanner.baseVersion(title);
         labels[ups.size()] = "No update" + "\nThe base game, " + versionWords(base) + stateWord(base);
-        new Sheet(a).setTitle("Update").setSingleChoiceItems(labels, at, (d, w) -> {
+        new Sheet(a).setTitle("Game update").setSingleChoiceItems(labels, at, (d, w) -> {
             d.dismiss();
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.TICK);
             chooseUpdate(w < ups.size() ? ups.get(w) : null, w == 0);
@@ -1236,7 +1295,7 @@ public final class GameSheet {
                         : "Makes one .nup file from these files, then the game. It goes on in the background and with the screens off.") : p.line) : p.line, null);
         e.rows = new ArrayList<>();
         if (title.base != null) e.rows.add(new CharSequence[] {"Base", title.base.isDirect() ? "Direct NSP/XCI" : title.base.isDump() ? "Dump folder" : title.base.plainNsp ? "Plaintext NSP" : title.base.isNup() ? ".nup" : versionText(title.base.version)});
-        if (chosenUpdate != null) e.rows.add(new CharSequence[] {"Update", versionWords(chosenUpdate.version)});
+        if (chosenUpdate != null) e.rows.add(new CharSequence[] {"Game update", versionWords(chosenUpdate.version)});
         int dlcs = dlcIn();
         if (dlcs > 0) e.rows.add(new CharSequence[] {"DLC", dlcs == 1 ? "1" : String.valueOf(dlcs)});
         if (companion != null) e.rows.add(new CharSequence[] {"Companion", installCompanion ? "Installs after the build" : "Not installed"});
@@ -1518,8 +1577,6 @@ public final class GameSheet {
     void picked(int request, File f) {
         if (title == null || title.base != null && title.base.plainNsp) return;
         if (request == REQ_UPDATE) {
-            PeanutsPrefs.chosenUpdate(a, titleId, f.getPath());
-            PeanutsPrefs.takeUpdate(a, titleId, FileChoice.ANY);   // its version, once it is read
             LibraryScanner.Source hit = null;
             for (LibraryScanner.Source u : title.updates) if (u.file.equals(f)) hit = u;
             if (hit == null) {
@@ -1527,23 +1584,38 @@ public final class GameSheet {
                 probing = f;
                 new Thread(() -> {
                     LibraryScanner.Source h = null;
-                    for (LibraryScanner.Source s : new LibraryScanner(a).probe(f)) if (s.kind == LibraryScanner.UPDATE) h = s;
-                    LibraryScanner.Source found = h != null ? h : new LibraryScanner.Source(f, LibraryScanner.UPDATE, titleId, titleId, 0, "", "");
+                    MissingUpdate.Picked is = null;   // 3DECKER-NX: the base game (or any other file) was taken as an update "v0"
+                    for (LibraryScanner.Source s : new LibraryScanner(a).probe(f)) {
+                        MissingUpdate.Picked one = MissingUpdate.one(s.kind, s.appId, s.version, titleId);
+                        is = MissingUpdate.best(is, one);
+                        if (one == MissingUpdate.Picked.UPDATE && (h == null || s.version > h.version)) h = s;
+                    }
+                    LibraryScanner.Source found = h;
+                    MissingUpdate.Picked what = is == null ? MissingUpdate.Picked.UNREAD : is;
                     a.runOnUiThread(() -> {
+                        if (found == null) {   // the choice there was stays
+                            if (!f.equals(probing)) return;
+                            probing = null;
+                            refresh();
+                            notTheUpdate(what);
+                            return;
+                        }
                         LibraryScanner.Source known = null;   // the same file picked twice while it was read: one entry
                         for (LibraryScanner.Source u : title.updates) if (u.file.equals(f)) known = u;
                         if (known == null) { title.updates.add(found); title.updates.sort((x, y) -> Long.compare(y.version, x.version)); }
                         if (!f.equals(probing)) return;   // another file was picked meanwhile
                         probing = null;
                         chosenUpdate = known != null ? known : found;
-                        if (chosenUpdate.version > 0) PeanutsPrefs.takeUpdate(a, titleId, chosenUpdate.version);
+                        PeanutsPrefs.chosenUpdate(a, titleId, f.getPath());
+                        PeanutsPrefs.takeUpdate(a, titleId, chosenUpdate.version);
                         choiceChanged();   // the area again, when it still shows
                     });
                 }, "peanuts-probe").start();
             } else {
                 probing = null;
                 chosenUpdate = hit;
-                if (hit.version > 0) PeanutsPrefs.takeUpdate(a, titleId, hit.version);
+                PeanutsPrefs.chosenUpdate(a, titleId, f.getPath());
+                PeanutsPrefs.takeUpdate(a, titleId, hit.version > 0 ? hit.version : FileChoice.ANY);
                 choiceChanged();
                 return;
             }

@@ -5874,3 +5874,22 @@ The keyboard is hidden	O teclado está oculto
 Android hides the on-screen keyboard because this device says a physical keyboard is connected. Turn on the on-screen keyboard in Android's settings to type here.	O Android oculta o teclado na tela porque este dispositivo diz que há um teclado físico conectado. Ative o teclado na tela nas configurações do Android para escrever aqui.
 Open Android's settings	Abrir as configurações do Android
 Android's keyboard settings did not open	As configurações de teclado do Android não abriram
+# The missing update card on the game page (1.8.0)
+Game update	Atualização
+Update {} is missing	Falta a atualização {}
+You have: version {}	Você tem: versão {}
+You have: an older update	Você tem: uma atualização mais antiga
+You have: the base game, with no update	Você tem: o jogo base, sem atualização
+The app needs: update {}	O app precisa: atualização {}
+It is a file apart from the game. It is usually .nsp or .nsz and smaller than the game. Take it from your own console.	É um arquivo separado do jogo. Costuma ser .nsp ou .nsz e menor que o jogo. Tire-o do seu próprio console.
+Choose the update file	Escolher o arquivo da atualização
+Look in my folders	Procurar nas minhas pastas
+Looking in your game folders. The update shows here when it is found.	Procurando nas suas pastas de jogos. A atualização aparece aqui quando for encontrada.
+The update the app needs is chosen now. Tap Build to try again.	A atualização de que o app precisa já está escolhida. Toque em Preparar para tentar de novo.
+That file is the base game, not the update	Esse arquivo é o jogo base, não a atualização
+That file is a DLC, not the update	Esse arquivo é um DLC, não a atualização
+That file is of another game	Esse arquivo é de outro jogo
+The app could not read that file	O app não conseguiu ler esse arquivo
+Nothing changed. Copy the file again, and check that your console keys are in the app.	Nada mudou. Copie o arquivo de novo e confira se as chaves do seu console estão no app.
+Nothing changed. Look for the file of update {}.	Nada mudou. Procure o arquivo da atualização {}.
+Nothing changed. Look for the file of the game's update.	Nada mudou. Procure o arquivo da atualização do jogo.

@@ -3155,6 +3155,26 @@
    ]
   },
   {
+   "id": "1.8.0-falta-la-actualizacion",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La página del juego dice qué actualización falta, con un botón para elegir su archivo. Si eliges el juego base u otro archivo por error, la app te avisa y no cambia nada. Todavía no se ha probado en un teléfono.",
+    "pt": "A página do jogo diz qual atualização falta, com um botão para escolher o arquivo. Se você escolher o jogo base ou outro arquivo por engano, o app avisa e não muda nada. Ainda não foi testado em um celular.",
+    "en": "The game page says which update is missing, with a button to choose its file. If you pick the base game or another file by mistake, the app tells you and changes nothing. Not tested on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    710
+   ]
+  },
+  {
    "id": "1.8.0-drivers-consejos-y-aviso",
    "version": "1.8.0",
    "date": "-",

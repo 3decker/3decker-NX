@@ -5751,3 +5751,22 @@ The keyboard is hidden	El teclado está oculto
 Android hides the on-screen keyboard because this device says a physical keyboard is connected. Turn on the on-screen keyboard in Android's settings to type here.	Android oculta el teclado en pantalla porque este dispositivo dice que hay un teclado físico conectado. Activa el teclado en pantalla en los ajustes de Android para escribir aquí.
 Open Android's settings	Abrir los ajustes de Android
 Android's keyboard settings did not open	No se abrieron los ajustes de teclado de Android
+# The missing update card on the game page (1.8.0)
+Game update	Actualización
+Update {} is missing	Falta la actualización {}
+You have: version {}	Tienes: versión {}
+You have: an older update	Tienes: una actualización más vieja
+You have: the base game, with no update	Tienes: el juego base, sin actualización
+The app needs: update {}	La app necesita: actualización {}
+It is a file apart from the game. It is usually .nsp or .nsz and smaller than the game. Take it from your own console.	Es un archivo aparte del juego. Suele ser .nsp o .nsz y pesar menos que el juego. Sácalo de tu propia consola.
+Choose the update file	Elegir el archivo de la actualización
+Look in my folders	Buscar en mis carpetas
+Looking in your game folders. The update shows here when it is found.	Buscando en tus carpetas de juegos. La actualización aparece aquí cuando se encuentra.
+The update the app needs is chosen now. Tap Build to try again.	La actualización que la app necesita ya está elegida. Toca Preparar para probar otra vez.
+That file is the base game, not the update	Ese archivo es el juego base, no la actualización
+That file is a DLC, not the update	Ese archivo es un DLC, no la actualización
+That file is of another game	Ese archivo es de otro juego
+The app could not read that file	La app no pudo leer ese archivo
+Nothing changed. Copy the file again, and check that your console keys are in the app.	No se cambió nada. Copia el archivo otra vez y revisa que las claves de tu consola estén en la app.
+Nothing changed. Look for the file of update {}.	No se cambió nada. Busca el archivo de la actualización {}.
+Nothing changed. Look for the file of the game's update.	No se cambió nada. Busca el archivo de la actualización del juego.
