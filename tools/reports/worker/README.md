@@ -139,3 +139,12 @@ same `GITHUB_TOKEN`, read only; one GitHub listing an hour thanks to the cache).
 - `twice.js`: the same post again from the same phone within 10 minutes gets the first one's number, url and key, and opens nothing. No KV write. Whatever fails there lets the post go.
 - `worker.js.twice.patch`: the lines that wire both into `worker.js`. Deploying takes `twice.js` as a module too.
 - `names.test.mjs`, `twice.test.mjs`: their tests (`twice.test.mjs` needs the patched `worker.js` beside it).
+
+## Opinions of the app (`POST /opinion`, app 1.8.0+)
+
+For the window **How is 3decker-NX going for you?** (`Opinion.java`, `OpinionForm.java`), which shows after an update, once a week and from Settings › Help.
+
+- `opinion.js`: the route. Each opinion is one comment on that ISO week's issue (`[Opiniones] Semana 2026-W52 …`, label `opinion`, opened when missing). 2 a day a sender and 100
+  in all, counted from the day's comments on GitHub: no KV write, so reports and requests keep theirs. The same post twice is posted once.
+- `worker.js.opinion.patch`: the import and the route, on top of `/twice`. Deploying takes `opinion.js` as a module too.
+- `opinion.test.mjs`: its tests, beside `otheremu.js`, `askdev.js` and `community.js` (the one through `worker.js` is skipped without it).

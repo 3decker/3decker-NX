@@ -1,0 +1,29 @@
+diff --git a/worker/worker.js b/worker/worker.js
+index facca65..99783f8 100644
+--- a/worker/worker.js
++++ b/worker/worker.js
+@@ -8,6 +8,7 @@
+ // POST /request (app 1.6.4+): Request this game, one issue per title ID labeled pedido-juego with a count; GET /request/count?id= answers it (request.js).
+ // POST /report's continues (app 1.7.0+): the number of an earlier issue the report continues; the new one says "Continúa #N", is labeled continuacion,
+ // and #N gets one comment linking it (continues.js).
++// POST /opinion (app 1.8.0+): 1 to 5 stars and a comment about the app, on one issue a week labeled opinion (opinion.js).
+ // GET /community.tsv (app 1.7.0+): what players report per game, the app's community.tsv format (community.js), kept an hour.
+ //
+ // Settings the Worker needs (Cloudflare: the Worker > Settings > Variables and Secrets / Bindings):
+@@ -30,6 +31,7 @@ import { sendMark, sentBefore, twinIssue, markLine, sent, forget } from "./twice
+ import { ask, asksFor, pickAsk, REPLY_HEADING } from "./askdev.js";
+ import { requestGame, requestCount } from "./request.js";
+ import { communityPage } from "./community.js";
++import { opinion } from "./opinion.js";
+ import { continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+@@ -68,6 +70,8 @@ async function route(req, env, ctx) {
+     // 1.6.4+: Request this game (request.js): one issue per title ID, a +1 and a count for each other phone; the count for the app's sheet
+     if (url.pathname === "/request" && req.method === "POST") return requestGame(req, env, REPO, { json, overLimit, plain, quiet, github, ghGet, hmacHex, keySecret });
+     if (url.pathname === "/request/count" && req.method === "GET") return requestCount(req, env, ctx, REPO, { json, overLimit, plain, quiet, github, ghGet, hmacHex, keySecret }, url);
++    // 1.8.0+: how the app is going for a player, stars and a comment (opinion.js); it takes no KV write
++    if (url.pathname === "/opinion" && req.method === "POST") return opinion(req, env, REPO, { json, plain, quiet, github, ghGet, hmacHex, keySecret });
+     // 1.7.0+: the players' reports per game as the app's community.tsv (community.js), for Does my game work? once a day
+     if (url.pathname === "/community.tsv" && req.method === "GET") return communityPage(req, env, ctx, REPO);
+     if (url.pathname !== "/report" || req.method !== "POST") return json({ error: "not found" }, 404);

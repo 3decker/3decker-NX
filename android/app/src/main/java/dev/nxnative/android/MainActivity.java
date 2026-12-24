@@ -116,7 +116,7 @@ public final class MainActivity extends Activity {
     }
 
     /** Home shows (not Settings, not a game's settings page) */
-    private boolean onHome() { return !settingsPage && settingsGame == null; }
+    boolean onHome() { return !settingsPage && settingsGame == null; }
 
     /** Home ↔ Settings */
     /** The Advanced page in place of the current one (AdvancedPage); Back returns to it */
@@ -573,6 +573,8 @@ public final class MainActivity extends Activity {
                     .value("A game you ran in another app, with its logs and pictures").chevron(this).view);
             help.addView(new Ui.Setting(this, "❓", "Ask the developer", v -> AskDevForm.open(this))   // 3DECKER-NX: AskDevForm; the answer comes back in FollowUp's popup
                     .value("A question about the app: the answer comes back here").chevron(this).view);
+            help.addView(new Ui.Setting(this, "⭐", "Give us your opinion", v -> OpinionForm.open(this))   // 3DECKER-NX: OpinionForm, which also asks after an update and once a week
+                    .value("Stars and a comment on how the app is going for you").chevron(this).view);
             help.addView(new Ui.Setting(this, "💡", "Suggest an improvement", v -> SuggestIdea.open(this))
                     .value("A new option, a change or a fix: sent to the developer").chevron(this).view);
             help.addView(new Ui.Setting(this, "💬", "Help chat", v -> openLink(SuggestIdea.helpUrl(this)))
@@ -739,6 +741,7 @@ public final class MainActivity extends Activity {
         }
         onResumeViews();
         Ondevice.resume(this);
+        OpinionForm.resume(this);   // 3DECKER-NX: as the next one
         OtherEmuReport.resume(this);   // 3DECKER-NX: its form again after a fold made this screen anew
         Updater.resume(this);   // back from "Install unknown apps" with an update download waiting
         dev.peanuts.ui.LibrarySettings.resume(this);   // PEANUTS: back from Android's All files access page: a firmware folder picked before the access is read now (GitHub issue #42)
@@ -750,7 +753,7 @@ public final class MainActivity extends Activity {
         // start would meet the backup). The session stays to be looked at the next time Home shows
         if (switchedStart) switchedStart = false;
         else AutoBackup.afterSession(this, games);
-        if (!AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this)) SamsungTips.offer(this);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
+        if (!AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this) && !SamsungTips.offer(this)) OpinionForm.later(this);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
     }
 
     public void onResumeViews() {

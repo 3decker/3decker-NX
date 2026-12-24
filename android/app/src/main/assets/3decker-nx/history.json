@@ -2381,6 +2381,23 @@
  },
  "entries": [
   {
+   "id": "1.8.0-ventana-de-opinion",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva ventana para dar tu opinión de la app, con estrellas y un comentario: sale después de actualizar y una vez a la semana, y puedes apagarla. También está en Ajustes, Ayuda.",
+    "pt": "Nova janela para dar sua opinião sobre o app, com estrelas e um comentário: aparece depois de atualizar e uma vez por semana, e você pode desligá-la. Também está em Configurações, Ajuda.",
+    "en": "A new window to give your opinion of the app, with stars and a comment: it shows after an update and once a week, and you can turn it off. It is also in Settings, Help."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.8.0-switch2-zona-nueva-sin-espera",
    "version": "1.8.0",
    "date": "-",

@@ -26,6 +26,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 - **Does my game work?**: search the games this app runs.
 - **Request a game**: ask for a game to be added (opens GitHub Discussions).
 - **Report from another emulator**: how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here.
+- **Give us your opinion**: 1 to 5 stars and a comment on how the app is going for you. The app also asks after an update and once a week.
 - **Suggest an improvement**: a new option, a change or a fix, sent to the developer.
 - **Help chat**: answers to common questions, and a way to ask the developer.
 - **Achievements (RetroAchievements)**: for GameCube and Wii games, turn it on and log in with your RetroAchievements account.

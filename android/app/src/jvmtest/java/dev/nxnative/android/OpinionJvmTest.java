@@ -1,0 +1,25 @@
+package dev.nxnative.android;
+
+/** Opinion (the app's opinion window) on the JVM: each check printed as "name<TAB>value". Run by dm/tools/tests/test_opinion.py. */
+public final class OpinionJvmTest {
+    private static final long D = 24L * 3600 * 1000, T = 1_700_000_000_000L;
+
+    private static void due(String name, boolean off, String asked, long at, long installed, long updated, long now) {
+        System.out.println(name + "\t" + Opinion.due(off, "1.8.0", asked, at, installed, updated, now));
+    }
+
+    public static void main(String[] args) {
+        due("new installation", false, null, 0, T, T, T + D);
+        due("new installation, a week later", false, null, 0, T, T, T + 7 * D);
+        due("updated to the first version that asks", false, null, 0, T - 30 * D, T, T + 1);
+        due("asked, same version", false, "1.8.0", T, T - 30 * D, T - D, T + 6 * D);
+        due("asked, a week later", false, "1.8.0", T, T - 30 * D, T - D, T + 7 * D);
+        due("asked, then updated", false, "1.7.4", T, T - 30 * D, T + D, T + D + 1);
+        due("off", true, "1.7.4", T, T - 30 * D, T + D, T + 90 * D);
+        due("clock a little back", false, "1.8.0", T, T - 30 * D, T - D, T - D);
+        due("clock was far ahead", false, "1.8.0", T + 900 * D, T - 30 * D, T - D, T);
+        System.out.println("body\t" + Opinion.sendBody(4, " \"Bien\"\nver /storage/emulated/0/a.nsp ", "3decker-NX 1.8.0 standard", "P X", "Adreno 750", "16 (SDK 36)", "es"));
+        System.out.println("cut\t" + (Opinion.sendBody(1, "x".repeat(3000), "", "", "", "", "en").length() < Opinion.TEXT_MAX + 120));
+        System.out.println("lines\t" + Opinion.lines(0, "A", "D", "", "16", "en").replace('\n', '|') + " " + Opinion.lines(5, "A", "D", "G", "16", "en").replace('\n', '|'));
+    }
+}
