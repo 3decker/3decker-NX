@@ -430,8 +430,14 @@ public final class DriverActivity extends Activity {
         if (!useDefault && DriverPort.otherGpu(this, d)) {   // 3DECKER-NX: a Turnip on a Mali phone (report #352): no game starts with it
             new Sheet(this).setTitle(GpuDriver.otherGpuTitle()).setMessage(GpuDriver.otherGpuNotice(this, d.info))
                     .setPositiveButton("Use the system driver", (x, w) -> pickNow(null, false))
-                    .setNeutralButton("Pick it anyway", (x, w) -> pickNow(d, false))
+                    .setNeutralButton("Pick it anyway", (x, w) -> { GpuDriver.ignore(this, d.info); pickNow(d, false); })
                     .setNegativeButton("Cancel", null).show();
+            return;
+        }
+        if (!useDefault && d != null && GpuDriver.asksFamily(this, d.info)) {   // 3DECKER-NX: another Adreno family's (report #539): used only when the player ignores the warning
+            new Sheet(this).setTitle(GpuDriver.otherGpuTitle()).setMessage(GpuDriver.familyNotice(this, d.info))
+                    .setPositiveButton("Choose another", null)
+                    .setNeutralButton("Ignore and use it", (x, w) -> { GpuDriver.ignore(this, d.info); pickNow(d, false); }).show();
             return;
         }
         pickNow(d, useDefault);

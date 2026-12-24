@@ -101,6 +101,8 @@ final class ReportIssue {
             Object v = all.get(Prefs.gameKey(k, id));
             if (v != null && !k.equals("gpu_driver")) s.append(k).append(" = ").append(v).append(" (changed)\n");
         }
+        String ignored = GpuDriver.ignoredLine(c, GpuDriver.selected(c, id));   // 3DECKER-NX: a driver for another GPU, used in spite of the warning
+        if (ignored != null) s.append(ignored).append('\n');
         return s.toString().trim();
     }
 }

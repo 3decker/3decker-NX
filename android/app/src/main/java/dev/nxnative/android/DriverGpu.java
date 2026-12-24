@@ -58,10 +58,27 @@ final class DriverGpu {
     /** The driver lists' line for one whose name says another Adreno family (report #539: an "Adreno 740 a7xx" Turnip on an Adreno 619): it may still run, so it is only
      *  said, never refused. Null when it fits, names no family, or the phone's is unknown */
     static String familyLine(String name, String version, String gpu) {
+        String f = family(name, version, gpu);
+        return f == null ? null : "Made for " + f + ", this phone has " + gpu + ": it can crash or look wrong. Pick one for your GPU.";
+    }
+
+    /** The other Adreno family a driver's name says ("Adreno 7xx"), null when familyLine has nothing to say */
+    static String family(String name, String version, String gpu) {
         java.util.TreeSet<String> f = dev.peanuts.ui.DriverMatch.families(name + " " + version);
         if (!ADRENO.equals(maker(gpu)) || !dev.peanuts.ui.DriverMatch.otherGpu(f, dev.peanuts.ui.DriverMatch.family(gpu)) || f.contains(dev.peanuts.ui.DriverMatch.MALI)) return null;
-        return "Made for " + "Adreno " + String.join("/", f) + ", this phone has " + gpu + ": it can crash or look wrong. Pick one for your GPU.";
+        return "Adreno " + String.join("/", f);
     }
+
+    /** The question before such a driver is used: the player goes on only by choosing to ignore it, which is kept (GpuDriver.ignore) and said in a report */
+    static String familyNotice(String driver, String family, String gpu) {
+        return driver + " is made for " + family + " and this phone has " + gpu + ". Games can close or look wrong with it. If you ignore this warning, your reports will say so.";
+    }
+
+    /** One ignored warning: that driver on that GPU, so another driver or another phone's GPU is asked about again */
+    static String ignoreKey(String dir, String gpu) { return dir + "|" + gpu; }
+
+    /** The reports' line for an ignored warning */
+    static String ignoredLine(String madeFor, String gpu) { return "driver warning ignored by the player: made for " + madeFor + ", phone has " + gpu; }
 
     private static String low(String s) { return s == null ? "" : s.toLowerCase(Locale.ROOT); }
 }

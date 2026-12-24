@@ -1984,7 +1984,18 @@ public final class MainActivity extends Activity {
                         else GpuDriver.choice(this, g.titleId, GpuDriver.SYSTEM);
                         startWithDriver(g);
                     })
-                    .setNeutralButton("Play anyway", (d, w) -> startWithDriver(g))
+                    .setNeutralButton("Play anyway", (d, w) -> { GpuDriver.ignore(this, mine); startWithDriver(g); })
+                    .setNegativeButton("Cancel", null).show();
+            return;
+        }
+        // 3DECKER-NX: a driver for another Adreno family (report #539): it may run, so the player can ignore the warning, once for that driver, and a report says it
+        if (GpuDriver.asksFamily(this, mine)) {
+            new dev.peanuts.ui.Sheet(this).setTitle(GpuDriver.otherGpuTitle()).setMessage(GpuDriver.familyNotice(this, mine))
+                    .setPositiveButton("Change driver", (d, w) -> {
+                        gameSettings(g);
+                        dev.peanuts.ui.DriverActivity.openForGame(this, g.titleId, g.name);
+                    })
+                    .setNeutralButton("Ignore and play", (d, w) -> { GpuDriver.ignore(this, mine); startWithDriver(g); })
                     .setNegativeButton("Cancel", null).show();
             return;
         }

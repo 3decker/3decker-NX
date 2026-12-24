@@ -34,6 +34,15 @@ public final class DriverGpuJvmTest {
         eq(null, DriverGpu.familyLine("Balemuni Apex v2 (Universal · Adreno 6xx/7xx/8xx)", "26.3.0", "Adreno 619"));
         eq(null, DriverGpu.familyLine("710 720 & 722 v4.8-sw", "27.0.0", "Adreno 810"));
         eq(null, DriverGpu.familyLine("Turnip a7xx", "1", null));
+        // ... and asked about before it is used; an ignored warning is kept for that driver on that GPU and said in a report
+        eq("Adreno 7xx", DriverGpu.family("Turnip Adreno 740 Mesa 26.1.6", "26.1.6-kgsl-a7xx", "Adreno 619"));
+        eq(null, DriverGpu.family("Turnip Adreno 740 Mesa 26.1.6", "26.1.6-kgsl-a7xx", "Adreno 740"));
+        eq(null, DriverGpu.family("Turnip a7xx", "1", "Mali-G715"));   // another maker's: its own question
+        eq("T is made for Adreno 7xx and this phone has Adreno 619. Games can close or look wrong with it. If you ignore this warning, your reports will say so.",
+                DriverGpu.familyNotice("T", "Adreno 7xx", "Adreno 619"));
+        eq(false, DriverGpu.ignoreKey("t1", "Adreno 619").equals(DriverGpu.ignoreKey("t2", "Adreno 619")));
+        eq(false, DriverGpu.ignoreKey("t1", "Adreno 619").equals(DriverGpu.ignoreKey("t1", "Adreno 830")));
+        eq("driver warning ignored by the player: made for Adreno 7xx, phone has Adreno 619", DriverGpu.ignoredLine("Adreno 7xx", "Adreno 619"));
         System.out.println("ok");
     }
 }

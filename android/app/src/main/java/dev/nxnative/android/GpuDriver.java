@@ -195,6 +195,26 @@ public final class GpuDriver {
         return i == null ? null : DriverGpu.wrong(DriverGpu.madeFor(i.name, i.description, i.vendor, i.library), gpu(c));
     }
 
+    /** What the driver is made for when that is not this phone's GPU: another maker ("Mali") or another Adreno family ("Adreno 7xx"); null = it fits, or unknown */
+    public static String madeForOther(Context c, Info i) {
+        String maker = otherGpu(c, i);
+        return maker != null || i == null ? maker : DriverGpu.family(i.name, i.version, gpu(c));
+    }
+
+    /** Whether to ask before this driver is used: another Adreno family's, and the player has not ignored the warning for it on this phone */
+    public static boolean asksFamily(Context c, Info i) { return otherGpu(c, i) == null && madeForOther(c, i) != null && !ignored(c, i); }
+    public static String familyNotice(Context c, Info i) { return DriverGpu.familyNotice(i.label(), madeForOther(c, i), gpu(c)); }
+
+    private static final String IGNORED = "driver_warning_ignored";
+    static boolean ignored(Context c, Info i) { return i != null && Prefs.of(c).getStringSet(IGNORED, java.util.Collections.emptySet()).contains(DriverGpu.ignoreKey(i.dir.getName(), gpu(c))); }
+    /** The player chose to use it in spite of the warning */
+    public static void ignore(Context c, Info i) {
+        java.util.Set<String> s = new java.util.HashSet<>(Prefs.of(c).getStringSet(IGNORED, java.util.Collections.emptySet()));
+        if (s.add(DriverGpu.ignoreKey(i.dir.getName(), gpu(c)))) Prefs.of(c).edit().putStringSet(IGNORED, s).apply();
+    }
+    /** The reports' line, null when the driver fits or nothing was ignored */
+    static String ignoredLine(Context c, Info i) { return ignored(c, i) && madeForOther(c, i) != null ? DriverGpu.ignoredLine(madeForOther(c, i), gpu(c)) : null; }
+
     public static String otherGpuTitle() { return DriverGpu.NOTICE_TITLE; }
     public static String otherGpuNotice(Context c, Info i) { return DriverGpu.notice(i.label(), otherGpu(c, i), gpu(c)); }
 
