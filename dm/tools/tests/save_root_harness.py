@@ -33,14 +33,15 @@ HEAD = r'''
 // Each call that changes the disk is counted: STOP_AT=<n> ends the process before the n-th, as a kill there would; fail_unlink names a file that cannot be deleted
 static long steps, stop_at = -1; static const char *fail_unlink;
 // full_at / full_n: from that change on, so many calls that write or make something answer ENOSPC. bad_name: what is made under a path holding it answers bad_e (bad_how: 'o' the
-// open, 't' the file's size, 'a' its guest name). lie_unlink: a file whose delete answers yes and does nothing. skip_name: a name left out of the next skip_n listings
+// open, 't' the file's size, 'a' its guest name, 'r' a rename to it, 'l' the listing of that folder). lie_unlink: a file whose delete answers yes and does nothing. skip_name: a name left out of the next skip_n listings
 static long full_at = -1, full_n = 1L << 40; static const char *bad_name, *lie_unlink, *skip_name; static int bad_e, bad_how = 'o', skip_n;
 static int full(void) { if (full_at >= 0 && steps >= full_at && steps < full_at + full_n) { errno = ENOSPC; return 1; } return 0; }
 static int bad(const char *p, int how) { if (bad_name && bad_how == how && strstr(p, bad_name)) { errno = bad_e; return 1; } return 0; }
 static char t_opened[1200]; static const char *bad_stat;   // bad_stat: a path under it cannot be looked up (EIO) once the journal has begun
 static int t_lstat(const char *p, struct stat *st) { if (bad_stat && strstr(p, bad_stat) && strstr(t_opened, ".pend")) { errno = EIO; return -1; } return lstat(p, st); }
 static void step(void) { if (++steps == stop_at) _exit(77); }
-static int t_rename(const char *a, const char *b) { step(); return rename(a, b); }
+static int bad(const char *p, int how);
+static int t_rename(const char *a, const char *b) { step(); return bad(b, 'r') ? -1 : rename(a, b); }
 static int t_unlink(const char *a) { step(); if (fail_unlink && strstr(a, fail_unlink)) { errno = EIO; return -1; } if (lie_unlink && strstr(a, lie_unlink)) return 0; return unlink(a); }
 static int t_rmdir(const char *a) { step(); return rmdir(a); }
 static int t_mkdir(const char *a, int m) { step(); (void)m; return full() || bad(a, 'o') ? -1 : mkdir(a, m); }
@@ -52,6 +53,7 @@ static int t_open(const char *p, int f, ...) {
     return open(p, f, 0644);
 }
 static int t_ftruncate(int fd, off_t n) { return bad(t_opened, 't') ? -1 : ftruncate(fd, n); }
+static DIR *t_opendir(const char *p) { return bad(p, 'l') ? NULL : opendir(p); }
 static struct dirent *t_readdir(DIR *d) { struct dirent *e = readdir(d); if (e && skip_name && skip_n > 0 && !strcmp(e->d_name, skip_name)) { skip_n--; e = readdir(d); } return e; }
 #undef rename
 #undef mkdir
@@ -65,6 +67,7 @@ static struct dirent *t_readdir(DIR *d) { struct dirent *e = readdir(d); if (e &
 #define open t_open
 #define ftruncate t_ftruncate
 #define readdir t_readdir
+#define opendir t_opendir
 #undef lstat
 #define lstat t_lstat
 typedef uint32_t Result;
@@ -203,6 +206,39 @@ static void failures(void) {
         CHECK((*how == 'm' ? h_fs_CreateDirectory("save:/a") : put("save:/a", "new")) != RES_OK, "the game is told");
         refused("a file that the storage failed to make: the Commit is refused");
     }
+    // so does a rename: the file written beside the old one does not get its name ('r' the rename, 'a' the guest name with the rename undone, 'l' the new folder, 'f' the old one)
+    for (int k = 0; k < N(storage); k++) for (const char *how = "ralf"; *how; how++) {
+        CHECK(h_fs_DeleteDirRec("save:/") == RES_OK && h_fs_CreateDirectory("save:/d") == RES_OK && put("save:/tmp", "new") == RES_OK && put("save:/d/tmp", "new") == RES_OK, "all deleted, the new files written");
+        bad_e = storage[k]; bad_how = *how == 'f' ? 'l' : *how; bad_name = *how == 'l' || *how == 'f' ? ".work/d" : *how == 'a' ? "/a" : ".work/a";
+        CHECK(h_fs_RenameFile(*how == 'f' ? "save:/d/tmp" : "save:/tmp", *how == 'l' ? "save:/d/a" : "save:/a") != RES_OK, "a rename that fails"); clean();
+        CHECK(has("save:/tmp") && has("save:/d/tmp") && !has("save:/a") && !has("save:/d/a"), "moves nothing");
+        refused("and the Commit after it is refused");
+    }
+    // a failed rename that is an answer changes nothing: another filesystem, a refused name, a missing source, a name that is there
+    static const int answer[] = {EXDEV, EINVAL, ENAMETOOLONG, ENOTSUP, EPERM, EACCES};
+    for (int k = 0; k < N(answer) + 3; k++) {
+        int n = notices; CHECK(put("save:/n", "new n") == RES_OK, "a file");
+        if (k < N(answer)) { bad_name = ".work/x"; bad_e = answer[k]; bad_how = 'r'; CHECK(h_fs_RenameFile("save:/n", "save:/x") != RES_OK, "a refused rename"); clean(); }
+        else if (k == N(answer)) CHECK(h_fs_RenameFile("save:/no", "save:/x") == RES_PATH_NOT_FOUND, "a missing source");
+        else if (k == N(answer) + 1) CHECK(h_fs_RenameFile("save:/n", "save:/a") == RES_PATH_EXISTS && h_fs_RenameDir("save:/d", "save:/a") == RES_PATH_EXISTS, "a destination that exists");
+        else CHECK(h_fs_RenameFile("save:/n", "save:/no/x") == RES_PATH_NOT_FOUND, "a destination without its folder");
+        CHECK(h_fs_Commit("save") == RES_OK && notices == n && is("n", "new n") && is("a", "old") && is("x", NULL) && is(".dm-probe", NULL), "does not stop the save");
+        CHECK(h_fs_RenameFile("save:/n", "save:/x") == RES_OK && h_fs_Commit("save") == RES_OK && is("x", "new n") && is("n", NULL), "nor the rename that follows");
+        CHECK(h_fs_DeleteFile("save:/x") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "back");
+    }
+    // between two saves it is the one that goes without the file that is refused; the other still has it
+    { char o[1100]; snprintf(o, sizeof o, "%s-2", S); CHECK(mount_ex("other", o, 0, 1, 0) == RES_OK && put("other:/m", "moved") == RES_OK && h_fs_Commit("other") == RES_OK, "a second save");
+      CHECK(put("other:/m", "moved 2") == RES_OK && h_fs_DeleteDirRec("save:/") == RES_OK, "changes in both"); bad_name = ".work/a"; bad_how = 'r'; bad_e = ENOSPC;
+      CHECK(h_fs_RenameFile("other:/m", "save:/a") != RES_OK, "a rename from one to the other"); clean(); CHECK(h_fs_Commit("other") == RES_OK && has("other:/m"), "the source's Commit goes through");
+      refused("the destination's does not"); h_fs_Unmount("other"); }
+    // an emptied save dropped at Unmount whose new work directory cannot be made: read-only until the next Unmount, not for good
+    CHECK(h_fs_DeleteDirRec("save:/") == RES_OK, "all deleted"); h_fs_Unmount("save"); setenv("DM_TEST_FS_FAILAT", "mountclone:2", 1); char w[1100]; snprintf(w, sizeof w, "%s.work", S);   // without it the Switch 1 host brings the old one up to date and clones nothing
+    for (int k = 0; k < 2; k++) {
+        rm_tree(w); int n = notices; CHECK(mount_save() == RES_OK && notices == n + 1 && has("save:/a") && !has("save:/n") && put("save:/n", "x") != RES_OK && old_whole(), "read-only, and the player is told"); h_fs_Unmount("save");
+    }
+    setenv("DM_TEST_FS_FAILAT", "", 1); CHECK(mount_save() == RES_OK && put("save:/n", "new n") == RES_OK && h_fs_Commit("save") == RES_OK && is("n", "new n") && is("a", "old") && is("z", "old z"), "the next mount tries again and saves");
+    h_fs_Unmount("save"); restart(); setenv("DM_TEST_FS_FAILAT", "mountclone:3", 1); rm_tree(w); CHECK(mount_save() == RES_OK && g_mnt[0].ro && has("save:/n"), "read-only once more, it lists what was saved since"); h_fs_Unmount("save");
+    setenv("DM_TEST_FS_FAILAT", "", 1); CHECK(mount_save() == RES_OK && h_fs_DeleteFile("save:/n") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "back");
     bad_name = ".work"; bad_e = EACCES; CHECK(h_fs_DeleteDirRec("save:/") == RES_OK && h_fs_CreateFile("save:/a", 4) != RES_OK, "a folder that takes no file at all any more");
     refused("is a failure of the storage too");
     // a name the filesystem refuses: the game is told, and everything else it saves is committed, at once and every time

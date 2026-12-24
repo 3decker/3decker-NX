@@ -502,7 +502,7 @@ static int guest_name(const char *parent, const char *physical, char *out, size_
     if (errno != PLAT_ENOATTR) return 0;
     strlcpy(out, physical, n); return 1;
 }
-// Name index of the directories of read-only mounts (RomFS, a save that fell back to read-only): guest name → physical name, sorted by guest name. The mount table is resident and a read-only mount does not change for the whole process,
+// Name index of the directories of read-only mounts (RomFS; not a save that fell back to read-only, which a later mount may write): guest name → physical name, sorted by guest name. The mount table is resident and a read-only mount does not change for the whole process,
 // so each directory's index is built once at its first lookup and stays valid. The entry-by-entry comparison below calls getxattr on every entry of the parent directory for each path component:
 // Engage's voice bank directories have 38,000 entries, and walking the whole RomFS at boot (9,680 directories) took about 17 s of black screen on the Mac and longer on the phone;
 // in play every audio file Wwise opened also took tens of milliseconds, all while holding the global path lock. Callers all hold PATH_LOCK (like host_path_ex), so the index takes no lock of its own.
@@ -659,7 +659,7 @@ static int host_path_ex(const char *p, char *out, size_t n, int *ro, int create)
             memcpy(part, rest, k); part[k] = 0;
             if (!strcmp(part, "..")) { errno = ENOENT; return 0; }
             const char *next = end; while (*next == '/') next++;
-            if (strcmp(part, ".") && !path_component(out, n, part, create == 1 && !*next, g_mnt[i].ro)) return 0;
+            if (strcmp(part, ".") && !path_component(out, n, part, create == 1 && !*next, g_mnt[i].ro && !g_mnt[i].save)) return 0;
             rest = end;
         }
         return 1;
@@ -668,9 +668,9 @@ static int host_path_ex(const char *p, char *out, size_t n, int *ro, int create)
 }
 static int host_path(const char *p, char *out, size_t n, int *ro) { return host_path_ex(p, out, n, ro, 0); }
 // Whether e says that the path or its name cannot be, and not that the storage failed: there already, not there, a folder in a file's place, too long, characters or a guest name (kept
-// as an attribute) the filesystem does not take. Those come back at every try and the game is told, as on a console; they never taint a save
+// as an attribute) the filesystem does not take, a rename to another filesystem. Those come back at every try and the game is told, as on a console; they never taint a save
 static int errno_of_name(int e) {
-    return e == EEXIST || e == ENOENT || e == ENOTDIR || e == EISDIR || e == ENAMETOOLONG || e == EINVAL || e == EILSEQ || e == ELOOP || e == ENOTSUP || e == EOPNOTSUPP;
+    return e == EEXIST || e == ENOENT || e == ENOTDIR || e == EISDIR || e == ENAMETOOLONG || e == EINVAL || e == EILSEQ || e == ELOOP || e == ENOTSUP || e == EOPNOTSUPP || e == EXDEV;
 }
 // Whether the folder of hp takes a file of a plain name: EPERM and EACCES are said of a name (Android's shared storage) and of a folder that has become unwritable
 static int folder_takes_files(const char *hp) {
@@ -680,11 +680,14 @@ static int folder_takes_files(const char *hp) {
 }
 // 3DECKER-NX: the game could not make or open a file or folder of its save because the storage failed (full, an I/O error, no descriptor left). Many games do not look at the result and
 // Commit, often after deleting what the save held: the transaction is tainted, as by a failed write, so that Commit is refused and the committed version stays. errno is kept
-static void save_change_failed(const char *hp) {
+// from: the old path of a failed rename (NULL: none). What is lost is always the new path's: the entry is still at the old one, so a Commit of the save it is in is right. from is looked at
+// only for EPERM and EACCES, which in one save may be said of the old folder
+static void save_move_failed(const char *hp, const char *from) {
     int e = errno, txn = in_txn_dir(hp);
-    if (txn >= 0 && !errno_of_name(e) && !((e == EPERM || e == EACCES) && folder_takes_files(hp))) save_poison_txn(txn, e);
+    if (txn >= 0 && !errno_of_name(e) && !((e == EPERM || e == EACCES) && folder_takes_files(hp) && (!from || in_txn_dir(from) != txn || folder_takes_files(from)))) save_poison_txn(txn, e);
     errno = e;
 }
+static void save_change_failed(const char *hp) { save_move_failed(hp, NULL); }
 // PEANUTS begin: check whether a guest path or mount name addresses a save mount without keeping g_path_lock across dm_thread_save_request (#299)
 static int is_save_mount_n(const char *p, size_t ln) {
     if (!p || !ln) return 0;
@@ -1305,7 +1308,7 @@ HLE_FORCE("_ZN2nn2fs7UnmountEPKc", "fsp-srv; frees a non-save mount (closing its
         if (strcmp(g_mnt[i].name, name)) continue;
         if (g_mnt[i].save) {
             g_mnt[i].held = 0;   // the name can be mounted again
-            if (!multi) { save_drop_emptied(g_mnt[i].txn_root); continue; }
+            if (!multi && g_mnt[i].commit[0]) { save_drop_emptied(g_mnt[i].txn_root); continue; }   // no commit: mounted read-only as its work directory could not be made; the next mount tries again
             LOG("fs unmount %s (save %s)", name, g_mnt[i].commit[0] ? g_mnt[i].commit : g_mnt[i].dir);
             g_mnt[i].name[0] = 0;
         } else {
@@ -1944,18 +1947,20 @@ HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc", "fsp-srv → rmdir(2) (the directory
     return err_res("rmdir", hp);
 }
 static Result rename_entry(const char *from, const char *to) {
-    HP_EX(from, 2); RW(); char hp2[1024];
-    if (!host_path_ex(to, hp2, sizeof hp2, NULL, 1)) return err_res("rename path", to);
+    PATH_LOCK(); char hp[1024], hp2[1024]; hp[0] = hp2[0] = 0; int ro = 0;
+    if (!host_path_ex(from, hp, sizeof hp, &ro, 2)) { int e = errno; host_path_ex(to, hp2, sizeof hp2, NULL, 1); errno = e; save_move_failed(hp2, hp); return err_res("path", from); }   // it is the new path that goes without its file
+    RW();
+    if (!host_path_ex(to, hp2, sizeof hp2, NULL, 1)) { save_change_failed(hp2); return err_res("rename path", to); }
     if (!access(hp2, F_OK) || sd_view_has(to)) return RES_PATH_EXISTS;
     if (mount_root(hp)) { errno = EBUSY; return err_res("rename a mount's root", hp); }
-    if (rename(hp, hp2)) return err_res("rename", hp);
+    if (rename(hp, hp2)) { save_move_failed(hp2, hp); return err_res("rename", hp); }
     if (dm_fs_test_fail("guestname") || set_guest_name(hp2, to)) { int e = errno ? errno : EIO;
         if (dm_fs_test_fail("renameback") || rename(hp2, hp)) {   // the rollback fails too: the file stays at the new path with wrong guest-name metadata; do not exit -- inside a transactional save, this transaction's commit is refused (committed version unchanged; recloning restores it)
             int from_txn = in_txn_dir(hp), to_txn = in_txn_dir(hp2);
             LOG("[RED] fs rename: writing the name metadata failed and so did the rollback errno=%d: %s stays at the new path%s", errno, hp2, from_txn >= 0 || to_txn >= 0 ? ", the affected save commit(s) will be refused" : "");
             if (from_txn >= 0) save_poison_txn(from_txn, e);
             if (to_txn >= 0 && to_txn != from_txn) save_poison_txn(to_txn, e);
-        }
+        } else { errno = e; save_change_failed(hp2); }
         errno = e; return err_res("rename name", hp2); }
     return RES_OK;
 }
