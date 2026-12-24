@@ -3422,7 +3422,12 @@ NVN_NOPROTO(nvnDlssNetworkBuilderGetStorageSize, size_t, const dlss_builder_t *b
 // Optimal, smallest and largest input, sharpness: PRAGMATA (v196608, main+0x44ece14) takes its scale times the optimal size, at least the second pair and at most the third. One input
 // size per method, no dynamic range (then the order of the two does not matter), unless DM_DLSS_FACTOR gives one
 static int dlss_forced(float f[2]) {   // DM_DLSS_FACTOR (restart; nvn_dlss.h): 3 for a game that picks 2 draws the scene with 4/9 of the pixels; 2,3 lets its own dynamic resolution go from the one to the other
-    static float v[2]; static int on = -1; if (on < 0) on = nvn_dlss_factor_parse(getenv("DM_DLSS_FACTOR"), v);
+    static float v[2]; static int on = -1;
+    if (on < 0) { const char *e = getenv("DM_DLSS_FACTOR");
+#ifdef __ANDROID__
+        if ((!e || !*e) && (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull) e = "3";   // PRAGMATA, Adreno 750 at 366 MHz: 8.7 fps by its own method, 10.7 with 3; 0 = its own method
+#endif
+        on = nvn_dlss_factor_parse(e, v); }
     f[0] = v[0]; f[1] = v[1]; return on;
 }
 NVN_NOPROTO(nvnDlssNetworkBuilderGetOptimalSettings, NVNboolean, const dlss_builder_t *b, int *ow, int *oh, int *minw, int *minh, int *maxw, int *maxh, float *sharp) {

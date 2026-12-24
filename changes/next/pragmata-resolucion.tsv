@@ -1,0 +1,9 @@
+games	0400C76024710000
+area	juego
+kind	rendimiento
+status	en prueba
+tier	todas
+es	La escena se dibuja a un tamaño menor y se amplía: en un Galaxy Z Fold6, en la primera zona, pasó de 8,7 a 10,7 cuadros por segundo, con la imagen un poco más suave. El juego todavía va lento.
+pt	A cena é desenhada em um tamanho menor e ampliada: em um Galaxy Z Fold6, na primeira área, passou de 8,7 para 10,7 quadros por segundo, com a imagem um pouco mais suave. O jogo ainda é lento.
+en	The scene is drawn at a smaller size and enlarged: on a Galaxy Z Fold6, in the first area, it went from 8.7 to 10.7 frames a second, with a slightly softer picture. The game is still slow.
+source	hle_nvn.c dlss_forced; runs 39 and 40 of 2026-12-24
