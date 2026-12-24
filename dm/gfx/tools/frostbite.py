@@ -124,9 +124,10 @@ def cas_path(romfs, cid, chunks):
 
 def manifest(d, off):
     """A bundle manifest at off in a cas file → (manifest length, [(ebx name, size)], [(res name, size, type)], [(chunk GUID, logical offset, logical size)])"""
-    hl = struct.unpack_from('>I', d, off)[0]; magic, tot, ne, nr, nc, so = struct.unpack_from('<6I', d, off + 4)
+    hl, = struct.unpack('>I', d[off:off + 4]); magic, tot, ne, nr, nc, so = struct.unpack('<6I', d[off + 4:off + 0x1c])
     if magic != BUNDLE_MAGIC: raise ValueError(f'no bundle manifest at {off:#x} (magic {magic:#x})')
-    if ne + nr + nc != tot: raise ValueError(f'bundle manifest at {off:#x}: {ne} + {nr} + {nc} items, not the {tot} it counts')
+    d, at, off = d[off:off + 4 + hl], off, 0   # 3DECKER-NX: the manifest alone, one slice (romfs.mmap.whole's reader of slices); at: where it is, for the messages
+    if ne + nr + nc != tot: raise ValueError(f'bundle manifest at {at:#x}: {ne} + {nr} + {nc} items, not the {tot} it counts')
     h = off + 4; p = h + 0x20 + 20 * tot
     ebx = [struct.unpack_from('<II', d, p + 8 * i) for i in range(ne)]; p += 8 * ne
     res = [struct.unpack_from('<II', d, p + 8 * i) for i in range(nr)]; p += 8 * nr
@@ -134,7 +135,7 @@ def manifest(d, off):
     ch = [struct.unpack_from('<16sII', d, p + 24 * i) for i in range(nc)]
     def name(o):
         a = h + so + o; e = d.find(b'\0', a, h + hl)
-        if e < 0: raise ValueError(f'bundle manifest at {off:#x}: a name at {a - off:#x} runs past the manifest')
+        if e < 0: raise ValueError(f'bundle manifest at {at:#x}: a name at {a - off:#x} runs past the manifest')
         return bytes(d[a:e]).decode(errors='replace')
     return hl + 4, [(name(a), s) for a, s in ebx], [(name(a), s, t) for (a, s), t in zip(res, types)], [(g, lo, ls) for g, lo, ls in ch]
 
@@ -151,8 +152,10 @@ def resources(romfs, rtype):
     chunks, maps, out = install_chunks(romfs), {}, {}
     def view(p):
         if p not in maps:
-            with open(p, 'rb') as f: maps[p] = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
-        return maps[p]
+            f = open(p, 'rb')   # 3DECKER-NX: slices only (manifest), so a direct NSP's cas files are not copied for a map; the file stays open with its reader
+            try: maps[p] = f, mmap.whole(f)
+            except BaseException: f.close(); raise
+        return maps[p][1]
     try:
         for t in tocs(romfs):
             # PEANUTS begin: a table that cannot be read, a manifest that is not where its table says, or one that does not fit its table, names its file (Damaged).
@@ -172,7 +175,7 @@ def resources(romfs, rtype):
                 for (nm, sz, ty), (c, o, s) in zip(res, ents[1 + len(ebx):]):
                     if ty == rtype: out[(cas_path(romfs, c, chunks), o, s)] = (sz, nm)
     finally:
-        for m in maps.values(): m.close()
+        for f, m in maps.values(): m.close(); f.close()
     return out
 
 
@@ -181,8 +184,8 @@ def read(d, off, stored, size, decode):
     o, end, out = off, off + stored, bytearray()
     while o < end:
         if o + 8 > end: raise ValueError(f'a block header at {o:#x} runs past the item')
-        n, codec, cs = struct.unpack_from('>IBB', d, o)[0] & 0xffffff, d[o + 4], d[o + 5]
-        c = (cs & 0xf) << 16 | struct.unpack_from('>H', d, o + 6)[0]
+        n, codec, cs, c = struct.unpack('>IBBH', d[o:o + 8])   # 3DECKER-NX: a slice, so d may be romfs.mmap.whole's reader of slices
+        n &= 0xffffff; c |= (cs & 0xf) << 16
         if cs & 0xf0 != 0x70 or o + 8 + c > end: raise ValueError(f'a damaged block at {o:#x} ({bytes(d[o:o + 8]).hex()})')
         blk = d[o + 8:o + 8 + c]
         if codec == 0: out += blk

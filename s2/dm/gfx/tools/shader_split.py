@@ -1033,6 +1033,19 @@ def kpka_block_data(d, e, blocks, head=None):
         out += raw if n == bl else zstd_mod().decompress(raw); i += 1
     return bytes(out[:want])
 
+KPKA_HEAD, KPKA_MORE = 16 << 10, 128 << 10   # kpka_head: the bytes read first, then each time more are needed (a zstd block is at most 128 KB)
+def kpka_head(d, at, end, inflate, head):
+    """3DECKER-NX: the first head bytes of the compressed stream d[at:end], read a piece at a time (inflate: a decompressor's decompress(bytes, most bytes out)). Reading each entry whole for its
+    four-byte magic read all of a PAK"""
+    out, n = b'', KPKA_HEAD
+    while len(out) < head and at < end:
+        c = d[at:min(at + n, end)]
+        if not c: break
+        try: out += inflate(c, head - len(out))
+        except EOFError: break   # the stream ended before head bytes
+        at += len(c); n = KPKA_MORE
+    return out
+
 def kpka_data(d, e, head=None, blocks=None):
     """An entry's data (head: only its first bytes); blocks: kpka_blocks of its PAK, for an entry with attribute KPKA_IN_BLOCKS"""
     import zlib
@@ -1041,13 +1054,14 @@ def kpka_data(d, e, head=None, blocks=None):
         if not blocks: return red(f'PAK entry {e[0]:016x}: its data is in blocks, but its PAK has no block table')
         if attr & 0xf: return red(f'PAK entry {e[0]:016x}: compression {attr & 0xf} inside blocks is not known')
         return kpka_block_data(d, e, blocks, head)
+    comp = attr & 0xf
+    if head and comp in (0, 1, 2):   # 3DECKER-NX: only as much of the entry as its first bytes need, not all of it: every entry of the game is asked for its magic
+        if comp == 0: return d[off:off + min(csz, head)]
+        return kpka_head(d, off, off + csz, zlib.decompressobj(-15).decompress if comp == 1 else zstd_mod().ZstdDecompressor().decompress, head)
     raw = d[off:off + csz]
-    if attr & 0xf == 0: return raw[:head] if head else raw
-    if attr & 0xf == 1: return zlib.decompressobj(-15).decompress(raw, head or 0)
-    if attr & 0xf == 2:
-        zstd = zstd_mod()
-        if not head: return zstd.decompress(raw)
-        return zstd.ZstdDecompressor().decompress(raw, max_length=head)
+    if comp == 0: return raw
+    if comp == 1: return zlib.decompressobj(-15).decompress(raw)
+    if comp == 2: return zstd_mod().decompress(raw)
     red(f'PAK entry {e[0]:016x}: compression {attr & 0xf} is not known')
 
 def kpka_jobs(files, parts=64):
@@ -1105,10 +1119,22 @@ def sdf_shaders(d, label):
             out.append((f'{label}#SDF#var{i}', st, ctl, code))
     return out
 
+class Slices:
+    """3DECKER-NX: an open file read with slices, each from the file when it is asked for: no map, and so no copy of all of a .nup's LZ4 file (nup._Lz4b.fileno) for each range of its entries"""
+    def __init__(self, f): self.f = f; self.length = f.seek(0, 2)
+    def __getitem__(self, key):
+        a, b, _ = key.indices(self.length)
+        if b <= a: return b''
+        self.f.seek(a); data = self.f.read(b - a)
+        if len(data) != b - a: raise OSError(f'read {len(data)} of {b - a} bytes at {a:#x}')
+        return data
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+
 def kpka_shaders(path, rel, ents, out):
     from romfs import mmap
     blocks = kpka_blocks(path)
-    with open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
+    with open(path, 'rb') as f, Slices(f) if isinstance(getattr(f, 'raw', f), nup._Lz4b) else mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
         for e in ents:
             if e[3] < 0x10: continue
             head = kpka_data(d, e, 4, blocks)

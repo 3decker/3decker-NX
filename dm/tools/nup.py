@@ -514,6 +514,7 @@ class _Lz4b(io.RawIOBase):
     """A codec 2 file: "LZ4B", u32 log2 block size, u64 block count n, n + 1 u64 offsets from the container's start (the last its end). Block k holds
     min(block size, size - k * block size) bytes; one stored at exactly that length is raw, else one LZ4 block (lz4.block). Read block by block, so a seek is
     cheap and a read fills the whole buffer it is given, through one descriptor. fileno() writes the content to an unlinked temporary file, like _Zstd"""
+    copies_on_fileno = True   # 3DECKER-NX: romfs.mmap.whole reads slices of it, a block at a time, rather than decode all of it into a file for a map
     def __init__(self, path, start, stored, size, regions=None):
         self.path, self.start, self.stored, self.length, self.regions = path, start, stored, size, regions
         self.pos, self.tmp, self.cache = 0, None, (-1, b'')
