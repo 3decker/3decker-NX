@@ -22,7 +22,9 @@ static const char *const sf_served[] = {"olsc:u", "caps:su", "caps:u", "caps:a",
 // links its own client in main and aborts with sm's 0xe15 (main+0x37084) when it is refused, as a game is started. Offline stand-in: events are acknowledged and dropped (upstream nxnative did the same)
 // PEANUTS: services that read their requests and answer with data (hle.h sf_req), each only when its condition holds (the audio renderer service: an SDK with no renderer of its own)
 Result dm_audren_serve(sf_req *r); int dm_audren_served(void);   // hle_audren_svc.c
-static struct { const char *name; sf_serve serve; int (*when)(void); } const sf_serving[] = {{"audren:u", dm_audren_serve, dm_audren_served}};
+Result dm_irs_serve(sf_req *r);   // hle_irs.c: the Joy-Con IR camera, none connected
+static int sf_always(void) { return 1; }
+static struct { const char *name; sf_serve serve; int (*when)(void); } const sf_serving[] = {{"audren:u", dm_audren_serve, dm_audren_served}, {"irs", dm_irs_serve, sf_always}};
 
 static int sf_slot(uint32_t h) {
     unsigned i = h - SF_H0;

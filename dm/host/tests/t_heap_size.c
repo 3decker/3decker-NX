@@ -27,6 +27,7 @@ int g_nmod;
 struct dm_flags g_flag;
 void hlecount_svc(int num) { (void)num; }
 int svc_thread(int num, uint64_t *regs) { (void)num; (void)regs; return 0; }
+const hle_shmem *hle_shmem_of(uint32_t handle) { (void)handle; return NULL; }   // hle_thread.c: no service here hands out shared memory
 module_t *module_of(const void *p) { (void)p; return NULL; }
 int g_hook_pack; uint8_t *g_rtld;   // PEANUTS: no hook module in this fixture
 int dm_hook_guard(const module_t *m, uint64_t off, uint8_t *view, const uint8_t *before, size_t n) { (void)m; (void)off; (void)view; (void)before; (void)n; return 0; }

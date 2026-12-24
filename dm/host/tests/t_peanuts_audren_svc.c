@@ -11,6 +11,7 @@
 #define HLE_FORCE_BIG HLE_FORCE
 #include "../hle_sf.c"
 #include "../hle_audren_svc.c"
+Result dm_irs_serve(sf_req *r) { (void)r; return 0; }   // hle_sf.c's IR camera service (hle_irs.c), not served here
 #include <math.h>
 
 static int checks, fails;

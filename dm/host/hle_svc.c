@@ -731,6 +731,37 @@ static uint32_t process_perm(uint64_t *regs) {
 }
 // PEANUTS end
 
+// svcMapSharedMemory / svcUnmapSharedMemory of a host service's memory (dm.h hle_shmem): a read-only copy of its bytes, which never change, at the address the SDK chose. That address is
+// 4 KB aligned: on a host with 16 KB pages one that shares its pages with a neighbour stays writable, as MapMemory leaves them (after nxnative's hle_svc.c, MIT; NOTICE)
+#define ST_SHARED 0x06   // KMemoryState_Shared
+static uint32_t shmem_map(int map, const hle_shmem *m, uint64_t dst, uint64_t size, uint32_t perm) {
+    uint64_t mask = (uint64_t)getpagesize() - 1, lo = dst & ~mask, hi = (dst + size + mask) & ~mask;
+    if (dst & 0xfff) return 0xCC01;
+    if (!size || size != m->size) return 0xCA01;
+    if (map && perm != 1) return 0xD801;
+    if (!memory_contains((uintptr_t)g_as, (uint64_t)(g_alias - g_as), dst, size) && !memory_contains((uintptr_t)g_stack, g_stack_cap, dst, size)) return 0xDC01;
+    uint32_t r = 0;
+    pthread_mutex_lock(&g_map_lock);
+    int k = map_find(dst, size);
+    if (map) {
+        if (k || pmap_find(dst, size)) r = 0xD401;
+        else if (g_nmap == MAX_MAP) r = 0xCE01;
+        else {
+            if (mprotect((void *)(uintptr_t)lo, hi - lo, PROT_READ | PROT_WRITE)) die("MapSharedMemory mprotect errno=%d", errno);
+            dm_guest_write_prepare((void *)(uintptr_t)lo, hi - lo);
+            memcpy((void *)(uintptr_t)dst, m->bytes, size);
+            if (lo == dst && hi == dst + size && mprotect((void *)(uintptr_t)lo, hi - lo, PROT_READ)) die("MapSharedMemory mprotect errno=%d", errno);
+            map_add(dst, size, (uintptr_t)m->bytes, ST_SHARED);
+        }
+    } else if (!k || g_map[k - 1].state != ST_SHARED || g_map[k - 1].base != dst || g_map[k - 1].src != (uintptr_t)m->bytes) r = 0xD401;
+    else {
+        if (lo == dst && hi == dst + size) (void)guest_release(lo, hi);
+        map_del(k - 1);
+    }
+    pthread_mutex_unlock(&g_map_lock);
+    return r;
+}
+
 int svc_thread(int num, uint64_t *regs);   // hle_thread.c: thread and synchronization kind
 
 uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
@@ -828,7 +859,7 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         int mapped = 0, in_alias = addr >= ab && addr < ae;
         if (in_alias) alias_query(addr, &rb, &rn, &mapped);
         if (a >= g_heap && a < g_heap + g_heap_cur) { base=(uint64_t)g_heap; size=g_heap_cur; state=5/*Heap*/; perm=3; }
-        else if ((k = map_find(addr, 1))) { base=g_map[k-1].base; size=g_map[k-1].size; state=g_map[k-1].state; perm=3; }
+        else if ((k = map_find(addr, 1))) { base=g_map[k-1].base; size=g_map[k-1].size; state=g_map[k-1].state; perm=state == ST_SHARED ? 1 : 3; }
         else if ((k = pmap_find(addr, 1))) { base=g_pmap[k-1].dst; size=g_pmap[k-1].size; state=0x0F/*SharedCode*/; perm=3; }   // PEANUTS: a view of code
         else if (in_alias && mapped) { base=rb; size=rn; state=5; perm=3; }
         else if (a >= g_as && a < g_as + g_reserve) {   // free: up to the adjacent mapping/heap boundary
@@ -893,6 +924,13 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
             memcpy((void *)(uintptr_t)mi, &out, sizeof out);
         }
         regs[0] = 0; regs[1] = 0; return 0;
+    }
+    case 0x13: case 0x14: {  // MapSharedMemory / UnmapSharedMemory(handle, addr, size, perm): a host service's memory; any other handle keeps the placeholder's success
+        const hle_shmem *m = hle_shmem_of((uint32_t)regs[0]);
+        if (!m) goto unserved;
+        uint32_t r = shmem_map(num == 0x13, m, regs[1], regs[2], (uint32_t)regs[3]);
+        LOG("%s%s %#llx +%#llx: %#x", r ? "[RED] " : "", num == 0x13 ? "MapSharedMemory" : "UnmapSharedMemory", (unsigned long long)regs[1], (unsigned long long)regs[2], r);
+        regs[0] = r; return 0;
     }
     case 0x2C: case 0x2D: {  // MapPhysicalMemory / UnmapPhysicalMemory(addr, size): only allowed inside the alias region (used by the SDK's VammManager)
         uintptr_t a = regs[0]; size_t size = regs[1];
@@ -1058,7 +1096,7 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
     case 0x73: case 0x74: case 0x75:   // PEANUTS: SetProcessMemoryPermission / MapProcessMemory / UnmapProcessMemory: done only in a run with a hook module (process_view)
         if (g_hook_pack) { regs[0] = num == 0x73 ? process_perm(regs) : process_view(num, regs); return 0; }
         __attribute__((fallthrough));
-    default:
+    default: unserved:
         if (!g_seen[num & 0xff]) { g_seen[num & 0xff] = 1; LOG("[RED] SVC %#x x0=%#llx x1=%#llx x2=%#llx (placeholder returns success)", num, regs[0], regs[1], regs[2]); }
         regs[0] = 0; return 0;
     }

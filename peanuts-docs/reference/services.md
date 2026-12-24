@@ -61,6 +61,13 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** `hle_sf.c` serves `mnpp:app` with the success / zeroed-output answer of `olsc:u`: events are acknowledged and dropped, nothing is queued for upload. Other `mnpp` names stay refused. `t_sf` checks both commands.
 - **Found on:** [Super Nintendo Entertainment System – Nintendo Switch Online](../../dm/games/01008D300C50C000/README.md) 6.0.0 (SDK 20.5.21), on a Galaxy Z Fold6; the same service change as upstream nxnative's.
 
+### The Joy-Con IR camera through `irs`
+
+- **Symptom:** `[RED] sf: the game connects to service irs itself, which the host does not serve`, then `CRASH sig=11 addr=0` at `main+0xeaca34`, before the first picture.
+- **Cause:** `main` links its own `nn::irsensor` client. `sm` refuses the service, the client object stays null and the game reads it.
+- **Fix:** `hle_irs.c` serves `irs`: the status memory (command 304, a copied handle the client maps with SVC `0x13`) lists nine cameras, all unconnected; starting a processor succeeds and gives no samples, as on a console without the camera. SVC `0x13` / `0x14` (`hle_svc.c` `shmem_map`) map only a host service's memory, read-only; any other handle keeps the placeholder's success. The answers are nxnative's, which compared them with the console's own service. Games that call the SDK's `nn::irsensor` do not reach it (`hle_offline.c`). `test_irs_service.py`, `t_sf` and `t_svc_memory` cover it.
+- **Found on:** [L.A. Noire](../../dm/games/0100830004FB6000/README.md) 1.2 (SDK 1.3.1), reports #668, #702 and #713. Not run on a phone with the fix yet.
+
 ## SDK names that changed between versions
 
 ### Older SDK names for the same calls
