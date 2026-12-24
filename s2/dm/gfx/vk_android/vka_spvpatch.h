@@ -79,3 +79,9 @@ uint32_t *vka_spv_queue_exit(const uint32_t *w, size_t nw, uint32_t ctl_word, ui
 // storage buffer at set fb_set binding fb_binding, and with site_word != 0 the bits of the loops that met it into that word. A malloc'd copy (*out_nw words; *loops the loops, *barrier_loops those with a barrier); NULL with err empty: nothing to do
 uint32_t *vka_spv_loop_guard(const uint32_t *w, size_t nw, uint32_t limit, uint32_t blimit, uint32_t btotal, uint32_t slot, uint32_t report_word, uint32_t site_word, uint32_t fb_set, uint32_t fb_binding,
                              size_t *out_nw, int *loops, int *barrier_loops, char *err, size_t errn);
+// Runs of ifs on one condition, each with one block under it and only arithmetic and locals between them, made one if each (vka_spvpatch.c vka_spv_merge_ifs, DM_VK_MERGE_IFS): the
+// same results with the work under a false condition skipped. A malloc'd copy (*out_nw words; *ifs the plain ifs, *merged those gone); NULL with err empty: nothing to do
+uint32_t *vka_spv_merge_ifs(const uint32_t *w, size_t nw, size_t *out_nw, int *ifs, int *merged, char *err, size_t errn);
+// Scalar shuffles of lane ^ 1, ^ 2 and ^ 3 (the translator's neighbour reads of guest derivatives) as quad swaps (vka_spv_bcast.c vka_spv_quad_swap, DM_VK_QUAD_SWAP). A malloc'd copy
+// (*out_nw words, *sites the shuffles rewritten, *kept those that also stay for other values); NULL with err empty: none; NULL with the reason in err
+uint32_t *vka_spv_quad_swap(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, int *kept, char *err, size_t errn);

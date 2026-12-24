@@ -122,3 +122,80 @@ done:
     free(v.w); free(m.def); free(m.lane);
     return o;
 }
+
+// vka_spv_quad_swap: shuffles of lane ^ 1, ^ 2 or ^ 3 as quad swaps. The translator writes a guest derivative's read of a neighbour (SHFL.XOR) as a helper with a shuffle of lane
+// (lane & 96) | ((lane & 31) ^ p), p a parameter: 1 the horizontal, 2 the vertical, 3 the diagonal neighbour in the quad (its index is the lane mod 4). ir3 makes the shuffle a
+// loop of rotates (two to four turns with a branch each) and a quad swap one instruction; PRAGMATA's material shaders have 26 to 66 such calls each (2026-12-24). Where every
+// call gives a constant 1, 2 or 3 the shuffle goes; else it stays for the other values. An inactive neighbour is undefined in both forms
+enum { OpFunctionParameter = 55, OpFunctionCall = 57, OpBitwiseXor = 198, OpIEqual = 170, OpGroupNonUniformQuadSwap = 366, CapQuad = 68 };
+static uint32_t hb_lane_mask(const hb_mod *m, uint32_t id, uint32_t *mask) {   // id is lane & a constant, under casts
+    const uint32_t *x = hb_ins(m, hb_strip(m, id));
+    if (!x || (x[0] & 0xffff) != OpBitwiseAnd || (x[0] >> 16) != 5) return 0;
+    for (int s = 0; s < 2; s++) {
+        const uint32_t *l = hb_ins(m, hb_strip(m, x[3 + s]));
+        if (hb_const(m, x[4 - s], mask) && l && (l[0] & 0xffff) == OpLoad && l[3] < m->bound && m->lane[l[3]]) return 1;
+    }
+    return 0;
+}
+static uint32_t hb_xor_lane(const hb_mod *m, uint32_t idx) {   // the id p of a lane index lane ^ p (p < 32), or 0
+    const uint32_t *x = hb_ins(m, hb_strip(m, idx)); uint32_t hi, lo;
+    if (!x || (x[0] & 0xffff) != OpBitwiseOr || (x[0] >> 16) != 5) return 0;
+    for (int s = 0; s < 2; s++) {
+        const uint32_t *y = hb_ins(m, hb_strip(m, x[4 - s]));
+        if (!hb_lane_mask(m, x[3 + s], &hi) || !y || (y[0] & 0xffff) != OpBitwiseXor || (y[0] >> 16) != 5) continue;
+        for (int t = 0; t < 2; t++) if (hb_lane_mask(m, y[3 + t], &lo) && !(hi & lo) && ((hi | lo) & 127) == 127) return y[4 - t];
+    }
+    return 0;
+}
+uint32_t *vka_spv_quad_swap(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, int *kept, char *err, size_t errn) {
+    *sites = *kept = 0; if (errn) err[0] = 0;
+    if (nw < 5 || w[0] != 0x07230203) { snprintf(err, errn, "not a SPIR-V module"); return NULL; }
+    hb_mod m = {w, nw, w[3], calloc(w[3] ? w[3] : 1, sizeof(uint32_t)), calloc(w[3] ? w[3] : 1, 1)};
+    uint32_t *o = NULL, *par = calloc(m.bound ? m.bound : 1, 4), *pfn = calloc(m.bound ? m.bound : 1, 4); hb_vec v = {0};   // a parameter's place + 1 and its function
+    if (!m.def || !m.lane || !par || !pfn) { snprintf(err, errn, "out of memory"); goto done; }
+    uint32_t u32 = 0, boolean = 0, fn = 0, np = 0; int quad = 0, n = 0; size_t cap_end = 0, fn_at = 0;
+    for (size_t i = 5; i < nw;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw) { snprintf(err, errn, "a malformed instruction at word %zu", i); goto done; }
+        uint32_t res = op == OpTypeBool || op == OpTypeInt || op == OpTypeFloat ? (len >= 2 ? w[i + 1] : 0)
+                     : op == OpConstant || op == OpLoad || op == OpBitcast || op == OpBitwiseAnd || op == OpBitwiseOr || op == OpBitwiseXor ? (len >= 4 ? w[i + 2] : 0) : 0;
+        if (res && res < m.bound) m.def[res] = (uint32_t)i;
+        if (op == OpCapability && len == 2 && !fn_at) { cap_end = i + len; if (w[i + 1] == CapQuad) quad = 1; }
+        else if (op == OpDecorate && len == 4 && w[i + 2] == DecBuiltIn && w[i + 3] == BILane && w[i + 1] < m.bound) m.lane[w[i + 1]] = 1;
+        else if (op == OpTypeInt && len == 4 && w[i + 2] == 32 && !w[i + 3] && !u32) u32 = w[i + 1];
+        else if (op == OpTypeBool && len == 2 && !boolean) boolean = w[i + 1];
+        else if (op == OpFunction) { if (!fn_at) fn_at = i; fn = w[i + 2]; np = 0; }
+        else if (op == OpFunctionParameter && w[i + 2] < m.bound) { par[w[i + 2]] = ++np; pfn[w[i + 2]] = fn; }
+        i += len;
+    }
+    if (!fn_at || !cap_end || !u32 || !boolean) goto done;
+    for (size_t i = fn_at; i < nw; i += w[i] >> 16) if ((w[i] & 0xffff) == OpGroupNonUniformShuffle && (w[i] >> 16) == 6 && hb_scalar(&m, w[i + 1]) && hb_xor_lane(&m, w[i + 5])) n++;
+    if (!n) goto done;
+    uint32_t next = m.bound, k[4]; for (int i = 0; i < 4; i++) k[i] = next++;
+    uint32_t hdr[5] = {w[0], w[1], w[2], 0, w[4]}, c[2] = {2u << 16 | OpCapability, CapQuad};
+    if (!hb_put(&v, hdr, 5) || !hb_put(&v, w + 5, cap_end - 5) || (!quad && !hb_put(&v, c, 2)) || !hb_put(&v, w + cap_end, fn_at - cap_end)) goto oom;
+    for (uint32_t i = 0; i < 4; i++) { uint32_t t[4] = {4u << 16 | OpConstant, u32, k[i], i}; if (!hb_put(&v, t, 4)) goto oom; }
+    for (size_t i = fn_at; i < nw; i += w[i] >> 16) {
+        uint32_t len = w[i] >> 16, p = (w[i] & 0xffff) == OpGroupNonUniformShuffle && len == 6 && hb_scalar(&m, w[i + 1]) ? hb_xor_lane(&m, w[i + 5]) : 0;
+        if (!p) { if (!hb_put(&v, w + i, len)) goto oom; continue; }
+        uint32_t c0, T = w[i + 1], R = w[i + 2], S = w[i + 3], val = w[i + 4]; int all = 0, bad = 0;
+        if (hb_const(&m, p, &c0)) { all = 1; bad = c0 < 1 || c0 > 3; }
+        else if (p < m.bound && par[p]) for (size_t j = fn_at; j < nw; j += w[j] >> 16) if ((w[j] & 0xffff) == OpFunctionCall && w[j + 3] == pfn[p]) {
+            uint32_t x = 3 + par[p]; if (x >= w[j] >> 16 || !hb_const(&m, w[j + x], &c0) || c0 < 1 || c0 > 3) bad = 1; else all = 1;
+        }
+        uint32_t rest = next++, h = next++, ve = next++, d = next++, e1 = next++, e2 = next++, e3 = next++, s1 = next++, s2 = next++; bad |= !all;
+        uint32_t q[] = {6u << 16 | OpGroupNonUniformQuadSwap, T, h, S, val, k[0], 6u << 16 | OpGroupNonUniformQuadSwap, T, ve, S, val, k[1], 6u << 16 | OpGroupNonUniformQuadSwap, T, d, S, val, k[2],
+                        5u << 16 | OpIEqual, boolean, e1, p, k[1], 5u << 16 | OpIEqual, boolean, e2, p, k[2]},
+                 r[] = {6u << 16 | OpGroupNonUniformShuffle, T, rest, S, val, w[i + 5], 5u << 16 | OpIEqual, boolean, e3, p, k[3], 6u << 16 | OpSelect, T, s2, e3, d, rest},
+                 t[] = {6u << 16 | OpSelect, T, s1, e2, ve, bad ? s2 : d, 6u << 16 | OpSelect, T, R, e1, h, s1};
+        if (!hb_put(&v, q, sizeof q / 4) || (bad && !hb_put(&v, r, sizeof r / 4)) || !hb_put(&v, t, sizeof t / 4)) goto oom;
+        ++*sites; *kept += bad;
+    }
+    v.w[3] = next; o = v.w; *out_nw = v.n; v.w = NULL;
+    goto done;
+oom:
+    snprintf(err, errn, "out of memory"); *sites = *kept = 0;
+done:
+    free(v.w); free(m.def); free(m.lane); free(par); free(pfn);
+    return o;
+}
