@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al tocar una casilla de texto en los formularios (reportar un problema, preguntar, opinar), la app vuelve a pedir el teclado si no sale. Si Android lo oculta porque detecta un teclado físico, te lleva al ajuste para activarlo. Reportado en una AYN Thor; todavía no se ha probado en una.
+pt	Ao tocar em um campo de texto nos formulários (relatar um problema, perguntar, dar opinião), o app pede o teclado de novo se ele não aparecer. Se o Android o oculta porque detecta um teclado físico, leva você à configuração para ativá-lo. Relatado em um AYN Thor; ainda não foi testado em um.
+en	When you tap a text box in the forms (report a problem, ask, give your opinion), the app asks for the keyboard again if it does not show. If Android hides it because it detects a physical keyboard, it takes you to the setting that turns it on. Reported on an AYN Thor; not tested on one yet.
+source	FieldKeyboard, Sheet.create: showSoftInput asked again after the tap; ACTION_HARD_KEYBOARD_SETTINGS

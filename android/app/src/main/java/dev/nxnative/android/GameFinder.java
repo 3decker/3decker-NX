@@ -175,6 +175,7 @@ final class GameFinder {
         refresh(a, () -> reload(a, all, show));
 
         d.setContentView(frame);
+        dev.peanuts.ui.FieldKeyboard.attach(win, frame);
         if (win != null) {
             win.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT);
             win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Ui.col(a, R.color.bn_bg)));

@@ -682,6 +682,7 @@ final class HistoryCard {
         scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> stick(scroll, list, headers, sticky));
 
         d.setContentView(frame);
+        dev.peanuts.ui.FieldKeyboard.attach(w, frame);
         if (w != null) {
             w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Ui.col(a, R.color.bn_bg)));

@@ -133,6 +133,7 @@ public class Sheet extends AlertDialog.Builder {
         PARTS.put(d, laid);
         d.create();
         Lang.watch(d.getWindow());   // 3DECKER-NX: here, not in show(): a sheet made with create() and shown by its caller (ClearDataPage, confirmDanger) is in the app's language too
+        FieldKeyboard.attach(d.getWindow(), content);   // 3DECKER-NX: a tap on a field brings the keyboard, in every form
         buttonRow(d);
         Feel.dialog(d);   // a choice picked in the list clicks
         DialogInterface.OnKeyListener own = keys;
